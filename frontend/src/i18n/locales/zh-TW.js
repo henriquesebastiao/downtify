@@ -1850,6 +1850,9 @@ export default {
     avoidFormatsHint:
       '下載絕不會把這些格式的檔案放進資料庫。slskd 會跳過它們另找檔案；若某個來源仍給出這種檔案，就當作什麼也沒找到，改試下一個來源。下載格式本身不能列入其中。',
     avoidFormatsLocked: '下載格式不能被避免',
+    verifyAudio: '檢查下載的音訊',
+    verifyAudioHint:
+      '從 YouTube 或 SoundCloud 下載的每首歌都會解碼一次。若音訊已損壞（長度不對或有解碼錯誤），就改為下載次佳格式。每首歌要多花一點時間。',
     filesGroup: '檔案',
     template: '檔案名稱',
     templateHint: '使用 / 建立資料夾。',

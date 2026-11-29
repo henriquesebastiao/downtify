@@ -1968,6 +1968,9 @@ export default {
     avoidFormatsHint:
       'Downloads never bring a file in these formats into your library. slskd skips them and looks for another file; a source that delivers one anyway counts as finding nothing, so the next source is tried. Your Downloads format can’t be one of them.',
     avoidFormatsLocked: 'Your Downloads format can’t be avoided',
+    verifyAudio: 'Check downloaded audio',
+    verifyAudioHint:
+      'Each song downloaded from YouTube or SoundCloud is decoded once. When the audio arrived damaged — the wrong length or decoding errors — the next best format is downloaded instead. Takes a moment per song.',
     filesGroup: 'Files',
     template: 'File name',
     templateHint: 'Use / to create folders.',

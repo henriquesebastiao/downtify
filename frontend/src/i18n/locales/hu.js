@@ -1965,6 +1965,9 @@ export default {
     avoidFormatsHint:
       'A letöltések soha nem hoznak a könyvtárba ilyen formátumú fájlt. Az slskd kihagyja őket és másik fájlt keres; ha egy forrás mégis ilyet ad, az úgy számít, mintha semmit sem talált volna, és a következő forrás jön. A letöltési formátum nem lehet köztük.',
     avoidFormatsLocked: 'A letöltési formátum nem kerülhető el',
+    verifyAudio: 'Letöltött hang ellenőrzése',
+    verifyAudioHint:
+      'Minden YouTube-ról vagy SoundCloudról letöltött dalt egyszer dekódol. Ha a hang sérülten érkezett — rossz hossz vagy dekódolási hibák —, helyette a következő legjobb formátumot tölti le. Dalonként egy pillanatig tart.',
     filesGroup: 'Fájlok',
     template: 'Fájlnév',
     templateHint: 'Mappák létrehozásához használj / jelet.',

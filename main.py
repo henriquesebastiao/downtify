@@ -1058,6 +1058,9 @@ def build_app() -> FastAPI:
         ),
         cover_largest=api.state.settings.get('cover_largest') is True,
         write_isrc=bool(api.state.settings.get('write_isrc', True)),
+        verify_downloaded_audio=bool(
+            api.state.settings.get('verify_downloaded_audio', True)
+        ),
         overwrite_existing_files=bool(
             api.state.settings.get('overwrite_existing_files', True)
         ),

@@ -808,6 +808,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Formats a download never brings into the library, whatever the
     # source (see downtify/audio_formats.py).
     'avoid_formats': [],
+    # Decode each new YouTube/SoundCloud download once, before it is
+    # converted; a damaged one (too short, decoding errors) is replaced by
+    # the next best format (downloader._damaged_source).
+    'verify_downloaded_audio': True,
     'output': '{artists} - {title}.{output-ext}',
     'generate_m3u': True,
     # Save each downloaded song's music video next to it (issue #680,
@@ -10335,6 +10339,7 @@ async def update_settings_endpoint(
                 )
             elif key in {
                 'cover_largest',
+                'verify_downloaded_audio',
                 'artist_watch_deezer',
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
@@ -10469,6 +10474,10 @@ async def update_settings_endpoint(
                 state.downloader.write_isrc = bool(
                     state.settings['write_isrc']
                 )
+            if 'verify_downloaded_audio' in payload:
+                state.downloader.verify_downloaded_audio = state.settings[
+                    'verify_downloaded_audio'
+                ]
             if 'overwrite_existing_files' in payload:
                 state.downloader.overwrite_existing_files = bool(
                     payload['overwrite_existing_files']
