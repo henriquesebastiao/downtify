@@ -2087,6 +2087,7 @@ export default {
     experimental: '实验功能',
     experimentalHint:
       '移动应用仍在开发中。Android 应用尚未发布，配对和流媒体机制仍可能随 Downtify 版本变化。',
+    themeGrey: '灰色',
   },
   shortcuts: {
     title: '键盘快捷键',

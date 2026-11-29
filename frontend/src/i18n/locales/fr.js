@@ -2286,6 +2286,7 @@ export default {
     experimental: 'Expérimental',
     experimentalHint:
       'Les applis mobiles sont encore en construction. L’appli Android n’a pas encore de version publiée, et la façon d’associer et de diffuser peut encore changer d’une version de Downtify à l’autre.',
+    themeGrey: 'Gris',
   },
   shortcuts: {
     title: 'Raccourcis clavier',

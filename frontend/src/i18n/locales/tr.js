@@ -2226,6 +2226,7 @@ export default {
     experimental: 'Deneysel',
     experimentalHint:
       'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+    themeGrey: 'Gri',
   },
   shortcuts: {
     title: 'Klavye kısayolları',

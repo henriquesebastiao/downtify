@@ -2246,6 +2246,7 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Os apps para celular ainda estão em construção. O app Android ainda não tem uma versão publicada, e a forma de parear e transmitir pode mudar entre versões do Downtify.',
+    themeGrey: 'Cinza',
   },
   shortcuts: {
     title: 'Atalhos de teclado',

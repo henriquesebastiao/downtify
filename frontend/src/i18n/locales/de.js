@@ -2298,6 +2298,7 @@ export default {
     experimental: 'Experimentell',
     experimentalHint:
       'Die mobilen Apps befinden sich noch in Entwicklung. Die Android-App wurde noch nicht veröffentlicht; Kopplung und Streaming können sich zwischen Downtify-Versionen noch ändern.',
+    themeGrey: 'Grau',
   },
   shortcuts: {
     title: 'Tastenkürzel',

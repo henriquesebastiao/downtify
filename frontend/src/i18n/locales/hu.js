@@ -2243,6 +2243,7 @@ export default {
     experimental: 'Kísérleti',
     experimentalHint:
       'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+    themeGrey: 'Szürke',
   },
   shortcuts: {
     title: 'Billentyűparancsok',

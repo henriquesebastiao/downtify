@@ -2118,6 +2118,7 @@ export default {
     experimental: '實驗性功能',
     experimentalHint:
       '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Downtify 版本間仍可能變更。',
+    themeGrey: '灰色',
   },
   shortcuts: {
     title: '鍵盤快速鍵',

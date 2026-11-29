@@ -2223,6 +2223,7 @@ export default {
     experimental: '실험적 기능',
     experimentalHint:
       '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Downtify 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
+    themeGrey: '회색',
   },
   shortcuts: {
     title: '키보드 단축키',
