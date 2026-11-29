@@ -61,7 +61,7 @@ O Downtify mantém o arquivo enviado conectado sozinho:
 O que ainda fica com você:
 
 - **Exporte de uma janela anônima e feche-a.** Entre no YouTube numa janela anônima, abra `youtube.com/robots.txt` nessa aba, exporte os cookies e feche a janela. Uma aba que você continua usando renova a sessão por conta própria, e a cópia do Downtify é desconectada em minutos. Se puder, não use a mesma conta numa janela normal ao mesmo tempo.
-- **Envie um arquivo novo quando a tela disser *Desconectado*.** O Google ainda pode encerrar a sessão (troca de senha, "sair de todos os dispositivos", uma revisão de segurança). O log também avisa: `YouTube cookies are signed out`.
+- **Envie um arquivo novo quando a tela disser *Desconectado*.** O Google ainda pode encerrar a sessão (troca de senha, "sair de todos os dispositivos", uma revisão de segurança). O log também avisa: `YouTube cookies are signed out`, e a [notificação](notifications.md) **Cookies do YouTube** também (ligada por padrão assim que houver um canal configurado).
 - Algumas regiões exigem verificação completa de identidade na conta Google antes de o YouTube entregar qualquer conteúdo com restrição de idade. Estar conectado nem sempre basta.
 
 ::: info Por que não há um botão "Entrar com o Google"

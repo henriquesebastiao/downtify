@@ -30,9 +30,38 @@ Eine fehlgeschlagene Prüfung (Host offline, GitHub-Ratenlimit) wird protokollie
 
 ## Es wird nichts automatisch heruntergeladen
 
-Das *meldet* nur, dass es eine neue Version gibt — Downtify aktualisiert sich nicht selbst. Zum tatsächlichen Aktualisieren ziehst du das neue Image und erstellst den Container neu:
+Das *meldet* nur, dass es eine neue Version gibt — Downtify aktualisiert sich nicht selbst (nur yt-dlp kann das, siehe unten). Zum tatsächlichen Aktualisieren ziehst du das neue Image und erstellst den Container neu:
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
+
+## yt-dlp-Updates
+
+YouTube ändert seine Seiten alle paar Wochen, und ein älteres [yt-dlp](https://github.com/yt-dlp/yt-dlp) lässt dann jeden YouTube-Download scheitern, bis es aktualisiert wird. Jede Downtify-Version bringt das yt-dlp ihrer Zeit mit, daher wartet eine Korrektur normalerweise auf die nächste Version. **Einstellungen → Audioquellen → YouTube → yt-dlp** kann es dazwischen aktualisieren. Standardmäßig ist das aus.
+
+Ist **yt-dlp selbst aktualisieren** an, macht Downtify einmal am Tag (und innerhalb von zwei Stunden, wenn YouTube-Downloads immer wieder scheitern) Folgendes:
+
+1. es fragt [PyPI](https://pypi.org/project/yt-dlp/) nach der neuesten yt-dlp-Version;
+2. es lädt deren Wheel herunter und prüft es gegen die SHA-256-Prüfsumme, die PyPI veröffentlicht;
+3. es entpackt nur das Paket `yt_dlp` nach `<data>/yt-dlp/<version>/` (nichts wird ins Image installiert, und kein Setup-Code läuft);
+4. es testet es in einem eigenen Prozess: Es muss die Audioformate eines YouTube-Videos lesen, so wie ein Download beginnt (mit deinen Cookies, falls du welche hochgeladen hast);
+5. es behält es nur, wenn der Test besteht, und lädt es beim nächsten Start von Downtify.
+
+Ist **Neu starten, wenn es ruhig ist** an (Standard), startet Downtify danach von selbst neu, sobald nichts heruntergeladen wird und kein langer Auftrag (Doctor, Bibliotheks-Upgrade, Bewertungen, Backup…) läuft. Es startet im selben Container neu, so wie eine Portänderung unter **Einstellungen → Server**. **Jetzt neu starten** macht es sofort.
+
+Wenn etwas schiefgeht:
+
+- Eine Version, die den Test nicht besteht, während die verwendete ihn besteht, wird nie verwendet.
+- Scheitern beide, ist YouTube vielleicht nicht erreichbar oder will frische Cookies: Es ändert sich nichts, und die nächste Prüfung versucht es erneut.
+- Eine gespeicherte Kopie, die sich beim Start von Downtify nicht laden lässt, wird beiseitegelegt, und stattdessen wird die vorherige Version (oder die integrierte) verwendet.
+- **Zurück zu …** kehrt zur vorherigen Version zurück, und die neuere Version wird nicht erneut installiert. **Integrierte Version verwenden** kehrt zum yt-dlp zurück, das mit dem Image kam, und schaltet die Aktualisierung aus. Beides gilt ab dem nächsten Neustart.
+
+Nur die aktuelle und die vorherige Version bleiben auf der Festplatte. Ein Downtify-Update bringt ein neues integriertes yt-dlp; eine gespeicherte Kopie, die älter ist, wird nicht verwendet.
+
+### Wenn YouTube-Downloads immer wieder scheitern
+
+Ob die Aktualisierung an ist oder nicht: Downtify beobachtet die YouTube-Downloads. Scheitern zehn in Folge, bei mindestens drei verschiedenen Titeln, aus Gründen, die nicht an einem einzelnen Titel liegen (entfernt, privat, regional gesperrt, altersbeschränkt) oder am Netzwerk, zeigt die Karte **yt-dlp** das an, und die [Benachrichtigung](notifications.md) **yt-dlp** meldet es, mit dem verwendeten yt-dlp und dem letzten Fehler. Ist die Aktualisierung aus, sagt sie auch, wenn ein neueres yt-dlp erschienen ist. Der erste YouTube-Download, der wieder klappt, sendet „geht wieder“.
+
+Sind die meisten dieser Fehler die Bot-Prüfung von YouTube („Sign in to confirm you're not a bot“), kommt die Nachricht stattdessen als Benachrichtigung **YouTube-Cookies** und bittet um frische [Cookies](youtube-cookies.md).
