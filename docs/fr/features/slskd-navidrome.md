@@ -59,6 +59,16 @@ Downtify cherche dans slskd avec le titre et l’artiste du morceau et classe le
 
 Si rien d’acceptable ne se présente, que le transfert ne se termine pas dans le **Délai total**, ou qu’il reste en file chez le pair distant sans progresser plus longtemps que le **Délai en file**, Downtify passe à la source audio suivante.
 
+### Quand slskd est hors du réseau Soulseek
+
+La page web de slskd peut répondre alors que slskd est coupé du réseau Soulseek : le serveur Soulseek est en panne, ou slskd a été déconnecté et ne parvient pas à se reconnecter. slskd refuse alors toutes les recherches, et chaque morceau serait pris à la place sur la source suivante (YouTube Music, YouTube…) — pour une longue file ou une série de nouveaux [suivis d’artistes](playlist-monitor.md), des milliers de morceaux.
+
+Avant de chercher, Downtify demande à slskd s’il est connecté à Soulseek. S’il ne l’est pas, le morceau passe directement à la source suivante, et le panneau [Pourquoi slskd n'a pas servi](download-queue.md#why-slskd-wasnt-used) le compte comme **slskd était hors du réseau Soulseek**.
+
+**Mettre les téléchargements en pause quand slskd est indisponible** (Paramètres → Sources audio → slskd, `25` par défaut) interrompt cette série. Après ce nombre de morceaux d’affilée que slskd n’a pas pu chercher (hors du réseau, injoignable ou refusant les recherches), Downtify [met la file de téléchargement en pause](download-queue.md#pausing-and-resuming) et prévient les canaux de [notification](notifications.md). Les morceaux que slskd a cherchés sans les trouver ne comptent pas, et tout morceau que slskd cherche remet le compteur à zéro.
+
+Tant que la file est en pause de cette façon, Downtify interroge slskd chaque minute et relance la file dès que slskd est de nouveau connecté, avec un second message. Si vous appuyez vous-même sur **Reprendre les téléchargements** (ou **Mettre en pause**), vous reprenez la main : Downtify cesse d’attendre slskd. Après un redémarrage, la file reste en pause jusqu’à ce que vous la relanciez. `0` désactive cette option.
+
 ### Laisser les fichiers en place
 
 Avec **Laisser les fichiers slskd en place** activé (par défaut), le fichier téléchargé reste dans le dossier de slskd : Downtify y écrit les métadonnées, la pochette et les paroles, et l’enregistre dans la bibliothèque sous un chemin `slskd/…`. La Bibliothèque, le lecteur et les fichiers M3U utilisent ce chemin, servi via `/media/slskd/…`.
