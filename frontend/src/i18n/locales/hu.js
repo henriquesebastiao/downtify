@@ -541,6 +541,7 @@ export default {
       transfer_failed: 'Sikertelen átvitelek',
       tag_mismatch: 'Rossz dal a fájlban',
       unknown: 'Ismeretlen',
+      offline: 'Az slskd nem volt a Soulseek hálózaton',
     },
     fix: {
       not_configured:
@@ -566,6 +567,8 @@ export default {
       tag_mismatch:
         'A letöltött fájl címkéi másik dalt neveztek meg, ezért félretette az slskd mappájában.',
       unknown: 'Ok nélkül rögzítve.',
+      offline:
+        'Az slskd futott, de nem volt bejelentkezve a Soulseek hálózatra (a Soulseek szerver leállt, vagy az slskd lecsatlakozott). Az slskd magától újracsatlakozik; ilyen esetek sorozata után a letöltések szünetelnek (Beállítások → Hangforrások).',
     },
   },
   queue: {
@@ -2243,6 +2246,9 @@ export default {
     experimental: 'Kísérleti',
     experimentalHint:
       'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+    slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
+    slskdOutagePauseHint:
+      'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
   },
   shortcuts: {
     title: 'Billentyűparancsok',
@@ -2589,6 +2595,8 @@ export default {
     save: 'Értesítések mentése',
     saved: 'Értesítések mentve',
     unsaved: 'Nem mentett változások',
+    event_slskd_outage:
+      'slskd nincs a Soulseeken: letöltések szüneteltetve vagy folytatva',
   },
   port: {
     label: 'Port',
