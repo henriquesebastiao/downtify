@@ -557,6 +557,7 @@ export default {
       transfer_failed: 'Übertragungen fehlgeschlagen',
       tag_mismatch: 'Falscher Song in der Datei',
       unknown: 'Unbekannt',
+      offline: 'slskd war nicht mit dem Soulseek-Netzwerk verbunden',
     },
     fix: {
       not_configured:
@@ -582,6 +583,8 @@ export default {
       tag_mismatch:
         'Die Tags der geladenen Datei nannten einen anderen Song, daher wurde sie beiseitegelegt und im slskd-Ordner behalten.',
       unknown: 'Ohne Grund erfasst.',
+      offline:
+        'slskd lief, war aber nicht beim Soulseek-Netzwerk angemeldet (der Soulseek-Server war ausgefallen oder slskd wurde getrennt). slskd verbindet sich von selbst neu; nach einer Reihe solcher Fälle pausieren die Downloads (Einstellungen → Audioquellen).',
     },
   },
   queue: {
@@ -2298,6 +2301,9 @@ export default {
     experimental: 'Experimentell',
     experimentalHint:
       'Die mobilen Apps befinden sich noch in Entwicklung. Die Android-App wurde noch nicht veröffentlicht; Kopplung und Streaming können sich zwischen Downtify-Versionen noch ändern.',
+    slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
+    slskdOutagePauseHint:
+      'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',
   },
   shortcuts: {
     title: 'Tastenkürzel',
@@ -2646,6 +2652,8 @@ export default {
     save: 'Benachrichtigungen speichern',
     saved: 'Benachrichtigungen gespeichert',
     unsaved: 'Ungespeicherte Änderungen',
+    event_slskd_outage:
+      'slskd nicht bei Soulseek: Downloads pausiert oder fortgesetzt',
   },
   port: {
     label: 'Port',

@@ -503,6 +503,7 @@ export default {
       transfer_failed: '传输失败',
       tag_mismatch: '文件里是别的歌',
       unknown: '未知',
+      offline: 'slskd 未连接 Soulseek 网络',
     },
     fix: {
       not_configured: '在“设置 → 音频来源”中填写服务器地址和 API 密钥。',
@@ -523,6 +524,8 @@ export default {
       tag_mismatch:
         '下载文件的标签指向另一首歌，因此被搁置并保留在 slskd 文件夹中。',
       unknown: '记录时没有原因。',
+      offline:
+        'slskd 在运行，但没有登录 Soulseek 网络（Soulseek 服务器宕机，或 slskd 断开了连接）。slskd 会自动重新连接；连续出现多次后下载会暂停（设置 → 音频来源）。',
     },
   },
   queue: {
@@ -2087,6 +2090,9 @@ export default {
     experimental: '实验功能',
     experimentalHint:
       '移动应用仍在开发中。Android 应用尚未发布，配对和流媒体机制仍可能随 Downtify 版本变化。',
+    slskdOutagePause: 'slskd 不可用时暂停下载',
+    slskdOutagePauseHint:
+      '连续这么多首歌曲 slskd 无法搜索（离线，或与 Soulseek 网络断开）后，队列会暂停，而不是改从 YouTube 下载，并通知各通知渠道。slskd 恢复后会自动继续。0 表示关闭。',
   },
   shortcuts: {
     title: '键盘快捷键',
@@ -2415,6 +2421,7 @@ export default {
     save: '保存通知设置',
     saved: '通知设置已保存',
     unsaved: '有未保存的更改',
+    event_slskd_outage: 'slskd 断开 Soulseek：下载已暂停或已恢复',
   },
   port: {
     label: '端口',
