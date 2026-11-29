@@ -2491,6 +2491,7 @@ export default {
     event_slskd_outage: 'slskd 與 Soulseek 斷線：下載已暫停或已恢復',
     event_ytdlp: 'yt-dlp：YouTube 下載失敗或恢復、已更新、有新版本',
     event_youtube_cookies: 'YouTube Cookie 登入失效，或需要登入',
+    event_spotify: 'Spotify 變更了播放器：已自動修復，或已失效',
   },
   port: {
     label: '連接埠',

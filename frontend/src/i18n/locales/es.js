@@ -2653,6 +2653,7 @@ export default {
       'yt-dlp: descargas de YouTube fallando o funcionando de nuevo, actualizado, nueva versión disponible',
     event_youtube_cookies:
       'Cookies de YouTube sin sesión, o se pide iniciar sesión',
+    event_spotify: 'Spotify cambió su reproductor: arreglado solo, o roto',
   },
   port: {
     label: 'Puerto',

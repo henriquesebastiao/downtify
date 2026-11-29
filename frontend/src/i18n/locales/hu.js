@@ -2636,6 +2636,8 @@ export default {
       'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
     event_youtube_cookies:
       'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
+    event_spotify:
+      'A Spotify megváltoztatta a lejátszóját: magától javítva, vagy elromlott',
   },
   port: {
     label: 'Port',

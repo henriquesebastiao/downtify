@@ -2606,6 +2606,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
     event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',
+    event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },
   port: {
     label: '포트',
