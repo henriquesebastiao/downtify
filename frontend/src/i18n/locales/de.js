@@ -2339,6 +2339,10 @@ export default {
     ytdlpBootError: 'Das aktualisierte yt-dlp ließ sich nicht laden: {error}',
     ytdlpNotify:
       'Unter Einstellungen > Benachrichtigungen kannst du dich informieren lassen, wenn YouTube-Downloads immer wieder scheitern, wenn yt-dlp aktualisiert wird und wenn die Cookies abgemeldet sind.',
+    diskSpaceGroup: 'Speicherplatz',
+    minFreeSpace: 'Downloads unter so viel freiem Speicher pausieren (GB)',
+    minFreeSpaceHint:
+      'Wird alle 30 Sekunden für den Download- und den Datenordner geprüft. Downloads laufen von selbst weiter, sobald 1 GB mehr frei ist. 0 schaltet das aus.',
   },
   shortcuts: {
     title: 'Tastenkürzel',
@@ -2692,6 +2696,8 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
     event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',
+    event_disk_space:
+      'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
   },
   port: {
     label: 'Port',

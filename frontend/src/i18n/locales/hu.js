@@ -2284,6 +2284,10 @@ export default {
     ytdlpBootError: 'A frissített yt-dlp nem töltődött be: {error}',
     ytdlpNotify:
       'A Beállítások > Értesítések szólhat, ha a YouTube-letöltések folyamatosan hibáznak, ha a yt-dlp frissül, és ha a sütik kijelentkeztek.',
+    diskSpaceGroup: 'Lemezterület',
+    minFreeSpace: 'Letöltések szüneteltetése ennyi szabad hely alatt (GB)',
+    minFreeSpaceHint:
+      '30 másodpercenként ellenőrizve a letöltési és az adatmappán. A letöltések maguktól folytatódnak, amint 1 GB-tal több hely van ennél. A 0 kikapcsolja.',
   },
   shortcuts: {
     title: 'Billentyűparancsok',
@@ -2636,6 +2640,8 @@ export default {
       'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
     event_youtube_cookies:
       'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
+    event_disk_space:
+      'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
   },
   port: {
     label: 'Port',

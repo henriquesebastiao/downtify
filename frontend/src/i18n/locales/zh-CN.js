@@ -2126,6 +2126,10 @@ export default {
     ytdlpBootError: '更新后的 yt-dlp 无法加载：{error}',
     ytdlpNotify:
       '设置 > 通知可以在 YouTube 下载持续失败、yt-dlp 更新以及 Cookie 登录失效时通知你。',
+    diskSpaceGroup: '磁盘空间',
+    minFreeSpace: '可用空间低于此值时暂停下载（GB）',
+    minFreeSpaceHint:
+      '每 30 秒检查一次下载文件夹和数据文件夹。可用空间比此值多 1 GB 后下载会自动继续。0 表示关闭。',
   },
   shortcuts: {
     title: '键盘快捷键',
@@ -2457,6 +2461,7 @@ export default {
     event_slskd_outage: 'slskd 断开 Soulseek：下载已暂停或已恢复',
     event_ytdlp: 'yt-dlp：YouTube 下载失败或恢复、已更新、有新版本',
     event_youtube_cookies: 'YouTube Cookie 登录失效，或需要登录',
+    event_disk_space: '磁盘快满了：下载已暂停或已恢复',
   },
   port: {
     label: '端口',

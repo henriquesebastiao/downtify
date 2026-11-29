@@ -2303,6 +2303,10 @@ export default {
     ytdlpBootError: 'El yt-dlp actualizado no se pudo cargar: {error}',
     ytdlpNotify:
       'Ajustes > Notificaciones puede avisarte cuando las descargas de YouTube siguen fallando, cuando se actualiza yt-dlp y cuando las cookies pierden la sesión.',
+    diskSpaceGroup: 'Espacio en disco',
+    minFreeSpace: 'Pausar las descargas por debajo de este espacio libre (GB)',
+    minFreeSpaceHint:
+      'Se comprueba cada 30 segundos en las carpetas de descargas y de datos. Las descargas se reanudan solas cuando hay 1 GB más que esto. 0 lo desactiva.',
   },
   shortcuts: {
     title: 'Atajos de teclado',
@@ -2653,6 +2657,7 @@ export default {
       'yt-dlp: descargas de YouTube fallando o funcionando de nuevo, actualizado, nueva versión disponible',
     event_youtube_cookies:
       'Cookies de YouTube sin sesión, o se pide iniciar sesión',
+    event_disk_space: 'Disco casi lleno: descargas pausadas o reanudadas',
   },
   port: {
     label: 'Puerto',

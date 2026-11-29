@@ -2267,6 +2267,10 @@ export default {
     ytdlpBootError: 'Güncellenen yt-dlp yüklenemedi: {error}',
     ytdlpNotify:
       'Ayarlar > Bildirimler, YouTube indirmeleri sürekli başarısız olduğunda, yt-dlp güncellendiğinde ve çerezlerin oturumu kapandığında sana haber verebilir.',
+    diskSpaceGroup: 'Disk alanı',
+    minFreeSpace: 'Boş alan bunun altına düşünce indirmeleri duraklat (GB)',
+    minFreeSpaceHint:
+      'İndirme ve veri klasörlerinde her 30 saniyede bir kontrol edilir. Bundan 1 GB fazla boş alan olunca indirmeler kendiliğinden devam eder. 0 bunu kapatır.',
   },
   shortcuts: {
     title: 'Klavye kısayolları',
@@ -2615,6 +2619,8 @@ export default {
       'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
     event_youtube_cookies:
       'YouTube çerezlerinin oturumu kapandı ya da giriş isteniyor',
+    event_disk_space:
+      'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
   },
   port: {
     label: 'Port',

@@ -2157,6 +2157,10 @@ export default {
     ytdlpBootError: '更新後的 yt-dlp 無法載入：{error}',
     ytdlpNotify:
       '設定 > 通知可以在 YouTube 下載持續失敗、yt-dlp 更新以及 Cookie 登入失效時通知你。',
+    diskSpaceGroup: '磁碟空間',
+    minFreeSpace: '可用空間低於此值時暫停下載（GB）',
+    minFreeSpaceHint:
+      '每 30 秒檢查一次下載資料夾與資料資料夾。可用空間比此值多 1 GB 後下載會自動繼續。0 表示關閉。',
   },
   shortcuts: {
     title: '鍵盤快速鍵',
@@ -2491,6 +2495,7 @@ export default {
     event_slskd_outage: 'slskd 與 Soulseek 斷線：下載已暫停或已恢復',
     event_ytdlp: 'yt-dlp：YouTube 下載失敗或恢復、已更新、有新版本',
     event_youtube_cookies: 'YouTube Cookie 登入失效，或需要登入',
+    event_disk_space: '磁碟快滿了：下載已暫停或已恢復',
   },
   port: {
     label: '連接埠',
