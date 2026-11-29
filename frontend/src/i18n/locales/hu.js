@@ -2249,6 +2249,41 @@ export default {
     slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
     slskdOutagePauseHint:
       'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'A program, amely a YouTube-ról tölt le. A YouTube gyakran változik, és ilyenkor egy régebbi yt-dlp minden letöltést elront, amíg nem frissül.',
+    ytdlpRunning: 'Használatban: {version}',
+    ytdlpFromImage: 'beépített',
+    ytdlpFromUpdate: 'frissített',
+    ytdlpLatest: 'Legújabb: {version}',
+    ytdlpChecked: 'ellenőrizve {when}',
+    ytdlpAuto: 'yt-dlp automatikus frissítése',
+    ytdlpAutoHint:
+      'Naponta egyszer a Downtify újabb yt-dlp-t keres, letölti a PyPI-ról, ellenőrzi a közzétett ellenőrzőösszeggel, és kipróbálja egy YouTube-videón. Csak a sikeresen tesztelt verzió kerül használatba; az előző megmarad.',
+    ytdlpAutoRestart: 'Újraindítás, ha nincs tennivaló',
+    ytdlpAutoRestartHint:
+      'Az új yt-dlp a Downtify indulásakor töltődik be. Ezzel bekapcsolva a Downtify magától újraindul, amint semmi sem töltődik le és nem fut.',
+    ytdlpCheck: 'Ellenőrzés most',
+    ytdlpChecking: 'Ellenőrzés…',
+    ytdlpDownloading: 'Letöltés…',
+    ytdlpTesting: 'Tesztelés…',
+    ytdlpRestart: 'Újraindítás most',
+    ytdlpRestarting: 'A Downtify újraindul…',
+    ytdlpPending:
+      'A yt-dlp {version} készen áll, és a következő újraindításkor töltődik be.',
+    ytdlpPendingImage:
+      'A beépített yt-dlp a következő újraindításkor töltődik be újra.',
+    ytdlpUsePrevious: 'Vissza a(z) {version} verzióhoz',
+    ytdlpUseImage: 'A beépített verzió használata',
+    ytdlpUseImageConfirm:
+      'Visszatérsz a Downtifyjal érkezett yt-dlp-hez? Az automatikus frissítés is kikapcsol.',
+    ytdlpUpdateOut:
+      'Megjelent a yt-dlp {version}. Kapcsold be az automatikus frissítést, hogy a következő Downtify-kiadás előtt használhasd.',
+    ytdlpFailing:
+      'A YouTube-letöltések folyamatosan hibáznak ({count} egymás után). Utolsó hiba: {error}',
+    ytdlpBootError: 'A frissített yt-dlp nem töltődött be: {error}',
+    ytdlpNotify:
+      'A Beállítások > Értesítések szólhat, ha a YouTube-letöltések folyamatosan hibáznak, ha a yt-dlp frissül, és ha a sütik kijelentkeztek.',
   },
   shortcuts: {
     title: 'Billentyűparancsok',
@@ -2597,6 +2632,10 @@ export default {
     unsaved: 'Nem mentett változások',
     event_slskd_outage:
       'slskd nincs a Soulseeken: letöltések szüneteltetve vagy folytatva',
+    event_ytdlp:
+      'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
+    event_youtube_cookies:
+      'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
   },
   port: {
     label: 'Port',

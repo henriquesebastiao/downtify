@@ -2230,6 +2230,41 @@ export default {
     slskdOutagePause: 'Пауза на изтеглянията, когато slskd не работи',
     slskdOutagePauseHint:
       'След толкова песни подред, които slskd не успя да потърси (офлайн или откъснат от мрежата Soulseek), опашката спира на пауза, вместо да ги тегли от YouTube, и каналите за известия научават за това. Продължава сама, щом slskd се върне. 0 изключва това.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'Програмата, която тегли от YouTube. YouTube се променя често и тогава по-стар yt-dlp проваля всяко изтегляне, докато не бъде обновен.',
+    ytdlpRunning: 'Използва се: {version}',
+    ytdlpFromImage: 'вграден',
+    ytdlpFromUpdate: 'обновен',
+    ytdlpLatest: 'Най-нова: {version}',
+    ytdlpChecked: 'проверено {when}',
+    ytdlpAuto: 'Обновявай yt-dlp автоматично',
+    ytdlpAutoHint:
+      'Веднъж дневно Downtify търси по-нов yt-dlp, изтегля го от PyPI, проверява го спрямо публикуваната контролна сума и го тества с видео от YouTube. Използва се само версия, която мине теста; предишната се запазва.',
+    ytdlpAutoRestart: 'Рестартирай, когато е спокойно',
+    ytdlpAutoRestartHint:
+      'Нов yt-dlp се зарежда при стартиране на Downtify. С тази опция Downtify се рестартира сам, щом нищо не се тегли и не работи.',
+    ytdlpCheck: 'Провери сега',
+    ytdlpChecking: 'Проверка…',
+    ytdlpDownloading: 'Изтегляне…',
+    ytdlpTesting: 'Тестване…',
+    ytdlpRestart: 'Рестартирай сега',
+    ytdlpRestarting: 'Downtify се рестартира…',
+    ytdlpPending:
+      'yt-dlp {version} е готов и ще се зареди при следващото рестартиране.',
+    ytdlpPendingImage:
+      'Вграденият yt-dlp ще се зареди отново при следващото рестартиране.',
+    ytdlpUsePrevious: 'Върни се към {version}',
+    ytdlpUseImage: 'Използвай вградената версия',
+    ytdlpUseImageConfirm:
+      'Да се върне ли yt-dlp, който идва с Downtify? Автоматичното обновяване също се изключва.',
+    ytdlpUpdateOut:
+      'Излезе yt-dlp {version}. Включи автоматичното обновяване, за да го използваш преди следващата версия на Downtify.',
+    ytdlpFailing:
+      'Изтеглянията от YouTube продължават да се провалят ({count} подред). Последна грешка: {error}',
+    ytdlpBootError: 'Обновеният yt-dlp не се зареди: {error}',
+    ytdlpNotify:
+      'Настройки > Известия може да ти каже, когато изтеглянията от YouTube продължават да се провалят, когато yt-dlp се обнови и когато бисквитките излязат от профила.',
   },
   shortcuts: {
     title: 'Клавишни комбинации',
@@ -2575,6 +2610,10 @@ export default {
     unsaved: 'Незаписани промени',
     event_slskd_outage:
       'slskd извън Soulseek: изтеглянията на пауза или продължени',
+    event_ytdlp:
+      'yt-dlp: изтеглянията от YouTube се провалят или работят отново, обновен, излезе нова версия',
+    event_youtube_cookies:
+      'Бисквитките за YouTube излязоха от профила или се иска вход',
   },
   port: {
     label: 'Порт',

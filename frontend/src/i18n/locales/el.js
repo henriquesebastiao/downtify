@@ -2279,6 +2279,41 @@ export default {
     slskdOutagePause: 'Παύση λήψεων όταν το slskd δεν λειτουργεί',
     slskdOutagePauseHint:
       'Μετά από τόσα κομμάτια στη σειρά που το slskd δεν μπόρεσε να αναζητήσει (εκτός σύνδεσης ή αποκομμένο από το δίκτυο Soulseek), η ουρά μπαίνει σε παύση αντί να τα κατεβάσει από το YouTube, και ειδοποιούνται τα κανάλια ειδοποιήσεων. Συνεχίζει μόνη της μόλις επιστρέψει το slskd. Το 0 το απενεργοποιεί.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'Το πρόγραμμα που κατεβάζει από το YouTube. Το YouTube αλλάζει συχνά, και τότε ένα παλιότερο yt-dlp αποτυγχάνει σε κάθε λήψη μέχρι να ενημερωθεί.',
+    ytdlpRunning: 'Σε χρήση: {version}',
+    ytdlpFromImage: 'ενσωματωμένο',
+    ytdlpFromUpdate: 'ενημερωμένο',
+    ytdlpLatest: 'Νεότερη: {version}',
+    ytdlpChecked: 'ελέγχθηκε {when}',
+    ytdlpAuto: 'Αυτόματη ενημέρωση του yt-dlp',
+    ytdlpAutoHint:
+      'Μία φορά τη μέρα το Downtify ψάχνει νεότερο yt-dlp, το κατεβάζει από το PyPI, το ελέγχει με το δημοσιευμένο checksum και το δοκιμάζει σε ένα βίντεο του YouTube. Χρησιμοποιείται μόνο έκδοση που περνά τη δοκιμή· η προηγούμενη διατηρείται.',
+    ytdlpAutoRestart: 'Επανεκκίνηση όταν δεν γίνεται τίποτα',
+    ytdlpAutoRestartHint:
+      'Ένα νέο yt-dlp φορτώνεται όταν ξεκινά το Downtify. Με αυτό ενεργό, το Downtify κάνει επανεκκίνηση μόνο του μόλις δεν κατεβαίνει ούτε τρέχει τίποτα.',
+    ytdlpCheck: 'Έλεγχος τώρα',
+    ytdlpChecking: 'Έλεγχος…',
+    ytdlpDownloading: 'Λήψη…',
+    ytdlpTesting: 'Δοκιμή…',
+    ytdlpRestart: 'Επανεκκίνηση τώρα',
+    ytdlpRestarting: 'Επανεκκίνηση του Downtify…',
+    ytdlpPending:
+      'Το yt-dlp {version} είναι έτοιμο και φορτώνεται στην επόμενη επανεκκίνηση.',
+    ytdlpPendingImage:
+      'Το ενσωματωμένο yt-dlp φορτώνεται ξανά στην επόμενη επανεκκίνηση.',
+    ytdlpUsePrevious: 'Επιστροφή στην {version}',
+    ytdlpUseImage: 'Χρήση της ενσωματωμένης έκδοσης',
+    ytdlpUseImageConfirm:
+      'Επιστροφή στο yt-dlp που ήρθε με το Downtify; Απενεργοποιείται και η αυτόματη ενημέρωση.',
+    ytdlpUpdateOut:
+      'Κυκλοφόρησε το yt-dlp {version}. Ενεργοποίησε την αυτόματη ενημέρωση για να το χρησιμοποιήσεις πριν από την επόμενη έκδοση του Downtify.',
+    ytdlpFailing:
+      'Οι λήψεις από το YouTube αποτυγχάνουν συνεχώς ({count} στη σειρά). Τελευταίο σφάλμα: {error}',
+    ytdlpBootError: 'Το ενημερωμένο yt-dlp δεν φόρτωσε: {error}',
+    ytdlpNotify:
+      'Οι Ρυθμίσεις > Ειδοποιήσεις μπορούν να σε ενημερώνουν όταν οι λήψεις από το YouTube αποτυγχάνουν συνεχώς, όταν ενημερώνεται το yt-dlp και όταν τα cookies αποσυνδέονται.',
   },
   shortcuts: {
     title: 'Συντομεύσεις πληκτρολογίου',
@@ -2625,6 +2660,10 @@ export default {
     saved: 'Οι ειδοποιήσεις αποθηκεύτηκαν',
     unsaved: 'Μη αποθηκευμένες αλλαγές',
     event_slskd_outage: 'slskd εκτός Soulseek: λήψεις σε παύση ή σε συνέχεια',
+    event_ytdlp:
+      'yt-dlp: λήψεις YouTube αποτυγχάνουν ή λειτουργούν ξανά, ενημερώθηκε, βγήκε νέα έκδοση',
+    event_youtube_cookies:
+      'Τα cookies του YouTube αποσυνδέθηκαν ή ζητείται σύνδεση',
   },
   port: {
     label: 'Θύρα',

@@ -2520,6 +2520,41 @@ export default {
     slskdOutagePause: 'Приостанавливать загрузки, когда slskd не работает',
     slskdOutagePauseHint:
       'После стольких песен подряд, которые slskd не смог найти (офлайн или отключён от сети Soulseek), очередь встаёт на паузу вместо загрузки с YouTube, а каналы уведомлений получают сообщение. Она продолжится сама, как только slskd вернётся. 0 отключает это.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'Программа, которая скачивает с YouTube. YouTube часто меняется, и тогда старый yt-dlp проваливает каждую загрузку, пока его не обновят.',
+    ytdlpRunning: 'Используется: {version}',
+    ytdlpFromImage: 'встроенный',
+    ytdlpFromUpdate: 'обновлён',
+    ytdlpLatest: 'Новейшая: {version}',
+    ytdlpChecked: 'проверено {when}',
+    ytdlpAuto: 'Обновлять yt-dlp автоматически',
+    ytdlpAutoHint:
+      'Раз в день Downtify ищет более новый yt-dlp, скачивает его с PyPI, сверяет с опубликованной контрольной суммой и проверяет на видео с YouTube. Используется только версия, прошедшая проверку; предыдущая сохраняется.',
+    ytdlpAutoRestart: 'Перезапускать, когда всё затихнет',
+    ytdlpAutoRestartHint:
+      'Новый yt-dlp загружается при запуске Downtify. Если это включено, Downtify перезапустится сам, когда ничего не скачивается и не выполняется.',
+    ytdlpCheck: 'Проверить сейчас',
+    ytdlpChecking: 'Проверка…',
+    ytdlpDownloading: 'Загрузка…',
+    ytdlpTesting: 'Тестирование…',
+    ytdlpRestart: 'Перезапустить сейчас',
+    ytdlpRestarting: 'Downtify перезапускается…',
+    ytdlpPending:
+      'yt-dlp {version} готов и загрузится при следующем перезапуске.',
+    ytdlpPendingImage:
+      'Встроенный yt-dlp снова загрузится при следующем перезапуске.',
+    ytdlpUsePrevious: 'Вернуться к {version}',
+    ytdlpUseImage: 'Использовать встроенную версию',
+    ytdlpUseImageConfirm:
+      'Вернуться к yt-dlp, поставляемому с Downtify? Автообновление тоже будет выключено.',
+    ytdlpUpdateOut:
+      'Вышел yt-dlp {version}. Включите автообновление, чтобы использовать его до следующего выпуска Downtify.',
+    ytdlpFailing:
+      'Загрузки с YouTube продолжают проваливаться ({count} подряд). Последняя ошибка: {error}',
+    ytdlpBootError: 'Обновлённый yt-dlp не загрузился: {error}',
+    ytdlpNotify:
+      'Настройки > Уведомления могут сообщать, когда загрузки с YouTube продолжают проваливаться, когда yt-dlp обновлён и когда куки вышли из аккаунта.',
   },
   shortcuts: {
     title: 'Горячие клавиши',
@@ -2868,6 +2903,9 @@ export default {
     unsaved: 'Есть несохранённые изменения',
     event_slskd_outage:
       'slskd вне Soulseek: загрузки приостановлены или возобновлены',
+    event_ytdlp:
+      'yt-dlp: загрузки с YouTube проваливаются или снова работают, обновлён, вышла новая версия',
+    event_youtube_cookies: 'Куки YouTube вышли из аккаунта или требуется вход',
   },
   port: {
     label: 'Порт',
