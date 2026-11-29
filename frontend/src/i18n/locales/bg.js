@@ -638,6 +638,22 @@ export default {
     importHint: 'CSV експорт от Soundiiz, TuneMyMusic, Exportify и подобни.',
     importButton: 'Избери CSV файл',
     importFailed: 'CSV файлът не може да бъде импортиран.',
+    bySourceSwitch: 'Покажи всеки източник',
+    bySourceSwitchHint:
+      'Какво каза всеки аудио източник за тези песни, в реда, в който са опитани.',
+    bySourceTitle: 'Неуспешни, по източник',
+    bySourceHint:
+      'Всяка песен се брои веднъж за всеки опитан източник. Източник, който се проваля почти за всяка песен, сочи проблем в източника, а не в песните.',
+    bySourceSongs: { one: '{count} песен', other: '{count} песни' },
+    sourcesTried: 'Опитани източници',
+    sourceNothing: 'Нищо не е намерено',
+    sourceNothingBecause: 'Нищо използваемо не е намерено',
+    sourceSkipped: 'Намерен е файл във формат за избягване',
+    sourceFailed: 'Изтеглянето се провали',
+    sourceRejected: 'Изтеглено, но не съвпада с изданието',
+    sourceNotRecorded: 'Не е записано',
+    sourceNotRecordedHint:
+      'Провалено, преди тази версия да пази подробности по източник, или преди да е опитан някой източник.',
   },
   library: {
     title: 'Библиотека',

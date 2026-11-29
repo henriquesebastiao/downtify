@@ -597,6 +597,21 @@ export default {
     importHint: '支持从 Soundiiz、TuneMyMusic、Exportify 等导出的 CSV 文件。',
     importButton: '选择 CSV 文件',
     importFailed: '无法导入此 CSV 文件。',
+    bySourceSwitch: '显示每个来源',
+    bySourceSwitchHint: '每个音频来源对这些歌曲的结果，按尝试顺序排列。',
+    bySourceTitle: '按来源统计失败',
+    bySourceHint:
+      '每首歌曲在它尝试过的每个来源下各计一次。如果某个来源几乎每首都失败，问题出在该来源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已尝试的来源',
+    sourceNothing: '什么也没找到',
+    sourceNothingBecause: '没找到可用的',
+    sourceSkipped: '找到的文件格式需要避免',
+    sourceFailed: '下载失败',
+    sourceRejected: '已下载，但与发行版本不符',
+    sourceNotRecorded: '未记录',
+    sourceNotRecordedHint:
+      '在此版本开始按来源记录详情之前就已失败，或尚未尝试任何来源。',
   },
   library: {
     title: '音乐库',
