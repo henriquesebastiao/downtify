@@ -59,6 +59,16 @@ Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçlar�
 
 Kabul edilebilir bir şey çıkmazsa, aktarım **Toplam zaman aşımı** içinde bitmezse veya uzak eşte **Kuyruk zaman aşımı**’ndan uzun süre ilerlemeden kuyrukta beklerse, Downtify sonraki ses kaynağına geçer.
 
+### slskd, Soulseek ağının dışındayken
+
+slskd’nin web sayfası açık olabilir ama slskd’nin kendisi Soulseek ağından kopmuş olabilir: Soulseek sunucusu çökmüştür ya da slskd’nin bağlantısı kopmuştur ve yeniden giriş yapamıyordur. slskd o zaman her aramayı reddeder ve her parça onun yerine bir sonraki kaynaktan (YouTube Music, YouTube…) indirilir — uzun bir kuyrukta ya da bir grup yeni [sanatçı takibinde](playlist-monitor.md) binlerce parça.
+
+Aramadan önce Downtify, slskd’ye Soulseek’e giriş yapıp yapmadığını sorar. Yapmamışsa parça doğrudan bir sonraki kaynağa gider ve [slskd neden kullanılmadı](download-queue.md#why-slskd-wasnt-used) paneli bunu **slskd, Soulseek ağının dışındaydı** olarak sayar.
+
+**slskd çalışmadığında indirmeleri duraklat** (Ayarlar → Ses kaynakları → slskd, varsayılan `25`) bu seriyi durdurur. slskd’nin arayamadığı (ağ dışında, ulaşılamaz ya da aramaları reddeden) bu kadar parça art arda gelince Downtify [indirme kuyruğunu duraklatır](download-queue.md#pausing-and-resuming) ve [bildirim](notifications.md) kanallarına haber verir. slskd’nin aradığı ama bulamadığı parçalar sayılmaz ve slskd’nin aradığı herhangi bir parça sayımı sıfırlar.
+
+Kuyruk bu şekilde duraklatılmışken Downtify her dakika slskd’ye sorar ve slskd yeniden giriş yapınca kuyruğu ikinci bir mesajla sürdürür. **İndirmeleri sürdür** (ya da **İndirmeleri duraklat**) düğmesine kendin basarsan kontrol sende olur: Downtify slskd’yi beklemeyi bırakır. Yeniden başlatmadan sonra kuyruk, sen sürdürene kadar duraklatılmış kalır. `0` bunu kapatır.
+
 ### Dosyaları yerinde bırak
 
 **slskd dosyalarını yerinde bırak** açıkken (varsayılan) indirilen dosya slskd klasöründe kalır: Downtify üst verileri, kapağı ve sözleri doğrudan orada içine yazar ve kitaplıkta `slskd/…` yoluyla kaydeder. Kitaplık, oynatıcı ve M3U dosyaları bu yolu kullanır ve `/media/slskd/…` üzerinden sunulur.
