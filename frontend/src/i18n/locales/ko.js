@@ -2229,6 +2229,40 @@ export default {
     slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
     slskdOutagePauseHint:
       'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'YouTube에서 다운로드하는 프로그램입니다. YouTube는 자주 바뀌며, 그러면 오래된 yt-dlp는 업데이트될 때까지 모든 다운로드에 실패합니다.',
+    ytdlpRunning: '사용 중: {version}',
+    ytdlpFromImage: '내장',
+    ytdlpFromUpdate: '업데이트됨',
+    ytdlpLatest: '최신: {version}',
+    ytdlpChecked: '{when} 확인',
+    ytdlpAuto: 'yt-dlp 자동 업데이트',
+    ytdlpAutoHint:
+      '하루에 한 번 Downtify가 더 새로운 yt-dlp를 찾아 PyPI에서 받고, 게시된 체크섬으로 확인한 뒤 YouTube 동영상으로 테스트합니다. 테스트를 통과한 버전만 사용하며, 이전 버전은 보관합니다.',
+    ytdlpAutoRestart: '한가할 때 다시 시작',
+    ytdlpAutoRestartHint:
+      '새 yt-dlp는 Downtify가 시작될 때 불러옵니다. 이 옵션을 켜면 다운로드나 실행 중인 작업이 없을 때 Downtify가 스스로 다시 시작합니다.',
+    ytdlpCheck: '지금 확인',
+    ytdlpChecking: '확인 중…',
+    ytdlpDownloading: '다운로드 중…',
+    ytdlpTesting: '테스트 중…',
+    ytdlpRestart: '지금 다시 시작',
+    ytdlpRestarting: 'Downtify 다시 시작 중…',
+    ytdlpPending:
+      'yt-dlp {version}이(가) 준비되었으며 다음에 다시 시작할 때 불러옵니다.',
+    ytdlpPendingImage: '다음에 다시 시작할 때 내장 yt-dlp를 다시 불러옵니다.',
+    ytdlpUsePrevious: '{version}(으)로 되돌리기',
+    ytdlpUseImage: '내장 버전 사용',
+    ytdlpUseImageConfirm:
+      'Downtify에 포함된 yt-dlp로 되돌릴까요? 자동 업데이트도 꺼집니다.',
+    ytdlpUpdateOut:
+      'yt-dlp {version}이(가) 나왔습니다. 다음 Downtify 릴리스 전에 사용하려면 자동 업데이트를 켜세요.',
+    ytdlpFailing:
+      'YouTube 다운로드가 계속 실패하고 있습니다(연속 {count}회). 마지막 오류: {error}',
+    ytdlpBootError: '업데이트된 yt-dlp를 불러오지 못했습니다: {error}',
+    ytdlpNotify:
+      '설정 > 알림에서 YouTube 다운로드가 계속 실패할 때, yt-dlp가 업데이트될 때, 쿠키가 로그아웃될 때 알림을 받을 수 있습니다.',
   },
   shortcuts: {
     title: '키보드 단축키',
@@ -2569,6 +2603,9 @@ export default {
     unsaved: '저장하지 않은 변경 사항',
     event_slskd_outage:
       'slskd가 Soulseek에서 끊김: 다운로드 일시 중지 또는 재개',
+    event_ytdlp:
+      'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
+    event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',
   },
   port: {
     label: '포트',
