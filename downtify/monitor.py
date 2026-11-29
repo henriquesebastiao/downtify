@@ -10,6 +10,7 @@ import re
 import sqlite3
 import threading
 from collections.abc import AsyncIterator, Awaitable, Iterable, Iterator
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
@@ -78,6 +79,49 @@ from .watch_history import (
 )
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
+#: How long the scheduler spends downloading for one watch before it
+#: moves on to the next. The scheduler checks watches one at a time, so a
+#: big backfill or a slow source would otherwise hold up every other
+#: watch for hours. The watch stays due and carries on at the next sweep,
+#: after the others had their turn.
+WATCH_CHECK_BUDGET_SECONDS = 30 * 60
+
+
+class CheckBudget:
+    """The time one scheduled check may spend starting downloads."""
+
+    def __init__(self, seconds: float) -> None:
+        self.deadline = monotonic() + seconds
+        self.ran_out = False
+
+    def spent(self) -> bool:
+        if not self.ran_out and monotonic() >= self.deadline:
+            self.ran_out = True
+        return self.ran_out
+
+
+#: The running scheduled check's budget; ``None`` for a check someone
+#: started (it runs on its own, beside the scheduler).
+_check_budget: ContextVar[Optional[CheckBudget]] = ContextVar(
+    '_check_budget', default=None
+)
+
+
+def _budget_spent() -> bool:
+    budget = _check_budget.get()
+    return budget is not None and budget.spent()
+
+
+def _checked_now() -> dict[str, Any]:
+    """``last_checked`` for the end of a check - left out when the check
+    ran out of time, so the watch is still due and carries on."""
+
+    budget = _check_budget.get()
+    if budget is not None and budget.ran_out:
+        return {}
+    return {'last_checked': _now_iso()}
+
+
 # Seconds between filesystem reconciliation sweeps (see reconcile_loop).
 RECONCILE_LOOP_INTERVAL = 3600
 MINUTES_PER_DAY = 1440
@@ -1268,8 +1312,8 @@ async def check_playlist(
     await asyncio.to_thread(
         db.update_playlist,
         playlist.id,
-        last_checked=_now_iso(),
         last_track_count=len(tracks),
+        **_checked_now(),
     )
     await asyncio.to_thread(
         _forget_stale_failures,
@@ -1823,6 +1867,10 @@ async def _side_by_side(
             job = await queue.get()
             if job is _DONE:
                 return
+            if _budget_spent():
+                # Out of time (a scheduled check, see CheckBudget): no
+                # new song starts; those running finish.
+                continue
             try:
                 await work(job)
             except Exception:
@@ -1830,11 +1878,16 @@ async def _side_by_side(
 
     workers = [asyncio.create_task(worker()) for _ in range(max(1, limit))]
     try:
+        # Once out of time, nothing more is lined up either.
         if hasattr(jobs, '__aiter__'):
             async for job in jobs:  # type: ignore[union-attr]
+                if _budget_spent():
+                    break
                 await queue.put(job)
         else:
             for job in jobs:  # type: ignore[union-attr]
+                if _budget_spent():
+                    break
                 await queue.put(job)
         for _ in workers:
             await queue.put(_DONE)
@@ -2795,8 +2848,8 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     await asyncio.to_thread(
         db.update_playlist,
         playlist.id,
-        last_checked=_now_iso(),
         last_track_count=_release_count(albums),
+        **_checked_now(),
     )
     return downloaded
 
@@ -3235,6 +3288,8 @@ async def monitor_loop(
                 downloader = get_downloader()
                 if downloader is None:
                     continue
+                budget = CheckBudget(WATCH_CHECK_BUDGET_SECONDS)
+                token = _check_budget.set(budget)
                 try:
                     count = await check_watch(
                         pl,
@@ -3246,6 +3301,14 @@ async def monitor_loop(
                         get_library() if get_library else None,
                         get_podcasts() if get_podcasts else None,
                     )
+                    if budget.ran_out:
+                        logger.info(
+                            'Watch "{}" used its {} minutes; the rest of '
+                            'its songs download at the next sweep, after '
+                            'the other watches',
+                            pl.name,
+                            WATCH_CHECK_BUDGET_SECONDS // 60,
+                        )
                     if count > 0:
                         logger.info(
                             'Auto-downloaded {} new track(s) from "{}"',
@@ -3259,6 +3322,8 @@ async def monitor_loop(
                     logger.exception(
                         'Error while checking watch "{}"', pl.name
                     )
+                finally:
+                    _check_budget.reset(token)
         except Exception:
             logger.exception('Unexpected error in monitor loop')
         await asyncio.sleep(MONITOR_LOOP_INTERVAL)
