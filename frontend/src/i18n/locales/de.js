@@ -1697,6 +1697,8 @@ export default {
     noSongs: 'Keine Titel dieser Überwachung auf dem Datenträger',
     noSongsHint:
       'Sie erscheinen hier, sobald eine Prüfung sie herunterlädt oder in deiner Bibliothek findet.',
+    nextTry: 'nächster Versuch {when}',
+    nextTryNextCheck: 'wird bei der nächsten Prüfung erneut versucht',
   },
   origin: {
     menu: 'Woher er kommt',

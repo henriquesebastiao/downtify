@@ -1673,6 +1673,8 @@ export default {
     noSongs: 'Ninguna canción de esta vigilancia en el disco',
     noSongsHint:
       'Aparecen aquí cuando una comprobación las descarga o las encuentra en tu biblioteca.',
+    nextTry: 'próximo intento {when}',
+    nextTryNextCheck: 'se reintenta en la próxima comprobación',
   },
   origin: {
     menu: 'De dónde viene',

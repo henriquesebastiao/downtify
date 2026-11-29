@@ -1658,6 +1658,8 @@ export default {
     noSongs: 'Nenhuma música deste monitoramento no disco',
     noSongsHint:
       'Elas aparecem aqui quando uma verificação as baixa ou as encontra na sua biblioteca.',
+    nextTry: 'próxima tentativa {when}',
+    nextTryNextCheck: 'tentada de novo na próxima verificação',
   },
   origin: {
     menu: 'De onde veio',

@@ -1693,6 +1693,8 @@ export default {
     noSongs: 'Aucun titre de cette surveillance sur le disque',
     noSongsHint:
       'Ils apparaissent ici dès qu’une vérification les télécharge ou les trouve dans votre bibliothèque.',
+    nextTry: 'prochain essai {when}',
+    nextTryNextCheck: 'réessayé à la prochaine vérification',
   },
   origin: {
     menu: 'D’où il vient',

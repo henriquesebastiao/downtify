@@ -1553,6 +1553,8 @@ export default {
     },
     noSongs: '磁碟上沒有來自此監看項目的歌曲',
     noSongsHint: '檢查時下載歌曲或在媒體庫中找到歌曲後，就會顯示在這裡。',
+    nextTry: '下次嘗試 {when}',
+    nextTryNextCheck: '下次檢查時重試',
   },
   origin: {
     menu: '歌曲來源',
