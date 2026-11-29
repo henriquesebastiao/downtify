@@ -1978,6 +1978,9 @@ export default {
     overwrite: 'Újratöltés, ha a fájl létezik',
     overwriteHint:
       'Kapcsold ki, hogy a könyvtárban lévő dalokat kihagyja és sávszélességet spóroljon.',
+    overwriteKeepBetter: 'Csak azonos vagy jobb hangra cserélje',
+    overwriteKeepBetterHint:
+      'Egy újra letöltött dal csak akkor cseréli le a meglévő fájlodat, ha a hangja legalább olyan jó: a veszteségmentes veri a veszteségeset, utána a bitráta dönt. Különben a fájlod úgy marad, ahogy van.',
     completeAlbums: 'Minden album maradjon teljes',
     completeAlbumsHint:
       'Az előadófigyelés minden kiadáshoz újra letölti a dalt, amelyen szerepel (album, válogatás, deluxe kiadás), ahelyett hogy a meglévő példányt kapcsolná hozzá. Több tárhelyet foglal.',

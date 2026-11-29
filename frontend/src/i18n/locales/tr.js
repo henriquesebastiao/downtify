@@ -1960,6 +1960,9 @@ export default {
     overwrite: 'Dosya varsa yeniden indir',
     overwriteHint:
       'Kitaplıktaki şarkıları atlayıp bant genişliğinden tasarruf etmek için kapat.',
+    overwriteKeepBetter: 'Yalnızca eşit veya daha iyi sesle değiştir',
+    overwriteKeepBetterHint:
+      'Yeniden indirilen bir şarkı, sesi en az onun kadar iyiyse elindeki dosyanın yerini alır: kayıpsız kayıplıyı geçer, sonra bit hızı karar verir. Aksi halde dosyan olduğu gibi kalır.',
     completeAlbums: 'Her albümü eksiksiz tut',
     completeAlbumsHint:
       'Sanatçı İzleme, bir şarkıyı yer aldığı her yayın için (albüm, en iyiler derlemesi, deluxe sürüm) zaten sahip olduğun kopyayı bağlamak yerine yeniden indirir. Daha fazla disk alanı kullanır.',

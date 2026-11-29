@@ -1861,6 +1861,9 @@ export default {
       '將歌曲存到各專輯的資料夾。搭配「依藝人整理」時會變成「藝人/專輯」。',
     overwrite: '檔案已存在時重新下載',
     overwriteHint: '關閉後會略過媒體庫中已有的歌曲，節省流量。',
+    overwriteKeepBetter: '僅以同等或更好的音訊取代',
+    overwriteKeepBetterHint:
+      '再次下載的歌曲只有在音訊至少同樣好時才會取代你已有的檔案：無損優先於失真格式，其次比較位元率。否則你已有的檔案會保持不變。',
     completeAlbums: '保持每張專輯完整',
     completeAlbumsHint:
       '藝人監看會為歌曲所在的每個發行（專輯、精選輯、豪華版）重新下載一份，而不是連結你已有的副本。會佔用更多磁碟空間。',

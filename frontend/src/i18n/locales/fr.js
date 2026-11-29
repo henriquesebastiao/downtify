@@ -2016,6 +2016,9 @@ export default {
     overwrite: 'Retélécharger si le fichier existe',
     overwriteHint:
       'Désactivez pour ignorer les titres déjà présents et économiser de la bande passante.',
+    overwriteKeepBetter: 'Remplacer uniquement par un audio égal ou meilleur',
+    overwriteKeepBetterHint:
+      'Un titre retéléchargé ne remplace votre fichier que si son audio est au moins aussi bon : le sans perte l’emporte sur l’audio avec perte, puis le débit décide. Sinon, votre fichier est conservé tel quel.',
     completeAlbums: 'Garder chaque album complet',
     completeAlbumsHint:
       "Le suivi d'artistes retélécharge un titre pour chaque sortie où il figure (un album, un best-of, une édition deluxe) au lieu de lier la copie que vous avez déjà. Prend plus de place sur le disque.",

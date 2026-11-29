@@ -863,6 +863,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     'aurral_enabled': False,
     'download_cover_art': True,
     'overwrite_existing_files': True,
+    # With overwrite_existing_files on, a song downloaded again only
+    # replaces the file of the same name with audio at least as good
+    # (downtify/audio_quality.py, Downloader._keep_if_worse).
+    'overwrite_keep_better': False,
     'organize_by_artist': True,
     'organize_by_album': True,
     'search_albums': True,
@@ -10335,6 +10339,7 @@ async def update_settings_endpoint(
                 )
             elif key in {
                 'cover_largest',
+                'overwrite_keep_better',
                 'artist_watch_deezer',
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
@@ -10473,6 +10478,10 @@ async def update_settings_endpoint(
                 state.downloader.overwrite_existing_files = bool(
                     payload['overwrite_existing_files']
                 )
+            if 'overwrite_keep_better' in payload:
+                state.downloader.overwrite_keep_better = state.settings[
+                    'overwrite_keep_better'
+                ]
             if 'max_track_duration_seconds' in payload:
                 state.downloader.max_track_duration_seconds = state.settings[
                     'max_track_duration_seconds'

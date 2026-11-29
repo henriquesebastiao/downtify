@@ -1832,6 +1832,9 @@ export default {
       '每张专辑保存到独立文件夹，同时开启“按艺人整理”时，结构为“艺人/专辑”。',
     overwrite: '文件存在时重新下载',
     overwriteHint: '关闭后跳过音乐库中已有的歌曲，节省带宽。',
+    overwriteKeepBetter: '仅用同等或更好的音频替换',
+    overwriteKeepBetterHint:
+      '再次下载的歌曲只有在音频至少同样好时才会替换你已有的文件：无损优先于有损，其次比较比特率。否则你已有的文件保持不变。',
     completeAlbums: '保持每张专辑完整',
     completeAlbumsHint:
       '艺人监控会为歌曲所在的每个发行（专辑、精选集、豪华版）重新下载一份，而不是链接你已有的副本。会占用更多磁盘空间。',

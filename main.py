@@ -1061,6 +1061,8 @@ def build_app() -> FastAPI:
         overwrite_existing_files=bool(
             api.state.settings.get('overwrite_existing_files', True)
         ),
+        overwrite_keep_better=api.state.settings.get('overwrite_keep_better')
+        is True,
         audio_providers=api._effective_audio_providers(api.state.settings),
         slskd_settings=api._effective_slskd_settings(api.state.settings),
         deemix_settings=api._effective_deemix_settings(api.state.settings),
