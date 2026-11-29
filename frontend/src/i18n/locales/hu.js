@@ -1975,9 +1975,10 @@ export default {
     byAlbum: 'Rendezés album szerint',
     byAlbumHint:
       'Albumonként külön mappába menti a dalokat. „Előadó szerint”-tel együtt: Előadó/Album.',
-    matchFolderCase: 'Meglévő mappa használata kis-/nagybetű-eltérésnél',
+    matchFolderCase:
+      'Meglévő mappa és fájl használata kis-/nagybetű-eltérésnél',
     matchFolderCaseHint:
-      'Kis- és nagybetűt megkülönböztető lemezen az új letöltés abba a meglévő mappába kerül, amelynek neve csak ebben tér el („LINKIN PARK” → „Linkin Park”), ahelyett hogy egy másodikat hozna létre. A címkék nem változnak.',
+      'Kis- és nagybetűt megkülönböztető lemezen az új letöltés abba a meglévő mappába kerül, amelynek neve csak ebben tér el („LINKIN PARK” → „Linkin Park”), ahelyett hogy egy másodikat hozna létre, és az a fájl, amelynek neve csak ebben tér el, a dal fájljának számít, ahelyett hogy másodszor is mentené. A címkék nem változnak.',
     overwrite: 'Újratöltés, ha a fájl létezik',
     overwriteHint:
       'Kapcsold ki, hogy a könyvtárban lévő dalokat kihagyja és sávszélességet spóroljon.',

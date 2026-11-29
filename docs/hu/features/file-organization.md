@@ -84,9 +84,9 @@ Ha inkább egyetlen albumként tartaná együtt a lejátszási listát (hasznos 
 
 Ha a *Rendezés előadó szerint* be van kapcsolva, és úgy töltesz le Spotify-lejátszási listát, hogy az M3U-generálás is be van kapcsolva, az M3U a `<downloads>/Playlists/<lejátszási-lista-neve>.m3u` útvonalra kerül, nem a lejátszási lista almappájába. Ennek oka, hogy a számok most több előadómappában szétszórva vannak. Az M3U-n belüli relatív útvonalak továbbra is helyesen oldódnak fel, bárhová csatolod is a könyvtárat.
 
-## Csak kis- és nagybetűben eltérő mappanevek
+## Csak kis- és nagybetűben eltérő mappa- és fájlnevek
 
-A források nem mindig ugyanúgy írják egy előadó vagy album nevét: az egyik kiadás a `Linkin Park`, a következő a `LINKIN PARK` nevén jelenik meg. Kis- és nagybetűt megkülönböztető lemezen (a szokásos Linux-szerveren) ez második mappát hozna létre ugyanannak az előadónak. Ha a **Beállítások → Letöltések és fájlok → Meglévő mappa használata kis-/nagybetű-eltérésnél** be van kapcsolva (alapértelmezés), az új letöltés ehelyett a már létező mappába kerül:
+A források nem mindig ugyanúgy írják egy előadó vagy album nevét: az egyik kiadás a `Linkin Park`, a következő a `LINKIN PARK` nevén jelenik meg. Kis- és nagybetűt megkülönböztető lemezen (a szokásos Linux-szerveren) ez második mappát hozna létre ugyanannak az előadónak, vagy második fájlt ugyanannak a dalnak (egy cím egyszer `(Feat. X)`, máskor `(feat. X)` alakban). Ha a **Beállítások → Letöltések és fájlok → Meglévő mappa és fájl használata kis-/nagybetű-eltérésnél** be van kapcsolva (alapértelmezés), az új letöltés ehelyett a már létező mappába kerül:
 
 ```
 downloads/
@@ -97,12 +97,12 @@ downloads/
 ```
 
 - Minden mappára vonatkozik, amelyet a Downtify a dalról nevez el: az előadó- és albummappákra, valamint azokra, amelyeket a **Fájlnév** sablon ad hozzá `/` jellel. A lejátszási lista mappája megtartja a lista nevét.
-- Csak a mappa lesz újra felhasználva. A fájlnév és a címkék megőrzik a forrás írásmódját (a fenti **Album előadója** címke továbbra is `LINKIN PARK`); a Navidrome és más médiaszerverek a címkék szerint csoportosítanak.
+- Az a fájl, amelynek neve csak kis- és nagybetűben tér el, a dal fájlja: a dal nem kerül mellé másodszor is, és bekapcsolt **Újratöltés, ha a fájl létezik** mellett a meglévő nevén cserélődik. Az új fájlnevek és a címkék megőrzik a forrás írásmódját (a fenti **Album előadója** címke továbbra is `LINKIN PARK`); a Navidrome és más médiaszerverek a címkék szerint csoportosítanak.
 - Ha már több, csak kis- és nagybetűben eltérő mappa van (a beállítás előttről), az lesz használva, amelyikben már ott van az album mappája; ha ez nem dönt, az, amelyik úgy van írva, mint a számnál, különben a rendezett sorrendben első, így a választás mindig ugyanaz. A lemezen már meglévő mappákat a Downtify soha nem vonja össze és nem nevezi át.
 - Annak ellenőrzése, hogy egy dal már a könyvtárban van-e (kikapcsolt **Újratöltés, ha a fájl létezik** mellett), a [kézzel lecserélt](replace-audio.md#downloads-leave-a-replaced-file-alone) hang ellenőrzése és az M3U-listák ugyanabban a mappában keresnek, ahová a letöltés kerül.
 - A macOS és Windows lemezei eleve egy mappának tekintik az ilyen neveket; ott a beállítás csak annyit tesz, hogy a tárolt útvonal a mappa valódi írásmódját használja.
 
-Kapcsold ki, ha írásmódonként külön mappát szeretnél, mint korábban.
+Kapcsold ki, ha írásmódonként külön mappát és fájlt szeretnél, mint korábban.
 
 ## A beállítás módosítása
 

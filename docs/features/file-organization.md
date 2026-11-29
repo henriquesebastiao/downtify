@@ -84,9 +84,9 @@ To keep a playlist together as one album instead (handy for Plex and other serve
 
 When *Organize by artist* is on and you download a Spotify playlist with M3U generation also enabled, the M3U is placed in `<downloads>/Playlists/<playlist-name>.m3u` rather than inside the playlist subfolder. This is because the tracks are now spread across multiple artist folders. The relative paths inside the M3U still resolve correctly regardless of where you mount the library.
 
-## Folder names that differ only in case
+## Folder and file names that differ only in case
 
-Sources don't always spell an artist or an album the same way: one release is by `Linkin Park`, the next by `LINKIN PARK`. On a case-sensitive disk (the usual Linux server) that would make a second folder for the same artist. With **Settings → Downloads & files → Reuse folders that differ only in case** on (the default), a new download goes into the folder that already exists instead:
+Sources don't always spell an artist, an album or a title the same way: one release is by `Linkin Park`, the next by `LINKIN PARK`, and a title comes as `(Feat. X)` one time and `(feat. X)` the next. On a case-sensitive disk (the usual Linux server) that would make a second folder for the same artist, or a second file for the same song. With **Settings → Downloads & files → Reuse folders and files that differ only in case** on (the default), a new download goes into the folder that already exists instead:
 
 ```
 downloads/
@@ -97,12 +97,12 @@ downloads/
 ```
 
 - It covers every folder Downtify names after the song: the artist and album folders, and the folders a **File name** template adds with `/`. A per-playlist folder keeps its playlist's name.
-- Only the folder is reused. The file name and the tags keep the source's spelling (the **Album artist** tag above still says `LINKIN PARK`); Navidrome and other media servers group by the tags.
-- Where several folders already differ only in case (made before this setting), the one that already holds the album's folder is used; if that doesn't decide it, the one spelled like the song, else the first in sorted order, so the choice is the same every time. Folders already on disk are never merged or renamed.
-- The check for a song already in the library (**Download again if the file exists** off), the check for audio [replaced by hand](replace-audio.md#downloads-leave-a-replaced-file-alone), and M3U playlists look in the same folder a download goes to.
-- macOS and Windows disks already treat such names as one folder; there the setting only makes the stored path use the folder's real spelling.
+- A file whose name differs only in case is the song's file: the song isn't saved a second time next to it, and with **Download again if the file exists** on it is replaced under its existing name. New file names and the tags keep the source's spelling (the **Album artist** tag above still says `LINKIN PARK`); Navidrome and other media servers group by the tags.
+- Where several folders already differ only in case (made before this setting), the one that already holds the album's folder is used; if that doesn't decide it, the one spelled like the song, else the first in sorted order, so the choice is the same every time. Folders and files already on disk are never merged or renamed.
+- The check for a song already in the library (**Download again if the file exists** off), the check for audio [replaced by hand](replace-audio.md#downloads-leave-a-replaced-file-alone), and M3U playlists look at the same folder and file a download goes to.
+- macOS and Windows disks already treat such names as one; there the setting only makes the stored path use the real spelling on disk.
 
-Turn it off to get a folder per spelling, as before.
+Turn it off to get a folder and a file per spelling, as before.
 
 ## Changing the setting
 

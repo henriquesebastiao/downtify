@@ -84,9 +84,9 @@ Para manter uma playlist junta como um único álbum (útil para o Plex e outros
 
 Quando *Organizar por artista* está ativado e você baixa uma playlist do Spotify com a geração de M3U também ativada, o M3U é colocado em `<downloads>/Playlists/<nome-da-playlist>.m3u` em vez de ficar dentro da subpasta da playlist. Isso acontece porque as faixas agora ficam espalhadas por várias pastas de artistas. Os caminhos relativos dentro do M3U continuam resolvendo corretamente, não importa onde você monte a biblioteca.
 
-## Nomes de pasta que diferem só em maiúsculas/minúsculas
+## Nomes de pasta e de arquivo que diferem só em maiúsculas/minúsculas
 
-As fontes nem sempre escrevem um artista ou um álbum do mesmo jeito: um lançamento é de `Linkin Park`, o seguinte de `LINKIN PARK`. Em um disco que diferencia maiúsculas de minúsculas (o servidor Linux de sempre), isso criaria uma segunda pasta para o mesmo artista. Com **Configurações → Downloads e arquivos → Reutilizar pastas que diferem só em maiúsculas/minúsculas** ativado (o padrão), um novo download vai para a pasta que já existe:
+As fontes nem sempre escrevem um artista ou um álbum do mesmo jeito: um lançamento é de `Linkin Park`, o seguinte de `LINKIN PARK`. Em um disco que diferencia maiúsculas de minúsculas (o servidor Linux de sempre), isso criaria uma segunda pasta para o mesmo artista, ou um segundo arquivo para a mesma música (um título escrito `(Feat. X)` uma vez e `(feat. X)` na seguinte). Com **Configurações → Downloads e arquivos → Reutilizar pastas e arquivos que diferem só em maiúsculas/minúsculas** ativado (o padrão), um novo download vai para a pasta que já existe:
 
 ```
 downloads/
@@ -97,12 +97,12 @@ downloads/
 ```
 
 - Vale para toda pasta que o Downtify nomeia a partir da música: as pastas de artista e de álbum, e as que um modelo de **Nome do arquivo** adiciona com `/`. A pasta de uma playlist mantém o nome da playlist.
-- Só a pasta é reutilizada. O nome do arquivo e as tags mantêm a grafia da fonte (a tag **Artista do álbum** acima continua dizendo `LINKIN PARK`); o Navidrome e outros servidores de mídia agrupam pelas tags.
+- Um arquivo cujo nome difere só em maiúsculas/minúsculas é o arquivo da música: a música não é salva uma segunda vez ao lado dele e, com **Baixar de novo se o arquivo existir** ligado, ele é substituído com o nome que já tem. Os novos nomes de arquivo e as tags mantêm a grafia da fonte (a tag **Artista do álbum** acima continua dizendo `LINKIN PARK`); o Navidrome e outros servidores de mídia agrupam pelas tags.
 - Se já existem várias pastas que diferem só em maiúsculas/minúsculas (criadas antes desta opção), é usada a que já contém a pasta do álbum; se isso não decidir, a escrita como na música e, senão, a primeira em ordem, então a escolha é sempre a mesma. Pastas que já estão no disco nunca são mescladas nem renomeadas.
 - A verificação de música já na biblioteca (com **Baixar de novo se o arquivo existir** desligado), a de áudio [substituído à mão](replace-audio.md#downloads-leave-a-replaced-file-alone) e as playlists M3U olham na mesma pasta para onde o download vai.
 - Discos no macOS e no Windows já tratam esses nomes como uma pasta só; lá a opção só faz o caminho salvo usar a grafia real da pasta.
 
-Desligue para ter uma pasta por grafia, como antes.
+Desligue para ter uma pasta e um arquivo por grafia, como antes.
 
 ## Mudando a configuração
 

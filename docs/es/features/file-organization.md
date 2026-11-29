@@ -84,9 +84,9 @@ Para mantener una playlist junta como un solo álbum (útil para Plex y otros se
 
 Cuando *Organizar por artista* está activado y descargas una playlist de Spotify con la generación de M3U también activada, el M3U se coloca en `<downloads>/Playlists/<nombre-de-la-playlist>.m3u` en lugar de dentro de la subcarpeta de la playlist. Esto se debe a que las canciones ahora están repartidas por varias carpetas de artistas. Las rutas relativas dentro del M3U siguen resolviéndose correctamente dondequiera que montes la biblioteca.
 
-## Nombres de carpeta que solo difieren en mayúsculas/minúsculas
+## Nombres de carpeta y de archivo que solo difieren en mayúsculas/minúsculas
 
-Las fuentes no siempre escriben igual un artista o un álbum: un lanzamiento es de `Linkin Park` y el siguiente de `LINKIN PARK`. En un disco que distingue mayúsculas de minúsculas (el servidor Linux habitual) eso crearía una segunda carpeta para el mismo artista. Con **Ajustes → Descargas y archivos → Reutilizar carpetas que solo difieren en mayúsculas/minúsculas** activado (el valor predeterminado), una descarga nueva va a la carpeta que ya existe:
+Las fuentes no siempre escriben igual un artista o un álbum: un lanzamiento es de `Linkin Park` y el siguiente de `LINKIN PARK`. En un disco que distingue mayúsculas de minúsculas (el servidor Linux habitual) eso crearía una segunda carpeta para el mismo artista, o un segundo archivo para la misma canción (un título escrito `(Feat. X)` una vez y `(feat. X)` la siguiente). Con **Ajustes → Descargas y archivos → Reutilizar carpetas y archivos que solo difieren en mayúsculas/minúsculas** activado (el valor predeterminado), una descarga nueva va a la carpeta que ya existe:
 
 ```
 downloads/
@@ -97,12 +97,12 @@ downloads/
 ```
 
 - Se aplica a toda carpeta que Downtify nombra a partir de la canción: las carpetas de artista y de álbum, y las que añade con `/` una plantilla de **Nombre de archivo**. La carpeta de una playlist conserva el nombre de su playlist.
-- Solo se reutiliza la carpeta. El nombre del archivo y las etiquetas mantienen la grafía de la fuente (la etiqueta **Artista del álbum** de arriba sigue diciendo `LINKIN PARK`); Navidrome y otros servidores multimedia agrupan por las etiquetas.
+- Un archivo cuyo nombre solo difiere en mayúsculas/minúsculas es el archivo de la canción: la canción no se guarda una segunda vez a su lado y, con **Descargar de nuevo si el archivo existe** activado, se reemplaza con su nombre existente. Los nombres de archivo nuevos y las etiquetas mantienen la grafía de la fuente (la etiqueta **Artista del álbum** de arriba sigue diciendo `LINKIN PARK`); Navidrome y otros servidores multimedia agrupan por las etiquetas.
 - Si ya hay varias carpetas que solo difieren en mayúsculas/minúsculas (creadas antes de este ajuste), se usa la que ya contiene la carpeta del álbum; si eso no decide, la escrita como en la canción y, si no, la primera en orden, así que la elección es siempre la misma. Las carpetas que ya están en el disco nunca se fusionan ni se renombran.
 - La comprobación de si una canción ya está en la biblioteca (con **Descargar de nuevo si el archivo existe** desactivado), la del audio [reemplazado a mano](replace-audio.md#downloads-leave-a-replaced-file-alone) y las playlists M3U miran en la misma carpeta a la que va la descarga.
 - Los discos de macOS y Windows ya tratan esos nombres como una sola carpeta; ahí el ajuste solo hace que la ruta guardada use la grafía real de la carpeta.
 
-Desactívalo para tener una carpeta por grafía, como antes.
+Desactívalo para tener una carpeta y un archivo por grafía, como antes.
 
 ## Cambiar el ajuste
 

@@ -308,14 +308,13 @@ def _norm_stored(name: str) -> str:
     return str(name or '').strip().replace('\\', '/')
 
 
-def _folders_folded(stem: str) -> str:
-    """*stem* with its folders in casefold and its file name as it is:
-    ``Linkin Park/Meteora/Numb`` and ``LINKIN PARK/meteora/Numb`` give the
-    same key, as the downloader reuses a folder whose name differs only in
-    case (``match_folder_case``)."""
+def _case_folded(stem: str) -> str:
+    """*stem* in casefold: ``Linkin Park/Meteora/Numb`` and ``LINKIN
+    PARK/meteora/NUMB`` give the same key, as the downloader reuses a
+    folder or file whose name differs only in case
+    (``match_folder_case``)."""
 
-    folders, slash, name = _norm_stored(stem).rpartition('/')
-    return f'{folders.casefold()}{slash}{name}'
+    return _norm_stored(stem).casefold()
 
 
 @dataclass(frozen=True)
@@ -343,7 +342,7 @@ class LibrarySnapshot:
             stem, dot, ext = path.rpartition('.')
             if dot and ext.lower() in _AUDIO_EXTENSIONS:
                 by_stem.setdefault(stem, path)
-                by_folded_stem.setdefault(_folders_folded(stem), path)
+                by_folded_stem.setdefault(_case_folded(stem), path)
         return cls(
             track_files={
                 tid: _norm_stored(name) for tid, name in track_files.items()
@@ -357,16 +356,16 @@ class LibrarySnapshot:
         return _norm_stored(filename) in self.stored
 
     def file_for_stem(
-        self, stem: str, *, any_folder_case: bool = False
+        self, stem: str, *, any_case: bool = False
     ) -> Optional[str]:
         """The audio file at *stem* (a library path without extension).
-        With *any_folder_case*, also one in folders whose names differ
-        from *stem*'s only in case - where a download with
+        With *any_case*, also one whose folders or file name differ from
+        *stem*'s only in case - where a download with
         ``match_folder_case`` on finds it."""
 
         found = self.by_stem.get(_norm_stored(stem))
-        if found is None and any_folder_case:
-            found = self.by_folded_stem.get(_folders_folded(stem))
+        if found is None and any_case:
+            found = self.by_folded_stem.get(_case_folded(stem))
         return found
 
 
@@ -417,7 +416,7 @@ def _file_in_snapshot(
         return canonical
     found = snapshot.file_for_stem(
         downloader.expected_stem_for(track, subdir=subdir),
-        any_folder_case=bool(getattr(downloader, 'match_folder_case', True)),
+        any_case=bool(getattr(downloader, 'match_folder_case', True)),
     )
     if found:
         return found

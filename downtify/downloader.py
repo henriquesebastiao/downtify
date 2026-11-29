@@ -382,17 +382,19 @@ def _sanitize(text: str) -> str:
     return sanitize_file_name(text)
 
 
-def matching_folder_name(
+def matching_name(
     wanted: str,
     siblings: Iterable[str],
     holds_next: Optional[Callable[[str], bool]] = None,
 ) -> str:
-    """The name to give folder *wanted*, given the *siblings* already in
-    its parent folder (their names).
+    """The name to give folder (or file) *wanted*, given the *siblings*
+    already in its parent folder (their names; for a file, the audio
+    files' names without extension).
 
     *wanted* itself unless a sibling's name differs from it only in case
     (:meth:`str.casefold`) - then that sibling's spelling, so a case-
-    sensitive disk never gets ``LINKIN PARK/`` next to ``Linkin Park/``.
+    sensitive disk never gets ``LINKIN PARK/`` next to ``Linkin Park/``,
+    nor ``Song (Feat. X).mp3`` next to ``Song (feat. X).mp3``.
     When several siblings qualify, those *holds_next* accepts (they
     already hold the next folder of the path) come first; among them -
     or among all, when none does - *wanted*'s own spelling, else the
@@ -417,6 +419,22 @@ def _subfolder_names(folder: Path) -> list[str]:
     try:
         with os.scandir(folder) as entries:
             return [entry.name for entry in entries if entry.is_dir()]
+    except OSError:
+        return []
+
+
+def _audio_stems(folder: Path) -> list[str]:
+    """Names without extension of the audio files directly in *folder*;
+    none when it can't be read."""
+
+    try:
+        with os.scandir(folder) as entries:
+            return [
+                stem
+                for entry in entries
+                for stem, dot, ext in [entry.name.rpartition('.')]
+                if dot and ext.lower() in _AUDIO_EXTENSIONS and entry.is_file()
+            ]
     except OSError:
         return []
 
@@ -1100,9 +1118,11 @@ class Downloader:
         The folders named after the song - artist and album (organize by
         artist/album) and those of the output template - reuse an
         existing folder whose name differs only in case (see
-        :meth:`_case_matched`), which reads folder names. A per-playlist
-        folder is kept as it is: it is the playlist's own, and its M3U,
-        cover and deletion address it by the playlist's name. Without
+        :meth:`_case_matched`), and so does the file name: an audio file
+        there whose name differs only in case is the song's file, under
+        its own spelling. That reads folder names. A per-playlist folder
+        is kept as it is: it is the playlist's own, and its M3U, cover
+        and deletion address it by the playlist's name. Without
         ``match_case`` there is no disk access at all.
         """
 
@@ -1117,17 +1137,21 @@ class Downloader:
                 self.download_dir.joinpath(*kept), named
             )
         folders = kept + named
+        target_dir = self.download_dir.joinpath(*folders)
+        basename = output_parts[-1]
+        if match_case and getattr(self, 'match_folder_case', True):
+            basename = matching_name(basename, _audio_stems(target_dir))
         return (
-            self.download_dir.joinpath(*folders),
+            target_dir,
             ''.join(f'{folder}/' for folder in folders),
-            output_parts[-1],
+            basename,
         )
 
     def _case_matched(self, parent: Path, folders: list[str]) -> list[str]:
         """*folders* (a path below *parent*, one name per level) spelled
         like the folders already on disk: each level takes the name of an
         existing folder that differs from it only in case
-        (:func:`matching_folder_name`), so a case-sensitive disk doesn't
+        (:func:`matching_name`), so a case-sensitive disk doesn't
         get a second folder per spelling of an artist or album. One
         listing per level, until a level is new. Unchanged with
         ``match_folder_case`` off."""
@@ -1142,7 +1166,7 @@ class Downloader:
                 if index + 1 < len(folders)
                 else None
             )
-            chosen = matching_folder_name(name, siblings, holds_next)
+            chosen = matching_name(name, siblings, holds_next)
             matched.append(chosen)
             if chosen not in siblings:
                 # A new folder: nothing below it exists yet.
@@ -1156,8 +1180,8 @@ class Downloader:
         """The library path :meth:`existing_filename_for` looks for,
         without the extension (``<subdir>/<file>``) - no disk access, so
         many songs can be checked against an in-memory listing. Folders
-        are spelled as the song names them: a folder that differs only in
-        case isn't looked up (see
+        and the file name are spelled as the song names them: a name that
+        differs only in case isn't looked up (see
         :meth:`downtify.playlist_batches.LibrarySnapshot.file_for_stem`)."""
 
         _target_dir, prefix, basename = self._expected_location(

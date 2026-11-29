@@ -84,9 +84,9 @@ Pour garder une playlist réunie en un seul album (pratique pour Plex et les aut
 
 Quand *Classer par artiste* est activé et que vous téléchargez une playlist Spotify avec la génération de M3U également activée, le M3U est placé dans `<downloads>/Playlists/<nom-de-la-playlist>.m3u` plutôt que dans le sous-dossier de la playlist. C’est parce que les titres sont désormais répartis dans plusieurs dossiers d’artistes. Les chemins relatifs à l’intérieur du M3U se résolvent toujours correctement, où que vous montiez la bibliothèque.
 
-## Noms de dossier qui ne diffèrent que par la casse
+## Noms de dossier et de fichier qui ne diffèrent que par la casse
 
-Les sources n’écrivent pas toujours un artiste ou un album de la même façon : une sortie est de `Linkin Park`, la suivante de `LINKIN PARK`. Sur un disque sensible à la casse (le serveur Linux habituel), cela créerait un second dossier pour le même artiste. Avec **Paramètres → Téléchargements et fichiers → Réutiliser les dossiers qui ne diffèrent que par la casse** activé (par défaut), un nouveau téléchargement va plutôt dans le dossier qui existe déjà :
+Les sources n’écrivent pas toujours un artiste ou un album de la même façon : une sortie est de `Linkin Park`, la suivante de `LINKIN PARK`. Sur un disque sensible à la casse (le serveur Linux habituel), cela créerait un second dossier pour le même artiste, ou un second fichier pour le même titre (écrit `(Feat. X)` une fois et `(feat. X)` la suivante). Avec **Paramètres → Téléchargements et fichiers → Réutiliser les dossiers et fichiers qui ne diffèrent que par la casse** activé (par défaut), un nouveau téléchargement va plutôt dans le dossier qui existe déjà :
 
 ```
 downloads/
@@ -97,12 +97,12 @@ downloads/
 ```
 
 - Cela vaut pour chaque dossier que Downtify nomme d’après le titre : les dossiers d’artiste et d’album, et ceux qu’un modèle de **Nom de fichier** ajoute avec `/`. Le dossier d’une playlist garde le nom de sa playlist.
-- Seul le dossier est réutilisé. Le nom du fichier et les tags gardent l’orthographe de la source (le tag **Artiste de l’album** ci-dessus indique toujours `LINKIN PARK`) ; Navidrome et les autres serveurs multimédias regroupent d’après les tags.
+- Un fichier dont le nom ne diffère que par la casse est le fichier du morceau : il n’est pas enregistré une seconde fois à côté, et avec **Retélécharger si le fichier existe** activé, il est remplacé sous son nom existant. Les nouveaux noms de fichier et les tags gardent l’orthographe de la source (le tag **Artiste de l’album** ci-dessus indique toujours `LINKIN PARK`) ; Navidrome et les autres serveurs multimédias regroupent d’après les tags.
 - S’il existe déjà plusieurs dossiers qui ne diffèrent que par la casse (créés avant ce réglage), celui qui contient déjà le dossier de l’album est utilisé ; si cela ne suffit pas, celui écrit comme dans le morceau, sinon le premier dans l’ordre de tri : le choix est donc toujours le même. Les dossiers déjà présents sur le disque ne sont jamais fusionnés ni renommés.
 - La vérification d’un titre déjà dans la bibliothèque (avec **Retélécharger si le fichier existe** désactivé), celle de l’audio [remplacé à la main](replace-audio.md#downloads-leave-a-replaced-file-alone) et les playlists M3U regardent dans le même dossier que celui où va le téléchargement.
 - Les disques sous macOS et Windows traitent déjà ces noms comme un seul dossier ; là, le réglage fait seulement en sorte que le chemin enregistré utilise l’orthographe réelle du dossier.
 
-Désactivez-le pour obtenir un dossier par orthographe, comme avant.
+Désactivez-le pour obtenir un dossier et un fichier par orthographe, comme avant.
 
 ## Changer le réglage
 

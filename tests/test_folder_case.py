@@ -18,7 +18,7 @@ import pytest
 
 from downtify import api
 from downtify import downloader as downloader_mod
-from downtify.downloader import Downloader, matching_folder_name
+from downtify.downloader import Downloader, matching_name
 from downtify.playlist_batches import LibrarySnapshot, split_tracks_by_library
 
 # A single silent MPEG frame: enough for mutagen to tag it.
@@ -131,21 +131,18 @@ def _place(tmp_path: Path, relative: str) -> Path:
 
 
 def test_a_new_name_is_kept_as_it_is():
-    assert matching_folder_name('LINKIN PARK', []) == 'LINKIN PARK'
+    assert matching_name('LINKIN PARK', []) == 'LINKIN PARK'
     assert (
-        matching_folder_name('LINKIN PARK', ['Linkin Park Tribute', 'Muse'])
+        matching_name('LINKIN PARK', ['Linkin Park Tribute', 'Muse'])
         == 'LINKIN PARK'
     )
 
 
 def test_an_existing_folder_differing_only_in_case_is_reused():
     assert (
-        matching_folder_name('LINKIN PARK', ['Muse', 'Linkin Park'])
-        == 'Linkin Park'
+        matching_name('LINKIN PARK', ['Muse', 'Linkin Park']) == 'Linkin Park'
     )
-    assert matching_folder_name('MÖTLEY CRÜE', ['Mötley Crüe']) == (
-        'Mötley Crüe'
-    )
+    assert matching_name('MÖTLEY CRÜE', ['Mötley Crüe']) == ('Mötley Crüe')
 
 
 def test_one_match_does_not_look_inside_it():
@@ -153,25 +150,25 @@ def test_one_match_does_not_look_inside_it():
         raise AssertionError('only consulted when several folders match')
 
     assert (
-        matching_folder_name('linkin park', ['Linkin Park'], holds_next)
+        matching_name('linkin park', ['Linkin Park'], holds_next)
         == 'Linkin Park'
     )
 
 
 def test_several_matches_take_the_first_in_sorted_order():
     siblings = ['linkin park', 'Linkin Park']
-    assert matching_folder_name('LINKIN PARK', siblings) == 'Linkin Park'
+    assert matching_name('LINKIN PARK', siblings) == 'Linkin Park'
     assert (
-        matching_folder_name('LINKIN PARK', siblings, lambda _name: False)
+        matching_name('LINKIN PARK', siblings, lambda _name: False)
         == 'Linkin Park'
     )
 
 
 def test_several_matches_prefer_the_song_s_own_spelling():
     siblings = ['linkin park', 'Linkin Park', 'LINKIN PARK']
-    assert matching_folder_name('linkin park', siblings) == 'linkin park'
+    assert matching_name('linkin park', siblings) == 'linkin park'
     assert (
-        matching_folder_name('Linkin Park', siblings, lambda _name: False)
+        matching_name('Linkin Park', siblings, lambda _name: False)
         == 'Linkin Park'
     )
 
@@ -181,19 +178,17 @@ def test_several_matches_prefer_the_one_holding_the_next_folder():
     holding = {'linkin park', 'Linkin Park'}
 
     assert (
-        matching_folder_name('LINKIN PARK', siblings, holding.__contains__)
+        matching_name('LINKIN PARK', siblings, holding.__contains__)
         == 'Linkin Park'
     )
     # The holder wins over the song's own spelling.
     assert (
-        matching_folder_name(
-            'LINKIN PARK', siblings, {'linkin park'}.__contains__
-        )
+        matching_name('LINKIN PARK', siblings, {'linkin park'}.__contains__)
         == 'linkin park'
     )
     # Among holders, the song's own spelling.
     assert (
-        matching_folder_name('linkin park', siblings, holding.__contains__)
+        matching_name('linkin park', siblings, holding.__contains__)
         == 'linkin park'
     )
 
@@ -345,6 +340,84 @@ def test_a_downloader_built_without_the_setting_matches(tmp_path):
     ]
 
 
+# ── File names that differ only in case ──────────────────────────────────
+
+# The same song, its title spelled another way by the source this time.
+SHOUTED = 'Linkin Park - FAINT.mp3'
+
+
+def _no_scan(*_args, **_kwargs):
+    raise AssertionError('found where it would be downloaded to')
+
+
+def test_existing_filename_for_finds_a_file_name_differing_only_in_case(
+    tmp_path,
+):
+    _place(tmp_path, f'Linkin Park/Meteora/{SHOUTED}')
+
+    assert _organized(tmp_path).existing_filename_for(dict(FAINT)) == (
+        f'Linkin Park/Meteora/{SHOUTED}'
+    )
+
+
+def test_skip_existing_finds_a_file_name_differing_only_in_case(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        downloader_mod.yt_dlp, 'YoutubeDL', _YoutubeDLMustNotRun
+    )
+    _place(tmp_path, f'Linkin Park/Meteora/{SHOUTED}')
+    loader = _organized(tmp_path, overwrite_existing_files=False)
+    monkeypatch.setattr(loader, '_scan_library', _no_scan)
+
+    assert loader.download(dict(FAINT)) == f'Linkin Park/Meteora/{SHOUTED}'
+
+
+def test_download_again_rewrites_the_file_under_its_own_spelling(
+    tmp_path, offline
+):
+    # "Download again if the file exists" on: the song's file is written
+    # where it is, not saved a second time under the source's spelling.
+    _place(tmp_path, f'Linkin Park/Meteora/{SHOUTED}')
+
+    stored = _organized(tmp_path, overwrite_existing_files=True).download(
+        dict(FAINT)
+    )
+
+    assert stored == f'Linkin Park/Meteora/{SHOUTED}'
+    folder = tmp_path / 'Linkin Park' / 'Meteora'
+    assert [p.name for p in folder.iterdir() if p.suffix == '.mp3'] == [
+        SHOUTED
+    ]
+
+
+def test_a_playlist_summary_finds_a_file_name_differing_only_in_case(
+    tmp_path,
+):
+    _place(tmp_path, f'Linkin Park/Meteora/{SHOUTED}')
+    snapshot = LibrarySnapshot.build({}, [f'Linkin Park/Meteora/{SHOUTED}'])
+    loader = _organized(tmp_path)
+
+    on_disk = split_tracks_by_library(
+        [dict(FAINT)], downloader=loader, track_index=None
+    )
+    in_memory = split_tracks_by_library(
+        [dict(FAINT)], downloader=loader, track_index=None, snapshot=snapshot
+    )
+
+    assert on_disk == in_memory == (1, [])
+
+
+def test_the_snapshot_wants_the_exact_file_name_without_the_setting():
+    snapshot = LibrarySnapshot.build({}, [f'Linkin Park/Meteora/{SHOUTED}'])
+    stem = 'Linkin Park/Meteora/Linkin Park - Faint'
+
+    assert snapshot.file_for_stem(stem) is None
+    assert snapshot.file_for_stem(stem, any_case=True) == (
+        f'Linkin Park/Meteora/{SHOUTED}'
+    )
+
+
 # ── Several spellings already on disk (case-sensitive disks only) ────────
 
 
@@ -386,6 +459,19 @@ def test_off_creates_a_second_folder(tmp_path, offline):
         'LINKIN PARK',
         'Linkin Park',
     ]
+
+
+@_needs_case_sensitive_disk
+def test_off_saves_a_second_file_under_the_song_s_spelling(tmp_path, offline):
+    _place(tmp_path, f'LINKIN PARK/METEORA/{SHOUTED}')
+
+    stored = _organized(
+        tmp_path, match_folder_case=False, overwrite_existing_files=True
+    ).download(dict(FAINT))
+
+    assert stored == f'LINKIN PARK/METEORA/{FILE}'
+    folder = tmp_path / 'LINKIN PARK' / 'METEORA'
+    assert sorted(p.name for p in folder.iterdir()) == [SHOUTED, FILE]
 
 
 # ── The setting ──────────────────────────────────────────────────────────
