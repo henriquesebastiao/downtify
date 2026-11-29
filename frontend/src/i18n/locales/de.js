@@ -1516,6 +1516,12 @@ export default {
     save: 'Speichern',
     saved: 'Überwachung aktualisiert',
     retargeted: '{name} wird jetzt überwacht',
+    filterCantRead: 'Nicht lesbar',
+    cantRead: 'Nicht lesbar',
+    cantReadLine:
+      '{reason}. Die letzten {count} Prüfungen sind gescheitert, daher bekommt diese Beobachtung keine neuen Titel, bis sie wieder gelesen werden kann.',
+    cantReadTitle:
+      '{reason}. {count} Prüfungen in Folge gescheitert (zuerst {when}); die Beobachtung bekommt keine neuen Titel, bis sie gelesen werden kann. Fehler: {error}',
   },
   artistReleases: {
     title: 'Veröffentlichungen',
@@ -2692,6 +2698,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
     event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',
+    event_watch_failing: 'Eine Beobachtung ist nicht lesbar oder geht wieder',
   },
   port: {
     label: 'Port',

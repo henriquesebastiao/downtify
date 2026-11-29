@@ -1478,6 +1478,12 @@ export default {
     save: 'Mentés',
     saved: 'Figyelés frissítve',
     retargeted: 'Most figyelve: {name}',
+    filterCantRead: 'Nem olvasható',
+    cantRead: 'Nem olvasható',
+    cantReadLine:
+      '{reason}. Az utolsó {count} ellenőrzés sikertelen volt, így ez a figyelés nem kap új számokat, amíg újra nem olvasható.',
+    cantReadTitle:
+      '{reason}. {count} egymás utáni ellenőrzés sikertelen (az első {when}); a figyelés nem kap új számokat, amíg nem olvasható. Hiba: {error}',
   },
   artistReleases: {
     title: 'Kiadványok',
@@ -2636,6 +2642,7 @@ export default {
       'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
     event_youtube_cookies:
       'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
+    event_watch_failing: 'Egy figyelés nem olvasható, vagy újra működik',
   },
   port: {
     label: 'Port',

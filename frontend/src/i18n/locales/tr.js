@@ -1471,6 +1471,12 @@ export default {
     save: 'Kaydet',
     saved: 'İzleme güncellendi',
     retargeted: 'Artık {name} izleniyor',
+    filterCantRead: 'Okunamıyor',
+    cantRead: 'Okunamıyor',
+    cantReadLine:
+      '{reason}. Son {count} kontrol başarısız oldu, bu yüzden bu takip yeniden okunabilene kadar yeni parça almıyor.',
+    cantReadTitle:
+      '{reason}. Art arda {count} kontrol başarısız oldu (ilki {when}); takip okunabilene kadar yeni parça almıyor. Hata: {error}',
   },
   artistReleases: {
     title: 'Yayınlar',
@@ -2615,6 +2621,7 @@ export default {
       'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
     event_youtube_cookies:
       'YouTube çerezlerinin oturumu kapandı ya da giriş isteniyor',
+    event_watch_failing: 'Bir takip okunamıyor ya da yeniden çalışıyor',
   },
   port: {
     label: 'Port',
