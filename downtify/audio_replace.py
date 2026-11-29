@@ -35,6 +35,7 @@ doesn't write over it.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import subprocess
@@ -48,6 +49,7 @@ from mutagen.id3 import ID3, ID3NoHeaderError
 
 from . import providers
 from .library_catalog import UPGRADE_STAGING_MARKER
+from .ytdlp_folder import move_into_place
 
 #: File types whose audio can be replaced: the formats Downtify writes.
 REPLACEABLE_FORMATS = ('mp3', 'flac', 'm4a', 'ogg', 'opus')
@@ -309,11 +311,61 @@ def replace_audio(
         if providers.parse_soundcloud_url(video_id) is not None
         else 'youtube'
     )
+    # In yt-dlp's folder when there is one (downtify.ytdlp_folder), so
+    # nothing half-done sits beside the song meanwhile.
+    folder = getattr(downloader, 'ytdlp_folder', None)
+    with contextlib.ExitStack() as stack:
+        work_dir = (
+            stack.enter_context(folder.job()) if folder else target.parent
+        )
+        after = _replace_from(
+            downloader,
+            target,
+            video_id,
+            work_dir,
+            basename,
+            song=song,
+            progress_cb=progress_cb,
+            provider=provider,
+            fmt=fmt,
+        )
+    try:
+        os.utime(str(target), ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    except OSError:
+        pass
+    logger.info(
+        'Replaced the audio of {} with video {} ({:.0f}s -> {:.0f}s)',
+        target.name,
+        video_id,
+        before,
+        after,
+    )
+    return {
+        'duration_before': round(before, 1),
+        'duration_after': round(after, 1),
+    }
+
+
+def _replace_from(
+    downloader: Any,
+    target: Path,
+    video_id: str,
+    work_dir: Path,
+    basename: str,
+    *,
+    song: dict[str, Any],
+    progress_cb: Optional[ProgressCallback],
+    provider: str,
+    fmt: str,
+) -> float:
+    """Download into *work_dir* and put the audio in *target*'s place; the
+    new length."""
+
     staged: Optional[Path] = None
     try:
         staged = downloader.fetch_audio(
             video_id,
-            target.parent,
+            work_dir,
             basename,
             song=song,
             progress_cb=progress_cb,
@@ -330,29 +382,15 @@ def replace_audio(
         if progress_cb is not None:
             progress_cb(98.0, 'Copying tags', provider)
         copy_tags(target, staged)
-        os.replace(str(staged), str(target))
+        move_into_place(staged, target)
         staged = None
     finally:
         # Whatever is left of the staging download (a failed conversion
         # leaves the upstream file) goes.
-        for leftover in target.parent.glob(f'{basename}.*'):
+        for leftover in work_dir.glob(f'{basename}.*'):
             if leftover.is_file():
                 leftover.unlink(missing_ok=True)
-    try:
-        os.utime(str(target), ns=(stat.st_atime_ns, stat.st_mtime_ns))
-    except OSError:
-        pass
-    logger.info(
-        'Replaced the audio of {} with video {} ({:.0f}s -> {:.0f}s)',
-        target.name,
-        video_id,
-        before,
-        after,
-    )
-    return {
-        'duration_before': round(before, 1),
-        'duration_after': round(after, 1),
-    }
+    return after
 
 
 # ── From a file ─────────────────────────────────────────────────────────
