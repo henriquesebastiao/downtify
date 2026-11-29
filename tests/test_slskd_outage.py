@@ -203,10 +203,12 @@ def test_pauses_after_a_run_and_resumes_when_slskd_is_back(
                 break
         assert queue_pause.paused
         assert watch.paused_by_outage
-        for _ in range(200):
-            await asyncio.sleep(0)
-            if not queue_pause.paused:
-                break
+        # The watch asks slskd on a worker thread, so give it real time
+        # (not a fixed count of loop ticks, which a slow runner outpaces).
+        deadline = asyncio.get_running_loop().time() + 5
+        while queue_pause.paused:
+            assert asyncio.get_running_loop().time() < deadline
+            await asyncio.sleep(0.01)
 
     asyncio.run(run())
     assert not queue_pause.paused
