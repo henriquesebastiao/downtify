@@ -211,6 +211,18 @@ Clique no nome de um monitoramento ou no botão **Editar** dele. A janela mostra
 
 Isso é útil para playlists "ao vivo" que são substituídas: abra o monitoramento para conferir qual playlist ele realmente segue e cole a nova se ela mudou.
 
+## Monitoramentos que não podem ser lidos
+
+Cada verificação começa lendo as músicas da playlist (ou os lançamentos do artista). Quando isso falha — a playlist foi apagada ou ficou privada, o serviço mudou ou não respondeu —, o monitoramento não recebe músicas novas, e antes isso só aparecia no log.
+
+Agora, depois de três verificações seguidas com falha:
+
+- o monitoramento mostra um selo vermelho **Não dá para ler** na página do Monitor (passe o mouse por cima para ver o motivo, desde quando e o erro), e a página dele diz por quê;
+- o filtro **Não dá para ler** ao lado de **Todos** lista só esses monitoramentos;
+- a [notificação](notifications.md) de **monitoramentos** avisa, uma vez.
+
+O motivo é um palpite a partir do erro: _não encontrada — apagada ou ficou privada?_, _o serviço não respondeu_ ou _o Spotify mudou o player_. A primeira verificação que consegue ler de novo tira o selo, com uma mensagem "funcionando de novo" se o alerta tiver saído. As contagens ficam em `<data>/watch_reads.json`, então sobrevivem a um reinício; apagar um monitoramento esquece a contagem dele.
+
 ## Ordenação
 
 O controle **Ordenar por** acima da lista ordena a aba atual por:

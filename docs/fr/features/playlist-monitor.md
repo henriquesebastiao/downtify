@@ -211,6 +211,18 @@ Cliquez sur le nom d’une surveillance ou sur son bouton **Modifier**. La boît
 
 C’est pratique pour des playlists « vivantes » qu’on remplace : ouvrez la surveillance pour vérifier quelle playlist elle suit vraiment, et collez la nouvelle si elle a changé.
 
+## Suivis illisibles
+
+Chaque vérification commence par lire les morceaux de la playlist (ou les sorties de l’artiste). Quand cela échoue — la playlist a été supprimée ou rendue privée, le service a changé ou n’a pas répondu —, le suivi ne reçoit plus de nouveaux morceaux, et jusqu’ici seul le journal le montrait.
+
+Désormais, après trois vérifications ratées d’affilée :
+
+- le suivi affiche un badge rouge **Illisible** sur la page Surveillance (survolez-le pour voir la raison, depuis quand et l’erreur), et sa page explique pourquoi ;
+- le filtre **Illisible** à côté de **Tout** n’affiche que ces suivis ;
+- la [notification](notifications.md) des **suivis** le signale, une fois.
+
+La raison est une estimation tirée de l’erreur : _introuvable — supprimée ou rendue privée ?_, _le service n’a pas répondu_ ou _Spotify a changé son lecteur_. La première vérification qui parvient à le relire retire le badge, avec un message « fonctionne de nouveau » si l’alerte était partie. Les compteurs sont gardés dans `<data>/watch_reads.json` et survivent donc à un redémarrage ; supprimer un suivi oublie son compteur.
+
 ## Tri
 
 Le contrôle **Trier par** au-dessus de la liste ordonne l’onglet courant par :

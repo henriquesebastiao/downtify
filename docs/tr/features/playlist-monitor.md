@@ -211,6 +211,18 @@ Bir izlemenin adına ya da **Düzenle** düğmesine tıklayın. Pencere, izlenen
 
 Bu, değiştirilen “canlı” çalma listeleri için kullanışlıdır: gerçekte hangi çalma listesini izlediğini görmek için izlemeyi açın ve değiştiyse yenisini yapıştırın.
 
+## Okunamayan takipler
+
+Her kontrol, çalma listesinin parçalarını (ya da sanatçının yayınlarını) okuyarak başlar. Bu başarısız olunca — liste silinmiş ya da özel yapılmış, hizmet değişmiş ya da yanıt vermemişse — takip yeni parça almaz ve bu daha önce yalnızca günlükte görünürdü.
+
+Artık art arda üç başarısız kontrolden sonra:
+
+- takip, İzleyici sayfasında kırmızı bir **Okunamıyor** rozeti gösterir (nedeni, ne zamandan beri olduğunu ve hatayı görmek için üzerine gel) ve kendi sayfası nedenini söyler;
+- **Tümü**’nün yanındaki **Okunamıyor** filtresi yalnızca bu takipleri listeler;
+- **takip** [bildirimi](notifications.md) bunu bir kez söyler.
+
+Neden, hatadan yapılan en iyi tahmindir: _bulunamadı — silindi ya da özel mi yapıldı?_, _hizmet yanıt vermedi_ ya da _Spotify oynatıcısını değiştirdi_. Onu yeniden okuyabilen ilk kontrol rozeti kaldırır; uyarı gönderilmişse “yeniden çalışıyor” mesajı da gelir. Sayılar `<data>/watch_reads.json` içinde tutulur, bu yüzden yeniden başlatmada kaybolmaz; bir takibi silmek onun sayısını da unutur.
+
 ## Sıralama
 
 Listenin üstündeki **Sırala** denetimi geçerli sekmeyi şuna göre sıralar:

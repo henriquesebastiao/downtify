@@ -211,6 +211,18 @@ Haz clic en el nombre de una vigilancia o en su botón **Editar**. El diálogo m
 
 Esto es útil para playlists «en vivo» que se reemplazan: abre la vigilancia para comprobar qué playlist sigue realmente, y pega la nueva si cambió.
 
+## Seguimientos que no se pueden leer
+
+Cada comprobación empieza leyendo las canciones de la playlist (o los lanzamientos del artista). Cuando eso falla — la playlist se borró o se hizo privada, el servicio cambió o no respondió —, el seguimiento no recibe canciones nuevas, y eso antes solo se veía en el log.
+
+Ahora, tras tres comprobaciones fallidas seguidas:
+
+- el seguimiento muestra una etiqueta roja **No se puede leer** en la página del Monitor (pasa el ratón por encima para ver el motivo, desde cuándo y el error), y su página dice por qué;
+- el filtro **No se puede leer** junto a **Todo** muestra solo esos seguimientos;
+- la [notificación](notifications.md) de **seguimientos** lo avisa una vez.
+
+El motivo es la mejor suposición a partir del error: _no encontrada — ¿borrada o hecha privada?_, _el servicio no respondió_ o _Spotify cambió su reproductor_. La primera comprobación que vuelve a leerlo quita la etiqueta, con un mensaje «funciona de nuevo» si se había enviado el aviso. Los contadores se guardan en `<data>/watch_reads.json`, así que sobreviven a un reinicio; borrar un seguimiento olvida su contador.
+
 ## Ordenación
 
 El control **Ordenar por** sobre la lista ordena la pestaña actual por:
