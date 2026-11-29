@@ -84,9 +84,10 @@
 
     <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div class="flex min-w-0 flex-col gap-3">
+        <StillMissing v-if="tab === 'missing'" />
         <!-- The server's queue isn't read yet: not "nothing queued". -->
         <UiSkeletonRows
-          v-if="!queue.length && !queueSynced"
+          v-else-if="!queue.length && !queueSynced"
           :count="4"
           action
           row-class="h-[72px] rounded-[14px] border border-line-2 bg-surface px-4"
@@ -272,6 +273,7 @@ import QueueItem from '/src/components/queue/QueueItem.vue'
 import DownloadExclusions from '/src/components/queue/DownloadExclusions.vue'
 import CsvImport from '/src/components/queue/CsvImport.vue'
 import SlskdMisses from '/src/components/queue/SlskdMisses.vue'
+import StillMissing from '/src/components/queue/StillMissing.vue'
 import {
   queueSynced,
   useDownloadManager,
@@ -281,6 +283,7 @@ import {
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
 import { useQueuePause } from '/src/model/queuePause'
+import { useStillMissing } from '/src/model/stillMissing'
 import { useUi } from '/src/model/ui'
 import { queueRowEstimate } from '/src/lib/queueList'
 import { shouldJumpToActive } from '/src/lib/queueTab'
@@ -297,11 +300,13 @@ const library = useLibrary()
 const ui = useUi()
 const auth = useAuth()
 const queuePause = useQueuePause()
+const missing = useStillMissing()
 const listRoot = ref(null)
 const scrollMargin = ref(0)
 
 syncQueueFromServer().catch(() => {})
 queuePause.refresh().catch(() => {})
+missing.refresh().catch(() => {})
 
 const queue = computed(() => {
   tracker.queueVersion.value
@@ -316,7 +321,7 @@ const counts = computed(() => {
   return result
 })
 
-const TABS = ['active', 'queued', 'done', 'failed', 'all']
+const TABS = ['active', 'queued', 'done', 'failed', 'missing', 'all']
 const tab = computed(() => {
   const requested = String(route.params.tab || '')
   if (TABS.includes(requested)) return requested
@@ -339,6 +344,12 @@ const tabs = computed(() =>
     ['queued', t('queue.tabQueued'), counts.value.queued],
     ['done', t('queue.tabDone'), counts.value.done],
     ['failed', t('queue.tabFailed'), counts.value.failed],
+    // Saved on the server: stays after a reload, unlike the tabs above.
+    [
+      'missing',
+      t('queue.tabMissing'),
+      missing.loaded.value ? missing.songs.value.length : undefined,
+    ],
     ['all', t('queue.tabAll'), queue.value.length],
   ].map(([id, label, count]) => ({
     id,
@@ -432,6 +443,16 @@ const activeBatches = computed(() =>
 watch(
   () => counts.value.done,
   () => library.refreshSoon(1500)
+)
+
+watch(tab, (now) => {
+  if (now === 'missing') missing.refresh().catch(() => {})
+})
+
+// A song that finished or failed may join or leave "Still missing".
+watch(
+  () => [counts.value.done, counts.value.failed],
+  () => missing.refreshSoon()
 )
 
 async function toggleQueue(change) {

@@ -511,6 +511,29 @@ export default {
     playCountSpotify: 'Spotify 재생 횟수',
     playCountYoutubeMusic: 'YouTube Music 재생 횟수 (근사치)',
   },
+  stillMissing: {
+    hint: '실패한 뒤 아직 다운로드되지 않은 모든 곡입니다(감시 항목과 대기열). 저장되므로 새로고침이나 재시작 후에도 남아 있습니다. 어떤 소스든 곡을 다운로드하면 목록에서 사라집니다. 업데이트(yt-dlp 수정, 새 소스) 후 다시 시도하세요.',
+    tryAll: '모두 다시 시도 ({count})',
+    tryOne: '다시 시도',
+    retrying: '다시 시도 중',
+    fromQueue: '대기열에서',
+    attempts: {
+      one: '{count}회 실패',
+      other: '{count}회 실패',
+    },
+    since: '처음 {when}',
+    last: '마지막 {when}',
+    emptyTitle: '없는 곡이 없습니다',
+    emptyBody: '실패한 곡은 모두 그 뒤 다운로드되었습니다.',
+    started: {
+      one: '{count}개 다시 시도 시작',
+      other: '{count}개 다시 시도 시작',
+    },
+    checkFailed: {
+      one: '감시 항목 {count}개를 확인하지 못했습니다',
+      other: '감시 항목 {count}개를 확인하지 못했습니다',
+    },
+  },
   slskdMisses: {
     title: 'slskd를 쓰지 못한 이유',
     hint: 'slskd에 없어서 다른 소스가 받았거나 아무 데서도 찾지 못한 곡입니다. 이유를 누르면 예시와 바꿀 설정이 나옵니다.',
@@ -579,6 +602,7 @@ export default {
     tabQueued: '대기 중',
     tabDone: '완료',
     tabFailed: '실패',
+    tabMissing: '아직 없음',
     tabAll: '전체',
     countActive: {
       one: '{count}개 다운로드 중',

@@ -515,6 +515,29 @@ export default {
     playCountSpotify: 'Spotify’daki dinlenme sayısı',
     playCountYoutubeMusic: 'YouTube Music’teki dinlenme sayısı (yaklaşık)',
   },
+  stillMissing: {
+    hint: 'Başarısız olan ve o zamandan beri indirilmemiş her şarkı, takiplerinden ve kuyruktan. Liste kaydedilir, bu yüzden yenileme veya yeniden başlatmadan sonra da kalır. Herhangi bir kaynak şarkıyı indirdiği anda listeden çıkar. Bir güncellemeden sonra (yt-dlp düzeltmesi, yeni kaynak) yeniden dene.',
+    tryAll: 'Hepsini yeniden dene ({count})',
+    tryOne: 'Yeniden dene',
+    retrying: 'Yeniden deneniyor',
+    fromQueue: 'Kuyruktan',
+    attempts: {
+      one: '{count} kez başarısız',
+      other: '{count} kez başarısız',
+    },
+    since: 'ilk {when}',
+    last: 'son {when}',
+    emptyTitle: 'Eksik bir şey yok',
+    emptyBody: 'Başarısız olan her şarkı o zamandan beri indirildi.',
+    started: {
+      one: '{count} yeniden deneme başladı',
+      other: '{count} yeniden deneme başladı',
+    },
+    checkFailed: {
+      one: '{count} takip kontrol edilemedi',
+      other: '{count} takip kontrol edilemedi',
+    },
+  },
   slskdMisses: {
     title: 'slskd neden kullanılmadı',
     hint: 'slskd’de bulunmadığı için başka bir kaynağın indirdiği veya hiç bulunamayan şarkılar. Örnekler ve neyi değiştireceğin için bir nedene tıkla.',
@@ -584,6 +607,7 @@ export default {
     tabQueued: 'Bekleyen',
     tabDone: 'Tamamlanan',
     tabFailed: 'Başarısız',
+    tabMissing: 'Hâlâ eksik',
     tabAll: 'Tümü',
     countActive: { one: '{count} indiriliyor', other: '{count} indiriliyor' },
     countQueued: { one: '{count} bekliyor', other: '{count} bekliyor' },

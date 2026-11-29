@@ -516,6 +516,29 @@ export default {
     playCountSpotify: 'Lejátszások a Spotifyon',
     playCountYoutubeMusic: 'Lejátszások a YouTube Musicon (hozzávetőleges)',
   },
+  stillMissing: {
+    hint: 'Minden dal, ami sikertelen volt, és azóta sem töltődött le, a figyelésekből és a sorból. A lista mentve van, így újratöltés vagy újraindítás után is megmarad. Egy dal lekerül a listáról, amint bármelyik forrás letölti. Frissítés után (yt-dlp javítás, új forrás) próbáld újra.',
+    tryAll: 'Mind újrapróbálása ({count})',
+    tryOne: 'Újrapróbálás',
+    retrying: 'Újrapróbálás folyik',
+    fromQueue: 'A sorból',
+    attempts: {
+      one: '{count} alkalommal sikertelen',
+      other: '{count} alkalommal sikertelen',
+    },
+    since: 'először {when}',
+    last: 'utoljára {when}',
+    emptyTitle: 'Semmi sem hiányzik',
+    emptyBody: 'Minden sikertelen dal azóta letöltődött.',
+    started: {
+      one: '{count} újrapróbálás elindítva',
+      other: '{count} újrapróbálás elindítva',
+    },
+    checkFailed: {
+      one: '{count} figyelés nem ellenőrizhető',
+      other: '{count} figyelés nem ellenőrizhető',
+    },
+  },
   slskdMisses: {
     title: 'Miért nem az slskd töltötte le',
     hint: 'Dalok, amelyeket másik forrás töltött le, vagy sehol sem találtak, miután az slskd-nek nem volt. Kattints egy okra a példákért és a teendőkért.',
@@ -585,6 +608,7 @@ export default {
     tabQueued: 'Várakozik',
     tabDone: 'Kész',
     tabFailed: 'Sikertelen',
+    tabMissing: 'Még hiányzik',
     tabAll: 'Összes',
     countActive: {
       one: '{count} letöltés alatt',

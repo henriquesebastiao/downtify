@@ -479,6 +479,29 @@ export default {
     playCountSpotify: 'Spotify 播放次数',
     playCountYoutubeMusic: 'YouTube Music 播放次数（估算）',
   },
+  stillMissing: {
+    hint: '所有下载失败且之后仍未下载成功的歌曲，来自你的监视和队列。列表会保存，刷新页面或重启后仍然保留。任何来源下载成功后，歌曲就会离开此列表。更新后（yt-dlp 修复、新来源）再试一次。',
+    tryAll: '全部重试（{count}）',
+    tryOne: '重试',
+    retrying: '正在重试',
+    fromQueue: '来自队列',
+    attempts: {
+      one: '失败 {count} 次',
+      other: '失败 {count} 次',
+    },
+    since: '首次 {when}',
+    last: '最近 {when}',
+    emptyTitle: '没有缺失',
+    emptyBody: '所有失败的歌曲之后都已下载。',
+    started: {
+      one: '已开始 {count} 项重试',
+      other: '已开始 {count} 项重试',
+    },
+    checkFailed: {
+      one: '无法检查 {count} 个监视',
+      other: '无法检查 {count} 个监视',
+    },
+  },
   slskdMisses: {
     title: '为何没有使用 slskd',
     hint: 'slskd 没有结果后，由其他来源下载或哪里都找不到的歌曲。点击某个原因查看示例和可调整的设置。',
@@ -541,6 +564,7 @@ export default {
     tabQueued: '等待中',
     tabDone: '已完成',
     tabFailed: '失败',
+    tabMissing: '仍然缺失',
     tabAll: '全部',
     countActive: { one: '{count} 项正在下载', other: '{count} 项正在下载' },
     countQueued: { one: '{count} 项等待中', other: '{count} 项等待中' },

@@ -533,6 +533,29 @@ export default {
     playCountSpotify: 'Écoutes sur Spotify',
     playCountYoutubeMusic: 'Écoutes sur YouTube Music (approximatif)',
   },
+  stillMissing: {
+    hint: "Chaque morceau qui a échoué et n'a pas été téléchargé depuis, venant de vos suivis et de la file. La liste est enregistrée : elle reste après un rechargement ou un redémarrage. Un morceau quitte la liste dès qu'une source le télécharge. Après une mise à jour (correctif yt-dlp, nouvelle source), réessayez.",
+    tryAll: 'Tout réessayer ({count})',
+    tryOne: 'Réessayer',
+    retrying: 'Nouvel essai',
+    fromQueue: 'Depuis la file',
+    attempts: {
+      one: 'Échec {count} fois',
+      other: 'Échec {count} fois',
+    },
+    since: 'premier {when}',
+    last: 'dernier {when}',
+    emptyTitle: 'Rien ne manque',
+    emptyBody: 'Chaque morceau en échec a été téléchargé depuis.',
+    started: {
+      one: '{count} nouvel essai lancé',
+      other: '{count} nouveaux essais lancés',
+    },
+    checkFailed: {
+      one: 'Impossible de vérifier {count} suivi',
+      other: 'Impossible de vérifier {count} suivis',
+    },
+  },
   slskdMisses: {
     title: "Pourquoi slskd n'a pas servi",
     hint: "Les chansons qu'une autre source a téléchargées, ou introuvables, quand slskd n'avait rien. Cliquez sur une raison pour des exemples et ce qu'il faut changer.",
@@ -602,6 +625,7 @@ export default {
     tabQueued: 'En attente',
     tabDone: 'Terminés',
     tabFailed: 'Échecs',
+    tabMissing: 'Toujours manquants',
     tabAll: 'Tous',
     countActive: {
       one: '{count} en téléchargement',

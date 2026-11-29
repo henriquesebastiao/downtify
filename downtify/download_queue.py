@@ -141,6 +141,8 @@ class FailedDownload(PendingDownload):
     """One saved failed job, and why it failed."""
 
     message: str = ''
+    #: When it last failed (ISO 8601, UTC), ``''`` when unknown.
+    failed_at: str = ''
 
 
 class PendingDownloads:
@@ -340,12 +342,12 @@ class PendingDownloads:
 
         with self._connect() as conn:
             found = conn.execute(
-                'SELECT song_id, song, options, user_ids, message '
+                'SELECT song_id, song, options, user_ids, message, failed_at '
                 'FROM failed_downloads ORDER BY seq'
             ).fetchall()
         rows: list[FailedDownload] = []
         for raw in found:
-            song_id, song, options, user_ids, message = tuple(raw)
+            song_id, song, options, user_ids, message, failed_at = tuple(raw)
             try:
                 song_dict = json.loads(song)
                 options_dict = json.loads(options or '{}')
@@ -365,6 +367,7 @@ class PendingDownloads:
                     else {},
                     user_ids=_user_ids(user_ids),
                     message=str(message or ''),
+                    failed_at=str(failed_at or ''),
                 )
             )
         return rows

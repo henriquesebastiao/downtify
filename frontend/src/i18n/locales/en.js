@@ -507,6 +507,29 @@ export default {
     playCountSpotify: 'Plays on Spotify',
     playCountYoutubeMusic: 'Plays on YouTube Music (approximate)',
   },
+  stillMissing: {
+    hint: "Every song that failed and hasn't been downloaded since, from your watches and the queue. It's saved, so it stays after a reload or a restart. A song leaves this list as soon as any source downloads it. After an update (a yt-dlp fix, a new source), try them again.",
+    tryAll: 'Try all again ({count})',
+    tryOne: 'Try again',
+    retrying: 'Trying again',
+    fromQueue: 'From the queue',
+    attempts: {
+      one: 'Failed {count} time',
+      other: 'Failed {count} times',
+    },
+    since: 'first {when}',
+    last: 'last {when}',
+    emptyTitle: 'Nothing missing',
+    emptyBody: 'Every song that failed has been downloaded since.',
+    started: {
+      one: 'Started {count} retry',
+      other: 'Started {count} retries',
+    },
+    checkFailed: {
+      one: "Couldn't check {count} watch",
+      other: "Couldn't check {count} watches",
+    },
+  },
   slskdMisses: {
     title: "Why slskd wasn't used",
     hint: 'Songs another source downloaded, or nothing found, after slskd had nothing. Click a reason for examples and what to change.',
@@ -576,6 +599,7 @@ export default {
     tabQueued: 'Waiting',
     tabDone: 'Done',
     tabFailed: 'Failed',
+    tabMissing: 'Still missing',
     tabAll: 'All',
     countActive: { one: '{count} downloading', other: '{count} downloading' },
     countQueued: { one: '{count} waiting', other: '{count} waiting' },

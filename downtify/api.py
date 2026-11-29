@@ -720,6 +720,7 @@ from .slskd_provider import (
     normalize_slskd_quality,
     reset_slskd_parallelism,
 )
+from .still_missing import still_missing
 from .storage_quota import (
     QUOTA_STATUS_CODE,
     QuotaExceededError,
@@ -9567,6 +9568,63 @@ def get_queue(request: Request) -> list[dict[str, Any]]:
         row['user_ids'] = sorted(_job_users(job))
         rows.append(row)
     return rows
+
+
+@router.get('/api/queue/missing')
+async def queue_still_missing(request: Request) -> dict[str, Any]:
+    """Every song that failed to download and hasn't come in since:
+    the watches' failing songs and the saved failed queue jobs, merged
+    (see :mod:`downtify.still_missing`). Saved, so it survives a reload
+    or a restart. One's own (every one for an admin)."""
+
+    return await asyncio.to_thread(_still_missing_for, request)
+
+
+def _still_missing_for(request: Request) -> dict[str, Any]:
+    admin = request_is_admin(request)
+    user_id = request_user_id(request)
+    watches: dict[int, dict[str, Any]] = {}
+    watch_rows: list[dict[str, Any]] = []
+    db = state.monitor_db
+    if db is not None:
+        for watch in db.list_playlists(None if admin else user_id):
+            if watch.kind == KIND_PODCAST:
+                continue
+            watches[watch.id] = {
+                'id': watch.id,
+                'name': watch.name,
+                'kind': watch.kind,
+            }
+        watch_rows = db.history.all_failures(watches)
+    queue_rows = []
+    store = state.pending_downloads
+    if store is not None:
+        try:
+            queue_rows = [
+                row
+                for row in store.failed_rows()
+                if admin or (user_id and user_id in row.user_ids)
+            ]
+        except Exception:
+            logger.exception('Could not read the saved failed downloads')
+    running: set[str] = set()
+    for song_id in {row.song_id for row in queue_rows}:
+        job = state.download_jobs.get(song_id)
+        if job is not None and job.get('status') in {'queued', 'downloading'}:
+            running.add(song_id)
+    downloaded: set[str] = set()
+    if db is not None:
+        ids = {str(r['track_id']) for r in watch_rows}
+        ids |= {row.song_id for row in queue_rows}
+        downloaded = db.history.downloaded_track_ids(ids)
+    songs = still_missing(
+        watch_rows,
+        watches,
+        queue_rows,
+        downloaded=downloaded,
+        running=running,
+    )
+    return {'songs': songs, 'total': len(songs)}
 
 
 @router.delete('/api/queue')
