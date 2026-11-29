@@ -1976,6 +1976,10 @@ export default {
     byAlbum: 'Organizar por álbum',
     byAlbumHint:
       'Salvar músicas em uma pasta por álbum. Com “por artista”, vira Artista/Álbum.',
+    matchFolderCase:
+      'Reutilizar pastas que diferem só em maiúsculas/minúsculas',
+    matchFolderCaseHint:
+      'Em um disco que diferencia maiúsculas de minúsculas, um novo download vai para a pasta existente cujo nome difere só nisso (“LINKIN PARK” em “Linkin Park”), em vez de criar uma segunda. As tags não mudam.',
     overwrite: 'Baixar de novo se o arquivo existir',
     overwriteHint:
       'Desative para pular músicas que já estão na biblioteca e economizar banda.',

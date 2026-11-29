@@ -1977,6 +1977,9 @@ export default {
     byAlbum: 'Organize by album',
     byAlbumHint:
       'Save songs in a folder per album. With “by artist” it becomes Artist/Album.',
+    matchFolderCase: 'Reuse folders that differ only in case',
+    matchFolderCaseHint:
+      'On a case-sensitive disk, a new download goes into an existing folder whose name differs only in upper and lower case (“LINKIN PARK” into “Linkin Park”) instead of creating a second one. Tags aren’t changed.',
     overwrite: 'Download again if the file exists',
     overwriteHint:
       'Turn off to skip songs already in your library and save bandwidth.',

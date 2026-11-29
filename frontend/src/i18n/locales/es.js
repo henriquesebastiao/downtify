@@ -1992,6 +1992,10 @@ export default {
     byAlbum: 'Organizar por álbum',
     byAlbumHint:
       'Guardar las canciones en una carpeta por álbum. Con «por artista» queda Artista/Álbum.',
+    matchFolderCase:
+      'Reutilizar carpetas que solo difieren en mayúsculas/minúsculas',
+    matchFolderCaseHint:
+      'En un disco que distingue mayúsculas de minúsculas, una descarga nueva va a la carpeta existente cuyo nombre solo difiere en eso («LINKIN PARK» en «Linkin Park») en lugar de crear una segunda. Las etiquetas no cambian.',
     overwrite: 'Descargar de nuevo si el archivo existe',
     overwriteHint:
       'Desactívalo para omitir canciones que ya tienes y ahorrar ancho de banda.',

@@ -1957,6 +1957,10 @@ export default {
     byAlbum: 'Albüme göre düzenle',
     byAlbumHint:
       'Şarkıları albüm başına bir klasöre kaydet. “Sanatçıya göre” ile Sanatçı/Albüm olur.',
+    matchFolderCase:
+      'Yalnızca büyük/küçük harfte farklı klasörleri yeniden kullan',
+    matchFolderCaseHint:
+      'Büyük/küçük harf duyarlı bir diskte yeni indirme, ikinci bir klasör oluşturmak yerine adı yalnızca bunda farklı olan mevcut klasöre gider (“LINKIN PARK” → “Linkin Park”). Etiketler değişmez.',
     overwrite: 'Dosya varsa yeniden indir',
     overwriteHint:
       'Kitaplıktaki şarkıları atlayıp bant genişliğinden tasarruf etmek için kapat.',

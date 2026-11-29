@@ -2019,6 +2019,10 @@ export default {
     byAlbum: 'Nach Album sortieren',
     byAlbumHint:
       'Speichere Titel in einem Ordner pro Album. Zusammen mit „Nach Künstler sortieren“ ergibt sich Künstler/Album.',
+    matchFolderCase:
+      'Ordner unabhängig von Groß-/Kleinschreibung wiederverwenden',
+    matchFolderCaseHint:
+      'Auf einem Datenträger, der Groß- und Kleinschreibung unterscheidet, landet ein neuer Download in einem vorhandenen Ordner, dessen Name sich nur darin unterscheidet („LINKIN PARK“ in „Linkin Park“), statt einen zweiten anzulegen. Tags bleiben unverändert.',
     overwrite: 'Bei vorhandener Datei erneut herunterladen',
     overwriteHint:
       'Deaktiviere die Option, um Titel in deiner Bibliothek zu überspringen und Datenvolumen zu sparen.',

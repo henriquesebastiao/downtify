@@ -84,6 +84,26 @@ Um eine Playlist stattdessen als ein Album zusammenzuhalten (praktisch für Plex
 
 Ist *Nach Künstler sortieren* aktiv und du lädst eine Spotify-Playlist mit ebenfalls aktivierter M3U-Erzeugung herunter, wird die M3U in `<downloads>/Playlists/<Playlist-Name>.m3u` statt im Playlist-Unterordner abgelegt. Das liegt daran, dass die Titel nun auf mehrere Künstlerordner verteilt sind. Die relativen Pfade in der M3U werden weiterhin korrekt aufgelöst, egal wo du die Bibliothek einbindest.
 
+## Ordnernamen, die sich nur in Groß-/Kleinschreibung unterscheiden
+
+Quellen schreiben einen Künstler oder ein Album nicht immer gleich: Eine Veröffentlichung ist von `Linkin Park`, die nächste von `LINKIN PARK`. Auf einem Datenträger, der Groß- und Kleinschreibung unterscheidet (der übliche Linux-Server), entstünde so ein zweiter Ordner für denselben Künstler. Ist **Einstellungen → Downloads und Dateien → Ordner unabhängig von Groß-/Kleinschreibung wiederverwenden** aktiv (Standard), landet ein neuer Download stattdessen in dem Ordner, den es schon gibt:
+
+```
+downloads/
+└── Linkin Park/
+    └── Meteora/
+        ├── Linkin Park - Numb.mp3
+        └── LINKIN PARK - Faint.mp3      ← Album von „LINKIN PARK“
+```
+
+- Das gilt für jeden Ordner, den Downtify nach dem Titel benennt: die Künstler- und Albumordner sowie die Ordner, die eine **Dateiname**-Vorlage mit `/` anlegt. Ein Playlist-Ordner behält den Namen seiner Playlist.
+- Nur der Ordner wird wiederverwendet. Dateiname und Tags behalten die Schreibweise der Quelle (das Tag **Albumkünstler** oben lautet weiter `LINKIN PARK`); Navidrome und andere Medienserver gruppieren nach den Tags.
+- Gibt es schon mehrere Ordner, die sich nur in Groß-/Kleinschreibung unterscheiden (aus der Zeit vor dieser Einstellung), wird der genommen, der den Ordner des Albums schon enthält; entscheidet das nicht, der so geschriebene wie beim Song, sonst der erste in sortierter Reihenfolge – die Wahl ist also jedes Mal dieselbe. Ordner, die schon auf dem Datenträger liegen, werden nie zusammengeführt oder umbenannt.
+- Die Prüfung, ob ein Titel schon in der Bibliothek ist (bei ausgeschaltetem **Bei vorhandener Datei erneut herunterladen**), die Prüfung auf [von Hand ersetztes](replace-audio.md#downloads-leave-a-replaced-file-alone) Audio und M3U-Playlists schauen in denselben Ordner, in den ein Download geht.
+- Datenträger unter macOS und Windows behandeln solche Namen ohnehin als einen Ordner; dort sorgt die Einstellung nur dafür, dass der gespeicherte Pfad die echte Schreibweise des Ordners verwendet.
+
+Schalte sie aus, um wie bisher einen Ordner pro Schreibweise zu bekommen.
+
 ## Die Einstellung ändern
 
 Die Einstellung gilt sofort für alle **neuen** Downloads. Bereits vorhandene Dateien werden nicht verschoben.
