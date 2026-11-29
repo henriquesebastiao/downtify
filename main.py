@@ -658,6 +658,7 @@ def _open_library_stores(
             hand_replaced=api.state.hand_replaced,
             download_sources=api.state.download_sources,
             acoustid_key=acoustid_routes.current_key,
+            loudness_info=api.state.loudness_analyzer.info,
         ),
     )
     api.state.external_sync = ExternalSyncJob(
@@ -1058,6 +1059,7 @@ def build_app() -> FastAPI:
         ),
         cover_largest=api.state.settings.get('cover_largest') is True,
         write_isrc=bool(api.state.settings.get('write_isrc', True)),
+        write_replaygain=api.state.settings.get('write_replaygain') is True,
         overwrite_existing_files=bool(
             api.state.settings.get('overwrite_existing_files', True)
         ),

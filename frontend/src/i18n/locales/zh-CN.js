@@ -800,6 +800,13 @@ export default {
     acoustidNoKey: '请先保存你的 AcoustID API 密钥。',
     acoustidNoTool: '服务器无法生成指纹：请安装 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '打开设置',
+    replaygain: '添加 ReplayGain 标签',
+    replaygainHint:
+      '测量没有音轨增益的文件的响度，并写入 ReplayGain 标签，供 Navidrome 等播放器使用。',
+    replaygainQuickTitle: '旧歌曲的 ReplayGain',
+    replaygainQuickHint:
+      'Navidrome 和许多其他播放器依据文件中的 ReplayGain 标签统一歌曲音量。这里会用 FFmpeg 测量每首没有该标签的歌曲，并写入音轨增益和峰值（Opus 文件写入 R128_TRACK_GAIN）。只有这些标签会改变，并与其他升级一样经过已校验的副本。测量需要读取整个文件，因此大型资料库需要一些时间；内置播放器已测量过的歌曲不会重新测量。',
+    replaygainAddButton: '添加 ReplayGain 标签',
     lyricsPlainOnly: '只有非同步歌词：{count} — 找到同步歌词后替换',
     lyricsOutcome: '已添加歌词：{added} · 未找到：{notFound} · 失败：{failed}',
     completed: '已升级',
@@ -818,6 +825,7 @@ export default {
     stageLyrics: '正在查找歌词',
     stageWriting: '正在写入文件',
     stageFingerprint: '正在生成指纹',
+    stageMeasuring: '正在测量响度',
     loadFailed: '无法加载音乐库升级任务',
   },
   usage: {
@@ -1861,6 +1869,10 @@ export default {
     syncDelay: '同步查询间隔',
     syncDelayHint:
       '每批导入歌曲（批次大小等于并行下载数）之后等待一段时间，再查询歌词、封面和流派，有助于避免大文件夹触发限流。',
+    loudnessGroup: '响度',
+    replaygain: '写入 ReplayGain 标签',
+    replaygainHint:
+      '测量每个新下载的文件，并将音轨增益和峰值写入文件，让 Navidrome 等播放器可以统一音量。每首歌会多花几秒钟。旧文件可通过“资料库 → 升级资料库”添加。默认关闭。',
     idsGroup: '歌曲标识',
     isrc: '写入 ISRC 代码',
     isrcHint:

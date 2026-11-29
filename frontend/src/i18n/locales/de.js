@@ -887,6 +887,13 @@ export default {
     acoustidNoTool:
       'Der Server kann keine Fingerabdrücke erstellen: Installiere fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Einstellungen öffnen',
+    replaygain: 'ReplayGain-Tags ergänzen',
+    replaygainHint:
+      'Misst die Lautheit von Dateien ohne Track-Gain und schreibt sie als ReplayGain-Tags, für Navidrome und andere Player.',
+    replaygainQuickTitle: 'ReplayGain für ältere Songs',
+    replaygainQuickHint:
+      'Navidrome und viele andere Player gleichen die Lautstärke anhand von ReplayGain-Tags in der Datei an. Hier wird jeder Song ohne solche Tags mit FFmpeg gemessen und sein Track-Gain samt Spitzenpegel geschrieben (R128_TRACK_GAIN bei Opus-Dateien). Nur diese Tags ändern sich, über dieselbe geprüfte Kopie wie bei jeder Aufwertung. Zum Messen wird jede Datei ganz gelesen, eine große Bibliothek dauert also eine Weile; Songs, die der eingebaute Player schon gemessen hat, werden nicht noch einmal gemessen.',
+    replaygainAddButton: 'ReplayGain-Tags ergänzen',
     lyricsPlainOnly:
       'Nur nicht synchronisierte Texte: {count} — werden durch synchronisierte ersetzt, sobald gefunden',
     lyricsOutcome:
@@ -907,6 +914,7 @@ export default {
     stageLyrics: 'Songtexte werden gesucht',
     stageWriting: 'Datei wird geschrieben',
     stageFingerprint: 'Fingerabdruck',
+    stageMeasuring: 'Lautheit wird gemessen',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
   },
   usage: {
@@ -2054,6 +2062,10 @@ export default {
     syncDelay: 'Pause zwischen Synchronisierungsabfragen',
     syncDelayHint:
       'Warte nach jedem Stapel importierter Titel (Größe = parallele Downloads), bevor Songtexte, Cover und Genre gesucht werden. Das hilft, bei großen Ordnern Ratenbegrenzungen zu vermeiden.',
+    loudnessGroup: 'Lautheit',
+    replaygain: 'ReplayGain-Tags schreiben',
+    replaygainHint:
+      'Misst jeden neuen Download und schreibt Track-Gain und Spitzenpegel in die Datei, damit Navidrome und andere Player die Lautstärke angleichen können. Kostet pro Song ein paar Sekunden. Ältere Dateien bekommen sie über Bibliothek → Bibliothek aufwerten. Standardmäßig aus.',
     idsGroup: 'Song-IDs',
     isrc: 'ISRC-Codes schreiben',
     isrcHint:

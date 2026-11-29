@@ -808,6 +808,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
   "download_cover_art": true,
   "overwrite_existing_files": true,
   "write_isrc": true,
+  "write_replaygain": false,
   "organize_by_artist": true,
   "organize_by_album": true,
   "search_albums": true,
@@ -857,6 +858,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
 | `cover_resolution` | integer | Target pixel size (width & height) for YouTube Music-sourced cover art. Clamped to `300–1200`. Only used when `download_cover_art` is true. See [Cover art resolution](features/download-settings.md#cover-art-resolution). |
 | `overwrite_existing_files` | boolean | When `false`, a song already in the library (matched by output filename, or by Spotify track ID through the [library track index](features/library-catalog.md)) isn't downloaded again; the download returns the existing file's path instead. See [Overwrite existing files](features/download-settings.md#overwrite-existing-files). |
 | `write_isrc` | boolean | Write the recording's ISRC into each new download, looked up on Deezer and written only when certain. Songs are matched by it first. See [Embedded metadata](features/download-settings.md#embedded-metadata). |
+| `write_replaygain` | boolean | Measure each new download (EBU R128 through FFmpeg, the same measurement as [volume normalization](features/playback-normalization.md)) and write its ReplayGain 2.0 track gain and peak: `REPLAYGAIN_TRACK_GAIN` / `REPLAYGAIN_TRACK_PEAK` (ID3 `TXXX` in MP3, Vorbis comments in FLAC and Ogg, iTunes freeform atoms in M4A), `R128_TRACK_GAIN` only in Opus. A song that can't be measured, or is silent, is downloaded without them; replacing a song's audio drops the old gain and, with this on, measures the new audio. Only `true` turns it on. Default: `false`. See [Embedded metadata](features/download-settings.md#embedded-metadata). |
 | `download_cover_art_playlists` | boolean | Save the playlist's own cover art alongside its M3U file, as `<playlist-name>.jpg`. Only applies while `generate_m3u` is true. Default: `true`. See [Playlist cover art](features/playlist-cover-art.md). |
 | `download_cover_art_artist` | boolean | Let Downtify save an artist's photo on its own - when an artist's page is opened for the first time and when one of their tracks finishes downloading (see [`POST /api/artists/profile/ensure`](#post-apiartistsprofileensure)). The manual picker on an artist's Library page is always available regardless of this setting. Default: `true`. See [Artist photo, banner & bio](features/artist-images.md). |
 | `download_cover_art_artist_banner` | boolean | Same as above, for the artist's banner image - independent of the photo setting. Default: `false`. See [Artist photo, banner & bio](features/artist-images.md). |
@@ -2070,7 +2072,7 @@ The tracks in the current run, most recently touched first.
 ]
 ```
 
-While a track is running, `stage` is `matching`, `artwork`, `lyrics` or `writing`.
+While a track is running, `stage` is `matching`, `artwork`, `lyrics`, `measuring` (a ReplayGain run) or `writing`.
 
 ---
 
@@ -2087,6 +2089,8 @@ Look at every library track and queue the ones that are behind. Writes nothing t
   "recheck_days": 30
 }
 ```
+
+`categories` narrows what the scan looks for; without it, artwork, lyrics and tags. The opt-in kinds are scans of their own, whatever else the list holds: `["isrc"]` (with `"isrc_lookup"` it only looks the codes up), `["acoustid"]` (with `"acoustid_lookup"`), and `["replaygain"]`. A ReplayGain scan only reads tags: it queues the MP3, FLAC, Ogg, Opus and M4A files that have no track gain yet (`summary.categories.replaygain`), and its run measures each one with FFmpeg and writes the same tags as [`write_replaygain`](#get-apisettings), reusing the player's loudness measurement when the file hasn't changed since. `"start_after_scan": true` starts the run as soon as the scan ends. See [Upgrade library](features/library-upgrade.md).
 
 Returns the same shape as `GET /api/library/upgrade`. `409` when a scan or run is already going.
 

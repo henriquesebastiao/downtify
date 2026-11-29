@@ -858,6 +858,13 @@ export default {
     acoustidNoTool:
       '서버에서 지문을 만들 수 없습니다: fpcalc(Chromaprint)를 설치하세요.',
     acoustidOpenSettings: '설정 열기',
+    replaygain: 'ReplayGain 태그 추가',
+    replaygainHint:
+      '트랙 게인이 없는 파일의 라우드니스를 측정해 ReplayGain 태그로 기록합니다. Navidrome 등 다른 플레이어용입니다.',
+    replaygainQuickTitle: '오래된 노래의 ReplayGain',
+    replaygainQuickHint:
+      'Navidrome을 비롯한 많은 플레이어는 파일의 ReplayGain 태그로 곡의 음량을 맞춥니다. 태그가 없는 곡을 FFmpeg로 측정해 트랙 게인과 피크를 기록합니다(Opus 파일은 R128_TRACK_GAIN). 다른 업그레이드와 같은 검증된 사본을 거치며, 이 태그만 바뀝니다. 측정할 때 파일 전체를 읽으므로 라이브러리가 크면 시간이 걸립니다. 내장 플레이어가 이미 측정한 곡은 다시 측정하지 않습니다.',
+    replaygainAddButton: 'ReplayGain 태그 추가',
     lyricsPlainOnly:
       '동기화되지 않은 가사만 있음: {count} — 동기화 가사를 찾으면 바뀝니다',
     lyricsOutcome:
@@ -878,6 +885,7 @@ export default {
     stageLyrics: '가사 검색 중',
     stageWriting: '파일 기록 중',
     stageFingerprint: '지문 생성 중',
+    stageMeasuring: '라우드니스 측정 중',
     loadFailed: '라이브러리 업그레이드 정보를 불러오지 못했습니다',
   },
   usage: {
@@ -1986,6 +1994,10 @@ export default {
     syncDelay: '동기화 조회 간격',
     syncDelayHint:
       '가져온 트랙 묶음(동시 다운로드 수 단위)마다 가사, 커버, 장르를 조회하기 전 잠시 대기합니다. 대규모 폴더 처리 시 API 요청 제한(Rate Limit)을 방지합니다.',
+    loudnessGroup: '라우드니스',
+    replaygain: 'ReplayGain 태그 쓰기',
+    replaygainHint:
+      '새로 다운로드한 곡마다 측정해 트랙 게인과 피크를 파일에 기록하므로, Navidrome 등 다른 플레이어가 음량을 맞출 수 있습니다. 곡마다 몇 초가 더 걸립니다. 오래된 파일은 라이브러리 → 라이브러리 업그레이드에서 추가합니다. 기본값은 꺼짐입니다.',
     idsGroup: '곡 ID',
     isrc: 'ISRC 코드 쓰기',
     isrcHint:

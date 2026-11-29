@@ -861,6 +861,13 @@ export default {
     acoustidNoTool:
       'Sunucu parmak izi çıkaramıyor: fpcalc’ı (Chromaprint) kurun.',
     acoustidOpenSettings: 'Ayarları aç',
+    replaygain: 'ReplayGain etiketleri ekle',
+    replaygainHint:
+      'Parça kazancı olmayan dosyaların ses yüksekliğini ölçer ve ReplayGain etiketleri olarak yazar; Navidrome ve diğer oynatıcılar içindir.',
+    replaygainQuickTitle: 'Eski şarkılar için ReplayGain',
+    replaygainQuickHint:
+      'Navidrome ve birçok oynatıcı, şarkıların ses seviyesini dosyadaki ReplayGain etiketlerine göre eşitler. Bu işlem, etiketi olmayan her şarkıyı FFmpeg ile ölçer ve parça kazancını ile tepe değerini yazar (Opus dosyalarında R128_TRACK_GAIN). Yalnızca bu etiketler değişir; her yükseltmede olduğu gibi aynı doğrulanmış kopya kullanılır. Ölçüm her dosyayı baştan sona okur, bu yüzden büyük bir kitaplık biraz zaman alır; yerleşik oynatıcının zaten ölçtüğü şarkılar yeniden ölçülmez.',
+    replaygainAddButton: 'ReplayGain etiketleri ekle',
     lyricsPlainOnly:
       'Yalnızca senkronize olmayan sözler: {count} — bulunduğunda senkronize olanlarla değiştirilir',
     lyricsOutcome:
@@ -881,6 +888,7 @@ export default {
     stageLyrics: 'Şarkı sözü aranıyor',
     stageWriting: 'Dosya yazılıyor',
     stageFingerprint: 'Parmak izi çıkarılıyor',
+    stageMeasuring: 'Ses yüksekliği ölçülüyor',
     loadFailed: 'Kitaplık iyileştirmesi yüklenemedi',
   },
   usage: {
@@ -1991,6 +1999,10 @@ export default {
     syncDelay: 'Eşitleme araması arası bekleme',
     syncDelayHint:
       'İçe aktarılan her parça grubundan sonra (boyut = Eşzamanlı indirmeler) söz, kapak ve tür aramadan önce bekler. Büyük klasörlerde kota sınırını azaltır.',
+    loudnessGroup: 'Ses yüksekliği',
+    replaygain: 'ReplayGain etiketlerini yaz',
+    replaygainHint:
+      'Her yeni indirmeyi ölçer ve parça kazancını ile tepe değerini dosyaya yazar; böylece Navidrome ve diğer oynatıcılar ses seviyesini eşitleyebilir. Şarkı başına birkaç saniye ekler. Eski dosyalar bunları Kitaplık → Kitaplığı yükselt bölümünden alır. Varsayılan olarak kapalı.',
     idsGroup: 'Şarkı kimlikleri',
     isrc: 'ISRC kodlarını yaz',
     isrcHint:

@@ -120,6 +120,20 @@
       </div>
     </UiPanel>
     <UiPanel
+      v-if="canScan"
+      :title="t('upgrade.replaygainQuickTitle')"
+      :description="t('upgrade.replaygainQuickHint')"
+    >
+      <UiButton
+        variant="secondary"
+        icon="tag"
+        :loading="loading"
+        @click="scanForReplayGain"
+      >
+        {{ t('upgrade.replaygainAddButton') }}
+      </UiButton>
+    </UiPanel>
+    <UiPanel
       v-if="auth.isAdmin.value"
       :title="t('lowBitrate.panelTitle')"
       :description="t('lowBitrate.panelHint')"
@@ -556,6 +570,15 @@ const scanBySound = (lookupOnly) =>
     start_after_scan: true,
   })
 
+// ReplayGain tags for older files: a scan of those tags alone, then at
+// once the measuring.
+const scanForReplayGain = () =>
+  startScan({
+    recheck_days: recheckDays.value,
+    categories: ['replaygain'],
+    start_after_scan: true,
+  })
+
 async function loadAcoustid() {
   try {
     acoustid.value = normalizeAcoustid((await API.getAcoustid()).data)
@@ -666,6 +689,7 @@ const STAGE_KEYS = {
   lyrics: 'upgrade.stageLyrics',
   writing: 'upgrade.stageWriting',
   fingerprint: 'upgrade.stageFingerprint',
+  measuring: 'upgrade.stageMeasuring',
 }
 
 const toneFor = (job) => JOB_TONES[job.status] || 'neutral'

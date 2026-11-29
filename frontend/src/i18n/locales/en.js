@@ -852,6 +852,13 @@ export default {
     acoustidNoTool:
       'The server can’t make fingerprints: install fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Open Settings',
+    replaygain: 'Add ReplayGain tags',
+    replaygainHint:
+      'Measures the loudness of files without a track gain and writes it as ReplayGain tags, for Navidrome and other players.',
+    replaygainQuickTitle: 'ReplayGain for older songs',
+    replaygainQuickHint:
+      'Navidrome and many other players level songs from ReplayGain tags in the file. This measures every song that has none with FFmpeg and writes its track gain and peak (R128_TRACK_GAIN in Opus files). Only those tags change, through the same checked copy as every upgrade. Measuring reads each whole file, so a large library takes a while; a song the built-in player has already measured isn’t measured again.',
+    replaygainAddButton: 'Add ReplayGain tags',
     lyricsPlainOnly:
       'Only unsynced lyrics: {count} — swapped for synced ones when found',
     lyricsOutcome:
@@ -871,6 +878,7 @@ export default {
     stageLyrics: 'Looking for lyrics',
     stageWriting: 'Writing the file',
     stageFingerprint: 'Fingerprinting',
+    stageMeasuring: 'Measuring loudness',
     loadFailed: "Couldn't load the library upgrade",
   },
   usage: {
@@ -2010,6 +2018,10 @@ export default {
     syncDelay: 'Pause between sync lookups',
     syncDelayHint:
       'Wait after each batch of imported tracks (size = Parallel downloads) before looking up lyrics, covers and genre. Helps avoid rate limits on large folders.',
+    loudnessGroup: 'Loudness',
+    replaygain: 'Write ReplayGain tags',
+    replaygainHint:
+      'Measures each new download and writes its track gain and peak into the file, so Navidrome and other players can level songs. Adds a few seconds per song. Older files get them from Library → Upgrade library. Off by default.',
     idsGroup: 'Song IDs',
     isrc: 'Write ISRC codes',
     isrcHint:

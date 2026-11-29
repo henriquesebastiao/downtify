@@ -886,6 +886,13 @@ export default {
     acoustidNoTool:
       'Le serveur ne peut pas créer d’empreintes : installez fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Ouvrir les réglages',
+    replaygain: 'Ajouter les balises ReplayGain',
+    replaygainHint:
+      'Mesure le volume sonore des fichiers sans gain de piste et l’écrit en balises ReplayGain, pour Navidrome et d’autres lecteurs.',
+    replaygainQuickTitle: 'ReplayGain pour les anciens morceaux',
+    replaygainQuickHint:
+      'Navidrome et beaucoup d’autres lecteurs égalisent le volume des morceaux grâce aux balises ReplayGain du fichier. Chaque morceau qui n’en a pas est mesuré avec FFmpeg, puis son gain de piste et son pic sont écrits (R128_TRACK_GAIN pour les fichiers Opus). Seules ces balises changent, via la même copie vérifiée que pour toute amélioration. La mesure lit chaque fichier en entier : une grande bibliothèque prend du temps ; un morceau déjà mesuré par le lecteur intégré n’est pas mesuré à nouveau.',
+    replaygainAddButton: 'Ajouter les balises ReplayGain',
     lyricsPlainOnly:
       'Paroles non synchronisées seulement : {count} — remplacées par des synchronisées si trouvées',
     lyricsOutcome:
@@ -906,6 +913,7 @@ export default {
     stageLyrics: 'Recherche des paroles',
     stageWriting: 'Écriture du fichier',
     stageFingerprint: 'Empreinte',
+    stageMeasuring: 'Mesure du volume sonore',
     loadFailed: 'Impossible de charger l’amélioration de la bibliothèque',
   },
   usage: {
@@ -2047,6 +2055,10 @@ export default {
     syncDelay: 'Pause entre les recherches de synchro',
     syncDelayHint:
       'Attend après chaque lot de titres importés (taille = Téléchargements simultanés) avant de chercher paroles, pochette et genre. Évite les limites de débit sur les gros dossiers.',
+    loudnessGroup: 'Volume sonore',
+    replaygain: 'Écrire les balises ReplayGain',
+    replaygainHint:
+      'Mesure chaque nouveau téléchargement et écrit son gain de piste et son pic dans le fichier, pour que Navidrome et d’autres lecteurs égalisent le volume. Ajoute quelques secondes par morceau. Les anciens fichiers les obtiennent via Bibliothèque → Améliorer la bibliothèque. Désactivé par défaut.',
     idsGroup: 'Identifiants des titres',
     isrc: 'Écrire les codes ISRC',
     isrcHint:

@@ -854,6 +854,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     'cover_largest': False,
     # Write each download's ISRC, the recording's own code (downtify.isrc).
     'write_isrc': True,
+    # Measure each download and write its ReplayGain track gain, for
+    # players that level songs from tags (downtify/replaygain.py).
+    'write_replaygain': False,
     # Identify songs by their sound with AcoustID (downtify/acoustid.py).
     # Off until an admin turns it on and saves their own API key, which
     # is kept apart from these settings.
@@ -7359,12 +7362,15 @@ async def replace_track_audio_from_file(
         except Exception:
             old_key = ''
         bitrate = str(getattr(state.downloader, 'audio_bitrate', '') or '320')
+        # A track gain like a new download's (downtify/replaygain.py).
+        replaygain = bool(getattr(state.downloader, 'write_replaygain', False))
         try:
             result = await asyncio.to_thread(
                 audio_replace.replace_from_file,
                 full,
                 staged,
                 bitrate=bitrate,
+                write_replaygain=replaygain,
             )
         except audio_replace.ReplaceError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -10335,6 +10341,7 @@ async def update_settings_endpoint(
                 )
             elif key in {
                 'cover_largest',
+                'write_replaygain',
                 'artist_watch_deezer',
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
@@ -10469,6 +10476,10 @@ async def update_settings_endpoint(
                 state.downloader.write_isrc = bool(
                     state.settings['write_isrc']
                 )
+            if 'write_replaygain' in payload:
+                state.downloader.write_replaygain = state.settings[
+                    'write_replaygain'
+                ]
             if 'overwrite_existing_files' in payload:
                 state.downloader.overwrite_existing_files = bool(
                     payload['overwrite_existing_files']

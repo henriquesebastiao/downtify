@@ -868,6 +868,13 @@ export default {
     acoustidNoTool:
       'O servidor não consegue criar impressões digitais: instale o fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Configurações',
+    replaygain: 'Adicionar tags ReplayGain',
+    replaygainHint:
+      'Mede o volume percebido dos arquivos sem ganho de faixa e o grava como tags ReplayGain, para o Navidrome e outros players.',
+    replaygainQuickTitle: 'ReplayGain para músicas antigas',
+    replaygainQuickHint:
+      'O Navidrome e muitos outros players igualam o volume pelas tags ReplayGain do arquivo. Aqui cada música sem elas é medida com o FFmpeg e recebe o ganho de faixa e o pico (R128_TRACK_GAIN em arquivos Opus). Só essas tags mudam, pela mesma cópia verificada de qualquer melhoria. A medição lê cada arquivo inteiro, então uma biblioteca grande leva um tempo; uma música que o player embutido já mediu não é medida de novo.',
+    replaygainAddButton: 'Adicionar tags ReplayGain',
     lyricsPlainOnly:
       'Só letra não sincronizada: {count} — trocada pela sincronizada quando encontrada',
     lyricsOutcome:
@@ -888,6 +895,7 @@ export default {
     stageLyrics: 'Procurando letra',
     stageWriting: 'Gravando o arquivo',
     stageFingerprint: 'Criando impressão digital',
+    stageMeasuring: 'Medindo o volume',
     loadFailed: 'Não foi possível carregar a melhoria da biblioteca',
   },
   usage: {
@@ -2011,6 +2019,10 @@ export default {
     syncDelay: 'Pausa entre a sincronização',
     syncDelayHint:
       'Espera depois de cada lote de faixas importadas (tamanho = Downloads simultâneos) antes de buscar letra, capa e gênero. Evita limite de taxa em pastas grandes.',
+    loudnessGroup: 'Volume',
+    replaygain: 'Gravar tags ReplayGain',
+    replaygainHint:
+      'Mede cada novo download e grava o ganho de faixa e o pico no arquivo, para que o Navidrome e outros players igualem o volume. Leva alguns segundos a mais por música. Arquivos antigos recebem as tags em Biblioteca → Melhorar biblioteca. Desligado por padrão.',
     idsGroup: 'IDs das músicas',
     isrc: 'Gravar códigos ISRC',
     isrcHint:

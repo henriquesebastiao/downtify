@@ -865,6 +865,13 @@ export default {
     acoustidNoTool:
       'A szerver nem tud ujjlenyomatot készíteni: telepítsd az fpcalc-ot (Chromaprint).',
     acoustidOpenSettings: 'Beállítások megnyitása',
+    replaygain: 'ReplayGain-címkék hozzáadása',
+    replaygainHint:
+      'Megméri a sáverősítés nélküli fájlok hangosságát, és ReplayGain-címkékként írja be, a Navidrome és más lejátszók számára.',
+    replaygainQuickTitle: 'ReplayGain régebbi dalokhoz',
+    replaygainQuickHint:
+      'A Navidrome és sok más lejátszó a fájl ReplayGain-címkéi alapján egyenlíti ki a hangerőt. Itt minden ilyen címke nélküli dalt megmér az FFmpeg, és beírja a sáverősítést és a csúcsértéket (Opus-fájloknál R128_TRACK_GAIN). Csak ezek a címkék változnak, ugyanazon az ellenőrzött másolaton keresztül, mint minden feljavításnál. A mérés minden fájlt végigolvas, így egy nagy könyvtár eltart egy ideig; amit a beépített lejátszó már megmért, azt nem méri újra.',
+    replaygainAddButton: 'ReplayGain-címkék hozzáadása',
     lyricsPlainOnly:
       'Csak szinkronizálatlan szöveg: {count} — szinkronizáltra cserélődik, ha van',
     lyricsOutcome:
@@ -885,6 +892,7 @@ export default {
     stageLyrics: 'Dalszöveg keresése',
     stageWriting: 'Fájl írása',
     stageFingerprint: 'Ujjlenyomat készítése',
+    stageMeasuring: 'Hangosság mérése',
     loadFailed: 'A könyvtár feljavítása nem tölthető be',
   },
   usage: {
@@ -2009,6 +2017,10 @@ export default {
     syncDelay: 'Szünet a szinkronizálás között',
     syncDelayHint:
       'Minden importált köteg után vár (méret = Párhuzamos letöltések), mielőtt dalszöveget, borítót és műfajt keres. Nagy mappáknál elkerüli a korlátokat.',
+    loudnessGroup: 'Hangosság',
+    replaygain: 'ReplayGain-címkék írása',
+    replaygainHint:
+      'Minden új letöltést megmér, és beírja a fájlba a sáverősítést és a csúcsértéket, hogy a Navidrome és más lejátszók kiegyenlíthessék a hangerőt. Dalonként néhány másodperccel tovább tart. A régebbi fájlok a Könyvtár → Könyvtár feljavítása oldalon kapják meg. Alapból ki van kapcsolva.',
     idsGroup: 'Dalazonosítók',
     isrc: 'ISRC-kódok írása',
     isrcHint:

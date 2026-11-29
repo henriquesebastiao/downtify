@@ -12,8 +12,12 @@ swapped for it:
   points at the file keeps pointing at it.
 * **Same tags.** Every tag of the old file - title, artists, album,
   numbers, cover, lyrics, whatever else - is copied onto the new audio as
-  it is; the ``.lrc`` sidecar is left alone. The file's modification time
-  is kept, so it doesn't jump to the top of "recently added".
+  it is; the ``.lrc`` sidecar is left alone. The one exception is the
+  track gain (ReplayGain, R128): it measured the old audio, so it is
+  dropped, and measured again from the new audio when the
+  ``write_replaygain`` setting is on (:mod:`downtify.replaygain`). The
+  file's modification time is kept, so it doesn't jump to the top of
+  "recently added".
 * **Safe.** The new audio is downloaded beside the file under a staging
   name the library scan skips (``<name>.downtify-upgrade.<ext>``), checked
   to be readable audio, and only then moved over the old file. A failed
@@ -47,6 +51,7 @@ from mutagen.flac import FLAC
 from mutagen.id3 import ID3, ID3NoHeaderError
 
 from . import providers
+from . import replaygain as replaygain_mod
 from .library_catalog import UPGRADE_STAGING_MARKER
 
 #: File types whose audio can be replaced: the formats Downtify writes.
@@ -229,8 +234,14 @@ def candidates(
 
 def copy_tags(source: Path, target: Path) -> None:
     """Put every tag of *source* (cover and lyrics included) on *target*,
-    replacing whatever *target* had. Both are the same format."""
+    replacing whatever *target* had. Both are the same format. The track
+    gain is left out: it measured *source*'s audio, not *target*'s."""
 
+    _copy_all_tags(source, target)
+    replaygain_mod.remove(target)
+
+
+def _copy_all_tags(source: Path, target: Path) -> None:
     if source.suffix.lower() == '.mp3':
         try:
             tags = ID3(str(source))
@@ -330,6 +341,8 @@ def replace_audio(
         if progress_cb is not None:
             progress_cb(98.0, 'Copying tags', provider)
         copy_tags(target, staged)
+        if getattr(downloader, 'write_replaygain', False):
+            replaygain_mod.tag_file(staged)
         os.replace(str(staged), str(target))
         staged = None
     finally:
@@ -423,12 +436,17 @@ def _convert(
 
 
 def replace_from_file(
-    target: Path, upload: Path, *, bitrate: str = '320'
+    target: Path,
+    upload: Path,
+    *,
+    bitrate: str = '320',
+    write_replaygain: bool = False,
 ) -> dict[str, Any]:
     """Replace *target*'s audio with the uploaded file *upload* (already
     on disk, beside it - :func:`upload_staging_path`), keeping its path,
     format, tags and modification time. The upload is used as it is when
-    it is already in *target*'s format, converted otherwise.
+    it is already in *target*'s format, converted otherwise. With
+    *write_replaygain*, the new audio's track gain is measured and written.
 
     ``{duration_before, duration_after, converted}``. Raises
     :class:`ReplaceError` with nothing changed. *upload* is gone
@@ -459,6 +477,8 @@ def replace_from_file(
         if after <= 0:
             raise ReplaceError('The new audio could not be read')
         copy_tags(target, staged)
+        if write_replaygain:
+            replaygain_mod.tag_file(staged)
         os.replace(str(staged), str(target))
         converted = None
     finally:

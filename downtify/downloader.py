@@ -43,6 +43,7 @@ from . import cover_sources, library_name_index, ytdlp_health
 from . import deezer as deezer_mod
 from . import isrc as isrc_mod
 from . import lyrics as lyrics_mod
+from . import replaygain as replaygain_mod
 from . import spotify as spotify_mod
 from .album_artist import VARIOUS_ARTISTS, filing_artist
 from .audio_formats import avoided, normalize_formats
@@ -593,6 +594,7 @@ class Downloader:
         cover_min_resolution: int = 0,
         cover_largest: bool = False,
         write_isrc: bool = True,
+        write_replaygain: bool = False,
         overwrite_existing_files: bool = True,
         cookies_store: Optional[CookiesStore] = None,
         audio_providers: Optional[list[str]] = None,
@@ -610,6 +612,9 @@ class Downloader:
         self.cover_largest = bool(cover_largest)
         # Write each download's ISRC (downtify.isrc).
         self.write_isrc = bool(write_isrc)
+        # Measure each download and write its ReplayGain track gain
+        # (downtify.replaygain), for players that level songs from tags.
+        self.write_replaygain = bool(write_replaygain)
         self.deemix_settings = normalize_settings(deemix_settings)
         self.audio_providers = self._normalize_audio_providers(audio_providers)
         self.slskd_settings = self._normalize_slskd_settings(slskd_settings)
@@ -1646,6 +1651,11 @@ class Downloader:
         # is no less a download.
         if found.isrc:
             isrc_mod.write(final_path, found.isrc)
+        # Last, once every other tag is in: measuring reads the whole
+        # file. A song that can't be measured is no less a download
+        # either (replaygain.tag_file logs it and never raises).
+        if getattr(self, 'write_replaygain', False):
+            replaygain_mod.tag_file(final_path)
         return succeeded
 
     def _remove_slskd_source_after_import(

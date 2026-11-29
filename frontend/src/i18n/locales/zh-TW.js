@@ -810,6 +810,13 @@ export default {
     acoustidNoKey: '請先儲存你的 AcoustID API 金鑰。',
     acoustidNoTool: '伺服器無法產生指紋：請安裝 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '開啟設定',
+    replaygain: '加入 ReplayGain 標籤',
+    replaygainHint:
+      '測量沒有音軌增益的檔案的響度，並寫入 ReplayGain 標籤，供 Navidrome 等播放器使用。',
+    replaygainQuickTitle: '舊歌曲的 ReplayGain',
+    replaygainQuickHint:
+      'Navidrome 和許多其他播放器會依檔案中的 ReplayGain 標籤統一歌曲音量。這裡會用 FFmpeg 測量每首沒有這些標籤的歌曲，並寫入音軌增益和峰值（Opus 檔案寫入 R128_TRACK_GAIN）。只有這些標籤會改變，並和其他升級一樣經過已驗證的副本。測量需要讀取整個檔案，因此大型資料庫需要一些時間；內建播放器已測量過的歌曲不會重新測量。',
+    replaygainAddButton: '加入 ReplayGain 標籤',
     lyricsPlainOnly: '只有非同步歌詞：{count} — 找到同步歌詞後取代',
     lyricsOutcome: '已新增歌詞：{added} · 未找到：{notFound} · 失敗：{failed}',
     completed: '已升級',
@@ -827,6 +834,7 @@ export default {
     stageLyrics: '尋找歌詞中',
     stageWriting: '寫入檔案中',
     stageFingerprint: '正在產生指紋',
+    stageMeasuring: '正在測量響度',
     loadFailed: '無法載入媒體庫升級',
   },
   usage: {
@@ -1891,6 +1899,10 @@ export default {
     syncDelay: '同步查詢間隔',
     syncDelayHint:
       '每匯入一批歌曲（數量等於同時下載數）後先等待，再查詢歌詞、封面和曲風。有助於避免大型資料夾觸發速率限制。',
+    loudnessGroup: '響度',
+    replaygain: '寫入 ReplayGain 標籤',
+    replaygainHint:
+      '測量每個新下載的檔案，並把音軌增益和峰值寫入檔案，讓 Navidrome 等播放器可以統一音量。每首歌會多花幾秒鐘。舊檔案可透過「資料庫 → 升級資料庫」加入。預設關閉。',
     idsGroup: '歌曲識別碼',
     isrc: '寫入 ISRC 代碼',
     isrcHint:

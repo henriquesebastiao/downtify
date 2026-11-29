@@ -6,6 +6,8 @@ icon: lucide/audio-lines
 
 Songs come from many sources and are mastered at very different levels, so one song can be much louder than the next. **Volume normalization** plays each song at a similar loudness. It is off by default, and your audio files are never changed: the server only measures them, and the player turns each song up or down while it plays.
 
+Other players, such as Navidrome and its Subsonic apps, level songs from ReplayGain tags in the file instead. Volume normalization never writes them; the separate, opt-in **Write ReplayGain tags** setting (**Settings → Tags & lyrics**) does: it measures new downloads the same way and writes their track gain into the files, and **Library → Upgrade library** adds it to older ones.
+
 ## Turning it on
 
 In the web app, open **Settings → General** (`/settings`) and switch on **Normalize playback volume** in the **Volume normalization** group. The choice is yours alone: it follows your account to other browsers and doesn't change anything for anyone else.
@@ -45,7 +47,7 @@ Measuring takes reading every song once, so it only happens when an admin asks f
 
 Analysis runs in the background with FFmpeg at a low priority: at most two songs at a time, fewer when the container has less than two CPUs (its CPU quota and affinity are respected), each with a single thread. It never starts on its own, not even after a restart — an interrupted analysis is kept and waits for **Resume analysis**.
 
-A measurement belongs to the file as it was measured (its size, modification time and inode). When a file is replaced or rewritten — by a [library upgrade](library-upgrade.md), [replacing its audio](replace-audio.md) or by hand — the old measurement no longer applies, the song plays at its original level, and the next **Analyze library** measures it again.
+A measurement belongs to the file as it was measured (its size, modification time and inode). When a file is replaced or rewritten — by a [library upgrade](library-upgrade.md) (adding ReplayGain tags included), [replacing its audio](replace-audio.md) or by hand — the old measurement no longer applies, the song plays at its original level, and the next **Analyze library** measures it again.
 
 ## For developers
 
