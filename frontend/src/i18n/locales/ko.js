@@ -965,6 +965,51 @@ export default {
       temporary: '임시 파일',
       other: '기타',
     },
+    forecast: {
+      title: '디스크가 가득 차는 시점',
+      hint: '위에서 어떤 기간을 골랐든 최근 {weeks}주 동안의 증가량으로 계산합니다.',
+      fullIn: '약 {span} 후 가득 참',
+      beyond: '10년 넘게 가득 차지 않음',
+      notGrowing: '디스크가 차고 있지 않음',
+      notGrowingHint:
+        '최근 라이브러리가 평소 속도로 늘지 않아 날짜를 알려 드릴 수 없습니다.',
+      backlogTooBig: '남은 다운로드가 들어가지 않음',
+      backlogTooBigHint:
+        '아직 약 {size}를 받아야 하는데 디스크 여유 공간은 {free}입니다.',
+      around: '{date} 무렵, 지금 여유 공간 {free}.',
+      range:
+        '최근 2주 속도가 이어지면 {soonest}, 더 느린 속도면 {latest} 사이.',
+      tenYears: '10년 이상',
+      rough: {
+        one: '아직 {count}일치 기록뿐이라 대략적인 추정입니다.',
+        other: '아직 {count}일치 기록뿐이라 대략적인 추정입니다.',
+      },
+      span: {
+        day: { one: '{count}일', other: '{count}일' },
+        week: { one: '{count}주', other: '{count}주' },
+        month: { one: '{count}개월', other: '{count}개월' },
+        year: { one: '{count}년', other: '{count}년' },
+      },
+      usualPace: '평소 속도',
+      recentPace: { one: '최근 하루', other: '최근 {count}일' },
+      stillTitle: '아직 받을 것',
+      stillHint:
+        '{songs}곡, 곡당 {each}로 약 {size}를 먼저 여유 공간에서 뺍니다.',
+      queue: '대기열에서 기다리는 중',
+      leftOutTitle: '평소 속도에서 제외',
+      leftOutHint:
+        '디스크가 실제보다 훨씬 빨리 찰 것처럼 보이게 만드는 일회성 급증입니다.',
+      firstCheck: '{name}: 첫 다운로드',
+      busyWeek: '바쁜 주, {from} – {to}',
+      driversTitle: '늘어나는 원인',
+      driversHint:
+        '각 감시 항목이 첫 다운로드 이후 추가한 양을 최근 {weeks}주의 주간 평균으로 보여 줍니다.',
+      moreWatches: {
+        one: '감시 항목 {count}개 더',
+        other: '감시 항목 {count}개 더',
+      },
+      otherGrowth: '그 밖의 모든 것(직접 받은 다운로드에서 삭제분 제외)',
+    },
   },
   album: {
     kicker: '앨범',

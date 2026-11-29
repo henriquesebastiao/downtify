@@ -971,6 +971,49 @@ export default {
       temporary: 'Geçici dosyalar',
       other: 'Diğer',
     },
+    forecast: {
+      title: 'Disk ne zaman dolacak',
+      hint: 'Yukarıda hangi dönem seçilmiş olursa olsun, son {weeks} haftanın büyümesinden hesaplanır.',
+      fullIn: 'Yaklaşık {span} sonra dolu',
+      beyond: 'On yıldan uzun süre dolmaz',
+      notGrowing: 'Disk dolmuyor',
+      notGrowingHint:
+        'Kitaplık son zamanlarda her zamanki hızında büyümedi, bu yüzden verilecek bir tarih yok.',
+      backlogTooBig: 'İndirilmeyi bekleyenler sığmayacak',
+      backlogTooBigHint:
+        'Yaklaşık {size} daha indirilecek ve diskte {free} boş alan var.',
+      around: '{date} civarında, şu an {free} boş.',
+      range:
+        'Son iki haftanın hızı sürerse {soonest}, daha yavaş hızda {latest} arasında.',
+      tenYears: 'on yıldan fazla',
+      rough: {
+        one: 'Şimdilik yalnızca {count} günlük geçmiş var, bu yüzden bu kaba bir tahmin.',
+        other:
+          'Şimdilik yalnızca {count} günlük geçmiş var, bu yüzden bu kaba bir tahmin.',
+      },
+      span: {
+        day: { one: '{count} gün', other: '{count} gün' },
+        week: { one: '{count} hafta', other: '{count} hafta' },
+        month: { one: '{count} ay', other: '{count} ay' },
+        year: { one: '{count} yıl', other: '{count} yıl' },
+      },
+      usualPace: 'Her zamanki hız',
+      recentPace: { one: 'Son gün', other: 'Son {count} gün' },
+      stillTitle: 'İndirilecek olanlar',
+      stillHint:
+        'Parça başına {each} ile yaklaşık {size} tutan {songs} parça, önce boş alandan düşülür.',
+      queue: 'Kuyrukta bekleyenler',
+      leftOutTitle: 'Her zamanki hızın dışında tutulanlar',
+      leftOutHint:
+        'Diskin olduğundan çok daha erken dolacakmış gibi görünmesine yol açacak tek seferlik sıçramalar.',
+      firstCheck: '{name}: ilk indirme',
+      busyWeek: 'Yoğun hafta, {from} – {to}',
+      driversTitle: 'Büyümesine neden olanlar',
+      driversHint:
+        'Her takibin ilk indirmesinden sonra eklediği, son {weeks} haftada haftalık ortalama olarak.',
+      moreWatches: { one: '{count} takip daha', other: '{count} takip daha' },
+      otherGrowth: 'Diğer her şey (elle indirmeler, silinenler düşülerek)',
+    },
   },
   album: {
     kicker: 'Albüm',

@@ -978,6 +978,52 @@ export default {
       temporary: 'Arquivos temporários',
       other: 'Outros',
     },
+    forecast: {
+      title: 'Quando o disco enche',
+      hint: 'Calculado com o crescimento das últimas {weeks} semanas, seja qual for o período escolhido acima.',
+      fullIn: 'Cheio em cerca de {span}',
+      beyond: 'Não enche em mais de dez anos',
+      notGrowing: 'O disco não está enchendo',
+      notGrowingHint:
+        'A biblioteca não cresceu no ritmo de sempre ultimamente, então não há data para dar.',
+      backlogTooBig: 'O que falta baixar não cabe',
+      backlogTooBigHint:
+        'Faltam cerca de {size} para baixar, e o disco tem {free} livres.',
+      around: 'Por volta de {date}, com {free} livres agora.',
+      range:
+        'Entre {soonest} se o ritmo das duas últimas semanas continuar e {latest} no ritmo mais lento.',
+      tenYears: 'mais de dez anos',
+      rough: {
+        one: 'Só {count} dia de histórico até agora, então é uma estimativa aproximada.',
+        other:
+          'Só {count} dias de histórico até agora, então é uma estimativa aproximada.',
+      },
+      span: {
+        day: { one: '{count} dia', other: '{count} dias' },
+        week: { one: '{count} semana', other: '{count} semanas' },
+        month: { one: '{count} mês', other: '{count} meses' },
+        year: { one: '{count} ano', other: '{count} anos' },
+      },
+      usualPace: 'Ritmo de sempre',
+      recentPace: { one: 'Último dia', other: 'Últimos {count} dias' },
+      stillTitle: 'Ainda para baixar',
+      stillHint:
+        '{songs} músicas, cerca de {size} a {each} por música, são descontadas primeiro do espaço livre.',
+      queue: 'Esperando na fila',
+      leftOutTitle: 'Fora do ritmo de sempre',
+      leftOutHint:
+        'Picos pontuais que fariam parecer que o disco enche muito antes do que vai encher.',
+      firstCheck: '{name}: primeiro download',
+      busyWeek: 'Semana cheia, {from} – {to}',
+      driversTitle: 'O que faz crescer',
+      driversHint:
+        'O que cada monitoramento adicionou depois do primeiro download, em média por semana nas últimas {weeks} semanas.',
+      moreWatches: {
+        one: 'Mais {count} monitoramento',
+        other: 'Mais {count} monitoramentos',
+      },
+      otherGrowth: 'Todo o resto (downloads manuais, menos exclusões)',
+    },
   },
   album: {
     kicker: 'Álbum',

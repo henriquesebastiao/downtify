@@ -998,6 +998,53 @@ export default {
       temporary: 'Fichiers temporaires',
       other: 'Autres',
     },
+    forecast: {
+      title: 'Quand le disque sera plein',
+      hint: 'Calculé sur la croissance des {weeks} dernières semaines, quelle que soit la période choisie ci-dessus.',
+      fullIn: 'Plein dans environ {span}',
+      beyond: 'Pas plein avant plus de dix ans',
+      notGrowing: 'Le disque ne se remplit pas',
+      notGrowingHint:
+        'La bibliothèque n’a pas grandi à son rythme habituel ces derniers temps, donc il n’y a pas de date à donner.',
+      backlogTooBig: 'Ce qui reste à télécharger ne tiendra pas',
+      backlogTooBigHint:
+        'Il reste environ {size} à télécharger, et le disque a {free} de libre.',
+      around: 'Vers le {date}, avec {free} de libre aujourd’hui.',
+      range:
+        'Entre le {soonest} si le rythme des deux dernières semaines se maintient et le {latest} au rythme plus lent.',
+      tenYears: 'plus de dix ans',
+      rough: {
+        one: 'Seulement {count} jour d’historique pour l’instant, c’est donc une estimation grossière.',
+        other:
+          'Seulement {count} jours d’historique pour l’instant, c’est donc une estimation grossière.',
+      },
+      span: {
+        day: { one: '{count} jour', other: '{count} jours' },
+        week: { one: '{count} semaine', other: '{count} semaines' },
+        month: { one: '{count} mois', other: '{count} mois' },
+        year: { one: '{count} an', other: '{count} ans' },
+      },
+      usualPace: 'Rythme habituel',
+      recentPace: { one: 'Dernier jour', other: '{count} derniers jours' },
+      stillTitle: 'Reste à télécharger',
+      stillHint:
+        '{songs} morceaux, environ {size} à {each} par morceau, sont d’abord retirés de l’espace libre.',
+      queue: 'En attente dans la file',
+      leftOutTitle: 'Exclu du rythme habituel',
+      leftOutHint:
+        'Des pics ponctuels qui feraient croire que le disque se remplira bien plus tôt que prévu.',
+      firstCheck: '{name} : premier téléchargement',
+      busyWeek: 'Semaine chargée, {from} – {to}',
+      driversTitle: 'Ce qui le fait grossir',
+      driversHint:
+        'Ce que chaque suivi a ajouté après son premier téléchargement, en moyenne par semaine sur les {weeks} dernières semaines.',
+      moreWatches: {
+        one: '{count} autre suivi',
+        other: '{count} autres suivis',
+      },
+      otherGrowth:
+        'Tout le reste (téléchargements manuels, moins les suppressions)',
+    },
   },
   album: {
     kicker: 'Album',

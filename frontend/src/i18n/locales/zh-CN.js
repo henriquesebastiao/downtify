@@ -887,6 +887,48 @@ export default {
       temporary: '临时文件',
       other: '其他',
     },
+    forecast: {
+      title: '磁盘何时会满',
+      hint: '根据最近 {weeks} 周的增长计算，与上方选择的时段无关。',
+      fullIn: '约 {span}后存满',
+      beyond: '十年以上都不会存满',
+      notGrowing: '磁盘没有在变满',
+      notGrowingHint: '资料库最近没有按平常的速度增长，因此给不出日期。',
+      backlogTooBig: '待下载的内容放不下',
+      backlogTooBigHint: '还有约 {size} 待下载，而磁盘只剩 {free} 可用。',
+      around: '大约在 {date}，当前可用 {free}。',
+      range:
+        '如果保持最近两周的速度，在 {soonest}；按较慢的速度，在 {latest}。',
+      tenYears: '十年以上',
+      rough: {
+        one: '目前只有 {count} 天的记录，所以这只是粗略估计。',
+        other: '目前只有 {count} 天的记录，所以这只是粗略估计。',
+      },
+      span: {
+        day: { one: '{count} 天', other: '{count} 天' },
+        week: { one: '{count} 周', other: '{count} 周' },
+        month: { one: '{count} 个月', other: '{count} 个月' },
+        year: { one: '{count} 年', other: '{count} 年' },
+      },
+      usualPace: '平常速度',
+      recentPace: { one: '最近一天', other: '最近 {count} 天' },
+      stillTitle: '尚待下载',
+      stillHint:
+        '{songs} 首歌曲，按每首 {each} 计约 {size}，会先从可用空间中扣除。',
+      queue: '队列中等待',
+      leftOutTitle: '未计入平常速度',
+      leftOutHint: '一次性的突增，会让磁盘看起来比实际早得多就存满。',
+      firstCheck: '{name}：首次下载',
+      busyWeek: '繁忙的一周，{from} – {to}',
+      driversTitle: '是什么在增长',
+      driversHint:
+        '每个关注项在首次下载之后新增的内容，按最近 {weeks} 周的每周平均计算。',
+      moreWatches: {
+        one: '另外 {count} 个关注项',
+        other: '另外 {count} 个关注项',
+      },
+      otherGrowth: '其他所有（手动下载，减去删除）',
+    },
   },
   album: {
     kicker: '专辑',
