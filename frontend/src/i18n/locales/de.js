@@ -2304,6 +2304,41 @@ export default {
     slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
     slskdOutagePauseHint:
       'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'Das Programm, das von YouTube herunterlädt. YouTube ändert sich oft, und ein älteres yt-dlp lässt dann jeden Download scheitern, bis es aktualisiert wird.',
+    ytdlpRunning: 'In Verwendung: {version}',
+    ytdlpFromImage: 'integriert',
+    ytdlpFromUpdate: 'aktualisiert',
+    ytdlpLatest: 'Neueste: {version}',
+    ytdlpChecked: 'geprüft {when}',
+    ytdlpAuto: 'yt-dlp selbst aktualisieren',
+    ytdlpAutoHint:
+      'Einmal am Tag sucht Downtify nach einem neueren yt-dlp, lädt es von PyPI herunter, prüft es gegen die veröffentlichte Prüfsumme und testet es an einem YouTube-Video. Nur eine Version, die besteht, wird verwendet; die vorherige bleibt erhalten.',
+    ytdlpAutoRestart: 'Neu starten, wenn es ruhig ist',
+    ytdlpAutoRestartHint:
+      'Ein neues yt-dlp wird beim Start von Downtify geladen. Ist dies an, startet Downtify von selbst neu, sobald nichts mehr heruntergeladen wird oder läuft.',
+    ytdlpCheck: 'Jetzt prüfen',
+    ytdlpChecking: 'Wird geprüft…',
+    ytdlpDownloading: 'Wird heruntergeladen…',
+    ytdlpTesting: 'Wird getestet…',
+    ytdlpRestart: 'Jetzt neu starten',
+    ytdlpRestarting: 'Downtify wird neu gestartet…',
+    ytdlpPending:
+      'yt-dlp {version} ist bereit und wird beim nächsten Neustart geladen.',
+    ytdlpPendingImage:
+      'Das integrierte yt-dlp wird beim nächsten Neustart wieder geladen.',
+    ytdlpUsePrevious: 'Zurück zu {version}',
+    ytdlpUseImage: 'Integrierte Version verwenden',
+    ytdlpUseImageConfirm:
+      'Zurück zum yt-dlp, das mit Downtify kam? Die automatische Aktualisierung wird ebenfalls ausgeschaltet.',
+    ytdlpUpdateOut:
+      'yt-dlp {version} ist erschienen. Schalte die automatische Aktualisierung ein, um es vor der nächsten Downtify-Version zu nutzen.',
+    ytdlpFailing:
+      'YouTube-Downloads scheitern immer wieder ({count} in Folge). Letzter Fehler: {error}',
+    ytdlpBootError: 'Das aktualisierte yt-dlp ließ sich nicht laden: {error}',
+    ytdlpNotify:
+      'Unter Einstellungen > Benachrichtigungen kannst du dich informieren lassen, wenn YouTube-Downloads immer wieder scheitern, wenn yt-dlp aktualisiert wird und wenn die Cookies abgemeldet sind.',
   },
   shortcuts: {
     title: 'Tastenkürzel',
@@ -2654,6 +2689,9 @@ export default {
     unsaved: 'Ungespeicherte Änderungen',
     event_slskd_outage:
       'slskd nicht bei Soulseek: Downloads pausiert oder fortgesetzt',
+    event_ytdlp:
+      'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
+    event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',
   },
   port: {
     label: 'Port',

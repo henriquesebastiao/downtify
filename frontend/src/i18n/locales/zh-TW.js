@@ -2124,6 +2124,39 @@ export default {
     slskdOutagePause: 'slskd 無法使用時暫停下載',
     slskdOutagePauseHint:
       '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      '從 YouTube 下載的程式。YouTube 經常變動，舊版 yt-dlp 在更新前會讓每次下載都失敗。',
+    ytdlpRunning: '使用中：{version}',
+    ytdlpFromImage: '內建',
+    ytdlpFromUpdate: '已更新',
+    ytdlpLatest: '最新：{version}',
+    ytdlpChecked: '檢查於 {when}',
+    ytdlpAuto: '自動更新 yt-dlp',
+    ytdlpAutoHint:
+      'Downtify 每天檢查一次是否有較新的 yt-dlp，從 PyPI 下載，以公布的檢查碼核對，並用一部 YouTube 影片測試。只有通過測試的版本才會使用；先前的版本會保留。',
+    ytdlpAutoRestart: '閒置時重新啟動',
+    ytdlpAutoRestartHint:
+      '新的 yt-dlp 會在 Downtify 啟動時載入。開啟後，Downtify 會在沒有下載或工作執行時自動重新啟動。',
+    ytdlpCheck: '立即檢查',
+    ytdlpChecking: '檢查中…',
+    ytdlpDownloading: '下載中…',
+    ytdlpTesting: '測試中…',
+    ytdlpRestart: '立即重新啟動',
+    ytdlpRestarting: '正在重新啟動 Downtify…',
+    ytdlpPending: 'yt-dlp {version} 已就緒，將在下次重新啟動時載入。',
+    ytdlpPendingImage: '內建的 yt-dlp 將在下次重新啟動時重新載入。',
+    ytdlpUsePrevious: '退回到 {version}',
+    ytdlpUseImage: '使用內建版本',
+    ytdlpUseImageConfirm:
+      '要退回到 Downtify 隨附的 yt-dlp 嗎？自動更新也會關閉。',
+    ytdlpUpdateOut:
+      'yt-dlp {version} 已推出。開啟自動更新即可在下一個 Downtify 版本之前使用。',
+    ytdlpFailing:
+      'YouTube 下載持續失敗（連續 {count} 次）。最近的錯誤：{error}',
+    ytdlpBootError: '更新後的 yt-dlp 無法載入：{error}',
+    ytdlpNotify:
+      '設定 > 通知可以在 YouTube 下載持續失敗、yt-dlp 更新以及 Cookie 登入失效時通知你。',
   },
   shortcuts: {
     title: '鍵盤快速鍵',
@@ -2456,6 +2489,8 @@ export default {
     saved: '通知設定已儲存',
     unsaved: '有未儲存的變更',
     event_slskd_outage: 'slskd 與 Soulseek 斷線：下載已暫停或已恢復',
+    event_ytdlp: 'yt-dlp：YouTube 下載失敗或恢復、已更新、有新版本',
+    event_youtube_cookies: 'YouTube Cookie 登入失效，或需要登入',
   },
   port: {
     label: '連接埠',
