@@ -30,9 +30,38 @@ Başarısız bir kontrol (çevrimdışı ana makine, GitHub istek sınırı) gü
 
 ## Hiçbir şey otomatik indirilmez
 
-Bu yalnızca yeni bir sürüm olduğunu *söyler* — Downtify kendini güncellemez. Gerçekten güncellemek için yeni imajı çekin ve kapsayıcıyı yeniden oluşturun:
+Bu yalnızca yeni bir sürüm olduğunu *söyler* — Downtify kendini güncellemez (yalnızca yt-dlp güncelleyebilir, aşağıya bakın). Gerçekten güncellemek için yeni imajı çekin ve kapsayıcıyı yeniden oluşturun:
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
+
+## yt-dlp güncellemeleri
+
+YouTube sayfalarını birkaç haftada bir değiştirir ve o zaman eski bir [yt-dlp](https://github.com/yt-dlp/yt-dlp) güncellenene kadar her YouTube indirmesinde başarısız olur. Her Downtify sürümü kendi zamanının yt-dlp’siyle gelir, bu yüzden bir düzeltme genellikle bir sonraki sürümü bekler. **Ayarlar → Ses kaynakları → YouTube → yt-dlp** arada onu güncelleyebilir. Varsayılan olarak kapalıdır.
+
+**yt-dlp’yi kendiliğinden güncelle** açıkken, günde bir kez (ve YouTube indirmeleri sürekli başarısız olduğunda iki saat içinde) Downtify:
+
+1. [PyPI](https://pypi.org/project/yt-dlp/)’a en yeni yt-dlp sürümünü sorar;
+2. wheel dosyasını indirir ve PyPI’ın yayımladığı SHA-256 sağlama toplamıyla doğrular;
+3. yalnızca `yt_dlp` paketini `<data>/yt-dlp/<version>/` içine açar (imaja hiçbir şey kurulmaz ve kurulum kodu çalışmaz);
+4. ayrı bir süreçte dener: bir indirmenin başladığı gibi bir YouTube videosunun ses biçimlerini okuyabilmelidir (yüklediysen çerezlerinle);
+5. yalnızca test geçerse saklar ve Downtify bir sonraki başlatılışında yükler.
+
+**Sakin olduğunda yeniden başlat** açıkken (varsayılan), Downtify ardından hiçbir şey indirilmiyor ve uzun bir iş (Doctor, kitaplık yükseltme, puanlar, yedekleme…) çalışmıyorken kendiliğinden yeniden başlar. **Ayarlar → Sunucu** içinde port değiştirmedeki gibi aynı kapsayıcının içinde yeniden başlar. **Şimdi yeniden başlat** bunu hemen yapar.
+
+Bir şeyler ters giderse:
+
+- Kullanımdaki sürüm testi geçerken testi geçemeyen bir sürüm asla kullanılmaz.
+- İkisi de başarısız olursa YouTube’a ulaşılamıyor ya da yeni çerezler isteniyor olabilir: hiçbir şey değişmez ve bir sonraki kontrol yeniden dener.
+- Downtify başlarken yüklenemeyen kayıtlı bir kopya kenara alınır ve onun yerine önceki sürüm (ya da yerleşik olan) kullanılır.
+- **… sürümüne dön** önceki sürüme döner ve o daha yeni sürüm yeniden kurulmaz. **Yerleşik sürümü kullan** imajla gelen yt-dlp’ye döner ve güncellemeyi kapatır. İkisi de bir sonraki yeniden başlatmada geçerli olur.
+
+Diskte yalnızca şu anki ve önceki sürüm tutulur. Bir Downtify güncellemesi yeni bir yerleşik yt-dlp getirir; ondan eski kayıtlı bir kopya kullanılmaz.
+
+### YouTube indirmeleri sürekli başarısız olduğunda
+
+Güncelleme açık olsun ya da olmasın, Downtify YouTube indirmelerini izler. En az üç farklı parçada, tek bir parçayla (kaldırılmış, özel, bölgeye kilitli, yaş sınırlı) ya da ağla ilgili olmayan nedenlerle art arda on indirme başarısız olunca **yt-dlp** kartı bunu gösterir ve **yt-dlp** [bildirimi](notifications.md), kullanılan yt-dlp ve son hatayla birlikte bunu söyler. Güncelleme kapalıyken daha yeni bir yt-dlp çıktığını da söyler. Yeniden çalışan ilk YouTube indirmesi “yeniden çalışıyor” gönderir.
+
+Bu başarısızlıkların çoğu YouTube’un bot kontrolüyse (“Sign in to confirm you're not a bot”), mesaj onun yerine **YouTube çerezleri** bildirimi olarak gelir ve yeni [çerezler](youtube-cookies.md) ister.
