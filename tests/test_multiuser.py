@@ -1079,9 +1079,26 @@ def test_legacy_podcasts_migrate_to_per_user(tmp_path):
     """,
     )
 
+    execute(
+        seed,
+        'INSERT INTO podcast_episodes (show_id, guid, filename)'
+        " VALUES (1, 'ep-1', 'ep-1.mp3')",
+    )
+    execute(
+        seed,
+        "INSERT INTO podcast_playback VALUES (1, 42.5, 0, '2024-01-02')",
+    )
+
     store = PodcastStore(db)
     shows = store.list_shows()
     assert len(shows) == 1
+    # Old playback progress survives and the episode queries work.
+    assert store.list_episodes(1)[0]['position_seconds'] == 42.5
+    assert len(store.downloaded_episodes(1)) == 1
+    store.set_playback(1, played=True)
+    assert store.get_episode(1)['played']
+    # Running the migration again is harmless.
+    assert PodcastStore(db).get_episode(1)['position_seconds'] == 42.5
     # Same feed twice now works, in two folders.
     other = store.add_show('https://example.com/feed.xml', 'Show', user_id=7)
     assert other['folder_name'] == 'Show (2)'

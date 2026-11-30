@@ -895,6 +895,38 @@ class PodcastStore:
             finally:
                 conn.execute('PRAGMA foreign_keys = ON')
 
+        playback = {
+            row[1]
+            for row in conn.execute('PRAGMA table_info(podcast_playback)')
+        }
+        if 'user_id' not in playback:
+            # Keyed by episode alone before accounts. Each row goes to the
+            # show's owner; rows left behind by deleted episodes are dropped.
+            conn.executescript("""
+                BEGIN;
+                CREATE TABLE podcast_playback_new (
+                    episode_id INTEGER NOT NULL,
+                    user_id INTEGER NOT NULL DEFAULT 0,
+                    position_seconds REAL NOT NULL DEFAULT 0,
+                    played INTEGER NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (episode_id, user_id),
+                    FOREIGN KEY (episode_id) REFERENCES podcast_episodes(id)
+                        ON DELETE CASCADE
+                );
+                INSERT INTO podcast_playback_new
+                    (episode_id, user_id, position_seconds, played,
+                     updated_at)
+                SELECT p.episode_id, s.user_id, p.position_seconds,
+                       p.played, p.updated_at
+                FROM podcast_playback p
+                JOIN podcast_episodes e ON e.id = p.episode_id
+                JOIN podcast_shows s ON s.id = e.show_id;
+                DROP TABLE podcast_playback;
+                ALTER TABLE podcast_playback_new RENAME TO podcast_playback;
+                COMMIT;
+            """)
+
     # ── shows ────────────────────────────────────────────────────
     def add_show(
         self,
