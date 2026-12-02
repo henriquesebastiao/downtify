@@ -10,6 +10,7 @@ const fixture = vi.hoisted(() => ({
     onMessage: vi.fn(),
     download: vi.fn(),
     downloadBatch: vi.fn(),
+    open: vi.fn(),
     removeQueueItem: vi.fn(),
     clearQueue: vi.fn(),
     clearCompletedQueue: vi.fn(),
@@ -376,6 +377,30 @@ describe('queue index lifecycle', () => {
     })
     expect(fixture.api.downloadBatch.mock.lastCall[0]).not.toHaveProperty(
       'as_album'
+    )
+  })
+
+  it('queues a Deezer playlist link as a playlist (folder and M3U)', async () => {
+    // A Charts tile hands fromURL the playlist's own deezer.com link (#775).
+    fixture.api.open.mockResolvedValue({
+      data: [job('deezer-1').song, job('deezer-2').song],
+    })
+    for (const url of [
+      'https://www.deezer.com/playlist/1728093421',
+      'https://www.deezer.com/fr/playlist/1728093421',
+    ]) {
+      await manager.fromURL(url)
+      expect(fixture.api.downloadBatch).toHaveBeenLastCalledWith(
+        expect.objectContaining({ playlist_url: url })
+      )
+    }
+  })
+
+  it('keeps a Deezer album link a loose batch', async () => {
+    fixture.api.open.mockResolvedValue({ data: [job('deezer-1').song] })
+    await manager.fromURL('https://www.deezer.com/album/302127')
+    expect(fixture.api.downloadBatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ playlist_url: '' })
     )
   })
 
