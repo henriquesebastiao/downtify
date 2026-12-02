@@ -123,6 +123,12 @@ function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
 }
 
+// Songs that failed and haven't come in since: the Queue's "Still
+// missing" tab (saved, so it outlives a reload).
+function getStillMissing() {
+  return API.get('/api/queue/missing')
+}
+
 function getVersion() {
   return API.get('/api/version')
     .then((res) => {
@@ -644,6 +650,22 @@ function setPlaylistFavorite(name, favorite) {
   return API.put('/api/library/playlists/favorite', { name, favorite })
 }
 
+// Saved links (issue #731): playlist and album links kept to stream.
+// With `url`, only the saved link that is that playlist or album.
+function getSavedLinks(url = '') {
+  return API.get('/api/library/saved-links', {
+    params: url ? { url } : {},
+  })
+}
+
+function saveLink({ url, name = '', cover = '' }) {
+  return API.put('/api/library/saved-links', { url, name, cover })
+}
+
+function removeSavedLink(url) {
+  return API.delete('/api/library/saved-links', { params: { url } })
+}
+
 function copyLibraryPlaylist(name, newName = '') {
   return API.post('/api/library/playlists/copy', {
     name,
@@ -1067,6 +1089,27 @@ function testAcoustid() {
   return API.post('/api/acoustid/test')
 }
 
+// ── yt-dlp updates (admins): Settings > Sources > YouTube ─────────────
+function getYtdlp() {
+  return API.get('/api/ytdlp')
+}
+
+function setYtdlp(switches) {
+  return API.put('/api/ytdlp', switches)
+}
+
+function checkYtdlp() {
+  return API.post('/api/ytdlp/check')
+}
+
+function useYtdlp(version) {
+  return API.post('/api/ytdlp/use', { version })
+}
+
+function restartForYtdlp() {
+  return API.post('/api/ytdlp/restart')
+}
+
 // ── Library storage and usage (admins) ───────────────────────────────
 // Size, growth, downloads, duplicates and working copies over `days`.
 function getLibraryUsage(days = 30) {
@@ -1322,6 +1365,7 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  getStillMissing,
   getSlskdMisses,
   resetSlskdMisses,
   metadataLibrary,
@@ -1407,6 +1451,9 @@ export default {
   renameLibraryPlaylist,
   setPlaylistVisibility,
   setPlaylistFavorite,
+  getSavedLinks,
+  saveLink,
+  removeSavedLink,
   copyLibraryPlaylist,
   detachLibraryPlaylist,
   getPlaylistDetails,
@@ -1561,6 +1608,11 @@ export default {
   getAcoustid,
   setAcoustidKey,
   testAcoustid,
+  getYtdlp,
+  setYtdlp,
+  checkYtdlp,
+  useYtdlp,
+  restartForYtdlp,
   getCookiesStatus,
   uploadCookies,
   deleteCookies,

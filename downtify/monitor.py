@@ -23,9 +23,12 @@ from . import (
     m3u,
     musicbrainz,
     notifications,
+    playlist_names,
     providers,
+    retry_backoff,
     spotify,
     spotify_companion,
+    watch_reads,
 )
 from .artist_catalogue import (
     ArtistCatalogue,
@@ -43,11 +46,13 @@ from .db.dialect import insert_returning_id
 from .download_policy import DownloadPolicy, DownloadPolicyBlocked
 from .download_queue import queue_pause
 from .downloader import (
+    ATTEMPT_REJECTED,
     DOWNLOAD_EXECUTOR,
     MAX_PARALLEL_DOWNLOADS,
     Downloader,
     ProgressCallback,
     save_playlist_cover,
+    source_attempts,
 )
 from .external_library import extra_dirs_from_settings
 from .file_naming import file_name_key
@@ -61,6 +66,7 @@ from .navidrome import (
     _effective_navidrome_settings,
     cache_navidrome_song_id,
     enrich_song_from_library_file,
+    follow_playlist_rename,
     sync_playlist_to_navidrome,
 )
 from .navidrome_index import NavidromeIndex
@@ -102,6 +108,13 @@ class LibraryStores:
     # watch links a song the library already holds under another name
     # instead of downloading it again (see downtify.library_songs).
     listing: Optional[Callable[[], list[dict[str, Any]]]] = None
+    # What else follows a playlist renamed on its source (see
+    # follow_source_name): its sharing, its import record, its owner,
+    # and whether someone gave it a name of their own in Downtify.
+    playlist_shares: Optional[Any] = None
+    external_playlist_imports: Optional[Any] = None
+    manual_playlist_owners: Optional[Any] = None
+    named_by_user: Optional[Callable[[str], bool]] = None
 
 
 def _now_iso() -> str:
@@ -309,6 +322,21 @@ def fetch_playlist_tracks(
     if source == SOURCE_DEEZER:
         return fetch_playlist(source, playlist_id)[1]
     return providers.playlist_tracks_from_id(playlist_id)
+
+
+def fetch_playlist_named(
+    source: str, playlist_id: str
+) -> tuple[str, list[dict[str, Any]]]:
+    """``(name, tracks)`` of a watched playlist (blocking), with no more
+    requests than :func:`fetch_playlist_tracks`: the name comes with the
+    songs. ``''`` when the service gave none."""
+
+    if source == SOURCE_DEEZER:
+        name, tracks = fetch_playlist(source, playlist_id)
+        return ('' if name == playlist_id else name), tracks
+    tracks = fetch_playlist_tracks(source, playlist_id)
+    service = 'spotify' if source == SOURCE_SPOTIFY else 'youtube_music'
+    return playlist_names.seen(service, playlist_id), tracks
 
 
 def fetch_playlist_cover_url(source: str, playlist_id: str) -> str:
@@ -670,7 +698,10 @@ class PlaylistMonitorDB:
                 'DELETE FROM monitored_playlists WHERE id = ?',
                 (playlist_id,),
             )
-            return cur.rowcount > 0
+            deleted = cur.rowcount > 0
+        if deleted:
+            watch_reads.reads.forget(playlist_id)
+        return deleted
 
     def update_playlist(
         self, playlist_id: int, **kwargs: Any
@@ -1072,7 +1103,7 @@ async def _fill_from_spotify_track(song: dict[str, Any]) -> None:
         song['explicit'] = True
 
 
-async def check_playlist(
+async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, files
     playlist: MonitoredPlaylist,
     db: PlaylistMonitorDB,
     downloader: Downloader,
@@ -1099,8 +1130,8 @@ async def check_playlist(
     # statistics keep that apart from what it adds over time.
     initial = playlist.last_checked is None
     try:
-        tracks = await asyncio.to_thread(
-            fetch_playlist_tracks, playlist.source, playlist.spotify_id
+        source_name, tracks = await asyncio.to_thread(
+            fetch_playlist_named, playlist.source, playlist.spotify_id
         )
     except spotify_companion.CompanionWaiting:
         # A personal mix the Spotify companion hasn't read yet (a new
@@ -1114,13 +1145,25 @@ async def check_playlist(
         if store is not None:
             await asyncio.to_thread(store.request, playlist.id)
         return 0
-    except Exception:
+    except Exception as exc:
         logger.exception('Failed to fetch playlist {}', playlist.spotify_id)
         await asyncio.to_thread(
             db.update_playlist, playlist.id, last_checked=_now_iso()
         )
+        await asyncio.to_thread(watch_reads.note_failure, playlist, exc)
         return 0
+    await asyncio.to_thread(watch_reads.note_ok, playlist)
     library = library or LibraryStores()
+    # Renamed on its service: the watch, the playlist and everything kept
+    # under its name follow (its files further down, after the songs).
+    renamed = await asyncio.to_thread(
+        follow_source_name, playlist, source_name, db, downloader, library
+    )
+    renamed_from = playlist.name if renamed is not None else None
+    playlist = renamed or playlist
+    if renamed is not None:
+        # Open pages list the playlists again (as after a Library rename).
+        await broadcast({'type': 'playlists_changed'})
     if from_spotify and library.playlist_spotify_cache is not None:
         await asyncio.to_thread(
             library.playlist_spotify_cache.store,
@@ -1142,6 +1185,17 @@ async def check_playlist(
     tracks = _without_hidden(
         tracks, _hidden_songs(library, playlist.name), known_tracks
     )
+    old_m3u = ''
+    if renamed_from is not None:
+        old_m3u = await asyncio.to_thread(
+            _move_renamed_playlist_files,
+            renamed_from,
+            playlist,
+            tracks,
+            downloader,
+            known_tracks,
+            settings,
+        )
 
     pl_subdir = m3u.sanitize_playlist_name(playlist.name)
 
@@ -1172,6 +1226,7 @@ async def check_playlist(
         initial=initial,
         settings=settings or {},
     )
+    new_tracks = await _without_waiting_failures(db, playlist, new_tracks)
 
     if new_tracks:
         logger.info(
@@ -1179,12 +1234,14 @@ async def check_playlist(
             len(new_tracks),
             playlist.name,
         )
-        if settings is None or settings.get('generate_m3u', True):
-            # Once per sweep, and before the tracks — a sweep that finds
-            # nothing new never re-fetches it.
-            await asyncio.to_thread(
-                _download_cover_for_watch, playlist, downloader, settings or {}
-            )
+    cover_changed = False
+    if settings is None or settings.get('generate_m3u', True):
+        # Every check, before the tracks: a picture changed on the
+        # service (one uploaded in place of Spotify's four-song mosaic)
+        # replaces the saved one even when no song is new.
+        cover_changed = await asyncio.to_thread(
+            _download_cover_for_watch, playlist, downloader, settings or {}
+        )
 
     delay_seconds = (settings or {}).get('download_delay_seconds', 0) or 0
     track_positions = {id(t): i for i, t in enumerate(tracks)}
@@ -1260,6 +1317,11 @@ async def check_playlist(
                 await asyncio.to_thread(
                     _record_failure, db, playlist.id, song, exc
                 )
+                await broadcast(
+                    _failure_event(
+                        song, exc, playlist.name, 'Watch download failed'
+                    )
+                )
 
     await _side_by_side(
         enumerate(new_tracks), playlist_track, _parallel_limit(settings)
@@ -1278,11 +1340,13 @@ async def check_playlist(
         {str(t.get('song_id')) for t in tracks if t.get('song_id')},
     )
 
-    if downloaded > 0 or linked_from_library > 0:
+    if downloaded > 0 or linked_from_library > 0 or cover_changed or renamed_from is not None:
         known_tracks = await asyncio.to_thread(
             db.get_track_filenames, playlist.id
         )
-        if settings is None or settings.get('generate_m3u', True):
+        if (downloaded > 0 or linked_from_library > 0) and (
+            settings is None or settings.get('generate_m3u', True)
+        ):
             await asyncio.to_thread(
                 _regenerate_m3u,
                 playlist,
@@ -1292,6 +1356,14 @@ async def check_playlist(
                 known_tracks,
                 settings=settings,
             )
+        if renamed_from is not None and _navidrome_sync_on(settings):
+            await asyncio.to_thread(
+                follow_playlist_rename,
+                renamed_from,
+                playlist.name,
+                settings or {},
+                old_m3u=old_m3u,
+            )
         await asyncio.to_thread(
             _sync_library_playlist,
             playlist,
@@ -1300,8 +1372,179 @@ async def check_playlist(
             known_tracks,
             library,
             settings,
+            # Navidrome imports the renamed M3U on a scan.
+            trigger_scan=True if renamed_from is not None else None,
         )
     return downloaded
+
+
+def follow_source_name(
+    playlist: MonitoredPlaylist,
+    source_name: str,
+    db: PlaylistMonitorDB,
+    downloader: Downloader,
+    library: LibraryStores,
+) -> Optional[MonitoredPlaylist]:
+    """Rename a watched playlist that was renamed on its service.
+
+    The watch and what is kept under the playlist's name - its catalog
+    rows, hidden songs, sharing, import record and owner - move to the
+    new name; the M3U and Navidrome follow later in the check
+    (:func:`_move_renamed_playlist_files`, :func:`follow_playlist_rename`).
+    Audio files stay where they are, so nothing is downloaded again and
+    Navidrome keeps their plays and ratings.
+
+    The old name stays when someone named the playlist themselves in
+    Downtify (that name is theirs), or when another playlist already has
+    the new name (they are never merged). Returns the renamed watch, or
+    ``None`` when nothing changed.
+    """
+
+    new = str(source_name or '').strip()
+    old = playlist.name
+    if playlist.kind != KIND_PLAYLIST or new in {'', old, playlist.spotify_id}:
+        return None
+    reason = _rename_blocked(playlist, new, db, downloader, library)
+    if reason:
+        logger.info(
+            'Watch "{}" is called "{}" on its service now; keeping its '
+            'name: {}',
+            old,
+            new,
+            reason,
+        )
+        return None
+    catalog = library.playlist_catalog
+    if catalog is not None:
+        catalog.rename_playlist(old, new)
+    if library.playlist_hidden is not None:
+        library.playlist_hidden.rename(old, new)
+    for store, method in (
+        (library.playlist_shares, 'rename'),
+        (library.external_playlist_imports, 'rename'),
+        (library.manual_playlist_owners, 'rename_owner'),
+    ):
+        if store is None:
+            continue
+        try:
+            getattr(store, method)(old, new)
+        except Exception:
+            logger.opt(exception=True).warning(
+                'Could not move "{}" to its new name "{}"', old, new
+            )
+    updated = db.update_playlist(playlist.id, name=new)
+    logger.info('Watch "{}" was renamed on its service: now "{}"', old, new)
+    invalidate_library_paths_cache()
+    return updated
+
+
+def _rename_blocked(
+    playlist: MonitoredPlaylist,
+    new: str,
+    db: PlaylistMonitorDB,
+    downloader: Downloader,
+    library: LibraryStores,
+) -> str:
+    """Why *playlist* can't take the name *new* (``''`` when it can)."""
+
+    if library.named_by_user is not None:
+        try:
+            if library.named_by_user(playlist.name):
+                return 'it has a name someone gave it in Downtify'
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Could not read the display name of "{}"', playlist.name
+            )
+    own = _file_key(playlist.name)
+    want = _file_key(new)
+    if want == own:
+        # Only letter case or characters a file name can't hold changed:
+        # same M3U, same keys, just the name shown.
+        return ''
+    for other in db.list_playlists():
+        if (
+            other.id != playlist.id
+            and other.kind == KIND_PLAYLIST
+            and _file_key(other.name) == want
+        ):
+            return f'the watch "{other.name}" already has that name'
+    if library.playlist_catalog is not None:
+        for name in library.playlist_catalog.list_playlist_names():
+            if _file_key(name) == want:
+                return f'the playlist "{name}" already has that name'
+    found = m3u.find_m3u_for_name(
+        Path(downloader.download_dir), m3u.sanitize_playlist_name(new)
+    )
+    if found is not None:
+        return f'{found.name} already exists'
+    return ''
+
+
+def _file_key(name: str) -> str:
+    """A playlist name as its M3U is called, case-insensitively."""
+
+    return m3u.sanitize_playlist_name(str(name or '').strip()).casefold()
+
+
+def _move_renamed_playlist_files(
+    old_name: str,
+    playlist: MonitoredPlaylist,
+    tracks: list[dict[str, Any]],
+    downloader: Downloader,
+    known_tracks: dict[str, Optional[str]],
+    settings: Optional[dict[str, Any]],
+) -> str:
+    """Give the M3U of a playlist renamed on its source (see
+    :func:`follow_source_name`) the new name, and its cover with it.
+
+    The M3U is written afresh under the new name - its folder may differ,
+    so its relative paths are worked out again - and the old one goes.
+    New songs land in the new name's folder; songs already downloaded
+    stay where they are. Returns the old M3U's path relative to the
+    downloads folder (``''`` when there was none), for Navidrome to drop
+    its import of it.
+    """
+
+    download_dir = Path(downloader.download_dir)
+    old = m3u.find_m3u_for_name(
+        download_dir, m3u.sanitize_playlist_name(old_name)
+    )
+    if old is None:
+        return ''
+    try:
+        old_rel = old.relative_to(download_dir).as_posix()
+    except ValueError:
+        old_rel = ''
+    if settings is not None and not settings.get('generate_m3u', True):
+        return ''
+    new = _regenerate_m3u(
+        playlist, tracks, downloader, None, known_tracks, settings=settings
+    )
+    if new is None or _same_file(new, old):
+        # Only the letter case changed, on a file system that ignores it.
+        return ''
+    cover = old.with_suffix('.jpg')
+    new_cover = new.with_suffix('.jpg')
+    try:
+        if cover.is_file() and not new_cover.exists():
+            cover.replace(new_cover)
+        old.unlink(missing_ok=True)
+        if cover.is_file() and new_cover.is_file():
+            cover.unlink(missing_ok=True)
+    except OSError:
+        logger.opt(exception=True).warning(
+            'Could not remove the old playlist file {}', old
+        )
+        return ''
+    logger.info('Playlist file {} is now {}', old.name, new.name)
+    return old_rel
+
+
+def _same_file(one: Path, other: Path) -> bool:
+    try:
+        return os.path.samefile(one, other)
+    except OSError:
+        return one.resolve() == other.resolve()
 
 
 def _hidden_songs(library: LibraryStores, name: str) -> HiddenSongs:
@@ -1432,6 +1675,35 @@ async def _split_new_tracks(
     return new_tracks, linked
 
 
+async def _without_waiting_failures(
+    db: PlaylistMonitorDB,
+    playlist: MonitoredPlaylist,
+    tracks: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """*tracks* without the failing songs that wait for their next try
+    (:mod:`downtify.retry_backoff`)."""
+
+    if not tracks:
+        return tracks
+    waiting = await asyncio.to_thread(
+        retry_backoff.waiting_for_watch,
+        getattr(db, 'history', None),
+        playlist.id,
+    )
+    if not waiting:
+        return tracks
+    kept = [t for t in tracks if str(t.get('song_id') or '') not in waiting]
+    if len(kept) < len(tracks):
+        logger.info(
+            'Watch "{}": {} failing song(s) wait for their next try '
+            '(the next at {})',
+            playlist.name,
+            len(tracks) - len(kept),
+            min(waiting.values()).isoformat(timespec='minutes'),
+        )
+    return kept
+
+
 async def _fetch_watch_track(
     song: dict[str, Any],
     playlist: MonitoredPlaylist,
@@ -1491,6 +1763,46 @@ def _record_failure(
         logger.opt(exception=True).debug(
             'Could not record the failure of {}', song.get('song_id')
         )
+
+
+class ReleaseMismatchError(ValueError):
+    """A watched artist's song downloaded, but the file it gave doesn't
+    match the release it was fetched for (see ``matches_release``)."""
+
+
+def _failure_event(
+    song: dict[str, Any],
+    error: BaseException,
+    playlist_name: str,
+    message: str,
+    observed: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """The queue's ``error`` message for a watch song that failed: the
+    headline *message*, the error itself (``detail``) and what each audio
+    source did (``sources``, see :func:`downloader.source_attempts`)."""
+
+    sources = source_attempts(error)
+    provider = str((observed or {}).get('provider') or '')
+    if isinstance(error, ReleaseMismatchError) and provider:
+        # The download worked; the release check refused the file.
+        sources.append({
+            'provider': provider,
+            'result': ATTEMPT_REJECTED,
+            'reason': 'release_mismatch',
+            'detail': str(error),
+        })
+    event = {
+        'song': song,
+        'status': 'error',
+        'message': message,
+        'detail': str(error)[:300],
+        'sources': sources,
+        'playlist_name': playlist_name,
+    }
+    if sources:
+        # The badge names the last source tried.
+        event['provider'] = sources[-1]['provider']
+    return event
 
 
 def _forget_stale_failures(
@@ -1667,9 +1979,12 @@ def _sync_library_playlist(
     known_tracks: dict[str, Optional[str]],
     library: LibraryStores,
     settings: Optional[dict[str, Any]],
+    *,
+    trigger_scan: Optional[bool] = None,
 ) -> None:
     """After a sweep: mirror the playlist's on-disk tracks into the
-    catalog and, when Navidrome sync is on, update its Navidrome playlist."""
+    catalog and, when Navidrome sync is on, update its Navidrome playlist
+    (*trigger_scan*: see :func:`sync_playlist_to_navidrome`)."""
 
     download_dir = Path(downloader.download_dir)
     slskd_dir = slskd_dir_from_downloader(downloader)
@@ -1701,11 +2016,7 @@ def _sync_library_playlist(
                 'Playlist catalog sync failed for "{}"', playlist.name
             )
 
-    if (
-        not settings
-        or settings.get('sync_navidrome', True) is False
-        or not _effective_navidrome_settings(settings).get('enabled')
-    ):
+    if not _navidrome_sync_on(settings):
         return
     songs = [
         enrich_song_from_library_file(
@@ -1728,9 +2039,19 @@ def _sync_library_playlist(
             settings,
             navidrome_index=library.navidrome_index,
             download_dir=download_dir,
+            cover=saved_watch_cover(playlist, downloader),
+            trigger_scan=trigger_scan,
         )
     except Exception:
         logger.exception('Navidrome sync failed for "{}"', playlist.name)
+
+
+def _navidrome_sync_on(settings: Optional[dict[str, Any]]) -> bool:
+    return bool(
+        settings
+        and settings.get('sync_navidrome', True) is not False
+        and _effective_navidrome_settings(settings).get('enabled')
+    )
 
 
 #: Where the "Parallel downloads" limit lives (``api.state
@@ -2420,14 +2741,16 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         albums = await asyncio.to_thread(
             _artist_discography, playlist, db, settings or {}
         )
-    except Exception:
+    except Exception as exc:
         logger.exception(
             'Failed to fetch discography for artist {}', playlist.spotify_id
         )
         await asyncio.to_thread(
             db.update_playlist, playlist.id, last_checked=_now_iso()
         )
+        await asyncio.to_thread(watch_reads.note_failure, playlist, exc)
         return 0
+    await asyncio.to_thread(watch_reads.note_ok, playlist)
     spread_release_dates(albums)
     # The watch's page lists the whole catalogue from this listing.
     await asyncio.to_thread(db.catalogue.record, playlist.id, albums)
@@ -2465,6 +2788,9 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         (playlist.release_types or ALL_RELEASE_TYPES).split(',')
     )
     seen = await asyncio.to_thread(db.get_seen_album_ids, playlist.id)
+    # Going through a release processed before again - the oldest one
+    # each sweep, or all of them for "Download missing" - is no news.
+    known = set(seen)
     seen.discard(
         await asyncio.to_thread(db.releases.next_release, playlist.id)
     )
@@ -2484,17 +2810,24 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         # Announced, not out yet: downloaded on its release day.
         and not upcoming(a)
     ]
-    if new_albums:
+    fresh = [a for a in new_albums if a['album_id'] not in known]
+    if fresh:
         logger.info(
             'Found {} new release(s) for artist "{}"',
-            len(new_albums),
+            len(fresh),
             playlist.name,
         )
         notifications.emit(
             'new_releases',
             playlist.name,
-            ', '.join(str(a.get('name') or '') for a in new_albums[:5])
-            + (f' +{len(new_albums) - 5}' if len(new_albums) > 5 else ''),
+            ', '.join(str(a.get('name') or '') for a in fresh[:5])
+            + (f' +{len(fresh) - 5}' if len(fresh) > 5 else ''),
+        )
+    if len(new_albums) > len(fresh):
+        logger.info(
+            'Going through {} known release(s) of artist "{}" again',
+            len(new_albums) - len(fresh),
+            playlist.name,
         )
 
     delay_seconds = (settings or {}).get('download_delay_seconds', 0) or 0
@@ -2518,9 +2851,22 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     # for each other, so the second is linked rather than downloaded.
     song_locks = _SongLocks()
 
+    # Failing songs waiting for their next try (downtify/retry_backoff.py).
+    waiting = (
+        await asyncio.to_thread(
+            retry_backoff.waiting_for_watch,
+            getattr(db, 'history', None),
+            playlist.id,
+        )
+        if new_albums
+        else {}
+    )
+    held = 0
+
     async def release_jobs() -> AsyncIterator[
         tuple[_ReleaseRun, int, dict[str, Any]]
     ]:
+        nonlocal held
         for album in new_albums:
             album_id = album['album_id']
             await asyncio.to_thread(db.releases.attempt, playlist.id, album_id)
@@ -2562,6 +2908,11 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             for position, song in enumerate(tracks, start=1):
                 if not song.get('song_id'):
                     run.complete = False
+                    continue
+                if str(song['song_id']) in waiting:
+                    # Tried on a later check; the release stays unfinished.
+                    run.complete = False
+                    held += 1
                     continue
                 jobs.append((run, position, song))
             run.pending = len(jobs)
@@ -2710,7 +3061,7 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                     settings or {},
                 )
             ):
-                raise ValueError(
+                raise ReleaseMismatchError(
                     'Downloaded file does not validate against the requested release'
                 )
             await asyncio.to_thread(
@@ -2780,17 +3131,28 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             await asyncio.to_thread(
                 _record_failure, db, playlist.id, song, exc
             )
-            await broadcast({
-                'song': song,
-                'status': 'error',
-                'message': 'Artist release download or validation failed',
-                'playlist_name': playlist.name,
-            })
+            await broadcast(
+                _failure_event(
+                    song,
+                    exc,
+                    playlist.name,
+                    'Artist release download or validation failed',
+                    observed,
+                )
+            )
         return ok
 
     await _side_by_side(
         release_jobs(), release_track, _parallel_limit(settings)
     )
+    if held:
+        logger.info(
+            'Artist "{}": {} failing song(s) wait for their next try '
+            '(the next at {})',
+            playlist.name,
+            held,
+            min(waiting.values()).isoformat(timespec='minutes'),
+        )
 
     await asyncio.to_thread(
         db.update_playlist,
@@ -2884,15 +3246,21 @@ def _download_cover_for_watch(
     playlist: MonitoredPlaylist,
     downloader: Downloader,
     settings: dict[str, Any],
-) -> Optional[Path]:
-    """Save a watched playlist's cover where its M3U lives.
+) -> bool:
+    """Save a watched playlist's cover where its M3U lives, or bring the
+    saved one up to date.
 
-    Called once per sweep that has tracks to fetch, before the first of
-    them — the path is resolved from the playlist's name rather than
-    read back from a written M3U, so the artwork is in place while the
-    folder fills up.
+    Called on every check, before its first download — the path is
+    resolved from the playlist's name rather than read back from a
+    written M3U, so the artwork is in place while the folder fills up.
+    A picture changed on the service (one uploaded in Spotify in place
+    of its four-song mosaic, a mix's new picture) replaces the saved
+    one; a picture already saved isn't downloaded again. ``True`` when
+    the saved picture is new or changed.
     """
 
+    if not settings.get('download_cover_art_playlists'):
+        return False
     organize = downloader.organize_by_artist or downloader.organize_by_album
     pl_subdir = m3u.sanitize_playlist_name(playlist.name)
     m3u_path = m3u.m3u_path_for(
@@ -2900,9 +3268,59 @@ def _download_cover_for_watch(
         playlist.name,
         playlist_subdir=None if organize else pl_subdir,
     )
-    return download_playlist_cover(
-        playlist.source, playlist.spotify_id, m3u_path, settings
+    cover_path = Path(m3u_path).with_suffix('.jpg')
+    # Spotify's page was just read for the songs: its picture comes along.
+    url = ''
+    if playlist.source == SOURCE_SPOTIFY:
+        url = spotify.seen_playlist_cover(playlist.spotify_id)
+    if not url:
+        try:
+            url = fetch_playlist_cover_url(
+                playlist.source, playlist.spotify_id
+            )
+        except Exception:
+            logger.opt(exception=True).warning(
+                'Failed to resolve playlist cover art for {} ({})',
+                playlist.spotify_id,
+                playlist.source,
+            )
+            return False
+    if not url:
+        return False
+    key = str(cover_path)
+    if _saved_watch_covers.get(key) == url and cover_path.is_file():
+        return False
+    before = _file_stamp(cover_path)
+    if save_playlist_cover(url, m3u_path) is None:
+        return False
+    _saved_watch_covers[key] = url
+    _watch_cover_urls[(playlist.source, playlist.spotify_id)] = (
+        monotonic(),
+        url,
     )
+    changed = _file_stamp(cover_path) != before
+    if changed and before is not None:
+        logger.info(
+            'Playlist "{}" has a new picture on {}; saved it',
+            playlist.name,
+            playlist.source,
+        )
+    return changed
+
+
+#: The cover address last saved beside each watched playlist's M3U (by
+#: the picture's path), so a check whose playlist kept its picture skips
+#: the download. Empty after a restart: the first check then downloads
+#: the picture once and leaves the file alone when it is the same.
+_saved_watch_covers: dict[str, str] = {}
+
+
+def _file_stamp(path: Path) -> Optional[tuple[int, int]]:
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_mtime_ns, stat.st_size
 
 
 # Ids of watches with a check running right now. Adding a watch starts its

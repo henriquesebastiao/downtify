@@ -180,6 +180,19 @@ export default {
     add: 'Çalma listesini favorilere ekle',
     remove: 'Çalma listesini favorilerden kaldır',
   },
+  savedLinks: {
+    title: 'Kaydedilen bağlantılar',
+    hint: 'Bağlantısından kaydettiğin çalma listeleri ve albümler. Canlı açılırlar: kitaplığındaki şarkılar oradan çalar, gerisi akışla çalınır. Hiçbir şey indirilmez.',
+    save: 'Kaydet',
+    saved: 'Kaydedildi',
+    saveHint:
+      'Bu sayfayı daha sonra dinlemek için Kitaplık → Çalma listeleri altında tut. Hiçbir şey indirilmez.',
+    unsaveHint: 'Kaydedilen bağlantılardan kaldır',
+    added: '“{name}” kitaplığına kaydedildi',
+    removed: '“{name}” kaydedilen bağlantılardan kaldırıldı',
+    open: 'Kitaplığı aç',
+    remove: 'Kaldır',
+  },
   normalization: {
     level: 'Ses seviyesi',
     levelNormal: 'Normal',
@@ -515,6 +528,29 @@ export default {
     playCountSpotify: 'Spotify’daki dinlenme sayısı',
     playCountYoutubeMusic: 'YouTube Music’teki dinlenme sayısı (yaklaşık)',
   },
+  stillMissing: {
+    hint: 'Başarısız olan ve o zamandan beri indirilmemiş her şarkı, takiplerinden ve kuyruktan. Liste kaydedilir, bu yüzden yenileme veya yeniden başlatmadan sonra da kalır. Herhangi bir kaynak şarkıyı indirdiği anda listeden çıkar. Bir güncellemeden sonra (yt-dlp düzeltmesi, yeni kaynak) yeniden dene.',
+    tryAll: 'Hepsini yeniden dene ({count})',
+    tryOne: 'Yeniden dene',
+    retrying: 'Yeniden deneniyor',
+    fromQueue: 'Kuyruktan',
+    attempts: {
+      one: '{count} kez başarısız',
+      other: '{count} kez başarısız',
+    },
+    since: 'ilk {when}',
+    last: 'son {when}',
+    emptyTitle: 'Eksik bir şey yok',
+    emptyBody: 'Başarısız olan her şarkı o zamandan beri indirildi.',
+    started: {
+      one: '{count} yeniden deneme başladı',
+      other: '{count} yeniden deneme başladı',
+    },
+    checkFailed: {
+      one: '{count} takip kontrol edilemedi',
+      other: '{count} takip kontrol edilemedi',
+    },
+  },
   slskdMisses: {
     title: 'slskd neden kullanılmadı',
     hint: 'slskd’de bulunmadığı için başka bir kaynağın indirdiği veya hiç bulunamayan şarkılar. Örnekler ve neyi değiştireceğin için bir nedene tıkla.',
@@ -540,6 +576,7 @@ export default {
       transfer_failed: 'Aktarımlar başarısız',
       tag_mismatch: 'Dosyada yanlış şarkı',
       unknown: 'Bilinmiyor',
+      offline: 'slskd, Soulseek ağının dışındaydı',
     },
     fix: {
       not_configured:
@@ -565,6 +602,8 @@ export default {
       tag_mismatch:
         'İndirilen dosyanın etiketleri başka bir şarkıyı gösterdi; bu yüzden kenara ayrılıp slskd klasöründe tutuldu.',
       unknown: 'Nedensiz kaydedildi.',
+      offline:
+        'slskd çalışıyordu ama Soulseek ağına giriş yapmamıştı (Soulseek sunucusu çökmüştü ya da slskd’nin bağlantısı kopmuştu). slskd kendiliğinden yeniden bağlanır; bunlardan art arda birkaç tane olunca indirmeler duraklar (Ayarlar → Ses kaynakları).',
     },
   },
   queue: {
@@ -584,6 +623,7 @@ export default {
     tabQueued: 'Bekleyen',
     tabDone: 'Tamamlanan',
     tabFailed: 'Başarısız',
+    tabMissing: 'Hâlâ eksik',
     tabAll: 'Tümü',
     countActive: { one: '{count} indiriliyor', other: '{count} indiriliyor' },
     countQueued: { one: '{count} bekliyor', other: '{count} bekliyor' },
@@ -646,6 +686,22 @@ export default {
       'Soundiiz, TuneMyMusic, Exportify ve benzerlerinden bir CSV dışa aktarımı.',
     importButton: 'CSV dosyası seç',
     importFailed: 'Bu CSV içe aktarılamadı.',
+    bySourceSwitch: 'Her kaynağı göster',
+    bySourceSwitchHint:
+      'Her ses kaynağının bu parçalar için söyledikleri, denenme sırasıyla.',
+    bySourceTitle: 'Kaynağa göre başarısızlar',
+    bySourceHint:
+      'Her parça, denediği her kaynak için bir kez sayılır. Neredeyse her parçada başarısız olan bir kaynak, sorunun parçalarda değil kaynakta olduğunu gösterir.',
+    bySourceSongs: { one: '{count} parça', other: '{count} parça' },
+    sourcesTried: 'Denenen kaynaklar',
+    sourceNothing: 'Hiçbir şey bulamadı',
+    sourceNothingBecause: 'İşe yarar bir şey bulamadı',
+    sourceSkipped: 'Kaçınılacak bir biçimde dosya buldu',
+    sourceFailed: 'İndirme başarısız oldu',
+    sourceRejected: 'İndirildi ama yayınla eşleşmedi',
+    sourceNotRecorded: 'Kaydedilmedi',
+    sourceNotRecordedHint:
+      'Bu sürüm kaynak başına ayrıntı tutmaya başlamadan önce ya da hiçbir kaynak denenmeden başarısız oldu.',
   },
   library: {
     title: 'Kitaplık',
@@ -970,6 +1026,49 @@ export default {
       metadata: 'Sanatçı fotoğrafları ve profilleri',
       temporary: 'Geçici dosyalar',
       other: 'Diğer',
+    },
+    forecast: {
+      title: 'Disk ne zaman dolacak',
+      hint: 'Yukarıda hangi dönem seçilmiş olursa olsun, son {weeks} haftanın büyümesinden hesaplanır.',
+      fullIn: 'Yaklaşık {span} sonra dolu',
+      beyond: 'On yıldan uzun süre dolmaz',
+      notGrowing: 'Disk dolmuyor',
+      notGrowingHint:
+        'Kitaplık son zamanlarda her zamanki hızında büyümedi, bu yüzden verilecek bir tarih yok.',
+      backlogTooBig: 'İndirilmeyi bekleyenler sığmayacak',
+      backlogTooBigHint:
+        'Yaklaşık {size} daha indirilecek ve diskte {free} boş alan var.',
+      around: '{date} civarında, şu an {free} boş.',
+      range:
+        'Son iki haftanın hızı sürerse {soonest}, daha yavaş hızda {latest} arasında.',
+      tenYears: 'on yıldan fazla',
+      rough: {
+        one: 'Şimdilik yalnızca {count} günlük geçmiş var, bu yüzden bu kaba bir tahmin.',
+        other:
+          'Şimdilik yalnızca {count} günlük geçmiş var, bu yüzden bu kaba bir tahmin.',
+      },
+      span: {
+        day: { one: '{count} gün', other: '{count} gün' },
+        week: { one: '{count} hafta', other: '{count} hafta' },
+        month: { one: '{count} ay', other: '{count} ay' },
+        year: { one: '{count} yıl', other: '{count} yıl' },
+      },
+      usualPace: 'Her zamanki hız',
+      recentPace: { one: 'Son gün', other: 'Son {count} gün' },
+      stillTitle: 'İndirilecek olanlar',
+      stillHint:
+        'Parça başına {each} ile yaklaşık {size} tutan {songs} parça, önce boş alandan düşülür.',
+      queue: 'Kuyrukta bekleyenler',
+      leftOutTitle: 'Her zamanki hızın dışında tutulanlar',
+      leftOutHint:
+        'Diskin olduğundan çok daha erken dolacakmış gibi görünmesine yol açacak tek seferlik sıçramalar.',
+      firstCheck: '{name}: ilk indirme',
+      busyWeek: 'Yoğun hafta, {from} – {to}',
+      driversTitle: 'Büyümesine neden olanlar',
+      driversHint:
+        'Her takibin ilk indirmesinden sonra eklediği, son {weeks} haftada haftalık ortalama olarak.',
+      moreWatches: { one: '{count} takip daha', other: '{count} takip daha' },
+      otherGrowth: 'Diğer her şey (elle indirmeler, silinenler düşülerek)',
     },
   },
   album: {
@@ -1468,6 +1567,12 @@ export default {
     save: 'Kaydet',
     saved: 'İzleme güncellendi',
     retargeted: 'Artık {name} izleniyor',
+    filterCantRead: 'Okunamıyor',
+    cantRead: 'Okunamıyor',
+    cantReadLine:
+      '{reason}. Son {count} kontrol başarısız oldu, bu yüzden bu takip yeniden okunabilene kadar yeni parça almıyor.',
+    cantReadTitle:
+      '{reason}. Art arda {count} kontrol başarısız oldu (ilki {when}); takip okunabilene kadar yeni parça almıyor. Hata: {error}',
   },
   artistReleases: {
     title: 'Yayınlar',
@@ -1646,6 +1751,8 @@ export default {
     noSongs: 'Diskte bu izlemeden şarkı yok',
     noSongsHint:
       'Bir kontrol onları indirdiğinde ya da kitaplığında bulduğunda burada görünürler.',
+    nextTry: 'sonraki deneme {when}',
+    nextTryNextCheck: 'sonraki kontrolde yeniden denenir',
   },
   origin: {
     menu: 'Nereden geldi',
@@ -2226,6 +2333,52 @@ export default {
     experimental: 'Deneysel',
     experimentalHint:
       'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+    slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
+    slskdOutagePauseHint:
+      'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'YouTube’dan indiren program. YouTube sık değişir ve o zaman eski bir yt-dlp güncellenene kadar her indirmede başarısız olur.',
+    ytdlpRunning: 'Kullanımda: {version}',
+    ytdlpFromImage: 'yerleşik',
+    ytdlpFromUpdate: 'güncellendi',
+    ytdlpLatest: 'En yeni: {version}',
+    ytdlpChecked: 'kontrol edildi {when}',
+    ytdlpAuto: 'yt-dlp’yi kendiliğinden güncelle',
+    ytdlpAutoHint:
+      'Downtify günde bir kez daha yeni bir yt-dlp arar, PyPI’dan indirir, yayımlanan sağlama toplamıyla doğrular ve bir YouTube videosunda dener. Yalnızca testi geçen sürüm kullanılır; öncekisi saklanır.',
+    ytdlpAutoRestart: 'Sakin olduğunda yeniden başlat',
+    ytdlpAutoRestartHint:
+      'Yeni yt-dlp, Downtify başlarken yüklenir. Bu açıkken Downtify, hiçbir şey indirilmiyor ya da çalışmıyorken kendiliğinden yeniden başlar.',
+    ytdlpCheck: 'Şimdi kontrol et',
+    ytdlpChecking: 'Kontrol ediliyor…',
+    ytdlpDownloading: 'İndiriliyor…',
+    ytdlpTesting: 'Deneniyor…',
+    ytdlpRestart: 'Şimdi yeniden başlat',
+    ytdlpRestarting: 'Downtify yeniden başlatılıyor…',
+    ytdlpPending:
+      'yt-dlp {version} hazır ve bir sonraki yeniden başlatmada yüklenecek.',
+    ytdlpPendingImage:
+      'Yerleşik yt-dlp bir sonraki yeniden başlatmada yeniden yüklenecek.',
+    ytdlpUsePrevious: '{version} sürümüne dön',
+    ytdlpUseImage: 'Yerleşik sürümü kullan',
+    ytdlpUseImageConfirm:
+      'Downtify ile gelen yt-dlp’ye dönülsün mü? Kendiliğinden güncelleme de kapatılır.',
+    ytdlpUpdateOut:
+      'yt-dlp {version} çıktı. Bir sonraki Downtify sürümünden önce kullanmak için kendiliğinden güncellemeyi aç.',
+    ytdlpFailing:
+      'YouTube indirmeleri sürekli başarısız oluyor (art arda {count}). Son hata: {error}',
+    ytdlpBootError: 'Güncellenen yt-dlp yüklenemedi: {error}',
+    ytdlpNotify:
+      'Ayarlar > Bildirimler, YouTube indirmeleri sürekli başarısız olduğunda, yt-dlp güncellendiğinde ve çerezlerin oturumu kapandığında sana haber verebilir.',
+    diskSpaceGroup: 'Disk alanı',
+    minFreeSpace: 'Boş alan bunun altına düşünce indirmeleri duraklat (GB)',
+    minFreeSpaceHint:
+      'İndirme ve veri klasörlerinde her 30 saniyede bir kontrol edilir. Bundan 1 GB fazla boş alan olunca indirmeler kendiliğinden devam eder. 0 bunu kapatır.',
+    themeGrey: 'Gri',
+    slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
+    slskdOutagePauseHint:
+      'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',
   },
   shortcuts: {
     title: 'Klavye kısayolları',
@@ -2556,6 +2709,8 @@ export default {
     event_watch_done: 'Takiplerin indirmeleri',
     event_spotify_companion:
       'Spotify yardımcısı: çıkış, başka hesap, sessiz ya da geri döndü',
+    event_youtube_cookies:
+      'YouTube çerezleri: çıkış yapıldı ya da yeniden giriş yapıldı',
     test: 'Test',
     testHint:
       'Yukarıda doldurulanla, kaydedilmiş olsun ya da olmasın, şimdi bir mesaj gönderir.',
@@ -2568,6 +2723,17 @@ export default {
     save: 'Bildirimleri kaydet',
     saved: 'Bildirimler kaydedildi',
     unsaved: 'Kaydedilmemiş değişiklikler',
+    event_slskd_outage:
+      'slskd Soulseek dışında: indirmeler duraklatıldı ya da sürdürüldü',
+    event_ytdlp:
+      'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
+    event_youtube_cookies:
+      'YouTube çerezlerinin oturumu kapandı ya da giriş isteniyor',
+    event_watch_failing: 'Bir takip okunamıyor ya da yeniden çalışıyor',
+    event_disk_space:
+      'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
+    event_spotify:
+      'Spotify oynatıcısını değiştirdi: kendiliğinden düzeltildi ya da bozuldu',
   },
   port: {
     label: 'Port',

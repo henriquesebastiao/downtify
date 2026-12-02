@@ -25,6 +25,7 @@ from .track_tag_match import (
     media_duration_matches_song,
     remote_text_unacceptable,
     snapshot_spotify_metadata,
+    song_duration_seconds,
     spotify_file_tag_mismatch_label,
     strip_mix_suffix,
     verify_downloaded_file_matches_spotify,
@@ -245,9 +246,14 @@ class _PollSchedule:
         self, attempt: int, transfer: Optional[dict[str, Any]]
     ) -> bool:
         now = time.monotonic()
+        # A deep scan walks every slskd folder: about 0.5 s for 10,000
+        # files, per song, per tick. While slskd's own record says the
+        # file is still queued or partly transferred, no file on disk can
+        # pass the size check yet, so the scan waits for the transfer to
+        # look done (or the regular every-12-ticks / 60 s scan).
         scan = (
             attempt % self.deep_scan_every == 0
-            or bool(transfer)
+            or (bool(transfer) and not _transfer_unfinished(transfer))
             or now - self.last_deep_scan >= 60
         )
         if scan:
@@ -397,6 +403,31 @@ class SlskdClient:
             except Exception:
                 continue
         return False
+
+    def server_state(self) -> Optional[dict[str, Any]]:
+        """slskd's link to the Soulseek server (``state``,
+        ``isConnected``, ``isLoggedIn``...), from ``GET
+        /api/v0/application``; ``None`` when slskd doesn't say.
+
+        slskd's own web API can be up while it is cut off from the
+        Soulseek network; every search then fails with HTTP 409.
+        """
+
+        try:
+            data = self._request('GET', '/api/v0/application')
+        except Exception:
+            return None
+        server = data.get('server') if isinstance(data, dict) else None
+        return server if isinstance(server, dict) else None
+
+    def logged_in(self) -> Optional[bool]:
+        """Whether slskd is logged in to the Soulseek network; ``None``
+        when it can't be told (an older slskd, or slskd unreachable)."""
+
+        server = self.server_state()
+        if server is None or 'isLoggedIn' not in server:
+            return None
+        return server.get('isLoggedIn') is True
 
     def _request(
         self,
@@ -1122,10 +1153,7 @@ def _busy_responses(responses: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _song_duration_seconds(song: dict[str, Any]) -> int:
-    target_duration = int(song.get('duration') or 0)
-    if target_duration > 1000:
-        return target_duration // 1000
-    return target_duration
+    return song_duration_seconds(song)
 
 
 def _title_is_ambiguous(title_alnum: str) -> bool:
@@ -1616,6 +1644,27 @@ def _transfer_succeeded(status: dict[str, Any]) -> bool:
     )
 
 
+def _transfer_unfinished(status: dict[str, Any]) -> bool:
+    """True only when slskd's record shows the file can't be complete:
+    it has a known size and less than 95% of it arrived (the share
+    ``_disk_complete`` asks of the file on disk). Anything unclear - no
+    size, a finished or failed state, unreadable numbers - is False."""
+
+    state = str(status.get('state') or '')
+    if (
+        _transfer_failed(status)
+        or 'Succeeded' in state
+        or 'Completed' in state
+    ):
+        return False
+    try:
+        size = int(status.get('size') or 0)
+        transferred = int(status.get('bytesTransferred') or 0)
+    except (TypeError, ValueError):
+        return False
+    return size > 0 and transferred < size * 0.95
+
+
 def _slskd_transfer_progress_pct(
     *,
     transfer: Optional[dict[str, Any]] = None,
@@ -1940,6 +1989,7 @@ def _wait_for_slskd_file(
 MISS_REASONS = (
     'not_configured',
     'unreachable',
+    'offline',
     'search_failed',
     'search_timeout',
     'no_results',
@@ -2021,6 +2071,16 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
             'slskd: connectivity check failed base_url={!r}', client.base_url
         )
         return _missed('unreachable')
+    server = client.server_state()
+    if server is not None and server.get('isLoggedIn') is False:
+        # Every search would fail (HTTP 409) until slskd logs back in.
+        logger.info(
+            'slskd: not logged in to the Soulseek network state={!r} '
+            'title={!r}',
+            server.get('state'),
+            song.get('name'),
+        )
+        return _missed('offline', str(server.get('state') or ''))
 
     output_dir = Path(
         str(

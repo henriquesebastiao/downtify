@@ -59,6 +59,16 @@ Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Erge
 
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des **Gesamtzeitlimits**, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 
+### Wenn slskd nicht im Soulseek-Netzwerk ist
+
+Die Weboberfläche von slskd kann erreichbar sein, während slskd selbst vom Soulseek-Netzwerk getrennt ist: Der Soulseek-Server ist ausgefallen, oder slskd wurde getrennt und kann sich nicht wieder anmelden. slskd lehnt dann jede Suche ab, und jeder Titel würde stattdessen von der nächsten Quelle (YouTube Music, YouTube…) geholt — bei einer langen Warteschlange oder einer Reihe neuer [Künstler-Beobachtungen](playlist-monitor.md) Tausende von Titeln.
+
+Vor der Suche fragt Downtify slskd, ob es bei Soulseek angemeldet ist. Ist es das nicht, geht der Titel direkt zur nächsten Quelle, und das Feld [Warum slskd nicht genutzt wurde](download-queue.md#why-slskd-wasnt-used) zählt ihn als **slskd war nicht mit dem Soulseek-Netzwerk verbunden**.
+
+**Downloads pausieren, wenn slskd ausfällt** (Einstellungen → Audioquellen → slskd, standardmäßig `25`) beendet eine solche Reihe. Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (nicht im Netzwerk, nicht erreichbar oder Suchen ablehnend), [pausiert Downtify die Download-Warteschlange](download-queue.md#pausing-and-resuming) und informiert die [Benachrichtigungskanäle](notifications.md). Titel, die slskd gesucht, aber nicht gefunden hat, zählen nicht, und jeder Titel, nach dem slskd sucht, setzt die Zählung zurück.
+
+Solange die Warteschlange so pausiert ist, fragt Downtify slskd jede Minute und setzt die Warteschlange fort, sobald slskd wieder angemeldet ist, mit einer zweiten Nachricht. Drückst du selbst **Downloads fortsetzen** (oder **Downloads pausieren**), übernimmst du: Downtify wartet nicht mehr auf slskd. Nach einem Neustart bleibt die Warteschlange pausiert, bis du sie fortsetzt. `0` schaltet das aus.
+
 ### Dateien an Ort und Stelle lassen
 
 Ist **slskd-Dateien an Ort und Stelle lassen** an (Standard), bleibt die heruntergeladene Datei im slskd-Ordner: Downtify schreibt Metadaten, Cover und Songtext direkt dort hinein und registriert sie in der Bibliothek unter einem `slskd/…`-Pfad. Bibliothek, Player und M3U-Dateien nutzen diesen Pfad, und er wird über `/media/slskd/…` ausgeliefert.
