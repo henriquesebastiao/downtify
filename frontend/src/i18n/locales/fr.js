@@ -558,6 +558,7 @@ export default {
       transfer_failed: 'Transferts échoués',
       tag_mismatch: 'Mauvaise chanson dans le fichier',
       unknown: 'Inconnu',
+      offline: 'slskd était hors du réseau Soulseek',
     },
     fix: {
       not_configured:
@@ -583,6 +584,8 @@ export default {
       tag_mismatch:
         'Les tags du fichier téléchargé désignaient une autre chanson : il a été mis de côté et gardé dans le dossier de slskd.',
       unknown: 'Enregistré sans raison.',
+      offline:
+        'slskd tournait mais n’était pas connecté au réseau Soulseek (le serveur Soulseek était en panne, ou slskd a été déconnecté). slskd se reconnecte tout seul ; les téléchargements se mettent en pause après une série de ces cas (Réglages → Sources audio).',
     },
   },
   queue: {
@@ -2286,6 +2289,10 @@ export default {
     experimental: 'Expérimental',
     experimentalHint:
       'Les applis mobiles sont encore en construction. L’appli Android n’a pas encore de version publiée, et la façon d’associer et de diffuser peut encore changer d’une version de Downtify à l’autre.',
+    slskdOutagePause:
+      'Mettre les téléchargements en pause quand slskd est indisponible',
+    slskdOutagePauseHint:
+      'Après ce nombre de morceaux d’affilée que slskd n’a pas pu chercher (hors ligne, ou coupé du réseau Soulseek), la file se met en pause au lieu de les prendre sur YouTube, et les canaux de notification sont prévenus. Elle reprend toute seule dès que slskd revient. 0 désactive cette option.',
   },
   shortcuts: {
     title: 'Raccourcis clavier',
@@ -2634,6 +2641,8 @@ export default {
     save: 'Enregistrer les notifications',
     saved: 'Notifications enregistrées',
     unsaved: 'Modifications non enregistrées',
+    event_slskd_outage:
+      'slskd hors de Soulseek : téléchargements en pause ou repris',
   },
   port: {
     label: 'Port',

@@ -540,6 +540,7 @@ export default {
       transfer_failed: 'Aktarımlar başarısız',
       tag_mismatch: 'Dosyada yanlış şarkı',
       unknown: 'Bilinmiyor',
+      offline: 'slskd, Soulseek ağının dışındaydı',
     },
     fix: {
       not_configured:
@@ -565,6 +566,8 @@ export default {
       tag_mismatch:
         'İndirilen dosyanın etiketleri başka bir şarkıyı gösterdi; bu yüzden kenara ayrılıp slskd klasöründe tutuldu.',
       unknown: 'Nedensiz kaydedildi.',
+      offline:
+        'slskd çalışıyordu ama Soulseek ağına giriş yapmamıştı (Soulseek sunucusu çökmüştü ya da slskd’nin bağlantısı kopmuştu). slskd kendiliğinden yeniden bağlanır; bunlardan art arda birkaç tane olunca indirmeler duraklar (Ayarlar → Ses kaynakları).',
     },
   },
   queue: {
@@ -2226,6 +2229,9 @@ export default {
     experimental: 'Deneysel',
     experimentalHint:
       'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+    slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
+    slskdOutagePauseHint:
+      'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',
   },
   shortcuts: {
     title: 'Klavye kısayolları',
@@ -2570,6 +2576,8 @@ export default {
     save: 'Bildirimleri kaydet',
     saved: 'Bildirimler kaydedildi',
     unsaved: 'Kaydedilmemiş değişiklikler',
+    event_slskd_outage:
+      'slskd Soulseek dışında: indirmeler duraklatıldı ya da sürdürüldü',
   },
   port: {
     label: 'Port',

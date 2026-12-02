@@ -59,6 +59,16 @@ A Downtify a szám címével és előadójával keres a slskd-ben, és a talála
 
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a **Teljes időkorlát** alatt, vagy a távoli félnél sorban állva haladás nélkül tovább áll, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
+### Ha az slskd nincs a Soulseek hálózaton
+
+Az slskd weboldala működhet, miközben maga az slskd le van vágva a Soulseek hálózatról: a Soulseek szerver leállt, vagy az slskd lecsatlakozott, és nem tud újra bejelentkezni. Ilyenkor az slskd minden keresést elutasít, és minden szám a következő forrásból (YouTube Music, YouTube…) töltődne le helyette — egy hosszú sornál vagy egy adag új [előadófigyelésnél](playlist-monitor.md) ez több ezer szám.
+
+Keresés előtt a Downtify megkérdezi az slskd-t, be van-e jelentkezve a Soulseekre. Ha nincs, a szám egyenesen a következő forráshoz kerül, a [Miért nem az slskd töltötte le](download-queue.md#why-slskd-wasnt-used) panel pedig **Az slskd nem volt a Soulseek hálózaton** okként számolja.
+
+A **Letöltések szüneteltetése, ha az slskd nem működik** (Beállítások → Hangforrások → slskd, alapértelmezés `25`) megállítja ezt a sorozatot. Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (nincs a hálózaton, nem érhető el, vagy elutasítja a kereséseket), a Downtify [szünetelteti a letöltési sort](download-queue.md#pausing-and-resuming), és szól az [értesítési](notifications.md) csatornáknak. Azok a számok, amelyeket az slskd keresett, de nem talált, nem számítanak, és minden szám, amelyre az slskd keres, újraindítja a számlálást.
+
+Amíg a sor így szünetel, a Downtify percenként megkérdezi az slskd-t, és folytatja a sort, amint az slskd újra bejelentkezett, egy második üzenettel. Ha te magad nyomod meg a **Letöltések folytatása** (vagy **Letöltések szüneteltetése**) gombot, átveszed az irányítást: a Downtify nem vár tovább az slskd-re. Újraindítás után a sor szünetel, amíg nem folytatod. A `0` kikapcsolja.
+
 ### Fájlok helyben hagyása
 
 Ha a **slskd-fájlok helyben hagyása** be van kapcsolva (alapértelmezés), a letöltött fájl a slskd mappájában marad: a Downtify ott helyben beleírja a metaadatokat, a borítót és a dalszöveget, és `slskd/…` útvonallal regisztrálja a könyvtárban. A Könyvtár, a lejátszó és az M3U-fájlok ezt az útvonalat használják, és a `/media/slskd/…` útvonalon szolgálódik ki.

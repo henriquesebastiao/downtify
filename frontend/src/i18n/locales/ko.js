@@ -536,6 +536,7 @@ export default {
       transfer_failed: '전송 실패',
       tag_mismatch: '파일 속 곡이 다름',
       unknown: '알 수 없음',
+      offline: 'slskd가 Soulseek 네트워크에 연결되어 있지 않았음',
     },
     fix: {
       not_configured: '설정 → 오디오 소스에서 서버 URL과 API 키를 입력하세요.',
@@ -560,6 +561,8 @@ export default {
       tag_mismatch:
         '받은 파일의 태그가 다른 곡을 가리켜 slskd 폴더에 따로 두었습니다.',
       unknown: '이유 없이 기록됨.',
+      offline:
+        'slskd는 실행 중이었지만 Soulseek 네트워크에 로그인되어 있지 않았습니다(Soulseek 서버가 다운되었거나 slskd 연결이 끊김). slskd는 스스로 다시 연결합니다. 이런 일이 연달아 일어나면 다운로드가 일시 중지됩니다(설정 → 오디오 소스).',
     },
   },
   queue: {
@@ -2223,6 +2226,9 @@ export default {
     experimental: '실험적 기능',
     experimentalHint:
       '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Downtify 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
+    slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
+    slskdOutagePauseHint:
+      'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
   },
   shortcuts: {
     title: '키보드 단축키',
@@ -2562,6 +2568,8 @@ export default {
     save: '알림 저장',
     saved: '알림을 저장했습니다',
     unsaved: '저장하지 않은 변경 사항',
+    event_slskd_outage:
+      'slskd가 Soulseek에서 끊김: 다운로드 일시 중지 또는 재개',
   },
   port: {
     label: '포트',

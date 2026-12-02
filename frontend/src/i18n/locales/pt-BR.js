@@ -544,6 +544,7 @@ export default {
       transfer_failed: 'Transferências falharam',
       tag_mismatch: 'Música errada no arquivo',
       unknown: 'Desconhecido',
+      offline: 'O slskd estava fora da rede Soulseek',
     },
     fix: {
       not_configured:
@@ -569,6 +570,8 @@ export default {
       tag_mismatch:
         'As tags do arquivo baixado indicavam outra música, então ele foi deixado de lado e mantido na pasta do slskd.',
       unknown: 'Registrado sem motivo.',
+      offline:
+        'O slskd estava rodando, mas não estava conectado à rede Soulseek (o servidor do Soulseek estava fora do ar, ou o slskd foi desconectado). O slskd se reconecta sozinho; os downloads pausam depois de uma sequência desses casos (Configurações → Fontes de áudio).',
     },
   },
   queue: {
@@ -2246,6 +2249,9 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Os apps para celular ainda estão em construção. O app Android ainda não tem uma versão publicada, e a forma de parear e transmitir pode mudar entre versões do Downtify.',
+    slskdOutagePause: 'Pausar os downloads quando o slskd cair',
+    slskdOutagePauseHint:
+      'Depois dessa quantidade de músicas seguidas que o slskd não conseguiu buscar (offline, ou desconectado da rede Soulseek), a fila pausa em vez de baixá-las do YouTube, e os canais de notificação são avisados. Ela volta sozinha quando o slskd voltar. 0 desativa.',
   },
   shortcuts: {
     title: 'Atalhos de teclado',
@@ -2588,6 +2594,8 @@ export default {
     save: 'Salvar notificações',
     saved: 'Notificações salvas',
     unsaved: 'Alterações não salvas',
+    event_slskd_outage:
+      'slskd fora do Soulseek: downloads pausados ou retomados',
   },
   port: {
     label: 'Porta',
