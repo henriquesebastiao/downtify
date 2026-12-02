@@ -492,6 +492,29 @@ export default {
     playCountSpotify: 'Spotify 播放次数',
     playCountYoutubeMusic: 'YouTube Music 播放次数（估算）',
   },
+  stillMissing: {
+    hint: '所有下载失败且之后仍未下载成功的歌曲，来自你的监视和队列。列表会保存，刷新页面或重启后仍然保留。任何来源下载成功后，歌曲就会离开此列表。更新后（yt-dlp 修复、新来源）再试一次。',
+    tryAll: '全部重试（{count}）',
+    tryOne: '重试',
+    retrying: '正在重试',
+    fromQueue: '来自队列',
+    attempts: {
+      one: '失败 {count} 次',
+      other: '失败 {count} 次',
+    },
+    since: '首次 {when}',
+    last: '最近 {when}',
+    emptyTitle: '没有缺失',
+    emptyBody: '所有失败的歌曲之后都已下载。',
+    started: {
+      one: '已开始 {count} 项重试',
+      other: '已开始 {count} 项重试',
+    },
+    checkFailed: {
+      one: '无法检查 {count} 个监视',
+      other: '无法检查 {count} 个监视',
+    },
+  },
   slskdMisses: {
     title: '为何没有使用 slskd',
     hint: 'slskd 没有结果后，由其他来源下载或哪里都找不到的歌曲。点击某个原因查看示例和可调整的设置。',
@@ -557,6 +580,7 @@ export default {
     tabQueued: '等待中',
     tabDone: '已完成',
     tabFailed: '失败',
+    tabMissing: '仍然缺失',
     tabAll: '全部',
     countActive: { one: '{count} 项正在下载', other: '{count} 项正在下载' },
     countQueued: { one: '{count} 项等待中', other: '{count} 项等待中' },
@@ -800,6 +824,13 @@ export default {
     acoustidNoKey: '请先保存你的 AcoustID API 密钥。',
     acoustidNoTool: '服务器无法生成指纹：请安装 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '打开设置',
+    replaygain: '添加 ReplayGain 标签',
+    replaygainHint:
+      '测量没有音轨增益的文件的响度，并写入 ReplayGain 标签，供 Navidrome 等播放器使用。',
+    replaygainQuickTitle: '旧歌曲的 ReplayGain',
+    replaygainQuickHint:
+      'Navidrome 和许多其他播放器依据文件中的 ReplayGain 标签统一歌曲音量。这里会用 FFmpeg 测量每首没有该标签的歌曲，并写入音轨增益和峰值（Opus 文件写入 R128_TRACK_GAIN）。只有这些标签会改变，并与其他升级一样经过已校验的副本。测量需要读取整个文件，因此大型资料库需要一些时间；内置播放器已测量过的歌曲不会重新测量。',
+    replaygainAddButton: '添加 ReplayGain 标签',
     lyricsPlainOnly: '只有非同步歌词：{count} — 找到同步歌词后替换',
     lyricsOutcome: '已添加歌词：{added} · 未找到：{notFound} · 失败：{failed}',
     completed: '已升级',
@@ -818,6 +849,7 @@ export default {
     stageLyrics: '正在查找歌词',
     stageWriting: '正在写入文件',
     stageFingerprint: '正在生成指纹',
+    stageMeasuring: '正在测量响度',
     loadFailed: '无法加载音乐库升级任务',
   },
   usage: {
@@ -917,6 +949,48 @@ export default {
       metadata: '艺人照片和简介',
       temporary: '临时文件',
       other: '其他',
+    },
+    forecast: {
+      title: '磁盘何时会满',
+      hint: '根据最近 {weeks} 周的增长计算，与上方选择的时段无关。',
+      fullIn: '约 {span}后存满',
+      beyond: '十年以上都不会存满',
+      notGrowing: '磁盘没有在变满',
+      notGrowingHint: '资料库最近没有按平常的速度增长，因此给不出日期。',
+      backlogTooBig: '待下载的内容放不下',
+      backlogTooBigHint: '还有约 {size} 待下载，而磁盘只剩 {free} 可用。',
+      around: '大约在 {date}，当前可用 {free}。',
+      range:
+        '如果保持最近两周的速度，在 {soonest}；按较慢的速度，在 {latest}。',
+      tenYears: '十年以上',
+      rough: {
+        one: '目前只有 {count} 天的记录，所以这只是粗略估计。',
+        other: '目前只有 {count} 天的记录，所以这只是粗略估计。',
+      },
+      span: {
+        day: { one: '{count} 天', other: '{count} 天' },
+        week: { one: '{count} 周', other: '{count} 周' },
+        month: { one: '{count} 个月', other: '{count} 个月' },
+        year: { one: '{count} 年', other: '{count} 年' },
+      },
+      usualPace: '平常速度',
+      recentPace: { one: '最近一天', other: '最近 {count} 天' },
+      stillTitle: '尚待下载',
+      stillHint:
+        '{songs} 首歌曲，按每首 {each} 计约 {size}，会先从可用空间中扣除。',
+      queue: '队列中等待',
+      leftOutTitle: '未计入平常速度',
+      leftOutHint: '一次性的突增，会让磁盘看起来比实际早得多就存满。',
+      firstCheck: '{name}：首次下载',
+      busyWeek: '繁忙的一周，{from} – {to}',
+      driversTitle: '是什么在增长',
+      driversHint:
+        '每个关注项在首次下载之后新增的内容，按最近 {weeks} 周的每周平均计算。',
+      moreWatches: {
+        one: '另外 {count} 个关注项',
+        other: '另外 {count} 个关注项',
+      },
+      otherGrowth: '其他所有（手动下载，减去删除）',
     },
   },
   album: {
@@ -1384,6 +1458,12 @@ export default {
     save: '保存',
     saved: '监控已更新',
     retargeted: '现正监控 {name}',
+    filterCantRead: '无法读取',
+    cantRead: '无法读取',
+    cantReadLine:
+      '{reason}。最近 {count} 次检查都失败了，因此在能够重新读取之前，此关注项不会获得新歌曲。',
+    cantReadTitle:
+      '{reason}。连续 {count} 次检查失败（首次在 {when}）；在能够读取之前，此关注项不会获得新歌曲。错误：{error}',
   },
   artistReleases: {
     title: '作品',
@@ -1821,6 +1901,9 @@ export default {
     avoidFormatsHint:
       '下载绝不会把这些格式的文件放进资料库。slskd 会跳过它们另找文件；若某个来源仍给出这种文件，就当作什么也没找到，改试下一个来源。下载格式本身不能列入其中。',
     avoidFormatsLocked: '下载格式不能被避免',
+    verifyAudio: '检查下载的音频',
+    verifyAudioHint:
+      '从 YouTube 或 SoundCloud 下载的每首歌都会解码一次。若音频已损坏（时长不对或有解码错误），就改为下载次优格式。每首歌要多花一点时间。',
     filesGroup: '文件',
     template: '文件名',
     templateHint: '使用 / 创建文件夹。',
@@ -1830,6 +1913,9 @@ export default {
     byAlbum: '按专辑整理',
     byAlbumHint:
       '每张专辑保存到独立文件夹，同时开启“按艺人整理”时，结构为“艺人/专辑”。',
+    matchFolderCase: '复用仅大小写不同的文件夹和文件',
+    matchFolderCaseHint:
+      '在区分大小写的磁盘上，新下载会放入名称仅大小写不同的现有文件夹（“LINKIN PARK”放入“Linkin Park”），而不是再新建一个；名称仅大小写不同的文件会被视为该歌曲的文件，而不会再保存一份。标签不会改变。',
     overwrite: '文件存在时重新下载',
     overwriteHint: '关闭后跳过音乐库中已有的歌曲，节省带宽。',
     overwriteKeepBetter: '仅用同等或更好的音频替换',
@@ -1864,6 +1950,10 @@ export default {
     syncDelay: '同步查询间隔',
     syncDelayHint:
       '每批导入歌曲（批次大小等于并行下载数）之后等待一段时间，再查询歌词、封面和流派，有助于避免大文件夹触发限流。',
+    loudnessGroup: '响度',
+    replaygain: '写入 ReplayGain 标签',
+    replaygainHint:
+      '测量每个新下载的文件，并将音轨增益和峰值写入文件，让 Navidrome 等播放器可以统一音量。每首歌会多花几秒钟。旧文件可通过“资料库 → 升级资料库”添加。默认关闭。',
     idsGroup: '歌曲标识',
     isrc: '写入 ISRC 代码',
     isrcHint:
@@ -2499,6 +2589,7 @@ export default {
     event_slskd_outage: 'slskd 断开 Soulseek：下载已暂停或已恢复',
     event_ytdlp: 'yt-dlp：YouTube 下载失败或恢复、已更新、有新版本',
     event_youtube_cookies: 'YouTube Cookie 登录失效，或需要登录',
+    event_watch_failing: '关注项无法读取，或已恢复',
     event_disk_space: '磁盘快满了：下载已暂停或已恢复',
     event_spotify: 'Spotify 更改了播放器：已自动修复，或已失效',
   },
@@ -2832,6 +2923,42 @@ export default {
     formatsInTrash: '原文件在音乐回收站中保留 30 天。',
     formatsDeleted: '原文件已删除。',
     formatsFailed: '无法转换，保持原样：{count}',
+    broken: {
+      title: '损坏的歌曲',
+      hint: '无法播放的歌曲：空文件，或无法作为音频读取的文件，通常是中途停止的下载留下的。每首都可以像其他歌曲一样重新下载，新文件会接管它的播放列表、喜欢和监视。也会找出未完成下载留下的碎片（.part、.ytdl、.webm）。',
+      find: '查找损坏的歌曲',
+      none: '没有损坏的歌曲。',
+      found: '损坏的歌曲：{count}。',
+      unknownNote:
+        'Downtify 无法判断这些是哪首歌（没有记录、标签或“艺人 - 标题”文件名），因此无法重新下载：{count}。',
+      reasonEmpty: '空文件',
+      reasonUnreadable: '无法作为音频读取',
+      unknown: '未知歌曲',
+      listLabel: '损坏的歌曲',
+      again: '重新下载（{count}）',
+      againTitle: '重新下载这些歌曲？',
+      againBody:
+        '要重新下载的歌曲：{count}。每首按你的顺序从你的来源下载，新文件接管损坏文件的播放列表、喜欢和监视，损坏的文件则{where}。下载不成功的歌曲保留原文件不变。这可能需要一段时间；可以在两首歌之间停止。',
+      againConfirm: '重新下载',
+      replaced: '已重新下载：{count}。',
+      stopped: '已停止。保持原样：{count}。',
+      failed: '无法重新下载，保持原样：{count}',
+      leftovers: '未完成下载的残留：{count} · {size}',
+      leftoversNone: '没有未完成下载的残留。',
+      leftoversRemove: '移除残留',
+      leftoversTitle: '移除这些残留？',
+      leftoversBody:
+        '将永久移除的文件：{count}（{size}）。它们是从未完成的下载碎片（.part、.ytdl、.webm…），不是歌曲。',
+      leftoversConfirm: '移除',
+      leftoversRemoved: '已移除：{count} · {size}。',
+      badge: '待修复：{count}',
+      error: {
+        missing: '文件已不存在',
+        broken_plays: '现在可以播放',
+        broken_unknown: 'Downtify 无法判断是哪首歌',
+        broken_download_failed: '你的来源都没有这首歌',
+      },
+    },
     convertError: {
       missing: '文件已不存在',
       convert_failed: 'ffmpeg 无法读取',
@@ -2856,6 +2983,10 @@ export default {
     step: {
       convert: '正在转换文件…',
       convert_publish: '正在更新资料库…',
+      broken_list: '正在列出音乐库的文件…',
+      broken_read: '正在检查每首歌…',
+      redownload: '正在重新下载歌曲…',
+      leftovers_clean: '正在移除残留…',
       starting: '正在开始…',
       library: '正在读取音乐库…',
       playlists: '正在读取播放列表…',

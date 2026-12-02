@@ -55,6 +55,19 @@ describe('optional Deemix recording replacement', () => {
     expect(toggleCategory([], 'audio', true)).toEqual(['audio'])
     expect(queuedBytes(summary)).toBe(2048)
   })
+  it('lists a ReplayGain scan like any other opt-in category', () => {
+    const summary = normalizeStatus({
+      summary: {
+        categories: { artwork: 0, replaygain: 7 },
+        category_bytes: { replaygain: 4096 },
+      },
+    }).summary
+    expect(foundCategories(summary)).toEqual(['replaygain'])
+    expect(defaultSelection(summary)).toEqual(['replaygain'])
+    expect(toggleCategory(['replaygain'], 'replaygain', false)).toEqual([])
+    expect(selectedTrackCount(summary, ['replaygain'])).toBe(7)
+    expect(queuedBytes(summary)).toBe(4096)
+  })
   it('exposes deferred cleanup rather than claiming the originals were removed', () => {
     const status = normalizeStatus({
       state: 'paused',

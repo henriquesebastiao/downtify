@@ -28,6 +28,7 @@ icon: lucide/settings
 | `DB_POOL_TIMEOUT` | `10` | 请求等待空闲连接的秒数，超时后失败。 |
 | `DB_SEARCH_PATH` | _(unset)_ | 要使用的 PostgreSQL schema，适用于与其他应用共享的数据库。仅允许普通标识符：字母、数字和下划线，且不能以数字开头。未设置：使用服务器默认值（`public`）。 |
 | `DATABASE_DIR` | `/data` | 设置、缓存和 SQLite 文件所在的目录。使用 PostgreSQL 时仍然需要，用于存放所有非数据库表的内容。 |
+| `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | yt-dlp 在音乐文件夹之外下载、转换并写入标签（YouTube 和 SoundCloud 歌曲）的位置。`in-progress/` 存放未完成的下载（失败时和启动时删除）；完成的歌曲经由 `completed/` 移入音乐库。Navidrome 永远不会看到写了一半的文件。与 `DOWNLOAD_DIR` 在同一磁盘上时移动是瞬间完成的；在另一块磁盘上时会先复制歌曲，再改名放到位。 |
 | `POSTGRES_PASSWORD` | `downtify` | 仅 Docker Compose 使用（由仓库的 `docker-compose.yml` 读取，服务器不读取）：内置 `postgres` 服务中 `downtify` 用户的密码，`DATABASE_URL` 也使用它。首次启动前将其放入 Compose 文件旁的 `.env` 文件。PostgreSQL 只在创建数据卷时应用该密码，因此之后修改不会改变已有数据库的密码。 |
 
 ```yaml

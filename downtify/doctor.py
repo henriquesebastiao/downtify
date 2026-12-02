@@ -24,6 +24,9 @@ and, where it can prove a repair is safe, offers to fix it:
   :func:`downtify.library_usage.duplicates` for Downtify's own view).
 * **Same song, new Spotify id** (:func:`relinked_tracks`) - a monitored
   playlist whose track got a new Spotify id is downloaded again.
+* **Broken songs** (:mod:`downtify.broken_songs`) - songs that don't play
+  (empty, or not readable as audio), downloaded again; and the pieces
+  unfinished downloads left, removed.
 
 Everything here is pure or takes its I/O as arguments; the routes
 (:mod:`downtify.doctor_routes`) gather the inputs and run the repairs.
@@ -65,13 +68,15 @@ SECTIONS = (
     'duplicates',
     'relinked',
     'formats',
+    'broken',
 )
-HEALTH_SECTIONS = frozenset(SECTIONS) - {'slskd', 'formats'}
+HEALTH_SECTIONS = frozenset(SECTIONS) - {'slskd', 'formats', 'broken'}
 #: The sections each check finds again.
 CHECKS = {
     'health': HEALTH_SECTIONS,
     'slskd': frozenset({'slskd'}),
     'formats': frozenset({'formats'}),
+    'broken': frozenset({'broken'}),
 }
 #: The sections whose findings each repair can change. Merging duplicate
 #: songs rewrites M3Us and removes library files a verified slskd
@@ -89,6 +94,7 @@ REPAIR_IMPACT = {
         'navidrome',
         'relinked',
         'formats',
+        'broken',
     }),
     'merge': frozenset({'slskd', 'playlists', 'navidrome', 'duplicates'}),
     'playlists': frozenset({'slskd', 'playlists', 'navidrome', 'duplicates'}),
@@ -99,6 +105,7 @@ REPAIR_IMPACT = {
         'navidrome',
         'relinked',
         'formats',
+        'broken',
     }),
     'convert': frozenset({
         'slskd',
@@ -106,7 +113,21 @@ REPAIR_IMPACT = {
         'navidrome',
         'duplicates',
         'relinked',
+        'broken',
     }),
+    # Downloading broken songs again swaps library files the way a
+    # conversion does; the songs it replaced leave the broken list.
+    'redownload': frozenset({
+        'slskd',
+        'playlists',
+        'navidrome',
+        'duplicates',
+        'relinked',
+        'formats',
+    }),
+    # Leftovers of unfinished downloads are never songs: nothing else
+    # counted them.
+    'leftovers_clean': frozenset(),
 }
 
 

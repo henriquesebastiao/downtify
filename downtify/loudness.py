@@ -22,6 +22,8 @@ ALGORITHM_VERSION = 1
 TARGET_LUFS = -18.0
 MAX_GAIN_DB = 12.0
 PEAK_CEILING_DBTP = -1.0
+#: The longest one file's measurement may take.
+MEASURE_TIMEOUT_SECONDS = 1800
 _DEMUXERS = {
     '.mp3': 'mp3',
     '.flac': 'flac',
@@ -105,6 +107,131 @@ def analysis_workers() -> int:
         except (OSError, ValueError, ZeroDivisionError):
             pass
     return max(1, min(2, int(capacity)))
+
+
+def measurement_command(path: Path) -> list[str]:
+    """The FFmpeg command that measures *path*; ``ValueError`` when FFmpeg
+    or a demuxer for its format is missing."""
+
+    executable = shutil.which('ffmpeg')
+    demuxer = _DEMUXERS.get(path.suffix.lower())
+    if not executable or not demuxer:
+        raise ValueError('FFmpeg or the audio format is unavailable')
+    return [
+        executable,
+        '-hide_banner',
+        '-nostdin',
+        '-nostats',
+        '-protocol_whitelist',
+        'file,pipe',
+        '-threads',
+        '1',
+        '-f',
+        demuxer,
+        '-i',
+        str(path),
+        '-map',
+        '0:a:0',
+        '-vn',
+        '-filter_threads',
+        '1',
+        '-af',
+        # Keep the existing true-peak sampling rate, without normalizing
+        # an unused output. Padding only this discarded analysis stream
+        # flushes the final partial block, including its last sample peak.
+        'aresample=192000,apad=pad_dur=0.1,'
+        'ebur128=peak=sample:metadata=1,'
+        'ametadata=print:key=lavfi.r128.I,'
+        'ametadata=print:key=lavfi.r128.sample_peak',
+        '-f',
+        'null',
+        '-',
+    ]
+
+
+def start_measurement(command: list[str]) -> subprocess.Popen:
+    """Start *command* at a low CPU priority, its report on stderr."""
+
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if hasattr(os, 'setpriority'):
+        try:
+            os.setpriority(os.PRIO_PROCESS, process.pid, 10)
+        except OSError:
+            pass
+    return process
+
+
+def parse_measurement(stderr: str) -> dict[str, Any]:
+    """The loudness profile in FFmpeg's ``ebur128`` report *stderr*."""
+
+    levels = re.findall(r'lavfi\.r128\.I=([^\r\n]+)', stderr)
+    peaks = re.findall(r'lavfi\.r128\.sample_peak=([^\r\n]+)', stderr)
+    summary = stderr.rsplit('Summary:', 1)[-1]
+    final_peaks = re.findall(r'Peak:\s+([-+\w.]+)\s+dBFS', summary)
+    if not levels or not peaks or not final_peaks:
+        raise ValueError('Audio measurement unavailable')
+    integrated = float(levels[-1])
+    amplitude = max(float(value) for value in peaks)
+    peak = max(
+        20 * math.log10(amplitude) if amplitude > 0 else float('-inf'),
+        # The summary rounds to 0.1 dB: take its conservative bound.
+        max(float(value) for value in final_peaks) + 0.05,
+    )
+    if integrated <= -70:
+        integrated = float('-inf')
+    if not math.isfinite(integrated) or not math.isfinite(peak):
+        return {
+            'state': 'silent',
+            'gain_db': 0.0,
+            'algorithm_version': ALGORITHM_VERSION,
+        }
+    return {
+        'state': 'ready',
+        'gain_db': normalization_gain(integrated, peak),
+        'integrated_lufs': integrated,
+        'true_peak_dbtp': peak,
+        'algorithm_version': ALGORITHM_VERSION,
+    }
+
+
+def measure_loudness(
+    path: Path,
+    *,
+    spawn: Callable[[list[str]], subprocess.Popen] = start_measurement,
+    release: Callable[[subprocess.Popen], None] | None = None,
+) -> dict[str, Any]:
+    """Measure *path* with FFmpeg (EBU R128) without changing it.
+
+    ``{state: 'ready', gain_db, integrated_lufs, true_peak_dbtp,
+    algorithm_version}``, or ``state: 'silent'`` when there is nothing
+    loud enough to measure. ``ValueError`` when the file can't be
+    measured. The player's analysis (:class:`LoudnessAnalyzer`) and the
+    ReplayGain tags (:mod:`downtify.replaygain`) both come from here, so
+    they agree. *spawn* starts the process and *release* is told when it
+    is over, for a caller that keeps track of its processes.
+    """
+
+    process = spawn(measurement_command(path))
+    try:
+        _, stderr = process.communicate(timeout=MEASURE_TIMEOUT_SECONDS)
+        if process.returncode:
+            raise ValueError('Audio could not be analyzed')
+        return parse_measurement(stderr)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.communicate()
+        raise ValueError('Analysis timed out') from None
+    finally:
+        if release is not None:
+            release(process)
 
 
 class LoudnessAnalyzer:
@@ -226,97 +353,20 @@ class LoudnessAnalyzer:
             thread.join(timeout=5)
 
     def _measure(self, path: Path) -> dict[str, Any]:
-        executable = shutil.which('ffmpeg')
-        demuxer = _DEMUXERS.get(path.suffix.lower())
-        if not executable or not demuxer:
-            raise ValueError('FFmpeg or the audio format is unavailable')
-        command = [
-            executable,
-            '-hide_banner',
-            '-nostdin',
-            '-nostats',
-            '-protocol_whitelist',
-            'file,pipe',
-            '-threads',
-            '1',
-            '-f',
-            demuxer,
-            '-i',
-            str(path),
-            '-map',
-            '0:a:0',
-            '-vn',
-            '-filter_threads',
-            '1',
-            '-af',
-            # Keep the existing true-peak sampling rate, without normalizing
-            # an unused output. Padding only this discarded analysis stream
-            # flushes the final partial block, including its last sample peak.
-            'aresample=192000,apad=pad_dur=0.1,'
-            'ebur128=peak=sample:metadata=1,'
-            'ametadata=print:key=lavfi.r128.I,'
-            'ametadata=print:key=lavfi.r128.sample_peak',
-            '-f',
-            'null',
-            '-',
-        ]
+        return measure_loudness(path, spawn=self._spawn, release=self._release)
+
+    def _spawn(self, command: list[str]) -> subprocess.Popen:
+        # Checked and registered under one lock: close() misses no process.
         with self._lock:
             if self._closed.is_set():
                 raise ValueError('Analyzer is closed')
-            process = subprocess.Popen(
-                command,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.PIPE,
-                text=True,
-                encoding='utf-8',
-                errors='replace',
-            )
+            process = start_measurement(command)
             self._processes.add(process)
-            if hasattr(os, 'setpriority'):
-                try:
-                    os.setpriority(os.PRIO_PROCESS, process.pid, 10)
-                except OSError:
-                    pass
-        try:
-            _, stderr = process.communicate(timeout=1800)
-            if process.returncode:
-                raise ValueError('Audio could not be analyzed')
-            levels = re.findall(r'lavfi\.r128\.I=([^\r\n]+)', stderr)
-            peaks = re.findall(r'lavfi\.r128\.sample_peak=([^\r\n]+)', stderr)
-            summary = stderr.rsplit('Summary:', 1)[-1]
-            final_peaks = re.findall(r'Peak:\s+([-+\w.]+)\s+dBFS', summary)
-            if not levels or not peaks or not final_peaks:
-                raise ValueError('Audio measurement unavailable')
-            integrated = float(levels[-1])
-            amplitude = max(float(value) for value in peaks)
-            peak = max(
-                20 * math.log10(amplitude) if amplitude > 0 else float('-inf'),
-                # The summary rounds to 0.1 dB: take its conservative bound.
-                max(float(value) for value in final_peaks) + 0.05,
-            )
-            if integrated <= -70:
-                integrated = float('-inf')
-            if not math.isfinite(integrated) or not math.isfinite(peak):
-                return {
-                    'state': 'silent',
-                    'gain_db': 0.0,
-                    'algorithm_version': ALGORITHM_VERSION,
-                }
-            return {
-                'state': 'ready',
-                'gain_db': normalization_gain(integrated, peak),
-                'integrated_lufs': integrated,
-                'true_peak_dbtp': peak,
-                'algorithm_version': ALGORITHM_VERSION,
-            }
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.communicate()
-            raise ValueError('Analysis timed out') from None
-        finally:
-            with self._lock:
-                self._processes.discard(process)
+            return process
+
+    def _release(self, process: subprocess.Popen) -> None:
+        with self._lock:
+            self._processes.discard(process)
 
     def _run(self) -> None:
         if self._workers == 1:

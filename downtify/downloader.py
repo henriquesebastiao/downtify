@@ -5,13 +5,16 @@ from __future__ import annotations
 import base64
 import contextlib
 import functools
+import math
 import os
 import re
 import shutil
+import subprocess
 import threading
+from collections.abc import Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, NamedTuple, Optional
 
 import httpx
 import yt_dlp
@@ -43,6 +46,7 @@ from . import cover_sources, library_name_index, ytdlp_health
 from . import deezer as deezer_mod
 from . import isrc as isrc_mod
 from . import lyrics as lyrics_mod
+from . import replaygain as replaygain_mod
 from . import spotify as spotify_mod
 from .album_artist import VARIOUS_ARTISTS, filing_artist
 from .audio_formats import avoided, normalize_formats
@@ -88,11 +92,22 @@ from .slskd_provider import (
     normalize_slskd_quality,
 )
 from .slskd_provider import take_miss as take_slskd_miss
+from .ytdlp_folder import YtdlpFolder
 
 # Extensions that count as "this song is already downloaded". Deliberately
 # excludes sidecars written next to the audio (.lrc, cover.jpg, .m3u) so a
 # leftover lyrics file can never stand in for a missing track.
 _AUDIO_EXTENSIONS = AUDIO_EXTENSIONS
+
+
+def _has_audio_bytes(path: Path) -> bool:
+    """Whether *path* is a file with something in it: an empty file an
+    interrupted download left is not the song."""
+
+    try:
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
 
 
 def _valid_imported_audio(path: Path) -> bool:
@@ -233,16 +248,22 @@ _UNREADABLE_RETRIES = 3
 
 class _UnreadableFormat(Exception):
     """The downloaded format turned out unreadable (see
-    :data:`_UNREADABLE_AUDIO`); *path* is the file it left, *cause* what
-    yt-dlp raised."""
+    :data:`_UNREADABLE_AUDIO`) or damaged (see :func:`_damaged_source`);
+    *path* is the file it left, *cause* what yt-dlp (or the check)
+    raised, *problem* what the log says about the format."""
 
     def __init__(
-        self, format_id: str, path: Optional[Path], cause: BaseException
+        self,
+        format_id: str,
+        path: Optional[Path],
+        cause: BaseException,
+        problem: str = 'is not readable audio',
     ) -> None:
         super().__init__(str(cause))
         self.format_id = format_id
         self.path = path
         self.cause = cause
+        self.problem = problem
 
 
 def _without_format(spec: str, format_id: str) -> str:
@@ -258,8 +279,8 @@ def _without_format(spec: str, format_id: str) -> str:
 
 
 def _discard_unreadable(path: Optional[Path], target_dir: Path) -> None:
-    """Remove an unreadable download from *target_dir*, so the library
-    doesn't list a file that can't be played."""
+    """Remove an unreadable (or damaged) download from *target_dir*, so
+    the library doesn't list a file that can't be played."""
 
     if path is None or path.parent.resolve() != target_dir.resolve():
         return
@@ -287,9 +308,18 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
     """
 
     def __init__(
-        self, downloader: Any, audio_format: str, bitrate_kbps: str
+        self,
+        downloader: Any,
+        audio_format: str,
+        bitrate_kbps: str,
+        verify: bool = False,
+        report: Optional[Callable[[float, str], None]] = None,
     ) -> None:
         self._codec = _YTDLP_AUDIO_CODECS.get(audio_format, audio_format)
+        # Decode the downloaded stream once before converting it
+        # (``verify_downloaded_audio``); *report* tells the queue.
+        self._verify = verify
+        self._report = report
         super().__init__(
             downloader,
             preferredcodec=self._codec,
@@ -301,11 +331,21 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
             self._bitrate_bps = None
         # The file this step leaves behind, once it has run.
         self.written: Optional[Path] = None
+        # The yt-dlp format it came from ('' when yt-dlp didn't say).
+        self.format_id = ''
         # ``(format_id, file)`` when ffprobe found no audio in the
         # download (see :data:`_UNREADABLE_AUDIO`).
         self.unreadable: Optional[tuple[str, Optional[Path]]] = None
+        # ``(format_id, file, what decoding found)`` when the download
+        # decoded damaged (see :func:`_damaged_source`).
+        self.damaged: Optional[tuple[str, Path, str]] = None
 
     def run(self, information: dict[str, Any]) -> tuple[list, dict]:
+        self.format_id = str(information.get('format_id') or '')
+        if self._verify:
+            # The downloaded stream, before any conversion: transcoding a
+            # damaged one hides the damage in a clean-looking file.
+            self._check_source(information)
         try:
             files, information = super().run(information)
             # yt-dlp keeps a file already in a common audio format (M4A,
@@ -326,6 +366,26 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
         if information.get('filepath'):
             self.written = Path(information['filepath'])
         return files, information
+
+    def _check_source(self, information: dict[str, Any]) -> None:
+        """Raise :class:`PostProcessingError` (and remember why in
+        :attr:`damaged`) when the downloaded stream decodes damaged."""
+
+        source = information.get('filepath')
+        path = Path(source) if source else None
+        self._tell(96.0, 'Checking audio')
+        summary = _damaged_source(
+            path, self.format_id, _non_negative(information.get('duration'))
+        )
+        if summary is None or path is None:
+            self._tell(97.0, 'Converting')
+            return
+        self.damaged = (self.format_id, path, summary)
+        raise PostProcessingError(f'damaged audio: {summary}')
+
+    def _tell(self, percent: float, message: str) -> None:
+        if self._report is not None:
+            self._report(percent, message)
 
     def get_audio_codec(self, path: str) -> Optional[str]:
         codec = super().get_audio_codec(path)
@@ -353,6 +413,231 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
             self._codec,
         )
         return f'{codec}-reencode'
+
+
+# ── Decoding each download once (``verify_downloaded_audio``) ───────────
+
+#: A download that decodes to less than the length its header states, or
+#: than yt-dlp's length of the video, by more than this many seconds or
+#: this share of that length (whichever is more), is damaged: YouTube
+#: sometimes serves its Premium Opus stream (774) with a header saying
+#: 59:29 while only 2:38 decode. Encoder padding and rounding stay far
+#: below both. The check runs on the downloaded stream, before it is
+#: converted: a transcode of a damaged stream decodes cleanly.
+_DECODE_SHORTFALL_SECONDS = 3.0
+_DECODE_SHORTFALL_SHARE = 0.1
+#: ...and so is one whose decoding prints this many error lines. A clean
+#: download prints none and the damaged ones thousands. A broken packet
+#: costs a few lines, so a handful of stray errors (at the start or end
+#: of a stream, say) don't throw away a download that plays.
+_DECODE_ERROR_LIMIT = 50
+#: Seconds each ffprobe or ffmpeg run of the check may take; decoding an
+#: hour of audio on a slow NAS stays well inside it.
+_DECODE_CHECK_TIMEOUT = 300
+
+
+class _DecodedAudio(NamedTuple):
+    """What decoding a download once found (see :func:`_decode_audio`)."""
+
+    #: The length the file's header states, per ffprobe; ``None`` when it
+    #: states none.
+    header_seconds: Optional[float]
+    #: The length that actually decoded; ``None`` when ffmpeg said none.
+    decoded_seconds: Optional[float]
+    #: Error lines decoding printed.
+    errors: int
+
+
+class _DamagedAudio(RuntimeError):
+    """A download decoded to the wrong length or with many errors; the
+    message says what the check found (see :func:`_decode_summary`)."""
+
+
+def _falls_short(decoded_seconds: float, length: Optional[float]) -> bool:
+    """Whether *decoded_seconds* is clearly less than *length* (see
+    :data:`_DECODE_SHORTFALL_SECONDS`); an unknown length never is."""
+
+    if not length:
+        return False
+    allowed = max(_DECODE_SHORTFALL_SECONDS, length * _DECODE_SHORTFALL_SHARE)
+    return length - decoded_seconds > allowed
+
+
+def _audio_damaged(
+    header_seconds: Optional[float],
+    decoded_seconds: Optional[float],
+    errors: int,
+    expected_seconds: Optional[float] = None,
+) -> bool:
+    """Whether a download is damaged: decoding printed at least
+    :data:`_DECODE_ERROR_LIMIT` error lines, or decoded clearly less than
+    its header states or than *expected_seconds* (yt-dlp's length of the
+    video). Only a shortfall counts, and a length that isn't known
+    (``None`` or ``0``) isn't judged."""
+
+    if errors >= _DECODE_ERROR_LIMIT:
+        return True
+    if decoded_seconds is None:
+        return False
+    return _falls_short(decoded_seconds, header_seconds) or _falls_short(
+        decoded_seconds, expected_seconds
+    )
+
+
+def _non_negative(value: Any) -> Optional[float]:
+    """``'214.5'`` or ``214.5`` → ``214.5``; ``'N/A'``, ``None`` or a
+    negative → ``None``."""
+
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) and number >= 0 else None
+
+
+def _progress_seconds(progress: str) -> Optional[float]:
+    """The output time ffmpeg's ``-progress`` report ends on - how much
+    audio decoded - or ``None`` when it reported none."""
+
+    seconds = None
+    for line in progress.splitlines():
+        key, _, value = line.partition('=')
+        # Both are microseconds (``out_time_ms`` is misnamed).
+        if key.strip() in {'out_time_us', 'out_time_ms'}:
+            micros = _non_negative(value)
+            if micros is not None:
+                seconds = micros / 1_000_000
+    return seconds
+
+
+def _run_tool(command: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        errors='replace',
+        timeout=_DECODE_CHECK_TIMEOUT,
+        check=False,
+    )
+
+
+def _decode_audio(path: Path) -> _DecodedAudio:
+    """Decode *path* once: the length its header states (ffprobe), the
+    length that actually decodes (ffmpeg's ``-progress``) and how many
+    error lines decoding printed. Raises when ffmpeg or ffprobe is
+    missing or times out, or ffmpeg decoded nothing at all."""
+
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    if not ffmpeg or not ffprobe:
+        raise RuntimeError('ffmpeg or ffprobe is not installed')
+    probe = _run_tool([
+        ffprobe,
+        '-v',
+        'error',
+        '-show_entries',
+        'format=duration',
+        '-of',
+        'default=noprint_wrappers=1:nokey=1',
+        str(path),
+    ])
+    decode = _run_tool([
+        ffmpeg,
+        '-nostdin',
+        '-hide_banner',
+        '-nostats',
+        # Every error line counts: "repeat" keeps ffmpeg from folding
+        # identical ones into "Last message repeated n times".
+        '-loglevel',
+        'repeat+error',
+        '-progress',
+        'pipe:1',
+        '-i',
+        str(path),
+        '-vn',
+        '-sn',
+        '-dn',
+        '-f',
+        'null',
+        '-',
+    ])
+    decoded = _progress_seconds(decode.stdout)
+    errors = [line for line in decode.stderr.splitlines() if line.strip()]
+    if decoded is None and decode.returncode != 0:
+        raise RuntimeError(
+            'ffmpeg could not decode it: '
+            + (errors[-1] if errors else f'exit {decode.returncode}')
+        )
+    header = (
+        _non_negative(probe.stdout.split('\n', 1)[0])
+        if probe.returncode == 0
+        else None
+    )
+    return _DecodedAudio(header, decoded, len(errors))
+
+
+def _clock(seconds: float) -> str:
+    """``158.4`` → ``'2:38'``."""
+
+    minutes, rest = divmod(int(seconds), 60)
+    return f'{minutes}:{rest:02d}'
+
+
+def _decode_summary(
+    audio: _DecodedAudio, expected_seconds: Optional[float] = None
+) -> str:
+    """``'2:38 of 59:29 decoded (expected 4:42), 3 decoding errors'``."""
+
+    parts = []
+    if audio.decoded_seconds is not None:
+        total = (
+            f' of {_clock(audio.header_seconds)}'
+            if audio.header_seconds
+            else ''
+        )
+        expected = (
+            f' (expected {_clock(expected_seconds)})'
+            if expected_seconds
+            else ''
+        )
+        parts.append(
+            f'{_clock(audio.decoded_seconds)}{total} decoded{expected}'
+        )
+    plural = '' if audio.errors == 1 else 's'
+    parts.append(f'{audio.errors} decoding error{plural}')
+    return ', '.join(parts)
+
+
+def _damaged_source(
+    path: Optional[Path], format_id: str, expected_seconds: Optional[float]
+) -> Optional[str]:
+    """Decode the downloaded stream *path* once; what decoding found (see
+    :func:`_decode_summary`) when it is damaged (see
+    :func:`_audio_damaged`, *expected_seconds* being yt-dlp's length of
+    the video), so the download skips format *format_id* like an
+    unreadable one. ``None`` keeps the file: it decodes fine, or the
+    check can't tell - no file, ffmpeg missing or failing, a format
+    yt-dlp didn't name - which is logged as a warning."""
+
+    if path is None or not path.is_file():
+        logger.warning('Could not check the downloaded audio: no file')
+        return None
+    try:
+        audio = _decode_audio(path)
+    except Exception as exc:
+        logger.warning('Could not check the audio of {}: {}', path, exc)
+        return None
+    summary = _decode_summary(audio, expected_seconds)
+    if not _audio_damaged(*audio, expected_seconds):
+        logger.debug('Audio check of {}: {}', path.name, summary)
+        return None
+    if not format_id:
+        logger.warning(
+            '{} looks damaged ({}), but its format is unknown; keeping it',
+            path,
+            summary,
+        )
+        return None
+    return summary
 
 
 def _downloaded_audio(
@@ -446,6 +731,73 @@ class _KeptExisting(Exception):
 
 def _sanitize(text: str) -> str:
     return sanitize_file_name(text)
+
+
+def matching_name(
+    wanted: str,
+    siblings: Iterable[str],
+    holds_next: Optional[Callable[[str], bool]] = None,
+) -> str:
+    """The name to give folder (or file) *wanted*, given the *siblings*
+    already in its parent folder (their names; for a file, the audio
+    files' names without extension).
+
+    *wanted* itself unless a sibling's name differs from it only in case
+    (:meth:`str.casefold`) - then that sibling's spelling, so a case-
+    sensitive disk never gets ``LINKIN PARK/`` next to ``Linkin Park/``,
+    nor ``Song (Feat. X).mp3`` next to ``Song (feat. X).mp3``.
+    When several siblings qualify, those *holds_next* accepts (they
+    already hold the next folder of the path) come first; among them -
+    or among all, when none does - *wanted*'s own spelling, else the
+    first in sorted order: the same folders always give the same answer.
+    """
+
+    folded = wanted.casefold()
+    matches = sorted(name for name in siblings if name.casefold() == folded)
+    if len(matches) < 2:
+        return matches[0] if matches else wanted
+    holding = (
+        [name for name in matches if holds_next(name)] if holds_next else []
+    )
+    pool = holding or matches
+    return wanted if wanted in pool else pool[0]
+
+
+def _subfolder_names(folder: Path) -> list[str]:
+    """Names of the folders directly in *folder*; none when it can't be
+    read (it doesn't exist yet, say)."""
+
+    try:
+        with os.scandir(folder) as entries:
+            return [entry.name for entry in entries if entry.is_dir()]
+    except OSError:
+        return []
+
+
+def _audio_stems(folder: Path) -> list[str]:
+    """Names without extension of the audio files directly in *folder*;
+    none when it can't be read."""
+
+    try:
+        with os.scandir(folder) as entries:
+            return [
+                stem
+                for entry in entries
+                for stem, dot, ext in [entry.name.rpartition('.')]
+                if dot and ext.lower() in _AUDIO_EXTENSIONS and entry.is_file()
+            ]
+    except OSError:
+        return []
+
+
+def _holds_folder(parent: Path, name: str, candidate: str) -> bool:
+    """Whether the folder *candidate* in *parent* has a folder called
+    *name*, in any case."""
+
+    folded = name.casefold()
+    return any(
+        n.casefold() == folded for n in _subfolder_names(parent / candidate)
+    )
 
 
 # Order matters — yt-dlp tries clients top-to-bottom and uses the first one
@@ -547,13 +899,21 @@ def _translate_download_error(
 
     The raw error is a wall of yt-dlp CLI advice (``--cookies-from-browser``,
     wiki links) that means nothing to someone using the web UI, and it's
-    the single most common "downloads are broken" report. Every other
-    failure is passed through untouched.
+    the single most common "downloads are broken" report. A download
+    whose every format decoded damaged (:class:`_DamagedAudio`) says so,
+    with what the check found in the last one. Every other failure is
+    passed through untouched.
     """
 
+    name = song.get('name') or 'This track'
+    if isinstance(exc, _DamagedAudio):
+        return RuntimeError(
+            f'YouTube served "{name}" as damaged audio in every format '
+            f'tried (last one: {exc}), so nothing was kept. Try again '
+            'later, or force another audio source.'
+        )
     if not is_age_restricted_error(str(exc)):
         return exc
-    name = song.get('name') or 'This track'
     if has_cookies:
         return RuntimeError(
             f'"{name}" is age-restricted on YouTube and the configured '
@@ -645,6 +1005,10 @@ class Downloader:
     #: Files whose audio an admin replaced by hand
     #: (:class:`downtify.hand_replaced.HandReplacedFiles`), set by the app.
     hand_replaced: Any = None
+    #: Held while a download picks its folders and creates them, so two
+    #: songs whose artist differs only in case can't both see no folder
+    #: and create one each (see :meth:`_case_matched`).
+    _folder_case_lock = threading.Lock()
 
     def __init__(
         self,
@@ -660,8 +1024,11 @@ class Downloader:
         cover_min_resolution: int = 0,
         cover_largest: bool = False,
         write_isrc: bool = True,
+        write_replaygain: bool = False,
+        verify_downloaded_audio: bool = True,
         overwrite_existing_files: bool = True,
         overwrite_keep_better: bool = False,
+        match_folder_case: bool = True,
         cookies_store: Optional[CookiesStore] = None,
         audio_providers: Optional[list[str]] = None,
         slskd_settings: Optional[dict[str, Any]] = None,
@@ -670,6 +1037,9 @@ class Downloader:
     ):
         self.download_dir = Path(download_dir)
         self.download_dir.mkdir(parents=True, exist_ok=True)
+        # Where yt-dlp works (downtify.ytdlp_folder); ``None``: straight
+        # into the library, as before.
+        self.ytdlp_folder: Optional[YtdlpFolder] = None
         # The smallest cover (short side, px) worth embedding; 0 = take
         # what the track's source offers (see _download_cover_meeting).
         self.cover_min_resolution = max(0, int(cover_min_resolution or 0))
@@ -678,6 +1048,13 @@ class Downloader:
         self.cover_largest = bool(cover_largest)
         # Write each download's ISRC (downtify.isrc).
         self.write_isrc = bool(write_isrc)
+        # Measure each download and write its ReplayGain track gain
+        # (downtify.replaygain), for players that level songs from tags.
+        self.write_replaygain = bool(write_replaygain)
+        # Decode each new YouTube/SoundCloud download once, before it is
+        # converted, and download the next best format instead of a
+        # damaged one (_ExtractAudioPP, _damaged_source).
+        self.verify_downloaded_audio = bool(verify_downloaded_audio)
         self.deemix_settings = normalize_settings(deemix_settings)
         self.audio_providers = self._normalize_audio_providers(audio_providers)
         self.slskd_settings = self._normalize_slskd_settings(slskd_settings)
@@ -699,6 +1076,9 @@ class Downloader:
         self.lyrics_cache = lyrics_cache
         self.organize_by_artist = organize_by_artist
         self.organize_by_album = organize_by_album
+        # Reuse a folder whose name differs only in case instead of
+        # creating a second one (see _case_matched).
+        self.match_folder_case = bool(match_folder_case)
         self.overwrite_existing_files = overwrite_existing_files
         # With overwrite_existing_files on: a download only replaces a
         # file of the same name with audio at least as good
@@ -1086,37 +1466,93 @@ class Downloader:
 
         target_dir, prefix, basename = self._expected_location(song, subdir)
         primary = target_dir / f'{basename}.{self.audio_format}'
-        if primary.exists():
+        if _has_audio_bytes(primary):
             return f'{prefix}{primary.name}'
         found = _same_stem_audio(target_dir, basename)
         return f'{prefix}{found[0].name}' if found else None
 
     def _expected_location(
-        self, song: dict[str, Any], subdir: Optional[str]
+        self,
+        song: dict[str, Any],
+        subdir: Optional[str],
+        *,
+        match_case: bool = True,
     ) -> tuple[Path, str, str]:
         """``(target_dir, relative_prefix, basename)`` a download of
-        ``song`` lands at - no disk access."""
+        ``song`` lands at. Creates nothing.
+
+        The folders named after the song - artist and album (organize by
+        artist/album) and those of the output template - reuse an
+        existing folder whose name differs only in case (see
+        :meth:`_case_matched`), and so does the file name: an audio file
+        there whose name differs only in case is the song's file, under
+        its own spelling. That reads folder names. A per-playlist folder
+        is kept as it is: it is the playlist's own, and its M3U, cover
+        and deletion address it by the playlist's name. Without
+        ``match_case`` there is no disk access at all.
+        """
 
         output_parts = self._format_output_parts(song)
+        leading = self._subdir_parts(self._effective_subdir(song, subdir))
+        if self.organize_by_artist or self.organize_by_album:
+            kept, named = [], leading + output_parts[:-1]
+        else:
+            kept, named = leading, output_parts[:-1]
+        if match_case:
+            named = self._case_matched(
+                self.download_dir.joinpath(*kept), named
+            )
+        folders = kept + named
+        target_dir = self.download_dir.joinpath(*folders)
         basename = output_parts[-1]
-        output_subdir = (
-            Path(*output_parts[:-1]) if len(output_parts) > 1 else None
+        if match_case and getattr(self, 'match_folder_case', True):
+            basename = matching_name(basename, _audio_stems(target_dir))
+        return (
+            target_dir,
+            ''.join(f'{folder}/' for folder in folders),
+            basename,
         )
-        effective_subdir = self._effective_subdir(song, subdir)
-        target_dir, prefix = self._resolve_target_dir(effective_subdir)
-        if output_subdir is not None:
-            target_dir /= output_subdir
-            prefix = f'{prefix}{output_subdir.as_posix()}/'
-        return target_dir, prefix, basename
+
+    def _case_matched(self, parent: Path, folders: list[str]) -> list[str]:
+        """*folders* (a path below *parent*, one name per level) spelled
+        like the folders already on disk: each level takes the name of an
+        existing folder that differs from it only in case
+        (:func:`matching_name`), so a case-sensitive disk doesn't
+        get a second folder per spelling of an artist or album. One
+        listing per level, until a level is new. Unchanged with
+        ``match_folder_case`` off."""
+
+        if not folders or not getattr(self, 'match_folder_case', True):
+            return folders
+        matched: list[str] = []
+        for index, name in enumerate(folders):
+            siblings = _subfolder_names(parent)
+            holds_next = (
+                functools.partial(_holds_folder, parent, folders[index + 1])
+                if index + 1 < len(folders)
+                else None
+            )
+            chosen = matching_name(name, siblings, holds_next)
+            matched.append(chosen)
+            if chosen not in siblings:
+                # A new folder: nothing below it exists yet.
+                return matched + folders[index + 1 :]
+            parent /= chosen
+        return matched
 
     def expected_stem_for(
         self, song: dict[str, Any], subdir: Optional[str] = None
     ) -> str:
         """The library path :meth:`existing_filename_for` looks for,
         without the extension (``<subdir>/<file>``) - no disk access, so
-        many songs can be checked against an in-memory listing."""
+        many songs can be checked against an in-memory listing. Folders
+        and the file name are spelled as the song names them: a name that
+        differs only in case isn't looked up (see
+        :meth:`downtify.playlist_batches.LibrarySnapshot.file_for_stem`)."""
 
-        _target_dir, prefix, basename = self._expected_location(song, subdir)
+        _target_dir, prefix, basename = self._expected_location(
+            song, subdir, match_case=False
+        )
         return f'{prefix}{basename}'
 
     def find_existing_download(
@@ -1175,7 +1611,19 @@ class Downloader:
                     root_dir / rel, release, self.slskd_settings
                 ):
                     continue
-            return rel.as_posix()
+                rel = Path(root, name).relative_to(root_dir)
+                if not _has_audio_bytes(Path(root, name)):
+                    continue
+                if parents:
+                    folders = [p.casefold() for p in rel.parts[:-1]]
+                    if folders[-len(parents) :] != parents:
+                        continue
+                if release:
+                    if not matches_release(
+                        root_dir / rel, release, self.slskd_settings
+                    ):
+                        continue
+                return rel.as_posix()
         return None
 
     def _can_resolve_path_early(self, song: dict[str, Any]) -> bool:
@@ -1350,15 +1798,22 @@ class Downloader:
         download-dir-relative path with simple concatenation.
         """
 
-        if not subdir:
-            return self.download_dir, ''
-        parts = [
-            sanitize_playlist_name(p) for p in subdir.split('/') if p.strip()
-        ]
+        parts = self._subdir_parts(subdir)
         if not parts:
             return self.download_dir, ''
         rel = '/'.join(parts)
         return self.download_dir / Path(*parts), f'{rel}/'
+
+    @staticmethod
+    def _subdir_parts(subdir: Optional[str]) -> list[str]:
+        """The folders of ``subdir`` (``/``-separated), each sanitised -
+        see :meth:`_resolve_target_dir`."""
+
+        if not subdir:
+            return []
+        return [
+            sanitize_playlist_name(p) for p in subdir.split('/') if p.strip()
+        ]
 
     def download(
         self,
@@ -1713,20 +2168,15 @@ class Downloader:
         """``(target_dir, rel_prefix, basename)`` for a new file of ``song``.
 
         Applies the organize-by-artist/album folders and any folders the
-        output template adds, and creates the directory.
+        output template adds, and creates the directory. The same place
+        the existing-file lookups check (:meth:`_expected_location`).
         """
 
-        output_parts = self._format_output_parts(song)
-        basename = output_parts[-1]
-        output_subdir = (
-            Path(*output_parts[:-1]) if len(output_parts) > 1 else None
-        )
-        effective_subdir = self._effective_subdir(song, subdir)
-        target_dir, rel_prefix = self._resolve_target_dir(effective_subdir)
-        if output_subdir is not None:
-            target_dir /= output_subdir
-            rel_prefix = f'{rel_prefix}{output_subdir.as_posix()}/'
-        target_dir.mkdir(parents=True, exist_ok=True)
+        with self._folder_case_lock:
+            target_dir, rel_prefix, basename = self._expected_location(
+                song, subdir
+            )
+            target_dir.mkdir(parents=True, exist_ok=True)
         return target_dir, rel_prefix, basename
 
     def _tag_file(
@@ -1737,8 +2187,12 @@ class Downloader:
         found: _LookupResults,
         *,
         save_album_cover: bool = True,
+        lyrics_sidecar: Optional[Path] = None,
     ) -> bool:
-        """Embed metadata, album cover.jpg and lyrics into ``final_path``."""
+        """Embed metadata, album cover.jpg and lyrics into ``final_path``.
+
+        *lyrics_sidecar*: where the ``.lrc`` goes, when ``final_path`` is
+        not yet where the song will live."""
 
         succeeded = True
         if found.genre:
@@ -1769,6 +2223,7 @@ class Downloader:
                 embed_lyrics(
                     final_path,
                     found.lyrics,
+                    sidecar=lyrics_sidecar,
                     embed_synced=self.lyrics_synced_only,
                 )
             except Exception:
@@ -1779,6 +2234,11 @@ class Downloader:
         # is no less a download.
         if found.isrc:
             isrc_mod.write(final_path, found.isrc)
+        # Last, once every other tag is in: measuring reads the whole
+        # file. A song that can't be measured is no less a download
+        # either (replaygain.tag_file logs it and never raises).
+        if getattr(self, 'write_replaygain', False):
+            replaygain_mod.tag_file(final_path)
         return succeeded
 
     def _remove_slskd_source_after_import(
@@ -2097,6 +2557,9 @@ class Downloader:
                 lambda: self._ydl_options(out_template, hook)[0],
                 (extract_format, extract_bitrate),
                 target_dir,
+                report=lambda percent, message: _report(
+                    progress_cb, percent, message, provider
+                ),
             )
         except _UnreadableFormat as bad:
             _discard_unreadable(bad.path, target_dir)
@@ -2127,18 +2590,25 @@ class Downloader:
         fresh_opts: Callable[[], dict[str, Any]],
         extraction: tuple[str, str],
         target_dir: Path,
+        report: Optional[Callable[[float, str], None]] = None,
     ) -> _ExtractAudioPP:
         """:meth:`_run_ytdlp` with *extraction* (format, bitrate), skipping
-        formats YouTube served as bytes no audio tool can read (up to
-        :data:`_UNREADABLE_RETRIES`): each one is removed from *target_dir*
-        and left out of the next try, made with *fresh_opts*. Raises
-        :class:`_UnreadableFormat` when every try was unreadable."""
+        formats YouTube served as bytes no audio tool can read - or, with
+        :attr:`verify_downloaded_audio` on, as damaged audio (see
+        :func:`_damaged_source`; the check's progress goes to *report*) -
+        up to :data:`_UNREADABLE_RETRIES`: each one is removed from
+        *target_dir* and left out of the next try, made with *fresh_opts*.
+        Raises :class:`_UnreadableFormat` when every try was unreadable or
+        damaged."""
 
+        verify = bool(getattr(self, 'verify_downloaded_audio', True))
         base_format = ydl_opts['format']
         skipped: list[str] = []
         while True:
             try:
-                return self._run_ytdlp(url, ydl_opts, *extraction)
+                return self._run_ytdlp(
+                    url, ydl_opts, *extraction, verify=verify, report=report
+                )
             except _UnreadableFormat as bad:
                 if (
                     not bad.format_id
@@ -2149,10 +2619,10 @@ class Downloader:
                 _discard_unreadable(bad.path, target_dir)
                 skipped.append(bad.format_id)
                 logger.warning(
-                    'Format {} of {} is not readable audio; downloading '
-                    'the next best format',
+                    'Format {} of {} {}; downloading the next best format',
                     bad.format_id,
                     url,
+                    bad.problem,
                 )
                 ydl_opts = fresh_opts()
                 spec = base_format
@@ -2166,9 +2636,14 @@ class Downloader:
         ydl_opts: dict[str, Any],
         extract_format: str,
         extract_bitrate: str,
+        verify: bool = False,
+        report: Optional[Callable[[float, str], None]] = None,
     ) -> _ExtractAudioPP:
-        """One yt-dlp download of *url* with the audio extraction; raises
-        :class:`_UnreadableFormat` when ffprobe found no audio in it."""
+        """One yt-dlp download of *url* with the audio extraction (which,
+        with *verify*, first decodes the download once); raises
+        :class:`_UnreadableFormat` when ffprobe found no audio in it, or
+        it decoded damaged. Either way the download is left in place, not
+        converted."""
 
         with (
             self._private_cookiefile(ydl_opts),
@@ -2176,7 +2651,9 @@ class Downloader:
         ):
             # Registered directly: `ydl_opts['postprocessors']` only
             # accepts yt-dlp's built-in postprocessors by name.
-            extraction = _ExtractAudioPP(ydl, extract_format, extract_bitrate)
+            extraction = _ExtractAudioPP(
+                ydl, extract_format, extract_bitrate, verify, report
+            )
             ydl.add_post_processor(extraction, when='post_process')
             try:
                 ydl.download([url])
@@ -2184,6 +2661,14 @@ class Downloader:
                 if extraction.unreadable is not None:
                     raise _UnreadableFormat(
                         *extraction.unreadable, exc
+                    ) from exc
+                if extraction.damaged is not None:
+                    format_id, path, summary = extraction.damaged
+                    raise _UnreadableFormat(
+                        format_id,
+                        path,
+                        _DamagedAudio(summary),
+                        problem=f'is damaged audio ({summary})',
                     ) from exc
                 raise
         return extraction

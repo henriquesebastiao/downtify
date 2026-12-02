@@ -22,6 +22,7 @@ from . import (
     playlist_names,
     spotify_companion,
     spotify_hashes,
+    spotify_throttle,
 )
 from .album_artist import album_artist_fields
 from .file_naming import file_name_key
@@ -85,7 +86,8 @@ def parse_spotify_url(url: str) -> Optional[tuple[str, str]]:
     return match.group('type'), match.group('id')
 
 
-_EMBED_TRANSIENT_HTTP = frozenset({429, 502, 503, 504})
+# 429 is waited out by downtify.spotify_throttle.
+_EMBED_TRANSIENT_HTTP = frozenset({502, 503, 504})
 _EMBED_FETCH_ATTEMPTS = 3
 
 
@@ -93,7 +95,7 @@ def _fetch_embed_json(kind: str, spotify_id: str) -> dict[str, Any]:
     url = f'https://open.spotify.com/embed/{kind}/{spotify_id}'
     response: httpx.Response | None = None
     for attempt in range(_EMBED_FETCH_ATTEMPTS):
-        response = httpx.get(
+        response = spotify_throttle.get(
             url,
             headers={
                 'User-Agent': _USER_AGENT,
@@ -470,7 +472,7 @@ def _album_release_date_from_open_page(album_id: str) -> str:
     if not album_id or not re.fullmatch(r'[A-Za-z0-9]+', album_id):
         return ''
     try:
-        resp = httpx.get(
+        resp = spotify_throttle.get(
             f'https://open.spotify.com/album/{album_id}',
             headers={
                 'User-Agent': _ALBUM_OPEN_PAGE_UA,
@@ -715,7 +717,7 @@ def _album_ref_from_open_track_page(
     if not re.fullmatch(r'[A-Za-z0-9]{22}', track_id or ''):
         return '', None
     try:
-        resp = httpx.get(
+        resp = spotify_throttle.get(
             f'https://open.spotify.com/track/{track_id}',
             headers={
                 'User-Agent': _ALBUM_OPEN_PAGE_UA,
@@ -1041,14 +1043,28 @@ def _graphql_album_artist(album: Any) -> dict[str, Any]:
 def _graphql_fetch_page(
     playlist_id: str, token: str, offset: int, limit: int = 100
 ) -> dict[str, Any]:
-    data = _persisted_query(
-        'fetchPlaylist',
-        {
-            'uri': f'spotify:playlist:{playlist_id}',
-            'offset': offset,
-            'limit': limit,
-            'enableWatchFeedEntrypoint': False,
-            'includeEpisodeContentRatingsV2': False,
+    resp = spotify_throttle.get(
+        _PARTNER_API,
+        params={
+            'operationName': 'fetchPlaylist',
+            'variables': json.dumps({
+                'uri': f'spotify:playlist:{playlist_id}',
+                'offset': offset,
+                'limit': limit,
+                'enableWatchFeedEntrypoint': False,
+                'includeEpisodeContentRatingsV2': False,
+            }),
+            'extensions': json.dumps({
+                'persistedQuery': {
+                    'version': 1,
+                    'sha256Hash': _GRAPHQL_HASH,
+                }
+            }),
+        },
+        headers={
+            'Authorization': f'Bearer {token}',
+            'User-Agent': _USER_AGENT,
+            'app-platform': 'WebPlayer',
         },
         _GRAPHQL_HASH,
         token,
@@ -1339,7 +1355,24 @@ def _partner_query(
 ) -> dict[str, Any]:
     """The ``data`` of one persisted query against the player's GraphQL."""
 
-    data = _persisted_query(operation, variables, sha256_hash, token)
+    resp = spotify_throttle.get(
+        _PARTNER_API,
+        params={
+            'operationName': operation,
+            'variables': json.dumps(variables),
+            'extensions': json.dumps({
+                'persistedQuery': {'version': 1, 'sha256Hash': sha256_hash}
+            }),
+        },
+        headers={
+            'Authorization': f'Bearer {token}',
+            'User-Agent': _USER_AGENT,
+            'app-platform': 'WebPlayer',
+        },
+        timeout=15,
+    )
+    resp.raise_for_status()
+    data = resp.json()
     if 'errors' in data:
         raise ValueError(f'GraphQL errors: {data["errors"]}')
     return data['data']
@@ -1771,12 +1804,26 @@ def _artist_overview(artist_id: str) -> dict[str, Any]:
     if not token:
         return {}
     try:
-        data = _persisted_query(
-            'queryArtistOverview',
-            {
-                'uri': f'spotify:artist:{artist_id}',
-                'locale': '',
-                'preReleaseV2': False,
+        resp = spotify_throttle.get(
+            _PARTNER_API,
+            params={
+                'operationName': 'queryArtistOverview',
+                'variables': json.dumps({
+                    'uri': f'spotify:artist:{artist_id}',
+                    'locale': '',
+                    'preReleaseV2': False,
+                }),
+                'extensions': json.dumps({
+                    'persistedQuery': {
+                        'version': 1,
+                        'sha256Hash': _ARTIST_OVERVIEW_HASH,
+                    }
+                }),
+            },
+            headers={
+                'Authorization': f'Bearer {token}',
+                'User-Agent': _USER_AGENT,
+                'app-platform': 'WebPlayer',
             },
             _ARTIST_OVERVIEW_HASH,
             token,
@@ -1906,14 +1953,28 @@ def _search_suggestion_items(text: str) -> list[Any]:
     if not token:
         raise ValueError('No anonymous Spotify token')
     try:
-        data = _persisted_query(
-            'searchSuggestions',
-            {
-                'query': text,
-                'limit': 20,
-                'numberOfTopResults': 20,
-                'offset': 0,
-                'includeAuthors': False,
+        resp = spotify_throttle.get(
+            _PARTNER_API,
+            params={
+                'operationName': 'searchSuggestions',
+                'variables': json.dumps({
+                    'query': text,
+                    'limit': 20,
+                    'numberOfTopResults': 20,
+                    'offset': 0,
+                    'includeAuthors': False,
+                }),
+                'extensions': json.dumps({
+                    'persistedQuery': {
+                        'version': 1,
+                        'sha256Hash': _SEARCH_SUGGESTIONS_HASH,
+                    }
+                }),
+            },
+            headers={
+                'Authorization': f'Bearer {token}',
+                'User-Agent': _USER_AGENT,
+                'app-platform': 'WebPlayer',
             },
             _SEARCH_SUGGESTIONS_HASH,
             token,

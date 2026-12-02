@@ -38,6 +38,12 @@ Das Audio von YouTube reicht höchstens bis etwa **128–160 kbps** (AAC oder Op
 
 Downloads bringen nie eine Datei in diesen Formaten in deine Bibliothek, egal aus welcher Quelle. slskd lässt solche Dateien bei der Auswahl weg, was auch immer seine eigene Formatliste und **Nur gelistete Formate erlauben** sagen, und eine Quelle, die trotzdem eine liefert (Deemix oder eine Datei, die slskd schon hatte), gilt als hätte sie nichts gefunden, sodass die nächste Quelle versucht wird. YouTube- und SoundCloud-Downloads werden ins **Format** oben umgewandelt und ergeben nie eine. Das Download-Format selbst kann nicht gemieden werden. Dateien, die schon in der Bibliothek sind, wandelt der Doctor unter **Formate umwandeln** um.
 
+## Heruntergeladenes Audio prüfen
+
+**Einstellungen → Downloads und Dateien → Heruntergeladenes Audio prüfen** (standardmäßig an) dekodiert jeden von YouTube oder SoundCloud heruntergeladenen Titel einmal, direkt nach dem Download und bevor er ins **Format** oben umgewandelt wird – die Prüfung wirkt also mit jedem Format. Sie vergleicht die Länge, die sich tatsächlich dekodieren lässt, mit der Länge im Dateikopf und mit der Länge, die YouTube (oder SoundCloud) für das Video angibt. Hin und wieder liefert YouTube einen beschädigten Stream – meist sein Premium-Opus-Format (774, das yt-dlp wählt, wenn deine Cookies zu einem YouTube-Premium-Konto gehören): Der Dateikopf sagt 59 Minuten, aber nur zweieinhalb lassen sich dekodieren, oder das Dekodieren läuft in Tausende Fehler. Unverändert umgewandelt, würde daraus eine sauber wirkende Datei, die zu kurz ist oder stottert. Stattdessen wird er gelöscht und das nächstbeste Format desselben Videos heruntergeladen, bis zu drei weitere; die Warteschlange zeigt währenddessen *Checking audio*. Kommt jedes Format beschädigt an, schlägt der Download mit einer entsprechenden Meldung fehl, und nichts wird behalten.
+
+Als beschädigt gilt ein Download, der mehr als 3 Sekunden oder 10 % (je nachdem, was mehr ist) kürzer dekodiert, als sein Dateikopf oder die Länge des Videos angibt, oder dessen Dekodieren 50 oder mehr Fehler meldet; ein sauberer Download meldet keinen. Die Prüfung kostet pro Titel einen Moment. Kann ffmpeg sie nicht ausführen, bleibt die Datei erhalten, und der Grund wird protokolliert. **Audio ersetzen** durchläuft dieselbe Prüfung; Dateien von slskd und Deemix werden nicht dekodiert. Schalte die Einstellung aus, um jeden Download so zu behalten, wie er ankommt.
+
 ## Vorlage für den Dateinamen
 
 Die Standardvorlage für den Dateinamen lautet:
