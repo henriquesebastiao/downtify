@@ -532,6 +532,29 @@ export default {
     playCountSpotify: 'Reproduções no Spotify',
     playCountYoutubeMusic: 'Reproduções no YouTube Music (aproximado)',
   },
+  stillMissing: {
+    hint: 'Cada música que falhou e não foi baixada desde então, dos seus monitoramentos e da fila. A lista é salva, então continua após recarregar ou reiniciar. Uma música sai da lista assim que qualquer fonte a baixar. Depois de uma atualização (correção do yt-dlp, nova fonte), tente de novo.',
+    tryAll: 'Tentar todas de novo ({count})',
+    tryOne: 'Tentar de novo',
+    retrying: 'Tentando de novo',
+    fromQueue: 'Da fila',
+    attempts: {
+      one: 'Falhou {count} vez',
+      other: 'Falhou {count} vezes',
+    },
+    since: 'primeira {when}',
+    last: 'última {when}',
+    emptyTitle: 'Nada faltando',
+    emptyBody: 'Todas as músicas que falharam já foram baixadas.',
+    started: {
+      one: '{count} nova tentativa iniciada',
+      other: '{count} novas tentativas iniciadas',
+    },
+    checkFailed: {
+      one: 'Não foi possível verificar {count} monitoramento',
+      other: 'Não foi possível verificar {count} monitoramentos',
+    },
+  },
   slskdMisses: {
     title: 'Por que o slskd não foi usado',
     hint: 'Músicas que outra fonte baixou, ou que não foram encontradas, depois que o slskd não tinha nada. Clique num motivo para ver exemplos e o que mudar.',
@@ -604,6 +627,7 @@ export default {
     tabQueued: 'Aguardando',
     tabDone: 'Concluídos',
     tabFailed: 'Com falha',
+    tabMissing: 'Ainda faltando',
     tabAll: 'Todos',
     countActive: { one: '{count} baixando', other: '{count} baixando' },
     countQueued: { one: '{count} aguardando', other: '{count} aguardando' },

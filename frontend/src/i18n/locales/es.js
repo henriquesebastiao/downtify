@@ -536,6 +536,29 @@ export default {
     playCountSpotify: 'Reproducciones en Spotify',
     playCountYoutubeMusic: 'Reproducciones en YouTube Music (aproximado)',
   },
+  stillMissing: {
+    hint: 'Cada canción que falló y no se ha descargado desde entonces, de tus seguimientos y de la cola. Se guarda, así que sigue ahí tras recargar o reiniciar. Una canción sale de la lista en cuanto cualquier fuente la descarga. Tras una actualización (un arreglo de yt-dlp, una fuente nueva), vuelve a intentarlo.',
+    tryAll: 'Reintentar todas ({count})',
+    tryOne: 'Reintentar',
+    retrying: 'Reintentando',
+    fromQueue: 'De la cola',
+    attempts: {
+      one: 'Falló {count} vez',
+      other: 'Falló {count} veces',
+    },
+    since: 'primera {when}',
+    last: 'última {when}',
+    emptyTitle: 'No falta nada',
+    emptyBody: 'Todas las canciones que fallaron ya se descargaron.',
+    started: {
+      one: '{count} reintento iniciado',
+      other: '{count} reintentos iniciados',
+    },
+    checkFailed: {
+      one: 'No se pudo revisar {count} seguimiento',
+      other: 'No se pudieron revisar {count} seguimientos',
+    },
+  },
   slskdMisses: {
     title: 'Por qué no se usó slskd',
     hint: 'Canciones que descargó otra fuente, o que no se encontraron, después de que slskd no tuviera nada. Pulsa un motivo para ver ejemplos y qué cambiar.',
@@ -608,6 +631,7 @@ export default {
     tabQueued: 'En espera',
     tabDone: 'Completadas',
     tabFailed: 'Fallidas',
+    tabMissing: 'Aún faltan',
     tabAll: 'Todas',
     countActive: { one: '{count} descargando', other: '{count} descargando' },
     countQueued: { one: '{count} en espera', other: '{count} en espera' },

@@ -545,6 +545,29 @@ export default {
     playCountSpotify: 'Wiedergaben auf Spotify',
     playCountYoutubeMusic: 'Wiedergaben auf YouTube Music (ungefähr)',
   },
+  stillMissing: {
+    hint: 'Jeder Song, der fehlgeschlagen ist und seitdem nicht heruntergeladen wurde, aus deinen Beobachtungen und der Warteschlange. Die Liste wird gespeichert und bleibt nach einem Neuladen oder Neustart erhalten. Ein Song verschwindet, sobald irgendeine Quelle ihn herunterlädt. Versuche es nach einem Update (yt-dlp-Fix, neue Quelle) erneut.',
+    tryAll: 'Alle erneut versuchen ({count})',
+    tryOne: 'Erneut versuchen',
+    retrying: 'Wird erneut versucht',
+    fromQueue: 'Aus der Warteschlange',
+    attempts: {
+      one: '{count} Mal fehlgeschlagen',
+      other: '{count} Mal fehlgeschlagen',
+    },
+    since: 'zuerst {when}',
+    last: 'zuletzt {when}',
+    emptyTitle: 'Nichts fehlt',
+    emptyBody: 'Jeder fehlgeschlagene Song wurde inzwischen heruntergeladen.',
+    started: {
+      one: '{count} neuer Versuch gestartet',
+      other: '{count} neue Versuche gestartet',
+    },
+    checkFailed: {
+      one: '{count} Beobachtung konnte nicht geprüft werden',
+      other: '{count} Beobachtungen konnten nicht geprüft werden',
+    },
+  },
   slskdMisses: {
     title: 'Warum slskd nicht genutzt wurde',
     hint: 'Songs, die eine andere Quelle geladen hat oder die nirgends gefunden wurden, nachdem slskd nichts hatte. Klicke auf einen Grund für Beispiele und was zu ändern ist.',
@@ -617,6 +640,7 @@ export default {
     tabQueued: 'Wartend',
     tabDone: 'Abgeschlossen',
     tabFailed: 'Fehlgeschlagen',
+    tabMissing: 'Fehlt noch',
     tabAll: 'Alle',
     countActive: {
       one: '{count} wird heruntergeladen',

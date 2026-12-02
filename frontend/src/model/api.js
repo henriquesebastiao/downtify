@@ -123,6 +123,12 @@ function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
 }
 
+// Songs that failed and haven't come in since: the Queue's "Still
+// missing" tab (saved, so it outlives a reload).
+function getStillMissing() {
+  return API.get('/api/queue/missing')
+}
+
 function getVersion() {
   return API.get('/api/version')
     .then((res) => {
@@ -1359,6 +1365,7 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  getStillMissing,
   getSlskdMisses,
   resetSlskdMisses,
   metadataLibrary,

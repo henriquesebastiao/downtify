@@ -57,6 +57,14 @@ A song the [Playlist Monitor](playlist-monitor.md) downloads says which watch it
 
 Songs you download yourself show no watch.
 
+## Still missing
+
+The **Still missing** tab lists every song that failed and hasn't been downloaded since, whether a [watch](playlist-monitor.md) or the queue was getting it. Unlike **Failed**, it's read from what Downtify saved, so its count stays after you reload the page or restart, and it includes songs a watch check failed on.
+
+Each song shows its last error, how many times it failed, when it first and last failed, and where it came from (**From …** a watch, or the queue). A song leaves the list by itself as soon as any source downloads it, even if an earlier source failed first. A song that left its playlist leaves too.
+
+After an update that may help (a yt-dlp fix, a new or changed audio source), click **Try all again**, or **Try again** on one song. Queue songs go back on the queue; for a watch's songs the watch is checked again. What still fails stays on the list.
+
 ## Restarting or updating
 
 The queue outlives a restart, a crash or a container update. The songs that were waiting — and the ones that were mid-download when Downtify stopped, which start over — are queued again on the next start, and a paused queue comes back paused. The songs that **Failed** come back in that tab with their error, so **Retry failed** still works after an update (they never retry on their own); removing them or **Clear queue** forgets them. So with a long queue:

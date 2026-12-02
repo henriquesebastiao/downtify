@@ -500,6 +500,29 @@ export default {
     playCountSpotify: 'Spotify 播放次數',
     playCountYoutubeMusic: 'YouTube Music 播放次數（約略值）',
   },
+  stillMissing: {
+    hint: '所有下載失敗且之後仍未下載成功的歌曲，來自你的監看和佇列。清單會保存，重新整理或重新啟動後仍會保留。任何來源下載成功後，歌曲就會離開此清單。更新後（yt-dlp 修正、新來源）再試一次。',
+    tryAll: '全部重試（{count}）',
+    tryOne: '重試',
+    retrying: '正在重試',
+    fromQueue: '來自佇列',
+    attempts: {
+      one: '失敗 {count} 次',
+      other: '失敗 {count} 次',
+    },
+    since: '首次 {when}',
+    last: '最近 {when}',
+    emptyTitle: '沒有缺少',
+    emptyBody: '所有失敗的歌曲之後都已下載。',
+    started: {
+      one: '已開始 {count} 項重試',
+      other: '已開始 {count} 項重試',
+    },
+    checkFailed: {
+      one: '無法檢查 {count} 個監看',
+      other: '無法檢查 {count} 個監看',
+    },
+  },
   slskdMisses: {
     title: '為何沒有使用 slskd',
     hint: 'slskd 沒有結果後，由其他來源下載或哪裡都找不到的歌曲。點擊某個原因查看範例和可調整的設定。',
@@ -565,6 +588,7 @@ export default {
     tabQueued: '等待中',
     tabDone: '已完成',
     tabFailed: '失敗',
+    tabMissing: '仍然缺少',
     tabAll: '全部',
     countActive: { one: '{count} 首下載中', other: '{count} 首下載中' },
     countQueued: { one: '{count} 首等待中', other: '{count} 首等待中' },
