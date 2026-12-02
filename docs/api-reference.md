@@ -611,7 +611,7 @@ Download a single track. Blocks until complete. Meanwhile its job reads `queued`
 | `url`       | string | yes      | Spotify track URL, YouTube URL, Deezer track URL, or SoundCloud track URL |
 | `client_id` | string | no       | WebSocket client ID for progress events                                   |
 
-**Request body (optional):** the song object as returned by search/resolve. Its `track_number`/`album_track_total` survive the re-fetch by URL, `youtube_id` (a video id) or `soundcloud_url` (a SoundCloud track URL) forces the audio source — one replaces the other, and either is used at its source's place in `audio_providers` — and `downtify_playlist_url` (a Spotify playlist URL) registers the track as part of that playlist's download. A body with `"source": "deezer"` (a Deezer chart or resolved-link row) is taken as-is instead of re-fetching by `url` - Deezer isn't a URL this endpoint otherwise resolves on its own.
+**Request body (optional):** the song object as returned by search/resolve. Its `track_number`/`album_track_total` survive the re-fetch by URL, and so do its `album_name` and `album_artist` when the URL itself names none (a YouTube video names no album), `youtube_id` (a video id) or `soundcloud_url` (a SoundCloud track URL) forces the audio source — one replaces the other, and either is used at its source's place in `audio_providers` — and `downtify_playlist_url` (a Spotify playlist URL) registers the track as part of that playlist's download. A body with `"source": "deezer"` (a Deezer chart or resolved-link row) is taken as-is instead of re-fetching by `url` - Deezer isn't a URL this endpoint otherwise resolves on its own.
 
 **Response:** Filename string of the downloaded file — a `slskd/…` path for a slskd download left in place. `404` when no audio source has a match for the track. `507` when the account is out of [storage quota](features/storage-quotas.md) — the `detail` gives the space used and left; `POST /api/download/batch`, `/album` and `/csv` answer the same, and a queued job that starts once its account is out of space ends with that message.
 
@@ -1778,6 +1778,56 @@ Hide songs from an **imported** playlist, or show hidden ones again. A hidden so
 
 ---
 
+### `GET /api/library/saved-links`
+
+The signed-in account's [saved links](features/saved-links.md), the most recently saved first: Spotify, Deezer and YouTube Music playlists and albums kept to stream from the link page. Each account only ever sees its own. Signed-in browsers only: `401` without a session, `403` for a paired app.
+
+**Query:** `?url=…` (optional) — only the saved link that is that playlist or album, pasted in any form (`links` is empty when it isn't saved). `400` for a link that can't be saved (see `PUT` below).
+
+**Response:**
+
+```json
+{
+  "links": [
+    {
+      "url": "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+      "source": "spotify",
+      "kind": "playlist",
+      "name": "Today's Top Hits",
+      "cover": "https://i.scdn.co/image/ab67706f00000002…",
+      "saved_at": "2026-11-27T21:30:00+00:00"
+    }
+  ],
+  "limit": 500
+}
+```
+
+`url` is the link's canonical form — what the web app opens (`/link?url=…`) and what `DELETE` takes. `source` is `spotify`, `deezer` or `youtube` (YouTube Music); `kind` is `playlist` or `album`. `limit` is how many links an account may keep.
+
+---
+
+### `PUT /api/library/saved-links`
+
+Save a link for the signed-in account. Nothing is downloaded: no M3U, Navidrome playlist or playlist catalog row is made. Only Spotify, Deezer and YouTube Music **playlist** and **album** links are accepted (`400` for anything else, a song or an artist link included). The link is stored under its canonical URL, rebuilt from the service and id the link page reads, so tracking parameters (`?si=`), locale segments and other hosts don't save the same playlist twice. Saving a link again only refreshes its `name` and `cover` and keeps its place in the list. `409` once the account keeps 500 links.
+
+**Request body:** `{ "url": "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc", "name": "Today's Top Hits", "cover": "https://i.scdn.co/image/…" }`
+
+`name` is cut to 200 characters. `cover` is kept only when it is an `https` URL (anything else is stored as `""`). Both must be strings (`400` otherwise) and both may be left out.
+
+**Response:** the saved link, as in `GET` above.
+
+---
+
+### `DELETE /api/library/saved-links`
+
+Forget one of the signed-in account's saved links. Removing a link that isn't saved is not an error.
+
+**Query:** `?url=…` — the link in any form (`400` for a link that can't be saved).
+
+**Response:** `{ "url": "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M", "removed": true }`
+
+---
+
 ### `POST /api/library/reconcile`
 
 Fix library paths after files were moved or deleted outside Downtify, then rewrite the affected M3U files / Navidrome playlists when those are enabled. See [Fix library paths](features/library-catalog.md#fix-library-paths).
@@ -2035,11 +2085,40 @@ Admin. The library's size, growth and download outcomes over the last `days` (qu
       { "file": "slskd/user/Dummy/05 Roads.flac", "bytes": 34000000 }
     ]
   },
-  "disk": {
-    "total": 2000000000000,
-    "used": 1500000000000,
-    "free": 500000000000,
-    "days_left": 5769
+  "disk": { "total": 2000000000000, "used": 1500000000000, "free": 500000000000, "days_left": 5769 },
+  "forecast": {
+    "window_days": 84,
+    "history_days": 84,
+    "estimated_days": 20,
+    "rough": false,
+    "usual_per_day_bytes": 1150000000,
+    "recent_per_day_bytes": 2100000000,
+    "recent_days": 14,
+    "one_off": {
+      "bytes": 42000000000,
+      "watches": [{ "id": 12, "name": "Dummy Artist", "bytes": 42000000000, "songs": 3800 }]
+    },
+    "spikes": [{ "from": "2026-11-01", "to": "2026-11-07", "bytes": 21000000000 }],
+    "drivers": {
+      "watches": [{ "id": 3, "name": "Dummy Mix", "bytes": 9000000000, "songs": 900, "per_week_bytes": 750000000 }],
+      "more_watches": 0,
+      "more_watches_bytes": 0,
+      "other_bytes": 4000000000,
+      "other_per_week_bytes": 330000000
+    },
+    "still_to_come": {
+      "songs": 1200,
+      "bytes": 10200000000,
+      "queued": 200,
+      "watch_songs": 1000,
+      "average_bytes": 8500000,
+      "watches": [{ "id": 7, "name": "Dummy Playlist", "songs": 1000, "bytes": 8500000000 }]
+    },
+    "room_bytes": 489800000000,
+    "status": "ok",
+    "full": { "days": 425, "date": "2028-01-27", "beyond": false },
+    "soonest": { "days": 233, "date": "2027-07-19", "beyond": false },
+    "latest": { "days": 425, "date": "2028-01-27", "beyond": false }
   }
 }
 ```
@@ -2050,7 +2129,8 @@ Admin. The library's size, growth and download outcomes over the last `days` (qu
 - `growth.points` run from `days` ago to today (one a day up to 90 days, one a week beyond); a day before the first daily snapshot is `estimated` from the same file dates. `since` is the oldest snapshot used, `null` when none.
 - `downloads` counts every attempt that ended in the period, from the queue and Playlist Monitor alike; `since` is the oldest one still kept (400 days at most), `null` when none.
 - `duplicates.bytes` is what keeping only the largest file of each group would free; `examples` are the 50 groups that would free most. `kind` is `exact` (one name and size) or `likely` (same artist and title, lengths within 3 s).
-- `disk` is the volume of the downloads folder (`null` when unreadable); `days_left` is `null` while the library isn't growing.
+- `disk` is the volume of the downloads folder (`null` when unreadable); `days_left` is `forecast.full.days`, `null` while there is no date (or it is over ten years).
+- `forecast` always reads the last `window_days` (84), whatever `days` is. The library's daily growth, minus what watches downloaded on their first check (`one_off`), gives the `usual_per_day_bytes` (the median week) and `recent_per_day_bytes` (the last `recent_days`). `spikes` are weeks over three times the usual one and over 1 GB. `still_to_come` (queued songs, and songs watched playlists list but neither hold nor keep failing on, at `average_bytes` each) is taken off `free` into `room_bytes`. `full` is `room_bytes` at the usual pace, `soonest`/`latest` at the faster/slower of the two paces; each is `null` without a date, and `beyond` past ten years. `status` is `ok`, `not_growing`, `backlog_too_big` or `no_disk`. `drivers` splits the growth by watch (after its first check) and `other` (downloads by hand, minus deletions); `rough` is fewer than 14 days of history.
 
 ---
 
@@ -3180,7 +3260,7 @@ An artist watch's whole catalogue as of its last check: every release YouTube Mu
 }
 ```
 
-`state` is `complete` (every track in the library), `partly`, `missing` (wanted, not there yet), `skipped` (out before a "new releases only" watch started), `not_watched` (a type or kind the watch doesn't download), `off` (switched off) or `not_own` (a guest spot or a bootleg, never downloaded). `have` counts the tracks of the release's tracklist the library holds (the same artist and title, the same length, whoever downloaded them), `total` its tracks; both are what the watch recorded until a tracklist was read, by a check that downloads the release or by [`POST .../releases/inventory`](#post-apimonitorplaylistsplaylist_idreleasesinventory). `wanted` is whether the watch downloads the release (its switch); an album owned before the watch started can be `complete` and not `wanted`. `inventory` is the last "Check what I have" (`null` before one ran). `section` is `album`, `mixtape`, `ep`, `single` or `other`. `choice` is the user's switch: `on`, `off` or `""` (the watch's rules).
+`state` is `complete` (every track in the library), `partly`, `missing` (wanted, not there yet), `skipped` (out before a "new releases only" watch started), `not_watched` (a type or kind the watch doesn't download), `off` (switched off) or `not_own` (a guest spot or a bootleg, never downloaded). `have` counts the tracks of the release's tracklist the library holds (the same artist and title, the same length, whoever downloaded them, or the file the watch downloaded for that track while the library lists it), `total` its tracks; both are what the watch recorded until a tracklist was read, by a check that downloads the release or by [`POST .../releases/inventory`](#post-apimonitorplaylistsplaylist_idreleasesinventory). `wanted` is whether the watch downloads the release (its switch); an album owned before the watch started can be `complete` and not `wanted`. `inventory` is the last "Check what I have" (`null` before one ran). `section` is `album`, `mixtape`, `ep`, `single` or `other`. `choice` is the user's switch: `on`, `off` or `""` (the watch's rules).
 
 ---
 
@@ -3832,7 +3912,7 @@ User. Change your password: `{ "current_password": "…", "new_password": "…" 
 
 ### `GET /api/me/preferences` · `PUT /api/me/preferences`
 
-User. Your preferences (Settings → General): `theme` (`dark`/`light`/`system`), `locale`, `show_lyrics`, `play_videos` (show a song's [music video](features/music-videos.md) in Now playing), `search_albums`, `show_public_playlists` (other people's public playlists in your lists; on unless set to `false`, and the playlists you follow show either way). `PUT` merges what it's sent into them and answers the result; other keys are ignored. `search_albums: false` makes `GET /api/albums/search` answer `[]` for you, whatever the server's setting.
+User. Your preferences (Settings → General): `theme` (`dark`/`grey`/`light`/`system`), `locale`, `show_lyrics`, `play_videos` (show a song's [music video](features/music-videos.md) in Now playing), `search_albums`, `show_public_playlists` (other people's public playlists in your lists; on unless set to `false`, and the playlists you follow show either way). `PUT` merges what it's sent into them and answers the result; other keys are ignored. `search_albums: false` makes `GET /api/albums/search` answer `[]` for you, whatever the server's setting.
 
 ---
 

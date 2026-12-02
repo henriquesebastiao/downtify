@@ -61,7 +61,7 @@ Downtify garde lui-même le fichier envoyé connecté :
 Ce qui reste à votre charge :
 
 - **Exportez depuis une fenêtre privée, puis fermez-la.** Connectez-vous à YouTube dans une fenêtre privée, ouvrez `youtube.com/robots.txt` dans cet onglet, exportez les cookies, puis fermez la fenêtre. Un onglet que vous continuez d’utiliser fait tourner la session lui-même, et la copie de Downtify est déconnectée en quelques minutes. Évitez si possible d’utiliser le même compte dans une fenêtre normale en même temps.
-- **Envoyez un nouveau fichier quand l’écran indique *Déconnecté*.** Google peut toujours mettre fin à la session (changement de mot de passe, « se déconnecter de tous les appareils », contrôle de sécurité). Le journal le dit aussi : `YouTube cookies are signed out`.
+- **Envoyez un nouveau fichier quand l’écran indique *Déconnecté*.** Google peut toujours mettre fin à la session (changement de mot de passe, « se déconnecter de tous les appareils », contrôle de sécurité). Le journal le dit aussi : `YouTube cookies are signed out`, tout comme la [notification](notifications.md) **Cookies YouTube** (active par défaut dès qu’un canal est configuré).
 - Certaines régions exigent une vérification complète d’identité sur le compte Google avant que YouTube ne serve le moindre contenu soumis à une limite d’âge. Être connecté ne suffit pas toujours.
 
 ::: info Pourquoi il n’y a pas de bouton « Se connecter avec Google »

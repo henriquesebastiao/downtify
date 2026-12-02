@@ -61,7 +61,7 @@ Downtify mantiene la sesión del archivo subido por sí solo:
 Lo que sigue dependiendo de ti:
 
 - **Exporta desde una ventana privada y ciérrala.** Inicia sesión en YouTube en una ventana privada, abre `youtube.com/robots.txt` en esa pestaña, exporta las cookies y cierra la ventana. Una pestaña que sigues usando rota la sesión por su cuenta y la copia de Downtify queda fuera en minutos. Si puedes, no uses la misma cuenta en una ventana normal a la vez.
-- **Sube un archivo nuevo cuando la pantalla diga *Sesión cerrada*.** Google aún puede terminar la sesión (un cambio de contraseña, "cerrar sesión en todos los dispositivos", una revisión de seguridad). El log también lo dice: `YouTube cookies are signed out`.
+- **Sube un archivo nuevo cuando la pantalla diga *Sesión cerrada*.** Google aún puede terminar la sesión (un cambio de contraseña, "cerrar sesión en todos los dispositivos", una revisión de seguridad). El log también lo dice: `YouTube cookies are signed out`, y también la [notificación](notifications.md) **Cookies de YouTube** (activada por defecto en cuanto hay un canal configurado).
 - Algunas regiones exigen una verificación completa de identidad en la cuenta de Google antes de que YouTube sirva cualquier contenido con restricción de edad. Tener la sesión iniciada no siempre basta.
 
 ::: info Por qué no hay un botón "Iniciar sesión con Google"

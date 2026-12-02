@@ -211,6 +211,18 @@ Haz clic en el nombre de una vigilancia o en su botón **Editar**. El diálogo m
 
 Esto es útil para playlists «en vivo» que se reemplazan: abre la vigilancia para comprobar qué playlist sigue realmente, y pega la nueva si cambió.
 
+## Seguimientos que no se pueden leer
+
+Cada comprobación empieza leyendo las canciones de la playlist (o los lanzamientos del artista). Cuando eso falla — la playlist se borró o se hizo privada, el servicio cambió o no respondió —, el seguimiento no recibe canciones nuevas, y eso antes solo se veía en el log.
+
+Ahora, tras tres comprobaciones fallidas seguidas:
+
+- el seguimiento muestra una etiqueta roja **No se puede leer** en la página del Monitor (pasa el ratón por encima para ver el motivo, desde cuándo y el error), y su página dice por qué;
+- el filtro **No se puede leer** junto a **Todo** muestra solo esos seguimientos;
+- la [notificación](notifications.md) de **seguimientos** lo avisa una vez.
+
+El motivo es la mejor suposición a partir del error: _no encontrada — ¿borrada o hecha privada?_, _el servicio no respondió_ o _Spotify cambió su reproductor_. La primera comprobación que vuelve a leerlo quita la etiqueta, con un mensaje «funciona de nuevo» si se había enviado el aviso. Los contadores se guardan en `<data>/watch_reads.json`, así que sobreviven a un reinicio; borrar un seguimiento olvida su contador.
+
 ## Ordenación
 
 El control **Ordenar por** sobre la lista ordena la pestaña actual por:
@@ -248,6 +260,19 @@ El M3U de la playlist se reescribe **después de que termine cada canción**, as
 Las descargas manuales de playlists/álbumes y las importaciones por CSV se comportan igual. Consulta [Exportación M3U](m3u-export.md#when-it-is-written) para ver los detalles.
 
 Con [Guardar la portada de la playlist](playlist-cover-art.md) activado, la portada se obtiene una vez por barrido que tiene canciones por descargar — antes de la primera, para que la carpeta se parezca a la playlist mientras se llena. Un barrido que no encuentra nada nuevo no vuelve a obtenerla.
+
+## Cuando se renombra una playlist en su servicio
+
+Renombra una playlist vigilada en Spotify, YouTube Music o Deezer y la siguiente comprobación también la renombra en Downtify. El nombre llega junto con las canciones, así que no cuesta ninguna petición extra.
+
+- La vigilancia, la playlist de la Biblioteca y su M3U toman el nuevo nombre. La portada se mueve con el M3U, y las canciones ocultas, la compartición y los favoritos se conservan.
+- **Los archivos de audio se quedan donde están.** Las canciones ya descargadas siguen en la carpeta del nombre antiguo, y el nuevo M3U apunta a ellas allí, así que no se vuelve a descargar nada. Las canciones nuevas van a la carpeta del nuevo nombre.
+- **Navidrome lo sigue.** La playlist propia de Downtify en Navidrome conserva su id y recibe el nuevo nombre, así que los reproductores que la fijaron la siguen teniendo. Con la importación de M3U activada, se quita la importación que Navidrome hizo del M3U antiguo y el M3U renombrado se importa en el escaneo siguiente.
+
+El nombre antiguo se mantiene en dos casos, y el registro dice por qué:
+
+- Le diste a la playlist un nombre propio con **Renombrar** en la Biblioteca. Ese nombre es tuyo, y el nuevo nombre de la fuente no lo sobrescribe.
+- Otra playlist ya tiene el nuevo nombre. Las dos nunca se fusionan.
 
 ## Qué pasa con las canciones que salen de una playlist
 
