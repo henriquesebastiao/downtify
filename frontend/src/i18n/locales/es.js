@@ -1519,6 +1519,12 @@ export default {
     save: 'Guardar',
     saved: 'Vigilancia actualizada',
     retargeted: 'Ahora vigilando {name}',
+    filterCantRead: 'No se puede leer',
+    cantRead: 'No se puede leer',
+    cantReadLine:
+      '{reason}. Las últimas {count} comprobaciones fallaron, así que este seguimiento no recibe canciones nuevas hasta que se pueda volver a leer.',
+    cantReadTitle:
+      '{reason}. {count} comprobaciones seguidas fallaron (la primera {when}); el seguimiento no recibe canciones nuevas hasta que se pueda leer. Error: {error}',
   },
   artistReleases: {
     title: 'Lanzamientos',
@@ -2694,6 +2700,8 @@ export default {
       'yt-dlp: descargas de YouTube fallando o funcionando de nuevo, actualizado, nueva versión disponible',
     event_youtube_cookies:
       'Cookies de YouTube sin sesión, o se pide iniciar sesión',
+    event_watch_failing:
+      'Un seguimiento no se puede leer, o vuelve a funcionar',
     event_disk_space: 'Disco casi lleno: descargas pausadas o reanudadas',
     event_spotify: 'Spotify cambió su reproductor: arreglado solo, o roto',
   },

@@ -56,6 +56,7 @@ from downtify import (
     storage_quota_routes,
     trash_routes,
     wanted_routes,
+    watch_reads,
     ytdlp_health,
     ytdlp_routes,
 )
@@ -1023,6 +1024,9 @@ def build_app() -> FastAPI:
 
     # Lives alongside settings.json in the /data volume so an uploaded
     # cookies.txt survives container updates.
+    # Watches whose playlist or artist keeps failing to read
+    # (downtify/watch_reads.py), kept across restarts.
+    watch_reads.configure(DATABASE_DIR / watch_reads.FILE_NAME)
     # Spotify query codes learnt from its player after it changed them
     # (downtify/spotify_hashes.py), kept across restarts.
     spotify_hashes.configure(DATABASE_DIR / spotify_hashes.FILE_NAME)

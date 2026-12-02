@@ -1385,6 +1385,12 @@ export default {
     wantedSearch: 'Search artists or releases',
     wantedAllTypes: 'All types',
     filterPaused: 'Paused',
+    filterCantRead: "Can't read",
+    cantRead: "Can't read",
+    cantReadLine:
+      '{reason}. The last {count} checks failed, so this watch gets no new songs until it can be read again.',
+    cantReadTitle:
+      '{reason}. {count} checks in a row failed (first {when}); the watch gets no new songs until it can be read. Error: {error}',
     sortAdded: 'Date added',
     sortName: 'Name',
     sortChecked: 'Last checked',
@@ -2605,6 +2611,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube downloads failing or working again, updated, update out',
     event_youtube_cookies: 'YouTube cookies signed out, or a sign-in wanted',
+    event_watch_failing: "A watch can't be read, or works again",
     event_disk_space: 'Disk almost full: downloads paused or resumed',
     event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     test: 'Test',

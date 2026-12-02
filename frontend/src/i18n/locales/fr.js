@@ -1537,6 +1537,12 @@ export default {
     save: 'Enregistrer',
     saved: 'Surveillance mise à jour',
     retargeted: 'Surveillance de {name}',
+    filterCantRead: 'Illisible',
+    cantRead: 'Illisible',
+    cantReadLine:
+      '{reason}. Les {count} dernières vérifications ont échoué, donc ce suivi ne reçoit plus de nouveaux morceaux tant qu’il ne peut pas être relu.',
+    cantReadTitle:
+      '{reason}. {count} vérifications d’affilée ont échoué (la première {when}) ; le suivi ne reçoit plus de nouveaux morceaux tant qu’il ne peut pas être lu. Erreur : {error}',
   },
   artistReleases: {
     title: 'Sorties',
@@ -2718,6 +2724,7 @@ export default {
     event_ytdlp:
       'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
     event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',
+    event_watch_failing: 'Un suivi est illisible, ou fonctionne à nouveau',
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',

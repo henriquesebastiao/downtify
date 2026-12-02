@@ -1506,6 +1506,12 @@ export default {
     save: 'Salvar',
     saved: 'Monitoramento atualizado',
     retargeted: 'Agora monitorando {name}',
+    filterCantRead: 'Não dá para ler',
+    cantRead: 'Não dá para ler',
+    cantReadLine:
+      '{reason}. As últimas {count} verificações falharam, então este monitoramento não recebe músicas novas até poder ser lido de novo.',
+    cantReadTitle:
+      '{reason}. {count} verificações seguidas falharam (a primeira {when}); o monitoramento não recebe músicas novas até poder ser lido. Erro: {error}',
   },
   artistReleases: {
     title: 'Lançamentos',
@@ -2673,6 +2679,8 @@ export default {
     event_ytdlp:
       'yt-dlp: downloads do YouTube falhando ou funcionando de novo, atualizado, nova versão disponível',
     event_youtube_cookies: 'Cookies do YouTube sem sessão, ou login pedido',
+    event_watch_failing:
+      'Um monitoramento não pode ser lido, ou voltou a funcionar',
     event_disk_space: 'Disco quase cheio: downloads pausados ou retomados',
     event_spotify: 'O Spotify mudou o player: consertado sozinho, ou quebrado',
   },

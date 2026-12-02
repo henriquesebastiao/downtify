@@ -1493,6 +1493,12 @@ export default {
     save: '저장',
     saved: '모니터링 설정이 업데이트되었습니다',
     retargeted: '이제 {name}을(를) 모니터링합니다',
+    filterCantRead: '읽을 수 없음',
+    cantRead: '읽을 수 없음',
+    cantReadLine:
+      '{reason}. 최근 {count}번의 확인이 실패하여, 이 감시 항목은 다시 읽을 수 있을 때까지 새 곡을 받지 않습니다.',
+    cantReadTitle:
+      '{reason}. 연속 {count}번 확인 실패(처음 {when}). 이 감시 항목은 읽을 수 있을 때까지 새 곡을 받지 않습니다. 오류: {error}',
   },
   artistReleases: {
     title: '발매작',
@@ -2646,6 +2652,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
     event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',
+    event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },

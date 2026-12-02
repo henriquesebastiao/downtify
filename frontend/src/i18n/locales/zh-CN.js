@@ -1384,6 +1384,12 @@ export default {
     save: '保存',
     saved: '监控已更新',
     retargeted: '现正监控 {name}',
+    filterCantRead: '无法读取',
+    cantRead: '无法读取',
+    cantReadLine:
+      '{reason}。最近 {count} 次检查都失败了，因此在能够重新读取之前，此关注项不会获得新歌曲。',
+    cantReadTitle:
+      '{reason}。连续 {count} 次检查失败（首次在 {when}）；在能够读取之前，此关注项不会获得新歌曲。错误：{error}',
   },
   artistReleases: {
     title: '作品',
@@ -2496,6 +2502,7 @@ export default {
     event_slskd_outage: 'slskd 断开 Soulseek：下载已暂停或已恢复',
     event_ytdlp: 'yt-dlp：YouTube 下载失败或恢复、已更新、有新版本',
     event_youtube_cookies: 'YouTube Cookie 登录失效，或需要登录',
+    event_watch_failing: '关注项无法读取，或已恢复',
     event_disk_space: '磁盘快满了：下载已暂停或已恢复',
     event_spotify: 'Spotify 更改了播放器：已自动修复，或已失效',
   },
