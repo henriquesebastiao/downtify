@@ -57,7 +57,7 @@ def _check(db, pl, downloader, budget=None) -> int:
                 downloader,
                 _broadcast,
                 asyncio.get_running_loop(),
-                settings={'generate_m3u': False, 'parallel_downloads': 1},
+                settings={'generate_m3u': False, 'max_parallel_downloads': 1},
             )
         finally:
             monitor._check_budget.reset(token)

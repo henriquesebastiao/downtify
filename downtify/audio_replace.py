@@ -395,7 +395,6 @@ def _replace_from(
         copy_tags(target, staged)
         if getattr(downloader, 'write_replaygain', False):
             replaygain_mod.tag_file(staged)
-        os.replace(str(staged), str(target))
         move_into_place(staged, target)
         staged = None
     finally:

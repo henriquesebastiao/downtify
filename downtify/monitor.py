@@ -1206,11 +1206,8 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
     # statistics keep that apart from what it adds over time.
     initial = playlist.last_checked is None
     try:
-        source_name, tracks = await asyncio.to_thread(
+        source_name, tracks = await _read_watch(
             fetch_playlist_named, playlist.source, playlist.spotify_id
-        
-        tracks = await _read_watch(
-            fetch_playlist_tracks, playlist.source, playlist.spotify_id
         )
     except _ReadWhileLimited:
         return _limited_note(playlist)
@@ -1421,7 +1418,12 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         {str(t.get('song_id')) for t in tracks if t.get('song_id')},
     )
 
-    if downloaded > 0 or linked_from_library > 0 or cover_changed or renamed_from is not None:
+    if (
+        downloaded > 0
+        or linked_from_library > 0
+        or cover_changed
+        or renamed_from is not None
+    ):
         known_tracks = await asyncio.to_thread(
             db.get_track_filenames, playlist.id
         )

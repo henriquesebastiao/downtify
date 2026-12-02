@@ -166,7 +166,9 @@ def test_page_without_the_player_script_is_broken():
 
 
 def _answer(payload):
-    return SimpleNamespace(json=lambda: payload, raise_for_status=lambda: None)
+    return SimpleNamespace(
+        status_code=200, json=lambda: payload, raise_for_status=lambda: None
+    )
 
 
 @pytest.fixture
