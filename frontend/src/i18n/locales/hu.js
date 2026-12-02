@@ -1007,6 +1007,52 @@ export default {
       temporary: 'Ideiglenes fájlok',
       other: 'Egyéb',
     },
+    forecast: {
+      title: 'Mikor telik meg a lemez',
+      hint: 'Az elmúlt {weeks} hét növekedéséből számolva, függetlenül a fent választott időszaktól.',
+      fullIn: 'Megtelik nagyjából {span}',
+      beyond: 'Több mint tíz évig nem telik meg',
+      notGrowing: 'A lemez nem telik',
+      notGrowingHint:
+        'A könyvtár mostanában nem a szokásos ütemben nőtt, így nincs megadható dátum.',
+      backlogTooBig: 'Ami még letöltésre vár, nem fér el',
+      backlogTooBigHint:
+        'Még kb. {size} vár letöltésre, a lemezen pedig {free} szabad.',
+      around: '{date} körül, most {free} szabad hellyel.',
+      range:
+        '{soonest}, ha az elmúlt két hét üteme marad, és {latest} között a lassabb ütemmel.',
+      tenYears: 'több mint tíz év múlva',
+      rough: {
+        one: 'Eddig csak {count} napnyi előzmény van, ez tehát durva becslés.',
+        other:
+          'Eddig csak {count} napnyi előzmény van, ez tehát durva becslés.',
+      },
+      span: {
+        day: { one: '{count} nap múlva', other: '{count} nap múlva' },
+        week: { one: '{count} hét múlva', other: '{count} hét múlva' },
+        month: { one: '{count} hónap múlva', other: '{count} hónap múlva' },
+        year: { one: '{count} év múlva', other: '{count} év múlva' },
+      },
+      usualPace: 'Szokásos ütem',
+      recentPace: { one: 'Utolsó nap', other: 'Utolsó {count} nap' },
+      stillTitle: 'Még letöltendő',
+      stillHint:
+        '{songs} szám, kb. {size} számonként {each} mellett, először a szabad helyből vonódik le.',
+      queue: 'Várakozik a sorban',
+      leftOutTitle: 'Kihagyva a szokásos ütemből',
+      leftOutHint:
+        'Egyszeri kiugrások, amelyek miatt úgy tűnne, hogy a lemez sokkal hamarabb megtelik, mint valójában.',
+      firstCheck: '{name}: első letöltés',
+      busyWeek: 'Sűrű hét, {from} – {to}',
+      driversTitle: 'Mitől nő',
+      driversHint:
+        'Amit az egyes figyelések az első letöltésük után hozzáadtak, heti átlagban az elmúlt {weeks} hétben.',
+      moreWatches: {
+        one: 'További {count} figyelés',
+        other: 'További {count} figyelés',
+      },
+      otherGrowth: 'Minden más (kézi letöltések, mínusz törlések)',
+    },
   },
   album: {
     kicker: 'Album',

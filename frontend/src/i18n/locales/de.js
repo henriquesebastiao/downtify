@@ -1030,6 +1030,51 @@ export default {
       temporary: 'Temporäre Dateien',
       other: 'Sonstiges',
     },
+    forecast: {
+      title: 'Wann die Festplatte voll ist',
+      hint: 'Berechnet aus dem Wachstum der letzten {weeks} Wochen, egal welcher Zeitraum oben gewählt ist.',
+      fullIn: 'Voll in etwa {span}',
+      beyond: 'Mehr als zehn Jahre nicht voll',
+      notGrowing: 'Die Festplatte füllt sich nicht',
+      notGrowingHint:
+        'Die Bibliothek ist zuletzt nicht im üblichen Tempo gewachsen, daher gibt es kein Datum.',
+      backlogTooBig: 'Was noch herunterzuladen ist, passt nicht',
+      backlogTooBigHint:
+        'Etwa {size} sind noch herunterzuladen, und auf der Festplatte sind {free} frei.',
+      around: 'Um den {date}, mit jetzt {free} frei.',
+      range:
+        'Zwischen {soonest}, wenn das Tempo der letzten zwei Wochen anhält, und {latest} beim langsameren Tempo.',
+      tenYears: 'mehr als zehn Jahren',
+      rough: {
+        one: 'Erst {count} Tag Verlauf, daher ist das eine grobe Schätzung.',
+        other: 'Erst {count} Tage Verlauf, daher ist das eine grobe Schätzung.',
+      },
+      span: {
+        day: { one: '{count} Tag', other: '{count} Tagen' },
+        week: { one: '{count} Woche', other: '{count} Wochen' },
+        month: { one: '{count} Monat', other: '{count} Monaten' },
+        year: { one: '{count} Jahr', other: '{count} Jahren' },
+      },
+      usualPace: 'Übliches Tempo',
+      recentPace: { one: 'Letzter Tag', other: 'Letzte {count} Tage' },
+      stillTitle: 'Noch herunterzuladen',
+      stillHint:
+        '{songs} Titel, etwa {size} bei {each} pro Titel, werden zuerst vom freien Speicher abgezogen.',
+      queue: 'In der Warteschlange',
+      leftOutTitle: 'Aus dem üblichen Tempo herausgenommen',
+      leftOutHint:
+        'Einmalige Schübe, durch die es so aussähe, als würde die Festplatte viel früher voll.',
+      firstCheck: '{name}: erster Download',
+      busyWeek: 'Volle Woche, {from} – {to}',
+      driversTitle: 'Was sie wachsen lässt',
+      driversHint:
+        'Was jede Beobachtung nach ihrem ersten Download hinzugefügt hat, als Wochendurchschnitt der letzten {weeks} Wochen.',
+      moreWatches: {
+        one: '{count} weitere Beobachtung',
+        other: '{count} weitere Beobachtungen',
+      },
+      otherGrowth: 'Alles andere (manuelle Downloads, abzüglich Löschungen)',
+    },
   },
   album: {
     kicker: 'Album',

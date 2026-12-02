@@ -1015,6 +1015,52 @@ export default {
       temporary: 'Archivos temporales',
       other: 'Otros',
     },
+    forecast: {
+      title: 'Cuándo se llena el disco',
+      hint: 'Calculado con el crecimiento de las últimas {weeks} semanas, sea cual sea el periodo elegido arriba.',
+      fullIn: 'Lleno en unos {span}',
+      beyond: 'No se llena en más de diez años',
+      notGrowing: 'El disco no se está llenando',
+      notGrowingHint:
+        'La biblioteca no ha crecido a su ritmo habitual últimamente, así que no hay fecha que dar.',
+      backlogTooBig: 'Lo que queda por descargar no cabe',
+      backlogTooBigHint:
+        'Quedan unos {size} por descargar, y el disco tiene {free} libres.',
+      around: 'Hacia el {date}, con {free} libres ahora.',
+      range:
+        'Entre {soonest} si se mantiene el ritmo de las dos últimas semanas y {latest} al ritmo más lento.',
+      tenYears: 'más de diez años',
+      rough: {
+        one: 'Solo hay {count} día de historial por ahora, así que es una estimación aproximada.',
+        other:
+          'Solo hay {count} días de historial por ahora, así que es una estimación aproximada.',
+      },
+      span: {
+        day: { one: '{count} día', other: '{count} días' },
+        week: { one: '{count} semana', other: '{count} semanas' },
+        month: { one: '{count} mes', other: '{count} meses' },
+        year: { one: '{count} año', other: '{count} años' },
+      },
+      usualPace: 'Ritmo habitual',
+      recentPace: { one: 'Último día', other: 'Últimos {count} días' },
+      stillTitle: 'Pendiente de descargar',
+      stillHint:
+        '{songs} canciones, unos {size} a {each} por canción, se restan primero del espacio libre.',
+      queue: 'Esperando en la cola',
+      leftOutTitle: 'Fuera del ritmo habitual',
+      leftOutHint:
+        'Picos puntuales que harían parecer que el disco se llena mucho antes de lo que lo hará.',
+      firstCheck: '{name}: primera descarga',
+      busyWeek: 'Semana intensa, {from} – {to}',
+      driversTitle: 'Qué lo hace crecer',
+      driversHint:
+        'Lo que añadió cada seguimiento después de su primera descarga, como media semanal de las últimas {weeks} semanas.',
+      moreWatches: {
+        one: '{count} seguimiento más',
+        other: '{count} seguimientos más',
+      },
+      otherGrowth: 'Todo lo demás (descargas a mano, menos lo borrado)',
+    },
   },
   album: {
     kicker: 'Álbum',
