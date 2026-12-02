@@ -557,6 +557,7 @@ export default {
       transfer_failed: 'Übertragungen fehlgeschlagen',
       tag_mismatch: 'Falscher Song in der Datei',
       unknown: 'Unbekannt',
+      offline: 'slskd war nicht mit dem Soulseek-Netzwerk verbunden',
     },
     fix: {
       not_configured:
@@ -582,6 +583,8 @@ export default {
       tag_mismatch:
         'Die Tags der geladenen Datei nannten einen anderen Song, daher wurde sie beiseitegelegt und im slskd-Ordner behalten.',
       unknown: 'Ohne Grund erfasst.',
+      offline:
+        'slskd lief, war aber nicht beim Soulseek-Netzwerk angemeldet (der Soulseek-Server war ausgefallen oder slskd wurde getrennt). slskd verbindet sich von selbst neu; nach einer Reihe solcher Fälle pausieren die Downloads (Einstellungen → Audioquellen).',
     },
   },
   queue: {
@@ -672,6 +675,22 @@ export default {
       'Ein CSV-Export aus Soundiiz, TuneMyMusic, Exportify und ähnlichen Diensten.',
     importButton: 'CSV-Datei auswählen',
     importFailed: 'Diese CSV-Datei konnte nicht importiert werden.',
+    bySourceSwitch: 'Jede Quelle anzeigen',
+    bySourceSwitchHint:
+      'Was jede Audioquelle zu diesen Titeln gemeldet hat, in der Reihenfolge der Versuche.',
+    bySourceTitle: 'Fehlgeschlagen, nach Quelle',
+    bySourceHint:
+      'Jeder Titel zählt einmal für jede Quelle, die versucht wurde. Scheitert eine Quelle bei fast jedem Titel, liegt es an der Quelle, nicht an den Titeln.',
+    bySourceSongs: { one: '{count} Titel', other: '{count} Titel' },
+    sourcesTried: 'Versuchte Quellen',
+    sourceNothing: 'Nichts gefunden',
+    sourceNothingBecause: 'Nichts Brauchbares gefunden',
+    sourceSkipped: 'Datei in einem zu meidenden Format gefunden',
+    sourceFailed: 'Download fehlgeschlagen',
+    sourceRejected: 'Heruntergeladen, passte aber nicht zur Veröffentlichung',
+    sourceNotRecorded: 'Nicht erfasst',
+    sourceNotRecordedHint:
+      'Fehlgeschlagen, bevor diese Version Details je Quelle speicherte, oder bevor eine Quelle versucht wurde.',
   },
   library: {
     title: 'Bibliothek',
@@ -1697,6 +1716,8 @@ export default {
     noSongs: 'Keine Titel dieser Überwachung auf dem Datenträger',
     noSongsHint:
       'Sie erscheinen hier, sobald eine Prüfung sie herunterlädt oder in deiner Bibliothek findet.',
+    nextTry: 'nächster Versuch {when}',
+    nextTryNextCheck: 'wird bei der nächsten Prüfung erneut versucht',
   },
   origin: {
     menu: 'Woher er kommt',
@@ -2299,6 +2320,9 @@ export default {
     experimentalHint:
       'Die mobilen Apps befinden sich noch in Entwicklung. Die Android-App wurde noch nicht veröffentlicht; Kopplung und Streaming können sich zwischen Downtify-Versionen noch ändern.',
     themeGrey: 'Grau',
+    slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
+    slskdOutagePauseHint:
+      'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',
   },
   shortcuts: {
     title: 'Tastenkürzel',
@@ -2635,6 +2659,7 @@ export default {
     event_watch_done: 'Downloads von Beobachtungen',
     event_spotify_companion:
       'Spotify-Begleiter: abgemeldet, anderes Konto, still oder zurück',
+    event_youtube_cookies: 'YouTube-Cookies: abgemeldet oder wieder angemeldet',
     test: 'Test',
     testHint:
       'Sendet jetzt eine Nachricht mit dem, was oben eingetragen ist, gespeichert oder nicht.',
@@ -2647,6 +2672,8 @@ export default {
     save: 'Benachrichtigungen speichern',
     saved: 'Benachrichtigungen gespeichert',
     unsaved: 'Ungespeicherte Änderungen',
+    event_slskd_outage:
+      'slskd nicht bei Soulseek: Downloads pausiert oder fortgesetzt',
   },
   port: {
     label: 'Port',

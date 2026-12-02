@@ -511,6 +511,7 @@ export default {
       transfer_failed: '傳輸失敗',
       tag_mismatch: '檔案裡是別的歌',
       unknown: '未知',
+      offline: 'slskd 未連上 Soulseek 網路',
     },
     fix: {
       not_configured: '在「設定 → 音訊來源」中填寫伺服器網址和 API 金鑰。',
@@ -531,6 +532,8 @@ export default {
       tag_mismatch:
         '下載檔案的標籤指向另一首歌，因此被擱置並保留在 slskd 資料夾中。',
       unknown: '記錄時沒有原因。',
+      offline:
+        'slskd 正在執行，但沒有登入 Soulseek 網路（Soulseek 伺服器停擺，或 slskd 中斷了連線）。slskd 會自動重新連線；連續發生多次後下載會暫停（設定 → 音訊來源）。',
     },
   },
   queue: {
@@ -604,6 +607,21 @@ export default {
     importHint: '從 Soundiiz、TuneMyMusic、Exportify 等服務匯出的 CSV。',
     importButton: '選擇 CSV 檔案',
     importFailed: '無法匯入這個 CSV 檔案。',
+    bySourceSwitch: '顯示每個來源',
+    bySourceSwitchHint: '每個音訊來源對這些歌曲的結果，依嘗試順序排列。',
+    bySourceTitle: '依來源統計失敗',
+    bySourceHint:
+      '每首歌曲在它嘗試過的每個來源下各計一次。如果某個來源幾乎每首都失敗，問題出在該來源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已嘗試的來源',
+    sourceNothing: '什麼也沒找到',
+    sourceNothingBecause: '沒找到可用的',
+    sourceSkipped: '找到的檔案格式應避免',
+    sourceFailed: '下載失敗',
+    sourceRejected: '已下載，但與發行版本不符',
+    sourceNotRecorded: '未記錄',
+    sourceNotRecordedHint:
+      '在此版本開始依來源記錄詳情之前就已失敗，或尚未嘗試任何來源。',
   },
   library: {
     title: '媒體庫',
@@ -1553,6 +1571,8 @@ export default {
     },
     noSongs: '磁碟上沒有來自此監看項目的歌曲',
     noSongsHint: '檢查時下載歌曲或在媒體庫中找到歌曲後，就會顯示在這裡。',
+    nextTry: '下次嘗試 {when}',
+    nextTryNextCheck: '下次檢查時重試',
   },
   origin: {
     menu: '歌曲來源',
@@ -2119,6 +2139,9 @@ export default {
     experimentalHint:
       '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Downtify 版本間仍可能變更。',
     themeGrey: '灰色',
+    slskdOutagePause: 'slskd 無法使用時暫停下載',
+    slskdOutagePauseHint:
+      '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
   },
   shortcuts: {
     title: '鍵盤快速鍵',
@@ -2439,6 +2462,7 @@ export default {
     event_watch_done: '追蹤項目下載',
     event_spotify_companion:
       'Spotify 夥伴擴充功能：登出、其他帳號、長時間無消息或已恢復',
+    event_youtube_cookies: 'YouTube Cookie：已登出或已重新登入',
     test: '測試',
     testHint: '立即用上方填寫的內容傳送一則訊息，不論是否已儲存。',
     sendTest: '傳送測試',
@@ -2450,6 +2474,7 @@ export default {
     save: '儲存通知設定',
     saved: '通知設定已儲存',
     unsaved: '有未儲存的變更',
+    event_slskd_outage: 'slskd 與 Soulseek 斷線：下載已暫停或已恢復',
   },
   port: {
     label: '連接埠',

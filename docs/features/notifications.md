@@ -26,12 +26,16 @@ For each task you pick the moments you want to hear about: **Started**, **Progre
 | Songs downloaded | A song finished downloading (off by default: a big playlist sends a lot). |
 | New releases found | An artist watch found releases it did not have, with their names. |
 | Watch downloads | A watch's automatic check downloaded new songs. |
+| slskd off Soulseek | The queue was [paused because slskd could not search](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network), and again when slskd is back and the queue resumed. On by default, also for channels saved before it existed. |
+| YouTube cookies: signed out or signed in again | The [YouTube cookies](youtube-cookies.md#keeping-them-working) were signed out, found by the keep-alive check or by a download, so you can upload new ones before downloads fail. A second message says when they are signed in again without a new upload. |
+
+Downtify turns new events on for new channels only: a channel saved before an event existed keeps the choices it was saved with, so tick the new event there yourself.
 
 A burst of the same event is grouped: Downtify waits 30 seconds and sends one message such as "12 downloads failed" with the first ten songs listed, not twelve messages.
 
 ### Progress without the spam
 
-On Discord each running task gets **one message that is edited in place**: the progress bar moves, the step changes, and when the task ends the same message shows the result. A separate short message then says it finished or failed, because Discord does not notify anyone about an edit. **Progress updates** sets how often that message may change (30 seconds to 15 minutes, default 1 minute).
+On Discord each running task gets **one message that is edited in place**: the progress bar moves and the step changes. When the task ends, that message is replaced by the result, sent as a new message because Discord does not notify anyone about an edit, so each task leaves one message in the channel. With **Finished** or **Failed** turned off, the running message is edited to show the result instead. **Progress updates** sets how often the running message may change (30 seconds to 15 minutes, default 1 minute).
 
 ntfy, Gotify and webhooks cannot edit what they sent, so they get a progress line only at each quarter (25%, 50%, 75%) instead.
 
