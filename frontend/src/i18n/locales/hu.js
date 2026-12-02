@@ -2264,6 +2264,7 @@ export default {
     experimental: 'Kísérleti',
     experimentalHint:
       'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+    themeGrey: 'Szürke',
     slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
     slskdOutagePauseHint:
       'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',

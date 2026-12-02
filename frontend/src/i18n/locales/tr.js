@@ -2247,6 +2247,7 @@ export default {
     experimental: 'Deneysel',
     experimentalHint:
       'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+    themeGrey: 'Gri',
     slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
     slskdOutagePauseHint:
       'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',

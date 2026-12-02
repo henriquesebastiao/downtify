@@ -2283,6 +2283,7 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Las apps para móvil todavía se están construyendo. La app de Android aún no tiene ninguna versión publicada, y la forma de vincular y reproducir puede cambiar entre versiones de Downtify.',
+    themeGrey: 'Gris',
     slskdOutagePause: 'Pausar las descargas cuando slskd no funciona',
     slskdOutagePauseHint:
       'Tras esta cantidad de canciones seguidas que slskd no pudo buscar (desconectado o fuera de la red Soulseek), la cola se pausa en lugar de bajarlas de YouTube, y se avisa a los canales de notificación. Se reanuda sola cuando slskd vuelve. 0 lo desactiva.',

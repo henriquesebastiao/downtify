@@ -2244,6 +2244,7 @@ export default {
     experimental: '실험적 기능',
     experimentalHint:
       '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Downtify 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
+    themeGrey: '회색',
     slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
     slskdOutagePauseHint:
       'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
