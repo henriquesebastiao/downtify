@@ -25,3 +25,11 @@ export function isYouTubePlaylistURL(str) {
   if (id.startsWith('OLAK5uy_')) return false
   return !(id.startsWith('RD') && !id.startsWith('RDCLAK5uy_'))
 }
+
+// A Deezer playlist link, e.g. https://www.deezer.com/playlist/1728093421,
+// with or without `www.` or a two-letter locale segment
+// (`deezer.com/fr/playlist/...`) - what a Charts playlist tile carries.
+// Same rule as the backend's deezer.parse_deezer_url.
+export function isDeezerPlaylistURL(str) {
+  return /deezer\.com\/(?:[a-z]{2}\/)?playlist\/\d+/i.test(str || '')
+}
