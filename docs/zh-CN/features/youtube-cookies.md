@@ -61,7 +61,7 @@ Downtify 会自动让上传的文件保持登录：
 仍需要你做的：
 
 - **在无痕窗口中导出并关闭窗口。** 在无痕窗口中登录 YouTube，在同一标签页打开 `youtube.com/robots.txt`，导出 Cookie，然后关闭窗口。继续使用的标签页会自行轮换会话，Downtify 手里的副本几分钟内就会退出登录。如果可以，不要同时在普通窗口里使用同一个账号。
-- **页面显示*已退出登录*时上传新文件。** Google 仍可能结束会话（修改密码、"退出所有设备"、安全审查）。日志也会提示：`YouTube cookies are signed out`。
+- **页面显示*已退出登录*时上传新文件。** Google 仍可能结束会话（修改密码、"退出所有设备"、安全审查）。日志也会提示：`YouTube cookies are signed out`，**YouTube Cookie** [通知](notifications.md)也会提示（设置好渠道后默认开启）。
 - 部分地区要求 Google 账号先完成完整的身份验证，YouTube 才会提供任何年龄限制内容。仅仅登录并不总是足够。
 
 ::: info 为什么没有"使用 Google 登录"按钮

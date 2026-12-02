@@ -2280,6 +2280,44 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Os apps para celular ainda estão em construção. O app Android ainda não tem uma versão publicada, e a forma de parear e transmitir pode mudar entre versões do Downtify.',
+    slskdOutagePause: 'Pausar os downloads quando o slskd cair',
+    slskdOutagePauseHint:
+      'Depois dessa quantidade de músicas seguidas que o slskd não conseguiu buscar (offline, ou desconectado da rede Soulseek), a fila pausa em vez de baixá-las do YouTube, e os canais de notificação são avisados. Ela volta sozinha quando o slskd voltar. 0 desativa.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'O programa que baixa do YouTube. O YouTube muda com frequência, e aí um yt-dlp antigo falha em todos os downloads até ser atualizado.',
+    ytdlpRunning: 'Em uso: {version}',
+    ytdlpFromImage: 'embutido',
+    ytdlpFromUpdate: 'atualizado',
+    ytdlpLatest: 'Mais recente: {version}',
+    ytdlpChecked: 'verificado {when}',
+    ytdlpAuto: 'Atualizar o yt-dlp sozinho',
+    ytdlpAutoHint:
+      'Uma vez por dia o Downtify procura um yt-dlp mais novo, baixa do PyPI, confere com o checksum publicado e testa num vídeo do YouTube. Só uma versão aprovada é usada; a anterior é mantida.',
+    ytdlpAutoRestart: 'Reiniciar quando estiver tranquilo',
+    ytdlpAutoRestartHint:
+      'Um yt-dlp novo é carregado quando o Downtify inicia. Com isso ligado, o Downtify reinicia sozinho quando nada estiver baixando ou rodando.',
+    ytdlpCheck: 'Verificar agora',
+    ytdlpChecking: 'Verificando…',
+    ytdlpDownloading: 'Baixando…',
+    ytdlpTesting: 'Testando…',
+    ytdlpRestart: 'Reiniciar agora',
+    ytdlpRestarting: 'Reiniciando o Downtify…',
+    ytdlpPending:
+      'O yt-dlp {version} está pronto e é carregado no próximo reinício.',
+    ytdlpPendingImage:
+      'O yt-dlp embutido volta a ser carregado no próximo reinício.',
+    ytdlpUsePrevious: 'Voltar para {version}',
+    ytdlpUseImage: 'Usar a versão embutida',
+    ytdlpUseImageConfirm:
+      'Voltar ao yt-dlp que veio com o Downtify? A atualização automática também é desligada.',
+    ytdlpUpdateOut:
+      'Saiu o yt-dlp {version}. Ligue a atualização automática para usá-lo antes da próxima versão do Downtify.',
+    ytdlpFailing:
+      'Os downloads do YouTube continuam falhando ({count} seguidos). Último erro: {error}',
+    ytdlpBootError: 'O yt-dlp atualizado não carregou: {error}',
+    ytdlpNotify:
+      'Configurações > Notificações pode avisar quando os downloads do YouTube continuam falhando, quando o yt-dlp é atualizado e quando os cookies perdem a sessão.',
     themeGrey: 'Cinza',
     slskdOutagePause: 'Pausar os downloads quando o slskd cair',
     slskdOutagePauseHint:
@@ -2628,6 +2666,9 @@ export default {
     unsaved: 'Alterações não salvas',
     event_slskd_outage:
       'slskd fora do Soulseek: downloads pausados ou retomados',
+    event_ytdlp:
+      'yt-dlp: downloads do YouTube falhando ou funcionando de novo, atualizado, nova versão disponível',
+    event_youtube_cookies: 'Cookies do YouTube sem sessão, ou login pedido',
   },
   port: {
     label: 'Porta',
