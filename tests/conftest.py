@@ -7,7 +7,12 @@ import psycopg
 import pytest
 import requests
 
-from downtify import cookie_refresh, library_name_index, playlist_names, slskd_provider
+from downtify import (
+    cookie_refresh,
+    library_name_index,
+    playlist_names,
+    slskd_provider,
+)
 from downtify import downloader as downloader_mod
 from downtify.db.core import Database
 from downtify.db.migrations.runner import run_migrations
