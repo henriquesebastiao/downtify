@@ -18,7 +18,11 @@ from urllib.parse import urlsplit
 import httpx
 from loguru import logger
 
-from . import spotify_companion, spotify_hashes
+from . import (
+    playlist_names,
+    spotify_companion,
+    spotify_hashes,
+)
 from .album_artist import album_artist_fields
 from .file_naming import file_name_key
 from .telemetry import json_log_blob, redact_sensitive_mapping
@@ -1159,21 +1163,30 @@ def tracks_from_graphql_items(items: Any) -> list[dict[str, Any]]:
 def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
     # A personal mix, with the Spotify companion on: your version, from
     # the companion, never the signed-out one (issue #489).
+    # The playlist's current name is noted too (see playlist_names): a
+    # watch's check notices a rename from it without asking again.
     personal = spotify_companion.personal_playlist(playlist_id)
     if personal is not None:
+        playlist_names.remember('spotify', playlist_id, personal[0])
         return personal[1]
     payload = _fetch_embed_json('playlist', playlist_id)
     entity = _entity_from(payload)
+    _note_playlist_cover(playlist_id, entity)
+    embed_name = entity.get('name') or entity.get('title')
     token = _token_from_embed_payload(payload)
     if token:
         try:
-            _, tracks = _graphql_all_tracks(playlist_id, token)
+            graphql_name, tracks = _graphql_all_tracks(playlist_id, token)
+            playlist_names.remember(
+                'spotify', playlist_id, graphql_name or embed_name
+            )
             return _with_embed_previews(tracks, entity)
         except Exception:
             logger.opt(exception=True).warning(
                 'GraphQL pagination failed for {}; using embed data (limited)',
                 playlist_id,
             )
+    playlist_names.remember('spotify', playlist_id, embed_name)
     return _parse_playlist_tracks(entity)
 
 
@@ -1187,6 +1200,7 @@ def playlist_info_and_tracks(
     payload = _fetch_embed_json('playlist', playlist_id)
     entity = _entity_from(payload)
     embed_name = entity.get('name') or entity.get('title') or playlist_id
+    _note_playlist_cover(playlist_id, entity)
     token = _token_from_embed_payload(payload)
     if token:
         try:
@@ -1223,6 +1237,34 @@ def playlist_cover_url_from_id(playlist_id: str) -> str:
     payload = _fetch_embed_json('playlist', playlist_id)
     entity = _entity_from(payload)
     return _cover_url(entity)
+
+
+#: The cover each playlist's embed page showed when its songs were last
+#: read (playlist id -> (when, address)): a Playlist Monitor check then
+#: sees a changed picture without asking Spotify for the page twice.
+_seen_playlist_covers: dict[str, tuple[float, str]] = {}
+_SEEN_COVER_SECONDS = 10 * 60
+
+
+def _note_playlist_cover(playlist_id: str, entity: dict[str, Any]) -> None:
+    try:
+        url = _cover_url(entity)
+    except Exception:
+        return
+    if url:
+        _seen_playlist_covers[playlist_id] = (time.monotonic(), url)
+
+
+def seen_playlist_cover(playlist_id: str) -> str:
+    """The cover the playlist's embed page showed when its songs were
+    read in the last few minutes, else ``''`` (then ask
+    :func:`playlist_cover_url_from_id`). Read once: it is forgotten
+    here."""
+
+    hit = _seen_playlist_covers.pop(playlist_id, None)
+    if hit is None or time.monotonic() - hit[0] > _SEEN_COVER_SECONDS:
+        return ''
+    return hit[1]
 
 
 def _id_from_uri(uri: str) -> str:

@@ -28,6 +28,7 @@ from .playlist_identity import made_by_downtify, playlist_key
 from .track_index import normalize_spotify_track_id
 from .track_tag_match import (
     snapshot_spotify_metadata,
+    song_duration_seconds,
     spotify_aligns_with_file_tags,
     spotify_file_tag_mismatch_label,
 )
@@ -433,7 +434,7 @@ def _effective_navidrome_settings(settings: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-class NavidromeClient:
+class NavidromeClient:  # noqa: PLR0904
     """Minimal Subsonic client for Navidrome playlist and library operations."""
 
     def __init__(self, cfg: dict[str, Any]):
@@ -591,9 +592,7 @@ class NavidromeClient:
         if not primary and not fallback:
             return None
 
-        target_duration = int(song.get('duration') or 0)
-        if target_duration > 1000:
-            target_duration //= 1000
+        target_duration = song_duration_seconds(song)
 
         for query in primary:
             batch = self._search3_songs(
@@ -932,6 +931,13 @@ class NavidromeClient:
             name, song_ids, playlist_id=playlist_id
         )
 
+    def rename_playlist(self, playlist_id: str, name: str) -> None:
+        """Give a playlist a new name; its id and songs stay."""
+
+        self._request(
+            'updatePlaylist', {'playlistId': playlist_id, 'name': name}
+        )
+
     def update_playlist_meta(
         self,
         playlist_id: str,
@@ -947,6 +953,70 @@ class NavidromeClient:
                 'public': str(public).lower(),
             },
         )
+
+    def _set_playlist_image(self, playlist_id: str, image: bytes) -> bool:
+        """Give a playlist its own picture, in place of the mosaic
+        Navidrome makes from its songs' covers (Navidrome's own API,
+        ``POST /api/playlist/{id}/image``). Signs in with the login that
+        owns Downtify's playlists. ``False`` when that fails, e.g. on a
+        Navidrome too old to take playlist pictures."""
+
+        try:
+            login = httpx.post(
+                f'{self.base_url}/auth/login',
+                json={'username': self.username, 'password': self.password},
+                timeout=self.timeout,
+                follow_redirects=True,
+            )
+            login.raise_for_status()
+            token = str((login.json() or {}).get('token') or '')
+            if not token:
+                return False
+            resp = httpx.post(
+                f'{self.base_url}/api/playlist/{playlist_id}/image',
+                headers={'x-nd-authorization': f'Bearer {token}'},
+                files={'image': ('cover.jpg', image, 'image/jpeg')},
+                timeout=self.timeout,
+                follow_redirects=True,
+            )
+            resp.raise_for_status()
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.info(
+                'navidrome: playlist picture not uploaded id={} err={}',
+                playlist_id,
+                exc,
+            )
+            return False
+        return True
+
+
+#: The picture last given to each of Downtify's Navidrome playlists
+#: (playlist id -> SHA-256 of the image), so a sync uploads it only when
+#: it is new or changed. Empty after a restart: the next sync of each
+#: playlist uploads its picture once.
+_playlist_pictures: dict[str, str] = {}
+
+
+def _give_playlist_picture(
+    client: NavidromeClient, playlist_id: str, cover: Optional[Path]
+) -> None:
+    """Upload *cover* (the picture saved beside the playlist's M3U) to
+    Downtify's Navidrome playlist *playlist_id* when it changed."""
+
+    if cover is None or not playlist_id:
+        return
+    try:
+        image = cover.read_bytes()
+    except OSError:
+        return
+    if not image:
+        return
+    digest = hashlib.sha256(image).hexdigest()
+    if _playlist_pictures.get(playlist_id) == digest:
+        return
+    if client._set_playlist_image(playlist_id, image):
+        _playlist_pictures[playlist_id] = digest
+        logger.info('navidrome: playlist picture set id={}', playlist_id)
 
 
 def played_and_starred(
@@ -1325,6 +1395,79 @@ def remove_own_playlist_copies(client: NavidromeClient, name: str) -> int:
     return removed
 
 
+def follow_playlist_rename(
+    old_name: str,
+    new_name: str,
+    settings: dict[str, Any],
+    *,
+    old_m3u: str = '',
+) -> dict[str, int]:
+    """Carry a playlist renamed on its source over to Navidrome.
+
+    Downtify's own copy (made through the API) keeps its id and gets
+    the new name, so players that pinned it keep it. An import of the
+    old M3U (*old_m3u*, relative to the downloads folder) is deleted:
+    the M3U now has the new name, which Navidrome imports on its next
+    scan, and an import whose file is gone stays in Navidrome forever.
+    ``{renamed, removed}`` counts; zeros when Navidrome is off or away.
+    """
+
+    done = {'renamed': 0, 'removed': 0}
+    cfg = _effective_navidrome_settings(settings)
+    if not cfg.get('enabled'):
+        return done
+    client = NavidromeClient(cfg)
+    if not client.configured() or not client.ping():
+        return done
+    want = playlist_key(old_name)
+    try:
+        own = client.list_playlists()
+    except Exception as exc:
+        logger.info('navidrome: could not list playlists err={}', exc)
+        own = []
+    for playlist in own:
+        if (
+            playlist_key(str(playlist.get('name') or '')) != want
+            or not made_by_downtify(playlist)
+            or str(playlist.get('owner') or '') != client.username
+        ):
+            continue
+        try:
+            client.rename_playlist(str(playlist.get('id') or ''), new_name)
+            done['renamed'] += 1
+        except Exception as exc:
+            logger.info(
+                'navidrome: could not rename playlist id={} err={}',
+                playlist.get('id'),
+                exc,
+            )
+    tail = '/' + str(old_m3u or '').strip().replace('\\', '/').lstrip('/')
+    if tail == '/':
+        return done
+    imported = client.native_playlists()
+    for playlist in imported or []:
+        path = str(playlist.get('path') or '').replace('\\', '/')
+        if not path.endswith(tail) or (
+            playlist_key(str(playlist.get('name') or '')) != want
+        ):
+            continue
+        try:
+            client.delete_playlist(str(playlist.get('id') or ''), admin=True)
+            done['removed'] += 1
+        except Exception as exc:
+            logger.info(
+                'navidrome: could not remove import {} err={}', path, exc
+            )
+    logger.info(
+        'navidrome: {!r} is now {!r} ({} renamed, {} old import removed)',
+        old_name,
+        new_name,
+        done['renamed'],
+        done['removed'],
+    )
+    return done
+
+
 def remove_navidrome_playlist_by_name(
     playlist_name: str,
     settings: dict[str, Any],
@@ -1367,12 +1510,18 @@ def sync_playlist_to_navidrome(  # noqa: PLR0914
     comment: str = 'Synced from Spotify via Downtify',
     trigger_scan: Optional[bool] = None,
     delete_tag_mismatches: Optional[TagMismatchDeleteContext] = None,
+    cover: Optional[Path] = None,
 ) -> Optional[PlaylistSyncResult]:
     """Match *songs* in Navidrome and create/replace a server playlist.
 
     *trigger_scan*: when ``None``, use ``scan_after_download`` from settings
     (typical after new downloads). Pass ``False`` after deletes or path fixes
     when files were removed, not added.
+
+    *cover*: the picture saved beside the playlist's M3U, given to the
+    playlist Downtify makes so Navidrome doesn't show a mosaic of its
+    songs' covers instead (one Navidrome imports from the M3U finds the
+    picture by itself).
     """
     cfg = _effective_navidrome_settings(settings)
     if not cfg.get('enabled'):
@@ -1522,6 +1671,7 @@ def sync_playlist_to_navidrome(  # noqa: PLR0914
             comment=comment,
             public=bool(cfg.get('public_playlist')),
         )
+        _give_playlist_picture(client, playlist_id, cover)
     except Exception as exc:
         logger.info(
             'navidrome: playlist create failed name={!r} matched={}/{} err={}',

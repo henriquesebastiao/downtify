@@ -185,6 +185,19 @@ export default {
     add: 'Adicionar playlist aos favoritos',
     remove: 'Remover playlist dos favoritos',
   },
+  savedLinks: {
+    title: 'Links salvos',
+    hint: 'Playlists e álbuns que você salvou pelo link. Eles abrem ao vivo: as músicas da sua biblioteca tocam dela, o resto é transmitido. Nada é baixado.',
+    save: 'Salvar',
+    saved: 'Salvo',
+    saveHint:
+      'Mantenha esta página em Biblioteca → Playlists para ouvir depois. Nada é baixado.',
+    unsaveHint: 'Remover dos seus links salvos',
+    added: '“{name}” salvo na sua biblioteca',
+    removed: '“{name}” removido dos seus links salvos',
+    open: 'Abrir biblioteca',
+    remove: 'Remover',
+  },
   normalization: {
     level: 'Nível de volume',
     levelNormal: 'Normal',
@@ -653,6 +666,22 @@ export default {
       'Um CSV exportado do Soundiiz, TuneMyMusic, Exportify e similares.',
     importButton: 'Escolher arquivo CSV',
     importFailed: 'Não foi possível importar esse CSV.',
+    bySourceSwitch: 'Mostrar cada fonte',
+    bySourceSwitchHint:
+      'O que cada fonte de áudio disse sobre essas músicas, na ordem em que foram tentadas.',
+    bySourceTitle: 'Falhas, por fonte',
+    bySourceHint:
+      'Cada música conta uma vez para cada fonte que tentou. Uma fonte que falha em quase todas as músicas indica um problema na fonte, não nas músicas.',
+    bySourceSongs: { one: '{count} música', other: '{count} músicas' },
+    sourcesTried: 'Fontes tentadas',
+    sourceNothing: 'Não encontrou nada',
+    sourceNothingBecause: 'Não encontrou nada utilizável',
+    sourceSkipped: 'Encontrou um arquivo num formato a evitar',
+    sourceFailed: 'O download falhou',
+    sourceRejected: 'Baixada, mas não batia com o lançamento',
+    sourceNotRecorded: 'Não registrado',
+    sourceNotRecordedHint:
+      'Falhou antes de esta versão guardar detalhes por fonte, ou antes de qualquer fonte ser tentada.',
   },
   library: {
     title: 'Biblioteca',
@@ -1661,6 +1690,8 @@ export default {
     noSongs: 'Nenhuma música deste monitoramento no disco',
     noSongsHint:
       'Elas aparecem aqui quando uma verificação as baixa ou as encontra na sua biblioteca.',
+    nextTry: 'próxima tentativa {when}',
+    nextTryNextCheck: 'tentada de novo na próxima verificação',
   },
   origin: {
     menu: 'De onde veio',
@@ -2287,6 +2318,10 @@ export default {
     ytdlpBootError: 'O yt-dlp atualizado não carregou: {error}',
     ytdlpNotify:
       'Configurações > Notificações pode avisar quando os downloads do YouTube continuam falhando, quando o yt-dlp é atualizado e quando os cookies perdem a sessão.',
+    themeGrey: 'Cinza',
+    slskdOutagePause: 'Pausar os downloads quando o slskd cair',
+    slskdOutagePauseHint:
+      'Depois dessa quantidade de músicas seguidas que o slskd não conseguiu buscar (offline, ou desconectado da rede Soulseek), a fila pausa em vez de baixá-las do YouTube, e os canais de notificação são avisados. Ela volta sozinha quando o slskd voltar. 0 desativa.',
   },
   shortcuts: {
     title: 'Atalhos de teclado',
@@ -2615,6 +2650,8 @@ export default {
     event_watch_done: 'Downloads dos monitoramentos',
     event_spotify_companion:
       'Companheiro do Spotify: desconectado, outra conta, em silêncio ou de volta',
+    event_youtube_cookies:
+      'Cookies do YouTube: desconectados ou conectados de novo',
     test: 'Teste',
     testHint:
       'Envia uma mensagem agora com o que está preenchido acima, salvo ou não.',

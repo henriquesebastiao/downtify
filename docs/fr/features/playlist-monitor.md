@@ -249,6 +249,19 @@ Les téléchargements manuels de playlists/albums et les imports CSV se comporte
 
 Avec [Enregistrer la pochette de la playlist](playlist-cover-art.md) activé, la pochette est récupérée une fois par passage qui a des morceaux à télécharger — avant le premier d’entre eux, pour que le dossier ressemble à la playlist pendant qu’il se remplit. Un passage qui ne trouve rien de nouveau ne la récupère pas de nouveau.
 
+## Quand une playlist est renommée sur son service
+
+Renommez une playlist surveillée sur Spotify, YouTube Music ou Deezer et la vérification suivante la renomme aussi dans Downtify. Le nom arrive avec les titres : cela ne coûte aucune requête de plus.
+
+- La surveillance, la playlist de la Bibliothèque et son M3U prennent le nouveau nom. La pochette suit le M3U, et les titres masqués, le partage et les favoris sont conservés.
+- **Les fichiers audio restent où ils sont.** Les titres déjà téléchargés gardent leur place dans le dossier de l’ancien nom, et le nouveau M3U pointe vers eux à cet endroit : rien n’est retéléchargé. Les nouveaux titres vont dans le dossier du nouveau nom.
+- **Navidrome suit.** La playlist de Downtify dans Navidrome garde son id et prend le nouveau nom, si bien que les lecteurs qui l’ont épinglée l’ont toujours. Avec l’import M3U activé, l’import de l’ancien M3U par Navidrome est supprimé et le M3U renommé est importé au scan suivant.
+
+L’ancien nom reste dans deux cas, et le journal en donne la raison :
+
+- Vous avez donné à la playlist un nom à vous avec **Renommer** dans la Bibliothèque. Ce nom vous appartient, et le nouveau nom de la source ne l’écrase pas.
+- Une autre playlist porte déjà le nouveau nom. Les deux ne sont jamais fusionnées.
+
 ## Ce qui arrive aux morceaux qui quittent une playlist
 
 Les playlists « vivantes » (le *Top 50* de Spotify, *Découvertes de la semaine*, classements éditoriaux) changent chaque semaine. Downtify traite une surveillance comme une **source de nouvelle musique**, jamais comme quelque chose qui gouverne ce que vous gardez :
