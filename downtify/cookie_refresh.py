@@ -122,15 +122,29 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+#: Where the notification sends the user for new cookies.
+_UPLOAD_HINT = (
+    'Upload a fresh cookies.txt in Settings > Audio sources > YouTube cookies.'
+)
+
+
 def _set_health(store: CookiesStore, **changes: Any) -> None:
+    """Update the health; log and notify when the session is signed
+    out, and when it is signed in again without a new upload (an upload
+    resets the state to unknown)."""
+
     previous = store.health.get('state')
     store.health = {**store.health, **changes}
     state = store.health.get('state')
     if state == 'signed_out' and previous != 'signed_out':
+        reason = store.health.get('message') or 'session refused'
         logger.warning(
             'YouTube cookies are signed out: {}. Upload a fresh '
             'cookies.txt in Settings > YouTube cookies.',
-            store.health.get('message') or 'session refused',
+            reason,
+        )
+        notifications.emit(
+            'youtube_cookies', 'Signed out', f'{reason}. {_UPLOAD_HINT}'
         )
         notifications.emit(
             'youtube_cookies',

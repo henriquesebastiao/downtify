@@ -178,6 +178,19 @@ export default {
     add: '재생목록을 즐겨찾기에 추가',
     remove: '재생목록을 즐겨찾기에서 제거',
   },
+  savedLinks: {
+    title: '저장한 링크',
+    hint: '링크에서 저장한 재생목록과 앨범입니다. 항상 최신 상태로 열립니다. 라이브러리에 있는 곡은 라이브러리에서 재생되고 나머지는 스트리밍됩니다. 아무것도 다운로드하지 않습니다.',
+    save: '저장',
+    saved: '저장됨',
+    saveHint:
+      '나중에 스트리밍할 수 있도록 이 페이지를 라이브러리 → 재생목록에 보관합니다. 아무것도 다운로드하지 않습니다.',
+    unsaveHint: '저장한 링크에서 제거',
+    added: '“{name}”을(를) 라이브러리에 저장했습니다',
+    removed: '저장한 링크에서 “{name}”을(를) 제거했습니다',
+    open: '라이브러리 열기',
+    remove: '제거',
+  },
   normalization: {
     level: '재생 음량',
     levelNormal: '보통',
@@ -646,6 +659,22 @@ export default {
     importHint: 'Soundiiz, TuneMyMusic, Exportify 등에서 내보낸 CSV 파일.',
     importButton: 'CSV 파일 선택',
     importFailed: '해당 CSV 파일을 가져올 수 없습니다.',
+    bySourceSwitch: '소스별로 보기',
+    bySourceSwitchHint:
+      '각 오디오 소스가 이 곡들에 대해 알려 준 내용을 시도한 순서대로 보여 줍니다.',
+    bySourceTitle: '소스별 실패',
+    bySourceHint:
+      '각 곡은 시도한 소스마다 한 번씩 셉니다. 거의 모든 곡에서 실패하는 소스가 있다면 곡이 아니라 그 소스에 문제가 있는 것입니다.',
+    bySourceSongs: { one: '{count}곡', other: '{count}곡' },
+    sourcesTried: '시도한 소스',
+    sourceNothing: '찾은 것 없음',
+    sourceNothingBecause: '쓸 만한 것을 찾지 못함',
+    sourceSkipped: '피해야 할 형식의 파일을 찾음',
+    sourceFailed: '다운로드 실패',
+    sourceRejected: '다운로드했지만 릴리스와 일치하지 않음',
+    sourceNotRecorded: '기록 없음',
+    sourceNotRecordedHint:
+      '이 버전이 소스별 정보를 기록하기 전에, 또는 어떤 소스도 시도하기 전에 실패했습니다.',
   },
   library: {
     title: '라이브러리',
@@ -1639,6 +1668,8 @@ export default {
     noSongs: '디스크에 이 모니터링의 곡이 없습니다',
     noSongsHint:
       '확인 과정에서 곡을 다운로드하거나 라이브러리에서 찾으면 여기에 표시됩니다.',
+    nextTry: '다음 시도 {when}',
+    nextTryNextCheck: '다음 확인 때 다시 시도',
   },
   origin: {
     menu: '출처 보기',
@@ -2263,6 +2294,10 @@ export default {
     ytdlpBootError: '업데이트된 yt-dlp를 불러오지 못했습니다: {error}',
     ytdlpNotify:
       '설정 > 알림에서 YouTube 다운로드가 계속 실패할 때, yt-dlp가 업데이트될 때, 쿠키가 로그아웃될 때 알림을 받을 수 있습니다.',
+    themeGrey: '회색',
+    slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
+    slskdOutagePauseHint:
+      'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
   },
   shortcuts: {
     title: '키보드 단축키',
@@ -2589,6 +2624,7 @@ export default {
     event_watch_done: '감시 항목 다운로드',
     event_spotify_companion:
       'Spotify 동반 확장: 로그아웃, 다른 계정, 연락 없음 또는 복귀',
+    event_youtube_cookies: 'YouTube 쿠키: 로그아웃 또는 다시 로그인',
     test: '테스트',
     testHint:
       '위에 입력된 내용으로 지금 메시지 하나를 보냅니다. 저장 여부와 상관없습니다.',

@@ -165,6 +165,19 @@ export default {
     add: '將播放清單加入最愛',
     remove: '將播放清單從最愛移除',
   },
+  savedLinks: {
+    title: '已儲存的連結',
+    hint: '你從連結儲存的播放清單和專輯。開啟時永遠是最新內容：媒體庫中已有的歌曲從媒體庫播放，其餘以串流播放。不會下載任何內容。',
+    save: '儲存',
+    saved: '已儲存',
+    saveHint:
+      '將此頁面保留在「媒體庫 → 播放清單」中，以便稍後串流收聽。不會下載任何內容。',
+    unsaveHint: '從已儲存的連結中移除',
+    added: '已將「{name}」儲存到媒體庫',
+    removed: '已從已儲存的連結中移除「{name}」',
+    open: '開啟媒體庫',
+    remove: '移除',
+  },
   normalization: {
     level: '播放音量等級',
     levelNormal: '標準',
@@ -607,6 +620,21 @@ export default {
     importHint: '從 Soundiiz、TuneMyMusic、Exportify 等服務匯出的 CSV。',
     importButton: '選擇 CSV 檔案',
     importFailed: '無法匯入這個 CSV 檔案。',
+    bySourceSwitch: '顯示每個來源',
+    bySourceSwitchHint: '每個音訊來源對這些歌曲的結果，依嘗試順序排列。',
+    bySourceTitle: '依來源統計失敗',
+    bySourceHint:
+      '每首歌曲在它嘗試過的每個來源下各計一次。如果某個來源幾乎每首都失敗，問題出在該來源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已嘗試的來源',
+    sourceNothing: '什麼也沒找到',
+    sourceNothingBecause: '沒找到可用的',
+    sourceSkipped: '找到的檔案格式應避免',
+    sourceFailed: '下載失敗',
+    sourceRejected: '已下載，但與發行版本不符',
+    sourceNotRecorded: '未記錄',
+    sourceNotRecordedHint:
+      '在此版本開始依來源記錄詳情之前就已失敗，或尚未嘗試任何來源。',
   },
   library: {
     title: '媒體庫',
@@ -1556,6 +1584,8 @@ export default {
     },
     noSongs: '磁碟上沒有來自此監看項目的歌曲',
     noSongsHint: '檢查時下載歌曲或在媒體庫中找到歌曲後，就會顯示在這裡。',
+    nextTry: '下次嘗試 {when}',
+    nextTryNextCheck: '下次檢查時重試',
   },
   origin: {
     menu: '歌曲來源',
@@ -2157,6 +2187,10 @@ export default {
     ytdlpBootError: '更新後的 yt-dlp 無法載入：{error}',
     ytdlpNotify:
       '設定 > 通知可以在 YouTube 下載持續失敗、yt-dlp 更新以及 Cookie 登入失效時通知你。',
+    themeGrey: '灰色',
+    slskdOutagePause: 'slskd 無法使用時暫停下載',
+    slskdOutagePauseHint:
+      '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
   },
   shortcuts: {
     title: '鍵盤快速鍵',
@@ -2477,6 +2511,7 @@ export default {
     event_watch_done: '追蹤項目下載',
     event_spotify_companion:
       'Spotify 夥伴擴充功能：登出、其他帳號、長時間無消息或已恢復',
+    event_youtube_cookies: 'YouTube Cookie：已登出或已重新登入',
     test: '測試',
     testHint: '立即用上方填寫的內容傳送一則訊息，不論是否已儲存。',
     sendTest: '傳送測試',
