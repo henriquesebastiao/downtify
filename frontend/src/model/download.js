@@ -1,7 +1,11 @@
 // Download queue: mirrors the backend's jobs (`GET /api/queue`) and the
 // progress events it pushes over the WebSocket.
 import { reactive, ref } from 'vue'
-import { isYouTubePlaylistURL, normalizeSpotifyURL } from '/src/model/url'
+import {
+  isDeezerPlaylistURL,
+  isYouTubePlaylistURL,
+  normalizeSpotifyURL,
+} from '/src/model/url'
 
 import API from '/src/model/api'
 import { useSettingsManager } from '/src/model/settings'
@@ -305,7 +309,8 @@ syncQueueFromServer().catch(() => {})
 function isPlaylistLink(url) {
   return (
     normalizeSpotifyURL(url).includes('://open.spotify.com/playlist/') ||
-    isYouTubePlaylistURL(url)
+    isYouTubePlaylistURL(url) ||
+    isDeezerPlaylistURL(url)
   )
 }
 
