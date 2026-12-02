@@ -607,6 +607,21 @@ export default {
     importHint: '從 Soundiiz、TuneMyMusic、Exportify 等服務匯出的 CSV。',
     importButton: '選擇 CSV 檔案',
     importFailed: '無法匯入這個 CSV 檔案。',
+    bySourceSwitch: '顯示每個來源',
+    bySourceSwitchHint: '每個音訊來源對這些歌曲的結果，依嘗試順序排列。',
+    bySourceTitle: '依來源統計失敗',
+    bySourceHint:
+      '每首歌曲在它嘗試過的每個來源下各計一次。如果某個來源幾乎每首都失敗，問題出在該來源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已嘗試的來源',
+    sourceNothing: '什麼也沒找到',
+    sourceNothingBecause: '沒找到可用的',
+    sourceSkipped: '找到的檔案格式應避免',
+    sourceFailed: '下載失敗',
+    sourceRejected: '已下載，但與發行版本不符',
+    sourceNotRecorded: '未記錄',
+    sourceNotRecordedHint:
+      '在此版本開始依來源記錄詳情之前就已失敗，或尚未嘗試任何來源。',
   },
   library: {
     title: '媒體庫',

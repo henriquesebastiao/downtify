@@ -653,6 +653,22 @@ export default {
       'CSV export a Soundiiz, TuneMyMusic, Exportify vagy hasonló szolgáltatásból.',
     importButton: 'CSV fájl kiválasztása',
     importFailed: 'Nem sikerült importálni a CSV-t.',
+    bySourceSwitch: 'Minden forrás mutatása',
+    bySourceSwitchHint:
+      'Mit mondott az egyes hangforrások ezekről a számokról, a próbálkozás sorrendjében.',
+    bySourceTitle: 'Sikertelenek, forrásonként',
+    bySourceHint:
+      'Minden szám egyszer számít minden kipróbált forrásnál. Ha egy forrás szinte minden számnál hibázik, a forrással van a gond, nem a számokkal.',
+    bySourceSongs: { one: '{count} szám', other: '{count} szám' },
+    sourcesTried: 'Kipróbált források',
+    sourceNothing: 'Nem talált semmit',
+    sourceNothingBecause: 'Nem talált használhatót',
+    sourceSkipped: 'Kerülendő formátumú fájlt talált',
+    sourceFailed: 'A letöltés sikertelen',
+    sourceRejected: 'Letöltve, de nem egyezett a kiadással',
+    sourceNotRecorded: 'Nincs rögzítve',
+    sourceNotRecordedHint:
+      'Azelőtt hiúsult meg, hogy ez a verzió forrásonkénti részleteket tárolt volna, vagy mielőtt bármely forrást kipróbált.',
   },
   library: {
     title: 'Könyvtár',

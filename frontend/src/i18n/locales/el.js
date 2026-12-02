@@ -663,6 +663,22 @@ export default {
       'Εξαγωγή CSV από Soundiiz, TuneMyMusic, Exportify και παρόμοια.',
     importButton: 'Επιλογή αρχείου CSV',
     importFailed: 'Δεν ήταν δυνατή η εισαγωγή του CSV.',
+    bySourceSwitch: 'Εμφάνιση κάθε πηγής',
+    bySourceSwitchHint:
+      'Τι απάντησε κάθε πηγή ήχου για αυτά τα κομμάτια, με τη σειρά που δοκιμάστηκαν.',
+    bySourceTitle: 'Αποτυχίες, ανά πηγή',
+    bySourceHint:
+      'Κάθε κομμάτι μετράει μία φορά για κάθε πηγή που δοκιμάστηκε. Μια πηγή που αποτυγχάνει σχεδόν για κάθε κομμάτι δείχνει πρόβλημα στην πηγή, όχι στα κομμάτια.',
+    bySourceSongs: { one: '{count} κομμάτι', other: '{count} κομμάτια' },
+    sourcesTried: 'Πηγές που δοκιμάστηκαν',
+    sourceNothing: 'Δεν βρέθηκε τίποτα',
+    sourceNothingBecause: 'Δεν βρέθηκε τίποτα χρήσιμο',
+    sourceSkipped: 'Βρέθηκε αρχείο σε μορφή προς αποφυγή',
+    sourceFailed: 'Η λήψη απέτυχε',
+    sourceRejected: 'Κατέβηκε, αλλά δεν ταίριαζε με την κυκλοφορία',
+    sourceNotRecorded: 'Δεν καταγράφηκε',
+    sourceNotRecordedHint:
+      'Απέτυχε πριν αυτή η έκδοση κρατά λεπτομέρειες ανά πηγή, ή πριν δοκιμαστεί κάποια πηγή.',
   },
   library: {
     title: 'Βιβλιοθήκη',

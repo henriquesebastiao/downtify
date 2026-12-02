@@ -649,6 +649,22 @@ export default {
       'Soundiiz, TuneMyMusic, Exportify ve benzerlerinden bir CSV dışa aktarımı.',
     importButton: 'CSV dosyası seç',
     importFailed: 'Bu CSV içe aktarılamadı.',
+    bySourceSwitch: 'Her kaynağı göster',
+    bySourceSwitchHint:
+      'Her ses kaynağının bu parçalar için söyledikleri, denenme sırasıyla.',
+    bySourceTitle: 'Kaynağa göre başarısızlar',
+    bySourceHint:
+      'Her parça, denediği her kaynak için bir kez sayılır. Neredeyse her parçada başarısız olan bir kaynak, sorunun parçalarda değil kaynakta olduğunu gösterir.',
+    bySourceSongs: { one: '{count} parça', other: '{count} parça' },
+    sourcesTried: 'Denenen kaynaklar',
+    sourceNothing: 'Hiçbir şey bulamadı',
+    sourceNothingBecause: 'İşe yarar bir şey bulamadı',
+    sourceSkipped: 'Kaçınılacak bir biçimde dosya buldu',
+    sourceFailed: 'İndirme başarısız oldu',
+    sourceRejected: 'İndirildi ama yayınla eşleşmedi',
+    sourceNotRecorded: 'Kaydedilmedi',
+    sourceNotRecordedHint:
+      'Bu sürüm kaynak başına ayrıntı tutmaya başlamadan önce ya da hiçbir kaynak denenmeden başarısız oldu.',
   },
   library: {
     title: 'Kitaplık',

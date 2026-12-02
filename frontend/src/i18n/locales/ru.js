@@ -724,6 +724,27 @@ export default {
       'CSV-выгрузка из Soundiiz, TuneMyMusic, Exportify и подобных сервисов.',
     importButton: 'Выбрать CSV-файл',
     importFailed: 'Не удалось импортировать этот CSV-файл.',
+    bySourceSwitch: 'Показать каждый источник',
+    bySourceSwitchHint:
+      'Что ответил каждый источник звука по этим песням, в порядке попыток.',
+    bySourceTitle: 'Неудачные, по источникам',
+    bySourceHint:
+      'Каждая песня учитывается один раз для каждого опробованного источника. Если источник не справляется почти со всеми песнями, проблема в источнике, а не в песнях.',
+    bySourceSongs: {
+      one: '{count} песня',
+      few: '{count} песни',
+      many: '{count} песен',
+      other: '{count} песен',
+    },
+    sourcesTried: 'Опробованные источники',
+    sourceNothing: 'Ничего не найдено',
+    sourceNothingBecause: 'Ничего подходящего не найдено',
+    sourceSkipped: 'Найден файл в нежелательном формате',
+    sourceFailed: 'Загрузка не удалась',
+    sourceRejected: 'Загружено, но не совпало с релизом',
+    sourceNotRecorded: 'Не записано',
+    sourceNotRecordedHint:
+      'Сбой произошёл до того, как эта версия стала хранить данные по источникам, или до попытки какого-либо источника.',
   },
   library: {
     title: 'Библиотека',

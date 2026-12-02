@@ -646,6 +646,22 @@ export default {
     importHint: 'Soundiiz, TuneMyMusic, Exportify 등에서 내보낸 CSV 파일.',
     importButton: 'CSV 파일 선택',
     importFailed: '해당 CSV 파일을 가져올 수 없습니다.',
+    bySourceSwitch: '소스별로 보기',
+    bySourceSwitchHint:
+      '각 오디오 소스가 이 곡들에 대해 알려 준 내용을 시도한 순서대로 보여 줍니다.',
+    bySourceTitle: '소스별 실패',
+    bySourceHint:
+      '각 곡은 시도한 소스마다 한 번씩 셉니다. 거의 모든 곡에서 실패하는 소스가 있다면 곡이 아니라 그 소스에 문제가 있는 것입니다.',
+    bySourceSongs: { one: '{count}곡', other: '{count}곡' },
+    sourcesTried: '시도한 소스',
+    sourceNothing: '찾은 것 없음',
+    sourceNothingBecause: '쓸 만한 것을 찾지 못함',
+    sourceSkipped: '피해야 할 형식의 파일을 찾음',
+    sourceFailed: '다운로드 실패',
+    sourceRejected: '다운로드했지만 릴리스와 일치하지 않음',
+    sourceNotRecorded: '기록 없음',
+    sourceNotRecordedHint:
+      '이 버전이 소스별 정보를 기록하기 전에, 또는 어떤 소스도 시도하기 전에 실패했습니다.',
   },
   library: {
     title: '라이브러리',

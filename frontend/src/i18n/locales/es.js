@@ -656,6 +656,22 @@ export default {
       'Un CSV exportado de Soundiiz, TuneMyMusic, Exportify y similares.',
     importButton: 'Elegir archivo CSV',
     importFailed: 'No se pudo importar ese CSV.',
+    bySourceSwitch: 'Mostrar cada fuente',
+    bySourceSwitchHint:
+      'Lo que dijo cada fuente de audio sobre estas canciones, en el orden en que se probaron.',
+    bySourceTitle: 'Fallidas, por fuente',
+    bySourceHint:
+      'Cada canción cuenta una vez por cada fuente que probó. Si una fuente falla en casi todas las canciones, el problema es la fuente, no las canciones.',
+    bySourceSongs: { one: '{count} canción', other: '{count} canciones' },
+    sourcesTried: 'Fuentes probadas',
+    sourceNothing: 'No encontró nada',
+    sourceNothingBecause: 'No encontró nada utilizable',
+    sourceSkipped: 'Encontró un archivo en un formato a evitar',
+    sourceFailed: 'Falló la descarga',
+    sourceRejected: 'Descargada, pero no coincidía con el lanzamiento',
+    sourceNotRecorded: 'Sin registrar',
+    sourceNotRecordedHint:
+      'Falló antes de que esta versión guardara detalles por fuente, o antes de probar ninguna fuente.',
   },
   library: {
     title: 'Biblioteca',
