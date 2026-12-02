@@ -249,6 +249,19 @@ Elle çalma listesi/albüm indirmeleri ve CSV içe aktarmaları da aynı şekild
 
 [Çalma listesi kapağını kaydet](playlist-cover-art.md) açıkken kapak, indirilecek parçası olan tarama başına bir kez getirilir — ilk parçadan önce; böylece klasör dolarken çalma listesine benzer. Yeni bir şey bulmayan tarama onu yeniden getirmez.
 
+## Bir çalma listesi kendi servisinde yeniden adlandırıldığında
+
+İzlenen bir çalma listesini Spotify, YouTube Music veya Deezer'da yeniden adlandırın; bir sonraki kontrol onu Downtify'da da yeniden adlandırır. Ad şarkılarla birlikte gelir, bu yüzden ek bir istek gerekmez.
+
+- İzleme, Kitaplık'taki çalma listesi ve M3U'su yeni adı alır. Kapak M3U ile birlikte taşınır; gizlenen şarkılar, paylaşım ve favoriler korunur.
+- **Ses dosyaları oldukları yerde kalır.** Zaten indirilmiş şarkılar eski adın klasöründe kalır ve yeni M3U onları orada gösterir, böylece hiçbir şey yeniden indirilmez. Yeni şarkılar yeni adın klasörüne gider.
+- **Navidrome da takip eder.** Downtify'ın Navidrome'daki kendi çalma listesi id'sini korur ve yeni adı alır, böylece onu sabitlemiş oynatıcılarda hâlâ durur. M3U içe aktarma açıksa Navidrome'un eski M3U'yu içe aktarması kaldırılır ve yeniden adlandırılan M3U sonraki taramada içe aktarılır.
+
+Eski ad iki durumda kalır ve günlük nedenini söyler:
+
+- Çalma listesine Kitaplık'ta **Yeniden adlandır** ile kendi adınızı verdiniz. O ad sizindir ve kaynağın yeni adı onun üzerine yazmaz.
+- Başka bir çalma listesi zaten yeni ada sahip. İkisi asla birleştirilmez.
+
 ## Bir çalma listesinden ayrılan şarkılara ne olur
 
 Canlı çalma listeleri (Spotify’ın *Top 50*’si, *Haftalık Keşif*, editoryal listeler) her hafta değişir. Downtify bir izlemeyi **yeni müzik kaynağı** olarak ele alır, asla ne tuttuğunuzu belirleyen bir şey olarak değil:
