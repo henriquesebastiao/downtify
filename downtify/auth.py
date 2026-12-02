@@ -1022,6 +1022,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # Moving a song's lyrics timing, like editing its tags (#663).
         (_m('POST'), r'^/api/library/lyrics/offset$', USER),
         (_m('DELETE'), r'^/api/queue', USER),
+        # Songs that failed and haven't come in since (own; all for an
+        # admin): the Queue's "Still missing" tab.
+        (_READ, r'^/api/queue/missing$', USER),
         (_m('POST'), r'^/api/likes/clear$', USER),
         (_m('POST'), r'^/api/download/csv$', USER),
         (_m('POST'), r'^/api/playlist/m3u$', USER),

@@ -529,6 +529,29 @@ export default {
     playCountSpotify: 'Lejátszások a Spotifyon',
     playCountYoutubeMusic: 'Lejátszások a YouTube Musicon (hozzávetőleges)',
   },
+  stillMissing: {
+    hint: 'Minden dal, ami sikertelen volt, és azóta sem töltődött le, a figyelésekből és a sorból. A lista mentve van, így újratöltés vagy újraindítás után is megmarad. Egy dal lekerül a listáról, amint bármelyik forrás letölti. Frissítés után (yt-dlp javítás, új forrás) próbáld újra.',
+    tryAll: 'Mind újrapróbálása ({count})',
+    tryOne: 'Újrapróbálás',
+    retrying: 'Újrapróbálás folyik',
+    fromQueue: 'A sorból',
+    attempts: {
+      one: '{count} alkalommal sikertelen',
+      other: '{count} alkalommal sikertelen',
+    },
+    since: 'először {when}',
+    last: 'utoljára {when}',
+    emptyTitle: 'Semmi sem hiányzik',
+    emptyBody: 'Minden sikertelen dal azóta letöltődött.',
+    started: {
+      one: '{count} újrapróbálás elindítva',
+      other: '{count} újrapróbálás elindítva',
+    },
+    checkFailed: {
+      one: '{count} figyelés nem ellenőrizhető',
+      other: '{count} figyelés nem ellenőrizhető',
+    },
+  },
   slskdMisses: {
     title: 'Miért nem az slskd töltötte le',
     hint: 'Dalok, amelyeket másik forrás töltött le, vagy sehol sem találtak, miután az slskd-nek nem volt. Kattints egy okra a példákért és a teendőkért.',
@@ -601,6 +624,7 @@ export default {
     tabQueued: 'Várakozik',
     tabDone: 'Kész',
     tabFailed: 'Sikertelen',
+    tabMissing: 'Még hiányzik',
     tabAll: 'Összes',
     countActive: {
       one: '{count} letöltés alatt',
@@ -1006,6 +1030,52 @@ export default {
       metadata: 'Előadói fotók és profilok',
       temporary: 'Ideiglenes fájlok',
       other: 'Egyéb',
+    },
+    forecast: {
+      title: 'Mikor telik meg a lemez',
+      hint: 'Az elmúlt {weeks} hét növekedéséből számolva, függetlenül a fent választott időszaktól.',
+      fullIn: 'Megtelik nagyjából {span}',
+      beyond: 'Több mint tíz évig nem telik meg',
+      notGrowing: 'A lemez nem telik',
+      notGrowingHint:
+        'A könyvtár mostanában nem a szokásos ütemben nőtt, így nincs megadható dátum.',
+      backlogTooBig: 'Ami még letöltésre vár, nem fér el',
+      backlogTooBigHint:
+        'Még kb. {size} vár letöltésre, a lemezen pedig {free} szabad.',
+      around: '{date} körül, most {free} szabad hellyel.',
+      range:
+        '{soonest}, ha az elmúlt két hét üteme marad, és {latest} között a lassabb ütemmel.',
+      tenYears: 'több mint tíz év múlva',
+      rough: {
+        one: 'Eddig csak {count} napnyi előzmény van, ez tehát durva becslés.',
+        other:
+          'Eddig csak {count} napnyi előzmény van, ez tehát durva becslés.',
+      },
+      span: {
+        day: { one: '{count} nap múlva', other: '{count} nap múlva' },
+        week: { one: '{count} hét múlva', other: '{count} hét múlva' },
+        month: { one: '{count} hónap múlva', other: '{count} hónap múlva' },
+        year: { one: '{count} év múlva', other: '{count} év múlva' },
+      },
+      usualPace: 'Szokásos ütem',
+      recentPace: { one: 'Utolsó nap', other: 'Utolsó {count} nap' },
+      stillTitle: 'Még letöltendő',
+      stillHint:
+        '{songs} szám, kb. {size} számonként {each} mellett, először a szabad helyből vonódik le.',
+      queue: 'Várakozik a sorban',
+      leftOutTitle: 'Kihagyva a szokásos ütemből',
+      leftOutHint:
+        'Egyszeri kiugrások, amelyek miatt úgy tűnne, hogy a lemez sokkal hamarabb megtelik, mint valójában.',
+      firstCheck: '{name}: első letöltés',
+      busyWeek: 'Sűrű hét, {from} – {to}',
+      driversTitle: 'Mitől nő',
+      driversHint:
+        'Amit az egyes figyelések az első letöltésük után hozzáadtak, heti átlagban az elmúlt {weeks} hétben.',
+      moreWatches: {
+        one: 'További {count} figyelés',
+        other: 'További {count} figyelés',
+      },
+      otherGrowth: 'Minden más (kézi letöltések, mínusz törlések)',
     },
   },
   album: {
@@ -1507,6 +1577,12 @@ export default {
     save: 'Mentés',
     saved: 'Figyelés frissítve',
     retargeted: 'Most figyelve: {name}',
+    filterCantRead: 'Nem olvasható',
+    cantRead: 'Nem olvasható',
+    cantReadLine:
+      '{reason}. Az utolsó {count} ellenőrzés sikertelen volt, így ez a figyelés nem kap új számokat, amíg újra nem olvasható.',
+    cantReadTitle:
+      '{reason}. {count} egymás utáni ellenőrzés sikertelen (az első {when}); a figyelés nem kap új számokat, amíg nem olvasható. Hiba: {error}',
   },
   artistReleases: {
     title: 'Kiadványok',
@@ -2680,6 +2756,7 @@ export default {
       'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
     event_youtube_cookies:
       'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
+    event_watch_failing: 'Egy figyelés nem olvasható, vagy újra működik',
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_spotify:
@@ -3067,6 +3144,42 @@ export default {
     formatsInTrash: 'Az eredetik 30 napig a zenei lomtárban vannak.',
     formatsDeleted: 'Az eredetik törölve lettek.',
     formatsFailed: 'Nem sikerült átalakítani, változatlanul hagyva: {count}',
+    broken: {
+      title: 'Hibás dalok',
+      hint: 'Dalok, amelyek nem játszhatók le: üres fájlok vagy hangként nem olvasható fájlok, gyakran egy félbeszakadt letöltés maradványai. Mindegyik újra letölthető, mint bármely dal, és az új fájl átveszi a lejátszási listáit, kedveléseit és figyeléseit. Megtalálja a befejezetlen letöltések darabjait is (.part, .ytdl, .webm).',
+      find: 'Hibás dalok keresése',
+      none: 'Nincs hibás dal.',
+      found: 'Hibás dalok: {count}.',
+      unknownNote:
+        'A Downtify nem tudja, melyik dalok ezek (nincs bejegyzés, címke vagy „Előadó - Cím” név), ezért nem tölthetők le újra: {count}.',
+      reasonEmpty: 'üres fájl',
+      reasonUnreadable: 'hangként nem olvasható',
+      unknown: 'ismeretlen dal',
+      listLabel: 'Hibás dalok',
+      again: 'Letöltés újra ({count})',
+      againTitle: 'Újra letöltöd ezeket a dalokat?',
+      againBody:
+        'Újra letöltendő dalok: {count}. Mindegyik a forrásaidból, a te sorrendedben töltődik le, az új fájl átveszi a hibás lejátszási listáit, kedveléseit és figyeléseit, a hibás fájl pedig {where} kerül. Az a dal, amelyik nem töltődik le, megtartja a fájlját úgy, ahogy volt. Ez eltarthat egy ideig; a dalok között leállíthatod.',
+      againConfirm: 'Letöltés újra',
+      replaced: 'Újra letöltve: {count}.',
+      stopped: 'Leállítva. Változatlanul maradt: {count}.',
+      failed: 'Nem sikerült újra letölteni, változatlanul maradt: {count}',
+      leftovers: 'Befejezetlen letöltések maradványai: {count} · {size}',
+      leftoversNone: 'Nincsenek befejezetlen letöltésekből maradt fájlok.',
+      leftoversRemove: 'Maradványok eltávolítása',
+      leftoversTitle: 'Eltávolítod ezeket a maradványokat?',
+      leftoversBody:
+        'Véglegesen eltávolítandó fájlok: {count} ({size}). Soha be nem fejezett letöltések darabjai (.part, .ytdl, .webm…), nem dalok.',
+      leftoversConfirm: 'Eltávolítás',
+      leftoversRemoved: 'Eltávolítva: {count} · {size}.',
+      badge: 'Javítandó: {count}',
+      error: {
+        missing: 'a fájl eltűnt',
+        broken_plays: 'már lejátszható',
+        broken_unknown: 'a Downtify nem tudja, melyik dal ez',
+        broken_download_failed: 'egyik forrásod sem találta',
+      },
+    },
     convertError: {
       missing: 'a fájl eltűnt',
       convert_failed: 'az ffmpeg nem tudta beolvasni',
@@ -3092,6 +3205,10 @@ export default {
     step: {
       convert: 'Fájlok átalakítása…',
       convert_publish: 'A könyvtár frissítése…',
+      broken_list: 'A könyvtár fájljainak listázása…',
+      broken_read: 'Minden dal ellenőrzése…',
+      redownload: 'Dalok újbóli letöltése…',
+      leftovers_clean: 'Maradványok eltávolítása…',
       starting: 'Indul…',
       library: 'Könyvtár beolvasása…',
       playlists: 'Listák beolvasása…',

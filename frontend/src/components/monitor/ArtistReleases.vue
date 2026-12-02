@@ -145,10 +145,10 @@
               <CoverArt
                 :src="release.cover_url"
                 :name="release.name"
-                class="size-11 shrink-0"
-                rounded="rounded-[6px]"
-                :letter-size="15"
-                :icon-size="16"
+                class="size-[62px] shrink-0"
+                rounded="rounded-[8px]"
+                :letter-size="20"
+                :icon-size="20"
               />
               <span class="flex min-w-0 flex-1 flex-col">
                 <a

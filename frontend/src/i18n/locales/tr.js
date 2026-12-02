@@ -528,6 +528,29 @@ export default {
     playCountSpotify: 'Spotify’daki dinlenme sayısı',
     playCountYoutubeMusic: 'YouTube Music’teki dinlenme sayısı (yaklaşık)',
   },
+  stillMissing: {
+    hint: 'Başarısız olan ve o zamandan beri indirilmemiş her şarkı, takiplerinden ve kuyruktan. Liste kaydedilir, bu yüzden yenileme veya yeniden başlatmadan sonra da kalır. Herhangi bir kaynak şarkıyı indirdiği anda listeden çıkar. Bir güncellemeden sonra (yt-dlp düzeltmesi, yeni kaynak) yeniden dene.',
+    tryAll: 'Hepsini yeniden dene ({count})',
+    tryOne: 'Yeniden dene',
+    retrying: 'Yeniden deneniyor',
+    fromQueue: 'Kuyruktan',
+    attempts: {
+      one: '{count} kez başarısız',
+      other: '{count} kez başarısız',
+    },
+    since: 'ilk {when}',
+    last: 'son {when}',
+    emptyTitle: 'Eksik bir şey yok',
+    emptyBody: 'Başarısız olan her şarkı o zamandan beri indirildi.',
+    started: {
+      one: '{count} yeniden deneme başladı',
+      other: '{count} yeniden deneme başladı',
+    },
+    checkFailed: {
+      one: '{count} takip kontrol edilemedi',
+      other: '{count} takip kontrol edilemedi',
+    },
+  },
   slskdMisses: {
     title: 'slskd neden kullanılmadı',
     hint: 'slskd’de bulunmadığı için başka bir kaynağın indirdiği veya hiç bulunamayan şarkılar. Örnekler ve neyi değiştireceğin için bir nedene tıkla.',
@@ -600,6 +623,7 @@ export default {
     tabQueued: 'Bekleyen',
     tabDone: 'Tamamlanan',
     tabFailed: 'Başarısız',
+    tabMissing: 'Hâlâ eksik',
     tabAll: 'Tümü',
     countActive: { one: '{count} indiriliyor', other: '{count} indiriliyor' },
     countQueued: { one: '{count} bekliyor', other: '{count} bekliyor' },
@@ -1002,6 +1026,49 @@ export default {
       metadata: 'Sanatçı fotoğrafları ve profilleri',
       temporary: 'Geçici dosyalar',
       other: 'Diğer',
+    },
+    forecast: {
+      title: 'Disk ne zaman dolacak',
+      hint: 'Yukarıda hangi dönem seçilmiş olursa olsun, son {weeks} haftanın büyümesinden hesaplanır.',
+      fullIn: 'Yaklaşık {span} sonra dolu',
+      beyond: 'On yıldan uzun süre dolmaz',
+      notGrowing: 'Disk dolmuyor',
+      notGrowingHint:
+        'Kitaplık son zamanlarda her zamanki hızında büyümedi, bu yüzden verilecek bir tarih yok.',
+      backlogTooBig: 'İndirilmeyi bekleyenler sığmayacak',
+      backlogTooBigHint:
+        'Yaklaşık {size} daha indirilecek ve diskte {free} boş alan var.',
+      around: '{date} civarında, şu an {free} boş.',
+      range:
+        'Son iki haftanın hızı sürerse {soonest}, daha yavaş hızda {latest} arasında.',
+      tenYears: 'on yıldan fazla',
+      rough: {
+        one: 'Şimdilik yalnızca {count} günlük geçmiş var, bu yüzden bu kaba bir tahmin.',
+        other:
+          'Şimdilik yalnızca {count} günlük geçmiş var, bu yüzden bu kaba bir tahmin.',
+      },
+      span: {
+        day: { one: '{count} gün', other: '{count} gün' },
+        week: { one: '{count} hafta', other: '{count} hafta' },
+        month: { one: '{count} ay', other: '{count} ay' },
+        year: { one: '{count} yıl', other: '{count} yıl' },
+      },
+      usualPace: 'Her zamanki hız',
+      recentPace: { one: 'Son gün', other: 'Son {count} gün' },
+      stillTitle: 'İndirilecek olanlar',
+      stillHint:
+        'Parça başına {each} ile yaklaşık {size} tutan {songs} parça, önce boş alandan düşülür.',
+      queue: 'Kuyrukta bekleyenler',
+      leftOutTitle: 'Her zamanki hızın dışında tutulanlar',
+      leftOutHint:
+        'Diskin olduğundan çok daha erken dolacakmış gibi görünmesine yol açacak tek seferlik sıçramalar.',
+      firstCheck: '{name}: ilk indirme',
+      busyWeek: 'Yoğun hafta, {from} – {to}',
+      driversTitle: 'Büyümesine neden olanlar',
+      driversHint:
+        'Her takibin ilk indirmesinden sonra eklediği, son {weeks} haftada haftalık ortalama olarak.',
+      moreWatches: { one: '{count} takip daha', other: '{count} takip daha' },
+      otherGrowth: 'Diğer her şey (elle indirmeler, silinenler düşülerek)',
     },
   },
   album: {
@@ -1500,6 +1567,12 @@ export default {
     save: 'Kaydet',
     saved: 'İzleme güncellendi',
     retargeted: 'Artık {name} izleniyor',
+    filterCantRead: 'Okunamıyor',
+    cantRead: 'Okunamıyor',
+    cantReadLine:
+      '{reason}. Son {count} kontrol başarısız oldu, bu yüzden bu takip yeniden okunabilene kadar yeni parça almıyor.',
+    cantReadTitle:
+      '{reason}. Art arda {count} kontrol başarısız oldu (ilki {when}); takip okunabilene kadar yeni parça almıyor. Hata: {error}',
   },
   artistReleases: {
     title: 'Yayınlar',
@@ -2659,6 +2732,7 @@ export default {
       'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
     event_youtube_cookies:
       'YouTube çerezlerinin oturumu kapandı ya da giriş isteniyor',
+    event_watch_failing: 'Bir takip okunamıyor ya da yeniden çalışıyor',
     event_disk_space:
       'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
     event_spotify:
@@ -3044,6 +3118,42 @@ export default {
     formatsInTrash: 'Orijinaller 30 gün müzik çöp kutusunda.',
     formatsDeleted: 'Orijinaller silindi.',
     formatsFailed: 'Dönüştürülemedi, olduğu gibi bırakıldı: {count}',
+    broken: {
+      title: 'Bozuk şarkılar',
+      hint: 'Çalmayan şarkılar: boş dosyalar ya da ses olarak okunamayan dosyalar; çoğu zaman yarıda kalan bir indirmenin bıraktığı şey. Her biri herhangi bir şarkı gibi yeniden indirilebilir ve yeni dosya onun çalma listelerini, beğenilerini ve takiplerini devralır. Bitmemiş indirmelerin bıraktığı parçaları da bulur (.part, .ytdl, .webm).',
+      find: 'Bozuk şarkıları bul',
+      none: 'Bozuk şarkı yok.',
+      found: 'Bozuk şarkılar: {count}.',
+      unknownNote:
+        'Downtify bunların hangi şarkı olduğunu bilemiyor (kayıt, etiket ya da “Sanatçı - Başlık” adı yok), bu yüzden yeniden indirilemiyorlar: {count}.',
+      reasonEmpty: 'boş dosya',
+      reasonUnreadable: 'ses olarak okunamıyor',
+      unknown: 'bilinmeyen şarkı',
+      listLabel: 'Bozuk şarkılar',
+      again: 'Yeniden indir ({count})',
+      againTitle: 'Bu şarkılar yeniden indirilsin mi?',
+      againBody:
+        'Yeniden indirilecek şarkılar: {count}. Her biri kaynaklarınızdan sizin sıranızla indirilir, yeni dosya bozuk olanın çalma listelerini, beğenilerini ve takiplerini devralır ve bozuk dosya {where} gider. İnmeyen bir şarkı dosyasını olduğu gibi korur. Biraz sürebilir; şarkılar arasında durdurabilirsiniz.',
+      againConfirm: 'Yeniden indir',
+      replaced: 'Yeniden indirildi: {count}.',
+      stopped: 'Durduruldu. Olduğu gibi bırakıldı: {count}.',
+      failed: 'Yeniden indirilemedi, olduğu gibi bırakıldı: {count}',
+      leftovers: 'Bitmemiş indirmelerden kalanlar: {count} · {size}',
+      leftoversNone: 'Bitmemiş indirmelerden kalan yok.',
+      leftoversRemove: 'Kalanları kaldır',
+      leftoversTitle: 'Bu kalanlar kaldırılsın mı?',
+      leftoversBody:
+        'Kalıcı olarak kaldırılacak dosyalar: {count} ({size}). Hiç bitmemiş indirmelerin parçalarıdır (.part, .ytdl, .webm…), şarkı değildir.',
+      leftoversConfirm: 'Kaldır',
+      leftoversRemoved: 'Kaldırıldı: {count} · {size}.',
+      badge: 'Düzeltilecek: {count}',
+      error: {
+        missing: 'dosya yok',
+        broken_plays: 'artık çalıyor',
+        broken_unknown: 'Downtify hangi şarkı olduğunu bilemiyor',
+        broken_download_failed: 'kaynaklarınızın hiçbirinde yoktu',
+      },
+    },
     convertError: {
       missing: 'dosya yok',
       convert_failed: 'ffmpeg okuyamadı',
@@ -3068,6 +3178,10 @@ export default {
     step: {
       convert: 'Dosyalar dönüştürülüyor…',
       convert_publish: 'Kütüphane güncelleniyor…',
+      broken_list: 'Kütüphanedeki dosyalar listeleniyor…',
+      broken_read: 'Her şarkı kontrol ediliyor…',
+      redownload: 'Şarkılar yeniden indiriliyor…',
+      leftovers_clean: 'Kalanlar kaldırılıyor…',
       starting: 'Başlıyor…',
       library: 'Kitaplık okunuyor…',
       playlists: 'Çalma listeleri okunuyor…',

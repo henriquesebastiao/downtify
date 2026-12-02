@@ -88,11 +88,22 @@ from .slskd_provider import (
     normalize_slskd_quality,
 )
 from .slskd_provider import take_miss as take_slskd_miss
+from .ytdlp_folder import YtdlpFolder
 
 # Extensions that count as "this song is already downloaded". Deliberately
 # excludes sidecars written next to the audio (.lrc, cover.jpg, .m3u) so a
 # leftover lyrics file can never stand in for a missing track.
 _AUDIO_EXTENSIONS = AUDIO_EXTENSIONS
+
+
+def _has_audio_bytes(path: Path) -> bool:
+    """Whether *path* is a file with something in it: an empty file an
+    interrupted download left is not the song."""
+
+    try:
+        return path.is_file() and path.stat().st_size > 0
+    except OSError:
+        return False
 
 
 def _valid_imported_audio(path: Path) -> bool:
@@ -883,6 +894,9 @@ class Downloader:
     ):
         self.download_dir = Path(download_dir)
         self.download_dir.mkdir(parents=True, exist_ok=True)
+        # Where yt-dlp works (downtify.ytdlp_folder); ``None``: straight
+        # into the library, as before.
+        self.ytdlp_folder: Optional[YtdlpFolder] = None
         # The smallest cover (short side, px) worth embedding; 0 = take
         # what the track's source offers (see _download_cover_meeting).
         self.cover_min_resolution = max(0, int(cover_min_resolution or 0))
@@ -1299,7 +1313,7 @@ class Downloader:
 
         target_dir, prefix, basename = self._expected_location(song, subdir)
         primary = target_dir / f'{basename}.{self.audio_format}'
-        if primary.exists():
+        if _has_audio_bytes(primary):
             return f'{prefix}{primary.name}'
         # Not a glob: titles like "Song [Live]" are glob character classes.
         if target_dir.is_dir():
@@ -1309,7 +1323,7 @@ class Downloader:
                     dot
                     and stem == basename
                     and ext.lower() in _AUDIO_EXTENSIONS
-                    and candidate.is_file()
+                    and _has_audio_bytes(candidate)
                 ):
                     return f'{prefix}{candidate.name}'
         return None
@@ -1398,7 +1412,19 @@ class Downloader:
                     root_dir / rel, release, self.slskd_settings
                 ):
                     continue
-            return rel.as_posix()
+                rel = Path(root, name).relative_to(root_dir)
+                if not _has_audio_bytes(Path(root, name)):
+                    continue
+                if parents:
+                    folders = [p.casefold() for p in rel.parts[:-1]]
+                    if folders[-len(parents) :] != parents:
+                        continue
+                if release:
+                    if not matches_release(
+                        root_dir / rel, release, self.slskd_settings
+                    ):
+                        continue
+                return rel.as_posix()
         return None
 
     def _can_resolve_path_early(self, song: dict[str, Any]) -> bool:
@@ -1889,8 +1915,12 @@ class Downloader:
         found: _LookupResults,
         *,
         save_album_cover: bool = True,
+        lyrics_sidecar: Optional[Path] = None,
     ) -> bool:
-        """Embed metadata, album cover.jpg and lyrics into ``final_path``."""
+        """Embed metadata, album cover.jpg and lyrics into ``final_path``.
+
+        *lyrics_sidecar*: where the ``.lrc`` goes, when ``final_path`` is
+        not yet where the song will live."""
 
         succeeded = True
         if found.genre:
@@ -1921,6 +1951,7 @@ class Downloader:
                 embed_lyrics(
                     final_path,
                     found.lyrics,
+                    sidecar=lyrics_sidecar,
                     embed_synced=self.lyrics_synced_only,
                 )
             except Exception:
@@ -2373,21 +2404,44 @@ class Downloader:
         # Genre, cover art and lyrics are looked up while yt-dlp downloads,
         # instead of one after another once it's done.
         lookups = _MetadataLookups(self, song)
-        try:
-            final_path = self.fetch_audio(
-                video_id,
-                target_dir,
-                basename,
-                song=song,
-                progress_cb=progress_cb,
-                provider=provider,
-            )
-            found = lookups.collect()
-        finally:
-            # A failed download shouldn't wait on lookups nobody will use.
-            lookups.cancel()
+        folder = self.ytdlp_folder
+        with (
+            folder.job() if folder else contextlib.nullcontext(target_dir)
+        ) as work_dir:
+            try:
+                fetched = self.fetch_audio(
+                    video_id,
+                    work_dir,
+                    basename,
+                    song=song,
+                    progress_cb=progress_cb,
+                    provider=provider,
+                )
+                found = lookups.collect()
+            finally:
+                # A failed download shouldn't wait on lookups nobody will
+                # use.
+                lookups.cancel()
 
-        self._tag_file(final_path, target_dir, song, found)
+            final_path = target_dir / fetched.name
+            if folder is None:
+                self._tag_file(final_path, target_dir, song, found)
+            else:
+                # Converted and tagged in yt-dlp's folder; only a finished
+                # song that plays goes into the library.
+                if not _valid_imported_audio(fetched):
+                    name = song.get('name') or 'this song'
+                    raise RuntimeError(
+                        f'The audio downloaded for "{name}" could not be read'
+                    )
+                self._tag_file(
+                    fetched,
+                    target_dir,
+                    song,
+                    found,
+                    lyrics_sidecar=lyrics_mod.lrc_path_for(final_path),
+                )
+                folder.deliver(fetched, final_path, self.download_dir)
         _report(progress_cb, 100.0, 'Done', provider)
         return f'{rel_prefix}{final_path.name}'
 

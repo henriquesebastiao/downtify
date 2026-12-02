@@ -1037,6 +1037,46 @@ def track_from_id(track_id: str) -> dict[str, Any]:
     return song
 
 
+def find_track(title: str, artist: str) -> Optional[dict[str, Any]]:
+    """The Deezer track named exactly *title* by *artist*, as a
+    downloadable song (with its album and number), or ``None``.
+
+    Only an exact match counts - same title and artist once case and the
+    characters a file name drops are set aside - so a song known only by
+    its file name gets its album without being swapped for another
+    version (a live take, a remix). ``None`` too when Deezer can't be
+    reached.
+    """
+
+    want_title = file_name_key(title)
+    want_artist = file_name_key(artist)
+    if not want_title or not want_artist:
+        return None
+    try:
+        data = _get_json(
+            'https://api.deezer.com/search/track',
+            q=f'artist:"{artist}" track:"{title}"',
+            limit=10,
+        )
+    except ValueError:
+        return None
+    for row in data.get('data') or []:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get('title') or '')
+        by = str((row.get('artist') or {}).get('name') or '')
+        if (
+            file_name_key(name) == want_title
+            and file_name_key(by) == want_artist
+            and row.get('id')
+        ):
+            try:
+                return track_from_id(str(row['id']))
+            except ValueError:
+                return None
+    return None
+
+
 def _album_artist_fields(album: dict[str, Any]) -> dict[str, Any]:
     """``album_artist`` (and ``compilation``) fields from a Deezer album
     resource's ``artist`` - matched by id, since Deezer localizes the

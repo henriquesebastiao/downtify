@@ -28,6 +28,7 @@ Varsayılan olarak Downtify verilerini `DATABASE_DIR` altındaki SQLite dosyalar
 | `DB_POOL_TIMEOUT` | `10` | Bir isteğin boş bir bağlantı için beklediği, sonra başarısız olduğu saniye sayısı. |
 | `DB_SEARCH_PATH` | _(ayarlı değil)_ | Diğer uygulamalarla paylaşılan bir veritabanı için kullanılacak PostgreSQL şeması. Yalnızca düz bir tanımlayıcı: harfler, rakamlar ve alt çizgi; rakamla başlamaz. Ayarlı değilse: sunucunun varsayılanı (`public`). |
 | `DATABASE_DIR` | `/data` | Ayarlar, önbellekler ve SQLite dosyalarının dizini. PostgreSQL ile de kullanılmaya devam eder; veritabanı tablosu olmayan her şey için. |
+| `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | yt-dlp'nin YouTube ve SoundCloud şarkılarını müzik klasörünün dışında indirip dönüştürdüğü ve etiketlediği yer. `in-progress/` bitmemiş indirmeleri tutar (biri başarısız olduğunda ve açılışta silinir); biten şarkı `completed/` üzerinden kütüphaneye taşınır. Navidrome yarım bir dosya asla görmez. `DOWNLOAD_DIR` ile aynı diskteyse taşıma anında olur; başka diskteyse şarkı kopyalanır, sonra yerine yeniden adlandırılır. |
 | `POSTGRES_PASSWORD` | `downtify` | Yalnızca Docker Compose (depodaki `docker-compose.yml` okur, sunucu okumaz): paketli `postgres` hizmetindeki `downtify` kullanıcısının parolası; `DATABASE_URL` de bunu kullanır. İlk başlatmadan önce Compose dosyasının yanındaki bir `.env` dosyasına koyun. PostgreSQL bunu yalnızca veri birimini oluştururken uygular; bu yüzden sonradan değiştirmek mevcut veritabanının parolasını değiştirmez. |
 
 ```yaml
