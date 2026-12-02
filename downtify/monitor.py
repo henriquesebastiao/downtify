@@ -28,6 +28,7 @@ from . import (
     retry_backoff,
     spotify,
     spotify_companion,
+    spotify_throttle,
     watch_reads,
 )
 from .artist_catalogue import (
@@ -1103,6 +1104,37 @@ async def _fill_from_spotify_track(song: dict[str, Any]) -> None:
         song['explicit'] = True
 
 
+class _ReadWhileLimited(Exception):
+    """Spotify limited requests while a watch was read."""
+
+
+async def _read_watch(fn: Callable[..., Any], *args: Any) -> Any:
+    """``fn(*args)`` in a thread; raises :class:`_ReadWhileLimited` when
+    Spotify limited requests meanwhile: the answer may be missing pages,
+    so the watch is left unchecked and read again once Spotify allows,
+    instead of waiting its whole interval or taking songs as removed."""
+
+    before = spotify_throttle.limited_count()
+    try:
+        result = await asyncio.to_thread(fn, *args)
+    except Exception as exc:
+        if spotify_throttle.limited_count() != before:
+            raise _ReadWhileLimited from exc
+        raise
+    if spotify_throttle.limited_count() != before:
+        raise _ReadWhileLimited
+    return result
+
+
+def _limited_note(playlist: MonitoredPlaylist) -> int:
+    logger.info(
+        'Watch "{}": Spotify limited requests while reading it; '
+        'checking it again once Spotify allows',
+        playlist.name,
+    )
+    return 0
+
+
 async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, files
     playlist: MonitoredPlaylist,
     db: PlaylistMonitorDB,
@@ -1132,7 +1164,12 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
     try:
         source_name, tracks = await asyncio.to_thread(
             fetch_playlist_named, playlist.source, playlist.spotify_id
+        
+        tracks = await _read_watch(
+            fetch_playlist_tracks, playlist.source, playlist.spotify_id
         )
+    except _ReadWhileLimited:
+        return _limited_note(playlist)
     except spotify_companion.CompanionWaiting:
         # A personal mix the Spotify companion hasn't read yet (a new
         # watch): ask it to read this one next. Not marked as checked, so
@@ -2738,9 +2775,11 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     )
 
     try:
-        albums = await asyncio.to_thread(
+        albums = await _read_watch(
             _artist_discography, playlist, db, settings or {}
         )
+    except _ReadWhileLimited:
+        return _limited_note(playlist)
     except Exception as exc:
         logger.exception(
             'Failed to fetch discography for artist {}', playlist.spotify_id
@@ -3636,6 +3675,13 @@ async def monitor_loop(
             for pl in playlists:
                 await queue_pause.wait()
                 if not pl.enabled:
+                    continue
+                if (
+                    pl.source == SOURCE_SPOTIFY
+                    and spotify_throttle.held_for() > 0
+                ):
+                    # Spotify asked to wait: its due watches are read once
+                    # it allows (see downtify.spotify_throttle).
                     continue
                 if companion_reads(pl):
                     # The Spotify companion reads this mix in its own
