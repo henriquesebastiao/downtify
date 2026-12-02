@@ -176,6 +176,7 @@ from downtify.traffic import (
 )
 from downtify.transcode import transcoder_from_env
 from downtify.update_check import UpdateChecker, update_check_loop
+from downtify.ytdlp_folder import YtdlpFolder
 from downtify.ytdlp_update import (
     YtdlpUpdater,
     version_key,
@@ -255,7 +256,31 @@ def _setup_logging(level: str) -> None:
 
 DOWNLOAD_DIR = Path(os.getenv('DOWNLOAD_DIR', '/downloads'))
 DATABASE_DIR = Path(os.getenv('DATABASE_DIR', '/data'))
+#: yt-dlp downloads, converts and tags here (``in-progress/``) and moves
+#: a finished song into the library through ``completed/``; outside the
+#: music folder so nothing half-done is ever in the library.
+YTDLP_DIR = Path(os.getenv('YTDLP_DIR') or DATABASE_DIR / 'ytdlp')
 WEB_GUI_LOCATION = os.getenv('WEB_GUI_LOCATION', '/downtify/frontend/dist')
+
+
+def _use_ytdlp_folder(downloader: Downloader) -> None:
+    """Give *downloader* yt-dlp's folder (``YTDLP_DIR``) and finish what a
+    restart interrupted: unfinished downloads go, finished songs move into
+    the library. Without a usable folder, yt-dlp writes into the library
+    as before."""
+
+    folder = YtdlpFolder(YTDLP_DIR)
+    try:
+        folder.in_progress.mkdir(parents=True, exist_ok=True)
+        folder.completed.mkdir(parents=True, exist_ok=True)
+        folder.recover(downloader.download_dir)
+    except OSError:
+        logger.exception(
+            'yt-dlp folder {} is not usable; downloading into the library',
+            YTDLP_DIR,
+        )
+        return
+    downloader.ytdlp_folder = folder
 
 
 def _downtify_quiet() -> bool:
@@ -1070,6 +1095,7 @@ def build_app() -> FastAPI:
         deemix_settings=api._effective_deemix_settings(api.state.settings),
         max_track_duration_seconds=api._max_track_duration_seconds(),
     )
+    _use_ytdlp_folder(api.state.downloader)
     api.normalize_lyrics_location(api.state.settings)
     api.bind_lrc_resolver()
     # A finished download (from the UI or a monitor sweep alike) records
