@@ -72,6 +72,7 @@ Everything Downtify does, grouped by area as in the sidebar. Every feature has i
 | [Built-in Player](player.md) | Play your library in the browser: synced lyrics, karaoke, an editable queue, a sleep timer, keyboard shortcuts and media keys |
 | [Volume normalization](playback-normalization.md) | Play every song at a similar loudness, from measurements an admin starts; audio files are never changed |
 | [Liked songs](liked-songs.md) | Heart a song to like it; a playlist of everything you have liked appears on its own |
+| [Stats](stats.md) | Your most played artists, albums, songs and genres, your listening time, and what you downloaded, per week, month or year |
 | [Podcasts](podcasts.md) | Subscribe to a show by RSS feed, Spotify link or name; new episodes download and tag on their own |
 | [Mobile Apps](mobile-apps.md) | Sign in from the Android and iOS apps, or pair them by QR code, and stream the library to them (original or transcoded) |
 | [Install as an App](pwa.md) | Add Downtify to your phone's home screen, where it opens full-screen like a native app |

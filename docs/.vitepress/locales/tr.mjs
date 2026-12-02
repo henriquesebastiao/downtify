@@ -92,6 +92,7 @@ export default {
       'features/playback-normalization.md': 'Ses seviyesi normalleştirme',
       'features/player.md': 'Yerleşik oynatıcı',
       'features/liked-songs.md': 'Beğenilen şarkılar',
+      'features/stats.md': 'İstatistikler',
       'features/podcasts.md': 'Podcast’ler',
       'features/discover.md': 'Keşfet',
       'features/collaborative-playlists.md': 'Birlikte düzenlenen listeler',

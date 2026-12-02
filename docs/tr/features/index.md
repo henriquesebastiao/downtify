@@ -72,6 +72,7 @@ Downtify’ın yaptığı her şey, kenar çubuğundaki gibi alanlara göre grup
 | [Yerleşik oynatıcı](player.md) | Kitaplığınızı tarayıcıda çalın: eşzamanlı sözler, karaoke, düzenlenebilir kuyruk, uyku zamanlayıcısı, klavye kısayolları ve medya tuşları |
 | [Ses seviyesi normalleştirme](playback-normalization.md) | Bir yöneticinin başlattığı ölçümlerle tüm şarkıları benzer ses seviyesinde çalın; ses dosyaları asla değiştirilmez |
 | [Beğenilen şarkılar](liked-songs.md) | Bir şarkıyı kalple beğenin; beğendiğiniz her şeyin çalma listesi kendiliğinden belirir |
+| [İstatistikler](stats.md) | En çok dinlediğiniz sanatçılar, albümler, şarkılar ve türler, dinleme süreniz ve indirdikleriniz; haftalık, aylık ya da yıllık |
 | [Podcast’ler](podcasts.md) | Bir programa RSS akışı, Spotify bağlantısı veya adla abone olun; yeni bölümler kendiliğinden indirilir ve etiketlenir |
 | [Mobil uygulamalar](mobile-apps.md) | Android ve iOS uygulamalarında oturum açın ya da onları QR koduyla eşleştirin ve kitaplığı onlara akıtın (özgün ya da dönüştürülmüş) |
 | [Uygulama olarak yükle](pwa.md) | Downtify’ı telefonun ana ekranına ekleyin; orada yerel bir uygulama gibi tam ekran açılır |

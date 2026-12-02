@@ -49,7 +49,7 @@ Todo se guarda durante una semana, como los artistas similares, y la coincidenci
 
 ## Qué cuenta como una escucha
 
-Una canción cuenta una vez por reproducción, cuando se ha reproducido de verdad **la mitad** (o **cuatro minutos**, en las canciones largas) — saltar a la mitad no cuenta, y las canciones de menos de 30 segundos nunca cuentan. Los episodios de podcast no cuentan.
+Una canción cuenta una vez por reproducción, cuando se ha reproducido de verdad **la mitad** (o **cuatro minutos**, en las canciones largas) — saltar a la mitad no cuenta, y las canciones de menos de 30 segundos nunca cuentan. Los episodios de podcast no cuentan. Cada escucha cuenta también en tu propia página de [Estadísticas](stats.md), con la canción que era.
 
 Las escuchas se guardan en el servidor, así que lo que reproduces en el móvil también da forma a las sugerencias en el ordenador. Para empezar de cero, abre **Artistas ocultos → Borrar historial de escucha**; tu biblioteca y las canciones que te gustan se quedan como están.
 

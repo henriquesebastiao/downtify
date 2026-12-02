@@ -72,6 +72,7 @@ Todo lo que hace Downtify, agrupado por áreas como en la barra lateral. Cada fu
 | [Reproductor integrado](player.md) | Reproduce tu biblioteca en el navegador: letras sincronizadas, karaoke, una cola editable, temporizador de apagado, atajos de teclado y teclas multimedia |
 | [Normalización del volumen](playback-normalization.md) | Reproduce todas las canciones con un volumen parecido, según mediciones que inicia un administrador; los archivos de audio nunca cambian |
 | [Canciones que me gustan](liked-songs.md) | Dale un corazón a una canción para marcarla; una playlist con todo lo que te gusta aparece sola |
+| [Estadísticas](stats.md) | Tus artistas, álbumes, canciones y géneros más escuchados, tu tiempo de escucha y lo que descargaste, por semana, mes o año |
 | [Podcasts](podcasts.md) | Suscríbete a un programa por feed RSS, enlace de Spotify o nombre; los episodios nuevos se descargan y etiquetan solos |
 | [Apps móviles](mobile-apps.md) | Inicia sesión desde las apps de Android e iOS, o vincúlalas por código QR, y emite la biblioteca hacia ellas (original o transcodificada) |
 | [Instalar como app](pwa.md) | Añade Downtify a la pantalla de inicio del móvil, donde se abre a pantalla completa como una app nativa |

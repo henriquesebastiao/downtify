@@ -2620,6 +2620,8 @@ What Spotify adds to the Deezer answer — the web page's second answer, loaded 
 
 Count one listen to an artist. Sent by the player once a library song has played half its length (or four minutes).
 
+Each counted listen also goes into the account's play history, behind its [Stats](features/stats.md) page (see [`GET /api/stats`](#get-apistats)), with the song's title, album, genre and length: read from the library for a `track_id` or a library `file`, else taken from the body. A `play_id` already reported adds nothing there either. The answer is the same as before: Discover's count for the artist.
+
 **Request body:** `{ "artist": "Portishead" }`
 
 | Field       | Type   | Required     | Description                                                                                                                                   |
@@ -2628,6 +2630,13 @@ Count one listen to an artist. Sent by the player once a library song has played
 | `track_id`  | string | one of these | A [track id](#mobile-api-v1) instead: its album artist is used                                                                                |
 | `played_at` | string | no           | ISO 8601 time of the play, for plays reported after being offline (a future time counts as now; a late report never moves `last_played` back) |
 | `play_id`   | string | no           | Identifies this play: reporting it again doesn't count it twice                                                                               |
+| `file`      | string | no           | The library path of the song (the web player): the play history reads the song from the library                                               |
+| `title`     | string | no           | The song's title, when the library can't tell                                                                                                 |
+| `album`     | string | no           | Its album, likewise                                                                                                                           |
+| `genre`     | string | no           | Its genre, likewise                                                                                                                           |
+| `duration`  | number | no           | Its length in seconds, likewise                                                                                                               |
+
+The song's fields are optional and only feed the play history: one of the wrong type is ignored, never refused.
 
 **Response:** `{ "name": "Portishead", "plays": 7, "last_played": "2026-09-26T17:31:40+00:00" }`
 
@@ -2670,6 +2679,106 @@ Show a hidden artist again.
 | `name`    | string | yes      | Artist name (query parameter) |
 
 **Response:** `{ "name": "Archive", "removed": true }` — `removed` is `false` when it wasn't hidden.
+
+---
+
+## Stats
+
+Each account's own [Stats](features/stats.md) page: its listening, from the play history every counted listen adds to, and what it downloaded. Signed-in browsers only (`401` without a session, `403` for a paired app); every route reads or changes the caller's own stats, admins included. See `downtify/stats_routes.py`.
+
+### `GET /api/stats`
+
+The signed-in account's stats over a period.
+
+| Parameter | Type    | Required | Description                                                                                                |
+| --------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `days`    | integer | no       | `7`, `30` (default), `90`, `365`, or `0` for all time; anything else is `400`                              |
+| `tz`      | integer | no       | The viewer's UTC offset in minutes east of UTC (`60` for UTC+1, default `0`): days start at their midnight |
+
+**Response:**
+
+```json
+{
+  "days": 30,
+  "from": "2026-11-03",
+  "to": "2026-12-02",
+  "unit": "day",
+  "tracked_since": "2026-11-20T18:02:11+00:00",
+  "listening": {
+    "plays": 212,
+    "seconds": 50340,
+    "tracks": 131,
+    "artists": 48,
+    "top_artists": [{ "name": "Portishead", "plays": 31, "seconds": 8120 }],
+    "top_albums": [
+      { "name": "Dummy", "artist": "Portishead", "plays": 19, "seconds": 4940 }
+    ],
+    "top_tracks": [
+      {
+        "title": "Roads",
+        "artist": "Portishead",
+        "album": "Dummy",
+        "plays": 6,
+        "seconds": 1830
+      }
+    ],
+    "genres": [{ "name": "Trip Hop", "plays": 80, "seconds": 20110 }],
+    "other_genres": { "count": 4, "plays": 9, "seconds": 2001 },
+    "no_genre": { "plays": 17, "seconds": 3900 }
+  },
+  "downloads": {
+    "songs": 42,
+    "bytes": 412316860,
+    "top_artists": [{ "name": "Air", "songs": 12, "bytes": 118000000 }]
+  },
+  "series": [
+    {
+      "start": "2026-11-03",
+      "end": "2026-11-03",
+      "plays": 4,
+      "seconds": 950,
+      "songs": 0,
+      "bytes": 0
+    }
+  ]
+}
+```
+
+- `from` / `to`: the first and last day covered, in the viewer's days (`from` is the first play or download for all time). `unit` is what one entry of `series` covers: `day` (7 and 30 days), `week` (90 days: seven days ending `to`, the first one cut at `from`), `month` (365 days: calendar months) — for all time, `day` up to a month of history, `week` up to 26 weeks, `month` beyond.
+- `tracked_since`: the account's first recorded play (any period), `null` when it has none — the page's "start now" note.
+- `listening`: plays in the period. `seconds` adds up the songs' lengths; `tracks` and `artists` count different ones. The top lists hold 10 entries, most plays first, then the longest listened, then by name; a song is grouped by artist and title (`(Remastered)` and `feat.` dropped), an album by artist and title (edition suffixes dropped). `genres`: the 12 biggest by plays (spellings differing only in case merged), `other_genres` the rest added up, `no_genre` the plays of songs without one.
+- `downloads`: the songs the account came to own in the period (see [What counts as a download](features/stats.md#what-counts-as-a-download)) and are still in the library, their size now, and the 10 artists with the most of them.
+- `series`: plays, seconds, songs downloaded and their bytes per `unit`, oldest first.
+
+---
+
+### `POST /api/stats/listens`
+
+Add a streamed song — one that isn't in the library — to the account's play history, once it has played as long as a library song must for [`POST /api/discover/listens`](#post-apidiscoverlistens). Discover isn't told: it keeps learning from library songs.
+
+**Request body:** `{ "artist": "Massive Attack", "title": "Teardrop", "album": "Mezzanine", "duration": 330 }`
+
+| Field       | Type   | Required | Description                                                           |
+| ----------- | ------ | -------- | --------------------------------------------------------------------- |
+| `artist`    | string | yes      | The artist the play counts for                                        |
+| `title`     | string | yes      | The song's title                                                      |
+| `album`     | string | no       | Its album                                                             |
+| `genre`     | string | no       | Its genre                                                             |
+| `duration`  | number | no       | Its length in seconds (counted up to 6 hours)                         |
+| `played_at` | string | no       | ISO 8601 time of the play, as for `POST /api/discover/listens`        |
+| `play_id`   | string | no       | Identifies this play: reporting it again doesn't add it a second time |
+
+Text is cut to 300 characters. `400` for a missing artist or title, a field of the wrong type, or a negative length.
+
+**Response:** `{ "recorded": true }` — `false` for a `play_id` already reported.
+
+---
+
+### `DELETE /api/stats/listens`
+
+**Clear statistics**: forget the account's play history. Its downloads, and Discover's listen counts ([`DELETE /api/discover/listens`](#delete-apidiscoverlistens)), stay as they are.
+
+**Response:** `{ "cleared": 212 }`
 
 ---
 

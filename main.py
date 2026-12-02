@@ -53,6 +53,7 @@ from downtify import (
     notifications,
     spotify_companion_routes,
     spotify_hashes,
+    stats_routes,
     storage_quota_routes,
     trash_routes,
     wanted_routes,
@@ -139,6 +140,7 @@ from downtify.oidc import (
     OIDCProvider,
     local_login_enabled_from_env,
 )
+from downtify.play_history import PlayHistory
 from downtify.playlist_batches import PlaylistBatchStore, ensure_batch_records
 from downtify.playlist_catalog import (
     ManualPlaylistOwners,
@@ -585,6 +587,8 @@ def _open_library_stores(
     api.state.playlist_shares = PlaylistShares(library_db)
     # Playlist and album links saved to stream (downtify/saved_links.py).
     api.state.saved_links = SavedLinks(library_db)
+    # Each account's plays, for its Stats page (downtify/play_history.py).
+    api.state.play_history = PlayHistory(library_db)
     api.state.playlist_hidden = PlaylistHiddenSongs(library_db)
     api.state.file_providers = FileProviders(library_db)
     api.state.download_log = DownloadLog(library_db)
@@ -1134,6 +1138,7 @@ def build_app() -> FastAPI:
     app.include_router(auth_routes.router)
     app.include_router(account_routes.router)
     app.include_router(storage_quota_routes.router)
+    app.include_router(stats_routes.router)
     app.include_router(mobile_routes.router)
     app.include_router(trash_routes.router)
     app.include_router(doctor_routes.router)

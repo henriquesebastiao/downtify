@@ -4,7 +4,7 @@ icon: lucide/hard-drive
 
 # Storage & Usage
 
-**Storage and usage** shows how big the library is, how fast it grows, which audio source each part came from, how downloads ended, and how much room is taken by files the library doesn't need — without opening a single folder. Admins open it from the **Storage and usage** button at the top of the Library page; other accounts don't see it.
+**Storage and usage** shows how big the library is, how fast it grows, which audio source each part came from, how downloads ended, and how much room is taken by files the library doesn't need — without opening a single folder. Admins open it from the **Storage and usage** button at the top of the Library page; other accounts don't see it. What one account listened to and downloaded is on its own [Stats](stats.md) page, which every account has.
 
 The period buttons at the top (7, 30, 90 or 365 days) set what "in the period" means everywhere on the page, and the page remembers the last one picked.
 

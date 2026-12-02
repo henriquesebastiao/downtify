@@ -92,6 +92,7 @@ export default {
       'features/playback-normalization.md': 'Нормализиране на силата на звука',
       'features/player.md': 'Вграден плейър',
       'features/liked-songs.md': 'Харесани песни',
+      'features/stats.md': 'Статистика',
       'features/podcasts.md': 'Подкасти',
       'features/discover.md': 'Откриване',
       'features/collaborative-playlists.md': 'Съвместни плейлисти',
