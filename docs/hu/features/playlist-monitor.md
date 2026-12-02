@@ -261,6 +261,19 @@ A kézi lejátszásilista-/albumletöltések és a CSV-importok ugyanígy viselk
 
 Ha a [Lejátszási lista borítójának mentése](playlist-cover-art.md) be van kapcsolva, a borító átfésülésenként egyszer töltődik le, amelynek van letöltendő száma — az első előtt, hogy a mappa úgy nézzen ki, mint a lista, miközben telik. Az az átfésülés, amely nem talál újat, nem kéri le újra.
 
+## Ha egy lejátszási listát átneveznek a szolgáltatásában
+
+Nevezz át egy figyelt lejátszási listát a Spotify-on, a YouTube Musicon vagy a Deezeren, és a következő ellenőrzés a Downtifyban is átnevezi. A név a számokkal együtt érkezik, így ez nem jár külön kéréssel.
+
+- A figyelés, a Könyvtár lejátszási listája és az M3U-ja megkapja az új nevet. A borító az M3U-val együtt költözik, a rejtett számok, a megosztás és a kedvencek pedig megmaradnak.
+- **A hangfájlok maradnak a helyükön.** A már letöltött számok a régi név mappájában maradnak, és az új M3U ott mutat rájuk, így semmi sem töltődik le újra. Az új számok az új név mappájába kerülnek.
+- **A Navidrome követi.** A Downtify saját Navidrome-lejátszási listája megtartja az azonosítóját és megkapja az új nevet, így a lejátszók, amelyek kitűzték, továbbra is látják. Bekapcsolt M3U-importnál a régi M3U Navidrome-beli importja törlődik, az átnevezett M3U-t pedig a következő szkennelés importálja.
+
+A régi név két esetben marad, és a napló megmondja, miért:
+
+- Saját nevet adtál a lejátszási listának az **Átnevezés** gombbal a Könyvtárban. Ez a név a tiéd, és a forrás új neve nem írja felül.
+- Egy másik lejátszási listának már ez az új neve. A kettő soha nem olvad össze.
+
 ## Mi történik a listát elhagyó dalokkal
 
 Az élő lejátszási listák (a Spotify *Top 50*-e, a *Discover Weekly*, szerkesztőségi toplisták) hetente változnak. A Downtify a figyelést **új zene forrásaként** kezeli, soha nem olyasmiként, ami azt szabályozza, mit tartasz meg:

@@ -261,6 +261,19 @@ Manuelle Playlist-/Album-Downloads und CSV-Importe verhalten sich genauso. Siehe
 
 Ist [Playlist-Cover speichern](playlist-cover-art.md) an, wird das Cover einmal pro Durchlauf geholt, der Titel herunterzuladen hat — vor dem ersten davon, damit der Ordner wie die Playlist aussieht, während er sich füllt. Ein Durchlauf, der nichts Neues findet, holt es nicht erneut.
 
+## Wenn eine Playlist bei ihrem Dienst umbenannt wird
+
+Benenne eine beobachtete Playlist bei Spotify, YouTube Music oder Deezer um, und die nächste Prüfung benennt sie auch in Downtify um. Der Name kommt mit den Titeln, das kostet also keine zusätzliche Anfrage.
+
+- Die Beobachtung, die Playlist in der Bibliothek und ihre M3U bekommen den neuen Namen. Das Cover wandert mit der M3U, und ausgeblendete Titel, Freigaben und Favoriten bleiben erhalten.
+- **Audiodateien bleiben, wo sie sind.** Bereits heruntergeladene Titel bleiben im Ordner des alten Namens, und die neue M3U verweist dort auf sie, sodass nichts erneut heruntergeladen wird. Neue Titel landen im Ordner des neuen Namens.
+- **Navidrome zieht mit.** Downtifys eigene Navidrome-Playlist behält ihre ID und bekommt den neuen Namen, sodass Player, die sie angeheftet haben, sie weiterhin haben. Ist der M3U-Import aktiv, wird Navidromes Import der alten M3U entfernt und die umbenannte M3U beim folgenden Scan importiert.
+
+Der alte Name bleibt in zwei Fällen, und das Log sagt, warum:
+
+- Du hast der Playlist mit **Umbenennen** in der Bibliothek einen eigenen Namen gegeben. Dieser Name gehört dir, und der neue Name der Quelle überschreibt ihn nicht.
+- Eine andere Playlist hat den neuen Namen bereits. Die beiden werden nie zusammengeführt.
+
 ## Was mit Songs passiert, die eine Playlist verlassen
 
 Live-Playlists (Spotifys *Top 50*, *Discover Weekly*, redaktionelle Charts) ändern sich jede Woche. Downtify behandelt eine Beobachtung als **Quelle neuer Musik**, nie als etwas, das bestimmt, was du behältst:

@@ -187,6 +187,19 @@ export default {
     add: 'Añadir playlist a favoritos',
     remove: 'Quitar playlist de favoritos',
   },
+  savedLinks: {
+    title: 'Enlaces guardados',
+    hint: 'Playlists y álbumes que guardaste desde su enlace. Se abren en directo: las canciones de tu biblioteca suenan desde ella y el resto en streaming. No se descarga nada.',
+    save: 'Guardar',
+    saved: 'Guardado',
+    saveHint:
+      'Conserva esta página en Biblioteca → Playlists para escucharla más tarde. No se descarga nada.',
+    unsaveHint: 'Quitar de tus enlaces guardados',
+    added: '“{name}” guardado en tu biblioteca',
+    removed: '“{name}” quitado de tus enlaces guardados',
+    open: 'Abrir biblioteca',
+    remove: 'Quitar',
+  },
   normalization: {
     level: 'Nivel de volumen',
     levelNormal: 'Normal',
@@ -656,6 +669,22 @@ export default {
       'Un CSV exportado de Soundiiz, TuneMyMusic, Exportify y similares.',
     importButton: 'Elegir archivo CSV',
     importFailed: 'No se pudo importar ese CSV.',
+    bySourceSwitch: 'Mostrar cada fuente',
+    bySourceSwitchHint:
+      'Lo que dijo cada fuente de audio sobre estas canciones, en el orden en que se probaron.',
+    bySourceTitle: 'Fallidas, por fuente',
+    bySourceHint:
+      'Cada canción cuenta una vez por cada fuente que probó. Si una fuente falla en casi todas las canciones, el problema es la fuente, no las canciones.',
+    bySourceSongs: { one: '{count} canción', other: '{count} canciones' },
+    sourcesTried: 'Fuentes probadas',
+    sourceNothing: 'No encontró nada',
+    sourceNothingBecause: 'No encontró nada utilizable',
+    sourceSkipped: 'Encontró un archivo en un formato a evitar',
+    sourceFailed: 'Falló la descarga',
+    sourceRejected: 'Descargada, pero no coincidía con el lanzamiento',
+    sourceNotRecorded: 'Sin registrar',
+    sourceNotRecordedHint:
+      'Falló antes de que esta versión guardara detalles por fuente, o antes de probar ninguna fuente.',
   },
   library: {
     title: 'Biblioteca',
@@ -1682,6 +1711,8 @@ export default {
     noSongs: 'Ninguna canción de esta vigilancia en el disco',
     noSongsHint:
       'Aparecen aquí cuando una comprobación las descarga o las encuentra en tu biblioteca.',
+    nextTry: 'próximo intento {when}',
+    nextTryNextCheck: 'se reintenta en la próxima comprobación',
   },
   origin: {
     menu: 'De dónde viene',
@@ -2309,6 +2340,14 @@ export default {
     ytdlpBootError: 'El yt-dlp actualizado no se pudo cargar: {error}',
     ytdlpNotify:
       'Ajustes > Notificaciones puede avisarte cuando las descargas de YouTube siguen fallando, cuando se actualiza yt-dlp y cuando las cookies pierden la sesión.',
+    diskSpaceGroup: 'Espacio en disco',
+    minFreeSpace: 'Pausar las descargas por debajo de este espacio libre (GB)',
+    minFreeSpaceHint:
+      'Se comprueba cada 30 segundos en las carpetas de descargas y de datos. Las descargas se reanudan solas cuando hay 1 GB más que esto. 0 lo desactiva.',
+    themeGrey: 'Gris',
+    slskdOutagePause: 'Pausar las descargas cuando slskd no funciona',
+    slskdOutagePauseHint:
+      'Tras esta cantidad de canciones seguidas que slskd no pudo buscar (desconectado o fuera de la red Soulseek), la cola se pausa en lugar de bajarlas de YouTube, y se avisa a los canales de notificación. Se reanuda sola cuando slskd vuelve. 0 lo desactiva.',
   },
   shortcuts: {
     title: 'Atajos de teclado',
@@ -2641,6 +2680,8 @@ export default {
     event_watch_done: 'Descargas de seguimientos',
     event_spotify_companion:
       'Compañero de Spotify: sesión cerrada, otra cuenta, sin noticias o de vuelta',
+    event_youtube_cookies:
+      'Cookies de YouTube: sesión cerrada o iniciada de nuevo',
     test: 'Prueba',
     testHint:
       'Envía un mensaje ahora con lo que está rellenado arriba, guardado o no.',
@@ -2661,6 +2702,8 @@ export default {
       'Cookies de YouTube sin sesión, o se pide iniciar sesión',
     event_watch_failing:
       'Un seguimiento no se puede leer, o vuelve a funcionar',
+    event_disk_space: 'Disco casi lleno: descargas pausadas o reanudadas',
+    event_spotify: 'Spotify cambió su reproductor: arreglado solo, o roto',
   },
   port: {
     label: 'Puerto',

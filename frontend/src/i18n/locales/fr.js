@@ -191,6 +191,19 @@ export default {
     add: 'Mettre la playlist en favoris',
     remove: 'Retirer la playlist des favoris',
   },
+  savedLinks: {
+    title: 'Liens enregistrés',
+    hint: 'Les playlists et albums enregistrés depuis leur lien. Ils s’ouvrent en direct : les titres de votre bibliothèque sont lus depuis celle-ci, les autres en streaming. Rien n’est téléchargé.',
+    save: 'Enregistrer',
+    saved: 'Enregistré',
+    saveHint:
+      'Garder cette page dans Bibliothèque → Playlists pour l’écouter plus tard. Rien n’est téléchargé.',
+    unsaveHint: 'Retirer de vos liens enregistrés',
+    added: '« {name} » enregistré dans votre bibliothèque',
+    removed: '« {name} » retiré de vos liens enregistrés',
+    open: 'Ouvrir la bibliothèque',
+    remove: 'Retirer',
+  },
   normalization: {
     level: 'Niveau sonore',
     levelNormal: 'Normal',
@@ -670,6 +683,22 @@ export default {
       'Un export CSV de Soundiiz, TuneMyMusic, Exportify ou similaire.',
     importButton: 'Choisir un fichier CSV',
     importFailed: 'Impossible d’importer ce CSV.',
+    bySourceSwitch: 'Afficher chaque source',
+    bySourceSwitchHint:
+      'Ce que chaque source audio a répondu pour ces morceaux, dans l’ordre où elles ont été essayées.',
+    bySourceTitle: 'Échecs, par source',
+    bySourceHint:
+      'Chaque morceau compte une fois pour chaque source essayée. Une source qui échoue pour presque tous les morceaux désigne la source, pas les morceaux.',
+    bySourceSongs: { one: '{count} morceau', other: '{count} morceaux' },
+    sourcesTried: 'Sources essayées',
+    sourceNothing: 'Rien trouvé',
+    sourceNothingBecause: 'Rien d’utilisable trouvé',
+    sourceSkipped: 'Fichier trouvé dans un format à éviter',
+    sourceFailed: 'Échec du téléchargement',
+    sourceRejected: 'Téléchargé, mais ne correspondait pas à la sortie',
+    sourceNotRecorded: 'Non enregistré',
+    sourceNotRecordedHint:
+      'Échec avant que cette version garde les détails par source, ou avant qu’une source soit essayée.',
   },
   library: {
     title: 'Bibliothèque',
@@ -1702,6 +1731,8 @@ export default {
     noSongs: 'Aucun titre de cette surveillance sur le disque',
     noSongsHint:
       'Ils apparaissent ici dès qu’une vérification les télécharge ou les trouve dans votre bibliothèque.',
+    nextTry: 'prochain essai {when}',
+    nextTryNextCheck: 'réessayé à la prochaine vérification',
   },
   origin: {
     menu: 'D’où il vient',
@@ -2295,6 +2326,7 @@ export default {
     experimental: 'Expérimental',
     experimentalHint:
       'Les applis mobiles sont encore en construction. L’appli Android n’a pas encore de version publiée, et la façon d’associer et de diffuser peut encore changer d’une version de Downtify à l’autre.',
+    themeGrey: 'Gris',
     slskdOutagePause:
       'Mettre les téléchargements en pause quand slskd est indisponible',
     slskdOutagePauseHint:
@@ -2334,6 +2366,11 @@ export default {
     ytdlpBootError: 'Le yt-dlp mis à jour n’a pas pu être chargé : {error}',
     ytdlpNotify:
       'Réglages > Notifications peut vous prévenir quand les téléchargements YouTube échouent sans cesse, quand yt-dlp est mis à jour et quand les cookies sont déconnectés.',
+    diskSpaceGroup: 'Espace disque',
+    minFreeSpace:
+      'Mettre les téléchargements en pause sous cet espace libre (Go)',
+    minFreeSpaceHint:
+      'Vérifié toutes les 30 secondes sur les dossiers de téléchargement et de données. Les téléchargements reprennent tout seuls dès qu’il y a 1 Go de plus. 0 désactive cette option.',
   },
   shortcuts: {
     title: 'Raccourcis clavier',
@@ -2669,6 +2706,7 @@ export default {
     event_watch_done: 'Téléchargements des suivis',
     event_spotify_companion:
       'Compagnon Spotify : déconnecté, autre compte, silencieux ou de retour',
+    event_youtube_cookies: 'Cookies YouTube : déconnectés ou reconnectés',
     test: 'Test',
     testHint:
       'Envoie un message maintenant avec ce qui est rempli ci-dessus, enregistré ou non.',
@@ -2687,6 +2725,9 @@ export default {
       'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
     event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',
     event_watch_failing: 'Un suivi est illisible, ou fonctionne à nouveau',
+    event_disk_space:
+      'Disque presque plein : téléchargements en pause ou repris',
+    event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
   },
   port: {
     label: 'Port',

@@ -81,6 +81,17 @@ Downtify 会在数据库中记录所有自动下载的歌曲，因此将文件�
 
 每日推荐（Daily Mix）、每周新发现、新歌雷达以及 Spotify 其他“为你推荐”的歌单，只在你登录时向你本人显示你的歌曲。Downtify 不使用账号读取 Spotify，因此拿到的是 Spotify 向未登录用户显示的版本，其中的歌曲可能完全不同。请在 Spotify 上把混音歌单里的歌曲复制到你自己的歌单，然后监控那个歌单。参见 [为你生成的 Spotify 混音歌单](features/playlist-monitor.md#spotify-mixes-made-for-you)。
 
+## Spotify 播放列表无法加载
+
+Downtify 以未登录状态读取 Spotify，就像 Spotify 自己的网页播放器那样。每个请求都用该播放器中的一个代码来指定查询，而 Spotify 会不时更换这些代码。当 Spotify 不再接受某个代码时（返回 `PersistedQueryNotFound`），Downtify 会：
+
+1. 打开 `open.spotify.com`，读取播放器的脚本（对于艺人的完整作品目录，还会读取播放器中负责加载它的部分），找到当前的代码；
+2. 用它重新发送请求，并把代码保存在 `<data>/spotify_hashes.json` 中，此后（包括重启后）都使用它。
+
+日志会显示 `Spotify changed the fetchPlaylist query; using its new code …`，**Spotify** [通知](features/notifications.md)会显示"Fixed by itself"。每个查询最多每 10 分钟查找一次代码。
+
+如果播放器里已经完全没有这个查询，日志会显示 `Spotify refuses the … query and no new code was found`，通知会显示"Reading Spotify is broken"。这时 Spotify 播放列表、关注项和艺人页面都会失败，直到 Downtify 更新跟上 Spotify 的变化。学到的代码只会替代它所取代的那个内置代码，所以带有更新代码的版本会使用新代码。
+
 ## 提示“找不到与‘…’匹配的 YouTube 视频”
 
 YouTube Music 和普通 YouTube 都没有返回通过匹配检查的结果。检查条件包括标题与原曲相似、至少有一位艺人相同、不是卡拉 OK/翻唱/现场/其他语言版本，且时长与 Spotify 版本相差不超过 30 秒。详见[工作原理](how-it-works.md#fallback-to-standard-youtube)。

@@ -160,6 +160,19 @@ export default {
     add: '收藏播放列表',
     remove: '取消收藏播放列表',
   },
+  savedLinks: {
+    title: '已保存的链接',
+    hint: '你从链接保存的播放列表和专辑。打开时总是最新内容：音乐库中已有的歌曲从库中播放，其余的流式播放。不会下载任何内容。',
+    save: '保存',
+    saved: '已保存',
+    saveHint:
+      '将此页面保留在“音乐库 → 播放列表”中，以便稍后流式播放。不会下载任何内容。',
+    unsaveHint: '从已保存的链接中移除',
+    added: '已将“{name}”保存到音乐库',
+    removed: '已从已保存的链接中移除“{name}”',
+    open: '打开音乐库',
+    remove: '移除',
+  },
   normalization: {
     level: '播放音量等级',
     levelNormal: '标准',
@@ -600,6 +613,21 @@ export default {
     importHint: '支持从 Soundiiz、TuneMyMusic、Exportify 等导出的 CSV 文件。',
     importButton: '选择 CSV 文件',
     importFailed: '无法导入此 CSV 文件。',
+    bySourceSwitch: '显示每个来源',
+    bySourceSwitchHint: '每个音频来源对这些歌曲的结果，按尝试顺序排列。',
+    bySourceTitle: '按来源统计失败',
+    bySourceHint:
+      '每首歌曲在它尝试过的每个来源下各计一次。如果某个来源几乎每首都失败，问题出在该来源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已尝试的来源',
+    sourceNothing: '什么也没找到',
+    sourceNothingBecause: '没找到可用的',
+    sourceSkipped: '找到的文件格式需要避免',
+    sourceFailed: '下载失败',
+    sourceRejected: '已下载，但与发行版本不符',
+    sourceNotRecorded: '未记录',
+    sourceNotRecordedHint:
+      '在此版本开始按来源记录详情之前就已失败，或尚未尝试任何来源。',
   },
   library: {
     title: '音乐库',
@@ -1536,6 +1564,8 @@ export default {
     },
     noSongs: '磁盘上没有此监控的歌曲',
     noSongsHint: '检查下载了歌曲或在音乐库中找到歌曲后，会在此显示。',
+    nextTry: '下次尝试 {when}',
+    nextTryNextCheck: '下次检查时重试',
   },
   origin: {
     menu: '查看来源',
@@ -2132,6 +2162,14 @@ export default {
     ytdlpBootError: '更新后的 yt-dlp 无法加载：{error}',
     ytdlpNotify:
       '设置 > 通知可以在 YouTube 下载持续失败、yt-dlp 更新以及 Cookie 登录失效时通知你。',
+    diskSpaceGroup: '磁盘空间',
+    minFreeSpace: '可用空间低于此值时暂停下载（GB）',
+    minFreeSpaceHint:
+      '每 30 秒检查一次下载文件夹和数据文件夹。可用空间比此值多 1 GB 后下载会自动继续。0 表示关闭。',
+    themeGrey: '灰色',
+    slskdOutagePause: 'slskd 不可用时暂停下载',
+    slskdOutagePauseHint:
+      '连续这么多首歌曲 slskd 无法搜索（离线，或与 Soulseek 网络断开）后，队列会暂停，而不是改从 YouTube 下载，并通知各通知渠道。slskd 恢复后会自动继续。0 表示关闭。',
   },
   shortcuts: {
     title: '键盘快捷键',
@@ -2449,6 +2487,7 @@ export default {
     event_watch_done: '关注项下载',
     event_spotify_companion:
       'Spotify 伴侣扩展：退出登录、其他账号、长时间无消息或已恢复',
+    event_youtube_cookies: 'YouTube Cookie：已退出登录或已重新登录',
     test: '测试',
     testHint: '立即用上面填写的内容发送一条消息，无论是否已保存。',
     sendTest: '发送测试',
@@ -2464,6 +2503,8 @@ export default {
     event_ytdlp: 'yt-dlp：YouTube 下载失败或恢复、已更新、有新版本',
     event_youtube_cookies: 'YouTube Cookie 登录失效，或需要登录',
     event_watch_failing: '关注项无法读取，或已恢复',
+    event_disk_space: '磁盘快满了：下载已暂停或已恢复',
+    event_spotify: 'Spotify 更改了播放器：已自动修复，或已失效',
   },
   port: {
     label: '端口',
