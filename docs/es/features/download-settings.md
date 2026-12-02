@@ -38,6 +38,12 @@ El audio de YouTube llega como mucho a **128–160 kbps** (AAC u Opus), y Downti
 
 Las descargas nunca traen a tu biblioteca un archivo en estos formatos, sea cual sea la fuente. slskd deja fuera esos archivos al elegir uno, digan lo que digan su propia lista de formatos y **Permitir solo los formatos de la lista**, y una fuente que entregue uno igualmente (Deemix, o un archivo que slskd ya tenía) cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Las descargas de YouTube y SoundCloud se convierten al **Formato** de arriba, así que nunca producen uno. El formato de descarga no se puede evitar. Los archivos que ya están en la biblioteca se convierten con **Formatos a convertir** del Doctor.
 
+## Comprobar el audio descargado
+
+**Ajustes → Descargas y archivos → Comprobar el audio descargado** (activado por defecto) decodifica una vez cada canción descargada de YouTube o SoundCloud, justo después de la descarga y antes de convertirla al **Formato** de arriba, así que la comprobación funciona con cualquier formato. Compara la duración que de verdad se decodifica con la que indica la cabecera del archivo y con la que YouTube (o SoundCloud) da para el vídeo. De vez en cuando YouTube sirve un flujo dañado — sobre todo su formato Opus Premium (774, que yt-dlp elige cuando tus cookies pertenecen a una cuenta de YouTube Premium): la cabecera dice 59 minutos mientras solo se decodifican dos minutos y medio, o la decodificación tropieza con miles de errores. Convertido tal cual, ese flujo daría un archivo de aspecto limpio pero cortado o con fallos. En su lugar se borra y se descarga el siguiente mejor formato del mismo vídeo, hasta tres más; mientras tanto, la cola muestra *Checking audio*. Si todos los formatos llegan dañados, la descarga falla con un mensaje que lo dice y no se guarda nada.
+
+Una descarga cuenta como dañada cuando se decodifica más de 3 segundos o un 10 % (lo que sea mayor) más corta de lo que dicen su cabecera o la duración del vídeo, o cuando la decodificación informa de 50 errores o más; una descarga limpia no informa de ninguno. La comprobación añade un momento por canción. Si ffmpeg no puede hacerla, el archivo se conserva y el motivo queda en el registro. **Reemplazar audio** pasa por la misma comprobación; los archivos de slskd y Deemix no se decodifican. Desactiva el ajuste para conservar cada descarga tal como llega.
+
 ## Plantilla del nombre de archivo
 
 La plantilla de nombre de archivo por defecto es:

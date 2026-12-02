@@ -2020,6 +2020,9 @@ export default {
     avoidFormatsHint:
       'İndirmeler bu biçimlerdeki bir dosyayı kütüphaneye asla getirmez. slskd bunları atlayıp başka dosya arar; yine de böyle bir dosya veren kaynak hiçbir şey bulamamış sayılır ve sıradaki kaynak denenir. İndirme biçimin bunlardan biri olamaz.',
     avoidFormatsLocked: 'İndirme biçiminden kaçınılamaz',
+    verifyAudio: 'İndirilen sesi denetle',
+    verifyAudioHint:
+      'YouTube veya SoundCloud’dan indirilen her şarkının kodu bir kez çözülür. Ses bozuk geldiyse (yanlış uzunluk ya da kod çözme hataları), onun yerine bir sonraki en iyi biçim indirilir. Şarkı başına biraz sürer.',
     filesGroup: 'Dosyalar',
     template: 'Dosya adı',
     templateHint: 'Klasör oluşturmak için / kullan.',

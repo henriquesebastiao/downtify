@@ -2080,6 +2080,9 @@ export default {
     avoidFormatsHint:
       'Les téléchargements n’ajoutent jamais un fichier dans ces formats à ta bibliothèque. slskd les ignore et cherche un autre fichier ; une source qui en fournit un quand même compte comme n’ayant rien trouvé, et la source suivante est essayée. Ton format de téléchargement ne peut pas en faire partie.',
     avoidFormatsLocked: 'Ton format de téléchargement ne peut pas être évité',
+    verifyAudio: 'Vérifier l’audio téléchargé',
+    verifyAudioHint:
+      'Chaque titre téléchargé depuis YouTube ou SoundCloud est décodé une fois. Si l’audio est arrivé endommagé — mauvaise durée ou erreurs de décodage —, le meilleur format suivant est téléchargé à la place. Prend un instant par titre.',
     filesGroup: 'Fichiers',
     template: 'Nom de fichier',
     templateHint: 'Utilisez / pour créer des dossiers.',

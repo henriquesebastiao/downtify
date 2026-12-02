@@ -2042,6 +2042,9 @@ export default {
     avoidFormatsHint:
       'Os downloads nunca trazem para a sua biblioteca um arquivo nesses formatos. O slskd os ignora e procura outro arquivo; uma fonte que entregue um mesmo assim conta como não tendo encontrado nada, e a próxima fonte é tentada. Seu formato de download não pode ser um deles.',
     avoidFormatsLocked: 'Seu formato de download não pode ser evitado',
+    verifyAudio: 'Verificar o áudio baixado',
+    verifyAudioHint:
+      'Cada música baixada do YouTube ou do SoundCloud é decodificada uma vez. Se o áudio chegou danificado — duração errada ou erros de decodificação —, o próximo melhor formato é baixado no lugar. Leva um instante por música.',
     filesGroup: 'Arquivos',
     template: 'Nome do arquivo',
     templateHint: 'Use / para criar pastas.',

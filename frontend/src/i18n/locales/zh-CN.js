@@ -1893,6 +1893,9 @@ export default {
     avoidFormatsHint:
       '下载绝不会把这些格式的文件放进资料库。slskd 会跳过它们另找文件；若某个来源仍给出这种文件，就当作什么也没找到，改试下一个来源。下载格式本身不能列入其中。',
     avoidFormatsLocked: '下载格式不能被避免',
+    verifyAudio: '检查下载的音频',
+    verifyAudioHint:
+      '从 YouTube 或 SoundCloud 下载的每首歌都会解码一次。若音频已损坏（时长不对或有解码错误），就改为下载次优格式。每首歌要多花一点时间。',
     filesGroup: '文件',
     template: '文件名',
     templateHint: '使用 / 创建文件夹。',

@@ -2017,6 +2017,9 @@ export default {
     avoidFormatsHint:
       '다운로드는 이 형식의 파일을 라이브러리에 절대 들이지 않습니다. slskd는 이 형식을 건너뛰고 다른 파일을 찾으며, 어떤 소스가 그래도 이 형식을 주면 아무것도 찾지 못한 것으로 보고 다음 소스를 시도합니다. 다운로드 형식은 여기에 넣을 수 없습니다.',
     avoidFormatsLocked: '다운로드 형식은 피할 수 없습니다',
+    verifyAudio: '다운로드한 음원 확인',
+    verifyAudioHint:
+      'YouTube나 SoundCloud에서 다운로드한 곡을 한 번씩 디코딩합니다. 음원이 손상된 채 받아졌다면(길이가 다르거나 디코딩 오류가 있으면) 대신 다음으로 좋은 포맷을 다운로드합니다. 곡마다 잠시 시간이 걸립니다.',
     filesGroup: '파일',
     template: '파일명 템플릿',
     templateHint: '/ 문자를 사용하여 하위 폴더를 구성할 수 있습니다.',
