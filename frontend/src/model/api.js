@@ -1149,6 +1149,18 @@ function doctorCancel() {
 }
 
 // Pauses the download queue, then checks every slskd leftover.
+function doctorBrokenScan() {
+  return API.post('/api/doctor/broken/scan')
+}
+
+function doctorBrokenRedownload(files) {
+  return API.post('/api/doctor/broken/redownload', { files })
+}
+
+function doctorLeftoversClean(files) {
+  return API.post('/api/doctor/broken/leftovers/clean', { files })
+}
+
 function doctorFormatsScan(formats) {
   return API.post('/api/doctor/formats/scan', { formats })
 }
@@ -1564,6 +1576,9 @@ export default {
   doctorScan,
   doctorCancel,
   doctorSlskdScan,
+  doctorBrokenScan,
+  doctorBrokenRedownload,
+  doctorLeftoversClean,
   doctorFormatsScan,
   doctorFormatsConvert,
   doctorSlskdFiles,

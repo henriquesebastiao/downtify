@@ -114,12 +114,20 @@ Files already in the library in a format you don't want: a FLAC from before your
 
 A lossless file (FLAC, WAV, AIFF, APE, WavPack) converted to MP3 320 sounds the same: that is how good MP3s are made. A lossy one (M4A, OGG, Opus) converted again loses a little, so pick those only when you need the space. Merge duplicate songs first, so each song is converted once. To keep such files from coming back, set **Formats to avoid** in the download settings.
 
+## Broken songs
+
+Songs that don't play: an empty file, or one that can't be read as audio, often what a download stopped part-way left under the song's name. **Find broken songs** checks every song in the downloads folder (on a big library this takes a few minutes) and lists them, with why each one doesn't play. It also lists the pieces unfinished downloads left beside the songs: yt-dlp's `.part`, `.ytdl` and `.temp` files and the `.webm` it downloads first. Files changed in the last 15 minutes are left out, since a download may still be writing them. Nothing changes yet.
+
+**Download again** downloads each broken song the way any song downloads: from your audio sources, in your order, tagged as usual. Downtify works out which song a file is from its own record of the download, else from the tags it can still read, else from an `Artist - Title` file name; a file that tells none of these is listed but can't be downloaded again. While the song downloads, the broken file is set aside, so the download doesn't take it for the song being there already. When the new file lands in its place, the broken one is gone. When it lands elsewhere (another format, today's file name, or a good copy the library already has), it takes over everything that pointed at the broken file, as **Keep the selected copy** does for a duplicate, and the broken file goes to the music trash when it is on. A song that doesn't download keeps its file as it was, with the reason. The run can be stopped between songs.
+
+**Remove leftovers** deletes the pieces of unfinished downloads for good: they are never songs.
+
 ## Downloaded again under a new Spotify ID
 
 Spotify sometimes replaces a playlist's track with the same song under a new ID — a re-release, a remaster, a regional version. Downtify remembers a monitored playlist's tracks by ID, so the replacement looks new and is downloaded again, though nobody changed the playlist. The check lists songs a monitored playlist holds under several IDs in several files.
 
 ## API
 
-All admin-only, under `/api/doctor`: `GET /api/doctor` (the running or last job and the last result of each kind), `POST /scan`, `POST /cancel`, `POST /slskd/scan`, `GET /slskd/files`, `POST /slskd/clean`, `POST /slskd/release`, `POST /playlists/preview`, `POST /playlists/merge`, `POST /navidrome/repair`, `POST /duplicates/merge` (`keep`, `remove`), `POST /duplicates/keep` (`files`) and `POST /duplicates/keep/reset`. One Doctor job runs at a time. `GET /api/doctor` also lists the sections that are out of date (`stale`); their repairs answer `409` with `rescan_first` until they are checked again.
+All admin-only, under `/api/doctor`: `GET /api/doctor` (the running or last job and the last result of each kind), `POST /scan`, `POST /cancel`, `POST /slskd/scan`, `GET /slskd/files`, `POST /slskd/clean`, `POST /slskd/release`, `POST /playlists/preview`, `POST /playlists/merge`, `POST /navidrome/repair`, `POST /duplicates/merge` (`keep`, `remove`), `POST /duplicates/keep` (`files`), `POST /duplicates/keep/reset`, `POST /broken/scan`, `POST /broken/redownload` (`files`) and `POST /broken/leftovers/clean` (`files`). One Doctor job runs at a time. `GET /api/doctor` also lists the sections that are out of date (`stale`); their repairs answer `409` with `rescan_first` until they are checked again.
 
 The [AI helper](#ai-helper), also admin-only: `GET /api/doctor/ai` (whether it runs, its key and its suggestions), `POST /ai/start`, `POST /ai/stop`, `PUT /ai/settings` (`can_apply`), `POST /ai/apply` and `POST /ai/dismiss` (`ids`), and `POST /ai/clear`. The assistant itself talks to `/api/doctor/ai/mcp` (MCP over HTTP, one JSON answer per `POST`), which takes the helper's key as `Authorization: Bearer` instead of a sign-in.

@@ -3129,6 +3129,42 @@ export default {
     formatsDeleted: 'Os originais foram apagados.',
     formatsFailed:
       'Não puderam ser convertidos, deixados como estavam: {count}',
+    broken: {
+      title: 'Músicas com defeito',
+      hint: 'Músicas que não tocam: arquivos vazios ou que não podem ser lidos como áudio, muitas vezes o que um download interrompido no meio deixou. Cada uma pode ser baixada de novo como qualquer música, e o arquivo novo herda suas playlists, curtidas e monitoramentos. Também encontra os pedaços deixados por downloads inacabados (.part, .ytdl, .webm).',
+      find: 'Procurar músicas com defeito',
+      none: 'Nenhuma música com defeito.',
+      found: 'Músicas com defeito: {count}.',
+      unknownNote:
+        'O Downtify não sabe que músicas são estas (sem registro, tags ou nome “Artista - Título”), então não podem ser baixadas de novo: {count}.',
+      reasonEmpty: 'arquivo vazio',
+      reasonUnreadable: 'não pode ser lido como áudio',
+      unknown: 'música desconhecida',
+      listLabel: 'Músicas com defeito',
+      again: 'Baixar de novo ({count})',
+      againTitle: 'Baixar estas músicas de novo?',
+      againBody:
+        'Músicas para baixar de novo: {count}. Cada uma é baixada das suas fontes na sua ordem, o arquivo novo herda as playlists, curtidas e monitoramentos do defeituoso, e o arquivo defeituoso vai {where}. Uma música que não baixar mantém o arquivo como estava. Pode demorar; você pode parar entre as músicas.',
+      againConfirm: 'Baixar de novo',
+      replaced: 'Baixadas de novo: {count}.',
+      stopped: 'Parado. Ficaram como estavam: {count}.',
+      failed: 'Não puderam ser baixadas de novo, ficaram como estavam: {count}',
+      leftovers: 'Restos de downloads inacabados: {count} · {size}',
+      leftoversNone: 'Nenhum resto de download inacabado.',
+      leftoversRemove: 'Remover restos',
+      leftoversTitle: 'Remover estes restos?',
+      leftoversBody:
+        'Arquivos a remover para sempre: {count} ({size}). São pedaços de downloads que nunca terminaram (.part, .ytdl, .webm…), não músicas.',
+      leftoversConfirm: 'Remover',
+      leftoversRemoved: 'Removidos: {count} · {size}.',
+      badge: 'A corrigir: {count}',
+      error: {
+        missing: 'o arquivo sumiu',
+        broken_plays: 'agora toca',
+        broken_unknown: 'o Downtify não sabe que música é',
+        broken_download_failed: 'nenhuma das suas fontes tinha',
+      },
+    },
     convertError: {
       missing: 'o arquivo sumiu',
       convert_failed: 'o ffmpeg não conseguiu lê-lo',
@@ -3155,6 +3191,10 @@ export default {
     step: {
       convert: 'Convertendo arquivos…',
       convert_publish: 'Atualizando a biblioteca…',
+      broken_list: 'Listando os arquivos da biblioteca…',
+      broken_read: 'Verificando cada música…',
+      redownload: 'Baixando músicas de novo…',
+      leftovers_clean: 'Removendo restos…',
       starting: 'Iniciando…',
       library: 'Lendo a biblioteca…',
       playlists: 'Lendo as playlists…',
