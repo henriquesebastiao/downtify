@@ -59,6 +59,7 @@ EVENTS = (
     'slskd_outage',
     'ytdlp',
     'youtube_cookies',
+    'disk_space',
     'spotify',
 )
 #: Events added after channels were first saved, with the date. A saved
@@ -68,6 +69,7 @@ _ADDED_EVENTS = (
     'slskd_outage',
     'ytdlp',
     'youtube_cookies',
+    'disk_space',
     'spotify',
 )  # 2026-11
 CHANNELS = ('discord', 'ntfy', 'gotify', 'webhook')
@@ -98,6 +100,7 @@ _DEFAULT_EVENTS = [
     'slskd_outage',
     'ytdlp',
     'youtube_cookies',
+    'disk_space',
     'spotify',
 ]
 _DEFAULT_PHASES = ['start', 'finish', 'fail']
@@ -399,6 +402,9 @@ _EVENT_TEXT = {
         'YouTube cookies: {n} changes',
         'warning',
     ),
+    # Downloads paused for low disk space, or resumed
+    # (downtify/disk_guard.py).
+    'disk_space': ('Disk space', 'Disk space: {n} changes', 'warning'),
     # Spotify changed a query code: found again, or still broken
     # (downtify/spotify_hashes.py).
     'spotify': ('Spotify', 'Spotify: {n} changes', 'warning'),

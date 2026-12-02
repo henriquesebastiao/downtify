@@ -2294,6 +2294,10 @@ export default {
     ytdlpBootError: '업데이트된 yt-dlp를 불러오지 못했습니다: {error}',
     ytdlpNotify:
       '설정 > 알림에서 YouTube 다운로드가 계속 실패할 때, yt-dlp가 업데이트될 때, 쿠키가 로그아웃될 때 알림을 받을 수 있습니다.',
+    diskSpaceGroup: '디스크 공간',
+    minFreeSpace: '여유 공간이 이보다 적으면 다운로드 일시 중지(GB)',
+    minFreeSpaceHint:
+      '다운로드 폴더와 데이터 폴더를 30초마다 확인합니다. 여유 공간이 이보다 1GB 더 생기면 다운로드가 스스로 다시 시작합니다. 0이면 끕니다.',
     themeGrey: '회색',
     slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
     slskdOutagePauseHint:
@@ -2642,6 +2646,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
     event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',
+    event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },
   port: {

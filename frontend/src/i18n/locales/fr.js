@@ -2360,6 +2360,11 @@ export default {
     ytdlpBootError: 'Le yt-dlp mis à jour n’a pas pu être chargé : {error}',
     ytdlpNotify:
       'Réglages > Notifications peut vous prévenir quand les téléchargements YouTube échouent sans cesse, quand yt-dlp est mis à jour et quand les cookies sont déconnectés.',
+    diskSpaceGroup: 'Espace disque',
+    minFreeSpace:
+      'Mettre les téléchargements en pause sous cet espace libre (Go)',
+    minFreeSpaceHint:
+      'Vérifié toutes les 30 secondes sur les dossiers de téléchargement et de données. Les téléchargements reprennent tout seuls dès qu’il y a 1 Go de plus. 0 désactive cette option.',
   },
   shortcuts: {
     title: 'Raccourcis clavier',
@@ -2713,6 +2718,8 @@ export default {
     event_ytdlp:
       'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
     event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',
+    event_disk_space:
+      'Disque presque plein : téléchargements en pause ou repris',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
   },
   port: {

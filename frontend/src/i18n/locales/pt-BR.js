@@ -2318,6 +2318,10 @@ export default {
     ytdlpBootError: 'O yt-dlp atualizado não carregou: {error}',
     ytdlpNotify:
       'Configurações > Notificações pode avisar quando os downloads do YouTube continuam falhando, quando o yt-dlp é atualizado e quando os cookies perdem a sessão.',
+    diskSpaceGroup: 'Espaço em disco',
+    minFreeSpace: 'Pausar os downloads abaixo deste espaço livre (GB)',
+    minFreeSpaceHint:
+      'Verificado a cada 30 segundos nas pastas de download e de dados. Os downloads voltam sozinhos quando houver 1 GB a mais que isso. 0 desativa.',
     themeGrey: 'Cinza',
     slskdOutagePause: 'Pausar os downloads quando o slskd cair',
     slskdOutagePauseHint:
@@ -2669,6 +2673,7 @@ export default {
     event_ytdlp:
       'yt-dlp: downloads do YouTube falhando ou funcionando de novo, atualizado, nova versão disponível',
     event_youtube_cookies: 'Cookies do YouTube sem sessão, ou login pedido',
+    event_disk_space: 'Disco quase cheio: downloads pausados ou retomados',
     event_spotify: 'O Spotify mudou o player: consertado sozinho, ou quebrado',
   },
   port: {
