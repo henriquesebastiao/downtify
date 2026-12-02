@@ -61,7 +61,7 @@ Downtify yüklenen dosyanın oturumunu kendisi açık tutar:
 Size kalanlar:
 
 - **Gizli pencereden dışa aktarın ve pencereyi kapatın.** Gizli bir pencerede YouTube'a giriş yapın, aynı sekmede `youtube.com/robots.txt` adresini açın, çerezleri dışa aktarın ve pencereyi kapatın. Kullanmaya devam ettiğiniz bir sekme oturumu kendisi yeniler ve Downtify'ın kopyasının oturumu dakikalar içinde kapanır. Mümkünse aynı hesabı aynı anda normal bir pencerede kullanmayın.
-- **Ekranda *Oturum kapandı* yazınca yeni bir dosya yükleyin.** Google oturumu yine de sonlandırabilir (parola değişikliği, "tüm cihazlardan çıkış", güvenlik incelemesi). Günlük de bunu söyler: `YouTube cookies are signed out`.
+- **Ekranda *Oturum kapandı* yazınca yeni bir dosya yükleyin.** Google oturumu yine de sonlandırabilir (parola değişikliği, "tüm cihazlardan çıkış", güvenlik incelemesi). Günlük de bunu söyler: `YouTube cookies are signed out`; **YouTube çerezleri** [bildirimi](notifications.md) de bunu söyler (bir kanal kurulduğunda varsayılan olarak açıktır).
 - Bazı bölgeler, YouTube yaş kısıtlamalı herhangi bir içerik sunmadan önce Google hesabında tam kimlik doğrulaması ister. Oturum açık olması her zaman yetmez.
 
 ::: info Neden "Google ile oturum aç" düğmesi yok

@@ -211,6 +211,18 @@ Cliquez sur le nom d’une surveillance ou sur son bouton **Modifier**. La boît
 
 C’est pratique pour des playlists « vivantes » qu’on remplace : ouvrez la surveillance pour vérifier quelle playlist elle suit vraiment, et collez la nouvelle si elle a changé.
 
+## Suivis illisibles
+
+Chaque vérification commence par lire les morceaux de la playlist (ou les sorties de l’artiste). Quand cela échoue — la playlist a été supprimée ou rendue privée, le service a changé ou n’a pas répondu —, le suivi ne reçoit plus de nouveaux morceaux, et jusqu’ici seul le journal le montrait.
+
+Désormais, après trois vérifications ratées d’affilée :
+
+- le suivi affiche un badge rouge **Illisible** sur la page Surveillance (survolez-le pour voir la raison, depuis quand et l’erreur), et sa page explique pourquoi ;
+- le filtre **Illisible** à côté de **Tout** n’affiche que ces suivis ;
+- la [notification](notifications.md) des **suivis** le signale, une fois.
+
+La raison est une estimation tirée de l’erreur : _introuvable — supprimée ou rendue privée ?_, _le service n’a pas répondu_ ou _Spotify a changé son lecteur_. La première vérification qui parvient à le relire retire le badge, avec un message « fonctionne de nouveau » si l’alerte était partie. Les compteurs sont gardés dans `<data>/watch_reads.json` et survivent donc à un redémarrage ; supprimer un suivi oublie son compteur.
+
 ## Tri
 
 Le contrôle **Trier par** au-dessus de la liste ordonne l’onglet courant par :
@@ -248,6 +260,19 @@ Le M3U de la playlist est réécrit **après la fin de chaque morceau**, si bien
 Les téléchargements manuels de playlists/albums et les imports CSV se comportent de même. Voir [Export M3U](m3u-export.md#when-it-is-written) pour les détails.
 
 Avec [Enregistrer la pochette de la playlist](playlist-cover-art.md) activé, la pochette est récupérée une fois par passage qui a des morceaux à télécharger — avant le premier d’entre eux, pour que le dossier ressemble à la playlist pendant qu’il se remplit. Un passage qui ne trouve rien de nouveau ne la récupère pas de nouveau.
+
+## Quand une playlist est renommée sur son service
+
+Renommez une playlist surveillée sur Spotify, YouTube Music ou Deezer et la vérification suivante la renomme aussi dans Downtify. Le nom arrive avec les titres : cela ne coûte aucune requête de plus.
+
+- La surveillance, la playlist de la Bibliothèque et son M3U prennent le nouveau nom. La pochette suit le M3U, et les titres masqués, le partage et les favoris sont conservés.
+- **Les fichiers audio restent où ils sont.** Les titres déjà téléchargés gardent leur place dans le dossier de l’ancien nom, et le nouveau M3U pointe vers eux à cet endroit : rien n’est retéléchargé. Les nouveaux titres vont dans le dossier du nouveau nom.
+- **Navidrome suit.** La playlist de Downtify dans Navidrome garde son id et prend le nouveau nom, si bien que les lecteurs qui l’ont épinglée l’ont toujours. Avec l’import M3U activé, l’import de l’ancien M3U par Navidrome est supprimé et le M3U renommé est importé au scan suivant.
+
+L’ancien nom reste dans deux cas, et le journal en donne la raison :
+
+- Vous avez donné à la playlist un nom à vous avec **Renommer** dans la Bibliothèque. Ce nom vous appartient, et le nouveau nom de la source ne l’écrase pas.
+- Une autre playlist porte déjà le nouveau nom. Les deux ne sont jamais fusionnées.
 
 ## Ce qui arrive aux morceaux qui quittent une playlist
 

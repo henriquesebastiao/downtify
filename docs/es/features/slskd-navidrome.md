@@ -59,6 +59,16 @@ Downtify busca en slskd con el título y el artista de la canción y ordena los 
 
 Si no aparece nada aceptable, la transferencia no termina dentro del **Tiempo de espera total**, o se queda en cola en el par remoto sin avanzar más que el **Tiempo de espera en cola**, Downtify pasa a la siguiente fuente de audio.
 
+### Cuando slskd está fuera de la red Soulseek
+
+La página web de slskd puede estar en marcha mientras slskd está desconectado de la red Soulseek: el servidor de Soulseek está caído, o slskd se desconectó y no puede volver a iniciar sesión. Entonces slskd rechaza todas las búsquedas, y cada canción se bajaría de la siguiente fuente (YouTube Music, YouTube…) — en una cola larga o una tanda de [seguimientos de artistas](playlist-monitor.md) nuevos, miles de canciones.
+
+Antes de buscar, Downtify pregunta a slskd si tiene sesión iniciada en Soulseek. Si no la tiene, la canción pasa directamente a la siguiente fuente, y el panel [Por qué no se usó slskd](download-queue.md#why-slskd-wasnt-used) la cuenta como **slskd estaba fuera de la red Soulseek**.
+
+**Pausar las descargas cuando slskd no funciona** (Ajustes → Fuentes de audio → slskd, `25` por defecto) corta esa racha. Tras esa cantidad de canciones seguidas que slskd no pudo buscar (fuera de la red, inalcanzable o rechazando búsquedas), Downtify [pausa la cola de descargas](download-queue.md#pausing-and-resuming) y avisa a los canales de [notificación](notifications.md). Las canciones que slskd buscó pero no encontró no cuentan, y cualquier canción que slskd busque reinicia la cuenta.
+
+Mientras la cola está pausada así, Downtify pregunta a slskd cada minuto y reanuda la cola cuando slskd vuelve a iniciar sesión, con un segundo mensaje. Si pulsas tú **Reanudar descargas** (o **Pausar descargas**), tomas el control: Downtify deja de esperar a slskd. Tras un reinicio la cola sigue pausada hasta que la reanudes. `0` lo desactiva.
+
 ### Dejar los archivos en su sitio
 
 Con **Dejar los archivos de slskd en su sitio** activado (lo predeterminado), el archivo descargado se queda en la carpeta de slskd: Downtify escribe allí mismo los metadatos, la portada y la letra y lo registra en la biblioteca con una ruta `slskd/…`. La Biblioteca, el reproductor y los archivos M3U usan esa ruta, y se sirve a través de `/media/slskd/…`.

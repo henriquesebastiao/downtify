@@ -25,7 +25,7 @@ const routes = [
     component: () => import('/src/views/TopSongsView.vue'),
   },
   {
-    path: '/queue/:tab(active|queued|done|failed|all)?',
+    path: '/queue/:tab(active|queued|done|failed|missing|all)?',
     name: 'Queue',
     // Switching tabs keeps the page (and the mounted queue list).
     meta: { viewKey: 'queue' },

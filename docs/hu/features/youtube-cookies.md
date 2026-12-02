@@ -61,7 +61,7 @@ A Downtify magától bejelentkezve tartja a feltöltött fájlt:
 Ami továbbra is rád marad:
 
 - **Privát ablakból exportálj, majd zárd be.** Jelentkezz be a YouTube-ra egy privát ablakban, ugyanabban a lapon nyisd meg a `youtube.com/robots.txt` oldalt, exportáld a sütiket, majd zárd be az ablakot. Egy tovább használt lap magától lecseréli a munkamenetet, és a Downtify másolata percek alatt kijelentkezik. Ha teheted, ne használd ugyanazt a fiókot egyszerre egy normál ablakban.
-- **Tölts fel új fájlt, ha a képernyő *Kijelentkezve* állapotot mutat.** A Google ettől még megszakíthatja a munkamenetet (jelszócsere, „kijelentkezés minden eszközről”, biztonsági ellenőrzés). A napló is jelzi: `YouTube cookies are signed out`.
+- **Tölts fel új fájlt, ha a képernyő *Kijelentkezve* állapotot mutat.** A Google ettől még megszakíthatja a munkamenetet (jelszócsere, „kijelentkezés minden eszközről”, biztonsági ellenőrzés). A napló is jelzi: `YouTube cookies are signed out`, és a **YouTube-sütik** [értesítés](notifications.md) is (alapból be van kapcsolva, ha van beállított csatorna).
 - Egyes régiókban a Google-fiók teljes személyazonosság-ellenőrzése szükséges, mielőtt a YouTube bármilyen korhatáros tartalmat kiszolgálna. A bejelentkezés nem mindig elég.
 
 ::: info Miért nincs „Bejelentkezés Google-fiókkal” gomb

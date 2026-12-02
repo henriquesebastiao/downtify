@@ -22,20 +22,32 @@ Everyone sees whether the queue is paused; only an admin can pause or resume it,
 
 The same global control is available at the top of Settings → Downloads & files (`/settings/files`) and in Playlist Monitor (`/monitor`), next to Check all. Both read the confirmed server state. They require an administrator's web session; a paired phone token does not grant server administration. On a lost confirmation, use Check status before sending another change.
 
+## When the disk is almost full
+
+Downtify pauses the queue by itself before the disk runs out, instead of letting every download fail with "No space left on device" (and leave half-written files behind).
+
+- Every 30 seconds it looks at the free space of the download folder and of the data folder (settings and databases).
+- When either has less than **Pause downloads below this much free space** (Settings → Downloads & files → Disk space, 5 GB by default, `0` = never), the queue is paused like **Pause downloads** does, and the **Disk space** [notification](notifications.md) says which folder and how much is left. Running downloads finish.
+- Once every folder has 1 GB more than the limit again, the queue resumes by itself, with a second message. If the queue is also paused because [slskd is away](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network), it waits for slskd.
+- If the queue was already paused when space ran low, it only says so and leaves the pause to you.
+- Pausing or resuming by hand takes over: after you resume on a nearly full disk, Downtify won't pause again until space has gone back above the limit and dropped once more.
+- The pause is kept across a restart like any other; resume it by hand if Downtify restarted while it was paused.
+
 ## Why slskd wasn't used
 
 With [slskd](slskd-navidrome.md) first in the source order, a song it can't serve is downloaded by the next source (YouTube Music, YouTube…) or not at all. For an admin, the **Why slskd wasn't used** panel next to the queue counts why that happened, as bars, most frequent first:
 
-| Reason                                                                    | What it means                                                                        |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Nobody shared it**                                                      | No user had the song with a free upload slot                                         |
-| **No file matched the song**                                              | Files came back, but none matched the title, artist and length                       |
-| **Match below the minimum score**                                         | A close file scored below the threshold that keeps remixes and live versions out     |
-| **Blocked by quality rules**                                              | Matching files failed the format or bitrate rules (Settings → Audio sources → slskd) |
-| **Search / Download ran out of time**                                     | The search or the transfer took longer than the slskd timeouts                       |
-| **Transfers failed**                                                      | Every file picked was refused or never arrived complete                              |
-| **Wrong song in the file**                                                | The downloaded file's tags named another song; it was kept in slskd's folder         |
-| **Couldn't reach slskd** / **Search didn't start** / **slskd not set up** | slskd itself wasn't available                                                        |
+| Reason                                                                    | What it means                                                                                                               |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Nobody shared it**                                                      | No user had the song with a free upload slot                                                                                |
+| **No file matched the song**                                              | Files came back, but none matched the title, artist and length                                                              |
+| **Match below the minimum score**                                         | A close file scored below the threshold that keeps remixes and live versions out                                            |
+| **Blocked by quality rules**                                              | Matching files failed the format or bitrate rules (Settings → Audio sources → slskd)                                        |
+| **Search / Download ran out of time**                                     | The search or the transfer took longer than the slskd timeouts                                                              |
+| **Transfers failed**                                                      | Every file picked was refused or never arrived complete                                                                     |
+| **Wrong song in the file**                                                | The downloaded file's tags named another song; it was kept in slskd's folder                                                |
+| **Couldn't reach slskd** / **Search didn't start** / **slskd not set up** | slskd itself wasn't available                                                                                               |
+| **slskd was off the Soulseek network**                                    | slskd ran but wasn't logged in to Soulseek ([what happens then](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network)) |
 
 Click a reason to see what to change and the latest songs it happened to, with details such as the best match's score or how many files the quality rules turned down. The line below says what was used instead. Songs slskd served, and songs already in the library, aren't counted. **Reset** starts the count over, so after changing a setting the next downloads show whether it helped. Songs and files are not touched.
 
@@ -44,6 +56,14 @@ Click a reason to see what to change and the latest songs it happened to, with d
 A song the [Playlist Monitor](playlist-monitor.md) downloads says which watch it is for: under its title, **From …** with the playlist's cover or the artist's photo. Click it to open that watch's page, where you can pause it or stop watching. The **Downloading for watches** panel next to the queue lists every watch with songs in the queue — how many, and how many are still to go — with a link to the original playlist or artist. It's the quickest way to find the generated mix or playlist that keeps bringing in songs you don't listen to.
 
 Songs you download yourself show no watch.
+
+## Still missing
+
+The **Still missing** tab lists every song that failed and hasn't been downloaded since, whether a [watch](playlist-monitor.md) or the queue was getting it. Unlike **Failed**, it's read from what Downtify saved, so its count stays after you reload the page or restart, and it includes songs a watch check failed on.
+
+Each song shows its last error, how many times it failed, when it first and last failed, and where it came from (**From …** a watch, or the queue). A song leaves the list by itself as soon as any source downloads it, even if an earlier source failed first. A song that left its playlist leaves too.
+
+After an update that may help (a yt-dlp fix, a new or changed audio source), click **Try all again**, or **Try again** on one song. Queue songs go back on the queue; for a watch's songs the watch is checked again. What still fails stays on the list.
 
 ## Restarting or updating
 
