@@ -896,6 +896,13 @@ export default {
     acoustidNoTool:
       'El servidor no puede crear huellas: instala fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Ajustes',
+    replaygain: 'Añadir etiquetas ReplayGain',
+    replaygainHint:
+      'Mide la sonoridad de los archivos sin ganancia de pista y la escribe como etiquetas ReplayGain, para Navidrome y otros reproductores.',
+    replaygainQuickTitle: 'ReplayGain para canciones antiguas',
+    replaygainQuickHint:
+      'Navidrome y muchos otros reproductores igualan el volumen con las etiquetas ReplayGain del archivo. Aquí se mide con FFmpeg cada canción que no las tiene y se escriben su ganancia de pista y su pico (R128_TRACK_GAIN en archivos Opus). Solo cambian esas etiquetas, mediante la misma copia verificada que en cualquier mejora. Medir lee cada archivo entero, así que una biblioteca grande tarda un rato; una canción que el reproductor integrado ya midió no se vuelve a medir.',
+    replaygainAddButton: 'Añadir etiquetas ReplayGain',
     lyricsPlainOnly:
       'Solo letra sin sincronizar: {count} — se cambia por la sincronizada cuando se encuentra',
     lyricsOutcome:
@@ -916,6 +923,7 @@ export default {
     stageLyrics: 'Buscando letra',
     stageWriting: 'Escribiendo el archivo',
     stageFingerprint: 'Tomando la huella',
+    stageMeasuring: 'Midiendo la sonoridad',
     loadFailed: 'No se pudo cargar la mejora de la biblioteca',
   },
   usage: {
@@ -2105,6 +2113,10 @@ export default {
     syncDelay: 'Pausa entre la sincronización',
     syncDelayHint:
       'Espera después de cada lote de canciones importadas (tamaño = Descargas simultáneas) antes de buscar letra, portada y género. Evita límites de tasa en carpetas grandes.',
+    loudnessGroup: 'Sonoridad',
+    replaygain: 'Escribir etiquetas ReplayGain',
+    replaygainHint:
+      'Mide cada descarga nueva y escribe su ganancia de pista y su pico en el archivo, para que Navidrome y otros reproductores igualen el volumen. Añade unos segundos por canción. Los archivos antiguos las reciben desde Biblioteca → Mejorar biblioteca. Desactivado por defecto.',
     idsGroup: 'IDs de canciones',
     isrc: 'Escribir códigos ISRC',
     isrcHint:

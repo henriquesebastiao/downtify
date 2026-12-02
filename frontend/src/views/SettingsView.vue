@@ -1053,6 +1053,17 @@
               </SettingRow>
               <AcoustidSettings v-if="s.acoustid_enabled" />
             </SettingGroup>
+            <SettingGroup :title="t('settings.loudnessGroup')">
+              <SettingRow
+                :label="t('settings.replaygain')"
+                :description="t('settings.replaygainHint')"
+              >
+                <UiSwitch
+                  v-model="s.write_replaygain"
+                  :aria-label="t('settings.replaygain')"
+                />
+              </SettingRow>
+            </SettingGroup>
           </template>
 
           <!-- Navidrome -->
