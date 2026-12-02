@@ -577,6 +577,15 @@
                   :label="t('settings.avoidFormats')"
                 />
               </SettingRow>
+              <SettingRow
+                :label="t('settings.verifyAudio')"
+                :description="t('settings.verifyAudioHint')"
+              >
+                <UiSwitch
+                  v-model="s.verify_downloaded_audio"
+                  :aria-label="t('settings.verifyAudio')"
+                />
+              </SettingRow>
             </SettingGroup>
 
             <SettingGroup :title="t('settings.filesGroup')">
@@ -1052,6 +1061,17 @@
                 />
               </SettingRow>
               <AcoustidSettings v-if="s.acoustid_enabled" />
+            </SettingGroup>
+            <SettingGroup :title="t('settings.loudnessGroup')">
+              <SettingRow
+                :label="t('settings.replaygain')"
+                :description="t('settings.replaygainHint')"
+              >
+                <UiSwitch
+                  v-model="s.write_replaygain"
+                  :aria-label="t('settings.replaygain')"
+                />
+              </SettingRow>
             </SettingGroup>
           </template>
 

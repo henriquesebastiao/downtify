@@ -20,6 +20,11 @@ Three categories are handled, all of them writes to tags:
     Re-read the track from Spotify and write back album, album artist,
     release date and track number.
 
+Opt-in categories, each a run of its own: ``isrc`` and ``acoustid``
+(the recording's ISRC, from Deezer or by the file's sound) and
+``replaygain`` (a ReplayGain track gain for players that level songs
+from tags, measured with FFmpeg).
+
 Audio replacement is a separate, explicitly selected Deemix mode. It
 prepares verified recordings, publishes playlist/catalog references,
 then optionally removes only unchanged originals with durable receipts.
@@ -49,7 +54,9 @@ from mutagen import File as MutagenFile
 from . import acoustid as acoustid_mod
 from . import cover_sources, providers, spotify
 from . import isrc as isrc_mod
+from . import loudness as loudness_mod
 from . import lyrics as lyrics_mod
+from . import replaygain as replaygain_mod
 from .download_queue import queue_pause
 from .downloader import embed_lyrics, embed_metadata
 from .library_cache_keys import file_content_key
@@ -100,6 +107,11 @@ CATEGORY_ACOUSTID = 'acoustid'
 ACOUSTID_LOOKUP_ONLY = 'acoustid_lookup'
 #: The look-up-only markers: no job's category, they ride along a run.
 _LOOKUP_ONLY = (ISRC_LOOKUP_ONLY, ACOUSTID_LOOKUP_ONLY)
+#: Add a ReplayGain track gain to files without one
+#: (:mod:`downtify.replaygain`). Opt-in and a run of its own like
+#: ``isrc``: every file it queues is measured with FFmpeg, which reads
+#: the whole file.
+CATEGORY_REPLAYGAIN = 'replaygain'
 
 #: Every category a scan reports on, in the order the UI shows them.
 CATEGORIES = (CATEGORY_ARTWORK, CATEGORY_LYRICS, CATEGORY_METADATA)
@@ -122,6 +134,7 @@ SUPPORTED_CATEGORIES = (
     ISRC_LOOKUP_ONLY,
     CATEGORY_ACOUSTID,
     ACOUSTID_LOOKUP_ONLY,
+    CATEGORY_REPLAYGAIN,
     'audio',
 )
 
@@ -195,6 +208,9 @@ def normalize_categories(raw: Any) -> tuple[str, ...]:
             if (ISRC_LOOKUP_ONLY in wanted)
             else (CATEGORY_ISRC,)
         )
+    if CATEGORY_REPLAYGAIN in wanted:
+        # Measuring is slow: a run of its own too.
+        return (CATEGORY_REPLAYGAIN,)
     picked = tuple(name for name in SUPPORTED_CATEGORIES if name in wanted)
     return picked or CATEGORIES
 
@@ -265,7 +281,12 @@ def _summarize(
 
     counts = {name: 0 for name in CATEGORIES}
     sizes = {name: 0 for name in CATEGORIES}
-    for extra in ('audio', CATEGORY_ISRC, CATEGORY_ACOUSTID):
+    for extra in (
+        'audio',
+        CATEGORY_ISRC,
+        CATEGORY_ACOUSTID,
+        CATEGORY_REPLAYGAIN,
+    ):
         if any(extra in job.get('categories', []) for job in jobs):
             counts[extra] = 0
             sizes[extra] = 0
@@ -508,6 +529,12 @@ class UpgradeDeps:
     # The AcoustID application key (downtify/acoustid.py), read when a
     # run needs it; never kept in the settings.
     acoustid_key: Optional[Callable[[], str]] = None
+    # The player's loudness measurement of a file, while it is still
+    # valid (LoudnessAnalyzer.info): the ReplayGain run reuses it rather
+    # than measuring the same bytes again.
+    loudness_info: Optional[
+        Callable[[str, Path], Optional[dict[str, Any]]]
+    ] = None
 
 
 def resolve_track(stored_path: str, ctx: LibraryContext) -> Optional[Path]:
@@ -675,9 +702,12 @@ def _write_upgrade(
     return None
 
 
-def _write_isrc(full: Path, code: str) -> Optional[str]:
-    """Add *code* as *full*'s ISRC through a verified working copy (only
-    that tag changes); error text or ``None``."""
+def _write_staged(
+    full: Path, write: Callable[[Path], bool], failure: str
+) -> Optional[str]:
+    """Run *write* (one tag writer, true when it wrote) on a verified
+    working copy of *full*: only that tag changes. Error text (*failure*
+    when the writer didn't write) or ``None``."""
 
     try:
         stage = _stage(full)
@@ -685,12 +715,23 @@ def _write_isrc(full: Path, code: str) -> Optional[str]:
         if exc.errno == errno.EROFS:
             return _READ_ONLY_DETAIL
         return f'Could not stage a copy: {exc}'
-    if not isrc_mod.write(stage.staged, code):
+    if not write(stage.staged):
         _discard(stage)
-        return 'Could not write the ISRC tag'
+        return failure
     if not _commit(stage):
         return 'The rewritten file did not verify; kept the original'
     return None
+
+
+def _write_isrc(full: Path, code: str) -> Optional[str]:
+    """Add *code* as *full*'s ISRC through a verified working copy (only
+    that tag changes); error text or ``None``."""
+
+    return _write_staged(
+        full,
+        lambda staged: isrc_mod.write(staged, code),
+        'Could not write the ISRC tag',
+    )
 
 
 def _add_isrc(
@@ -755,12 +796,38 @@ def _apply_isrc(
 ) -> UpgradeOutcome:
     """Write *code* as *full*'s ISRC and let the library follow it."""
 
+    return _apply_tag(
+        stored_path,
+        full,
+        lambda: _write_isrc(full, code),
+        deps=deps,
+        ctx=ctx,
+        stage_now=stage_now,
+        category=category,
+        detail=detail,
+    )
+
+
+def _apply_tag(
+    stored_path: str,
+    full: Path,
+    write: Callable[[], Optional[str]],
+    *,
+    deps: 'UpgradeDeps',
+    ctx: LibraryContext,
+    stage_now: Callable[[str], None],
+    category: str,
+    detail: str,
+) -> UpgradeOutcome:
+    """Rewrite *full* with *write* (error text or ``None``, see
+    :func:`_write_staged`) and let the library follow the file."""
+
     stage_now('writing')
     try:
         old_key = file_content_key(full) or ''
     except Exception:
         old_key = ''
-    error = _write_isrc(full, code)
+    error = write()
     if error == _READ_ONLY_DETAIL:
         return UpgradeOutcome(JOB_SKIPPED, error, checked=False)
     if error:
@@ -783,6 +850,76 @@ def _apply_isrc(
         except Exception:
             logger.debug('Library upgrade: metadata cache refresh failed')
     return UpgradeOutcome(JOB_DONE, detail, changed=[category])
+
+
+def _measured_gain(
+    stored_path: str, full: Path, deps: 'UpgradeDeps'
+) -> Optional[replaygain_mod.TrackGain]:
+    """*full*'s loudness: the player's measurement when it is of these
+    very bytes (same size, modification time, inode and algorithm),
+    otherwise a fresh one. ``None`` for a silent file; ``ValueError``
+    when it can't be measured."""
+
+    profile = None
+    if deps.loudness_info is not None:
+        try:
+            profile = deps.loudness_info(stored_path, full)
+        except Exception:
+            logger.debug('Library upgrade: no stored loudness for {}', full)
+    if profile is None:
+        before = loudness_mod.file_signature(full)
+        profile = loudness_mod.measure_loudness(full)
+        if loudness_mod.file_signature(full) != before:
+            raise ValueError('The file changed while it was measured')
+    return replaygain_mod.from_profile(profile)
+
+
+def _add_replaygain(
+    stored_path: str,
+    full: Path,
+    *,
+    deps: 'UpgradeDeps',
+    ctx: LibraryContext,
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """The ReplayGain run for one track: measure it and add its track
+    gain (:mod:`downtify.replaygain`). A file that already has one, or
+    is silent, is left exactly as it is."""
+
+    if not replaygain_mod.supported(full):
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'ReplayGain tags are not written to this format'
+        )
+    if replaygain_mod.has_track_gain(full):
+        return UpgradeOutcome(JOB_SKIPPED, 'Already has ReplayGain tags')
+    stage_now('measuring')
+    try:
+        gain = _measured_gain(stored_path, full, deps)
+    except (OSError, ValueError) as exc:
+        return UpgradeOutcome(
+            JOB_FAILED, f'Could not measure the loudness: {exc}'[:200]
+        )
+    if gain is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Silent; no ReplayGain tags written'
+        )
+    return _apply_tag(
+        stored_path,
+        full,
+        lambda: _write_staged(
+            full,
+            lambda staged: replaygain_mod.write(staged, gain),
+            'Could not write the ReplayGain tags',
+        ),
+        deps=deps,
+        ctx=ctx,
+        stage_now=stage_now,
+        category=CATEGORY_REPLAYGAIN,
+        detail=(
+            f'{gain.integrated_lufs:.1f} LUFS; ReplayGain '
+            f'{replaygain_mod.format_gain(gain.gain_db)}'
+        ),
+    )
 
 
 def _acoustid_ready(deps: 'UpgradeDeps') -> tuple[str, str]:
@@ -898,6 +1035,11 @@ def upgrade_track(
     full, entry = found
     if _read_only_filesystem(full):
         return UpgradeOutcome(JOB_SKIPPED, _READ_ONLY_DETAIL, checked=False)
+    if CATEGORY_REPLAYGAIN in options.categories:
+        # Only the sound matters: no song to match.
+        return _add_replaygain(
+            stored_path, full, deps=deps, ctx=ctx, stage_now=stage_now
+        )
 
     spotify_id = (
         deps.spotify_id_for(stored_path) or ''
@@ -1150,6 +1292,13 @@ class LibraryUpgradeRunner:
                         )
                     )
                     continue
+                if CATEGORY_REPLAYGAIN in options.categories:
+                    jobs.extend(
+                        self._replaygain_jobs(
+                            entry, ctx, checks, options, tally, checked
+                        )
+                    )
+                    continue
                 due = self._categories_due(
                     checks.get(stored) or {},
                     options.recheck_days,
@@ -1238,6 +1387,45 @@ class LibraryUpgradeRunner:
             {
                 'file': stored,
                 'categories': [category],
+                'size': int(entry.get('size') or 0),
+                'title': str(entry.get('title') or ''),
+                'artist': str(entry.get('artist') or ''),
+            }
+        ]
+
+    def _replaygain_jobs(
+        self,
+        entry: dict[str, Any],
+        ctx: LibraryContext,
+        checks: dict[str, Any],
+        options: UpgradeOptions,
+        tally: dict[str, int],
+        checked: list[tuple[str, list[str]]],
+    ) -> list[dict[str, Any]]:
+        """A ReplayGain scan's job for *entry* (none or one): a file in a
+        format the tags go into, without a track gain. Only its tags are
+        read; the measuring waits for the run."""
+
+        stored = str(entry['file'])
+        if check_is_fresh(
+            (checks.get(stored) or {}).get(CATEGORY_REPLAYGAIN),
+            app_version=self.deps.version,
+            max_age_days=options.recheck_days,
+        ):
+            # Found tagged, or silent, recently: not even read.
+            tally['skipped'] += 1
+            return []
+        full = resolve_track(stored, ctx)
+        if full is None or not replaygain_mod.supported(full):
+            return []
+        if replaygain_mod.has_track_gain(full):
+            # Looking and finding it tagged is a check like any other.
+            checked.append((stored, [CATEGORY_REPLAYGAIN]))
+            return []
+        return [
+            {
+                'file': stored,
+                'categories': [CATEGORY_REPLAYGAIN],
                 'size': int(entry.get('size') or 0),
                 'title': str(entry.get('title') or ''),
                 'artist': str(entry.get('artist') or ''),

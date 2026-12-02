@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any, Callable, Optional
+from typing import TYPE_CHECKING, Any, Callable, Collection, Optional
 
 from downtify.db.config import Dialect
 from downtify.db.dialect import days_between_sql
@@ -290,6 +290,46 @@ class WatchHistoryStore:
                 (playlist_id,),
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def all_failures(
+        self, playlist_ids: Optional[Collection[int]] = None
+    ) -> list[dict[str, Any]]:
+        """The failing tracks of every watch (or of *playlist_ids*), each
+        with its ``playlist_id``, latest first: the Queue's "Still
+        missing" list."""
+
+        query = (
+            'SELECT playlist_id, track_id, name, artists, error, attempts, '
+            'first_failed_at, last_failed_at FROM watch_failures'
+        )
+        params: list[Any] = []
+        if playlist_ids is not None:
+            ids = sorted({int(pid) for pid in playlist_ids})
+            if not ids:
+                return []
+            query += f' WHERE playlist_id IN ({_marks(ids)})'
+            params = ids
+        with self._connect() as conn:
+            rows = conn.execute(
+                f'{query} ORDER BY last_failed_at DESC', params
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def downloaded_track_ids(self, track_ids: Collection[str]) -> set[str]:
+        """Which of *track_ids* some watch holds a file for by now."""
+
+        ids = sorted({str(tid) for tid in track_ids if tid})
+        found: set[str] = set()
+        with self._connect() as conn:
+            for start in range(0, len(ids), 500):
+                chunk = ids[start : start + 500]
+                rows = conn.execute(
+                    'SELECT DISTINCT track_spotify_id FROM downloaded_tracks '
+                    f'WHERE track_spotify_id IN ({_marks(chunk)})',
+                    chunk,
+                ).fetchall()
+                found.update(str(tuple(r)[0]) for r in rows)
+        return found
 
     def failure_counts(self) -> dict[int, int]:
         """``{watch id: tracks failing}``."""

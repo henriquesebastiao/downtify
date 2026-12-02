@@ -211,6 +211,18 @@ Kattints egy figyelés nevére vagy a **Szerkesztés** gombjára. A párbeszéda
 
 Ez hasznos a lecserélt „élő” lejátszási listáknál: nyisd meg a figyelést, hogy lásd, valójában melyik listát követi, és illeszd be az újat, ha megváltozott.
 
+## Nem olvasható figyelések
+
+Minden ellenőrzés a lejátszási lista számainak (vagy az előadó kiadásainak) beolvasásával kezdődik. Ha ez nem sikerül — a listát törölték vagy priváttá tették, a szolgáltatás megváltozott vagy nem válaszolt —, a figyelés nem kap új számokat, és ez eddig csak a naplóban látszott.
+
+Mostantól három egymás utáni sikertelen ellenőrzés után:
+
+- a figyelés piros **Nem olvasható** címkét mutat a Figyelő oldalon (vidd fölé az egeret az okért, az időpontért és a hibáért), az oldala pedig megmondja, miért;
+- a **Nem olvasható** szűrő az **Összes** mellett csak ezeket a figyeléseket listázza;
+- a **figyelések** [értesítés](notifications.md) egyszer jelzi.
+
+Az ok a hibából levont legjobb tipp: _nem található — törölték vagy priváttá tették?_, _a szolgáltatás nem válaszolt_ vagy _a Spotify megváltoztatta a lejátszóját_. Az első ellenőrzés, amely újra be tudja olvasni, eltávolítja a címkét, „újra működik” üzenettel, ha a riasztás kiment. A számlálók a `<data>/watch_reads.json` fájlban vannak, így újraindítás után is megmaradnak; egy figyelés törlése elfelejti a számlálóját.
+
 ## Rendezés
 
 A lista feletti **Rendezés** vezérlő az aktuális fület ez szerint rendezi:

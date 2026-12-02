@@ -536,6 +536,29 @@ export default {
     playCountSpotify: 'Reproducciones en Spotify',
     playCountYoutubeMusic: 'Reproducciones en YouTube Music (aproximado)',
   },
+  stillMissing: {
+    hint: 'Cada canción que falló y no se ha descargado desde entonces, de tus seguimientos y de la cola. Se guarda, así que sigue ahí tras recargar o reiniciar. Una canción sale de la lista en cuanto cualquier fuente la descarga. Tras una actualización (un arreglo de yt-dlp, una fuente nueva), vuelve a intentarlo.',
+    tryAll: 'Reintentar todas ({count})',
+    tryOne: 'Reintentar',
+    retrying: 'Reintentando',
+    fromQueue: 'De la cola',
+    attempts: {
+      one: 'Falló {count} vez',
+      other: 'Falló {count} veces',
+    },
+    since: 'primera {when}',
+    last: 'última {when}',
+    emptyTitle: 'No falta nada',
+    emptyBody: 'Todas las canciones que fallaron ya se descargaron.',
+    started: {
+      one: '{count} reintento iniciado',
+      other: '{count} reintentos iniciados',
+    },
+    checkFailed: {
+      one: 'No se pudo revisar {count} seguimiento',
+      other: 'No se pudieron revisar {count} seguimientos',
+    },
+  },
   slskdMisses: {
     title: 'Por qué no se usó slskd',
     hint: 'Canciones que descargó otra fuente, o que no se encontraron, después de que slskd no tuviera nada. Pulsa un motivo para ver ejemplos y qué cambiar.',
@@ -608,6 +631,7 @@ export default {
     tabQueued: 'En espera',
     tabDone: 'Completadas',
     tabFailed: 'Fallidas',
+    tabMissing: 'Aún faltan',
     tabAll: 'Todas',
     countActive: { one: '{count} descargando', other: '{count} descargando' },
     countQueued: { one: '{count} en espera', other: '{count} en espera' },
@@ -872,6 +896,13 @@ export default {
     acoustidNoTool:
       'El servidor no puede crear huellas: instala fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Ajustes',
+    replaygain: 'Añadir etiquetas ReplayGain',
+    replaygainHint:
+      'Mide la sonoridad de los archivos sin ganancia de pista y la escribe como etiquetas ReplayGain, para Navidrome y otros reproductores.',
+    replaygainQuickTitle: 'ReplayGain para canciones antiguas',
+    replaygainQuickHint:
+      'Navidrome y muchos otros reproductores igualan el volumen con las etiquetas ReplayGain del archivo. Aquí se mide con FFmpeg cada canción que no las tiene y se escriben su ganancia de pista y su pico (R128_TRACK_GAIN en archivos Opus). Solo cambian esas etiquetas, mediante la misma copia verificada que en cualquier mejora. Medir lee cada archivo entero, así que una biblioteca grande tarda un rato; una canción que el reproductor integrado ya midió no se vuelve a medir.',
+    replaygainAddButton: 'Añadir etiquetas ReplayGain',
     lyricsPlainOnly:
       'Solo letra sin sincronizar: {count} — se cambia por la sincronizada cuando se encuentra',
     lyricsOutcome:
@@ -892,6 +923,7 @@ export default {
     stageLyrics: 'Buscando letra',
     stageWriting: 'Escribiendo el archivo',
     stageFingerprint: 'Tomando la huella',
+    stageMeasuring: 'Midiendo la sonoridad',
     loadFailed: 'No se pudo cargar la mejora de la biblioteca',
   },
   usage: {
@@ -1014,6 +1046,52 @@ export default {
       metadata: 'Fotos y perfiles de artistas',
       temporary: 'Archivos temporales',
       other: 'Otros',
+    },
+    forecast: {
+      title: 'Cuándo se llena el disco',
+      hint: 'Calculado con el crecimiento de las últimas {weeks} semanas, sea cual sea el periodo elegido arriba.',
+      fullIn: 'Lleno en unos {span}',
+      beyond: 'No se llena en más de diez años',
+      notGrowing: 'El disco no se está llenando',
+      notGrowingHint:
+        'La biblioteca no ha crecido a su ritmo habitual últimamente, así que no hay fecha que dar.',
+      backlogTooBig: 'Lo que queda por descargar no cabe',
+      backlogTooBigHint:
+        'Quedan unos {size} por descargar, y el disco tiene {free} libres.',
+      around: 'Hacia el {date}, con {free} libres ahora.',
+      range:
+        'Entre {soonest} si se mantiene el ritmo de las dos últimas semanas y {latest} al ritmo más lento.',
+      tenYears: 'más de diez años',
+      rough: {
+        one: 'Solo hay {count} día de historial por ahora, así que es una estimación aproximada.',
+        other:
+          'Solo hay {count} días de historial por ahora, así que es una estimación aproximada.',
+      },
+      span: {
+        day: { one: '{count} día', other: '{count} días' },
+        week: { one: '{count} semana', other: '{count} semanas' },
+        month: { one: '{count} mes', other: '{count} meses' },
+        year: { one: '{count} año', other: '{count} años' },
+      },
+      usualPace: 'Ritmo habitual',
+      recentPace: { one: 'Último día', other: 'Últimos {count} días' },
+      stillTitle: 'Pendiente de descargar',
+      stillHint:
+        '{songs} canciones, unos {size} a {each} por canción, se restan primero del espacio libre.',
+      queue: 'Esperando en la cola',
+      leftOutTitle: 'Fuera del ritmo habitual',
+      leftOutHint:
+        'Picos puntuales que harían parecer que el disco se llena mucho antes de lo que lo hará.',
+      firstCheck: '{name}: primera descarga',
+      busyWeek: 'Semana intensa, {from} – {to}',
+      driversTitle: 'Qué lo hace crecer',
+      driversHint:
+        'Lo que añadió cada seguimiento después de su primera descarga, como media semanal de las últimas {weeks} semanas.',
+      moreWatches: {
+        one: '{count} seguimiento más',
+        other: '{count} seguimientos más',
+      },
+      otherGrowth: 'Todo lo demás (descargas a mano, menos lo borrado)',
     },
   },
   album: {
@@ -1519,6 +1597,12 @@ export default {
     save: 'Guardar',
     saved: 'Vigilancia actualizada',
     retargeted: 'Ahora vigilando {name}',
+    filterCantRead: 'No se puede leer',
+    cantRead: 'No se puede leer',
+    cantReadLine:
+      '{reason}. Las últimas {count} comprobaciones fallaron, así que este seguimiento no recibe canciones nuevas hasta que se pueda volver a leer.',
+    cantReadTitle:
+      '{reason}. {count} comprobaciones seguidas fallaron (la primera {when}); el seguimiento no recibe canciones nuevas hasta que se pueda leer. Error: {error}',
   },
   artistReleases: {
     title: 'Lanzamientos',
@@ -1982,6 +2066,9 @@ export default {
     avoidFormatsHint:
       'Las descargas nunca traen a tu biblioteca un archivo en estos formatos. slskd los omite y busca otro archivo; una fuente que entregue uno igualmente cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Tu formato de descarga no puede ser uno de ellos.',
     avoidFormatsLocked: 'Tu formato de descarga no se puede evitar',
+    verifyAudio: 'Comprobar el audio descargado',
+    verifyAudioHint:
+      'Cada canción descargada de YouTube o SoundCloud se decodifica una vez. Si el audio llegó dañado — duración incorrecta o errores de decodificación —, se descarga en su lugar el siguiente mejor formato. Tarda un momento por canción.',
     filesGroup: 'Archivos',
     template: 'Nombre de archivo',
     templateHint: 'Usa / para crear carpetas.',
@@ -2030,6 +2117,10 @@ export default {
     syncDelay: 'Pausa entre la sincronización',
     syncDelayHint:
       'Espera después de cada lote de canciones importadas (tamaño = Descargas simultáneas) antes de buscar letra, portada y género. Evita límites de tasa en carpetas grandes.',
+    loudnessGroup: 'Sonoridad',
+    replaygain: 'Escribir etiquetas ReplayGain',
+    replaygainHint:
+      'Mide cada descarga nueva y escribe su ganancia de pista y su pico en el archivo, para que Navidrome y otros reproductores igualen el volumen. Añade unos segundos por canción. Los archivos antiguos las reciben desde Biblioteca → Mejorar biblioteca. Desactivado por defecto.',
     idsGroup: 'IDs de canciones',
     isrc: 'Escribir códigos ISRC',
     isrcHint:
@@ -2698,6 +2789,8 @@ export default {
       'yt-dlp: descargas de YouTube fallando o funcionando de nuevo, actualizado, nueva versión disponible',
     event_youtube_cookies:
       'Cookies de YouTube sin sesión, o se pide iniciar sesión',
+    event_watch_failing:
+      'Un seguimiento no se puede leer, o vuelve a funcionar',
     event_disk_space: 'Disco casi lleno: descargas pausadas o reanudadas',
     event_spotify: 'Spotify cambió su reproductor: arreglado solo, o roto',
   },
@@ -3084,6 +3177,43 @@ export default {
       'Los originales están en la papelera de música durante 30 días.',
     formatsDeleted: 'Los originales se eliminaron.',
     formatsFailed: 'No se pudieron convertir, sin cambios: {count}',
+    broken: {
+      title: 'Canciones dañadas',
+      hint: 'Canciones que no se reproducen: archivos vacíos o que no se pueden leer como audio, a menudo lo que dejó una descarga interrumpida a medias. Cada una se puede volver a descargar como cualquier canción, y el archivo nuevo hereda sus listas, me gusta y seguimientos. También encuentra los restos de descargas sin terminar (.part, .ytdl, .webm).',
+      find: 'Buscar canciones dañadas',
+      none: 'No hay canciones dañadas.',
+      found: 'Canciones dañadas: {count}.',
+      unknownNote:
+        'Downtify no sabe qué canciones son (sin registro, etiquetas ni nombre «Artista - Título»), así que no se pueden volver a descargar: {count}.',
+      reasonEmpty: 'archivo vacío',
+      reasonUnreadable: 'no se puede leer como audio',
+      unknown: 'canción desconocida',
+      listLabel: 'Canciones dañadas',
+      again: 'Descargar de nuevo ({count})',
+      againTitle: '¿Descargar de nuevo estas canciones?',
+      againBody:
+        'Canciones para descargar de nuevo: {count}. Cada una se descarga de tus fuentes en tu orden, el archivo nuevo hereda las listas, me gusta y seguimientos del dañado, y el archivo dañado va {where}. Una canción que no se descarga conserva su archivo como estaba. Puede tardar; puedes detenerlo entre canciones.',
+      againConfirm: 'Descargar de nuevo',
+      replaced: 'Descargadas de nuevo: {count}.',
+      stopped: 'Detenido. Quedaron como estaban: {count}.',
+      failed:
+        'No se pudieron descargar de nuevo, quedaron como estaban: {count}',
+      leftovers: 'Restos de descargas sin terminar: {count} · {size}',
+      leftoversNone: 'No hay restos de descargas sin terminar.',
+      leftoversRemove: 'Quitar restos',
+      leftoversTitle: '¿Quitar estos restos?',
+      leftoversBody:
+        'Archivos que se quitarán para siempre: {count} ({size}). Son trozos de descargas que nunca terminaron (.part, .ytdl, .webm…), no canciones.',
+      leftoversConfirm: 'Quitar',
+      leftoversRemoved: 'Quitados: {count} · {size}.',
+      badge: 'Por arreglar: {count}',
+      error: {
+        missing: 'el archivo ya no está',
+        broken_plays: 'ahora se reproduce',
+        broken_unknown: 'Downtify no sabe qué canción es',
+        broken_download_failed: 'ninguna de tus fuentes la tenía',
+      },
+    },
     convertError: {
       missing: 'el archivo ya no está',
       convert_failed: 'ffmpeg no pudo leerlo',
@@ -3109,6 +3239,10 @@ export default {
     step: {
       convert: 'Convirtiendo archivos…',
       convert_publish: 'Actualizando la biblioteca…',
+      broken_list: 'Listando los archivos de la biblioteca…',
+      broken_read: 'Comprobando cada canción…',
+      redownload: 'Descargando canciones de nuevo…',
+      leftovers_clean: 'Quitando restos…',
       starting: 'Empezando…',
       library: 'Leyendo la biblioteca…',
       playlists: 'Leyendo las listas…',

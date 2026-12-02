@@ -38,6 +38,12 @@ YouTube’un sesi en fazla yaklaşık **128–160 kbps**’e (AAC veya Opus) ç�
 
 İndirmeler, kaynak ne olursa olsun, bu biçimlerdeki bir dosyayı kütüphaneye asla getirmez. slskd, kendi biçim listesi ve **Yalnızca listelenen biçimlere izin ver** ne derse desin, seçerken bu dosyaları dışarıda bırakır; yine de böyle bir dosya veren kaynak (Deemix ya da slskd’de zaten olan bir dosya) hiçbir şey bulamamış sayılır ve sıradaki kaynak denenir. YouTube ve SoundCloud indirmeleri yukarıdaki **Biçim**e dönüştürülür, bu yüzden asla böyle dosya çıkarmaz. İndirme biçiminin kendisinden kaçınılamaz. Kütüphanede zaten olan dosyalar, Doctor’daki **Dönüştürülecek biçimler** ile dönüştürülür.
 
+## İndirilen sesi denetle
+
+**Ayarlar → İndirmeler ve dosyalar → İndirilen sesi denetle** (varsayılan olarak açık), YouTube veya SoundCloud’dan indirilen her şarkının kodunu, indirmenin hemen ardından ve yukarıdaki **Biçim**e dönüştürülmeden önce bir kez çözer; böylece denetim her biçimle çalışır. Gerçekten çözülebilen uzunluğu, dosya başlığının bildirdiği uzunlukla ve YouTube’un (ya da SoundCloud’un) video için verdiği uzunlukla karşılaştırır. YouTube ara sıra bozuk bir akış verir; çoğunlukla Premium Opus biçimi (774; çerezlerin bir YouTube Premium hesabına aitse yt-dlp bunu seçer): başlık 59 dakika der ama yalnızca iki buçuk dakikanın kodu çözülür ya da kod çözme binlerce hataya takılır. Böyle bir akış olduğu gibi dönüştürülse, temiz görünen ama kesik ya da takılan bir dosya çıkardı. Bunun yerine silinir ve aynı videonun bir sonraki en iyi biçimi indirilir, en fazla üç kez daha; bu sırada kuyruk *Checking audio* gösterir. Her biçim bozuk gelirse indirme bunu söyleyen bir mesajla başarısız olur ve hiçbir şey saklanmaz.
+
+Bir indirme, başlığının ya da videonun uzunluğunun söylediğinden 3 saniyeden ya da %10’dan (hangisi fazlaysa) daha kısa çözülürse veya kod çözme 50 ya da daha fazla hata bildirirse bozuk sayılır; temiz bir indirme hiç hata bildirmez. Denetim şarkı başına biraz zaman ekler. ffmpeg denetimi yapamazsa dosya korunur ve nedeni günlüğe yazılır. **Sesi değiştir** de aynı denetimden geçer; slskd ve Deemix dosyalarının kodu çözülmez. Her indirmeyi geldiği gibi tutmak için ayarı kapat.
+
 ## Çıktı dosya adı şablonu
 
 Varsayılan dosya adı şablonu şudur:

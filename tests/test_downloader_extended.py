@@ -1636,3 +1636,150 @@ def test_the_exclusion_leaves_a_numeric_id_out():
         })
     )
     assert [f['format_id'] for f in picked] == ['141']
+
+
+# ── A stream that decodes damaged (verify_downloaded_audio) ─────────────
+
+_DAMAGED = downloader_mod._DecodedAudio(3569.0, 158.0, 3)
+_CLEAN = downloader_mod._DecodedAudio(158.0, 158.0, 0)
+
+
+class _DamagedPremiumYoutubeDL(_PremiumUnreadableYoutubeDL):
+    """Every format arrives readable; which ones decode damaged is up to
+    the test's ``_decode_audio``. Remembers the song's files present when
+    each try starts."""
+
+    found: list = []
+
+    def download(self, url_list):
+        folder = Path(self.params['outtmpl']['default']).parent
+        _DamagedPremiumYoutubeDL.found.append(
+            sorted(p.name for p in folder.glob('Song.*'))
+        )
+        super().download(url_list)
+
+
+def _decoding(monkeypatch, *results):
+    """Each check decodes to the next of *results* (the last repeats),
+    except bytes no tool can read, which ffmpeg fails on; the names of
+    the files decoded."""
+
+    checked: list[str] = []
+
+    def decode(path):
+        if path.read_bytes() == b'garbage':
+            raise RuntimeError('ffmpeg could not decode it')
+        checked.append(path.name)
+        return results[min(len(checked), len(results)) - 1]
+
+    monkeypatch.setattr(downloader_mod, '_decode_audio', decode)
+    return checked
+
+
+def _damaged_premium(monkeypatch):
+    _PremiumUnreadableYoutubeDL.formats = []
+    _PremiumUnreadableYoutubeDL.readable = ('774', '141', '251', '140')
+    _DamagedPremiumYoutubeDL.found = []
+    _probe_reads_only_audio(monkeypatch)
+    monkeypatch.setattr(
+        downloader_mod.yt_dlp, 'YoutubeDL', _DamagedPremiumYoutubeDL
+    )
+
+
+def test_damaged_formats_are_skipped_for_the_next_best(tmp_path, monkeypatch):
+    _damaged_premium(monkeypatch)
+    checked = _decoding(monkeypatch, _DAMAGED, _DAMAGED, _CLEAN)
+    progress = []
+    d = _make(tmp_path, audio_format='original')
+
+    found = d.fetch_audio(
+        'video-id',
+        tmp_path,
+        'Song',
+        song=_SONG,
+        progress_cb=lambda pct, message, provider: progress.append(message),
+    )
+
+    assert found == tmp_path / 'Song.opus'
+    assert _PremiumUnreadableYoutubeDL.formats == [
+        'bestaudio/best',
+        "bestaudio[format_id!='774']/best[format_id!='774']",
+        "bestaudio[format_id!='774'][format_id!='141']"
+        "/best[format_id!='774'][format_id!='141']",
+    ]
+    # Each download was checked as it came (774 and 251 as .webm, 141 as
+    # .m4a), before any conversion, and gone before the next one.
+    assert checked == ['Song.webm', 'Song.m4a', 'Song.webm']
+    assert _DamagedPremiumYoutubeDL.found == [[], [], []]
+    assert sorted(p.name for p in tmp_path.glob('Song.*')) == ['Song.opus']
+    assert progress.count('Checking audio') == 3
+
+
+def test_only_damaged_formats_fail_with_what_was_found(tmp_path, monkeypatch):
+    _damaged_premium(monkeypatch)
+    _decoding(monkeypatch, _DAMAGED)
+    d = _make(tmp_path, audio_format='original')
+
+    with pytest.raises(RuntimeError, match='damaged audio') as caught:
+        d.fetch_audio('video-id', tmp_path, 'Song', song=_SONG)
+
+    message = str(caught.value)
+    assert '"Vindra"' in message
+    assert '2:38 of 59:29 decoded' in message
+    # The first pick and three more (774, 141, 251, 140), then it gives up.
+    assert len(_PremiumUnreadableYoutubeDL.formats) == 4
+    assert list(tmp_path.glob('Song.*')) == []
+
+
+def test_an_unreadable_and_a_damaged_format_share_the_retries(
+    tmp_path, monkeypatch
+):
+    _damaged_premium(monkeypatch)
+    _PremiumUnreadableYoutubeDL.readable = ('141', '251', '140')
+    checked = _decoding(monkeypatch, _DAMAGED, _CLEAN)
+    d = _make(tmp_path, audio_format='original')
+
+    found = d.fetch_audio('video-id', tmp_path, 'Song', song=_SONG)
+
+    # 774 is unreadable (ffmpeg fails, so #714 skips it), 141 damaged,
+    # 251 fine.
+    assert found == tmp_path / 'Song.opus'
+    assert len(_PremiumUnreadableYoutubeDL.formats) == 3
+    assert checked == ['Song.m4a', 'Song.webm']
+    assert sorted(p.name for p in tmp_path.glob('Song.*')) == ['Song.opus']
+
+
+def test_a_check_that_fails_keeps_the_download(tmp_path, monkeypatch):
+    _damaged_premium(monkeypatch)
+
+    def no_ffmpeg(path):
+        raise RuntimeError('ffmpeg or ffprobe is not installed')
+
+    monkeypatch.setattr(downloader_mod, '_decode_audio', no_ffmpeg)
+    d = _make(tmp_path, audio_format='original')
+
+    found = d.fetch_audio('video-id', tmp_path, 'Song', song=_SONG)
+
+    assert found == tmp_path / 'Song.opus'
+    assert found.is_file()
+    assert _PremiumUnreadableYoutubeDL.formats == ['bestaudio/best']
+
+
+def test_with_the_check_off_nothing_is_decoded(tmp_path, monkeypatch):
+    _damaged_premium(monkeypatch)
+    checked = _decoding(monkeypatch, _DAMAGED)
+    progress = []
+    d = _make(tmp_path, audio_format='original', verify_downloaded_audio=False)
+
+    found = d.fetch_audio(
+        'video-id',
+        tmp_path,
+        'Song',
+        song=_SONG,
+        progress_cb=lambda pct, message, provider: progress.append(message),
+    )
+
+    assert found == tmp_path / 'Song.opus'
+    assert checked == []
+    assert 'Checking audio' not in progress
+    assert _PremiumUnreadableYoutubeDL.formats == ['bestaudio/best']

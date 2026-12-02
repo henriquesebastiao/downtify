@@ -16,6 +16,7 @@ time, its library twin still there - right before it is removed.
 from __future__ import annotations
 
 import asyncio
+import functools
 import os
 import secrets
 import threading
@@ -29,7 +30,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from loguru import logger
 from pydantic import BaseModel, Field
 
-from . import api, m3u, trash_routes
+from . import api, broken_songs, deezer, m3u, spotify, trash_routes
 from .admin_access import admin_user
 from .audio_formats import normalize_formats
 from .db.runtime import db_target
@@ -1557,6 +1558,29 @@ async def _convert_one(
             logger.warning('Could not remove {} after a failed swap', target)
         invalidate_library_paths_cache()
 
+    playlists = await _hand_over(new_name, name, ctx, trash, user_id, undo)
+    return {
+        'file': name,
+        'new_file': new_name,
+        'size_before': size_before,
+        'size_after': target.stat().st_size,
+        'playlists': playlists,
+    }
+
+
+async def _hand_over(
+    new_name: str,
+    name: str,
+    ctx,
+    trash,
+    user_id: int,
+    undo: Callable[[], None],
+) -> set[str]:
+    """Make library file *new_name* take over *name*'s playlists, likes
+    and watches (as a duplicate merge does), then remove *name* - to the
+    music trash when it is on. The playlists changed. Raises
+    :class:`_Skip` after *undo* when nothing was changed yet."""
+
     stores = _merge_stores(ctx)
     try:
         plan = await asyncio.to_thread(plan_merge, new_name, [name], ctx)
@@ -1580,19 +1604,13 @@ async def _convert_one(
     except MergeError as exc:
         undo()
         raise _Skip(exc.code) from None
-    # From here the MP3 is the song: a failure to remove the original
+    # From here the new file is the song: a failure to remove the old one
     # leaves both, like a duplicate merge that couldn't delete a copy.
     removed = await _remove_original(name, ctx, user_id, batch)
     await asyncio.to_thread(finish_merge, plan, stores, removed)
     if not removed:
         raise _Skip('convert_remove')
-    return {
-        'file': name,
-        'new_file': new_name,
-        'size_before': size_before,
-        'size_after': target.stat().st_size,
-        'playlists': set(plan.playlists),
-    }
+    return set(plan.playlists)
 
 
 async def _remove_original(
@@ -1617,3 +1635,268 @@ async def _remove_original(
         navidrome_index=api.state.navidrome_index,
     )
     return [name] if result.get('deleted') else []
+
+
+# ---------------------------------------------------------------------------
+# Broken songs
+# ---------------------------------------------------------------------------
+
+
+#: Files one "Download again" or leftover cleanup may take (the page
+#: sends what the scan found).
+BROKEN_MAX = 50_000
+#: Name a broken file is set aside under while its song downloads again
+#: (hidden, so the library scan skips it); put back when that fails.
+_ASIDE = '.downtify-broken'
+
+
+class BrokenFiles(BaseModel):
+    files: list[str] = Field(min_length=1, max_length=BROKEN_MAX)
+
+
+def _downloads_root() -> Path:
+    dl = api.state.downloader
+    if dl is None:
+        raise HTTPException(500, detail={'code': 'doctor_no_downloader'})
+    return Path(dl.download_dir)
+
+
+@router.post('/broken/scan')
+async def broken_scan() -> dict[str, Any]:
+    """List the songs in the downloads folder that don't play (empty, or
+    not readable as audio) and the pieces unfinished downloads left
+    (``.part``, ``.ytdl``, ``.webm``...). Changes nothing."""
+
+    root = _downloads_root()
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        return await asyncio.to_thread(_broken_found, job, root)
+
+    return _start('broken', work)
+
+
+def _broken_found(job: dict[str, Any], root: Path) -> dict[str, Any]:
+    _step(job, 'broken_list')
+    found, leftovers = broken_songs.scan(
+        root,
+        now=time.time(),
+        progress=lambda done, total: _step(job, 'broken_read', done, total),
+        should_stop=lambda: bool(job.get('cancel')),
+    )
+    index = api.state.track_index
+    files = []
+    for item in found:
+        known = bool(index and index.spotify_id_for_filename(item.file))
+        if not known:
+            guess, _how = broken_songs.song_for(
+                root / item.file, None, lambda _id: {}
+            )
+            known = guess is not None
+        files.append({
+            'file': item.file,
+            'size': item.size,
+            'reason': item.reason,
+            # Whether Downtify can tell which song it is (to download it
+            # again): its own record of the file, else tags, else name.
+            'known': known,
+        })
+    _state['broken'] = {f['file'] for f in files}
+    _state['leftovers'] = {f.file for f in leftovers}
+    return {
+        'scanned_at': _now(),
+        'cancelled': bool(job.get('cancel')),
+        'count': len(files),
+        'files': files,
+        'leftovers': [{'file': f.file, 'size': f.size} for f in leftovers],
+        'leftover_bytes': sum(f.size for f in leftovers),
+        'trash': api.state.library_trash is not None,
+    }
+
+
+def _known_only(section: str, files: list[str]) -> list[str]:
+    """*files* (deduplicated), refused unless the last scan found them
+    all."""
+
+    _require_fresh('broken')
+    known = _state.get(section) or set()
+    wanted = list(dict.fromkeys(norm(f) for f in files if norm(f)))
+    unknown = [f for f in wanted if f not in known]
+    if unknown or not wanted:
+        raise HTTPException(
+            409,
+            detail={
+                'code': 'rescan_first',
+                'section': 'broken',
+                'file': unknown[0] if unknown else '',
+            },
+        )
+    return wanted
+
+
+@router.post('/broken/redownload')
+async def broken_redownload(
+    payload: BrokenFiles, request: Request
+) -> dict[str, Any]:
+    """Download *files* (from the last broken-song scan) again, the way
+    any song downloads (your sources, in your order). Each new file takes
+    over the broken one's playlists, likes and watches, and the broken
+    one goes (to the music trash when it is on). A song that doesn't
+    download keeps its file as it was."""
+
+    files = _known_only('broken', payload.files)
+    root = _downloads_root()
+    user_id = admin_user(request)
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        return await _redownload_files(job, root, files, user_id)
+
+    return _start('redownload', work)
+
+
+async def _redownload_files(
+    job: dict[str, Any], root: Path, files: list[str], user_id: int
+) -> dict[str, Any]:
+    replaced: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    playlists: set[str] = set()
+    trash = api.state.library_trash
+    for index, name in enumerate(files):
+        if job.get('cancel'):
+            break
+        _step(job, 'redownload', index, len(files))
+        try:
+            done = await _redownload_one(root, name, _ctx(), trash, user_id)
+        except _Skip as exc:
+            failed.append({'file': name, 'error': exc.code})
+            continue
+        replaced.append(done)
+        playlists.update(done.pop('playlists'))
+    _step(job, 'convert_publish', len(files), len(files))
+    if replaced:
+        if trash is not None:
+            await trash_routes.publish_changes()
+            trash_routes.wake_worker()
+        await asyncio.to_thread(_publish_library, _ctx())
+        if playlists:
+            await api._schedule_playlist_refresh_after_delete(playlists)
+        await api.announce_playlists_changed()
+    done_names = {r['file'] for r in replaced}
+    _state['broken'] = (_state.get('broken') or set()) - done_names
+    return {
+        'replaced': replaced,
+        'failed': failed,
+        'cancelled': bool(job.get('cancel')),
+        'left': max(0, len(files) - len(replaced) - len(failed)),
+        'trash': trash is not None,
+    }
+
+
+def _subdir_for(
+    dl: Any, song: dict[str, Any], source: Path, root: Path
+) -> Optional[str]:
+    """The ``subdir`` that downloads *song* back to *source*'s folder (a
+    playlist folder, say), else ``None`` (where it downloads now)."""
+
+    parent = source.parent.relative_to(root).as_posix()
+    options: list[Optional[str]] = [] if parent in {'', '.'} else [parent]
+    for subdir in [*options, None]:
+        try:
+            target_dir, _prefix, basename = dl._expected_location(song, subdir)
+        except Exception:
+            continue
+        if target_dir / basename == source.with_suffix(''):
+            return subdir
+    return None
+
+
+async def _redownload_one(
+    root: Path, name: str, ctx: Any, trash: Any, user_id: int
+) -> dict[str, Any]:
+    """Download broken *name*'s song again and put it in its place.
+    Raises :class:`_Skip` with the broken file left as it was."""
+
+    dl = api.state.downloader
+    source = root / name
+    if not source.is_file():
+        raise _Skip('missing')
+    if not broken_songs.broken_reason(source):
+        raise _Skip('broken_plays')
+    index = api.state.track_index
+    spotify_id = index.spotify_id_for_filename(name) if index else None
+    song, _how = await asyncio.to_thread(
+        broken_songs.song_for,
+        source,
+        spotify_id,
+        functools.partial(spotify.track_from_id, with_album=True),
+        deezer.find_track,
+    )
+    if song is None:
+        raise _Skip('broken_unknown')
+    subdir = await asyncio.to_thread(_subdir_for, dl, song, source, root)
+    # Set aside, so the download doesn't take the broken file for the
+    # song being there already.
+    aside = source.with_name(f'.{source.name}{_ASIDE}')
+    await asyncio.to_thread(os.replace, source, aside)
+    try:
+        filename = await asyncio.get_running_loop().run_in_executor(
+            api.DOWNLOAD_EXECUTOR,
+            lambda: dl.download(song, None, subdir=subdir),
+        )
+    except Exception as exc:
+        await asyncio.to_thread(os.replace, aside, source)
+        logger.warning('doctor: {} did not download again: {}', name, exc)
+        raise _Skip('broken_download_failed') from None
+    new_name = norm(filename)
+    invalidate_library_paths_cache()
+    if not new_name:
+        await asyncio.to_thread(os.replace, aside, source)
+        raise _Skip('broken_download_failed')
+    if new_name == name:
+        # Downloaded into its place: nothing is left of the broken copy.
+        await asyncio.to_thread(aside.unlink, True)
+        return {'file': name, 'new_file': name, 'playlists': set()}
+    # Somewhere else (another format, today's file name, a copy already
+    # in the library): that file takes the broken one's place.
+    await asyncio.to_thread(os.replace, aside, source)
+    playlists = await _hand_over(
+        new_name, name, ctx, trash, user_id, lambda: None
+    )
+    return {'file': name, 'new_file': new_name, 'playlists': playlists}
+
+
+@router.post('/broken/leftovers/clean')
+async def broken_leftovers_clean(payload: BrokenFiles) -> dict[str, Any]:
+    """Remove *files* (leftovers of unfinished downloads from the last
+    scan) for good: they are pieces of downloads, never a song."""
+
+    files = _known_only('leftovers', payload.files)
+    root = _downloads_root()
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        return await asyncio.to_thread(_clean_leftovers, job, root, files)
+
+    return _start('leftovers_clean', work)
+
+
+def _clean_leftovers(
+    job: dict[str, Any], root: Path, files: list[str]
+) -> dict[str, Any]:
+    removed: list[str] = []
+    freed = 0
+    for index, name in enumerate(files):
+        if job.get('cancel'):
+            break
+        _step(job, 'leftovers_clean', index, len(files))
+        path = root / name
+        if not broken_songs.is_leftover(path.name) or not path.is_file():
+            continue
+        try:
+            size = path.stat().st_size
+            path.unlink()
+        except OSError:
+            logger.warning('doctor: could not remove leftover {}', path)
+            continue
+        removed.append(name)
+        freed += size
+    _state['leftovers'] = (_state.get('leftovers') or set()) - set(removed)
+    return {'removed': removed, 'bytes': freed}

@@ -34,6 +34,10 @@ A track counts as behind when:
 
 **Refresh tags** only works for tracks Downtify still has a Spotify track ID for — the ones it downloaded from a Spotify link, kept in the [track index](library-catalog.md#what-gets-stored). Other tracks are queued but come back as _Nothing to do_.
 
+**ReplayGain for older songs** is a run of its own, like the ISRCs below, and a normal scan never looks for it. **Add ReplayGain tags** scans for files without a track gain (reading only their tags), then measures each one with FFmpeg and adds the ReplayGain tags that **Write ReplayGain tags** gives new downloads — `REPLAYGAIN_TRACK_GAIN` and `REPLAYGAIN_TRACK_PEAK`, or `R128_TRACK_GAIN` in Opus files (see Embedded metadata in Download settings). Navidrome and other players level songs by them. Only those tags change, through the same verified copy as every upgrade, and the modification time is kept.
+
+Measuring reads each whole file, so a large library takes a while. A song the player's **Volume normalization** has already measured, and that hasn't changed since, isn't measured again: that measurement is used. A silent file is left as it is and isn't measured again until **Don't check a track again for** has passed; a file FFmpeg can't read shows as _Failed_. MP3, FLAC, Ogg, Opus and M4A files get the tags; other formats are left out. Writing the tags changes the file, so the next **Analyze library** measures it again for the player.
+
 ## Options
 
 ### Upgrade artwork below
@@ -92,7 +96,7 @@ For files Deezer can't place, [Identify songs by sound](acoustid.md) asks Acoust
 
 ## While it runs
 
-The progress panel shows tracks done out of the queue, an approximate data figure (`8.4 GB of 51.3 GB`) and how many were upgraded, had nothing to do, or failed. When the run looks for lyrics, a line below counts the tracks that got lyrics, the ones no provider had lyrics for, and the ones that failed. Each track shows what it is doing — _Matching_, _Looking for artwork_, _Looking for lyrics_, _Writing the file_ — and ends with what changed, e.g. `artwork 1200px (itunes)`.
+The progress panel shows tracks done out of the queue, an approximate data figure (`8.4 GB of 51.3 GB`) and how many were upgraded, had nothing to do, or failed. When the run looks for lyrics, a line below counts the tracks that got lyrics, the ones no provider had lyrics for, and the ones that failed. Each track shows what it is doing — _Matching_, _Looking for artwork_, _Looking for lyrics_, _Measuring loudness_, _Writing the file_ — and ends with what changed, e.g. `artwork 1200px (itunes)`.
 
 **Pause** stops after the track in flight and keeps the queue. **Stop** drops the rest of it; tracks already upgraded stay upgraded. You can leave the page — the run keeps going, and any other open tab follows along.
 
