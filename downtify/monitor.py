@@ -25,6 +25,7 @@ from . import (
     notifications,
     playlist_names,
     providers,
+    retry_backoff,
     spotify,
     spotify_companion,
 )
@@ -44,11 +45,13 @@ from .db.dialect import insert_returning_id
 from .download_policy import DownloadPolicy, DownloadPolicyBlocked
 from .download_queue import queue_pause
 from .downloader import (
+    ATTEMPT_REJECTED,
     DOWNLOAD_EXECUTOR,
     MAX_PARALLEL_DOWNLOADS,
     Downloader,
     ProgressCallback,
     save_playlist_cover,
+    source_attempts,
 )
 from .external_library import extra_dirs_from_settings
 from .file_naming import file_name_key
@@ -1217,6 +1220,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         initial=initial,
         settings=settings or {},
     )
+    new_tracks = await _without_waiting_failures(db, playlist, new_tracks)
 
     if new_tracks:
         logger.info(
@@ -1304,6 +1308,11 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
             if filename is None:
                 await asyncio.to_thread(
                     _record_failure, db, playlist.id, song, exc
+                )
+                await broadcast(
+                    _failure_event(
+                        song, exc, playlist.name, 'Watch download failed'
+                    )
                 )
 
     await _side_by_side(
@@ -1656,6 +1665,35 @@ async def _split_new_tracks(
     return new_tracks, linked
 
 
+async def _without_waiting_failures(
+    db: PlaylistMonitorDB,
+    playlist: MonitoredPlaylist,
+    tracks: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """*tracks* without the failing songs that wait for their next try
+    (:mod:`downtify.retry_backoff`)."""
+
+    if not tracks:
+        return tracks
+    waiting = await asyncio.to_thread(
+        retry_backoff.waiting_for_watch,
+        getattr(db, 'history', None),
+        playlist.id,
+    )
+    if not waiting:
+        return tracks
+    kept = [t for t in tracks if str(t.get('song_id') or '') not in waiting]
+    if len(kept) < len(tracks):
+        logger.info(
+            'Watch "{}": {} failing song(s) wait for their next try '
+            '(the next at {})',
+            playlist.name,
+            len(tracks) - len(kept),
+            min(waiting.values()).isoformat(timespec='minutes'),
+        )
+    return kept
+
+
 async def _fetch_watch_track(
     song: dict[str, Any],
     playlist: MonitoredPlaylist,
@@ -1715,6 +1753,46 @@ def _record_failure(
         logger.opt(exception=True).debug(
             'Could not record the failure of {}', song.get('song_id')
         )
+
+
+class ReleaseMismatchError(ValueError):
+    """A watched artist's song downloaded, but the file it gave doesn't
+    match the release it was fetched for (see ``matches_release``)."""
+
+
+def _failure_event(
+    song: dict[str, Any],
+    error: BaseException,
+    playlist_name: str,
+    message: str,
+    observed: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """The queue's ``error`` message for a watch song that failed: the
+    headline *message*, the error itself (``detail``) and what each audio
+    source did (``sources``, see :func:`downloader.source_attempts`)."""
+
+    sources = source_attempts(error)
+    provider = str((observed or {}).get('provider') or '')
+    if isinstance(error, ReleaseMismatchError) and provider:
+        # The download worked; the release check refused the file.
+        sources.append({
+            'provider': provider,
+            'result': ATTEMPT_REJECTED,
+            'reason': 'release_mismatch',
+            'detail': str(error),
+        })
+    event = {
+        'song': song,
+        'status': 'error',
+        'message': message,
+        'detail': str(error)[:300],
+        'sources': sources,
+        'playlist_name': playlist_name,
+    }
+    if sources:
+        # The badge names the last source tried.
+        event['provider'] = sources[-1]['provider']
+    return event
 
 
 def _forget_stale_failures(
@@ -2697,6 +2775,9 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         (playlist.release_types or ALL_RELEASE_TYPES).split(',')
     )
     seen = await asyncio.to_thread(db.get_seen_album_ids, playlist.id)
+    # Going through a release processed before again - the oldest one
+    # each sweep, or all of them for "Download missing" - is no news.
+    known = set(seen)
     seen.discard(
         await asyncio.to_thread(db.releases.next_release, playlist.id)
     )
@@ -2716,17 +2797,24 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         # Announced, not out yet: downloaded on its release day.
         and not upcoming(a)
     ]
-    if new_albums:
+    fresh = [a for a in new_albums if a['album_id'] not in known]
+    if fresh:
         logger.info(
             'Found {} new release(s) for artist "{}"',
-            len(new_albums),
+            len(fresh),
             playlist.name,
         )
         notifications.emit(
             'new_releases',
             playlist.name,
-            ', '.join(str(a.get('name') or '') for a in new_albums[:5])
-            + (f' +{len(new_albums) - 5}' if len(new_albums) > 5 else ''),
+            ', '.join(str(a.get('name') or '') for a in fresh[:5])
+            + (f' +{len(fresh) - 5}' if len(fresh) > 5 else ''),
+        )
+    if len(new_albums) > len(fresh):
+        logger.info(
+            'Going through {} known release(s) of artist "{}" again',
+            len(new_albums) - len(fresh),
+            playlist.name,
         )
 
     delay_seconds = (settings or {}).get('download_delay_seconds', 0) or 0
@@ -2750,9 +2838,22 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     # for each other, so the second is linked rather than downloaded.
     song_locks = _SongLocks()
 
+    # Failing songs waiting for their next try (downtify/retry_backoff.py).
+    waiting = (
+        await asyncio.to_thread(
+            retry_backoff.waiting_for_watch,
+            getattr(db, 'history', None),
+            playlist.id,
+        )
+        if new_albums
+        else {}
+    )
+    held = 0
+
     async def release_jobs() -> AsyncIterator[
         tuple[_ReleaseRun, int, dict[str, Any]]
     ]:
+        nonlocal held
         for album in new_albums:
             album_id = album['album_id']
             await asyncio.to_thread(db.releases.attempt, playlist.id, album_id)
@@ -2794,6 +2895,11 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             for position, song in enumerate(tracks, start=1):
                 if not song.get('song_id'):
                     run.complete = False
+                    continue
+                if str(song['song_id']) in waiting:
+                    # Tried on a later check; the release stays unfinished.
+                    run.complete = False
+                    held += 1
                     continue
                 jobs.append((run, position, song))
             run.pending = len(jobs)
@@ -2942,7 +3048,7 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                     settings or {},
                 )
             ):
-                raise ValueError(
+                raise ReleaseMismatchError(
                     'Downloaded file does not validate against the requested release'
                 )
             await asyncio.to_thread(
@@ -3012,17 +3118,28 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             await asyncio.to_thread(
                 _record_failure, db, playlist.id, song, exc
             )
-            await broadcast({
-                'song': song,
-                'status': 'error',
-                'message': 'Artist release download or validation failed',
-                'playlist_name': playlist.name,
-            })
+            await broadcast(
+                _failure_event(
+                    song,
+                    exc,
+                    playlist.name,
+                    'Artist release download or validation failed',
+                    observed,
+                )
+            )
         return ok
 
     await _side_by_side(
         release_jobs(), release_track, _parallel_limit(settings)
     )
+    if held:
+        logger.info(
+            'Artist "{}": {} failing song(s) wait for their next try '
+            '(the next at {})',
+            playlist.name,
+            held,
+            min(waiting.values()).isoformat(timespec='minutes'),
+        )
 
     await asyncio.to_thread(
         db.update_playlist,

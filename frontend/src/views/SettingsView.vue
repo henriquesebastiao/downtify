@@ -75,6 +75,11 @@
                       label: t('settings.themeDark'),
                     },
                     {
+                      value: 'grey',
+                      icon: 'contrast',
+                      label: t('settings.themeGrey'),
+                    },
+                    {
                       value: 'light',
                       icon: 'sun',
                       label: t('settings.themeLight'),
@@ -396,6 +401,16 @@
                       suffix="s"
                     />
                   </div>
+                </div>
+                <div class="grid gap-4 px-5 py-4 sm:grid-cols-2">
+                  <UiInput
+                    v-model="s.slskd.outage_pause_after"
+                    :label="t('settings.slskdOutagePause')"
+                    :hint="t('settings.slskdOutagePauseHint')"
+                    type="number"
+                    min="0"
+                    max="1000"
+                  />
                 </div>
                 <div class="px-5 py-4">
                   <ConnectionTest
