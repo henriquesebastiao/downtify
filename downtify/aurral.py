@@ -306,8 +306,8 @@ def handover_downloader(downloader: Any, folder: Path) -> Any:
     Same sources, formats, covers, lyrics and tags as Downtify's own
     downloads, but no file layout (one flat folder), no skipping of
     songs found in the library by file name (that check is done before,
-    read only), no hooks into the library's stores, and slskd's copy of a
-    transfer is never removed.
+    read only) nor weighing against them, no hooks into the library's
+    stores, and slskd's copy of a transfer is never removed.
     """
 
     folder = Path(folder)
@@ -317,6 +317,7 @@ def handover_downloader(downloader: Any, folder: Path) -> Any:
     dl.organize_by_artist = False
     dl.organize_by_album = False
     dl.overwrite_existing_files = True
+    dl.overwrite_keep_better = False
     dl.on_downloaded = None
     dl.on_outcome = None
     dl.download_sources = None

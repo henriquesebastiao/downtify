@@ -1918,6 +1918,9 @@ export default {
       '在区分大小写的磁盘上，新下载会放入名称仅大小写不同的现有文件夹（“LINKIN PARK”放入“Linkin Park”），而不是再新建一个；名称仅大小写不同的文件会被视为该歌曲的文件，而不会再保存一份。标签不会改变。',
     overwrite: '文件存在时重新下载',
     overwriteHint: '关闭后跳过音乐库中已有的歌曲，节省带宽。',
+    overwriteKeepBetter: '仅用同等或更好的音频替换',
+    overwriteKeepBetterHint:
+      '再次下载的歌曲只有在音频至少同样好时才会替换你已有的文件：无损优先于有损，其次比较比特率。否则你已有的文件保持不变。',
     completeAlbums: '保持每张专辑完整',
     completeAlbumsHint:
       '艺人监控会为歌曲所在的每个发行（专辑、精选集、豪华版）重新下载一份，而不是链接你已有的副本。会占用更多磁盘空间。',

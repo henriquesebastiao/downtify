@@ -137,16 +137,16 @@ Changing this value in Settings takes effect immediately — it does not require
 
 On by default, matching Downtify's historical behavior: every download runs through the pipeline (audio fetch, tagging, cover art, lyrics) and overwrites whatever file already sits at the computed output path.
 
-On an album's page (a pasted album link), a song only counts as already in your library when you have it on that album: one you only have from another release — a greatest hits, a single — is offered for download, so the album can be completed. **Keep every album complete**, the switch below this one, does the same for Artist Watch, which otherwise links the copy you already have. The two switches after it, **Artist Watch also reads Deezer** and **Artist Watch also reads MusicBrainz**, choose which catalogues an artist watch reads besides YouTube Music (see the Playlist Monitor page).
+On an album's page (a pasted album link), a song only counts as already in your library when you have it on that album: one you only have from another release — a greatest hits, a single — is offered for download, so the album can be completed. **Keep every album complete**, further down, does the same for Artist Watch, which otherwise links the copy you already have. The two switches after it, **Artist Watch also reads Deezer** and **Artist Watch also reads MusicBrainz**, choose which catalogues an artist watch reads besides YouTube Music (see the Playlist Monitor page).
 
 ### What "again" actually means
 
-With it on, a re-download is a **completely fresh run**, not a repair of the existing file. Downtify does not look at what you already have: it searches your [audio sources](#audio-provider) in their configured order — so if slskd is first, slskd is tried first, not only as a fallback — fetches the audio from whichever source answers, and writes today's tags, cover art and lyrics onto it.
+With it on, a re-download is a **completely fresh run**, not a repair of the existing file. Downtify does not look at what you already have (unless **Only replace with equal or better audio** is on, see below): it searches your [audio sources](#audio-provider) in their configured order — so if slskd is first, slskd is tried first, not only as a fallback — fetches the audio from whichever source answers, and writes today's tags, cover art and lyrics onto it.
 
 That has one consequence worth knowing before re-downloading a large library:
 
 ::: warning A different format leaves the old file behind
-The new file is written at the path the [filename template](#output-filename-template) produces, with the **new** audio's extension. Downtify overwrites the old file only when both end up with the same extension.
+The new file is written at the path the [filename template](#output-filename-template) produces, with the **new** audio's extension. Downtify overwrites the old file only when both end up with the same extension. With **Only replace with equal or better audio** on, a new file with another extension is only added when its audio is at least as good as the old file's.
 
 So re-downloading `Artist - Song.mp3` when slskd answers with a FLAC gives you **both** `Artist - Song.mp3` (the old one, untouched) and `Artist - Song.flac`. With [Leave slskd files in place](slskd-navidrome.md#leave-files-in-place) on — the default — the slskd file isn't even copied into your downloads folder, so the old file stays exactly where it was and the new one lives under `slskd/`.
 
@@ -154,6 +154,16 @@ Nothing is lost, but you get duplicates. To actually replace a file, see [Replac
 :::
 
 A file whose audio you replaced — with **Replace audio**, or by saving another version over it yourself under the same name — is never written over by a download, even with this option on. The download counts it as already downloaded, and the upload the old audio came from is never picked again for that song.
+
+**Only replace with equal or better audio**, the switch shown below this one while it is on (off by default), keeps a re-download from making a song sound worse — say, with **Original**, YouTube's ~256 kbps Premium Opus stream replaced by its ~130 kbps regular one once your cookies stop working, or an MP3 320 by an MP3 128 after you changed the bitrate. The run is the same, but a download that would take the place of a file of the same name (any audio extension, in the folder the download goes to) is saved under a temporary name first and compared with that file:
+
+- Lossless audio (FLAC, ALAC, WAV) beats lossy, and two lossless files count as equal.
+- Between lossy files the bitrate decides, and codecs aren't weighed against each other: Opus and MP3 at the same bitrate count as equal. A new file up to 10 % below yours still counts as equal, because the same quality never measures quite the same twice (a variable-bitrate encode, a re-encode), while a real step down (320 to 256 kbps, 256 to 192) is more than that.
+- When either file can't be read or measured, the download goes ahead as it would without the option. A file of yours that can't be read is always replaced.
+
+When the new audio is at least as good, it takes your file's place exactly as it would without the option, with today's tags, cover art and lyrics. When it isn't, it is deleted and your file stays exactly as it is — audio, tags and modification time. The queue shows the song as already downloaded, playlists and watches point at your file, and the log names both, e.g. `Kept Artist/Album/01 - Song.opus (opus 256 kbit/s); the new download (opus 130 kbit/s) is not as good`. A Soulseek file that isn't as good isn't copied in and stays in slskd's own folder. Files slskd leaves in place and Deemix files never land on yours, so they aren't compared; **Replace audio** (you pick the version yourself) and **Upgrade library** (which never touches the audio) work as before.
+
+The comparison looks at what the files hold. With a fixed format and bitrate (MP3 320, say), every YouTube download is encoded at that bitrate whatever stream YouTube served, so two downloads of the same song look alike to it. With **Original** the file keeps the stream as YouTube served it, so a better and a worse stream are told apart.
 
 ### Cover art comes from Spotify or YouTube Music, not from the file
 

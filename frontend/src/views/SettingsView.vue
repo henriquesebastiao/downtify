@@ -665,6 +665,16 @@
                 />
               </SettingRow>
               <SettingRow
+                v-if="s.overwrite_existing_files"
+                :label="t('settings.overwriteKeepBetter')"
+                :description="t('settings.overwriteKeepBetterHint')"
+              >
+                <UiSwitch
+                  v-model="s.overwrite_keep_better"
+                  :aria-label="t('settings.overwriteKeepBetter')"
+                />
+              </SettingRow>
+              <SettingRow
                 :label="t('settings.completeAlbums')"
                 :description="t('settings.completeAlbumsHint')"
               >

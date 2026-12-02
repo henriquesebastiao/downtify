@@ -2072,6 +2072,9 @@ export default {
     overwrite: 'Download again if the file exists',
     overwriteHint:
       'Turn off to skip songs already in your library and save bandwidth.',
+    overwriteKeepBetter: 'Only replace with equal or better audio',
+    overwriteKeepBetterHint:
+      'A song downloaded again only replaces the file you have when its audio is at least as good: lossless beats lossy, then the bitrate decides. Otherwise the file you have is kept as it is.',
     completeAlbums: 'Keep every album complete',
     completeAlbumsHint:
       "Artist Watch downloads a song again for each release it's on (an album, a greatest hits, a deluxe edition) instead of linking the copy you already have. Uses more disk space.",

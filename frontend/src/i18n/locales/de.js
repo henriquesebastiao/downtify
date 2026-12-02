@@ -2112,6 +2112,9 @@ export default {
     overwrite: 'Bei vorhandener Datei erneut herunterladen',
     overwriteHint:
       'Deaktiviere die Option, um Titel in deiner Bibliothek zu überspringen und Datenvolumen zu sparen.',
+    overwriteKeepBetter: 'Nur durch gleich gutes oder besseres Audio ersetzen',
+    overwriteKeepBetterHint:
+      'Ein erneut heruntergeladener Titel ersetzt deine Datei nur, wenn sein Audio mindestens so gut ist: Verlustfrei schlägt verlustbehaftet, danach entscheidet die Bitrate. Sonst bleibt deine Datei, wie sie ist.',
     completeAlbums: 'Jedes Album vollständig halten',
     completeAlbumsHint:
       'Die Künstlerbeobachtung lädt einen Song für jede Veröffentlichung, auf der er ist (ein Album, ein Best-of, eine Deluxe-Edition), erneut herunter, statt die vorhandene Kopie zu verknüpfen. Braucht mehr Speicherplatz.',

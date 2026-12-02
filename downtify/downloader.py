@@ -50,6 +50,7 @@ from . import replaygain as replaygain_mod
 from . import spotify as spotify_mod
 from .album_artist import VARIOUS_ARTISTS, filing_artist
 from .audio_formats import avoided, normalize_formats
+from .audio_quality import at_least_as_good, describe_quality, probe_quality
 from .content_advisory import (
     ADVISORY_EXPLICIT,
     ADVISORY_TAG,
@@ -69,6 +70,7 @@ from .download_sources import track_keys
 from .file_naming import sanitize_file_name
 from .image_size import image_short_side
 from .itunes import fetch_genre as _fetch_itunes_genre
+from .library_catalog import UPGRADE_STAGING_MARKER
 from .library_name_index import AUDIO_EXTENSIONS
 from .library_paths import library_stored_path, slskd_dir_from_downloader
 from .m3u import sanitize_playlist_name
@@ -662,6 +664,71 @@ def _downloaded_audio(
     return expected
 
 
+def _same_stem_audio(target_dir: Path, basename: str) -> list[Path]:
+    """The audio files named *basename* in *target_dir*, any audio
+    extension, sorted. The name is compared literally: titles like
+    ``Song [Live]`` are glob character classes."""
+
+    if not target_dir.is_dir():
+        return []
+    found: list[Path] = []
+    for candidate in sorted(target_dir.iterdir()):
+        stem, dot, ext = candidate.name.rpartition('.')
+        if (
+            dot
+            and stem == basename
+            and ext.lower() in _AUDIO_EXTENSIONS
+            and candidate.is_file()
+        ):
+            found.append(candidate)
+    return found
+
+
+def _compared_file(existing: list[Path], suffix: str) -> Path:
+    """Of *existing* (not empty), the file a new download ending in
+    *suffix* is weighed against: the one it would write over, else the
+    first."""
+
+    wanted = suffix.lower()
+    return next(
+        (path for path in existing if path.suffix.lower() == wanted),
+        existing[0],
+    )
+
+
+def _remove_staging(target_dir: Path, staging: str) -> None:
+    """Remove what a download staged as *staging* left in *target_dir*:
+    the audio, or the upstream file of a failed conversion."""
+
+    prefix = f'{staging}.'
+    try:
+        leftovers = [
+            path
+            for path in target_dir.iterdir()
+            if path.name.startswith(prefix)
+        ]
+    except OSError:
+        return
+    for leftover in leftovers:
+        try:
+            if leftover.is_file():
+                leftover.unlink()
+        except OSError:
+            logger.opt(exception=True).warning(
+                'Could not remove the staged download {}', leftover
+            )
+
+
+class _KeptExisting(Exception):
+    """A download not as good as the library file it would replace:
+    that file (*existing*, its library path) stays as it is, and the
+    download ends as if the song had been skipped."""
+
+    def __init__(self, existing: str) -> None:
+        super().__init__(existing)
+        self.existing = existing
+
+
 def _sanitize(text: str) -> str:
     return sanitize_file_name(text)
 
@@ -960,6 +1027,7 @@ class Downloader:
         write_replaygain: bool = False,
         verify_downloaded_audio: bool = True,
         overwrite_existing_files: bool = True,
+        overwrite_keep_better: bool = False,
         match_folder_case: bool = True,
         cookies_store: Optional[CookiesStore] = None,
         audio_providers: Optional[list[str]] = None,
@@ -1012,6 +1080,10 @@ class Downloader:
         # creating a second one (see _case_matched).
         self.match_folder_case = bool(match_folder_case)
         self.overwrite_existing_files = overwrite_existing_files
+        # With overwrite_existing_files on: a download only replaces a
+        # file of the same name with audio at least as good
+        # (see _keep_if_worse).
+        self.overwrite_keep_better = bool(overwrite_keep_better)
         self.download_cover_art = download_cover_art
         # ``0``: overlong tracks are taken, like unknown durations.
         self.max_track_duration_seconds = max_track_duration_seconds
@@ -1396,18 +1468,8 @@ class Downloader:
         primary = target_dir / f'{basename}.{self.audio_format}'
         if _has_audio_bytes(primary):
             return f'{prefix}{primary.name}'
-        # Not a glob: titles like "Song [Live]" are glob character classes.
-        if target_dir.is_dir():
-            for candidate in sorted(target_dir.iterdir()):
-                stem, dot, ext = candidate.name.rpartition('.')
-                if (
-                    dot
-                    and stem == basename
-                    and ext.lower() in _AUDIO_EXTENSIONS
-                    and _has_audio_bytes(candidate)
-                ):
-                    return f'{prefix}{candidate.name}'
-        return None
+        found = _same_stem_audio(target_dir, basename)
+        return f'{prefix}{found[0].name}' if found else None
 
     def _expected_location(
         self,
@@ -1599,9 +1661,66 @@ class Downloader:
         progress_cb: Optional[ProgressCallback],
     ) -> str:
         logger.info('Skipping download, file already exists: {}', existing)
+        return self._reuse_existing(song, existing, progress_cb)
+
+    def _reuse_existing(
+        self,
+        song: dict[str, Any],
+        existing: str,
+        progress_cb: Optional[ProgressCallback],
+    ) -> str:
+        """End the download with *existing*, a file the library already
+        has: the queue shows "Already downloaded", the outcome is
+        ``skipped``, and playlists and watches link the file."""
+
         _report(progress_cb, 100.0, 'Already downloaded')
         self._report_outcome(song, OUTCOME_SKIPPED, existing)
         return existing
+
+    def _keeps_better_audio(self) -> bool:
+        """Whether **Only replace with equal or better audio** applies:
+        it is on, and so is **Download again if the file exists**, which
+        it depends on."""
+
+        return bool(getattr(self, 'overwrite_keep_better', False)) and bool(
+            getattr(self, 'overwrite_existing_files', True)
+        )
+
+    def _guarded_files(self, target_dir: Path, basename: str) -> list[Path]:
+        """The audio files named *basename* in *target_dir* - the library
+        files a new download of that name would replace or join - when
+        :meth:`_keeps_better_audio`; ``[]`` otherwise, so nothing is
+        staged or probed."""
+
+        if not self._keeps_better_audio():
+            return []
+        return _same_stem_audio(target_dir, basename)
+
+    @staticmethod
+    def _keep_if_worse(
+        new: Path, existing: list[Path], rel_prefix: str
+    ) -> None:
+        """Raise :class:`_KeptExisting` when the audio at *new* is not
+        as good as the library file it would replace or join: of
+        *existing*, the one with its extension, else the first
+        (:func:`downtify.audio_quality.at_least_as_good`). A library file
+        that can't be read is always replaced, without probing *new*."""
+
+        old = _compared_file(existing, new.suffix)
+        old_quality = probe_quality(old)
+        if old_quality is None:
+            return
+        new_quality = probe_quality(new)
+        if at_least_as_good(new_quality, old_quality):
+            return
+        kept = f'{rel_prefix}{old.name}'
+        logger.info(
+            'Kept {} ({}); the new download ({}) is not as good',
+            kept,
+            describe_quality(old_quality),
+            describe_quality(new_quality),
+        )
+        raise _KeptExisting(kept)
 
     def _hand_replaced_at(
         self, song: dict[str, Any], subdir: Optional[str]
@@ -1744,7 +1863,10 @@ class Downloader:
 
         With ``overwrite_existing_files`` off, a song already anywhere in
         the library is not downloaded again; the existing file's name is
-        returned instead (see :meth:`find_existing_download`).
+        returned instead (see :meth:`find_existing_download`). With it on
+        and ``overwrite_keep_better``, a download that would replace a
+        file of the same name and isn't as good leaves that file as it is
+        and returns its name (see :meth:`_keep_if_worse`).
 
         However it ends, :attr:`on_outcome` hears of it.
         """
@@ -1788,7 +1910,14 @@ class Downloader:
         subdir: Optional[str],
         cancel_check=None,
     ) -> str:
-        if getattr(self, 'overwrite_existing_files', True):
+        # Same-song downloads take turns when they look at what's on disk:
+        # with "Download again" off, so only one fetches the song; while
+        # files are weighed, so none probes (or removes) another's staged
+        # download.
+        if (
+            getattr(self, 'overwrite_existing_files', True)
+            and not self._keeps_better_audio()
+        ):
             return self._download_impl(song, progress_cb, subdir, cancel_check)
         with self._target_lock(song):
             return self._download_impl(song, progress_cb, subdir, cancel_check)
@@ -1903,19 +2032,23 @@ class Downloader:
                 return self._skip_hand_replaced(song, kept, progress_cb)
 
         if local_source is not None:
-            stored, copied_from = self._finalize_local_source(
-                song, local_source, provider, progress_cb, subdir
-            )
+            try:
+                stored, copied_from = self._finalize_local_source(
+                    song, local_source, provider, progress_cb, subdir
+                )
+            except _KeptExisting as kept:
+                return self._reuse_existing(song, kept.existing, progress_cb)
             return self._downloaded(song, stored, provider, copied_from)
 
         if not skip_existing:
-            return self._downloaded(
-                song,
-                self._fetch_and_tag(
+            try:
+                filename = self._fetch_and_tag(
                     song, video_id, progress_cb, subdir, provider
-                ),
-                provider,
-                source_id=video_id,
+                )
+            except _KeptExisting as kept:
+                return self._reuse_existing(song, kept.existing, progress_cb)
+            return self._downloaded(
+                song, filename, provider, source_id=video_id
             )
 
         # Re-check after enrichment while the target lock is still held,
@@ -2213,6 +2346,11 @@ class Downloader:
                 suffix = source_path.suffix or f'.{self.audio_format}'
                 final_path = target_dir / f'{basename}{suffix}'
                 if source_path.resolve() != final_path.resolve():
+                    existing = self._guarded_files(target_dir, basename)
+                    if existing:
+                        # A transfer not as good as the file it would
+                        # replace isn't copied, and stays where it is.
+                        self._keep_if_worse(source_path, existing, rel_prefix)
                     shutil.copy2(source_path, final_path)
                     copied_from = source_path.resolve()
                     if provider == 'slskd':
@@ -2544,50 +2682,61 @@ class Downloader:
         provider: Optional[str] = None,
     ) -> str:
         target_dir, rel_prefix, basename = self._target_location(song, subdir)
+        fetch = functools.partial(
+            self.fetch_audio,
+            video_id,
+            target_dir,
+            song=song,
+            progress_cb=progress_cb,
+            provider=provider,
+        )
+        existing = self._guarded_files(target_dir, basename)
 
         # Genre, cover art and lyrics are looked up while yt-dlp downloads,
         # instead of one after another once it's done.
         lookups = _MetadataLookups(self, song)
-        folder = self.ytdlp_folder
-        with (
-            folder.job() if folder else contextlib.nullcontext(target_dir)
-        ) as work_dir:
-            try:
-                fetched = self.fetch_audio(
-                    video_id,
-                    work_dir,
-                    basename,
-                    song=song,
-                    progress_cb=progress_cb,
-                    provider=provider,
+        try:
+            if existing:
+                final_path = self._fetch_unless_worse(
+                    fetch, target_dir, basename, existing, rel_prefix
                 )
-                found = lookups.collect()
-            finally:
-                # A failed download shouldn't wait on lookups nobody will
-                # use.
-                lookups.cancel()
-
-            final_path = target_dir / fetched.name
-            if folder is None:
-                self._tag_file(final_path, target_dir, song, found)
             else:
-                # Converted and tagged in yt-dlp's folder; only a finished
-                # song that plays goes into the library.
-                if not _valid_imported_audio(fetched):
-                    name = song.get('name') or 'this song'
-                    raise RuntimeError(
-                        f'The audio downloaded for "{name}" could not be read'
-                    )
-                self._tag_file(
-                    fetched,
-                    target_dir,
-                    song,
-                    found,
-                    lyrics_sidecar=lyrics_mod.lrc_path_for(final_path),
-                )
-                folder.deliver(fetched, final_path, self.download_dir)
+                final_path = fetch(basename)
+            found = lookups.collect()
+        finally:
+            # A failed download shouldn't wait on lookups nobody will use.
+            lookups.cancel()
+
+        self._tag_file(final_path, target_dir, song, found)
         _report(progress_cb, 100.0, 'Done', provider)
         return f'{rel_prefix}{final_path.name}'
+
+    def _fetch_unless_worse(
+        self,
+        fetch: Callable[[str], Path],
+        target_dir: Path,
+        basename: str,
+        existing: list[Path],
+        rel_prefix: str,
+    ) -> Path:
+        """Download through *fetch* under a name the library scan skips
+        (``<basename>.downtify-upgrade.<ext>``), then move it to
+        ``<basename>.<ext>`` - over the file of that name, if any - unless
+        it is not as good as the library file it would replace or join
+        (:meth:`_keep_if_worse` raises). It is weighed before it is tagged:
+        the comparison reads only the audio, and a kept file then leaves
+        nothing behind (no tags written, no ``.lrc``). Whatever is left of
+        the staged download goes."""
+
+        staging = f'{basename}{UPGRADE_STAGING_MARKER}'
+        try:
+            staged = fetch(staging)
+            self._keep_if_worse(staged, existing, rel_prefix)
+            final_path = target_dir / f'{basename}{staged.suffix}'
+            os.replace(staged, final_path)
+            return final_path
+        finally:
+            _remove_staging(target_dir, staging)
 
 
 class _LookupResults:

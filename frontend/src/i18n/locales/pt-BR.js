@@ -2070,6 +2070,9 @@ export default {
     overwrite: 'Baixar de novo se o arquivo existir',
     overwriteHint:
       'Desative para pular músicas que já estão na biblioteca e economizar banda.',
+    overwriteKeepBetter: 'Substituir só por áudio igual ou melhor',
+    overwriteKeepBetterHint:
+      'Uma música baixada de novo só substitui o arquivo que você tem quando o áudio dela é pelo menos tão bom: sem perdas vence com perdas, e depois decide o bitrate. Caso contrário, seu arquivo fica como está.',
     completeAlbums: 'Manter todo álbum completo',
     completeAlbumsHint:
       'O monitoramento de artistas baixa a música de novo para cada lançamento em que ela aparece (um álbum, uma coletânea, uma edição deluxe) em vez de usar a cópia que você já tem. Ocupa mais espaço em disco.',

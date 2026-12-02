@@ -102,6 +102,7 @@ const settings = ref({
   cover_resolution: 1200,
   download_cover_art: true,
   overwrite_existing_files: true,
+  overwrite_keep_better: false,
   artist_watch_deezer: true,
   artist_watch_musicbrainz: true,
   artist_watch_musicbrainz_kinds: ['mixtape', 'soundtrack'],
