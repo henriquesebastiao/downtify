@@ -1,5 +1,5 @@
-"""Accounts, per-user preferences and the activity log (downtify/users.py,
-downtify/account_routes.py, downtify/activity.py)."""
+"""Accounts, per-user preferences and the activity log (downtify/auth/users.py,
+downtify/web/routes/accounts.py, downtify/auth/activity.py)."""
 
 from __future__ import annotations
 
@@ -8,23 +8,25 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-import main
-from downtify import api
-from downtify.activity import (
+from downtify.auth.activity import (
     ActivityLog,
     NowPlaying,
     clean_track,
     describe_user_agent,
 )
-from downtify.auth import AuthStore
-from downtify.db.core import Database
-from downtify.users import (
+from downtify.auth.core import AuthStore
+from downtify.auth.users import (
     DEFAULT_PASSWORD,
     DEFAULT_USERNAME,
     UserError,
     UserStore,
     hash_password,
 )
+from downtify.core import paths as core_paths
+from downtify.core.db.core import Database
+from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.web import app as web_app
 from tests.db.helpers import execute
 
 PASSWORD = 'correct horse battery'
@@ -307,13 +309,15 @@ def client(tmp_path, monkeypatch):
     web = tmp_path / 'web'
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', tmp_path / 'downloads')
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    monkeypatch.setattr(api.state, 'now_playing', NowPlaying())
-    return TestClient(main.build_app(), base_url='http://testserver')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    monkeypatch.setattr(app_state.state, 'now_playing', NowPlaying())
+    return TestClient(web_app.build_app(), base_url='http://testserver')
 
 
 def _sign_in(client, username='admin', password=DEFAULT_PASSWORD):
@@ -338,12 +342,14 @@ def test_an_upgraded_server_shows_the_notice_until_an_admin_signs_in(
     web = tmp_path / 'web'
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', tmp_path / 'downloads')
-    monkeypatch.setattr(main, 'DATABASE_DIR', data)
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    app = TestClient(main.build_app(), base_url='http://testserver')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    app = TestClient(web_app.build_app(), base_url='http://testserver')
 
     notice = app.get('/api/auth/status').json()['notice']
     assert notice == {'username': 'admin', 'password': 'downtify'}
@@ -384,7 +390,7 @@ def test_admins_manage_users(client):
 
 
 def test_a_new_password_from_an_admin_signs_the_user_out(client):
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
     maria = TestClient(client.app, base_url='http://testserver')
     user = _sign_in(maria, 'maria', PASSWORD)['user']
     _sign_in(client)
@@ -418,7 +424,7 @@ def test_changing_your_own_password(client):
 
 
 def test_a_user_changes_only_their_own_things(client):
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
     _sign_in(client, 'maria', PASSWORD)
 
     prefs = client.put(
@@ -427,8 +433,8 @@ def test_a_user_changes_only_their_own_things(client):
     assert prefs == {'theme': 'light', 'search_albums': False}
     renamed = client.patch('/api/me', json={'username': 'mariana'})
     assert renamed.json()['user']['username'] == 'mariana'
-    admin = api.state.auth.users.by_username('admin')
-    assert api.state.auth.users.preferences(admin['id']) == {}
+    admin = app_state.state.auth.users.by_username('admin')
+    assert app_state.state.auth.users.preferences(admin['id']) == {}
     refused = client.patch(f'/api/users/{admin["id"]}', json={'role': 'user'})
     assert refused.status_code == 403
 
@@ -436,11 +442,11 @@ def test_a_user_changes_only_their_own_things(client):
 def test_a_users_own_search_albums_choice_wins(client, monkeypatch):
     calls = []
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_albums',
         lambda q, limit: calls.append(q) or [{'name': q}],
     )
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
     _sign_in(client, 'maria', PASSWORD)
     client.put('/api/me/preferences', json={'search_albums': False})
 
@@ -451,7 +457,7 @@ def test_a_users_own_search_albums_choice_wins(client, monkeypatch):
 
 
 def test_sign_out_everywhere(client):
-    store = api.state.auth
+    store = app_state.state.auth
     maria = store.users.create('maria', PASSWORD)
     _device, token = store.create_device('Pixel', user_id=maria['id'])
     _sign_in(client, 'maria', PASSWORD)
@@ -463,7 +469,7 @@ def test_sign_out_everywhere(client):
 
 
 def test_playback_reports_show_up_for_admins(client):
-    store = api.state.auth
+    store = app_state.state.auth
     maria = store.users.create('maria', PASSWORD)
     _device, token = store.create_device('Pixel 8', user_id=maria['id'])
     phone = {'Authorization': f'Bearer {token}'}
@@ -534,12 +540,14 @@ def open_client(tmp_path, monkeypatch):
     web = tmp_path / 'web'
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', tmp_path / 'downloads')
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    return TestClient(main.build_app(), base_url='http://testserver')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    return TestClient(web_app.build_app(), base_url='http://testserver')
 
 
 def test_with_auth_disabled_everyone_is_the_admin(open_client):
@@ -587,7 +595,7 @@ def test_with_auth_disabled_accounts_cannot_be_managed(open_client):
 def test_with_auth_disabled_apps_and_the_same_site_check_still_apply(
     open_client,
 ):
-    store = api.state.auth
+    store = app_state.state.auth
     device, token = store.create_device('Pixel', user_id=1)
     headers = {'Authorization': f'Bearer {token}'}
     assert open_client.get('/api/settings', headers=headers).status_code == 403

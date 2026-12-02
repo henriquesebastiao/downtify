@@ -1,5 +1,5 @@
-"""Tests for artist photo/banner storage (downtify/artist_profile.py) and
-the ``/api/artists/art*`` endpoints in downtify/api.py."""
+"""Tests for artist photo/banner storage (downtify/discovery/artist_profile.py) and
+the ``/api/artists/art*`` endpoints in downtify/web/routes/artists.py."""
 
 from __future__ import annotations
 
@@ -13,11 +13,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, artist_profile
-from downtify.downloader import Downloader
-from downtify.track_index import TrackIndex
+from downtify.discovery import artist_photo_proxy, artist_profile
+from downtify.downloads.downloader import Downloader
+from downtify.library.track_index import TrackIndex
+from downtify.services import artists as artist_service
+from downtify.services import state as app_state_module
+from downtify.web.routes import artists as artists_routes
 
-# A real (if tiny) 1x1 PNG, so downtify.image_size.image_dimensions()
+# A real (if tiny) 1x1 PNG, so downtify.tagging.image_size.image_dimensions()
 # accepts it as valid image data.
 _TINY_PNG = base64.b64decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQ'
@@ -72,7 +75,7 @@ def _no_spotify_name_search(monkeypatch):
     )
     # ...nor may the ensure endpoint start its background top songs fetch.
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'profile_top_songs_refresh_in_background',
         lambda *args: False,
     )
@@ -83,16 +86,16 @@ def app_state(monkeypatch, tmp_path):
     downloads = tmp_path / 'downloads'
     downloads.mkdir()
     monkeypatch.setattr(
-        api.state,
+        app_state_module.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
-    monkeypatch.setattr(api.state, 'track_index', None)
+    monkeypatch.setattr(app_state_module.state, 'settings', {})
+    monkeypatch.setattr(app_state_module.state, 'track_index', None)
     return downloads
 
 
-# ── downtify/artist_profile.py ──────────────────────────────────────────
+# ── downtify/discovery/artist_profile.py ──────────────────────────────────────────
 
 
 def test_path_for_photo_uses_sanitized_name(tmp_path):
@@ -156,7 +159,9 @@ def test_fetch_and_save_downloads_and_stores(tmp_path):
     resp = MagicMock()
     resp.raise_for_status = lambda: None
     resp.content = _TINY_PNG
-    with patch('downtify.artist_profile.httpx.get', return_value=resp):
+    with patch(
+        'downtify.discovery.artist_profile.httpx.get', return_value=resp
+    ):
         url = artist_profile.fetch_and_save_image(
             tmp_path,
             'Avril Lavigne',
@@ -178,7 +183,7 @@ def test_fetch_and_save_empty_url_raises(tmp_path):
 
 def test_fetch_and_save_request_failure_raises(tmp_path):
     with patch(
-        'downtify.artist_profile.httpx.get',
+        'downtify.discovery.artist_profile.httpx.get',
         side_effect=Exception('network down'),
     ):
         with pytest.raises(ValueError, match='Could not fetch'):
@@ -197,7 +202,7 @@ def test_artist_art_endpoint_reports_existing_and_missing(app_state):
     artist_profile.save_image(
         app_state, 'Avril Lavigne', artist_profile.KIND_PHOTO, _TINY_PNG
     )
-    result = api.artist_art_endpoint(name='Avril Lavigne')
+    result = artists_routes.artist_art_endpoint(name='Avril Lavigne')
     assert result['photo_url'] == (
         '/downloads/.metadata/ArtistImage/Avril Lavigne.jpg'
     )
@@ -207,14 +212,14 @@ def test_artist_art_endpoint_reports_existing_and_missing(app_state):
 def test_artist_art_search_endpoint_combines_sources(app_state):
     with (
         patch(
-            'downtify.api.providers.search_artists',
+            'downtify.sources.providers.search_artists',
             return_value=[
                 {'name': 'Avril Lavigne', 'cover_url': 'https://yt/x.jpg'},
                 {'name': 'No Cover Here', 'cover_url': ''},
             ],
         ),
         patch(
-            'downtify.api.deezer.search_artist',
+            'downtify.metadata.deezer.search_artist',
             return_value=[
                 {
                     'source': 'deezer',
@@ -225,7 +230,9 @@ def test_artist_art_search_endpoint_combines_sources(app_state):
             ],
         ),
     ):
-        results = api.artist_art_search_endpoint(name='Avril Lavigne')
+        results = artists_routes.artist_art_search_endpoint(
+            name='Avril Lavigne'
+        )
     assert results == [
         {
             'source': 'youtube',
@@ -242,8 +249,8 @@ def test_artist_art_search_endpoint_combines_sources(app_state):
 
 
 def test_artist_art_search_endpoint_empty_query_short_circuits(app_state):
-    with patch('downtify.api.providers.search_artists') as mock_search:
-        assert api.artist_art_search_endpoint(name='   ') == []
+    with patch('downtify.sources.providers.search_artists') as mock_search:
+        assert artists_routes.artist_art_search_endpoint(name='   ') == []
     mock_search.assert_not_called()
 
 
@@ -252,7 +259,7 @@ def test_bulk_endpoint_reports_each_artist(app_state):
         app_state, 'Avril Lavigne', artist_profile.KIND_PHOTO, _TINY_PNG
     )
     request = _JsonRequest({'names': ['Avril Lavigne', 'Nobody']})
-    result = asyncio.run(api.artist_art_bulk_endpoint(request))
+    result = asyncio.run(artists_routes.artist_art_bulk_endpoint(request))
     version = artist_profile.image_version_for(
         app_state, 'Avril Lavigne', artist_profile.KIND_PHOTO
     )
@@ -278,28 +285,33 @@ def test_bulk_endpoint_dedupes_and_skips_blank_names(app_state):
         app_state, 'Avril Lavigne', artist_profile.KIND_PHOTO, _TINY_PNG
     )
     request = _JsonRequest({'names': ['Avril Lavigne', 'Avril Lavigne', '  ']})
-    result = asyncio.run(api.artist_art_bulk_endpoint(request))
+    result = asyncio.run(artists_routes.artist_art_bulk_endpoint(request))
     assert list(result) == ['Avril Lavigne']
 
 
 def test_bulk_endpoint_non_list_names_returns_empty(app_state):
     request = _JsonRequest({'names': 'Avril Lavigne'})
-    assert asyncio.run(api.artist_art_bulk_endpoint(request)) == {}
+    assert asyncio.run(artists_routes.artist_art_bulk_endpoint(request)) == {}
     request = _JsonRequest({})
-    assert asyncio.run(api.artist_art_bulk_endpoint(request)) == {}
+    assert asyncio.run(artists_routes.artist_art_bulk_endpoint(request)) == {}
 
 
 def test_spotify_candidate_endpoint_no_track_index_returns_empty(app_state):
     assert (
-        api.artist_art_spotify_candidate_endpoint(file='Artist - Song.mp3')
+        artists_routes.artist_art_spotify_candidate_endpoint(
+            file='Artist - Song.mp3'
+        )
         == {}
     )
 
 
 def test_spotify_candidate_endpoint_unknown_file_returns_empty(app_state):
-    api.state.track_index = TrackIndex(app_state / 'lib.db')
+    app_state_module.state.track_index = TrackIndex(app_state / 'lib.db')
     assert (
-        api.artist_art_spotify_candidate_endpoint(file='../etc/passwd') == {}
+        artists_routes.artist_art_spotify_candidate_endpoint(
+            file='../etc/passwd'
+        )
+        == {}
     )
 
 
@@ -307,7 +319,7 @@ def test_spotify_candidate_endpoint_resolves_via_track_index(
     app_state, tmp_path
 ):
     track_index = TrackIndex(tmp_path / 'lib.db')
-    api.state.track_index = track_index
+    app_state_module.state.track_index = track_index
     audio = app_state / 'Artist - Song.mp3'
     audio.write_bytes(b'audio')
     track_id = 'a' * 22
@@ -315,19 +327,19 @@ def test_spotify_candidate_endpoint_resolves_via_track_index(
 
     with (
         patch(
-            'downtify.api.spotify.primary_artist_id_from_track_id',
+            'downtify.metadata.spotify.primary_artist_id_from_track_id',
             return_value='artist123',
         ),
         patch(
-            'downtify.api.spotify.artist_image_url_from_id',
+            'downtify.metadata.spotify.artist_image_url_from_id',
             return_value='https://spotify/img.jpg',
         ),
         patch(
-            'downtify.api.spotify.artist_name_from_id',
+            'downtify.metadata.spotify.artist_name_from_id',
             return_value='Avril Lavigne',
         ),
     ):
-        result = api.artist_art_spotify_candidate_endpoint(
+        result = artists_routes.artist_art_spotify_candidate_endpoint(
             file='Artist - Song.mp3'
         )
     assert result == {
@@ -341,7 +353,7 @@ def test_spotify_candidate_endpoint_banner_kind_uses_banner_lookup(
     app_state, tmp_path
 ):
     track_index = TrackIndex(tmp_path / 'lib.db')
-    api.state.track_index = track_index
+    app_state_module.state.track_index = track_index
     audio = app_state / 'Artist - Song.mp3'
     audio.write_bytes(b'audio')
     track_id = 'a' * 22
@@ -349,20 +361,22 @@ def test_spotify_candidate_endpoint_banner_kind_uses_banner_lookup(
 
     with (
         patch(
-            'downtify.api.spotify.primary_artist_id_from_track_id',
+            'downtify.metadata.spotify.primary_artist_id_from_track_id',
             return_value='artist123',
         ),
         patch(
-            'downtify.api.spotify.artist_banner_url_from_id',
+            'downtify.metadata.spotify.artist_banner_url_from_id',
             return_value='https://spotify/banner.jpg',
         ) as mock_banner,
-        patch('downtify.api.spotify.artist_image_url_from_id') as mock_photo,
         patch(
-            'downtify.api.spotify.artist_name_from_id',
+            'downtify.metadata.spotify.artist_image_url_from_id'
+        ) as mock_photo,
+        patch(
+            'downtify.metadata.spotify.artist_name_from_id',
             return_value='Avril Lavigne',
         ),
     ):
-        result = api.artist_art_spotify_candidate_endpoint(
+        result = artists_routes.artist_art_spotify_candidate_endpoint(
             file='Artist - Song.mp3', kind='banner'
         )
     assert result == {
@@ -378,7 +392,7 @@ def test_spotify_candidate_endpoint_banner_kind_empty_when_no_banner(
     app_state, tmp_path
 ):
     track_index = TrackIndex(tmp_path / 'lib.db')
-    api.state.track_index = track_index
+    app_state_module.state.track_index = track_index
     audio = app_state / 'Artist - Song.mp3'
     audio.write_bytes(b'audio')
     track_id = 'a' * 22
@@ -386,15 +400,15 @@ def test_spotify_candidate_endpoint_banner_kind_empty_when_no_banner(
 
     with (
         patch(
-            'downtify.api.spotify.primary_artist_id_from_track_id',
+            'downtify.metadata.spotify.primary_artist_id_from_track_id',
             return_value='artist123',
         ),
         patch(
-            'downtify.api.spotify.artist_banner_url_from_id',
+            'downtify.metadata.spotify.artist_banner_url_from_id',
             return_value='',
         ),
     ):
-        result = api.artist_art_spotify_candidate_endpoint(
+        result = artists_routes.artist_art_spotify_candidate_endpoint(
             file='Artist - Song.mp3', kind='banner'
         )
     assert result == {}
@@ -409,8 +423,12 @@ def test_from_url_endpoint_saves_and_returns_url(app_state):
         'kind': 'photo',
         'image_url': 'https://example.com/photo.jpg',
     })
-    with patch('downtify.artist_profile.httpx.get', return_value=resp):
-        result = asyncio.run(api.artist_art_from_url_endpoint(request))
+    with patch(
+        'downtify.discovery.artist_profile.httpx.get', return_value=resp
+    ):
+        result = asyncio.run(
+            artists_routes.artist_art_from_url_endpoint(request)
+        )
     assert (
         result['url'] == '/downloads/.metadata/ArtistImage/Avril Lavigne.jpg'
     )
@@ -423,14 +441,14 @@ def test_from_url_endpoint_rejects_invalid_kind(app_state):
         'image_url': 'https://example.com/photo.jpg',
     })
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.artist_art_from_url_endpoint(request))
+        asyncio.run(artists_routes.artist_art_from_url_endpoint(request))
     assert exc.value.status_code == 400
 
 
 def test_upload_endpoint_saves_raw_body(app_state):
     request = _RawRequest(_TINY_PNG)
     result = asyncio.run(
-        api.artist_art_upload_endpoint(
+        artists_routes.artist_art_upload_endpoint(
             request, name='Avril Lavigne', kind='banner'
         )
     )
@@ -444,7 +462,7 @@ def test_upload_endpoint_rejects_oversized_body(app_state, monkeypatch):
     request = _RawRequest(_TINY_PNG)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.artist_art_upload_endpoint(
+            artists_routes.artist_art_upload_endpoint(
                 request, name='Avril Lavigne', kind='photo'
             )
         )
@@ -476,21 +494,28 @@ def test_delete_endpoint_removes_saved_banner(app_state):
     artist_profile.save_image(
         app_state, 'Avril Lavigne', artist_profile.KIND_BANNER, _TINY_PNG
     )
-    result = api.artist_art_delete_endpoint(
+    result = artists_routes.artist_art_delete_endpoint(
         name='Avril Lavigne', kind='banner'
     )
     assert result == {'removed': True}
-    assert api.artist_art_endpoint(name='Avril Lavigne')['banner_url'] is None
+    assert (
+        artists_routes.artist_art_endpoint(name='Avril Lavigne')['banner_url']
+        is None
+    )
 
 
 def test_delete_endpoint_reports_nothing_to_remove(app_state):
-    result = api.artist_art_delete_endpoint(name='Nobody', kind='photo')
+    result = artists_routes.artist_art_delete_endpoint(
+        name='Nobody', kind='photo'
+    )
     assert result == {'removed': False}
 
 
 def test_delete_endpoint_rejects_invalid_kind(app_state):
     with pytest.raises(HTTPException) as exc:
-        api.artist_art_delete_endpoint(name='Avril Lavigne', kind='poster')
+        artists_routes.artist_art_delete_endpoint(
+            name='Avril Lavigne', kind='poster'
+        )
     assert exc.value.status_code == 400
 
 
@@ -676,19 +701,19 @@ _DEEZER_FULL_NO_BIO = {**_DEEZER_FULL, 'bio_html': ''}
 def test_fetch_bio_apple_primary_sets_bio_and_metadata(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ) as mock_resolve_apple,
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL,
         ) as mock_fetch_apple,
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL_NO_BIO,
         ),
     ):
@@ -717,14 +742,14 @@ def test_fetch_bio_reuses_cached_apple_id(tmp_path):
     artist_profile._save_profile(tmp_path, 'Evanescence', existing)
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id'
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id'
         ) as mock_resolve_apple,
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL,
         ) as mock_fetch_apple,
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -734,22 +759,22 @@ def test_fetch_bio_reuses_cached_apple_id(tmp_path):
 
 
 def test_fetch_bio_preserves_manually_set_social_fields(tmp_path):
-    # 'youtube' has no Deezer equivalent (see downtify/deezer.py's fixed
+    # 'youtube' has no Deezer equivalent (see downtify/metadata/deezer.py's fixed
     # four-field 'social' shape) - a re-fetch must not wipe it.
     artist_profile.save_social(
         tmp_path, 'Evanescence', {'youtube': 'https://youtube.com/x'}
     )
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
     ):
@@ -764,14 +789,14 @@ def test_fetch_bio_reuses_cached_deezer_id(tmp_path):
     artist_profile._save_profile(tmp_path, 'Evanescence', existing)
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id'
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id'
         ) as mock_resolve,
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL_NO_BIO,
         ) as mock_fetch,
     ):
@@ -783,11 +808,11 @@ def test_fetch_bio_reuses_cached_deezer_id(tmp_path):
 def test_fetch_bio_raises_when_artist_not_found_on_either_source(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -798,19 +823,19 @@ def test_fetch_bio_raises_when_artist_not_found_on_either_source(tmp_path):
 def test_fetch_bio_falls_back_to_deezer_when_apple_bio_is_empty(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL_NO_BIO,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
     ):
@@ -825,19 +850,19 @@ def test_fetch_bio_falls_back_to_deezer_when_apple_bio_is_empty(tmp_path):
 def test_fetch_bio_apple_bio_wins_over_deezer_when_both_have_one(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
     ):
@@ -848,21 +873,21 @@ def test_fetch_bio_apple_bio_wins_over_deezer_when_both_have_one(tmp_path):
 def test_fetch_bio_apple_request_failure_falls_through_to_deezer(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             side_effect=ValueError(
                 'Could not fetch artist info from Apple Music'
             ),
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
     ):
@@ -876,19 +901,19 @@ def test_fetch_bio_keeps_partial_data_when_neither_source_has_bio_text(
 ):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL_NO_BIO,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL_NO_BIO,
         ),
     ):
@@ -905,19 +930,19 @@ def test_fetch_bio_merges_spotify_related_artists_with_deezers(tmp_path):
     artist_profile._save_profile(tmp_path, 'Evanescence', existing)
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=['Paramore', 'Linkin Park'],
         ) as mock_spotify_related,
     ):
@@ -937,19 +962,19 @@ def test_fetch_bio_skips_spotify_related_artists_when_spotify_has_no_match(
 ):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id'
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id'
         ) as mock_spotify_related,
     ):
         artist_profile.fetch_bio(tmp_path, 'Evanescence', 'en')
@@ -962,19 +987,19 @@ def test_fetch_bio_spotify_related_artists_failure_is_non_fatal(tmp_path):
     artist_profile._save_profile(tmp_path, 'Evanescence', existing)
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             side_effect=Exception('boom'),
         ),
     ):
@@ -998,7 +1023,7 @@ def test_merge_names_empty_inputs():
 
 
 def test_artist_profile_endpoint_returns_blank_skeleton(app_state):
-    result = api.artist_profile_endpoint(name='Nobody')
+    result = artists_routes.artist_profile_endpoint(name='Nobody')
     assert not result['bio']
     assert result['related_artists'] == []
 
@@ -1006,10 +1031,12 @@ def test_artist_profile_endpoint_returns_blank_skeleton(app_state):
 def test_artist_profile_bio_endpoint_saves_and_returns(app_state):
     request = _JsonRequest({'name': 'Avril Lavigne', 'lang': 'pt-BR'})
     with patch(
-        'downtify.api.artist_profile.fetch_bio',
+        'downtify.discovery.artist_profile.fetch_bio',
         return_value={'bio': 'Ola', 'name': 'Avril Lavigne'},
     ) as mock_fetch:
-        result = asyncio.run(api.artist_profile_bio_endpoint(request))
+        result = asyncio.run(
+            artists_routes.artist_profile_bio_endpoint(request)
+        )
     assert result == {'bio': 'Ola', 'name': 'Avril Lavigne'}
     mock_fetch.assert_called_once()
 
@@ -1017,33 +1044,33 @@ def test_artist_profile_bio_endpoint_saves_and_returns(app_state):
 def test_artist_profile_bio_endpoint_rejects_blank_name(app_state):
     request = _JsonRequest({'name': '  ', 'lang': 'en'})
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.artist_profile_bio_endpoint(request))
+        asyncio.run(artists_routes.artist_profile_bio_endpoint(request))
     assert exc.value.status_code == 400
 
 
 def test_artist_profile_bio_endpoint_propagates_value_error(app_state):
     request = _JsonRequest({'name': 'Unknown', 'lang': 'en'})
     with patch(
-        'downtify.api.artist_profile.fetch_bio',
+        'downtify.discovery.artist_profile.fetch_bio',
         side_effect=ValueError('No matching artist found on Deezer'),
     ):
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(api.artist_profile_bio_endpoint(request))
+            asyncio.run(artists_routes.artist_profile_bio_endpoint(request))
     assert exc.value.status_code == 400
 
 
 def test_remove_bio_clears_only_bio_keeps_everything_else(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value={
                 'bio_html': '<p>Hello</p>',
                 'social': {
@@ -1079,15 +1106,15 @@ def test_remove_bio_on_untouched_artist_returns_blank_skeleton(tmp_path):
 def test_artist_profile_bio_delete_endpoint_clears_saved_bio(app_state):
     with (
         patch(
-            'downtify.api.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.api.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value={
                 'bio_html': 'Hello',
                 'social': {'twitter': '', 'facebook': '', 'website': ''},
@@ -1096,13 +1123,17 @@ def test_artist_profile_bio_delete_endpoint_clears_saved_bio(app_state):
         ),
     ):
         asyncio.run(
-            api.artist_profile_bio_endpoint(
+            artists_routes.artist_profile_bio_endpoint(
                 _JsonRequest({'name': 'Avril Lavigne', 'lang': 'en'})
             )
         )
-    result = api.artist_profile_bio_delete_endpoint(name='Avril Lavigne')
+    result = artists_routes.artist_profile_bio_delete_endpoint(
+        name='Avril Lavigne'
+    )
     assert not result['bio']
-    assert not api.artist_profile_endpoint(name='Avril Lavigne')['bio']
+    assert not artists_routes.artist_profile_endpoint(name='Avril Lavigne')[
+        'bio'
+    ]
 
 
 # ── manual bio/social edits (save_bio, save_social) ──────────────────────
@@ -1123,15 +1154,15 @@ def test_save_bio_strips_whitespace(tmp_path):
 def test_save_bio_overwrites_a_fetched_bio_but_keeps_the_rest(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value={
                 'bio_html': '<p>Fetched</p>',
                 'social': {
@@ -1205,17 +1236,19 @@ def test_save_social_ignores_unknown_keys(tmp_path):
 
 def test_artist_profile_bio_set_endpoint_saves_manual_text(app_state):
     request = _JsonRequest({'name': 'Avril Lavigne', 'bio': 'Manual bio.'})
-    result = asyncio.run(api.artist_profile_bio_set_endpoint(request))
-    assert result['bio'] == 'Manual bio.'
-    assert api.artist_profile_endpoint(name='Avril Lavigne')['bio'] == (
-        'Manual bio.'
+    result = asyncio.run(
+        artists_routes.artist_profile_bio_set_endpoint(request)
     )
+    assert result['bio'] == 'Manual bio.'
+    assert artists_routes.artist_profile_endpoint(name='Avril Lavigne')[
+        'bio'
+    ] == ('Manual bio.')
 
 
 def test_artist_profile_bio_set_endpoint_rejects_blank_name(app_state):
     request = _JsonRequest({'name': '  ', 'bio': 'x'})
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.artist_profile_bio_set_endpoint(request))
+        asyncio.run(artists_routes.artist_profile_bio_set_endpoint(request))
     assert exc.value.status_code == 400
 
 
@@ -1224,7 +1257,9 @@ def test_artist_profile_social_set_endpoint_saves_links(app_state):
         'name': 'Avril Lavigne',
         'social': {'twitter': 'https://twitter.com/x'},
     })
-    result = asyncio.run(api.artist_profile_social_set_endpoint(request))
+    result = asyncio.run(
+        artists_routes.artist_profile_social_set_endpoint(request)
+    )
     assert result['social']['twitter'] == 'https://twitter.com/x'
     assert not result['social']['facebook']
 
@@ -1232,7 +1267,7 @@ def test_artist_profile_social_set_endpoint_saves_links(app_state):
 def test_artist_profile_social_set_endpoint_rejects_blank_name(app_state):
     request = _JsonRequest({'name': '  ', 'social': {}})
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.artist_profile_social_set_endpoint(request))
+        asyncio.run(artists_routes.artist_profile_social_set_endpoint(request))
     assert exc.value.status_code == 400
 
 
@@ -1240,7 +1275,9 @@ def test_artist_profile_social_set_endpoint_non_dict_social_becomes_empty(
     app_state,
 ):
     request = _JsonRequest({'name': 'Avril Lavigne', 'social': 'not-a-dict'})
-    result = asyncio.run(api.artist_profile_social_set_endpoint(request))
+    result = asyncio.run(
+        artists_routes.artist_profile_social_set_endpoint(request)
+    )
     assert result['social'] == {
         'twitter': '',
         'facebook': '',
@@ -1256,15 +1293,15 @@ def test_artist_profile_social_set_endpoint_non_dict_social_becomes_empty(
 def test_resolve_platform_ids_returns_every_match():
     with (
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value='UCxxx',
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value='avril-lavigne/459885',
         ),
     ):
@@ -1278,15 +1315,15 @@ def test_resolve_platform_ids_returns_every_match():
 def test_resolve_platform_ids_omits_platforms_with_no_match():
     with (
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value='UCxxx',
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
     ):
@@ -1298,15 +1335,15 @@ def test_resolve_platform_ids_omits_platforms_with_no_match():
 def test_resolve_platform_ids_empty_dict_when_nothing_matches():
     with (
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
     ):
@@ -1329,16 +1366,16 @@ def test_ensure_profile_noop_when_file_already_exists(tmp_path):
     artist_profile.save_bio(tmp_path, 'Avril Lavigne', 'Existing bio.')
     with (
         patch(
-            'downtify.artist_profile.spotify.primary_artist_id_from_track_id'
+            'downtify.discovery.artist_profile.spotify.primary_artist_id_from_track_id'
         ) as mock_spotify,
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id'
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id'
         ) as mock_apple,
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id'
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id'
         ) as mock_deezer,
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id'
+            'downtify.discovery.artist_profile.providers.resolve_artist_id'
         ) as mock_ytm,
     ):
         profile = artist_profile.ensure_profile(
@@ -1358,36 +1395,38 @@ def test_ensure_profile_noop_when_file_already_exists(tmp_path):
 def test_ensure_profile_seeds_photo_and_banner_from_spotify(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.spotify.credited_artist_id_from_track_id',
+            'downtify.discovery.artist_profile.spotify.credited_artist_id_from_track_id',
             return_value='artist123',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_image_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_image_url_from_id',
             return_value='https://img/photo.jpg',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_banner_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_banner_url_from_id',
             return_value='https://img/banner.jpg',
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -1415,30 +1454,32 @@ def test_ensure_profile_falls_back_to_youtube_when_spotify_has_nothing(
 ):
     with (
         patch(
-            'downtify.artist_profile.spotify.primary_artist_id_from_track_id',
+            'downtify.discovery.artist_profile.spotify.primary_artist_id_from_track_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[
                 {'name': 'new artist', 'cover_url': 'https://img/yt.jpg'}
             ],
         ),
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -1459,35 +1500,35 @@ def test_ensure_profile_falls_back_to_youtube_when_spotify_has_nothing(
 def test_ensure_profile_fills_bio_and_platform_ids(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.spotify.primary_artist_id_from_track_id',
+            'downtify.discovery.artist_profile.spotify.primary_artist_id_from_track_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value='evanescence/42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL_NO_BIO,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value='UCxxx',
         ),
     ):
@@ -1503,27 +1544,27 @@ def test_ensure_profile_fills_bio_and_platform_ids(tmp_path):
 def test_ensure_profile_persists_even_when_nothing_found(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.spotify.primary_artist_id_from_track_id',
+            'downtify.discovery.artist_profile.spotify.primary_artist_id_from_track_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -1540,25 +1581,27 @@ def test_ensure_profile_persists_even_when_nothing_found(tmp_path):
 
 def test_ensure_profile_without_track_index_or_match_seeds_nothing(tmp_path):
     with (
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -1569,28 +1612,30 @@ def test_ensure_profile_without_track_index_or_match_seeds_nothing(tmp_path):
 def test_artist_profile_ensure_endpoint_seeds_and_returns_profile(app_state):
     with (
         patch(
-            'downtify.api.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ),
     ):
         request = _JsonRequest({'name': 'Avril Lavigne', 'lang': 'en'})
-        result = asyncio.run(api.artist_profile_ensure_endpoint(request))
+        result = asyncio.run(
+            artists_routes.artist_profile_ensure_endpoint(request)
+        )
     assert result['name'] == 'Avril Lavigne'
     assert artist_profile._profile_path_for(
         app_state, 'Avril Lavigne'
@@ -1600,7 +1645,7 @@ def test_artist_profile_ensure_endpoint_seeds_and_returns_profile(app_state):
 def test_artist_profile_ensure_endpoint_rejects_blank_name(app_state):
     request = _JsonRequest({'name': '  '})
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.artist_profile_ensure_endpoint(request))
+        asyncio.run(artists_routes.artist_profile_ensure_endpoint(request))
     assert exc.value.status_code == 400
 
 
@@ -1611,11 +1656,11 @@ def test_photo_proxy_endpoint_relays_deezer_photo_without_saving(
     app_state, monkeypatch
 ):
     monkeypatch.setattr(
-        api.artist_photo_proxy,
+        artist_photo_proxy,
         'fetch_proxied_photo',
         lambda name: (b'jpegbytes', 'image/jpeg'),
     )
-    resp = api.artist_photo_proxy_endpoint(name='Paramore')
+    resp = artists_routes.artist_photo_proxy_endpoint(name='Paramore')
     assert resp.body == b'jpegbytes'
     assert resp.media_type == 'image/jpeg'
     assert resp.headers['cache-control'] == 'public, max-age=10800'
@@ -1626,9 +1671,9 @@ def test_photo_proxy_endpoint_relays_deezer_photo_without_saving(
 
 def test_photo_proxy_endpoint_miss_is_a_cacheable_404(app_state, monkeypatch):
     monkeypatch.setattr(
-        api.artist_photo_proxy, 'fetch_proxied_photo', lambda name: None
+        artist_photo_proxy, 'fetch_proxied_photo', lambda name: None
     )
-    resp = api.artist_photo_proxy_endpoint(name='Nobody')
+    resp = artists_routes.artist_photo_proxy_endpoint(name='Nobody')
     assert resp.status_code == 404
     assert resp.headers['cache-control'] == 'public, max-age=10800'
 
@@ -1639,10 +1684,10 @@ def test_photo_proxy_endpoint_a_failure_is_a_503_that_is_never_cached(
     # Deezer over its limit, unreachable, a broken download...: not "this
     # artist has no photo", so the browser must not keep it for hours.
     def down(name):
-        raise api.artist_photo_proxy.PhotoUnavailable('Deezer did not answer')
+        raise artist_photo_proxy.PhotoUnavailable('Deezer did not answer')
 
-    monkeypatch.setattr(api.artist_photo_proxy, 'fetch_proxied_photo', down)
-    resp = api.artist_photo_proxy_endpoint(name='Foo Fighters')
+    monkeypatch.setattr(artist_photo_proxy, 'fetch_proxied_photo', down)
+    resp = artists_routes.artist_photo_proxy_endpoint(name='Foo Fighters')
     assert resp.status_code == 503
     assert resp.headers['cache-control'] == 'no-store'
     assert not (app_state / '.metadata').exists()
@@ -1656,8 +1701,8 @@ def test_photo_proxy_endpoint_prefers_saved_photo(app_state, monkeypatch):
     def boom(name):
         raise AssertionError('Deezer must not be asked')
 
-    monkeypatch.setattr(api.artist_photo_proxy, 'fetch_proxied_photo', boom)
-    resp = api.artist_photo_proxy_endpoint(name='Avril Lavigne')
+    monkeypatch.setattr(artist_photo_proxy, 'fetch_proxied_photo', boom)
+    resp = artists_routes.artist_photo_proxy_endpoint(name='Avril Lavigne')
     assert resp.path.name == 'Avril Lavigne.jpg'
     assert resp.headers['cache-control'] == 'no-cache'
 
@@ -1680,10 +1725,12 @@ def test_photo_proxy_endpoint_relays_the_given_url_without_searching(
         seen.append(url)
         return b'jpegbytes', 'image/jpeg'
 
-    monkeypatch.setattr(api.artist_photo_proxy, 'fetch_proxied_photo', search)
-    monkeypatch.setattr(api.artist_photo_proxy, 'fetch_photo_at', fetch_at)
+    monkeypatch.setattr(artist_photo_proxy, 'fetch_proxied_photo', search)
+    monkeypatch.setattr(artist_photo_proxy, 'fetch_photo_at', fetch_at)
     url = 'https://cdn-images.dzcdn.net/images/artist/abc/250x250.jpg'
-    resp = api.artist_photo_proxy_endpoint(name='Paramore', url=_b64url(url))
+    resp = artists_routes.artist_photo_proxy_endpoint(
+        name='Paramore', url=_b64url(url)
+    )
     assert resp.body == b'jpegbytes'
     assert resp.headers['cache-control'] == 'public, max-age=10800'
     assert seen == [url]
@@ -1700,8 +1747,8 @@ def test_photo_proxy_endpoint_saved_photo_beats_the_given_url(
     def boom(url):
         raise AssertionError('the saved photo wins')
 
-    monkeypatch.setattr(api.artist_photo_proxy, 'fetch_photo_at', boom)
-    resp = api.artist_photo_proxy_endpoint(
+    monkeypatch.setattr(artist_photo_proxy, 'fetch_photo_at', boom)
+    resp = artists_routes.artist_photo_proxy_endpoint(
         name='Avril Lavigne',
         url=_b64url(
             'https://cdn-images.dzcdn.net/images/artist/abc/250x250.jpg'
@@ -1726,9 +1773,9 @@ def test_photo_proxy_endpoint_refuses_a_url_that_isnt_deezers(
     def boom(url):
         raise AssertionError('must not download')
 
-    monkeypatch.setattr(api.artist_photo_proxy.httpx, 'get', boom)
+    monkeypatch.setattr(artist_photo_proxy.httpx, 'get', boom)
     with pytest.raises(HTTPException) as exc:
-        api.artist_photo_proxy_endpoint(name='Paramore', url=url)
+        artists_routes.artist_photo_proxy_endpoint(name='Paramore', url=url)
     assert exc.value.status_code == 400
 
 
@@ -1740,19 +1787,19 @@ def _no_other_platforms():
 
     return (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
     )
@@ -1777,10 +1824,14 @@ def test_resolve_platform_ids_skips_platforms_already_known(monkeypatch):
 
     monkeypatch.setattr(artist_profile.spotify, 'search_artist_by_name', boom)
     with (
-        patch('downtify.artist_profile.deezer.resolve_artist_id') as dz,
-        patch('downtify.artist_profile.providers.resolve_artist_id') as yt,
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_slug_id'
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id'
+        ) as dz,
+        patch(
+            'downtify.discovery.artist_profile.providers.resolve_artist_id'
+        ) as yt,
+        patch(
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id'
         ) as am,
     ):
         known = {
@@ -1857,19 +1908,19 @@ def test_fetch_bio_resolves_and_caches_spotify_id_by_name(
     )
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=['Spotify Related'],
         ) as related,
     ):
@@ -1891,19 +1942,19 @@ def test_fetch_bio_never_replaces_a_cached_spotify_id(tmp_path, monkeypatch):
     artist_profile._save_profile(tmp_path, 'Linkin Park', existing)
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
     ):
@@ -1930,19 +1981,23 @@ def test_ensure_profile_without_a_spotify_track_uses_the_name_search(
         c,
         d,
         patch(
-            'downtify.artist_profile.spotify.artist_image_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_image_url_from_id',
             return_value='https://img/photo.jpg',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_banner_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_banner_url_from_id',
             return_value='https://img/banner.jpg',
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
-        patch('downtify.artist_profile.providers.search_artists') as ytm,
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.providers.search_artists'
+        ) as ytm,
+        patch(
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
     ):
         index = MagicMock()
         index.spotify_id_for_filename.return_value = None
@@ -1982,23 +2037,23 @@ def test_ensure_profile_keeps_the_track_derived_spotify_id(
         c,
         d,
         patch(
-            'downtify.artist_profile.spotify.credited_artist_id_from_track_id',
+            'downtify.discovery.artist_profile.spotify.credited_artist_id_from_track_id',
             return_value='from_track',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_image_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_image_url_from_id',
             return_value='',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_banner_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_banner_url_from_id',
             return_value='',
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ),
     ):
@@ -2021,19 +2076,19 @@ def test_spotify_candidate_endpoint_resolves_by_name_without_a_file(
 ):
     with (
         patch(
-            'downtify.api.spotify.search_artist_by_name',
+            'downtify.metadata.spotify.search_artist_by_name',
             return_value={'id': 'lp123', 'name': 'Linkin Park'},
         ),
         patch(
-            'downtify.api.spotify.artist_banner_url_from_id',
+            'downtify.metadata.spotify.artist_banner_url_from_id',
             return_value='https://spotify/banner.jpg',
         ) as banner,
         patch(
-            'downtify.api.spotify.artist_name_from_id',
+            'downtify.metadata.spotify.artist_name_from_id',
             return_value='Linkin Park',
         ),
     ):
-        result = api.artist_art_spotify_candidate_endpoint(
+        result = artists_routes.artist_art_spotify_candidate_endpoint(
             file='', kind=artist_profile.KIND_BANNER, name='Linkin Park'
         )
     banner.assert_called_once_with('lp123')
@@ -2046,10 +2101,10 @@ def test_spotify_candidate_endpoint_resolves_by_name_without_a_file(
 
 def test_spotify_candidate_endpoint_name_without_a_match_is_empty(app_state):
     with patch(
-        'downtify.api.spotify.search_artist_by_name', return_value=None
+        'downtify.metadata.spotify.search_artist_by_name', return_value=None
     ):
         assert (
-            api.artist_art_spotify_candidate_endpoint(
+            artists_routes.artist_art_spotify_candidate_endpoint(
                 file='', kind=artist_profile.KIND_PHOTO, name='Nobody'
             )
             == {}
@@ -2060,7 +2115,7 @@ def test_spotify_candidate_endpoint_track_wins_over_the_name(
     app_state, tmp_path
 ):
     track_index = TrackIndex(tmp_path / 'lib.db')
-    api.state.track_index = track_index
+    app_state_module.state.track_index = track_index
     (app_state / 'Artist - Song.mp3').write_bytes(b'audio')
     track_index.register('a' * 22, 'Artist - Song.mp3')
 
@@ -2069,17 +2124,19 @@ def test_spotify_candidate_endpoint_track_wins_over_the_name(
 
     with (
         patch(
-            'downtify.api.spotify.credited_artist_id_from_track_id',
+            'downtify.metadata.spotify.credited_artist_id_from_track_id',
             return_value='from_track',
         ),
-        patch('downtify.api.spotify.search_artist_by_name', boom),
+        patch('downtify.metadata.spotify.search_artist_by_name', boom),
         patch(
-            'downtify.api.spotify.artist_image_url_from_id',
+            'downtify.metadata.spotify.artist_image_url_from_id',
             return_value='https://spotify/img.jpg',
         ) as image,
-        patch('downtify.api.spotify.artist_name_from_id', return_value='A'),
+        patch(
+            'downtify.metadata.spotify.artist_name_from_id', return_value='A'
+        ),
     ):
-        result = api.artist_art_spotify_candidate_endpoint(
+        result = artists_routes.artist_art_spotify_candidate_endpoint(
             file='Artist - Song.mp3',
             kind=artist_profile.KIND_PHOTO,
             name='Artist',
@@ -2092,20 +2149,22 @@ def test_spotify_candidate_endpoint_uses_name_when_track_is_not_spotify(
     app_state, tmp_path
 ):
     track_index = TrackIndex(tmp_path / 'lib.db')
-    api.state.track_index = track_index
+    app_state_module.state.track_index = track_index
     (app_state / 'Artist - Song.mp3').write_bytes(b'audio')
     with (
         patch(
-            'downtify.api.spotify.search_artist_by_name',
+            'downtify.metadata.spotify.search_artist_by_name',
             return_value={'id': 'by_name', 'name': 'Artist'},
         ),
         patch(
-            'downtify.api.spotify.artist_image_url_from_id',
+            'downtify.metadata.spotify.artist_image_url_from_id',
             return_value='https://spotify/img.jpg',
         ) as image,
-        patch('downtify.api.spotify.artist_name_from_id', return_value='A'),
+        patch(
+            'downtify.metadata.spotify.artist_name_from_id', return_value='A'
+        ),
     ):
-        result = api.artist_art_spotify_candidate_endpoint(
+        result = artists_routes.artist_art_spotify_candidate_endpoint(
             file='Artist - Song.mp3',
             kind=artist_profile.KIND_PHOTO,
             name='Artist',
@@ -2170,14 +2229,14 @@ def test_fetch_bio_reuses_a_legacy_itunes_id_without_searching(tmp_path):
     )
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id'
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id'
         ) as search,
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=_APPLE_FULL,
         ) as fetch,
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
     ):
@@ -2202,26 +2261,28 @@ def _ensure_with_kinds(tmp_path, image_kinds=None):
         c,
         d,
         patch(
-            'downtify.artist_profile.spotify.search_artist_by_name',
+            'downtify.discovery.artist_profile.spotify.search_artist_by_name',
             return_value={'id': 'sp1', 'name': 'Linkin Park'},
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_image_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_image_url_from_id',
             return_value='https://img/photo.jpg',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_banner_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_banner_url_from_id',
             return_value='https://img/banner.jpg',
         ),
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ) as ytm,
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
     ):
         profile = artist_profile.ensure_profile(
             tmp_path, 'Linkin Park', [], 'en', **kwargs
@@ -2262,10 +2323,12 @@ def test_ensure_profile_youtube_fallback_is_also_gated(tmp_path):
         c,
         d,
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[{'name': 'Nobody', 'cover_url': 'https://yt/x.jpg'}],
         ),
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
     ):
         artist_profile.ensure_profile(tmp_path, 'Nobody', [], 'en')
     mock_save.assert_not_called()
@@ -2300,11 +2363,11 @@ def test_ensure_profile_youtube_fallback_is_also_gated(tmp_path):
     ],
 )
 def test_image_kinds_follow_the_artist_cover_settings(settings, expected):
-    assert api._artist_image_kinds_to_save(settings) == expected
+    assert artist_service.artist_image_kinds_to_save(settings) == expected
 
 
 def _ensure_endpoint_saved_kinds(app_state, settings):
-    api.state.settings = settings
+    app_state_module.state.settings = settings
     a, b, c, d = _no_other_platforms_for_api()
     with (
         a,
@@ -2312,44 +2375,46 @@ def _ensure_endpoint_saved_kinds(app_state, settings):
         c,
         d,
         patch(
-            'downtify.api.artist_profile.spotify.search_artist_by_name',
+            'downtify.discovery.artist_profile.spotify.search_artist_by_name',
             return_value={'id': 'sp1', 'name': 'Linkin Park'},
         ),
         patch(
-            'downtify.api.artist_profile.spotify.artist_image_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_image_url_from_id',
             return_value='https://img/photo.jpg',
         ),
         patch(
-            'downtify.api.artist_profile.spotify.artist_banner_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_banner_url_from_id',
             return_value='https://img/banner.jpg',
         ),
         patch(
-            'downtify.api.artist_profile.spotify.related_artist_names_from_id',
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
-        patch('downtify.api.artist_profile.fetch_and_save_image') as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
     ):
         request = _JsonRequest({'name': 'Linkin Park', 'lang': 'en'})
-        asyncio.run(api.artist_profile_ensure_endpoint(request))
+        asyncio.run(artists_routes.artist_profile_ensure_endpoint(request))
     return {c.args[2] for c in mock_save.call_args_list}
 
 
 def _no_other_platforms_for_api():
     return (
         patch(
-            'downtify.api.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.apple_music.resolve_artist_slug_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_slug_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.api.artist_profile.providers.resolve_artist_id',
+            'downtify.discovery.artist_profile.providers.resolve_artist_id',
             return_value=None,
         ),
     )
@@ -2385,19 +2450,19 @@ def test_ensure_endpoint_banner_setting_alone_saves_only_the_banner(
 def _fetch_bio_with(tmp_path, source, apple_full, deezer_full, name='Avril'):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=apple_full,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=deezer_full,
         ),
     ):
@@ -2489,13 +2554,13 @@ def test_bio_endpoint_passes_the_chosen_source(app_state):
         seen.update(name=name, lang=lang, source=source)
         return {'bio': 'x'}
 
-    with patch('downtify.api.artist_profile.fetch_bio', fake_fetch):
+    with patch('downtify.discovery.artist_profile.fetch_bio', fake_fetch):
         request = _JsonRequest({
             'name': 'Avril',
             'lang': 'pt-BR',
             'source': 'deezer',
         })
-        asyncio.run(api.artist_profile_bio_endpoint(request))
+        asyncio.run(artists_routes.artist_profile_bio_endpoint(request))
     assert seen == {'name': 'Avril', 'lang': 'pt-BR', 'source': 'deezer'}
 
 
@@ -2506,9 +2571,11 @@ def test_bio_endpoint_defaults_to_auto_when_no_source_is_sent(app_state):
         seen['source'] = source
         return {'bio': 'x'}
 
-    with patch('downtify.api.artist_profile.fetch_bio', fake_fetch):
+    with patch('downtify.discovery.artist_profile.fetch_bio', fake_fetch):
         asyncio.run(
-            api.artist_profile_bio_endpoint(_JsonRequest({'name': 'Avril'}))
+            artists_routes.artist_profile_bio_endpoint(
+                _JsonRequest({'name': 'Avril'})
+            )
         )
     assert seen['source'] == 'auto'
 
@@ -2517,10 +2584,10 @@ def test_bio_endpoint_turns_a_missing_source_bio_into_a_400(app_state):
     def fake_fetch(*args):
         raise ValueError('Deezer has no biography for this artist')
 
-    with patch('downtify.api.artist_profile.fetch_bio', fake_fetch):
+    with patch('downtify.discovery.artist_profile.fetch_bio', fake_fetch):
         with pytest.raises(HTTPException) as exc:
             asyncio.run(
-                api.artist_profile_bio_endpoint(
+                artists_routes.artist_profile_bio_endpoint(
                     _JsonRequest({'name': 'Avril', 'source': 'deezer'})
                 )
             )
@@ -2547,15 +2614,15 @@ def _refetch_social(tmp_path, saved_social, deezer_full):
     artist_profile.save_social(tmp_path, 'Evanescence', saved_social)
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='98',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=deezer_full,
         ),
     ):
@@ -2640,19 +2707,19 @@ def test_fill_empty_social_never_mutates_its_inputs():
 def _preview(tmp_path, source, apple_full=None, deezer_full=None):
     with (
         patch(
-            'downtify.artist_profile.apple_music.resolve_artist_id',
+            'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value='42102393',
         ),
         patch(
-            'downtify.artist_profile.apple_music.fetch_artist_full',
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full',
             return_value=apple_full or _APPLE_FULL,
         ),
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=deezer_full or _DEEZER_FULL,
         ),
     ):
@@ -2688,18 +2755,22 @@ def test_preview_bio_creates_no_profile_file_for_a_new_artist(tmp_path):
 def test_preview_bio_fetches_nothing_but_the_one_bio(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
-        patch('downtify.artist_profile.apple_music.fetch_artist_full') as ap,
         patch(
-            'downtify.artist_profile.spotify.related_artist_names_from_id'
+            'downtify.discovery.artist_profile.apple_music.fetch_artist_full'
+        ) as ap,
+        patch(
+            'downtify.discovery.artist_profile.spotify.related_artist_names_from_id'
         ) as sp,
-        patch('downtify.artist_profile.spotify.search_artist_by_name') as sn,
+        patch(
+            'downtify.discovery.artist_profile.spotify.search_artist_by_name'
+        ) as sn,
     ):
         artist_profile.preview_bio(tmp_path, 'Avril', 'en', 'deezer')
     ap.assert_not_called()
@@ -2712,9 +2783,11 @@ def test_preview_bio_reuses_a_cached_id_without_searching(tmp_path):
     existing['platforms_id']['deezer'] = '35'
     artist_profile._save_profile(tmp_path, 'Avril', existing)
     with (
-        patch('downtify.artist_profile.deezer.resolve_artist_id') as search,
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id'
+        ) as search,
+        patch(
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ) as fetch,
     ):
@@ -2736,7 +2809,7 @@ def test_preview_bio_deezer_without_a_bio_is_an_error(tmp_path):
 def test_preview_bio_with_no_artist_match_is_an_error(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value=None,
         ),
         pytest.raises(ValueError, match='Deezer has no biography'),
@@ -2752,14 +2825,16 @@ def test_preview_bio_rejects_other_sources(tmp_path, source):
 
 def test_bio_preview_endpoint_returns_only_the_text(app_state):
     with patch(
-        'downtify.api.artist_profile.preview_bio', return_value='The bio'
+        'downtify.discovery.artist_profile.preview_bio', return_value='The bio'
     ) as preview:
         request = _JsonRequest({
             'name': 'Avril',
             'lang': 'pt-BR',
             'source': 'deezer',
         })
-        result = asyncio.run(api.artist_profile_bio_preview_endpoint(request))
+        result = asyncio.run(
+            artists_routes.artist_profile_bio_preview_endpoint(request)
+        )
     assert result == {'bio': 'The bio'}
     preview.assert_called_once_with(app_state, 'Avril', 'pt-BR', 'deezer')
 
@@ -2767,28 +2842,30 @@ def test_bio_preview_endpoint_returns_only_the_text(app_state):
 def test_bio_preview_endpoint_saves_nothing(app_state):
     with (
         patch(
-            'downtify.artist_profile.deezer.resolve_artist_id',
+            'downtify.discovery.artist_profile.deezer.resolve_artist_id',
             return_value='35',
         ),
         patch(
-            'downtify.artist_profile.deezer.fetch_artist_full',
+            'downtify.discovery.artist_profile.deezer.fetch_artist_full',
             return_value=_DEEZER_FULL,
         ),
     ):
         request = _JsonRequest({'name': 'Avril', 'source': 'deezer'})
-        result = asyncio.run(api.artist_profile_bio_preview_endpoint(request))
+        result = asyncio.run(
+            artists_routes.artist_profile_bio_preview_endpoint(request)
+        )
     assert result == {'bio': 'Hello'}
     assert not (app_state / '.metadata').exists()
 
 
 def test_bio_preview_endpoint_maps_errors_to_400(app_state):
     with patch(
-        'downtify.api.artist_profile.preview_bio',
+        'downtify.discovery.artist_profile.preview_bio',
         side_effect=ValueError('Deezer has no biography for this artist'),
     ):
         with pytest.raises(HTTPException) as exc:
             asyncio.run(
-                api.artist_profile_bio_preview_endpoint(
+                artists_routes.artist_profile_bio_preview_endpoint(
                     _JsonRequest({'name': 'Avril', 'source': 'deezer'})
                 )
             )
@@ -2799,7 +2876,7 @@ def test_bio_preview_endpoint_maps_errors_to_400(app_state):
 def test_bio_preview_endpoint_rejects_a_blank_name(app_state):
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.artist_profile_bio_preview_endpoint(
+            artists_routes.artist_profile_bio_preview_endpoint(
                 _JsonRequest({'name': '  ', 'source': 'deezer'})
             )
         )
@@ -2825,10 +2902,12 @@ def test_a_profile_saved_as_ac_dc_is_the_one_read_for_acdc(tmp_path):
 def test_the_youtube_photo_fallback_matches_the_name_the_disk_kept(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[{'name': 'AC/DC', 'cover_url': 'https://yt/x.jpg'}],
         ),
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
     ):
         artist_profile._seed_image_from_streams(
             tmp_path, 'ACDC', artist_profile.KIND_PHOTO, None
@@ -2841,12 +2920,14 @@ def test_the_youtube_photo_fallback_matches_the_name_the_disk_kept(tmp_path):
 def test_the_youtube_photo_fallback_ignores_a_different_artist(tmp_path):
     with (
         patch(
-            'downtify.artist_profile.providers.search_artists',
+            'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[
                 {'name': 'AC/DC Tribute', 'cover_url': 'https://yt/x.jpg'}
             ],
         ),
-        patch('downtify.artist_profile.fetch_and_save_image') as mock_save,
+        patch(
+            'downtify.discovery.artist_profile.fetch_and_save_image'
+        ) as mock_save,
     ):
         artist_profile._seed_image_from_streams(
             tmp_path, 'ACDC', artist_profile.KIND_PHOTO, None
@@ -2911,7 +2992,7 @@ def test_art_endpoint_reports_the_versions(app_state):
     artist_profile.save_image(
         app_state, 'Avril Lavigne', artist_profile.KIND_PHOTO, _TINY_PNG
     )
-    result = api.artist_art_endpoint(name='Avril Lavigne')
+    result = artists_routes.artist_art_endpoint(name='Avril Lavigne')
     assert result['photo_version'] == artist_profile.image_version_for(
         app_state, 'Avril Lavigne', artist_profile.KIND_PHOTO
     )
@@ -2924,9 +3005,9 @@ def test_art_endpoint_version_moves_when_the_photo_is_replaced(app_state):
     artist_profile.save_image(app_state, 'Avril Lavigne', kind, _TINY_PNG)
     path = artist_profile.image_path_for(app_state, 'Avril Lavigne', kind)
     os.utime(path, (1_600_000_000, 1_600_000_000))
-    first = api.artist_art_endpoint(name='Avril Lavigne')
+    first = artists_routes.artist_art_endpoint(name='Avril Lavigne')
     artist_profile.save_image(app_state, 'Avril Lavigne', kind, _TINY_PNG)
-    second = api.artist_art_endpoint(name='Avril Lavigne')
+    second = artists_routes.artist_art_endpoint(name='Avril Lavigne')
     assert first['photo_url'] == second['photo_url']
     assert first['photo_version'] != second['photo_version']
 
@@ -2938,7 +3019,9 @@ def _fetch_returning_png():
     resp = MagicMock()
     resp.raise_for_status = lambda: None
     resp.content = _TINY_PNG
-    return patch('downtify.artist_profile.httpx.get', return_value=resp)
+    return patch(
+        'downtify.discovery.artist_profile.httpx.get', return_value=resp
+    )
 
 
 @pytest.mark.parametrize(
@@ -3060,11 +3143,11 @@ def test_the_first_visit_seeding_records_the_seeded_images_path(tmp_path):
     with (
         _fetch_returning_png(),
         patch(
-            'downtify.artist_profile.spotify.artist_image_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_image_url_from_id',
             return_value='https://image-cdn-ak.spotifycdn.com/image/ab6761photo',
         ),
         patch(
-            'downtify.artist_profile.spotify.artist_banner_url_from_id',
+            'downtify.discovery.artist_profile.spotify.artist_banner_url_from_id',
             return_value='https://image-cdn-ak.spotifycdn.com/image/ab6761banner',
         ),
     ):
@@ -3085,7 +3168,7 @@ def test_from_url_endpoint_records_the_path_the_picker_will_match(app_state):
             'image_url': 'https://cdn-images.dzcdn.net/images/artist/h4sh/1000x1000-000000-80-0-0.jpg',
             'source': 'deezer',
         })
-        asyncio.run(api.artist_art_from_url_endpoint(request))
+        asyncio.run(artists_routes.artist_art_from_url_endpoint(request))
     profile = artist_profile.load_profile(app_state, 'Linkin Park')
     assert profile['current_cover'] == (
         '/images/artist/h4sh/1000x1000-000000-80-0-0.jpg'
@@ -3116,7 +3199,8 @@ def _two_artist_embed(kind, track_id):
 
 def test_a_guest_never_gets_the_tracks_first_artist_id():
     with patch(
-        'downtify.spotify._fetch_embed_json', side_effect=_two_artist_embed
+        'downtify.metadata.spotify._fetch_embed_json',
+        side_effect=_two_artist_embed,
     ):
         guest = artist_profile.resolve_spotify_artist_id(
             ['Owner/song.mp3'], _OneTrackIndex(), 'Guest & Friend'
@@ -3131,11 +3215,11 @@ def test_a_guest_never_gets_the_tracks_first_artist_id():
 def test_a_name_the_track_does_not_credit_falls_back_to_a_search():
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             side_effect=_two_artist_embed,
         ),
         patch(
-            'downtify.artist_profile._spotify_id_from_name',
+            'downtify.discovery.artist_profile._spotify_id_from_name',
             return_value='SEARCHED',
         ) as search,
     ):

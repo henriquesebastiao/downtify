@@ -778,7 +778,7 @@
               </SettingRow>
             </SettingGroup>
 
-            <!-- Music videos (issue #680, downtify/music_video.py) -->
+            <!-- Music videos (issue #680, downtify/downloads/music_video.py) -->
             <SettingGroup :title="t('settings.musicVideosGroup')">
               <SettingRow
                 :label="t('settings.musicVideos')"
@@ -1531,7 +1531,7 @@ const auth = useAuth()
 const account = useAccount()
 const theme = useTheme()
 const { showLyrics, playVideos } = usePlayerPrefs()
-// What a music video's file name may use (downtify/music_video.py).
+// What a music video's file name may use (downtify/downloads/music_video.py).
 const MUSIC_VIDEO_VARIABLES = [
   'filename',
   'title',

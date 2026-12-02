@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1, TXXX
 
-from downtify.library_metadata import read_audio_metadata
-from downtify.metadata_edit import edit_file, validate_changes
+from downtify.library.metadata import read_audio_metadata
+from downtify.tagging.metadata_edit import edit_file, validate_changes
 
 
 def test_validation():

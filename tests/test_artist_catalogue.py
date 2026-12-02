@@ -1,6 +1,6 @@
 """An artist watch's catalogue: every release its catalogues list, what
 the library has of each, and the user's per-release switch
-(downtify/artist_catalogue.py, GET/PATCH
+(downtify/monitor/artist_catalogue.py, GET/PATCH
 /api/monitor/playlists/{id}/releases; issue #581, phase 2).
 
 All offline: the catalogues and the downloader are faked.
@@ -13,7 +13,10 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, artist_catalogue, musicbrainz
+from downtify.metadata import musicbrainz
+from downtify.monitor import artist_catalogue
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
 from tests.test_artist_watch_deezer import (
     _dz_track,
     _release,
@@ -373,9 +376,9 @@ def test_one_release_with_and_without_its_guest_is_one_row():
 @pytest.fixture
 def api_db(monkeypatch, tmp_path):
     db, watch = _watch(tmp_path)
-    monkeypatch.setattr(api.state, 'monitor_db', db)
-    monkeypatch.setattr(api.state, 'downloader', None)
-    monkeypatch.setattr(api.state, 'settings', dict(ON))
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'settings', dict(ON))
     db.catalogue.record(
         watch.id,
         [
@@ -388,7 +391,9 @@ def api_db(monkeypatch, tmp_path):
 
 def test_the_releases_route(api_db):
     db, watch = api_db
-    body = asyncio.run(api.artist_watch_releases(watch.id, _Req({})))
+    body = asyncio.run(
+        monitor_routes.artist_watch_releases(watch.id, _Req({}))
+    )
     assert [r['name'] for r in body['releases']] == [
         'Certified Lover Boy',
         'Laugh Now Cry Later',
@@ -402,7 +407,7 @@ def test_the_releases_route(api_db):
 def test_switching_over_the_route(api_db):
     db, watch = api_db
     off = asyncio.run(
-        api.switch_artist_watch_releases(
+        monitor_routes.switch_artist_watch_releases(
             watch.id, _Req({'album_ids': ['deezer:20'], 'choice': 'off'})
         )
     )
@@ -413,11 +418,15 @@ def test_switching_over_the_route(api_db):
         {'choice': 'on'},
     ):
         with pytest.raises(HTTPException) as refused:
-            asyncio.run(api.switch_artist_watch_releases(watch.id, _Req(bad)))
+            asyncio.run(
+                monitor_routes.switch_artist_watch_releases(
+                    watch.id, _Req(bad)
+                )
+            )
         assert refused.value.status_code == 400
     with pytest.raises(HTTPException) as unknown:
         asyncio.run(
-            api.switch_artist_watch_releases(
+            monitor_routes.switch_artist_watch_releases(
                 watch.id, _Req({'album_ids': ['nope'], 'choice': 'on'})
             )
         )
@@ -427,21 +436,21 @@ def test_switching_over_the_route(api_db):
 def test_a_watchs_kinds_over_the_route(api_db):
     db, watch = api_db
     asyncio.run(
-        api.update_monitor_playlist(
+        monitor_routes.update_monitor_playlist(
             watch.id, _Req({'musicbrainz_kinds': ['live', 'mixtape']})
         )
     )
     # Stored in KINDS order.
     assert db.get_playlist(watch.id).musicbrainz_kinds == 'mixtape,live'
     asyncio.run(
-        api.update_monitor_playlist(
+        monitor_routes.update_monitor_playlist(
             watch.id, _Req({'musicbrainz_kinds': None})
         )
     )
     assert db.get_playlist(watch.id).musicbrainz_kinds is None
     with pytest.raises(HTTPException) as refused:
         asyncio.run(
-            api.update_monitor_playlist(
+            monitor_routes.update_monitor_playlist(
                 watch.id, _Req({'musicbrainz_kinds': ['bootleg']})
             )
         )
@@ -452,5 +461,7 @@ def test_a_playlist_watch_has_no_releases(api_db):
     db, _watch_ = api_db
     playlist = db.add_playlist('37i9dQZF1DXcBWIGoYBM5M', 'Hits', 'url', 60)
     with pytest.raises(HTTPException) as refused:
-        asyncio.run(api.artist_watch_releases(playlist.id, _Req({})))
+        asyncio.run(
+            monitor_routes.artist_watch_releases(playlist.id, _Req({}))
+        )
     assert refused.value.status_code == 400

@@ -4,7 +4,8 @@ import os
 
 import pytest
 
-from downtify import providers, proxy_config
+from downtify.core import proxy as proxy_config
+from downtify.sources import providers
 
 _PROXY_ENV = (
     'DOWNTIFY_PROXY',

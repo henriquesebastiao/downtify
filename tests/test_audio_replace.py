@@ -1,5 +1,5 @@
 """Replacing a library track's audio with a version picked by hand
-(downtify/audio_replace.py and /api/library/replace)."""
+(downtify/upgrade/audio_replace.py and /api/library/replace)."""
 
 from __future__ import annotations
 
@@ -16,11 +16,17 @@ from mutagen import File as MutagenFile
 from mutagen.flac import FLAC, Picture
 from starlette.testclient import TestClient
 
-import main
-from downtify import api, audio_replace, providers
-from downtify.downloader import embed_lyrics, embed_metadata
-from downtify.library_metadata import read_audio_metadata
-from downtify.lyrics import Lyrics, read_track_lyrics
+from downtify.core import paths as core_paths
+from downtify.downloads.downloader import embed_lyrics, embed_metadata
+from downtify.library.metadata import read_audio_metadata
+from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.tagging import cover_art
+from downtify.tagging.lyrics import Lyrics, read_track_lyrics
+from downtify.upgrade import audio_replace
+from downtify.web import app as web_app
+from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import likes as likes_routes
 
 _needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'
@@ -394,7 +400,7 @@ def test_copying_tags_still_replaces_artwork_in_other_formats(
 
     audio_replace.copy_tags(source, target)
 
-    assert main._extract_cover(target) == (_JPEG, 'image/jpeg')
+    assert cover_art.extract_cover_art(target) == (_JPEG, 'image/jpeg')
     assert read_audio_metadata(target)['title'] == SONG['name']
     assert (
         read_track_lyrics(target)['plain']
@@ -506,9 +512,9 @@ def client(tmp_path, monkeypatch):
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
     downloads = tmp_path / 'downloads'
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -519,9 +525,11 @@ def client(tmp_path, monkeypatch):
         'track_index',
         'download_jobs',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    app = TestClient(main.build_app(), base_url='http://testserver')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    app = TestClient(web_app.build_app(), base_url='http://testserver')
     app.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
     )
@@ -533,15 +541,19 @@ def test_candidates_route(client, monkeypatch):
     client.downloads.mkdir(parents=True, exist_ok=True)
     target = client.downloads / 'Roads.mp3'
     target.write_bytes(b'')
-    monkeypatch.setattr(
-        api,
-        'read_audio_metadata',
-        lambda path: {
-            'title': 'Roads',
-            'artist': 'Portishead',
-            'duration': 300,
-        },
-    )
+    for module in (
+        library_tools_routes,
+        likes_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'read_audio_metadata',
+            lambda path: {
+                'title': 'Roads',
+                'artist': 'Portishead',
+                'duration': 300,
+            },
+        )
     asked = []
     monkeypatch.setattr(
         audio_replace,
@@ -568,7 +580,9 @@ def test_candidates_route(client, monkeypatch):
 def test_replace_route_runs_a_queue_job(client, monkeypatch):
     target = _tagged(client.downloads / 'Roads.mp3', seconds=2)
     fake = _FakeDownloader(seconds=5)
-    monkeypatch.setattr(api.state.downloader, 'fetch_audio', fake.fetch_audio)
+    monkeypatch.setattr(
+        app_state.state.downloader, 'fetch_audio', fake.fetch_audio
+    )
 
     bad = client.post(
         '/api/library/replace', json={'file': 'Roads.mp3', 'video_id': 'x'}
@@ -577,7 +591,7 @@ def test_replace_route_runs_a_queue_job(client, monkeypatch):
     # The job runs in the background; here, right away on its own loop.
     spawned = []
     monkeypatch.setattr(
-        api, 'spawn_task', lambda coro, name=None: spawned.append(coro)
+        app_state, 'spawn_task', lambda coro, name=None: spawned.append(coro)
     )
     started = client.post(
         '/api/library/replace',
@@ -585,10 +599,10 @@ def test_replace_route_runs_a_queue_job(client, monkeypatch):
     ).json()
     assert started['job_id'] == 'replace:Roads.mp3'
     assert len(spawned) == 1
-    monkeypatch.setattr(api.state, 'loop', None)
+    monkeypatch.setattr(app_state.state, 'loop', None)
     asyncio.run(spawned[0])
 
-    job = api.state.download_jobs[started['job_id']]
+    job = app_state.state.download_jobs[started['job_id']]
     assert job['status'] == 'done', job
     assert read_audio_metadata(target)['duration'] > 4
     kinds = [e['kind'] for e in client.get('/api/activity').json()['entries']]
@@ -598,11 +612,15 @@ def test_replace_route_runs_a_queue_job(client, monkeypatch):
 def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
     client.downloads.mkdir(parents=True, exist_ok=True)
     (client.downloads / 'Roads.mp3').write_bytes(b'')
-    monkeypatch.setattr(
-        api,
-        'read_audio_metadata',
-        lambda path: {'title': 'Roads', 'artist': 'Portishead'},
-    )
+    for module in (
+        library_tools_routes,
+        likes_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'read_audio_metadata',
+            lambda path: {'title': 'Roads', 'artist': 'Portishead'},
+        )
     replaced = []
     monkeypatch.setattr(
         audio_replace,
@@ -611,7 +629,7 @@ def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
     )
     spawned = []
     monkeypatch.setattr(
-        api, 'spawn_task', lambda coro, name=None: spawned.append(coro)
+        app_state, 'spawn_task', lambda coro, name=None: spawned.append(coro)
     )
 
     started = client.post(
@@ -621,11 +639,11 @@ def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
             'video_id': 'https://soundcloud.com/portishead/roads?si=x',
         },
     ).json()
-    monkeypatch.setattr(api.state, 'loop', None)
+    monkeypatch.setattr(app_state.state, 'loop', None)
     asyncio.run(spawned[0])
 
     track_url = 'https://soundcloud.com/portishead/roads'
-    job = api.state.download_jobs[started['job_id']]
+    job = app_state.state.download_jobs[started['job_id']]
     assert job['status'] == 'done', job
     assert replaced == [track_url]
     assert job['song']['url'] == track_url
@@ -633,7 +651,7 @@ def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
 
 
 def test_only_admins_replace_audio(client):
-    api.state.auth.users.create('maria', 'correct horse battery')
+    app_state.state.auth.users.create('maria', 'correct horse battery')
     client.cookies.clear()
     client.post(
         '/api/auth/login',

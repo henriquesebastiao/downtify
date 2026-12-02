@@ -1,12 +1,12 @@
 """Tests for the cleanup done after removing a library track
 (``DELETE /delete``, playlist deletes): ``delete_lrc_sidecar``,
 ``delete_album_cover_if_orphaned`` and ``prune_empty_parent_dirs`` in
-``downtify/library_cleanup.py``.
+``downtify/library/cleanup.py``.
 
 Deleting a track through the Library page used to only remove the audio
 file, leaving things behind:
 
-* the ``.lrc`` lyrics sidecar (see ``downtify/downloader.py:embed_lyrics``),
+* the ``.lrc`` lyrics sidecar (see ``downtify/downloads/downloader.py:embed_lyrics``),
   sharing the audio file's basename;
 * under *Organize by album*, the album's shared ``cover.jpg`` (see
   ``Downloader._save_album_cover``) — but only once no other track in
@@ -15,9 +15,8 @@ file, leaving things behind:
   any of its ancestors that are also now empty, up to but not including
   the downloads directory root.
 
-``DELETE /delete`` itself lives inside ``main.build_app()`` alongside
-the other file-management routes, none of which have route-level tests
-in this suite (no TestClient/build_app fixture yet). All three cleanup
+``DELETE /delete`` itself lives in ``downtify/web/routes/files.py``
+alongside the other file-management routes. All three cleanup
 functions are plain
 module-level functions, so they're tested directly here.
 """
@@ -26,7 +25,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify import library_cleanup
+from downtify.library import cleanup as library_cleanup
 
 # ── delete_lrc_sidecar ───────────────────────────────────────────────────────
 

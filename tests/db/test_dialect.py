@@ -7,9 +7,9 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify.db.config import Dialect
-from downtify.db.core import Connection, Database
-from downtify.db.dialect import (
+from downtify.core.db.config import Dialect
+from downtify.core.db.core import Connection, Database
+from downtify.core.db.dialect import (
     ci_eq,
     column_names,
     days_between_sql,

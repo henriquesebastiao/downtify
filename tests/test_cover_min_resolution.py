@@ -1,4 +1,6 @@
-from downtify import api, cover_sources, downloader
+from downtify.downloads import downloader
+from downtify.services import settings as app_settings
+from downtify.tagging import cover_sources
 
 SIZES = {b'small': 300, b'medium': 640, b'large': 1200}
 SONG = {'name': 'Song', 'artists': ['Band'], 'cover_url': 'https://x/cover'}
@@ -57,13 +59,13 @@ def test_no_source_cover_still_looks_for_one(monkeypatch):
 
 
 def test_cover_min_resolution_is_clamped():
-    assert api._clamp_cover_min_resolution('abc') == 0
-    assert api._clamp_cover_min_resolution(-5) == 0
-    assert api._clamp_cover_min_resolution(1000) == 1000
-    assert api._clamp_cover_min_resolution(99999) == (
-        api.MAX_COVER_MIN_RESOLUTION
+    assert app_settings.clamp_cover_min_resolution('abc') == 0
+    assert app_settings.clamp_cover_min_resolution(-5) == 0
+    assert app_settings.clamp_cover_min_resolution(1000) == 1000
+    assert app_settings.clamp_cover_min_resolution(99999) == (
+        app_settings.MAX_COVER_MIN_RESOLUTION
     )
-    assert api.DEFAULT_SETTINGS['cover_min_resolution'] == 0
+    assert app_settings.DEFAULT_SETTINGS['cover_min_resolution'] == 0
 
 
 def test_largest_asks_even_when_the_minimum_is_met(monkeypatch):
@@ -86,6 +88,6 @@ def test_largest_keeps_the_source_cover_when_nothing_is_larger(monkeypatch):
 
 
 def test_largest_is_off_by_default_and_saved_as_a_bool(monkeypatch):
-    assert api.DEFAULT_SETTINGS['cover_largest'] is False
+    assert app_settings.DEFAULT_SETTINGS['cover_largest'] is False
     fake = downloader.Downloader.__new__(downloader.Downloader)
     assert getattr(fake, 'cover_largest', False) is False

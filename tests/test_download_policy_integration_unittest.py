@@ -4,10 +4,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from downtify.deemix_provider import download_from_deemix
-from downtify.download_policy import DownloadPolicy, DownloadPolicyBlocked
-from downtify.downloader import Downloader
-from downtify.slskd_provider import download_from_slskd
+from downtify.downloads.downloader import Downloader
+from downtify.downloads.policy import DownloadPolicy, DownloadPolicyBlocked
+from downtify.sources.deemix import download_from_deemix
+from downtify.sources.slskd import download_from_slskd
 
 
 class DownloadIntegrationTests(unittest.TestCase):

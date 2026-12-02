@@ -11,8 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, deezer
-from downtify.discover import (
+from downtify.discovery.discover import (
     MATCH_TTL_FOUND,
     MATCH_TTL_MISSING,
     RELATED_TTL,
@@ -21,6 +20,9 @@ from downtify.discover import (
     pick_deezer_collections,
     spotify_collections,
 )
+from downtify.metadata import deezer
+from downtify.services import state as app_state
+from downtify.web.routes import discover as discover_routes
 from tests.test_discover import (
     NOW,
     _album,
@@ -438,7 +440,9 @@ def test_editorial_playlist_is_only_the_editors_exact_one():
             _playlist_row(3, '100% Radiohead', deezer.EDITORIAL_OWNER),
         ]
     }
-    with patch('downtify.deezer.httpx.get', return_value=_response(payload)):
+    with patch(
+        'downtify.metadata.deezer.httpx.get', return_value=_response(payload)
+    ):
         playlist = deezer.editorial_playlist('Radiohead')
     assert playlist['playlist_id'] == '3'
     assert playlist['owner'] == deezer.EDITORIAL_OWNER
@@ -447,11 +451,12 @@ def test_editorial_playlist_is_only_the_editors_exact_one():
 
 def test_editorial_playlist_none_and_failure_differ():
     with patch(
-        'downtify.deezer.httpx.get', return_value=_response({'data': []})
+        'downtify.metadata.deezer.httpx.get',
+        return_value=_response({'data': []}),
     ):
         assert deezer.editorial_playlist('Nobody') is None
     with patch(
-        'downtify.deezer.httpx.get',
+        'downtify.metadata.deezer.httpx.get',
         return_value=_response({'error': {'code': 4}}),
     ):
         with pytest.raises(ValueError, match='Deezer refused'):
@@ -471,7 +476,7 @@ def test_search_albums_by_falls_back_to_a_plain_search():
         calls.append(params)
         return _response({'data': [album] if len(calls) == 2 else []})
 
-    with patch('downtify.deezer.httpx.get', side_effect=fake_get):
+    with patch('downtify.metadata.deezer.httpx.get', side_effect=fake_get):
         rows = deezer.search_albums_by('Daft Punk', 'Discovery')
     assert calls[0]['q'] == 'artist:"Daft Punk" album:"Discovery"'
     assert calls[1]['q'] == 'Daft Punk Discovery'
@@ -490,7 +495,7 @@ def test_search_albums_by_falls_back_when_no_row_is_by_the_artist():
     blur = {'id': 2, 'title': 'Blur', 'artist': {'id': 9, 'name': 'Blur'}}
     answers = [{'data': [others]}, {'data': [blur]}]
     with patch(
-        'downtify.deezer.httpx.get',
+        'downtify.metadata.deezer.httpx.get',
         side_effect=[_response(answer) for answer in answers],
     ):
         rows = deezer.search_albums_by('Blur', 'Blur')
@@ -500,7 +505,8 @@ def test_search_albums_by_falls_back_when_no_row_is_by_the_artist():
 def test_search_albums_by_stops_at_the_field_search_when_it_finds_the_artist():
     album = {'id': 7, 'title': 'Blur', 'artist': {'id': 9, 'name': 'Blur'}}
     with patch(
-        'downtify.deezer.httpx.get', return_value=_response({'data': [album]})
+        'downtify.metadata.deezer.httpx.get',
+        return_value=_response({'data': [album]}),
     ) as get:
         rows = deezer.search_albums_by('Blur', 'Blur')
     assert get.call_count == 1
@@ -516,7 +522,7 @@ def test_artist_discography_follows_pages():
         {'data': [{'id': 2, 'title': 'B', 'fans': 7}]},
     ]
     with patch(
-        'downtify.deezer.httpx.get',
+        'downtify.metadata.deezer.httpx.get',
         side_effect=[_response(page) for page in pages],
     ):
         rows = deezer.artist_discography('9')
@@ -532,7 +538,7 @@ def test_artist_discography_follows_pages():
 @pytest.fixture
 def discover_state(monkeypatch, tmp_path):
     store = _store(tmp_path)
-    monkeypatch.setattr(api.state, 'discover', store)
+    monkeypatch.setattr(app_state.state, 'discover', store)
     return store
 
 
@@ -545,11 +551,13 @@ def test_deezer_endpoint_validates_and_passes_lists(
         seen.update(library=library, albums=albums, names=names)
         return {'albums': []}
 
-    monkeypatch.setattr(api, 'deezer_collections', fake)
+    monkeypatch.setattr(discover_routes, 'deezer_collections', fake)
     with pytest.raises(HTTPException):
-        asyncio.run(api.discover_deezer_collections_endpoint(_Body({})))
+        asyncio.run(
+            discover_routes.discover_deezer_collections_endpoint(_Body({}))
+        )
     asyncio.run(
-        api.discover_deezer_collections_endpoint(
+        discover_routes.discover_deezer_collections_endpoint(
             _Body({
                 'library': [],
                 'albums': [{'artist': 'A', 'title': 'T'}],
@@ -571,9 +579,9 @@ def test_spotify_endpoint_passes_what_is_shown(discover_state, monkeypatch):
         seen.update(ids=ids, shown=shown)
         return {'albums': []}
 
-    monkeypatch.setattr(api, 'spotify_collections', fake)
+    monkeypatch.setattr(discover_routes, 'spotify_collections', fake)
     asyncio.run(
-        api.discover_spotify_collections_endpoint(
+        discover_routes.discover_spotify_collections_endpoint(
             _Body({'library': [], 'playlist_ids': ['s1'], 'shown': ['k']})
         )
     )

@@ -9,10 +9,11 @@ from typing import Any, Callable
 
 import pytest
 
-from downtify import m3u, manual_playlists
-from downtify.library_catalog import LibraryContext
-from downtify.library_delete import delete_library_file
-from downtify.playlist_mosaic import has_explicit_cover, keep_explicit_cover
+from downtify.library.catalog import LibraryContext
+from downtify.library.delete import delete_library_file
+from downtify.playlists import m3u
+from downtify.playlists import manual as manual_playlists
+from downtify.playlists.mosaic import has_explicit_cover, keep_explicit_cover
 
 TRACKS = ['a.mp3', 'gone.mp3', 'b.mp3', 'a.mp3']
 COVER = b'custom playlist cover'

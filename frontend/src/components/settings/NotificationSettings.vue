@@ -288,7 +288,8 @@
 <script setup>
 // Settings > Notifications (admins): Discord (webhook or bot with slash
 // commands), ntfy, Gotify and a generic webhook, each with what to
-// send. See downtify/notifications.py and notification_routes.py.
+// send. See downtify/integrations/notifications.py and
+// downtify/web/routes/notifications.py.
 import { computed, defineComponent, h, onMounted, onUnmounted, ref } from 'vue'
 import UiBadge from '../ui/UiBadge.vue'
 import UiButton from '../ui/UiButton.vue'

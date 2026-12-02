@@ -16,10 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from downtify import api
-from downtify import downloader as downloader_mod
-from downtify.downloader import Downloader, matching_name
-from downtify.playlist_batches import LibrarySnapshot, split_tracks_by_library
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import Downloader, matching_name
+from downtify.playlists.batches import LibrarySnapshot, split_tracks_by_library
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web.routes import settings as settings_routes
 
 # A single silent MPEG frame: enough for mutagen to tag it.
 _MINIMAL_MP3 = base64.b64decode(
@@ -486,7 +488,7 @@ class _FakeRequest:
 
 
 def test_the_setting_is_on_by_default(tmp_path):
-    assert api.DEFAULT_SETTINGS['match_folder_case'] is True
+    assert app_settings.DEFAULT_SETTINGS['match_folder_case'] is True
     assert Downloader(tmp_path).match_folder_case is True
 
 
@@ -495,12 +497,16 @@ def test_saving_the_setting_updates_the_downloader(
     monkeypatch, tmp_path, sent, saved
 ):
     loader = Downloader(tmp_path, match_folder_case=not saved)
-    monkeypatch.setattr(api.state, 'downloader', loader)
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setitem(api.state.settings, 'match_folder_case', not saved)
+    monkeypatch.setattr(app_state.state, 'downloader', loader)
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setitem(
+        app_state.state.settings, 'match_folder_case', not saved
+    )
 
     result = asyncio.run(
-        api.update_settings_endpoint(_FakeRequest({'match_folder_case': sent}))
+        settings_routes.update_settings_endpoint(
+            _FakeRequest({'match_folder_case': sent})
+        )
     )
 
     assert result['match_folder_case'] is saved

@@ -21,10 +21,10 @@ parser.add_argument(
 args = parser.parse_args()
 repo = args.repo.resolve()
 sys.path.insert(0, str(repo))
-ext = importlib.import_module('downtify.external_library')
+ext = importlib.import_module('downtify.library.external')
 
 baseline_text = subprocess.check_output(
-    ['git', 'show', args.baseline_ref + ':downtify/external_library.py'],
+    ['git', 'show', args.baseline_ref + ':downtify/library/external.py'],
     cwd=repo,
     text=True,
     encoding='utf-8',

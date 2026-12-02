@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.library_cache_keys import file_content_key
+from downtify.library.cache_keys import file_content_key
 
 
 def test_content_key_same_after_folder_move(tmp_path: Path) -> None:

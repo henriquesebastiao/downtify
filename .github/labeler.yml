@@ -31,20 +31,20 @@ translation:
 download:
   - changed-files:
     - any-glob-to-any-file:
-      - 'downtify/downloader.py'
-      - 'downtify/providers.py'
-      - 'downtify/spotify.py'
+      - 'downtify/downloads/downloader.py'
+      - 'downtify/sources/providers.py'
+      - 'downtify/metadata/spotify.py'
 
 monitor:
   - changed-files:
     - any-glob-to-any-file:
-      - 'downtify/monitor.py'
+      - 'downtify/monitor/**'
       - 'frontend/src/views/Monitor.vue'
 
 lyrics:
   - changed-files:
     - any-glob-to-any-file:
-      - 'downtify/lyrics.py'
+      - 'downtify/tagging/lyrics.py'
 
 docker:
   - changed-files:

@@ -5,8 +5,8 @@ import time
 
 import pytest
 
-from downtify.library_catalog import LibraryContext
-from downtify.loudness import LoudnessAnalyzer, normalization_gain
+from downtify.library.catalog import LibraryContext
+from downtify.tagging.loudness import LoudnessAnalyzer, normalization_gain
 
 
 @pytest.mark.parametrize(

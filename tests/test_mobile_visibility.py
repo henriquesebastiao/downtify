@@ -6,13 +6,16 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, mobile_routes
-from downtify.library_catalog import (
+from downtify.library.catalog import (
     LibraryContext,
     entry_content_key,
     list_library_entries,
 )
-from downtify.library_visibility import LibraryVisibility
+from downtify.library.visibility import LibraryVisibility
+from downtify.services import access
+from downtify.services import state as app_state
+from downtify.web import deps
+from downtify.web.routes import mobile as mobile_routes
 from tests.test_mobile import _library, _make_mp3, _needs_ffmpeg
 
 pytest_plugins = ('tests.test_mobile',)
@@ -41,8 +44,10 @@ def test_track_path_rejects_hidden_track_for_owner_and_editor(monkeypatch):
         '_sync',
         lambda: SimpleNamespace(row_for=lambda track_id: row),
     )
-    monkeypatch.setattr(api, 'filter_paths_for_request', lambda paths, req: [])
-    monkeypatch.setattr(api, 'library_context', SimpleNamespace)
+    monkeypatch.setattr(
+        access, 'filter_paths_for_request', lambda paths, req: []
+    )
+    monkeypatch.setattr(app_state, 'library_context', SimpleNamespace)
 
     for user_id in (2, 3):
         with pytest.raises(HTTPException) as error:
@@ -60,10 +65,12 @@ def test_admin_can_resolve_hidden_track(monkeypatch, tmp_path):
         lambda: SimpleNamespace(row_for=lambda track_id: row),
     )
     monkeypatch.setattr(
-        api, 'filter_paths_for_request', lambda paths, req: paths
+        access, 'filter_paths_for_request', lambda paths, req: paths
     )
     monkeypatch.setattr(
-        api, 'library_context', lambda: LibraryContext(download_dir=tmp_path)
+        app_state,
+        'library_context',
+        lambda: LibraryContext(download_dir=tmp_path),
     )
     assert mobile_routes._track_path('track-id', _request(1, True)) == (
         row,
@@ -88,23 +95,25 @@ def test_signed_track_visibility_uses_device_owner_role(
         }
     )
     auth = SimpleNamespace(get_device=lambda device_id: device, users=users)
-    monkeypatch.setattr(api.state, 'auth', auth)
+    monkeypatch.setattr(app_state.state, 'auth', auth)
     monkeypatch.setattr(
         mobile_routes,
         '_sync',
         lambda: SimpleNamespace(row_for=lambda track_id: row),
     )
     monkeypatch.setattr(
-        api, 'library_context', lambda: LibraryContext(download_dir=tmp_path)
+        app_state,
+        'library_context',
+        lambda: LibraryContext(download_dir=tmp_path),
     )
     seen = []
 
     def visible_paths(paths, req):
-        principal = api.principal_of(req)
+        principal = deps.principal_of(req)
         seen.append(principal)
         return paths if principal.is_admin else []
 
-    monkeypatch.setattr(api, 'filter_paths_for_request', visible_paths)
+    monkeypatch.setattr(access, 'filter_paths_for_request', visible_paths)
     request = _request()
     request.scope['state']['principal'] = mobile_routes.Principal(
         'signed', 'client', 'device-id'
@@ -132,7 +141,7 @@ def test_playlist_mutation_result_filters_order_duplicates_and_count(
         calls.append((paths.copy(), req))
         return [path for path in paths if path != 'hidden.mp3']
 
-    monkeypatch.setattr(api, 'filter_paths_for_request', visible)
+    monkeypatch.setattr(access, 'filter_paths_for_request', visible)
 
     async def inline(function, *args):
         return function(*args)
@@ -178,7 +187,7 @@ def test_hidden_track_http_visibility_and_playlist_results(  # noqa: PLR0914
 ):
     downloads, data = app_dirs
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'library_visibility',
         LibraryVisibility(data / 'visibility-test.db'),
     )
@@ -188,7 +197,7 @@ def test_hidden_track_http_visibility_and_playlist_results(  # noqa: PLR0914
     by_file = {Path(row['file']).name: row for row in tracks}
     visible, hidden = by_file['Visible.mp3'], by_file['Hidden.mp3']
 
-    auth = api.state.auth
+    auth = app_state.state.auth
     owner = auth.users.create('hidden-owner', 'correct horse battery')
     editor = auth.users.create('hidden-editor', 'correct horse battery')
     _owner_device, owner_token = auth.create_device(
@@ -212,16 +221,16 @@ def test_hidden_track_http_visibility_and_playlist_results(  # noqa: PLR0914
         headers=owner_headers,
     )
     assert added.status_code == 200
-    api.state.playlist_shares.set_visibility(
+    app_state.state.playlist_shares.set_visibility(
         'Visibility mix', 'shared', [editor['id']], editors=[editor['id']]
     )
 
     row = next(
         item
-        for item in list_library_entries(api.library_context())
+        for item in list_library_entries(app_state.library_context())
         if item.get('file', '').endswith('Hidden.mp3')
     )
-    api.state.library_visibility.hide(
+    app_state.state.library_visibility.hide(
         'track', entry_content_key(row), path=row['file']
     )
 

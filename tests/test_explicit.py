@@ -13,13 +13,16 @@ from mutagen import File as MutagenFile
 from mutagen.id3 import ID3, TIT2, TXXX
 from mutagen.mp4 import MP4
 
-from downtify import api, library_upgrade, monitor, providers
-from downtify.downloader import embed_metadata
-from downtify.library_catalog import LibraryContext, list_library_entries
-from downtify.library_metadata import library_entry_for_file, read_explicit
-from downtify.library_metadata_cache import META_VERSION, LibraryMetadataCache
-from downtify.library_sync import public_row
-from downtify.sqlite_utils import connect_sqlite
+from downtify.core.db.sqlite_utils import connect_sqlite
+from downtify.downloads.downloader import embed_metadata
+from downtify.library.catalog import LibraryContext, list_library_entries
+from downtify.library.metadata import library_entry_for_file, read_explicit
+from downtify.library.metadata_cache import META_VERSION, LibraryMetadataCache
+from downtify.library.sync import public_row
+from downtify.monitor import core as monitor
+from downtify.services import downloads as download_service
+from downtify.sources import providers
+from downtify.upgrade import runner as library_upgrade
 
 _needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'
@@ -247,12 +250,12 @@ def offline_enrich(monkeypatch):
 def test_a_client_row_that_says_explicit_marks_the_download():
     base = {'song_id': 'vid', 'name': 'T', 'explicit': False}
 
-    api._merge_client_track_hints(base, {'explicit': True})
+    download_service._merge_client_track_hints(base, {'explicit': True})
     assert base['explicit'] is True
 
     # A row that doesn't say never clears what the URL's own lookup found.
-    api._merge_client_track_hints(base, {'explicit': False})
-    api._merge_client_track_hints(base, {'track_number': 3})
+    download_service._merge_client_track_hints(base, {'explicit': False})
+    download_service._merge_client_track_hints(base, {'track_number': 3})
     assert base['explicit'] is True
 
 

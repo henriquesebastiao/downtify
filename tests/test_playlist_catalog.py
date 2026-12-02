@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import normalize_spotify_track_id
+from downtify.library.track_index import normalize_spotify_track_id
+from downtify.playlists.catalog import PlaylistCatalog
 
 
 def test_replace_and_list_tracks(tmp_path: Path) -> None:

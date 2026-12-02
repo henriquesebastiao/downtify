@@ -1,11 +1,14 @@
 import zlib
 
-from downtify import api
-from downtify.providers import (
+from downtify.library import library_only
+from downtify.services import downloads as download_service
+from downtify.sources import providers
+from downtify.sources.providers import (
     _parse_text_search_query,
     song_stub_from_text_query,
     spotify_open_url,
 )
+from downtify.web.routes import search as search_routes
 
 
 def test_parse_artist_dash_title():
@@ -37,12 +40,10 @@ def test_search_results_are_downloaded_by_metadata(monkeypatch):
         'duration': 320,
         'source': 'youtube',
     }
-    monkeypatch.setattr(api.library_only, 'enabled', lambda settings: False)
-    monkeypatch.setattr(
-        api.providers, 'search_songs', lambda query, limit: [row]
-    )
+    monkeypatch.setattr(library_only, 'enabled', lambda settings: False)
+    monkeypatch.setattr(providers, 'search_songs', lambda query, limit: [row])
 
-    result = api.search_endpoint(query='Daft Punk - One More Time')
+    result = search_routes.search_endpoint(query='Daft Punk - One More Time')
 
     assert result == [{**row, 'download_by_metadata': True}]
 
@@ -51,7 +52,9 @@ def test_search_download_keeps_result_metadata(monkeypatch):
     def unexpected_resolve(url):
         raise AssertionError('a search result must not be re-resolved by URL')
 
-    monkeypatch.setattr(api, '_song_for_download', unexpected_resolve)
+    monkeypatch.setattr(
+        download_service, '_song_for_download', unexpected_resolve
+    )
     hints = {
         'song_id': 'video1234567',
         'name': 'One More Time',
@@ -62,7 +65,7 @@ def test_search_download_keeps_result_metadata(monkeypatch):
         'download_by_metadata': True,
     }
 
-    song = api._song_from_download_request(hints['url'], hints)
+    song = download_service.song_from_download_request(hints['url'], hints)
 
     assert song['name'] == 'One More Time'
     assert song['artists'] == ['Daft Punk']

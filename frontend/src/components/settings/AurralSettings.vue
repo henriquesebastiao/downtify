@@ -47,7 +47,7 @@
 
 <script setup>
 // Settings > Apps > Aurral: let Aurral's Downtify plugin use this server
-// as a download source (downtify/aurral.py), and make the key it signs
+// as a download source (downtify/integrations/aurral.py), and make the key it signs
 // in with - a paired-app token, listed and revoked under Paired apps.
 // The switch is saved with the rest of the settings (the save bar).
 import { ref } from 'vue'

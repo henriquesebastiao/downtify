@@ -1,4 +1,4 @@
-"""Tests for ``downtify.m3u``."""
+"""Tests for ``downtify.playlists.m3u``."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from downtify import m3u
+from downtify.playlists import m3u
 
 # --- sanitize_playlist_name ------------------------------------------------
 

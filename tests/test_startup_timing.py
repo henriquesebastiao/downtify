@@ -1,4 +1,4 @@
-"""Start-up steps are timed in the log (downtify/startup_timing.py)."""
+"""Start-up steps are timed in the log (downtify/core/startup_timing.py)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,12 @@ import pytest
 from fastapi.testclient import TestClient
 from loguru import logger
 
-import main
-from downtify import api
-from downtify.download_queue import queue_pause
-from downtify.startup_timing import StartupTimings
+from downtify.core import paths as core_paths
+from downtify.core.startup_timing import StartupTimings
+from downtify.downloads.queue import queue_pause
+from downtify.library import catalog_worker
+from downtify.services import state as app_state
+from downtify.web import app as web_app
 
 
 class FakeClock:
@@ -101,28 +103,26 @@ def test_the_server_logs_its_start_up_summary(monkeypatch, tmp_path, lines):
     for folder in (data, downloads, web):
         folder.mkdir()
     (web / 'index.html').write_text('<html></html>')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
-    monkeypatch.setattr(main, 'DATABASE_DIR', data)
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(api, 'state', type(api.state)())
-    monkeypatch.setattr(api, 'release_thread_pools', Mock())
-    monkeypatch.setattr(main, 'start_catalog_worker', lambda: None)
-    monkeypatch.setattr(
-        api.catalog_worker, 'stop_catalog_worker', lambda: None
-    )
-    monkeypatch.setattr(main, '_warm_library_listing', lambda: None)
-    monkeypatch.setattr(main, 'discovery_enabled', lambda: False)
-    monkeypatch.setattr(api, '_shutdown_done', False)
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(app_state, 'state', type(app_state.state)())
+    monkeypatch.setattr(app_state, 'release_thread_pools', Mock())
+    monkeypatch.setattr(web_app, 'start_catalog_worker', lambda: None)
+    monkeypatch.setattr(catalog_worker, 'stop_catalog_worker', lambda: None)
+    monkeypatch.setattr(web_app, '_warm_library_listing', lambda: None)
+    monkeypatch.setattr(web_app, 'discovery_enabled', lambda: False)
+    monkeypatch.setattr(app_state, '_shutdown_done', False)
     monkeypatch.setenv('DOWNTIFY_DISABLE_AUTH', '1')
 
     async def idle(*args, **kwargs):
         await asyncio.Event().wait()
 
-    monkeypatch.setattr(main, 'update_check_loop', idle)
-    monkeypatch.setattr(main, 'monitor_loop', idle)
-    monkeypatch.setattr(main, 'reconcile_loop', idle)
+    monkeypatch.setattr(web_app, 'update_check_loop', idle)
+    monkeypatch.setattr(web_app, 'monitor_loop', idle)
+    monkeypatch.setattr(web_app, 'reconcile_loop', idle)
     try:
-        with TestClient(main.build_app()) as client:
+        with TestClient(web_app.build_app()) as client:
             assert client.get('/api/queue/state').status_code == 200
             ready = [
                 line for line in lines if line.startswith('Start-up finished')

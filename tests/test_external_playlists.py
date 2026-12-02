@@ -1,13 +1,13 @@
 import pytest
 
-from downtify.external_playlists import (
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths import library_stored_path
+from downtify.playlists.catalog import ManualPlaylistOwners
+from downtify.playlists.external import (
     ExternalPlaylistImports,
     discover_external_playlists,
     read_external_playlist,
 )
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths import library_stored_path
-from downtify.playlist_catalog import ManualPlaylistOwners
 
 
 @pytest.fixture

@@ -20,7 +20,7 @@ The first time the web app opens after Downtify was updated, a **What's new in D
 
 ## How it works
 
-- A background task in the backend (`downtify/update_check.py`) fetches the latest release from GitHub's API once immediately at startup, then every hour. It's fire-and-forget: nothing in the UI waits on it.
+- A background task in the backend (`downtify/core/update_check.py`) fetches the latest release from GitHub's API once immediately at startup, then every hour. It's fire-and-forget: nothing in the UI waits on it.
 - The web UI reads the cached result from `GET /api/check_update` (see [API Reference](../api-reference.md)) once per hour and shows the notice when a newer version is found.
 - Versions are compared numerically (`2.10.0` < `2.9.0` is false, unlike a plain string comparison), and an optional `v` prefix on the release tag is ignored.
 

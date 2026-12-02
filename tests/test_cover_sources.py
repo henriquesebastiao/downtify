@@ -6,7 +6,8 @@ import struct
 from pathlib import Path
 from typing import Any, Optional
 
-from downtify import cover_sources, itunes
+from downtify.metadata import itunes
+from downtify.tagging import cover_sources
 
 
 def _png(size: int) -> bytes:

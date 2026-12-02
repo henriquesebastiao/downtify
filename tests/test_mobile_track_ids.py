@@ -4,10 +4,10 @@ import json
 import pytest
 from fastapi import HTTPException
 
-from downtify.library_sync import LibrarySync
-from downtify.manual_playlists import MAX_TRACKS_PER_EDIT
-from downtify.mobile_track_ids import resolve_mobile_track_ids
-from downtify.sqlite_utils import connect_sqlite
+from downtify.core.db.sqlite_utils import connect_sqlite
+from downtify.library.mobile_track_ids import resolve_mobile_track_ids
+from downtify.library.sync import LibrarySync
+from downtify.playlists.manual import MAX_TRACKS_PER_EDIT
 
 
 class FakeSync:

@@ -1,5 +1,5 @@
 """ISRC codes written into downloads and matched by first
-(downtify/isrc.py, the downloader's lookups, the library cache and
+(downtify/metadata/isrc.py, the downloader's lookups, the library cache and
 library_songs). Deezer is faked."""
 
 from __future__ import annotations
@@ -10,13 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from downtify import api, isrc
-from downtify import deezer as deezer_mod
-from downtify import downloader as downloader_mod
-from downtify.downloader import Downloader, embed_metadata
-from downtify.library_metadata import read_audio_metadata
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_songs import LibrarySongs, same_recording
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.library.metadata import read_audio_metadata
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.songs import LibrarySongs, same_recording
+from downtify.metadata import deezer as deezer_mod
+from downtify.metadata import isrc
+from downtify.services import settings as app_settings
 
 _needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'
@@ -198,7 +199,7 @@ def test_the_lookup_runs_only_when_asked(tmp_path, monkeypatch):
     assert lookups.collect().isrc is None
     lookups.cancel()
     assert asked == ['Keep The Family Close']
-    assert api.DEFAULT_SETTINGS['write_isrc'] is True
+    assert app_settings.DEFAULT_SETTINGS['write_isrc'] is True
 
 
 # ── Matching by it ──────────────────────────────────────────────────────

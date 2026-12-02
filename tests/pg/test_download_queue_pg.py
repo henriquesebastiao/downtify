@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 
-from downtify.download_queue import PendingDownload, PendingDownloads
+from downtify.downloads.queue import PendingDownload, PendingDownloads
 
 
 def _job(song_id: str, users=(), **options) -> PendingDownload:

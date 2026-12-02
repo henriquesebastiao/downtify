@@ -1,4 +1,4 @@
-// The low-bitrate report (downtify/low_bitrate.py): files under a
+// The low-bitrate report (downtify/upgrade/low_bitrate.py): files under a
 // bitrate and the Soulseek copies offered for them. Pure, so it's
 // unit-testable; the page is views/LowBitrateView.vue.
 

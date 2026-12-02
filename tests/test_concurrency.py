@@ -17,13 +17,18 @@ import pytest
 from mutagen.id3 import ID3
 from starlette.requests import Request
 
-from downtify import api, library_metadata_cache, spotify
-from downtify import downloader as downloader_mod
-from downtify.downloader import (
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import (
     DOWNLOAD_EXECUTOR,
     MAX_PARALLEL_DOWNLOADS,
     Downloader,
 )
+from downtify.library import metadata_cache as library_metadata_cache
+from downtify.metadata import spotify
+from downtify.services import downloads as download_service
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web.routes import downloads as downloads_routes
 from tests.test_downloader_extended import _minimal_mp3
 
 # The route functions take the request; these tests call them directly.
@@ -46,7 +51,7 @@ def test_download_executor_fits_the_parallel_downloads_maximum():
     # box — which silently capped "Parallel downloads" and starved every
     # asyncio.to_thread() call behind running downloads.
     assert DOWNLOAD_EXECUTOR._max_workers > MAX_PARALLEL_DOWNLOADS
-    assert api.MAX_PARALLEL_DOWNLOADS == MAX_PARALLEL_DOWNLOADS
+    assert app_settings.MAX_PARALLEL_DOWNLOADS == MAX_PARALLEL_DOWNLOADS
 
 
 def test_run_download_uses_the_dedicated_executor(monkeypatch):
@@ -61,12 +66,14 @@ def test_run_download_uses_the_dedicated_executor(monkeypatch):
     async def _noop_broadcast(_msg):
         return None
 
-    monkeypatch.setattr(api.state, 'downloader', _Downloader())
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
-    monkeypatch.setattr(api.state, 'loop', None)
-    monkeypatch.setattr(api.state.connections, 'broadcast', _noop_broadcast)
+    monkeypatch.setattr(app_state.state, 'downloader', _Downloader())
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'loop', None)
+    monkeypatch.setattr(
+        app_state.state.connections, 'broadcast', _noop_broadcast
+    )
 
-    result = asyncio.run(api._run_download(dict(_SONG), 'job-1'))
+    result = asyncio.run(download_service.run_download(dict(_SONG), 'job-1'))
 
     assert result == 'Artist - Song.mp3'
     assert seen[0].startswith('downtify-download')
@@ -93,12 +100,12 @@ def test_download_endpoint_resolves_the_song_off_the_event_loop(monkeypatch):
     async def _fake_run_download(song, song_id, **kwargs):
         return 'Artist - Song.mp3'
 
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api, '_song_for_download', _resolve)
-    monkeypatch.setattr(api, '_run_download', _fake_run_download)
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(download_service, '_song_for_download', _resolve)
+    monkeypatch.setattr(download_service, 'run_download', _fake_run_download)
 
     result = asyncio.run(
-        api.download_endpoint(
+        downloads_routes.download_endpoint(
             _REQUEST,
             url='https://open.spotify.com/track/x',
             client_id='',
@@ -119,10 +126,17 @@ def test_download_album_endpoint_resolves_tracks_off_the_event_loop(
         on_loop.append(_loop_running_here())
         return []
 
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api, '_songs_for_album_download', _resolve)
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(
+        downloads_routes, '_songs_for_album_download', _resolve
+    )
 
-    assert asyncio.run(api.download_album_endpoint(_REQUEST, url='x')) == {}
+    assert (
+        asyncio.run(
+            downloads_routes.download_album_endpoint(_REQUEST, url='x')
+        )
+        == {}
+    )
     assert on_loop == [False]
 
 
@@ -147,8 +161,8 @@ def test_run_download_announces_downloading_only_inside_the_slot(
 ):
     """Rows started together must not all broadcast ``downloading``
     before any of them holds the parallel-download semaphore."""
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'loop', None)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'loop', None)
 
     release = threading.Event()
     entered = threading.Event()
@@ -171,21 +185,28 @@ def test_run_download_announces_downloading_only_inside_the_slot(
     async def _noop_record(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr(api.state, 'downloader', _Downloader())
-    monkeypatch.setattr(api.state.connections, 'broadcast', fake_broadcast)
-    monkeypatch.setattr(api, '_record_finished_download', _noop_record)
+    monkeypatch.setattr(app_state.state, 'downloader', _Downloader())
+    monkeypatch.setattr(
+        app_state.state.connections, 'broadcast', fake_broadcast
+    )
+    monkeypatch.setattr(
+        download_service, '_record_finished_download', _noop_record
+    )
 
     songs = [{'song_id': str(i), 'name': f'Song {i}'} for i in range(3)]
-    previous_sem = api.state.download_semaphore
+    previous_sem = app_state.state.download_semaphore
 
     async def _scenario():
-        api.state.download_semaphore = asyncio.Semaphore(1)
+        app_state.state.download_semaphore = asyncio.Semaphore(1)
         for song in songs:
-            api._register_job(song, status='queued')
+            download_service.register_job(song, status='queued')
 
         async def _all_downloads():
             await asyncio.gather(
-                *(api._run_download(song, song['song_id']) for song in songs)
+                *(
+                    download_service.run_download(song, song['song_id'])
+                    for song in songs
+                )
             )
 
         task = asyncio.create_task(_all_downloads())
@@ -212,11 +233,11 @@ def test_run_download_announces_downloading_only_inside_the_slot(
     try:
         asyncio.run(_scenario())
     finally:
-        api.state.download_semaphore = previous_sem
+        app_state.state.download_semaphore = previous_sem
 
 
 def test_broadcast_sends_to_clients_concurrently():
-    manager = api.ConnectionManager()
+    manager = app_state.ConnectionManager()
     slow_a, slow_b = _WS(delay=0.3), _WS(delay=0.3)
     manager._clients = {'a': slow_a, 'b': slow_b}
 
@@ -230,7 +251,7 @@ def test_broadcast_sends_to_clients_concurrently():
 
 
 def test_broadcast_drops_failed_clients_only():
-    manager = api.ConnectionManager()
+    manager = app_state.ConnectionManager()
     good, bad = _WS(), _WS(fail=True)
     manager._clients = {'good': good, 'bad': bad}
 
@@ -241,7 +262,7 @@ def test_broadcast_drops_failed_clients_only():
 
 
 def test_broadcast_keeps_a_client_that_reconnected_mid_send():
-    manager = api.ConnectionManager()
+    manager = app_state.ConnectionManager()
     replacement = _WS()
 
     class _FailsAfterReconnect:
@@ -258,7 +279,7 @@ def test_broadcast_keeps_a_client_that_reconnected_mid_send():
 
 
 def test_close_all_closes_sockets_and_clears_clients():
-    manager = api.ConnectionManager()
+    manager = app_state.ConnectionManager()
 
     class _Closable:
         def __init__(self):
@@ -278,21 +299,19 @@ def test_close_all_closes_sockets_and_clears_clients():
 
 def test_spawn_task_registers_then_discards_on_done():
     async def _run():
-        task = api.spawn_task(asyncio.sleep(0), name='test-spawn')
-        assert task in api.state.background_tasks
+        task = app_state.spawn_task(asyncio.sleep(0), name='test-spawn')
+        assert task in app_state.state.background_tasks
         await task
-        assert task not in api.state.background_tasks
+        assert task not in app_state.state.background_tasks
 
     asyncio.run(_run())
 
 
 def test_shutdown_resources_closes_ws_and_cancels_tasks(monkeypatch):
     # Do not touch the real DOWNLOAD_EXECUTOR — other tests still use it.
-    monkeypatch.setattr(api, '_shutdown_done', False)
-    monkeypatch.setattr(
-        api.DOWNLOAD_EXECUTOR, 'shutdown', lambda *a, **k: None
-    )
-    monkeypatch.setattr(api, 'release_thread_pools', lambda: None)
+    monkeypatch.setattr(app_state, '_shutdown_done', False)
+    monkeypatch.setattr(DOWNLOAD_EXECUTOR, 'shutdown', lambda *a, **k: None)
+    monkeypatch.setattr(app_state, 'release_thread_pools', lambda: None)
 
     class _Closable:
         def __init__(self):
@@ -302,7 +321,7 @@ def test_shutdown_resources_closes_ws_and_cancels_tasks(monkeypatch):
             self.closed = code
 
     ws = _Closable()
-    api.state.connections._clients = {'c': ws}
+    app_state.state.connections._clients = {'c': ws}
 
     started = asyncio.Event()
     cancelled = asyncio.Event()
@@ -316,18 +335,18 @@ def test_shutdown_resources_closes_ws_and_cancels_tasks(monkeypatch):
             raise
 
     async def _run():
-        task = api.spawn_task(_hang(), name='test-hang')
+        task = app_state.spawn_task(_hang(), name='test-hang')
         await started.wait()
-        await api.shutdown_resources()
+        await app_state.shutdown_resources()
         assert ws.closed == 1012
-        assert api.state.connections._clients == {}
+        assert app_state.state.connections._clients == {}
         assert task.cancelled() or task.done()
         assert cancelled.is_set()
         # Second call is a no-op.
-        await api.shutdown_resources()
+        await app_state.shutdown_resources()
 
     asyncio.run(_run())
-    monkeypatch.setattr(api, '_shutdown_done', False)
+    monkeypatch.setattr(app_state, '_shutdown_done', False)
 
 
 def test_skip_threadpool_join_clears_threading_atexits():
@@ -335,7 +354,7 @@ def test_skip_threadpool_join_clears_threading_atexits():
     original = list(threading._threading_atexits)
     threading._threading_atexits.append(sentinel)
     try:
-        api._skip_threadpool_join()
+        app_state._skip_threadpool_join()
         assert sentinel not in threading._threading_atexits
     finally:
         threading._threading_atexits[:] = original

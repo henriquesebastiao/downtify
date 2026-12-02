@@ -13,8 +13,8 @@ import sqlite3
 
 import pytest
 
-from downtify.monitor import PlaylistMonitorDB
-from downtify.sqlite_utils import connect_sqlite
+from downtify.core.db.sqlite_utils import connect_sqlite
+from downtify.monitor.core import PlaylistMonitorDB
 
 
 def test_with_block_commits_then_closes(tmp_path):

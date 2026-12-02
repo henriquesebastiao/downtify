@@ -11,10 +11,10 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify import trash_worker
-from downtify.db import runtime
-from downtify.db.core import Database
-from downtify.users import UserStore
+from downtify.auth.users import UserStore
+from downtify.core.db import runtime
+from downtify.core.db.core import Database
+from downtify.library import trash_worker
 
 _TEST_URL_ENV = 'TEST_DATABASE_URL'
 _PASSWORD = 'a long enough test password'

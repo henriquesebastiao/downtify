@@ -1,5 +1,5 @@
 """Doctor: broken songs (empty or unreadable files) and leftovers of
-unfinished downloads (downtify/broken_songs.py, doctor_routes /broken)."""
+unfinished downloads (downtify/doctor/broken_songs.py, doctor_routes /broken)."""
 
 from __future__ import annotations
 
@@ -13,8 +13,11 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, broken_songs, deezer, doctor_routes
-from downtify.downloader import Downloader, embed_metadata
+from downtify.doctor import broken_songs
+from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.metadata import deezer
+from downtify.services import state as app_state
+from downtify.web.routes import doctor as doctor_routes
 
 _needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'
@@ -209,8 +212,8 @@ class _Index:
 @pytest.fixture
 def library(tmp_path, monkeypatch):
     loader = Downloader(download_dir=tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', loader)
-    monkeypatch.setattr(api.state, 'track_index', _Index())
+    monkeypatch.setattr(app_state.state, 'downloader', loader)
+    monkeypatch.setattr(app_state.state, 'track_index', _Index())
     monkeypatch.setattr(doctor_routes, '_state', {})
     monkeypatch.setattr(doctor_routes, '_stale', set())
     # Offline: Deezer knows no song unless a test says so.
@@ -316,7 +319,7 @@ def test_the_spotify_record_is_the_song_downloaded(
 ):
     _file(tmp_path / 'Old name.mp3', b'junk')
     monkeypatch.setattr(
-        api.state, 'track_index', _Index({'Old name.mp3': 'b' * 22})
+        app_state.state, 'track_index', _Index({'Old name.mp3': 'b' * 22})
     )
     monkeypatch.setattr(
         doctor_routes.spotify,

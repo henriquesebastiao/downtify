@@ -202,7 +202,7 @@ function finderAlbum(albumId) {
 
 // ── Similar tracks (YouTube Music) ───────────────────────────────
 // Tracks similar to one track, by artist + title - see
-// downtify/providers.py. Needs no key.
+// downtify/sources/providers.py. Needs no key.
 function getSimilarTracks(artist, track, limit = 20) {
   return API.get('/api/similar/tracks', { params: { artist, track, limit } })
 }
@@ -407,7 +407,7 @@ function getLibraryArtists() {
   return API.get('/api/library/artists')
 }
 
-// What admins hid from users (downtify/library_visibility.py).
+// What admins hid from users (downtify/library/visibility.py).
 function getLibraryVisibility() {
   return API.get('/api/library/visibility')
 }
@@ -498,7 +498,7 @@ function prepareLibraryArchive(files) {
   return API.post('/api/library/archive', { files })
 }
 
-// ── Notifications (Settings; downtify/notification_routes.py) ───────
+// ── Notifications (Settings; downtify/web/routes/notifications.py) ───────
 function getNotifications() {
   return API.get('/api/notifications')
 }
@@ -515,7 +515,7 @@ function testNotification(channel, settings) {
   )
 }
 
-// ── Backups (Settings > Server; downtify/backup_routes.py) ──────────
+// ── Backups (Settings > Server; downtify/web/routes/backups.py) ──────────
 function getBackups() {
   return API.get('/api/backups')
 }
@@ -678,7 +678,7 @@ function detachLibraryPlaylist(name) {
 }
 
 // What the playlist page filters by: who fetched each song and which ones
-// Navidrome hasn't matched - see downtify/file_providers.py.
+// Navidrome hasn't matched - see downtify/downloads/file_providers.py.
 function getPlaylistDetails(name) {
   return API.get('/api/library/playlists/details', { params: { name } })
 }
@@ -806,7 +806,7 @@ function getUserStats() {
   return API.get('/api/users/stats')
 }
 
-// ── Storage quotas (downtify/storage_quota_routes.py) ────────────────
+// ── Storage quotas (downtify/web/routes/storage_quota.py) ────────────────
 function getMyStorage() {
   return API.get('/api/me/storage')
 }
@@ -880,7 +880,7 @@ function renameServer(name) {
   return API.patch('/api/server', { name })
 }
 
-// ── Low-bitrate report (downtify/low_bitrate_routes.py) ───────────
+// ── Low-bitrate report (downtify/web/routes/low_bitrate.py) ───────────
 function lowBitrateReport(threshold) {
   return API.get('/api/library/low-bitrate', { params: { threshold } })
 }
@@ -961,13 +961,13 @@ function findPreview({ artist, title, duration }) {
 }
 
 // Where to buy a song (`title`), an album or an artist's music, in the
-// `country` store - see downtify/buy_links.py.
+// `country` store - see downtify/discovery/buy_links.py.
 function getBuyLinks({ artist, title = '', album = '', country = '' }) {
   return API.get('/api/buy', { params: { artist, title, album, country } })
 }
 
 // Albums and playlists in two answers: Deezer's first (quick), then what
-// Spotify adds, matched to Deezer - see downtify/discover.py.
+// Spotify adds, matched to Deezer - see downtify/discovery/discover.py.
 function getDiscoverDeezerCollections(payload) {
   return API.post('/api/discover/collections/deezer', payload)
 }
@@ -1222,12 +1222,12 @@ function doctorNavidromeRepair(payload) {
   return API.post('/api/doctor/navidrome/repair', payload)
 }
 
-// A key for Aurral's Downtify plugin (downtify/aurral_routes.py).
+// A key for Aurral's Downtify plugin (downtify/web/routes/aurral.py).
 function aurralKey() {
   return API.post('/api/aurral/key')
 }
 
-// The Spotify companion (downtify/spotify_companion_routes.py).
+// The Spotify companion (downtify/web/routes/spotify_companion.py).
 function companionStatus() {
   return API.get('/api/companion')
 }
@@ -1250,7 +1250,7 @@ function companionExtension() {
   return API.post('/api/companion/extension', null, { responseType: 'blob' })
 }
 
-// The Doctor's AI helper (downtify/doctor_ai_routes.py).
+// The Doctor's AI helper (downtify/web/routes/doctor_ai.py).
 function doctorAiStatus() {
   return API.get('/api/doctor/ai')
 }

@@ -4,8 +4,14 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
-from downtify import artist_catalogue, monitor, wanted_routes
-from downtify.artist_catalogue import catalogue_view, release_day, upcoming
+from downtify.monitor import artist_catalogue
+from downtify.monitor import core as monitor
+from downtify.monitor.artist_catalogue import (
+    catalogue_view,
+    release_day,
+    upcoming,
+)
+from downtify.web.routes import wanted as wanted_routes
 from tests.test_artist_wanted import (  # noqa: F401  # db: the fixture
     _artist,
     _library,

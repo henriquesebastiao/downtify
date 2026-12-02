@@ -1,6 +1,6 @@
 """Waiting as long as Spotify asks when it says "too many requests"
-(downtify/spotify_throttle.py), and watches read meanwhile being read
-again instead of waiting their whole interval (downtify/monitor.py)."""
+(downtify/metadata/spotify_throttle.py), and watches read meanwhile being read
+again instead of waiting their whole interval (downtify/monitor/core.py)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,12 @@ from email.utils import format_datetime
 import httpx
 import pytest
 
-from downtify import monitor, spotify, spotify_throttle
-from downtify.spotify_throttle import SpotifyRateLimited, retry_after_seconds
+from downtify.metadata import spotify, spotify_throttle
+from downtify.metadata.spotify_throttle import (
+    SpotifyRateLimited,
+    retry_after_seconds,
+)
+from downtify.monitor import core as monitor
 
 
 class _Clock:

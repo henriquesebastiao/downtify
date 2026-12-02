@@ -11,13 +11,14 @@ from mutagen.flac import FLAC
 from mutagen.id3 import ID3, SYLT, USLT
 from starlette.testclient import TestClient
 
-import main
-from downtify import api
-from downtify.lyrics import (
+from downtify.core import paths as core_paths
+from downtify.services import state as app_state
+from downtify.tagging.lyrics import (
     read_track_lyrics,
     shift_lrc,
     shift_track_lyrics,
 )
+from downtify.web import app as web_app
 
 _LRC = (
     '[ti:Harbor Lights]\n'
@@ -184,9 +185,9 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     data = tmp_path / 'data'
     downloads.mkdir()
     data.mkdir()
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', data)
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -197,8 +198,10 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         'metadata_cache',
         'track_index',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name, None))
-    app = TestClient(main.build_app(), base_url='http://testserver')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name, None)
+        )
+    app = TestClient(web_app.build_app(), base_url='http://testserver')
     app.downloads = downloads
     return app
 

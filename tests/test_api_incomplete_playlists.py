@@ -8,18 +8,21 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
+from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import Principal
-from downtify.library_songs import LibrarySongs
-from downtify.playlist_batches import (
+from downtify.auth.core import Principal
+from downtify.library.songs import LibrarySongs
+from downtify.library.track_index import TrackIndex
+from downtify.playlists.batches import (
     PlaylistBatchStore,
     split_tracks_by_library,
 )
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.playlist_spotify_cache import PlaylistSpotifyCache
-from downtify.track_index import TrackIndex
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.spotify_cache import PlaylistSpotifyCache
+from downtify.services import batches as batch_jobs
+from downtify.services import state as app_state
+from downtify.web.routes import playlists as playlists_routes
 
 
 def _admin_request() -> Request:
@@ -63,26 +66,26 @@ def test_build_incomplete_playlist_reports_marks_complete(
         {'song_id': '4uLU6hMCjMI75M1A2tKUQC', 'name': 'Song'},
     ]
 
-    api.state.playlist_batch_store = store
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks',
+            'downtify.metadata.spotify.playlist_info_and_tracks',
             return_value=('Test List', spotify_tracks),
         ):
-            reports = api._build_incomplete_playlist_reports(
+            reports = batch_jobs.build_incomplete_playlist_reports(
                 include_tracks=True,
             )
         assert reports == []
         assert store.list_open_batches() == []
     finally:
-        api.state.playlist_batch_store = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_build_incomplete_playlist_reports_summary_skips_spotify(
@@ -116,17 +119,17 @@ def test_build_incomplete_playlist_reports_summary_skips_spotify(
     downloader.download_dir = str(download_dir)
     downloader.organize_by_artist = False
 
-    api.state.playlist_batch_store = store
-    api.state.playlist_spotify_cache = cache
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.playlist_spotify_cache = cache
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks',
+            'downtify.metadata.spotify.playlist_info_and_tracks',
         ) as mock_fetch:
-            reports = api._build_incomplete_playlist_reports()
+            reports = batch_jobs.build_incomplete_playlist_reports()
             mock_fetch.assert_not_called()
         assert len(reports) == 1
         row = reports[0]
@@ -137,11 +140,11 @@ def test_build_incomplete_playlist_reports_summary_skips_spotify(
         assert row['status'] == 'incomplete'
         assert row['source'] == 'cache'
     finally:
-        api.state.playlist_batch_store = None
-        api.state.playlist_spotify_cache = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.playlist_spotify_cache = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_report_for_spotify_playlist_includes_missing_tracks(
@@ -170,17 +173,17 @@ def test_report_for_spotify_playlist_includes_missing_tracks(
         {'song_id': '1x00000000000000000000', 'name': 'Need'},
     ]
 
-    api.state.playlist_batch_store = store
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks',
+            'downtify.metadata.spotify.playlist_info_and_tracks',
             return_value=('Test List', spotify_tracks),
         ):
-            row = api._report_for_spotify_playlist(
+            row = batch_jobs.report_for_spotify_playlist(
                 'playlist12345678901234567890',
                 mode='spotify',
             )
@@ -189,10 +192,10 @@ def test_report_for_spotify_playlist_includes_missing_tracks(
         assert row['missing_count'] == 2
         assert len(row['missing_tracks']) == 2
     finally:
-        api.state.playlist_batch_store = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_report_for_spotify_playlist_counts_only(
@@ -221,17 +224,17 @@ def test_report_for_spotify_playlist_counts_only(
         {'song_id': '1x00000000000000000000', 'name': 'Need'},
     ]
 
-    api.state.playlist_batch_store = store
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks',
+            'downtify.metadata.spotify.playlist_info_and_tracks',
             return_value=('Test List', spotify_tracks),
         ):
-            row = api._report_for_spotify_playlist(
+            row = batch_jobs.report_for_spotify_playlist(
                 'playlist12345678901234567890',
                 mode='spotify',
                 include_missing_tracks=False,
@@ -241,10 +244,10 @@ def test_report_for_spotify_playlist_counts_only(
         assert row['missing_tracks'] == []
         assert row['source'] == 'spotify'
     finally:
-        api.state.playlist_batch_store = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_build_playlist_batch_reports_from_catalog_only(
@@ -266,19 +269,19 @@ def test_build_playlist_batch_reports_from_catalog_only(
     downloader.download_dir = str(download_dir)
     downloader.organize_by_artist = False
 
-    api.state.playlist_batch_store = PlaylistBatchStore(db)
-    api.state.playlist_catalog = catalog
-    api.state.playlist_spotify_cache = PlaylistSpotifyCache(db)
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.monitor_db = None
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = PlaylistBatchStore(db)
+    app_state.state.playlist_catalog = catalog
+    app_state.state.playlist_spotify_cache = PlaylistSpotifyCache(db)
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.monitor_db = None
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks',
+            'downtify.metadata.spotify.playlist_info_and_tracks',
         ) as mock_fetch:
-            rows = api._build_playlist_batch_reports()
+            rows = batch_jobs.build_playlist_batch_reports()
             mock_fetch.assert_not_called()
         assert len(rows) == 1
         assert rows[0]['spotify_playlist_id'] == 'catalogonly123456789012345'
@@ -286,12 +289,12 @@ def test_build_playlist_batch_reports_from_catalog_only(
         assert rows[0]['source'] == 'pending'
         assert rows[0]['status'] == 'pending'
     finally:
-        api.state.playlist_batch_store = None
-        api.state.playlist_catalog = None
-        api.state.playlist_spotify_cache = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.playlist_catalog = None
+        app_state.state.playlist_spotify_cache = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_build_playlist_batch_reports_includes_complete(
@@ -327,18 +330,18 @@ def test_build_playlist_batch_reports_includes_complete(
     downloader.download_dir = str(download_dir)
     downloader.organize_by_artist = False
 
-    api.state.playlist_batch_store = store
-    api.state.playlist_spotify_cache = cache
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.playlist_spotify_cache = cache
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks',
+            'downtify.metadata.spotify.playlist_info_and_tracks',
         ) as mock_fetch:
-            all_rows = api._build_playlist_batch_reports()
-            open_rows = api._build_incomplete_playlist_reports()
+            all_rows = batch_jobs.build_playlist_batch_reports()
+            open_rows = batch_jobs.build_incomplete_playlist_reports()
             mock_fetch.assert_not_called()
         assert len(all_rows) == 1
         assert all_rows[0]['status'] == 'complete'
@@ -346,11 +349,11 @@ def test_build_playlist_batch_reports_includes_complete(
         assert all_rows[0]['source'] == 'cache'
         assert open_rows == []
     finally:
-        api.state.playlist_batch_store = None
-        api.state.playlist_spotify_cache = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.playlist_spotify_cache = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_playlist_batch_summary_complete_from_catalog_counts(
@@ -392,18 +395,18 @@ def test_playlist_batch_summary_complete_from_catalog_counts(
     downloader.download_dir = str(download_dir)
     downloader.organize_by_artist = False
 
-    api.state.playlist_batch_store = store
-    api.state.playlist_catalog = catalog
-    api.state.playlist_spotify_cache = cache
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.playlist_catalog = catalog
+    app_state.state.playlist_spotify_cache = cache
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.download_jobs = {}
 
     try:
         with patch(
-            'downtify.api.spotify.playlist_info_and_tracks'
+            'downtify.metadata.spotify.playlist_info_and_tracks'
         ) as mock_fetch:
-            row = api._playlist_batch_summary(
+            row = batch_jobs._playlist_batch_summary(
                 sid,
                 'Full List',
                 f'https://open.spotify.com/playlist/{sid}',
@@ -417,12 +420,12 @@ def test_playlist_batch_summary_complete_from_catalog_counts(
         assert row['source'] == 'cache'
         assert store.get_batch(batch_id)['status'] == 'complete'
     finally:
-        api.state.playlist_batch_store = None
-        api.state.playlist_catalog = None
-        api.state.playlist_spotify_cache = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.playlist_catalog = None
+        app_state.state.playlist_spotify_cache = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_split_tracks_by_library_uses_playlist_catalog(
@@ -454,9 +457,9 @@ def test_split_tracks_by_library_uses_playlist_catalog(
     downloader.download_dir = str(download_dir)
     downloader.organize_by_artist = False
 
-    api.state.playlist_catalog = catalog
+    app_state.state.playlist_catalog = catalog
     try:
-        catalog_filenames = api._catalog_filenames_for_playlist(
+        catalog_filenames = batch_jobs._catalog_filenames_for_playlist(
             'House Classics',
             sid,
         )
@@ -470,7 +473,7 @@ def test_split_tracks_by_library_uses_playlist_catalog(
         assert downloaded == 1
         assert missing == []
     finally:
-        api.state.playlist_catalog = None
+        app_state.state.playlist_catalog = None
 
 
 def test_delete_playlist_batch_endpoint(tmp_path: Path) -> None:
@@ -507,19 +510,19 @@ def test_delete_playlist_batch_endpoint(tmp_path: Path) -> None:
     downloader.download_dir = str(download_dir)
     downloader.organize_by_artist = False
 
-    api.state.playlist_batch_store = store
-    api.state.playlist_catalog = catalog
-    api.state.playlist_spotify_cache = cache
-    api.state.track_index = index
-    api.state.downloader = downloader
-    api.state.settings = {'organize_by_artist': False}
-    api.state.monitor_db = None
-    api.state.download_jobs = {}
+    app_state.state.playlist_batch_store = store
+    app_state.state.playlist_catalog = catalog
+    app_state.state.playlist_spotify_cache = cache
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
+    app_state.state.settings = {'organize_by_artist': False}
+    app_state.state.monitor_db = None
+    app_state.state.download_jobs = {}
 
     try:
 
         async def _run() -> dict[str, Any]:
-            return await api.delete_playlist_batch_endpoint(
+            return await playlists_routes.delete_playlist_batch_endpoint(
                 _admin_request(), sid
             )
 
@@ -531,12 +534,12 @@ def test_delete_playlist_batch_endpoint(tmp_path: Path) -> None:
         assert cache.get(sid) is None
         assert catalog.list_playlist_names() == []
     finally:
-        api.state.playlist_batch_store = None
-        api.state.playlist_catalog = None
-        api.state.playlist_spotify_cache = None
-        api.state.track_index = None
-        api.state.downloader = None
-        api.state.download_jobs.clear()
+        app_state.state.playlist_batch_store = None
+        app_state.state.playlist_catalog = None
+        app_state.state.playlist_spotify_cache = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
 
 
 def test_rebuild_playlist_catalog_from_library_links_all_on_disk(
@@ -586,25 +589,25 @@ def test_rebuild_playlist_catalog_from_library_links_all_on_disk(
     downloader.organize_by_artist = False
     downloader.slskd_settings = {}
 
-    api.state.playlist_catalog = catalog
-    api.state.track_index = index
-    api.state.downloader = downloader
+    app_state.state.playlist_catalog = catalog
+    app_state.state.track_index = index
+    app_state.state.downloader = downloader
 
     try:
         with patch(
-            'downtify.api._fetch_playlist_tracks',
+            'downtify.services.playlist_sync._fetch_playlist_tracks',
             return_value=('Albanian Car Songs', tracks_meta),
         ):
-            linked = api._rebuild_playlist_catalog_from_library(
+            linked = batch_jobs.rebuild_playlist_catalog_from_library(
                 'Albanian Car Songs',
                 'pl123',
             )
         assert linked == 3
         assert len(catalog.list_tracks('Albanian Car Songs')) == 3
     finally:
-        api.state.playlist_catalog = None
-        api.state.track_index = None
-        api.state.downloader = None
+        app_state.state.playlist_catalog = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
 
 
 def _held_song_setup(tmp_path: Path):
@@ -676,16 +679,16 @@ def test_rebuild_links_a_song_the_library_holds_under_another_name(
     tmp_path: Path, monkeypatch
 ) -> None:
     catalog, index, downloader, tracks, songs = _held_song_setup(tmp_path)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'track_index', index)
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    monkeypatch.setattr(api, '_library_songs', lambda: songs)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'track_index', index)
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(batch_jobs, 'library_songs', lambda: songs)
 
     with patch(
-        'downtify.api._fetch_playlist_tracks',
+        'downtify.services.playlist_sync._fetch_playlist_tracks',
         return_value=('Road Trip', tracks),
     ):
-        linked = api._rebuild_playlist_catalog_from_library(
+        linked = batch_jobs.rebuild_playlist_catalog_from_library(
             'Road Trip', 'pl550'
         )
 
@@ -699,16 +702,16 @@ def test_rebuild_without_same_songs_leaves_the_held_song_out(
     tmp_path: Path, monkeypatch
 ) -> None:
     catalog, index, downloader, tracks, songs = _held_song_setup(tmp_path)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'track_index', index)
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    monkeypatch.setattr(api, '_library_songs', lambda: songs)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'track_index', index)
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(batch_jobs, 'library_songs', lambda: songs)
 
     with patch(
-        'downtify.api._fetch_playlist_tracks',
+        'downtify.services.playlist_sync._fetch_playlist_tracks',
         return_value=('Road Trip', tracks),
     ):
-        linked = api._rebuild_playlist_catalog_from_library(
+        linked = batch_jobs.rebuild_playlist_catalog_from_library(
             'Road Trip', 'pl550', same_songs=False
         )
 
@@ -720,28 +723,28 @@ def test_link_existing_endpoint_adds_held_songs(
     tmp_path: Path, monkeypatch
 ) -> None:
     catalog, index, downloader, tracks, songs = _held_song_setup(tmp_path)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'track_index', index)
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    monkeypatch.setattr(api.state, 'settings', {'generate_m3u': False})
-    monkeypatch.setattr(api, '_library_songs', lambda: songs)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'track_index', index)
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(app_state.state, 'settings', {'generate_m3u': False})
+    monkeypatch.setattr(batch_jobs, 'library_songs', lambda: songs)
     monkeypatch.setattr(
-        api,
-        '_known_spotify_playlist_sources',
+        batch_jobs,
+        'known_spotify_playlist_sources',
         lambda _scope=None: {'pl550': {'playlist_name': 'Road Trip'}},
     )
     monkeypatch.setattr(
-        api,
-        '_report_for_spotify_playlist',
+        batch_jobs,
+        'report_for_spotify_playlist',
         lambda *a, **k: {'missing_count': 0},
     )
 
     with patch(
-        'downtify.api._fetch_playlist_tracks',
+        'downtify.services.playlist_sync._fetch_playlist_tracks',
         return_value=('Road Trip', tracks),
     ):
         out = asyncio.run(
-            api.link_existing_playlist_tracks_endpoint(
+            playlists_routes.link_existing_playlist_tracks_endpoint(
                 _admin_request(), 'pl550'
             )
         )
@@ -757,14 +760,14 @@ def test_link_existing_endpoint_adds_held_songs(
 def test_link_existing_endpoint_404s_for_an_unknown_playlist(
     monkeypatch,
 ) -> None:
-    monkeypatch.setattr(api.state, 'downloader', MagicMock())
-    monkeypatch.setattr(api.state, 'playlist_catalog', MagicMock())
+    monkeypatch.setattr(app_state.state, 'downloader', MagicMock())
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', MagicMock())
     monkeypatch.setattr(
-        api, '_known_spotify_playlist_sources', lambda _scope=None: {}
+        batch_jobs, 'known_spotify_playlist_sources', lambda _scope=None: {}
     )
-    with pytest.raises(api.HTTPException) as exc:
+    with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.link_existing_playlist_tracks_endpoint(
+            playlists_routes.link_existing_playlist_tracks_endpoint(
                 _admin_request(), 'nope'
             )
         )

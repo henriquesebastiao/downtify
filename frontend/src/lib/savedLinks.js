@@ -2,7 +2,7 @@
 // Playlists to stream, a bookmark per account. Pure, so what the link
 // page offers and how the list changes are unit-testable without a
 // browser. The server reads every link again and keeps only the ones it
-// can stream (downtify/saved_links.py).
+// can stream (downtify/playlists/saved_links.py).
 
 /** The services whose playlists and albums can be saved, by name. */
 export const SAVED_LINK_SOURCES = {

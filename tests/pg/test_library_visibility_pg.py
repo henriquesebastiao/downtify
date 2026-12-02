@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.library_visibility import (
+from downtify.library.visibility import (
     KIND_ALBUM,
     KIND_ARTIST,
     KIND_TRACK,

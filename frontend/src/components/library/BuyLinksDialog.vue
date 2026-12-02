@@ -63,7 +63,7 @@
 <script setup>
 // "Support the artist": where to buy the song, album or artist on screen
 // (the iTunes Store item when the store has it, Bandcamp and Qobuz
-// searches, the artist's own website) - see downtify/buy_links.py.
+// searches, the artist's own website) - see downtify/discovery/buy_links.py.
 import { computed, ref, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiBadge from '../ui/UiBadge.vue'

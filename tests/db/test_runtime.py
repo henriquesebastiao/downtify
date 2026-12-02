@@ -7,8 +7,8 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify.db import runtime
-from downtify.db.core import Database
+from downtify.core.db import runtime
+from downtify.core.db.core import Database
 
 _TEST_URL_ENV = 'TEST_DATABASE_URL'
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.track_tag_match import (
+from downtify.tagging.track_tag_match import (
     candidate_adds_mix_variant,
     duration_tolerances_from_settings,
     media_duration_matches_mix_variant,
@@ -50,7 +50,7 @@ def test_verify_downloaded_file_rejects_wrong_tags(
     path = tmp_path / 'wrong.mp3'
     path.write_bytes(b'x')
     monkeypatch.setattr(
-        'downtify.track_tag_match.read_audio_metadata',
+        'downtify.tagging.track_tag_match.read_audio_metadata',
         lambda _p: {
             'title': 'Gold Thangs & Pinky Rangs',
             'artists': ['Ramirez', 'Pouya', 'Shakewell'],
@@ -70,7 +70,7 @@ def test_verify_downloaded_file_accepts_matching_tags(
     path = tmp_path / 'ok.mp3'
     path.write_bytes(b'x')
     monkeypatch.setattr(
-        'downtify.track_tag_match.read_audio_metadata',
+        'downtify.tagging.track_tag_match.read_audio_metadata',
         lambda _p: {
             'title': 'Light',
             'artists': ['Tom Jung'],
@@ -198,7 +198,7 @@ def test_verify_youtube_download_file_uses_probe_not_raw_tags(
     path = tmp_path / 'track.mp3'
     path.write_bytes(b'x')
     monkeypatch.setattr(
-        'downtify.track_tag_match.audio_file_length_seconds',
+        'downtify.tagging.track_tag_match.audio_file_length_seconds',
         lambda _p: 194,
     )
     song = snapshot_spotify_metadata({

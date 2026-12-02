@@ -8,22 +8,22 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify.db.migrations.schema.library_a import DDL
-from downtify.download_log import DownloadLog
-from downtify.download_queue import PendingDownloads
-from downtify.external_playlists import ExternalPlaylistImports
-from downtify.file_providers import FileProviders
-from downtify.hand_replaced import HandReplacedFiles
-from downtify.library_listing_store import LibraryListingStore
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_usage import UsageSnapshots
-from downtify.loudness import LoudnessAnalyzer
-from downtify.navidrome_index import NavidromeIndex
-from downtify.playlist_batches import PlaylistBatchStore
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.playlist_hidden import PlaylistHiddenSongs
-from downtify.playlist_shares import PlaylistShares
-from downtify.track_index import TrackIndex
+from downtify.core.db.migrations.schema.library_a import DDL
+from downtify.downloads.file_providers import FileProviders
+from downtify.downloads.log import DownloadLog
+from downtify.downloads.queue import PendingDownloads
+from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library.listing_store import LibraryListingStore
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.track_index import TrackIndex
+from downtify.library.usage import UsageSnapshots
+from downtify.playlists.batches import PlaylistBatchStore
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.external import ExternalPlaylistImports
+from downtify.playlists.hidden import PlaylistHiddenSongs
+from downtify.playlists.shares import PlaylistShares
+from downtify.tagging.loudness import LoudnessAnalyzer
+from downtify.upgrade.hand_replaced import HandReplacedFiles
 
 TEST_DATABASE_URL = os.environ.get('TEST_DATABASE_URL')
 

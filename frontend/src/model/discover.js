@@ -2,7 +2,7 @@
 //
 // Suggestions are built on the server from the library (sent up, as the
 // Library page groups it), the likes and the listens the player reports
-// here - see downtify/discover.py. Listens are kept on the server, so what
+// here - see downtify/discovery/discover.py. Listens are kept on the server, so what
 // is played on a phone counts on the desktop too.
 import { ref, shallowRef, watch } from 'vue'
 

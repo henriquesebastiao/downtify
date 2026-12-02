@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from downtify import monitor
+from downtify.monitor import core as monitor
 
 
 class _Downloader:

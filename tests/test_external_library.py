@@ -7,10 +7,15 @@ from pathlib import Path
 import pytest
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TPE2, USLT
 
-from downtify import external_library as ext
-from downtify import lyrics as lyrics_mod
-from downtify.cover_cache import CoverArtCache
-from downtify.external_library import (
+from downtify.library import external as ext
+from downtify.library.catalog import (
+    LibraryContext,
+    library_context_from_state,
+    list_library_entries,
+    list_library_paths,
+    resolve_library_file,
+)
+from downtify.library.external import (
     artist_match_key,
     enrich_imported_track,
     extra_dirs_from_settings,
@@ -20,24 +25,19 @@ from downtify.external_library import (
     sanitize_external_folders,
     sync_external_library,
 )
-from downtify.external_sync import ExternalSyncJob, unmap_extra_folder
-from downtify.library_catalog import (
-    LibraryContext,
-    library_context_from_state,
-    list_library_entries,
-    list_library_paths,
-    resolve_library_file,
-)
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_paths import (
+from downtify.library.external_sync import ExternalSyncJob, unmap_extra_folder
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.paths import (
     EXTERNAL_LIBRARY_PREFIX,
     extra_dir_id,
     library_file_root,
     library_stored_path,
 )
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.library_upgrade import _Artwork
-from downtify.lyrics import Lyrics, lrc_sidecar_path, read_track_lyrics
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.tagging import lyrics as lyrics_mod
+from downtify.tagging.cover_cache import CoverArtCache
+from downtify.tagging.lyrics import Lyrics, lrc_sidecar_path, read_track_lyrics
+from downtify.upgrade.runner import _Artwork
 
 
 def _write_mp3(
@@ -328,10 +328,12 @@ def test_sync_log_lists_imported_and_duplicates(tmp_path, monkeypatch):
     )
 
     monkeypatch.setattr(
-        'downtify.lyrics.fetch',
+        'downtify.tagging.lyrics.fetch',
         lambda *_a, **_k: Lyrics(plain='The tide comes in'),
     )
-    monkeypatch.setattr('downtify.itunes.fetch_genre', lambda _song: '')
+    monkeypatch.setattr(
+        'downtify.metadata.itunes.fetch_genre', lambda _song: ''
+    )
 
     ctx = LibraryContext(download_dir=download, extra_dirs=(extra,))
     invalidate_library_paths_cache()
@@ -363,13 +365,15 @@ def test_enrich_embeds_lyrics_like_a_download(tmp_path, monkeypatch):
     _write_mp3(track, title='Harbor Lights', artist='Kenji Aoki')
 
     monkeypatch.setattr(
-        'downtify.lyrics.fetch',
+        'downtify.tagging.lyrics.fetch',
         lambda *_a, **_k: Lyrics(
             plain='The tide comes in',
             synced='[00:01.00]The tide comes in',
         ),
     )
-    monkeypatch.setattr('downtify.itunes.fetch_genre', lambda _song: '')
+    monkeypatch.setattr(
+        'downtify.metadata.itunes.fetch_genre', lambda _song: ''
+    )
 
     ctx = LibraryContext(download_dir=download, extra_dirs=(extra,))
     invalidate_library_paths_cache()
@@ -400,8 +404,10 @@ def test_enrich_skips_lyrics_when_disabled(tmp_path, monkeypatch):
     def _no_fetch(*_a, **_k):
         raise AssertionError('lyrics must not be fetched when disabled')
 
-    monkeypatch.setattr('downtify.lyrics.fetch', _no_fetch)
-    monkeypatch.setattr('downtify.itunes.fetch_genre', lambda _song: '')
+    monkeypatch.setattr('downtify.tagging.lyrics.fetch', _no_fetch)
+    monkeypatch.setattr(
+        'downtify.metadata.itunes.fetch_genre', lambda _song: ''
+    )
 
     ctx = LibraryContext(download_dir=download, extra_dirs=(extra,))
     invalidate_library_paths_cache()
@@ -434,13 +440,15 @@ def test_enrich_writes_sidecar_when_tags_already_have_lyrics(
     tags.save(v2_version=3)
 
     monkeypatch.setattr(
-        'downtify.lyrics.fetch',
+        'downtify.tagging.lyrics.fetch',
         lambda *_a, **_k: Lyrics(
             plain='The tide comes in',
             synced='[00:01.00]The tide comes in',
         ),
     )
-    monkeypatch.setattr('downtify.itunes.fetch_genre', lambda _song: '')
+    monkeypatch.setattr(
+        'downtify.metadata.itunes.fetch_genre', lambda _song: ''
+    )
 
     ctx = LibraryContext(download_dir=download, extra_dirs=(extra,))
     invalidate_library_paths_cache()
@@ -471,13 +479,15 @@ def test_enrich_writes_lrc_to_dedicated_folder(tmp_path, monkeypatch):
     _write_mp3(track, title='Harbor Lights', artist='Kenji Aoki')
 
     monkeypatch.setattr(
-        'downtify.lyrics.fetch',
+        'downtify.tagging.lyrics.fetch',
         lambda *_a, **_k: Lyrics(
             plain='The tide comes in',
             synced='[00:01.00]The tide comes in',
         ),
     )
-    monkeypatch.setattr('downtify.itunes.fetch_genre', lambda _song: '')
+    monkeypatch.setattr(
+        'downtify.metadata.itunes.fetch_genre', lambda _song: ''
+    )
 
     settings = {
         'download_cover_art': False,
@@ -528,8 +538,10 @@ def test_enrich_moves_sidecar_when_location_changes(tmp_path, monkeypatch):
     def _no_fetch(*_a, **_k):
         raise AssertionError('must copy existing sidecar, not fetch')
 
-    monkeypatch.setattr('downtify.lyrics.fetch', _no_fetch)
-    monkeypatch.setattr('downtify.itunes.fetch_genre', lambda _song: '')
+    monkeypatch.setattr('downtify.tagging.lyrics.fetch', _no_fetch)
+    monkeypatch.setattr(
+        'downtify.metadata.itunes.fetch_genre', lambda _song: ''
+    )
 
     settings = {
         'download_cover_art': False,
@@ -579,17 +591,17 @@ def test_enrich_read_only_stores_cover_and_genre_off_the_file(
 
     monkeypatch.setattr(lyrics_mod, 'can_mutate_audio', lambda _path: False)
     monkeypatch.setattr(
-        'downtify.lyrics.fetch',
+        'downtify.tagging.lyrics.fetch',
         lambda *_a, **_k: Lyrics(
             plain='The tide comes in',
             synced='[00:01.00]The tide comes in',
         ),
     )
     monkeypatch.setattr(
-        'downtify.external_library.fetch_genre', lambda _song: 'Pop'
+        'downtify.library.external.fetch_genre', lambda _song: 'Pop'
     )
     monkeypatch.setattr(
-        'downtify.external_library._pick_artwork',
+        'downtify.library.external._pick_artwork',
         lambda *_a, **_k: _Artwork(
             data=b'jpeg-bytes', px=300, source='itunes'
         ),

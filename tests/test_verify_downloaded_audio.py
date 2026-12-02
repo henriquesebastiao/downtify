@@ -19,10 +19,8 @@ from loguru import logger
 from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP
 from yt_dlp.utils import PostProcessingError
 
-from downtify import api
-from downtify import downloader as downloader_mod
-from downtify.api import DEFAULT_SETTINGS
-from downtify.downloader import (
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import (
     Downloader,
     _audio_damaged,
     _damaged_source,
@@ -33,6 +31,9 @@ from downtify.downloader import (
     _progress_seconds,
     _UnreadableFormat,
 )
+from downtify.services import state as app_state
+from downtify.services.settings import DEFAULT_SETTINGS
+from downtify.web.routes import settings as settings_routes
 
 _needs_ffmpeg = pytest.mark.skipif(
     not (shutil.which('ffmpeg') and shutil.which('ffprobe')),
@@ -478,10 +479,12 @@ def _save(
     loader = SimpleNamespace(
         verify_downloaded_audio=True, download_dir=tmp_path
     )
-    monkeypatch.setattr(api.state, 'settings', dict(DEFAULT_SETTINGS))
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setattr(api.state, 'downloader', loader)
-    saved = asyncio.run(api.update_settings_endpoint(_Request(payload)))
+    monkeypatch.setattr(app_state.state, 'settings', dict(DEFAULT_SETTINGS))
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', loader)
+    saved = asyncio.run(
+        settings_routes.update_settings_endpoint(_Request(payload))
+    )
     return saved, loader
 
 

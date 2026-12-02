@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.podcasts import EpisodeInfo, PodcastStore
+from downtify.player.podcasts import EpisodeInfo, PodcastStore
 from tests.db.helpers import query
 
 FEED = 'https://example.com/feed.xml'

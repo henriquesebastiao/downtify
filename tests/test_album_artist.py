@@ -1,4 +1,4 @@
-"""Tests for the album-artist / compilation rule (``downtify/album_artist.py``).
+"""Tests for the album-artist / compilation rule (``downtify/tagging/album_artist.py``).
 
 Aliases only - no real artist names.
 """
@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.album_artist import (
+from downtify.tagging.album_artist import (
     PLAYLIST_ALBUM,
     VARIOUS_ARTISTS,
     album_artist_fields,

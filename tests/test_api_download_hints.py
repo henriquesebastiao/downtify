@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from downtify import api, providers
-from downtify.api import _merge_client_track_hints
+from downtify.services import downloads as download_service
+from downtify.services.downloads import _merge_client_track_hints
+from downtify.sources import providers
 
 
 def test_merge_applies_track_index_and_dates():
@@ -103,7 +104,9 @@ def test_a_retried_watch_song_keeps_its_album(monkeypatch):
         '_monitor_release': 'MPREb_R7OrKkU35LS',
     }
 
-    song = api._song_from_download_request(watch_row['url'], watch_row)
+    song = download_service.song_from_download_request(
+        watch_row['url'], watch_row
+    )
 
     assert song['album_name'] == 'The Lay of Thrym'
     assert song['track_number'] == 1

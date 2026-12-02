@@ -1,4 +1,4 @@
-"""``downtify/storage_forecast.py``: how long until the disk is full, at
+"""``downtify/library/storage_forecast.py``: how long until the disk is full, at
 the library's usual pace, with new watches' first downloads and one busy
 week left out of that pace."""
 
@@ -6,8 +6,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
-from downtify.library_usage import usage_report
-from downtify.storage_forecast import (
+from downtify.library.storage_forecast import (
     STATUS_BACKLOG_TOO_BIG,
     STATUS_NO_DISK,
     STATUS_NOT_GROWING,
@@ -19,6 +18,7 @@ from downtify.storage_forecast import (
     storage_forecast,
     watch_additions,
 )
+from downtify.library.usage import usage_report
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 GB = 1024**3

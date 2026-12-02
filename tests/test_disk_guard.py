@@ -1,4 +1,4 @@
-"""Pausing downloads before the disk is full (downtify/disk_guard.py)."""
+"""Pausing downloads before the disk is full (downtify/downloads/disk_guard.py)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from downtify import api, disk_guard, notifications, slskd_outage
-from downtify.disk_guard import GB, DiskGuard, Low
+from downtify.downloads import disk_guard
+from downtify.downloads.disk_guard import GB, DiskGuard, Low
+from downtify.downloads.queue import queue_pause
+from downtify.integrations import notifications
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.services import usage as usage_service
+from downtify.sources import slskd_outage
 
 LIMIT = 5
 
@@ -93,18 +99,22 @@ def wired(monkeypatch):
     async def set_paused(paused):
         calls.append(paused)
         if paused:
-            api.queue_pause.pause()
+            queue_pause.pause()
         else:
-            api.queue_pause.resume()
+            queue_pause.resume()
         return {}
 
-    monkeypatch.setattr(api, '_set_queue_paused', set_paused)
+    monkeypatch.setattr(download_service, 'set_queue_paused', set_paused)
     monkeypatch.setattr(
         notifications, 'emit', lambda *a: sent.append(a), raising=True
     )
-    monkeypatch.setattr(api.notifications, 'emit', lambda *a: sent.append(a))
-    monkeypatch.setattr(api.state, 'settings', {'min_free_space_gb': LIMIT})
-    monkeypatch.setattr(api, '_disk_guard_paths', lambda: [Path('/x')])
+    monkeypatch.setattr(notifications, 'emit', lambda *a: sent.append(a))
+    monkeypatch.setattr(
+        app_state.state, 'settings', {'min_free_space_gb': LIMIT}
+    )
+    monkeypatch.setattr(
+        usage_service, '_disk_guard_paths', lambda: [Path('/x')]
+    )
     free = {'gb': 50.0}
     monkeypatch.setattr(
         disk_guard,
@@ -112,22 +122,22 @@ def wired(monkeypatch):
         lambda _paths: Low('/downloads', int(free['gb'] * GB)),
     )
     monkeypatch.setattr(slskd_outage.watch, 'paused_by_outage', False)
-    api.queue_pause.resume()
+    queue_pause.resume()
     yield free, calls, sent
-    api.queue_pause.resume()
+    queue_pause.resume()
 
 
 def test_tick_pauses_says_so_and_resumes(wired):
     free, calls, sent = wired
 
-    assert not asyncio.run(api.disk_guard_tick())
+    assert not asyncio.run(usage_service.disk_guard_tick())
     free['gb'] = 2
-    assert asyncio.run(api.disk_guard_tick()) == 'pause'
+    assert asyncio.run(usage_service.disk_guard_tick()) == 'pause'
     assert calls == [True]
     assert sent[-1][0:2] == ('disk_space', 'downloads paused')
     assert '/downloads' in sent[-1][2]
     free['gb'] = 40
-    assert asyncio.run(api.disk_guard_tick()) == 'resume'
+    assert asyncio.run(usage_service.disk_guard_tick()) == 'resume'
     assert calls == [True, False]
     assert sent[-1][1] == 'room again'
     assert 'Downloads resumed' in sent[-1][2]
@@ -136,11 +146,11 @@ def test_tick_pauses_says_so_and_resumes(wired):
 def test_resume_leaves_an_slskd_pause_in_place(wired, monkeypatch):
     free, calls, sent = wired
     free['gb'] = 2
-    asyncio.run(api.disk_guard_tick())
+    asyncio.run(usage_service.disk_guard_tick())
     monkeypatch.setattr(slskd_outage.watch, 'paused_by_outage', True)
     free['gb'] = 40
 
-    assert asyncio.run(api.disk_guard_tick()) == 'resume'
+    assert asyncio.run(usage_service.disk_guard_tick()) == 'resume'
     assert calls == [True]
     assert 'wait for slskd' in sent[-1][2]
 

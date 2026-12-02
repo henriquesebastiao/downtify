@@ -10,12 +10,13 @@ from threading import Barrier
 import pytest
 from mutagen.id3 import APIC, ID3, TIT2, TPE1
 
-from downtify import manual_playlists
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths import library_stored_path
-from downtify.likes import LIKED_PLAYLIST_NAME
-from downtify.m3u import MANUAL_M3U_MARKER, is_manual_m3u, write_m3u
-from downtify.manual_playlists import (
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths import library_stored_path
+from downtify.playlists import manual as manual_playlists
+from downtify.playlists.likes import LIKED_PLAYLIST_NAME
+from downtify.playlists.listing import list_library_playlists
+from downtify.playlists.m3u import MANUAL_M3U_MARKER, is_manual_m3u, write_m3u
+from downtify.playlists.manual import (
     ManualPlaylistError,
     copy_playlist,
     create_manual_playlist,
@@ -26,8 +27,7 @@ from downtify.manual_playlists import (
     rename_manual_playlist,
     reorder_manual_playlist,
 )
-from downtify.playlist_listing import list_library_playlists
-from downtify.playlist_mosaic import (
+from downtify.playlists.mosaic import (
     _filter_complex,
     has_explicit_cover,
     keep_explicit_cover,

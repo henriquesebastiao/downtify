@@ -10,12 +10,12 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from downtify.activity import ActivityLog
-from downtify.auth import AuthStore
-from downtify.db.migrations.schema import activity, auth, doctor
-from downtify.doctor_audio import AudioHashCache
-from downtify.duplicate_merge import KeptApart
-from downtify.traffic import TrafficCounters
+from downtify.auth.activity import ActivityLog
+from downtify.auth.core import AuthStore
+from downtify.auth.traffic import TrafficCounters
+from downtify.core.db.migrations.schema import activity, auth, doctor
+from downtify.doctor.audio import AudioHashCache
+from downtify.doctor.duplicate_merge import KeptApart
 
 requires_pg = pytest.mark.skipif(
     not os.environ.get('TEST_DATABASE_URL'),

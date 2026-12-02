@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from downtify import library_name_index
-from downtify.downloader import Downloader
+from downtify.downloads.downloader import Downloader
+from downtify.library import name_index as library_name_index
 
 
 @pytest.fixture

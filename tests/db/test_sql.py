@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.db.sql import to_pyformat
+from downtify.core.db.sql import to_pyformat
 
 
 def test_plain_placeholder() -> None:

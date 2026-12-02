@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from downtify import doctor_audio
-from downtify.db.config import Dialect
-from downtify.doctor_audio import AudioHashCache
+from downtify.core.db.config import Dialect
+from downtify.doctor import audio as doctor_audio
+from downtify.doctor.audio import AudioHashCache
 from tests.db.helpers import query
 
 DIGEST_A = 'a' * 32

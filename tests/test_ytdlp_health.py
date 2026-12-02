@@ -1,11 +1,12 @@
-"""Noticing YouTube downloads that keep failing (downtify/ytdlp_health.py)."""
+"""Noticing YouTube downloads that keep failing (downtify/sources/ytdlp/health.py)."""
 
 from __future__ import annotations
 
 from types import SimpleNamespace
 
-from downtify import notifications, ytdlp_health
-from downtify.ytdlp_health import BROKEN_AFTER, YoutubeHealth, classify
+from downtify.integrations import notifications
+from downtify.sources.ytdlp import health as ytdlp_health
+from downtify.sources.ytdlp.health import BROKEN_AFTER, YoutubeHealth, classify
 
 NSIG = (
     'ERROR: [youtube] abc: nsig extraction failed: Some formats may be missing'

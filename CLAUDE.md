@@ -6,7 +6,7 @@ Guidance for Claude Code when working in this repository. Read before editing.
 
 Self-hosted Spotify downloader. Resolves track/album/playlist metadata from the public `open.spotify.com/embed` endpoints (no Spotify Premium / Web API key needed), then pulls audio from YouTube via `yt-dlp`, transcodes with `ffmpeg`, and embeds cover art + ID3/Vorbis/MP4 metadata via `mutagen`. Ships a FastAPI backend + Vue 3 SPA, distributed as a Docker image.
 
-Entry point: `main.py` (CLI flag `web` boots the FastAPI app on `DOWNTIFY_PORT`, default `8000`).
+Entry point: `main.py` → `downtify/cli.py` (CLI flag `web` boots the FastAPI app from `downtify/web/app.py` on `DOWNTIFY_PORT`, default `8000`).
 
 ## Stack
 
@@ -20,22 +20,32 @@ Entry point: `main.py` (CLI flag `web` boots the FastAPI app on `DOWNTIFY_PORT`,
 ## Layout
 
 ```
-main.py                # FastAPI boot, logging, static SPA serving, cover extraction, CLI args
+main.py                # Thin launcher: `from downtify.cli import run`
 downtify/
-  api.py               # FastAPI router (endpoints listed in its module docstring)
-  downloader.py        # yt-dlp wrapper, file naming, sanitization
-  spotify.py           # open.spotify.com/embed scraping + anonymous-token playlist pagination
-  providers.py         # YouTube/yt-music search + match scoring
-  lyrics.py            # lrclib lookup, USLT/©lyr/Vorbis embedding, .lrc sidecar
-  m3u.py               # M3U/M3U8 playlist generation
-  monitor.py           # Playlist watcher (sqlite-backed), incremental sync
-  library_visibility.py # What admins hide from non-admin users (songs/albums/artists)
-  telemetry.py         # Optional anonymous metrics
+  cli.py               # Command line (web | auth-reset | db-migrate), uvicorn server, restart loop
+  core/                # Infrastructure: db/ (SQLite + PostgreSQL, migrations), paths (env dirs), log, proxy, telemetry, backups, port/identity
+  auth/                # Sign-in, sessions, pairing, users, OIDC, activity log, traffic, storage quotas
+  metadata/            # Spotify (embed + anonymous token), Deezer, iTunes, Apple Music, MusicBrainz, ISRC, AcoustID
+  sources/             # Audio sources: providers (YouTube/yt-music/SoundCloud search + scoring), slskd, Deemix, ytdlp/ (boot, cookies, health, self-update)
+  downloads/           # Downloader (yt-dlp wrapper), queue, policy, naming, disk guard, provenance, download log
+  tagging/             # Tags, cover art, lyrics (+ cache), ReplayGain, loudness, explicit mark
+  library/             # Catalog/listings, paths + caches, visibility, owners, sync feed, trash, usage, delete, external folders
+  playlists/           # M3U, manual playlists, batches, catalog, shares, hidden songs, likes, saved links
+  monitor/             # Playlist Monitor (core.py: watcher + PlaylistMonitorDB), artist watches, watch stats/history
+  discovery/           # Discover, artist profiles/photos, buy links
+  player/              # Streaming, transcoding, podcasts
+  upgrade/             # Library upgrade (runner.py), audio replacement, low bitrate, format conversion, Deemix upgrade
+  doctor/              # The Doctor (core.py) and its AI helper
+  integrations/        # Navidrome, Aurral, Discord, notifications, Spotify companion (+ browser extension)
+  services/            # Application services: runtime state (state.py), settings, access/ownership, downloads, batches, usage...
+  web/                 # HTTP layer only: app.py (build_app), routers.py, routes/ (one router per area), deps, static, etag
 frontend/              # Vue SPA (built into frontend/dist, served by FastAPI)
 docs/                  # Documentation: Markdown pages + VitePress site (docs/.vitepress)
 tests/                 # pytest suite (Python) + Vitest under frontend/ and docs/.vitepress/tests
 docker/                # Compose volumes (downloads/, data/, slskd/)
 ```
+
+Dependencies point one way: `web` → `services` → domain packages → `core` (which imports nothing else from `downtify`). A route only parses the request, calls a service or domain function and shapes the answer; rules live below `web/`. Domain packages may use each other but never `services` or `web` — known exceptions are the Doctor's AI helper (`doctor/ai*.py`, calls Doctor routes as tools), `integrations/aurral.py` (reads `services.settings`) and services that act for a request (read the principal through `web.deps`). Read the env dirs as `paths.DOWNLOAD_DIR` (module attribute, so tests can monkeypatch them). The full guide is in `CONTRIBUTING.md` → *Code organization*; keep the two in sync.
 
 ## Development workflow
 
@@ -56,10 +66,10 @@ Version bump: `make version 2.7.1` — runs `version.sh`, rebuilds the frontend,
 
 ## Coding standards
 
-- Ruff is the single source of truth. `line-length = 79`, single quotes, `preview = true`, rules `I, F, E, W, PL, PT`. Per-file ignores already exist for `main.py`, `downloader.py`, `downtify/*.py`, and `tests/*.py` — **don't widen them**, fix the code instead.
+- Ruff is the single source of truth. `line-length = 79`, single quotes, `preview = true`, rules `I, F, E, W, PL, PT`. Per-file ignores already exist for `downloader.py`, `downtify/*.py` (which matches every module under `downtify/`), and `tests/*.py` — **don't widen them**, fix the code instead.
 - Type hints required on public functions and any new code. Use `from __future__ import annotations` (existing convention).
-- Logging: use `loguru` (`from loguru import logger`). Stdlib `logging` is intercepted in `main.py:_InterceptHandler` — do not reconfigure it.
-- Keep the existing API surface stable. The Vue frontend depends on the exact endpoint shapes documented in `downtify/api.py`'s module docstring. Add new endpoints rather than renaming.
+- Logging: use `loguru` (`from loguru import logger`). Stdlib `logging` is intercepted in `downtify/core/log.py:InterceptHandler` — do not reconfigure it.
+- Keep the existing API surface stable. The Vue frontend depends on the exact endpoint shapes documented in the `downtify/web/routes/__init__.py` package docstring. Add new endpoints rather than renaming.
 - No new top-level dependencies without a clear need — `yt-dlp`, `mutagen`, `ytmusicapi`, `fastapi`, `loguru` cover the vast majority of cases.
 
 ## Motion, skeletons and lazy loading (web UI)
@@ -78,20 +88,20 @@ Every screen of the SPA follows one motion system: `frontend/src/styles/motion.c
 
 ## Domain gotchas (do not rediscover these)
 
-- **Spotify embed schema**: playlist tracks expose `subtitle` (joined artist string), **not** an `artists` list, and have **no per-track cover** — fall back to the playlist cover. See `downtify/spotify.py`.
+- **Spotify embed schema**: playlist tracks expose `subtitle` (joined artist string), **not** an `artists` list, and have **no per-track cover** — fall back to the playlist cover. See `downtify/metadata/spotify.py`.
 - **Playlist size cap**: the embed endpoint caps at ~50–100 tracks. Full playlists require the anonymous token + `api.spotify.com` pagination path already implemented in `spotify.py`. Don't replace it with the embed-only path.
 - **yt-dlp anti-bot**: defaults use `player_client=tv,mweb` plus cookies / IPv4 env knobs. If YouTube returns "Sign in to confirm" errors, tune these in `downloader.py` rather than switching extractors.
-- **Lyrics**: `lrclib` and `netease` are wired end-to-end and tried in the user's order (`lyrics_providers`), with per-song misses cached in `downtify/lyrics_cache.py`. `genius` / `musixmatch` / `azlyrics` are accepted in saved settings but never fetch anything (AZLyrics forbids third-party use, Musixmatch needs credentials, Genius' robots.txt disallows its search endpoint) — do not claim they work in docs.
-- **Shared library / hiding**: every account sees every downloaded song; `track_owners` (who downloaded it) now only decides who may delete — never what is listed. Admins hide songs/albums/artists from non-admins with rules in `downtify/library_visibility.py` (a blacklist: nothing hidden = no work per request). `api.allowed_entry_keys` returns `None` for admins and while nothing is hidden, otherwise the content keys *not* hidden; every consumer (`/tracks`, `/list`, album/artist indexes, summary, mobile sync, archive) goes through it, so new listing endpoints must too. Rules match like the Library groups (artist = `album_artist_of`, album = artist + title, casefolded; track = content key *and* path) and follow a rewritten or deleted file via `api.rekey_file_owners` / `drop_file_owners` — call them from any new flow that rewrites or removes a file. Hiding/showing must `library_sync.touch` the rows whose visibility flipped (the apps learn from the feed). It is a listing control, not access control: `/downloads` and streaming by path are not gated. With **Each user has their own library** on (`per_user_library`), `allowed_entry_keys` and `entries_for_request` also narrow a non-admin to `own_entry_test`: files they own in `track_owners` plus the files of playlists they may open (so a shared playlist keeps its songs).
-- **Library upgrade**: `downtify/library_upgrade.py` scans the library and repairs artwork / lyrics / tags in place. It rewrites a verified working copy (`<name>.downtify-upgrade.<ext>`, skipped by the library scan via `library_catalog.UPGRADE_STAGING_MARKER`) and keeps the original mtime. Audio is deliberately never replaced by an upgrade — replacing it is `downtify/audio_replace.py` (the admin picks the version by hand; same path, same format, tags copied over). Don't add automatic replacement without the match-confidence and playlist-rename work the issue describes. Cover sizes come from `downtify/image_size.py` (header parsing, no Pillow) and are cached per file in `library_metadata_cache` (`cover_px`; bump `META_VERSION` when tag-derived columns change, and add the column to **both** the `CREATE TABLE` and `_ADDED_COLUMNS`).
-- **Explicit mark**: songs carry `explicit` (Spotify, YouTube Music and Deezer rows all set it); `embed_metadata` writes it as `ITUNESADVISORY=1` (ID3 TXXX / Vorbis) or the MP4 `rtng` atom (`downtify/content_advisory.py`) and `library_metadata.read_explicit` reads it back into the cached `explicit` column. It is only ever **added** — a song that doesn't say never clears an existing mark, which is what keeps the library upgrade and retagging from erasing it — and it describes the audio actually downloaded, so only trust a YouTube Music hit's `isExplicit` when it is the downloaded video. Sync rows carry `explicit` only when true.
-- **Tag embedding**: cover art and lyrics must round-trip across MP3 (ID3 APIC/USLT), FLAC (Picture/Vorbis), M4A (`covr`/`©lyr`), Opus/Vorbis. The cover-extraction code in `main.py:_extract_cover` is the canonical reader — mirror its container handling when adding new formats.
+- **Lyrics**: `lrclib` and `netease` are wired end-to-end and tried in the user's order (`lyrics_providers`), with per-song misses cached in `downtify/tagging/lyrics_cache.py`. `genius` / `musixmatch` / `azlyrics` are accepted in saved settings but never fetch anything (AZLyrics forbids third-party use, Musixmatch needs credentials, Genius' robots.txt disallows its search endpoint) — do not claim they work in docs.
+- **Shared library / hiding**: every account sees every downloaded song; `track_owners` (who downloaded it) now only decides who may delete — never what is listed. Admins hide songs/albums/artists from non-admins with rules in `downtify/library/visibility.py` (a blacklist: nothing hidden = no work per request). `services.access.allowed_entry_keys` returns `None` for admins and while nothing is hidden, otherwise the content keys *not* hidden; every consumer (`/tracks`, `/list`, album/artist indexes, summary, mobile sync, archive) goes through it, so new listing endpoints must too. Rules match like the Library groups (artist = `album_artist_of`, album = artist + title, casefolded; track = content key *and* path) and follow a rewritten or deleted file via `services.ownership.rekey_file_owners` / `drop_file_owners` — call them from any new flow that rewrites or removes a file. Hiding/showing must `library.sync.touch` the rows whose visibility flipped (the apps learn from the feed). It is a listing control, not access control: `/downloads` and streaming by path are not gated. With **Each user has their own library** on (`per_user_library`), `allowed_entry_keys` and `entries_for_request` also narrow a non-admin to `own_entry_test`: files they own in `track_owners` plus the files of playlists they may open (so a shared playlist keeps its songs).
+- **Library upgrade**: `downtify/upgrade/runner.py` scans the library and repairs artwork / lyrics / tags in place. It rewrites a verified working copy (`<name>.downtify-upgrade.<ext>`, skipped by the library scan via `library.catalog.UPGRADE_STAGING_MARKER`) and keeps the original mtime. Audio is deliberately never replaced by an upgrade — replacing it is `downtify/upgrade/audio_replace.py` (the admin picks the version by hand; same path, same format, tags copied over). Don't add automatic replacement without the match-confidence and playlist-rename work the issue describes. Cover sizes come from `downtify/tagging/image_size.py` (header parsing, no Pillow) and are cached per file in `library_metadata_cache` (`cover_px`; bump `META_VERSION` when tag-derived columns change, and add the column to **both** the `CREATE TABLE` and `_ADDED_COLUMNS`).
+- **Explicit mark**: songs carry `explicit` (Spotify, YouTube Music and Deezer rows all set it); `embed_metadata` writes it as `ITUNESADVISORY=1` (ID3 TXXX / Vorbis) or the MP4 `rtng` atom (`downtify/tagging/content_advisory.py`) and `library.metadata.read_explicit` reads it back into the cached `explicit` column. It is only ever **added** — a song that doesn't say never clears an existing mark, which is what keeps the library upgrade and retagging from erasing it — and it describes the audio actually downloaded, so only trust a YouTube Music hit's `isExplicit` when it is the downloaded video. Sync rows carry `explicit` only when true.
+- **Tag embedding**: cover art and lyrics must round-trip across MP3 (ID3 APIC/USLT), FLAC (Picture/Vorbis), M4A (`covr`/`©lyr`), Opus/Vorbis. The cover-extraction code in `downtify/tagging/cover_art.py:extract_cover_art` is the canonical reader — mirror its container handling when adding new formats.
 
 ## Testing
 
 - Python: `uv run pytest -x -s -v`. Tests live in `tests/` and avoid network where possible — keep new tests offline (fixtures / monkeypatched HTTP).
 - Frontend: `npm --prefix frontend test` (Vitest).
-- For changes touching `spotify.py`, `providers.py`, `downloader.py`, or `m3u.py`, add or extend the matching `tests/test_*.py`. The `test_spotify_embed.py` / `test_spotify_url.py` suites already cover the embed schema quirks — extend them rather than mocking around them.
+- For changes touching `metadata/spotify.py`, `sources/providers.py`, `downloads/downloader.py`, or `playlists/m3u.py`, add or extend the matching `tests/test_*.py`. The `test_spotify_embed.py` / `test_spotify_url.py` suites already cover the embed schema quirks — extend them rather than mocking around them.
 - `codeflash` (CI) optimizes hot paths. Don't write code that depends on micro-optimizations Codeflash might rewrite; keep functions pure and small so its rewrites stay safe.
 
 ## Documentation
@@ -160,7 +170,8 @@ The server lives in `~/git/downtify` (this repo), the Android client in `~/git/d
 
 ## Useful entry points when investigating
 
-- Download lifecycle: `downtify/api.py` (`POST /api/download/url`) → `downtify/downloader.py:Downloader` → `downtify/providers.py` (search) → `mutagen` tag write → `downtify/lyrics.py`.
-- Playlist sync: `downtify/monitor.py:monitor_loop` + `PlaylistMonitorDB` (sqlite under `/data`).
-- WebSocket progress: `downtify/api.py:ConnectionManager` (`WS /api/ws`).
-- Static SPA + cover serving: `main.py:build_app`, `main.py:SPAStaticFiles`, `main.py:_extract_cover`.
+- Download lifecycle: `downtify/web/routes/downloads.py` (`POST /api/download/url`) → `downtify/services/downloads.py` → `downtify/downloads/downloader.py:Downloader` → `downtify/sources/providers.py` (search) → `mutagen` tag write → `downtify/tagging/lyrics.py`.
+- Playlist sync: `downtify/monitor/core.py:monitor_loop` + `PlaylistMonitorDB` (sqlite under `/data`).
+- WebSocket progress: `downtify/services/state.py:ConnectionManager` (`WS /api/ws`).
+- App boot + static SPA + cover serving: `downtify/web/app.py:build_app`, `downtify/web/static.py:SPAStaticFiles`, `downtify/web/routes/files.py` (`/cover`, `/media`, `/delete`), `downtify/tagging/cover_art.py:extract_cover_art`.
+- Command line / restart: `downtify/cli.py`.

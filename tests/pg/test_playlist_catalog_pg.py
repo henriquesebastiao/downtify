@@ -8,8 +8,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from downtify.db.config import Dialect
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.core.db.config import Dialect
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
 
 SID_A = '4uLU6hMCjMI75M1A2tKUQC'
 SID_B = '2dLLR6qlu5UJ5gk0dKz83h'

@@ -11,7 +11,7 @@ import asyncio
 
 import pytest
 
-from downtify import monitor
+from downtify.monitor import core as monitor
 from tests.test_artist_watch_duplicates import (
     CHANNEL_ID,
     _album,

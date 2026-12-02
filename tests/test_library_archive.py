@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from downtify import library_archive
-from downtify.library_archive import (
+from downtify.library import archive as library_archive
+from downtify.library.archive import (
     ArchiveTicketStore,
     archive_filename,
     stream_library_zip,

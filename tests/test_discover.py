@@ -14,10 +14,8 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import Principal
-from downtify.deezer import find_track_preview, related_artists
-from downtify.discover import (
+from downtify.auth.core import Principal
+from downtify.discovery.discover import (
     RELATED_TTL,
     DiscoverStore,
     album_key,
@@ -29,7 +27,12 @@ from downtify.discover import (
     recommendations,
     seed_weights,
 )
-from downtify.file_naming import title_key
+from downtify.downloads.naming import title_key
+from downtify.metadata.deezer import find_track_preview, related_artists
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.web.routes import discover as discover_routes
+from downtify.web.routes import search as search_routes
 
 NOW = datetime(2026, 9, 26, 12, 0, tzinfo=timezone.utc)
 
@@ -428,7 +431,7 @@ def test_related_artists_maps_rows_and_drops_placeholder_photos():
         ]
     }
     with patch(
-        'downtify.deezer.httpx.get', return_value=_response(payload)
+        'downtify.metadata.deezer.httpx.get', return_value=_response(payload)
     ) as get:
         rows = related_artists('399', limit=5)
 
@@ -448,7 +451,10 @@ def test_related_artists_maps_rows_and_drops_placeholder_photos():
 def test_related_artists_rate_limit_is_an_error_not_an_empty_list():
     payload = {'error': {'code': 4, 'message': 'Quota limit exceeded'}}
     with (
-        patch('downtify.deezer.httpx.get', return_value=_response(payload)),
+        patch(
+            'downtify.metadata.deezer.httpx.get',
+            return_value=_response(payload),
+        ),
         pytest.raises(ValueError, match='refused'),
     ):
         related_artists('399')
@@ -456,7 +462,9 @@ def test_related_artists_rate_limit_is_an_error_not_an_empty_list():
 
 def test_related_artists_unreachable_is_an_error():
     with (
-        patch('downtify.deezer.httpx.get', side_effect=OSError('down')),
+        patch(
+            'downtify.metadata.deezer.httpx.get', side_effect=OSError('down')
+        ),
         pytest.raises(ValueError, match='reach'),
     ):
         related_artists('399')
@@ -468,45 +476,57 @@ def test_related_artists_unreachable_is_an_error():
 @pytest.fixture
 def discover_state(monkeypatch, tmp_path):
     store = _store(tmp_path)
-    monkeypatch.setattr(api.state, 'discover', store)
+    monkeypatch.setattr(app_state.state, 'discover', store)
     return store
 
 
 def test_listen_endpoint_counts_and_rejects_blank(discover_state):
-    row = asyncio.run(api.record_listen_endpoint(_request({'artist': 'Air'})))
+    row = asyncio.run(
+        discover_routes.record_listen_endpoint(_request({'artist': 'Air'}))
+    )
 
     assert row['plays'] == 1
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.record_listen_endpoint(_request({'artist': ' '})))
+        asyncio.run(
+            discover_routes.record_listen_endpoint(_request({'artist': ' '}))
+        )
     assert exc.value.status_code == 400
 
 
 def test_clear_listens_endpoint(discover_state):
     discover_state.record_listen('Air')
 
-    assert asyncio.run(api.clear_listens_endpoint(_request())) == {
+    assert asyncio.run(discover_routes.clear_listens_endpoint(_request())) == {
         'cleared': 1
     }
 
 
 def test_block_endpoints_round_trip(discover_state):
-    asyncio.run(api.block_artist_endpoint(_request({'name': 'Air'})))
+    asyncio.run(
+        discover_routes.block_artist_endpoint(_request({'name': 'Air'}))
+    )
 
     assert [
         r['name']
-        for r in asyncio.run(api.blocked_artists_endpoint(_request()))
+        for r in asyncio.run(
+            discover_routes.blocked_artists_endpoint(_request())
+        )
     ] == ['Air']
-    assert asyncio.run(api.unblock_artist_endpoint(_request(), 'air')) == {
+    assert asyncio.run(
+        discover_routes.unblock_artist_endpoint(_request(), 'air')
+    ) == {
         'name': 'air',
         'removed': True,
     }
     with pytest.raises(HTTPException):
-        asyncio.run(api.block_artist_endpoint(_request({})))
+        asyncio.run(discover_routes.block_artist_endpoint(_request({})))
 
 
 def test_discover_endpoint_needs_a_library_list(discover_state):
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.discover_endpoint(_Body({'library': 'nope'})))
+        asyncio.run(
+            discover_routes.discover_endpoint(_Body({'library': 'nope'}))
+        )
     assert exc.value.status_code == 400
 
 
@@ -515,7 +535,7 @@ def test_discover_endpoint_ranks_the_posted_library(
 ):
     fake = _Deezer({'X': [_artist('New')]})
     monkeypatch.setattr(
-        api,
+        discover_routes,
         'recommendations',
         lambda store, library, **_kwargs: recommendations(
             store,
@@ -526,7 +546,7 @@ def test_discover_endpoint_ranks_the_posted_library(
     )
 
     result = asyncio.run(
-        api.discover_endpoint(
+        discover_routes.discover_endpoint(
             _request({'library': [{'name': 'X', 'tracks': 3}, 'junk']})
         )
     )
@@ -583,7 +603,7 @@ def test_find_track_preview_picks_the_same_song_closest_in_length():
         ]
     }
     with patch(
-        'downtify.deezer.httpx.get', return_value=_response(payload)
+        'downtify.metadata.deezer.httpx.get', return_value=_response(payload)
     ) as get:
         url = find_track_preview('Portishead', 'Roads', 305)
 
@@ -593,7 +613,9 @@ def test_find_track_preview_picks_the_same_song_closest_in_length():
 
 def test_find_track_preview_never_plays_another_song():
     payload = {'data': [_track_row('Other', 'Portishead', 300, _DZ + 'x')]}
-    with patch('downtify.deezer.httpx.get', return_value=_response(payload)):
+    with patch(
+        'downtify.metadata.deezer.httpx.get', return_value=_response(payload)
+    ):
         assert not find_track_preview('Portishead', 'Roads')
     assert not find_track_preview('', 'Roads')
 
@@ -601,7 +623,10 @@ def test_find_track_preview_never_plays_another_song():
 def test_find_track_preview_failure_is_an_error():
     payload = {'error': {'code': 4}}
     with (
-        patch('downtify.deezer.httpx.get', return_value=_response(payload)),
+        patch(
+            'downtify.metadata.deezer.httpx.get',
+            return_value=_response(payload),
+        ),
         pytest.raises(ValueError, match='refused'),
     ):
         find_track_preview('Portishead', 'Roads')
@@ -609,18 +634,20 @@ def test_find_track_preview_failure_is_an_error():
 
 def test_preview_endpoint(monkeypatch):
     monkeypatch.setattr(
-        api.deezer, 'find_track_preview', lambda a, t, d: f'{_DZ}{a}-{t}-{d}'
+        download_service.deezer,
+        'find_track_preview',
+        lambda a, t, d: f'{_DZ}{a}-{t}-{d}',
     )
-    assert asyncio.run(api.song_preview_endpoint('A', 'T', 3.0)) == {
+    assert asyncio.run(search_routes.song_preview_endpoint('A', 'T', 3.0)) == {
         'preview_url': f'{_DZ}A-T-3.0'
     }
 
     def down(*_args):
         raise ValueError('Could not reach Deezer')
 
-    monkeypatch.setattr(api.deezer, 'find_track_preview', down)
+    monkeypatch.setattr(download_service.deezer, 'find_track_preview', down)
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.song_preview_endpoint('A', 'T', None))
+        asyncio.run(search_routes.song_preview_endpoint('A', 'T', None))
     assert exc.value.status_code == 503
 
 
@@ -762,11 +789,11 @@ def test_collections_endpoint_validates_and_passes_owned(
         seen.update(library=library, albums=albums, ids=playlist_ids)
         return {'albums': []}
 
-    monkeypatch.setattr(api, 'collections', fake)
+    monkeypatch.setattr(discover_routes, 'collections', fake)
     with pytest.raises(HTTPException):
-        asyncio.run(api.discover_collections_endpoint(_Body({})))
+        asyncio.run(discover_routes.discover_collections_endpoint(_Body({})))
     asyncio.run(
-        api.discover_collections_endpoint(
+        discover_routes.discover_collections_endpoint(
             _Body({
                 'library': [],
                 'albums': [{'artist': 'A', 'title': 'T'}],

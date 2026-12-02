@@ -111,7 +111,7 @@ services:
 Когда задано `"worker": "external"`, Downtify лишь записывает, что сделать, и никогда не трогает файлы: его контейнер может примонтировать музыку только для чтения, а отдельный процесс — с примонтированными лишь музыкальными папками и `/data`, без сети и без Docker-сокета — делает переносы, восстановления и удаление по сроку:
 
 ```sh
-python -m downtify.trash_worker \
+python -m downtify.library.trash_worker \
   --config /config/trash.json \
   --database /data/downtify_library.db \
   --auth-database /data/downtify_auth.db \

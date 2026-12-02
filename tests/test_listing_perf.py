@@ -11,10 +11,9 @@ from types import SimpleNamespace
 import pytest
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TPE2
 
-from downtify import api, m3u
-from downtify import library_paths_cache as paths_cache
-from downtify.downloader import Downloader
-from downtify.library_catalog import (
+from downtify.downloads.downloader import Downloader
+from downtify.library import paths_cache
+from downtify.library.catalog import (
     LibraryContext,
     drop_library_listing_files,
     library_album_index,
@@ -26,17 +25,20 @@ from downtify.library_catalog import (
     merge_library_listing_file,
     refresh_library_listing_files,
 )
-from downtify.library_paths_cache import (
+from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
     listing_lock,
     peek_cached_track_entries,
     set_listing_refresh_fn,
 )
-from downtify.manual_playlists import (
+from downtify.playlists import m3u
+from downtify.playlists.listing import list_library_playlists
+from downtify.playlists.manual import (
     create_manual_playlist,
     edit_manual_playlist,
 )
-from downtify.playlist_listing import list_library_playlists
+from downtify.services import ownership
+from downtify.services import state as app_state
 
 
 def test_invalidate_keeps_track_snapshot_for_ui(tmp_path):
@@ -95,7 +97,7 @@ def test_playlists_do_not_walk_audio_files(tmp_path, monkeypatch):
         raise AssertionError('playlist listing must not scan audio files')
 
     monkeypatch.setattr(
-        'downtify.library_catalog._scan_library_path_pairs', boom
+        'downtify.library.catalog._scan_library_path_pairs', boom
     )
     listed = list_library_playlists(download_dir)
     mix = next(item for item in listed if item['name'] == 'Mix')
@@ -199,11 +201,11 @@ def test_a_delete_removes_the_search_downloaded_badge(tmp_path, monkeypatch):
     set_listing_refresh_fn(lambda: None)
     invalidate_library_paths_cache(drop_entries=True)
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         Downloader(download_dir=download_dir, audio_format='mp3'),
     )
-    ctx = api.library_context()
+    ctx = app_state.library_context()
     list_library_entries(ctx)
     wanted = [{'artist': 'Ryder Spot', 'title': 'Pursuit'}]
     assert [row['file'] for row in lookup_library_songs(ctx, wanted)] == [
@@ -212,7 +214,7 @@ def test_a_delete_removes_the_search_downloaded_badge(tmp_path, monkeypatch):
 
     (download_dir / 'Ryder Spot - Pursuit.mp3').unlink()
     asyncio.run(
-        api.after_library_delete(
+        ownership.after_library_delete(
             {'Ryder Spot - Pursuit.mp3': {'deleted': True}}, {}
         )
     )

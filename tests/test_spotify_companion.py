@@ -1,4 +1,4 @@
-"""The Spotify companion (downtify/spotify_companion.py and its routes)."""
+"""The Spotify companion (downtify/integrations/spotify_companion.py and its routes)."""
 
 from __future__ import annotations
 
@@ -14,16 +14,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from downtify import (
-    api,
-    monitor,
-    notifications,
-    spotify,
-    spotify_companion,
-    spotify_companion_routes,
-)
-from downtify.auth import ADMIN, CLIENT, classify
-from downtify.spotify_companion import (
+from downtify.auth.core import ADMIN, CLIENT, classify
+from downtify.integrations import notifications, spotify_companion
+from downtify.integrations.spotify_companion import (
     AWAY,
     OTHER_ACCOUNT,
     READY,
@@ -33,6 +26,12 @@ from downtify.spotify_companion import (
     UnknownJob,
     Watch,
 )
+from downtify.metadata import spotify
+from downtify.monitor import core as monitor
+from downtify.services import state as app_state
+from downtify.services import watches as watch_service
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import spotify_companion as spotify_companion_routes
 
 UTC = timezone.utc
 SAD = '37i9dQZF1EVKuMoAJjoTIw'
@@ -493,7 +492,9 @@ def test_adding_a_mix_reads_only_its_public_name(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(spotify, '_entity_from', lambda payload: payload)
     kind, key, name = asyncio.run(
-        api._resolve_watch_target(f'https://open.spotify.com/playlist/{SAD}')
+        monitor_routes._resolve_watch_target(
+            f'https://open.spotify.com/playlist/{SAD}'
+        )
     )
     assert (kind, key, name) == ('playlist', SAD, 'Sad Mix')
 
@@ -582,7 +583,7 @@ def routes(tmp_path, monkeypatch):
     store = _store(tmp_path)
     store.request(4)  # so the first poll gets a job at any hour
     monkeypatch.setattr(spotify_companion, '_current', store)
-    monkeypatch.setattr(api.state, 'monitor_db', FakeDB([sad, other]))
+    monkeypatch.setattr(app_state.state, 'monitor_db', FakeDB([sad, other]))
     checks = []
     monkeypatch.setattr(
         spotify_companion_routes, '_start_check', lambda p: checks.append(p.id)
@@ -716,12 +717,14 @@ def test_check_now_queues_a_companion_read(tmp_path, monkeypatch):
         last_track_count=0,
         created_at='',
     )
-    monkeypatch.setattr(api, '_require_monitor_db', object)
+    monkeypatch.setattr(watch_service, 'require_monitor_db', object)
     monkeypatch.setattr(
-        api, '_monitor_watch_for_request', lambda pid, request: playlist
+        monitor_routes,
+        '_monitor_watch_for_request',
+        lambda pid, request: playlist,
     )
-    monkeypatch.setattr(api.state, 'downloader', object())
-    answer = asyncio.run(api.manual_check_playlist(4, None))
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    answer = asyncio.run(monitor_routes.manual_check_playlist(4, None))
     assert answer == {'status': 'companion_queued', 'id': 4}
     assert store.state['requests'] == [4]
 

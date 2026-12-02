@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from downtify.artist_release_store import ArtistReleaseStore
-from downtify.db.config import Dialect
-from downtify.db.dialect import insert_returning_id
+from downtify.core.db.config import Dialect
+from downtify.core.db.dialect import insert_returning_id
+from downtify.monitor.artist_release_store import ArtistReleaseStore
 from tests.db.helpers import execute, query
 
 

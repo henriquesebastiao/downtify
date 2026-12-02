@@ -11,20 +11,25 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, likes, m3u
-from downtify.auth import Principal
-from downtify.downloader import Downloader
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths import library_stored_path
-from downtify.likes import (
+from downtify.auth.core import Principal
+from downtify.downloads.downloader import Downloader
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths import library_stored_path
+from downtify.library.track_index import TrackIndex
+from downtify.playlists import likes, m3u
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.likes import (
     LIKED_PLAYLIST_NAME,
     LikedTracks,
     is_liked_playlist,
     remap_moved,
     sync_liked_playlist,
 )
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
+from downtify.services import likes as like_service
+from downtify.services import ownership
+from downtify.services import state as app_state_module
+from downtify.web.routes import likes as likes_routes
+from downtify.web.routes import playlists as playlists_routes
 
 _ADMIN = Principal('device', 'client', '', 1, 'admin', 'admin')
 _USER = Principal('device', 'client', '', 2, 'maria', 'user')
@@ -69,13 +74,15 @@ def app_state(monkeypatch, tmp_path):
     downloads = tmp_path / 'downloads'
     downloads.mkdir()
     monkeypatch.setattr(
-        api.state,
+        app_state_module.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
-    monkeypatch.setattr(api.state, 'likes', LikedTracks(tmp_path / 'lib.db'))
-    monkeypatch.setattr(api.state, 'loop', None)
+    monkeypatch.setattr(app_state_module.state, 'settings', {})
+    monkeypatch.setattr(
+        app_state_module.state, 'likes', LikedTracks(tmp_path / 'lib.db')
+    )
+    monkeypatch.setattr(app_state_module.state, 'loop', None)
     return downloads
 
 
@@ -83,7 +90,9 @@ def _like(
     file: str, liked: bool = True, principal: Any = None
 ) -> dict[str, Any]:
     return asyncio.run(
-        api.set_like(_request({'file': file, 'liked': liked}, principal))
+        likes_routes.set_like(
+            _request({'file': file, 'liked': liked}, principal)
+        )
     )
 
 
@@ -375,7 +384,7 @@ def test_liking_a_library_song_creates_the_playlist(app_state):
 
     assert result == {'file': 'Artist - Song.mp3', 'liked': True, 'count': 1}
     assert _liked_m3u(app_state).is_file()
-    assert api.get_likes(_request())['files'] == ['Artist - Song.mp3']
+    assert likes_routes.get_likes(_request())['files'] == ['Artist - Song.mp3']
 
 
 def test_unliking_the_only_song_removes_the_playlist(app_state):
@@ -395,7 +404,7 @@ def test_the_same_request_twice_changes_nothing(app_state):
     second = _like('a.mp3')
 
     assert first == second
-    assert api.get_likes(_request())['count'] == 1
+    assert likes_routes.get_likes(_request())['count'] == 1
     assert _like('a.mp3', liked=False)['count'] == 0
     assert _like('a.mp3', liked=False)['count'] == 0
 
@@ -409,12 +418,12 @@ def test_only_songs_in_the_library_can_be_liked(app_state, tmp_path):
             _like(bad)
         assert exc.value.status_code == 404, bad
 
-    assert api.get_likes(_request())['count'] == 0
+    assert likes_routes.get_likes(_request())['count'] == 0
 
 
 def test_a_like_needs_a_file(app_state):
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.set_like(_request({'liked': True})))
+        asyncio.run(likes_routes.set_like(_request({'liked': True})))
 
     assert exc.value.status_code == 400
 
@@ -443,10 +452,10 @@ def test_clearing_unlikes_everything_and_removes_the_playlist(app_state):
         _track(app_state, name)
         _like(name)
 
-    result = asyncio.run(api.clear_likes_endpoint(_request()))
+    result = asyncio.run(likes_routes.clear_likes_endpoint(_request()))
 
     assert result == {'cleared': 2, 'count': 0}
-    assert api.get_likes(_request())['count'] == 0
+    assert likes_routes.get_likes(_request())['count'] == 0
     assert not _liked_m3u(app_state).exists()
     # Only the hearts went: no song was deleted.
     assert (app_state / 'a.mp3').is_file()
@@ -454,10 +463,10 @@ def test_clearing_unlikes_everything_and_removes_the_playlist(app_state):
 
 
 def test_liking_before_the_store_is_ready_is_an_error(monkeypatch):
-    monkeypatch.setattr(api.state, 'likes', None)
+    monkeypatch.setattr(app_state_module.state, 'likes', None)
 
     with pytest.raises(HTTPException) as exc:
-        api.get_likes(_request())
+        likes_routes.get_likes(_request())
 
     assert exc.value.status_code == 500
 
@@ -472,10 +481,12 @@ def test_deleting_the_liked_playlist_only_unlikes_never_deletes_audio(
     # this test really reaches the folder sweep and deletes files, rather
     # than stopping early for lack of a catalog.
     monkeypatch.setattr(
-        api.state, 'playlist_catalog', PlaylistCatalog(tmp_path / 'lib.db')
+        app_state_module.state,
+        'playlist_catalog',
+        PlaylistCatalog(tmp_path / 'lib.db'),
     )
     monkeypatch.setattr(
-        api.state, 'track_index', TrackIndex(tmp_path / 'lib.db')
+        app_state_module.state, 'track_index', TrackIndex(tmp_path / 'lib.db')
     )
     # A folder named exactly like the playlist is what a normal playlist
     # delete sweeps as "the playlist's tracks".
@@ -485,7 +496,7 @@ def test_deleting_the_liked_playlist_only_unlikes_never_deletes_audio(
     _like(f'{LIKED_PLAYLIST_NAME}/Kept.mp3')
 
     result = asyncio.run(
-        api.delete_library_playlist_endpoint(
+        playlists_routes.delete_library_playlist_endpoint(
             _request(), playlist_name=LIKED_PLAYLIST_NAME
         )
     )
@@ -495,7 +506,7 @@ def test_deleting_the_liked_playlist_only_unlikes_never_deletes_audio(
     assert result['deleted_count'] == 0
     assert lookalike.is_file()
     assert elsewhere.is_file()
-    assert api.get_likes(_request())['count'] == 0
+    assert likes_routes.get_likes(_request())['count'] == 0
     assert not _liked_m3u(app_state).exists()
 
 
@@ -504,13 +515,13 @@ def test_the_guard_ignores_case_and_padding(app_state):
     _like('a.mp3')
 
     asyncio.run(
-        api.delete_library_playlist_endpoint(
+        playlists_routes.delete_library_playlist_endpoint(
             _request(), playlist_name=f' {LIKED_PLAYLIST_NAME.lower()} '
         )
     )
 
     assert kept.is_file()
-    assert api.get_likes(_request())['count'] == 0
+    assert likes_routes.get_likes(_request())['count'] == 0
 
 
 def test_other_playlists_still_go_through_the_normal_delete(
@@ -522,10 +533,12 @@ def test_other_playlists_still_go_through_the_normal_delete(
         seen.append(name)
         return {'ok': True, 'playlist': name, 'files': ['x.mp3']}
 
-    monkeypatch.setattr(api, 'delete_playlist_from_library', fake_delete)
+    monkeypatch.setattr(
+        playlists_routes, 'delete_playlist_from_library', fake_delete
+    )
 
     result = asyncio.run(
-        api.delete_library_playlist_endpoint(
+        playlists_routes.delete_library_playlist_endpoint(
             _request(principal=_ADMIN), playlist_name='Road Trip'
         )
     )
@@ -546,9 +559,11 @@ def test_deleting_a_liked_track_unlikes_it_and_rewrites_the_playlist(
     _like('b.mp3')
     (app_state / 'a.mp3').unlink()
 
-    asyncio.run(api.after_library_delete({'a.mp3': {'deleted': True}}, {}))
+    asyncio.run(
+        ownership.after_library_delete({'a.mp3': {'deleted': True}}, {})
+    )
 
-    assert api.get_likes(_request())['files'] == ['b.mp3']
+    assert likes_routes.get_likes(_request())['files'] == ['b.mp3']
     text = _liked_m3u(app_state).read_text(encoding='utf-8')
     assert 'b.mp3' in text
     assert 'a.mp3' not in text
@@ -559,9 +574,11 @@ def test_deleting_the_last_liked_track_takes_the_playlist_with_it(app_state):
     _like('a.mp3')
     (app_state / 'a.mp3').unlink()
 
-    asyncio.run(api.after_library_delete({'a.mp3': {'deleted': True}}, {}))
+    asyncio.run(
+        ownership.after_library_delete({'a.mp3': {'deleted': True}}, {})
+    )
 
-    assert api.get_likes(_request())['count'] == 0
+    assert likes_routes.get_likes(_request())['count'] == 0
     assert not _liked_m3u(app_state).exists()
 
 
@@ -574,9 +591,11 @@ def test_deleting_a_song_that_was_not_liked_leaves_the_playlist_alone(
     before = _liked_m3u(app_state).stat().st_mtime_ns
     (app_state / 'other.mp3').unlink()
 
-    asyncio.run(api.after_library_delete({'other.mp3': {'deleted': True}}, {}))
+    asyncio.run(
+        ownership.after_library_delete({'other.mp3': {'deleted': True}}, {})
+    )
 
-    assert api.get_likes(_request())['files'] == ['liked.mp3']
+    assert likes_routes.get_likes(_request())['files'] == ['liked.mp3']
     assert _liked_m3u(app_state).stat().st_mtime_ns == before
 
 
@@ -587,6 +606,6 @@ def test_the_playlist_is_rewritten_at_startup_if_the_file_was_removed(
     _like('a.mp3')
     _liked_m3u(app_state).unlink()
 
-    api._sync_liked_playlist()
+    like_service._sync_liked_playlist()
 
     assert _liked_m3u(app_state).is_file()

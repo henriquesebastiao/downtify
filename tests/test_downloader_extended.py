@@ -16,9 +16,8 @@ import yt_dlp
 from mutagen.id3 import ID3
 from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP
 
-from downtify import downloader as downloader_mod
-from downtify.cookies import CookiesStore
-from downtify.downloader import (
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import (
     Downloader,
     _album_artist_for_tags,
     _audio_bit_rate,
@@ -29,7 +28,8 @@ from downtify.downloader import (
     embed_metadata,
     save_playlist_cover,
 )
-from downtify.lyrics import Lyrics
+from downtify.sources.ytdlp.cookies import CookiesStore
+from downtify.tagging.lyrics import Lyrics
 
 
 def _make(tmp_path: Path, **kwargs) -> Downloader:

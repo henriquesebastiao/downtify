@@ -9,7 +9,8 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, providers
+from downtify.sources import providers
+from downtify.web.routes import search as search_routes
 
 
 def _hit(video_id, title, artist):
@@ -146,7 +147,7 @@ def test_similar_endpoint(monkeypatch):
         lambda a, t, limit=20: {'tracks': []},
     )
     assert asyncio.run(
-        api.similar_tracks_endpoint(artist='Cher', track='Believe')
+        search_routes.similar_tracks_endpoint(artist='Cher', track='Believe')
     ) == {'tracks': []}
 
 
@@ -157,6 +158,8 @@ def test_similar_endpoint_maps_failures(monkeypatch):
     monkeypatch.setattr(providers, 'youtube_similar_tracks', down)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.similar_tracks_endpoint(artist='Cher', track='Believe')
+            search_routes.similar_tracks_endpoint(
+                artist='Cher', track='Believe'
+            )
         )
     assert exc.value.status_code == 502

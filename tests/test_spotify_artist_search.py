@@ -1,4 +1,4 @@
-"""Tests for downtify.spotify.search_artist_by_name - Spotify's artist
+"""Tests for downtify.metadata.spotify.search_artist_by_name - Spotify's artist
 lookup by name through the web player's ``searchSuggestions`` query."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 import httpx
 import pytest
 
-from downtify import spotify
+from downtify.metadata import spotify
 
 _EMBED = {
     'props': {

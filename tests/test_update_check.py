@@ -1,4 +1,4 @@
-"""Tests for downtify/update_check.py: the hourly GitHub Releases check
+"""Tests for downtify/core/update_check.py: the hourly GitHub Releases check
 that powers the "a new version of Downtify is available" footer
 notification, and the ``GET /api/check_update`` endpoint it feeds.
 
@@ -16,14 +16,15 @@ import asyncio
 
 import httpx
 
-from downtify import api
-from downtify import update_check as update_check_mod
-from downtify.update_check import (
+from downtify.core import update_check as update_check_mod
+from downtify.core.update_check import (
     DEFAULT_RELEASES_PAGE_URL,
     UpdateChecker,
     _parse_version,
     is_newer,
 )
+from downtify.services import state as app_state
+from downtify.web.routes import system as system_routes
 
 # ── _parse_version / is_newer ────────────────────────────────────────────────
 
@@ -188,12 +189,12 @@ def test_a_later_failed_check_keeps_the_previous_result(monkeypatch):
 
 
 def test_check_update_endpoint_returns_none_before_startup(monkeypatch):
-    monkeypatch.setattr(api.state, 'update_checker', None)
-    assert api.check_update() is None
+    monkeypatch.setattr(app_state.state, 'update_checker', None)
+    assert system_routes.check_update() is None
 
 
 def test_check_update_endpoint_returns_checker_status(monkeypatch):
-    monkeypatch.setattr(api.state, 'version', '2.11.0')
+    monkeypatch.setattr(app_state.state, 'version', '2.11.0')
     checker = UpdateChecker()
     monkeypatch.setattr(
         httpx,
@@ -201,9 +202,9 @@ def test_check_update_endpoint_returns_checker_status(monkeypatch):
         lambda *a, **kw: _FakeResponse({'tag_name': '2.12.0'}),
     )
     checker.check_now()
-    monkeypatch.setattr(api.state, 'update_checker', checker)
+    monkeypatch.setattr(app_state.state, 'update_checker', checker)
 
-    result = api.check_update()
+    result = system_routes.check_update()
     assert result['update_available'] is True
     assert result['current_version'] == '2.11.0'
 

@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import asyncio
 
-from downtify import monitor
-from downtify.downloader import Downloader
-from downtify.release_files import matches_release
+from downtify.downloads.downloader import Downloader
+from downtify.monitor import core as monitor
+from downtify.monitor.release_files import matches_release
 from tests.test_artist_watch_duplicates import (
     CHANNEL_ID,
     _album,

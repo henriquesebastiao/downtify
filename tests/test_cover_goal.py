@@ -15,7 +15,10 @@ from typing import Any
 import httpx
 import pytest
 
-from downtify import cover_sources, deezer, downloader, itunes, providers
+from downtify.downloads import downloader
+from downtify.metadata import deezer, itunes
+from downtify.sources import providers
+from downtify.tagging import cover_sources
 
 # conftest keeps the cover sources offline; these tests stub them their way.
 _SOURCE_URL = cover_sources._source_url

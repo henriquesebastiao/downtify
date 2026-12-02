@@ -12,7 +12,10 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, monitor, musicbrainz
+from downtify.metadata import musicbrainz, spotify
+from downtify.monitor import core as monitor
+from downtify.sources import providers
+from downtify.web.routes import monitor as monitor_routes
 from tests.test_artist_watch_deezer import _sweep
 from tests.test_artist_watch_duplicates import _FakeDownloader
 from tests.test_artist_watch_musicbrainz import (
@@ -27,7 +30,7 @@ OWN = [{'name': 'Akarsh', 'artist': {'id': AKARSH}, 'joinphrase': ''}]
 
 
 def _resolve(url):
-    return asyncio.run(api._resolve_watch_target(url))
+    return asyncio.run(monitor_routes._resolve_watch_target(url))
 
 
 # ── Reading the link ────────────────────────────────────────────────────
@@ -64,7 +67,7 @@ def test_a_musicbrainz_link_watches_the_artist_through_musicbrainz(
     monkeypatch,
 ):
     monkeypatch.setattr(
-        api.musicbrainz, 'artist_name', lambda artist_id: 'Akarsh Sahay'
+        musicbrainz, 'artist_name', lambda artist_id: 'Akarsh Sahay'
     )
     kind, key, name = _resolve(f'https://musicbrainz.org/artist/{AKARSH}')
     assert kind == monitor.KIND_ARTIST
@@ -81,7 +84,7 @@ def test_an_unknown_musicbrainz_artist_is_a_404(monkeypatch):
     def missing(_artist_id):
         raise musicbrainz.NotFound('no artist')
 
-    monkeypatch.setattr(api.musicbrainz, 'artist_name', missing)
+    monkeypatch.setattr(musicbrainz, 'artist_name', missing)
     with pytest.raises(HTTPException) as err:
         _resolve(f'https://musicbrainz.org/artist/{AKARSH}')
     assert err.value.status_code == 404
@@ -91,11 +94,9 @@ def test_an_unknown_musicbrainz_artist_is_a_404(monkeypatch):
 
 
 def _spotify_without_youtube(monkeypatch, *, linked):
+    monkeypatch.setattr(spotify, 'artist_name_from_id', lambda _id: 'Akarsh')
     monkeypatch.setattr(
-        api.spotify, 'artist_name_from_id', lambda _id: 'Akarsh'
-    )
-    monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda query, limit: [
             {'name': 'Akarsh Benipal', 'artist_id': 'UCbenipal'}
@@ -107,7 +108,7 @@ def _spotify_without_youtube(monkeypatch, *, linked):
         asked.append(spotify_id)
         return linked
 
-    monkeypatch.setattr(api.musicbrainz, 'artist_id_for_spotify', by_spotify)
+    monkeypatch.setattr(musicbrainz, 'artist_id_for_spotify', by_spotify)
     return asked
 
 
@@ -140,7 +141,7 @@ def test_musicbrainz_being_down_keeps_the_youtube_music_error(monkeypatch):
     def down(_id):
         raise musicbrainz.MusicBrainzError('busy')
 
-    monkeypatch.setattr(api.musicbrainz, 'artist_id_for_spotify', down)
+    monkeypatch.setattr(musicbrainz, 'artist_id_for_spotify', down)
     with pytest.raises(HTTPException) as err:
         _resolve(f'https://open.spotify.com/artist/{SPOTIFY_ID}')
     assert err.value.status_code == 409
@@ -149,7 +150,7 @@ def test_musicbrainz_being_down_keeps_the_youtube_music_error(monkeypatch):
 def test_a_youtube_music_match_never_asks_musicbrainz(monkeypatch):
     asked = _spotify_without_youtube(monkeypatch, linked=AKARSH)
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda query, limit: [{'name': 'Akarsh', 'artist_id': 'UCakarsh'}],
     )

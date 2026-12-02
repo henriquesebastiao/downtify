@@ -10,10 +10,10 @@ from unittest.mock import patch
 
 import pytest
 
-from downtify import api, library_trash, trash_routes
-from downtify.download_policy import DownloadPolicyBlocked
-from downtify.downloader import Downloader
-from downtify.library_trash import (
+from downtify.downloads.downloader import Downloader
+from downtify.downloads.policy import DownloadPolicyBlocked
+from downtify.library import trash as library_trash
+from downtify.library.trash import (
     TRASH_DIR,
     LibraryTrash,
     TrashError,
@@ -21,6 +21,8 @@ from downtify.library_trash import (
     trash_from_config,
     trash_from_env,
 )
+from downtify.services import state as app_state_module
+from downtify.web.routes import trash as trash_routes
 
 TRACK = {
     'stored': 'Artist/track.flac',
@@ -181,7 +183,7 @@ def app_state(monkeypatch):
         now_playing=SimpleNamespace(active=list),
         upgrade_runner=None,
     )
-    monkeypatch.setattr(api, 'state', state)
+    monkeypatch.setattr(app_state_module, 'state', state)
     return state
 
 
@@ -270,7 +272,9 @@ def test_root_path_is_absolute_in_the_simple_switch(tmp_path, monkeypatch):
 
 
 def test_capabilities_never_offer_a_trash_that_is_off(monkeypatch):
-    monkeypatch.setattr(api, 'state', SimpleNamespace(library_trash=None))
+    monkeypatch.setattr(
+        app_state_module, 'state', SimpleNamespace(library_trash=None)
+    )
     monkeypatch.setattr(trash_routes, 'admin_user', lambda request: 1)
     assert trash_routes.capabilities(None) == {
         'can_manage': False,

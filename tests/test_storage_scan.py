@@ -1,4 +1,4 @@
-"""``downtify/storage_scan.py``: what Downtify's folders hold besides
+"""``downtify/library/storage_scan.py``: what Downtify's folders hold besides
 library songs - leftover temporary files and orphaned sidecars,
 found by walking real (temporary) folders. Nothing is deleted."""
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from downtify.storage_scan import (
+from downtify.library.storage_scan import (
     LEFTOVER_MIN_AGE,
     Folder,
     is_temporary,

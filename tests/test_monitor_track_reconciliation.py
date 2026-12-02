@@ -1,5 +1,5 @@
 """Tests for the "trust the DB, not the filesystem" Playlist Monitor
-dedup fix (downtify/monitor.py):
+dedup fix (downtify/monitor/core.py):
 
 * ``check_playlist`` must not re-download a track it already recorded
   in ``downloaded_tracks`` just because its file isn't at the stored
@@ -20,8 +20,8 @@ from pathlib import Path
 
 import pytest
 
-from downtify import monitor
-from downtify.library_paths import extra_dir_id
+from downtify.library.paths import extra_dir_id
+from downtify.monitor import core as monitor
 
 
 class _FakeDownloader:

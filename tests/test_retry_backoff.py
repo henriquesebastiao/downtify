@@ -1,6 +1,6 @@
 """A watch tries a failing song less often the longer it fails, and all
 of them again after an update or a change of sources
-(``downtify/retry_backoff.py``)."""
+(``downtify/monitor/retry_backoff.py``)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,15 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from downtify import api, retry_backoff, watch_history
-from downtify.download_queue import PendingDownload, PendingDownloads
-from downtify.monitor import PlaylistMonitorDB
+from downtify.downloads.queue import PendingDownload, PendingDownloads
+from downtify.monitor import retry_backoff, watch_history
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.services import activity as activity_service
+from downtify.services import downloads as download_service
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import settings as settings_routes
 from tests.test_watch_history import (
     TRACK_A,
     TRACK_B,
@@ -151,13 +157,17 @@ def test_the_watch_page_says_when_each_song_is_tried(tmp_path, monkeypatch):
     db, _downloader, _tracks = _db_with_failing_watch(tmp_path, monkeypatch)
     [watch] = db.list_playlists()
 
-    [failure] = api._failures_with_next_try(db.history.failures(watch.id))
+    [failure] = monitor_routes._failures_with_next_try(
+        db.history.failures(watch.id)
+    )
     assert datetime.fromisoformat(failure['next_try']) > datetime.now(
         timezone.utc
     )
 
     retry_backoff.start_over(datetime.now(timezone.utc) + timedelta(seconds=1))
-    [failure] = api._failures_with_next_try(db.history.failures(watch.id))
+    [failure] = monitor_routes._failures_with_next_try(
+        db.history.failures(watch.id)
+    )
     assert failure['next_try'] is None
 
 
@@ -189,16 +199,16 @@ def test_requeue_failed_moves_the_jobs_to_the_queue(tmp_path):
 
 
 def _start(monkeypatch, store, fingerprint):
-    monkeypatch.setattr(api.state, 'pending_downloads', store)
-    monkeypatch.setattr(api.state, 'retry_failed_after_update', False)
+    monkeypatch.setattr(app_state.state, 'pending_downloads', store)
+    monkeypatch.setattr(app_state.state, 'retry_failed_after_update', False)
     monkeypatch.setattr(retry_backoff, 'fingerprint', lambda: fingerprint)
-    return api.load_retry_waits()
+    return download_service.load_retry_waits()
 
 
 def test_an_update_retries_the_failed_downloads_once(tmp_path, monkeypatch):
     store = _store_with_failed_job(tmp_path)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'downloader', None)
 
     # The first start that keeps the versions has nothing to compare with.
     assert _start(monkeypatch, store, 'v1') is False
@@ -208,10 +218,10 @@ def test_an_update_retries_the_failed_downloads_once(tmp_path, monkeypatch):
     assert _start(monkeypatch, store, 'v2') is True
     moment = retry_backoff.started_over()
     assert moment is not None
-    asyncio.run(api.restore_download_queue())
+    asyncio.run(download_service.restore_download_queue())
     assert store.failed_rows() == []
     assert [row.song_id for row in store.rows()] == ['sp1']
-    assert api.state.retry_failed_after_update is False
+    assert app_state.state.retry_failed_after_update is False
 
     # The next start (same versions) keeps when the waits started over.
     retry_backoff.set_started_over(None)
@@ -221,24 +231,29 @@ def test_an_update_retries_the_failed_downloads_once(tmp_path, monkeypatch):
 
 def test_other_audio_sources_start_the_waits_over(tmp_path, monkeypatch):
     store = PendingDownloads(tmp_path / 'library.db')
-    monkeypatch.setattr(api.state, 'pending_downloads', store)
+    monkeypatch.setattr(app_state.state, 'pending_downloads', store)
     monkeypatch.setattr(
-        api.state, 'settings', {**api.DEFAULT_SETTINGS}, raising=False
+        app_state.state,
+        'settings',
+        {**app_settings.DEFAULT_SETTINGS},
+        raising=False,
     )
-    monkeypatch.setattr(api.state, 'downloader', None)
-    monkeypatch.setattr(api.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
 
     async def _no_log(*_a, **_k):
         return None
 
-    monkeypatch.setattr(api, 'log_activity', _no_log)
+    monkeypatch.setattr(activity_service, 'log_activity', _no_log)
 
     class _Request:
         @staticmethod
         async def json():
             return {'audio_providers': ['youtube', 'youtube-music']}
 
-    asyncio.run(api.update_settings_endpoint(_Request(), client_id=''))
+    asyncio.run(
+        settings_routes.update_settings_endpoint(_Request(), client_id='')
+    )
 
     assert retry_backoff.started_over() is not None
     assert store.state_value('retry_started_over') is not None

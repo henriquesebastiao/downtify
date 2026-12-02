@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.monitor import PlaylistMonitorDB
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
+from downtify.library.track_index import TrackIndex
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.playlists.catalog import PlaylistCatalog
 
 PLAYLIST = 'playlist12345678901234567890'
 TID_A = '4uLU6hMCjMI75M1A2tKUQC'
