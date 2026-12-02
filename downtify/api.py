@@ -10559,6 +10559,7 @@ async def update_settings_endpoint(
             if 'write_replaygain' in payload:
                 state.downloader.write_replaygain = state.settings[
                     'write_replaygain'
+                ]
             if 'verify_downloaded_audio' in payload:
                 state.downloader.verify_downloaded_audio = state.settings[
                     'verify_downloaded_audio'

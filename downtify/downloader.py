@@ -665,8 +665,8 @@ def _downloaded_audio(
 
 
 def _same_stem_audio(target_dir: Path, basename: str) -> list[Path]:
-    """The audio files named *basename* in *target_dir*, any audio
-    extension, sorted. The name is compared literally: titles like
+    """The non-empty audio files named *basename* in *target_dir*, any
+    audio extension, sorted. The name is compared literally: titles like
     ``Song [Live]`` are glob character classes."""
 
     if not target_dir.is_dir():
@@ -678,7 +678,7 @@ def _same_stem_audio(target_dir: Path, basename: str) -> list[Path]:
             dot
             and stem == basename
             and ext.lower() in _AUDIO_EXTENSIONS
-            and candidate.is_file()
+            and _has_audio_bytes(candidate)
         ):
             found.append(candidate)
     return found
@@ -1599,31 +1599,21 @@ class Downloader:
         root_dir = self.download_dir
         for rel_name in library_name_index.candidates(root_dir, stem):
             rel = Path(rel_name)
-            if not (root_dir / rel).is_file():
+            path = root_dir / rel
+            if not path.is_file():
                 library_name_index.note_gone(root_dir, rel_name)
+                continue
+            if not _has_audio_bytes(path):
                 continue
             if parents:
                 folders = [p.casefold() for p in rel.parts[:-1]]
                 if folders[-len(parents) :] != parents:
                     continue
-            if release:
-                if not matches_release(
-                    root_dir / rel, release, self.slskd_settings
-                ):
-                    continue
-                rel = Path(root, name).relative_to(root_dir)
-                if not _has_audio_bytes(Path(root, name)):
-                    continue
-                if parents:
-                    folders = [p.casefold() for p in rel.parts[:-1]]
-                    if folders[-len(parents) :] != parents:
-                        continue
-                if release:
-                    if not matches_release(
-                        root_dir / rel, release, self.slskd_settings
-                    ):
-                        continue
-                return rel.as_posix()
+            if release and not matches_release(
+                path, release, self.slskd_settings
+            ):
+                continue
+            return rel.as_posix()
         return None
 
     def _can_resolve_path_early(self, song: dict[str, Any]) -> bool:
@@ -2682,46 +2672,70 @@ class Downloader:
         provider: Optional[str] = None,
     ) -> str:
         target_dir, rel_prefix, basename = self._target_location(song, subdir)
-        fetch = functools.partial(
-            self.fetch_audio,
-            video_id,
-            target_dir,
-            song=song,
-            progress_cb=progress_cb,
-            provider=provider,
-        )
         existing = self._guarded_files(target_dir, basename)
 
         # Genre, cover art and lyrics are looked up while yt-dlp downloads,
         # instead of one after another once it's done.
         lookups = _MetadataLookups(self, song)
-        try:
-            if existing:
-                final_path = self._fetch_unless_worse(
-                    fetch, target_dir, basename, existing, rel_prefix
-                )
-            else:
-                final_path = fetch(basename)
-            found = lookups.collect()
-        finally:
-            # A failed download shouldn't wait on lookups nobody will use.
-            lookups.cancel()
+        folder = self.ytdlp_folder
+        with (
+            folder.job() if folder else contextlib.nullcontext(target_dir)
+        ) as work_dir:
+            fetch = functools.partial(
+                self.fetch_audio,
+                video_id,
+                work_dir,
+                song=song,
+                progress_cb=progress_cb,
+                provider=provider,
+            )
+            try:
+                if existing:
+                    fetched = self._fetch_unless_worse(
+                        fetch, work_dir, basename, existing, rel_prefix
+                    )
+                else:
+                    fetched = fetch(basename)
+                found = lookups.collect()
+            finally:
+                # A failed download shouldn't wait on lookups nobody will
+                # use.
+                lookups.cancel()
 
-        self._tag_file(final_path, target_dir, song, found)
+            final_path = target_dir / fetched.name
+            if folder is None:
+                self._tag_file(final_path, target_dir, song, found)
+            else:
+                # Converted and tagged in yt-dlp's folder; only a finished
+                # song that plays goes into the library.
+                if not _valid_imported_audio(fetched):
+                    name = song.get('name') or 'this song'
+                    raise RuntimeError(
+                        f'The audio downloaded for "{name}" could not be read'
+                    )
+                self._tag_file(
+                    fetched,
+                    target_dir,
+                    song,
+                    found,
+                    lyrics_sidecar=lyrics_mod.lrc_path_for(final_path),
+                )
+                folder.deliver(fetched, final_path, self.download_dir)
         _report(progress_cb, 100.0, 'Done', provider)
         return f'{rel_prefix}{final_path.name}'
 
     def _fetch_unless_worse(
         self,
         fetch: Callable[[str], Path],
-        target_dir: Path,
+        work_dir: Path,
         basename: str,
         existing: list[Path],
         rel_prefix: str,
     ) -> Path:
         """Download through *fetch* under a name the library scan skips
         (``<basename>.downtify-upgrade.<ext>``), then move it to
-        ``<basename>.<ext>`` - over the file of that name, if any - unless
+        ``<basename>.<ext>`` in *work_dir* - over the file of that name, if
+        any - unless
         it is not as good as the library file it would replace or join
         (:meth:`_keep_if_worse` raises). It is weighed before it is tagged:
         the comparison reads only the audio, and a kept file then leaves
@@ -2732,11 +2746,11 @@ class Downloader:
         try:
             staged = fetch(staging)
             self._keep_if_worse(staged, existing, rel_prefix)
-            final_path = target_dir / f'{basename}{staged.suffix}'
+            final_path = work_dir / f'{basename}{staged.suffix}'
             os.replace(staged, final_path)
             return final_path
         finally:
-            _remove_staging(target_dir, staging)
+            _remove_staging(work_dir, staging)
 
 
 class _LookupResults:

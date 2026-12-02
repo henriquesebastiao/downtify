@@ -55,10 +55,8 @@
               <RouterLink
                 :to="watchRouteFor(watch)"
                 class="hover:text-fg hover:underline"
-                >{{
-                  t('queue.fromWatch', { name: watch.name })
-                }}</RouterLink><span
-                v-if="index < song.watches.length - 1 || song.song"
+                >{{ t('queue.fromWatch', { name: watch.name }) }}</RouterLink
+              ><span v-if="index < song.watches.length - 1 || song.song"
                 >·</span
               >
             </template>
