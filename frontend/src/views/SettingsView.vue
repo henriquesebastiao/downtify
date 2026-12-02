@@ -130,6 +130,7 @@
                 />
               </SettingRow>
             </SettingGroup>
+            <RadioSettings v-if="auth.isAdmin.value" />
             <NormalizationSettings />
             <SettingGroup :title="t('settings.playlistsGroup')">
               <SettingRow
@@ -1469,6 +1470,7 @@ import PathSuggestInput from '/src/components/settings/PathSuggestInput.vue'
 import PresetPicker from '/src/components/settings/PresetPicker.vue'
 import AccountSettings from '/src/components/settings/AccountSettings.vue'
 import NormalizationSettings from '/src/components/settings/NormalizationSettings.vue'
+import RadioSettings from '/src/components/settings/RadioSettings.vue'
 import NavidromeRatings from '/src/components/settings/NavidromeRatings.vue'
 import ServerPortSetting from '/src/components/settings/ServerPortSetting.vue'
 import { lazyComponent } from '/src/components/ui/lazy'

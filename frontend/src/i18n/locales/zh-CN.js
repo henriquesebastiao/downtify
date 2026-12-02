@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "电台",
+    description: "将 Downtify 连接到 SUB/WAVE 电台。",
+    connection: "SUB/WAVE API 地址",
+    noEndpoint: "在 Downtify 服务器上设置 DOWNTIFY_SUBWAVE_URL。",
+    check: "检查连接",
+    enable: "启用电台",
+    enableHint: "允许在 Downtify 中收听并选择节目。",
+    transition: "过渡风格",
+    transitionHint: "无听众时，在播放前应用。",
+    station: "电台设置",
+    short: "短淡入淡出 · 4 秒",
+    steady: "均衡淡入淡出 · 10 秒",
+    long: "长淡入淡出 · 16 秒",
+    pending: "等待应用过渡风格。",
+    connected: "已验证 SUB/WAVE API 和凭据。",
+    failed: "无法验证或保存 SUB/WAVE 设置。",
+  },
   artistSuggestions: {
     title: '值得关注的艺人',
     listening: '根据收听记录',

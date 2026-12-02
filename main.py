@@ -51,6 +51,7 @@ from downtify import (
     navidrome_ratings_routes,
     notification_routes,
     notifications,
+    radio_routes,
     spotify_companion_routes,
     spotify_hashes,
     storage_quota_routes,
@@ -1148,6 +1149,7 @@ def build_app() -> FastAPI:
     app.include_router(notification_routes.router)
     app.include_router(spotify_companion_routes.router)
     app.include_router(aurral_routes.router)
+    app.include_router(radio_routes.router)
     app.include_router(ytdlp_routes.router)
 
     @app.get('/list')

@@ -290,3 +290,17 @@ Unsupported formats or filesystem failures are reported per track. The server
 updates the library change feed after successful edits; clients should sync
 again and regroup albums from the returned rows. Editing tags does not rename
 files. Embedded artwork and other unrelated tags are retained.
+
+### Optional live radio
+
+Administrator sessions and their paired devices can call `GET /api/v1/radio`.
+A server without an enabled station returns 404. The response includes
+`online`, `title`, `artist`, `cover_id`, `track_id`, `track_started_at`
+(Unix seconds) and `transition_wait_ms` (remaining time until the track should
+reach an uninterrupted listener). Use the local playback clock so a stall
+does not advance metadata ahead of the audio. Missing timing fields allow
+immediate display.
+
+`POST /api/v1/radio/wake` (header `X-Downtify-Radio: 1`) prepares the enabled
+station before playback. `GET /api/v1/radio/stream` serves live MP3 and
+`GET /api/v1/radio/cover/{cover_id}` returns authenticated artwork when available.
