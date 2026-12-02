@@ -876,6 +876,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     'overwrite_existing_files': True,
     'organize_by_artist': True,
     'organize_by_album': True,
+    # A new download goes into an existing folder whose name differs only
+    # in case (``Linkin Park/`` for ``LINKIN PARK``) instead of creating a
+    # second one on a case-sensitive disk (Downloader._case_matched).
+    'match_folder_case': True,
     'search_albums': True,
     'mini_player_enabled': True,
     # The language the web UI is shown in (``en``, ``pt-BR``...). The choice
@@ -10406,6 +10410,7 @@ async def update_settings_endpoint(
                 )
             elif key in {
                 'cover_largest',
+                'match_folder_case',
                 'write_replaygain',
                 'verify_downloaded_audio',
                 'artist_watch_deezer',
@@ -10526,6 +10531,10 @@ async def update_settings_endpoint(
                 state.downloader.organize_by_album = bool(
                     payload['organize_by_album']
                 )
+            if 'match_folder_case' in payload:
+                state.downloader.match_folder_case = state.settings[
+                    'match_folder_case'
+                ]
             if 'download_cover_art' in payload:
                 state.downloader.download_cover_art = bool(
                     payload['download_cover_art']

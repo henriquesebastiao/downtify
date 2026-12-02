@@ -2105,6 +2105,10 @@ export default {
     byAlbum: 'Nach Album sortieren',
     byAlbumHint:
       'Speichere Titel in einem Ordner pro Album. Zusammen mit „Nach Künstler sortieren“ ergibt sich Künstler/Album.',
+    matchFolderCase:
+      'Ordner und Dateinamen unabhängig von Groß-/Kleinschreibung wiederverwenden',
+    matchFolderCaseHint:
+      'Auf einem Datenträger, der Groß- und Kleinschreibung unterscheidet, landet ein neuer Download in einem vorhandenen Ordner, dessen Name sich nur darin unterscheidet („LINKIN PARK“ in „Linkin Park“), statt einen zweiten anzulegen, und eine Datei, deren Name sich nur darin unterscheidet, gilt als Datei des Songs, statt ihn ein zweites Mal zu speichern. Tags bleiben unverändert.',
     overwrite: 'Bei vorhandener Datei erneut herunterladen',
     overwriteHint:
       'Deaktiviere die Option, um Titel in deiner Bibliothek zu überspringen und Datenvolumen zu sparen.',

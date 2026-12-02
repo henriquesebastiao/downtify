@@ -1941,6 +1941,9 @@ export default {
     byAlbum: '依專輯整理',
     byAlbumHint:
       '將歌曲存到各專輯的資料夾。搭配「依藝人整理」時會變成「藝人/專輯」。',
+    matchFolderCase: '沿用僅大小寫不同的資料夾和檔案',
+    matchFolderCaseHint:
+      '在區分大小寫的磁碟上，新的下載會放進名稱僅大小寫不同的現有資料夾（「LINKIN PARK」放進「Linkin Park」），而不是再建立一個；名稱僅大小寫不同的檔案會被視為該歌曲的檔案，而不會再儲存一份。標籤不會變更。',
     overwrite: '檔案已存在時重新下載',
     overwriteHint: '關閉後會略過媒體庫中已有的歌曲，節省流量。',
     completeAlbums: '保持每張專輯完整',

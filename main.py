@@ -1080,6 +1080,9 @@ def build_app() -> FastAPI:
         organize_by_album=bool(
             api.state.settings.get('organize_by_album', False)
         ),
+        match_folder_case=bool(
+            api.state.settings.get('match_folder_case', True)
+        ),
         download_cover_art=bool(
             api.state.settings.get('download_cover_art', True)
         ),

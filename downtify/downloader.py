@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import threading
+from collections.abc import Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, NamedTuple, Optional
@@ -665,6 +666,73 @@ def _sanitize(text: str) -> str:
     return sanitize_file_name(text)
 
 
+def matching_name(
+    wanted: str,
+    siblings: Iterable[str],
+    holds_next: Optional[Callable[[str], bool]] = None,
+) -> str:
+    """The name to give folder (or file) *wanted*, given the *siblings*
+    already in its parent folder (their names; for a file, the audio
+    files' names without extension).
+
+    *wanted* itself unless a sibling's name differs from it only in case
+    (:meth:`str.casefold`) - then that sibling's spelling, so a case-
+    sensitive disk never gets ``LINKIN PARK/`` next to ``Linkin Park/``,
+    nor ``Song (Feat. X).mp3`` next to ``Song (feat. X).mp3``.
+    When several siblings qualify, those *holds_next* accepts (they
+    already hold the next folder of the path) come first; among them -
+    or among all, when none does - *wanted*'s own spelling, else the
+    first in sorted order: the same folders always give the same answer.
+    """
+
+    folded = wanted.casefold()
+    matches = sorted(name for name in siblings if name.casefold() == folded)
+    if len(matches) < 2:
+        return matches[0] if matches else wanted
+    holding = (
+        [name for name in matches if holds_next(name)] if holds_next else []
+    )
+    pool = holding or matches
+    return wanted if wanted in pool else pool[0]
+
+
+def _subfolder_names(folder: Path) -> list[str]:
+    """Names of the folders directly in *folder*; none when it can't be
+    read (it doesn't exist yet, say)."""
+
+    try:
+        with os.scandir(folder) as entries:
+            return [entry.name for entry in entries if entry.is_dir()]
+    except OSError:
+        return []
+
+
+def _audio_stems(folder: Path) -> list[str]:
+    """Names without extension of the audio files directly in *folder*;
+    none when it can't be read."""
+
+    try:
+        with os.scandir(folder) as entries:
+            return [
+                stem
+                for entry in entries
+                for stem, dot, ext in [entry.name.rpartition('.')]
+                if dot and ext.lower() in _AUDIO_EXTENSIONS and entry.is_file()
+            ]
+    except OSError:
+        return []
+
+
+def _holds_folder(parent: Path, name: str, candidate: str) -> bool:
+    """Whether the folder *candidate* in *parent* has a folder called
+    *name*, in any case."""
+
+    folded = name.casefold()
+    return any(
+        n.casefold() == folded for n in _subfolder_names(parent / candidate)
+    )
+
+
 # Order matters — yt-dlp tries clients top-to-bottom and uses the first one
 # that yields usable formats. `ios` and `android` lead because they still
 # provide audio formats in containers without a JS runtime, even though
@@ -870,6 +938,10 @@ class Downloader:
     #: Files whose audio an admin replaced by hand
     #: (:class:`downtify.hand_replaced.HandReplacedFiles`), set by the app.
     hand_replaced: Any = None
+    #: Held while a download picks its folders and creates them, so two
+    #: songs whose artist differs only in case can't both see no folder
+    #: and create one each (see :meth:`_case_matched`).
+    _folder_case_lock = threading.Lock()
 
     def __init__(
         self,
@@ -888,6 +960,7 @@ class Downloader:
         write_replaygain: bool = False,
         verify_downloaded_audio: bool = True,
         overwrite_existing_files: bool = True,
+        match_folder_case: bool = True,
         cookies_store: Optional[CookiesStore] = None,
         audio_providers: Optional[list[str]] = None,
         slskd_settings: Optional[dict[str, Any]] = None,
@@ -935,6 +1008,9 @@ class Downloader:
         self.lyrics_cache = lyrics_cache
         self.organize_by_artist = organize_by_artist
         self.organize_by_album = organize_by_album
+        # Reuse a folder whose name differs only in case instead of
+        # creating a second one (see _case_matched).
+        self.match_folder_case = bool(match_folder_case)
         self.overwrite_existing_files = overwrite_existing_files
         self.download_cover_art = download_cover_art
         # ``0``: overlong tracks are taken, like unknown durations.
@@ -1334,31 +1410,87 @@ class Downloader:
         return None
 
     def _expected_location(
-        self, song: dict[str, Any], subdir: Optional[str]
+        self,
+        song: dict[str, Any],
+        subdir: Optional[str],
+        *,
+        match_case: bool = True,
     ) -> tuple[Path, str, str]:
         """``(target_dir, relative_prefix, basename)`` a download of
-        ``song`` lands at - no disk access."""
+        ``song`` lands at. Creates nothing.
+
+        The folders named after the song - artist and album (organize by
+        artist/album) and those of the output template - reuse an
+        existing folder whose name differs only in case (see
+        :meth:`_case_matched`), and so does the file name: an audio file
+        there whose name differs only in case is the song's file, under
+        its own spelling. That reads folder names. A per-playlist folder
+        is kept as it is: it is the playlist's own, and its M3U, cover
+        and deletion address it by the playlist's name. Without
+        ``match_case`` there is no disk access at all.
+        """
 
         output_parts = self._format_output_parts(song)
+        leading = self._subdir_parts(self._effective_subdir(song, subdir))
+        if self.organize_by_artist or self.organize_by_album:
+            kept, named = [], leading + output_parts[:-1]
+        else:
+            kept, named = leading, output_parts[:-1]
+        if match_case:
+            named = self._case_matched(
+                self.download_dir.joinpath(*kept), named
+            )
+        folders = kept + named
+        target_dir = self.download_dir.joinpath(*folders)
         basename = output_parts[-1]
-        output_subdir = (
-            Path(*output_parts[:-1]) if len(output_parts) > 1 else None
+        if match_case and getattr(self, 'match_folder_case', True):
+            basename = matching_name(basename, _audio_stems(target_dir))
+        return (
+            target_dir,
+            ''.join(f'{folder}/' for folder in folders),
+            basename,
         )
-        effective_subdir = self._effective_subdir(song, subdir)
-        target_dir, prefix = self._resolve_target_dir(effective_subdir)
-        if output_subdir is not None:
-            target_dir /= output_subdir
-            prefix = f'{prefix}{output_subdir.as_posix()}/'
-        return target_dir, prefix, basename
+
+    def _case_matched(self, parent: Path, folders: list[str]) -> list[str]:
+        """*folders* (a path below *parent*, one name per level) spelled
+        like the folders already on disk: each level takes the name of an
+        existing folder that differs from it only in case
+        (:func:`matching_name`), so a case-sensitive disk doesn't
+        get a second folder per spelling of an artist or album. One
+        listing per level, until a level is new. Unchanged with
+        ``match_folder_case`` off."""
+
+        if not folders or not getattr(self, 'match_folder_case', True):
+            return folders
+        matched: list[str] = []
+        for index, name in enumerate(folders):
+            siblings = _subfolder_names(parent)
+            holds_next = (
+                functools.partial(_holds_folder, parent, folders[index + 1])
+                if index + 1 < len(folders)
+                else None
+            )
+            chosen = matching_name(name, siblings, holds_next)
+            matched.append(chosen)
+            if chosen not in siblings:
+                # A new folder: nothing below it exists yet.
+                return matched + folders[index + 1 :]
+            parent /= chosen
+        return matched
 
     def expected_stem_for(
         self, song: dict[str, Any], subdir: Optional[str] = None
     ) -> str:
         """The library path :meth:`existing_filename_for` looks for,
         without the extension (``<subdir>/<file>``) - no disk access, so
-        many songs can be checked against an in-memory listing."""
+        many songs can be checked against an in-memory listing. Folders
+        and the file name are spelled as the song names them: a name that
+        differs only in case isn't looked up (see
+        :meth:`downtify.playlist_batches.LibrarySnapshot.file_for_stem`)."""
 
-        _target_dir, prefix, basename = self._expected_location(song, subdir)
+        _target_dir, prefix, basename = self._expected_location(
+            song, subdir, match_case=False
+        )
         return f'{prefix}{basename}'
 
     def find_existing_download(
@@ -1547,15 +1679,22 @@ class Downloader:
         download-dir-relative path with simple concatenation.
         """
 
-        if not subdir:
-            return self.download_dir, ''
-        parts = [
-            sanitize_playlist_name(p) for p in subdir.split('/') if p.strip()
-        ]
+        parts = self._subdir_parts(subdir)
         if not parts:
             return self.download_dir, ''
         rel = '/'.join(parts)
         return self.download_dir / Path(*parts), f'{rel}/'
+
+    @staticmethod
+    def _subdir_parts(subdir: Optional[str]) -> list[str]:
+        """The folders of ``subdir`` (``/``-separated), each sanitised -
+        see :meth:`_resolve_target_dir`."""
+
+        if not subdir:
+            return []
+        return [
+            sanitize_playlist_name(p) for p in subdir.split('/') if p.strip()
+        ]
 
     def download(
         self,
@@ -1896,20 +2035,15 @@ class Downloader:
         """``(target_dir, rel_prefix, basename)`` for a new file of ``song``.
 
         Applies the organize-by-artist/album folders and any folders the
-        output template adds, and creates the directory.
+        output template adds, and creates the directory. The same place
+        the existing-file lookups check (:meth:`_expected_location`).
         """
 
-        output_parts = self._format_output_parts(song)
-        basename = output_parts[-1]
-        output_subdir = (
-            Path(*output_parts[:-1]) if len(output_parts) > 1 else None
-        )
-        effective_subdir = self._effective_subdir(song, subdir)
-        target_dir, rel_prefix = self._resolve_target_dir(effective_subdir)
-        if output_subdir is not None:
-            target_dir /= output_subdir
-            rel_prefix = f'{rel_prefix}{output_subdir.as_posix()}/'
-        target_dir.mkdir(parents=True, exist_ok=True)
+        with self._folder_case_lock:
+            target_dir, rel_prefix, basename = self._expected_location(
+                song, subdir
+            )
+            target_dir.mkdir(parents=True, exist_ok=True)
         return target_dir, rel_prefix, basename
 
     def _tag_file(

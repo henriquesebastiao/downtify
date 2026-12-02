@@ -1913,6 +1913,9 @@ export default {
     byAlbum: '按专辑整理',
     byAlbumHint:
       '每张专辑保存到独立文件夹，同时开启“按艺人整理”时，结构为“艺人/专辑”。',
+    matchFolderCase: '复用仅大小写不同的文件夹和文件',
+    matchFolderCaseHint:
+      '在区分大小写的磁盘上，新下载会放入名称仅大小写不同的现有文件夹（“LINKIN PARK”放入“Linkin Park”），而不是再新建一个；名称仅大小写不同的文件会被视为该歌曲的文件，而不会再保存一份。标签不会改变。',
     overwrite: '文件存在时重新下载',
     overwriteHint: '关闭后跳过音乐库中已有的歌曲，节省带宽。',
     completeAlbums: '保持每张专辑完整',

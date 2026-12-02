@@ -2101,6 +2101,10 @@ export default {
     byAlbum: 'Classer par album',
     byAlbumHint:
       'Enregistrer les titres dans un dossier par album. Avec « par artiste », cela donne Artiste/Album.',
+    matchFolderCase:
+      'Réutiliser les dossiers et fichiers qui ne diffèrent que par la casse',
+    matchFolderCaseHint:
+      'Sur un disque sensible à la casse, un nouveau téléchargement va dans le dossier existant dont le nom ne diffère que par les majuscules et minuscules (« LINKIN PARK » dans « Linkin Park ») au lieu d’en créer un second, et un fichier dont le nom ne diffère que par la casse est pris pour le fichier du titre au lieu de l’enregistrer deux fois. Les tags ne changent pas.',
     overwrite: 'Retélécharger si le fichier existe',
     overwriteHint:
       'Désactivez pour ignorer les titres déjà présents et économiser de la bande passante.',

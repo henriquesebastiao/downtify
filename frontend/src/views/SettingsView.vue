@@ -647,6 +647,15 @@
                 />
               </SettingRow>
               <SettingRow
+                :label="t('settings.matchFolderCase')"
+                :description="t('settings.matchFolderCaseHint')"
+              >
+                <UiSwitch
+                  v-model="s.match_folder_case"
+                  :aria-label="t('settings.matchFolderCase')"
+                />
+              </SettingRow>
+              <SettingRow
                 :label="t('settings.overwrite')"
                 :description="t('settings.overwriteHint')"
               >

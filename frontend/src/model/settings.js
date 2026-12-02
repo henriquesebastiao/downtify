@@ -93,6 +93,7 @@ const settings = ref({
   organize_by_artist: true,
   cache_cover_art: false,
   organize_by_album: true,
+  match_folder_case: true,
   max_parallel_downloads: 3,
   min_free_space_gb: 5,
   download_delay_seconds: 0,
