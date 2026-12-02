@@ -100,6 +100,7 @@ export default {
       'features/playback-normalization.md': 'Volume normalization',
       'features/player.md': 'Built-in Player',
       'features/liked-songs.md': 'Liked Songs',
+      'features/stats.md': 'Stats',
       'features/podcasts.md': 'Podcasts',
       'features/discover.md': 'Discover',
       'features/collaborative-playlists.md': 'Collaborative playlists',

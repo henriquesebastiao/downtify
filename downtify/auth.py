@@ -1017,6 +1017,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_ALL, r'^/api/library/playlist', USER),
         # Playlist and album links one saved to stream (saved_links.py).
         (_ALL, r'^/api/library/saved-links$', USER),
+        # One's own Stats page and play history (stats_routes.py).
+        (_READ, r'^/api/stats$', USER),
+        (_m('POST', 'DELETE'), r'^/api/stats/listens$', USER),
         (_m('POST'), r'^/api/library/archive', USER),
         (_READ, r'^/api/library/archive/', USER),
         # Moving a song's lyrics timing, like editing its tags (#663).

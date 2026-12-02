@@ -120,6 +120,7 @@ export const NAV = [
         page: 'features/playback-normalization.md',
       },
       { title: 'Liked Songs', page: 'features/liked-songs.md' },
+      { title: 'Stats', page: 'features/stats.md' },
       { title: 'Podcasts', page: 'features/podcasts.md' },
       { title: 'Mobile Apps', page: 'features/mobile-apps.md' },
       { title: 'Install as an App (PWA)', page: 'features/pwa.md' },

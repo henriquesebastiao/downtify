@@ -49,7 +49,7 @@ Tudo fica guardado por uma semana, como os artistas semelhantes, e a correspond�
 
 ## O que conta como uma audição
 
-Uma música conta uma vez por reprodução, depois que **metade dela** (ou **quatro minutos**, nas músicas longas) foi realmente tocada — pular para o meio não conta, e músicas com menos de 30 segundos nunca contam. Episódios de podcast não contam.
+Uma música conta uma vez por reprodução, depois que **metade dela** (ou **quatro minutos**, nas músicas longas) foi realmente tocada — pular para o meio não conta, e músicas com menos de 30 segundos nunca contam. Episódios de podcast não contam. Cada audição também conta na sua própria página de [Estatísticas](stats.md), com a música que foi.
 
 As audições ficam guardadas no servidor, então o que você toca no celular também molda as sugestões no computador. Para recomeçar, abra **Artistas ocultos → Limpar histórico de audição**; sua biblioteca e as músicas curtidas continuam como estão.
 

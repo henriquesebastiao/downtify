@@ -48,6 +48,7 @@ from downtify.lyrics_cache import LyricsLookupCache
 from downtify.monitor import PlaylistMonitorDB
 from downtify.music_video import MusicVideos
 from downtify.navidrome_index import NavidromeIndex
+from downtify.play_history import PlayHistory
 from downtify.playlist_batches import PlaylistBatchStore
 from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
 from downtify.playlist_hidden import PlaylistHiddenSongs
@@ -99,6 +100,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     PodcastStore,
     LibrarySync,
     DiscoverStore,
+    PlayHistory,
     LibraryUpgradeDB,
     AudioReplacementStore,
 )

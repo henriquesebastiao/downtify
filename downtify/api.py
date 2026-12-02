@@ -356,9 +356,24 @@ downloads are shared, and files are never stored twice.
   rest ``'spotify'``; playlists are only Spotify's "This Is <artist>"),
   ``POST|DELETE
   /api/discover/listens`` (count
-  one listen to an artist - body ``{artist}`` - or forget them all) and
+  one listen to an artist - body ``{artist}`` - or forget them all; the
+  body may also name the song - ``title``, ``album``, ``duration``,
+  ``genre``, its library ``file`` - and an app sends ``track_id``,
+  ``played_at`` and ``play_id``: every counted listen also goes into the
+  account's play history, see ``GET /api/stats``) and
   ``GET|POST|DELETE /api/discover/blocked`` (artists never to suggest -
   ``POST`` body ``{name}``, ``DELETE`` takes ``?name=``)
+* ``GET  /api/stats`` (the signed-in account's own listening and
+  download stats - ``?days=`` 7, 30, 90, 365 or 0 for all time,
+  ``?tz=`` its UTC offset in minutes: ``{days, from, to, unit,
+  tracked_since, listening, downloads, series}`` - top artists, albums,
+  songs and genres from its play history, what it downloaded, and both
+  per day, week or month), ``POST /api/stats/listens`` (a streamed song
+  that isn't in the library played long enough - body ``{artist, title,
+  album, duration, genre, played_at, play_id}``; play history only,
+  Discover isn't told) and ``DELETE /api/stats/listens`` (clear the
+  account's play history; Discover's listens stay) - see
+  ``downtify/stats_routes.py``
  * ``GET  /api/preview`` (a song's 30 s preview clip from Deezer, for a
    song with no ``preview_url`` of its own - ``?artist=&title=&duration=``,
    response ``{preview_url}``, ``""`` when Deezer has no matching song)
@@ -679,6 +694,7 @@ from .navidrome_listens import (
     navidrome_taste,
     with_starred,
 )
+from .play_history import PlayHistory, clean_play_id, play_row
 from .playlist_batches import (
     LibrarySnapshot,
     PlaylistBatchStore,
@@ -1485,6 +1501,8 @@ class AppState:
     compilation_marks: Optional[compilation.CompilationMarks] = None
     podcasts: Optional[PodcastStore] = None
     discover: Optional[DiscoverStore] = None
+    # Each account's plays, for its Stats page (downtify/play_history.py).
+    play_history: Optional[PlayHistory] = None
     # Sign-in and paired apps (see downtify/auth.py and auth_routes.py).
     auth: Optional[AuthStore] = None
     pairing: PairingStore = PairingStore()
@@ -11258,26 +11276,90 @@ async def record_listen_endpoint(request: Request) -> dict[str, Any]:
     album artist is used), ``played_at`` (ISO 8601, for plays it reports
     after being offline; a future time counts as now) and ``play_id``
     (the same play reported twice counts once).
+
+    Each counted listen also goes into the account's play history (the
+    Stats page, :mod:`downtify.play_history`), with the song's title,
+    album, genre and length: from the library for a ``track_id`` or a
+    library ``file`` the web player sends, else the ``title``,
+    ``album``, ``genre`` and ``duration`` in the body. The answer stays
+    Discover's row, as before.
     """
 
     store = _require_discover()
     payload = await _json_object(request)
     artist = str(payload.get('artist') or '')
     track_id = str(payload.get('track_id') or '')
-    if not artist and track_id and state.library_sync is not None:
-        row = await asyncio.to_thread(state.library_sync.row_for, track_id)
-        artist = str((row or {}).get('album_artist') or '')
+    library_row: Optional[dict[str, Any]] = None
+    if track_id and state.library_sync is not None:
+        library_row = await asyncio.to_thread(
+            state.library_sync.row_for, track_id
+        )
+    if not artist and track_id:
+        artist = str((library_row or {}).get('album_artist') or '')
     when = _played_at(payload.get('played_at'))
+    play_id = str(payload.get('play_id') or '').strip()
+    user_id = request_user_id(request)
     row = await asyncio.to_thread(
-        store.record_listen,
-        artist,
-        when,
-        str(payload.get('play_id') or '').strip(),
-        request_user_id(request),
+        store.record_listen, artist, when, play_id, user_id
     )
     if row is None:
         raise HTTPException(status_code=400, detail='artist is required')
+    await asyncio.to_thread(
+        _note_play, payload, artist, library_row, when, play_id, user_id
+    )
     return row
+
+
+def _library_row_for_file(file: Any) -> Optional[dict[str, Any]]:
+    """The ``/tracks`` row of the library file a player names, or
+    ``None`` (not text, too long, not a library audio file)."""
+
+    if not isinstance(file, str) or not file.strip() or len(file) > 4096:
+        return None
+    rows = list_entries_for_stored_paths(library_context(), [file])
+    return rows[0] if rows else None
+
+
+def _note_play(
+    payload: dict[str, Any],
+    artist: str,
+    library_row: Optional[dict[str, Any]],
+    when: Optional[datetime],
+    play_id: str,
+    user_id: int,
+) -> None:
+    """Add a listen Discover just counted to the account's play history
+    (see :mod:`downtify.play_history`). The song's title, album, genre
+    and length come from the library when the report names a library
+    file (``file``) or track (``track_id``), else from the report itself;
+    a field of the wrong type is ignored. Best effort: never fails the
+    listen it runs next to."""
+
+    history = state.play_history
+    if history is None or not user_id:
+        return
+    try:
+        song = library_row or _library_row_for_file(payload.get('file'))
+
+        def field(name: str) -> Any:
+            return (song or {}).get(name) or payload.get(name)
+
+        history.record(
+            user_id,
+            play_row(
+                artist=artist,
+                title=field('title'),
+                album=field('album'),
+                genre=field('genre'),
+                seconds=field('duration'),
+            ),
+            when,
+            clean_play_id(play_id),
+        )
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not add a listen to the play history of user {}', user_id
+        )
 
 
 def _played_at(value: Any) -> Optional[datetime]:
