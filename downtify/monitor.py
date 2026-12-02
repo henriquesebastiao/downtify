@@ -10,6 +10,7 @@ import re
 import sqlite3
 import threading
 from collections.abc import AsyncIterator, Awaitable, Iterable, Iterator
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
@@ -28,6 +29,8 @@ from . import (
     retry_backoff,
     spotify,
     spotify_companion,
+    spotify_throttle,
+    watch_reads,
 )
 from .artist_catalogue import (
     ArtistCatalogue,
@@ -83,6 +86,49 @@ from .watch_history import (
 )
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
+#: How long the scheduler spends downloading for one watch before it
+#: moves on to the next. The scheduler checks watches one at a time, so a
+#: big backfill or a slow source would otherwise hold up every other
+#: watch for hours. The watch stays due and carries on at the next sweep,
+#: after the others had their turn.
+WATCH_CHECK_BUDGET_SECONDS = 30 * 60
+
+
+class CheckBudget:
+    """The time one scheduled check may spend starting downloads."""
+
+    def __init__(self, seconds: float) -> None:
+        self.deadline = monotonic() + seconds
+        self.ran_out = False
+
+    def spent(self) -> bool:
+        if not self.ran_out and monotonic() >= self.deadline:
+            self.ran_out = True
+        return self.ran_out
+
+
+#: The running scheduled check's budget; ``None`` for a check someone
+#: started (it runs on its own, beside the scheduler).
+_check_budget: ContextVar[Optional[CheckBudget]] = ContextVar(
+    '_check_budget', default=None
+)
+
+
+def _budget_spent() -> bool:
+    budget = _check_budget.get()
+    return budget is not None and budget.spent()
+
+
+def _checked_now() -> dict[str, Any]:
+    """``last_checked`` for the end of a check - left out when the check
+    ran out of time, so the watch is still due and carries on."""
+
+    budget = _check_budget.get()
+    if budget is not None and budget.ran_out:
+        return {}
+    return {'last_checked': _now_iso()}
+
+
 # Seconds between filesystem reconciliation sweeps (see reconcile_loop).
 RECONCILE_LOOP_INTERVAL = 3600
 MINUTES_PER_DAY = 1440
@@ -697,7 +743,10 @@ class PlaylistMonitorDB:
                 'DELETE FROM monitored_playlists WHERE id = ?',
                 (playlist_id,),
             )
-            return cur.rowcount > 0
+            deleted = cur.rowcount > 0
+        if deleted:
+            watch_reads.reads.forget(playlist_id)
+        return deleted
 
     def update_playlist(
         self, playlist_id: int, **kwargs: Any
@@ -1099,6 +1148,37 @@ async def _fill_from_spotify_track(song: dict[str, Any]) -> None:
         song['explicit'] = True
 
 
+class _ReadWhileLimited(Exception):
+    """Spotify limited requests while a watch was read."""
+
+
+async def _read_watch(fn: Callable[..., Any], *args: Any) -> Any:
+    """``fn(*args)`` in a thread; raises :class:`_ReadWhileLimited` when
+    Spotify limited requests meanwhile: the answer may be missing pages,
+    so the watch is left unchecked and read again once Spotify allows,
+    instead of waiting its whole interval or taking songs as removed."""
+
+    before = spotify_throttle.limited_count()
+    try:
+        result = await asyncio.to_thread(fn, *args)
+    except Exception as exc:
+        if spotify_throttle.limited_count() != before:
+            raise _ReadWhileLimited from exc
+        raise
+    if spotify_throttle.limited_count() != before:
+        raise _ReadWhileLimited
+    return result
+
+
+def _limited_note(playlist: MonitoredPlaylist) -> int:
+    logger.info(
+        'Watch "{}": Spotify limited requests while reading it; '
+        'checking it again once Spotify allows',
+        playlist.name,
+    )
+    return 0
+
+
 async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, files
     playlist: MonitoredPlaylist,
     db: PlaylistMonitorDB,
@@ -1128,7 +1208,12 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
     try:
         source_name, tracks = await asyncio.to_thread(
             fetch_playlist_named, playlist.source, playlist.spotify_id
+        
+        tracks = await _read_watch(
+            fetch_playlist_tracks, playlist.source, playlist.spotify_id
         )
+    except _ReadWhileLimited:
+        return _limited_note(playlist)
     except spotify_companion.CompanionWaiting:
         # A personal mix the Spotify companion hasn't read yet (a new
         # watch): ask it to read this one next. Not marked as checked, so
@@ -1141,12 +1226,14 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         if store is not None:
             await asyncio.to_thread(store.request, playlist.id)
         return 0
-    except Exception:
+    except Exception as exc:
         logger.exception('Failed to fetch playlist {}', playlist.spotify_id)
         await asyncio.to_thread(
             db.update_playlist, playlist.id, last_checked=_now_iso()
         )
+        await asyncio.to_thread(watch_reads.note_failure, playlist, exc)
         return 0
+    await asyncio.to_thread(watch_reads.note_ok, playlist)
     library = library or LibraryStores()
     # Renamed on its service: the watch, the playlist and everything kept
     # under its name follow (its files further down, after the songs).
@@ -1324,8 +1411,8 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
     await asyncio.to_thread(
         db.update_playlist,
         playlist.id,
-        last_checked=_now_iso(),
         last_track_count=len(tracks),
+        **_checked_now(),
     )
     await asyncio.to_thread(
         _forget_stale_failures,
@@ -2138,6 +2225,10 @@ async def _side_by_side(
             job = await queue.get()
             if job is _DONE:
                 return
+            if _budget_spent():
+                # Out of time (a scheduled check, see CheckBudget): no
+                # new song starts; those running finish.
+                continue
             try:
                 await work(job)
             except Exception:
@@ -2145,11 +2236,16 @@ async def _side_by_side(
 
     workers = [asyncio.create_task(worker()) for _ in range(max(1, limit))]
     try:
+        # Once out of time, nothing more is lined up either.
         if hasattr(jobs, '__aiter__'):
             async for job in jobs:  # type: ignore[union-attr]
+                if _budget_spent():
+                    break
                 await queue.put(job)
         else:
             for job in jobs:  # type: ignore[union-attr]
+                if _budget_spent():
+                    break
                 await queue.put(job)
         for _ in workers:
             await queue.put(_DONE)
@@ -2732,17 +2828,21 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     )
 
     try:
-        albums = await asyncio.to_thread(
+        albums = await _read_watch(
             _artist_discography, playlist, db, settings or {}
         )
-    except Exception:
+    except _ReadWhileLimited:
+        return _limited_note(playlist)
+    except Exception as exc:
         logger.exception(
             'Failed to fetch discography for artist {}', playlist.spotify_id
         )
         await asyncio.to_thread(
             db.update_playlist, playlist.id, last_checked=_now_iso()
         )
+        await asyncio.to_thread(watch_reads.note_failure, playlist, exc)
         return 0
+    await asyncio.to_thread(watch_reads.note_ok, playlist)
     spread_release_dates(albums)
     # The watch's page lists the whole catalogue from this listing.
     await asyncio.to_thread(db.catalogue.record, playlist.id, albums)
@@ -3149,8 +3249,8 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     await asyncio.to_thread(
         db.update_playlist,
         playlist.id,
-        last_checked=_now_iso(),
         last_track_count=_release_count(albums),
+        **_checked_now(),
     )
     return downloaded
 
@@ -3629,6 +3729,13 @@ async def monitor_loop(
                 await queue_pause.wait()
                 if not pl.enabled:
                     continue
+                if (
+                    pl.source == SOURCE_SPOTIFY
+                    and spotify_throttle.held_for() > 0
+                ):
+                    # Spotify asked to wait: its due watches are read once
+                    # it allows (see downtify.spotify_throttle).
+                    continue
                 if companion_reads(pl):
                     # The Spotify companion reads this mix in its own
                     # time slots and starts the check itself.
@@ -3645,6 +3752,8 @@ async def monitor_loop(
                 downloader = get_downloader()
                 if downloader is None:
                     continue
+                budget = CheckBudget(WATCH_CHECK_BUDGET_SECONDS)
+                token = _check_budget.set(budget)
                 try:
                     count = await check_watch(
                         pl,
@@ -3656,6 +3765,14 @@ async def monitor_loop(
                         get_library() if get_library else None,
                         get_podcasts() if get_podcasts else None,
                     )
+                    if budget.ran_out:
+                        logger.info(
+                            'Watch "{}" used its {} minutes; the rest of '
+                            'its songs download at the next sweep, after '
+                            'the other watches',
+                            pl.name,
+                            WATCH_CHECK_BUDGET_SECONDS // 60,
+                        )
                     if count > 0:
                         logger.info(
                             'Auto-downloaded {} new track(s) from "{}"',
@@ -3669,6 +3786,8 @@ async def monitor_loop(
                     logger.exception(
                         'Error while checking watch "{}"', pl.name
                     )
+                finally:
+                    _check_budget.reset(token)
         except Exception:
             logger.exception('Unexpected error in monitor loop')
         await asyncio.sleep(MONITOR_LOOP_INTERVAL)

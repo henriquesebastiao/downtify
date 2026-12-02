@@ -497,6 +497,7 @@ from . import (
     spotify,
     spotify_companion,
     stream,
+    watch_reads,
 )
 from .activity import ActivityLog, NowPlaying, describe_user_agent
 from .album_artist import PLAYLIST_ALBUM, as_playlist_album
@@ -738,6 +739,9 @@ from .slskd_provider import (
     normalize_slskd_quality,
     reset_slskd_parallelism,
 )
+from .still_missing import still_missing
+from .storage_forecast import held_counts
+from .storage_forecast import window_start as forecast_window_start
 from .storage_quota import (
     QUOTA_STATUS_CODE,
     QuotaExceededError,
@@ -808,6 +812,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Formats a download never brings into the library, whatever the
     # source (see downtify/audio_formats.py).
     'avoid_formats': [],
+    # Decode each new YouTube/SoundCloud download once, before it is
+    # converted; a damaged one (too short, decoding errors) is replaced by
+    # the next best format (downloader._damaged_source).
+    'verify_downloaded_audio': True,
     'output': '{artists} - {title}.{output-ext}',
     'generate_m3u': True,
     # Save each downloaded song's music video next to it (issue #680,
@@ -9813,6 +9821,63 @@ def get_queue(request: Request) -> list[dict[str, Any]]:
     return rows
 
 
+@router.get('/api/queue/missing')
+async def queue_still_missing(request: Request) -> dict[str, Any]:
+    """Every song that failed to download and hasn't come in since:
+    the watches' failing songs and the saved failed queue jobs, merged
+    (see :mod:`downtify.still_missing`). Saved, so it survives a reload
+    or a restart. One's own (every one for an admin)."""
+
+    return await asyncio.to_thread(_still_missing_for, request)
+
+
+def _still_missing_for(request: Request) -> dict[str, Any]:
+    admin = request_is_admin(request)
+    user_id = request_user_id(request)
+    watches: dict[int, dict[str, Any]] = {}
+    watch_rows: list[dict[str, Any]] = []
+    db = state.monitor_db
+    if db is not None:
+        for watch in db.list_playlists(None if admin else user_id):
+            if watch.kind == KIND_PODCAST:
+                continue
+            watches[watch.id] = {
+                'id': watch.id,
+                'name': watch.name,
+                'kind': watch.kind,
+            }
+        watch_rows = db.history.all_failures(watches)
+    queue_rows = []
+    store = state.pending_downloads
+    if store is not None:
+        try:
+            queue_rows = [
+                row
+                for row in store.failed_rows()
+                if admin or (user_id and user_id in row.user_ids)
+            ]
+        except Exception:
+            logger.exception('Could not read the saved failed downloads')
+    running: set[str] = set()
+    for song_id in {row.song_id for row in queue_rows}:
+        job = state.download_jobs.get(song_id)
+        if job is not None and job.get('status') in {'queued', 'downloading'}:
+            running.add(song_id)
+    downloaded: set[str] = set()
+    if db is not None:
+        ids = {str(r['track_id']) for r in watch_rows}
+        ids |= {row.song_id for row in queue_rows}
+        downloaded = db.history.downloaded_track_ids(ids)
+    songs = still_missing(
+        watch_rows,
+        watches,
+        queue_rows,
+        downloaded=downloaded,
+        running=running,
+    )
+    return {'songs': songs, 'total': len(songs)}
+
+
 @router.delete('/api/queue')
 def clear_queue(request: Request) -> dict:
     """Clear the queue. A job that hasn't started yet never starts;
@@ -10342,6 +10407,7 @@ async def update_settings_endpoint(
             elif key in {
                 'cover_largest',
                 'write_replaygain',
+                'verify_downloaded_audio',
                 'artist_watch_deezer',
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
@@ -10479,6 +10545,9 @@ async def update_settings_endpoint(
             if 'write_replaygain' in payload:
                 state.downloader.write_replaygain = state.settings[
                     'write_replaygain'
+            if 'verify_downloaded_audio' in payload:
+                state.downloader.verify_downloaded_audio = state.settings[
+                    'verify_downloaded_audio'
                 ]
             if 'overwrite_existing_files' in payload:
                 state.downloader.overwrite_existing_files = bool(
@@ -12016,7 +12085,12 @@ async def list_monitor_playlists(request: Request) -> list[dict[str, Any]]:
     db = _require_monitor_db()
     scope = None if request_is_admin(request) else request_user_id(request)
     playlists = await asyncio.to_thread(db.list_playlists, scope)
-    return [p.to_dict() for p in playlists]
+    # A watch whose playlist/artist keeps failing to read
+    # (downtify/watch_reads.py); ``None`` while it reads fine.
+    return [
+        {**p.to_dict(), 'read_failure': watch_reads.reads.status(p.id)}
+        for p in playlists
+    ]
 
 
 @router.get('/api/monitor/playlists/{playlist_id}/cover')
@@ -12767,16 +12841,17 @@ def _library_usage(days: int) -> dict[str, Any]:
     ctx = library_context()
     snapshots = state.usage_snapshots
     log = state.download_log
+    # One read covers the period and the forecast's own window.
+    first_day = min(start.date(), forecast_window_start(now)).isoformat()
     report = usage_report(
         **_usage_library_inputs(ctx),
-        snapshots=snapshots.since(start.date().isoformat())
-        if snapshots is not None
-        else [],
+        snapshots=snapshots.since(first_day) if snapshots is not None else [],
         downloads=log.since(start) if log is not None else [],
         downloads_since=log.first_at() if log is not None else None,
         disk=_disk_usage(ctx.download_dir),
         now=now,
         days=days,
+        **_forecast_inputs(),
     )
     if snapshots is not None:
         try:
@@ -12784,6 +12859,49 @@ def _library_usage(days: int) -> dict[str, Any]:
         except Exception:
             logger.opt(exception=True).debug('Could not note the library size')
     return report
+
+
+def _forecast_inputs() -> dict[str, Any]:
+    """What the storage forecast needs from the Playlist Monitor and the
+    queue - see :func:`downtify.library_usage.usage_report`."""
+
+    found: dict[str, Any] = {
+        'watch_events': [],
+        'watched_playlists': [],
+        'queued': 0,
+    }
+    store = state.pending_downloads
+    if store is not None:
+        try:
+            found['queued'] = len(store.rows())
+        except Exception:
+            logger.opt(exception=True).debug('Could not count the queue')
+    db = state.monitor_db
+    if db is None:
+        return found
+    try:
+        held = held_counts(db.list_all_downloaded_tracks())
+        failing = db.history.failure_counts()
+        found['watched_playlists'] = [
+            {
+                'id': watch.id,
+                'name': watch.name,
+                'expected': watch.last_track_count,
+                'held': held.get(watch.id, 0),
+                'failing': failing.get(watch.id, 0),
+            }
+            for watch in db.list_playlists()
+            # Artist watches count releases, not songs.
+            if watch.kind == KIND_PLAYLIST
+            and watch.enabled
+            and watch.last_checked
+        ]
+        found['watch_events'] = db.history.events()
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not read the Playlist Monitor for the storage forecast'
+        )
+    return found
 
 
 @router.get('/api/library/usage/scan')
@@ -13220,7 +13338,10 @@ def _monitor_watch_tracks(
             },
         })
     return {
-        'watch': watch.to_dict(),
+        'watch': {
+            **watch.to_dict(),
+            'read_failure': watch_reads.reads.status(watch.id),
+        },
         'tracks': tracks,
         'missing': len(order) - len(on_disk),
         'failures': _failures_with_next_try(db.history.failures(watch.id)),

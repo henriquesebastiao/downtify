@@ -28,6 +28,7 @@ Alapértelmezés szerint a Downtify az adatait a `DATABASE_DIR` alatti SQLite-f�
 | `DB_POOL_TIMEOUT` | `10` | Másodpercek, amennyit egy kérés szabad kapcsolatra vár, mielőtt meghiúsul. |
 | `DB_SEARCH_PATH` | _(nincs beállítva)_ | A használandó PostgreSQL-séma, más alkalmazásokkal megosztott adatbázishoz. Csak egyszerű azonosító: betűk, számjegyek és aláhúzásjelek, számjeggyel nem kezdődhet. Ha nincs beállítva: a szerver alapértelmezett sémája (`public`). |
 | `DATABASE_DIR` | `/data` | A beállítások, gyorsítótárak és SQLite-fájlok könyvtára. PostgreSQL mellett is használatban marad mindenre, ami nem adatbázistábla. |
+| `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | Ahol a yt-dlp letölti, átalakítja és felcímkézi a YouTube- és SoundCloud-dalokat, a zenemappán kívül. Az `in-progress/` a befejezetlen letöltéseket tartja (hiba esetén és induláskor törlődnek); a kész dal a `completed/` mappán át kerül a könyvtárba. A Navidrome sosem lát félkész fájlt. A `DOWNLOAD_DIR`-rel azonos lemezen az áthelyezés azonnali; másik lemezen a dal átmásolódik, majd a helyére nevezik át. |
 | `POSTGRES_PASSWORD` | `downtify` | Csak Docker Compose esetén (a tárolóban lévő `docker-compose.yml` olvassa, nem a szerver): a mellékelt `postgres` szolgáltatásban lévő `downtify` felhasználó jelszava, amelyet a `DATABASE_URL` is használ. Az első indítás előtt tedd egy `.env` fájlba a Compose-fájl mellé. A PostgreSQL csak az adatkötet létrehozásakor alkalmazza, így a későbbi módosítás nem változtatja meg egy meglévő adatbázis jelszavát. |
 
 ```yaml

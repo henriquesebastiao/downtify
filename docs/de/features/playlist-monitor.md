@@ -211,6 +211,18 @@ Klicke auf den Namen einer Beobachtung oder ihre Schaltfläche **Bearbeiten**. D
 
 Das ist praktisch für „lebende“ Playlists, die ersetzt werden: Öffne die Beobachtung, um zu prüfen, welcher Playlist sie wirklich folgt, und füge die neue ein, falls sie sich geändert hat.
 
+## Beobachtungen, die nicht gelesen werden können
+
+Jede Prüfung beginnt damit, die Titel der Playlist (oder die Veröffentlichungen des Künstlers) zu lesen. Scheitert das — die Playlist wurde gelöscht oder privat gestellt, der Dienst hat sich geändert oder nicht geantwortet —, bekommt die Beobachtung keine neuen Titel, und das stand bisher nur im Log.
+
+Jetzt, nach drei gescheiterten Prüfungen in Folge:
+
+- zeigt die Beobachtung auf der Monitor-Seite ein rotes Abzeichen **Nicht lesbar** (mit der Maus darüber siehst du Grund, seit wann und den Fehler), und ihre Seite sagt, warum;
+- listet der Filter **Nicht lesbar** neben **Alle** nur diese Beobachtungen;
+- meldet die [Benachrichtigung](notifications.md) zu **Beobachtungen** es einmal.
+
+Der Grund ist eine bestmögliche Vermutung aus dem Fehler: _nicht gefunden — gelöscht oder privat gestellt?_, _der Dienst hat nicht geantwortet_ oder _Spotify hat seinen Player geändert_. Die erste Prüfung, die sie wieder lesen kann, entfernt das Abzeichen, mit einer Nachricht „geht wieder“, falls die Warnung verschickt wurde. Die Zähler liegen in `<data>/watch_reads.json` und überstehen so einen Neustart; wird eine Beobachtung gelöscht, wird ihr Zähler vergessen.
+
 ## Sortierung
 
 Das Steuerelement **Sortieren nach** über der Liste ordnet den aktuellen Tab nach:

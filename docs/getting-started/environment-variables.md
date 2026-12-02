@@ -28,6 +28,7 @@ By default Downtify keeps its data in SQLite files under `DATABASE_DIR`. Set `DA
 | `DB_POOL_TIMEOUT` | `10` | Seconds a request waits for a free connection before it fails. |
 | `DB_SEARCH_PATH` | _(unset)_ | PostgreSQL schema to use, for a database shared with other applications. A plain identifier only: letters, digits and underscores, not starting with a digit. Unset: the server's default (`public`). |
 | `DATABASE_DIR` | `/data` | Directory for settings, caches and the SQLite files. It is still used with PostgreSQL, for everything that isn't a database table. |
+| `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | Where yt-dlp downloads, converts and tags songs from YouTube and SoundCloud, outside the music folder. `in-progress/` holds unfinished downloads (removed when one fails, and at start-up); a finished song moves through `completed/` into the library. Navidrome never sees a half-done file. Keep it on the same disk as `DOWNLOAD_DIR` and the move is instant; on another disk the song is copied, then renamed into place. |
 | `POSTGRES_PASSWORD` | `downtify` | Docker Compose only (read by the repository's `docker-compose.yml`, not by the server): the password of the `downtify` user in the bundled `postgres` service, which `DATABASE_URL` uses too. Put it in a `.env` file next to the Compose file before the first start. PostgreSQL applies it only when it creates its data volume, so changing it later doesn't change an existing database's password. |
 
 ```yaml

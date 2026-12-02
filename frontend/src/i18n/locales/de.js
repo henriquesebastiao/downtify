@@ -545,6 +545,29 @@ export default {
     playCountSpotify: 'Wiedergaben auf Spotify',
     playCountYoutubeMusic: 'Wiedergaben auf YouTube Music (ungefähr)',
   },
+  stillMissing: {
+    hint: 'Jeder Song, der fehlgeschlagen ist und seitdem nicht heruntergeladen wurde, aus deinen Beobachtungen und der Warteschlange. Die Liste wird gespeichert und bleibt nach einem Neuladen oder Neustart erhalten. Ein Song verschwindet, sobald irgendeine Quelle ihn herunterlädt. Versuche es nach einem Update (yt-dlp-Fix, neue Quelle) erneut.',
+    tryAll: 'Alle erneut versuchen ({count})',
+    tryOne: 'Erneut versuchen',
+    retrying: 'Wird erneut versucht',
+    fromQueue: 'Aus der Warteschlange',
+    attempts: {
+      one: '{count} Mal fehlgeschlagen',
+      other: '{count} Mal fehlgeschlagen',
+    },
+    since: 'zuerst {when}',
+    last: 'zuletzt {when}',
+    emptyTitle: 'Nichts fehlt',
+    emptyBody: 'Jeder fehlgeschlagene Song wurde inzwischen heruntergeladen.',
+    started: {
+      one: '{count} neuer Versuch gestartet',
+      other: '{count} neue Versuche gestartet',
+    },
+    checkFailed: {
+      one: '{count} Beobachtung konnte nicht geprüft werden',
+      other: '{count} Beobachtungen konnten nicht geprüft werden',
+    },
+  },
   slskdMisses: {
     title: 'Warum slskd nicht genutzt wurde',
     hint: 'Songs, die eine andere Quelle geladen hat oder die nirgends gefunden wurden, nachdem slskd nichts hatte. Klicke auf einen Grund für Beispiele und was zu ändern ist.',
@@ -617,6 +640,7 @@ export default {
     tabQueued: 'Wartend',
     tabDone: 'Abgeschlossen',
     tabFailed: 'Fehlgeschlagen',
+    tabMissing: 'Fehlt noch',
     tabAll: 'Alle',
     countActive: {
       one: '{count} wird heruntergeladen',
@@ -1037,6 +1061,51 @@ export default {
       metadata: 'Künstlerfotos und -profile',
       temporary: 'Temporäre Dateien',
       other: 'Sonstiges',
+    },
+    forecast: {
+      title: 'Wann die Festplatte voll ist',
+      hint: 'Berechnet aus dem Wachstum der letzten {weeks} Wochen, egal welcher Zeitraum oben gewählt ist.',
+      fullIn: 'Voll in etwa {span}',
+      beyond: 'Mehr als zehn Jahre nicht voll',
+      notGrowing: 'Die Festplatte füllt sich nicht',
+      notGrowingHint:
+        'Die Bibliothek ist zuletzt nicht im üblichen Tempo gewachsen, daher gibt es kein Datum.',
+      backlogTooBig: 'Was noch herunterzuladen ist, passt nicht',
+      backlogTooBigHint:
+        'Etwa {size} sind noch herunterzuladen, und auf der Festplatte sind {free} frei.',
+      around: 'Um den {date}, mit jetzt {free} frei.',
+      range:
+        'Zwischen {soonest}, wenn das Tempo der letzten zwei Wochen anhält, und {latest} beim langsameren Tempo.',
+      tenYears: 'mehr als zehn Jahren',
+      rough: {
+        one: 'Erst {count} Tag Verlauf, daher ist das eine grobe Schätzung.',
+        other: 'Erst {count} Tage Verlauf, daher ist das eine grobe Schätzung.',
+      },
+      span: {
+        day: { one: '{count} Tag', other: '{count} Tagen' },
+        week: { one: '{count} Woche', other: '{count} Wochen' },
+        month: { one: '{count} Monat', other: '{count} Monaten' },
+        year: { one: '{count} Jahr', other: '{count} Jahren' },
+      },
+      usualPace: 'Übliches Tempo',
+      recentPace: { one: 'Letzter Tag', other: 'Letzte {count} Tage' },
+      stillTitle: 'Noch herunterzuladen',
+      stillHint:
+        '{songs} Titel, etwa {size} bei {each} pro Titel, werden zuerst vom freien Speicher abgezogen.',
+      queue: 'In der Warteschlange',
+      leftOutTitle: 'Aus dem üblichen Tempo herausgenommen',
+      leftOutHint:
+        'Einmalige Schübe, durch die es so aussähe, als würde die Festplatte viel früher voll.',
+      firstCheck: '{name}: erster Download',
+      busyWeek: 'Volle Woche, {from} – {to}',
+      driversTitle: 'Was sie wachsen lässt',
+      driversHint:
+        'Was jede Beobachtung nach ihrem ersten Download hinzugefügt hat, als Wochendurchschnitt der letzten {weeks} Wochen.',
+      moreWatches: {
+        one: '{count} weitere Beobachtung',
+        other: '{count} weitere Beobachtungen',
+      },
+      otherGrowth: 'Alles andere (manuelle Downloads, abzüglich Löschungen)',
     },
   },
   album: {
@@ -1553,6 +1622,12 @@ export default {
     save: 'Speichern',
     saved: 'Überwachung aktualisiert',
     retargeted: '{name} wird jetzt überwacht',
+    filterCantRead: 'Nicht lesbar',
+    cantRead: 'Nicht lesbar',
+    cantReadLine:
+      '{reason}. Die letzten {count} Prüfungen sind gescheitert, daher bekommt diese Beobachtung keine neuen Titel, bis sie wieder gelesen werden kann.',
+    cantReadTitle:
+      '{reason}. {count} Prüfungen in Folge gescheitert (zuerst {when}); die Beobachtung bekommt keine neuen Titel, bis sie gelesen werden kann. Fehler: {error}',
   },
   artistReleases: {
     title: 'Veröffentlichungen',
@@ -2017,6 +2092,9 @@ export default {
     avoidFormatsHint:
       'Downloads bringen nie eine Datei in diesen Formaten in deine Bibliothek. slskd überspringt sie und sucht eine andere Datei; liefert eine Quelle trotzdem eine, gilt das als nichts gefunden, und die nächste Quelle wird versucht. Dein Download-Format kann keines davon sein.',
     avoidFormatsLocked: 'Dein Download-Format kann nicht gemieden werden',
+    verifyAudio: 'Heruntergeladenes Audio prüfen',
+    verifyAudioHint:
+      'Jeder von YouTube oder SoundCloud heruntergeladene Titel wird einmal dekodiert. Kam das Audio beschädigt an – falsche Länge oder Dekodierfehler –, wird stattdessen das nächstbeste Format heruntergeladen. Dauert pro Titel einen Moment.',
     filesGroup: 'Dateien',
     template: 'Dateiname',
     templateHint: 'Verwende /, um Ordner zu erstellen.',
@@ -2744,6 +2822,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
     event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',
+    event_watch_failing: 'Eine Beobachtung ist nicht lesbar oder geht wieder',
     event_disk_space:
       'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
     event_spotify:
@@ -3129,6 +3208,43 @@ export default {
     formatsInTrash: 'Die Originale liegen 30 Tage im Musik-Papierkorb.',
     formatsDeleted: 'Die Originale wurden gelöscht.',
     formatsFailed: 'Nicht umwandelbar, unverändert gelassen: {count}',
+    broken: {
+      title: 'Defekte Songs',
+      hint: 'Songs, die nicht abspielen: leere Dateien oder Dateien, die sich nicht als Audio lesen lassen, oft Reste eines mittendrin abgebrochenen Downloads. Jeder lässt sich wie jeder Song neu herunterladen, und die neue Datei übernimmt seine Playlists, Likes und Watches. Findet auch die Reste unfertiger Downloads (.part, .ytdl, .webm).',
+      find: 'Defekte Songs suchen',
+      none: 'Keine defekten Songs.',
+      found: 'Defekte Songs: {count}.',
+      unknownNote:
+        'Downtify kann nicht sagen, welche Songs das sind (kein Eintrag, keine Tags, kein Name „Künstler - Titel“), daher lassen sie sich nicht neu herunterladen: {count}.',
+      reasonEmpty: 'leere Datei',
+      reasonUnreadable: 'nicht als Audio lesbar',
+      unknown: 'unbekannter Song',
+      listLabel: 'Defekte Songs',
+      again: 'Neu herunterladen ({count})',
+      againTitle: 'Diese Songs neu herunterladen?',
+      againBody:
+        'Neu herunterzuladende Songs: {count}. Jeder wird aus deinen Quellen in deiner Reihenfolge geladen, die neue Datei übernimmt Playlists, Likes und Watches der defekten, und die defekte Datei kommt {where}. Ein Song, der sich nicht laden lässt, behält seine Datei wie sie war. Das kann dauern; du kannst zwischen den Songs anhalten.',
+      againConfirm: 'Neu herunterladen',
+      replaced: 'Neu heruntergeladen: {count}.',
+      stopped: 'Angehalten. Unverändert gelassen: {count}.',
+      failed:
+        'Konnten nicht neu heruntergeladen werden, unverändert gelassen: {count}',
+      leftovers: 'Reste unfertiger Downloads: {count} · {size}',
+      leftoversNone: 'Keine Reste unfertiger Downloads.',
+      leftoversRemove: 'Reste entfernen',
+      leftoversTitle: 'Diese Reste entfernen?',
+      leftoversBody:
+        'Endgültig zu entfernende Dateien: {count} ({size}). Es sind Teile nie fertiger Downloads (.part, .ytdl, .webm…), keine Songs.',
+      leftoversConfirm: 'Entfernen',
+      leftoversRemoved: 'Entfernt: {count} · {size}.',
+      badge: 'Zu beheben: {count}',
+      error: {
+        missing: 'die Datei ist weg',
+        broken_plays: 'sie spielt jetzt',
+        broken_unknown: 'Downtify kann nicht sagen, welcher Song es ist',
+        broken_download_failed: 'keine deiner Quellen hatte ihn',
+      },
+    },
     convertError: {
       missing: 'die Datei ist weg',
       convert_failed: 'ffmpeg konnte sie nicht lesen',
@@ -3153,6 +3269,10 @@ export default {
     step: {
       convert: 'Dateien werden umgewandelt…',
       convert_publish: 'Bibliothek wird aktualisiert…',
+      broken_list: 'Dateien der Bibliothek werden aufgelistet…',
+      broken_read: 'Jeder Song wird geprüft…',
+      redownload: 'Songs werden neu heruntergeladen…',
+      leftovers_clean: 'Reste werden entfernt…',
       starting: 'Startet…',
       library: 'Bibliothek wird gelesen…',
       playlists: 'Playlists werden gelesen…',

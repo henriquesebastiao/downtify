@@ -123,6 +123,12 @@ function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
 }
 
+// Songs that failed and haven't come in since: the Queue's "Still
+// missing" tab (saved, so it outlives a reload).
+function getStillMissing() {
+  return API.get('/api/queue/missing')
+}
+
 function getVersion() {
   return API.get('/api/version')
     .then((res) => {
@@ -1143,6 +1149,18 @@ function doctorCancel() {
 }
 
 // Pauses the download queue, then checks every slskd leftover.
+function doctorBrokenScan() {
+  return API.post('/api/doctor/broken/scan')
+}
+
+function doctorBrokenRedownload(files) {
+  return API.post('/api/doctor/broken/redownload', { files })
+}
+
+function doctorLeftoversClean(files) {
+  return API.post('/api/doctor/broken/leftovers/clean', { files })
+}
+
 function doctorFormatsScan(formats) {
   return API.post('/api/doctor/formats/scan', { formats })
 }
@@ -1359,6 +1377,7 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  getStillMissing,
   getSlskdMisses,
   resetSlskdMisses,
   metadataLibrary,
@@ -1557,6 +1576,9 @@ export default {
   doctorScan,
   doctorCancel,
   doctorSlskdScan,
+  doctorBrokenScan,
+  doctorBrokenRedownload,
+  doctorLeftoversClean,
   doctorFormatsScan,
   doctorFormatsConvert,
   doctorSlskdFiles,

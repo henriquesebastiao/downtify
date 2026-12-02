@@ -546,6 +546,29 @@ export default {
     playCountSpotify: 'Écoutes sur Spotify',
     playCountYoutubeMusic: 'Écoutes sur YouTube Music (approximatif)',
   },
+  stillMissing: {
+    hint: "Chaque morceau qui a échoué et n'a pas été téléchargé depuis, venant de vos suivis et de la file. La liste est enregistrée : elle reste après un rechargement ou un redémarrage. Un morceau quitte la liste dès qu'une source le télécharge. Après une mise à jour (correctif yt-dlp, nouvelle source), réessayez.",
+    tryAll: 'Tout réessayer ({count})',
+    tryOne: 'Réessayer',
+    retrying: 'Nouvel essai',
+    fromQueue: 'Depuis la file',
+    attempts: {
+      one: 'Échec {count} fois',
+      other: 'Échec {count} fois',
+    },
+    since: 'premier {when}',
+    last: 'dernier {when}',
+    emptyTitle: 'Rien ne manque',
+    emptyBody: 'Chaque morceau en échec a été téléchargé depuis.',
+    started: {
+      one: '{count} nouvel essai lancé',
+      other: '{count} nouveaux essais lancés',
+    },
+    checkFailed: {
+      one: 'Impossible de vérifier {count} suivi',
+      other: 'Impossible de vérifier {count} suivis',
+    },
+  },
   slskdMisses: {
     title: "Pourquoi slskd n'a pas servi",
     hint: "Les chansons qu'une autre source a téléchargées, ou introuvables, quand slskd n'avait rien. Cliquez sur une raison pour des exemples et ce qu'il faut changer.",
@@ -618,6 +641,7 @@ export default {
     tabQueued: 'En attente',
     tabDone: 'Terminés',
     tabFailed: 'Échecs',
+    tabMissing: 'Toujours manquants',
     tabAll: 'Tous',
     countActive: {
       one: '{count} en téléchargement',
@@ -1037,6 +1061,53 @@ export default {
       metadata: "Photos et profils d'artistes",
       temporary: 'Fichiers temporaires',
       other: 'Autres',
+    },
+    forecast: {
+      title: 'Quand le disque sera plein',
+      hint: 'Calculé sur la croissance des {weeks} dernières semaines, quelle que soit la période choisie ci-dessus.',
+      fullIn: 'Plein dans environ {span}',
+      beyond: 'Pas plein avant plus de dix ans',
+      notGrowing: 'Le disque ne se remplit pas',
+      notGrowingHint:
+        'La bibliothèque n’a pas grandi à son rythme habituel ces derniers temps, donc il n’y a pas de date à donner.',
+      backlogTooBig: 'Ce qui reste à télécharger ne tiendra pas',
+      backlogTooBigHint:
+        'Il reste environ {size} à télécharger, et le disque a {free} de libre.',
+      around: 'Vers le {date}, avec {free} de libre aujourd’hui.',
+      range:
+        'Entre le {soonest} si le rythme des deux dernières semaines se maintient et le {latest} au rythme plus lent.',
+      tenYears: 'plus de dix ans',
+      rough: {
+        one: 'Seulement {count} jour d’historique pour l’instant, c’est donc une estimation grossière.',
+        other:
+          'Seulement {count} jours d’historique pour l’instant, c’est donc une estimation grossière.',
+      },
+      span: {
+        day: { one: '{count} jour', other: '{count} jours' },
+        week: { one: '{count} semaine', other: '{count} semaines' },
+        month: { one: '{count} mois', other: '{count} mois' },
+        year: { one: '{count} an', other: '{count} ans' },
+      },
+      usualPace: 'Rythme habituel',
+      recentPace: { one: 'Dernier jour', other: '{count} derniers jours' },
+      stillTitle: 'Reste à télécharger',
+      stillHint:
+        '{songs} morceaux, environ {size} à {each} par morceau, sont d’abord retirés de l’espace libre.',
+      queue: 'En attente dans la file',
+      leftOutTitle: 'Exclu du rythme habituel',
+      leftOutHint:
+        'Des pics ponctuels qui feraient croire que le disque se remplira bien plus tôt que prévu.',
+      firstCheck: '{name} : premier téléchargement',
+      busyWeek: 'Semaine chargée, {from} – {to}',
+      driversTitle: 'Ce qui le fait grossir',
+      driversHint:
+        'Ce que chaque suivi a ajouté après son premier téléchargement, en moyenne par semaine sur les {weeks} dernières semaines.',
+      moreWatches: {
+        one: '{count} autre suivi',
+        other: '{count} autres suivis',
+      },
+      otherGrowth:
+        'Tout le reste (téléchargements manuels, moins les suppressions)',
     },
   },
   album: {
@@ -1545,6 +1616,12 @@ export default {
     save: 'Enregistrer',
     saved: 'Surveillance mise à jour',
     retargeted: 'Surveillance de {name}',
+    filterCantRead: 'Illisible',
+    cantRead: 'Illisible',
+    cantReadLine:
+      '{reason}. Les {count} dernières vérifications ont échoué, donc ce suivi ne reçoit plus de nouveaux morceaux tant qu’il ne peut pas être relu.',
+    cantReadTitle:
+      '{reason}. {count} vérifications d’affilée ont échoué (la première {when}) ; le suivi ne reçoit plus de nouveaux morceaux tant qu’il ne peut pas être lu. Erreur : {error}',
   },
   artistReleases: {
     title: 'Sorties',
@@ -2011,6 +2088,9 @@ export default {
     avoidFormatsHint:
       'Les téléchargements n’ajoutent jamais un fichier dans ces formats à ta bibliothèque. slskd les ignore et cherche un autre fichier ; une source qui en fournit un quand même compte comme n’ayant rien trouvé, et la source suivante est essayée. Ton format de téléchargement ne peut pas en faire partie.',
     avoidFormatsLocked: 'Ton format de téléchargement ne peut pas être évité',
+    verifyAudio: 'Vérifier l’audio téléchargé',
+    verifyAudioHint:
+      'Chaque titre téléchargé depuis YouTube ou SoundCloud est décodé une fois. Si l’audio est arrivé endommagé — mauvaise durée ou erreurs de décodage —, le meilleur format suivant est téléchargé à la place. Prend un instant par titre.',
     filesGroup: 'Fichiers',
     template: 'Nom de fichier',
     templateHint: 'Utilisez / pour créer des dossiers.',
@@ -2730,6 +2810,7 @@ export default {
     event_ytdlp:
       'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
     event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',
+    event_watch_failing: 'Un suivi est illisible, ou fonctionne à nouveau',
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
@@ -3110,6 +3191,42 @@ export default {
       'Les originaux sont dans la corbeille musicale pendant 30 jours.',
     formatsDeleted: 'Les originaux ont été supprimés.',
     formatsFailed: 'Impossibles à convertir, laissés tels quels : {count}',
+    broken: {
+      title: 'Morceaux cassés',
+      hint: 'Des morceaux qui ne se lisent pas : fichiers vides, ou illisibles comme audio, souvent laissés par un téléchargement interrompu en cours de route. Chacun peut être retéléchargé comme n’importe quel morceau, et le nouveau fichier reprend ses playlists, j’aime et surveillances. Trouve aussi les restes de téléchargements inachevés (.part, .ytdl, .webm).',
+      find: 'Chercher les morceaux cassés',
+      none: 'Aucun morceau cassé.',
+      found: 'Morceaux cassés : {count}.',
+      unknownNote:
+        'Downtify ne sait pas de quels morceaux il s’agit (ni enregistrement, ni tags, ni nom « Artiste - Titre »), ils ne peuvent donc pas être retéléchargés : {count}.',
+      reasonEmpty: 'fichier vide',
+      reasonUnreadable: 'illisible comme audio',
+      unknown: 'morceau inconnu',
+      listLabel: 'Morceaux cassés',
+      again: 'Retélécharger ({count})',
+      againTitle: 'Retélécharger ces morceaux ?',
+      againBody:
+        'Morceaux à retélécharger : {count}. Chacun est téléchargé depuis vos sources dans votre ordre, le nouveau fichier reprend les playlists, j’aime et surveillances du fichier cassé, et le fichier cassé va {where}. Un morceau qui ne se télécharge pas garde son fichier tel quel. Cela peut prendre du temps ; vous pouvez arrêter entre deux morceaux.',
+      againConfirm: 'Retélécharger',
+      replaced: 'Retéléchargés : {count}.',
+      stopped: 'Arrêté. Laissés tels quels : {count}.',
+      failed: 'Impossible de les retélécharger, laissés tels quels : {count}',
+      leftovers: 'Restes de téléchargements inachevés : {count} · {size}',
+      leftoversNone: 'Aucun reste de téléchargement inachevé.',
+      leftoversRemove: 'Supprimer les restes',
+      leftoversTitle: 'Supprimer ces restes ?',
+      leftoversBody:
+        'Fichiers à supprimer définitivement : {count} ({size}). Ce sont des morceaux de téléchargements jamais terminés (.part, .ytdl, .webm…), pas des chansons.',
+      leftoversConfirm: 'Supprimer',
+      leftoversRemoved: 'Supprimés : {count} · {size}.',
+      badge: 'À réparer : {count}',
+      error: {
+        missing: 'le fichier n’est plus là',
+        broken_plays: 'il se lit maintenant',
+        broken_unknown: 'Downtify ne sait pas de quel morceau il s’agit',
+        broken_download_failed: 'aucune de vos sources ne l’avait',
+      },
+    },
     convertError: {
       missing: 'le fichier a disparu',
       convert_failed: 'ffmpeg n’a pas pu le lire',
@@ -3134,6 +3251,10 @@ export default {
     step: {
       convert: 'Conversion des fichiers…',
       convert_publish: 'Mise à jour de la bibliothèque…',
+      broken_list: 'Liste des fichiers de la bibliothèque…',
+      broken_read: 'Vérification de chaque morceau…',
+      redownload: 'Retéléchargement des morceaux…',
+      leftovers_clean: 'Suppression des restes…',
       starting: 'Démarrage…',
       library: 'Lecture de la bibliothèque…',
       playlists: 'Lecture des playlists…',

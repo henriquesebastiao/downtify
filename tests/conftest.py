@@ -38,6 +38,20 @@ def _offline_metadata_lookups(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _downloads_decode_cleanly(monkeypatch):
+    """Fake YoutubeDLs write placeholder bytes, which the decode check
+    (``verify_downloaded_audio``, on by default) would hand to ffmpeg:
+    here every download decodes fine. Tests of the check install their
+    own ``_decode_audio``."""
+
+    monkeypatch.setattr(
+        downloader_mod,
+        '_decode_audio',
+        lambda path: downloader_mod._DecodedAudio(None, None, 0),
+    )
+
+
+@pytest.fixture(autouse=True)
 def _no_remembered_slskd_failures():
     """slskd candidates that failed are remembered process-wide
     (``slskd_provider.remember_failure``): each test starts with none."""

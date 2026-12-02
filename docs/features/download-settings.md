@@ -38,6 +38,12 @@ YouTube's audio tops out at roughly **128–160 kbps** (AAC or Opus), and Downti
 
 Downloads never bring a file in these formats into your library, whatever the source. slskd leaves out files in them when it picks one, whatever its own format list and **Only allow listed formats** say, and a source that hands one over anyway (Deemix, or a file slskd already had) counts as having found nothing, so the next source is tried. YouTube and SoundCloud downloads are converted to the **Format** above, so they never produce one. The Downloads format itself can't be avoided. Files already in the library are converted by the Doctor's **Formats to convert**.
 
+## Check downloaded audio
+
+**Settings → Downloads & files → Check downloaded audio** (on by default) decodes every song downloaded from YouTube or SoundCloud once, right after the download and before it is converted to the **Format** above, so the check works whatever format you keep. It compares the length that actually decodes with the length the file's header states and with the length YouTube (or SoundCloud) gives for the video. Now and then YouTube serves a damaged stream — mostly its Premium Opus format (774, which yt-dlp picks when your cookies belong to a YouTube Premium account): the header says 59 minutes while only two and a half decode, or decoding runs into thousands of errors. Converted as it is, such a stream would become a clean-looking file that is cut short or glitchy. Instead it is deleted and the next best format of the same video is downloaded, up to three more; the queue shows *Checking audio* meanwhile. When every format comes out damaged, the download fails with a message saying so, and nothing is kept.
+
+A download counts as damaged when it decodes more than 3 seconds or 10 % (whichever is more) shorter than its header or the video's length says, or when decoding reports 50 errors or more; a clean download reports none. The check adds a moment per song. If ffmpeg can't run it, the file is kept and the reason is logged. **Replace audio** goes through the same check; files from slskd and Deemix aren't decoded. Turn the setting off to keep every download as it arrives.
+
 ## Output filename template
 
 The default filename template is:

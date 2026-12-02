@@ -59,6 +59,7 @@ EVENTS = (
     'slskd_outage',
     'ytdlp',
     'youtube_cookies',
+    'watch_failing',
     'disk_space',
     'spotify',
 )
@@ -69,6 +70,7 @@ _ADDED_EVENTS = (
     'slskd_outage',
     'ytdlp',
     'youtube_cookies',
+    'watch_failing',
     'disk_space',
     'spotify',
 )  # 2026-11
@@ -100,6 +102,7 @@ _DEFAULT_EVENTS = [
     'slskd_outage',
     'ytdlp',
     'youtube_cookies',
+    'watch_failing',
     'disk_space',
     'spotify',
 ]
@@ -402,6 +405,9 @@ _EVENT_TEXT = {
         'YouTube cookies: {n} changes',
         'warning',
     ),
+    # A watch's playlist/artist can't be read, or can again
+    # (downtify/watch_reads.py).
+    'watch_failing': ('Watch', 'Watches: {n} changes', 'warning'),
     # Downloads paused for low disk space, or resumed
     # (downtify/disk_guard.py).
     'disk_space': ('Disk space', 'Disk space: {n} changes', 'warning'),

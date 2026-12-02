@@ -28,6 +28,7 @@ Por padrão, o Downtify guarda os dados em arquivos SQLite dentro de `DATABASE_D
 | `DB_POOL_TIMEOUT` | `10` | Segundos que uma requisição espera por uma conexão livre antes de falhar. |
 | `DB_SEARCH_PATH` | _(não definida)_ | Schema do PostgreSQL a usar, para um banco compartilhado com outras aplicações. Apenas um identificador simples: letras, dígitos e underscores, sem começar com dígito. Não definida: o padrão do servidor (`public`). |
 | `DATABASE_DIR` | `/data` | Diretório das configurações, caches e dos arquivos SQLite. Continua em uso com PostgreSQL, para tudo que não é tabela do banco. |
+| `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | Onde o yt-dlp baixa, converte e etiqueta as músicas do YouTube e do SoundCloud, fora da pasta de música. `in-progress/` guarda os downloads inacabados (apagados quando um falha e na inicialização); uma música pronta passa por `completed/` até a biblioteca. O Navidrome nunca vê um arquivo pela metade. No mesmo disco que `DOWNLOAD_DIR` a mudança é instantânea; em outro disco a música é copiada e depois renomeada no lugar. |
 | `POSTGRES_PASSWORD` | `downtify` | Somente Docker Compose (lida pelo `docker-compose.yml` do repositório, não pelo servidor): a senha do usuário `downtify` no serviço `postgres` incluído, que o `DATABASE_URL` também usa. Coloque-a em um arquivo `.env` ao lado do Compose antes da primeira inicialização. O PostgreSQL só a aplica ao criar o volume de dados, então mudá-la depois não altera a senha de um banco existente. |
 
 ```yaml

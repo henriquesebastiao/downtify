@@ -110,6 +110,7 @@ const settings = ref({
   acoustid_enabled: false,
   aurral_enabled: false,
   avoid_formats: [],
+  verify_downloaded_audio: true,
   search_albums: true,
   mini_player_enabled: true,
 })

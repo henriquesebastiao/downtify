@@ -524,6 +524,29 @@ export default {
     playCountSpotify: 'Spotify 재생 횟수',
     playCountYoutubeMusic: 'YouTube Music 재생 횟수 (근사치)',
   },
+  stillMissing: {
+    hint: '실패한 뒤 아직 다운로드되지 않은 모든 곡입니다(감시 항목과 대기열). 저장되므로 새로고침이나 재시작 후에도 남아 있습니다. 어떤 소스든 곡을 다운로드하면 목록에서 사라집니다. 업데이트(yt-dlp 수정, 새 소스) 후 다시 시도하세요.',
+    tryAll: '모두 다시 시도 ({count})',
+    tryOne: '다시 시도',
+    retrying: '다시 시도 중',
+    fromQueue: '대기열에서',
+    attempts: {
+      one: '{count}회 실패',
+      other: '{count}회 실패',
+    },
+    since: '처음 {when}',
+    last: '마지막 {when}',
+    emptyTitle: '없는 곡이 없습니다',
+    emptyBody: '실패한 곡은 모두 그 뒤 다운로드되었습니다.',
+    started: {
+      one: '{count}개 다시 시도 시작',
+      other: '{count}개 다시 시도 시작',
+    },
+    checkFailed: {
+      one: '감시 항목 {count}개를 확인하지 못했습니다',
+      other: '감시 항목 {count}개를 확인하지 못했습니다',
+    },
+  },
   slskdMisses: {
     title: 'slskd를 쓰지 못한 이유',
     hint: 'slskd에 없어서 다른 소스가 받았거나 아무 데서도 찾지 못한 곡입니다. 이유를 누르면 예시와 바꿀 설정이 나옵니다.',
@@ -595,6 +618,7 @@ export default {
     tabQueued: '대기 중',
     tabDone: '완료',
     tabFailed: '실패',
+    tabMissing: '아직 없음',
     tabAll: '전체',
     countActive: {
       one: '{count}개 다운로드 중',
@@ -1004,6 +1028,51 @@ export default {
       metadata: '아티스트 사진 및 프로필',
       temporary: '임시 파일',
       other: '기타',
+    },
+    forecast: {
+      title: '디스크가 가득 차는 시점',
+      hint: '위에서 어떤 기간을 골랐든 최근 {weeks}주 동안의 증가량으로 계산합니다.',
+      fullIn: '약 {span} 후 가득 참',
+      beyond: '10년 넘게 가득 차지 않음',
+      notGrowing: '디스크가 차고 있지 않음',
+      notGrowingHint:
+        '최근 라이브러리가 평소 속도로 늘지 않아 날짜를 알려 드릴 수 없습니다.',
+      backlogTooBig: '남은 다운로드가 들어가지 않음',
+      backlogTooBigHint:
+        '아직 약 {size}를 받아야 하는데 디스크 여유 공간은 {free}입니다.',
+      around: '{date} 무렵, 지금 여유 공간 {free}.',
+      range:
+        '최근 2주 속도가 이어지면 {soonest}, 더 느린 속도면 {latest} 사이.',
+      tenYears: '10년 이상',
+      rough: {
+        one: '아직 {count}일치 기록뿐이라 대략적인 추정입니다.',
+        other: '아직 {count}일치 기록뿐이라 대략적인 추정입니다.',
+      },
+      span: {
+        day: { one: '{count}일', other: '{count}일' },
+        week: { one: '{count}주', other: '{count}주' },
+        month: { one: '{count}개월', other: '{count}개월' },
+        year: { one: '{count}년', other: '{count}년' },
+      },
+      usualPace: '평소 속도',
+      recentPace: { one: '최근 하루', other: '최근 {count}일' },
+      stillTitle: '아직 받을 것',
+      stillHint:
+        '{songs}곡, 곡당 {each}로 약 {size}를 먼저 여유 공간에서 뺍니다.',
+      queue: '대기열에서 기다리는 중',
+      leftOutTitle: '평소 속도에서 제외',
+      leftOutHint:
+        '디스크가 실제보다 훨씬 빨리 찰 것처럼 보이게 만드는 일회성 급증입니다.',
+      firstCheck: '{name}: 첫 다운로드',
+      busyWeek: '바쁜 주, {from} – {to}',
+      driversTitle: '늘어나는 원인',
+      driversHint:
+        '각 감시 항목이 첫 다운로드 이후 추가한 양을 최근 {weeks}주의 주간 평균으로 보여 줍니다.',
+      moreWatches: {
+        one: '감시 항목 {count}개 더',
+        other: '감시 항목 {count}개 더',
+      },
+      otherGrowth: '그 밖의 모든 것(직접 받은 다운로드에서 삭제분 제외)',
     },
   },
   album: {
@@ -1501,6 +1570,12 @@ export default {
     save: '저장',
     saved: '모니터링 설정이 업데이트되었습니다',
     retargeted: '이제 {name}을(를) 모니터링합니다',
+    filterCantRead: '읽을 수 없음',
+    cantRead: '읽을 수 없음',
+    cantReadLine:
+      '{reason}. 최근 {count}번의 확인이 실패하여, 이 감시 항목은 다시 읽을 수 있을 때까지 새 곡을 받지 않습니다.',
+    cantReadTitle:
+      '{reason}. 연속 {count}번 확인 실패(처음 {when}). 이 감시 항목은 읽을 수 있을 때까지 새 곡을 받지 않습니다. 오류: {error}',
   },
   artistReleases: {
     title: '발매작',
@@ -1950,6 +2025,9 @@ export default {
     avoidFormatsHint:
       '다운로드는 이 형식의 파일을 라이브러리에 절대 들이지 않습니다. slskd는 이 형식을 건너뛰고 다른 파일을 찾으며, 어떤 소스가 그래도 이 형식을 주면 아무것도 찾지 못한 것으로 보고 다음 소스를 시도합니다. 다운로드 형식은 여기에 넣을 수 없습니다.',
     avoidFormatsLocked: '다운로드 형식은 피할 수 없습니다',
+    verifyAudio: '다운로드한 음원 확인',
+    verifyAudioHint:
+      'YouTube나 SoundCloud에서 다운로드한 곡을 한 번씩 디코딩합니다. 음원이 손상된 채 받아졌다면(길이가 다르거나 디코딩 오류가 있으면) 대신 다음으로 좋은 포맷을 다운로드합니다. 곡마다 잠시 시간이 걸립니다.',
     filesGroup: '파일',
     template: '파일명 템플릿',
     templateHint: '/ 문자를 사용하여 하위 폴더를 구성할 수 있습니다.',
@@ -2658,6 +2736,7 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
     event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',
+    event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },
@@ -3034,6 +3113,42 @@ export default {
     formatsInTrash: '원본은 30일 동안 음악 휴지통에 있습니다.',
     formatsDeleted: '원본을 삭제했습니다.',
     formatsFailed: '변환하지 못해 그대로 둔 파일: {count}',
+    broken: {
+      title: '손상된 곡',
+      hint: '재생되지 않는 곡: 빈 파일이나 오디오로 읽을 수 없는 파일로, 대개 도중에 멈춘 다운로드가 남긴 것입니다. 각 곡은 다른 곡처럼 다시 다운로드할 수 있으며, 새 파일이 재생목록, 좋아요, 감시를 이어받습니다. 끝나지 않은 다운로드가 남긴 조각(.part, .ytdl, .webm)도 찾습니다.',
+      find: '손상된 곡 찾기',
+      none: '손상된 곡이 없습니다.',
+      found: '손상된 곡: {count}.',
+      unknownNote:
+        '어떤 곡인지 Downtify가 알 수 없어(기록, 태그, "아티스트 - 제목" 이름 없음) 다시 다운로드할 수 없는 곡: {count}.',
+      reasonEmpty: '빈 파일',
+      reasonUnreadable: '오디오로 읽을 수 없음',
+      unknown: '알 수 없는 곡',
+      listLabel: '손상된 곡',
+      again: '다시 다운로드 ({count})',
+      againTitle: '이 곡들을 다시 다운로드할까요?',
+      againBody:
+        '다시 다운로드할 곡: {count}. 각 곡은 설정한 순서대로 소스에서 다운로드되고, 새 파일이 손상된 파일의 재생목록, 좋아요, 감시를 이어받으며, 손상된 파일은 {where} 이동합니다. 다운로드되지 않은 곡은 파일이 그대로 남습니다. 시간이 걸릴 수 있으며, 곡 사이에서 멈출 수 있습니다.',
+      againConfirm: '다시 다운로드',
+      replaced: '다시 다운로드됨: {count}.',
+      stopped: '멈춤. 그대로 남은 곡: {count}.',
+      failed: '다시 다운로드하지 못해 그대로 남은 곡: {count}',
+      leftovers: '끝나지 않은 다운로드의 잔여 파일: {count} · {size}',
+      leftoversNone: '끝나지 않은 다운로드의 잔여 파일이 없습니다.',
+      leftoversRemove: '잔여 파일 제거',
+      leftoversTitle: '이 잔여 파일을 제거할까요?',
+      leftoversBody:
+        '영구히 제거할 파일: {count} ({size}). 끝나지 않은 다운로드의 조각(.part, .ytdl, .webm…)이며 곡이 아닙니다.',
+      leftoversConfirm: '제거',
+      leftoversRemoved: '제거됨: {count} · {size}.',
+      badge: '고칠 항목: {count}',
+      error: {
+        missing: '파일이 없습니다',
+        broken_plays: '이제 재생됩니다',
+        broken_unknown: '어떤 곡인지 Downtify가 알 수 없습니다',
+        broken_download_failed: '어느 소스에도 없었습니다',
+      },
+    },
     convertError: {
       missing: '파일이 없습니다',
       convert_failed: 'ffmpeg가 읽지 못했습니다',
@@ -3058,6 +3173,10 @@ export default {
     step: {
       convert: '파일 변환 중…',
       convert_publish: '라이브러리 업데이트 중…',
+      broken_list: '라이브러리 파일 목록을 만드는 중…',
+      broken_read: '각 곡을 확인하는 중…',
+      redownload: '곡을 다시 다운로드하는 중…',
+      leftovers_clean: '잔여 파일을 제거하는 중…',
       starting: '시작하는 중…',
       library: '라이브러리 읽는 중…',
       playlists: '재생목록 읽는 중…',

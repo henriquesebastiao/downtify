@@ -184,6 +184,19 @@
         @convert="convertFormats"
       />
 
+      <!-- Songs that don't play, downloaded again; download leftovers -->
+      <BrokenSection
+        :found="brokenFound"
+        :replaced="brokenReplaced"
+        :cleaned="leftoversCleaned"
+        :busy="busy"
+        :running-kind="runningKind"
+        :stale="isStale('broken')"
+        @scan="runBrokenScan"
+        @redownload="redownloadBroken"
+        @clean="cleanLeftovers"
+      />
+
       <template v-if="health">
         <!-- Playlists -->
         <DoctorSection
@@ -709,6 +722,7 @@ import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
 import DoctorCover from '/src/components/settings/doctor/DoctorCover.vue'
 import AiHelper from '/src/components/settings/doctor/AiHelper.vue'
 import FormatsSection from '/src/components/settings/doctor/FormatsSection.vue'
+import BrokenSection from '/src/components/settings/doctor/BrokenSection.vue'
 import SlskdFolderBreakdown from '/src/components/settings/doctor/SlskdFolderBreakdown.vue'
 import { playlistCoverOf } from '/src/components/settings/doctor/covers'
 import PlaylistGroupCard from '/src/components/settings/doctor/PlaylistGroupCard.vue'
@@ -727,6 +741,9 @@ const ndResult = ref(null)
 const deduped = ref(null)
 const formatsFound = ref(null)
 const formatsConverted = ref(null)
+const brokenFound = ref(null)
+const brokenReplaced = ref(null)
+const leftoversCleaned = ref(null)
 const holdingQueue = ref(false)
 const verifiedFiles = ref([])
 const verifiedTotal = ref(0)
@@ -1025,6 +1042,34 @@ function applyJob(current) {
       }
     }
   }
+  if (current.kind === 'broken') {
+    brokenFound.value = result
+    brokenReplaced.value = null
+    leftoversCleaned.value = null
+  }
+  if (current.kind === 'redownload') {
+    brokenReplaced.value = result
+    // What downloaded again is off the list; the rest can still be.
+    const done = new Set(result.replaced.map((r) => r.file))
+    const found = brokenFound.value
+    if (found) {
+      const files = found.files.filter((f) => !done.has(f.file))
+      brokenFound.value = { ...found, files, count: files.length }
+    }
+  }
+  if (current.kind === 'leftovers_clean') {
+    leftoversCleaned.value = result
+    const gone = new Set(result.removed)
+    const found = brokenFound.value
+    if (found) {
+      const leftovers = found.leftovers.filter((f) => !gone.has(f.file))
+      brokenFound.value = {
+        ...found,
+        leftovers,
+        leftover_bytes: leftovers.reduce((sum, f) => sum + f.size, 0),
+      }
+    }
+  }
   if (current.kind === 'merge') merged.value = result
   if (current.kind === 'playlists') applied.value = result
   if (current.kind === 'navidrome') ndResult.value = result
@@ -1050,6 +1095,9 @@ async function refresh() {
     }
     if (!formatsFound.value && data.last?.formats) {
       formatsFound.value = data.last.formats.result
+    }
+    if (!brokenFound.value && data.last?.broken) {
+      brokenFound.value = data.last.broken.result
     }
     const wasRunning = busy.value
     applyJob(data.job)
@@ -1100,6 +1148,20 @@ function runFormatsScan(formats) {
 function convertFormats(files) {
   formatsConverted.value = null
   start(() => API.doctorFormatsConvert(files))
+}
+
+function runBrokenScan() {
+  start(() => API.doctorBrokenScan())
+}
+
+function redownloadBroken(files) {
+  brokenReplaced.value = null
+  start(() => API.doctorBrokenRedownload(files))
+}
+
+function cleanLeftovers(files) {
+  leftoversCleaned.value = null
+  start(() => API.doctorLeftoversClean(files))
 }
 
 async function loadVerified(offset) {
