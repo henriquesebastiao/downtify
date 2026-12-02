@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import threading
+import time
 from collections.abc import Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
@@ -244,6 +245,18 @@ def _audio_bit_rate(metadata: dict[str, Any]) -> Optional[float]:
 _UNREADABLE_AUDIO = 'unable to obtain file audio codec'
 #: How many unreadable formats one download skips before it gives up.
 _UNREADABLE_RETRIES = 3
+
+# How often a download is retried after YouTube's transient "The page
+# needs to be reloaded" answer, waiting the backoff times the attempt.
+_PAGE_RELOAD_RETRIES = 4
+_PAGE_RELOAD_BACKOFF_SECONDS = 5.0
+
+
+def _is_page_reload_error(exc: BaseException) -> bool:
+    """Whether *exc* is YouTube's transient "The page needs to be
+    reloaded" answer, worth retrying the download for."""
+
+    return 'page needs to be reloaded' in str(exc).lower()
 
 
 class _UnreadableFormat(Exception):
@@ -2594,11 +2607,35 @@ class Downloader:
         verify = bool(getattr(self, 'verify_downloaded_audio', True))
         base_format = ydl_opts['format']
         skipped: list[str] = []
+        reloads = 0
         while True:
             try:
                 return self._run_ytdlp(
                     url, ydl_opts, *extraction, verify=verify, report=report
                 )
+            except yt_dlp.utils.DownloadError as exc:
+                # YouTube intermittently answers "The page needs to be
+                # reloaded"; yt-dlp treats it as final (extractor_retries
+                # doesn't cover it), yet the same video downloads fine a
+                # few seconds later.
+                if (
+                    not _is_page_reload_error(exc)
+                    or reloads >= _PAGE_RELOAD_RETRIES
+                ):
+                    raise
+                reloads += 1
+                logger.warning(
+                    'YouTube asked to reload {} (retry {}/{})',
+                    url,
+                    reloads,
+                    _PAGE_RELOAD_RETRIES,
+                )
+                time.sleep(_PAGE_RELOAD_BACKOFF_SECONDS * reloads)
+                ydl_opts = fresh_opts()
+                spec = base_format
+                for format_id in skipped:
+                    spec = _without_format(spec, format_id)
+                ydl_opts['format'] = spec
             except _UnreadableFormat as bad:
                 if (
                     not bad.format_id
