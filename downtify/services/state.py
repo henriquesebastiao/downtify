@@ -75,6 +75,7 @@ from downtify.library.visibility import LibraryVisibility
 from downtify.monitor.core import (
     PlaylistMonitorDB,
 )
+from downtify.player.play_history import PlayHistory
 from downtify.player.podcasts import (
     PodcastStore,
 )
@@ -323,6 +324,9 @@ class AppState:
     compilation_marks: Optional[compilation.CompilationMarks] = None
     podcasts: Optional[PodcastStore] = None
     discover: Optional[DiscoverStore] = None
+    # Each account's plays, for its Stats page
+    # (downtify/player/play_history.py).
+    play_history: Optional[PlayHistory] = None
     # Sign-in and paired apps (see downtify/auth/core.py and auth_routes.py).
     auth: Optional[AuthStore] = None
     pairing: PairingStore = PairingStore()

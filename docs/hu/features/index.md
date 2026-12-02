@@ -72,6 +72,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Beépített lejátszó](player.md) | Játszd le a könyvtárad a böngészőben: időzített dalszövegek, karaoke, szerkeszthető sor, elalvási időzítő, billentyűparancsok és médiabillentyűk |
 | [Hangerő-normalizálás](playback-normalization.md) | Minden dal hasonló hangerővel szól, egy rendszergazda által indított mérések alapján; a hangfájlok sosem változnak |
 | [Kedvelt számok](liked-songs.md) | Szívvel kedvelj egy számot; a kedvelt számokból magától megjelenik egy lejátszási lista |
+| [Statisztika](stats.md) | A legtöbbet hallgatott előadóid, albumaid, dalaid és műfajaid, a hallgatási időd és amit letöltöttél – hetente, havonta vagy évente |
 | [Podcastok](podcasts.md) | Iratkozz fel egy műsorra RSS-csatornával, Spotify-hivatkozással vagy névvel; az új epizódok maguktól letöltődnek és címkézést kapnak |
 | [Mobilalkalmazások](mobile-apps.md) | Jelentkezz be az Android- és iOS-alkalmazásokból, vagy párosítsd őket QR-kóddal, és streameld nekik a könyvtárat (eredeti vagy átkódolt) |
 | [Telepítés alkalmazásként](pwa.md) | Tedd ki a Downtifyt a telefon kezdőképernyőjére, ahol teljes képernyőn nyílik meg, mint egy natív alkalmazás |

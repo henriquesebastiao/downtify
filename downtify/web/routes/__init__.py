@@ -40,6 +40,17 @@ Endpoints served by the other routers of this package:
   (admins) - see ``downtify/web/routes/storage_quota.py``. A download asked
   for, or starting, while its account is out of space is refused with
   ``507`` and a message giving the space used and left
+* ``GET  /api/stats`` (the signed-in account's own listening and
+  download stats - ``?days=`` 7, 30, 90, 365 or 0 for all time,
+  ``?tz=`` its UTC offset in minutes: ``{days, from, to, unit,
+  tracked_since, listening, downloads, series}`` - top artists, albums,
+  songs and genres from its play history, what it downloaded, and both
+  per day, week or month), ``POST /api/stats/listens`` (a streamed song
+  that isn't in the library played long enough - body ``{artist, title,
+  album, duration, genre, played_at, play_id}``; play history only,
+  Discover isn't told) and ``DELETE /api/stats/listens`` (clear the
+  account's play history; Discover's listens stay) - see
+  ``downtify/web/routes/stats.py``
 * ``/api/v1/...``: the apps' API, by track id - ``GET /api/v1/library``
   (``?since=`` change feed), ``GET /api/v1/tracks/{id}`` (and
   ``/stream``, ``/cover``, ``/lyrics``), ``GET|POST|DELETE

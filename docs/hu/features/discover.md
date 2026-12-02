@@ -49,7 +49,7 @@ Minden egy hétig megmarad, mint a hasonló előadók, a Spotify-album Deezer-eg
 
 ## Mi számít hallgatásnak
 
-Egy dal lejátszásonként egyszer számít, miután **a fele** (vagy hosszú daloknál **négy perc**) ténylegesen lejátszódott — a közepére ugrás nem számít, és a 30 másodpercnél rövidebb dalok soha. A podcast-epizódok nem számítanak.
+Egy dal lejátszásonként egyszer számít, miután **a fele** (vagy hosszú daloknál **négy perc**) ténylegesen lejátszódott — a közepére ugrás nem számít, és a 30 másodpercnél rövidebb dalok soha. A podcast-epizódok nem számítanak. Minden hallgatás a saját [Statisztika](stats.md) oldaladon is megjelenik, a dallal együtt.
 
 A hallgatások a szerveren tárolódnak, így amit a telefonodon játszol, az az asztali gépeden is formálja a javaslatokat. Az újrakezdéshez nyisd meg az **Elrejtett előadók → Hallgatási előzmények törlése** lehetőséget; a könyvtárad és a kedvelt dalaid változatlanul maradnak.
 

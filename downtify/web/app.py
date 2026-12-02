@@ -91,6 +91,7 @@ from downtify.monitor.core import (
     reconcile_loop,
     share_download_slots,
 )
+from downtify.player.play_history import PlayHistory
 from downtify.player.podcasts import PodcastStore
 from downtify.player.stream import stream_cache_from_env
 from downtify.player.transcode import transcoder_from_env
@@ -308,6 +309,9 @@ def _open_library_stores(
     app_state.state.playlist_shares = PlaylistShares(library_db)
     # Playlist and album links saved to stream (downtify/playlists/saved_links.py).
     app_state.state.saved_links = SavedLinks(library_db)
+    # Each account's plays, for its Stats page
+    # (downtify/player/play_history.py).
+    app_state.state.play_history = PlayHistory(library_db)
     app_state.state.playlist_hidden = PlaylistHiddenSongs(library_db)
     app_state.state.file_providers = FileProviders(library_db)
     app_state.state.download_log = DownloadLog(library_db)

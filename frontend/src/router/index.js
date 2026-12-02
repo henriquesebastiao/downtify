@@ -109,6 +109,12 @@ const routes = [
     component: () => import('/src/views/FinderBrowseView.vue'),
   },
   {
+    // The signed-in account's own listening and download stats.
+    path: '/stats',
+    name: 'Stats',
+    component: () => import('/src/views/StatsView.vue'),
+  },
+  {
     path: '/podcasts',
     name: 'Podcasts',
     component: () => import('/src/views/PodcastsView.vue'),

@@ -49,7 +49,7 @@ Alles wird wie die ähnlichen Künstler eine Woche aufbewahrt, die Zuordnung ein
 
 ## Was als Hören zählt
 
-Ein Song zählt einmal pro Wiedergabe, nachdem **die Hälfte** davon (oder **vier Minuten** bei langen Songs) tatsächlich gespielt wurde — zur Mitte zu springen zählt nicht, und Songs unter 30 Sekunden zählen nie. Podcast-Episoden zählen nicht.
+Ein Song zählt einmal pro Wiedergabe, nachdem **die Hälfte** davon (oder **vier Minuten** bei langen Songs) tatsächlich gespielt wurde — zur Mitte zu springen zählt nicht, und Songs unter 30 Sekunden zählen nie. Podcast-Episoden zählen nicht. Jedes Hören zählt auch auf deiner eigenen Seite [Statistik](stats.md), mit dem jeweiligen Song.
 
 Gehörtes wird auf dem Server gespeichert, also formt, was du am Handy abspielst, auch die Vorschläge auf deinem Desktop. Um neu anzufangen, öffne **Ausgeblendete Künstler → Hörverlauf löschen**; deine Bibliothek und markierten Songs bleiben, wie sie sind.
 

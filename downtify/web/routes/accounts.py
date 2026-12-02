@@ -408,8 +408,8 @@ def _build_user_stats() -> dict[str, Any]:
 
 def _forget_user_library(user_id: int) -> None:
     """Release a deleted account's library: track ownership, likes,
-    manual playlists, saved links, podcast shows, watches, listens and
-    traffic. Files stay on disk (now admin-visible)."""
+    manual playlists, saved links, podcast shows, watches, listens, play
+    history and traffic. Files stay on disk (now admin-visible)."""
 
     try:
         if app_state.state.track_owners is not None:
@@ -428,6 +428,8 @@ def _forget_user_library(user_id: int) -> None:
             app_state.state.podcasts.remove_user(user_id)
         if app_state.state.discover is not None:
             app_state.state.discover.remove_user(user_id)
+        if app_state.state.play_history is not None:
+            app_state.state.play_history.remove_user(user_id)
         if app_state.state.traffic is not None:
             app_state.state.traffic.remove_user(user_id)
         if app_state.state.monitor_db is not None:

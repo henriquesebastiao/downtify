@@ -90,7 +90,7 @@ downtify/
   playlists/      # M3U, manual playlists, batches, shares, hidden songs, likes, saved links
   monitor/        # Playlist Monitor, artist watches, watch stats and history
   discovery/      # Discover, artist profiles and photos, buy links
-  player/         # streaming, transcoding, podcasts
+  player/         # streaming, transcoding, podcasts, play history and stats
   upgrade/        # library upgrade, audio replacement, low bitrate, format conversion
   doctor/         # the Doctor and its AI helper
   integrations/   # Navidrome, Aurral, Discord, notifications, Spotify companion

@@ -35,6 +35,7 @@ Henüz çevrilmemiş bir sayfa bir not ve İngilizce metni gösterir; böylece h
 | `ru` | Русский | ✓ | ✓ |
 | `zh-CN` | 简体中文 | ✓ | — |
 | `zh-TW` | 繁體中文 | ✓ | — |
+| `it` | Italiano | ✓ | — |
 
 Geliştiriciler için hazırlanmış başvuru sayfaları — [API başvurusu](../api-reference.md), [mobil istemci sözleşmesi](../mobile-client-contract.md) ve değişiklik günlüğü — her dilde İngilizce kalır.
 

@@ -976,8 +976,12 @@ function getDiscoverSpotifyCollections(payload) {
   return API.post('/api/discover/collections/spotify', payload)
 }
 
-function recordListen(artist) {
-  return API.post('/api/discover/listens', { artist })
+// A library song that played long enough: Discover counts it, and it
+// goes into the account's play history (the Stats page). `listen` is
+// `listenReport(track).body` (lib/stats.js), or just an artist's name.
+function recordListen(listen) {
+  const body = typeof listen === 'string' ? { artist: listen } : listen
+  return API.post('/api/discover/listens', body)
 }
 
 function clearListens() {
@@ -1120,6 +1124,24 @@ function getLibraryUsage(days = 30) {
 // Kept by the server for a few minutes unless `refresh`.
 function scanLibraryUsage(refresh = false) {
   return API.get('/api/library/usage/scan', { params: { refresh } })
+}
+
+// ── Stats (the signed-in account's own) ──────────────────────────────
+// Listening and downloads over `days` (0: all time), in the viewer's days
+// (`tz`, minutes east of UTC) - see downtify/web/routes/stats.py.
+function getStats(days = 30, tz = 0) {
+  return API.get('/api/stats', { params: { days, tz } })
+}
+
+// A streamed song (not in the library) that played long enough: the play
+// history only, Discover isn't told.
+function recordStreamListen(listen) {
+  return API.post('/api/stats/listens', listen)
+}
+
+// Clear statistics: the account's play history (Discover's listens stay).
+function clearStats() {
+  return API.delete('/api/stats/listens')
 }
 
 // ── Navidrome ratings from Deezer (admins) ────────────────────────────
@@ -1569,6 +1591,9 @@ export default {
   resumeLibraryUpgrade,
   cancelLibraryUpgrade,
   getLibraryUsage,
+  getStats,
+  recordStreamListen,
+  clearStats,
   navidromeRatingsStatus,
   navidromeRatingsRun,
   navidromeRatingsCancel,

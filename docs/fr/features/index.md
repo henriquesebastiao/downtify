@@ -72,6 +72,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [Lecteur intégré](player.md) | Écoutez votre bibliothèque dans le navigateur : paroles synchronisées, karaoké, file modifiable, minuterie de mise en veille, raccourcis clavier et touches multimédias |
 | [Normalisation du volume](playback-normalization.md) | Lire tous les morceaux à un volume semblable, d’après des mesures lancées par un administrateur ; les fichiers audio ne sont jamais modifiés |
 | [Titres likés](liked-songs.md) | Mettez un cœur à un titre pour le liker ; une playlist de tout ce que vous avez liké apparaît toute seule |
+| [Statistiques](stats.md) | Vos artistes, albums, titres et genres les plus écoutés, votre temps d'écoute et ce que vous avez téléchargé, par semaine, mois ou année |
 | [Podcasts](podcasts.md) | Abonnez-vous à une émission par flux RSS, lien Spotify ou nom ; les nouveaux épisodes se téléchargent et s’étiquettent tout seuls |
 | [Applications mobiles](mobile-apps.md) | Connectez-vous depuis les applications Android et iOS, ou associez-les par QR code, et diffusez-leur la bibliothèque (d’origine ou transcodée) |
 | [Installer comme application](pwa.md) | Ajoutez Downtify à l’écran d’accueil du téléphone, où il s’ouvre en plein écran comme une application native |

@@ -245,6 +245,22 @@ def test_fetch_artist_full_parses_all_fields():
     assert call_kwargs['params']['l'] == 'pt-BR'
 
 
+def test_fetch_artist_full_italian_uses_the_it_storefront():
+    with (
+        patch(
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
+            return_value=_mock_response(_catalog_payload()),
+        ) as mock_get,
+    ):
+        fetch_artist_full('42102393', 'it')
+    assert '/catalog/it/artists/42102393' in str(mock_get.call_args.args[0])
+    assert mock_get.call_args.kwargs['params']['l'] == 'it'
+
+
 def test_fetch_artist_full_unknown_lang_falls_back_to_us():
     with (
         patch(

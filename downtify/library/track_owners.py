@@ -291,6 +291,25 @@ class TrackOwners:
             ).fetchall()
         return {str(row['stored_path']) for row in rows if row['stored_path']}
 
+    def owned_rows(self, user_id: int) -> list[dict[str, str]]:
+        """``{content_key, added_at, stored_path}`` for every file
+        *user_id* owns - since when, for their Stats page."""
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                'SELECT content_key, added_at, stored_path FROM track_owners '
+                'WHERE user_id = ?',
+                (int(user_id),),
+            ).fetchall()
+        return [
+            {
+                'content_key': str(row['content_key']),
+                'added_at': str(row['added_at'] or ''),
+                'stored_path': str(row['stored_path'] or ''),
+            }
+            for row in rows
+        ]
+
     def count_by_user(self) -> dict[int, int]:
         """How many ownership rows each account has (download history)."""
 

@@ -26,7 +26,11 @@ r"""HTTP routes: discover.
   rest ``'spotify'``; playlists are only Spotify's "This Is <artist>"),
   ``POST|DELETE
   /api/discover/listens`` (count
-  one listen to an artist - body ``{artist}`` - or forget them all) and
+  one listen to an artist - body ``{artist}`` - or forget them all; the
+  body may also name the song - ``title``, ``album``, ``duration``,
+  ``genre``, its library ``file`` - and an app sends ``track_id``,
+  ``played_at`` and ``play_id``: every counted listen also goes into the
+  account's play history, see ``GET /api/stats``) and
   ``GET|POST|DELETE /api/discover/blocked`` (artists never to suggest -
   ``POST`` body ``{name}``, ``DELETE`` takes ``?name=``)
 """
@@ -34,7 +38,6 @@ r"""HTTP routes: discover.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
 from typing import (
     Any,
     Optional,
@@ -66,7 +69,8 @@ from downtify.integrations.navidrome_listens import (
 )
 from downtify.library import library_only
 from downtify.metadata import deezer
-from downtify.services import access
+from downtify.player.play_history import parse_played_at
+from downtify.services import access, listens
 from downtify.services.state import state
 from downtify.web import deps
 
@@ -253,41 +257,38 @@ async def record_listen_endpoint(request: Request) -> dict[str, Any]:
     album artist is used), ``played_at`` (ISO 8601, for plays it reports
     after being offline; a future time counts as now) and ``play_id``
     (the same play reported twice counts once).
+
+    Each counted listen also goes into the account's play history (the
+    Stats page, :mod:`downtify.player.play_history`), with the song's
+    title, album, genre and length: from the library for a ``track_id``
+    or a library ``file`` the web player sends, else the ``title``,
+    ``album``, ``genre`` and ``duration`` in the body. The answer stays
+    Discover's row, as before.
     """
 
     store = deps.require_discover()
     payload = await deps.json_object(request)
     artist = str(payload.get('artist') or '')
     track_id = str(payload.get('track_id') or '')
-    if not artist and track_id and state.library_sync is not None:
-        row = await asyncio.to_thread(state.library_sync.row_for, track_id)
-        artist = str((row or {}).get('album_artist') or '')
-    when = _played_at(payload.get('played_at'))
+    library_row: Optional[dict[str, Any]] = None
+    if track_id and state.library_sync is not None:
+        library_row = await asyncio.to_thread(
+            state.library_sync.row_for, track_id
+        )
+    if not artist and track_id:
+        artist = str((library_row or {}).get('album_artist') or '')
+    when = parse_played_at(payload.get('played_at'))
+    play_id = str(payload.get('play_id') or '').strip()
+    user_id = deps.request_user_id(request)
     row = await asyncio.to_thread(
-        store.record_listen,
-        artist,
-        when,
-        str(payload.get('play_id') or '').strip(),
-        deps.request_user_id(request),
+        store.record_listen, artist, when, play_id, user_id
     )
     if row is None:
         raise HTTPException(status_code=400, detail='artist is required')
+    await asyncio.to_thread(
+        listens.note_play, payload, artist, library_row, when, play_id, user_id
+    )
     return row
-
-
-def _played_at(value: Any) -> Optional[datetime]:
-    """``played_at`` from a listen report: ``None`` (now) when missing,
-    unreadable or in the future."""
-
-    if not value:
-        return None
-    try:
-        when = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
-    except ValueError:
-        return None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    return None if when > datetime.now(timezone.utc) else when
 
 
 @router.delete('/api/discover/listens')

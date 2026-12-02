@@ -91,6 +91,7 @@ export default {
       'features/playback-normalization.md': '音量标准化',
       'features/player.md': '内置播放器',
       'features/liked-songs.md': '已点赞歌曲',
+      'features/stats.md': '统计',
       'features/podcasts.md': '播客',
       'features/discover.md': '发现',
       'features/collaborative-playlists.md': '协作播放列表',

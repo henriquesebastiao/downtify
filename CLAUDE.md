@@ -33,7 +33,7 @@ downtify/
   playlists/           # M3U, manual playlists, batches, catalog, shares, hidden songs, likes, saved links
   monitor/             # Playlist Monitor (core.py: watcher + PlaylistMonitorDB), artist watches, watch stats/history
   discovery/           # Discover, artist profiles/photos, buy links
-  player/              # Streaming, transcoding, podcasts
+  player/              # Streaming, transcoding, podcasts, play history + Stats page numbers
   upgrade/             # Library upgrade (runner.py), audio replacement, low bitrate, format conversion, Deemix upgrade
   doctor/              # The Doctor (core.py) and its AI helper
   integrations/        # Navidrome, Aurral, Discord, notifications, Spotify companion (+ browser extension)

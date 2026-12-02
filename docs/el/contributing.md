@@ -97,7 +97,7 @@ downtify/
 │   ├── playlists/     # M3U generation, manual playlists, sharing, likes
 │   ├── monitor/       # Playlist and artist monitor
 │   ├── discovery/     # Discover, artist profiles
-│   ├── player/        # Streaming, transcoding, podcasts
+│   ├── player/        # Streaming, podcasts, play history, stats
 │   ├── upgrade/       # Library upgrade, audio replacement
 │   ├── doctor/        # The Doctor
 │   └── integrations/  # Navidrome, Aurral, Discord, notifications

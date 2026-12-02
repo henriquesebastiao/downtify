@@ -44,6 +44,7 @@ from downtify.library.trash import LibraryTrash, TrashRoot
 from downtify.library.usage import UsageSnapshots
 from downtify.library.visibility import LibraryVisibility
 from downtify.monitor.core import PlaylistMonitorDB
+from downtify.player.play_history import PlayHistory
 from downtify.player.podcasts import PodcastStore
 from downtify.playlists.batches import PlaylistBatchStore
 from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
@@ -99,6 +100,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     PodcastStore,
     LibrarySync,
     DiscoverStore,
+    PlayHistory,
     LibraryUpgradeDB,
     AudioReplacementStore,
 )

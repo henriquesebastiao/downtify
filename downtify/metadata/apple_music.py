@@ -80,6 +80,7 @@ _STOREFRONT_LANG: dict[str, tuple[str, str]] = {
     'hu': ('hu', 'hu'),
     'bg': ('bg', 'en-GB'),
     'el': ('gr', 'el'),
+    'it': ('it', 'it'),
 }
 _DEFAULT_STOREFRONT_LANG = ('us', 'en-US')
 
