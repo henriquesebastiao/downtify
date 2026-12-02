@@ -8,8 +8,12 @@ from pathlib import Path
 import pytest
 from mutagen.id3 import APIC, ID3, TIT2
 
-from downtify import api, downloader
-from downtify.downloader import _keep_larger_file_cover, _LookupResults
+from downtify.downloads import downloader
+from downtify.downloads.downloader import (
+    _keep_larger_file_cover,
+    _LookupResults,
+)
+from downtify.services import settings as app_settings
 from tests.test_library_upgrade import _png
 
 
@@ -61,10 +65,12 @@ def test_an_unreadable_file_changes_nothing(tmp_path):
 
 
 def test_the_setting_is_kept_off_by_default():
-    assert api.DEFAULT_SETTINGS['slskd']['keep_file_cover'] is False
-    assert api._effective_slskd_settings({})['keep_file_cover'] is False
+    assert app_settings.DEFAULT_SETTINGS['slskd']['keep_file_cover'] is False
+    assert (
+        app_settings.effective_slskd_settings({})['keep_file_cover'] is False
+    )
     on = {'slskd': {'keep_file_cover': True}}
-    assert api._effective_slskd_settings(on)['keep_file_cover'] is True
+    assert app_settings.effective_slskd_settings(on)['keep_file_cover'] is True
     fake = downloader.Downloader.__new__(downloader.Downloader)
     assert fake._normalize_slskd_settings({'keep_file_cover': True})[
         'keep_file_cover'

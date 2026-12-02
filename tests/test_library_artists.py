@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 from mutagen.id3 import ID3, TALB, TCMP, TIT2, TPE1, TPE2, TXXX
 
-from downtify.downloader import embed_metadata
-from downtify.library_catalog import (
+from downtify.downloads.downloader import embed_metadata
+from downtify.library.catalog import (
     LibraryContext,
     filter_library_entries,
     library_album_index,
@@ -23,14 +23,14 @@ from downtify.library_catalog import (
     library_home_summary,
     list_library_entries,
 )
-from downtify.library_metadata import (
+from downtify.library.metadata import (
     library_entry_for_file,
     read_audio_metadata,
     split_artists,
 )
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.library_sync import grouping_keys, public_row, row_artists
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.library.sync import grouping_keys, public_row, row_artists
 
 needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'

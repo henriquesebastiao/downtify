@@ -1,4 +1,4 @@
-"""ReplayGain tags (downtify/replaygain.py): the numbers, the tags in
+"""ReplayGain tags (downtify/tagging/replaygain.py): the numbers, the tags in
 every container, the shared loudness measurement, downloads, the setting
 and audio replacement. Offline; the FFmpeg-backed tests skip without it."""
 
@@ -17,13 +17,16 @@ import pytest
 from mutagen import File as MutagenFile
 from mutagen.id3 import ID3, TXXX
 
-from downtify import api, audio_replace, loudness, replaygain
-from downtify import downloader as downloader_mod
-from downtify.api import DEFAULT_SETTINGS
-from downtify.downloader import Downloader, embed_metadata
-from downtify.library_catalog import LibraryContext
-from downtify.loudness import LoudnessAnalyzer, measure_loudness
-from downtify.replaygain import TrackGain
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.library.catalog import LibraryContext
+from downtify.services import state as app_state
+from downtify.services.settings import DEFAULT_SETTINGS
+from downtify.tagging import loudness, replaygain
+from downtify.tagging.loudness import LoudnessAnalyzer, measure_loudness
+from downtify.tagging.replaygain import TrackGain
+from downtify.upgrade import audio_replace
+from downtify.web.routes import settings as settings_routes
 
 _HAS_FFMPEG = shutil.which('ffmpeg') is not None
 _needs_ffmpeg = pytest.mark.skipif(not _HAS_FFMPEG, reason='no ffmpeg')
@@ -527,10 +530,12 @@ class _Request:
 
 
 def _save(monkeypatch, payload, downloader=None):
-    monkeypatch.setattr(api.state, 'settings', dict(DEFAULT_SETTINGS))
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    return asyncio.run(api.update_settings_endpoint(_Request(payload)))
+    monkeypatch.setattr(app_state.state, 'settings', dict(DEFAULT_SETTINGS))
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    return asyncio.run(
+        settings_routes.update_settings_endpoint(_Request(payload))
+    )
 
 
 def test_the_setting_is_saved_as_a_boolean_and_reaches_the_downloader(

@@ -1,5 +1,5 @@
 """Sign-in, paired devices, pairing codes, signed URLs and the middleware
-that enforces them (downtify/auth.py, downtify/auth_routes.py). Accounts
+that enforces them (downtify/auth/core.py, downtify/web/routes/auth.py). Accounts
 themselves are tests/test_users.py."""
 
 from __future__ import annotations
@@ -26,19 +26,8 @@ from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-import main
-from downtify import (
-    account_routes,
-    api,
-    auth,
-    auth_routes,
-    download_policy_routes,
-    mobile_routes,
-    notification_routes,
-    trash_routes,
-    wanted_routes,
-)
-from downtify.auth import (
+from downtify.auth import core as auth
+from downtify.auth.core import (
     ADMIN,
     CLIENT,
     PUBLIC,
@@ -55,9 +44,20 @@ from downtify.auth import (
     normalize_pairing_code,
     rule_for,
 )
-from downtify.oidc import OIDCConfig, OIDCProvider
-from downtify.server_identity import ServerIdentity
-from downtify.users import hash_password, verify_password
+from downtify.auth.oidc import OIDCConfig, OIDCProvider
+from downtify.auth.users import hash_password, verify_password
+from downtify.core import paths as core_paths
+from downtify.core.server_identity import ServerIdentity
+from downtify.services import state as app_state
+from downtify.web import app as web_app
+from downtify.web import routers
+from downtify.web.routes import accounts as account_routes
+from downtify.web.routes import auth as auth_routes
+from downtify.web.routes import download_policy as download_policy_routes
+from downtify.web.routes import mobile as mobile_routes
+from downtify.web.routes import notifications as notification_routes
+from downtify.web.routes import trash as trash_routes
+from downtify.web.routes import wanted as wanted_routes
 
 PASSWORD = 'correct horse battery'
 DEFAULT = {'username': 'admin', 'password': 'downtify'}
@@ -677,19 +677,22 @@ def app(tmp_path, monkeypatch):
     web = tmp_path / 'web'
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', tmp_path / 'downloads')
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     # build_app sets these on the shared state; put them back afterwards.
     for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    return main.build_app()
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    return web_app.build_app()
 
 
 def _all_routes(app: FastAPI):
     # FastAPI keeps an included router's routes on the router itself.
     yield from app.routes
-    yield from api.router.routes
+    for api_router in routers.API_ROUTERS:
+        yield from api_router.routes
     yield from auth_routes.router.routes
     yield from account_routes.router.routes
     yield from mobile_routes.router.routes
@@ -720,7 +723,7 @@ def test_every_route_is_classified_on_purpose(app):
         if rule_for(method, path) is None:
             unlisted.append(f'{method} {template}')
     assert unlisted == [], (
-        'Add these routes to downtify.auth.RULES (admin if unsure): '
+        'Add these routes to downtify.auth.core.RULES (admin if unsure): '
         + ', '.join(unlisted)
     )
 
@@ -751,7 +754,7 @@ def test_a_new_install_requires_sign_in(client):
 
 
 def test_a_revoked_token_is_rejected(client):
-    store = api.state.auth
+    store = app_state.state.auth
     device, token = store.create_device('Pixel', user_id=1)
     headers = {'Authorization': f'Bearer {token}'}
     assert client.get('/api/queue', headers=headers).status_code == 200
@@ -760,7 +763,7 @@ def test_a_revoked_token_is_rejected(client):
 
 
 def test_a_device_is_a_client_not_an_admin(client):
-    store = api.state.auth
+    store = app_state.state.auth
     _device, token = store.create_device('Pixel', user_id=1)
     headers = {'Authorization': f'Bearer {token}'}
 
@@ -854,7 +857,7 @@ def test_oidc_callback_creates_a_local_session(client, monkeypatch):
     provider = OIDCProvider(
         config, transport=httpx.MockTransport(provider_response)
     )
-    monkeypatch.setattr(api.state, 'oidc', provider)
+    monkeypatch.setattr(app_state.state, 'oidc', provider)
 
     started = client.get('/api/auth/oidc', follow_redirects=False)
     assert started.status_code == 303
@@ -880,7 +883,7 @@ def test_oidc_callback_creates_a_local_session(client, monkeypatch):
 
 
 def test_disabling_local_login_keeps_pairing_available(client, monkeypatch):
-    monkeypatch.setattr(api.state, 'local_login_enabled', False)
+    monkeypatch.setattr(app_state.state, 'local_login_enabled', False)
 
     assert _sign_in(client).status_code == 409
     assert _sign_in_app(client).status_code == 409
@@ -899,7 +902,7 @@ def test_usernames_are_case_insensitive_at_sign_in(client):
 
 
 def test_a_normal_user_is_not_an_admin(client):
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
     assert _sign_in(client, 'maria', PASSWORD).status_code == 200
 
     assert client.get('/api/queue').status_code == 200
@@ -922,7 +925,7 @@ def test_a_normal_user_is_not_an_admin(client):
 
 
 def test_a_normal_user_can_open_the_wanted_list(client):
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
     assert _sign_in(client, 'maria', PASSWORD).status_code == 200
 
     # Not admin-only: past the auth middleware (the monitor store isn't
@@ -944,7 +947,7 @@ def test_a_cross_site_request_with_the_session_is_refused(client):
 
 
 def test_login_is_rate_limited(client, monkeypatch):
-    monkeypatch.setattr(api.state, 'login_limiter', RateLimiter(limit=3))
+    monkeypatch.setattr(app_state.state, 'login_limiter', RateLimiter(limit=3))
     for _ in range(3):
         assert _sign_in(client, password='x').status_code == 401
     blocked = _sign_in(client)
@@ -953,8 +956,8 @@ def test_login_is_rate_limited(client, monkeypatch):
 
 
 def test_pairing_end_to_end(client, monkeypatch):
-    monkeypatch.setattr(api.state, 'pairing', PairingStore())
-    api.state.auth.users.create('maria', PASSWORD)
+    monkeypatch.setattr(app_state.state, 'pairing', PairingStore())
+    app_state.state.auth.users.create('maria', PASSWORD)
     _sign_in(client, 'maria', PASSWORD)
     started = client.post('/api/auth/pairing').json()
 
@@ -970,7 +973,7 @@ def test_pairing_end_to_end(client, monkeypatch):
     body = paired.json()
     assert body['token'].startswith('dtfy_')
     assert body['device']['name'] == 'Pixel 8'
-    assert body['server']['server_id'] == api.state.identity.server_id
+    assert body['server']['server_id'] == app_state.state.identity.server_id
     assert body['user'] == {'username': 'maria', 'role': 'user'}
     assert (
         client.get(f'/api/auth/pairing/{started["pairing_id"]}').json()[
@@ -998,8 +1001,8 @@ def test_expired_pairing_is_rejected_without_creating_a_device(
     monkeypatch: pytest.MonkeyPatch,
     auth_clock: list[float],
 ) -> None:
-    monkeypatch.setattr(api.state, 'pairing', PairingStore())
-    monkeypatch.setattr(api.state, 'pair_limiter', RateLimiter())
+    monkeypatch.setattr(app_state.state, 'pairing', PairingStore())
+    monkeypatch.setattr(app_state.state, 'pair_limiter', RateLimiter())
     assert _sign_in(client).status_code == 200
     started = client.post('/api/auth/pairing').json()
     assert started['expires_in'] == 300
@@ -1012,7 +1015,7 @@ def test_expired_pairing_is_rejected_without_creating_a_device(
 
     assert paired.status_code == 401
     assert paired.json()['detail'] == 'Wrong or expired pairing code'
-    assert api.state.auth.list_devices() == []
+    assert app_state.state.auth.list_devices() == []
     assert client.get(f'/api/auth/pairing/{started["pairing_id"]}').json() == {
         'status': 'expired'
     }
@@ -1029,8 +1032,8 @@ def test_expired_pairing_status_does_not_unpair_the_device(
     monkeypatch: pytest.MonkeyPatch,
     auth_clock: list[float],
 ) -> None:
-    monkeypatch.setattr(api.state, 'pairing', PairingStore())
-    monkeypatch.setattr(api.state, 'pair_limiter', RateLimiter())
+    monkeypatch.setattr(app_state.state, 'pairing', PairingStore())
+    monkeypatch.setattr(app_state.state, 'pair_limiter', RateLimiter())
     assert _sign_in(client).status_code == 200
     started = client.post('/api/auth/pairing').json()
     paired = client.post(
@@ -1070,7 +1073,7 @@ def _sign_in_app(client, username='maria', password=PASSWORD):
 
 
 def test_an_app_signs_in_with_a_password(client):
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
 
     signed_in = _sign_in_app(client, username='MARIA')
     assert signed_in.status_code == 200
@@ -1079,7 +1082,7 @@ def test_an_app_signs_in_with_a_password(client):
     body = signed_in.json()
     assert body['token'].startswith('dtfy_')
     assert body['device']['name'] == 'Pixel 8'
-    assert body['server']['server_id'] == api.state.identity.server_id
+    assert body['server']['server_id'] == app_state.state.identity.server_id
     assert body['user'] == {'username': 'maria', 'role': 'user'}
     headers = {'Authorization': f'Bearer {body["token"]}'}
     status = client.get('/api/auth/status', headers=headers).json()
@@ -1095,18 +1098,18 @@ def test_an_app_signs_in_with_a_password(client):
 
 
 def test_an_app_sign_in_with_a_wrong_password_fails(client):
-    api.state.auth.users.create('maria', PASSWORD)
+    app_state.state.auth.users.create('maria', PASSWORD)
 
     wrong = _sign_in_app(client, password='nope nope')
     assert wrong.status_code == 401
     assert wrong.json()['detail'] == 'Wrong username or password'
     assert _sign_in_app(client, username='nobody').status_code == 401
-    assert api.state.auth.list_devices() == []
+    assert app_state.state.auth.list_devices() == []
 
 
 def test_app_and_browser_sign_in_share_the_rate_limit(client, monkeypatch):
-    monkeypatch.setattr(api.state, 'login_limiter', RateLimiter(limit=3))
-    api.state.auth.users.create('maria', PASSWORD)
+    monkeypatch.setattr(app_state.state, 'login_limiter', RateLimiter(limit=3))
+    app_state.state.auth.users.create('maria', PASSWORD)
     assert _sign_in_app(client, password='x').status_code == 401
     assert _sign_in(client, password='x').status_code == 401
     assert _sign_in_app(client, password='x').status_code == 401
@@ -1117,7 +1120,7 @@ def test_app_and_browser_sign_in_share_the_rate_limit(client, monkeypatch):
 
 
 def test_users_manage_only_their_own_devices(client):
-    store = api.state.auth
+    store = app_state.state.auth
     store.users.create('maria', PASSWORD)
     admin_device, _t = store.create_device('Admin phone', user_id=1)
     _sign_in(client, 'maria', PASSWORD)
@@ -1129,7 +1132,7 @@ def test_users_manage_only_their_own_devices(client):
 
 
 def test_pairing_is_rate_limited(client, monkeypatch):
-    monkeypatch.setattr(api.state, 'pair_limiter', RateLimiter(limit=2))
+    monkeypatch.setattr(app_state.state, 'pair_limiter', RateLimiter(limit=2))
     for _ in range(2):
         assert (
             client.post(
@@ -1144,7 +1147,7 @@ def test_pairing_is_rate_limited(client, monkeypatch):
 
 
 def test_signed_url_through_the_middleware(client):
-    store = api.state.auth
+    store = app_state.state.auth
     device, _token = store.create_device('Cast', user_id=1)
     url = store.signer.sign_url('/api/queue', device_id=device['id'])
 
@@ -1154,7 +1157,7 @@ def test_signed_url_through_the_middleware(client):
 
 
 def test_websocket_needs_credentials(client):
-    store = api.state.auth
+    store = app_state.state.auth
     with (
         pytest.raises(WebSocketDisconnect),
         client.websocket_connect('/api/ws?client_id=a'),
@@ -1165,7 +1168,7 @@ def test_websocket_needs_credentials(client):
         '/api/ws?client_id=b', headers={'Authorization': f'Bearer {token}'}
     ):
         pass
-    ticket = api.state.ws_tickets.create(
+    ticket = app_state.state.ws_tickets.create(
         Principal('device', CLIENT, device['id'], 1, 'admin', 'admin')
     )
     with client.websocket_connect(f'/api/ws?client_id=c&ticket={ticket}'):
@@ -1177,8 +1180,8 @@ def test_websocket_rejects_a_ticket_at_its_deadline(
     monkeypatch: pytest.MonkeyPatch,
     auth_clock: list[float],
 ) -> None:
-    monkeypatch.setattr(api.state, 'ws_tickets', TicketStore())
-    _device, token = api.state.auth.create_device('Phone', user_id=1)
+    monkeypatch.setattr(app_state.state, 'ws_tickets', TicketStore())
+    _device, token = app_state.state.auth.create_device('Phone', user_id=1)
     response = client.post(
         '/api/auth/ws-ticket', headers={'Authorization': f'Bearer {token}'}
     )
@@ -1192,7 +1195,7 @@ def test_websocket_rejects_a_ticket_at_its_deadline(
     ):
         pass
     assert denied.value.code == 4401
-    assert api.state.ws_tickets.claim(ticket) is None
+    assert app_state.state.ws_tickets.claim(ticket) is None
 
 
 def test_server_info_is_public_and_says_little(client):
@@ -1219,7 +1222,7 @@ def test_renaming_the_server(client):
     renamed = client.patch('/api/server', json={'name': '  Living   room '})
     assert renamed.json()['name'] == 'Living room'
     assert client.patch('/api/server', json={'name': '   '}).status_code == 400
-    assert ServerIdentity(main.DATABASE_DIR).name == 'Living room'
+    assert ServerIdentity(core_paths.DATABASE_DIR).name == 'Living room'
 
 
 def test_server_id_is_stable(tmp_path):

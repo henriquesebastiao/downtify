@@ -1,4 +1,4 @@
-"""Tests for instant full-track streaming (downtify.stream) and
+"""Tests for instant full-track streaming (downtify.player.stream) and
 ``GET /api/stream``. yt-dlp never runs: its client is faked."""
 
 from __future__ import annotations
@@ -13,8 +13,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
-from downtify import api, stream
-from downtify.downloader import TrackTooLongError
+from downtify.downloads.downloader import TrackTooLongError
+from downtify.player import stream
+from downtify.services import state as app_state
+from downtify.web.routes import stream as stream_routes
 
 _REQUEST = Request({'type': 'http', 'headers': []})
 
@@ -39,7 +41,7 @@ def test_clean_video_id_rejects_anything_else():
 def test_stream_url_returns_the_direct_audio_url():
     info = {'url': 'https://r1---sn.googlevideo.com/x', 'ext': 'm4a'}
     with patch(
-        'downtify.stream.yt_dlp.YoutubeDL', return_value=_ydl(info)
+        'downtify.player.stream.yt_dlp.YoutubeDL', return_value=_ydl(info)
     ) as ydl:
         result = stream.stream_url_for_video('dQw4w9WgXcQ')
     assert result == {'url': info['url'], 'ext': 'm4a'}
@@ -50,14 +52,16 @@ def test_stream_url_returns_the_direct_audio_url():
 def test_stream_url_passes_cookies_through():
     info = {'url': 'https://r1---sn.googlevideo.com/x', 'ext': 'webm'}
     with patch(
-        'downtify.stream.yt_dlp.YoutubeDL', return_value=_ydl(info)
+        'downtify.player.stream.yt_dlp.YoutubeDL', return_value=_ydl(info)
     ) as ydl:
         stream.stream_url_for_video('dQw4w9WgXcQ', cookies_file='/c.txt')
     assert ydl.call_args[0][0]['cookiefile'] == '/c.txt'
 
 
 def test_stream_url_reports_unplayable_replies():
-    with patch('downtify.stream.yt_dlp.YoutubeDL', return_value=_ydl({})):
+    with patch(
+        'downtify.player.stream.yt_dlp.YoutubeDL', return_value=_ydl({})
+    ):
         with pytest.raises(ValueError, match='unreadable'):
             stream.stream_url_for_video('dQw4w9WgXcQ')
 
@@ -65,7 +69,7 @@ def test_stream_url_reports_unplayable_replies():
 def test_stream_url_reports_network_failures():
     client = MagicMock()
     client.__enter__.side_effect = Exception('down')
-    with patch('downtify.stream.yt_dlp.YoutubeDL', return_value=client):
+    with patch('downtify.player.stream.yt_dlp.YoutubeDL', return_value=client):
         with pytest.raises(ValueError, match='did not answer'):
             stream.stream_url_for_video('dQw4w9WgXcQ')
 
@@ -75,7 +79,7 @@ def test_stream_url_names_age_gated_tracks():
     client.__enter__.side_effect = Exception(
         'Sign in to confirm your age. This video may be inappropriate.'
     )
-    with patch('downtify.stream.yt_dlp.YoutubeDL', return_value=client):
+    with patch('downtify.player.stream.yt_dlp.YoutubeDL', return_value=client):
         with pytest.raises(ValueError, match='age-restricted'):
             stream.stream_url_for_video('dQw4w9WgXcQ')
 
@@ -87,14 +91,14 @@ def test_stream_endpoint(monkeypatch):
         'stream_url_for_video',
         lambda vid, cookies_file='': {'url': 'https://x', 'ext': 'm4a'},
     )
-    assert asyncio.run(api.stream_endpoint(video_id='dQw4w9WgXcQ')) == {
-        'url': 'https://x'
-    }
+    assert asyncio.run(
+        stream_routes.stream_endpoint(video_id='dQw4w9WgXcQ')
+    ) == {'url': 'https://x'}
 
 
 def test_stream_endpoint_rejects_a_bad_id():
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.stream_endpoint(video_id='nope'))
+        asyncio.run(stream_routes.stream_endpoint(video_id='nope'))
     assert exc.value.status_code == 400
 
 
@@ -106,7 +110,7 @@ def test_stream_endpoint_maps_upstream_failures(monkeypatch):
 
     monkeypatch.setattr(stream, 'stream_url_for_video', down)
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.stream_endpoint(video_id='dQw4w9WgXcQ'))
+        asyncio.run(stream_routes.stream_endpoint(video_id='dQw4w9WgXcQ'))
     assert exc.value.status_code == 503
 
 
@@ -237,10 +241,12 @@ def test_stream_file_endpoint_serves_the_cached_file(tmp_path, monkeypatch):
 
     fake_cache = MagicMock()
     fake_cache.get = fake_get
-    monkeypatch.setattr(api.state, 'stream_cache', fake_cache)
+    monkeypatch.setattr(app_state.state, 'stream_cache', fake_cache)
     monkeypatch.setattr(stream, 'resolve_cookies_file', lambda store: '/c.txt')
     response = asyncio.run(
-        api.stream_file_endpoint(_REQUEST, video_id='dQw4w9WgXcQ', duration=0)
+        stream_routes.stream_file_endpoint(
+            _REQUEST, video_id='dQw4w9WgXcQ', duration=0
+        )
     )
     assert response.status_code == 200
     assert response.media_type == 'audio/mp4'
@@ -250,10 +256,10 @@ def test_stream_file_endpoint_keeps_etag_across_ranges(tmp_path, monkeypatch):
     cache = _cache(tmp_path)
     cache._dir.mkdir()
     (cache._dir / 'dQw4w9WgXcQ.m4a').write_bytes(b'audio')
-    monkeypatch.setattr(api.state, 'stream_cache', cache)
+    monkeypatch.setattr(app_state.state, 'stream_cache', cache)
     monkeypatch.setattr(stream, 'resolve_cookies_file', lambda store: '')
     app = FastAPI()
-    app.add_api_route('/api/stream/file', api.stream_file_endpoint)
+    app.add_api_route('/api/stream/file', stream_routes.stream_file_endpoint)
     client = TestClient(app)
     url = '/api/stream/file?video_id=dQw4w9WgXcQ'
 
@@ -272,15 +278,17 @@ def test_stream_file_endpoint_keeps_etag_across_ranges(tmp_path, monkeypatch):
 
 def test_stream_file_endpoint_rejects_a_bad_id():
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.stream_file_endpoint(_REQUEST, video_id='nope'))
+        asyncio.run(
+            stream_routes.stream_file_endpoint(_REQUEST, video_id='nope')
+        )
     assert exc.value.status_code == 400
 
 
 def test_stream_file_endpoint_needs_a_cache(monkeypatch):
-    monkeypatch.setattr(api.state, 'stream_cache', None)
+    monkeypatch.setattr(app_state.state, 'stream_cache', None)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_file_endpoint(
+            stream_routes.stream_file_endpoint(
                 _REQUEST, video_id='dQw4w9WgXcQ', duration=0
             )
         )
@@ -293,11 +301,11 @@ def test_stream_file_endpoint_maps_download_failures(monkeypatch):
 
     fake_cache = MagicMock()
     fake_cache.get = down
-    monkeypatch.setattr(api.state, 'stream_cache', fake_cache)
+    monkeypatch.setattr(app_state.state, 'stream_cache', fake_cache)
     monkeypatch.setattr(stream, 'resolve_cookies_file', lambda store: '')
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_file_endpoint(
+            stream_routes.stream_file_endpoint(
                 _REQUEST, video_id='dQw4w9WgXcQ', duration=0
             )
         )
@@ -310,10 +318,10 @@ def test_stream_file_endpoint_refuses_a_known_long_track(monkeypatch):
 
     fake_cache = MagicMock()
     fake_cache.get = boom
-    monkeypatch.setattr(api.state, 'stream_cache', fake_cache)
+    monkeypatch.setattr(app_state.state, 'stream_cache', fake_cache)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_file_endpoint(
+            stream_routes.stream_file_endpoint(
                 _REQUEST, video_id='dQw4w9WgXcQ', duration=3600
             )
         )
@@ -326,11 +334,11 @@ def test_stream_file_endpoint_maps_overlong_cache_files(monkeypatch):
 
     fake_cache = MagicMock()
     fake_cache.get = too_long
-    monkeypatch.setattr(api.state, 'stream_cache', fake_cache)
+    monkeypatch.setattr(app_state.state, 'stream_cache', fake_cache)
     monkeypatch.setattr(stream, 'resolve_cookies_file', lambda store: '')
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_file_endpoint(
+            stream_routes.stream_file_endpoint(
                 _REQUEST, video_id='dQw4w9WgXcQ', duration=0
             )
         )
@@ -361,14 +369,14 @@ def test_stream_prefetch_queues_a_background_download(monkeypatch):
         return asyncio.ensure_future(coro)
 
     async def scenario():
-        result = await api.stream_prefetch_endpoint(
+        result = await stream_routes.stream_prefetch_endpoint(
             _FakeRequest({'video_id': 'dQw4w9WgXcQ'})
         )
         await asyncio.sleep(0.1)
         return result
 
-    monkeypatch.setattr(api.state, 'stream_cache', fake_cache)
-    monkeypatch.setattr(api, 'spawn_task', fake_spawn)
+    monkeypatch.setattr(app_state.state, 'stream_cache', fake_cache)
+    monkeypatch.setattr(app_state, 'spawn_task', fake_spawn)
     monkeypatch.setattr(stream, 'resolve_cookies_file', lambda store: '/c.txt')
     assert asyncio.run(scenario()) == {'queued': True}
     assert started['name'] == 'stream-prefetch-dQw4w9WgXcQ'
@@ -378,16 +386,18 @@ def test_stream_prefetch_queues_a_background_download(monkeypatch):
 def test_stream_prefetch_rejects_a_bad_id():
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_prefetch_endpoint(_FakeRequest({'video_id': 'nope'}))
+            stream_routes.stream_prefetch_endpoint(
+                _FakeRequest({'video_id': 'nope'})
+            )
         )
     assert exc.value.status_code == 400
 
 
 def test_stream_prefetch_needs_a_cache(monkeypatch):
-    monkeypatch.setattr(api.state, 'stream_cache', None)
+    monkeypatch.setattr(app_state.state, 'stream_cache', None)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_prefetch_endpoint(
+            stream_routes.stream_prefetch_endpoint(
                 _FakeRequest({'video_id': 'dQw4w9WgXcQ'})
             )
         )

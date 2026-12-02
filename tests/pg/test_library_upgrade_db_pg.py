@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from downtify.library_upgrade_db import (
+from downtify.upgrade.store import (
     JOB_DONE,
     JOB_FAILED,
     JOB_RUNNING,

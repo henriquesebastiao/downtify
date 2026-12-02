@@ -1,4 +1,4 @@
-"""Tests for downtify/library_import.py: parsing library-export CSVs
+"""Tests for downtify/library/csv_import.py: parsing library-export CSVs
 (Soundiiz, TuneMyMusic, Exportify, ...) into title/artist/album song
 dicts."""
 
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.library_import import (
+from downtify.library.csv_import import (
     MAX_CSV_ROWS,
     LibraryCsvError,
     parse_library_csv,

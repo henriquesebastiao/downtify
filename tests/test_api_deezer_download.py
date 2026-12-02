@@ -9,7 +9,12 @@ from __future__ import annotations
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, monitor
+from downtify.metadata import deezer
+from downtify.monitor import core as monitor
+from downtify.monitor.core import fetch_playlist, parse_playlist_url
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.web.routes import playlists as playlists_routes
 
 _DEEZER_TRACK = 'https://www.deezer.com/track/111'
 _DEEZER_ALBUM = 'https://www.deezer.com/album/222'
@@ -21,17 +26,17 @@ _SONG = {'song_id': 'deezer-111', 'name': 'Track', 'source': 'deezer'}
 
 
 def test_song_for_download_deezer_track(monkeypatch):
-    monkeypatch.setattr(api.deezer, 'track_from_id', lambda did: _SONG)
-    assert api._song_for_download(_DEEZER_TRACK) == _SONG
+    monkeypatch.setattr(deezer, 'track_from_id', lambda did: _SONG)
+    assert download_service._song_for_download(_DEEZER_TRACK) == _SONG
 
 
 def test_song_for_download_deezer_album_is_rejected(monkeypatch):
     def unexpected(did):
         raise AssertionError('should not resolve a whole album here')
 
-    monkeypatch.setattr(api.deezer, 'album_from_id', unexpected)
+    monkeypatch.setattr(deezer, 'album_from_id', unexpected)
     with pytest.raises(HTTPException) as exc:
-        api._song_for_download(_DEEZER_ALBUM)
+        download_service._song_for_download(_DEEZER_ALBUM)
     assert exc.value.status_code == 400
 
 
@@ -39,10 +44,10 @@ def test_song_for_download_deezer_album_is_rejected(monkeypatch):
 
 
 def test_playlist_url_parser_knows_deezer():
-    assert api.parse_playlist_url(_DEEZER_PLAYLIST) == ('deezer', '333')
-    assert api.parse_playlist_url(_DEEZER_TRACK) is None
-    assert api.parse_playlist_url(_DEEZER_ALBUM) is None
-    assert api.parse_playlist_url('https://example.com/x') is None
+    assert parse_playlist_url(_DEEZER_PLAYLIST) == ('deezer', '333')
+    assert parse_playlist_url(_DEEZER_TRACK) is None
+    assert parse_playlist_url(_DEEZER_ALBUM) is None
+    assert parse_playlist_url('https://example.com/x') is None
 
 
 def test_fetch_playlist_uses_deezer(monkeypatch):
@@ -51,7 +56,7 @@ def test_fetch_playlist_uses_deezer(monkeypatch):
         'playlist_info_and_tracks',
         lambda pid: ('My Playlist', [_SONG]),
     )
-    assert api.fetch_playlist('deezer', '333') == ('My Playlist', [_SONG])
+    assert fetch_playlist('deezer', '333') == ('My Playlist', [_SONG])
 
 
 def test_download_playlist_cover_for_batch_saves_deezer_cover(
@@ -69,7 +74,7 @@ def test_download_playlist_cover_for_batch_saves_deezer_cover(
         lambda url, path: saved.update(url=url, path=path),
     )
     m3u_path = tmp_path / 'playlist.m3u'
-    api._download_playlist_cover_for_batch(
+    batch_jobs.download_playlist_cover_for_batch(
         'deezer', '333', m3u_path, {'download_cover_art_playlists': True}
     )
     assert saved == {'url': 'https://example.test/cover.jpg', 'path': m3u_path}
@@ -86,7 +91,7 @@ def test_download_playlist_cover_for_batch_respects_the_setting(
     monkeypatch.setattr(
         monitor.deezer, 'playlist_cover_url_from_id', unexpected
     )
-    api._download_playlist_cover_for_batch(
+    batch_jobs.download_playlist_cover_for_batch(
         'deezer',
         '333',
         tmp_path / 'playlist.m3u',
@@ -100,9 +105,13 @@ def test_download_playlist_cover_for_batch_swallows_a_save_failure(
     def broken(source, pid, path, settings):
         raise OSError('disk full')
 
-    monkeypatch.setattr(api, 'download_playlist_cover', broken)
+    for module in (
+        batch_jobs,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(module, 'download_playlist_cover', broken)
     assert (
-        api._download_playlist_cover_for_batch(
+        batch_jobs.download_playlist_cover_for_batch(
             'spotify', 'abc', tmp_path / 'playlist.m3u', {}
         )
         is None

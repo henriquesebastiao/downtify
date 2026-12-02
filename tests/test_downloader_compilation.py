@@ -25,7 +25,7 @@ from mutagen.mp4 import MP4
 from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 
-from downtify.downloader import (
+from downtify.downloads.downloader import (
     Downloader,
     _album_artist_for_tags,
     embed_metadata,

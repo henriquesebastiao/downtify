@@ -2,7 +2,7 @@
 
 A bookmark per account, nothing more: saving a link downloads nothing and
 writes no M3U, Navidrome playlist or catalog row. Offline - the links are
-only parsed, never resolved. See ``downtify/saved_links.py``.
+only parsed, never resolved. See ``downtify/playlists/saved_links.py``.
 """
 
 from __future__ import annotations
@@ -17,10 +17,10 @@ from fastapi import HTTPException
 from starlette.requests import Request
 from starlette.testclient import TestClient
 
-import main
-from downtify import account_routes, api, saved_links
-from downtify.auth import Principal
-from downtify.saved_links import (
+from downtify.auth.core import Principal
+from downtify.core import paths as core_paths
+from downtify.playlists import saved_links
+from downtify.playlists.saved_links import (
     MAX_NAME_LENGTH,
     LinkTarget,
     SavedLinks,
@@ -29,6 +29,10 @@ from downtify.saved_links import (
     clean_name,
     saved_link_target,
 )
+from downtify.services import state as app_state
+from downtify.web import app as web_app
+from downtify.web.routes import accounts as account_routes
+from downtify.web.routes import playlists as playlists_routes
 
 ANA = 2
 BO = 3
@@ -258,18 +262,20 @@ def _request(user_id: int, body: Any = None) -> Request:
 
 
 def _save(user_id: int, **body: Any) -> dict[str, Any]:
-    return asyncio.run(api.save_link_endpoint(_request(user_id, body)))
+    return asyncio.run(
+        playlists_routes.save_link_endpoint(_request(user_id, body))
+    )
 
 
 def _list(user_id: int, url: str = '') -> list[dict[str, Any]]:
     return asyncio.run(
-        api.list_saved_links_endpoint(_request(user_id), url=url)
+        playlists_routes.list_saved_links_endpoint(_request(user_id), url=url)
     )['links']
 
 
 def _remove(user_id: int, url: str) -> dict[str, Any]:
     return asyncio.run(
-        api.remove_saved_link_endpoint(_request(user_id), url=url)
+        playlists_routes.remove_saved_link_endpoint(_request(user_id), url=url)
     )
 
 
@@ -282,7 +288,7 @@ def _status(call) -> int:
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     found = SavedLinks(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'saved_links', found)
+    monkeypatch.setattr(app_state.state, 'saved_links', found)
     return found
 
 
@@ -365,7 +371,7 @@ def test_deleting_an_account_forgets_its_saved_links(store, monkeypatch):
         'traffic',
         'monitor_db',
     ):
-        monkeypatch.setattr(api.state, name, None)
+        monkeypatch.setattr(app_state.state, name, None)
     store.save(ANA, _target(1), 'Ana')
     store.save(BO, _target(1), 'Bo')
 
@@ -385,9 +391,9 @@ def accounts(tmp_path, monkeypatch):
     (web / 'index.html').write_text('<html></html>')
     downloads = tmp_path / 'downloads'
     downloads.mkdir()
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -400,10 +406,12 @@ def accounts(tmp_path, monkeypatch):
         'library_visibility',
         'saved_links',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name, None))
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name, None)
+        )
     (tmp_path / 'data').mkdir()
-    app = main.build_app()
-    main._open_library_stores(tmp_path / 'data' / 'downtify_monitor.db')
+    app = web_app.build_app()
+    web_app._open_library_stores(tmp_path / 'data' / 'downtify_monitor.db')
     admin = TestClient(app, base_url='http://testserver')
     assert _sign_in(admin, 'admin', 'downtify').status_code == 200
     created = admin.post(

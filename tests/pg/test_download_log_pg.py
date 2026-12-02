@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from downtify.download_log import (
+from downtify.downloads.log import (
     OUTCOME_COMPLETED,
     OUTCOME_FAILED,
     OUTCOME_SKIPPED,

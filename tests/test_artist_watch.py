@@ -1,6 +1,6 @@
 """Tests for Artist Watch: watching a YouTube Music artist's discography
-and auto-downloading new releases (downtify/monitor.py:check_artist plus
-the URL resolution in downtify/api.py).
+and auto-downloading new releases (downtify/monitor/core.py:check_artist plus
+the URL resolution in downtify/web/routes/monitor.py).
 
 All offline — the discography/tracklist providers and the downloader are
 faked.
@@ -15,8 +15,12 @@ import pytest
 from fastapi import HTTPException
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TRCK
 
-from downtify import api, monitor, retry_backoff
-from downtify.db.core import Database
+from downtify.core.db.core import Database
+from downtify.metadata import musicbrainz, spotify
+from downtify.monitor import core as monitor
+from downtify.monitor import retry_backoff
+from downtify.sources import providers
+from downtify.web.routes import monitor as monitor_routes
 from tests.db.helpers import execute
 
 CHANNEL_ID = 'UCartist000000000000000'
@@ -192,7 +196,7 @@ def test_release_is_retried_when_a_track_fails(monkeypatch, tmp_path):
 
     retry = _FakeDownloader(tmp_path)
     # Right away, the song that just failed waits for its next try
-    # (downtify/retry_backoff.py); the release stays unfinished.
+    # (downtify/monitor/retry_backoff.py); the release stays unfinished.
     assert _run_check(pl, db, retry) == 0
     assert retry.calls == []
     assert db.get_seen_album_ids(pl.id) == set()
@@ -344,7 +348,7 @@ def test_seen_albums_are_scoped_per_watch(tmp_path):
 
 
 def _resolve(url):
-    return asyncio.run(api._resolve_watch_target(url))
+    return asyncio.run(monitor_routes._resolve_watch_target(url))
 
 
 @pytest.mark.parametrize(
@@ -356,7 +360,7 @@ def _resolve(url):
     ],
 )
 def test_resolve_explains_a_spotify_user_link(url):
-    with pytest.raises(api.HTTPException) as err:
+    with pytest.raises(HTTPException) as err:
         _resolve(url)
     assert err.value.status_code == 400
     assert 'user link' in err.value.detail
@@ -364,10 +368,10 @@ def test_resolve_explains_a_spotify_user_link(url):
 
 def test_resolve_spotify_artist_url_maps_to_youtube_channel(monkeypatch):
     monkeypatch.setattr(
-        api.spotify, 'artist_name_from_id', lambda artist_id: 'Test Artist'
+        spotify, 'artist_name_from_id', lambda artist_id: 'Test Artist'
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda query, limit: [
             {'name': 'Test Artist Tribute', 'artist_id': 'UCwrong'},
@@ -385,14 +389,12 @@ def test_resolve_spotify_artist_url_maps_to_youtube_channel(monkeypatch):
 
 def test_resolve_spotify_artist_does_not_guess_first_result(monkeypatch):
     # Nor does MusicBrainz link the Spotify page to anyone.
+    monkeypatch.setattr(musicbrainz, 'artist_id_for_spotify', lambda _id: '')
     monkeypatch.setattr(
-        api.musicbrainz, 'artist_id_for_spotify', lambda _id: ''
+        spotify, 'artist_name_from_id', lambda artist_id: 'Test Artist'
     )
     monkeypatch.setattr(
-        api.spotify, 'artist_name_from_id', lambda artist_id: 'Test Artist'
-    )
-    monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda query, limit: [
             {'name': 'Close Enough', 'artist_id': 'UCfirst'}
@@ -406,10 +408,10 @@ def test_resolve_spotify_artist_does_not_guess_first_result(monkeypatch):
 
 def test_resolve_spotify_artist_namesakes_follow_the_best_match(monkeypatch):
     monkeypatch.setattr(
-        api.spotify, 'artist_name_from_id', lambda artist_id: 'Test Artist'
+        spotify, 'artist_name_from_id', lambda artist_id: 'Test Artist'
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda query, limit: [
             {'name': 'Test Artist', 'artist_id': CHANNEL_ID},
@@ -424,10 +426,10 @@ def test_resolve_spotify_artist_namesakes_follow_the_best_match(monkeypatch):
 
 def test_resolve_spotify_artist_ignores_case_and_slashes(monkeypatch):
     monkeypatch.setattr(
-        api.spotify, 'artist_name_from_id', lambda artist_id: 'AC/DC'
+        spotify, 'artist_name_from_id', lambda artist_id: 'AC/DC'
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda query, limit: [{'name': 'acdc', 'artist_id': CHANNEL_ID}],
     )
@@ -440,15 +442,11 @@ def test_resolve_spotify_artist_ignores_case_and_slashes(monkeypatch):
 
 def test_resolve_spotify_artist_with_no_match_is_404(monkeypatch):
     # Nor does MusicBrainz link the Spotify page to anyone.
+    monkeypatch.setattr(musicbrainz, 'artist_id_for_spotify', lambda _id: '')
     monkeypatch.setattr(
-        api.musicbrainz, 'artist_id_for_spotify', lambda _id: ''
+        spotify, 'artist_name_from_id', lambda artist_id: 'Nobody'
     )
-    monkeypatch.setattr(
-        api.spotify, 'artist_name_from_id', lambda artist_id: 'Nobody'
-    )
-    monkeypatch.setattr(
-        api.providers, 'search_artists', lambda query, limit: []
-    )
+    monkeypatch.setattr(providers, 'search_artists', lambda query, limit: [])
     with pytest.raises(HTTPException) as exc:
         _resolve('https://open.spotify.com/artist/0TnOYISbd1XYRBk9myaseg')
     assert exc.value.status_code == 404
@@ -456,10 +454,10 @@ def test_resolve_spotify_artist_with_no_match_is_404(monkeypatch):
 
 def test_resolve_youtube_artist_url(monkeypatch):
     monkeypatch.setattr(
-        api.providers, 'parse_youtube_url', lambda url: ('artist', CHANNEL_ID)
+        providers, 'parse_youtube_url', lambda url: ('artist', CHANNEL_ID)
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'artist_info_from_channel_id',
         lambda channel_id: {'name': 'Test Artist'},
     )
@@ -475,7 +473,7 @@ def test_resolve_youtube_artist_url(monkeypatch):
 
 def test_resolve_spotify_playlist_url_still_works(monkeypatch):
     monkeypatch.setattr(
-        api.spotify,
+        spotify,
         'playlist_info_and_tracks',
         lambda pid: ('My Playlist', []),
     )
@@ -488,14 +486,14 @@ def test_resolve_spotify_playlist_url_still_works(monkeypatch):
 
 
 def test_resolve_rejects_unsupported_url(monkeypatch):
-    monkeypatch.setattr(api.providers, 'parse_youtube_url', lambda url: None)
+    monkeypatch.setattr(providers, 'parse_youtube_url', lambda url: None)
     with pytest.raises(HTTPException) as exc:
         _resolve('https://example.com/not-music')
     assert exc.value.status_code == 400
 
 
 def test_resolve_rejects_spotify_track_url(monkeypatch):
-    monkeypatch.setattr(api.providers, 'parse_youtube_url', lambda url: None)
+    monkeypatch.setattr(providers, 'parse_youtube_url', lambda url: None)
     with pytest.raises(HTTPException) as exc:
         _resolve('https://open.spotify.com/track/3C0nOe05EIt1390bVABLyN')
     assert exc.value.status_code == 400

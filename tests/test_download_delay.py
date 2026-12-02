@@ -15,7 +15,11 @@ import asyncio
 
 from starlette.requests import Request
 
-from downtify import api, monitor
+from downtify.monitor import core as monitor
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.web.routes import downloads as downloads_routes
 
 # The route functions take the request; these tests call them directly.
 _REQUEST = Request({'type': 'http', 'headers': []})
@@ -34,28 +38,36 @@ class _StubDownloader:
 
 
 def _prepare_run_download(monkeypatch, *, fail=False):
-    monkeypatch.setitem(api.state.download_jobs, 'abc', {'status': 'queued'})
-    monkeypatch.setattr(api.state, 'downloader', _StubDownloader(fail=fail))
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setitem(
+        app_state.state.download_jobs, 'abc', {'status': 'queued'}
+    )
+    monkeypatch.setattr(
+        app_state.state, 'downloader', _StubDownloader(fail=fail)
+    )
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
 
     async def fake_broadcast(_msg):
         return None
 
-    monkeypatch.setattr(api.state.connections, 'broadcast', fake_broadcast)
+    monkeypatch.setattr(
+        app_state.state.connections, 'broadcast', fake_broadcast
+    )
 
     sleeps = []
 
     async def fake_sleep(seconds):
         sleeps.append(seconds)
 
-    monkeypatch.setattr(api.asyncio, 'sleep', fake_sleep)
+    monkeypatch.setattr(asyncio, 'sleep', fake_sleep)
     return sleeps
 
 
 def test_run_download_sleeps_for_requested_delay(monkeypatch):
     sleeps = _prepare_run_download(monkeypatch)
     song = {'song_id': 'abc'}
-    filename = asyncio.run(api._run_download(song, 'abc', delay_seconds=42))
+    filename = asyncio.run(
+        download_service.run_download(song, 'abc', delay_seconds=42)
+    )
     assert filename == 'abc.mp3'
     assert sleeps == [42]
 
@@ -63,7 +75,7 @@ def test_run_download_sleeps_for_requested_delay(monkeypatch):
 def test_run_download_does_not_sleep_when_delay_is_zero(monkeypatch):
     sleeps = _prepare_run_download(monkeypatch)
     song = {'song_id': 'abc'}
-    asyncio.run(api._run_download(song, 'abc', delay_seconds=0))
+    asyncio.run(download_service.run_download(song, 'abc', delay_seconds=0))
     assert sleeps == []
 
 
@@ -71,7 +83,9 @@ def test_run_download_does_not_sleep_on_failure(monkeypatch):
     sleeps = _prepare_run_download(monkeypatch, fail=True)
     song = {'song_id': 'abc'}
     try:
-        asyncio.run(api._run_download(song, 'abc', delay_seconds=42))
+        asyncio.run(
+            download_service.run_download(song, 'abc', delay_seconds=42)
+        )
     except RuntimeError:
         pass
     assert sleeps == []
@@ -81,7 +95,7 @@ def test_run_download_does_not_sleep_on_failure(monkeypatch):
 
 
 def test_process_batch_skips_delay_for_single_song(monkeypatch):
-    monkeypatch.setitem(api.state.settings, 'download_delay_seconds', 30)
+    monkeypatch.setitem(app_state.state.settings, 'download_delay_seconds', 30)
     captured = []
 
     async def fake_run_download(
@@ -90,10 +104,10 @@ def test_process_batch_skips_delay_for_single_song(monkeypatch):
         captured.append(delay_seconds)
         return f'{song["song_id"]}.mp3'
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             [{'song_id': 'a'}], ['job-a'], playlist_url='', generate_m3u=False
         )
     )
@@ -101,7 +115,7 @@ def test_process_batch_skips_delay_for_single_song(monkeypatch):
 
 
 def test_process_batch_applies_delay_for_multiple_songs(monkeypatch):
-    monkeypatch.setitem(api.state.settings, 'download_delay_seconds', 30)
+    monkeypatch.setitem(app_state.state.settings, 'download_delay_seconds', 30)
     captured = []
 
     async def fake_run_download(
@@ -110,10 +124,10 @@ def test_process_batch_applies_delay_for_multiple_songs(monkeypatch):
         captured.append(delay_seconds)
         return f'{song["song_id"]}.mp3'
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             [{'song_id': 'a'}, {'song_id': 'b'}],
             ['job-a', 'job-b'],
             playlist_url='',
@@ -127,11 +141,11 @@ def test_process_batch_applies_delay_for_multiple_songs(monkeypatch):
 
 
 def test_download_album_endpoint_skips_delay_for_single_track(monkeypatch):
-    monkeypatch.setitem(api.state.settings, 'download_delay_seconds', 15)
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setitem(app_state.state.settings, 'download_delay_seconds', 15)
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     monkeypatch.setattr(
-        api,
+        downloads_routes,
         '_songs_for_album_download',
         lambda url: [{'song_id': 'only'}],
     )
@@ -144,10 +158,12 @@ def test_download_album_endpoint_skips_delay_for_single_track(monkeypatch):
         captured.append(delay_seconds)
         return f'{song["song_id"]}.mp3'
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api.download_album_endpoint(_REQUEST, url='https://example.com/album')
+        downloads_routes.download_album_endpoint(
+            _REQUEST, url='https://example.com/album'
+        )
     )
     assert captured == [0]
 
@@ -155,11 +171,11 @@ def test_download_album_endpoint_skips_delay_for_single_track(monkeypatch):
 def test_download_album_endpoint_applies_delay_for_multiple_tracks(
     monkeypatch,
 ):
-    monkeypatch.setitem(api.state.settings, 'download_delay_seconds', 15)
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setitem(app_state.state.settings, 'download_delay_seconds', 15)
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     monkeypatch.setattr(
-        api,
+        downloads_routes,
         '_songs_for_album_download',
         lambda url: [{'song_id': 'a'}, {'song_id': 'b'}],
     )
@@ -172,10 +188,12 @@ def test_download_album_endpoint_applies_delay_for_multiple_tracks(
         captured.append(delay_seconds)
         return f'{song["song_id"]}.mp3'
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api.download_album_endpoint(_REQUEST, url='https://example.com/album')
+        downloads_routes.download_album_endpoint(
+            _REQUEST, url='https://example.com/album'
+        )
     )
     assert captured == [15, 15]
 

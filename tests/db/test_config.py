@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from downtify.db.config import GROUP_FILES, DbConfig, Dialect
+from downtify.core.db.config import GROUP_FILES, DbConfig, Dialect
 
 
 def test_defaults_from_empty_env():

@@ -10,9 +10,9 @@ import os
 
 import pytest
 
-from downtify import library_trash
-from downtify.db.config import Dialect
-from downtify.library_trash import (
+from downtify.core.db.config import Dialect
+from downtify.library import trash as library_trash
+from downtify.library.trash import (
     RETENTION_SECONDS,
     LibraryTrash,
     TrashError,

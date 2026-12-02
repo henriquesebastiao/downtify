@@ -1,6 +1,6 @@
 // The audio formats a user can keep out of the library: "Formats to
 // avoid" (Settings > Downloads & files) and the Doctor's "Formats to
-// convert". Same list and order as FORMATS in downtify/audio_formats.py.
+// convert". Same list and order as FORMATS in downtify/upgrade/audio_formats.py.
 
 export const FORMATS = [
   'flac',

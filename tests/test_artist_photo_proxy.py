@@ -3,7 +3,8 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from downtify import artist_photo_proxy, deezer
+from downtify.discovery import artist_photo_proxy
+from downtify.metadata import deezer
 
 CDN = 'https://cdn-images.dzcdn.net/images/artist/abc/250x250.jpg'
 

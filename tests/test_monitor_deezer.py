@@ -11,9 +11,11 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, monitor
-from downtify.auth import Principal
-from downtify.playlist_catalog import PlaylistCatalog
+from downtify.auth.core import Principal
+from downtify.monitor import core as monitor
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
 
 URL = 'https://www.deezer.com/fr/playlist/123456'
 KEY = 'deezer:playlist:123456'
@@ -40,7 +42,7 @@ def test_deezer_resolution_and_namespace(monkeypatch):
     monkeypatch.setattr(monitor.deezer, 'playlist_info_and_tracks', fetch)
     assert monitor.parse_playlist_url(URL) == ('deezer', '123456')
     assert monitor.watch_source(URL) == 'deezer'
-    assert asyncio.run(api._resolve_watch_target(URL)) == (
+    assert asyncio.run(monitor_routes._resolve_watch_target(URL)) == (
         'playlist',
         KEY,
         'Chart',
@@ -68,20 +70,24 @@ def test_deezer_cover_uses_raw_id(monkeypatch):
 
 def test_add_watch_scopes_duplicates_to_user(monkeypatch, tmp_path):
     db = monitor.PlaylistMonitorDB(tmp_path / 'monitor.db')
-    monkeypatch.setattr(api.state, 'monitor_db', db)
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
     monkeypatch.setattr(
         monitor.deezer, 'playlist_info_and_tracks', lambda _pid: ('Chart', [])
     )
     payload = {'url': URL}
-    first = asyncio.run(api.add_monitor_playlist(_request(1, payload)))
-    second = asyncio.run(api.add_monitor_playlist(_request(2, payload)))
+    first = asyncio.run(
+        monitor_routes.add_monitor_playlist(_request(1, payload))
+    )
+    second = asyncio.run(
+        monitor_routes.add_monitor_playlist(_request(2, payload))
+    )
     assert first['spotify_id'] == second['spotify_id'] == KEY
     assert first['source'] == second['source'] == 'deezer'
     assert first['id'] != second['id']
     assert [row.user_id for row in db.list_playlists(1)] == [1]
     with pytest.raises(HTTPException) as error:
-        asyncio.run(api.add_monitor_playlist(_request(1, payload)))
+        asyncio.run(monitor_routes.add_monitor_playlist(_request(1, payload)))
     assert error.value.status_code == 409
 
 

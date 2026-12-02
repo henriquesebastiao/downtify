@@ -7,10 +7,16 @@ import asyncio
 
 import pytest
 
-from downtify import api, monitor
-from downtify import downloader as downloader_mod
-from downtify.download_queue import PendingDownloads
-from downtify.downloader import Downloader, NoAudioMatchError, source_attempts
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import (
+    Downloader,
+    NoAudioMatchError,
+    source_attempts,
+)
+from downtify.downloads.queue import PendingDownloads
+from downtify.monitor import core as monitor
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
 from tests.test_downloader_providers import _SONG, _fake_youtube_dl
 
 SLSKD_ON = {'enabled': True, 'base_url': 'https://slskd.example'}
@@ -193,11 +199,11 @@ def test_failed_queue_job_keeps_its_sources_over_a_restart(
     tmp_path, monkeypatch
 ):
     store = PendingDownloads(tmp_path / 'library.db')
-    monkeypatch.setattr(api.state, 'pending_downloads', store)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'pending_downloads', store)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     song = {**_SONG, 'song_id': 'sp1'}
-    song_id = api._register_job(song, status='downloading')
-    job = api.state.download_jobs[song_id]
+    song_id = download_service.register_job(song, status='downloading')
+    job = app_state.state.download_jobs[song_id]
     attempts = [
         {
             'provider': 'youtube-music',
@@ -206,13 +212,15 @@ def test_failed_queue_job_keeps_its_sources_over_a_restart(
             'detail': 'The page needs to be reloaded.',
         }
     ]
-    row = api._pending_download(song, song_id)
+    row = download_service.pending_download(song, song_id)
     row.options['sources'] = attempts
-    asyncio.run(api._remember_failed(job, row, 'Error: boom'))
+    asyncio.run(download_service._remember_failed(job, row, 'Error: boom'))
 
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    assert asyncio.run(api._restore_failed_jobs(store, set())) == 1
-    restored = next(iter(api.state.download_jobs.values()))
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    assert (
+        asyncio.run(download_service._restore_failed_jobs(store, set())) == 1
+    )
+    restored = next(iter(app_state.state.download_jobs.values()))
     assert restored['status'] == 'error'
     assert restored['sources'] == attempts
     assert restored['provider'] == 'youtube-music'

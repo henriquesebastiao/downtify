@@ -2684,7 +2684,7 @@ Show a hidden artist again.
 
 ## Stats
 
-Each account's own [Stats](features/stats.md) page: its listening, from the play history every counted listen adds to, and what it downloaded. Signed-in browsers only (`401` without a session, `403` for a paired app); every route reads or changes the caller's own stats, admins included. See `downtify/stats_routes.py`.
+Each account's own [Stats](features/stats.md) page: its listening, from the play history every counted listen adds to, and what it downloaded. Signed-in browsers only (`401` without a session, `403` for a paired app); every route reads or changes the caller's own stats, admins included. See `downtify/web/routes/stats.py`.
 
 ### `GET /api/stats`
 

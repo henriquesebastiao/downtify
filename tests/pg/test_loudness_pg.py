@@ -6,8 +6,8 @@ from __future__ import annotations
 import threading
 import time
 
-from downtify.library_catalog import LibraryContext
-from downtify.loudness import LoudnessAnalyzer
+from downtify.library.catalog import LibraryContext
+from downtify.tagging.loudness import LoudnessAnalyzer
 from tests.db.helpers import execute, query
 
 

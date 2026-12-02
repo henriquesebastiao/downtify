@@ -1,5 +1,5 @@
 """Pausing and resuming the download queue, and keeping it across
-restarts (``downtify/download_queue.py`` and its use in ``api.py``)."""
+restarts (``downtify/downloads/queue.py`` and its use in ``api.py``)."""
 
 from __future__ import annotations
 
@@ -12,9 +12,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from starlette.requests import Request
 
-from downtify import api, monitor
-from downtify.auth import ADMIN, CLIENT, ROLE_ADMIN, Principal, classify
-from downtify.download_queue import (
+from downtify.auth.core import ADMIN, CLIENT, ROLE_ADMIN, Principal, classify
+from downtify.downloads.queue import (
     STATE_PAUSED,
     STATE_PAUSING,
     STATE_RUNNING,
@@ -23,6 +22,13 @@ from downtify.download_queue import (
     QueuePause,
     queue_pause,
 )
+from downtify.monitor import core as monitor
+from downtify.services import downloads as download_service
+from downtify.services import playlist_sync
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web.routes import downloads as downloads_routes
+from downtify.web.routes import queue as queue_routes
 
 
 class _Downloader:
@@ -47,18 +53,20 @@ def queue(monkeypatch, tmp_path):
     connections.broadcast = AsyncMock()
     connections.broadcast_job = AsyncMock()
     store = PendingDownloads(tmp_path / 'library.db')
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    monkeypatch.setattr(api.state, 'connections', connections)
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
-    monkeypatch.setattr(api.state, 'loop', None)
-    monkeypatch.setattr(api.state, 'pending_downloads', store)
-    monkeypatch.setattr(api.state, 'settings', dict(api.DEFAULT_SETTINGS))
-    api.state.download_jobs.clear()
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(app_state.state, 'connections', connections)
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'loop', None)
+    monkeypatch.setattr(app_state.state, 'pending_downloads', store)
+    monkeypatch.setattr(
+        app_state.state, 'settings', dict(app_settings.DEFAULT_SETTINGS)
+    )
+    app_state.state.download_jobs.clear()
     queue_pause.resume()
     yield downloader, connections, store
     downloader.release.set()
     queue_pause.resume()
-    api.state.download_jobs.clear()
+    app_state.state.download_jobs.clear()
 
 
 def _song(song_id: str) -> dict[str, Any]:
@@ -201,24 +209,28 @@ def test_paused_queue_starts_nothing_until_resumed(queue):
     downloader, connections, store = queue
 
     async def scenario() -> None:
-        await api.pause_queue()
-        song_id = api._register_job(_song('s1'), status='downloading')
-        task = asyncio.create_task(api._run_download(_song('s1'), song_id))
+        await queue_routes.pause_queue()
+        song_id = download_service.register_job(
+            _song('s1'), status='downloading'
+        )
+        task = asyncio.create_task(
+            download_service.run_download(_song('s1'), song_id)
+        )
         await _until(lambda: bool(store.rows()))
         await asyncio.sleep(0.05)
 
         assert downloader.started == []
         # A single download registers as downloading; paused, it waits.
-        assert api.state.download_jobs[song_id]['status'] == 'queued'
+        assert app_state.state.download_jobs[song_id]['status'] == 'queued'
 
         downloader.release.set()
-        await api.resume_queue()
+        await queue_routes.resume_queue()
         await asyncio.wait_for(task, 5)
 
     asyncio.run(scenario())
 
     assert downloader.started == ['s1']
-    assert api.state.download_jobs['s1']['status'] == 'done'
+    assert app_state.state.download_jobs['s1']['status'] == 'done'
     assert store.rows() == []
     assert _states(connections) == [STATE_PAUSED, STATE_RUNNING]
 
@@ -227,17 +239,19 @@ def test_running_download_finishes_then_queue_reads_paused(queue):
     downloader, connections, _store = queue
 
     async def scenario() -> list[str]:
-        song_id = api._register_job(_song('s1'), status='queued')
-        task = asyncio.create_task(api._run_download(_song('s1'), song_id))
+        song_id = download_service.register_job(_song('s1'), status='queued')
+        task = asyncio.create_task(
+            download_service.run_download(_song('s1'), song_id)
+        )
         await _until(lambda: downloader.started == ['s1'])
 
-        pausing = await api.pause_queue()
+        pausing = await queue_routes.pause_queue()
         downloader.release.set()
         await asyncio.wait_for(task, 5)
         return [pausing['state'], queue_pause.status()['state']]
 
     assert asyncio.run(scenario()) == [STATE_PAUSING, STATE_PAUSED]
-    assert api.state.download_jobs['s1']['status'] == 'done'
+    assert app_state.state.download_jobs['s1']['status'] == 'done'
     # Pausing, then the frame the last finished download sends.
     assert _states(connections) == [STATE_PAUSING, STATE_PAUSED]
 
@@ -246,15 +260,17 @@ def test_job_removed_while_paused_never_starts(queue):
     downloader, _connections, store = queue
 
     async def scenario():
-        await api.pause_queue()
-        song_id = api._register_job(_song('s1'), status='queued')
-        task = asyncio.create_task(api._run_download(_song('s1'), song_id))
+        await queue_routes.pause_queue()
+        song_id = download_service.register_job(_song('s1'), status='queued')
+        task = asyncio.create_task(
+            download_service.run_download(_song('s1'), song_id)
+        )
         await _until(lambda: bool(store.rows()))
 
-        api.remove_queue_item(_admin_request(), song_id='s1')
+        queue_routes.remove_queue_item(_admin_request(), song_id='s1')
         assert store.rows() == []
 
-        await api.resume_queue()
+        await queue_routes.resume_queue()
         return await asyncio.wait_for(task, 5)
 
     assert asyncio.run(scenario()) is None
@@ -265,9 +281,11 @@ def test_shutdown_keeps_the_saved_job(queue):
     _downloader, _connections, store = queue
 
     async def scenario() -> None:
-        await api.pause_queue()
-        song_id = api._register_job(_song('s1'), status='queued')
-        task = asyncio.create_task(api._run_download(_song('s1'), song_id))
+        await queue_routes.pause_queue()
+        song_id = download_service.register_job(_song('s1'), status='queued')
+        task = asyncio.create_task(
+            download_service.run_download(_song('s1'), song_id)
+        )
         await _until(lambda: bool(store.rows()))
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
@@ -283,9 +301,9 @@ def test_clearing_the_queue_forgets_saved_jobs(queue):
     _downloader, _connections, store = queue
     store.add([PendingDownload(sid, _song(sid)) for sid in ('a', 'b')])
     for sid in ('a', 'b'):
-        api._register_job(_song(sid), status='queued')
+        download_service.register_job(_song(sid), status='queued')
 
-    api.clear_queue(_admin_request())
+    queue_routes.clear_queue(_admin_request())
 
     assert store.rows() == []
 
@@ -306,27 +324,27 @@ def test_restart_restores_the_paused_queue(queue, monkeypatch):
         )
     ])
     seen: dict[str, Any] = {}
-    real_run = api._run_download
+    real_run = download_service.run_download
 
     async def spy(song, song_id, **kwargs):
         seen.update(kwargs)
         return await real_run(song, song_id, **kwargs)
 
-    monkeypatch.setattr(api, '_run_download', spy)
+    monkeypatch.setattr(download_service, 'run_download', spy)
     monkeypatch.setattr(
-        api, '_schedule_playlist_refresh_after_download', AsyncMock()
+        playlist_sync, 'schedule_playlist_refresh_after_download', AsyncMock()
     )
 
     async def scenario() -> int:
-        restored = await api.restore_download_queue()
+        restored = await download_service.restore_download_queue()
         await asyncio.sleep(0.05)
         assert queue_pause.state == STATE_PAUSED
         assert downloader.started == []
-        assert api.state.download_jobs['s1']['status'] == 'queued'
-        assert api.state.download_jobs['s1']['user_ids'] == {7}
+        assert app_state.state.download_jobs['s1']['status'] == 'queued'
+        assert app_state.state.download_jobs['s1']['user_ids'] == {7}
 
         downloader.release.set()
-        await api.resume_queue()
+        await queue_routes.resume_queue()
         await _until(lambda: not store.rows())
         return restored
 
@@ -343,11 +361,11 @@ def test_restart_restores_the_paused_queue(queue, monkeypatch):
 def test_library_only_mode_keeps_saved_jobs_for_later(queue, monkeypatch):
     downloader, _connections, store = queue
     store.add([PendingDownload('s1', _song('s1'))])
-    monkeypatch.setitem(api.state.settings, 'library_only', True)
+    monkeypatch.setitem(app_state.state.settings, 'library_only', True)
 
-    assert asyncio.run(api.restore_download_queue()) == 0
+    assert asyncio.run(download_service.restore_download_queue()) == 0
     assert [row.song_id for row in store.rows()] == ['s1']
-    assert api.state.download_jobs == {}
+    assert app_state.state.download_jobs == {}
     assert downloader.started == []
 
 
@@ -385,7 +403,7 @@ def test_failed_rows_round_trip_and_merge_waiters(tmp_path: Path):
 
 
 def test_failed_rows_are_capped(tmp_path: Path, monkeypatch):
-    monkeypatch.setattr('downtify.download_queue.FAILED_LIMIT', 2)
+    monkeypatch.setattr('downtify.downloads.queue.FAILED_LIMIT', 2)
     store = PendingDownloads(tmp_path / 'library.db')
     for sid in ('a', 'b', 'c'):
         store.save_failed(PendingDownload(sid, _song(sid)), 'x')
@@ -394,12 +412,14 @@ def test_failed_rows_are_capped(tmp_path: Path, monkeypatch):
 
 def test_a_failed_download_is_saved_with_why(queue, monkeypatch):
     _downloader, _connections, store = queue
-    monkeypatch.setattr(api.state, 'downloader', _FailingDownloader())
-    song_id = api._register_job(_song('s1'), status='queued', user_id=4)
+    monkeypatch.setattr(app_state.state, 'downloader', _FailingDownloader())
+    song_id = download_service.register_job(
+        _song('s1'), status='queued', user_id=4
+    )
 
     with pytest.raises(RuntimeError):
         asyncio.run(
-            api._run_download(
+            download_service.run_download(
                 _song('s1'), song_id, user_id=4, playlist_name='Mix'
             )
         )
@@ -418,25 +438,25 @@ def test_restart_brings_failed_jobs_back_without_running_them(queue):
         PendingDownload('f1', _song('f1'), {}, [3, 5]), 'Error: x'
     )
 
-    assert asyncio.run(api.restore_download_queue()) == 0
-    job = api.state.download_jobs['f1']
+    assert asyncio.run(download_service.restore_download_queue()) == 0
+    job = app_state.state.download_jobs['f1']
     assert job['status'] == 'error'
     assert job['message'] == 'Error: x'
     assert job['user_ids'] == {3, 5}
     assert downloader.started == []
     # The internal mark never reaches the queue's readers.
-    [row] = api.get_queue(_admin_request())
+    [row] = queue_routes.get_queue(_admin_request())
     assert 'saved_failed' not in row
 
 
 def test_retrying_a_restored_failure_forgets_it(queue):
     downloader, _connections, store = queue
     store.save_failed(PendingDownload('f1', _song('f1')), 'Error: x')
-    asyncio.run(api.restore_download_queue())
+    asyncio.run(download_service.restore_download_queue())
     downloader.release.set()
 
-    song_id = api._register_job(_song('f1'), status='queued')
-    asyncio.run(api._run_download(_song('f1'), song_id))
+    song_id = download_service.register_job(_song('f1'), status='queued')
+    asyncio.run(download_service.run_download(_song('f1'), song_id))
 
     assert downloader.started == ['f1']
     assert store.failed_rows() == []
@@ -446,22 +466,22 @@ def test_clearing_or_removing_forgets_saved_failures(queue):
     _downloader, _connections, store = queue
     for sid in ('a', 'b'):
         store.save_failed(PendingDownload(sid, _song(sid)), 'x')
-    asyncio.run(api.restore_download_queue())
+    asyncio.run(download_service.restore_download_queue())
 
-    api.remove_queue_item(_admin_request(), song_id='a')
+    queue_routes.remove_queue_item(_admin_request(), song_id='a')
     assert [row.song_id for row in store.failed_rows()] == ['b']
-    api.clear_queue(_admin_request())
+    queue_routes.clear_queue(_admin_request())
     assert store.failed_rows() == []
 
 
 def test_library_only_mode_still_shows_saved_failures(queue, monkeypatch):
     _downloader, _connections, store = queue
     store.save_failed(PendingDownload('f1', _song('f1')), 'x')
-    monkeypatch.setitem(api.state.settings, 'library_only', True)
+    monkeypatch.setitem(app_state.state.settings, 'library_only', True)
 
-    asyncio.run(api.restore_download_queue())
+    asyncio.run(download_service.restore_download_queue())
 
-    assert api.state.download_jobs['f1']['status'] == 'error'
+    assert app_state.state.download_jobs['f1']['status'] == 'error'
 
 
 def test_a_single_download_waits_as_queued_until_it_has_a_slot(
@@ -474,24 +494,30 @@ def test_a_single_download_waits_as_queued_until_it_has_a_slot(
 
     async def scenario() -> None:
         monkeypatch.setattr(
-            api.state, 'download_semaphore', asyncio.Semaphore(1)
+            app_state.state, 'download_semaphore', asyncio.Semaphore(1)
         )
-        first = api._register_job(_song('busy'), status='queued')
-        busy = asyncio.create_task(api._run_download(_song('busy'), first))
+        first = download_service.register_job(_song('busy'), status='queued')
+        busy = asyncio.create_task(
+            download_service.run_download(_song('busy'), first)
+        )
         await _until(lambda: downloader.started == ['busy'])
         request = _admin_request()
         retry = asyncio.create_task(
-            api.download_endpoint(request, url='x', client_hints=None)
+            downloads_routes.download_endpoint(
+                request, url='x', client_hints=None
+            )
         )
-        await _until(lambda: 'next' in api.state.download_jobs)
-        assert api.state.download_jobs['next']['status'] == 'queued'
+        await _until(lambda: 'next' in app_state.state.download_jobs)
+        assert app_state.state.download_jobs['next']['status'] == 'queued'
         downloader.release.set()
         await busy
         await retry
-        assert api.state.download_jobs['next']['status'] == 'done'
+        assert app_state.state.download_jobs['next']['status'] == 'done'
 
     monkeypatch.setattr(
-        api, '_song_from_download_request', lambda url, hints: _song('next')
+        download_service,
+        'song_from_download_request',
+        lambda url, hints: _song('next'),
     )
     asyncio.run(scenario())
 

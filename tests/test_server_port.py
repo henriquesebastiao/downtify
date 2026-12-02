@@ -1,4 +1,4 @@
-"""Choosing the port from Settings (downtify/server_port.py and
+"""Choosing the port from Settings (downtify/core/server_port.py and
 GET|PUT /api/server/port)."""
 
 from __future__ import annotations
@@ -8,16 +8,18 @@ import socket
 import pytest
 from starlette.testclient import TestClient
 
-import main
-from downtify import api, server_port
-from downtify.server_identity import ServerIdentity
-from downtify.server_port import (
+from downtify.core import paths as core_paths
+from downtify.core import server_port
+from downtify.core.server_identity import ServerIdentity
+from downtify.core.server_port import (
     PortError,
     clean_port,
     locked_by,
     port_available,
     resolve_port,
 )
+from downtify.services import state as app_state
+from downtify.web import app as web_app
 
 
 @pytest.mark.parametrize(
@@ -72,20 +74,22 @@ def client(tmp_path, monkeypatch):
     web = tmp_path / 'web'
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', tmp_path / 'downloads')
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     monkeypatch.setattr(
-        main,
-        '_LISTEN',
+        web_app,
+        'LISTEN',
         {'host': '127.0.0.1', 'port': 8000, 'source': 'default'},
     )
     for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    monkeypatch.setattr(api.state, 'listen', {})
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    monkeypatch.setattr(app_state.state, 'listen', {})
     restarts = []
     server_port.set_restart_handler(lambda: restarts.append(True))
-    app = TestClient(main.build_app(), base_url='http://testserver')
+    app = TestClient(web_app.build_app(), base_url='http://testserver')
     app.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
     )
@@ -112,7 +116,7 @@ def test_saving_a_port_for_the_next_start(client):
     assert saved['saved'] == port
     assert saved['restarting'] is False
     assert client.restarts == []
-    assert ServerIdentity(main.DATABASE_DIR).port == port
+    assert ServerIdentity(core_paths.DATABASE_DIR).port == port
 
 
 def test_save_and_restart(client):
@@ -144,7 +148,7 @@ def test_the_environment_locks_the_port(client, monkeypatch):
 
 
 def test_only_admins_change_the_port(client):
-    api.state.auth.users.create('maria', 'correct horse battery')
+    app_state.state.auth.users.create('maria', 'correct horse battery')
     client.cookies.clear()
     client.post(
         '/api/auth/login',

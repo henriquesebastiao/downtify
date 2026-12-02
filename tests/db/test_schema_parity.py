@@ -20,47 +20,47 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from downtify.activity import ActivityLog
-from downtify.auth import AuthStore
-from downtify.compilation import CompilationMarks
-from downtify.db.core import Database
-from downtify.db.migrations.runner import run_migrations
-from downtify.deemix_upgrade_store import AudioReplacementStore
-from downtify.discover import DiscoverStore
-from downtify.doctor_audio import AudioHashCache
-from downtify.download_log import DownloadLog
-from downtify.download_queue import PendingDownloads
-from downtify.download_sources import DownloadSources
-from downtify.duplicate_merge import KeptApart
-from downtify.external_playlists import ExternalPlaylistImports
-from downtify.file_providers import FileProviders
-from downtify.hand_replaced import HandReplacedFiles
-from downtify.library_listing_store import LibraryListingStore
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_sync import LibrarySync
-from downtify.library_trash import LibraryTrash, TrashRoot
-from downtify.library_upgrade_db import LibraryUpgradeDB
-from downtify.library_usage import UsageSnapshots
-from downtify.library_visibility import LibraryVisibility
-from downtify.likes import LikedTracks
-from downtify.loudness import LoudnessAnalyzer
-from downtify.lyrics_cache import LyricsLookupCache
-from downtify.monitor import PlaylistMonitorDB
-from downtify.music_video import MusicVideos
-from downtify.navidrome_index import NavidromeIndex
-from downtify.play_history import PlayHistory
-from downtify.playlist_batches import PlaylistBatchStore
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
-from downtify.playlist_hidden import PlaylistHiddenSongs
-from downtify.playlist_shares import PlaylistShares
-from downtify.playlist_spotify_cache import PlaylistSpotifyCache
-from downtify.podcasts import PodcastStore
-from downtify.saved_links import SavedLinks
-from downtify.slskd_misses import SlskdMisses
-from downtify.storage_quota import StorageQuotas
-from downtify.track_index import TrackIndex
-from downtify.track_owners import TrackOwners
-from downtify.traffic import TrafficCounters
+from downtify.auth.activity import ActivityLog
+from downtify.auth.core import AuthStore
+from downtify.auth.storage_quota import StorageQuotas
+from downtify.auth.traffic import TrafficCounters
+from downtify.core.db.core import Database
+from downtify.core.db.migrations.runner import run_migrations
+from downtify.discovery.discover import DiscoverStore
+from downtify.doctor.audio import AudioHashCache
+from downtify.doctor.duplicate_merge import KeptApart
+from downtify.downloads.download_sources import DownloadSources
+from downtify.downloads.file_providers import FileProviders
+from downtify.downloads.log import DownloadLog
+from downtify.downloads.music_video import MusicVideos
+from downtify.downloads.queue import PendingDownloads
+from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library.listing_store import LibraryListingStore
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.sync import LibrarySync
+from downtify.library.track_index import TrackIndex
+from downtify.library.track_owners import TrackOwners
+from downtify.library.trash import LibraryTrash, TrashRoot
+from downtify.library.usage import UsageSnapshots
+from downtify.library.visibility import LibraryVisibility
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.player.play_history import PlayHistory
+from downtify.player.podcasts import PodcastStore
+from downtify.playlists.batches import PlaylistBatchStore
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.playlists.external import ExternalPlaylistImports
+from downtify.playlists.hidden import PlaylistHiddenSongs
+from downtify.playlists.likes import LikedTracks
+from downtify.playlists.saved_links import SavedLinks
+from downtify.playlists.shares import PlaylistShares
+from downtify.playlists.spotify_cache import PlaylistSpotifyCache
+from downtify.sources.slskd_misses import SlskdMisses
+from downtify.tagging.compilation import CompilationMarks
+from downtify.tagging.loudness import LoudnessAnalyzer
+from downtify.tagging.lyrics_cache import LyricsLookupCache
+from downtify.upgrade.deemix_store import AudioReplacementStore
+from downtify.upgrade.hand_replaced import HandReplacedFiles
+from downtify.upgrade.store import LibraryUpgradeDB
 
 _URL_ENV = 'TEST_DATABASE_URL'
 _MIGRATION_TABLE = 'schema_migrations'

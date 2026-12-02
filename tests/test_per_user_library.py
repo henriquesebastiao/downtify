@@ -10,14 +10,21 @@ from typing import Any
 import pytest
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import Principal
-from downtify.library_catalog import LibraryContext, entry_content_key
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
-from downtify.playlist_shares import SHARED, PlaylistShares
-from downtify.track_owners import TrackOwners
-from downtify.users import UserStore
+from downtify.auth.core import Principal
+from downtify.auth.users import UserStore
+from downtify.library.catalog import LibraryContext, entry_content_key
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.library.track_owners import TrackOwners
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.playlists.shares import SHARED, PlaylistShares
+from downtify.services import access, quota
+from downtify.services import batches as batch_jobs
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.services import usage as usage_service
+from downtify.web.routes import library as library_routes
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import playlists as playlists_routes
 
 ADMIN_ID = 1
 ANA = 2
@@ -88,30 +95,47 @@ def world(tmp_path, monkeypatch):
     root = tmp_path / 'downloads'
     root.mkdir()
     monkeypatch.setattr(
-        api, 'library_context', lambda: LibraryContext(download_dir=root)
+        app_state, 'library_context', lambda: LibraryContext(download_dir=root)
     )
-    monkeypatch.setattr(api, 'listing_for_request', lambda *_a, **_k: ENTRIES)
-    monkeypatch.setattr(api, 'list_library_playlists', lambda *a, **k: found)
-    monkeypatch.setattr(api, 'hidden_rules', lambda: None)
-    monkeypatch.setattr(api.state, 'auth', SimpleNamespace(users=users))
-    monkeypatch.setattr(api.state, 'track_owners', owners)
-    monkeypatch.setattr(api.state, 'playlist_catalog', PlaylistCatalog(db))
-    monkeypatch.setattr(api.state, 'manual_playlist_owners', manual)
-    monkeypatch.setattr(api.state, 'playlist_shares', shares)
-    monkeypatch.setattr(api.state, 'likes', None)
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', True)
-    monkeypatch.setitem(api.state.settings, 'per_user_library', True)
+    for module in (
+        access,
+        batch_jobs,
+        quota,
+        usage_service,
+        library_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'listing_for_request', lambda *_a, **_k: ENTRIES
+        )
+    monkeypatch.setattr(
+        access, 'list_library_playlists', lambda *a, **k: found
+    )
+    monkeypatch.setattr(access, 'hidden_rules', lambda: None)
+    monkeypatch.setattr(app_state.state, 'auth', SimpleNamespace(users=users))
+    monkeypatch.setattr(app_state.state, 'track_owners', owners)
+    monkeypatch.setattr(
+        app_state.state, 'playlist_catalog', PlaylistCatalog(db)
+    )
+    monkeypatch.setattr(app_state.state, 'manual_playlist_owners', manual)
+    monkeypatch.setattr(app_state.state, 'playlist_shares', shares)
+    monkeypatch.setattr(app_state.state, 'likes', None)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', True
+    )
+    monkeypatch.setitem(app_state.state.settings, 'per_user_library', True)
     invalidate_library_paths_cache()
     yield SimpleNamespace(shares=shares)
     invalidate_library_paths_cache()
 
 
 def _files(request: Request) -> list[str]:
-    return [entry['file'] for entry in api.entries_for_request(request)]
+    return [entry['file'] for entry in access.entries_for_request(request)]
 
 
 def _allowed_files(request: Request) -> set[str]:
-    allowed = api.allowed_entry_keys(request)
+    allowed = access.allowed_entry_keys(request)
     assert allowed is not None
     return {e['file'] for e in ENTRIES if entry_content_key(e) in allowed}
 
@@ -132,17 +156,17 @@ def test_a_playlist_shared_with_them_brings_its_songs(world):
 
 
 def test_admins_still_see_everything(world):
-    assert api.allowed_entry_keys(_request(ADMIN_ID, 'admin')) is None
+    assert access.allowed_entry_keys(_request(ADMIN_ID, 'admin')) is None
     assert len(_files(_request(ADMIN_ID, 'admin'))) == len(ENTRIES)
 
 
 def test_the_shared_library_is_unchanged_with_the_setting_off(
     world, monkeypatch
 ):
-    monkeypatch.setitem(api.state.settings, 'per_user_library', False)
-    assert api.allowed_entry_keys(_request(ANA)) is None
+    monkeypatch.setitem(app_state.state.settings, 'per_user_library', False)
+    assert access.allowed_entry_keys(_request(ANA)) is None
     assert len(_files(_request(ANA))) == len(ENTRIES)
 
 
 def test_the_library_is_shared_by_default():
-    assert api.DEFAULT_SETTINGS['per_user_library'] is False
+    assert app_settings.DEFAULT_SETTINGS['per_user_library'] is False

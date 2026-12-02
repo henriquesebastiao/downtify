@@ -13,10 +13,8 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, storage_quota_routes
-from downtify.auth import ADMIN, CLIENT, Principal, classify
-from downtify.library_sync import LibrarySync
-from downtify.storage_quota import (
+from downtify.auth.core import ADMIN, CLIENT, Principal, classify
+from downtify.auth.storage_quota import (
     QUOTA_STATUS_CODE,
     SOURCE_ADMIN,
     SOURCE_DEFAULT,
@@ -32,8 +30,14 @@ from downtify.storage_quota import (
     quota_status,
     used_bytes,
 )
-from downtify.track_owners import TrackOwners
-from downtify.users import UserStore
+from downtify.auth.users import UserStore
+from downtify.library.sync import LibrarySync
+from downtify.library.track_owners import TrackOwners
+from downtify.services import activity as activity_service
+from downtify.services import downloads as download_service
+from downtify.services import quota
+from downtify.services import state as app_state
+from downtify.web.routes import storage_quota as storage_quota_routes
 
 GB = 1024**3
 MB = 1024**2
@@ -151,12 +155,12 @@ def quota_state(tmp_path, monkeypatch):
     owners.add('key-a', 2, 'A.mp3')
     owners.add('key-b', 2, 'B.mp3')
     quotas = StorageQuotas(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'auth', auth)
-    monkeypatch.setattr(api.state, 'track_owners', owners)
-    monkeypatch.setattr(api.state, 'storage_quotas', quotas)
-    monkeypatch.setattr(api.state, 'library_sync', None)
+    monkeypatch.setattr(app_state.state, 'auth', auth)
+    monkeypatch.setattr(app_state.state, 'track_owners', owners)
+    monkeypatch.setattr(app_state.state, 'storage_quotas', quotas)
+    monkeypatch.setattr(app_state.state, 'library_sync', None)
     monkeypatch.setattr(
-        api,
+        quota,
         'library_live_sizes',
         lambda: {'key-a': 400 * MB, 'key-b': 200 * MB, 'key-c': MB},
     )
@@ -173,36 +177,36 @@ def _request(user_id: int, role: str = 'user') -> Request:
 
 
 def test_usage_is_what_the_account_downloaded(quota_state):
-    status = api.storage_status(2)
+    status = quota.storage_status(2)
     assert status['used'] == 600 * MB
     assert status['unlimited'] is True
-    assert api.storage_status(3)['used'] == 0
+    assert quota.storage_status(3)['used'] == 0
 
 
 def test_no_quota_never_refuses(quota_state):
-    assert api.storage_quota_refusal([2, 3]) is None
-    assert api.storage_quota_refusal([]) is None
+    assert quota.storage_quota_refusal([2, 3]) is None
+    assert quota.storage_quota_refusal([]) is None
 
 
 def test_default_quota_refuses_who_is_out_of_space(quota_state):
     quota_state.set_default(500 * MB)
 
-    message = api.storage_quota_refusal([2])
+    message = quota.storage_quota_refusal([2])
     assert message
     assert 'Storage quota reached' in message
     # Someone else waiting on the same song still has room.
-    assert api.storage_quota_refusal([2, 3]) is None
+    assert quota.storage_quota_refusal([2, 3]) is None
     # Admins are never limited.
-    assert api.storage_quota_refusal([1]) is None
-    assert api.storage_status(1)['source'] == SOURCE_ADMIN
+    assert quota.storage_quota_refusal([1]) is None
+    assert quota.storage_status(1)['source'] == SOURCE_ADMIN
 
 
 def test_own_quota_beats_the_default(quota_state):
     quota_state.set_default(500 * MB)
     quota_state.set(2, UNLIMITED)
-    assert api.storage_quota_refusal([2]) is None
+    assert quota.storage_quota_refusal([2]) is None
     quota_state.set(2, GB)
-    status = api.storage_status(2)
+    status = quota.storage_status(2)
     assert status['remaining'] == GB - 600 * MB
     assert status['source'] == SOURCE_USER
 
@@ -210,11 +214,11 @@ def test_own_quota_beats_the_default(quota_state):
 def test_ensure_storage_quota_answers_507(quota_state):
     quota_state.set(2, 100 * MB)
     with pytest.raises(HTTPException) as caught:
-        asyncio.run(api.ensure_storage_quota(_request(2)))
+        asyncio.run(quota.ensure_storage_quota(_request(2)))
     assert caught.value.status_code == QUOTA_STATUS_CODE
     assert '100 MB' in caught.value.detail
-    asyncio.run(api.ensure_storage_quota(_request(3)))
-    asyncio.run(api.ensure_storage_quota(_request(1, 'admin')))
+    asyncio.run(quota.ensure_storage_quota(_request(3)))
+    asyncio.run(quota.ensure_storage_quota(_request(1, 'admin')))
 
 
 def test_a_queued_download_is_refused_when_it_starts(quota_state):
@@ -224,27 +228,37 @@ def test_a_queued_download_is_refused_when_it_starts(quota_state):
     downloader.download = MagicMock(side_effect=AssertionError('no'))
     song = {'name': 'Track', 'artists': ['Artist'], 'song_id': 'quota-1'}
     loop = asyncio.new_event_loop()
-    prev = (api.state.downloader, api.state.loop, api.state.connections)
+    prev = (
+        app_state.state.downloader,
+        app_state.state.loop,
+        app_state.state.connections,
+    )
     try:
-        api.state.downloader = downloader
-        api.state.loop = loop
-        api.state.connections = MagicMock()
-        api.state.connections.broadcast = AsyncMock()
-        api.state.connections.broadcast_job = AsyncMock()
-        song_id = api._register_job(song, status='queued', user_id=2)
+        app_state.state.downloader = downloader
+        app_state.state.loop = loop
+        app_state.state.connections = MagicMock()
+        app_state.state.connections.broadcast = AsyncMock()
+        app_state.state.connections.broadcast_job = AsyncMock()
+        song_id = download_service.register_job(
+            song, status='queued', user_id=2
+        )
         with pytest.raises(QuotaExceededError) as caught:
             loop.run_until_complete(
-                api._run_download(song, song_id, user_id=2)
+                download_service.run_download(song, song_id, user_id=2)
             )
         assert 'Storage quota reached' in str(caught.value)
-        job = api.state.download_jobs[song_id]
+        job = app_state.state.download_jobs[song_id]
         assert job['status'] == 'error'
         assert 'Storage quota reached' in job['message']
         downloader.download.assert_not_called()
     finally:
         loop.close()
-        api.state.download_jobs.clear()
-        api.state.downloader, api.state.loop, api.state.connections = prev
+        app_state.state.download_jobs.clear()
+        (
+            app_state.state.downloader,
+            app_state.state.loop,
+            app_state.state.connections,
+        ) = prev
 
 
 # ── Routes ───────────────────────────────────────────────────────────
@@ -278,7 +292,7 @@ def _json_request(body: Any, user_id: int = 1) -> Request:
 
 
 def test_admin_routes_set_and_reset(quota_state, monkeypatch):
-    monkeypatch.setattr(api, 'log_activity', AsyncMock())
+    monkeypatch.setattr(activity_service, 'log_activity', AsyncMock())
 
     everyone = asyncio.run(
         storage_quota_routes.set_default_quota(
@@ -318,12 +332,12 @@ def test_admin_routes_set_and_reset(quota_state, monkeypatch):
         storage_quota_routes.reset_user_usage(2, _json_request({}))
     )
     assert reset['used'] == 0
-    assert api.state.track_owners.owned_keys(2) == set()
+    assert app_state.state.track_owners.owned_keys(2) == set()
 
 
 def test_reset_pokes_the_apps_feed(quota_state, tmp_path, monkeypatch):
     sync = MagicMock(spec=LibrarySync)
-    monkeypatch.setattr(api.state, 'library_sync', sync)
+    monkeypatch.setattr(app_state.state, 'library_sync', sync)
     assert storage_quota_routes._reset_usage(2) == 2
     touched = sorted(call.args[0] for call in sync.touch.call_args_list)
     assert touched == ['A.mp3', 'B.mp3']

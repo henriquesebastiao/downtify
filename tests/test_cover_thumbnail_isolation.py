@@ -13,8 +13,10 @@ from fastapi import FastAPI
 from mutagen.id3 import APIC, ID3
 from starlette.testclient import TestClient
 
-from downtify import api, cover_thumbs, mobile_routes
-from downtify.cover_thumbs import CoverThumbs
+from downtify.services import state as app_state
+from downtify.tagging import cover_thumbs
+from downtify.tagging.cover_thumbs import CoverThumbs
+from downtify.web.routes import mobile as mobile_routes
 
 COVERS = (b'\xff\xd8\xff\xe0album-one', b'\xff\xd8\xff\xe0album-two')
 STAMP = 1_700_000_000_000_000_000
@@ -178,7 +180,7 @@ def test_mobile_cover_validator_is_specific_to_the_resolved_file(
         '_track_path',
         lambda track_id, _request: ({}, sources[track_id]),
     )
-    monkeypatch.setattr(api.state, 'cover_thumbs', thumbs)
+    monkeypatch.setattr(app_state.state, 'cover_thumbs', thumbs)
     app = FastAPI()
     app.include_router(mobile_routes.router)
     client = TestClient(app)

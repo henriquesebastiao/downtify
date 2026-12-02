@@ -8,19 +8,19 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify.compilation import CompilationMarks
-from downtify.db.migrations.schema.library_b import DDL
-from downtify.deemix_upgrade_store import AudioReplacementStore
-from downtify.discover import DiscoverStore
-from downtify.library_sync import LibrarySync
-from downtify.library_trash import LibraryTrash, TrashRoot
-from downtify.library_upgrade_db import LibraryUpgradeDB
-from downtify.library_visibility import LibraryVisibility
-from downtify.likes import LikedTracks
-from downtify.lyrics_cache import LyricsLookupCache
-from downtify.playlist_spotify_cache import PlaylistSpotifyCache
-from downtify.podcasts import PodcastStore
-from downtify.track_owners import TrackOwners
+from downtify.core.db.migrations.schema.library_b import DDL
+from downtify.discovery.discover import DiscoverStore
+from downtify.library.sync import LibrarySync
+from downtify.library.track_owners import TrackOwners
+from downtify.library.trash import LibraryTrash, TrashRoot
+from downtify.library.visibility import LibraryVisibility
+from downtify.player.podcasts import PodcastStore
+from downtify.playlists.likes import LikedTracks
+from downtify.playlists.spotify_cache import PlaylistSpotifyCache
+from downtify.tagging.compilation import CompilationMarks
+from downtify.tagging.lyrics_cache import LyricsLookupCache
+from downtify.upgrade.deemix_store import AudioReplacementStore
+from downtify.upgrade.store import LibraryUpgradeDB
 
 # Columns SQLite gets from the rowid, which the stores order by. The Postgres
 # DDL carries them as an extra identity column.

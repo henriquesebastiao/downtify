@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.fs_suggest import suggest_directories
+from downtify.core.fs_suggest import suggest_directories
 
 
 def test_suggest_matches_prefix(tmp_path):

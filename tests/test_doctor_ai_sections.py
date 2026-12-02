@@ -1,5 +1,5 @@
 """The AI helper's tools for duplicate songs, slskd leftovers, Navidrome
-and new-Spotify-id repeats (downtify/doctor_ai_sections.py)."""
+and new-Spotify-id repeats (downtify/doctor/ai_sections.py)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,12 @@ from typing import Any
 
 import pytest
 
-from downtify import api, doctor_ai, doctor_ai_sections, doctor_routes
-from downtify.doctor import CopyResult, M3UInfo
+from downtify.doctor import ai as doctor_ai
+from downtify.doctor import ai_sections as doctor_ai_sections
+from downtify.doctor.core import CopyResult, M3UInfo
+from downtify.services import state as app_state
+from downtify.services import usage as usage_service
+from downtify.web.routes import doctor as doctor_routes
 
 ORIGINAL = 'The Weeknd/After Hours/The Weeknd - Blinding Lights.mp3'
 COPY = 'The Weeknd/Singles/The Weeknd - Blinding Lights.mp3'
@@ -165,12 +169,12 @@ def doctor(monkeypatch, tmp_path):
         },
     )
     monkeypatch.setattr(
-        api,
-        '_usage_library_inputs',
+        usage_service,
+        'usage_library_inputs',
         lambda _ctx: {'entries': ENTRIES, 'providers': {ORIGINAL: 'slskd'}},
     )
-    monkeypatch.setattr(api, 'library_context', lambda: None)
-    monkeypatch.setattr(api.state, 'library_trash', object())
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
     monkeypatch.setattr(
         doctor_ai_sections, 'plan_merge', lambda keep, extras, ctx: None
     )
@@ -420,7 +424,7 @@ def test_keep_song_suggestions_and_their_checks(doctor, monkeypatch):
 def test_without_the_music_trash_the_card_warns_it_is_for_good(
     doctor, monkeypatch
 ):
-    monkeypatch.setattr(api.state, 'library_trash', None)
+    monkeypatch.setattr(app_state.state, 'library_trash', None)
     made = _data(
         _call('suggest_keep_song', keep=ORIGINAL, remove=[COPY], reason='x')
     )
@@ -503,7 +507,7 @@ def test_one_section_at_a_time(doctor):
 
 def test_new_spotify_id_repeats_lists_everything(doctor, monkeypatch):
     db = SimpleNamespace(list_playlists=list, list_all_downloaded_tracks=list)
-    monkeypatch.setattr(api.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
     seen = {}
 
     def fake(rows, names, listing, limit):
@@ -675,7 +679,7 @@ def test_song_details_says_whether_the_trash_takes_each_copy(
 
 
 def test_with_the_trash_off_nothing_is_checked(doctor, monkeypatch):
-    monkeypatch.setattr(api.state, 'library_trash', None)
+    monkeypatch.setattr(app_state.state, 'library_trash', None)
 
     def boom(_payload):
         raise AssertionError('no trash lookup with the trash off')

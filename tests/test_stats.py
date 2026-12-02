@@ -1,9 +1,9 @@
 """The Stats page: each account's play history and downloads (#768).
 
-The play history (``downtify/play_history.py``) on SQLite and, with
+The play history (``downtify/player/play_history.py``) on SQLite and, with
 ``TEST_DATABASE_URL``, PostgreSQL; the periods, bars and download
-summary (``downtify/account_stats.py``); the endpoints
-(``downtify/stats_routes.py`` and the listen report Discover already
+summary (``downtify/player/account_stats.py``); the endpoints
+(``downtify/web/routes/stats.py`` and the listen report Discover already
 had), and the whole thing through sign-in. Offline.
 """
 
@@ -23,9 +23,12 @@ from mutagen.id3 import ID3, TALB, TCON, TIT2, TPE1
 from starlette.requests import Request
 from starlette.testclient import TestClient
 
-import main
-from downtify import account_routes, api, stats_routes
-from downtify.account_stats import (
+from downtify.auth.core import Principal
+from downtify.core import paths as core_paths
+from downtify.core.db.core import Connection
+from downtify.discovery.discover import DiscoverStore
+from downtify.library.catalog import entry_content_key
+from downtify.player.account_stats import (
     DAY,
     MONTH,
     WEEK,
@@ -39,11 +42,7 @@ from downtify.account_stats import (
     period_for,
     stats_report,
 )
-from downtify.auth import Principal
-from downtify.db.core import Connection
-from downtify.discover import DiscoverStore
-from downtify.library_catalog import entry_content_key
-from downtify.play_history import (
+from downtify.player.play_history import (
     GENRE_LIMIT,
     MAX_PLAY_SECONDS,
     MAX_TEXT_LENGTH,
@@ -52,6 +51,12 @@ from downtify.play_history import (
     play_row,
     stamp,
 )
+from downtify.services import listens
+from downtify.services import state as app_state
+from downtify.web import app as web_app
+from downtify.web.routes import accounts as account_routes
+from downtify.web.routes import discover as discover_routes
+from downtify.web.routes import stats as stats_routes
 
 ANA = 2
 BO = 3
@@ -489,23 +494,25 @@ def stores(tmp_path, monkeypatch):
     found = SimpleNamespace(
         history=PlayHistory(db), discover=DiscoverStore(db), library={}
     )
-    monkeypatch.setattr(api.state, 'play_history', found.history)
-    monkeypatch.setattr(api.state, 'discover', found.discover)
-    monkeypatch.setattr(api.state, 'library_sync', None)
-    monkeypatch.setattr(api.state, 'track_owners', None)
+    monkeypatch.setattr(app_state.state, 'play_history', found.history)
+    monkeypatch.setattr(app_state.state, 'discover', found.discover)
+    monkeypatch.setattr(app_state.state, 'library_sync', None)
+    monkeypatch.setattr(app_state.state, 'track_owners', None)
     monkeypatch.setattr(
-        api,
+        listens,
         'list_entries_for_stored_paths',
         lambda _ctx, paths: [
             found.library[p] for p in paths if p in found.library
         ],
     )
-    monkeypatch.setattr(api, 'library_context', lambda: None)
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
     return found
 
 
 def _listen(user_id: int, **body: Any) -> dict[str, Any]:
-    return asyncio.run(api.record_listen_endpoint(_request(user_id, body)))
+    return asyncio.run(
+        discover_routes.record_listen_endpoint(_request(user_id, body))
+    )
 
 
 def _stream(user_id: int, **body: Any) -> dict[str, Any]:
@@ -569,7 +576,7 @@ def test_an_app_track_id_is_described_by_the_library(stores, monkeypatch):
         }
     }
     monkeypatch.setattr(
-        api.state, 'library_sync', SimpleNamespace(row_for=rows.get)
+        app_state.state, 'library_sync', SimpleNamespace(row_for=rows.get)
     )
 
     first = _listen(ANA, track_id='t1', play_id='abc')
@@ -683,7 +690,7 @@ def test_the_stats_of_an_account(stores, monkeypatch):
             [_owned(entry, datetime.now(timezone.utc))] if uid == ANA else []
         )
     )
-    monkeypatch.setattr(api.state, 'track_owners', owners)
+    monkeypatch.setattr(app_state.state, 'track_owners', owners)
     monkeypatch.setattr(stats_routes, 'listing_for_request', lambda _: [entry])
 
     report = _stats(ANA, days='7', tz='60')
@@ -737,7 +744,7 @@ def test_deleting_an_account_forgets_its_plays(stores, monkeypatch):
         'traffic',
         'monitor_db',
     ):
-        monkeypatch.setattr(api.state, name, None)
+        monkeypatch.setattr(app_state.state, name, None)
     stores.history.record(ANA, _play(), NOW)
     stores.history.record(BO, _play(), NOW)
 
@@ -773,9 +780,9 @@ def accounts(tmp_path, monkeypatch):
     (web / 'index.html').write_text('<html></html>')
     downloads = tmp_path / 'downloads'
     downloads.mkdir()
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -791,10 +798,12 @@ def accounts(tmp_path, monkeypatch):
         'discover',
         'play_history',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name, None))
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name, None)
+        )
     (tmp_path / 'data').mkdir()
-    app = main.build_app()
-    main._open_library_stores(tmp_path / 'data' / 'downtify_monitor.db')
+    app = web_app.build_app()
+    web_app._open_library_stores(tmp_path / 'data' / 'downtify_monitor.db')
     admin = TestClient(app, base_url='http://testserver')
     assert _sign_in(admin, 'admin', 'downtify').status_code == 200
     created = admin.post(
@@ -821,7 +830,7 @@ def _sign_in(client: TestClient, username: str, password: str) -> Any:
 def test_an_account_sees_its_own_listening_and_downloads(accounts):
     song = accounts.downloads / 'Air - Playground Love.mp3'
     _write_mp3(song, 'Playground Love', 'Air', 'Electronic')
-    owners = api.state.track_owners
+    owners = app_state.state.track_owners
     assert owners is not None
     owners.add(
         entry_content_key({'file': song.name, 'size': song.stat().st_size}),

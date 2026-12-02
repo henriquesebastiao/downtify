@@ -9,8 +9,8 @@ from __future__ import annotations
 import pytest
 from yt_dlp.utils import DownloadError
 
-from downtify import downloader as downloader_mod
-from downtify.downloader import Downloader
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import Downloader
 
 RELOAD = 'ERROR: [youtube] abcdefghijk: The page needs to be reloaded.'
 URL = 'https://music.youtube.com/watch?v=abcdefghijk'

@@ -88,7 +88,7 @@
 // Settings > Server > Port (admins): the port the server listens on. A new
 // one applies on the next start, or right away with "Save and restart";
 // the page then follows the server to it when it can. See
-// downtify/server_port.py.
+// downtify/core/server_port.py.
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'

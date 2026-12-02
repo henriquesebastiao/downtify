@@ -9,9 +9,10 @@ import psycopg
 import pytest
 from loguru import logger
 
-import main
-from downtify.activity import ActivityLog
-from downtify.db import runtime
+from downtify import cli
+from downtify.auth.activity import ActivityLog
+from downtify.core.db import runtime
+from downtify.web import app as web_app
 
 _TEST_URL_ENV = 'TEST_DATABASE_URL'
 
@@ -44,7 +45,7 @@ def test_db_migrate_without_url_exits_1_and_hides_nothing(
     monkeypatch, tmp_path, captured_logs
 ):
     monkeypatch.delenv('DATABASE_URL', raising=False)
-    status = main._db_migrate(_namespace(from_sqlite=str(tmp_path), to=''))
+    status = cli._db_migrate(_namespace(from_sqlite=str(tmp_path), to=''))
     assert status == 1
     text = '\n'.join(captured_logs)
     assert 'DATABASE_URL' in text
@@ -65,7 +66,7 @@ def test_db_migrate_parser_reads_flags(monkeypatch, tmp_path):
             '--force',
         ],
     )
-    args = main._parse_args()
+    args = cli._parse_args()
     assert args.mode == 'db-migrate'
     assert args.from_sqlite == str(tmp_path)
     assert args.to == 'postgresql://u:secret@localhost:1/db'
@@ -117,17 +118,17 @@ def test_db_migrate_end_to_end(monkeypatch, tmp_path, capsys):
                 url,
             ],
         )
-        args = main._parse_args()
-        assert main._db_migrate(args) == 0
+        args = cli._parse_args()
+        assert cli._db_migrate(args) == 0
         assert (tmp_path / 'MIGRATED_TO_POSTGRES').exists()
         assert _count_activity(url, schema) == 1
         assert 'activity' in capsys.readouterr().out
 
-        assert main._db_migrate(args) == 1
+        assert cli._db_migrate(args) == 1
         assert _count_activity(url, schema) == 1
 
         forced = _namespace(from_sqlite=str(tmp_path), to=url, force=True)
-        assert main._db_migrate(forced) == 0
+        assert cli._db_migrate(forced) == 0
         assert _count_activity(url, schema) == 1
     finally:
         runtime.shutdown()
@@ -139,7 +140,7 @@ def test_startup_warning_when_marker_and_sqlite_mode(
 ):
     monkeypatch.setenv('DATABASE_DIR', str(tmp_path))
     (tmp_path / 'MIGRATED_TO_POSTGRES').write_text('x')
-    main._warn_if_migrated_to_sqlite()
+    web_app._warn_if_migrated_to_sqlite()
     text = '\n'.join(captured_logs)
     assert 'migrated to PostgreSQL' in text
     assert 'DATABASE_URL' in text
@@ -149,5 +150,5 @@ def test_no_startup_warning_without_marker(
     monkeypatch, tmp_path, captured_logs
 ):
     monkeypatch.setenv('DATABASE_DIR', str(tmp_path))
-    main._warn_if_migrated_to_sqlite()
+    web_app._warn_if_migrated_to_sqlite()
     assert not captured_logs

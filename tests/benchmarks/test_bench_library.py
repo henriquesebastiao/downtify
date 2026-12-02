@@ -10,9 +10,9 @@ import hashlib
 
 import pytest
 
-from downtify.external_library import partition_extra_entries, song_identity
-from downtify.library_paths import EXTERNAL_LIBRARY_PREFIX
-from downtify.m3u import build_m3u_content, read_m3u_entries
+from downtify.library.external import partition_extra_entries, song_identity
+from downtify.library.paths import EXTERNAL_LIBRARY_PREFIX
+from downtify.playlists.m3u import build_m3u_content, read_m3u_entries
 
 
 def _artist(index: int) -> str:

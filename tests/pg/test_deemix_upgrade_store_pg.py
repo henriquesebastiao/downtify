@@ -6,19 +6,19 @@ from typing import Any
 
 import pytest
 
-from downtify.db.config import Dialect
-from downtify.db.errors import IntegrityError
-from downtify.deemix_upgrade_store import (
+from downtify.core.db.config import Dialect
+from downtify.core.db.errors import IntegrityError
+from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library.sync import LibrarySync
+from downtify.library.track_index import TrackIndex
+from downtify.library.track_owners import TrackOwners
+from downtify.library.visibility import LibraryVisibility
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.likes import LikedTracks
+from downtify.upgrade.deemix_store import (
     AudioReplacementStore,
     replacement_for_id,
 )
-from downtify.library_sync import LibrarySync
-from downtify.library_visibility import LibraryVisibility
-from downtify.likes import LikedTracks
-from downtify.navidrome_index import NavidromeIndex
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
-from downtify.track_owners import TrackOwners
 from tests.db.helpers import execute, query
 
 

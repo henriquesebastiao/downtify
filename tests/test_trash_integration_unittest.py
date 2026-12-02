@@ -10,17 +10,21 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from downtify import api, trash_routes
-from downtify.auth import Principal
-from downtify.deemix_upgrade_store import AudioReplacementStore
-from downtify.library_catalog import (
+from downtify.auth.core import Principal
+from downtify.library.catalog import (
     LibraryContext,
     _walk_audio_files,
     resolve_library_file,
 )
-from downtify.library_sync import LibrarySync
-from downtify.library_trash import TRASH_DIR, LibraryTrash, TrashRoot
-from downtify.monitor import PlaylistMonitorDB
+from downtify.library.sync import LibrarySync
+from downtify.library.trash import TRASH_DIR, LibraryTrash, TrashRoot
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.services import activity as activity_service
+from downtify.services import library_events
+from downtify.services import state as app_state
+from downtify.upgrade.deemix_store import AudioReplacementStore
+from downtify.web.routes import playlists as playlists_routes
+from downtify.web.routes import trash as trash_routes
 
 
 class IntegrationTests(unittest.TestCase):
@@ -66,11 +70,13 @@ class IntegrationTests(unittest.TestCase):
         )
         self.state = state
         self.addCleanup(patch.stopall)
-        patch.object(api, 'state', state).start()
-        patch.object(api, 'library_context', self.context).start()
-        patch.object(api, 'log_activity', AsyncMock()).start()
-        patch.object(api, 'announce_playlists_changed', AsyncMock()).start()
-        patch.object(api, 'announce_library_changed').start()
+        patch.object(app_state, 'state', state).start()
+        patch.object(app_state, 'library_context', self.context).start()
+        patch.object(activity_service, 'log_activity', AsyncMock()).start()
+        patch.object(
+            playlists_routes, 'announce_playlists_changed', AsyncMock()
+        ).start()
+        patch.object(library_events, 'announce_library_changed').start()
         patch.object(trash_routes, '_previews', {}).start()
         patch.object(
             trash_routes, '_preview_slots', asyncio.Semaphore(1)

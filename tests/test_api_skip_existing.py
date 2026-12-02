@@ -6,9 +6,10 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from downtify import api
-from downtify.downloader import Downloader
-from downtify.track_index import TrackIndex
+from downtify.downloads.downloader import Downloader
+from downtify.library.track_index import TrackIndex
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
 
 SPOTIFY_ID = '4uLU6hMCjMI75M1A2tKUQC'
 
@@ -16,7 +17,7 @@ SPOTIFY_ID = '4uLU6hMCjMI75M1A2tKUQC'
 def _run_download(coro):
     loop = asyncio.new_event_loop()
     try:
-        api.state.loop = loop
+        app_state.state.loop = loop
         return loop.run_until_complete(coro)
     finally:
         loop.close()
@@ -37,27 +38,30 @@ def test_run_download_skips_when_matching_file_exists(tmp_path):
 
     d.download = MagicMock(side_effect=AssertionError('must not download'))
 
-    prev_downloader = api.state.downloader
-    prev_loop = api.state.loop
-    prev_connections = api.state.connections
+    prev_downloader = app_state.state.downloader
+    prev_loop = app_state.state.loop
+    prev_connections = app_state.state.connections
     try:
-        api.state.downloader = d
-        api.state.connections = MagicMock()
-        api.state.connections.broadcast = AsyncMock()
-        api.state.connections.broadcast_job = AsyncMock()
-        song_id = api._register_job(song, status='queued')
+        app_state.state.downloader = d
+        app_state.state.connections = MagicMock()
+        app_state.state.connections.broadcast = AsyncMock()
+        app_state.state.connections.broadcast_job = AsyncMock()
+        song_id = download_service.register_job(song, status='queued')
 
-        filename = _run_download(api._run_download(song, song_id))
+        filename = _run_download(download_service.run_download(song, song_id))
 
         assert filename == 'Artist - Track.mp3'
-        assert api.state.download_jobs[song_id]['status'] == 'done'
-        assert api.state.download_jobs[song_id]['message'] == 'Already on disk'
+        assert app_state.state.download_jobs[song_id]['status'] == 'done'
+        assert (
+            app_state.state.download_jobs[song_id]['message']
+            == 'Already on disk'
+        )
         d.download.assert_not_called()
     finally:
-        api.state.download_jobs.clear()
-        api.state.downloader = prev_downloader
-        api.state.loop = prev_loop
-        api.state.connections = prev_connections
+        app_state.state.download_jobs.clear()
+        app_state.state.downloader = prev_downloader
+        app_state.state.loop = prev_loop
+        app_state.state.connections = prev_connections
 
 
 def test_run_download_skips_via_global_library(tmp_path):
@@ -77,38 +81,39 @@ def test_run_download_skips_via_global_library(tmp_path):
 
     d.download = MagicMock(side_effect=AssertionError('must not download'))
 
-    prev_downloader = api.state.downloader
-    prev_loop = api.state.loop
-    prev_connections = api.state.connections
-    prev_index = api.state.track_index
+    prev_downloader = app_state.state.downloader
+    prev_loop = app_state.state.loop
+    prev_connections = app_state.state.connections
+    prev_index = app_state.state.track_index
     try:
-        api.state.downloader = d
-        api.state.track_index = library
-        api.state.connections = MagicMock()
-        api.state.connections.broadcast = AsyncMock()
-        api.state.connections.broadcast_job = AsyncMock()
+        app_state.state.downloader = d
+        app_state.state.track_index = library
+        app_state.state.connections = MagicMock()
+        app_state.state.connections.broadcast = AsyncMock()
+        app_state.state.connections.broadcast_job = AsyncMock()
         song = {
             'song_id': SPOTIFY_ID,
             'name': 'Track',
             'artists': ['Artist'],
         }
-        song_id = api._register_job(song, status='queued')
+        song_id = download_service.register_job(song, status='queued')
 
         filename = _run_download(
-            api._run_download(song, song_id, subdir='New Playlist')
+            download_service.run_download(song, song_id, subdir='New Playlist')
         )
 
         assert filename == 'Other Playlist/Artist - Track.mp3'
         assert (
-            api.state.download_jobs[song_id]['message'] == 'Already in library'
+            app_state.state.download_jobs[song_id]['message']
+            == 'Already in library'
         )
         d.download.assert_not_called()
     finally:
-        api.state.download_jobs.clear()
-        api.state.downloader = prev_downloader
-        api.state.loop = prev_loop
-        api.state.connections = prev_connections
-        api.state.track_index = prev_index
+        app_state.state.download_jobs.clear()
+        app_state.state.downloader = prev_downloader
+        app_state.state.loop = prev_loop
+        app_state.state.connections = prev_connections
+        app_state.state.track_index = prev_index
 
 
 def test_run_download_skips_in_playlist_subdir(tmp_path):
@@ -127,27 +132,27 @@ def test_run_download_skips_in_playlist_subdir(tmp_path):
 
     d.download = MagicMock(side_effect=AssertionError('must not download'))
 
-    prev_downloader = api.state.downloader
-    prev_loop = api.state.loop
-    prev_connections = api.state.connections
+    prev_downloader = app_state.state.downloader
+    prev_loop = app_state.state.loop
+    prev_connections = app_state.state.connections
     try:
-        api.state.downloader = d
-        api.state.connections = MagicMock()
-        api.state.connections.broadcast = AsyncMock()
-        api.state.connections.broadcast_job = AsyncMock()
-        song_id = api._register_job(song, status='queued')
+        app_state.state.downloader = d
+        app_state.state.connections = MagicMock()
+        app_state.state.connections.broadcast = AsyncMock()
+        app_state.state.connections.broadcast_job = AsyncMock()
+        song_id = download_service.register_job(song, status='queued')
 
         filename = _run_download(
-            api._run_download(song, song_id, subdir='My Playlist')
+            download_service.run_download(song, song_id, subdir='My Playlist')
         )
 
         assert filename == 'My Playlist/Artist - Track.mp3'
         d.download.assert_not_called()
     finally:
-        api.state.downloader = prev_downloader
-        api.state.loop = prev_loop
-        api.state.connections = prev_connections
-        api.state.download_jobs.clear()
+        app_state.state.downloader = prev_downloader
+        app_state.state.loop = prev_loop
+        app_state.state.connections = prev_connections
+        app_state.state.download_jobs.clear()
 
 
 def test_run_download_redownloads_existing_file_when_overwrite_is_on(tmp_path):
@@ -160,23 +165,23 @@ def test_run_download_redownloads_existing_file_when_overwrite_is_on(tmp_path):
     target.write_bytes(b'fake')
     d.download = MagicMock(return_value='Artist - Track.mp3')
 
-    prev_downloader = api.state.downloader
-    prev_loop = api.state.loop
-    prev_connections = api.state.connections
+    prev_downloader = app_state.state.downloader
+    prev_loop = app_state.state.loop
+    prev_connections = app_state.state.connections
     try:
-        api.state.downloader = d
-        api.state.connections = MagicMock()
-        api.state.connections.broadcast = AsyncMock()
-        api.state.connections.broadcast_job = AsyncMock()
+        app_state.state.downloader = d
+        app_state.state.connections = MagicMock()
+        app_state.state.connections.broadcast = AsyncMock()
+        app_state.state.connections.broadcast_job = AsyncMock()
         song = {'name': 'Track', 'artists': ['Artist']}
-        song_id = api._register_job(song, status='queued')
+        song_id = download_service.register_job(song, status='queued')
 
-        filename = _run_download(api._run_download(song, song_id))
+        filename = _run_download(download_service.run_download(song, song_id))
 
         assert filename == 'Artist - Track.mp3'
         d.download.assert_called_once()
     finally:
-        api.state.download_jobs.clear()
-        api.state.downloader = prev_downloader
-        api.state.loop = prev_loop
-        api.state.connections = prev_connections
+        app_state.state.download_jobs.clear()
+        app_state.state.downloader = prev_downloader
+        app_state.state.loop = prev_loop
+        app_state.state.connections = prev_connections

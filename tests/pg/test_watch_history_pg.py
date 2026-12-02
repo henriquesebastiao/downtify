@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from downtify.db.config import Dialect
-from downtify.db.dialect import insert_returning_id
-from downtify.watch_history import (
+from downtify.core.db.config import Dialect
+from downtify.core.db.dialect import insert_returning_id
+from downtify.monitor.watch_history import (
     OUTCOME_DOWNLOADED,
     OUTCOME_LINKED,
     OUTCOME_UNKNOWN,

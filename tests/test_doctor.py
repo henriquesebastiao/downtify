@@ -3,8 +3,7 @@ from typing import Any, Optional
 
 import pytest
 
-from downtify import doctor_routes, navidrome
-from downtify.doctor import (
+from downtify.doctor.core import (
     STATUS_DIFFERENT,
     STATUS_MISSING,
     STATUS_RECENT,
@@ -24,11 +23,13 @@ from downtify.doctor import (
     verify_copies,
     working_copy_rows,
 )
-from downtify.playlist_identity import (
+from downtify.integrations import navidrome
+from downtify.playlists.identity import (
     DOWNTIFY_COMMENT,
     imported_from,
     playlist_key,
 )
+from downtify.web.routes import doctor as doctor_routes
 
 NOW = 1_000_000.0
 

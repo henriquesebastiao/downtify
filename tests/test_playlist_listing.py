@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from downtify import m3u
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.playlist_listing import list_library_playlists
-from downtify.playlist_mosaic import (
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.playlists import m3u
+from downtify.playlists.listing import list_library_playlists
+from downtify.playlists.mosaic import (
     EXPLICIT_COVER_MARKER,
     has_explicit_cover,
     keep_explicit_cover,

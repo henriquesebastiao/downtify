@@ -275,7 +275,7 @@
 <script setup>
 // Settings > Apps > Spotify companion: the browser extension that reads
 // your own version of Spotify's personal mixes
-// (downtify/spotify_companion.py). Its settings save themselves (they
+// (downtify/integrations/spotify_companion.py). Its settings save themselves (they
 // aren't part of settings.json), so this card has its own Save button.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import UiBadge from '../ui/UiBadge.vue'
@@ -319,7 +319,7 @@ const downloading = ref(false)
 const savedNote = ref('')
 let timer = null
 
-// "Set up with an AI agent" (downtify/spotify_companion_agent.py).
+// "Set up with an AI agent" (downtify/integrations/spotify_companion_agent.py).
 const agentAddress = ref('')
 const agentText = ref('')
 const agentUntil = ref('')

@@ -106,7 +106,7 @@ export function filterWatches(
   return items.filter((item) => {
     if (kind && watchKind(item) !== kind) return false
     if (paused && item.enabled) return false
-    // Watches whose playlist/artist can't be read (downtify/watch_reads.py).
+    // Watches whose playlist/artist can't be read (downtify/monitor/watch_reads.py).
     if (failing && !item.read_failure) return false
     if (!words.length) return true
     const haystack = fold(`${item.name} ${item.url}`)

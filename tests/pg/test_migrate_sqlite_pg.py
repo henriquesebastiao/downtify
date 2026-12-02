@@ -21,26 +21,26 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from downtify.activity import ActivityLog
-from downtify.auth import AuthStore
-from downtify.db.core import Database
-from downtify.db.migrate_sqlite import (
+from downtify.auth.activity import ActivityLog
+from downtify.auth.core import AuthStore
+from downtify.auth.traffic import DIRECTION_OUT, TrafficCounters
+from downtify.auth.users import ROLE_USER
+from downtify.core.db.core import Database
+from downtify.core.db.migrate_sqlite import (
     MARKER_NAME,
     MigrationError,
     format_report,
     migrate,
     verify,
 )
-from downtify.duplicate_merge import KeptApart
-from downtify.library_sync import LibrarySync
-from downtify.likes import LikedTracks
-from downtify.lyrics_cache import LyricsLookupCache
-from downtify.monitor import PlaylistMonitorDB
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.podcasts import EpisodeInfo, PodcastStore
-from downtify.track_owners import TrackOwners
-from downtify.traffic import DIRECTION_OUT, TrafficCounters
-from downtify.users import ROLE_USER
+from downtify.doctor.duplicate_merge import KeptApart
+from downtify.library.sync import LibrarySync
+from downtify.library.track_owners import TrackOwners
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.player.podcasts import EpisodeInfo, PodcastStore
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.likes import LikedTracks
+from downtify.tagging.lyrics_cache import LyricsLookupCache
 from tests.db.helpers import execute, query
 from tests.db.test_schema_parity import _build_sqlite
 

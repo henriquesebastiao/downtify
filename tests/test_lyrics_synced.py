@@ -12,8 +12,10 @@ import httpx
 import pytest
 from mutagen.id3 import ID3, SYLT, USLT
 
-from downtify import library_upgrade, lyrics
-from downtify.library_upgrade import (
+from downtify.tagging import lyrics
+from downtify.tagging.lyrics import Lyrics
+from downtify.upgrade import runner as library_upgrade
+from downtify.upgrade.runner import (
     CATEGORY_LYRICS,
     STATE_DONE,
     LibraryUpgradeRunner,
@@ -21,8 +23,7 @@ from downtify.library_upgrade import (
     options_from,
     track_findings,
 )
-from downtify.library_upgrade_db import LibraryUpgradeDB
-from downtify.lyrics import Lyrics
+from downtify.upgrade.store import LibraryUpgradeDB
 from tests.test_library_upgrade import _context, _deps, _entry, _write_track
 from tests.test_lyrics_providers import SONG, calls  # noqa: F401  # fixture
 

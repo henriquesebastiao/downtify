@@ -9,11 +9,12 @@ import httpx
 import pytest
 from mutagen.id3 import ID3, USLT
 
-from downtify import api, lyrics
-from downtify import deemix_provider as dp
-from downtify.auth import ADMIN, classify
-from downtify.downloader import Downloader
-from downtify.library_catalog import LibraryContext
+from downtify.auth.core import ADMIN, classify
+from downtify.downloads.downloader import Downloader
+from downtify.library.catalog import LibraryContext
+from downtify.services import state as app_state
+from downtify.sources import deemix as dp
+from downtify.tagging import lyrics
 
 
 @pytest.fixture
@@ -464,11 +465,11 @@ def test_deemix_native_lrc_wins_over_a_stale_dedicated_sidecar(
     )
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_text('[00:10.00]Old video', encoding='utf-8')
-    monkeypatch.setattr(api.state, 'settings', settings)
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
+    monkeypatch.setattr(app_state.state, 'settings', settings)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
     previous = lyrics._lrc_resolve, lyrics._lrc_tree_root, lyrics._lrc_search
     try:
-        api.bind_lrc_resolver()
+        app_state.bind_lrc_resolver()
         assert (
             lyrics.read_track_lyrics(path)['synced']
             == '[00:01.00]Native recording'

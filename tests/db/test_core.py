@@ -8,9 +8,9 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify.db.config import DbConfig, Dialect
-from downtify.db.core import Database, as_database
-from downtify.db.errors import (
+from downtify.core.db.config import DbConfig, Dialect
+from downtify.core.db.core import Database, as_database
+from downtify.core.db.errors import (
     IntegrityError,
     SerializationRetry,
     UndefinedTable,

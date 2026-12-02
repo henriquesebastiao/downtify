@@ -15,15 +15,19 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from mutagen.id3 import ID3
 
-from downtify import acoustid, acoustid_routes, api, auth, isrc, musicbrainz
-from downtify import library_upgrade as lu
-from downtify.admin_access import admin_user
-from downtify.library_upgrade import (
+from downtify.auth import core as auth
+from downtify.metadata import acoustid, isrc, musicbrainz
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.upgrade import runner as lu
+from downtify.upgrade.runner import (
     ACOUSTID_LOOKUP_ONLY,
     CATEGORY_ACOUSTID,
     UpgradeOptions,
     normalize_categories,
 )
+from downtify.web.admin_access import admin_user
+from downtify.web.routes import acoustid as acoustid_routes
 from tests.test_library_upgrade import _context, _runner, _wait, _write_track
 
 KEY = 'TestKey123'
@@ -500,8 +504,12 @@ def test_a_look_up_scan_never_turns_into_a_writing_run(
 
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: Any) -> TestClient:
-    monkeypatch.setattr(api.state, 'settings_path', tmp_path / 'settings.json')
-    monkeypatch.setattr(api.state, 'settings', {'acoustid_enabled': True})
+    monkeypatch.setattr(
+        app_state.state, 'settings_path', tmp_path / 'settings.json'
+    )
+    monkeypatch.setattr(
+        app_state.state, 'settings', {'acoustid_enabled': True}
+    )
     monkeypatch.setattr(acoustid, 'fingerprinter', lambda: 'ffmpeg')
     app = FastAPI()
     app.include_router(acoustid_routes.router)
@@ -524,7 +532,7 @@ def test_the_key_is_saved_apart_and_never_sent_back(
     assert saved['ready'] is True
     assert KEY not in str(saved)
     assert (tmp_path / '.acoustid_key').read_text('utf-8') == KEY
-    assert KEY not in str(api.state.settings)
+    assert KEY not in str(app_state.state.settings)
     bad = client.put('/api/acoustid/key', json={'key': 'not a key!'})
     assert bad.status_code == 400
     assert (
@@ -561,4 +569,4 @@ def test_only_admins_reach_the_acoustid_routes() -> None:
 
 
 def test_acoustid_is_off_by_default() -> None:
-    assert api.DEFAULT_SETTINGS['acoustid_enabled'] is False
+    assert app_settings.DEFAULT_SETTINGS['acoustid_enabled'] is False

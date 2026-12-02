@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import sqlite3
 
-from downtify.db.config import Dialect
-from downtify.track_index import (
+from downtify.core.db.config import Dialect
+from downtify.library.track_index import (
     TrackIndex,
     normalize_spotify_track_id,
 )

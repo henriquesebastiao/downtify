@@ -1,5 +1,5 @@
 """Navidrome star ratings: the job, its saved result, the schedule and the
-settings (downtify/navidrome_ratings_routes.py).
+settings (downtify/web/routes/navidrome_ratings.py).
 
 ``RatingRun`` is faked; the job, the state file and the schedule are real.
 """
@@ -17,10 +17,13 @@ import httpx
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, library_only
-from downtify import navidrome_ratings_routes as routes
-from downtify.navidrome import SubsonicError
-from downtify.navidrome_ratings import DeezerUnavailable
+from downtify.integrations.navidrome import SubsonicError
+from downtify.integrations.navidrome_ratings import DeezerUnavailable
+from downtify.library import library_only
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web.routes import navidrome_ratings as routes
+from downtify.web.routes import settings as settings_routes
 
 NOW = datetime(2026, 3, 10, 12, 0, tzinfo=timezone.utc)
 NAVIDROME = {
@@ -52,8 +55,10 @@ def env(monkeypatch, tmp_path: Path) -> dict[str, Any]:
             'grading': 'absolute',
         },
     }
-    monkeypatch.setattr(api.state, 'settings', settings)
-    monkeypatch.setattr(api.state, 'settings_path', tmp_path / 'settings.json')
+    monkeypatch.setattr(app_state.state, 'settings', settings)
+    monkeypatch.setattr(
+        app_state.state, 'settings_path', tmp_path / 'settings.json'
+    )
     monkeypatch.setattr(routes, '_job', {})
     seen: dict[str, Any] = {'options': [], 'previews': [], 'resumed': []}
 
@@ -414,14 +419,19 @@ def test_settings_update_coerces_ratings_options(env, monkeypatch):
             return {'navidrome_ratings': {'repeat': 'hourly'}}
 
     monkeypatch.setattr(
-        api.state, 'settings', dict(api.DEFAULT_SETTINGS), raising=True
+        app_state.state,
+        'settings',
+        dict(app_settings.DEFAULT_SETTINGS),
+        raising=True,
     )
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setattr(api.state, 'downloader', None)
-    result = asyncio.run(api.update_settings_endpoint(Request(), client_id=''))
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
+    result = asyncio.run(
+        settings_routes.update_settings_endpoint(Request(), client_id='')
+    )
     assert result['navidrome_ratings']['repeat'] == 'off'
     assert result['navidrome_ratings']['grading'] == 'absolute'
-    assert api.DEFAULT_SETTINGS['navidrome_ratings'] == {
+    assert app_settings.DEFAULT_SETTINGS['navidrome_ratings'] == {
         'repeat': 'off',
         'skip_rated': True,
         'skip_starred': False,

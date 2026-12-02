@@ -22,7 +22,7 @@
 </template>
 
 <script setup>
-// Formats picked from FORMATS (downtify/audio_formats.py), as toggles:
+// Formats picked from FORMATS (downtify/upgrade/audio_formats.py), as toggles:
 // "Formats to avoid" in Settings and the Doctor's "Formats to convert".
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import { FORMATS, formatLabel } from '/src/lib/audioFormats'

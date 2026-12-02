@@ -1,10 +1,10 @@
-"""Tests for the Playlist Monitor scheduling helpers in downtify/monitor.py."""
+"""Tests for the Playlist Monitor scheduling helpers in downtify/monitor/core.py."""
 
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta, timezone
 
-from downtify.monitor import (
+from downtify.monitor.core import (
     SYNC_TIME_ENV_VAR,
     PlaylistMonitorDB,
     _is_due,

@@ -10,10 +10,12 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import Principal
-from downtify.monitor import PlaylistMonitorDB
-from downtify.watch_history import OUTCOME_DOWNLOADED, OUTCOME_LINKED
+from downtify.auth.core import Principal
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.monitor.watch_history import OUTCOME_DOWNLOADED, OUTCOME_LINKED
+from downtify.services import access
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
 
 ADMIN_ID, BOB_ID, EVE_ID = 1, 2, 3
 MIX = '37i9dQZF1DXcBWIGoYBM5M'
@@ -38,12 +40,12 @@ EVE = _request(EVE_ID)
 @pytest.fixture
 def db(monkeypatch, tmp_path):
     store = PlaylistMonitorDB(tmp_path / 'monitor.db')
-    monkeypatch.setattr(api.state, 'monitor_db', store)
-    monkeypatch.setattr(api.state, 'track_index', None)
-    monkeypatch.setattr(api.state, 'file_providers', None)
-    monkeypatch.setattr(api.state, 'library_visibility', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', store)
+    monkeypatch.setattr(app_state.state, 'track_index', None)
+    monkeypatch.setattr(app_state.state, 'file_providers', None)
+    monkeypatch.setattr(app_state.state, 'library_visibility', None)
     monkeypatch.setattr(
-        api, '_usernames', lambda: {ADMIN_ID: 'admin', BOB_ID: 'bob'}
+        access, '_usernames', lambda: {ADMIN_ID: 'admin', BOB_ID: 'bob'}
     )
     return store
 
@@ -74,7 +76,7 @@ def _watches(db):
 
 
 def _provenance(request, file):
-    return asyncio.run(api.monitor_provenance(request, file=file))
+    return asyncio.run(monitor_routes.monitor_provenance(request, file=file))
 
 
 def test_an_admin_sees_every_watch_and_its_owner(db):
@@ -133,7 +135,7 @@ def test_provenance_needs_a_file(db):
 def test_stats_are_scoped_to_the_users_watches(db, monkeypatch):
     mix, daily = _watches(db)
     monkeypatch.setattr(
-        api,
+        monitor_routes,
         '_watch_file_facts',
         lambda paths: (
             {'Weekly Mix/Song.mp3': 100, 'Weekly Mix/Other.mp3': 40},
@@ -141,8 +143,8 @@ def test_stats_are_scoped_to_the_users_watches(db, monkeypatch):
         ),
     )
 
-    everyone = asyncio.run(api.monitor_stats(ADMIN, days=7))
-    eve = asyncio.run(api.monitor_stats(EVE, days=7))
+    everyone = asyncio.run(monitor_routes.monitor_stats(ADMIN, days=7))
+    eve = asyncio.run(monitor_routes.monitor_stats(EVE, days=7))
 
     assert {row['id'] for row in everyone['watches']} == {mix.id, daily.id}
     assert everyone['totals']['bytes'] == 140
@@ -162,14 +164,14 @@ def test_a_watchs_tracks_with_how_they_got_there(db, monkeypatch):
         mix.id, 'gone', 'Weekly Mix/Gone.mp3', outcome=OUTCOME_DOWNLOADED
     )
     monkeypatch.setattr(
-        api,
+        monitor_routes,
         'list_entries_for_stored_paths',
         lambda ctx, paths: [
             {'file': p, 'title': p, 'size': 1} for p in paths if p in on_disk
         ],
     )
 
-    found = asyncio.run(api.monitor_playlist_tracks(mix.id, BOB))
+    found = asyncio.run(monitor_routes.monitor_playlist_tracks(mix.id, BOB))
 
     assert [t['file'] for t in found['tracks']] == [
         'Weekly Mix/Other.mp3',
@@ -184,5 +186,5 @@ def test_a_watchs_tracks_with_how_they_got_there(db, monkeypatch):
 
     # Someone else's watch reads as unknown.
     with pytest.raises(HTTPException) as err:
-        asyncio.run(api.monitor_playlist_tracks(mix.id, EVE))
+        asyncio.run(monitor_routes.monitor_playlist_tracks(mix.id, EVE))
     assert err.value.status_code == 404

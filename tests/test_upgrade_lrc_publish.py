@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from downtify import library_upgrade
+from downtify.upgrade import runner as library_upgrade
 
 
 def test_publish_never_renames_between_source_and_destination(

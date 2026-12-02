@@ -1,0 +1,165 @@
+"""HTTP routes for the Stats page (issue #768).
+
+* ``GET /api/stats`` - ``?days=`` 7, 30, 90, 365 or ``0`` (all time;
+  default 30) and ``?tz=`` (the viewer's UTC offset in minutes, ``60``
+  for UTC+1; default 0): the signed-in account's listening and download
+  stats, see :func:`downtify.player.account_stats.stats_report`.
+* ``POST /api/stats/listens`` - a streamed song that isn't in the
+  library played long enough to count (the web player sends it when it
+  would send ``POST /api/discover/listens`` for a library song): body
+  ``{artist, title, album, duration, genre, played_at, play_id}``,
+  ``artist`` and ``title`` required. Only the play history keeps it -
+  Discover learns from library songs alone.
+* ``DELETE /api/stats/listens`` - clear the account's play history
+  (**Clear statistics**). Discover's listen counts, its own **Clear
+  listening history**, stay as they are.
+
+Every route is the caller's own: each account sees only its own stats,
+admins included. Signed-in browsers only (see :data:`downtify.auth.core.RULES`)
+- the apps' contract doesn't cover them yet. Stores:
+:mod:`downtify.player.play_history`, :mod:`downtify.library.track_owners`.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import datetime, timezone
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from loguru import logger
+
+from downtify.library.catalog import listing_for_request
+from downtify.player.account_stats import (
+    DEFAULT_PERIOD,
+    clean_offset,
+    clean_period,
+    owned_songs,
+    period_for,
+    stats_report,
+)
+from downtify.player.play_history import (
+    PlayHistory,
+    clean_play_id,
+    clean_seconds,
+    clean_text,
+    parse_played_at,
+    play_row,
+)
+from downtify.services import state as app_state
+from downtify.web import deps
+
+router = APIRouter()
+
+
+def _history(request: Request) -> tuple[int, PlayHistory]:
+    """The signed-in account behind *request* and the play history."""
+
+    user_id = deps.request_user_id(request)
+    if not user_id:
+        raise HTTPException(status_code=401, detail='Sign in required')
+    if app_state.state.play_history is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    return user_id, app_state.state.play_history
+
+
+def _library_entries() -> list[dict[str, Any]]:
+    """Every song the library lists (the cached snapshot), or none when
+    it can't be read - the listening half of the page still shows."""
+
+    try:
+        return listing_for_request(app_state.library_context())
+    except Exception:
+        logger.opt(exception=True).warning('Stats: could not read the library')
+        return []
+
+
+def _report(
+    user_id: int, history: PlayHistory, days: int, offset: int
+) -> dict[str, Any]:
+    period = period_for(days, offset, datetime.now(timezone.utc))
+    listening = history.summary(user_id, period.since)
+    owners = app_state.state.track_owners
+    owned = owners.owned_rows(user_id) if owners is not None else []
+    songs = owned_songs(owned, _library_entries() if owned else [], period)
+    return stats_report(
+        period,
+        listening,
+        songs,
+        first_played=history.first_played(user_id),
+    )
+
+
+@router.get('/api/stats')
+async def get_stats(
+    request: Request,
+    days: str = Query(str(DEFAULT_PERIOD)),
+    tz: str = Query('0'),
+) -> dict[str, Any]:
+    """The signed-in account's own stats for the period."""
+
+    user_id, history = _history(request)
+    try:
+        period = clean_period(days)
+        offset = clean_offset(tz)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return await asyncio.to_thread(_report, user_id, history, period, offset)
+
+
+def _text(payload: dict[str, Any], name: str, *, required: bool) -> str:
+    value = payload.get(name)
+    if value is None and not required:
+        return ''
+    text = clean_text(value)
+    if text is None or (required and not text):
+        raise HTTPException(
+            status_code=400,
+            detail=f'{name} must be text'
+            + (' and is required' if required else ''),
+        )
+    return text
+
+
+@router.post('/api/stats/listens')
+async def record_stream_listen(request: Request) -> dict[str, Any]:
+    """Add a streamed song to the account's play history - ``{recorded}``,
+    ``false`` for a ``play_id`` already reported."""
+
+    user_id, history = _history(request)
+    payload = await deps.json_object(request)
+    artist = _text(payload, 'artist', required=True)
+    title = _text(payload, 'title', required=True)
+    album = _text(payload, 'album', required=False)
+    genre = _text(payload, 'genre', required=False)
+    duration = payload.get('duration', 0)
+    seconds = clean_seconds(0 if duration is None else duration)
+    if seconds is None:
+        raise HTTPException(
+            status_code=400,
+            detail='duration must be a number of seconds',
+        )
+    if not isinstance(payload.get('play_id', ''), (str, type(None))):
+        raise HTTPException(status_code=400, detail='play_id must be text')
+    play = play_row(
+        artist=artist, title=title, album=album, genre=genre, seconds=seconds
+    )
+    if not play['artist_key']:
+        raise HTTPException(status_code=400, detail='artist is required')
+    recorded = await asyncio.to_thread(
+        history.record,
+        user_id,
+        play,
+        parse_played_at(payload.get('played_at')),
+        clean_play_id(payload.get('play_id')),
+    )
+    return {'recorded': recorded}
+
+
+@router.delete('/api/stats/listens')
+async def clear_stats(request: Request) -> dict[str, Any]:
+    """Forget the account's play history (only its own, admins too)."""
+
+    user_id, history = _history(request)
+    cleared = await asyncio.to_thread(history.clear, user_id)
+    return {'cleared': cleared}

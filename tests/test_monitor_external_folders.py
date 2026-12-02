@@ -13,9 +13,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from downtify import m3u, monitor
-from downtify.downloader import Downloader
-from downtify.library_paths import extra_dir_id
+from downtify.downloads.downloader import Downloader
+from downtify.library.paths import extra_dir_id
+from downtify.monitor import core as monitor
+from downtify.playlists import m3u
 
 PLAYLIST_NAME = 'Ingest Mix'
 TRACKS = [

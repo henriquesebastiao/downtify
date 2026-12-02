@@ -8,25 +8,25 @@ from types import SimpleNamespace
 
 import pytest
 
-from downtify import deemix_upgrade as module
-from downtify.deemix_upgrade import DeemixLibraryUpgrade, alias_file
-from downtify.deemix_upgrade_playlists import digest, rewrite_playlists
-from downtify.deemix_upgrade_store import AudioReplacementStore
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths import library_stored_path
-from downtify.library_sync import LibrarySync
-from downtify.library_upgrade import (
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths import library_stored_path
+from downtify.library.sync import LibrarySync
+from downtify.library.track_index import TrackIndex
+from downtify.library.track_owners import TrackOwners
+from downtify.library.visibility import LibraryVisibility
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.likes import LikedTracks
+from downtify.upgrade import deemix as module
+from downtify.upgrade.deemix import DeemixLibraryUpgrade, alias_file
+from downtify.upgrade.deemix_playlists import digest, rewrite_playlists
+from downtify.upgrade.deemix_store import AudioReplacementStore
+from downtify.upgrade.runner import (
     LibraryUpgradeRunner,
     UpgradeDeps,
     UpgradeOptions,
     options_from,
 )
-from downtify.library_upgrade_db import LibraryUpgradeDB
-from downtify.library_visibility import LibraryVisibility
-from downtify.likes import LikedTracks
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
-from downtify.track_owners import TrackOwners
+from downtify.upgrade.store import LibraryUpgradeDB
 
 
 @pytest.fixture
@@ -472,7 +472,7 @@ def test_scan_includes_unfolded_old_audio_and_scope(
         ]
 
     monkeypatch.setattr(
-        'downtify.library_upgrade.list_library_entries', entries
+        'downtify.upgrade.runner.list_library_entries', entries
     )
     runner = LibraryUpgradeRunner(
         LibraryUpgradeDB(s.db),

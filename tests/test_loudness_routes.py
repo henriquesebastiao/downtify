@@ -7,9 +7,13 @@ from fastapi import HTTPException
 from starlette.requests import Request
 from starlette.responses import FileResponse
 
-from downtify import api, mobile_routes
-from downtify.library_catalog import LibraryContext
-from downtify.loudness import LoudnessAnalyzer
+from downtify.library.catalog import LibraryContext
+from downtify.services import access
+from downtify.services import state as app_state
+from downtify.tagging.loudness import LoudnessAnalyzer
+from downtify.web import deps
+from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import mobile as mobile_routes
 
 
 def request():
@@ -17,10 +21,10 @@ def request():
 
 
 def test_clients_cannot_control_or_read_analysis_progress(monkeypatch):
-    monkeypatch.setattr(api, 'request_is_admin', lambda req: False)
+    monkeypatch.setattr(deps, 'request_is_admin', lambda req: False)
     for operation in [
-        api.control_loudness(request(), 'start'),
-        api.loudness_status(request()),
+        library_tools_routes.control_loudness(request(), 'start'),
+        library_tools_routes.loudness_status(request()),
     ]:
         with pytest.raises(HTTPException) as error:
             asyncio.run(operation)
@@ -28,29 +32,37 @@ def test_clients_cannot_control_or_read_analysis_progress(monkeypatch):
 
 
 def test_hidden_track_measurement_is_not_exposed(monkeypatch):
-    monkeypatch.setattr(api, 'request_user_id', lambda req: 2)
-    monkeypatch.setattr(api, 'filter_paths_for_request', lambda files, req: [])
+    monkeypatch.setattr(deps, 'request_user_id', lambda req: 2)
+    monkeypatch.setattr(
+        access, 'filter_paths_for_request', lambda files, req: []
+    )
     with pytest.raises(HTTPException) as error:
-        asyncio.run(api.track_loudness(request(), 'private.mp3'))
+        asyncio.run(
+            library_tools_routes.track_loudness(request(), 'private.mp3')
+        )
     assert error.value.status_code == 404
 
 
 def test_unknown_measurement_does_not_start_analysis(tmp_path, monkeypatch):
     audio = tmp_path / 'available.mp3'
     audio.write_bytes(b'fixture')
-    monkeypatch.setattr(api, 'request_user_id', lambda req: 2)
+    monkeypatch.setattr(deps, 'request_user_id', lambda req: 2)
     monkeypatch.setattr(
-        api, 'filter_paths_for_request', lambda files, req: files
+        access, 'filter_paths_for_request', lambda files, req: files
     )
     monkeypatch.setattr(
-        api, 'library_context', lambda: LibraryContext(download_dir=tmp_path)
+        app_state,
+        'library_context',
+        lambda: LibraryContext(download_dir=tmp_path),
     )
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'loudness_analyzer',
         SimpleNamespace(info=lambda *args: None),
     )
-    assert asyncio.run(api.track_loudness(request(), audio.name)) == {
+    assert asyncio.run(
+        library_tools_routes.track_loudness(request(), audio.name)
+    ) == {
         'state': 'unanalysed',
         'gain_db': 0.0,
     }
@@ -83,11 +95,11 @@ def test_measured_profile_carries_the_original_download_etag(
     while runner.status()['active']:
         assert time.monotonic() < deadline
         time.sleep(0.01)
-    monkeypatch.setattr(api.state, 'loudness_analyzer', runner)
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
-    monkeypatch.setattr(api, 'request_user_id', lambda req: 2)
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
+    monkeypatch.setattr(deps, 'request_user_id', lambda req: 2)
     monkeypatch.setattr(
-        api, 'filter_paths_for_request', lambda files, req: files
+        access, 'filter_paths_for_request', lambda files, req: files
     )
     monkeypatch.setattr(
         mobile_routes,

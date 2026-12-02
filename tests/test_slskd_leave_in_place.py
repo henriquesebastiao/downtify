@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from downtify.library_paths import library_stored_path
-from downtify.slskd_provider import _finalize_slskd_path
+from downtify.library.paths import library_stored_path
+from downtify.sources.slskd import _finalize_slskd_path
 
 
 def test_finalize_slskd_path_defers_copy_until_library_import(tmp_path):

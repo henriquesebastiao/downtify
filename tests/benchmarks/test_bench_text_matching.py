@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.album_artist import is_act_of, is_various_artists
-from downtify.file_naming import file_name_key, sanitize_file_name, title_key
-from downtify.library_metadata import split_artists
-from downtify.m3u import sanitize_playlist_name
-from downtify.track_index import normalize_spotify_track_id
-from downtify.track_tag_match import (
+from downtify.downloads.naming import (
+    file_name_key,
+    sanitize_file_name,
+    title_key,
+)
+from downtify.library.metadata import split_artists
+from downtify.library.track_index import normalize_spotify_track_id
+from downtify.playlists.m3u import sanitize_playlist_name
+from downtify.tagging.album_artist import is_act_of, is_various_artists
+from downtify.tagging.track_tag_match import (
     remote_text_unacceptable,
     strip_mix_suffix,
     youtube_probe_title_matches,

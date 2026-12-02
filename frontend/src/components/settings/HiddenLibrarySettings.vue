@@ -58,7 +58,7 @@
 <script setup>
 // Settings > Users (admins): what's hidden from users, with a way to show
 // each item again. Hiding itself happens in the Library. See
-// downtify/library_visibility.py.
+// downtify/library/visibility.py.
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'

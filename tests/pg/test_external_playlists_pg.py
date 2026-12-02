@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.db.config import Dialect
-from downtify.external_playlists import (
+from downtify.core.db.config import Dialect
+from downtify.library.catalog import LibraryContext
+from downtify.playlists.external import (
     ExternalPlaylistImports,
     discover_external_playlists,
     read_external_playlist,
 )
-from downtify.library_catalog import LibraryContext
 from tests.db.helpers import execute, query
 
 

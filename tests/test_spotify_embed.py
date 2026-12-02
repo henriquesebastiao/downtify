@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import httpx
 import pytest
 
-from downtify.spotify import (
+from downtify.metadata.spotify import (
     _album_names_by_uri,
     _album_release_date_from_open_page,
     _artist_full_discography,
@@ -174,7 +174,7 @@ def test_track_dict_reads_track_number_from_embed():
     assert td['album_track_total'] == 12
 
 
-@patch('downtify.spotify.track_from_id')
+@patch('downtify.metadata.spotify.track_from_id')
 def test_enrich_track_from_spotify_if_sparse_fetches_missing_fields(
     mock_track_from_id,
 ):
@@ -204,7 +204,7 @@ def test_enrich_track_from_spotify_if_sparse_fetches_missing_fields(
     assert out['cover_url'] == 'https://example.com/cover.jpg'
 
 
-@patch('downtify.spotify.track_from_id')
+@patch('downtify.metadata.spotify.track_from_id')
 def test_enrich_track_from_spotify_if_sparse_skips_when_complete(
     mock_track_from_id,
 ):
@@ -233,7 +233,7 @@ def test_open_page_parses_music_release_meta():
     mock_resp = MagicMock()
     mock_resp.text = html
     mock_resp.raise_for_status = lambda: None
-    with patch('downtify.spotify.httpx.get', return_value=mock_resp):
+    with patch('downtify.metadata.spotify.httpx.get', return_value=mock_resp):
         assert _album_release_date_from_open_page(
             '4J7wEPiFH5EjMFzqec4E2k'
         ) == ('2025-10-03')
@@ -257,9 +257,11 @@ def test_album_tracks_fallback_open_page_when_embed_missing():
         },
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
         patch(
-            'downtify.spotify._album_release_date_from_open_page',
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify._album_release_date_from_open_page',
             return_value='2025-10-03',
         ),
     ):
@@ -302,7 +304,9 @@ def test_artist_image_url_from_id_reads_visual_identity():
             'pageProps': {'state': {'data': {'entity': entity}}},
         },
     }
-    with patch('downtify.spotify._fetch_embed_json', return_value=payload):
+    with patch(
+        'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+    ):
         assert (
             artist_image_url_from_id('dummyArtistId')
             == 'https://example.com/artist-640.jpg'
@@ -346,9 +350,12 @@ def test_artist_banner_url_from_id_reads_header_image():
         }
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
         patch(
-            'downtify.spotify.httpx.get', return_value=graphql_response
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            return_value=graphql_response,
         ) as mock_get,
     ):
         url = artist_banner_url_from_id('dummyArtistId')
@@ -367,8 +374,13 @@ def test_artist_banner_url_from_id_returns_empty_when_no_header_image():
         'data': {'artistUnion': {'__typename': 'Artist', 'headerImage': None}}
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
-        patch('downtify.spotify.httpx.get', return_value=graphql_response),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            return_value=graphql_response,
+        ),
     ):
         assert not artist_banner_url_from_id('dummyArtistId')
 
@@ -377,15 +389,22 @@ def test_artist_banner_url_from_id_returns_empty_when_no_token():
     payload = {
         'props': {'pageProps': {'state': {'settings': {'session': {}}}}}
     }
-    with patch('downtify.spotify._fetch_embed_json', return_value=payload):
+    with patch(
+        'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+    ):
         assert not artist_banner_url_from_id('dummyArtistId')
 
 
 def test_artist_banner_url_from_id_returns_empty_on_request_failure():
     payload = _embed_payload_with_token('tok123')
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
-        patch('downtify.spotify.httpx.get', side_effect=Exception('boom')),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            side_effect=Exception('boom'),
+        ),
     ):
         assert not artist_banner_url_from_id('dummyArtistId')
 
@@ -412,8 +431,13 @@ def test_related_artist_names_from_id_reads_profile_names():
         }
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
-        patch('downtify.spotify.httpx.get', return_value=graphql_response),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            return_value=graphql_response,
+        ),
     ):
         names = related_artist_names_from_id('dummyArtistId')
     assert names == ['Linkin Park', 'Three Days Grace']
@@ -427,8 +451,13 @@ def test_related_artist_names_from_id_returns_empty_when_no_related_content():
         'data': {'artistUnion': {'__typename': 'Artist'}}
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
-        patch('downtify.spotify.httpx.get', return_value=graphql_response),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            return_value=graphql_response,
+        ),
     ):
         assert related_artist_names_from_id('dummyArtistId') == []
 
@@ -436,8 +465,13 @@ def test_related_artist_names_from_id_returns_empty_when_no_related_content():
 def test_related_artist_names_from_id_returns_empty_on_request_failure():
     payload = _embed_payload_with_token('tok123')
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
-        patch('downtify.spotify.httpx.get', side_effect=Exception('boom')),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            side_effect=Exception('boom'),
+        ),
     ):
         assert related_artist_names_from_id('dummyArtistId') == []
 
@@ -456,7 +490,9 @@ def test_primary_artist_id_from_track_id_reads_first_artist_uri():
             'pageProps': {'state': {'data': {'entity': entity}}},
         },
     }
-    with patch('downtify.spotify._fetch_embed_json', return_value=payload):
+    with patch(
+        'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+    ):
         assert (
             primary_artist_id_from_track_id('dummyTrackId')
             == 'aaaaaaaaaaaaaaaaaaaaaa'
@@ -470,7 +506,9 @@ def test_primary_artist_id_from_track_id_no_artists_returns_none():
             'pageProps': {'state': {'data': {'entity': entity}}},
         },
     }
-    with patch('downtify.spotify._fetch_embed_json', return_value=payload):
+    with patch(
+        'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+    ):
         assert primary_artist_id_from_track_id('dummyTrackId') is None
 
 
@@ -491,7 +529,9 @@ def test_album_tracks_inherit_album_release_date():
             'pageProps': {'state': {'data': {'entity': entity}}},
         },
     }
-    with patch('downtify.spotify._fetch_embed_json', return_value=payload):
+    with patch(
+        'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+    ):
         songs = album_tracks_from_id('dummy')
     assert len(songs) == 1
     assert songs[0]['release_date'] == '2021-11-30'
@@ -537,9 +577,11 @@ def test_album_tracks_from_id_merges_row_subtitle():
     }
 
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
         patch(
-            'downtify.spotify._album_release_date_from_open_page',
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify._album_release_date_from_open_page',
             return_value='',
         ),
     ):
@@ -575,9 +617,9 @@ def test_fetch_embed_json_retries_transient_504() -> None:
     fail.raise_for_status.side_effect = _http_status_error(504)
 
     with (
-        patch('downtify.spotify.time.sleep'),
+        patch('downtify.metadata.spotify.time.sleep'),
         patch(
-            'downtify.spotify.httpx.get',
+            'downtify.metadata.spotify.httpx.get',
             side_effect=[fail, fail, ok],
         ) as mock_get,
     ):
@@ -592,8 +634,8 @@ def test_fetch_embed_json_does_not_retry_client_errors() -> None:
     fail.raise_for_status.side_effect = _http_status_error(404)
 
     with (
-        patch('downtify.spotify.time.sleep') as mock_sleep,
-        patch('downtify.spotify.httpx.get', return_value=fail),
+        patch('downtify.metadata.spotify.time.sleep') as mock_sleep,
+        patch('downtify.metadata.spotify.httpx.get', return_value=fail),
     ):
         with pytest.raises(httpx.HTTPStatusError):
             _fetch_embed_json('playlist', 'missing')
@@ -619,7 +661,7 @@ def test_playlist_cover_url_picks_largest_source():
         },
     }
     with patch(
-        'downtify.spotify._fetch_embed_json',
+        'downtify.metadata.spotify._fetch_embed_json',
         return_value=_embed_payload_for(entity),
     ):
         cover = playlist_cover_url_from_id('dummyPlaylistId')
@@ -636,7 +678,7 @@ def test_playlist_cover_url_falls_back_to_visual_identity():
         },
     }
     with patch(
-        'downtify.spotify._fetch_embed_json',
+        'downtify.metadata.spotify._fetch_embed_json',
         return_value=_embed_payload_for(entity),
     ):
         cover = playlist_cover_url_from_id('dummyPlaylistId')
@@ -646,7 +688,7 @@ def test_playlist_cover_url_falls_back_to_visual_identity():
 def test_playlist_cover_url_empty_when_no_art():
     entity = {'name': 'Test Playlist'}
     with patch(
-        'downtify.spotify._fetch_embed_json',
+        'downtify.metadata.spotify._fetch_embed_json',
         return_value=_embed_payload_for(entity),
     ):
         cover = playlist_cover_url_from_id('dummyPlaylistId')
@@ -688,10 +730,10 @@ def test_artist_top_songs_resolves_trackList_shelf():
     }
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
-        patch('downtify.spotify.track_from_id') as mock_track_from_id,
+        patch('downtify.metadata.spotify.track_from_id') as mock_track_from_id,
     ):
         mock_track_from_id.side_effect = lambda tid: {
             'song_id': tid,
@@ -747,10 +789,10 @@ def _top_song_previews(*previews):
     entity = _preview_shelf(*previews)
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
-        patch('downtify.spotify.track_from_id') as mock_track_from_id,
+        patch('downtify.metadata.spotify.track_from_id') as mock_track_from_id,
     ):
         # A sparse row is enriched from its own embed; the preview must
         # come through that merge untouched.
@@ -795,7 +837,7 @@ def test_artist_top_songs_drop_a_preview_that_is_not_a_scdn_clip(preview):
 def test_artist_top_songs_empty_shelf_returns_empty_list():
     entity = {'name': 'Test Artist'}
     with patch(
-        'downtify.spotify._fetch_embed_json',
+        'downtify.metadata.spotify._fetch_embed_json',
         return_value=_embed_payload_for(entity),
     ):
         name, _cover, songs = artist_top_songs_from_id('dummyArtistId')
@@ -807,7 +849,7 @@ def test_artist_top_songs_raises_when_name_missing():
     entity = {'trackList': []}
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
         pytest.raises(ValueError, match='Could not read artist name'),
@@ -877,9 +919,10 @@ def test_top_track_overview_albums_come_from_the_discography():
     )
     with (
         patch(
-            'downtify.spotify._artist_discography', return_value=discography
+            'downtify.metadata.spotify._artist_discography',
+            return_value=discography,
         ),
-        patch('downtify.spotify._fetch_embed_json') as embed,
+        patch('downtify.metadata.spotify._fetch_embed_json') as embed,
     ):
         overview = _top_track_overview('artistId', 'token')
     assert overview == {
@@ -896,10 +939,11 @@ def test_top_track_overview_falls_back_to_the_album_embed():
     )
     with (
         patch(
-            'downtify.spotify._artist_discography', return_value=discography
+            'downtify.metadata.spotify._artist_discography',
+            return_value=discography,
         ),
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for({'name': 'Older Album'}),
         ) as embed,
     ):
@@ -915,10 +959,11 @@ def test_top_track_overview_leaves_an_album_blank_when_unresolvable():
     discography = _discography({_TRACK_1: 'spotify:album:GONE'}, {})
     with (
         patch(
-            'downtify.spotify._artist_discography', return_value=discography
+            'downtify.metadata.spotify._artist_discography',
+            return_value=discography,
         ),
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             side_effect=httpx.ConnectError('down'),
         ),
     ):
@@ -927,7 +972,7 @@ def test_top_track_overview_leaves_an_album_blank_when_unresolvable():
 
 def test_top_track_overview_survives_a_failed_lookup():
     with patch(
-        'downtify.spotify._artist_discography',
+        'downtify.metadata.spotify._artist_discography',
         side_effect=ValueError('PersistedQueryNotFound'),
     ):
         assert _top_track_overview('artistId', 'token') == {}
@@ -945,7 +990,8 @@ def test_top_track_overview_reads_play_counts():
         {_TRACK_1: '1484408385', _TRACK_2: 'n/a', _TRACK_3: 0},
     )
     with patch(
-        'downtify.spotify._artist_discography', return_value=discography
+        'downtify.metadata.spotify._artist_discography',
+        return_value=discography,
     ):
         overview = _top_track_overview('artistId', 'token')
     assert overview[_TRACK_1] == {
@@ -974,9 +1020,11 @@ def test_artist_top_songs_carry_the_album_name_and_play_count():
         'session': {'accessToken': 'anon-token'}
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
         patch(
-            'downtify.spotify.track_from_id',
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.track_from_id',
             side_effect=lambda tid: {
                 'song_id': tid,
                 'source': 'spotify',
@@ -985,7 +1033,7 @@ def test_artist_top_songs_carry_the_album_name_and_play_count():
             },
         ),
         patch(
-            'downtify.spotify._top_track_overview',
+            'downtify.metadata.spotify._top_track_overview',
             return_value={
                 _TRACK_1: {'album_name': 'Album One', 'play_count': 1500},
                 _TRACK_2: {'album_name': 'Album Two'},
@@ -1114,13 +1162,14 @@ def test_artist_page_lists_the_full_discography():
     )
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_artist_embed_payload('anon-token'),
         ),
         patch(
-            'downtify.spotify._artist_full_discography', return_value=full
+            'downtify.metadata.spotify._artist_full_discography',
+            return_value=full,
         ) as full_lookup,
-        patch('downtify.spotify._artist_discography') as overview,
+        patch('downtify.metadata.spotify._artist_discography') as overview,
     ):
         name, _cover, releases = artist_page_from_id('artistId')
     full_lookup.assert_called_once_with('artistId', 'anon-token')
@@ -1145,14 +1194,17 @@ def test_artist_page_falls_back_to_the_overview():
     }
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_artist_embed_payload('anon-token'),
         ),
         patch(
-            'downtify.spotify._artist_full_discography',
+            'downtify.metadata.spotify._artist_full_discography',
             side_effect=ValueError('PersistedQueryNotFound'),
         ),
-        patch('downtify.spotify._artist_discography', return_value=overview),
+        patch(
+            'downtify.metadata.spotify._artist_discography',
+            return_value=overview,
+        ),
     ):
         _name, _cover, releases = artist_page_from_id('artistId')
     assert [r['album_id'] for r in releases] == ['AAA']
@@ -1161,15 +1213,15 @@ def test_artist_page_falls_back_to_the_overview():
 def test_artist_page_has_no_releases_when_every_lookup_fails():
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_artist_embed_payload('anon-token'),
         ),
         patch(
-            'downtify.spotify._artist_full_discography',
+            'downtify.metadata.spotify._artist_full_discography',
             side_effect=ValueError('PersistedQueryNotFound'),
         ),
         patch(
-            'downtify.spotify._artist_discography',
+            'downtify.metadata.spotify._artist_discography',
             side_effect=ValueError('PersistedQueryNotFound'),
         ),
     ):
@@ -1181,11 +1233,11 @@ def test_artist_page_has_no_releases_when_every_lookup_fails():
 def test_artist_page_skips_the_lookups_without_a_token():
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_artist_embed_payload(None),
         ),
-        patch('downtify.spotify._artist_full_discography') as full,
-        patch('downtify.spotify._artist_discography') as overview,
+        patch('downtify.metadata.spotify._artist_full_discography') as full,
+        patch('downtify.metadata.spotify._artist_discography') as overview,
     ):
         _name, _cover, releases = artist_page_from_id('artistId')
     full.assert_not_called()
@@ -1211,7 +1263,9 @@ def _discography_page(count, total, first=0):
 
 def test_full_discography_pages_until_the_total():
     pages = [_discography_page(100, 130), _discography_page(30, 130, 100)]
-    with patch('downtify.spotify._partner_query', side_effect=pages) as query:
+    with patch(
+        'downtify.metadata.spotify._partner_query', side_effect=pages
+    ) as query:
         result = _artist_full_discography('artistId', 'tok')
     assert len(result['all']['items']) == 130
     offsets = [call.args[1]['offset'] for call in query.call_args_list]
@@ -1222,7 +1276,7 @@ def test_full_discography_pages_until_the_total():
 
 def test_full_discography_stops_on_an_empty_page():
     pages = [_discography_page(5, 50), _discography_page(0, 50)]
-    with patch('downtify.spotify._partner_query', side_effect=pages):
+    with patch('downtify.metadata.spotify._partner_query', side_effect=pages):
         result = _artist_full_discography('artistId', 'tok')
     assert len(result['all']['items']) == 5
 
@@ -1261,11 +1315,11 @@ def test_artist_top_songs_limit_enriches_only_the_songs_kept():
 
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
         patch(
-            'downtify.spotify.enrich_track_from_spotify_if_sparse',
+            'downtify.metadata.spotify.enrich_track_from_spotify_if_sparse',
             side_effect=fake_enrich,
         ),
     ):
@@ -1279,11 +1333,11 @@ def test_artist_top_songs_without_a_limit_keeps_the_whole_shelf():
     ids, entity = _shelf_entity(8)
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
         patch(
-            'downtify.spotify.enrich_track_from_spotify_if_sparse',
+            'downtify.metadata.spotify.enrich_track_from_spotify_if_sparse',
             side_effect=lambda song, **_kw: song,
         ),
     ):
@@ -1301,11 +1355,11 @@ def test_artist_top_songs_keep_shelf_order_when_enrichment_finishes_late():
 
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
         patch(
-            'downtify.spotify.enrich_track_from_spotify_if_sparse',
+            'downtify.metadata.spotify.enrich_track_from_spotify_if_sparse',
             side_effect=slow_first,
         ),
     ):
@@ -1325,11 +1379,11 @@ def test_artist_top_songs_enrichment_runs_concurrently():
 
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload_for(entity),
         ),
         patch(
-            'downtify.spotify.enrich_track_from_spotify_if_sparse',
+            'downtify.metadata.spotify.enrich_track_from_spotify_if_sparse',
             side_effect=wait_for_the_others,
         ),
     ):
@@ -1348,13 +1402,16 @@ def test_artist_top_songs_overview_still_fills_plays_and_album():
         ids[1]: {'play_count': 456},
     }
     with (
-        patch('downtify.spotify._fetch_embed_json', return_value=payload),
         patch(
-            'downtify.spotify.enrich_track_from_spotify_if_sparse',
+            'downtify.metadata.spotify._fetch_embed_json', return_value=payload
+        ),
+        patch(
+            'downtify.metadata.spotify.enrich_track_from_spotify_if_sparse',
             side_effect=lambda song, **_kw: song,
         ),
         patch(
-            'downtify.spotify._top_track_overview', return_value=overview
+            'downtify.metadata.spotify._top_track_overview',
+            return_value=overview,
         ) as mock_overview,
     ):
         _name, _cover, songs = artist_top_songs_from_id('a', limit=2)
@@ -1393,7 +1450,7 @@ def test_album_tracks_carry_the_embed_preview_clip():
         ],
     }
     with patch(
-        'downtify.spotify._fetch_embed_json',
+        'downtify.metadata.spotify._fetch_embed_json',
         return_value=_embed_payload(entity),
     ):
         songs = album_tracks_from_id('dummyAlbumId')
@@ -1418,14 +1475,15 @@ def test_paginated_playlist_tracks_get_clips_from_the_embed():
     ]
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload(entity),
         ),
         patch(
-            'downtify.spotify._token_from_embed_payload', return_value='tok'
+            'downtify.metadata.spotify._token_from_embed_payload',
+            return_value='tok',
         ),
         patch(
-            'downtify.spotify._graphql_all_tracks',
+            'downtify.metadata.spotify._graphql_all_tracks',
             return_value=('TestPlaylist', paged),
         ),
     ):
@@ -1508,8 +1566,12 @@ def test_search_results_sorts_artists_albums_and_playlists():
 
 def test_search_raises_when_spotify_does_not_answer():
     with (
-        patch('downtify.spotify._anonymous_token', return_value='tok'),
-        patch('downtify.spotify.httpx.get', side_effect=OSError('down')),
+        patch(
+            'downtify.metadata.spotify._anonymous_token', return_value='tok'
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get', side_effect=OSError('down')
+        ),
         pytest.raises(ValueError, match='search failed'),
     ):
         search(_AL1)
@@ -1557,9 +1619,11 @@ def _page_response(text):
 
 def test_track_from_id_looks_up_the_album_when_asked():
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=_embeds),
         patch(
-            'downtify.spotify.httpx.get',
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=_embeds
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
             return_value=_page_response(_TRACK_PAGE),
         ) as get,
     ):
@@ -1575,8 +1639,10 @@ def test_track_from_id_looks_up_the_album_when_asked():
 
 def test_track_from_id_skips_the_album_lookup_by_default():
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=_embeds),
-        patch('downtify.spotify.httpx.get') as get,
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=_embeds
+        ),
+        patch('downtify.metadata.spotify.httpx.get') as get,
     ):
         song = track_from_id(_TRACK_ID)
 
@@ -1593,8 +1659,13 @@ def test_track_from_id_skips_the_album_lookup_by_default():
 )
 def test_no_album_on_the_track_page_leaves_the_song_as_is(page):
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=_embeds),
-        patch('downtify.spotify.httpx.get', return_value=_page_response(page)),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=_embeds
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
+            return_value=_page_response(page),
+        ),
     ):
         song = track_from_id(_TRACK_ID, with_album=True)
 
@@ -1609,9 +1680,11 @@ def test_a_failed_album_lookup_never_fails_the_track():
         return _embeds(kind, sid)
 
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=embeds),
         patch(
-            'downtify.spotify.httpx.get',
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=embeds
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
             return_value=_page_response(_TRACK_PAGE),
         ),
     ):
@@ -1619,13 +1692,17 @@ def test_a_failed_album_lookup_never_fails_the_track():
     assert not song['album_name']
 
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=_embeds),
-        patch('downtify.spotify.httpx.get', side_effect=OSError('down')),
+        patch(
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=_embeds
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get', side_effect=OSError('down')
+        ),
     ):
         assert not track_from_id(_TRACK_ID, with_album=True)['album_name']
 
 
-@patch('downtify.spotify.track_from_id')
+@patch('downtify.metadata.spotify.track_from_id')
 def test_enrich_fetches_the_album_when_only_the_album_is_missing(
     mock_track_from_id,
 ):
@@ -1647,9 +1724,11 @@ def test_enrich_fetches_the_album_when_only_the_album_is_missing(
 
 def test_resolving_a_track_link_includes_its_album():
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=_embeds),
         patch(
-            'downtify.spotify.httpx.get',
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=_embeds
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
             return_value=_page_response(_TRACK_PAGE),
         ),
     ):
@@ -1677,14 +1756,16 @@ def test_top_songs_leave_the_album_to_the_overview():
     }
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload(entity),
         ),
         patch(
-            'downtify.spotify.enrich_track_from_spotify_if_sparse',
+            'downtify.metadata.spotify.enrich_track_from_spotify_if_sparse',
             side_effect=enrich,
         ),
-        patch('downtify.spotify._top_track_overview', return_value={}),
+        patch(
+            'downtify.metadata.spotify._top_track_overview', return_value={}
+        ),
     ):
         artist_top_songs_from_id('artist0000000000000000')
 
@@ -1725,7 +1806,7 @@ def test_track_dict_trusts_structured_artists():
     assert 'artists_unverified' not in row
 
 
-@patch('downtify.spotify.track_from_id')
+@patch('downtify.metadata.spotify.track_from_id')
 def test_enrich_rereads_unverified_artists_even_when_complete(
     mock_track_from_id,
 ):
@@ -1749,7 +1830,7 @@ def test_enrich_rereads_unverified_artists_even_when_complete(
     assert 'artists_unverified' not in out
 
 
-@patch('downtify.spotify.track_from_id')
+@patch('downtify.metadata.spotify.track_from_id')
 def test_enrich_keeps_the_row_artists_when_they_are_verified(
     mock_track_from_id,
 ):
@@ -1763,7 +1844,7 @@ def test_enrich_keeps_the_row_artists_when_they_are_verified(
     assert enrich_track_from_spotify_if_sparse(row)['artists'] == [_AL1]
 
 
-@patch('downtify.spotify.track_from_id')
+@patch('downtify.metadata.spotify.track_from_id')
 def test_enrich_carries_the_album_artist_of_the_track_album(
     mock_track_from_id,
 ):
@@ -1813,11 +1894,11 @@ def _album_with_subtitle(subtitle):
 def test_album_tracks_carry_the_album_artist(subtitle, expected):
     with (
         patch(
-            'downtify.spotify._fetch_embed_json',
+            'downtify.metadata.spotify._fetch_embed_json',
             return_value=_embed_payload(_album_with_subtitle(subtitle)),
         ),
         patch(
-            'downtify.spotify._album_release_date_from_open_page',
+            'downtify.metadata.spotify._album_release_date_from_open_page',
             return_value='',
         ),
     ):
@@ -1839,9 +1920,11 @@ def test_track_from_id_with_album_reads_the_album_artist():
         })
 
     with (
-        patch('downtify.spotify._fetch_embed_json', side_effect=embeds),
         patch(
-            'downtify.spotify.httpx.get',
+            'downtify.metadata.spotify._fetch_embed_json', side_effect=embeds
+        ),
+        patch(
+            'downtify.metadata.spotify.httpx.get',
             return_value=_page_response(_TRACK_PAGE),
         ),
     ):
@@ -1908,7 +1991,7 @@ def test_credited_artist_id_is_the_named_artists_own():
         ]
     }
     with patch(
-        'downtify.spotify._fetch_embed_json',
+        'downtify.metadata.spotify._fetch_embed_json',
         return_value=_embed_payload(entity),
     ):
         # Compared as file names: "ACDC" is how the disk keeps "AC/DC".

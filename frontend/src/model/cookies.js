@@ -2,7 +2,7 @@ import { ref } from 'vue'
 
 import API from '/src/model/api'
 
-// Shape mirrors CookiesStore.status() in downtify/cookies.py.
+// Shape mirrors CookiesStore.status() in downtify/sources/ytdlp/cookies.py.
 const status = ref({
   configured: false,
   source: null,
@@ -10,7 +10,7 @@ const status = ref({
   path: null,
   size: null,
   updated_at: null,
-  // Last keep-alive result (downtify/cookie_refresh.py).
+  // Last keep-alive result (downtify/sources/ytdlp/cookie_refresh.py).
   health: { state: 'unknown' },
 })
 

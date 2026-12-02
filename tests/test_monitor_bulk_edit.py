@@ -10,9 +10,10 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import Principal
-from downtify.monitor import KIND_ARTIST, PlaylistMonitorDB
+from downtify.auth.core import Principal
+from downtify.monitor.core import KIND_ARTIST, PlaylistMonitorDB
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
 
 
 def _request(payload: Any, user_id: int = 1, role: str = 'admin'):
@@ -34,14 +35,16 @@ def _request(payload: Any, user_id: int = 1, role: str = 'admin'):
 
 
 def _bulk(payload: Any, **who: Any) -> dict[str, Any]:
-    return asyncio.run(api.update_monitor_playlists(_request(payload, **who)))
+    return asyncio.run(
+        monitor_routes.update_monitor_playlists(_request(payload, **who))
+    )
 
 
 @pytest.fixture
 def db(monkeypatch, tmp_path):
     store = PlaylistMonitorDB(tmp_path / 'monitor.db')
-    monkeypatch.setattr(api.state, 'monitor_db', store)
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', store)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
     return store
 
 
@@ -138,7 +141,10 @@ def test_a_user_only_changes_their_own_watches(db):
         {'ids': [1]},
         {'ids': [1], 'interval_minutes': 0},
         {'ids': [1], 'interval_minutes': 'soon'},
-        {'ids': list(range(api.MONITOR_BULK_LIMIT + 1)), 'enabled': True},
+        {
+            'ids': list(range(monitor_routes.MONITOR_BULK_LIMIT + 1)),
+            'enabled': True,
+        },
     ],
 )
 def test_bad_requests_are_400_and_change_nothing(db, payload):

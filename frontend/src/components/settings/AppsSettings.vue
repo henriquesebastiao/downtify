@@ -213,7 +213,7 @@
 <script setup>
 // Settings > Apps: the server's name (an admin changes it), your paired
 // apps - everyone's, for an admin - and pairing a new one to your
-// account, and signing out everywhere. See downtify/auth.py.
+// account, and signing out everywhere. See downtify/auth/core.py.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'

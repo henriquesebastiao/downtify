@@ -1,4 +1,4 @@
-"""yt-dlp updating itself (downtify/ytdlp_update.py, ytdlp_boot.py)."""
+"""yt-dlp updating itself (downtify/sources/ytdlp/update.py, ytdlp_boot.py)."""
 
 from __future__ import annotations
 
@@ -15,8 +15,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from downtify import ytdlp_boot, ytdlp_update
-from downtify.ytdlp_update import UpdateError, YtdlpUpdater
+from downtify.sources.ytdlp import boot as ytdlp_boot
+from downtify.sources.ytdlp import update as ytdlp_update
+from downtify.sources.ytdlp.update import UpdateError, YtdlpUpdater
 
 ROOT = Path(__file__).resolve().parents[1]
 NEW = '2099.1.2'
@@ -439,7 +440,7 @@ def _saved_copy(base: Path, version: str, init: str = '') -> None:
 _BOOT = """
     import json, sys
     from pathlib import Path
-    from downtify import ytdlp_boot
+    from downtify.sources.ytdlp import boot as ytdlp_boot
     boot = ytdlp_boot.activate(Path(sys.argv[1] if len(sys.argv) > 1 else {base!r}))
     import yt_dlp.version
     print(json.dumps({{**boot, 'loaded': yt_dlp.version.__version__}}))

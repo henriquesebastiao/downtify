@@ -10,8 +10,8 @@ from threading import Barrier
 import psycopg
 import pytest
 
-from downtify.db.core import Database
-from downtify.db.migrations.runner import (
+from downtify.core.db.core import Database
+from downtify.core.db.migrations.runner import (
     applied_versions,
     discover,
     run_migrations,

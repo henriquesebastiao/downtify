@@ -5,10 +5,14 @@ from __future__ import annotations
 
 import asyncio
 
-from downtify import api
-from downtify.api import DEFAULT_SETTINGS, _effective_slskd_settings
-from downtify.downloader import Downloader
-from downtify.slskd_provider import _select_download_candidates
+from downtify.downloads.downloader import Downloader
+from downtify.services import state as app_state
+from downtify.services.settings import (
+    DEFAULT_SETTINGS,
+    effective_slskd_settings,
+)
+from downtify.sources.slskd import _select_download_candidates
+from downtify.web.routes import settings as settings_routes
 
 FLAC_FIRST = [
     {'filename': 'Artist - Track.flac', 'match_score': 10, 'bitRate': 0},
@@ -67,10 +71,11 @@ def test_a_file_slskd_hands_over_in_an_avoided_format_is_passed_over(
     delivered.parent.mkdir()
     delivered.write_bytes(b'fLaC')
     monkeypatch.setattr(
-        'downtify.downloader.download_from_slskd', lambda *a, **k: delivered
+        'downtify.downloads.downloader.download_from_slskd',
+        lambda *a, **k: delivered,
     )
     monkeypatch.setattr(
-        'downtify.downloader.find_match',
+        'downtify.downloads.downloader.find_match',
         lambda song: ('yt123', {'name': song.get('name')}),
     )
 
@@ -86,7 +91,8 @@ def test_an_allowed_file_from_slskd_is_used(monkeypatch, tmp_path):
     delivered = tmp_path / 'Track.mp3'
     delivered.write_bytes(b'ID3')
     monkeypatch.setattr(
-        'downtify.downloader.download_from_slskd', lambda *a, **k: delivered
+        'downtify.downloads.downloader.download_from_slskd',
+        lambda *a, **k: delivered,
     )
 
     _video, _match, provider, local = _downloader(
@@ -105,10 +111,12 @@ class _Request:
 
 
 def _save(monkeypatch, payload):
-    monkeypatch.setattr(api.state, 'settings', dict(DEFAULT_SETTINGS))
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setattr(api.state, 'downloader', None)
-    return asyncio.run(api.update_settings_endpoint(_Request(payload)))
+    monkeypatch.setattr(app_state.state, 'settings', dict(DEFAULT_SETTINGS))
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
+    return asyncio.run(
+        settings_routes.update_settings_endpoint(_Request(payload))
+    )
 
 
 def test_the_setting_is_saved_as_known_formats_only(monkeypatch):
@@ -128,7 +136,7 @@ def test_the_downloads_format_cannot_be_avoided(monkeypatch):
 def test_switching_the_downloads_format_takes_it_off_the_list(monkeypatch):
     _save(monkeypatch, {'avoid_formats': ['flac', 'opus']})
     saved = asyncio.run(
-        api.update_settings_endpoint(_Request({'format': 'opus'}))
+        settings_routes.update_settings_endpoint(_Request({'format': 'opus'}))
     )
 
     assert saved['avoid_formats'] == ['flac']
@@ -137,4 +145,4 @@ def test_switching_the_downloads_format_takes_it_off_the_list(monkeypatch):
 def test_slskd_gets_the_list(monkeypatch):
     settings = {**DEFAULT_SETTINGS, 'avoid_formats': ['flac']}
 
-    assert _effective_slskd_settings(settings)['avoid_formats'] == ['flac']
+    assert effective_slskd_settings(settings)['avoid_formats'] == ['flac']

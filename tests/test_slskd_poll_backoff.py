@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from downtify import slskd_provider as provider
+from downtify.sources import slskd as provider
 
 
 @pytest.fixture(autouse=True)

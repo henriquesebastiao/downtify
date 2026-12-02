@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from downtify import slskd_provider as sp
-from downtify import track_tag_match
+from downtify.sources import slskd as sp
+from downtify.tagging import track_tag_match
 
 THATS_IT = {
     'name': "That's It (feat. Future & Metro Boomin)",

@@ -7,15 +7,16 @@ import os
 from pathlib import Path
 from typing import Any
 
-from downtify import library_upgrade, loudness, replaygain
-from downtify.library_upgrade import (
+from downtify.tagging import loudness, replaygain
+from downtify.tagging.replaygain import TrackGain
+from downtify.upgrade import runner as library_upgrade
+from downtify.upgrade.runner import (
     CATEGORY_ARTWORK,
     CATEGORY_ISRC,
     CATEGORY_REPLAYGAIN,
     UpgradeOptions,
     normalize_categories,
 )
-from downtify.replaygain import TrackGain
 from tests.test_library_upgrade import (
     _context,
     _runner,

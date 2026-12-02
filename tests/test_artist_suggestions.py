@@ -1,4 +1,4 @@
-"""Artists to follow on the Monitor page (``downtify.artist_suggestions``
+"""Artists to follow on the Monitor page (``downtify.monitor.artist_suggestions``
 and ``GET /api/monitor/artist-suggestions[/resolve]``)."""
 
 from datetime import datetime, timedelta, timezone
@@ -8,9 +8,18 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api
-from downtify.artist_suggestions import artist_candidates, artist_suggestions
-from downtify.auth import Principal
+from downtify.auth.core import Principal
+from downtify.monitor.artist_suggestions import (
+    artist_candidates,
+    artist_suggestions,
+)
+from downtify.services import access
+from downtify.services import state as app_state
+from downtify.services import watches as watch_service
+from downtify.sources import providers
+from downtify.web import deps
+from downtify.web.routes import library as library_routes
+from downtify.web.routes import monitor as monitor_routes
 
 NOW = datetime(2026, 10, 25, tzinfo=timezone.utc)
 CHANNEL = 'UC' + 'a' * 22
@@ -210,29 +219,35 @@ def request(uid=7, admin=False):
 
 def _stores(monkeypatch, calls, listens, hidden=()):
     monkeypatch.setattr(
-        api,
-        '_require_discover',
+        deps,
+        'require_discover',
         lambda: SimpleNamespace(
             listens=lambda uid: calls.append(('listens', uid)) or listens
         ),
     )
     monkeypatch.setattr(
-        api,
-        '_require_monitor_db',
+        watch_service,
+        'require_monitor_db',
         lambda: SimpleNamespace(
             list_playlists=lambda uid: calls.append(('watches', uid)) or []
         ),
     )
-    monkeypatch.setattr(api, 'library_context', lambda: 'context')
-    monkeypatch.setattr(api, 'allowed_entry_keys', lambda req: {'visible'})
-    monkeypatch.setattr(api, 'admin_hidden_rules', lambda req: None)
+    monkeypatch.setattr(app_state, 'library_context', lambda: 'context')
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda req: {'visible'})
+    monkeypatch.setattr(access, 'admin_hidden_rules', lambda req: None)
+    for module in (
+        library_routes,
+        monitor_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'library_artist_index',
+            lambda ctx, **kw: (
+                calls.append(('library', kw['allowed_keys'])) or []
+            ),
+        )
     monkeypatch.setattr(
-        api,
-        'library_artist_index',
-        lambda ctx, **kw: calls.append(('library', kw['allowed_keys'])) or [],
-    )
-    monkeypatch.setattr(
-        api,
+        access,
         'hidden_rules',
         lambda: SimpleNamespace(artist_hidden=lambda name: name in hidden),
     )
@@ -242,7 +257,9 @@ def _stores(monkeypatch, calls, listens, hidden=()):
 def test_listens_and_watches_are_always_the_users_own(monkeypatch, admin):
     calls = []
     _stores(monkeypatch, calls, [listen('Own', 3)])
-    out = api.monitor_artist_suggestions(request(admin=admin), 0, 0, 20)
+    out = monitor_routes.monitor_artist_suggestions(
+        request(admin=admin), 0, 0, 20
+    )
     assert names(out['listening']) == ['Own']
     assert calls == [
         ('library', {'visible'}),
@@ -261,7 +278,9 @@ def test_artists_hidden_from_users_stay_out_of_their_listens(
         [listen('Hidden', 10), listen('Visible', 3)],
         hidden={'Hidden'},
     )
-    out = api.monitor_artist_suggestions(request(admin=admin), 0, 0, 20)
+    out = monitor_routes.monitor_artist_suggestions(
+        request(admin=admin), 0, 0, 20
+    )
     assert names(out['listening']) == (
         ['Hidden', 'Visible'] if admin else ['Visible']
     )
@@ -269,30 +288,32 @@ def test_artists_hidden_from_users_stay_out_of_their_listens(
 
 def test_no_user_no_suggestions():
     with pytest.raises(HTTPException) as err:
-        api.monitor_artist_suggestions(None, 0, 0, 20)
+        monitor_routes.monitor_artist_suggestions(None, 0, 0, 20)
     assert err.value.status_code == 401
 
 
 def test_resolving_searches_youtube_music_and_adds_no_watch(monkeypatch):
     searched = []
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_artists',
         lambda name, limit: (
             searched.append(name) or [{'name': name, 'artist_id': CHANNEL}]
         ),
     )
     monkeypatch.setattr(
-        api,
-        '_require_monitor_db',
+        watch_service,
+        'require_monitor_db',
         lambda: pytest.fail('resolving must not add a watch'),
     )
-    out = api.resolve_monitor_artist_suggestion(request(), '  Artist ')
+    out = monitor_routes.resolve_monitor_artist_suggestion(
+        request(), '  Artist '
+    )
     assert out['url'].endswith(CHANNEL)
     assert searched == ['Artist']
 
 
 def test_resolving_a_blank_name_is_400():
     with pytest.raises(HTTPException) as err:
-        api.resolve_monitor_artist_suggestion(request(), '   ')
+        monitor_routes.resolve_monitor_artist_suggestion(request(), '   ')
     assert err.value.status_code == 400

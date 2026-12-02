@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import asyncio
 
-from downtify import api
-from downtify.api import DEFAULT_SETTINGS
+from downtify.services import state as app_state
+from downtify.services.settings import DEFAULT_SETTINGS
+from downtify.web.routes import settings as settings_routes
 
 
 class _Request:
@@ -19,11 +20,13 @@ class _Request:
 
 def _save(monkeypatch, payload, before=None):
     monkeypatch.setattr(
-        api.state, 'settings', {**DEFAULT_SETTINGS, **(before or {})}
+        app_state.state, 'settings', {**DEFAULT_SETTINGS, **(before or {})}
     )
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setattr(api.state, 'downloader', None)
-    return asyncio.run(api.update_settings_endpoint(_Request(payload)))
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
+    return asyncio.run(
+        settings_routes.update_settings_endpoint(_Request(payload))
+    )
 
 
 def test_both_sources_are_on_by_default():

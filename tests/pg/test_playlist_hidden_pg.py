@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.playlist_hidden import PlaylistHiddenSongs, hidden_key
+from downtify.playlists.hidden import PlaylistHiddenSongs, hidden_key
 
 
 def test_hide_songs_counts_and_show_again(backend_db) -> None:

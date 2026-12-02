@@ -13,15 +13,9 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, music_video, providers
-from downtify.auth import CLIENT, classify
-from downtify.library_catalog import (
-    AUDIO_EXTENSIONS,
-    VIDEO_EXTENSIONS,
-    LibraryContext,
-)
-from downtify.library_delete import delete_library_file
-from downtify.music_video import (
+from downtify.auth.core import CLIENT, classify
+from downtify.downloads import music_video
+from downtify.downloads.music_video import (
     DEFAULT_NAME,
     OFFICIAL_TYPE,
     MusicVideos,
@@ -31,6 +25,17 @@ from downtify.music_video import (
     pick_video,
     render_name,
 )
+from downtify.library.catalog import (
+    AUDIO_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    LibraryContext,
+)
+from downtify.library.delete import delete_library_file
+from downtify.services import downloads as download_service
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.web.routes import downloads as downloads_routes
 
 SONG = {
     'name': 'Night Drive',
@@ -291,8 +296,8 @@ def library(tmp_path, monkeypatch):
     (music / 'a-video.mp4').write_bytes(b'video')
     store = MusicVideos(tmp_path / 'lib.db')
     ctx = LibraryContext(download_dir=music, slskd_dir=None)
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
-    monkeypatch.setattr(api.state, 'music_videos', store)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
+    monkeypatch.setattr(app_state.state, 'music_videos', store)
     return music, store, ctx
 
 
@@ -303,19 +308,19 @@ def _request() -> Request:
 def test_the_player_finds_a_songs_video(library):
     _music, store, _ctx = library
     with pytest.raises(HTTPException):
-        api.get_music_video(_request(), file='a.mp3')
+        downloads_routes.get_music_video(_request(), file='a.mp3')
     store.set('a.mp3', 'a-video.mp4')
-    found = api.get_music_video(_request(), file='a.mp3')
+    found = downloads_routes.get_music_video(_request(), file='a.mp3')
     assert found['video'] == 'a-video.mp4'
     assert found['url'] == '/api/music-video/file?file=a.mp3'
     # Not a real video: no bars measured, and the answer is kept.
     assert found['crop'] is None
     assert store.crop('a.mp3') == 'full'
-    response = api.stream_music_video(file='a.mp3')
+    response = downloads_routes.stream_music_video(file='a.mp3')
     assert str(response.path).endswith('a-video.mp4')
     # Only a library song's own video, never any path.
     with pytest.raises(HTTPException):
-        api.get_music_video(_request(), file='../etc/passwd')
+        downloads_routes.get_music_video(_request(), file='../etc/passwd')
 
 
 def test_deleting_the_song_deletes_its_video(library):
@@ -336,19 +341,22 @@ def test_scheduling_follows_the_setting(monkeypatch, library):
         lambda: MagicMock(submit=lambda *a: submitted.append(a)),
     )
     monkeypatch.setattr(
-        api.state, 'settings', {'download_music_videos': False}
+        app_state.state, 'settings', {'download_music_videos': False}
     )
-    assert api.schedule_music_video(SONG, 'a.mp3') is False
-    api.state.settings['download_music_videos'] = True
-    assert api.schedule_music_video(SONG, 'a.mp3') is True
-    assert api.schedule_music_video({**SONG, 'replace': {}}, 'a.mp3') is False
+    assert download_service.schedule_music_video(SONG, 'a.mp3') is False
+    app_state.state.settings['download_music_videos'] = True
+    assert download_service.schedule_music_video(SONG, 'a.mp3') is True
+    assert (
+        download_service.schedule_music_video({**SONG, 'replace': {}}, 'a.mp3')
+        is False
+    )
     assert len(submitted) == 1
 
 
 def test_off_by_default():
-    assert api.DEFAULT_SETTINGS['download_music_videos'] is False
-    assert api.DEFAULT_SETTINGS['music_video_name'] == DEFAULT_NAME
-    assert api.DEFAULT_SETTINGS['music_video_format'] == 'mp4'
+    assert app_settings.DEFAULT_SETTINGS['download_music_videos'] is False
+    assert app_settings.DEFAULT_SETTINGS['music_video_name'] == DEFAULT_NAME
+    assert app_settings.DEFAULT_SETTINGS['music_video_format'] == 'mp4'
 
 
 def test_music_video_routes_are_for_clients():

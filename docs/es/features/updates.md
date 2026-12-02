@@ -20,7 +20,7 @@ La primera vez que se abre la app web después de actualizar Downtify, un diálo
 
 ## Cómo funciona
 
-- Una tarea en segundo plano del backend (`downtify/update_check.py`) obtiene la última versión de la API de GitHub una vez nada más arrancar y luego cada hora. Es de tipo «lanzar y olvidar»: nada en la interfaz espera por ella.
+- Una tarea en segundo plano del backend (`downtify/core/update_check.py`) obtiene la última versión de la API de GitHub una vez nada más arrancar y luego cada hora. Es de tipo «lanzar y olvidar»: nada en la interfaz espera por ella.
 - La interfaz web lee el resultado en caché de `GET /api/check_update` (consulta la [Referencia de la API](../api-reference.md)) una vez por hora y muestra el aviso cuando encuentra una versión más reciente.
 - Las versiones se comparan numéricamente (`2.10.0` < `2.9.0` es falso, a diferencia de una comparación simple de cadenas), y se ignora un prefijo `v` opcional en la etiqueta de la release.
 

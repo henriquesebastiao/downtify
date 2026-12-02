@@ -1,4 +1,4 @@
-"""Watches whose playlist or artist can't be read (downtify/watch_reads.py)."""
+"""Watches whose playlist or artist can't be read (downtify/monitor/watch_reads.py)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,10 @@ import asyncio
 import json
 from types import SimpleNamespace
 
-from downtify import monitor, notifications, watch_reads
-from downtify.watch_reads import ALERT_AFTER, WatchReads
+from downtify.integrations import notifications
+from downtify.monitor import core as monitor
+from downtify.monitor import watch_reads
+from downtify.monitor.watch_reads import ALERT_AFTER, WatchReads
 
 
 def _reads(tmp_path=None):

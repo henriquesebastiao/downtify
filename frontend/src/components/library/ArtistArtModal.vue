@@ -401,11 +401,11 @@ const removeLabel = computed(() =>
 
 async function findSpotifyCandidate() {
   // Tries a handful of the artist's own tracks first - the first one
-  // that came from Spotify (see downtify.track_index) resolves the
+  // that came from Spotify (see downtify.library.track_index) resolves the
   // artist's photo or banner directly, with no namesake risk. When none
   // did (the tracks came from YouTube, say), one last request searches
   // Spotify by the artist's exact name. Photo and banner are genuinely
-  // different Spotify images (see downtify.spotify), so the active tab
+  // different Spotify images (see downtify.metadata.spotify), so the active tab
   // has to be passed through - many artists have no banner set at all,
   // in which case no Spotify candidate is offered for one.
   for (const file of props.trackFiles.slice(0, 5)) {

@@ -1,5 +1,5 @@
 // Playback volume normalization: the server's loudness measurement of a
-// library track (downtify/loudness.py) becomes one constant gain, applied
+// library track (downtify/tagging/loudness.py) becomes one constant gain, applied
 // by the equalizer's output node. Audio files are never changed.
 import { ref, watch } from 'vue'
 import API from '/src/model/api'

@@ -1,4 +1,4 @@
-"""The low-bitrate report (downtify/low_bitrate.py and its routes): which
+"""The low-bitrate report (downtify/upgrade/low_bitrate.py and its routes): which
 files are listed, which Soulseek copies are offered and in what order,
 and how a chosen copy is placed - beside the old file, with its tags,
 never over it - before the old file is merged into it and trashed.
@@ -19,9 +19,12 @@ import pytest
 from mutagen.easyid3 import EasyID3
 from mutagen.id3 import APIC, ID3
 
-from downtify import low_bitrate as lb
-from downtify import low_bitrate_routes as routes
-from downtify.library_metadata import read_audio_metadata
+from downtify.library.metadata import read_audio_metadata
+from downtify.services import playlist_sync
+from downtify.services import state as app_state
+from downtify.upgrade import low_bitrate as lb
+from downtify.web.routes import low_bitrate as routes
+from downtify.web.routes import playlists as playlists_routes
 
 FFMPEG = shutil.which('ffmpeg')
 needs_ffmpeg = pytest.mark.skipif(FFMPEG is None, reason='needs ffmpeg')
@@ -360,7 +363,7 @@ def state(monkeypatch):
         library_trash=object(),
         metadata_cache=None,
     )
-    monkeypatch.setattr(routes.api, 'state', fake)
+    monkeypatch.setattr(app_state, 'state', fake)
     monkeypatch.setattr(
         routes,
         '_entries',
@@ -409,7 +412,7 @@ def test_a_refused_merge_takes_the_new_copy_back_out(
     new = tmp_path / 'b (HQ).mp3'
     new.write_bytes(b'new')
     ctx = SimpleNamespace(download_dir=tmp_path, slskd_dir=None, extra_dirs=[])
-    monkeypatch.setattr(routes.api, 'library_context', lambda: ctx)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
     monkeypatch.setattr(routes, 'merge_library_listing_file', lambda *a: None)
     monkeypatch.setattr(routes, '_trash_preview', lambda *a: 'batch')
     monkeypatch.setattr(routes.doctor_routes, '_merge_stores', lambda c: None)
@@ -444,7 +447,7 @@ def test_publishing_merges_the_old_file_into_the_new_one_then_trashes_it(
     async def nothing(*_a, **_k):
         calls.append(('announce',))
 
-    monkeypatch.setattr(routes.api, 'library_context', lambda: ctx)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
     monkeypatch.setattr(
         routes,
         'merge_library_listing_file',
@@ -472,9 +475,11 @@ def test_publishing_merges_the_old_file_into_the_new_one_then_trashes_it(
     )
     monkeypatch.setattr(routes, 'leftover_references', lambda p, s: [])
     monkeypatch.setattr(
-        routes.api, '_schedule_playlist_refresh_after_delete', nothing
+        playlist_sync, 'schedule_playlist_refresh_after_delete', nothing
     )
-    monkeypatch.setattr(routes.api, 'announce_playlists_changed', nothing)
+    monkeypatch.setattr(
+        playlists_routes, 'announce_playlists_changed', nothing
+    )
 
     result = asyncio.run(routes._publish('b.mp3', new, tmp_path / 'dl', 7))
 

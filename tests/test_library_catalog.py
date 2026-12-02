@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TPE2
 
-from downtify import library_catalog
-from downtify.library_catalog import (
+from downtify.library import catalog as library_catalog
+from downtify.library.catalog import (
     LibraryContext,
     filter_library_entries,
     library_album_index,
@@ -20,9 +20,9 @@ from downtify.library_catalog import (
     resolve_library_image,
     song_key,
 )
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_paths import library_stored_path
-from downtify.library_paths_cache import (
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.paths import library_stored_path
+from downtify.library.paths_cache import (
     bind_listing_store,
     drop_listing_memory_caches,
     invalidate_library_paths_cache,
@@ -147,7 +147,7 @@ def test_list_library_entries_does_not_re_resolve_each_file(
         return real(stored, library_ctx)
 
     monkeypatch.setattr(
-        'downtify.library_catalog.resolve_library_file', counting
+        'downtify.library.catalog.resolve_library_file', counting
     )
     entries = list_library_entries(ctx)
     assert [item['file'] for item in entries] == ['Song.mp3']
@@ -167,7 +167,7 @@ def test_list_library_entries_reuses_in_memory_rows(tmp_path, monkeypatch):
         raise AssertionError('disk scan should be cached')
 
     monkeypatch.setattr(
-        'downtify.library_catalog._scan_library_path_pairs', boom
+        'downtify.library.catalog._scan_library_path_pairs', boom
     )
     second = list_library_entries(ctx)
     assert [item['file'] for item in second] == ['Song.mp3']
@@ -277,7 +277,7 @@ def test_list_library_entries_survives_restart_via_sqlite(
             raise AssertionError('disk scan should use the sqlite snapshot')
 
         monkeypatch.setattr(
-            'downtify.library_catalog._scan_library_path_pairs', boom
+            'downtify.library.catalog._scan_library_path_pairs', boom
         )
         second = list_library_entries(ctx)
         assert [item['file'] for item in second] == ['Song.mp3']

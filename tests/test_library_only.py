@@ -9,7 +9,14 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from downtify import api, library_only, monitor
+from downtify.library import library_only
+from downtify.monitor import core as monitor
+from downtify.services import access
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.web import routers
+from downtify.web.routes import settings as settings_routes
 
 
 def entry(
@@ -27,20 +34,23 @@ def entry(
 @pytest.fixture
 def local_client(monkeypatch):
     monkeypatch.setattr(
-        api.state, 'settings', {**api.DEFAULT_SETTINGS, 'library_only': True}
+        app_state.state,
+        'settings',
+        {**app_settings.DEFAULT_SETTINGS, 'library_only': True},
     )
     monkeypatch.setattr(
-        api,
+        access,
         'entries_for_request',
         lambda request: [
             entry('local.mp3', 'Human Behaviour'),
             entry('other.mp3', 'Venus'),
         ],
     )
-    monkeypatch.setattr(api, 'playlists_for_request', lambda request: [])
-    monkeypatch.setattr(api.state, 'discover', None)
+    monkeypatch.setattr(access, 'playlists_for_request', lambda request: [])
+    monkeypatch.setattr(app_state.state, 'discover', None)
     app = FastAPI()
-    app.include_router(api.router)
+    for api_router in routers.API_ROUTERS:
+        app.include_router(api_router)
     return TestClient(app)
 
 
@@ -85,9 +95,9 @@ def test_search_uses_only_visible_server_entries(local_client, monkeypatch):
     def no_provider(*args, **kwargs):
         pytest.fail('External provider called')
 
-    monkeypatch.setattr(api.providers, 'search_songs', no_provider)
-    monkeypatch.setattr(api.providers, 'search_artists', no_provider)
-    monkeypatch.setattr(api.providers, 'search_albums', no_provider)
+    monkeypatch.setattr(providers, 'search_songs', no_provider)
+    monkeypatch.setattr(providers, 'search_artists', no_provider)
+    monkeypatch.setattr(providers, 'search_albums', no_provider)
     rows = local_client.get('/api/songs/search?query=bjork+human').json()
     assert len(rows) == 1
     assert rows[0]['file'] == 'local.mp3'
@@ -101,7 +111,7 @@ def test_similar_never_uses_radio_and_excludes_seed(local_client, monkeypatch):
     def no_radio(*args, **kwargs):
         pytest.fail('External radio called')
 
-    monkeypatch.setattr(api.providers, 'youtube_similar_tracks', no_radio)
+    monkeypatch.setattr(providers, 'youtube_similar_tracks', no_radio)
     response = local_client.get(
         '/api/similar/tracks',
         params={'artist': 'Björk', 'track': 'Human Behaviour'},
@@ -147,24 +157,26 @@ def test_common_album_names_do_not_link_unrelated_artists():
 
 def test_background_admission_and_cancellation_release_policy(monkeypatch):
     monkeypatch.setattr(
-        api.state, 'settings', {**api.DEFAULT_SETTINGS, 'library_only': False}
+        app_state.state,
+        'settings',
+        {**app_settings.DEFAULT_SETTINGS, 'library_only': False},
     )
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'upgrade_runner', None)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', None)
 
     async def run():
         async def pending():
             await asyncio.Event().wait()
 
-        task = api.spawn_task(pending(), name='stream-prefetch-test')
+        task = app_state.spawn_task(pending(), name='stream-prefetch-test')
         with pytest.raises(HTTPException):
-            api._set_library_only(True)
+            settings_routes._set_library_only(True)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
         await asyncio.sleep(0)
-        api._set_library_only(True)
-        assert api.state.settings['library_only'] is True
+        settings_routes._set_library_only(True)
+        assert app_state.state.settings['library_only'] is True
 
     asyncio.run(run())
 
@@ -197,11 +209,11 @@ def test_policy_rejects_non_boolean_without_changes(bad):
 def test_old_settings_default_off_and_persistence(tmp_path):
     path = tmp_path / 'settings.json'
     path.write_text('{}')
-    assert api._load_settings(path)['library_only'] is False
+    assert app_settings.load_settings(path)['library_only'] is False
     path.write_text(json.dumps({'library_only': True}))
-    assert api._load_settings(path)['library_only'] is True
+    assert app_settings.load_settings(path)['library_only'] is True
     path.write_text(json.dumps({'library_only': 'true'}))
-    assert api._load_settings(path)['library_only'] is False
+    assert app_settings.load_settings(path)['library_only'] is False
 
 
 def test_automatic_watch_is_preserved_without_checking(monkeypatch):
@@ -287,9 +299,9 @@ def test_playlist_cards_preserve_real_identity_and_display_name():
 
 
 def test_disabled_mode_retains_provider_search(local_client, monkeypatch):
-    monkeypatch.setitem(api.state.settings, 'library_only', False)
+    monkeypatch.setitem(app_state.state.settings, 'library_only', False)
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'search_songs',
         lambda *args, **kwargs: [{'name': 'online'}],
     )

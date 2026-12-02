@@ -1,8 +1,8 @@
-"""Tests for ``downtify.library_paths``."""
+"""Tests for ``downtify.library.paths``."""
 
 from __future__ import annotations
 
-from downtify import library_paths as lp
+from downtify.library import paths as lp
 
 
 def test_locate_library_file_external_slskd_mount(tmp_path, monkeypatch):

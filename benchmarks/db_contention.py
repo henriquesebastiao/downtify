@@ -27,16 +27,16 @@ sys.path.insert(0, str(REPO_ROOT))
 import psycopg  # noqa: E402
 from psycopg import sql  # noqa: E402
 
-from downtify.activity import ActivityLog  # noqa: E402
-from downtify.db.core import Database  # noqa: E402
-from downtify.db.errors import SerializationRetry  # noqa: E402
-from downtify.db.migrations.runner import run_migrations  # noqa: E402
-from downtify.download_log import DownloadLog  # noqa: E402
-from downtify.download_policy import DownloadPolicy  # noqa: E402
-from downtify.file_providers import FileProviders  # noqa: E402
-from downtify.library_sync import LibrarySync  # noqa: E402
-from downtify.sqlite_utils import connect_sqlite  # noqa: E402
-from downtify.track_owners import TrackOwners  # noqa: E402
+from downtify.auth.activity import ActivityLog  # noqa: E402
+from downtify.core.db.core import Database  # noqa: E402
+from downtify.core.db.errors import SerializationRetry  # noqa: E402
+from downtify.core.db.migrations.runner import run_migrations  # noqa: E402
+from downtify.core.db.sqlite_utils import connect_sqlite  # noqa: E402
+from downtify.downloads.file_providers import FileProviders  # noqa: E402
+from downtify.downloads.log import DownloadLog  # noqa: E402
+from downtify.downloads.policy import DownloadPolicy  # noqa: E402
+from downtify.library.sync import LibrarySync  # noqa: E402
+from downtify.library.track_owners import TrackOwners  # noqa: E402
 
 LOCKED_MARKER = 'database is locked'
 OpFn = Callable[..., Any]

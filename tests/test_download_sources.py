@@ -1,5 +1,5 @@
 """Each file's upload, uploads rejected per song, and files swapped on
-disk outside Downtify (downtify/download_sources.py; issue #582)."""
+disk outside Downtify (downtify/downloads/download_sources.py; issue #582)."""
 
 from __future__ import annotations
 
@@ -9,22 +9,24 @@ from typing import Any
 
 import pytest
 
-from downtify import api, providers
-from downtify import downloader as downloader_mod
-from downtify.download_sources import (
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.download_sources import (
     DownloadSources,
     audio_signature,
     same_audio,
     track_keys,
 )
-from downtify.downloader import Downloader, embed_metadata
-from downtify.hand_replaced import HandReplacedFiles
-from downtify.library_upgrade import (
+from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.upgrade.hand_replaced import HandReplacedFiles
+from downtify.upgrade.runner import (
     JOB_SKIPPED,
     LibraryUpgradeRunner,
     UpgradeDeps,
     UpgradeOptions,
 )
+from downtify.web.routes import library_tools as library_tools_routes
 from tests.test_hand_replaced import SONG, _audio
 
 _needs_ffmpeg = pytest.mark.skipif(
@@ -330,12 +332,14 @@ def test_replace_audio_rejects_the_upload_it_replaced(tmp_path, monkeypatch):
             return SPOTIFY_ID
 
     store = DownloadSources(tmp_path / 'library.db')
-    monkeypatch.setattr(api.state, 'download_sources', store)
-    monkeypatch.setattr(api.state, 'track_index', _Index())
+    monkeypatch.setattr(app_state.state, 'download_sources', store)
+    monkeypatch.setattr(app_state.state, 'track_index', _Index())
     store.record(NAME, None, 'parodyVid01', [])
     entry = {'title': 'One Dance', 'artist': 'Drake;WizKid;Kyla'}
 
-    api._remember_replacement(NAME, tmp_path / NAME, entry, 'rightVid001')
+    library_tools_routes._remember_replacement(
+        NAME, tmp_path / NAME, entry, 'rightVid001'
+    )
 
     assert store.rejected_for(ONE_DANCE) == {'parodyVid01'}
     row = store.get(NAME)
@@ -344,10 +348,14 @@ def test_replace_audio_rejects_the_upload_it_replaced(tmp_path, monkeypatch):
 
     # Picking the parody again by hand takes its rejection back, and
     # rejects the one it replaces.
-    api._remember_replacement(NAME, tmp_path / NAME, entry, 'parodyVid01')
+    library_tools_routes._remember_replacement(
+        NAME, tmp_path / NAME, entry, 'parodyVid01'
+    )
     assert store.rejected_for(ONE_DANCE) == {'rightVid001'}
 
     # An uploaded file: the last upload is rejected, nothing recorded.
-    api._remember_replacement(NAME, tmp_path / NAME, entry, '')
+    library_tools_routes._remember_replacement(
+        NAME, tmp_path / NAME, entry, ''
+    )
     assert store.rejected_for(ONE_DANCE) == {'rightVid001', 'parodyVid01'}
     assert not store.get(NAME)['source']

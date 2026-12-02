@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from downtify.db.core import Database
-from downtify.library_trash import LibraryTrash, TrashRoot
+from downtify.core.db.core import Database
+from downtify.library.trash import LibraryTrash, TrashRoot
 from tests.db.helpers import execute
 
 
@@ -63,7 +63,7 @@ class WorkerTest(unittest.TestCase):
             [
                 sys.executable,
                 '-m',
-                'downtify.trash_worker',
+                'downtify.library.trash_worker',
                 '--config',
                 str(self.config),
                 '--database',

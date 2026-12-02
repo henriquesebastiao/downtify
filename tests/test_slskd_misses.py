@@ -7,10 +7,13 @@ from typing import Any
 
 import pytest
 
-from downtify import api, downloader, slskd_provider
-from downtify.download_log import OUTCOME_COMPLETED, OUTCOME_FAILED
-from downtify.monitor import KIND_ARTIST, PlaylistMonitorDB
-from downtify.slskd_misses import SlskdMisses
+from downtify.downloads import downloader
+from downtify.downloads.log import OUTCOME_COMPLETED, OUTCOME_FAILED
+from downtify.monitor.core import KIND_ARTIST, PlaylistMonitorDB
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.sources import slskd as slskd_provider
+from downtify.sources.slskd_misses import SlskdMisses
 
 SONG = {'name': 'Light', 'artists': ['Tom Jung'], 'duration': 200}
 SETTINGS = {'enabled': True, 'base_url': 'https://slskd.example'}
@@ -144,8 +147,8 @@ def test_the_downloader_reports_the_reason_with_the_outcome():
 @pytest.fixture
 def store(monkeypatch, tmp_path):
     misses = SlskdMisses(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'slskd_misses', misses)
-    monkeypatch.setattr(api.state, 'download_log', None)
+    monkeypatch.setattr(app_state.state, 'slskd_misses', misses)
+    monkeypatch.setattr(app_state.state, 'download_log', None)
     return misses
 
 
@@ -158,12 +161,16 @@ def _song(provider='', reason='no_match'):
 
 
 def test_only_downloads_slskd_didnt_serve_are_counted(store):
-    api.record_download_outcome(_song('youtube-music'), OUTCOME_COMPLETED)
-    api.record_download_outcome(
+    download_service.record_download_outcome(
+        _song('youtube-music'), OUTCOME_COMPLETED
+    )
+    download_service.record_download_outcome(
         _song('youtube', 'no_results'), OUTCOME_COMPLETED
     )
-    api.record_download_outcome(_song('', 'no_results'), OUTCOME_FAILED)
-    api.record_download_outcome(
+    download_service.record_download_outcome(
+        _song('', 'no_results'), OUTCOME_FAILED
+    )
+    download_service.record_download_outcome(
         {**SONG, 'download_provider': 'youtube'}, OUTCOME_COMPLETED
     )
 
@@ -184,7 +191,9 @@ def test_only_downloads_slskd_didnt_serve_are_counted(store):
 
 
 def test_reset_starts_the_count_over(store):
-    api.record_download_outcome(_song('youtube'), OUTCOME_COMPLETED)
+    download_service.record_download_outcome(
+        _song('youtube'), OUTCOME_COMPLETED
+    )
     assert store.reset() == 1
     assert store.summary()['total'] == 0
 

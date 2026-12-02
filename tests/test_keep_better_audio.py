@@ -1,6 +1,6 @@
 """Only replace with equal or better audio (``overwrite_keep_better``):
 a song downloaded again only replaces the file of the same name when its
-audio is at least as good (downtify/audio_quality.py and the staging in
+audio is at least as good (downtify/upgrade/audio_quality.py and the staging in
 ``Downloader._fetch_unless_worse`` / ``_finalize_local_source``)."""
 
 from __future__ import annotations
@@ -22,9 +22,14 @@ from mutagen.flac import Picture
 from mutagen.id3 import ID3
 from mutagen.oggopus import OggOpus
 
-from downtify import api, audio_quality, aurral
-from downtify import downloader as downloader_mod
-from downtify.audio_quality import (
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import Downloader
+from downtify.integrations import aurral
+from downtify.library.catalog import UPGRADE_STAGING_MARKER
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.upgrade import audio_quality
+from downtify.upgrade.audio_quality import (
     EQUAL_SHARE,
     AudioQuality,
     at_least_as_good,
@@ -32,8 +37,7 @@ from downtify.audio_quality import (
     probe_quality,
     quality_from_probe,
 )
-from downtify.downloader import Downloader
-from downtify.library_catalog import UPGRADE_STAGING_MARKER
+from downtify.web.routes import settings as settings_routes
 
 _needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None or shutil.which('ffprobe') is None,
@@ -543,18 +547,22 @@ class _JsonRequest:
 
 
 def _save(monkeypatch, payload, loader):
-    monkeypatch.setattr(api.state, 'settings', dict(api.DEFAULT_SETTINGS))
-    monkeypatch.setattr(api.state, 'settings_path', None)
-    monkeypatch.setattr(api.state, 'downloader', loader)
+    monkeypatch.setattr(
+        app_state.state, 'settings', dict(app_settings.DEFAULT_SETTINGS)
+    )
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setattr(app_state.state, 'downloader', loader)
     return asyncio.run(
-        api.update_settings_endpoint(_JsonRequest(payload), client_id='')
+        settings_routes.update_settings_endpoint(
+            _JsonRequest(payload), client_id=''
+        )
     )
 
 
 def test_the_setting_is_off_by_default_and_saved_as_a_bool(
     tmp_path, monkeypatch
 ):
-    assert api.DEFAULT_SETTINGS['overwrite_keep_better'] is False
+    assert app_settings.DEFAULT_SETTINGS['overwrite_keep_better'] is False
     fake = Downloader.__new__(Downloader)
     assert getattr(fake, 'overwrite_keep_better', False) is False
 

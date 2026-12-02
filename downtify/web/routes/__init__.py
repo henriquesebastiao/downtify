@@ -1,0 +1,63 @@
+"""FastAPI router exposed by Downtify.
+
+The endpoints intentionally mirror the surface that the previous
+``spotdl``-powered backend exposed so the existing Vue frontend keeps
+working without changes.
+
+The library is shared: every account browses every downloaded track,
+album and artist - minus what an admin hid from users (see
+:mod:`downtify.library.visibility`, ``GET|POST /api/library/visibility``
+and ``docs/features/users.md``). Likes, playlists, batches and queue
+jobs stay per-user (a ``user`` sees their own; an ``admin`` sees
+everything), and who downloaded a file (:mod:`downtify.library.track_owners`)
+decides who may delete it. Playing, streaming, searching and asking for
+downloads are shared, and files are never stored twice.
+
+Endpoints served by the other routers of this package:
+
+* ``GET  /api/server/info`` (public: server id, name, version,
+  ``api_version``, ``require_sign_in`` (always true), capabilities) and
+  ``PATCH /api/server`` (``{name}``) - see ``downtify/web/routes/auth.py``
+* ``GET  /api/auth/status``, ``POST /api/auth/login`` (``{username,
+  password}``), ``POST /api/auth/logout`` (signing in), ``GET|PATCH|DELETE
+  /api/auth/devices[/{id}]`` (your paired apps; everyone's for an admin),
+  ``POST /api/auth/revoke-all`` (everyone signed out), ``POST
+  /api/auth/pairing``, ``GET|DELETE /api/auth/pairing/{id}``, ``POST
+  /api/auth/pair`` (pairing an app), ``POST /api/auth/token`` (an app
+  signs in: ``{username, password, device_name, platform}``) and ``POST
+  /api/auth/ws-ticket`` - see ``downtify/auth/core.py`` for who may call what
+* ``GET|PATCH /api/me``, ``PUT /api/me/password``, ``GET|PUT
+  /api/me/preferences``, ``POST /api/me/sign-out-everywhere`` (your
+  account), ``GET|POST /api/users``, ``PATCH|DELETE /api/users/{id}``
+  (admins), ``GET /api/activity``, ``GET /api/activity/now`` (admins) and
+  ``POST /api/activity/playback`` (players report what they play) - see
+  ``downtify/web/routes/accounts.py``
+* ``GET  /api/me/storage`` (your storage quota: ``{used, limit,
+  remaining, unlimited, exceeded, source, own}``), ``GET
+  /api/users/storage``, ``PUT /api/users/storage/default``, ``PUT
+  /api/users/{id}/storage`` (``{quota_bytes}``: bytes, ``-1`` unlimited,
+  ``null`` the default) and ``POST /api/users/{id}/storage/reset``
+  (admins) - see ``downtify/web/routes/storage_quota.py``. A download asked
+  for, or starting, while its account is out of space is refused with
+  ``507`` and a message giving the space used and left
+* ``GET  /api/stats`` (the signed-in account's own listening and
+  download stats - ``?days=`` 7, 30, 90, 365 or 0 for all time,
+  ``?tz=`` its UTC offset in minutes: ``{days, from, to, unit,
+  tracked_since, listening, downloads, series}`` - top artists, albums,
+  songs and genres from its play history, what it downloaded, and both
+  per day, week or month), ``POST /api/stats/listens`` (a streamed song
+  that isn't in the library played long enough - body ``{artist, title,
+  album, duration, genre, played_at, play_id}``; play history only,
+  Discover isn't told) and ``DELETE /api/stats/listens`` (clear the
+  account's play history; Discover's listens stay) - see
+  ``downtify/web/routes/stats.py``
+* ``/api/v1/...``: the apps' API, by track id - ``GET /api/v1/library``
+  (``?since=`` change feed), ``GET /api/v1/tracks/{id}`` (and
+  ``/stream``, ``/cover``, ``/lyrics``), ``GET|POST|DELETE
+  /api/v1/playlists`` (``/rename``, ``/tracks``, ``/order``),
+  ``POST|DELETE /api/v1/playlists/follow``, ``POST /api/v1/playlists/seen``,
+  ``GET|POST /api/v1/playlists/hidden``,
+  ``GET /api/v1/usernames``, ``GET|PUT /api/v1/likes`` and
+  ``POST /api/v1/sign`` - see
+  ``downtify/web/routes/mobile.py`` and ``docs/mobile-client-contract.md``
+"""

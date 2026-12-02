@@ -39,51 +39,51 @@ from psycopg import sql
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from downtify.activity import ActivityLog  # noqa: E402
-from downtify.auth import AuthStore  # noqa: E402
-from downtify.compilation import CompilationMarks  # noqa: E402
-from downtify.db.core import Database  # noqa: E402
-from downtify.db.migrate_sqlite import (  # noqa: E402
+from downtify.auth.activity import ActivityLog  # noqa: E402
+from downtify.auth.core import AuthStore  # noqa: E402
+from downtify.auth.traffic import TrafficCounters  # noqa: E402
+from downtify.core.db.core import Database  # noqa: E402
+from downtify.core.db.migrate_sqlite import (  # noqa: E402
     Report,
     format_report,
     migrate,
 )
-from downtify.deemix_upgrade_store import AudioReplacementStore  # noqa: E402
-from downtify.discover import DiscoverStore  # noqa: E402
-from downtify.doctor_audio import AudioHashCache  # noqa: E402
-from downtify.download_log import DownloadLog  # noqa: E402
-from downtify.download_queue import PendingDownloads  # noqa: E402
-from downtify.duplicate_merge import KeptApart  # noqa: E402
-from downtify.external_playlists import ExternalPlaylistImports  # noqa: E402
-from downtify.file_providers import FileProviders  # noqa: E402
-from downtify.library_listing_store import LibraryListingStore  # noqa: E402
-from downtify.library_metadata_cache import (  # noqa: E402
+from downtify.discovery.discover import DiscoverStore  # noqa: E402
+from downtify.doctor.audio import AudioHashCache  # noqa: E402
+from downtify.doctor.duplicate_merge import KeptApart  # noqa: E402
+from downtify.downloads.file_providers import FileProviders  # noqa: E402
+from downtify.downloads.log import DownloadLog  # noqa: E402
+from downtify.downloads.queue import PendingDownloads  # noqa: E402
+from downtify.integrations.navidrome_index import NavidromeIndex  # noqa: E402
+from downtify.library.listing_store import LibraryListingStore  # noqa: E402
+from downtify.library.metadata_cache import (  # noqa: E402
     LibraryMetadataCache,
 )
-from downtify.library_sync import LibrarySync  # noqa: E402
-from downtify.library_trash import LibraryTrash, TrashRoot  # noqa: E402
-from downtify.library_upgrade_db import LibraryUpgradeDB  # noqa: E402
-from downtify.library_usage import UsageSnapshots  # noqa: E402
-from downtify.library_visibility import LibraryVisibility  # noqa: E402
-from downtify.likes import LikedTracks  # noqa: E402
-from downtify.loudness import LoudnessAnalyzer  # noqa: E402
-from downtify.lyrics_cache import LyricsLookupCache  # noqa: E402
-from downtify.monitor import PlaylistMonitorDB  # noqa: E402
-from downtify.navidrome_index import NavidromeIndex  # noqa: E402
-from downtify.playlist_batches import PlaylistBatchStore  # noqa: E402
-from downtify.playlist_catalog import (  # noqa: E402
+from downtify.library.sync import LibrarySync  # noqa: E402
+from downtify.library.track_index import TrackIndex  # noqa: E402
+from downtify.library.track_owners import TrackOwners  # noqa: E402
+from downtify.library.trash import LibraryTrash, TrashRoot  # noqa: E402
+from downtify.library.usage import UsageSnapshots  # noqa: E402
+from downtify.library.visibility import LibraryVisibility  # noqa: E402
+from downtify.monitor.core import PlaylistMonitorDB  # noqa: E402
+from downtify.player.podcasts import PodcastStore  # noqa: E402
+from downtify.playlists.batches import PlaylistBatchStore  # noqa: E402
+from downtify.playlists.catalog import (  # noqa: E402
     ManualPlaylistOwners,
     PlaylistCatalog,
 )
-from downtify.playlist_hidden import PlaylistHiddenSongs  # noqa: E402
-from downtify.playlist_shares import PlaylistShares  # noqa: E402
-from downtify.playlist_spotify_cache import (  # noqa: E402
+from downtify.playlists.external import ExternalPlaylistImports  # noqa: E402
+from downtify.playlists.hidden import PlaylistHiddenSongs  # noqa: E402
+from downtify.playlists.likes import LikedTracks  # noqa: E402
+from downtify.playlists.shares import PlaylistShares  # noqa: E402
+from downtify.playlists.spotify_cache import (  # noqa: E402
     PlaylistSpotifyCache,
 )
-from downtify.podcasts import PodcastStore  # noqa: E402
-from downtify.track_index import TrackIndex  # noqa: E402
-from downtify.track_owners import TrackOwners  # noqa: E402
-from downtify.traffic import TrafficCounters  # noqa: E402
+from downtify.tagging.compilation import CompilationMarks  # noqa: E402
+from downtify.tagging.loudness import LoudnessAnalyzer  # noqa: E402
+from downtify.tagging.lyrics_cache import LyricsLookupCache  # noqa: E402
+from downtify.upgrade.deemix_store import AudioReplacementStore  # noqa: E402
+from downtify.upgrade.store import LibraryUpgradeDB  # noqa: E402
 
 LIBRARY_FILE = 'downtify_library.db'
 ACTIVITY_FILE = 'downtify_activity.db'

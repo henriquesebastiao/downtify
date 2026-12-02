@@ -6,10 +6,10 @@ import json
 import threading
 from datetime import datetime, timedelta, timezone
 
-from downtify.db.config import Dialect
-from downtify.db.migrations.schema.library_b import DDL
-from downtify.library_cache_keys import file_content_key_from_name_and_size
-from downtify.library_sync import TOMBSTONE_DAYS, LibrarySync
+from downtify.core.db.config import Dialect
+from downtify.core.db.migrations.schema.library_b import DDL
+from downtify.library.cache_keys import file_content_key_from_name_and_size
+from downtify.library.sync import TOMBSTONE_DAYS, LibrarySync
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 

@@ -12,12 +12,18 @@ import json
 from typing import Any
 
 import pytest
+from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, artist_catalogue, monitor, wanted_routes
-from downtify.auth import Principal
-from downtify.library_songs import LibrarySongs
-from downtify.monitor import KIND_PLAYLIST, PlaylistMonitorDB
+from downtify.auth.core import Principal
+from downtify.library.songs import LibrarySongs
+from downtify.monitor import artist_catalogue
+from downtify.monitor import core as monitor
+from downtify.monitor.core import KIND_PLAYLIST, PlaylistMonitorDB
+from downtify.services import batches as batch_jobs
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import wanted as wanted_routes
 
 
 def _row(state: str, *, wanted: bool = True, name: str = 'R') -> dict:
@@ -67,14 +73,14 @@ def _add_release(db, watch, row: dict, titles=()):
 @pytest.fixture
 def db(monkeypatch, tmp_path):
     store = PlaylistMonitorDB(tmp_path / 'monitor.db')
-    monkeypatch.setattr(api.state, 'monitor_db', store)
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', store)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
     return store
 
 
 def _library(monkeypatch, *rows):
     monkeypatch.setattr(
-        api, '_library_songs', lambda: LibrarySongs(list(rows))
+        batch_jobs, 'library_songs', lambda: LibrarySongs(list(rows))
     )
 
 
@@ -220,7 +226,7 @@ def test_an_artist_with_only_a_counted_unread_release_is_listed(
 
 
 def test_wanted_view_without_a_library_index(db, monkeypatch):
-    monkeypatch.setattr(api, '_library_songs', lambda: None)
+    monkeypatch.setattr(batch_jobs, 'library_songs', lambda: None)
     watch = _artist(db, 'Drake')
     _add_release(db, watch, _release('a1', 'LP'), ['One', 'Two'])
 
@@ -284,7 +290,7 @@ def test_library_index_is_built_once(db, monkeypatch):
         built.append(1)
         return LibrarySongs([])
 
-    monkeypatch.setattr(api, '_library_songs', songs)
+    monkeypatch.setattr(batch_jobs, 'library_songs', songs)
     watches = [_artist(db, n) for n in ('A', 'B', 'C')]
     for watch in watches:
         _add_release(db, watch, _release('r1', 'LP'), ['One', 'Two'])
@@ -313,8 +319,8 @@ def test_the_route_returns_the_view_and_no_job(db, monkeypatch):
 @pytest.fixture(autouse=True)
 def _fresh_job(monkeypatch):
     monkeypatch.setattr(wanted_routes, '_job', {})
-    monkeypatch.setattr(api, '_inventories', {})
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(monitor_routes, 'inventories', {})
+    monkeypatch.setattr(app_state.state, 'settings', {})
 
     # Never the real network: a test that lets the job run patches its own.
     def no_network(*_args, **_kwargs):
@@ -343,7 +349,7 @@ class _Spawned:
 
     def __init__(self, monkeypatch):
         self.tasks: list[asyncio.Task] = []
-        monkeypatch.setattr(wanted_routes.api, 'spawn_task', self.spawn)
+        monkeypatch.setattr(app_state, 'spawn_task', self.spawn)
 
     def spawn(self, coro, *, name=None):
         task = asyncio.get_running_loop().create_task(coro, name=name)
@@ -381,7 +387,7 @@ def test_check_all_runs_unchecked_artists_one_by_one(db, monkeypatch):
         assert not busy['now']
         busy['now'] = True
         calls.append(watch.name)
-        assert api._inventories[watch.id]['running'] is True
+        assert monitor_routes.inventories[watch.id]['running'] is True
         assert wanted_routes._job['current'] == watch.name
         busy['now'] = False
         return {'checked': 1, 'failed': 0, 'total': 1}
@@ -401,7 +407,7 @@ def test_check_all_runs_unchecked_artists_one_by_one(db, monkeypatch):
     assert 'user_id' not in after
     assert all(
         not s['running'] and s['checked'] == 1
-        for s in api._inventories.values()
+        for s in monitor_routes.inventories.values()
     )
 
 
@@ -430,7 +436,7 @@ def test_download_all_runs_artists_with_gaps_one_by_one(db, monkeypatch):
     _library(monkeypatch)
     _gappy(db, 'Bee')
     _gappy(db, 'Ace')
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     monkeypatch.setattr(wanted_routes, 'check_running', lambda _id: False)
     calls: list[str] = []
     busy = {'now': False}
@@ -459,7 +465,7 @@ def test_download_all_needs_a_downloader(db, monkeypatch):
     _gappy(db, 'Ace')
     spawned = _Spawned(monkeypatch)
 
-    with pytest.raises(api.HTTPException) as err:
+    with pytest.raises(HTTPException) as err:
         asyncio.run(wanted_routes.download_all(_admin()))
     assert err.value.status_code == 500
     assert spawned.tasks == []
@@ -474,7 +480,7 @@ def test_second_job_is_refused(db, monkeypatch):
         await wanted_routes.check_all(_admin())
         await wanted_routes.check_all(_admin())
 
-    with pytest.raises(api.HTTPException) as err:
+    with pytest.raises(HTTPException) as err:
         asyncio.run(go())
     assert err.value.status_code == 409
     assert err.value.detail == {'code': 'wanted_busy'}
@@ -653,7 +659,7 @@ def test_download_all_skips_a_watch_being_checked(db, monkeypatch):
     _library(monkeypatch)
     ace = _gappy(db, 'Ace')
     _gappy(db, 'Bee')
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     monkeypatch.setattr(
         wanted_routes, 'check_running', lambda wid: wid == ace.id
     )
@@ -675,7 +681,7 @@ def test_check_all_skips_a_watch_with_its_own_check_running(db, monkeypatch):
     _library(monkeypatch)
     ace = _unchecked(db, 'Ace')
     _unchecked(db, 'Bee')
-    api._inventories[ace.id] = {'running': True}
+    monitor_routes.inventories[ace.id] = {'running': True}
     calls: list[str] = []
 
     def fake(watch, db_, *, progress=None, stop=None):
@@ -690,7 +696,9 @@ def test_check_all_skips_a_watch_with_its_own_check_running(db, monkeypatch):
     assert calls == ['Bee']
     assert wanted_routes._job['skipped'] == 1
     assert wanted_routes._job['done'] == 2
-    assert api._inventories[ace.id] == {'running': True}  # left alone
+    assert monitor_routes.inventories[ace.id] == {
+        'running': True
+    }  # left alone
 
 
 def test_job_skips_a_watch_removed_mid_run(db, monkeypatch):
@@ -767,7 +775,7 @@ def test_job_hidden_from_other_users(db, monkeypatch):
     assert mine['job']['kind'] == 'check'
     assert other['job'] is None
     assert admin['job']['kind'] == 'check'
-    with pytest.raises(api.HTTPException) as err:
+    with pytest.raises(HTTPException) as err:
         asyncio.run(wanted_routes.stop(_request(3, 'user')))
     assert err.value.detail == {'code': 'no_job'}
 
@@ -793,9 +801,9 @@ def test_a_user_job_covers_only_their_artists(db, monkeypatch):
 def test_library_only_blocks_the_jobs(db, monkeypatch):
     _library(monkeypatch)
     _unchecked(db, 'Ace')
-    monkeypatch.setattr(api.state, 'settings', {'library_only': True})
+    monkeypatch.setattr(app_state.state, 'settings', {'library_only': True})
 
-    with pytest.raises(api.HTTPException) as err:
+    with pytest.raises(HTTPException) as err:
         asyncio.run(wanted_routes.check_all(_admin()))
     assert err.value.status_code == 409
     assert wanted_routes._job == {}

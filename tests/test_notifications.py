@@ -1,4 +1,4 @@
-"""Notifications (downtify/notifications.py, discord_bot.py and
+"""Notifications (downtify/integrations/notifications.py, discord_bot.py and
 notification_routes.py), offline: HTTP goes to an httpx mock."""
 
 from __future__ import annotations
@@ -9,8 +9,10 @@ import json
 import httpx
 import pytest
 
-from downtify import discord_bot, notification_routes, notifications
-from downtify.notifications import Dispatcher, Message, Task
+from downtify.integrations import discord_bot, notifications
+from downtify.integrations.notifications import Dispatcher, Message, Task
+from downtify.services import state as app_state
+from downtify.web.routes import notifications as notification_routes
 
 WEBHOOK = 'https://discord.com/api/webhooks/1/secret-token'
 
@@ -651,9 +653,7 @@ def test_upgrade_source_splits_scan_and_run(monkeypatch):
 
     run = {'id': 4, 'categories': ['artwork', 'lyrics']}
     scanning = {'state': 'scanning', 'run': run, 'scan': {'scanned': 5}}
-    monkeypatch.setattr(
-        notification_routes.api.state, 'upgrade_runner', Runner(scanning)
-    )
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', Runner(scanning))
     (scan,) = notification_routes.upgrade_tasks()
     assert scan.key == 'upgrade:4:scan'
     assert scan.title == 'Library upgrade (cover art, lyrics) scan'
@@ -663,9 +663,7 @@ def test_upgrade_source_splits_scan_and_run(monkeypatch):
         'counts': {'total': 10, 'finished': 4, 'completed': 3},
         'lyrics': {'added': 2},
     }
-    monkeypatch.setattr(
-        notification_routes.api.state, 'upgrade_runner', Runner(running)
-    )
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', Runner(running))
     scan, work = notification_routes.upgrade_tasks()
     assert scan.state == 'done'
     assert (work.state, work.done, work.total) == ('running', 4, 10)
@@ -685,7 +683,7 @@ def test_queue_answer(monkeypatch):
         'b': {'status': 'queued', 'song': {}},
         'c': {'status': 'error', 'song': {}},
     }
-    monkeypatch.setattr(notification_routes.api.state, 'download_jobs', jobs)
+    monkeypatch.setattr(app_state.state, 'download_jobs', jobs)
     msg = notification_routes.answer('queue', {})
     fields = dict(msg.fields)
     assert fields['Downloading'] == '1'
@@ -699,9 +697,7 @@ def test_queue_answer(monkeypatch):
 
 @pytest.fixture
 def routes(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        notification_routes.api.state, 'settings_path', tmp_path / 's.json'
-    )
+    monkeypatch.setattr(app_state.state, 'settings_path', tmp_path / 's.json')
     d = Dispatcher()
     monkeypatch.setattr(notification_routes, 'dispatcher', d)
     return d

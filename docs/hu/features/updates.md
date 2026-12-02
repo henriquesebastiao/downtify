@@ -20,7 +20,7 @@ Amikor a Downtify frissítése után először nyílik meg a webalkalmazás, egy
 
 ## Hogyan működik
 
-- A backend egy háttérfeladata (`downtify/update_check.py`) induláskor azonnal egyszer, majd óránként lekéri a legújabb kiadást a GitHub API-jából. „Elindítom és elfelejtem” jellegű: a felületen semmi sem vár rá.
+- A backend egy háttérfeladata (`downtify/core/update_check.py`) induláskor azonnal egyszer, majd óránként lekéri a legújabb kiadást a GitHub API-jából. „Elindítom és elfelejtem” jellegű: a felületen semmi sem vár rá.
 - A webes felület óránként egyszer olvassa a gyorsítótárazott eredményt a `GET /api/check_update` végpontról (lásd: [API-referencia](../api-reference.md)), és megjeleníti az értesítést, ha újabb verziót talál.
 - A verziókat számszerűen hasonlítja össze (a `2.10.0` < `2.9.0` hamis, ellentétben az egyszerű szövegösszehasonlítással), a kiadási címke elején álló opcionális `v` előtagot pedig figyelmen kívül hagyja.
 

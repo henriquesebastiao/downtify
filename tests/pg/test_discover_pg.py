@@ -10,8 +10,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from downtify import discover
-from downtify.discover import DiscoverStore
+from downtify.discovery import discover
+from downtify.discovery.discover import DiscoverStore
 
 T0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
 T1 = T0 + timedelta(hours=1)

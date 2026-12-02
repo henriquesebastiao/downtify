@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-from downtify import library_trash
-from downtify.library_trash import (
+from downtify.library import trash as library_trash
+from downtify.library.trash import (
     PREVIEW_SECONDS,
     RETENTION_SECONDS,
     TRASH_DIR,

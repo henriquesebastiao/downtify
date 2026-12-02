@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from downtify.auth import (
+from downtify.auth.core import (
     DEVICE_TOUCH_INTERVAL,
     SESSION_TTL,
     TOKEN_PREFIX,
     AuthStore,
     _sha256,
 )
-from downtify.db.core import Database
-from downtify.users import ROLE_USER, UserError
+from downtify.auth.users import ROLE_USER, UserError
+from downtify.core.db.core import Database
 from tests.db.helpers import execute, query
 
 OLD = '2000-01-01T00:00:00+00:00'
