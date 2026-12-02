@@ -1665,6 +1665,8 @@ export default {
     noSongs: 'Diskte bu izlemeden şarkı yok',
     noSongsHint:
       'Bir kontrol onları indirdiğinde ya da kitaplığında bulduğunda burada görünürler.',
+    nextTry: 'sonraki deneme {when}',
+    nextTryNextCheck: 'sonraki kontrolde yeniden denenir',
   },
   origin: {
     menu: 'Nereden geldi',

@@ -1545,6 +1545,8 @@ export default {
     },
     noSongs: '磁盘上没有此监控的歌曲',
     noSongsHint: '检查下载了歌曲或在音乐库中找到歌曲后，会在此显示。',
+    nextTry: '下次尝试 {when}',
+    nextTryNextCheck: '下次检查时重试',
   },
   origin: {
     menu: '查看来源',

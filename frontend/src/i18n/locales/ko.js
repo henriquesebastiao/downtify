@@ -1655,6 +1655,8 @@ export default {
     noSongs: '디스크에 이 모니터링의 곡이 없습니다',
     noSongsHint:
       '확인 과정에서 곡을 다운로드하거나 라이브러리에서 찾으면 여기에 표시됩니다.',
+    nextTry: '다음 시도 {when}',
+    nextTryNextCheck: '다음 확인 때 다시 시도',
   },
   origin: {
     menu: '출처 보기',

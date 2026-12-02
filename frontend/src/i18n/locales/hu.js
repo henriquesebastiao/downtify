@@ -1676,6 +1676,8 @@ export default {
     noSongs: 'Ebből a figyelésből nincs szám a lemezen',
     noSongsHint:
       'Akkor jelennek meg itt, amikor egy ellenőrzés letölti vagy megtalálja őket a könyvtáradban.',
+    nextTry: 'következő próba {when}',
+    nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
   },
   origin: {
     menu: 'Honnan jött',
