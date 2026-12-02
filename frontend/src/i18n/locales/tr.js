@@ -540,6 +540,7 @@ export default {
       transfer_failed: 'Aktarımlar başarısız',
       tag_mismatch: 'Dosyada yanlış şarkı',
       unknown: 'Bilinmiyor',
+      offline: 'slskd, Soulseek ağının dışındaydı',
     },
     fix: {
       not_configured:
@@ -565,6 +566,8 @@ export default {
       tag_mismatch:
         'İndirilen dosyanın etiketleri başka bir şarkıyı gösterdi; bu yüzden kenara ayrılıp slskd klasöründe tutuldu.',
       unknown: 'Nedensiz kaydedildi.',
+      offline:
+        'slskd çalışıyordu ama Soulseek ağına giriş yapmamıştı (Soulseek sunucusu çökmüştü ya da slskd’nin bağlantısı kopmuştu). slskd kendiliğinden yeniden bağlanır; bunlardan art arda birkaç tane olunca indirmeler duraklar (Ayarlar → Ses kaynakları).',
     },
   },
   queue: {
@@ -646,6 +649,22 @@ export default {
       'Soundiiz, TuneMyMusic, Exportify ve benzerlerinden bir CSV dışa aktarımı.',
     importButton: 'CSV dosyası seç',
     importFailed: 'Bu CSV içe aktarılamadı.',
+    bySourceSwitch: 'Her kaynağı göster',
+    bySourceSwitchHint:
+      'Her ses kaynağının bu parçalar için söyledikleri, denenme sırasıyla.',
+    bySourceTitle: 'Kaynağa göre başarısızlar',
+    bySourceHint:
+      'Her parça, denediği her kaynak için bir kez sayılır. Neredeyse her parçada başarısız olan bir kaynak, sorunun parçalarda değil kaynakta olduğunu gösterir.',
+    bySourceSongs: { one: '{count} parça', other: '{count} parça' },
+    sourcesTried: 'Denenen kaynaklar',
+    sourceNothing: 'Hiçbir şey bulamadı',
+    sourceNothingBecause: 'İşe yarar bir şey bulamadı',
+    sourceSkipped: 'Kaçınılacak bir biçimde dosya buldu',
+    sourceFailed: 'İndirme başarısız oldu',
+    sourceRejected: 'İndirildi ama yayınla eşleşmedi',
+    sourceNotRecorded: 'Kaydedilmedi',
+    sourceNotRecordedHint:
+      'Bu sürüm kaynak başına ayrıntı tutmaya başlamadan önce ya da hiçbir kaynak denenmeden başarısız oldu.',
   },
   library: {
     title: 'Kitaplık',
@@ -2228,6 +2247,9 @@ export default {
     experimental: 'Deneysel',
     experimentalHint:
       'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+    slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
+    slskdOutagePauseHint:
+      'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',
   },
   shortcuts: {
     title: 'Klavye kısayolları',
@@ -2558,6 +2580,8 @@ export default {
     event_watch_done: 'Takiplerin indirmeleri',
     event_spotify_companion:
       'Spotify yardımcısı: çıkış, başka hesap, sessiz ya da geri döndü',
+    event_youtube_cookies:
+      'YouTube çerezleri: çıkış yapıldı ya da yeniden giriş yapıldı',
     test: 'Test',
     testHint:
       'Yukarıda doldurulanla, kaydedilmiş olsun ya da olmasın, şimdi bir mesaj gönderir.',
@@ -2570,6 +2594,8 @@ export default {
     save: 'Bildirimleri kaydet',
     saved: 'Bildirimler kaydedildi',
     unsaved: 'Kaydedilmemiş değişiklikler',
+    event_slskd_outage:
+      'slskd Soulseek dışında: indirmeler duraklatıldı ya da sürdürüldü',
   },
   port: {
     label: 'Port',

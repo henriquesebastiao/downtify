@@ -229,6 +229,87 @@ def test_the_tracks_of_a_release_say_which_the_library_has():
     ]
 
 
+def _recorded(db, watch):
+    """``{album_id: {position: filename}}`` the watch recorded."""
+
+    return {
+        album_id: {
+            position: filename
+            for (position, _track), filename in db.releases.tracks(
+                watch.id, album_id
+            ).items()
+        }
+        for album_id in db.catalogue.tracks(watch.id)
+    }
+
+
+def test_a_file_the_watch_downloaded_counts_as_had(monkeypatch, tmp_path):
+    """Wanted counts what "Download missing" counts: a track the watch
+    downloaded is had while its file is in the library, even when the
+    library's tags don't match the catalogue's by artist, title and
+    length (no length listed, a YouTube rip some seconds longer)."""
+
+    _catalogues(monkeypatch)
+    db, watch = _watch(tmp_path)
+    db.update_playlist(watch.id, release_types='album')
+    _sweep(db, watch, _FakeDownloader(tmp_path), ON)
+    monkeypatch.setattr(api.state, 'settings', dict(ON))
+    recorded = _recorded(db, watch)
+    kept = db.catalogue.tracks(watch.id)
+    rows = [
+        {
+            'file': filename,
+            'artist': 'Drake',
+            'title': next(
+                t['name'] for t in kept[album_id] if t['position'] == position
+            ),
+            # Eight seconds off the catalogue's length: not "the same
+            # song" by length alone.
+            'duration': 8
+            + next(
+                float(t['duration'] or 0)
+                for t in kept[album_id]
+                if t['position'] == position
+            ),
+        }
+        for album_id, files in recorded.items()
+        for position, filename in files.items()
+    ]
+    assert rows, 'the sweep recorded no files'
+
+    view = api._artist_releases(db, watch, songs=LibrarySongs(rows))
+
+    downloaded = [
+        r
+        for r in view['releases']
+        if any(recorded.get(a) for a in r['album_ids'])
+    ]
+    assert downloaded
+    for release in downloaded:
+        assert (release['state'], release['have']) == (
+            'complete',
+            release['total'],
+        ), release['name']
+
+    # A recorded file that left the library is missing again.
+    gone = rows[0]['file']
+    view = api._artist_releases(
+        db, watch, songs=LibrarySongs([r for r in rows if r['file'] != gone])
+    )
+    states = {
+        r['name']: (r['state'], r['have'], r['total'])
+        for r in view['releases']
+        if any(
+            gone in (recorded.get(a) or {}).values() for a in r['album_ids']
+        )
+    }
+    assert states
+    assert all(
+        state == 'partly' or have < total
+        for state, have, total in states.values()
+    )
+
+
 # ── Over the API ────────────────────────────────────────────────────────
 
 
@@ -358,6 +439,70 @@ def test_download_missing_leaves_releases_out_before_the_watch(
 
     asyncio.run(scenario())
     assert dl.calls == []
+
+
+def _new_release_notices(monkeypatch):
+    """The ``new_releases`` notifications a check sends, as (title, text)."""
+
+    sent = []
+
+    def emit(event, title, text=''):
+        if event == 'new_releases':
+            sent.append((title, text))
+
+    monkeypatch.setattr(monitor.notifications, 'emit', emit)
+    return sent
+
+
+def _fill_missing(db, watch, dl):
+    async def scenario():
+        async def broadcast(_message):
+            return None
+
+        return await monitor.check_artist(
+            db.get_playlist(watch.id),
+            db,
+            dl,
+            broadcast,
+            asyncio.get_running_loop(),
+            settings=ON,
+            library=monitor.LibraryStores(listing=lambda: []),
+            fill_missing=True,
+        )
+
+    return asyncio.run(scenario())
+
+
+def test_download_missing_announces_no_known_release_as_new(
+    monkeypatch, tmp_path
+):
+    _catalogues(monkeypatch)
+    db, watch = _watch(tmp_path)
+    db.update_playlist(watch.id, release_types='album')
+    dl = _FakeDownloader(tmp_path)
+    _sweep(db, watch, dl, ON)
+    sent = _new_release_notices(monkeypatch)
+
+    _fill_missing(db, watch, dl)
+
+    assert sent == []
+
+
+def test_a_sweep_announces_only_releases_it_had_not_seen(
+    monkeypatch, tmp_path
+):
+    _catalogues(monkeypatch)
+    db, watch = _watch(tmp_path)
+    dl = _FakeDownloader(tmp_path)
+    sent = _new_release_notices(monkeypatch)
+    _sweep(db, watch, dl, ON)
+    assert [title for title, _text in sent] == ['Drake']
+
+    # The next sweep goes through one release it processed before again
+    # (the oldest attempt): that is no news.
+    sent.clear()
+    _sweep(db, watch, dl, ON)
+    assert sent == []
 
 
 def test_what_download_missing_would_fetch():

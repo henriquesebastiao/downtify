@@ -37,8 +37,9 @@ from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
 from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP
+from yt_dlp.utils import PostProcessingError
 
-from . import cover_sources
+from . import cover_sources, library_name_index
 from . import deezer as deezer_mod
 from . import isrc as isrc_mod
 from . import lyrics as lyrics_mod
@@ -64,6 +65,7 @@ from .download_sources import track_keys
 from .file_naming import sanitize_file_name
 from .image_size import image_short_side
 from .itunes import fetch_genre as _fetch_itunes_genre
+from .library_name_index import AUDIO_EXTENSIONS
 from .library_paths import library_stored_path, slskd_dir_from_downloader
 from .m3u import sanitize_playlist_name
 from .providers import (
@@ -88,7 +90,7 @@ from .slskd_provider import take_miss as take_slskd_miss
 # Extensions that count as "this song is already downloaded". Deliberately
 # excludes sidecars written next to the audio (.lrc, cover.jpg, .m3u) so a
 # leftover lyrics file can never stand in for a missing track.
-_AUDIO_EXTENSIONS = frozenset({'mp3', 'flac', 'ogg', 'opus', 'm4a'})
+_AUDIO_EXTENSIONS = AUDIO_EXTENSIONS
 
 
 def _valid_imported_audio(path: Path) -> bool:
@@ -220,6 +222,53 @@ def _audio_bit_rate(metadata: dict[str, Any]) -> Optional[float]:
     return None
 
 
+#: What yt-dlp's audio extraction says when ffprobe finds no audio stream
+#: in the downloaded file: YouTube served bytes no audio tool can read.
+_UNREADABLE_AUDIO = 'unable to obtain file audio codec'
+#: How many unreadable formats one download skips before it gives up.
+_UNREADABLE_RETRIES = 3
+
+
+class _UnreadableFormat(Exception):
+    """The downloaded format turned out unreadable (see
+    :data:`_UNREADABLE_AUDIO`); *path* is the file it left, *cause* what
+    yt-dlp raised."""
+
+    def __init__(
+        self, format_id: str, path: Optional[Path], cause: BaseException
+    ) -> None:
+        super().__init__(str(cause))
+        self.format_id = format_id
+        self.path = path
+        self.cause = cause
+
+
+def _without_format(spec: str, format_id: str) -> str:
+    """yt-dlp format *spec* with *format_id* left out of each choice.
+
+    The id is quoted: unquoted, yt-dlp reads ``774`` as a number, and the
+    filter then leaves the format in."""
+
+    format_id = format_id.replace("'", '')
+    return '/'.join(
+        f"{choice}[format_id!='{format_id}']" for choice in spec.split('/')
+    )
+
+
+def _discard_unreadable(path: Optional[Path], target_dir: Path) -> None:
+    """Remove an unreadable download from *target_dir*, so the library
+    doesn't list a file that can't be played."""
+
+    if path is None or path.parent.resolve() != target_dir.resolve():
+        return
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        logger.opt(exception=True).warning(
+            'Could not remove unreadable download {}', path
+        )
+
+
 class _ExtractAudioPP(FFmpegExtractAudioPP):
     """yt-dlp's audio extraction, honoring the chosen bitrate.
 
@@ -250,9 +299,28 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
             self._bitrate_bps = None
         # The file this step leaves behind, once it has run.
         self.written: Optional[Path] = None
+        # ``(format_id, file)`` when ffprobe found no audio in the
+        # download (see :data:`_UNREADABLE_AUDIO`).
+        self.unreadable: Optional[tuple[str, Optional[Path]]] = None
 
     def run(self, information: dict[str, Any]) -> tuple[list, dict]:
-        files, information = super().run(information)
+        try:
+            files, information = super().run(information)
+            # yt-dlp keeps a file already in a common audio format (M4A,
+            # Opus...) with "Original" without asking ffprobe: ask here.
+            path = information.get('filepath')
+            if not files and path and self.get_audio_codec(path) is None:
+                raise PostProcessingError(
+                    f'WARNING: {_UNREADABLE_AUDIO} with ffprobe'
+                )
+        except PostProcessingError as exc:
+            if _UNREADABLE_AUDIO in str(exc):
+                source = information.get('filepath')
+                self.unreadable = (
+                    str(information.get('format_id') or ''),
+                    Path(source) if source else None,
+                )
+            raise
         if information.get('filepath'):
             self.written = Path(information['filepath'])
         return files, information
@@ -437,6 +505,41 @@ def _translate_download_error(
 #: Why slskd had nothing for the download running on this thread (set
 #: when it falls through to the next source, reported with the outcome).
 _SLSKD_MISS = threading.local()
+
+#: What each audio source did for the download running on this thread:
+#: ``value`` is the list of attempts, ``chosen`` the source whose file or
+#: upload was taken (see :func:`source_attempts`).
+_ATTEMPTS = threading.local()
+
+#: ``result`` values of one source attempt.
+ATTEMPT_NOTHING = 'nothing'  # searched, found nothing usable
+ATTEMPT_SKIPPED = 'skipped'  # found a file, but one to avoid
+ATTEMPT_FAILED = 'failed'  # picked, then fetching or saving it failed
+ATTEMPT_REJECTED = 'rejected'  # saved, then refused by a later check
+
+
+def _note_attempt(
+    provider: str, result: str, reason: str = '', detail: str = ''
+) -> None:
+    attempts = getattr(_ATTEMPTS, 'value', None)
+    if attempts is None:
+        return
+    attempts.append({
+        'provider': provider,
+        'result': result,
+        'reason': reason,
+        'detail': str(detail or '')[:300],
+    })
+
+
+def source_attempts(exc: BaseException) -> list[dict[str, str]]:
+    """What each audio source did before *exc* ended a download, in the
+    order tried: ``[{provider, result, reason, detail}]`` (``result`` is
+    one of the ``ATTEMPT_*`` values). Empty when the download never got
+    as far as the sources (or *exc* came from elsewhere)."""
+
+    attempts = getattr(exc, 'source_attempts', None)
+    return [dict(a) for a in attempts] if isinstance(attempts, list) else []
 
 
 class Downloader:
@@ -660,6 +763,15 @@ class Downloader:
                 )
                 if local is not None and not self._avoided(local, 'deemix'):
                     return None, None, 'deemix', local
+                if local is not None:
+                    _note_attempt(
+                        'deemix',
+                        ATTEMPT_SKIPPED,
+                        'quality_filtered',
+                        f'{Path(str(local)).name} is in a format to avoid',
+                    )
+                else:
+                    _note_attempt('deemix', ATTEMPT_NOTHING)
                 _report(progress_cb, 0.0, 'Trying next source', 'deemix')
             elif provider == 'slskd':
                 if not self.slskd_settings.get('enabled'):
@@ -676,6 +788,12 @@ class Downloader:
                         'reason': 'quality_filtered',
                         'detail': f'{local.name} is in a format to avoid',
                     }
+                    _note_attempt(
+                        'slskd',
+                        ATTEMPT_SKIPPED,
+                        'quality_filtered',
+                        f'{local.name} is in a format to avoid',
+                    )
                     _report(progress_cb, 0.0, 'Trying next source', 'slskd')
                     continue
                 if local is not None:
@@ -685,6 +803,12 @@ class Downloader:
                     'reason': 'unknown',
                     'detail': '',
                 }
+                _note_attempt(
+                    'slskd',
+                    ATTEMPT_NOTHING,
+                    str(_SLSKD_MISS.value.get('reason') or 'unknown'),
+                    str(_SLSKD_MISS.value.get('detail') or ''),
+                )
                 logger.info(
                     'Audio provider slskd: no match for {!r}', song.get('name')
                 )
@@ -703,6 +827,7 @@ class Downloader:
                         'youtube-music' if match is not None else 'youtube',
                         None,
                     )
+                _note_attempt('youtube-music', ATTEMPT_NOTHING)
             elif provider == 'youtube' and not youtube_searched:
                 if known_video_id:
                     return known_video_id, None, provider, None
@@ -710,12 +835,14 @@ class Downloader:
                 youtube_searched = True
                 if video_id:
                     return video_id, None, 'youtube', None
+                _note_attempt('youtube', ATTEMPT_NOTHING)
             elif provider == 'soundcloud':
                 # Like a known video: the exact track, but only here, at
                 # SoundCloud's place in the order.
                 track_url = known_soundcloud_url or find_match_soundcloud(song)
                 if track_url:
                     return track_url, None, 'soundcloud', None
+                _note_attempt('soundcloud', ATTEMPT_NOTHING)
                 logger.info(
                     'Audio provider soundcloud: no match for {!r}',
                     song.get('name'),
@@ -967,28 +1094,26 @@ class Downloader:
         parents: list[str],
         release: Optional[dict[str, Any]] = None,
     ) -> Optional[str]:
+        """The first audio file in folder order named *stem* (casefolded)
+        under folders ending in *parents*. Reads the in-memory listing
+        (:mod:`library_name_index`), not the whole folder each time."""
+
         root_dir = self.download_dir
-        for root, dirs, files in os.walk(root_dir):
-            dirs[:] = sorted(d for d in dirs if not d.startswith('.'))
-            for name in sorted(files):
-                base, dot, ext = name.rpartition('.')
-                if (
-                    not dot
-                    or ext.lower() not in _AUDIO_EXTENSIONS
-                    or base.casefold() != stem
+        for rel_name in library_name_index.candidates(root_dir, stem):
+            rel = Path(rel_name)
+            if not (root_dir / rel).is_file():
+                library_name_index.note_gone(root_dir, rel_name)
+                continue
+            if parents:
+                folders = [p.casefold() for p in rel.parts[:-1]]
+                if folders[-len(parents) :] != parents:
+                    continue
+            if release:
+                if not matches_release(
+                    root_dir / rel, release, self.slskd_settings
                 ):
                     continue
-                rel = Path(root, name).relative_to(root_dir)
-                if parents:
-                    folders = [p.casefold() for p in rel.parts[:-1]]
-                    if folders[-len(parents) :] != parents:
-                        continue
-                if release:
-                    if not matches_release(
-                        root_dir / rel, release, self.slskd_settings
-                    ):
-                        continue
-                return rel.as_posix()
+            return rel.as_posix()
         return None
 
     def _can_resolve_path_early(self, song: dict[str, Any]) -> bool:
@@ -1176,6 +1301,8 @@ class Downloader:
                 progress_cb(*args)
 
         _SLSKD_MISS.value = None
+        _ATTEMPTS.value = []
+        _ATTEMPTS.chosen = None
 
         try:
             if cancel_check:
@@ -1183,9 +1310,21 @@ class Downloader:
             return self._download(song, progress_cb, subdir)
         except DownloadPolicyBlocked:
             raise
-        except Exception:
+        except Exception as exc:
+            chosen = getattr(_ATTEMPTS, 'chosen', None)
+            if chosen:
+                # The source was picked; fetching or saving its audio
+                # is what failed.
+                _note_attempt(chosen, ATTEMPT_FAILED, detail=str(exc))
+            try:
+                exc.source_attempts = list(_ATTEMPTS.value or [])
+            except AttributeError:
+                pass
             self._report_outcome(song, OUTCOME_FAILED)
             raise
+        finally:
+            _ATTEMPTS.value = None
+            _ATTEMPTS.chosen = None
 
     def _download(
         self,
@@ -1259,6 +1398,8 @@ class Downloader:
             )
         if cancel_check:
             cancel_check()
+        if provider:
+            _ATTEMPTS.chosen = provider
         if (
             video_id
             and video_id == known_video_id
@@ -1369,6 +1510,7 @@ class Downloader:
         if source_id:
             song['download_source_id'] = str(source_id)
         self._record_source(song, filename, source_id)
+        library_name_index.note_saved(self.download_dir, filename)
         hook = self.on_downloaded
         if hook is not None:
             try:
@@ -1811,17 +1953,18 @@ class Downloader:
         else:
             url = f'https://music.youtube.com/watch?v={video_id}'
         try:
-            with (
-                self._private_cookiefile(ydl_opts),
-                yt_dlp.YoutubeDL(ydl_opts) as ydl,
-            ):
-                # Registered directly: `ydl_opts['postprocessors']` only
-                # accepts yt-dlp's built-in postprocessors by name.
-                extraction = _ExtractAudioPP(
-                    ydl, extract_format, extract_bitrate
-                )
-                ydl.add_post_processor(extraction, when='post_process')
-                ydl.download([url])
+            extraction = self._run_readable(
+                url,
+                ydl_opts,
+                lambda: self._ydl_options(out_template, hook)[0],
+                (extract_format, extract_bitrate),
+                target_dir,
+            )
+        except _UnreadableFormat as bad:
+            _discard_unreadable(bad.path, target_dir)
+            raise _translate_download_error(
+                bad.cause, song, has_cookies=has_cookies
+            ) from bad.cause
         except Exception as exc:
             if soundcloud is not None and _is_missing_format_error(exc):
                 raise RuntimeError(
@@ -1834,6 +1977,74 @@ class Downloader:
             ) from exc
 
         return _downloaded_audio(target_dir, basename, fmt, extraction.written)
+
+    def _run_readable(
+        self,
+        url: str,
+        ydl_opts: dict[str, Any],
+        fresh_opts: Callable[[], dict[str, Any]],
+        extraction: tuple[str, str],
+        target_dir: Path,
+    ) -> _ExtractAudioPP:
+        """:meth:`_run_ytdlp` with *extraction* (format, bitrate), skipping
+        formats YouTube served as bytes no audio tool can read (up to
+        :data:`_UNREADABLE_RETRIES`): each one is removed from *target_dir*
+        and left out of the next try, made with *fresh_opts*. Raises
+        :class:`_UnreadableFormat` when every try was unreadable."""
+
+        base_format = ydl_opts['format']
+        skipped: list[str] = []
+        while True:
+            try:
+                return self._run_ytdlp(url, ydl_opts, *extraction)
+            except _UnreadableFormat as bad:
+                if (
+                    not bad.format_id
+                    or bad.format_id in skipped
+                    or len(skipped) >= _UNREADABLE_RETRIES
+                ):
+                    raise
+                _discard_unreadable(bad.path, target_dir)
+                skipped.append(bad.format_id)
+                logger.warning(
+                    'Format {} of {} is not readable audio; downloading '
+                    'the next best format',
+                    bad.format_id,
+                    url,
+                )
+                ydl_opts = fresh_opts()
+                spec = base_format
+                for format_id in skipped:
+                    spec = _without_format(spec, format_id)
+                ydl_opts['format'] = spec
+
+    def _run_ytdlp(
+        self,
+        url: str,
+        ydl_opts: dict[str, Any],
+        extract_format: str,
+        extract_bitrate: str,
+    ) -> _ExtractAudioPP:
+        """One yt-dlp download of *url* with the audio extraction; raises
+        :class:`_UnreadableFormat` when ffprobe found no audio in it."""
+
+        with (
+            self._private_cookiefile(ydl_opts),
+            yt_dlp.YoutubeDL(ydl_opts) as ydl,
+        ):
+            # Registered directly: `ydl_opts['postprocessors']` only
+            # accepts yt-dlp's built-in postprocessors by name.
+            extraction = _ExtractAudioPP(ydl, extract_format, extract_bitrate)
+            ydl.add_post_processor(extraction, when='post_process')
+            try:
+                ydl.download([url])
+            except Exception as exc:
+                if extraction.unreadable is not None:
+                    raise _UnreadableFormat(
+                        *extraction.unreadable, exc
+                    ) from exc
+                raise
+        return extraction
 
     def _fetch_and_tag(
         self,

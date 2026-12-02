@@ -548,6 +548,7 @@ export default {
       transfer_failed: 'Fallaron las transferencias',
       tag_mismatch: 'Canción equivocada en el archivo',
       unknown: 'Desconocido',
+      offline: 'slskd estaba fuera de la red Soulseek',
     },
     fix: {
       not_configured:
@@ -573,6 +574,8 @@ export default {
       tag_mismatch:
         'Las etiquetas del archivo descargado nombraban otra canción, así que se apartó y se guardó en la carpeta de slskd.',
       unknown: 'Registrado sin motivo.',
+      offline:
+        'slskd estaba en marcha pero sin sesión en la red Soulseek (el servidor de Soulseek estaba caído o slskd se desconectó). slskd se vuelve a conectar solo; las descargas se pausan tras una serie de estos casos (Ajustes → Fuentes de audio).',
     },
   },
   queue: {
@@ -653,6 +656,22 @@ export default {
       'Un CSV exportado de Soundiiz, TuneMyMusic, Exportify y similares.',
     importButton: 'Elegir archivo CSV',
     importFailed: 'No se pudo importar ese CSV.',
+    bySourceSwitch: 'Mostrar cada fuente',
+    bySourceSwitchHint:
+      'Lo que dijo cada fuente de audio sobre estas canciones, en el orden en que se probaron.',
+    bySourceTitle: 'Fallidas, por fuente',
+    bySourceHint:
+      'Cada canción cuenta una vez por cada fuente que probó. Si una fuente falla en casi todas las canciones, el problema es la fuente, no las canciones.',
+    bySourceSongs: { one: '{count} canción', other: '{count} canciones' },
+    sourcesTried: 'Fuentes probadas',
+    sourceNothing: 'No encontró nada',
+    sourceNothingBecause: 'No encontró nada utilizable',
+    sourceSkipped: 'Encontró un archivo en un formato a evitar',
+    sourceFailed: 'Falló la descarga',
+    sourceRejected: 'Descargada, pero no coincidía con el lanzamiento',
+    sourceNotRecorded: 'Sin registrar',
+    sourceNotRecordedHint:
+      'Falló antes de que esta versión guardara detalles por fuente, o antes de probar ninguna fuente.',
   },
   library: {
     title: 'Biblioteca',
@@ -2264,6 +2283,9 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Las apps para móvil todavía se están construyendo. La app de Android aún no tiene ninguna versión publicada, y la forma de vincular y reproducir puede cambiar entre versiones de Downtify.',
+    slskdOutagePause: 'Pausar las descargas cuando slskd no funciona',
+    slskdOutagePauseHint:
+      'Tras esta cantidad de canciones seguidas que slskd no pudo buscar (desconectado o fuera de la red Soulseek), la cola se pausa en lugar de bajarlas de YouTube, y se avisa a los canales de notificación. Se reanuda sola cuando slskd vuelve. 0 lo desactiva.',
   },
   shortcuts: {
     title: 'Atajos de teclado',
@@ -2596,6 +2618,8 @@ export default {
     event_watch_done: 'Descargas de seguimientos',
     event_spotify_companion:
       'Compañero de Spotify: sesión cerrada, otra cuenta, sin noticias o de vuelta',
+    event_youtube_cookies:
+      'Cookies de YouTube: sesión cerrada o iniciada de nuevo',
     test: 'Prueba',
     testHint:
       'Envía un mensaje ahora con lo que está rellenado arriba, guardado o no.',
@@ -2608,6 +2632,8 @@ export default {
     save: 'Guardar notificaciones',
     saved: 'Notificaciones guardadas',
     unsaved: 'Cambios sin guardar',
+    event_slskd_outage:
+      'slskd fuera de Soulseek: descargas pausadas o reanudadas',
   },
   port: {
     label: 'Puerto',
