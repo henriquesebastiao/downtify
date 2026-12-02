@@ -185,6 +185,19 @@ export default {
     add: 'Lista hozzáadása a kedvencekhez',
     remove: 'Lista eltávolítása a kedvencekből',
   },
+  savedLinks: {
+    title: 'Mentett linkek',
+    hint: 'A linkjükről mentett lejátszási listák és albumok. Élőben nyílnak meg: a könyvtáradban lévő számok onnan szólnak, a többi streamelve. Semmi sem töltődik le.',
+    save: 'Mentés',
+    saved: 'Mentve',
+    saveHint:
+      'Az oldal megtartása a Könyvtár → Lejátszási listák alatt, hogy később meghallgathasd. Semmi sem töltődik le.',
+    unsaveHint: 'Eltávolítás a mentett linkek közül',
+    added: '„{name}” mentve a könyvtáradba',
+    removed: '„{name}” eltávolítva a mentett linkek közül',
+    open: 'Könyvtár megnyitása',
+    remove: 'Eltávolítás',
+  },
   normalization: {
     level: 'Hangerőszint',
     levelNormal: 'Normál',
@@ -653,6 +666,22 @@ export default {
       'CSV export a Soundiiz, TuneMyMusic, Exportify vagy hasonló szolgáltatásból.',
     importButton: 'CSV fájl kiválasztása',
     importFailed: 'Nem sikerült importálni a CSV-t.',
+    bySourceSwitch: 'Minden forrás mutatása',
+    bySourceSwitchHint:
+      'Mit mondott az egyes hangforrások ezekről a számokról, a próbálkozás sorrendjében.',
+    bySourceTitle: 'Sikertelenek, forrásonként',
+    bySourceHint:
+      'Minden szám egyszer számít minden kipróbált forrásnál. Ha egy forrás szinte minden számnál hibázik, a forrással van a gond, nem a számokkal.',
+    bySourceSongs: { one: '{count} szám', other: '{count} szám' },
+    sourcesTried: 'Kipróbált források',
+    sourceNothing: 'Nem talált semmit',
+    sourceNothingBecause: 'Nem talált használhatót',
+    sourceSkipped: 'Kerülendő formátumú fájlt talált',
+    sourceFailed: 'A letöltés sikertelen',
+    sourceRejected: 'Letöltve, de nem egyezett a kiadással',
+    sourceNotRecorded: 'Nincs rögzítve',
+    sourceNotRecordedHint:
+      'Azelőtt hiúsult meg, hogy ez a verzió forrásonkénti részleteket tárolt volna, vagy mielőtt bármely forrást kipróbált.',
   },
   library: {
     title: 'Könyvtár',
@@ -1660,6 +1689,8 @@ export default {
     noSongs: 'Ebből a figyelésből nincs szám a lemezen',
     noSongsHint:
       'Akkor jelennek meg itt, amikor egy ellenőrzés letölti vagy megtalálja őket a könyvtáradban.',
+    nextTry: 'következő próba {when}',
+    nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
   },
   origin: {
     menu: 'Honnan jött',
@@ -2288,6 +2319,10 @@ export default {
     minFreeSpace: 'Letöltések szüneteltetése ennyi szabad hely alatt (GB)',
     minFreeSpaceHint:
       '30 másodpercenként ellenőrizve a letöltési és az adatmappán. A letöltések maguktól folytatódnak, amint 1 GB-tal több hely van ennél. A 0 kikapcsolja.',
+    themeGrey: 'Szürke',
+    slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
+    slskdOutagePauseHint:
+      'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
   },
   shortcuts: {
     title: 'Billentyűparancsok',
@@ -2622,6 +2657,8 @@ export default {
     event_watch_done: 'Figyelések letöltései',
     event_spotify_companion:
       'Spotify-kísérő: kijelentkezett, másik fiók, csend vagy újra itt',
+    event_youtube_cookies:
+      'YouTube sütik: kijelentkezett vagy újra bejelentkezett',
     test: 'Próba',
     testHint:
       'Most küld egy üzenetet azzal, ami fent ki van töltve, mentve vagy sem.',
@@ -2642,6 +2679,8 @@ export default {
       'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
+    event_spotify:
+      'A Spotify megváltoztatta a lejátszóját: magától javítva, vagy elromlott',
   },
   port: {
     label: 'Port',

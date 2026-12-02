@@ -177,6 +177,19 @@ export default {
     add: 'Add playlist to favorites',
     remove: 'Remove playlist from favorites',
   },
+  savedLinks: {
+    title: 'Saved links',
+    hint: 'Playlists and albums you saved from their link. They open live: songs in your library play from it, the rest stream. Nothing is downloaded.',
+    save: 'Save',
+    saved: 'Saved',
+    saveHint:
+      'Keep this page in Library → Playlists to stream it later. Nothing is downloaded.',
+    unsaveHint: 'Remove from your saved links',
+    added: 'Saved “{name}” to your Library',
+    removed: 'Removed “{name}” from your saved links',
+    open: 'Open Library',
+    remove: 'Remove',
+  },
   normalization: {
     level: 'Playback level',
     levelNormal: 'Normal',
@@ -620,6 +633,22 @@ export default {
     retry: 'Retry',
     remove: 'Remove from queue',
     failedGeneric: 'The download failed.',
+    bySourceSwitch: 'Show each source',
+    bySourceSwitchHint:
+      'What every audio source said for these songs, in the order they were tried.',
+    bySourceTitle: 'Failed, by source',
+    bySourceHint:
+      'Each song counts once for every source it tried. A source failing for nearly every song points at that source, not the songs.',
+    bySourceSongs: { one: '{count} song', other: '{count} songs' },
+    sourcesTried: 'Sources tried',
+    sourceNothing: 'Found nothing',
+    sourceNothingBecause: 'Found nothing usable',
+    sourceSkipped: 'Found a file in a format to avoid',
+    sourceFailed: 'Download failed',
+    sourceRejected: "Downloaded, but it didn't match the release",
+    sourceNotRecorded: 'Not recorded',
+    sourceNotRecordedHint:
+      'Failed before this version kept per-source details, or before any source was tried.',
     overridePlaceholder:
       'Paste a YouTube or SoundCloud link to use as the audio',
     useLink: 'Use this link',
@@ -1610,9 +1639,11 @@ export default {
     },
     failuresClear: 'Clear',
     failuresClearHint:
-      'Clear starts the list over after you changed a setting; songs that still fail come back on the next check.',
+      'A failing song is tried less often the longer it fails: after an hour at first, at most a week apart. Check now, an update or other audio sources try them all again. Clear starts the list over after you changed a setting; songs that still fail come back on the next check.',
     attempts: { one: '{count} try', other: '{count} tries' },
     lastTried: 'last tried {when}',
+    nextTry: 'next try {when}',
+    nextTryNextCheck: 'tried again on the next check',
     songsTitle: 'Songs from this watch',
     songsHint:
       'Newest first, including songs that have since left the playlist. Select some to play them, add them to a playlist or delete them.',
@@ -1719,8 +1750,10 @@ export default {
     leaveBody: 'Your changes to the settings haven’t been saved.',
     appearance: 'Appearance',
     theme: 'Theme',
-    themeHint: 'System follows your device’s light or dark mode.',
+    themeHint:
+      'Grey is a softer dark theme, easier on the eyes over long sessions. System follows your device’s light or dark mode.',
     themeDark: 'Dark',
+    themeGrey: 'Grey',
     themeLight: 'Light',
     themeSystem: 'System',
     language: 'Language',
@@ -2573,6 +2606,7 @@ export default {
       'yt-dlp: YouTube downloads failing or working again, updated, update out',
     event_youtube_cookies: 'YouTube cookies signed out, or a sign-in wanted',
     event_disk_space: 'Disk almost full: downloads paused or resumed',
+    event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     test: 'Test',
     testHint:
       'Sends one message now with what is filled in above, saved or not.',

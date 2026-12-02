@@ -248,6 +248,7 @@ def test_new_event_reaches_channels_saved_before_it():
         'ytdlp',
         'youtube_cookies',
         'disk_space',
+        'spotify',
     ]
 
 

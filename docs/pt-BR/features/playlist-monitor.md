@@ -249,6 +249,19 @@ Downloads manuais de playlists/álbuns e importações por CSV se comportam da m
 
 Com [Salvar a capa da playlist](playlist-cover-art.md) ligado, a capa é buscada uma vez por varredura que tem faixas para baixar — antes da primeira delas, para que a pasta se pareça com a playlist enquanto se enche. Uma varredura que não acha nada novo não a busca de novo.
 
+## Quando uma playlist é renomeada no serviço
+
+Renomeie uma playlist monitorada no Spotify, no YouTube Music ou no Deezer e a próxima verificação a renomeia no Downtify também. O nome chega junto com as músicas, então isso não custa nenhuma requisição a mais.
+
+- O monitoramento, a playlist da Biblioteca e o M3U dela ficam com o novo nome. A capa acompanha o M3U, e as músicas ocultas, o compartilhamento e os favoritos são mantidos.
+- **Os arquivos de áudio ficam onde estão.** As músicas já baixadas continuam na pasta do nome antigo, e o novo M3U aponta para elas lá, então nada é baixado de novo. Músicas novas vão para a pasta do novo nome.
+- **O Navidrome acompanha.** A playlist do próprio Downtify no Navidrome mantém o id e recebe o novo nome, então players que a fixaram continuam com ela. Com a importação de M3U ligada, a importação do M3U antigo feita pelo Navidrome é removida e o M3U renomeado é importado na varredura seguinte.
+
+O nome antigo é mantido em dois casos, e o log diz o motivo:
+
+- Você deu à playlist um nome próprio com **Renomear** na Biblioteca. Esse nome é seu, e o novo nome da origem não o sobrescreve.
+- Outra playlist já tem o novo nome. As duas nunca são mescladas.
+
 ## O que acontece com músicas que saem de uma playlist
 
 Playlists "ao vivo" (o *Top 50* do Spotify, o *Descobertas da Semana*, paradas editoriais) mudam toda semana. O Downtify trata um monitoramento como uma **fonte de música nova**, nunca como algo que governa o que você guarda:

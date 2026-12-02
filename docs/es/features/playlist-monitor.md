@@ -249,6 +249,19 @@ Las descargas manuales de playlists/álbumes y las importaciones por CSV se comp
 
 Con [Guardar la portada de la playlist](playlist-cover-art.md) activado, la portada se obtiene una vez por barrido que tiene canciones por descargar — antes de la primera, para que la carpeta se parezca a la playlist mientras se llena. Un barrido que no encuentra nada nuevo no vuelve a obtenerla.
 
+## Cuando se renombra una playlist en su servicio
+
+Renombra una playlist vigilada en Spotify, YouTube Music o Deezer y la siguiente comprobación también la renombra en Downtify. El nombre llega junto con las canciones, así que no cuesta ninguna petición extra.
+
+- La vigilancia, la playlist de la Biblioteca y su M3U toman el nuevo nombre. La portada se mueve con el M3U, y las canciones ocultas, la compartición y los favoritos se conservan.
+- **Los archivos de audio se quedan donde están.** Las canciones ya descargadas siguen en la carpeta del nombre antiguo, y el nuevo M3U apunta a ellas allí, así que no se vuelve a descargar nada. Las canciones nuevas van a la carpeta del nuevo nombre.
+- **Navidrome lo sigue.** La playlist propia de Downtify en Navidrome conserva su id y recibe el nuevo nombre, así que los reproductores que la fijaron la siguen teniendo. Con la importación de M3U activada, se quita la importación que Navidrome hizo del M3U antiguo y el M3U renombrado se importa en el escaneo siguiente.
+
+El nombre antiguo se mantiene en dos casos, y el registro dice por qué:
+
+- Le diste a la playlist un nombre propio con **Renombrar** en la Biblioteca. Ese nombre es tuyo, y el nuevo nombre de la fuente no lo sobrescribe.
+- Otra playlist ya tiene el nuevo nombre. Las dos nunca se fusionan.
+
 ## Qué pasa con las canciones que salen de una playlist
 
 Las playlists «en vivo» (el *Top 50* de Spotify, *Descubrimiento semanal*, listas editoriales) cambian cada semana. Downtify trata una vigilancia como una **fuente de música nueva**, nunca como algo que gobierna lo que conservas:
