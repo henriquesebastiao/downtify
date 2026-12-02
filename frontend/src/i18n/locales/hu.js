@@ -185,6 +185,19 @@ export default {
     add: 'Lista hozzáadása a kedvencekhez',
     remove: 'Lista eltávolítása a kedvencekből',
   },
+  savedLinks: {
+    title: 'Mentett linkek',
+    hint: 'A linkjükről mentett lejátszási listák és albumok. Élőben nyílnak meg: a könyvtáradban lévő számok onnan szólnak, a többi streamelve. Semmi sem töltődik le.',
+    save: 'Mentés',
+    saved: 'Mentve',
+    saveHint:
+      'Az oldal megtartása a Könyvtár → Lejátszási listák alatt, hogy később meghallgathasd. Semmi sem töltődik le.',
+    unsaveHint: 'Eltávolítás a mentett linkek közül',
+    added: '„{name}” mentve a könyvtáradba',
+    removed: '„{name}” eltávolítva a mentett linkek közül',
+    open: 'Könyvtár megnyitása',
+    remove: 'Eltávolítás',
+  },
   normalization: {
     level: 'Hangerőszint',
     levelNormal: 'Normál',
@@ -541,6 +554,7 @@ export default {
       transfer_failed: 'Sikertelen átvitelek',
       tag_mismatch: 'Rossz dal a fájlban',
       unknown: 'Ismeretlen',
+      offline: 'Az slskd nem volt a Soulseek hálózaton',
     },
     fix: {
       not_configured:
@@ -566,6 +580,8 @@ export default {
       tag_mismatch:
         'A letöltött fájl címkéi másik dalt neveztek meg, ezért félretette az slskd mappájában.',
       unknown: 'Ok nélkül rögzítve.',
+      offline:
+        'Az slskd futott, de nem volt bejelentkezve a Soulseek hálózatra (a Soulseek szerver leállt, vagy az slskd lecsatlakozott). Az slskd magától újracsatlakozik; ilyen esetek sorozata után a letöltések szünetelnek (Beállítások → Hangforrások).',
     },
   },
   queue: {
@@ -650,6 +666,22 @@ export default {
       'CSV export a Soundiiz, TuneMyMusic, Exportify vagy hasonló szolgáltatásból.',
     importButton: 'CSV fájl kiválasztása',
     importFailed: 'Nem sikerült importálni a CSV-t.',
+    bySourceSwitch: 'Minden forrás mutatása',
+    bySourceSwitchHint:
+      'Mit mondott az egyes hangforrások ezekről a számokról, a próbálkozás sorrendjében.',
+    bySourceTitle: 'Sikertelenek, forrásonként',
+    bySourceHint:
+      'Minden szám egyszer számít minden kipróbált forrásnál. Ha egy forrás szinte minden számnál hibázik, a forrással van a gond, nem a számokkal.',
+    bySourceSongs: { one: '{count} szám', other: '{count} szám' },
+    sourcesTried: 'Kipróbált források',
+    sourceNothing: 'Nem talált semmit',
+    sourceNothingBecause: 'Nem talált használhatót',
+    sourceSkipped: 'Kerülendő formátumú fájlt talált',
+    sourceFailed: 'A letöltés sikertelen',
+    sourceRejected: 'Letöltve, de nem egyezett a kiadással',
+    sourceNotRecorded: 'Nincs rögzítve',
+    sourceNotRecordedHint:
+      'Azelőtt hiúsult meg, hogy ez a verzió forrásonkénti részleteket tárolt volna, vagy mielőtt bármely forrást kipróbált.',
   },
   library: {
     title: 'Könyvtár',
@@ -1657,6 +1689,8 @@ export default {
     noSongs: 'Ebből a figyelésből nincs szám a lemezen',
     noSongsHint:
       'Akkor jelennek meg itt, amikor egy ellenőrzés letölti vagy megtalálja őket a könyvtáradban.',
+    nextTry: 'következő próba {when}',
+    nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
   },
   origin: {
     menu: 'Honnan jött',
@@ -2243,6 +2277,48 @@ export default {
     experimental: 'Kísérleti',
     experimentalHint:
       'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+    slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
+    slskdOutagePauseHint:
+      'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'A program, amely a YouTube-ról tölt le. A YouTube gyakran változik, és ilyenkor egy régebbi yt-dlp minden letöltést elront, amíg nem frissül.',
+    ytdlpRunning: 'Használatban: {version}',
+    ytdlpFromImage: 'beépített',
+    ytdlpFromUpdate: 'frissített',
+    ytdlpLatest: 'Legújabb: {version}',
+    ytdlpChecked: 'ellenőrizve {when}',
+    ytdlpAuto: 'yt-dlp automatikus frissítése',
+    ytdlpAutoHint:
+      'Naponta egyszer a Downtify újabb yt-dlp-t keres, letölti a PyPI-ról, ellenőrzi a közzétett ellenőrzőösszeggel, és kipróbálja egy YouTube-videón. Csak a sikeresen tesztelt verzió kerül használatba; az előző megmarad.',
+    ytdlpAutoRestart: 'Újraindítás, ha nincs tennivaló',
+    ytdlpAutoRestartHint:
+      'Az új yt-dlp a Downtify indulásakor töltődik be. Ezzel bekapcsolva a Downtify magától újraindul, amint semmi sem töltődik le és nem fut.',
+    ytdlpCheck: 'Ellenőrzés most',
+    ytdlpChecking: 'Ellenőrzés…',
+    ytdlpDownloading: 'Letöltés…',
+    ytdlpTesting: 'Tesztelés…',
+    ytdlpRestart: 'Újraindítás most',
+    ytdlpRestarting: 'A Downtify újraindul…',
+    ytdlpPending:
+      'A yt-dlp {version} készen áll, és a következő újraindításkor töltődik be.',
+    ytdlpPendingImage:
+      'A beépített yt-dlp a következő újraindításkor töltődik be újra.',
+    ytdlpUsePrevious: 'Vissza a(z) {version} verzióhoz',
+    ytdlpUseImage: 'A beépített verzió használata',
+    ytdlpUseImageConfirm:
+      'Visszatérsz a Downtifyjal érkezett yt-dlp-hez? Az automatikus frissítés is kikapcsol.',
+    ytdlpUpdateOut:
+      'Megjelent a yt-dlp {version}. Kapcsold be az automatikus frissítést, hogy a következő Downtify-kiadás előtt használhasd.',
+    ytdlpFailing:
+      'A YouTube-letöltések folyamatosan hibáznak ({count} egymás után). Utolsó hiba: {error}',
+    ytdlpBootError: 'A frissített yt-dlp nem töltődött be: {error}',
+    ytdlpNotify:
+      'A Beállítások > Értesítések szólhat, ha a YouTube-letöltések folyamatosan hibáznak, ha a yt-dlp frissül, és ha a sütik kijelentkeztek.',
+    themeGrey: 'Szürke',
+    slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
+    slskdOutagePauseHint:
+      'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
   },
   shortcuts: {
     title: 'Billentyűparancsok',
@@ -2577,6 +2653,8 @@ export default {
     event_watch_done: 'Figyelések letöltései',
     event_spotify_companion:
       'Spotify-kísérő: kijelentkezett, másik fiók, csend vagy újra itt',
+    event_youtube_cookies:
+      'YouTube sütik: kijelentkezett vagy újra bejelentkezett',
     test: 'Próba',
     testHint:
       'Most küld egy üzenetet azzal, ami fent ki van töltve, mentve vagy sem.',
@@ -2589,6 +2667,12 @@ export default {
     save: 'Értesítések mentése',
     saved: 'Értesítések mentve',
     unsaved: 'Nem mentett változások',
+    event_slskd_outage:
+      'slskd nincs a Soulseeken: letöltések szüneteltetve vagy folytatva',
+    event_ytdlp:
+      'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
+    event_youtube_cookies:
+      'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
   },
   port: {
     label: 'Port',

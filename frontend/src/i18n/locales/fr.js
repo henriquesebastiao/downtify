@@ -191,6 +191,19 @@ export default {
     add: 'Mettre la playlist en favoris',
     remove: 'Retirer la playlist des favoris',
   },
+  savedLinks: {
+    title: 'Liens enregistrés',
+    hint: 'Les playlists et albums enregistrés depuis leur lien. Ils s’ouvrent en direct : les titres de votre bibliothèque sont lus depuis celle-ci, les autres en streaming. Rien n’est téléchargé.',
+    save: 'Enregistrer',
+    saved: 'Enregistré',
+    saveHint:
+      'Garder cette page dans Bibliothèque → Playlists pour l’écouter plus tard. Rien n’est téléchargé.',
+    unsaveHint: 'Retirer de vos liens enregistrés',
+    added: '« {name} » enregistré dans votre bibliothèque',
+    removed: '« {name} » retiré de vos liens enregistrés',
+    open: 'Ouvrir la bibliothèque',
+    remove: 'Retirer',
+  },
   normalization: {
     level: 'Niveau sonore',
     levelNormal: 'Normal',
@@ -558,6 +571,7 @@ export default {
       transfer_failed: 'Transferts échoués',
       tag_mismatch: 'Mauvaise chanson dans le fichier',
       unknown: 'Inconnu',
+      offline: 'slskd était hors du réseau Soulseek',
     },
     fix: {
       not_configured:
@@ -583,6 +597,8 @@ export default {
       tag_mismatch:
         'Les tags du fichier téléchargé désignaient une autre chanson : il a été mis de côté et gardé dans le dossier de slskd.',
       unknown: 'Enregistré sans raison.',
+      offline:
+        'slskd tournait mais n’était pas connecté au réseau Soulseek (le serveur Soulseek était en panne, ou slskd a été déconnecté). slskd se reconnecte tout seul ; les téléchargements se mettent en pause après une série de ces cas (Réglages → Sources audio).',
     },
   },
   queue: {
@@ -667,6 +683,22 @@ export default {
       'Un export CSV de Soundiiz, TuneMyMusic, Exportify ou similaire.',
     importButton: 'Choisir un fichier CSV',
     importFailed: 'Impossible d’importer ce CSV.',
+    bySourceSwitch: 'Afficher chaque source',
+    bySourceSwitchHint:
+      'Ce que chaque source audio a répondu pour ces morceaux, dans l’ordre où elles ont été essayées.',
+    bySourceTitle: 'Échecs, par source',
+    bySourceHint:
+      'Chaque morceau compte une fois pour chaque source essayée. Une source qui échoue pour presque tous les morceaux désigne la source, pas les morceaux.',
+    bySourceSongs: { one: '{count} morceau', other: '{count} morceaux' },
+    sourcesTried: 'Sources essayées',
+    sourceNothing: 'Rien trouvé',
+    sourceNothingBecause: 'Rien d’utilisable trouvé',
+    sourceSkipped: 'Fichier trouvé dans un format à éviter',
+    sourceFailed: 'Échec du téléchargement',
+    sourceRejected: 'Téléchargé, mais ne correspondait pas à la sortie',
+    sourceNotRecorded: 'Non enregistré',
+    sourceNotRecordedHint:
+      'Échec avant que cette version garde les détails par source, ou avant qu’une source soit essayée.',
   },
   library: {
     title: 'Bibliothèque',
@@ -1693,6 +1725,8 @@ export default {
     noSongs: 'Aucun titre de cette surveillance sur le disque',
     noSongsHint:
       'Ils apparaissent ici dès qu’une vérification les télécharge ou les trouve dans votre bibliothèque.',
+    nextTry: 'prochain essai {when}',
+    nextTryNextCheck: 'réessayé à la prochaine vérification',
   },
   origin: {
     menu: 'D’où il vient',
@@ -2286,6 +2320,46 @@ export default {
     experimental: 'Expérimental',
     experimentalHint:
       'Les applis mobiles sont encore en construction. L’appli Android n’a pas encore de version publiée, et la façon d’associer et de diffuser peut encore changer d’une version de Downtify à l’autre.',
+    themeGrey: 'Gris',
+    slskdOutagePause:
+      'Mettre les téléchargements en pause quand slskd est indisponible',
+    slskdOutagePauseHint:
+      'Après ce nombre de morceaux d’affilée que slskd n’a pas pu chercher (hors ligne, ou coupé du réseau Soulseek), la file se met en pause au lieu de les prendre sur YouTube, et les canaux de notification sont prévenus. Elle reprend toute seule dès que slskd revient. 0 désactive cette option.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'Le programme qui télécharge depuis YouTube. YouTube change souvent, et un yt-dlp trop ancien fait alors échouer tous les téléchargements jusqu’à sa mise à jour.',
+    ytdlpRunning: 'Utilisé : {version}',
+    ytdlpFromImage: 'intégré',
+    ytdlpFromUpdate: 'mis à jour',
+    ytdlpLatest: 'Plus récent : {version}',
+    ytdlpChecked: 'vérifié {when}',
+    ytdlpAuto: 'Mettre à jour yt-dlp tout seul',
+    ytdlpAutoHint:
+      'Une fois par jour, Downtify cherche un yt-dlp plus récent, le télécharge depuis PyPI, le vérifie avec sa somme de contrôle publiée et le teste sur une vidéo YouTube. Seule une version qui réussit est utilisée ; la précédente est conservée.',
+    ytdlpAutoRestart: 'Redémarrer quand c’est calme',
+    ytdlpAutoRestartHint:
+      'Un nouveau yt-dlp est chargé au démarrage de Downtify. Avec cette option, Downtify redémarre tout seul dès que rien ne se télécharge ni ne tourne.',
+    ytdlpCheck: 'Vérifier maintenant',
+    ytdlpChecking: 'Vérification…',
+    ytdlpDownloading: 'Téléchargement…',
+    ytdlpTesting: 'Test…',
+    ytdlpRestart: 'Redémarrer maintenant',
+    ytdlpRestarting: 'Redémarrage de Downtify…',
+    ytdlpPending:
+      'yt-dlp {version} est prêt et sera chargé au prochain redémarrage.',
+    ytdlpPendingImage:
+      'Le yt-dlp intégré sera rechargé au prochain redémarrage.',
+    ytdlpUsePrevious: 'Revenir à {version}',
+    ytdlpUseImage: 'Utiliser la version intégrée',
+    ytdlpUseImageConfirm:
+      'Revenir au yt-dlp fourni avec Downtify ? La mise à jour automatique est aussi désactivée.',
+    ytdlpUpdateOut:
+      'yt-dlp {version} est sorti. Activez la mise à jour automatique pour l’utiliser avant la prochaine version de Downtify.',
+    ytdlpFailing:
+      'Les téléchargements YouTube échouent sans cesse ({count} d’affilée). Dernière erreur : {error}',
+    ytdlpBootError: 'Le yt-dlp mis à jour n’a pas pu être chargé : {error}',
+    ytdlpNotify:
+      'Réglages > Notifications peut vous prévenir quand les téléchargements YouTube échouent sans cesse, quand yt-dlp est mis à jour et quand les cookies sont déconnectés.',
   },
   shortcuts: {
     title: 'Raccourcis clavier',
@@ -2621,6 +2695,7 @@ export default {
     event_watch_done: 'Téléchargements des suivis',
     event_spotify_companion:
       'Compagnon Spotify : déconnecté, autre compte, silencieux ou de retour',
+    event_youtube_cookies: 'Cookies YouTube : déconnectés ou reconnectés',
     test: 'Test',
     testHint:
       'Envoie un message maintenant avec ce qui est rempli ci-dessus, enregistré ou non.',
@@ -2633,6 +2708,11 @@ export default {
     save: 'Enregistrer les notifications',
     saved: 'Notifications enregistrées',
     unsaved: 'Modifications non enregistrées',
+    event_slskd_outage:
+      'slskd hors de Soulseek : téléchargements en pause ou repris',
+    event_ytdlp:
+      'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
+    event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',
   },
   port: {
     label: 'Port',

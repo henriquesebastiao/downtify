@@ -160,6 +160,19 @@ export default {
     add: '收藏播放列表',
     remove: '取消收藏播放列表',
   },
+  savedLinks: {
+    title: '已保存的链接',
+    hint: '你从链接保存的播放列表和专辑。打开时总是最新内容：音乐库中已有的歌曲从库中播放，其余的流式播放。不会下载任何内容。',
+    save: '保存',
+    saved: '已保存',
+    saveHint:
+      '将此页面保留在“音乐库 → 播放列表”中，以便稍后流式播放。不会下载任何内容。',
+    unsaveHint: '从已保存的链接中移除',
+    added: '已将“{name}”保存到音乐库',
+    removed: '已从已保存的链接中移除“{name}”',
+    open: '打开音乐库',
+    remove: '移除',
+  },
   normalization: {
     level: '播放音量等级',
     levelNormal: '标准',
@@ -503,6 +516,7 @@ export default {
       transfer_failed: '传输失败',
       tag_mismatch: '文件里是别的歌',
       unknown: '未知',
+      offline: 'slskd 未连接 Soulseek 网络',
     },
     fix: {
       not_configured: '在“设置 → 音频来源”中填写服务器地址和 API 密钥。',
@@ -523,6 +537,8 @@ export default {
       tag_mismatch:
         '下载文件的标签指向另一首歌，因此被搁置并保留在 slskd 文件夹中。',
       unknown: '记录时没有原因。',
+      offline:
+        'slskd 在运行，但没有登录 Soulseek 网络（Soulseek 服务器宕机，或 slskd 断开了连接）。slskd 会自动重新连接；连续出现多次后下载会暂停（设置 → 音频来源）。',
     },
   },
   queue: {
@@ -597,6 +613,21 @@ export default {
     importHint: '支持从 Soundiiz、TuneMyMusic、Exportify 等导出的 CSV 文件。',
     importButton: '选择 CSV 文件',
     importFailed: '无法导入此 CSV 文件。',
+    bySourceSwitch: '显示每个来源',
+    bySourceSwitchHint: '每个音频来源对这些歌曲的结果，按尝试顺序排列。',
+    bySourceTitle: '按来源统计失败',
+    bySourceHint:
+      '每首歌曲在它尝试过的每个来源下各计一次。如果某个来源几乎每首都失败，问题出在该来源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已尝试的来源',
+    sourceNothing: '什么也没找到',
+    sourceNothingBecause: '没找到可用的',
+    sourceSkipped: '找到的文件格式需要避免',
+    sourceFailed: '下载失败',
+    sourceRejected: '已下载，但与发行版本不符',
+    sourceNotRecorded: '未记录',
+    sourceNotRecordedHint:
+      '在此版本开始按来源记录详情之前就已失败，或尚未尝试任何来源。',
   },
   library: {
     title: '音乐库',
@@ -1527,6 +1558,8 @@ export default {
     },
     noSongs: '磁盘上没有此监控的歌曲',
     noSongsHint: '检查下载了歌曲或在音乐库中找到歌曲后，会在此显示。',
+    nextTry: '下次尝试 {when}',
+    nextTryNextCheck: '下次检查时重试',
   },
   origin: {
     menu: '查看来源',
@@ -2087,6 +2120,46 @@ export default {
     experimental: '实验功能',
     experimentalHint:
       '移动应用仍在开发中。Android 应用尚未发布，配对和流媒体机制仍可能随 Downtify 版本变化。',
+    slskdOutagePause: 'slskd 不可用时暂停下载',
+    slskdOutagePauseHint:
+      '连续这么多首歌曲 slskd 无法搜索（离线，或与 Soulseek 网络断开）后，队列会暂停，而不是改从 YouTube 下载，并通知各通知渠道。slskd 恢复后会自动继续。0 表示关闭。',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      '从 YouTube 下载的程序。YouTube 经常变化，旧版 yt-dlp 在更新前会让每次下载都失败。',
+    ytdlpRunning: '正在使用：{version}',
+    ytdlpFromImage: '内置',
+    ytdlpFromUpdate: '已更新',
+    ytdlpLatest: '最新：{version}',
+    ytdlpChecked: '检查于 {when}',
+    ytdlpAuto: '自动更新 yt-dlp',
+    ytdlpAutoHint:
+      'Downtify 每天检查一次是否有更新的 yt-dlp，从 PyPI 下载，用公布的校验和核对，并在一个 YouTube 视频上测试。只有通过测试的版本才会使用；之前的版本会保留。',
+    ytdlpAutoRestart: '空闲时重启',
+    ytdlpAutoRestartHint:
+      '新的 yt-dlp 在 Downtify 启动时加载。开启后，Downtify 会在没有下载或任务运行时自动重启。',
+    ytdlpCheck: '立即检查',
+    ytdlpChecking: '正在检查…',
+    ytdlpDownloading: '正在下载…',
+    ytdlpTesting: '正在测试…',
+    ytdlpRestart: '立即重启',
+    ytdlpRestarting: '正在重启 Downtify…',
+    ytdlpPending: 'yt-dlp {version} 已就绪，将在下次重启时加载。',
+    ytdlpPendingImage: '内置的 yt-dlp 将在下次重启时重新加载。',
+    ytdlpUsePrevious: '退回到 {version}',
+    ytdlpUseImage: '使用内置版本',
+    ytdlpUseImageConfirm:
+      '要退回到 Downtify 自带的 yt-dlp 吗？自动更新也会关闭。',
+    ytdlpUpdateOut:
+      'yt-dlp {version} 已发布。开启自动更新即可在下一个 Downtify 版本之前使用它。',
+    ytdlpFailing:
+      'YouTube 下载持续失败（连续 {count} 次）。最近的错误：{error}',
+    ytdlpBootError: '更新后的 yt-dlp 无法加载：{error}',
+    ytdlpNotify:
+      '设置 > 通知可以在 YouTube 下载持续失败、yt-dlp 更新以及 Cookie 登录失效时通知你。',
+    themeGrey: '灰色',
+    slskdOutagePause: 'slskd 不可用时暂停下载',
+    slskdOutagePauseHint:
+      '连续这么多首歌曲 slskd 无法搜索（离线，或与 Soulseek 网络断开）后，队列会暂停，而不是改从 YouTube 下载，并通知各通知渠道。slskd 恢复后会自动继续。0 表示关闭。',
   },
   shortcuts: {
     title: '键盘快捷键',
@@ -2404,6 +2477,7 @@ export default {
     event_watch_done: '关注项下载',
     event_spotify_companion:
       'Spotify 伴侣扩展：退出登录、其他账号、长时间无消息或已恢复',
+    event_youtube_cookies: 'YouTube Cookie：已退出登录或已重新登录',
     test: '测试',
     testHint: '立即用上面填写的内容发送一条消息，无论是否已保存。',
     sendTest: '发送测试',
@@ -2415,6 +2489,9 @@ export default {
     save: '保存通知设置',
     saved: '通知设置已保存',
     unsaved: '有未保存的更改',
+    event_slskd_outage: 'slskd 断开 Soulseek：下载已暂停或已恢复',
+    event_ytdlp: 'yt-dlp：YouTube 下载失败或恢复、已更新、有新版本',
+    event_youtube_cookies: 'YouTube Cookie 登录失效，或需要登录',
   },
   port: {
     label: '端口',

@@ -187,6 +187,19 @@ export default {
     add: 'Añadir playlist a favoritos',
     remove: 'Quitar playlist de favoritos',
   },
+  savedLinks: {
+    title: 'Enlaces guardados',
+    hint: 'Playlists y álbumes que guardaste desde su enlace. Se abren en directo: las canciones de tu biblioteca suenan desde ella y el resto en streaming. No se descarga nada.',
+    save: 'Guardar',
+    saved: 'Guardado',
+    saveHint:
+      'Conserva esta página en Biblioteca → Playlists para escucharla más tarde. No se descarga nada.',
+    unsaveHint: 'Quitar de tus enlaces guardados',
+    added: '“{name}” guardado en tu biblioteca',
+    removed: '“{name}” quitado de tus enlaces guardados',
+    open: 'Abrir biblioteca',
+    remove: 'Quitar',
+  },
   normalization: {
     level: 'Nivel de volumen',
     levelNormal: 'Normal',
@@ -548,6 +561,7 @@ export default {
       transfer_failed: 'Fallaron las transferencias',
       tag_mismatch: 'Canción equivocada en el archivo',
       unknown: 'Desconocido',
+      offline: 'slskd estaba fuera de la red Soulseek',
     },
     fix: {
       not_configured:
@@ -573,6 +587,8 @@ export default {
       tag_mismatch:
         'Las etiquetas del archivo descargado nombraban otra canción, así que se apartó y se guardó en la carpeta de slskd.',
       unknown: 'Registrado sin motivo.',
+      offline:
+        'slskd estaba en marcha pero sin sesión en la red Soulseek (el servidor de Soulseek estaba caído o slskd se desconectó). slskd se vuelve a conectar solo; las descargas se pausan tras una serie de estos casos (Ajustes → Fuentes de audio).',
     },
   },
   queue: {
@@ -653,6 +669,22 @@ export default {
       'Un CSV exportado de Soundiiz, TuneMyMusic, Exportify y similares.',
     importButton: 'Elegir archivo CSV',
     importFailed: 'No se pudo importar ese CSV.',
+    bySourceSwitch: 'Mostrar cada fuente',
+    bySourceSwitchHint:
+      'Lo que dijo cada fuente de audio sobre estas canciones, en el orden en que se probaron.',
+    bySourceTitle: 'Fallidas, por fuente',
+    bySourceHint:
+      'Cada canción cuenta una vez por cada fuente que probó. Si una fuente falla en casi todas las canciones, el problema es la fuente, no las canciones.',
+    bySourceSongs: { one: '{count} canción', other: '{count} canciones' },
+    sourcesTried: 'Fuentes probadas',
+    sourceNothing: 'No encontró nada',
+    sourceNothingBecause: 'No encontró nada utilizable',
+    sourceSkipped: 'Encontró un archivo en un formato a evitar',
+    sourceFailed: 'Falló la descarga',
+    sourceRejected: 'Descargada, pero no coincidía con el lanzamiento',
+    sourceNotRecorded: 'Sin registrar',
+    sourceNotRecordedHint:
+      'Falló antes de que esta versión guardara detalles por fuente, o antes de probar ninguna fuente.',
   },
   library: {
     title: 'Biblioteca',
@@ -1673,6 +1705,8 @@ export default {
     noSongs: 'Ninguna canción de esta vigilancia en el disco',
     noSongsHint:
       'Aparecen aquí cuando una comprobación las descarga o las encuentra en tu biblioteca.',
+    nextTry: 'próximo intento {when}',
+    nextTryNextCheck: 'se reintenta en la próxima comprobación',
   },
   origin: {
     menu: 'De dónde viene',
@@ -2262,6 +2296,48 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Las apps para móvil todavía se están construyendo. La app de Android aún no tiene ninguna versión publicada, y la forma de vincular y reproducir puede cambiar entre versiones de Downtify.',
+    slskdOutagePause: 'Pausar las descargas cuando slskd no funciona',
+    slskdOutagePauseHint:
+      'Tras esta cantidad de canciones seguidas que slskd no pudo buscar (desconectado o fuera de la red Soulseek), la cola se pausa en lugar de bajarlas de YouTube, y se avisa a los canales de notificación. Se reanuda sola cuando slskd vuelve. 0 lo desactiva.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'El programa que descarga de YouTube. YouTube cambia a menudo, y entonces un yt-dlp antiguo falla en todas las descargas hasta que se actualiza.',
+    ytdlpRunning: 'En uso: {version}',
+    ytdlpFromImage: 'integrado',
+    ytdlpFromUpdate: 'actualizado',
+    ytdlpLatest: 'Más reciente: {version}',
+    ytdlpChecked: 'comprobado {when}',
+    ytdlpAuto: 'Actualizar yt-dlp automáticamente',
+    ytdlpAutoHint:
+      'Una vez al día Downtify busca un yt-dlp más nuevo, lo descarga de PyPI, lo verifica con su suma de comprobación publicada y lo prueba con un vídeo de YouTube. Solo se usa una versión que lo supera; la anterior se conserva.',
+    ytdlpAutoRestart: 'Reiniciar cuando esté tranquilo',
+    ytdlpAutoRestartHint:
+      'Un yt-dlp nuevo se carga al iniciar Downtify. Con esto activado, Downtify se reinicia solo cuando no hay nada descargando ni ejecutándose.',
+    ytdlpCheck: 'Comprobar ahora',
+    ytdlpChecking: 'Comprobando…',
+    ytdlpDownloading: 'Descargando…',
+    ytdlpTesting: 'Probando…',
+    ytdlpRestart: 'Reiniciar ahora',
+    ytdlpRestarting: 'Reiniciando Downtify…',
+    ytdlpPending:
+      'yt-dlp {version} está listo y se carga en el próximo reinicio.',
+    ytdlpPendingImage:
+      'El yt-dlp integrado se vuelve a cargar en el próximo reinicio.',
+    ytdlpUsePrevious: 'Volver a {version}',
+    ytdlpUseImage: 'Usar la versión integrada',
+    ytdlpUseImageConfirm:
+      '¿Volver al yt-dlp que venía con Downtify? También se desactiva la actualización automática.',
+    ytdlpUpdateOut:
+      'Ya salió yt-dlp {version}. Activa la actualización automática para usarlo antes de la próxima versión de Downtify.',
+    ytdlpFailing:
+      'Las descargas de YouTube siguen fallando ({count} seguidas). Último error: {error}',
+    ytdlpBootError: 'El yt-dlp actualizado no se pudo cargar: {error}',
+    ytdlpNotify:
+      'Ajustes > Notificaciones puede avisarte cuando las descargas de YouTube siguen fallando, cuando se actualiza yt-dlp y cuando las cookies pierden la sesión.',
+    themeGrey: 'Gris',
+    slskdOutagePause: 'Pausar las descargas cuando slskd no funciona',
+    slskdOutagePauseHint:
+      'Tras esta cantidad de canciones seguidas que slskd no pudo buscar (desconectado o fuera de la red Soulseek), la cola se pausa en lugar de bajarlas de YouTube, y se avisa a los canales de notificación. Se reanuda sola cuando slskd vuelve. 0 lo desactiva.',
   },
   shortcuts: {
     title: 'Atajos de teclado',
@@ -2594,6 +2670,8 @@ export default {
     event_watch_done: 'Descargas de seguimientos',
     event_spotify_companion:
       'Compañero de Spotify: sesión cerrada, otra cuenta, sin noticias o de vuelta',
+    event_youtube_cookies:
+      'Cookies de YouTube: sesión cerrada o iniciada de nuevo',
     test: 'Prueba',
     testHint:
       'Envía un mensaje ahora con lo que está rellenado arriba, guardado o no.',
@@ -2606,6 +2684,12 @@ export default {
     save: 'Guardar notificaciones',
     saved: 'Notificaciones guardadas',
     unsaved: 'Cambios sin guardar',
+    event_slskd_outage:
+      'slskd fuera de Soulseek: descargas pausadas o reanudadas',
+    event_ytdlp:
+      'yt-dlp: descargas de YouTube fallando o funcionando de nuevo, actualizado, nueva versión disponible',
+    event_youtube_cookies:
+      'Cookies de YouTube sin sesión, o se pide iniciar sesión',
   },
   port: {
     label: 'Puerto',

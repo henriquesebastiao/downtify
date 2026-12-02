@@ -178,6 +178,19 @@ export default {
     add: '재생목록을 즐겨찾기에 추가',
     remove: '재생목록을 즐겨찾기에서 제거',
   },
+  savedLinks: {
+    title: '저장한 링크',
+    hint: '링크에서 저장한 재생목록과 앨범입니다. 항상 최신 상태로 열립니다. 라이브러리에 있는 곡은 라이브러리에서 재생되고 나머지는 스트리밍됩니다. 아무것도 다운로드하지 않습니다.',
+    save: '저장',
+    saved: '저장됨',
+    saveHint:
+      '나중에 스트리밍할 수 있도록 이 페이지를 라이브러리 → 재생목록에 보관합니다. 아무것도 다운로드하지 않습니다.',
+    unsaveHint: '저장한 링크에서 제거',
+    added: '“{name}”을(를) 라이브러리에 저장했습니다',
+    removed: '저장한 링크에서 “{name}”을(를) 제거했습니다',
+    open: '라이브러리 열기',
+    remove: '제거',
+  },
   normalization: {
     level: '재생 음량',
     levelNormal: '보통',
@@ -536,6 +549,7 @@ export default {
       transfer_failed: '전송 실패',
       tag_mismatch: '파일 속 곡이 다름',
       unknown: '알 수 없음',
+      offline: 'slskd가 Soulseek 네트워크에 연결되어 있지 않았음',
     },
     fix: {
       not_configured: '설정 → 오디오 소스에서 서버 URL과 API 키를 입력하세요.',
@@ -560,6 +574,8 @@ export default {
       tag_mismatch:
         '받은 파일의 태그가 다른 곡을 가리켜 slskd 폴더에 따로 두었습니다.',
       unknown: '이유 없이 기록됨.',
+      offline:
+        'slskd는 실행 중이었지만 Soulseek 네트워크에 로그인되어 있지 않았습니다(Soulseek 서버가 다운되었거나 slskd 연결이 끊김). slskd는 스스로 다시 연결합니다. 이런 일이 연달아 일어나면 다운로드가 일시 중지됩니다(설정 → 오디오 소스).',
     },
   },
   queue: {
@@ -643,6 +659,22 @@ export default {
     importHint: 'Soundiiz, TuneMyMusic, Exportify 등에서 내보낸 CSV 파일.',
     importButton: 'CSV 파일 선택',
     importFailed: '해당 CSV 파일을 가져올 수 없습니다.',
+    bySourceSwitch: '소스별로 보기',
+    bySourceSwitchHint:
+      '각 오디오 소스가 이 곡들에 대해 알려 준 내용을 시도한 순서대로 보여 줍니다.',
+    bySourceTitle: '소스별 실패',
+    bySourceHint:
+      '각 곡은 시도한 소스마다 한 번씩 셉니다. 거의 모든 곡에서 실패하는 소스가 있다면 곡이 아니라 그 소스에 문제가 있는 것입니다.',
+    bySourceSongs: { one: '{count}곡', other: '{count}곡' },
+    sourcesTried: '시도한 소스',
+    sourceNothing: '찾은 것 없음',
+    sourceNothingBecause: '쓸 만한 것을 찾지 못함',
+    sourceSkipped: '피해야 할 형식의 파일을 찾음',
+    sourceFailed: '다운로드 실패',
+    sourceRejected: '다운로드했지만 릴리스와 일치하지 않음',
+    sourceNotRecorded: '기록 없음',
+    sourceNotRecordedHint:
+      '이 버전이 소스별 정보를 기록하기 전에, 또는 어떤 소스도 시도하기 전에 실패했습니다.',
   },
   library: {
     title: '라이브러리',
@@ -1636,6 +1668,8 @@ export default {
     noSongs: '디스크에 이 모니터링의 곡이 없습니다',
     noSongsHint:
       '확인 과정에서 곡을 다운로드하거나 라이브러리에서 찾으면 여기에 표시됩니다.',
+    nextTry: '다음 시도 {when}',
+    nextTryNextCheck: '다음 확인 때 다시 시도',
   },
   origin: {
     menu: '출처 보기',
@@ -2223,6 +2257,47 @@ export default {
     experimental: '실험적 기능',
     experimentalHint:
       '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Downtify 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
+    slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
+    slskdOutagePauseHint:
+      'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'YouTube에서 다운로드하는 프로그램입니다. YouTube는 자주 바뀌며, 그러면 오래된 yt-dlp는 업데이트될 때까지 모든 다운로드에 실패합니다.',
+    ytdlpRunning: '사용 중: {version}',
+    ytdlpFromImage: '내장',
+    ytdlpFromUpdate: '업데이트됨',
+    ytdlpLatest: '최신: {version}',
+    ytdlpChecked: '{when} 확인',
+    ytdlpAuto: 'yt-dlp 자동 업데이트',
+    ytdlpAutoHint:
+      '하루에 한 번 Downtify가 더 새로운 yt-dlp를 찾아 PyPI에서 받고, 게시된 체크섬으로 확인한 뒤 YouTube 동영상으로 테스트합니다. 테스트를 통과한 버전만 사용하며, 이전 버전은 보관합니다.',
+    ytdlpAutoRestart: '한가할 때 다시 시작',
+    ytdlpAutoRestartHint:
+      '새 yt-dlp는 Downtify가 시작될 때 불러옵니다. 이 옵션을 켜면 다운로드나 실행 중인 작업이 없을 때 Downtify가 스스로 다시 시작합니다.',
+    ytdlpCheck: '지금 확인',
+    ytdlpChecking: '확인 중…',
+    ytdlpDownloading: '다운로드 중…',
+    ytdlpTesting: '테스트 중…',
+    ytdlpRestart: '지금 다시 시작',
+    ytdlpRestarting: 'Downtify 다시 시작 중…',
+    ytdlpPending:
+      'yt-dlp {version}이(가) 준비되었으며 다음에 다시 시작할 때 불러옵니다.',
+    ytdlpPendingImage: '다음에 다시 시작할 때 내장 yt-dlp를 다시 불러옵니다.',
+    ytdlpUsePrevious: '{version}(으)로 되돌리기',
+    ytdlpUseImage: '내장 버전 사용',
+    ytdlpUseImageConfirm:
+      'Downtify에 포함된 yt-dlp로 되돌릴까요? 자동 업데이트도 꺼집니다.',
+    ytdlpUpdateOut:
+      'yt-dlp {version}이(가) 나왔습니다. 다음 Downtify 릴리스 전에 사용하려면 자동 업데이트를 켜세요.',
+    ytdlpFailing:
+      'YouTube 다운로드가 계속 실패하고 있습니다(연속 {count}회). 마지막 오류: {error}',
+    ytdlpBootError: '업데이트된 yt-dlp를 불러오지 못했습니다: {error}',
+    ytdlpNotify:
+      '설정 > 알림에서 YouTube 다운로드가 계속 실패할 때, yt-dlp가 업데이트될 때, 쿠키가 로그아웃될 때 알림을 받을 수 있습니다.',
+    themeGrey: '회색',
+    slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
+    slskdOutagePauseHint:
+      'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
   },
   shortcuts: {
     title: '키보드 단축키',
@@ -2549,6 +2624,7 @@ export default {
     event_watch_done: '감시 항목 다운로드',
     event_spotify_companion:
       'Spotify 동반 확장: 로그아웃, 다른 계정, 연락 없음 또는 복귀',
+    event_youtube_cookies: 'YouTube 쿠키: 로그아웃 또는 다시 로그인',
     test: '테스트',
     testHint:
       '위에 입력된 내용으로 지금 메시지 하나를 보냅니다. 저장 여부와 상관없습니다.',
@@ -2561,6 +2637,11 @@ export default {
     save: '알림 저장',
     saved: '알림을 저장했습니다',
     unsaved: '저장하지 않은 변경 사항',
+    event_slskd_outage:
+      'slskd가 Soulseek에서 끊김: 다운로드 일시 중지 또는 재개',
+    event_ytdlp:
+      'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
+    event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',
   },
   port: {
     label: '포트',

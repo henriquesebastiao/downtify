@@ -61,7 +61,7 @@ Downtify hält die hochgeladene Datei selbst angemeldet:
 Was du weiterhin selbst tun musst:
 
 - **Aus einem privaten Fenster exportieren und es schließen.** Melde dich in einem privaten Fenster bei YouTube an, öffne in diesem Tab `youtube.com/robots.txt`, exportiere die Cookies und schließe das Fenster. Ein Tab, den du weiter benutzt, rotiert die Sitzung selbst, und Downtifys Kopie wird innerhalb von Minuten abgemeldet. Nutze dasselbe Konto möglichst nicht gleichzeitig in einem normalen Fenster.
-- **Eine neue Datei hochladen, wenn dort *Abgemeldet* steht.** Google kann die Sitzung trotzdem beenden (Passwortänderung, „Von allen Geräten abmelden“, eine Sicherheitsprüfung). Das Log sagt es auch: `YouTube cookies are signed out`.
+- **Eine neue Datei hochladen, wenn dort *Abgemeldet* steht.** Google kann die Sitzung trotzdem beenden (Passwortänderung, „Von allen Geräten abmelden“, eine Sicherheitsprüfung). Das Log sagt es auch: `YouTube cookies are signed out`, und ebenso die Benachrichtigung **YouTube-Cookies** unter [Benachrichtigungen](notifications.md) (standardmäßig an, sobald ein Kanal eingerichtet ist).
 - Manche Regionen verlangen eine vollständige Identitätsprüfung des Google-Kontos, bevor YouTube überhaupt altersbeschränkte Inhalte ausliefert. Angemeldet zu sein reicht nicht immer.
 
 ::: info Warum es keinen „Mit Google anmelden“-Button gibt

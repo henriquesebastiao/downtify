@@ -201,6 +201,12 @@ downloads are shared, and files are never stored twice.
   paths to hide, hidden song keys to show again; a hidden song stays
   out of the playlist when its watch or link brings it back - see
   ``downtify/playlist_hidden.py``)
+* ``GET|PUT|DELETE /api/library/saved-links`` (the signed-in account's
+  saved Spotify, Deezer and YouTube Music playlist and album links,
+  newest first, ``?url=`` for just that link; ``PUT`` body ``{url,
+  name, cover}`` saves one under its canonical URL, ``DELETE ?url=``
+  forgets it. Bookmarks only: nothing is downloaded - see
+  ``downtify/saved_links.py``)
 * ``POST /api/library/reconcile`` (fix stored library paths after files
   moved on disk, then refresh M3U/Navidrome playlists)
 * ``POST /api/library/external/sync`` (start a background scan of
@@ -485,6 +491,8 @@ from . import (
     navidrome_ratings,
     notifications,
     providers,
+    retry_backoff,
+    slskd_outage,
     spotify,
     spotify_companion,
     stream,
@@ -539,6 +547,7 @@ from .downloader import (
     NoAudioMatchError,
     TrackTooLongError,
     save_playlist_cover,
+    source_attempts,
 )
 from .external_library import (
     effective_external_library,
@@ -714,9 +723,17 @@ from .podcasts import (
     resolve_spotify_podcast,
     search_shows,
 )
+from .saved_links import (
+    MAX_SAVED_LINKS,
+    LinkTarget,
+    SavedLinks,
+    SavedLinksFull,
+    saved_link_target,
+)
 from .server_identity import ServerIdentity
 from .slskd_misses import SlskdMisses
 from .slskd_provider import (
+    SlskdClient,
     normalize_slskd_quality,
     reset_slskd_parallelism,
 )
@@ -867,6 +884,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         'search_retries': 5,
         'search_poll_seconds': 15,
         'download_attempts': 5,
+        # Pause the queue after this many songs in a row slskd couldn't
+        # search for (downtify/slskd_outage.py); 0 = never.
+        'outage_pause_after': 25,
         'poll_interval_seconds': 5,
         'poll_max_attempts': 60,
         'download_timeout_seconds': 600,
@@ -1122,6 +1142,8 @@ def _effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'search_retries': bounded('search_retries', 5, 1, 20),
         'search_poll_seconds': bounded('search_poll_seconds', 15, 3, 60),
         'download_attempts': bounded('download_attempts', 5, 1, 10),
+        # 0 is a real value here (never pause), so not ``bounded``.
+        'outage_pause_after': slskd_outage.pause_after(raw),
         'poll_interval_seconds': bounded('poll_interval_seconds', 5, 1, 30),
         'poll_max_attempts': bounded('poll_max_attempts', 60, 1, 300),
         'download_timeout_seconds': bounded(
@@ -1394,6 +1416,8 @@ class AppState:
     # The unfinished jobs and the pause switch, for the next start
     # (downtify/download_queue.py).
     pending_downloads: Optional[PendingDownloads] = None
+    # A new version started: the saved failed jobs run again once.
+    retry_failed_after_update: bool = False
     # Fire-and-forget work owned by the process (import batches, monitor
     # loops, playlist refresh). Cancelled in :func:`shutdown_resources`.
     background_tasks: set[asyncio.Task[Any]] = set()
@@ -1421,6 +1445,8 @@ class AppState:
     library_visibility: Optional[LibraryVisibility] = None
     manual_playlist_owners: Optional[ManualPlaylistOwners] = None
     playlist_shares: Optional[PlaylistShares] = None
+    # Each account's saved playlist / album links (downtify/saved_links.py).
+    saved_links: Optional[SavedLinks] = None
     playlist_hidden: Optional[PlaylistHiddenSongs] = None
     # Which audio provider fetched each file (downtify/file_providers.py).
     file_providers: Optional[FileProviders] = None
@@ -2474,7 +2500,21 @@ def library_stores() -> LibraryStores:
         track_owners=state.track_owners,
         playlist_hidden=state.playlist_hidden,
         listing=lambda: listing_for_request(library_context()),
+        playlist_shares=state.playlist_shares,
+        external_playlist_imports=state.external_playlist_imports,
+        manual_playlist_owners=state.manual_playlist_owners,
+        named_by_user=_named_by_user,
     )
+
+
+def _named_by_user(name: str) -> bool:
+    """Whether someone gave playlist *name* a name of their own (the
+    Library's Rename): a rename on its source then leaves it alone."""
+
+    if state.playlist_shares is None:
+        return False
+    identity = playlist_display_identity({'name': name})
+    return bool(state.playlist_shares.display_names().get(identity))
 
 
 def stored_content_key(stored_path: str) -> str:
@@ -3883,6 +3923,7 @@ def record_download_outcome(
     the download's own thread; never raises."""
 
     _record_slskd_miss(song, outcome)
+    _note_slskd_outage(song, outcome)
     log = state.download_log
     if log is None:
         return
@@ -3904,6 +3945,101 @@ def record_download_outcome(
         logger.opt(exception=True).debug(
             'Could not log the download of {}', song.get('name')
         )
+
+
+def _note_slskd_outage(song: dict[str, Any], outcome: str) -> None:
+    """Count the downloads in a row slskd couldn't search for, and pause
+    the queue once there are ``slskd.outage_pause_after`` of them (see
+    :mod:`downtify.slskd_outage`). Runs on the download's own thread."""
+
+    if outcome not in {OUTCOME_COMPLETED, 'failed'}:
+        return
+    slskd = state.settings.get('slskd') or {}
+    if not slskd.get('enabled'):
+        return
+    miss = song.get('slskd_miss')
+    if not isinstance(miss, dict):
+        if str(song.get('download_provider') or '') == 'slskd':
+            slskd_outage.watch.reset()
+        return
+    reason = str(miss.get('reason') or '')
+    if not slskd_outage.watch.note(reason, slskd_outage.pause_after(slskd)):
+        return
+    loop = state.loop
+    if loop is None or loop.is_closed():
+        return
+    try:
+        asyncio.run_coroutine_threadsafe(_pause_for_slskd_outage(), loop)
+    except Exception:
+        logger.opt(exception=True).debug('Could not pause for slskd')
+
+
+async def _pause_for_slskd_outage() -> None:
+    """Pause the queue for an slskd outage, say so, and wait for slskd."""
+
+    if queue_pause.paused:
+        return
+    watch = slskd_outage.watch
+    count = watch.streak
+    why = slskd_outage.reason_text(watch.last_reason)
+    await _set_queue_paused(True)
+    watch.paused_by_outage = True
+    logger.warning(
+        'slskd: {} downloads in a row could not use slskd ({}); '
+        'download queue paused until slskd is back',
+        count,
+        why,
+    )
+    notifications.emit(
+        'slskd_outage',
+        'downloads paused',
+        f'{count} songs in a row could not use slskd: {why}. '
+        'Downloads resume by themselves once slskd is logged in to '
+        'Soulseek again, or press Resume on the queue to carry on now.',
+    )
+    spawn_task(_watch_slskd_outage(), name='slskd-outage-watch')
+
+
+def _slskd_is_back(settings: dict[str, Any]) -> bool:
+    client = SlskdClient(settings)
+    if not client.configured():
+        return False
+    logged_in = client.logged_in()
+    if logged_in is None:
+        # An slskd that doesn't report its Soulseek login: its web API
+        # answering is all that can be told.
+        return client.can_connect()
+    return logged_in
+
+
+async def _watch_slskd_outage() -> None:
+    """Resume the queue paused by :func:`_pause_for_slskd_outage` once
+    slskd is logged in again; stop if an admin took over."""
+
+    watch = slskd_outage.watch
+    while watch.paused_by_outage and queue_pause.paused:
+        await asyncio.sleep(slskd_outage.CHECK_SECONDS)
+        if not (watch.paused_by_outage and queue_pause.paused):
+            return
+        slskd = state.settings.get('slskd') or {}
+        if not slskd.get('enabled'):
+            continue
+        try:
+            back = await asyncio.to_thread(_slskd_is_back, slskd)
+        except Exception:
+            back = False
+        if not back or not watch.paused_by_outage:
+            continue
+        watch.paused_by_outage = False
+        watch.reset()
+        await _set_queue_paused(False)
+        logger.info('slskd: back on the Soulseek network; queue resumed')
+        notifications.emit(
+            'slskd_outage',
+            'downloads resumed',
+            'slskd is logged in to Soulseek again.',
+        )
+        return
 
 
 def _record_slskd_miss(song: dict[str, Any], outcome: str) -> None:
@@ -4395,7 +4531,8 @@ def _merge_client_track_hints(
     """Copy tagging fields from the client-resolved Spotify row.
 
     ``POST /api/download/url`` re-fetches metadata from the URL only, which loses
-    ``track_number`` for rows that came from an album/playlist browse.
+    ``track_number`` and the album for rows that came from an album/playlist
+    browse or an artist watch's release.
     """
 
     if not isinstance(hints, dict) or not hints:
@@ -4440,6 +4577,17 @@ def _merge_client_track_hints(
         base['album_artist'] = album_artist.strip()
         if hints.get('compilation') is True:
             base['compilation'] = True
+    # The album the row was listed in (an album browse, an artist watch's
+    # release), unless re-resolving the URL found one: a video alone names
+    # none, so a failed watch song retried from the queue was filed under
+    # "unknown" with no album tag.
+    album_name = hints.get('album_name')
+    if (
+        isinstance(album_name, str)
+        and album_name.strip()
+        and not str(base.get('album_name') or '').strip()
+    ):
+        base['album_name'] = album_name.strip()
     # A video id or SoundCloud track the user pasted to retry a failed
     # track: download exactly that audio instead of matching again. One
     # replaces the other, so a stale one can't win the provider order.
@@ -5074,22 +5222,27 @@ async def _run_download_locked(
         else:
             logger.exception('Download failed for {}', song_id)
             message = f'Error: {exc}'
+        # What each audio source did: the Failed tab's per-source view.
+        sources = source_attempts(exc)
         job['status'] = 'error'
         job['message'] = message
-        await _remember_failed(
-            job,
-            _pending_download(
-                song,
-                song_id,
-                user_id=user_id,
-                subdir=subdir,
-                delay_seconds=delay_seconds,
-                playlist_name=playlist_name,
-                spotify_playlist_id=spotify_playlist_id,
-                track_order=track_order,
-            ),
-            message,
+        job['sources'] = sources
+        if sources:
+            # The badge names the last source tried, not the last one
+            # that reported progress (slskd's "Trying next source").
+            job['provider'] = sources[-1]['provider']
+        saved = _pending_download(
+            song,
+            song_id,
+            user_id=user_id,
+            subdir=subdir,
+            delay_seconds=delay_seconds,
+            playlist_name=playlist_name,
+            spotify_playlist_id=spotify_playlist_id,
+            track_order=track_order,
         )
+        saved.options['sources'] = sources
+        await _remember_failed(job, saved, message)
         notifications.emit('download_failed', song_label(song), message)
         await state.connections.broadcast_job(
             _job_users(job),
@@ -5098,6 +5251,8 @@ async def _run_download_locked(
                 'progress': 0,
                 'message': message,
                 'status': 'error',
+                'sources': sources,
+                **({'provider': sources[-1]['provider']} if sources else {}),
             },
         )
         raise
@@ -8500,6 +8655,84 @@ async def set_playlist_favorite_endpoint(request: Request) -> dict[str, Any]:
     return {'name': name, 'favorite': favorite}
 
 
+def _saved_links_for(request: Request) -> tuple[int, SavedLinks]:
+    """The signed-in account behind *request* and the saved-links store."""
+
+    user_id = request_user_id(request)
+    if not user_id:
+        raise HTTPException(status_code=401, detail='Sign in required')
+    if state.saved_links is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    return user_id, state.saved_links
+
+
+def _saved_link_target(url: Any) -> LinkTarget:
+    """The playlist or album *url* points at, or ``400``."""
+
+    target = saved_link_target(url)
+    if target is None:
+        raise HTTPException(
+            status_code=400,
+            detail='Only Spotify, Deezer and YouTube Music playlist and '
+            'album links can be saved',
+        )
+    return target
+
+
+@router.get('/api/library/saved-links')
+async def list_saved_links_endpoint(
+    request: Request, url: str = Query('')
+) -> dict[str, Any]:
+    """The signed-in account's saved links, newest first; with ``url``,
+    only the saved link that is that playlist or album (none when it
+    isn't saved)."""
+
+    user_id, store = _saved_links_for(request)
+    if url:
+        link = await asyncio.to_thread(
+            store.get, user_id, _saved_link_target(url).url
+        )
+        links = [link] if link else []
+    else:
+        links = await asyncio.to_thread(store.list, user_id)
+    return {'links': links, 'limit': MAX_SAVED_LINKS}
+
+
+@router.put('/api/library/saved-links')
+async def save_link_endpoint(request: Request) -> dict[str, Any]:
+    """Save a playlist or album link for the signed-in account only.
+    Saving it again refreshes its name and cover. Nothing is
+    downloaded."""
+
+    user_id, store = _saved_links_for(request)
+    payload = await _json_object(request)
+    target = _saved_link_target(payload.get('url'))
+    name = payload.get('name', '')
+    cover = payload.get('cover', '')
+    if not isinstance(name, str) or not isinstance(cover, str):
+        raise HTTPException(
+            status_code=400, detail='name and cover must be text'
+        )
+    try:
+        return await asyncio.to_thread(
+            store.save, user_id, target, name, cover
+        )
+    except SavedLinksFull as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.delete('/api/library/saved-links')
+async def remove_saved_link_endpoint(
+    request: Request, url: str = Query(...)
+) -> dict[str, Any]:
+    """Forget one of the signed-in account's saved links."""
+
+    user_id, store = _saved_links_for(request)
+    canonical = _saved_link_target(url).url
+    removed = await asyncio.to_thread(store.remove, user_id, canonical)
+    return {'url': canonical, 'removed': removed}
+
+
 def _owner_of(entry: dict[str, Any]) -> int:
     """The user id that owns the playlist *entry* (``0``: nobody)."""
 
@@ -9667,6 +9900,7 @@ async def _set_queue_paused(paused: bool) -> dict[str, Any]:
 async def pause_queue() -> dict[str, Any]:
     """Start no new download until resumed; running ones finish."""
 
+    slskd_outage.watch.admin_took_over()
     return await _set_queue_paused(True)
 
 
@@ -9674,7 +9908,57 @@ async def pause_queue() -> dict[str, Any]:
 async def resume_queue() -> dict[str, Any]:
     """Carry on with the waiting jobs, with the current settings."""
 
+    slskd_outage.watch.admin_took_over()
     return await _set_queue_paused(False)
+
+
+#: Saved in ``download_queue_state``: the versions of the last start, and
+#: when the waits of failing watch songs last started over.
+_RETRY_FINGERPRINT_KEY = 'retry_fingerprint'
+_RETRY_STARTED_OVER_KEY = 'retry_started_over'
+
+
+def _start_retry_waits_over(reason: str) -> None:
+    """Every failing watch song is tried on its watch's next check."""
+
+    moment = retry_backoff.start_over()
+    logger.info('Failing watch songs are tried again: {}', reason)
+    store = state.pending_downloads
+    if store is None:
+        return
+    try:
+        store.set_state_value(_RETRY_STARTED_OVER_KEY, moment.isoformat())
+    except Exception:
+        logger.exception('Could not save when the retries started over')
+
+
+def load_retry_waits() -> bool:
+    """At startup, before any watch check: when the waits last started
+    over. Another Downtify or yt-dlp version than on the last start
+    starts them over, and makes the saved failed downloads run again
+    (:func:`restore_download_queue`). Whether the version changed."""
+
+    store = state.pending_downloads
+    if store is None:
+        return False
+    try:
+        retry_backoff.set_started_over(
+            store.state_value(_RETRY_STARTED_OVER_KEY)
+        )
+        current = retry_backoff.fingerprint()
+        saved = store.state_value(_RETRY_FINGERPRINT_KEY)
+        if saved == current:
+            return False
+        store.set_state_value(_RETRY_FINGERPRINT_KEY, current)
+    except Exception:
+        logger.exception('Could not read the retry state')
+        return False
+    if saved is None:
+        # The first start that keeps it: nothing to compare with.
+        return False
+    _start_retry_waits_over('Downtify or yt-dlp was updated')
+    state.retry_failed_after_update = True
+    return True
 
 
 async def restore_download_queue() -> int:
@@ -9692,6 +9976,16 @@ async def restore_download_queue() -> int:
         return 0
     if await asyncio.to_thread(store.paused):
         queue_pause.pause()
+    if state.retry_failed_after_update:
+        # A new version may download what failed: the saved failed
+        # jobs run again, once, as if each was retried.
+        state.retry_failed_after_update = False
+        requeued = await asyncio.to_thread(store.requeue_failed)
+        if requeued:
+            logger.info(
+                'Download queue: {} failed job(s) retried after the update',
+                requeued,
+            )
     rows = await asyncio.to_thread(store.rows)
     await _restore_failed_jobs(store, {row.song_id for row in rows})
     if not rows or state.downloader is None:
@@ -9743,6 +10037,10 @@ async def _restore_failed_jobs(
         if job is None:
             continue
         job['message'] = row.message
+        sources = row.options.get('sources')
+        job['sources'] = sources if isinstance(sources, list) else []
+        if job['sources']:
+            job['provider'] = str(job['sources'][-1].get('provider') or '')
         job[_SAVED_FAILED] = True
         restored += 1
     if restored:
@@ -10087,6 +10385,12 @@ async def update_settings_endpoint(
             state.settings['audio_providers'] = _effective_audio_providers(
                 state.settings
             )
+            if state.settings['audio_providers'] != (
+                _effective_audio_providers(previous)
+            ):
+                # Other sources may have what failed: every failing
+                # watch song is tried on its next check.
+                _start_retry_waits_over('the audio sources changed')
         if 'format' in payload:
             # The Downloads format can't be one to avoid.
             state.settings['avoid_formats'] = normalize_formats(
@@ -12096,6 +12400,7 @@ def _artist_releases(
         db.catalogue.tracks(watch.id),
         songs,
         db.releases.counts(watch.id),
+        db.releases.files(watch.id),
     )
     releases = artist_catalogue.catalogue_view(
         db.catalogue.rows(watch.id),
@@ -12242,17 +12547,19 @@ async def download_missing_artist_releases(
 
     async def run() -> None:
         try:
-            await check_watch(
-                watch,
-                db,
-                state.downloader,  # type: ignore[arg-type]
-                state.connections.broadcast,
-                loop,
-                state.settings,
-                library_stores(),
-                state.podcasts,
-                fill_missing=True,
-            )
+            # Asked for: failing songs are tried too, waiting or not.
+            with retry_backoff.every_failure():
+                await check_watch(
+                    watch,
+                    db,
+                    state.downloader,  # type: ignore[arg-type]
+                    state.connections.broadcast,
+                    loop,
+                    state.settings,
+                    library_stores(),
+                    state.podcasts,
+                    fill_missing=True,
+                )
         except Exception:
             logger.exception('Downloading what "{}" misses failed', watch.name)
 
@@ -12327,18 +12634,21 @@ async def manual_check_playlist(
 
     async def _run() -> None:
         try:
-            count = await check_watch(
-                playlist,
-                db,
-                state.downloader,
-                state.connections.broadcast,
-                loop,
-                # Was omitted before, which silently ignored the
-                # delay-between-downloads setting on a manual check.
-                state.settings,
-                library_stores(),
-                state.podcasts,
-            )
+            # A check asked for tries every failing song, waiting or not
+            # (downtify/retry_backoff.py).
+            with retry_backoff.every_failure():
+                count = await check_watch(
+                    playlist,
+                    db,
+                    state.downloader,
+                    state.connections.broadcast,
+                    loop,
+                    # Was omitted before, which silently ignored the
+                    # delay-between-downloads setting on a manual check.
+                    state.settings,
+                    library_stores(),
+                    state.podcasts,
+                )
             logger.info(
                 'Manual check: downloaded {} new track(s) from "{}"',
                 count,
@@ -12699,6 +13009,26 @@ def _monitor_provenance(
     }
 
 
+def _failures_with_next_try(
+    failures: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Each failing song with ``next_try``: when its watch tries it again
+    (ISO), ``None`` on the next check (downtify/retry_backoff.py)."""
+
+    waiting = retry_backoff.waiting(failures)
+    return [
+        {
+            **row,
+            'next_try': (
+                waiting[str(row.get('track_id'))].isoformat()
+                if str(row.get('track_id')) in waiting
+                else None
+            ),
+        }
+        for row in failures
+    ]
+
+
 @router.delete('/api/monitor/playlists/{playlist_id}/failures')
 async def monitor_playlist_clear_failures(
     playlist_id: int, request: Request
@@ -12789,5 +13119,5 @@ def _monitor_watch_tracks(
         'watch': watch.to_dict(),
         'tracks': tracks,
         'missing': len(order) - len(on_disk),
-        'failures': db.history.failures(watch.id),
+        'failures': _failures_with_next_try(db.history.failures(watch.id)),
     }

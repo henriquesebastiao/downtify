@@ -177,6 +177,19 @@ export default {
     add: 'Add playlist to favorites',
     remove: 'Remove playlist from favorites',
   },
+  savedLinks: {
+    title: 'Saved links',
+    hint: 'Playlists and albums you saved from their link. They open live: songs in your library play from it, the rest stream. Nothing is downloaded.',
+    save: 'Save',
+    saved: 'Saved',
+    saveHint:
+      'Keep this page in Library → Playlists to stream it later. Nothing is downloaded.',
+    unsaveHint: 'Remove from your saved links',
+    added: 'Saved “{name}” to your Library',
+    removed: 'Removed “{name}” from your saved links',
+    open: 'Open Library',
+    remove: 'Remove',
+  },
   normalization: {
     level: 'Playback level',
     levelNormal: 'Normal',
@@ -522,6 +535,7 @@ export default {
     reason: {
       not_configured: 'slskd not set up',
       unreachable: "Couldn't reach slskd",
+      offline: 'slskd was off the Soulseek network',
       search_failed: "Search didn't start",
       search_timeout: 'Search ran out of time',
       no_results: 'Nobody shared it',
@@ -538,6 +552,8 @@ export default {
         'Fill in the server URL and API key in Settings → Audio sources.',
       unreachable:
         'slskd was down or unreachable at the time. Check that it runs and the server URL is right.',
+      offline:
+        'slskd was running but not logged in to the Soulseek network (the Soulseek server was down, or slskd was disconnected). slskd reconnects by itself; downloads pause after a run of these (Settings → Audio sources).',
       search_failed:
         'slskd refused the search, often while it is still connecting to the Soulseek network.',
       search_timeout:
@@ -617,6 +633,22 @@ export default {
     retry: 'Retry',
     remove: 'Remove from queue',
     failedGeneric: 'The download failed.',
+    bySourceSwitch: 'Show each source',
+    bySourceSwitchHint:
+      'What every audio source said for these songs, in the order they were tried.',
+    bySourceTitle: 'Failed, by source',
+    bySourceHint:
+      'Each song counts once for every source it tried. A source failing for nearly every song points at that source, not the songs.',
+    bySourceSongs: { one: '{count} song', other: '{count} songs' },
+    sourcesTried: 'Sources tried',
+    sourceNothing: 'Found nothing',
+    sourceNothingBecause: 'Found nothing usable',
+    sourceSkipped: 'Found a file in a format to avoid',
+    sourceFailed: 'Download failed',
+    sourceRejected: "Downloaded, but it didn't match the release",
+    sourceNotRecorded: 'Not recorded',
+    sourceNotRecordedHint:
+      'Failed before this version kept per-source details, or before any source was tried.',
     overridePlaceholder:
       'Paste a YouTube or SoundCloud link to use as the audio',
     useLink: 'Use this link',
@@ -1607,9 +1639,11 @@ export default {
     },
     failuresClear: 'Clear',
     failuresClearHint:
-      'Clear starts the list over after you changed a setting; songs that still fail come back on the next check.',
+      'A failing song is tried less often the longer it fails: after an hour at first, at most a week apart. Check now, an update or other audio sources try them all again. Clear starts the list over after you changed a setting; songs that still fail come back on the next check.',
     attempts: { one: '{count} try', other: '{count} tries' },
     lastTried: 'last tried {when}',
+    nextTry: 'next try {when}',
+    nextTryNextCheck: 'tried again on the next check',
     songsTitle: 'Songs from this watch',
     songsHint:
       'Newest first, including songs that have since left the playlist. Select some to play them, add them to a playlist or delete them.',
@@ -1716,8 +1750,10 @@ export default {
     leaveBody: 'Your changes to the settings haven’t been saved.',
     appearance: 'Appearance',
     theme: 'Theme',
-    themeHint: 'System follows your device’s light or dark mode.',
+    themeHint:
+      'Grey is a softer dark theme, easier on the eyes over long sessions. System follows your device’s light or dark mode.',
     themeDark: 'Dark',
+    themeGrey: 'Grey',
     themeLight: 'Light',
     themeSystem: 'System',
     language: 'Language',
@@ -1821,6 +1857,9 @@ export default {
     slskdQueuedTimeout: 'Queued timeout',
     slskdTimeoutHint:
       'How long one download may take before the next candidate is tried.',
+    slskdOutagePause: 'Pause downloads when slskd is down',
+    slskdOutagePauseHint:
+      'After this many songs in a row that slskd could not search for (offline, or cut off from the Soulseek network), the queue pauses instead of fetching them from YouTube, and the notification channels hear about it. It resumes by itself once slskd is back. 0 turns this off.',
     slskdQueuedTimeoutHint:
       'How long to wait in another user’s upload queue before moving on.',
     slskdProfile: 'Quality profile',
@@ -1878,6 +1917,39 @@ export default {
       'YouTube no longer accepts these cookies. Sign in to YouTube in a private window, export a new cookies.txt, close the window and upload the file here.',
     cookiesKeepAliveHint:
       'Downtify keeps these cookies signed in by refreshing them every few minutes. Export them from a private window and close it afterwards: a browser tab left open rotates them and signs this copy out.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'The program that downloads from YouTube. YouTube changes often, and an older yt-dlp then fails every download until it is updated.',
+    ytdlpRunning: 'In use: {version}',
+    ytdlpFromImage: 'built in',
+    ytdlpFromUpdate: 'updated',
+    ytdlpLatest: 'Newest: {version}',
+    ytdlpChecked: 'checked {when}',
+    ytdlpAuto: 'Update yt-dlp by itself',
+    ytdlpAutoHint:
+      'Once a day Downtify looks for a newer yt-dlp, downloads it from PyPI, checks it against its published checksum and tests it on a YouTube video. Only a version that passes is used; the one before it is kept.',
+    ytdlpAutoRestart: "Restart when it's quiet",
+    ytdlpAutoRestartHint:
+      'A new yt-dlp is loaded when Downtify starts. With this on, Downtify restarts by itself once nothing is downloading or running.',
+    ytdlpCheck: 'Check now',
+    ytdlpChecking: 'Checking…',
+    ytdlpDownloading: 'Downloading…',
+    ytdlpTesting: 'Testing…',
+    ytdlpRestart: 'Restart now',
+    ytdlpRestarting: 'Restarting Downtify…',
+    ytdlpPending: 'yt-dlp {version} is ready and loads at the next restart.',
+    ytdlpPendingImage: 'The built-in yt-dlp loads again at the next restart.',
+    ytdlpUsePrevious: 'Go back to {version}',
+    ytdlpUseImage: 'Use the built-in version',
+    ytdlpUseImageConfirm:
+      'Go back to the yt-dlp that came with Downtify? Updating by itself is switched off too.',
+    ytdlpUpdateOut:
+      'yt-dlp {version} is out. Switch on updating by itself to use it before the next Downtify release.',
+    ytdlpFailing:
+      'YouTube downloads keep failing ({count} in a row). Last error: {error}',
+    ytdlpBootError: 'The updated yt-dlp would not load: {error}',
+    ytdlpNotify:
+      'Settings > Notifications can tell you when YouTube downloads keep failing, when yt-dlp is updated and when the cookies are signed out.',
     audioGroup: 'Audio',
     format: 'Format',
     formatHint: 'Files downloaded from YouTube are converted to this format.',
@@ -2525,6 +2597,10 @@ export default {
     event_watch_done: 'Watch downloads',
     event_spotify_companion:
       'Spotify companion: signed out, other account, quiet or back',
+    event_slskd_outage: 'slskd off Soulseek: downloads paused or resumed',
+    event_ytdlp:
+      'yt-dlp: YouTube downloads failing or working again, updated, update out',
+    event_youtube_cookies: 'YouTube cookies signed out, or a sign-in wanted',
     test: 'Test',
     testHint:
       'Sends one message now with what is filled in above, saved or not.',

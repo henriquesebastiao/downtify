@@ -31,6 +31,10 @@ from starlette.exceptions import HTTPException as StaticHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from uvicorn import Config, Server
 
+# Must stay the first downtify import: it puts the yt-dlp saved by
+# Settings > Sources > YouTube on sys.path before anything imports
+# yt-dlp (downtify/ytdlp_boot.py).
+import downtify.ytdlp_boot  # noqa: F401
 from downtify import (
     __version__,
     account_routes,
@@ -46,10 +50,13 @@ from downtify import (
     mobile_routes,
     navidrome_ratings_routes,
     notification_routes,
+    notifications,
     spotify_companion_routes,
     storage_quota_routes,
     trash_routes,
     wanted_routes,
+    ytdlp_health,
+    ytdlp_routes,
 )
 from downtify.activity import ActivityLog
 from downtify.auth import AuthMiddleware, AuthStore, auth_disabled_from_env
@@ -143,15 +150,18 @@ from downtify.playlist_spotify_cache import (
 )
 from downtify.podcasts import PodcastStore
 from downtify.proxy_config import configure_outbound_proxy
+from downtify.saved_links import SavedLinks
 from downtify.server_identity import ServerIdentity
 from downtify.server_port import (
     DEFAULT_PORT,
+    request_restart,
     resolve_port,
     restart_wanted,
     set_restart_handler,
     write_runtime_port,
 )
 from downtify.slskd_misses import SlskdMisses
+from downtify.startup_timing import StartupTimings
 from downtify.storage_quota import StorageQuotas
 from downtify.stream import stream_cache_from_env
 from downtify.telemetry import redact_url_secrets
@@ -164,6 +174,12 @@ from downtify.traffic import (
 )
 from downtify.transcode import transcoder_from_env
 from downtify.update_check import UpdateChecker, update_check_loop
+from downtify.ytdlp_update import (
+    YtdlpUpdater,
+    version_key,
+    ytdlp_update_loop,
+)
+from downtify.ytdlp_update import running_version as running_ytdlp_version
 
 load_dotenv()
 
@@ -238,6 +254,63 @@ def _setup_logging(level: str) -> None:
 DOWNLOAD_DIR = Path(os.getenv('DOWNLOAD_DIR', '/downloads'))
 DATABASE_DIR = Path(os.getenv('DATABASE_DIR', '/data'))
 WEB_GUI_LOCATION = os.getenv('WEB_GUI_LOCATION', '/downtify/frontend/dist')
+
+
+def _downtify_quiet() -> bool:
+    """Nothing is downloading and no long job runs: a restart (for a new
+    yt-dlp) interrupts nothing."""
+
+    if any(
+        job.get('status') in {'queued', 'downloading'}
+        for job in api.state.download_jobs.values()
+    ):
+        return False
+    runner = api.state.upgrade_runner
+    if runner is not None and runner.busy():
+        return False
+    return not any(
+        task.state == 'running'
+        for task in notifications.dispatcher.read_tasks()
+    )
+
+
+def _ytdlp_updater() -> YtdlpUpdater:
+    def cookies_file() -> Optional[str]:
+        store = api.state.cookies_store
+        path = store.active_path() if store is not None else None
+        return str(path) if path else None
+
+    updater = YtdlpUpdater(
+        DATABASE_DIR,
+        cookies_file=cookies_file,
+        is_idle=_downtify_quiet,
+        restart=request_restart,
+    )
+
+    def update_hint() -> str:
+        state = updater.load()
+        latest = state['latest']
+        newer = latest and version_key(latest) > version_key(
+            running_ytdlp_version()
+        )
+        if state['enabled']:
+            return 'Checking for a newer yt-dlp now. '
+        if newer:
+            return (
+                f'yt-dlp {latest} is out: turn on "Update yt-dlp by '
+                'itself" in Settings > Sources. '
+            )
+        return (
+            'Turn on "Update yt-dlp by itself" in Settings > Sources to '
+            'get fixes without waiting for a Downtify release. '
+        )
+
+    ytdlp_health.monitor.version = running_ytdlp_version
+    ytdlp_health.monitor.on_broken = updater.ask_soon
+    ytdlp_health.monitor.update_hint = update_hint
+    return updater
+
+
 #: ``Cache-Control`` for the hashed files under ``assets/``.
 IMMUTABLE_ASSET = 'public, max-age=31536000, immutable'
 DEFAULT_HOST = os.getenv('HOST', '0.0.0.0')
@@ -442,18 +515,38 @@ def _downloads_using_disk() -> bool:
 def _warm_library_listing() -> None:
     """Build ``GET /tracks`` in the background so the first UI load is warm."""
 
+    began = time.monotonic()
     try:
         ctx = api.library_context()
         set_listing_refresh_fn(lambda: list_library_entries(ctx))
-        list_library_entries(ctx)
+        entries = list_library_entries(ctx)
     except Exception:
         logger.opt(exception=True).debug('Library listing warm failed')
+        return
+    # In the background, after start-up: the first library page waits
+    # for it, so it gets its own line.
+    logger.info(
+        'Library listing ready: {} song(s) in {:.1f} s',
+        len(entries),
+        time.monotonic() - began,
+    )
 
 
-def _open_library_stores(monitor_db_path: Path | Database) -> None:
+def _since(timings: Optional[StartupTimings], name: str, began: float) -> None:
+    if timings is not None:
+        timings.since(name, began)
+
+
+def _open_library_stores(
+    monitor_db_path: Path | Database,
+    timings: Optional[StartupTimings] = None,
+) -> None:
     """Open the library catalog/index/cache stores in /data and backfill the
-    track index and playlist catalog from Playlist Monitor history."""
+    track index and playlist catalog from Playlist Monitor history.
 
+    With *timings*, each part is timed for the start-up log."""
+
+    stores_began = time.monotonic()
     library_db = db_runtime.db_target('library', DATABASE_DIR)
     api.state.track_index = TrackIndex(library_db)
     api.state.navidrome_index = NavidromeIndex(library_db)
@@ -463,6 +556,8 @@ def _open_library_stores(monitor_db_path: Path | Database) -> None:
     api.state.playlist_catalog = PlaylistCatalog(library_db)
     api.state.manual_playlist_owners = ManualPlaylistOwners(library_db)
     api.state.playlist_shares = PlaylistShares(library_db)
+    # Playlist and album links saved to stream (downtify/saved_links.py).
+    api.state.saved_links = SavedLinks(library_db)
     api.state.playlist_hidden = PlaylistHiddenSongs(library_db)
     api.state.file_providers = FileProviders(library_db)
     api.state.download_log = DownloadLog(library_db)
@@ -479,6 +574,9 @@ def _open_library_stores(monitor_db_path: Path | Database) -> None:
         queue_pause.pause()
     else:
         queue_pause.resume()
+    # Before any watch check: how long failing songs still wait, and
+    # whether an update starts those waits over (downtify/retry_backoff.py).
+    api.load_retry_waits()
     api.state.playlist_spotify_cache = PlaylistSpotifyCache(library_db)
     api.state.lyrics_cache = LyricsLookupCache(library_db)
     api.state.likes = LikedTracks(library_db)
@@ -564,9 +662,13 @@ def _open_library_stores(monitor_db_path: Path | Database) -> None:
     api.state.external_sync = ExternalSyncJob(
         DATABASE_DIR / 'external_sync.json'
     )
+    _since(timings, 'opening the library stores', stores_began)
     ctx = api.library_context()
-    # The library is unreachable until these two finish, and they go
-    # through every watch's download history on every start.
+    # The library is unreachable until these two finish. They go through
+    # every watch's download history on every start but write only what
+    # changed, so a normal start is quick. They stay before the library
+    # opens: watches and the restored queue must see old songs indexed,
+    # or they would download them again.
     backfill_started = time.monotonic()
     try:
         imported = api.state.track_index.backfill_from_monitor_db(
@@ -580,6 +682,8 @@ def _open_library_stores(monitor_db_path: Path | Database) -> None:
             )
     except Exception:
         logger.exception('Track library backfill from monitor db failed')
+    _since(timings, 'watch history: track index', backfill_started)
+    catalog_began = time.monotonic()
     try:
         linked = api.state.playlist_catalog.backfill_from_monitor_db(
             monitor_db_path,
@@ -593,10 +697,12 @@ def _open_library_stores(monitor_db_path: Path | Database) -> None:
             )
     except Exception:
         logger.exception('Playlist catalog backfill from monitor db failed')
+    _since(timings, 'watch history: playlist catalog', catalog_began)
     logger.info(
         'Watch history checked against the library in {:.1f} s',
         time.monotonic() - backfill_started,
     )
+    batches_began = time.monotonic()
     try:
         registered = ensure_batch_records(
             api.state.playlist_batch_store,
@@ -609,6 +715,7 @@ def _open_library_stores(monitor_db_path: Path | Database) -> None:
             )
     except Exception:
         logger.exception('Playlist batch sync from library failed')
+    _since(timings, 'playlist batches', batches_began)
 
 
 def open_auth_store() -> AuthStore:
@@ -655,6 +762,8 @@ def build_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # The page answers once every step up to ``yield`` is done.
+        timings = StartupTimings()
         loop = asyncio.get_running_loop()
         start_catalog_worker()
         api.state.loop = loop
@@ -664,14 +773,15 @@ def build_app() -> FastAPI:
             )
         )
         db_path = db_runtime.db_target('monitor', DATABASE_DIR)
-        api.state.monitor_db = PlaylistMonitorDB(db_path)
+        with timings.step('opening the watch database'):
+            api.state.monitor_db = PlaylistMonitorDB(db_path)
         api.state.downloader.download_policy = (
             api.state.monitor_db.download_policy
         )
         api.state.downloader.download_policy_limit = lambda: (
             api.state.settings.get('download_retry_budget_minutes', 0)
         )
-        _open_library_stores(db_path)
+        _open_library_stores(db_path, timings)
         if api.state.library_trash is not None:
             api.spawn_task(
                 trash_routes.watch_trash(), name='library-trash-events'
@@ -681,7 +791,8 @@ def build_app() -> FastAPI:
         # batches, shows, watches and history). Later arrivals record
         # their real downloader.
         try:
-            await asyncio.to_thread(api.migrate_first_run_ownership)
+            with timings.step('ownership check'):
+                await asyncio.to_thread(api.migrate_first_run_ownership)
         except Exception:
             logger.opt(exception=True).warning(
                 'Ownership backfill failed; will retry on next start'
@@ -704,7 +815,8 @@ def build_app() -> FastAPI:
         # The Spotify companion's store, before the monitor starts: with
         # it on, personal Spotify mixes are read by the companion, never
         # signed out (downtify/spotify_companion.py).
-        spotify_companion_routes.store()
+        with timings.step('Spotify companion'):
+            spotify_companion_routes.store()
         api.spawn_task(spotify_companion_routes.run(), name='companion-loop')
         # Watch downloads share the "Parallel downloads" limit.
         share_download_slots(lambda: api.state.download_semaphore)
@@ -756,6 +868,14 @@ def build_app() -> FastAPI:
             update_check_loop(api.state.update_checker),
             name='update-check-loop',
         )
+        # Settings > Sources > YouTube: yt-dlp updates itself when that
+        # is on, and YouTube downloads that keep failing are reported
+        # (downtify/ytdlp_update.py, downtify/ytdlp_health.py).
+        api.state.ytdlp_updater = _ytdlp_updater()
+        api.spawn_task(
+            ytdlp_update_loop(api.state.ytdlp_updater),
+            name='ytdlp-update-loop',
+        )
         # The library's size once an hour, for the growth on the library
         # usage page (downtify/library_usage.py).
         api.spawn_task(api.usage_snapshot_loop(), name='usage-snapshot-loop')
@@ -782,12 +902,14 @@ def build_app() -> FastAPI:
                 port=_LISTEN['port'],
                 host=_LISTEN['host'],
             )
-            if await announcer.start():
-                api.state.discovery = announcer
+            with timings.step('network discovery'):
+                if await announcer.start():
+                    api.state.discovery = announcer
         # The liked songs playlist is a file; if it was deleted (or the
         # library moved) while Downtify was off, write it again.
         try:
-            api._sync_liked_playlist()
+            with timings.step('liked songs playlist'):
+                api._sync_liked_playlist()
         except Exception:
             logger.exception('Liked songs playlist: could not sync')
         # A library upgrade can run for hours, so a restart in the
@@ -796,15 +918,18 @@ def build_app() -> FastAPI:
             'library_only'
         ):
             try:
-                api.state.upgrade_runner.resume_after_restart()
+                with timings.step('library upgrade resume'):
+                    api.state.upgrade_runner.resume_after_restart()
             except Exception:
                 logger.exception('Library upgrade: could not resume')
         # The download queue (and its pause switch) outlives a restart
         # or an update: unfinished jobs are queued again.
         try:
-            await api.restore_download_queue()
+            with timings.step('download queue restore'):
+                await api.restore_download_queue()
         except Exception:
             logger.exception('Download queue: could not restore')
+        timings.log_ready()
 
         yield
 
@@ -976,6 +1101,7 @@ def build_app() -> FastAPI:
     app.include_router(notification_routes.router)
     app.include_router(spotify_companion_routes.router)
     app.include_router(aurral_routes.router)
+    app.include_router(ytdlp_routes.router)
 
     @app.get('/list')
     def list_downloads(request: Request, refresh: bool = False) -> list[str]:

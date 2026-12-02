@@ -56,7 +56,14 @@ EVENTS = (
     'new_releases',
     'watch_done',
     'spotify_companion',
+    'slskd_outage',
+    'ytdlp',
+    'youtube_cookies',
 )
+#: Events added after channels were first saved, with the date. A saved
+#: channel that never saw one (``known_events`` lacks it) gets its
+#: default, so an event that is on by default reaches existing setups.
+_ADDED_EVENTS = ('slskd_outage', 'ytdlp', 'youtube_cookies')  # 2026-11
 CHANNELS = ('discord', 'ntfy', 'gotify', 'webhook')
 
 #: Settings that are secrets: never sent back to the page.
@@ -78,7 +85,14 @@ POLL_SECONDS = 3.0
 #: Seconds between two messages to one channel (Discord allows ~5/2s).
 CHANNEL_GAP = 1.0
 
-_DEFAULT_EVENTS = ['download_failed', 'new_releases', 'spotify_companion']
+_DEFAULT_EVENTS = [
+    'download_failed',
+    'new_releases',
+    'spotify_companion',
+    'slskd_outage',
+    'ytdlp',
+    'youtube_cookies',
+]
 _DEFAULT_PHASES = ['start', 'finish', 'fail']
 
 
@@ -92,6 +106,7 @@ def _channel_defaults(name: str) -> dict[str, Any]:
             if p in _DEFAULT_PHASES or (p == 'progress' and name == 'discord')
         ],
         'events': list(_DEFAULT_EVENTS),
+        'known_events': list(EVENTS),
     }
     if name == 'discord':
         base.update(
@@ -138,6 +153,19 @@ def _user_ids(value: Any) -> str:
     return ' '.join(p for p in parts if p.isdigit())[:1000]
 
 
+def _events(given: dict[str, Any], default: list[str]) -> list[str]:
+    """A saved channel's events, plus the default-on events it never saw."""
+
+    events = _pick(given.get('events'), EVENTS, default)
+    if not isinstance(given.get('events'), list):
+        return events
+    known = given.get('known_events')
+    if not isinstance(known, list):
+        known = [e for e in EVENTS if e not in _ADDED_EVENTS]
+    unseen = {e for e in default if e not in known}
+    return [e for e in EVENTS if e in events or e in unseen]
+
+
 def effective(raw: Any) -> dict[str, Any]:
     """A fresh, complete settings dict; unknown or bad values fall back
     to their defaults."""
@@ -161,7 +189,8 @@ def effective(raw: Any) -> dict[str, Any]:
             'enabled': given.get('enabled') is True,
             'tasks': _pick(given.get('tasks'), TASKS, base['tasks']),
             'phases': _pick(given.get('phases'), PHASES, base['phases']),
-            'events': _pick(given.get('events'), EVENTS, base['events']),
+            'events': _events(given, base['events']),
+            'known_events': list(EVENTS),
         }
         if name == 'discord':
             mode = given.get('mode')
@@ -350,6 +379,19 @@ _EVENT_TEXT = {
         'Spotify companion: {n} changes',
         'warning',
     ),
+    # slskd couldn't search, so the queue was paused - or it is back
+    # (downtify/slskd_outage.py).
+    'slskd_outage': ('slskd', 'slskd: {n} changes', 'warning'),
+    # YouTube downloads keep failing, or yt-dlp was updated, failed its
+    # test or has an update (downtify/ytdlp_health.py, ytdlp_update.py).
+    'ytdlp': ('yt-dlp', 'yt-dlp: {n} changes', 'warning'),
+    # The YouTube cookies were signed out, or YouTube asks for a sign-in
+    # (downtify/cookie_refresh.py, ytdlp_health.py).
+    'youtube_cookies': (
+        'YouTube cookies',
+        'YouTube cookies: {n} changes',
+        'warning',
+    ),
 }
 
 
@@ -466,6 +508,9 @@ class Channel:
     async def edit(self, client: Client, handle: str, msg: Message) -> None:
         raise NotImplementedError
 
+    async def delete(self, client: Client, handle: str) -> None:
+        raise NotImplementedError
+
 
 class DiscordWebhook(Channel):
     name = 'discord'
@@ -489,6 +534,14 @@ class DiscordWebhook(Channel):
             'PATCH',
             f'{self.cfg["webhook_url"]}/messages/{handle}',
             json={'embeds': [discord_embed(msg)]},
+        )
+
+    async def delete(self, client: Client, handle: str) -> None:
+        await _request(
+            client,
+            'Discord',
+            'DELETE',
+            f'{self.cfg["webhook_url"]}/messages/{handle}',
         )
 
 
@@ -519,6 +572,16 @@ class DiscordBotChannel(Channel):
             f'/messages/{handle}',
             headers=self._headers(),
             json={'embeds': [discord_embed(msg)]},
+        )
+
+    async def delete(self, client: Client, handle: str) -> None:
+        await _request(
+            client,
+            'Discord',
+            'DELETE',
+            f'{DISCORD_API}/channels/{self.cfg["channel_id"]}'
+            f'/messages/{handle}',
+            headers=self._headers(),
         )
 
 
@@ -847,14 +910,39 @@ class Dispatcher:
                     client, name, ch, task_message(task, 'start')
                 )
                 continue
-            # finish / fail: settle the live message, then announce.
+            # finish / fail. The result replaces the live message, so a
+            # task leaves one message and the result still notifies (an
+            # edit doesn't). Without an end message, the live one is
+            # edited to show the result; so is one that can't be removed.
+            msg = task_message(task, phase)
+            announce = wants_task(ch, task.kind, phase)
             if live.handle and editable:
-                await self._send(
-                    client, name, ch, task_message(task, phase), live.handle
-                )
-            if wants_task(ch, task.kind, phase):
-                await self._send(client, name, ch, task_message(task, phase))
+                if not (
+                    announce
+                    and await self._remove(client, name, ch, live.handle)
+                ):
+                    await self._send(client, name, ch, msg, live.handle)
+            if announce:
+                await self._send(client, name, ch, msg)
             self._live.pop((name, task.key), None)
+
+    async def _remove(
+        self, client: Client, name: str, ch: dict[str, Any], handle: str
+    ) -> bool:
+        """Delete a live message; whether it went. A failure is only
+        logged: the message is then edited instead."""
+
+        gap = CHANNEL_GAP - (time.monotonic() - self._last_send.get(name, 0))
+        if gap > 0:
+            await asyncio.sleep(gap)
+        try:
+            await make_channel(name, ch).delete(client, handle)
+        except SendError as exc:
+            logger.info('notifications: {} delete failed: {}', name, exc)
+            return False
+        finally:
+            self._last_send[name] = time.monotonic()
+        return True
 
     async def tick(self, client: Client, *, flush: bool = False) -> None:
         """One round: read the tasks, send what changed and what is
