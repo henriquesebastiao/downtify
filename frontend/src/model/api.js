@@ -591,6 +591,29 @@ function getTrackLoudness(file) {
   })
 }
 
+const radioSettingsPath = '/api/v1/radio/settings'
+const radioSettingsRequest = { timeout: 6000, headers: { 'X-Downtify-Radio': '1' } }
+
+function getRadioSettings() {
+  return API.get(radioSettingsPath, radioSettingsRequest)
+}
+
+function saveRadioSettings(change) {
+  return API.post(radioSettingsPath, change, radioSettingsRequest)
+}
+
+function checkRadioConnection() {
+  return API.post(radioSettingsPath + '/check', {}, radioSettingsRequest)
+}
+
+function getRadioStatus() {
+  return API.get('/api/v1/radio', radioSettingsRequest)
+}
+
+function prepareRadio() {
+  return API.post('/api/v1/radio/wake', {}, { ...radioSettingsRequest, timeout: 26000 })
+}
+
 function getLoudnessStatus() {
   return API.get('/api/library/loudness/status', { quiet: true })
 }
@@ -1456,6 +1479,11 @@ export default {
   discoverExternalPlaylists,
   importExternalPlaylists,
   getTrackLoudness,
+  getRadioSettings,
+  getRadioStatus,
+  prepareRadio,
+  saveRadioSettings,
+  checkRadioConnection,
   getLoudnessStatus,
   controlLoudness,
   editLibraryPlaylistTracks,

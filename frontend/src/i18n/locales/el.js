@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Ραδιόφωνο",
+    description: "Συνδέστε το Downtify σε έναν σταθμό SUB/WAVE.",
+    connection: "Διεύθυνση API SUB/WAVE",
+    noEndpoint: "Ορίστε το DOWNTIFY_SUBWAVE_URL στον διακομιστή Downtify.",
+    check: "Έλεγχος σύνδεσης",
+    enable: "Ενεργοποίηση ραδιοφώνου",
+    enableHint: "Επιτρέπει ακρόαση και επιλογή προγραμμάτων στο Downtify.",
+    transition: "Στυλ μετάβασης",
+    transitionHint: "Εφαρμόζεται πριν από την ακρόαση, όταν δεν υπάρχουν ακροατές.",
+    station: "Ρυθμίσεις σταθμού",
+    short: "Σύντομη μίξη · 4 δ",
+    steady: "Ισορροπημένη μίξη · 10 δ",
+    long: "Μεγάλη μίξη · 16 δ",
+    pending: "Εκκρεμεί η εφαρμογή του στυλ.",
+    connected: "Επαληθεύτηκαν το API SUB/WAVE και τα διαπιστευτήρια.",
+    failed: "Αδυναμία επαλήθευσης ή αποθήκευσης των ρυθμίσεων SUB/WAVE.",
+  },
   artistSuggestions: {
     title: 'Καλλιτέχνες για να ακολουθήσεις',
     listening: 'Με βάση όσα ακούς',
