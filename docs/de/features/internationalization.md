@@ -35,6 +35,7 @@ Eine noch nicht übersetzte Seite zeigt einen Hinweis und den englischen Text, s
 | `ru` | Русский | ✓ | ✓ |
 | `zh-CN` | 简体中文 | ✓ | — |
 | `zh-TW` | 繁體中文 | ✓ | — |
+| `it` | Italiano | ✓ | — |
 
 Die für Entwickler gedachten Referenzseiten — die [API-Referenz](../api-reference.md), der [Vertrag für mobile Clients](../mobile-client-contract.md) und das Changelog — bleiben in jeder Sprache auf Englisch.
 

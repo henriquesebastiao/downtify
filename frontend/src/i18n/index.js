@@ -22,6 +22,7 @@ export const AVAILABLE_LOCALES = [
   { code: 'ru', name: 'Русский' },
   { code: 'zh-CN', name: '简体中文' },
   { code: 'zh-TW', name: '繁體中文' },
+  { code: 'it', name: 'Italiano' },
 ]
 
 const DEFAULT_LOCALE = 'en'

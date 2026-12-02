@@ -35,6 +35,7 @@ Egy még le nem fordított oldal egy megjegyzést és az angol szöveget mutatja
 | `ru` | Русский | ✓ | ✓ |
 | `zh-CN` | 简体中文 | ✓ | — |
 | `zh-TW` | 繁體中文 | ✓ | — |
+| `it` | Italiano | ✓ | — |
 
 A fejlesztőknek szánt referencia-oldalak — az [API-referencia](../api-reference.md), a [mobilkliens-szerződés](../mobile-client-contract.md) és a változásnapló — minden nyelven angolul maradnak.
 
