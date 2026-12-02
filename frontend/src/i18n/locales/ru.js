@@ -2947,6 +2947,8 @@ export default {
     event_ytdlp:
       'yt-dlp: загрузки с YouTube проваливаются или снова работают, обновлён, вышла новая версия',
     event_youtube_cookies: 'Куки YouTube вышли из аккаунта или требуется вход',
+    event_spotify:
+      'Spotify изменил свой плеер: исправлено автоматически или сломано',
   },
   port: {
     label: 'Порт',

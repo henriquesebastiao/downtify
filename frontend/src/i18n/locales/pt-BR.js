@@ -2669,6 +2669,7 @@ export default {
     event_ytdlp:
       'yt-dlp: downloads do YouTube falhando ou funcionando de novo, atualizado, nova versão disponível',
     event_youtube_cookies: 'Cookies do YouTube sem sessão, ou login pedido',
+    event_spotify: 'O Spotify mudou o player: consertado sozinho, ou quebrado',
   },
   port: {
     label: 'Porta',

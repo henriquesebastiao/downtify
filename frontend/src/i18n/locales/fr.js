@@ -2713,6 +2713,7 @@ export default {
     event_ytdlp:
       'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
     event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',
+    event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
   },
   port: {
     label: 'Port',

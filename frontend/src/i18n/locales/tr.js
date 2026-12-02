@@ -2652,6 +2652,8 @@ export default {
       'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
     event_youtube_cookies:
       'YouTube çerezlerinin oturumu kapandı ya da giriş isteniyor',
+    event_spotify:
+      'Spotify oynatıcısını değiştirdi: kendiliğinden düzeltildi ya da bozuldu',
   },
   port: {
     label: 'Port',

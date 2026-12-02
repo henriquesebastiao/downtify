@@ -81,6 +81,17 @@ Si des fichiers disparaissent à chaque redémarrage, le volume `/downloads` n�
 
 Les Daily Mix, Découvertes de la semaine, Radar des sorties et les autres playlists « conçues pour vous » de Spotify ne montrent vos titres qu'à vous, une fois connecté. Downtify lit Spotify sans compte : il reçoit la version que Spotify montre à quelqu'un qui n'est pas connecté, qui peut contenir des titres complètement différents. Copiez les titres du mix dans une playlist à vous sur Spotify et surveillez celle-ci. Voir [Mix Spotify conçus pour vous](features/playlist-monitor.md#spotify-mixes-made-for-you).
 
+## Les playlists Spotify ne se chargent plus
+
+Downtify lit Spotify sans compte, comme le fait le lecteur web de Spotify lui-même. Chaque requête désigne sa requête GraphQL par un code tiré de ce lecteur, et Spotify change ces codes de temps en temps. Quand Spotify n’en accepte plus un (il répond `PersistedQueryNotFound`), Downtify :
+
+1. ouvre `open.spotify.com`, lit le script du lecteur (et, pour la discographie complète d’un artiste, la partie du lecteur qui la charge) et trouve le code actuel ;
+2. renvoie la requête avec ce code, et le garde dans `<data>/spotify_hashes.json` pour l’utiliser désormais, même après un redémarrage.
+
+Le journal indique `Spotify changed the fetchPlaylist query; using its new code …`, et la [notification](features/notifications.md) **Spotify** dit « Fixed by itself ». La recherche d’un code a lieu au plus une fois toutes les 10 minutes par requête.
+
+Si le lecteur n’a plus du tout cette requête, le journal indique `Spotify refuses the … query and no new code was found` et la notification dit « Reading Spotify is broken ». Les playlists Spotify, les suivis et les pages d’artistes échouent alors jusqu’à ce qu’une mise à jour de Downtify suive le changement de Spotify. Un code appris n’est utilisé qu’à la place du code intégré qu’il a remplacé, donc une mise à jour qui apporte des codes plus récents utilise ceux-ci.
+
 ## « Could not find a YouTube match for '…' »
 
 Ni YouTube Music ni YouTube standard n’ont renvoyé de résultat passant les vérifications du comparateur — titre ressemblant à la source, au moins un artiste en commun, pas une version karaoké/reprise/live/dans une autre langue, et durée à 30 secondes ou moins de celle de Spotify. Voir [Comment ça marche](how-it-works.md#fallback-to-standard-youtube).

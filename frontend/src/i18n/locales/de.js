@@ -2728,6 +2728,8 @@ export default {
     event_ytdlp:
       'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
     event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',
+    event_spotify:
+      'Spotify hat seinen Player geändert: selbst repariert oder kaputt',
   },
   port: {
     label: 'Port',
