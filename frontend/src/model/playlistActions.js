@@ -15,6 +15,7 @@ import { useHistory } from '/src/model/history'
 import { useAccount } from '/src/model/account'
 import { useI18n } from '/src/i18n'
 import { itemTrackCount } from '/src/lib/library'
+import { addedMessage } from '/src/lib/trackDrag'
 import { useTrashCapability } from '/src/lib/trash'
 import { confirmWatchMix } from '/src/lib/spotifyMix'
 
@@ -244,8 +245,14 @@ export function usePlaylistActions() {
   }
 
   // A song the playlist already has is only added again once the user
-  // says so (`allowDuplicates` when they already did).
-  async function addFiles(playlist, files, { allowDuplicates = false } = {}) {
+  // says so (`allowDuplicates` when they already did). A drop
+  // (`askRepeat: false`) skips those without asking and says how many.
+  // True once the songs went in.
+  async function addFiles(
+    playlist,
+    files,
+    { allowDuplicates = false, askRepeat = true } = {}
+  ) {
     const names = files.map((item) =>
       typeof item === 'string' ? item : item.file
     )
@@ -257,7 +264,8 @@ export function usePlaylistActions() {
       // The server skips what the playlist already has: report what it did.
       let added = Number(res.data?.added ?? names.length)
       const already = res.data?.already || []
-      if (already.length) {
+      const skipped = askRepeat ? 0 : already.length
+      if (already.length && askRepeat) {
         const again = await ui.confirm({
           title: t('playlists.repeatTitle'),
           body: t('playlists.repeatBody', {
@@ -277,15 +285,15 @@ export function usePlaylistActions() {
       }
       await library.load({ force: true })
       ui.toast(
-        added
-          ? t('playlists.added', { count: added, name: playlist.title })
-          : t('playlists.alreadyIn', { name: playlist.title }),
+        addedMessage(t, { added, already: skipped, name: playlist.title }),
         { kind: 'success' }
       )
+      return true
     } catch (err) {
       ui.toast(err?.response?.data?.detail || t('toast.actionFailed'), {
         kind: 'error',
       })
+      return false
     }
   }
 

@@ -1291,6 +1291,10 @@ export default {
       other: '{count} песни към „{name}“',
     },
     alreadyIn: 'Вече е в „{name}“',
+    addedSome: {
+      one: '{count} песен добавена към „{name}“, {already} вече в плейлиста',
+      other: '{count} песни добавени към „{name}“, {already} вече в плейлиста',
+    },
     removedTrack: 'Премахната от „{name}“',
     reorder: 'Пренареди',
     reorderHint:

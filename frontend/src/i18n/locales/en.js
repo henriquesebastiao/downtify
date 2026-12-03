@@ -1285,6 +1285,10 @@ export default {
       other: '{count} songs added to “{name}”',
     },
     alreadyIn: 'Already in “{name}”',
+    addedSome: {
+      one: '{count} song added to “{name}”, {already} already in it',
+      other: '{count} songs added to “{name}”, {already} already in it',
+    },
     removedTrack: 'Removed from “{name}”',
     reorder: 'Reorder',
     reorderHint: 'Drag the songs or use the arrows, then save the new order.',

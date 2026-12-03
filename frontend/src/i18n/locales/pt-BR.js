@@ -1304,6 +1304,10 @@ export default {
       other: '{count} músicas adicionadas a “{name}”',
     },
     alreadyIn: 'Já está em “{name}”',
+    addedSome: {
+      one: '{count} música adicionada a “{name}”, {already} já na playlist',
+      other: '{count} músicas adicionadas a “{name}”, {already} já na playlist',
+    },
     removedTrack: 'Removida de “{name}”',
     reorder: 'Reordenar',
     reorderHint: 'Arraste as músicas ou use as setas e salve a nova ordem.',

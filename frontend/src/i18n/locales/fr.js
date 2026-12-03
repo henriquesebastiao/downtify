@@ -1332,6 +1332,11 @@ export default {
       other: '{count} titres ajoutés à « {name} »',
     },
     alreadyIn: 'Déjà dans « {name} »',
+    addedSome: {
+      one: '{count} titre ajouté à « {name} », {already} déjà dans la playlist',
+      other:
+        '{count} titres ajoutés à « {name} », {already} déjà dans la playlist',
+    },
     removedTrack: 'Retiré de « {name} »',
     reorder: 'Réorganiser',
     reorderHint:

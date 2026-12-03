@@ -10,7 +10,7 @@
       ]"
       :draggable="row.enabled"
       @dragstart="dragFrom = i"
-      @dragover.prevent="dragOver = i"
+      @dragover="onDragOver($event, i)"
       @dragleave="dragOver = -1"
       @drop.prevent="drop(i)"
       @dragend="dragOver = -1"
@@ -68,6 +68,7 @@ import {
   providerRows,
   toggleProvider,
 } from '/src/lib/providerOrder'
+import { carriesTracks } from '/src/lib/trackDrag'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -105,6 +106,13 @@ function toggle(id, on) {
     })
   )
   if (on) emit('enabled', id)
+}
+
+// Songs dragged towards a playlist (lib/trackDrag.js) aren't a move.
+function onDragOver(event, index) {
+  if (carriesTracks(event.dataTransfer)) return
+  event.preventDefault()
+  dragOver.value = index
 }
 
 function drop(index) {

@@ -5,6 +5,15 @@
 @import './styles/tokens.css';
 @import './styles/motion.css';
 
+@layer base {
+  /* A playlist that takes dragged songs (see below) fades its outline in
+     from nothing, not from the text colour, where its colours transition.
+     Without specificity, so the focus ring still wins. */
+  :where([data-drop]) {
+    outline-color: transparent;
+  }
+}
+
 @layer components {
   /* Cover tiles: lift on hover and slide the play button in. The lift only
      where there is a real hover - a tap mustn't leave a tile floating. */
@@ -28,6 +37,43 @@
   .tile:focus-within .tile-play {
     opacity: 1;
     transform: none;
+  }
+
+  /* Songs dragged from a track list (model/trackDrag.js). While a drag is
+     on, the playlists that take songs get a dashed outline and the others
+     fade back; the one under the pointer lights up. */
+  :root[data-track-drag] [data-drop='yes'] {
+    outline: 1.5px dashed color-mix(in srgb, var(--c-accent) 60%, transparent);
+    outline-offset: var(--drop-offset, -2px);
+  }
+  :root[data-track-drag] [data-drop='no'] {
+    opacity: 0.4;
+  }
+  :root [data-drop='yes'][data-drop-over] {
+    outline: 2px solid var(--c-accent);
+    outline-offset: var(--drop-offset, -2px);
+    background-color: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  }
+  .tile[data-drop] {
+    --drop-offset: 6px;
+    border-radius: var(--radius-cover);
+  }
+  /* The picture under the pointer: off screen, only there for the
+     browser to take its picture of. */
+  .track-drag-image {
+    position: fixed;
+    top: -200px;
+    left: 0;
+    max-width: 18rem;
+    overflow: hidden;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+    font: 600 13px/1.4 var(--font-sans);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
   }
 }
 

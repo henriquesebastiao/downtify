@@ -36,6 +36,7 @@
         :name="item.title"
         icon="playlist"
         :playable="itemTrackCount(item) > 0"
+        v-bind="drop.target(item)"
         @play="$emit('play', item)"
       >
         <template #badge>
@@ -87,6 +88,7 @@ import UiMenu from '../ui/UiMenu.vue'
 import MediaTile from './MediaTile.vue'
 import { itemTrackCount } from '/src/lib/library'
 import { usePlaylistActions } from '/src/model/playlistActions'
+import { useTrackDropTarget } from '/src/model/trackDrag'
 import { useI18n } from '/src/i18n'
 
 // Other people's playlists, a section of the Library's playlists tab:
@@ -106,6 +108,8 @@ defineEmits(['play'])
 const PAGE = 36
 const { t } = useI18n()
 const actions = usePlaylistActions()
+// Those shared with the user as an editor take dragged songs.
+const drop = useTrackDropTarget()
 const open = useLocalStorage(props.storageKey, false)
 const limit = ref(PAGE)
 

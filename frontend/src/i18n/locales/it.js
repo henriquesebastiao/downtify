@@ -1323,6 +1323,10 @@ export default {
       other: '{count} brani aggiunti a “{name}”',
     },
     alreadyIn: 'Già in “{name}”',
+    addedSome: {
+      one: '{count} brano aggiunto a “{name}”, {already} già nella playlist',
+      other: '{count} brani aggiunti a “{name}”, {already} già nella playlist',
+    },
     removedTrack: 'Rimosso da “{name}”',
     reorder: 'Riordina',
     reorderHint: 'Trascina i brani o usa le frecce, poi salva il nuovo ordine.',
