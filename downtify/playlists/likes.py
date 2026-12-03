@@ -33,6 +33,7 @@ from downtify.core.db.dialect import column_names, insertion_order_col
 from downtify.library.cache_keys import file_content_key
 from downtify.library.catalog import LibraryContext
 from downtify.library.paths import locate_library_file
+from downtify.library.paths_cache import forget_cached_playlists
 from downtify.library.reconcile import build_disk_content_index
 from downtify.playlists import m3u
 
@@ -375,11 +376,18 @@ def sync_liked_playlist(
                 return path
         stale = m3u.m3u_path_for(download_dir, LIKED_PLAYLIST_NAME)
         try:
-            stale.unlink(missing_ok=True)
+            stale.unlink()
+        except FileNotFoundError:
+            pass
         except OSError:
             logger.opt(exception=True).warning(
                 'Could not remove the liked songs playlist {}', stale
             )
+        else:
+            # The Library lists playlists from memory: drop that listing,
+            # as writing an M3U does, or the removed playlist stays listed
+            # with the song just unliked (#777).
+            forget_cached_playlists()
         return None
 
 
