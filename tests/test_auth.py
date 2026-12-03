@@ -658,6 +658,8 @@ def test_the_signing_key_is_private_and_kept(tmp_path):
         ('GET', '/api/stats/listens', ADMIN),
         ('GET', '/api/library/usage', ADMIN),
         ('GET', '/api/library/usage/scan', ADMIN),
+        ('POST', '/api/doctor/duplicates/merge', ADMIN),
+        ('POST', '/api/doctor/duplicates/merge-many', ADMIN),
         ('GET', '/api/v1/library', CLIENT),
         ('GET', '/api/something-new', ADMIN),
     ],

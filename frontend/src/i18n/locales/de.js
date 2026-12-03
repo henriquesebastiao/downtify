@@ -3373,6 +3373,8 @@ export default {
       dedupe_check: 'Kopien werden geprüft…',
       dedupe_relink: 'Playlists, Likes und Überwachungen werden verschoben…',
       dedupe_remove: 'Die anderen Kopien werden entfernt…',
+      dedupe_group: 'Doppelte Songs werden zusammengeführt…',
+      dedupe_publish: 'Bibliothek wird aktualisiert…',
       merging: 'Playlists werden zusammengeführt…',
     },
     slskdTitle: 'slskd-Reste',
@@ -3658,6 +3660,32 @@ export default {
     dupeListAgain: 'Wieder anzeigen',
     dupeKeptAllDone:
       'Alle behalten. Sie erscheinen erst wieder, wenn eine weitere Kopie auftaucht.',
+    dupeSelectAll: 'Alle auswählen ({count})',
+    dupeSelectHint:
+      'Ausgewählte Gruppen auf einmal zusammenführen. Jede behält ihre ausgewählte Kopie.',
+    dupeSelectGroup: '{title} auswählen',
+    dupeSelected: {
+      one: '{count} Gruppe ausgewählt · zu entfernende Kopien: {copies}',
+      other: '{count} Gruppen ausgewählt · zu entfernende Kopien: {copies}',
+    },
+    dupeSelectNone: 'Auswahl aufheben',
+    dupeMergeMany: {
+      one: '{count} Gruppe zusammenführen',
+      other: '{count} Gruppen zusammenführen',
+    },
+    dupeMergeManyTitle: {
+      one: '{count} Gruppe zusammenführen?',
+      other: '{count} Gruppen zusammenführen?',
+    },
+    dupeMergeManyBody:
+      'Jede Gruppe behält ihre ausgewählte Kopie: die von dir gewählte oder die vorgeschlagene. Die anderen Kopien ({copies}) werden {where} entfernt. Jede Playlist, jedes Like und jede Überwachung, die sie genutzt hat, nutzt jetzt die behaltene – nichts wird erneut heruntergeladen.',
+    dupeMergedMany:
+      'Zusammengeführte Gruppen: {count} · entfernte Kopien: {copies}',
+    dupeStopped: {
+      one: 'Angehalten. {count} Gruppe blieb unverändert.',
+      other: 'Angehalten. {count} Gruppen blieben unverändert.',
+    },
+    dupeNotMerged: 'Nicht zusammengeführt: {count}',
     relinkedTitle: 'Mit neuer Spotify-ID erneut geladen',
     relinkedHint:
       'Spotify ersetzt manchmal einen Titel einer Playlist durch denselben Song mit neuer ID. Eine überwachte Playlist lädt ihn dann erneut.',
@@ -3693,6 +3721,10 @@ export default {
         'Der Musik-Papierkorb kann eine der Kopien nicht aufnehmen (ihr Ordner ist nicht abgedeckt oder sie wird abgespielt). Es wurde nichts geändert.',
       dedupe_replacement_pending:
         '„Audio ersetzen“ arbeitet noch an einer dieser Dateien.',
+      dedupe_twice:
+        'Ein Song steckt in zwei der Gruppen. Führe den Gesundheitscheck erneut aus.',
+      dedupe_remove:
+        'Die anderen Kopien ließen sich nicht entfernen, daher bleiben alle. Ihre Playlists, Likes und Überwachungen nutzen schon die behaltene.',
       doctor_not_ready: 'Downtify startet noch. Gleich noch einmal versuchen.',
       navidrome_off: 'Navidrome ist nicht eingerichtet.',
     },

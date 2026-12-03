@@ -3336,6 +3336,8 @@ export default {
       dedupe_check: 'Comprobando las copias…',
       dedupe_relink: 'Moviendo listas, me gusta y seguimientos…',
       dedupe_remove: 'Eliminando las demás copias…',
+      dedupe_group: 'Uniendo canciones duplicadas…',
+      dedupe_publish: 'Actualizando la biblioteca…',
       merging: 'Uniendo listas…',
     },
     slskdTitle: 'Restos de slskd',
@@ -3623,6 +3625,28 @@ export default {
     dupeListAgain: 'Volver a mostrarlas',
     dupeKeptAllDone:
       'Conservadas todas. No vuelven a aparecer salvo que surja otra copia.',
+    dupeSelectAll: 'Seleccionar todo ({count})',
+    dupeSelectHint:
+      'Une los grupos seleccionados de una vez. Cada uno conserva su copia elegida.',
+    dupeSelectGroup: 'Seleccionar {title}',
+    dupeSelected: {
+      one: '{count} grupo seleccionado · copias para eliminar: {copies}',
+      other: '{count} grupos seleccionados · copias para eliminar: {copies}',
+    },
+    dupeSelectNone: 'Quitar la selección',
+    dupeMergeMany: { one: 'Unir {count} grupo', other: 'Unir {count} grupos' },
+    dupeMergeManyTitle: {
+      one: '¿Unir {count} grupo?',
+      other: '¿Unir {count} grupos?',
+    },
+    dupeMergeManyBody:
+      'Cada grupo conserva su copia elegida: la que elegiste o la sugerida. Las demás copias ({copies}) se eliminan {where}. Cada lista, me gusta y seguimiento que las usaba ahora usa la copia conservada, así que nada se descarga de nuevo.',
+    dupeMergedMany: 'Grupos unidos: {count} · copias eliminadas: {copies}',
+    dupeStopped: {
+      one: 'Detenido. {count} grupo quedó como estaba.',
+      other: 'Detenido. {count} grupos quedaron como estaban.',
+    },
+    dupeNotMerged: 'Sin unir: {count}',
     relinkedTitle: 'Descargada otra vez con un nuevo ID de Spotify',
     relinkedHint:
       'A veces Spotify cambia una pista de la lista por la misma canción con otro ID. Una lista vigilada la descarga entonces otra vez.',
@@ -3657,6 +3681,10 @@ export default {
         'La papelera de música no puede recibir una de las copias (su carpeta no está cubierta o se está reproduciendo). No se cambió nada.',
       dedupe_replacement_pending:
         'Reemplazar audio aún está trabajando en uno de estos archivos.',
+      dedupe_twice:
+        'Una canción está en dos de los grupos para unir. Vuelve a hacer la comprobación.',
+      dedupe_remove:
+        'No se pudieron eliminar las demás copias, así que se conservan todas. Sus listas, me gusta y seguimientos ya usan la copia conservada.',
       doctor_not_ready:
         'Downtify todavía se está iniciando. Inténtalo de nuevo en un momento.',
       navidrome_off: 'Navidrome no está configurado.',

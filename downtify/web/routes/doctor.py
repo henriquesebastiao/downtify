@@ -11,6 +11,12 @@ three times: the download queue is paused (and drained) before the
 scan, only files whose audio is proven identical to a library file are
 offered, and each one is checked again - same size and modification
 time, its library twin still there - right before it is removed.
+
+Duplicate songs are merged one group per job (``/duplicates/merge``) or
+many groups in one (``/duplicates/merge-many``). Each group is checked,
+relinked and its other copies removed on its own - one that can't be is
+skipped - and the work for the whole library (listings, the apps' sync
+list, playlist refresh, the leftover check) runs once per job.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ import secrets
 import threading
 import time
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -59,7 +66,7 @@ from downtify.doctor.duplicate_merge import (
     MergePlan,
     MergeStores,
     finish_merge,
-    leftover_references,
+    leftovers_after,
     plan_merge,
     relink_duplicates,
 )
@@ -112,6 +119,8 @@ EXAMPLES = 50
 REVIEW_GROUPS = 500
 #: Copies one merge may remove.
 MERGE_MAX = 20
+#: Groups one "merge many" may take (the page sends what it selected).
+MERGE_MANY_MAX = 5000
 
 _lock = threading.Lock()
 _job: dict[str, Any] = {}
@@ -1185,13 +1194,32 @@ class DuplicateMerge(BaseModel):
     remove: list[str] = Field(min_length=1, max_length=MERGE_MAX)
 
 
+class DuplicateMerges(BaseModel):
+    merges: list[DuplicateMerge] = Field(
+        min_length=1, max_length=MERGE_MANY_MAX
+    )
+
+
 class DuplicateFiles(BaseModel):
     files: list[str] = Field(min_length=2, max_length=MERGE_MAX + 1)
 
 
-def _same_group(files: list[str]) -> None:
+@dataclass
+class _GroupMerged:
+    """One duplicate group merged: its checked plan, the copies removed
+    and those that couldn't be, and whether they went to the trash."""
+
+    plan: MergePlan
+    stores: MergeStores
+    removed: list[str]
+    failed: list[dict[str, str]]
+    trash: bool
+
+
+def _same_group(files: list[str]) -> int:
     """Only files the last health check grouped together are merged or
-    kept apart: a stale page can't act on files it never saw grouped."""
+    kept apart: a stale page can't act on files it never saw grouped.
+    Their group's index in that check."""
 
     groups = _state.get('duplicates')
     if groups is None:
@@ -1199,6 +1227,7 @@ def _same_group(files: list[str]) -> None:
     found = {groups.get(norm(f)) for f in files}
     if None in found or len(found) != 1:
         raise HTTPException(409, detail={'code': 'dedupe_rescan'})
+    return found.pop()
 
 
 def _settle_review(gone: list[str], kept_apart: list[str]) -> None:
@@ -1280,6 +1309,136 @@ def start_dedupe(
     return _start('dedupe', work)
 
 
+@router.post('/duplicates/merge-many')
+async def duplicates_merge_many(
+    payload: DuplicateMerges, request: Request
+) -> dict[str, Any]:
+    """Merge several groups in one Doctor job, each as
+    ``/duplicates/merge`` would; the library, its playlists and the apps
+    are updated once at the end. A group that can't be merged is
+    reported and skipped; ``/cancel`` stops between groups."""
+
+    _require_fresh('duplicates')
+    _check_merges(payload.merges)
+    user_id = admin_user(request)
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        return await _merge_groups(job, payload.merges, user_id)
+
+    return _start('dedupe', work)
+
+
+def _check_merges(merges: list[DuplicateMerge]) -> None:
+    """Each merge keeps one copy of one group of the last health check,
+    and no file or group is in two of them."""
+
+    seen: set[str] = set()
+    for merge in merges:
+        keep = norm(merge.keep)
+        files = {norm(f) for f in merge.remove}
+        if keep in files:
+            raise HTTPException(
+                400, detail={'code': 'dedupe_invalid', 'file': keep}
+            )
+        files.add(keep)
+        twice = sorted(files & seen)
+        if twice:
+            raise HTTPException(
+                400, detail={'code': 'dedupe_twice', 'file': twice[0]}
+            )
+        seen |= files
+    groups: set[int] = set()
+    for merge in merges:
+        group = _same_group([merge.keep, *merge.remove])
+        if group in groups:
+            raise HTTPException(
+                400, detail={'code': 'dedupe_twice', 'file': norm(merge.keep)}
+            )
+        groups.add(group)
+
+
+def _quiet(_step: str) -> None:
+    """A group's own steps, unshown: a run of many shows its count."""
+
+
+async def _merge_groups(
+    job: dict[str, Any], merges: list[DuplicateMerge], user_id: int
+) -> dict[str, Any]:
+    done: list[_GroupMerged] = []
+    failed_groups: list[dict[str, str]] = []
+    handled = 0
+    for merge in merges:
+        if job.get('cancel'):
+            break
+        _step(job, 'dedupe_group', handled, len(merges))
+        handled += 1
+        group, failure = await _try_group(merge, user_id)
+        if group is not None:
+            done.append(group)
+        if failure is not None:
+            failed_groups.append(failure)
+    _step(job, 'dedupe_publish', handled, len(merges))
+    if any(group.trash and group.removed for group in done):
+        await _publish_trash()
+    after = (
+        await _after_dedupe(done)
+        if done
+        else {'playlists': [], 'leftovers': []}
+    )
+    merged = [group for group in done if group.removed]
+    return {
+        'merged': [
+            {'kept': group.plan.keep, 'removed': group.removed}
+            for group in merged
+        ],
+        'failed_groups': failed_groups,
+        'failed': [item for group in merged for item in group.failed],
+        'playlists': after['playlists'],
+        'trash': any(group.trash for group in done),
+        'leftovers': after['leftovers'],
+        'cancelled': handled < len(merges),
+        'left': len(merges) - handled,
+    }
+
+
+async def _try_group(
+    merge: DuplicateMerge, user_id: int
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
+    """Merge one group of a run of many: the group merged, and what went
+    wrong - refused, stopped by an error, or none of its other copies
+    removed. The run goes on either way."""
+
+    keep = norm(merge.keep)
+    try:
+        group = await _merge_group(merge, user_id, _quiet, publish=False)
+    except HTTPException as exc:
+        detail = exc.detail if isinstance(exc.detail, dict) else {}
+        code = detail.get('code') or 'doctor_failed'
+        return None, _failure(
+            keep, code, detail.get('file'), detail.get('reason')
+        )
+    except Exception as exc:
+        logger.exception('doctor: merging into {} failed', keep)
+        return None, _failure(keep, 'doctor_failed', '', str(exc)[:200])
+    if group.removed:
+        return group, None
+    # Moved onto the copy kept, but every other copy is still there: the
+    # group stays listed.
+    first = group.failed[0] if group.failed else {}
+    return group, _failure(
+        keep, 'dedupe_remove', first.get('file'), first.get('error')
+    )
+
+
+def _failure(keep: str, code: Any, file: Any, reason: Any) -> dict[str, str]:
+    return {
+        'keep': keep,
+        'code': str(code),
+        'file': str(file or ''),
+        'reason': str(reason or ''),
+    }
+
+
 def _merge_stores(ctx) -> MergeStores:
     if app_state.state.audio_replacements is None:
         raise HTTPException(503, detail={'code': 'doctor_not_ready'})
@@ -1297,9 +1456,36 @@ def _merge_stores(ctx) -> MergeStores:
 async def _merge_duplicates(
     job: dict[str, Any], payload: DuplicateMerge, user_id: int
 ) -> dict[str, Any]:
+    group = await _merge_group(payload, user_id, lambda step: _step(job, step))
+    after = await _after_dedupe([group])
+    return {
+        'kept': group.plan.keep,
+        'removed': group.removed,
+        'failed': group.failed,
+        'playlists': after['playlists'],
+        'trash': group.trash,
+        'leftovers': after['leftovers'],
+    }
+
+
+async def _merge_group(
+    payload: DuplicateMerge,
+    user_id: int,
+    step: Callable[[str], None],
+    *,
+    publish: bool = True,
+) -> _GroupMerged:
+    """Merge one group: check it, move every reference to the copy kept,
+    then remove the other copies. Raises :class:`HTTPException` (409)
+    with nothing changed when the group can't be merged.
+
+    What the whole library needs afterwards is :func:`_after_dedupe`'s,
+    once per job however many groups it merges; a run of many publishes
+    the music trash's change once too (*publish* ``False``)."""
+
     ctx = _ctx()
     stores = _merge_stores(ctx)
-    _step(job, 'dedupe_check')
+    step('dedupe_check')
     try:
         plan = await asyncio.to_thread(
             plan_merge, payload.keep, payload.remove, ctx
@@ -1308,58 +1494,82 @@ async def _merge_duplicates(
         raise HTTPException(
             409, detail={'code': exc.code, 'file': exc.file}
         ) from None
-    extras = [name for name, _path in plan.extras]
-    trash = app_state.state.library_trash
-    batch = ''
-    if trash is not None:
-        # Checked before anything moves: a copy the trash can't take
-        # (a folder it doesn't cover, a song playing) stops the merge.
-        try:
-            tracks = await asyncio.to_thread(
-                trash_routes._selection, trash_routes.Selection(files=extras)
-            )
-            batch = (await asyncio.to_thread(trash.preview, user_id, tracks))[
-                'confirmation'
-            ]
-        except TrashError as exc:
-            raise HTTPException(
-                409, detail={'code': 'dedupe_trash', 'reason': str(exc)}
-            ) from None
-    _step(job, 'dedupe_relink')
+    batch = await _trash_batch(plan, user_id)
+    step('dedupe_relink')
     try:
         await asyncio.to_thread(relink_duplicates, plan, stores)
     except MergeError as exc:
         raise HTTPException(
             409, detail={'code': exc.code, 'file': exc.file}
         ) from None
-    _step(job, 'dedupe_remove')
-    removed, failed = await _remove_copies(plan, ctx, user_id, batch)
+    step('dedupe_remove')
+    removed, failed = await _remove_copies(
+        plan, ctx, user_id, batch, publish=publish
+    )
     await asyncio.to_thread(finish_merge, plan, stores, removed)
     await asyncio.to_thread(_kept_apart().forget_files, removed)
-    # A fresh context: *ctx* was built before the copies went to the
-    # music trash, so its listing would still show them as library songs
-    # (and the apps' sync list would try to add them back).
-    await asyncio.to_thread(_publish_library, _ctx())
-    if plan.playlists:
-        await playlist_sync.schedule_playlist_refresh_after_delete(
-            set(plan.playlists)
+    return _GroupMerged(plan, stores, removed, failed, bool(batch))
+
+
+async def _trash_batch(plan: MergePlan, user_id: int) -> str:
+    """The music trash's confirmation for *plan*'s extra copies (``''``
+    while the trash is off)."""
+
+    trash = app_state.state.library_trash
+    if trash is None:
+        return ''
+    extras = [name for name, _path in plan.extras]
+    # Checked before anything moves: a copy the trash can't take (a
+    # folder it doesn't cover, a song playing) stops the merge.
+    try:
+        tracks = await asyncio.to_thread(
+            trash_routes._selection, trash_routes.Selection(files=extras)
         )
+        preview = await asyncio.to_thread(trash.preview, user_id, tracks)
+    except TrashError as exc:
+        raise HTTPException(
+            409, detail={'code': 'dedupe_trash', 'reason': str(exc)}
+        ) from None
+    return preview['confirmation']
+
+
+async def _after_dedupe(groups: list[_GroupMerged]) -> dict[str, Any]:
+    """What a merge job does once at the end, for every group it merged
+    (one at least): the library listings, hidden songs and the apps' sync
+    list see the change, the playlists the merges touched are refreshed,
+    and nothing may still name a removed copy."""
+
+    removed = [name for group in groups for name in group.removed]
+    playlists = {name for group in groups for name in group.plan.playlists}
+    # A fresh context: the groups' were built before the copies went to
+    # the music trash, so its listing would still show them as library
+    # songs (and the apps' sync list would try to add them back).
+    await asyncio.to_thread(_publish_library, _ctx())
+    if playlists:
+        await playlist_sync.schedule_playlist_refresh_after_delete(playlists)
     await playlists_routes.announce_playlists_changed()
-    leftovers = await asyncio.to_thread(leftover_references, plan, stores)
+    leftovers = await asyncio.to_thread(
+        leftovers_after, [group.plan for group in groups], groups[0].stores
+    )
     _settle_review(removed, [])
-    return {
-        'kept': plan.keep,
-        'removed': removed,
-        'failed': failed,
-        'playlists': sorted(plan.playlists),
-        'trash': bool(batch),
-        'leftovers': leftovers,
-    }
+    return {'playlists': sorted(playlists), 'leftovers': leftovers}
+
+
+async def _publish_trash() -> None:
+    """The music trash took copies: listings drop them, its worker
+    starts moving them."""
+
+    await trash_routes.publish_changes()
+    trash_routes.wake_worker()
 
 
 async def _remove_copies(
-    plan: MergePlan, ctx, user_id: int, batch: str
+    plan: MergePlan, ctx, user_id: int, batch: str, *, publish: bool = True
 ) -> tuple[list[str], list[dict[str, str]]]:
+    """Remove *plan*'s extra copies: to the music trash with its
+    confirmation *batch* (*publish*: and tell the library now), else for
+    good."""
+
     extras = [name for name, _path in plan.extras]
     if batch:
         trash = app_state.state.library_trash
@@ -1367,8 +1577,8 @@ async def _remove_copies(
             await asyncio.to_thread(trash.confirm, user_id, batch)
         except TrashError as exc:
             return [], [{'file': f, 'error': str(exc)} for f in extras]
-        await trash_routes.publish_changes()
-        trash_routes.wake_worker()
+        if publish:
+            await _publish_trash()
         return extras, []
     removed, failed = [], []
     for name in extras:
