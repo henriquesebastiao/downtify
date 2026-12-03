@@ -4,13 +4,15 @@
       <UiIconButton :icon="icon" :label="label" :size="size" />
     </slot>
   </span>
+  <!-- Capped to the room it has (place()): a long menu scrolls inside,
+       without scrolling the page behind it. -->
   <Teleport to="body">
     <Transition name="menu">
       <div
         v-if="open"
         ref="menuEl"
         role="menu"
-        class="fixed z-[70] min-w-52 max-w-72 overflow-hidden rounded-[12px] border border-line-3 bg-surface py-1.5 shadow-float"
+        class="fixed z-[70] min-w-52 max-w-72 scroll-py-1.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[12px] border border-line-3 bg-surface py-1.5 shadow-float"
         :style="position"
         @keydown="onKeydown"
       >
@@ -52,6 +54,11 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import UiIconButton from './UiIconButton.vue'
 import { popoverOrigin } from '/src/lib/motion'
+import {
+  placeMenuX,
+  placeMenuY,
+  scrollClosesMenu,
+} from '/src/lib/menuPlacement'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -69,25 +76,32 @@ const position = ref({})
 
 const visibleItems = computed(() => props.items.filter((item) => !item.hidden))
 
-function place() {
+async function place() {
   const menu = menuEl.value
   if (!menu) return
   const { innerWidth: vw, innerHeight: vh } = window
-  const w = menu.offsetWidth
-  const h = menu.offsetHeight
   const a = anchor.value
-  let left = a.point || props.align === 'start' ? a.x : a.x + a.width - w
-  let top = a.y + a.height + 6
-  if (top + h > vh - 8) top = Math.max(8, a.y - h - 6)
-  left = Math.min(Math.max(8, left), vw - w - 8)
+  // Its height first: capping it can bring a scrollbar, which takes
+  // width, so the width is measured once the cap is on.
+  const { top, maxHeight, height } = placeMenuY(menu.offsetHeight, a, vh)
+  position.value = {
+    left: '-9999px',
+    top: `${top}px`,
+    maxHeight: `${maxHeight}px`,
+  }
+  await nextTick()
+  if (menuEl.value !== menu) return
+  const w = menu.offsetWidth
+  const left = placeMenuX(w, a, vw, props.align)
   // It grows out of its trigger (or the pointer), not from its middle.
   const origin = popoverOrigin(
-    { left, top, width: w, height: h },
+    { left, top, width: w, height },
     { left: a.x, top: a.y, width: a.width, height: a.height }
   )
   position.value = {
     left: `${left}px`,
     top: `${top}px`,
+    maxHeight: `${maxHeight}px`,
     transformOrigin: origin,
   }
 }
@@ -97,18 +111,19 @@ async function show(nextAnchor) {
   position.value = { left: '-9999px', top: '0px' }
   open.value = true
   await nextTick()
-  place()
-  menuEl.value?.querySelector('button:not(:disabled)')?.focus()
+  await place()
+  if (!open.value) return
+  focusItem(menuEl.value?.querySelector('button:not(:disabled)'))
   document.addEventListener('pointerdown', onOutside, true)
   window.addEventListener('resize', hide)
-  window.addEventListener('scroll', hide, true)
+  window.addEventListener('scroll', onScroll, true)
 }
 
 function hide() {
   open.value = false
   document.removeEventListener('pointerdown', onOutside, true)
   window.removeEventListener('resize', hide)
-  window.removeEventListener('scroll', hide, true)
+  window.removeEventListener('scroll', onScroll, true)
 }
 
 function toggle() {
@@ -138,9 +153,23 @@ function onOutside(event) {
   hide()
 }
 
+// The page scrolling moves the trigger away: close. The menu scrolling
+// through its own items doesn't.
+function onScroll(event) {
+  if (scrollClosesMenu(menuEl.value, event)) hide()
+}
+
 function run(item) {
   hide()
   item.action?.()
+}
+
+// Scrolls a long menu just enough to show the item (not to its middle,
+// as focus() alone would).
+function focusItem(button) {
+  if (!button) return
+  button.focus({ preventScroll: true })
+  button.scrollIntoView?.({ block: 'nearest' })
 }
 
 function onKeydown(event) {
@@ -151,10 +180,13 @@ function onKeydown(event) {
     triggerEl.value?.querySelector('button')?.focus()
   } else if (event.key === 'ArrowDown') {
     event.preventDefault()
-    buttons[(index + 1) % buttons.length]?.focus()
+    focusItem(buttons[(index + 1) % buttons.length])
   } else if (event.key === 'ArrowUp') {
     event.preventDefault()
-    buttons[(index - 1 + buttons.length) % buttons.length]?.focus()
+    focusItem(buttons[(index - 1 + buttons.length) % buttons.length])
+  } else if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault()
+    focusItem(event.key === 'Home' ? buttons[0] : buttons.at(-1))
   } else if (event.key === 'Tab') {
     hide()
   }
