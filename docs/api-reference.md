@@ -1491,6 +1491,56 @@ Home page payload: how many tracks / albums / artists are in the library, the to
 
 Album tiles for **Library → Albums**: title, artist, year, added, duration, size, `track_count`, and `cover_file` (a library path for `/cover`). Tracks themselves are not included — opening an album loads `GET /tracks?artist=&album=`. Users get no tile for an album that is entirely hidden; an admin gets every album, with `hidden_by` (`"album"` or `"artist"`) on the ones [hidden from users](#get-apilibraryvisibility).
 
+### `GET /api/library/albums/complete`
+
+**Complete album**: the songs a library album is missing. `?artist=&album=` name the album the way the Library groups it (its album artist and title, ignoring case). Downtify looks it up on Deezer — on YouTube Music when Deezer lists nothing or can't be reached — and answers with its editions, best pick first:
+
+```json
+{
+  "album": {
+    "artist": "Massive Attack",
+    "title": "Mezzanine",
+    "year": "1998",
+    "track_count": 3
+  },
+  "candidates": [
+    {
+      "source": "deezer",
+      "id": "302127",
+      "url": "https://www.deezer.com/album/302127",
+      "title": "Mezzanine",
+      "artist": "Massive Attack",
+      "year": "1998",
+      "cover_url": "https://…",
+      "release_type": "Album",
+      "track_count": 11,
+      "owned_count": 3,
+      "tracks": [
+        {
+          "song_id": "deezer-3135553",
+          "name": "Angel",
+          "artists": ["Massive Attack"],
+          "album_name": "Mezzanine",
+          "album_artist": "Massive Attack",
+          "compilation": false,
+          "year": "1998",
+          "track_number": 1,
+          "album_track_total": 11,
+          "duration": 379,
+          "owned": true,
+          "library_file": "Massive Attack/Mezzanine/Massive Attack - Angel.mp3"
+        }
+      ]
+    }
+  ],
+  "partial": false
+}
+```
+
+An edition is a listing with the same artist and title once edition suffixes like `(Deluxe Edition)` are dropped (at most 5; two listings with the same title and track list are one). `owned_count` is how many of the album's own files the edition holds, and a track is `owned`, with the `library_file` holding it, only when the library has it **on this album**: the same ISRC, or the same lead artist and title and a length within 10 seconds (the song key alone when a length is unknown) — the copy on another album, a live version or a remix doesn't count. Only files the caller can see count. The first candidate holds the most; on a tie, the one whose track count is closest to the album's. Tracks are song rows ready for [`POST /api/download/batch`](#post-apidownloadbatch), already carrying the library album's `album_name`, `album_artist`, `compilation` and year (with the edition's track numbers), so a download joins the album instead of starting another one; drop `owned` and `library_file` before sending them.
+
+`candidates` is `[]` when no catalogue lists the album. `partial` is `true` when some editions couldn't be read (Deezer unreachable while YouTube Music answered, an edition's tracks failing); a complete answer is kept for 10 minutes, so asking again doesn't ask Deezer again. `400` without `artist` or `album`, `404` when the album isn't in the caller's library, `502` when Deezer can't be reached and YouTube Music has nothing either, `409` in [library-only mode](features/library-only.md).
+
 ### `GET /api/library/artists`
 
 Artist tiles for **Library → Artists** and Discover: `name`, `track_count`, `album_count`, `liked_count`, `cover_file`, added and duration. An artist has a tile when some track belongs to them (its album artist, or its first artist on a compilation or a file with no album artist); their tile then also counts the tracks they are a guest on. A guest credit alone makes no tile, and `Various Artists` never has one. Opening an artist loads `GET /tracks?artist=`. Counts leave out what is hidden from a user; an admin's tiles carry `hidden_by: "artist"` on artists [hidden from users](#get-apilibraryvisibility).

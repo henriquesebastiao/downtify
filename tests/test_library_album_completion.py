@@ -1,0 +1,557 @@
+"""Complete album: the songs a library album is missing (issue #724).
+
+Offline: Deezer and YouTube Music are stand-ins. See
+``downtify/library/album_completion.py``.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi import HTTPException
+from starlette.requests import Request
+
+from downtify.auth.core import Principal
+from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.library import album_completion, library_only
+from downtify.library.album_completion import (
+    LookupFailed,
+    complete_album,
+    find_editions,
+)
+from downtify.library.catalog import (
+    LibraryContext,
+    _filter_entries,
+    library_album_index,
+    list_library_entries,
+)
+from downtify.library.paths_cache import (
+    invalidate_library_paths_cache,
+    set_listing_refresh_fn,
+)
+from downtify.library.visibility import HiddenRules
+from downtify.services import access
+from downtify.services import state as app_state
+from downtify.sources.providers import enrich_from_match
+from downtify.web.routes import library as library_routes
+
+ARTIST = 'Massive Attack'
+ALBUM = 'Mezzanine'
+# The class itself, before a test swaps the module's name for a factory.
+_LOOKUP = album_completion.Lookup
+
+
+def _row(title: str, duration: float, **extra: Any) -> dict[str, Any]:
+    album = extra.pop('album', ALBUM)
+    return {
+        'file': f'{ARTIST}/{album}/{ARTIST} - {title}.mp3',
+        'title': title,
+        'artist': ARTIST,
+        'artists': [ARTIST],
+        'album': album,
+        'album_artist': ARTIST,
+        'year': '1998',
+        'release_date': '1998-04-20',
+        'duration': duration,
+        'size': 1000 + int(duration),
+        **extra,
+    }
+
+
+def _track(title: str, duration: int, number: int) -> dict[str, Any]:
+    return {
+        'song_id': f'deezer-{number}{duration}',
+        'name': title,
+        'artists': [ARTIST],
+        'album_name': 'Mezzanine (Remastered)',
+        'album_artist': ARTIST,
+        'duration': duration,
+        'track_number': number,
+        'album_track_total': 0,
+        'year': '2019',
+        'release_date': '2019-01-01',
+        'cover_url': 'https://cdn/cover.jpg',
+        'source': 'deezer',
+    }
+
+
+def _edition(album_id: str, name: str, titles: list[tuple[str, int]]):
+    tracks = [
+        _track(title, duration, number)
+        for number, (title, duration) in enumerate(titles, start=1)
+    ]
+    for track in tracks:
+        track['album_track_total'] = len(tracks)
+    return {
+        'album_id': album_id,
+        'name': name,
+        'artist': ARTIST,
+        'year': '2019',
+        'cover_url': f'https://cdn/{album_id}.jpg',
+        'url': f'https://www.deezer.com/album/{album_id}',
+        'release_type': 'Album',
+        'track_count': len(tracks),
+        'tracks': tracks,
+    }
+
+
+STANDARD = [
+    ('Angel', 379),
+    ('Risingson', 298),
+    ('Teardrop', 330),
+    ('Inertia Creeps', 357),
+    ('Exchange', 251),
+    ('Dissolved Girl', 366),
+]
+DELUXE = [
+    *STANDARD,
+    ('Angel (Mad Professor Remix)', 400),
+    ('Superpredators', 315),
+]
+
+
+class FakeCatalogues:
+    """Deezer and YouTube Music, as :class:`album_completion.Lookup` asks
+    them; counts the calls."""
+
+    def __init__(self, editions=(), youtube=(), fail_search=False):
+        self.editions = {e['album_id']: e for e in editions}
+        self.youtube = list(youtube)
+        self.fail_search = fail_search
+        self.searches = 0
+        self.reads: list[str] = []
+        self.failing_reads: set[str] = set()
+
+    def search_deezer(self, artist, title):
+        self.searches += 1
+        if self.fail_search:
+            raise ValueError('Could not reach Deezer')
+        rows = [
+            {'album_id': e['album_id'], 'name': e['name'], 'artist': ARTIST}
+            for e in self.editions.values()
+        ]
+        # Another artist's album of the same name never counts.
+        return [*rows, {'album_id': '999', 'name': ALBUM, 'artist': 'Other'}]
+
+    def read_deezer(self, album_id):
+        self.reads.append(album_id)
+        if album_id in self.failing_reads or album_id not in self.editions:
+            raise ValueError('Deezer refused the request')
+        return self.editions[album_id]
+
+    def search_youtube(self, query, limit=10):
+        return (
+            [
+                {
+                    'album_id': 'MPREb_1',
+                    'name': ALBUM,
+                    'artists': [ARTIST],
+                    'artist': ARTIST,
+                    'year': '1998',
+                    'url': 'https://music.youtube.com/browse/MPREb_1',
+                }
+            ]
+            if self.youtube
+            else []
+        )
+
+    def read_youtube(self, browse_id):
+        return [
+            {**_track(title, duration, n), 'source': 'youtube'}
+            for n, (title, duration) in enumerate(self.youtube, start=1)
+        ]
+
+    def lookup(self):
+        return _LOOKUP(
+            search_deezer=self.search_deezer,
+            read_deezer=self.read_deezer,
+            search_youtube=self.search_youtube,
+            read_youtube=self.read_youtube,
+        )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_cache():
+    album_completion.clear_cache()
+    yield
+    album_completion.clear_cache()
+
+
+@pytest.fixture
+def library(monkeypatch, tmp_path):
+    rows: list[dict[str, Any]] = []
+
+    def listing(_ctx, *, allowed_keys=None):
+        return _filter_entries(rows, allowed_keys)
+
+    monkeypatch.setattr(album_completion, 'listing_for_request', listing)
+    monkeypatch.setattr(access, 'listing_for_request', listing)
+    monkeypatch.setattr(
+        app_state, 'library_context', lambda: LibraryContext(tmp_path)
+    )
+    return rows
+
+
+def _complete(catalogues, artist=ARTIST, title=ALBUM, allowed=None):
+    return complete_album(
+        LibraryContext(Path('.')),
+        artist,
+        title,
+        allowed_keys=allowed,
+        lookup=catalogues.lookup(),
+    )
+
+
+def _owned(candidate) -> list[str]:
+    return [t['name'] for t in candidate['tracks'] if t['owned']]
+
+
+# ── the pick ────────────────────────────────────────────────────────────
+
+
+def test_the_edition_with_most_of_the_album_wins(library):
+    library.extend([
+        _row('Angel', 380),
+        _row('Teardrop', 331),
+        _row('Superpredators', 315),
+    ])
+    catalogues = FakeCatalogues([
+        _edition('1', ALBUM, STANDARD),
+        _edition('2', 'Mezzanine (Deluxe)', DELUXE),
+    ])
+    result = _complete(catalogues)
+    assert [c['id'] for c in result['candidates']] == ['2', '1']
+    assert [c['owned_count'] for c in result['candidates']] == [3, 2]
+    assert result['album'] == {
+        'artist': ARTIST,
+        'title': ALBUM,
+        'year': '1998',
+        'track_count': 3,
+    }
+    assert result['partial'] is False
+
+
+def test_a_tie_goes_to_the_edition_closest_in_length(library):
+    library.extend([_row('Angel', 379), _row('Teardrop', 330)])
+    catalogues = FakeCatalogues([
+        # Deezer lists the deluxe edition first; the standard one wins.
+        _edition('2', 'Mezzanine (Deluxe)', DELUXE),
+        _edition('1', 'Mezzanine [Remastered]', STANDARD),
+    ])
+    result = _complete(catalogues)
+    assert [c['id'] for c in result['candidates']] == ['1', '2']
+    assert _owned(result['candidates'][0]) == ['Angel', 'Teardrop']
+
+
+def test_one_release_listed_twice_is_offered_once(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues([
+        _edition('1', ALBUM, STANDARD),
+        _edition('3', ALBUM, STANDARD),
+    ])
+    assert [c['id'] for c in _complete(catalogues)['candidates']] == ['1']
+
+
+# ── what the library has ────────────────────────────────────────────────
+
+
+def test_a_song_only_counts_on_this_album(library):
+    library.extend([
+        _row('Angel', 379),
+        # The same song on a greatest hits.
+        _row('Teardrop', 330, album='Collected'),
+        # A live version on this very album.
+        _row('Inertia Creeps (Live)', 357),
+        # The album's own Risingson, but another recording (length).
+        _row('Risingson', 340),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['Angel']
+    assert candidate['owned_count'] == 1
+    owned = candidate['tracks'][0]
+    assert owned['library_file'] == f'{ARTIST}/{ALBUM}/{ARTIST} - Angel.mp3'
+    assert 'library_file' not in candidate['tracks'][2]
+
+
+def test_a_length_a_few_seconds_off_still_counts(library):
+    library.extend([
+        _row('Angel', 381.5),
+        # Unknown length: the song key on this album decides.
+        _row('Teardrop', 0),
+        # YouTube's audio often runs a few seconds longer.
+        _row('Risingson', 305),
+        # Too far off: another recording.
+        _row('Exchange', 270),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['Angel', 'Risingson', 'Teardrop']
+
+
+def _request(user_id: int, role: str = 'user') -> Request:
+    principal = Principal('device', 'client', '', user_id, f'u{user_id}', role)
+    return Request({
+        'type': 'http',
+        'headers': [],
+        'state': {'principal': principal},
+    })
+
+
+def test_a_song_hidden_from_a_user_is_not_theirs(library, monkeypatch):
+    library.extend([_row('Angel', 379), _row('Teardrop', 330)])
+    hidden = HiddenRules(track_paths=frozenset({library[1]['file']}))
+    monkeypatch.setattr(access, 'hidden_rules', lambda: hidden)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    monkeypatch.setattr(album_completion, 'Lookup', catalogues.lookup)
+
+    def owned_for(request):
+        result = library_routes.library_album_completion(
+            request, artist=ARTIST, album=ALBUM
+        )
+        return _owned(result['candidates'][0])
+
+    assert owned_for(_request(5)) == ['Angel']
+    assert owned_for(_request(1, 'admin')) == ['Angel', 'Teardrop']
+
+
+# ── the downloads join the album ────────────────────────────────────────
+
+
+def test_missing_tracks_carry_the_library_album(library):
+    library.extend([_row('Angel', 379), _row('Teardrop', 330)])
+    catalogues = FakeCatalogues([
+        _edition('1', 'Mezzanine (Remastered)', STANDARD)
+    ])
+    (candidate,) = _complete(catalogues, 'massive attack', 'MEZZANINE')[
+        'candidates'
+    ]
+    missing = [t for t in candidate['tracks'] if not t['owned']]
+    assert [(t['name'], t['track_number']) for t in missing] == [
+        ('Risingson', 2),
+        ('Inertia Creeps', 4),
+        ('Exchange', 5),
+        ('Dissolved Girl', 6),
+    ]
+    for track in missing:
+        assert track['album_name'] == ALBUM
+        assert track['album_artist'] == ARTIST
+        assert track['compilation'] is False
+        assert (track['year'], track['release_date']) == ('1998', '1998-04-20')
+        assert track['album_track_total'] == 6
+    # A YouTube Music match only fills in what a song lacks.
+    match = {'videoId': 'x', 'album': {'name': 'Mezzanine (Deluxe)'}}
+    enriched = enrich_from_match(dict(missing[0]), match)
+    assert enriched['album_name'] == ALBUM
+
+
+def test_a_compilation_stays_a_compilation(library):
+    library.extend([
+        {
+            **_row('Angel', 379),
+            'album_artist': 'Various Artists',
+            'compilation': True,
+        },
+    ])
+    catalogues = FakeCatalogues([
+        {**_edition('1', ALBUM, STANDARD), 'artist': 'Various Artists'}
+    ])
+    catalogues.search_deezer = lambda artist, title: [
+        {'album_id': '1', 'name': ALBUM, 'artist': 'Various Artists'}
+    ]
+    (candidate,) = _complete(catalogues, 'Various Artists', ALBUM)[
+        'candidates'
+    ]
+    track = candidate['tracks'][1]
+    assert (track['album_artist'], track['compilation']) == (
+        'Various Artists',
+        True,
+    )
+
+
+needs_ffmpeg = pytest.mark.skipif(
+    shutil.which('ffmpeg') is None, reason='no ffmpeg'
+)
+
+
+def _mp3(path: Path, seconds: float) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            'ffmpeg',
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-y',
+            '-f',
+            'lavfi',
+            '-i',
+            f'anullsrc=r=22050:cl=mono:d={seconds}',
+            '-c:a',
+            'libmp3lame',
+            '-b:a',
+            '32k',
+            str(path),
+        ],
+        check=True,
+    )
+    return path
+
+
+@pytest.fixture
+def disk_library(tmp_path):
+    """A library folder on disk, read like the server reads it."""
+
+    ctx = LibraryContext(download_dir=tmp_path / 'downloads')
+    invalidate_library_paths_cache()
+    set_listing_refresh_fn(lambda: list_library_entries(ctx))
+    yield ctx
+    set_listing_refresh_fn(lambda: None)
+    invalidate_library_paths_cache()
+
+
+def _save(dl: Downloader, song: dict[str, Any], seconds: float) -> str:
+    """Write *song* where a download of it lands, tagged as the downloader
+    tags it; its folder, relative to the downloads folder."""
+
+    folder, prefix, name = dl._expected_location(song, None)
+    embed_metadata(
+        _mp3(folder / f'{name}.mp3', seconds), song, download_cover=False
+    )
+    return prefix
+
+
+@needs_ffmpeg
+def test_a_completed_song_lands_in_the_same_album_and_folder(disk_library):
+    """The Library shows one album with one more song, not two albums."""
+
+    dl = Downloader(
+        disk_library.download_dir,
+        organize_by_artist=True,
+        organize_by_album=True,
+    )
+    edition = _edition(
+        '1', 'Mezzanine (Remastered)', [('Angel', 2), ('Risingson', 3)]
+    )
+    # The album as an earlier download left it: one song, in its folder.
+    owned = {**edition['tracks'][0], 'album_name': ALBUM, 'year': '1998'}
+    owned['release_date'] = '1998'
+    folder = _save(dl, owned, 2)
+    list_library_entries(disk_library)
+
+    (candidate,) = complete_album(
+        disk_library, ARTIST, ALBUM, lookup=FakeCatalogues([edition]).lookup()
+    )['candidates']
+    assert _owned(candidate) == ['Angel']
+    assert (
+        _save(dl, candidate['tracks'][1], 3) == folder == f'{ARTIST}/{ALBUM}/'
+    )
+
+    invalidate_library_paths_cache()
+    rows = list_library_entries(disk_library)
+    assert sorted(
+        (r['track_number'], r['title'], r['album'], r['year']) for r in rows
+    ) == [(1, 'Angel', ALBUM, '1998'), (2, 'Risingson', ALBUM, '1998')]
+    assert [
+        (a['artist'], a['title'], a['track_count'])
+        for a in library_album_index(disk_library)
+    ] == [(ARTIST, ALBUM, 2)]
+
+
+# ── looking it up ───────────────────────────────────────────────────────
+
+
+def test_no_listing_answers_no_candidates(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues()
+    result = _complete(catalogues)
+    assert result['candidates'] == []
+    assert result['partial'] is False
+
+
+def test_youtube_music_answers_when_deezer_has_nothing(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues(youtube=STANDARD)
+    (candidate,) = _complete(catalogues)['candidates']
+    assert (candidate['source'], candidate['id']) == ('youtube', 'MPREb_1')
+    assert _owned(candidate) == ['Angel']
+
+
+def test_youtube_music_answers_when_deezer_is_down(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues(youtube=STANDARD, fail_search=True)
+    result = _complete(catalogues)
+    assert result['partial'] is True
+    assert [c['source'] for c in result['candidates']] == ['youtube']
+
+
+def test_deezer_down_and_nothing_else_is_a_502(library, monkeypatch):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues(fail_search=True)
+    with pytest.raises(LookupFailed):
+        _complete(catalogues)
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda _r: None)
+    monkeypatch.setattr(album_completion, 'Lookup', catalogues.lookup)
+    with pytest.raises(HTTPException) as caught:
+        library_routes.library_album_completion(
+            _request(1, 'admin'), artist=ARTIST, album=ALBUM
+        )
+    assert caught.value.status_code == 502
+    assert 'Deezer' in caught.value.detail
+
+
+def test_an_album_the_library_lacks_is_a_404(library, monkeypatch):
+    library.append(_row('Angel', 379))
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda _r: None)
+    with pytest.raises(HTTPException) as caught:
+        library_routes.library_album_completion(
+            _request(1, 'admin'), artist=ARTIST, album='Protection'
+        )
+    assert caught.value.status_code == 404
+    with pytest.raises(HTTPException) as caught:
+        library_routes.library_album_completion(
+            _request(1, 'admin'), artist=' ', album=ALBUM
+        )
+    assert caught.value.status_code == 400
+
+
+def test_an_edition_that_cant_be_read_is_left_out(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues([
+        _edition('1', ALBUM, STANDARD),
+        _edition('2', 'Mezzanine (Deluxe)', DELUXE),
+    ])
+    catalogues.failing_reads.add('2')
+    result = _complete(catalogues)
+    assert [c['id'] for c in result['candidates']] == ['1']
+    assert result['partial'] is True
+
+
+def test_editions_are_kept_for_a_while(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    first = _complete(catalogues)
+    library.append(_row('Teardrop', 330))
+    second = _complete(catalogues)
+    assert catalogues.searches == 1
+    assert catalogues.reads == ['1']
+    # What the library has is worked out again every time.
+    assert _owned(first['candidates'][0]) == ['Angel']
+    assert _owned(second['candidates'][0]) == ['Angel', 'Teardrop']
+
+
+def test_a_partial_answer_is_not_kept(library):
+    library.append(_row('Angel', 379))
+    catalogues = FakeCatalogues(youtube=STANDARD, fail_search=True)
+    find_editions(ARTIST, ALBUM, catalogues.lookup())
+    find_editions(ARTIST, ALBUM, catalogues.lookup())
+    assert catalogues.searches == 2
+
+
+def test_library_only_mode_blocks_the_lookup():
+    assert library_only.remote_route('/api/library/albums/complete', 'GET')

@@ -1170,6 +1170,23 @@ export default {
     compilationPartial: 'Non è stato possibile modificare alcuni brani',
     compilationFailed: 'Impossibile modificare l’album',
   },
+  completeAlbum: {
+    menu: 'Completa album',
+    title: 'Completa album',
+    body: 'Scarica i brani che mancano a questo album. Non viene scaricato nulla finché non confermi.',
+    loading: 'Ricerca dell’album…',
+    owned: 'Ne hai {owned} su {total} in libreria',
+    edition: 'Edizione',
+    complete: 'Già completo: hai tutti i brani di questa edizione.',
+    partial:
+      'Non è stato possibile leggere alcune edizioni. Riprova più tardi per vederle tutte.',
+    inLibrary: 'Nella tua libreria',
+    download: { one: 'Scarica {count} brano', other: 'Scarica {count} brani' },
+    notFound: 'Downtify non ha trovato questo album',
+    notFoundBody:
+      'Né Deezer né YouTube Music hanno {album} di {artist}. Puoi comunque cercarne i brani su YouTube Music.',
+    failed: 'Impossibile cercare questo album',
+  },
   artist: {
     guest: 'Ospite',
     kicker: 'Artista',

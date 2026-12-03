@@ -49,6 +49,8 @@ REMOTE_PREFIXES = (
     '/api/library/replace/candidates',
     '/api/playlists/incomplete',
     '/api/playlists/batches/',
+    # Looking an album's editions up on Deezer / YouTube Music.
+    '/api/library/albums/complete',
 )
 REMOTE_ACTIONS = {
     '/api/artists/profile/bio',

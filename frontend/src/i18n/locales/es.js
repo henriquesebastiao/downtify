@@ -1159,6 +1159,26 @@ export default {
     compilationPartial: 'Algunas pistas no se pudieron cambiar',
     compilationFailed: 'No se pudo cambiar el álbum',
   },
+  completeAlbum: {
+    menu: 'Completar álbum',
+    title: 'Completar álbum',
+    body: 'Descarga las canciones que le faltan a este álbum. No se descarga nada hasta que lo confirmes.',
+    loading: 'Buscando el álbum…',
+    owned: '{owned} de {total} en tu biblioteca',
+    edition: 'Edición',
+    complete: 'Ya está completo: tienes todas las canciones de esta edición.',
+    partial:
+      'No se pudieron leer algunas ediciones. Vuelve a intentarlo más tarde para verlas todas.',
+    inLibrary: 'En tu biblioteca',
+    download: {
+      one: 'Descargar {count} canción',
+      other: 'Descargar {count} canciones',
+    },
+    notFound: 'Downtify no encontró este álbum',
+    notFoundBody:
+      'Ni Deezer ni YouTube Music tienen {album} de {artist}. Aun así, puedes buscar sus canciones en YouTube Music.',
+    failed: 'No se pudo buscar este álbum',
+  },
   artist: {
     guest: 'Colaboración',
     kicker: 'Artista',

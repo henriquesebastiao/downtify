@@ -2,6 +2,14 @@
 
 * ``GET  /api/library/summary`` (Home page: counts + recent albums)
 * ``GET  /api/library/albums`` (Library albums tab: albums without tracks)
+* ``GET  /api/library/albums/complete`` (``?artist=&album=``, an album as
+  the Library groups it: ``{album, candidates, partial}`` - the editions
+  Deezer, else YouTube Music, lists for it, best pick first, each with
+  ``owned_count`` and its ``tracks`` marked ``owned`` when the library
+  has them on this album; tracks carry the album's own album, album
+  artist and year so they can be queued as they are. ``404`` when the
+  album isn't in the caller's library, ``502`` when no catalogue could be
+  asked - see ``downtify/library/album_completion.py``)
 * ``GET  /api/library/artists`` (Library artists tab / Discover)
 * ``POST /api/library/lookup`` (search/link songs already in the library;
   ``detailed: true`` answers per requested song, by catalog id or song key)
@@ -37,10 +45,12 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Query,
     Request,
 )
 from loguru import logger
 
+from downtify.library import album_completion
 from downtify.library import visibility as library_visibility
 from downtify.library.catalog import (
     LOOKUP_SONG_MAX,
@@ -268,6 +278,35 @@ def library_albums(request: Request) -> list[dict[str, Any]]:
         allowed_keys=access.allowed_entry_keys(request),
         hidden=access.admin_hidden_rules(request),
     )
+
+
+@router.get('/api/library/albums/complete')
+def library_album_completion(
+    request: Request,
+    artist: str = Query(''),
+    album: str = Query(''),
+) -> dict[str, Any]:
+    """The songs a library album is missing (Complete album, #724): its
+    editions, best pick first - see
+    :func:`downtify.library.album_completion.complete_album`."""
+
+    if not artist.strip() or not album.strip():
+        raise HTTPException(
+            status_code=400, detail='artist and album are required'
+        )
+    try:
+        return album_completion.complete_album(
+            app_state.library_context(),
+            artist,
+            album,
+            allowed_keys=access.allowed_entry_keys(request),
+        )
+    except album_completion.AlbumNotInLibrary as exc:
+        raise HTTPException(
+            status_code=404, detail='This album is not in your library'
+        ) from exc
+    except album_completion.LookupFailed as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @router.get('/api/library/artists')

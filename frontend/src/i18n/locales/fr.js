@@ -1174,6 +1174,26 @@ export default {
     compilationPartial: 'Certains titres n’ont pas pu être modifiés',
     compilationFailed: 'Impossible de modifier l’album',
   },
+  completeAlbum: {
+    menu: 'Compléter l’album',
+    title: 'Compléter l’album',
+    body: 'Téléchargez les titres qui manquent à cet album. Rien n’est téléchargé avant que vous confirmiez.',
+    loading: 'Recherche de l’album…',
+    owned: '{owned} sur {total} dans votre bibliothèque',
+    edition: 'Édition',
+    complete: 'Déjà complet : vous avez tous les titres de cette édition.',
+    partial:
+      'Certaines éditions n’ont pas pu être lues. Réessayez plus tard pour les voir toutes.',
+    inLibrary: 'Dans votre bibliothèque',
+    download: {
+      one: 'Télécharger {count} titre',
+      other: 'Télécharger {count} titres',
+    },
+    notFound: 'Downtify n’a pas trouvé cet album',
+    notFoundBody:
+      'Ni Deezer ni YouTube Music ne proposent {album} de {artist}. Vous pouvez quand même chercher ses titres sur YouTube Music.',
+    failed: 'Impossible de rechercher cet album',
+  },
   artist: {
     guest: 'Invité',
     kicker: 'Artiste',

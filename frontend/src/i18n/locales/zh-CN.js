@@ -1052,6 +1052,22 @@ export default {
     compilationPartial: '部分歌曲无法更改',
     compilationFailed: '无法更改专辑',
   },
+  completeAlbum: {
+    menu: '补全专辑',
+    title: '补全专辑',
+    body: '下载这张专辑缺少的歌曲。在你确认之前不会下载任何内容。',
+    loading: '正在查找专辑…',
+    owned: '音乐库中有 {owned}/{total} 首',
+    edition: '版本',
+    complete: '已完整：你已拥有此版本的所有歌曲。',
+    partial: '部分版本无法读取。请稍后重试以查看全部版本。',
+    inLibrary: '已在音乐库中',
+    download: { one: '下载 {count} 首歌曲', other: '下载 {count} 首歌曲' },
+    notFound: 'Downtify 找不到这张专辑',
+    notFoundBody:
+      'Deezer 和 YouTube Music 上都没有 {artist} 的《{album}》。你仍可以在 YouTube Music 上搜索其中的歌曲。',
+    failed: '无法查找这张专辑',
+  },
   artist: {
     guest: '客串',
     kicker: '艺人',

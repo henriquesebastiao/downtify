@@ -1150,6 +1150,26 @@ export default {
     compilationPartial: 'Néhány számot nem sikerült módosítani',
     compilationFailed: 'Nem sikerült módosítani az albumot',
   },
+  completeAlbum: {
+    menu: 'Album kiegészítése',
+    title: 'Album kiegészítése',
+    body: 'Töltsd le azokat a számokat, amelyek hiányoznak erről az albumról. Semmi sem töltődik le, amíg meg nem erősíted.',
+    loading: 'Album keresése…',
+    owned: '{total} számból {owned} megvan a könyvtáradban',
+    edition: 'Kiadás',
+    complete: 'Már teljes: ennek a kiadásnak minden száma megvan.',
+    partial:
+      'Néhány kiadást nem sikerült beolvasni. Próbáld újra később, hogy mindet lásd.',
+    inLibrary: 'A könyvtáradban',
+    download: {
+      one: '{count} szám letöltése',
+      other: '{count} szám letöltése',
+    },
+    notFound: 'A Downtify nem találta ezt az albumot',
+    notFoundBody:
+      'Sem a Deezer, sem a YouTube Music nem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
+    failed: 'Nem sikerült megkeresni ezt az albumot',
+  },
   artist: {
     guest: 'Közreműködő',
     kicker: 'Előadó',

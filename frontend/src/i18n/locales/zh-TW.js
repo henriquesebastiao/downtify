@@ -1076,6 +1076,22 @@ export default {
     compilationPartial: '部分歌曲無法變更',
     compilationFailed: '無法變更專輯',
   },
+  completeAlbum: {
+    menu: '補齊專輯',
+    title: '補齊專輯',
+    body: '下載這張專輯缺少的歌曲。在你確認之前不會下載任何內容。',
+    loading: '正在尋找專輯…',
+    owned: '媒體庫中有 {owned}/{total} 首',
+    edition: '版本',
+    complete: '已經完整：你擁有此版本的所有歌曲。',
+    partial: '部分版本無法讀取。請稍後再試以查看全部版本。',
+    inLibrary: '已在媒體庫中',
+    download: { one: '下載 {count} 首歌曲', other: '下載 {count} 首歌曲' },
+    notFound: 'Downtify 找不到這張專輯',
+    notFoundBody:
+      'Deezer 和 YouTube Music 都沒有 {artist} 的《{album}》。你仍然可以在 YouTube Music 上搜尋其中的歌曲。',
+    failed: '無法查詢這張專輯',
+  },
   artist: {
     guest: '客串',
     kicker: '藝人',

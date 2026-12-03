@@ -1153,6 +1153,23 @@ export default {
     compilationPartial: 'Algumas faixas não puderam ser alteradas',
     compilationFailed: 'Não foi possível alterar o álbum',
   },
+  completeAlbum: {
+    menu: 'Completar álbum',
+    title: 'Completar álbum',
+    body: 'Baixe as faixas que faltam neste álbum. Nada é baixado antes de você confirmar.',
+    loading: 'Procurando o álbum…',
+    owned: '{owned} de {total} na sua biblioteca',
+    edition: 'Edição',
+    complete: 'Já está completo: você tem todas as faixas desta edição.',
+    partial:
+      'Não foi possível ler algumas edições. Tente de novo mais tarde para ver todas.',
+    inLibrary: 'Na sua biblioteca',
+    download: { one: 'Baixar {count} faixa', other: 'Baixar {count} faixas' },
+    notFound: 'O Downtify não encontrou este álbum',
+    notFoundBody:
+      'Nem o Deezer nem o YouTube Music têm {album} de {artist}. Você ainda pode procurar as faixas no YouTube Music.',
+    failed: 'Não foi possível procurar este álbum',
+  },
   artist: {
     guest: 'Participação',
     kicker: 'Artista',

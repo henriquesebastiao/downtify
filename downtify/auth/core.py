@@ -1077,6 +1077,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_READ, r'^/api/library/loudness$', CLIENT),
         (_ALL, r'^/api/library/loudness/', ADMIN),
         (_READ, r'^/api/library/(albums|artists)$', CLIENT),
+        # An album's missing songs (Complete album): whoever may queue
+        # downloads (downtify/library/album_completion.py).
+        (_READ, r'^/api/library/albums/complete$', CLIENT),
         (_m('POST'), r'^/api/library/lookup$', CLIENT),
         (
             _ALL,

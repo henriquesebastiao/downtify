@@ -1746,6 +1746,19 @@ def finder_album(album_id: str) -> dict[str, Any]:
     }
 
 
+def album_release(album_id: str) -> dict[str, Any]:
+    """:func:`finder_album`, through :func:`_throttle` - for a caller that
+    reads several albums in a row (the editions of an album, see
+    :mod:`downtify.library.album_completion`).
+
+    Raises :class:`ValueError` when the id doesn't resolve or the request
+    fails.
+    """
+
+    _throttle()
+    return finder_album(album_id)
+
+
 # ── Discover: albums, editorial playlists and matching Spotify albums ──
 #
 # Discover (see downtify.discovery.discover) builds its album and playlist shelves
