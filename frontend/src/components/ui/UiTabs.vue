@@ -20,6 +20,7 @@
         role="tab"
         :aria-selected="item.id === modelValue"
         class="group relative flex shrink-0 items-center gap-2 pb-3 whitespace-nowrap transition-colors duration-(--dur-fast)"
+        v-bind="item.attrs"
         @click="$emit('update:modelValue', item.id)"
       >
         <span

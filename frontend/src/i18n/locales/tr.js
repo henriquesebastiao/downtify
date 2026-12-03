@@ -1295,6 +1295,11 @@ export default {
       other: '{count} şarkı “{name}” listesine eklendi',
     },
     alreadyIn: 'Zaten “{name}” içinde',
+    addedSome: {
+      one: '“{name}” listesine {count} şarkı eklendi, {already} şarkı zaten listede',
+      other:
+        '“{name}” listesine {count} şarkı eklendi, {already} şarkı zaten listede',
+    },
     removedTrack: '“{name}” listesinden çıkarıldı',
     reorder: 'Yeniden sırala',
     reorderHint:

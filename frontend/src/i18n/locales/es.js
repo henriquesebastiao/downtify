@@ -1314,6 +1314,10 @@ export default {
       other: '{count} canciones añadidas a “{name}”',
     },
     alreadyIn: 'Ya está en «{name}»',
+    addedSome: {
+      one: '{count} canción añadida a “{name}”, {already} ya en la lista',
+      other: '{count} canciones añadidas a “{name}”, {already} ya en la lista',
+    },
     removedTrack: 'Quitada de “{name}”',
     reorder: 'Reordenar',
     reorderHint:

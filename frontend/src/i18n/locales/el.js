@@ -1321,6 +1321,11 @@ export default {
       other: '{count} κομμάτια στη «{name}»',
     },
     alreadyIn: 'Ήδη στο «{name}»',
+    addedSome: {
+      one: '{count} κομμάτι προστέθηκε στη «{name}», {already} ήδη στη λίστα',
+      other:
+        '{count} κομμάτια προστέθηκαν στη «{name}», {already} ήδη στη λίστα',
+    },
     removedTrack: 'Αφαιρέθηκε από τη «{name}»',
     reorder: 'Αναδιάταξη',
     reorderHint:

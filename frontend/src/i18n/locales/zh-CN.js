@@ -1198,6 +1198,10 @@ export default {
       other: '已将 {count} 首歌曲添加到“{name}”',
     },
     alreadyIn: '已在“{name}”中',
+    addedSome: {
+      one: '已将 {count} 首歌曲添加到“{name}”，{already} 首已在其中',
+      other: '已将 {count} 首歌曲添加到“{name}”，{already} 首已在其中',
+    },
     removedTrack: '已从“{name}”移除',
     reorder: '调整顺序',
     reorderHint: '拖动歌曲或使用箭头，然后保存新的顺序。',

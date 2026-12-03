@@ -1333,6 +1333,11 @@ export default {
       other: '{count} Titel zu „{name}“ hinzugefügt',
     },
     alreadyIn: 'Bereits in „{name}“',
+    addedSome: {
+      one: '{count} Titel zu „{name}“ hinzugefügt, {already} bereits enthalten',
+      other:
+        '{count} Titel zu „{name}“ hinzugefügt, {already} bereits enthalten',
+    },
     removedTrack: 'Aus „{name}“ entfernt',
     reorder: 'Neu anordnen',
     reorderHint:

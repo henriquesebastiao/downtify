@@ -53,7 +53,7 @@
           :class="dragOver === position ? 'bg-white/12' : ''"
           :draggable="!player.shuffle.value"
           @dragstart="onDragStart($event, item.index)"
-          @dragover.prevent="dragOver = position"
+          @dragover="onDragOver($event, position)"
           @dragleave="dragOver = -1"
           @drop.prevent="onDrop(item.index)"
           @dragend="dragOver = -1"
@@ -122,6 +122,7 @@ import EqBars from '../ui/EqBars.vue'
 import ExplicitBadge from '../ui/ExplicitBadge.vue'
 import { usePlayer } from '/src/model/player'
 import { formatDuration, splitLength } from '/src/lib/format'
+import { carriesTracks } from '/src/lib/trackDrag'
 import { useI18n } from '/src/i18n'
 
 const player = usePlayer()
@@ -152,6 +153,13 @@ const summary = computed(() => {
 function onDragStart(event, index) {
   dragFrom = index
   event.dataTransfer.effectAllowed = 'move'
+}
+
+// Songs dragged towards a playlist (lib/trackDrag.js) aren't a move.
+function onDragOver(event, position) {
+  if (carriesTracks(event.dataTransfer)) return
+  event.preventDefault()
+  dragOver.value = position
 }
 
 function onDrop(index) {

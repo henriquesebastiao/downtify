@@ -1494,6 +1494,12 @@ export default {
       other: '{count} песен добавлены в «{name}»',
     },
     alreadyIn: 'Уже в «{name}»',
+    addedSome: {
+      one: '{count} песня добавлена в «{name}», {already} уже в плейлисте',
+      few: '{count} песни добавлены в «{name}», {already} уже в плейлисте',
+      many: '{count} песен добавлены в «{name}», {already} уже в плейлисте',
+      other: '{count} песен добавлены в «{name}», {already} уже в плейлисте',
+    },
     removedTrack: 'Убрано из «{name}»',
     reorder: 'Изменить порядок',
     reorderHint:

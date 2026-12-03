@@ -1307,6 +1307,10 @@ export default {
       other: '{count} szám hozzáadva: „{name}”',
     },
     alreadyIn: 'Már benne van: „{name}”',
+    addedSome: {
+      one: '{count} szám hozzáadva: „{name}”, {already} már benne volt',
+      other: '{count} szám hozzáadva: „{name}”, {already} már benne volt',
+    },
     removedTrack: 'Eltávolítva: „{name}”',
     reorder: 'Átrendezés',
     reorderHint:

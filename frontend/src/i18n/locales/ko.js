@@ -1294,6 +1294,10 @@ export default {
       other: '“{name}”에 {count}곡 추가됨',
     },
     alreadyIn: '이미 “{name}”에 포함되어 있습니다',
+    addedSome: {
+      one: '“{name}”에 {count}곡 추가됨, {already}곡은 이미 있음',
+      other: '“{name}”에 {count}곡 추가됨, {already}곡은 이미 있음',
+    },
     removedTrack: '“{name}”에서 제거됨',
     reorder: '순서 변경',
     reorderHint:

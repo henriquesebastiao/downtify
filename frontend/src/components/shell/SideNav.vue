@@ -62,6 +62,7 @@
         <RouterLink
           :to="{ name: 'Library', params: { tab: 'playlists' } }"
           class="text-xs font-semibold text-faint hover:text-fg"
+          v-bind="openPlaylists"
           >{{ t('common.seeAll') }}</RouterLink
         >
       </div>
@@ -70,6 +71,7 @@
         :key="playlist.key"
         :to="{ name: 'Playlist', query: { name: playlist.name } }"
         class="flex h-11 items-center gap-2.5 rounded-control px-3 transition-colors hover:bg-surface-2/60"
+        v-bind="drop.target(playlist)"
       >
         <CoverArt
           :thumb="150"
@@ -104,6 +106,7 @@
         <RouterLink
           :to="{ name: 'Library', params: { tab: 'playlists' } }"
           class="text-xs font-semibold text-faint hover:text-fg"
+          v-bind="openPlaylists"
           >{{ t('common.seeAll') }}</RouterLink
         >
       </div>
@@ -112,6 +115,7 @@
         :key="playlist.key"
         :to="{ name: 'Playlist', query: { name: playlist.name } }"
         class="flex h-11 items-center gap-2.5 rounded-control px-3 transition-colors hover:bg-surface-2/60"
+        v-bind="drop.target(playlist)"
       >
         <CoverArt
           :thumb="150"
@@ -208,7 +212,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
 import AppIcon from '../ui/AppIcon.vue'
 import AppLogo from '../ui/AppLogo.vue'
@@ -218,6 +222,7 @@ import { itemTrackCount } from '/src/lib/library'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
 import { useQueuePause } from '/src/model/queuePause'
+import { openOnHold, useTrackDropTarget } from '/src/model/trackDrag'
 import { useUpdateCheck } from '/src/model/updateCheck'
 import { usePendingCount } from './navState'
 
@@ -228,6 +233,13 @@ const auth = useAuth()
 const pending = usePendingCount()
 const queuePaused = useQueuePause().paused
 const update = useUpdateCheck().status
+// Songs dragged from a track list are dropped on these playlists, or
+// held over See all to reach the rest.
+const drop = useTrackDropTarget()
+const router = useRouter()
+const openPlaylists = openOnHold(() =>
+  router.push({ name: 'Library', params: { tab: 'playlists' } })
+)
 const collapsed = useLocalStorage('downtify-sidebar-collapsed', false)
 const version = computed(() => {
   const v = localStorage.getItem('version')

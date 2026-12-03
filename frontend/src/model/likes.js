@@ -93,6 +93,25 @@ export function useLikes() {
     return set(file, !isLiked(file))
   }
 
+  /**
+   * Like each of `files` (songs dropped on Liked songs), one after the
+   * other. Those already liked stay as they are; it stops at the first
+   * that fails, which `set` has reported.
+   */
+  async function likeFiles(files) {
+    let added = 0
+    let already = 0
+    for (const file of files) {
+      if (isLiked(file)) {
+        already += 1
+        continue
+      }
+      if (!(await set(file, true))) return { added, already, ok: false }
+      added += 1
+    }
+    return { added, already, ok: true }
+  }
+
   function announceCreated() {
     ui.toast(t('likes.created'), {
       kind: 'success',
@@ -127,7 +146,7 @@ export function useLikes() {
     }
   }
 
-  return { liked, loaded, count, isLiked, set, toggle, clear, load }
+  return { liked, loaded, count, isLiked, set, toggle, likeFiles, clear, load }
 }
 
 // The hearts should be filled the first time a track list shows.

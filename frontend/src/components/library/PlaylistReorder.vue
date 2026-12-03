@@ -30,7 +30,7 @@
         "
         draggable="true"
         @dragstart="onDragStart($event, index)"
-        @dragover.prevent="dragOver = index"
+        @dragover="onDragOver($event, index)"
         @dragleave="dragOver = -1"
         @drop.prevent="onDrop(index)"
         @dragend="onDragEnd"
@@ -107,6 +107,7 @@ import UiButton from '../ui/UiButton.vue'
 import UiIconButton from '../ui/UiIconButton.vue'
 import { usePlaylistActions } from '/src/model/playlistActions'
 import { moveItem, trackRowKey } from '/src/lib/library'
+import { carriesTracks } from '/src/lib/trackDrag'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -155,6 +156,13 @@ async function move(from, to, button = '') {
 function onDragStart(event, index) {
   dragFrom = index
   event.dataTransfer.effectAllowed = 'move'
+}
+
+// Songs dragged towards a playlist (lib/trackDrag.js) aren't a move.
+function onDragOver(event, index) {
+  if (carriesTracks(event.dataTransfer)) return
+  event.preventDefault()
+  dragOver.value = index
 }
 
 function onDrop(index) {

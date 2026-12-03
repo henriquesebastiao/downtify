@@ -88,6 +88,9 @@
         :style="
           virtual ? { transform: `translateY(${row.start}px)` } : undefined
         "
+        :draggable="drag.enabled.value && row.track.file ? 'true' : undefined"
+        @dragstart="onDragStart($event, row)"
+        @dragend="drag.end"
         @click="onRowClick($event, row)"
         @dblclick="playRow(row)"
         @contextmenu="openMenu($event, row)"
@@ -254,8 +257,10 @@ import { useLibrary } from '/src/model/library'
 import { usePlayer } from '/src/model/player'
 import { useTrackActions } from '/src/model/trackActions'
 import { usePlaylistActions } from '/src/model/playlistActions'
+import { useTrackDragSource } from '/src/model/trackDrag'
 import { formatDuration, timeAgo } from '/src/lib/format'
 import { isGuestOn, trackRowKey } from '/src/lib/library'
+import { draggedTracks } from '/src/lib/trackDrag'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -285,6 +290,7 @@ const library = useLibrary()
 const player = usePlayer()
 const actions = useTrackActions()
 const playlistActions = usePlaylistActions()
+const drag = useTrackDragSource()
 const { t, locale } = useI18n()
 const root = ref(null)
 const menus = {}
@@ -414,6 +420,12 @@ function onRowClick(event, row) {
 
 function openMenu(event, row) {
   menus[trackRowKey(row.track)]?.openAt(event)
+}
+
+// A row dragged onto a playlist takes the selection along when it is
+// part of it (model/trackDrag.js).
+function onDragStart(event, row) {
+  drag.start(event, draggedTracks(row.track, props.tracks, props.selected))
 }
 
 function menuItems(row) {

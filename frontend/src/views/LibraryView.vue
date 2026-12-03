@@ -340,6 +340,7 @@ import { useLibrary } from '/src/model/library'
 import { usePlayer } from '/src/model/player'
 import { useTrackActions } from '/src/model/trackActions'
 import { usePlaylistActions } from '/src/model/playlistActions'
+import { openOnHold, useTrackDropTarget } from '/src/model/trackDrag'
 import { useUi } from '/src/model/ui'
 import { useVisibility } from '/src/model/visibility'
 import {
@@ -363,6 +364,7 @@ const player = usePlayer()
 const actions = useTrackActions()
 const trashCapability = useTrashCapability()
 const playlistActions = usePlaylistActions()
+const drop = useTrackDropTarget()
 const ui = useUi()
 const auth = useAuth()
 const account = useAccount()
@@ -493,6 +495,13 @@ const tabs = computed(() => [
     label: t('library.playlists'),
     count: library.ownPlaylists.value.length,
     to: { name: 'Library', params: { tab: 'playlists' } },
+    // Songs dragged from the Tracks tab and held here open the playlists.
+    attrs:
+      tab.value === 'playlists'
+        ? undefined
+        : openOnHold(() =>
+            router.push({ name: 'Library', params: { tab: 'playlists' } })
+          ),
   },
   {
     id: 'tracks',
@@ -667,6 +676,8 @@ function tileProps(item) {
     playing:
       player.context.value?.type === 'playlist' &&
       player.context.value?.title === item.title,
+    // Songs dragged from a track list are dropped here.
+    ...drop.target(item),
   }
 }
 
