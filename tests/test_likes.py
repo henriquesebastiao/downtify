@@ -25,6 +25,7 @@ from downtify.playlists.likes import (
     remap_moved,
     sync_liked_playlist,
 )
+from downtify.playlists.listing import list_library_playlists
 from downtify.services import likes as like_service
 from downtify.services import ownership
 from downtify.services import state as app_state_module
@@ -395,6 +396,32 @@ def test_unliking_the_only_song_removes_the_playlist(app_state):
 
     assert result['count'] == 0
     assert not _liked_m3u(app_state).exists()
+
+
+def _listed_liked(download_dir: Path) -> list[dict[str, Any]]:
+    """The liked playlist as the Library lists it (served from memory)."""
+
+    found = list_library_playlists(download_dir, stale_ok=True)
+    return [playlist for playlist in found if playlist.get('liked')]
+
+
+@pytest.mark.parametrize('remove_last', ['unlike', 'clear'])
+def test_the_last_like_gone_takes_the_playlist_off_the_library(
+    app_state, remove_last
+):
+    # #777: the M3U went, but the in-memory listing kept the playlist,
+    # so the Library still showed the song that was just unliked.
+    _track(app_state, 'a.mp3')
+    _like('a.mp3')
+    assert [p['files'] for p in _listed_liked(app_state)] == [['a.mp3']]
+
+    if remove_last == 'unlike':
+        _like('a.mp3', liked=False)
+    else:
+        like_service.clear_likes()
+
+    assert not _liked_m3u(app_state).exists()
+    assert _listed_liked(app_state) == []
 
 
 def test_the_same_request_twice_changes_nothing(app_state):
