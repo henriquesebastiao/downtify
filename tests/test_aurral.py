@@ -1,4 +1,4 @@
-"""Hand-over downloads for Aurral (downtify/aurral.py, aurral_routes.py)."""
+"""Hand-over downloads for Aurral (downtify/integrations/aurral.py, aurral_routes.py)."""
 
 from __future__ import annotations
 
@@ -12,8 +12,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from downtify import api, aurral, aurral_routes
-from downtify.auth import ADMIN, CLIENT, Principal, classify
+from downtify.auth.core import ADMIN, CLIENT, Principal, classify
+from downtify.integrations import aurral
+from downtify.services import activity as activity_service
+from downtify.services import downloads as download_service
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web.routes import aurral as aurral_routes
+from downtify.web.routes import library_tools as library_tools_routes
 
 SONG = {
     'song_id': 'vid123',
@@ -82,21 +88,28 @@ def setup(tmp_path, monkeypatch):
     settings_path = tmp_path / 'data' / 'settings.json'
     settings_path.parent.mkdir()
     downloader = FakeDownloader(library)
-    monkeypatch.setattr(api.state, 'settings_path', settings_path)
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    monkeypatch.setattr(api.state, 'track_index', None)
-    monkeypatch.setattr(api.state, 'download_semaphore', asyncio.Semaphore(2))
+    monkeypatch.setattr(app_state.state, 'settings_path', settings_path)
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(app_state.state, 'track_index', None)
     monkeypatch.setattr(
-        api.state,
-        'settings',
-        {**api.DEFAULT_SETTINGS, 'aurral_enabled': True},
+        app_state.state, 'download_semaphore', asyncio.Semaphore(2)
     )
-    monkeypatch.setattr(api, 'DOWNLOAD_EXECUTOR', ThreadPoolExecutor(2))
+    monkeypatch.setattr(
+        app_state.state,
+        'settings',
+        {**app_settings.DEFAULT_SETTINGS, 'aurral_enabled': True},
+    )
+    for module in (
+        download_service,
+        app_state,
+        library_tools_routes,
+    ):
+        monkeypatch.setattr(module, 'DOWNLOAD_EXECUTOR', ThreadPoolExecutor(2))
 
     async def no_log(*args, **kwargs):
         return None
 
-    monkeypatch.setattr(api, 'log_activity', no_log)
+    monkeypatch.setattr(activity_service, 'log_activity', no_log)
     monkeypatch.setattr(
         aurral_routes.providers, 'search_songs', lambda q, limit=20: [SONG]
     )
@@ -128,11 +141,11 @@ def _wait(client, job_id, timeout=10):
 
 
 def test_hand_over_is_off_by_default():
-    assert api.DEFAULT_SETTINGS['aurral_enabled'] is False
+    assert app_settings.DEFAULT_SETTINGS['aurral_enabled'] is False
 
 
 def test_turned_off_it_answers_409_and_says_where_to_turn_it_on(setup):
-    api.state.settings['aurral_enabled'] = False
+    app_state.state.settings['aurral_enabled'] = False
 
     assert setup.get('/api/aurral').json()['enabled'] is False
     for response in (
@@ -179,12 +192,12 @@ def test_search_results_are_shaped_for_aurral(setup):
 
 def test_quality_is_unknown_when_a_source_keeps_its_own_format():
     settings = {
-        **api.DEFAULT_SETTINGS,
+        **app_settings.DEFAULT_SETTINGS,
         'audio_providers': ['slskd', 'youtube-music'],
-        'slskd': {**api.DEFAULT_SETTINGS['slskd'], 'enabled': True},
+        'slskd': {**app_settings.DEFAULT_SETTINGS['slskd'], 'enabled': True},
     }
     assert aurral.audio_quality(settings) == (None, None)
-    flac = {**api.DEFAULT_SETTINGS, 'format': 'flac'}
+    flac = {**app_settings.DEFAULT_SETTINGS, 'format': 'flac'}
     assert aurral.audio_quality(flac) == ('flac', None)
 
 

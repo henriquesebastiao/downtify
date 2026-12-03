@@ -1,4 +1,4 @@
-"""Notifications (downtify/notifications.py, discord_bot.py and
+"""Notifications (downtify/integrations/notifications.py, discord_bot.py and
 notification_routes.py), offline: HTTP goes to an httpx mock."""
 
 from __future__ import annotations
@@ -9,8 +9,10 @@ import json
 import httpx
 import pytest
 
-from downtify import discord_bot, notification_routes, notifications
-from downtify.notifications import Dispatcher, Message, Task
+from downtify.integrations import discord_bot, notifications
+from downtify.integrations.notifications import Dispatcher, Message, Task
+from downtify.services import state as app_state
+from downtify.web.routes import notifications as notification_routes
 
 WEBHOOK = 'https://discord.com/api/webhooks/1/secret-token'
 
@@ -185,17 +187,89 @@ def test_task_lifecycle_edits_one_message():
 
     _run(go())
     methods = [r.method for r in rec.requests]
-    assert methods == ['POST', 'PATCH', 'PATCH', 'POST']
+    # The running message is replaced by the result: one message per
+    # task in the channel, and the result still notifies (an edit
+    # wouldn't), instead of the edited message plus a second one.
+    assert methods == ['POST', 'PATCH', 'DELETE', 'POST']
     assert rec.requests[1].url.path.endswith('/messages/101')
-    embeds = [b['embeds'][0] for b in rec.bodies()]
+    assert rec.requests[2].url.path.endswith('/messages/101')
+    embeds = [b['embeds'][0] for b in rec.bodies() if b]
     assert embeds[0]['title'] == 'Doctor health check: started'
     assert '50%' in embeds[1]['description']
-    assert embeds[3]['title'] == 'Doctor health check: finished'
-    assert embeds[3]['fields'][0] == {
+    assert embeds[2]['title'] == 'Doctor health check: finished'
+    assert embeds[2]['fields'][0] == {
         'name': 'Problems',
         'value': '3',
         'inline': True,
     }
+
+
+def _start_then_fail(cfg, rec):
+    tasks = [Task('r:1', 'ratings', 'Star ratings', 'running')]
+    d = _dispatcher(cfg, tasks)
+
+    async def go():
+        async with rec.client() as client:
+            await d.tick(client)  # started
+            tasks[0] = Task(
+                'r:1',
+                'ratings',
+                'Star ratings',
+                'failed',
+                error='Deezer is not answering',
+            )
+            await d.tick(client)  # failed
+
+    _run(go())
+    return d
+
+
+def test_a_failed_task_leaves_one_message():
+    rec = Recorder()
+    _start_then_fail(_cfg(), rec)
+    assert [r.method for r in rec.requests] == ['POST', 'DELETE', 'POST']
+    assert rec.bodies()[2]['embeds'][0]['title'] == 'Star ratings: failed'
+
+
+def test_without_the_end_message_the_running_one_is_settled():
+    # "Failed" is not wanted: the running message is edited to show the
+    # result, and nothing new is sent.
+    rec = Recorder()
+    _start_then_fail(_cfg(phases=['start']), rec)
+    assert [r.method for r in rec.requests] == ['POST', 'PATCH']
+    assert rec.bodies()[1]['embeds'][0]['title'] == 'Star ratings: failed'
+
+
+def test_when_the_running_message_cant_be_removed_it_is_settled():
+    # Someone deleted it by hand, or the bot may not delete: show the
+    # result in it if possible, and announce it anyway.
+    class NoDelete(Recorder):
+        def __call__(self, request):
+            if request.method == 'DELETE':
+                self.requests.append(request)
+                return httpx.Response(403, json={})
+            return super().__call__(request)
+
+    rec = NoDelete()
+    d = _start_then_fail(_cfg(), rec)
+    assert [r.method for r in rec.requests] == [
+        'POST',
+        'DELETE',
+        'PATCH',
+        'POST',
+    ]
+    assert d.errors() == {}
+
+
+def test_bot_channel_deletes_through_the_channel_messages_route():
+    rec = Recorder()
+    _start_then_fail(
+        _cfg(mode='bot', bot_token='bot-secret', channel_id='42'), rec
+    )
+    delete = rec.requests[1]
+    assert delete.method == 'DELETE'
+    assert delete.url.path == '/api/v10/channels/42/messages/101'
+    assert delete.headers['Authorization'] == 'Bot bot-secret'
 
 
 def test_progress_is_rate_limited():
@@ -579,9 +653,7 @@ def test_upgrade_source_splits_scan_and_run(monkeypatch):
 
     run = {'id': 4, 'categories': ['artwork', 'lyrics']}
     scanning = {'state': 'scanning', 'run': run, 'scan': {'scanned': 5}}
-    monkeypatch.setattr(
-        notification_routes.api.state, 'upgrade_runner', Runner(scanning)
-    )
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', Runner(scanning))
     (scan,) = notification_routes.upgrade_tasks()
     assert scan.key == 'upgrade:4:scan'
     assert scan.title == 'Library upgrade (cover art, lyrics) scan'
@@ -591,9 +663,7 @@ def test_upgrade_source_splits_scan_and_run(monkeypatch):
         'counts': {'total': 10, 'finished': 4, 'completed': 3},
         'lyrics': {'added': 2},
     }
-    monkeypatch.setattr(
-        notification_routes.api.state, 'upgrade_runner', Runner(running)
-    )
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', Runner(running))
     scan, work = notification_routes.upgrade_tasks()
     assert scan.state == 'done'
     assert (work.state, work.done, work.total) == ('running', 4, 10)
@@ -613,7 +683,7 @@ def test_queue_answer(monkeypatch):
         'b': {'status': 'queued', 'song': {}},
         'c': {'status': 'error', 'song': {}},
     }
-    monkeypatch.setattr(notification_routes.api.state, 'download_jobs', jobs)
+    monkeypatch.setattr(app_state.state, 'download_jobs', jobs)
     msg = notification_routes.answer('queue', {})
     fields = dict(msg.fields)
     assert fields['Downloading'] == '1'
@@ -627,9 +697,7 @@ def test_queue_answer(monkeypatch):
 
 @pytest.fixture
 def routes(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        notification_routes.api.state, 'settings_path', tmp_path / 's.json'
-    )
+    monkeypatch.setattr(app_state.state, 'settings_path', tmp_path / 's.json')
     d = Dispatcher()
     monkeypatch.setattr(notification_routes, 'dispatcher', d)
     return d

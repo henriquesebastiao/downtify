@@ -177,6 +177,19 @@ export default {
     add: 'Add playlist to favorites',
     remove: 'Remove playlist from favorites',
   },
+  savedLinks: {
+    title: 'Saved links',
+    hint: 'Playlists and albums you saved from their link. They open live: songs in your library play from it, the rest stream. Nothing is downloaded.',
+    save: 'Save',
+    saved: 'Saved',
+    saveHint:
+      'Keep this page in Library → Playlists to stream it later. Nothing is downloaded.',
+    unsaveHint: 'Remove from your saved links',
+    added: 'Saved “{name}” to your Library',
+    removed: 'Removed “{name}” from your saved links',
+    open: 'Open Library',
+    remove: 'Remove',
+  },
   normalization: {
     level: 'Playback level',
     levelNormal: 'Normal',
@@ -290,6 +303,7 @@ export default {
     queue: 'Queue',
     monitor: 'Monitor',
     discover: 'Discover',
+    stats: 'Stats',
     podcasts: 'Podcasts',
     charts: 'Charts',
     similar: 'Similar',
@@ -507,6 +521,29 @@ export default {
     playCountSpotify: 'Plays on Spotify',
     playCountYoutubeMusic: 'Plays on YouTube Music (approximate)',
   },
+  stillMissing: {
+    hint: "Every song that failed and hasn't been downloaded since, from your watches and the queue. It's saved, so it stays after a reload or a restart. A song leaves this list as soon as any source downloads it. After an update (a yt-dlp fix, a new source), try them again.",
+    tryAll: 'Try all again ({count})',
+    tryOne: 'Try again',
+    retrying: 'Trying again',
+    fromQueue: 'From the queue',
+    attempts: {
+      one: 'Failed {count} time',
+      other: 'Failed {count} times',
+    },
+    since: 'first {when}',
+    last: 'last {when}',
+    emptyTitle: 'Nothing missing',
+    emptyBody: 'Every song that failed has been downloaded since.',
+    started: {
+      one: 'Started {count} retry',
+      other: 'Started {count} retries',
+    },
+    checkFailed: {
+      one: "Couldn't check {count} watch",
+      other: "Couldn't check {count} watches",
+    },
+  },
   slskdMisses: {
     title: "Why slskd wasn't used",
     hint: 'Songs another source downloaded, or nothing found, after slskd had nothing. Click a reason for examples and what to change.',
@@ -522,6 +559,7 @@ export default {
     reason: {
       not_configured: 'slskd not set up',
       unreachable: "Couldn't reach slskd",
+      offline: 'slskd was off the Soulseek network',
       search_failed: "Search didn't start",
       search_timeout: 'Search ran out of time',
       no_results: 'Nobody shared it',
@@ -538,6 +576,8 @@ export default {
         'Fill in the server URL and API key in Settings → Audio sources.',
       unreachable:
         'slskd was down or unreachable at the time. Check that it runs and the server URL is right.',
+      offline:
+        'slskd was running but not logged in to the Soulseek network (the Soulseek server was down, or slskd was disconnected). slskd reconnects by itself; downloads pause after a run of these (Settings → Audio sources).',
       search_failed:
         'slskd refused the search, often while it is still connecting to the Soulseek network.',
       search_timeout:
@@ -576,6 +616,7 @@ export default {
     tabQueued: 'Waiting',
     tabDone: 'Done',
     tabFailed: 'Failed',
+    tabMissing: 'Still missing',
     tabAll: 'All',
     countActive: { one: '{count} downloading', other: '{count} downloading' },
     countQueued: { one: '{count} waiting', other: '{count} waiting' },
@@ -617,6 +658,22 @@ export default {
     retry: 'Retry',
     remove: 'Remove from queue',
     failedGeneric: 'The download failed.',
+    bySourceSwitch: 'Show each source',
+    bySourceSwitchHint:
+      'What every audio source said for these songs, in the order they were tried.',
+    bySourceTitle: 'Failed, by source',
+    bySourceHint:
+      'Each song counts once for every source it tried. A source failing for nearly every song points at that source, not the songs.',
+    bySourceSongs: { one: '{count} song', other: '{count} songs' },
+    sourcesTried: 'Sources tried',
+    sourceNothing: 'Found nothing',
+    sourceNothingBecause: 'Found nothing usable',
+    sourceSkipped: 'Found a file in a format to avoid',
+    sourceFailed: 'Download failed',
+    sourceRejected: "Downloaded, but it didn't match the release",
+    sourceNotRecorded: 'Not recorded',
+    sourceNotRecordedHint:
+      'Failed before this version kept per-source details, or before any source was tried.',
     overridePlaceholder:
       'Paste a YouTube or SoundCloud link to use as the audio',
     useLink: 'Use this link',
@@ -820,6 +877,13 @@ export default {
     acoustidNoTool:
       'The server can’t make fingerprints: install fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Open Settings',
+    replaygain: 'Add ReplayGain tags',
+    replaygainHint:
+      'Measures the loudness of files without a track gain and writes it as ReplayGain tags, for Navidrome and other players.',
+    replaygainQuickTitle: 'ReplayGain for older songs',
+    replaygainQuickHint:
+      'Navidrome and many other players level songs from ReplayGain tags in the file. This measures every song that has none with FFmpeg and writes its track gain and peak (R128_TRACK_GAIN in Opus files). Only those tags change, through the same checked copy as every upgrade. Measuring reads each whole file, so a large library takes a while; a song the built-in player has already measured isn’t measured again.',
+    replaygainAddButton: 'Add ReplayGain tags',
     lyricsPlainOnly:
       'Only unsynced lyrics: {count} — swapped for synced ones when found',
     lyricsOutcome:
@@ -839,7 +903,57 @@ export default {
     stageLyrics: 'Looking for lyrics',
     stageWriting: 'Writing the file',
     stageFingerprint: 'Fingerprinting',
+    stageMeasuring: 'Measuring loudness',
     loadFailed: "Couldn't load the library upgrade",
+  },
+  stats: {
+    title: 'Stats',
+    subtitle: 'What you listen to and what you download.',
+    allTime: 'All time',
+    loading: 'Loading your stats',
+    loadFailed: "Couldn't load your stats.",
+    startsNowTitle: 'Your listening stats start now',
+    startsNowBody:
+      "Downtify didn't keep which songs you played before, so plays count from now on: a song counts once half of it (or four minutes) has played. Your downloads are counted from the start.",
+    tilePlays: 'Plays',
+    tileTime: 'Listening time',
+    tileSongs: 'Songs',
+    tileArtists: 'Artists',
+    tileDownloads: 'Downloaded',
+    downloadsTileHint: 'Songs still in the library',
+    tileDisk: 'Disk space',
+    diskTileHint: 'Taken by your downloads',
+    activityTitle: 'Over time',
+    playsRow: 'Plays',
+    downloadsRow: 'Songs downloaded',
+    perDay: 'Per day',
+    perWeek: 'Per week',
+    perMonth: 'Per month',
+    topArtists: 'Top artists',
+    topTracks: 'Top songs',
+    topAlbums: 'Top albums',
+    noPlays: 'Nothing played in this period.',
+    genresTitle: 'Genres',
+    genresHint: "Your plays by each song's genre tag.",
+    noGenres: 'None of the songs played has a genre tag.',
+    otherGenres: { one: '{count} more genre', other: '{count} more genres' },
+    noGenre: {
+      one: '{count} play without a genre',
+      other: '{count} plays without a genre',
+    },
+    downloadsTitle: 'Your downloads',
+    downloadsHint:
+      'Songs you downloaded in this period that are still in the library, by artist.',
+    noDownloads: 'Nothing downloaded in this period.',
+    plays: { one: '{count} play', other: '{count} plays' },
+    songs: { one: '{count} song', other: '{count} songs' },
+    trackedSince: 'Plays counted since {date}. Only you see your stats.',
+    clear: 'Clear statistics',
+    clearTitle: 'Clear your statistics?',
+    clearBody:
+      "The songs you played are forgotten and your listening stats start again from zero. Your downloads and Discover's listening history stay as they are.",
+    cleared: 'Statistics cleared',
+    clearFailed: "Couldn't clear your statistics.",
   },
   usage: {
     title: 'Storage and usage',
@@ -868,8 +982,56 @@ export default {
     perWeekRate: '{size} a week',
     ofTotal: 'of {total}',
     daysLeft: {
-      one: 'of {total} · full in about {count} day at this rate',
-      other: 'of {total} · full in about {count} days at this rate',
+      one: 'of {total} · full in about {count} day at the usual pace',
+      other: 'of {total} · full in about {count} days at the usual pace',
+    },
+    forecast: {
+      title: 'When the disk is full',
+      hint: 'Worked out from the last {weeks} weeks of growth, whichever period is picked above.',
+      fullIn: 'Full in about {span}',
+      beyond: 'Not full for more than ten years',
+      notGrowing: 'The disk isn’t filling up',
+      notGrowingHint:
+        'The library hasn’t grown at its usual pace lately, so there’s no date to give.',
+      backlogTooBig: 'What’s still to download won’t fit',
+      backlogTooBigHint:
+        'About {size} is still to download, and the disk has {free} free.',
+      around: 'Around {date}, with {free} free now.',
+      range:
+        'Between {soonest} if the last two weeks’ pace keeps up and {latest} at the slower pace.',
+      tenYears: 'over ten years',
+      rough: {
+        one: 'Only {count} day of history so far, so this is a rough guess.',
+        other: 'Only {count} days of history so far, so this is a rough guess.',
+      },
+      span: {
+        day: { one: '{count} day', other: '{count} days' },
+        week: { one: '{count} week', other: '{count} weeks' },
+        month: { one: '{count} month', other: '{count} months' },
+        year: { one: '{count} year', other: '{count} years' },
+      },
+      usualPace: 'Usual pace',
+      recentPace: {
+        one: 'Last day',
+        other: 'Last {count} days',
+      },
+      stillTitle: 'Still to download',
+      stillHint:
+        '{songs} songs, about {size} at {each} a song, are taken off the free space first.',
+      queue: 'Waiting in the queue',
+      leftOutTitle: 'Left out of the usual pace',
+      leftOutHint:
+        'One-off bursts that would make the disk look like it fills much sooner than it will.',
+      firstCheck: '{name}: first download',
+      busyWeek: 'Busy week, {from} – {to}',
+      driversTitle: 'What makes it grow',
+      driversHint:
+        'What each watch added after its first download, a week on average over the last {weeks} weeks.',
+      moreWatches: {
+        one: '{count} more watch',
+        other: '{count} more watches',
+      },
+      otherGrowth: 'Everything else (downloads by hand, minus deletions)',
     },
     downloadsShort: '{skipped} skipped · {failed} failed',
     growthTitle: 'Library size',
@@ -1353,6 +1515,12 @@ export default {
     wantedSearch: 'Search artists or releases',
     wantedAllTypes: 'All types',
     filterPaused: 'Paused',
+    filterCantRead: "Can't read",
+    cantRead: "Can't read",
+    cantReadLine:
+      '{reason}. The last {count} checks failed, so this watch gets no new songs until it can be read again.',
+    cantReadTitle:
+      '{reason}. {count} checks in a row failed (first {when}); the watch gets no new songs until it can be read. Error: {error}',
     sortAdded: 'Date added',
     sortName: 'Name',
     sortChecked: 'Last checked',
@@ -1607,9 +1775,11 @@ export default {
     },
     failuresClear: 'Clear',
     failuresClearHint:
-      'Clear starts the list over after you changed a setting; songs that still fail come back on the next check.',
+      'A failing song is tried less often the longer it fails: after an hour at first, at most a week apart. Check now, an update or other audio sources try them all again. Clear starts the list over after you changed a setting; songs that still fail come back on the next check.',
     attempts: { one: '{count} try', other: '{count} tries' },
     lastTried: 'last tried {when}',
+    nextTry: 'next try {when}',
+    nextTryNextCheck: 'tried again on the next check',
     songsTitle: 'Songs from this watch',
     songsHint:
       'Newest first, including songs that have since left the playlist. Select some to play them, add them to a playlist or delete them.',
@@ -1716,8 +1886,10 @@ export default {
     leaveBody: 'Your changes to the settings haven’t been saved.',
     appearance: 'Appearance',
     theme: 'Theme',
-    themeHint: 'System follows your device’s light or dark mode.',
+    themeHint:
+      'Grey is a softer dark theme, easier on the eyes over long sessions. System follows your device’s light or dark mode.',
     themeDark: 'Dark',
+    themeGrey: 'Grey',
     themeLight: 'Light',
     themeSystem: 'System',
     language: 'Language',
@@ -1821,6 +1993,9 @@ export default {
     slskdQueuedTimeout: 'Queued timeout',
     slskdTimeoutHint:
       'How long one download may take before the next candidate is tried.',
+    slskdOutagePause: 'Pause downloads when slskd is down',
+    slskdOutagePauseHint:
+      'After this many songs in a row that slskd could not search for (offline, or cut off from the Soulseek network), the queue pauses instead of fetching them from YouTube, and the notification channels hear about it. It resumes by itself once slskd is back. 0 turns this off.',
     slskdQueuedTimeoutHint:
       'How long to wait in another user’s upload queue before moving on.',
     slskdProfile: 'Quality profile',
@@ -1878,6 +2053,43 @@ export default {
       'YouTube no longer accepts these cookies. Sign in to YouTube in a private window, export a new cookies.txt, close the window and upload the file here.',
     cookiesKeepAliveHint:
       'Downtify keeps these cookies signed in by refreshing them every few minutes. Export them from a private window and close it afterwards: a browser tab left open rotates them and signs this copy out.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'The program that downloads from YouTube. YouTube changes often, and an older yt-dlp then fails every download until it is updated.',
+    ytdlpRunning: 'In use: {version}',
+    ytdlpFromImage: 'built in',
+    ytdlpFromUpdate: 'updated',
+    ytdlpLatest: 'Newest: {version}',
+    ytdlpChecked: 'checked {when}',
+    ytdlpAuto: 'Update yt-dlp by itself',
+    ytdlpAutoHint:
+      'Once a day Downtify looks for a newer yt-dlp, downloads it from PyPI, checks it against its published checksum and tests it on a YouTube video. Only a version that passes is used; the one before it is kept.',
+    ytdlpAutoRestart: "Restart when it's quiet",
+    ytdlpAutoRestartHint:
+      'A new yt-dlp is loaded when Downtify starts. With this on, Downtify restarts by itself once nothing is downloading or running.',
+    ytdlpCheck: 'Check now',
+    ytdlpChecking: 'Checking…',
+    ytdlpDownloading: 'Downloading…',
+    ytdlpTesting: 'Testing…',
+    ytdlpRestart: 'Restart now',
+    ytdlpRestarting: 'Restarting Downtify…',
+    ytdlpPending: 'yt-dlp {version} is ready and loads at the next restart.',
+    ytdlpPendingImage: 'The built-in yt-dlp loads again at the next restart.',
+    ytdlpUsePrevious: 'Go back to {version}',
+    ytdlpUseImage: 'Use the built-in version',
+    ytdlpUseImageConfirm:
+      'Go back to the yt-dlp that came with Downtify? Updating by itself is switched off too.',
+    ytdlpUpdateOut:
+      'yt-dlp {version} is out. Switch on updating by itself to use it before the next Downtify release.',
+    ytdlpFailing:
+      'YouTube downloads keep failing ({count} in a row). Last error: {error}',
+    ytdlpBootError: 'The updated yt-dlp would not load: {error}',
+    ytdlpNotify:
+      'Settings > Notifications can tell you when YouTube downloads keep failing, when yt-dlp is updated and when the cookies are signed out.',
+    diskSpaceGroup: 'Disk space',
+    minFreeSpace: 'Pause downloads below this much free space (GB)',
+    minFreeSpaceHint:
+      'Checked every 30 seconds on the download and data folders. Downloads resume by themselves once there is 1 GB more than this. 0 turns it off.',
     audioGroup: 'Audio',
     format: 'Format',
     formatHint: 'Files downloaded from YouTube are converted to this format.',
@@ -1892,6 +2104,9 @@ export default {
     avoidFormatsHint:
       'Downloads never bring a file in these formats into your library. slskd skips them and looks for another file; a source that delivers one anyway counts as finding nothing, so the next source is tried. Your Downloads format can’t be one of them.',
     avoidFormatsLocked: 'Your Downloads format can’t be avoided',
+    verifyAudio: 'Check downloaded audio',
+    verifyAudioHint:
+      'Each song downloaded from YouTube or SoundCloud is decoded once. When the audio arrived damaged — the wrong length or decoding errors — the next best format is downloaded instead. Takes a moment per song.',
     filesGroup: 'Files',
     template: 'File name',
     templateHint: 'Use / to create folders.',
@@ -1901,9 +2116,15 @@ export default {
     byAlbum: 'Organize by album',
     byAlbumHint:
       'Save songs in a folder per album. With “by artist” it becomes Artist/Album.',
+    matchFolderCase: 'Reuse folders and files that differ only in case',
+    matchFolderCaseHint:
+      'On a case-sensitive disk, a new download goes into an existing folder whose name differs only in upper and lower case (“LINKIN PARK” into “Linkin Park”) instead of creating a second one, and a file whose name differs only in case is taken as the song’s file instead of saving it twice. Tags aren’t changed.',
     overwrite: 'Download again if the file exists',
     overwriteHint:
       'Turn off to skip songs already in your library and save bandwidth.',
+    overwriteKeepBetter: 'Only replace with equal or better audio',
+    overwriteKeepBetterHint:
+      'A song downloaded again only replaces the file you have when its audio is at least as good: lossless beats lossy, then the bitrate decides. Otherwise the file you have is kept as it is.',
     completeAlbums: 'Keep every album complete',
     completeAlbumsHint:
       "Artist Watch downloads a song again for each release it's on (an album, a greatest hits, a deluxe edition) instead of linking the copy you already have. Uses more disk space.",
@@ -1934,6 +2155,10 @@ export default {
     syncDelay: 'Pause between sync lookups',
     syncDelayHint:
       'Wait after each batch of imported tracks (size = Parallel downloads) before looking up lyrics, covers and genre. Helps avoid rate limits on large folders.',
+    loudnessGroup: 'Loudness',
+    replaygain: 'Write ReplayGain tags',
+    replaygainHint:
+      'Measures each new download and writes its track gain and peak into the file, so Navidrome and other players can level songs. Adds a few seconds per song. Older files get them from Library → Upgrade library. Off by default.',
     idsGroup: 'Song IDs',
     isrc: 'Write ISRC codes',
     isrcHint:
@@ -2525,7 +2750,13 @@ export default {
     event_watch_done: 'Watch downloads',
     event_spotify_companion:
       'Spotify companion: signed out, other account, quiet or back',
-    event_youtube_cookies: 'YouTube cookies: signed out or signed in again',
+    event_slskd_outage: 'slskd off Soulseek: downloads paused or resumed',
+    event_ytdlp:
+      'yt-dlp: YouTube downloads failing or working again, updated, update out',
+    event_youtube_cookies: 'YouTube cookies signed out, or a sign-in wanted',
+    event_watch_failing: "A watch can't be read, or works again",
+    event_disk_space: 'Disk almost full: downloads paused or resumed',
+    event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     test: 'Test',
     testHint:
       'Sends one message now with what is filled in above, saved or not.',
@@ -2909,6 +3140,42 @@ export default {
     formatsInTrash: 'The originals are in the music trash for 30 days.',
     formatsDeleted: 'The originals were deleted.',
     formatsFailed: 'Couldn’t be converted, left as they were: {count}',
+    broken: {
+      title: 'Broken songs',
+      hint: 'Songs that don’t play: empty files, or files that can’t be read as audio, often what a download stopped part-way left. Each can be downloaded again the way any song downloads, and the new file takes over its playlists, likes and watches. Also finds the pieces unfinished downloads left (.part, .ytdl, .webm).',
+      find: 'Find broken songs',
+      none: 'No broken songs.',
+      found: 'Broken songs: {count}.',
+      unknownNote:
+        'Downtify can’t tell which song these are (no record, tags or “Artist - Title” name), so they can’t be downloaded again: {count}.',
+      reasonEmpty: 'empty file',
+      reasonUnreadable: 'not readable as audio',
+      unknown: 'unknown song',
+      listLabel: 'Broken songs',
+      again: 'Download again ({count})',
+      againTitle: 'Download these songs again?',
+      againBody:
+        'Songs to download again: {count}. Each downloads from your sources in your order, the new file takes over the broken one’s playlists, likes and watches, and the broken file goes {where}. A song that doesn’t download keeps its file as it was. This can take a while; you can stop between songs.',
+      againConfirm: 'Download again',
+      replaced: 'Downloaded again: {count}.',
+      stopped: 'Stopped. Left as they were: {count}.',
+      failed: 'Couldn’t be downloaded again, left as they were: {count}',
+      leftovers: 'Leftovers of unfinished downloads: {count} · {size}',
+      leftoversNone: 'No leftovers of unfinished downloads.',
+      leftoversRemove: 'Remove leftovers',
+      leftoversTitle: 'Remove these leftovers?',
+      leftoversBody:
+        'Files to remove for good: {count} ({size}). They are pieces of downloads that never finished (.part, .ytdl, .webm…), not songs.',
+      leftoversConfirm: 'Remove',
+      leftoversRemoved: 'Removed: {count} · {size}.',
+      badge: 'To fix: {count}',
+      error: {
+        missing: 'the file is gone',
+        broken_plays: 'it plays now',
+        broken_unknown: 'Downtify can’t tell which song it is',
+        broken_download_failed: 'none of your sources had it',
+      },
+    },
     convertError: {
       missing: 'the file is gone',
       convert_failed: 'ffmpeg couldn’t read it',
@@ -2933,6 +3200,10 @@ export default {
     step: {
       convert: 'Converting files…',
       convert_publish: 'Updating the library…',
+      broken_list: 'Listing the library’s files…',
+      broken_read: 'Checking each song…',
+      redownload: 'Downloading songs again…',
+      leftovers_clean: 'Removing leftovers…',
       starting: 'Starting…',
       library: 'Reading the library…',
       playlists: 'Reading playlists…',

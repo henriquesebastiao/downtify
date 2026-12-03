@@ -9,12 +9,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from downtify import api
-from downtify import catalog_worker as worker
-from downtify import library_catalog as catalog
-from downtify.external_library import finish_library_entries
-from downtify.library_paths import EXTERNAL_LIBRARY_PREFIX
-from downtify.library_paths_cache import invalidate_library_paths_cache
+from downtify.library import catalog
+from downtify.library import catalog_worker as worker
+from downtify.library.external import finish_library_entries
+from downtify.library.paths import EXTERNAL_LIBRARY_PREFIX
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.services import state as app_state
 
 
 def test_spawn_worker_matches_inline_and_has_separate_pid() -> None:
@@ -47,16 +47,16 @@ def test_worker_can_restart_and_restores_inline_library_use() -> None:
 
 
 def test_shutdown_resources_stops_the_worker(monkeypatch) -> None:
-    monkeypatch.setattr(api, '_shutdown_done', False)
-    monkeypatch.setattr(api, 'release_thread_pools', lambda: None)
+    monkeypatch.setattr(app_state, '_shutdown_done', False)
+    monkeypatch.setattr(app_state, 'release_thread_pools', lambda: None)
     worker.start_catalog_worker()
     try:
         assert worker._pool.submit(os.getpid).result(timeout=15)
-        asyncio.run(api.shutdown_resources())
+        asyncio.run(app_state.shutdown_resources())
         assert worker._pool is None
     finally:
         worker.stop_catalog_worker()
-    monkeypatch.setattr(api, '_shutdown_done', False)
+    monkeypatch.setattr(app_state, '_shutdown_done', False)
 
 
 def test_concurrent_merges_keep_both_tracks_and_readable_snapshot(

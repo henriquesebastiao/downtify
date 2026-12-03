@@ -185,6 +185,19 @@ export default {
     add: 'Lista hozzáadása a kedvencekhez',
     remove: 'Lista eltávolítása a kedvencekből',
   },
+  savedLinks: {
+    title: 'Mentett linkek',
+    hint: 'A linkjükről mentett lejátszási listák és albumok. Élőben nyílnak meg: a könyvtáradban lévő számok onnan szólnak, a többi streamelve. Semmi sem töltődik le.',
+    save: 'Mentés',
+    saved: 'Mentve',
+    saveHint:
+      'Az oldal megtartása a Könyvtár → Lejátszási listák alatt, hogy később meghallgathasd. Semmi sem töltődik le.',
+    unsaveHint: 'Eltávolítás a mentett linkek közül',
+    added: '„{name}” mentve a könyvtáradba',
+    removed: '„{name}” eltávolítva a mentett linkek közül',
+    open: 'Könyvtár megnyitása',
+    remove: 'Eltávolítás',
+  },
   normalization: {
     level: 'Hangerőszint',
     levelNormal: 'Normál',
@@ -298,6 +311,7 @@ export default {
     queue: 'Sor',
     monitor: 'Figyelő',
     discover: 'Felfedezés',
+    stats: 'Statisztika',
     podcasts: 'Podcastok',
     charts: 'Toplisták',
     similar: 'Hasonlók',
@@ -516,6 +530,29 @@ export default {
     playCountSpotify: 'Lejátszások a Spotifyon',
     playCountYoutubeMusic: 'Lejátszások a YouTube Musicon (hozzávetőleges)',
   },
+  stillMissing: {
+    hint: 'Minden dal, ami sikertelen volt, és azóta sem töltődött le, a figyelésekből és a sorból. A lista mentve van, így újratöltés vagy újraindítás után is megmarad. Egy dal lekerül a listáról, amint bármelyik forrás letölti. Frissítés után (yt-dlp javítás, új forrás) próbáld újra.',
+    tryAll: 'Mind újrapróbálása ({count})',
+    tryOne: 'Újrapróbálás',
+    retrying: 'Újrapróbálás folyik',
+    fromQueue: 'A sorból',
+    attempts: {
+      one: '{count} alkalommal sikertelen',
+      other: '{count} alkalommal sikertelen',
+    },
+    since: 'először {when}',
+    last: 'utoljára {when}',
+    emptyTitle: 'Semmi sem hiányzik',
+    emptyBody: 'Minden sikertelen dal azóta letöltődött.',
+    started: {
+      one: '{count} újrapróbálás elindítva',
+      other: '{count} újrapróbálás elindítva',
+    },
+    checkFailed: {
+      one: '{count} figyelés nem ellenőrizhető',
+      other: '{count} figyelés nem ellenőrizhető',
+    },
+  },
   slskdMisses: {
     title: 'Miért nem az slskd töltötte le',
     hint: 'Dalok, amelyeket másik forrás töltött le, vagy sehol sem találtak, miután az slskd-nek nem volt. Kattints egy okra a példákért és a teendőkért.',
@@ -541,6 +578,7 @@ export default {
       transfer_failed: 'Sikertelen átvitelek',
       tag_mismatch: 'Rossz dal a fájlban',
       unknown: 'Ismeretlen',
+      offline: 'Az slskd nem volt a Soulseek hálózaton',
     },
     fix: {
       not_configured:
@@ -566,6 +604,8 @@ export default {
       tag_mismatch:
         'A letöltött fájl címkéi másik dalt neveztek meg, ezért félretette az slskd mappájában.',
       unknown: 'Ok nélkül rögzítve.',
+      offline:
+        'Az slskd futott, de nem volt bejelentkezve a Soulseek hálózatra (a Soulseek szerver leállt, vagy az slskd lecsatlakozott). Az slskd magától újracsatlakozik; ilyen esetek sorozata után a letöltések szünetelnek (Beállítások → Hangforrások).',
     },
   },
   queue: {
@@ -585,6 +625,7 @@ export default {
     tabQueued: 'Várakozik',
     tabDone: 'Kész',
     tabFailed: 'Sikertelen',
+    tabMissing: 'Még hiányzik',
     tabAll: 'Összes',
     countActive: {
       one: '{count} letöltés alatt',
@@ -650,6 +691,22 @@ export default {
       'CSV export a Soundiiz, TuneMyMusic, Exportify vagy hasonló szolgáltatásból.',
     importButton: 'CSV fájl kiválasztása',
     importFailed: 'Nem sikerült importálni a CSV-t.',
+    bySourceSwitch: 'Minden forrás mutatása',
+    bySourceSwitchHint:
+      'Mit mondott az egyes hangforrások ezekről a számokról, a próbálkozás sorrendjében.',
+    bySourceTitle: 'Sikertelenek, forrásonként',
+    bySourceHint:
+      'Minden szám egyszer számít minden kipróbált forrásnál. Ha egy forrás szinte minden számnál hibázik, a forrással van a gond, nem a számokkal.',
+    bySourceSongs: { one: '{count} szám', other: '{count} szám' },
+    sourcesTried: 'Kipróbált források',
+    sourceNothing: 'Nem talált semmit',
+    sourceNothingBecause: 'Nem talált használhatót',
+    sourceSkipped: 'Kerülendő formátumú fájlt talált',
+    sourceFailed: 'A letöltés sikertelen',
+    sourceRejected: 'Letöltve, de nem egyezett a kiadással',
+    sourceNotRecorded: 'Nincs rögzítve',
+    sourceNotRecordedHint:
+      'Azelőtt hiúsult meg, hogy ez a verzió forrásonkénti részleteket tárolt volna, vagy mielőtt bármely forrást kipróbált.',
   },
   library: {
     title: 'Könyvtár',
@@ -833,6 +890,13 @@ export default {
     acoustidNoTool:
       'A szerver nem tud ujjlenyomatot készíteni: telepítsd az fpcalc-ot (Chromaprint).',
     acoustidOpenSettings: 'Beállítások megnyitása',
+    replaygain: 'ReplayGain-címkék hozzáadása',
+    replaygainHint:
+      'Megméri a sáverősítés nélküli fájlok hangosságát, és ReplayGain-címkékként írja be, a Navidrome és más lejátszók számára.',
+    replaygainQuickTitle: 'ReplayGain régebbi dalokhoz',
+    replaygainQuickHint:
+      'A Navidrome és sok más lejátszó a fájl ReplayGain-címkéi alapján egyenlíti ki a hangerőt. Itt minden ilyen címke nélküli dalt megmér az FFmpeg, és beírja a sáverősítést és a csúcsértéket (Opus-fájloknál R128_TRACK_GAIN). Csak ezek a címkék változnak, ugyanazon az ellenőrzött másolaton keresztül, mint minden feljavításnál. A mérés minden fájlt végigolvas, így egy nagy könyvtár eltart egy ideig; amit a beépített lejátszó már megmért, azt nem méri újra.',
+    replaygainAddButton: 'ReplayGain-címkék hozzáadása',
     lyricsPlainOnly:
       'Csak szinkronizálatlan szöveg: {count} — szinkronizáltra cserélődik, ha van',
     lyricsOutcome:
@@ -853,7 +917,58 @@ export default {
     stageLyrics: 'Dalszöveg keresése',
     stageWriting: 'Fájl írása',
     stageFingerprint: 'Ujjlenyomat készítése',
+    stageMeasuring: 'Hangosság mérése',
     loadFailed: 'A könyvtár feljavítása nem tölthető be',
+  },
+  stats: {
+    title: 'Statisztika',
+    subtitle: 'Mit hallgatsz és mit töltesz le.',
+    allTime: 'Teljes idő',
+    loading: 'Statisztika betöltése',
+    loadFailed: 'Nem sikerült betölteni a statisztikádat.',
+    startsNowTitle: 'A hallgatási statisztikád most kezdődik',
+    startsNowBody:
+      'A Downtify eddig nem jegyezte meg, mely dalokat játszottad le, ezért a lejátszások mostantól számítanak: egy dal akkor számít, ha a fele (vagy négy perc) lejátszódott. A letöltéseid a kezdetektől számítanak.',
+    tilePlays: 'Lejátszások',
+    tileTime: 'Hallgatási idő',
+    tileSongs: 'Dalok',
+    tileArtists: 'Előadók',
+    tileDownloads: 'Letöltve',
+    downloadsTileHint: 'Még a könyvtárban lévő dalok',
+    tileDisk: 'Tárhely',
+    diskTileHint: 'Amit a letöltéseid foglalnak',
+    activityTitle: 'Időben',
+    playsRow: 'Lejátszások',
+    downloadsRow: 'Letöltött dalok',
+    perDay: 'Naponta',
+    perWeek: 'Hetente',
+    perMonth: 'Havonta',
+    topArtists: 'Legtöbbet hallgatott előadók',
+    topTracks: 'Legtöbbet hallgatott dalok',
+    topAlbums: 'Legtöbbet hallgatott albumok',
+    noPlays: 'Ebben az időszakban nem játszottál le semmit.',
+    genresTitle: 'Műfajok',
+    genresHint: 'A lejátszásaid az egyes dalok műfajcímkéje szerint.',
+    noGenres: 'Egyik lejátszott dalnak sincs műfajcímkéje.',
+    otherGenres: { one: 'még {count} műfaj', other: 'még {count} műfaj' },
+    noGenre: {
+      one: '{count} lejátszás műfaj nélkül',
+      other: '{count} lejátszás műfaj nélkül',
+    },
+    downloadsTitle: 'A letöltéseid',
+    downloadsHint:
+      'Az ebben az időszakban letöltött dalaid, amelyek még a könyvtárban vannak, előadónként.',
+    noDownloads: 'Ebben az időszakban nem töltöttél le semmit.',
+    plays: { one: '{count} lejátszás', other: '{count} lejátszás' },
+    songs: { one: '{count} dal', other: '{count} dal' },
+    trackedSince:
+      'A lejátszások számolása kezdete: {date}. A statisztikádat csak te látod.',
+    clear: 'Statisztika törlése',
+    clearTitle: 'Törlöd a statisztikádat?',
+    clearBody:
+      'A lejátszott dalaid listája törlődik, és a hallgatási statisztikád újra nulláról indul. A letöltéseid és a Felfedezés hallgatási előzményei változatlanok maradnak.',
+    cleared: 'Statisztika törölve',
+    clearFailed: 'Nem sikerült törölni a statisztikádat.',
   },
   usage: {
     title: 'Tárhely és használat',
@@ -974,6 +1089,52 @@ export default {
       metadata: 'Előadói fotók és profilok',
       temporary: 'Ideiglenes fájlok',
       other: 'Egyéb',
+    },
+    forecast: {
+      title: 'Mikor telik meg a lemez',
+      hint: 'Az elmúlt {weeks} hét növekedéséből számolva, függetlenül a fent választott időszaktól.',
+      fullIn: 'Megtelik nagyjából {span}',
+      beyond: 'Több mint tíz évig nem telik meg',
+      notGrowing: 'A lemez nem telik',
+      notGrowingHint:
+        'A könyvtár mostanában nem a szokásos ütemben nőtt, így nincs megadható dátum.',
+      backlogTooBig: 'Ami még letöltésre vár, nem fér el',
+      backlogTooBigHint:
+        'Még kb. {size} vár letöltésre, a lemezen pedig {free} szabad.',
+      around: '{date} körül, most {free} szabad hellyel.',
+      range:
+        '{soonest}, ha az elmúlt két hét üteme marad, és {latest} között a lassabb ütemmel.',
+      tenYears: 'több mint tíz év múlva',
+      rough: {
+        one: 'Eddig csak {count} napnyi előzmény van, ez tehát durva becslés.',
+        other:
+          'Eddig csak {count} napnyi előzmény van, ez tehát durva becslés.',
+      },
+      span: {
+        day: { one: '{count} nap múlva', other: '{count} nap múlva' },
+        week: { one: '{count} hét múlva', other: '{count} hét múlva' },
+        month: { one: '{count} hónap múlva', other: '{count} hónap múlva' },
+        year: { one: '{count} év múlva', other: '{count} év múlva' },
+      },
+      usualPace: 'Szokásos ütem',
+      recentPace: { one: 'Utolsó nap', other: 'Utolsó {count} nap' },
+      stillTitle: 'Még letöltendő',
+      stillHint:
+        '{songs} szám, kb. {size} számonként {each} mellett, először a szabad helyből vonódik le.',
+      queue: 'Várakozik a sorban',
+      leftOutTitle: 'Kihagyva a szokásos ütemből',
+      leftOutHint:
+        'Egyszeri kiugrások, amelyek miatt úgy tűnne, hogy a lemez sokkal hamarabb megtelik, mint valójában.',
+      firstCheck: '{name}: első letöltés',
+      busyWeek: 'Sűrű hét, {from} – {to}',
+      driversTitle: 'Mitől nő',
+      driversHint:
+        'Amit az egyes figyelések az első letöltésük után hozzáadtak, heti átlagban az elmúlt {weeks} hétben.',
+      moreWatches: {
+        one: 'További {count} figyelés',
+        other: 'További {count} figyelés',
+      },
+      otherGrowth: 'Minden más (kézi letöltések, mínusz törlések)',
     },
   },
   album: {
@@ -1475,6 +1636,12 @@ export default {
     save: 'Mentés',
     saved: 'Figyelés frissítve',
     retargeted: 'Most figyelve: {name}',
+    filterCantRead: 'Nem olvasható',
+    cantRead: 'Nem olvasható',
+    cantReadLine:
+      '{reason}. Az utolsó {count} ellenőrzés sikertelen volt, így ez a figyelés nem kap új számokat, amíg újra nem olvasható.',
+    cantReadTitle:
+      '{reason}. {count} egymás utáni ellenőrzés sikertelen (az első {when}); a figyelés nem kap új számokat, amíg nem olvasható. Hiba: {error}',
   },
   artistReleases: {
     title: 'Kiadványok',
@@ -1657,6 +1824,8 @@ export default {
     noSongs: 'Ebből a figyelésből nincs szám a lemezen',
     noSongsHint:
       'Akkor jelennek meg itt, amikor egy ellenőrzés letölti vagy megtalálja őket a könyvtáradban.',
+    nextTry: 'következő próba {when}',
+    nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
   },
   origin: {
     menu: 'Honnan jött',
@@ -1931,6 +2100,9 @@ export default {
     avoidFormatsHint:
       'A letöltések soha nem hoznak a könyvtárba ilyen formátumú fájlt. Az slskd kihagyja őket és másik fájlt keres; ha egy forrás mégis ilyet ad, az úgy számít, mintha semmit sem talált volna, és a következő forrás jön. A letöltési formátum nem lehet köztük.',
     avoidFormatsLocked: 'A letöltési formátum nem kerülhető el',
+    verifyAudio: 'Letöltött hang ellenőrzése',
+    verifyAudioHint:
+      'Minden YouTube-ról vagy SoundCloudról letöltött dalt egyszer dekódol. Ha a hang sérülten érkezett — rossz hossz vagy dekódolási hibák —, helyette a következő legjobb formátumot tölti le. Dalonként egy pillanatig tart.',
     filesGroup: 'Fájlok',
     template: 'Fájlnév',
     templateHint: 'Mappák létrehozásához használj / jelet.',
@@ -1941,9 +2113,16 @@ export default {
     byAlbum: 'Rendezés album szerint',
     byAlbumHint:
       'Albumonként külön mappába menti a dalokat. „Előadó szerint”-tel együtt: Előadó/Album.',
+    matchFolderCase:
+      'Meglévő mappa és fájl használata kis-/nagybetű-eltérésnél',
+    matchFolderCaseHint:
+      'Kis- és nagybetűt megkülönböztető lemezen az új letöltés abba a meglévő mappába kerül, amelynek neve csak ebben tér el („LINKIN PARK” → „Linkin Park”), ahelyett hogy egy másodikat hozna létre, és az a fájl, amelynek neve csak ebben tér el, a dal fájljának számít, ahelyett hogy másodszor is mentené. A címkék nem változnak.',
     overwrite: 'Újratöltés, ha a fájl létezik',
     overwriteHint:
       'Kapcsold ki, hogy a könyvtárban lévő dalokat kihagyja és sávszélességet spóroljon.',
+    overwriteKeepBetter: 'Csak azonos vagy jobb hangra cserélje',
+    overwriteKeepBetterHint:
+      'Egy újra letöltött dal csak akkor cseréli le a meglévő fájlodat, ha a hangja legalább olyan jó: a veszteségmentes veri a veszteségeset, utána a bitráta dönt. Különben a fájlod úgy marad, ahogy van.',
     completeAlbums: 'Minden album maradjon teljes',
     completeAlbumsHint:
       'Az előadófigyelés minden kiadáshoz újra letölti a dalt, amelyen szerepel (album, válogatás, deluxe kiadás), ahelyett hogy a meglévő példányt kapcsolná hozzá. Több tárhelyet foglal.',
@@ -1975,6 +2154,10 @@ export default {
     syncDelay: 'Szünet a szinkronizálás között',
     syncDelayHint:
       'Minden importált köteg után vár (méret = Párhuzamos letöltések), mielőtt dalszöveget, borítót és műfajt keres. Nagy mappáknál elkerüli a korlátokat.',
+    loudnessGroup: 'Hangosság',
+    replaygain: 'ReplayGain-címkék írása',
+    replaygainHint:
+      'Minden új letöltést megmér, és beírja a fájlba a sáverősítést és a csúcsértéket, hogy a Navidrome és más lejátszók kiegyenlíthessék a hangerőt. Dalonként néhány másodperccel tovább tart. A régebbi fájlok a Könyvtár → Könyvtár feljavítása oldalon kapják meg. Alapból ki van kapcsolva.',
     idsGroup: 'Dalazonosítók',
     isrc: 'ISRC-kódok írása',
     isrcHint:
@@ -2243,6 +2426,52 @@ export default {
     experimental: 'Kísérleti',
     experimentalHint:
       'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+    slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
+    slskdOutagePauseHint:
+      'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'A program, amely a YouTube-ról tölt le. A YouTube gyakran változik, és ilyenkor egy régebbi yt-dlp minden letöltést elront, amíg nem frissül.',
+    ytdlpRunning: 'Használatban: {version}',
+    ytdlpFromImage: 'beépített',
+    ytdlpFromUpdate: 'frissített',
+    ytdlpLatest: 'Legújabb: {version}',
+    ytdlpChecked: 'ellenőrizve {when}',
+    ytdlpAuto: 'yt-dlp automatikus frissítése',
+    ytdlpAutoHint:
+      'Naponta egyszer a Downtify újabb yt-dlp-t keres, letölti a PyPI-ról, ellenőrzi a közzétett ellenőrzőösszeggel, és kipróbálja egy YouTube-videón. Csak a sikeresen tesztelt verzió kerül használatba; az előző megmarad.',
+    ytdlpAutoRestart: 'Újraindítás, ha nincs tennivaló',
+    ytdlpAutoRestartHint:
+      'Az új yt-dlp a Downtify indulásakor töltődik be. Ezzel bekapcsolva a Downtify magától újraindul, amint semmi sem töltődik le és nem fut.',
+    ytdlpCheck: 'Ellenőrzés most',
+    ytdlpChecking: 'Ellenőrzés…',
+    ytdlpDownloading: 'Letöltés…',
+    ytdlpTesting: 'Tesztelés…',
+    ytdlpRestart: 'Újraindítás most',
+    ytdlpRestarting: 'A Downtify újraindul…',
+    ytdlpPending:
+      'A yt-dlp {version} készen áll, és a következő újraindításkor töltődik be.',
+    ytdlpPendingImage:
+      'A beépített yt-dlp a következő újraindításkor töltődik be újra.',
+    ytdlpUsePrevious: 'Vissza a(z) {version} verzióhoz',
+    ytdlpUseImage: 'A beépített verzió használata',
+    ytdlpUseImageConfirm:
+      'Visszatérsz a Downtifyjal érkezett yt-dlp-hez? Az automatikus frissítés is kikapcsol.',
+    ytdlpUpdateOut:
+      'Megjelent a yt-dlp {version}. Kapcsold be az automatikus frissítést, hogy a következő Downtify-kiadás előtt használhasd.',
+    ytdlpFailing:
+      'A YouTube-letöltések folyamatosan hibáznak ({count} egymás után). Utolsó hiba: {error}',
+    ytdlpBootError: 'A frissített yt-dlp nem töltődött be: {error}',
+    ytdlpNotify:
+      'A Beállítások > Értesítések szólhat, ha a YouTube-letöltések folyamatosan hibáznak, ha a yt-dlp frissül, és ha a sütik kijelentkeztek.',
+    diskSpaceGroup: 'Lemezterület',
+    minFreeSpace: 'Letöltések szüneteltetése ennyi szabad hely alatt (GB)',
+    minFreeSpaceHint:
+      '30 másodpercenként ellenőrizve a letöltési és az adatmappán. A letöltések maguktól folytatódnak, amint 1 GB-tal több hely van ennél. A 0 kikapcsolja.',
+    themeGrey: 'Szürke',
+    slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
+    slskdOutagePauseHint:
+      'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
   },
   shortcuts: {
     title: 'Billentyűparancsok',
@@ -2591,6 +2820,17 @@ export default {
     save: 'Értesítések mentése',
     saved: 'Értesítések mentve',
     unsaved: 'Nem mentett változások',
+    event_slskd_outage:
+      'slskd nincs a Soulseeken: letöltések szüneteltetve vagy folytatva',
+    event_ytdlp:
+      'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
+    event_youtube_cookies:
+      'A YouTube-sütik kijelentkeztek, vagy bejelentkezést kér',
+    event_watch_failing: 'Egy figyelés nem olvasható, vagy újra működik',
+    event_disk_space:
+      'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
+    event_spotify:
+      'A Spotify megváltoztatta a lejátszóját: magától javítva, vagy elromlott',
   },
   port: {
     label: 'Port',
@@ -2974,6 +3214,42 @@ export default {
     formatsInTrash: 'Az eredetik 30 napig a zenei lomtárban vannak.',
     formatsDeleted: 'Az eredetik törölve lettek.',
     formatsFailed: 'Nem sikerült átalakítani, változatlanul hagyva: {count}',
+    broken: {
+      title: 'Hibás dalok',
+      hint: 'Dalok, amelyek nem játszhatók le: üres fájlok vagy hangként nem olvasható fájlok, gyakran egy félbeszakadt letöltés maradványai. Mindegyik újra letölthető, mint bármely dal, és az új fájl átveszi a lejátszási listáit, kedveléseit és figyeléseit. Megtalálja a befejezetlen letöltések darabjait is (.part, .ytdl, .webm).',
+      find: 'Hibás dalok keresése',
+      none: 'Nincs hibás dal.',
+      found: 'Hibás dalok: {count}.',
+      unknownNote:
+        'A Downtify nem tudja, melyik dalok ezek (nincs bejegyzés, címke vagy „Előadó - Cím” név), ezért nem tölthetők le újra: {count}.',
+      reasonEmpty: 'üres fájl',
+      reasonUnreadable: 'hangként nem olvasható',
+      unknown: 'ismeretlen dal',
+      listLabel: 'Hibás dalok',
+      again: 'Letöltés újra ({count})',
+      againTitle: 'Újra letöltöd ezeket a dalokat?',
+      againBody:
+        'Újra letöltendő dalok: {count}. Mindegyik a forrásaidból, a te sorrendedben töltődik le, az új fájl átveszi a hibás lejátszási listáit, kedveléseit és figyeléseit, a hibás fájl pedig {where} kerül. Az a dal, amelyik nem töltődik le, megtartja a fájlját úgy, ahogy volt. Ez eltarthat egy ideig; a dalok között leállíthatod.',
+      againConfirm: 'Letöltés újra',
+      replaced: 'Újra letöltve: {count}.',
+      stopped: 'Leállítva. Változatlanul maradt: {count}.',
+      failed: 'Nem sikerült újra letölteni, változatlanul maradt: {count}',
+      leftovers: 'Befejezetlen letöltések maradványai: {count} · {size}',
+      leftoversNone: 'Nincsenek befejezetlen letöltésekből maradt fájlok.',
+      leftoversRemove: 'Maradványok eltávolítása',
+      leftoversTitle: 'Eltávolítod ezeket a maradványokat?',
+      leftoversBody:
+        'Véglegesen eltávolítandó fájlok: {count} ({size}). Soha be nem fejezett letöltések darabjai (.part, .ytdl, .webm…), nem dalok.',
+      leftoversConfirm: 'Eltávolítás',
+      leftoversRemoved: 'Eltávolítva: {count} · {size}.',
+      badge: 'Javítandó: {count}',
+      error: {
+        missing: 'a fájl eltűnt',
+        broken_plays: 'már lejátszható',
+        broken_unknown: 'a Downtify nem tudja, melyik dal ez',
+        broken_download_failed: 'egyik forrásod sem találta',
+      },
+    },
     convertError: {
       missing: 'a fájl eltűnt',
       convert_failed: 'az ffmpeg nem tudta beolvasni',
@@ -2999,6 +3275,10 @@ export default {
     step: {
       convert: 'Fájlok átalakítása…',
       convert_publish: 'A könyvtár frissítése…',
+      broken_list: 'A könyvtár fájljainak listázása…',
+      broken_read: 'Minden dal ellenőrzése…',
+      redownload: 'Dalok újbóli letöltése…',
+      leftovers_clean: 'Maradványok eltávolítása…',
       starting: 'Indul…',
       library: 'Könyvtár beolvasása…',
       playlists: 'Listák beolvasása…',

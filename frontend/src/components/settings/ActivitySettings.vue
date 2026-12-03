@@ -127,7 +127,7 @@
 <script setup>
 // Settings > Activity (admins): who is playing what right now, and the
 // history of what everyone did - sign-ins, songs started, downloads,
-// changes. See downtify/activity.py.
+// changes. See downtify/auth/activity.py.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiBadge from '../ui/UiBadge.vue'

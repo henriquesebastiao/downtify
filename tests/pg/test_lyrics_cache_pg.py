@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.lyrics_cache import LyricsLookupCache, song_key
+from downtify.tagging.lyrics_cache import LyricsLookupCache, song_key
 
 
 def test_miss_is_remembered_per_provider(backend_db) -> None:

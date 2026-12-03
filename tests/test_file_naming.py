@@ -1,4 +1,4 @@
-"""Tests for downtify/file_naming.py: the one rule for turning a name into a
+"""Tests for downtify/downloads/naming.py: the one rule for turning a name into a
 file name, and for deciding two names are the same on disk."""
 
 from __future__ import annotations
@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from downtify import file_naming
-from downtify.downloader import _sanitize
-from downtify.file_naming import file_name_key, sanitize_file_name
+from downtify.downloads import naming as file_naming
+from downtify.downloads.downloader import _sanitize
+from downtify.downloads.naming import file_name_key, sanitize_file_name
 
 
 @pytest.mark.parametrize(

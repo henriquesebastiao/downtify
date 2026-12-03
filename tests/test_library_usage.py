@@ -1,4 +1,4 @@
-"""``downtify/library_usage.py``: the library's size, growth, duplicates,
+"""``downtify/library/usage.py``: the library's size, growth, duplicates,
 working copies and download totals for ``GET /api/library/usage`` -
 pure functions over listing rows, plus the daily snapshot store."""
 
@@ -8,12 +8,12 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from downtify.download_log import (
+from downtify.downloads.log import (
     OUTCOME_COMPLETED,
     OUTCOME_FAILED,
     OUTCOME_SKIPPED,
 )
-from downtify.library_usage import (
+from downtify.library.usage import (
     UsageSnapshots,
     added_times,
     download_totals,
@@ -404,9 +404,9 @@ def test_the_report_keeps_working_copies_out_of_the_library():
     assert report['duplicates']['groups'] == 0
     assert report['period']['files'] == 1
     assert report['disk']['free'] == 100
-    assert (
-        report['disk']['days_left'] == 100 // report['growth']['per_day_bytes']
-    )
+    # The tile's days come from the storage forecast, whatever the period.
+    assert report['forecast']['full'] is not None
+    assert report['disk']['days_left'] == report['forecast']['full']['days']
     assert snapshot_of(report) == {
         'files': 1,
         'bytes': 30,

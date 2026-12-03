@@ -81,6 +81,17 @@ Si los archivos desaparecen en cada reinicio, el volumen `/downloads` no es pers
 
 Los Daily Mix, Descubrimiento semanal, Radar de Novedades y las demás listas "hechas para ti" de Spotify muestran tus canciones solo a ti, con tu sesión iniciada. Downtify lee Spotify sin cuenta, así que recibe la versión que Spotify muestra a quien no ha iniciado sesión, que puede tener canciones completamente distintas. Copia las canciones del mix a una lista tuya en Spotify y vigila esa. Consulta [Mixes de Spotify hechos para ti](features/playlist-monitor.md#spotify-mixes-made-for-you).
 
+## Las playlists de Spotify dejan de cargar
+
+Downtify lee Spotify sin sesión, igual que el reproductor web del propio Spotify. Cada petición nombra su consulta con un código de ese reproductor, y Spotify cambia esos códigos de vez en cuando. Cuando Spotify deja de aceptar uno (responde `PersistedQueryNotFound`), Downtify:
+
+1. abre `open.spotify.com`, lee el script del reproductor (y, para la discografía completa de un artista, la parte del reproductor que la carga) y encuentra el código actual;
+2. vuelve a enviar la petición con él, y guarda el código en `<data>/spotify_hashes.json` para usarlo desde entonces, también tras un reinicio.
+
+El log dice `Spotify changed the fetchPlaylist query; using its new code …`, y la [notificación](features/notifications.md) **Spotify** dice «Fixed by itself». La búsqueda de un código ocurre como mucho una vez cada 10 minutos por consulta.
+
+Si el reproductor ya no tiene esa consulta en absoluto, el log dice `Spotify refuses the … query and no new code was found` y la notificación dice «Reading Spotify is broken». Entonces las playlists de Spotify, los seguimientos y las páginas de artistas fallan hasta que una actualización de Downtify siga el cambio de Spotify. Un código aprendido solo se usa en lugar del código integrado al que sustituyó, así que una actualización que trae códigos más nuevos usa esos.
+
 ## «Could not find a YouTube match for '…'»
 
 Ni YouTube Music ni YouTube estándar devolvieron un resultado que pasara las comprobaciones del comparador — título parecido al original, al menos un artista en común, no ser versión de karaoke/cover/en directo/en otro idioma y duración a 30 segundos como máximo de la de Spotify. Consulta [Cómo funciona](how-it-works.md#fallback-to-standard-youtube).

@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 from mutagen.id3 import ID3, TDRC, TIT2, TPE1
 
-from downtify import library_metadata
-from downtify.library_catalog import LibraryContext, list_library_entries
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.sqlite_utils import connect_sqlite
+from downtify.core.db.sqlite_utils import connect_sqlite
+from downtify.library import metadata as library_metadata
+from downtify.library.catalog import LibraryContext, list_library_entries
+from downtify.library.metadata_cache import LibraryMetadataCache
 
 
 def _write_tagged_mp3(
@@ -36,7 +36,7 @@ def test_cache_hit_skips_mutagen(tmp_path: Path) -> None:
     cache.refresh('Artist - Song.mp3', track)
 
     ctx = LibraryContext(download_dir=download_dir, metadata_cache=cache)
-    with patch('downtify.library_metadata.read_audio_metadata') as read_meta:
+    with patch('downtify.library.metadata.read_audio_metadata') as read_meta:
         entries = list_library_entries(ctx)
         read_meta.assert_not_called()
 
@@ -137,7 +137,7 @@ def test_cache_rows_carry_album_and_file_details(tmp_path: Path) -> None:
     cache = LibraryMetadataCache(tmp_path / 'library.db')
     first = cache.get_entry('Artist - Song.mp3', track)
 
-    with patch('downtify.library_metadata.read_audio_metadata') as read_meta:
+    with patch('downtify.library.metadata.read_audio_metadata') as read_meta:
         cached = cache.get_entry('Artist - Song.mp3', track)
         read_meta.assert_not_called()
 
@@ -164,7 +164,7 @@ def test_rows_from_older_cache_version_are_read_again(tmp_path: Path) -> None:
         conn.execute('UPDATE library_metadata SET meta_version = 1')
 
     with patch(
-        'downtify.library_metadata.read_audio_metadata',
+        'downtify.library.metadata.read_audio_metadata',
         wraps=library_metadata.read_audio_metadata,
     ) as read_meta:
         cache.get_entry('Artist - Song.mp3', track)

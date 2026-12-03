@@ -10,7 +10,7 @@ import {
   ReadError,
   spotifyHeaders,
   whoAmI,
-} from '../../../downtify/companion_extension/lib.js'
+} from '../../../downtify/integrations/companion_extension/lib.js'
 
 const HASH = 'a'.repeat(64)
 const OTHER = 'b'.repeat(64)

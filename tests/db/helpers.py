@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from downtify.db.core import Database
+from downtify.core.db.core import Database
 
 
 def query(db: Database, sql: str, *params: Any) -> list[Any]:

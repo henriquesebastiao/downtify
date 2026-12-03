@@ -3,8 +3,7 @@ from typing import Any, Optional
 
 import pytest
 
-from downtify import doctor_routes, navidrome
-from downtify.doctor import (
+from downtify.doctor.core import (
     STATUS_DIFFERENT,
     STATUS_MISSING,
     STATUS_RECENT,
@@ -24,11 +23,13 @@ from downtify.doctor import (
     verify_copies,
     working_copy_rows,
 )
-from downtify.playlist_identity import (
+from downtify.integrations import navidrome
+from downtify.playlists.identity import (
     DOWNTIFY_COMMENT,
     imported_from,
     playlist_key,
 )
+from downtify.web.routes import doctor as doctor_routes
 
 NOW = 1_000_000.0
 
@@ -589,8 +590,9 @@ def test_a_failed_repair_still_marks_what_it_may_have_changed(monkeypatch):
     doctor_routes._mark('health', done=False)
     assert 'duplicates' in doctor_routes._stale
     doctor_routes._mark('health', done=True)
-    # The slskd and format checks are their own, not the health check's.
-    assert doctor_routes._stale == {'slskd', 'formats'}
+    # The slskd, format and broken-song checks are their own, not the
+    # health check's.
+    assert doctor_routes._stale == {'slskd', 'formats', 'broken'}
 
 
 def test_slskd_folder_breakdown_explains_what_the_library_leaves_out():

@@ -6,11 +6,11 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from downtify import monitor
-from downtify.library_paths import library_stored_path
-from downtify.monitor import LibraryStores, PlaylistMonitorDB
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
+from downtify.library.paths import library_stored_path
+from downtify.library.track_index import TrackIndex
+from downtify.monitor import core as monitor
+from downtify.monitor.core import LibraryStores, PlaylistMonitorDB
+from downtify.playlists.catalog import PlaylistCatalog
 
 TRACK_A = '4uLU6hMCjMI75M1A2tKUQC'
 TRACK_B = '7ouMYWpwJ422jRcDASZB7P'

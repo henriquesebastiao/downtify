@@ -4,7 +4,7 @@ The library is shared - a ``user`` browses every track anyone downloaded
 minus what an admin hid (see ``tests/test_library_visibility.py``). What
 stays per user: likes, playlists, batches and queue jobs, and who may
 delete a file (one file on disk, one ownership row per asker - see
-``downtify/track_owners.py``); an ``admin`` sees everything. Offline.
+``downtify/library/track_owners.py``); an ``admin`` sees everything. Offline.
 """
 
 from __future__ import annotations
@@ -20,31 +20,45 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import account_routes, api
-from downtify.auth import Principal
-from downtify.db.core import Database
-from downtify.discover import DiscoverStore, artist_key
-from downtify.downloader import Downloader
-from downtify.library_cache_keys import file_content_key_from_name_and_size
-from downtify.library_sync import LibrarySync
-from downtify.library_visibility import LibraryVisibility
-from downtify.likes import LikedTracks, sync_liked_playlist
-from downtify.monitor import (
-    LibraryStores,
-    PlaylistMonitorDB,
-    _record_sweep_owner,
-)
-from downtify.playlist_batches import PlaylistBatchStore
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
-from downtify.podcasts import EpisodeInfo, PodcastStore
-from downtify.track_owners import TrackOwners
-from downtify.traffic import (
+from downtify.auth.core import Principal
+from downtify.auth.traffic import (
     DIRECTION_IN,
     DIRECTION_OUT,
     TrafficCounters,
     TrafficMiddleware,
 )
-from downtify.users import UserStore
+from downtify.auth.users import UserStore
+from downtify.core.db.core import Database
+from downtify.discovery.discover import DiscoverStore, artist_key
+from downtify.downloads.downloader import Downloader
+from downtify.library.cache_keys import file_content_key_from_name_and_size
+from downtify.library.sync import LibrarySync
+from downtify.library.track_owners import TrackOwners
+from downtify.library.visibility import LibraryVisibility
+from downtify.monitor.core import (
+    LibraryStores,
+    PlaylistMonitorDB,
+    _record_sweep_owner,
+)
+from downtify.player.podcasts import EpisodeInfo, PodcastStore
+from downtify.playlists.batches import PlaylistBatchStore
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.playlists.likes import LikedTracks, sync_liked_playlist
+from downtify.services import access, ownership, quota
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import likes as like_service
+from downtify.services import state as app_state
+from downtify.services import usage as usage_service
+from downtify.web import deps
+from downtify.web.routes import accounts as account_routes
+from downtify.web.routes import discover as discover_routes
+from downtify.web.routes import library as library_routes
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import playlists as playlists_routes
+from downtify.web.routes import podcasts as podcasts_routes
+from downtify.web.routes import queue as queue_routes
+from downtify.web.routes import stream as stream_routes
 from tests.db.helpers import execute
 
 
@@ -351,83 +365,89 @@ def test_promotion_shows_everything_without_losing_rows(monkeypatch, tmp_path):
 
     hidden = LibraryVisibility(tmp_path / 'lib.db')
     hidden.hide('track', _key('b.mp3'), path='b.mp3')
-    monkeypatch.setattr(api.state, 'library_visibility', hidden)
+    monkeypatch.setattr(app_state.state, 'library_visibility', hidden)
 
     # As a user: the shared library minus what an admin hid.
     assert [
-        e['file'] for e in api._filter_entries_for(entries, user_request)
+        e['file'] for e in access._filter_entries_for(entries, user_request)
     ] == ['a.mp3']
     # Promoted to admin: the whole library, hidden rows marked.
-    promoted = api._filter_entries_for(entries, admin_request)
+    promoted = access._filter_entries_for(entries, admin_request)
     assert [e['file'] for e in promoted] == ['a.mp3', 'b.mp3']
     assert promoted[1]['hidden_by'] == 'track'
     assert 'hidden_by' not in promoted[0]
-    assert api._filter_playlists_for([], admin_request) == []
+    assert access._filter_playlists_for([], admin_request) == []
     # Demoted back: hidden again, nothing was dropped.
     assert [
-        e['file'] for e in api._filter_entries_for(entries, user_request)
+        e['file'] for e in access._filter_entries_for(entries, user_request)
     ] == ['a.mp3']
-    assert api.likes_scope(admin_request) is None
-    assert api.likes_scope(user_request) == 5
+    assert like_service.likes_scope(admin_request) is None
+    assert like_service.likes_scope(user_request) == 5
 
 
 # ── request helpers ──────────────────────────────────────────────────
 
 
 def test_request_identity_helpers():
-    assert api.request_user_id(_request()) == 0
-    assert api.request_is_admin(_request()) is False
-    assert api.request_user_id(_admin_request()) == 1
-    assert api.request_is_admin(_admin_request()) is True
-    assert api.request_user_id(None) == 0
-    assert api.request_is_admin(None) is False
-    assert api.likes_scope(_admin_request()) is None
-    assert api.likes_scope(_request(5)) == 5
+    assert deps.request_user_id(_request()) == 0
+    assert deps.request_is_admin(_request()) is False
+    assert deps.request_user_id(_admin_request()) == 1
+    assert deps.request_is_admin(_admin_request()) is True
+    assert deps.request_user_id(None) == 0
+    assert deps.request_is_admin(None) is False
+    assert like_service.likes_scope(_admin_request()) is None
+    assert like_service.likes_scope(_request(5)) == 5
 
 
 def test_queue_shows_own_jobs_to_users_and_all_to_admins():
-    api.state.download_jobs.clear()
+    app_state.state.download_jobs.clear()
     try:
-        mine = api._register_job(
+        mine = download_service.register_job(
             {'song_id': 'm1', 'name': 'Mine'}, status='queued', user_id=5
         )
-        hers = api._register_job(
+        hers = download_service.register_job(
             {'song_id': 'h1', 'name': 'Hers'}, status='queued', user_id=7
         )
-        legacy = api._register_job(
+        legacy = download_service.register_job(
             {'song_id': 'l1', 'name': 'Legacy'}, status='done'
         )
-        own = api.get_queue(_request(5))
+        own = queue_routes.get_queue(_request(5))
         assert {j['song']['song_id'] for j in own} == {'m1'}
-        all_jobs = api.get_queue(_admin_request())
+        all_jobs = queue_routes.get_queue(_admin_request())
         assert {j['song']['song_id'] for j in all_jobs} == {'m1', 'h1', 'l1'}
 
-        assert api.remove_queue_item(_request(5), song_id=hers) == {
+        assert queue_routes.remove_queue_item(_request(5), song_id=hers) == {
             'removed': False
         }
-        assert api.remove_queue_item(_request(5), song_id=mine) == {
+        assert queue_routes.remove_queue_item(_request(5), song_id=mine) == {
             'removed': True
         }
-        assert mine not in api.state.download_jobs
-        assert hers in api.state.download_jobs
-        assert legacy in api.state.download_jobs
+        assert mine not in app_state.state.download_jobs
+        assert hers in app_state.state.download_jobs
+        assert legacy in app_state.state.download_jobs
     finally:
-        api.state.download_jobs.clear()
+        app_state.state.download_jobs.clear()
 
 
 def test_queue_clearing_is_scoped():
-    api.state.download_jobs.clear()
+    app_state.state.download_jobs.clear()
     try:
-        api._register_job({'song_id': 'm1'}, status='done', user_id=5)
-        api._register_job({'song_id': 'h1'}, status='done', user_id=7)
-        assert api.clear_completed_queue(_request(5)) == {'removed': 1}
-        assert set(api.state.download_jobs) == {'h1'}
-        assert api.clear_queue(_request(5)) == {'cleared': True}
-        assert set(api.state.download_jobs) == {'h1'}
-        assert api.clear_queue(_admin_request()) == {'cleared': True}
-        assert api.state.download_jobs == {}
+        download_service.register_job(
+            {'song_id': 'm1'}, status='done', user_id=5
+        )
+        download_service.register_job(
+            {'song_id': 'h1'}, status='done', user_id=7
+        )
+        assert queue_routes.clear_completed_queue(_request(5)) == {
+            'removed': 1
+        }
+        assert set(app_state.state.download_jobs) == {'h1'}
+        assert queue_routes.clear_queue(_request(5)) == {'cleared': True}
+        assert set(app_state.state.download_jobs) == {'h1'}
+        assert queue_routes.clear_queue(_admin_request()) == {'cleared': True}
+        assert app_state.state.download_jobs == {}
     finally:
-        api.state.download_jobs.clear()
+        app_state.state.download_jobs.clear()
 
 
 def _slow_downloader(tmp_path, entered, release, calls):
@@ -456,31 +476,33 @@ def test_simultaneous_download_is_fetched_once_and_owned_by_both(
     release = threading.Event()
     calls = []
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         _slow_downloader(tmp_path, entered, release, calls),
     )
     monkeypatch.setattr(
-        api.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
+        app_state.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
     )
-    monkeypatch.setattr(api.state, 'library_sync', None)
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
-    monkeypatch.setattr(api.state, 'playlist_catalog', None)
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(app_state.state, 'library_sync', None)
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', None)
+    monkeypatch.setattr(app_state.state, 'settings', {})
     connections = MagicMock()
     connections.broadcast_job = AsyncMock()
-    monkeypatch.setattr(api.state, 'connections', connections)
+    monkeypatch.setattr(app_state.state, 'connections', connections)
 
     song = {'song_id': 'shared-1', 'name': 'Shared', 'artists': ['Artist']}
-    song_id = api._register_job(dict(song), status='queued', user_id=5)
+    song_id = download_service.register_job(
+        dict(song), status='queued', user_id=5
+    )
 
     async def both():
         first = asyncio.create_task(
-            api._run_download(dict(song), song_id, user_id=5)
+            download_service.run_download(dict(song), song_id, user_id=5)
         )
         assert await asyncio.to_thread(entered.wait, 10)
         second = asyncio.create_task(
-            api._run_download(dict(song), song_id, user_id=7)
+            download_service.run_download(dict(song), song_id, user_id=7)
         )
         # Let the second caller join the shared job and block on it.
         await asyncio.sleep(0.5)
@@ -488,21 +510,21 @@ def test_simultaneous_download_is_fetched_once_and_owned_by_both(
         return await asyncio.gather(first, second)
 
     loop = asyncio.new_event_loop()
-    prev_loop = api.state.loop
-    api.state.loop = loop
+    prev_loop = app_state.state.loop
+    app_state.state.loop = loop
     try:
         first_file, second_file = loop.run_until_complete(both())
     finally:
-        api.state.loop = prev_loop
+        app_state.state.loop = prev_loop
         loop.close()
-        api.state.download_jobs.clear()
+        app_state.state.download_jobs.clear()
 
     assert first_file == 'Artist - Shared.mp3'
     assert second_file == 'Artist - Shared.mp3'
     # One fetch for two accounts.
     assert calls == ['shared-1']
     key = file_content_key_from_name_and_size('Artist - Shared.mp3', 100)
-    owners = api.state.track_owners
+    owners = app_state.state.track_owners
     assert owners is not None
     assert key in owners.owned_keys(5)
     assert key in owners.owned_keys(7)
@@ -523,7 +545,7 @@ def _wired_state(monkeypatch, tmp_path, owners: dict[str, int]) -> None:
     store = TrackOwners(tmp_path / 'lib.db')
     for key, user_id in owners.items():
         store.add(key, user_id)
-    monkeypatch.setattr(api.state, 'track_owners', store)
+    monkeypatch.setattr(app_state.state, 'track_owners', store)
 
 
 def test_entries_are_shared_between_users(monkeypatch, tmp_path):
@@ -532,11 +554,11 @@ def test_entries_are_shared_between_users(monkeypatch, tmp_path):
 
     # Whoever downloaded it, every signed-in user browses both files.
     for user_id in (5, 7):
-        seen = api._filter_entries_for(entries, _request(user_id))
+        seen = access._filter_entries_for(entries, _request(user_id))
         assert [e['file'] for e in seen] == ['a.mp3', 'b.mp3']
-    assert api._filter_entries_for(entries, _admin_request()) == entries
+    assert access._filter_entries_for(entries, _admin_request()) == entries
     # Without an identity there is nothing to show.
-    assert api._filter_entries_for(entries, _request()) == []
+    assert access._filter_entries_for(entries, _request()) == []
 
 
 def test_entries_scrub_foreign_playlists(monkeypatch, tmp_path):
@@ -546,8 +568,8 @@ def test_entries_scrub_foreign_playlists(monkeypatch, tmp_path):
     catalog.ensure_playlist('Theirs', user_id=7)
     manual = ManualPlaylistOwners(tmp_path / 'lib.db')
     manual.set_owner('My Mix', 5)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'manual_playlist_owners', manual)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'manual_playlist_owners', manual)
     entries = [
         _entry(
             'a.mp3',
@@ -556,7 +578,7 @@ def test_entries_scrub_foreign_playlists(monkeypatch, tmp_path):
         _entry('b.mp3'),
     ]
 
-    mine = api._filter_entries_for(entries, _request(5))
+    mine = access._filter_entries_for(entries, _request(5))
     assert mine[0]['playlists'] == ['Mine', 'My Mix', 'Downtify Liked Songs']
     # The shared snapshot is never mutated.
     assert entries[0]['playlists'] == [
@@ -575,11 +597,11 @@ def test_playlist_listing_is_scoped_with_a_personal_liked(
     catalog.ensure_playlist('Theirs', user_id=7)
     manual = ManualPlaylistOwners(tmp_path / 'lib.db')
     manual.set_owner('My Mix', 5)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'manual_playlist_owners', manual)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'manual_playlist_owners', manual)
     likes = LikedTracks(tmp_path / 'lib.db')
     likes.like('a.mp3', user_id=5)
-    monkeypatch.setattr(api.state, 'likes', likes)
+    monkeypatch.setattr(app_state.state, 'likes', likes)
     found = [
         {
             'name': 'Mine',
@@ -619,7 +641,7 @@ def test_playlist_listing_is_scoped_with_a_personal_liked(
         },
     ]
 
-    mine = api._filter_playlists_for(found, _request(5))
+    mine = access._filter_playlists_for(found, _request(5))
     assert [p['name'] for p in mine] == [
         'Downtify Liked Songs',
         'Mine',
@@ -630,11 +652,11 @@ def test_playlist_listing_is_scoped_with_a_personal_liked(
     assert liked['files'] == ['a.mp3']
     assert not liked['cover']
 
-    theirs = api._filter_playlists_for(found, _request(7))
+    theirs = access._filter_playlists_for(found, _request(7))
     assert [p['name'] for p in theirs] == ['Theirs']
     assert theirs[0]['mine'] is True
     assert theirs[0]['owner_id'] == 7
-    everything = api._filter_playlists_for(found, _admin_request())
+    everything = access._filter_playlists_for(found, _admin_request())
     assert [p['name'] for p in everything] == [
         'Downtify Liked Songs',
         'Mine',
@@ -663,33 +685,33 @@ def test_backfill_gives_current_files_to_brillik(monkeypatch, tmp_path):
     users = UserStore(tmp_path / 'auth.db')
     users.create('admin', 'password123', role='admin')
     brillik = users.create('brillik', 'password123', role='user')
-    monkeypatch.setattr(api.state, 'auth', _auth_with(users))
+    monkeypatch.setattr(app_state.state, 'auth', _auth_with(users))
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(app_state.state, 'settings', {})
     monkeypatch.setattr(
-        api.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
+        app_state.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
     )
     likes = LikedTracks(tmp_path / 'lib.db')
     likes.like('Old Song.mp3')
-    monkeypatch.setattr(api.state, 'likes', likes)
-    monkeypatch.setattr(api.state, 'playlist_catalog', None)
-    monkeypatch.setattr(api.state, 'playlist_batch_store', None)
-    monkeypatch.setattr(api.state, 'library_sync', None)
+    monkeypatch.setattr(app_state.state, 'likes', likes)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', None)
+    monkeypatch.setattr(app_state.state, 'playlist_batch_store', None)
+    monkeypatch.setattr(app_state.state, 'library_sync', None)
 
-    done = api.migrate_first_run_ownership()
+    done = ownership.migrate_first_run_ownership()
 
     assert done['files'] == 1
     assert done['likes'] == 1
-    owners = api.state.track_owners
+    owners = app_state.state.track_owners
     assert owners is not None
     assert owners.owned_keys(brillik['id']) == {_key('Old Song.mp3', 100)}
     assert likes.paths(brillik['id']) == ['Old Song.mp3']
     # Second start: nothing left to do.
-    assert api.migrate_first_run_ownership() == {
+    assert ownership.migrate_first_run_ownership() == {
         'files': 0,
         'likes': 0,
         'playlists': 0,
@@ -707,25 +729,27 @@ def test_backfill_falls_back_to_the_oldest_admin(monkeypatch, tmp_path):
     (downloads / 'Old Song.mp3').write_bytes(b'x' * 100)
     users = UserStore(tmp_path / 'auth.db')
     admin = users.create('admin', 'password123', role='admin')
-    monkeypatch.setattr(api.state, 'auth', _auth_with(users))
+    monkeypatch.setattr(app_state.state, 'auth', _auth_with(users))
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(app_state.state, 'settings', {})
     monkeypatch.setattr(
-        api.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
+        app_state.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
     )
-    monkeypatch.setattr(api.state, 'likes', LikedTracks(tmp_path / 'lib.db'))
-    monkeypatch.setattr(api.state, 'playlist_catalog', None)
-    monkeypatch.setattr(api.state, 'playlist_batch_store', None)
-    monkeypatch.setattr(api.state, 'library_sync', None)
+    monkeypatch.setattr(
+        app_state.state, 'likes', LikedTracks(tmp_path / 'lib.db')
+    )
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', None)
+    monkeypatch.setattr(app_state.state, 'playlist_batch_store', None)
+    monkeypatch.setattr(app_state.state, 'library_sync', None)
 
-    done = api.migrate_first_run_ownership()
+    done = ownership.migrate_first_run_ownership()
 
     assert done['files'] == 1
-    owners = api.state.track_owners
+    owners = app_state.state.track_owners
     assert owners is not None
     assert len(owners.owned_keys(admin['id'])) == 1
 
@@ -735,41 +759,45 @@ def test_backfill_takes_shows_watches_and_listens(monkeypatch, tmp_path):
     users = UserStore(tmp_path / 'auth.db')
     users.create('admin', 'password123', role='admin')
     brillik = users.create('brillik', 'password123', role='user')
-    monkeypatch.setattr(api.state, 'auth', _auth_with(users))
+    monkeypatch.setattr(app_state.state, 'auth', _auth_with(users))
     monkeypatch.setattr(
-        api.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
+        app_state.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
     )
     shows = PodcastStore(tmp_path / 'lib.db')
     show = shows.add_show('https://example.com/feed.xml', 'Show')
     episode = shows.upsert_episodes(show['id'], [_episode()])[0]
     shows.set_playback(episode['id'], position_seconds=5.0)
-    monkeypatch.setattr(api.state, 'podcasts', shows)
+    monkeypatch.setattr(app_state.state, 'podcasts', shows)
     watches = PlaylistMonitorDB(tmp_path / 'monitor.db')
     watches.add_playlist('sid-1', 'Mix', 'https://x/1', 60)
-    monkeypatch.setattr(api.state, 'monitor_db', watches)
+    monkeypatch.setattr(app_state.state, 'monitor_db', watches)
     history = DiscoverStore(tmp_path / 'lib.db')
     history.record_listen('Daft Punk')
     history.block('Nope')
-    monkeypatch.setattr(api.state, 'discover', history)
-    monkeypatch.setattr(api.state, 'likes', LikedTracks(tmp_path / 'lib.db'))
+    monkeypatch.setattr(app_state.state, 'discover', history)
     monkeypatch.setattr(
-        api.state, 'playlist_catalog', PlaylistCatalog(tmp_path / 'lib.db')
+        app_state.state, 'likes', LikedTracks(tmp_path / 'lib.db')
     )
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
+        'playlist_catalog',
+        PlaylistCatalog(tmp_path / 'lib.db'),
+    )
+    monkeypatch.setattr(
+        app_state.state,
         'playlist_batch_store',
         PlaylistBatchStore(tmp_path / 'lib.db'),
     )
-    monkeypatch.setattr(api.state, 'library_sync', None)
+    monkeypatch.setattr(app_state.state, 'library_sync', None)
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         Downloader(download_dir=tmp_path / 'downloads', audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(app_state.state, 'settings', {})
     (tmp_path / 'downloads').mkdir(exist_ok=True)
 
-    done = api.migrate_first_run_ownership()
+    done = ownership.migrate_first_run_ownership()
 
     bid = brillik['id']
     assert done['podcasts'] == 2
@@ -787,28 +815,28 @@ def test_deleting_a_user_releases_everything(monkeypatch, tmp_path):
     users = UserStore(tmp_path / 'auth.db')
     users.create('admin', 'password123', role='admin')
     users.create('maria', 'password123', role='user')
-    monkeypatch.setattr(api.state, 'auth', _auth_with(users))
+    monkeypatch.setattr(app_state.state, 'auth', _auth_with(users))
     owners = TrackOwners(tmp_path / 'lib.db')
     owners.add('key-a', 2)
-    monkeypatch.setattr(api.state, 'track_owners', owners)
+    monkeypatch.setattr(app_state.state, 'track_owners', owners)
     likes = LikedTracks(tmp_path / 'lib.db')
     likes.like('a.mp3', user_id=2)
-    monkeypatch.setattr(api.state, 'likes', likes)
+    monkeypatch.setattr(app_state.state, 'likes', likes)
     manual = ManualPlaylistOwners(tmp_path / 'lib.db')
     manual.set_owner('Mine', 2)
-    monkeypatch.setattr(api.state, 'manual_playlist_owners', manual)
+    monkeypatch.setattr(app_state.state, 'manual_playlist_owners', manual)
     shows = PodcastStore(tmp_path / 'lib.db')
     shows.add_show('https://example.com/feed.xml', 'Show', user_id=2)
-    monkeypatch.setattr(api.state, 'podcasts', shows)
+    monkeypatch.setattr(app_state.state, 'podcasts', shows)
     watches = PlaylistMonitorDB(tmp_path / 'monitor.db')
     watches.add_playlist('sid-1', 'Mix', 'https://x/1', 60, user_id=2)
-    monkeypatch.setattr(api.state, 'monitor_db', watches)
+    monkeypatch.setattr(app_state.state, 'monitor_db', watches)
     history = DiscoverStore(tmp_path / 'lib.db')
     history.record_listen('Daft Punk', user_id=2)
-    monkeypatch.setattr(api.state, 'discover', history)
+    monkeypatch.setattr(app_state.state, 'discover', history)
     traffic = TrafficCounters(tmp_path / 'lib.db')
     traffic.add(2, DIRECTION_IN, 100)
-    monkeypatch.setattr(api.state, 'traffic', traffic)
+    monkeypatch.setattr(app_state.state, 'traffic', traffic)
 
     account_routes._forget_user_library(2)
 
@@ -828,13 +856,13 @@ def _downloader_state(monkeypatch, tmp_path):
     downloads = tmp_path / 'downloads'
     downloads.mkdir(exist_ok=True)
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(app_state.state, 'settings', {})
     monkeypatch.setattr(
-        api.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
+        app_state.state, 'track_owners', TrackOwners(tmp_path / 'lib.db')
     )
     return downloads
 
@@ -843,12 +871,12 @@ def test_two_downloads_share_one_file_with_one_row_each(monkeypatch, tmp_path):
     downloads = _downloader_state(monkeypatch, tmp_path)
     (downloads / 'Artist - Song.mp3').write_bytes(b'audio-bytes')
 
-    api._note_download_owner('Artist - Song.mp3', 5)
-    api._note_download_owner('Artist - Song.mp3', 7)
-    api._note_download_owner('Artist - Song.mp3', 0)
-    api._note_download_owner('missing.mp3', 5)
+    download_service._note_download_owner('Artist - Song.mp3', 5)
+    download_service._note_download_owner('Artist - Song.mp3', 7)
+    download_service._note_download_owner('Artist - Song.mp3', 0)
+    download_service._note_download_owner('missing.mp3', 5)
 
-    owners = api.state.track_owners
+    owners = app_state.state.track_owners
     assert owners is not None
     keys = owners.owned_keys(5)
     assert len(keys) == 1
@@ -861,32 +889,42 @@ def test_delete_actions_follow_ownership(monkeypatch, tmp_path):
     (downloads / 'Solo.mp3').write_bytes(b'solo')
     (downloads / 'Shared.mp3').write_bytes(b'shared')
     (downloads / 'Old.mp3').write_bytes(b'old')
-    owners = api.state.track_owners
+    owners = app_state.state.track_owners
     assert owners is not None
-    api._note_download_owner('Solo.mp3', 5)
-    api._note_download_owner('Shared.mp3', 5)
-    api._note_download_owner('Shared.mp3', 7)
+    download_service._note_download_owner('Solo.mp3', 5)
+    download_service._note_download_owner('Shared.mp3', 5)
+    download_service._note_download_owner('Shared.mp3', 7)
 
-    assert api.ownership_action('Solo.mp3', _request(5))[0] == 'delete'
-    assert api.ownership_action('Shared.mp3', _request(5))[0] == 'release'
-    assert api.ownership_action('Shared.mp3', _request(7))[0] == 'release'
-    assert api.ownership_action('Shared.mp3', _request(9))[0] == 'foreign'
-    assert api.ownership_action('Old.mp3', _request(5))[0] == 'foreign'
-    assert api.ownership_action('Old.mp3', _admin_request())[0] == 'delete'
-    assert api.ownership_action('missing.mp3', _request(5))[0] == 'missing'
+    assert ownership.ownership_action('Solo.mp3', _request(5))[0] == 'delete'
+    assert (
+        ownership.ownership_action('Shared.mp3', _request(5))[0] == 'release'
+    )
+    assert (
+        ownership.ownership_action('Shared.mp3', _request(7))[0] == 'release'
+    )
+    assert (
+        ownership.ownership_action('Shared.mp3', _request(9))[0] == 'foreign'
+    )
+    assert ownership.ownership_action('Old.mp3', _request(5))[0] == 'foreign'
+    assert (
+        ownership.ownership_action('Old.mp3', _admin_request())[0] == 'delete'
+    )
+    assert (
+        ownership.ownership_action('missing.mp3', _request(5))[0] == 'missing'
+    )
 
 
 def test_releasing_drops_the_row_and_pokes_the_feed(monkeypatch, tmp_path):
     downloads = _downloader_state(monkeypatch, tmp_path)
     (downloads / 'Shared.mp3').write_bytes(b'shared')
     sync = LibrarySync(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'library_sync', sync)
-    owners = api.state.track_owners
+    monkeypatch.setattr(app_state.state, 'library_sync', sync)
+    owners = app_state.state.track_owners
     assert owners is not None
-    api._note_download_owner('Shared.mp3', 5)
-    api._note_download_owner('Shared.mp3', 7)
+    download_service._note_download_owner('Shared.mp3', 5)
+    download_service._note_download_owner('Shared.mp3', 7)
 
-    result = api.release_file_ownership(
+    result = ownership.release_file_ownership(
         'Shared.mp3', next(iter(owners.owned_keys(5))), 5
     )
     assert result == {'released': True}
@@ -899,14 +937,14 @@ def test_release_unlikes_only_for_the_releaser(monkeypatch, tmp_path):
     downloads = _downloader_state(monkeypatch, tmp_path)
     (downloads / 'Shared.mp3').write_bytes(b'shared')
     likes = LikedTracks(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'likes', likes)
-    api._note_download_owner('Shared.mp3', 5)
-    api._note_download_owner('Shared.mp3', 7)
+    monkeypatch.setattr(app_state.state, 'likes', likes)
+    download_service._note_download_owner('Shared.mp3', 5)
+    download_service._note_download_owner('Shared.mp3', 7)
     likes.like('Shared.mp3', user_id=5)
     likes.like('Shared.mp3', user_id=7)
 
     asyncio.run(
-        api.after_library_delete(
+        ownership.after_library_delete(
             {'Shared.mp3': {'released': True}}, {}, user_id=5
         )
     )
@@ -965,17 +1003,22 @@ def test_podcast_endpoints_scope_shows_to_their_owner(monkeypatch, tmp_path):
     store = PodcastStore(tmp_path / 'lib.db')
     mine = store.add_show('https://example.com/mine.xml', 'Mine', user_id=5)
     store.add_show('https://example.com/theirs.xml', 'Theirs', user_id=7)
-    monkeypatch.setattr(api.state, 'podcasts', store)
-    monkeypatch.setattr(api.state, 'monitor_db', None)
+    monkeypatch.setattr(app_state.state, 'podcasts', store)
+    monkeypatch.setattr(app_state.state, 'monitor_db', None)
 
-    shows = asyncio.run(api.list_podcast_shows(_request(5)))
+    shows = asyncio.run(podcasts_routes.list_podcast_shows(_request(5)))
     assert [s['id'] for s in shows] == [mine['id']]
-    assert len(asyncio.run(api.list_podcast_shows(_admin_request()))) == 2
+    assert (
+        len(asyncio.run(podcasts_routes.list_podcast_shows(_admin_request())))
+        == 2
+    )
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.get_podcast_show(_request(7), mine['id']))
+        asyncio.run(podcasts_routes.get_podcast_show(_request(7), mine['id']))
     assert exc.value.status_code == 404
     assert (
-        asyncio.run(api.get_podcast_show(_request(5), mine['id']))['id']
+        asyncio.run(podcasts_routes.get_podcast_show(_request(5), mine['id']))[
+            'id'
+        ]
         == mine['id']
     )
 
@@ -1079,9 +1122,26 @@ def test_legacy_podcasts_migrate_to_per_user(tmp_path):
     """,
     )
 
+    execute(
+        seed,
+        'INSERT INTO podcast_episodes (show_id, guid, filename)'
+        " VALUES (1, 'ep-1', 'ep-1.mp3')",
+    )
+    execute(
+        seed,
+        "INSERT INTO podcast_playback VALUES (1, 42.5, 0, '2024-01-02')",
+    )
+
     store = PodcastStore(db)
     shows = store.list_shows()
     assert len(shows) == 1
+    # Old playback progress survives and the episode queries work.
+    assert store.list_episodes(1)[0]['position_seconds'] == 42.5
+    assert len(store.downloaded_episodes(1)) == 1
+    store.set_playback(1, played=True)
+    assert store.get_episode(1)['played']
+    # Running the migration again is harmless.
+    assert PodcastStore(db).get_episode(1)['position_seconds'] == 42.5
     # Same feed twice now works, in two folders.
     other = store.add_show('https://example.com/feed.xml', 'Show', user_id=7)
     assert other['folder_name'] == 'Show (2)'
@@ -1146,15 +1206,26 @@ def test_watch_endpoints_scope_to_their_owner(monkeypatch, tmp_path):
     db = PlaylistMonitorDB(tmp_path / 'monitor.db')
     mine = db.add_playlist('sid-1', 'Mine', 'https://x/1', 60, user_id=5)
     db.add_playlist('sid-2', 'Theirs', 'https://x/2', 60, user_id=7)
-    monkeypatch.setattr(api.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
 
-    listed = asyncio.run(api.list_monitor_playlists(_request(5)))
+    listed = asyncio.run(monitor_routes.list_monitor_playlists(_request(5)))
     assert [w['id'] for w in listed] == [mine.id]
-    assert len(asyncio.run(api.list_monitor_playlists(_admin_request()))) == 2
+    assert (
+        len(
+            asyncio.run(
+                monitor_routes.list_monitor_playlists(_admin_request())
+            )
+        )
+        == 2
+    )
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.delete_monitor_playlist(mine.id + 1, _request(5)))
+        asyncio.run(
+            monitor_routes.delete_monitor_playlist(mine.id + 1, _request(5))
+        )
     assert exc.value.status_code == 404
-    assert asyncio.run(api.delete_monitor_playlist(mine.id, _request(5))) == {
+    assert asyncio.run(
+        monitor_routes.delete_monitor_playlist(mine.id, _request(5))
+    ) == {
         'deleted': True,
         'id': mine.id,
     }
@@ -1200,23 +1271,36 @@ def test_listens_and_blocks_are_per_user(tmp_path):
 
 def test_discover_endpoints_scope_history(monkeypatch, tmp_path):
     store = DiscoverStore(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'discover', store)
+    monkeypatch.setattr(app_state.state, 'discover', store)
 
-    asyncio.run(api.record_listen_endpoint(_listen_request('Air', 5)))
-    asyncio.run(api.record_listen_endpoint(_listen_request('Air', 7)))
+    asyncio.run(
+        discover_routes.record_listen_endpoint(_listen_request('Air', 5))
+    )
+    asyncio.run(
+        discover_routes.record_listen_endpoint(_listen_request('Air', 7))
+    )
     assert [
         row['plays']
-        for row in asyncio.run(api.blocked_artists_endpoint(_request(5)))
+        for row in asyncio.run(
+            discover_routes.blocked_artists_endpoint(_request(5))
+        )
     ] == []
-    asyncio.run(api.block_artist_endpoint(_listen_request('Air', 5)))
+    asyncio.run(
+        discover_routes.block_artist_endpoint(_listen_request('Air', 5))
+    )
     assert [
         row['name']
-        for row in asyncio.run(api.blocked_artists_endpoint(_request(5)))
+        for row in asyncio.run(
+            discover_routes.blocked_artists_endpoint(_request(5))
+        )
     ] == ['Air']
-    assert asyncio.run(api.blocked_artists_endpoint(_request(7))) == []
-    assert asyncio.run(api.clear_listens_endpoint(_request(5))) == {
-        'cleared': 1
-    }
+    assert (
+        asyncio.run(discover_routes.blocked_artists_endpoint(_request(7)))
+        == []
+    )
+    assert asyncio.run(
+        discover_routes.clear_listens_endpoint(_request(5))
+    ) == {'cleared': 1}
 
 
 # ── duration setting on streams ──────────────────────────────────────
@@ -1232,23 +1316,23 @@ def test_stream_file_uses_the_duration_setting(monkeypatch, tmp_path):
     fake_cache = MagicMock()
     fake_cache.get = fake_get
     fake_cache.cached_path = lambda vid: cached
-    monkeypatch.setattr(api.state, 'stream_cache', fake_cache)
+    monkeypatch.setattr(app_state.state, 'stream_cache', fake_cache)
     monkeypatch.setattr(
-        api.state, 'settings', {'max_track_duration_seconds': 600}
+        app_state.state, 'settings', {'max_track_duration_seconds': 600}
     )
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.stream_file_endpoint(
+            stream_routes.stream_file_endpoint(
                 _request(), video_id='dQw4w9WgXcQ', duration=3600
             )
         )
     assert exc.value.status_code == 400
 
     monkeypatch.setattr(
-        api.state, 'settings', {'max_track_duration_seconds': 0}
+        app_state.state, 'settings', {'max_track_duration_seconds': 0}
     )
     response = asyncio.run(
-        api.stream_file_endpoint(
+        stream_routes.stream_file_endpoint(
             _request(), video_id='dQw4w9WgXcQ', duration=3600
         )
     )
@@ -1312,11 +1396,11 @@ def test_finished_downloads_count_as_upstream(monkeypatch, tmp_path):
     downloads = _downloader_state(monkeypatch, tmp_path)
     (downloads / 'Song.mp3').write_bytes(b'x' * 100)
     traffic = TrafficCounters(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'traffic', traffic)
+    monkeypatch.setattr(app_state.state, 'traffic', traffic)
 
-    api._record_download_traffic('Song.mp3', 5)
-    api._record_download_traffic('Song.mp3', 0)
-    api._record_download_traffic('missing.mp3', 5)
+    ownership.record_download_traffic('Song.mp3', 5)
+    ownership.record_download_traffic('Song.mp3', 0)
+    ownership.record_download_traffic('missing.mp3', 5)
 
     assert traffic.totals() == {5: {'in': 100, 'out': 0}}
 
@@ -1329,34 +1413,43 @@ def test_users_stats_aggregates_per_account(monkeypatch, tmp_path):
     users = UserStore(tmp_path / 'auth.db')
     users.create('admin', 'password123', role='admin')
     users.create('maria', 'password123', role='user')
-    monkeypatch.setattr(api.state, 'auth', _auth_with(users))
+    monkeypatch.setattr(app_state.state, 'auth', _auth_with(users))
     owners = TrackOwners(tmp_path / 'lib.db')
     owners.add(_key('a.mp3', 100), 2)
     owners.add(_key('b.mp3', 200), 2)
     owners.add(_key('b.mp3', 200), 1)
-    monkeypatch.setattr(api.state, 'track_owners', owners)
+    monkeypatch.setattr(app_state.state, 'track_owners', owners)
     likes = LikedTracks(tmp_path / 'lib.db')
     likes.like('a.mp3', user_id=2)
-    monkeypatch.setattr(api.state, 'likes', likes)
+    monkeypatch.setattr(app_state.state, 'likes', likes)
     catalog = PlaylistCatalog(tmp_path / 'lib.db')
     catalog.ensure_playlist('Mix', user_id=2)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
     manual = ManualPlaylistOwners(tmp_path / 'lib.db')
     manual.set_owner('Mine', 2)
-    monkeypatch.setattr(api.state, 'manual_playlist_owners', manual)
+    monkeypatch.setattr(app_state.state, 'manual_playlist_owners', manual)
     traffic = TrafficCounters(tmp_path / 'lib.db')
     traffic.add(2, DIRECTION_IN, 100)
     traffic.add(2, DIRECTION_OUT, 200)
-    monkeypatch.setattr(api.state, 'traffic', traffic)
-    monkeypatch.setattr(api, 'library_context', lambda: None)
-    monkeypatch.setattr(
-        api,
-        'listing_for_request',
-        lambda ctx: [
-            {'file': 'a.mp3', 'size': 100},
-            {'file': 'b.mp3', 'size': 200},
-        ],
-    )
+    monkeypatch.setattr(app_state.state, 'traffic', traffic)
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
+    for module in (
+        access,
+        batch_jobs,
+        quota,
+        usage_service,
+        library_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'listing_for_request',
+            lambda ctx: [
+                {'file': 'a.mp3', 'size': 100},
+                {'file': 'b.mp3', 'size': 200},
+            ],
+        )
 
     result = asyncio.run(account_routes.user_library_stats(_admin_request()))
 

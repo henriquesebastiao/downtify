@@ -1,4 +1,4 @@
-// The music trash (downtify/library_trash.py): what the server can do,
+// The music trash (downtify/library/trash.py): what the server can do,
 // and the pure helpers its page and the delete actions share.
 import { ref } from 'vue'
 import API from '/src/model/api'

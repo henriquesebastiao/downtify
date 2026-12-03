@@ -10,9 +10,12 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, monitor
-from downtify.auth import Principal
-from downtify.monitor import KIND_ARTIST, KIND_PLAYLIST, PlaylistMonitorDB
+from downtify.auth.core import Principal
+from downtify.monitor import core as monitor
+from downtify.monitor.core import KIND_ARTIST, KIND_PLAYLIST, PlaylistMonitorDB
+from downtify.services import state as app_state
+from downtify.services import watches as watch_service
+from downtify.web.routes import monitor as monitor_routes
 
 PLAYLIST_A = '37i9dQZF1DXcBWIGoYBM5M'
 PLAYLIST_B = '37i9dQZF1DX0XUsuxWHRQd'
@@ -54,8 +57,8 @@ class _Req:
 @pytest.fixture
 def db(monkeypatch, tmp_path):
     store = PlaylistMonitorDB(tmp_path / 'monitor.db')
-    monkeypatch.setattr(api.state, 'monitor_db', store)
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', store)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
     return store
 
 
@@ -78,12 +81,14 @@ def resolve(monkeypatch):
             raise HTTPException(status_code=400, detail='bad url')
         return targets[url]
 
-    monkeypatch.setattr(api, '_resolve_watch_target', _resolve)
+    monkeypatch.setattr(monitor_routes, '_resolve_watch_target', _resolve)
     return targets
 
 
 def _patch(watch_id, payload):
-    return asyncio.run(api.update_monitor_playlist(watch_id, _Req(payload)))
+    return asyncio.run(
+        monitor_routes.update_monitor_playlist(watch_id, _Req(payload))
+    )
 
 
 def _with_history(db):
@@ -118,7 +123,7 @@ def test_unchanged_url_is_not_resolved(db, monkeypatch):
     async def _fail(url):
         raise AssertionError('should not resolve')
 
-    monkeypatch.setattr(api, '_resolve_watch_target', _fail)
+    monkeypatch.setattr(monitor_routes, '_resolve_watch_target', _fail)
     assert _patch(watch.id, {'url': URL_A, 'enabled': False})['url'] == URL_A
 
 
@@ -140,7 +145,9 @@ def test_retarget_starts_a_check_when_enabled(db, resolve, monkeypatch):
     watch = _with_history(db)
     started = []
     monkeypatch.setattr(
-        api, '_start_initial_check', lambda pl, _db: started.append(pl.id)
+        watch_service,
+        'start_initial_check',
+        lambda pl, _db: started.append(pl.id),
     )
     _patch(watch.id, {'url': URL_B})
     assert started == [watch.id]
@@ -202,7 +209,7 @@ ARTIST_URL = f'https://music.youtube.com/channel/{CHANNEL}'
 
 
 def _post(payload):
-    return asyncio.run(api.add_monitor_playlist(_Req(payload)))
+    return asyncio.run(monitor_routes.add_monitor_playlist(_Req(payload)))
 
 
 def test_adding_an_artist_watch_with_filters(db, resolve):

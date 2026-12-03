@@ -1,4 +1,4 @@
-// Where to buy music to support the artist (see downtify/buy_links.py):
+// Where to buy music to support the artist (see downtify/discovery/buy_links.py):
 // what to ask the server for, and how to show what it answers. Pure, so
 // it's unit-testable.
 

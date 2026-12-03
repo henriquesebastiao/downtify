@@ -72,7 +72,7 @@
       </ul>
     </SettingGroup>
 
-    <!-- Storage quotas (issue #677, downtify/storage_quota.py) -->
+    <!-- Storage quotas (issue #677, downtify/auth/storage_quota.py) -->
     <SettingGroup
       :title="t('quota.groupTitle')"
       :description="t('quota.groupHint')"
@@ -247,7 +247,7 @@
 
 <script setup>
 // Settings > Users (admins): add, change and delete accounts, and sign
-// everyone out. See downtify/users.py.
+// everyone out. See downtify/auth/users.py.
 import { computed, onMounted, ref } from 'vue'
 import UiBadge from '../ui/UiBadge.vue'
 import UiButton from '../ui/UiButton.vue'

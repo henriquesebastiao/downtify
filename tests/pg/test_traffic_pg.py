@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.traffic import DIRECTION_IN, DIRECTION_OUT, TrafficCounters
+from downtify.auth.traffic import DIRECTION_IN, DIRECTION_OUT, TrafficCounters
 from tests.db.helpers import query
 
 

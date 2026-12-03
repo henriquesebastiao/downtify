@@ -9,12 +9,13 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from downtify import m3u, manual_playlists
-from downtify.library_catalog import LibraryContext
-from downtify.library_delete import remove_playlist_shell
-from downtify.library_paths import library_stored_path
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.playlist_listing import list_library_playlists
+from downtify.library.catalog import LibraryContext
+from downtify.library.delete import remove_playlist_shell
+from downtify.library.paths import library_stored_path
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.playlists import m3u
+from downtify.playlists import manual as manual_playlists
+from downtify.playlists.listing import list_library_playlists
 
 
 @pytest.fixture(autouse=True)

@@ -1,6 +1,6 @@
 """Where to buy a song, album or artist, to support them (#429).
 
-See ``downtify/buy_links.py`` and ``downtify.itunes.store_match``. The
+See ``downtify/discovery/buy_links.py`` and ``downtify.metadata.itunes.store_match``. The
 iTunes Search API is never called: its answers are recorded below.
 """
 
@@ -12,14 +12,17 @@ from typing import Any
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, artist_profile, itunes
-from downtify.auth import ADMIN, CLIENT, classify
-from downtify.buy_links import (
+from downtify.auth.core import ADMIN, CLIENT, classify
+from downtify.discovery import artist_profile
+from downtify.discovery.buy_links import (
     buy_links,
     kind_of,
     normalize_country,
     website_url,
 )
+from downtify.metadata import itunes
+from downtify.services import artists as artist_service
+from downtify.web.routes import search as search_routes
 
 SONG = {
     'wrapperType': 'track',
@@ -269,13 +272,15 @@ def test_the_endpoint_adds_the_website_from_the_saved_profile(
 ):
     answers, asked = itunes_answers
     answers['song'] = [SONG]
-    monkeypatch.setattr(api, '_artist_profile_download_dir', lambda: tmp_path)
+    monkeypatch.setattr(
+        artist_service, 'artist_profile_download_dir', lambda: tmp_path
+    )
     artist_profile.save_social(
         tmp_path, 'Portishead', {'website': 'https://portishead.co.uk'}
     )
 
     result = asyncio.run(
-        api.buy_links_endpoint(
+        search_routes.buy_links_endpoint(
             artist=' Portishead ', title='Roads', album='', country='br'
         )
     )
@@ -285,7 +290,9 @@ def test_the_endpoint_adds_the_website_from_the_saved_profile(
     assert asked[0]['country'] == 'BR'
     # An artist without a saved profile simply has no website link.
     other = asyncio.run(
-        api.buy_links_endpoint(artist='Nobody', title='', album='', country='')
+        search_routes.buy_links_endpoint(
+            artist='Nobody', title='', album='', country=''
+        )
     )
     assert [link['store'] for link in other['links']] == [
         'itunes',
@@ -297,7 +304,7 @@ def test_the_endpoint_adds_the_website_from_the_saved_profile(
 def test_the_endpoint_needs_an_artist():
     with pytest.raises(HTTPException) as missing:
         asyncio.run(
-            api.buy_links_endpoint(
+            search_routes.buy_links_endpoint(
                 artist=' ', title='Roads', album='', country=''
             )
         )

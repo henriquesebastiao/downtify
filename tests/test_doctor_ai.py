@@ -10,9 +10,12 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-import main
-from downtify import api, doctor_ai, doctor_routes
-from downtify.doctor import M3UInfo, PlaylistGroup
+from downtify.core import paths as core_paths
+from downtify.doctor import ai as doctor_ai
+from downtify.doctor.core import M3UInfo, PlaylistGroup
+from downtify.services import state as app_state
+from downtify.web import app as web_app
+from downtify.web.routes import doctor as doctor_routes
 
 MCP = '/api/doctor/ai/mcp'
 
@@ -68,7 +71,7 @@ def doctor(monkeypatch):
     monkeypatch.setattr(doctor_routes, 'playlists_apply', fake_apply)
     fresh = doctor_ai.Helper()
     monkeypatch.setattr(doctor_ai, 'helper', fresh)
-    monkeypatch.setattr('downtify.doctor_ai_routes.helper', fresh)
+    monkeypatch.setattr('downtify.web.routes.doctor_ai.helper', fresh)
     return applied
 
 
@@ -207,12 +210,14 @@ def app(tmp_path, monkeypatch):
     web = tmp_path / 'web'
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', tmp_path / 'downloads')
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    return main.build_app()
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    return web_app.build_app()
 
 
 @pytest.fixture

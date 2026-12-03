@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify import library_metadata_cache
-from downtify.library_metadata_cache import META_VERSION, LibraryMetadataCache
+from downtify.library import metadata_cache as library_metadata_cache
+from downtify.library.metadata_cache import META_VERSION, LibraryMetadataCache
 
 
 def _entry(stored: str, full: Path, **overrides) -> dict:

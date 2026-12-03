@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.download_sources import DownloadSources
-from downtify.library_catalog import LibraryContext, PlaylistCatalog
-from downtify.library_delete import (
+from downtify.downloads.download_sources import DownloadSources
+from downtify.library.catalog import LibraryContext, PlaylistCatalog
+from downtify.library.delete import (
     TagMismatchDeleteContext,
     delete_if_spotify_tag_mismatch,
     delete_library_file,
     delete_playlist_from_library,
 )
-from downtify.monitor import PlaylistMonitorDB
-from downtify.track_index import TrackIndex
+from downtify.library.track_index import TrackIndex
+from downtify.monitor.core import PlaylistMonitorDB
 
 
 class _DeleteState:

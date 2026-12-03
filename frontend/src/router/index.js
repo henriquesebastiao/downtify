@@ -25,7 +25,7 @@ const routes = [
     component: () => import('/src/views/TopSongsView.vue'),
   },
   {
-    path: '/queue/:tab(active|queued|done|failed|all)?',
+    path: '/queue/:tab(active|queued|done|failed|missing|all)?',
     name: 'Queue',
     // Switching tabs keeps the page (and the mounted queue list).
     meta: { viewKey: 'queue' },
@@ -107,6 +107,12 @@ const routes = [
     path: '/discover/finder/browse',
     name: 'FinderBrowse',
     component: () => import('/src/views/FinderBrowseView.vue'),
+  },
+  {
+    // The signed-in account's own listening and download stats.
+    path: '/stats',
+    name: 'Stats',
+    component: () => import('/src/views/StatsView.vue'),
   },
   {
     path: '/podcasts',

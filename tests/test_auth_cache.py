@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from downtify.auth import AuthStore
-from downtify.users import ROLE_ADMIN, ROLE_USER
+from downtify.auth.core import AuthStore
+from downtify.auth.users import ROLE_ADMIN, ROLE_USER
 
 
 def _store(tmp_path: Path) -> AuthStore:

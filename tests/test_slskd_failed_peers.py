@@ -1,5 +1,5 @@
 """slskd candidates that failed: remembered, skipped, and cancelled in
-slskd when Downtify gives up on them (downtify/slskd_provider.py)."""
+slskd when Downtify gives up on them (downtify/sources/slskd.py)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from typing import Any
 
 import httpx
 
-from downtify import slskd_provider
-from downtify.slskd_provider import (
+from downtify.sources import slskd as slskd_provider
+from downtify.sources.slskd import (
     BAD_FILE_SECONDS,
     BUSY_PEER_SECONDS,
     SLOW_FILE_SECONDS,
@@ -114,6 +114,7 @@ def _fake_client(transfers: dict[str, dict[str, Any]], cancelled: list):
         base_url = 'https://slskd.example'
         configured = staticmethod(lambda: True)
         can_connect = staticmethod(lambda: True)
+        server_state = staticmethod(lambda: None)
         start_search = staticmethod(lambda query: 'search-1')
         wait_search_complete = staticmethod(lambda *a, **k: True)
         delete_search = staticmethod(lambda search_id: None)

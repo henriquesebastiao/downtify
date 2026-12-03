@@ -1,4 +1,4 @@
-"""Backup and restore (downtify/backup.py, downtify/backup_routes.py)."""
+"""Backup and restore (downtify/core/backup.py, downtify/web/routes/backups.py)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,24 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, backup, backup_routes
-from downtify.monitor import KIND_ARTIST, PlaylistMonitorDB
-from downtify.track_index import TrackIndex
+from downtify.core import backup
+from downtify.library.track_index import TrackIndex
+from downtify.monitor.core import KIND_ARTIST, PlaylistMonitorDB
+from downtify.services import access, ownership, quota
+from downtify.services import activity as activity_service
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.services import usage as usage_service
+from downtify.web.routes import artists as artists_routes
+from downtify.web.routes import backups as backup_routes
+from downtify.web.routes import downloads as downloads_routes
+from downtify.web.routes import library as library_routes
+from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import likes as likes_routes
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import playlists as playlists_routes
 
 T0 = datetime(2026, 11, 1, 3, 0, 0, tzinfo=timezone.utc)
 SONG = {
@@ -187,18 +202,28 @@ def install(tmp_path, monkeypatch):
     db.update_playlist(watch.id, deezer_id='123', enabled=False)
     index = TrackIndex(tmp_path / 'data' / 'library.db')
     index.register('4uLU6hMCjMI75M1A2tKUQC', SONG['file'])
-    monkeypatch.setattr(api.state, 'settings_path', settings_path)
-    monkeypatch.setattr(api.state, 'monitor_db', db)
-    monkeypatch.setattr(api.state, 'track_index', index)
-    monkeypatch.setattr(api.state, 'file_providers', None)
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'settings_path', settings_path)
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'track_index', index)
+    monkeypatch.setattr(app_state.state, 'file_providers', None)
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'settings',
-        {**api.DEFAULT_SETTINGS, 'backup_interval_hours': 24},
+        {**app_settings.DEFAULT_SETTINGS, 'backup_interval_hours': 24},
     )
-    monkeypatch.setattr(api, 'listing_for_request', lambda ctx: [SONG])
-    monkeypatch.setattr(api, 'library_context', lambda: None)
+    for module in (
+        access,
+        batch_jobs,
+        quota,
+        usage_service,
+        library_routes,
+        monitor_routes,
+        playlists_routes,
+        backup_routes,
+    ):
+        monkeypatch.setattr(module, 'listing_for_request', lambda ctx: [SONG])
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
     return db
 
 
@@ -232,7 +257,7 @@ def test_a_fresh_install_gets_the_watches_back(install, tmp_path):
         backup_routes.folder() / backup.backup_names(backup_routes.folder())[0]
     )
     fresh = PlaylistMonitorDB(tmp_path / 'fresh.db')
-    api.state.monitor_db = fresh
+    app_state.state.monitor_db = fresh
 
     assert backup_routes._restore_watches(data['watches']) == (1, 0)
     assert backup_routes._restore_watches(data['watches']) == (0, 1)
@@ -255,9 +280,22 @@ def test_restore_queues_only_the_missing_songs(install, monkeypatch):
     async def log(*args, **kwargs):
         pass
 
-    monkeypatch.setattr(api, '_submit_playlist_batch', submit)
-    monkeypatch.setattr(api, 'log_activity', log)
-    monkeypatch.setattr(api, 'resolve_library_file', lambda f, ctx: None)
+    monkeypatch.setattr(batch_jobs, 'submit_playlist_batch', submit)
+    monkeypatch.setattr(activity_service, 'log_activity', log)
+    for module in (
+        batch_jobs,
+        download_service,
+        ownership,
+        artists_routes,
+        downloads_routes,
+        library_tools_routes,
+        likes_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'resolve_library_file', lambda f, ctx: None
+        )
     data = _data(songs=[SONG, {**SONG, 'file': 'b.mp3', 'title': 'B'}])
 
     result = asyncio.run(
@@ -274,7 +312,7 @@ def test_restore_queues_only_the_missing_songs(install, monkeypatch):
 def test_the_schedule_makes_a_backup_when_due(install):
     assert asyncio.run(backup_routes.maybe_back_up()) is True
     assert asyncio.run(backup_routes.maybe_back_up()) is False
-    api.state.settings['backup_interval_hours'] = 0
+    app_state.state.settings['backup_interval_hours'] = 0
     assert asyncio.run(backup_routes.maybe_back_up()) is False
 
 

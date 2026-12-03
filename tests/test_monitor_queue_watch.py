@@ -5,8 +5,8 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from downtify import monitor
-from downtify.monitor import MonitoredPlaylist, queue_watch, with_watch
+from downtify.monitor import core as monitor
+from downtify.monitor.core import MonitoredPlaylist, queue_watch, with_watch
 
 
 def _watch(kind=monitor.KIND_PLAYLIST, name='2010s Mix'):

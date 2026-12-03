@@ -4,13 +4,13 @@ from threading import Barrier
 
 import pytest
 
-from downtify.library_catalog import LibraryContext
-from downtify.manual_playlists import (
+from downtify.library.catalog import LibraryContext
+from downtify.playlists.catalog import ManualPlaylistOwners
+from downtify.playlists.manual import (
     ManualPlaylistError,
     create_manual_playlist,
 )
-from downtify.playlist_catalog import ManualPlaylistOwners
-from downtify.playlist_shares import PUBLIC, PlaylistShares
+from downtify.playlists.shares import PUBLIC, PlaylistShares
 
 
 def test_same_name_creators_serialize_file_and_owner_claim(

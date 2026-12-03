@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from downtify.db.config import Dialect
-from downtify.track_owners import TrackOwners
+from downtify.core.db.config import Dialect
+from downtify.library.track_owners import TrackOwners
 from tests.db.helpers import query
 
 

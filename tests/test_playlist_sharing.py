@@ -3,7 +3,7 @@
 A playlist is private to its owner (and admins) until the owner shares it
 with named users or makes it public; viewers play, follow and copy. Named
 users of a Library playlist can be made editors: they add and remove its
-songs, nothing more. See ``downtify/playlist_shares.py``.
+songs, nothing more. See ``downtify/playlists/shares.py``.
 """
 
 from __future__ import annotations
@@ -18,25 +18,29 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, mobile_routes
-from downtify.auth import USER, Principal, classify
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.m3u import MANUAL_M3U_MARKER, is_manual_m3u
-from downtify.manual_playlists import (
+from downtify.auth.core import USER, Principal, classify
+from downtify.auth.users import UserStore
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.playlists.m3u import MANUAL_M3U_MARKER, is_manual_m3u
+from downtify.playlists.manual import (
     ManualPlaylistError,
     copy_playlist,
     detach_imported_playlist,
 )
-from downtify.monitor import PlaylistMonitorDB
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
-from downtify.playlist_shares import (
+from downtify.playlists.shares import (
     PRIVATE,
     PUBLIC,
     SHARED,
     PlaylistShares,
 )
-from downtify.users import UserStore
+from downtify.services import access
+from downtify.services import batches as batch_jobs
+from downtify.services import state as app_state
+from downtify.web.routes import mobile as mobile_routes
+from downtify.web.routes import playlists as playlists_routes
 
 ADMIN_ID = 1
 ANA = 2
@@ -125,14 +129,18 @@ def world(tmp_path, monkeypatch):
     root.mkdir()
     ctx = LibraryContext(download_dir=root)
     found = [_row('Road'), _row('Mix', True), _row('Chill', True)]
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
-    monkeypatch.setattr(api, 'list_library_playlists', lambda *a, **k: found)
-    monkeypatch.setattr(api.state, 'auth', SimpleNamespace(users=users))
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'manual_playlist_owners', manual)
-    monkeypatch.setattr(api.state, 'playlist_shares', shares)
-    monkeypatch.setattr(api.state, 'likes', None)
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', True)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
+    monkeypatch.setattr(
+        access, 'list_library_playlists', lambda *a, **k: found
+    )
+    monkeypatch.setattr(app_state.state, 'auth', SimpleNamespace(users=users))
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'manual_playlist_owners', manual)
+    monkeypatch.setattr(app_state.state, 'playlist_shares', shares)
+    monkeypatch.setattr(app_state.state, 'likes', None)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', True
+    )
     invalidate_library_paths_cache()
     yield SimpleNamespace(
         ctx=ctx,
@@ -146,17 +154,19 @@ def world(tmp_path, monkeypatch):
 
 
 def _names(request: Request) -> list[str]:
-    return [p['name'] for p in api.playlists_for_request(request)]
+    return [p['name'] for p in access.playlists_for_request(request)]
 
 
 def _share(request: Request) -> dict[str, Any]:
-    return asyncio.run(api.set_playlist_visibility_endpoint(request))
+    return asyncio.run(
+        playlists_routes.set_playlist_visibility_endpoint(request)
+    )
 
 
 def test_imported_playlist_display_name_preserves_identity_and_sharing(world):
     world.shares.set_visibility('Road', SHARED, [BO])
     result = asyncio.run(
-        api.rename_library_playlist_endpoint(
+        playlists_routes.rename_library_playlist_endpoint(
             _request(ANA, body={'name': 'Road', 'new_name': 'My road trip'})
         )
     )
@@ -166,29 +176,29 @@ def test_imported_playlist_display_name_preserves_identity_and_sharing(world):
     assert world.shares.visibility('Road') == SHARED
     shared = next(
         row
-        for row in api.playlists_for_request(_request(BO))
+        for row in access.playlists_for_request(_request(BO))
         if row['name'] == 'Road'
     )
     assert shared['display_name'] == 'My road trip'
-    assert api.playlist_display_identity({'name': 'Road'}) == 'source:sp1'
+    assert access.playlist_display_identity({'name': 'Road'}) == 'source:sp1'
 
 
 def test_imported_display_name_reset_and_owner_only(world):
     world.shares.set_visibility('Road', PUBLIC)
     with pytest.raises(HTTPException) as error:
         asyncio.run(
-            api.rename_library_playlist_endpoint(
+            playlists_routes.rename_library_playlist_endpoint(
                 _request(BO, body={'name': 'Road', 'new_name': 'No'})
             )
         )
     assert error.value.status_code == 403
     asyncio.run(
-        api.rename_library_playlist_endpoint(
+        playlists_routes.rename_library_playlist_endpoint(
             _request(ANA, body={'name': 'Road', 'new_name': 'Alias'})
         )
     )
     result = asyncio.run(
-        api.rename_library_playlist_endpoint(
+        playlists_routes.rename_library_playlist_endpoint(
             _request(ANA, body={'name': 'Road', 'reset_display_name': True})
         )
     )
@@ -204,22 +214,26 @@ def test_manual_playlist_cover_changes_are_owner_or_admin_only(
     def save(ctx, name, data, content_type):
         saved.append((name, data, content_type))
 
-    monkeypatch.setattr(api, 'save_manual_playlist_cover', save)
+    monkeypatch.setattr(playlists_routes, 'save_manual_playlist_cover', save)
     owner = _image_request(ANA, 'user', b'jpeg')
     assert asyncio.run(
-        api.upload_library_playlist_cover_endpoint(owner, name='Mix')
+        playlists_routes.upload_library_playlist_cover_endpoint(
+            owner, name='Mix'
+        )
     ) == {'ok': True}
     assert saved == [('Mix', b'jpeg', 'image/jpeg')]
 
     admin = _image_request(ADMIN_ID, 'admin', b'jpeg')
     assert asyncio.run(
-        api.upload_library_playlist_cover_endpoint(admin, name='Chill')
+        playlists_routes.upload_library_playlist_cover_endpoint(
+            admin, name='Chill'
+        )
     ) == {'ok': True}
     assert saved[-1][0] == 'Chill'
 
     with pytest.raises(HTTPException) as error:
         asyncio.run(
-            api.upload_library_playlist_cover_endpoint(
+            playlists_routes.upload_library_playlist_cover_endpoint(
                 _image_request(BO, 'user', b'jpeg'), name='Mix'
             )
         )
@@ -229,7 +243,7 @@ def test_manual_playlist_cover_changes_are_owner_or_admin_only(
 def test_manual_playlist_cover_upload_enforces_size_limit(world):
     with pytest.raises(HTTPException) as error:
         asyncio.run(
-            api.upload_library_playlist_cover_endpoint(
+            playlists_routes.upload_library_playlist_cover_endpoint(
                 _image_request(ANA, 'user', b'x' * (10 * 1024 * 1024 + 1)),
                 name='Mix',
             )
@@ -241,17 +255,21 @@ def test_favorites_are_personal_persistent_and_do_not_grant_access(world):
     payload = {'name': 'Mix', 'favorite': True}
     with pytest.raises(HTTPException) as error:
         asyncio.run(
-            api.set_playlist_favorite_endpoint(_request(BO, body=payload))
+            playlists_routes.set_playlist_favorite_endpoint(
+                _request(BO, body=payload)
+            )
         )
     assert error.value.status_code == 404
     asyncio.run(
-        api.set_playlist_favorite_endpoint(_request(ANA, body=payload))
+        playlists_routes.set_playlist_favorite_endpoint(
+            _request(ANA, body=payload)
+        )
     )
-    rows = api.playlists_for_request(_request(ANA))
+    rows = access.playlists_for_request(_request(ANA))
     assert rows[0]['name'] == 'Mix'
     assert rows[0]['favorite'] is True
     assert not any(
-        p.get('favorite') for p in api.playlists_for_request(_request(BO))
+        p.get('favorite') for p in access.playlists_for_request(_request(BO))
     )
     reopened = PlaylistShares(Path(world.shares._path))
     assert reopened.favorites(ANA) == frozenset({'mix'})
@@ -270,7 +288,7 @@ def test_favorites_follow_rename_and_are_cleaned_on_delete(world):
 
 def test_imported_favorite_keeps_the_source_identity(world):
     asyncio.run(
-        api.set_playlist_favorite_endpoint(
+        playlists_routes.set_playlist_favorite_endpoint(
             _request(ANA, body={'name': 'Road', 'favorite': True})
         )
     )
@@ -280,16 +298,16 @@ def test_imported_favorite_keeps_the_source_identity(world):
     world.found[0] = _row('New source title')
     renamed = next(
         p
-        for p in api.playlists_for_request(_request(ANA))
+        for p in access.playlists_for_request(_request(ANA))
         if p['name'] == 'New source title'
     )
     assert renamed['favorite']
     world.catalog.ensure_playlist(
         'Different source', spotify_id='SP1', user_id=ANA
     )
-    assert api.playlist_favorite_identity({
+    assert access.playlist_favorite_identity({
         'name': 'Different source'
-    }) != api.playlist_favorite_identity({'name': 'New source title'})
+    }) != access.playlist_favorite_identity({'name': 'New source title'})
 
 
 def test_revoked_playlist_favorite_is_not_disclosed(world):
@@ -297,13 +315,13 @@ def test_revoked_playlist_favorite_is_not_disclosed(world):
     world.shares.set_favorite(BO, 'Mix', True)
     assert next(
         p
-        for p in api.playlists_for_request(_request(BO))
+        for p in access.playlists_for_request(_request(BO))
         if p['name'] == 'Mix'
     )['favorite']
     world.shares.set_visibility('Mix', PRIVATE)
     assert 'Mix' not in _names(_request(BO))
     result = asyncio.run(
-        api.set_playlist_favorite_endpoint(
+        playlists_routes.set_playlist_favorite_endpoint(
             _request(BO, body={'name': 'Mix', 'favorite': False})
         )
     )
@@ -312,13 +330,13 @@ def test_revoked_playlist_favorite_is_not_disclosed(world):
 
 def test_source_cover_cannot_edit_someone_elses_playlist(world, monkeypatch):
     monkeypatch.setattr(
-        api,
-        '_download_playlist_cover_for_batch',
+        batch_jobs,
+        'download_playlist_cover_for_batch',
         lambda *a: pytest.fail('network'),
     )
     with pytest.raises(HTTPException) as caught:
         asyncio.run(
-            api.edit_library_playlist_tracks_endpoint(
+            playlists_routes.edit_library_playlist_tracks_endpoint(
                 _request(
                     BO,
                     body={
@@ -403,7 +421,7 @@ def test_nothing_is_visible_to_others_by_default(world):
 
 def test_own_rows_say_who_owns_them_and_who_they_are_shared_with(world):
     world.shares.set_visibility('Mix', SHARED, [BO, CY])
-    rows = {p['name']: p for p in api.playlists_for_request(_request(ANA))}
+    rows = {p['name']: p for p in access.playlists_for_request(_request(ANA))}
 
     assert rows['Mix']['owner'] == 'ana'
     assert rows['Mix']['mine'] is True
@@ -414,7 +432,7 @@ def test_own_rows_say_who_owns_them_and_who_they_are_shared_with(world):
 
 def test_a_playlist_shared_by_name_shows_for_that_user_as_new(world):
     world.shares.set_visibility('Mix', SHARED, [BO])
-    rows = {p['name']: p for p in api.playlists_for_request(_request(BO))}
+    rows = {p['name']: p for p in access.playlists_for_request(_request(BO))}
 
     shared = rows['Mix']
     assert shared['mine'] is False
@@ -425,7 +443,7 @@ def test_a_playlist_shared_by_name_shows_for_that_user_as_new(world):
     assert 'Mix' not in _names(_request(CY))
 
     world.shares.mark_seen('Mix', BO)
-    again = {p['name']: p for p in api.playlists_for_request(_request(BO))}
+    again = {p['name']: p for p in access.playlists_for_request(_request(BO))}
     assert again['Mix']['new'] is False
 
 
@@ -442,7 +460,7 @@ def test_a_followed_public_playlist_stays_when_public_ones_are_off(world):
     world.shares.follow(CY, 'Mix')
     world.users.set_preferences(CY, {'show_public_playlists': False})
 
-    rows = api.playlists_for_request(_request(CY))
+    rows = access.playlists_for_request(_request(CY))
     assert [p['name'] for p in rows] == ['Mix']
     assert rows[0]['followed'] is True
 
@@ -466,18 +484,20 @@ def test_removing_a_user_from_the_list_removes_it_for_them(world):
 
 def test_the_admin_switch_turns_every_share_off(world, monkeypatch):
     world.shares.set_visibility('Mix', PUBLIC)
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', False)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', False
+    )
 
     assert _names(_request(CY)) == []
-    rows = {p['name']: p for p in api.playlists_for_request(_request(ANA))}
+    rows = {p['name']: p for p in access.playlists_for_request(_request(ANA))}
     assert rows['Mix']['visibility'] == PRIVATE
 
 
 def test_a_playlist_nobody_owns_is_never_shared(world):
     world.shares.set_visibility('Orphan', PUBLIC)
-    api.state.playlist_catalog.ensure_playlist('Orphan', user_id=0)
+    app_state.state.playlist_catalog.ensure_playlist('Orphan', user_id=0)
     found = [_row('Orphan')]
-    assert api._filter_playlists_for(found, _request(CY)) == []
+    assert access._filter_playlists_for(found, _request(CY)) == []
 
 
 # ── viewing is not editing ───────────────────────────────────────────
@@ -487,37 +507,42 @@ def test_a_viewer_can_open_but_not_change_a_shared_playlist(world):
     world.shares.set_visibility('Mix', PUBLIC)
     request = _request(CY)
 
-    assert api.require_playlist_visible('Mix', request)['name'] == 'Mix'
+    assert access.require_playlist_visible('Mix', request)['name'] == 'Mix'
     with pytest.raises(HTTPException) as err:
-        api.require_playlist_visible('Mix', request, manage=True)
+        access.require_playlist_visible('Mix', request, manage=True)
     assert err.value.status_code == 403
     # The owner and an admin may.
-    assert api.require_playlist_visible('Mix', _request(ANA), manage=True)
-    assert api.require_playlist_visible('Mix', _admin(), manage=True)
+    assert access.require_playlist_visible('Mix', _request(ANA), manage=True)
+    assert access.require_playlist_visible('Mix', _admin(), manage=True)
 
 
 def test_a_private_playlist_reads_as_unknown(world):
     with pytest.raises(HTTPException) as err:
-        api.require_playlist_visible('Mix', _request(CY))
+        access.require_playlist_visible('Mix', _request(CY))
     assert err.value.status_code == 404
 
 
 def test_a_viewer_cannot_edit_rename_or_delete(world):
     world.shares.set_visibility('Mix', PUBLIC)
     for endpoint, body in (
-        (api.edit_library_playlist_tracks_endpoint, {'name': 'Mix'}),
         (
-            api.rename_library_playlist_endpoint,
+            playlists_routes.edit_library_playlist_tracks_endpoint,
+            {'name': 'Mix'},
+        ),
+        (
+            playlists_routes.rename_library_playlist_endpoint,
             {'name': 'Mix', 'new_name': 'Nope'},
         ),
-        (api.detach_library_playlist_endpoint, {'name': 'Road'}),
+        (playlists_routes.detach_library_playlist_endpoint, {'name': 'Road'}),
     ):
         with pytest.raises(HTTPException) as err:
             asyncio.run(endpoint(_request(CY, body=body)))
         assert err.value.status_code in {403, 404}
 
     with pytest.raises(HTTPException) as err:
-        asyncio.run(api._delete_playlist_by_name(_request(CY), 'Mix'))
+        asyncio.run(
+            playlists_routes.delete_playlist_by_name(_request(CY), 'Mix')
+        )
     assert err.value.status_code == 403
 
 
@@ -526,7 +551,7 @@ def test_a_viewer_cannot_edit_rename_or_delete(world):
 
 def _edit(user_id: int, **body: Any) -> dict[str, Any]:
     return asyncio.run(
-        api.edit_library_playlist_tracks_endpoint(
+        playlists_routes.edit_library_playlist_tracks_endpoint(
             _request(user_id, body={'name': 'Mix', **body})
         )
     )
@@ -560,15 +585,15 @@ def test_an_editor_changes_the_songs_but_not_the_playlist(world):
 
     assert _edit(BO, add=['b.mp3'])['files'] == ['a.mp3', 'b.mp3']
     assert _edit(BO, remove=['a.mp3'])['files'] == ['b.mp3']
-    rows = {p['name']: p for p in api.playlists_for_request(_request(BO))}
+    rows = {p['name']: p for p in access.playlists_for_request(_request(BO))}
     assert rows['Mix']['can_edit_tracks'] is True
     assert rows['Mix']['mine'] is False
     assert 'editors' not in rows['Mix']
     # The owner sees who edits; a plain viewer can't edit.
-    own = {p['name']: p for p in api.playlists_for_request(_request(ANA))}
+    own = {p['name']: p for p in access.playlists_for_request(_request(ANA))}
     assert own['Mix']['editors'] == ['bob']
     assert own['Mix']['can_edit_tracks'] is True
-    viewer = {p['name']: p for p in api.playlists_for_request(_request(CY))}
+    viewer = {p['name']: p for p in access.playlists_for_request(_request(CY))}
     assert viewer['Mix']['can_edit_tracks'] is False
     with pytest.raises(HTTPException) as err:
         _edit(CY, add=['c.mp3'])
@@ -576,10 +601,16 @@ def test_an_editor_changes_the_songs_but_not_the_playlist(world):
 
     # Renaming, sharing, deleting and the source artwork stay the owner's.
     for endpoint, body in (
-        (api.rename_library_playlist_endpoint, {'new_name': 'Nope'}),
-        (api.set_playlist_visibility_endpoint, {'visibility': PRIVATE}),
         (
-            api.edit_library_playlist_tracks_endpoint,
+            playlists_routes.rename_library_playlist_endpoint,
+            {'new_name': 'Nope'},
+        ),
+        (
+            playlists_routes.set_playlist_visibility_endpoint,
+            {'visibility': PRIVATE},
+        ),
+        (
+            playlists_routes.edit_library_playlist_tracks_endpoint,
             {'source_playlist_url': 'https://deezer.com/playlist/333'},
         ),
     ):
@@ -587,7 +618,9 @@ def test_an_editor_changes_the_songs_but_not_the_playlist(world):
             asyncio.run(endpoint(_request(BO, body={'name': 'Mix', **body})))
         assert err.value.status_code == 403
     with pytest.raises(HTTPException) as err:
-        asyncio.run(api._delete_playlist_by_name(_request(BO), 'Mix'))
+        asyncio.run(
+            playlists_routes.delete_playlist_by_name(_request(BO), 'Mix')
+        )
     assert err.value.status_code == 403
 
 
@@ -595,7 +628,7 @@ def test_an_editor_cannot_add_a_song_hidden_from_them(world, monkeypatch):
     _mix_with(world.ctx.download_dir, 'a.mp3')
     world.shares.set_visibility('Mix', SHARED, [BO], editors=[BO])
     monkeypatch.setattr(
-        api,
+        access,
         'filter_paths_for_request',
         lambda paths, request: [p for p in paths if p != 'c.mp3'],
     )
@@ -609,7 +642,7 @@ def test_an_editor_cannot_add_a_song_hidden_from_them(world, monkeypatch):
 
 def _order(user_id: int, files: list[str]) -> dict[str, Any]:
     return asyncio.run(
-        api.reorder_library_playlist_endpoint(
+        playlists_routes.reorder_library_playlist_endpoint(
             _request(user_id, body={'name': 'Mix', 'files': files})
         )
     )
@@ -657,7 +690,7 @@ def test_an_editor_reorders_and_a_viewer_cannot(world):
     assert err.value.status_code == 409
     with pytest.raises(HTTPException) as err:
         asyncio.run(
-            api.reorder_library_playlist_endpoint(
+            playlists_routes.reorder_library_playlist_endpoint(
                 _request(ANA, body={'name': 'Mix'})
             )
         )
@@ -671,11 +704,13 @@ def test_editing_ends_with_the_share(world):
     # Leaving editors out keeps those still on the list.
     world.shares.set_visibility('Mix', SHARED, [BO])
     assert world.shares.editors() == {'mix': [BO]}
-    assert api.require_playlist_visible('Mix', _request(BO))['can_edit_tracks']
+    assert access.require_playlist_visible('Mix', _request(BO))[
+        'can_edit_tracks'
+    ]
 
     world.shares.set_visibility('Mix', PUBLIC)
     assert world.shares.editors() == {}
-    assert not api.require_playlist_visible('Mix', _request(BO))[
+    assert not access.require_playlist_visible('Mix', _request(BO))[
         'can_edit_tracks'
     ]
 
@@ -692,7 +727,9 @@ def test_editors_follow_a_rename_and_go_with_the_account(world):
 
 def test_the_admin_switch_stops_editors_too(world, monkeypatch):
     world.shares.set_visibility('Mix', SHARED, [BO], editors=[BO])
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', False)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', False
+    )
 
     assert 'Mix' not in _names(_request(BO))
     with pytest.raises(HTTPException) as err:
@@ -815,7 +852,9 @@ def test_a_viewer_cannot_reshare_what_is_shared_with_them(world):
 
 def test_sharing_can_be_switched_off_but_still_withdrawn(world, monkeypatch):
     world.shares.set_visibility('Mix', PUBLIC)
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', False)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', False
+    )
 
     with pytest.raises(HTTPException) as err:
         _share(_request(ANA, body={'name': 'Road', 'visibility': 'public'}))
@@ -872,7 +911,9 @@ def test_the_share_picker_lists_everyone_else_by_name(world, monkeypatch):
     result = asyncio.run(mobile_routes.usernames(_request(ANA)))
     assert result == {'enabled': True, 'usernames': ['admin', 'bob', 'cyd']}
 
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', False)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', False
+    )
     result = asyncio.run(mobile_routes.usernames(_request(ANA)))
     assert result == {'enabled': False, 'usernames': []}
 
@@ -882,7 +923,7 @@ def test_the_apps_playlist_rows_carry_owner_and_following(world, monkeypatch):
     world.shares.follow(CY, 'Mix')
     monkeypatch.setattr(mobile_routes, '_refresh', lambda: 0)
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'library_sync',
         SimpleNamespace(ids_for_paths=lambda paths: {'a.mp3': 'id-a'}),
     )
@@ -934,7 +975,9 @@ def test_a_viewer_saves_a_private_copy_they_own(world):
     world.shares.set_visibility('Mix', PUBLIC)
 
     result = asyncio.run(
-        api.copy_library_playlist_endpoint(_request(CY, body={'name': 'Mix'}))
+        playlists_routes.copy_library_playlist_endpoint(
+            _request(CY, body={'name': 'Mix'})
+        )
     )
 
     assert result['name'] == 'Mix (copy)'
@@ -942,7 +985,9 @@ def test_a_viewer_saves_a_private_copy_they_own(world):
     assert world.shares.visibility('Mix (copy)') == PRIVATE
     # A second copy gets the next free name.
     again = asyncio.run(
-        api.copy_library_playlist_endpoint(_request(CY, body={'name': 'Mix'}))
+        playlists_routes.copy_library_playlist_endpoint(
+            _request(CY, body={'name': 'Mix'})
+        )
     )
     assert again['name'] == 'Mix (copy) 2'
 
@@ -1000,12 +1045,12 @@ def test_detach_endpoint_unlinks_the_source_and_the_watch(world, monkeypatch):
         'https://open.spotify.com/playlist/sp9',
         user_id=ANA,
     )
-    monkeypatch.setattr(api.state, 'monitor_db', monitor)
-    monkeypatch.setattr(api.state, 'playlist_batch_store', None)
-    monkeypatch.setattr(api.state, 'playlist_spotify_cache', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', monitor)
+    monkeypatch.setattr(app_state.state, 'playlist_batch_store', None)
+    monkeypatch.setattr(app_state.state, 'playlist_spotify_cache', None)
 
     result = asyncio.run(
-        api.detach_library_playlist_endpoint(
+        playlists_routes.detach_library_playlist_endpoint(
             _request(ANA, body={'name': 'Road'})
         )
     )
@@ -1017,7 +1062,7 @@ def test_detach_endpoint_unlinks_the_source_and_the_watch(world, monkeypatch):
     assert monitor.get_playlist(other.id) is not None
     # Now an ordinary Library playlist: owned, shareable, and editable.
     world.found[0]['manual'] = True
-    rows = {p['name']: p for p in api.playlists_for_request(_request(ANA))}
+    rows = {p['name']: p for p in access.playlists_for_request(_request(ANA))}
     assert rows['Road']['manual'] is True
     assert rows['Road']['mine'] is True
 
@@ -1025,7 +1070,7 @@ def test_detach_endpoint_unlinks_the_source_and_the_watch(world, monkeypatch):
 def test_detaching_a_library_playlist_is_a_conflict(world):
     with pytest.raises(HTTPException) as err:
         asyncio.run(
-            api.detach_library_playlist_endpoint(
+            playlists_routes.detach_library_playlist_endpoint(
                 _request(ANA, body={'name': 'Mix'})
             )
         )

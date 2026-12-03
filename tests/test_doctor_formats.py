@@ -14,7 +14,13 @@ import pytest
 from fastapi import HTTPException
 from mutagen.mp3 import MP3
 
-from downtify import doctor_routes, format_convert, m3u
+from downtify.playlists import m3u
+from downtify.services import playlist_sync
+from downtify.services import state as app_state
+from downtify.services import usage as usage_service
+from downtify.upgrade import format_convert
+from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import playlists as playlists_routes
 from tests.test_duplicate_merge import ONE_DANCE, lib  # noqa: F401  # fixture
 from tests.test_format_convert import _flac
 
@@ -31,7 +37,7 @@ def doctor(monkeypatch, lib):  # noqa: F811  # the fixture above
     async def nothing(*_args, **_kwargs):
         return None
 
-    state = doctor_routes.api.state
+    state = app_state.state
     monkeypatch.setattr(doctor_routes, '_ctx', lambda: lib.ctx)
     monkeypatch.setattr(doctor_routes, '_merge_stores', lambda ctx: lib.merge)
     monkeypatch.setattr(doctor_routes, '_publish_library', lambda ctx: None)
@@ -43,10 +49,10 @@ def doctor(monkeypatch, lib):  # noqa: F811  # the fixture above
     monkeypatch.setattr(state, 'navidrome_index', None)
     monkeypatch.setattr(state, 'settings', {'bitrate': '320'})
     monkeypatch.setattr(
-        doctor_routes.api, 'announce_playlists_changed', nothing
+        playlists_routes, 'announce_playlists_changed', nothing
     )
     monkeypatch.setattr(
-        doctor_routes.api, '_schedule_playlist_refresh_after_delete', nothing
+        playlist_sync, 'schedule_playlist_refresh_after_delete', nothing
     )
     monkeypatch.setattr(doctor_routes, '_state', {})
     monkeypatch.setattr(doctor_routes, '_stale', set())
@@ -151,8 +157,8 @@ def test_the_scan_lists_the_chosen_formats(doctor, monkeypatch):
         {'file': 'Drake/Other.mp3', 'size': 7_000_000, 'duration': 174},
     ]
     monkeypatch.setattr(
-        doctor_routes.api,
-        '_usage_library_inputs',
+        usage_service,
+        'usage_library_inputs',
         lambda ctx: {
             'entries': rows,
             'sources': {},

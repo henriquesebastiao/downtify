@@ -6,7 +6,7 @@ import psycopg
 import psycopg.errors
 import pytest
 
-from downtify.db import errors
+from downtify.core.db import errors
 
 
 def test_hierarchy() -> None:

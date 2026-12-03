@@ -1,6 +1,6 @@
 from typing import Any
 
-from downtify.slskd_provider import (
+from downtify.sources.slskd import (
     SlskdClient,
     _collect_matching_files,
     _contains_keyword,
@@ -744,6 +744,10 @@ def test_download_from_slskd_retries_when_tags_mismatch(monkeypatch, tmp_path):
             return True
 
         @staticmethod
+        def server_state() -> None:
+            return None
+
+        @staticmethod
         def start_search(query: str) -> str:
             return 'search-1'
 
@@ -783,26 +787,26 @@ def test_download_from_slskd_retries_when_tags_mismatch(monkeypatch, tmp_path):
         return path == good
 
     monkeypatch.setattr(
-        'downtify.slskd_provider.SlskdClient',
+        'downtify.sources.slskd.SlskdClient',
         lambda settings: FakeClient(),
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._rank_slskd_candidates',
+        'downtify.sources.slskd._rank_slskd_candidates',
         lambda song, responses, settings=None: list(candidates),
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._select_download_candidates',
+        'downtify.sources.slskd._select_download_candidates',
         lambda ranked, settings: ranked,
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._search_roots',
+        'downtify.sources.slskd._search_roots',
         lambda settings, client: [tmp_path],
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._wait_for_slskd_file', fake_wait
+        'downtify.sources.slskd._wait_for_slskd_file', fake_wait
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider.verify_downloaded_file_matches_spotify',
+        'downtify.sources.slskd.verify_downloaded_file_matches_spotify',
         fake_verify,
     )
     settings = {
@@ -855,6 +859,10 @@ def test_download_from_slskd_tries_next_candidate_on_failure(
             return True
 
         @staticmethod
+        def server_state() -> None:
+            return None
+
+        @staticmethod
         def start_search(query: str) -> str:
             return 'search-1'
 
@@ -894,23 +902,23 @@ def test_download_from_slskd_tries_next_candidate_on_failure(
         return None
 
     monkeypatch.setattr(
-        'downtify.slskd_provider.SlskdClient',
+        'downtify.sources.slskd.SlskdClient',
         lambda settings: FakeClient(),
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._rank_slskd_candidates',
+        'downtify.sources.slskd._rank_slskd_candidates',
         lambda song, responses, settings=None: list(candidates),
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._select_download_candidates',
+        'downtify.sources.slskd._select_download_candidates',
         lambda ranked, settings: ranked,
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._search_roots',
+        'downtify.sources.slskd._search_roots',
         lambda settings, client: [tmp_path],
     )
     monkeypatch.setattr(
-        'downtify.slskd_provider._wait_for_slskd_file', fake_wait
+        'downtify.sources.slskd._wait_for_slskd_file', fake_wait
     )
 
     settings = {

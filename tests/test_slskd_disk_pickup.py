@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.slskd_provider import _find_on_disk_for_song
+from downtify.sources.slskd import _find_on_disk_for_song
 
 SONG = {'name': 'Thriller (2003 Edit)', 'artists': ['Michael Jackson']}
 REQUESTED = '@@abcd\\Music\\Michael Jackson\\Number Ones\\05 Thriller.mp3'

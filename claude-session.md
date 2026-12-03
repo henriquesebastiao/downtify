@@ -1,0 +1,1 @@
+claude --dangerously-skip-permissions --resume f5a077e2-80fa-4177-83bb-b982caad9afe

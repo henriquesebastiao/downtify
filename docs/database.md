@@ -121,7 +121,7 @@ To return to SQLite, unset `DATABASE_URL` (comment out the line in Docker Compos
 
 ## Trash worker
 
-The trash worker (`python -m downtify.trash_worker`) reads the same stores as the server:
+The trash worker (`python -m downtify.library.trash_worker`) reads the same stores as the server:
 
 - **SQLite:** `--database` and `--auth-database` are required and point at the SQLite files.
 - **PostgreSQL:** with `DATABASE_URL` set, `--database` and `--auth-database` are optional and ignored. The stores come from the database, and `--data-dir` (default `DATABASE_DIR`, then `/data`) only sets where the database groups are located.

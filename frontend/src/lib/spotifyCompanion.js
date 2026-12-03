@@ -1,4 +1,4 @@
-// The Spotify companion (downtify/spotify_companion.py): helpers for its
+// The Spotify companion (downtify/integrations/spotify_companion.py): helpers for its
 // settings card and the Monitor page's badges.
 import { ref } from 'vue'
 import API from '/src/model/api'

@@ -57,6 +57,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Lejátszási lista figyelő](playlist-monitor.md) | Figyelj Spotify-, Deezer- és YouTube Music-lejátszási listákat és előadókat, és töltsd le az új számokat és kiadványokat az általad választott gyakorisággal |
 | [Lejátszási listák nevei](playlist-names.md) | Nevezd át, hogyan jelenjen meg egy importált vagy szinkronizált lista, a forrása és a szinkronizálása érintése nélkül |
 | [Kedvenc lejátszási listák](playlist-favorites.md) | Rögzítsd a listákat a listáid és a kezdőlap tetejére, a weben és az alkalmazásokban |
+| [Mentett linkek](saved-links.md) | Lejátszási lista vagy album linkjének mentése, hogy később a Könyvtár → Lejátszási listák alól meghallgathasd; semmi sem töltődik le |
 | [Elrejtett számok a listákban](hidden-playlist-songs.md) | Vedd ki a nem kívánt számokat egy letöltött vagy figyelt listából, és tartsd is kint őket; a fájlok a könyvtárban maradnak |
 | [Közösen szerkesztett listák](collaborative-playlists.md) | Engedd meg néhány embernek, akikkel egy könyvtári listát megosztasz, hogy számokat adjanak hozzá és távolítsanak el; az átnevezés, a megosztás és a törlés a tiéd marad |
 | [Sorrend és ismétlődő számok](playlist-order.md) | Rendezd egy könyvtári lista számait tetszőleges sorrendbe, és játssz le benne egy számot többször is |
@@ -71,6 +72,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Beépített lejátszó](player.md) | Játszd le a könyvtárad a böngészőben: időzített dalszövegek, karaoke, szerkeszthető sor, elalvási időzítő, billentyűparancsok és médiabillentyűk |
 | [Hangerő-normalizálás](playback-normalization.md) | Minden dal hasonló hangerővel szól, egy rendszergazda által indított mérések alapján; a hangfájlok sosem változnak |
 | [Kedvelt számok](liked-songs.md) | Szívvel kedvelj egy számot; a kedvelt számokból magától megjelenik egy lejátszási lista |
+| [Statisztika](stats.md) | A legtöbbet hallgatott előadóid, albumaid, dalaid és műfajaid, a hallgatási időd és amit letöltöttél – hetente, havonta vagy évente |
 | [Podcastok](podcasts.md) | Iratkozz fel egy műsorra RSS-csatornával, Spotify-hivatkozással vagy névvel; az új epizódok maguktól letöltődnek és címkézést kapnak |
 | [Mobilalkalmazások](mobile-apps.md) | Jelentkezz be az Android- és iOS-alkalmazásokból, vagy párosítsd őket QR-kóddal, és streameld nekik a könyvtárat (eredeti vagy átkódolt) |
 | [Telepítés alkalmazásként](pwa.md) | Tedd ki a Downtifyt a telefon kezdőképernyőjére, ahol teljes képernyőn nyílik meg, mint egy natív alkalmazás |

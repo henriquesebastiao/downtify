@@ -211,6 +211,18 @@ Klicke auf den Namen einer Beobachtung oder ihre Schaltfläche **Bearbeiten**. D
 
 Das ist praktisch für „lebende“ Playlists, die ersetzt werden: Öffne die Beobachtung, um zu prüfen, welcher Playlist sie wirklich folgt, und füge die neue ein, falls sie sich geändert hat.
 
+## Beobachtungen, die nicht gelesen werden können
+
+Jede Prüfung beginnt damit, die Titel der Playlist (oder die Veröffentlichungen des Künstlers) zu lesen. Scheitert das — die Playlist wurde gelöscht oder privat gestellt, der Dienst hat sich geändert oder nicht geantwortet —, bekommt die Beobachtung keine neuen Titel, und das stand bisher nur im Log.
+
+Jetzt, nach drei gescheiterten Prüfungen in Folge:
+
+- zeigt die Beobachtung auf der Monitor-Seite ein rotes Abzeichen **Nicht lesbar** (mit der Maus darüber siehst du Grund, seit wann und den Fehler), und ihre Seite sagt, warum;
+- listet der Filter **Nicht lesbar** neben **Alle** nur diese Beobachtungen;
+- meldet die [Benachrichtigung](notifications.md) zu **Beobachtungen** es einmal.
+
+Der Grund ist eine bestmögliche Vermutung aus dem Fehler: _nicht gefunden — gelöscht oder privat gestellt?_, _der Dienst hat nicht geantwortet_ oder _Spotify hat seinen Player geändert_. Die erste Prüfung, die sie wieder lesen kann, entfernt das Abzeichen, mit einer Nachricht „geht wieder“, falls die Warnung verschickt wurde. Die Zähler liegen in `<data>/watch_reads.json` und überstehen so einen Neustart; wird eine Beobachtung gelöscht, wird ihr Zähler vergessen.
+
 ## Sortierung
 
 Das Steuerelement **Sortieren nach** über der Liste ordnet den aktuellen Tab nach:
@@ -248,6 +260,19 @@ Die M3U der Playlist wird **nach jedem fertigen Titel** neu geschrieben, wächst
 Manuelle Playlist-/Album-Downloads und CSV-Importe verhalten sich genauso. Siehe [M3U-Export](m3u-export.md#when-it-is-written) für Details.
 
 Ist [Playlist-Cover speichern](playlist-cover-art.md) an, wird das Cover einmal pro Durchlauf geholt, der Titel herunterzuladen hat — vor dem ersten davon, damit der Ordner wie die Playlist aussieht, während er sich füllt. Ein Durchlauf, der nichts Neues findet, holt es nicht erneut.
+
+## Wenn eine Playlist bei ihrem Dienst umbenannt wird
+
+Benenne eine beobachtete Playlist bei Spotify, YouTube Music oder Deezer um, und die nächste Prüfung benennt sie auch in Downtify um. Der Name kommt mit den Titeln, das kostet also keine zusätzliche Anfrage.
+
+- Die Beobachtung, die Playlist in der Bibliothek und ihre M3U bekommen den neuen Namen. Das Cover wandert mit der M3U, und ausgeblendete Titel, Freigaben und Favoriten bleiben erhalten.
+- **Audiodateien bleiben, wo sie sind.** Bereits heruntergeladene Titel bleiben im Ordner des alten Namens, und die neue M3U verweist dort auf sie, sodass nichts erneut heruntergeladen wird. Neue Titel landen im Ordner des neuen Namens.
+- **Navidrome zieht mit.** Downtifys eigene Navidrome-Playlist behält ihre ID und bekommt den neuen Namen, sodass Player, die sie angeheftet haben, sie weiterhin haben. Ist der M3U-Import aktiv, wird Navidromes Import der alten M3U entfernt und die umbenannte M3U beim folgenden Scan importiert.
+
+Der alte Name bleibt in zwei Fällen, und das Log sagt, warum:
+
+- Du hast der Playlist mit **Umbenennen** in der Bibliothek einen eigenen Namen gegeben. Dieser Name gehört dir, und der neue Name der Quelle überschreibt ihn nicht.
+- Eine andere Playlist hat den neuen Namen bereits. Die beiden werden nie zusammengeführt.
 
 ## Was mit Songs passiert, die eine Playlist verlassen
 

@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from downtify import apple_music
-from downtify.apple_music import (
+from downtify.metadata import apple_music
+from downtify.metadata.apple_music import (
     fetch_artist_full,
     resolve_artist_id,
     resolve_artist_slug_id,
@@ -43,7 +43,8 @@ def test_resolve_artist_id_matches_case_insensitively():
         ]
     }
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_id('Evanescence') == '42102393'
 
@@ -51,20 +52,22 @@ def test_resolve_artist_id_matches_case_insensitively():
 def test_resolve_artist_id_no_exact_match_returns_none():
     payload = {'results': [{'artistId': 111, 'artistName': 'Someone Else'}]}
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_id('Evanescence') is None
 
 
 def test_resolve_artist_id_empty_name_returns_none_without_request():
-    with patch('downtify.apple_music.httpx.get') as mock_get:
+    with patch('downtify.metadata.apple_music.httpx.get') as mock_get:
         assert resolve_artist_id('   ') is None
     mock_get.assert_not_called()
 
 
 def test_resolve_artist_id_request_failure_returns_none():
     with patch(
-        'downtify.apple_music.httpx.get', side_effect=Exception('boom')
+        'downtify.metadata.apple_music.httpx.get',
+        side_effect=Exception('boom'),
     ):
         assert resolve_artist_id('Evanescence') is None
 
@@ -85,7 +88,8 @@ def test_resolve_artist_slug_id_extracts_slug_from_artist_link():
         ]
     }
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_slug_id('Paramore') == 'paramore/75950796'
 
@@ -93,7 +97,8 @@ def test_resolve_artist_slug_id_extracts_slug_from_artist_link():
 def test_resolve_artist_slug_id_no_exact_match_returns_none():
     payload = {'results': [{'artistName': 'Someone Else'}]}
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_slug_id('Paramore') is None
 
@@ -111,7 +116,8 @@ def test_resolve_artist_slug_id_rejects_non_music_link():
         ]
     }
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_slug_id('Paramore') is None
 
@@ -119,13 +125,14 @@ def test_resolve_artist_slug_id_rejects_non_music_link():
 def test_resolve_artist_slug_id_missing_link_returns_none():
     payload = {'results': [{'artistName': 'Paramore'}]}
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_slug_id('Paramore') is None
 
 
 def test_resolve_artist_slug_id_empty_name_returns_none_without_request():
-    with patch('downtify.apple_music.httpx.get') as mock_get:
+    with patch('downtify.metadata.apple_music.httpx.get') as mock_get:
         assert resolve_artist_slug_id('   ') is None
     mock_get.assert_not_called()
 
@@ -140,7 +147,7 @@ def test_scrape_web_token_extracts_token_from_bundle():
     browse_html = '<script src="/assets/index~abc123.js"></script>'
     bundle_js = f'const t="{_FAKE_TOKEN}";'
     with patch(
-        'downtify.apple_music.httpx.get',
+        'downtify.metadata.apple_music.httpx.get',
         side_effect=[
             _mock_response(text=browse_html),
             _mock_response(text=bundle_js),
@@ -151,7 +158,7 @@ def test_scrape_web_token_extracts_token_from_bundle():
 
 def test_scrape_web_token_missing_bundle_link_raises():
     with patch(
-        'downtify.apple_music.httpx.get',
+        'downtify.metadata.apple_music.httpx.get',
         return_value=_mock_response(text='<html></html>'),
     ):
         with pytest.raises(ValueError, match='bundle'):
@@ -161,7 +168,7 @@ def test_scrape_web_token_missing_bundle_link_raises():
 def test_scrape_web_token_missing_token_in_bundle_raises():
     browse_html = '<script src="/assets/index~abc123.js"></script>'
     with patch(
-        'downtify.apple_music.httpx.get',
+        'downtify.metadata.apple_music.httpx.get',
         side_effect=[
             _mock_response(text=browse_html),
             _mock_response(text='no token here'),
@@ -173,7 +180,8 @@ def test_scrape_web_token_missing_token_in_bundle_raises():
 
 def test_current_token_reuses_cached_token_until_near_expiry():
     with patch(
-        'downtify.apple_music._scrape_web_token', return_value=_FAKE_TOKEN
+        'downtify.metadata.apple_music._scrape_web_token',
+        return_value=_FAKE_TOKEN,
     ) as mock_scrape:
         first = apple_music._current_token()
         second = apple_music._current_token()
@@ -185,7 +193,8 @@ def test_current_token_rescrapes_once_past_expiry():
     apple_music._token_cache['token'] = 'stale'
     apple_music._token_cache['exp'] = 0.0
     with patch(
-        'downtify.apple_music._scrape_web_token', return_value=_FAKE_TOKEN
+        'downtify.metadata.apple_music._scrape_web_token',
+        return_value=_FAKE_TOKEN,
     ) as mock_scrape:
         assert apple_music._current_token() == _FAKE_TOKEN
     mock_scrape.assert_called_once()
@@ -210,9 +219,12 @@ def _catalog_payload(**overrides):
 
 def test_fetch_artist_full_parses_all_fields():
     with (
-        patch('downtify.apple_music._current_token', return_value='tok123'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(_catalog_payload()),
         ) as mock_get,
     ):
@@ -233,11 +245,30 @@ def test_fetch_artist_full_parses_all_fields():
     assert call_kwargs['params']['l'] == 'pt-BR'
 
 
+def test_fetch_artist_full_italian_uses_the_it_storefront():
+    with (
+        patch(
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
+            return_value=_mock_response(_catalog_payload()),
+        ) as mock_get,
+    ):
+        fetch_artist_full('42102393', 'it')
+    assert '/catalog/it/artists/42102393' in str(mock_get.call_args.args[0])
+    assert mock_get.call_args.kwargs['params']['l'] == 'it'
+
+
 def test_fetch_artist_full_unknown_lang_falls_back_to_us():
     with (
-        patch('downtify.apple_music._current_token', return_value='tok123'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(_catalog_payload()),
         ) as mock_get,
     ):
@@ -248,9 +279,12 @@ def test_fetch_artist_full_unknown_lang_falls_back_to_us():
 
 def test_fetch_artist_full_missing_hero_gives_empty_bg_color():
     with (
-        patch('downtify.apple_music._current_token', return_value='tok123'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(_catalog_payload(hero=[])),
         ),
     ):
@@ -260,9 +294,12 @@ def test_fetch_artist_full_missing_hero_gives_empty_bg_color():
 
 def test_fetch_artist_full_missing_url_gives_empty_applemusic_id():
     with (
-        patch('downtify.apple_music._current_token', return_value='tok123'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(_catalog_payload(url='')),
         ),
     ):
@@ -272,9 +309,12 @@ def test_fetch_artist_full_missing_url_gives_empty_applemusic_id():
 
 def test_fetch_artist_full_empty_bio_stays_empty():
     with (
-        patch('downtify.apple_music._current_token', return_value='tok123'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(_catalog_payload(artistBio='')),
         ),
     ):
@@ -287,7 +327,7 @@ def test_fetch_artist_full_empty_bio_stays_empty():
 
 def test_fetch_artist_full_token_failure_raises():
     with patch(
-        'downtify.apple_music._current_token',
+        'downtify.metadata.apple_music._current_token',
         side_effect=ValueError('no token'),
     ):
         with pytest.raises(ValueError, match='Could not fetch'):
@@ -296,8 +336,14 @@ def test_fetch_artist_full_token_failure_raises():
 
 def test_fetch_artist_full_request_failure_raises():
     with (
-        patch('downtify.apple_music._current_token', return_value='tok123'),
-        patch('downtify.apple_music.httpx.get', side_effect=Exception('boom')),
+        patch(
+            'downtify.metadata.apple_music._current_token',
+            return_value='tok123',
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
+            side_effect=Exception('boom'),
+        ),
     ):
         with pytest.raises(ValueError, match='Could not fetch'):
             fetch_artist_full('42102393', 'en')
@@ -306,9 +352,11 @@ def test_fetch_artist_full_request_failure_raises():
 def test_fetch_artist_full_genre_is_the_first_genre_name():
     payload = _catalog_payload(genreNames=['Alternativo', 'Rock'])
     with (
-        patch('downtify.apple_music._current_token', return_value='tok'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token', return_value='tok'
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(payload),
         ),
     ):
@@ -319,9 +367,11 @@ def test_fetch_artist_full_genre_is_the_first_genre_name():
 def test_fetch_artist_full_genre_is_empty_without_usable_names(genres):
     payload = _catalog_payload(genreNames=genres)
     with (
-        patch('downtify.apple_music._current_token', return_value='tok'),
         patch(
-            'downtify.apple_music.httpx.get',
+            'downtify.metadata.apple_music._current_token', return_value='tok'
+        ),
+        patch(
+            'downtify.metadata.apple_music.httpx.get',
             return_value=_mock_response(payload),
         ),
     ):
@@ -342,7 +392,8 @@ def test_resolve_artist_id_finds_the_artist_by_the_name_the_disk_kept():
         ]
     }
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_id('ACDC') == '5040714'
         assert resolve_artist_slug_id('ACDC') == 'ac-dc/5040714'
@@ -351,12 +402,13 @@ def test_resolve_artist_id_finds_the_artist_by_the_name_the_disk_kept():
 def test_resolve_artist_id_does_not_match_a_different_artist_by_disk_name():
     payload = {'results': [{'artistId': 1, 'artistName': 'AC/DC Tribute'}]}
     with patch(
-        'downtify.apple_music.httpx.get', return_value=_mock_response(payload)
+        'downtify.metadata.apple_music.httpx.get',
+        return_value=_mock_response(payload),
     ):
         assert resolve_artist_id('ACDC') is None
 
 
 def test_resolve_artist_id_with_nothing_left_of_the_name_makes_no_request():
-    with patch('downtify.apple_music.httpx.get') as get:
+    with patch('downtify.metadata.apple_music.httpx.get') as get:
         assert resolve_artist_id('???') is None
     get.assert_not_called()

@@ -211,6 +211,18 @@ Kattints egy figyelés nevére vagy a **Szerkesztés** gombjára. A párbeszéda
 
 Ez hasznos a lecserélt „élő” lejátszási listáknál: nyisd meg a figyelést, hogy lásd, valójában melyik listát követi, és illeszd be az újat, ha megváltozott.
 
+## Nem olvasható figyelések
+
+Minden ellenőrzés a lejátszási lista számainak (vagy az előadó kiadásainak) beolvasásával kezdődik. Ha ez nem sikerül — a listát törölték vagy priváttá tették, a szolgáltatás megváltozott vagy nem válaszolt —, a figyelés nem kap új számokat, és ez eddig csak a naplóban látszott.
+
+Mostantól három egymás utáni sikertelen ellenőrzés után:
+
+- a figyelés piros **Nem olvasható** címkét mutat a Figyelő oldalon (vidd fölé az egeret az okért, az időpontért és a hibáért), az oldala pedig megmondja, miért;
+- a **Nem olvasható** szűrő az **Összes** mellett csak ezeket a figyeléseket listázza;
+- a **figyelések** [értesítés](notifications.md) egyszer jelzi.
+
+Az ok a hibából levont legjobb tipp: _nem található — törölték vagy priváttá tették?_, _a szolgáltatás nem válaszolt_ vagy _a Spotify megváltoztatta a lejátszóját_. Az első ellenőrzés, amely újra be tudja olvasni, eltávolítja a címkét, „újra működik” üzenettel, ha a riasztás kiment. A számlálók a `<data>/watch_reads.json` fájlban vannak, így újraindítás után is megmaradnak; egy figyelés törlése elfelejti a számlálóját.
+
 ## Rendezés
 
 A lista feletti **Rendezés** vezérlő az aktuális fület ez szerint rendezi:
@@ -248,6 +260,19 @@ A lejátszási lista M3U-ja **minden szám befejezése után** újraíródik, í
 A kézi lejátszásilista-/albumletöltések és a CSV-importok ugyanígy viselkednek. A részletekért lásd: [M3U-exportálás](m3u-export.md#when-it-is-written).
 
 Ha a [Lejátszási lista borítójának mentése](playlist-cover-art.md) be van kapcsolva, a borító átfésülésenként egyszer töltődik le, amelynek van letöltendő száma — az első előtt, hogy a mappa úgy nézzen ki, mint a lista, miközben telik. Az az átfésülés, amely nem talál újat, nem kéri le újra.
+
+## Ha egy lejátszási listát átneveznek a szolgáltatásában
+
+Nevezz át egy figyelt lejátszási listát a Spotify-on, a YouTube Musicon vagy a Deezeren, és a következő ellenőrzés a Downtifyban is átnevezi. A név a számokkal együtt érkezik, így ez nem jár külön kéréssel.
+
+- A figyelés, a Könyvtár lejátszási listája és az M3U-ja megkapja az új nevet. A borító az M3U-val együtt költözik, a rejtett számok, a megosztás és a kedvencek pedig megmaradnak.
+- **A hangfájlok maradnak a helyükön.** A már letöltött számok a régi név mappájában maradnak, és az új M3U ott mutat rájuk, így semmi sem töltődik le újra. Az új számok az új név mappájába kerülnek.
+- **A Navidrome követi.** A Downtify saját Navidrome-lejátszási listája megtartja az azonosítóját és megkapja az új nevet, így a lejátszók, amelyek kitűzték, továbbra is látják. Bekapcsolt M3U-importnál a régi M3U Navidrome-beli importja törlődik, az átnevezett M3U-t pedig a következő szkennelés importálja.
+
+A régi név két esetben marad, és a napló megmondja, miért:
+
+- Saját nevet adtál a lejátszási listának az **Átnevezés** gombbal a Könyvtárban. Ez a név a tiéd, és a forrás új neve nem írja felül.
+- Egy másik lejátszási listának már ez az új neve. A kettő soha nem olvad össze.
 
 ## Mi történik a listát elhagyó dalokkal
 

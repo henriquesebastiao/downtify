@@ -211,6 +211,18 @@ Clique no nome de um monitoramento ou no botão **Editar** dele. A janela mostra
 
 Isso é útil para playlists "ao vivo" que são substituídas: abra o monitoramento para conferir qual playlist ele realmente segue e cole a nova se ela mudou.
 
+## Monitoramentos que não podem ser lidos
+
+Cada verificação começa lendo as músicas da playlist (ou os lançamentos do artista). Quando isso falha — a playlist foi apagada ou ficou privada, o serviço mudou ou não respondeu —, o monitoramento não recebe músicas novas, e antes isso só aparecia no log.
+
+Agora, depois de três verificações seguidas com falha:
+
+- o monitoramento mostra um selo vermelho **Não dá para ler** na página do Monitor (passe o mouse por cima para ver o motivo, desde quando e o erro), e a página dele diz por quê;
+- o filtro **Não dá para ler** ao lado de **Todos** lista só esses monitoramentos;
+- a [notificação](notifications.md) de **monitoramentos** avisa, uma vez.
+
+O motivo é um palpite a partir do erro: _não encontrada — apagada ou ficou privada?_, _o serviço não respondeu_ ou _o Spotify mudou o player_. A primeira verificação que consegue ler de novo tira o selo, com uma mensagem "funcionando de novo" se o alerta tiver saído. As contagens ficam em `<data>/watch_reads.json`, então sobrevivem a um reinício; apagar um monitoramento esquece a contagem dele.
+
 ## Ordenação
 
 O controle **Ordenar por** acima da lista ordena a aba atual por:
@@ -248,6 +260,19 @@ O M3U da playlist é reescrito **depois que cada faixa termina**, então cresce 
 Downloads manuais de playlists/álbuns e importações por CSV se comportam da mesma forma. Veja [Exportação M3U](m3u-export.md#when-it-is-written) para detalhes.
 
 Com [Salvar a capa da playlist](playlist-cover-art.md) ligado, a capa é buscada uma vez por varredura que tem faixas para baixar — antes da primeira delas, para que a pasta se pareça com a playlist enquanto se enche. Uma varredura que não acha nada novo não a busca de novo.
+
+## Quando uma playlist é renomeada no serviço
+
+Renomeie uma playlist monitorada no Spotify, no YouTube Music ou no Deezer e a próxima verificação a renomeia no Downtify também. O nome chega junto com as músicas, então isso não custa nenhuma requisição a mais.
+
+- O monitoramento, a playlist da Biblioteca e o M3U dela ficam com o novo nome. A capa acompanha o M3U, e as músicas ocultas, o compartilhamento e os favoritos são mantidos.
+- **Os arquivos de áudio ficam onde estão.** As músicas já baixadas continuam na pasta do nome antigo, e o novo M3U aponta para elas lá, então nada é baixado de novo. Músicas novas vão para a pasta do novo nome.
+- **O Navidrome acompanha.** A playlist do próprio Downtify no Navidrome mantém o id e recebe o novo nome, então players que a fixaram continuam com ela. Com a importação de M3U ligada, a importação do M3U antigo feita pelo Navidrome é removida e o M3U renomeado é importado na varredura seguinte.
+
+O nome antigo é mantido em dois casos, e o log diz o motivo:
+
+- Você deu à playlist um nome próprio com **Renomear** na Biblioteca. Esse nome é seu, e o novo nome da origem não o sobrescreve.
+- Outra playlist já tem o novo nome. As duas nunca são mescladas.
 
 ## O que acontece com músicas que saem de uma playlist
 

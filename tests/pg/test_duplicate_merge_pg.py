@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from downtify.duplicate_merge import KeptApart
+from downtify.doctor.duplicate_merge import KeptApart
 
 
 def test_keep_counts_only_new_pairs(backend_db) -> None:

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from downtify import providers
-from downtify.providers import (
+from downtify.sources import providers
+from downtify.sources.providers import (
     DEFAULT_COVER_RESOLUTION,
     _albums_match,
     _artists_overlap,

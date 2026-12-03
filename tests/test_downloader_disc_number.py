@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from downtify import downloader as dl
+from downtify.downloads import downloader as dl
 
 
 def _song(**overrides):

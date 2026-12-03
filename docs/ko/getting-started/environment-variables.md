@@ -28,6 +28,7 @@ icon: lucide/settings
 | `DB_POOL_TIMEOUT` | `10` | 요청이 빈 연결을 기다리다 실패하기까지의 초. |
 | `DB_SEARCH_PATH` | _(설정 안 됨)_ | 사용할 PostgreSQL 스키마. 다른 애플리케이션과 공유하는 데이터베이스일 때 씁니다. 일반 식별자만 가능: 문자, 숫자, 밑줄, 숫자로 시작하지 않아야 합니다. 설정하지 않으면 서버 기본값(`public`). |
 | `DATABASE_DIR` | `/data` | 설정, 캐시, SQLite 파일의 디렉터리. PostgreSQL과 함께 쓸 때도 데이터베이스 테이블이 아닌 나머지에 계속 사용됩니다. |
+| `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | yt-dlp가 YouTube와 SoundCloud 곡을 음악 폴더 밖에서 다운로드·변환·태그하는 위치. `in-progress/`에는 끝나지 않은 다운로드가 있으며(실패하거나 시작할 때 삭제), 완료된 곡은 `completed/`를 거쳐 라이브러리로 옮겨집니다. Navidrome은 절반만 된 파일을 보지 않습니다. `DOWNLOAD_DIR`와 같은 디스크면 즉시 옮겨지고, 다른 디스크면 복사한 뒤 제자리로 이름을 바꿉니다. |
 | `POSTGRES_PASSWORD` | `downtify` | Docker Compose 전용(서버가 아니라 저장소의 `docker-compose.yml`이 읽음): 포함된 `postgres` 서비스의 `downtify` 사용자 비밀번호이며, `DATABASE_URL`도 이를 사용합니다. 처음 실행하기 전에 Compose 파일 옆 `.env` 파일에 넣으세요. PostgreSQL은 데이터 볼륨을 만들 때만 이 값을 적용하므로, 나중에 바꿔도 기존 데이터베이스의 비밀번호는 바뀌지 않습니다. |
 
 ```yaml

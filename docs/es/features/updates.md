@@ -20,7 +20,7 @@ La primera vez que se abre la app web después de actualizar Downtify, un diálo
 
 ## Cómo funciona
 
-- Una tarea en segundo plano del backend (`downtify/update_check.py`) obtiene la última versión de la API de GitHub una vez nada más arrancar y luego cada hora. Es de tipo «lanzar y olvidar»: nada en la interfaz espera por ella.
+- Una tarea en segundo plano del backend (`downtify/core/update_check.py`) obtiene la última versión de la API de GitHub una vez nada más arrancar y luego cada hora. Es de tipo «lanzar y olvidar»: nada en la interfaz espera por ella.
 - La interfaz web lee el resultado en caché de `GET /api/check_update` (consulta la [Referencia de la API](../api-reference.md)) una vez por hora y muestra el aviso cuando encuentra una versión más reciente.
 - Las versiones se comparan numéricamente (`2.10.0` < `2.9.0` es falso, a diferencia de una comparación simple de cadenas), y se ignora un prefijo `v` opcional en la etiqueta de la release.
 
@@ -30,9 +30,38 @@ Una comprobación fallida (host sin conexión, límite de peticiones de GitHub) 
 
 ## No se descarga nada automáticamente
 
-Esto solo te *avisa* de que existe una versión nueva — Downtify no se actualiza solo. Para actualizar de verdad, descarga la nueva imagen y vuelve a crear el contenedor:
+Esto solo te *avisa* de que existe una versión nueva — Downtify no se actualiza solo (solo yt-dlp puede, mira más abajo). Para actualizar de verdad, descarga la nueva imagen y vuelve a crear el contenedor:
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
+
+## Actualizaciones de yt-dlp
+
+YouTube cambia sus páginas cada pocas semanas, y entonces un [yt-dlp](https://github.com/yt-dlp/yt-dlp) antiguo falla en todas las descargas de YouTube hasta que se actualiza. Cada versión de Downtify trae el yt-dlp de su momento, así que un arreglo normalmente espera a la siguiente versión. **Ajustes → Fuentes de audio → YouTube → yt-dlp** puede actualizarlo entre medias. Viene desactivado.
+
+Con **Actualizar yt-dlp automáticamente** activado, una vez al día (y en menos de dos horas cuando las descargas de YouTube siguen fallando) Downtify:
+
+1. pregunta a [PyPI](https://pypi.org/project/yt-dlp/) por la versión más reciente de yt-dlp;
+2. descarga su wheel y lo verifica con la suma SHA-256 que publica PyPI;
+3. desempaqueta solo el paquete `yt_dlp` en `<data>/yt-dlp/<version>/` (no se instala nada en la imagen ni se ejecuta código de instalación);
+4. lo prueba en un proceso aparte: debe leer los formatos de audio de un vídeo de YouTube, igual que empieza una descarga (con tus cookies, si subiste alguna);
+5. lo conserva solo si supera la prueba, y lo carga la próxima vez que se inicie Downtify.
+
+Con **Reiniciar cuando esté tranquilo** activado (por defecto), Downtify se reinicia solo después, cuando no hay nada descargando ni ninguna tarea larga (Doctor, mejora de la biblioteca, valoraciones, copia de seguridad…) en marcha. Se reinicia dentro del mismo contenedor, igual que al cambiar el puerto en **Ajustes → Servidor**. **Reiniciar ahora** lo hace al instante.
+
+Si algo sale mal:
+
+- Una versión que no supera la prueba mientras la que está en uso sí la supera nunca se usa.
+- Si fallan las dos, puede que YouTube no esté accesible o quiera cookies nuevas: no cambia nada y la próxima comprobación lo intenta de nuevo.
+- Una copia guardada que no carga al iniciar Downtify se aparta, y se usa la versión anterior (o la integrada).
+- **Volver a …** regresa a la versión anterior, y esa versión más nueva no se vuelve a instalar. **Usar la versión integrada** vuelve al yt-dlp que traía la imagen y desactiva la actualización. Ambas se aplican en el próximo reinicio.
+
+Solo se guardan en disco la versión actual y la anterior. Una actualización de Downtify trae un yt-dlp integrado nuevo; una copia guardada más antigua que él no se usa.
+
+### Cuando las descargas de YouTube siguen fallando
+
+Esté la actualización activada o no, Downtify vigila las descargas de YouTube. Cuando fallan diez seguidas, en al menos tres canciones distintas, por motivos que no tienen que ver con una sola canción (eliminada, privada, bloqueada por región, con restricción de edad) ni con la red, la tarjeta **yt-dlp** lo muestra y la [notificación](notifications.md) **yt-dlp** lo avisa, con el yt-dlp en uso y el último error. Con la actualización desactivada, también avisa cuando sale un yt-dlp más nuevo. La primera descarga de YouTube que vuelve a funcionar envía «funciona de nuevo».
+
+Cuando la mayoría de esos fallos son la comprobación de bots de YouTube («Sign in to confirm you're not a bot»), el mensaje llega en su lugar como la notificación **Cookies de YouTube** y pide [cookies](youtube-cookies.md) nuevas.

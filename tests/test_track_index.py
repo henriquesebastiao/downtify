@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from downtify.downloader import Downloader
-from downtify.library_paths import library_stored_path
-from downtify.track_index import (
+from downtify.downloads.downloader import Downloader
+from downtify.library.paths import library_stored_path
+from downtify.library.track_index import (
     TrackIndex,
     normalize_spotify_track_id,
     resolve_existing_download,

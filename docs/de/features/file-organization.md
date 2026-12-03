@@ -84,6 +84,26 @@ Um eine Playlist stattdessen als ein Album zusammenzuhalten (praktisch für Plex
 
 Ist *Nach Künstler sortieren* aktiv und du lädst eine Spotify-Playlist mit ebenfalls aktivierter M3U-Erzeugung herunter, wird die M3U in `<downloads>/Playlists/<Playlist-Name>.m3u` statt im Playlist-Unterordner abgelegt. Das liegt daran, dass die Titel nun auf mehrere Künstlerordner verteilt sind. Die relativen Pfade in der M3U werden weiterhin korrekt aufgelöst, egal wo du die Bibliothek einbindest.
 
+## Ordner- und Dateinamen, die sich nur in Groß-/Kleinschreibung unterscheiden
+
+Quellen schreiben einen Künstler, ein Album oder einen Titel nicht immer gleich: Eine Veröffentlichung ist von `Linkin Park`, die nächste von `LINKIN PARK`, und ein Titel heißt einmal `(Feat. X)`, das nächste Mal `(feat. X)`. Auf einem Datenträger, der Groß- und Kleinschreibung unterscheidet (der übliche Linux-Server), entstünde so ein zweiter Ordner für denselben Künstler oder eine zweite Datei für denselben Song. Ist **Einstellungen → Downloads und Dateien → Ordner und Dateinamen unabhängig von Groß-/Kleinschreibung wiederverwenden** aktiv (Standard), landet ein neuer Download stattdessen in dem Ordner, den es schon gibt:
+
+```
+downloads/
+└── Linkin Park/
+    └── Meteora/
+        ├── Linkin Park - Numb.mp3
+        └── LINKIN PARK - Faint.mp3      ← Album von „LINKIN PARK“
+```
+
+- Das gilt für jeden Ordner, den Downtify nach dem Titel benennt: die Künstler- und Albumordner sowie die Ordner, die eine **Dateiname**-Vorlage mit `/` anlegt. Ein Playlist-Ordner behält den Namen seiner Playlist.
+- Eine Datei, deren Name sich nur in Groß-/Kleinschreibung unterscheidet, ist die Datei des Songs: Er wird nicht ein zweites Mal daneben gespeichert, und bei eingeschaltetem **Bei vorhandener Datei erneut herunterladen** wird sie unter ihrem bisherigen Namen ersetzt. Neue Dateinamen und die Tags behalten die Schreibweise der Quelle (das Tag **Albumkünstler** oben lautet weiter `LINKIN PARK`); Navidrome und andere Medienserver gruppieren nach den Tags.
+- Gibt es schon mehrere Ordner, die sich nur in Groß-/Kleinschreibung unterscheiden (aus der Zeit vor dieser Einstellung), wird der genommen, der den Ordner des Albums schon enthält; entscheidet das nicht, der so geschriebene wie beim Song, sonst der erste in sortierter Reihenfolge – die Wahl ist also jedes Mal dieselbe. Ordner und Dateien, die schon auf dem Datenträger liegen, werden nie zusammengeführt oder umbenannt.
+- Die Prüfung, ob ein Titel schon in der Bibliothek ist (bei ausgeschaltetem **Bei vorhandener Datei erneut herunterladen**), die Prüfung auf [von Hand ersetztes](replace-audio.md#downloads-leave-a-replaced-file-alone) Audio und M3U-Playlists schauen in denselben Ordner und auf dieselbe Datei, in die ein Download geht.
+- Datenträger unter macOS und Windows behandeln solche Namen ohnehin als einen; dort sorgt die Einstellung nur dafür, dass der gespeicherte Pfad die echte Schreibweise auf dem Datenträger verwendet.
+
+Schalte sie aus, um wie bisher einen Ordner und eine Datei pro Schreibweise zu bekommen.
+
 ## Die Einstellung ändern
 
 Die Einstellung gilt sofort für alle **neuen** Downloads. Bereits vorhandene Dateien werden nicht verschoben.

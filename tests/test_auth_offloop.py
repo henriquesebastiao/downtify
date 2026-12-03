@@ -22,8 +22,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from downtify import api, auth_routes
-from downtify.auth import (
+from downtify.auth.core import (
     CLIENT,
     MISS,
     SESSION_COOKIE,
@@ -33,7 +32,9 @@ from downtify.auth import (
     identify,
     identify_offloop,
 )
-from downtify.users import ROLE_ADMIN, ROLE_USER
+from downtify.auth.users import ROLE_ADMIN, ROLE_USER
+from downtify.services import state as app_state
+from downtify.web.routes import auth as auth_routes
 
 
 def _store(tmp_path: Path) -> AuthStore:
@@ -304,7 +305,7 @@ def test_no_credentials_gives_the_same_answer(maria):
 
 
 def _status_app(store: AuthStore, monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(api.state, 'auth', store)
+    monkeypatch.setattr(app_state.state, 'auth', store)
     app = FastAPI()
     app.include_router(auth_routes.router)
     return app

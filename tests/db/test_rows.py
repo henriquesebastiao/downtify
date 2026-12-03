@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import psycopg
 import pytest
 
-from downtify.db.rows import Row, pg_row_factory
+from downtify.core.db.rows import Row, pg_row_factory
 
 
 @dataclass

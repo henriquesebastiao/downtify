@@ -1,6 +1,6 @@
 """Converting a library file out of an unwanted format (the Doctor's
 "Formats to convert") and the shared format list behind "Formats to
-avoid" (downtify/format_convert.py)."""
+avoid" (downtify/upgrade/format_convert.py)."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3
 from mutagen.mp3 import MP3
 
-from downtify import format_convert as fc
-from downtify.library_catalog import UPGRADE_STAGING_MARKER
+from downtify.library.catalog import UPGRADE_STAGING_MARKER
+from downtify.upgrade import format_convert as fc
 
 needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='needs ffmpeg'

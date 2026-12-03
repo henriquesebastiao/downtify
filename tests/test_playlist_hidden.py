@@ -3,7 +3,7 @@
 A playlist downloaded from a Spotify / YouTube Music link follows its
 source, so a song taken out of it by hand would come back on the next
 watch sweep or *Download missing*. Hiding remembers it per playlist - see
-``downtify/playlist_hidden.py``. Offline.
+``downtify/playlists/hidden.py``. Offline.
 """
 
 from __future__ import annotations
@@ -18,13 +18,16 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api, m3u, mobile_routes, monitor
-from downtify.auth import CLIENT, USER, Principal, classify
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.monitor import LibraryStores, PlaylistMonitorDB
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
-from downtify.playlist_hidden import (
+from downtify.auth.core import CLIENT, USER, Principal, classify
+from downtify.auth.users import UserStore
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.library.track_index import TrackIndex
+from downtify.monitor import core as monitor
+from downtify.monitor.core import LibraryStores, PlaylistMonitorDB
+from downtify.playlists import m3u
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.playlists.hidden import (
     HiddenSongs,
     HiddenSongsError,
     PlaylistHiddenSongs,
@@ -33,9 +36,12 @@ from downtify.playlist_hidden import (
     show_playlist_songs,
     source_track_ids,
 )
-from downtify.playlist_shares import SHARED, PlaylistShares
-from downtify.track_index import TrackIndex
-from downtify.users import UserStore
+from downtify.playlists.shares import SHARED, PlaylistShares
+from downtify.services import access
+from downtify.services import batches as batch_jobs
+from downtify.services import state as app_state
+from downtify.web.routes import mobile as mobile_routes
+from downtify.web.routes import playlists as playlists_routes
 
 TRACK_A = '4uLU6hMCjMI75M1A2tKUQC'
 TRACK_B = '7ouMYWpwJ422jRcDASZB7P'
@@ -396,23 +402,25 @@ def test_a_hidden_song_stays_out_of_the_m3u_of_a_new_download():
     resolved = {0: 'a.mp3', 1: 'b.mp3', 2: 'c.mp3'}
     hidden = HiddenSongs(frozenset({TRACK_A}), frozenset({'c.mp3'}))
 
-    entries = api._m3u_entries_for(songs, resolved, hidden)
+    entries = batch_jobs._m3u_entries_for(songs, resolved, hidden)
 
     assert [e['filename'] for e in entries] == ['b.mp3']
-    assert len(api._m3u_entries_for(songs, resolved)) == 3
+    assert len(batch_jobs._m3u_entries_for(songs, resolved)) == 3
 
 
 def test_a_hidden_song_is_never_missing(monkeypatch, tmp_path):
     store = PlaylistHiddenSongs(tmp_path / 'lib.db')
     store.hide('Top 50: USA', track_id=TRACK_A)
-    monkeypatch.setattr(api.state, 'playlist_hidden', store)
+    monkeypatch.setattr(app_state.state, 'playlist_hidden', store)
     tracks = [{'song_id': TRACK_A}, {'song_id': TRACK_B}]
 
-    assert api._without_hidden_songs('Top 50 USA', tracks) == [
+    assert batch_jobs._without_hidden_songs('Top 50 USA', tracks) == [
         {'song_id': TRACK_B}
     ]
-    assert api._without_hidden_songs('Other', tracks) == tracks
-    assert api.hidden_from_playlist('Top 50: USA', {'song_id': TRACK_A}, '')
+    assert batch_jobs._without_hidden_songs('Other', tracks) == tracks
+    assert batch_jobs.hidden_from_playlist(
+        'Top 50: USA', {'song_id': TRACK_A}, ''
+    )
 
 
 # ── The endpoints ───────────────────────────────────────────────────────
@@ -455,18 +463,20 @@ def world(tmp_path, monkeypatch):
     shares.set_visibility('Road Trip', SHARED, [BO])
     store = PlaylistHiddenSongs(db)
     ctx = LibraryContext(download_dir=root)
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
-    monkeypatch.setattr(api.state, 'auth', SimpleNamespace(users=users))
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
+    monkeypatch.setattr(app_state.state, 'auth', SimpleNamespace(users=users))
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
     monkeypatch.setattr(
-        api.state, 'manual_playlist_owners', ManualPlaylistOwners(db)
+        app_state.state, 'manual_playlist_owners', ManualPlaylistOwners(db)
     )
-    monkeypatch.setattr(api.state, 'playlist_shares', shares)
-    monkeypatch.setattr(api.state, 'playlist_hidden', store)
-    monkeypatch.setattr(api.state, 'monitor_db', None)
-    monkeypatch.setattr(api.state, 'likes', None)
-    monkeypatch.setitem(api.state.settings, 'allow_playlist_sharing', True)
-    monkeypatch.setitem(api.state.settings, 'sync_navidrome', False)
+    monkeypatch.setattr(app_state.state, 'playlist_shares', shares)
+    monkeypatch.setattr(app_state.state, 'playlist_hidden', store)
+    monkeypatch.setattr(app_state.state, 'monitor_db', None)
+    monkeypatch.setattr(app_state.state, 'likes', None)
+    monkeypatch.setitem(
+        app_state.state.settings, 'allow_playlist_sharing', True
+    )
+    monkeypatch.setitem(app_state.state.settings, 'sync_navidrome', False)
     invalidate_library_paths_cache()
     yield SimpleNamespace(root=root, store=store)
     invalidate_library_paths_cache()
@@ -474,7 +484,7 @@ def world(tmp_path, monkeypatch):
 
 def _hide(user_id: int, role: str = 'user', **body: Any) -> dict[str, Any]:
     return asyncio.run(
-        api.change_hidden_playlist_songs_endpoint(
+        playlists_routes.change_hidden_playlist_songs_endpoint(
             _request(user_id, role, body={'name': 'Road Trip', **body})
         )
     )
@@ -483,7 +493,7 @@ def _hide(user_id: int, role: str = 'user', **body: Any) -> dict[str, Any]:
 def _road_trip(user_id: int) -> dict[str, Any]:
     return next(
         p
-        for p in api.playlists_for_request(_request(user_id))
+        for p in access.playlists_for_request(_request(user_id))
         if p['name'] == 'Road Trip'
     )
 
@@ -497,7 +507,7 @@ def test_the_owner_hides_a_song_and_shows_it_again(world):
     assert _road_trip(ANA)['files'] == list(FILES[1:])
     # A viewer sees the playlist as its owner keeps it, without the count.
     assert 'hidden_count' not in _road_trip(BO)
-    listed = api.hidden_playlist_songs('Road Trip', _request(ANA))
+    listed = playlists_routes.hidden_playlist_songs('Road Trip', _request(ANA))
     [song] = listed['songs']
     assert song['label'] == 'Artist - Alpha'
     assert song['present'] is True

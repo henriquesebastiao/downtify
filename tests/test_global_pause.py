@@ -7,8 +7,14 @@ from unittest.mock import Mock
 import pytest
 from starlette.requests import Request
 
-from downtify import api, library_upgrade, monitor, podcasts
-from downtify.download_queue import QueuePause, queue_pause
+from downtify.downloads.queue import QueuePause, queue_pause
+from downtify.monitor import core as monitor
+from downtify.player import podcasts
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.upgrade import runner as library_upgrade
+from downtify.web import deps
+from downtify.web.routes import queue as queue_routes
 
 
 @pytest.fixture(autouse=True)
@@ -24,20 +30,20 @@ async def test_global_pause_uses_upgrade_native_pause_and_reports_draining(
 ):
     runner = Mock()
     runner.busy.return_value = True
-    monkeypatch.setattr(api.state, 'upgrade_runner', runner)
-    monkeypatch.setattr(api.state, 'pending_downloads', None)
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', runner)
+    monkeypatch.setattr(app_state.state, 'pending_downloads', None)
 
     async def broadcast():
         pass
 
-    monkeypatch.setattr(api, '_broadcast_queue_state', broadcast)
-    status = await api._set_queue_paused(True)
+    monkeypatch.setattr(download_service, '_broadcast_queue_state', broadcast)
+    status = await download_service.set_queue_paused(True)
     runner.pause.assert_called_once()
     assert status['state'] == 'pausing'
     assert status['active'] == 1
     runner.busy.return_value = False
-    assert api._global_queue_status()['state'] == 'paused'
-    await api._set_queue_paused(False)
+    assert download_service.global_queue_status()['state'] == 'paused'
+    await download_service.set_queue_paused(False)
     runner.resume.assert_not_called()
 
 
@@ -122,14 +128,14 @@ def test_queue_state_advertises_global_scope_and_separate_admin_permission(
     monkeypatch,
 ):
     request = Request({'type': 'http', 'headers': []})
-    monkeypatch.setattr(api, 'request_is_admin', lambda _: False)
-    status = api.get_queue_state(request)
+    monkeypatch.setattr(deps, 'request_is_admin', lambda _: False)
+    status = queue_routes.get_queue_state(request)
     assert status['global_pause_supported']
     assert not status['can_control']
     queue_pause.pause()
-    assert api.get_queue_state(request)['monitors_paused']
-    monkeypatch.setattr(api, 'request_is_admin', lambda _: True)
-    assert api.get_queue_state(request)['can_control']
+    assert queue_routes.get_queue_state(request)['monitors_paused']
+    monkeypatch.setattr(deps, 'request_is_admin', lambda _: True)
+    assert queue_routes.get_queue_state(request)['can_control']
 
 
 def test_paused_podcast_sync_does_not_fetch_a_feed(monkeypatch, tmp_path):
@@ -213,5 +219,5 @@ def test_admin_device_is_not_advertised_as_web_control(monkeypatch):
         'headers': [],
         'state': {'principal': SimpleNamespace(kind='device')},
     })
-    monkeypatch.setattr(api, 'request_is_admin', lambda request: True)
-    assert not api.get_queue_state(request)['can_control']
+    monkeypatch.setattr(deps, 'request_is_admin', lambda request: True)
+    assert not queue_routes.get_queue_state(request)['can_control']

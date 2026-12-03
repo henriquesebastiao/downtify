@@ -1,5 +1,5 @@
 // Replacing a library track's audio with a version picked by hand
-// (downtify/audio_replace.py). Pure, so it's unit-testable.
+// (downtify/upgrade/audio_replace.py). Pure, so it's unit-testable.
 
 /** How far a candidate's length is from the track's: '+12s', '−3s', ''. */
 export function lengthDiff(seconds) {

@@ -1,4 +1,4 @@
-// The activity log's kinds (downtify/activity.py KINDS), as the admins'
+// The activity log's kinds (downtify/auth/activity.py KINDS), as the admins'
 // Activity page shows them. Pure, so they're unit-testable.
 
 export const ACTIVITY_KINDS = [

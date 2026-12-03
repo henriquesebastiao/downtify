@@ -1,5 +1,5 @@
-"""Tests for the YouTube cookie keep-alive (downtify/cookie_refresh.py) and
-the merge-back of rotated cookies (downtify/cookies.py).
+"""Tests for the YouTube cookie keep-alive (downtify/sources/ytdlp/cookie_refresh.py) and
+the merge-back of rotated cookies (downtify/sources/ytdlp/cookies.py).
 
 Exported cookies "expire" because Google rotates the session cookies as
 they are used; these tests pin the two halves of keeping them alive
@@ -17,8 +17,9 @@ import pytest
 import requests
 from yt_dlp.cookies import YoutubeDLCookieJar
 
-from downtify import api, cookie_refresh
-from downtify.cookies import (
+from downtify.services import state as app_state
+from downtify.sources.ytdlp import cookie_refresh
+from downtify.sources.ytdlp.cookies import (
     ENV_VAR,
     CookiesStore,
     changed_cookies,
@@ -26,6 +27,7 @@ from downtify.cookies import (
     merge_into,
     private_cookiefile,
 )
+from downtify.web.routes import settings as settings_routes
 
 _HEADER = '# Netscape HTTP Cookie File\n'
 _EXPIRES = 1900000000
@@ -321,7 +323,7 @@ def test_interval_minutes(monkeypatch, raw, expected):
 
 def test_check_endpoint_runs_a_pass(store, monkeypatch):
     _use(monkeypatch, _FakeSession())
-    monkeypatch.setattr(api.state, 'cookies_store', store)
-    result = asyncio.run(api.check_cookies_endpoint())
+    monkeypatch.setattr(app_state.state, 'cookies_store', store)
+    result = asyncio.run(settings_routes.check_cookies_endpoint())
     assert result['configured'] is True
     assert result['health']['state'] == 'valid'

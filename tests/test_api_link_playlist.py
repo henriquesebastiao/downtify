@@ -9,10 +9,13 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from downtify import api
-from downtify.library_catalog import LibraryContext
-from downtify.manual_playlists import create_manual_playlist
-from downtify.playlist_mosaic import has_explicit_cover
+from downtify.library.catalog import LibraryContext
+from downtify.playlists.manual import create_manual_playlist
+from downtify.playlists.mosaic import has_explicit_cover
+from downtify.services import access
+from downtify.services import batches as batch_jobs
+from downtify.services import state as app_state
+from downtify.web.routes import playlists as playlists_routes
 
 
 def _request(payload):
@@ -26,9 +29,9 @@ def _request(payload):
 def playlist(tmp_path, monkeypatch):
     ctx = LibraryContext(download_dir=tmp_path)
     create_manual_playlist(ctx, 'Mix')
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
     monkeypatch.setattr(
-        api,
+        access,
         'require_playlist_visible',
         lambda *a, **kw: {
             'manual': True,
@@ -47,9 +50,9 @@ def test_save_source_cover_after_native_edit(playlist, monkeypatch):
         path.with_suffix('.jpg').write_bytes(b'official-image')
         return path.with_suffix('.jpg')
 
-    monkeypatch.setattr(api, '_download_playlist_cover_for_batch', cover)
+    monkeypatch.setattr(batch_jobs, 'download_playlist_cover_for_batch', cover)
     result = asyncio.run(
-        api.edit_library_playlist_tracks_endpoint(
+        playlists_routes.edit_library_playlist_tracks_endpoint(
             _request({
                 'name': 'Mix',
                 'source_playlist_url': 'https://deezer.com/playlist/333',
@@ -67,11 +70,13 @@ def test_save_source_cover_after_native_edit(playlist, monkeypatch):
 def test_invalid_source_rejected_before_edit(playlist, monkeypatch, source):
     before = playlist.read_bytes()
     monkeypatch.setattr(
-        api, 'edit_manual_playlist', lambda *a, **kw: pytest.fail('edited')
+        playlists_routes,
+        'edit_manual_playlist',
+        lambda *a, **kw: pytest.fail('edited'),
     )
     with pytest.raises(HTTPException) as caught:
         asyncio.run(
-            api.edit_library_playlist_tracks_endpoint(
+            playlists_routes.edit_library_playlist_tracks_endpoint(
                 _request({
                     'name': 'Mix',
                     'source_playlist_url': source,
@@ -86,10 +91,10 @@ def test_source_cover_failure_keeps_playlist_edit_successful(
     playlist, monkeypatch
 ):
     monkeypatch.setattr(
-        api, '_download_playlist_cover_for_batch', lambda *a: None
+        batch_jobs, 'download_playlist_cover_for_batch', lambda *a: None
     )
     result = asyncio.run(
-        api.edit_library_playlist_tracks_endpoint(
+        playlists_routes.edit_library_playlist_tracks_endpoint(
             _request({
                 'name': 'Mix',
                 'source_playlist_url': 'https://deezer.com/playlist/333',
@@ -102,13 +107,13 @@ def test_source_cover_failure_keeps_playlist_edit_successful(
 
 def test_no_source_does_not_request_remote_art(playlist, monkeypatch):
     monkeypatch.setattr(
-        api,
-        '_download_playlist_cover_for_batch',
+        batch_jobs,
+        'download_playlist_cover_for_batch',
         lambda *a: pytest.fail('network'),
     )
     assert (
         asyncio.run(
-            api.edit_library_playlist_tracks_endpoint(
+            playlists_routes.edit_library_playlist_tracks_endpoint(
                 _request({'name': 'Mix'})
             )
         )['files']

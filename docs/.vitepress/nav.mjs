@@ -89,6 +89,7 @@ export const NAV = [
       { title: 'Playlist Monitor', page: 'features/playlist-monitor.md' },
       { title: 'Playlist display names', page: 'features/playlist-names.md' },
       { title: 'Favorite playlists', page: 'features/playlist-favorites.md' },
+      { title: 'Saved links', page: 'features/saved-links.md' },
       {
         title: 'Hidden playlist songs',
         page: 'features/hidden-playlist-songs.md',
@@ -119,6 +120,7 @@ export const NAV = [
         page: 'features/playback-normalization.md',
       },
       { title: 'Liked Songs', page: 'features/liked-songs.md' },
+      { title: 'Stats', page: 'features/stats.md' },
       { title: 'Podcasts', page: 'features/podcasts.md' },
       { title: 'Mobile Apps', page: 'features/mobile-apps.md' },
       { title: 'Install as an App (PWA)', page: 'features/pwa.md' },

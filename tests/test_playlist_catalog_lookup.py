@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.db.core import Database
-from downtify.library_catalog import LibraryContext, list_library_entries
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_reconcile import prune_stale_and_backfill
-from downtify.playlist_catalog import PlaylistCatalog
+from downtify.core.db.core import Database
+from downtify.library.catalog import LibraryContext, list_library_entries
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.reconcile import prune_stale_and_backfill
+from downtify.playlists.catalog import PlaylistCatalog
 from tests.db.helpers import execute
 
 

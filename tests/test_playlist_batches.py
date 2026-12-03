@@ -5,15 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from downtify.downloader import Downloader
-from downtify.playlist_batches import (
+from downtify.downloads.downloader import Downloader
+from downtify.library.track_index import TrackIndex
+from downtify.playlists.batches import (
     LibrarySnapshot,
     PlaylistBatchStore,
     active_queue_count_for_playlist,
     ensure_batch_records,
     split_tracks_by_library,
 )
-from downtify.track_index import TrackIndex
 
 
 def test_batch_store_start_finish_and_list(tmp_path: Path) -> None:

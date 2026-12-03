@@ -10,16 +10,24 @@ from typing import Any
 
 import pytest
 
-from downtify import api, library_match
-from downtify.download_sources import DownloadSources
-from downtify.library_catalog import LibraryContext
-from downtify.library_match import (
+from downtify.downloads.download_sources import DownloadSources
+from downtify.library import match as library_match
+from downtify.library.catalog import LibraryContext
+from downtify.library.match import (
     CATALOG_ID,
     SONG_KEY,
     build_matcher,
     request_sources,
     youtube_id,
 )
+from downtify.services import access
+from downtify.services import activity as activity_service
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.web import deps
+from downtify.web.routes import downloads as downloads_routes
+from downtify.web.routes import library as library_routes
 
 SPOTIFY_ID = '4uLU6hMCjMI75M1A2tKUQC'
 VIDEO_ID = 'dQw4w9WgXcQ'
@@ -162,12 +170,12 @@ class _Request:
 
 @pytest.fixture
 def server(library, monkeypatch):
-    monkeypatch.setattr(api, 'library_context', lambda: library.ctx)
-    monkeypatch.setattr(api, 'allowed_entry_keys', lambda _r: None)
-    monkeypatch.setattr(api, 'request_user_id', lambda _r: 0)
-    monkeypatch.setattr(api.state, 'track_index', library.index)
-    monkeypatch.setattr(api.state, 'download_sources', library.sources)
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state, 'library_context', lambda: library.ctx)
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda _r: None)
+    monkeypatch.setattr(deps, 'request_user_id', lambda _r: 0)
+    monkeypatch.setattr(app_state.state, 'track_index', library.index)
+    monkeypatch.setattr(app_state.state, 'download_sources', library.sources)
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     submitted: list[list[dict]] = []
 
     async def fake_submit(songs, playlist_url, **_kwargs):
@@ -177,8 +185,8 @@ def server(library, monkeypatch):
     async def no_log(*_a, **_k):
         return None
 
-    monkeypatch.setattr(api, '_submit_playlist_batch', fake_submit)
-    monkeypatch.setattr(api, 'log_activity', no_log)
+    monkeypatch.setattr(batch_jobs, 'submit_playlist_batch', fake_submit)
+    monkeypatch.setattr(activity_service, 'log_activity', no_log)
     return SimpleNamespace(submitted=submitted)
 
 
@@ -192,7 +200,7 @@ NEW = {'song_id': 'new', 'name': 'Brand New', 'artists': ['Mica Ferreira']}
 
 def test_a_batch_queues_only_the_songs_the_library_lacks(server):
     result = asyncio.run(
-        api.download_batch_endpoint(
+        downloads_routes.download_batch_endpoint(
             _Request({'songs': [OWNED, NEW], 'skip_if_in_library': True})
         )
     )
@@ -210,7 +218,7 @@ def test_a_batch_queues_only_the_songs_the_library_lacks(server):
 
 def test_a_batch_of_owned_songs_queues_nothing(server):
     result = asyncio.run(
-        api.download_batch_endpoint(
+        downloads_routes.download_batch_endpoint(
             _Request({'songs': [OWNED], 'skip_if_in_library': True})
         )
     )
@@ -221,7 +229,9 @@ def test_a_batch_of_owned_songs_queues_nothing(server):
 
 def test_without_the_flag_a_batch_downloads_everything(server):
     result = asyncio.run(
-        api.download_batch_endpoint(_Request({'songs': [OWNED, NEW]}))
+        downloads_routes.download_batch_endpoint(
+            _Request({'songs': [OWNED, NEW]})
+        )
     )
     assert server.submitted == [[OWNED, NEW]]
     assert 'already_in_library' not in result
@@ -231,9 +241,9 @@ def test_a_single_download_answers_already_in_library(server, monkeypatch):
     def no_run(*_a, **_k):
         raise AssertionError('nothing should be downloaded')
 
-    monkeypatch.setattr(api, '_run_download', no_run)
+    monkeypatch.setattr(download_service, 'run_download', no_run)
     result = asyncio.run(
-        api.download_endpoint(
+        downloads_routes.download_endpoint(
             _Request(None),
             url='https://open.spotify.com/track/x',
             client_hints={
@@ -255,9 +265,11 @@ def test_an_album_queues_its_tracks_and_answers_at_once(server, monkeypatch):
         {**OWNED, 'album_name': 'Driftlight', 'album_artist': 'Mica Ferreira'},
         {**NEW, 'album_name': 'Driftlight', 'album_artist': 'Mica Ferreira'},
     ]
-    monkeypatch.setattr(api, '_songs_for_album_download', lambda _url: album)
+    monkeypatch.setattr(
+        downloads_routes, '_songs_for_album_download', lambda _url: album
+    )
     result = asyncio.run(
-        api.download_album_endpoint(
+        downloads_routes.download_album_endpoint(
             _Request(None),
             url='https://music.youtube.com/browse/MPREb_x',
             wait=False,
@@ -282,7 +294,7 @@ def test_an_album_queues_its_tracks_and_answers_at_once(server, monkeypatch):
 
 def test_detailed_lookup_answers_per_requested_song(server):
     result = asyncio.run(
-        api.library_lookup(
+        library_routes.library_lookup(
             _Request({
                 'detailed': True,
                 'songs': [

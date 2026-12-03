@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-from downtify import playlist_spotify_cache as mod
-from downtify.db.config import Dialect
-from downtify.playlist_spotify_cache import PlaylistSpotifyCache
+from downtify.core.db.config import Dialect
+from downtify.playlists import spotify_cache as mod
+from downtify.playlists.spotify_cache import PlaylistSpotifyCache
 from tests.db.helpers import execute
 
 SID = 'playlist12345678901234'

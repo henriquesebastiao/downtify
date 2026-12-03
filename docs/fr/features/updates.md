@@ -20,7 +20,7 @@ La première fois que l’application web s’ouvre après une mise à jour de D
 
 ## Fonctionnement
 
-- Une tâche d’arrière-plan du backend (`downtify/update_check.py`) récupère la dernière version via l’API de GitHub une fois dès le démarrage, puis toutes les heures. C’est du « lancer et oublier » : rien dans l’interface ne l’attend.
+- Une tâche d’arrière-plan du backend (`downtify/core/update_check.py`) récupère la dernière version via l’API de GitHub une fois dès le démarrage, puis toutes les heures. C’est du « lancer et oublier » : rien dans l’interface ne l’attend.
 - L’interface web lit le résultat mis en cache depuis `GET /api/check_update` (voir la [Référence de l’API](../api-reference.md)) une fois par heure et affiche l’avis quand une version plus récente est trouvée.
 - Les versions sont comparées numériquement (`2.10.0` < `2.9.0` est faux, contrairement à une simple comparaison de chaînes), et un préfixe `v` facultatif sur le tag de la release est ignoré.
 
@@ -30,9 +30,38 @@ Une vérification qui échoue (hôte hors ligne, limite de requêtes GitHub) est
 
 ## Rien n’est téléchargé automatiquement
 
-Cela ne fait que vous *signaler* qu’une nouvelle version existe — Downtify ne se met pas à jour tout seul. Pour mettre à jour, récupérez la nouvelle image et recréez le conteneur :
+Cela ne fait que vous *signaler* qu’une nouvelle version existe — Downtify ne se met pas à jour tout seul (seul yt-dlp le peut, voir plus bas). Pour mettre à jour, récupérez la nouvelle image et recréez le conteneur :
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
+
+## Mises à jour de yt-dlp
+
+YouTube modifie ses pages toutes les quelques semaines, et un [yt-dlp](https://github.com/yt-dlp/yt-dlp) trop ancien fait alors échouer tous les téléchargements YouTube jusqu’à sa mise à jour. Chaque version de Downtify embarque le yt-dlp de son époque, donc un correctif attend en général la version suivante. **Paramètres → Sources audio → YouTube → yt-dlp** peut le mettre à jour entre-temps. C’est désactivé par défaut.
+
+Avec **Mettre à jour yt-dlp tout seul** activé, une fois par jour (et dans les deux heures quand les téléchargements YouTube échouent sans cesse), Downtify :
+
+1. demande à [PyPI](https://pypi.org/project/yt-dlp/) la dernière version de yt-dlp ;
+2. télécharge son wheel et le vérifie avec la somme SHA-256 publiée par PyPI ;
+3. décompresse uniquement le paquet `yt_dlp` dans `<data>/yt-dlp/<version>/` (rien n’est installé dans l’image et aucun code d’installation ne s’exécute) ;
+4. le teste dans un processus séparé : il doit lire les formats audio d’une vidéo YouTube, comme au début d’un téléchargement (avec vos cookies, si vous en avez envoyé) ;
+5. ne le garde que si le test réussit, et le charge au prochain démarrage de Downtify.
+
+Avec **Redémarrer quand c’est calme** activé (par défaut), Downtify redémarre ensuite tout seul dès que rien ne se télécharge et qu’aucune tâche longue (Doctor, amélioration de la bibliothèque, notes, sauvegarde…) ne tourne. Il redémarre dans le même conteneur, comme lors d’un changement de port dans **Paramètres → Serveur**. **Redémarrer maintenant** le fait tout de suite.
+
+Si quelque chose tourne mal :
+
+- Une version qui échoue au test alors que celle en service le réussit n’est jamais utilisée.
+- Si les deux échouent, YouTube est peut-être injoignable ou veut de nouveaux cookies : rien ne change et la vérification suivante réessaie.
+- Une copie enregistrée qui ne se charge pas au démarrage de Downtify est mise de côté, et la version précédente (ou celle intégrée) est utilisée à la place.
+- **Revenir à …** revient à la version précédente, et la version plus récente n’est pas réinstallée. **Utiliser la version intégrée** revient au yt-dlp fourni avec l’image et désactive la mise à jour. Les deux s’appliquent au prochain redémarrage.
+
+Seules la version actuelle et la précédente sont gardées sur le disque. Une mise à jour de Downtify apporte un nouveau yt-dlp intégré ; une copie enregistrée plus ancienne que lui n’est pas utilisée.
+
+### Quand les téléchargements YouTube échouent sans cesse
+
+Que la mise à jour soit activée ou non, Downtify surveille les téléchargements YouTube. Quand dix échouent d’affilée, sur au moins trois morceaux différents, pour des raisons qui ne tiennent pas à un seul morceau (supprimé, privé, bloqué dans la région, soumis à une limite d’âge) ni au réseau, la carte **yt-dlp** l’affiche et la [notification](notifications.md) **yt-dlp** le signale, avec le yt-dlp utilisé et la dernière erreur. Quand la mise à jour est désactivée, elle indique aussi qu’un yt-dlp plus récent est sorti. Le premier téléchargement YouTube qui fonctionne de nouveau envoie « fonctionne de nouveau ».
+
+Quand la plupart de ces échecs viennent de la vérification anti-robot de YouTube (« Sign in to confirm you're not a bot »), le message arrive plutôt sous la forme de la notification **Cookies YouTube** et demande de nouveaux [cookies](youtube-cookies.md).

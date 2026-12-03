@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from mutagen.id3 import ID3, TALB, TDRC, TIT2, TPE1, TPE2, TRCK
 
-from downtify.library_metadata import (
+from downtify.library.metadata import (
     library_entry_for_file,
     read_audio_metadata,
 )

@@ -13,8 +13,8 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from downtify.db.migrations.schema.monitor import DDL
-from downtify.monitor import PlaylistMonitorDB
+from downtify.core.db.migrations.schema.monitor import DDL
+from downtify.monitor.core import PlaylistMonitorDB
 
 DB_URL = os.environ.get('TEST_DATABASE_URL', '')
 

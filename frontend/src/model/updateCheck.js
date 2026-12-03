@@ -2,11 +2,11 @@ import { ref } from 'vue'
 
 import API from '/src/model/api'
 
-// Shape mirrors UpdateChecker.status() in downtify/update_check.py.
+// Shape mirrors UpdateChecker.status() in downtify/core/update_check.py.
 const status = ref(null)
 
 // The backend already checks GitHub Releases on its own hourly loop
-// (downtify/update_check.py) — this just re-reads its cached result
+// (downtify/core/update_check.py) — this just re-reads its cached result
 // often enough that a page left open notices without a full reload.
 const POLL_INTERVAL_MS = 60 * 60 * 1000
 

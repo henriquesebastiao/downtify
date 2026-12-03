@@ -13,7 +13,9 @@ from typing import Any
 
 import pytest
 
-from downtify import cover_sources, downloader, spotify
+from downtify.downloads import downloader
+from downtify.metadata import spotify
+from downtify.tagging import cover_sources
 
 IMAGE_ID = '322b8ded39dc108536090089'
 HOSTS = (

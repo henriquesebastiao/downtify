@@ -1,5 +1,5 @@
 """Artist Watch reads MusicBrainz's release groups too (issue #581, phase
-2): downtify/musicbrainz.py and monitor._musicbrainz_releases.
+2): downtify/metadata/musicbrainz.py and monitor._musicbrainz_releases.
 
 All offline - MusicBrainz, the other catalogues and the downloader are
 faked.
@@ -12,7 +12,9 @@ from typing import Any
 
 import pytest
 
-from downtify import api, monitor, musicbrainz
+from downtify.metadata import musicbrainz
+from downtify.monitor import core as monitor
+from downtify.services import settings as app_settings
 from tests.test_artist_watch_deezer import (
     _credits,
     _dz_track,
@@ -661,7 +663,7 @@ def test_a_group_without_an_official_edition_is_skipped_for_good(
 
 
 def test_settings_default_to_musicbrainz_on():
-    assert api.DEFAULT_SETTINGS['artist_watch_musicbrainz'] is True
+    assert app_settings.DEFAULT_SETTINGS['artist_watch_musicbrainz'] is True
     assert musicbrainz.kinds_from_setting(
-        api.DEFAULT_SETTINGS['artist_watch_musicbrainz_kinds']
+        app_settings.DEFAULT_SETTINGS['artist_watch_musicbrainz_kinds']
     ) == {'mixtape/street', 'soundtrack'}

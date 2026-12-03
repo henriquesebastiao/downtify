@@ -1,11 +1,11 @@
-"""Per-watch storage, activity and provenance (downtify/watch_stats.py)."""
+"""Per-watch storage, activity and provenance (downtify/monitor/watch_stats.py)."""
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from downtify.monitor import MonitoredPlaylist
-from downtify.watch_stats import (
+from downtify.monitor.core import MonitoredPlaylist
+from downtify.monitor.watch_stats import (
     activity_series,
     clamp_days,
     holders_by_file,

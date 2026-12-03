@@ -17,17 +17,31 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, monitor
-from downtify import downloader as downloader_mod
-from downtify.downloader import Downloader
-from downtify.monitor import (
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import Downloader
+from downtify.monitor import core as monitor
+from downtify.monitor.core import (
     SOURCE_SPOTIFY,
     SOURCE_YOUTUBE_MUSIC,
     download_playlist_cover,
     fetch_playlist_cover_url,
 )
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.web.routes import downloads as downloads_routes
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import playlists as playlists_routes
 
 PLAYLIST_NAME = 'My Playlist'
+
+
+@pytest.fixture(autouse=True)
+def _forget_saved_covers(monkeypatch):
+    """Each test starts with no cover remembered as saved or seen."""
+    monkeypatch.setattr(monitor, '_saved_watch_covers', {})
+    monkeypatch.setattr(monitor, '_watch_cover_urls', {})
+    monkeypatch.setattr(monitor.spotify, '_seen_playlist_covers', {})
 
 
 # ── fetch_playlist_cover_url ────────────────────────────────────────────────
@@ -278,18 +292,31 @@ def test_process_batch_downloads_playlist_cover_when_enabled(
 ):
     songs = [{'song_id': 'a', 'name': 'Song A', 'artists': ['Artist A']}]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
     monkeypatch.setattr(
-        api.state, 'settings', {'download_cover_art_playlists': True}
+        app_state.state, 'settings', {'download_cover_art_playlists': True}
     )
-    monkeypatch.setattr(
-        api, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
-    )
-    monkeypatch.setattr(
-        api, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, songs)
-    )
+    for module in (
+        batch_jobs,
+        downloads_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
+        )
+    for module in (
+        batch_jobs,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'fetch_playlist',
+            lambda source, pid: (PLAYLIST_NAME, songs),
+        )
     monkeypatch.setattr(
         monitor.spotify,
         'playlist_cover_url_from_id',
@@ -302,10 +329,10 @@ def test_process_batch_downloads_playlist_cover_when_enabled(
     async def fake_run_download(song, song_id, subdir=None, **_kwargs):
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a'],
             playlist_url='https://open.spotify.com/playlist/pl123',
@@ -322,16 +349,29 @@ def test_process_batch_skips_playlist_cover_when_setting_disabled(
 ):
     songs = [{'song_id': 'a', 'name': 'Song A', 'artists': ['Artist A']}]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
-    monkeypatch.setattr(api.state, 'settings', {})
-    monkeypatch.setattr(
-        api, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
-    )
-    monkeypatch.setattr(
-        api, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, songs)
-    )
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    for module in (
+        batch_jobs,
+        downloads_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
+        )
+    for module in (
+        batch_jobs,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'fetch_playlist',
+            lambda source, pid: (PLAYLIST_NAME, songs),
+        )
 
     def _boom(*_a, **_kw):
         raise AssertionError('should not fetch a playlist cover when off')
@@ -341,10 +381,10 @@ def test_process_batch_skips_playlist_cover_when_setting_disabled(
     async def fake_run_download(song, song_id, subdir=None, **_kwargs):
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a'],
             playlist_url='https://open.spotify.com/playlist/pl123',
@@ -362,11 +402,11 @@ def test_process_batch_skips_playlist_cover_without_a_playlist_url(
     # a cover from, even with the setting on.
     songs = [{'song_id': 'a', 'name': 'Song A', 'artists': ['Artist A']}]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
     monkeypatch.setattr(
-        api.state, 'settings', {'download_cover_art_playlists': True}
+        app_state.state, 'settings', {'download_cover_art_playlists': True}
     )
 
     def _boom(*_a, **_kw):
@@ -377,10 +417,10 @@ def test_process_batch_skips_playlist_cover_without_a_playlist_url(
     async def fake_run_download(song, song_id, subdir=None, **_kwargs):
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a'],
             playlist_url='',
@@ -402,18 +442,31 @@ def test_process_batch_saves_the_cover_before_the_first_track(
         {'song_id': 'b', 'name': 'Song B', 'artists': ['Artist B']},
     ]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
     monkeypatch.setattr(
-        api.state, 'settings', {'download_cover_art_playlists': True}
+        app_state.state, 'settings', {'download_cover_art_playlists': True}
     )
-    monkeypatch.setattr(
-        api, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
-    )
-    monkeypatch.setattr(
-        api, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, songs)
-    )
+    for module in (
+        batch_jobs,
+        downloads_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
+        )
+    for module in (
+        batch_jobs,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module,
+            'fetch_playlist',
+            lambda source, pid: (PLAYLIST_NAME, songs),
+        )
     monkeypatch.setattr(
         monitor.spotify,
         'playlist_cover_url_from_id',
@@ -430,10 +483,10 @@ def test_process_batch_saves_the_cover_before_the_first_track(
         cover_seen.append(cover_path.is_file())
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a', 'job-b'],
             playlist_url='https://open.spotify.com/playlist/pl123',
@@ -489,6 +542,215 @@ def test_check_playlist_saves_the_cover_before_the_first_track(
     assert cover_seen == [True]
 
 
+# ── a watched playlist whose picture changes ───────────────────────────────
+
+
+def _check_no_new_songs(dl, settings=None):
+    """One check of a watch whose playlist has no song to download."""
+
+    async def _scenario():
+        return await monitor.check_playlist(
+            _monitored_playlist(),
+            _FakeMonitorDB(),
+            dl,
+            _fake_broadcast,
+            asyncio.get_running_loop(),
+            settings=settings
+            or {'generate_m3u': True, 'download_cover_art_playlists': True},
+        )
+
+    return asyncio.run(_scenario())
+
+
+def _serve_covers(monkeypatch, covers: dict[str, bytes]) -> list[str]:
+    fetched: list[str] = []
+
+    def _download_cover(url):
+        fetched.append(url)
+        return covers.get(url)
+
+    monkeypatch.setattr(downloader_mod, '_download_cover', _download_cover)
+    return fetched
+
+
+def _no_songs(monkeypatch):
+    monkeypatch.setattr(
+        monitor.spotify, 'playlist_tracks_from_id', lambda spotify_id: []
+    )
+
+
+def test_check_with_no_new_songs_replaces_a_changed_picture(
+    monkeypatch, tmp_path
+):
+    # The playlist had Spotify's four-song mosaic; its owner then
+    # uploaded a picture. No song is new, yet the saved file follows.
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+    _no_songs(monkeypatch)
+    cover = {'url': 'https://mosaic.scdn.co/640/abc'}
+    monkeypatch.setattr(
+        monitor.spotify, 'playlist_cover_url_from_id', lambda pid: cover['url']
+    )
+    _serve_covers(
+        monkeypatch,
+        {
+            'https://mosaic.scdn.co/640/abc': b'MOSAIC',
+            'https://i.scdn.co/image/uploaded': b'UPLOADED',
+        },
+    )
+    cover_path = tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.jpg'
+
+    _check_no_new_songs(dl)
+    assert cover_path.read_bytes() == b'MOSAIC'
+
+    cover['url'] = 'https://i.scdn.co/image/uploaded'
+    _check_no_new_songs(dl)
+    assert cover_path.read_bytes() == b'UPLOADED'
+    # The Monitor page's fallback address follows too.
+    remembered = monitor._watch_cover_urls[(SOURCE_SPOTIFY, 'pl123')][1]
+    assert remembered == 'https://i.scdn.co/image/uploaded'
+
+
+def test_an_unchanged_picture_is_not_downloaded_again(monkeypatch, tmp_path):
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+    _no_songs(monkeypatch)
+    monkeypatch.setattr(
+        monitor.spotify,
+        'playlist_cover_url_from_id',
+        lambda pid: 'https://img/cover',
+    )
+    fetched = _serve_covers(monkeypatch, {'https://img/cover': b'IMG'})
+
+    _check_no_new_songs(dl)
+    _check_no_new_songs(dl)
+
+    assert fetched == ['https://img/cover']
+
+
+def test_a_new_picture_alone_updates_navidrome(monkeypatch, tmp_path):
+    # No song is new, but the picture is: the playlist is synced to
+    # Navidrome (its scan, or the picture of Downtify's own copy there).
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+    _no_songs(monkeypatch)
+    cover = {'url': 'https://img/one'}
+    monkeypatch.setattr(
+        monitor.spotify, 'playlist_cover_url_from_id', lambda pid: cover['url']
+    )
+    _serve_covers(
+        monkeypatch, {'https://img/one': b'ONE', 'https://img/two': b'TWO'}
+    )
+    synced: list[str] = []
+    monkeypatch.setattr(
+        monitor,
+        '_sync_library_playlist',
+        lambda playlist, *a, **k: synced.append(playlist.name),
+    )
+    # The M3U is only rewritten for songs, not for a picture.
+    monkeypatch.setattr(
+        monitor,
+        '_regenerate_m3u',
+        lambda *a, **k: pytest.fail('M3U rewritten for a picture'),
+    )
+
+    _check_no_new_songs(dl)  # the first picture
+    _check_no_new_songs(dl)  # same picture: nothing to do
+    cover['url'] = 'https://img/two'
+    _check_no_new_songs(dl)  # a new one
+
+    assert synced == [PLAYLIST_NAME, PLAYLIST_NAME]
+
+
+def test_a_picture_deleted_by_hand_is_saved_again(monkeypatch, tmp_path):
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+    _no_songs(monkeypatch)
+    monkeypatch.setattr(
+        monitor.spotify,
+        'playlist_cover_url_from_id',
+        lambda pid: 'https://img/cover',
+    )
+    _serve_covers(monkeypatch, {'https://img/cover': b'IMG'})
+    cover_path = tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.jpg'
+
+    _check_no_new_songs(dl)
+    cover_path.unlink()
+    _check_no_new_songs(dl)
+
+    assert cover_path.read_bytes() == b'IMG'
+
+
+def test_a_check_keeps_the_saved_picture_when_the_service_has_none(
+    monkeypatch, tmp_path
+):
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+    _no_songs(monkeypatch)
+    monkeypatch.setattr(
+        monitor.spotify, 'playlist_cover_url_from_id', lambda pid: ''
+    )
+    cover_path = tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.jpg'
+    cover_path.parent.mkdir(parents=True)
+    cover_path.write_bytes(b'OLD')
+
+    _check_no_new_songs(dl)
+
+    assert cover_path.read_bytes() == b'OLD'
+
+
+def test_a_check_without_the_setting_leaves_the_picture_alone(
+    monkeypatch, tmp_path
+):
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+    _no_songs(monkeypatch)
+
+    def _boom(*_a, **_kw):
+        raise AssertionError('should not fetch a playlist cover when off')
+
+    monkeypatch.setattr(monitor.spotify, 'playlist_cover_url_from_id', _boom)
+
+    _check_no_new_songs(dl, settings={'generate_m3u': True})
+
+    assert not (tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.jpg').exists()
+
+
+def test_the_check_uses_the_picture_seen_with_the_songs(monkeypatch, tmp_path):
+    # Spotify's page was read for the songs a moment ago: its picture is
+    # taken from there instead of asking Spotify for the page again.
+    dl = Downloader(download_dir=tmp_path, audio_format='mp3')
+
+    def _songs(spotify_id):
+        monitor.spotify._note_playlist_cover(
+            spotify_id,
+            {'coverArt': {'sources': [{'url': 'https://img/seen'}]}},
+        )
+        return []
+
+    monkeypatch.setattr(monitor.spotify, 'playlist_tracks_from_id', _songs)
+
+    def _boom(*_a, **_kw):
+        raise AssertionError('should not read the page a second time')
+
+    monkeypatch.setattr(monitor.spotify, 'playlist_cover_url_from_id', _boom)
+    _serve_covers(monkeypatch, {'https://img/seen': b'SEEN'})
+
+    _check_no_new_songs(dl)
+
+    cover_path = tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.jpg'
+    assert cover_path.read_bytes() == b'SEEN'
+
+
+def test_seen_playlist_cover_is_read_once_and_goes_stale(monkeypatch):
+    spotify_mod = monitor.spotify
+    now = {'t': 1000.0}
+    monkeypatch.setattr(spotify_mod.time, 'monotonic', lambda: now['t'])
+    entity = {'coverArt': {'sources': [{'url': 'https://img/a'}]}}
+
+    spotify_mod._note_playlist_cover('pl1', entity)
+    assert spotify_mod.seen_playlist_cover('pl1') == 'https://img/a'
+    assert not spotify_mod.seen_playlist_cover('pl1')
+
+    spotify_mod._note_playlist_cover('pl1', entity)
+    now['t'] += spotify_mod._SEEN_COVER_SECONDS + 1
+    assert not spotify_mod.seen_playlist_cover('pl1')
+
+
 # ── api._process_batch explicit cover_url (no real playlist, e.g. an
 # artist's top songs) ──────────────────────────────────────────────────────
 
@@ -498,17 +760,17 @@ def _run_explicit_cover_batch(
 ):
     songs = [{'song_id': 'a', 'name': 'Song A', 'artists': ['Artist A']}]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
-    monkeypatch.setattr(api.state, 'settings', settings)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'settings', settings)
 
     async def fake_run_download(song, song_id, subdir=None, **_kwargs):
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a'],
             playlist_url='',
@@ -597,25 +859,40 @@ def test_write_playlist_m3u_endpoint_downloads_cover_when_enabled(
     track_dir.mkdir()
     (track_dir / 'Artist A - Song A.mp3').write_bytes(b'\x00')
 
-    monkeypatch.setattr(api.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
     monkeypatch.setattr(
-        api.state, 'settings', {'download_cover_art_playlists': True}
+        app_state.state, 'settings', {'download_cover_art_playlists': True}
     )
-    monkeypatch.setattr(
-        api, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
-    )
-    monkeypatch.setattr(
-        api, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, [])
-    )
+    for module in (
+        batch_jobs,
+        downloads_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
+        )
+    for module in (
+        batch_jobs,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, [])
+        )
     captured = {}
 
     def _fake_cover(source, playlist_id, m3u_path, settings):
         captured['args'] = (source, playlist_id, m3u_path, settings)
 
-    monkeypatch.setattr(api, 'download_playlist_cover', _fake_cover)
+    for module in (
+        batch_jobs,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(module, 'download_playlist_cover', _fake_cover)
 
     result = asyncio.run(
-        api.write_playlist_m3u_endpoint(
+        playlists_routes.write_playlist_m3u_endpoint(
             _JsonRequest(
                 _write_m3u_payload(f'{PLAYLIST_NAME}/Artist A - Song A.mp3')
             )
@@ -626,32 +903,47 @@ def test_write_playlist_m3u_endpoint_downloads_cover_when_enabled(
     source, playlist_id, m3u_path, settings = captured['args']
     assert (source, playlist_id) == (SOURCE_SPOTIFY, 'pl123')
     assert m3u_path == Path(result['path'])
-    assert settings is api.state.settings
+    assert settings is app_state.state.settings
 
 
 def test_write_playlist_m3u_endpoint_skips_cover_when_no_tracks_resolved(
     monkeypatch, tmp_path
 ):
     dl = Downloader(download_dir=tmp_path, audio_format='mp3')
-    monkeypatch.setattr(api.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
     monkeypatch.setattr(
-        api.state, 'settings', {'download_cover_art_playlists': True}
+        app_state.state, 'settings', {'download_cover_art_playlists': True}
     )
-    monkeypatch.setattr(
-        api, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
-    )
-    monkeypatch.setattr(
-        api, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, [])
-    )
+    for module in (
+        batch_jobs,
+        downloads_routes,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'parse_playlist_url', lambda url: (SOURCE_SPOTIFY, 'pl123')
+        )
+    for module in (
+        batch_jobs,
+        monitor_routes,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(
+            module, 'fetch_playlist', lambda source, pid: (PLAYLIST_NAME, [])
+        )
 
     def _boom(*_a, **_kw):
         raise AssertionError('should not attempt a cover download')
 
-    monkeypatch.setattr(api, 'download_playlist_cover', _boom)
+    for module in (
+        batch_jobs,
+        playlists_routes,
+    ):
+        monkeypatch.setattr(module, 'download_playlist_cover', _boom)
 
     with pytest.raises(HTTPException) as exc_info:
         asyncio.run(
-            api.write_playlist_m3u_endpoint(
+            playlists_routes.write_playlist_m3u_endpoint(
                 _JsonRequest(_write_m3u_payload('missing/does-not-exist.mp3'))
             )
         )

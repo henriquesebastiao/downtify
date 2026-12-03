@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, deezer
-from downtify.deezer import (
+from downtify.metadata import deezer
+from downtify.metadata.deezer import (
     album_track_counts,
     finder_album,
     finder_artist,
@@ -18,6 +18,7 @@ from downtify.deezer import (
     finder_artist_songs,
     finder_search,
 )
+from downtify.web.routes import search as search_routes
 
 _PLACEHOLDER = (
     'https://cdn-images.dzcdn.net/images/artist/'
@@ -109,7 +110,7 @@ _SEARCH_TABLE = {
 
 
 def test_finder_search_maps_every_section():
-    with patch('downtify.deezer.httpx.get', _routes(_SEARCH_TABLE)):
+    with patch('downtify.metadata.deezer.httpx.get', _routes(_SEARCH_TABLE)):
         result = finder_search('the artist')
 
     song = result['songs'][0]
@@ -147,7 +148,7 @@ def test_finder_search_maps_every_section():
 
 def test_finder_search_remembers_album_track_counts():
     fake = _routes(_SEARCH_TABLE)
-    with patch('downtify.deezer.httpx.get', fake):
+    with patch('downtify.metadata.deezer.httpx.get', fake):
         finder_search('the artist')
         # Known from the search row - no request needed.
         assert album_track_counts(['70']) == {'70': 12}
@@ -155,7 +156,7 @@ def test_finder_search_remembers_album_track_counts():
 
 
 def test_finder_search_blank_query_makes_no_request():
-    with patch('downtify.deezer.httpx.get') as mock_get:
+    with patch('downtify.metadata.deezer.httpx.get') as mock_get:
         assert finder_search('   ') == {
             'songs': [],
             'albums': [],
@@ -170,7 +171,7 @@ def test_finder_search_keeps_songs_when_the_extras_fail():
     table['https://api.deezer.com/search/artist'] = {
         'error': {'code': 4, 'message': 'Quota limit exceeded'}
     }
-    with patch('downtify.deezer.httpx.get', _routes(table)):
+    with patch('downtify.metadata.deezer.httpx.get', _routes(table)):
         result = finder_search('the artist')
     assert [s['name'] for s in result['songs']] == ['Song']
     assert result['albums'] == []
@@ -180,7 +181,7 @@ def test_finder_search_keeps_songs_when_the_extras_fail():
 def test_finder_search_raises_when_the_song_search_fails():
     table = dict(_SEARCH_TABLE)
     table['https://api.deezer.com/search'] = Exception('boom')
-    with patch('downtify.deezer.httpx.get', _routes(table)):
+    with patch('downtify.metadata.deezer.httpx.get', _routes(table)):
         with pytest.raises(ValueError, match='Could not reach Deezer'):
             finder_search('the artist')
 
@@ -222,8 +223,10 @@ _FULL = {
 
 def test_finder_artist_maps_profile_related_and_top_songs():
     with (
-        patch('downtify.deezer.httpx.get', _routes(_ARTIST_TABLE)),
-        patch('downtify.deezer.fetch_artist_full', return_value=_FULL) as full,
+        patch('downtify.metadata.deezer.httpx.get', _routes(_ARTIST_TABLE)),
+        patch(
+            'downtify.metadata.deezer.fetch_artist_full', return_value=_FULL
+        ) as full,
     ):
         artist = finder_artist('7', 'pt-BR')
     full.assert_called_once_with('7', 'pt-BR')
@@ -243,9 +246,9 @@ def test_finder_artist_extras_fail_quietly():
     table['https://api.deezer.com/artist/7/related'] = Exception('boom')
     table['https://api.deezer.com/artist/7/top'] = Exception('boom')
     with (
-        patch('downtify.deezer.httpx.get', _routes(table)),
+        patch('downtify.metadata.deezer.httpx.get', _routes(table)),
         patch(
-            'downtify.deezer.fetch_artist_full',
+            'downtify.metadata.deezer.fetch_artist_full',
             side_effect=ValueError('no bio'),
         ),
     ):
@@ -261,8 +264,8 @@ def test_finder_artist_raises_when_the_artist_does_not_resolve():
     table = dict(_ARTIST_TABLE)
     table['https://api.deezer.com/artist/7'] = {'error': {'code': 800}}
     with (
-        patch('downtify.deezer.httpx.get', _routes(table)),
-        patch('downtify.deezer.fetch_artist_full', return_value=None),
+        patch('downtify.metadata.deezer.httpx.get', _routes(table)),
+        patch('downtify.metadata.deezer.fetch_artist_full', return_value=None),
     ):
         with pytest.raises(ValueError, match='Deezer refused'):
             finder_artist('7')
@@ -287,7 +290,7 @@ def test_finder_artist_albums_leaves_unknown_track_counts_empty():
         }
     }
     deezer._ALBUM_TRACK_COUNTS['71'] = 10
-    with patch('downtify.deezer.httpx.get', _routes(table)):
+    with patch('downtify.metadata.deezer.httpx.get', _routes(table)):
         albums = finder_artist_albums('7')
     newest, older = albums
     assert newest['name'] == 'Newest'
@@ -307,7 +310,7 @@ def test_album_track_counts_reads_the_tracklist_total_once():
         'https://api.deezer.com/album/71/tracks': Exception('boom'),
     }
     fake = _routes(table)
-    with patch('downtify.deezer.httpx.get', fake):
+    with patch('downtify.metadata.deezer.httpx.get', fake):
         assert album_track_counts(['70', '71', 'x', '70']) == {'70': 11}
         # Remembered: asking again makes no new request for it.
         assert album_track_counts(['70']) == {'70': 11}
@@ -317,7 +320,7 @@ def test_album_track_counts_reads_the_tracklist_total_once():
 
 
 def test_album_track_counts_ignores_non_numeric_ids():
-    with patch('downtify.deezer.httpx.get') as mock_get:
+    with patch('downtify.metadata.deezer.httpx.get') as mock_get:
         assert album_track_counts(['', 'abc', '../1']) == {}
     mock_get.assert_not_called()
 
@@ -348,7 +351,7 @@ def test_finder_album_maps_details_and_tracks():
             'tracks': {'data': [_track_row(1, 'First'), bare_row]},
         }
     }
-    with patch('downtify.deezer.httpx.get', _routes(table)):
+    with patch('downtify.metadata.deezer.httpx.get', _routes(table)):
         album = finder_album('70')
     tracks = album.pop('tracks')
     assert album == {
@@ -385,14 +388,14 @@ def test_finder_album_maps_details_and_tracks():
 
 def test_finder_artist_endpoint_returns_plain_text_bio(monkeypatch):
     monkeypatch.setattr(
-        api.deezer,
+        deezer,
         'finder_artist',
         lambda artist_id, lang: {
             'name': 'The Artist',
             'bio_html': '<p>First.</p><p>Second &amp; last.</p>',
         },
     )
-    artist = api.finder_artist_endpoint(artist_id='7', lang='en')
+    artist = search_routes.finder_artist_endpoint(artist_id='7', lang='en')
     assert 'bio_html' not in artist
     assert artist['bio'] == 'First.\n\nSecond & last.'
 
@@ -401,9 +404,9 @@ def test_finder_endpoints_turn_deezer_failures_into_502(monkeypatch):
     def fail(*_args, **_kwargs):
         raise ValueError('Could not reach Deezer')
 
-    monkeypatch.setattr(api.deezer, 'finder_album', fail)
+    monkeypatch.setattr(deezer, 'finder_album', fail)
     with pytest.raises(HTTPException) as exc:
-        api.finder_album_endpoint(album_id='70')
+        search_routes.finder_album_endpoint(album_id='70')
     assert exc.value.status_code == 502
 
 
@@ -425,8 +428,8 @@ def test_finder_artist_songs_keeps_only_that_artist_across_pages():
     }
     fake = _routes(table)
     with (
-        patch('downtify.deezer.httpx.get', fake),
-        patch('downtify.deezer._throttle', lambda: None),
+        patch('downtify.metadata.deezer.httpx.get', fake),
+        patch('downtify.metadata.deezer._throttle', lambda: None),
     ):
         songs = finder_artist_songs('8691', 'Charlie Brown Jr.')
     assert [s['name'] for s in songs] == ['Only the Artist', 'Page Two']
@@ -453,15 +456,15 @@ def test_finder_artist_songs_reads_a_bounded_number_of_pages(monkeypatch):
             },
         )
 
-    monkeypatch.setattr('downtify.deezer._throttle', lambda: None)
-    with patch('downtify.deezer.httpx.get', side_effect=fake_get):
+    monkeypatch.setattr('downtify.metadata.deezer._throttle', lambda: None)
+    with patch('downtify.metadata.deezer.httpx.get', side_effect=fake_get):
         songs = finder_artist_songs('8691', 'Charlie Brown Jr.')
     assert len(calls) == deezer.ARTIST_SONGS_MAX_PAGES
     assert len(songs) == deezer.ARTIST_SONGS_MAX_PAGES
 
 
 def test_finder_artist_songs_blank_input_asks_nothing():
-    with patch('downtify.deezer.httpx.get') as get:
+    with patch('downtify.metadata.deezer.httpx.get') as get:
         assert finder_artist_songs('', 'Name') == []
         assert finder_artist_songs('8691', '  ') == []
     get.assert_not_called()
@@ -469,11 +472,13 @@ def test_finder_artist_songs_blank_input_asks_nothing():
 
 def test_finder_artist_songs_endpoint_is_shaped_like_a_search(monkeypatch):
     monkeypatch.setattr(
-        api.deezer,
+        deezer,
         'finder_artist_songs',
         lambda artist_id, name: [{'name': f'{name} {artist_id}'}],
     )
-    assert api.finder_artist_songs_endpoint(artist_id='8691', name='X') == {
+    assert search_routes.finder_artist_songs_endpoint(
+        artist_id='8691', name='X'
+    ) == {
         'songs': [{'name': 'X 8691'}],
         'albums': [],
         'artists': [],
@@ -482,7 +487,7 @@ def test_finder_artist_songs_endpoint_is_shaped_like_a_search(monkeypatch):
     def fail(*_args):
         raise ValueError('Could not reach Deezer')
 
-    monkeypatch.setattr(api.deezer, 'finder_artist_songs', fail)
+    monkeypatch.setattr(deezer, 'finder_artist_songs', fail)
     with pytest.raises(HTTPException) as exc:
-        api.finder_artist_songs_endpoint(artist_id='8691', name='X')
+        search_routes.finder_artist_songs_endpoint(artist_id='8691', name='X')
     assert exc.value.status_code == 502

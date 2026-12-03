@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from downtify.library_listing_store import LISTING_FORMAT, LibraryListingStore
-from downtify.library_metadata_cache import META_VERSION
+from downtify.library.listing_store import LISTING_FORMAT, LibraryListingStore
+from downtify.library.metadata_cache import META_VERSION
 
 
 def _set_columns(store: LibraryListingStore, **columns) -> None:

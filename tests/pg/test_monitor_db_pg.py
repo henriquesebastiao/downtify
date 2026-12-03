@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from downtify.db.config import Dialect
-from downtify.db.dialect import table_exists
-from downtify.monitor import (
+from downtify.core.db.config import Dialect
+from downtify.core.db.dialect import table_exists
+from downtify.monitor.core import (
     ALL_RELEASE_TYPES,
     KIND_ARTIST,
     PlaylistMonitorDB,
     delete_user_watches,
     repoint_downloaded_file,
 )
-from downtify.watch_history import OUTCOME_DOWNLOADED
+from downtify.monitor.watch_history import OUTCOME_DOWNLOADED
 from tests.db.helpers import query
 
 SPOTIFY_ID = 'sp-road-trip'

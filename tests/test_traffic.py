@@ -12,14 +12,14 @@ import sqlite3
 
 import pytest
 
-from downtify import traffic as traffic_mod
-from downtify.db.core import Database
-from downtify.traffic import (
+from downtify.auth import traffic as traffic_mod
+from downtify.auth.traffic import (
     DIRECTION_IN,
     DIRECTION_OUT,
     TrafficCounters,
     traffic_flush_loop,
 )
+from downtify.core.db.core import Database
 from tests.db.helpers import query
 
 

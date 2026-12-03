@@ -1,4 +1,4 @@
-"""Merging duplicate songs (downtify/duplicate_merge.py, the Doctor's
+"""Merging duplicate songs (downtify/doctor/duplicate_merge.py, the Doctor's
 duplicate review): every reference moves to the copy kept, so nothing is
 missing afterwards and nothing is downloaded again (issue #582).
 
@@ -13,9 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from downtify import doctor_routes, m3u, monitor
-from downtify.deemix_upgrade_store import AudioReplacementStore
-from downtify.duplicate_merge import (
+from downtify.doctor.duplicate_merge import (
     KeptApart,
     MergeError,
     MergeStores,
@@ -24,18 +22,24 @@ from downtify.duplicate_merge import (
     plan_merge,
     relink_duplicates,
 )
-from downtify.file_providers import FileProviders
-from downtify.library_cache_keys import file_content_key
-from downtify.library_catalog import LibraryContext
-from downtify.library_delete import delete_library_file
-from downtify.library_sync import LibrarySync
-from downtify.library_usage import duplicates
-from downtify.library_visibility import LibraryVisibility
-from downtify.likes import LikedTracks
-from downtify.monitor import LibraryStores, PlaylistMonitorDB
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
-from downtify.track_owners import TrackOwners
+from downtify.downloads.file_providers import FileProviders
+from downtify.library.cache_keys import file_content_key
+from downtify.library.catalog import LibraryContext
+from downtify.library.delete import delete_library_file
+from downtify.library.sync import LibrarySync
+from downtify.library.track_index import TrackIndex
+from downtify.library.track_owners import TrackOwners
+from downtify.library.usage import duplicates
+from downtify.library.visibility import LibraryVisibility
+from downtify.monitor import core as monitor
+from downtify.monitor.core import LibraryStores, PlaylistMonitorDB
+from downtify.playlists import m3u
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.likes import LikedTracks
+from downtify.services import state as app_state
+from downtify.upgrade.deemix_store import AudioReplacementStore
+from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import playlists as playlists_routes
 
 ONE_DANCE = '1zi7xx7UVEFkmKfv06H8x0'
 OURS = 'Drake/Drake, WizKid, Kyla - One Dance.mp3'
@@ -448,9 +452,9 @@ def test_the_apps_sync_list_sees_the_library_after_the_merge(monkeypatch):
     monkeypatch.setattr(doctor_routes, '_publish_library', published.append)
     monkeypatch.setattr(doctor_routes, 'leftover_references', lambda *a: [])
     monkeypatch.setattr(doctor_routes, '_settle_review', lambda *a: None)
-    monkeypatch.setattr(doctor_routes.api.state, 'library_trash', None)
+    monkeypatch.setattr(app_state.state, 'library_trash', None)
     monkeypatch.setattr(
-        doctor_routes.api, 'announce_playlists_changed', nothing
+        playlists_routes, 'announce_playlists_changed', nothing
     )
 
     result = asyncio.run(

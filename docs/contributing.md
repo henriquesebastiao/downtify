@@ -83,14 +83,24 @@ The English pages in `docs/` are the source; every other language mirrors them i
 
 ```
 downtify/
-├── downtify/          # Python backend
-│   ├── api.py         # FastAPI router
-│   ├── downloader.py  # yt-dlp + mutagen pipeline
-│   ├── spotify.py     # Spotify embed scraping
-│   ├── providers.py   # YouTube Music search
-│   ├── monitor.py     # Playlist monitor
-│   ├── lyrics.py      # lrclib integration
-│   └── m3u.py         # M3U generation
+├── downtify/          # Python backend, one package per area
+│   ├── cli.py         # Command line: web | auth-reset | db-migrate
+│   ├── web/           # HTTP layer: app.py (build_app), routes/ (one router per area)
+│   ├── services/      # Runtime state + workflows shared by routes and loops
+│   ├── core/          # Database, paths, logging, proxy, backups
+│   ├── auth/          # Accounts, sessions, pairing, OIDC, quotas
+│   ├── metadata/      # Spotify embed, Deezer, iTunes, MusicBrainz, ...
+│   ├── sources/       # YouTube Music / SoundCloud search, slskd, Deemix, yt-dlp
+│   ├── downloads/     # yt-dlp + mutagen pipeline, queue, file naming
+│   ├── tagging/       # Tags, covers, lyrics (lrclib, NetEase), ReplayGain
+│   ├── library/       # Catalog, listings, visibility, trash, sync feed
+│   ├── playlists/     # M3U generation, manual playlists, sharing, likes
+│   ├── monitor/       # Playlist and artist monitor
+│   ├── discovery/     # Discover, artist profiles
+│   ├── player/        # Streaming, podcasts, play history, stats
+│   ├── upgrade/       # Library upgrade, audio replacement
+│   ├── doctor/        # The Doctor
+│   └── integrations/  # Navidrome, Aurral, Discord, notifications
 ├── frontend/          # Vue 3 + Vite frontend
 │   └── src/
 │       └── i18n/      # Translation files
@@ -99,10 +109,12 @@ downtify/
 │   ├── pt-BR/ …       # One folder per translated language, same file names
 │   └── .vitepress/
 │       └── locales/   # Each language's site text and sidebar titles
-├── main.py            # Entry point
+├── main.py            # Entry point (starts downtify/cli.py)
 ├── Dockerfile
 └── docker-compose.yml
 ```
+
+The backend is organized by domain, with the HTTP layer kept apart: a package under `downtify/` holds one area's rules and storage, and only `downtify/web/` knows about requests. Dependencies point one way — `web` → `services` → the domain packages → `core` — so a route parses the request, calls a service or a domain function and shapes the answer. `CONTRIBUTING.md` in the repository explains the layers and where new code goes.
 
 ## Translating
 

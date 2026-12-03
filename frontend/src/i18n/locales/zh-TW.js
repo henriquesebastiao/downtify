@@ -165,6 +165,19 @@ export default {
     add: '將播放清單加入最愛',
     remove: '將播放清單從最愛移除',
   },
+  savedLinks: {
+    title: '已儲存的連結',
+    hint: '你從連結儲存的播放清單和專輯。開啟時永遠是最新內容：媒體庫中已有的歌曲從媒體庫播放，其餘以串流播放。不會下載任何內容。',
+    save: '儲存',
+    saved: '已儲存',
+    saveHint:
+      '將此頁面保留在「媒體庫 → 播放清單」中，以便稍後串流收聽。不會下載任何內容。',
+    unsaveHint: '從已儲存的連結中移除',
+    added: '已將「{name}」儲存到媒體庫',
+    removed: '已從已儲存的連結中移除「{name}」',
+    open: '開啟媒體庫',
+    remove: '移除',
+  },
   normalization: {
     level: '播放音量等級',
     levelNormal: '標準',
@@ -274,6 +287,7 @@ export default {
     queue: '佇列',
     monitor: '監控',
     discover: '探索',
+    stats: '統計',
     podcasts: 'Podcast',
     charts: '排行榜',
     similar: '相似歌曲',
@@ -487,6 +501,29 @@ export default {
     playCountSpotify: 'Spotify 播放次數',
     playCountYoutubeMusic: 'YouTube Music 播放次數（約略值）',
   },
+  stillMissing: {
+    hint: '所有下載失敗且之後仍未下載成功的歌曲，來自你的監看和佇列。清單會保存，重新整理或重新啟動後仍會保留。任何來源下載成功後，歌曲就會離開此清單。更新後（yt-dlp 修正、新來源）再試一次。',
+    tryAll: '全部重試（{count}）',
+    tryOne: '重試',
+    retrying: '正在重試',
+    fromQueue: '來自佇列',
+    attempts: {
+      one: '失敗 {count} 次',
+      other: '失敗 {count} 次',
+    },
+    since: '首次 {when}',
+    last: '最近 {when}',
+    emptyTitle: '沒有缺少',
+    emptyBody: '所有失敗的歌曲之後都已下載。',
+    started: {
+      one: '已開始 {count} 項重試',
+      other: '已開始 {count} 項重試',
+    },
+    checkFailed: {
+      one: '無法檢查 {count} 個監看',
+      other: '無法檢查 {count} 個監看',
+    },
+  },
   slskdMisses: {
     title: '為何沒有使用 slskd',
     hint: 'slskd 沒有結果後，由其他來源下載或哪裡都找不到的歌曲。點擊某個原因查看範例和可調整的設定。',
@@ -511,6 +548,7 @@ export default {
       transfer_failed: '傳輸失敗',
       tag_mismatch: '檔案裡是別的歌',
       unknown: '未知',
+      offline: 'slskd 未連上 Soulseek 網路',
     },
     fix: {
       not_configured: '在「設定 → 音訊來源」中填寫伺服器網址和 API 金鑰。',
@@ -531,6 +569,8 @@ export default {
       tag_mismatch:
         '下載檔案的標籤指向另一首歌，因此被擱置並保留在 slskd 資料夾中。',
       unknown: '記錄時沒有原因。',
+      offline:
+        'slskd 正在執行，但沒有登入 Soulseek 網路（Soulseek 伺服器停擺，或 slskd 中斷了連線）。slskd 會自動重新連線；連續發生多次後下載會暫停（設定 → 音訊來源）。',
     },
   },
   queue: {
@@ -549,6 +589,7 @@ export default {
     tabQueued: '等待中',
     tabDone: '已完成',
     tabFailed: '失敗',
+    tabMissing: '仍然缺少',
     tabAll: '全部',
     countActive: { one: '{count} 首下載中', other: '{count} 首下載中' },
     countQueued: { one: '{count} 首等待中', other: '{count} 首等待中' },
@@ -604,6 +645,21 @@ export default {
     importHint: '從 Soundiiz、TuneMyMusic、Exportify 等服務匯出的 CSV。',
     importButton: '選擇 CSV 檔案',
     importFailed: '無法匯入這個 CSV 檔案。',
+    bySourceSwitch: '顯示每個來源',
+    bySourceSwitchHint: '每個音訊來源對這些歌曲的結果，依嘗試順序排列。',
+    bySourceTitle: '依來源統計失敗',
+    bySourceHint:
+      '每首歌曲在它嘗試過的每個來源下各計一次。如果某個來源幾乎每首都失敗，問題出在該來源，而不是歌曲。',
+    bySourceSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    sourcesTried: '已嘗試的來源',
+    sourceNothing: '什麼也沒找到',
+    sourceNothingBecause: '沒找到可用的',
+    sourceSkipped: '找到的檔案格式應避免',
+    sourceFailed: '下載失敗',
+    sourceRejected: '已下載，但與發行版本不符',
+    sourceNotRecorded: '未記錄',
+    sourceNotRecordedHint:
+      '在此版本開始依來源記錄詳情之前就已失敗，或尚未嘗試任何來源。',
   },
   library: {
     title: '媒體庫',
@@ -779,6 +835,13 @@ export default {
     acoustidNoKey: '請先儲存你的 AcoustID API 金鑰。',
     acoustidNoTool: '伺服器無法產生指紋：請安裝 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '開啟設定',
+    replaygain: '加入 ReplayGain 標籤',
+    replaygainHint:
+      '測量沒有音軌增益的檔案的響度，並寫入 ReplayGain 標籤，供 Navidrome 等播放器使用。',
+    replaygainQuickTitle: '舊歌曲的 ReplayGain',
+    replaygainQuickHint:
+      'Navidrome 和許多其他播放器會依檔案中的 ReplayGain 標籤統一歌曲音量。這裡會用 FFmpeg 測量每首沒有這些標籤的歌曲，並寫入音軌增益和峰值（Opus 檔案寫入 R128_TRACK_GAIN）。只有這些標籤會改變，並和其他升級一樣經過已驗證的副本。測量需要讀取整個檔案，因此大型資料庫需要一些時間；內建播放器已測量過的歌曲不會重新測量。',
+    replaygainAddButton: '加入 ReplayGain 標籤',
     lyricsPlainOnly: '只有非同步歌詞：{count} — 找到同步歌詞後取代',
     lyricsOutcome: '已新增歌詞：{added} · 未找到：{notFound} · 失敗：{failed}',
     completed: '已升級',
@@ -796,7 +859,53 @@ export default {
     stageLyrics: '尋找歌詞中',
     stageWriting: '寫入檔案中',
     stageFingerprint: '正在產生指紋',
+    stageMeasuring: '正在測量響度',
     loadFailed: '無法載入媒體庫升級',
+  },
+  stats: {
+    title: '統計',
+    subtitle: '你聽了什麼、下載了什麼。',
+    allTime: '全部時間',
+    loading: '正在載入你的統計',
+    loadFailed: '無法載入你的統計。',
+    startsNowTitle: '你的收聽統計從現在開始',
+    startsNowBody:
+      'Downtify 之前沒有記錄你播放過哪些歌曲，所以播放次數從現在開始計算：一首歌播放到一半（或四分鐘）就算一次。你的下載則從一開始就會統計。',
+    tilePlays: '播放次數',
+    tileTime: '收聽時間',
+    tileSongs: '歌曲',
+    tileArtists: '藝人',
+    tileDownloads: '已下載',
+    downloadsTileHint: '仍在媒體庫中的歌曲',
+    tileDisk: '磁碟空間',
+    diskTileHint: '你的下載所佔用的空間',
+    activityTitle: '隨時間變化',
+    playsRow: '播放次數',
+    downloadsRow: '下載的歌曲',
+    perDay: '每日',
+    perWeek: '每週',
+    perMonth: '每月',
+    topArtists: '最常聽的藝人',
+    topTracks: '最常聽的歌曲',
+    topAlbums: '最常聽的專輯',
+    noPlays: '這段期間沒有播放任何內容。',
+    genresTitle: '曲風',
+    genresHint: '依每首歌的曲風標籤統計的播放次數。',
+    noGenres: '播放過的歌曲都沒有曲風標籤。',
+    otherGenres: { one: '另外 {count} 種曲風', other: '另外 {count} 種曲風' },
+    noGenre: { one: '{count} 次播放沒有曲風', other: '{count} 次播放沒有曲風' },
+    downloadsTitle: '你的下載',
+    downloadsHint: '這段期間你下載且仍在媒體庫中的歌曲，依藝人統計。',
+    noDownloads: '這段期間沒有下載任何內容。',
+    plays: { one: '{count} 次播放', other: '{count} 次播放' },
+    songs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    trackedSince: '自 {date} 起統計播放次數。只有你能看到自己的統計。',
+    clear: '清除統計',
+    clearTitle: '要清除你的統計嗎？',
+    clearBody:
+      '你播放過的歌曲紀錄會被刪除，收聽統計從零開始。你的下載和「探索」的收聽記錄維持不變。',
+    cleared: '統計已清除',
+    clearFailed: '無法清除你的統計。',
   },
   usage: {
     title: '儲存空間與用量',
@@ -911,6 +1020,47 @@ export default {
       metadata: '藝人照片和簡介',
       temporary: '暫存檔案',
       other: '其他',
+    },
+    forecast: {
+      title: '磁碟何時會滿',
+      hint: '依最近 {weeks} 週的成長計算，與上方選擇的期間無關。',
+      fullIn: '約 {span}後存滿',
+      beyond: '十年以上都不會存滿',
+      notGrowing: '磁碟沒有在變滿',
+      notGrowingHint: '資料庫最近沒有以平常的速度成長，因此無法給出日期。',
+      backlogTooBig: '待下載的內容放不下',
+      backlogTooBigHint: '還有約 {size} 待下載，而磁碟只剩 {free} 可用。',
+      around: '大約在 {date}，目前可用 {free}。',
+      range: '若維持最近兩週的速度，在 {soonest}；以較慢的速度，在 {latest}。',
+      tenYears: '十年以上',
+      rough: {
+        one: '目前只有 {count} 天的紀錄，所以這只是粗略估計。',
+        other: '目前只有 {count} 天的紀錄，所以這只是粗略估計。',
+      },
+      span: {
+        day: { one: '{count} 天', other: '{count} 天' },
+        week: { one: '{count} 週', other: '{count} 週' },
+        month: { one: '{count} 個月', other: '{count} 個月' },
+        year: { one: '{count} 年', other: '{count} 年' },
+      },
+      usualPace: '平常速度',
+      recentPace: { one: '最近一天', other: '最近 {count} 天' },
+      stillTitle: '尚待下載',
+      stillHint:
+        '{songs} 首歌曲，以每首 {each} 計約 {size}，會先從可用空間中扣除。',
+      queue: '佇列中等待',
+      leftOutTitle: '未計入平常速度',
+      leftOutHint: '一次性的暴增，會讓磁碟看起來比實際早得多就存滿。',
+      firstCheck: '{name}：首次下載',
+      busyWeek: '忙碌的一週，{from} – {to}',
+      driversTitle: '是什麼在成長',
+      driversHint:
+        '每個追蹤項目在首次下載之後新增的內容，以最近 {weeks} 週的每週平均計算。',
+      moreWatches: {
+        one: '另外 {count} 個追蹤項目',
+        other: '另外 {count} 個追蹤項目',
+      },
+      otherGrowth: '其他所有（手動下載，減去刪除）',
     },
   },
   album: {
@@ -1381,6 +1531,12 @@ export default {
     save: '儲存',
     saved: '監看項目已更新',
     retargeted: '現在監看 {name}',
+    filterCantRead: '無法讀取',
+    cantRead: '無法讀取',
+    cantReadLine:
+      '{reason}。最近 {count} 次檢查都失敗了，因此在能重新讀取之前，此追蹤項目不會取得新歌曲。',
+    cantReadTitle:
+      '{reason}。連續 {count} 次檢查失敗（首次在 {when}）；在能讀取之前，此追蹤項目不會取得新歌曲。錯誤：{error}',
   },
   artistReleases: {
     title: '作品',
@@ -1553,6 +1709,8 @@ export default {
     },
     noSongs: '磁碟上沒有來自此監看項目的歌曲',
     noSongsHint: '檢查時下載歌曲或在媒體庫中找到歌曲後，就會顯示在這裡。',
+    nextTry: '下次嘗試 {when}',
+    nextTryNextCheck: '下次檢查時重試',
   },
   origin: {
     menu: '歌曲來源',
@@ -1817,6 +1975,9 @@ export default {
     avoidFormatsHint:
       '下載絕不會把這些格式的檔案放進資料庫。slskd 會跳過它們另找檔案；若某個來源仍給出這種檔案，就當作什麼也沒找到，改試下一個來源。下載格式本身不能列入其中。',
     avoidFormatsLocked: '下載格式不能被避免',
+    verifyAudio: '檢查下載的音訊',
+    verifyAudioHint:
+      '從 YouTube 或 SoundCloud 下載的每首歌都會解碼一次。若音訊已損壞（長度不對或有解碼錯誤），就改為下載次佳格式。每首歌要多花一點時間。',
     filesGroup: '檔案',
     template: '檔案名稱',
     templateHint: '使用 / 建立資料夾。',
@@ -1826,8 +1987,14 @@ export default {
     byAlbum: '依專輯整理',
     byAlbumHint:
       '將歌曲存到各專輯的資料夾。搭配「依藝人整理」時會變成「藝人/專輯」。',
+    matchFolderCase: '沿用僅大小寫不同的資料夾和檔案',
+    matchFolderCaseHint:
+      '在區分大小寫的磁碟上，新的下載會放進名稱僅大小寫不同的現有資料夾（「LINKIN PARK」放進「Linkin Park」），而不是再建立一個；名稱僅大小寫不同的檔案會被視為該歌曲的檔案，而不會再儲存一份。標籤不會變更。',
     overwrite: '檔案已存在時重新下載',
     overwriteHint: '關閉後會略過媒體庫中已有的歌曲，節省流量。',
+    overwriteKeepBetter: '僅以同等或更好的音訊取代',
+    overwriteKeepBetterHint:
+      '再次下載的歌曲只有在音訊至少同樣好時才會取代你已有的檔案：無損優先於失真格式，其次比較位元率。否則你已有的檔案會保持不變。',
     completeAlbums: '保持每張專輯完整',
     completeAlbumsHint:
       '藝人監看會為歌曲所在的每個發行（專輯、精選輯、豪華版）重新下載一份，而不是連結你已有的副本。會佔用更多磁碟空間。',
@@ -1858,6 +2025,10 @@ export default {
     syncDelay: '同步查詢間隔',
     syncDelayHint:
       '每匯入一批歌曲（數量等於同時下載數）後先等待，再查詢歌詞、封面和曲風。有助於避免大型資料夾觸發速率限制。',
+    loudnessGroup: '響度',
+    replaygain: '寫入 ReplayGain 標籤',
+    replaygainHint:
+      '測量每個新下載的檔案，並把音軌增益和峰值寫入檔案，讓 Navidrome 等播放器可以統一音量。每首歌會多花幾秒鐘。舊檔案可透過「資料庫 → 升級資料庫」加入。預設關閉。',
     idsGroup: '歌曲識別碼',
     isrc: '寫入 ISRC 代碼',
     isrcHint:
@@ -2118,6 +2289,50 @@ export default {
     experimental: '實驗性功能',
     experimentalHint:
       '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Downtify 版本間仍可能變更。',
+    slskdOutagePause: 'slskd 無法使用時暫停下載',
+    slskdOutagePauseHint:
+      '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      '從 YouTube 下載的程式。YouTube 經常變動，舊版 yt-dlp 在更新前會讓每次下載都失敗。',
+    ytdlpRunning: '使用中：{version}',
+    ytdlpFromImage: '內建',
+    ytdlpFromUpdate: '已更新',
+    ytdlpLatest: '最新：{version}',
+    ytdlpChecked: '檢查於 {when}',
+    ytdlpAuto: '自動更新 yt-dlp',
+    ytdlpAutoHint:
+      'Downtify 每天檢查一次是否有較新的 yt-dlp，從 PyPI 下載，以公布的檢查碼核對，並用一部 YouTube 影片測試。只有通過測試的版本才會使用；先前的版本會保留。',
+    ytdlpAutoRestart: '閒置時重新啟動',
+    ytdlpAutoRestartHint:
+      '新的 yt-dlp 會在 Downtify 啟動時載入。開啟後，Downtify 會在沒有下載或工作執行時自動重新啟動。',
+    ytdlpCheck: '立即檢查',
+    ytdlpChecking: '檢查中…',
+    ytdlpDownloading: '下載中…',
+    ytdlpTesting: '測試中…',
+    ytdlpRestart: '立即重新啟動',
+    ytdlpRestarting: '正在重新啟動 Downtify…',
+    ytdlpPending: 'yt-dlp {version} 已就緒，將在下次重新啟動時載入。',
+    ytdlpPendingImage: '內建的 yt-dlp 將在下次重新啟動時重新載入。',
+    ytdlpUsePrevious: '退回到 {version}',
+    ytdlpUseImage: '使用內建版本',
+    ytdlpUseImageConfirm:
+      '要退回到 Downtify 隨附的 yt-dlp 嗎？自動更新也會關閉。',
+    ytdlpUpdateOut:
+      'yt-dlp {version} 已推出。開啟自動更新即可在下一個 Downtify 版本之前使用。',
+    ytdlpFailing:
+      'YouTube 下載持續失敗（連續 {count} 次）。最近的錯誤：{error}',
+    ytdlpBootError: '更新後的 yt-dlp 無法載入：{error}',
+    ytdlpNotify:
+      '設定 > 通知可以在 YouTube 下載持續失敗、yt-dlp 更新以及 Cookie 登入失效時通知你。',
+    diskSpaceGroup: '磁碟空間',
+    minFreeSpace: '可用空間低於此值時暫停下載（GB）',
+    minFreeSpaceHint:
+      '每 30 秒檢查一次下載資料夾與資料資料夾。可用空間比此值多 1 GB 後下載會自動繼續。0 表示關閉。',
+    themeGrey: '灰色',
+    slskdOutagePause: 'slskd 無法使用時暫停下載',
+    slskdOutagePauseHint:
+      '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
   },
   shortcuts: {
     title: '鍵盤快速鍵',
@@ -2450,6 +2665,12 @@ export default {
     save: '儲存通知設定',
     saved: '通知設定已儲存',
     unsaved: '有未儲存的變更',
+    event_slskd_outage: 'slskd 與 Soulseek 斷線：下載已暫停或已恢復',
+    event_ytdlp: 'yt-dlp：YouTube 下載失敗或恢復、已更新、有新版本',
+    event_youtube_cookies: 'YouTube Cookie 登入失效，或需要登入',
+    event_watch_failing: '追蹤項目無法讀取，或已恢復',
+    event_disk_space: '磁碟快滿了：下載已暫停或已恢復',
+    event_spotify: 'Spotify 變更了播放器：已自動修復，或已失效',
   },
   port: {
     label: '連接埠',
@@ -2802,6 +3023,42 @@ export default {
     formatsInTrash: '原檔案在音樂回收筒中保留 30 天。',
     formatsDeleted: '原檔案已刪除。',
     formatsFailed: '無法轉換，保持原樣：{count}',
+    broken: {
+      title: '損壞的歌曲',
+      hint: '無法播放的歌曲：空檔案，或無法當作音訊讀取的檔案，通常是中途停止的下載留下的。每首都可以像其他歌曲一樣重新下載，新檔案會接管它的播放清單、喜歡和監看。也會找出未完成下載留下的片段（.part、.ytdl、.webm）。',
+      find: '尋找損壞的歌曲',
+      none: '沒有損壞的歌曲。',
+      found: '損壞的歌曲：{count}。',
+      unknownNote:
+        'Downtify 無法判斷這些是哪首歌（沒有紀錄、標籤或「藝人 - 標題」檔名），因此無法重新下載：{count}。',
+      reasonEmpty: '空檔案',
+      reasonUnreadable: '無法當作音訊讀取',
+      unknown: '未知歌曲',
+      listLabel: '損壞的歌曲',
+      again: '重新下載（{count}）',
+      againTitle: '重新下載這些歌曲？',
+      againBody:
+        '要重新下載的歌曲：{count}。每首依你的順序從你的來源下載，新檔案接管損壞檔案的播放清單、喜歡和監看，損壞的檔案則{where}。下載不成功的歌曲保留原檔案不變。這可能需要一段時間；可以在兩首歌之間停止。',
+      againConfirm: '重新下載',
+      replaced: '已重新下載：{count}。',
+      stopped: '已停止。保持原樣：{count}。',
+      failed: '無法重新下載，保持原樣：{count}',
+      leftovers: '未完成下載的殘留：{count} · {size}',
+      leftoversNone: '沒有未完成下載的殘留。',
+      leftoversRemove: '移除殘留',
+      leftoversTitle: '移除這些殘留？',
+      leftoversBody:
+        '將永久移除的檔案：{count}（{size}）。它們是從未完成的下載片段（.part、.ytdl、.webm…），不是歌曲。',
+      leftoversConfirm: '移除',
+      leftoversRemoved: '已移除：{count} · {size}。',
+      badge: '待修復：{count}',
+      error: {
+        missing: '檔案已不存在',
+        broken_plays: '現在可以播放',
+        broken_unknown: 'Downtify 無法判斷是哪首歌',
+        broken_download_failed: '你的來源都沒有這首歌',
+      },
+    },
     convertError: {
       missing: '檔案已不存在',
       convert_failed: 'ffmpeg 無法讀取',
@@ -2826,6 +3083,10 @@ export default {
     step: {
       convert: '正在轉換檔案…',
       convert_publish: '正在更新資料庫…',
+      broken_list: '正在列出音樂庫的檔案…',
+      broken_read: '正在檢查每首歌…',
+      redownload: '正在重新下載歌曲…',
+      leftovers_clean: '正在移除殘留…',
       starting: '正在開始…',
       library: '正在讀取音樂庫…',
       playlists: '正在讀取播放清單…',

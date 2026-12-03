@@ -10,7 +10,9 @@ from typing import Any
 
 import pytest
 
-from downtify import api, stream
+from downtify.player import stream
+from downtify.services import state as app_state
+from downtify.web.routes import stream as stream_routes
 
 VIDEOS = ('dQw4w9WgXcQ', 'abcdefghijk', '12345678901')
 AUDIO = b'complete cached audio'
@@ -346,15 +348,15 @@ def test_an_abandoned_failure_is_observed_and_does_not_block_retry(
 def test_cancelling_prefetch_preserves_its_download_for_playback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(api.state, 'settings', {'library_only': False})
-    monkeypatch.setattr(api.state, 'background_tasks', set())
+    monkeypatch.setattr(app_state.state, 'settings', {'library_only': False})
+    monkeypatch.setattr(app_state.state, 'background_tasks', set())
 
     async def scenario() -> None:
         cache = _cache(tmp_path)
         fetch = _ControlledFetch(cache)
         cache._fetch = fetch
-        prefetch = api.spawn_task(
-            api._prefetch_stream_video(cache, VIDEOS[0], '', 0),
+        prefetch = app_state.spawn_task(
+            stream_routes._prefetch_stream_video(cache, VIDEOS[0], '', 0),
             name=f'stream-prefetch-{VIDEOS[0]}',
         )
         playback: asyncio.Task[Path] | None = None
@@ -362,7 +364,7 @@ def test_cancelling_prefetch_preserves_its_download_for_playback(
             await fetch.wait_started(VIDEOS[0])
             job = cache._jobs[VIDEOS[0]]
             await _cancel(prefetch)
-            assert prefetch not in api.state.background_tasks
+            assert prefetch not in app_state.state.background_tasks
             assert cache._jobs[VIDEOS[0]] is job
             playback = await _request(cache, VIDEOS[0])
             fetch.release[VIDEOS[0]].set()

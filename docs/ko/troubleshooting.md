@@ -81,6 +81,17 @@ Downtify는 자동으로 내려받은 모든 트랙을 데이터베이스에 기
 
 데일리 믹스, 위클리 디스커버리, 릴리즈 레이더 등 Spotify의 '회원님을 위한' 플레이리스트는 로그인한 본인에게만 그 곡들을 보여 줍니다. Downtify는 계정 없이 Spotify를 읽기 때문에 로그인하지 않은 사람에게 보이는 버전을 받으며, 곡이 완전히 다를 수 있습니다. 믹스의 곡들을 Spotify에서 내 플레이리스트로 복사한 뒤 그 플레이리스트를 모니터링하세요. [나를 위해 만든 Spotify 믹스](features/playlist-monitor.md#spotify-mixes-made-for-you)를 참고하세요.
 
+## Spotify 재생목록이 더 이상 불러와지지 않을 때
+
+Downtify는 Spotify 자체 웹 플레이어처럼 로그인하지 않은 상태로 Spotify를 읽습니다. 요청마다 그 플레이어에서 가져온 코드로 쿼리를 지정하며, Spotify는 이 코드를 가끔 바꿉니다. Spotify가 어떤 코드를 더 이상 받지 않으면(`PersistedQueryNotFound`로 응답) Downtify는 다음을 합니다.
+
+1. `open.spotify.com`을 열어 플레이어 스크립트(아티스트의 전체 디스코그래피라면 이를 불러오는 플레이어 부분)를 읽고 현재 코드를 찾습니다.
+2. 그 코드로 요청을 다시 보내고, 코드를 `<data>/spotify_hashes.json`에 보관해 이후로는, 다시 시작한 뒤에도 그 코드를 씁니다.
+
+로그에는 `Spotify changed the fetchPlaylist query; using its new code …`가 남고, **Spotify** [알림](features/notifications.md)은 "Fixed by itself"라고 알립니다. 코드 찾기는 쿼리마다 최대 10분에 한 번만 합니다.
+
+플레이어에 그 쿼리가 아예 없으면 로그에 `Spotify refuses the … query and no new code was found`가 남고 알림은 "Reading Spotify is broken"이라고 알립니다. 그러면 Downtify 업데이트가 Spotify의 변경을 따라잡을 때까지 Spotify 재생목록, 감시 항목, 아티스트 페이지가 실패합니다. 새로 알아낸 코드는 그것이 대신한 내장 코드보다 우선할 때만 쓰므로, 더 새로운 코드가 들어 있는 업데이트는 그 코드를 씁니다.
+
 ## "Could not find a YouTube match for '…'"
 
 YouTube Music도 일반 YouTube도 매처의 검사를 통과하는 결과를 돌려주지 못했습니다. 원본과 비슷한 제목, 하나 이상의 공통 아티스트, 노래방/커버/라이브/다른 언어 버전이 아닐 것, Spotify 길이와 30초 이내인 길이가 조건입니다. [작동 방식](how-it-works.md#fallback-to-standard-youtube)을 참고하세요.

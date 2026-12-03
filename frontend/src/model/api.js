@@ -123,6 +123,12 @@ function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
 }
 
+// Songs that failed and haven't come in since: the Queue's "Still
+// missing" tab (saved, so it outlives a reload).
+function getStillMissing() {
+  return API.get('/api/queue/missing')
+}
+
 function getVersion() {
   return API.get('/api/version')
     .then((res) => {
@@ -196,7 +202,7 @@ function finderAlbum(albumId) {
 
 // ── Similar tracks (YouTube Music) ───────────────────────────────
 // Tracks similar to one track, by artist + title - see
-// downtify/providers.py. Needs no key.
+// downtify/sources/providers.py. Needs no key.
 function getSimilarTracks(artist, track, limit = 20) {
   return API.get('/api/similar/tracks', { params: { artist, track, limit } })
 }
@@ -401,7 +407,7 @@ function getLibraryArtists() {
   return API.get('/api/library/artists')
 }
 
-// What admins hid from users (downtify/library_visibility.py).
+// What admins hid from users (downtify/library/visibility.py).
 function getLibraryVisibility() {
   return API.get('/api/library/visibility')
 }
@@ -492,7 +498,7 @@ function prepareLibraryArchive(files) {
   return API.post('/api/library/archive', { files })
 }
 
-// ── Notifications (Settings; downtify/notification_routes.py) ───────
+// ── Notifications (Settings; downtify/web/routes/notifications.py) ───────
 function getNotifications() {
   return API.get('/api/notifications')
 }
@@ -509,7 +515,7 @@ function testNotification(channel, settings) {
   )
 }
 
-// ── Backups (Settings > Server; downtify/backup_routes.py) ──────────
+// ── Backups (Settings > Server; downtify/web/routes/backups.py) ──────────
 function getBackups() {
   return API.get('/api/backups')
 }
@@ -644,6 +650,22 @@ function setPlaylistFavorite(name, favorite) {
   return API.put('/api/library/playlists/favorite', { name, favorite })
 }
 
+// Saved links (issue #731): playlist and album links kept to stream.
+// With `url`, only the saved link that is that playlist or album.
+function getSavedLinks(url = '') {
+  return API.get('/api/library/saved-links', {
+    params: url ? { url } : {},
+  })
+}
+
+function saveLink({ url, name = '', cover = '' }) {
+  return API.put('/api/library/saved-links', { url, name, cover })
+}
+
+function removeSavedLink(url) {
+  return API.delete('/api/library/saved-links', { params: { url } })
+}
+
 function copyLibraryPlaylist(name, newName = '') {
   return API.post('/api/library/playlists/copy', {
     name,
@@ -656,7 +678,7 @@ function detachLibraryPlaylist(name) {
 }
 
 // What the playlist page filters by: who fetched each song and which ones
-// Navidrome hasn't matched - see downtify/file_providers.py.
+// Navidrome hasn't matched - see downtify/downloads/file_providers.py.
 function getPlaylistDetails(name) {
   return API.get('/api/library/playlists/details', { params: { name } })
 }
@@ -784,7 +806,7 @@ function getUserStats() {
   return API.get('/api/users/stats')
 }
 
-// ── Storage quotas (downtify/storage_quota_routes.py) ────────────────
+// ── Storage quotas (downtify/web/routes/storage_quota.py) ────────────────
 function getMyStorage() {
   return API.get('/api/me/storage')
 }
@@ -858,7 +880,7 @@ function renameServer(name) {
   return API.patch('/api/server', { name })
 }
 
-// ── Low-bitrate report (downtify/low_bitrate_routes.py) ───────────
+// ── Low-bitrate report (downtify/web/routes/low_bitrate.py) ───────────
 function lowBitrateReport(threshold) {
   return API.get('/api/library/low-bitrate', { params: { threshold } })
 }
@@ -939,13 +961,13 @@ function findPreview({ artist, title, duration }) {
 }
 
 // Where to buy a song (`title`), an album or an artist's music, in the
-// `country` store - see downtify/buy_links.py.
+// `country` store - see downtify/discovery/buy_links.py.
 function getBuyLinks({ artist, title = '', album = '', country = '' }) {
   return API.get('/api/buy', { params: { artist, title, album, country } })
 }
 
 // Albums and playlists in two answers: Deezer's first (quick), then what
-// Spotify adds, matched to Deezer - see downtify/discover.py.
+// Spotify adds, matched to Deezer - see downtify/discovery/discover.py.
 function getDiscoverDeezerCollections(payload) {
   return API.post('/api/discover/collections/deezer', payload)
 }
@@ -954,8 +976,12 @@ function getDiscoverSpotifyCollections(payload) {
   return API.post('/api/discover/collections/spotify', payload)
 }
 
-function recordListen(artist) {
-  return API.post('/api/discover/listens', { artist })
+// A library song that played long enough: Discover counts it, and it
+// goes into the account's play history (the Stats page). `listen` is
+// `listenReport(track).body` (lib/stats.js), or just an artist's name.
+function recordListen(listen) {
+  const body = typeof listen === 'string' ? { artist: listen } : listen
+  return API.post('/api/discover/listens', body)
 }
 
 function clearListens() {
@@ -1067,6 +1093,27 @@ function testAcoustid() {
   return API.post('/api/acoustid/test')
 }
 
+// ── yt-dlp updates (admins): Settings > Sources > YouTube ─────────────
+function getYtdlp() {
+  return API.get('/api/ytdlp')
+}
+
+function setYtdlp(switches) {
+  return API.put('/api/ytdlp', switches)
+}
+
+function checkYtdlp() {
+  return API.post('/api/ytdlp/check')
+}
+
+function useYtdlp(version) {
+  return API.post('/api/ytdlp/use', { version })
+}
+
+function restartForYtdlp() {
+  return API.post('/api/ytdlp/restart')
+}
+
 // ── Library storage and usage (admins) ───────────────────────────────
 // Size, growth, downloads, duplicates and working copies over `days`.
 function getLibraryUsage(days = 30) {
@@ -1077,6 +1124,24 @@ function getLibraryUsage(days = 30) {
 // Kept by the server for a few minutes unless `refresh`.
 function scanLibraryUsage(refresh = false) {
   return API.get('/api/library/usage/scan', { params: { refresh } })
+}
+
+// ── Stats (the signed-in account's own) ──────────────────────────────
+// Listening and downloads over `days` (0: all time), in the viewer's days
+// (`tz`, minutes east of UTC) - see downtify/web/routes/stats.py.
+function getStats(days = 30, tz = 0) {
+  return API.get('/api/stats', { params: { days, tz } })
+}
+
+// A streamed song (not in the library) that played long enough: the play
+// history only, Discover isn't told.
+function recordStreamListen(listen) {
+  return API.post('/api/stats/listens', listen)
+}
+
+// Clear statistics: the account's play history (Discover's listens stay).
+function clearStats() {
+  return API.delete('/api/stats/listens')
 }
 
 // ── Navidrome ratings from Deezer (admins) ────────────────────────────
@@ -1106,6 +1171,18 @@ function doctorCancel() {
 }
 
 // Pauses the download queue, then checks every slskd leftover.
+function doctorBrokenScan() {
+  return API.post('/api/doctor/broken/scan')
+}
+
+function doctorBrokenRedownload(files) {
+  return API.post('/api/doctor/broken/redownload', { files })
+}
+
+function doctorLeftoversClean(files) {
+  return API.post('/api/doctor/broken/leftovers/clean', { files })
+}
+
 function doctorFormatsScan(formats) {
   return API.post('/api/doctor/formats/scan', { formats })
 }
@@ -1167,12 +1244,12 @@ function doctorNavidromeRepair(payload) {
   return API.post('/api/doctor/navidrome/repair', payload)
 }
 
-// A key for Aurral's Downtify plugin (downtify/aurral_routes.py).
+// A key for Aurral's Downtify plugin (downtify/web/routes/aurral.py).
 function aurralKey() {
   return API.post('/api/aurral/key')
 }
 
-// The Spotify companion (downtify/spotify_companion_routes.py).
+// The Spotify companion (downtify/web/routes/spotify_companion.py).
 function companionStatus() {
   return API.get('/api/companion')
 }
@@ -1195,7 +1272,7 @@ function companionExtension() {
   return API.post('/api/companion/extension', null, { responseType: 'blob' })
 }
 
-// The Doctor's AI helper (downtify/doctor_ai_routes.py).
+// The Doctor's AI helper (downtify/web/routes/doctor_ai.py).
 function doctorAiStatus() {
   return API.get('/api/doctor/ai')
 }
@@ -1322,6 +1399,7 @@ function editMetadata(trackIds, changes, revisions) {
 }
 
 export default {
+  getStillMissing,
   getSlskdMisses,
   resetSlskdMisses,
   metadataLibrary,
@@ -1407,6 +1485,9 @@ export default {
   renameLibraryPlaylist,
   setPlaylistVisibility,
   setPlaylistFavorite,
+  getSavedLinks,
+  saveLink,
+  removeSavedLink,
   copyLibraryPlaylist,
   detachLibraryPlaylist,
   getPlaylistDetails,
@@ -1510,6 +1591,9 @@ export default {
   resumeLibraryUpgrade,
   cancelLibraryUpgrade,
   getLibraryUsage,
+  getStats,
+  recordStreamListen,
+  clearStats,
   navidromeRatingsStatus,
   navidromeRatingsRun,
   navidromeRatingsCancel,
@@ -1517,6 +1601,9 @@ export default {
   doctorScan,
   doctorCancel,
   doctorSlskdScan,
+  doctorBrokenScan,
+  doctorBrokenRedownload,
+  doctorLeftoversClean,
   doctorFormatsScan,
   doctorFormatsConvert,
   doctorSlskdFiles,
@@ -1561,6 +1648,11 @@ export default {
   getAcoustid,
   setAcoustidKey,
   testAcoustid,
+  getYtdlp,
+  setYtdlp,
+  checkYtdlp,
+  useYtdlp,
+  restartForYtdlp,
   getCookiesStatus,
   uploadCookies,
   deleteCookies,

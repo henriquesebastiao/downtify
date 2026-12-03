@@ -1,5 +1,5 @@
 """Tests for the saved Spotify top songs (the profile_top_songs_* functions of
-downtify/artist_profile.py) and the endpoint that serves them - offline: Spotify is always mocked."""
+downtify/discovery/artist_profile.py) and the endpoint that serves them - offline: Spotify is always mocked."""
 
 from __future__ import annotations
 
@@ -13,8 +13,10 @@ from unittest.mock import patch
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, artist_profile
-from downtify.downloader import Downloader
+from downtify.discovery import artist_profile
+from downtify.downloads.downloader import Downloader
+from downtify.services import state as app_state_module
+from downtify.web.routes import artists as artists_routes
 
 ARTIST_ID = '6XyY86QOPPrYVGvF9ch6wz'
 
@@ -510,12 +512,12 @@ def app_state(monkeypatch, tmp_path):
     downloads = tmp_path / 'downloads'
     downloads.mkdir()
     monkeypatch.setattr(
-        api.state,
+        app_state_module.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
-    monkeypatch.setattr(api.state, 'settings', {})
-    monkeypatch.setattr(api.state, 'track_index', None)
+    monkeypatch.setattr(app_state_module.state, 'settings', {})
+    monkeypatch.setattr(app_state_module.state, 'track_index', None)
     return downloads
 
 
@@ -526,7 +528,9 @@ def _with_spotify_id(downloads, name='Linkin Park', spotify_id=ARTIST_ID):
 
 
 def _get(name):
-    return asyncio.run(api.artist_top_songs_saved_endpoint(name=name))
+    return asyncio.run(
+        artists_routes.artist_top_songs_saved_endpoint(name=name)
+    )
 
 
 def test_endpoint_blank_name_is_400(app_state):
@@ -587,7 +591,7 @@ def test_endpoint_serves_a_stale_file_and_refreshes_in_the_background(
     _age(app_state, 'Linkin Park', 9)
     refreshed: list = []
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'profile_top_songs_refresh_in_background',
         lambda *args: refreshed.append(args) or True,
     )
@@ -612,7 +616,7 @@ def test_endpoint_a_fresh_file_starts_no_refresh(app_state, monkeypatch):
         _get('Linkin Park')
     refreshed: list = []
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'profile_top_songs_refresh_in_background',
         lambda *args: refreshed.append(args),
     )
@@ -681,7 +685,7 @@ class _JsonRequest:
 
 def _ensure(name='Linkin Park'):
     request = _JsonRequest({'name': name, 'lang': 'en'})
-    return asyncio.run(api.artist_profile_ensure_endpoint(request))
+    return asyncio.run(artists_routes.artist_profile_ensure_endpoint(request))
 
 
 def test_ensure_endpoint_starts_the_top_songs_fetch_for_its_spotify_id(
@@ -689,12 +693,12 @@ def test_ensure_endpoint_starts_the_top_songs_fetch_for_its_spotify_id(
 ):
     started: list = []
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'profile_top_songs_refresh_in_background',
         lambda *args: started.append(args),
     )
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'ensure_profile',
         lambda *a, **k: {'platforms_id': {'spotify': ARTIST_ID}},
     )
@@ -707,12 +711,12 @@ def test_ensure_endpoint_without_a_spotify_id_asks_for_nothing(
 ):
     started: list = []
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'profile_top_songs_refresh_in_background',
         lambda *args: started.append(args),
     )
     monkeypatch.setattr(
-        api.artist_profile,
+        artist_profile,
         'ensure_profile',
         lambda *a, **k: {'platforms_id': {'spotify': ''}},
     )

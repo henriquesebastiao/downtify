@@ -13,10 +13,12 @@ import pytest
 from mutagen.flac import VCFLACDict
 from mutagen.id3 import APIC, ID3, TALB, TDRC, TIT2, TPE1, TPE2, TRCK
 
-from downtify import cover_sources, library_upgrade
-from downtify.library_catalog import LibraryContext
-from downtify.library_metadata_cache import LibraryMetadataCache
-from downtify.library_upgrade import (
+from downtify.library.catalog import LibraryContext
+from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.tagging import cover_sources
+from downtify.tagging.lyrics import Lyrics
+from downtify.upgrade import runner as library_upgrade
+from downtify.upgrade.runner import (
     CATEGORY_ARTWORK,
     CATEGORY_LYRICS,
     CATEGORY_METADATA,
@@ -28,7 +30,7 @@ from downtify.library_upgrade import (
     track_findings,
     upgrade_track,
 )
-from downtify.library_upgrade_db import (
+from downtify.upgrade.store import (
     JOB_DONE,
     JOB_QUEUED,
     JOB_SKIPPED,
@@ -39,7 +41,6 @@ from downtify.library_upgrade_db import (
     LibraryUpgradeDB,
     check_is_fresh,
 )
-from downtify.lyrics import Lyrics
 
 
 def test_upgrade_with_central_lyrics_on_another_volume(

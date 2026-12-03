@@ -6,10 +6,10 @@ from pathlib import Path
 
 from mutagen.id3 import ID3
 
-from downtify import lyrics as lyrics_mod
-from downtify.library_cleanup import delete_lrc_sidecar
-from downtify.library_paths import EXTERNAL_LIBRARY_PREFIX, extra_dir_id
-from downtify.lyrics import (
+from downtify.library.cleanup import delete_lrc_sidecar
+from downtify.library.paths import EXTERNAL_LIBRARY_PREFIX, extra_dir_id
+from downtify.tagging import lyrics as lyrics_mod
+from downtify.tagging.lyrics import (
     Lyrics,
     lrc_sidecar_path,
     read_track_lyrics,

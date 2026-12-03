@@ -49,7 +49,7 @@ Her şey benzer sanatçılar gibi bir hafta saklanır, bir Spotify albümünün 
 
 ## Neyin dinleme sayıldığı
 
-Bir şarkı, **yarısı** (uzun şarkılarda **dört dakikası**) gerçekten çalındıktan sonra, çalma başına bir kez sayılır — ortaya atlamak sayılmaz ve 30 saniyeden kısa şarkılar hiç sayılmaz. Podcast bölümleri sayılmaz.
+Bir şarkı, **yarısı** (uzun şarkılarda **dört dakikası**) gerçekten çalındıktan sonra, çalma başına bir kez sayılır — ortaya atlamak sayılmaz ve 30 saniyeden kısa şarkılar hiç sayılmaz. Podcast bölümleri sayılmaz. Her dinleme, hangi şarkı olduğuyla birlikte kendi [İstatistikler](stats.md) sayfanızda da sayılır.
 
 Dinlemeler sunucuda tutulur; yani telefonunuzda çaldığınız şey bilgisayarınızdaki önerileri de şekillendirir. Baştan başlamak için **Gizlenen sanatçılar → Dinleme geçmişini temizle**’yi açın; kitaplığınız ve beğenilen şarkılarınız olduğu gibi kalır.
 

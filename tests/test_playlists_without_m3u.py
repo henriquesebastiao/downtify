@@ -13,13 +13,15 @@ from typing import Any
 import pytest
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import Principal
-from downtify.library_catalog import LibraryContext
-from downtify.library_paths_cache import invalidate_library_paths_cache
-from downtify.playlist_catalog import ManualPlaylistOwners, PlaylistCatalog
-from downtify.playlist_shares import PlaylistShares
-from downtify.users import UserStore
+from downtify.auth.core import Principal
+from downtify.auth.users import UserStore
+from downtify.library.catalog import LibraryContext
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.playlists.catalog import ManualPlaylistOwners, PlaylistCatalog
+from downtify.playlists.shares import PlaylistShares
+from downtify.services import access
+from downtify.services import batches as batch_jobs
+from downtify.services import state as app_state
 
 ADMIN_ID = 1
 ANA = 2
@@ -77,18 +79,26 @@ def world(tmp_path, monkeypatch):
     catalog = PlaylistCatalog(db)
     found: list[dict[str, Any]] = []
     monkeypatch.setattr(
-        api, 'library_context', lambda: LibraryContext(download_dir=root)
+        app_state, 'library_context', lambda: LibraryContext(download_dir=root)
     )
-    monkeypatch.setattr(api, 'list_library_playlists', lambda *a, **k: found)
-    monkeypatch.setattr(api, 'peek_cached_path_pairs', lambda _ctx: None)
-    monkeypatch.setattr(api.state, 'auth', SimpleNamespace(users=users))
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
     monkeypatch.setattr(
-        api.state, 'manual_playlist_owners', ManualPlaylistOwners(db)
+        access, 'list_library_playlists', lambda *a, **k: found
     )
-    monkeypatch.setattr(api.state, 'playlist_shares', PlaylistShares(db))
-    monkeypatch.setattr(api.state, 'likes', None)
-    monkeypatch.setitem(api.state.settings, 'generate_m3u', False)
+    for module in (
+        access,
+        batch_jobs,
+    ):
+        monkeypatch.setattr(
+            module, 'peek_cached_path_pairs', lambda _ctx: None
+        )
+    monkeypatch.setattr(app_state.state, 'auth', SimpleNamespace(users=users))
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(
+        app_state.state, 'manual_playlist_owners', ManualPlaylistOwners(db)
+    )
+    monkeypatch.setattr(app_state.state, 'playlist_shares', PlaylistShares(db))
+    monkeypatch.setattr(app_state.state, 'likes', None)
+    monkeypatch.setitem(app_state.state.settings, 'generate_m3u', False)
     invalidate_library_paths_cache()
 
     def add(playlist: str, files: list[str], owner: int = ANA) -> None:
@@ -110,7 +120,7 @@ def world(tmp_path, monkeypatch):
 
 
 def _rows(request: Request) -> dict[str, dict[str, Any]]:
-    return {p['name']: p for p in api.playlists_for_request(request)}
+    return {p['name']: p for p in access.playlists_for_request(request)}
 
 
 def test_catalog_lists_a_playlist_downloaded_without_an_m3u(world):
@@ -124,7 +134,7 @@ def test_catalog_lists_a_playlist_downloaded_without_an_m3u(world):
     assert 'Road' not in _rows(_request(BO))
     assert 'Road' in _rows(_request(ADMIN_ID, 'admin'))
     # The playlist page and its songs open through the same entry.
-    entry = api.playlist_entry_for_request('Road', _request(ANA))
+    entry = access.playlist_entry_for_request('Road', _request(ANA))
     assert entry is not None
     assert entry['files'] == road['files']
 
@@ -136,7 +146,7 @@ def test_catalog_replaces_the_songs_of_an_m3u_written_before(world):
     )
     world.add('Road', ['a/One.mp3', 'b/Two.mp3'])
 
-    rows = [p for p in api.playlists_for_request(_request(ANA))]
+    rows = [p for p in access.playlists_for_request(_request(ANA))]
     assert [p['name'] for p in rows] == ['Road']
     assert rows[0]['files'] == ['a/One.mp3', 'b/Two.mp3']
     assert rows[0]['count'] == 2
@@ -148,7 +158,7 @@ def test_catalog_matches_the_m3u_named_after_the_sanitized_name(world):
     world.found.append(_m3u_row('ACDC Hits', ['a/One.mp3']))
     world.add('AC/DC Hits', ['a/One.mp3', 'b/Two.mp3'])
 
-    rows = api.playlists_for_request(_request(ADMIN_ID, 'admin'))
+    rows = access.playlists_for_request(_request(ADMIN_ID, 'admin'))
     assert [(p['name'], p['count']) for p in rows] == [('ACDC Hits', 2)]
 
 
@@ -156,18 +166,22 @@ def test_library_playlists_keep_their_own_m3u(world):
     world.found.append(_m3u_row('Mix', ['a/One.mp3'], manual=True))
     world.add('Mix', ['a/One.mp3', 'b/Two.mp3'])
 
-    rows = api.playlists_for_request(_request(ADMIN_ID, 'admin'))
+    rows = access.playlists_for_request(_request(ADMIN_ID, 'admin'))
     assert [(p['name'], p['count']) for p in rows] == [('Mix', 1)]
 
 
 def test_songs_no_longer_on_disk_are_left_out(world, monkeypatch):
     world.add('Road', ['a/One.mp3', 'b/Two.mp3'])
     world.add('Gone', ['c/Three.mp3'])
-    monkeypatch.setattr(
-        api,
-        'peek_cached_path_pairs',
-        lambda _ctx: [('a/One.mp3', world.root / 'a/One.mp3')],
-    )
+    for module in (
+        access,
+        batch_jobs,
+    ):
+        monkeypatch.setattr(
+            module,
+            'peek_cached_path_pairs',
+            lambda _ctx: [('a/One.mp3', world.root / 'a/One.mp3')],
+        )
 
     rows = _rows(_request(ADMIN_ID, 'admin'))
     assert rows['Road']['files'] == ['a/One.mp3']
@@ -175,10 +189,10 @@ def test_songs_no_longer_on_disk_are_left_out(world, monkeypatch):
 
 
 def test_with_m3u_files_on_the_listing_is_the_m3u_files(world, monkeypatch):
-    monkeypatch.setitem(api.state.settings, 'generate_m3u', True)
+    monkeypatch.setitem(app_state.state.settings, 'generate_m3u', True)
     world.found.append(_m3u_row('Road', ['a/One.mp3']))
     world.add('Road', ['a/One.mp3', 'b/Two.mp3'])
     world.add('Other', ['c/Three.mp3'])
 
-    rows = api.playlists_for_request(_request(ADMIN_ID, 'admin'))
+    rows = access.playlists_for_request(_request(ADMIN_ID, 'admin'))
     assert [(p['name'], p['count']) for p in rows] == [('Road', 1)]

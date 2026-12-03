@@ -2,19 +2,15 @@
 //
 // Suggestions are built on the server from the library (sent up, as the
 // Library page groups it), the likes and the listens the player reports
-// here - see downtify/discover.py. Listens are kept on the server, so what
+// here - see downtify/discovery/discover.py. Listens are kept on the server, so what
 // is played on a phone counts on the desktop too.
 import { ref, shallowRef, watch } from 'vue'
 
 import API from '/src/model/api'
 import { libraryOnly } from '/src/model/musicPolicy'
 import { usePlayer } from '/src/model/player'
-import {
-  addPlayed,
-  appendNew,
-  listenArtist,
-  listenThreshold,
-} from '/src/lib/discover'
+import { addPlayed, appendNew, listenThreshold } from '/src/lib/discover'
+import { listenReport } from '/src/lib/stats'
 import { artistKey } from '/src/lib/library'
 
 const items = shallowRef([])
@@ -214,8 +210,10 @@ async function clearListens() {
   }
 }
 
-// ── Listens: a library track counts once per play, after half of it (or
-// four minutes) has actually played - seeking past the middle doesn't.
+// ── Listens: a track counts once per play, after half of it (or four
+// minutes) has actually played - seeking past the middle doesn't. A
+// library song goes to Discover (and the play history behind the Stats
+// page); a streamed one only to the play history.
 let tracking = false
 
 function startListenTracking() {
@@ -242,12 +240,13 @@ function startListenTracking() {
     }
     last = now
     const track = player.currentTrack.value
-    const artist = listenArtist(track)
-    if (counted || !artist) return
+    const report = listenReport(track)
+    if (counted || !report) return
     if (played < listenThreshold(player.duration.value || track.duration))
       return
     counted = true
-    API.recordListen(artist).catch(() => {
+    const send = report.stream ? API.recordStreamListen : API.recordListen
+    send(report.body).catch(() => {
       // Best effort: one listen more or less barely moves the ranking.
     })
   })

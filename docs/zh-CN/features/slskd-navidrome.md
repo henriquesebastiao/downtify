@@ -95,6 +95,16 @@ Downtify 使用标题和艺人搜索 slskd，按文件名和时长的匹配程�
 
 `httpx` 和 `httpcore` 请求日志限制为 WARNING；`uvicorn.access` 也为 WARNING，除非使用 `--log-level DEBUG`。Downtify 自身的进度和失败日志仍可用。INFO 日志隐藏后，请求日志行数无法可靠衡量 HTTP 流量；比较请求频率时应使用 slskd 端访问日志或可计数的测试客户端。
 
+### 当 slskd 断开 Soulseek 网络时
+
+slskd 自己的网页可能还能打开，但 slskd 已经与 Soulseek 网络断开：Soulseek 服务器宕机，或者 slskd 断线后无法重新登录。这时 slskd 会拒绝所有搜索，每首歌都会改从下一个来源（YouTube Music、YouTube…）下载——对于很长的队列或一批新的[艺人关注项](playlist-monitor.md)来说，就是成千上万首歌。
+
+搜索之前，Downtify 会询问 slskd 是否已登录 Soulseek。如果没有，这首歌会直接交给下一个来源，[为何没有使用 slskd](download-queue.md#why-slskd-wasnt-used)面板会把它计为 **slskd 未连接 Soulseek 网络**。
+
+**slskd 不可用时暂停下载**（设置 → 音频来源 → slskd，默认 `25`）会阻止这种情况持续下去。连续这么多首歌 slskd 都无法搜索（不在网络上、无法连接或拒绝搜索）后，Downtify 会[暂停下载队列](download-queue.md#pausing-and-resuming)并通知各[通知](notifications.md)渠道。slskd 搜索过但没找到的歌曲不计入，只要 slskd 搜索了任何一首歌，计数就会重新开始。
+
+队列以这种方式暂停期间，Downtify 每分钟询问一次 slskd，slskd 重新登录后就恢复队列，并发送第二条消息。如果你自己按下**恢复下载**（或**暂停下载**），就由你接管：Downtify 不再等待 slskd。重启后队列会保持暂停，直到你恢复它。`0` 表示关闭。
+
 ### 将文件保留在原位
 
 开启**将文件保留在 slskd 文件夹中**后（默认开启），下载文件留在 slskd 文件夹。Downtify 在原位写入元数据、封面和歌词，并以 `slskd/…` 路径登记到音乐库。音乐库、播放器和 M3U 均使用该路径，文件通过 `/media/slskd/…` 提供。

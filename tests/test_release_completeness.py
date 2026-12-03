@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TRCK
 
-from downtify import monitor
-from downtify.release_files import matches_release
+from downtify.monitor import core as monitor
+from downtify.monitor.release_files import matches_release
 from tests.test_artist_watch import (
     _add_artist,
     _album,

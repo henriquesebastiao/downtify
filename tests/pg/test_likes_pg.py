@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify import likes, m3u
-from downtify.library_catalog import LibraryContext
-from downtify.likes import (
+from downtify.library.catalog import LibraryContext
+from downtify.playlists import likes, m3u
+from downtify.playlists.likes import (
     LIKED_PLAYLIST_NAME,
     LikedTracks,
     remap_moved,

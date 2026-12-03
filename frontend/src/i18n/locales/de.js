@@ -189,6 +189,19 @@ export default {
     add: 'Playlist zu Favoriten hinzufügen',
     remove: 'Playlist aus Favoriten entfernen',
   },
+  savedLinks: {
+    title: 'Gespeicherte Links',
+    hint: 'Playlists und Alben, die du über ihren Link gespeichert hast. Sie öffnen sich live: Songs aus deiner Bibliothek spielen von dort, der Rest wird gestreamt. Nichts wird heruntergeladen.',
+    save: 'Speichern',
+    saved: 'Gespeichert',
+    saveHint:
+      'Diese Seite unter Bibliothek → Playlists behalten, um sie später zu streamen. Nichts wird heruntergeladen.',
+    unsaveHint: 'Aus deinen gespeicherten Links entfernen',
+    added: '„{name}“ in deiner Bibliothek gespeichert',
+    removed: '„{name}“ aus deinen gespeicherten Links entfernt',
+    open: 'Bibliothek öffnen',
+    remove: 'Entfernen',
+  },
   normalization: {
     level: 'Lautstärke',
     levelNormal: 'Normal',
@@ -304,6 +317,7 @@ export default {
     queue: 'Warteschlange',
     monitor: 'Überwachung',
     discover: 'Entdecken',
+    stats: 'Statistik',
     podcasts: 'Podcasts',
     charts: 'Charts',
     similar: 'Ähnliche Titel',
@@ -532,6 +546,29 @@ export default {
     playCountSpotify: 'Wiedergaben auf Spotify',
     playCountYoutubeMusic: 'Wiedergaben auf YouTube Music (ungefähr)',
   },
+  stillMissing: {
+    hint: 'Jeder Song, der fehlgeschlagen ist und seitdem nicht heruntergeladen wurde, aus deinen Beobachtungen und der Warteschlange. Die Liste wird gespeichert und bleibt nach einem Neuladen oder Neustart erhalten. Ein Song verschwindet, sobald irgendeine Quelle ihn herunterlädt. Versuche es nach einem Update (yt-dlp-Fix, neue Quelle) erneut.',
+    tryAll: 'Alle erneut versuchen ({count})',
+    tryOne: 'Erneut versuchen',
+    retrying: 'Wird erneut versucht',
+    fromQueue: 'Aus der Warteschlange',
+    attempts: {
+      one: '{count} Mal fehlgeschlagen',
+      other: '{count} Mal fehlgeschlagen',
+    },
+    since: 'zuerst {when}',
+    last: 'zuletzt {when}',
+    emptyTitle: 'Nichts fehlt',
+    emptyBody: 'Jeder fehlgeschlagene Song wurde inzwischen heruntergeladen.',
+    started: {
+      one: '{count} neuer Versuch gestartet',
+      other: '{count} neue Versuche gestartet',
+    },
+    checkFailed: {
+      one: '{count} Beobachtung konnte nicht geprüft werden',
+      other: '{count} Beobachtungen konnten nicht geprüft werden',
+    },
+  },
   slskdMisses: {
     title: 'Warum slskd nicht genutzt wurde',
     hint: 'Songs, die eine andere Quelle geladen hat oder die nirgends gefunden wurden, nachdem slskd nichts hatte. Klicke auf einen Grund für Beispiele und was zu ändern ist.',
@@ -557,6 +594,7 @@ export default {
       transfer_failed: 'Übertragungen fehlgeschlagen',
       tag_mismatch: 'Falscher Song in der Datei',
       unknown: 'Unbekannt',
+      offline: 'slskd war nicht mit dem Soulseek-Netzwerk verbunden',
     },
     fix: {
       not_configured:
@@ -582,6 +620,8 @@ export default {
       tag_mismatch:
         'Die Tags der geladenen Datei nannten einen anderen Song, daher wurde sie beiseitegelegt und im slskd-Ordner behalten.',
       unknown: 'Ohne Grund erfasst.',
+      offline:
+        'slskd lief, war aber nicht beim Soulseek-Netzwerk angemeldet (der Soulseek-Server war ausgefallen oder slskd wurde getrennt). slskd verbindet sich von selbst neu; nach einer Reihe solcher Fälle pausieren die Downloads (Einstellungen → Audioquellen).',
     },
   },
   queue: {
@@ -601,6 +641,7 @@ export default {
     tabQueued: 'Wartend',
     tabDone: 'Abgeschlossen',
     tabFailed: 'Fehlgeschlagen',
+    tabMissing: 'Fehlt noch',
     tabAll: 'Alle',
     countActive: {
       one: '{count} wird heruntergeladen',
@@ -672,6 +713,22 @@ export default {
       'Ein CSV-Export aus Soundiiz, TuneMyMusic, Exportify und ähnlichen Diensten.',
     importButton: 'CSV-Datei auswählen',
     importFailed: 'Diese CSV-Datei konnte nicht importiert werden.',
+    bySourceSwitch: 'Jede Quelle anzeigen',
+    bySourceSwitchHint:
+      'Was jede Audioquelle zu diesen Titeln gemeldet hat, in der Reihenfolge der Versuche.',
+    bySourceTitle: 'Fehlgeschlagen, nach Quelle',
+    bySourceHint:
+      'Jeder Titel zählt einmal für jede Quelle, die versucht wurde. Scheitert eine Quelle bei fast jedem Titel, liegt es an der Quelle, nicht an den Titeln.',
+    bySourceSongs: { one: '{count} Titel', other: '{count} Titel' },
+    sourcesTried: 'Versuchte Quellen',
+    sourceNothing: 'Nichts gefunden',
+    sourceNothingBecause: 'Nichts Brauchbares gefunden',
+    sourceSkipped: 'Datei in einem zu meidenden Format gefunden',
+    sourceFailed: 'Download fehlgeschlagen',
+    sourceRejected: 'Heruntergeladen, passte aber nicht zur Veröffentlichung',
+    sourceNotRecorded: 'Nicht erfasst',
+    sourceNotRecordedHint:
+      'Fehlgeschlagen, bevor diese Version Details je Quelle speicherte, oder bevor eine Quelle versucht wurde.',
   },
   library: {
     title: 'Bibliothek',
@@ -855,6 +912,13 @@ export default {
     acoustidNoTool:
       'Der Server kann keine Fingerabdrücke erstellen: Installiere fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Einstellungen öffnen',
+    replaygain: 'ReplayGain-Tags ergänzen',
+    replaygainHint:
+      'Misst die Lautheit von Dateien ohne Track-Gain und schreibt sie als ReplayGain-Tags, für Navidrome und andere Player.',
+    replaygainQuickTitle: 'ReplayGain für ältere Songs',
+    replaygainQuickHint:
+      'Navidrome und viele andere Player gleichen die Lautstärke anhand von ReplayGain-Tags in der Datei an. Hier wird jeder Song ohne solche Tags mit FFmpeg gemessen und sein Track-Gain samt Spitzenpegel geschrieben (R128_TRACK_GAIN bei Opus-Dateien). Nur diese Tags ändern sich, über dieselbe geprüfte Kopie wie bei jeder Aufwertung. Zum Messen wird jede Datei ganz gelesen, eine große Bibliothek dauert also eine Weile; Songs, die der eingebaute Player schon gemessen hat, werden nicht noch einmal gemessen.',
+    replaygainAddButton: 'ReplayGain-Tags ergänzen',
     lyricsPlainOnly:
       'Nur nicht synchronisierte Texte: {count} — werden durch synchronisierte ersetzt, sobald gefunden',
     lyricsOutcome:
@@ -875,7 +939,61 @@ export default {
     stageLyrics: 'Songtexte werden gesucht',
     stageWriting: 'Datei wird geschrieben',
     stageFingerprint: 'Fingerabdruck',
+    stageMeasuring: 'Lautheit wird gemessen',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
+  },
+  stats: {
+    title: 'Statistik',
+    subtitle: 'Was du hörst und was du herunterlädst.',
+    allTime: 'Gesamte Zeit',
+    loading: 'Deine Statistik wird geladen',
+    loadFailed: 'Deine Statistik konnte nicht geladen werden.',
+    startsNowTitle: 'Deine Hörstatistik beginnt jetzt',
+    startsNowBody:
+      'Downtify hat sich bisher nicht gemerkt, welche Titel du gespielt hast, deshalb zählen Wiedergaben ab jetzt: Ein Titel zählt, sobald die Hälfte (oder vier Minuten) gespielt wurde. Deine Downloads werden von Anfang an gezählt.',
+    tilePlays: 'Wiedergaben',
+    tileTime: 'Hörzeit',
+    tileSongs: 'Titel',
+    tileArtists: 'Künstler',
+    tileDownloads: 'Heruntergeladen',
+    downloadsTileHint: 'Titel noch in der Bibliothek',
+    tileDisk: 'Speicherplatz',
+    diskTileHint: 'Von deinen Downloads belegt',
+    activityTitle: 'Im Zeitverlauf',
+    playsRow: 'Wiedergaben',
+    downloadsRow: 'Heruntergeladene Titel',
+    perDay: 'Pro Tag',
+    perWeek: 'Pro Woche',
+    perMonth: 'Pro Monat',
+    topArtists: 'Top-Künstler',
+    topTracks: 'Top-Titel',
+    topAlbums: 'Top-Alben',
+    noPlays: 'In diesem Zeitraum nichts gespielt.',
+    genresTitle: 'Genres',
+    genresHint: 'Deine Wiedergaben nach dem Genre-Tag jedes Titels.',
+    noGenres: 'Keiner der gespielten Titel hat ein Genre-Tag.',
+    otherGenres: {
+      one: '{count} weiteres Genre',
+      other: '{count} weitere Genres',
+    },
+    noGenre: {
+      one: '{count} Wiedergabe ohne Genre',
+      other: '{count} Wiedergaben ohne Genre',
+    },
+    downloadsTitle: 'Deine Downloads',
+    downloadsHint:
+      'Titel, die du in diesem Zeitraum heruntergeladen hast und die noch in der Bibliothek sind, nach Künstler.',
+    noDownloads: 'In diesem Zeitraum nichts heruntergeladen.',
+    plays: { one: '{count} Wiedergabe', other: '{count} Wiedergaben' },
+    songs: { one: '{count} Titel', other: '{count} Titel' },
+    trackedSince:
+      'Wiedergaben gezählt seit {date}. Nur du siehst deine Statistik.',
+    clear: 'Statistik löschen',
+    clearTitle: 'Deine Statistik löschen?',
+    clearBody:
+      'Die gespielten Titel werden vergessen und deine Hörstatistik beginnt wieder bei null. Deine Downloads und der Hörverlauf von „Entdecken“ bleiben, wie sie sind.',
+    cleared: 'Statistik gelöscht',
+    clearFailed: 'Deine Statistik konnte nicht gelöscht werden.',
   },
   usage: {
     title: 'Speicher und Nutzung',
@@ -997,6 +1115,51 @@ export default {
       metadata: 'Künstlerfotos und -profile',
       temporary: 'Temporäre Dateien',
       other: 'Sonstiges',
+    },
+    forecast: {
+      title: 'Wann die Festplatte voll ist',
+      hint: 'Berechnet aus dem Wachstum der letzten {weeks} Wochen, egal welcher Zeitraum oben gewählt ist.',
+      fullIn: 'Voll in etwa {span}',
+      beyond: 'Mehr als zehn Jahre nicht voll',
+      notGrowing: 'Die Festplatte füllt sich nicht',
+      notGrowingHint:
+        'Die Bibliothek ist zuletzt nicht im üblichen Tempo gewachsen, daher gibt es kein Datum.',
+      backlogTooBig: 'Was noch herunterzuladen ist, passt nicht',
+      backlogTooBigHint:
+        'Etwa {size} sind noch herunterzuladen, und auf der Festplatte sind {free} frei.',
+      around: 'Um den {date}, mit jetzt {free} frei.',
+      range:
+        'Zwischen {soonest}, wenn das Tempo der letzten zwei Wochen anhält, und {latest} beim langsameren Tempo.',
+      tenYears: 'mehr als zehn Jahren',
+      rough: {
+        one: 'Erst {count} Tag Verlauf, daher ist das eine grobe Schätzung.',
+        other: 'Erst {count} Tage Verlauf, daher ist das eine grobe Schätzung.',
+      },
+      span: {
+        day: { one: '{count} Tag', other: '{count} Tagen' },
+        week: { one: '{count} Woche', other: '{count} Wochen' },
+        month: { one: '{count} Monat', other: '{count} Monaten' },
+        year: { one: '{count} Jahr', other: '{count} Jahren' },
+      },
+      usualPace: 'Übliches Tempo',
+      recentPace: { one: 'Letzter Tag', other: 'Letzte {count} Tage' },
+      stillTitle: 'Noch herunterzuladen',
+      stillHint:
+        '{songs} Titel, etwa {size} bei {each} pro Titel, werden zuerst vom freien Speicher abgezogen.',
+      queue: 'In der Warteschlange',
+      leftOutTitle: 'Aus dem üblichen Tempo herausgenommen',
+      leftOutHint:
+        'Einmalige Schübe, durch die es so aussähe, als würde die Festplatte viel früher voll.',
+      firstCheck: '{name}: erster Download',
+      busyWeek: 'Volle Woche, {from} – {to}',
+      driversTitle: 'Was sie wachsen lässt',
+      driversHint:
+        'Was jede Beobachtung nach ihrem ersten Download hinzugefügt hat, als Wochendurchschnitt der letzten {weeks} Wochen.',
+      moreWatches: {
+        one: '{count} weitere Beobachtung',
+        other: '{count} weitere Beobachtungen',
+      },
+      otherGrowth: 'Alles andere (manuelle Downloads, abzüglich Löschungen)',
     },
   },
   album: {
@@ -1513,6 +1676,12 @@ export default {
     save: 'Speichern',
     saved: 'Überwachung aktualisiert',
     retargeted: '{name} wird jetzt überwacht',
+    filterCantRead: 'Nicht lesbar',
+    cantRead: 'Nicht lesbar',
+    cantReadLine:
+      '{reason}. Die letzten {count} Prüfungen sind gescheitert, daher bekommt diese Beobachtung keine neuen Titel, bis sie wieder gelesen werden kann.',
+    cantReadTitle:
+      '{reason}. {count} Prüfungen in Folge gescheitert (zuerst {when}); die Beobachtung bekommt keine neuen Titel, bis sie gelesen werden kann. Fehler: {error}',
   },
   artistReleases: {
     title: 'Veröffentlichungen',
@@ -1697,6 +1866,8 @@ export default {
     noSongs: 'Keine Titel dieser Überwachung auf dem Datenträger',
     noSongsHint:
       'Sie erscheinen hier, sobald eine Prüfung sie herunterlädt oder in deiner Bibliothek findet.',
+    nextTry: 'nächster Versuch {when}',
+    nextTryNextCheck: 'wird bei der nächsten Prüfung erneut versucht',
   },
   origin: {
     menu: 'Woher er kommt',
@@ -1975,6 +2146,9 @@ export default {
     avoidFormatsHint:
       'Downloads bringen nie eine Datei in diesen Formaten in deine Bibliothek. slskd überspringt sie und sucht eine andere Datei; liefert eine Quelle trotzdem eine, gilt das als nichts gefunden, und die nächste Quelle wird versucht. Dein Download-Format kann keines davon sein.',
     avoidFormatsLocked: 'Dein Download-Format kann nicht gemieden werden',
+    verifyAudio: 'Heruntergeladenes Audio prüfen',
+    verifyAudioHint:
+      'Jeder von YouTube oder SoundCloud heruntergeladene Titel wird einmal dekodiert. Kam das Audio beschädigt an – falsche Länge oder Dekodierfehler –, wird stattdessen das nächstbeste Format heruntergeladen. Dauert pro Titel einen Moment.',
     filesGroup: 'Dateien',
     template: 'Dateiname',
     templateHint: 'Verwende /, um Ordner zu erstellen.',
@@ -1985,9 +2159,16 @@ export default {
     byAlbum: 'Nach Album sortieren',
     byAlbumHint:
       'Speichere Titel in einem Ordner pro Album. Zusammen mit „Nach Künstler sortieren“ ergibt sich Künstler/Album.',
+    matchFolderCase:
+      'Ordner und Dateinamen unabhängig von Groß-/Kleinschreibung wiederverwenden',
+    matchFolderCaseHint:
+      'Auf einem Datenträger, der Groß- und Kleinschreibung unterscheidet, landet ein neuer Download in einem vorhandenen Ordner, dessen Name sich nur darin unterscheidet („LINKIN PARK“ in „Linkin Park“), statt einen zweiten anzulegen, und eine Datei, deren Name sich nur darin unterscheidet, gilt als Datei des Songs, statt ihn ein zweites Mal zu speichern. Tags bleiben unverändert.',
     overwrite: 'Bei vorhandener Datei erneut herunterladen',
     overwriteHint:
       'Deaktiviere die Option, um Titel in deiner Bibliothek zu überspringen und Datenvolumen zu sparen.',
+    overwriteKeepBetter: 'Nur durch gleich gutes oder besseres Audio ersetzen',
+    overwriteKeepBetterHint:
+      'Ein erneut heruntergeladener Titel ersetzt deine Datei nur, wenn sein Audio mindestens so gut ist: Verlustfrei schlägt verlustbehaftet, danach entscheidet die Bitrate. Sonst bleibt deine Datei, wie sie ist.',
     completeAlbums: 'Jedes Album vollständig halten',
     completeAlbumsHint:
       'Die Künstlerbeobachtung lädt einen Song für jede Veröffentlichung, auf der er ist (ein Album, ein Best-of, eine Deluxe-Edition), erneut herunter, statt die vorhandene Kopie zu verknüpfen. Braucht mehr Speicherplatz.',
@@ -2020,6 +2201,10 @@ export default {
     syncDelay: 'Pause zwischen Synchronisierungsabfragen',
     syncDelayHint:
       'Warte nach jedem Stapel importierter Titel (Größe = parallele Downloads), bevor Songtexte, Cover und Genre gesucht werden. Das hilft, bei großen Ordnern Ratenbegrenzungen zu vermeiden.',
+    loudnessGroup: 'Lautheit',
+    replaygain: 'ReplayGain-Tags schreiben',
+    replaygainHint:
+      'Misst jeden neuen Download und schreibt Track-Gain und Spitzenpegel in die Datei, damit Navidrome und andere Player die Lautstärke angleichen können. Kostet pro Song ein paar Sekunden. Ältere Dateien bekommen sie über Bibliothek → Bibliothek aufwerten. Standardmäßig aus.',
     idsGroup: 'Song-IDs',
     isrc: 'ISRC-Codes schreiben',
     isrcHint:
@@ -2298,6 +2483,52 @@ export default {
     experimental: 'Experimentell',
     experimentalHint:
       'Die mobilen Apps befinden sich noch in Entwicklung. Die Android-App wurde noch nicht veröffentlicht; Kopplung und Streaming können sich zwischen Downtify-Versionen noch ändern.',
+    slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
+    slskdOutagePauseHint:
+      'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',
+    ytdlpTitle: 'yt-dlp',
+    ytdlpHint:
+      'Das Programm, das von YouTube herunterlädt. YouTube ändert sich oft, und ein älteres yt-dlp lässt dann jeden Download scheitern, bis es aktualisiert wird.',
+    ytdlpRunning: 'In Verwendung: {version}',
+    ytdlpFromImage: 'integriert',
+    ytdlpFromUpdate: 'aktualisiert',
+    ytdlpLatest: 'Neueste: {version}',
+    ytdlpChecked: 'geprüft {when}',
+    ytdlpAuto: 'yt-dlp selbst aktualisieren',
+    ytdlpAutoHint:
+      'Einmal am Tag sucht Downtify nach einem neueren yt-dlp, lädt es von PyPI herunter, prüft es gegen die veröffentlichte Prüfsumme und testet es an einem YouTube-Video. Nur eine Version, die besteht, wird verwendet; die vorherige bleibt erhalten.',
+    ytdlpAutoRestart: 'Neu starten, wenn es ruhig ist',
+    ytdlpAutoRestartHint:
+      'Ein neues yt-dlp wird beim Start von Downtify geladen. Ist dies an, startet Downtify von selbst neu, sobald nichts mehr heruntergeladen wird oder läuft.',
+    ytdlpCheck: 'Jetzt prüfen',
+    ytdlpChecking: 'Wird geprüft…',
+    ytdlpDownloading: 'Wird heruntergeladen…',
+    ytdlpTesting: 'Wird getestet…',
+    ytdlpRestart: 'Jetzt neu starten',
+    ytdlpRestarting: 'Downtify wird neu gestartet…',
+    ytdlpPending:
+      'yt-dlp {version} ist bereit und wird beim nächsten Neustart geladen.',
+    ytdlpPendingImage:
+      'Das integrierte yt-dlp wird beim nächsten Neustart wieder geladen.',
+    ytdlpUsePrevious: 'Zurück zu {version}',
+    ytdlpUseImage: 'Integrierte Version verwenden',
+    ytdlpUseImageConfirm:
+      'Zurück zum yt-dlp, das mit Downtify kam? Die automatische Aktualisierung wird ebenfalls ausgeschaltet.',
+    ytdlpUpdateOut:
+      'yt-dlp {version} ist erschienen. Schalte die automatische Aktualisierung ein, um es vor der nächsten Downtify-Version zu nutzen.',
+    ytdlpFailing:
+      'YouTube-Downloads scheitern immer wieder ({count} in Folge). Letzter Fehler: {error}',
+    ytdlpBootError: 'Das aktualisierte yt-dlp ließ sich nicht laden: {error}',
+    ytdlpNotify:
+      'Unter Einstellungen > Benachrichtigungen kannst du dich informieren lassen, wenn YouTube-Downloads immer wieder scheitern, wenn yt-dlp aktualisiert wird und wenn die Cookies abgemeldet sind.',
+    diskSpaceGroup: 'Speicherplatz',
+    minFreeSpace: 'Downloads unter so viel freiem Speicher pausieren (GB)',
+    minFreeSpaceHint:
+      'Wird alle 30 Sekunden für den Download- und den Datenordner geprüft. Downloads laufen von selbst weiter, sobald 1 GB mehr frei ist. 0 schaltet das aus.',
+    themeGrey: 'Grau',
+    slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
+    slskdOutagePauseHint:
+      'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',
   },
   shortcuts: {
     title: 'Tastenkürzel',
@@ -2647,6 +2878,16 @@ export default {
     save: 'Benachrichtigungen speichern',
     saved: 'Benachrichtigungen gespeichert',
     unsaved: 'Ungespeicherte Änderungen',
+    event_slskd_outage:
+      'slskd nicht bei Soulseek: Downloads pausiert oder fortgesetzt',
+    event_ytdlp:
+      'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
+    event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',
+    event_watch_failing: 'Eine Beobachtung ist nicht lesbar oder geht wieder',
+    event_disk_space:
+      'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
+    event_spotify:
+      'Spotify hat seinen Player geändert: selbst repariert oder kaputt',
   },
   port: {
     label: 'Port',
@@ -3028,6 +3269,43 @@ export default {
     formatsInTrash: 'Die Originale liegen 30 Tage im Musik-Papierkorb.',
     formatsDeleted: 'Die Originale wurden gelöscht.',
     formatsFailed: 'Nicht umwandelbar, unverändert gelassen: {count}',
+    broken: {
+      title: 'Defekte Songs',
+      hint: 'Songs, die nicht abspielen: leere Dateien oder Dateien, die sich nicht als Audio lesen lassen, oft Reste eines mittendrin abgebrochenen Downloads. Jeder lässt sich wie jeder Song neu herunterladen, und die neue Datei übernimmt seine Playlists, Likes und Watches. Findet auch die Reste unfertiger Downloads (.part, .ytdl, .webm).',
+      find: 'Defekte Songs suchen',
+      none: 'Keine defekten Songs.',
+      found: 'Defekte Songs: {count}.',
+      unknownNote:
+        'Downtify kann nicht sagen, welche Songs das sind (kein Eintrag, keine Tags, kein Name „Künstler - Titel“), daher lassen sie sich nicht neu herunterladen: {count}.',
+      reasonEmpty: 'leere Datei',
+      reasonUnreadable: 'nicht als Audio lesbar',
+      unknown: 'unbekannter Song',
+      listLabel: 'Defekte Songs',
+      again: 'Neu herunterladen ({count})',
+      againTitle: 'Diese Songs neu herunterladen?',
+      againBody:
+        'Neu herunterzuladende Songs: {count}. Jeder wird aus deinen Quellen in deiner Reihenfolge geladen, die neue Datei übernimmt Playlists, Likes und Watches der defekten, und die defekte Datei kommt {where}. Ein Song, der sich nicht laden lässt, behält seine Datei wie sie war. Das kann dauern; du kannst zwischen den Songs anhalten.',
+      againConfirm: 'Neu herunterladen',
+      replaced: 'Neu heruntergeladen: {count}.',
+      stopped: 'Angehalten. Unverändert gelassen: {count}.',
+      failed:
+        'Konnten nicht neu heruntergeladen werden, unverändert gelassen: {count}',
+      leftovers: 'Reste unfertiger Downloads: {count} · {size}',
+      leftoversNone: 'Keine Reste unfertiger Downloads.',
+      leftoversRemove: 'Reste entfernen',
+      leftoversTitle: 'Diese Reste entfernen?',
+      leftoversBody:
+        'Endgültig zu entfernende Dateien: {count} ({size}). Es sind Teile nie fertiger Downloads (.part, .ytdl, .webm…), keine Songs.',
+      leftoversConfirm: 'Entfernen',
+      leftoversRemoved: 'Entfernt: {count} · {size}.',
+      badge: 'Zu beheben: {count}',
+      error: {
+        missing: 'die Datei ist weg',
+        broken_plays: 'sie spielt jetzt',
+        broken_unknown: 'Downtify kann nicht sagen, welcher Song es ist',
+        broken_download_failed: 'keine deiner Quellen hatte ihn',
+      },
+    },
     convertError: {
       missing: 'die Datei ist weg',
       convert_failed: 'ffmpeg konnte sie nicht lesen',
@@ -3052,6 +3330,10 @@ export default {
     step: {
       convert: 'Dateien werden umgewandelt…',
       convert_publish: 'Bibliothek wird aktualisiert…',
+      broken_list: 'Dateien der Bibliothek werden aufgelistet…',
+      broken_read: 'Jeder Song wird geprüft…',
+      redownload: 'Songs werden neu heruntergeladen…',
+      leftovers_clean: 'Reste werden entfernt…',
       starting: 'Startet…',
       library: 'Bibliothek wird gelesen…',
       playlists: 'Playlists werden gelesen…',

@@ -1,5 +1,5 @@
 """Tests for marking a library album as a Various Artists compilation by
-hand (``downtify/compilation.py``, ``POST /api/library/compilation``).
+hand (``downtify/tagging/compilation.py``, ``POST /api/library/compilation``).
 
 Aliases only - no real artist names.
 """
@@ -19,21 +19,23 @@ from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 from starlette.testclient import TestClient
 
-import main
-from downtify import api, compilation
-from downtify.compilation import (
+from downtify.core import paths as core_paths
+from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.library.catalog import (
+    list_library_entries,
+    listing_for_request,
+)
+from downtify.library.metadata import read_compilation
+from downtify.services import state as app_state
+from downtify.tagging import compilation
+from downtify.tagging.compilation import (
     CompilationError,
     CompilationMarks,
     retag_file,
     set_album_compilation,
     write_album_artist_tags,
 )
-from downtify.downloader import Downloader, embed_metadata
-from downtify.library_catalog import (
-    list_library_entries,
-    listing_for_request,
-)
-from downtify.library_metadata import read_compilation
+from downtify.web import app as web_app
 
 needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'
@@ -368,9 +370,9 @@ def client(tmp_path, monkeypatch):
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
     downloads = tmp_path / 'downloads'
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -381,9 +383,13 @@ def client(tmp_path, monkeypatch):
         'track_index',
         'compilation_marks',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    app = TestClient(main.build_app(), base_url='http://testserver')
-    api.state.compilation_marks = CompilationMarks(tmp_path / 'library.db')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    app = TestClient(web_app.build_app(), base_url='http://testserver')
+    app_state.state.compilation_marks = CompilationMarks(
+        tmp_path / 'library.db'
+    )
     app.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
     )
@@ -421,7 +427,7 @@ def test_compilation_route_rereads_a_stale_listing(client):
     folder = client.downloads / 'AliasNorth' / 'Glass Harbor'
     _track(folder / 'a.mp3', 'Harbor Lights', ['AliasNorth', 'AliasGuest'])
     file = 'AliasNorth/Glass Harbor/a.mp3'
-    ctx = api.library_context()
+    ctx = app_state.library_context()
     list_library_entries(ctx)
     # Retagged behind the listing's back.
     retag_file(folder / 'a.mp3', 'Various Artists', compilation=True)
@@ -464,7 +470,7 @@ def test_compilation_route_rejects_a_bad_request(client):
 
 
 def test_only_admins_mark_compilations(client):
-    api.state.auth.users.create('maria', 'correct horse battery')
+    app_state.state.auth.users.create('maria', 'correct horse battery')
     client.cookies.clear()
     client.post(
         '/api/auth/login',

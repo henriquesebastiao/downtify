@@ -57,6 +57,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | [Monitor de playlists](playlist-monitor.md) | Acompanhe playlists e artistas do Spotify, Deezer e YouTube Music e baixe faixas e lançamentos novos na frequência que você escolher |
 | [Nomes de exibição das playlists](playlist-names.md) | Renomeie como uma playlist importada ou sincronizada aparece, sem mexer na origem nem na sincronização |
 | [Playlists favoritas](playlist-favorites.md) | Fixe playlists no topo das suas listas e da tela inicial, na web e nos apps |
+| [Links salvos](saved-links.md) | Salve o link de uma playlist ou álbum para voltar e ouvir em Biblioteca → Playlists; nada é baixado |
 | [Músicas ocultas da playlist](hidden-playlist-songs.md) | Tire de uma playlist baixada ou monitorada as músicas que você não quer e mantenha-as fora; os arquivos continuam na biblioteca |
 | [Playlists colaborativas](collaborative-playlists.md) | Deixe algumas das pessoas com quem você compartilha uma playlist da biblioteca adicionar e remover músicas; renomear, compartilhar e excluir continuam com você |
 | [Ordem e músicas repetidas](playlist-order.md) | Coloque as músicas de uma playlist da biblioteca na ordem que quiser e repita uma música nela |
@@ -71,6 +72,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | [Player integrado](player.md) | Toque sua biblioteca no navegador: letras sincronizadas, karaokê, fila editável, timer de sono, atalhos de teclado e teclas de mídia |
 | [Normalização de volume](playback-normalization.md) | Toque todas as músicas com volume parecido, a partir de medições que um admin inicia; os arquivos de áudio nunca são alterados |
 | [Músicas curtidas](liked-songs.md) | Dê um coração a uma música para curti-la; uma playlist com tudo o que você curtiu aparece sozinha |
+| [Estatísticas](stats.md) | Seus artistas, álbuns, músicas e gêneros mais ouvidos, seu tempo de audição e o que você baixou, por semana, mês ou ano |
 | [Podcasts](podcasts.md) | Assine um programa por feed RSS, link do Spotify ou nome; os novos episódios são baixados e etiquetados sozinhos |
 | [Apps para celular](mobile-apps.md) | Entre pelos apps de Android e iOS, ou pareie-os por QR code, e transmita a biblioteca para eles (original ou transcodificada) |
 | [Instalar como app](pwa.md) | Adicione o Downtify à tela inicial do celular, onde ele abre em tela cheia como um app nativo |

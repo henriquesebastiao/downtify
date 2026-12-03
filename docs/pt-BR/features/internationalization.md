@@ -35,6 +35,7 @@ Uma página ainda não traduzida mostra um aviso e o texto em inglês, então to
 | `ru` | Русский | ✓ | ✓ |
 | `zh-CN` | 简体中文 | ✓ | — |
 | `zh-TW` | 繁體中文 | ✓ | — |
+| `it` | Italiano | ✓ | — |
 
 As páginas de referência feitas para desenvolvedores — a [referência da API](../api-reference.md), o [contrato do cliente móvel](../mobile-client-contract.md) e o changelog — ficam em inglês em todos os idiomas.
 

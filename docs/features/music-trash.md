@@ -111,7 +111,7 @@ A configuration that can't be read stops the server at start, with the reason in
 With `"worker": "external"`, Downtify only records what to do and never touches the files: its container can mount the music read-only, and a separate process — with only the music folders and `/data` mounted, no network, no Docker socket — does the moves, restores and expiries:
 
 ```sh
-python -m downtify.trash_worker \
+python -m downtify.library.trash_worker \
   --config /config/trash.json \
   --database /data/downtify_library.db \
   --auth-database /data/downtify_auth.db \

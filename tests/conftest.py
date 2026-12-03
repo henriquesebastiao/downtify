@@ -7,10 +7,13 @@ import psycopg
 import pytest
 import requests
 
-from downtify import cookie_refresh, slskd_provider
-from downtify import downloader as downloader_mod
-from downtify.db.core import Database
-from downtify.db.migrations.runner import run_migrations
+from downtify.core.db.core import Database
+from downtify.core.db.migrations.runner import run_migrations
+from downtify.downloads import downloader as downloader_mod
+from downtify.library import name_index as library_name_index
+from downtify.playlists import names as playlist_names
+from downtify.sources import slskd as slskd_provider
+from downtify.sources.ytdlp import cookie_refresh
 
 
 @pytest.fixture(autouse=True)
@@ -33,6 +36,20 @@ def _offline_metadata_lookups(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _downloads_decode_cleanly(monkeypatch):
+    """Fake YoutubeDLs write placeholder bytes, which the decode check
+    (``verify_downloaded_audio``, on by default) would hand to ffmpeg:
+    here every download decodes fine. Tests of the check install their
+    own ``_decode_audio``."""
+
+    monkeypatch.setattr(
+        downloader_mod,
+        '_decode_audio',
+        lambda path: downloader_mod._DecodedAudio(None, None, 0),
+    )
+
+
+@pytest.fixture(autouse=True)
 def _no_remembered_slskd_failures():
     """slskd candidates that failed are remembered process-wide
     (``slskd_provider.remember_failure``): each test starts with none."""
@@ -43,9 +60,30 @@ def _no_remembered_slskd_failures():
 
 
 @pytest.fixture(autouse=True)
+def _no_remembered_playlist_names():
+    """Playlist names are remembered process-wide as they are fetched
+    (``playlist_names.remember``): each test starts with none, so a name
+    one test fetched never renames another test's watch."""
+
+    playlist_names.forget_all()
+    yield
+    playlist_names.forget_all()
+
+
+@pytest.fixture(autouse=True)
+def _no_remembered_library_names():
+    """The library's file names are kept per folder for a minute
+    (``library_name_index``): each test reads its folder afresh."""
+
+    library_name_index.forget_all()
+    yield
+    library_name_index.forget_all()
+
+
+@pytest.fixture(autouse=True)
 def _offline_cookie_keepalive(monkeypatch):
     """An uploaded cookies.txt starts a keep-alive pass in the background
-    (``downtify/cookie_refresh.py``); without this it would call YouTube.
+    (``downtify/sources/ytdlp/cookie_refresh.py``); without this it would call YouTube.
     Tests of the keep-alive install their own fake session."""
 
     def _refuse(*_args, **_kwargs):

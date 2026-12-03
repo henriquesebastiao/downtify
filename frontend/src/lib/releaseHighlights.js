@@ -9,6 +9,106 @@
 // Keep each line one sentence, about what the user can now do.
 
 export default {
+  '3.15.0': {
+    en: [
+      'Music videos: Downtify can save each song’s music video beside it (Settings → Downloads & files → Download music videos) and show it, muted, behind Now playing (Settings → General → Play music videos).',
+      'Stats: see what you listen to and download, with your top artists, albums, songs and genres and the hours you listen most, on the new Stats page.',
+      'Paste a playlist or album link and press Save to keep it in Library → Playlists and stream it whenever you like, without downloading anything.',
+      'Songs that keep failing now stay listed in Queue → Still missing, even after a reload or a restart, with what each source tried and a Try again button.',
+      'A new Grey theme, softer on the eyes (Settings → General → Theme), and Downtify now speaks Italian: pick Italiano in Settings → General → Language.',
+    ],
+    'pt-BR': [
+      'Videoclipes: o Downtify pode salvar o videoclipe de cada música ao lado dela (Configurações → Downloads e arquivos → Baixar videoclipes) e mostrá-lo, sem som, atrás de Tocando agora (Configurações → Geral → Reproduzir videoclipes).',
+      'Estatísticas: veja o que você ouve e baixa, com seus artistas, álbuns, músicas e gêneros mais ouvidos e os horários em que mais ouve, na nova página Estatísticas.',
+      'Cole o link de uma playlist ou álbum e toque em Salvar para guardá-lo em Biblioteca → Playlists e ouvir quando quiser, sem baixar nada.',
+      'Músicas que continuam falhando agora ficam listadas em Fila → Ainda faltando, mesmo depois de recarregar ou reiniciar, com o que cada fonte tentou e um botão Tentar de novo.',
+      'Um novo tema Cinza, mais suave para os olhos (Configurações → Geral → Tema), e o Downtify agora fala italiano: escolha Italiano em Configurações → Geral → Idioma.',
+    ],
+    es: [
+      'Videoclips: Downtify puede guardar el videoclip de cada canción junto a ella (Ajustes → Descargas y archivos → Descargar videoclips) y mostrarlo, sin sonido, detrás de Reproduciendo (Ajustes → General → Reproducir videoclips).',
+      'Estadísticas: mira lo que escuchas y descargas, con tus artistas, álbumes, canciones y géneros más escuchados y las horas en que más escuchas, en la nueva página Estadísticas.',
+      'Pega el enlace de una playlist o un álbum y pulsa Guardar para tenerlo en Biblioteca → Playlists y escucharlo cuando quieras, sin descargar nada.',
+      'Las canciones que siguen fallando ahora quedan en Cola → Aún faltan, incluso tras recargar o reiniciar, con lo que intentó cada fuente y un botón Reintentar.',
+      'Un nuevo tema Gris, más suave para la vista (Ajustes → General → Tema), y Downtify ahora habla italiano: elige Italiano en Ajustes → General → Idioma.',
+    ],
+    fr: [
+      'Clips : Downtify peut enregistrer le clip de chaque titre à côté de lui (Paramètres → Téléchargements et fichiers → Télécharger les clips) et l’afficher, sans le son, derrière Lecture en cours (Paramètres → Général → Lire les clips).',
+      'Statistiques : voyez ce que vous écoutez et téléchargez, avec vos artistes, albums, titres et genres les plus écoutés et vos heures d’écoute préférées, sur la nouvelle page Statistiques.',
+      'Collez le lien d’une playlist ou d’un album et appuyez sur Enregistrer pour le garder dans Bibliothèque → Playlists et l’écouter quand vous voulez, sans rien télécharger.',
+      'Les titres qui échouent encore restent listés dans File d’attente → Toujours manquants, même après un rechargement ou un redémarrage, avec ce que chaque source a tenté et un bouton Réessayer.',
+      'Un nouveau thème Gris, plus doux pour les yeux (Paramètres → Général → Thème), et Downtify parle maintenant italien : choisissez Italiano dans Paramètres → Général → Langue.',
+    ],
+    de: [
+      'Musikvideos: Downtify kann das Musikvideo jedes Songs neben ihm speichern (Einstellungen → Downloads und Dateien → Musikvideos herunterladen) und es stumm hinter der Wiedergabe zeigen (Einstellungen → Allgemein → Musikvideos abspielen).',
+      'Statistik: Sieh auf der neuen Seite Statistik, was du hörst und herunterlädst, mit deinen meistgehörten Künstlern, Alben, Songs und Genres und den Uhrzeiten, zu denen du am meisten hörst.',
+      'Füge den Link einer Playlist oder eines Albums ein und tippe auf Speichern, um sie unter Bibliothek → Playlists zu behalten und jederzeit zu streamen, ohne etwas herunterzuladen.',
+      'Songs, die immer wieder fehlschlagen, bleiben jetzt unter Warteschlange → Fehlt noch gelistet, auch nach Neuladen oder Neustart, mit dem, was jede Quelle versucht hat, und einem Button Erneut versuchen.',
+      'Ein neues graues Design, schonender für die Augen (Einstellungen → Allgemein → Design → Grau), und Downtify spricht jetzt Italienisch: Wähle Italiano unter Einstellungen → Allgemein → Sprache.',
+    ],
+    el: [
+      'Βίντεο κλιπ: το Downtify μπορεί να αποθηκεύει το βίντεο κλιπ κάθε τραγουδιού δίπλα του (Ρυθμίσεις → Λήψεις και αρχεία → Λήψη βίντεο κλιπ) και να το δείχνει, χωρίς ήχο, πίσω από το Παίζει τώρα (Ρυθμίσεις → Γενικά → Αναπαραγωγή βίντεο κλιπ).',
+      'Στατιστικά: δες στη νέα σελίδα Στατιστικά τι ακούς και τι κατεβάζεις, με τους καλλιτέχνες, τα άλμπουμ, τα τραγούδια και τα είδη που ακούς περισσότερο και τις ώρες που ακούς πιο συχνά.',
+      'Επικόλλησε τον σύνδεσμο μιας λίστας ή ενός άλμπουμ και πάτησε Αποθήκευση για να το κρατήσεις στη Βιβλιοθήκη → Λίστες και να το ακούς όποτε θέλεις, χωρίς να κατεβάσεις τίποτα.',
+      'Τα τραγούδια που αποτυγχάνουν ξανά και ξανά μένουν πλέον στην Ουρά → Λείπουν ακόμα, ακόμα και μετά από ανανέωση ή επανεκκίνηση, με ό,τι δοκίμασε κάθε πηγή και ένα κουμπί Δοκιμή ξανά.',
+      'Νέο Γκρι θέμα, πιο ξεκούραστο για τα μάτια (Ρυθμίσεις → Γενικά → Θέμα), και το Downtify μιλάει τώρα ιταλικά: διάλεξε Italiano από Ρυθμίσεις → Γενικά → Γλώσσα.',
+    ],
+    tr: [
+      'Müzik videoları: Downtify her şarkının müzik videosunu yanına kaydedebilir (Ayarlar → İndirmeler ve dosyalar → Müzik videolarını indir) ve Şimdi çalıyor ekranının arkasında sessizce gösterebilir (Ayarlar → Genel → Müzik videolarını oynat).',
+      'İstatistikler: en çok dinlediğiniz sanatçılar, albümler, şarkılar ve türlerle en çok dinlediğiniz saatler dahil, ne dinleyip ne indirdiğinizi yeni İstatistikler sayfasında görün.',
+      'Bir çalma listesi ya da albüm bağlantısı yapıştırıp Kaydet’e basın; Kitaplık → Çalma listeleri’nde dursun ve hiçbir şey indirmeden istediğiniz zaman dinleyin.',
+      'Başarısız olmaya devam eden şarkılar artık yenileme ya da yeniden başlatmadan sonra bile Kuyruk → Hâlâ eksik bölümünde, her kaynağın ne denediği ve bir Yeniden dene düğmesiyle listeleniyor.',
+      'Gözü daha az yoran yeni bir Gri tema (Ayarlar → Genel → Tema) ve Downtify artık İtalyanca konuşuyor: Ayarlar → Genel → Dil bölümünden Italiano’yu seçin.',
+    ],
+    hu: [
+      'Videoklipek: a Downtify minden dal videoklipjét elmentheti mellé (Beállítások → Letöltések és fájlok → Videoklipek letöltése), és hang nélkül megjelenítheti a Most szól mögött (Beállítások → Általános → Videoklipek lejátszása).',
+      'Statisztika: az új Statisztika oldalon látod, mit hallgatsz és töltesz le, a legtöbbet hallgatott előadóiddal, albumaiddal, dalaiddal és műfajaiddal, és azokkal az órákkal, amikor a legtöbbet hallgatsz.',
+      'Illeszd be egy lejátszási lista vagy album linkjét, és nyomd meg a Mentés gombot, hogy megmaradjon a Könyvtár → Lejátszási listák alatt, és bármikor meghallgathasd, letöltés nélkül.',
+      'A továbbra is sikertelen dalok mostantól a Sor → Még hiányzik lapon maradnak, újratöltés vagy újraindítás után is, azzal együtt, hogy melyik forrás mit próbált, és egy Újrapróbálás gombbal.',
+      'Új Szürke téma, kíméletesebb a szemnek (Beállítások → Általános → Téma), és a Downtify mostantól olaszul is beszél: válaszd az Italiano nyelvet itt: Beállítások → Általános → Nyelv.',
+    ],
+    bg: [
+      'Видеоклипове: Downtify може да запазва видеоклипа на всяка песен до нея (Настройки → Изтегляния и файлове → Изтегляне на видеоклипове) и да го показва без звук зад Сега звучи (Настройки → Общи → Пускане на видеоклипове).',
+      'Статистика: вижте на новата страница Статистика какво слушате и изтегляте – най-слушаните ви изпълнители, албуми, песни и жанрове и часовете, в които слушате най-много.',
+      'Поставете линк към плейлист или албум и натиснете Запази, за да го пазите в Библиотека → Плейлисти и да го слушате, когато пожелаете, без да изтегляте нищо.',
+      'Песните, които продължават да не успяват, вече остават в Опашка → Все още липсват дори след презареждане или рестарт, с това, което е опитал всеки източник, и бутон Опитай отново.',
+      'Нова Сива тема, по-щадяща за очите (Настройки → Общи → Тема), и Downtify вече говори италиански: изберете Italiano от Настройки → Общи → Език.',
+    ],
+    ko: [
+      '뮤직비디오: Downtify가 각 곡의 뮤직비디오를 곡 옆에 저장하고(설정 → 다운로드 및 파일 → 뮤직비디오 다운로드), 현재 재생 중 화면 뒤에 소리 없이 보여 줄 수 있습니다(설정 → 일반 → 뮤직비디오 재생).',
+      '통계: 새 통계 페이지에서 가장 많이 들은 아티스트, 앨범, 곡, 장르와 주로 듣는 시간대까지, 무엇을 듣고 다운로드했는지 확인하세요.',
+      '재생목록이나 앨범 링크를 붙여넣고 저장을 누르면 라이브러리 → 재생목록에 보관되어, 아무것도 다운로드하지 않고 언제든 스트리밍할 수 있습니다.',
+      '계속 실패하는 곡은 이제 새로고침이나 재시작 후에도 대기열 → 아직 없음에 남아, 각 소스가 무엇을 시도했는지와 다시 시도 버튼을 보여 줍니다.',
+      '눈이 덜 피로한 새 회색 테마(설정 → 일반 → 테마)가 추가되었고, Downtify가 이제 이탈리아어를 지원합니다. 설정 → 일반 → 언어에서 Italiano를 고르세요.',
+    ],
+    ru: [
+      'Клипы: Downtify может сохранять клип каждой песни рядом с ней (Настройки → Загрузки и файлы → Скачивать клипы) и показывать его без звука за экраном Играет сейчас (Настройки → Общие → Показывать клипы).',
+      'Статистика: на новой странице Статистика видно, что вы слушаете и скачиваете: самые слушаемые исполнители, альбомы, песни и жанры и часы, когда вы слушаете больше всего.',
+      'Вставьте ссылку на плейлист или альбом и нажмите Сохранить, чтобы держать его в Библиотека → Плейлисты и слушать когда угодно, ничего не скачивая.',
+      'Песни, которые так и не скачались, теперь остаются в Очередь → Всё ещё нет даже после перезагрузки страницы или перезапуска, с тем, что пробовал каждый источник, и кнопкой Повторить.',
+      'Новая серая тема, мягче для глаз (Настройки → Общие → Тема → Серая), а ещё Downtify теперь говорит по-итальянски: выберите Italiano в Настройки → Общие → Язык.',
+    ],
+    'zh-CN': [
+      '音乐视频：Downtify 可以把每首歌的音乐视频保存在歌曲旁（设置 → 下载与文件 → 下载音乐视频），并在 正在播放 背后静音播放（设置 → 常规 → 播放音乐视频）。',
+      '统计：在新的 统计 页面查看你听了什么、下载了什么，包括最常听的艺人、专辑、歌曲和流派，以及你最常听歌的时段。',
+      '粘贴播放列表或专辑链接并点击 保存，即可将其保留在 音乐库 → 播放列表 中随时播放，无需下载任何内容。',
+      '一直失败的歌曲现在会保留在 队列 → 仍然缺失 中，刷新或重启后也不会消失，并显示每个音源尝试了什么，还有 重试 按钮。',
+      '新增更护眼的灰色主题（设置 → 常规 → 主题），Downtify 也已支持意大利语：在 设置 → 常规 → 语言 中选择 Italiano。',
+    ],
+    'zh-TW': [
+      '音樂影片：Downtify 可以把每首歌的音樂影片儲存在歌曲旁（設定 → 下載與檔案 → 下載音樂影片），並在 正在播放 背後靜音播放（設定 → 一般 → 播放音樂影片）。',
+      '統計：在新的 統計 頁面查看你聽了什麼、下載了什麼，包括最常聽的藝人、專輯、歌曲和曲風，以及你最常聽歌的時段。',
+      '貼上播放清單或專輯連結並點選 儲存，即可將其保留在 媒體庫 → 播放清單 中隨時播放，無需下載任何內容。',
+      '持續失敗的歌曲現在會保留在 佇列 → 仍然缺少 中，重新整理或重新啟動後也不會消失，並顯示每個音源嘗試了什麼，還有 重試 按鈕。',
+      '新增更護眼的灰色主題（設定 → 一般 → 主題），Downtify 也已支援義大利文：在 設定 → 一般 → 語言 中選擇 Italiano。',
+    ],
+    it: [
+      'Videoclip: Downtify può salvare il videoclip di ogni brano accanto a esso (Impostazioni → Download e file → Scarica i videoclip) e mostrarlo, senza audio, dietro In riproduzione (Impostazioni → Generali → Riproduci i videoclip).',
+      'Statistiche: guarda cosa ascolti e scarichi, con i tuoi artisti, album, brani e generi più ascoltati e le ore in cui ascolti di più, nella nuova pagina Statistiche.',
+      'Incolla il link di una playlist o di un album e premi Salva per tenerlo in Libreria → Playlist e ascoltarlo quando vuoi, senza scaricare nulla.',
+      'I brani che continuano a non riuscire ora restano in Coda → Ancora mancanti, anche dopo un ricaricamento o un riavvio, con ciò che ha provato ogni sorgente e un pulsante Riprova.',
+      'Un nuovo tema Grigio, più riposante per gli occhi (Impostazioni → Generali → Tema), e Downtify ora parla italiano: scegli Italiano in Impostazioni → Generali → Lingua.',
+    ],
+  },
   '3.14.0': {
     en: [
       'Notifications: hear on Discord, ntfy, Gotify or any webhook when downloads finish or fail, new releases arrive or a long task ends (Settings → Notifications).',

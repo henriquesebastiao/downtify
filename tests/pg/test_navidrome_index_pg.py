@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.library_cache_keys import file_content_key
-from downtify.navidrome_index import NavidromeIndex
+from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library.cache_keys import file_content_key
 
 SPOTIFY_A = '4uLU6hMCjMI75M1A2tKUQC'
 SPOTIFY_B = '1x00000000000000000000'

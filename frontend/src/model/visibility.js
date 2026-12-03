@@ -1,5 +1,5 @@
 // Hiding songs, albums and artists from users, and showing them again
-// (admins; see downtify/library_visibility.py). Menus and selections call
+// (admins; see downtify/library/visibility.py). Menus and selections call
 // these; the Library follows without a reload.
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'

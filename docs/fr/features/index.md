@@ -57,6 +57,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [Surveillance de playlists](playlist-monitor.md) | Surveillez des playlists et des artistes Spotify, Deezer et YouTube Music, et téléchargez les nouveaux titres et sorties au rythme que vous choisissez |
 | [Noms affichés des playlists](playlist-names.md) | Renommez la façon dont une playlist importée ou synchronisée s’affiche, sans toucher à sa source ni à sa synchronisation |
 | [Playlists favorites](playlist-favorites.md) | Épinglez des playlists en haut de vos listes et de l’accueil, sur le web et dans les applications |
+| [Liens enregistrés](saved-links.md) | Enregistrer le lien d’une playlist ou d’un album pour y revenir et l’écouter depuis Bibliothèque → Playlists ; rien n’est téléchargé |
 | [Titres masqués d’une playlist](hidden-playlist-songs.md) | Retirez d’une playlist téléchargée ou surveillée les titres dont vous ne voulez pas, pour de bon ; les fichiers restent dans la bibliothèque |
 | [Playlists collaboratives](collaborative-playlists.md) | Laissez certaines des personnes avec qui vous partagez une playlist de la bibliothèque y ajouter et retirer des morceaux ; la renommer, la partager et la supprimer restent votre affaire |
 | [Ordre et titres répétés](playlist-order.md) | Placez les morceaux d’une playlist de la bibliothèque dans l’ordre de votre choix, et jouez-y un titre plusieurs fois |
@@ -71,6 +72,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [Lecteur intégré](player.md) | Écoutez votre bibliothèque dans le navigateur : paroles synchronisées, karaoké, file modifiable, minuterie de mise en veille, raccourcis clavier et touches multimédias |
 | [Normalisation du volume](playback-normalization.md) | Lire tous les morceaux à un volume semblable, d’après des mesures lancées par un administrateur ; les fichiers audio ne sont jamais modifiés |
 | [Titres likés](liked-songs.md) | Mettez un cœur à un titre pour le liker ; une playlist de tout ce que vous avez liké apparaît toute seule |
+| [Statistiques](stats.md) | Vos artistes, albums, titres et genres les plus écoutés, votre temps d'écoute et ce que vous avez téléchargé, par semaine, mois ou année |
 | [Podcasts](podcasts.md) | Abonnez-vous à une émission par flux RSS, lien Spotify ou nom ; les nouveaux épisodes se téléchargent et s’étiquettent tout seuls |
 | [Applications mobiles](mobile-apps.md) | Connectez-vous depuis les applications Android et iOS, ou associez-les par QR code, et diffusez-leur la bibliothèque (d’origine ou transcodée) |
 | [Installer comme application](pwa.md) | Ajoutez Downtify à l’écran d’accueil du téléphone, où il s’ouvre en plein écran comme une application native |

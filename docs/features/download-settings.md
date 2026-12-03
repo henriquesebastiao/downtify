@@ -38,6 +38,12 @@ YouTube's audio tops out at roughly **128–160 kbps** (AAC or Opus), and Downti
 
 Downloads never bring a file in these formats into your library, whatever the source. slskd leaves out files in them when it picks one, whatever its own format list and **Only allow listed formats** say, and a source that hands one over anyway (Deemix, or a file slskd already had) counts as having found nothing, so the next source is tried. YouTube and SoundCloud downloads are converted to the **Format** above, so they never produce one. The Downloads format itself can't be avoided. Files already in the library are converted by the Doctor's **Formats to convert**.
 
+## Check downloaded audio
+
+**Settings → Downloads & files → Check downloaded audio** (on by default) decodes every song downloaded from YouTube or SoundCloud once, right after the download and before it is converted to the **Format** above, so the check works whatever format you keep. It compares the length that actually decodes with the length the file's header states and with the length YouTube (or SoundCloud) gives for the video. Now and then YouTube serves a damaged stream — mostly its Premium Opus format (774, which yt-dlp picks when your cookies belong to a YouTube Premium account): the header says 59 minutes while only two and a half decode, or decoding runs into thousands of errors. Converted as it is, such a stream would become a clean-looking file that is cut short or glitchy. Instead it is deleted and the next best format of the same video is downloaded, up to three more; the queue shows *Checking audio* meanwhile. When every format comes out damaged, the download fails with a message saying so, and nothing is kept.
+
+A download counts as damaged when it decodes more than 3 seconds or 10 % (whichever is more) shorter than its header or the video's length says, or when decoding reports 50 errors or more; a clean download reports none. The check adds a moment per song. If ffmpeg can't run it, the file is kept and the reason is logged. **Replace audio** goes through the same check; files from slskd and Deemix aren't decoded. Turn the setting off to keep every download as it arrives.
+
 ## Output filename template
 
 The default filename template is:
@@ -131,16 +137,16 @@ Changing this value in Settings takes effect immediately — it does not require
 
 On by default, matching Downtify's historical behavior: every download runs through the pipeline (audio fetch, tagging, cover art, lyrics) and overwrites whatever file already sits at the computed output path.
 
-On an album's page (a pasted album link), a song only counts as already in your library when you have it on that album: one you only have from another release — a greatest hits, a single — is offered for download, so the album can be completed. **Keep every album complete**, the switch below this one, does the same for Artist Watch, which otherwise links the copy you already have. The two switches after it, **Artist Watch also reads Deezer** and **Artist Watch also reads MusicBrainz**, choose which catalogues an artist watch reads besides YouTube Music (see the Playlist Monitor page).
+On an album's page (a pasted album link), a song only counts as already in your library when you have it on that album: one you only have from another release — a greatest hits, a single — is offered for download, so the album can be completed. **Keep every album complete**, further down, does the same for Artist Watch, which otherwise links the copy you already have. The two switches after it, **Artist Watch also reads Deezer** and **Artist Watch also reads MusicBrainz**, choose which catalogues an artist watch reads besides YouTube Music (see the Playlist Monitor page).
 
 ### What "again" actually means
 
-With it on, a re-download is a **completely fresh run**, not a repair of the existing file. Downtify does not look at what you already have: it searches your [audio sources](#audio-provider) in their configured order — so if slskd is first, slskd is tried first, not only as a fallback — fetches the audio from whichever source answers, and writes today's tags, cover art and lyrics onto it.
+With it on, a re-download is a **completely fresh run**, not a repair of the existing file. Downtify does not look at what you already have (unless **Only replace with equal or better audio** is on, see below): it searches your [audio sources](#audio-provider) in their configured order — so if slskd is first, slskd is tried first, not only as a fallback — fetches the audio from whichever source answers, and writes today's tags, cover art and lyrics onto it.
 
 That has one consequence worth knowing before re-downloading a large library:
 
 ::: warning A different format leaves the old file behind
-The new file is written at the path the [filename template](#output-filename-template) produces, with the **new** audio's extension. Downtify overwrites the old file only when both end up with the same extension.
+The new file is written at the path the [filename template](#output-filename-template) produces, with the **new** audio's extension. Downtify overwrites the old file only when both end up with the same extension. With **Only replace with equal or better audio** on, a new file with another extension is only added when its audio is at least as good as the old file's.
 
 So re-downloading `Artist - Song.mp3` when slskd answers with a FLAC gives you **both** `Artist - Song.mp3` (the old one, untouched) and `Artist - Song.flac`. With [Leave slskd files in place](slskd-navidrome.md#leave-files-in-place) on — the default — the slskd file isn't even copied into your downloads folder, so the old file stays exactly where it was and the new one lives under `slskd/`.
 
@@ -148,6 +154,16 @@ Nothing is lost, but you get duplicates. To actually replace a file, see [Replac
 :::
 
 A file whose audio you replaced — with **Replace audio**, or by saving another version over it yourself under the same name — is never written over by a download, even with this option on. The download counts it as already downloaded, and the upload the old audio came from is never picked again for that song.
+
+**Only replace with equal or better audio**, the switch shown below this one while it is on (off by default), keeps a re-download from making a song sound worse — say, with **Original**, YouTube's ~256 kbps Premium Opus stream replaced by its ~130 kbps regular one once your cookies stop working, or an MP3 320 by an MP3 128 after you changed the bitrate. The run is the same, but a download that would take the place of a file of the same name (any audio extension, in the folder the download goes to) is saved under a temporary name first and compared with that file:
+
+- Lossless audio (FLAC, ALAC, WAV) beats lossy, and two lossless files count as equal.
+- Between lossy files the bitrate decides, and codecs aren't weighed against each other: Opus and MP3 at the same bitrate count as equal. A new file up to 10 % below yours still counts as equal, because the same quality never measures quite the same twice (a variable-bitrate encode, a re-encode), while a real step down (320 to 256 kbps, 256 to 192) is more than that.
+- When either file can't be read or measured, the download goes ahead as it would without the option. A file of yours that can't be read is always replaced.
+
+When the new audio is at least as good, it takes your file's place exactly as it would without the option, with today's tags, cover art and lyrics. When it isn't, it is deleted and your file stays exactly as it is — audio, tags and modification time. The queue shows the song as already downloaded, playlists and watches point at your file, and the log names both, e.g. `Kept Artist/Album/01 - Song.opus (opus 256 kbit/s); the new download (opus 130 kbit/s) is not as good`. A Soulseek file that isn't as good isn't copied in and stays in slskd's own folder. Files slskd leaves in place and Deemix files never land on yours, so they aren't compared; **Replace audio** (you pick the version yourself) and **Upgrade library** (which never touches the audio) work as before.
+
+The comparison looks at what the files hold. With a fixed format and bitrate (MP3 320, say), every YouTube download is encoded at that bitrate whatever stream YouTube served, so two downloads of the same song look alike to it. With **Original** the file keeps the stream as YouTube served it, so a better and a worse stream are told apart.
 
 ### Cover art comes from Spotify or YouTube Music, not from the file
 
@@ -216,3 +232,12 @@ Downtify embeds the following tags in every downloaded file, regardless of forma
 | ISRC | Deezer, only when it is certain. Optional — **Write ISRC codes** (see below) |
 
 The **ISRC** is the code a record label gives one recording, such as `USCM51600061`. With **Settings → Tags & lyrics → Write ISRC codes** on (the default), each new download is looked up on Deezer: a Deezer download takes its own track’s code; any other is searched by artist, title and length, and the code is written only when every match agrees. A song Deezer can’t pin down gets no code rather than a wrong one. Artist Watch and the duplicate check match songs by this code first, so the same recording is recognised even when two catalogues name it differently. Files already in your library are not changed, and Navidrome doesn’t identify songs by the ISRC, so writing it changes nothing there.
+
+**ReplayGain** tags let other players level songs: Navidrome and its Subsonic apps, and most desktop players, turn each song up or down by the gain written in the file. Downtify's own player doesn't need them (its volume normalization keeps its measurements to itself). With **Settings → Tags & lyrics → Write ReplayGain tags** on (it is off by default), each new download — from YouTube or Soulseek alike — is measured once its other tags are written, with FFmpeg's EBU R128 loudness measurement (the same one volume normalization uses), and gets a ReplayGain 2.0 track gain relative to -18 LUFS (written like `-6.52 dB`) and its peak as a linear ratio (like `0.977237`):
+
+- MP3: the ID3 frames `TXXX:REPLAYGAIN_TRACK_GAIN` and `TXXX:REPLAYGAIN_TRACK_PEAK`;
+- FLAC and Ogg Vorbis: the Vorbis comments `REPLAYGAIN_TRACK_GAIN` and `REPLAYGAIN_TRACK_PEAK`;
+- M4A: the iTunes atoms `----:com.apple.iTunes:replaygain_track_gain` and `----:com.apple.iTunes:replaygain_track_peak`;
+- Opus: only `R128_TRACK_GAIN`, as the Opus standard (RFC 7845) asks — the gain to -23 LUFS in 1/256 dB steps. The file's own output gain is left alone.
+
+Measuring reads the whole file, so each song takes a few seconds longer. A song that can't be measured, or is silent, is still downloaded, just without these tags. Deemix downloads keep the tags Deemix wrote and aren't measured. Only the track gain is written: songs arrive one at a time, so there is no album gain. When you replace a song's audio (**Replace audio**, see above), the old track gain is dropped and, with the setting on, the new audio is measured. Files already in your library get the tags from **Library → Upgrade library → ReplayGain for older songs**. Writing them changes the file, so volume normalization measures it again the next time the library is analyzed.

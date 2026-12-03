@@ -497,7 +497,7 @@ const loadingMissing = ref(false)
 const query = ref('')
 const view = ref('all')
 const searchInput = ref(null)
-// {providers, navidrome} from the server (see downtify/file_providers.py).
+// {providers, navidrome} from the server (see downtify/downloads/file_providers.py).
 const details = ref(null)
 const providers = computed(() => details.value?.providers || {})
 const unmatched = computed(() => details.value?.navidrome?.unmatched || [])
