@@ -644,6 +644,8 @@ def test_the_signing_key_is_private_and_kept(tmp_path):
         ('POST', '/api/monitor/wanted/stop', USER),
         ('GET', '/api/library/summary', CLIENT),
         ('GET', '/api/library/albums', CLIENT),
+        ('GET', '/api/library/albums/complete', CLIENT),
+        ('POST', '/api/library/albums/complete', ADMIN),
         ('GET', '/api/library/artists', CLIENT),
         ('POST', '/api/library/lookup', CLIENT),
         ('GET', '/api/library/saved-links', USER),

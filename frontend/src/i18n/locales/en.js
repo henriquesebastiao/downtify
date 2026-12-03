@@ -1136,6 +1136,22 @@ export default {
     compilationPartial: "Some tracks couldn't be changed",
     compilationFailed: "Couldn't change the album",
   },
+  completeAlbum: {
+    menu: 'Complete album',
+    title: 'Complete album',
+    body: 'Download the songs this album is missing. Nothing is downloaded until you confirm.',
+    loading: 'Looking the album up…',
+    owned: '{owned} of {total} in your library',
+    edition: 'Edition',
+    complete: 'Already complete: you have every song of this edition.',
+    partial: "Some editions couldn't be read. Try again later to see them all.",
+    inLibrary: 'In your library',
+    download: { one: 'Download {count} song', other: 'Download {count} songs' },
+    notFound: "Downtify couldn't find this album",
+    notFoundBody:
+      'Neither Deezer nor YouTube Music lists {album} by {artist}. You can still search YouTube Music for its songs.',
+    failed: "Couldn't look this album up",
+  },
   artist: {
     guest: 'Guest',
     kicker: 'Artist',

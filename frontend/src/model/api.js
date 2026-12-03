@@ -940,6 +940,12 @@ function setAlbumCompilation(files, compilation) {
   return API.post('/api/library/compilation', { files, compilation })
 }
 
+// A library album's editions and the songs it is missing (Complete
+// album) - see downtify/library/album_completion.py.
+function getAlbumCompletion(artist, album) {
+  return API.get('/api/library/albums/complete', { params: { artist, album } })
+}
+
 function getServerPort() {
   return API.get('/api/server/port')
 }
@@ -1562,6 +1568,7 @@ export default {
   getHandReplaced,
   forgetHandReplaced,
   setAlbumCompilation,
+  getAlbumCompletion,
   getDiscover,
   getDiscoverDeezerCollections,
   getDiscoverSpotifyCollections,

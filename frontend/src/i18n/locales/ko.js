@@ -1139,6 +1139,23 @@ export default {
     compilationPartial: '일부 트랙을 변경하지 못했습니다',
     compilationFailed: '앨범을 변경하지 못했습니다',
   },
+  completeAlbum: {
+    menu: '앨범 완성하기',
+    title: '앨범 완성하기',
+    body: '이 앨범에서 빠진 곡을 다운로드합니다. 확인하기 전에는 아무것도 다운로드되지 않습니다.',
+    loading: '앨범을 찾는 중…',
+    owned: '라이브러리에 {total}곡 중 {owned}곡 있음',
+    edition: '에디션',
+    complete: '이미 완성됨: 이 에디션의 모든 곡이 있습니다.',
+    partial:
+      '일부 에디션을 읽지 못했습니다. 모두 보려면 나중에 다시 시도하세요.',
+    inLibrary: '라이브러리에 있음',
+    download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
+    notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
+    notFoundBody:
+      'Deezer와 YouTube Music 모두 {artist}의 {album}을(를) 제공하지 않습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
+    failed: '이 앨범을 조회하지 못했습니다',
+  },
   artist: {
     guest: '게스트',
     kicker: '아티스트',

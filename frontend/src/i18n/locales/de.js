@@ -1175,6 +1175,26 @@ export default {
     compilationPartial: 'Einige Titel konnten nicht geändert werden',
     compilationFailed: 'Das Album konnte nicht geändert werden',
   },
+  completeAlbum: {
+    menu: 'Album vervollständigen',
+    title: 'Album vervollständigen',
+    body: 'Lade die Titel herunter, die diesem Album fehlen. Nichts wird heruntergeladen, bevor du bestätigst.',
+    loading: 'Album wird gesucht…',
+    owned: '{owned} von {total} in deiner Bibliothek',
+    edition: 'Ausgabe',
+    complete: 'Schon vollständig: Du hast jeden Titel dieser Ausgabe.',
+    partial:
+      'Einige Ausgaben konnten nicht gelesen werden. Versuche es später erneut, um alle zu sehen.',
+    inLibrary: 'In deiner Bibliothek',
+    download: {
+      one: '{count} Titel herunterladen',
+      other: '{count} Titel herunterladen',
+    },
+    notFound: 'Downtify hat dieses Album nicht gefunden',
+    notFoundBody:
+      'Weder Deezer noch YouTube Music führt {album} von {artist}. Du kannst trotzdem auf YouTube Music nach seinen Titeln suchen.',
+    failed: 'Das Album konnte nicht nachgeschlagen werden',
+  },
   artist: {
     guest: 'Gast',
     kicker: 'Künstler',

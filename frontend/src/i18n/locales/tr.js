@@ -1143,6 +1143,23 @@ export default {
     compilationPartial: 'Bazı parçalar değiştirilemedi',
     compilationFailed: 'Albüm değiştirilemedi',
   },
+  completeAlbum: {
+    menu: 'Albümü tamamla',
+    title: 'Albümü tamamla',
+    body: 'Bu albümde eksik olan parçaları indir. Onaylamadan hiçbir şey indirilmez.',
+    loading: 'Albüm aranıyor…',
+    owned: '{total} parçanın {owned} tanesi kitaplığında',
+    edition: 'Sürüm',
+    complete: 'Zaten tamam: bu sürümün tüm parçaları sende var.',
+    partial:
+      'Bazı sürümler okunamadı. Hepsini görmek için daha sonra yeniden dene.',
+    inLibrary: 'Kitaplığında',
+    download: { one: '{count} parçayı indir', other: '{count} parçayı indir' },
+    notFound: 'Downtify bu albümü bulamadı',
+    notFoundBody:
+      'Ne Deezer’da ne de YouTube Music’te {artist} sanatçısının {album} albümü var. Yine de parçalarını YouTube Music’te arayabilirsin.',
+    failed: 'Bu albüm aranamadı',
+  },
   artist: {
     guest: 'Konuk',
     kicker: 'Sanatçı',
