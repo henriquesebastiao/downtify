@@ -318,6 +318,54 @@ def _responses_with_slots(
     return marked
 
 
+#: Why a search found nothing, from the least to the furthest it got:
+#: when several queries ran, the furthest one is the reason.
+SEARCH_MISS_REASONS = (
+    'search_failed',
+    'no_results',
+    'no_match',
+    'low_confidence',
+    'quality_filtered',
+    'not_better',
+)
+
+
+def _note_miss(why: Optional[dict[str, Any]], reason: str, detail='') -> None:
+    if why is None:
+        return
+    current = why.get('reason')
+    if current is None or SEARCH_MISS_REASONS.index(
+        reason
+    ) >= SEARCH_MISS_REASONS.index(current):
+        why['reason'] = reason
+        why['detail'] = str(detail)[:200]
+
+
+def _why_not_picked(
+    ranked: list[dict[str, Any]],
+    old_kbps: int,
+    *,
+    include_lossless: bool,
+    min_score: int,
+    avoid: frozenset[str],
+) -> tuple[str, str]:
+    """Why :func:`pick_candidates` offered nothing from *ranked*."""
+
+    if not ranked:
+        return 'no_match', ''
+    good = [r for r in ranked if int(r.get('match_score') or 0) >= min_score]
+    if not good:
+        top = ranked[0]
+        return 'low_confidence', (
+            f'best match {top.get("match_score")}, needs {min_score}'
+        )
+    # Good matches that pass the format and floor rules on their own
+    # were only refused for being no better than the file.
+    if any(_acceptable(r, 0, include_lossless, avoid) for r in good):
+        return 'not_better', f'none better than {old_kbps} kbps'
+    return 'quality_filtered', f'{len(good)} matching files'
+
+
 def search_candidates(
     song: dict[str, Any],
     settings: dict[str, Any],
@@ -326,10 +374,13 @@ def search_candidates(
     include_lossless: bool = False,
     client: Any = None,
     cancel_check: Optional[Callable[[], None]] = None,
+    why: Optional[dict[str, Any]] = None,
 ) -> list[dict[str, Any]]:
     """Search slskd for *song* and return the raw candidate rows worth
     offering (see :func:`pick_candidates`). Raises :class:`UpgradeError`
-    when slskd can't be asked; ``[]`` when nobody has a better copy."""
+    when slskd can't be asked; ``[]`` when nobody has a better copy, and
+    then *why* (when given) gets ``reason`` and ``detail``: the furthest
+    any query got, one of :data:`SEARCH_MISS_REASONS`."""
 
     if not settings.get('enabled'):
         raise UpgradeError('slskd_off')
@@ -343,6 +394,7 @@ def search_candidates(
     if not queries:
         raise UpgradeError('no_tags')
     min_score = slskd._match_min_score(settings)
+    avoid = frozenset(extensions_of(settings.get('avoid_formats') or ()))
     label = f'{song.get("name")} - {", ".join(song.get("artists") or [])}'
     deadline = slskd._slskd_deadline(settings)
     # A search holds one of slskd's parallel slots, as a download does.
@@ -354,6 +406,7 @@ def search_candidates(
                 break
             search_id = client.start_search(query) or ''
             if not search_id:
+                _note_miss(why, 'search_failed')
                 continue
             try:
                 if not client.wait_search_complete(
@@ -362,12 +415,16 @@ def search_candidates(
                     deadline=deadline,
                     cancel_check=cancel_check,
                 ):
+                    _note_miss(why, 'search_failed', 'timed out')
                     continue
                 responses = _responses_with_slots(
                     client.search_responses(search_id)
                 )
             finally:
                 client.delete_search(search_id)
+            if not any(resp.get('files') for resp in responses):
+                _note_miss(why, 'no_results', 'nobody had it')
+                continue
             ranked = slskd._rank_slskd_candidates(
                 song, responses, settings, include_busy=True
             )
@@ -376,10 +433,25 @@ def search_candidates(
                 old_kbps,
                 include_lossless=include_lossless,
                 min_score=min_score,
-                avoid=extensions_of(settings.get('avoid_formats') or ()),
+                avoid=avoid,
             )
             if picked:
+                if why is not None:
+                    why.clear()
                 return picked
+            if why is not None:
+                _note_miss(
+                    why,
+                    *_why_not_picked(
+                        ranked,
+                        old_kbps,
+                        include_lossless=include_lossless,
+                        min_score=min_score,
+                        avoid=avoid,
+                    ),
+                )
+    if why is not None and not why.get('reason'):
+        _note_miss(why, 'search_failed', 'no search ran')
     return []
 
 
@@ -483,10 +555,14 @@ def _decodes(path: Path) -> bool:
     return True
 
 
-def check_quality(old: Path, new: Path) -> dict[str, Any]:
+def check_quality(
+    old: Path, new: Path, old_kbps: Optional[int] = None
+) -> dict[str, Any]:
     """Whether *new* really is a better copy of *old*: readable audio, the
     same length, and a higher bitrate than *old* (a peer's listing can be
-    wrong, or list nothing). Raises :class:`UpgradeError`."""
+    wrong, or list nothing). *old_kbps* is what *old* is really worth when
+    its listed bitrate says more (a YouTube file labelled 320); without
+    it the listed bitrate counts. Raises :class:`UpgradeError`."""
 
     old_meta = read_audio_metadata(old)
     new_meta = read_audio_metadata(new)
@@ -501,7 +577,8 @@ def check_quality(old: Path, new: Path) -> dict[str, Any]:
         raise UpgradeError(
             'length_mismatch', f'{old_length:.0f}s -> {new_length:.0f}s'
         )
-    old_kbps = _kbps(old_meta.get('bitrate'))
+    if old_kbps is None:
+        old_kbps = _kbps(old_meta.get('bitrate'))
     new_kbps = _kbps(new_meta.get('bitrate'))
     lossless = str(new_meta.get('codec') or '').lower() in LOSSLESS_CODECS
     if (
@@ -556,10 +633,13 @@ def transfer_tags(old: Path, new: Path) -> None:
             lyrics_mod.write_to_file(new, lyrics_mod.Lyrics(plain=plain))
 
 
-def place_upgrade(old: Path, downloaded: Path) -> tuple[Path, dict[str, Any]]:
+def place_upgrade(
+    old: Path, downloaded: Path, *, old_kbps: Optional[int] = None
+) -> tuple[Path, dict[str, Any]]:
     """Copy *downloaded* in beside *old* with *old*'s tags and date, after
-    :func:`check_quality`. ``(the new file, its quality figures)``. The
-    old file is not touched; a failure leaves nothing behind."""
+    :func:`check_quality` (with *old_kbps*). ``(the new file, its quality
+    figures)``. The old file is not touched; a failure leaves nothing
+    behind."""
 
     if not old.is_file():
         raise UpgradeError('missing')
@@ -571,7 +651,7 @@ def place_upgrade(old: Path, downloaded: Path) -> tuple[Path, dict[str, Any]]:
     final: Optional[Path] = None
     try:
         shutil.copy2(downloaded, staged)
-        figures = check_quality(old, staged)
+        figures = check_quality(old, staged, old_kbps)
         transfer_tags(old, staged)
         if _length(staged) <= 0:
             raise UpgradeError('unreadable')

@@ -459,7 +459,7 @@ async def _run(
                     DOWNLOAD_EXECUTOR, fetch_and_place
                 )
         _replacements[file]['state'] = 'replacing'
-        result = await _publish(file, new, downloaded, user_id)
+        result = await publish_replacement(file, new, downloaded, user_id)
     except lb.UpgradeError as exc:
         _fail(file, exc.code, exc.detail)
         await _broadcast(job, song, 'error', 0, f'Error: {exc.code}')
@@ -476,6 +476,21 @@ async def _run(
     job.update(filename=result['new_file'])
     await _broadcast(job, song, 'done', 100, 'Replaced')
     library_events.announce_library_changed()
+
+
+async def publish_replacement(
+    file: str, new: Path, downloaded: Path, user_id: int
+) -> dict[str, Any]:
+    """The placed copy *new* of library file *file* (fetched to
+    *downloaded*) replaces it: the new copy joins the library, *file* is
+    merged into it (every reference moves) and goes to the music trash,
+    and slskd's own transfer is cleaned up. ``{new_file, trashed,
+    playlists, leftovers}``. A merge or the trash refusing raises
+    :class:`~downtify.upgrade.low_bitrate.UpgradeError` with the new copy
+    taken back out and *file* untouched. Used by this report and by
+    "Upgrade YouTube downloads"; no queue or job logic here."""
+
+    return await _publish(file, new, downloaded, user_id)
 
 
 async def _publish(
