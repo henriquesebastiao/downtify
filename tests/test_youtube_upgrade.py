@@ -729,3 +729,128 @@ def test_a_refused_publish_fails_and_drops_the_download(tmp_path, monkeypatch):
     assert (outcome.status, outcome.reason) == ('failed', 'trash_refused')
     assert seen['old_kbps'] == yu.YOUTUBE_REAL_KBPS
     assert not downloaded.exists()
+
+
+def _slskd_copy(tmp_path):
+    downloaded = tmp_path / 'slskd' / 'Halo.mp3'
+    downloaded.parent.mkdir(exist_ok=True)
+    downloaded.write_bytes(b'x')
+    return downloaded
+
+
+def test_an_analysis_that_crashes_fails_and_drops_the_download(
+    tmp_path, monkeypatch
+):
+    downloaded = _slskd_copy(tmp_path)
+    monkeypatch.setattr(
+        lb, 'fetch_candidate', Recorder(result=downloaded).fetch
+    )
+    publish = Recorder()
+
+    def crash(path):
+        raise OSError('ffmpeg went away')
+
+    outcome = _upgrade(
+        tmp_path,
+        FakeClient([_peer_file()]),
+        analyse=crash,
+        publish=publish.publish,
+    )
+
+    assert (outcome.status, outcome.reason) == ('failed', 'failed')
+    assert 'ffmpeg went away' in outcome.detail
+    assert not downloaded.exists()
+    assert publish.calls == []
+
+
+def test_a_publish_that_crashes_after_the_merge_drops_the_download(
+    tmp_path, monkeypatch
+):
+    downloaded = _slskd_copy(tmp_path)
+    monkeypatch.setattr(
+        lb, 'fetch_candidate', Recorder(result=downloaded).fetch
+    )
+    placed = tmp_path / 'lib' / 'Halo (HQ).mp3'
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda old, new, *, old_kbps=None: (placed, {})
+    )
+
+    async def crash(file, new, got, user_id):
+        raise RuntimeError('trash broke')
+
+    outcome = _upgrade(tmp_path, FakeClient([_peer_file()]), publish=crash)
+
+    assert (outcome.status, outcome.reason) == ('failed', 'failed')
+    assert not downloaded.exists()
+
+
+def _review_store(tmp_path, review):
+    store = YoutubeUpgradeStore(tmp_path / 'lib.db')
+    store.upsert_found([_yt_row()])
+    store.finish('Halo.mp3', 'review', 'r', review=review)
+    return store
+
+
+def _accept(tmp_path, store, **kw):
+    kw.setdefault('settings', _settings(tmp_path))
+    kw.setdefault('resolve', lambda file: tmp_path / 'lib' / file)
+    kw.setdefault('analyse', _verdict('full'))
+    return asyncio.run(yu.accept_review('Halo.mp3', store, 7, **kw))
+
+
+def test_accept_when_slskd_is_down_keeps_the_review(tmp_path, monkeypatch):
+    fetch = Recorder()
+    monkeypatch.setattr(lb, 'fetch_candidate', fetch.fetch)
+    review = {'candidate': _peer_file(username='peer'), 'song': SONG}
+    store = _review_store(tmp_path, review)
+
+    outcome = _accept(tmp_path, store, client=FakeClient(connect=False))
+
+    assert (outcome.status, outcome.reason) == ('stopped', 'unreachable')
+    assert fetch.calls == []
+    row = store.get('Halo.mp3')
+    assert (row['status'], row['reason'], row['review']) == (
+        'review',
+        'r',
+        review,
+    )
+
+
+def test_accept_when_the_kept_copy_is_gone_fails(tmp_path):
+    review = {
+        'candidate': _peer_file(username='peer'),
+        'song': SONG,
+        'downloaded_path': str(tmp_path / 'slskd' / 'gone.mp3'),
+    }
+    store = _review_store(tmp_path, review)
+
+    outcome = _accept(tmp_path, store)
+
+    assert (outcome.status, outcome.reason) == ('failed', 'transfer_failed')
+    assert store.get('Halo.mp3')['reason'] == 'transfer_failed'
+
+
+def test_accept_when_the_library_file_is_gone_drops_the_copy(tmp_path):
+    downloaded = _slskd_copy(tmp_path)
+    review = {
+        'candidate': _peer_file(username='peer'),
+        'song': SONG,
+        'downloaded_path': str(downloaded),
+    }
+    store = _review_store(tmp_path, review)
+
+    outcome = _accept(tmp_path, store, resolve=lambda file: None)
+
+    assert outcome.status == 'missing'
+    assert store.get('Halo.mp3')['status'] == 'missing'
+    assert not downloaded.exists()
+
+
+def test_rejecting_a_weak_match_needs_no_download(tmp_path):
+    review = {'candidate': _peer_file(username='peer'), 'song': SONG}
+    store = _review_store(tmp_path, review)
+
+    yu.reject_review('Halo.mp3', store, settings=_settings(tmp_path))
+
+    row = store.get('Halo.mp3')
+    assert (row['status'], row['reason']) == ('failed', 'rejected')

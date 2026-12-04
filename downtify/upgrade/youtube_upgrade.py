@@ -281,8 +281,44 @@ async def _judge_and_place(
 ) -> Outcome:
     """Analyse the downloaded copy, then place and publish it. With
     *accepted* (a person said yes) an ``unsure`` analysis is placed too;
-    a transcode never is."""
+    a transcode never is. Any unexpected error ends ``failed`` with
+    slskd's copy thrown away (nobody else knows where it is)."""
 
+    try:
+        return await _judge_and_place_or_raise(
+            file,
+            old,
+            downloaded,
+            real_kbps=real_kbps,
+            settings=settings,
+            user_id=user_id,
+            publish=publish,
+            analyse=analyse,
+            review=review,
+            accepted=accepted,
+        )
+    except Exception as exc:
+        logger.opt(exception=True).warning(
+            'YouTube upgrade: replacing {} failed', file
+        )
+        # slskd's raw copy only, never the placed new file.
+        await _discard(downloaded, settings)
+        return Outcome('failed', 'failed', str(exc))
+
+
+async def _judge_and_place_or_raise(
+    file: str,
+    old: Path,
+    downloaded: Path,
+    *,
+    real_kbps: int,
+    settings: dict[str, Any],
+    user_id: int,
+    publish: Optional[Publish],
+    analyse: Callable[..., true_quality.Verdict],
+    review: dict[str, Any],
+    accepted: bool,
+) -> Outcome:
     verdict = await asyncio.to_thread(analyse, downloaded)
     if verdict.kind == 'low':
         await _discard(downloaded, settings)
@@ -340,8 +376,6 @@ async def upgrade_one(
     old = await asyncio.to_thread(resolve or _default_resolve, file)
     if old is None:
         return Outcome('missing', 'missing')
-    if not settings.get('enabled'):
-        return Outcome('stopped', 'not_configured')
     client = client or slskd.SlskdClient(settings)
     stopped = await asyncio.to_thread(_slskd_stopped, settings, client)
     if stopped is not None:
@@ -446,8 +480,6 @@ async def accept_review(
         if not downloaded.is_file():
             outcome = Outcome('failed', 'transfer_failed', 'kept copy gone')
     else:
-        if not settings.get('enabled'):
-            return Outcome('stopped', 'not_configured')
         client = client or slskd.SlskdClient(settings)
         stopped = await asyncio.to_thread(_slskd_stopped, settings, client)
         if stopped is not None:
