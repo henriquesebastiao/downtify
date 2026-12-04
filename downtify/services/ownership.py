@@ -192,6 +192,14 @@ def rekey_file_owners(
             logger.opt(exception=True).debug(
                 'Could not rekey the provider of {}', stored_path
             )
+    # And what "Upgrade YouTube downloads" made of it.
+    if state.youtube_upgrade is not None:
+        try:
+            state.youtube_upgrade.rekey(old_key, new_key, stored_path)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Could not rekey the YouTube upgrade of {}', stored_path
+            )
 
 
 def drop_file_owners(content_key: str) -> None:

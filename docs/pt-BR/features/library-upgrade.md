@@ -114,6 +114,8 @@ Isso difere do [enriquecimento de pastas existentes](external-library.md), que p
 
 Melhorias comuns de tags não substituem o áudio. O modo separado abaixo exige metadados exatos da gravação e referência de publicação; versões incertas ficam para revisão manual.
 
+Músicas baixadas do YouTube têm na verdade cerca de 128–160 kbps, mesmo salvas como MP3 320: [Melhorar downloads do YouTube](youtube-upgrade.md) as substitui por cópias reais do Soulseek.
+
 ## Substituição de gravações por Deemix
 
 Depois de ativar e testar a [fonte Deemix](deemix.md), **Melhorar biblioteca** oferece dois interruptores independentes antes de analisar:

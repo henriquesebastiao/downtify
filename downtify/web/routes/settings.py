@@ -227,6 +227,31 @@ def _set_library_only(value: Any) -> None:
     library_only.policy.set_enabled(state.settings, value)
 
 
+def _youtube_upgrade_inputs(settings: dict[str, Any]) -> tuple[Any, Any]:
+    """What "Upgrade YouTube downloads" searches slskd with: the
+    effective slskd settings and the formats to avoid."""
+
+    return (
+        app_settings.effective_slskd_settings(settings),
+        settings.get('avoid_formats'),
+    )
+
+
+def _youtube_upgrade_retry() -> None:
+    """New slskd settings may find what failed: "Upgrade YouTube
+    downloads" tries its failed files again. Never fails the save."""
+
+    store = state.youtube_upgrade
+    if store is None:
+        return
+    try:
+        store.mark_retry()
+    except Exception:
+        logger.opt(exception=True).warning(
+            'YouTube upgrade: failed files not marked for a retry'
+        )
+
+
 @router.post('/api/settings/update')
 async def update_settings_endpoint(
     request: Request, client_id: str = Query('')
@@ -401,6 +426,12 @@ async def update_settings_endpoint(
                 state.downloader.audio_providers = (
                     app_settings.effective_audio_providers(state.settings)
                 )
+                # The page posts every setting on each save: only a real
+                # change to what slskd searches for brings failures back.
+                if _youtube_upgrade_inputs(state.settings) != (
+                    _youtube_upgrade_inputs(previous)
+                ):
+                    _youtube_upgrade_retry()
             fmt = payload.get('format')
             if isinstance(fmt, str) and fmt:
                 state.downloader.audio_format = fmt

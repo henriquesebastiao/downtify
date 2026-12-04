@@ -114,6 +114,8 @@ Esto difiere del [enriquecimiento de carpetas existentes](external-library.md), 
 
 Las mejoras ordinarias de etiquetas no reemplazan el audio. El modo aparte de abajo exige metadatos exactos de la grabación y referencia de publicación; las versiones inciertas quedan para revisión manual.
 
+Las canciones descargadas de YouTube son en realidad de unos 128–160 kbps, aunque se guarden como MP3 320: [Mejorar descargas de YouTube](youtube-upgrade.md) las reemplaza por copias reales de Soulseek.
+
 ## Sustitución de grabaciones por Deemix
 
 Tras activar y probar la [fuente Deemix](deemix.md), **Mejorar biblioteca** ofrece dos interruptores independientes antes de escanear:

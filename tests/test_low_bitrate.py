@@ -415,7 +415,9 @@ def test_a_refused_merge_takes_the_new_copy_back_out(
     monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
     monkeypatch.setattr(routes, 'merge_library_listing_file', lambda *a: None)
     monkeypatch.setattr(routes, '_trash_preview', lambda *a: 'batch')
-    monkeypatch.setattr(routes.doctor_routes, '_merge_stores', lambda c: None)
+    monkeypatch.setattr(
+        routes.doctor_routes, '_merge_stores', lambda c, **k: None
+    )
 
     def refuse(*_args):
         raise routes.MergeError('dedupe_replacement_pending', 'b.mp3')
@@ -455,7 +457,7 @@ def test_publishing_merges_the_old_file_into_the_new_one_then_trashes_it(
     )
     monkeypatch.setattr(routes, '_trash_preview', lambda f, u: 'batch-1')
     monkeypatch.setattr(
-        routes.doctor_routes, '_merge_stores', lambda c: 'stores'
+        routes.doctor_routes, '_merge_stores', lambda c, **k: 'stores'
     )
 
     def planned(keep, extras, ctx_):

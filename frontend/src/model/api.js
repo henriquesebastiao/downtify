@@ -901,6 +901,43 @@ function lowBitrateForget(files) {
   return API.post('/api/library/low-bitrate/forget', { files })
 }
 
+// ── Upgrade YouTube downloads (downtify/web/routes/youtube_upgrade.py) ──
+const YOUTUBE_UPGRADE = '/api/library/youtube-upgrade'
+
+function youtubeUpgradeStatus() {
+  return API.get(YOUTUBE_UPGRADE)
+}
+
+// `status`: waiting | upgraded | failed | review | fine | missing.
+function youtubeUpgradeFiles(status, limit = 200) {
+  return API.get(`${YOUTUBE_UPGRADE}/files`, { params: { status, limit } })
+}
+
+function youtubeUpgradeStart() {
+  return API.post(`${YOUTUBE_UPGRADE}/start`)
+}
+
+function youtubeUpgradeStop() {
+  return API.post(`${YOUTUBE_UPGRADE}/stop`)
+}
+
+// No `reasons`: every failed file a settings change could help.
+function youtubeUpgradeRetry(reasons = null) {
+  return API.post(`${YOUTUBE_UPGRADE}/retry`, reasons ? { reasons } : {})
+}
+
+function youtubeUpgradeAccept(file) {
+  return API.post(`${YOUTUBE_UPGRADE}/review/accept`, { file })
+}
+
+function youtubeUpgradeReject(file) {
+  return API.post(`${YOUTUBE_UPGRADE}/review/reject`, { file })
+}
+
+function youtubeUpgradeNightly(on) {
+  return API.put(`${YOUTUBE_UPGRADE}/nightly`, { on })
+}
+
 // ── Replacing a track's audio ─────────────────────────────────────
 function getReplaceCandidates(file, query = '') {
   return API.get('/api/library/replace/candidates', {
@@ -1574,6 +1611,14 @@ export default {
   lowBitrateSearch,
   lowBitrateReplace,
   lowBitrateForget,
+  youtubeUpgradeStatus,
+  youtubeUpgradeFiles,
+  youtubeUpgradeStart,
+  youtubeUpgradeStop,
+  youtubeUpgradeRetry,
+  youtubeUpgradeAccept,
+  youtubeUpgradeReject,
+  youtubeUpgradeNightly,
   getReplaceCandidates,
   replaceAudio,
   replaceAudioFromFile,

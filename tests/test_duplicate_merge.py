@@ -38,6 +38,7 @@ from downtify.playlists.catalog import PlaylistCatalog
 from downtify.playlists.likes import LikedTracks
 from downtify.services import state as app_state
 from downtify.upgrade.deemix_store import AudioReplacementStore
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import playlists as playlists_routes
 
@@ -286,6 +287,36 @@ def test_a_hidden_extra_copy_does_not_hide_the_kept_one(lib):
     _merge(lib, YOURS, [OURS])
 
     assert not lib.visibility.rules()
+
+
+def test_a_merged_extras_youtube_upgrade_outcome_moves_to_the_keeper(lib):
+    _file(lib, OURS, b'youtube copy')
+    _file(lib, YOURS, b'real one')
+    store = YoutubeUpgradeStore(lib.root.parent / 'yt.db')
+    store.upsert_found([{'file': OURS, 'source': 'youtube'}])
+    store.finish(OURS, 'failed', 'no_results')
+    lib.merge.youtube_upgrade = store
+
+    _merge(lib, YOURS, [OURS])
+
+    assert store.get(OURS) is None
+    assert store.get(YOURS)['reason'] == 'no_results'
+
+
+def test_a_youtube_upgrade_store_error_never_fails_the_merge(lib):
+    _file(lib, OURS, b'youtube copy')
+    _file(lib, YOURS, b'real one')
+
+    class Broken:
+        @staticmethod
+        def rename(old, new):
+            raise RuntimeError('database is locked')
+
+    lib.merge.youtube_upgrade = Broken()
+
+    _merge(lib, YOURS, [OURS])
+
+    assert not (lib.root / OURS).exists()
 
 
 def test_plan_merge_refuses_before_changing_anything(lib):

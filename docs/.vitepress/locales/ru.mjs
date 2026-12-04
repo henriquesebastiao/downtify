@@ -129,6 +129,7 @@ export default {
       'features/notifications.md': 'Уведомления',
       'features/replace-audio.md': 'Замена аудио',
       'features/low-bitrate-report.md': 'Отчёт о низком битрейте',
+      'features/youtube-upgrade.md': 'Улучшение загрузок с YouTube',
       'features/external-playlists.md': 'Импорт существующих плейлистов',
       'features/m3u-export.md': 'Экспорт M3U',
       'features/playlist-cover-art.md': 'Обложки плейлистов',

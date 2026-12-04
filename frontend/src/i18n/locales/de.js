@@ -3944,4 +3944,171 @@ export default {
       failed: 'Etwas ist schiefgelaufen.',
     },
   },
+  youtubeUpgrade: {
+    title: 'YouTube-Downloads verbessern',
+    subtitle:
+      'Ersetze Songs von YouTube durch Kopien in echter Qualität von Soulseek.',
+    backToUpgrade: 'Bibliothek verbessern',
+    adminOnly: 'Nur Admins können das sehen',
+    trueQualityTitle: 'Was YouTube wirklich liefert',
+    trueQuality:
+      'YouTube und YouTube Music liefern Audio mit etwa 128–160 kbps. Downtify speichert es in deinem gewählten Format, etwa MP3 320, aber die Angabe kann nicht zurückbringen, was die Quelle nicht hatte. Echte Kopien mit 320 kbps kommen von Soulseek.',
+    howItWorks:
+      'Downtify findet die Songs, die von YouTube kamen, und prüft den Klang älterer Songs ohne bekannte Quelle. Für jeden sucht es auf Soulseek (slskd). Besteht eine Kopie jede Prüfung, ersetzt es den Song von selbst, und die alte Datei kommt in den Musik-Papierkorb, wo du sie wiederherstellen kannst. Kopien, bei denen es unsicher ist, warten unter Zur Prüfung auf dich.',
+    slskdOff:
+      'Soulseek (slskd) ist nicht eingerichtet, daher lässt sich nichts verbessern. Schalte es unter Einstellungen → Audioquellen ein.',
+    trashOff:
+      'Der Musik-Papierkorb ist auf diesem Server aus. Das Verbessern braucht ihn, damit jede Ersetzung rückgängig gemacht werden kann.',
+    analysisOff:
+      'Dieser Server kann den Klang von Dateien nicht prüfen (ffmpeg fehlt), daher werden nur Songs verbessert, von denen Downtify weiß, dass sie von YouTube kamen.',
+    start: 'Starten',
+    stop: 'Stoppen',
+    stopping: 'Hält nach dem aktuellen Song an.',
+    nightly: 'Jede Nacht weitermachen',
+    nightlyHint:
+      'Jede Nacht um 3:00 werden bis zu 200 der übrigen Songs bearbeitet.',
+    running: 'Läuft…',
+    idle: 'Läuft nicht',
+    current: 'Gerade: {file}',
+    analysing: 'Prüfe Songs ohne bekannte Quelle: {done} von {total}',
+    confirmTitle: 'Verbessern starten?',
+    confirmBody:
+      'Songs werden ohne Nachfrage ersetzt, wenn eine Kopie jede Prüfung besteht. Jede alte Datei kommt in den Musik-Papierkorb, du kannst sie also wiederherstellen.',
+    counts: {
+      found: 'Gefunden',
+      waiting: 'Wartend',
+      upgraded: 'Verbessert',
+      failed: 'Nicht verbessert',
+      review: 'Zur Prüfung',
+      fine: 'Schon gut',
+      missing: 'Nicht mehr in der Bibliothek',
+    },
+    empty: 'Noch nichts gefunden',
+    emptyHint:
+      'Drücke Starten: Downtify durchsucht zuerst die Bibliothek und beginnt dann mit dem Verbessern.',
+    stopped: {
+      unreachable:
+        'Angehalten: Downtify hat slskd nicht erreicht. Prüfe, ob es läuft, und drücke dann Starten.',
+      offline:
+        'Angehalten: slskd ist nicht mit dem Soulseek-Netzwerk verbunden. Es verbindet sich von selbst neu; drücke später erneut Starten.',
+      not_configured:
+        'Angehalten: slskd ist nicht eingerichtet. Trage es unter Einstellungen → Audioquellen ein und drücke dann Starten.',
+    },
+    failedTitle: 'Nicht verbessert',
+    failedHint:
+      'Nach Grund gruppiert, mit dem, was helfen kann. Wenn du die slskd-Einstellungen speicherst, werden diese Songs beim nächsten Lauf ebenfalls erneut versucht.',
+    tryAgain: 'Erneut versuchen',
+    tryAgainAll: 'Alle erneut versuchen',
+    noRetry:
+      'Alle erneut versuchen überspringt diesen Grund: Andere Einstellungen helfen nicht.',
+    retried: {
+      one: '{count} Song wird beim nächsten Lauf erneut versucht.',
+      other: '{count} Songs werden beim nächsten Lauf erneut versucht.',
+    },
+    songs: {
+      one: '{count} Song',
+      other: '{count} Songs',
+    },
+    showSongs: 'Songs zeigen',
+    hideSongs: 'Songs ausblenden',
+    reviewTitle: 'Zur Prüfung',
+    reviewHint:
+      'Bei diesen Kopien war sich Downtify nicht sicher. Annehmen ersetzt den Song (die alte Datei kommt in den Musik-Papierkorb). Ablehnen lässt deine Datei, wie sie ist.',
+    review: {
+      weak_match: 'Die Kopie ist vielleicht eine andere Version des Songs.',
+      unsure: 'Der Klang der Kopie ließ sich nicht sicher prüfen.',
+    },
+    accept: 'Annehmen',
+    reject: 'Ablehnen',
+    match: 'Übereinstimmung {score}',
+    acceptFailed: 'Nicht verbessert: {reason}',
+    upgradedTitle: 'Zuletzt verbessert',
+    upgradedHint:
+      'Die alten Dateien liegen im Musik-Papierkorb. Stelle eine dort wieder her, um ihre Verbesserung rückgängig zu machen.',
+    nowFile: 'jetzt {file}',
+    openTrash: 'Papierkorb öffnen',
+    panelTitle: 'YouTube-Downloads verbessern',
+    panelHint:
+      'Songs von YouTube haben in Wahrheit etwa 128–160 kbps, auch wenn sie als MP3 320 gespeichert sind. Ersetze sie automatisch durch echte Kopien von Soulseek.',
+    open: 'Öffnen',
+    reasons: {
+      no_results: 'Niemand hat ihn geteilt',
+      no_match: 'Keine Kopie passte zum Song',
+      low_confidence: 'Übereinstimmung nicht nah genug',
+      quality_filtered: 'Keine Kopie gut genug',
+      not_better: 'Keine Kopie besser als deine',
+      search_failed: 'Die Suche hat nicht funktioniert',
+      no_tags: 'Kein Titel oder Interpret',
+      transfer_failed: 'Der Download wurde nicht fertig',
+      tag_mismatch: 'Falscher Song in der Kopie',
+      length_mismatch: 'Andere Länge',
+      unreadable: 'Kein lesbares Audio',
+      copy_is_transcode: 'Auch die Kopie war von geringer Qualität',
+      rejected: 'Du hast die Kopie abgelehnt',
+      trash_off: 'Musik-Papierkorb aus',
+      trash_refused: 'Der Musik-Papierkorb hat ihn abgelehnt',
+      merge_refused: 'Playlists und Likes ließen sich nicht verschieben',
+      target_exists: 'Der neue Name war vergeben',
+      write_failed: 'Die Kopie ließ sich nicht schreiben',
+      dedupe_missing: 'Eine Datei fehlte',
+      dedupe_invalid: 'Die Ersetzung war ungültig',
+      dedupe_replacement_pending: 'Eine andere Ersetzung lief',
+      failed: 'Etwas ist schiefgelaufen',
+    },
+    hints: {
+      no_results:
+        'Niemand auf Soulseek hat diesen Song bei der Suche geteilt. Seltene Songs gibt es dort oft nicht, und ein späterer Versuch kann sie finden. Ein längeres Gesamtzeitlimit (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) gibt Suchen mehr Zeit.',
+      no_match:
+        'Es kamen Kopien zurück, aber keine passte nah genug zu Titel, Interpret und Länge. Prüfe die Tags des Songs in der Bibliothek; keine Einstellung ändert das.',
+      low_confidence:
+        'Eine ähnliche Kopie tauchte auf, passte aber nicht gut genug, um sicher zu sein (es könnte ein Remix oder eine Live-Version sein). Keine Einstellung ändert das; ein späterer Versuch findet vielleicht eine besser benannte Kopie.',
+      quality_filtered:
+        'Passende Kopien wurden gefunden, aber keine war eine verlustbehaftete Datei mit 256 kbps oder mehr außerhalb der Zu meidenden Formate (Einstellungen → Downloads und Dateien). Verlustfreie Kopien (FLAC) werden hier nicht verwendet.',
+      not_better:
+        'Keine gefundene Kopie war besser als die echte Qualität deines Songs. Andere Einstellungen helfen nicht.',
+      search_failed:
+        'slskd hat die Suche nicht ausgeführt oder die Zeit lief ab, oft während slskd sich noch mit Soulseek verbindet. Versuche es erneut; ein längeres Gesamtzeitlimit (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) kann helfen.',
+      no_tags:
+        'Der Song hat keinen Titel oder Interpreten, nach dem gesucht werden kann. Ergänze sie in der Datei und drücke dann Erneut versuchen bei dieser Gruppe. Andere Einstellungen helfen nicht.',
+      transfer_failed:
+        'Die andere Person hat den Download abgelehnt, oder er kam nicht vollständig an (Leute gehen offline, Warteschlangen sind lang). Versuche es später erneut; ein längeres Gesamtzeitlimit oder Zeitlimit in Warteschlange (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) kann helfen.',
+      tag_mismatch:
+        'Die Tags der heruntergeladenen Kopie nannten einen anderen Song, deshalb wurde sie nicht verwendet. Ein neuer Versuch wählt vielleicht eine andere Kopie.',
+      length_mismatch:
+        'Die heruntergeladene Kopie war anders lang als dein Song (oft eine andere Version), deshalb wurde sie nicht verwendet. Ein neuer Versuch wählt vielleicht eine andere Kopie.',
+      unreadable:
+        'Die heruntergeladene Kopie war kein lesbares Audio. Ein neuer Versuch wählt vielleicht eine andere Kopie.',
+      copy_is_transcode:
+        'Die Kopie gab 320 kbps an, aber ihr Klang zeigte, dass auch sie aus Audio geringer Qualität gemacht war, deshalb wurde sie nicht verwendet. Ein neuer Versuch findet vielleicht eine echte.',
+      rejected:
+        'Du hast diese Kopie unter Zur Prüfung abgelehnt. Alle erneut versuchen überspringt diese; drücke Erneut versuchen bei dieser Gruppe, um noch einmal zu suchen.',
+      trash_off:
+        'Der Musik-Papierkorb war aus. Schalte ihn auf dem Server ein und drücke dann Erneut versuchen.',
+      trash_refused:
+        'Der Musik-Papierkorb kann diesen Song nicht aufnehmen: Er braucht Titel, Interpret und Album oder eine ID. Korrigiere die Tags und drücke dann Erneut versuchen.',
+      merge_refused:
+        'Playlists, Likes und Bewertungen ließen sich nicht auf die neue Kopie verschieben, deshalb blieb deine Datei. Drücke Erneut versuchen; passiert es wieder, führe den Doktor aus.',
+      target_exists:
+        'Eine Datei mit dem Namen der neuen Kopie war schon da, deshalb blieb deine Datei. Verschiebe diese Datei und drücke dann Erneut versuchen.',
+      write_failed:
+        'Die neue Kopie ließ sich nicht schreiben (vielleicht ist die Festplatte voll oder der Ordner schreibgeschützt). Prüfe den Musikordner und drücke dann Erneut versuchen.',
+      dedupe_missing:
+        'Eine der Dateien war beim Ersetzen nicht mehr da. Drücke Erneut versuchen.',
+      dedupe_invalid: 'Die Ersetzung war ungültig. Drücke Erneut versuchen.',
+      dedupe_replacement_pending:
+        'Eine andere Ersetzung dieses Songs war nicht fertig. Drücke Erneut versuchen, sobald sie es ist.',
+      failed:
+        'Etwas Unerwartetes ist schiefgelaufen. Drücke Erneut versuchen; das Server-Log enthält die Einzelheiten.',
+    },
+    errors: {
+      slskd_off:
+        'Soulseek (slskd) ist aus oder nicht eingerichtet. Schalte es unter Einstellungen → Audioquellen ein.',
+      trash_off: 'Der Musik-Papierkorb ist auf diesem Server aus.',
+      library_only:
+        'Der Modus „Nur Bibliothek“ ist an, daher lässt sich nichts herunterladen.',
+      not_ready: 'Downtify startet noch. Versuche es gleich noch einmal.',
+      not_in_review: 'Dieser Song wartet nicht mehr auf eine Prüfung.',
+      failed: 'Etwas ist schiefgelaufen.',
+    },
+  },
 }

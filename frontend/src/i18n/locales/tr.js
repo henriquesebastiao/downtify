@@ -3856,4 +3856,171 @@ export default {
       failed: 'Bir şeyler ters gitti.',
     },
   },
+  youtubeUpgrade: {
+    title: 'YouTube indirmelerini iyileştir',
+    subtitle:
+      'YouTube’dan gelen şarkıları Soulseek’ten gerçek kaliteli kopyalarla değiştir.',
+    backToUpgrade: 'Kitaplığı iyileştir',
+    adminOnly: 'Bunu yalnızca yöneticiler görebilir',
+    trueQualityTitle: 'YouTube’un gerçekte verdiği',
+    trueQuality:
+      'YouTube ve YouTube Music yaklaşık 128–160 kbps ses verir. Downtify bunu seçtiğin biçimde, örneğin MP3 320 olarak kaydeder, ama etiket kaynağın sahip olmadığını geri getiremez. Gerçek 320 kbps kopyalar Soulseek’ten gelir.',
+    howItWorks:
+      'Downtify YouTube’dan gelen şarkıları bulur ve kaynağı bilinmeyen eski şarkıların sesini de kontrol eder. Her biri için Soulseek’te (slskd) arar. Bir kopya her kontrolden geçince şarkıyı kendisi değiştirir; eski dosya müzik çöp kutusuna gider ve oradan geri yükleyebilirsin. Emin olmadığı kopyalar İnceleme bekliyor altında seni bekler.',
+    slskdOff:
+      'Soulseek (slskd) kurulu değil, bu yüzden hiçbir şey iyileştirilemez. Ayarlar → Ses kaynakları’ndan aç.',
+    trashOff:
+      'Bu sunucuda müzik çöp kutusu kapalı. Her değişikliğin geri alınabilmesi için iyileştirme ona ihtiyaç duyar.',
+    analysisOff:
+      'Bu sunucu dosyaların sesini kontrol edemiyor (ffmpeg eksik), bu yüzden yalnızca Downtify’ın YouTube’dan geldiğini bildiği şarkılar iyileştirilir.',
+    start: 'Başlat',
+    stop: 'Durdur',
+    stopping: 'Üzerinde çalıştığı şarkıdan sonra durur.',
+    nightly: 'Her gece devam et',
+    nightlyHint:
+      'Her gece 3:00’te kalan şarkılardan en fazla 200 tanesini işler.',
+    running: 'Çalışıyor…',
+    idle: 'Çalışmıyor',
+    current: 'Şu an: {file}',
+    analysing: 'Kaynağı bilinmeyen şarkılar kontrol ediliyor: {done} / {total}',
+    confirmTitle: 'İyileştirme başlasın mı?',
+    confirmBody:
+      'Bir kopya her kontrolden geçtiğinde şarkılar sormadan değiştirilir. Her eski dosya müzik çöp kutusuna gider, yani geri yükleyebilirsin.',
+    counts: {
+      found: 'Bulunan',
+      waiting: 'Bekleyen',
+      upgraded: 'İyileştirilen',
+      failed: 'İyileştirilemeyen',
+      review: 'İnceleme bekliyor',
+      fine: 'Zaten iyi',
+      missing: 'Kitaplıkta yok',
+    },
+    empty: 'Henüz bir şey bulunmadı',
+    emptyHint:
+      'Başlat’a bas: Downtify önce kitaplığı tarar, sonra iyileştirmeye başlar.',
+    stopped: {
+      unreachable:
+        'Durdu: Downtify slskd’ye ulaşamadı. Çalıştığını kontrol et, sonra Başlat’a bas.',
+      offline:
+        'Durdu: slskd Soulseek ağına bağlı değil. Kendiliğinden yeniden bağlanır; daha sonra yine Başlat’a bas.',
+      not_configured:
+        'Durdu: slskd kurulu değil. Ayarlar → Ses kaynakları altında doldur, sonra Başlat’a bas.',
+    },
+    failedTitle: 'İyileştirilemeyen',
+    failedHint:
+      'Nedene göre gruplanmış, nelerin yardımcı olabileceğiyle birlikte. slskd ayarlarını kaydetmek de bu şarkıların bir sonraki çalışmada yeniden denenmesini sağlar.',
+    tryAgain: 'Yeniden dene',
+    tryAgainAll: 'Tümünü yeniden dene',
+    noRetry:
+      'Tümünü yeniden dene bu nedeni atlar: ayarları değiştirmek yardımcı olmaz.',
+    retried: {
+      one: '{count} şarkı bir sonraki çalışmada yeniden denenecek.',
+      other: '{count} şarkı bir sonraki çalışmada yeniden denenecek.',
+    },
+    songs: {
+      one: '{count} şarkı',
+      other: '{count} şarkı',
+    },
+    showSongs: 'Şarkıları göster',
+    hideSongs: 'Şarkıları gizle',
+    reviewTitle: 'İnceleme bekliyor',
+    reviewHint:
+      'Downtify bu kopyalardan emin değildi. Kabul et şarkıyı değiştirir (eski dosya müzik çöp kutusuna gider). Reddet dosyanı olduğu gibi bırakır.',
+    review: {
+      weak_match: 'Kopya şarkının başka bir sürümü olabilir.',
+      unsure: 'Kopyanın sesi kesin olarak kontrol edilemedi.',
+    },
+    accept: 'Kabul et',
+    reject: 'Reddet',
+    match: 'eşleşme {score}',
+    acceptFailed: 'İyileştirilmedi: {reason}',
+    upgradedTitle: 'Son iyileştirilenler',
+    upgradedHint:
+      'Eski dosyalar müzik çöp kutusunda. İyileştirmeyi geri almak için oradan birini geri yükle.',
+    nowFile: 'artık {file}',
+    openTrash: 'Çöp kutusunu aç',
+    panelTitle: 'YouTube indirmelerini iyileştir',
+    panelHint:
+      'YouTube’dan gelen şarkılar MP3 320 olarak kaydedilse bile aslında yaklaşık 128–160 kbps’tir. Onları otomatik olarak Soulseek’ten gerçek kopyalarla değiştir.',
+    open: 'Aç',
+    reasons: {
+      no_results: 'Kimse paylaşmıyordu',
+      no_match: 'Hiçbir kopya eşleşmedi',
+      low_confidence: 'Eşleşme yeterince yakın değil',
+      quality_filtered: 'Yeterince iyi kopya yok',
+      not_better: 'Seninkinden iyi kopya yok',
+      search_failed: 'Arama çalışmadı',
+      no_tags: 'Başlık veya sanatçı yok',
+      transfer_failed: 'İndirme bitmedi',
+      tag_mismatch: 'Kopyada yanlış şarkı',
+      length_mismatch: 'Farklı süre',
+      unreadable: 'Okunamayan ses',
+      copy_is_transcode: 'Kopya da düşük kaliteliydi',
+      rejected: 'Kopyayı reddettin',
+      trash_off: 'Müzik çöp kutusu kapalı',
+      trash_refused: 'Müzik çöp kutusu kabul etmedi',
+      merge_refused: 'Çalma listeleri ve beğeniler taşınamadı',
+      target_exists: 'Yeni ad zaten kullanılıyordu',
+      write_failed: 'Kopya yazılamadı',
+      dedupe_missing: 'Bir dosya eksikti',
+      dedupe_invalid: 'Değiştirme geçerli değildi',
+      dedupe_replacement_pending: 'Başka bir değiştirme sürüyordu',
+      failed: 'Bir şeyler ters gitti',
+    },
+    hints: {
+      no_results:
+        'Arandığında Soulseek’te kimse bu şarkıyı paylaşmıyordu. Nadir şarkılar çoğu zaman orada yoktur; daha sonra yeniden denemek onları bulabilir. Daha uzun bir Toplam zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) aramalara daha çok zaman verir.',
+      no_match:
+        'Kopyalar geldi, ama hiçbiri başlık, sanatçı ve süreyle yeterince eşleşmedi. Kitaplıkta şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez.',
+      low_confidence:
+        'Yakın bir kopya çıktı, ama güvenli olacak kadar iyi eşleşmedi (remiks ya da canlı sürüm olabilir). Hiçbir ayar bunu değiştirmez; daha sonra yeniden denemek daha iyi adlandırılmış bir kopya bulabilir.',
+      quality_filtered:
+        'Eşleşen kopyalar bulundu, ama hiçbiri Kaçınılacak biçimler dışında 256 kbps veya üzeri kayıplı bir dosya değildi (Ayarlar → İndirmeler ve dosyalar). Kayıpsız (FLAC) kopyalar burada kullanılmaz.',
+      not_better:
+        'Bulunan hiçbir kopya şarkının gerçek kalitesinden iyi değildi. Ayarları değiştirmek yardımcı olmaz.',
+      search_failed:
+        'slskd aramayı çalıştırmadı ya da süre doldu; çoğu zaman slskd hâlâ Soulseek’e bağlanırken olur. Yeniden dene; daha uzun bir Toplam zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) yardımcı olabilir.',
+      no_tags:
+        'Şarkının aranacak başlığı veya sanatçısı yok. Bunları dosyaya ekle, sonra bu grupta Yeniden dene’ye bas. Ayarları değiştirmek yardımcı olmaz.',
+      transfer_failed:
+        'Diğer kullanıcı indirmeyi reddetti ya da indirme eksiksiz gelmedi (insanlar çevrimdışı olur, kuyruklar uzundur). Daha sonra yeniden dene; daha uzun bir Toplam zaman aşımı veya Kuyruk zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) yardımcı olabilir.',
+      tag_mismatch:
+        'İndirilen kopyanın etiketleri başka bir şarkıyı gösteriyordu, bu yüzden kullanılmadı. Yeniden denemek başka bir kopya seçebilir.',
+      length_mismatch:
+        'İndirilen kopyanın süresi şarkından farklıydı (çoğu zaman başka bir sürüm), bu yüzden kullanılmadı. Yeniden denemek başka bir kopya seçebilir.',
+      unreadable:
+        'İndirilen kopya okunabilir ses değildi. Yeniden denemek başka bir kopya seçebilir.',
+      copy_is_transcode:
+        'Kopya 320 kbps diyordu, ama sesi onun da düşük kaliteli sesten yapıldığını gösterdi, bu yüzden kullanılmadı. Yeniden denemek gerçek bir kopya bulabilir.',
+      rejected:
+        'Bu kopyayı İnceleme bekliyor altında reddettin. Tümünü yeniden dene bunları atlar; yeniden aramak için bu grupta Yeniden dene’ye bas.',
+      trash_off:
+        'Müzik çöp kutusu kapalıydı. Sunucuda aç, sonra Yeniden dene’ye bas.',
+      trash_refused:
+        'Müzik çöp kutusu bu şarkıyı alamıyor: başlık, sanatçı ve albüm ya da bir kimlik gerekir. Etiketleri düzelt, sonra Yeniden dene’ye bas.',
+      merge_refused:
+        'Çalma listeleri, beğeniler ve puanlar yeni kopyaya taşınamadı, bu yüzden dosyan korundu. Yeniden dene’ye bas; tekrar ederse Doktor’u çalıştır.',
+      target_exists:
+        'Yeni kopyanın adıyla bir dosya zaten vardı, bu yüzden dosyan korundu. O dosyayı taşı, sonra Yeniden dene’ye bas.',
+      write_failed:
+        'Yeni kopya yazılamadı (disk dolu ya da klasör salt okunur olabilir). Müzik klasörünü kontrol et, sonra Yeniden dene’ye bas.',
+      dedupe_missing:
+        'Değiştirme sırasında dosyalardan biri artık yoktu. Yeniden dene’ye bas.',
+      dedupe_invalid: 'Değiştirme geçerli değildi. Yeniden dene’ye bas.',
+      dedupe_replacement_pending:
+        'Bu şarkının başka bir değiştirmesi bitmemişti. Bitince Yeniden dene’ye bas.',
+      failed:
+        'Beklenmedik bir şey ters gitti. Yeniden dene’ye bas; ayrıntılar sunucu günlüğünde.',
+    },
+    errors: {
+      slskd_off:
+        'Soulseek (slskd) kapalı veya kurulu değil. Ayarlar → Ses kaynakları’ndan aç.',
+      trash_off: 'Bu sunucuda müzik çöp kutusu kapalı.',
+      library_only:
+        'Yalnızca kitaplık modu açık, bu yüzden hiçbir şey indirilemez.',
+      not_ready: 'Downtify hâlâ başlıyor. Birazdan yeniden dene.',
+      not_in_review: 'Bu şarkı artık inceleme beklemiyor.',
+      failed: 'Bir şeyler ters gitti.',
+    },
+  },
 }

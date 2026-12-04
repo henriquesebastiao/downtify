@@ -1440,7 +1440,12 @@ def _failure(keep: str, code: Any, file: Any, reason: Any) -> dict[str, str]:
     }
 
 
-def _merge_stores(ctx) -> MergeStores:
+def _merge_stores(ctx, *, youtube_upgrade: bool = True) -> MergeStores:
+    """The stores a merge rewrites. Without *youtube_upgrade* the
+    "Upgrade YouTube downloads" outcome stays on the old name (a
+    replacement by a better copy, not a duplicate: the upgrade records
+    its own outcome)."""
+
     if app_state.state.audio_replacements is None:
         raise HTTPException(503, detail={'code': 'doctor_not_ready'})
     return MergeStores(
@@ -1451,6 +1456,9 @@ def _merge_stores(ctx) -> MergeStores:
         playlist_hidden=app_state.state.playlist_hidden,
         file_providers=app_state.state.file_providers,
         playlist_catalog=app_state.state.playlist_catalog,
+        youtube_upgrade=(
+            app_state.state.youtube_upgrade if youtube_upgrade else None
+        ),
     )
 
 

@@ -1,0 +1,474 @@
+"""Upgrade YouTube downloads in the background (the runner in
+downtify/upgrade/youtube_upgrade.py and downtify/web/routes/youtube_upgrade.py):
+starting needs slskd and the music trash, one file at a time, Try again,
+saving slskd settings, resuming after a restart and the nightly run.
+
+slskd and the upgrade itself are faked; the store is a real SQLite file.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from datetime import datetime
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
+from starlette.requests import Request
+
+from downtify.services import ownership
+from downtify.services import state as app_state
+from downtify.upgrade import youtube_upgrade as yu
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
+from downtify.web.routes import settings as settings_routes
+from downtify.web.routes import youtube_upgrade as routes
+
+ADMIN = 7
+_REQUEST = Request({'type': 'http', 'headers': []})
+
+
+def _entry(file: str) -> dict:
+    return {
+        'file': file,
+        'title': file,
+        'artist': 'Artist',
+        'album': 'Album',
+        'duration': 200.0,
+        'bitrate': 320_000,
+        'codec': 'mp3',
+        'size': 1000,
+        'content_key': f'key-{file}',
+    }
+
+
+class FakeUpgrade:
+    """Stands in for :func:`upgrade_one`: records the files and how many
+    ran at once; *outcomes* maps a file to its outcome (or exception)."""
+
+    def __init__(self, outcomes=None):
+        self.outcomes = outcomes or {}
+        self.files: list[str] = []
+        self.users: list[int] = []
+        self.active = 0
+        self.most = 0
+        self.started = asyncio.Event()
+
+    async def __call__(self, row, *, entry, settings, user_id, resolve):
+        self.started.set()
+        self.active += 1
+        self.most = max(self.most, self.active)
+        try:
+            await asyncio.sleep(0.01)
+            self.files.append(row['file'])
+            self.users.append(user_id)
+            outcome = self.outcomes.get(row['file'])
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome or yu.Outcome(
+                'upgraded', new_file='new/' + row['file']
+            )
+        finally:
+            self.active -= 1
+
+
+@pytest.fixture
+def store(tmp_path):
+    return YoutubeUpgradeStore(tmp_path / 'library.db')
+
+
+@pytest.fixture
+def setup(monkeypatch, store):
+    """A fake app state with slskd and the trash on, three YouTube files,
+    and a runner whose upgrade is faked."""
+
+    library = {f: _entry(f) for f in ('a.mp3', 'b.mp3', 'c.mp3')}
+    fake = SimpleNamespace(
+        downloader=SimpleNamespace(
+            slskd_settings={'enabled': True, 'base_url': 'x', 'api_key': 'y'}
+        ),
+        library_trash=object(),
+        youtube_upgrade=store,
+        file_providers=None,
+        settings={},
+    )
+    monkeypatch.setattr(app_state, 'state', fake)
+    monkeypatch.setattr(routes, 'admin_user', lambda request: ADMIN)
+    upgrade = FakeUpgrade()
+    announced = []
+    runner = yu.Runner(
+        store=lambda: app_state.state.youtube_upgrade,
+        entries=lambda: library,
+        providers=lambda entries: {f: 'youtube' for f in entries},
+        settings=lambda: {'enabled': True},
+        resolve=lambda file: None,
+        upgrade=upgrade,
+        can_analyse=lambda: False,
+        announce=lambda: announced.append(1),
+        spawn=lambda coro, name: asyncio.get_running_loop().create_task(coro),
+        pause=0,
+    )
+    monkeypatch.setattr(yu, '_runner', runner)
+    return SimpleNamespace(
+        state=fake,
+        store=store,
+        runner=runner,
+        upgrade=upgrade,
+        announced=announced,
+        library=library,
+    )
+
+
+async def _finish(runner):
+    if runner.task is not None:
+        await runner.task
+
+
+def test_start_requires_slskd_and_trash(setup):
+    setup.state.downloader.slskd_settings = {'enabled': False}
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(routes.youtube_upgrade_start(_REQUEST))
+    assert caught.value.status_code == 409
+    assert caught.value.detail == {'code': 'slskd_off'}
+
+    setup.state.downloader.slskd_settings = {
+        'enabled': True,
+        'base_url': 'x',
+        'api_key': 'y',
+    }
+    setup.state.library_trash = None
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(routes.youtube_upgrade_start(_REQUEST))
+    assert caught.value.detail == {'code': 'trash_off'}
+    assert setup.upgrade.files == []
+    assert setup.store.get_state()['running'] == 0
+
+
+def test_start_runs_files_one_at_a_time(setup):
+    async def go():
+        first = await routes.youtube_upgrade_start(_REQUEST)
+        again = await routes.youtube_upgrade_start(_REQUEST)
+        assert setup.store.get_state()['running'] == 1
+        await _finish(setup.runner)
+        return first, again
+
+    first, again = asyncio.run(go())
+    assert first['started'] is True
+    assert again['started'] is False  # already going
+    assert setup.upgrade.files == ['a.mp3', 'b.mp3', 'c.mp3']
+    assert setup.upgrade.most == 1
+    assert setup.upgrade.users == [ADMIN] * 3
+    assert setup.store.counts() == {'upgraded': 3}
+    assert setup.store.get('a.mp3')['new_file'] == 'new/a.mp3'
+    assert len(setup.announced) == 3
+    state = setup.store.get_state()
+    assert state['running'] == 0
+    assert state['user_id'] == ADMIN
+    status = asyncio.run(routes.youtube_upgrade_status())
+    assert status['running'] is False
+    assert status['counts'] == {'upgraded': 3}
+    assert status['analysing'] == {'done': 0, 'total': 0}
+
+
+def test_slskd_going_away_stops_the_run_and_leaves_the_file_waiting(setup):
+    setup.upgrade.outcomes['b.mp3'] = yu.Outcome('stopped', 'offline')
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == ['a.mp3', 'b.mp3']
+    assert setup.store.get('b.mp3')['status'] == 'waiting'
+    assert setup.store.get('c.mp3')['status'] == 'waiting'
+    assert setup.runner.last_stop['reason'] == 'offline'
+    assert setup.store.get_state()['running'] == 0
+
+
+def test_an_unexpected_error_fails_the_file_and_goes_on(setup):
+    setup.upgrade.outcomes['a.mp3'] = RuntimeError('search blew up')
+    setup.upgrade.outcomes['b.mp3'] = yu.Outcome('failed', 'search_failed')
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    a = setup.store.get('a.mp3')
+    assert (a['status'], a['reason'], a['detail']) == (
+        'failed',
+        'failed',
+        'search blew up',
+    )
+    assert setup.store.get('b.mp3')['reason'] == 'search_failed'
+    assert setup.store.get('c.mp3')['status'] == 'upgraded'
+
+
+def test_stop_ends_the_run_after_the_current_file(setup):
+    # A slow library read (as on a slow CI runner) must not let Stop land
+    # before the first file starts.
+    setup.runner._entries = lambda: time.sleep(0.05) or setup.library
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await setup.upgrade.started.wait()  # a.mp3 is being upgraded
+        await routes.youtube_upgrade_stop(_REQUEST)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == ['a.mp3']
+    assert setup.store.get('a.mp3')['status'] == 'upgraded'
+    assert setup.store.get('b.mp3')['status'] == 'waiting'
+    assert setup.store.get_state()['running'] == 0
+
+
+def test_untracked_files_are_analysed_between_upgrades(setup, monkeypatch):
+    for name in ('x1.mp3', 'x2.mp3'):
+        setup.library[name] = _entry(name)
+    setup.runner._providers = lambda entries: {
+        f: 'youtube' for f in ('a.mp3', 'b.mp3', 'c.mp3')
+    }
+    setup.runner._can_analyse = lambda: True
+    setup.runner._resolve = lambda file: file
+    setup.runner._analyse = lambda path: SimpleNamespace(
+        kind='low', est_kbps=128, detail='cut at 16 kHz'
+    )
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    # The analysed files were found and upgraded in the same run, after
+    # the files known to come from YouTube.
+    assert setup.upgrade.files == [
+        'a.mp3',
+        'b.mp3',
+        'c.mp3',
+        'x1.mp3',
+        'x2.mp3',
+    ]
+    assert setup.store.get('x1.mp3')['source'] == 'analysed'
+    assert setup.runner.analysing == {'done': 2, 'total': 2}
+
+
+def test_without_ffmpeg_analysis_is_skipped_and_said(setup):
+    setup.library['x1.mp3'] = _entry('x1.mp3')
+    setup.runner._providers = lambda entries: {'a.mp3': 'youtube'}
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == ['a.mp3']
+    assert setup.runner.status()['analysis_off'] is True
+
+
+def test_retry_marks_failed_waiting(setup):
+    store = setup.store
+    store.upsert_found([
+        {'file': f, 'source': 'youtube'} for f in ('a.mp3', 'b.mp3', 'c.mp3')
+    ])
+    store.finish('a.mp3', 'failed', 'no_results')
+    store.finish('b.mp3', 'failed', 'not_better')
+    store.finish('c.mp3', 'upgraded')
+    assert store.next_waiting() is None
+
+    result = asyncio.run(routes.youtube_upgrade_retry(routes.Retry()))
+    assert result == {'marked': 1}
+    assert store.next_waiting()['file'] == 'a.mp3'
+
+    result = asyncio.run(
+        routes.youtube_upgrade_retry(routes.Retry(reasons=['not_better']))
+    )
+    assert result == {'marked': 1}
+    assert store.get('b.mp3')['retry'] == 1
+
+
+_SLSKD_ON = {
+    'slskd': {
+        'enabled': True,
+        'base_url': 'http://slskd',
+        'api_key': 'test-key',
+    }
+}
+
+
+def _saving_settings(monkeypatch, store, payload):
+    downloader = SimpleNamespace(
+        deemix_settings={},
+        slskd_settings={},
+        download_dir='/music',
+        audio_providers=[],
+        _normalize_slskd_settings=dict,
+    )
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', store)
+    monkeypatch.setattr(app_state.state, 'settings_path', None)
+    monkeypatch.setitem(app_state.state.settings, 'slskd', {'enabled': False})
+    # Other tests may leave the shared settings without a format.
+    monkeypatch.setitem(app_state.state.settings, 'format', 'mp3')
+
+    class Body:
+        def __init__(self, payload):
+            self.payload = payload
+
+        async def json(self):
+            return self.payload
+
+    asyncio.run(settings_routes.update_settings_endpoint(Body(payload)))
+
+
+def test_saving_slskd_settings_marks_retry(monkeypatch, store):
+    store.upsert_found([{'file': 'a.mp3', 'source': 'youtube'}])
+    store.finish('a.mp3', 'failed', 'no_results')
+    _saving_settings(monkeypatch, store, _SLSKD_ON)
+    assert store.get('a.mp3')['retry'] == 1
+
+
+def test_saving_unchanged_settings_marks_no_retry(monkeypatch, store):
+    store.upsert_found([{'file': 'a.mp3', 'source': 'youtube'}])
+    store.finish('a.mp3', 'failed', 'no_results')
+    settings = app_state.state.settings
+    monkeypatch.setitem(settings, 'avoid_formats', ['ogg'])
+    monkeypatch.setitem(settings, 'max_parallel_downloads', 2)
+    # The Settings page posts the whole object on every save.
+    payload = {
+        'slskd': {'enabled': False},
+        'avoid_formats': ['ogg'],
+        'max_parallel_downloads': 2,
+    }
+    _saving_settings(monkeypatch, store, payload)
+    assert store.get('a.mp3')['retry'] == 0
+
+    _saving_settings(monkeypatch, store, _SLSKD_ON)
+    assert store.get('a.mp3')['retry'] == 1
+
+
+def test_a_store_error_never_breaks_saving_settings(monkeypatch):
+    class Broken:
+        @staticmethod
+        def mark_retry(reasons=None):
+            raise RuntimeError('database is locked')
+
+    _saving_settings(monkeypatch, Broken(), _SLSKD_ON)
+    assert app_state.state.settings['slskd']['enabled'] is True
+
+
+def test_a_rewritten_file_keeps_its_youtube_upgrade_outcome(
+    monkeypatch, store
+):
+    for name in (
+        'track_owners',
+        'library_visibility',
+        'playlist_hidden',
+        'file_providers',
+    ):
+        monkeypatch.setattr(app_state.state, name, None)
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', store)
+    store.upsert_found([
+        {'file': 'a.mp3', 'content_key': 'old', 'source': 'youtube'}
+    ])
+    store.finish('a.mp3', 'failed', 'no_results')
+
+    ownership.rekey_file_owners('old', 'new', 'a.flac')
+
+    assert store.get('a.mp3') is None
+    assert store.get('a.flac')['content_key'] == 'new'
+
+    class Broken:
+        @staticmethod
+        def rekey(*args):
+            raise RuntimeError('database is locked')
+
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', Broken())
+    ownership.rekey_file_owners('new', 'newer', 'a.flac')  # never raises
+
+
+def test_restart_resumes_and_skips_finished_files(setup):
+    store = setup.store
+    store.upsert_found([
+        {'file': f, 'source': 'youtube'} for f in ('a.mp3', 'b.mp3', 'c.mp3')
+    ])
+    store.finish('a.mp3', 'upgraded', new_file='new/a.mp3')
+    store.finish('c.mp3', 'failed', 'no_match')
+    store.set_state(running=1, user_id=ADMIN)
+
+    async def go():
+        assert yu.resume_after_restart() is True
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == ['b.mp3']
+    assert setup.upgrade.users == [ADMIN]
+    assert store.get_state()['running'] == 0
+
+
+def test_no_resume_when_nothing_was_running(setup):
+    async def go():
+        return yu.resume_after_restart()
+
+    assert asyncio.run(go()) is False
+    assert setup.runner.task is None
+
+
+def test_nightly_switch_stores_the_admin(setup):
+    status = asyncio.run(
+        routes.youtube_upgrade_nightly(routes.Nightly(on=True), _REQUEST)
+    )
+    assert status['nightly'] is True
+    state = setup.store.get_state()
+    assert state['nightly'] == 1
+    assert state['user_id'] == ADMIN
+
+    asyncio.run(
+        routes.youtube_upgrade_nightly(routes.Nightly(on=False), _REQUEST)
+    )
+    assert setup.store.get_state()['nightly'] == 0
+
+
+def test_seconds_until_the_nightly_hour():
+    assert yu.seconds_until_hour(datetime(2026, 1, 1, 2, 0), 3) == 3600
+    assert yu.seconds_until_hour(datetime(2026, 1, 1, 3, 0), 3) == 86400
+    assert yu.seconds_until_hour(datetime(2026, 1, 1, 4, 0), 3) == 23 * 3600
+
+
+def test_the_nightly_loop_runs_a_batch_at_the_hour(setup, monkeypatch):
+    setup.store.set_state(nightly=1, user_id=ADMIN)
+    started = []
+    monkeypatch.setattr(
+        setup.runner,
+        'start',
+        lambda user_id, limit=None: started.append((user_id, limit)) or True,
+    )
+    clock = [datetime(2026, 1, 1, 2, 0)]
+    waits = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == 3:
+            raise asyncio.CancelledError
+        clock[0] = datetime(2026, 1, len(waits), 3, 0)
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(
+            yu.youtube_upgrade_nightly_loop(now=lambda: clock[0], sleep=sleep)
+        )
+    assert waits[0] == 3600
+    assert waits[1] == 86400
+    assert started == [
+        (ADMIN, yu.NIGHTLY_BATCH),
+        (ADMIN, yu.NIGHTLY_BATCH),
+    ]
+
+
+def test_the_nightly_run_waits_for_slskd_and_its_switch(setup):
+    async def go():
+        return yu.start_nightly()
+
+    assert asyncio.run(go()) is False  # switch off
+    setup.store.set_state(nightly=1, user_id=ADMIN)
+    setup.state.downloader.slskd_settings = {'enabled': False}
+    assert asyncio.run(go()) is False
+    assert setup.runner.task is None

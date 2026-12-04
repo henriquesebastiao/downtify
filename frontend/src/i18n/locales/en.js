@@ -3796,4 +3796,169 @@ export default {
       failed: 'Something went wrong.',
     },
   },
+  youtubeUpgrade: {
+    title: 'Upgrade YouTube downloads',
+    subtitle:
+      'Swap songs that came from YouTube for real-quality copies from Soulseek.',
+    backToUpgrade: 'Library upgrade',
+    adminOnly: 'Only admins can see this',
+    trueQualityTitle: 'What YouTube really gives',
+    trueQuality:
+      'YouTube and YouTube Music give about 128–160 kbps audio. Downtify saves it in your chosen format, such as MP3 320, but the label can’t add back what the source didn’t have. Real 320 kbps copies come from Soulseek.',
+    howItWorks:
+      'Downtify finds the songs that came from YouTube, and checks the sound of older songs with no known source. For each one it looks on Soulseek (slskd). When a copy passes every check, it replaces the song by itself and the old file goes to the music trash, so you can restore it. Copies it isn’t sure about wait for you under For review.',
+    slskdOff:
+      'Soulseek (slskd) isn’t set up, so nothing can be upgraded. Turn it on in Settings → Audio sources.',
+    trashOff:
+      'The music trash is off on this server. Upgrading needs it, so every replacement can be undone.',
+    analysisOff:
+      'This server can’t check the sound of files (ffmpeg is missing), so only songs Downtify knows came from YouTube are upgraded.',
+    start: 'Start',
+    stop: 'Stop',
+    stopping: 'Stops after the song it’s working on.',
+    nightly: 'Keep going each night',
+    nightlyHint:
+      'Every night at 3:00, works through up to 200 of the songs that are left.',
+    running: 'Working…',
+    idle: 'Not running',
+    current: 'Now: {file}',
+    analysing: 'Checking songs with no known source: {done} of {total}',
+    confirmTitle: 'Start upgrading?',
+    confirmBody:
+      'Songs are replaced without asking when a copy passes every check. Each old file goes to the music trash, so you can restore it.',
+    counts: {
+      found: 'Found',
+      waiting: 'Waiting',
+      upgraded: 'Upgraded',
+      failed: 'Couldn’t upgrade',
+      review: 'For review',
+      fine: 'Already good',
+      missing: 'Gone from the library',
+    },
+    empty: 'Nothing found yet',
+    emptyHint:
+      'Press Start: Downtify looks through the library first, then starts upgrading.',
+    stopped: {
+      unreachable:
+        'Stopped: Downtify couldn’t reach slskd. Check that it runs, then press Start.',
+      offline:
+        'Stopped: slskd isn’t connected to the Soulseek network. It reconnects by itself; press Start again later.',
+      not_configured:
+        'Stopped: slskd isn’t set up. Fill it in under Settings → Audio sources, then press Start.',
+    },
+    failedTitle: 'Couldn’t upgrade',
+    failedHint:
+      'Grouped by reason, with what may help. Saving the slskd settings also lets these songs be tried again on the next run.',
+    tryAgain: 'Try again',
+    tryAgainAll: 'Try again all',
+    noRetry: 'Try again all skips this one: changing settings won’t help.',
+    retried: {
+      one: '{count} song will be tried again on the next run.',
+      other: '{count} songs will be tried again on the next run.',
+    },
+    songs: {
+      one: '{count} song',
+      other: '{count} songs',
+    },
+    showSongs: 'Show songs',
+    hideSongs: 'Hide songs',
+    reviewTitle: 'For review',
+    reviewHint:
+      'Downtify wasn’t sure about these copies. Accept replaces the song (the old file goes to the music trash). Reject keeps your file as it is.',
+    review: {
+      weak_match: 'The copy may be a different version of the song.',
+      unsure: 'The copy’s sound couldn’t be checked for sure.',
+    },
+    accept: 'Accept',
+    reject: 'Reject',
+    match: 'match {score}',
+    acceptFailed: 'Not upgraded: {reason}',
+    upgradedTitle: 'Recently upgraded',
+    upgradedHint:
+      'The old files are in the music trash. Restore one there to undo its upgrade.',
+    nowFile: 'now {file}',
+    openTrash: 'Open the trash',
+    panelTitle: 'Upgrade YouTube downloads',
+    panelHint:
+      'Songs from YouTube are really about 128–160 kbps, even when saved as MP3 320. Replace them with real copies from Soulseek, automatically.',
+    open: 'Open',
+    reasons: {
+      no_results: 'Nobody shared it',
+      no_match: 'No copy matched the song',
+      low_confidence: 'Match not close enough',
+      quality_filtered: 'No copy good enough',
+      not_better: 'No copy better than yours',
+      search_failed: 'The search didn’t work',
+      no_tags: 'No title or artist',
+      transfer_failed: 'The download didn’t finish',
+      tag_mismatch: 'Wrong song in the copy',
+      length_mismatch: 'Different length',
+      unreadable: 'Not readable audio',
+      copy_is_transcode: 'The copy was low quality too',
+      rejected: 'You rejected the copy',
+      trash_off: 'Music trash off',
+      trash_refused: 'The music trash refused it',
+      merge_refused: 'Playlists and likes couldn’t move',
+      target_exists: 'The new name was taken',
+      write_failed: 'The copy couldn’t be written',
+      dedupe_missing: 'A file went missing',
+      dedupe_invalid: 'The replacement wasn’t valid',
+      dedupe_replacement_pending: 'Another replacement was running',
+      failed: 'Something went wrong',
+    },
+    hints: {
+      no_results:
+        'Nobody on Soulseek shared this song when it was searched. Rare songs often aren’t there, and Try again later can find them. A longer Total timeout (Settings → Audio sources → Fine-tune quality and matching) gives searches more time.',
+      no_match:
+        'Copies came back, but none matched the title, artist and length closely enough. Check the song’s tags in the library; no setting changes this.',
+      low_confidence:
+        'A close copy turned up, but it didn’t match well enough to be safe (it could be a remix or a live version). No setting changes this; Try again later may find a better-named copy.',
+      quality_filtered:
+        'Matching copies were found, but none was a lossy file of 256 kbps or more outside Formats to avoid (Settings → Downloads & files). Lossless (FLAC) copies aren’t used here.',
+      not_better:
+        'Every copy found was no better than the real quality of your song. Changing settings won’t help.',
+      search_failed:
+        'slskd didn’t run the search, or it ran out of time, often while slskd is still connecting to Soulseek. Try again; a longer Total timeout (Settings → Audio sources → Fine-tune quality and matching) can help.',
+      no_tags:
+        'The song has no title or artist to search for. Add them to the file, then press Try again on this group. Changing settings won’t help.',
+      transfer_failed:
+        'The other user refused the download, or it didn’t arrive complete (people go offline, queues are long). Try again later; a longer Total timeout or Queued timeout (Settings → Audio sources → Fine-tune quality and matching) can help.',
+      tag_mismatch:
+        'The downloaded copy’s tags named another song, so it wasn’t used. Try again may pick another copy.',
+      length_mismatch:
+        'The downloaded copy had a different length from your song (often another version), so it wasn’t used. Try again may pick another copy.',
+      unreadable:
+        'The downloaded copy wasn’t readable audio. Try again may pick another copy.',
+      copy_is_transcode:
+        'The copy said 320 kbps, but its sound showed it was made from low-quality audio too, so it wasn’t used. Try again may find a real one.',
+      rejected:
+        'You turned this copy down under For review. Try again all skips these; press Try again on this group to look again.',
+      trash_off:
+        'The music trash was off. Turn it on on the server, then press Try again.',
+      trash_refused:
+        'The music trash can’t take this song: it needs a title, artist and album, or an ID. Fix the tags, then press Try again.',
+      merge_refused:
+        'Moving playlists, likes and ratings onto the new copy failed, so your file was kept. Press Try again; if it keeps happening, run the Doctor.',
+      target_exists:
+        'A file with the new copy’s name was already there, so your file was kept. Move that file, then press Try again.',
+      write_failed:
+        'The new copy couldn’t be written (the disk may be full, or the folder read-only). Check the music folder, then press Try again.',
+      dedupe_missing:
+        'One of the files was gone by the time it was replaced. Press Try again.',
+      dedupe_invalid: 'The replacement wasn’t valid. Press Try again.',
+      dedupe_replacement_pending:
+        'Another replacement of this song wasn’t finished. Press Try again once it is.',
+      failed:
+        'Something unexpected went wrong. Press Try again; the server log has the details.',
+    },
+    errors: {
+      slskd_off:
+        'Soulseek (slskd) is off or not set up. Turn it on in Settings → Audio sources.',
+      trash_off: 'The music trash is off on this server.',
+      library_only: 'Library-only mode is on, so nothing can be downloaded.',
+      not_ready: 'Downtify is still starting. Try again in a moment.',
+      not_in_review: 'That song is no longer waiting for review.',
+      failed: 'Something went wrong.',
+    },
+  },
 }

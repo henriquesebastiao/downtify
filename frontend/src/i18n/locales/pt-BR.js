@@ -3874,4 +3874,172 @@ export default {
       failed: 'Algo deu errado.',
     },
   },
+  youtubeUpgrade: {
+    title: 'Melhorar downloads do YouTube',
+    subtitle:
+      'Troque as músicas que vieram do YouTube por cópias de qualidade real do Soulseek.',
+    backToUpgrade: 'Melhorar biblioteca',
+    adminOnly: 'Só administradores podem ver isto',
+    trueQualityTitle: 'O que o YouTube entrega de verdade',
+    trueQuality:
+      'O YouTube e o YouTube Music entregam áudio de cerca de 128–160 kbps. O Downtify o salva no formato que você escolheu, como MP3 320, mas o rótulo não devolve o que a fonte não tinha. Cópias reais de 320 kbps vêm do Soulseek.',
+    howItWorks:
+      'O Downtify encontra as músicas que vieram do YouTube e verifica o som das músicas mais antigas sem fonte conhecida. Para cada uma, procura no Soulseek (slskd). Quando uma cópia passa em todas as verificações, ele substitui a música sozinho e o arquivo antigo vai para a lixeira de músicas, onde você pode restaurá-lo. Cópias sobre as quais ele não tem certeza esperam por você em Para revisar.',
+    slskdOff:
+      'O Soulseek (slskd) não está configurado, então nada pode ser melhorado. Ative-o em Configurações → Fontes de áudio.',
+    trashOff:
+      'A lixeira de músicas está desligada neste servidor. Melhorar precisa dela, para que toda substituição possa ser desfeita.',
+    analysisOff:
+      'Este servidor não consegue verificar o som dos arquivos (falta o ffmpeg), então só são melhoradas as músicas que o Downtify sabe que vieram do YouTube.',
+    start: 'Iniciar',
+    stop: 'Parar',
+    stopping: 'Para depois da música em andamento.',
+    nightly: 'Continuar toda noite',
+    nightlyHint:
+      'Toda noite às 3:00, trabalha em até 200 das músicas que faltam.',
+    running: 'Trabalhando…',
+    idle: 'Parado',
+    current: 'Agora: {file}',
+    analysing: 'Verificando músicas sem fonte conhecida: {done} de {total}',
+    confirmTitle: 'Começar a melhorar?',
+    confirmBody:
+      'As músicas são substituídas sem perguntar quando uma cópia passa em todas as verificações. Cada arquivo antigo vai para a lixeira de músicas, então você pode restaurá-lo.',
+    counts: {
+      found: 'Encontradas',
+      waiting: 'Aguardando',
+      upgraded: 'Melhoradas',
+      failed: 'Não melhoradas',
+      review: 'Para revisar',
+      fine: 'Já estão boas',
+      missing: 'Fora da biblioteca',
+    },
+    empty: 'Nada encontrado ainda',
+    emptyHint:
+      'Clique em Iniciar: o Downtify percorre a biblioteca primeiro e depois começa a melhorar.',
+    stopped: {
+      unreachable:
+        'Parado: o Downtify não conseguiu falar com o slskd. Verifique se ele está rodando e clique em Iniciar.',
+      offline:
+        'Parado: o slskd não está conectado à rede Soulseek. Ele se reconecta sozinho; clique em Iniciar de novo mais tarde.',
+      not_configured:
+        'Parado: o slskd não está configurado. Preencha em Configurações → Fontes de áudio e clique em Iniciar.',
+    },
+    failedTitle: 'Não melhoradas',
+    failedHint:
+      'Agrupadas por motivo, com o que pode ajudar. Salvar as configurações do slskd também faz essas músicas serem tentadas de novo na próxima execução.',
+    tryAgain: 'Tentar de novo',
+    tryAgainAll: 'Tentar todas de novo',
+    noRetry:
+      'Tentar todas de novo pula este motivo: mudar as configurações não ajuda.',
+    retried: {
+      one: '{count} música será tentada de novo na próxima execução.',
+      other: '{count} músicas serão tentadas de novo na próxima execução.',
+    },
+    songs: {
+      one: '{count} música',
+      other: '{count} músicas',
+    },
+    showSongs: 'Mostrar músicas',
+    hideSongs: 'Ocultar músicas',
+    reviewTitle: 'Para revisar',
+    reviewHint:
+      'O Downtify não teve certeza sobre estas cópias. Aceitar substitui a música (o arquivo antigo vai para a lixeira de músicas). Recusar mantém seu arquivo como está.',
+    review: {
+      weak_match: 'A cópia pode ser outra versão da música.',
+      unsure: 'Não deu para verificar com certeza o som da cópia.',
+    },
+    accept: 'Aceitar',
+    reject: 'Recusar',
+    match: 'correspondência {score}',
+    acceptFailed: 'Não melhorada: {reason}',
+    upgradedTitle: 'Melhoradas recentemente',
+    upgradedHint:
+      'Os arquivos antigos estão na lixeira de músicas. Restaure um lá para desfazer a melhoria.',
+    nowFile: 'agora {file}',
+    openTrash: 'Abrir a lixeira',
+    panelTitle: 'Melhorar downloads do YouTube',
+    panelHint:
+      'As músicas do YouTube têm na verdade cerca de 128–160 kbps, mesmo salvas como MP3 320. Substitua-as automaticamente por cópias reais do Soulseek.',
+    open: 'Abrir',
+    reasons: {
+      no_results: 'Ninguém compartilhava',
+      no_match: 'Nenhuma cópia correspondia',
+      low_confidence: 'Correspondência não próxima o bastante',
+      quality_filtered: 'Nenhuma cópia boa o bastante',
+      not_better: 'Nenhuma cópia melhor que a sua',
+      search_failed: 'A busca não funcionou',
+      no_tags: 'Sem título ou artista',
+      transfer_failed: 'O download não terminou',
+      tag_mismatch: 'Música errada na cópia',
+      length_mismatch: 'Duração diferente',
+      unreadable: 'Áudio ilegível',
+      copy_is_transcode: 'A cópia também era de baixa qualidade',
+      rejected: 'Você recusou a cópia',
+      trash_off: 'Lixeira de músicas desligada',
+      trash_refused: 'A lixeira de músicas recusou',
+      merge_refused: 'Playlists e curtidas não foram movidas',
+      target_exists: 'O nome novo já existia',
+      write_failed: 'Não deu para gravar a cópia',
+      dedupe_missing: 'Um arquivo sumiu',
+      dedupe_invalid: 'A substituição não era válida',
+      dedupe_replacement_pending: 'Outra substituição estava em andamento',
+      failed: 'Algo deu errado',
+    },
+    hints: {
+      no_results:
+        'Ninguém no Soulseek compartilhava esta música na hora da busca. Músicas raras muitas vezes não estão lá, e outra tentativa mais tarde pode encontrá-las. Um Tempo limite total maior (Configurações → Fontes de áudio → Ajuste fino de qualidade e correspondência) dá mais tempo às buscas.',
+      no_match:
+        'Vieram cópias, mas nenhuma correspondia o bastante ao título, ao artista e à duração. Confira as tags da música na biblioteca; nenhuma configuração muda isso.',
+      low_confidence:
+        'Apareceu uma cópia parecida, mas ela não correspondia o bastante para ser segura (pode ser um remix ou uma versão ao vivo). Nenhuma configuração muda isso; outra tentativa mais tarde pode achar uma cópia com nome melhor.',
+      quality_filtered:
+        'Foram encontradas cópias correspondentes, mas nenhuma era um arquivo com perdas de 256 kbps ou mais fora de Formatos a evitar (Configurações → Downloads e arquivos). Cópias sem perdas (FLAC) não são usadas aqui.',
+      not_better:
+        'Nenhuma cópia encontrada era melhor que a qualidade real da sua música. Mudar as configurações não ajuda.',
+      search_failed:
+        'O slskd não fez a busca, ou o tempo acabou, muitas vezes enquanto o slskd ainda se conecta ao Soulseek. Tente de novo; um Tempo limite total maior (Configurações → Fontes de áudio → Ajuste fino de qualidade e correspondência) pode ajudar.',
+      no_tags:
+        'A música não tem título nem artista para buscar. Adicione-os ao arquivo e clique em Tentar de novo neste grupo. Mudar as configurações não ajuda.',
+      transfer_failed:
+        'O outro usuário recusou o download, ou ele não chegou completo (pessoas ficam offline, filas são longas). Tente de novo mais tarde; um Tempo limite total ou um Tempo limite na fila maior (Configurações → Fontes de áudio → Ajuste fino de qualidade e correspondência) pode ajudar.',
+      tag_mismatch:
+        'As tags da cópia baixada citavam outra música, então ela não foi usada. Tentar de novo pode escolher outra cópia.',
+      length_mismatch:
+        'A cópia baixada tinha duração diferente da sua música (muitas vezes outra versão), então ela não foi usada. Tentar de novo pode escolher outra cópia.',
+      unreadable:
+        'A cópia baixada não era áudio legível. Tentar de novo pode escolher outra cópia.',
+      copy_is_transcode:
+        'A cópia dizia 320 kbps, mas o som mostrou que ela também veio de áudio de baixa qualidade, então não foi usada. Tentar de novo pode achar uma real.',
+      rejected:
+        'Você recusou esta cópia em Para revisar. Tentar todas de novo pula estas; clique em Tentar de novo neste grupo para procurar outra vez.',
+      trash_off:
+        'A lixeira de músicas estava desligada. Ligue-a no servidor e clique em Tentar de novo.',
+      trash_refused:
+        'A lixeira de músicas não aceita esta música: ela precisa de título, artista e álbum, ou de um ID. Corrija as tags e clique em Tentar de novo.',
+      merge_refused:
+        'Mover playlists, curtidas e notas para a nova cópia falhou, então seu arquivo foi mantido. Clique em Tentar de novo; se continuar acontecendo, rode o Doutor.',
+      target_exists:
+        'Já havia um arquivo com o nome da nova cópia, então seu arquivo foi mantido. Mova esse arquivo e clique em Tentar de novo.',
+      write_failed:
+        'Não deu para gravar a nova cópia (o disco pode estar cheio, ou a pasta ser somente leitura). Confira a pasta de músicas e clique em Tentar de novo.',
+      dedupe_missing:
+        'Um dos arquivos tinha sumido na hora da substituição. Clique em Tentar de novo.',
+      dedupe_invalid:
+        'A substituição não era válida. Clique em Tentar de novo.',
+      dedupe_replacement_pending:
+        'Outra substituição desta música não tinha terminado. Clique em Tentar de novo quando terminar.',
+      failed:
+        'Algo inesperado deu errado. Clique em Tentar de novo; o log do servidor tem os detalhes.',
+    },
+    errors: {
+      slskd_off:
+        'O Soulseek (slskd) está desligado ou não configurado. Ative-o em Configurações → Fontes de áudio.',
+      trash_off: 'A lixeira de músicas está desligada neste servidor.',
+      library_only:
+        'O modo só biblioteca está ligado, então nada pode ser baixado.',
+      not_ready: 'O Downtify ainda está iniciando. Tente de novo em instantes.',
+      not_in_review: 'Essa música não está mais esperando revisão.',
+      failed: 'Algo deu errado.',
+    },
+  },
 }
