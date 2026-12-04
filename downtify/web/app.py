@@ -146,6 +146,7 @@ from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.upgrade.hand_replaced import HandReplacedFiles
 from downtify.upgrade.runner import LibraryUpgradeRunner, UpgradeDeps
 from downtify.upgrade.store import LibraryUpgradeDB
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 from downtify.web import routers
 from downtify.web.etag import JsonETagMiddleware
 from downtify.web.routes import acoustid as acoustid_routes
@@ -318,6 +319,7 @@ def _open_library_stores(
     app_state.state.file_providers = FileProviders(library_db)
     app_state.state.download_log = DownloadLog(library_db)
     app_state.state.slskd_misses = SlskdMisses(library_db)
+    app_state.state.youtube_upgrade = YoutubeUpgradeStore(library_db)
     app_state.state.usage_snapshots = UsageSnapshots(library_db)
     app_state.state.external_playlist_imports = ExternalPlaylistImports(
         library_db
