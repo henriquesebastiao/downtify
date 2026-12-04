@@ -3226,6 +3226,8 @@ export default {
       'MP3 {bitrate}k-ként: kb. {size}, kb. {saved} megtakarítás.',
     formatsDuplicatesFirst:
       'Előbb vond össze a duplikált dalokat, hogy minden dal csak egyszer alakuljon át.',
+    formatsLeftovers:
+      'További {count} {formats} fájl ({size}) van az slskd letöltési mappájában. A Könyvtár oldal beszámolja őket, de ezek slskd-maradványok, nem könyvtári dalok: az „slskd-maradványok” szakasz eltávolítja azokat, amelyek már megvannak a könyvtárban.',
     formatsListLabel: 'Átalakítandó fájlok',
     formatsAbout: 'kb. {size}',
     formatsConvert: 'Átalakítás MP3 {bitrate}k-ra ({count})',
@@ -3283,6 +3285,11 @@ export default {
       convert_trash: 'a zenei lomtár nem fedi le a mappáját',
       convert_remove:
         'az eredetit nem sikerült eltávolítani, mindkettő megmaradt',
+      convert_playing: 'éppen szólt, ezért változatlanul maradt',
+      convert_busy:
+        'a „Könyvtár feljavítása” futott, ezért változatlanul maradt; alakítsd át újra, ha végzett',
+      convert_error:
+        'valami váratlan hiba történt; a részletek a szervernaplóban vannak',
       dedupe_missing: 'a fájl eltűnt',
       dedupe_invalid: 'nem a könyvtár fájlja',
       dedupe_replacement_pending: 'a Hang cseréje még dolgozik rajta',

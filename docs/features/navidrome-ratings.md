@@ -85,7 +85,7 @@ With **Repeat** set to anything but **Off**, Downtify checks once an hour (the f
 - no ratings run is going;
 - the last real run started at least a day, a week or a month ago. A Preview doesn't count as a run.
 
-If it has never run, the first check starts one. A run that failed is tried again 6 hours later.
+If it has never run, the first check starts one. A run that failed is tried again 6 hours later. A run that a restart of Downtify cut off (an update, say) carries on at the first check after the restart, from the albums it had finished, rather than a whole repeat later.
 
 ## When something goes wrong
 

@@ -272,7 +272,8 @@ def test_shutdown_mid_run_marks_the_job_stopped(env):
     assert job['state'] == 'stopped'
     assert job['finished_at']
     assert _state_file(env)['last_run']['state'] == 'stopped'
-    assert _state_file(env)['last_rating_run']['state'] == 'stopped'
+    # A shutdown is not a Stop: the schedule carries the run on soon.
+    assert _state_file(env)['last_rating_run']['state'] == 'interrupted'
 
 
 def test_deezer_error_fails_the_job(env):
@@ -481,3 +482,38 @@ def test_a_preview_neither_resumes_nor_forgets(env):
     _run(env, preview=True)
     assert env['seen']['resumed'][-1] == set()
     assert _state_file(env)['resume']['albums'] == ['al1']
+
+
+def test_a_running_run_is_noted_so_a_killed_one_is_resumed(env):
+    release = threading.Event()
+    outcome = env['run'].outcome
+    routes_saves = []
+
+    def slow(self):
+        for index in range(routes.SAVE_EVERY):
+            self._kwargs['album_done'](f'al{index}')
+        routes_saves.append(_state_file(env))
+        release.wait(5)
+        return dict(outcome)
+
+    env['run'].run = slow
+
+    async def go():
+        await routes.ratings_run(routes.RunRequest())
+        started = _state_file(env)
+        for _ in range(500):
+            if routes_saves:
+                break
+            await asyncio.sleep(0.01)
+        release.set()
+        await _finished()
+        return started
+
+    started = asyncio.run(go())
+    assert started['last_rating_run']['state'] == 'running'
+    assert started['last_rating_run']['finished_at'] is None
+    # Every SAVE_EVERY albums the progress is on disk.
+    assert len(routes_saves[0]['resume']['albums']) == routes.SAVE_EVERY
+    # A finished run settles both.
+    assert _state_file(env)['last_rating_run']['state'] == 'done'
+    assert 'resume' not in _state_file(env)

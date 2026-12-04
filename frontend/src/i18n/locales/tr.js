@@ -3198,6 +3198,8 @@ export default {
       'MP3 {bitrate}k olarak: yaklaşık {size}, yaklaşık {saved} tasarruf.',
     formatsDuplicatesFirst:
       'Her şarkı yalnızca bir kez dönüşsün diye önce yinelenen şarkıları birleştir.',
+    formatsLeftovers:
+      '{count} {formats} dosyası daha ({size}) slskd indirme klasöründe duruyor. Kitaplık sayfası bunları sayar, ama bunlar kitaplık şarkısı değil, slskd kalıntılarıdır: «slskd kalıntıları» bölümü kitaplıkta zaten olanları kaldırır.',
     formatsListLabel: 'Dönüştürülecek dosyalar',
     formatsAbout: 'yaklaşık {size}',
     formatsConvert: 'MP3 {bitrate}k’ye dönüştür ({count})',
@@ -3254,6 +3256,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg kurulu değil',
       convert_trash: 'müzik çöp kutusu klasörünü kapsamıyor',
       convert_remove: 'orijinal kaldırılamadı, ikisi de tutuldu',
+      convert_playing: 'çalıyordu, bu yüzden olduğu gibi bırakıldı',
+      convert_busy:
+        '«Kitaplığı iyileştir» çalışıyordu, bu yüzden olduğu gibi bırakıldı; bitince yeniden dönüştür',
+      convert_error:
+        'beklenmedik bir şey ters gitti; ayrıntılar sunucu günlüğünde',
       dedupe_missing: 'dosya yok',
       dedupe_invalid: 'kütüphane dosyası değil',
       dedupe_replacement_pending: 'Sesi değiştir hâlâ üzerinde çalışıyor',

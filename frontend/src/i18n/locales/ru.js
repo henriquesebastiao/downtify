@@ -3592,6 +3592,8 @@ export default {
     formatsEstimate: 'В MP3 {bitrate}k: около {size}, экономия около {saved}.',
     formatsDuplicatesFirst:
       'Сначала объедините повторяющиеся песни, чтобы каждая конвертировалась только один раз.',
+    formatsLeftovers:
+      'Ещё {count} файлов {formats} ({size}) лежат в папке загрузок slskd. Страница «Библиотека» их считает, но это остатки slskd, а не песни библиотеки: раздел «Остатки slskd» убирает те, что уже есть в библиотеке.',
     formatsListLabel: 'Файлы для конвертации',
     formatsAbout: 'около {size}',
     formatsConvert: 'Конвертировать в MP3 {bitrate}k ({count})',
@@ -3648,6 +3650,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg не установлен',
       convert_trash: 'музыкальная корзина не охватывает его папку',
       convert_remove: 'оригинал не удалось убрать, оставлены оба',
+      convert_playing: 'песня играла, поэтому её оставили как есть',
+      convert_busy:
+        'шло «Обновление библиотеки», поэтому файл оставлен как есть; конвертируйте снова, когда оно закончится',
+      convert_error:
+        'случилось что-то непредвиденное; подробности в журнале сервера',
       dedupe_missing: 'файл пропал',
       dedupe_invalid: 'это не файл библиотеки',
       dedupe_replacement_pending: '«Заменить аудио» ещё работает с ним',

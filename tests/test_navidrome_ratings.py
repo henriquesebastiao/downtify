@@ -855,3 +855,12 @@ def test_get_json_with_a_broken_character_does_not_crash_the_request():
     """The real request builder: a lone surrogate must not reach httpx."""
     assert navidrome_ratings.sendable('Drake A\ud83d') == 'Drake A'
     assert navidrome_ratings.sendable('Beyoncé 🔥') == 'Beyoncé 🔥'
+
+
+@pytest.mark.parametrize('state', ['running', 'interrupted'])
+def test_a_run_a_restart_cut_off_is_due_again_at_once(state):
+    started = datetime(2026, 3, 1, 12, 0, tzinfo=timezone.utc)
+    last = {'started_at': started.isoformat(), 'state': state}
+    assert (
+        navidrome_ratings.next_run_at({'repeat': 'monthly'}, last) == started
+    )

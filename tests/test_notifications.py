@@ -763,3 +763,61 @@ def test_health_summary_counts_what_was_found():
         ('Songs to relink', '5'),
     ]
     assert notification_routes.health_summary(None) == []
+
+
+def test_a_conversion_reads_as_one(monkeypatch):
+    job = {
+        'id': 'conv',
+        'kind': 'convert',
+        'state': 'running',
+        'progress': {'done': 40, 'total': 1697, 'step': 'convert'},
+    }
+    monkeypatch.setattr(notification_routes.doctor_routes, '_job', job)
+    (task,) = notification_routes.doctor_tasks()
+    assert task.title == 'Doctor: convert to MP3'
+    assert task.step == 'Converting files'
+
+    job.update(
+        state='done',
+        result={
+            'converted': [{'file': 'a.flac'}] * 3,
+            'failed': [{'file': 'b.flac', 'error': 'convert_failed'}],
+            'left': 0,
+            'bytes_before': 3_000_000_000,
+            'bytes_after': 1_000_000_000,
+        },
+    )
+    (task,) = notification_routes.doctor_tasks()
+    assert task.summary == [
+        ('Converted', '3'),
+        ('Failed', '1'),
+        ('Space saved', '2.0 GB'),
+    ]
+
+
+def test_a_format_scan_says_what_it_found(monkeypatch):
+    job = {
+        'id': 'scan',
+        'kind': 'formats',
+        'state': 'done',
+        'result': {
+            'count': 1697,
+            'bytes': 35_300_000_000,
+            'estimated': 11_400_000_000,
+            'leftovers': 141,
+        },
+    }
+    monkeypatch.setattr(notification_routes.doctor_routes, '_job', job)
+    (task,) = notification_routes.doctor_tasks()
+    assert task.title == 'Doctor: find formats to convert'
+    assert task.summary == [
+        ('Files', '1,697'),
+        ('Size', '35.3 GB'),
+        ('As MP3', 'about 11.4 GB'),
+        ('In slskd’s folder', '141'),
+    ]
+
+
+def test_failed_lists_are_counted():
+    fields = notification_routes.summary_fields({'failed': [1, 2]})
+    assert ('Failed', '2') in fields

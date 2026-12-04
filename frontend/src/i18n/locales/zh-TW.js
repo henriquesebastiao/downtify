@@ -3031,6 +3031,8 @@ export default {
     formatsFound: '{formats} 檔案：{count} 個，共 {size}。',
     formatsEstimate: '轉為 MP3 {bitrate}k：約 {size}，約節省 {saved}。',
     formatsDuplicatesFirst: '請先合併重複的歌曲，這樣每首歌只轉換一次。',
+    formatsLeftovers:
+      '另有 {count} 個 {formats} 檔案（{size}）在 slskd 的下載資料夾裡。媒體庫頁面會把它們算進去，但它們是 slskd 遺留檔案，不是媒體庫歌曲：「slskd 遺留檔案」區塊會移除媒體庫裡已有的那些。',
     formatsListLabel: '要轉換的檔案',
     formatsAbout: '約 {size}',
     formatsConvert: '轉換為 MP3 {bitrate}k（{count}）',
@@ -3087,6 +3089,9 @@ export default {
       convert_no_ffmpeg: '未安裝 ffmpeg',
       convert_trash: '音樂回收筒不涵蓋它的資料夾',
       convert_remove: '無法移除原檔案，兩者都保留',
+      convert_playing: '它正在播放，所以保持原樣',
+      convert_busy: '「升級媒體庫」正在執行，所以保持原樣；結束後再轉換一次',
+      convert_error: '發生了意料之外的問題；詳情見伺服器日誌',
       dedupe_missing: '檔案已不存在',
       dedupe_invalid: '不是資料庫中的檔案',
       dedupe_replacement_pending: '「替換音訊」仍在處理它',

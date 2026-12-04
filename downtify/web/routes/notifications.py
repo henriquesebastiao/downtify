@@ -50,6 +50,37 @@ DOCTOR_TITLES = {
     'playlists': 'Doctor playlist repair',
     'navidrome': 'Doctor Navidrome repair',
     'dedupe': 'Doctor Navidrome duplicates',
+    'formats': 'Doctor: find formats to convert',
+    'convert': 'Doctor: convert to MP3',
+    'broken': 'Doctor: find broken songs',
+    'redownload': 'Doctor: download broken songs again',
+    'leftovers_clean': 'Doctor: remove broken-song leftovers',
+}
+
+#: The Doctor's progress steps (``doctor_routes._step``) in words, as
+#: the page shows them; an unknown step is shown as it is.
+DOCTOR_STEPS = {
+    'starting': 'Starting',
+    'library': 'Reading the library',
+    'playlists': 'Reading playlists',
+    'duplicates': 'Looking for duplicate songs',
+    'monitor': 'Checking monitored playlists',
+    'navidrome': 'Asking Navidrome',
+    'pausing': 'Waiting for running downloads to finish',
+    'listing': 'Listing slskd’s folder',
+    'verifying': 'Comparing audio with the library',
+    'deleting': 'Removing',
+    'navidrome_scan': 'Waiting for Navidrome to rescan',
+    'dedupe_check': 'Checking the copies',
+    'dedupe_relink': 'Moving playlists, likes and watches',
+    'dedupe_remove': 'Removing the other copies',
+    'merging': 'Merging playlists',
+    'convert': 'Converting files',
+    'convert_publish': 'Updating the library',
+    'broken_list': 'Listing the library’s files',
+    'broken_read': 'Checking each song',
+    'redownload': 'Downloading songs again',
+    'leftovers_clean': 'Removing leftovers',
 }
 
 UPGRADE_CATEGORIES = {
@@ -113,6 +144,7 @@ def summary_fields(result: Any, limit: int = 6) -> list[tuple[str, str]]:
             'deleted',
             'merged',
             'fixed',
+            'failed',
         }:
             fields.append((label, f'{len(value):,}'))
         if len(fields) >= limit:
@@ -182,15 +214,66 @@ def health_summary(result: Any) -> list[tuple[str, str]]:
     ]
 
 
+def _gb(size: Any) -> str:
+    return f'{_count(size) / 1e9:,.1f} GB'
+
+
+def formats_summary(result: Any) -> list[tuple[str, str]]:
+    """What a "Formats to convert" scan found."""
+
+    if not isinstance(result, dict):
+        return []
+    fields = [
+        ('Files', f'{_count(result.get("count")):,}'),
+        ('Size', _gb(result.get('bytes'))),
+        ('As MP3', f'about {_gb(result.get("estimated"))}'),
+    ]
+    if _count(result.get('leftovers')):
+        fields.append((
+            'In slskd’s folder',
+            f'{_count(result.get("leftovers")):,}',
+        ))
+    return fields
+
+
+def convert_summary(result: Any) -> list[tuple[str, str]]:
+    """What a conversion run did."""
+
+    if not isinstance(result, dict):
+        return []
+    saved = _count(result.get('bytes_before')) - _count(
+        result.get('bytes_after')
+    )
+    fields = [
+        ('Converted', f'{_count(result.get("converted")):,}'),
+        ('Failed', f'{_count(result.get("failed")):,}'),
+    ]
+    if _count(result.get('left')):
+        fields.append(('Not reached', f'{_count(result.get("left")):,}'))
+    fields.append(('Space saved', _gb(max(0, saved))))
+    return fields
+
+
+_DOCTOR_SUMMARIES = {
+    'health': health_summary,
+    'formats': formats_summary,
+    'convert': convert_summary,
+}
+
+
 def doctor_tasks() -> list[Task]:
     job = dict(doctor_routes._job)
     kind = str(job.get('kind') or '')
     task = _job_task(
         'doctor', 'doctor', DOCTOR_TITLES.get(kind, 'Doctor'), job
     )
-    if task is not None and kind == 'health':
-        task.summary = health_summary(job.get('result'))
-    return [task] if task else []
+    if task is None:
+        return []
+    task.step = DOCTOR_STEPS.get(task.step, task.step)
+    summary = _DOCTOR_SUMMARIES.get(kind)
+    if summary is not None:
+        task.summary = summary(job.get('result'))
+    return [task]
 
 
 def ratings_tasks() -> list[Task]:

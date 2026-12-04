@@ -160,7 +160,8 @@ def next_run_at(
 
     ``None`` when repeat is off. The Unix epoch (so, due now) when there
     is no usable last run. A failed run is retried after
-    ``RETRY_AFTER_FAILURE``, any other after the repeat interval.
+    ``RETRY_AFTER_FAILURE``, one a restart cut off right away, any other
+    after the repeat interval.
     """
     repeat = settings.get('repeat')
     days = REPEAT_DAYS[repeat] if repeat in tuple(REPEAT_DAYS) else 0
@@ -171,6 +172,10 @@ def next_run_at(
         return _EPOCH
     if last_rating_run.get('state') == 'failed':
         return started + RETRY_AFTER_FAILURE
+    if last_rating_run.get('state') in {'running', 'interrupted'}:
+        # Cut off by a restart (a run still "running" is one that never
+        # got to say how it ended): carry on now, from where it was.
+        return started
     return started + timedelta(days=days)
 
 
