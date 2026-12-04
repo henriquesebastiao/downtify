@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from downtify.core import paths
 from downtify.downloads.file_providers import FileProviders
 from downtify.library.catalog import entry_content_key
 from downtify.sources import slskd
@@ -17,6 +18,12 @@ from downtify.upgrade import low_bitrate as lb
 from downtify.upgrade import youtube_upgrade as yu
 from downtify.upgrade.true_quality import Verdict
 from downtify.upgrade.youtube_store import YoutubeUpgradeStore
+
+
+@pytest.fixture(autouse=True)
+def _data_dir(tmp_path, monkeypatch):
+    # Copies kept for review are staged under the data folder.
+    monkeypatch.setattr(paths, 'DATABASE_DIR', tmp_path / 'data')
 
 
 def _entry(file, codec='mp3', size=4000):
@@ -555,10 +562,14 @@ def test_unsure_copy_goes_to_review_and_accept_places_it(
     )
 
     assert outcome.status == 'review'
-    assert outcome.review['downloaded_path'] == str(downloaded)
+    kept = Path(outcome.review['downloaded_path'])
+    # Kept for the person to decide, out of slskd's folder (the library).
+    assert kept.parent == yu.staging_dir()
+    assert kept.name.endswith('Beyonce - Halo.mp3')
+    assert kept.is_file()
+    assert not downloaded.exists()
     assert outcome.review['candidate']['filename'] == HALO
     assert publish.calls == []
-    assert downloaded.is_file()  # kept for the person to decide
 
     store = YoutubeUpgradeStore(tmp_path / 'lib.db')
     store.upsert_found([_yt_row()])
@@ -581,6 +592,8 @@ def test_unsure_copy_goes_to_review_and_accept_places_it(
     assert (row['file'], row['new_file']) == ('Halo.mp3', 'Halo (HQ).mp3')
     assert row['review'] is None
     assert publish.calls[0][0] == 'Halo.mp3'
+    assert publish.calls[0][2] == kept  # placed from the staged copy
+    assert not kept.exists()  # and that copy is gone once placed
 
 
 def test_accepting_a_weak_match_downloads_it_and_still_refuses_a_transcode(
@@ -614,10 +627,15 @@ def test_accepting_a_weak_match_downloads_it_and_still_refuses_a_transcode(
     assert not downloaded.exists()
 
 
+def _staged_copy():
+    staged = yu.staging_dir() / 'abc-Halo.mp3'
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    staged.write_bytes(b'x')
+    return staged
+
+
 def test_rejecting_a_review_discards_the_copy_and_is_never_retried(tmp_path):
-    downloaded = tmp_path / 'slskd' / 'Halo.mp3'
-    downloaded.parent.mkdir()
-    downloaded.write_bytes(b'x')
+    downloaded = _staged_copy()
     store = YoutubeUpgradeStore(tmp_path / 'lib.db')
     store.upsert_found([_yt_row()])
     review = {
@@ -627,7 +645,7 @@ def test_rejecting_a_review_discards_the_copy_and_is_never_retried(tmp_path):
     }
     store.finish('Halo.mp3', 'review', 'unsure', review=review)
 
-    yu.reject_review('Halo.mp3', store, settings=_settings(tmp_path))
+    yu.reject_review('Halo.mp3', store)
 
     assert not downloaded.exists()
     row = store.rows('failed')[0]
@@ -816,22 +834,67 @@ def test_accept_when_slskd_is_down_keeps_the_review(tmp_path, monkeypatch):
     )
 
 
-def test_accept_when_the_kept_copy_is_gone_fails(tmp_path):
+def test_accept_when_the_kept_copy_is_gone_downloads_it_again(
+    tmp_path, monkeypatch
+):
+    again = _slskd_copy(tmp_path)
+    fetch = Recorder(result=again)
+    monkeypatch.setattr(lb, 'fetch_candidate', fetch.fetch)
+    placed = tmp_path / 'lib' / 'Halo (HQ).mp3'
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda old, new, *, old_kbps=None: (placed, {})
+    )
+    publish = Recorder()
     review = {
         'candidate': _peer_file(username='peer'),
         'song': SONG,
-        'downloaded_path': str(tmp_path / 'slskd' / 'gone.mp3'),
+        'downloaded_path': str(yu.staging_dir() / 'gone.mp3'),
     }
     store = _review_store(tmp_path, review)
 
-    outcome = _accept(tmp_path, store)
+    outcome = _accept(
+        tmp_path, store, client=FakeClient(), publish=publish.publish
+    )
 
-    assert (outcome.status, outcome.reason) == ('failed', 'transfer_failed')
-    assert store.get('Halo.mp3')['reason'] == 'transfer_failed'
+    assert outcome.status == 'upgraded'
+    assert fetch.calls[0][1]['filename'] == HALO
+    assert publish.calls[0][2] == again
+
+
+def test_accept_and_reject_never_delete_a_kept_copy_now_in_the_library(
+    tmp_path, monkeypatch
+):
+    # The copy's stored path is a library file (slskd's folder), e.g. one
+    # Doctor's duplicate merge kept: Accept and Reject leave it alone.
+    library_copy = _slskd_copy(tmp_path)
+    again = tmp_path / 'slskd' / 'again' / 'Halo.mp3'
+    again.parent.mkdir()
+    again.write_bytes(b'x')
+    fetch = Recorder(result=again)
+    monkeypatch.setattr(lb, 'fetch_candidate', fetch.fetch)
+    review = {
+        'candidate': _peer_file(username='peer'),
+        'song': SONG,
+        'downloaded_path': str(library_copy),
+    }
+
+    store = _review_store(tmp_path, review)
+    _accept(tmp_path, store, client=FakeClient(), analyse=_verdict('low'))
+    assert library_copy.is_file()
+    assert len(fetch.calls) == 1  # downloaded again instead
+
+    store = _review_store(tmp_path, review)
+    store.finish('Halo.mp3', 'review', 'r', review=review)
+    _accept(tmp_path, store, resolve=lambda file: None)
+    assert library_copy.is_file()
+
+    store.finish('Halo.mp3', 'review', 'r', review=review)
+    yu.reject_review('Halo.mp3', store)
+    assert library_copy.is_file()
 
 
 def test_accept_when_the_library_file_is_gone_drops_the_copy(tmp_path):
-    downloaded = _slskd_copy(tmp_path)
+    downloaded = _staged_copy()
     review = {
         'candidate': _peer_file(username='peer'),
         'song': SONG,
@@ -850,7 +913,7 @@ def test_rejecting_a_weak_match_needs_no_download(tmp_path):
     review = {'candidate': _peer_file(username='peer'), 'song': SONG}
     store = _review_store(tmp_path, review)
 
-    yu.reject_review('Halo.mp3', store, settings=_settings(tmp_path))
+    yu.reject_review('Halo.mp3', store)
 
     row = store.get('Halo.mp3')
     assert (row['status'], row['reason']) == ('failed', 'rejected')

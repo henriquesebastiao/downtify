@@ -37,12 +37,15 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import shutil
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, NamedTuple, Optional
 
 from loguru import logger
 
+from downtify.core import paths
 from downtify.downloads.file_providers import guess_provider
 from downtify.library.catalog import entry_content_key
 from downtify.sources import slskd
@@ -264,8 +267,64 @@ def _choose(
     return picked[0], False
 
 
+def staging_dir() -> Path:
+    """Where a copy kept for review waits: outside every library folder,
+    so it never shows up as a duplicate song while a person decides."""
+
+    return paths.DATABASE_DIR / 'youtube-upgrade' / 'staging'
+
+
+def _is_staged(path: Path) -> bool:
+    try:
+        root = staging_dir().resolve()
+        return (
+            not path.is_symlink()
+            and path.resolve().is_relative_to(root)
+            and path.resolve() != root
+        )
+    except OSError:
+        return False
+
+
+def _stage(downloaded: Path) -> Path:
+    """Move slskd's copy out of slskd's folder (part of the library) into
+    :func:`staging_dir`, under a unique name. Raises :class:`OSError`."""
+
+    folder = staging_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    staged = folder / f'{uuid.uuid4().hex[:12]}-{downloaded.name}'
+    shutil.move(str(downloaded), str(staged))
+    return staged
+
+
+def _drop_staged(path: Path) -> bool:
+    """Delete a copy kept for review, only when it is in the staging
+    folder (never a library file). Whether it was deleted."""
+
+    if not _is_staged(path):
+        return False
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        logger.warning('YouTube upgrade: kept copy {} not deleted', path.name)
+        return False
+    return True
+
+
+def _discard_now(downloaded: Path, settings: dict[str, Any]) -> None:
+    if _is_staged(downloaded):
+        _drop_staged(downloaded)
+    else:
+        low_bitrate.discard_transfer(downloaded, settings)
+
+
 async def _discard(downloaded: Path, settings: dict[str, Any]) -> None:
-    await asyncio.to_thread(low_bitrate.discard_transfer, downloaded, settings)
+    """Throw a downloaded copy away: a staged one from the staging
+    folder, slskd's own only from inside slskd's folder."""
+
+    await asyncio.to_thread(_discard_now, downloaded, settings)
 
 
 async def _judge_and_place(
@@ -326,16 +385,19 @@ async def _judge_and_place_or_raise(
         await _discard(downloaded, settings)
         return Outcome('failed', 'copy_is_transcode', verdict.detail)
     if verdict.kind != 'full' and not accepted:
-        return Outcome(
-            'review',
-            'unsure',
-            verdict.detail,
-            review={
-                **review,
-                'downloaded_path': str(downloaded),
-                'verdict': verdict.detail,
-            },
-        )
+        kept: dict[str, Any] = {**review, 'verdict': verdict.detail}
+        try:
+            # Out of the library while a person decides.
+            kept['downloaded_path'] = str(
+                await asyncio.to_thread(_stage, downloaded)
+            )
+        except OSError:
+            # Not kept: Accept downloads it again.
+            logger.opt(exception=True).warning(
+                'YouTube upgrade: copy for {} not kept for review', file
+            )
+            await _discard(downloaded, settings)
+        return Outcome('review', 'unsure', verdict.detail, review=kept)
     try:
         new, _figures = await asyncio.to_thread(
             low_bitrate.place_upgrade, old, downloaded, old_kbps=real_kbps
@@ -470,18 +532,18 @@ async def accept_review(
     real_kbps = int(
         row.get('real_kbps') or review.get('real_kbps') or YOUTUBE_REAL_KBPS
     )
-    kept = str(review.get('downloaded_path') or '')
+    kept = Path(str(review.get('downloaded_path') or ''))
+    staged = bool(review.get('downloaded_path')) and _is_staged(kept)
     old = await asyncio.to_thread(resolve or _default_resolve, file)
     outcome: Optional[Outcome] = None
     if old is None:
-        if kept:
-            await _discard(Path(kept), settings)
+        if staged:
+            await asyncio.to_thread(_drop_staged, kept)
         outcome = Outcome('missing', 'missing')
-    elif kept:
-        downloaded = Path(kept)
-        if not downloaded.is_file():
-            outcome = Outcome('failed', 'transfer_failed', 'kept copy gone')
+    elif staged and kept.is_file():
+        downloaded = kept
     else:
+        # A weak match, or the kept copy is gone: download it (again).
         client = client or slskd.SlskdClient(settings)
         stopped = await asyncio.to_thread(_slskd_stopped, settings, client)
         if stopped is not None:
@@ -509,6 +571,9 @@ async def accept_review(
             review=review,
             accepted=True,
         )
+    if staged:
+        # Placed from a copy, or thrown away: the staged file is done.
+        await asyncio.to_thread(_drop_staged, kept)
     if outcome.status != 'stopped':
         store.finish(
             file,
@@ -521,24 +586,16 @@ async def accept_review(
     return outcome
 
 
-def reject_review(
-    file: str,
-    store: YoutubeUpgradeStore,
-    *,
-    settings: Optional[dict[str, Any]] = None,
-) -> None:
+def reject_review(file: str, store: YoutubeUpgradeStore) -> None:
     """A person turned *file*'s candidate down: a kept download is thrown
-    away and the file is ``failed`` / ``rejected`` (a settings change
-    doesn't bring it back). Raises :class:`UpgradeError`
-    ``not_in_review``."""
+    away (only from the staging folder, never a library file) and the
+    file is ``failed`` / ``rejected`` (a settings change doesn't bring it
+    back). Raises :class:`UpgradeError` ``not_in_review``."""
 
     row = _in_review(file, store)
     kept = str((row.get('review') or {}).get('downloaded_path') or '')
     if kept:
-        low_bitrate.discard_transfer(
-            Path(kept),
-            settings if settings is not None else _default_settings(),
-        )
+        _drop_staged(Path(kept))
     store.finish(file, 'failed', 'rejected')
 
 

@@ -190,12 +190,7 @@ async def youtube_upgrade_reject(
 
     store = _store()
     try:
-        await asyncio.to_thread(
-            yu.reject_review,
-            payload.file,
-            store,
-            settings=low_bitrate_routes._settings(),
-        )
+        await asyncio.to_thread(yu.reject_review, payload.file, store)
     except UpgradeError as exc:
         raise HTTPException(404, detail={'code': exc.code}) from None
     await activity_service.log_activity(
