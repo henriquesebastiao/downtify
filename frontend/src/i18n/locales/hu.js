@@ -3833,4 +3833,171 @@ export default {
       failed: 'Hiba történt.',
     },
   },
+  youtubeUpgrade: {
+    title: 'YouTube-letöltések feljavítása',
+    subtitle:
+      'Cseréld a YouTube-ról jött dalokat valódi minőségű Soulseek-másolatokra.',
+    backToUpgrade: 'Könyvtár feljavítása',
+    adminOnly: 'Ezt csak adminok láthatják',
+    trueQualityTitle: 'Amit a YouTube valójában ad',
+    trueQuality:
+      'A YouTube és a YouTube Music nagyjából 128–160 kbps-os hangot ad. A Downtify a választott formátumban menti, például MP3 320-ként, de a címke nem tudja visszaadni, ami a forrásban nem volt meg. Valódi 320 kbps-os másolatok a Soulseekről jönnek.',
+    howItWorks:
+      'A Downtify megkeresi a YouTube-ról jött dalokat, és ismert forrás nélküli régebbi dalok hangját is ellenőrzi. Mindegyikhez keres a Soulseeken (slskd). Ha egy másolat minden ellenőrzésen átmegy, magától lecseréli a dalt, a régi fájl pedig a zenei kukába kerül, ahonnan visszaállíthatod. Azok a másolatok, amelyekben nem biztos, az Ellenőrzésre vár alatt várnak rád.',
+    slskdOff:
+      'A Soulseek (slskd) nincs beállítva, így semmi sem javítható fel. Kapcsold be a Beállítások → Hangforrások alatt.',
+    trashOff:
+      'A zenei kuka ki van kapcsolva ezen a szerveren. A feljavításhoz szükség van rá, hogy minden csere visszavonható legyen.',
+    analysisOff:
+      'Ez a szerver nem tudja ellenőrizni a fájlok hangját (hiányzik az ffmpeg), ezért csak azok a dalok javulnak fel, amelyekről a Downtify tudja, hogy a YouTube-ról jöttek.',
+    start: 'Indítás',
+    stop: 'Leállítás',
+    stopping: 'Az aktuális dal után leáll.',
+    nightly: 'Folytatás minden éjjel',
+    nightlyHint:
+      'Minden éjjel 3:00-kor a hátralévő dalok közül legfeljebb 200-at dolgoz fel.',
+    running: 'Folyamatban…',
+    idle: 'Nem fut',
+    current: 'Most: {file}',
+    analysing: 'Ismert forrás nélküli dalok ellenőrzése: {done} / {total}',
+    confirmTitle: 'Indulhat a feljavítás?',
+    confirmBody:
+      'A dalok kérdés nélkül cserélődnek, ha egy másolat minden ellenőrzésen átmegy. Minden régi fájl a zenei kukába kerül, így visszaállíthatod.',
+    counts: {
+      found: 'Megtalálva',
+      waiting: 'Várakozik',
+      upgraded: 'Feljavítva',
+      failed: 'Nem sikerült',
+      review: 'Ellenőrzésre vár',
+      fine: 'Már jó',
+      missing: 'Már nincs a könyvtárban',
+    },
+    empty: 'Még semmi sincs találva',
+    emptyHint:
+      'Nyomd meg az Indítást: a Downtify először átnézi a könyvtárat, aztán nekiáll a feljavításnak.',
+    stopped: {
+      unreachable:
+        'Leállt: a Downtify nem érte el az slskd-t. Ellenőrizd, hogy fut-e, majd nyomd meg az Indítást.',
+      offline:
+        'Leállt: az slskd nem kapcsolódik a Soulseek-hálózathoz. Magától újrakapcsolódik; később nyomd meg újra az Indítást.',
+      not_configured:
+        'Leállt: az slskd nincs beállítva. Töltsd ki a Beállítások → Hangforrások alatt, majd nyomd meg az Indítást.',
+    },
+    failedTitle: 'Nem sikerült feljavítani',
+    failedHint:
+      'Okok szerint csoportosítva, azzal együtt, ami segíthet. Az slskd-beállítások mentése után ezek a dalok a következő futáskor újra sorra kerülnek.',
+    tryAgain: 'Újra',
+    tryAgainAll: 'Mind újra',
+    noRetry:
+      'A Mind újra kihagyja ezt az okot: a beállítások módosítása nem segít.',
+    retried: {
+      one: '{count} dal a következő futáskor újra sorra kerül.',
+      other: '{count} dal a következő futáskor újra sorra kerül.',
+    },
+    songs: {
+      one: '{count} dal',
+      other: '{count} dal',
+    },
+    showSongs: 'Dalok mutatása',
+    hideSongs: 'Dalok elrejtése',
+    reviewTitle: 'Ellenőrzésre vár',
+    reviewHint:
+      'A Downtify nem volt biztos ezekben a másolatokban. Az Elfogadás lecseréli a dalt (a régi fájl a zenei kukába kerül). Az Elutasítás meghagyja a fájlodat úgy, ahogy van.',
+    review: {
+      weak_match: 'A másolat talán a dal egy másik változata.',
+      unsure: 'A másolat hangját nem sikerült biztosan ellenőrizni.',
+    },
+    accept: 'Elfogadás',
+    reject: 'Elutasítás',
+    match: 'egyezés {score}',
+    acceptFailed: 'Nem javult fel: {reason}',
+    upgradedTitle: 'Nemrég feljavítva',
+    upgradedHint:
+      'A régi fájlok a zenei kukában vannak. Állíts vissza ott egyet a feljavítás visszavonásához.',
+    nowFile: 'most {file}',
+    openTrash: 'Kuka megnyitása',
+    panelTitle: 'YouTube-letöltések feljavítása',
+    panelHint:
+      'A YouTube-ról jött dalok valójában kb. 128–160 kbps-osak, akkor is, ha MP3 320-ként vannak mentve. Cseréld le őket automatikusan valódi Soulseek-másolatokra.',
+    open: 'Megnyitás',
+    reasons: {
+      no_results: 'Senki sem osztotta meg',
+      no_match: 'Egy másolat sem egyezett',
+      low_confidence: 'Az egyezés nem elég közeli',
+      quality_filtered: 'Nincs elég jó másolat',
+      not_better: 'Nincs a tiédnél jobb másolat',
+      search_failed: 'A keresés nem működött',
+      no_tags: 'Nincs cím vagy előadó',
+      transfer_failed: 'A letöltés nem fejeződött be',
+      tag_mismatch: 'Rossz dal a másolatban',
+      length_mismatch: 'Eltérő hossz',
+      unreadable: 'Olvashatatlan hang',
+      copy_is_transcode: 'A másolat is gyenge minőségű volt',
+      rejected: 'Elutasítottad a másolatot',
+      trash_off: 'A zenei kuka ki van kapcsolva',
+      trash_refused: 'A zenei kuka nem fogadta be',
+      merge_refused: 'A lejátszási listák és kedvelések nem költöztek át',
+      target_exists: 'Az új név foglalt volt',
+      write_failed: 'A másolatot nem sikerült kiírni',
+      dedupe_missing: 'Hiányzott egy fájl',
+      dedupe_invalid: 'A csere nem volt érvényes',
+      dedupe_replacement_pending: 'Egy másik csere futott',
+      failed: 'Valami hiba történt',
+    },
+    hints: {
+      no_results:
+        'A keresés idején senki sem osztotta meg ezt a dalt a Soulseeken. Ritka dalok gyakran nincsenek ott, egy későbbi próbálkozás megtalálhatja őket. A hosszabb Teljes időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) több időt ad a keresésnek.',
+      no_match:
+        'Jöttek másolatok, de egyik sem egyezett elég pontosan a címmel, az előadóval és a hosszal. Nézd meg a dal címkéit a könyvtárban; ezen egy beállítás sem változtat.',
+      low_confidence:
+        'Előkerült egy hasonló másolat, de nem egyezett elég jól ahhoz, hogy biztonságos legyen (lehet remix vagy élő változat). Ezen egy beállítás sem változtat; egy későbbi próbálkozás találhat jobb nevű másolatot.',
+      quality_filtered:
+        'Találtunk egyező másolatokat, de egyik sem volt legalább 256 kbps-os veszteséges fájl a Kerülendő formátumokon kívül (Beállítások → Letöltések és fájlok). Veszteségmentes (FLAC) másolatokat itt nem használunk.',
+      not_better:
+        'Egyik talált másolat sem volt jobb a dalod valódi minőségénél. A beállítások módosítása nem segít.',
+      search_failed:
+        'Az slskd nem futtatta le a keresést, vagy kifutott az időből, gyakran amíg még a Soulseekhez kapcsolódik. Próbáld újra; a hosszabb Teljes időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) segíthet.',
+      no_tags:
+        'A dalnak nincs címe vagy előadója, amire keresni lehetne. Add hozzá ezeket a fájlhoz, majd nyomd meg az Újra gombot ennél a csoportnál. A beállítások módosítása nem segít.',
+      transfer_failed:
+        'A másik felhasználó elutasította a letöltést, vagy az nem érkezett meg teljesen (emberek kilépnek, hosszúak a sorok). Próbáld később; a hosszabb Teljes időkorlát vagy Sorban állási időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) segíthet.',
+      tag_mismatch:
+        'A letöltött másolat címkéi egy másik dalt neveztek meg, ezért nem használtuk. Egy újabb próba választhat másik másolatot.',
+      length_mismatch:
+        'A letöltött másolat hossza eltért a dalodétól (gyakran másik változat), ezért nem használtuk. Egy újabb próba választhat másik másolatot.',
+      unreadable:
+        'A letöltött másolat nem volt olvasható hang. Egy újabb próba választhat másik másolatot.',
+      copy_is_transcode:
+        'A másolat 320 kbps-ot jelzett, de a hangja megmutatta, hogy az is gyenge minőségű hangból készült, ezért nem használtuk. Egy újabb próba találhat valódit.',
+      rejected:
+        'Ezt a másolatot az Ellenőrzésre vár alatt utasítottad el. A Mind újra kihagyja ezeket; nyomd meg az Újra gombot ennél a csoportnál az új kereséshez.',
+      trash_off:
+        'A zenei kuka ki volt kapcsolva. Kapcsold be a szerveren, majd nyomd meg az Újra gombot.',
+      trash_refused:
+        'A zenei kuka nem tudja befogadni ezt a dalt: cím, előadó és album, vagy azonosító kell hozzá. Javítsd a címkéket, majd nyomd meg az Újra gombot.',
+      merge_refused:
+        'A lejátszási listák, kedvelések és értékelések áthelyezése az új másolatra nem sikerült, ezért a fájlod megmaradt. Nyomd meg az Újra gombot; ha ismétlődik, futtasd a Doktort.',
+      target_exists:
+        'Már volt fájl az új másolat nevével, ezért a fájlod megmaradt. Helyezd át azt a fájlt, majd nyomd meg az Újra gombot.',
+      write_failed:
+        'Az új másolatot nem sikerült kiírni (lehet, hogy tele a lemez, vagy a mappa csak olvasható). Ellenőrizd a zenei mappát, majd nyomd meg az Újra gombot.',
+      dedupe_missing:
+        'Az egyik fájl a csere idejére eltűnt. Nyomd meg az Újra gombot.',
+      dedupe_invalid: 'A csere nem volt érvényes. Nyomd meg az Újra gombot.',
+      dedupe_replacement_pending:
+        'A dal egy másik cseréje nem fejeződött be. Nyomd meg az Újra gombot, ha végzett.',
+      failed:
+        'Valami váratlan hiba történt. Nyomd meg az Újra gombot; a szervernapló tartalmazza a részleteket.',
+    },
+    errors: {
+      slskd_off:
+        'A Soulseek (slskd) ki van kapcsolva vagy nincs beállítva. Kapcsold be a Beállítások → Hangforrások alatt.',
+      trash_off: 'A zenei kuka ki van kapcsolva ezen a szerveren.',
+      library_only:
+        'A csak könyvtár mód be van kapcsolva, így semmit sem lehet letölteni.',
+      not_ready: 'A Downtify még indul. Próbáld újra egy pillanat múlva.',
+      not_in_review: 'Ez a dal már nem vár ellenőrzésre.',
+      failed: 'Valami hiba történt.',
+    },
+  },
 }

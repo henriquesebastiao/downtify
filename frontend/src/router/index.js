@@ -50,6 +50,13 @@ const routes = [
     component: () => import('/src/views/LowBitrateView.vue'),
   },
   {
+    // Songs that really came from YouTube (about 128–160 kbps whatever
+    // their label says), replaced by real Soulseek copies (admins).
+    path: '/library/youtube-upgrade',
+    name: 'YoutubeUpgrade',
+    component: () => import('/src/views/YoutubeUpgradeView.vue'),
+  },
+  {
     // Library storage and usage (admins): size, growth, downloads and
     // what could be cleaned up.
     path: '/library/storage',

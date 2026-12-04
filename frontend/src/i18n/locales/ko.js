@@ -3779,4 +3779,169 @@ export default {
       failed: '문제가 발생했습니다.',
     },
   },
+  youtubeUpgrade: {
+    title: 'YouTube 다운로드 업그레이드',
+    subtitle: 'YouTube에서 받은 곡을 Soulseek의 진짜 고음질 사본으로 바꿉니다.',
+    backToUpgrade: '라이브러리 업그레이드',
+    adminOnly: '관리자만 볼 수 있습니다',
+    trueQualityTitle: 'YouTube가 실제로 주는 음질',
+    trueQuality:
+      'YouTube와 YouTube Music의 음질은 약 128–160 kbps입니다. Downtify는 선택한 형식(예: MP3 320)으로 저장하지만, 표시가 원본에 없던 음질을 되살릴 수는 없습니다. 진짜 320 kbps 사본은 Soulseek에서 받습니다.',
+    howItWorks:
+      'Downtify는 YouTube에서 받은 곡을 찾고, 출처를 모르는 오래된 곡은 소리를 검사합니다. 각 곡마다 Soulseek(slskd)에서 찾아봅니다. 사본이 모든 검사를 통과하면 알아서 곡을 교체하고, 이전 파일은 음악 휴지통으로 가므로 복원할 수 있습니다. 확실하지 않은 사본은 검토 대기에서 기다립니다.',
+    slskdOff:
+      'Soulseek(slskd)이 설정되지 않아 아무것도 업그레이드할 수 없습니다. 설정 → 음원 출처에서 켜세요.',
+    trashOff:
+      '이 서버에서 음악 휴지통이 꺼져 있습니다. 모든 교체를 되돌릴 수 있도록 업그레이드에는 휴지통이 필요합니다.',
+    analysisOff:
+      '이 서버는 파일의 소리를 검사할 수 없으므로(ffmpeg 없음), Downtify가 YouTube에서 받은 것으로 아는 곡만 업그레이드합니다.',
+    start: '시작',
+    stop: '중지',
+    stopping: '작업 중인 곡을 마친 뒤 멈춥니다.',
+    nightly: '매일 밤 계속하기',
+    nightlyHint: '매일 밤 3:00에 남은 곡 중 최대 200곡을 처리합니다.',
+    running: '작업 중…',
+    idle: '실행 중 아님',
+    current: '지금: {file}',
+    analysing: '출처를 모르는 곡 검사 중: {total}곡 중 {done}곡',
+    confirmTitle: '업그레이드를 시작할까요?',
+    confirmBody:
+      '사본이 모든 검사를 통과하면 묻지 않고 곡을 교체합니다. 이전 파일은 모두 음악 휴지통으로 가므로 복원할 수 있습니다.',
+    counts: {
+      found: '찾음',
+      waiting: '대기 중',
+      upgraded: '업그레이드됨',
+      failed: '업그레이드 못 함',
+      review: '검토 대기',
+      fine: '이미 좋음',
+      missing: '라이브러리에 없음',
+    },
+    empty: '아직 찾은 곡이 없습니다',
+    emptyHint:
+      '시작을 누르세요. Downtify가 먼저 라이브러리를 살펴본 뒤 업그레이드를 시작합니다.',
+    stopped: {
+      unreachable:
+        '멈춤: Downtify가 slskd에 연결하지 못했습니다. 실행 중인지 확인한 뒤 시작을 누르세요.',
+      offline:
+        '멈춤: slskd가 Soulseek 네트워크에 연결되어 있지 않습니다. 스스로 다시 연결하니 나중에 다시 시작을 누르세요.',
+      not_configured:
+        '멈춤: slskd가 설정되지 않았습니다. 설정 → 음원 출처에서 입력한 뒤 시작을 누르세요.',
+    },
+    failedTitle: '업그레이드 못 함',
+    failedHint:
+      '이유별로 묶고, 도움이 될 만한 방법을 함께 보여 줍니다. slskd 설정을 저장해도 다음 실행 때 이 곡들을 다시 시도합니다.',
+    tryAgain: '다시 시도',
+    tryAgainAll: '모두 다시 시도',
+    noRetry:
+      '모두 다시 시도는 이 이유를 건너뜁니다. 설정을 바꿔도 도움이 되지 않습니다.',
+    retried: {
+      one: '{count}곡을 다음 실행 때 다시 시도합니다.',
+      other: '{count}곡을 다음 실행 때 다시 시도합니다.',
+    },
+    songs: {
+      one: '{count}곡',
+      other: '{count}곡',
+    },
+    showSongs: '곡 보기',
+    hideSongs: '곡 숨기기',
+    reviewTitle: '검토 대기',
+    reviewHint:
+      'Downtify가 이 사본들을 확신하지 못했습니다. 수락하면 곡이 교체되고(이전 파일은 음악 휴지통으로 이동), 거절하면 파일을 그대로 둡니다.',
+    review: {
+      weak_match: '사본이 다른 버전의 곡일 수 있습니다.',
+      unsure: '사본의 소리를 확실하게 검사하지 못했습니다.',
+    },
+    accept: '수락',
+    reject: '거절',
+    match: '일치도 {score}',
+    acceptFailed: '업그레이드되지 않음: {reason}',
+    upgradedTitle: '최근 업그레이드',
+    upgradedHint:
+      '이전 파일은 음악 휴지통에 있습니다. 업그레이드를 되돌리려면 거기서 복원하세요.',
+    nowFile: '이제 {file}',
+    openTrash: '휴지통 열기',
+    panelTitle: 'YouTube 다운로드 업그레이드',
+    panelHint:
+      'YouTube에서 받은 곡은 MP3 320으로 저장해도 실제로는 약 128–160 kbps입니다. Soulseek의 진짜 사본으로 자동 교체하세요.',
+    open: '열기',
+    reasons: {
+      no_results: '공유한 사람 없음',
+      no_match: '맞는 사본 없음',
+      low_confidence: '일치도가 충분하지 않음',
+      quality_filtered: '충분히 좋은 사본 없음',
+      not_better: '내 곡보다 나은 사본 없음',
+      search_failed: '검색이 작동하지 않음',
+      no_tags: '제목이나 아티스트 없음',
+      transfer_failed: '다운로드가 끝나지 않음',
+      tag_mismatch: '사본에 다른 곡이 들어 있음',
+      length_mismatch: '길이가 다름',
+      unreadable: '읽을 수 없는 오디오',
+      copy_is_transcode: '사본도 저음질이었음',
+      rejected: '사본을 거절함',
+      trash_off: '음악 휴지통 꺼짐',
+      trash_refused: '음악 휴지통이 거부함',
+      merge_refused: '플레이리스트와 좋아요를 옮기지 못함',
+      target_exists: '새 이름이 이미 있음',
+      write_failed: '사본을 저장하지 못함',
+      dedupe_missing: '파일이 없어짐',
+      dedupe_invalid: '교체가 올바르지 않음',
+      dedupe_replacement_pending: '다른 교체가 진행 중이었음',
+      failed: '문제가 발생함',
+    },
+    hints: {
+      no_results:
+        '검색할 때 Soulseek에서 이 곡을 공유한 사람이 없었습니다. 희귀한 곡은 없는 경우가 많고, 나중에 다시 시도하면 찾을 수도 있습니다. 전체 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 검색에 시간을 더 줍니다.',
+      no_match:
+        '사본은 찾았지만 제목, 아티스트, 길이가 충분히 맞는 것이 없었습니다. 라이브러리에서 곡의 태그를 확인하세요. 이 부분은 설정으로 바뀌지 않습니다.',
+      low_confidence:
+        '비슷한 사본이 나왔지만 안전하다고 할 만큼 맞지 않았습니다(리믹스나 라이브 버전일 수 있음). 설정으로 바뀌지 않으며, 나중에 다시 시도하면 이름이 더 정확한 사본을 찾을 수 있습니다.',
+      quality_filtered:
+        '맞는 사본은 찾았지만, 피할 형식(설정 → 다운로드 및 파일)에 들지 않는 256 kbps 이상 손실 압축 파일이 없었습니다. 무손실(FLAC) 사본은 여기서 쓰지 않습니다.',
+      not_better:
+        '찾은 사본 중 곡의 실제 음질보다 나은 것이 없었습니다. 설정을 바꿔도 도움이 되지 않습니다.',
+      search_failed:
+        'slskd가 검색을 실행하지 않았거나 시간이 다 됐습니다. slskd가 아직 Soulseek에 연결하는 중일 때 자주 일어납니다. 다시 시도하세요. 전체 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 도움이 될 수 있습니다.',
+      no_tags:
+        '곡에 검색할 제목이나 아티스트가 없습니다. 파일에 추가한 뒤 이 그룹에서 다시 시도를 누르세요. 설정을 바꿔도 도움이 되지 않습니다.',
+      transfer_failed:
+        '상대방이 다운로드를 거절했거나 다 받지 못했습니다(상대가 오프라인이 되거나 대기열이 깁니다). 나중에 다시 시도하세요. 전체 타임아웃이나 대기 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 도움이 될 수 있습니다.',
+      tag_mismatch:
+        '받은 사본의 태그가 다른 곡을 가리켜서 쓰지 않았습니다. 다시 시도하면 다른 사본을 고를 수 있습니다.',
+      length_mismatch:
+        '받은 사본의 길이가 곡과 달라서(대개 다른 버전) 쓰지 않았습니다. 다시 시도하면 다른 사본을 고를 수 있습니다.',
+      unreadable:
+        '받은 사본이 읽을 수 있는 오디오가 아니었습니다. 다시 시도하면 다른 사본을 고를 수 있습니다.',
+      copy_is_transcode:
+        '사본은 320 kbps라고 했지만, 소리를 보니 이것도 저음질 오디오로 만든 것이어서 쓰지 않았습니다. 다시 시도하면 진짜 사본을 찾을 수도 있습니다.',
+      rejected:
+        '검토 대기에서 이 사본을 거절했습니다. 모두 다시 시도는 이것을 건너뜁니다. 다시 찾으려면 이 그룹에서 다시 시도를 누르세요.',
+      trash_off:
+        '음악 휴지통이 꺼져 있었습니다. 서버에서 켠 뒤 다시 시도를 누르세요.',
+      trash_refused:
+        '음악 휴지통이 이 곡을 받을 수 없습니다. 제목, 아티스트, 앨범 또는 ID가 필요합니다. 태그를 고친 뒤 다시 시도를 누르세요.',
+      merge_refused:
+        '플레이리스트, 좋아요, 평점을 새 사본으로 옮기지 못해 파일을 그대로 두었습니다. 다시 시도를 누르세요. 계속되면 닥터를 실행하세요.',
+      target_exists:
+        '새 사본과 같은 이름의 파일이 이미 있어서 파일을 그대로 두었습니다. 그 파일을 옮긴 뒤 다시 시도를 누르세요.',
+      write_failed:
+        '새 사본을 저장하지 못했습니다(디스크가 가득 찼거나 폴더가 읽기 전용일 수 있음). 음악 폴더를 확인한 뒤 다시 시도를 누르세요.',
+      dedupe_missing:
+        '교체할 때 파일 하나가 이미 없었습니다. 다시 시도를 누르세요.',
+      dedupe_invalid: '교체가 올바르지 않았습니다. 다시 시도를 누르세요.',
+      dedupe_replacement_pending:
+        '이 곡의 다른 교체가 끝나지 않았습니다. 끝나면 다시 시도를 누르세요.',
+      failed:
+        '예상치 못한 문제가 발생했습니다. 다시 시도를 누르세요. 자세한 내용은 서버 로그에 있습니다.',
+    },
+    errors: {
+      slskd_off:
+        'Soulseek(slskd)이 꺼져 있거나 설정되지 않았습니다. 설정 → 음원 출처에서 켜세요.',
+      trash_off: '이 서버에서 음악 휴지통이 꺼져 있습니다.',
+      library_only:
+        '라이브러리 전용 모드가 켜져 있어 아무것도 다운로드할 수 없습니다.',
+      not_ready: 'Downtify가 아직 시작하는 중입니다. 잠시 후 다시 시도하세요.',
+      not_in_review: '그 곡은 더 이상 검토를 기다리지 않습니다.',
+      failed: '문제가 발생했습니다.',
+    },
+  },
 }
