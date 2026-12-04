@@ -415,13 +415,12 @@ function failedFor(reason) {
 async function loadLists() {
   const [inReview, done] = await Promise.all([
     API.youtubeUpgradeFiles('review', 1000),
-    API.youtubeUpgradeFiles('upgraded', 1000),
+    // The server lists upgraded files newest first.
+    API.youtubeUpgradeFiles('upgraded', RECENT),
   ])
   if (disposed) return
   review.value = inReview.data.files
-  upgraded.value = [...done.data.files]
-    .sort((a, b) => String(b.tried_at || '').localeCompare(a.tried_at || ''))
-    .slice(0, RECENT)
+  upgraded.value = done.data.files
   // Opened groups list their songs again; closed ones load when opened.
   failed.value = null
   if (Object.values(open).some(Boolean)) await loadFailed()

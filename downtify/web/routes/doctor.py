@@ -1451,6 +1451,7 @@ def _merge_stores(ctx) -> MergeStores:
         playlist_hidden=app_state.state.playlist_hidden,
         file_providers=app_state.state.file_providers,
         playlist_catalog=app_state.state.playlist_catalog,
+        youtube_upgrade=app_state.state.youtube_upgrade,
     )
 
 

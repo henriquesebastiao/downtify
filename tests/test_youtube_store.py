@@ -96,3 +96,71 @@ def test_review_is_stored_as_json_and_rename_keeps_outcome(store):
     assert store.rows('review')[0]['review'] == {'candidates': [1, 2]}
     store.rename('a.mp3', 'b.mp3')
     assert [r['file'] for r in store.rows('review')] == ['b.mp3']
+
+
+def test_a_missing_file_found_again_is_waiting_again(store):
+    store.upsert_found([_row('a.mp3'), _row('b.mp3', 'analysed')])
+    store.finish('a.mp3', 'missing', 'missing')
+    store.finish('b.mp3', 'missing', 'missing')
+    # A missing analysed file is analysed again when it is back.
+    assert store.analysed_keys() == set()
+
+    assert store.upsert_found([_row('a.mp3', 'youtube-music')]) == 0
+    row = store.get('a.mp3')
+    assert (row['status'], row['reason'], row['source']) == (
+        'waiting',
+        '',
+        'youtube-music',
+    )
+    store.upsert_found([
+        _row('b.mp3', 'analysed', status='fine', reason='full')
+    ])
+    assert store.get('b.mp3')['status'] == 'fine'
+
+
+def test_rename_onto_a_known_file_keeps_the_better_outcome(store):
+    store.upsert_found([_row(n) for n in ('a', 'b', 'c', 'd')])
+    store.finish('a', 'upgraded', new_file='a2')
+    store.finish('b', 'failed', 'no_results')
+    # An upgraded row wins whichever side it is on.
+    store.rename('b', 'a')
+    assert store.get('a')['status'] == 'upgraded'
+    store.upsert_found([_row('b')])
+    store.finish('b', 'failed', 'no_results')
+    store.rename('a', 'b')
+    assert store.get('a') is None
+    assert store.get('b')['status'] == 'upgraded'
+    # Otherwise the one tried last wins.
+    store.finish('c', 'failed', 'no_match')
+    store.finish('d', 'failed', 'no_results')
+    store.rename('c', 'd')
+    assert store.get('d')['reason'] == 'no_results'
+    store.upsert_found([_row('c')])
+    store.finish('c', 'failed', 'no_match')
+    store.rename('c', 'd')
+    assert store.get('d')['reason'] == 'no_match'
+    assert store.get('c') is None
+
+
+def test_rekey_follows_a_rewritten_or_moved_file(store):
+    store.upsert_found([_row('a.mp3')])
+    store.finish('a.mp3', 'failed', 'no_results')
+    assert store.rekey('k-a.mp3', 'k-new', 'Folder\\a.flac') == 1
+    row = store.get('Folder/a.flac')
+    assert (row['content_key'], row['reason']) == ('k-new', 'no_results')
+    assert store.get('a.mp3') is None
+    # Rewritten in place: only the key changes.
+    assert store.rekey('k-new', 'k-3') == 1
+    assert store.get('Folder/a.flac')['content_key'] == 'k-3'
+
+
+def test_upgraded_files_are_listed_newest_first(store, monkeypatch):
+    from downtify.upgrade import youtube_store  # noqa: PLC0415
+
+    times = iter(['2026-01-03', '2026-01-01', '2026-01-02'])
+    monkeypatch.setattr(youtube_store, '_now', lambda: next(times))
+    store.upsert_found([_row(n) for n in ('a', 'b', 'c')])
+    for name in ('a', 'b', 'c'):
+        store.finish(name, 'upgraded')
+    assert [r['file'] for r in store.rows('upgraded')] == ['a', 'c', 'b']
+    assert [r['file'] for r in store.rows('upgraded', 1)] == ['a']

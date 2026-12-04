@@ -47,6 +47,16 @@ def _row(raw: Any) -> dict[str, Any]:
     return row
 
 
+def _better(one: Any, other: Any) -> bool:
+    """Whether row *one* is the outcome to keep over *other*:
+    ``upgraded`` wins, then the one tried last."""
+
+    def rank(row: Any) -> tuple[int, str]:
+        return (int(row['status'] == 'upgraded'), str(row['tried_at'] or ''))
+
+    return rank(one) > rank(other)
+
+
 class YoutubeUpgradeStore:
     """The ``youtube_upgrade_files`` and ``youtube_upgrade_state`` tables
     of ``downtify_library.db``."""
@@ -93,7 +103,9 @@ class YoutubeUpgradeStore:
     def upsert_found(self, rows: list[dict[str, Any]]) -> int:
         """Add the files not known yet (``waiting``, or the row's own
         ``status``); return how many were new. A known file keeps its
-        outcome; only a still-waiting one refreshes its key and source."""
+        outcome; only a still-waiting one refreshes its key and source,
+        and a ``missing`` one that is found again starts over (``waiting``
+        or the row's own ``status``)."""
 
         added = 0
         with self.db.connect() as conn:
@@ -122,6 +134,22 @@ class YoutubeUpgradeStore:
                         ),
                     )
                     added += 1
+                elif known['status'] == 'missing':
+                    conn.execute(
+                        'UPDATE youtube_upgrade_files SET content_key = ?, '
+                        'source = ?, real_kbps = ?, status = ?, reason = ?, '
+                        "detail = ?, retry = 0, new_file = '', review = NULL "
+                        'WHERE file = ?',
+                        (
+                            key,
+                            source,
+                            kbps,
+                            str(item.get('status') or 'waiting'),
+                            str(item.get('reason') or ''),
+                            str(item.get('detail') or '')[:300],
+                            file,
+                        ),
+                    )
                 elif known['status'] == 'waiting':
                     conn.execute(
                         'UPDATE youtube_upgrade_files SET content_key = ?, '
@@ -203,12 +231,16 @@ class YoutubeUpgradeStore:
         return _row(raw) if raw is not None else None
 
     def rows(self, status: str, limit: int = 200) -> list[dict[str, Any]]:
+        """Files with *status*, by name; ``upgraded`` ones newest first
+        (the page's "Recently upgraded")."""
+
+        order = 'tried_at DESC, file' if status == 'upgraded' else 'file'
         with self.db.connect() as conn:
             return [
                 _row(r)
                 for r in conn.execute(
                     f'SELECT {_COLUMNS} FROM youtube_upgrade_files '
-                    'WHERE status = ? ORDER BY file LIMIT ?',
+                    f'WHERE status = ? ORDER BY {order} LIMIT ?',
                     (status, int(limit)),
                 )
             ]
@@ -243,7 +275,8 @@ class YoutubeUpgradeStore:
                 r['content_key']
                 for r in conn.execute(
                     'SELECT content_key FROM youtube_upgrade_files '
-                    "WHERE source = 'analysed' AND content_key <> ''"
+                    "WHERE source = 'analysed' AND content_key <> '' "
+                    "AND status <> 'missing'"
                 )
             }
 
@@ -259,22 +292,69 @@ class YoutubeUpgradeStore:
 
     def rename(self, old_file: str, new_file: str) -> None:
         """A library file was renamed or merged: its outcome moves along.
-        If the new name already has a row, that one stays."""
+        If the new name already has a row, the better outcome stays:
+        ``upgraded`` over anything else, then the one tried last."""
 
+        if old_file == new_file:
+            return
         with self.db.connect() as conn:
-            if conn.execute(
-                'SELECT 1 FROM youtube_upgrade_files WHERE file = ?',
+            source = conn.execute(
+                'SELECT status, tried_at FROM youtube_upgrade_files '
+                'WHERE file = ?',
+                (old_file,),
+            ).fetchone()
+            if source is None:
+                return
+            target = conn.execute(
+                'SELECT status, tried_at FROM youtube_upgrade_files '
+                'WHERE file = ?',
                 (new_file,),
-            ).fetchone():
+            ).fetchone()
+            if target is not None and not _better(source, target):
                 conn.execute(
                     'DELETE FROM youtube_upgrade_files WHERE file = ?',
                     (old_file,),
                 )
-            else:
+                return
+            if target is not None:
                 conn.execute(
-                    'UPDATE youtube_upgrade_files SET file = ? WHERE file = ?',
-                    (new_file, old_file),
+                    'DELETE FROM youtube_upgrade_files WHERE file = ?',
+                    (new_file,),
                 )
+            conn.execute(
+                'UPDATE youtube_upgrade_files SET file = ? WHERE file = ?',
+                (new_file, old_file),
+            )
+
+    def rekey(self, old_key: str, new_key: str, stored_path: str = '') -> int:
+        """A file was rewritten (its content key changed) and maybe moved
+        to *stored_path*: its row follows, as ``file_providers`` does.
+        How many rows moved."""
+
+        old = str(old_key or '').strip()
+        new = str(new_key or '').strip()
+        path = str(stored_path or '').strip().replace('\\', '/')
+        if not old or not new or old == new:
+            return 0
+        with self.db.connect() as conn:
+            files = [
+                r['file']
+                for r in conn.execute(
+                    'SELECT file FROM youtube_upgrade_files '
+                    'WHERE content_key = ?',
+                    (old,),
+                )
+            ]
+        for file in files:
+            target = path or file
+            self.rename(file, target)
+            with self.db.connect() as conn:
+                conn.execute(
+                    'UPDATE youtube_upgrade_files SET content_key = ? '
+                    'WHERE file = ? AND content_key = ?',
+                    (new, target, old),
+                )
+        return len(files)
 
     # --- run state ----------------------------------------------------
 

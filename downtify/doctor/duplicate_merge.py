@@ -183,6 +183,7 @@ class MergeStores:
     playlist_hidden: Any = None
     file_providers: Any = None
     playlist_catalog: Any = None
+    youtube_upgrade: Any = None
 
 
 @dataclass
@@ -358,6 +359,16 @@ def finish_merge(
             and old_key != receipt['new_key']
         ):
             stores.file_providers.drop(old_key)
+        # What "Upgrade YouTube downloads" made of the extra moves to the
+        # keeper (best effort: it never fails the merge).
+        if stores.youtube_upgrade is not None:
+            try:
+                stores.youtube_upgrade.rename(receipt['old_file'], plan.keep)
+            except Exception:
+                logger.opt(exception=True).warning(
+                    'Doctor: YouTube upgrade outcome of {} not moved',
+                    receipt['old_file'],
+                )
 
 
 def leftover_references(plan: MergePlan, stores: MergeStores) -> list[str]:

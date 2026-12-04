@@ -17,6 +17,7 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
+from downtify.services import ownership
 from downtify.services import state as app_state
 from downtify.upgrade import youtube_upgrade as yu
 from downtify.upgrade.youtube_store import YoutubeUpgradeStore
@@ -351,6 +352,36 @@ def test_a_store_error_never_breaks_saving_settings(monkeypatch):
 
     _saving_settings(monkeypatch, Broken(), _SLSKD_ON)
     assert app_state.state.settings['slskd']['enabled'] is True
+
+
+def test_a_rewritten_file_keeps_its_youtube_upgrade_outcome(
+    monkeypatch, store
+):
+    for name in (
+        'track_owners',
+        'library_visibility',
+        'playlist_hidden',
+        'file_providers',
+    ):
+        monkeypatch.setattr(app_state.state, name, None)
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', store)
+    store.upsert_found([
+        {'file': 'a.mp3', 'content_key': 'old', 'source': 'youtube'}
+    ])
+    store.finish('a.mp3', 'failed', 'no_results')
+
+    ownership.rekey_file_owners('old', 'new', 'a.flac')
+
+    assert store.get('a.mp3') is None
+    assert store.get('a.flac')['content_key'] == 'new'
+
+    class Broken:
+        @staticmethod
+        def rekey(*args):
+            raise RuntimeError('database is locked')
+
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', Broken())
+    ownership.rekey_file_owners('new', 'newer', 'a.flac')  # never raises
 
 
 def test_restart_resumes_and_skips_finished_files(setup):
