@@ -307,6 +307,8 @@ def _saving_settings(monkeypatch, store, payload):
     monkeypatch.setattr(app_state.state, 'youtube_upgrade', store)
     monkeypatch.setattr(app_state.state, 'settings_path', None)
     monkeypatch.setitem(app_state.state.settings, 'slskd', {'enabled': False})
+    # Other tests may leave the shared settings without a format.
+    monkeypatch.setitem(app_state.state.settings, 'format', 'mp3')
 
     class Body:
         def __init__(self, payload):
