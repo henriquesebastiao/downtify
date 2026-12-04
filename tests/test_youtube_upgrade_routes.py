@@ -9,6 +9,7 @@ slskd and the upgrade itself are faked; the store is a real SQLite file.
 from __future__ import annotations
 
 import asyncio
+import time
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -50,8 +51,10 @@ class FakeUpgrade:
         self.users: list[int] = []
         self.active = 0
         self.most = 0
+        self.started = asyncio.Event()
 
     async def __call__(self, row, *, entry, settings, user_id, resolve):
+        self.started.set()
         self.active += 1
         self.most = max(self.most, self.active)
         try:
@@ -201,9 +204,13 @@ def test_an_unexpected_error_fails_the_file_and_goes_on(setup):
 
 
 def test_stop_ends_the_run_after_the_current_file(setup):
+    # A slow library read (as on a slow CI runner) must not let Stop land
+    # before the first file starts.
+    setup.runner._entries = lambda: time.sleep(0.05) or setup.library
+
     async def go():
         setup.runner.start(ADMIN)
-        await asyncio.sleep(0.005)  # a.mp3 is being upgraded
+        await setup.upgrade.started.wait()  # a.mp3 is being upgraded
         await routes.youtube_upgrade_stop(_REQUEST)
         await _finish(setup.runner)
 
@@ -313,6 +320,25 @@ def _saving_settings(monkeypatch, store, payload):
 def test_saving_slskd_settings_marks_retry(monkeypatch, store):
     store.upsert_found([{'file': 'a.mp3', 'source': 'youtube'}])
     store.finish('a.mp3', 'failed', 'no_results')
+    _saving_settings(monkeypatch, store, _SLSKD_ON)
+    assert store.get('a.mp3')['retry'] == 1
+
+
+def test_saving_unchanged_settings_marks_no_retry(monkeypatch, store):
+    store.upsert_found([{'file': 'a.mp3', 'source': 'youtube'}])
+    store.finish('a.mp3', 'failed', 'no_results')
+    settings = app_state.state.settings
+    monkeypatch.setitem(settings, 'avoid_formats', ['ogg'])
+    monkeypatch.setitem(settings, 'max_parallel_downloads', 2)
+    # The Settings page posts the whole object on every save.
+    payload = {
+        'slskd': {'enabled': False},
+        'avoid_formats': ['ogg'],
+        'max_parallel_downloads': 2,
+    }
+    _saving_settings(monkeypatch, store, payload)
+    assert store.get('a.mp3')['retry'] == 0
+
     _saving_settings(monkeypatch, store, _SLSKD_ON)
     assert store.get('a.mp3')['retry'] == 1
 
