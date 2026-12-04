@@ -1093,3 +1093,127 @@ def test_an_overwritten_review_drops_its_staged_copy(tmp_path):
     )
     store.finish('Halo.mp3', 'failed', 'no_results')
     assert library_copy.is_file()
+
+
+# ── slskd's copy, never the library's (ruling 10) ───────────────────────
+
+
+def test_the_youtube_upgrade_never_takes_the_old_or_an_older_file(
+    tmp_path, monkeypatch
+):
+    import os  # noqa: PLC0415
+    import time  # noqa: PLC0415
+
+    old = tmp_path / 'lib' / 'Halo.mp3'
+    old.parent.mkdir()
+    old.write_bytes(b'old')
+    other = tmp_path / 'lib' / 'Beyonce - Halo.mp3'
+    other.write_bytes(b'older')
+    an_hour_ago = time.time() - 3600
+    os.utime(other, (an_hour_ago, an_hour_ago))
+    new = _slskd_copy(tmp_path)
+    skips = []
+
+    def fetch(song, settings, row, *, client=None, skip=None, **kw):
+        skips.append(skip)
+        return new
+
+    monkeypatch.setattr(lb, 'fetch_candidate', fetch)
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda o, n, *, old_kbps=None: (new, {})
+    )
+
+    _upgrade(tmp_path, FakeClient([_peer_file()]), old=old)
+    review = {'candidate': _peer_file(username='peer'), 'song': SONG}
+    store = _review_store(tmp_path, review)
+    _accept(
+        tmp_path,
+        store,
+        client=FakeClient(),
+        resolve=lambda file: old,
+        analyse=_verdict('low'),
+    )
+
+    assert len(skips) == 2  # the upgrade, and Accept's download
+    new = _slskd_copy(tmp_path)  # slskd's copy, written after the start
+    for skip in skips:
+        assert skip(old) is True
+        assert skip(other) is True
+        assert skip(new) is False
+
+
+def test_fetch_candidate_passes_skip_to_the_disk_search(tmp_path, monkeypatch):
+    seen = {}
+
+    def wait(*args, skip=None, **kw):
+        seen['wait'] = skip
+
+    def resolve(*args, skip=None, **kw):
+        seen['resolve'] = skip
+
+    monkeypatch.setattr(slskd, '_wait_for_slskd_file', wait)
+    monkeypatch.setattr(slskd, '_resolve_downloaded_file', resolve)
+    monkeypatch.setattr(slskd, '_search_roots', lambda s, c: [])
+
+    def skip(path):
+        return True
+
+    with pytest.raises(lb.UpgradeError):
+        lb.fetch_candidate(
+            SONG,
+            _settings(tmp_path),
+            _peer_file(username='peer'),
+            client=FakeClient(),
+            skip=skip,
+        )
+    assert seen == {'wait': skip, 'resolve': skip}
+
+
+# ── A search nobody answered is no_results (ruling 11) ──────────────────
+
+
+class _UnfinishedSearch(FakeClient):
+    def __init__(self, empty):
+        super().__init__([])
+        self.empty = empty
+
+    def wait_search_complete(self, *args, **kwargs):
+        self.last_search_empty = self.empty
+        return False
+
+
+def test_a_search_slskd_finished_empty_is_no_results(tmp_path):
+    settings = _settings(tmp_path)
+    why = {}
+    found = lb.search_candidates(
+        SONG, settings, 128, client=_UnfinishedSearch(True), why=why
+    )
+    assert (found, why['reason']) == ([], 'no_results')
+
+    why = {}
+    found = lb.search_candidates(
+        SONG, settings, 128, client=_UnfinishedSearch(False), why=why
+    )
+    assert (found, why['reason'], why['detail']) == (
+        [],
+        'search_failed',
+        'timed out',
+    )
+
+
+def test_wait_search_complete_tells_empty_from_timed_out(monkeypatch):
+    client = slskd.SlskdClient({
+        'base_url': 'http://slskd',
+        'api_key': 'k',
+        'search_retries': 1,
+    })
+    answers = iter([
+        {'isComplete': True, 'fileCount': 0, 'lockedFileCount': 0},
+        {'isComplete': False},
+    ])
+    monkeypatch.setattr(client, '_request', lambda *a, **k: next(answers))
+
+    assert client.wait_search_complete('s1', 'Halo') is False
+    assert client.last_search_empty is True
+    assert client.wait_search_complete('s2', 'Halo') is False
+    assert client.last_search_empty is False

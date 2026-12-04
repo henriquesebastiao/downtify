@@ -384,6 +384,9 @@ class SlskdClient:
             settings.get('search_poll_seconds') or 15
         )
         self.download_attempts = int(settings.get('download_attempts') or 5)
+        #: Set by :meth:`wait_search_complete`: the last search finished
+        #: with no free files (rather than timing out).
+        self.last_search_empty = False
         self.session = httpx.Client(follow_redirects=True)
         if self.api_key:
             self.session.headers.update({'X-API-Key': self.api_key})
@@ -476,6 +479,11 @@ class SlskdClient:
         deadline: Optional[float] = None,
         cancel_check: Optional[Callable[[], None]] = None,
     ) -> bool:
+        """Whether the search finished with free files. False also on a
+        timeout or error; :attr:`last_search_empty` then tells the two
+        apart (True: slskd finished and nobody had a free copy)."""
+
+        self.last_search_empty = False
         max_attempts = max(1, self.search_retries)
         for attempt in range(max_attempts):
             if cancel_check:
@@ -510,6 +518,7 @@ class SlskdClient:
                     file_count,
                     locked,
                 )
+                self.last_search_empty = True
                 return False
             if attempt + 1 < self.search_retries:
                 time.sleep(max(1, self.search_poll_seconds))
@@ -1722,7 +1731,11 @@ def _find_on_disk(
     username: str = '',
     min_size: int = 1,
     deep_scan: bool = True,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
+    """*skip*: a file it says yes to is never a match (it is not the
+    transfer, e.g. a library file; the caller keeps waiting)."""
+
     basename, parent = _parse_soulseek_path(soulseek_filename)
     if not basename:
         return None
@@ -1739,7 +1752,11 @@ def _find_on_disk(
             continue
         for rel in relative_candidates:
             candidate = root / rel
-            if candidate.is_file() and candidate.stat().st_size >= min_size:
+            if (
+                candidate.is_file()
+                and candidate.stat().st_size >= min_size
+                and not (skip and skip(candidate))
+            ):
                 return candidate
 
     if not deep_scan:
@@ -1763,6 +1780,8 @@ def _find_on_disk(
                 continue
             if size < min_size:
                 continue
+            if skip and skip(candidate):
+                continue
             if mtime >= best_mtime:
                 best = candidate
                 best_mtime = mtime
@@ -1778,6 +1797,7 @@ def _find_on_disk_for_song(
     expected_size: int = 0,
     extensions: Optional[frozenset[str]] = None,
     deep_scan: bool = True,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
     min_size = max(1, int(expected_size * 0.95) if expected_size else 1)
     found = _find_on_disk(
@@ -1786,6 +1806,7 @@ def _find_on_disk_for_song(
         username=username,
         min_size=min_size,
         deep_scan=deep_scan,
+        skip=skip,
     )
     if found is not None:
         return found
@@ -1832,6 +1853,8 @@ def _find_on_disk_for_song(
                     continue
                 if size < min_size or (max_size and size > max_size):
                     continue
+                if skip and skip(candidate):
+                    continue
                 if mtime >= best_mtime:
                     best = candidate
                     best_mtime = mtime
@@ -1845,6 +1868,7 @@ def _resolve_downloaded_file(
     *,
     username: str,
     expected_size: int = 0,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
     return _find_on_disk_for_song(
         roots,
@@ -1852,6 +1876,7 @@ def _resolve_downloaded_file(
         soulseek_filename,
         username=username,
         expected_size=expected_size,
+        skip=skip,
     )
 
 
@@ -1873,8 +1898,10 @@ def _wait_for_slskd_file(
     progress_cb: Optional[ProgressCallback] = None,
     deadline: Optional[float] = None,
     cancel_check: Optional[Callable[[], None]] = None,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
-    """Wait for slskd to finish, then return the file path on disk (if found)."""
+    """Wait for slskd to finish, then return the file path on disk (if found).
+    A file *skip* says yes to is never taken for the transfer."""
     poll = _PollSchedule(settings)
     queued_timeout = _int_setting(
         settings,
@@ -1909,6 +1936,7 @@ def _wait_for_slskd_file(
             username=username,
             expected_size=expected_size,
             deep_scan=poll.should_scan(attempt, transfer),
+            skip=skip,
         )
         on_disk_bytes = 0
         if found is not None:
@@ -1975,6 +2003,7 @@ def _wait_for_slskd_file(
         filename,
         username=username,
         expected_size=expected_size,
+        skip=skip,
     )
 
 

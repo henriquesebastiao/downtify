@@ -38,6 +38,7 @@ import asyncio
 import contextlib
 import json
 import shutil
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -453,6 +454,7 @@ async def upgrade_one(
             settings,
             candidate,
             client=client,
+            skip=_not_the_transfer(old),
         )
     except UpgradeError as exc:
         return _from_error(exc)
@@ -487,6 +489,34 @@ def _record(store: YoutubeUpgradeStore, file: str, outcome: Outcome) -> None:
         return
     if outcome.new_file and store.get(outcome.new_file) is not None:
         store.finish(outcome.new_file, *fields)
+
+
+#: A file older than the fetch's start by more than this can't be the
+#: transfer (seconds; file systems round times).
+FETCH_MTIME_SLACK = 2.0
+
+
+def _not_the_transfer(old: Path) -> Callable[[Path], bool]:
+    """For :func:`low_bitrate.fetch_candidate`'s *skip*: slskd's search
+    roots can include the library, where the old YouTube file (same title,
+    about the same size) would otherwise be taken for slskd's copy. Skips
+    *old* itself and any file older than the moment the fetch started."""
+
+    started = time.time() - FETCH_MTIME_SLACK
+    try:
+        old_resolved = old.resolve()
+    except OSError:
+        old_resolved = old
+
+    def skip(path: Path) -> bool:
+        try:
+            if path.resolve() == old_resolved:
+                return True
+            return path.stat().st_mtime < started
+        except OSError:
+            return True
+
+    return skip
 
 
 def _in_review(file: str, store: YoutubeUpgradeStore) -> dict[str, Any]:
@@ -542,6 +572,7 @@ async def accept_review(
                 settings,
                 dict(review.get('candidate') or {}),
                 client=client,
+                skip=_not_the_transfer(old),
             )
         except UpgradeError as exc:
             outcome = _from_error(exc)

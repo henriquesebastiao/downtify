@@ -415,7 +415,11 @@ def search_candidates(
                     deadline=deadline,
                     cancel_check=cancel_check,
                 ):
-                    _note_miss(why, 'search_failed', 'timed out')
+                    if getattr(client, 'last_search_empty', False) is True:
+                        # slskd finished: nobody had a free copy.
+                        _note_miss(why, 'no_results', 'nobody had it')
+                    else:
+                        _note_miss(why, 'search_failed', 'timed out')
                     continue
                 responses = _responses_with_slots(
                     client.search_responses(search_id)
@@ -466,9 +470,12 @@ def fetch_candidate(
     client: Any = None,
     progress_cb: Optional[ProgressCallback] = None,
     cancel_check: Optional[Callable[[], None]] = None,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Path:
     """Download the one file *row* names (the candidate the admin chose)
-    and return where slskd put it. Raises :class:`UpgradeError`."""
+    and return where slskd put it. A file *skip* says yes to is never
+    taken for it (slskd's search roots can include the library).
+    Raises :class:`UpgradeError`."""
 
     client = client or slskd.SlskdClient(settings)
     if not client.configured() or not client.can_connect():
@@ -496,6 +503,7 @@ def fetch_candidate(
             progress_cb=progress_cb,
             cancel_check=cancel_check,
             deadline=slskd._slskd_deadline(settings),
+            skip=skip,
         )
         if found is None:
             found = slskd._resolve_downloaded_file(
@@ -504,6 +512,7 @@ def fetch_candidate(
                 filename,
                 username=username,
                 expected_size=expected,
+                skip=skip,
             )
     if found is None:
         raise UpgradeError('transfer_failed')
