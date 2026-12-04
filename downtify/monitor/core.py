@@ -9,6 +9,7 @@ import os
 import re
 import sqlite3
 import threading
+import weakref
 from collections.abc import AsyncIterator, Awaitable, Iterable, Iterator
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass
@@ -94,8 +95,15 @@ class CheckBudget:
     """The time one scheduled check may spend starting downloads."""
 
     def __init__(self, seconds: float) -> None:
+        self.seconds = seconds
         self.deadline = monotonic() + seconds
         self.ran_out = False
+
+    def start(self) -> None:
+        """Start the clock now: time spent waiting for a turn (see
+        :data:`CHECKS_AT_ONCE`) isn't the check's."""
+
+        self.deadline = monotonic() + self.seconds
 
     def spent(self) -> bool:
         if not self.ran_out and monotonic() >= self.deadline:
@@ -2164,7 +2172,8 @@ async def _download_slot(
     """Hold one "Parallel downloads" slot for a watch's download.
 
     While every slot is taken the song shows in the queue as waiting
-    (``queued``), as a pasted link would.
+    (``queued``), as a pasted link would; once it has one it shows as
+    downloading.
     """
 
     sem = _download_slots()
@@ -2180,6 +2189,15 @@ async def _download_slot(
             'playlist_name': label,
         })
     async with sem:
+        # It has a slot: In progress, not waiting, from now on - the
+        # lookups before its first progress report take a slot too.
+        await broadcast({
+            'song': song,
+            'progress': 0,
+            'message': '',
+            'status': 'downloading',
+            'playlist_name': label,
+        })
         yield
 
 
@@ -3426,6 +3444,32 @@ def check_running(watch_id: int) -> bool:
     return watch_id in _checks_running
 
 
+#: Watch checks that run at the same time; the others wait their turn.
+#: "Try all again" on the Queue's Still missing list (or "Check now" on
+#: many watches) started every watch's check at once: hundreds of
+#: listings fought the songs already downloading for Spotify's and
+#: Deezer's request limits, so the "Parallel downloads" slots sat in
+#: lookups while the queue filled with waiting songs and nothing
+#: finished. Two keep every slot busy (one watch lists while the other
+#: downloads) and leave the request limits to the downloads.
+CHECKS_AT_ONCE = 2
+
+_check_turns: weakref.WeakKeyDictionary[
+    asyncio.AbstractEventLoop, asyncio.Semaphore
+] = weakref.WeakKeyDictionary()
+
+
+def _check_turn() -> asyncio.Semaphore:
+    """This event loop's share of :data:`CHECKS_AT_ONCE`."""
+
+    loop = asyncio.get_running_loop()
+    turns = _check_turns.get(loop)
+    if turns is None:
+        turns = asyncio.Semaphore(CHECKS_AT_ONCE)
+        _check_turns[loop] = turns
+    return turns
+
+
 async def check_podcast_watch(
     playlist: MonitoredPlaylist,
     db: PlaylistMonitorDB,
@@ -3660,39 +3704,46 @@ async def _check_watch_online(
         return 0
     _checks_running.add(playlist.id)
     try:
-        if playlist.kind != KIND_PODCAST:
-            broadcast = with_watch(
-                broadcast, queue_watch(playlist, downloader)
-            )
-        if playlist.kind == KIND_PODCAST:
-            if podcasts is None:
-                logger.warning(
-                    'Podcast watch "{}" but podcast store not ready',
-                    playlist.name,
+        # Lined up behind the checks already running (see
+        # CHECKS_AT_ONCE); still "being checked" while it waits, so
+        # asking again does not line it up twice.
+        async with _check_turn():
+            budget = _check_budget.get()
+            if budget is not None:
+                budget.start()
+            if playlist.kind != KIND_PODCAST:
+                broadcast = with_watch(
+                    broadcast, queue_watch(playlist, downloader)
                 )
-                return 0
-            return await check_podcast_watch(
-                playlist,
-                db,
-                podcasts,
-                Path(downloader.download_dir),
-                broadcast,
-                loop,
+            if playlist.kind == KIND_PODCAST:
+                if podcasts is None:
+                    logger.warning(
+                        'Podcast watch "{}" but podcast store not ready',
+                        playlist.name,
+                    )
+                    return 0
+                return await check_podcast_watch(
+                    playlist,
+                    db,
+                    podcasts,
+                    Path(downloader.download_dir),
+                    broadcast,
+                    loop,
+                )
+            if playlist.kind == KIND_ARTIST:
+                return await check_artist(
+                    playlist,
+                    db,
+                    downloader,
+                    broadcast,
+                    loop,
+                    settings,
+                    library,
+                    fill_missing=fill_missing,
+                )
+            return await check_playlist(
+                playlist, db, downloader, broadcast, loop, settings, library
             )
-        if playlist.kind == KIND_ARTIST:
-            return await check_artist(
-                playlist,
-                db,
-                downloader,
-                broadcast,
-                loop,
-                settings,
-                library,
-                fill_missing=fill_missing,
-            )
-        return await check_playlist(
-            playlist, db, downloader, broadcast, loop, settings, library
-        )
     finally:
         _checks_running.discard(playlist.id)
 
