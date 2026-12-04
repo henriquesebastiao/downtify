@@ -45,7 +45,6 @@ from typing import Any, Awaitable, Callable, NamedTuple, Optional
 
 from loguru import logger
 
-from downtify.core import paths
 from downtify.downloads.file_providers import guess_provider
 from downtify.library.catalog import entry_content_key
 from downtify.sources import slskd
@@ -55,7 +54,12 @@ from downtify.upgrade.low_bitrate import (
     LOSSLESS_EXTENSIONS,
     UpgradeError,
 )
-from downtify.upgrade.youtube_store import YoutubeUpgradeStore
+from downtify.upgrade.youtube_store import (
+    YoutubeUpgradeStore,
+    drop_staged,
+    is_staged,
+    staging_dir,
+)
 
 #: Providers whose files are YouTube audio.
 YOUTUBE_SOURCES = ('youtube-music', 'youtube')
@@ -267,25 +271,6 @@ def _choose(
     return picked[0], False
 
 
-def staging_dir() -> Path:
-    """Where a copy kept for review waits: outside every library folder,
-    so it never shows up as a duplicate song while a person decides."""
-
-    return paths.DATABASE_DIR / 'youtube-upgrade' / 'staging'
-
-
-def _is_staged(path: Path) -> bool:
-    try:
-        root = staging_dir().resolve()
-        return (
-            not path.is_symlink()
-            and path.resolve().is_relative_to(root)
-            and path.resolve() != root
-        )
-    except OSError:
-        return False
-
-
 def _stage(downloaded: Path) -> Path:
     """Move slskd's copy out of slskd's folder (part of the library) into
     :func:`staging_dir`, under a unique name. Raises :class:`OSError`."""
@@ -297,25 +282,9 @@ def _stage(downloaded: Path) -> Path:
     return staged
 
 
-def _drop_staged(path: Path) -> bool:
-    """Delete a copy kept for review, only when it is in the staging
-    folder (never a library file). Whether it was deleted."""
-
-    if not _is_staged(path):
-        return False
-    try:
-        path.unlink()
-    except FileNotFoundError:
-        return False
-    except OSError:
-        logger.warning('YouTube upgrade: kept copy {} not deleted', path.name)
-        return False
-    return True
-
-
 def _discard_now(downloaded: Path, settings: dict[str, Any]) -> None:
-    if _is_staged(downloaded):
-        _drop_staged(downloaded)
+    if is_staged(downloaded):
+        drop_staged(downloaded)
     else:
         low_bitrate.discard_transfer(downloaded, settings)
 
@@ -502,6 +471,24 @@ async def upgrade_one(
     )
 
 
+def _record(store: YoutubeUpgradeStore, file: str, outcome: Outcome) -> None:
+    """Store *file*'s outcome. If its row moved to the new copy meanwhile
+    (a merge or rename followed the file), the outcome goes there, so the
+    new copy is never left ``waiting``."""
+
+    fields = (
+        outcome.status,
+        outcome.reason,
+        outcome.detail,
+        outcome.new_file,
+        outcome.review,
+    )
+    if store.finish(file, *fields):
+        return
+    if outcome.new_file and store.get(outcome.new_file) is not None:
+        store.finish(outcome.new_file, *fields)
+
+
 def _in_review(file: str, store: YoutubeUpgradeStore) -> dict[str, Any]:
     row = store.get(file)
     if row is None or row['status'] != 'review' or not row.get('review'):
@@ -533,12 +520,12 @@ async def accept_review(
         row.get('real_kbps') or review.get('real_kbps') or YOUTUBE_REAL_KBPS
     )
     kept = Path(str(review.get('downloaded_path') or ''))
-    staged = bool(review.get('downloaded_path')) and _is_staged(kept)
+    staged = bool(review.get('downloaded_path')) and is_staged(kept)
     old = await asyncio.to_thread(resolve or _default_resolve, file)
     outcome: Optional[Outcome] = None
     if old is None:
         if staged:
-            await asyncio.to_thread(_drop_staged, kept)
+            await asyncio.to_thread(drop_staged, kept)
         outcome = Outcome('missing', 'missing')
     elif staged and kept.is_file():
         downloaded = kept
@@ -573,16 +560,9 @@ async def accept_review(
         )
     if staged:
         # Placed from a copy, or thrown away: the staged file is done.
-        await asyncio.to_thread(_drop_staged, kept)
+        await asyncio.to_thread(drop_staged, kept)
     if outcome.status != 'stopped':
-        store.finish(
-            file,
-            outcome.status,
-            outcome.reason,
-            outcome.detail,
-            outcome.new_file,
-            outcome.review,
-        )
+        _record(store, file, outcome)
     return outcome
 
 
@@ -595,7 +575,7 @@ def reject_review(file: str, store: YoutubeUpgradeStore) -> None:
     row = _in_review(file, store)
     kept = str((row.get('review') or {}).get('downloaded_path') or '')
     if kept:
-        _drop_staged(Path(kept))
+        drop_staged(Path(kept))
     store.finish(file, 'failed', 'rejected')
 
 
@@ -845,14 +825,7 @@ class Runner:
                 finally:
                     self.current = None
         if outcome.status != 'stopped':
-            store.finish(
-                file,
-                outcome.status,
-                outcome.reason,
-                outcome.detail,
-                outcome.new_file,
-                outcome.review,
-            )
+            _record(store, file, outcome)
         if outcome.status == 'upgraded':
             logger.info('YouTube upgrade: {} upgraded', file)
             try:

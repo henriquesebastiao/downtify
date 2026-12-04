@@ -510,7 +510,9 @@ async def _publish(
             )
         await asyncio.to_thread(merge_library_listing_file, ctx, new_file)
         batch = await asyncio.to_thread(_trash_preview, file, user_id)
-        stores = doctor_routes._merge_stores(ctx)
+        # The old file's YouTube-upgrade outcome stays on its name: the
+        # upgrade records it there (moving it would queue the new copy).
+        stores = doctor_routes._merge_stores(ctx, youtube_upgrade=False)
         plan = await asyncio.to_thread(plan_merge, new_file, [file], ctx)
         await asyncio.to_thread(relink_duplicates, plan, stores)
     except (lb.UpgradeError, MergeError, HTTPException) as exc:

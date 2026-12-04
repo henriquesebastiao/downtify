@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -917,3 +918,178 @@ def test_rejecting_a_weak_match_needs_no_download(tmp_path):
 
     row = store.get('Halo.mp3')
     assert (row['status'], row['reason']) == ('failed', 'rejected')
+
+
+# ── The real publish path, end to end ───────────────────────────────────
+
+
+@pytest.fixture
+def real_publish(tmp_path, monkeypatch):
+    """The low-bitrate report's real publish (merge into the new copy,
+    real Doctor merge stores, real store); only the music trash, the
+    library listing and the announcements are faked."""
+
+    from downtify.library.catalog import LibraryContext  # noqa: PLC0415
+    from downtify.services import state as app_state  # noqa: PLC0415
+    from downtify.upgrade.deemix_store import (  # noqa: PLC0415
+        AudioReplacementStore,
+    )
+    from downtify.web.routes import doctor as doctor_routes  # noqa: PLC0415
+    from downtify.web.routes import low_bitrate as lb_routes  # noqa: PLC0415
+    from downtify.web.routes import playlists as playlists_routes  # noqa: PLC0415
+
+    lib = tmp_path / 'lib'
+    lib.mkdir()
+    db = tmp_path / 'library.db'
+    store = YoutubeUpgradeStore(db)
+    ctx = LibraryContext(download_dir=lib)
+    fake = SimpleNamespace(
+        downloader=SimpleNamespace(slskd_settings=_settings(tmp_path)),
+        audio_replacements=AudioReplacementStore(db),
+        youtube_upgrade=store,
+        monitor_db=None,
+        library_visibility=None,
+        playlist_hidden=None,
+        file_providers=FileProviders(db),
+        playlist_catalog=None,
+        metadata_cache=None,
+        library_trash=object(),
+    )
+    monkeypatch.setattr(app_state, 'state', fake)
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
+    monkeypatch.setattr(
+        lb_routes, 'merge_library_listing_file', lambda *a: None
+    )
+    monkeypatch.setattr(lb_routes, '_trash_preview', lambda f, u: 'batch')
+
+    async def remove(plan, ctx_, user_id, batch):
+        for _name, path in plan.extras:
+            path.unlink()
+        return [name for name, _path in plan.extras], []
+
+    async def nothing(*_a, **_k):
+        return None
+
+    monkeypatch.setattr(doctor_routes, '_remove_copies', remove)
+    monkeypatch.setattr(doctor_routes, '_publish_library', lambda c: None)
+    monkeypatch.setattr(
+        playlists_routes, 'announce_playlists_changed', nothing
+    )
+    monkeypatch.setattr(
+        lb_routes.playlist_sync,
+        'schedule_playlist_refresh_after_delete',
+        nothing,
+    )
+    return SimpleNamespace(lib=lib, store=store)
+
+
+def _assert_upgraded_and_nothing_waiting(store, new_file):
+    row = store.get('Halo.mp3')
+    assert (row['status'], row['new_file']) == ('upgraded', new_file)
+    assert store.get(new_file) is None  # the new copy is never queued
+    assert store.counts() == {'upgraded': 1}
+    assert store.next_waiting() is None
+
+
+@needs_ffmpeg
+def test_an_upgrade_through_the_real_publish_is_stored_upgraded(
+    tmp_path, monkeypatch, real_publish
+):
+    old = _make(real_publish.lib / 'Halo.mp3', 320)
+    downloaded = _make(tmp_path / 'slskd' / 'Beyonce - Halo.mp3', 320)
+    monkeypatch.setattr(
+        lb, 'fetch_candidate', Recorder(result=downloaded).fetch
+    )
+    store = real_publish.store
+    entry = {**_entry_for(), 'size': old.stat().st_size}
+    runner = yu.Runner(
+        store=lambda: store,
+        entries=lambda: {'Halo.mp3': entry},
+        providers=lambda entries: {'Halo.mp3': 'youtube-music'},
+        settings=lambda: _settings(tmp_path),
+        resolve=lambda file: real_publish.lib / file,
+        upgrade=lambda row, **kw: yu.upgrade_one(
+            row, client=FakeClient([_peer_file()]), **kw
+        ),
+        can_analyse=lambda: False,
+        announce=lambda: None,
+        spawn=lambda coro, name: asyncio.get_running_loop().create_task(coro),
+        pause=0,
+    )
+
+    async def go():
+        runner.start(7)
+        await runner.task
+
+    asyncio.run(go())
+
+    assert not old.exists()
+    assert (real_publish.lib / 'Halo (HQ).mp3').is_file()
+    _assert_upgraded_and_nothing_waiting(store, 'Halo (HQ).mp3')
+
+
+@needs_ffmpeg
+def test_an_accept_through_the_real_publish_is_stored_upgraded(
+    tmp_path, real_publish
+):
+    old = _make(real_publish.lib / 'Halo.mp3', 320)
+    staged = _make(yu.staging_dir() / 'abc-Halo.mp3', 320)
+    store = real_publish.store
+    store.upsert_found([_yt_row()])
+    review = {
+        'candidate': _peer_file(username='peer'),
+        'song': SONG,
+        'downloaded_path': str(staged),
+    }
+    store.finish('Halo.mp3', 'review', 'unsure', review=review)
+
+    outcome = asyncio.run(
+        yu.accept_review(
+            'Halo.mp3',
+            store,
+            7,
+            settings=_settings(tmp_path),
+            resolve=lambda file: real_publish.lib / file,
+            analyse=_verdict('unsure'),
+        )
+    )
+
+    assert outcome.status == 'upgraded'
+    assert not old.exists()
+    assert not staged.exists()
+    _assert_upgraded_and_nothing_waiting(store, 'Halo (HQ).mp3')
+
+
+def test_an_outcome_follows_a_row_moved_to_the_new_copy(tmp_path):
+    store = YoutubeUpgradeStore(tmp_path / 'lib.db')
+    store.upsert_found([_yt_row()])
+    store.rename('Halo.mp3', 'Halo (HQ).mp3')  # e.g. a merge moved it
+
+    yu._record(
+        store, 'Halo.mp3', yu.Outcome('upgraded', new_file='Halo (HQ).mp3')
+    )
+
+    assert store.get('Halo (HQ).mp3')['status'] == 'upgraded'
+    assert store.next_waiting() is None
+
+
+def test_an_overwritten_review_drops_its_staged_copy(tmp_path):
+    staged = _staged_copy()
+    library_copy = _slskd_copy(tmp_path)
+    store = YoutubeUpgradeStore(tmp_path / 'lib.db')
+    store.upsert_found([_yt_row()])
+    store.finish(
+        'Halo.mp3', 'review', 'unsure', review={'downloaded_path': str(staged)}
+    )
+    store.finish('Halo.mp3', 'failed', 'no_results')
+    assert not staged.exists()
+
+    # Only ever from the staging folder.
+    store.finish(
+        'Halo.mp3',
+        'review',
+        'unsure',
+        review={'downloaded_path': str(library_copy)},
+    )
+    store.finish('Halo.mp3', 'failed', 'no_results')
+    assert library_copy.is_file()

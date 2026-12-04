@@ -20,6 +20,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from loguru import logger
+
+from downtify.core import paths
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Database, as_database
 
@@ -45,6 +48,61 @@ def _row(raw: Any) -> dict[str, Any]:
     except ValueError:
         row['review'] = None
     return row
+
+
+def staging_dir() -> Path:
+    """Where a copy kept for review waits: outside every library folder,
+    so it never shows up as a duplicate song while a person decides."""
+
+    return paths.DATABASE_DIR / 'youtube-upgrade' / 'staging'
+
+
+def is_staged(path: Path) -> bool:
+    try:
+        root = staging_dir().resolve()
+        return (
+            not path.is_symlink()
+            and path.resolve().is_relative_to(root)
+            and path.resolve() != root
+        )
+    except OSError:
+        return False
+
+
+def drop_staged(path: Path) -> bool:
+    """Delete a copy kept for review, only when it is in the staging
+    folder (never a library file). Whether it was deleted."""
+
+    if not is_staged(path):
+        return False
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        logger.warning('YouTube upgrade: kept copy {} not deleted', path.name)
+        return False
+    return True
+
+
+def _kept_path(review: Any) -> str:
+    if isinstance(review, str):
+        try:
+            review = json.loads(review)
+        except ValueError:
+            return ''
+    if not isinstance(review, dict):
+        return ''
+    return str(review.get('downloaded_path') or '')
+
+
+def _drop_replaced_copy(old_review: Any, new_review: Any = None) -> None:
+    """A review row is overwritten or dropped: the copy it kept goes
+    (only from the staging folder), unless the new review keeps it."""
+
+    kept = _kept_path(old_review)
+    if kept and kept != _kept_path(new_review):
+        drop_staged(Path(kept))
 
 
 def _better(one: Any, other: Any) -> bool:
@@ -115,7 +173,8 @@ class YoutubeUpgradeStore:
                 source = str(item.get('source') or 'youtube')
                 kbps = item.get('real_kbps')
                 known = conn.execute(
-                    'SELECT status FROM youtube_upgrade_files WHERE file = ?',
+                    'SELECT status, review FROM youtube_upgrade_files '
+                    'WHERE file = ?',
                     (file,),
                 ).fetchone()
                 if known is None:
@@ -135,6 +194,7 @@ class YoutubeUpgradeStore:
                     )
                     added += 1
                 elif known['status'] == 'missing':
+                    _drop_replaced_copy(known['review'])
                     conn.execute(
                         'UPDATE youtube_upgrade_files SET content_key = ?, '
                         'source = ?, real_kbps = ?, status = ?, reason = ?, '
@@ -180,9 +240,19 @@ class YoutubeUpgradeStore:
         detail: str = '',
         new_file: str = '',
         review: Any = None,
-    ) -> None:
+    ) -> int:
+        """Record *file*'s outcome; how many rows were updated (0 when
+        the file isn't known). A copy the row kept for review that the
+        new outcome doesn't keep is deleted from the staging folder."""
+
         with self.db.connect() as conn:
-            conn.execute(
+            before = conn.execute(
+                'SELECT review FROM youtube_upgrade_files WHERE file = ?',
+                (file,),
+            ).fetchone()
+            if before is not None:
+                _drop_replaced_copy(before['review'], review)
+            return conn.execute(
                 'UPDATE youtube_upgrade_files SET status = ?, reason = ?, '
                 'detail = ?, new_file = ?, review = ?, tried_at = ?, '
                 'retry = 0 WHERE file = ?',
@@ -195,7 +265,7 @@ class YoutubeUpgradeStore:
                     _now(),
                     file,
                 ),
-            )
+            ).rowcount
 
     def counts(self) -> dict[str, int]:
         with self.db.connect() as conn:
@@ -299,24 +369,26 @@ class YoutubeUpgradeStore:
             return
         with self.db.connect() as conn:
             source = conn.execute(
-                'SELECT status, tried_at FROM youtube_upgrade_files '
+                'SELECT status, tried_at, review FROM youtube_upgrade_files '
                 'WHERE file = ?',
                 (old_file,),
             ).fetchone()
             if source is None:
                 return
             target = conn.execute(
-                'SELECT status, tried_at FROM youtube_upgrade_files '
+                'SELECT status, tried_at, review FROM youtube_upgrade_files '
                 'WHERE file = ?',
                 (new_file,),
             ).fetchone()
             if target is not None and not _better(source, target):
+                _drop_replaced_copy(source['review'], target['review'])
                 conn.execute(
                     'DELETE FROM youtube_upgrade_files WHERE file = ?',
                     (old_file,),
                 )
                 return
             if target is not None:
+                _drop_replaced_copy(target['review'], source['review'])
                 conn.execute(
                     'DELETE FROM youtube_upgrade_files WHERE file = ?',
                     (new_file,),
