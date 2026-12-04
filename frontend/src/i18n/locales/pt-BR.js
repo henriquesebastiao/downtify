@@ -2197,6 +2197,8 @@ export default {
     acoustidTest: 'Testar chave',
     acoustidRemoveKey: 'Remover chave',
     acoustidKeyWorks: 'O AcoustID aceitou a chave.',
+    acoustidKeyRefused:
+      'O AcoustID recusou a chave. Use a chave de API de um aplicativo (acoustid.org → Your applications), não a chave de API de usuário da página da sua conta.',
     acoustidSaveFailed: 'Não foi possível contatar o servidor',
     acoustidToolFpcalc: 'As impressões digitais são criadas com o fpcalc.',
     acoustidToolFfmpeg:

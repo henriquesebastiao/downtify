@@ -2170,6 +2170,8 @@ export default {
     acoustidTest: '키 테스트',
     acoustidRemoveKey: '키 삭제',
     acoustidKeyWorks: 'AcoustID가 키를 받아들였습니다.',
+    acoustidKeyRefused:
+      'AcoustID가 키를 거부했습니다. 계정 페이지의 사용자 API 키가 아니라 애플리케이션의 API 키(acoustid.org → Your applications)를 사용하세요.',
     acoustidSaveFailed: '서버에 연결할 수 없습니다',
     acoustidToolFpcalc: 'fpcalc로 지문을 만듭니다.',
     acoustidToolFfmpeg: 'FFmpeg의 Chromaprint로 지문을 만듭니다.',

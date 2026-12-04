@@ -2267,6 +2267,8 @@ export default {
     acoustidTest: 'Prova la chiave',
     acoustidRemoveKey: 'Rimuovi la chiave',
     acoustidKeyWorks: 'AcoustID ha accettato la chiave.',
+    acoustidKeyRefused:
+      'AcoustID ha rifiutato la chiave. Usa la chiave API di un’applicazione (acoustid.org → Your applications), non la chiave API utente della pagina del tuo account.',
     acoustidSaveFailed: 'Impossibile raggiungere il server',
     acoustidToolFpcalc: 'Le impronte audio vengono create con fpcalc.',
     acoustidToolFfmpeg:

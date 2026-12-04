@@ -2174,6 +2174,8 @@ export default {
     acoustidTest: 'Тествай ключа',
     acoustidRemoveKey: 'Премахни ключа',
     acoustidKeyWorks: 'AcoustID прие ключа.',
+    acoustidKeyRefused:
+      'AcoustID отказа ключа. Използвайте API ключа на приложение (acoustid.org → Your applications), а не потребителския API ключ от страницата на профила си.',
     acoustidSaveFailed: 'Няма връзка със сървъра',
     acoustidToolFpcalc: 'Отпечатъците се правят с fpcalc.',
     acoustidToolFfmpeg: 'Отпечатъците се правят с Chromaprint на FFmpeg.',

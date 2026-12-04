@@ -2195,6 +2195,8 @@ export default {
     acoustidTest: 'Test key',
     acoustidRemoveKey: 'Remove key',
     acoustidKeyWorks: 'AcoustID accepted the key.',
+    acoustidKeyRefused:
+      'AcoustID refused the key. Use an application’s API key (acoustid.org → Your applications), not the user API key shown on your account page.',
     acoustidSaveFailed: 'Could not reach the server',
     acoustidToolFpcalc: 'Fingerprints are made with fpcalc.',
     acoustidToolFfmpeg: 'Fingerprints are made with FFmpeg’s Chromaprint.',

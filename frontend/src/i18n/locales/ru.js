@@ -2516,6 +2516,8 @@ export default {
     acoustidTest: 'Проверить ключ',
     acoustidRemoveKey: 'Удалить ключ',
     acoustidKeyWorks: 'AcoustID принял ключ.',
+    acoustidKeyRefused:
+      'AcoustID отклонил ключ. Используйте API-ключ приложения (acoustid.org → Your applications), а не пользовательский API-ключ со страницы вашего аккаунта.',
     acoustidSaveFailed: 'Не удалось связаться с сервером',
     acoustidToolFpcalc: 'Отпечатки снимаются с помощью fpcalc.',
     acoustidToolFfmpeg: 'Отпечатки снимаются с помощью Chromaprint в FFmpeg.',
