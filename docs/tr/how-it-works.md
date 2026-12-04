@@ -50,7 +50,7 @@ Yapıştırılan bir Deezer parça/albüm/çalma listesi/sanatçı bağlantısı
 
 ### İndirme
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) sesi YouTube’dan indirir. Downtify onu, YouTube’un bot algılama zorluklarını aşmak için birkaç oynatıcı istemcisini sırayla (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) deneyecek şekilde yapılandırır. Gelişmiş anti-bot seçenekleri için [Ortam değişkenleri](getting-started/environment-variables.md) sayfasına bakın.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) sesi YouTube’dan indirir. Downtify onu, YouTube’un bot algılama zorluklarını aşmak için birkaç oynatıcı istemcisini sırayla (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) deneyecek şekilde yapılandırır. Gelişmiş anti-bot seçenekleri için [Ortam değişkenleri](getting-started/environment-variables.md) sayfasına bakın.
 
 ### Dönüştürme
 
