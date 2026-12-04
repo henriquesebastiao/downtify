@@ -35,7 +35,9 @@ publishing (merge into the new copy, old file to the music trash):
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, NamedTuple, Optional
 
@@ -538,3 +540,368 @@ def reject_review(
             settings if settings is not None else _default_settings(),
         )
     store.finish(file, 'failed', 'rejected')
+
+
+# ── The run ─────────────────────────────────────────────────────────────
+
+#: Seconds between two files (slskd and the peers get a breather).
+PAUSE_SECONDS = 5
+#: Untracked files analysed between two upgrades (about 5 s each).
+ANALYSE_BATCH = 20
+#: The nightly run starts at this local hour...
+NIGHTLY_HOUR = 3
+#: ...and upgrades at most this many files.
+NIGHTLY_BATCH = 200
+
+
+def _default_store() -> Optional[YoutubeUpgradeStore]:
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    return app_state.state.youtube_upgrade
+
+
+def _default_entries() -> dict[str, dict[str, Any]]:
+    from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
+
+    return routes._entries()
+
+
+def _default_providers(entries: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """``{file: provider}`` as the low-bitrate report knows it (the
+    recorded provider, else what the path gives away)."""
+
+    from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
+
+    rows = [{'file': file} for file in entries]
+    routes._sources(rows, entries)
+    return {row['file']: row['source'] for row in rows if row.get('source')}
+
+
+def _default_announce() -> None:
+    from downtify.services import library_events  # noqa: PLC0415
+
+    library_events.announce_library_changed()
+
+
+def _default_spawn(coro: Any, name: str) -> asyncio.Task[Any]:
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    return app_state.spawn_task(coro, name=name)
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class Runner:
+    """Upgrades the found files one after the other, in the background.
+
+    Each run first finds the files (recorded YouTube sources at once;
+    lossy files of unknown source are analysed :data:`ANALYSE_BATCH` at a
+    time between two upgrades, so the queue grows while it runs), then
+    takes :meth:`YoutubeUpgradeStore.next_waiting` until nothing is left,
+    :meth:`stop` is called, slskd can't be used (``stopped``: the file
+    stays waiting, :attr:`last_stop` says why) or *limit* files were
+    tried. One upgrade at a time (:attr:`slot`, also taken by a review
+    being accepted): the normal downloads keep their own slots.
+
+    The store's ``running`` flag is kept up to date, so a restart in the
+    middle of a run picks it back up (:func:`resume_after_restart`)."""
+
+    def __init__(
+        self,
+        *,
+        store: Callable[[], Optional[YoutubeUpgradeStore]] = _default_store,
+        entries: Callable[[], dict[str, dict[str, Any]]] = _default_entries,
+        providers: Callable[
+            [dict[str, dict[str, Any]]], dict[str, str]
+        ] = _default_providers,
+        settings: Callable[[], dict[str, Any]] = _default_settings,
+        resolve: Optional[Resolve] = None,
+        upgrade: Callable[..., Awaitable[Outcome]] = upgrade_one,
+        analyse: Callable[..., true_quality.Verdict] = true_quality.analyse,
+        can_analyse: Callable[[], bool] = true_quality.can_analyse,
+        announce: Callable[[], None] = _default_announce,
+        spawn: Callable[[Any, str], asyncio.Task[Any]] = _default_spawn,
+        pause: float = PAUSE_SECONDS,
+    ) -> None:
+        self._store = store
+        self._entries = entries
+        self._providers = providers
+        self._settings = settings
+        self._resolve = resolve or _default_resolve
+        self._upgrade = upgrade
+        self._analyse = analyse
+        self._can_analyse = can_analyse
+        self._announce = announce
+        self._spawn = spawn
+        self._pause = pause
+        self.slot = asyncio.Semaphore(1)
+        self.task: Optional[asyncio.Task[Any]] = None
+        self.current: Optional[str] = None
+        self.last_stop: Optional[dict[str, Any]] = None
+        self.analysing = {'done': 0, 'total': 0}
+        self.analysis_off = False
+        self._stopping = False
+        self._wake: Optional[asyncio.Event] = None
+
+    @property
+    def running(self) -> bool:
+        return self.task is not None and not self.task.done()
+
+    def start(self, user_id: int, *, limit: Optional[int] = None) -> bool:
+        """Start a run for *user_id* (whose music trash takes the old
+        files); ``False`` when one is already going. Needs the event
+        loop."""
+
+        store = self._store()
+        if store is None or self.running:
+            return False
+        store.set_state(running=1, user_id=user_id, started_at=_now_iso())
+        self._stopping = False
+        self.last_stop = None
+        self.task = self._spawn(
+            self._run(store, user_id, limit), 'youtube-upgrade'
+        )
+        return True
+
+    def stop(self) -> None:
+        """Stop after the file being worked on (it is not cut off)."""
+
+        self._stopping = True
+        if self._wake is not None:
+            self._wake.set()
+        store = self._store()
+        if store is not None:
+            store.set_state(running=0)
+
+    async def _run(
+        self, store: YoutubeUpgradeStore, user_id: int, limit: Optional[int]
+    ) -> None:
+        self._wake = asyncio.Event()
+        try:
+            await self._run_files(store, user_id, limit)
+        except asyncio.CancelledError:
+            # Shut down: ``running`` stays set, so a restart resumes.
+            raise
+        except Exception:
+            logger.exception('YouTube upgrade: the run failed')
+        store.set_state(running=0)
+        self.current = None
+
+    def _find(
+        self, store: YoutubeUpgradeStore
+    ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+        entries = self._entries()
+        providers = self._providers(entries)
+        added = store.upsert_found(find_by_source(entries, providers))
+        if added:
+            logger.info('YouTube upgrade: {} YouTube file(s) found', added)
+        untracked = untracked_lossy(entries, providers, store.analysed_keys())
+        return entries, untracked
+
+    async def _analyse_some(
+        self, store: YoutubeUpgradeStore, todo: list[dict[str, Any]]
+    ) -> None:
+        batch = todo[:ANALYSE_BATCH]
+        del todo[:ANALYSE_BATCH]
+        try:
+            await asyncio.to_thread(
+                analyse_untracked,
+                batch,
+                store,
+                resolve=self._resolve,
+                stop=lambda: self._stopping,
+                analyse=self._analyse,
+            )
+        except Exception:
+            logger.opt(exception=True).warning(
+                'YouTube upgrade: analysing files failed'
+            )
+        self.analysing['done'] += len(batch)
+
+    async def _run_files(
+        self, store: YoutubeUpgradeStore, user_id: int, limit: Optional[int]
+    ) -> None:
+        entries, untracked = await asyncio.to_thread(self._find, store)
+        self.analysis_off = bool(untracked) and not await asyncio.to_thread(
+            self._can_analyse
+        )
+        todo = [] if self.analysis_off else list(untracked)
+        self.analysing = {'done': 0, 'total': len(todo)}
+        tried = 0
+        while not self._stopping:
+            if todo:
+                await self._analyse_some(store, todo)
+                if self._stopping:
+                    break
+            if limit is not None and tried >= limit:
+                break
+            row = store.next_waiting()
+            if row is None:
+                if todo:
+                    continue
+                break
+            outcome = await self._one(store, row, entries, user_id)
+            tried += 1
+            if outcome.status == 'stopped':
+                self.last_stop = {
+                    'reason': outcome.reason,
+                    'detail': outcome.detail,
+                    'at': _now_iso(),
+                }
+                logger.info(
+                    'YouTube upgrade: stopped, slskd {}', outcome.reason
+                )
+                break
+            if self._pause:
+                with contextlib.suppress(asyncio.TimeoutError):
+                    await asyncio.wait_for(self._wake.wait(), self._pause)
+
+    async def _one(
+        self,
+        store: YoutubeUpgradeStore,
+        row: dict[str, Any],
+        entries: dict[str, dict[str, Any]],
+        user_id: int,
+    ) -> Outcome:
+        file = str(row['file'])
+        entry = entries.get(file)
+        if entry is None:
+            outcome = Outcome('missing', 'missing', 'not in the library')
+        else:
+            async with self.slot:
+                self.current = file
+                try:
+                    outcome = await self._upgrade(
+                        row,
+                        entry=entry,
+                        settings=self._settings(),
+                        user_id=user_id,
+                        resolve=self._resolve,
+                    )
+                except Exception as exc:
+                    logger.opt(exception=True).warning(
+                        'YouTube upgrade: {} failed', file
+                    )
+                    outcome = Outcome('failed', 'failed', str(exc))
+                finally:
+                    self.current = None
+        if outcome.status != 'stopped':
+            store.finish(
+                file,
+                outcome.status,
+                outcome.reason,
+                outcome.detail,
+                outcome.new_file,
+                outcome.review,
+            )
+        if outcome.status == 'upgraded':
+            logger.info('YouTube upgrade: {} upgraded', file)
+            try:
+                self._announce()
+            except Exception:
+                logger.opt(exception=True).debug(
+                    'YouTube upgrade: library change not announced'
+                )
+        return outcome
+
+    def status(self) -> dict[str, Any]:
+        return {
+            'running': self.running,
+            'current': self.current,
+            'analysing': dict(self.analysing),
+            'analysis_off': self.analysis_off,
+            'last_stop': self.last_stop,
+        }
+
+
+_runner: Optional[Runner] = None
+
+
+def runner() -> Runner:
+    """The app's one runner."""
+
+    global _runner
+    if _runner is None:
+        _runner = Runner()
+    return _runner
+
+
+def _music_policy_allows() -> bool:
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    return not (app_state.state.settings or {}).get('library_only')
+
+
+def resume_after_restart() -> bool:
+    """Start the run again if the app stopped in the middle of one
+    (``running`` still set), for the admin who started it."""
+
+    store = runner()._store()
+    if store is None:
+        return False
+    state = store.get_state()
+    if not state.get('running') or not state.get('user_id'):
+        return False
+    if not _music_policy_allows():
+        return False
+    logger.info('YouTube upgrade: resuming the run cut off by a restart')
+    return runner().start(int(state['user_id']))
+
+
+def seconds_until_hour(now: datetime, hour: int = NIGHTLY_HOUR) -> float:
+    """Seconds from *now* (a local datetime) to the next *hour*:00."""
+
+    due = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+    if due <= now:
+        due += timedelta(days=1)
+    return (due - now).total_seconds()
+
+
+def start_nightly() -> bool:
+    """The nightly run, when it is on: up to :data:`NIGHTLY_BATCH` files
+    for the admin who turned it on. Not when slskd or the music trash is
+    off, or a run is already going."""
+
+    from downtify.services import state as app_state  # noqa: PLC0415
+    from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
+
+    run = runner()
+    store = run._store()
+    if store is None or run.running:
+        return False
+    state = store.get_state()
+    if not state.get('nightly') or not state.get('user_id'):
+        return False
+    if not _music_policy_allows():
+        return False
+    if not routes._slskd_ready() or app_state.state.library_trash is None:
+        logger.info('YouTube upgrade: nightly run skipped, slskd or trash off')
+        return False
+    return run.start(int(state['user_id']), limit=NIGHTLY_BATCH)
+
+
+async def youtube_upgrade_nightly_loop(
+    *,
+    now: Optional[Callable[[], datetime]] = None,
+    sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep,
+    hour: int = NIGHTLY_HOUR,
+) -> None:
+    """Wake at *hour* local time every day and start the nightly run
+    (:func:`start_nightly`), once a day. *now* and *sleep* are the clock
+    (tests)."""
+
+    clock = now or datetime.now
+    last_day = None
+    while True:
+        await sleep(max(1.0, seconds_until_hour(clock(), hour)))
+        today = clock().date()
+        if today == last_day:
+            # Woke a moment early last time: today's run was started.
+            continue
+        last_day = today
+        try:
+            start_nightly()
+        except Exception:
+            logger.exception('YouTube upgrade: the nightly run did not start')

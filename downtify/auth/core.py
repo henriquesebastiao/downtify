@@ -1084,7 +1084,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (
             _ALL,
             r'^/api/library/(upgrade|low-bitrate|reconcile|archive|replace|external'
-            r'|visibility|usage|compilation)',
+            r'|visibility|usage|compilation|youtube-upgrade)',
             ADMIN,
         ),
         (_ALL, r'^/api/library/playlist', ADMIN),

@@ -141,6 +141,7 @@ from downtify.tagging.cover_cache import CoverArtCache
 from downtify.tagging.cover_thumbs import CoverThumbs
 from downtify.tagging.loudness import LoudnessAnalyzer
 from downtify.tagging.lyrics_cache import LyricsLookupCache
+from downtify.upgrade import youtube_upgrade
 from downtify.upgrade.deemix import DeemixLibraryUpgrade
 from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.upgrade.hand_replaced import HandReplacedFiles
@@ -706,6 +707,12 @@ def build_app() -> FastAPI:
             navidrome_ratings_routes.schedule_loop(),
             name='ratings-schedule-loop',
         )
+        # Upgrade YouTube downloads: the nightly run, when it is on
+        # (downtify/upgrade/youtube_upgrade.py).
+        app_state.spawn_task(
+            youtube_upgrade.youtube_upgrade_nightly_loop(),
+            name='youtube-upgrade-nightly',
+        )
         # "Found on this network" in the apps (downtify/core/mdns.py).
         if discovery_enabled() and app_state.state.identity is not None:
             announcer = Announcer(
@@ -735,6 +742,12 @@ def build_app() -> FastAPI:
                     app_state.state.upgrade_runner.resume_after_restart()
             except Exception:
                 logger.exception('Library upgrade: could not resume')
+        # Likewise a YouTube upgrade run the restart cut off.
+        try:
+            with timings.step('YouTube upgrade resume'):
+                youtube_upgrade.resume_after_restart()
+        except Exception:
+            logger.exception('YouTube upgrade: could not resume')
         # The download queue (and its pause switch) outlives a restart
         # or an update: unfinished jobs are queued again.
         try:
