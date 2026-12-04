@@ -2539,10 +2539,10 @@ export default {
     coverSizeRaisedShort: 'Поднято до {px} px минимальным размером обложки',
     artistCover: 'Автоматически получать фото артистов',
     artistCoverHint:
-      'Скачивает фото артиста в .metadata/ArtistImage; также файл пригодится сервисам вроде Navidrome.',
+      'Сохраняет самое чёткое найденное фото артиста (Apple Music, Spotify, YouTube Music или Deezer) в .metadata/ArtistImage; также файл пригодится сервисам вроде Navidrome. Маленькие фото, сохранённые раньше, раз в день заменяются более чёткими.',
     artistCoverBanner: 'Автоматически получать баннеры артистов',
     artistCoverBannerHint:
-      'Скачивает большой баннер артиста для более насыщенного вида, сохраняется в .metadata/ArtistBannerImage.',
+      'Сохраняет самый чёткий найденный широкий баннер (Spotify, YouTube Music или Apple Music) в .metadata/ArtistBannerImage. Маленькие или пустые баннеры, сохранённые раньше, раз в день заменяются более чёткими.',
     lyricsGroup: 'Тексты',
     lyrics: 'Скачивать тексты',
     lyricsHint:

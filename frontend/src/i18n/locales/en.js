@@ -2218,10 +2218,10 @@ export default {
     coverSizeRaisedShort: 'Raised to {px} px by the minimum cover size',
     artistCover: 'Automatically get artist photos',
     artistCoverHint:
-      'Downloads the artist photo to .metadata/ArtistImage; also usable by services like Navidrome.',
+      'Saves the sharpest artist photo found (Apple Music, Spotify, YouTube Music or Deezer) to .metadata/ArtistImage, also usable by services like Navidrome. Small photos saved earlier are swapped for sharper ones once a day.',
     artistCoverBanner: 'Automatically get artist banners',
     artistCoverBannerHint:
-      "Downloads the artist's hero banner for a richer look, saved to .metadata/ArtistBannerImage.",
+      'Saves the sharpest wide banner found (Spotify, YouTube Music or Apple Music) to .metadata/ArtistBannerImage. Small or blank banners saved earlier are swapped for sharper ones once a day.',
     lyricsGroup: 'Lyrics',
     lyrics: 'Download lyrics',
     lyricsHint:

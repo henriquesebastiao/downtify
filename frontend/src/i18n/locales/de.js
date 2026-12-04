@@ -2271,10 +2271,10 @@ export default {
     coverSizeRaisedShort: 'Durch die Mindest-Covergröße auf {px} px angehoben',
     artistCover: 'Künstlerfotos automatisch laden',
     artistCoverHint:
-      'Lädt das Künstlerfoto nach .metadata/ArtistImage herunter; auch von Diensten wie Navidrome verwendbar.',
+      'Speichert das schärfste gefundene Künstlerfoto (Apple Music, Spotify, YouTube Music oder Deezer) in .metadata/ArtistImage; auch von Diensten wie Navidrome verwendbar. Früher gespeicherte kleine Fotos werden einmal am Tag durch schärfere ersetzt.',
     artistCoverBanner: 'Künstlerbanner automatisch laden',
     artistCoverBannerHint:
-      'Lädt das Titelbanner des Künstlers für eine ansprechendere Darstellung nach .metadata/ArtistBannerImage herunter.',
+      'Speichert das schärfste gefundene breite Banner (Spotify, YouTube Music oder Apple Music) in .metadata/ArtistBannerImage. Früher gespeicherte kleine oder leere Banner werden einmal am Tag durch schärfere ersetzt.',
     lyricsGroup: 'Songtexte',
     lyrics: 'Songtexte herunterladen',
     lyricsHint:

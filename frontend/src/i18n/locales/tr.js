@@ -2200,10 +2200,10 @@ export default {
       'En küçük kapak boyutu nedeniyle {px} px’e yükseltildi',
     artistCover: 'Sanatçı fotoğraflarını otomatik al',
     artistCoverHint:
-      'Sanatçı fotoğrafını .metadata/ArtistImage klasörüne indirir; Navidrome gibi servislerde de kullanılabilir.',
+      'Bulunan en net sanatçı fotoğrafını (Apple Music, Spotify, YouTube Music veya Deezer) .metadata/ArtistImage klasörüne kaydeder; Navidrome gibi servislerde de kullanılabilir. Daha önce kaydedilen küçük fotoğraflar günde bir kez daha net olanlarla değiştirilir.',
     artistCoverBanner: 'Sanatçı afişlerini otomatik al',
     artistCoverBannerHint:
-      'Sanatçının hero afişini daha zengin bir görünüm için indirir; .metadata/ArtistBannerImage klasörüne kaydedilir.',
+      'Bulunan en net geniş afişi (Spotify, YouTube Music veya Apple Music) .metadata/ArtistBannerImage klasörüne kaydeder. Daha önce kaydedilen küçük veya boş afişler günde bir kez daha net olanlarla değiştirilir.',
     lyricsGroup: 'Şarkı sözleri',
     lyrics: 'Şarkı sözlerini indir',
     lyricsHint:

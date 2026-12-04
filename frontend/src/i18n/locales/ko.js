@@ -2194,10 +2194,10 @@ export default {
     coverSizeRaisedShort: '최소 커버 크기 때문에 {px}px로 올라감',
     artistCover: '아티스트 사진 자동 다운로드',
     artistCoverHint:
-      '아티스트 사진을 .metadata/ArtistImage 경로에 다운로드하며, Navidrome 같은 서비스에서도 활용할 수 있습니다.',
+      '찾은 아티스트 사진 중 가장 선명한 것(Apple Music, Spotify, YouTube Music 또는 Deezer)을 .metadata/ArtistImage 경로에 저장하며, Navidrome 같은 서비스에서도 활용할 수 있습니다. 이전에 저장된 작은 사진은 하루에 한 번 더 선명한 사진으로 바뀝니다.',
     artistCoverBanner: '아티스트 배너 자동 다운로드',
     artistCoverBannerHint:
-      '더 풍성한 화면 구성을 위해 아티스트 상단 배너 이미지를 다운로드하여 .metadata/ArtistBannerImage 경로에 저장합니다.',
+      '찾은 가로형 배너 중 가장 선명한 것(Spotify, YouTube Music 또는 Apple Music)을 .metadata/ArtistBannerImage 경로에 저장합니다. 이전에 저장된 작거나 빈 배너는 하루에 한 번 더 선명한 배너로 바뀝니다.',
     lyricsGroup: '가사',
     lyrics: '가사 다운로드',
     lyricsHint:

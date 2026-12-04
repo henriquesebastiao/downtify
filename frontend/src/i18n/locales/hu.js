@@ -2221,10 +2221,10 @@ export default {
     coverSizeRaisedShort: 'A minimális borítóméret {px} px-re emeli',
     artistCover: 'Előadófotók automatikus beszerzése',
     artistCoverHint:
-      'Letölti az előadó fotóját a .metadata/ArtistImage mappába; olyan szolgáltatásokban is használható, mint a Navidrome.',
+      'Az elérhető legélesebb előadófotót menti (Apple Music, Spotify, YouTube Music vagy Deezer) a .metadata/ArtistImage mappába; olyan szolgáltatásokban is használható, mint a Navidrome. A korábban mentett kis fotókat naponta egyszer élesebbre cseréli.',
     artistCoverBanner: 'Előadóbannerek automatikus beszerzése',
     artistCoverBannerHint:
-      'Letölti az előadó hero bannerét a gazdagabb megjelenésért, elmentve a .metadata/ArtistBannerImage mappába.',
+      'Az elérhető legélesebb széles bannert menti (Spotify, YouTube Music vagy Apple Music) a .metadata/ArtistBannerImage mappába. A korábban mentett kis vagy üres bannereket naponta egyszer élesebbre cseréli.',
     lyricsGroup: 'Dalszövegek',
     lyrics: 'Dalszövegek letöltése',
     lyricsHint:

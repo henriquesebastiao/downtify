@@ -2088,10 +2088,10 @@ export default {
     coverSizeRaisedShort: '已被最小封面尺寸提高到 {px} px',
     artistCover: '自動取得藝人照片',
     artistCoverHint:
-      '將藝人照片下載到 .metadata/ArtistImage，Navidrome 等服務也能使用。',
+      '將找到的最清晰藝人照片（Apple Music、Spotify、YouTube Music 或 Deezer）儲存於 .metadata/ArtistImage，Navidrome 等服務也能使用。先前儲存的小照片每天會換成更清晰的一次。',
     artistCoverBanner: '自動取得藝人橫幅',
     artistCoverBannerHint:
-      '下載藝人的主視覺橫幅，讓頁面更豐富，儲存於 .metadata/ArtistBannerImage。',
+      '將找到的最清晰寬版橫幅（Spotify、YouTube Music 或 Apple Music）儲存於 .metadata/ArtistBannerImage。先前儲存的小橫幅或空白橫幅每天會換成更清晰的一次。',
     lyricsGroup: '歌詞',
     lyrics: '下載歌詞',
     lyricsHint: '將歌詞嵌入每個檔案。時間同步的歌詞也會另存為 .lrc 附屬檔案。',
