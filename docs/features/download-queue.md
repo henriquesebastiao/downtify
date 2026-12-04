@@ -63,7 +63,7 @@ The **Still missing** tab lists every song that failed and hasn't been downloade
 
 Each song shows its last error, how many times it failed, when it first and last failed, and where it came from (**From …** a watch, or the queue). A song leaves the list by itself as soon as any source downloads it, even if an earlier source failed first. A song that left its playlist leaves too.
 
-After an update that may help (a yt-dlp fix, a new or changed audio source), click **Try all again**, or **Try again** on one song. Queue songs go back on the queue; for a watch's songs the watch is checked again. What still fails stays on the list.
+After an update that may help (a yt-dlp fix, a new or changed audio source), click **Try all again**, or **Try again** on one song. Queue songs go back on the queue; for a watch's songs the watch is checked again. What still fails stays on the list. Watches are checked two at a time, so with many watches the list takes a while to work through, but the songs already downloading keep every free slot busy.
 
 ## Restarting or updating
 
