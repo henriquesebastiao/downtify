@@ -3067,6 +3067,8 @@ export default {
       dedupe_check: '正在检查副本…',
       dedupe_relink: '正在转移播放列表、喜欢和监控…',
       dedupe_remove: '正在移除其他副本…',
+      dedupe_group: '正在合并重复歌曲…',
+      dedupe_publish: '正在更新资料库…',
       merging: '正在合并播放列表…',
     },
     slskdTitle: 'slskd 遗留文件',
@@ -3333,6 +3335,27 @@ export default {
     dupeKeptApart: '作为不同歌曲保留：{count}',
     dupeListAgain: '重新列出',
     dupeKeptAllDone: '已全部保留。除非出现新的副本，否则不会再列出。',
+    dupeSelectAll: '全选（{count}）',
+    dupeSelectHint: '一次合并所选的组。每组保留其所选副本。',
+    dupeSelectGroup: '选择 {title}',
+    dupeSelected: {
+      one: '已选 {count} 组 · 待移除副本：{copies}',
+      other: '已选 {count} 组 · 待移除副本：{copies}',
+    },
+    dupeSelectNone: '取消选择',
+    dupeMergeMany: { one: '合并 {count} 组', other: '合并 {count} 组' },
+    dupeMergeManyTitle: {
+      one: '合并 {count} 组？',
+      other: '合并 {count} 组？',
+    },
+    dupeMergeManyBody:
+      '每组保留其所选副本：你选的那个，或建议的那个。其他 {copies} 个副本将{where}移除。使用它们的所有播放列表、喜欢和监控现在都改用保留的副本，因此不会重新下载。',
+    dupeMergedMany: '已合并 {count} 组 · 移除的副本：{copies}',
+    dupeStopped: {
+      one: '已停止。{count} 组保持原样。',
+      other: '已停止。{count} 组保持原样。',
+    },
+    dupeNotMerged: '未合并：{count}',
     relinkedTitle: '以新的 Spotify ID 再次下载',
     relinkedHint:
       'Spotify 有时会把播放列表中的曲目换成同一首歌的另一个 ID。监控的播放列表就会再次下载它。',
@@ -3359,6 +3382,9 @@ export default {
       dedupe_trash:
         '音乐回收站无法接收其中一个副本（其文件夹未被覆盖，或正在播放）。未做任何更改。',
       dedupe_replacement_pending: '替换音频仍在处理其中一个文件。',
+      dedupe_twice: '有一首歌同时属于两个待合并的组。请重新运行健康检查。',
+      dedupe_remove:
+        '无法移除其他副本，因此全部保留。它们的播放列表、喜欢和监控已改用保留的副本。',
       doctor_not_ready: 'Downtify 仍在启动。请稍后再试。',
       navidrome_off: 'Navidrome 尚未设置。',
     },

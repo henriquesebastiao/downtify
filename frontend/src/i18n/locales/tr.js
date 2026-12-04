@@ -3288,6 +3288,8 @@ export default {
       dedupe_check: 'Kopyalar kontrol ediliyor…',
       dedupe_relink: 'Çalma listeleri, beğeniler ve izlemeler taşınıyor…',
       dedupe_remove: 'Diğer kopyalar kaldırılıyor…',
+      dedupe_group: 'Yinelenen şarkılar birleştiriliyor…',
+      dedupe_publish: 'Kütüphane güncelleniyor…',
       merging: 'Listeler birleştiriliyor…',
     },
     slskdTitle: 'slskd kalıntıları',
@@ -3572,6 +3574,32 @@ export default {
     dupeListAgain: 'Yeniden listele',
     dupeKeptAllDone:
       'Hepsi tutuldu. Başka bir kopya çıkmadıkça yeniden listelenmezler.',
+    dupeSelectAll: 'Tümünü seç ({count})',
+    dupeSelectHint:
+      'Seçilen grupları tek seferde birleştirin. Her grup seçili kopyasını tutar.',
+    dupeSelectGroup: '{title} seç',
+    dupeSelected: {
+      one: '{count} grup seçildi · kaldırılacak kopyalar: {copies}',
+      other: '{count} grup seçildi · kaldırılacak kopyalar: {copies}',
+    },
+    dupeSelectNone: 'Seçimi temizle',
+    dupeMergeMany: {
+      one: '{count} grubu birleştir',
+      other: '{count} grubu birleştir',
+    },
+    dupeMergeManyTitle: {
+      one: '{count} grup birleştirilsin mi?',
+      other: '{count} grup birleştirilsin mi?',
+    },
+    dupeMergeManyBody:
+      'Her grup seçili kopyasını tutar: sizin seçtiğiniz ya da önerilen kopya. Diğer kopyalar ({copies}) {where} kaldırılır. Onları kullanan her çalma listesi, beğeni ve izleme artık tutulan kopyayı kullanır; böylece hiçbir şey yeniden indirilmez.',
+    dupeMergedMany:
+      'Birleştirilen gruplar: {count} · kaldırılan kopyalar: {copies}',
+    dupeStopped: {
+      one: 'Durduruldu. {count} grup olduğu gibi kaldı.',
+      other: 'Durduruldu. {count} grup olduğu gibi kaldı.',
+    },
+    dupeNotMerged: 'Birleştirilmeyen: {count}',
     relinkedTitle: 'Yeni bir Spotify kimliğiyle yeniden indirildi',
     relinkedHint:
       'Spotify bazen listedeki bir parçayı aynı şarkının başka bir kimliğiyle değiştirir. İzlenen liste de onu yeniden indirir.',
@@ -3607,6 +3635,10 @@ export default {
         'Müzik çöp kutusu kopyalardan birini alamıyor (klasörü kapsanmıyor ya da çalıyor). Hiçbir şey değiştirilmedi.',
       dedupe_replacement_pending:
         'Sesi değiştir hâlâ bu dosyalardan biri üzerinde çalışıyor.',
+      dedupe_twice:
+        'Bir şarkı birleştirilecek iki grupta birden var. Kontrolü yeniden çalıştırın.',
+      dedupe_remove:
+        'Diğer kopyalar kaldırılamadı, bu yüzden hepsi tutuldu. Çalma listeleri, beğenileri ve izlemeleri zaten tutulan kopyayı kullanıyor.',
       doctor_not_ready: 'Downtify hâlâ başlıyor. Biraz sonra yeniden deneyin.',
       navidrome_off: 'Navidrome ayarlanmamış.',
     },

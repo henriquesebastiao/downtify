@@ -432,7 +432,7 @@ def test_the_apps_sync_list_sees_the_library_after_the_merge(monkeypatch):
         keep='a.mp3', extras=[('b.mp3', Path('b.mp3'))], playlists=set()
     )
 
-    async def remove_copies(_plan, _ctx, _user_id, _batch):
+    async def remove_copies(_plan, _ctx, _user_id, _batch, **_kwargs):
         return ['b.mp3'], []
 
     async def nothing(*_args, **_kwargs):
@@ -450,7 +450,7 @@ def test_the_apps_sync_list_sees_the_library_after_the_merge(monkeypatch):
         lambda: SimpleNamespace(forget_files=lambda files: None),
     )
     monkeypatch.setattr(doctor_routes, '_publish_library', published.append)
-    monkeypatch.setattr(doctor_routes, 'leftover_references', lambda *a: [])
+    monkeypatch.setattr(doctor_routes, 'leftovers_after', lambda *a: [])
     monkeypatch.setattr(doctor_routes, '_settle_review', lambda *a: None)
     monkeypatch.setattr(app_state.state, 'library_trash', None)
     monkeypatch.setattr(

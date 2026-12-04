@@ -3238,6 +3238,8 @@ export default {
       dedupe_check: 'Checking the copies…',
       dedupe_relink: 'Moving playlists, likes and watches…',
       dedupe_remove: 'Removing the other copies…',
+      dedupe_group: 'Merging duplicate songs…',
+      dedupe_publish: 'Updating the library…',
       merging: 'Merging playlists…',
     },
     slskdTitle: 'slskd leftovers',
@@ -3518,6 +3520,31 @@ export default {
     dupeListAgain: 'List them again',
     dupeKeptAllDone:
       'Kept them all. They aren’t listed again unless another copy turns up.',
+    dupeSelectAll: 'Select all ({count})',
+    dupeSelectHint:
+      'Merge the selected groups in one go. Each keeps its selected copy.',
+    dupeSelectGroup: 'Select {title}',
+    dupeSelected: {
+      one: '{count} group selected · copies to remove: {copies}',
+      other: '{count} groups selected · copies to remove: {copies}',
+    },
+    dupeSelectNone: 'Clear selection',
+    dupeMergeMany: {
+      one: 'Merge {count} group',
+      other: 'Merge {count} groups',
+    },
+    dupeMergeManyTitle: {
+      one: 'Merge {count} group?',
+      other: 'Merge {count} groups?',
+    },
+    dupeMergeManyBody:
+      'Each group keeps its selected copy: the one you picked, or the suggested one. The other copies ({copies}) are removed {where}. Every playlist, like and watch that used them now uses the copy kept, so nothing is downloaded again.',
+    dupeMergedMany: 'Groups merged: {count} · copies removed: {copies}',
+    dupeStopped: {
+      one: 'Stopped. {count} group was left as it was.',
+      other: 'Stopped. {count} groups were left as they were.',
+    },
+    dupeNotMerged: 'Not merged: {count}',
     relinkedTitle: 'Downloaded again under a new Spotify ID',
     relinkedHint:
       'Spotify sometimes swaps a playlist’s track for the same song under a new ID. A monitored playlist then downloads it again.',
@@ -3549,6 +3576,10 @@ export default {
         'The music trash can’t take one of the copies (its folder isn’t covered, or it’s playing). Nothing was changed.',
       dedupe_replacement_pending:
         'Replace audio is still working on one of these files.',
+      dedupe_twice:
+        'A song is in two of the groups to merge. Run the health check again.',
+      dedupe_remove:
+        'The other copies couldn’t be removed, so all are kept. Their playlists, likes and watches already use the copy kept.',
       doctor_not_ready: 'Downtify is still starting. Try again in a moment.',
       navidrome_off: 'Navidrome isn’t set up.',
     },

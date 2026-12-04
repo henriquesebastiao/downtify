@@ -3303,6 +3303,8 @@ export default {
       dedupe_check: 'Verificando as cópias…',
       dedupe_relink: 'Movendo playlists, curtidas e monitoramentos…',
       dedupe_remove: 'Removendo as outras cópias…',
+      dedupe_group: 'Juntando músicas duplicadas…',
+      dedupe_publish: 'Atualizando a biblioteca…',
       merging: 'Juntando playlists…',
     },
     slskdTitle: 'Sobras do slskd',
@@ -3591,6 +3593,31 @@ export default {
     dupeListAgain: 'Mostrar de novo',
     dupeKeptAllDone:
       'Todas mantidas. Elas só voltam à lista se aparecer outra cópia.',
+    dupeSelectAll: 'Selecionar tudo ({count})',
+    dupeSelectHint:
+      'Junte os grupos selecionados de uma vez. Cada um mantém a cópia escolhida.',
+    dupeSelectGroup: 'Selecionar {title}',
+    dupeSelected: {
+      one: '{count} grupo selecionado · cópias a remover: {copies}',
+      other: '{count} grupos selecionados · cópias a remover: {copies}',
+    },
+    dupeSelectNone: 'Limpar seleção',
+    dupeMergeMany: {
+      one: 'Juntar {count} grupo',
+      other: 'Juntar {count} grupos',
+    },
+    dupeMergeManyTitle: {
+      one: 'Juntar {count} grupo?',
+      other: 'Juntar {count} grupos?',
+    },
+    dupeMergeManyBody:
+      'Cada grupo mantém a cópia escolhida: a que você escolheu, ou a sugerida. As outras cópias ({copies}) são removidas {where}. Toda playlist, curtida e monitoramento que as usava agora usa a cópia mantida, então nada é baixado de novo.',
+    dupeMergedMany: 'Grupos juntados: {count} · cópias removidas: {copies}',
+    dupeStopped: {
+      one: 'Parado. {count} grupo ficou como estava.',
+      other: 'Parado. {count} grupos ficaram como estavam.',
+    },
+    dupeNotMerged: 'Não juntados: {count}',
     relinkedTitle: 'Baixada de novo com outro ID do Spotify',
     relinkedHint:
       'Às vezes o Spotify troca uma faixa da playlist pela mesma música com outro ID. Uma playlist monitorada então baixa de novo.',
@@ -3623,6 +3650,10 @@ export default {
         'A lixeira de música não pode receber uma das cópias (a pasta dela não está coberta, ou ela está tocando). Nada foi alterado.',
       dedupe_replacement_pending:
         'Substituir áudio ainda está trabalhando em um destes arquivos.',
+      dedupe_twice:
+        'Uma música está em dois dos grupos para juntar. Rode a verificação de novo.',
+      dedupe_remove:
+        'Não foi possível remover as outras cópias, então todas ficam. As playlists, curtidas e monitoramentos delas já usam a cópia mantida.',
       doctor_not_ready:
         'O Downtify ainda está iniciando. Tente de novo em instantes.',
       navidrome_off: 'O Navidrome não está configurado.',

@@ -1,6 +1,23 @@
 <template>
-  <div class="flex flex-col gap-2 px-5 py-4 text-[13px]">
+  <div
+    class="flex flex-col gap-2 px-5 py-4 text-[13px] transition-colors duration-(--dur-fast) ease-out-soft"
+    :class="{ 'bg-accent/6': selectable && selected }"
+  >
     <div class="flex flex-wrap items-center gap-2">
+      <!-- Picked for "Merge N groups", which keeps the copy chosen below. -->
+      <input
+        v-if="selectable && !readonly"
+        type="checkbox"
+        class="size-4 shrink-0 accent-[var(--color-accent)]"
+        :checked="selected"
+        :disabled="busy"
+        :aria-label="
+          t('doctor.dupeSelectGroup', {
+            title: `${group.artist} — ${group.title}`,
+          })
+        "
+        @change="$emit('select', $event.target.checked)"
+      />
       <p class="min-w-0 font-semibold text-fg">
         {{ group.artist }} — {{ group.title }}
       </p>
@@ -27,12 +44,13 @@
       >
         <label class="flex min-w-0 cursor-pointer flex-wrap items-start gap-2">
           <input
-            v-model="keep"
             type="radio"
             class="mt-0.5 accent-[var(--color-accent)]"
             :name="radioName"
             :value="file.file"
+            :checked="file.file === keep"
             :disabled="busy || readonly"
+            @change="choose(file.file)"
           />
           <DoctorCover :file="file.file" :name="file.title || group.title" />
           <span class="flex min-w-[10rem] flex-1 flex-col">
@@ -99,6 +117,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from '/src/i18n'
 import { fileURL } from '/src/lib/paths'
 import { formatBytes, formatDuration } from '/src/lib/format'
+import { keptCopy } from '/src/lib/duplicates'
 import { usePlayer } from '/src/model/player'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
@@ -110,23 +129,32 @@ const props = defineProps({
   // Shown, not decided here (the AI helper's suggestions): the copy the
   // assistant keeps (none for "different songs"), and no buttons.
   readonly: { type: Boolean, default: false },
+  // The copy to keep: the assistant's (readonly), or the one picked
+  // earlier on this page; otherwise the suggested one.
   keepFile: { type: String, default: '' },
+  // A checkbox for "Merge N groups" (the Doctor's list).
+  selectable: { type: Boolean, default: false },
+  selected: { type: Boolean, default: false },
 })
-defineEmits(['merge', 'keep-all'])
+// `pick`: another copy chosen to keep, so "Merge N groups" keeps it too.
+const emit = defineEmits(['merge', 'keep-all', 'select', 'pick'])
 
 const { t } = useI18n()
 const player = usePlayer()
 
-// Suggested: the copy in the most playlists, then the biggest (usually
-// the best quality; the list is sorted biggest first).
-const suggested = [...props.group.files].sort(
-  (a, b) => (b.playlists?.length || 0) - (a.playlists?.length || 0)
-)[0]
-const keep = ref(props.readonly ? props.keepFile : suggested?.file || '')
+const keep = ref(
+  props.readonly ? props.keepFile : keptCopy(props.group, props.keepFile)
+)
 const radioName = `keep-${Math.random().toString(36).slice(2)}`
 const others = computed(() =>
   props.group.files.map((f) => f.file).filter((f) => f !== keep.value)
 )
+
+function choose(file) {
+  if (props.readonly) return
+  keep.value = file
+  emit('pick', file)
+}
 
 function details(file) {
   const parts = []

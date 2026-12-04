@@ -363,20 +363,39 @@ def finish_merge(
 def leftover_references(plan: MergePlan, stores: MergeStores) -> list[str]:
     """Where a merged extra is still named (empty after a good merge)."""
 
+    return leftovers_after([plan], stores)
+
+
+def leftovers_after(plans: list[MergePlan], stores: MergeStores) -> list[str]:
+    """Where an extra of any of *plans* is still named (empty after good
+    merges). The library tables, Playlist Monitor and the M3U files are
+    each read once, however many merges there were."""
+
     found = []
     try:
-        stores.replacements.assert_relinked(plan.receipts)
+        stores.replacements.assert_relinked([
+            receipt for plan in plans for receipt in plan.receipts
+        ])
     except ValueError:
         found.append('library')
-    if stores.monitor_db is not None:
-        names = {name for name, _path in plan.extras}
-        if any(
-            _norm(row.get('filename')) in names
-            for row in stores.monitor_db.list_all_downloaded_tracks()
+    names = {name for plan in plans for name, _path in plan.extras}
+    if stores.monitor_db is not None and any(
+        _norm(row.get('filename')) in names
+        for row in stores.monitor_db.list_all_downloaded_tracks()
+    ):
+        found.append('monitor')
+    if names & _m3u_entries(stores.ctx):
+        found.append('m3u')
+    return found
+
+
+def _m3u_entries(ctx: LibraryContext) -> set[str]:
+    """Every library path an M3U file names."""
+
+    found = set()
+    for path in m3u.iter_m3u_files(ctx.download_dir):
+        for entry, _extinf in m3u.read_m3u_entries(
+            path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
         ):
-            found.append('monitor')
-    for name, _path in plan.extras:
-        if _m3u_names_with(stores.ctx, name):
-            found.append('m3u')
-            break
+            found.add(_norm(entry))
     return found
