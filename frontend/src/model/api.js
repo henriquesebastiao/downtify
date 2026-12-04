@@ -1139,6 +1139,12 @@ function getStats(days = 30, tz = 0) {
   return API.get('/api/stats', { params: { days, tz } })
 }
 
+// Your year in music: the account's plays in calendar `year`, in the
+// viewer's days (`tz`) - see downtify/player/year_recap.py.
+function getYearStats(year, tz = 0) {
+  return API.get('/api/stats/year', { params: { year, tz } })
+}
+
 // A streamed song (not in the library) that played long enough: the play
 // history only, Discover isn't told.
 function recordStreamListen(listen) {
@@ -1605,6 +1611,7 @@ export default {
   cancelLibraryUpgrade,
   getLibraryUsage,
   getStats,
+  getYearStats,
   recordStreamListen,
   clearStats,
   navidromeRatingsStatus,

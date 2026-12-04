@@ -701,11 +701,15 @@ def test_the_stats_of_an_account(stores, monkeypatch):
         'to',
         'unit',
         'tracked_since',
+        'years',
         'listening',
         'downloads',
         'series',
     }
     assert report['days'] == 7
+    assert report['years'] == [
+        (datetime.now(timezone.utc) + timedelta(hours=1)).year
+    ]
     assert report['listening']['plays'] == 1
     assert report['listening']['top_artists'][0]['name'] == 'Air'
     assert report['downloads']['songs'] == 1

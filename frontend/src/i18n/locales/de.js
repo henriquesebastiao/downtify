@@ -995,6 +995,58 @@ export default {
     cleared: 'Statistik gelöscht',
     clearFailed: 'Deine Statistik konnte nicht gelöscht werden.',
   },
+  yearRecap: {
+    title: 'Dein Jahr in Musik',
+    cardTitle: 'Dein {year} in Musik',
+    cardBody:
+      'Deine Top-Künstler, -Titel und -Genres und wie viel du gehört hast.',
+    subtitle: 'Deine Wiedergaben vom {from} bis {to}.',
+    year: 'Jahr',
+    share: 'Teilen',
+    loading: 'Dein Jahr in Musik wird geladen',
+    loadFailed: 'Dein Jahr in Musik konnte nicht geladen werden.',
+    since: 'Seit {date}',
+    sinceBody:
+      'Downtify zählt die Titel, die du hörst, seit dem {date} – dort beginnt dein Jahr.',
+    emptyTitle: 'Keine Wiedergaben in {year}',
+    emptyBody:
+      'Ein Titel zählt, sobald die Hälfte (oder vier Minuten) gespielt wurde.',
+    minutesListened: 'Gehörte Minuten',
+    listeningTime: '{time} Musik',
+    tileAlbums: 'Alben',
+    topArtist: 'Top-Künstler',
+    topGenre: 'Top-Genre',
+    topGenres: 'Top-Genres',
+    monthsTitle: 'Monat für Monat',
+    biggestMonth: 'Stärkster Monat',
+    busiestDay: 'Aktivster Tag',
+    firstSong: 'Erster Titel des Jahres',
+    streak: 'Längste Serie',
+    streakDays: {
+      one: '{count} Tag am Stück',
+      other: '{count} Tage am Stück',
+    },
+    newArtists: 'Neu für dich',
+    newArtistsBody: {
+      one: 'Künstler zum ersten Mal gehört',
+      other: 'Künstler zum ersten Mal gehört',
+    },
+    noNewArtists: 'Dieses Jahr war kein Künstler neu für dich.',
+    privateNote:
+      'Nur du siehst diese Seite. Das Bild zum Teilen entsteht in deinem Browser.',
+    shareTitle: 'Dein Jahr teilen',
+    shareBody:
+      'Das Bild entsteht hier in deinem Browser: Nichts wird irgendwohin gesendet, außer du teilst es.',
+    formatStory: 'Story',
+    formatSquare: 'Quadrat',
+    saveImage: 'Bild speichern',
+    making: 'Dein Bild wird erstellt',
+    makeFailed: 'Das Bild konnte nicht erstellt werden.',
+    shareFailed: 'Das Bild konnte nicht geteilt werden.',
+    cardHeading: 'Mein {year} in Musik',
+    cardMinutes: 'gehörte Minuten',
+    imageAlt: 'Dein {year} in Musik als Bild',
+  },
   usage: {
     title: 'Speicher und Nutzung',
     subtitle:

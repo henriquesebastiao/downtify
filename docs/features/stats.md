@@ -22,6 +22,35 @@ The period buttons at the top (**7 days**, **30 days**, **90 days**, **365 days*
 | **Genres** | Your plays by each song's genre, the twelve biggest by name and the rest added up |
 | **Your downloads** | The artists you downloaded the most songs of in the period |
 
+## Your year in music
+
+At the top of **Stats**, a card opens **Your year in music** for the current year (**Your 2026 in music**) once you have played something in it, or for last year while this one has no plays yet. In January there is a card for the year that just ended too. The page (`/stats/year/2026`) has a year picker with every year you have plays in.
+
+A year runs from 1 January to 31 December in your own days, like the periods above: a song played at 23:30 on New Year's Eve counts in the old year. The current year runs up to today.
+
+| Section | What it tells you |
+|---------|-------------------|
+| **Minutes listened** | The length of every song that counted, added up (as for **Listening time**), with your plays and how many different songs, artists and albums you played |
+| **Top artists**, **Top songs**, **Top albums** | The five you played most, with their covers from your library |
+| **Top genres** | Your five biggest genres and their share of your plays |
+| **Month by month** | Your plays per month; the **Biggest month** is the one with the most plays |
+| **Busiest day** | The day you played the most songs |
+| **Longest streak** | The most days in a row with at least one play |
+| **First song of the year** | The first song that counted that year |
+| **New to you** | The artists you played for the very first time that year: an artist you had played before, however long ago, isn't new |
+
+The same rules as the rest of the page apply: what counts as a play, and the same song or album counted as one whatever its spelling.
+
+::: info Your history starts with 3.15.0
+Downtify keeps the songs you play since version 3.15.0. A year your history starts in says **Since** the day of your first play rather than pretending to be complete, and earlier years have no plays.
+:::
+
+### Share your year
+
+**Share** makes an image of your year: your top artist's picture, your top five artists and songs, your minutes listened and your top genre, in the app's accent colour, as a phone **Story** (1080 × 1920) or a **Square** (1080 × 1080). **Save image** downloads it as `downtify-2026.png`; on a phone that can share files, **Share** opens the share sheet.
+
+The image is drawn in your browser: nothing is sent to the server, or anywhere else, unless you share it yourself. The picture is the artist's saved photo, else the cover of one of their songs in your library; the artist photos Downtify only shows on screen never go into the image.
+
 ## What counts as a play
 
 A song counts once per play, after **half of it** (or **four minutes**, for long songs) has actually played — the same rule as [Discover](discover.md#what-counts-as-a-listen), and at the same moment. Skipping ahead to the middle doesn't count, songs shorter than 30 seconds never do, and podcast episodes don't count.
@@ -62,4 +91,4 @@ Your plays are kept until you clear them, so the yearly and all-time numbers sta
 
 ## API
 
-The web app uses [`GET /api/stats`](../api-reference.md#get-apistats), [`POST /api/stats/listens`](../api-reference.md#post-apistatslistens) and [`DELETE /api/stats/listens`](../api-reference.md#delete-apistatslistens); plays of library songs come in through [`POST /api/discover/listens`](../api-reference.md#post-apidiscoverlistens). They need a signed-in browser and only ever read or change the caller's own stats.
+The web app uses [`GET /api/stats`](../api-reference.md#get-apistats), [`GET /api/stats/year`](../api-reference.md#get-apistatsyear), [`POST /api/stats/listens`](../api-reference.md#post-apistatslistens) and [`DELETE /api/stats/listens`](../api-reference.md#delete-apistatslistens); plays of library songs come in through [`POST /api/discover/listens`](../api-reference.md#post-apidiscoverlistens). They need a signed-in browser and only ever read or change the caller's own stats.

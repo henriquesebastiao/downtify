@@ -8,7 +8,9 @@ matched to the library listing for each song's size and artist.
 ``downtify/web/routes/stats.py`` does the I/O.
 
 Periods are the last 7, 30, 90 or 365 days, today included, or all time
-(``0``). Days are the viewer's own: the page sends its UTC offset, so a
+(``0``); **Your year in music** (:mod:`downtify.player.year_recap`) reads
+a calendar year, the current one up to today (:func:`year_period`). Days
+are the viewer's own: the page sends its UTC offset, so a
 song played at 23:30 counts on that day, not the next one (the offset
 of today is used for the whole period, so plays within an hour of
 midnight may land on the next or previous day across a daylight-saving
@@ -48,6 +50,8 @@ DEFAULT_PERIOD = 30
 MAX_OFFSET_MINUTES = 14 * 60
 #: Artists listed under downloads.
 DOWNLOAD_ARTISTS = 10
+#: The first year **Your year in music** can be asked for.
+FIRST_YEAR = 2000
 
 DAY = 'day'
 WEEK = 'week'
@@ -82,11 +86,28 @@ def clean_offset(value: Any) -> int:
     return minutes
 
 
+def clean_year(value: Any, now: Optional[datetime] = None) -> int:
+    """A requested year: from :data:`FIRST_YEAR` to next year (a viewer
+    east of UTC may already be in it), or :class:`ValueError`."""
+
+    latest = (now or datetime.now(timezone.utc)).year + 1
+    message = f'year must be from {FIRST_YEAR} to {latest}'
+    if isinstance(value, bool):
+        raise ValueError(message)
+    try:
+        year = int(value)
+    except (TypeError, ValueError):
+        raise ValueError(message) from None
+    if not FIRST_YEAR <= year <= latest:
+        raise ValueError(message)
+    return year
+
+
 @dataclass(frozen=True)
 class Period:
     """What a period covers, in the viewer's days."""
 
-    #: 7, 30, 90, 365, or 0 for all time.
+    #: 7, 30, 90, 365, or 0 for all time; a calendar year's own length.
     days: int
     #: The viewer's UTC offset.
     offset: timedelta
@@ -94,16 +115,31 @@ class Period:
     today: date
     #: The first day counted; ``None`` for all time.
     first: Optional[date]
+    #: The last day counted; ``None``: up to now (every period of the
+    #: Stats page, which ends today).
+    last: Optional[date] = None
+
+    def _start(self, day: date) -> str:
+        """When the viewer's *day* starts, as stored timestamps read."""
+
+        start = datetime.combine(day, time(0), timezone.utc)
+        return (start - self.offset).isoformat(timespec='seconds')
 
     @property
     def since(self) -> Optional[str]:
         """The first day's start as stored timestamps read (UTC text), or
         ``None`` for all time."""
 
-        if self.first is None:
+        return None if self.first is None else self._start(self.first)
+
+    @property
+    def until(self) -> Optional[str]:
+        """The end of the last day - the next day's start, not counted -
+        as stored timestamps read, or ``None`` for a period up to now."""
+
+        if self.last is None:
             return None
-        start = datetime.combine(self.first, time(0), timezone.utc)
-        return (start - self.offset).isoformat(timespec='seconds')
+        return self._start(self.last + timedelta(days=1))
 
     def local_day(self, moment: datetime) -> date:
         """The viewer's day *moment* falls on."""
@@ -122,6 +158,26 @@ def period_for(
     today = (now.astimezone(timezone.utc) + offset).date()
     first = today - timedelta(days=days - 1) if days else None
     return Period(days=days, offset=offset, today=today, first=first)
+
+
+def year_period(
+    year: int, offset_minutes: int = 0, now: Optional[datetime] = None
+) -> Period:
+    """The calendar *year* in the viewer's days (UTC + *offset_minutes*):
+    1 January to 31 December, or to today while it runs."""
+
+    today = period_for(0, offset_minutes, now).today
+    first = date(year, 1, 1)
+    last = date(year, 12, 31)
+    if first <= today < last:
+        last = today
+    return Period(
+        days=(last - first).days + 1,
+        offset=timedelta(minutes=offset_minutes),
+        today=today,
+        first=first,
+        last=last,
+    )
 
 
 def bucket_unit(days: int, first: date, today: date) -> str:
@@ -180,16 +236,19 @@ def _bucket_end(starts: list[date], index: int, today: date) -> date:
     return today
 
 
-def _hour_moment(hour: str) -> Optional[datetime]:
-    """``'2026-12-02T10'`` (a stored timestamp's first 13 characters) as
-    that UTC hour."""
+def bucket_moment(bucket: str) -> Optional[datetime]:
+    """A time bucket of the play history (a stored timestamp's first 13
+    or 16 characters: ``'2026-12-02T10'``, ``'2026-12-02T10:05'``) as
+    the UTC moment it starts, or ``None``."""
 
-    try:
-        return datetime.strptime(hour, '%Y-%m-%dT%H').replace(
-            tzinfo=timezone.utc
-        )
-    except ValueError:
-        return None
+    for pattern in ('%Y-%m-%dT%H', '%Y-%m-%dT%H:%M'):
+        try:
+            return datetime.strptime(bucket, pattern).replace(
+                tzinfo=timezone.utc
+            )
+        except ValueError:
+            continue
+    return None
 
 
 @dataclass(frozen=True)
@@ -278,19 +337,21 @@ def stats_report(
     songs: list[OwnedSong],
     *,
     first_played: Optional[str] = None,
+    years: Optional[list[int]] = None,
 ) -> dict[str, Any]:
     """Everything the Stats page shows for *period*.
 
     *listening* is :meth:`~downtify.player.play_history.PlayHistory.summary` for
     the period, *songs* :func:`owned_songs`, *first_played* when the
-    account's history starts (any period). The chart's bars
+    account's history starts (any period), *years* the years it has
+    plays in (the page's **Your year in music** cards). The chart's bars
     (``series``) hold plays, seconds, songs downloaded and their size.
     """
 
     hours = [
         (moment, row)
         for row in listening.get('hours') or []
-        if (moment := _hour_moment(str(row.get('hour') or ''))) is not None
+        if (moment := bucket_moment(str(row.get('hour') or ''))) is not None
     ]
     first = period.first
     if first is None:
@@ -332,6 +393,7 @@ def stats_report(
         'to': period.today.isoformat(),
         'unit': unit,
         'tracked_since': first_played,
+        'years': list(years or []),
         'listening': summary,
         'downloads': download_summary(songs),
         'series': series,

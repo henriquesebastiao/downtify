@@ -115,6 +115,13 @@ const routes = [
     component: () => import('/src/views/StatsView.vue'),
   },
   {
+    // Your year in music: one calendar year of the account's plays, with
+    // a share image. Opened from the cards on Stats.
+    path: '/stats/year/:year',
+    name: 'StatsYear',
+    component: () => import('/src/views/YearRecapView.vue'),
+  },
+  {
     path: '/podcasts',
     name: 'Podcasts',
     component: () => import('/src/views/PodcastsView.vue'),

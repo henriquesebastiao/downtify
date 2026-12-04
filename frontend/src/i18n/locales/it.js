@@ -985,6 +985,58 @@ export default {
     cleared: 'Statistiche cancellate',
     clearFailed: 'Impossibile cancellare le tue statistiche.',
   },
+  yearRecap: {
+    title: 'Il tuo anno in musica',
+    cardTitle: 'Il tuo {year} in musica',
+    cardBody:
+      'I tuoi artisti, brani e generi più ascoltati, e quanto hai ascoltato.',
+    subtitle: 'I tuoi ascolti dal {from} al {to}.',
+    year: 'Anno',
+    share: 'Condividi',
+    loading: 'Caricamento del tuo anno in musica',
+    loadFailed: 'Impossibile caricare il tuo anno in musica.',
+    since: 'Dal {date}',
+    sinceBody:
+      'Downtify ha iniziato a contare i brani che ascolti il {date}, quindi il tuo anno parte da lì.',
+    emptyTitle: 'Nessun ascolto nel {year}',
+    emptyBody:
+      'Un brano conta quando ne è stata riprodotta metà (o quattro minuti).',
+    minutesListened: 'Minuti ascoltati',
+    listeningTime: '{time} di musica',
+    tileAlbums: 'Album',
+    topArtist: 'Artista più ascoltato',
+    topGenre: 'Genere più ascoltato',
+    topGenres: 'Generi più ascoltati',
+    monthsTitle: 'Mese per mese',
+    biggestMonth: 'Il mese con più ascolti',
+    busiestDay: 'Il giorno con più ascolti',
+    firstSong: "Il primo brano dell'anno",
+    streak: 'La serie più lunga',
+    streakDays: {
+      one: '{count} giorno di fila',
+      other: '{count} giorni di fila',
+    },
+    newArtists: 'Nuove scoperte',
+    newArtistsBody: {
+      one: 'artista ascoltato per la prima volta',
+      other: 'artisti ascoltati per la prima volta',
+    },
+    noNewArtists: "Nessun artista è stato una novità per te quest'anno.",
+    privateNote:
+      "Solo tu vedi questa pagina. L'immagine da condividere viene creata nel tuo browser.",
+    shareTitle: 'Condividi il tuo anno',
+    shareBody:
+      "L'immagine viene creata qui, nel tuo browser: non viene inviata da nessuna parte, a meno che tu non la condivida.",
+    formatStory: 'Storia',
+    formatSquare: 'Quadrato',
+    saveImage: 'Salva immagine',
+    making: 'Creazione della tua immagine',
+    makeFailed: "Impossibile creare l'immagine.",
+    shareFailed: "Impossibile condividere l'immagine.",
+    cardHeading: 'Il mio {year} in musica',
+    cardMinutes: 'minuti ascoltati',
+    imageAlt: 'Il tuo {year} in musica, come immagine',
+  },
   usage: {
     title: 'Spazio e utilizzo',
     subtitle:

@@ -45,7 +45,11 @@ Endpoints served by the other routers of this package:
   ``?tz=`` its UTC offset in minutes: ``{days, from, to, unit,
   tracked_since, listening, downloads, series}`` - top artists, albums,
   songs and genres from its play history, what it downloaded, and both
-  per day, week or month), ``POST /api/stats/listens`` (a streamed song
+  per day, week or month - and ``years``, the years it has plays in),
+  ``GET /api/stats/year`` (**Your year in music**: ``?year=&tz=`` -
+  ``{year, from, to, years, since, totals, top_artists, top_songs,
+  top_albums, genres, months, busiest_day, first_song, new_artists,
+  streak}``), ``POST /api/stats/listens`` (a streamed song
   that isn't in the library played long enough - body ``{artist, title,
   album, duration, genre, played_at, play_id}``; play history only,
   Discover isn't told) and ``DELETE /api/stats/listens`` (clear the

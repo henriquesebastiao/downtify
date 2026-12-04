@@ -2754,11 +2754,13 @@ The signed-in account's stats over a period.
   "to": "2026-12-02",
   "unit": "day",
   "tracked_since": "2026-11-20T18:02:11+00:00",
+  "years": [2026],
   "listening": {
     "plays": 212,
     "seconds": 50340,
     "tracks": 131,
     "artists": 48,
+    "albums": 37,
     "top_artists": [{ "name": "Portishead", "plays": 31, "seconds": 8120 }],
     "top_albums": [
       { "name": "Dummy", "artist": "Portishead", "plays": 19, "seconds": 4940 }
@@ -2794,11 +2796,101 @@ The signed-in account's stats over a period.
 }
 ```
 
+- `years`: the years the account has plays in, in the viewer's days, oldest first — the page's [Your year in music](features/stats.md#your-year-in-music) cards (see [`GET /api/stats/year`](#get-apistatsyear)).
 - `from` / `to`: the first and last day covered, in the viewer's days (`from` is the first play or download for all time). `unit` is what one entry of `series` covers: `day` (7 and 30 days), `week` (90 days: seven days ending `to`, the first one cut at `from`), `month` (365 days: calendar months) — for all time, `day` up to a month of history, `week` up to 26 weeks, `month` beyond.
 - `tracked_since`: the account's first recorded play (any period), `null` when it has none — the page's "start now" note.
-- `listening`: plays in the period. `seconds` adds up the songs' lengths; `tracks` and `artists` count different ones. The top lists hold 10 entries, most plays first, then the longest listened, then by name; a song is grouped by artist and title (`(Remastered)` and `feat.` dropped), an album by artist and title (edition suffixes dropped). `genres`: the 12 biggest by plays (spellings differing only in case merged), `other_genres` the rest added up, `no_genre` the plays of songs without one.
+- `listening`: plays in the period. `seconds` adds up the songs' lengths; `tracks`, `artists` and `albums` count different ones. The top lists hold 10 entries, most plays first, then the longest listened, then by name; a song is grouped by artist and title (`(Remastered)` and `feat.` dropped), an album by artist and title (edition suffixes dropped). `genres`: the 12 biggest by plays (spellings differing only in case merged), `other_genres` the rest added up, `no_genre` the plays of songs without one.
 - `downloads`: the songs the account came to own in the period (see [What counts as a download](features/stats.md#what-counts-as-a-download)) and are still in the library, their size now, and the 10 artists with the most of them.
 - `series`: plays, seconds, songs downloaded and their bytes per `unit`, oldest first.
+
+---
+
+### `GET /api/stats/year`
+
+The signed-in account's [Your year in music](features/stats.md#your-year-in-music): its plays in one calendar year, counted and grouped as for [`GET /api/stats`](#get-apistats).
+
+| Parameter | Type    | Required | Description                                                                                                                   |
+| --------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `year`    | integer | no       | From `2000` to next year (default: the viewer's current year); anything else is `400`                                         |
+| `tz`      | integer | no       | The viewer's UTC offset in minutes east of UTC, as for `GET /api/stats`: the year runs from its 1 January to its 31 December |
+
+**Response:**
+
+```json
+{
+  "year": 2026,
+  "from": "2026-01-01",
+  "to": "2026-12-04",
+  "years": [2025, 2026],
+  "since": null,
+  "totals": {
+    "plays": 1643,
+    "seconds": 411641,
+    "songs": 51,
+    "artists": 16,
+    "albums": 20
+  },
+  "top_artists": [
+    {
+      "name": "Massive Attack",
+      "plays": 228,
+      "seconds": 63410,
+      "cover_file": "Massive Attack/Mezzanine/01 - Angel.mp3"
+    }
+  ],
+  "top_songs": [
+    {
+      "title": "Kiara",
+      "artist": "Bonobo",
+      "album": "Black Sands",
+      "plays": 57,
+      "seconds": 13110,
+      "cover_file": "Bonobo/Black Sands/01 - Kiara.mp3"
+    }
+  ],
+  "top_albums": [
+    {
+      "name": "Mezzanine",
+      "artist": "Massive Attack",
+      "plays": 228,
+      "seconds": 63410,
+      "cover_file": "Massive Attack/Mezzanine/01 - Angel.mp3"
+    }
+  ],
+  "genres": [{ "name": "Electronic", "plays": 489, "seconds": 120020 }],
+  "other_genres": { "count": 0, "plays": 0, "seconds": 0 },
+  "no_genre": { "plays": 0, "seconds": 0 },
+  "months": [{ "month": 1, "plays": 174, "seconds": 43200 }],
+  "busiest_day": { "date": "2026-08-15", "plays": 46, "seconds": 12128 },
+  "first_song": {
+    "title": "Teardrop",
+    "artist": "Massive Attack",
+    "album": "Mezzanine",
+    "played_at": "2025-12-31T23:21:00+00:00",
+    "date": "2026-01-01",
+    "cover_file": "Massive Attack/Mezzanine/03 - Teardrop.mp3"
+  },
+  "new_artists": {
+    "count": 9,
+    "top": [
+      {
+        "name": "Daft Punk",
+        "plays": 185,
+        "seconds": 47300,
+        "cover_file": "Daft Punk/Discovery/01 - One More Time.mp3"
+      }
+    ]
+  },
+  "streak": { "days": 52, "first": "2026-06-01", "last": "2026-07-22" }
+}
+```
+
+- `from` / `to`: the year's first and last day, in the viewer's days; `to` is today while the year runs. `years`: the years the account has plays in (as in `GET /api/stats`). `since`: the day of the account's first play ever when it falls inside the year after 1 January (the page says "Since"), else `null`.
+- `totals`: plays, the songs' lengths added up (`seconds`), and how many different songs, artists and albums. The top lists hold 5 entries each, ranked and grouped as in `GET /api/stats`; `cover_file` is a library file whose embedded cover shows the song, album or artist ([`GET /cover`](#get-cover)), `null` when the library has none (or only songs hidden from the caller). `genres`, `other_genres` and `no_genre` as in `GET /api/stats`.
+- `months`: 12 entries, January first. `busiest_day`: the day with the most plays (then the most listened, then the earliest). `first_song`: the year's first play, with the viewer's `date`. `streak`: the longest run of consecutive days with a play (the earliest of equally long ones). Each is `null` in a year without plays.
+- `new_artists`: the artists whose first play ever, in the account's whole history, is in the year: how many, and the 5 played most that year.
+
+The share image is drawn by the page itself; nothing about it reaches the server.
 
 ---
 
