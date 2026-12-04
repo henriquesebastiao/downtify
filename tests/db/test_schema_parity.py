@@ -29,12 +29,14 @@ from downtify.core.db.migrations.runner import run_migrations
 from downtify.discovery.discover import DiscoverStore
 from downtify.doctor.audio import AudioHashCache
 from downtify.doctor.duplicate_merge import KeptApart
+from downtify.doctor.incomplete_albums import IgnoredAlbums
 from downtify.downloads.download_sources import DownloadSources
 from downtify.downloads.file_providers import FileProviders
 from downtify.downloads.log import DownloadLog
 from downtify.downloads.music_video import MusicVideos
 from downtify.downloads.queue import PendingDownloads
 from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.listing_store import LibraryListingStore
 from downtify.library.metadata_cache import LibraryMetadataCache
 from downtify.library.sync import LibrarySync
@@ -101,6 +103,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     LibrarySync,
     DiscoverStore,
     PlayHistory,
+    AlbumEditions,
     LibraryUpgradeDB,
     AudioReplacementStore,
 )
@@ -137,6 +140,7 @@ def _build_sqlite(root: Path) -> dict[str, Path]:
     ActivityLog(activity)
     AudioHashCache(audio)
     KeptApart(kept)
+    IgnoredAlbums(kept)
 
     return {
         'downtify_library.db': library,

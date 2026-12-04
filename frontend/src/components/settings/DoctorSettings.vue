@@ -30,9 +30,7 @@
           :value="progress.total ? (progress.done / progress.total) * 100 : 0"
           :indeterminate="!progress.total"
         />
-        <div
-          v-if="job?.kind === 'slskd' || job?.kind === 'convert' || manyMerging"
-        >
+        <div v-if="stoppable">
           <UiButton variant="ghost" size="sm" @click="cancelJob">
             {{ t('doctor.stop') }}
           </UiButton>
@@ -197,6 +195,17 @@
         @scan="runBrokenScan"
         @redownload="redownloadBroken"
         @clean="cleanLeftovers"
+      />
+
+      <!-- Albums missing songs, looked up on Deezer / YouTube Music (not
+           in library-only mode, which looks nothing up). -->
+      <AlbumsSection
+        v-if="!libraryOnly"
+        v-model:found="albumsFound"
+        :busy="busy"
+        :running-kind="runningKind"
+        :stale="isStale('albums')"
+        @scan="runAlbumsScan"
       />
 
       <template v-if="health">
@@ -832,6 +841,7 @@ import API from '/src/model/api'
 import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'
+import { libraryOnly } from '/src/model/musicPolicy'
 import { formatBytes } from '/src/lib/format'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
@@ -846,6 +856,7 @@ import DoctorCover from '/src/components/settings/doctor/DoctorCover.vue'
 import AiHelper from '/src/components/settings/doctor/AiHelper.vue'
 import FormatsSection from '/src/components/settings/doctor/FormatsSection.vue'
 import BrokenSection from '/src/components/settings/doctor/BrokenSection.vue'
+import AlbumsSection from '/src/components/settings/doctor/AlbumsSection.vue'
 import SlskdFolderBreakdown from '/src/components/settings/doctor/SlskdFolderBreakdown.vue'
 import { playlistCoverOf } from '/src/components/settings/doctor/covers'
 import PlaylistGroupCard from '/src/components/settings/doctor/PlaylistGroupCard.vue'
@@ -877,6 +888,7 @@ const formatsConverted = ref(null)
 const brokenFound = ref(null)
 const brokenReplaced = ref(null)
 const leftoversCleaned = ref(null)
+const albumsFound = ref(null)
 const holdingQueue = ref(false)
 const verifiedFiles = ref([])
 const verifiedTotal = ref(0)
@@ -925,6 +937,12 @@ const dedupeOutcome = computed(() => mergeOutcome(deduped.value))
 // them (a single merge counts nothing).
 const manyMerging = computed(
   () => job.value?.kind === 'dedupe' && progress.value.total > 0
+)
+// Jobs that can stop part-way (between files, groups or albums).
+const stoppable = computed(
+  () =>
+    ['slskd', 'convert', 'albums'].includes(job.value?.kind) ||
+    manyMerging.value
 )
 
 // Groups merged, kept apart or not found again leave the selection.
@@ -1250,6 +1268,7 @@ function applyJob(current) {
       }
     }
   }
+  if (current.kind === 'albums') albumsFound.value = result
   if (current.kind === 'merge') merged.value = result
   if (current.kind === 'playlists') applied.value = result
   if (current.kind === 'navidrome') ndResult.value = result
@@ -1278,6 +1297,9 @@ async function refresh() {
     }
     if (!brokenFound.value && data.last?.broken) {
       brokenFound.value = data.last.broken.result
+    }
+    if (!albumsFound.value && data.last?.albums) {
+      albumsFound.value = data.last.albums.result
     }
     const wasRunning = busy.value
     applyJob(data.job)
@@ -1332,6 +1354,10 @@ function convertFormats(files) {
 
 function runBrokenScan(options = {}) {
   start(() => API.doctorBrokenScan(options))
+}
+
+function runAlbumsScan(scope) {
+  start(() => API.doctorAlbumsScan(scope))
 }
 
 function redownloadBroken(files) {

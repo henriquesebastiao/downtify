@@ -64,7 +64,8 @@ MAX_CANDIDATES = 8
 MIN_OVERLAP = 0.8
 
 #: The Doctor's sections. The health check looks at all of them but
-#: ``slskd``, which has its own (slower) check.
+#: those with their own (slower) check: ``slskd``, ``formats``,
+#: ``broken`` and ``albums`` (which asks Deezer about every album).
 SECTIONS = (
     'slskd',
     'playlists',
@@ -73,14 +74,22 @@ SECTIONS = (
     'relinked',
     'formats',
     'broken',
+    'albums',
 )
-HEALTH_SECTIONS = frozenset(SECTIONS) - {'slskd', 'formats', 'broken'}
-#: The sections each check finds again.
+HEALTH_SECTIONS = frozenset(SECTIONS) - {
+    'slskd',
+    'formats',
+    'broken',
+    'albums',
+}
+#: The sections each check finds again. No repair puts ``albums`` out of
+#: date: its download works out what each album lacks again first.
 CHECKS = {
     'health': HEALTH_SECTIONS,
     'slskd': frozenset({'slskd'}),
     'formats': frozenset({'formats'}),
     'broken': frozenset({'broken'}),
+    'albums': frozenset({'albums'}),
 }
 #: The sections whose findings each repair can change. Merging duplicate
 #: songs rewrites M3Us and removes library files a verified slskd

@@ -3285,6 +3285,76 @@ export default {
         broken_download_failed: '어느 소스에도 없었습니다',
       },
     },
+    albums: {
+      title: '불완전한 앨범',
+      hint: '플레이리스트를 가져오면서 몇 곡만 남은 앨범입니다. 각 앨범은 앨범 완성하기와 같은 방식(Deezer, 없으면 YouTube Music)으로 찾으며, 곡은 그 앨범에 있을 때만 보유한 것으로 셉니다. 검색 결과는 몇 주 동안 보관되므로 다시 확인하면 빠릅니다.',
+      scope: '확인할 앨범',
+      scopeEvery: '모든 앨범',
+      scopeAtLeast: '{count}곡 이상',
+      compilations: '컴필레이션 포함 (Various Artists)',
+      scopeHint:
+        '첫 확인은 Deezer의 한도에 맞춰 모든 앨범을 찾으므로 라이브러리가 크면 시간이 걸립니다. 언제든 멈출 수 있습니다. 이후 확인은 새 앨범만 찾습니다.',
+      check: '앨범 확인',
+      checked: {
+        one: '앨범 {count}개 확인 · {when}',
+        other: '앨범 {count}개 확인 · {when}',
+      },
+      count: {
+        incomplete: '불완전: {count}',
+        complete: '완전: {count}',
+        not_found: '찾을 수 없음: {count}',
+        failed: '확인 못 함: {count}',
+        ignored: '관심 없음: {count}',
+      },
+      lookups: '지금 검색: {looked} · 이전 확인에서: {kept}',
+      stopped: '중지됨. 확인하지 않음: {count}.',
+      failedHint:
+        '검색하지 못했습니다(Deezer가 응답하지 않았고 YouTube Music에 없음). 나중에 다시 확인하세요: {names}',
+      capped:
+        '완성에 가장 가까운 {count}개만 표시합니다. 일부를 다운로드하거나 제외한 뒤 다시 확인하면 나머지가 표시됩니다.',
+      none: '불완전한 앨범이 없습니다.',
+      selectAll: '모두 선택 ({count})',
+      selectHint:
+        '앨범을 선택해 빠진 곡을 다운로드하거나, 하나를 검토해 곡이나 다른 에디션을 고르세요.',
+      selectAlbum: '{title} 선택',
+      listLabel: '불완전한 앨범',
+      owned: '{total}곡 중 {owned}곡',
+      missing: {
+        one: '{count}곡 없음',
+        other: '{count}곡 없음',
+      },
+      queued: {
+        one: '{count}곡 대기열에 추가됨',
+        other: '{count}곡 대기열에 추가됨',
+      },
+      review: '검토',
+      ignore: '관심 없음',
+      ignoredToast: '{album}은(는) 더 이상 표시되지 않습니다.',
+      ignored: '관심 없음: {count} (표시 안 함)',
+      listAgain: '다시 표시',
+      selected: {
+        one: '앨범 {count}개 · 빠진 곡: {songs}',
+        other: '앨범 {count}개 · 빠진 곡: {songs}',
+      },
+      download: {
+        one: '빠진 곡 {count}개 다운로드',
+        other: '빠진 곡 {count}개 다운로드',
+      },
+      downloadTitle: '빠진 곡을 다운로드할까요?',
+      downloadBody:
+        '다운로드할 곡: {songs}, 앨범: {count}. 설정한 소스에서 설정한 순서로 다운로드되며, 앨범 완성하기처럼 해당 앨범(과 폴더)에 들어갑니다. 확인 이후 라이브러리에 들어온 곡은 건너뜁니다.',
+      downloadConfirm: '다운로드',
+      queuedToast: '대기열에 추가된 곡: {count} (앨범: {albums}).',
+      skippedOwned: '확인 이후 이미 라이브러리에 있음: {count}.',
+      failedAlbums: '대기열에 추가 안 됨: {names}.',
+      badge: '불완전 {count}개',
+      error: {
+        albums_not_listed: '마지막 확인에 없음',
+        albums_not_in_library: '더 이상 라이브러리에 없음',
+        albums_check_again: '먼저 다시 확인하세요',
+        albums_edition_unknown: '그 에디션을 찾을 수 없음',
+      },
+    },
     convertError: {
       missing: '파일이 없습니다',
       convert_failed: 'ffmpeg가 읽지 못했습니다',
@@ -3319,6 +3389,8 @@ export default {
       broken_decode: '각 곡을 디코딩하는 중…',
       redownload: '곡을 다시 다운로드하는 중…',
       leftovers_clean: '잔여 파일을 제거하는 중…',
+      albums_list: '라이브러리를 읽는 중…',
+      albums_check: '앨범을 찾는 중…',
       starting: '시작하는 중…',
       library: '라이브러리 읽는 중…',
       playlists: '재생목록 읽는 중…',
@@ -3650,6 +3722,8 @@ export default {
       convert_no_ffmpeg:
         '서버에 ffmpeg가 설치되어 있지 않아 변환할 수 없습니다.',
       ai_not_running: 'AI 도우미가 꺼져 있습니다. 먼저 시작하세요.',
+      albums_unreachable:
+        'Deezer와 YouTube Music 모두 연결할 수 없습니다. 여러 앨범을 연달아 찾지 못했습니다. 서버의 연결을 확인하고 다시 시도하세요.',
       doctor_busy: '닥터가 이미 작업 중입니다.',
       broken_no_ffmpeg:
         '서버에 ffmpeg가 설치되어 있지 않아 곡을 디코딩할 수 없습니다. 정밀 검사 옵션 없이 검사하세요.',

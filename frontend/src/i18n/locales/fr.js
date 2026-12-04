@@ -3370,6 +3370,78 @@ export default {
         broken_download_failed: 'aucune de vos sources ne l’avait',
       },
     },
+    albums: {
+      title: 'Albums incomplets',
+      hint: 'Les albums dont vous n’avez que quelques morceaux, tels que les laisse l’import de playlists. Chaque album est recherché comme le fait Compléter l’album (Deezer, sinon YouTube Music), et un morceau ne compte que si vous l’avez sur cet album. Ce que trouve chaque recherche est conservé quelques semaines, donc revérifier est rapide.',
+      scope: 'Albums à vérifier',
+      scopeEvery: 'Tous les albums',
+      scopeAtLeast: 'Au moins {count} morceaux',
+      compilations: 'Inclure les compilations (Various Artists)',
+      scopeHint:
+        'La première vérification recherche chaque album, au rythme que Deezer autorise, donc une grande bibliothèque prend du temps ; vous pouvez l’arrêter à tout moment. Les suivantes ne recherchent que les nouveaux albums.',
+      check: 'Vérifier les albums',
+      checked: {
+        one: '{count} album vérifié · {when}',
+        other: '{count} albums vérifiés · {when}',
+      },
+      count: {
+        incomplete: 'Incomplets : {count}',
+        complete: 'Complets : {count}',
+        not_found: 'Introuvables : {count}',
+        failed: 'Non vérifiés : {count}',
+        ignored: 'Sans intérêt : {count}',
+      },
+      lookups:
+        'Recherchés maintenant : {looked} · Vérifications précédentes : {kept}',
+      stopped: 'Arrêté. Non vérifiés : {count}.',
+      failedHint:
+        'Recherche impossible (Deezer n’a pas répondu et YouTube Music n’avait rien) ; revérifiez plus tard : {names}',
+      capped:
+        'Listés : les {count} les plus proches d’être complets. Téléchargez-en ou mettez-en de côté, puis revérifiez pour les autres.',
+      none: 'Aucun album incomplet.',
+      selectAll: 'Tout sélectionner ({count})',
+      selectHint:
+        'Cochez des albums pour télécharger ce qui leur manque, ou examinez-en un pour choisir les morceaux ou une autre édition.',
+      selectAlbum: 'Sélectionner {title}',
+      listLabel: 'Albums incomplets',
+      owned: '{owned} sur {total}',
+      missing: {
+        one: '{count} manquant',
+        other: '{count} manquants',
+      },
+      queued: {
+        one: '{count} morceau en file d’attente',
+        other: '{count} morceaux en file d’attente',
+      },
+      review: 'Examiner',
+      ignore: 'Pas intéressé',
+      ignoredToast: '{album} ne sera plus listé.',
+      ignored: 'Sans intérêt : {count} (non listés)',
+      listAgain: 'Les lister à nouveau',
+      selected: {
+        one: '{count} album · morceaux manquants : {songs}',
+        other: '{count} albums · morceaux manquants : {songs}',
+      },
+      download: {
+        one: 'Télécharger {count} morceau manquant',
+        other: 'Télécharger {count} morceaux manquants',
+      },
+      downloadTitle: 'Télécharger les morceaux manquants ?',
+      downloadBody:
+        'Morceaux à télécharger : {songs}, depuis albums : {count}. Ils sont téléchargés depuis vos sources dans votre ordre et rejoignent leur album (et son dossier), comme le fait Compléter l’album. Les morceaux arrivés dans la bibliothèque depuis la vérification sont ignorés.',
+      downloadConfirm: 'Télécharger',
+      queuedToast: 'Morceaux en file d’attente : {count} (albums : {albums}).',
+      skippedOwned:
+        'Déjà dans la bibliothèque depuis la vérification : {count}.',
+      failedAlbums: 'Non mis en file : {names}.',
+      badge: '{count} incomplets',
+      error: {
+        albums_not_listed: 'absent de la dernière vérification',
+        albums_not_in_library: 'n’est plus dans la bibliothèque',
+        albums_check_again: 'revérifiez d’abord',
+        albums_edition_unknown: 'cette édition est introuvable',
+      },
+    },
     convertError: {
       missing: 'le fichier a disparu',
       convert_failed: 'ffmpeg n’a pas pu le lire',
@@ -3404,6 +3476,8 @@ export default {
       broken_decode: 'Décodage de chaque titre…',
       redownload: 'Retéléchargement des morceaux…',
       leftovers_clean: 'Suppression des restes…',
+      albums_list: 'Lecture de la bibliothèque…',
+      albums_check: 'Recherche des albums…',
       starting: 'Démarrage…',
       library: 'Lecture de la bibliothèque…',
       playlists: 'Lecture des playlists…',
@@ -3745,6 +3819,8 @@ export default {
       convert_no_ffmpeg:
         'ffmpeg n’est pas installé sur le serveur, rien ne peut être converti.',
       ai_not_running: 'L’assistant IA est désactivé. Lancez-le d’abord.',
+      albums_unreachable:
+        'Ni Deezer ni YouTube Music ne répondent : plusieurs albums d’affilée n’ont pas pu être recherchés. Vérifiez la connexion du serveur et réessayez.',
       doctor_busy: 'Le Docteur est déjà au travail.',
       broken_no_ffmpeg:
         'ffmpeg n’est pas installé sur le serveur, les titres ne peuvent donc pas être décodés. Lancez la vérification sans l’option approfondie.',

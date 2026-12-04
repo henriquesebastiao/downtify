@@ -3333,6 +3333,76 @@ export default {
         broken_download_failed: 'egyik forrásod sem találta',
       },
     },
+    albums: {
+      title: 'Hiányos albumok',
+      hint: 'Albumok, amelyeknek csak néhány dala van meg, ahogy a lejátszási listák importálása hagyja őket. Minden albumot úgy keres meg, ahogy az Album kiegészítése (Deezer, különben YouTube Music), és egy dal csak akkor számít, ha azon az albumon van meg. Amit egy keresés talál, néhány hétig megmarad, így az újabb ellenőrzés gyors.',
+      scope: 'Ellenőrizendő albumok',
+      scopeEvery: 'Minden album',
+      scopeAtLeast: 'Legalább {count} dal',
+      compilations: 'Válogatások is (Various Artists)',
+      scopeHint:
+        'Az első ellenőrzés minden albumot megkeres, a Deezer korlátain belül, így egy nagy könyvtár eltart egy ideig; bármikor leállíthatod. A későbbiek csak az új albumokat keresik meg.',
+      check: 'Albumok ellenőrzése',
+      checked: {
+        one: '{count} album ellenőrizve · {when}',
+        other: '{count} album ellenőrizve · {when}',
+      },
+      count: {
+        incomplete: 'Hiányos: {count}',
+        complete: 'Teljes: {count}',
+        not_found: 'Nem található: {count}',
+        failed: 'Nem ellenőrizhető: {count}',
+        ignored: 'Nem érdekel: {count}',
+      },
+      lookups: 'Most keresve: {looked} · Korábbi ellenőrzésekből: {kept}',
+      stopped: 'Leállítva. Nem ellenőrzött: {count}.',
+      failedHint:
+        'Nem sikerült megkeresni (a Deezer nem válaszolt, a YouTube Musicnak nem volt semmije); ellenőrizd később újra: {names}',
+      capped:
+        'A {count} legteljesebb látszik. Tölts le vagy tegyél félre néhányat, aztán ellenőrizd újra a többit.',
+      none: 'Nincs hiányos album.',
+      selectAll: 'Összes kijelölése ({count})',
+      selectHint:
+        'Jelölj ki albumokat a hiányzó dalaik letöltéséhez, vagy nézz át egyet a dalok vagy egy másik kiadás kiválasztásához.',
+      selectAlbum: '{title} kijelölése',
+      listLabel: 'Hiányos albumok',
+      owned: '{owned} / {total}',
+      missing: {
+        one: '{count} hiányzik',
+        other: '{count} hiányzik',
+      },
+      queued: {
+        one: '{count} dal sorban',
+        other: '{count} dal sorban',
+      },
+      review: 'Átnézés',
+      ignore: 'Nem érdekel',
+      ignoredToast: 'A(z) {album} többé nem jelenik meg.',
+      ignored: 'Nem érdekel: {count} (nem látszik)',
+      listAgain: 'Mutasd újra',
+      selected: {
+        one: '{count} album · hiányzó dalok: {songs}',
+        other: '{count} album · hiányzó dalok: {songs}',
+      },
+      download: {
+        one: '{count} hiányzó dal letöltése',
+        other: '{count} hiányzó dal letöltése',
+      },
+      downloadTitle: 'Letöltöd a hiányzó dalokat?',
+      downloadBody:
+        'Letöltendő dalok: {songs}, albumokból: {count}. A forrásaidból töltődnek le a te sorrendedben, és bekerülnek az albumukba (és annak mappájába), ahogy az Album kiegészítése teszi. Az ellenőrzés óta a könyvtárba került dalok kimaradnak.',
+      downloadConfirm: 'Letöltés',
+      queuedToast: 'Sorba állított dalok: {count} (albumok: {albums}).',
+      skippedOwned: 'Az ellenőrzés óta már a könyvtárban: {count}.',
+      failedAlbums: 'Nem került sorba: {names}.',
+      badge: '{count} hiányos',
+      error: {
+        albums_not_listed: 'nincs a legutóbbi ellenőrzésben',
+        albums_not_in_library: 'már nincs a könyvtárban',
+        albums_check_again: 'előbb ellenőrizd újra',
+        albums_edition_unknown: 'ez a kiadás nem található',
+      },
+    },
     convertError: {
       missing: 'a fájl eltűnt',
       convert_failed: 'az ffmpeg nem tudta beolvasni',
@@ -3368,6 +3438,8 @@ export default {
       broken_decode: 'Minden dal dekódolása…',
       redownload: 'Dalok újbóli letöltése…',
       leftovers_clean: 'Maradványok eltávolítása…',
+      albums_list: 'A könyvtár beolvasása…',
+      albums_check: 'Albumok keresése…',
       starting: 'Indul…',
       library: 'Könyvtár beolvasása…',
       playlists: 'Listák beolvasása…',
@@ -3706,6 +3778,8 @@ export default {
       convert_no_ffmpeg:
         'Az ffmpeg nincs telepítve a szerveren, így semmi sem alakítható át.',
       ai_not_running: 'Az MI-segéd ki van kapcsolva. Előbb indítsd el.',
+      albums_unreachable:
+        'Sem a Deezer, sem a YouTube Music nem érhető el: több album egymás után nem volt megkereshető. Ellenőrizd a szerver kapcsolatát, és próbáld újra.',
       doctor_busy: 'A Doktor már dolgozik.',
       broken_no_ffmpeg:
         'Az ffmpeg nincs telepítve a szerveren, így a dalok nem dekódolhatók. Futtasd az ellenőrzést az alapos beállítás nélkül.',

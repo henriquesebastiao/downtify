@@ -124,12 +124,22 @@ Navidrome 会将音乐文件夹中的每个 M3U 导入为自己的播放列表�
 
 **移除残留**会永久删除未完成下载的碎片：它们从来都不是歌曲。
 
+## 不完整的专辑
+
+导入播放列表后，很多专辑只剩一两首歌。专辑页面 **⋯** 菜单中的**补全专辑**（见[资料库页面](library-catalog.md#library-page)）可以补上一张专辑缺少的歌曲；这个部分则会找出所有缺歌的专辑。先选择要检查哪些专辑：**所有专辑**，或者只检查**至少 2 首歌曲**或**至少 3 首歌曲**的专辑（只有一首歌的专辑通常只是某个播放列表里的歌），以及是否**包括合辑（Various Artists）**，不勾选时合辑不会检查。然后**检查专辑**会像**补全专辑**一样查找每张专辑：先在 Deezer 上查，Deezer 没有时再查 YouTube Music，挑选版本的方式和判断已拥有歌曲的规则都相同（只有在这张专辑上的歌曲才算已拥有）。检查会显示已完成多少张专辑，可以随时停止，停止前检查过的结果会保留。此时还不会改动任何东西。
+
+查找一张专辑大约需要三次请求，并按 Deezer 允许的速度进行，所以第一次检查每张专辑约需三分之一秒：500 张专辑需要几分钟。每次查找的结果会保存 30 天（没有任何目录收录该专辑时为 7 天），因此下次检查只会查找新的专辑或结果已过期的专辑，**补全专辑**也会用到这些结果。检查最多读取一张专辑的 3 个版本；Deezer 列出更多版本时，专辑自己的对话框会把它们全部查出来。查找失败的专辑（无法连接 Deezer，YouTube Music 也没有结果）会计入**无法检查**，下次再查；连续失败五次后，检查会报错停止，而不是继续请求。
+
+结果按离完整最近的顺序列出不完整的专辑（缺少的歌曲最少的在前，其次是已拥有比例最高的；最多列出 500 张，统计数字则涵盖全部），每张都显示封面、已拥有该版本多少首歌，以及检查时对照的版本。结果还会统计完整的专辑、没有目录收录的专辑、无法检查的专辑和你不感兴趣的专辑。**查看**会打开该专辑的**补全专辑**对话框，可以在里面换一个版本或取消勾选歌曲；从对话框下载后，该行会显示已加入队列的歌曲数。**不感兴趣**会把专辑从列表中移除，之后的检查也会跳过它，直到点击**重新列出**。
+
+勾选专辑或**全选**，然后点击**下载缺少的 N 首歌曲**。确认框会说明来自多少张专辑的多少首歌，确认后服务器会把每张专辑仍缺少的歌曲加入队列，并像**补全专辑**一样写入该专辑自己的标题、专辑艺人和年份以及该版本的曲目编号，让它们加入这张专辑及其文件夹。服务器会先重新计算已拥有的歌曲，所以检查之后已经下载的歌曲不会重复下载。这些歌曲像其他下载一样经过下载队列（按你的顺序使用你的来源，遵守存储配额，跳过已下载的歌曲），并显示在**队列**中。在[仅资料库模式](library-only.md)下不会显示这个部分，因为该模式不进行任何查找。
+
 ## 以新的 Spotify ID 再次下载
 
 Spotify 有时会将播放列表中的曲目替换为同一首歌的新 ID，例如重新发行、重制或地区版本。Downtify 按 ID 记录受监控播放列表的曲目，因此即使没人修改列表，替换后的曲目也会被视为新歌曲并再次下载。检查会列出同一受监控列表中以多个 ID 存在于多个文件的歌曲。
 
 ## API
 
-接口均仅限管理员，位于 `/api/doctor` 下：`GET /api/doctor`（运行中或最近一次任务，以及每类检查的最近结果）、`POST /scan`、`POST /cancel`、`POST /slskd/scan`、`GET /slskd/files`、`POST /slskd/clean`、`POST /slskd/release`、`POST /playlists/preview`、`POST /playlists/merge`、`POST /navidrome/repair`、`POST /broken/scan`（`thorough`，可选）、`POST /broken/redownload`（`files`）和 `POST /broken/leftovers/clean`（`files`）。同一时间只运行一个医生任务。`GET /api/doctor` 还会列出已过期的部分（`stale`）；在重新检查之前，这些部分的修复会返回 `409` 和 `rescan_first`。
+接口均仅限管理员，位于 `/api/doctor` 下：`GET /api/doctor`（运行中或最近一次任务，以及每类检查的最近结果）、`POST /scan`、`POST /cancel`、`POST /slskd/scan`、`GET /slskd/files`、`POST /slskd/clean`、`POST /slskd/release`、`POST /playlists/preview`、`POST /playlists/merge`、`POST /navidrome/repair`、`POST /broken/scan`（`thorough`，可选）、`POST /broken/redownload`（`files`）、`POST /broken/leftovers/clean`（`files`）、`POST /albums/scan`（`min_songs`：1、2 或 3，以及 `compilations`）、`POST /albums/download`（`albums`：上次检查列出的 `[{artist, album, edition: {source, id}}]`）、`POST /albums/ignore`（`albums`：`[{artist, album}]`）和 `POST /albums/ignore/reset`。专辑检查和下载在仅资料库模式下返回 `409`。同一时间只运行一个医生任务。`GET /api/doctor` 还会列出已过期的部分（`stale`）；在重新检查之前，这些部分的修复会返回 `409` 和 `rescan_first`。
 
 [AI 助手](#ai-helper)的接口同样仅限管理员：`GET /api/doctor/ai`（是否在运行、密钥和建议）、`POST /ai/start`、`POST /ai/stop`、`PUT /ai/settings`（`can_apply`）、`POST /ai/apply` 和 `POST /ai/dismiss`（`ids`），以及 `POST /ai/clear`。助手本身连接 `/api/doctor/ai/mcp`（基于 HTTP 的 MCP，每个 `POST` 返回一个 JSON 应答），它用助手的密钥（`Authorization: Bearer`）代替登录。
