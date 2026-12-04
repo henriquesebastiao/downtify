@@ -2265,10 +2265,10 @@ export default {
     coverSizeRaisedShort: 'Portée à {px} px par la taille minimale de pochette',
     artistCover: "Obtenir automatiquement les photos d'artiste",
     artistCoverHint:
-      "Télécharge la photo de l'artiste dans .metadata/ArtistImage ; utilisable aussi par des services comme Navidrome.",
+      "Enregistre la photo d'artiste la plus nette trouvée (Apple Music, Spotify, YouTube Music ou Deezer) dans .metadata/ArtistImage ; utilisable aussi par des services comme Navidrome. Les petites photos enregistrées avant sont remplacées par des plus nettes une fois par jour.",
     artistCoverBanner: "Obtenir automatiquement les bannières d'artiste",
     artistCoverBannerHint:
-      "Télécharge la bannière hero de l'artiste pour un rendu plus soigné, enregistrée dans .metadata/ArtistBannerImage.",
+      'Enregistre la bannière large la plus nette trouvée (Spotify, YouTube Music ou Apple Music) dans .metadata/ArtistBannerImage. Les petites bannières ou les bannières vides enregistrées avant sont remplacées par des plus nettes une fois par jour.',
     lyricsGroup: 'Paroles',
     lyrics: 'Télécharger les paroles',
     lyricsHint:

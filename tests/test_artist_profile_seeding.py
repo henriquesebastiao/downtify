@@ -211,7 +211,7 @@ def test_the_photo_and_banner_come_after_the_saved_text(monkeypatch, tmp_path):
     _Services(monkeypatch)
     seen: list[tuple[str, bool]] = []
 
-    def record(download_dir, name, kind, spotify_id):
+    def record(download_dir, name, kind, spotify_id, platform_ids):
         seen.append((kind, ap._profile_path_for(download_dir, name).is_file()))
 
     monkeypatch.setattr(ap, '_seed_image_from_streams', record)

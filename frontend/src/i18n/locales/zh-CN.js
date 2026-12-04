@@ -2061,10 +2061,10 @@ export default {
     coverSizeRaisedShort: '已被最小封面尺寸提高到 {px} px',
     artistCover: '自动获取艺人照片',
     artistCoverHint:
-      '将艺人照片下载到 .metadata/ArtistImage，也可供 Navidrome 等服务使用。',
+      '将找到的最清晰的艺人照片（Apple Music、Spotify、YouTube Music 或 Deezer）保存到 .metadata/ArtistImage，也可供 Navidrome 等服务使用。之前保存的小照片每天会换成更清晰的一次。',
     artistCoverBanner: '自动获取艺人横幅',
     artistCoverBannerHint:
-      '下载艺人横幅以丰富页面展示，保存到 .metadata/ArtistBannerImage。',
+      '将找到的最清晰的宽横幅（Spotify、YouTube Music 或 Apple Music）保存到 .metadata/ArtistBannerImage。之前保存的小横幅或空白横幅每天会换成更清晰的一次。',
     lyricsGroup: '歌词',
     lyrics: '下载歌词',
     lyricsHint:

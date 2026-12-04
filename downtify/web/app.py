@@ -56,6 +56,7 @@ from downtify.core.server_port import (
 )
 from downtify.core.startup_timing import StartupTimings
 from downtify.core.update_check import UpdateChecker, update_check_loop
+from downtify.discovery import artist_art_sharpen
 from downtify.discovery.discover import DiscoverStore
 from downtify.downloads.download_sources import DownloadSources
 from downtify.downloads.downloader import Downloader
@@ -109,6 +110,7 @@ from downtify.playlists.spotify_cache import (
     PlaylistSpotifyCache,
     playlist_spotify_cache_loop,
 )
+from downtify.services import artists as artist_service
 from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
 from downtify.services import library as library_service
@@ -672,6 +674,16 @@ def build_app() -> FastAPI:
         # Pause downloads before the disk is full (downtify/downloads/disk_guard.py).
         app_state.spawn_task(
             usage_service.disk_guard_loop(), name='disk-guard-loop'
+        )
+        # Saved artist photos/banners swapped for sharper copies once a
+        # day (downtify/discovery/artist_art_sharpen.py).
+        app_state.spawn_task(
+            artist_art_sharpen.sharpen_loop(
+                artist_service.artist_profile_download_dir,
+                app_state.state.settings,
+                artist_service.artist_image_kinds_to_save,
+            ),
+            name='artist-art-sharpen',
         )
         # Automatic backups (Settings > Server > Backups).
         app_state.spawn_task(

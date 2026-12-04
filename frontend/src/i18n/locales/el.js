@@ -2253,10 +2253,10 @@ export default {
     coverSizeRaisedShort: 'Αυξάνεται στα {px} px από το ελάχιστο μέγεθος',
     artistCover: 'Αυτόματη λήψη φωτογραφιών καλλιτεχνών',
     artistCoverHint:
-      'Κατεβάζει τη φωτογραφία του καλλιτέχνη στο .metadata/ArtistImage· μπορεί επίσης να χρησιμοποιηθεί σε υπηρεσίες όπως το Navidrome.',
+      'Αποθηκεύει την πιο καθαρή φωτογραφία καλλιτέχνη που βρέθηκε (Apple Music, Spotify, YouTube Music ή Deezer) στο .metadata/ArtistImage· μπορεί επίσης να χρησιμοποιηθεί σε υπηρεσίες όπως το Navidrome. Οι μικρές φωτογραφίες που αποθηκεύτηκαν νωρίτερα αντικαθίστανται με πιο καθαρές μία φορά την ημέρα.',
     artistCoverBanner: 'Αυτόματη λήψη banner καλλιτεχνών',
     artistCoverBannerHint:
-      'Κατεβάζει το hero banner του καλλιτέχνη για πιο εντυπωσιακή εμφάνιση, αποθηκευμένο στο .metadata/ArtistBannerImage.',
+      'Αποθηκεύει το πιο καθαρό φαρδύ banner που βρέθηκε (Spotify, YouTube Music ή Apple Music) στο .metadata/ArtistBannerImage. Τα μικρά ή κενά banner που αποθηκεύτηκαν νωρίτερα αντικαθίστανται με πιο καθαρά μία φορά την ημέρα.',
     lyricsGroup: 'Στίχοι',
     lyrics: 'Λήψη στίχων',
     lyricsHint:

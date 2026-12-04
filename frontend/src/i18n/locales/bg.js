@@ -2199,10 +2199,10 @@ export default {
     coverSizeRaisedShort: 'Повишено до {px} px от минималния размер',
     artistCover: 'Автоматично получаване на снимки на изпълнители',
     artistCoverHint:
-      'Изтегля снимката на изпълнителя в .metadata/ArtistImage; може да се използва и в услуги като Navidrome.',
+      'Запазва най-ясната намерена снимка на изпълнителя (Apple Music, Spotify, YouTube Music или Deezer) в .metadata/ArtistImage; може да се използва и в услуги като Navidrome. Малките снимки, запазени по-рано, се заменят с по-ясни веднъж на ден.',
     artistCoverBanner: 'Автоматично получаване на банери на изпълнители',
     artistCoverBannerHint:
-      'Изтегля hero банера на изпълнителя за по-богат външен вид, запазен в .metadata/ArtistBannerImage.',
+      'Запазва най-ясния намерен широк банер (Spotify, YouTube Music или Apple Music) в .metadata/ArtistBannerImage. Малките или празни банери, запазени по-рано, се заменят с по-ясни веднъж на ден.',
     lyricsGroup: 'Текстове',
     lyrics: 'Изтегляне на текстове',
     lyricsHint:

@@ -7,13 +7,18 @@ import asyncio
 import base64
 import json
 import os
+import struct
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi import HTTPException
 
-from downtify.discovery import artist_photo_proxy, artist_profile
+from downtify.discovery import (
+    artist_art_sources,
+    artist_photo_proxy,
+    artist_profile,
+)
 from downtify.downloads.downloader import Downloader
 from downtify.library.track_index import TrackIndex
 from downtify.services import artists as artist_service
@@ -26,6 +31,35 @@ _TINY_PNG = base64.b64decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQ'
     'UBAScY42YAAAAASUVORK5CYII='
 )
+
+
+def _png_of(width, height):
+    """A PNG saying *width* x *height* in its header - enough for
+    image_dimensions, which reads only the header."""
+
+    return (
+        b'\x89PNG\r\n\x1a\n'
+        + struct.pack('>I', 13)
+        + b'IHDR'
+        + struct.pack('>II', width, height)
+        + b'\x08\x02\x00\x00\x00'
+        # Real pictures take room: an empty one would look blank.
+        + bytes(width * height // 50)
+    )
+
+
+@pytest.fixture(autouse=True)
+def _artist_pictures_download_without_a_network(monkeypatch):
+    """Seeding measures each picture it is offered (see
+    artist_art_sources.best_picture). Here every picture "downloads": one
+    whose URL says banner is a wide 2660 x 1140, any other a 640 px square
+    - the sizes Spotify gives."""
+
+    def fetch(source, url):
+        size = (2660, 1140) if 'banner' in url else (640, 640)
+        return artist_art_sources.Picture(source, url, _png_of(*size), *size)
+
+    monkeypatch.setattr(artist_art_sources, 'fetch_picture', fetch)
 
 
 @pytest.fixture(autouse=True)
@@ -1410,9 +1444,7 @@ def test_ensure_profile_seeds_photo_and_banner_from_spotify(tmp_path):
             'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
         patch(
             'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
@@ -1439,11 +1471,9 @@ def test_ensure_profile_seeds_photo_and_banner_from_spotify(tmp_path):
             image_kinds=_BOTH_KINDS,
         )
     calls = {c.args[2]: c for c in mock_save.call_args_list}
-    assert calls[artist_profile.KIND_PHOTO].args[3] == 'https://img/photo.jpg'
+    assert calls[artist_profile.KIND_PHOTO].kwargs['origin'] == '/photo.jpg'
     assert calls[artist_profile.KIND_PHOTO].kwargs['source'] == 'spotify'
-    assert (
-        calls[artist_profile.KIND_BANNER].args[3] == 'https://img/banner.jpg'
-    )
+    assert calls[artist_profile.KIND_BANNER].kwargs['origin'] == '/banner.jpg'
     assert calls[artist_profile.KIND_BANNER].kwargs['source'] == 'spotify'
     # The resolved id is cached, not just used transiently for images.
     assert profile['platforms_id']['spotify'] == 'artist123'
@@ -1459,13 +1489,15 @@ def test_ensure_profile_falls_back_to_youtube_when_spotify_has_nothing(
         ),
         patch(
             'downtify.discovery.artist_profile.providers.search_artists',
-            return_value=[
-                {'name': 'new artist', 'cover_url': 'https://img/yt.jpg'}
-            ],
+            return_value=[{'name': 'new artist', 'artist_id': 'UCnew'}],
         ),
         patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+            'downtify.discovery.artist_art_sources.providers.artist_info_from_channel_id',
+            return_value={
+                'cover_url': 'https://lh3.googleusercontent.com/yt=w1200-h1200-l90-rj'
+            },
+        ),
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
         patch(
             'downtify.discovery.artist_profile.apple_music.resolve_artist_id',
             return_value=None,
@@ -1491,10 +1523,15 @@ def test_ensure_profile_falls_back_to_youtube_when_spotify_has_nothing(
             track_index=_fake_track_index(),
             image_kinds=_BOTH_KINDS,
         )
-    assert mock_save.call_count == 2
-    for c in mock_save.call_args_list:
-        assert c.args[3] == 'https://img/yt.jpg'
-        assert c.kwargs['source'] == 'youtube'
+    # The square YouTube Music picture is the photo; it is no banner (it
+    # used to be saved as one too, and looked blurry stretched wide).
+    assert [c.args[2] for c in mock_save.call_args_list] == [
+        artist_profile.KIND_PHOTO
+    ]
+    photo = mock_save.call_args
+    assert photo.kwargs['source'] == 'youtube'
+    # Asked for at the largest size, not the cover size.
+    assert photo.kwargs['origin'] == '/yt=w3000-h3000-l90-rj'
 
 
 def test_ensure_profile_fills_bio_and_platform_ids(tmp_path):
@@ -1581,9 +1618,7 @@ def test_ensure_profile_persists_even_when_nothing_found(tmp_path):
 
 def test_ensure_profile_without_track_index_or_match_seeds_nothing(tmp_path):
     with (
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
         patch(
             'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
@@ -1995,9 +2030,7 @@ def test_ensure_profile_without_a_spotify_track_uses_the_name_search(
         patch(
             'downtify.discovery.artist_profile.providers.search_artists'
         ) as ytm,
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
     ):
         index = MagicMock()
         index.spotify_id_for_filename.return_value = None
@@ -2280,9 +2313,7 @@ def _ensure_with_kinds(tmp_path, image_kinds=None):
             'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[],
         ) as ytm,
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
     ):
         profile = artist_profile.ensure_profile(
             tmp_path, 'Linkin Park', [], 'en', **kwargs
@@ -2326,9 +2357,7 @@ def test_ensure_profile_youtube_fallback_is_also_gated(tmp_path):
             'downtify.discovery.artist_profile.providers.search_artists',
             return_value=[{'name': 'Nobody', 'cover_url': 'https://yt/x.jpg'}],
         ),
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
     ):
         artist_profile.ensure_profile(tmp_path, 'Nobody', [], 'en')
     mock_save.assert_not_called()
@@ -2390,9 +2419,7 @@ def _ensure_endpoint_saved_kinds(app_state, settings):
             'downtify.discovery.artist_profile.spotify.related_artist_names_from_id',
             return_value=[],
         ),
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
     ):
         request = _JsonRequest({'name': 'Linkin Park', 'lang': 'en'})
         asyncio.run(artists_routes.artist_profile_ensure_endpoint(request))
@@ -2903,17 +2930,21 @@ def test_the_youtube_photo_fallback_matches_the_name_the_disk_kept(tmp_path):
     with (
         patch(
             'downtify.discovery.artist_profile.providers.search_artists',
-            return_value=[{'name': 'AC/DC', 'cover_url': 'https://yt/x.jpg'}],
+            return_value=[{'name': 'AC/DC', 'artist_id': 'UCacdc'}],
         ),
         patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+            'downtify.discovery.artist_art_sources.providers.artist_info_from_channel_id',
+            return_value={
+                'cover_url': 'https://lh3.googleusercontent.com/yt=w1200-h1200-l90-rj'
+            },
+        ) as info,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
     ):
         artist_profile._seed_image_from_streams(
             tmp_path, 'ACDC', artist_profile.KIND_PHOTO, None
         )
+    info.assert_called_once_with('UCacdc')
     assert mock_save.call_count == 1
-    assert mock_save.call_args.args[3] == 'https://yt/x.jpg'
     assert mock_save.call_args.kwargs['source'] == 'youtube'
 
 
@@ -2921,13 +2952,9 @@ def test_the_youtube_photo_fallback_ignores_a_different_artist(tmp_path):
     with (
         patch(
             'downtify.discovery.artist_profile.providers.search_artists',
-            return_value=[
-                {'name': 'AC/DC Tribute', 'cover_url': 'https://yt/x.jpg'}
-            ],
+            return_value=[{'name': 'AC/DC Tribute', 'artist_id': 'UCother'}],
         ),
-        patch(
-            'downtify.discovery.artist_profile.fetch_and_save_image'
-        ) as mock_save,
+        patch('downtify.discovery.artist_profile.save_image') as mock_save,
     ):
         artist_profile._seed_image_from_streams(
             tmp_path, 'ACDC', artist_profile.KIND_PHOTO, None

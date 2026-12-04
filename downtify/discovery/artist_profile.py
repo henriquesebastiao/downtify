@@ -21,7 +21,8 @@ is the secondary bio source (used only when Apple's bio is empty for
 that artist/language) and the only source for social links and related
 artists. Always fetched on demand (a button on the artist page) - except
 for a brand-new artist's very first profile, seeded automatically by
-:func:`ensure_profile` (photo/banner from Spotify/YouTube Music - only
+:func:`ensure_profile` (photo/banner: the sharpest the artist's services have,
+see :mod:`downtify.discovery.artist_art_sources` - only
 the ones the user's settings allow - and bio/social/platform ids the same
 way the button would).
 
@@ -53,6 +54,7 @@ from urllib.parse import urlsplit
 import httpx
 from loguru import logger
 
+from downtify.discovery import artist_art_sources
 from downtify.downloads.downloader import _sanitize
 from downtify.downloads.naming import file_name_key
 from downtify.metadata import apple_music, deezer, spotify
@@ -192,11 +194,35 @@ def fetch_and_save_image(
     image_url: str,
     source: str = '',
 ) -> str:
-    """Download *image_url* and save it as *name*'s photo/banner."""
+    """Download *image_url* and save it as *name*'s photo/banner.
+
+    A YouTube Music picture is asked for at its largest size (see
+    :func:`downtify.discovery.artist_art_sources.larger_url`), whatever
+    size the address asked for; the address as given still names it
+    (``current_cover``), so the picker keeps marking it as the one in use.
+
+    This is the picker's save: the picture is noted as picked by hand
+    (``art_picked``), so the background check for sharper pictures (see
+    :mod:`downtify.discovery.artist_art_sharpen`) leaves it alone.
+    """
 
     url = (image_url or '').strip()
     if not url:
         raise ValueError('No image URL given')
+    larger = artist_art_sources.larger_url(url)
+    if larger != url:
+        picture = artist_art_sources.fetch_picture(source, larger)
+        if picture is not None:
+            saved = save_image(
+                download_dir,
+                name,
+                kind,
+                picture.data,
+                source=source,
+                origin=_origin_path(url),
+            )
+            set_picked(download_dir, name, kind, True)
+            return saved
     try:
         resp = httpx.get(
             url, timeout=_IMAGE_FETCH_TIMEOUT, follow_redirects=True
@@ -207,7 +233,7 @@ def fetch_and_save_image(
             'Artist art fetch failed for {}', url[:200]
         )
         raise ValueError('Could not fetch that image') from exc
-    return save_image(
+    saved = save_image(
         download_dir,
         name,
         kind,
@@ -215,6 +241,24 @@ def fetch_and_save_image(
         source=source,
         origin=_origin_path(url),
     )
+    set_picked(download_dir, name, kind, True)
+    return saved
+
+
+def set_picked(download_dir: Path, name: str, kind: str, picked: bool) -> None:
+    """Note in the profile (``art_picked``) whether *name*'s *kind* was
+    picked by hand in the artist-art picker."""
+
+    profile = load_profile(download_dir, name)
+    marks = dict(profile.get('art_picked') or {})
+    if bool(marks.get(kind)) == picked:
+        return
+    if picked:
+        marks[kind] = True
+    else:
+        marks.pop(kind, None)
+    profile['art_picked'] = marks
+    _save_profile(download_dir, name, profile)
 
 
 def delete_image(download_dir: Path, name: str, kind: str) -> bool:
@@ -226,6 +270,7 @@ def delete_image(download_dir: Path, name: str, kind: str) -> bool:
     except FileNotFoundError:
         return False
     _set_current_cover(download_dir, name, kind, '')
+    set_picked(download_dir, name, kind, False)
     return True
 
 
@@ -269,6 +314,10 @@ def _default_profile(name: str) -> dict[str, Any]:
         # candidate with the same image as the one in use.
         'current_cover': '',
         'current_cover_banner': '',
+        # Written only once used, both for the background check for sharper
+        # pictures (downtify.discovery.artist_art_sharpen): 'art_checked',
+        # when it last looked ({kind: {at, mtime}}), and 'art_picked', the
+        # kinds picked by hand in the picker ({kind: true}), left alone.
     }
 
 
@@ -767,61 +816,52 @@ def _seed_image_from_streams(
     name: str,
     kind: str,
     spotify_artist_id: Optional[str],
+    platform_ids: Optional[dict[str, str]] = None,
 ) -> None:
-    """Save *name*'s photo/banner from Spotify, given an already-
-    resolved artist id (see :func:`resolve_spotify_artist_id`). Falls
-    back to an exact YouTube Music name match when Spotify has nothing
-    (no id at all, or the artist simply has no banner set there). No-op
-    if this *kind* is already saved.
+    """Save *name*'s photo/banner: the sharpest of the right shape among
+    the services the artist is linked to (*platform_ids*, plus the
+    already-resolved Spotify id - see :func:`resolve_spotify_artist_id`),
+    chosen by :func:`downtify.discovery.artist_art_sources.best_picture`.
+    With none of them answering, an exact YouTube Music name match is
+    tried. No-op if this *kind* is already saved.
     """
 
     if image_path_for(download_dir, name, kind).is_file():
         return
 
+    ids = dict(platform_ids or {})
     if spotify_artist_id:
-        url = ''
-        try:
-            url = (
-                spotify.artist_banner_url_from_id(spotify_artist_id)
-                if kind == KIND_BANNER
-                else spotify.artist_image_url_from_id(spotify_artist_id)
+        ids['spotify'] = spotify_artist_id
+    picture = artist_art_sources.best_picture(kind, ids)
+    if picture is None and not ids.get('youtubemusic'):
+        channel_id = _youtube_music_id_by_exact_name(name)
+        if channel_id:
+            picture = artist_art_sources.best_picture(
+                kind, {'youtubemusic': channel_id}
             )
-        except Exception:
-            logger.opt(exception=True).debug(
-                'Spotify artist art seed failed for {} ({})',
-                spotify_artist_id,
-                kind,
-            )
-        if url:
-            try:
-                fetch_and_save_image(
-                    download_dir, name, kind, url, source='spotify'
-                )
-            except ValueError:
-                logger.debug(
-                    'Could not save seeded Spotify {} for {}', kind, name
-                )
-            return
+    if picture is None:
+        return
+    try:
+        save_image(
+            download_dir,
+            name,
+            kind,
+            picture.data,
+            source=picture.source,
+            origin=_origin_path(picture.url),
+        )
+    except ValueError:
+        logger.debug('Could not save seeded {} for {}', kind, name)
 
+
+def _youtube_music_id_by_exact_name(name: str) -> str:
     wanted = file_name_key(name)
     if not wanted:
-        return
+        return ''
     for artist in providers.search_artists(name, limit=25):
-        if file_name_key(str(artist.get('name') or '')) != wanted:
-            continue
-        url = artist.get('cover_url') or ''
-        if url:
-            try:
-                fetch_and_save_image(
-                    download_dir, name, kind, url, source='youtube'
-                )
-            except ValueError:
-                logger.debug(
-                    'Could not save seeded YouTube Music {} for {}',
-                    kind,
-                    name,
-                )
-        return
+        if file_name_key(str(artist.get('name') or '')) == wanted:
+            return str(artist.get('artist_id') or '')
+    return ''
 
 
 def ensure_profile(
@@ -837,7 +877,7 @@ def ensure_profile(
     them yet: bio/social/origin/etc from Apple Music and Deezer (see
     :func:`_fill_profile`) and platform ids via :func:`resolve_platform_ids`
     - exactly as if the user had opened the picker and clicked the fetch
-    button themselves - then photo/banner from Spotify/YouTube Music (see
+    button themselves - then photo/banner, the sharpest found (see
     :func:`_seed_image_from_streams`), only the kinds in *image_kinds*,
     which callers derive from the user's ``download_cover_art_artist``/
     ``download_cover_art_artist_banner`` settings (none by default: an
@@ -920,7 +960,11 @@ def _seed_profile(
     for kind in image_kinds:
         try:
             _seed_image_from_streams(
-                download_dir, name, kind, spotify_artist_id
+                download_dir,
+                name,
+                kind,
+                spotify_artist_id,
+                profile['platforms_id'],
             )
         except Exception:
             logger.opt(exception=True).debug(

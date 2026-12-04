@@ -294,3 +294,84 @@ def fetch_artist_full(artist_id: str, lang: str) -> dict[str, Any]:
         'banner_bg_color': hero_bg,
         'applemusic_id': url_match.group(1) if url_match else '',
     }
+
+
+#: Apple's artwork servers make any size up to the original; nothing gains
+#: from more than this for an artist photo or banner.
+ARTWORK_MAX_PX = 3000
+
+#: Editorial pictures that work as a wide artist banner, best first. Only
+#: well-known artists have any. ``centeredFullscreenBackground`` (2:1) is
+#: a plain photo; ``bannerUber`` (4:1) can carry a printed title.
+_BANNER_ARTWORK_KEYS = ('centeredFullscreenBackground', 'bannerUber')
+
+
+def _artwork_image(artwork: Any) -> Optional[dict[str, Any]]:
+    """``{url, width, height}`` for one of Apple's artwork objects, asked
+    for at its original size (at most :data:`ARTWORK_MAX_PX` wide), or
+    ``None``. Apple's url is a template (``.../{w}x{h}bb.jpg``)."""
+
+    if not isinstance(artwork, dict):
+        return None
+    template = str(artwork.get('url') or '')
+    try:
+        width = int(artwork.get('width') or 0)
+        height = int(artwork.get('height') or 0)
+    except (TypeError, ValueError):
+        return None
+    if not template or '{w}' not in template or width <= 0 or height <= 0:
+        return None
+    if width > ARTWORK_MAX_PX:
+        height = round(height * ARTWORK_MAX_PX / width)
+        width = ARTWORK_MAX_PX
+    url = (
+        template
+        .replace('{w}', str(width))
+        .replace('{h}', str(height))
+        .replace('{c}', str(artwork.get('defaultCropCode') or 'bb'))
+        .replace('{f}', 'jpg')
+    )
+    return {'url': url, 'width': width, 'height': height}
+
+
+def artist_artwork(artist_id: str) -> dict[str, Optional[dict[str, Any]]]:
+    """An Apple Music artist's photo and wide banner at full size:
+    ``{'photo': {url, width, height} | None, 'banner': ... | None}``.
+
+    The photo is the artist's own square picture (often 1,000 to 2,400
+    px, where Spotify stops at 640). The banner is an editorial picture
+    (see :data:`_BANNER_ARTWORK_KEYS`) and only exists for well-known
+    artists. Raises :class:`ValueError` when Apple Music didn't answer.
+    """
+
+    storefront, _tag = _DEFAULT_STOREFRONT_LANG
+    try:
+        token = _current_token()
+        resp = httpx.get(
+            _CATALOG_URL.format(storefront=storefront, artist_id=artist_id),
+            params={'extend': 'editorialArtwork'},
+            headers={
+                'Authorization': f'Bearer {token}',
+                'Origin': 'https://music.apple.com',
+                'Referer': 'https://music.apple.com/',
+            },
+            timeout=_TIMEOUT,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+    except Exception as exc:
+        logger.opt(exception=True).debug(
+            'Apple Music artwork fetch failed for {}', artist_id
+        )
+        raise ValueError('Could not fetch artwork from Apple Music') from exc
+
+    rows = payload.get('data') if isinstance(payload, dict) else None
+    attrs = (rows[0] or {}).get('attributes') or {} if rows else {}
+    editorial = attrs.get('editorialArtwork') or {}
+    banner = None
+    if isinstance(editorial, dict):
+        for key in _BANNER_ARTWORK_KEYS:
+            banner = _artwork_image(editorial.get(key))
+            if banner is not None:
+                break
+    return {'photo': _artwork_image(attrs.get('artwork')), 'banner': banner}
