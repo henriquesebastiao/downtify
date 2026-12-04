@@ -4,6 +4,13 @@
   default 30) and ``?tz=`` (the viewer's UTC offset in minutes, ``60``
   for UTC+1; default 0): the signed-in account's listening and download
   stats, see :func:`downtify.player.account_stats.stats_report`.
+* ``GET /api/stats/year`` - ``?year=`` (2000 to next year; default the
+  viewer's current one) and ``?tz=`` as above: **Your year in music**,
+  the account's plays in that calendar year - totals, top 5 artists,
+  songs and albums with a library file for their cover, genres, plays
+  per month, the busiest day, the first song, the artists first played
+  that year and the longest streak; see
+  :func:`downtify.player.year_recap.year_report`.
 * ``POST /api/stats/listens`` - a streamed song that isn't in the
   library played long enough to count (the web player sends it when it
   would send ``POST /api/discover/listens`` for a library song): body
@@ -34,6 +41,7 @@ from downtify.player.account_stats import (
     DEFAULT_PERIOD,
     clean_offset,
     clean_period,
+    clean_year,
     owned_songs,
     period_for,
     stats_report,
@@ -46,7 +54,9 @@ from downtify.player.play_history import (
     parse_played_at,
     play_row,
 )
+from downtify.player.year_recap import attach_covers, recap
 from downtify.services import state as app_state
+from downtify.services.access import entries_for_request
 from downtify.web import deps
 
 router = APIRouter()
@@ -87,6 +97,7 @@ def _report(
         listening,
         songs,
         first_played=history.first_played(user_id),
+        years=history.play_years(user_id, offset),
     )
 
 
@@ -105,6 +116,56 @@ async def get_stats(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return await asyncio.to_thread(_report, user_id, history, period, offset)
+
+
+def _browsable_entries(request: Request) -> list[dict[str, Any]]:
+    """The library rows *request* may browse (songs an admin hid from
+    users are left out), for covers - none when they can't be read."""
+
+    try:
+        return entries_for_request(request)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Year in music: could not read the library'
+        )
+        return []
+
+
+def _year(
+    request: Request,
+    user_id: int,
+    history: PlayHistory,
+    year: int,
+    offset: int,
+) -> dict[str, Any]:
+    report = recap(history, user_id, year, offset, datetime.now(timezone.utc))
+    played = report['totals']['plays']
+    return attach_covers(report, _browsable_entries(request) if played else [])
+
+
+@router.get('/api/stats/year')
+async def get_year(
+    request: Request,
+    year: str = Query(''),
+    tz: str = Query('0'),
+) -> dict[str, Any]:
+    """The signed-in account's own **Your year in music** for *year*
+    (default: the viewer's current year)."""
+
+    user_id, history = _history(request)
+    now = datetime.now(timezone.utc)
+    try:
+        offset = clean_offset(tz)
+        wanted = (
+            clean_year(year, now)
+            if year.strip()
+            else period_for(0, offset, now).today.year
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return await asyncio.to_thread(
+        _year, request, user_id, history, wanted, offset
+    )
 
 
 def _text(payload: dict[str, Any], name: str, *, required: bool) -> str:

@@ -21,7 +21,9 @@ records them here only: Discover keeps learning from library songs alone.
 The rows are private to their account. :meth:`PlayHistory.clear` (the
 Stats page's **Clear statistics**) and :meth:`PlayHistory.remove_user`
 (a deleted account) delete them; nothing else does - a row is about 200
-bytes, and yearly stats need the whole year.
+bytes, and yearly stats need the whole year (**Your year in music**,
+:mod:`downtify.player.year_recap`, also needs every artist's first play
+ever).
 
 Stored in ``downtify_library.db`` (``play_history``), or in PostgreSQL
 when the server uses it (migration ``0009_play_history``).
@@ -31,7 +33,7 @@ from __future__ import annotations
 
 import math
 from contextlib import AbstractContextManager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -50,6 +52,12 @@ MAX_PLAY_SECONDS = 6 * 3600
 TOP_LIMIT = 10
 #: Genres listed by name; the rest are added up as ``other``.
 GENRE_LIMIT = 12
+#: How much of a stored timestamp a time bucket of :meth:`PlayHistory.summary`
+#: keeps: the UTC hour (``'2026-12-02T10'``), or the minute
+#: (``'2026-12-02T10:05'``) for a viewer whose days don't start on a UTC
+#: hour (UTC+5:30, say).
+HOUR = 13
+MINUTE = 16
 
 
 def _now() -> datetime:
@@ -245,6 +253,24 @@ class PlayHistory:
             return column
         return f'{column} COLLATE "C"'
 
+    @staticmethod
+    def _range(
+        user_id: int, since: Optional[str], until: Optional[str]
+    ) -> tuple[str, list[Any]]:
+        """The ``WHERE`` clause (and its parameters) of *user_id*'s plays
+        from *since* up to, not including, *until* (either ``None``: no
+        bound) - both :func:`stamp` texts."""
+
+        where = 'user_id = ?'
+        params: list[Any] = [int(user_id)]
+        if since:
+            where += ' AND played_at >= ?'
+            params.append(since)
+        if until:
+            where += ' AND played_at < ?'
+            params.append(until)
+        return where, params
+
     def first_played(self, user_id: int) -> Optional[str]:
         """When *user_id*'s earliest recorded play was, or ``None``."""
 
@@ -261,31 +287,34 @@ class PlayHistory:
         user_id: int,
         since: Optional[str] = None,
         limit: int = TOP_LIMIT,
+        *,
+        until: Optional[str] = None,
+        bucket: int = HOUR,
     ) -> dict[str, Any]:
-        """*user_id*'s plays from *since* (a :func:`stamp`; ``None``: all
-        of them), added up in the database - a fixed handful of queries,
-        however many plays there are.
+        """*user_id*'s plays from *since* up to *until* (:func:`stamp`
+        texts; ``None``: no bound), added up in the database - a fixed
+        handful of queries, however many plays there are.
 
-        ``{plays, seconds, tracks, artists, top_artists, top_albums,
-        top_tracks, genres, no_genre, other_genres, hours}``: the totals
-        (``tracks`` and ``artists`` count different ones), the *limit*
-        most played artists, albums and songs (most plays first, then the
-        longest listened, then by key), plays per genre (case folded) and
-        ``hours``, plays and seconds per UTC hour (``'2026-12-02T10'``),
-        oldest first, for the caller to bucket by day, week or month.
+        ``{plays, seconds, tracks, artists, albums, top_artists,
+        top_albums, top_tracks, genres, no_genre, other_genres, hours}``:
+        the totals (``tracks``, ``artists`` and ``albums`` count different
+        ones), the *limit* most played artists, albums and songs (most
+        plays first, then the longest listened, then by key), plays per
+        genre (case folded) and ``hours``, plays and seconds per UTC hour
+        (``'2026-12-02T10'``; per minute, ``'2026-12-02T10:05'``, with
+        *bucket* :data:`MINUTE`), oldest first, for the caller to bucket
+        by day, week or month.
         """
 
-        where = 'user_id = ?'
-        params: list[Any] = [int(user_id)]
-        if since:
-            where += ' AND played_at >= ?'
-            params.append(since)
+        where, params = self._range(user_id, since, until)
         limit = max(1, int(limit))
+        width = MINUTE if bucket == MINUTE else HOUR
         with self._connect() as conn:
             totals = conn.execute(
                 'SELECT COUNT(*) AS plays, COALESCE(SUM(seconds), 0) AS '
                 "seconds, COUNT(DISTINCT NULLIF(track_key, '')) AS tracks, "
-                "COUNT(DISTINCT NULLIF(artist_key, '')) AS artists "
+                "COUNT(DISTINCT NULLIF(artist_key, '')) AS artists, "
+                "COUNT(DISTINCT NULLIF(album_key, '')) AS albums "
                 f'FROM play_history WHERE {where}',
                 params,
             ).fetchone()
@@ -319,11 +348,11 @@ class PlayHistory:
                 params,
             ).fetchall()
             hours = conn.execute(
-                'SELECT substr(played_at, 1, 13) AS played_hour, '
+                f'SELECT substr(played_at, 1, {width}) AS played_hour, '
                 'COUNT(*) AS plays, '
                 'COALESCE(SUM(seconds), 0) AS seconds FROM play_history '
-                f'WHERE {where} GROUP BY substr(played_at, 1, 13) '
-                'ORDER BY substr(played_at, 1, 13)',
+                f'WHERE {where} GROUP BY substr(played_at, 1, {width}) '
+                f'ORDER BY substr(played_at, 1, {width})',
                 params,
             ).fetchall()
         return {
@@ -331,6 +360,7 @@ class PlayHistory:
             'seconds': int(totals['seconds'] or 0),
             'tracks': int(totals['tracks'] or 0),
             'artists': int(totals['artists'] or 0),
+            'albums': int(totals['albums'] or 0),
             'top_artists': artists,
             'top_albums': albums,
             'top_tracks': tracks,
@@ -352,23 +382,28 @@ class PlayHistory:
         params: list[Any],
         key: str,
         names: dict[str, str],
-        limit: int,
+        limit: Optional[int],
+        having: Optional[tuple[str, list[Any]]] = None,
     ) -> list[dict[str, Any]]:
-        """The *limit* most played groups by *key*; each row names itself
-        with the largest (byte order) spelling of each column in *names*,
-        so the answer is the same on both backends."""
+        """The *limit* (``None``: all) most played groups by *key*, only
+        those matching *having* (a ``HAVING`` condition and its
+        parameters) when given; each row names itself with the largest
+        (byte order) spelling of each column in *names*, so the answer
+        is the same on both backends."""
 
         shown = ', '.join(
             f'MAX({self._sorted(column)}) AS {label}'
             for label, column in names.items()
         )
+        condition, condition_params = having or ('', [])
         rows = conn.execute(
             f'SELECT {shown}, COUNT(*) AS plays, '
             'COALESCE(SUM(seconds), 0) AS seconds FROM play_history '
             f"WHERE {where} AND {key} <> '' GROUP BY {key} "
-            'ORDER BY COUNT(*) DESC, COALESCE(SUM(seconds), 0) DESC, '
-            f'{self._sorted(key)} LIMIT ?',
-            [*params, limit],
+            + (f'HAVING {condition} ' if condition else '')
+            + 'ORDER BY COUNT(*) DESC, COALESCE(SUM(seconds), 0) DESC, '
+            f'{self._sorted(key)}' + (' LIMIT ?' if limit else ''),
+            [*params, *condition_params, *([limit] if limit else [])],
         ).fetchall()
         return [
             {
@@ -378,6 +413,93 @@ class PlayHistory:
             }
             for row in rows
         ]
+
+    def first_play(
+        self,
+        user_id: int,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+    ) -> Optional[dict[str, Any]]:
+        """*user_id*'s earliest play from *since* up to *until* (as
+        :meth:`summary` takes them): ``{title, artist, album,
+        played_at}``, or ``None`` when there is none."""
+
+        where, params = self._range(user_id, since, until)
+        with self._connect() as conn:
+            row = conn.execute(
+                'SELECT title, artist, album, played_at FROM play_history '
+                f'WHERE {where} ORDER BY played_at, id LIMIT 1',
+                params,
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            'title': str(row['title'] or ''),
+            'artist': str(row['artist'] or ''),
+            'album': str(row['album'] or ''),
+            'played_at': str(row['played_at']),
+        }
+
+    def new_artists(
+        self,
+        user_id: int,
+        since: str,
+        until: Optional[str] = None,
+        limit: int = TOP_LIMIT,
+    ) -> dict[str, Any]:
+        """The artists *user_id* first played ever from *since* up to
+        *until*: ``{count, top}`` - how many, and the *limit* of them
+        played most in that time (ranked and shaped like
+        :meth:`summary`'s ``top_artists``).
+
+        An artist's first play is the earliest of all the account's
+        plays of it, however far back: one query groups every play
+        before *until* by artist and keeps those whose ``MIN(played_at)``
+        is *since* or later - all their plays are then in the range, so
+        an artist played the year before is never new.
+        """
+
+        where, params = self._range(user_id, None, until)
+        with self._connect() as conn:
+            rows = self._top(
+                conn,
+                where,
+                params,
+                'artist_key',
+                {'name': 'artist'},
+                None,
+                having=('MIN(played_at) >= ?', [since]),
+            )
+        return {'count': len(rows), 'top': rows[: max(1, int(limit))]}
+
+    def play_years(self, user_id: int, offset_minutes: int = 0) -> list[int]:
+        """The years *user_id* has plays in, oldest first, in the
+        viewer's days (UTC + *offset_minutes*), in one query.
+
+        A play's year is its UTC year, except within *offset_minutes* of
+        the UTC new year: a play at 23:30 UTC on 31 December is already
+        the next year east of UTC+0:30, one at 00:30 UTC on 1 January
+        still the year before west of UTC-0:30.
+        """
+
+        offset = timedelta(minutes=int(offset_minutes))
+        # Where the viewer's year starts, as the month-to-second part of
+        # a UTC stamp (``'12-31T23:00:00'`` for UTC+1).
+        start = (datetime(2001, 1, 1, tzinfo=timezone.utc) - offset).strftime(
+            '%m-%dT%H:%M:%S'
+        )
+        # Nothing sorts before '' or after '13': a bound that never hits.
+        late = start if offset > timedelta(0) else '13'
+        early = start if offset < timedelta(0) else ''
+        rest = self._sorted('substr(played_at, 6, 14)')
+        with self._connect() as conn:
+            rows = conn.execute(
+                'SELECT DISTINCT CAST(substr(played_at, 1, 4) AS INTEGER) '
+                f'+ CASE WHEN {rest} >= ? THEN 1 WHEN {rest} < ? THEN -1 '
+                'ELSE 0 END AS year FROM play_history WHERE user_id = ?',
+                (late, early, int(user_id)),
+            ).fetchall()
+        return sorted(int(row['year']) for row in rows)
 
 
 def _genre_breakdown(rows: list[Any]) -> dict[str, Any]:

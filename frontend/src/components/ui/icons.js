@@ -91,6 +91,10 @@ export const STROKE = {
   folder:
     '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar:
+    '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/>',
+  flame:
+    '<path d="M12 21a7 7 0 0 0 7-7c0-3-1.6-5.3-3.2-7-.3 2-1.4 3.2-2.8 3.7.3-3-1-5.6-3.5-7.7.2 2.8-1.3 4.6-2.9 6.4A8.6 8.6 0 0 0 5 14a7 7 0 0 0 7 7z"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',

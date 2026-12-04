@@ -267,7 +267,12 @@ const items = [
     label: 'nav.discover',
     match: ['FinderBrowse'],
   },
-  { name: 'Stats', icon: 'chart-column', label: 'nav.stats' },
+  {
+    name: 'Stats',
+    icon: 'chart-column',
+    label: 'nav.stats',
+    match: ['StatsYear'],
+  },
   {
     name: 'Monitor',
     icon: 'radar',

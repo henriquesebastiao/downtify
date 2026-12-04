@@ -67,6 +67,47 @@
           </div>
         </div>
 
+        <!-- Your year in music: this year's, and last year's in January -->
+        <div
+          v-if="recapYears.length"
+          class="grid gap-3"
+          :class="recapYears.length > 1 ? 'md:grid-cols-2' : ''"
+        >
+          <RouterLink
+            v-for="year in recapYears"
+            :key="year"
+            :to="{ name: 'StatsYear', params: { year } }"
+            class="press transition-press group relative isolate flex items-center gap-4 overflow-hidden rounded-panel border border-line-2 bg-surface px-4 py-4 sm:px-5"
+          >
+            <div
+              class="pointer-events-none absolute inset-0 -z-10"
+              :style="{
+                background:
+                  'radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c-accent) 26%, transparent), transparent 70%)',
+              }"
+              aria-hidden="true"
+            />
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent"
+            >
+              <AppIcon name="sparkle" :size="20" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="text-display block text-base font-semibold">
+                {{ t('yearRecap.cardTitle', { year: String(year) }) }}
+              </span>
+              <span class="mt-0.5 block text-[13px] text-pretty text-muted">
+                {{ t('yearRecap.cardBody') }}
+              </span>
+            </span>
+            <AppIcon
+              name="chevron-right"
+              :size="18"
+              class="shrink-0 text-muted transition-transform duration-(--dur-fast) ease-out-soft group-hover:translate-x-0.5"
+            />
+          </RouterLink>
+        </div>
+
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           <div
             v-for="tile in tiles"
@@ -320,7 +361,8 @@
 // The signed-in account's own stats: what it played (top artists,
 // albums, songs and genres, plays over time) and what it downloaded, over
 // 7, 30, 90 or 365 days or all time. Reads GET /api/stats; Clear
-// statistics is DELETE /api/stats/listens (the play history only).
+// statistics is DELETE /api/stats/listens (the play history only). The
+// cards on top open Your year in music (YearRecapView).
 import { computed, onMounted, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import AppIcon from '/src/components/ui/AppIcon.vue'
@@ -344,6 +386,7 @@ import {
   seriesBars,
   utcOffsetMinutes,
 } from '/src/lib/stats'
+import { recapCardYears } from '/src/lib/yearRecap'
 import { useI18n } from '/src/i18n'
 
 const { t, locale } = useI18n()
@@ -386,6 +429,7 @@ function percent(share) {
 }
 
 const listening = computed(() => report.value?.listening || {})
+const recapYears = computed(() => recapCardYears(report.value?.years))
 const downloads = computed(() => report.value?.downloads || {})
 
 const tiles = computed(() => [
