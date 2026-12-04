@@ -23,8 +23,9 @@ from typing import Any, Optional
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Database, as_database
 
-#: Reasons a settings change can't fix, so "retry" skips them by default.
-NO_RETRY_REASONS = ('no_tags', 'not_better')
+#: Reasons a settings change can't fix, so "retry" skips them by default
+#: (``rejected``: a person turned the copy down in review).
+NO_RETRY_REASONS = ('no_tags', 'not_better', 'rejected')
 
 _COLUMNS = (
     'file, content_key, source, status, reason, detail, real_kbps, '
@@ -190,6 +191,16 @@ class YoutubeUpgradeStore:
                     'ORDER BY n DESC, reason'
                 )
             ]
+
+    def get(self, file: str) -> Optional[dict[str, Any]]:
+        """One file's row, ``None`` when it isn't known."""
+
+        with self.db.connect() as conn:
+            raw = conn.execute(
+                f'SELECT {_COLUMNS} FROM youtube_upgrade_files WHERE file = ?',
+                (file,),
+            ).fetchone()
+        return _row(raw) if raw is not None else None
 
     def rows(self, status: str, limit: int = 200) -> list[dict[str, Any]]:
         with self.db.connect() as conn:
