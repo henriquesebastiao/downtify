@@ -3220,6 +3220,10 @@ export default {
         'Downtify bunların hangi şarkı olduğunu bilemiyor (kayıt, etiket ya da “Sanatçı - Başlık” adı yok), bu yüzden yeniden indirilemiyorlar: {count}.',
       reasonEmpty: 'boş dosya',
       reasonUnreadable: 'ses olarak okunamıyor',
+      reasonDamaged: 'bozuk çalıyor',
+      thorough: 'Kapsamlı kontrol: her şarkıyı bir kez çöz',
+      thoroughHint:
+        'Okunabilen ama bozuk çalan şarkıları da bulur (belirtilenden çok daha kısa ya da kod çözme hatalarıyla dolu); YouTube’un Premium Opus akışı bazen böyle gelir. Yavaş: küçük bir sunucuda tüm kitaplığı çözmek saatler sürebilir. Her seferinde gerekmez; art arda kötü YouTube indirmelerinden sonra ya da ara sıra çalıştırın.',
       unknown: 'bilinmeyen şarkı',
       listLabel: 'Bozuk şarkılar',
       again: 'Yeniden indir ({count})',
@@ -3272,6 +3276,7 @@ export default {
       convert_publish: 'Kütüphane güncelleniyor…',
       broken_list: 'Kütüphanedeki dosyalar listeleniyor…',
       broken_read: 'Her şarkı kontrol ediliyor…',
+      broken_decode: 'Her şarkı çözülüyor…',
       redownload: 'Şarkılar yeniden indiriliyor…',
       leftovers_clean: 'Kalanlar kaldırılıyor…',
       starting: 'Başlıyor…',
@@ -3583,6 +3588,8 @@ export default {
         'Sunucuda ffmpeg kurulu değil, bu yüzden hiçbir şey dönüştürülemez.',
       ai_not_running: 'Yapay zekâ yardımcısı kapalı. Önce başlat.',
       doctor_busy: 'Doktor zaten çalışıyor.',
+      broken_no_ffmpeg:
+        'Sunucuda ffmpeg yüklü değil, bu yüzden şarkılar çözülemiyor. Kontrolü kapsamlı seçenek olmadan çalıştırın.',
       rescan_first:
         'Başka yerdeki bir onarım bu bölümü değiştirdi. Önce yeniden kontrol edin.',
       m3u_twice:

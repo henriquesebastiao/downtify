@@ -3304,6 +3304,10 @@ export default {
         'Downtify kann nicht sagen, welche Songs das sind (kein Eintrag, keine Tags, kein Name „Künstler - Titel“), daher lassen sie sich nicht neu herunterladen: {count}.',
       reasonEmpty: 'leere Datei',
       reasonUnreadable: 'nicht als Audio lesbar',
+      reasonDamaged: 'spielt beschädigt ab',
+      thorough: 'Gründliche Prüfung: jeden Song einmal dekodieren',
+      thoroughHint:
+        'Findet auch Songs, die lesbar sind, aber beschädigt abspielen (viel kürzer als angegeben oder voller Dekodierfehler), wie YouTubes Premium-Opus-Stream manchmal ankommt. Langsam: Eine ganze Bibliothek zu dekodieren kann auf einem kleinen Server Stunden dauern. Nicht jedes Mal nötig; nach einer Reihe schlechter YouTube-Downloads oder ab und zu.',
       unknown: 'unbekannter Song',
       listLabel: 'Defekte Songs',
       again: 'Neu herunterladen ({count})',
@@ -3357,6 +3361,7 @@ export default {
       convert_publish: 'Bibliothek wird aktualisiert…',
       broken_list: 'Dateien der Bibliothek werden aufgelistet…',
       broken_read: 'Jeder Song wird geprüft…',
+      broken_decode: 'Jeder Song wird dekodiert…',
       redownload: 'Songs werden neu heruntergeladen…',
       leftovers_clean: 'Reste werden entfernt…',
       starting: 'Startet…',
@@ -3669,6 +3674,8 @@ export default {
         'ffmpeg ist auf dem Server nicht installiert, daher kann nichts umgewandelt werden.',
       ai_not_running: 'Der KI-Helfer ist aus. Starte ihn zuerst.',
       doctor_busy: 'Der Doktor arbeitet bereits.',
+      broken_no_ffmpeg:
+        'ffmpeg ist auf dem Server nicht installiert, daher können Songs nicht dekodiert werden. Prüfe ohne die gründliche Option.',
       rescan_first:
         'Eine Reparatur an anderer Stelle hat diesen Bereich verändert. Prüfe ihn zuerst erneut.',
       m3u_twice:

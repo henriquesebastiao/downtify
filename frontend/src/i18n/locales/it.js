@@ -3263,6 +3263,10 @@ export default {
         'Downtify non sa quali brani siano (nessun registro, tag o nome “Artista - Titolo”), quindi non si possono scaricare di nuovo: {count}.',
       reasonEmpty: 'file vuoto',
       reasonUnreadable: 'non leggibile come audio',
+      reasonDamaged: 'suona danneggiato',
+      thorough: 'Controllo approfondito: decodifica ogni brano una volta',
+      thoroughHint:
+        'Trova anche i brani leggibili ma che suonano danneggiati (molto più corti di quanto dichiarano o pieni di errori di decodifica), come a volte arriva lo stream Premium Opus di YouTube. Lento: decodificare un’intera libreria può richiedere ore su un piccolo server. Non serve ogni volta; usalo dopo una serie di download YouTube difettosi o ogni tanto.',
       unknown: 'brano sconosciuto',
       listLabel: 'Brani danneggiati',
       again: 'Scarica di nuovo ({count})',
@@ -3316,6 +3320,7 @@ export default {
       convert_publish: 'Aggiornamento della libreria…',
       broken_list: 'Elenco dei file della libreria…',
       broken_read: 'Controllo di ogni brano…',
+      broken_decode: 'Decodifica di ogni brano…',
       redownload: 'Nuovo download dei brani…',
       leftovers_clean: 'Rimozione dei residui…',
       starting: 'Avvio…',
@@ -3624,6 +3629,8 @@ export default {
         'ffmpeg non è installato sul server, quindi non si può convertire nulla.',
       ai_not_running: 'L’assistente IA è disattivato. Prima avvialo.',
       doctor_busy: 'La Diagnostica è già al lavoro.',
+      broken_no_ffmpeg:
+        'ffmpeg non è installato sul server, quindi i brani non possono essere decodificati. Esegui il controllo senza l’opzione approfondita.',
       rescan_first:
         'Una riparazione altrove ha modificato questa sezione. Prima controllala di nuovo.',
       m3u_twice:

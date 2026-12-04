@@ -14,7 +14,14 @@ import pytest
 from fastapi import HTTPException
 
 from downtify.doctor import broken_songs
-from downtify.downloads.downloader import Downloader, embed_metadata
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import (
+    Downloader,
+    embed_metadata,
+)
+from downtify.downloads.downloader import (
+    _decode_audio as _real_decode_audio,  # conftest stubs the module's
+)
 from downtify.metadata import deezer
 from downtify.services import state as app_state
 from downtify.web.routes import doctor as doctor_routes
@@ -43,6 +50,27 @@ def _mp3(path: Path, seconds: float = 1) -> Path:
             'libmp3lame',
             '-b:a',
             '64k',
+            str(path),
+        ],
+        check=True,
+    )
+    return path
+
+
+def _flac(path: Path, seconds: int = 20) -> Path:
+    subprocess.run(
+        [
+            'ffmpeg',
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-y',
+            '-f',
+            'lavfi',
+            '-i',
+            f'sine=frequency=440:duration={seconds}',
+            '-c:a',
+            'flac',
             str(path),
         ],
         check=True,
@@ -92,6 +120,80 @@ def test_the_scan_finds_broken_songs_and_leftovers(tmp_path):
         'Artist - Song.ytdl',
     ]
     assert {f.size for f in leftovers if f.file.endswith('.webm')} == {10}
+
+
+@_needs_ffmpeg
+def test_the_thorough_scan_also_lists_songs_that_decode_damaged(tmp_path):
+    for name in ('A - Fine.mp3', 'A - Damaged.mp3', 'A - Odd.mp3'):
+        _mp3(tmp_path / name)
+        os.utime(tmp_path / name, (OLD, OLD))
+    _file(tmp_path / 'A - Empty.mp3')
+    decoded = []
+
+    def decode(path):
+        decoded.append(path.name)
+        if path.name == 'A - Odd.mp3':
+            raise RuntimeError('ffmpeg timed out')
+        if path.name == 'A - Damaged.mp3':
+            return '0:01 of 59:29 decoded, 0 decoding errors'
+        return ''
+
+    quick, _ = broken_songs.scan(tmp_path, now=time.time())
+    steps = []
+    thorough, _ = broken_songs.scan(
+        tmp_path,
+        now=time.time(),
+        decode=decode,
+        progress=lambda done, total: steps.append(done),
+    )
+
+    # The normal scan doesn't decode: these files all read.
+    assert [f.file for f in quick] == ['A - Empty.mp3']
+    assert [(f.file, f.reason, f.detail) for f in thorough] == [
+        (
+            'A - Damaged.mp3',
+            'damaged',
+            '0:01 of 59:29 decoded, 0 decoding errors',
+        ),
+        ('A - Empty.mp3', 'empty', ''),
+    ]
+    # A file that can't be checked isn't listed; an unreadable one isn't
+    # decoded at all.
+    assert sorted(decoded) == [
+        'A - Damaged.mp3',
+        'A - Fine.mp3',
+        'A - Odd.mp3',
+    ]
+    # Decoding is slow: progress for every file.
+    assert steps == [0, 1, 2, 3, 4]
+
+
+@_needs_ffmpeg
+def test_a_corrupted_song_that_reads_is_found_by_decoding_it(
+    tmp_path, monkeypatch
+):
+    # The real decode (conftest makes every download decode cleanly).
+    monkeypatch.setattr(downloader_mod, '_decode_audio', _real_decode_audio)
+    clean = tmp_path / 'A - Clean.flac'
+    _flac(clean)
+    flac = bytearray(_flac(tmp_path / 'tmp.flac').read_bytes())
+    (tmp_path / 'tmp.flac').unlink()
+    # Bytes flipped all through the frames: the header still says 20 s,
+    # so it reads, but every broken frame prints decoding errors.
+    for i in range(len(flac) // 10, len(flac), 101):
+        flac[i] ^= 0x55
+    _file(tmp_path / 'A - Corrupted.flac', bytes(flac))
+    os.utime(clean, (OLD, OLD))
+
+    broken, _ = broken_songs.scan(
+        tmp_path, now=time.time(), decode=downloader_mod.audio_damage
+    )
+
+    assert not broken_songs.broken_reason(tmp_path / 'A - Corrupted.flac')
+    assert [(f.file, f.reason) for f in broken] == [
+        ('A - Corrupted.flac', 'damaged')
+    ]
+    assert 'decoding errors' in broken[0].detail
 
 
 def test_the_scan_can_be_stopped(tmp_path):
@@ -273,6 +375,51 @@ def test_a_failed_download_leaves_the_file_as_it_was(
     assert sorted(p.name for p in tmp_path.iterdir()) == [
         'Portishead - Roads.mp3'
     ]
+
+
+@_needs_ffmpeg
+def test_a_damaged_song_is_decoded_again_before_it_downloads_again(
+    tmp_path, library, monkeypatch
+):
+    song = _mp3(tmp_path / 'Portishead - Roads.mp3')
+    doctor_routes._state['damaged'] = {'Portishead - Roads.mp3'}
+    verdict = {'Portishead - Roads.mp3': '0:01 of 59:29 decoded'}
+    monkeypatch.setattr(
+        downloader_mod, 'audio_damage', lambda p: verdict.get(p.name, '')
+    )
+    asked = []
+
+    def download(song, progress_cb=None, subdir=None):
+        asked.append(song['name'])
+        raise RuntimeError('stop here')
+
+    monkeypatch.setattr(library, 'download', download)
+
+    # Still damaged: it reads, but downloads again all the same.
+    with pytest.raises(doctor_routes._Skip) as err:
+        _again(tmp_path, 'Portishead - Roads.mp3')
+    assert err.value.code == 'broken_download_failed'
+    assert asked == ['Roads']
+
+    # Replaced by a good copy since the scan: left alone.
+    verdict.clear()
+    with pytest.raises(doctor_routes._Skip) as err:
+        _again(tmp_path, 'Portishead - Roads.mp3')
+    assert err.value.code == 'broken_plays'
+    assert asked == ['Roads']
+    assert song.is_file()
+
+
+def test_the_thorough_scan_needs_ffmpeg(library, monkeypatch):
+    monkeypatch.setattr(downloader_mod, 'can_decode_check', lambda: False)
+
+    with pytest.raises(HTTPException) as err:
+        asyncio.run(
+            doctor_routes.broken_scan(doctor_routes.BrokenScan(thorough=True))
+        )
+
+    assert err.value.status_code == 503
+    assert err.value.detail['code'] == 'broken_no_ffmpeg'
 
 
 def test_a_song_nobody_can_tell_is_not_touched(tmp_path, library):

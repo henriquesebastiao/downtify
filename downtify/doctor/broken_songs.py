@@ -9,7 +9,10 @@ Newer versions download in a folder of their own
 there. :func:`scan` finds both:
 
 * **broken songs** - an audio file that is empty, or that can't be read
-  as audio (no length). The Doctor downloads them again
+  as audio (no length); with the thorough check also one that reads but
+  decodes damaged (far shorter than it says, or with many decoding
+  errors, as YouTube's Premium Opus stream sometimes arrives). The
+  Doctor downloads them again
   (``doctor_routes``), working out which song each one is with
   :func:`song_for`.
 * **leftovers** - pieces of unfinished downloads; they are never a song
@@ -27,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
+from loguru import logger
 from mutagen import File as MutagenFile
 
 #: Audio the library lists (what a broken song can be).
@@ -57,6 +61,9 @@ RECENT_SECONDS = 15 * 60
 
 REASON_EMPTY = 'empty'
 REASON_UNREADABLE = 'unreadable'
+#: Readable, but decoding it falls clearly short of its stated length or
+#: prints many errors (the thorough check only, see :func:`scan`).
+REASON_DAMAGED = 'damaged'
 
 
 @dataclass
@@ -64,6 +71,21 @@ class Finding:
     file: str  # relative to the library root, ``/``-separated
     size: int
     reason: str = ''  # REASON_* for a broken song, '' for a leftover
+    #: What decoding found, for a damaged song (``'2:38 of 59:29
+    #: decoded, 0 decoding errors'``).
+    detail: str = ''
+
+
+def damage(path: Path, decode: Callable[[Path], str]) -> str:
+    """What *decode* found when *path* is damaged, ``''`` when it decodes
+    fine or can't be checked (logged: one file ffmpeg can't open must not
+    end a thorough scan of thousands)."""
+
+    try:
+        return decode(path)
+    except Exception as exc:
+        logger.warning('doctor: could not decode {}: {}', path, exc)
+        return ''
 
 
 def is_leftover(name: str) -> bool:
@@ -103,10 +125,17 @@ def scan(
     now: float,
     progress: Optional[Callable[[int, int], None]] = None,
     should_stop: Callable[[], bool] = lambda: False,
+    decode: Optional[Callable[[Path], str]] = None,
 ) -> tuple[list[Finding], list[Finding]]:
     """``(broken songs, leftovers)`` under *root*. Files changed in the
     last :data:`RECENT_SECONDS` are left out: a download may be writing
-    them."""
+    them.
+
+    With *decode* (the thorough check, see
+    :func:`downtify.downloads.downloader.audio_damage`) every song that
+    reads is also decoded once, and one that decodes damaged is listed
+    too (:data:`REASON_DAMAGED`). That takes about as long as playing
+    the library at high speed, so progress is reported for every file."""
 
     audio: list[tuple[Path, int]] = []
     leftovers: list[Finding] = []
@@ -122,15 +151,21 @@ def scan(
         if not name.startswith('.') and ext in AUDIO_EXTENSIONS:
             audio.append((path, info.st_size))
     broken: list[Finding] = []
+    every = 1 if decode is not None else 200
     for index, (path, size) in enumerate(audio):
         if should_stop():
             break
-        if progress is not None and index % 200 == 0:
+        if progress is not None and index % every == 0:
             progress(index, len(audio))
-        reason = broken_reason(path)
+        reason, detail = broken_reason(path), ''
+        if not reason and decode is not None:
+            detail = damage(path, decode)
+            reason = REASON_DAMAGED if detail else ''
         if reason:
             broken.append(
-                Finding(path.relative_to(root).as_posix(), size, reason)
+                Finding(
+                    path.relative_to(root).as_posix(), size, reason, detail
+                )
             )
     if progress is not None:
         progress(len(audio), len(audio))

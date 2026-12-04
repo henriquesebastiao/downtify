@@ -118,6 +118,8 @@ Navidrome 会将音乐文件夹中的每个 M3U 导入为自己的播放列表�
 
 无法播放的歌曲：空文件，或无法作为音频读取的文件，通常是中途停止的下载以歌曲名留下的。**查找损坏的歌曲**会检查下载文件夹中的每首歌（资料库很大时需要几分钟）并列出它们，以及每首无法播放的原因。它还会列出未完成下载留在歌曲旁边的碎片：yt-dlp 的 `.part`、`.ytdl` 和 `.temp` 文件，以及它先下载的 `.webm`。最近 15 分钟内改动过的文件不会列出，因为下载可能还在写入。此时还不会改动任何东西。
 
+歌曲也可能能正常读取，播放时却已损坏：YouTube 的 Premium Opus 流有时下载下来，文件头标称一小时，实际只能解码两分钟，或者带有成千上万个解码错误。普通检查看不出这种情况。在点击**查找损坏的歌曲**之前打开**彻底检查：将每首歌完整解码一次**，ffmpeg 就会解码每首歌，规则与新下载的检查相同：解码出的时长比文件头标称的时长短 3 秒或 10% 以上（取较大者），或者出现 50 行及以上错误的歌曲，会作为已损坏列出，并附上解码结果。这很慢（在小型服务器上解码整个资料库可能需要数小时），而且每次打开医生时它都是关闭的：日常使用普通检查就够了，彻底检查适合在连续出现有问题的 YouTube 下载后或偶尔运行。它会显示进度，也能像普通检查一样停止。**重新下载**替换已损坏的歌曲之前会再解码一次，所以已经用其他方式修好的歌曲不会被动到。
+
 **重新下载**会像下载任何歌曲一样下载每首损坏的歌曲：从你的音频来源，按你的顺序，照常写入标签。Downtify 先根据自己的下载记录判断文件是哪首歌，其次根据仍可读取的标签，再次根据 `艺人 - 标题` 形式的文件名；三者都无法判断的文件会列出，但无法重新下载。下载期间损坏的文件会被移到一旁，这样下载不会误以为歌曲已经存在。新文件落在原来的位置时，损坏的文件就不复存在。新文件落在别处时（另一种格式、现在的文件名，或资料库中已有的完好副本），它会像重复项的 **保留所选副本** 一样接管指向损坏文件的一切，损坏的文件在音乐回收站开启时移入回收站。下载不成功的歌曲保留原文件不变，并给出原因。可以在两首歌之间停止。
 
 **移除残留**会永久删除未完成下载的碎片：它们从来都不是歌曲。
@@ -128,6 +130,6 @@ Spotify 有时会将播放列表中的曲目替换为同一首歌的新 ID，例
 
 ## API
 
-接口均仅限管理员，位于 `/api/doctor` 下：`GET /api/doctor`（运行中或最近一次任务，以及每类检查的最近结果）、`POST /scan`、`POST /cancel`、`POST /slskd/scan`、`GET /slskd/files`、`POST /slskd/clean`、`POST /slskd/release`、`POST /playlists/preview`、`POST /playlists/merge`、`POST /navidrome/repair`、`POST /broken/scan`、`POST /broken/redownload`（`files`）和 `POST /broken/leftovers/clean`（`files`）。同一时间只运行一个医生任务。`GET /api/doctor` 还会列出已过期的部分（`stale`）；在重新检查之前，这些部分的修复会返回 `409` 和 `rescan_first`。
+接口均仅限管理员，位于 `/api/doctor` 下：`GET /api/doctor`（运行中或最近一次任务，以及每类检查的最近结果）、`POST /scan`、`POST /cancel`、`POST /slskd/scan`、`GET /slskd/files`、`POST /slskd/clean`、`POST /slskd/release`、`POST /playlists/preview`、`POST /playlists/merge`、`POST /navidrome/repair`、`POST /broken/scan`（`thorough`，可选）、`POST /broken/redownload`（`files`）和 `POST /broken/leftovers/clean`（`files`）。同一时间只运行一个医生任务。`GET /api/doctor` 还会列出已过期的部分（`stale`）；在重新检查之前，这些部分的修复会返回 `409` 和 `rescan_first`。
 
 [AI 助手](#ai-helper)的接口同样仅限管理员：`GET /api/doctor/ai`（是否在运行、密钥和建议）、`POST /ai/start`、`POST /ai/stop`、`PUT /ai/settings`（`can_apply`）、`POST /ai/apply` 和 `POST /ai/dismiss`（`ids`），以及 `POST /ai/clear`。助手本身连接 `/api/doctor/ai/mcp`（基于 HTTP 的 MCP，每个 `POST` 返回一个 JSON 应答），它用助手的密钥（`Authorization: Bearer`）代替登录。

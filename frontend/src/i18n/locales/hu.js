@@ -3248,6 +3248,10 @@ export default {
         'A Downtify nem tudja, melyik dalok ezek (nincs bejegyzés, címke vagy „Előadó - Cím” név), ezért nem tölthetők le újra: {count}.',
       reasonEmpty: 'üres fájl',
       reasonUnreadable: 'hangként nem olvasható',
+      reasonDamaged: 'sérülten szól',
+      thorough: 'Alapos ellenőrzés: minden dal egyszeri dekódolása',
+      thoroughHint:
+        'Azokat a dalokat is megtalálja, amelyek olvashatók, de sérülten szólnak (jóval rövidebbek a megadottnál, vagy tele vannak dekódolási hibákkal), ahogy a YouTube Premium Opus streamje néha megérkezik. Lassú: egy teljes könyvtár dekódolása egy kis szerveren órákig tarthat. Nem kell minden alkalommal; futtasd rossz YouTube-letöltések sorozata után vagy időnként.',
       unknown: 'ismeretlen dal',
       listLabel: 'Hibás dalok',
       again: 'Letöltés újra ({count})',
@@ -3301,6 +3305,7 @@ export default {
       convert_publish: 'A könyvtár frissítése…',
       broken_list: 'A könyvtár fájljainak listázása…',
       broken_read: 'Minden dal ellenőrzése…',
+      broken_decode: 'Minden dal dekódolása…',
       redownload: 'Dalok újbóli letöltése…',
       leftovers_clean: 'Maradványok eltávolítása…',
       starting: 'Indul…',
@@ -3614,6 +3619,8 @@ export default {
         'Az ffmpeg nincs telepítve a szerveren, így semmi sem alakítható át.',
       ai_not_running: 'Az MI-segéd ki van kapcsolva. Előbb indítsd el.',
       doctor_busy: 'A Doktor már dolgozik.',
+      broken_no_ffmpeg:
+        'Az ffmpeg nincs telepítve a szerveren, így a dalok nem dekódolhatók. Futtasd az ellenőrzést az alapos beállítás nélkül.',
       rescan_first:
         'Egy máshol végzett javítás megváltoztatta ezt a szakaszt. Előbb ellenőrizd újra.',
       m3u_twice:

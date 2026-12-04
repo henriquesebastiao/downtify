@@ -1150,8 +1150,8 @@ function convertFormats(files) {
   start(() => API.doctorFormatsConvert(files))
 }
 
-function runBrokenScan() {
-  start(() => API.doctorBrokenScan())
+function runBrokenScan(options = {}) {
+  start(() => API.doctorBrokenScan(options))
 }
 
 function redownloadBroken(files) {

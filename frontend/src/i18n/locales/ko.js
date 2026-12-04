@@ -3201,6 +3201,10 @@ export default {
         '어떤 곡인지 Downtify가 알 수 없어(기록, 태그, "아티스트 - 제목" 이름 없음) 다시 다운로드할 수 없는 곡: {count}.',
       reasonEmpty: '빈 파일',
       reasonUnreadable: '오디오로 읽을 수 없음',
+      reasonDamaged: '손상된 채로 재생됨',
+      thorough: '정밀 검사: 모든 곡을 한 번씩 디코딩',
+      thoroughHint:
+        '읽히지만 손상된 채로 재생되는 곡(표시된 길이보다 훨씬 짧거나 디코딩 오류가 많은 곡)도 찾습니다. YouTube의 Premium Opus 스트림이 가끔 이렇게 받아집니다. 느림: 작은 서버에서는 라이브러리 전체를 디코딩하는 데 몇 시간이 걸릴 수 있습니다. 매번 할 필요는 없으며, YouTube 다운로드가 연달아 잘못되었을 때나 가끔 실행하세요.',
       unknown: '알 수 없는 곡',
       listLabel: '손상된 곡',
       again: '다시 다운로드 ({count})',
@@ -3253,6 +3257,7 @@ export default {
       convert_publish: '라이브러리 업데이트 중…',
       broken_list: '라이브러리 파일 목록을 만드는 중…',
       broken_read: '각 곡을 확인하는 중…',
+      broken_decode: '각 곡을 디코딩하는 중…',
       redownload: '곡을 다시 다운로드하는 중…',
       leftovers_clean: '잔여 파일을 제거하는 중…',
       starting: '시작하는 중…',
@@ -3560,6 +3565,8 @@ export default {
         '서버에 ffmpeg가 설치되어 있지 않아 변환할 수 없습니다.',
       ai_not_running: 'AI 도우미가 꺼져 있습니다. 먼저 시작하세요.',
       doctor_busy: '닥터가 이미 작업 중입니다.',
+      broken_no_ffmpeg:
+        '서버에 ffmpeg가 설치되어 있지 않아 곡을 디코딩할 수 없습니다. 정밀 검사 옵션 없이 검사하세요.',
       rescan_first:
         '다른 곳의 복구로 이 섹션이 바뀌었습니다. 먼저 다시 확인하세요.',
       m3u_twice:
