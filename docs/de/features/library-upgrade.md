@@ -114,6 +114,8 @@ Das unterscheidet sich von der [Anreicherung vorhandener Ordner](external-librar
 
 Gewöhnliche Tag-Verbesserungen ersetzen kein Audio. Der separate Modus unten erfordert exakte Aufnahmemetadaten und eine Veröffentlichungsreferenz; unsichere Versionen bleiben zur manuellen Prüfung.
 
+Von YouTube heruntergeladene Songs haben in Wahrheit etwa 128–160 kbps, auch wenn sie als MP3 320 gespeichert sind: [YouTube-Downloads verbessern](youtube-upgrade.md) ersetzt sie durch echte Kopien von Soulseek.
+
 ## Ersatz von Aufnahmen durch Deemix
 
 Nach dem Aktivieren und Testen der [Deemix-Quelle](deemix.md) bietet **Bibliothek verbessern** vor dem Scan zwei unabhängige Schalter:

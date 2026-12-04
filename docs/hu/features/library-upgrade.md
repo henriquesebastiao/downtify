@@ -114,6 +114,8 @@ Ez eltér a [meglévő mappák gazdagításától](external-library.md), amely a
 
 A szokásos címkefeljavítások nem cserélik a hangot. Az alábbi külön mód pontos felvétel-metaadatot és megjelenési hivatkozást követel; a bizonytalan verziók kézi átvizsgálásra maradnak.
 
+A YouTube-ról letöltött dalok valójában kb. 128–160 kbps-osak, akkor is, ha MP3 320-ként vannak mentve: a [YouTube-letöltések feljavítása](youtube-upgrade.md) valódi Soulseek-másolatokra cseréli őket.
+
 ## Felvételek cseréje Deemixszel
 
 A [Deemix-forrás](deemix.md) engedélyezése és tesztelése után a **Könyvtár feljavítása** a beolvasás előtt két független kapcsolót kínál:
