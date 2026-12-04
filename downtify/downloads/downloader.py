@@ -793,17 +793,24 @@ def _holds_folder(parent: Path, name: str, candidate: str) -> bool:
     )
 
 
-# Order matters — yt-dlp tries clients top-to-bottom and uses the first one
-# that yields usable formats. `ios` and `android` lead because they still
-# provide audio formats in containers without a JS runtime, even though
-# YouTube now requires a GVS PO Token for their HTTPS/HLS formats (those
-# are skipped with a warning, but lower-quality streams remain available).
-# `web_embedded` and `web` need a JS runtime for signature/n-challenge
-# solving; without one, they yield no audio at all — so they're kept as
-# last-resort fallbacks only. `mweb` and `tv` are included as hail-mary
-# clients: `mweb` needs a PO Token too, and `tv` is affected by a DRM
-# experiment (yt-dlp #12563), but including them costs nothing.
+# Order matters — yt-dlp asks every client below and downloads the best
+# format any of them offers. `tv_samsung` and `visionos` lead: they are
+# yt-dlp's own defaults and still serve plain audio-only formats (251 etc.)
+# while YouTube forces SABR streaming on the others. `visionos` (like `ios`
+# and `android`) needs no JavaScript runtime but doesn't take cookies;
+# `tv_samsung` does, so it is the one that still works when YouTube cookies
+# are set — yt-dlp then skips every client that doesn't take cookies, and
+# without it only `web_embedded` and friends were left, whose best format
+# is an HLS video stream YouTube answers with empty fragments ("The
+# downloaded file is empty"). `ios` and `android` stay as fallbacks:
+# without a PO token they mostly offer format 18 (360p video), but that
+# still beats nothing. `web_embedded` and `web` need a JS runtime for
+# signature/n-challenge solving; `mweb` needs a PO Token and `tv` is
+# affected by a DRM experiment (yt-dlp #12563), but including them costs
+# nothing.
 _DEFAULT_YT_PLAYER_CLIENTS = (
+    'tv_samsung',
+    'visionos',
     'ios',
     'android',
     'web_embedded',

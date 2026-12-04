@@ -50,7 +50,7 @@ A beillesztett Deezer-szám/album/lejátszási lista/előadó hivatkozás (`deez
 
 ### Letöltés
 
-A [yt-dlp](https://github.com/yt-dlp/yt-dlp) tölti le a hangot a YouTube-ról. A Downtify úgy állítja be, hogy több lejátszókliensen próbálkozzon sorban (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`), hogy kikerülje a YouTube botfelismerési kihívásait. A haladó bot-ellenes beállításokat lásd: [Környezeti változók](getting-started/environment-variables.md).
+A [yt-dlp](https://github.com/yt-dlp/yt-dlp) tölti le a hangot a YouTube-ról. A Downtify úgy állítja be, hogy több lejátszókliensen próbálkozzon sorban (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`), hogy kikerülje a YouTube botfelismerési kihívásait. A haladó bot-ellenes beállításokat lásd: [Környezeti változók](getting-started/environment-variables.md).
 
 ### Átalakítás
 

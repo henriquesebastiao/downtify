@@ -50,7 +50,7 @@ YouTube URL을 직접 입력한 경우 이 단계는 건너뛰며, Downtify는 �
 
 ### 다운로드
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp)가 YouTube에서 오디오를 내려받습니다. Downtify는 YouTube의 봇 탐지 도전을 피하기 위해 여러 플레이어 클라이언트(`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`)를 순서대로 시도하도록 설정합니다. 고급 안티봇 옵션은 [환경 변수](getting-started/environment-variables.md)를 참고하세요.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp)가 YouTube에서 오디오를 내려받습니다. Downtify는 YouTube의 봇 탐지 도전을 피하기 위해 여러 플레이어 클라이언트(`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`)를 순서대로 시도하도록 설정합니다. 고급 안티봇 옵션은 [환경 변수](getting-started/environment-variables.md)를 참고하세요.
 
 ### 변환
 

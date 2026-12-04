@@ -52,7 +52,7 @@ Downtify 使用 [`ytmusicapi`](https://ytmusicapi.readthedocs.io/) 在 YouTube M
 
 ### 下载
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) 从 YouTube 下载音频（SoundCloud 曲目则从 SoundCloud 下载）。对于 YouTube，Downtify 会按顺序尝试多个播放器客户端（`ios`、`android`、`web_embedded`、`mweb`、`web`、`tv`），以应对 YouTube 的机器人检测验证。高级反机器人选项请参阅[环境变量](getting-started/environment-variables.md)。
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) 从 YouTube 下载音频（SoundCloud 曲目则从 SoundCloud 下载）。对于 YouTube，Downtify 会按顺序尝试多个播放器客户端（`tv_samsung`、`visionos`、`ios`、`android`、`web_embedded`、`mweb`、`web`、`tv`），以应对 YouTube 的机器人检测验证。高级反机器人选项请参阅[环境变量](getting-started/environment-variables.md)。
 
 ### 转换
 

@@ -52,7 +52,7 @@ Downtify использует [`ytmusicapi`](https://ytmusicapi.readthedocs.io/)
 
 ### Загрузка
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) скачивает аудио с YouTube (или с SoundCloud — для трека SoundCloud). Для YouTube Downtify настраивает его перебирать несколько клиентов-плееров по порядку (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`), чтобы обходить проверки YouTube на ботов. Расширенные варианты защиты от ботов см. в разделе [Переменные окружения](getting-started/environment-variables.md).
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) скачивает аудио с YouTube (или с SoundCloud — для трека SoundCloud). Для YouTube Downtify настраивает его перебирать несколько клиентов-плееров по порядку (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`), чтобы обходить проверки YouTube на ботов. Расширенные варианты защиты от ботов см. в разделе [Переменные окружения](getting-started/environment-variables.md).
 
 ### Конвертация
 

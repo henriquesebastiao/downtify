@@ -52,7 +52,7 @@ A pasted Deezer track/album/playlist/artist link (`deezer.com/track/…`) works 
 
 ### Download
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads the audio from YouTube (or SoundCloud, for a SoundCloud track). For YouTube, Downtify configures it to try several player clients in order (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) to work around YouTube's bot-detection challenges. See [Environment Variables](getting-started/environment-variables.md) for advanced anti-bot options.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) downloads the audio from YouTube (or SoundCloud, for a SoundCloud track). For YouTube, Downtify configures it to try several player clients in order (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) to work around YouTube's bot-detection challenges. See [Environment Variables](getting-started/environment-variables.md) for advanced anti-bot options.
 
 ### Conversion
 

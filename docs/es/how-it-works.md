@@ -50,7 +50,7 @@ Un enlace de canción/álbum/playlist/artista de Deezer pegado (`deezer.com/trac
 
 ### Descarga
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) descarga el audio de YouTube. Downtify lo configura para probar varios clientes de reproductor en orden (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) y sortear los desafíos de detección de bots de YouTube. Consulta [Variables de entorno](getting-started/environment-variables.md) para ver opciones anti-bot avanzadas.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) descarga el audio de YouTube. Downtify lo configura para probar varios clientes de reproductor en orden (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) y sortear los desafíos de detección de bots de YouTube. Consulta [Variables de entorno](getting-started/environment-variables.md) para ver opciones anti-bot avanzadas.
 
 ### Conversión
 

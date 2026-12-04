@@ -50,7 +50,7 @@ Spotify embed  →  YouTube Music search  →  yt-dlp + ffmpeg + mutagen
 
 ### Λήψη
 
-Το [yt-dlp](https://github.com/yt-dlp/yt-dlp) κατεβάζει τον ήχο από το YouTube. Το Downtify το ρυθμίζει να δοκιμάζει διάφορους πελάτες player με τη σειρά (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) ώστε να παρακάμπτει τις προκλήσεις ανίχνευσης bot του YouTube. Δες [Μεταβλητές περιβάλλοντος](getting-started/environment-variables.md) για προηγμένες επιλογές anti-bot.
+Το [yt-dlp](https://github.com/yt-dlp/yt-dlp) κατεβάζει τον ήχο από το YouTube. Το Downtify το ρυθμίζει να δοκιμάζει διάφορους πελάτες player με τη σειρά (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`) ώστε να παρακάμπτει τις προκλήσεις ανίχνευσης bot του YouTube. Δες [Μεταβλητές περιβάλλοντος](getting-started/environment-variables.md) για προηγμένες επιλογές anti-bot.
 
 ### Μετατροπή
 

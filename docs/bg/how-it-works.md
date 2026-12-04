@@ -50,7 +50,7 @@ Downtify използва [`ytmusicapi`](https://ytmusicapi.readthedocs.io/), з
 
 ### Изтегляне
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) изтегля аудиото от YouTube. Downtify го настройва да пробва няколко клиента на плейъра по ред (`ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`), за да заобиколи предизвикателствата за откриване на ботове на YouTube. Вижте [Променливи на средата](getting-started/environment-variables.md) за разширени anti-bot опции.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) изтегля аудиото от YouTube. Downtify го настройва да пробва няколко клиента на плейъра по ред (`tv_samsung`, `visionos`, `ios`, `android`, `web_embedded`, `mweb`, `web`, `tv`), за да заобиколи предизвикателствата за откриване на ботове на YouTube. Вижте [Променливи на средата](getting-started/environment-variables.md) за разширени anti-bot опции.
 
 ### Конвертиране
 
