@@ -3174,6 +3174,10 @@ export default {
         'Downtify can’t tell which song these are (no record, tags or “Artist - Title” name), so they can’t be downloaded again: {count}.',
       reasonEmpty: 'empty file',
       reasonUnreadable: 'not readable as audio',
+      reasonDamaged: 'plays damaged',
+      thorough: 'Thorough check: decode every song once',
+      thoroughHint:
+        'Also finds songs that read but play damaged (far shorter than they say, or full of decoding errors), as YouTube’s Premium Opus stream sometimes arrives. Slow: decoding a whole library can take hours on a small server. Not needed every time; run it after a run of bad YouTube downloads, or now and then.',
       unknown: 'unknown song',
       listLabel: 'Broken songs',
       again: 'Download again ({count})',
@@ -3231,6 +3235,7 @@ export default {
       convert_publish: 'Updating the library…',
       broken_list: 'Listing the library’s files…',
       broken_read: 'Checking each song…',
+      broken_decode: 'Decoding each song…',
       redownload: 'Downloading songs again…',
       leftovers_clean: 'Removing leftovers…',
       starting: 'Starting…',
@@ -3565,6 +3570,8 @@ export default {
         'ffmpeg isn’t installed on the server, so nothing can be converted.',
       ai_not_running: 'The AI helper is off. Start it first.',
       doctor_busy: 'The Doctor is already working.',
+      broken_no_ffmpeg:
+        'ffmpeg isn’t installed on the server, so songs can’t be decoded. Run the check without the thorough option.',
       rescan_first:
         'A repair elsewhere changed this section. Check it again first.',
       m3u_twice:

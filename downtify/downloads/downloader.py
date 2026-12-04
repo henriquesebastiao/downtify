@@ -600,6 +600,26 @@ def _decode_summary(
     return ', '.join(parts)
 
 
+def can_decode_check() -> bool:
+    """Whether :func:`audio_damage` can run (ffmpeg and ffprobe are
+    installed)."""
+
+    return bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
+
+
+def audio_damage(path: Path) -> str:
+    """Decode the library file *path* once, with the same rule a new
+    download is checked by (:func:`_audio_damaged`, against the length
+    its header states): what decoding found (see :func:`_decode_summary`)
+    when it is damaged, ``''`` when it decodes fine. Raises when it can't
+    tell (ffmpeg missing, failing or timing out)."""
+
+    audio = _decode_audio(path)
+    if not _audio_damaged(*audio):
+        return ''
+    return _decode_summary(audio)
+
+
 def _damaged_source(
     path: Optional[Path], format_id: str, expected_seconds: Optional[float]
 ) -> Optional[str]:

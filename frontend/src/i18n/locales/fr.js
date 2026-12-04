@@ -3288,6 +3288,10 @@ export default {
         'Downtify ne sait pas de quels morceaux il s’agit (ni enregistrement, ni tags, ni nom « Artiste - Titre »), ils ne peuvent donc pas être retéléchargés : {count}.',
       reasonEmpty: 'fichier vide',
       reasonUnreadable: 'illisible comme audio',
+      reasonDamaged: 'joue abîmé',
+      thorough: 'Vérification approfondie : décoder chaque titre une fois',
+      thoroughHint:
+        'Trouve aussi les titres lisibles mais qui jouent abîmés (bien plus courts qu’annoncé ou pleins d’erreurs de décodage), comme arrive parfois le flux Premium Opus de YouTube. Lent : décoder toute une bibliothèque peut prendre des heures sur un petit serveur. Inutile à chaque fois ; lancez-la après une série de mauvais téléchargements YouTube, ou de temps en temps.',
       unknown: 'morceau inconnu',
       listLabel: 'Morceaux cassés',
       again: 'Retélécharger ({count})',
@@ -3345,6 +3349,7 @@ export default {
       convert_publish: 'Mise à jour de la bibliothèque…',
       broken_list: 'Liste des fichiers de la bibliothèque…',
       broken_read: 'Vérification de chaque morceau…',
+      broken_decode: 'Décodage de chaque titre…',
       redownload: 'Retéléchargement des morceaux…',
       leftovers_clean: 'Suppression des restes…',
       starting: 'Démarrage…',
@@ -3689,6 +3694,8 @@ export default {
         'ffmpeg n’est pas installé sur le serveur, rien ne peut être converti.',
       ai_not_running: 'L’assistant IA est désactivé. Lancez-le d’abord.',
       doctor_busy: 'Le Docteur est déjà au travail.',
+      broken_no_ffmpeg:
+        'ffmpeg n’est pas installé sur le serveur, les titres ne peuvent donc pas être décodés. Lancez la vérification sans l’option approfondie.',
       rescan_first:
         'Une réparation ailleurs a modifié cette section. Vérifiez-la d’abord à nouveau.',
       m3u_twice:

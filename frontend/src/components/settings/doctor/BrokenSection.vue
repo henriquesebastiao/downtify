@@ -9,15 +9,23 @@
     :busy="busy"
     @recheck="scan"
   >
-    <div class="px-5 py-4">
-      <UiButton
-        icon="search"
-        :loading="runningKind === 'broken'"
+    <div class="flex flex-col gap-4 px-5 py-4">
+      <UiSwitch
+        v-model="thorough"
+        :label="t('doctor.broken.thorough')"
+        :description="t('doctor.broken.thoroughHint')"
         :disabled="busy"
-        @click="scan"
-      >
-        {{ t('doctor.broken.find') }}
-      </UiButton>
+      />
+      <div>
+        <UiButton
+          icon="search"
+          :loading="runningKind === 'broken'"
+          :disabled="busy"
+          @click="scan"
+        >
+          {{ t('doctor.broken.find') }}
+        </UiButton>
+      </div>
     </div>
 
     <template v-if="found">
@@ -47,8 +55,10 @@
           <span class="truncate text-fg" :title="file.file">{{
             file.file
           }}</span>
-          <span class="truncate text-muted">
-            {{ reasonLabel(file.reason) }} · {{ formatBytes(file.size) }}
+          <span class="truncate text-muted" :title="file.detail || undefined">
+            {{ reasonLabel(file.reason) }}
+            <template v-if="file.detail">({{ file.detail }})</template>
+            · {{ formatBytes(file.size) }}
             <template v-if="!file.known">
               · {{ t('doctor.broken.unknown') }}
             </template>
@@ -140,6 +150,7 @@ import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { formatBytes } from '/src/lib/format'
 import UiButton from '/src/components/ui/UiButton.vue'
+import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
 
 const props = defineProps({
@@ -159,6 +170,8 @@ const ui = useUi()
 
 const PAGE = 25
 const shown = ref(PAGE)
+// Also decode every song once (slow; off unless asked for each time).
+const thorough = ref(false)
 
 watch(
   () => props.found,
@@ -189,9 +202,9 @@ const badge = computed(() => {
 })
 
 function reasonLabel(reason) {
-  return reason === 'empty'
-    ? t('doctor.broken.reasonEmpty')
-    : t('doctor.broken.reasonUnreadable')
+  if (reason === 'empty') return t('doctor.broken.reasonEmpty')
+  if (reason === 'damaged') return t('doctor.broken.reasonDamaged')
+  return t('doctor.broken.reasonUnreadable')
 }
 
 function failure(code) {
@@ -206,7 +219,7 @@ function failure(code) {
 }
 
 function scan() {
-  emit('scan')
+  emit('scan', { thorough: thorough.value })
 }
 
 async function redownload() {

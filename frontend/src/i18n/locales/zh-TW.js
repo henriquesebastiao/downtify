@@ -3057,6 +3057,10 @@ export default {
         'Downtify 無法判斷這些是哪首歌（沒有紀錄、標籤或「藝人 - 標題」檔名），因此無法重新下載：{count}。',
       reasonEmpty: '空檔案',
       reasonUnreadable: '無法當作音訊讀取',
+      reasonDamaged: '播放已損壞',
+      thorough: '徹底檢查：將每首歌完整解碼一次',
+      thoroughHint:
+        '也會找出能讀取但播放時已損壞的歌曲（比標示的長度短得多，或充滿解碼錯誤），YouTube 的 Premium Opus 串流有時就是這樣下載下來的。速度慢：在小型伺服器上解碼整個資料庫可能需要數小時。不必每次都用；在連續出現有問題的 YouTube 下載後或偶爾執行即可。',
       unknown: '未知歌曲',
       listLabel: '損壞的歌曲',
       again: '重新下載（{count}）',
@@ -3112,6 +3116,7 @@ export default {
       convert_publish: '正在更新資料庫…',
       broken_list: '正在列出音樂庫的檔案…',
       broken_read: '正在檢查每首歌…',
+      broken_decode: '正在解碼每首歌…',
       redownload: '正在重新下載歌曲…',
       leftovers_clean: '正在移除殘留…',
       starting: '正在開始…',
@@ -3427,6 +3432,8 @@ export default {
       convert_no_ffmpeg: '伺服器上沒有安裝 ffmpeg，因此無法轉換。',
       ai_not_running: 'AI 助手未開啟，請先啟動。',
       doctor_busy: '醫生正在工作。',
+      broken_no_ffmpeg:
+        '伺服器上未安裝 ffmpeg，無法解碼歌曲。請關閉徹底檢查後再執行。',
       rescan_first: '其他地方的修復改變了這一部分，請先重新檢查。',
       m3u_twice: '有一個播放清單同時屬於兩個待合併的組。請重新執行健康檢查。',
       doctor_failed: '醫生因錯誤停止。請查看伺服器記錄。',

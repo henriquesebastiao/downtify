@@ -1177,8 +1177,9 @@ function doctorCancel() {
 }
 
 // Pauses the download queue, then checks every slskd leftover.
-function doctorBrokenScan() {
-  return API.post('/api/doctor/broken/scan')
+// `thorough` also decodes every song once (slow), to find damaged ones.
+function doctorBrokenScan({ thorough = false } = {}) {
+  return API.post('/api/doctor/broken/scan', { thorough })
 }
 
 function doctorBrokenRedownload(files) {

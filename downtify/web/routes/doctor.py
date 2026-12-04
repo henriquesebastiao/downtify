@@ -70,6 +70,7 @@ from downtify.doctor.duplicate_merge import (
     plan_merge,
     relink_duplicates,
 )
+from downtify.downloads import downloader
 from downtify.downloads.downloader import DOWNLOAD_EXECUTOR
 from downtify.downloads.queue import queue_pause
 from downtify.integrations.navidrome import (
@@ -1935,27 +1936,42 @@ def _downloads_root() -> Path:
     return Path(dl.download_dir)
 
 
+class BrokenScan(BaseModel):
+    #: Also decode every song once (ffmpeg), to find the ones that read
+    #: but play damaged. Slow: hours on a big library on a small server.
+    thorough: bool = False
+
+
 @router.post('/broken/scan')
-async def broken_scan() -> dict[str, Any]:
+async def broken_scan(payload: Optional[BrokenScan] = None) -> dict[str, Any]:
     """List the songs in the downloads folder that don't play (empty, or
     not readable as audio) and the pieces unfinished downloads left
-    (``.part``, ``.ytdl``, ``.webm``...). Changes nothing."""
+    (``.part``, ``.ytdl``, ``.webm``...). With ``thorough`` every song
+    is also decoded once, and those that decode clearly short of their
+    stated length or with many errors are listed too. Changes nothing."""
 
     root = _downloads_root()
+    thorough = bool(payload and payload.thorough)
+    if thorough and not downloader.can_decode_check():
+        raise HTTPException(503, detail={'code': 'broken_no_ffmpeg'})
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
-        return await asyncio.to_thread(_broken_found, job, root)
+        return await asyncio.to_thread(_broken_found, job, root, thorough)
 
     return _start('broken', work)
 
 
-def _broken_found(job: dict[str, Any], root: Path) -> dict[str, Any]:
+def _broken_found(
+    job: dict[str, Any], root: Path, thorough: bool = False
+) -> dict[str, Any]:
     _step(job, 'broken_list')
+    step = 'broken_decode' if thorough else 'broken_read'
     found, leftovers = broken_songs.scan(
         root,
         now=time.time(),
-        progress=lambda done, total: _step(job, 'broken_read', done, total),
+        progress=lambda done, total: _step(job, step, done, total),
         should_stop=lambda: bool(job.get('cancel')),
+        decode=downloader.audio_damage if thorough else None,
     )
     index = app_state.state.track_index
     files = []
@@ -1970,15 +1986,21 @@ def _broken_found(job: dict[str, Any], root: Path) -> dict[str, Any]:
             'file': item.file,
             'size': item.size,
             'reason': item.reason,
+            # What decoding found, for a damaged song ('' otherwise).
+            'detail': item.detail,
             # Whether Downtify can tell which song it is (to download it
             # again): its own record of the file, else tags, else name.
             'known': known,
         })
     _state['broken'] = {f['file'] for f in files}
+    _state['damaged'] = {
+        f['file'] for f in files if f['reason'] == broken_songs.REASON_DAMAGED
+    }
     _state['leftovers'] = {f.file for f in leftovers}
     return {
         'scanned_at': _now(),
         'cancelled': bool(job.get('cancel')),
+        'thorough': thorough,
         'count': len(files),
         'files': files,
         'leftovers': [{'file': f.file, 'size': f.size} for f in leftovers],
@@ -2095,7 +2117,14 @@ async def _redownload_one(
     source = root / name
     if not source.is_file():
         raise _Skip('missing')
-    if not broken_songs.broken_reason(source):
+    if not broken_songs.broken_reason(source) and not (
+        # A damaged song reads fine: decode it again to be sure it still
+        # is (it may have been replaced since the scan).
+        name in (_state.get('damaged') or set())
+        and await asyncio.to_thread(
+            broken_songs.damage, source, downloader.audio_damage
+        )
+    ):
         raise _Skip('broken_plays')
     index = app_state.state.track_index
     spotify_id = index.spotify_id_for_filename(name) if index else None

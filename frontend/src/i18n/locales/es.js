@@ -3270,6 +3270,10 @@ export default {
         'Downtify no sabe qué canciones son (sin registro, etiquetas ni nombre «Artista - Título»), así que no se pueden volver a descargar: {count}.',
       reasonEmpty: 'archivo vacío',
       reasonUnreadable: 'no se puede leer como audio',
+      reasonDamaged: 'suena dañada',
+      thorough: 'Comprobación a fondo: decodificar cada canción una vez',
+      thoroughHint:
+        'También encuentra canciones que se leen pero suenan dañadas (mucho más cortas de lo que indican o llenas de errores de decodificación), como a veces llega el stream Premium Opus de YouTube. Lento: decodificar toda una biblioteca puede llevar horas en un servidor pequeño. No hace falta cada vez; úsala tras una racha de descargas malas de YouTube o de vez en cuando.',
       unknown: 'canción desconocida',
       listLabel: 'Canciones dañadas',
       again: 'Descargar de nuevo ({count})',
@@ -3329,6 +3333,7 @@ export default {
       convert_publish: 'Actualizando la biblioteca…',
       broken_list: 'Listando los archivos de la biblioteca…',
       broken_read: 'Comprobando cada canción…',
+      broken_decode: 'Decodificando cada canción…',
       redownload: 'Descargando canciones de nuevo…',
       leftovers_clean: 'Quitando restos…',
       starting: 'Empezando…',
@@ -3667,6 +3672,8 @@ export default {
         'ffmpeg no está instalado en el servidor, así que no se puede convertir nada.',
       ai_not_running: 'El asistente de IA está apagado. Inícialo primero.',
       doctor_busy: 'El Doctor ya está trabajando.',
+      broken_no_ffmpeg:
+        'ffmpeg no está instalado en el servidor, así que no se pueden decodificar las canciones. Haz la comprobación sin la opción a fondo.',
       rescan_first:
         'Una reparación en otra parte cambió esta sección. Compruébala de nuevo primero.',
       m3u_twice:
