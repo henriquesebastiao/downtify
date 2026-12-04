@@ -57,8 +57,9 @@ YOUTUBE_SOURCES = ('youtube-music', 'youtube')
 #: What such a file really is worth (kbps).
 YOUTUBE_REAL_KBPS = 128
 #: A candidate scoring under slskd's match minimum plus this goes to
-#: review instead of being downloaded on its own.
-AUTO_SCORE_MARGIN = 10
+#: review instead of being downloaded on its own. With slskd's default
+#: minimum (5) that is 8: clean, correct matches score about 9-13.
+AUTO_SCORE_MARGIN = 3
 
 #: slskd's error codes that stop the run (the file stays waiting).
 _STOP_CODES = {

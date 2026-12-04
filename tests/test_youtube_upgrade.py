@@ -464,7 +464,34 @@ def test_youtube_file_labelled_320_is_upgraded_by_a_real_320(
 def _weak_settings(tmp_path):
     # Over the match minimum, but by less than the margin.
     score = _score_of(_peer_file(), {})
-    return _settings(tmp_path, match_min_score=score - 5)
+    return _settings(
+        tmp_path, match_min_score=score - (yu.AUTO_SCORE_MARGIN - 1)
+    )
+
+
+@pytest.mark.parametrize(
+    ('over_minimum', 'status'), [(3, 'upgraded'), (2, 'review')]
+)
+def test_a_match_three_over_the_minimum_upgrades_alone(
+    tmp_path, monkeypatch, over_minimum, status
+):
+    assert yu.AUTO_SCORE_MARGIN == 3
+    downloaded = tmp_path / 'slskd' / 'Halo.mp3'
+    downloaded.parent.mkdir()
+    downloaded.write_bytes(b'x')
+    fetch = Recorder(result=downloaded)
+    monkeypatch.setattr(lb, 'fetch_candidate', fetch.fetch)
+    placed = tmp_path / 'lib' / 'Halo (HQ).mp3'
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda old, new, *, old_kbps=None: (placed, {})
+    )
+    score = _score_of(_peer_file(), {})
+    settings = _settings(tmp_path, match_min_score=score - over_minimum)
+
+    outcome = _upgrade(tmp_path, FakeClient([_peer_file()]), settings=settings)
+
+    assert outcome.status == status
+    assert bool(fetch.calls) is (status == 'upgraded')
 
 
 def test_weak_match_goes_to_review_without_downloading(tmp_path, monkeypatch):
