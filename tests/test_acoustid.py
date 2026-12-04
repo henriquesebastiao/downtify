@@ -556,7 +556,9 @@ def test_testing_the_key(client: TestClient, monkeypatch: Any) -> None:
         raise acoustid.InvalidKey('nope')
 
     monkeypatch.setattr(acoustid, 'check_key', refuse)
-    assert client.post('/api/acoustid/test').json()['ok'] is False
+    refused = client.post('/api/acoustid/test').json()
+    assert refused['ok'] is False
+    assert refused['reason'] == 'invalid_key'
 
 
 def test_only_admins_reach_the_acoustid_routes() -> None:

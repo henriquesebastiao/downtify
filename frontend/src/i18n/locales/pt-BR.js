@@ -2197,6 +2197,8 @@ export default {
     acoustidTest: 'Testar chave',
     acoustidRemoveKey: 'Remover chave',
     acoustidKeyWorks: 'O AcoustID aceitou a chave.',
+    acoustidKeyRefused:
+      'O AcoustID recusou a chave. Use a chave de API de um aplicativo (acoustid.org → Your applications), não a chave de API de usuário da página da sua conta.',
     acoustidSaveFailed: 'Não foi possível contatar o servidor',
     acoustidToolFpcalc: 'As impressões digitais são criadas com o fpcalc.',
     acoustidToolFfmpeg:
@@ -3210,6 +3212,8 @@ export default {
       'Como MP3 {bitrate}k: cerca de {size}, economizando cerca de {saved}.',
     formatsDuplicatesFirst:
       'Junte primeiro as músicas duplicadas, para que cada música seja convertida só uma vez.',
+    formatsLeftovers:
+      'Mais {count} arquivos {formats} ({size}) estão na pasta de downloads do slskd. A página Biblioteca conta esses arquivos, mas eles são sobras do slskd, não músicas da biblioteca: a seção “Sobras do slskd” remove os que a biblioteca já tem.',
     formatsListLabel: 'Arquivos a converter',
     formatsAbout: 'cerca de {size}',
     formatsConvert: 'Converter para MP3 {bitrate}k ({count})',
@@ -3272,6 +3276,11 @@ export default {
       convert_trash: 'a lixeira de música não cobre a pasta dele',
       convert_remove:
         'não foi possível remover o original, os dois foram mantidos',
+      convert_playing: 'estava tocando, então ficou como estava',
+      convert_busy:
+        '“Melhorar biblioteca” estava rodando, então ficou como estava; converta de novo quando terminar',
+      convert_error:
+        'algo inesperado deu errado; os detalhes estão no log do servidor',
       dedupe_missing: 'o arquivo sumiu',
       dedupe_invalid: 'não é um arquivo da biblioteca',
       dedupe_replacement_pending:
@@ -3308,6 +3317,8 @@ export default {
       dedupe_check: 'Verificando as cópias…',
       dedupe_relink: 'Movendo playlists, curtidas e monitoramentos…',
       dedupe_remove: 'Removendo as outras cópias…',
+      dedupe_group: 'Juntando músicas duplicadas…',
+      dedupe_publish: 'Atualizando a biblioteca…',
       merging: 'Juntando playlists…',
     },
     slskdTitle: 'Sobras do slskd',
@@ -3596,6 +3607,31 @@ export default {
     dupeListAgain: 'Mostrar de novo',
     dupeKeptAllDone:
       'Todas mantidas. Elas só voltam à lista se aparecer outra cópia.',
+    dupeSelectAll: 'Selecionar tudo ({count})',
+    dupeSelectHint:
+      'Junte os grupos selecionados de uma vez. Cada um mantém a cópia escolhida.',
+    dupeSelectGroup: 'Selecionar {title}',
+    dupeSelected: {
+      one: '{count} grupo selecionado · cópias a remover: {copies}',
+      other: '{count} grupos selecionados · cópias a remover: {copies}',
+    },
+    dupeSelectNone: 'Limpar seleção',
+    dupeMergeMany: {
+      one: 'Juntar {count} grupo',
+      other: 'Juntar {count} grupos',
+    },
+    dupeMergeManyTitle: {
+      one: 'Juntar {count} grupo?',
+      other: 'Juntar {count} grupos?',
+    },
+    dupeMergeManyBody:
+      'Cada grupo mantém a cópia escolhida: a que você escolheu, ou a sugerida. As outras cópias ({copies}) são removidas {where}. Toda playlist, curtida e monitoramento que as usava agora usa a cópia mantida, então nada é baixado de novo.',
+    dupeMergedMany: 'Grupos juntados: {count} · cópias removidas: {copies}',
+    dupeStopped: {
+      one: 'Parado. {count} grupo ficou como estava.',
+      other: 'Parado. {count} grupos ficaram como estavam.',
+    },
+    dupeNotMerged: 'Não juntados: {count}',
     relinkedTitle: 'Baixada de novo com outro ID do Spotify',
     relinkedHint:
       'Às vezes o Spotify troca uma faixa da playlist pela mesma música com outro ID. Uma playlist monitorada então baixa de novo.',
@@ -3630,6 +3666,10 @@ export default {
         'A lixeira de música não pode receber uma das cópias (a pasta dela não está coberta, ou ela está tocando). Nada foi alterado.',
       dedupe_replacement_pending:
         'Substituir áudio ainda está trabalhando em um destes arquivos.',
+      dedupe_twice:
+        'Uma música está em dois dos grupos para juntar. Rode a verificação de novo.',
+      dedupe_remove:
+        'Não foi possível remover as outras cópias, então todas ficam. As playlists, curtidas e monitoramentos delas já usam a cópia mantida.',
       doctor_not_ready:
         'O Downtify ainda está iniciando. Tente de novo em instantes.',
       navidrome_off: 'O Navidrome não está configurado.',

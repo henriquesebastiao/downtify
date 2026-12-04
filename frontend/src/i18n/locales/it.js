@@ -2267,6 +2267,8 @@ export default {
     acoustidTest: 'Prova la chiave',
     acoustidRemoveKey: 'Rimuovi la chiave',
     acoustidKeyWorks: 'AcoustID ha accettato la chiave.',
+    acoustidKeyRefused:
+      'AcoustID ha rifiutato la chiave. Usa la chiave API di un’applicazione (acoustid.org → Your applications), non la chiave API utente della pagina del tuo account.',
     acoustidSaveFailed: 'Impossibile raggiungere il server',
     acoustidToolFpcalc: 'Le impronte audio vengono create con fpcalc.',
     acoustidToolFfmpeg:
@@ -3241,6 +3243,8 @@ export default {
       'Come MP3 {bitrate}k: circa {size}, con un risparmio di circa {saved}.',
     formatsDuplicatesFirst:
       'Prima unisci i brani duplicati, così ogni brano viene convertito una volta sola.',
+    formatsLeftovers:
+      'Altri {count} file {formats} ({size}) si trovano nella cartella dei download di slskd. La pagina Libreria li conta, ma sono residui di slskd, non brani della libreria: la sezione «Residui di slskd» rimuove quelli che la libreria ha già.',
     formatsListLabel: 'File da convertire',
     formatsAbout: 'circa {size}',
     formatsConvert: 'Converti in MP3 {bitrate}k ({count})',
@@ -3302,6 +3306,11 @@ export default {
       convert_trash: 'il cestino non gestisce la sua cartella',
       convert_remove:
         'non è stato possibile rimuovere l’originale, quindi vengono mantenuti entrambi',
+      convert_playing: 'era in riproduzione, quindi è stato lasciato com’era',
+      convert_busy:
+        '«Migliora la libreria» era in corso, quindi è stato lasciato com’era; converti di nuovo quando finisce',
+      convert_error:
+        'è successo qualcosa di imprevisto; i dettagli sono nel log del server',
       dedupe_missing: 'il file non c’è più',
       dedupe_invalid: 'non è un file della libreria',
       dedupe_replacement_pending: 'Sostituisci l’audio ci sta ancora lavorando',
@@ -3337,6 +3346,8 @@ export default {
       dedupe_check: 'Controllo delle copie…',
       dedupe_relink: 'Spostamento di playlist, Mi piace e monitoraggi…',
       dedupe_remove: 'Rimozione delle altre copie…',
+      dedupe_group: 'Unione dei brani duplicati…',
+      dedupe_publish: 'Aggiornamento della libreria…',
       merging: 'Unione delle playlist…',
     },
     slskdTitle: 'Residui di slskd',
@@ -3618,6 +3629,31 @@ export default {
     dupeListAgain: 'Elencali di nuovo',
     dupeKeptAllDone:
       'Le hai tenute tutte. Non verranno più elencate, a meno che non compaia un’altra copia.',
+    dupeSelectAll: 'Seleziona tutti ({count})',
+    dupeSelectHint:
+      'Unisci in una volta i gruppi selezionati. Ognuno tiene la copia selezionata.',
+    dupeSelectGroup: 'Seleziona {title}',
+    dupeSelected: {
+      one: '{count} gruppo selezionato · copie da rimuovere: {copies}',
+      other: '{count} gruppi selezionati · copie da rimuovere: {copies}',
+    },
+    dupeSelectNone: 'Deseleziona tutto',
+    dupeMergeMany: {
+      one: 'Unisci {count} gruppo',
+      other: 'Unisci {count} gruppi',
+    },
+    dupeMergeManyTitle: {
+      one: 'Unire {count} gruppo?',
+      other: 'Unire {count} gruppi?',
+    },
+    dupeMergeManyBody:
+      'Ogni gruppo tiene la copia selezionata: quella che hai scelto, o quella suggerita. Le altre copie ({copies}) se ne vanno {where}. Ogni playlist, Mi piace e monitoraggio che le usava ora usa la copia tenuta, così non viene riscaricato nulla.',
+    dupeMergedMany: 'Gruppi uniti: {count} · copie rimosse: {copies}',
+    dupeStopped: {
+      one: 'Interrotto. {count} gruppo è rimasto com’era.',
+      other: 'Interrotto. {count} gruppi sono rimasti com’erano.',
+    },
+    dupeNotMerged: 'Non uniti: {count}',
     relinkedTitle: 'Scaricati di nuovo con un nuovo ID Spotify',
     relinkedHint:
       'A volte Spotify sostituisce un brano di una playlist con lo stesso brano con un nuovo ID. Una playlist monitorata allora lo scarica di nuovo.',
@@ -3654,6 +3690,10 @@ export default {
         'Il cestino non può accettare una delle copie (la sua cartella non è gestita, o è in riproduzione). Non è stato modificato nulla.',
       dedupe_replacement_pending:
         'Sostituisci l’audio sta ancora lavorando su uno di questi file.',
+      dedupe_twice:
+        'Un brano è in due dei gruppi da unire. Esegui di nuovo il controllo.',
+      dedupe_remove:
+        'Non è stato possibile rimuovere le altre copie, quindi restano tutte. Le loro playlist, i Mi piace e i monitoraggi usano già la copia tenuta.',
       doctor_not_ready:
         'Downtify si sta ancora avviando. Riprova tra un momento.',
       navidrome_off: 'Navidrome non è configurato.',

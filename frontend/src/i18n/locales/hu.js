@@ -2198,6 +2198,8 @@ export default {
     acoustidTest: 'Kulcs tesztelése',
     acoustidRemoveKey: 'Kulcs eltávolítása',
     acoustidKeyWorks: 'Az AcoustID elfogadta a kulcsot.',
+    acoustidKeyRefused:
+      'Az AcoustID elutasította a kulcsot. Egy alkalmazás API-kulcsát használd (acoustid.org → Your applications), ne a fiókoldaladon látható felhasználói API-kulcsot.',
     acoustidSaveFailed: 'A szerver nem érhető el',
     acoustidToolFpcalc: 'Az ujjlenyomatokat az fpcalc készíti.',
     acoustidToolFfmpeg: 'Az ujjlenyomatokat az FFmpeg Chromaprintje készíti.',
@@ -3226,6 +3228,8 @@ export default {
       'MP3 {bitrate}k-ként: kb. {size}, kb. {saved} megtakarítás.',
     formatsDuplicatesFirst:
       'Előbb vond össze a duplikált dalokat, hogy minden dal csak egyszer alakuljon át.',
+    formatsLeftovers:
+      'További {count} {formats} fájl ({size}) van az slskd letöltési mappájában. A Könyvtár oldal beszámolja őket, de ezek slskd-maradványok, nem könyvtári dalok: az „slskd-maradványok” szakasz eltávolítja azokat, amelyek már megvannak a könyvtárban.',
     formatsListLabel: 'Átalakítandó fájlok',
     formatsAbout: 'kb. {size}',
     formatsConvert: 'Átalakítás MP3 {bitrate}k-ra ({count})',
@@ -3287,6 +3291,11 @@ export default {
       convert_trash: 'a zenei lomtár nem fedi le a mappáját',
       convert_remove:
         'az eredetit nem sikerült eltávolítani, mindkettő megmaradt',
+      convert_playing: 'éppen szólt, ezért változatlanul maradt',
+      convert_busy:
+        'a „Könyvtár feljavítása” futott, ezért változatlanul maradt; alakítsd át újra, ha végzett',
+      convert_error:
+        'valami váratlan hiba történt; a részletek a szervernaplóban vannak',
       dedupe_missing: 'a fájl eltűnt',
       dedupe_invalid: 'nem a könyvtár fájlja',
       dedupe_replacement_pending: 'a Hang cseréje még dolgozik rajta',
@@ -3322,6 +3331,8 @@ export default {
       dedupe_check: 'A példányok ellenőrzése…',
       dedupe_relink: 'Listák, kedvelések és figyelések áthelyezése…',
       dedupe_remove: 'A többi példány törlése…',
+      dedupe_group: 'Duplikált dalok egyesítése…',
+      dedupe_publish: 'A könyvtár frissítése…',
       merging: 'Listák egyesítése…',
     },
     slskdTitle: 'slskd-maradványok',
@@ -3608,6 +3619,32 @@ export default {
     dupeListAgain: 'Mutasd újra',
     dupeKeptAllDone:
       'Mind megtartva. Csak akkor jelennek meg újra, ha újabb példány kerül elő.',
+    dupeSelectAll: 'Összes kijelölése ({count})',
+    dupeSelectHint:
+      'A kijelölt csoportok egyesítése egyszerre. Mindegyik a kiválasztott példányát tartja meg.',
+    dupeSelectGroup: '{title} kijelölése',
+    dupeSelected: {
+      one: '{count} csoport kijelölve · törlendő példányok: {copies}',
+      other: '{count} csoport kijelölve · törlendő példányok: {copies}',
+    },
+    dupeSelectNone: 'Kijelölés törlése',
+    dupeMergeMany: {
+      one: '{count} csoport egyesítése',
+      other: '{count} csoport egyesítése',
+    },
+    dupeMergeManyTitle: {
+      one: '{count} csoport egyesítése?',
+      other: '{count} csoport egyesítése?',
+    },
+    dupeMergeManyBody:
+      'Minden csoport a kiválasztott példányát tartja meg: azt, amelyet választottál, vagy a javasoltat. A többi példány ({copies}) törlődik {where}. Minden lista, kedvelés és figyelés, amely használta őket, mostantól a megtartottat használja, így semmi sem töltődik le újra.',
+    dupeMergedMany:
+      'Egyesített csoportok: {count} · törölt példányok: {copies}',
+    dupeStopped: {
+      one: 'Leállítva. {count} csoport változatlan maradt.',
+      other: 'Leállítva. {count} csoport változatlan maradt.',
+    },
+    dupeNotMerged: 'Nem egyesített: {count}',
     relinkedTitle: 'Új Spotify-azonosítóval újra letöltve',
     relinkedHint:
       'A Spotify néha egy lista dalát ugyanazzal a dallal cseréli új azonosítóval. A figyelt lista ekkor újra letölti.',
@@ -3640,6 +3677,10 @@ export default {
         'A zenei lomtár nem tudja átvenni az egyik példányt (a mappáját nem fedi le, vagy épp szól). Semmi sem változott.',
       dedupe_replacement_pending:
         'A hang cseréje még dolgozik az egyik fájlon.',
+      dedupe_twice:
+        'Egy dal két egyesítendő csoportban is szerepel. Futtasd újra az ellenőrzést.',
+      dedupe_remove:
+        'A többi példányt nem sikerült törölni, így mind megmarad. A listáik, kedveléseik és figyeléseik már a megtartottat használják.',
       doctor_not_ready:
         'A Downtify még indul. Próbáld újra egy pillanat múlva.',
       navidrome_off: 'A Navidrome nincs beállítva.',

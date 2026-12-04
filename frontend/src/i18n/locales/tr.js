@@ -2175,6 +2175,8 @@ export default {
     acoustidTest: 'Anahtarı test et',
     acoustidRemoveKey: 'Anahtarı kaldır',
     acoustidKeyWorks: 'AcoustID anahtarı kabul etti.',
+    acoustidKeyRefused:
+      'AcoustID anahtarı reddetti. Hesap sayfanızdaki kullanıcı API anahtarını değil, bir uygulamanın API anahtarını (acoustid.org → Your applications) kullanın.',
     acoustidSaveFailed: 'Sunucuya ulaşılamadı',
     acoustidToolFpcalc: 'Parmak izleri fpcalc ile çıkarılıyor.',
     acoustidToolFfmpeg:
@@ -3198,6 +3200,8 @@ export default {
       'MP3 {bitrate}k olarak: yaklaşık {size}, yaklaşık {saved} tasarruf.',
     formatsDuplicatesFirst:
       'Her şarkı yalnızca bir kez dönüşsün diye önce yinelenen şarkıları birleştir.',
+    formatsLeftovers:
+      '{count} {formats} dosyası daha ({size}) slskd indirme klasöründe duruyor. Kitaplık sayfası bunları sayar, ama bunlar kitaplık şarkısı değil, slskd kalıntılarıdır: «slskd kalıntıları» bölümü kitaplıkta zaten olanları kaldırır.',
     formatsListLabel: 'Dönüştürülecek dosyalar',
     formatsAbout: 'yaklaşık {size}',
     formatsConvert: 'MP3 {bitrate}k’ye dönüştür ({count})',
@@ -3258,6 +3262,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg kurulu değil',
       convert_trash: 'müzik çöp kutusu klasörünü kapsamıyor',
       convert_remove: 'orijinal kaldırılamadı, ikisi de tutuldu',
+      convert_playing: 'çalıyordu, bu yüzden olduğu gibi bırakıldı',
+      convert_busy:
+        '«Kitaplığı iyileştir» çalışıyordu, bu yüzden olduğu gibi bırakıldı; bitince yeniden dönüştür',
+      convert_error:
+        'beklenmedik bir şey ters gitti; ayrıntılar sunucu günlüğünde',
       dedupe_missing: 'dosya yok',
       dedupe_invalid: 'kütüphane dosyası değil',
       dedupe_replacement_pending: 'Sesi değiştir hâlâ üzerinde çalışıyor',
@@ -3293,6 +3302,8 @@ export default {
       dedupe_check: 'Kopyalar kontrol ediliyor…',
       dedupe_relink: 'Çalma listeleri, beğeniler ve izlemeler taşınıyor…',
       dedupe_remove: 'Diğer kopyalar kaldırılıyor…',
+      dedupe_group: 'Yinelenen şarkılar birleştiriliyor…',
+      dedupe_publish: 'Kütüphane güncelleniyor…',
       merging: 'Listeler birleştiriliyor…',
     },
     slskdTitle: 'slskd kalıntıları',
@@ -3577,6 +3588,32 @@ export default {
     dupeListAgain: 'Yeniden listele',
     dupeKeptAllDone:
       'Hepsi tutuldu. Başka bir kopya çıkmadıkça yeniden listelenmezler.',
+    dupeSelectAll: 'Tümünü seç ({count})',
+    dupeSelectHint:
+      'Seçilen grupları tek seferde birleştirin. Her grup seçili kopyasını tutar.',
+    dupeSelectGroup: '{title} seç',
+    dupeSelected: {
+      one: '{count} grup seçildi · kaldırılacak kopyalar: {copies}',
+      other: '{count} grup seçildi · kaldırılacak kopyalar: {copies}',
+    },
+    dupeSelectNone: 'Seçimi temizle',
+    dupeMergeMany: {
+      one: '{count} grubu birleştir',
+      other: '{count} grubu birleştir',
+    },
+    dupeMergeManyTitle: {
+      one: '{count} grup birleştirilsin mi?',
+      other: '{count} grup birleştirilsin mi?',
+    },
+    dupeMergeManyBody:
+      'Her grup seçili kopyasını tutar: sizin seçtiğiniz ya da önerilen kopya. Diğer kopyalar ({copies}) {where} kaldırılır. Onları kullanan her çalma listesi, beğeni ve izleme artık tutulan kopyayı kullanır; böylece hiçbir şey yeniden indirilmez.',
+    dupeMergedMany:
+      'Birleştirilen gruplar: {count} · kaldırılan kopyalar: {copies}',
+    dupeStopped: {
+      one: 'Durduruldu. {count} grup olduğu gibi kaldı.',
+      other: 'Durduruldu. {count} grup olduğu gibi kaldı.',
+    },
+    dupeNotMerged: 'Birleştirilmeyen: {count}',
     relinkedTitle: 'Yeni bir Spotify kimliğiyle yeniden indirildi',
     relinkedHint:
       'Spotify bazen listedeki bir parçayı aynı şarkının başka bir kimliğiyle değiştirir. İzlenen liste de onu yeniden indirir.',
@@ -3614,6 +3651,10 @@ export default {
         'Müzik çöp kutusu kopyalardan birini alamıyor (klasörü kapsanmıyor ya da çalıyor). Hiçbir şey değiştirilmedi.',
       dedupe_replacement_pending:
         'Sesi değiştir hâlâ bu dosyalardan biri üzerinde çalışıyor.',
+      dedupe_twice:
+        'Bir şarkı birleştirilecek iki grupta birden var. Kontrolü yeniden çalıştırın.',
+      dedupe_remove:
+        'Diğer kopyalar kaldırılamadı, bu yüzden hepsi tutuldu. Çalma listeleri, beğenileri ve izlemeleri zaten tutulan kopyayı kullanıyor.',
       doctor_not_ready: 'Downtify hâlâ başlıyor. Biraz sonra yeniden deneyin.',
       navidrome_off: 'Navidrome ayarlanmamış.',
     },

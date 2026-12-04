@@ -2195,6 +2195,8 @@ export default {
     acoustidTest: 'Test key',
     acoustidRemoveKey: 'Remove key',
     acoustidKeyWorks: 'AcoustID accepted the key.',
+    acoustidKeyRefused:
+      'AcoustID refused the key. Use an application’s API key (acoustid.org → Your applications), not the user API key shown on your account page.',
     acoustidSaveFailed: 'Could not reach the server',
     acoustidToolFpcalc: 'Fingerprints are made with fpcalc.',
     acoustidToolFfmpeg: 'Fingerprints are made with FFmpeg’s Chromaprint.',
@@ -3148,6 +3150,8 @@ export default {
     formatsEstimate: 'As MP3 {bitrate}k: about {size}, saving about {saved}.',
     formatsDuplicatesFirst:
       'Merge duplicate songs first, so each song is converted only once.',
+    formatsLeftovers:
+      '{count} more {formats} files ({size}) sit in slskd’s download folder. The Library page counts them, but they are slskd leftovers, not library songs: the slskd leftovers section removes the ones the library already has.',
     formatsListLabel: 'Files to convert',
     formatsAbout: 'about {size}',
     formatsConvert: 'Convert to MP3 {bitrate}k ({count})',
@@ -3208,6 +3212,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg isn’t installed',
       convert_trash: 'the music trash doesn’t cover its folder',
       convert_remove: 'the original couldn’t be removed, so both are kept',
+      convert_playing: 'it was playing, so it was left as it is',
+      convert_busy:
+        'Upgrade library was running, so it was left as it is; convert again when it ends',
+      convert_error:
+        'something unexpected went wrong; the server log has the details',
       dedupe_missing: 'the file is gone',
       dedupe_invalid: 'not a library file',
       dedupe_replacement_pending: 'Replace audio is still working on it',
@@ -3243,6 +3252,8 @@ export default {
       dedupe_check: 'Checking the copies…',
       dedupe_relink: 'Moving playlists, likes and watches…',
       dedupe_remove: 'Removing the other copies…',
+      dedupe_group: 'Merging duplicate songs…',
+      dedupe_publish: 'Updating the library…',
       merging: 'Merging playlists…',
     },
     slskdTitle: 'slskd leftovers',
@@ -3523,6 +3534,31 @@ export default {
     dupeListAgain: 'List them again',
     dupeKeptAllDone:
       'Kept them all. They aren’t listed again unless another copy turns up.',
+    dupeSelectAll: 'Select all ({count})',
+    dupeSelectHint:
+      'Merge the selected groups in one go. Each keeps its selected copy.',
+    dupeSelectGroup: 'Select {title}',
+    dupeSelected: {
+      one: '{count} group selected · copies to remove: {copies}',
+      other: '{count} groups selected · copies to remove: {copies}',
+    },
+    dupeSelectNone: 'Clear selection',
+    dupeMergeMany: {
+      one: 'Merge {count} group',
+      other: 'Merge {count} groups',
+    },
+    dupeMergeManyTitle: {
+      one: 'Merge {count} group?',
+      other: 'Merge {count} groups?',
+    },
+    dupeMergeManyBody:
+      'Each group keeps its selected copy: the one you picked, or the suggested one. The other copies ({copies}) are removed {where}. Every playlist, like and watch that used them now uses the copy kept, so nothing is downloaded again.',
+    dupeMergedMany: 'Groups merged: {count} · copies removed: {copies}',
+    dupeStopped: {
+      one: 'Stopped. {count} group was left as it was.',
+      other: 'Stopped. {count} groups were left as they were.',
+    },
+    dupeNotMerged: 'Not merged: {count}',
     relinkedTitle: 'Downloaded again under a new Spotify ID',
     relinkedHint:
       'Spotify sometimes swaps a playlist’s track for the same song under a new ID. A monitored playlist then downloads it again.',
@@ -3556,6 +3592,10 @@ export default {
         'The music trash can’t take one of the copies (its folder isn’t covered, or it’s playing). Nothing was changed.',
       dedupe_replacement_pending:
         'Replace audio is still working on one of these files.',
+      dedupe_twice:
+        'A song is in two of the groups to merge. Run the health check again.',
+      dedupe_remove:
+        'The other copies couldn’t be removed, so all are kept. Their playlists, likes and watches already use the copy kept.',
       doctor_not_ready: 'Downtify is still starting. Try again in a moment.',
       navidrome_off: 'Navidrome isn’t set up.',
     },

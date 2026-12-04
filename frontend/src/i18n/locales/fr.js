@@ -2238,6 +2238,8 @@ export default {
     acoustidTest: 'Tester la clé',
     acoustidRemoveKey: 'Retirer la clé',
     acoustidKeyWorks: 'AcoustID a accepté la clé.',
+    acoustidKeyRefused:
+      'AcoustID a refusé la clé. Utilisez la clé API d’une application (acoustid.org → Your applications), pas la clé API utilisateur de la page de votre compte.',
     acoustidSaveFailed: 'Impossible de joindre le serveur',
     acoustidToolFpcalc: 'Les empreintes sont créées avec fpcalc.',
     acoustidToolFfmpeg:
@@ -3261,6 +3263,8 @@ export default {
       'En MP3 {bitrate}k : environ {size}, soit environ {saved} de gagnés.',
     formatsDuplicatesFirst:
       'Fusionne d’abord les morceaux en double, pour que chaque morceau ne soit converti qu’une fois.',
+    formatsLeftovers:
+      '{count} autres fichiers {formats} ({size}) se trouvent dans le dossier de téléchargement de slskd. La page Bibliothèque les compte, mais ce sont des restes de slskd, pas des morceaux de la bibliothèque : la section « Restes de slskd » retire ceux que la bibliothèque a déjà.',
     formatsListLabel: 'Fichiers à convertir',
     formatsAbout: 'environ {size}',
     formatsConvert: 'Convertir en MP3 {bitrate}k ({count})',
@@ -3322,6 +3326,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg n’est pas installé',
       convert_trash: 'la corbeille musicale ne couvre pas son dossier',
       convert_remove: 'l’original n’a pas pu être retiré, les deux sont gardés',
+      convert_playing: 'il était en lecture, il a donc été laissé tel quel',
+      convert_busy:
+        '« Améliorer la bibliothèque » tournait, il a donc été laissé tel quel ; relance la conversion quand elle aura fini',
+      convert_error:
+        'un problème inattendu est survenu ; le journal du serveur a les détails',
       dedupe_missing: 'le fichier a disparu',
       dedupe_invalid: 'pas un fichier de la bibliothèque',
       dedupe_replacement_pending: 'Remplacer l’audio travaille encore dessus',
@@ -3357,6 +3366,8 @@ export default {
       dedupe_check: 'Vérification des copies…',
       dedupe_relink: 'Déplacement des playlists, favoris et surveillances…',
       dedupe_remove: 'Suppression des autres copies…',
+      dedupe_group: 'Fusion des chansons en double…',
+      dedupe_publish: 'Mise à jour de la bibliothèque…',
       merging: 'Fusion des playlists…',
     },
     slskdTitle: 'Restes de slskd',
@@ -3646,6 +3657,32 @@ export default {
     dupeListAgain: 'Les afficher à nouveau',
     dupeKeptAllDone:
       'Toutes gardées. Elles ne réapparaissent que si une autre copie arrive.',
+    dupeSelectAll: 'Tout sélectionner ({count})',
+    dupeSelectHint:
+      'Fusionnez les groupes sélectionnés d’un coup. Chacun garde sa copie choisie.',
+    dupeSelectGroup: 'Sélectionner {title}',
+    dupeSelected: {
+      one: '{count} groupe sélectionné · copies à supprimer : {copies}',
+      other: '{count} groupes sélectionnés · copies à supprimer : {copies}',
+    },
+    dupeSelectNone: 'Tout désélectionner',
+    dupeMergeMany: {
+      one: 'Fusionner {count} groupe',
+      other: 'Fusionner {count} groupes',
+    },
+    dupeMergeManyTitle: {
+      one: 'Fusionner {count} groupe ?',
+      other: 'Fusionner {count} groupes ?',
+    },
+    dupeMergeManyBody:
+      'Chaque groupe garde sa copie choisie : celle que vous avez sélectionnée, ou celle proposée. Les autres copies ({copies}) sont supprimées {where}. Chaque playlist, favori et surveillance qui les utilisait utilise désormais la copie gardée : rien n’est retéléchargé.',
+    dupeMergedMany:
+      'Groupes fusionnés : {count} · copies supprimées : {copies}',
+    dupeStopped: {
+      one: 'Arrêté. {count} groupe est resté tel quel.',
+      other: 'Arrêté. {count} groupes sont restés tels quels.',
+    },
+    dupeNotMerged: 'Non fusionnés : {count}',
     relinkedTitle: 'Retéléchargée sous un nouvel ID Spotify',
     relinkedHint:
       'Spotify remplace parfois un titre d’une playlist par la même chanson sous un autre ID. Une playlist suivie la télécharge alors à nouveau.',
@@ -3682,6 +3719,10 @@ export default {
         'La corbeille musicale ne peut pas prendre une des copies (son dossier n’est pas couvert, ou elle est en lecture). Rien n’a été modifié.',
       dedupe_replacement_pending:
         'Remplacer l’audio travaille encore sur un de ces fichiers.',
+      dedupe_twice:
+        'Une chanson figure dans deux des groupes à fusionner. Relancez le bilan.',
+      dedupe_remove:
+        'Les autres copies n’ont pas pu être supprimées, toutes sont donc gardées. Leurs playlists, favoris et surveillances utilisent déjà la copie gardée.',
       doctor_not_ready: 'Downtify démarre encore. Réessayez dans un instant.',
       navidrome_off: 'Navidrome n’est pas configuré.',
     },

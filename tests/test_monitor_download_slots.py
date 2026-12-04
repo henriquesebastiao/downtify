@@ -94,7 +94,8 @@ def test_a_free_slot_starts_at_once_without_a_waiting_message():
         )
         return sent
 
-    assert asyncio.run(run()) == []
+    # Straight to In progress, never shown as waiting.
+    assert [m['status'] for m in asyncio.run(run())] == ['downloading']
 
 
 def test_without_a_limit_downloads_are_not_held():

@@ -2170,6 +2170,8 @@ export default {
     acoustidTest: '키 테스트',
     acoustidRemoveKey: '키 삭제',
     acoustidKeyWorks: 'AcoustID가 키를 받아들였습니다.',
+    acoustidKeyRefused:
+      'AcoustID가 키를 거부했습니다. 계정 페이지의 사용자 API 키가 아니라 애플리케이션의 API 키(acoustid.org → Your applications)를 사용하세요.',
     acoustidSaveFailed: '서버에 연결할 수 없습니다',
     acoustidToolFpcalc: 'fpcalc로 지문을 만듭니다.',
     acoustidToolFfmpeg: 'FFmpeg의 Chromaprint로 지문을 만듭니다.',
@@ -3179,6 +3181,8 @@ export default {
     formatsEstimate: 'MP3 {bitrate}k로: 약 {size}, 약 {saved} 절약.',
     formatsDuplicatesFirst:
       '각 곡이 한 번만 변환되도록 중복 곡을 먼저 병합하세요.',
+    formatsLeftovers:
+      '{formats} 파일 {count}개({size})가 slskd 다운로드 폴더에 더 있습니다. 라이브러리 페이지는 이 파일들도 세지만, 라이브러리 곡이 아니라 slskd 잔여 파일입니다. 「slskd 잔여 파일」 섹션에서 라이브러리에 이미 있는 파일을 지웁니다.',
     formatsListLabel: '변환할 파일',
     formatsAbout: '약 {size}',
     formatsConvert: 'MP3 {bitrate}k로 변환 ({count})',
@@ -3239,6 +3243,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg가 설치되어 있지 않습니다',
       convert_trash: '음악 휴지통이 그 폴더를 다루지 않습니다',
       convert_remove: '원본을 지우지 못해 둘 다 남겼습니다',
+      convert_playing: '재생 중이어서 그대로 두었습니다',
+      convert_busy:
+        '「라이브러리 업그레이드」가 실행 중이어서 그대로 두었습니다. 끝나면 다시 변환하세요',
+      convert_error:
+        '예상하지 못한 문제가 생겼습니다. 자세한 내용은 서버 로그에 있습니다',
       dedupe_missing: '파일이 없습니다',
       dedupe_invalid: '라이브러리 파일이 아닙니다',
       dedupe_replacement_pending: '오디오 교체가 아직 작업 중입니다',
@@ -3274,6 +3283,8 @@ export default {
       dedupe_check: '사본 확인 중…',
       dedupe_relink: '플레이리스트, 좋아요, 모니터링 옮기는 중…',
       dedupe_remove: '나머지 사본 제거 중…',
+      dedupe_group: '중복 노래 합치는 중…',
+      dedupe_publish: '라이브러리 업데이트 중…',
       merging: '재생목록 합치는 중…',
     },
     slskdTitle: 'slskd 잔여 파일',
@@ -3554,6 +3565,31 @@ export default {
     dupeListAgain: '다시 표시',
     dupeKeptAllDone:
       '모두 남겼습니다. 다른 사본이 생기지 않는 한 다시 표시되지 않습니다.',
+    dupeSelectAll: '모두 선택 ({count})',
+    dupeSelectHint:
+      '선택한 그룹을 한 번에 합칩니다. 각 그룹은 선택한 사본을 남깁니다.',
+    dupeSelectGroup: '{title} 선택',
+    dupeSelected: {
+      one: '그룹 {count}개 선택됨 · 제거할 사본: {copies}',
+      other: '그룹 {count}개 선택됨 · 제거할 사본: {copies}',
+    },
+    dupeSelectNone: '선택 해제',
+    dupeMergeMany: {
+      one: '그룹 {count}개 합치기',
+      other: '그룹 {count}개 합치기',
+    },
+    dupeMergeManyTitle: {
+      one: '그룹 {count}개를 합칠까요?',
+      other: '그룹 {count}개를 합칠까요?',
+    },
+    dupeMergeManyBody:
+      '각 그룹은 선택한 사본(직접 고른 사본 또는 추천 사본)을 남깁니다. 다른 사본 {copies}개는 {where} 제거됩니다. 이를 사용하던 모든 플레이리스트, 좋아요, 모니터링은 이제 남긴 사본을 사용하므로 다시 다운로드되지 않습니다.',
+    dupeMergedMany: '합친 그룹: {count} · 제거된 사본: {copies}',
+    dupeStopped: {
+      one: '중지됨. 그룹 {count}개는 그대로 남았습니다.',
+      other: '중지됨. 그룹 {count}개는 그대로 남았습니다.',
+    },
+    dupeNotMerged: '합치지 못함: {count}',
     relinkedTitle: '새 Spotify ID로 다시 다운로드됨',
     relinkedHint:
       'Spotify는 가끔 재생목록의 곡을 같은 노래의 다른 ID로 바꿉니다. 그러면 모니터링 중인 재생목록이 그 노래를 다시 다운로드합니다.',
@@ -3588,6 +3624,10 @@ export default {
         '음악 휴지통이 사본 하나를 받을 수 없습니다(폴더가 포함되지 않았거나 재생 중). 아무것도 바뀌지 않았습니다.',
       dedupe_replacement_pending:
         '오디오 교체가 아직 이 파일 중 하나를 처리하고 있습니다.',
+      dedupe_twice:
+        '한 노래가 합칠 그룹 두 곳에 있습니다. 상태 확인을 다시 실행하세요.',
+      dedupe_remove:
+        '다른 사본을 제거하지 못해 모두 남겨 두었습니다. 해당 플레이리스트, 좋아요, 모니터링은 이미 남긴 사본을 사용합니다.',
       doctor_not_ready:
         'Downtify가 아직 시작 중입니다. 잠시 후 다시 시도하세요.',
       navidrome_off: 'Navidrome이 설정되지 않았습니다.',

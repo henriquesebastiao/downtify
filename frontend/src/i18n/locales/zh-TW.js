@@ -2065,6 +2065,8 @@ export default {
     acoustidTest: '測試金鑰',
     acoustidRemoveKey: '移除金鑰',
     acoustidKeyWorks: 'AcoustID 已接受該金鑰。',
+    acoustidKeyRefused:
+      'AcoustID 拒絕了該金鑰。請使用應用程式的 API 金鑰（acoustid.org → Your applications），而非帳戶頁面上的使用者 API 金鑰。',
     acoustidSaveFailed: '無法連線到伺服器',
     acoustidToolFpcalc: '使用 fpcalc 產生指紋。',
     acoustidToolFfmpeg: '使用 FFmpeg 的 Chromaprint 產生指紋。',
@@ -3031,6 +3033,8 @@ export default {
     formatsFound: '{formats} 檔案：{count} 個，共 {size}。',
     formatsEstimate: '轉為 MP3 {bitrate}k：約 {size}，約節省 {saved}。',
     formatsDuplicatesFirst: '請先合併重複的歌曲，這樣每首歌只轉換一次。',
+    formatsLeftovers:
+      '另有 {count} 個 {formats} 檔案（{size}）在 slskd 的下載資料夾裡。媒體庫頁面會把它們算進去，但它們是 slskd 遺留檔案，不是媒體庫歌曲：「slskd 遺留檔案」區塊會移除媒體庫裡已有的那些。',
     formatsListLabel: '要轉換的檔案',
     formatsAbout: '約 {size}',
     formatsConvert: '轉換為 MP3 {bitrate}k（{count}）',
@@ -3091,6 +3095,9 @@ export default {
       convert_no_ffmpeg: '未安裝 ffmpeg',
       convert_trash: '音樂回收筒不涵蓋它的資料夾',
       convert_remove: '無法移除原檔案，兩者都保留',
+      convert_playing: '它正在播放，所以保持原樣',
+      convert_busy: '「升級媒體庫」正在執行，所以保持原樣；結束後再轉換一次',
+      convert_error: '發生了意料之外的問題；詳情見伺服器日誌',
       dedupe_missing: '檔案已不存在',
       dedupe_invalid: '不是資料庫中的檔案',
       dedupe_replacement_pending: '「替換音訊」仍在處理它',
@@ -3126,6 +3133,8 @@ export default {
       dedupe_check: '正在檢查副本…',
       dedupe_relink: '正在轉移播放清單、喜歡和監控…',
       dedupe_remove: '正在移除其他副本…',
+      dedupe_group: '正在合併重複歌曲…',
+      dedupe_publish: '正在更新資料庫…',
       merging: '正在合併播放清單…',
     },
     slskdTitle: 'slskd 遺留檔案',
@@ -3392,6 +3401,27 @@ export default {
     dupeKeptApart: '作為不同歌曲保留：{count}',
     dupeListAgain: '重新列出',
     dupeKeptAllDone: '已全部保留。除非出現新的副本，否則不會再列出。',
+    dupeSelectAll: '全選（{count}）',
+    dupeSelectHint: '一次合併所選的組。每組保留其所選副本。',
+    dupeSelectGroup: '選擇 {title}',
+    dupeSelected: {
+      one: '已選 {count} 組 · 待移除副本：{copies}',
+      other: '已選 {count} 組 · 待移除副本：{copies}',
+    },
+    dupeSelectNone: '取消選擇',
+    dupeMergeMany: { one: '合併 {count} 組', other: '合併 {count} 組' },
+    dupeMergeManyTitle: {
+      one: '合併 {count} 組？',
+      other: '合併 {count} 組？',
+    },
+    dupeMergeManyBody:
+      '每組保留其所選副本：你選的那個，或建議的那個。其他 {copies} 個副本將{where}移除。使用它們的所有播放清單、喜歡和監控現在都改用保留的副本，因此不會重新下載。',
+    dupeMergedMany: '已合併 {count} 組 · 移除的副本：{copies}',
+    dupeStopped: {
+      one: '已停止。{count} 組保持原樣。',
+      other: '已停止。{count} 組保持原樣。',
+    },
+    dupeNotMerged: '未合併：{count}',
     relinkedTitle: '以新的 Spotify ID 再次下載',
     relinkedHint:
       'Spotify 有時會把播放清單中的曲目換成同一首歌的另一個 ID。監看的播放清單就會再次下載它。',
@@ -3420,6 +3450,9 @@ export default {
       dedupe_trash:
         '音樂回收桶無法接收其中一個副本（其資料夾未被涵蓋，或正在播放）。未做任何變更。',
       dedupe_replacement_pending: '替換音訊仍在處理其中一個檔案。',
+      dedupe_twice: '有一首歌同時屬於兩個待合併的組。請重新執行健康檢查。',
+      dedupe_remove:
+        '無法移除其他副本，因此全部保留。它們的播放清單、喜歡和監控已改用保留的副本。',
       doctor_not_ready: 'Downtify 仍在啟動。請稍後再試。',
       navidrome_off: 'Navidrome 尚未設定。',
     },

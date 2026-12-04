@@ -178,3 +178,109 @@ def test_the_scan_lists_the_chosen_formats(doctor, monkeypatch):
 
 class _Admin:
     scope: dict = {'state': {}}
+
+
+def test_an_unexpected_error_on_one_file_does_not_end_the_run(
+    doctor, monkeypatch
+):
+    stores = doctor
+    first = _flac(stores.root / 'Drake' / 'First.flac')
+    _flac(stores.root / FLAC_NAME)
+    stores.track_index.register(ONE_DANCE, FLAC_NAME)
+    real = doctor_routes.plan_merge
+
+    def plan(keep, extras, ctx):
+        if extras == ['Drake/First.flac']:
+            raise RuntimeError('database is locked')
+        return real(keep, extras, ctx)
+
+    monkeypatch.setattr(doctor_routes, 'plan_merge', plan)
+    published = []
+    monkeypatch.setattr(
+        doctor_routes, '_publish_library', lambda ctx: published.append(1)
+    )
+
+    result = _convert(['Drake/First.flac', FLAC_NAME])
+
+    assert result['failed'] == [
+        {
+            'file': 'Drake/First.flac',
+            'error': 'convert_error',
+            'message': 'RuntimeError: database is locked',
+        }
+    ]
+    assert [c['file'] for c in result['converted']] == [FLAC_NAME]
+    # The failed file is left as it was, its MP3 removed.
+    assert first.exists()
+    assert not (stores.root / 'Drake' / 'First.mp3').exists()
+    assert (stores.root / MP3_NAME).exists()
+    assert published == [1]
+
+
+def test_a_run_that_breaks_still_publishes_what_it_converted(
+    doctor, monkeypatch
+):
+    stores = doctor
+    _flac(stores.root / FLAC_NAME)
+    stores.track_index.register(ONE_DANCE, FLAC_NAME)
+    published = []
+    monkeypatch.setattr(
+        doctor_routes, '_publish_library', lambda ctx: published.append(1)
+    )
+    real_step = doctor_routes._step
+
+    def step(job, name, done=0, total=0):
+        if name == 'convert' and done == 1:
+            raise RuntimeError('boom')
+        real_step(job, name, done, total)
+
+    monkeypatch.setattr(doctor_routes, '_step', step)
+
+    with pytest.raises(RuntimeError):
+        _convert([FLAC_NAME, 'Drake/Later.flac'])
+
+    assert published == [1]
+    assert FLAC_NAME not in doctor_routes._state.get('formats', set())
+
+
+def test_a_song_that_is_playing_is_not_converted(doctor, monkeypatch):
+    stores = doctor
+    flac = _flac(stores.root / FLAC_NAME)
+
+    def busy(files):
+        raise doctor_routes.TrashError('track_is_playing')
+
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    monkeypatch.setattr(doctor_routes.trash_routes, 'ensure_idle', busy)
+
+    result = _convert([FLAC_NAME])
+
+    assert result['failed'] == [
+        {'file': FLAC_NAME, 'error': 'convert_playing'}
+    ]
+    assert flac.exists()
+    assert not (stores.root / MP3_NAME).exists()
+
+
+def test_the_scan_counts_copies_in_slskds_folder_apart(doctor, monkeypatch):
+    rows = [
+        {'file': FLAC_NAME, 'size': 30_000_000, 'duration': 174},
+        {'file': 'slskd/Drake/One Dance.flac', 'size': 29_000_000},
+    ]
+    monkeypatch.setattr(
+        usage_service,
+        'usage_library_inputs',
+        lambda ctx: {
+            'entries': rows,
+            'sources': {},
+            'slskd_in_place': False,
+        },
+    )
+    monkeypatch.setattr(doctor_routes, '_m3u_infos', lambda ctx: [])
+    monkeypatch.setattr(doctor_routes, '_referenced', lambda *a: set())
+
+    found = doctor_routes._formats_found({}, ['flac'])
+
+    assert found['count'] == 1
+    assert found['leftovers'] == 1
+    assert found['leftover_bytes'] == 29_000_000

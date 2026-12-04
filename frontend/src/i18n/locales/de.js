@@ -2246,6 +2246,8 @@ export default {
     acoustidTest: 'Schlüssel testen',
     acoustidRemoveKey: 'Schlüssel entfernen',
     acoustidKeyWorks: 'AcoustID hat den Schlüssel akzeptiert.',
+    acoustidKeyRefused:
+      'AcoustID hat den Schlüssel abgelehnt. Verwende den API-Schlüssel einer Anwendung (acoustid.org → Your applications), nicht den Benutzer-API-Schlüssel auf deiner Kontoseite.',
     acoustidSaveFailed: 'Server nicht erreichbar',
     acoustidToolFpcalc: 'Fingerabdrücke werden mit fpcalc erstellt.',
     acoustidToolFfmpeg:
@@ -3282,6 +3284,8 @@ export default {
     formatsEstimate: 'Als MP3 {bitrate}k: etwa {size}, spart etwa {saved}.',
     formatsDuplicatesFirst:
       'Führe zuerst doppelte Songs zusammen, damit jeder Song nur einmal umgewandelt wird.',
+    formatsLeftovers:
+      '{count} weitere {formats}-Dateien ({size}) liegen im Download-Ordner von slskd. Die Bibliothek-Seite zählt sie mit, aber es sind slskd-Reste, keine Bibliothekssongs: Der Abschnitt „slskd-Reste“ entfernt die, die die Bibliothek schon hat.',
     formatsListLabel: 'Umzuwandelnde Dateien',
     formatsAbout: 'etwa {size}',
     formatsConvert: 'In MP3 {bitrate}k umwandeln ({count})',
@@ -3343,6 +3347,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg ist nicht installiert',
       convert_trash: 'der Musik-Papierkorb deckt ihren Ordner nicht ab',
       convert_remove: 'das Original ließ sich nicht entfernen, beide bleiben',
+      convert_playing: 'sie lief gerade, darum blieb sie, wie sie ist',
+      convert_busy:
+        '„Bibliothek verbessern“ lief, darum blieb sie, wie sie ist; wandle erneut um, wenn es fertig ist',
+      convert_error:
+        'etwas Unerwartetes ging schief; Details stehen im Server-Log',
       dedupe_missing: 'die Datei ist weg',
       dedupe_invalid: 'keine Datei der Bibliothek',
       dedupe_replacement_pending: 'Audio ersetzen arbeitet noch daran',
@@ -3378,6 +3387,8 @@ export default {
       dedupe_check: 'Kopien werden geprüft…',
       dedupe_relink: 'Playlists, Likes und Überwachungen werden verschoben…',
       dedupe_remove: 'Die anderen Kopien werden entfernt…',
+      dedupe_group: 'Doppelte Songs werden zusammengeführt…',
+      dedupe_publish: 'Bibliothek wird aktualisiert…',
       merging: 'Playlists werden zusammengeführt…',
     },
     slskdTitle: 'slskd-Reste',
@@ -3663,6 +3674,32 @@ export default {
     dupeListAgain: 'Wieder anzeigen',
     dupeKeptAllDone:
       'Alle behalten. Sie erscheinen erst wieder, wenn eine weitere Kopie auftaucht.',
+    dupeSelectAll: 'Alle auswählen ({count})',
+    dupeSelectHint:
+      'Ausgewählte Gruppen auf einmal zusammenführen. Jede behält ihre ausgewählte Kopie.',
+    dupeSelectGroup: '{title} auswählen',
+    dupeSelected: {
+      one: '{count} Gruppe ausgewählt · zu entfernende Kopien: {copies}',
+      other: '{count} Gruppen ausgewählt · zu entfernende Kopien: {copies}',
+    },
+    dupeSelectNone: 'Auswahl aufheben',
+    dupeMergeMany: {
+      one: '{count} Gruppe zusammenführen',
+      other: '{count} Gruppen zusammenführen',
+    },
+    dupeMergeManyTitle: {
+      one: '{count} Gruppe zusammenführen?',
+      other: '{count} Gruppen zusammenführen?',
+    },
+    dupeMergeManyBody:
+      'Jede Gruppe behält ihre ausgewählte Kopie: die von dir gewählte oder die vorgeschlagene. Die anderen Kopien ({copies}) werden {where} entfernt. Jede Playlist, jedes Like und jede Überwachung, die sie genutzt hat, nutzt jetzt die behaltene – nichts wird erneut heruntergeladen.',
+    dupeMergedMany:
+      'Zusammengeführte Gruppen: {count} · entfernte Kopien: {copies}',
+    dupeStopped: {
+      one: 'Angehalten. {count} Gruppe blieb unverändert.',
+      other: 'Angehalten. {count} Gruppen blieben unverändert.',
+    },
+    dupeNotMerged: 'Nicht zusammengeführt: {count}',
     relinkedTitle: 'Mit neuer Spotify-ID erneut geladen',
     relinkedHint:
       'Spotify ersetzt manchmal einen Titel einer Playlist durch denselben Song mit neuer ID. Eine überwachte Playlist lädt ihn dann erneut.',
@@ -3700,6 +3737,10 @@ export default {
         'Der Musik-Papierkorb kann eine der Kopien nicht aufnehmen (ihr Ordner ist nicht abgedeckt oder sie wird abgespielt). Es wurde nichts geändert.',
       dedupe_replacement_pending:
         '„Audio ersetzen“ arbeitet noch an einer dieser Dateien.',
+      dedupe_twice:
+        'Ein Song steckt in zwei der Gruppen. Führe den Gesundheitscheck erneut aus.',
+      dedupe_remove:
+        'Die anderen Kopien ließen sich nicht entfernen, daher bleiben alle. Ihre Playlists, Likes und Überwachungen nutzen schon die behaltene.',
       doctor_not_ready: 'Downtify startet noch. Gleich noch einmal versuchen.',
       navidrome_off: 'Navidrome ist nicht eingerichtet.',
     },

@@ -27,10 +27,12 @@
           </span>
         </div>
         <UiProgress
-          :value="progress.total ? progress.done / progress.total : 0"
+          :value="progress.total ? (progress.done / progress.total) * 100 : 0"
           :indeterminate="!progress.total"
         />
-        <div v-if="job?.kind === 'slskd' || job?.kind === 'convert'">
+        <div
+          v-if="job?.kind === 'slskd' || job?.kind === 'convert' || manyMerging"
+        >
           <UiButton variant="ghost" size="sm" @click="cancelJob">
             {{ t('doctor.stop') }}
           </UiButton>
@@ -583,7 +585,7 @@
             :description="dupeText('likely')"
           />
           <div
-            v-if="deduped"
+            v-if="dedupeOutcome && !dedupeOutcome.many"
             class="flex flex-col gap-1.5 px-5 py-4 text-[13px]"
           >
             <p class="text-fg">
@@ -619,22 +621,142 @@
               }}
             </p>
           </div>
+          <!-- The result of "Merge N groups" -->
+          <div
+            v-if="dedupeOutcome?.many"
+            class="flex flex-col gap-1.5 px-5 py-4 text-[13px]"
+          >
+            <p class="text-fg">
+              {{
+                t('doctor.dupeMergedMany', {
+                  count: dedupeOutcome.groups,
+                  copies: dedupeOutcome.copies,
+                })
+              }}
+            </p>
+            <p v-if="dedupeOutcome.playlists.length" class="text-muted">
+              {{
+                t('doctor.dupeMergedPlaylists', {
+                  playlists: dedupeOutcome.playlists.join(', '),
+                })
+              }}
+            </p>
+            <CheckLine
+              v-if="dedupeOutcome.groups"
+              :ok="!dedupeOutcome.leftovers.length"
+              :text="
+                dedupeOutcome.leftovers.length
+                  ? t('doctor.dupeLeftovers', {
+                      where: dedupeOutcome.leftovers.join(', '),
+                    })
+                  : t('doctor.dupeCheckClean')
+              "
+            />
+            <p v-if="dedupeOutcome.cancelled" class="text-muted">
+              {{ t('doctor.dupeStopped', { count: dedupeOutcome.left }) }}
+            </p>
+            <template v-if="dedupeOutcome.failed_groups.length">
+              <p class="text-warn">
+                {{
+                  t('doctor.dupeNotMerged', {
+                    count: dedupeOutcome.failed_groups.length,
+                  })
+                }}
+              </p>
+              <ul class="flex flex-col gap-1 text-warn">
+                <li
+                  v-for="failure in dedupeOutcome.failed_groups"
+                  :key="failure.keep"
+                  class="[overflow-wrap:anywhere]"
+                >
+                  {{ failure.keep }} · {{ dedupeErrorText(failure.code) }}
+                </li>
+              </ul>
+            </template>
+            <p v-if="dedupeOutcome.failed.length" class="text-warn">
+              {{
+                t('doctor.dupeFailed', {
+                  files: dedupeOutcome.failed.map((f) => f.file).join(', '),
+                })
+              }}
+            </p>
+          </div>
+          <!-- Pick groups to merge together: each keeps its selected copy. -->
+          <div
+            v-if="dupeGroups.length"
+            class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[13px]"
+          >
+            <label class="flex cursor-pointer items-center gap-2 text-fg">
+              <input
+                type="checkbox"
+                class="size-4 accent-[var(--color-accent)]"
+                :checked="allDupesSelected"
+                :indeterminate="dupeMerges.length > 0 && !allDupesSelected"
+                :disabled="busy || isStale('duplicates')"
+                @change="selectAllDupes($event.target.checked)"
+              />
+              {{ t('doctor.dupeSelectAll', { count: dupeGroups.length }) }}
+            </label>
+            <p class="text-muted">{{ t('doctor.dupeSelectHint') }}</p>
+          </div>
           <DuplicateGroupCard
-            v-for="group in health.duplicates.groups.slice(0, dupesShown)"
-            :key="group.files.map((f) => f.file).join('|')"
+            v-for="group in dupeGroups.slice(0, dupesShown)"
+            :key="groupKey(group)"
             :group="group"
             :busy="busy || isStale('duplicates')"
+            selectable
+            :selected="dupeSelected.has(groupKey(group))"
+            :keep-file="dupeChoices[groupKey(group)] || ''"
+            @select="(on) => selectDupe(group, on)"
+            @pick="(file) => (dupeChoices[groupKey(group)] = file)"
             @merge="mergeDuplicates"
             @keep-all="keepAllDuplicates"
           />
-          <div
-            v-if="health.duplicates.groups.length > dupesShown"
-            class="px-5 pb-4"
-          >
+          <div v-if="dupeGroups.length > dupesShown" class="px-5 pb-4">
             <UiButton variant="plain" size="sm" @click="dupesShown += 10">
               {{ t('doctor.showMore') }}
             </UiButton>
           </div>
+          <!-- Floats above the phone's bottom bar and the mini player,
+               like Settings' save bar. -->
+          <Transition name="float-bar">
+            <div
+              v-if="dupeMerges.length"
+              class="sticky z-20 mx-3 my-2 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line-3 bg-surface-2/95 py-3 pr-3 pl-5 shadow-float backdrop-blur-xl"
+              :class="
+                hasTrack
+                  ? 'bottom-[calc(10rem+env(safe-area-inset-bottom))] md:bottom-28'
+                  : 'bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6'
+              "
+            >
+              <p class="text-[13px] text-fg">
+                {{
+                  t('doctor.dupeSelected', {
+                    count: dupeCounts.groups,
+                    copies: dupeCounts.copies,
+                  })
+                }}
+              </p>
+              <div class="flex gap-2">
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  @click="selectAllDupes(false)"
+                >
+                  {{ t('doctor.dupeSelectNone') }}
+                </UiButton>
+                <UiButton
+                  variant="primary"
+                  size="sm"
+                  icon="check"
+                  :disabled="busy || isStale('duplicates')"
+                  @click="mergeSelectedDuplicates"
+                >
+                  {{ t('doctor.dupeMergeMany', { count: dupeCounts.groups }) }}
+                </UiButton>
+              </div>
+            </div>
+          </Transition>
           <SettingRow
             v-if="health.duplicates.kept_apart"
             :label="
@@ -704,11 +826,12 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import API from '/src/model/api'
 import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
+import { usePlayer } from '/src/model/player'
 import { formatBytes } from '/src/lib/format'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
@@ -727,9 +850,19 @@ import SlskdFolderBreakdown from '/src/components/settings/doctor/SlskdFolderBre
 import { playlistCoverOf } from '/src/components/settings/doctor/covers'
 import PlaylistGroupCard from '/src/components/settings/doctor/PlaylistGroupCard.vue'
 import DuplicateGroupCard from '/src/components/settings/doctor/DuplicateGroupCard.vue'
+import {
+  groupKey,
+  mergeCounts,
+  mergeOutcome,
+  mergesFor,
+  stillListed,
+} from '/src/lib/duplicates'
 
 const { t, locale } = useI18n()
 const ui = useUi()
+const player = usePlayer()
+// The mini player is showing: floating bars go above it.
+const hasTrack = computed(() => !!player.currentTrack.value)
 
 const job = ref(null)
 const jobError = ref('')
@@ -751,6 +884,10 @@ const filter = ref('')
 const picked = ref([])
 const manualGroup = ref(null)
 const dupesShown = ref(10)
+// Duplicate songs picked for "Merge N groups" (group keys), and the copy
+// picked on each card; a group without one keeps the suggested copy.
+const dupeSelected = ref(new Set())
+const dupeChoices = reactive({})
 // Sections a repair changed since they were last checked: their repairs
 // stay locked until the section is checked again (the server enforces
 // it too, see doctor_routes._require_fresh).
@@ -772,6 +909,44 @@ const stepLabel = computed(() => {
   return step ? t(`doctor.step.${step}`) : t('doctor.step.starting')
 })
 const nd = computed(() => health.value?.navidrome || { enabled: false })
+
+const dupeGroups = computed(() => health.value?.duplicates?.groups || [])
+const dupeMerges = computed(() =>
+  mergesFor(dupeGroups.value, dupeSelected.value, dupeChoices)
+)
+const dupeCounts = computed(() => mergeCounts(dupeMerges.value))
+const allDupesSelected = computed(
+  () =>
+    dupeGroups.value.length > 0 &&
+    dupeMerges.value.length === dupeGroups.value.length
+)
+const dedupeOutcome = computed(() => mergeOutcome(deduped.value))
+// "Merge N groups" running: it counts its groups, and can stop between
+// them (a single merge counts nothing).
+const manyMerging = computed(
+  () => job.value?.kind === 'dedupe' && progress.value.total > 0
+)
+
+// Groups merged, kept apart or not found again leave the selection.
+watch(dupeGroups, (groups) => {
+  dupeSelected.value = stillListed(dupeSelected.value, groups)
+  const listed = new Set(groups.map(groupKey))
+  for (const key of Object.keys(dupeChoices)) {
+    if (!listed.has(key)) delete dupeChoices[key]
+  }
+})
+
+function selectDupe(group, on) {
+  const next = new Set(dupeSelected.value)
+  if (on) next.add(groupKey(group))
+  else next.delete(groupKey(group))
+  dupeSelected.value = next
+}
+
+// Every group the check listed, not only those shown so far.
+function selectAllDupes(on) {
+  dupeSelected.value = on ? new Set(dupeGroups.value.map(groupKey)) : new Set()
+}
 
 const slskdSummaryText = computed(() => {
   const info = health.value?.slskd
@@ -1001,7 +1176,12 @@ function applyJob(current) {
   handled = current.id
   if (current.state === 'failed') {
     const code = current.error?.code
+    const message = current.error?.message
     jobError.value = code ? t(`doctor.error.${code}`) : t('toast.actionFailed')
+    // An unforeseen error says what it was, not only "see the log".
+    if (code === 'doctor_failed' && message) {
+      jobError.value += ` (${message})`
+    }
     return
   }
   jobError.value = ''
@@ -1256,6 +1436,34 @@ async function mergeDuplicates({ keep, remove }) {
   if (!ok) return
   deduped.value = null
   start(() => API.doctorDuplicatesMerge(keep, remove))
+}
+
+// Every selected group in one job: each keeps the copy picked on its
+// card, or the suggested one (also for groups never shown).
+async function mergeSelectedDuplicates() {
+  const merges = dupeMerges.value
+  if (!merges.length) return
+  const { groups, copies } = mergeCounts(merges)
+  const trash = Boolean(health.value?.duplicates?.trash)
+  const ok = await ui.confirm({
+    title: t('doctor.dupeMergeManyTitle', { count: groups }),
+    body: t('doctor.dupeMergeManyBody', {
+      count: groups,
+      copies,
+      where: trash ? t('doctor.dupeToTrash') : t('doctor.dupeForGood'),
+    }),
+    confirmLabel: t('doctor.dupeMergeConfirm'),
+    danger: !trash,
+  })
+  if (!ok) return
+  deduped.value = null
+  start(() => API.doctorDuplicatesMergeMany(merges))
+}
+
+function dedupeErrorText(code) {
+  const key = `doctor.error.${code}`
+  const text = t(key)
+  return text === key ? t('toast.actionFailed') : text
 }
 
 async function keepAllDuplicates(files) {

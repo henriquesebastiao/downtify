@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   acoustidBlocker,
   fingerprinterKey,
+  keyTestMessage,
   looksLikeKey,
   normalizeAcoustid,
 } from '/src/lib/acoustid'
@@ -48,5 +49,16 @@ describe('acoustid', () => {
     expect(looksLikeKey('has space')).toBe(false)
     expect(looksLikeKey('ab')).toBe(false)
     expect(looksLikeKey('')).toBe(false)
+  })
+
+  it('explains a refused key and passes other errors through', () => {
+    expect(keyTestMessage({ ok: true })).toEqual({ key: 'acoustidKeyWorks' })
+    expect(
+      keyTestMessage({ ok: false, reason: 'invalid_key', detail: 'x' })
+    ).toEqual({ key: 'acoustidKeyRefused' })
+    expect(
+      keyTestMessage({ ok: false, detail: 'Could not reach AcoustID' })
+    ).toEqual({ text: 'Could not reach AcoustID' })
+    expect(keyTestMessage(null)).toEqual({ text: '' })
   })
 })

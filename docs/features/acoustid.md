@@ -14,6 +14,10 @@ It is off until you turn it on, and it needs your own AcoustID API key (free).
 2. In **Settings → Tags & lyrics**, in the **Song IDs** group, turn on **Identify songs by sound (AcoustID)** and save the settings.
 3. Paste the key into **AcoustID API key**, press **Save key**, then **Test key**. "AcoustID accepted the key." means it works.
 
+::: tip "AcoustID refused the key"
+AcoustID gives every account two kinds of key. The **user API key** on your account page is only for submitting fingerprints, and lookups refuse it. Downtify needs an **application** key: on acoustid.org open **Your applications** (or **Register a new application**) and copy that application's **API key**.
+:::
+
 Only admins see this. The key is kept in its own file in the data folder (`.acoustid_key`), not in `settings.json`, and is never sent back to the browser: the settings show only its last four characters. **Remove key** deletes it. It isn't part of a [backup](backups.md), so enter it again after a restore on a new server.
 
 ::: info Fingerprinting

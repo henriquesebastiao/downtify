@@ -1238,6 +1238,11 @@ function doctorDuplicatesMerge(keep, remove) {
   return API.post('/api/doctor/duplicates/merge', { keep, remove })
 }
 
+// Many groups in one Doctor job: `merges` is `[{ keep, remove }, …]`.
+function doctorDuplicatesMergeMany(merges) {
+  return API.post('/api/doctor/duplicates/merge-many', { merges })
+}
+
 // "Keep all": the files are different songs; not listed again.
 function doctorDuplicatesKeep(files) {
   return API.post('/api/doctor/duplicates/keep', { files })
@@ -1622,6 +1627,7 @@ export default {
   doctorPlaylistsApply,
   doctorPlaylistsApartReset,
   doctorDuplicatesMerge,
+  doctorDuplicatesMergeMany,
   doctorDuplicatesKeep,
   doctorDuplicatesKeepReset,
   doctorNavidromeRepair,

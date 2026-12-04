@@ -2216,6 +2216,8 @@ export default {
     acoustidTest: 'Probar clave',
     acoustidRemoveKey: 'Quitar clave',
     acoustidKeyWorks: 'AcoustID aceptó la clave.',
+    acoustidKeyRefused:
+      'AcoustID rechazó la clave. Usa la clave API de una aplicación (acoustid.org → Your applications), no la clave API de usuario de la página de tu cuenta.',
     acoustidSaveFailed: 'No se pudo contactar con el servidor',
     acoustidToolFpcalc: 'Las huellas se crean con fpcalc.',
     acoustidToolFfmpeg: 'Las huellas se crean con Chromaprint de FFmpeg.',
@@ -3243,6 +3245,8 @@ export default {
       'Como MP3 {bitrate}k: unos {size}, ahorrando unos {saved}.',
     formatsDuplicatesFirst:
       'Une primero las canciones duplicadas, para que cada canción se convierta una sola vez.',
+    formatsLeftovers:
+      'Hay {count} archivos {formats} más ({size}) en la carpeta de descargas de slskd. La página Biblioteca los cuenta, pero son restos de slskd, no canciones de la biblioteca: la sección «Restos de slskd» quita los que la biblioteca ya tiene.',
     formatsListLabel: 'Archivos a convertir',
     formatsAbout: 'unos {size}',
     formatsConvert: 'Convertir a MP3 {bitrate}k ({count})',
@@ -3305,6 +3309,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg no está instalado',
       convert_trash: 'la papelera de música no cubre su carpeta',
       convert_remove: 'no se pudo quitar el original, se conservan ambos',
+      convert_playing: 'se estaba reproduciendo, así que se dejó como estaba',
+      convert_busy:
+        '«Mejorar biblioteca» estaba en marcha, así que se dejó como estaba; vuelve a convertir cuando termine',
+      convert_error:
+        'algo inesperado salió mal; los detalles están en el registro del servidor',
       dedupe_missing: 'el archivo ya no está',
       dedupe_invalid: 'no es un archivo de la biblioteca',
       dedupe_replacement_pending:
@@ -3341,6 +3350,8 @@ export default {
       dedupe_check: 'Comprobando las copias…',
       dedupe_relink: 'Moviendo listas, me gusta y seguimientos…',
       dedupe_remove: 'Eliminando las demás copias…',
+      dedupe_group: 'Uniendo canciones duplicadas…',
+      dedupe_publish: 'Actualizando la biblioteca…',
       merging: 'Uniendo listas…',
     },
     slskdTitle: 'Restos de slskd',
@@ -3628,6 +3639,28 @@ export default {
     dupeListAgain: 'Volver a mostrarlas',
     dupeKeptAllDone:
       'Conservadas todas. No vuelven a aparecer salvo que surja otra copia.',
+    dupeSelectAll: 'Seleccionar todo ({count})',
+    dupeSelectHint:
+      'Une los grupos seleccionados de una vez. Cada uno conserva su copia elegida.',
+    dupeSelectGroup: 'Seleccionar {title}',
+    dupeSelected: {
+      one: '{count} grupo seleccionado · copias para eliminar: {copies}',
+      other: '{count} grupos seleccionados · copias para eliminar: {copies}',
+    },
+    dupeSelectNone: 'Quitar la selección',
+    dupeMergeMany: { one: 'Unir {count} grupo', other: 'Unir {count} grupos' },
+    dupeMergeManyTitle: {
+      one: '¿Unir {count} grupo?',
+      other: '¿Unir {count} grupos?',
+    },
+    dupeMergeManyBody:
+      'Cada grupo conserva su copia elegida: la que elegiste o la sugerida. Las demás copias ({copies}) se eliminan {where}. Cada lista, me gusta y seguimiento que las usaba ahora usa la copia conservada, así que nada se descarga de nuevo.',
+    dupeMergedMany: 'Grupos unidos: {count} · copias eliminadas: {copies}',
+    dupeStopped: {
+      one: 'Detenido. {count} grupo quedó como estaba.',
+      other: 'Detenido. {count} grupos quedaron como estaban.',
+    },
+    dupeNotMerged: 'Sin unir: {count}',
     relinkedTitle: 'Descargada otra vez con un nuevo ID de Spotify',
     relinkedHint:
       'A veces Spotify cambia una pista de la lista por la misma canción con otro ID. Una lista vigilada la descarga entonces otra vez.',
@@ -3664,6 +3697,10 @@ export default {
         'La papelera de música no puede recibir una de las copias (su carpeta no está cubierta o se está reproduciendo). No se cambió nada.',
       dedupe_replacement_pending:
         'Reemplazar audio aún está trabajando en uno de estos archivos.',
+      dedupe_twice:
+        'Una canción está en dos de los grupos para unir. Vuelve a hacer la comprobación.',
+      dedupe_remove:
+        'No se pudieron eliminar las demás copias, así que se conservan todas. Sus listas, me gusta y seguimientos ya usan la copia conservada.',
       doctor_not_ready:
         'Downtify todavía se está iniciando. Inténtalo de nuevo en un momento.',
       navidrome_off: 'Navidrome no está configurado.',
