@@ -19,6 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from downtify.downloads.file_providers import guess_provider
 from downtify.library.catalog import entry_content_key
 from downtify.upgrade import true_quality
 from downtify.upgrade.low_bitrate import LOSSLESS_CODECS, LOSSLESS_EXTENSIONS
@@ -28,6 +29,18 @@ from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 YOUTUBE_SOURCES = ('youtube-music', 'youtube')
 #: What such a file really is worth (kbps).
 YOUTUBE_REAL_KBPS = 128
+
+
+def _source_of(file: str, providers: dict[str, str]) -> str:
+    """The recorded provider, else what the path gives away, else ``''``."""
+
+    normal = str(file or '').strip().replace('\\', '/')
+    return (
+        providers.get(file)
+        or providers.get(normal)
+        or guess_provider(normal)
+        or ''
+    )
 
 
 def _is_lossless(entry: dict[str, Any]) -> bool:
@@ -45,7 +58,7 @@ def find_by_source(
 
     rows = []
     for file, entry in entries.items():
-        source = providers.get(file) or ''
+        source = _source_of(file, providers)
         if source not in YOUTUBE_SOURCES or _is_lossless(entry):
             continue
         rows.append({
@@ -68,7 +81,7 @@ def untracked_lossy(
 
     rows = []
     for file, entry in entries.items():
-        if providers.get(file) or _is_lossless(entry):
+        if _source_of(file, providers) or _is_lossless(entry):
             continue
         key = entry_content_key(entry)
         if key and key in analysed:

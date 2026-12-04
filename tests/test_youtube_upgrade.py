@@ -182,3 +182,22 @@ def test_untracked_needs_no_recorded_source(file):
     )
     rows = yu.untracked_lossy(entries, {}, set())
     assert bool(rows) is file.endswith('mp3')
+
+
+def test_path_guessed_sources_are_never_found_or_analysed():
+    entries = _entries(
+        _entry('slskd/x.mp3', size=1),
+        _entry('ext/y.mp3', size=2),
+        _entry('slskd\\z.mp3', size=3),
+    )
+
+    assert yu.find_by_source(entries, {}) == []
+    assert yu.untracked_lossy(entries, {}, set()) == []
+
+
+def test_providers_lookup_tolerates_backslashes():
+    entries = _entries(_entry('a\\b.mp3'))
+
+    rows = yu.find_by_source(entries, {'a/b.mp3': 'youtube'})
+
+    assert [row['file'] for row in rows] == ['a\\b.mp3']
