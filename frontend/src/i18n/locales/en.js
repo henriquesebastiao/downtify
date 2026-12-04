@@ -3254,6 +3254,76 @@ export default {
         broken_download_failed: 'none of your sources had it',
       },
     },
+    albums: {
+      title: 'Incomplete albums',
+      hint: 'Albums you have only some songs of, as importing playlists leaves them. Each album is looked up the way Complete album does it (Deezer, else YouTube Music), and a song only counts when you have it on that album. What each lookup finds is kept for a few weeks, so checking again is quick.',
+      scope: 'Albums to check',
+      scopeEvery: 'Every album',
+      scopeAtLeast: 'At least {count} songs',
+      compilations: 'Include compilations (Various Artists)',
+      scopeHint:
+        'The first check looks up every album, paced to stay within Deezer’s limits, so a big library takes a while; you can stop it at any time. Later checks only look up new albums.',
+      check: 'Check albums',
+      checked: {
+        one: 'Checked {count} album · {when}',
+        other: 'Checked {count} albums · {when}',
+      },
+      count: {
+        incomplete: 'Incomplete: {count}',
+        complete: 'Complete: {count}',
+        not_found: 'Not found: {count}',
+        failed: 'Couldn’t check: {count}',
+        ignored: 'Not interested: {count}',
+      },
+      lookups: 'Looked up now: {looked} · From earlier checks: {kept}',
+      stopped: 'Stopped. Not checked: {count}.',
+      failedHint:
+        'Couldn’t be looked up (Deezer didn’t answer and YouTube Music had nothing); check again later: {names}',
+      capped:
+        'Listed: the {count} closest to complete. Download or set some aside, then check again for the rest.',
+      none: 'No incomplete albums.',
+      selectAll: 'Select all ({count})',
+      selectHint:
+        'Tick albums to download what they’re missing, or review one to pick songs or another edition.',
+      selectAlbum: 'Select {title}',
+      listLabel: 'Incomplete albums',
+      owned: '{owned} of {total}',
+      missing: {
+        one: '{count} missing',
+        other: '{count} missing',
+      },
+      queued: {
+        one: '{count} song queued',
+        other: '{count} songs queued',
+      },
+      review: 'Review',
+      ignore: 'Not interested',
+      ignoredToast: '{album} won’t be listed again.',
+      ignored: 'Not interested: {count} (not listed)',
+      listAgain: 'List them again',
+      selected: {
+        one: '{count} album · missing songs: {songs}',
+        other: '{count} albums · missing songs: {songs}',
+      },
+      download: {
+        one: 'Download {count} missing song',
+        other: 'Download {count} missing songs',
+      },
+      downloadTitle: 'Download the missing songs?',
+      downloadBody:
+        'Songs to download: {songs}, from albums: {count}. They download from your sources in your order and join their album (and its folder), as Complete album does. Songs the library got since the check are skipped.',
+      downloadConfirm: 'Download',
+      queuedToast: 'Songs queued: {count} (albums: {albums}).',
+      skippedOwned: 'Already in the library since the check: {count}.',
+      failedAlbums: 'Not queued: {names}.',
+      badge: '{count} incomplete',
+      error: {
+        albums_not_listed: 'not in the last check',
+        albums_not_in_library: 'no longer in the library',
+        albums_check_again: 'check again first',
+        albums_edition_unknown: 'that edition wasn’t found',
+      },
+    },
     convertError: {
       missing: 'the file is gone',
       convert_failed: 'ffmpeg couldn’t read it',
@@ -3288,6 +3358,8 @@ export default {
       broken_decode: 'Decoding each song…',
       redownload: 'Downloading songs again…',
       leftovers_clean: 'Removing leftovers…',
+      albums_list: 'Reading the library…',
+      albums_check: 'Looking albums up…',
       starting: 'Starting…',
       library: 'Reading the library…',
       playlists: 'Reading playlists…',
@@ -3619,6 +3691,8 @@ export default {
       convert_no_ffmpeg:
         'ffmpeg isn’t installed on the server, so nothing can be converted.',
       ai_not_running: 'The AI helper is off. Start it first.',
+      albums_unreachable:
+        'Neither Deezer nor YouTube Music could be reached: several albums in a row couldn’t be looked up. Check the server’s connection and try again.',
       doctor_busy: 'The Doctor is already working.',
       broken_no_ffmpeg:
         'ffmpeg isn’t installed on the server, so songs can’t be decoded. Run the check without the thorough option.',

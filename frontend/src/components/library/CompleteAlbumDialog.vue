@@ -235,7 +235,8 @@ const props = defineProps({
   // The library album: { artist, title } as the Library groups it.
   album: { type: Object, default: null },
 })
-const emit = defineEmits(['close'])
+// `queued` (how many songs) after "Download N songs", before `close`.
+const emit = defineEmits(['close', 'queued'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -340,6 +341,7 @@ async function download() {
   submitting.value = true
   try {
     const count = await dm.fromSongs(list)
+    emit('queued', count)
     const name = count === 1 ? list[0].name : props.album.title
     ui.toast(t('toast.queuedTracks', { count, name }), {
       kind: 'success',

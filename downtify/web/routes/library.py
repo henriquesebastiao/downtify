@@ -300,6 +300,7 @@ def library_album_completion(
             artist,
             album,
             allowed_keys=access.allowed_entry_keys(request),
+            store=app_state.state.album_editions,
         )
     except album_completion.AlbumNotInLibrary as exc:
         raise HTTPException(

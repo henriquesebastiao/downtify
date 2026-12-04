@@ -53,6 +53,7 @@ from downtify.downloads.queue import (
 )
 from downtify.integrations.navidrome_index import NavidromeIndex
 from downtify.library import catalog_worker, library_only
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     LibraryContext,
     library_context_from_state,
@@ -317,6 +318,9 @@ class AppState:
     download_log: Optional[DownloadLog] = None
     # Why slskd wasn't used (downtify/sources/slskd_misses.py).
     slskd_misses: Optional[SlskdMisses] = None
+    # The editions found per library album, kept for weeks
+    # (downtify/library/album_editions.py).
+    album_editions: Optional[AlbumEditions] = None
     usage_snapshots: Optional[UsageSnapshots] = None
     external_playlist_imports: Optional[ExternalPlaylistImports] = None
     loudness_analyzer: Optional[LoudnessAnalyzer] = None

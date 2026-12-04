@@ -67,6 +67,10 @@ REMOTE_ACTIONS = {
     '/api/deemix/test',
     '/api/slskd/test',
     '/api/navidrome/ratings/run',
+    # The Doctor's Incomplete albums: looking every album up, and
+    # queueing what they lack.
+    '/api/doctor/albums/scan',
+    '/api/doctor/albums/download',
 }
 
 
