@@ -2246,6 +2246,8 @@ export default {
     acoustidTest: 'Schlüssel testen',
     acoustidRemoveKey: 'Schlüssel entfernen',
     acoustidKeyWorks: 'AcoustID hat den Schlüssel akzeptiert.',
+    acoustidKeyRefused:
+      'AcoustID hat den Schlüssel abgelehnt. Verwende den API-Schlüssel einer Anwendung (acoustid.org → Your applications), nicht den Benutzer-API-Schlüssel auf deiner Kontoseite.',
     acoustidSaveFailed: 'Server nicht erreichbar',
     acoustidToolFpcalc: 'Fingerabdrücke werden mit fpcalc erstellt.',
     acoustidToolFfmpeg:

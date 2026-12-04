@@ -2175,6 +2175,8 @@ export default {
     acoustidTest: 'Anahtarı test et',
     acoustidRemoveKey: 'Anahtarı kaldır',
     acoustidKeyWorks: 'AcoustID anahtarı kabul etti.',
+    acoustidKeyRefused:
+      'AcoustID anahtarı reddetti. Hesap sayfanızdaki kullanıcı API anahtarını değil, bir uygulamanın API anahtarını (acoustid.org → Your applications) kullanın.',
     acoustidSaveFailed: 'Sunucuya ulaşılamadı',
     acoustidToolFpcalc: 'Parmak izleri fpcalc ile çıkarılıyor.',
     acoustidToolFfmpeg:

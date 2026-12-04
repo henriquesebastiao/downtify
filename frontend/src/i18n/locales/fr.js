@@ -2238,6 +2238,8 @@ export default {
     acoustidTest: 'Tester la clé',
     acoustidRemoveKey: 'Retirer la clé',
     acoustidKeyWorks: 'AcoustID a accepté la clé.',
+    acoustidKeyRefused:
+      'AcoustID a refusé la clé. Utilisez la clé API d’une application (acoustid.org → Your applications), pas la clé API utilisateur de la page de votre compte.',
     acoustidSaveFailed: 'Impossible de joindre le serveur',
     acoustidToolFpcalc: 'Les empreintes sont créées avec fpcalc.',
     acoustidToolFfmpeg:

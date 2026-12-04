@@ -83,7 +83,13 @@ async def acoustid_test() -> dict[str, Any]:
     try:
         await asyncio.to_thread(acoustid.check_key, key)
     except acoustid.InvalidKey:
-        return {'ok': False, 'detail': 'AcoustID refused the API key'}
+        # Most often the account's own "user API key", which AcoustID
+        # takes only for submissions, pasted instead of an application's.
+        return {
+            'ok': False,
+            'reason': 'invalid_key',
+            'detail': 'AcoustID refused the API key',
+        }
     except acoustid.AcoustIDError as exc:
         return {'ok': False, 'detail': str(exc)}
     return {'ok': True, 'detail': 'AcoustID accepted the key'}

@@ -2226,6 +2226,8 @@ export default {
     acoustidTest: 'Δοκιμή κλειδιού',
     acoustidRemoveKey: 'Αφαίρεση κλειδιού',
     acoustidKeyWorks: 'Το AcoustID δέχτηκε το κλειδί.',
+    acoustidKeyRefused:
+      'Το AcoustID απέρριψε το κλειδί. Χρησιμοποιήστε το κλειδί API μιας εφαρμογής (acoustid.org → Your applications), όχι το κλειδί API χρήστη από τη σελίδα του λογαριασμού σας.',
     acoustidSaveFailed: 'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή',
     acoustidToolFpcalc: 'Τα αποτυπώματα φτιάχνονται με το fpcalc.',
     acoustidToolFfmpeg:

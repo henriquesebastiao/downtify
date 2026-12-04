@@ -2216,6 +2216,8 @@ export default {
     acoustidTest: 'Probar clave',
     acoustidRemoveKey: 'Quitar clave',
     acoustidKeyWorks: 'AcoustID aceptó la clave.',
+    acoustidKeyRefused:
+      'AcoustID rechazó la clave. Usa la clave API de una aplicación (acoustid.org → Your applications), no la clave API de usuario de la página de tu cuenta.',
     acoustidSaveFailed: 'No se pudo contactar con el servidor',
     acoustidToolFpcalc: 'Las huellas se crean con fpcalc.',
     acoustidToolFfmpeg: 'Las huellas se crean con Chromaprint de FFmpeg.',

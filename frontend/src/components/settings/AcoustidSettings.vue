@@ -55,7 +55,7 @@
       class="text-[13px]"
       :class="result.ok ? 'text-accent' : 'text-danger'"
     >
-      {{ result.ok ? t('settings.acoustidKeyWorks') : result.detail }}
+      {{ resultText(result) }}
     </p>
     <p
       class="text-[13px]"
@@ -72,6 +72,7 @@ import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import {
   fingerprinterKey,
+  keyTestMessage,
   looksLikeKey,
   normalizeAcoustid,
 } from '/src/lib/acoustid'
@@ -84,6 +85,11 @@ const draft = ref('')
 const saving = ref(false)
 const testing = ref(false)
 const result = ref(null)
+
+function resultText(value) {
+  const message = keyTestMessage(value)
+  return message.key ? t(`settings.${message.key}`) : message.text
+}
 
 async function load() {
   try {

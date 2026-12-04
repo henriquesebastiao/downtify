@@ -2198,6 +2198,8 @@ export default {
     acoustidTest: 'Kulcs tesztelése',
     acoustidRemoveKey: 'Kulcs eltávolítása',
     acoustidKeyWorks: 'Az AcoustID elfogadta a kulcsot.',
+    acoustidKeyRefused:
+      'Az AcoustID elutasította a kulcsot. Egy alkalmazás API-kulcsát használd (acoustid.org → Your applications), ne a fiókoldaladon látható felhasználói API-kulcsot.',
     acoustidSaveFailed: 'A szerver nem érhető el',
     acoustidToolFpcalc: 'Az ujjlenyomatokat az fpcalc készíti.',
     acoustidToolFfmpeg: 'Az ujjlenyomatokat az FFmpeg Chromaprintje készíti.',

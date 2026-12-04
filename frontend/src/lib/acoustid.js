@@ -36,3 +36,15 @@ export function fingerprinterKey(status) {
 export function looksLikeKey(value) {
   return /^[A-Za-z0-9_-]{4,64}$/.test(String(value || '').trim())
 }
+
+/**
+ * What a `POST /api/acoustid/test` answer says, as `{ key }` (an i18n key
+ * under `settings.`) or `{ text }` (the server's own words). A refused key
+ * gets its own message: it is nearly always the account's user API key
+ * pasted in place of an application's.
+ */
+export function keyTestMessage(result) {
+  if (result?.ok) return { key: 'acoustidKeyWorks' }
+  if (result?.reason === 'invalid_key') return { key: 'acoustidKeyRefused' }
+  return { text: String(result?.detail || '') }
+}

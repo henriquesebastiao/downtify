@@ -2036,6 +2036,8 @@ export default {
     acoustidTest: '测试密钥',
     acoustidRemoveKey: '移除密钥',
     acoustidKeyWorks: 'AcoustID 已接受该密钥。',
+    acoustidKeyRefused:
+      'AcoustID 拒绝了该密钥。请使用应用程序的 API 密钥（acoustid.org → Your applications），而不是账户页面上的用户 API 密钥。',
     acoustidSaveFailed: '无法连接服务器',
     acoustidToolFpcalc: '使用 fpcalc 生成指纹。',
     acoustidToolFfmpeg: '使用 FFmpeg 的 Chromaprint 生成指纹。',
