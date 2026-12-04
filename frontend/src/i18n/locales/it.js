@@ -3243,6 +3243,8 @@ export default {
       'Come MP3 {bitrate}k: circa {size}, con un risparmio di circa {saved}.',
     formatsDuplicatesFirst:
       'Prima unisci i brani duplicati, così ogni brano viene convertito una volta sola.',
+    formatsLeftovers:
+      'Altri {count} file {formats} ({size}) si trovano nella cartella dei download di slskd. La pagina Libreria li conta, ma sono residui di slskd, non brani della libreria: la sezione «Residui di slskd» rimuove quelli che la libreria ha già.',
     formatsListLabel: 'File da convertire',
     formatsAbout: 'circa {size}',
     formatsConvert: 'Converti in MP3 {bitrate}k ({count})',
@@ -3300,6 +3302,11 @@ export default {
       convert_trash: 'il cestino non gestisce la sua cartella',
       convert_remove:
         'non è stato possibile rimuovere l’originale, quindi vengono mantenuti entrambi',
+      convert_playing: 'era in riproduzione, quindi è stato lasciato com’era',
+      convert_busy:
+        '«Migliora la libreria» era in corso, quindi è stato lasciato com’era; converti di nuovo quando finisce',
+      convert_error:
+        'è successo qualcosa di imprevisto; i dettagli sono nel log del server',
       dedupe_missing: 'il file non c’è più',
       dedupe_invalid: 'non è un file della libreria',
       dedupe_replacement_pending: 'Sostituisci l’audio ci sta ancora lavorando',

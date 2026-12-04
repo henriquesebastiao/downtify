@@ -3212,6 +3212,8 @@ export default {
       'Como MP3 {bitrate}k: cerca de {size}, economizando cerca de {saved}.',
     formatsDuplicatesFirst:
       'Junte primeiro as músicas duplicadas, para que cada música seja convertida só uma vez.',
+    formatsLeftovers:
+      'Mais {count} arquivos {formats} ({size}) estão na pasta de downloads do slskd. A página Biblioteca conta esses arquivos, mas eles são sobras do slskd, não músicas da biblioteca: a seção “Sobras do slskd” remove os que a biblioteca já tem.',
     formatsListLabel: 'Arquivos a converter',
     formatsAbout: 'cerca de {size}',
     formatsConvert: 'Converter para MP3 {bitrate}k ({count})',
@@ -3270,6 +3272,11 @@ export default {
       convert_trash: 'a lixeira de música não cobre a pasta dele',
       convert_remove:
         'não foi possível remover o original, os dois foram mantidos',
+      convert_playing: 'estava tocando, então ficou como estava',
+      convert_busy:
+        '“Melhorar biblioteca” estava rodando, então ficou como estava; converta de novo quando terminar',
+      convert_error:
+        'algo inesperado deu errado; os detalhes estão no log do servidor',
       dedupe_missing: 'o arquivo sumiu',
       dedupe_invalid: 'não é um arquivo da biblioteca',
       dedupe_replacement_pending:

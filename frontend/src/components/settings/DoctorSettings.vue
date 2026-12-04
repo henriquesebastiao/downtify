@@ -1176,7 +1176,12 @@ function applyJob(current) {
   handled = current.id
   if (current.state === 'failed') {
     const code = current.error?.code
+    const message = current.error?.message
     jobError.value = code ? t(`doctor.error.${code}`) : t('toast.actionFailed')
+    // An unforeseen error says what it was, not only "see the log".
+    if (code === 'doctor_failed' && message) {
+      jobError.value += ` (${message})`
+    }
     return
   }
   jobError.value = ''

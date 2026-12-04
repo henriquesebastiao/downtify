@@ -137,7 +137,33 @@ def _finish(job: dict[str, Any]) -> None:
         state['last_rating_run'] = {
             'started_at': job['started_at'],
             'finished_at': job['finished_at'],
-            'state': job['state'],
+            # A run Downtify's own shutdown cut off is "interrupted": the
+            # schedule carries it on soon after the restart, rather than
+            # a whole repeat period later as after a Stop.
+            'state': 'interrupted' if job.get('interrupted') else job['state'],
+        }
+    _write_state(state)
+
+
+#: Albums between two saves of a running run's progress, so a restart
+#: that gives no time to save (a container killed) loses little.
+SAVE_EVERY = 25
+
+
+def _save_progress(job: dict[str, Any], *, started: bool = False) -> None:
+    """Note a running run (not a preview) and the albums it finished, so
+    a run cut off without a goodbye is resumed by the schedule."""
+
+    state = _read_state()
+    state['resume'] = {
+        'options': job.get('options'),
+        'albums': sorted(job.get('albums_done') or ()),
+    }
+    if started:
+        state['last_rating_run'] = {
+            'started_at': job['started_at'],
+            'finished_at': None,
+            'state': 'running',
         }
     _write_state(state)
 
@@ -185,6 +211,11 @@ def start_run(
         def progress(done: int, total: int, step: str) -> None:
             job['progress'] = {'done': done, 'total': total, 'step': step}
 
+        def album_done(album_id: str) -> None:
+            job['albums_done'].add(album_id)
+            if not preview and len(job['albums_done']) % SAVE_EVERY == 0:
+                _save_progress(job)
+
         async def work() -> None:
             try:
                 run = RatingRun(
@@ -194,7 +225,7 @@ def start_run(
                     cancelled=lambda: bool(job['cancel']),
                     progress=progress,
                     done_albums=set(job['albums_done']),
-                    album_done=job['albums_done'].add,
+                    album_done=album_done,
                 )
                 result = await asyncio.to_thread(run.run)
                 job['state'] = result['state']
@@ -202,6 +233,7 @@ def start_run(
             except asyncio.CancelledError:
                 # Shutdown mid-run: record it, then let the cancel go on.
                 job['state'] = 'stopped'
+                job['interrupted'] = True
                 _finish(job)
                 raise
             except DeezerUnavailable as exc:
@@ -220,6 +252,8 @@ def start_run(
         # Raises the library-only 409 itself (and closes the coroutine).
         app_state.spawn_task(work(), name='navidrome-ratings')
         _job = job
+        if not preview:
+            _save_progress(job, started=True)
         return _public_job()
 
 
@@ -286,7 +320,11 @@ async def ratings_status() -> dict[str, Any]:
     if _navidrome_ready() is not None and not library_only.enabled(
         app_state.state.settings
     ):
-        due = next_run_at(_saved_options(), state.get('last_rating_run'))
+        last = state.get('last_rating_run')
+        if _job.get('state') == 'running' and isinstance(last, dict):
+            # This run is going on: the next one comes a repeat later.
+            last = dict(last, state='done')
+        due = next_run_at(_saved_options(), last)
     return {
         'job': _public_job() or None,
         'last': state.get('last_run'),

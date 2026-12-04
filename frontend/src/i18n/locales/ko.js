@@ -3181,6 +3181,8 @@ export default {
     formatsEstimate: 'MP3 {bitrate}k로: 약 {size}, 약 {saved} 절약.',
     formatsDuplicatesFirst:
       '각 곡이 한 번만 변환되도록 중복 곡을 먼저 병합하세요.',
+    formatsLeftovers:
+      '{formats} 파일 {count}개({size})가 slskd 다운로드 폴더에 더 있습니다. 라이브러리 페이지는 이 파일들도 세지만, 라이브러리 곡이 아니라 slskd 잔여 파일입니다. 「slskd 잔여 파일」 섹션에서 라이브러리에 이미 있는 파일을 지웁니다.',
     formatsListLabel: '변환할 파일',
     formatsAbout: '약 {size}',
     formatsConvert: 'MP3 {bitrate}k로 변환 ({count})',
@@ -3237,6 +3239,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg가 설치되어 있지 않습니다',
       convert_trash: '음악 휴지통이 그 폴더를 다루지 않습니다',
       convert_remove: '원본을 지우지 못해 둘 다 남겼습니다',
+      convert_playing: '재생 중이어서 그대로 두었습니다',
+      convert_busy:
+        '「라이브러리 업그레이드」가 실행 중이어서 그대로 두었습니다. 끝나면 다시 변환하세요',
+      convert_error:
+        '예상하지 못한 문제가 생겼습니다. 자세한 내용은 서버 로그에 있습니다',
       dedupe_missing: '파일이 없습니다',
       dedupe_invalid: '라이브러리 파일이 아닙니다',
       dedupe_replacement_pending: '오디오 교체가 아직 작업 중입니다',

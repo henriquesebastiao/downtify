@@ -1650,7 +1650,7 @@ def _formats_found(job: dict[str, Any], formats: list[str]) -> dict[str, Any]:
     _step(job, 'library')
     inputs = usage_service.usage_library_inputs(ctx)
     infos = _m3u_infos(ctx)
-    library, _leftovers = working_copy_rows(
+    library, leftovers = working_copy_rows(
         inputs['entries'],
         sources=inputs['sources'],
         slskd_in_place=inputs['slskd_in_place'],
@@ -1658,6 +1658,10 @@ def _formats_found(job: dict[str, Any], formats: list[str]) -> dict[str, Any]:
     )
     bitrate = target_bitrate(app_state.state.settings)
     files = files_in_formats(library, formats, bitrate)
+    # Copies in slskd's folder are leftovers, not library songs: the
+    # Library page counts them, this list doesn't (the slskd leftovers
+    # section removes them). The page says how many there are.
+    extra = files_in_formats(leftovers, formats, bitrate)
     _state['formats'] = {f['file'] for f in files}
     return {
         'scanned_at': _now(),
@@ -1669,6 +1673,8 @@ def _formats_found(job: dict[str, Any], formats: list[str]) -> dict[str, Any]:
         'bytes': sum(f['size'] for f in files),
         'estimated': sum(f['estimated'] for f in files),
         'files': files,
+        'leftovers': len(extra),
+        'leftover_bytes': sum(f['size'] for f in extra),
     }
 
 
@@ -1717,33 +1723,39 @@ async def _convert_files(
     failed: list[dict[str, str]] = []
     playlists: set[str] = set()
     trash = app_state.state.library_trash
-    for index, name in enumerate(files):
-        if job.get('cancel'):
-            break
-        _step(job, 'convert', index, len(files))
-        ctx = _ctx()
-        try:
-            done = await _convert_one(name, ctx, bitrate, trash, user_id)
-        except _Skip as exc:
-            failed.append({'file': name, 'error': exc.code})
-            continue
-        converted.append(done)
-        playlists.update(done.pop('playlists'))
-    _step(job, 'convert_publish', len(files), len(files))
-    if converted:
-        if trash is not None:
-            await trash_routes.publish_changes()
-            trash_routes.wake_worker()
-        gone = [c['file'] for c in converted]
-        await asyncio.to_thread(_kept_apart().forget_files, gone)
-        await asyncio.to_thread(_publish_library, _ctx())
-        if playlists:
-            await playlist_sync.schedule_playlist_refresh_after_delete(
-                playlists
-            )
-        await playlists_routes.announce_playlists_changed()
-    done_names = {c['file'] for c in converted}
-    _state['formats'] = (_state.get('formats') or set()) - done_names
+    try:
+        for index, name in enumerate(files):
+            if job.get('cancel'):
+                break
+            _step(job, 'convert', index, len(files))
+            try:
+                ctx = _ctx()
+                done = await _convert_one(name, ctx, bitrate, trash, user_id)
+            except _Skip as exc:
+                failed.append({'file': name, 'error': exc.code})
+                continue
+            except Exception as exc:
+                # One file the steps above didn't foresee (a locked
+                # database, a file that vanished mid-way...) is that
+                # file's failure: the run goes on with the next one, as
+                # it does for a file ffmpeg can't read.
+                logger.exception('doctor: converting {} failed', name)
+                failed.append({
+                    'file': name,
+                    'error': 'convert_error',
+                    'message': f'{type(exc).__name__}: {exc}'[:300],
+                })
+                continue
+            converted.append(done)
+            playlists.update(done.pop('playlists'))
+    finally:
+        # Even a run that ends early publishes what it converted, so the
+        # library, the trash and the playlists show the new MP3s.
+        _step(job, 'convert_publish', len(files), len(files))
+        if converted:
+            await _publish_converted(converted, playlists, trash)
+        done_names = {c['file'] for c in converted}
+        _state['formats'] = (_state.get('formats') or set()) - done_names
     return {
         'converted': converted,
         'failed': failed,
@@ -1754,6 +1766,27 @@ async def _convert_files(
         'bytes_before': sum(c['size_before'] for c in converted),
         'bytes_after': sum(c['size_after'] for c in converted),
     }
+
+
+async def _publish_converted(
+    converted: list[dict[str, Any]], playlists: set[str], trash
+) -> None:
+    if trash is not None:
+        await trash_routes.publish_changes()
+        trash_routes.wake_worker()
+    gone = [c['file'] for c in converted]
+    await asyncio.to_thread(_kept_apart().forget_files, gone)
+    await asyncio.to_thread(_publish_library, _ctx())
+    if playlists:
+        await playlist_sync.schedule_playlist_refresh_after_delete(playlists)
+    await playlists_routes.announce_playlists_changed()
+
+
+#: Why the music trash refused a file, when the reason isn't its folder.
+_TRASH_SKIPS = {
+    'track_is_playing': 'convert_playing',
+    'library_task_active': 'convert_busy',
+}
 
 
 class _Skip(Exception):
@@ -1772,6 +1805,13 @@ async def _convert_one(
     if source is None or not source.is_file():
         raise _Skip('missing')
     size_before = source.stat().st_size
+    if trash is not None:
+        # The trash would refuse the original afterwards: say so before
+        # spending a conversion on it.
+        try:
+            trash_routes.ensure_idle([name])
+        except TrashError as exc:
+            raise _Skip(_TRASH_SKIPS.get(str(exc), 'convert_trash')) from None
     try:
         target = await asyncio.to_thread(convert_to_mp3, source, bitrate)
     except ConvertError as exc:
@@ -1809,12 +1849,15 @@ async def _hand_over(
     music trash when it is on. The playlists changed. Raises
     :class:`_Skip` after *undo* when nothing was changed yet."""
 
-    stores = _merge_stores(ctx)
     try:
+        stores = _merge_stores(ctx)
         plan = await asyncio.to_thread(plan_merge, new_name, [name], ctx)
     except MergeError as exc:
         undo()
         raise _Skip(exc.code) from None
+    except Exception:
+        undo()
+        raise
     batch = ''
     if trash is not None:
         try:
@@ -1824,9 +1867,12 @@ async def _hand_over(
             batch = (await asyncio.to_thread(trash.preview, user_id, tracks))[
                 'confirmation'
             ]
-        except TrashError:
+        except TrashError as exc:
             undo()
-            raise _Skip('convert_trash') from None
+            raise _Skip(_TRASH_SKIPS.get(str(exc), 'convert_trash')) from None
+        except Exception:
+            undo()
+            raise
     try:
         await asyncio.to_thread(relink_duplicates, plan, stores)
     except MergeError as exc:

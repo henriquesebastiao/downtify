@@ -3284,6 +3284,8 @@ export default {
     formatsEstimate: 'Als MP3 {bitrate}k: etwa {size}, spart etwa {saved}.',
     formatsDuplicatesFirst:
       'Führe zuerst doppelte Songs zusammen, damit jeder Song nur einmal umgewandelt wird.',
+    formatsLeftovers:
+      '{count} weitere {formats}-Dateien ({size}) liegen im Download-Ordner von slskd. Die Bibliothek-Seite zählt sie mit, aber es sind slskd-Reste, keine Bibliothekssongs: Der Abschnitt „slskd-Reste“ entfernt die, die die Bibliothek schon hat.',
     formatsListLabel: 'Umzuwandelnde Dateien',
     formatsAbout: 'etwa {size}',
     formatsConvert: 'In MP3 {bitrate}k umwandeln ({count})',
@@ -3341,6 +3343,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg ist nicht installiert',
       convert_trash: 'der Musik-Papierkorb deckt ihren Ordner nicht ab',
       convert_remove: 'das Original ließ sich nicht entfernen, beide bleiben',
+      convert_playing: 'sie lief gerade, darum blieb sie, wie sie ist',
+      convert_busy:
+        '„Bibliothek verbessern“ lief, darum blieb sie, wie sie ist; wandle erneut um, wenn es fertig ist',
+      convert_error:
+        'etwas Unerwartetes ging schief; Details stehen im Server-Log',
       dedupe_missing: 'die Datei ist weg',
       dedupe_invalid: 'keine Datei der Bibliothek',
       dedupe_replacement_pending: 'Audio ersetzen arbeitet noch daran',

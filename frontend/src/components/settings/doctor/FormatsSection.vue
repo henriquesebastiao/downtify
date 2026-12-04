@@ -58,6 +58,15 @@
             }}
           </p>
           <p class="text-muted">{{ t('doctor.formatsDuplicatesFirst') }}</p>
+          <p v-if="found.leftovers" class="text-muted">
+            {{
+              t('doctor.formatsLeftovers', {
+                count: found.leftovers,
+                formats: foundFormats,
+                size: formatBytes(found.leftover_bytes || 0),
+              })
+            }}
+          </p>
           <p v-if="!found.ffmpeg" class="text-danger">
             {{ t('doctor.error.convert_no_ffmpeg') }}
           </p>
@@ -140,7 +149,7 @@
             class="truncate text-muted"
             :title="item.file"
           >
-            {{ item.file }} · {{ failure(item.error) }}
+            {{ item.file }} · {{ failure(item) }}
           </li>
         </ul>
       </template>
@@ -205,10 +214,12 @@ const badge = computed(() => {
   }
 })
 
-function failure(code) {
+function failure(item) {
+  const code = item.error
   const key = `doctor.convertError.${code}`
   const text = t(key)
-  return text === key ? code : text
+  if (text === key) return code
+  return item.message ? `${text} (${item.message})` : text
 }
 
 function scan() {

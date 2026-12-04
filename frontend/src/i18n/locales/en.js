@@ -3150,6 +3150,8 @@ export default {
     formatsEstimate: 'As MP3 {bitrate}k: about {size}, saving about {saved}.',
     formatsDuplicatesFirst:
       'Merge duplicate songs first, so each song is converted only once.',
+    formatsLeftovers:
+      '{count} more {formats} files ({size}) sit in slskd’s download folder. The Library page counts them, but they are slskd leftovers, not library songs: the slskd leftovers section removes the ones the library already has.',
     formatsListLabel: 'Files to convert',
     formatsAbout: 'about {size}',
     formatsConvert: 'Convert to MP3 {bitrate}k ({count})',
@@ -3206,6 +3208,11 @@ export default {
       convert_no_ffmpeg: 'ffmpeg isn’t installed',
       convert_trash: 'the music trash doesn’t cover its folder',
       convert_remove: 'the original couldn’t be removed, so both are kept',
+      convert_playing: 'it was playing, so it was left as it is',
+      convert_busy:
+        'Upgrade library was running, so it was left as it is; convert again when it ends',
+      convert_error:
+        'something unexpected went wrong; the server log has the details',
       dedupe_missing: 'the file is gone',
       dedupe_invalid: 'not a library file',
       dedupe_replacement_pending: 'Replace audio is still working on it',
