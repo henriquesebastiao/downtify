@@ -180,7 +180,7 @@ def test_delete_playlist_removes_its_tracks(
             ({'song_id': SID_A}, 'a.mp3', a_path),
             ({'song_id': SID_B}, 'b.mp3', b_path),
         ],
-        spotify_id='playlist12345678901234567890',
+        spotify_id='playlist12345678901234',
         user_id=3,
     )
     catalog.upsert_track('Kept', {'song_id': SID_A}, 'a.mp3', a_path)
@@ -237,7 +237,7 @@ def test_backfill_from_monitor_db(backend_db, tmp_path: Path) -> None:
                 filename TEXT
             );
             INSERT INTO monitored_playlists VALUES (
-                1, 'playlist12345678901234567890', 'Old Mix', 'http://x',
+                1, 'playlist12345678901234', 'Old Mix', 'http://x',
                 60, 1, NULL, 0, 'now'
             );
             INSERT INTO downloaded_tracks VALUES (

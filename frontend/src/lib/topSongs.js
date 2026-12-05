@@ -1,20 +1,9 @@
 // How an artist's top songs are sent to the download queue. Pure, so it's
 // unit-testable.
 
-/**
- * A playlist name as it ends up on disk. Mirrors `m3u.sanitize_playlist_name`
- * in the backend: characters that are illegal in file names go, whitespace
- * collapses, and leading/trailing dots and spaces are trimmed.
- */
-export function sanitizePlaylistName(name) {
-  const cleaned = String(name || '')
-    .replace(/[\\/:*?"<>|\x00-\x1f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^\.+|\.+$/g, '')
-    .trim()
-  return cleaned || 'playlist'
-}
+import { sanitizePlaylistName } from './playlistName'
+
+export { sanitizePlaylistName }
 
 /** The name the library lists an artist's top-songs playlist under. */
 export function topSongsPlaylistName(artist) {

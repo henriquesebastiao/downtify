@@ -281,19 +281,19 @@ def _batch(store: PlaylistBatchStore, sid: str, user_id: int = 0) -> int:
 
 def test_batches_are_scoped_to_who_queued_them(tmp_path):
     store = PlaylistBatchStore(tmp_path / 'lib.db')
-    _batch(store, 'pl-old')
-    _batch(store, 'pl-mine', user_id=5)
+    _batch(store, 'plold12345678901234567')
+    _batch(store, 'plmine1234567890123456', user_id=5)
 
     assert {b['spotify_playlist_id'] for b in store.list_latest_batches()} == {
-        'pl-old',
-        'pl-mine',
+        'plold12345678901234567',
+        'plmine1234567890123456',
     }
     assert [
         b['spotify_playlist_id'] for b in store.list_latest_batches(5)
-    ] == ['pl-mine']
+    ] == ['plmine1234567890123456']
     assert store.list_latest_batches(9) == []
     assert [b['spotify_playlist_id'] for b in store.list_open_batches(5)] == [
-        'pl-mine'
+        'plmine1234567890123456'
     ]
 
 

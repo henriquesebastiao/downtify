@@ -17,6 +17,7 @@ import {
   splitPlaylists,
 } from '/src/lib/library'
 import { coverURL } from '/src/lib/paths'
+import { sanitizePlaylistName } from '/src/lib/playlistName'
 import { usePlayer } from '/src/model/player'
 import { useI18n } from '/src/i18n'
 
@@ -25,6 +26,9 @@ const albumsIndex = shallowRef([])
 const artistsIndex = shallowRef([])
 const rawPlaylists = shallowRef([])
 const batches = shallowRef([])
+// Playlists whose songs were fetched (`?playlist=`): their length is
+// known even when a file of theirs left the library.
+const loadedPlaylists = shallowRef(new Set())
 const loading = ref(false)
 const loaded = ref(false)
 const tracksComplete = ref(false)
@@ -63,9 +67,11 @@ const artists = computed(() => {
 })
 const { t } = useI18n()
 const playlists = computed(() =>
-  buildPlaylists(rawPlaylists.value, tracksByFile.value, batches.value).map(
-    (playlist) =>
-      playlist.liked ? { ...playlist, title: t('likes.playlist') } : playlist
+  buildPlaylists(rawPlaylists.value, tracksByFile.value, batches.value, {
+    tracksComplete: tracksComplete.value,
+    loadedPlaylists: loadedPlaylists.value,
+  }).map((playlist) =>
+    playlist.liked ? { ...playlist, title: t('likes.playlist') } : playlist
   )
 )
 const playlistSections = computed(() => splitPlaylists(playlists.value))
@@ -308,6 +314,9 @@ async function loadPlaylistTracks(name) {
   if (!text) return
   const res = await API.listTracks({ playlist: text })
   mergeTrackRows(res.data)
+  if (!loadedPlaylists.value.has(text)) {
+    loadedPlaylists.value = new Set([...loadedPlaylists.value, text])
+  }
   usePlayer().refreshTracks(tracksByFile.value)
 }
 
@@ -426,7 +435,9 @@ async function deletePlaylist(playlist) {
     (item) => item.name !== playlist.name
   )
   batches.value = batches.value.filter(
-    (item) => item.playlist_name !== playlist.name
+    (item) =>
+      item !== playlist.batch &&
+      sanitizePlaylistName(item.playlist_name) !== playlist.name
   )
   await load({ force: true })
   return res.data
@@ -472,8 +483,17 @@ function hasArtistPage(name) {
   return artistPageKeys.value.has(artistKey(name))
 }
 
+/**
+ * The playlist listed as *name*, or else the one whose M3U was named
+ * after it: a download batch (the queue's link) keeps the Spotify name,
+ * "Adele: Albums" for the "Adele Albums" playlist.
+ */
 function findPlaylist(name) {
-  return playlists.value.find((playlist) => playlist.name === name) || null
+  const list = playlists.value
+  const exact = list.find((playlist) => playlist.name === name)
+  const onDisk = sanitizePlaylistName(name)
+  if (exact || !name || onDisk === name) return exact || null
+  return list.find((playlist) => playlist.name === onDisk) || null
 }
 
 function hasSong(artist, title) {

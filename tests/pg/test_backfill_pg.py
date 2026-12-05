@@ -12,7 +12,7 @@ from downtify.library.track_index import TrackIndex
 from downtify.monitor.core import PlaylistMonitorDB
 from downtify.playlists.catalog import PlaylistCatalog
 
-PLAYLIST = 'playlist12345678901234567890'
+PLAYLIST = 'playlist12345678901234'
 TID_A = '4uLU6hMCjMI75M1A2tKUQC'
 TID_B = '1x00000000000000000000'
 TID_C = '2y00000000000000000000'

@@ -295,6 +295,81 @@ describe('buildPlaylists', () => {
     expect(playlist.covers[0]).toContain('/cover?file=')
   })
 
+  // Issue #691: a batch keeps the Spotify name, its M3U the sanitized one.
+  it('pairs a batch with the M3U named after its sanitized name', () => {
+    const list = buildPlaylists(
+      [
+        { name: 'Adele Albums', files: ['Ana Luz - Blue Hour.mp3'] },
+        { name: 'BRAVO Hits 2026', files: [] },
+        { name: 'Weihnachtshits', files: [] },
+      ],
+      byFile,
+      [
+        { playlist_name: 'Adele: Albums', spotify_playlist_id: 'a' },
+        { playlist_name: 'BRAVO Hits\u00a0 2026', spotify_playlist_id: 'b' },
+        { playlist_name: 'Weihnachtshits', spotify_playlist_id: 'c' },
+        { playlist_name: 'Rock | Live', spotify_playlist_id: 'd' },
+      ]
+    )
+    expect(list.map((playlist) => playlist.name)).toEqual([
+      'Adele Albums',
+      'BRAVO Hits 2026',
+      'Weihnachtshits',
+      // Not downloaded yet: listed from its batch alone.
+      'Rock | Live',
+    ])
+    expect(list.map((playlist) => playlist.batch?.spotify_playlist_id)).toEqual(
+      ['a', 'b', 'c', 'd']
+    )
+  })
+
+  it('prefers the batch whose sanitized name matches exactly', () => {
+    const [upper, lower] = buildPlaylists(
+      [
+        { name: 'Chill', files: [] },
+        { name: 'chill', files: [] },
+      ],
+      byFile,
+      [
+        { playlist_name: 'chill', spotify_playlist_id: 'lower' },
+        { playlist_name: 'Chill:', spotify_playlist_id: 'upper' },
+      ]
+    )
+    expect(upper.batch.spotify_playlist_id).toBe('upper')
+    expect(lower.batch.spotify_playlist_id).toBe('lower')
+  })
+
+  // A sum over the tracks loaded so far showed a 6-hour playlist as "4 min".
+  it('knows the length only once every song is loaded', () => {
+    const playlist = {
+      name: 'Late Night Drive',
+      files: [
+        'Ana Luz - Blue Hour.mp3',
+        'Glass Harbor/Kenji Aoki - Undertow.flac',
+      ],
+    }
+    const [blueHour, undertow] = [
+      byFile.get('Ana Luz - Blue Hour.mp3'),
+      byFile.get('Glass Harbor/Kenji Aoki - Undertow.flac'),
+    ]
+    const partial = new Map([[blueHour.file, blueHour]])
+    expect(buildPlaylists([playlist], partial)[0].duration).toBe(0)
+    expect(buildPlaylists([playlist], byFile)[0].duration).toBe(
+      blueHour.duration + undertow.duration
+    )
+    // Every library song, or the playlist's own, loaded: a file that is
+    // gone no longer hides it.
+    expect(
+      buildPlaylists([playlist], partial, [], { tracksComplete: true })[0]
+        .duration
+    ).toBe(blueHour.duration)
+    expect(
+      buildPlaylists([playlist], partial, [], {
+        loadedPlaylists: new Set(['Late Night Drive']),
+      })[0].duration
+    ).toBe(blueHour.duration)
+  })
+
   it("points at the playlist's own artwork when it was downloaded", () => {
     const [playlist] = buildPlaylists(
       [

@@ -77,7 +77,7 @@ def test_backfill_from_monitor_db(tmp_path: Path) -> None:
         monitor,
         'INSERT INTO monitored_playlists VALUES (?,?,?,?,?,?,?,?,?)',
         1,
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'Old Mix',
         'http://x',
         60,

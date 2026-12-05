@@ -19,9 +19,9 @@ from downtify.playlists.batches import (
 def test_batch_store_start_finish_and_list(tmp_path: Path) -> None:
     store = PlaylistBatchStore(tmp_path / 'lib.db')
     batch_id = store.start_batch(
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'My Mix',
-        'https://open.spotify.com/playlist/playlist12345678901234567890',
+        'https://open.spotify.com/playlist/playlist12345678901234',
         10,
     )
     store.update_batch_name(batch_id, 'Renamed Mix')
@@ -41,16 +41,16 @@ def test_batch_store_start_finish_and_list(tmp_path: Path) -> None:
 def test_list_latest_batches_includes_complete(tmp_path: Path) -> None:
     store = PlaylistBatchStore(tmp_path / 'lib.db')
     open_id = store.start_batch(
-        'openplaylist123456789012345',
+        'openplaylist1234567890',
         'Open',
-        'https://open.spotify.com/playlist/openplaylist123456789012345',
+        'https://open.spotify.com/playlist/openplaylist1234567890',
         5,
     )
     store.finish_batch(open_id, 3, 2, status='incomplete')
     done_id = store.start_batch(
-        'doneplaylist12345678901234',
+        'doneplaylist1234567890',
         'Done',
-        'https://open.spotify.com/playlist/doneplaylist12345678901234',
+        'https://open.spotify.com/playlist/doneplaylist1234567890',
         10,
     )
     store.finish_batch(done_id, 10, 0, status='complete')
@@ -66,9 +66,9 @@ def test_ensure_batch_records_from_catalog_rows(tmp_path: Path) -> None:
     store = PlaylistBatchStore(tmp_path / 'lib.db')
     rows = [
         {
-            'spotify_id': 'catalogonly123456789012345',
+            'spotify_id': 'catalogonly12345678901',
             'name': 'Catalog List',
-            'url': 'https://open.spotify.com/playlist/catalogonly123456789012345',
+            'url': 'https://open.spotify.com/playlist/catalogonly12345678901',
             'track_count': 12,
         },
     ]
@@ -77,9 +77,40 @@ def test_ensure_batch_records_from_catalog_rows(tmp_path: Path) -> None:
     assert ensure_batch_records(store, rows) == 0
     latest = store.list_latest_batches()
     assert len(latest) == 1
-    assert latest[0]['spotify_playlist_id'] == 'catalogonly123456789012345'
+    assert latest[0]['spotify_playlist_id'] == 'catalogonly12345678901'
     assert latest[0]['playlist_name'] == 'Catalog List'
     assert latest[0]['status'] == 'incomplete'
+
+
+def test_ensure_batch_records_drops_non_spotify_sources(
+    tmp_path: Path,
+) -> None:
+    """Issue #691: a YouTube Music channel id once registered as a
+    Spotify batch is removed, and never registered again."""
+
+    store = PlaylistBatchStore(tmp_path / 'lib.db')
+    channel = 'UCvWtix2TtWGe9kffqnwdaMw'
+    foreign = store.start_batch(
+        channel,
+        'Beyoncé',
+        f'https://open.spotify.com/playlist/{channel}',
+        1,
+    )
+    store.finish_batch(foreign, 0, 0, status='incomplete')
+    spotify = 'spotifyplaylist1234567'
+    rows = [
+        {'spotify_id': channel, 'name': 'Beyoncé', 'track_count': 1},
+        {'spotify_id': '908622995', 'name': 'Deezer list'},
+        {'spotify_id': spotify, 'name': 'Real', 'track_count': 3},
+    ]
+
+    assert store.list_open_batches() == []
+    assert ensure_batch_records(store, rows) == 1
+    assert store.get_batch(foreign) is None
+    assert [b['spotify_playlist_id'] for b in store.list_latest_batches()] == [
+        spotify
+    ]
+    assert store.drop_foreign_batches() == 0
 
 
 def test_split_tracks_by_library(tmp_path: Path) -> None:
@@ -112,7 +143,7 @@ def test_split_tracks_by_library(tmp_path: Path) -> None:
 
 
 def test_active_queue_count_for_playlist() -> None:
-    sid = 'playlist12345678901234567890'
+    sid = 'playlist12345678901234'
     url = f'https://open.spotify.com/playlist/{sid}'
     jobs = {
         'a': {

@@ -93,7 +93,7 @@ def test_register_download_playlists_updates_monitor_and_catalog(
         song,
         'Artist - Song.mp3',
         playlist_name='My Playlist',
-        spotify_playlist_id='playlist12345678901234567890',
+        spotify_playlist_id='playlist12345678901234',
         track_order=2,
     )
     assert 'My Playlist' in affected
