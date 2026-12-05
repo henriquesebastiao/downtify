@@ -103,8 +103,20 @@
           class="flex flex-col gap-2 text-[13px] text-muted"
           aria-live="polite"
         >
-          <p v-if="status.running && status.waiting_for_downloads">
-            {{ t('youtubeUpgrade.waitingForDownloads') }}
+          <p
+            v-if="waitKey(status)"
+            class="flex flex-wrap items-center gap-x-3 gap-y-1"
+          >
+            <span>{{ t(waitKey(status)) }}</span>
+            <UiButton
+              v-if="status.downloads_paused"
+              size="sm"
+              variant="ghost"
+              icon="download"
+              :to="{ name: 'Queue' }"
+            >
+              {{ t('youtubeUpgrade.openQueue') }}
+            </UiButton>
           </p>
           <p v-if="status.running && status.current" class="truncate text-fg">
             {{ t('youtubeUpgrade.current', { file: status.current }) }}
@@ -293,6 +305,7 @@ import {
   reasonLabel,
   sortReasons,
   stopKey,
+  waitKey,
 } from '/src/lib/youtubeUpgrade'
 import { useI18n } from '/src/i18n'
 

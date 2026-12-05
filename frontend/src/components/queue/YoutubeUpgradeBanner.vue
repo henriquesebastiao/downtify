@@ -20,8 +20,8 @@
           })
         }}
       </p>
-      <p v-if="banner.waiting" class="mt-0.5 text-[13px] text-muted">
-        {{ t('youtubeUpgrade.waitingForDownloads') }}
+      <p v-if="banner.wait" class="mt-0.5 text-[13px] text-muted">
+        {{ t(banner.wait) }}
       </p>
       <p v-else-if="banner.current" class="mt-0.5 truncate text-[13px]">
         {{ t('youtubeUpgrade.current', { file: banner.current }) }}

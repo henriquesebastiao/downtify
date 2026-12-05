@@ -3570,6 +3570,8 @@ export default {
     idle: '未运行',
     current: '当前：{file}',
     waitingForDownloads: '正在等待你的下载完成',
+    queuePaused: '等待中：你的下载队列已暂停',
+    openQueue: '打开队列',
     analysing: '正在检查没有已知来源的歌曲：{done} / {total}',
     confirmTitle: '开始升级？',
     confirmBody:

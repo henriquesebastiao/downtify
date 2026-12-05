@@ -3901,6 +3901,8 @@ export default {
     idle: 'À l’arrêt',
     current: 'En ce moment : {file}',
     waitingForDownloads: 'En attente de la fin de vos téléchargements',
+    queuePaused: 'En attente : votre file de téléchargement est en pause',
+    openQueue: 'Ouvrir la file',
     analysing:
       'Vérification des morceaux sans source connue : {done} sur {total}',
     confirmTitle: 'Démarrer l’amélioration ?',

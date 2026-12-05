@@ -3804,6 +3804,8 @@ export default {
     idle: '실행 중 아님',
     current: '지금: {file}',
     waitingForDownloads: '다운로드가 끝나기를 기다리는 중',
+    queuePaused: '대기 중: 다운로드 대기열이 일시 중지되어 있습니다',
+    openQueue: '대기열 열기',
     analysing: '출처를 모르는 곡 검사 중: {total}곡 중 {done}곡',
     confirmTitle: '업그레이드를 시작할까요?',
     confirmBody:
@@ -3812,7 +3814,7 @@ export default {
       found: '찾음',
       waiting: '대기 중',
       upgraded: '업그레이드됨',
-      failed: 'YouTube 사본으로 둠',
+      failed: 'YouTube 사본으로 둔 곡',
       fine: '이미 좋음',
       missing: '라이브러리에 없음',
     },

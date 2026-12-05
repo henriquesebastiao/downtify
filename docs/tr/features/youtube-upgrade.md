@@ -31,7 +31,7 @@ Eşleşme net olduğunda Downtify kopyayı indirir ve kontrol eder: okunabilir s
 
 Sesi ne bir yönde ne de diğer yönde değerlendirilemeyen bir kopya da alınır: diğer tüm kontrollerden zaten geçmiştir. Yalnızca belirsiz eşleşmeler varsa (örneğin sanatçı içermeyen ve başka bir sürüm olabilecek bir dosya adı), hiçbir şey indirilmez ve şarkı **Yalnızca zayıf eşleşmeler** altında YouTube kopyası olarak kalır.
 
-Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yarım dakika ve kendi indirmelerin sürerken ya da [indirme kuyruğunda](download-queue.md) beklerken hiç iyileştirme yok.
+Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yarım dakika ve kendi indirmelerin sürerken ya da [indirme kuyruğunda](download-queue.md) beklerken hiç iyileştirme yok. Duraklatılmış bir indirme kuyruğu, boş olsa bile onu bekletir: sayfa o zaman **Bekliyor: indirme kuyruğun duraklatıldı** der ve kuyruğa giden bir düğme gösterir.
 
 ## Çalıştırmak
 
@@ -39,7 +39,7 @@ Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yar
 - **Durdur** üzerinde çalıştığı şarkıdan sonra durur.
 - **Her gece devam et** her gece 3:00’te (sunucu saati) kalan şarkılardan en fazla 200 tanesini işler. Varsayılan olarak kapalıdır.
 
-Bir çalışma sürerken sayfa üzerinde çalışılan şarkıyı (ya da **İndirmelerinin bitmesi bekleniyor** bilgisini) ve ilk seferde kaynağı bilinmeyen kaç şarkının kontrol edildiğini gösterir. Sayaçlar kaç şarkının **Bulunan** olduğunu ve kaçının **Bekleyen**, **İyileştirilen** ve **YouTube kopyası olarak kaldı** olduğunu gösterir.
+Bir çalışma sürerken sayfa üzerinde çalışılan şarkıyı (ya da **İndirmelerinin bitmesi bekleniyor** bilgisini) ve ilk seferde kaynağı bilinmeyen kaç şarkının kontrol edildiğini gösterir. Sayaçlar kaç şarkının **Bulunan** olduğunu ve kaçının **Bekleyen**, **İyileştirilen** ve **YouTube kopyası olarak kalanlar** olduğunu gösterir.
 
 **Kuyruk** sayfası da çalışmayı gösterir: **YouTube indirmeleri iyileştiriliyor**, kaç şarkı kaldığı, üzerinde çalışılan şarkı ve bu sayfaya bir bağlantı. Çalışmıyor ama **Her gece devam et** açıksa, sade bir satır her gece 3:00’te çalıştığını söyler.
 

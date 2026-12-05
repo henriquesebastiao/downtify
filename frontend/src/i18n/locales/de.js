@@ -3919,6 +3919,8 @@ export default {
     idle: 'Läuft nicht',
     current: 'Gerade: {file}',
     waitingForDownloads: 'Wartet, bis deine Downloads fertig sind',
+    queuePaused: 'Wartet: Deine Download-Warteschlange ist pausiert',
+    openQueue: 'Warteschlange öffnen',
     analysing: 'Prüfe Songs ohne bekannte Quelle: {done} von {total}',
     confirmTitle: 'Verbessern starten?',
     confirmBody:

@@ -3880,6 +3880,8 @@ export default {
     idle: 'Detenido',
     current: 'Ahora: {file}',
     waitingForDownloads: 'Esperando a que terminen tus descargas',
+    queuePaused: 'En espera: tu cola de descargas está en pausa',
+    openQueue: 'Abrir la cola',
     analysing: 'Revisando canciones sin fuente conocida: {done} de {total}',
     confirmTitle: '¿Empezar a mejorar?',
     confirmBody:

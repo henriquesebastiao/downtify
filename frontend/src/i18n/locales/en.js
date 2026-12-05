@@ -3773,6 +3773,8 @@ export default {
     idle: 'Not running',
     current: 'Now: {file}',
     waitingForDownloads: 'Waiting for your downloads to finish',
+    queuePaused: 'Waiting: your download queue is paused',
+    openQueue: 'Open the queue',
     analysing: 'Checking songs with no known source: {done} of {total}',
     confirmTitle: 'Start upgrading?',
     confirmBody:
@@ -3781,7 +3783,7 @@ export default {
       found: 'Found',
       waiting: 'Waiting',
       upgraded: 'Upgraded',
-      failed: 'Left as YouTube copy',
+      failed: 'Left as the YouTube copy',
       fine: 'Already good',
       missing: 'Gone from the library',
     },

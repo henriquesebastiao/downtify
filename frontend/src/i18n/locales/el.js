@@ -3892,6 +3892,8 @@ export default {
     idle: 'Δεν εκτελείται',
     current: 'Τώρα: {file}',
     waitingForDownloads: 'Περιμένει να τελειώσουν οι λήψεις σας',
+    queuePaused: 'Σε αναμονή: η ουρά λήψεών σας είναι σε παύση',
+    openQueue: 'Άνοιγμα ουράς',
     analysing: 'Έλεγχος τραγουδιών χωρίς γνωστή πηγή: {done} από {total}',
     confirmTitle: 'Έναρξη αναβάθμισης;',
     confirmBody:

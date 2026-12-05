@@ -3624,6 +3624,8 @@ export default {
     idle: '未執行',
     current: '目前：{file}',
     waitingForDownloads: '正在等待你的下載完成',
+    queuePaused: '等待中：你的下載佇列已暫停',
+    openQueue: '開啟佇列',
     analysing: '正在檢查沒有已知來源的歌曲：{done} / {total}',
     confirmTitle: '開始升級？',
     confirmBody:

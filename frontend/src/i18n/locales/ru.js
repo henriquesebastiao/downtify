@@ -4246,6 +4246,8 @@ export default {
     idle: 'Не запущено',
     current: 'Сейчас: {file}',
     waitingForDownloads: 'Ждёт окончания ваших загрузок',
+    queuePaused: 'Ожидание: ваша очередь загрузок приостановлена',
+    openQueue: 'Открыть очередь',
     analysing: 'Проверка песен без известного источника: {done} из {total}',
     confirmTitle: 'Начать улучшение?',
     confirmBody:

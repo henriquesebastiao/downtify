@@ -3832,6 +3832,8 @@ export default {
     idle: 'Çalışmıyor',
     current: 'Şu an: {file}',
     waitingForDownloads: 'İndirmelerinin bitmesi bekleniyor',
+    queuePaused: 'Bekliyor: indirme kuyruğun duraklatıldı',
+    openQueue: 'Kuyruğu aç',
     analysing: 'Kaynağı bilinmeyen şarkılar kontrol ediliyor: {done} / {total}',
     confirmTitle: 'İyileştirme başlasın mı?',
     confirmBody:
@@ -3840,7 +3842,7 @@ export default {
       found: 'Bulunan',
       waiting: 'Bekleyen',
       upgraded: 'İyileştirilen',
-      failed: 'YouTube kopyası olarak kaldı',
+      failed: 'YouTube kopyası olarak kalanlar',
       fine: 'Zaten iyi',
       missing: 'Kitaplıkta yok',
     },

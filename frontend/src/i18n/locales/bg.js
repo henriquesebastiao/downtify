@@ -3822,6 +3822,8 @@ export default {
     idle: 'Не работи',
     current: 'Сега: {file}',
     waitingForDownloads: 'Изчаква изтеглянията ви да приключат',
+    queuePaused: 'Изчакване: опашката ви за изтегляне е на пауза',
+    openQueue: 'Отвори опашката',
     analysing: 'Проверка на песни без известен източник: {done} от {total}',
     confirmTitle: 'Да започне ли подобряването?',
     confirmBody:

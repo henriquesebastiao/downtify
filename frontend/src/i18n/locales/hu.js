@@ -3860,6 +3860,8 @@ export default {
     idle: 'Nem fut',
     current: 'Most: {file}',
     waitingForDownloads: 'Vár, amíg a letöltéseid befejeződnek',
+    queuePaused: 'Várakozik: a letöltési sorod szüneteltetve van',
+    openQueue: 'Sor megnyitása',
     analysing: 'Ismert forrás nélküli dalok ellenőrzése: {done} / {total}',
     confirmTitle: 'Indulhat a feljavítás?',
     confirmBody:

@@ -31,7 +31,7 @@ When the match is clear, Downtify downloads the copy and checks it: readable aud
 
 A copy whose sound can't be judged either way is taken too: it already passed every other check. When the only matches are loose (for example a file name with no artist, which could be another version), nothing is downloaded and the song is left as the YouTube copy, under **Only weak matches**.
 
-Downtify goes easy on slskd: one song at a time, half a minute between two songs, and no upgrading while your own downloads are running or waiting in the [download queue](download-queue.md).
+Downtify goes easy on slskd: one song at a time, half a minute between two songs, and no upgrading while your own downloads are running or waiting in the [download queue](download-queue.md). A paused download queue holds it too, even when it's empty: the page then says **Waiting: your download queue is paused**, with a button to the queue.
 
 ## Running it
 
@@ -39,7 +39,7 @@ Downtify goes easy on slskd: one song at a time, half a minute between two songs
 - **Stop** stops after the song it's working on.
 - **Keep going each night** works through up to 200 of the songs that are left, every night at 3:00 (server time). It is off by default.
 
-While a run goes, the page shows the song being worked on (or **Waiting for your downloads to finish**) and, the first time, how many songs with no known source have been checked. The counts show how many songs were **Found**, and how many are **Waiting**, **Upgraded** and **Left as YouTube copy**.
+While a run goes, the page shows the song being worked on (or **Waiting for your downloads to finish**) and, the first time, how many songs with no known source have been checked. The counts show how many songs were **Found**, and how many are **Waiting**, **Upgraded** and **Left as the YouTube copy**.
 
 The **Queue** page shows the run too: **Upgrading YouTube downloads**, how many songs are left, the song being worked on, and a link to this page. When it isn't running but **Keep going each night** is on, a quiet line says it runs each night at 3:00.
 

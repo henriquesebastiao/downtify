@@ -3873,6 +3873,8 @@ export default {
     idle: 'Fermo',
     current: 'Ora: {file}',
     waitingForDownloads: 'In attesa che finiscano i tuoi download',
+    queuePaused: 'In attesa: la tua coda dei download è in pausa',
+    openQueue: 'Apri la coda',
     analysing: 'Controllo dei brani senza fonte nota: {done} di {total}',
     confirmTitle: 'Avviare il miglioramento?',
     confirmBody:

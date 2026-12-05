@@ -9,6 +9,7 @@ import {
   fileName,
   foundCount,
   queueBanner,
+  waitKey,
   reasonHint,
   reasonLabel,
   sortReasons,
@@ -139,7 +140,13 @@ describe('Upgrade YouTube downloads', () => {
   })
 
   it('tells the Queue page whether the upgrade runs, and how far', () => {
-    const counts = { waiting: 40, upgraded: 50, failed: 10, fine: 7 }
+    const counts = {
+      waiting: 40,
+      upgraded: 50,
+      failed: 10,
+      missing: 3,
+      fine: 7,
+    }
     expect(
       queueBanner({
         running: true,
@@ -149,16 +156,16 @@ describe('Upgrade YouTube downloads', () => {
       })
     ).toEqual({
       kind: 'running',
-      waiting: false,
+      wait: '',
       left: 40,
-      total: 100,
+      total: 100, // gone songs don't count
       current: '01 Song.mp3',
     })
     expect(
       queueBanner({ running: true, waiting_for_downloads: true, counts: {} })
     ).toEqual({
       kind: 'running',
-      waiting: true,
+      wait: 'youtubeUpgrade.waitingForDownloads',
       left: 0,
       total: 0,
       current: '',
@@ -169,6 +176,26 @@ describe('Upgrade YouTube downloads', () => {
     })
     expect(queueBanner({ running: false, nightly: false, counts })).toBeNull()
     expect(queueBanner(null)).toBeNull()
+  })
+
+  it('says why a run waits: a paused queue, or downloads still going', () => {
+    const run = { running: true, waiting_for_downloads: true }
+    expect(waitKey(run)).toBe('youtubeUpgrade.waitingForDownloads')
+    expect(waitKey({ ...run, downloads_paused: true })).toBe(
+      'youtubeUpgrade.queuePaused'
+    )
+    expect(waitKey({ ...run, waiting_for_downloads: false })).toBe('')
+    expect(waitKey({ ...run, running: false, downloads_paused: true })).toBe('')
+    expect(waitKey(null)).toBe('')
+    expect(
+      queueBanner({ ...run, downloads_paused: true, counts: {} }).wait
+    ).toBe('youtubeUpgrade.queuePaused')
+    expect(en.youtubeUpgrade.queuePaused).toBeTruthy()
+    expect(en.youtubeUpgrade.openQueue).toBeTruthy()
+  })
+
+  it('names the count tile and the group alike', () => {
+    expect(en.youtubeUpgrade.counts.failed).toBe(en.youtubeUpgrade.failedTitle)
   })
 
   it('has every Queue page string', () => {

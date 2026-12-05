@@ -101,20 +101,30 @@ export function analysingNow(status) {
   return Boolean(status?.running && a && a.total > 0 && a.done < a.total)
 }
 
+/** The i18n key for why a run waits before its next song: the download
+ * queue is paused, or its downloads are still going; '' when it doesn't. */
+export function waitKey(status) {
+  if (!status?.running || !status.waiting_for_downloads) return ''
+  return status.downloads_paused
+    ? 'youtubeUpgrade.queuePaused'
+    : 'youtubeUpgrade.waitingForDownloads'
+}
+
 /** What the Queue page says about the YouTube upgrade, from its status
- * (GET /api/library/youtube-upgrade): `running` (working through the
- * songs, or `waiting` for the downloads to finish) with how many are
- * `left` of the `total` found and the `current` song; `nightly` when it
- * isn't running but runs each night; null when there's nothing to say. */
+ * (GET /api/library/youtube-upgrade): `running` with how many are `left`
+ * of the `total` that can still be upgraded (gone songs don't count),
+ * the `current` song and `wait` (waitKey: paused queue or busy
+ * downloads); `nightly` when it isn't running but runs each night; null
+ * when there's nothing to say. */
 export function queueBanner(status) {
   if (!status) return null
   const counts = status.counts || {}
   if (status.running) {
     return {
       kind: 'running',
-      waiting: Boolean(status.waiting_for_downloads),
+      wait: waitKey(status),
       left: Number(counts.waiting) || 0,
-      total: foundCount(counts),
+      total: foundCount(counts) - (Number(counts.missing) || 0),
       current: status.current ? fileName(status.current) : '',
     }
   }

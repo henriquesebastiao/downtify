@@ -3849,6 +3849,8 @@ export default {
     idle: 'Parado',
     current: 'Agora: {file}',
     waitingForDownloads: 'Esperando seus downloads terminarem',
+    queuePaused: 'Aguardando: sua fila de downloads está pausada',
+    openQueue: 'Abrir a fila',
     analysing: 'Verificando músicas sem fonte conhecida: {done} de {total}',
     confirmTitle: 'Começar a melhorar?',
     confirmBody:
