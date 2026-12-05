@@ -55,7 +55,7 @@ Editar qualquer campo limpa o último resultado, já que ele não descreve mais 
 
 ### Como uma faixa é associada
 
-O Downtify pesquisa no slskd com o título e o artista da faixa e classifica os resultados pela proximidade do nome do arquivo e da duração com a faixa. Entre correspondências igualmente boas, prefere MP3 e depois FLAC, e ignora arquivos que informam bitrate abaixo de 256 kbps. Tenta até cinco candidatos, um após o outro. Quando uma transferência termina, o Downtify confere as tags e a duração do arquivo com a faixa antes de mantê-lo.
+O Downtify pesquisa no slskd com o título e o artista da faixa e classifica os resultados pela proximidade do nome do arquivo e da duração com a faixa. Entre correspondências igualmente boas, prefere MP3 e depois FLAC, e ignora arquivos que informam bitrate abaixo de 256 kbps. Tenta até cinco candidatos, um após o outro. Quando uma transferência termina, o Downtify confere as tags e a duração do arquivo com a faixa antes de mantê-lo. Um arquivo cujo nome ou pasta indica outra versão da música — um mix, edit, dub, VIP, mashup, demo, session ou versão acústica como `(Josh Harris Mix)` ou `(Radio Edit)` — é ignorado, a menos que o próprio título, álbum ou artista da faixa tenha essa palavra; `(Original Mix)`, `(Album Version)`, remasterizações e pastas de edição como `Hot Fuss (Deluxe Version)` são mantidos.
 
 Se nada aceitável aparecer, a transferência não terminar dentro do **Tempo limite total**, ou ficar na fila do par remoto sem progresso por mais que o **Tempo limite na fila**, o Downtify passa para a próxima fonte de áudio.
 

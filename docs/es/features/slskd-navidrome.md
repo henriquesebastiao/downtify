@@ -55,7 +55,7 @@ Editar cualquier campo borra el último resultado, ya que ya no describe lo que 
 
 ### Cómo se asocia una canción
 
-Downtify busca en slskd con el título y el artista de la canción y ordena los resultados según lo bien que el nombre de archivo y la duración coinciden con la canción. Entre coincidencias igual de buenas prefiere MP3 y luego FLAC, y omite archivos que informan de un bitrate inferior a 256 kbps. Prueba hasta cinco candidatos, uno tras otro. Cuando termina una transferencia, Downtify comprueba las etiquetas y la duración del archivo con la canción antes de conservarlo.
+Downtify busca en slskd con el título y el artista de la canción y ordena los resultados según lo bien que el nombre de archivo y la duración coinciden con la canción. Entre coincidencias igual de buenas prefiere MP3 y luego FLAC, y omite archivos que informan de un bitrate inferior a 256 kbps. Prueba hasta cinco candidatos, uno tras otro. Cuando termina una transferencia, Downtify comprueba las etiquetas y la duración del archivo con la canción antes de conservarlo. Un archivo cuyo nombre o carpeta nombra otra versión de la canción —un mix, edit, dub, VIP, mashup, demo, session o versión acústica como `(Josh Harris Mix)` o `(Radio Edit)`— se omite, salvo que el propio título, álbum o artista de la canción tenga esa palabra; `(Original Mix)`, `(Album Version)`, las remasterizaciones y las carpetas de ediciones como `Hot Fuss (Deluxe Version)` se conservan.
 
 Si no aparece nada aceptable, la transferencia no termina dentro del **Tiempo de espera total**, o se queda en cola en el par remoto sin avanzar más que el **Tiempo de espera en cola**, Downtify pasa a la siguiente fuente de audio.
 

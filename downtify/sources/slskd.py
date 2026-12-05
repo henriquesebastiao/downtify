@@ -18,10 +18,12 @@ from loguru import logger
 
 from downtify.library.metadata import read_audio_metadata
 from downtify.tagging.track_tag_match import (
+    MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
     duration_tolerances_from_settings,
     media_duration_matches_mix_variant,
     media_duration_matches_song,
+    other_version_word,
     remote_text_unacceptable,
     snapshot_spotify_metadata,
     song_duration_seconds,
@@ -1083,6 +1085,14 @@ def _contains_keyword(
     skip = (
         MIX_VARIANT_REMOTE_SKIP_KEYWORDS if allow_mix_variants else frozenset()
     )
+    # Another version by name ("(Josh Harris Mix)", "(Radio Edit)"): the
+    # last-resort pass still lets its own mix labels through.
+    if other_version_word(
+        song,
+        filename,
+        also_same=MIX_VARIANT_PHRASES if allow_mix_variants else (),
+    ):
+        return True
     return any(
         remote_text_unacceptable(
             title,

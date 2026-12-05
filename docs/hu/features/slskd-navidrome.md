@@ -55,7 +55,7 @@ Bármely mező szerkesztése törli az utolsó eredményt, mert az már nem azt 
 
 ### Hogyan egyezik meg egy szám
 
-A Downtify a szám címével és előadójával keres a slskd-ben, és a találatokat aszerint rangsorolja, mennyire illeszkedik a fájlnév és a hossz a számhoz. Egyformán jó találatok között az MP3-at, majd a FLAC-et részesíti előnyben, és kihagyja azokat a fájlokat, amelyek 256 kbps alatti bitrátát jeleznek. Legfeljebb öt jelöltet próbál ki egymás után. Amikor egy átvitel befejeződik, a Downtify a megtartás előtt ellenőrzi a fájl címkéit és hosszát a számhoz képest.
+A Downtify a szám címével és előadójával keres a slskd-ben, és a találatokat aszerint rangsorolja, mennyire illeszkedik a fájlnév és a hossz a számhoz. Egyformán jó találatok között az MP3-at, majd a FLAC-et részesíti előnyben, és kihagyja azokat a fájlokat, amelyek 256 kbps alatti bitrátát jeleznek. Legfeljebb öt jelöltet próbál ki egymás után. Amikor egy átvitel befejeződik, a Downtify a megtartás előtt ellenőrzi a fájl címkéit és hosszát a számhoz képest. Az a fájl, amelynek a neve vagy mappája a dal egy másik változatát nevezi meg — mixet, editet, dubot, VIP-et, mashupot, demót, sessiont vagy akusztikus változatot, például `(Josh Harris Mix)` vagy `(Radio Edit)` —, kimarad, hacsak a szám saját címében, albumában vagy előadójában nincs benne ez a szó; az `(Original Mix)`, az `(Album Version)`, a remasterek és az olyan kiadásmappák, mint a `Hot Fuss (Deluxe Version)`, megmaradnak.
 
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a **Teljes időkorlát** alatt, vagy a távoli félnél sorban állva haladás nélkül tovább áll, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
