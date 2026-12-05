@@ -32,7 +32,9 @@ def _make(path: Path, source: str, *output: str) -> Path:
 
 
 def _noise(rate: int = 44100) -> str:
-    return f'anoisesrc=color=white:sample_rate={rate}:amplitude=0.5'
+    # A fixed seed: random noise made the 18.8 kHz cutoff land on either
+    # side of a 500 Hz band now and then, and the windows disagreed.
+    return f'anoisesrc=color=white:sample_rate={rate}:amplitude=0.5:seed=1'
 
 
 def _brick_wall(hz: int) -> str:

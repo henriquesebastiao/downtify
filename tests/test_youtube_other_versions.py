@@ -3,7 +3,8 @@
 A Soulseek copy whose file name (or its folder) adds a version word the
 song's own tags don't have - "(Josh Harris Mix)", "(Radio Edit)", "Live"
 - is left out before picking, so the next-best clean copy can still win.
-Normal downloads and the Low-bitrate report keep their own filter.
+Since normal downloads learned the same rule (``other_version_word`` in
+slskd's ranking), the Low-bitrate report leaves such a file out too.
 """
 
 from __future__ import annotations
@@ -12,7 +13,10 @@ import asyncio
 
 import pytest
 
-from downtify.tagging.track_tag_match import remote_adds_unwanted_variant
+from downtify.tagging.track_tag_match import (
+    other_version_word,
+    remote_adds_unwanted_variant,
+)
 from downtify.upgrade import low_bitrate as lb
 from downtify.upgrade import youtube_upgrade as yu
 from tests.test_youtube_upgrade import (
@@ -140,18 +144,20 @@ def test_only_other_versions_is_no_match(tmp_path, monkeypatch):
         )
     )
 
+    # slskd's ranking already drops the mix, so nothing matched at all.
     assert (outcome.status, outcome.reason) == ('failed', 'no_match')
-    assert outcome.detail == 'only other versions (mix)'
     assert fetch.calls == []
 
 
-def test_the_low_bitrate_report_and_normal_downloads_are_unchanged(tmp_path):
+def test_the_low_bitrate_report_leaves_other_versions_out_too(tmp_path):
     found = lb.search_candidates(
         SONG,
         _settings(tmp_path),
         128,
         client=FakeClient([_peer_file(HALO_MIX)]),
     )
-    assert [row['filename'] for row in found] == [HALO_MIX]
-    # The shared filter normal downloads use still lets a plain "mix" by.
+    assert found == []
+    # The older keyword filter still lets a plain "mix" by: the version
+    # words are what catch it now.
     assert not remote_adds_unwanted_variant('Somebody Told Me', JOSH)
+    assert other_version_word(TOLD, JOSH) == 'mix'
