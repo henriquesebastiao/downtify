@@ -124,6 +124,10 @@ def test_plain_json_is_read_too():
         b'not json',
         b'{"format": "other"}',
         json.dumps({**_data(), 'version': backup.VERSION + 1}).encode(),
+        json.dumps({**_data(), 'version': True}).encode(),
+        json.dumps({**_data(), 'version': False}).encode(),
+        json.dumps({**_data(), 'version': 0}).encode(),
+        json.dumps({**_data(), 'version': -1}).encode(),
         json.dumps({**_data(), 'songs': None}).encode(),
     ],
 )
@@ -179,6 +183,24 @@ def test_songs_whose_file_is_gone_are_downloaded_again():
             'url': 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',
         }
     ]
+
+
+def test_missing_songs_handles_string_artists_and_invalid_durations():
+    songs = backup.missing_songs(
+        [
+            {'title': 'Song A', 'artists': 'Daft Punk', 'duration': '3:45'},
+            {'title': 'Song B', 'artist': 'M83', 'duration': 'nan'},
+            {
+                'title': 'Song C',
+                'artists': [],
+                'artist': 'Air',
+                'duration': -5,
+            },
+        ],
+        lambda _f: False,
+    )
+    assert [s['artists'] for s in songs] == [['Daft Punk'], ['M83'], ['Air']]
+    assert [s['duration'] for s in songs] == [0, 0, 0]
 
 
 # ── The routes ──────────────────────────────────────────────────────

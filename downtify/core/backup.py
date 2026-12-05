@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import os
 import re
 from collections.abc import Callable, Iterable
@@ -157,7 +158,13 @@ def parse(raw: bytes) -> dict[str, Any]:
     if not isinstance(data, dict) or data.get('format') != FORMAT:
         raise BackupError('Not a Downtify backup file')
     version = data.get('version')
-    if not isinstance(version, int) or version > VERSION:
+    if (
+        isinstance(version, bool)
+        or not isinstance(version, int)
+        or version < 1
+    ):
+        raise BackupError('Not a Downtify backup file')
+    if version > VERSION:
         raise BackupError(
             'This backup was made by a newer Downtify; update first'
         )
@@ -352,13 +359,26 @@ def missing_songs(
         stored = str(record.get('file') or '')
         if stored and on_disk(stored):
             continue
-        artists = [
-            str(a).strip() for a in record.get('artists') or [] if str(a)
-        ] or [
-            a.strip()
-            for a in str(record.get('artist') or '').split(',')
-            if a.strip()
-        ]
+        raw_artists = record.get('artists')
+        if isinstance(raw_artists, (list, tuple)):
+            artists = [str(a).strip() for a in raw_artists if str(a).strip()]
+        elif isinstance(raw_artists, str) and raw_artists.strip():
+            artists = [a.strip() for a in raw_artists.split(',') if a.strip()]
+        else:
+            artists = []
+        if not artists:
+            artists = [
+                a.strip()
+                for a in str(record.get('artist') or '').split(',')
+                if a.strip()
+            ]
+        try:
+            dur_val = float(record.get('duration') or 0)
+            duration_sec = (
+                int(dur_val) if math.isfinite(dur_val) and dur_val >= 0 else 0
+            )
+        except (TypeError, ValueError, OverflowError):
+            duration_sec = 0
         song: dict[str, Any] = {
             'name': title,
             'artists': artists,
@@ -366,7 +386,7 @@ def missing_songs(
             'album_name': str(record.get('album') or ''),
             'year': str(record.get('year') or ''),
             'release_date': str(record.get('release_date') or ''),
-            'duration': int(float(record.get('duration') or 0)),
+            'duration': duration_sec,
         }
         if record.get('isrc'):
             song['isrc'] = str(record['isrc'])
