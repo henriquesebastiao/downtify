@@ -742,12 +742,6 @@ def build_app() -> FastAPI:
                     app_state.state.upgrade_runner.resume_after_restart()
             except Exception:
                 logger.exception('Library upgrade: could not resume')
-        # Likewise a YouTube upgrade run the restart cut off.
-        try:
-            with timings.step('YouTube upgrade resume'):
-                youtube_upgrade.resume_after_restart()
-        except Exception:
-            logger.exception('YouTube upgrade: could not resume')
         # The download queue (and its pause switch) outlives a restart
         # or an update: unfinished jobs are queued again.
         try:
@@ -755,6 +749,13 @@ def build_app() -> FastAPI:
                 await download_service.restore_download_queue()
         except Exception:
             logger.exception('Download queue: could not restore')
+        # Likewise a YouTube upgrade run the restart cut off: after the
+        # queue, so it sees the restored downloads (and pause) and waits.
+        try:
+            with timings.step('YouTube upgrade resume'):
+                youtube_upgrade.resume_after_restart()
+        except Exception:
+            logger.exception('YouTube upgrade: could not resume')
         timings.log_ready()
 
         yield

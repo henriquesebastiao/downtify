@@ -108,6 +108,7 @@ def setup(monkeypatch, store):
         announce=lambda: announced.append(1),
         spawn=lambda coro, name: asyncio.get_running_loop().create_task(coro),
         downloads_busy=lambda: False,
+        downloads_paused=lambda: False,
         pause=0,
     )
     monkeypatch.setattr(yu, '_runner', runner)
@@ -242,15 +243,88 @@ def test_stop_ends_the_pause_between_songs_at_once(setup):
 
 
 def test_queued_or_downloading_jobs_count_as_busy(monkeypatch):
+    from downtify.web.routes import low_bitrate as lb_routes  # noqa: PLC0415
+
     jobs = {'1': {'status': 'done'}, '2': {'status': 'failed'}}
     monkeypatch.setattr(
         app_state, 'state', SimpleNamespace(download_jobs=jobs)
     )
+    monkeypatch.setattr(lb_routes, '_replacements', {})
     assert yu._default_downloads_busy() is False
     jobs['3'] = {'status': 'queued'}
     assert yu._default_downloads_busy() is True
     jobs['3'] = {'status': 'downloading'}
     assert yu._default_downloads_busy() is True
+
+
+@pytest.mark.parametrize('state', ['queued', 'downloading', 'replacing'])
+def test_a_low_bitrate_replacement_counts_as_busy(monkeypatch, state):
+    from downtify.web.routes import low_bitrate as lb_routes  # noqa: PLC0415
+
+    # Its queue job may already read done while the copy is placed.
+    monkeypatch.setattr(
+        app_state,
+        'state',
+        SimpleNamespace(download_jobs={'j': {'status': 'done'}}),
+    )
+    monkeypatch.setattr(
+        lb_routes, '_replacements', {'a.mp3': {'state': state}}
+    )
+    assert yu._default_downloads_busy() is True
+    lb_routes._replacements['a.mp3']['state'] = 'done'
+    assert yu._default_downloads_busy() is False
+
+
+def test_the_default_pause_check_reads_the_queue_switch(monkeypatch):
+    from downtify.downloads.queue import queue_pause  # noqa: PLC0415
+
+    monkeypatch.setattr(queue_pause, '_paused', True)
+    assert yu._default_downloads_paused() is True
+    monkeypatch.setattr(queue_pause, '_paused', False)
+    assert yu._default_downloads_paused() is False
+
+
+def test_a_paused_empty_queue_holds_the_upgrade_and_says_so(setup):
+    paused = [True]
+    seen = []
+    setup.runner._downloads_paused_now = lambda: paused[0]
+    setup.runner._poll = 0.01
+
+    async def go():
+        setup.runner.start(ADMIN)
+        for _ in range(200):
+            await asyncio.sleep(0.01)
+            if setup.runner.downloads_paused:
+                break
+        status = await routes.youtube_upgrade_status()
+        seen.append((
+            status['waiting_for_downloads'],
+            status['downloads_paused'],
+        ))
+        await asyncio.sleep(0.05)
+        assert setup.upgrade.files == []  # nothing queued, still quiet
+        paused[0] = False
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert seen == [(True, True)]
+    assert setup.upgrade.files == ['a.mp3', 'b.mp3', 'c.mp3']
+    status = setup.runner.status()
+    assert (status['waiting_for_downloads'], status['downloads_paused']) == (
+        False,
+        False,
+    )
+
+
+def test_resume_after_restart_comes_after_the_queue_restore():
+    import inspect  # noqa: PLC0415
+
+    from downtify.web import app as web_app  # noqa: PLC0415
+
+    source = inspect.getsource(web_app.build_app)
+    assert source.index("'download queue restore'") < source.index(
+        "'YouTube upgrade resume'"
+    )
 
 
 def test_slskd_going_away_stops_the_run_and_leaves_the_file_waiting(setup):

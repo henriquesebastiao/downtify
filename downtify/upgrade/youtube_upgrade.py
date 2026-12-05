@@ -526,14 +526,30 @@ def _default_announce() -> None:
 
 def _default_downloads_busy() -> bool:
     """Whether Downtify's download queue has songs downloading or
-    waiting their turn (``queued``: a paused queue's too)."""
+    waiting their turn (``queued``), or a Low-bitrate report replacement
+    is still going (it holds slskd until it is placed)."""
 
     from downtify.services import state as app_state  # noqa: PLC0415
+    from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
 
-    return any(
+    if any(
         job.get('status') in {'queued', 'downloading'}
         for job in list(app_state.state.download_jobs.values())
+    ):
+        return True
+    return any(
+        item.get('state') in routes._ACTIVE
+        for item in list(routes._replacements.values())
     )
+
+
+def _default_downloads_paused() -> bool:
+    """Whether the download queue is paused (by hand, by the slskd
+    outage guard, or restored paused after a restart)."""
+
+    from downtify.downloads.queue import queue_pause  # noqa: PLC0415
+
+    return queue_pause.paused
 
 
 def _default_spawn(coro: Any, name: str) -> asyncio.Task[Any]:
@@ -559,9 +575,11 @@ class Runner:
 
     It goes easy on slskd: one file at a time, *pause* seconds between
     two, and never while Downtify's own downloads run or wait their turn
-    (*downloads_busy*, looked at every *poll* seconds;
-    :attr:`waiting_for_downloads` says so meanwhile). :meth:`stop` ends
-    either wait at once.
+    (*downloads_busy*) or the download queue is paused, even with
+    nothing in it (*downloads_paused*: pausing means quiet). Both are
+    looked at every *poll* seconds; :attr:`waiting_for_downloads` (and
+    :attr:`downloads_paused`) say so meanwhile. :meth:`stop` ends either
+    wait at once.
 
     The store's ``running`` flag is kept up to date, so a restart in the
     middle of a run picks it back up (:func:`resume_after_restart`)."""
@@ -582,6 +600,7 @@ class Runner:
         announce: Callable[[], None] = _default_announce,
         spawn: Callable[[Any, str], asyncio.Task[Any]] = _default_spawn,
         downloads_busy: Callable[[], bool] = _default_downloads_busy,
+        downloads_paused: Callable[[], bool] = _default_downloads_paused,
         pause: float = PAUSE_SECONDS,
         poll: float = DOWNLOADS_POLL_SECONDS,
     ) -> None:
@@ -596,6 +615,7 @@ class Runner:
         self._announce = announce
         self._spawn = spawn
         self._downloads_busy = downloads_busy
+        self._downloads_paused_now = downloads_paused
         self._pause = pause
         self._poll = poll
         self.task: Optional[asyncio.Task[Any]] = None
@@ -604,6 +624,7 @@ class Runner:
         self.analysing = {'done': 0, 'total': 0}
         self.analysis_off = False
         self.waiting_for_downloads = False
+        self.downloads_paused = False
         self._stopping = False
         self._wake: Optional[asyncio.Event] = None
 
@@ -651,6 +672,7 @@ class Runner:
         store.set_state(running=0)
         self.current = None
         self.waiting_for_downloads = False
+        self.downloads_paused = False
 
     async def _rest(self, seconds: float) -> None:
         """Sleep *seconds*, or less when :meth:`stop` is called."""
@@ -661,26 +683,32 @@ class Runner:
             await asyncio.wait_for(self._wake.wait(), seconds)
 
     async def _downloads_done(self) -> None:
-        """Wait while Downtify's own downloads run or wait (or until
-        :meth:`stop`)."""
+        """Wait while Downtify's own downloads run or wait, or the
+        download queue is paused (or until :meth:`stop`)."""
 
         while not self._stopping:
             try:
-                busy = self._downloads_busy()
+                paused = bool(self._downloads_paused_now())
+                busy = paused or bool(self._downloads_busy())
             except Exception:
                 logger.opt(exception=True).debug(
                     'YouTube upgrade: download queue not readable'
                 )
-                busy = False
+                paused = busy = False
             if not busy:
                 break
-            if not self.waiting_for_downloads:
+            if not self.waiting_for_downloads or (
+                paused != self.downloads_paused
+            ):
                 logger.info(
-                    'YouTube upgrade: waiting for the downloads to finish'
+                    'YouTube upgrade: waiting, the download queue is {}',
+                    'paused' if paused else 'busy',
                 )
             self.waiting_for_downloads = True
+            self.downloads_paused = paused
             await self._rest(self._poll)
         self.waiting_for_downloads = False
+        self.downloads_paused = False
 
     def _find(
         self, store: YoutubeUpgradeStore
@@ -803,6 +831,7 @@ class Runner:
             'analysing': dict(self.analysing),
             'analysis_off': self.analysis_off,
             'waiting_for_downloads': self.waiting_for_downloads,
+            'downloads_paused': self.downloads_paused,
             'last_stop': self.last_stop,
         }
 
