@@ -479,11 +479,19 @@ class Coordinator:
         return ended
 
     def _start_waiting(self, tasks: list[Task], level: str) -> None:
+        #: Runs whose start was not ready: they keep their place in line
+        #: and the runs behind them get their turn.
+        skipped: set[str] = set()
         while True:
             with self._lock:
-                if not self._waiting or not self._free_slot(tasks, level):
+                run = next(
+                    (r for r in self._waiting if r['run_id'] not in skipped),
+                    None,
+                )
+                if run is None or not self._free_slot(tasks, level):
                     return
-                run = self._waiting.pop(0)
+                index = self._waiting.index(run)
+                self._waiting.remove(run)
                 start = self._starts.pop(run['run_id'], None)
                 self._mark_started(run, tasks)
                 self._save()
@@ -498,10 +506,10 @@ class Coordinator:
                     self._live.pop(run['run_id'], None)
                     run['state'] = 'waiting'
                     run['started_at'] = None
-                    self._waiting.insert(0, run)
+                    self._waiting.insert(index, run)
                     self._starts[run['run_id']] = start
                     self._save()
-                return
+                skipped.add(run['run_id'])
             except Exception as exc:
                 logger.opt(exception=True).debug('maintenance: start failed')
                 with self._lock:

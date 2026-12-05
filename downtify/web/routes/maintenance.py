@@ -244,6 +244,8 @@ async def maintenance_start(kind: str) -> Any:
     if kind.startswith('doctor_'):
         if doctor_routes._busy():
             raise HTTPException(409, detail={'code': 'doctor_busy'})
+    if kind.startswith('doctor_'):
+        start = doctor_routes.when_free(start)
     return await gate.run(kind, start, on_loop=on_loop)
 
 

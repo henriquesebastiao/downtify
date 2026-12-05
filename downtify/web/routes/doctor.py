@@ -249,6 +249,19 @@ def _start(kind: str, work: Callable[[dict[str, Any]], Any]) -> dict[str, Any]:
     return _public_job()
 
 
+def when_free(start: Callable[[], dict[str, Any]]) -> Callable[[], Any]:
+    """*start*, but a Doctor that got busy meanwhile (another queued Doctor
+    job, or an slskd one that started at once) means "not ready yet": the
+    run stays in line instead of failing with ``doctor_busy``."""
+
+    def go() -> dict[str, Any]:
+        if _busy():
+            raise NotReady
+        return start()
+
+    return go
+
+
 async def _heavy(
     kind: str,
     start: Callable[[], dict[str, Any]],
@@ -261,15 +274,7 @@ async def _heavy(
     if _busy():
         raise HTTPException(409, detail={'code': 'doctor_busy'})
 
-    def when_free() -> dict[str, Any]:
-        # The Doctor can be taken (by another queued Doctor job, or an
-        # slskd one that started at once) between the request and this
-        # run's turn: wait for it, don't fail.
-        if _busy():
-            raise NotReady
-        return start()
-
-    return await maintenance_gate.run(kind, when_free, options=options)
+    return await maintenance_gate.run(kind, when_free(start), options=options)
 
 
 def _state_settings() -> dict[str, Any]:

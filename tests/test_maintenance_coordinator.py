@@ -2,6 +2,7 @@ from downtify.integrations.notifications import Task
 from downtify.maintenance.coordinator import (
     HEAVY_KINDS,
     Coordinator,
+    NotReady,
 )
 from downtify.maintenance.memory import MemoryReading
 
@@ -179,3 +180,24 @@ def test_outside_task_is_not_absorbed_by_pending_runs():
     rig.now += 100
     rig.coord.tick()  # normal: two slots, one outside + one new run
     assert len(starts) == 1
+
+
+def test_not_ready_run_keeps_its_place_and_does_not_block_the_line():
+    rig = Rig(used=0.5)  # one slot
+    rig.tasks = [doctor_task()]  # holds it: both requests wait
+    tries = []
+    started = []
+
+    def not_ready():
+        tries.append(1)
+        raise NotReady
+
+    rig.coord.request('doctor_broken', not_ready)
+    rig.coord.request('upgrade_scan', lambda: started.append('upgrade'))
+    rig.tasks = []
+    rig.coord.tick()
+    assert tries == [1]
+    assert started == ['upgrade']
+    view = rig.coord.view()
+    assert [r['kind'] for r in view['waiting']] == ['doctor_broken']
+    assert view['history'] == []

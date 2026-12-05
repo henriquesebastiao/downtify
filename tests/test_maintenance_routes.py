@@ -473,3 +473,32 @@ def test_song_count_is_cached_not_read_by_the_page(client, rig, monkeypatch):
     assert calls == [1]
     maintenance_routes.refresh_song_count(now=100.0 + 601)
     assert calls == [1, 1]
+
+
+def test_page_queued_doctor_run_waits_while_the_doctor_is_busy(
+    client, rig, monkeypatch
+):
+    app_state.state.upgrade_runner = FakeRunner('scanning')  # holds the slot
+    started = []
+    monkeypatch.setattr(
+        doctor_routes,
+        '_start',
+        lambda kind, work: started.append(kind) or {'kind': kind},
+    )
+    out = client.post('/api/maintenance/start/doctor_health')
+    assert out.status_code == 202
+    # The slot frees, but an slskd check took the Doctor meanwhile.
+    app_state.state.upgrade_runner = FakeRunner()
+    doctor_routes._job.update({
+        'id': 's1',
+        'kind': 'slskd',
+        'state': 'running',
+    })
+    rig.coord.tick()
+    view = rig.coord.view()
+    assert [r['kind'] for r in view['waiting']] == ['doctor_health']
+    assert view['history'] == []
+    assert started == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == ['health']
