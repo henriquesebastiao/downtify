@@ -3893,7 +3893,8 @@ export default {
       'Ce serveur ne peut pas vérifier le son des fichiers (ffmpeg manque) : seuls les morceaux dont Downtify sait qu’ils viennent de YouTube sont améliorés.',
     start: 'Démarrer',
     stop: 'Arrêter',
-    stopping: 'S’arrête après le morceau en cours.',
+    stopping:
+      'Arrêt en cours. Un morceau encore en téléchargement attend la prochaine exécution.',
     nightly: 'Continuer chaque nuit',
     nightlyHint:
       'Chaque nuit à 3:00, traite jusqu’à 200 des morceaux restants.',

@@ -36,7 +36,7 @@ Downtify는 slskd에 무리를 주지 않습니다. 한 번에 한 곡씩, 곡 �
 ## 실행하기
 
 - **시작**은 백그라운드에서 실행을 시작합니다. 페이지를 떠나도 실행은 계속되며, 재시작 후에도 알아서 다시 이어집니다.
-- **중지**는 작업 중인 곡을 마친 뒤 멈춥니다.
+- **중지**는 바로 멈춥니다. 아직 다운로드 중인 곡은 취소되고 다음 실행을 기다립니다(이미 다운로드한 사본은 그대로 넣습니다).
 - **매일 밤 계속하기**는 매일 밤 3:00(서버 시간)에 남은 곡 중 최대 200곡을 처리합니다. 기본값은 꺼짐입니다.
 
 실행 중에는 페이지에 지금 처리 중인 곡(또는 **다운로드가 끝나기를 기다리는 중**)과, 처음에는 출처를 모르는 곡을 몇 곡 검사했는지가 표시됩니다. 카운터는 **찾음** 곡 수와, 그중 **대기 중**, **업그레이드됨**, **YouTube 사본으로 둔 곡** 곡 수를 보여 줍니다.
@@ -75,6 +75,6 @@ slskd가 응답하지 않거나 Soulseek 네트워크에서 끊기면 실행이 
 | `GET`  | `/api/library/youtube-upgrade`         | 카운터, 이유, 실행 여부, 야간 스위치                      |
 | `GET`  | `/api/library/youtube-upgrade/files`   | 한 상태에 있는 곡(`?status=failed`, `upgraded`, …)        |
 | `POST` | `/api/library/youtube-upgrade/start`   | 실행 시작(slskd나 음악 휴지통이 꺼져 있으면 `409`)        |
-| `POST` | `/api/library/youtube-upgrade/stop`    | 작업 중인 곡을 마친 뒤 중지                               |
+| `POST` | `/api/library/youtube-upgrade/stop`    | 바로 중지 (다운로드 중인 곡은 대기)                       |
 | `POST` | `/api/library/youtube-upgrade/retry`   | 실패한 곡 다시 시도(일부 이유만이면 `{"reasons": [...]}`) |
 | `PUT`  | `/api/library/youtube-upgrade/nightly` | **매일 밤 계속하기** 켜기/끄기(`{"on": true}`)            |

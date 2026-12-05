@@ -36,7 +36,7 @@ Downtify schont slskd: ein Song nach dem anderen, eine halbe Minute zwischen zwe
 ## Ausführen
 
 - **Starten** beginnt einen Lauf im Hintergrund. Du kannst die Seite verlassen; der Lauf geht weiter und setzt nach einem Neustart von selbst wieder ein.
-- **Stoppen** hält nach dem aktuellen Song an.
+- **Stoppen** hält sofort an: ein Song, der noch lädt, wird abgebrochen und wartet auf den nächsten Lauf (eine schon geladene Kopie wird noch eingesetzt).
 - **Jede Nacht weitermachen** bearbeitet jede Nacht um 3:00 (Serverzeit) bis zu 200 der übrigen Songs. Es ist standardmäßig aus.
 
 Während ein Lauf geht, zeigt die Seite den aktuellen Song (oder **Wartet, bis deine Downloads fertig sind**) und beim ersten Mal, wie viele Songs ohne bekannte Quelle schon geprüft wurden. Die Zähler zeigen, wie viele Songs **Gefunden** wurden und wie viele **Wartend**, **Verbessert** und **Als YouTube-Kopie belassen** sind.
@@ -75,6 +75,6 @@ Antwortet slskd nicht mehr oder verliert es das Soulseek-Netzwerk, hält der Lau
 | `GET`   | `/api/library/youtube-upgrade`         | Zähler, Gründe, ob ein Lauf geht, der nächtliche Schalter                       |
 | `GET`   | `/api/library/youtube-upgrade/files`   | Die Songs in einem Zustand (`?status=failed`, `upgraded`, …)                    |
 | `POST`  | `/api/library/youtube-upgrade/start`   | Einen Lauf starten (`409`, wenn slskd oder der Musik-Papierkorb aus ist)        |
-| `POST`  | `/api/library/youtube-upgrade/stop`    | Nach dem aktuellen Song anhalten                                                |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | Sofort anhalten (ein ladender Song wartet)                                      |
 | `POST`  | `/api/library/youtube-upgrade/retry`   | Gescheiterte Songs erneut versuchen (`{"reasons": [...]}` für bestimmte Gründe) |
 | `PUT`   | `/api/library/youtube-upgrade/nightly` | **Jede Nacht weitermachen** ein- oder ausschalten (`{"on": true}`)              |

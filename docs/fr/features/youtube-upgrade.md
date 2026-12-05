@@ -36,7 +36,7 @@ Downtify ménage slskd : un morceau à la fois, une demi-minute entre deux morce
 ## Le lancer
 
 - **Démarrer** lance un passage en arrière-plan. Vous pouvez quitter la page ; le passage continue et reprend tout seul après un redémarrage.
-- **Arrêter** s’arrête après le morceau en cours.
+- **Arrêter** s’arrête tout de suite : un morceau encore en téléchargement est annulé et attend la prochaine exécution (une copie déjà téléchargée est quand même mise en place).
 - **Continuer chaque nuit** traite jusqu’à 200 des morceaux restants, chaque nuit à 3:00 (heure du serveur). C’est désactivé par défaut.
 
 Pendant un passage, la page montre le morceau en cours (ou **En attente de la fin de vos téléchargements**) et, la première fois, combien de morceaux sans source connue ont été vérifiés. Les compteurs montrent combien de morceaux ont été **Trouvés**, et combien sont **En attente**, **Améliorés** et **Laissés en copie YouTube**.
@@ -75,6 +75,6 @@ Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et
 | `GET`   | `/api/library/youtube-upgrade`         | Compteurs, raisons, passage en cours ou non, interrupteur de nuit            |
 | `GET`   | `/api/library/youtube-upgrade/files`   | Les morceaux dans un état (`?status=failed`, `upgraded`, …)                  |
 | `POST`  | `/api/library/youtube-upgrade/start`   | Lancer un passage (`409` quand slskd ou la corbeille musicale est désactivé) |
-| `POST`  | `/api/library/youtube-upgrade/stop`    | S’arrêter après le morceau en cours                                          |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | S’arrêter tout de suite (un morceau en téléchargement attend)                |
 | `POST`  | `/api/library/youtube-upgrade/retry`   | Retenter les morceaux en échec (`{"reasons": [...]}` pour certaines raisons) |
 | `PUT`   | `/api/library/youtube-upgrade/nightly` | Activer ou désactiver **Continuer chaque nuit** (`{"on": true}`)             |

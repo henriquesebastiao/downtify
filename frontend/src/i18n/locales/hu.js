@@ -3852,7 +3852,7 @@ export default {
       'Ez a szerver nem tudja ellenőrizni a fájlok hangját (hiányzik az ffmpeg), ezért csak azok a dalok javulnak fel, amelyekről a Downtify tudja, hogy a YouTube-ról jöttek.',
     start: 'Indítás',
     stop: 'Leállítás',
-    stopping: 'Az aktuális dal után leáll.',
+    stopping: 'Leáll. A még töltődő dal a következő futásra vár.',
     nightly: 'Folytatás minden éjjel',
     nightlyHint:
       'Minden éjjel 3:00-kor a hátralévő dalok közül legfeljebb 200-at dolgoz fel.',

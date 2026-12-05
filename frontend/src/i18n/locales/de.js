@@ -3911,7 +3911,8 @@ export default {
       'Dieser Server kann den Klang von Dateien nicht prüfen (ffmpeg fehlt), daher werden nur Songs verbessert, von denen Downtify weiß, dass sie von YouTube kamen.',
     start: 'Starten',
     stop: 'Stoppen',
-    stopping: 'Hält nach dem aktuellen Song an.',
+    stopping:
+      'Wird angehalten. Ein Song, der noch lädt, wartet auf den nächsten Lauf.',
     nightly: 'Jede Nacht weitermachen',
     nightlyHint:
       'Jede Nacht um 3:00 werden bis zu 200 der übrigen Songs bearbeitet.',

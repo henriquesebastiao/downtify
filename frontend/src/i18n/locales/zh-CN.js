@@ -3563,7 +3563,7 @@ export default {
       '此服务器无法检查文件的声音（缺少 ffmpeg），因此只升级 Downtify 确知来自 YouTube 的歌曲。',
     start: '开始',
     stop: '停止',
-    stopping: '处理完当前歌曲后停止。',
+    stopping: '正在停止。仍在下载的歌曲会等到下次运行。',
     nightly: '每晚继续',
     nightlyHint: '每晚 3:00 处理剩余歌曲中的最多 200 首。',
     running: '正在处理…',

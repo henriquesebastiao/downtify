@@ -3765,7 +3765,7 @@ export default {
       'This server can’t check the sound of files (ffmpeg is missing), so only songs Downtify knows came from YouTube are upgraded.',
     start: 'Start',
     stop: 'Stop',
-    stopping: 'Stops after the song it’s working on.',
+    stopping: 'Stopping. A song still downloading waits for the next run.',
     nightly: 'Keep going each night',
     nightlyHint:
       'Every night at 3:00, works through up to 200 of the songs that are left.',

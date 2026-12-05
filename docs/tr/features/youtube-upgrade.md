@@ -36,7 +36,7 @@ Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yar
 ## Çalıştırmak
 
 - **Başlat** arka planda bir çalışma başlatır. Sayfadan ayrılabilirsin; çalışma sürer ve yeniden başlatmadan sonra kendiliğinden devam eder.
-- **Durdur** üzerinde çalıştığı şarkıdan sonra durur.
+- **Durdur** hemen durur: hâlâ inen şarkı iptal edilir ve bir sonraki çalışmayı bekler (zaten inmiş bir kopya yine de yerine konur).
 - **Her gece devam et** her gece 3:00’te (sunucu saati) kalan şarkılardan en fazla 200 tanesini işler. Varsayılan olarak kapalıdır.
 
 Bir çalışma sürerken sayfa üzerinde çalışılan şarkıyı (ya da **İndirmelerinin bitmesi bekleniyor** bilgisini) ve ilk seferde kaynağı bilinmeyen kaç şarkının kontrol edildiğini gösterir. Sayaçlar kaç şarkının **Bulunan** olduğunu ve kaçının **Bekleyen**, **İyileştirilen** ve **YouTube kopyası olarak kalanlar** olduğunu gösterir.
@@ -75,6 +75,6 @@ slskd yanıt vermezse ya da Soulseek ağından düşerse çalışma durur ve bun
 | `GET`  | `/api/library/youtube-upgrade`         | Sayaçlar, nedenler, bir çalışmanın sürüp sürmediği, gece anahtarı          |
 | `GET`  | `/api/library/youtube-upgrade/files`   | Bir durumdaki şarkılar (`?status=failed`, `upgraded`, …)                   |
 | `POST` | `/api/library/youtube-upgrade/start`   | Bir çalışma başlat (slskd veya müzik çöp kutusu kapalıysa `409`)           |
-| `POST` | `/api/library/youtube-upgrade/stop`    | Üzerinde çalışılan şarkıdan sonra dur                                      |
+| `POST` | `/api/library/youtube-upgrade/stop`    | Hemen dur (inen şarkı bekler)                                              |
 | `POST` | `/api/library/youtube-upgrade/retry`   | Başarısız şarkıları yeniden dene (bazı nedenler için `{"reasons": [...]}`) |
 | `PUT`  | `/api/library/youtube-upgrade/nightly` | **Her gece devam et**’i aç veya kapat (`{"on": true}`)                     |

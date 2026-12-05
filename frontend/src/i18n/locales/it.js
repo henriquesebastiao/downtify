@@ -3865,7 +3865,8 @@ export default {
       'Questo server non può controllare il suono dei file (manca ffmpeg), quindi vengono migliorati solo i brani che Downtify sa essere arrivati da YouTube.',
     start: 'Avvia',
     stop: 'Ferma',
-    stopping: 'Si ferma dopo il brano in corso.',
+    stopping:
+      'Arresto in corso. Un brano ancora in download aspetta la prossima esecuzione.',
     nightly: 'Continua ogni notte',
     nightlyHint:
       'Ogni notte alle 3:00 lavora su un massimo di 200 dei brani rimasti.',

@@ -3872,7 +3872,8 @@ export default {
       'Este servidor no puede revisar el sonido de los archivos (falta ffmpeg), así que solo se mejoran las canciones que Downtify sabe que vinieron de YouTube.',
     start: 'Iniciar',
     stop: 'Detener',
-    stopping: 'Se detiene después de la canción en curso.',
+    stopping:
+      'Deteniendo. Una canción que aún se descarga espera a la próxima ejecución.',
     nightly: 'Seguir cada noche',
     nightlyHint:
       'Cada noche a las 3:00, trabaja en hasta 200 de las canciones que quedan.',

@@ -79,8 +79,30 @@ _FAIL_CODES = {
     'transfer_failed': 'transfer_failed',
 }
 
+#: The ``stopped`` reason when Stop was pressed (not slskd's doing).
+STOP_ASKED = 'asked'
+
 Publish = Callable[[str, Path, Path, int], Awaitable[dict[str, Any]]]
 Resolve = Callable[[str], Optional[Path]]
+Stop = Callable[[], bool]
+
+
+class _StopAsked(Exception):
+    """Raised from slskd's wait loop when Stop is pressed."""
+
+
+def _cancel_check(stop: Optional[Stop]) -> Optional[Callable[[], None]]:
+    """For slskd's *cancel_check*: raises :class:`_StopAsked` once
+    *stop* says yes, ending a search or a transfer wait promptly."""
+
+    if stop is None:
+        return None
+
+    def check() -> None:
+        if stop():
+            raise _StopAsked
+
+    return check
 
 
 def _source_of(file: str, providers: dict[str, str]) -> str:
@@ -468,13 +490,16 @@ async def upgrade_one(
     analyse: Callable[..., true_quality.Verdict] = true_quality.analyse,
     client: Any = None,
     resolve: Optional[Resolve] = None,
+    stop: Optional[Stop] = None,
 ) -> Outcome:
     """Try to replace one YouTube file (*row*: ``{file, real_kbps, ...}``;
     *entry*: its library row, whose tags are searched for) with a real
     slskd copy. Writes nothing to the store: the caller records the
     outcome (except ``stopped``). *publish* defaults to the low-bitrate
     report's :func:`publish_replacement`; *resolve* maps the library file
-    to its path."""
+    to its path. *stop* says yes once Stop was pressed: the search or the
+    transfer being waited on ends (cancelled in slskd) and the outcome is
+    ``stopped`` (:data:`STOP_ASKED`), the file left waiting."""
 
     file = str(row['file'])
     real_kbps = int(row.get('real_kbps') or YOUTUBE_REAL_KBPS)
@@ -497,9 +522,12 @@ async def upgrade_one(
             client=client,
             why=why,
             reject=lambda row: other_version(row, song),
+            cancel_check=_cancel_check(stop),
         )
     except UpgradeError as exc:
         return _from_error(exc)
+    except _StopAsked:
+        return Outcome('stopped', STOP_ASKED)
     if not picked:
         return Outcome(
             'failed', why.get('reason') or 'no_results', why.get('detail', '')
@@ -517,6 +545,8 @@ async def upgrade_one(
         )
     outcome = Outcome('failed', 'no_match')
     for number, candidate in enumerate(candidates, 1):
+        if stop is not None and stop():
+            return Outcome('stopped', STOP_ASKED)
         if number > 1:
             logger.info(
                 'YouTube upgrade: {} ({}), trying the next copy for {}',
@@ -535,6 +565,7 @@ async def upgrade_one(
             publish=publish,
             analyse=analyse,
             client=client,
+            stop=stop,
         )
         if outcome.reason not in NEXT_CANDIDATE_REASONS:
             break
@@ -554,6 +585,7 @@ async def _try_candidate(
     publish: Optional[Publish],
     analyse: Callable[..., true_quality.Verdict],
     client: Any,
+    stop: Optional[Stop] = None,
 ) -> Outcome:
     """Download one candidate, then judge, place and publish it."""
 
@@ -565,9 +597,13 @@ async def _try_candidate(
             candidate,
             client=client,
             skip=_not_the_transfer(old),
+            cancel_check=_cancel_check(stop),
         )
     except UpgradeError as exc:
         return _from_error(exc)
+    except _StopAsked:
+        # fetch_candidate cancelled the transfer in slskd.
+        return Outcome('stopped', STOP_ASKED)
     logger.info('YouTube upgrade: {} downloaded for {}', downloaded.name, file)
     return await _judge_and_place(
         file,
@@ -799,7 +835,8 @@ class Runner:
         return True
 
     def stop(self) -> None:
-        """Stop after the file being worked on (it is not cut off)."""
+        """Stop: a search or a slskd transfer being waited on ends (the
+        file stays waiting); a copy already downloaded is still placed."""
 
         self._stopping = True
         if self._wake is not None:
@@ -922,6 +959,8 @@ class Runner:
                 continue
             outcome = await self._one(store, row, entries, user_id)
             tried += 1
+            if outcome.status == 'stopped' and outcome.reason == STOP_ASKED:
+                break
             if outcome.status == 'stopped':
                 self.last_stop = {
                     'reason': outcome.reason,
@@ -954,6 +993,7 @@ class Runner:
                     settings=self._settings(),
                     user_id=user_id,
                     resolve=self._resolve,
+                    stop=lambda: self._stopping,
                 )
             except Exception as exc:
                 logger.opt(exception=True).warning(

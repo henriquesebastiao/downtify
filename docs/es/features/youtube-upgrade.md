@@ -36,7 +36,7 @@ Downtify trata a slskd con cuidado: una canción a la vez, medio minuto entre do
 ## Ejecutarlo
 
 - **Iniciar** empieza una ejecución en segundo plano. Puedes salir de la página; la ejecución sigue y se retoma sola tras un reinicio.
-- **Detener** se detiene después de la canción en curso.
+- **Detener** se detiene al momento: la canción que aún se descarga se cancela y espera a la próxima ejecución (una copia ya descargada se coloca igualmente).
 - **Seguir cada noche** trabaja en hasta 200 de las canciones que quedan, cada noche a las 3:00 (hora del servidor). Está desactivado por defecto.
 
 Mientras una ejecución avanza, la página muestra la canción en curso (o **Esperando a que terminen tus descargas**) y, la primera vez, cuántas canciones sin fuente conocida se han revisado. Los contadores muestran cuántas canciones se **Encontraron** y cuántas están **En espera**, **Mejoradas** y **Se quedan como copia de YouTube**.
@@ -75,6 +75,6 @@ Si slskd deja de responder o se desconecta de la red de Soulseek, la ejecución 
 | `GET`  | `/api/library/youtube-upgrade`         | Contadores, motivos, si hay una ejecución, el interruptor nocturno                |
 | `GET`  | `/api/library/youtube-upgrade/files`   | Las canciones en un estado (`?status=failed`, `upgraded`, …)                      |
 | `POST` | `/api/library/youtube-upgrade/start`   | Iniciar una ejecución (`409` si slskd o la papelera de música están desactivados) |
-| `POST` | `/api/library/youtube-upgrade/stop`    | Detenerse tras la canción en curso                                                |
+| `POST` | `/api/library/youtube-upgrade/stop`    | Detenerse ya (la canción en descarga espera)                                      |
 | `POST` | `/api/library/youtube-upgrade/retry`   | Reintentar canciones fallidas (`{"reasons": [...]}` para algunos motivos)         |
 | `PUT`  | `/api/library/youtube-upgrade/nightly` | Activar o desactivar **Seguir cada noche** (`{"on": true}`)                       |

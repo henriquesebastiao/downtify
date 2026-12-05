@@ -36,7 +36,7 @@ O Downtify pega leve com o slskd: uma música por vez, meio minuto entre duas m�
 ## Como executar
 
 - **Iniciar** começa uma execução em segundo plano. Você pode sair da página; a execução continua e volta sozinha depois de um reinício.
-- **Parar** para depois da música em andamento.
+- **Parar** para na hora: a música que ainda está baixando é cancelada e espera a próxima execução (uma cópia já baixada ainda é colocada no lugar).
 - **Continuar toda noite** trabalha em até 200 das músicas que faltam, toda noite às 3:00 (horário do servidor). Vem desligado.
 
 Enquanto uma execução acontece, a página mostra a música em andamento (ou **Esperando seus downloads terminarem**) e, na primeira vez, quantas músicas sem fonte conhecida já foram verificadas. Os contadores mostram quantas músicas foram **Encontradas** e quantas estão **Aguardando**, **Melhoradas** e **Mantidas como cópia do YouTube**.
@@ -75,6 +75,6 @@ Se o slskd parar de responder, ou cair da rede Soulseek, a execução para e avi
 | `GET`  | `/api/library/youtube-upgrade`         | Contadores, motivos, se há uma execução, o interruptor noturno                     |
 | `GET`  | `/api/library/youtube-upgrade/files`   | As músicas em um estado (`?status=failed`, `upgraded`, …)                          |
 | `POST` | `/api/library/youtube-upgrade/start`   | Iniciar uma execução (`409` quando o slskd ou a lixeira de músicas está desligado) |
-| `POST` | `/api/library/youtube-upgrade/stop`    | Parar depois da música em andamento                                                |
+| `POST` | `/api/library/youtube-upgrade/stop`    | Parar na hora (a música baixando espera)                                           |
 | `POST` | `/api/library/youtube-upgrade/retry`   | Tentar de novo músicas que falharam (`{"reasons": [...]}` para alguns motivos)     |
 | `PUT`  | `/api/library/youtube-upgrade/nightly` | Ligar ou desligar **Continuar toda noite** (`{"on": true}`)                        |

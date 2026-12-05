@@ -36,7 +36,7 @@ A Downtify kíméli az slskd-t: egyszerre egy dal, fél perc két dal között, 
 ## Futtatás
 
 - Az **Indítás** a háttérben elindít egy futást. Elhagyhatod az oldalt; a futás folytatódik, és újraindítás után magától újra elindul.
-- A **Leállítás** az aktuális dal után áll le.
+- A **Leállítás** azonnal leáll: a még töltődő dal letöltése megszakad, és a dal a következő futásra vár (a már letöltött példány azért a helyére kerül).
 - A **Folytatás minden éjjel** minden éjjel 3:00-kor (szerveridő szerint) a hátralévő dalok közül legfeljebb 200-at dolgoz fel. Alapból ki van kapcsolva.
 
 Futás közben az oldal mutatja az éppen feldolgozott dalt (vagy azt, hogy **Vár, amíg a letöltéseid befejeződnek**), és első alkalommal azt, hány ismert forrás nélküli dalt ellenőrzött már. A számlálók mutatják, hány dal lett **Megtalálva**, és hány **Várakozik**, lett **Feljavítva** vagy **YouTube-másolat maradt**.
@@ -75,6 +75,6 @@ A **Nemrég feljavítva** az utoljára lecserélt dalokat sorolja fel. Nyisd meg
 | `GET`   | `/api/library/youtube-upgrade`         | Számlálók, okok, fut-e futás, az éjszakai kapcsoló                    |
 | `GET`   | `/api/library/youtube-upgrade/files`   | Az egy állapotban lévő dalok (`?status=failed`, `upgraded`, …)        |
 | `POST`  | `/api/library/youtube-upgrade/start`   | Futás indítása (`409`, ha az slskd vagy a zenekuka ki van kapcsolva)  |
-| `POST`  | `/api/library/youtube-upgrade/stop`    | Leállás az aktuális dal után                                          |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | Azonnali leállás (a töltődő dal vár)                                  |
 | `POST`  | `/api/library/youtube-upgrade/retry`   | Sikertelen dalok újrapróbálása (`{"reasons": [...]}` bizonyos okokra) |
 | `PUT`   | `/api/library/youtube-upgrade/nightly` | A **Folytatás minden éjjel** be- vagy kikapcsolása (`{"on": true}`)   |

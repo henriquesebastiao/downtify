@@ -55,7 +55,7 @@ class FakeUpgrade:
         self.most = 0
         self.started = asyncio.Event()
 
-    async def __call__(self, row, *, entry, settings, user_id, resolve):
+    async def __call__(self, row, *, entry, settings, user_id, **_kwargs):
         self.started.set()
         self.active += 1
         self.most = max(self.most, self.active)
@@ -420,6 +420,31 @@ def test_stop_ends_the_run_after_the_current_file(setup):
     assert setup.upgrade.files == ['a.mp3']
     assert setup.store.get('a.mp3')['status'] == 'upgraded'
     assert setup.store.get('b.mp3')['status'] == 'waiting'
+    assert setup.store.get_state()['running'] == 0
+
+
+def test_stop_reaches_the_song_being_upgraded_and_leaves_it_waiting(setup):
+    """Stop ends a transfer wait at once (upgrade_one turns it into
+    ``stopped``/asked): the song stays waiting and no slskd stop shows."""
+
+    seen = []
+
+    async def upgrade(row, *, stop, **kwargs):
+        seen.append(stop())
+        await routes.youtube_upgrade_stop(_REQUEST)
+        seen.append(stop())
+        return yu.Outcome('stopped', yu.STOP_ASKED)
+
+    setup.runner._upgrade = upgrade
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert seen == [False, True]
+    assert setup.store.get('a.mp3')['status'] == 'waiting'
+    assert setup.runner.last_stop is None
     assert setup.store.get_state()['running'] == 0
 
 

@@ -36,24 +36,45 @@ def _peers(files):
 class Fetch:
     """fetch_candidate, failing with *errors* in turn (None: succeeds)."""
 
-    def __init__(self, tmp_path, errors):
+    def __init__(self, tmp_path, errors, *, before=None):
         self.tmp_path = tmp_path
         self.errors = list(errors)
         self.rows = []
+        self.got = []
+        self.before = before
 
     def __call__(self, song, settings, row, **kwargs):
         self.rows.append(row['filename'])
+        if self.before is not None:
+            self.before(kwargs)
         error = self.errors.pop(0) if self.errors else None
         if error:
             raise lb.UpgradeError(error, 'Completed, Aborted')
         got = self.tmp_path / 'slskd' / f'{len(self.rows)}.mp3'
         got.parent.mkdir(exist_ok=True)
         got.write_bytes(b'x')
+        self.got.append(got)
         return got
 
 
-def _run(tmp_path, monkeypatch, errors, *, publish=None, files=COPIES, **kw):
-    fetch = Fetch(tmp_path, errors)
+def _discards(monkeypatch):
+    gone = []
+    monkeypatch.setattr(
+        lb, 'discard_transfer', lambda path, settings: gone.append(path)
+    )
+    return gone
+
+
+def _run(tmp_path, monkeypatch, errors, **kw):
+    """upgrade_one over COPIES; *kw*: publish, files, stop, before,
+    analyse, and settings."""
+
+    publish = kw.pop('publish', None)
+    files = kw.pop('files', COPIES)
+    stop = kw.pop('stop', None)
+    before = kw.pop('before', None)
+    analyse = kw.pop('analyse', None)
+    fetch = Fetch(tmp_path, errors, before=before)
     monkeypatch.setattr(lb, 'fetch_candidate', fetch)
     placed = tmp_path / 'lib' / 'Halo (HQ).mp3'
     monkeypatch.setattr(
@@ -67,9 +88,10 @@ def _run(tmp_path, monkeypatch, errors, *, publish=None, files=COPIES, **kw):
             settings=settings,
             user_id=7,
             publish=publish or Recorder().publish,
-            analyse=_verdict('full'),
+            analyse=analyse or _verdict('full'),
             client=FakeClient(_peers(files)),
             resolve=lambda file: tmp_path / 'lib' / file,
+            stop=stop,
         )
     )
     return outcome, fetch.rows
@@ -100,6 +122,7 @@ def test_download_attempts_caps_the_copies_tried(tmp_path, monkeypatch):
 
 
 def test_a_copy_the_checks_refuse_moves_on_too(tmp_path, monkeypatch):
+    gone = _discards(monkeypatch)
     fetch = Fetch(tmp_path, [])
     monkeypatch.setattr(lb, 'fetch_candidate', fetch)
     placed = tmp_path / 'lib' / 'Halo (HQ).mp3'
@@ -126,6 +149,61 @@ def test_a_copy_the_checks_refuse_moves_on_too(tmp_path, monkeypatch):
 
     assert outcome.status == 'upgraded'
     assert len(fetch.rows) == 2
+    # The refused copy left slskd's folder; the placed one did not.
+    assert gone == fetch.got[:1]
+
+
+def test_a_transcode_is_thrown_away_before_the_next_copy(
+    tmp_path, monkeypatch
+):
+    gone = _discards(monkeypatch)
+    kinds = iter(['low', 'full'])
+
+    def analyse(path):
+        return _verdict(next(kinds))(path)
+
+    outcome, tried = _run(tmp_path, monkeypatch, [], analyse=analyse)
+
+    assert outcome.status == 'upgraded'
+    assert len(tried) == 2
+    # Fetch saves the n-th copy as slskd/<n>.mp3.
+    assert gone == [tmp_path / 'slskd' / '1.mp3']
+
+
+def test_stop_between_copies_tries_no_more(tmp_path, monkeypatch):
+    stopping = []
+    outcome, tried = _run(
+        tmp_path,
+        monkeypatch,
+        ['transfer_failed'] * 3,
+        stop=lambda: bool(stopping),
+        before=lambda kwargs: stopping.append(1),
+    )
+
+    assert (outcome.status, outcome.reason) == ('stopped', yu.STOP_ASKED)
+    assert len(tried) == 1
+
+
+def test_stop_ends_the_transfer_wait_at_once(tmp_path, monkeypatch):
+    """fetch_candidate gets a cancel_check that raises once Stop is
+    pressed: the copy being waited on is given up at once."""
+
+    stopping = []
+
+    def press_stop_while_waiting(kwargs):
+        stopping.append(1)
+        kwargs['cancel_check']()
+
+    outcome, tried = _run(
+        tmp_path,
+        monkeypatch,
+        [],
+        stop=lambda: bool(stopping),
+        before=press_stop_while_waiting,
+    )
+
+    assert (outcome.status, outcome.reason) == ('stopped', yu.STOP_ASKED)
+    assert len(tried) == 1
 
 
 def test_a_refused_publish_ends_the_song_at_once(tmp_path, monkeypatch):
@@ -147,9 +225,7 @@ def test_slskd_going_away_stops_without_trying_more(tmp_path, monkeypatch):
     assert len(tried) == 1
 
 
-def test_only_sure_copies_are_tried(tmp_path, monkeypatch):
-    fetch = Fetch(tmp_path, ['transfer_failed'] * 5)
-    monkeypatch.setattr(lb, 'fetch_candidate', fetch)
+def test_only_sure_copies_are_tried():
     sure = yu._sure_candidates(
         [
             {'username': 'a', 'filename': 'x', 'match_score': 9},

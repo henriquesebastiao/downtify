@@ -3841,7 +3841,7 @@ export default {
       'Este servidor não consegue verificar o som dos arquivos (falta o ffmpeg), então só são melhoradas as músicas que o Downtify sabe que vieram do YouTube.',
     start: 'Iniciar',
     stop: 'Parar',
-    stopping: 'Para depois da música em andamento.',
+    stopping: 'Parando. Uma música ainda baixando espera a próxima execução.',
     nightly: 'Continuar toda noite',
     nightlyHint:
       'Toda noite às 3:00, trabalha em até 200 das músicas que faltam.',

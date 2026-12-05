@@ -3824,7 +3824,7 @@ export default {
       'Bu sunucu dosyaların sesini kontrol edemiyor (ffmpeg eksik), bu yüzden yalnızca Downtify’ın YouTube’dan geldiğini bildiği şarkılar iyileştirilir.',
     start: 'Başlat',
     stop: 'Durdur',
-    stopping: 'Üzerinde çalıştığı şarkıdan sonra durur.',
+    stopping: 'Duruyor. Hâlâ inen bir şarkı bir sonraki çalışmayı bekler.',
     nightly: 'Her gece devam et',
     nightlyHint:
       'Her gece 3:00’te kalan şarkılardan en fazla 200 tanesini işler.',

@@ -3797,7 +3797,8 @@ export default {
       '이 서버는 파일의 소리를 검사할 수 없으므로(ffmpeg 없음), Downtify가 YouTube에서 받은 것으로 아는 곡만 업그레이드합니다.',
     start: '시작',
     stop: '중지',
-    stopping: '작업 중인 곡을 마친 뒤 멈춥니다.',
+    stopping:
+      '멈추는 중입니다. 아직 다운로드 중인 곡은 다음 실행을 기다립니다.',
     nightly: '매일 밤 계속하기',
     nightlyHint: '매일 밤 3:00에 남은 곡 중 최대 200곡을 처리합니다.',
     running: '작업 중…',

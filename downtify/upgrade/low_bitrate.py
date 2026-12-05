@@ -500,6 +500,20 @@ def search_candidates(
 # ── The download ────────────────────────────────────────────────────────
 
 
+def cancel_transfer(client: Any, username: str, filename: str) -> None:
+    """Cancel the slskd transfer of *filename* unless it already ended,
+    so the peer doesn't deliver it after Downtify stopped waiting."""
+
+    try:
+        transfer = client.find_transfer(username, filename)
+        if transfer and 'Completed' not in str(transfer.get('state') or ''):
+            client.cancel_download(username, str(transfer.get('id') or ''))
+    except Exception:
+        logger.opt(exception=True).debug(
+            'Low bitrate: cancelling the transfer of {} failed', filename
+        )
+
+
 def fetch_candidate(
     song: dict[str, Any],
     settings: dict[str, Any],
@@ -527,31 +541,43 @@ def fetch_candidate(
     roots = slskd._search_roots(settings, client)
     with slskd._slskd_semaphore(settings):
         if not client.enqueue_download(row):
+            # slskd may have queued it anyway: it must not arrive later.
+            cancel_transfer(client, username, filename)
             raise UpgradeError('enqueue_failed')
         if progress_cb is not None:
             progress_cb(36.0, 'slskd · queued', 'slskd')
-        found = slskd._wait_for_slskd_file(
-            client,
-            song,
-            username,
-            filename,
-            settings,
-            roots,
-            expected_size=expected,
-            progress_cb=progress_cb,
-            cancel_check=cancel_check,
-            deadline=slskd._slskd_deadline(settings),
-            skip=skip,
-        )
-        if found is None:
-            found = slskd._resolve_downloaded_file(
-                roots,
+        try:
+            found = slskd._wait_for_slskd_file(
+                client,
                 song,
+                username,
                 filename,
-                username=username,
+                settings,
+                roots,
                 expected_size=expected,
+                progress_cb=progress_cb,
+                cancel_check=cancel_check,
+                deadline=slskd._slskd_deadline(settings),
                 skip=skip,
             )
+            if found is None:
+                found = slskd._resolve_downloaded_file(
+                    roots,
+                    song,
+                    filename,
+                    username=username,
+                    expected_size=expected,
+                    skip=skip,
+                )
+        except BaseException:
+            # Cancelled (*cancel_check* raised) or shut down while waiting.
+            cancel_transfer(client, username, filename)
+            raise
+        if found is None:
+            # As normal downloads do: remember the peer's failure and
+            # cancel the transfer, so a late copy can't be taken for the
+            # next one asked for.
+            slskd._give_up_on(client, username, filename)
     if found is None:
         raise UpgradeError('transfer_failed')
     if not slskd.verify_downloaded_file_matches_spotify(

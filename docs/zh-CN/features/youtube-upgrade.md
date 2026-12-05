@@ -36,7 +36,7 @@ Downtify 会尽量不给 slskd 添负担：一次只处理一首，两首之间�
 ## 运行
 
 - **开始**在后台启动一次运行。你可以离开页面；运行会继续，服务器重启后也会自动接着运行。
-- **停止**会在处理完当前歌曲后停止。
+- **停止**会立即停止：仍在下载的歌曲会被取消，等到下次运行（已下载好的副本仍会放入）。
 - **每晚继续**会在每晚 3:00（服务器时间）处理剩余歌曲中的最多 200 首。默认关闭。
 
 运行期间，页面会显示正在处理的歌曲（或**正在等待你的下载完成**），第一次运行时还会显示已检查了多少首没有已知来源的歌曲。计数显示**已找到**多少首，以及其中**等待中**、**已升级**和**保留为 YouTube 副本**各有多少首。
@@ -75,6 +75,6 @@ Downtify 会尽量不给 slskd 添负担：一次只处理一首，两首之间�
 | `GET`  | `/api/library/youtube-upgrade`         | 计数、原因、是否正在运行、每晚开关                        |
 | `GET`  | `/api/library/youtube-upgrade/files`   | 处于某一状态的歌曲（`?status=failed`、`upgraded`…）       |
 | `POST` | `/api/library/youtube-upgrade/start`   | 开始一次运行（slskd 或音乐回收站关闭时返回 `409`）        |
-| `POST` | `/api/library/youtube-upgrade/stop`    | 处理完当前歌曲后停止                                      |
+| `POST` | `/api/library/youtube-upgrade/stop`    | 立即停止（下载中的歌曲等待下次）                          |
 | `POST` | `/api/library/youtube-upgrade/retry`   | 重试失败的歌曲（只针对部分原因时用 `{"reasons": [...]}`） |
 | `PUT`  | `/api/library/youtube-upgrade/nightly` | 打开或关闭**每晚继续**（`{"on": true}`）                  |
