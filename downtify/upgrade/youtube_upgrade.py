@@ -328,18 +328,49 @@ def _score(row: dict[str, Any]) -> int:
         return 0
 
 
-def _choose(
-    picked: list[dict[str, Any]], min_score: int
-) -> tuple[dict[str, Any], bool]:
-    """The candidate to take, and whether its match is sure enough to
-    take it at all: the best (in the report's order) that scores at least
-    *min_score* + :data:`AUTO_SCORE_MARGIN`, else the best (not sure)."""
+#: A candidate that failed this way says nothing about the song: the
+#: next candidate is tried (the download was already thrown away). The
+#: peer aborted or never sent it, or its copy was the wrong song, length
+#: or quality. Anything else (the music trash, playlists, writing the
+#: file, slskd going away) would fail the same way again: the song ends.
+NEXT_CANDIDATE_REASONS = frozenset({
+    'transfer_failed',
+    'enqueue_failed',
+    'tag_mismatch',
+    'length_mismatch',
+    'unreadable',
+    'not_better',
+    'copy_is_transcode',
+})
+
+
+def _attempts(settings: dict[str, Any]) -> int:
+    """How many candidates one song may try: slskd's Download attempts."""
+
+    try:
+        return max(1, int(settings.get('download_attempts') or 5))
+    except (TypeError, ValueError):
+        return 5
+
+
+def _sure_candidates(
+    picked: list[dict[str, Any]], min_score: int, limit: int
+) -> list[dict[str, Any]]:
+    """The candidates sure enough to take, in the report's order: each
+    scores at least *min_score* + :data:`AUTO_SCORE_MARGIN`, each another
+    user's file (or another file), at most *limit*."""
 
     sure = min_score + AUTO_SCORE_MARGIN
+    rows, seen = [], set()
     for row in picked:
-        if _score(row) >= sure:
-            return row, True
-    return picked[0], False
+        key = (str(row.get('username') or ''), str(row.get('filename') or ''))
+        if _score(row) < sure or key in seen:
+            continue
+        seen.add(key)
+        rows.append(row)
+        if len(rows) >= limit:
+            break
+    return rows
 
 
 async def _discard(downloaded: Path, settings: dict[str, Any]) -> None:
@@ -474,16 +505,58 @@ async def upgrade_one(
             'failed', why.get('reason') or 'no_results', why.get('detail', '')
         )
     min_score = slskd._match_min_score(settings)
-    candidate, sure = _choose(picked, min_score)
-    if not sure:
+    candidates = _sure_candidates(picked, min_score, _attempts(settings))
+    if not candidates:
         # Left as the YouTube copy: a wrong version would be worse.
         return Outcome(
             'failed',
             'weak_match',
-            f'best match {_score(candidate)} '
-            f'({_candidate_name(candidate)}), '
+            f'best match {_score(picked[0])} '
+            f'({_candidate_name(picked[0])}), '
             f'needs {min_score + AUTO_SCORE_MARGIN}',
         )
+    outcome = Outcome('failed', 'no_match')
+    for number, candidate in enumerate(candidates, 1):
+        if number > 1:
+            logger.info(
+                'YouTube upgrade: {} ({}), trying the next copy for {}',
+                outcome.reason,
+                outcome.detail,
+                file,
+            )
+        outcome = await _try_candidate(
+            file,
+            old,
+            song,
+            candidate,
+            real_kbps=real_kbps,
+            settings=settings,
+            user_id=user_id,
+            publish=publish,
+            analyse=analyse,
+            client=client,
+        )
+        if outcome.reason not in NEXT_CANDIDATE_REASONS:
+            break
+    # The last failure is the one stored.
+    return outcome
+
+
+async def _try_candidate(
+    file: str,
+    old: Path,
+    song: dict[str, Any],
+    candidate: dict[str, Any],
+    *,
+    real_kbps: int,
+    settings: dict[str, Any],
+    user_id: int,
+    publish: Optional[Publish],
+    analyse: Callable[..., true_quality.Verdict],
+    client: Any,
+) -> Outcome:
+    """Download one candidate, then judge, place and publish it."""
+
     try:
         downloaded = await asyncio.to_thread(
             low_bitrate.fetch_candidate,
