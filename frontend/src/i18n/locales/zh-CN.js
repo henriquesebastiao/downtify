@@ -1871,6 +1871,11 @@ export default {
     musicVideoFormatHint:
       'MP4 处处可播放。如果你的媒体服务器把 MP4 视频列为歌曲，请选 MKV。',
     searchGroup: '搜索',
+    searchPlaceholder: '搜索设置',
+    searchLabel: '搜索设置',
+    searchClear: '清除搜索',
+    searchLoading: '正在查找…',
+    searchNothing: '设置中没有与“{query}”匹配的内容',
     playlistsGroup: '播放列表',
     showPublicPlaylists: '显示公开播放列表',
     showPublicPlaylistsHint:

@@ -2021,6 +2021,11 @@ export default {
     musicVideoFormatHint:
       'Az MP4 mindenhol lejátszható. Válaszd az MKV-t, ha a médiaszervered dalként listázza az MP4 videókat.',
     searchGroup: 'Keresés',
+    searchPlaceholder: 'Keresés a beállításokban',
+    searchLabel: 'Keresés a beállításokban',
+    searchClear: 'Keresés törlése',
+    searchLoading: 'Keresés…',
+    searchNothing: 'A beállításokban semmi sem egyezik ezzel: „{query}”',
     playlistsGroup: 'Lejátszási listák',
     showPublicPlaylists: 'Nyilvános listák megjelenítése',
     showPublicPlaylistsHint:

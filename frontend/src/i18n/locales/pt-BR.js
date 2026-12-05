@@ -2021,6 +2021,11 @@ export default {
     musicVideoFormatHint:
       'MP4 toca em qualquer lugar. Escolha MKV se o seu servidor de mídia listar vídeos MP4 como músicas.',
     searchGroup: 'Busca',
+    searchPlaceholder: 'Buscar nas configurações',
+    searchLabel: 'Buscar nas configurações',
+    searchClear: 'Limpar busca',
+    searchLoading: 'Buscando…',
+    searchNothing: 'Nada nas configurações corresponde a “{query}”',
     playlistsGroup: 'Playlists',
     showPublicPlaylists: 'Mostrar playlists públicas',
     showPublicPlaylistsHint:

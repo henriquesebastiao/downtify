@@ -1899,6 +1899,11 @@ export default {
     musicVideoFormatHint:
       'MP4 處處可播放。如果你的媒體伺服器把 MP4 影片列為歌曲，請選 MKV。',
     searchGroup: '搜尋',
+    searchPlaceholder: '搜尋設定',
+    searchLabel: '搜尋設定',
+    searchClear: '清除搜尋',
+    searchLoading: '正在尋找…',
+    searchNothing: '設定中沒有符合「{query}」的項目',
     playlistsGroup: '播放清單',
     showPublicPlaylists: '顯示公開的播放清單',
     showPublicPlaylistsHint:

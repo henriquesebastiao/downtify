@@ -2344,6 +2344,11 @@ export default {
     musicVideoFormatHint:
       'MP4 воспроизводится везде. Выберите MKV, если медиасервер показывает видео MP4 как песни.',
     searchGroup: 'Поиск',
+    searchPlaceholder: 'Поиск по настройкам',
+    searchLabel: 'Поиск по настройкам',
+    searchClear: 'Очистить поиск',
+    searchLoading: 'Поиск…',
+    searchNothing: 'В настройках нет ничего по запросу «{query}»',
     playlistsGroup: 'Плейлисты',
     showPublicPlaylists: 'Показывать публичные плейлисты',
     showPublicPlaylistsHint:

@@ -1982,6 +1982,11 @@ export default {
     musicVideoFormatHint:
       'MP4 plays everywhere. Pick MKV if your media server lists MP4 videos as songs.',
     searchGroup: 'Search',
+    searchPlaceholder: 'Search settings',
+    searchLabel: 'Search settings',
+    searchClear: 'Clear search',
+    searchLoading: 'Looking…',
+    searchNothing: 'Nothing in Settings matches “{query}”',
     playlistsGroup: 'Playlists',
     showPublicPlaylists: 'Show public playlists',
     showPublicPlaylistsHint:

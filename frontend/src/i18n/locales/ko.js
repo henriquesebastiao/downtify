@@ -1995,6 +1995,11 @@ export default {
     musicVideoFormatHint:
       'MP4는 어디서나 재생됩니다. 미디어 서버가 MP4 비디오를 곡으로 표시하면 MKV를 고르세요.',
     searchGroup: '검색',
+    searchPlaceholder: '설정 검색',
+    searchLabel: '설정 검색',
+    searchClear: '검색 지우기',
+    searchLoading: '찾는 중…',
+    searchNothing: '설정에서 “{query}”와 일치하는 항목이 없습니다',
     playlistsGroup: '재생목록',
     showPublicPlaylists: '공개 재생목록 표시',
     showPublicPlaylistsHint:

@@ -2046,6 +2046,11 @@ export default {
     musicVideoFormatHint:
       'MP4 si riproduce ovunque. Scegli MKV se il tuo media server elenca i video MP4 come brani.',
     searchGroup: 'Ricerca',
+    searchPlaceholder: 'Cerca nelle impostazioni',
+    searchLabel: 'Cerca nelle impostazioni',
+    searchClear: 'Cancella ricerca',
+    searchLoading: 'Ricerca…',
+    searchNothing: 'Niente nelle impostazioni corrisponde a «{query}»',
     playlistsGroup: 'Playlist',
     showPublicPlaylists: 'Mostra le playlist pubbliche',
     showPublicPlaylistsHint:
