@@ -1816,6 +1816,32 @@ export default {
       not_own: 'Partecipazione o bootleg',
     },
   },
+  watchProgress: {
+    title: 'Avanzamento download',
+    titleArtists: 'Artisti seguiti: avanzamento download',
+    titlePlaylists: 'Playlist seguite: avanzamento download',
+    colProgress: 'Avanzamento',
+    done: 'Scaricati',
+    toGo: 'Da scaricare',
+    failed: 'Non riusciti',
+    summary:
+      '{done} brani scaricati su {total} · {complete} monitoraggi completi su {watches}',
+    tooltip:
+      '{done} brani scaricati su {total} · {toGo} da scaricare · {failed} non riusciti',
+    failedShort: '{count} non riusciti',
+    failedHint:
+      'Nessuna fonte aveva ancora questi brani. I monitoraggi ci riprovano più tardi; apri l’elenco Ancora mancanti della coda per riprovare subito.',
+    unread: 'Uscite non ancora contate: {count}',
+    unreadHint:
+      'Le loro tracklist non sono ancora state lette, quindi il totale può ancora crescere. Controlla tutti gli artisti, nella scheda Mancanti, le legge senza scaricare nulla.',
+    repeats: 'Brani scaricati più di una volta: {count}',
+    repeatsHint:
+      'Pochi è normale (un file eliminato e riscaricato). Molti nello stesso monitoraggio possono indicare che scarica di continuo gli stessi brani.',
+    filterFailing: 'Brani non riusciti',
+    sortProgress: 'Avanzamento',
+    sortFailed: 'Brani non riusciti',
+    loadFailed: 'Impossibile caricare l’avanzamento.',
+  },
   watchStats: {
     colActivity: 'Attività',
     colStorage: 'Spazio',

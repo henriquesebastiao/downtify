@@ -331,6 +331,27 @@ class WatchHistoryStore:
                 found.update(str(tuple(r)[0]) for r in rows)
         return found
 
+    def repeat_counts(self) -> dict[tuple[int, str], int]:
+        """``{(watch id, target key): songs it downloaded more than
+        once}`` - fetched again each time, not just linked. See
+        :mod:`downtify.monitor.watch_progress`."""
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT playlist_id, watch_key, COUNT(*) AS n FROM (
+                       SELECT playlist_id, watch_key, track_id
+                       FROM watch_events
+                       WHERE outcome = ?
+                       GROUP BY playlist_id, watch_key, track_id
+                       HAVING COUNT(*) > 1
+                   ) AS again GROUP BY playlist_id, watch_key""",
+                (OUTCOME_DOWNLOADED,),
+            ).fetchall()
+            return {
+                (int(r['playlist_id']), str(r['watch_key'])): int(r['n'])
+                for r in rows
+            }
+
     def failure_counts(self) -> dict[int, int]:
         """``{watch id: tracks failing}``."""
 

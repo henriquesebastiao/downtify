@@ -13,6 +13,9 @@ export const STAT_SORT_KEYS = [
   'growth',
   'storage',
   'contributed',
+  // From the progress rings (lib/watchProgress.js), as `stats.progress`.
+  'progress',
+  'failed',
 ]
 
 /** `Map(watch id -> stats row)` from a stats response. */
@@ -28,6 +31,11 @@ export function statValue(stats, key) {
   if (key === 'growth') return stats.period?.bytes || 0
   if (key === 'storage') return stats.storage?.unique_bytes || 0
   if (key === 'contributed') return stats.status?.downloaded || 0
+  if (key === 'progress') {
+    const part = stats.progress
+    return part?.total ? part.done / part.total : 0
+  }
+  if (key === 'failed') return stats.progress?.failed || 0
   return 0
 }
 

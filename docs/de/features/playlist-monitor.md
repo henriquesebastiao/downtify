@@ -239,6 +239,8 @@ Das Steuerelement **Sortieren nach** über der Liste ordnet den aktuellen Tab na
 | Speicherzuwachs | Platz der neuen Titel des Zeitraums |
 | Eigener Speicher | Platz der Titel, die keine andere Beobachtung hat |
 | Heruntergeladene Titel | Titel auf dem Datenträger, die die Beobachtung selbst heruntergeladen hat |
+| Fortschritt            | Anteil der heruntergeladenen Titel                                        |
+| Fehlgeschlagene Titel  | Die meisten fehlgeschlagenen Titel zuerst                                 |
 
 Die Schaltfläche daneben wechselt zwischen auf- und absteigender Reihenfolge. Die Wahl wird im Browser gemerkt und ändert nur die Liste — nicht die Prüfreihenfolge oder die Planung.
 
@@ -310,6 +312,20 @@ Der Zustand der Überwachung wird in einer SQLite-Datenbank unter `/data/downtif
 - Die Titel, die eine Beobachtung immer wieder nicht herunterladen kann (`watch_failures`), bis einer klappt, die Playlist verlässt oder die Beobachtung umgestellt wird
 
 Vor der Künstlerbeobachtung angelegte Datenbanken werden beim Start automatisch migriert; bestehende Zeilen funktionieren weiter als Playlist-Beobachtungen. Titel, die erfasst wurden, bevor Downtify den obigen Verlauf führte, werden ihm einmalig beim ersten Start mit unbekanntem Ergebnis hinzugefügt (**Vor der Erfassung**) — die vom ersten Tag einer Beobachtung zählen als ihre erste Prüfung.
+
+## Download-Fortschritt
+
+Jeder Tab der Monitor-Seite beginnt mit einem Ring, der zeigt, wie weit seine Beobachtungen zusammen sind, und jede Beobachtung hat einen kleineren in der Spalte **Fortschritt**:
+
+- **Grün — Heruntergeladen**: Titel, die die Beobachtung will und die in deiner Bibliothek sind
+- **Gelb — Noch offen**: Titel, die noch nicht versucht wurden und warten
+- **Rot — Fehlgeschlagen**: Titel, die beim Versuch keine Quelle hatte (YouTube ging nicht, nicht auf Soulseek…). Die Beobachtung versucht sie später von selbst erneut; die rote Zahl öffnet in der Warteschlange die Liste **Fehlt noch**, wo du sie sofort erneut versuchen kannst
+
+Der Prozentwert wird abgerundet: **100 %** heißt, es ist nichts mehr offen. Bei einer Künstler-Beobachtung zählen die Titel der Veröffentlichungen, die sie herunterlädt (ihre Typen und Arten und die eingeschalteten Veröffentlichungen) und die schon erschienen sind: eine angekündigte zählt ab ihrem Erscheinungstag, und Titel, die du schon vor der Beobachtung hattest, zählen als heruntergeladen. Eine Veröffentlichung, deren Titelliste noch nicht gelesen wurde, kann nicht gezählt werden; der Ring nennt deshalb ihre Anzahl, und die Gesamtzahl kann noch steigen — **Alle Künstler prüfen** im Tab **Gesucht** liest sie, ohne etwas herunterzuladen. Bei einer Playlist zählen ihre Titel bei der letzten Prüfung.
+
+**Mehr als einmal heruntergeladene Titel** (ein gelbes ↻ neben einer Beobachtung) zählt Titel, die eine Beobachtung erneut geladen hat, statt sie in der Bibliothek zu finden. Ein paar sind normal — eine gelöschte und neu geladene Datei —, viele bei einer Beobachtung deuten darauf hin, dass sie immer wieder dieselben Titel lädt.
+
+Der Filter **Fehlschlagende Titel** zeigt nur die Beobachtungen mit fehlgeschlagenen Titeln, und **Sortieren nach** kann nach **Fortschritt** oder **Fehlgeschlagene Titel** ordnen. Die Ringe werden alle zwei Minuten aktualisiert, solange die Seite offen ist.
 
 ## Aktivität und Speicher je Beobachtung
 

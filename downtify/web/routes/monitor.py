@@ -78,7 +78,12 @@ from downtify.library.catalog import (
     resolve_library_file,
 )
 from downtify.metadata import musicbrainz, spotify
-from downtify.monitor import artist_catalogue, retry_backoff, watch_reads
+from downtify.monitor import (
+    artist_catalogue,
+    retry_backoff,
+    watch_progress,
+    watch_reads,
+)
 from downtify.monitor.artist_suggestions import (
     artist_candidates,
     artist_suggestions,
@@ -1153,6 +1158,60 @@ def _monitor_stats(
         providers=file_providers,
         failures=db.history.failure_counts(),
     )
+
+
+@router.get('/api/monitor/progress')
+async def monitor_progress(request: Request) -> dict[str, Any]:
+    """How far each watch has got: songs in the library, failing and
+    still to try - see :mod:`downtify.monitor.watch_progress`."""
+
+    db = watch_service.require_monitor_db()
+    scope = (
+        None
+        if deps.request_is_admin(request)
+        else deps.request_user_id(request)
+    )
+    return await asyncio.to_thread(_monitor_progress, db, scope)
+
+
+def _monitor_progress(
+    db: PlaylistMonitorDB, scope: Optional[int]
+) -> dict[str, Any]:
+    watches = [w for w in db.list_playlists(scope) if w.kind != KIND_PODCAST]
+    failing = db.history.failure_counts()
+    repeats = watch_progress.repeats_by_watch(
+        db.history.repeat_counts(), {w.id: w.spotify_id for w in watches}
+    )
+    held = watch_progress.held_by_watch(db.list_all_downloaded_tracks())
+    songs: Any = _UNSET
+    rows = []
+    for watch in watches:
+        if watch.kind == KIND_ARTIST:
+            if songs is _UNSET:
+                # One read of the library for every artist.
+                songs = batch_jobs.library_songs()
+            releases = artist_releases(db, watch, songs=songs)['releases']
+            part = watch_progress.artist_progress(
+                releases, failing.get(watch.id, 0)
+            )
+        else:
+            part = watch_progress.playlist_progress(
+                watch.last_track_count,
+                held.get(watch.id, 0),
+                failing.get(watch.id, 0),
+            )
+        rows.append(
+            watch_progress.progress_row(
+                watch.id, watch.kind, part, repeats.get(watch.id)
+            )
+        )
+    return {
+        'watches': rows,
+        'totals': {
+            kind: watch_progress.add_up(r for r in rows if r['kind'] == kind)
+            for kind in (KIND_ARTIST, KIND_PLAYLIST)
+        },
+    }
 
 
 @router.get('/api/monitor/provenance')

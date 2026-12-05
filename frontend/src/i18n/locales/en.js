@@ -1765,6 +1765,32 @@ export default {
       not_own: 'Guest spot or bootleg',
     },
   },
+  watchProgress: {
+    title: 'Download progress',
+    titleArtists: 'Artist watches: download progress',
+    titlePlaylists: 'Playlist watches: download progress',
+    colProgress: 'Progress',
+    done: 'Downloaded',
+    toGo: 'Still to go',
+    failed: 'Failed',
+    summary:
+      '{done} of {total} songs downloaded · {complete} of {watches} watches complete',
+    tooltip:
+      '{done} of {total} songs downloaded · {toGo} still to go · {failed} failed',
+    failedShort: '{count} failed',
+    failedHint:
+      "No source had these songs yet. The watches try them again later; open the Queue's Still missing list to try them now.",
+    unread: 'Releases not counted yet: {count}',
+    unreadHint:
+      "Their track lists haven't been read yet, so the total can still grow. Check all artists on the Wanted tab reads them without downloading.",
+    repeats: 'Songs downloaded more than once: {count}',
+    repeatsHint:
+      'A few is normal (a file deleted and fetched again). Many on one watch can mean it keeps downloading the same songs.',
+    filterFailing: 'Songs failing',
+    sortProgress: 'Progress',
+    sortFailed: 'Failed songs',
+    loadFailed: "Couldn't load the progress.",
+  },
   watchStats: {
     colActivity: 'Activity',
     colStorage: 'Storage',

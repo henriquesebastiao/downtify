@@ -253,6 +253,8 @@ The **Sort by** control above the list orders the current tab by:
 | Storage growth              | Space taken by the new songs of the period              |
 | Storage only in it          | Space taken by the songs no other watch holds           |
 | Songs downloaded            | Songs on disk that the watch itself downloaded          |
+| Progress                    | Share of its songs downloaded                           |
+| Failed songs                | Most failed songs first                                 |
 
 The button next to it flips between ascending and descending order. The choice is remembered in the browser, and it only changes the list — not check order or scheduling.
 
@@ -324,6 +326,20 @@ Monitor state is stored in a SQLite database at `/data/downtify_monitor.db`, the
 - The tracks each watch keeps failing to download (`watch_failures`), until one succeeds, leaves the playlist or the watch is retargeted
 
 Databases created before Artist Watch are migrated automatically on startup; existing rows keep working as playlist watches. Tracks recorded before Downtify kept the history above are added to it once, on the first start, with an unknown outcome (**Before tracking**) — the ones from a watch's first day counted as its first check.
+
+## Download progress
+
+Each tab of the Monitor page opens with a ring showing how far its watches have got, all together, and every watch has a smaller one in its **Progress** column:
+
+- **Green — Downloaded**: songs the watch wants that are in your library
+- **Yellow — Still to go**: songs not tried yet, waiting their turn
+- **Red — Failed**: songs no source had when they were tried (YouTube not working, not on Soulseek…). The watch tries them again later on its own; the red number opens the Queue's **Still missing** list, where they can be tried again now
+
+The percent is rounded down, so **100%** means nothing is left. For an artist watch, the songs counted are the tracks of the releases it downloads (its types and kinds, and the releases switched on) that are out: an announced release counts from its release day, and songs you had before the watch count as downloaded. A release whose track list hasn't been read yet can't be counted, so the ring says how many of those there are and the total can still grow — **Check all artists** on the Wanted tab reads them without downloading anything. For a playlist, the songs counted are the playlist's tracks at its last check.
+
+**Songs downloaded more than once** (a yellow ↻ next to a watch) counts the songs a watch fetched again instead of finding them in the library. A few is normal — a file deleted and fetched again — but many on one watch suggests it keeps downloading the same songs.
+
+The **Songs failing** filter lists only the watches with failed songs, and **Sort by** can order the list by **Progress** or **Failed songs**. The rings refresh every two minutes while the page is open.
 
 ## Activity and storage per watch
 

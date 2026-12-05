@@ -1842,6 +1842,32 @@ export default {
       not_own: 'Gastauftritt oder Bootleg',
     },
   },
+  watchProgress: {
+    title: 'Download-Fortschritt',
+    titleArtists: 'Beobachtete Künstler: Download-Fortschritt',
+    titlePlaylists: 'Beobachtete Playlists: Download-Fortschritt',
+    colProgress: 'Fortschritt',
+    done: 'Heruntergeladen',
+    toGo: 'Noch offen',
+    failed: 'Fehlgeschlagen',
+    summary:
+      '{done} von {total} Titeln heruntergeladen · {complete} von {watches} Beobachtungen vollständig',
+    tooltip:
+      '{done} von {total} Titeln heruntergeladen · {toGo} noch offen · {failed} fehlgeschlagen',
+    failedShort: '{count} fehlgeschlagen',
+    failedHint:
+      'Keine Quelle hatte diese Titel bisher. Die Beobachtungen versuchen es später erneut; öffne in der Warteschlange die Liste „Fehlt noch“, um es jetzt zu versuchen.',
+    unread: 'Noch nicht gezählte Veröffentlichungen: {count}',
+    unreadHint:
+      'Ihre Titellisten wurden noch nicht gelesen, die Gesamtzahl kann also noch steigen. „Alle Künstler prüfen“ im Tab „Gesucht“ liest sie, ohne etwas herunterzuladen.',
+    repeats: 'Mehr als einmal heruntergeladene Titel: {count}',
+    repeatsHint:
+      'Ein paar sind normal (eine gelöschte und neu geladene Datei). Viele bei einer Beobachtung können bedeuten, dass sie immer wieder dieselben Titel herunterlädt.',
+    filterFailing: 'Fehlschlagende Titel',
+    sortProgress: 'Fortschritt',
+    sortFailed: 'Fehlgeschlagene Titel',
+    loadFailed: 'Der Fortschritt konnte nicht geladen werden.',
+  },
   watchStats: {
     colActivity: 'Aktivität',
     colStorage: 'Speicher',

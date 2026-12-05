@@ -1796,6 +1796,32 @@ export default {
       not_own: 'Participação ou bootleg',
     },
   },
+  watchProgress: {
+    title: 'Progresso do download',
+    titleArtists: 'Artistas monitorados: progresso do download',
+    titlePlaylists: 'Playlists monitoradas: progresso do download',
+    colProgress: 'Progresso',
+    done: 'Baixadas',
+    toGo: 'Faltando',
+    failed: 'Com falha',
+    summary:
+      '{done} de {total} músicas baixadas · {complete} de {watches} monitoramentos completos',
+    tooltip:
+      '{done} de {total} músicas baixadas · {toGo} faltando · {failed} com falha',
+    failedShort: '{count} com falha',
+    failedHint:
+      'Nenhuma fonte tinha estas músicas ainda. Os monitoramentos tentam de novo mais tarde; abra a lista Ainda faltando da fila para tentar agora.',
+    unread: 'Lançamentos ainda não contados: {count}',
+    unreadHint:
+      'As listas de faixas ainda não foram lidas, então o total ainda pode crescer. Verificar todos os artistas, na aba Procurados, lê essas listas sem baixar nada.',
+    repeats: 'Músicas baixadas mais de uma vez: {count}',
+    repeatsHint:
+      'Algumas é normal (um arquivo apagado e baixado de novo). Muitas no mesmo monitoramento podem indicar que ele baixa as mesmas músicas repetidamente.',
+    filterFailing: 'Músicas com falha',
+    sortProgress: 'Progresso',
+    sortFailed: 'Músicas com falha',
+    loadFailed: 'Não foi possível carregar o progresso.',
+  },
   watchStats: {
     colActivity: 'Atividade',
     colStorage: 'Armazenamento',

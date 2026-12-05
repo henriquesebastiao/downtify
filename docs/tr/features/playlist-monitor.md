@@ -239,6 +239,8 @@ Listenin üstündeki **Sırala** denetimi geçerli sekmeyi şuna göre sıralar:
 | Depolama artışı | Dönemin yeni şarkılarının kapladığı alan |
 | Kendine ait depolama | Başka hiçbir izlemenin tutmadığı şarkıların alanı |
 | İndirilen şarkılar | İzlemenin kendisinin indirdiği, diskteki şarkılar |
+| İlerleme           | İndirilen şarkıların oranı                        |
+| Başarısız şarkılar | En çok başarısız şarkısı olan önce                |
 
 Yanındaki düğme artan ve azalan sıra arasında geçiş yapar. Seçim tarayıcıda hatırlanır ve yalnızca listeyi değiştirir — denetim sırasını ya da zamanlamayı değil.
 
@@ -310,6 +312,20 @@ Bir dosya gerçekten kaybolursa — indirme klasöründen çıkardınız ya da e
 - Her izlemenin indirmekte başarısız olmaya devam ettiği parçalar (`watch_failures`); biri başarılı olana, listeden çıkana ya da izleme başka bir hedefe yöneltilene kadar
 
 Sanatçı İzleme’den önce oluşturulan veritabanları başlangıçta otomatik taşınır; mevcut satırlar çalma listesi izlemeleri olarak çalışmaya devam eder. Downtify yukarıdaki geçmişi tutmaya başlamadan önce kaydedilen parçalar, ilk açılışta bir kez bilinmeyen sonuçla (**Kayıttan önce**) eklenir — bir izlemenin ilk gününden olanlar onun ilk kontrolü sayılır.
+
+## İndirme ilerlemesi
+
+Monitor sayfasının her sekmesi, izlemelerinin hep birlikte ne kadar ilerlediğini gösteren bir halkayla başlar; her izlemenin de **İlerleme** sütununda daha küçük bir halkası vardır:
+
+- **Yeşil — İndirildi**: izlemenin istediği ve kitaplığınızda olan şarkılar
+- **Sarı — Kalan**: henüz denenmemiş, sırasını bekleyen şarkılar
+- **Kırmızı — Başarısız**: denendiğinde hiçbir kaynakta olmayan şarkılar (YouTube çalışmıyordu, Soulseek'te yoktu…). İzleme bunları daha sonra kendiliğinden yeniden dener; kırmızı sayı kuyruktaki **Hâlâ eksik** listesini açar, orada hemen yeniden deneyebilirsiniz
+
+Yüzde aşağı yuvarlanır; **%100** hiçbir şey kalmadığı anlamına gelir. Bir sanatçı izlemesinde, indirdiği (türleri ve çeşitleri ile açtığınız yayınlar) ve çıkmış yayınların parçaları sayılır: duyurulmuş bir yayın çıkış gününden itibaren sayılır ve izlemeden önce sahip olduğunuz şarkılar indirilmiş sayılır. Parça listesi henüz okunmamış bir yayın sayılamaz; halka bunlardan kaç tane olduğunu söyler ve toplam hâlâ artabilir — **Aranan** sekmesindeki **Tüm sanatçıları kontrol et** bunları hiçbir şey indirmeden okur. Bir çalma listesinde, son kontroldeki parçaları sayılır.
+
+**Birden fazla kez indirilen şarkılar** (bir izlemenin yanında sarı ↻) bir izlemenin kitaplıkta bulmak yerine yeniden indirdiği şarkıları sayar. Birkaç tane normaldir (silinip yeniden indirilen bir dosya); tek bir izlemede çok sayıda olması aynı şarkıları tekrar tekrar indirdiğini düşündürür.
+
+**Başarısız şarkılar** filtresi yalnızca başarısız şarkısı olan izlemeleri gösterir ve **Sırala** listeyi **İlerleme** ya da **Başarısız şarkılar** ölçütüne göre sıralayabilir. Halkalar sayfa açıkken iki dakikada bir yenilenir.
 
 ## İzleme başına etkinlik ve depolama
 

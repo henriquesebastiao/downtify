@@ -1,6 +1,13 @@
 // Layout preferences only: never hide the identity or row actions.
 export const MONITOR_COLUMNS = [
   { key: 'name', width: 320, min: 240, max: 900 },
+  {
+    key: 'progress',
+    width: 150,
+    min: 110,
+    max: 300,
+    label: 'watchProgress.colProgress',
+  },
   { key: 'source', width: 140, min: 110, max: 300, label: 'monitor.colSource' },
   { key: 'checks', width: 190, min: 160, max: 360, label: 'monitor.colChecks' },
   {

@@ -404,6 +404,36 @@ def test_the_releases_route(api_db):
     assert body['counts']['missing'] == 2
 
 
+def test_the_progress_route(api_db, monkeypatch):
+    db, watch = api_db
+    # No library to read: what the watch recorded counts.
+    monkeypatch.setattr(
+        monitor_routes.batch_jobs, 'library_songs', lambda: None
+    )
+    db.catalogue.store_tracks(
+        watch.id,
+        'deezer:10',
+        [{'name': f'Song {n}', 'artists': ['Drake']} for n in range(4)],
+    )
+    db.history.record_failure(watch.id, {'song_id': 't1', 'name': 'Song 1'})
+    body = asyncio.run(monitor_routes.monitor_progress(_Req({})))
+    assert body['watches'] == [
+        {
+            'id': watch.id,
+            'kind': 'artist',
+            'done': 0,
+            'failed': 1,
+            'to_go': 3,
+            'total': 4,
+            # The single's tracklist isn't read yet.
+            'unread': 1,
+            'repeats': 0,
+        }
+    ]
+    assert body['totals']['artist']['total'] == 4
+    assert body['totals']['playlist']['total'] == 0
+
+
 def test_switching_over_the_route(api_db):
     db, watch = api_db
     off = asyncio.run(

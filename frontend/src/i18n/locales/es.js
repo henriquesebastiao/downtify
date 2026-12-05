@@ -1813,6 +1813,32 @@ export default {
       not_own: 'Colaboración o bootleg',
     },
   },
+  watchProgress: {
+    title: 'Progreso de descarga',
+    titleArtists: 'Artistas vigilados: progreso de descarga',
+    titlePlaylists: 'Listas vigiladas: progreso de descarga',
+    colProgress: 'Progreso',
+    done: 'Descargadas',
+    toGo: 'Pendientes',
+    failed: 'Fallidas',
+    summary:
+      '{done} de {total} canciones descargadas · {complete} de {watches} seguimientos completos',
+    tooltip:
+      '{done} de {total} canciones descargadas · {toGo} pendientes · {failed} fallidas',
+    failedShort: '{count} fallidas',
+    failedHint:
+      'Ninguna fuente tenía aún estas canciones. Los seguimientos las vuelven a intentar más tarde; abre la lista Aún faltan de la cola para intentarlo ya.',
+    unread: 'Lanzamientos aún sin contar: {count}',
+    unreadHint:
+      'Todavía no se han leído sus listas de pistas, así que el total puede crecer. Comprobar todos los artistas, en la pestaña Buscados, las lee sin descargar nada.',
+    repeats: 'Canciones descargadas más de una vez: {count}',
+    repeatsHint:
+      'Unas pocas es normal (un archivo borrado y descargado de nuevo). Muchas en un mismo seguimiento pueden indicar que descarga las mismas canciones una y otra vez.',
+    filterFailing: 'Canciones fallidas',
+    sortProgress: 'Progreso',
+    sortFailed: 'Canciones fallidas',
+    loadFailed: 'No se pudo cargar el progreso.',
+  },
   watchStats: {
     colActivity: 'Actividad',
     colStorage: 'Almacenamiento',
