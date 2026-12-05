@@ -2000,6 +2000,11 @@ export default {
     musicVideoFormatHint:
       'MP4 се възпроизвежда навсякъде. Изберете MKV, ако медийният ви сървър показва MP4 видеата като песни.',
     searchGroup: 'Търсене',
+    searchPlaceholder: 'Търсене в настройките',
+    searchLabel: 'Търсене в настройките',
+    searchClear: 'Изчисти търсенето',
+    searchLoading: 'Търсене…',
+    searchNothing: 'Нищо в настройките не отговаря на „{query}“',
     playlistsGroup: 'Плейлисти',
     showPublicPlaylists: 'Показвай публичните плейлисти',
     showPublicPlaylistsHint:

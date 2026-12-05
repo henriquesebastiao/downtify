@@ -2002,6 +2002,11 @@ export default {
     musicVideoFormatHint:
       'MP4 her yerde oynar. Medya sunucun MP4 videoları şarkı olarak listeliyorsa MKV seç.',
     searchGroup: 'Arama',
+    searchPlaceholder: 'Ayarlarda ara',
+    searchLabel: 'Ayarlarda ara',
+    searchClear: 'Aramayı temizle',
+    searchLoading: 'Aranıyor…',
+    searchNothing: 'Ayarlarda “{query}” ile eşleşen bir şey yok',
     playlistsGroup: 'Çalma listeleri',
     showPublicPlaylists: 'Herkese açık listeleri göster',
     showPublicPlaylistsHint:

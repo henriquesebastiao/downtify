@@ -2066,6 +2066,11 @@ export default {
     musicVideoFormatHint:
       'MP4 läuft überall. Wähle MKV, wenn dein Medienserver MP4-Videos als Songs auflistet.',
     searchGroup: 'Suche',
+    searchPlaceholder: 'Einstellungen durchsuchen',
+    searchLabel: 'Einstellungen durchsuchen',
+    searchClear: 'Suche leeren',
+    searchLoading: 'Suche…',
+    searchNothing: 'Nichts in den Einstellungen passt zu „{query}“',
     playlistsGroup: 'Playlists',
     showPublicPlaylists: 'Öffentliche Playlists anzeigen',
     showPublicPlaylistsHint:

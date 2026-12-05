@@ -2048,6 +2048,11 @@ export default {
     musicVideoFormatHint:
       'Το MP4 παίζει παντού. Επιλέξτε MKV αν ο διακομιστής πολυμέσων σας εμφανίζει τα βίντεο MP4 ως τραγούδια.',
     searchGroup: 'Αναζήτηση',
+    searchPlaceholder: 'Αναζήτηση ρυθμίσεων',
+    searchLabel: 'Αναζήτηση ρυθμίσεων',
+    searchClear: 'Καθαρισμός αναζήτησης',
+    searchLoading: 'Αναζήτηση…',
+    searchNothing: 'Τίποτα στις ρυθμίσεις δεν ταιριάζει με «{query}»',
     playlistsGroup: 'Λίστες',
     showPublicPlaylists: 'Εμφάνιση δημόσιων λιστών',
     showPublicPlaylistsHint:

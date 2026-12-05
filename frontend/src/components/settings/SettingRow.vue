@@ -1,5 +1,6 @@
 <template>
   <div
+    data-setting-row
     class="flex gap-4 px-5 py-4"
     :class="
       stacked

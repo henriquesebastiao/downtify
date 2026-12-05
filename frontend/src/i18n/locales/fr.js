@@ -2061,6 +2061,11 @@ export default {
     musicVideoFormatHint:
       'Le MP4 se lit partout. Choisissez MKV si votre serveur multimédia affiche les vidéos MP4 comme des titres.',
     searchGroup: 'Recherche',
+    searchPlaceholder: 'Rechercher dans les paramètres',
+    searchLabel: 'Rechercher dans les paramètres',
+    searchClear: 'Effacer la recherche',
+    searchLoading: 'Recherche…',
+    searchNothing: 'Rien dans les paramètres ne correspond à « {query} »',
     playlistsGroup: 'Playlists',
     showPublicPlaylists: 'Afficher les playlists publiques',
     showPublicPlaylistsHint:

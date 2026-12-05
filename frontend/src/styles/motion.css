@@ -408,6 +408,25 @@
   opacity: 0;
 }
 
+/* ------------------------------------------------------ settings search */
+
+/* The setting a search result leads to lights up for a moment. */
+.setting-found {
+  border-radius: var(--radius-panel);
+  animation: setting-found 2s ease-out;
+}
+@keyframes setting-found {
+  0%,
+  45% {
+    background-color: color-mix(in srgb, var(--c-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 2px var(--c-accent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+
 /* ------------------------------------------------------- reduced motion */
 
 /* The loops get still versions: a plain skeleton, a dimmed full bar. */
