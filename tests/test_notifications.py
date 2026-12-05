@@ -12,6 +12,7 @@ import pytest
 from downtify.integrations import discord_bot, notifications
 from downtify.integrations.notifications import Dispatcher, Message, Task
 from downtify.services import state as app_state
+from downtify.web.routes import backups as backup_routes
 from downtify.web.routes import notifications as notification_routes
 
 WEBHOOK = 'https://discord.com/api/webhooks/1/secret-token'
@@ -821,3 +822,36 @@ def test_a_format_scan_says_what_it_found(monkeypatch):
 def test_failed_lists_are_counted():
     fields = notification_routes.summary_fields({'failed': [1, 2]})
     assert ('Failed', '2') in fields
+
+
+def test_successful_backup_sends_nothing(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        backup_routes.notifications,
+        'task_finished',
+        lambda *a, **kw: calls.append((a, kw)),
+    )
+    monkeypatch.setattr(backup_routes, '_make', object)
+    _run(backup_routes.back_up('auto'))
+    assert calls == []
+
+
+def test_failed_backup_is_reported(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        backup_routes.notifications,
+        'task_finished',
+        lambda *a, **kw: calls.append((a, kw)),
+    )
+
+    def boom():
+        raise OSError('disk full')
+
+    monkeypatch.setattr(backup_routes, '_make', boom)
+    try:
+        _run(backup_routes.back_up('auto'))
+    except OSError:
+        pass
+    assert calls == [
+        (('backup', 'Backup'), {'failed': True, 'error': 'disk full'})
+    ]

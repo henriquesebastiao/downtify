@@ -118,14 +118,8 @@ async def back_up(trigger: str) -> backup.BackupInfo:
             )
             raise
         _last_error.clear()
-        notifications.task_finished(
-            'backup',
-            'Backup',
-            summary=[
-                ('Watches', f'{info.watches:,}'),
-                ('Songs', f'{info.songs:,}'),
-            ],
-        )
+        # A backup that works says nothing: one runs every day, and a
+        # daily "finished" message is noise. Only a failure is news.
         return info
 
 

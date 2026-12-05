@@ -16,7 +16,7 @@ It is **off** until you turn it on: with the main switch off, Downtify makes no 
 | Library upgrade (cover art, lyrics, tags) | The [Library upgrade](library-upgrade.md) scan, then the run that repairs cover art, lyrics, tags or ISRC codes. The finish message says how many songs were updated and, for lyrics, how many got some. |
 | Star ratings                              | Each [Ratings from Deezer](navidrome-ratings.md) run and preview, scheduled or started by hand.                                                                                                          |
 | Wanted catch-up                           | **Check all now** and **Download all** on the Wanted list of the [artist watches](playlist-monitor.md).                                                                                                  |
-| Backups                                   | Each [backup](backups.md), automatic or **Back up now**.                                                                                                                                                 |
+| Backups                                   | A [backup](backups.md) that failed, automatic or **Back up now**. A backup that works sends nothing, so a daily backup stays quiet.                                                                      |
 
 For each task you pick the moments you want to hear about: **Started**, **Progress**, **Finished** and **Failed**.
 
