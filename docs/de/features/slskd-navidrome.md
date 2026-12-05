@@ -55,7 +55,7 @@ Das Bearbeiten eines Felds löscht das letzte Ergebnis, da es nicht mehr beschre
 
 ### Wie ein Titel zugeordnet wird
 
-Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Ergebnisse danach, wie gut Dateiname und Länge zum Titel passen. Bei gleich guten Treffern bevorzugt es MP3, dann FLAC, und überspringt Dateien, die eine Bitrate unter 256 kbps melden. Es probiert bis zu fünf Kandidaten nacheinander. Wenn eine Übertragung endet, prüft Downtify Tags und Länge der Datei gegen den Titel, bevor es sie behält.
+Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Ergebnisse danach, wie gut Dateiname und Länge zum Titel passen. Bei gleich guten Treffern bevorzugt es MP3, dann FLAC, und überspringt Dateien, die eine Bitrate unter 256 kbps melden. Es probiert bis zu fünf Kandidaten nacheinander. Wenn eine Übertragung endet, prüft Downtify Tags und Länge der Datei gegen den Titel, bevor es sie behält. Eine Datei, deren Name oder Ordner eine andere Version des Titels nennt – einen Mix, Edit, Dub, VIP, Mashup, eine Demo-, Session- oder Akustikversion wie `(Josh Harris Mix)` oder `(Radio Edit)` –, wird übersprungen, außer der Titel, das Album oder der Künstler des Titels selbst enthält dieses Wort; `(Original Mix)`, `(Album Version)`, Remaster und Editionsordner wie `Hot Fuss (Deluxe Version)` bleiben erhalten.
 
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des **Gesamtzeitlimits**, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 

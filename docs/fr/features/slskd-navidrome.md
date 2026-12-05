@@ -55,7 +55,7 @@ Modifier un champ efface le dernier résultat, puisqu’il ne décrit plus ce qu
 
 ### Comment un morceau est apparié
 
-Downtify cherche dans slskd avec le titre et l’artiste du morceau et classe les résultats selon la proximité du nom de fichier et de la durée avec le morceau. À correspondance égale, il préfère le MP3, puis le FLAC, et ignore les fichiers qui annoncent un débit inférieur à 256 kbps. Il essaie jusqu’à cinq candidats, l’un après l’autre. Quand un transfert se termine, Downtify vérifie les tags et la durée du fichier par rapport au morceau avant de le conserver.
+Downtify cherche dans slskd avec le titre et l’artiste du morceau et classe les résultats selon la proximité du nom de fichier et de la durée avec le morceau. À correspondance égale, il préfère le MP3, puis le FLAC, et ignore les fichiers qui annoncent un débit inférieur à 256 kbps. Il essaie jusqu’à cinq candidats, l’un après l’autre. Quand un transfert se termine, Downtify vérifie les tags et la durée du fichier par rapport au morceau avant de le conserver. Un fichier dont le nom ou le dossier désigne une autre version du morceau — un mix, edit, dub, VIP, mashup, une démo, une session ou une version acoustique comme `(Josh Harris Mix)` ou `(Radio Edit)` — est ignoré, sauf si le titre, l’album ou l’artiste du morceau lui-même contient ce mot ; `(Original Mix)`, `(Album Version)`, les remasters et les dossiers d’édition comme `Hot Fuss (Deluxe Version)` sont conservés.
 
 Si rien d’acceptable ne se présente, que le transfert ne se termine pas dans le **Délai total**, ou qu’il reste en file chez le pair distant sans progresser plus longtemps que le **Délai en file**, Downtify passe à la source audio suivante.
 

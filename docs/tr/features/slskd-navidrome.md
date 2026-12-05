@@ -55,7 +55,7 @@ Herhangi bir alanı düzenlemek son sonucu temizler, çünkü artık formdakini 
 
 ### Bir parça nasıl eşleştirilir
 
-Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçları dosya adı ve süresinin parçayla ne kadar uyuştuğuna göre sıralar. Eşit derecede iyi eşleşmeler arasında önce MP3’ü, sonra FLAC’i tercih eder ve 256 kbps’in altında bit hızı bildiren dosyaları atlar. Arka arkaya en fazla beş adayı dener. Bir aktarım bitince Downtify dosyayı tutmadan önce etiketlerini ve süresini parçayla karşılaştırır.
+Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçları dosya adı ve süresinin parçayla ne kadar uyuştuğuna göre sıralar. Eşit derecede iyi eşleşmeler arasında önce MP3’ü, sonra FLAC’i tercih eder ve 256 kbps’in altında bit hızı bildiren dosyaları atlar. Arka arkaya en fazla beş adayı dener. Bir aktarım bitince Downtify dosyayı tutmadan önce etiketlerini ve süresini parçayla karşılaştırır. Adı veya klasörü şarkının başka bir sürümünü belirten bir dosya — `(Josh Harris Mix)` ya da `(Radio Edit)` gibi bir mix, edit, dub, VIP, mashup, demo, session veya akustik sürüm — parçanın kendi başlığında, albümünde ya da sanatçısında o kelime yoksa atlanır; `(Original Mix)`, `(Album Version)`, remaster’lar ve `Hot Fuss (Deluxe Version)` gibi baskı klasörleri korunur.
 
 Kabul edilebilir bir şey çıkmazsa, aktarım **Toplam zaman aşımı** içinde bitmezse veya uzak eşte **Kuyruk zaman aşımı**’ndan uzun süre ilerlemeden kuyrukta beklerse, Downtify sonraki ses kaynağına geçer.
 

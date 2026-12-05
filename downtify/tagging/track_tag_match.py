@@ -175,6 +175,96 @@ _MIX_VARIANT_MARKERS = (
 )
 
 MIX_VARIANT_REMOTE_SKIP_KEYWORDS = frozenset({'extended'})
+#: The mix labels slskd's last-resort pass may still take.
+MIX_VARIANT_PHRASES = _MIX_VARIANT_MARKERS
+
+#: Words that name another version of a song. A Soulseek file whose name
+#: or folder adds one the song's own title, album and artists don't have
+#: is another version and never taken: "(Josh Harris Mix)" is not the
+#: song. Whole words only ("Mixtape" is not "mix").
+OTHER_VERSION_WORDS = frozenset({
+    'mix',
+    'edit',
+    'version',
+    'dub',
+    'rework',
+    'bootleg',
+    'mashup',
+    'vip',
+    'flip',
+    'live',
+    'demo',
+    'session',
+    'acoustic',
+    'unplugged',
+    'cover',
+    'remix',
+    'instrumental',
+    'karaoke',
+})
+#: ...except these, which name the song itself, or an album edition
+#: whose folder holds the usual recordings ("Hot Fuss (Deluxe Version)").
+SAME_VERSION_PHRASES = (
+    'original mix',
+    'album version',
+    'original version',
+    'deluxe version',
+    'expanded version',
+    'special version',
+    'explicit version',
+    'track version',
+    'remastered',
+    'remaster',
+)
+_WORD_RE = re.compile(r'[^\W_]+')
+
+
+def _plain_words(text: Any) -> list[str]:
+    return _WORD_RE.findall(fold_accents(str(text or '')).casefold())
+
+
+def _without_phrases(words: list[str], phrases: tuple[str, ...]) -> list[str]:
+    text = f' {" ".join(words)} '
+    for phrase in phrases:
+        while f' {phrase} ' in text:
+            text = text.replace(f' {phrase} ', ' ')
+    return text.split()
+
+
+def other_version_word(
+    song: dict[str, Any],
+    filename: str,
+    *,
+    also_same: tuple[str, ...] = (),
+) -> str:
+    """The version word (``mix``, ``edit``, ``live``...) that the Soulseek
+    *filename* or its own folder adds to *song*, ``''`` when none: such a
+    file is another version of the song.
+
+    The song's title, album and artists' words are its own ("Mix It Up",
+    "Little Mix"). :data:`SAME_VERSION_PHRASES` and *also_same* never
+    count, and neither does ``version`` in the folder: a folder names the
+    album's edition ("Hot Fuss (UK Version)"), not the song's version."""
+
+    parts = str(filename or '').replace('\\', '/').split('/')
+    leaf = parts[-1]
+    name = leaf.rsplit('.', 1)[0] if '.' in leaf else leaf
+    folder = parts[-2] if len(parts) > 1 else ''
+    own = set(
+        _plain_words(song.get('name'))
+        + _plain_words(song.get('album_name'))
+        + _plain_words(' '.join(str(a) for a in song.get('artists') or []))
+    )
+    same = SAME_VERSION_PHRASES + also_same
+    folder_words = [
+        w
+        for w in _without_phrases(_plain_words(folder), same)
+        if w != 'version'
+    ]
+    for word in folder_words + _without_phrases(_plain_words(name), same):
+        if word in OTHER_VERSION_WORDS and word not in own:
+            return word
+    return ''
 
 
 def strip_mix_suffix(title: str) -> str:
