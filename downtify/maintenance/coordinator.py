@@ -257,22 +257,41 @@ class Coordinator:
         """Running heavy tasks, plus started runs whose task isn't there
         yet. A run and its own task are one slot."""
 
-        keys = {
-            t.key
+        heavy = {
+            t.key: t
             for t in tasks
             if t.state == 'running' and _matching_kind(t) is not None
         }
+        keys = set(heavy)
         claimed = {
             live.task_key
             for live in self._live.values()
             if live.task_key in keys
         }
         # A run not yet joined to a task may be one of the unclaimed
-        # tasks, so count whichever is larger, never both.
-        pending = sum(
-            1 for live in self._live.values() if live.task_key is None
-        )
-        return len(claimed) + max(len(keys - claimed), pending)
+        # tasks, but only one of its own kind that it did not see running
+        # when it started. Otherwise it takes a slot of its own.
+        free = keys - claimed
+        extra = 0
+        for run in self._running:
+            live = self._live[run['run_id']]
+            if live.task_key is not None:
+                continue
+            kind = HEAVY_KINDS[run['kind']]
+            match = next(
+                (
+                    k
+                    for k in sorted(free)
+                    if k not in live.ignore and _matches(kind, heavy[k])
+                ),
+                None,
+            )
+            if match is None:
+                extra += 1
+            else:
+                free.discard(match)
+                claimed.add(match)
+        return len(claimed) + len(free) + extra
 
     def _free_slot(self, tasks: list[Task], level: str) -> bool:
         used, budget = self._last_used, self._last_budget

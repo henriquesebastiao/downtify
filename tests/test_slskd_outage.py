@@ -262,6 +262,7 @@ def test_new_event_reaches_channels_saved_before_it():
         'watch_failing',
         'disk_space',
         'spotify',
+        'memory',
     ]
 
 

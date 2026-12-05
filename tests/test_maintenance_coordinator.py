@@ -165,3 +165,17 @@ def test_heavy_kinds_match_real_task_titles():
         'Doctor: find formats'
     )
     assert HEAVY_KINDS['upgrade_scan'].task_kind == 'upgrade'
+
+
+def test_outside_task_is_not_absorbed_by_pending_runs():
+    rig = Rig(used=0.9)  # hold: both requests wait
+    rig.tasks = [doctor_task()]  # started from its own page
+    starts = []
+    rig.coord.request('upgrade_scan', lambda: starts.append('a'))
+    rig.coord.request('loudness', lambda: starts.append('b'))
+    rig.used = 0.1  # two slots once hold lifts
+    rig.now += 100
+    rig.coord.tick()  # hold -> careful: one slot, taken by the outside task
+    rig.now += 100
+    rig.coord.tick()  # normal: two slots, one outside + one new run
+    assert len(starts) == 1
