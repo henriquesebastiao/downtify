@@ -2834,6 +2834,7 @@ export default {
     event_watch_failing: "A watch can't be read, or works again",
     event_disk_space: 'Disk almost full: downloads paused or resumed',
     event_spotify: 'Spotify changed its player: fixed by itself, or broken',
+    event_memory: 'Memory is high: heavy jobs wait',
     test: 'Test',
     testHint:
       'Sends one message now with what is filled in above, saved or not.',

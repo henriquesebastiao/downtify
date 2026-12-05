@@ -1,0 +1,167 @@
+from downtify.integrations.notifications import Task
+from downtify.maintenance.coordinator import (
+    HEAVY_KINDS,
+    Coordinator,
+)
+from downtify.maintenance.memory import MemoryReading
+
+GB = 1024**3
+
+
+class Rig:
+    def __init__(self, path=None, used=0.1):
+        self.tasks: list[Task] = []
+        self.now = 1000.0
+        self.used = used  # share of a 1 GB budget
+        self.events: list[tuple[str, str, str]] = []
+        self.coord = Coordinator(
+            sources=lambda: list(self.tasks),
+            settings=lambda: {'memory_budget_gb': 1},
+            read=lambda: MemoryReading(int(self.used * GB), None, None, 'x'),
+            clock=lambda: self.now,
+            emit=lambda e, t, x: self.events.append((e, t, x)),
+        )
+        if path is not None:
+            self.coord.configure(path)
+
+
+def doctor_task(state='running', key='doctor:1', done=0, total=0):
+    return Task(
+        key=key,
+        kind='doctor',
+        title='Doctor health check',
+        state=state,
+        done=done,
+        total=total,
+    )
+
+
+def test_starts_at_once_when_free():
+    rig = Rig()
+    calls = []
+    out = rig.coord.request('doctor_health', lambda: calls.append(1) or 'ok')
+    assert out['state'] == 'running'
+    assert out['result'] == 'ok'
+    assert len(calls) == 1
+
+
+def test_second_heavy_job_waits_then_starts_when_first_ends():
+    rig = Rig(used=0.5)  # one slot only
+    rig.tasks = [doctor_task()]
+    calls = []
+    out = rig.coord.request('upgrade_scan', lambda: calls.append(1))
+    assert out['state'] == 'waiting'
+    assert out['position'] == 1
+    assert calls == []
+    rig.tasks = [doctor_task('done')]
+    rig.coord.tick()
+    assert calls == [1]
+
+
+def test_same_kind_not_queued_twice():
+    rig = Rig(used=0.5)
+    rig.tasks = [doctor_task()]
+    a = rig.coord.request('doctor_health', lambda: None)
+    b = rig.coord.request('doctor_health', lambda: None)
+    assert a['run_id'] == b['run_id']
+    assert len(rig.coord.view()['waiting']) == 1
+
+
+def test_hold_blocks_new_starts_and_emits_once():
+    rig = Rig(used=0.9)
+    calls = []
+    out = rig.coord.request('doctor_health', lambda: calls.append(1))
+    assert out['state'] == 'waiting'
+    for _ in range(3):
+        rig.coord.tick()
+    assert calls == []
+    memory = [e for e in rig.events if e[0] == 'memory']
+    assert len(memory) == 1
+
+
+def test_failed_start_moves_line_on():
+    rig = Rig(used=0.9)
+    started = []
+
+    def bad():
+        raise RuntimeError('nothing scanned')
+
+    rig.coord.request('upgrade_run', bad)
+    rig.coord.request('doctor_health', lambda: started.append(1))
+    rig.used = 0.1
+    rig.now += 100
+    rig.coord.tick()  # hold lifts to careful (one slot): bad fails, next runs
+    rig.now += 100
+    rig.coord.tick()
+    view = rig.coord.view()
+    failed = [h for h in view['history'] if h['state'] == 'failed']
+    assert failed
+    assert failed[0]['error'] == 'nothing scanned'
+    assert started == [1]
+
+
+def test_waiting_runs_become_interrupted_after_reload(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('doctor_health', lambda: None)
+    again = Rig(path=path)
+    interrupted = again.coord.view()['interrupted']
+    assert [r['kind'] for r in interrupted] == ['doctor_health']
+    assert again.coord.view()['waiting'] == []
+
+
+def test_eta_from_recent_speed():
+    rig = Rig()
+    rig.tasks = [doctor_task(done=100, total=3100)]
+    rig.coord.tick()
+    rig.now += 120
+    rig.tasks = [doctor_task(done=700, total=3100)]
+    rig.coord.tick()
+    assert rig.coord.eta_seconds('doctor:1', 700, 3100) == 480
+    assert rig.coord.eta_seconds('nope', 1, 10) is None
+
+
+def test_light_tasks_never_count_as_heavy():
+    rig = Rig(used=0.5)
+    rig.tasks = [
+        Task(
+            key='ratings:1',
+            kind='ratings',
+            title='Star ratings',
+            state='running',
+        )
+    ]
+    calls = []
+    out = rig.coord.request('doctor_health', lambda: calls.append(1))
+    assert out['state'] == 'running'
+    assert calls == [1]
+
+
+def test_started_run_takes_a_slot_and_ends_with_its_task():
+    rig = Rig(used=0.5)  # one slot
+    rig.coord.request('doctor_health', lambda: None)
+    out = rig.coord.request('upgrade_scan', lambda: None)
+    assert out['state'] == 'waiting'  # grace-period run holds the slot
+    rig.tasks = [doctor_task()]
+    rig.coord.tick()
+    assert len(rig.coord.view()['running']) == 1  # not counted twice
+    rig.tasks = [doctor_task('failed')]
+    rig.coord.tick()
+    assert rig.coord.view()['history'][0]['state'] == 'failed'
+
+
+def test_started_run_without_task_ends_after_grace():
+    rig = Rig(used=0.5)
+    rig.coord.request('doctor_health', lambda: None)
+    rig.now += 31
+    rig.coord.tick()
+    hist = rig.coord.view()['history']
+    assert hist[0]['state'] == 'done'
+    assert hist[0]['error'] is None
+
+
+def test_heavy_kinds_match_real_task_titles():
+    assert HEAVY_KINDS['doctor_formats'].task_title_prefix == (
+        'Doctor: find formats'
+    )
+    assert HEAVY_KINDS['upgrade_scan'].task_kind == 'upgrade'
