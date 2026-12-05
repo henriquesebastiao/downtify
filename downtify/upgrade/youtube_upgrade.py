@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -242,6 +243,71 @@ def _slskd_stopped(settings: dict[str, Any], client: Any) -> Optional[Outcome]:
     return None
 
 
+#: Words that name another version of a song (ruling 12). A Soulseek
+#: copy whose file name or folder adds one the song's own title, album
+#: and artist don't have is never taken: "(Josh Harris Mix)" is not the
+#: song. Whole words only ("Mixtape" is not "mix").
+OTHER_VERSION_WORDS = frozenset({
+    'mix',
+    'edit',
+    'version',
+    'dub',
+    'rework',
+    'bootleg',
+    'mashup',
+    'vip',
+    'flip',
+    'live',
+    'demo',
+    'session',
+    'acoustic',
+    'unplugged',
+    'cover',
+    'remix',
+    'instrumental',
+    'karaoke',
+})
+#: ...except these, which name the song itself.
+SAME_VERSION_PHRASES = (
+    'original mix',
+    'album version',
+    'original version',
+    'remastered',
+    'remaster',
+)
+_WORDS = re.compile(r'[^\W_]+')
+
+
+def _words(text: str) -> list[str]:
+    return _WORDS.findall(str(text or '').casefold())
+
+
+def _without_same_version(words: list[str]) -> list[str]:
+    text = f' {" ".join(words)} '
+    for phrase in SAME_VERSION_PHRASES:
+        text = text.replace(f' {phrase} ', ' ')
+    return text.split()
+
+
+def other_version(row: dict[str, Any], song: dict[str, Any]) -> str:
+    """The version word (``mix``, ``live``...) the candidate's file name
+    or its folder adds to *song*, ``''`` when none: such a copy is
+    another version and is never taken."""
+
+    parts = str(row.get('filename') or '').replace('\\', '/').split('/')
+    name = parts[-1].rsplit('.', 1)[0] if '.' in parts[-1] else parts[-1]
+    folder = parts[-2] if len(parts) > 1 else ''
+    own = set(
+        _words(song.get('name'))
+        + _words(song.get('album_name'))
+        + _words(' '.join(song.get('artists') or []))
+    )
+    for word in _without_same_version(_words(f'{folder} {name}')):
+        if word in OTHER_VERSION_WORDS and word not in own:
+            return word
+    return ''
+
+
 def _candidate_name(row: dict[str, Any]) -> str:
     """The candidate's file name, without slskd's folders."""
 
@@ -393,6 +459,7 @@ async def upgrade_one(
             include_lossless=False,
             client=client,
             why=why,
+            reject=lambda row: other_version(row, song),
         )
     except UpgradeError as exc:
         return _from_error(exc)

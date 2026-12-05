@@ -341,6 +341,29 @@ def _note_miss(why: Optional[dict[str, Any]], reason: str, detail='') -> None:
         why['detail'] = str(detail)[:200]
 
 
+def _reject_rows(
+    ranked: list[dict[str, Any]],
+    reject: Optional[Callable[[dict[str, Any]], str]],
+    min_score: int,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """*ranked* without the rows *reject* names a reason for, and those
+    reasons (of rows that matched well enough, each once, in order)."""
+
+    if reject is None:
+        return ranked, []
+    kept, reasons = [], []
+    for row in ranked:
+        reason = reject(row)
+        if not reason:
+            kept.append(row)
+        elif (
+            int(row.get('match_score') or 0) >= min_score
+            and reason not in reasons
+        ):
+            reasons.append(reason)
+    return kept, reasons
+
+
 def _why_not_picked(
     ranked: list[dict[str, Any]],
     old_kbps: int,
@@ -375,12 +398,18 @@ def search_candidates(
     client: Any = None,
     cancel_check: Optional[Callable[[], None]] = None,
     why: Optional[dict[str, Any]] = None,
+    reject: Optional[Callable[[dict[str, Any]], str]] = None,
 ) -> list[dict[str, Any]]:
     """Search slskd for *song* and return the raw candidate rows worth
     offering (see :func:`pick_candidates`). Raises :class:`UpgradeError`
     when slskd can't be asked; ``[]`` when nobody has a better copy, and
     then *why* (when given) gets ``reason`` and ``detail``: the furthest
-    any query got, one of :data:`SEARCH_MISS_REASONS`."""
+    any query got, one of :data:`SEARCH_MISS_REASONS`.
+
+    *reject* (optional) names why a ranked row is left out before
+    picking (``''`` keeps it), so the next-best row can still win. When
+    every row good enough to match was left out that way, the reason is
+    ``no_match``, the detail listing what *reject* said."""
 
     if not settings.get('enabled'):
         raise UpgradeError('slskd_off')
@@ -432,6 +461,7 @@ def search_candidates(
             ranked = slskd._rank_slskd_candidates(
                 song, responses, settings, include_busy=True
             )
+            ranked, rejected = _reject_rows(ranked, reject, min_score)
             picked = pick_candidates(
                 ranked,
                 old_kbps,
@@ -443,7 +473,15 @@ def search_candidates(
                 if why is not None:
                     why.clear()
                 return picked
-            if why is not None:
+            if rejected and not any(
+                int(r.get('match_score') or 0) >= min_score for r in ranked
+            ):
+                _note_miss(
+                    why,
+                    'no_match',
+                    f'only other versions ({"/".join(rejected)})',
+                )
+            elif why is not None:
                 _note_miss(
                     why,
                     *_why_not_picked(
