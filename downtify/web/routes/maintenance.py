@@ -14,7 +14,8 @@ start the ones that need no options. The turn-taking itself is in
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Callable
+import time
+from typing import Any, Callable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
@@ -81,6 +82,7 @@ async def maintenance_loop() -> None:
         coord = coordinator_module.coordinator
         if coord is not None:
             try:
+                await asyncio.to_thread(refresh_song_count)
                 await asyncio.to_thread(coord.tick)
             except Exception:
                 logger.opt(exception=True).warning('maintenance: tick failed')
@@ -102,11 +104,29 @@ def _kind_info(kind: str) -> dict[str, Any]:
     }
 
 
-def _songs() -> int:
+#: Songs in the library, counted by the loop and shown by the page: a
+#: request never walks the library listing itself.
+SONG_COUNT_SECONDS = 600
+_songs_count = 0
+_songs_at: Optional[float] = None
+
+
+def refresh_song_count(now: Optional[float] = None) -> None:
+    """Count the library again when the last count is old (worker thread)."""
+
+    global _songs_count, _songs_at
+    now = time.monotonic() if now is None else now
+    if _songs_at is not None and now - _songs_at < SONG_COUNT_SECONDS:
+        return
+    _songs_at = now
     try:
-        return len(list_library_entries(app_state.library_context()))
+        _songs_count = len(list_library_entries(app_state.library_context()))
     except Exception:
-        return 0
+        logger.opt(exception=True).debug('maintenance: song count failed')
+
+
+def _songs() -> int:
+    return _songs_count
 
 
 def _view(coord: Coordinator) -> dict[str, Any]:

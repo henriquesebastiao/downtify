@@ -43,6 +43,12 @@ SAMPLE_WINDOW = 600.0
 SAMPLE_MIN_SPAN = 60.0
 
 
+class NotReady(Exception):
+    """Raised by a ``start`` that cannot begin yet (for example the Doctor
+    is busy with another job). The run stays first in line and is tried
+    again on a later tick; it is not recorded as failed."""
+
+
 @dataclass
 class HeavyKind:
     kind: str
@@ -485,6 +491,17 @@ class Coordinator:
                 if start is None:
                     raise RuntimeError('Nothing to start')
                 start()
+            except NotReady:
+                with self._lock:
+                    if run in self._running:
+                        self._running.remove(run)
+                    self._live.pop(run['run_id'], None)
+                    run['state'] = 'waiting'
+                    run['started_at'] = None
+                    self._waiting.insert(0, run)
+                    self._starts[run['run_id']] = start
+                    self._save()
+                return
             except Exception as exc:
                 logger.opt(exception=True).debug('maintenance: start failed')
                 with self._lock:

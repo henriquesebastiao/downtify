@@ -115,6 +115,7 @@ from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.library.trash import TrashError
 from downtify.library.usage import duplicates
 from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance.coordinator import NotReady
 from downtify.metadata import deezer, spotify
 from downtify.playlists import m3u
 from downtify.playlists.identity import made_by_downtify, playlist_key
@@ -259,7 +260,16 @@ async def _heavy(
 
     if _busy():
         raise HTTPException(409, detail={'code': 'doctor_busy'})
-    return await maintenance_gate.run(kind, start, options=options)
+
+    def when_free() -> dict[str, Any]:
+        # The Doctor can be taken (by another queued Doctor job, or an
+        # slskd one that started at once) between the request and this
+        # run's turn: wait for it, don't fail.
+        if _busy():
+            raise NotReady
+        return start()
+
+    return await maintenance_gate.run(kind, when_free, options=options)
 
 
 def _state_settings() -> dict[str, Any]:

@@ -800,7 +800,13 @@ def loudness_starter(request: Optional[Request]) -> Callable[[], Any]:
         if runner is None:
             raise HTTPException(status_code=503, detail='Starting up')
         try:
-            entries = access.entries_for_request(request)
+            # No request: the Maintenance page's start, which is admin-only
+            # and measures the whole library, as an admin's request does.
+            entries = (
+                access.listing_for_request(app_state.library_context())
+                if request is None
+                else access.entries_for_request(request)
+            )
             runner.start([entry['file'] for entry in entries])
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc

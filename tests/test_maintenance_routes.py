@@ -13,6 +13,7 @@ from downtify.core import paths as core_paths
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance.coordinator import Coordinator
 from downtify.maintenance.memory import MemoryReading
+from downtify.services import access
 from downtify.services import state as app_state
 from downtify.web import app as web_app
 from downtify.web.routes import doctor as doctor_routes
@@ -351,6 +352,7 @@ def test_maintenance_loop_ticks(monkeypatch):
 
     monkeypatch.setattr(coordinator_module, 'coordinator', Coord())
     monkeypatch.setattr(maintenance_routes, 'LOOP_SECONDS', 0)
+    monkeypatch.setattr(maintenance_routes, 'refresh_song_count', lambda: None)
 
     async def go():
         with pytest.raises(asyncio.CancelledError):
@@ -358,3 +360,116 @@ def test_maintenance_loop_ticks(monkeypatch):
 
     asyncio.run(go())
     assert len(ticks) == 3
+
+
+def test_page_loudness_start_measures_the_whole_library(
+    client, rig, monkeypatch
+):
+    started = []
+
+    class Runner:
+        def start(self, files):  # noqa: PLR6301
+            started.append(list(files))
+
+        def status(self):  # noqa: PLR6301
+            return {'active': True, 'total': len(started[-1])}
+
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', Runner())
+    monkeypatch.setattr(
+        access,
+        'listing_for_request',
+        lambda ctx: [{'file': 'a.mp3'}, {'file': 'b/c.mp3'}],
+    )
+    out = client.post('/api/maintenance/start/loudness')
+    assert out.status_code == 200
+    assert started == [['a.mp3', 'b/c.mp3']]
+
+
+def test_low_bitrate_chunks_queued_together_are_all_searched(
+    client, rig, monkeypatch
+):
+    # Another heavy job holds the only slot, so every chunk waits.
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+    names = [f'song{i}.mp3' for i in range(6)]
+    monkeypatch.setattr(low_bitrate_routes, '_pending', {})
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: True)
+    monkeypatch.setattr(
+        low_bitrate_routes, '_entries', lambda: {n: {'file': n} for n in names}
+    )
+    searched = []
+
+    async def search_task(files, entries, lossless):
+        searched.extend(files)
+
+    monkeypatch.setattr(low_bitrate_routes, '_search_task', search_task)
+    monkeypatch.setattr(
+        low_bitrate_routes.app_state,
+        'spawn_task',
+        lambda coro, name=None: (
+            searched.extend(coro.cr_frame.f_locals['files']),
+            coro.close(),
+        ),
+    )
+    for chunk in (names[:2], names[2:4], names[4:]):
+        out = client.post(
+            '/api/library/low-bitrate/search', json={'files': chunk}
+        )
+        assert out.status_code == 202
+        assert out.json()['waiting'] is True
+    assert searched == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert sorted(searched) == sorted(names)
+    assert low_bitrate_routes._pending == {}
+
+
+def test_queued_doctor_jobs_wait_for_each_other(client, rig, monkeypatch):
+    app_state.state.upgrade_runner = FakeRunner('scanning')
+    started = []
+
+    def start(kind, work):
+        doctor_routes._job.clear()
+        doctor_routes._job.update({
+            'id': kind,
+            'kind': kind,
+            'state': 'running',
+        })
+        started.append(kind)
+        return {'kind': kind}
+
+    monkeypatch.setattr(doctor_routes, '_start', start)
+    first = client.post('/api/doctor/scan')
+    second = client.post('/api/doctor/broken/scan')
+    assert (first.status_code, second.status_code) == (202, 202)
+    # Room for two jobs at once; the Doctor still has room for one.
+    app_state.state.upgrade_runner = FakeRunner()
+    rig.reading = MemoryReading(int(0.1 * GB), None, None, 'cgroup2')
+    rig.coord.tick()
+    assert started == ['health']
+    view = rig.coord.view()
+    assert [r['kind'] for r in view['waiting']] == ['doctor_broken']
+    assert view['history'] == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == ['health', 'broken']
+
+
+def test_song_count_is_cached_not_read_by_the_page(client, rig, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        maintenance_routes,
+        'list_library_entries',
+        lambda ctx: calls.append(1) or [{}] * 3,
+    )
+    monkeypatch.setattr(maintenance_routes, '_songs_at', None)
+    client.get('/api/maintenance')
+    assert calls == []
+    maintenance_routes.refresh_song_count(now=100.0)
+    maintenance_routes.refresh_song_count(now=200.0)
+    assert calls == [1]
+    maintenance_routes.refresh_song_count(now=100.0 + 601)
+    assert calls == [1, 1]

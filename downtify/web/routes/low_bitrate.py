@@ -79,6 +79,9 @@ _searches: dict[str, dict[str, Any]] = {}
 #: ``{file: {state, job_id, message, code, new_file, ...}}``.
 _replacements: dict[str, dict[str, Any]] = {}
 _search_slots: Optional[asyncio.Semaphore] = None
+#: Files asked for and not yet taken by a search run, with their entry and
+#: whether lossless copies count.
+_pending: dict[str, tuple[dict[str, Any], bool]] = {}
 
 
 class Files(BaseModel):
@@ -266,27 +269,36 @@ async def low_bitrate_search(payload: Files) -> Any:
     if not files:
         return {'queued': 0}
     lossless = payload.include_lossless
+    # Every request adds its files here. The coordinator keeps one run per
+    # kind in line, so a later request's own start may never be called:
+    # whichever start does run takes everything pending.
+    for file in files:
+        _pending[file] = (entries[file], lossless)
 
     def start() -> dict[str, Any]:
+        taken = dict(_pending)
+        _pending.clear()
         # Marked queued only now, so a search that waits its turn is not
         # taken for one that is running.
-        chosen = [
-            f
-            for f in files
-            if _searches.get(f, {}).get('state') not in {'queued', 'searching'}
-        ]
-        for file in chosen:
+        chosen: dict[bool, dict[str, Any]] = {}
+        for file, (entry, include_lossless) in taken.items():
+            if _searches.get(file, {}).get('state') in {
+                'queued',
+                'searching',
+            }:
+                continue
             _searches[file] = {
                 'state': 'queued',
                 'candidates': [],
-                'lossless': lossless,
+                'lossless': include_lossless,
             }
-        if chosen:
+            chosen.setdefault(include_lossless, {})[file] = entry
+        for include_lossless, group in chosen.items():
             app_state.spawn_task(
-                _search_task(chosen, entries, lossless),
+                _search_task(list(group), group, include_lossless),
                 name='low-bitrate-search',
             )
-        return {'queued': len(chosen)}
+        return {'queued': sum(len(g) for g in chosen.values())}
 
     return await maintenance_gate.run(
         'low_bitrate_find', start, options={'files': len(files)}
