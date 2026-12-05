@@ -3843,7 +3843,7 @@ export default {
     trueQuality:
       'A YouTube és a YouTube Music nagyjából 128–160 kbps-os hangot ad. A Downtify a választott formátumban menti, például MP3 320-ként, de a címke nem tudja visszaadni, ami a forrásban nem volt meg. Valódi 320 kbps-os másolatok a Soulseekről jönnek.',
     howItWorks:
-      'A Downtify megkeresi a YouTube-ról jött dalokat, és ismert forrás nélküli régebbi dalok hangját is ellenőrzi. Mindegyikhez keres a Soulseeken (slskd). Ha egy másolat minden ellenőrzésen átmegy, magától lecseréli a dalt, a régi fájl pedig a zenei kukába kerül, ahonnan visszaállíthatod. Azok a másolatok, amelyekben nem biztos, az Ellenőrzésre vár alatt várnak rád.',
+      'A Downtify megkeresi a YouTube-ról jött dalokat, és ismert forrás nélküli régebbi dalok hangját is ellenőrzi. Mindegyikhez keres a Soulseeken (slskd). Ha egy másolat minden ellenőrzésen átmegy, magától lecseréli a dalt, a régi fájl pedig a zenei kukába kerül, ahonnan visszaállíthatod. Ha a Soulseeken nincs biztos másolat, a dal YouTube-másolat marad. Egyszerre egy dalon dolgozik, megvárja, amíg a saját letöltéseid befejeződnek, és szünetet tart a dalok között, hogy ne terhelje túl az slskd-t.',
     slskdOff:
       'A Soulseek (slskd) nincs beállítva, így semmi sem javítható fel. Kapcsold be a Beállítások → Hangforrások alatt.',
     trashOff:
@@ -3859,6 +3859,7 @@ export default {
     running: 'Folyamatban…',
     idle: 'Nem fut',
     current: 'Most: {file}',
+    waitingForDownloads: 'Vár, amíg a letöltéseid befejeződnek',
     analysing: 'Ismert forrás nélküli dalok ellenőrzése: {done} / {total}',
     confirmTitle: 'Indulhat a feljavítás?',
     confirmBody:
@@ -3867,8 +3868,7 @@ export default {
       found: 'Megtalálva',
       waiting: 'Várakozik',
       upgraded: 'Feljavítva',
-      failed: 'Nem sikerült',
-      review: 'Ellenőrzésre vár',
+      failed: 'YouTube-másolat maradt',
       fine: 'Már jó',
       missing: 'Már nincs a könyvtárban',
     },
@@ -3883,13 +3883,13 @@ export default {
       not_configured:
         'Leállt: az slskd nincs beállítva. Töltsd ki a Beállítások → Hangforrások alatt, majd nyomd meg az Indítást.',
     },
-    failedTitle: 'Nem sikerült feljavítani',
+    failedTitle: 'YouTube-másolat maradt',
     failedHint:
-      'Okok szerint csoportosítva, azzal együtt, ami segíthet. Az slskd-beállítások mentése után ezek a dalok a következő futáskor újra sorra kerülnek.',
+      'A Soulseeken nem volt elég jó vagy biztos másolat ezekhez a dalokhoz, ezért YouTube-másolatok maradnak. Maguktól nem próbálja újra őket: nyomd meg az Újra gombot, ha újra keresnél. Ok szerint csoportosítva, azzal, ami segíthet.',
     tryAgain: 'Újra',
     tryAgainAll: 'Mind újra',
     noRetry:
-      'A Mind újra kihagyja ezt az okot: a beállítások módosítása nem segít.',
+      'A Mind újra kihagyja ezt az okot: egy újabb próba magában nem segít.',
     retried: {
       one: '{count} dal a következő futáskor újra sorra kerül.',
       other: '{count} dal a következő futáskor újra sorra kerül.',
@@ -3900,17 +3900,6 @@ export default {
     },
     showSongs: 'Dalok mutatása',
     hideSongs: 'Dalok elrejtése',
-    reviewTitle: 'Ellenőrzésre vár',
-    reviewHint:
-      'A Downtify nem volt biztos ezekben a másolatokban. Az Elfogadás lecseréli a dalt (a régi fájl a zenei kukába kerül). Az Elutasítás meghagyja a fájlodat úgy, ahogy van.',
-    review: {
-      weak_match: 'A másolat talán a dal egy másik változata.',
-      unsure: 'A másolat hangját nem sikerült biztosan ellenőrizni.',
-    },
-    accept: 'Elfogadás',
-    reject: 'Elutasítás',
-    match: 'egyezés {score}',
-    acceptFailed: 'Nem javult fel: {reason}',
     upgradedTitle: 'Nemrég feljavítva',
     upgradedHint:
       'A régi fájlok a zenei kukában vannak. Állíts vissza ott egyet a feljavítás visszavonásához.',
@@ -3920,9 +3909,13 @@ export default {
     panelHint:
       'A YouTube-ról jött dalok valójában kb. 128–160 kbps-osak, akkor is, ha MP3 320-ként vannak mentve. Cseréld le őket automatikusan valódi Soulseek-másolatokra.',
     open: 'Megnyitás',
+    queueTitle: 'YouTube-letöltések feljavítása folyamatban',
+    queueLeft: 'Még {left} / {total}',
+    queueNightly: 'A YouTube-letöltések feljavítása minden éjjel 3:00-kor fut',
     reasons: {
       no_results: 'Senki sem osztotta meg',
       no_match: 'Egy másolat sem egyezett',
+      weak_match: 'Csak gyenge egyezések',
       low_confidence: 'Az egyezés nem elég közeli',
       quality_filtered: 'Nincs elég jó másolat',
       not_better: 'Nincs a tiédnél jobb másolat',
@@ -3933,7 +3926,6 @@ export default {
       length_mismatch: 'Eltérő hossz',
       unreadable: 'Olvashatatlan hang',
       copy_is_transcode: 'A másolat is gyenge minőségű volt',
-      rejected: 'Elutasítottad a másolatot',
       trash_off: 'A zenei kuka ki van kapcsolva',
       trash_refused: 'A zenei kuka nem fogadta be',
       merge_refused: 'A lejátszási listák és kedvelések nem költöztek át',
@@ -3949,6 +3941,8 @@ export default {
         'A keresés idején senki sem osztotta meg ezt a dalt a Soulseeken. Ritka dalok gyakran nincsenek ott, egy későbbi próbálkozás megtalálhatja őket. A hosszabb Teljes időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) több időt ad a keresésnek.',
       no_match:
         'Jöttek másolatok, de egyik sem egyezett elég pontosan a címmel, az előadóval és a hosszal. Nézd meg a dal címkéit a könyvtárban; ezen egy beállítás sem változtat.',
+      weak_match:
+        'Csak pontatlanul elnevezett másolatok kerültek elő (például előadó nélkül a fájlnévben), ezért a dal maradt, ahogy volt, hogy ne kockáztasson rossz változatot. Egy későbbi próba talán jobban elnevezett másolatot talál.',
       low_confidence:
         'Előkerült egy hasonló másolat, de nem egyezett elég jól ahhoz, hogy biztonságos legyen (lehet remix vagy élő változat). Ezen egy beállítás sem változtat; egy későbbi próbálkozás találhat jobb nevű másolatot.',
       quality_filtered:
@@ -3969,8 +3963,6 @@ export default {
         'A letöltött másolat nem volt olvasható hang. Egy újabb próba választhat másik másolatot.',
       copy_is_transcode:
         'A másolat 320 kbps-ot jelzett, de a hangja megmutatta, hogy az is gyenge minőségű hangból készült, ezért nem használtuk. Egy újabb próba találhat valódit.',
-      rejected:
-        'Ezt a másolatot az Ellenőrzésre vár alatt utasítottad el. A Mind újra kihagyja ezeket; nyomd meg az Újra gombot ennél a csoportnál az új kereséshez.',
       trash_off:
         'A zenei kuka ki volt kapcsolva. Kapcsold be a szerveren, majd nyomd meg az Újra gombot.',
       trash_refused:
@@ -3996,7 +3988,6 @@ export default {
       library_only:
         'A csak könyvtár mód be van kapcsolva, így semmit sem lehet letölteni.',
       not_ready: 'A Downtify még indul. Próbáld újra egy pillanat múlva.',
-      not_in_review: 'Ez a dal már nem vár ellenőrzésre.',
       failed: 'Valami hiba történt.',
     },
   },

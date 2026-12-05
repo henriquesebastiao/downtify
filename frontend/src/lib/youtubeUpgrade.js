@@ -1,13 +1,16 @@
 // "Upgrade YouTube downloads" (downtify/upgrade/youtube_upgrade.py):
 // files that really came from YouTube (about 128–160 kbps whatever their
-// label says), replaced by real Soulseek copies. Pure, so it's
-// unit-testable; the page is views/YoutubeUpgradeView.vue.
+// label says), replaced by real Soulseek copies, automatically. Pure, so
+// it's unit-testable; the page is views/YoutubeUpgradeView.vue and the
+// Queue page's banner components/queue/YoutubeUpgradeBanner.vue.
 
-/** Why a file couldn't be upgraded: each has a label and a hint
- * (youtubeUpgrade.reasons.<r> / youtubeUpgrade.hints.<r>). */
+/** Why a file couldn't be upgraded (it stays as its YouTube copy): each
+ * has a label and a hint (youtubeUpgrade.reasons.<r> /
+ * youtubeUpgrade.hints.<r>). */
 export const REASONS = new Set([
   'no_results',
   'no_match',
+  'weak_match',
   'low_confidence',
   'quality_filtered',
   'not_better',
@@ -18,7 +21,6 @@ export const REASONS = new Set([
   'length_mismatch',
   'unreadable',
   'copy_is_transcode',
-  'rejected',
   'trash_off',
   'trash_refused',
   'merge_refused',
@@ -30,9 +32,9 @@ export const REASONS = new Set([
   'failed',
 ])
 
-/** Reasons a settings change can't fix: "Try again all" leaves them
+/** Reasons trying again can't fix: "Try again all" leaves them
  * (youtube_store.NO_RETRY_REASONS). */
-export const NO_RETRY = new Set(['no_tags', 'not_better', 'rejected'])
+export const NO_RETRY = new Set(['no_tags', 'not_better'])
 
 const known = (reason) => (REASONS.has(reason) ? reason : 'failed')
 
@@ -78,11 +80,10 @@ const ERRORS = new Set([
   'trash_off',
   'library_only',
   'not_ready',
-  'not_in_review',
   'failed',
 ])
 
-/** The i18n key for a refused request (Start, Accept…). */
+/** The i18n key for a refused request (Start, Stop…). */
 export function errorKey(code) {
   return `youtubeUpgrade.errors.${ERRORS.has(code) ? code : 'failed'}`
 }
@@ -100,26 +101,33 @@ export function analysingNow(status) {
   return Boolean(status?.running && a && a.total > 0 && a.done < a.total)
 }
 
-/** The i18n key for why a file waits for review. */
-export function reviewKey(reason) {
-  return `youtubeUpgrade.review.${reason === 'unsure' ? 'unsure' : 'weak_match'}`
+/** What the Queue page says about the YouTube upgrade, from its status
+ * (GET /api/library/youtube-upgrade): `running` (working through the
+ * songs, or `waiting` for the downloads to finish) with how many are
+ * `left` of the `total` found and the `current` song; `nightly` when it
+ * isn't running but runs each night; null when there's nothing to say. */
+export function queueBanner(status) {
+  if (!status) return null
+  const counts = status.counts || {}
+  if (status.running) {
+    return {
+      kind: 'running',
+      waiting: Boolean(status.waiting_for_downloads),
+      left: Number(counts.waiting) || 0,
+      total: foundCount(counts),
+      current: status.current ? fileName(status.current) : '',
+    }
+  }
+  if (status.nightly) return { kind: 'nightly' }
+  return null
 }
 
-/** What a review offers: the Soulseek copy, as the page shows it; null
- * when the row has none. */
-export function reviewCandidate(row) {
-  const c = row?.review?.candidate
-  if (!c) return null
-  const filename = String(c.filename || '').replace(/\\/g, '/')
-  const name = filename.split('/').pop() || ''
-  const dot = name.lastIndexOf('.')
-  return {
-    name,
-    format: dot > 0 ? name.slice(dot + 1).toLowerCase() : '',
-    bitrate: Number(c.bitRate || c.bitrate || 0),
-    vbr: Boolean(c.isVariableBitRate),
-    size: Number(c.size || 0),
-    username: String(c.username || ''),
-    score: Number(c.match_score || 0),
-  }
+/** A library path's file name ("Artist/Album/Song.mp3" → "Song.mp3"). */
+export function fileName(path) {
+  return (
+    String(path || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .pop() || ''
+  )
 }

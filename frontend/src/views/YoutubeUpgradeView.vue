@@ -103,6 +103,9 @@
           class="flex flex-col gap-2 text-[13px] text-muted"
           aria-live="polite"
         >
+          <p v-if="status.running && status.waiting_for_downloads">
+            {{ t('youtubeUpgrade.waitingForDownloads') }}
+          </p>
           <p v-if="status.running && status.current" class="truncate text-fg">
             {{ t('youtubeUpgrade.current', { file: status.current }) }}
           </p>
@@ -226,66 +229,6 @@
       </UiPanel>
 
       <UiPanel
-        v-if="review.length"
-        :title="t('youtubeUpgrade.reviewTitle')"
-        :description="t('youtubeUpgrade.reviewHint')"
-      >
-        <ul
-          class="flex flex-col divide-y divide-line-2 overflow-hidden rounded-panel border border-line-2"
-        >
-          <li
-            v-for="row in review"
-            :key="row.file"
-            class="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3"
-          >
-            <div class="min-w-0 flex-1 basis-60">
-              <p class="truncate font-semibold text-fg">{{ row.file }}</p>
-              <p class="text-[13px] text-muted">
-                {{ t(reviewKey(row.reason)) }}
-              </p>
-              <p
-                v-if="reviewCandidate(row)"
-                class="tabular mt-0.5 truncate text-[12px] text-faint"
-              >
-                {{ qualityLabel(reviewCandidate(row), t) }} ·
-                {{ formatBytes(reviewCandidate(row).size) }} ·
-                {{
-                  t('lowBitrate.peer', { name: reviewCandidate(row).username })
-                }}
-                ·
-                {{
-                  t('youtubeUpgrade.match', {
-                    score: reviewCandidate(row).score,
-                  })
-                }}
-                · {{ reviewCandidate(row).name }}
-              </p>
-            </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <UiButton
-                size="sm"
-                variant="ghost"
-                icon="x"
-                :disabled="busy"
-                @click="decide(row.file, false)"
-              >
-                {{ t('youtubeUpgrade.reject') }}
-              </UiButton>
-              <UiButton
-                size="sm"
-                icon="check"
-                :loading="deciding === row.file"
-                :disabled="busy || !status?.trash"
-                @click="decide(row.file, true)"
-              >
-                {{ t('youtubeUpgrade.accept') }}
-              </UiButton>
-            </div>
-          </li>
-        </ul>
-      </UiPanel>
-
-      <UiPanel
         v-if="upgraded.length"
         :title="t('youtubeUpgrade.upgradedTitle')"
         :description="t('youtubeUpgrade.upgradedHint')"
@@ -325,9 +268,10 @@
 
 <script setup>
 // "Upgrade YouTube downloads" (admins): songs that really came from
-// YouTube are replaced by real Soulseek copies, in the background. Start
-// runs it; nothing here changes a file by itself except Accept (a
-// review) — and every replaced file goes to the music trash.
+// YouTube are replaced by real Soulseek copies, in the background and
+// with nobody to review them: a song with no sure copy stays as its
+// YouTube copy. Start runs it; every replaced file goes to the music
+// trash.
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
@@ -340,8 +284,6 @@ import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
 import { useUi } from '/src/model/ui'
-import { formatBytes } from '/src/lib/format'
-import { qualityLabel } from '/src/lib/lowBitrate'
 import {
   analysingNow,
   canRetry,
@@ -349,8 +291,6 @@ import {
   foundCount,
   reasonHint,
   reasonLabel,
-  reviewCandidate,
-  reviewKey,
   sortReasons,
   stopKey,
 } from '/src/lib/youtubeUpgrade'
@@ -365,13 +305,11 @@ const ui = useUi()
 const library = useLibrary()
 
 const status = ref(null)
-const review = ref([])
 const upgraded = ref([])
 const failed = ref(null)
 const open = reactive({})
 const loading = ref(false)
 const busy = ref(false)
-const deciding = ref('')
 const stopAsked = ref(false)
 const error = ref('')
 const info = ref('')
@@ -383,7 +321,7 @@ const found = computed(() => foundCount(status.value?.counts))
 const reasonGroups = computed(() => sortReasons(status.value?.reasons))
 const tiles = computed(() => {
   const counts = status.value?.counts || {}
-  const keys = ['waiting', 'upgraded', 'failed', 'review']
+  const keys = ['waiting', 'upgraded', 'failed']
   // Shown only when there are some: they need nothing from anyone.
   for (const key of ['fine', 'missing']) if (counts[key]) keys.push(key)
   return [
@@ -413,13 +351,9 @@ function failedFor(reason) {
 }
 
 async function loadLists() {
-  const [inReview, done] = await Promise.all([
-    API.youtubeUpgradeFiles('review', 1000),
-    // The server lists upgraded files newest first.
-    API.youtubeUpgradeFiles('upgraded', RECENT),
-  ])
+  // The server lists upgraded files newest first.
+  const done = await API.youtubeUpgradeFiles('upgraded', RECENT)
   if (disposed) return
-  review.value = inReview.data.files
   upgraded.value = done.data.files
   // Opened groups list their songs again; closed ones load when opened.
   failed.value = null
@@ -525,37 +459,6 @@ async function toggleGroup(reason) {
       error.value = message(e)
     }
   }
-}
-
-/** What became of an accepted file, when it wasn't upgraded. */
-function acceptOutcome(data) {
-  if (data.status === 'upgraded') return ''
-  if (data.status === 'stopped') return t(stopKey(data.reason))
-  return t('youtubeUpgrade.acceptFailed', {
-    reason:
-      data.status === 'missing'
-        ? t('youtubeUpgrade.counts.missing')
-        : t(reasonLabel(data.reason)),
-  })
-}
-
-async function decide(file, accept) {
-  deciding.value = accept ? file : ''
-  let outcome = ''
-  await act(async () => {
-    if (accept) {
-      const { data } = await API.youtubeUpgradeAccept(file)
-      outcome = acceptOutcome(data)
-      if (!outcome) library.load({ force: true })
-    } else {
-      await API.youtubeUpgradeReject(file)
-    }
-  })
-  deciding.value = ''
-  const failure = error.value
-  await load()
-  // Reloading clears the line: what happened to the file stays on it.
-  error.value = outcome || failure || error.value
 }
 
 onMounted(() => {

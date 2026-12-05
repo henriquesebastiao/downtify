@@ -3756,7 +3756,7 @@ export default {
     trueQuality:
       'YouTube and YouTube Music give about 128–160 kbps audio. Downtify saves it in your chosen format, such as MP3 320, but the label can’t add back what the source didn’t have. Real 320 kbps copies come from Soulseek.',
     howItWorks:
-      'Downtify finds the songs that came from YouTube, and checks the sound of older songs with no known source. For each one it looks on Soulseek (slskd). When a copy passes every check, it replaces the song by itself and the old file goes to the music trash, so you can restore it. Copies it isn’t sure about wait for you under For review.',
+      'Downtify finds the songs that came from YouTube, and checks the sound of older songs with no known source. For each one it looks on Soulseek (slskd). When a copy passes every check, it replaces the song by itself and the old file goes to the music trash, so you can restore it. When Soulseek has no sure copy, the song is left as the YouTube copy. It goes one song at a time, waits for your own downloads to finish, and pauses between songs so slskd isn’t overloaded.',
     slskdOff:
       'Soulseek (slskd) isn’t set up, so nothing can be upgraded. Turn it on in Settings → Audio sources.',
     trashOff:
@@ -3772,6 +3772,7 @@ export default {
     running: 'Working…',
     idle: 'Not running',
     current: 'Now: {file}',
+    waitingForDownloads: 'Waiting for your downloads to finish',
     analysing: 'Checking songs with no known source: {done} of {total}',
     confirmTitle: 'Start upgrading?',
     confirmBody:
@@ -3780,8 +3781,7 @@ export default {
       found: 'Found',
       waiting: 'Waiting',
       upgraded: 'Upgraded',
-      failed: 'Couldn’t upgrade',
-      review: 'For review',
+      failed: 'Left as YouTube copy',
       fine: 'Already good',
       missing: 'Gone from the library',
     },
@@ -3796,12 +3796,12 @@ export default {
       not_configured:
         'Stopped: slskd isn’t set up. Fill it in under Settings → Audio sources, then press Start.',
     },
-    failedTitle: 'Couldn’t upgrade',
+    failedTitle: 'Left as the YouTube copy',
     failedHint:
-      'Grouped by reason, with what may help. Saving the slskd settings also lets these songs be tried again on the next run.',
+      'Soulseek had no copy good or sure enough for these songs, so they stay as their YouTube copies. They aren’t tried again by themselves: press Try again when you want another look. Grouped by reason, with what may help.',
     tryAgain: 'Try again',
     tryAgainAll: 'Try again all',
-    noRetry: 'Try again all skips this one: changing settings won’t help.',
+    noRetry: 'Try again all skips this one: another try alone won’t help.',
     retried: {
       one: '{count} song will be tried again on the next run.',
       other: '{count} songs will be tried again on the next run.',
@@ -3812,17 +3812,6 @@ export default {
     },
     showSongs: 'Show songs',
     hideSongs: 'Hide songs',
-    reviewTitle: 'For review',
-    reviewHint:
-      'Downtify wasn’t sure about these copies. Accept replaces the song (the old file goes to the music trash). Reject keeps your file as it is.',
-    review: {
-      weak_match: 'The copy may be a different version of the song.',
-      unsure: 'The copy’s sound couldn’t be checked for sure.',
-    },
-    accept: 'Accept',
-    reject: 'Reject',
-    match: 'match {score}',
-    acceptFailed: 'Not upgraded: {reason}',
     upgradedTitle: 'Recently upgraded',
     upgradedHint:
       'The old files are in the music trash. Restore one there to undo its upgrade.',
@@ -3832,9 +3821,13 @@ export default {
     panelHint:
       'Songs from YouTube are really about 128–160 kbps, even when saved as MP3 320. Replace them with real copies from Soulseek, automatically.',
     open: 'Open',
+    queueTitle: 'Upgrading YouTube downloads',
+    queueLeft: '{left} of {total} left',
+    queueNightly: 'YouTube upgrade runs each night at 3:00',
     reasons: {
       no_results: 'Nobody shared it',
       no_match: 'No copy matched the song',
+      weak_match: 'Only weak matches',
       low_confidence: 'Match not close enough',
       quality_filtered: 'No copy good enough',
       not_better: 'No copy better than yours',
@@ -3845,7 +3838,6 @@ export default {
       length_mismatch: 'Different length',
       unreadable: 'Not readable audio',
       copy_is_transcode: 'The copy was low quality too',
-      rejected: 'You rejected the copy',
       trash_off: 'Music trash off',
       trash_refused: 'The music trash refused it',
       merge_refused: 'Playlists and likes couldn’t move',
@@ -3861,6 +3853,8 @@ export default {
         'Nobody on Soulseek shared this song when it was searched. Rare songs often aren’t there, and Try again later can find them. A longer Total timeout (Settings → Audio sources → Fine-tune quality and matching) gives searches more time.',
       no_match:
         'Copies came back, but none matched the title, artist and length closely enough. Check the song’s tags in the library; no setting changes this.',
+      weak_match:
+        'Only loosely named copies were found (for example with no artist in the file name), so the song was left as it is rather than risk a wrong version. Try again later may find a better-named copy.',
       low_confidence:
         'A close copy turned up, but it didn’t match well enough to be safe (it could be a remix or a live version). No setting changes this; Try again later may find a better-named copy.',
       quality_filtered:
@@ -3881,8 +3875,6 @@ export default {
         'The downloaded copy wasn’t readable audio. Try again may pick another copy.',
       copy_is_transcode:
         'The copy said 320 kbps, but its sound showed it was made from low-quality audio too, so it wasn’t used. Try again may find a real one.',
-      rejected:
-        'You turned this copy down under For review. Try again all skips these; press Try again on this group to look again.',
       trash_off:
         'The music trash was off. Turn it on on the server, then press Try again.',
       trash_refused:
@@ -3907,7 +3899,6 @@ export default {
       trash_off: 'The music trash is off on this server.',
       library_only: 'Library-only mode is on, so nothing can be downloaded.',
       not_ready: 'Downtify is still starting. Try again in a moment.',
-      not_in_review: 'That song is no longer waiting for review.',
       failed: 'Something went wrong.',
     },
   },

@@ -3863,7 +3863,7 @@ export default {
     trueQuality:
       'YouTube y YouTube Music dan audio de unos 128–160 kbps. Downtify lo guarda en el formato que elegiste, como MP3 320, pero la etiqueta no puede devolver lo que la fuente no tenía. Las copias reales de 320 kbps vienen de Soulseek.',
     howItWorks:
-      'Downtify encuentra las canciones que vinieron de YouTube y revisa el sonido de las canciones más antiguas sin fuente conocida. Para cada una busca en Soulseek (slskd). Cuando una copia pasa todas las comprobaciones, reemplaza la canción por sí solo y el archivo antiguo va a la papelera de música, donde puedes restaurarlo. Las copias de las que no está seguro te esperan en Para revisar.',
+      'Downtify encuentra las canciones que vinieron de YouTube y revisa el sonido de las canciones más antiguas sin fuente conocida. Para cada una busca en Soulseek (slskd). Cuando una copia pasa todas las comprobaciones, reemplaza la canción por sí solo y el archivo antiguo va a la papelera de música, donde puedes restaurarlo. Si Soulseek no tiene una copia segura, la canción se queda como copia de YouTube. Va canción por canción, espera a que terminen tus propias descargas y hace pausas entre canciones para no sobrecargar slskd.',
     slskdOff:
       'Soulseek (slskd) no está configurado, así que no se puede mejorar nada. Actívalo en Ajustes → Fuentes de audio.',
     trashOff:
@@ -3879,6 +3879,7 @@ export default {
     running: 'Trabajando…',
     idle: 'Detenido',
     current: 'Ahora: {file}',
+    waitingForDownloads: 'Esperando a que terminen tus descargas',
     analysing: 'Revisando canciones sin fuente conocida: {done} de {total}',
     confirmTitle: '¿Empezar a mejorar?',
     confirmBody:
@@ -3887,8 +3888,7 @@ export default {
       found: 'Encontradas',
       waiting: 'En espera',
       upgraded: 'Mejoradas',
-      failed: 'No se pudieron mejorar',
-      review: 'Para revisar',
+      failed: 'Se quedan como copia de YouTube',
       fine: 'Ya están bien',
       missing: 'Ya no están en la biblioteca',
     },
@@ -3903,13 +3903,13 @@ export default {
       not_configured:
         'Detenido: slskd no está configurado. Complétalo en Ajustes → Fuentes de audio y pulsa Iniciar.',
     },
-    failedTitle: 'No se pudieron mejorar',
+    failedTitle: 'Se quedan como copia de YouTube',
     failedHint:
-      'Agrupadas por motivo, con lo que puede ayudar. Guardar los ajustes de slskd también permite volver a intentar estas canciones en la próxima ejecución.',
+      'Soulseek no tenía una copia lo bastante buena o segura para estas canciones, así que se quedan como copias de YouTube. No se reintentan solas: pulsa Reintentar cuando quieras buscar otra vez. Agrupadas por motivo, con lo que puede ayudar.',
     tryAgain: 'Reintentar',
     tryAgainAll: 'Reintentar todo',
     noRetry:
-      'Reintentar todo omite este motivo: cambiar los ajustes no ayudará.',
+      'Reintentar todo omite este motivo: otro intento por sí solo no ayudará.',
     retried: {
       one: '{count} canción se volverá a intentar en la próxima ejecución.',
       other:
@@ -3921,17 +3921,6 @@ export default {
     },
     showSongs: 'Mostrar canciones',
     hideSongs: 'Ocultar canciones',
-    reviewTitle: 'Para revisar',
-    reviewHint:
-      'Downtify no estaba seguro de estas copias. Aceptar reemplaza la canción (el archivo antiguo va a la papelera de música). Rechazar deja tu archivo como está.',
-    review: {
-      weak_match: 'La copia puede ser otra versión de la canción.',
-      unsure: 'No se pudo comprobar con seguridad el sonido de la copia.',
-    },
-    accept: 'Aceptar',
-    reject: 'Rechazar',
-    match: 'coincidencia {score}',
-    acceptFailed: 'No mejorada: {reason}',
     upgradedTitle: 'Mejoradas recientemente',
     upgradedHint:
       'Los archivos antiguos están en la papelera de música. Restaura uno allí para deshacer su mejora.',
@@ -3941,9 +3930,13 @@ export default {
     panelHint:
       'Las canciones de YouTube son en realidad de unos 128–160 kbps, aunque se guarden como MP3 320. Reemplázalas automáticamente por copias reales desde Soulseek.',
     open: 'Abrir',
+    queueTitle: 'Mejorando descargas de YouTube',
+    queueLeft: 'Quedan {left} de {total}',
+    queueNightly: 'La mejora de YouTube se ejecuta cada noche a las 3:00',
     reasons: {
       no_results: 'Nadie la compartía',
       no_match: 'Ninguna copia coincidía',
+      weak_match: 'Solo coincidencias débiles',
       low_confidence: 'Coincidencia no suficiente',
       quality_filtered: 'Ninguna copia lo bastante buena',
       not_better: 'Ninguna copia mejor que la tuya',
@@ -3954,7 +3947,6 @@ export default {
       length_mismatch: 'Duración distinta',
       unreadable: 'Audio ilegible',
       copy_is_transcode: 'La copia también era de baja calidad',
-      rejected: 'Rechazaste la copia',
       trash_off: 'Papelera de música desactivada',
       trash_refused: 'La papelera de música la rechazó',
       merge_refused: 'No se pudieron mover listas y me gusta',
@@ -3970,6 +3962,8 @@ export default {
         'Nadie en Soulseek compartía esta canción cuando se buscó. Las canciones raras a menudo no están allí, y otro intento más tarde puede encontrarlas. Un Tiempo de espera total más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) da más tiempo a las búsquedas.',
       no_match:
         'Llegaron copias, pero ninguna coincidía lo bastante con el título, el artista y la duración. Revisa las etiquetas de la canción en la biblioteca; ningún ajuste cambia esto.',
+      weak_match:
+        'Solo se encontraron copias con nombres imprecisos (por ejemplo, sin artista en el nombre del archivo), así que la canción se dejó como estaba para no arriesgar una versión equivocada. Reintentar más tarde puede encontrar una copia mejor nombrada.',
       low_confidence:
         'Apareció una copia parecida, pero no coincidía lo bastante para ser segura (podría ser un remix o una versión en directo). Ningún ajuste cambia esto; otro intento más tarde puede encontrar una copia con mejor nombre.',
       quality_filtered:
@@ -3990,8 +3984,6 @@ export default {
         'La copia descargada no era audio legible. Reintentar puede elegir otra copia.',
       copy_is_transcode:
         'La copia decía 320 kbps, pero su sonido mostró que también venía de audio de baja calidad, así que no se usó. Reintentar puede encontrar una real.',
-      rejected:
-        'Rechazaste esta copia en Para revisar. Reintentar todo las omite; pulsa Reintentar en este grupo para buscar de nuevo.',
       trash_off:
         'La papelera de música estaba desactivada. Actívala en el servidor y luego pulsa Reintentar.',
       trash_refused:
@@ -4018,7 +4010,6 @@ export default {
         'El modo solo biblioteca está activado, así que no se puede descargar nada.',
       not_ready:
         'Downtify todavía está arrancando. Inténtalo de nuevo en un momento.',
-      not_in_review: 'Esa canción ya no está esperando revisión.',
       failed: 'Algo salió mal.',
     },
   },

@@ -6,11 +6,11 @@ import {
   analysingNow,
   canRetry,
   errorKey,
+  fileName,
   foundCount,
+  queueBanner,
   reasonHint,
   reasonLabel,
-  reviewCandidate,
-  reviewKey,
   sortReasons,
   stopKey,
 } from '/src/lib/youtubeUpgrade'
@@ -22,6 +22,7 @@ describe('Upgrade YouTube downloads', () => {
     for (const reason of [
       'no_results',
       'no_match',
+      'weak_match',
       'low_confidence',
       'not_better',
       'quality_filtered',
@@ -32,7 +33,6 @@ describe('Upgrade YouTube downloads', () => {
       'unreadable',
       'no_tags',
       'copy_is_transcode',
-      'rejected',
       'failed',
       'trash_off',
       'trash_refused',
@@ -57,8 +57,20 @@ describe('Upgrade YouTube downloads', () => {
     expect(reasonHint(undefined)).toBe('youtubeUpgrade.hints.failed')
   })
 
-  it('knows which reasons a settings change cannot fix', () => {
-    expect([...NO_RETRY].sort()).toEqual(['no_tags', 'not_better', 'rejected'])
+  it('has no review left: no rejected reason, no review strings', () => {
+    expect(REASONS.has('rejected')).toBe(false)
+    const block = en.youtubeUpgrade
+    for (const key of ['review', 'reviewTitle', 'accept', 'reject']) {
+      expect(block[key], key).toBeUndefined()
+    }
+    expect(block.counts.review).toBeUndefined()
+    expect(block.errors.not_in_review).toBeUndefined()
+    expect(block.failedHint).not.toMatch(/settings/i)
+  })
+
+  it('knows which reasons trying again cannot fix', () => {
+    expect([...NO_RETRY].sort()).toEqual(['no_tags', 'not_better'])
+    expect(canRetry('weak_match')).toBe(true)
     expect(canRetry('no_results')).toBe(true)
     expect(canRetry('not_better')).toBe(false)
   })
@@ -69,7 +81,7 @@ describe('Upgrade YouTube downloads', () => {
       { reason: 'no_match', count: 3 },
       { reason: 'no_results', count: 40 },
       { reason: 'low_confidence', count: 3 },
-      { reason: 'rejected', count: 2 },
+      { reason: 'no_tags', count: 2 },
       { reason: 'empty', count: 0 },
     ])
     expect(sorted.map((r) => r.reason)).toEqual([
@@ -77,7 +89,7 @@ describe('Upgrade YouTube downloads', () => {
       'low_confidence',
       'no_match',
       'not_better',
-      'rejected',
+      'no_tags',
     ])
   })
 
@@ -108,7 +120,7 @@ describe('Upgrade YouTube downloads', () => {
 
   it('counts found files without the ones that were fine', () => {
     expect(
-      foundCount({ waiting: 4, upgraded: 2, failed: 1, review: 1, fine: 9 })
+      foundCount({ waiting: 4, upgraded: 2, failed: 1, missing: 1, fine: 9 })
     ).toBe(8)
     expect(foundCount(undefined)).toBe(0)
   })
@@ -126,32 +138,55 @@ describe('Upgrade YouTube downloads', () => {
     expect(analysingNow(null)).toBe(false)
   })
 
-  it('describes a review: why, and the copy offered', () => {
-    expect(reviewKey('weak_match')).toBe('youtubeUpgrade.review.weak_match')
-    expect(reviewKey('unsure')).toBe('youtubeUpgrade.review.unsure')
-    expect(reviewKey('other')).toBe('youtubeUpgrade.review.weak_match')
-    const row = {
-      reason: 'weak_match',
-      review: {
-        candidate: {
-          username: 'peer',
-          filename: 'Music\\Artist\\01 Song.mp3',
-          bitRate: 320,
-          isVariableBitRate: false,
-          size: 9000000,
-          match_score: 6,
-        },
-      },
-    }
-    expect(reviewCandidate(row)).toEqual({
-      name: '01 Song.mp3',
-      format: 'mp3',
-      bitrate: 320,
-      vbr: false,
-      size: 9000000,
-      username: 'peer',
-      score: 6,
+  it('tells the Queue page whether the upgrade runs, and how far', () => {
+    const counts = { waiting: 40, upgraded: 50, failed: 10, fine: 7 }
+    expect(
+      queueBanner({
+        running: true,
+        waiting_for_downloads: false,
+        current: 'Artist\\Album/01 Song.mp3',
+        counts,
+      })
+    ).toEqual({
+      kind: 'running',
+      waiting: false,
+      left: 40,
+      total: 100,
+      current: '01 Song.mp3',
     })
-    expect(reviewCandidate({ review: null })).toBeNull()
+    expect(
+      queueBanner({ running: true, waiting_for_downloads: true, counts: {} })
+    ).toEqual({
+      kind: 'running',
+      waiting: true,
+      left: 0,
+      total: 0,
+      current: '',
+    })
+    // Not running: a quiet line only when it runs each night.
+    expect(queueBanner({ running: false, nightly: true, counts })).toEqual({
+      kind: 'nightly',
+    })
+    expect(queueBanner({ running: false, nightly: false, counts })).toBeNull()
+    expect(queueBanner(null)).toBeNull()
+  })
+
+  it('has every Queue page string', () => {
+    for (const key of [
+      'queueTitle',
+      'queueLeft',
+      'queueNightly',
+      'waitingForDownloads',
+    ]) {
+      expect(en.youtubeUpgrade[key], key).toBeTruthy()
+    }
+    expect(en.youtubeUpgrade.queueLeft).toContain('{left}')
+    expect(en.youtubeUpgrade.queueLeft).toContain('{total}')
+  })
+
+  it('shows a file by its name only', () => {
+    expect(fileName('a/b/c.mp3')).toBe('c.mp3')
+    expect(fileName('a\\b.mp3')).toBe('b.mp3')
+    expect(fileName(undefined)).toBe('')
   })
 })

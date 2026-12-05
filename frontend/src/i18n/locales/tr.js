@@ -3815,7 +3815,7 @@ export default {
     trueQuality:
       'YouTube ve YouTube Music yaklaşık 128–160 kbps ses verir. Downtify bunu seçtiğin biçimde, örneğin MP3 320 olarak kaydeder, ama etiket kaynağın sahip olmadığını geri getiremez. Gerçek 320 kbps kopyalar Soulseek’ten gelir.',
     howItWorks:
-      'Downtify YouTube’dan gelen şarkıları bulur ve kaynağı bilinmeyen eski şarkıların sesini de kontrol eder. Her biri için Soulseek’te (slskd) arar. Bir kopya her kontrolden geçince şarkıyı kendisi değiştirir; eski dosya müzik çöp kutusuna gider ve oradan geri yükleyebilirsin. Emin olmadığı kopyalar İnceleme bekliyor altında seni bekler.',
+      'Downtify YouTube’dan gelen şarkıları bulur ve kaynağı bilinmeyen eski şarkıların sesini de kontrol eder. Her biri için Soulseek’te (slskd) arar. Bir kopya her kontrolden geçince şarkıyı kendisi değiştirir; eski dosya müzik çöp kutusuna gider ve oradan geri yükleyebilirsin. Soulseek’te güvenilir bir kopya yoksa şarkı YouTube kopyası olarak kalır. Her seferinde bir şarkıyla ilgilenir, kendi indirmelerinin bitmesini bekler ve slskd’yi yormamak için şarkılar arasında ara verir.',
     slskdOff:
       'Soulseek (slskd) kurulu değil, bu yüzden hiçbir şey iyileştirilemez. Ayarlar → Ses kaynakları’ndan aç.',
     trashOff:
@@ -3831,6 +3831,7 @@ export default {
     running: 'Çalışıyor…',
     idle: 'Çalışmıyor',
     current: 'Şu an: {file}',
+    waitingForDownloads: 'İndirmelerinin bitmesi bekleniyor',
     analysing: 'Kaynağı bilinmeyen şarkılar kontrol ediliyor: {done} / {total}',
     confirmTitle: 'İyileştirme başlasın mı?',
     confirmBody:
@@ -3839,8 +3840,7 @@ export default {
       found: 'Bulunan',
       waiting: 'Bekleyen',
       upgraded: 'İyileştirilen',
-      failed: 'İyileştirilemeyen',
-      review: 'İnceleme bekliyor',
+      failed: 'YouTube kopyası olarak kaldı',
       fine: 'Zaten iyi',
       missing: 'Kitaplıkta yok',
     },
@@ -3855,13 +3855,13 @@ export default {
       not_configured:
         'Durdu: slskd kurulu değil. Ayarlar → Ses kaynakları altında doldur, sonra Başlat’a bas.',
     },
-    failedTitle: 'İyileştirilemeyen',
+    failedTitle: 'YouTube kopyası olarak kalanlar',
     failedHint:
-      'Nedene göre gruplanmış, nelerin yardımcı olabileceğiyle birlikte. slskd ayarlarını kaydetmek de bu şarkıların bir sonraki çalışmada yeniden denenmesini sağlar.',
+      'Soulseek’te bu şarkılar için yeterince iyi ya da güvenilir bir kopya yoktu, bu yüzden YouTube kopyası olarak kalıyorlar. Kendiliğinden yeniden denenmezler: yeniden aramak istediğinde Yeniden dene’ye bas. Nedene göre gruplanmıştır, neyin yardımcı olabileceğiyle birlikte.',
     tryAgain: 'Yeniden dene',
     tryAgainAll: 'Tümünü yeniden dene',
     noRetry:
-      'Tümünü yeniden dene bu nedeni atlar: ayarları değiştirmek yardımcı olmaz.',
+      'Tümünü yeniden dene bu nedeni atlar: yalnızca yeniden denemek işe yaramaz.',
     retried: {
       one: '{count} şarkı bir sonraki çalışmada yeniden denenecek.',
       other: '{count} şarkı bir sonraki çalışmada yeniden denenecek.',
@@ -3872,17 +3872,6 @@ export default {
     },
     showSongs: 'Şarkıları göster',
     hideSongs: 'Şarkıları gizle',
-    reviewTitle: 'İnceleme bekliyor',
-    reviewHint:
-      'Downtify bu kopyalardan emin değildi. Kabul et şarkıyı değiştirir (eski dosya müzik çöp kutusuna gider). Reddet dosyanı olduğu gibi bırakır.',
-    review: {
-      weak_match: 'Kopya şarkının başka bir sürümü olabilir.',
-      unsure: 'Kopyanın sesi kesin olarak kontrol edilemedi.',
-    },
-    accept: 'Kabul et',
-    reject: 'Reddet',
-    match: 'eşleşme {score}',
-    acceptFailed: 'İyileştirilmedi: {reason}',
     upgradedTitle: 'Son iyileştirilenler',
     upgradedHint:
       'Eski dosyalar müzik çöp kutusunda. İyileştirmeyi geri almak için oradan birini geri yükle.',
@@ -3892,9 +3881,13 @@ export default {
     panelHint:
       'YouTube’dan gelen şarkılar MP3 320 olarak kaydedilse bile aslında yaklaşık 128–160 kbps’tir. Onları otomatik olarak Soulseek’ten gerçek kopyalarla değiştir.',
     open: 'Aç',
+    queueTitle: 'YouTube indirmeleri iyileştiriliyor',
+    queueLeft: '{total} şarkıdan {left} kaldı',
+    queueNightly: 'YouTube indirmelerini iyileştirme her gece 3:00’te çalışır',
     reasons: {
       no_results: 'Kimse paylaşmıyordu',
       no_match: 'Hiçbir kopya eşleşmedi',
+      weak_match: 'Yalnızca zayıf eşleşmeler',
       low_confidence: 'Eşleşme yeterince yakın değil',
       quality_filtered: 'Yeterince iyi kopya yok',
       not_better: 'Seninkinden iyi kopya yok',
@@ -3905,7 +3898,6 @@ export default {
       length_mismatch: 'Farklı süre',
       unreadable: 'Okunamayan ses',
       copy_is_transcode: 'Kopya da düşük kaliteliydi',
-      rejected: 'Kopyayı reddettin',
       trash_off: 'Müzik çöp kutusu kapalı',
       trash_refused: 'Müzik çöp kutusu kabul etmedi',
       merge_refused: 'Çalma listeleri ve beğeniler taşınamadı',
@@ -3921,6 +3913,8 @@ export default {
         'Arandığında Soulseek’te kimse bu şarkıyı paylaşmıyordu. Nadir şarkılar çoğu zaman orada yoktur; daha sonra yeniden denemek onları bulabilir. Daha uzun bir Toplam zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) aramalara daha çok zaman verir.',
       no_match:
         'Kopyalar geldi, ama hiçbiri başlık, sanatçı ve süreyle yeterince eşleşmedi. Kitaplıkta şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez.',
+      weak_match:
+        'Yalnızca belirsiz adlandırılmış kopyalar bulundu (örneğin dosya adında sanatçı yok), bu yüzden yanlış bir sürüm riskine girmemek için şarkı olduğu gibi bırakıldı. Daha sonra yeniden denemek daha iyi adlandırılmış bir kopya bulabilir.',
       low_confidence:
         'Yakın bir kopya çıktı, ama güvenli olacak kadar iyi eşleşmedi (remiks ya da canlı sürüm olabilir). Hiçbir ayar bunu değiştirmez; daha sonra yeniden denemek daha iyi adlandırılmış bir kopya bulabilir.',
       quality_filtered:
@@ -3941,8 +3935,6 @@ export default {
         'İndirilen kopya okunabilir ses değildi. Yeniden denemek başka bir kopya seçebilir.',
       copy_is_transcode:
         'Kopya 320 kbps diyordu, ama sesi onun da düşük kaliteli sesten yapıldığını gösterdi, bu yüzden kullanılmadı. Yeniden denemek gerçek bir kopya bulabilir.',
-      rejected:
-        'Bu kopyayı İnceleme bekliyor altında reddettin. Tümünü yeniden dene bunları atlar; yeniden aramak için bu grupta Yeniden dene’ye bas.',
       trash_off:
         'Müzik çöp kutusu kapalıydı. Sunucuda aç, sonra Yeniden dene’ye bas.',
       trash_refused:
@@ -3968,7 +3960,6 @@ export default {
       library_only:
         'Yalnızca kitaplık modu açık, bu yüzden hiçbir şey indirilemez.',
       not_ready: 'Downtify hâlâ başlıyor. Birazdan yeniden dene.',
-      not_in_review: 'Bu şarkı artık inceleme beklemiyor.',
       failed: 'Bir şeyler ters gitti.',
     },
   },

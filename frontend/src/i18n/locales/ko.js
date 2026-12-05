@@ -3788,7 +3788,7 @@ export default {
     trueQuality:
       'YouTube와 YouTube Music의 음질은 약 128–160 kbps입니다. Downtify는 선택한 형식(예: MP3 320)으로 저장하지만, 표시가 원본에 없던 음질을 되살릴 수는 없습니다. 진짜 320 kbps 사본은 Soulseek에서 받습니다.',
     howItWorks:
-      'Downtify는 YouTube에서 받은 곡을 찾고, 출처를 모르는 오래된 곡은 소리를 검사합니다. 각 곡마다 Soulseek(slskd)에서 찾아봅니다. 사본이 모든 검사를 통과하면 알아서 곡을 교체하고, 이전 파일은 음악 휴지통으로 가므로 복원할 수 있습니다. 확실하지 않은 사본은 검토 대기에서 기다립니다.',
+      'Downtify는 YouTube에서 받은 곡을 찾고, 출처를 모르는 오래된 곡은 소리를 검사합니다. 각 곡마다 Soulseek(slskd)에서 찾아봅니다. 사본이 모든 검사를 통과하면 알아서 곡을 교체하고, 이전 파일은 음악 휴지통으로 가므로 복원할 수 있습니다. Soulseek에 확실한 사본이 없으면 곡은 YouTube 사본으로 그대로 둡니다. 한 번에 한 곡씩 처리하고, 직접 받는 다운로드가 끝날 때까지 기다리며, slskd에 부담을 주지 않도록 곡 사이에 쉬어 갑니다.',
     slskdOff:
       'Soulseek(slskd)이 설정되지 않아 아무것도 업그레이드할 수 없습니다. 설정 → 음원 출처에서 켜세요.',
     trashOff:
@@ -3803,6 +3803,7 @@ export default {
     running: '작업 중…',
     idle: '실행 중 아님',
     current: '지금: {file}',
+    waitingForDownloads: '다운로드가 끝나기를 기다리는 중',
     analysing: '출처를 모르는 곡 검사 중: {total}곡 중 {done}곡',
     confirmTitle: '업그레이드를 시작할까요?',
     confirmBody:
@@ -3811,8 +3812,7 @@ export default {
       found: '찾음',
       waiting: '대기 중',
       upgraded: '업그레이드됨',
-      failed: '업그레이드 못 함',
-      review: '검토 대기',
+      failed: 'YouTube 사본으로 둠',
       fine: '이미 좋음',
       missing: '라이브러리에 없음',
     },
@@ -3827,13 +3827,13 @@ export default {
       not_configured:
         '멈춤: slskd가 설정되지 않았습니다. 설정 → 음원 출처에서 입력한 뒤 시작을 누르세요.',
     },
-    failedTitle: '업그레이드 못 함',
+    failedTitle: 'YouTube 사본으로 둔 곡',
     failedHint:
-      '이유별로 묶고, 도움이 될 만한 방법을 함께 보여 줍니다. slskd 설정을 저장해도 다음 실행 때 이 곡들을 다시 시도합니다.',
+      'Soulseek에 충분히 좋거나 확실한 사본이 없어서 이 곡들은 YouTube 사본으로 남습니다. 저절로 다시 시도하지 않으니, 다시 찾아보고 싶을 때 다시 시도를 누르세요. 이유별로 묶었고, 도움이 될 만한 방법을 함께 보여 줍니다.',
     tryAgain: '다시 시도',
     tryAgainAll: '모두 다시 시도',
     noRetry:
-      '모두 다시 시도는 이 이유를 건너뜁니다. 설정을 바꿔도 도움이 되지 않습니다.',
+      '모두 다시 시도는 이 이유를 건너뜁니다: 다시 시도하는 것만으로는 도움이 되지 않습니다.',
     retried: {
       one: '{count}곡을 다음 실행 때 다시 시도합니다.',
       other: '{count}곡을 다음 실행 때 다시 시도합니다.',
@@ -3844,17 +3844,6 @@ export default {
     },
     showSongs: '곡 보기',
     hideSongs: '곡 숨기기',
-    reviewTitle: '검토 대기',
-    reviewHint:
-      'Downtify가 이 사본들을 확신하지 못했습니다. 수락하면 곡이 교체되고(이전 파일은 음악 휴지통으로 이동), 거절하면 파일을 그대로 둡니다.',
-    review: {
-      weak_match: '사본이 다른 버전의 곡일 수 있습니다.',
-      unsure: '사본의 소리를 확실하게 검사하지 못했습니다.',
-    },
-    accept: '수락',
-    reject: '거절',
-    match: '일치도 {score}',
-    acceptFailed: '업그레이드되지 않음: {reason}',
     upgradedTitle: '최근 업그레이드',
     upgradedHint:
       '이전 파일은 음악 휴지통에 있습니다. 업그레이드를 되돌리려면 거기서 복원하세요.',
@@ -3864,9 +3853,13 @@ export default {
     panelHint:
       'YouTube에서 받은 곡은 MP3 320으로 저장해도 실제로는 약 128–160 kbps입니다. Soulseek의 진짜 사본으로 자동 교체하세요.',
     open: '열기',
+    queueTitle: 'YouTube 다운로드 업그레이드 중',
+    queueLeft: '{total}곡 중 {left}곡 남음',
+    queueNightly: 'YouTube 다운로드 업그레이드는 매일 밤 3:00에 실행됩니다',
     reasons: {
       no_results: '공유한 사람 없음',
       no_match: '맞는 사본 없음',
+      weak_match: '약한 일치만 있음',
       low_confidence: '일치도가 충분하지 않음',
       quality_filtered: '충분히 좋은 사본 없음',
       not_better: '내 곡보다 나은 사본 없음',
@@ -3877,7 +3870,6 @@ export default {
       length_mismatch: '길이가 다름',
       unreadable: '읽을 수 없는 오디오',
       copy_is_transcode: '사본도 저음질이었음',
-      rejected: '사본을 거절함',
       trash_off: '음악 휴지통 꺼짐',
       trash_refused: '음악 휴지통이 거부함',
       merge_refused: '플레이리스트와 좋아요를 옮기지 못함',
@@ -3893,6 +3885,8 @@ export default {
         '검색할 때 Soulseek에서 이 곡을 공유한 사람이 없었습니다. 희귀한 곡은 없는 경우가 많고, 나중에 다시 시도하면 찾을 수도 있습니다. 전체 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 검색에 시간을 더 줍니다.',
       no_match:
         '사본은 찾았지만 제목, 아티스트, 길이가 충분히 맞는 것이 없었습니다. 라이브러리에서 곡의 태그를 확인하세요. 이 부분은 설정으로 바뀌지 않습니다.',
+      weak_match:
+        '이름이 부정확한 사본만 찾았습니다(예: 파일 이름에 아티스트가 없음). 다른 버전으로 잘못 바꿀 위험을 피하려고 곡을 그대로 두었습니다. 나중에 다시 시도하면 이름이 더 정확한 사본을 찾을 수도 있습니다.',
       low_confidence:
         '비슷한 사본이 나왔지만 안전하다고 할 만큼 맞지 않았습니다(리믹스나 라이브 버전일 수 있음). 설정으로 바뀌지 않으며, 나중에 다시 시도하면 이름이 더 정확한 사본을 찾을 수 있습니다.',
       quality_filtered:
@@ -3913,8 +3907,6 @@ export default {
         '받은 사본이 읽을 수 있는 오디오가 아니었습니다. 다시 시도하면 다른 사본을 고를 수 있습니다.',
       copy_is_transcode:
         '사본은 320 kbps라고 했지만, 소리를 보니 이것도 저음질 오디오로 만든 것이어서 쓰지 않았습니다. 다시 시도하면 진짜 사본을 찾을 수도 있습니다.',
-      rejected:
-        '검토 대기에서 이 사본을 거절했습니다. 모두 다시 시도는 이것을 건너뜁니다. 다시 찾으려면 이 그룹에서 다시 시도를 누르세요.',
       trash_off:
         '음악 휴지통이 꺼져 있었습니다. 서버에서 켠 뒤 다시 시도를 누르세요.',
       trash_refused:
@@ -3940,7 +3932,6 @@ export default {
       library_only:
         '라이브러리 전용 모드가 켜져 있어 아무것도 다운로드할 수 없습니다.',
       not_ready: 'Downtify가 아직 시작하는 중입니다. 잠시 후 다시 시도하세요.',
-      not_in_review: '그 곡은 더 이상 검토를 기다리지 않습니다.',
       failed: '문제가 발생했습니다.',
     },
   },

@@ -3608,7 +3608,7 @@ export default {
     trueQuality:
       'YouTube 和 YouTube Music 提供的音訊約為 128–160 kbps。Downtify 會依你選擇的格式（例如 MP3 320）儲存，但標示無法補回來源本來就沒有的內容。真正的 320 kbps 副本來自 Soulseek。',
     howItWorks:
-      'Downtify 會找出來自 YouTube 的歌曲，並檢查沒有已知來源的舊歌曲的聲音。它會為每一首在 Soulseek（slskd）上尋找。副本通過所有檢查後，它會自動取代歌曲，舊檔案則移到音樂垃圾桶，你可以從那裡復原。它拿不準的副本會在「待審核」中等你決定。',
+      'Downtify 會找出來自 YouTube 的歌曲，並檢查沒有已知來源的舊歌曲的聲音。它會為每一首在 Soulseek（slskd）上尋找。副本通過所有檢查後，它會自動取代歌曲，舊檔案則移到音樂垃圾桶，你可以從那裡復原。如果 Soulseek 上沒有可靠的副本，歌曲就保留為 YouTube 副本。它一次只處理一首，等你自己的下載完成後再繼續，並在歌曲之間暫停，以免讓 slskd 負擔過重。',
     slskdOff:
       'Soulseek（slskd）尚未設定，因此無法升級任何歌曲。請在 設定 → 音訊來源 中開啟。',
     trashOff:
@@ -3623,6 +3623,7 @@ export default {
     running: '處理中…',
     idle: '未執行',
     current: '目前：{file}',
+    waitingForDownloads: '正在等待你的下載完成',
     analysing: '正在檢查沒有已知來源的歌曲：{done} / {total}',
     confirmTitle: '開始升級？',
     confirmBody:
@@ -3631,8 +3632,7 @@ export default {
       found: '已找到',
       waiting: '等待中',
       upgraded: '已升級',
-      failed: '無法升級',
-      review: '待審核',
+      failed: '保留為 YouTube 副本',
       fine: '已經很好',
       missing: '已不在媒體庫中',
     },
@@ -3646,12 +3646,12 @@ export default {
       not_configured:
         '已停止：slskd 尚未設定。請在 設定 → 音訊來源 中填寫，然後按下「開始」。',
     },
-    failedTitle: '無法升級',
+    failedTitle: '保留為 YouTube 副本',
     failedHint:
-      '依原因分組，並附上可能有用的做法。儲存 slskd 設定後，這些歌曲也會在下次執行時重試。',
+      'Soulseek 上沒有夠好或夠可靠的副本，所以這些歌曲保留為 YouTube 副本。它們不會自動重試：想再找一次時，請按「重試」。依原因分組，並附上可能有幫助的做法。',
     tryAgain: '重試',
     tryAgainAll: '全部重試',
-    noRetry: '「全部重試」會略過這一項：更改設定也沒有幫助。',
+    noRetry: '「全部重試」會略過這一項：只是再試一次也沒有幫助。',
     retried: {
       one: '{count} 首歌曲將在下次執行時重試。',
       other: '{count} 首歌曲將在下次執行時重試。',
@@ -3662,17 +3662,6 @@ export default {
     },
     showSongs: '顯示歌曲',
     hideSongs: '隱藏歌曲',
-    reviewTitle: '待審核',
-    reviewHint:
-      'Downtify 對這些副本拿不準。「接受」會取代歌曲（舊檔案移到音樂垃圾桶）；「拒絕」則保留你的檔案不變。',
-    review: {
-      weak_match: '這個副本可能是歌曲的另一個版本。',
-      unsure: '無法確定地檢查這個副本的聲音。',
-    },
-    accept: '接受',
-    reject: '拒絕',
-    match: '比對分數 {score}',
-    acceptFailed: '未升級：{reason}',
     upgradedTitle: '最近升級',
     upgradedHint: '舊檔案在音樂垃圾桶中。在那裡復原某個檔案即可撤銷它的升級。',
     nowFile: '現在是 {file}',
@@ -3681,9 +3670,13 @@ export default {
     panelHint:
       '來自 YouTube 的歌曲即使儲存為 MP3 320，實際也只有約 128–160 kbps。自動把它們換成 Soulseek 上的真正副本。',
     open: '開啟',
+    queueTitle: '正在升級 YouTube 下載',
+    queueLeft: '還剩 {left} / {total} 首',
+    queueNightly: 'YouTube 下載升級每晚 3:00 執行',
     reasons: {
       no_results: '沒有人分享',
       no_match: '沒有相符的副本',
+      weak_match: '只有較弱的相符',
       low_confidence: '比對不夠接近',
       quality_filtered: '沒有夠好的副本',
       not_better: '沒有比你的更好的副本',
@@ -3694,7 +3687,6 @@ export default {
       length_mismatch: '長度不同',
       unreadable: '無法讀取的音訊',
       copy_is_transcode: '副本同樣是低音質',
-      rejected: '你拒絕了這個副本',
       trash_off: '音樂垃圾桶已關閉',
       trash_refused: '音樂垃圾桶拒收',
       merge_refused: '無法移動播放清單與喜歡',
@@ -3710,6 +3702,8 @@ export default {
         '搜尋時 Soulseek 上沒有人分享這首歌。冷門歌曲常常不在那裡，稍後重試可能會找到。在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」，可以給搜尋更多時間。',
       no_match:
         '有找到副本，但沒有一個與標題、演出者和長度夠相符。請檢查媒體庫中這首歌的標籤；任何設定都改變不了這點。',
+      weak_match:
+        '只找到命名不夠準確的副本（例如檔名裡沒有藝人），為避免換成錯誤的版本，歌曲保持原樣。稍後重試也許能找到命名更好的副本。',
       low_confidence:
         '出現了一個相近的副本，但比對不足以確保安全（可能是混音版或現場版）。任何設定都改變不了這點；稍後重試可能找到命名更準確的副本。',
       quality_filtered:
@@ -3729,8 +3723,6 @@ export default {
       unreadable: '下載的副本不是可讀取的音訊。重試可能會選到另一個副本。',
       copy_is_transcode:
         '這個副本標示 320 kbps，但聲音顯示它同樣是由低音質音訊轉成的，所以沒有使用。重試可能會找到真正的副本。',
-      rejected:
-        '你在「待審核」中拒絕了這個副本。「全部重試」會略過它們；要重新尋找，請按這一組的「重試」。',
       trash_off: '當時音樂垃圾桶是關閉的。請在伺服器上開啟，然後按「重試」。',
       trash_refused:
         '音樂垃圾桶無法接收這首歌：需要標題、演出者和專輯，或一個 ID。請修正標籤後按「重試」。',
@@ -3752,7 +3744,6 @@ export default {
       trash_off: '此伺服器上的音樂垃圾桶已關閉。',
       library_only: '僅限媒體庫模式已開啟，因此無法下載任何內容。',
       not_ready: 'Downtify 仍在啟動。請稍後再試。',
-      not_in_review: '這首歌已不再等待審核。',
       failed: '發生了問題。',
     },
   },
