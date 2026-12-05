@@ -523,3 +523,23 @@ def test_a_failed_write_leaves_the_old_file_and_no_leftover(
         m3u.write_playlist_text(target, '#EXTM3U\nother.mp3\n')
     assert target.read_text(encoding='utf-8') == before
     assert [p.name for p in target.parent.iterdir()] == ['Mix.m3u']
+
+
+def test_build_strips_newlines_from_extinf_metadata(tmp_path):
+    _touch(tmp_path, 'track.mp3')
+    content, kept = m3u.build_m3u_content(
+        [
+            {
+                'filename': 'track.mp3',
+                'artist': 'Artist\n#EXTINF:0,Injected',
+                'title': 'Song\r\n/etc/passwd',
+            }
+        ],
+        download_dir=tmp_path,
+    )
+    assert kept == 1
+    lines = content.splitlines()
+    assert lines[0] == '#EXTM3U'
+    assert '#EXTINF:0,Injected' not in lines
+    assert '/etc/passwd' not in lines
+    assert len(lines) == 3

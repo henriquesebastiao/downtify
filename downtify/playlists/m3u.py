@@ -176,8 +176,10 @@ def build_m3u_content(
         if path is None:
             logger.warning('Skipping missing track in M3U: {}', filename)
             continue
-        title = (entry.get('title') or '').strip()
-        artist = (entry.get('artist') or '').strip()
+        title = re.sub(r'[\r\n]+', ' ', str(entry.get('title') or '')).strip()
+        artist = re.sub(
+            r'[\r\n]+', ' ', str(entry.get('artist') or '')
+        ).strip()
         duration = entry.get('duration')
         try:
             duration_int = int(duration) if duration is not None else -1
