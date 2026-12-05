@@ -80,6 +80,8 @@
       </div>
     </div>
 
+    <YoutubeUpgradeBanner v-if="auth.isAdmin.value" />
+
     <UiTabs :items="tabs" :model-value="tab" />
 
     <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -288,6 +290,7 @@ import CsvImport from '/src/components/queue/CsvImport.vue'
 import SlskdMisses from '/src/components/queue/SlskdMisses.vue'
 import StillMissing from '/src/components/queue/StillMissing.vue'
 import FailedBySource from '/src/components/queue/FailedBySource.vue'
+import YoutubeUpgradeBanner from '/src/components/queue/YoutubeUpgradeBanner.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import {
   queueSynced,
