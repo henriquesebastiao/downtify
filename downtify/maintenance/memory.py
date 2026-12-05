@@ -22,6 +22,9 @@ HEADROOM_MIB = 840  # measured
 
 _V1_NO_LIMIT = 2**60
 
+# Two heavy jobs may run only while usage is below this share of the budget.
+TWO_SLOTS_BELOW = 0.4
+
 
 @dataclass
 class MemoryReading:
@@ -173,7 +176,7 @@ def slots(level: str, used: Optional[int], budget: Optional[int]) -> int:
         return 0
     if level == 'careful' or used is None or not budget:
         return 1
-    return 2 if used / budget < 0.5 else 1
+    return 2 if used / budget < TWO_SLOTS_BELOW else 1
 
 
 @dataclass

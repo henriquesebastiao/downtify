@@ -105,6 +105,11 @@ def test_slots():
     assert slots('normal', None, None) == 1
 
 
+def test_slots_two_only_below_40_percent():
+    assert slots('normal', 399, 1000) == 2
+    assert slots('normal', 400, 1000) == 1
+
+
 def test_recommend_limit_rounds_up_and_explains():
     r = recommend_limit(70_000, 8)
     assert r.gb * 1024 >= sum(mib for _k, mib in r.parts)
