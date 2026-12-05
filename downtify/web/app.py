@@ -154,6 +154,7 @@ from downtify.web.etag import JsonETagMiddleware
 from downtify.web.routes import acoustid as acoustid_routes
 from downtify.web.routes import aurral as aurral_routes
 from downtify.web.routes import backups as backup_routes
+from downtify.web.routes import maintenance as maintenance_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import notifications as notification_routes
 from downtify.web.routes import spotify_companion as spotify_companion_routes
@@ -681,6 +682,12 @@ def build_app() -> FastAPI:
         # Pause downloads before the disk is full (downtify/downloads/disk_guard.py).
         app_state.spawn_task(
             usage_service.disk_guard_loop(), name='disk-guard-loop'
+        )
+        # Heavy library jobs take turns under a memory budget
+        # (downtify/maintenance/coordinator.py).
+        maintenance_routes.configure()
+        app_state.spawn_task(
+            maintenance_routes.maintenance_loop(), name='maintenance-loop'
         )
         # Saved artist photos/banners swapped for sharper copies once a
         # day (downtify/discovery/artist_art_sharpen.py).

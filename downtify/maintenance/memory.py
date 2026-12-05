@@ -118,6 +118,22 @@ def read_memory(root: Path = Path('/')) -> MemoryReading:
     return MemoryReading(None, None, machine, 'unknown')
 
 
+def parse_budget_gb(value: object) -> float:
+    """``memory_budget_gb``: a number from 0 (automatic) to 1024, kept to
+    one decimal. Anything else raises ``ValueError``."""
+
+    if isinstance(value, bool):
+        raise ValueError('Memory budget must be a number')
+    try:
+        number = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        raise ValueError('Memory budget must be a number') from None
+    if not 0 <= number <= 1024:
+        raise ValueError('Memory budget must be between 0 and 1024 GB')
+    number = round(number, 1)
+    return int(number) if number == int(number) else number
+
+
 def budget_bytes(setting_gb: float, reading: MemoryReading) -> Optional[int]:
     """Bytes the app may use. 0 means automatic."""
     if setting_gb and setting_gb > 0:

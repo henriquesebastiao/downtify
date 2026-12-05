@@ -41,6 +41,7 @@ import re
 from pathlib import Path
 from typing import (
     Any,
+    Callable,
     Optional,
 )
 from urllib.parse import quote
@@ -70,6 +71,7 @@ from downtify.library.metadata import read_audio_metadata
 from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
 )
+from downtify.maintenance import gate as maintenance_gate
 from downtify.playlists.likes import (
     content_key_for,
 )
@@ -691,7 +693,7 @@ def library_upgrade_jobs(
 @router.post('/api/library/upgrade/scan')
 async def library_upgrade_scan(
     payload: dict[str, Any] = Body(default={}),
-) -> dict[str, Any]:
+) -> Any:
     """Look at every library track and report what is behind.
 
     Nothing is written: the scan fills a queue the client then confirms
@@ -699,26 +701,43 @@ async def library_upgrade_scan(
     """
 
     runner = _require_upgrade_runner()
-    try:
-        return runner.start_scan(_upgrade_options(payload))
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    options = _upgrade_options(payload)
+
+    def start() -> dict[str, Any]:
+        try:
+            return runner.start_scan(options)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return await maintenance_gate.run(
+        'upgrade_scan',
+        start,
+        options={
+            'categories': list(getattr(options, 'categories', None) or [])
+        },
+    )
 
 
 @router.post('/api/library/upgrade/start')
 async def library_upgrade_start(
     payload: dict[str, Any] = Body(default={}),
-) -> dict[str, Any]:
+) -> Any:
     """Begin upgrading the scanned tracks, for the chosen categories."""
 
     runner = _require_upgrade_runner()
     categories = library_upgrade.normalize_categories(
         (payload or {}).get('categories')
     )
-    try:
-        return runner.start(categories)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    def start() -> dict[str, Any]:
+        try:
+            return runner.start(categories)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return await maintenance_gate.run(
+        'upgrade_run', start, options={'categories': list(categories)}
+    )
 
 
 @router.post('/api/library/upgrade/pause')
@@ -773,22 +792,36 @@ async def loudness_status(request: Request) -> dict[str, Any]:
     return await asyncio.to_thread(state.loudness_analyzer.status)
 
 
+def loudness_starter(request: Optional[Request]) -> Callable[[], Any]:
+    """Measure every track *request* may browse; returns the status."""
+
+    def start() -> dict[str, Any]:
+        runner = state.loudness_analyzer
+        if runner is None:
+            raise HTTPException(status_code=503, detail='Starting up')
+        try:
+            entries = access.entries_for_request(request)
+            runner.start([entry['file'] for entry in entries])
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return runner.status()
+
+    return start
+
+
 @router.post('/api/library/loudness/{action}')
-async def control_loudness(request: Request, action: str) -> dict[str, Any]:
+async def control_loudness(request: Request, action: str) -> Any:
     if not deps.request_is_admin(request):
         raise HTTPException(status_code=403, detail='This needs an admin')
     runner = state.loudness_analyzer
     if runner is None:
         raise HTTPException(status_code=503, detail='Starting up')
+    if action == 'start':
+        return await maintenance_gate.run(
+            'loudness', loudness_starter(request), on_loop=False
+        )
     try:
-        if action == 'start':
-            entries = await asyncio.to_thread(
-                access.entries_for_request, request
-            )
-            await asyncio.to_thread(
-                runner.start, [entry['file'] for entry in entries]
-            )
-        elif action == 'pause':
+        if action == 'pause':
             runner.pause()
         elif action == 'resume':
             runner.resume()

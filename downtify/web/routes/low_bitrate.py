@@ -50,6 +50,7 @@ from downtify.library.catalog import (
 )
 from downtify.library.paths import library_stored_path
 from downtify.library.trash import TrashError
+from downtify.maintenance import gate as maintenance_gate
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import library_events, playlist_sync
@@ -244,9 +245,11 @@ async def _search_task(
 
 
 @router.post('/search', status_code=202)
-async def low_bitrate_search(payload: Files) -> dict[str, Any]:
+async def low_bitrate_search(payload: Files) -> Any:
     """Look for better copies of *files* on Soulseek, in the background:
-    ``{queued}``. The report shows each file's candidates as they come."""
+    ``{queued}``. The report shows each file's candidates as they come.
+    When other heavy jobs hold the memory budget the search waits its
+    turn: ``{waiting, position, run_id}``."""
 
     if not _slskd_ready():
         raise HTTPException(409, detail={'code': 'slskd_off'})
@@ -259,18 +262,35 @@ async def low_bitrate_search(payload: Files) -> dict[str, Any]:
             continue
         if _replacements.get(raw, {}).get('state') in _ACTIVE:
             continue
-        _searches[raw] = {
-            'state': 'queued',
-            'candidates': [],
-            'lossless': payload.include_lossless,
-        }
         files.append(raw)
-    if files:
-        app_state.spawn_task(
-            _search_task(files, entries, payload.include_lossless),
-            name='low-bitrate-search',
-        )
-    return {'queued': len(files)}
+    if not files:
+        return {'queued': 0}
+    lossless = payload.include_lossless
+
+    def start() -> dict[str, Any]:
+        # Marked queued only now, so a search that waits its turn is not
+        # taken for one that is running.
+        chosen = [
+            f
+            for f in files
+            if _searches.get(f, {}).get('state') not in {'queued', 'searching'}
+        ]
+        for file in chosen:
+            _searches[file] = {
+                'state': 'queued',
+                'candidates': [],
+                'lossless': lossless,
+            }
+        if chosen:
+            app_state.spawn_task(
+                _search_task(chosen, entries, lossless),
+                name='low-bitrate-search',
+            )
+        return {'queued': len(chosen)}
+
+    return await maintenance_gate.run(
+        'low_bitrate_find', start, options={'files': len(files)}
+    )
 
 
 # ── Replace ─────────────────────────────────────────────────────────────

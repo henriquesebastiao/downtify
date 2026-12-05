@@ -55,6 +55,7 @@ from downtify.library.external import (
 from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
 )
+from downtify.maintenance import memory
 from downtify.metadata import musicbrainz
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
@@ -240,6 +241,11 @@ async def update_settings_endpoint(
     if isinstance(payload, dict):
         # Validated up front so a rejected save changes nothing.
         pending = {**state.settings, **payload}
+        if 'memory_budget_gb' in payload:
+            try:
+                memory.parse_budget_gb(payload['memory_budget_gb'])
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from None
         slskd_cfg = app_settings.effective_slskd_settings(pending)
         navidrome_cfg = _effective_navidrome_settings(pending)
         deemix_cfg = app_settings.effective_deemix_settings(pending)
@@ -272,6 +278,8 @@ async def update_settings_endpoint(
                 )
             elif key == 'min_free_space_gb':
                 state.settings[key] = disk_guard.min_free_gb({key: raw_value})
+            elif key == 'memory_budget_gb':
+                state.settings[key] = memory.parse_budget_gb(raw_value)
             elif key == 'download_retry_budget_minutes':
                 state.settings[key] = app_settings.clamp_retry_budget(
                     raw_value

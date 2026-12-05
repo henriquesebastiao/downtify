@@ -1,0 +1,360 @@
+"""The Maintenance page's API and the start routes that take turns."""
+
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from downtify.auth.core import ADMIN, rule_for
+from downtify.core import paths as core_paths
+from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance.coordinator import Coordinator
+from downtify.maintenance.memory import MemoryReading
+from downtify.services import state as app_state
+from downtify.web import app as web_app
+from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import low_bitrate as low_bitrate_routes
+from downtify.web.routes import maintenance as maintenance_routes
+from downtify.web.routes import notifications as notification_routes
+
+GB = 1024**3
+
+
+class Rig:
+    def __init__(self, reading: MemoryReading):
+        self.reading = reading
+        self.now = 1000.0
+        self.events: list[tuple[str, str, str]] = []
+        self.coord = Coordinator(
+            sources=notification_routes.maintenance_tasks,
+            settings=lambda: {'memory_budget_gb': 1},
+            read=lambda: self.reading,
+            clock=lambda: self.now,
+            emit=lambda e, t, x: self.events.append((e, t, x)),
+        )
+
+
+class FakeRunner:
+    """Stands in for the Library upgrade runner."""
+
+    def __init__(self, state: str = 'idle'):
+        self.state = state
+        self.scans: list = []
+
+    def status(self):
+        if self.state == 'idle':
+            return {'state': 'idle', 'run': None}
+        return {
+            'state': self.state,
+            'run': {'id': 7, 'categories': ['art']},
+            'scan': {'scanned': 3, 'total': 10},
+            'counts': {},
+        }
+
+    def start_scan(self, options):
+        self.scans.append(options)
+        return {'state': 'scanning'}
+
+
+@pytest.fixture
+def rig(monkeypatch):
+    rig = Rig(MemoryReading(int(0.5 * GB), None, None, 'cgroup2'))
+    monkeypatch.setattr(coordinator_module, 'coordinator', rig.coord)
+    return rig
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    web = tmp_path / 'web'
+    web.mkdir()
+    (web / 'index.html').write_text('<html>Downtify</html>')
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
+    for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    monkeypatch.setattr(doctor_routes, '_job', {})
+    monkeypatch.setattr(doctor_routes, '_last', {})
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner())
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', None)
+    monkeypatch.setattr(low_bitrate_routes, '_searches', {})
+    client = TestClient(web_app.build_app(), base_url='http://testserver')
+    response = client.post(
+        '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
+    )
+    assert response.status_code == 200, response.text
+    return client
+
+
+def test_view_without_memory_reading(client, rig):
+    rig.reading = MemoryReading(None, None, None, 'unknown')
+    out = client.get('/api/maintenance')
+    assert out.status_code == 200
+    body = out.json()
+    assert body['memory']['source'] == 'unknown'
+    assert body['memory']['budget'] is None
+    assert body['running'] == []
+    assert [s['kind'] for s in body['startable'] if s['can_start']] == [
+        'doctor_health',
+        'doctor_formats',
+        'doctor_broken',
+        'loudness',
+    ]
+
+
+def test_view_lists_running_waiting_and_other_sources(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'abc',
+            'kind': 'health',
+            'state': 'running',
+            'progress': {'done': 2, 'total': 8, 'step': 'library'},
+        },
+    )
+    monkeypatch.setattr(
+        notification_routes.wanted_routes,
+        '_job',
+        {'id': 'w1', 'running': True, 'kind': 'check', 'done': 1, 'total': 4},
+    )
+    waited = client.post('/api/library/upgrade/scan', json={})
+    assert waited.status_code == 202
+    body = client.get('/api/maintenance').json()
+    assert set(body) == {
+        'memory',
+        'recommendation',
+        'running',
+        'waiting',
+        'interrupted',
+        'history',
+        'startable',
+    }
+    assert set(body['memory']) == {
+        'used',
+        'limit',
+        'machine',
+        'source',
+        'budget',
+        'level',
+        'setting_gb',
+    }
+    by_key = {r['key']: r for r in body['running']}
+    assert by_key['doctor:abc']['heavy'] is True
+    assert by_key['doctor:abc']['kind'] == 'doctor_health'
+    assert by_key['doctor:abc']['screen'] == 'Settings'
+    assert by_key['wanted:w1']['heavy'] is False
+    assert body['waiting'] == [
+        {
+            'run_id': waited.json()['run_id'],
+            'kind': 'upgrade_scan',
+            'title': 'Library upgrade scan',
+            'position': 1,
+            'screen': 'Upgrade',
+        }
+    ]
+    assert body['recommendation']['gb'] >= 1
+    assert body['recommendation']['parts'][0] == {'key': 'base', 'mib': 340}
+
+
+def test_start_unknown_kind_404(client, rig):
+    assert client.post('/api/maintenance/start/nope').status_code == 404
+    # A kind that needs options is not started from here.
+    assert (
+        client.post('/api/maintenance/start/upgrade_scan').status_code == 404
+    )
+
+
+def test_start_known_kind_goes_through_the_coordinator(
+    client, rig, monkeypatch
+):
+    started = []
+    monkeypatch.setattr(
+        doctor_routes,
+        '_start',
+        lambda kind, work: started.append(kind) or {'kind': kind},
+    )
+    out = client.post('/api/maintenance/start/doctor_health')
+    assert out.status_code == 200
+    assert out.json() == {'kind': 'health'}
+    assert started == ['health']
+    assert [r['kind'] for r in rig.coord.view()['running']] == [
+        'doctor_health'
+    ]
+
+
+def test_upgrade_scan_waits_while_doctor_health_runs(client, rig, monkeypatch):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+    runner = app_state.state.upgrade_runner
+    out = client.post('/api/library/upgrade/scan', json={})
+    assert out.status_code == 202
+    body = out.json()
+    assert body['waiting'] is True
+    assert body['position'] == 1
+    assert body['run_id']
+    assert runner.scans == []
+    # The Doctor ends: the next tick gives the scan its turn.
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert len(runner.scans) == 1
+
+
+def test_upgrade_scan_starts_at_once_with_its_old_answer(client, rig):
+    out = client.post('/api/library/upgrade/scan', json={})
+    assert out.status_code == 200
+    assert out.json() == {'state': 'scanning'}
+
+
+def test_upgrade_scan_without_coordinator_is_as_before(client, monkeypatch):
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
+    out = client.post('/api/library/upgrade/scan', json={})
+    assert out.status_code == 200
+    assert out.json() == {'state': 'scanning'}
+
+
+def test_immediate_start_error_reaches_the_client(client, rig):
+    class Refusing(FakeRunner):
+        def start_scan(self, options):  # noqa: PLR6301
+            raise RuntimeError('A scan is already running')
+
+    app_state.state.upgrade_runner = Refusing()
+    out = client.post('/api/library/upgrade/scan', json={})
+    assert out.status_code == 409
+    assert out.json()['detail'] == 'A scan is already running'
+
+
+def test_doctor_busy_stays_a_409(client, rig, monkeypatch):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = client.post('/api/doctor/scan')
+    assert out.status_code == 409
+    assert out.json()['detail'] == {'code': 'doctor_busy'}
+
+
+def test_slskd_scan_never_waits(client, rig, monkeypatch):
+    app_state.state.upgrade_runner = FakeRunner('scanning')
+    started = []
+    monkeypatch.setattr(
+        doctor_routes,
+        '_start',
+        lambda kind, work: started.append(kind) or {'kind': kind},
+    )
+    out = client.post('/api/doctor/slskd/scan')
+    assert out.status_code == 200
+    assert out.json() == {'kind': 'slskd'}
+    assert started == ['slskd']
+    assert rig.coord.view()['waiting'] == []
+
+
+def test_loudness_and_low_bitrate_are_task_sources_not_notifications():
+    names = set(notification_routes.SOURCES)
+    assert 'loudness' not in names
+    assert 'low_bitrate' not in names
+    assert {'loudness', 'low_bitrate'} <= set(
+        notification_routes.MAINTENANCE_SOURCES
+    )
+
+
+def test_loudness_task_while_it_runs(monkeypatch):
+    runner = SimpleNamespace(
+        status=lambda: {'active': True, 'total': 10, 'done': 3, 'failed': 1}
+    )
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+    (task,) = notification_routes.loudness_tasks()
+    assert (task.kind, task.state, task.done, task.total) == (
+        'loudness',
+        'running',
+        4,
+        10,
+    )
+    assert task.title.startswith('Loudness')
+    runner.status = lambda: {'active': False, 'total': 10, 'done': 10}
+    assert notification_routes.loudness_tasks() == []
+
+
+def test_low_bitrate_task_while_searching(monkeypatch):
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_searches',
+        {'a.mp3': {'state': 'searching'}, 'b.mp3': {'state': 'done'}},
+    )
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert task.kind == 'low_bitrate'
+    assert task.title.startswith('Low bitrate')
+    monkeypatch.setattr(
+        low_bitrate_routes, '_searches', {'b.mp3': {'state': 'done'}}
+    )
+    assert notification_routes.low_bitrate_tasks() == []
+
+
+def test_interrupted_runs_say_which_can_start(client, rig):
+    rig.coord._interrupted = [
+        {'run_id': 'r1', 'kind': 'doctor_health', 'state': 'interrupted'},
+        {'run_id': 'r2', 'kind': 'upgrade_run', 'state': 'interrupted'},
+    ]
+    body = client.get('/api/maintenance').json()
+    assert [(r['run_id'], r['can_start']) for r in body['interrupted']] == [
+        ('r1', True),
+        ('r2', False),
+    ]
+    assert client.delete('/api/maintenance/runs/r1').status_code == 200
+    assert client.delete('/api/maintenance/runs/r1').status_code == 404
+
+
+def test_memory_budget_setting_validated(client):
+    def save(value):
+        return client.post(
+            '/api/settings/update', json={'memory_budget_gb': value}
+        )
+
+    assert save(-1).status_code == 400
+    assert save('lots').status_code == 400
+    assert save(2000).status_code == 400
+    assert save(0).status_code == 200
+    assert app_state.state.settings['memory_budget_gb'] == 0
+    assert save(4.5).status_code == 200
+    assert app_state.state.settings['memory_budget_gb'] == 4.5
+    assert save(4.56).status_code == 200
+    assert app_state.state.settings['memory_budget_gb'] == 4.6
+
+
+def test_maintenance_routes_are_admin_only():
+    assert rule_for('GET', '/api/maintenance') == ADMIN
+    assert rule_for('POST', '/api/maintenance/start/loudness') == ADMIN
+    assert rule_for('DELETE', '/api/maintenance/runs/x') == ADMIN
+
+
+def test_maintenance_loop_ticks(monkeypatch):
+    ticks = []
+
+    class Coord:
+        def tick(self):  # noqa: PLR6301
+            ticks.append(1)
+            if len(ticks) == 1:
+                raise RuntimeError('boom')
+            if len(ticks) >= 3:
+                raise asyncio.CancelledError
+
+    monkeypatch.setattr(coordinator_module, 'coordinator', Coord())
+    monkeypatch.setattr(maintenance_routes, 'LOOP_SECONDS', 0)
+
+    async def go():
+        with pytest.raises(asyncio.CancelledError):
+            await maintenance_routes.maintenance_loop()
+
+    asyncio.run(go())
+    assert len(ticks) == 3

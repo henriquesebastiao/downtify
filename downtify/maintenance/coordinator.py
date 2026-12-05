@@ -540,6 +540,11 @@ class Coordinator:
         speed = (d1 - d0) / (t1 - t0)
         return max(0, round((total - done) / speed))
 
+    def memory(self) -> MemoryReading:
+        """A fresh reading, for the page."""
+
+        return self._read()
+
     def eta_seconds(
         self, task_key: str, done: int, total: int
     ) -> Optional[int]:
