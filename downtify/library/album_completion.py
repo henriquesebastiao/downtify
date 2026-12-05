@@ -33,8 +33,16 @@ on an album's page looks the album up and offers the rest of it:
    *Organize by artist/album*) instead of starting a second one.
 
 The editions found are kept for :data:`CACHE_SECONDS` per album, so
-opening the dialog again doesn't ask Deezer again; what the library has
-is worked out on every request.
+opening the dialog again doesn't ask Deezer again, and for weeks in
+:class:`downtify.library.album_editions.AlbumEditions` when the caller
+passes it (``store``); what the library has is worked out on every
+request.
+
+The Doctor's **Incomplete albums** check
+(:mod:`downtify.doctor.incomplete_albums`) runs the same steps for every
+library album through :func:`completion_for` - the core of
+:func:`complete_album` - reading at most :data:`SCAN_CANDIDATES` editions
+per album.
 """
 
 from __future__ import annotations
@@ -49,6 +57,7 @@ from typing import Any, Optional
 from loguru import logger
 
 from downtify.discovery.discover import album_key
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     LibraryContext,
     album_owner_of,
@@ -60,6 +69,10 @@ from downtify.sources import providers
 
 #: Most editions offered for one album.
 CANDIDATES_MAX = 5
+
+#: Most editions read per album by the Doctor's library-wide check: the
+#: catalogue lists the best matches first, and each read is a request.
+SCAN_CANDIDATES = 3
 
 #: How long the editions found for an album are kept (seconds).
 CACHE_SECONDS = 600.0
@@ -119,6 +132,13 @@ def clear_cache() -> None:
 # ── The library album ───────────────────────────────────────────────────
 
 
+def _same_album_key(entry: dict[str, Any]) -> tuple[str, str]:
+    return (
+        album_owner_of(entry).casefold(),
+        str(entry.get('album') or '').strip().casefold(),
+    )
+
+
 def album_rows(
     entries: Iterable[dict[str, Any]], artist: str, title: str
 ) -> list[dict[str, Any]]:
@@ -126,17 +146,32 @@ def album_rows(
     the Library groups albums (album artist as listed, then title, case
     aside - see ``_group_albums`` in :mod:`downtify.library.catalog`)."""
 
-    want_artist = str(artist or '').strip().casefold()
-    want_title = str(title or '').strip().casefold()
-    return [
-        entry
-        for entry in entries
-        if str(entry.get('album') or '').strip().casefold() == want_title
-        and album_owner_of(entry).casefold() == want_artist
-    ]
+    wanted = (
+        str(artist or '').strip().casefold(),
+        str(title or '').strip().casefold(),
+    )
+    return [entry for entry in entries if _same_album_key(entry) == wanted]
 
 
-def _album_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def library_albums(
+    entries: Iterable[dict[str, Any]],
+) -> list[list[dict[str, Any]]]:
+    """Every album's listing rows, grouped as :func:`album_rows` finds
+    one album (tracks without an album tag are no album)."""
+
+    albums: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for entry in entries:
+        key = _same_album_key(entry)
+        if key[1]:
+            albums.setdefault(key, []).append(entry)
+    return list(albums.values())
+
+
+def album_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The album *rows* make up, as the Library shows it: album artist,
+    title, year (and release date), whether it is a compilation and how
+    many tracks it has."""
+
     first = rows[0]
     year = next((str(r.get('year') or '') for r in rows if r.get('year')), '')
     release_date = next(
@@ -179,14 +214,15 @@ def _deezer_edition(album: dict[str, Any]) -> Optional[dict[str, Any]]:
 
 
 def _deezer_editions(
-    artist: str, title: str, lookup: Lookup
-) -> tuple[list[dict[str, Any]], bool]:
-    """Deezer's editions of the album and whether some couldn't be read.
-    Raises :class:`ValueError` when Deezer can't be searched, or none of
-    the editions it lists could be read."""
+    artist: str, title: str, lookup: Lookup, limit: int
+) -> tuple[list[dict[str, Any]], bool, bool]:
+    """Deezer's editions of the album (at most *limit*), whether some
+    couldn't be read and whether it lists more than *limit*. Raises
+    :class:`ValueError` when Deezer can't be searched, or none of the
+    editions it lists could be read."""
 
     wanted = album_key(artist, title)
-    ids = list(
+    listed = list(
         dict.fromkeys(
             str(row.get('album_id') or '')
             for row in lookup.search_deezer(artist, title)
@@ -197,9 +233,10 @@ def _deezer_editions(
             )
             == wanted
         )
-    )[:CANDIDATES_MAX]
+    )
+    ids = listed[:limit]
     if not ids:
-        return [], False
+        return [], False, False
 
     def read(album_id: str) -> Optional[dict[str, Any]]:
         try:
@@ -215,26 +252,36 @@ def _deezer_editions(
     editions = [edition for edition in read_back if edition]
     if not editions:
         raise LookupFailed('Deezer could not read the album')
-    return editions, len(editions) < len(ids)
+    return editions, len(editions) < len(ids), len(listed) > len(ids)
 
 
 def _youtube_editions(
-    artist: str, title: str, lookup: Lookup
-) -> list[dict[str, Any]]:
-    """YouTube Music's editions of the album (``[]`` when it has none or
-    can't be reached - its search doesn't tell the two apart)."""
+    artist: str, title: str, lookup: Lookup, limit: int
+) -> tuple[list[dict[str, Any]], bool]:
+    """YouTube Music's editions of the album (at most *limit*; ``[]``
+    when it has none or can't be reached - its search doesn't tell the
+    two apart) and whether it lists more."""
 
     wanted = album_key(artist, title)
-    editions: list[dict[str, Any]] = []
-    for row in lookup.search_youtube(f'{artist} {title}'):
-        if len(editions) >= CANDIDATES_MAX:
-            break
+
+    def same_album(row: Any) -> bool:
         if not isinstance(row, dict) or not row.get('album_id'):
-            continue
+            return False
         names = [*(row.get('artists') or []), row.get('artist')]
         name = str(row.get('name') or '')
-        if not any(album_key(str(by or ''), name) == wanted for by in names):
-            continue
+        return any(album_key(str(by or ''), name) == wanted for by in names)
+
+    rows = [
+        row
+        for row in lookup.search_youtube(f'{artist} {title}')
+        if same_album(row)
+    ]
+    editions: list[dict[str, Any]] = []
+    read = 0
+    for row in rows:
+        if len(editions) >= limit:
+            break
+        read += 1
         tracks = [
             t
             for t in lookup.read_youtube(str(row['album_id'])) or []
@@ -254,7 +301,7 @@ def _youtube_editions(
             'track_count': len(tracks),
             'tracks': tracks,
         })
-    return editions
+    return editions, read < len(rows)
 
 
 def _distinct(editions: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -276,12 +323,19 @@ def _distinct(editions: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def find_editions(
-    artist: str, title: str, lookup: Optional[Lookup] = None
+    artist: str,
+    title: str,
+    lookup: Optional[Lookup] = None,
+    *,
+    store: Optional[AlbumEditions] = None,
+    limit: int = CANDIDATES_MAX,
 ) -> tuple[list[dict[str, Any]], bool]:
     """``(editions, partial)`` of the album *artist* - *title*: Deezer's,
-    else YouTube Music's. *partial* when some couldn't be read (Deezer
-    unreachable while YouTube Music answered, an edition's track list
-    failing). A complete answer is cached for :data:`CACHE_SECONDS`.
+    else YouTube Music's, at most *limit*. *partial* when some couldn't
+    be read (Deezer unreachable while YouTube Music answered, an
+    edition's track list failing). A complete answer is cached for
+    :data:`CACHE_SECONDS` (when it read every edition the dialog would)
+    and kept in *store* for weeks.
 
     Raises :class:`LookupFailed` when Deezer can't be asked and YouTube
     Music has nothing either."""
@@ -293,9 +347,16 @@ def find_editions(
         hit = _cache.get(key)
         if hit is not None and now - hit[0] < CACHE_SECONDS:
             return hit[1], False
+    if store is not None:
+        kept = store.get(key, candidates=limit)
+        if kept is not None:
+            return kept, False
     failed = False
+    more = False
     try:
-        editions, partial = _deezer_editions(artist, title, lookup)
+        editions, partial, more = _deezer_editions(
+            artist, title, lookup, limit
+        )
     except ValueError:
         logger.opt(exception=True).info(
             'Complete album: Deezer lookup failed for {!r} - {!r}',
@@ -304,7 +365,7 @@ def find_editions(
         )
         editions, partial, failed = [], True, True
     if not editions:
-        editions = _youtube_editions(artist, title, lookup)
+        editions, more = _youtube_editions(artist, title, lookup, limit)
         if failed and not editions:
             raise LookupFailed(
                 'Could not reach Deezer to look this album up. '
@@ -312,11 +373,38 @@ def find_editions(
             )
     editions = _distinct(editions)
     if not partial:
-        with _cache_lock:
-            if len(_cache) >= _CACHE_MAX:
-                _cache.clear()
-            _cache[key] = (now, editions)
+        if limit >= CANDIDATES_MAX or not more:
+            with _cache_lock:
+                if len(_cache) >= _CACHE_MAX:
+                    _cache.clear()
+                _cache[key] = (now, editions)
+        if store is not None:
+            store.put(
+                key,
+                editions,
+                candidates=limit,
+                more=more,
+                artist=artist,
+                title=title,
+            )
     return editions, partial
+
+
+def kept_editions(
+    artist: str, title: str, store: Optional[AlbumEditions] = None
+) -> Optional[list[dict[str, Any]]]:
+    """The editions found lately for the album *artist* - *title* (in
+    memory, else in *store*), without asking a catalogue; ``None`` when
+    there are none."""
+
+    key = album_key(artist, title)
+    with _cache_lock:
+        hit = _cache.get(key)
+        if hit is not None and time.monotonic() - hit[0] < CACHE_SECONDS:
+            return hit[1]
+    if store is None:
+        return None
+    return store.get(key, candidates=1)
 
 
 # ── What the library has, and the pick ──────────────────────────────────
@@ -418,6 +506,36 @@ def rank_editions(
     )
 
 
+def completion_for(
+    rows: list[dict[str, Any]],
+    *,
+    lookup: Optional[Lookup] = None,
+    store: Optional[AlbumEditions] = None,
+    limit: int = CANDIDATES_MAX,
+) -> dict[str, Any]:
+    """``{album, candidates, partial}`` for the library album *rows*
+    make up (:func:`album_rows`): the album, then its editions best pick
+    first (``[]`` when no catalogue lists it). What
+    :func:`complete_album` answers, and what the Doctor's check decides
+    each album by.
+
+    Raises :class:`LookupFailed` when no catalogue could be asked.
+    """
+
+    album = album_summary(rows)
+    editions, partial = find_editions(
+        album['artist'], album['title'], lookup, store=store, limit=limit
+    )
+    return {
+        'album': {
+            key: album[key]
+            for key in ('artist', 'title', 'year', 'track_count')
+        },
+        'candidates': rank_editions(editions, rows, album),
+        'partial': partial,
+    }
+
+
 def complete_album(
     ctx: LibraryContext,
     artist: str,
@@ -425,10 +543,10 @@ def complete_album(
     *,
     allowed_keys: Optional[Collection[str]] = None,
     lookup: Optional[Lookup] = None,
+    store: Optional[AlbumEditions] = None,
 ) -> dict[str, Any]:
     """``{album, candidates, partial}`` for ``GET
-    /api/library/albums/complete``: the library album, then its editions
-    best pick first (``[]`` when no catalogue lists it).
+    /api/library/albums/complete`` (see :func:`completion_for`).
 
     Raises :class:`AlbumNotInLibrary` when the caller's library has no
     such album, :class:`LookupFailed` when no catalogue could be asked.
@@ -439,13 +557,4 @@ def complete_album(
     )
     if not rows:
         raise AlbumNotInLibrary(f'{artist} - {title}')
-    album = _album_summary(rows)
-    editions, partial = find_editions(album['artist'], album['title'], lookup)
-    return {
-        'album': {
-            key: album[key]
-            for key in ('artist', 'title', 'year', 'track_count')
-        },
-        'candidates': rank_editions(editions, rows, album),
-        'partial': partial,
-    }
+    return completion_for(rows, lookup=lookup, store=store)

@@ -53,6 +53,7 @@ from downtify.downloads.queue import (
 )
 from downtify.integrations.navidrome_index import NavidromeIndex
 from downtify.library import catalog_worker, library_only
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     LibraryContext,
     library_context_from_state,
@@ -318,6 +319,9 @@ class AppState:
     download_log: Optional[DownloadLog] = None
     # Why slskd wasn't used (downtify/sources/slskd_misses.py).
     slskd_misses: Optional[SlskdMisses] = None
+    # The editions found per library album, kept for weeks
+    # (downtify/library/album_editions.py).
+    album_editions: Optional[AlbumEditions] = None
     # What became of each file that came from YouTube
     # (downtify/upgrade/youtube_store.py).
     youtube_upgrade: Optional[YoutubeUpgradeStore] = None

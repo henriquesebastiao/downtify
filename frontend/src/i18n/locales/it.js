@@ -3349,6 +3349,76 @@ export default {
         broken_download_failed: 'nessuna delle tue fonti l’aveva',
       },
     },
+    albums: {
+      title: 'Album incompleti',
+      hint: 'Album di cui hai solo alcuni brani, come li lascia l’importazione delle playlist. Ogni album viene cercato come fa Completa album (Deezer, altrimenti YouTube Music) e un brano conta solo se lo hai su quell’album. Quello che trova ogni ricerca viene conservato per qualche settimana, così ricontrollare è veloce.',
+      scope: 'Album da controllare',
+      scopeEvery: 'Tutti gli album',
+      scopeAtLeast: 'Almeno {count} brani',
+      compilations: 'Includi le compilation (Artisti vari)',
+      scopeHint:
+        'Il primo controllo cerca ogni album, con il ritmo che Deezer consente, quindi una libreria grande richiede tempo; puoi fermarlo in qualsiasi momento. I controlli successivi cercano solo gli album nuovi.',
+      check: 'Controlla gli album',
+      checked: {
+        one: '{count} album controllato · {when}',
+        other: '{count} album controllati · {when}',
+      },
+      count: {
+        incomplete: 'Incompleti: {count}',
+        complete: 'Completi: {count}',
+        not_found: 'Non trovati: {count}',
+        failed: 'Non controllati: {count}',
+        ignored: 'Non interessa: {count}',
+      },
+      lookups: 'Cercati ora: {looked} · Da controlli precedenti: {kept}',
+      stopped: 'Fermato. Non controllati: {count}.',
+      failedHint:
+        'Impossibile cercarli (Deezer non ha risposto e YouTube Music non aveva nulla); riprova più tardi: {names}',
+      capped:
+        'Elencati: i {count} più vicini a essere completi. Scaricane o mettine da parte alcuni, poi ricontrolla per gli altri.',
+      none: 'Nessun album incompleto.',
+      selectAll: 'Seleziona tutti ({count})',
+      selectHint:
+        'Spunta gli album per scaricare ciò che manca, oppure rivedine uno per scegliere i brani o un’altra edizione.',
+      selectAlbum: 'Seleziona {title}',
+      listLabel: 'Album incompleti',
+      owned: '{owned} di {total}',
+      missing: {
+        one: '{count} mancante',
+        other: '{count} mancanti',
+      },
+      queued: {
+        one: '{count} brano in coda',
+        other: '{count} brani in coda',
+      },
+      review: 'Rivedi',
+      ignore: 'Non mi interessa',
+      ignoredToast: '{album} non verrà più elencato.',
+      ignored: 'Non interessa: {count} (non elencati)',
+      listAgain: 'Elencali di nuovo',
+      selected: {
+        one: '{count} album · brani mancanti: {songs}',
+        other: '{count} album · brani mancanti: {songs}',
+      },
+      download: {
+        one: 'Scarica {count} brano mancante',
+        other: 'Scarica {count} brani mancanti',
+      },
+      downloadTitle: 'Scaricare i brani mancanti?',
+      downloadBody:
+        'Brani da scaricare: {songs}, da album: {count}. Vengono scaricati dalle tue fonti nel tuo ordine e si uniscono al loro album (e alla sua cartella), come fa Completa album. I brani arrivati nella libreria dopo il controllo vengono saltati.',
+      downloadConfirm: 'Scarica',
+      queuedToast: 'Brani in coda: {count} (album: {albums}).',
+      skippedOwned: 'Già nella libreria dopo il controllo: {count}.',
+      failedAlbums: 'Non messi in coda: {names}.',
+      badge: '{count} incompleti',
+      error: {
+        albums_not_listed: 'non è nell’ultimo controllo',
+        albums_not_in_library: 'non è più nella libreria',
+        albums_check_again: 'ricontrolla prima',
+        albums_edition_unknown: 'quell’edizione non è stata trovata',
+      },
+    },
     convertError: {
       missing: 'il file non c’è più',
       convert_failed: 'ffmpeg non è riuscito a leggerlo',
@@ -3384,6 +3454,8 @@ export default {
       broken_decode: 'Decodifica di ogni brano…',
       redownload: 'Nuovo download dei brani…',
       leftovers_clean: 'Rimozione dei residui…',
+      albums_list: 'Lettura della libreria…',
+      albums_check: 'Ricerca degli album…',
       starting: 'Avvio…',
       library: 'Lettura della libreria…',
       playlists: 'Lettura delle playlist…',
@@ -3716,6 +3788,8 @@ export default {
       convert_no_ffmpeg:
         'ffmpeg non è installato sul server, quindi non si può convertire nulla.',
       ai_not_running: 'L’assistente IA è disattivato. Prima avvialo.',
+      albums_unreachable:
+        'Impossibile raggiungere Deezer o YouTube Music: diversi album di fila non sono stati trovati. Controlla la connessione del server e riprova.',
       doctor_busy: 'La Diagnostica è già al lavoro.',
       broken_no_ffmpeg:
         'ffmpeg non è installato sul server, quindi i brani non possono essere decodificati. Esegui il controllo senza l’opzione approfondita.',

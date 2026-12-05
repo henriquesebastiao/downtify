@@ -1,0 +1,454 @@
+"""Incomplete albums: every library album missing songs (issue #724).
+
+Importing playlists leaves albums with a song or two. **Complete album**
+on an album's page (:mod:`downtify.library.album_completion`) offers one
+album's missing songs; the Doctor's **Incomplete albums** section runs
+the same steps for the whole library:
+
+1. **Scope.** Every library album as the Library groups it, or only
+   those with at least 2 or 3 songs (a one-song album is usually a
+   playlist's song, not an album the user started). Compilations
+   ("Various Artists") are left out unless asked for; albums the admin
+   said they aren't interested in (:class:`IgnoredAlbums`) are skipped
+   and only counted.
+2. **Each album** goes through
+   :func:`~downtify.library.album_completion.completion_for`, the core of
+   the per-album route: the same lookup (Deezer, YouTube Music when Deezer
+   lists nothing), the same ranking, the same "on this album" ownership.
+   Its verdict is the best edition's: *complete* when the library has
+   every song of it, *incomplete* otherwise, *not found* when no
+   catalogue lists the album. At most
+   :data:`~downtify.library.album_completion.SCAN_CANDIDATES` editions are
+   read per album, and the answers are kept for weeks
+   (:class:`~downtify.library.album_editions.AlbumEditions`), so the next
+   check only asks about new albums and expired answers.
+3. **Failures.** An album whose lookup fails (Deezer unreachable and
+   YouTube Music with nothing) is reported as *couldn't check* and isn't
+   kept; the check goes on. After :data:`FAIL_STREAK` failures in a row
+   the catalogues are taken for down and the check ends with
+   :class:`CataloguesUnreachable` rather than keep asking.
+
+:func:`missing_songs` turns an album's kept editions back into the songs
+to queue (the edition's track numbers, the album's own title, album
+artist and year), working out again what the library has by then.
+"""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable, Collection, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+
+from loguru import logger
+
+from downtify.core.db.config import Dialect
+from downtify.core.db.core import Database, as_database
+from downtify.library.album_completion import (
+    SCAN_CANDIDATES,
+    Lookup,
+    LookupFailed,
+    album_summary,
+    completion_for,
+    library_albums,
+    rank_editions,
+)
+from downtify.library.album_editions import AlbumEditions
+
+#: Albums looked up at once. Deezer's own throttle
+#: (:func:`downtify.metadata.deezer._throttle`) still paces every request.
+SCAN_WORKERS = 3
+#: Lookups failing in a row before the catalogues are taken for down.
+FAIL_STREAK = 5
+#: Incomplete albums a check lists (its counts cover all of them).
+LIST_MAX = 500
+#: Albums a check names as "couldn't check" (the count covers all).
+FAILED_EXAMPLES = 50
+#: The "at least N songs" choices.
+MIN_SONGS = (1, 2, 3)
+
+COMPLETE = 'complete'
+INCOMPLETE = 'incomplete'
+NOT_FOUND = 'not_found'
+FAILED = 'failed'
+
+
+class CataloguesUnreachable(RuntimeError):
+    """:data:`FAIL_STREAK` lookups in a row failed."""
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def identity(artist: Any, title: Any) -> str:
+    """An album's key as the Library groups it: album artist and title,
+    case aside (see :func:`~downtify.library.album_completion.album_rows`)."""
+
+    return '\x1f'.join((
+        str(artist or '').strip().casefold(),
+        str(title or '').strip().casefold(),
+    ))
+
+
+# ---------------------------------------------------------------------------
+# Not interested
+# ---------------------------------------------------------------------------
+
+
+class IgnoredAlbums:
+    """Albums an admin isn't interested in completing: the check skips
+    them until **List them again**. Kept with the Doctor's other
+    decisions (:class:`~downtify.doctor.duplicate_merge.KeptApart`)."""
+
+    def __init__(self, path_or_db: str | Path | Database) -> None:
+        self.db = as_database(path_or_db, 'doctor_dupes')
+        if self.db.dialect is Dialect.SQLITE:
+            # On PostgreSQL migration 0011 created it.
+            with self.db.connect() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS albums_ignored (
+                        artist_key TEXT NOT NULL,
+                        title_key TEXT NOT NULL,
+                        artist TEXT NOT NULL DEFAULT '',
+                        title TEXT NOT NULL DEFAULT '',
+                        ignored_at TEXT NOT NULL,
+                        PRIMARY KEY (artist_key, title_key)
+                    )
+                """)
+
+    def ignore(self, albums: Iterable[tuple[str, str]]) -> int:
+        """Record *albums* (``(artist, title)``); returns the new ones."""
+
+        rows = {}
+        for artist, title in albums:
+            key = identity(artist, title)
+            artist_key, title_key = key.split('\x1f')
+            if artist_key and title_key:
+                rows[key] = (
+                    artist_key,
+                    title_key,
+                    str(artist).strip()[:500],
+                    str(title).strip()[:500],
+                    _now(),
+                )
+        if not rows:
+            return 0
+        with self.db.connect() as conn:
+            return conn.executemany(
+                'INSERT INTO albums_ignored VALUES (?, ?, ?, ?, ?) '
+                'ON CONFLICT DO NOTHING',
+                list(rows.values()),
+            ).rowcount
+
+    def keys(self) -> set[str]:
+        with self.db.connect() as conn:
+            return {
+                f'{row["artist_key"]}\x1f{row["title_key"]}'
+                for row in conn.execute(
+                    'SELECT artist_key, title_key FROM albums_ignored'
+                ).fetchall()
+            }
+
+    def forget(self) -> int:
+        """List every album again; returns how many were ignored."""
+
+        with self.db.connect() as conn:
+            return conn.execute('DELETE FROM albums_ignored').rowcount
+
+
+# ---------------------------------------------------------------------------
+# The check
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Scope:
+    """Which albums a check looks at."""
+
+    #: Albums with fewer songs in the library are left out.
+    min_songs: int = 1
+    #: Compilations ("Various Artists") too.
+    compilations: bool = False
+
+    def takes(self, rows: list[dict[str, Any]]) -> bool:
+        if len(rows) < self.min_songs:
+            return False
+        return self.compilations or not album_summary(rows)['compilation']
+
+
+class _Counted:
+    """A :class:`Lookup` that counts the requests it makes."""
+
+    def __init__(self, lookup: Lookup) -> None:
+        self.calls = 0
+        self._lock = threading.Lock()
+        self.lookup = replace(
+            lookup,
+            search_deezer=self._wrap(lookup.search_deezer),
+            read_deezer=self._wrap(lookup.read_deezer),
+            search_youtube=self._wrap(lookup.search_youtube),
+            read_youtube=self._wrap(lookup.read_youtube),
+        )
+
+    def _wrap(self, fn: Callable[..., Any]) -> Callable[..., Any]:
+        def counted(*args: Any, **kwargs: Any) -> Any:
+            with self._lock:
+                self.calls += 1
+            return fn(*args, **kwargs)
+
+        return counted
+
+
+def _cover_file(rows: list[dict[str, Any]]) -> str:
+    for row in rows:
+        if row.get('has_cover'):
+            return str(row.get('file') or '')
+    return ''
+
+
+def verdict_of(
+    rows: list[dict[str, Any]], completion: dict[str, Any]
+) -> dict[str, Any]:
+    """The check's row for the album *rows* make up, from its
+    :func:`~downtify.library.album_completion.completion_for` answer:
+    the best edition's ``owned`` / ``total`` / ``missing`` songs, counted
+    as the Complete album dialog counts them."""
+
+    album = completion['album']
+    row: dict[str, Any] = {
+        'key': identity(album['artist'], album['title']),
+        'artist': album['artist'],
+        'title': album['title'],
+        'year': album['year'],
+        'songs': album['track_count'],
+        'cover_file': _cover_file(rows),
+    }
+    candidates = completion['candidates']
+    if not candidates:
+        return {**row, 'verdict': NOT_FOUND}
+    best = candidates[0]
+    owned = sum(1 for track in best['tracks'] if track.get('owned'))
+    total = len(best['tracks'])
+    return {
+        **row,
+        'verdict': INCOMPLETE if owned < total else COMPLETE,
+        'owned': owned,
+        'total': total,
+        'missing': total - owned,
+        'editions': len(candidates),
+        'edition': {
+            key: best.get(key) or ''
+            for key in (
+                'source',
+                'id',
+                'title',
+                'year',
+                'cover_url',
+                'url',
+                'release_type',
+            )
+        },
+        # The songs this check found missing, by place on the edition
+        # (what a download skips when the library has them by then).
+        'missing_at': [
+            index
+            for index, track in enumerate(best['tracks'])
+            if not track.get('owned')
+        ],
+    }
+
+
+def sort_key(row: dict[str, Any]) -> tuple[Any, ...]:
+    """Closest to complete first: fewest songs missing, then the most of
+    the album already there."""
+
+    total = int(row.get('total') or 0)
+    owned = int(row.get('owned') or 0)
+    return (
+        int(row.get('missing') or 0),
+        -(owned / total if total else 0.0),
+        str(row.get('artist') or '').casefold(),
+        str(row.get('title') or '').casefold(),
+    )
+
+
+def check_albums(
+    entries: Iterable[dict[str, Any]],
+    *,
+    scope: Scope,
+    ignored: Collection[str] = (),
+    lookup: Optional[Lookup] = None,
+    store: Optional[AlbumEditions] = None,
+    progress: Callable[[int, int], None] = lambda done, total: None,
+    should_stop: Callable[[], bool] = lambda: False,
+    workers: int = SCAN_WORKERS,
+    fail_streak: int = FAIL_STREAK,
+) -> dict[str, Any]:
+    """Check every library album in *scope* (see the module docstring).
+
+    ``{scope, albums, counts, failed, lookups, cancelled}``: ``albums``
+    are the incomplete ones, closest to complete first (at most
+    :data:`LIST_MAX`, each with ``missing_at``); ``counts`` how many
+    albums the library has, how many were in scope, and how many of those
+    were incomplete, complete, not found, couldn't be checked, ignored,
+    or left unchecked by **Stop**; ``lookups`` how many albums needed the
+    catalogues, how many came from the kept answers and how many requests
+    the check made.
+
+    Raises :class:`CataloguesUnreachable` after *fail_streak* failed
+    lookups in a row.
+    """
+
+    lookup = lookup or Lookup()
+    albums = library_albums(entries)
+    in_scope = [rows for rows in albums if scope.takes(rows)]
+    wanted: list[list[dict[str, Any]]] = []
+    skipped = 0
+    for rows in in_scope:
+        summary = album_summary(rows)
+        if identity(summary['artist'], summary['title']) in ignored:
+            skipped += 1
+        else:
+            wanted.append(rows)
+    wanted.sort(key=lambda rows: identity(*_names(rows)))
+    total = len(wanted)
+    lock = threading.Lock()
+    run = {'done': 0, 'streak': 0, 'down': False}
+    progress(0, total)
+
+    def one(rows: list[dict[str, Any]]) -> Optional[tuple[dict, int]]:
+        if run['down'] or should_stop():
+            return None
+        counted = _Counted(lookup)
+        ok = True
+        try:
+            verdict = verdict_of(
+                rows,
+                completion_for(
+                    rows,
+                    lookup=counted.lookup,
+                    store=store,
+                    limit=SCAN_CANDIDATES,
+                ),
+            )
+        except Exception as exc:
+            if not isinstance(exc, LookupFailed):
+                logger.opt(exception=True).warning(
+                    'doctor: checking album {!r} failed', _names(rows)
+                )
+            artist, title = _names(rows)
+            verdict = {'artist': artist, 'title': title, 'verdict': FAILED}
+            ok = False
+        with lock:
+            run['done'] += 1
+            run['streak'] = 0 if ok else run['streak'] + 1
+            if run['streak'] >= fail_streak:
+                run['down'] = True
+            progress(run['done'], total)
+        return verdict, counted.calls
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        results = [r for r in pool.map(one, wanted) if r is not None]
+    if run['down']:
+        raise CataloguesUnreachable(
+            f'{fail_streak} album lookups failed in a row'
+        )
+    verdicts = [verdict for verdict, _calls in results]
+    by = {
+        kind: [v for v in verdicts if v['verdict'] == kind]
+        for kind in (INCOMPLETE, COMPLETE, NOT_FOUND, FAILED)
+    }
+    incomplete = sorted(by[INCOMPLETE], key=sort_key)
+    asked = [calls for _verdict, calls in results if calls]
+    kept = sum(
+        1
+        for verdict, calls in results
+        if not calls and verdict['verdict'] != FAILED
+    )
+    return {
+        'scope': {
+            'min_songs': scope.min_songs,
+            'compilations': scope.compilations,
+        },
+        'albums': incomplete[:LIST_MAX],
+        'counts': {
+            'albums': len(albums),
+            'in_scope': len(in_scope),
+            'incomplete': len(incomplete),
+            'complete': len(by[COMPLETE]),
+            'not_found': len(by[NOT_FOUND]),
+            'failed': len(by[FAILED]),
+            'ignored': skipped,
+            'left': total - len(results),
+        },
+        'failed': [
+            {'artist': v['artist'], 'title': v['title']}
+            for v in by[FAILED][:FAILED_EXAMPLES]
+        ],
+        'lookups': {
+            'looked_up': len(asked),
+            'kept': kept,
+            'requests': sum(asked),
+        },
+        'cancelled': len(results) < total,
+    }
+
+
+def _names(rows: list[dict[str, Any]]) -> tuple[str, str]:
+    summary = album_summary(rows)
+    return summary['artist'], summary['title']
+
+
+# ---------------------------------------------------------------------------
+# Downloading what an album is missing
+# ---------------------------------------------------------------------------
+
+
+class EditionUnknown(LookupError):
+    """The album's kept editions don't include the one asked for."""
+
+
+def missing_songs(
+    rows: list[dict[str, Any]],
+    editions: list[dict[str, Any]],
+    source: str,
+    edition_id: str,
+) -> tuple[list[dict[str, Any]], list[int]]:
+    """The songs of edition *source* / *edition_id* the album *rows* make
+    up lacks now, ready to queue - tagged as the album's (title, album
+    artist, compilation flag, year) with the edition's track numbers, as
+    the Complete album dialog sends them - and the places on the edition
+    of the songs the library has.
+
+    Raises :class:`EditionUnknown` when *editions* has no such edition.
+    """
+
+    ranked = rank_editions(editions, rows, album_summary(rows))
+    edition = next(
+        (
+            e
+            for e in ranked
+            if e['source'] == source and str(e['id']) == str(edition_id)
+        ),
+        None,
+    )
+    if edition is None:
+        raise EditionUnknown(f'{source}:{edition_id}')
+    songs: list[dict[str, Any]] = []
+    owned: list[int] = []
+    for index, track in enumerate(edition['tracks']):
+        if track.get('owned'):
+            owned.append(index)
+            continue
+        song = {
+            key: value
+            for key, value in track.items()
+            if key not in {'owned', 'library_file'}
+        }
+        song['downtify_track_order'] = index
+        songs.append(song)
+    return songs, owned

@@ -1291,6 +1291,26 @@ function doctorNavidromeRepair(payload) {
   return API.post('/api/doctor/navidrome/repair', payload)
 }
 
+// Incomplete albums (downtify/doctor/incomplete_albums.py): check every
+// album in scope (`{ min_songs, compilations }`) as a Doctor job.
+function doctorAlbumsScan(scope = {}) {
+  return API.post('/api/doctor/albums/scan', scope)
+}
+
+// Queue what the listed albums lack: `[{ artist, album, edition }]`.
+function doctorAlbumsDownload(albums) {
+  return API.post('/api/doctor/albums/download', { albums })
+}
+
+// "Not interested": `[{ artist, album }]`, skipped until reset.
+function doctorAlbumsIgnore(albums) {
+  return API.post('/api/doctor/albums/ignore', { albums })
+}
+
+function doctorAlbumsIgnoreReset() {
+  return API.post('/api/doctor/albums/ignore/reset')
+}
+
 // A key for Aurral's Downtify plugin (downtify/web/routes/aurral.py).
 function aurralKey() {
   return API.post('/api/aurral/key')
@@ -1656,6 +1676,10 @@ export default {
   doctorScan,
   doctorCancel,
   doctorSlskdScan,
+  doctorAlbumsScan,
+  doctorAlbumsDownload,
+  doctorAlbumsIgnore,
+  doctorAlbumsIgnoreReset,
   doctorBrokenScan,
   doctorBrokenRedownload,
   doctorLeftoversClean,

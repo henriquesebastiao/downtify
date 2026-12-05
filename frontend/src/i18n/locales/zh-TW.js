@@ -3136,6 +3136,76 @@ export default {
         broken_download_failed: '你的來源都沒有這首歌',
       },
     },
+    albums: {
+      title: '不完整的專輯',
+      hint: '只擁有部分歌曲的專輯，常見於匯入播放清單之後。每張專輯的查找方式與「補齊專輯」相同（Deezer，找不到則 YouTube Music），只有在這張專輯上的歌曲才算已擁有。每次查找的結果會保存幾週，所以再次檢查很快。',
+      scope: '要檢查的專輯',
+      scopeEvery: '所有專輯',
+      scopeAtLeast: '至少 {count} 首歌曲',
+      compilations: '包括合輯（Various Artists）',
+      scopeHint:
+        '首次檢查會依 Deezer 允許的速度查找每張專輯，音樂庫較大時需要一段時間；可以隨時停止。之後的檢查只查找新專輯。',
+      check: '檢查專輯',
+      checked: {
+        one: '已檢查 {count} 張專輯 · {when}',
+        other: '已檢查 {count} 張專輯 · {when}',
+      },
+      count: {
+        incomplete: '不完整：{count}',
+        complete: '完整：{count}',
+        not_found: '找不到：{count}',
+        failed: '無法檢查：{count}',
+        ignored: '不感興趣：{count}',
+      },
+      lookups: '本次查找：{looked} · 來自先前的檢查：{kept}',
+      stopped: '已停止。未檢查：{count}。',
+      failedHint:
+        '無法查找（Deezer 沒有回應，YouTube Music 也沒有結果）；請稍後再檢查：{names}',
+      capped:
+        '只列出最接近完整的 {count} 張。下載或擱置一部分後，再檢查一次即可看到其餘的。',
+      none: '沒有不完整的專輯。',
+      selectAll: '全選（{count}）',
+      selectHint:
+        '勾選專輯以下載缺少的歌曲，或查看某張專輯以挑選歌曲或其他版本。',
+      selectAlbum: '選取 {title}',
+      listLabel: '不完整的專輯',
+      owned: '{owned} / {total}',
+      missing: {
+        one: '缺 {count} 首',
+        other: '缺 {count} 首',
+      },
+      queued: {
+        one: '已加入佇列 {count} 首',
+        other: '已加入佇列 {count} 首',
+      },
+      review: '查看',
+      ignore: '不感興趣',
+      ignoredToast: '{album} 將不再列出。',
+      ignored: '不感興趣：{count}（未列出）',
+      listAgain: '重新列出',
+      selected: {
+        one: '{count} 張專輯 · 缺少的歌曲：{songs}',
+        other: '{count} 張專輯 · 缺少的歌曲：{songs}',
+      },
+      download: {
+        one: '下載缺少的 {count} 首歌曲',
+        other: '下載缺少的 {count} 首歌曲',
+      },
+      downloadTitle: '下載缺少的歌曲？',
+      downloadBody:
+        '要下載的歌曲：{songs}，來自專輯：{count}。它們依你的順序從你的來源下載，並像「補齊專輯」一樣加入所屬專輯（及其資料夾）。檢查之後已進入音樂庫的歌曲會被略過。',
+      downloadConfirm: '下載',
+      queuedToast: '已加入佇列的歌曲：{count}（專輯：{albums}）。',
+      skippedOwned: '檢查之後已在音樂庫中：{count}。',
+      failedAlbums: '未加入佇列：{names}。',
+      badge: '{count} 張不完整',
+      error: {
+        albums_not_listed: '不在上次檢查中',
+        albums_not_in_library: '已不在音樂庫中',
+        albums_check_again: '請先重新檢查',
+        albums_edition_unknown: '找不到該版本',
+      },
+    },
     convertError: {
       missing: '檔案已不存在',
       convert_failed: 'ffmpeg 無法讀取',
@@ -3168,6 +3238,8 @@ export default {
       broken_decode: '正在解碼每首歌…',
       redownload: '正在重新下載歌曲…',
       leftovers_clean: '正在移除殘留…',
+      albums_list: '正在讀取音樂庫…',
+      albums_check: '正在查找專輯…',
       starting: '正在開始…',
       library: '正在讀取音樂庫…',
       playlists: '正在讀取播放清單…',
@@ -3480,6 +3552,8 @@ export default {
       formats_none: '請至少選擇一種格式。',
       convert_no_ffmpeg: '伺服器上沒有安裝 ffmpeg，因此無法轉換。',
       ai_not_running: 'AI 助手未開啟，請先啟動。',
+      albums_unreachable:
+        '無法連線到 Deezer 和 YouTube Music：連續多張專輯查找失敗。請檢查伺服器的網路連線後重試。',
       doctor_busy: '醫生正在工作。',
       broken_no_ffmpeg:
         '伺服器上未安裝 ffmpeg，無法解碼歌曲。請關閉徹底檢查後再執行。',

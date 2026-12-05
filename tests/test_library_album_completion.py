@@ -193,6 +193,8 @@ def library(monkeypatch, tmp_path):
     monkeypatch.setattr(
         app_state, 'library_context', lambda: LibraryContext(tmp_path)
     )
+    # No editions kept from another test (the server opens a real store).
+    monkeypatch.setattr(app_state.state, 'album_editions', None)
     return rows
 
 

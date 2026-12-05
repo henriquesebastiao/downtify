@@ -3305,6 +3305,76 @@ export default {
         broken_download_failed: 'kaynaklarınızın hiçbirinde yoktu',
       },
     },
+    albums: {
+      title: 'Eksik albümler',
+      hint: 'Çalma listelerini içe aktarmanın bıraktığı gibi, yalnızca birkaç şarkısına sahip olduğunuz albümler. Her albüm Albümü tamamla’nın yaptığı gibi aranır (Deezer, yoksa YouTube Music) ve bir şarkı ancak o albümde varsa sayılır. Her aramanın bulduğu birkaç hafta saklanır, bu yüzden yeniden kontrol hızlıdır.',
+      scope: 'Kontrol edilecek albümler',
+      scopeEvery: 'Tüm albümler',
+      scopeAtLeast: 'En az {count} şarkı',
+      compilations: 'Derlemeleri dahil et (Various Artists)',
+      scopeHint:
+        'İlk kontrol, Deezer’in izin verdiği hızda her albümü arar; bu yüzden büyük bir kitaplık zaman alır, istediğiniz an durdurabilirsiniz. Sonraki kontroller yalnızca yeni albümleri arar.',
+      check: 'Albümleri kontrol et',
+      checked: {
+        one: '{count} albüm kontrol edildi · {when}',
+        other: '{count} albüm kontrol edildi · {when}',
+      },
+      count: {
+        incomplete: 'Eksik: {count}',
+        complete: 'Tam: {count}',
+        not_found: 'Bulunamadı: {count}',
+        failed: 'Kontrol edilemedi: {count}',
+        ignored: 'İlgilenmiyorum: {count}',
+      },
+      lookups: 'Şimdi arandı: {looked} · Önceki kontrollerden: {kept}',
+      stopped: 'Durduruldu. Kontrol edilmeyen: {count}.',
+      failedHint:
+        'Aranamadı (Deezer yanıt vermedi ve YouTube Music’te bir şey yoktu); daha sonra yeniden kontrol edin: {names}',
+      capped:
+        'Tamamlanmaya en yakın {count} albüm listelendi. Bazılarını indirin ya da bir kenara bırakın, sonra kalanlar için yeniden kontrol edin.',
+      none: 'Eksik albüm yok.',
+      selectAll: 'Tümünü seç ({count})',
+      selectHint:
+        'Eksiklerini indirmek için albümleri işaretleyin ya da şarkı veya başka bir sürüm seçmek için birini inceleyin.',
+      selectAlbum: '{title} seç',
+      listLabel: 'Eksik albümler',
+      owned: '{total} şarkıdan {owned}',
+      missing: {
+        one: '{count} eksik',
+        other: '{count} eksik',
+      },
+      queued: {
+        one: '{count} şarkı sırada',
+        other: '{count} şarkı sırada',
+      },
+      review: 'İncele',
+      ignore: 'İlgilenmiyorum',
+      ignoredToast: '{album} artık listelenmeyecek.',
+      ignored: 'İlgilenmiyorum: {count} (listelenmiyor)',
+      listAgain: 'Yeniden listele',
+      selected: {
+        one: '{count} albüm · eksik şarkılar: {songs}',
+        other: '{count} albüm · eksik şarkılar: {songs}',
+      },
+      download: {
+        one: '{count} eksik şarkıyı indir',
+        other: '{count} eksik şarkıyı indir',
+      },
+      downloadTitle: 'Eksik şarkılar indirilsin mi?',
+      downloadBody:
+        'İndirilecek şarkılar: {songs}, albümlerden: {count}. Kaynaklarınızdan sizin sıranızla indirilir ve Albümü tamamla’nın yaptığı gibi kendi albümlerine (ve klasörüne) girerler. Kontrolden sonra kitaplığa gelen şarkılar atlanır.',
+      downloadConfirm: 'İndir',
+      queuedToast: 'Sıraya eklenen şarkılar: {count} (albümler: {albums}).',
+      skippedOwned: 'Kontrolden beri zaten kitaplıkta: {count}.',
+      failedAlbums: 'Sıraya eklenmedi: {names}.',
+      badge: '{count} eksik',
+      error: {
+        albums_not_listed: 'son kontrolde yok',
+        albums_not_in_library: 'artık kitaplıkta değil',
+        albums_check_again: 'önce yeniden kontrol edin',
+        albums_edition_unknown: 'o sürüm bulunamadı',
+      },
+    },
     convertError: {
       missing: 'dosya yok',
       convert_failed: 'ffmpeg okuyamadı',
@@ -3339,6 +3409,8 @@ export default {
       broken_decode: 'Her şarkı çözülüyor…',
       redownload: 'Şarkılar yeniden indiriliyor…',
       leftovers_clean: 'Kalanlar kaldırılıyor…',
+      albums_list: 'Kitaplık okunuyor…',
+      albums_check: 'Albümler aranıyor…',
       starting: 'Başlıyor…',
       library: 'Kitaplık okunuyor…',
       playlists: 'Çalma listeleri okunuyor…',
@@ -3675,6 +3747,8 @@ export default {
       convert_no_ffmpeg:
         'Sunucuda ffmpeg kurulu değil, bu yüzden hiçbir şey dönüştürülemez.',
       ai_not_running: 'Yapay zekâ yardımcısı kapalı. Önce başlat.',
+      albums_unreachable:
+        'Ne Deezer’e ne de YouTube Music’e ulaşılabildi: art arda birkaç albüm aranamadı. Sunucunun bağlantısını kontrol edip yeniden deneyin.',
       doctor_busy: 'Doktor zaten çalışıyor.',
       broken_no_ffmpeg:
         'Sunucuda ffmpeg yüklü değil, bu yüzden şarkılar çözülemiyor. Kontrolü kapsamlı seçenek olmadan çalıştırın.',

@@ -17,6 +17,29 @@ many groups in one (``/duplicates/merge-many``). Each group is checked,
 relinked and its other copies removed on its own - one that can't be is
 skipped - and the work for the whole library (listings, the apps' sync
 list, playlist refresh, the leftover check) runs once per job.
+
+Incomplete albums (issue #724, see
+:mod:`downtify.doctor.incomplete_albums`):
+
+* ``POST /albums/scan`` (``{min_songs: 1|2|3, compilations}``) checks
+  every library album in scope as a job (kind ``albums``, ``/cancel``
+  stops it); its result, kept in ``GET /api/doctor`` under
+  ``last.albums``, is ``{scanned_at, scope, albums, counts, failed,
+  lookups, cancelled}`` - ``albums`` the incomplete ones closest to
+  complete first, each ``{key, artist, title, year, songs, cover_file,
+  owned, total, missing, editions, edition: {source, id, title, year,
+  cover_url, url, release_type}, missing_at}``. ``502``
+  ``albums_unreachable`` (as the job's error) when the catalogues can't
+  be reached.
+* ``POST /albums/download`` (``{albums: [{artist, album, edition:
+  {source, id}}]}``, albums the last check listed) queues the songs each
+  album still lacks, from its kept editions and tagged to join it, as
+  the admin: ``{queued, skipped_owned, albums, album_songs, failed,
+  job_ids}``.
+* ``POST /albums/ignore`` (``{albums: [{artist, album}]}``) and ``POST
+  /albums/ignore/reset``: "Not interested", and "List them again".
+
+The scan and the download answer ``409`` in library-only mode.
 """
 
 from __future__ import annotations
@@ -38,7 +61,7 @@ from loguru import logger
 from pydantic import BaseModel, Field
 
 from downtify.core.db.runtime import db_target
-from downtify.doctor import broken_songs
+from downtify.doctor import broken_songs, incomplete_albums
 from downtify.doctor.audio import AudioHashCache
 from downtify.doctor.core import (
     STATUS_VERIFIED,
@@ -70,6 +93,7 @@ from downtify.doctor.duplicate_merge import (
     plan_merge,
     relink_duplicates,
 )
+from downtify.doctor.incomplete_albums import IgnoredAlbums
 from downtify.downloads import downloader
 from downtify.downloads.downloader import DOWNLOAD_EXECUTOR
 from downtify.downloads.queue import queue_pause
@@ -77,10 +101,12 @@ from downtify.integrations.navidrome import (
     NavidromeClient,
     _effective_navidrome_settings,
 )
+from downtify.library import album_completion, library_only
 from downtify.library.catalog import (
     AUDIO_EXTENSIONS,
     drop_library_listing_files,
     list_library_entries,
+    listing_for_request,
     resolve_library_file,
 )
 from downtify.library.delete import delete_library_file
@@ -91,8 +117,10 @@ from downtify.library.usage import duplicates
 from downtify.metadata import deezer, spotify
 from downtify.playlists import m3u
 from downtify.playlists.identity import made_by_downtify, playlist_key
+from downtify.services import activity as activity_service
+from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
-from downtify.services import playlist_sync
+from downtify.services import playlist_sync, quota
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
@@ -104,6 +132,7 @@ from downtify.upgrade.format_convert import (
     target_bitrate,
 )
 from downtify.upgrade.format_convert import ffmpeg as format_ffmpeg
+from downtify.web import deps
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import playlists as playlists_routes
 from downtify.web.routes import trash as trash_routes
@@ -137,6 +166,7 @@ _state: dict[str, Any] = {}
 _stale: set[str] = set()
 _hashes: Optional[AudioHashCache] = None
 _kept: Optional[KeptApart] = None
+_ignored: Optional[IgnoredAlbums] = None
 
 
 # ---------------------------------------------------------------------------
@@ -165,6 +195,13 @@ def _kept_apart() -> KeptApart:
     if _kept is None:
         _kept = KeptApart(db_target('doctor_dupes', _data_dir()))
     return _kept
+
+
+def _ignored_albums() -> IgnoredAlbums:
+    global _ignored
+    if _ignored is None:
+        _ignored = IgnoredAlbums(db_target('doctor_dupes', _data_dir()))
+    return _ignored
 
 
 def _busy() -> bool:
@@ -2213,3 +2250,263 @@ def _clean_leftovers(
         freed += size
     _state['leftovers'] = (_state.get('leftovers') or set()) - set(removed)
     return {'removed': removed, 'bytes': freed}
+
+
+# ---------------------------------------------------------------------------
+# Incomplete albums
+# ---------------------------------------------------------------------------
+
+
+class AlbumsScan(BaseModel):
+    #: Only albums with at least this many songs in the library.
+    min_songs: int = Field(1, ge=1, le=max(incomplete_albums.MIN_SONGS))
+    #: Compilations ("Various Artists") too.
+    compilations: bool = False
+
+
+class AlbumRef(BaseModel):
+    artist: str = Field(min_length=1, max_length=1000)
+    album: str = Field(min_length=1, max_length=1000)
+
+
+class AlbumEdition(BaseModel):
+    source: str = Field(min_length=1, max_length=40)
+    id: str = Field(min_length=1, max_length=200)
+
+
+class AlbumPick(AlbumRef):
+    #: The edition to complete it from; the check's pick by default.
+    edition: Optional[AlbumEdition] = None
+
+
+class AlbumsDownload(BaseModel):
+    albums: list[AlbumPick] = Field(
+        min_length=1, max_length=incomplete_albums.LIST_MAX
+    )
+
+
+class AlbumsIgnore(BaseModel):
+    albums: list[AlbumRef] = Field(
+        min_length=1, max_length=incomplete_albums.LIST_MAX
+    )
+
+
+@router.post('/albums/scan', dependencies=[Depends(deps.library_only_guard)])
+async def albums_scan(payload: Optional[AlbumsScan] = None) -> dict[str, Any]:
+    """Look every library album in scope up (Deezer, else YouTube
+    Music) and list those missing songs. Changes nothing."""
+
+    payload = payload or AlbumsScan()
+    scope = incomplete_albums.Scope(
+        min_songs=payload.min_songs, compilations=payload.compilations
+    )
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return await asyncio.to_thread(_albums_found, job, scope)
+        except incomplete_albums.CataloguesUnreachable:
+            raise HTTPException(
+                502, detail={'code': 'albums_unreachable'}
+            ) from None
+
+    return _start('albums', work)
+
+
+def _albums_found(
+    job: dict[str, Any], scope: incomplete_albums.Scope
+) -> dict[str, Any]:
+    began = time.monotonic()
+    _step(job, 'albums_list')
+    store = app_state.state.album_editions
+    # Library-only mode waits for the check, as for any external lookup.
+    with library_only.policy.external(app_state.state.settings):
+        result = incomplete_albums.check_albums(
+            listing_for_request(_ctx()),
+            scope=scope,
+            ignored=_ignored_albums().keys(),
+            store=store,
+            progress=lambda done, total: _step(
+                job, 'albums_check', done, total
+            ),
+            should_stop=lambda: bool(job.get('cancel')),
+        )
+    if store is not None:
+        store.prune()
+    counts, lookups = result['counts'], result['lookups']
+    logger.info(
+        'doctor: albums checked={} incomplete={} looked_up={} kept={} '
+        'requests={} failed={} in {:.1f}s',
+        counts['in_scope'] - counts['ignored'] - counts['left'],
+        counts['incomplete'],
+        lookups['looked_up'],
+        lookups['kept'],
+        lookups['requests'],
+        counts['failed'],
+        time.monotonic() - began,
+    )
+    return {'scanned_at': _now(), **result}
+
+
+def _last_albums() -> dict[str, Any]:
+    return (_last.get('albums') or {}).get('result') or {}
+
+
+def _settle_albums(gone: set[str]) -> None:
+    """Take albums the admin isn't interested in out of the last check's
+    list, so the page doesn't need a new check."""
+
+    last = _last_albums()
+    if not last:
+        return
+    kept = [a for a in last.get('albums') or [] if a['key'] not in gone]
+    removed = len(last.get('albums') or []) - len(kept)
+    last['albums'] = kept
+    counts = last.get('counts') or {}
+    counts['incomplete'] = max(0, counts.get('incomplete', 0) - removed)
+    counts['ignored'] = counts.get('ignored', 0) + removed
+
+
+@router.post('/albums/ignore')
+async def albums_ignore(payload: AlbumsIgnore) -> dict[str, Any]:
+    """Not interested: the albums leave the list, and later checks skip
+    them until ``/albums/ignore/reset``."""
+
+    pairs = [(a.artist, a.album) for a in payload.albums]
+    added = await asyncio.to_thread(_ignored_albums().ignore, pairs)
+    _settle_albums({incomplete_albums.identity(*pair) for pair in pairs})
+    return {'ignored': added}
+
+
+@router.post('/albums/ignore/reset')
+async def albums_ignore_reset() -> dict[str, Any]:
+    """List every album again (on the next check)."""
+
+    return {'forgotten': await asyncio.to_thread(_ignored_albums().forget)}
+
+
+@router.post(
+    '/albums/download', dependencies=[Depends(deps.library_only_guard)]
+)
+async def albums_download(
+    payload: AlbumsDownload, request: Request
+) -> dict[str, Any]:
+    """Queue the songs each album (from the last check's list) still
+    lacks, from its kept editions, tagged to join the album - as the
+    Complete album dialog queues them, for the admin. What the library
+    has is worked out again first: songs downloaded since the check are
+    skipped (``skipped_owned``). An album that can't be completed from
+    what was kept is listed in ``failed`` with the reason."""
+
+    if app_state.state.downloader is None:
+        raise HTTPException(500, detail={'code': 'doctor_no_downloader'})
+    listed = {row['key']: row for row in _last_albums().get('albums') or []}
+    if not listed:
+        raise HTTPException(
+            409, detail={'code': 'rescan_first', 'section': 'albums'}
+        )
+    await quota.ensure_storage_quota(request)
+    user_id = admin_user(request)
+    plan = await asyncio.to_thread(_albums_to_queue, payload.albums, listed)
+    job_ids: list[str] = []
+    if plan['songs']:
+        queued = await batch_jobs.submit_playlist_batch(
+            plan['songs'], '', generate_m3u=False, user_id=user_id
+        )
+        job_ids = queued['job_ids']
+        await activity_service.log_activity(
+            request,
+            'download',
+            ', '.join(plan['names'][:3])[:200],
+            {'songs': len(plan['songs']), 'albums': len(plan['names'])},
+        )
+        for key, count in plan['queued'].items():
+            listed[key]['queued'] = count
+    return {
+        'queued': len(plan['songs']),
+        'skipped_owned': plan['skipped_owned'],
+        'albums': len(plan['queued']),
+        # Songs queued per album (by the check's ``key``).
+        'album_songs': plan['queued'],
+        'failed': plan['failed'],
+        'job_ids': job_ids,
+    }
+
+
+def _albums_to_queue(
+    picks: list[AlbumPick], listed: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    albums = {
+        incomplete_albums.identity(*_album_names(rows)): rows
+        for rows in album_completion.library_albums(
+            listing_for_request(_ctx())
+        )
+    }
+    plan: dict[str, Any] = {
+        'songs': [],
+        'queued': {},
+        'names': [],
+        'failed': [],
+        'skipped_owned': 0,
+    }
+    seen: set[str] = set()
+    for pick in picks:
+        key = incomplete_albums.identity(pick.artist, pick.album)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            missing, skipped = _album_missing(
+                pick, listed.get(key), albums.get(key)
+            )
+        except _Skip as exc:
+            plan['failed'].append({
+                'artist': pick.artist,
+                'album': pick.album,
+                'error': exc.code,
+            })
+            continue
+        plan['skipped_owned'] += skipped
+        if missing:
+            row = listed[key]
+            plan['songs'].extend(missing)
+            plan['queued'][key] = len(missing)
+            plan['names'].append(f'{row["artist"]} - {row["title"]}')
+    return plan
+
+
+def _album_missing(
+    pick: AlbumPick,
+    row: Optional[dict[str, Any]],
+    rows: Optional[list[dict[str, Any]]],
+) -> tuple[list[dict[str, Any]], int]:
+    """The songs to queue for *pick* (the check's *row*, the library
+    album's *rows*) and how many the check found missing that the library
+    has by now. Raises :class:`_Skip` with the reason it can't."""
+
+    if row is None:
+        raise _Skip('albums_not_listed')
+    if not rows:
+        raise _Skip('albums_not_in_library')
+    editions = album_completion.kept_editions(
+        row['artist'], row['title'], app_state.state.album_editions
+    )
+    if editions is None:
+        raise _Skip('albums_check_again')
+    picked = row['edition']
+    wanted = pick.edition or AlbumEdition(
+        source=picked['source'], id=picked['id']
+    )
+    try:
+        missing, owned = incomplete_albums.missing_songs(
+            rows, editions, wanted.source, wanted.id
+        )
+    except incomplete_albums.EditionUnknown:
+        raise _Skip('albums_edition_unknown') from None
+    if (wanted.source, wanted.id) != (picked['source'], str(picked['id'])):
+        return missing, 0
+    return missing, len(set(row.get('missing_at') or ()) & set(owned))
+
+
+def _album_names(rows: list[dict[str, Any]]) -> tuple[str, str]:
+    summary = album_completion.album_summary(rows)
+    return summary['artist'], summary['title']

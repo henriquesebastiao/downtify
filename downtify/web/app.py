@@ -66,6 +66,7 @@ from downtify.downloads.music_video import MusicVideos
 from downtify.downloads.queue import PendingDownloads, queue_pause
 from downtify.integrations import notifications
 from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     list_library_entries,
 )
@@ -320,6 +321,9 @@ def _open_library_stores(
     app_state.state.file_providers = FileProviders(library_db)
     app_state.state.download_log = DownloadLog(library_db)
     app_state.state.slskd_misses = SlskdMisses(library_db)
+    # The editions found per library album (Complete album, the Doctor's
+    # Incomplete albums; downtify/library/album_editions.py).
+    app_state.state.album_editions = AlbumEditions(library_db)
     app_state.state.youtube_upgrade = YoutubeUpgradeStore(library_db)
     app_state.state.usage_snapshots = UsageSnapshots(library_db)
     app_state.state.external_playlist_imports = ExternalPlaylistImports(
