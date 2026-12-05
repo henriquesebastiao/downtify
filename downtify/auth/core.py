@@ -1038,7 +1038,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST', 'PATCH', 'DELETE'), r'^/api/monitor/playlists', USER),
         # Where a song came from and what each watch added, and a
         # playlist watch's picture (own watches; every one for an admin).
-        (_READ, r'^/api/monitor/(stats|provenance)$', USER),
+        (_READ, r'^/api/monitor/(stats|progress|provenance)$', USER),
         (
             _READ,
             r'^/api/monitor/playlists/\d+/'

@@ -124,6 +124,98 @@
     />
 
     <template v-else-if="tab !== 'wanted'">
+      <!-- How far the tab's watches have got, all together. -->
+      <section
+        class="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-panel border border-line-2 bg-surface px-4 py-4"
+        :aria-label="t('watchProgress.title')"
+      >
+        <template v-if="tabProgress">
+          <ProgressRing
+            :part="tabProgress"
+            :size="96"
+            :stroke="10"
+            show-percent
+            percent-class="text-xl"
+            :label="progressTitle(tabProgress)"
+          />
+          <div class="flex min-w-0 flex-col gap-2">
+            <p
+              class="text-[11px] font-semibold tracking-[0.06em] text-faint uppercase"
+            >
+              {{
+                tab === 'artist'
+                  ? t('watchProgress.titleArtists')
+                  : t('watchProgress.titlePlaylists')
+              }}
+            </p>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2">
+              <li
+                v-for="part in RING_PARTS"
+                :key="part.key"
+                class="flex items-center gap-2"
+              >
+                <span
+                  class="size-2.5 shrink-0 rounded-full bg-current"
+                  :class="part.tone"
+                  aria-hidden="true"
+                />
+                <span class="text-[13px] text-muted">{{ t(part.label) }}</span>
+                <RouterLink
+                  v-if="part.key === 'failed' && tabProgress.failed"
+                  :to="{ name: 'Queue', params: { tab: 'missing' } }"
+                  class="tabular text-sm font-semibold hover:underline"
+                  :title="t('watchProgress.failedHint')"
+                  >{{ formatCount(tabProgress[part.key]) }}</RouterLink
+                >
+                <span v-else class="tabular text-sm font-semibold">{{
+                  formatCount(tabProgress[part.key])
+                }}</span>
+              </li>
+            </ul>
+            <p class="text-[13px] text-muted">
+              {{
+                t('watchProgress.summary', {
+                  done: formatCount(tabProgress.done),
+                  total: formatCount(tabProgress.total),
+                  complete: tabCompleteCount,
+                  watches: inTab.length,
+                })
+              }}
+            </p>
+            <p
+              v-if="tabProgress.unread"
+              class="flex items-start gap-1.5 text-[12px] text-faint"
+              :title="t('watchProgress.unreadHint')"
+            >
+              <AppIcon name="info" :size="14" class="mt-0.5 shrink-0" />{{
+                t('watchProgress.unread', {
+                  count: formatCount(tabProgress.unread),
+                })
+              }}
+            </p>
+            <p
+              v-if="tabProgress.repeats"
+              class="flex items-start gap-1.5 text-[12px] text-warn"
+              :title="t('watchProgress.repeatsHint')"
+            >
+              <AppIcon name="retry" :size="14" class="mt-0.5 shrink-0" />{{
+                t('watchProgress.repeats', {
+                  count: formatCount(tabProgress.repeats),
+                })
+              }}
+            </p>
+          </div>
+        </template>
+        <p
+          v-else-if="progressError"
+          class="text-[13px] text-danger"
+          role="alert"
+        >
+          {{ t('watchProgress.loadFailed') }}
+        </p>
+        <UiSkeleton v-else class="h-24 w-80" />
+      </section>
+
       <div
         class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-panel border border-line-2 bg-surface px-4 py-3"
       >
@@ -495,6 +587,50 @@
                       : t('monitor.never')
                   }}
                 </span>
+                <RouterLink
+                  :to="watchRouteFor(item)"
+                  class="flex min-w-0 items-center gap-2 text-[13px] text-muted hover:text-fg"
+                  :class="
+                    layout.hidden.includes('progress')
+                      ? 'monitor-column-hidden'
+                      : ''
+                  "
+                  :title="
+                    progress.get(item.id)
+                      ? progressTitle(progress.get(item.id))
+                      : ''
+                  "
+                >
+                  <template v-if="progress.get(item.id)">
+                    <ProgressRing
+                      :part="progress.get(item.id)"
+                      :size="24"
+                      :stroke="4"
+                      :label="progressTitle(progress.get(item.id))"
+                    />
+                    <span class="tabular font-semibold text-fg">{{
+                      percentDone(progress.get(item.id)) === null
+                        ? '—'
+                        : `${percentDone(progress.get(item.id))}%`
+                    }}</span>
+                    <span
+                      v-if="progress.get(item.id).failed"
+                      class="tabular truncate text-danger"
+                      >{{
+                        t('watchProgress.failedShort', {
+                          count: formatCount(progress.get(item.id).failed),
+                        })
+                      }}</span
+                    >
+                    <AppIcon
+                      v-if="progress.get(item.id).repeats"
+                      name="retry"
+                      :size="14"
+                      class="shrink-0 text-warn"
+                    />
+                  </template>
+                  <span v-else class="text-faint">—</span>
+                </RouterLink>
                 <span
                   class="tabular text-[13px] text-muted"
                   :class="
@@ -672,6 +808,7 @@ import SpotifyUserLinkDialog from '/src/components/monitor/SpotifyUserLinkDialog
 import WantedReleases from '/src/components/monitor/WantedReleases.vue'
 import WatchEditDialog from '/src/components/monitor/WatchEditDialog.vue'
 import WatchSourceBadge from '/src/components/monitor/WatchSourceBadge.vue'
+import ProgressRing from '/src/components/monitor/ProgressRing.vue'
 import { intervalOptions } from '/src/components/monitor/intervals'
 import API from '/src/model/api'
 import monitorAPI from '/src/model/monitor'
@@ -688,6 +825,7 @@ import {
   trendDisplay,
   watchRouteFor,
 } from '/src/lib/watchStats'
+import { RING_PARTS, percentDone, progressById } from '/src/lib/watchProgress'
 import {
   WATCH_SORT_KEYS,
   countWatches,
@@ -775,6 +913,68 @@ async function loadStats() {
 }
 
 watch(days, loadStats)
+
+// How far each watch has got (GET /api/monitor/progress): its songs in the
+// library, still to try and failing. Read again every two minutes while
+// the page is open, as the watches keep downloading.
+const progress = ref(new Map())
+const progressTotals = ref(null)
+const progressError = ref(false)
+let progressRequest = 0
+
+async function loadProgress() {
+  const request = ++progressRequest
+  progressError.value = false
+  try {
+    const res = await monitorAPI.getMonitorProgress()
+    if (request !== progressRequest) return
+    progress.value = progressById(res.data)
+    progressTotals.value = res.data?.totals || null
+  } catch {
+    if (request === progressRequest) progressError.value = true
+  }
+}
+
+const progressTimer = setInterval(() => {
+  if (!document.hidden) loadProgress()
+}, 120_000)
+onBeforeUnmount(() => clearInterval(progressTimer))
+
+const tabProgress = computed(() =>
+  tab.value === 'wanted' ? null : progressTotals.value?.[tab.value] || null
+)
+const tabCompleteCount = computed(
+  () =>
+    inTab.value.filter((item) => {
+      const row = progress.value.get(item.id)
+      return row && row.total && row.done >= row.total
+    }).length
+)
+
+function formatCount(value) {
+  return Number(value || 0).toLocaleString(locale.value)
+}
+
+function progressTitle(part) {
+  return t('watchProgress.tooltip', {
+    done: formatCount(part.done),
+    total: formatCount(part.total),
+    toGo: formatCount(part.to_go),
+    failed: formatCount(part.failed),
+  })
+}
+
+// The sort keys read the statistics and the progress of each watch.
+const sortFacts = computed(() => {
+  const facts = new Map()
+  for (const item of items.value) {
+    facts.set(item.id, {
+      ...(stats.value.get(item.id) || {}),
+      progress: progress.value.get(item.id) || null,
+    })
+  }
+  return facts
+})
 
 const periodOptions = computed(() =>
   STAT_PERIODS.map((value) => ({
@@ -1057,10 +1257,18 @@ function readFailureTitle(failure) {
 const showFilters = computed(() => {
   const paused = inTab.value.filter((i) => !i.enabled).length
   const failing = inTab.value.filter((i) => i.read_failure).length
+  const songsFailing = inTab.value.filter(
+    (i) => progress.value.get(i.id)?.failed
+  ).length
   return [
     { id: 'all', label: t('monitor.filterAll'), count: inTab.value.length },
     { id: 'paused', label: t('monitor.filterPaused'), count: paused },
     { id: 'failing', label: t('monitor.filterCantRead'), count: failing },
+    {
+      id: 'songsFailing',
+      label: t('watchProgress.filterFailing'),
+      count: songsFailing,
+    },
   ].filter((item) => item.id === 'all' || item.count || show.value === item.id)
 })
 
@@ -1071,10 +1279,13 @@ const visible = computed(() =>
       query: query.value,
       paused: show.value === 'paused',
       failing: show.value === 'failing',
-    }),
+    }).filter(
+      (item) =>
+        show.value !== 'songsFailing' || progress.value.get(item.id)?.failed
+    ),
     sortKey.value,
     sortDir.value,
-    stats.value
+    sortFacts.value
   )
 )
 
@@ -1095,6 +1306,8 @@ const sortOptions = computed(() => [
   { value: 'growth', label: t('watchStats.sortGrowth') },
   { value: 'storage', label: t('watchStats.sortStorage') },
   { value: 'contributed', label: t('watchStats.sortContributed') },
+  { value: 'progress', label: t('watchProgress.sortProgress') },
+  { value: 'failed', label: t('watchProgress.sortFailed') },
 ])
 
 watch(tab, () => {
@@ -1272,6 +1485,7 @@ async function load() {
     listed.value = true
   }
   loadStats()
+  loadProgress()
 }
 
 // What the artist suggestions leave out: they load again when it changes.

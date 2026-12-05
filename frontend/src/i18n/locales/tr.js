@@ -1786,6 +1786,32 @@ export default {
       not_own: 'Konuk katılım veya bootleg',
     },
   },
+  watchProgress: {
+    title: 'İndirme ilerlemesi',
+    titleArtists: 'İzlenen sanatçılar: indirme ilerlemesi',
+    titlePlaylists: 'İzlenen çalma listeleri: indirme ilerlemesi',
+    colProgress: 'İlerleme',
+    done: 'İndirildi',
+    toGo: 'Kalan',
+    failed: 'Başarısız',
+    summary:
+      '{total} şarkının {done} tanesi indirildi · {watches} izlemeden {complete} tanesi tamamlandı',
+    tooltip:
+      '{total} şarkının {done} tanesi indirildi · {toGo} kalan · {failed} başarısız',
+    failedShort: '{count} başarısız',
+    failedHint:
+      'Hiçbir kaynakta bu şarkılar henüz yoktu. İzlemeler bunları daha sonra yeniden dener; şimdi denemek için kuyruktaki Hâlâ eksik listesini açın.',
+    unread: 'Henüz sayılmayan yayınlar: {count}',
+    unreadHint:
+      'Parça listeleri henüz okunmadı, bu yüzden toplam artabilir. Aranan sekmesindeki Tüm sanatçıları kontrol et, hiçbir şey indirmeden bunları okur.',
+    repeats: 'Birden fazla kez indirilen şarkılar: {count}',
+    repeatsHint:
+      'Birkaç tane normaldir (silinip yeniden indirilen bir dosya). Tek bir izlemede çok sayıda olması, aynı şarkıları tekrar tekrar indirdiği anlamına gelebilir.',
+    filterFailing: 'Başarısız şarkılar',
+    sortProgress: 'İlerleme',
+    sortFailed: 'Başarısız şarkılar',
+    loadFailed: 'İlerleme yüklenemedi.',
+  },
   watchStats: {
     colActivity: 'Etkinlik',
     colStorage: 'Depolama',

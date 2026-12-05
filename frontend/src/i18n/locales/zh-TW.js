@@ -1686,6 +1686,31 @@ export default {
       not_own: '客串或私錄',
     },
   },
+  watchProgress: {
+    title: '下載進度',
+    titleArtists: '關注的藝人：下載進度',
+    titlePlaylists: '關注的播放清單：下載進度',
+    colProgress: '進度',
+    done: '已下載',
+    toGo: '待下載',
+    failed: '失敗',
+    summary: '已下載 {done}/{total} 首歌曲 · {complete}/{watches} 個關注已完成',
+    tooltip:
+      '已下載 {done}/{total} 首歌曲 · 待下載 {toGo} 首 · 失敗 {failed} 首',
+    failedShort: '失敗 {count} 首',
+    failedHint:
+      '目前沒有任何來源提供這些歌曲。關注會稍後重試；開啟佇列中的「仍然缺少」清單可立即重試。',
+    unread: '尚未統計的發行：{count}',
+    unreadHint:
+      '它們的曲目清單尚未讀取，因此總數可能還會增加。「待補」分頁中的「檢查所有藝人」會讀取它們，不會下載任何內容。',
+    repeats: '下載了不只一次的歌曲：{count}',
+    repeatsHint:
+      '少量是正常的（檔案被刪除後重新下載）。如果某個關注有很多，可能表示它在反覆下載同樣的歌曲。',
+    filterFailing: '失敗的歌曲',
+    sortProgress: '進度',
+    sortFailed: '失敗的歌曲',
+    loadFailed: '無法載入進度。',
+  },
   watchStats: {
     colActivity: '活動',
     colStorage: '儲存空間',

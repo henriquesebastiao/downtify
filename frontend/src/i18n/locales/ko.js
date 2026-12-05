@@ -1778,6 +1778,31 @@ export default {
       not_own: '피처링 또는 부틀렉',
     },
   },
+  watchProgress: {
+    title: '다운로드 진행 상황',
+    titleArtists: '지켜보는 아티스트: 다운로드 진행 상황',
+    titlePlaylists: '지켜보는 플레이리스트: 다운로드 진행 상황',
+    colProgress: '진행',
+    done: '다운로드됨',
+    toGo: '남음',
+    failed: '실패',
+    summary:
+      '{total}곡 중 {done}곡 다운로드 · 지켜보기 {watches}개 중 {complete}개 완료',
+    tooltip: '{total}곡 중 {done}곡 다운로드 · {toGo}곡 남음 · {failed}곡 실패',
+    failedShort: '{count}곡 실패',
+    failedHint:
+      '아직 어느 소스에도 이 곡들이 없었습니다. 지켜보기가 나중에 다시 시도합니다. 지금 시도하려면 대기열의 아직 없음 목록을 여세요.',
+    unread: '아직 세지 않은 발매: {count}',
+    unreadHint:
+      '트랙 목록을 아직 읽지 않아 전체 수가 늘어날 수 있습니다. 필요한 곡 탭의 모든 아티스트 확인은 다운로드 없이 목록을 읽습니다.',
+    repeats: '두 번 이상 다운로드한 곡: {count}',
+    repeatsHint:
+      '몇 곡은 정상입니다(삭제 후 다시 받은 파일). 한 지켜보기에 많다면 같은 곡을 계속 다시 받고 있을 수 있습니다.',
+    filterFailing: '실패 중인 곡',
+    sortProgress: '진행',
+    sortFailed: '실패한 곡',
+    loadFailed: '진행 상황을 불러오지 못했습니다.',
+  },
   watchStats: {
     colActivity: '활동',
     colStorage: '저장 공간',

@@ -633,6 +633,7 @@ def test_the_signing_key_is_private_and_kept(tmp_path):
         ('DELETE', '/api/monitor/playlists/3', USER),
         ('POST', '/api/monitor/playlists/3/check', USER),
         ('GET', '/api/monitor/stats', USER),
+        ('GET', '/api/monitor/progress', USER),
         ('GET', '/api/monitor/provenance', USER),
         ('GET', '/api/monitor/playlists/3/tracks', USER),
         ('GET', '/api/monitor/artist-suggestions', USER),

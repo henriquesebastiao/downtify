@@ -239,6 +239,8 @@ O controle **Ordenar por** acima da lista ordena a aba atual por:
 | Crescimento do armazenamento | Espaço das músicas novas do período |
 | Armazenamento só dele | Espaço das músicas que nenhum outro monitoramento tem |
 | Músicas baixadas | Músicas no disco que o próprio monitoramento baixou |
+| Progresso        | Parte das músicas já baixadas                       |
+| Músicas com falha | Mais músicas com falha primeiro                     |
 
 O botão ao lado alterna entre ordem crescente e decrescente. A escolha é lembrada no navegador e só muda a lista — não a ordem de verificação nem o agendamento.
 
@@ -310,6 +312,20 @@ O estado do monitor fica em um banco SQLite em `/data/downtify_monitor.db`, o ba
 - As faixas que cada monitoramento continua sem conseguir baixar (`watch_failures`), até uma dar certo, sair da playlist ou o monitoramento ser redirecionado
 
 Bancos criados antes do Monitoramento de artistas são migrados automaticamente na inicialização; as linhas existentes continuam funcionando como monitoramentos de playlists. As faixas registradas antes de o Downtify manter o histórico acima são adicionadas a ele uma vez, na primeira inicialização, com resultado desconhecido (**Antes do registro**) — as do primeiro dia de um monitoramento contam como a primeira verificação.
+
+## Progresso do download
+
+Cada aba da página Monitor começa com um anel que mostra o quanto seus monitoramentos já avançaram, todos juntos, e cada monitoramento tem um menor na coluna **Progresso**:
+
+- **Verde — Baixadas**: músicas que o monitoramento quer e que estão na sua biblioteca
+- **Amarelo — Faltando**: músicas ainda não tentadas, esperando a vez
+- **Vermelho — Com falha**: músicas que nenhuma fonte tinha quando foram tentadas (YouTube fora do ar, fora do Soulseek…). O monitoramento tenta de novo mais tarde sozinho; o número vermelho abre a lista **Ainda faltando** da fila, onde dá para tentar de novo agora
+
+A porcentagem é arredondada para baixo, então **100%** significa que não falta nada. Num monitoramento de artista contam as faixas dos lançamentos que ele baixa (seus tipos e categorias, e os lançamentos ativados) que já saíram: um lançamento anunciado conta a partir do dia em que sai, e músicas que você já tinha antes do monitoramento contam como baixadas. Um lançamento cuja lista de faixas ainda não foi lida não pode ser contado; o anel diz quantos são e o total ainda pode crescer — **Verificar todos os artistas**, na aba **Procurados**, lê essas listas sem baixar nada. Numa playlist contam as faixas dela na última verificação.
+
+**Músicas baixadas mais de uma vez** (um ↻ amarelo ao lado de um monitoramento) conta as músicas que um monitoramento baixou de novo em vez de encontrá-las na biblioteca. Algumas é normal (um arquivo apagado e baixado de novo); muitas no mesmo monitoramento sugerem que ele baixa as mesmas músicas repetidamente.
+
+O filtro **Músicas com falha** mostra só os monitoramentos com músicas com falha, e **Ordenar por** pode ordenar por **Progresso** ou **Músicas com falha**. Os anéis se atualizam a cada dois minutos enquanto a página está aberta.
 
 ## Atividade e armazenamento por monitoramento
 

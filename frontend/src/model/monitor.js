@@ -57,6 +57,11 @@ function getMonitorStats(days = 30) {
   return API.get('/api/monitor/stats', { params: { days } })
 }
 
+// How far each watch has got: songs downloaded, still to go, failing.
+function getMonitorProgress() {
+  return API.get('/api/monitor/progress')
+}
+
 // Which watch first downloaded a library file, and which hold it now.
 function getTrackProvenance(file) {
   return API.get('/api/monitor/provenance', { params: { file } })
@@ -142,6 +147,7 @@ export default {
   switchArtistReleases,
   resolveArtistSuggestion,
   getMonitorStats,
+  getMonitorProgress,
   getTrackProvenance,
   getWatchTracks,
   clearWatchFailures,

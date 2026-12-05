@@ -239,6 +239,8 @@ Le contrôle **Trier par** au-dessus de la liste ordonne l’onglet courant par 
 | Croissance du stockage | Place prise par les nouveaux titres de la période |
 | Stockage propre | Place des titres qu’aucune autre surveillance n’a |
 | Titres téléchargés | Titres sur le disque que la surveillance a elle-même téléchargés |
+| Progression        | Part de ses titres téléchargés                                   |
+| Titres échoués     | Le plus de titres échoués en premier                             |
 
 Le bouton à côté bascule entre l’ordre croissant et décroissant. Le choix est mémorisé dans le navigateur et ne change que la liste — pas l’ordre de vérification ni le planning.
 
@@ -310,6 +312,20 @@ L’état du moniteur est stocké dans une base SQLite à `/data/downtify_monito
 - Les morceaux que chaque surveillance n’arrive toujours pas à télécharger (`watch_failures`), jusqu’à ce que l’un réussisse, quitte la playlist ou que la surveillance soit redirigée
 
 Les bases créées avant le Suivi d’artistes sont migrées automatiquement au démarrage ; les lignes existantes continuent de fonctionner comme des surveillances de playlists. Les morceaux enregistrés avant que Downtify garde l’historique ci-dessus y sont ajoutés une fois, au premier démarrage, avec un résultat inconnu (**Avant le suivi**) — ceux du premier jour d’une surveillance comptent comme sa première vérification.
+
+## Progression des téléchargements
+
+Chaque onglet de la page Monitor commence par un anneau qui montre où en sont ses surveillances, toutes ensemble, et chaque surveillance en a un plus petit dans sa colonne **Progression** :
+
+- **Vert — Téléchargés** : les titres que la surveillance veut et qui sont dans votre bibliothèque
+- **Jaune — Restants** : les titres pas encore essayés, qui attendent leur tour
+- **Rouge — Échoués** : les titres qu'aucune source n'avait quand ils ont été essayés (YouTube en panne, absents de Soulseek…). La surveillance les retente plus tard d'elle-même ; le nombre rouge ouvre la liste **Toujours manquants** de la file, où vous pouvez les retenter tout de suite
+
+Le pourcentage est arrondi à l'inférieur : **100 %** veut dire qu'il ne reste rien. Pour une surveillance d'artiste, on compte les pistes des sorties qu'elle télécharge (ses types et genres, et les sorties activées) déjà parues : une sortie annoncée compte à partir de son jour de sortie, et les titres que vous aviez avant la surveillance comptent comme téléchargés. Une sortie dont la liste de pistes n'a pas encore été lue ne peut pas être comptée ; l'anneau indique combien il y en a et le total peut encore augmenter — **Vérifier tous les artistes**, dans l'onglet **Recherchés**, les lit sans rien télécharger. Pour une playlist, on compte ses pistes à sa dernière vérification.
+
+**Titres téléchargés plus d'une fois** (un ↻ jaune à côté d'une surveillance) compte les titres qu'une surveillance a téléchargés à nouveau au lieu de les trouver dans la bibliothèque. Quelques-uns, c'est normal (un fichier supprimé puis retéléchargé) ; beaucoup sur une même surveillance laisse penser qu'elle télécharge sans cesse les mêmes titres.
+
+Le filtre **Titres en échec** ne montre que les surveillances qui ont des titres échoués, et **Trier par** peut classer par **Progression** ou **Titres échoués**. Les anneaux se mettent à jour toutes les deux minutes tant que la page est ouverte.
 
 ## Activité et stockage par surveillance
 

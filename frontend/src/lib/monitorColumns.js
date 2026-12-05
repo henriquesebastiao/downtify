@@ -10,6 +10,13 @@ export const MONITOR_COLUMNS = [
     max: 360,
     label: 'monitor.colLastChecked',
   },
+  {
+    key: 'progress',
+    width: 150,
+    min: 110,
+    max: 300,
+    label: 'watchProgress.colProgress',
+  },
   { key: 'size', width: 110, min: 90, max: 240, label: 'monitor.colSize' },
   {
     key: 'activity',

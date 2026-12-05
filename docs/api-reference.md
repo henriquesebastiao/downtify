@@ -3271,6 +3271,47 @@ Trigger an immediate check for a specific playlist outside the normal schedule.
 
 ---
 
+### `GET /api/monitor/progress`
+
+How far each watch has got: its songs in the library (`done`), failing (`failed`, tried again later) and not tried yet (`to_go`) — see [Download progress](features/playlist-monitor.md#download-progress). For an artist watch the songs are the tracks of the releases it downloads that are out; `unread` counts its releases whose track list isn't read yet (not in `total`). For a playlist they are its tracks at the last check. `repeats` counts songs the watch downloaded more than once. A user gets their own watches; an admin every watch. Podcast watches are left out.
+
+**Response:**
+
+```json
+{
+  "watches": [
+    {
+      "id": 1,
+      "kind": "artist",
+      "done": 140,
+      "failed": 12,
+      "to_go": 48,
+      "total": 200,
+      "unread": 3,
+      "repeats": 0
+    }
+  ],
+  "totals": {
+    "artist": {
+      "done": 140,
+      "failed": 12,
+      "to_go": 48,
+      "total": 200,
+      "unread": 3,
+      "repeats": 0
+    },
+    "playlist": {
+      "done": 0,
+      "failed": 0,
+      "to_go": 0,
+      "total": 0,
+      "unread": 0,
+      "repeats": 0
+    }
+  }
+}
+```
+
 ### `GET /api/monitor/stats`
 
 Each watch's storage, download status and activity — see [Activity and storage per watch](features/playlist-monitor.md#activity-and-storage-per-watch). A user gets their own watches; an admin every watch. Podcast watches are left out.

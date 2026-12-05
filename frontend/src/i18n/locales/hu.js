@@ -1798,6 +1798,32 @@ export default {
       not_own: 'Vendégszereplés vagy bootleg',
     },
   },
+  watchProgress: {
+    title: 'Letöltési állapot',
+    titleArtists: 'Figyelt előadók: letöltési állapot',
+    titlePlaylists: 'Figyelt lejátszási listák: letöltési állapot',
+    colProgress: 'Állapot',
+    done: 'Letöltve',
+    toGo: 'Hátravan',
+    failed: 'Sikertelen',
+    summary:
+      '{total} számból {done} letöltve · {watches} figyelésből {complete} kész',
+    tooltip:
+      '{total} számból {done} letöltve · {toGo} hátravan · {failed} sikertelen',
+    failedShort: '{count} sikertelen',
+    failedHint:
+      'Egyik forrásban sem voltak még meg ezek a számok. A figyelések később újra próbálkoznak; a sor Még hiányzik listájában most is újrapróbálhatod őket.',
+    unread: 'Még meg nem számolt kiadványok: {count}',
+    unreadHint:
+      'A számlistájukat még nem olvastuk be, így a végösszeg még nőhet. A Keresett lapon az Összes előadó ellenőrzése letöltés nélkül beolvassa őket.',
+    repeats: 'Többször letöltött számok: {count}',
+    repeatsHint:
+      'Néhány normális (egy törölt, majd újra letöltött fájl). Ha egy figyelésnél sok van, az jelezheti, hogy ugyanazokat a számokat tölti le újra és újra.',
+    filterFailing: 'Sikertelen számok',
+    sortProgress: 'Állapot',
+    sortFailed: 'Sikertelen számok',
+    loadFailed: 'Nem sikerült betölteni az állapotot.',
+  },
   watchStats: {
     colActivity: 'Aktivitás',
     colStorage: 'Tárhely',

@@ -239,6 +239,8 @@ El control **Ordenar por** sobre la lista ordena la pestaña actual por:
 | Crecimiento del almacenamiento | Espacio de las canciones nuevas del periodo |
 | Almacenamiento solo suyo | Espacio de las canciones que ninguna otra vigilancia tiene |
 | Canciones descargadas | Canciones en disco que descargó la propia vigilancia |
+| Progreso              | Parte de sus canciones descargada                    |
+| Canciones fallidas    | Primero las que más fallidas tienen                  |
 
 El botón de al lado alterna entre orden ascendente y descendente. La elección se recuerda en el navegador y solo cambia la lista — no el orden de comprobación ni el calendario.
 
@@ -310,6 +312,20 @@ El estado del monitor se guarda en una base de datos SQLite en `/data/downtify_m
 - Las pistas que cada vigilancia sigue sin poder descargar (`watch_failures`), hasta que una funciona, sale de la playlist o la vigilancia se redirige
 
 Las bases de datos creadas antes de la Vigilancia de artistas se migran automáticamente al iniciar; las filas existentes siguen funcionando como vigilancias de playlists. Las pistas registradas antes de que Downtify guardara el historial anterior se añaden a él una vez, en el primer arranque, con un resultado desconocido (**Antes del registro**) — las del primer día de una vigilancia cuentan como su primera comprobación.
+
+## Progreso de descarga
+
+Cada pestaña de la página Monitor empieza con un anillo que muestra cuánto han avanzado sus vigilancias en conjunto, y cada vigilancia tiene uno más pequeño en su columna **Progreso**:
+
+- **Verde — Descargadas**: canciones que la vigilancia quiere y que están en tu biblioteca
+- **Amarillo — Pendientes**: canciones aún sin intentar, esperando su turno
+- **Rojo — Fallidas**: canciones que ninguna fuente tenía cuando se intentaron (YouTube no funcionaba, no estaban en Soulseek…). La vigilancia las vuelve a intentar más tarde por sí sola; el número rojo abre la lista **Aún faltan** de la cola, donde puedes volver a intentarlas ya
+
+El porcentaje se redondea hacia abajo, así que **100 %** significa que no queda nada. En una vigilancia de artista cuentan las pistas de los lanzamientos que descarga (sus tipos y clases, y los lanzamientos activados) que ya han salido: uno anunciado cuenta desde su día de lanzamiento, y las canciones que tenías antes de la vigilancia cuentan como descargadas. Un lanzamiento cuya lista de pistas aún no se ha leído no se puede contar; el anillo dice cuántos hay y el total aún puede crecer: **Comprobar todos los artistas**, en la pestaña **Buscados**, los lee sin descargar nada. En una playlist cuentan sus pistas en la última comprobación.
+
+**Canciones descargadas más de una vez** (un ↻ amarillo junto a una vigilancia) cuenta las canciones que una vigilancia volvió a descargar en lugar de encontrarlas en la biblioteca. Unas pocas es normal (un archivo borrado y descargado de nuevo); muchas en una misma vigilancia sugieren que descarga las mismas canciones una y otra vez.
+
+El filtro **Canciones fallidas** muestra solo las vigilancias con canciones fallidas, y **Ordenar por** puede ordenar por **Progreso** o **Canciones fallidas**. Los anillos se actualizan cada dos minutos mientras la página está abierta.
 
 ## Actividad y almacenamiento por vigilancia
 

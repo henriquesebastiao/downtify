@@ -305,3 +305,19 @@ def test_backfill_turns_old_rows_into_unknown_events(backend_db) -> None:
     assert not events[0]['provider']
     # Only once: opening the store again adds nothing.
     assert len(WatchHistoryStore(backend_db.connect).events()) == 2
+
+
+def test_repeat_counts_finds_songs_downloaded_again(backend_db) -> None:
+    pl = _watch(backend_db)
+    other = _watch(backend_db, key='pl2', name='Other')
+    store = WatchHistoryStore(backend_db.connect)
+    assert store.repeat_counts() == {}
+
+    for _ in range(3):
+        store.record_added(pl, TRACK_A, 'a.mp3', outcome=OUTCOME_DOWNLOADED)
+    store.record_added(pl, TRACK_B, 'b.mp3', outcome=OUTCOME_DOWNLOADED)
+    # Linked twice is not fetched twice.
+    store.record_added(other, TRACK_A, 'a.mp3', outcome=OUTCOME_LINKED)
+    store.record_added(other, TRACK_A, 'a.mp3', outcome=OUTCOME_LINKED)
+
+    assert store.repeat_counts() == {(pl, 'pl1'): 1}

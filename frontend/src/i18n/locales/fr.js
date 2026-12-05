@@ -1832,6 +1832,32 @@ export default {
       not_own: 'Featuring ou bootleg',
     },
   },
+  watchProgress: {
+    title: 'Progression des téléchargements',
+    titleArtists: 'Artistes suivis : progression',
+    titlePlaylists: 'Playlists suivies : progression',
+    colProgress: 'Progression',
+    done: 'Téléchargés',
+    toGo: 'Restants',
+    failed: 'Échoués',
+    summary:
+      '{done} titres téléchargés sur {total} · {complete} suivis complets sur {watches}',
+    tooltip:
+      '{done} titres téléchargés sur {total} · {toGo} restants · {failed} échoués',
+    failedShort: '{count} échoués',
+    failedHint:
+      "Aucune source n'avait encore ces titres. Les suivis les retentent plus tard ; ouvrez la liste Toujours manquants de la file pour les retenter maintenant.",
+    unread: 'Sorties pas encore comptées : {count}',
+    unreadHint:
+      "Leurs listes de pistes n'ont pas encore été lues, le total peut donc encore augmenter. Vérifier tous les artistes, dans l'onglet Recherchés, les lit sans rien télécharger.",
+    repeats: 'Titres téléchargés plus d’une fois : {count}',
+    repeatsHint:
+      'Quelques-uns, c’est normal (un fichier supprimé puis téléchargé à nouveau). Beaucoup sur un même suivi peut signifier qu’il télécharge sans cesse les mêmes titres.',
+    filterFailing: 'Titres en échec',
+    sortProgress: 'Progression',
+    sortFailed: 'Titres échoués',
+    loadFailed: 'Impossible de charger la progression.',
+  },
   watchStats: {
     colActivity: 'Activité',
     colStorage: 'Stockage',
