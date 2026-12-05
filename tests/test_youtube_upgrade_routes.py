@@ -275,6 +275,50 @@ def test_a_low_bitrate_replacement_counts_as_busy(monkeypatch, state):
     assert yu._default_downloads_busy() is False
 
 
+def test_a_busy_library_upgrade_counts_as_busy(monkeypatch):
+    from downtify.web.routes import low_bitrate as lb_routes  # noqa: PLC0415
+
+    busy = [True]
+    runner = SimpleNamespace(busy=lambda: busy[0])
+    monkeypatch.setattr(
+        app_state,
+        'state',
+        SimpleNamespace(download_jobs={}, upgrade_runner=runner),
+    )
+    monkeypatch.setattr(lb_routes, '_replacements', {})
+    assert yu._default_downloads_busy() is True
+    busy[0] = False
+    assert yu._default_downloads_busy() is False
+
+
+def test_the_upgrade_waits_for_the_library_upgrade_and_stop_ends_it(
+    setup, monkeypatch
+):
+    from downtify.web.routes import low_bitrate as lb_routes  # noqa: PLC0415
+
+    monkeypatch.setattr(lb_routes, '_replacements', {})
+    setup.state.download_jobs = {}
+    setup.state.upgrade_runner = SimpleNamespace(busy=lambda: True)
+    setup.runner._downloads_busy = yu._default_downloads_busy
+    setup.runner._poll = 60  # only Stop can end the wait in time
+
+    async def go():
+        setup.runner.start(ADMIN)
+        for _ in range(200):
+            await asyncio.sleep(0.01)
+            if setup.runner.waiting_for_downloads:
+                break
+        status = await routes.youtube_upgrade_status()
+        assert status['waiting_for_downloads'] is True
+        assert status['downloads_paused'] is False
+        await routes.youtube_upgrade_stop(_REQUEST)
+        await asyncio.wait_for(_finish(setup.runner), 2)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == []
+    assert setup.store.counts() == {'waiting': 3}
+
+
 def test_the_default_pause_check_reads_the_queue_switch(monkeypatch):
     from downtify.downloads.queue import queue_pause  # noqa: PLC0415
 

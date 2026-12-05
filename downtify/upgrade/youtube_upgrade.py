@@ -593,12 +593,16 @@ def _default_announce() -> None:
 
 def _default_downloads_busy() -> bool:
     """Whether Downtify's download queue has songs downloading or
-    waiting their turn (``queued``), or a Low-bitrate report replacement
-    is still going (it holds slskd until it is placed)."""
+    waiting their turn (``queued``), a Low-bitrate report replacement is
+    still going (it holds slskd until it is placed), or the Library
+    upgrade runs (it rewrites tags in files: no swapping files under it)."""
 
     from downtify.services import state as app_state  # noqa: PLC0415
     from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
 
+    runner = getattr(app_state.state, 'upgrade_runner', None)
+    if runner is not None and runner.busy():
+        return True
     if any(
         job.get('status') in {'queued', 'downloading'}
         for job in list(app_state.state.download_jobs.values())
