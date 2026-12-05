@@ -548,45 +548,6 @@
               <div
                 class="col-span-2 flex flex-wrap items-center gap-2 lg:contents"
               >
-                <span
-                  class="lg:block"
-                  :class="
-                    layout.hidden.includes('source')
-                      ? 'monitor-column-hidden'
-                      : ''
-                  "
-                >
-                  <WatchSourceBadge :source="item.source" :url="item.url" />
-                </span>
-                <UiSelect
-                  :class="
-                    layout.hidden.includes('checks')
-                      ? 'monitor-column-hidden'
-                      : ''
-                  "
-                  :model-value="item.interval_minutes"
-                  :options="intervalOptions(t, item.interval_minutes)"
-                  :label="t('monitor.interval')"
-                  size="sm"
-                  @update:model-value="
-                    (value) => update(item, { interval_minutes: value })
-                  "
-                />
-                <span
-                  class="flex items-center gap-1.5 text-[13px] text-muted"
-                  :class="
-                    layout.hidden.includes('checked')
-                      ? 'monitor-column-hidden'
-                      : ''
-                  "
-                >
-                  <AppIcon name="clock" :size="14" class="lg:hidden" />
-                  {{
-                    item.last_checked
-                      ? timeAgo(item.last_checked, locale)
-                      : t('monitor.never')
-                  }}
-                </span>
                 <RouterLink
                   :to="watchRouteFor(item)"
                   class="flex min-w-0 items-center gap-2 text-[13px] text-muted hover:text-fg"
@@ -631,6 +592,45 @@
                   </template>
                   <span v-else class="text-faint">—</span>
                 </RouterLink>
+                <span
+                  class="lg:block"
+                  :class="
+                    layout.hidden.includes('source')
+                      ? 'monitor-column-hidden'
+                      : ''
+                  "
+                >
+                  <WatchSourceBadge :source="item.source" :url="item.url" />
+                </span>
+                <UiSelect
+                  :class="
+                    layout.hidden.includes('checks')
+                      ? 'monitor-column-hidden'
+                      : ''
+                  "
+                  :model-value="item.interval_minutes"
+                  :options="intervalOptions(t, item.interval_minutes)"
+                  :label="t('monitor.interval')"
+                  size="sm"
+                  @update:model-value="
+                    (value) => update(item, { interval_minutes: value })
+                  "
+                />
+                <span
+                  class="flex items-center gap-1.5 text-[13px] text-muted"
+                  :class="
+                    layout.hidden.includes('checked')
+                      ? 'monitor-column-hidden'
+                      : ''
+                  "
+                >
+                  <AppIcon name="clock" :size="14" class="lg:hidden" />
+                  {{
+                    item.last_checked
+                      ? timeAgo(item.last_checked, locale)
+                      : t('monitor.never')
+                  }}
+                </span>
                 <span
                   class="tabular text-[13px] text-muted"
                   :class="
