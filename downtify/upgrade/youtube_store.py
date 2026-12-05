@@ -5,34 +5,31 @@ table is its memory: one row per library file with the outcome, so a
 restart resumes where it stopped and songs that were upgraded, judged
 fine or can't be found aren't tried again and again.
 
-Statuses: ``waiting`` (to do), ``upgraded``, ``failed`` (``reason`` says
-why; it comes back only after :meth:`mark_retry`), ``review`` (a person
-decides, ``review`` holds the candidates as JSON), ``fine`` (the file is
-good as it is) and ``missing`` (the file is gone). Sources: the file came
-from ``youtube-music`` or ``youtube``, or was found by quality analysis
-(``analysed``).
+Statuses (:data:`STATUSES`): ``waiting`` (to do), ``upgraded``,
+``failed`` (``reason`` says why; the file stays as its YouTube copy and
+is only tried again when a person presses Try again, :meth:`mark_retry`),
+``fine`` (the file is good as it is) and ``missing`` (the file is gone).
+Sources: the file came from ``youtube-music`` or ``youtube``, or was
+found by quality analysis (``analysed``).
 """
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from loguru import logger
-
-from downtify.core import paths
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Database, as_database
 
-#: Reasons a settings change can't fix, so "retry" skips them by default
-#: (``rejected``: a person turned the copy down in review).
-NO_RETRY_REASONS = ('no_tags', 'not_better', 'rejected')
+#: Every status a file can have.
+STATUSES = ('waiting', 'upgraded', 'failed', 'fine', 'missing')
+#: Reasons trying again can't fix, so "Try again all" skips them.
+NO_RETRY_REASONS = ('no_tags', 'not_better')
 
 _COLUMNS = (
     'file, content_key, source, status, reason, detail, real_kbps, '
-    'tried_at, retry, new_file, review'
+    'tried_at, new_file'
 )
 
 
@@ -41,68 +38,7 @@ def _now() -> str:
 
 
 def _row(raw: Any) -> dict[str, Any]:
-    row = dict(raw)
-    text = row.get('review')
-    try:
-        row['review'] = json.loads(text) if text else None
-    except ValueError:
-        row['review'] = None
-    return row
-
-
-def staging_dir() -> Path:
-    """Where a copy kept for review waits: outside every library folder,
-    so it never shows up as a duplicate song while a person decides."""
-
-    return paths.DATABASE_DIR / 'youtube-upgrade' / 'staging'
-
-
-def is_staged(path: Path) -> bool:
-    try:
-        root = staging_dir().resolve()
-        return (
-            not path.is_symlink()
-            and path.resolve().is_relative_to(root)
-            and path.resolve() != root
-        )
-    except OSError:
-        return False
-
-
-def drop_staged(path: Path) -> bool:
-    """Delete a copy kept for review, only when it is in the staging
-    folder (never a library file). Whether it was deleted."""
-
-    if not is_staged(path):
-        return False
-    try:
-        path.unlink()
-    except FileNotFoundError:
-        return False
-    except OSError:
-        logger.warning('YouTube upgrade: kept copy {} not deleted', path.name)
-        return False
-    return True
-
-
-def _kept_path(review: Any) -> str:
-    if isinstance(review, str):
-        try:
-            review = json.loads(review)
-        except ValueError:
-            return ''
-    if not isinstance(review, dict):
-        return ''
-    return str(review.get('downloaded_path') or '')
-
-
-def _drop_replaced_copy(old_review: Any, new_review: Any = None) -> None:
-    """A review row is overwritten or dropped: the copy it kept goes
-    (only from the staging folder), unless the new review keeps it."""
-
-    kept = _kept_path(old_review)
-    if kept and kept != _kept_path(new_review):
-        drop_staged(Path(kept))
+    return dict(raw)
 
 
 def _better(one: Any, other: Any) -> bool:
@@ -137,9 +73,7 @@ class YoutubeUpgradeStore:
                     detail TEXT NOT NULL DEFAULT '',
                     real_kbps INTEGER,
                     tried_at TEXT,
-                    retry INTEGER NOT NULL DEFAULT 0,
-                    new_file TEXT NOT NULL DEFAULT '',
-                    review TEXT
+                    new_file TEXT NOT NULL DEFAULT ''
                 )
             """)
             conn.execute(
@@ -173,8 +107,7 @@ class YoutubeUpgradeStore:
                 source = str(item.get('source') or 'youtube')
                 kbps = item.get('real_kbps')
                 known = conn.execute(
-                    'SELECT status, review FROM youtube_upgrade_files '
-                    'WHERE file = ?',
+                    'SELECT status FROM youtube_upgrade_files WHERE file = ?',
                     (file,),
                 ).fetchone()
                 if known is None:
@@ -194,11 +127,10 @@ class YoutubeUpgradeStore:
                     )
                     added += 1
                 elif known['status'] == 'missing':
-                    _drop_replaced_copy(known['review'])
                     conn.execute(
                         'UPDATE youtube_upgrade_files SET content_key = ?, '
                         'source = ?, real_kbps = ?, status = ?, reason = ?, '
-                        "detail = ?, retry = 0, new_file = '', review = NULL "
+                        "detail = ?, new_file = '' "
                         'WHERE file = ?',
                         (
                             key,
@@ -219,14 +151,14 @@ class YoutubeUpgradeStore:
         return added
 
     def next_waiting(self) -> Optional[dict[str, Any]]:
-        """The next file to work on: waiting, or failed and marked for a
-        retry. Files that came from YouTube go before analysed ones."""
+        """The next ``waiting`` file (a failed one waits again only after
+        :meth:`mark_retry`). Files that came from YouTube go before
+        analysed ones."""
 
         with self.db.connect() as conn:
             raw = conn.execute(
                 f'SELECT {_COLUMNS} FROM youtube_upgrade_files '
                 "WHERE status = 'waiting' "
-                "OR (status = 'failed' AND retry = 1) "
                 "ORDER BY CASE WHEN source = 'analysed' THEN 1 ELSE 0 END, "
                 'file LIMIT 1'
             ).fetchone()
@@ -239,35 +171,27 @@ class YoutubeUpgradeStore:
         reason: str = '',
         detail: str = '',
         new_file: str = '',
-        review: Any = None,
     ) -> int:
         """Record *file*'s outcome; how many rows were updated (0 when
-        the file isn't known). A copy the row kept for review that the
-        new outcome doesn't keep is deleted from the staging folder."""
+        the file isn't known)."""
 
         with self.db.connect() as conn:
-            before = conn.execute(
-                'SELECT review FROM youtube_upgrade_files WHERE file = ?',
-                (file,),
-            ).fetchone()
-            if before is not None:
-                _drop_replaced_copy(before['review'], review)
             return conn.execute(
                 'UPDATE youtube_upgrade_files SET status = ?, reason = ?, '
-                'detail = ?, new_file = ?, review = ?, tried_at = ?, '
-                'retry = 0 WHERE file = ?',
+                'detail = ?, new_file = ?, tried_at = ? WHERE file = ?',
                 (
                     status,
                     str(reason or '')[:60],
                     str(detail or '')[:300],
                     str(new_file or ''),
-                    json.dumps(review) if review is not None else None,
                     _now(),
                     file,
                 ),
             ).rowcount
 
     def counts(self) -> dict[str, int]:
+        """How many files have each status (only :data:`STATUSES`)."""
+
         with self.db.connect() as conn:
             return {
                 r['status']: r['n']
@@ -275,6 +199,7 @@ class YoutubeUpgradeStore:
                     'SELECT status, COUNT(*) AS n FROM youtube_upgrade_files '
                     'GROUP BY status'
                 )
+                if r['status'] in STATUSES
             }
 
     def reasons(self) -> list[dict[str, Any]]:
@@ -316,25 +241,26 @@ class YoutubeUpgradeStore:
             ]
 
     def mark_retry(self, reasons: Optional[list[str]] = None) -> int:
-        """Let failed files be tried again: those failed for ``reasons``,
-        or with no list every one except the reasons a settings change
-        can't fix (:data:`NO_RETRY_REASONS`)."""
+        """A person pressed Try again: failed files wait again (and are
+        taken by the next run, nightly too). Those failed for ``reasons``,
+        or with no list every one except the reasons trying again can't
+        fix (:data:`NO_RETRY_REASONS`). How many."""
 
+        again = (
+            "UPDATE youtube_upgrade_files SET status = 'waiting', "
+            "reason = '', detail = '' WHERE status = 'failed' AND reason "
+        )
         with self.db.connect() as conn:
             if reasons is None:
                 skip = ', '.join('?' for _ in NO_RETRY_REASONS)
                 return conn.execute(
-                    'UPDATE youtube_upgrade_files SET retry = 1 '
-                    f"WHERE status = 'failed' AND reason NOT IN ({skip})",
-                    NO_RETRY_REASONS,
+                    f'{again}NOT IN ({skip})', NO_RETRY_REASONS
                 ).rowcount
             if not reasons:
                 return 0
             marks = ', '.join('?' for _ in reasons)
             return conn.execute(
-                'UPDATE youtube_upgrade_files SET retry = 1 '
-                f"WHERE status = 'failed' AND reason IN ({marks})",
-                tuple(reasons),
+                f'{again}IN ({marks})', tuple(reasons)
             ).rowcount
 
     def analysed_keys(self) -> set[str]:
@@ -369,26 +295,24 @@ class YoutubeUpgradeStore:
             return
         with self.db.connect() as conn:
             source = conn.execute(
-                'SELECT status, tried_at, review FROM youtube_upgrade_files '
+                'SELECT status, tried_at FROM youtube_upgrade_files '
                 'WHERE file = ?',
                 (old_file,),
             ).fetchone()
             if source is None:
                 return
             target = conn.execute(
-                'SELECT status, tried_at, review FROM youtube_upgrade_files '
+                'SELECT status, tried_at FROM youtube_upgrade_files '
                 'WHERE file = ?',
                 (new_file,),
             ).fetchone()
             if target is not None and not _better(source, target):
-                _drop_replaced_copy(source['review'], target['review'])
                 conn.execute(
                     'DELETE FROM youtube_upgrade_files WHERE file = ?',
                     (old_file,),
                 )
                 return
             if target is not None:
-                _drop_replaced_copy(target['review'], source['review'])
                 conn.execute(
                     'DELETE FROM youtube_upgrade_files WHERE file = ?',
                     (new_file,),

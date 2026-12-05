@@ -3,18 +3,17 @@
 
 ``GET /api/library/youtube-upgrade``
     Where things stand: how many files are in each state, why files
-    failed, whether a run is going (and on which file), the nightly
-    switch, slskd and the music trash, and the analysis progress.
+    failed, whether a run is going (on which file, or waiting for the
+    downloads to finish), the nightly switch, slskd and the music trash,
+    and the analysis progress.
 ``GET /api/library/youtube-upgrade/files?status=``
     The files in one state.
 ``POST /start`` / ``POST /stop``
     Start a run in the background (needs slskd and the music trash) /
     stop it after the file being worked on.
 ``POST /retry {reasons?}``
-    Let failed files be tried again (all but those a settings change
-    can't fix, or those failed for *reasons*).
-``POST /review/accept {file}`` / ``POST /review/reject {file}``
-    A person decides on a file in review.
+    Try again: failed files wait again (all but those trying again can't
+    fix, or those failed for *reasons*). Nothing else retries them.
 ``PUT /nightly {on}``
     Run every night (as the admin who turned it on).
 """
@@ -30,8 +29,7 @@ from pydantic import BaseModel, Field
 from downtify.services import activity as activity_service
 from downtify.services import state as app_state
 from downtify.upgrade import youtube_upgrade as yu
-from downtify.upgrade.low_bitrate import UpgradeError
-from downtify.upgrade.youtube_store import YoutubeUpgradeStore
+from downtify.upgrade.youtube_store import STATUSES, YoutubeUpgradeStore
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import low_bitrate as low_bitrate_routes
 
@@ -39,15 +37,9 @@ router = APIRouter(
     prefix='/api/library/youtube-upgrade', dependencies=[Depends(admin_user)]
 )
 
-STATUSES = ('waiting', 'upgraded', 'failed', 'review', 'fine', 'missing')
-
 
 class Retry(BaseModel):
     reasons: Optional[list[str]] = Field(default=None, max_length=50)
-
-
-class OneFile(BaseModel):
-    file: str = Field(min_length=1, max_length=4096)
 
 
 class Nightly(BaseModel):
@@ -80,8 +72,9 @@ def _status() -> dict[str, Any]:
 
 @router.get('')
 async def youtube_upgrade_status() -> dict[str, Any]:
-    """``{counts, reasons, running, current, nightly, slskd, trash,
-    analysing: {done, total}, analysis_off, last_stop}``."""
+    """``{counts, reasons, running, current, waiting_for_downloads,
+    nightly, slskd, trash, analysing: {done, total}, analysis_off,
+    last_stop}``."""
 
     return await asyncio.to_thread(_status)
 
@@ -133,70 +126,10 @@ async def youtube_upgrade_stop(request: Request) -> dict[str, Any]:
 
 @router.post('/retry')
 async def youtube_upgrade_retry(payload: Retry) -> dict[str, Any]:
-    """Failed files are tried again on the next run: ``{marked}``."""
+    """Failed files wait again, for the next run: ``{marked}``."""
 
     marked = await asyncio.to_thread(_store().mark_retry, payload.reasons)
     return {'marked': marked}
-
-
-def _outcome(outcome: yu.Outcome) -> dict[str, Any]:
-    return {
-        'status': outcome.status,
-        'reason': outcome.reason,
-        'detail': outcome.detail,
-        'new_file': outcome.new_file,
-    }
-
-
-@router.post('/review/accept')
-async def youtube_upgrade_accept(
-    payload: OneFile, request: Request
-) -> dict[str, Any]:
-    """Take the candidate of a file in review (placed and published like
-    an automatic upgrade): ``{status, reason, detail, new_file}``."""
-
-    user_id = admin_user(request)
-    store = _store()
-    if not _trash_on():
-        raise HTTPException(409, detail={'code': 'trash_off'})
-    run = yu.runner()
-    try:
-        # The same one slskd slot as the run.
-        async with run.slot:
-            outcome = await yu.accept_review(
-                payload.file,
-                store,
-                user_id,
-                settings=low_bitrate_routes._settings(),
-            )
-    except UpgradeError as exc:
-        raise HTTPException(404, detail={'code': exc.code}) from None
-    if outcome.status == 'upgraded':
-        run._announce()
-    await activity_service.log_activity(
-        request,
-        'youtube_upgrade_accept',
-        payload.file,
-        {'file': payload.file, 'status': outcome.status},
-    )
-    return _outcome(outcome)
-
-
-@router.post('/review/reject')
-async def youtube_upgrade_reject(
-    payload: OneFile, request: Request
-) -> dict[str, Any]:
-    """Turn a file's candidate down (the file stays as it is)."""
-
-    store = _store()
-    try:
-        await asyncio.to_thread(yu.reject_review, payload.file, store)
-    except UpgradeError as exc:
-        raise HTTPException(404, detail={'code': exc.code}) from None
-    await activity_service.log_activity(
-        request, 'youtube_upgrade_reject', payload.file, {'file': payload.file}
-    )
-    return {'ok': True}
 
 
 @router.put('/nightly')

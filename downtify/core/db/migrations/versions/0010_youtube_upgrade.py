@@ -18,9 +18,7 @@ DDL: list[str] = [
         detail TEXT NOT NULL DEFAULT '',
         real_kbps INTEGER,
         tried_at TEXT,
-        retry INTEGER NOT NULL DEFAULT 0,
-        new_file TEXT NOT NULL DEFAULT '',
-        review TEXT
+        new_file TEXT NOT NULL DEFAULT ''
     )
     """,
     """

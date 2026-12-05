@@ -20,12 +20,16 @@ publishing (merge into the new copy, old file to the music trash):
 1. search slskd for the file's tags; nothing better → ``failed`` with
    why (``no_results``, ``no_match``, ``low_confidence``,
    ``quality_filtered``, ``not_better``);
-2. a candidate that only just passes the match score goes to ``review``
-   without being downloaded;
+2. a candidate that only just passes the match score is not taken
+   (``weak_match``): a wrong version is worse than the YouTube copy;
 3. the download's own audio is analysed: a transcode (a "320" made from
-   low-quality audio) is thrown away (``copy_is_transcode``); when the
-   analysis can't tell, the copy is kept for ``review``;
-4. otherwise the copy is placed and published → ``upgraded``.
+   low-quality audio) is thrown away (``copy_is_transcode``); a copy the
+   analysis can't judge either way has passed every other check and is
+   taken;
+4. the copy is placed and published → ``upgraded``.
+
+Every ``failed`` file simply stays as its YouTube copy, and is not tried
+again unless a person asks (Try again). Nobody reviews anything.
 
 "Better" is judged against what the file is really worth (``real_kbps``,
 128 for YouTube), not its label. slskd being off or unreachable is
@@ -36,10 +40,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
-import shutil
 import time
-import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, NamedTuple, Optional
@@ -55,19 +56,14 @@ from downtify.upgrade.low_bitrate import (
     LOSSLESS_EXTENSIONS,
     UpgradeError,
 )
-from downtify.upgrade.youtube_store import (
-    YoutubeUpgradeStore,
-    drop_staged,
-    is_staged,
-    staging_dir,
-)
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 
 #: Providers whose files are YouTube audio.
 YOUTUBE_SOURCES = ('youtube-music', 'youtube')
 #: What such a file really is worth (kbps).
 YOUTUBE_REAL_KBPS = 128
-#: A candidate scoring under slskd's match minimum plus this goes to
-#: review instead of being downloaded on its own. With slskd's default
+#: A candidate scoring under slskd's match minimum plus this is not
+#: taken (``weak_match``): the file stays as it is. With slskd's default
 #: minimum (5) that is 8: clean, correct matches score about 9-13.
 AUTO_SCORE_MARGIN = 3
 
@@ -190,14 +186,13 @@ def analyse_untracked(
 
 class Outcome(NamedTuple):
     """What became of one file. ``status`` is a store status (``upgraded``,
-    ``failed``, ``review``, ``missing``) or ``stopped`` (slskd can't be
-    used: never stored, the file stays ``waiting``)."""
+    ``failed``, ``missing``) or ``stopped`` (slskd can't be used: never
+    stored, the file stays ``waiting``)."""
 
     status: str
     reason: str = ''
     detail: str = ''
     new_file: str = ''
-    review: Optional[dict[str, Any]] = None
 
 
 def _from_error(exc: UpgradeError) -> Outcome:
@@ -247,8 +242,11 @@ def _slskd_stopped(settings: dict[str, Any], client: Any) -> Optional[Outcome]:
     return None
 
 
-def _json_safe(row: dict[str, Any]) -> dict[str, Any]:
-    return json.loads(json.dumps(row, default=str))
+def _candidate_name(row: dict[str, Any]) -> str:
+    """The candidate's file name, without slskd's folders."""
+
+    name = str(row.get('filename') or '').replace('\\', '/')
+    return name.rsplit('/', 1)[-1]
 
 
 def _score(row: dict[str, Any]) -> int:
@@ -262,8 +260,8 @@ def _choose(
     picked: list[dict[str, Any]], min_score: int
 ) -> tuple[dict[str, Any], bool]:
     """The candidate to take, and whether its match is sure enough to
-    download it on its own: the best (in the report's order) that scores
-    at least *min_score* + :data:`AUTO_SCORE_MARGIN`, else the best."""
+    take it at all: the best (in the report's order) that scores at least
+    *min_score* + :data:`AUTO_SCORE_MARGIN`, else the best (not sure)."""
 
     sure = min_score + AUTO_SCORE_MARGIN
     for row in picked:
@@ -272,29 +270,11 @@ def _choose(
     return picked[0], False
 
 
-def _stage(downloaded: Path) -> Path:
-    """Move slskd's copy out of slskd's folder (part of the library) into
-    :func:`staging_dir`, under a unique name. Raises :class:`OSError`."""
-
-    folder = staging_dir()
-    folder.mkdir(parents=True, exist_ok=True)
-    staged = folder / f'{uuid.uuid4().hex[:12]}-{downloaded.name}'
-    shutil.move(str(downloaded), str(staged))
-    return staged
-
-
-def _discard_now(downloaded: Path, settings: dict[str, Any]) -> None:
-    if is_staged(downloaded):
-        drop_staged(downloaded)
-    else:
-        low_bitrate.discard_transfer(downloaded, settings)
-
-
 async def _discard(downloaded: Path, settings: dict[str, Any]) -> None:
-    """Throw a downloaded copy away: a staged one from the staging
-    folder, slskd's own only from inside slskd's folder."""
+    """Throw slskd's downloaded copy away (only from inside slskd's
+    folder)."""
 
-    await asyncio.to_thread(_discard_now, downloaded, settings)
+    await asyncio.to_thread(low_bitrate.discard_transfer, downloaded, settings)
 
 
 async def _judge_and_place(
@@ -307,13 +287,12 @@ async def _judge_and_place(
     user_id: int,
     publish: Optional[Publish],
     analyse: Callable[..., true_quality.Verdict],
-    review: dict[str, Any],
-    accepted: bool,
 ) -> Outcome:
-    """Analyse the downloaded copy, then place and publish it. With
-    *accepted* (a person said yes) an ``unsure`` analysis is placed too;
-    a transcode never is. Any unexpected error ends ``failed`` with
-    slskd's copy thrown away (nobody else knows where it is)."""
+    """Analyse the downloaded copy, then place and publish it: a
+    transcode (``low``) never is; an ``unsure`` analysis is (the copy
+    already passed the tag, length and bitrate checks). Any unexpected
+    error ends ``failed`` with slskd's copy thrown away (nobody else
+    knows where it is)."""
 
     try:
         return await _judge_and_place_or_raise(
@@ -325,8 +304,6 @@ async def _judge_and_place(
             user_id=user_id,
             publish=publish,
             analyse=analyse,
-            review=review,
-            accepted=accepted,
         )
     except Exception as exc:
         logger.opt(exception=True).warning(
@@ -347,27 +324,18 @@ async def _judge_and_place_or_raise(
     user_id: int,
     publish: Optional[Publish],
     analyse: Callable[..., true_quality.Verdict],
-    review: dict[str, Any],
-    accepted: bool,
 ) -> Outcome:
     verdict = await asyncio.to_thread(analyse, downloaded)
     if verdict.kind == 'low':
         await _discard(downloaded, settings)
         return Outcome('failed', 'copy_is_transcode', verdict.detail)
-    if verdict.kind != 'full' and not accepted:
-        kept: dict[str, Any] = {**review, 'verdict': verdict.detail}
-        try:
-            # Out of the library while a person decides.
-            kept['downloaded_path'] = str(
-                await asyncio.to_thread(_stage, downloaded)
-            )
-        except OSError:
-            # Not kept: Accept downloads it again.
-            logger.opt(exception=True).warning(
-                'YouTube upgrade: copy for {} not kept for review', file
-            )
-            await _discard(downloaded, settings)
-        return Outcome('review', 'unsure', verdict.detail, review=kept)
+    if verdict.kind != 'full':
+        logger.info(
+            'YouTube upgrade: sound of the copy for {} unclear ({}), '
+            'taken: it passed every other check',
+            file,
+            verdict.detail,
+        )
     try:
         new, _figures = await asyncio.to_thread(
             low_bitrate.place_upgrade, old, downloaded, old_kbps=real_kbps
@@ -434,18 +402,14 @@ async def upgrade_one(
         )
     min_score = slskd._match_min_score(settings)
     candidate, sure = _choose(picked, min_score)
-    review = {
-        'candidate': _json_safe(candidate),
-        'song': song,
-        'real_kbps': real_kbps,
-    }
     if not sure:
+        # Left as the YouTube copy: a wrong version would be worse.
         return Outcome(
-            'review',
+            'failed',
             'weak_match',
-            f'match {_score(candidate)}, '
-            f'needs {min_score + AUTO_SCORE_MARGIN} to go ahead alone',
-            review=review,
+            f'best match {_score(candidate)} '
+            f'({_candidate_name(candidate)}), '
+            f'needs {min_score + AUTO_SCORE_MARGIN}',
         )
     try:
         downloaded = await asyncio.to_thread(
@@ -468,8 +432,6 @@ async def upgrade_one(
         user_id=user_id,
         publish=publish,
         analyse=analyse,
-        review=review,
-        accepted=False,
     )
 
 
@@ -483,7 +445,6 @@ def _record(store: YoutubeUpgradeStore, file: str, outcome: Outcome) -> None:
         outcome.reason,
         outcome.detail,
         outcome.new_file,
-        outcome.review,
     )
     if store.finish(file, *fields):
         return
@@ -519,101 +480,13 @@ def _not_the_transfer(old: Path) -> Callable[[Path], bool]:
     return skip
 
 
-def _in_review(file: str, store: YoutubeUpgradeStore) -> dict[str, Any]:
-    row = store.get(file)
-    if row is None or row['status'] != 'review' or not row.get('review'):
-        raise UpgradeError('not_in_review')
-    return row
-
-
-async def accept_review(
-    file: str,
-    store: YoutubeUpgradeStore,
-    user_id: int,
-    *,
-    settings: Optional[dict[str, Any]] = None,
-    publish: Optional[Publish] = None,
-    analyse: Callable[..., true_quality.Verdict] = true_quality.analyse,
-    client: Any = None,
-    resolve: Optional[Resolve] = None,
-) -> Outcome:
-    """A person accepted *file*'s review: download the candidate if that
-    wasn't done yet (a weak match), then place and publish it, even when
-    the analysis can't tell (a transcode is still refused). The outcome is
-    stored, except ``stopped`` (the file stays in review). Raises
-    :class:`UpgradeError` ``not_in_review``."""
-
-    row = _in_review(file, store)
-    review = dict(row['review'])
-    settings = settings if settings is not None else _default_settings()
-    real_kbps = int(
-        row.get('real_kbps') or review.get('real_kbps') or YOUTUBE_REAL_KBPS
-    )
-    kept = Path(str(review.get('downloaded_path') or ''))
-    staged = bool(review.get('downloaded_path')) and is_staged(kept)
-    old = await asyncio.to_thread(resolve or _default_resolve, file)
-    outcome: Optional[Outcome] = None
-    if old is None:
-        if staged:
-            await asyncio.to_thread(drop_staged, kept)
-        outcome = Outcome('missing', 'missing')
-    elif staged and kept.is_file():
-        downloaded = kept
-    else:
-        # A weak match, or the kept copy is gone: download it (again).
-        client = client or slskd.SlskdClient(settings)
-        stopped = await asyncio.to_thread(_slskd_stopped, settings, client)
-        if stopped is not None:
-            return stopped
-        try:
-            downloaded = await asyncio.to_thread(
-                low_bitrate.fetch_candidate,
-                dict(review.get('song') or {}),
-                settings,
-                dict(review.get('candidate') or {}),
-                client=client,
-                skip=_not_the_transfer(old),
-            )
-        except UpgradeError as exc:
-            outcome = _from_error(exc)
-    if outcome is None:
-        outcome = await _judge_and_place(
-            file,
-            old,
-            downloaded,
-            real_kbps=real_kbps,
-            settings=settings,
-            user_id=user_id,
-            publish=publish,
-            analyse=analyse,
-            review=review,
-            accepted=True,
-        )
-    if staged:
-        # Placed from a copy, or thrown away: the staged file is done.
-        await asyncio.to_thread(drop_staged, kept)
-    if outcome.status != 'stopped':
-        _record(store, file, outcome)
-    return outcome
-
-
-def reject_review(file: str, store: YoutubeUpgradeStore) -> None:
-    """A person turned *file*'s candidate down: a kept download is thrown
-    away (only from the staging folder, never a library file) and the
-    file is ``failed`` / ``rejected`` (a settings change doesn't bring it
-    back). Raises :class:`UpgradeError` ``not_in_review``."""
-
-    row = _in_review(file, store)
-    kept = str((row.get('review') or {}).get('downloaded_path') or '')
-    if kept:
-        drop_staged(Path(kept))
-    store.finish(file, 'failed', 'rejected')
-
-
 # ── The run ─────────────────────────────────────────────────────────────
 
 #: Seconds between two files (slskd and the peers get a breather).
-PAUSE_SECONDS = 5
+PAUSE_SECONDS = 30
+#: While Downtify's own downloads run or wait, the next file waits too;
+#: they are looked at again every this many seconds.
+DOWNLOADS_POLL_SECONDS = 15
 #: Untracked files analysed between two upgrades (about 5 s each).
 ANALYSE_BATCH = 20
 #: The nightly run starts at this local hour...
@@ -651,6 +524,18 @@ def _default_announce() -> None:
     library_events.announce_library_changed()
 
 
+def _default_downloads_busy() -> bool:
+    """Whether Downtify's download queue has songs downloading or
+    waiting their turn (``queued``: a paused queue's too)."""
+
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    return any(
+        job.get('status') in {'queued', 'downloading'}
+        for job in list(app_state.state.download_jobs.values())
+    )
+
+
 def _default_spawn(coro: Any, name: str) -> asyncio.Task[Any]:
     from downtify.services import state as app_state  # noqa: PLC0415
 
@@ -670,8 +555,13 @@ class Runner:
     takes :meth:`YoutubeUpgradeStore.next_waiting` until nothing is left,
     :meth:`stop` is called, slskd can't be used (``stopped``: the file
     stays waiting, :attr:`last_stop` says why) or *limit* files were
-    tried. One upgrade at a time (:attr:`slot`, also taken by a review
-    being accepted): the normal downloads keep their own slots.
+    tried.
+
+    It goes easy on slskd: one file at a time, *pause* seconds between
+    two, and never while Downtify's own downloads run or wait their turn
+    (*downloads_busy*, looked at every *poll* seconds;
+    :attr:`waiting_for_downloads` says so meanwhile). :meth:`stop` ends
+    either wait at once.
 
     The store's ``running`` flag is kept up to date, so a restart in the
     middle of a run picks it back up (:func:`resume_after_restart`)."""
@@ -691,7 +581,9 @@ class Runner:
         can_analyse: Callable[[], bool] = true_quality.can_analyse,
         announce: Callable[[], None] = _default_announce,
         spawn: Callable[[Any, str], asyncio.Task[Any]] = _default_spawn,
+        downloads_busy: Callable[[], bool] = _default_downloads_busy,
         pause: float = PAUSE_SECONDS,
+        poll: float = DOWNLOADS_POLL_SECONDS,
     ) -> None:
         self._store = store
         self._entries = entries
@@ -703,13 +595,15 @@ class Runner:
         self._can_analyse = can_analyse
         self._announce = announce
         self._spawn = spawn
+        self._downloads_busy = downloads_busy
         self._pause = pause
-        self.slot = asyncio.Semaphore(1)
+        self._poll = poll
         self.task: Optional[asyncio.Task[Any]] = None
         self.current: Optional[str] = None
         self.last_stop: Optional[dict[str, Any]] = None
         self.analysing = {'done': 0, 'total': 0}
         self.analysis_off = False
+        self.waiting_for_downloads = False
         self._stopping = False
         self._wake: Optional[asyncio.Event] = None
 
@@ -756,6 +650,37 @@ class Runner:
             logger.exception('YouTube upgrade: the run failed')
         store.set_state(running=0)
         self.current = None
+        self.waiting_for_downloads = False
+
+    async def _rest(self, seconds: float) -> None:
+        """Sleep *seconds*, or less when :meth:`stop` is called."""
+
+        if seconds <= 0 or self._wake is None:
+            return
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(self._wake.wait(), seconds)
+
+    async def _downloads_done(self) -> None:
+        """Wait while Downtify's own downloads run or wait (or until
+        :meth:`stop`)."""
+
+        while not self._stopping:
+            try:
+                busy = self._downloads_busy()
+            except Exception:
+                logger.opt(exception=True).debug(
+                    'YouTube upgrade: download queue not readable'
+                )
+                busy = False
+            if not busy:
+                break
+            if not self.waiting_for_downloads:
+                logger.info(
+                    'YouTube upgrade: waiting for the downloads to finish'
+                )
+            self.waiting_for_downloads = True
+            await self._rest(self._poll)
+        self.waiting_for_downloads = False
 
     def _find(
         self, store: YoutubeUpgradeStore
@@ -810,6 +735,13 @@ class Runner:
                 if todo:
                     continue
                 break
+            await self._downloads_done()
+            if self._stopping:
+                break
+            # Read again: the waiting may have been long.
+            row = store.next_waiting()
+            if row is None:
+                continue
             outcome = await self._one(store, row, entries, user_id)
             tried += 1
             if outcome.status == 'stopped':
@@ -822,9 +754,7 @@ class Runner:
                     'YouTube upgrade: stopped, slskd {}', outcome.reason
                 )
                 break
-            if self._pause:
-                with contextlib.suppress(asyncio.TimeoutError):
-                    await asyncio.wait_for(self._wake.wait(), self._pause)
+            await self._rest(self._pause)
 
     async def _one(
         self,
@@ -838,23 +768,22 @@ class Runner:
         if entry is None:
             outcome = Outcome('missing', 'missing', 'not in the library')
         else:
-            async with self.slot:
-                self.current = file
-                try:
-                    outcome = await self._upgrade(
-                        row,
-                        entry=entry,
-                        settings=self._settings(),
-                        user_id=user_id,
-                        resolve=self._resolve,
-                    )
-                except Exception as exc:
-                    logger.opt(exception=True).warning(
-                        'YouTube upgrade: {} failed', file
-                    )
-                    outcome = Outcome('failed', 'failed', str(exc))
-                finally:
-                    self.current = None
+            self.current = file
+            try:
+                outcome = await self._upgrade(
+                    row,
+                    entry=entry,
+                    settings=self._settings(),
+                    user_id=user_id,
+                    resolve=self._resolve,
+                )
+            except Exception as exc:
+                logger.opt(exception=True).warning(
+                    'YouTube upgrade: {} failed', file
+                )
+                outcome = Outcome('failed', 'failed', str(exc))
+            finally:
+                self.current = None
         if outcome.status != 'stopped':
             _record(store, file, outcome)
         if outcome.status == 'upgraded':
@@ -873,6 +802,7 @@ class Runner:
             'current': self.current,
             'analysing': dict(self.analysing),
             'analysis_off': self.analysis_off,
+            'waiting_for_downloads': self.waiting_for_downloads,
             'last_stop': self.last_stop,
         }
 

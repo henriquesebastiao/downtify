@@ -59,24 +59,47 @@ def test_failed_comes_back_only_after_mark_retry(store):
     store.upsert_found([_row('a.mp3')])
     store.finish('a.mp3', 'failed', reason='no_results', detail='none')
     assert store.next_waiting() is None
-    assert store.mark_retry(['no_results']) == 1
-    assert store.next_waiting()['file'] == 'a.mp3'
-    # Finishing again clears the retry flag.
-    store.finish('a.mp3', 'failed', reason='no_results')
-    assert store.next_waiting() is None
     assert store.reasons() == [{'reason': 'no_results', 'count': 1}]
     assert [r['file'] for r in store.rows('failed')] == ['a.mp3']
+    # Try again puts it back in line as an ordinary waiting song.
+    assert store.mark_retry(['no_results']) == 1
+    row = store.next_waiting()
+    assert (row['file'], row['status'], row['reason']) == (
+        'a.mp3',
+        'waiting',
+        '',
+    )
+    assert store.counts() == {'waiting': 1}
+    store.finish('a.mp3', 'failed', reason='no_results')
+    assert store.next_waiting() is None
 
 
-def test_settings_retry_skips_no_tags_and_not_better(store):
-    store.upsert_found([_row(n) for n in ('a', 'b', 'c')])
+def test_try_again_all_skips_no_tags_and_not_better(store):
+    store.upsert_found([_row(n) for n in ('a', 'b', 'c', 'd')])
     store.finish('a', 'failed', reason='no_tags')
     store.finish('b', 'failed', reason='not_better')
     store.finish('c', 'failed', reason='no_results')
-    assert store.mark_retry() == 1
-    assert store.next_waiting()['file'] == 'c'
+    store.finish('d', 'failed', reason='weak_match')
+    assert store.mark_retry() == 2
+    assert {r['file'] for r in store.rows('waiting')} == {'c', 'd'}
     # Asking for a reason by name still works.
     assert store.mark_retry(['no_tags']) == 1
+    assert store.get('a')['status'] == 'waiting'
+
+
+def test_counts_name_only_the_known_statuses(store):
+    from downtify.upgrade import youtube_store  # noqa: PLC0415
+
+    assert youtube_store.STATUSES == (
+        'waiting',
+        'upgraded',
+        'failed',
+        'fine',
+        'missing',
+    )
+    store.upsert_found([_row('a.mp3'), _row('b.mp3')])
+    store.finish('a.mp3', 'failed', 'weak_match')
+    assert store.counts() == {'waiting': 1, 'failed': 1}
 
 
 def test_state_row_round_trips(store):
@@ -90,12 +113,12 @@ def test_state_row_round_trips(store):
     assert store.get_state()['nightly'] == 1
 
 
-def test_review_is_stored_as_json_and_rename_keeps_outcome(store):
+def test_rename_keeps_the_outcome(store):
     store.upsert_found([_row('a.mp3')])
-    store.finish('a.mp3', 'review', review={'candidates': [1, 2]})
-    assert store.rows('review')[0]['review'] == {'candidates': [1, 2]}
+    store.finish('a.mp3', 'failed', 'weak_match', 'match 6')
     store.rename('a.mp3', 'b.mp3')
-    assert [r['file'] for r in store.rows('review')] == ['b.mp3']
+    assert [r['file'] for r in store.rows('failed')] == ['b.mp3']
+    assert store.get('b.mp3')['detail'] == 'match 6'
 
 
 def test_a_missing_file_found_again_is_waiting_again(store):

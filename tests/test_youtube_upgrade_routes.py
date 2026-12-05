@@ -1,7 +1,8 @@
 """Upgrade YouTube downloads in the background (the runner in
 downtify/upgrade/youtube_upgrade.py and downtify/web/routes/youtube_upgrade.py):
-starting needs slskd and the music trash, one file at a time, Try again,
-saving slskd settings, resuming after a restart and the nightly run.
+starting needs slskd and the music trash, one file at a time, waiting for
+Downtify's own downloads, Try again (and nothing else) retrying, resuming
+after a restart and the nightly run.
 
 slskd and the upgrade itself are faked; the store is a real SQLite file.
 """
@@ -106,6 +107,7 @@ def setup(monkeypatch, store):
         can_analyse=lambda: False,
         announce=lambda: announced.append(1),
         spawn=lambda coro, name: asyncio.get_running_loop().create_task(coro),
+        downloads_busy=lambda: False,
         pause=0,
     )
     monkeypatch.setattr(yu, '_runner', runner)
@@ -168,6 +170,87 @@ def test_start_runs_files_one_at_a_time(setup):
     assert status['running'] is False
     assert status['counts'] == {'upgraded': 3}
     assert status['analysing'] == {'done': 0, 'total': 0}
+    assert status['waiting_for_downloads'] is False
+
+
+def test_slskd_gets_half_a_minute_between_songs():
+    assert yu.PAUSE_SECONDS == 30
+    assert yu.DOWNLOADS_POLL_SECONDS == 15
+
+
+def test_each_song_waits_for_the_downloads_to_finish(setup):
+    busy = [True]
+    seen = []
+
+    def downloads_busy():
+        return busy[0]
+
+    setup.runner._downloads_busy = downloads_busy
+    setup.runner._poll = 0.01
+
+    async def go():
+        setup.runner.start(ADMIN)
+        for _ in range(200):
+            await asyncio.sleep(0.01)
+            if setup.runner.waiting_for_downloads:
+                break
+        status = await routes.youtube_upgrade_status()
+        seen.append((status['running'], status['waiting_for_downloads']))
+        await asyncio.sleep(0.05)
+        assert setup.upgrade.files == []  # nothing while downloads run
+        busy[0] = False
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert seen == [(True, True)]
+    assert setup.upgrade.files == ['a.mp3', 'b.mp3', 'c.mp3']
+    assert setup.runner.waiting_for_downloads is False
+
+
+def test_stop_ends_the_wait_for_downloads_at_once(setup):
+    setup.runner._downloads_busy = lambda: True
+    setup.runner._poll = 60  # only Stop can end the wait in time
+
+    async def go():
+        setup.runner.start(ADMIN)
+        for _ in range(200):
+            await asyncio.sleep(0.01)
+            if setup.runner.waiting_for_downloads:
+                break
+        assert setup.runner.waiting_for_downloads
+        await routes.youtube_upgrade_stop(_REQUEST)
+        await asyncio.wait_for(_finish(setup.runner), 2)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == []
+    assert setup.store.counts() == {'waiting': 3}
+    assert setup.runner.status()['waiting_for_downloads'] is False
+
+
+def test_stop_ends_the_pause_between_songs_at_once(setup):
+    setup.runner._pause = 60
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await setup.upgrade.started.wait()
+        await asyncio.sleep(0.05)  # a.mp3 done, resting before b.mp3
+        await routes.youtube_upgrade_stop(_REQUEST)
+        await asyncio.wait_for(_finish(setup.runner), 2)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == ['a.mp3']
+
+
+def test_queued_or_downloading_jobs_count_as_busy(monkeypatch):
+    jobs = {'1': {'status': 'done'}, '2': {'status': 'failed'}}
+    monkeypatch.setattr(
+        app_state, 'state', SimpleNamespace(download_jobs=jobs)
+    )
+    assert yu._default_downloads_busy() is False
+    jobs['3'] = {'status': 'queued'}
+    assert yu._default_downloads_busy() is True
+    jobs['3'] = {'status': 'downloading'}
+    assert yu._default_downloads_busy() is True
 
 
 def test_slskd_going_away_stops_the_run_and_leaves_the_file_waiting(setup):
@@ -265,7 +348,7 @@ def test_without_ffmpeg_analysis_is_skipped_and_said(setup):
     assert setup.runner.status()['analysis_off'] is True
 
 
-def test_retry_marks_failed_waiting(setup):
+def test_try_again_makes_failed_songs_wait_again(setup):
     store = setup.store
     store.upsert_found([
         {'file': f, 'source': 'youtube'} for f in ('a.mp3', 'b.mp3', 'c.mp3')
@@ -283,7 +366,16 @@ def test_retry_marks_failed_waiting(setup):
         routes.youtube_upgrade_retry(routes.Retry(reasons=['not_better']))
     )
     assert result == {'marked': 1}
-    assert store.get('b.mp3')['retry'] == 1
+    assert store.get('b.mp3')['status'] == 'waiting'
+
+
+def test_the_routes_have_no_review(setup):
+    paths = {route.path for route in routes.router.routes}
+    assert not any('review' in path for path in paths)
+    assert 'review' not in routes.STATUSES
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(routes.youtube_upgrade_files(status='review', limit=10))
+    assert caught.value.detail == {'code': 'bad_status'}
 
 
 _SLSKD_ON = {
@@ -320,40 +412,13 @@ def _saving_settings(monkeypatch, store, payload):
     asyncio.run(settings_routes.update_settings_endpoint(Body(payload)))
 
 
-def test_saving_slskd_settings_marks_retry(monkeypatch, store):
+def test_saving_slskd_settings_never_retries_failed_songs(monkeypatch, store):
     store.upsert_found([{'file': 'a.mp3', 'source': 'youtube'}])
     store.finish('a.mp3', 'failed', 'no_results')
     _saving_settings(monkeypatch, store, _SLSKD_ON)
-    assert store.get('a.mp3')['retry'] == 1
-
-
-def test_saving_unchanged_settings_marks_no_retry(monkeypatch, store):
-    store.upsert_found([{'file': 'a.mp3', 'source': 'youtube'}])
-    store.finish('a.mp3', 'failed', 'no_results')
-    settings = app_state.state.settings
-    monkeypatch.setitem(settings, 'avoid_formats', ['ogg'])
-    monkeypatch.setitem(settings, 'max_parallel_downloads', 2)
-    # The Settings page posts the whole object on every save.
-    payload = {
-        'slskd': {'enabled': False},
-        'avoid_formats': ['ogg'],
-        'max_parallel_downloads': 2,
-    }
-    _saving_settings(monkeypatch, store, payload)
-    assert store.get('a.mp3')['retry'] == 0
-
-    _saving_settings(monkeypatch, store, _SLSKD_ON)
-    assert store.get('a.mp3')['retry'] == 1
-
-
-def test_a_store_error_never_breaks_saving_settings(monkeypatch):
-    class Broken:
-        @staticmethod
-        def mark_retry(reasons=None):
-            raise RuntimeError('database is locked')
-
-    _saving_settings(monkeypatch, Broken(), _SLSKD_ON)
-    assert app_state.state.settings['slskd']['enabled'] is True
+    row = store.get('a.mp3')
+    assert (row['status'], row['reason']) == ('failed', 'no_results')
+    assert store.next_waiting() is None
 
 
 def test_a_rewritten_file_keeps_its_youtube_upgrade_outcome(
@@ -461,6 +526,25 @@ def test_the_nightly_loop_runs_a_batch_at_the_hour(setup, monkeypatch):
         (ADMIN, yu.NIGHTLY_BATCH),
         (ADMIN, yu.NIGHTLY_BATCH),
     ]
+
+
+def test_the_nightly_run_takes_only_waiting_songs(setup):
+    store = setup.store
+    store.upsert_found([
+        {'file': f, 'source': 'youtube'} for f in ('a.mp3', 'b.mp3', 'c.mp3')
+    ])
+    store.finish('a.mp3', 'failed', 'no_results')
+    store.finish('c.mp3', 'failed', 'weak_match')
+    store.set_state(nightly=1, user_id=ADMIN)
+
+    async def go():
+        assert yu.start_nightly() is True
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    assert setup.upgrade.files == ['b.mp3']
+    assert store.get('a.mp3')['status'] == 'failed'
+    assert store.get('c.mp3')['status'] == 'failed'
 
 
 def test_the_nightly_run_waits_for_slskd_and_its_switch(setup):
