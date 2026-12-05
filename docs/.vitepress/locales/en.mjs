@@ -128,6 +128,7 @@ export default {
       'features/notifications.md': 'Notifications',
       'features/replace-audio.md': 'Replace Audio',
       'features/low-bitrate-report.md': 'Low-bitrate Report',
+      'features/youtube-upgrade.md': 'Upgrade YouTube Downloads',
       'features/external-playlists.md': 'Import existing playlists',
       'features/m3u-export.md': 'M3U Export',
       'features/playlist-cover-art.md': 'Playlist Cover Art',

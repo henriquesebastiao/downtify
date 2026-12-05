@@ -98,3 +98,52 @@ def test_a_partly_written_transfer_is_still_seen_while_it_grows(tmp_path):
         )
         == landed
     )
+
+
+def test_a_skipped_library_file_is_never_taken_for_the_transfer(tmp_path):
+    """slskd's search roots can include the library (``output_dir``):
+    the old file of the same song, about the same size, must not be taken
+    for slskd's copy when the caller says to skip it."""
+    library = tmp_path / 'library'
+    old = _file(
+        library
+        / 'Michael Jackson'
+        / 'Michael Jackson - Thriller (2003 Edit).mp3',
+        MP3_SIZE,
+    )
+    exact = _file(library / 'Number Ones' / '05 Thriller.mp3', MP3_SIZE)
+    library_files = {old, exact}
+
+    def skip(path):
+        return path in library_files
+
+    found = _find_on_disk_for_song(
+        [library],
+        SONG,
+        REQUESTED,
+        username='peer',
+        expected_size=MP3_SIZE,
+        skip=skip,
+    )
+    assert found is None
+
+    # Without *skip*, as before (downloads and the Low-bitrate report).
+    found = _find_on_disk_for_song(
+        [library], SONG, REQUESTED, username='peer', expected_size=MP3_SIZE
+    )
+    assert found in library_files
+
+    # The real transfer, landing later, is found with the skip.
+    landed = _file(
+        tmp_path / 'slskd' / 'peer' / 'Number Ones' / '05 Thriller.mp3',
+        MP3_SIZE,
+    )
+    found = _find_on_disk_for_song(
+        [library, tmp_path / 'slskd'],
+        SONG,
+        REQUESTED,
+        username='peer',
+        expected_size=MP3_SIZE,
+        skip=skip,
+    )
+    assert found == landed

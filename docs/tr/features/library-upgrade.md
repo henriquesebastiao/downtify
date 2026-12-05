@@ -114,6 +114,8 @@ Bu, korumalı ses dosyalarını yeniden yazmadan kapakları ve sözleri Downtify
 
 Sıradan etiket iyileştirmeleri sesi değiştirmez. Aşağıdaki ayrı mod tam kayıt üst verisi ve yayın referansı gerektirir; belirsiz sürümler elle inceleme için kalır.
 
+YouTube’dan indirilen şarkılar MP3 320 olarak kaydedilse bile aslında yaklaşık 128–160 kbps’tir: [YouTube indirmelerini iyileştir](youtube-upgrade.md) onları Soulseek’ten gerçek kopyalarla değiştirir.
+
 ## Deemix ile kayıt değiştirme
 
 [Deemix kaynağını](deemix.md) etkinleştirip sınadıktan sonra **Kitaplığı iyileştir**, taramadan önce iki bağımsız anahtar sunar:

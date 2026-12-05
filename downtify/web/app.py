@@ -141,11 +141,13 @@ from downtify.tagging.cover_cache import CoverArtCache
 from downtify.tagging.cover_thumbs import CoverThumbs
 from downtify.tagging.loudness import LoudnessAnalyzer
 from downtify.tagging.lyrics_cache import LyricsLookupCache
+from downtify.upgrade import youtube_upgrade
 from downtify.upgrade.deemix import DeemixLibraryUpgrade
 from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.upgrade.hand_replaced import HandReplacedFiles
 from downtify.upgrade.runner import LibraryUpgradeRunner, UpgradeDeps
 from downtify.upgrade.store import LibraryUpgradeDB
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 from downtify.web import routers
 from downtify.web.etag import JsonETagMiddleware
 from downtify.web.routes import acoustid as acoustid_routes
@@ -318,6 +320,7 @@ def _open_library_stores(
     app_state.state.file_providers = FileProviders(library_db)
     app_state.state.download_log = DownloadLog(library_db)
     app_state.state.slskd_misses = SlskdMisses(library_db)
+    app_state.state.youtube_upgrade = YoutubeUpgradeStore(library_db)
     app_state.state.usage_snapshots = UsageSnapshots(library_db)
     app_state.state.external_playlist_imports = ExternalPlaylistImports(
         library_db
@@ -704,6 +707,12 @@ def build_app() -> FastAPI:
             navidrome_ratings_routes.schedule_loop(),
             name='ratings-schedule-loop',
         )
+        # Upgrade YouTube downloads: the nightly run, when it is on
+        # (downtify/upgrade/youtube_upgrade.py).
+        app_state.spawn_task(
+            youtube_upgrade.youtube_upgrade_nightly_loop(),
+            name='youtube-upgrade-nightly',
+        )
         # "Found on this network" in the apps (downtify/core/mdns.py).
         if discovery_enabled() and app_state.state.identity is not None:
             announcer = Announcer(
@@ -740,6 +749,13 @@ def build_app() -> FastAPI:
                 await download_service.restore_download_queue()
         except Exception:
             logger.exception('Download queue: could not restore')
+        # Likewise a YouTube upgrade run the restart cut off: after the
+        # queue, so it sees the restored downloads (and pause) and waits.
+        try:
+            with timings.step('YouTube upgrade resume'):
+                youtube_upgrade.resume_after_restart()
+        except Exception:
+            logger.exception('YouTube upgrade: could not resume')
         timings.log_ready()
 
         yield

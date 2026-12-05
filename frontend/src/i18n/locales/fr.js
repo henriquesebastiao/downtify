@@ -3926,4 +3926,167 @@ export default {
       failed: 'Une erreur s’est produite.',
     },
   },
+  youtubeUpgrade: {
+    title: 'Améliorer les téléchargements YouTube',
+    subtitle:
+      'Remplacez les morceaux venus de YouTube par des copies de vraie qualité depuis Soulseek.',
+    backToUpgrade: 'Améliorer la bibliothèque',
+    adminOnly: 'Seuls les administrateurs peuvent voir ceci',
+    trueQualityTitle: 'Ce que YouTube donne vraiment',
+    trueQuality:
+      'YouTube et YouTube Music donnent un son d’environ 128–160 kbps. Downtify l’enregistre dans le format choisi, par exemple MP3 320, mais l’étiquette ne peut pas rendre ce que la source n’avait pas. Les vraies copies à 320 kbps viennent de Soulseek.',
+    howItWorks:
+      'Downtify trouve les morceaux venus de YouTube et vérifie le son des morceaux plus anciens sans source connue. Pour chacun, il cherche sur Soulseek (slskd). Quand une copie passe toutes les vérifications, il remplace le morceau tout seul et l’ancien fichier va dans la corbeille musicale, d’où vous pouvez le restaurer. Quand Soulseek n’a pas de copie sûre, le morceau reste la copie YouTube. Il traite un morceau à la fois, attend la fin de vos propres téléchargements et fait une pause entre les morceaux pour ne pas surcharger slskd.',
+    slskdOff:
+      'Soulseek (slskd) n’est pas configuré, rien ne peut donc être amélioré. Activez-le dans Paramètres → Sources audio.',
+    trashOff:
+      'La corbeille musicale est désactivée sur ce serveur. L’amélioration en a besoin, pour que chaque remplacement puisse être annulé.',
+    analysisOff:
+      'Ce serveur ne peut pas vérifier le son des fichiers (ffmpeg manque) : seuls les morceaux dont Downtify sait qu’ils viennent de YouTube sont améliorés.',
+    start: 'Démarrer',
+    stop: 'Arrêter',
+    stopping:
+      'Arrêt en cours. Un morceau encore en téléchargement attend la prochaine exécution.',
+    nightly: 'Continuer chaque nuit',
+    nightlyHint:
+      'Chaque nuit à 3:00, traite jusqu’à 200 des morceaux restants.',
+    running: 'En cours…',
+    idle: 'À l’arrêt',
+    current: 'En ce moment : {file}',
+    waitingForDownloads: 'En attente de la fin de vos téléchargements',
+    queuePaused: 'En attente : votre file de téléchargement est en pause',
+    openQueue: 'Ouvrir la file',
+    analysing:
+      'Vérification des morceaux sans source connue : {done} sur {total}',
+    confirmTitle: 'Démarrer l’amélioration ?',
+    confirmBody:
+      'Les morceaux sont remplacés sans demander quand une copie passe toutes les vérifications. Chaque ancien fichier va dans la corbeille musicale, vous pouvez donc le restaurer.',
+    counts: {
+      found: 'Trouvés',
+      waiting: 'En attente',
+      upgraded: 'Améliorés',
+      failed: 'Laissés en copie YouTube',
+      fine: 'Déjà bons',
+      missing: 'Plus dans la bibliothèque',
+    },
+    empty: 'Rien de trouvé pour l’instant',
+    emptyHint:
+      'Appuyez sur Démarrer : Downtify parcourt d’abord la bibliothèque, puis commence à améliorer.',
+    stopped: {
+      unreachable:
+        'Arrêté : Downtify n’a pas pu joindre slskd. Vérifiez qu’il tourne, puis appuyez sur Démarrer.',
+      offline:
+        'Arrêté : slskd n’est pas connecté au réseau Soulseek. Il se reconnecte tout seul ; appuyez de nouveau sur Démarrer plus tard.',
+      not_configured:
+        'Arrêté : slskd n’est pas configuré. Remplissez-le dans Paramètres → Sources audio, puis appuyez sur Démarrer.',
+    },
+    failedTitle: 'Laissés en copie YouTube',
+    failedHint:
+      'Soulseek n’avait aucune copie assez bonne ou assez sûre pour ces morceaux : ils restent donc des copies YouTube. Ils ne sont pas retentés d’eux-mêmes : appuyez sur Réessayer quand vous voulez chercher à nouveau. Regroupés par raison, avec ce qui peut aider.',
+    tryAgain: 'Réessayer',
+    tryAgainAll: 'Tout réessayer',
+    noRetry:
+      'Tout réessayer ignore cette raison : un nouvel essai seul n’aidera pas.',
+    retried: {
+      one: '{count} morceau sera retenté au prochain passage.',
+      other: '{count} morceaux seront retentés au prochain passage.',
+    },
+    songs: {
+      one: '{count} morceau',
+      other: '{count} morceaux',
+    },
+    showSongs: 'Afficher les morceaux',
+    hideSongs: 'Masquer les morceaux',
+    upgradedTitle: 'Améliorés récemment',
+    upgradedHint:
+      'Les anciens fichiers sont dans la corbeille musicale. Restaurez-en un pour annuler son amélioration.',
+    nowFile: 'maintenant {file}',
+    openTrash: 'Ouvrir la corbeille',
+    panelTitle: 'Améliorer les téléchargements YouTube',
+    panelHint:
+      'Les morceaux de YouTube font en réalité environ 128–160 kbps, même enregistrés en MP3 320. Remplacez-les automatiquement par de vraies copies depuis Soulseek.',
+    open: 'Ouvrir',
+    queueTitle: 'Amélioration des téléchargements YouTube',
+    queueLeft: '{left} sur {total} restants',
+    queueNightly: 'L’amélioration YouTube tourne chaque nuit à 3:00',
+    reasons: {
+      no_results: 'Personne ne le partageait',
+      no_match: 'Aucune copie ne correspondait',
+      weak_match: 'Correspondances faibles seulement',
+      low_confidence: 'Correspondance pas assez proche',
+      quality_filtered: 'Aucune copie assez bonne',
+      not_better: 'Aucune copie meilleure que la vôtre',
+      search_failed: 'La recherche n’a pas marché',
+      no_tags: 'Pas de titre ni d’artiste',
+      transfer_failed: 'Le téléchargement n’a pas abouti',
+      tag_mismatch: 'Mauvais morceau dans la copie',
+      length_mismatch: 'Durée différente',
+      unreadable: 'Audio illisible',
+      copy_is_transcode: 'La copie était aussi de faible qualité',
+      trash_off: 'Corbeille musicale désactivée',
+      trash_refused: 'La corbeille musicale l’a refusé',
+      merge_refused: 'Playlists et j’aime non déplacés',
+      target_exists: 'Le nouveau nom était déjà pris',
+      write_failed: 'La copie n’a pas pu être écrite',
+      dedupe_missing: 'Un fichier a disparu',
+      dedupe_invalid: 'Le remplacement n’était pas valide',
+      dedupe_replacement_pending: 'Un autre remplacement était en cours',
+      failed: 'Un problème est survenu',
+    },
+    hints: {
+      no_results:
+        'Personne sur Soulseek ne partageait ce morceau lors de la recherche. Les morceaux rares n’y sont souvent pas, et un nouvel essai plus tard peut les trouver. Un Délai total plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) laisse plus de temps aux recherches.',
+      no_match:
+        'Des copies sont revenues, mais aucune ne correspondait d’assez près au titre, à l’artiste et à la durée. Vérifiez les tags du morceau dans la bibliothèque ; aucun paramètre ne change cela. Les copies qui sont une autre version (mix, edit, live, remix…) sont écartées exprès, pour qu’une mauvaise version ne remplace jamais votre morceau.',
+      weak_match:
+        'Seules des copies mal nommées ont été trouvées (par exemple sans artiste dans le nom du fichier) : le morceau a donc été laissé tel quel plutôt que de risquer une mauvaise version. Un nouvel essai plus tard trouvera peut-être une copie mieux nommée.',
+      low_confidence:
+        'Une copie proche est apparue, mais elle ne correspondait pas assez pour être sûre (ce pourrait être un remix ou une version live). Aucun paramètre ne change cela ; un nouvel essai plus tard trouvera peut-être une copie mieux nommée.',
+      quality_filtered:
+        'Des copies correspondantes ont été trouvées, mais aucune n’était un fichier avec perte de 256 kbps ou plus hors des Formats à éviter (Paramètres → Téléchargements et fichiers). Les copies sans perte (FLAC) ne sont pas utilisées ici.',
+      not_better:
+        'Aucune copie trouvée n’était meilleure que la vraie qualité de votre morceau. Changer les paramètres n’aidera pas.',
+      search_failed:
+        'slskd n’a pas lancé la recherche, ou elle a manqué de temps, souvent pendant que slskd se connecte encore à Soulseek. Réessayez ; un Délai total plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) peut aider.',
+      no_tags:
+        'Le morceau n’a ni titre ni artiste à chercher. Ajoutez-les au fichier, puis appuyez sur Réessayer pour ce groupe. Changer les paramètres n’aidera pas.',
+      transfer_failed:
+        'L’autre utilisateur a refusé le téléchargement, ou il n’est pas arrivé complet (les gens se déconnectent, les files sont longues). Réessayez plus tard ; un Délai total ou un Délai en file plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) peut aider.',
+      tag_mismatch:
+        'Les tags de la copie téléchargée nommaient un autre morceau, elle n’a donc pas été utilisée. Réessayer choisira peut-être une autre copie.',
+      length_mismatch:
+        'La copie téléchargée n’avait pas la même durée que votre morceau (souvent une autre version), elle n’a donc pas été utilisée. Réessayer choisira peut-être une autre copie.',
+      unreadable:
+        'La copie téléchargée n’était pas un audio lisible. Réessayer choisira peut-être une autre copie.',
+      copy_is_transcode:
+        'La copie annonçait 320 kbps, mais son son montrait qu’elle venait aussi d’un audio de faible qualité, elle n’a donc pas été utilisée. Réessayer en trouvera peut-être une vraie.',
+      trash_off:
+        'La corbeille musicale était désactivée. Activez-la sur le serveur, puis appuyez sur Réessayer.',
+      trash_refused:
+        'La corbeille musicale ne peut pas prendre ce morceau : il lui faut un titre, un artiste et un album, ou un ID. Corrigez les tags, puis appuyez sur Réessayer.',
+      merge_refused:
+        'Le déplacement des playlists, j’aime et notes vers la nouvelle copie a échoué, votre fichier a donc été gardé. Appuyez sur Réessayer ; si cela se répète, lancez le Docteur.',
+      target_exists:
+        'Un fichier portant le nom de la nouvelle copie existait déjà, votre fichier a donc été gardé. Déplacez ce fichier, puis appuyez sur Réessayer.',
+      write_failed:
+        'La nouvelle copie n’a pas pu être écrite (le disque est peut-être plein, ou le dossier en lecture seule). Vérifiez le dossier de musique, puis appuyez sur Réessayer.',
+      dedupe_missing:
+        'L’un des fichiers avait disparu au moment du remplacement. Appuyez sur Réessayer.',
+      dedupe_invalid:
+        'Le remplacement n’était pas valide. Appuyez sur Réessayer.',
+      dedupe_replacement_pending:
+        'Un autre remplacement de ce morceau n’était pas terminé. Appuyez sur Réessayer une fois qu’il l’est.',
+      failed:
+        'Un problème inattendu est survenu. Appuyez sur Réessayer ; le journal du serveur donne les détails.',
+    },
+    errors: {
+      slskd_off:
+        'Soulseek (slskd) est désactivé ou non configuré. Activez-le dans Paramètres → Sources audio.',
+      trash_off: 'La corbeille musicale est désactivée sur ce serveur.',
+      library_only:
+        'Le mode bibliothèque seule est actif, rien ne peut donc être téléchargé.',
+      not_ready: 'Downtify démarre encore. Réessayez dans un instant.',
+      failed: 'Un problème est survenu.',
+    },
+  },
 }

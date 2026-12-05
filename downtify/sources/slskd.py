@@ -384,6 +384,9 @@ class SlskdClient:
             settings.get('search_poll_seconds') or 15
         )
         self.download_attempts = int(settings.get('download_attempts') or 5)
+        #: Set by :meth:`wait_search_complete`: the last search finished
+        #: with no free files (rather than timing out).
+        self.last_search_empty = False
         self.session = httpx.Client(follow_redirects=True)
         if self.api_key:
             self.session.headers.update({'X-API-Key': self.api_key})
@@ -476,6 +479,11 @@ class SlskdClient:
         deadline: Optional[float] = None,
         cancel_check: Optional[Callable[[], None]] = None,
     ) -> bool:
+        """Whether the search finished with free files. False also on a
+        timeout or error; :attr:`last_search_empty` then tells the two
+        apart (True: slskd finished and nobody had a free copy)."""
+
+        self.last_search_empty = False
         max_attempts = max(1, self.search_retries)
         for attempt in range(max_attempts):
             if cancel_check:
@@ -510,6 +518,7 @@ class SlskdClient:
                     file_count,
                     locked,
                 )
+                self.last_search_empty = True
                 return False
             if attempt + 1 < self.search_retries:
                 time.sleep(max(1, self.search_poll_seconds))
@@ -1715,6 +1724,36 @@ def _disk_complete(path: Path, expected_size: int) -> bool:
     return size > 50_000
 
 
+def _renamed_pattern(basename: str) -> re.Pattern[str]:
+    """The name slskd gives a download when *basename* already exists in
+    its folder: ``<stem>_<digits><ext>``."""
+
+    path = Path(basename)
+    return re.compile(re.escape(path.stem) + r'_\d+' + re.escape(path.suffix))
+
+
+def _newest(
+    paths: list[Path],
+    min_size: int,
+    skip: Optional[Callable[[Path], bool]],
+) -> Optional[Path]:
+    best: Optional[Path] = None
+    best_mtime = 0.0
+    for candidate in paths:
+        try:
+            if not candidate.is_file():
+                continue
+            stat = candidate.stat()
+        except OSError:
+            continue
+        if stat.st_size < min_size or (skip and skip(candidate)):
+            continue
+        if stat.st_mtime >= best_mtime:
+            best = candidate
+            best_mtime = stat.st_mtime
+    return best
+
+
 def _find_on_disk(
     roots: list[Path],
     soulseek_filename: str,
@@ -1722,7 +1761,14 @@ def _find_on_disk(
     username: str = '',
     min_size: int = 1,
     deep_scan: bool = True,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
+    """*skip*: a file it says yes to is never a match (it is not the
+    transfer, e.g. a library file; the caller keeps waiting). With
+    *skip*, slskd's own renamed copy (``<stem>_<digits><ext>``, saved
+    so when a file of that name was already there) is looked for too,
+    newest first: the exact name is then usually the skipped old file."""
+
     basename, parent = _parse_soulseek_path(soulseek_filename)
     if not basename:
         return None
@@ -1739,11 +1785,47 @@ def _find_on_disk(
             continue
         for rel in relative_candidates:
             candidate = root / rel
-            if candidate.is_file() and candidate.stat().st_size >= min_size:
+            if (
+                candidate.is_file()
+                and candidate.stat().st_size >= min_size
+                and not (skip and skip(candidate))
+            ):
                 return candidate
+
+    renamed = _renamed_pattern(basename) if skip is not None else None
+    if renamed is not None:
+        beside: list[Path] = []
+        for root in roots:
+            for rel in relative_candidates:
+                folder = (root / rel).parent
+                try:
+                    beside.extend(
+                        p
+                        for p in folder.iterdir()
+                        if renamed.fullmatch(p.name)
+                    )
+                except OSError:
+                    continue
+        found = _newest(beside, min_size, skip)
+        if found is not None:
+            return found
 
     if not deep_scan:
         return None
+    if renamed is not None:
+        anywhere: list[Path] = []
+        for root in roots:
+            if not root.exists():
+                continue
+            try:
+                anywhere.extend(
+                    p
+                    for p in root.rglob(f'*{Path(basename).suffix}')
+                    if p.name == basename or renamed.fullmatch(p.name)
+                )
+            except OSError:
+                continue
+        return _newest(anywhere, min_size, skip)
     best: Optional[Path] = None
     best_mtime = 0.0
     for root in roots:
@@ -1763,6 +1845,8 @@ def _find_on_disk(
                 continue
             if size < min_size:
                 continue
+            if skip and skip(candidate):
+                continue
             if mtime >= best_mtime:
                 best = candidate
                 best_mtime = mtime
@@ -1778,6 +1862,7 @@ def _find_on_disk_for_song(
     expected_size: int = 0,
     extensions: Optional[frozenset[str]] = None,
     deep_scan: bool = True,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
     min_size = max(1, int(expected_size * 0.95) if expected_size else 1)
     found = _find_on_disk(
@@ -1786,13 +1871,21 @@ def _find_on_disk_for_song(
         username=username,
         min_size=min_size,
         deep_scan=deep_scan,
+        skip=skip,
     )
     if found is not None:
         return found
     if not deep_scan:
         return None
 
-    title = _normalize_token(str(song.get('name') or ''))
+    def words(text: str) -> str:
+        # With *skip* (an upgrade), "Artist_-_Title.mp3" names the title
+        # too: underscores read as spaces.
+        if skip is not None:
+            text = text.replace('_', ' ')
+        return _normalize_token(text)
+
+    title = words(str(song.get('name') or ''))
     if len(title) < 3:
         return None
     # The scan looks for the requested transfer saved under another name,
@@ -1823,7 +1916,7 @@ def _find_on_disk_for_song(
             for candidate in matches:
                 if not candidate.is_file():
                     continue
-                if title not in _normalize_token(candidate.name):
+                if title not in words(candidate.name):
                     continue
                 try:
                     size = candidate.stat().st_size
@@ -1831,6 +1924,8 @@ def _find_on_disk_for_song(
                 except OSError:
                     continue
                 if size < min_size or (max_size and size > max_size):
+                    continue
+                if skip and skip(candidate):
                     continue
                 if mtime >= best_mtime:
                     best = candidate
@@ -1845,6 +1940,7 @@ def _resolve_downloaded_file(
     *,
     username: str,
     expected_size: int = 0,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
     return _find_on_disk_for_song(
         roots,
@@ -1852,6 +1948,7 @@ def _resolve_downloaded_file(
         soulseek_filename,
         username=username,
         expected_size=expected_size,
+        skip=skip,
     )
 
 
@@ -1873,8 +1970,10 @@ def _wait_for_slskd_file(
     progress_cb: Optional[ProgressCallback] = None,
     deadline: Optional[float] = None,
     cancel_check: Optional[Callable[[], None]] = None,
+    skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
-    """Wait for slskd to finish, then return the file path on disk (if found)."""
+    """Wait for slskd to finish, then return the file path on disk (if found).
+    A file *skip* says yes to is never taken for the transfer."""
     poll = _PollSchedule(settings)
     queued_timeout = _int_setting(
         settings,
@@ -1909,6 +2008,7 @@ def _wait_for_slskd_file(
             username=username,
             expected_size=expected_size,
             deep_scan=poll.should_scan(attempt, transfer),
+            skip=skip,
         )
         on_disk_bytes = 0
         if found is not None:
@@ -1975,6 +2075,7 @@ def _wait_for_slskd_file(
         filename,
         username=username,
         expected_size=expected_size,
+        skip=skip,
     )
 
 
