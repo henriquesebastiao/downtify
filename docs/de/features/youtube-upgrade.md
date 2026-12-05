@@ -49,18 +49,18 @@ Antwortet slskd nicht mehr oder verliert es das Soulseek-Netzwerk, hält der Lau
 
 **Als YouTube-Kopie belassen** gruppiert nach Grund die Songs, für die Soulseek keine gute oder sichere Kopie hatte. Sie bleiben genau, wie sie waren. Jeder Grund sagt, was helfen kann, und **Songs zeigen** listet sie auf. Diese Songs werden nie von selbst erneut versucht, weder beim nächsten Lauf noch nachts noch wenn sich Einstellungen ändern: Drücke **Erneut versuchen** bei einer Gruppe oder **Alle erneut versuchen**, wenn du noch einmal suchen willst.
 
-| Grund                                        | Was helfen kann                                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **Niemand hat ihn geteilt**                  | Später erneut versuchen; ein längeres **Gesamtzeitlimit** gibt Suchen mehr Zeit               |
-| **Keine Kopie passte zum Song**              | Die Tags des Songs prüfen; keine Einstellung ändert das                                       |
-| **Nur schwache Treffer**                     | Später erneut versuchen: Vielleicht taucht eine besser benannte Kopie auf                     |
-| **Übereinstimmung nicht nah genug**          | Später erneut versuchen; keine Einstellung ändert das                                         |
-| **Keine Kopie gut genug**                    | Weniger **Zu meidende Formate**                                                               |
-| **Keine Kopie besser als deine**             | Nichts: **Alle erneut versuchen** überspringt das                                             |
-| **Die Suche hat nicht funktioniert**         | Erneut versuchen; ein längeres **Gesamtzeitlimit**                                            |
-| **Kein Titel oder Interpret**                | In der Datei ergänzen; **Alle erneut versuchen** überspringt das                              |
-| **Der Download wurde nicht fertig**          | Später erneut versuchen; ein längeres **Gesamtzeitlimit** oder **Zeitlimit in Warteschlange** |
-| **Auch die Kopie war von geringer Qualität** | Erneut versuchen: Eine andere Kopie ist vielleicht echt                                       |
+| Grund                                        | Was helfen kann                                                                                                                                                                         |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Niemand hat ihn geteilt**                  | Später erneut versuchen; ein längeres **Gesamtzeitlimit** gibt Suchen mehr Zeit                                                                                                         |
+| **Keine Kopie passte zum Song**              | Die Tags des Songs prüfen; keine Einstellung ändert das; andere Versionen (Mix, Edit, Live, Remix…) werden absichtlich übersprungen, damit nie eine falsche Version deinen Song ersetzt |
+| **Nur schwache Treffer**                     | Später erneut versuchen: Vielleicht taucht eine besser benannte Kopie auf                                                                                                               |
+| **Übereinstimmung nicht nah genug**          | Später erneut versuchen; keine Einstellung ändert das                                                                                                                                   |
+| **Keine Kopie gut genug**                    | Weniger **Zu meidende Formate**                                                                                                                                                         |
+| **Keine Kopie besser als deine**             | Nichts: **Alle erneut versuchen** überspringt das                                                                                                                                       |
+| **Die Suche hat nicht funktioniert**         | Erneut versuchen; ein längeres **Gesamtzeitlimit**                                                                                                                                      |
+| **Kein Titel oder Interpret**                | In der Datei ergänzen; **Alle erneut versuchen** überspringt das                                                                                                                        |
+| **Der Download wurde nicht fertig**          | Später erneut versuchen; ein längeres **Gesamtzeitlimit** oder **Zeitlimit in Warteschlange**                                                                                           |
+| **Auch die Kopie war von geringer Qualität** | Erneut versuchen: Eine andere Kopie ist vielleicht echt                                                                                                                                 |
 
 **Gesamtzeitlimit** und **Zeitlimit in Warteschlange** stehen unter **Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen**; **Zu meidende Formate** unter **Einstellungen → Downloads und Dateien**. Bei den übrigen Gründen (falscher Song oder falsche Länge in der Kopie, der Musik-Papierkorb lehnt den Song ab, eine Datei ließ sich nicht schreiben) steht auf der Seite, was zu tun ist.
 

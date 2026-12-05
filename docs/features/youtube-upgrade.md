@@ -49,18 +49,18 @@ If slskd stops answering, or drops off the Soulseek network, the run stops and s
 
 **Left as the YouTube copy** groups, by reason, the songs Soulseek had no good or sure copy for. They stay exactly as they were. Each reason says what may help, and **Show songs** lists them. These songs are never tried again by themselves, not on the next run, not at night and not when settings change: press **Try again** on a group, or **Try again all**, when you want another look.
 
-| Reason                           | What may help                                                        |
-| -------------------------------- | -------------------------------------------------------------------- |
-| **Nobody shared it**             | Try again later; a longer **Total timeout** gives searches more time |
-| **No copy matched the song**     | Check the song's tags; no setting changes this                       |
-| **Only weak matches**            | Try again later: a better-named copy may turn up                     |
-| **Match not close enough**       | Try again later; no setting changes this                             |
-| **No copy good enough**          | Fewer **Formats to avoid**                                           |
-| **No copy better than yours**    | Nothing: **Try again all** skips it                                  |
-| **The search didn't work**       | Try again; a longer **Total timeout**                                |
-| **No title or artist**           | Add them to the file; **Try again all** skips it                     |
-| **The download didn't finish**   | Try again later; a longer **Total timeout** or **Queued timeout**    |
-| **The copy was low quality too** | Try again: another copy may be real                                  |
+| Reason                           | What may help                                                                                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Nobody shared it**             | Try again later; a longer **Total timeout** gives searches more time                                                                                         |
+| **No copy matched the song**     | Check the song's tags; no setting changes this; other versions (mix, edit, live, remix…) are skipped on purpose, so a wrong version never replaces your song |
+| **Only weak matches**            | Try again later: a better-named copy may turn up                                                                                                             |
+| **Match not close enough**       | Try again later; no setting changes this                                                                                                                     |
+| **No copy good enough**          | Fewer **Formats to avoid**                                                                                                                                   |
+| **No copy better than yours**    | Nothing: **Try again all** skips it                                                                                                                          |
+| **The search didn't work**       | Try again; a longer **Total timeout**                                                                                                                        |
+| **No title or artist**           | Add them to the file; **Try again all** skips it                                                                                                             |
+| **The download didn't finish**   | Try again later; a longer **Total timeout** or **Queued timeout**                                                                                            |
+| **The copy was low quality too** | Try again: another copy may be real                                                                                                                          |
 
 **Total timeout** and **Queued timeout** are in **Settings → Audio sources → Fine-tune quality and matching**; **Formats to avoid** is in **Settings → Downloads & files**. The other reasons (a wrong song or length in the copy, the music trash refusing the song, a file that couldn't be written) say on the page what to do.
 

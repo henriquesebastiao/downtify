@@ -49,18 +49,18 @@ Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et
 
 **Laissés en copie YouTube** regroupe par raison les morceaux pour lesquels Soulseek n’avait aucune copie bonne ou sûre. Ils restent exactement comme ils étaient. Chaque raison dit ce qui peut aider, et **Afficher les morceaux** les liste. Ces morceaux ne sont jamais retentés d’eux-mêmes, ni au prochain passage, ni la nuit, ni quand les paramètres changent : appuyez sur **Réessayer** sur un groupe, ou sur **Tout réessayer**, quand vous voulez chercher à nouveau.
 
-| Raison                                     | Ce qui peut aider                                                                      |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **Personne ne le partageait**              | Réessayer plus tard ; un **Délai total** plus long laisse plus de temps aux recherches |
-| **Aucune copie ne correspondait**          | Vérifier les tags du morceau ; aucun paramètre ne change cela                          |
-| **Correspondances faibles seulement**      | Réessayer plus tard : une copie mieux nommée peut apparaître                           |
-| **Correspondance pas assez proche**        | Réessayer plus tard ; aucun paramètre ne change cela                                   |
-| **Aucune copie assez bonne**               | Moins de **Formats à éviter**                                                          |
-| **Aucune copie meilleure que la vôtre**    | Rien : **Tout réessayer** l’ignore                                                     |
-| **La recherche n’a pas marché**            | Réessayer ; un **Délai total** plus long                                               |
-| **Pas de titre ni d’artiste**              | Les ajouter au fichier ; **Tout réessayer** l’ignore                                   |
-| **Le téléchargement n’a pas abouti**       | Réessayer plus tard ; un **Délai total** ou un **Délai en file** plus long             |
-| **La copie était aussi de faible qualité** | Réessayer : une autre copie sera peut-être vraie                                       |
+| Raison                                     | Ce qui peut aider                                                                                                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Personne ne le partageait**              | Réessayer plus tard ; un **Délai total** plus long laisse plus de temps aux recherches                                                                                                            |
+| **Aucune copie ne correspondait**          | Vérifier les tags du morceau ; aucun paramètre ne change cela ; les autres versions (mix, edit, live, remix…) sont écartées exprès, pour qu’une mauvaise version ne remplace jamais votre morceau |
+| **Correspondances faibles seulement**      | Réessayer plus tard : une copie mieux nommée peut apparaître                                                                                                                                      |
+| **Correspondance pas assez proche**        | Réessayer plus tard ; aucun paramètre ne change cela                                                                                                                                              |
+| **Aucune copie assez bonne**               | Moins de **Formats à éviter**                                                                                                                                                                     |
+| **Aucune copie meilleure que la vôtre**    | Rien : **Tout réessayer** l’ignore                                                                                                                                                                |
+| **La recherche n’a pas marché**            | Réessayer ; un **Délai total** plus long                                                                                                                                                          |
+| **Pas de titre ni d’artiste**              | Les ajouter au fichier ; **Tout réessayer** l’ignore                                                                                                                                              |
+| **Le téléchargement n’a pas abouti**       | Réessayer plus tard ; un **Délai total** ou un **Délai en file** plus long                                                                                                                        |
+| **La copie était aussi de faible qualité** | Réessayer : une autre copie sera peut-être vraie                                                                                                                                                  |
 
 **Délai total** et **Délai en file** se trouvent dans **Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance** ; **Formats à éviter** dans **Paramètres → Téléchargements et fichiers**. Pour les autres raisons (mauvais morceau ou mauvaise durée dans la copie, corbeille musicale qui refuse le morceau, fichier impossible à écrire), la page dit quoi faire.
 

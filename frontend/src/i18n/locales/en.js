@@ -3854,7 +3854,7 @@ export default {
       no_results:
         'Nobody on Soulseek shared this song when it was searched. Rare songs often aren’t there, and Try again later can find them. A longer Total timeout (Settings → Audio sources → Fine-tune quality and matching) gives searches more time.',
       no_match:
-        'Copies came back, but none matched the title, artist and length closely enough. Check the song’s tags in the library; no setting changes this.',
+        'Copies came back, but none matched the title, artist and length closely enough. Check the song’s tags in the library; no setting changes this. Copies that are another version (mix, edit, live, remix…) are skipped on purpose, so a wrong version never replaces your song.',
       weak_match:
         'Only loosely named copies were found (for example with no artist in the file name), so the song was left as it is rather than risk a wrong version. Try again later may find a better-named copy.',
       low_confidence:

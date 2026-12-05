@@ -3942,7 +3942,7 @@ export default {
       no_results:
         'A keresés idején senki sem osztotta meg ezt a dalt a Soulseeken. Ritka dalok gyakran nincsenek ott, egy későbbi próbálkozás megtalálhatja őket. A hosszabb Teljes időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) több időt ad a keresésnek.',
       no_match:
-        'Jöttek másolatok, de egyik sem egyezett elég pontosan a címmel, az előadóval és a hosszal. Nézd meg a dal címkéit a könyvtárban; ezen egy beállítás sem változtat.',
+        'Jöttek másolatok, de egyik sem egyezett elég pontosan a címmel, az előadóval és a hosszal. Nézd meg a dal címkéit a könyvtárban; ezen egy beállítás sem változtat. A más változatnak számító másolatokat (mix, edit, live, remix…) szándékosan kihagyja, hogy rossz változat soha ne cserélje le a dalodat.',
       weak_match:
         'Csak pontatlanul elnevezett másolatok kerültek elő (például előadó nélkül a fájlnévben), ezért a dal maradt, ahogy volt, hogy ne kockáztasson rossz változatot. Egy későbbi próba talán jobban elnevezett másolatot talál.',
       low_confidence:

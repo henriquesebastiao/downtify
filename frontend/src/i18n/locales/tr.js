@@ -3914,7 +3914,7 @@ export default {
       no_results:
         'Arandığında Soulseek’te kimse bu şarkıyı paylaşmıyordu. Nadir şarkılar çoğu zaman orada yoktur; daha sonra yeniden denemek onları bulabilir. Daha uzun bir Toplam zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) aramalara daha çok zaman verir.',
       no_match:
-        'Kopyalar geldi, ama hiçbiri başlık, sanatçı ve süreyle yeterince eşleşmedi. Kitaplıkta şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez.',
+        'Kopyalar geldi, ama hiçbiri başlık, sanatçı ve süreyle yeterince eşleşmedi. Kitaplıkta şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez. Başka bir sürüm olan kopyalar (mix, edit, live, remix…) bilerek atlanır; böylece yanlış bir sürüm asla şarkının yerine geçmez.',
       weak_match:
         'Yalnızca belirsiz adlandırılmış kopyalar bulundu (örneğin dosya adında sanatçı yok), bu yüzden yanlış bir sürüm riskine girmemek için şarkı olduğu gibi bırakıldı. Daha sonra yeniden denemek daha iyi adlandırılmış bir kopya bulabilir.',
       low_confidence:

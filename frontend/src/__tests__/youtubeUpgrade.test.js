@@ -198,6 +198,11 @@ describe('Upgrade YouTube downloads', () => {
     expect(en.youtubeUpgrade.counts.failed).toBe(en.youtubeUpgrade.failedTitle)
   })
 
+  it('says other versions are skipped on purpose (no_match)', () => {
+    expect(en.youtubeUpgrade.hints.no_match).toMatch(/another version/)
+    expect(en.youtubeUpgrade.hints.no_match).toMatch(/mix/)
+  })
+
   it('has every Queue page string', () => {
     for (const key of [
       'queueTitle',

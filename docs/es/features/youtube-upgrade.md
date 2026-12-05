@@ -49,18 +49,18 @@ Si slskd deja de responder o se desconecta de la red de Soulseek, la ejecución 
 
 **Se quedan como copia de YouTube** agrupa por motivo las canciones para las que Soulseek no tenía una copia buena o segura. Se quedan exactamente como estaban. Cada motivo dice qué puede ayudar y **Mostrar canciones** las lista. Estas canciones nunca se reintentan solas, ni en la siguiente ejecución, ni por la noche, ni cuando cambian los ajustes: pulsa **Reintentar** en un grupo, o **Reintentar todo**, cuando quieras buscar otra vez.
 
-| Motivo                                   | Qué puede ayudar                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Nadie la compartía**                   | Reintentar más tarde; un **Tiempo de espera total** más largo da más tiempo a las búsquedas  |
-| **Ninguna copia coincidía**              | Revisar las etiquetas de la canción; ningún ajuste cambia esto                               |
-| **Solo coincidencias débiles**           | Reintentar más tarde: puede aparecer una copia mejor nombrada                                |
-| **Coincidencia no suficiente**           | Reintentar más tarde; ningún ajuste cambia esto                                              |
-| **Ninguna copia lo bastante buena**      | Menos **Formatos a evitar**                                                                  |
-| **Ninguna copia mejor que la tuya**      | Nada: **Reintentar todo** lo omite                                                           |
-| **La búsqueda no funcionó**              | Reintentar; un **Tiempo de espera total** más largo                                          |
-| **Sin título ni artista**                | Añadirlos al archivo; **Reintentar todo** lo omite                                           |
-| **La descarga no terminó**               | Reintentar más tarde; un **Tiempo de espera total** o **Tiempo de espera en cola** más largo |
-| **La copia también era de baja calidad** | Reintentar: otra copia puede ser real                                                        |
+| Motivo                                   | Qué puede ayudar                                                                                                                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nadie la compartía**                   | Reintentar más tarde; un **Tiempo de espera total** más largo da más tiempo a las búsquedas                                                                                                        |
+| **Ninguna copia coincidía**              | Revisar las etiquetas de la canción; ningún ajuste cambia esto; las otras versiones (mix, edit, en vivo, remix…) se omiten a propósito, para que una versión equivocada nunca reemplace tu canción |
+| **Solo coincidencias débiles**           | Reintentar más tarde: puede aparecer una copia mejor nombrada                                                                                                                                      |
+| **Coincidencia no suficiente**           | Reintentar más tarde; ningún ajuste cambia esto                                                                                                                                                    |
+| **Ninguna copia lo bastante buena**      | Menos **Formatos a evitar**                                                                                                                                                                        |
+| **Ninguna copia mejor que la tuya**      | Nada: **Reintentar todo** lo omite                                                                                                                                                                 |
+| **La búsqueda no funcionó**              | Reintentar; un **Tiempo de espera total** más largo                                                                                                                                                |
+| **Sin título ni artista**                | Añadirlos al archivo; **Reintentar todo** lo omite                                                                                                                                                 |
+| **La descarga no terminó**               | Reintentar más tarde; un **Tiempo de espera total** o **Tiempo de espera en cola** más largo                                                                                                       |
+| **La copia también era de baja calidad** | Reintentar: otra copia puede ser real                                                                                                                                                              |
 
 **Tiempo de espera total** y **Tiempo de espera en cola** están en **Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia**; **Formatos a evitar**, en **Ajustes → Descargas y archivos**. Para los demás motivos (canción o duración equivocada en la copia, la papelera de música rechaza la canción, un archivo que no se pudo escribir) la página dice qué hacer.
 

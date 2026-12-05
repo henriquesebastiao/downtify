@@ -3984,7 +3984,7 @@ export default {
       no_results:
         'Personne sur Soulseek ne partageait ce morceau lors de la recherche. Les morceaux rares n’y sont souvent pas, et un nouvel essai plus tard peut les trouver. Un Délai total plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) laisse plus de temps aux recherches.',
       no_match:
-        'Des copies sont revenues, mais aucune ne correspondait d’assez près au titre, à l’artiste et à la durée. Vérifiez les tags du morceau dans la bibliothèque ; aucun paramètre ne change cela.',
+        'Des copies sont revenues, mais aucune ne correspondait d’assez près au titre, à l’artiste et à la durée. Vérifiez les tags du morceau dans la bibliothèque ; aucun paramètre ne change cela. Les copies qui sont une autre version (mix, edit, live, remix…) sont écartées exprès, pour qu’une mauvaise version ne remplace jamais votre morceau.',
       weak_match:
         'Seules des copies mal nommées ont été trouvées (par exemple sans artiste dans le nom du fichier) : le morceau a donc été laissé tel quel plutôt que de risquer une mauvaise version. Un nouvel essai plus tard trouvera peut-être une copie mieux nommée.',
       low_confidence:

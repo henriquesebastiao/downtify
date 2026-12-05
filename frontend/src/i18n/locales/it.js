@@ -3955,7 +3955,7 @@ export default {
       no_results:
         'Nessuno su Soulseek condivideva questo brano al momento della ricerca. I brani rari spesso non ci sono, e un nuovo tentativo più tardi può trovarli. Un Timeout totale più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) dà più tempo alle ricerche.',
       no_match:
-        'Sono arrivate copie, ma nessuna corrispondeva abbastanza a titolo, artista e durata. Controlla i tag del brano nella libreria; nessuna impostazione cambia questo.',
+        'Sono arrivate copie, ma nessuna corrispondeva abbastanza a titolo, artista e durata. Controlla i tag del brano nella libreria; nessuna impostazione cambia questo. Le copie che sono un’altra versione (mix, edit, live, remix…) vengono saltate di proposito, così una versione sbagliata non sostituisce mai il tuo brano.',
       weak_match:
         'Sono state trovate solo copie con nomi imprecisi (per esempio senza artista nel nome del file), quindi il brano è stato lasciato com’è invece di rischiare una versione sbagliata. Riprovare più tardi può trovare una copia con un nome migliore.',
       low_confidence:

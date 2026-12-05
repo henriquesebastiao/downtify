@@ -3963,7 +3963,7 @@ export default {
       no_results:
         'Nadie en Soulseek compartía esta canción cuando se buscó. Las canciones raras a menudo no están allí, y otro intento más tarde puede encontrarlas. Un Tiempo de espera total más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) da más tiempo a las búsquedas.',
       no_match:
-        'Llegaron copias, pero ninguna coincidía lo bastante con el título, el artista y la duración. Revisa las etiquetas de la canción en la biblioteca; ningún ajuste cambia esto.',
+        'Llegaron copias, pero ninguna coincidía lo bastante con el título, el artista y la duración. Revisa las etiquetas de la canción en la biblioteca; ningún ajuste cambia esto. Las copias que son otra versión (mix, edit, en vivo, remix…) se omiten a propósito, para que una versión equivocada nunca reemplace tu canción.',
       weak_match:
         'Solo se encontraron copias con nombres imprecisos (por ejemplo, sin artista en el nombre del archivo), así que la canción se dejó como estaba para no arriesgar una versión equivocada. Reintentar más tarde puede encontrar una copia mejor nombrada.',
       low_confidence:

@@ -49,18 +49,18 @@ slskd yanıt vermezse ya da Soulseek ağından düşerse çalışma durur ve bun
 
 **YouTube kopyası olarak kalanlar**, Soulseek’te iyi ya da güvenilir bir kopyası olmayan şarkıları nedene göre gruplar. Bu şarkılar tam olarak oldukları gibi kalır. Her neden neyin yardımcı olabileceğini söyler ve **Şarkıları göster** onları listeler. Bu şarkılar asla kendiliğinden yeniden denenmez; ne bir sonraki çalışmada, ne gece, ne de ayarlar değiştiğinde: yeniden aramak istediğinde bir grupta **Yeniden dene**’ye ya da **Tümünü yeniden dene**’ye bas.
 
-| Neden                             | Ne yardımcı olabilir                                                                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Kimse paylaşmıyordu**           | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** aramalara daha çok zaman verir |
-| **Hiçbir kopya eşleşmedi**        | Şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez                               |
-| **Yalnızca zayıf eşleşmeler**     | Daha sonra yeniden dene: daha iyi adlandırılmış bir kopya çıkabilir                          |
-| **Eşleşme yeterince yakın değil** | Daha sonra yeniden dene; hiçbir ayar bunu değiştirmez                                        |
-| **Yeterince iyi kopya yok**       | Daha az **Kaçınılacak biçim**                                                                |
-| **Seninkinden iyi kopya yok**     | Hiçbir şey: **Tümünü yeniden dene** bunu atlar                                               |
-| **Arama çalışmadı**               | Yeniden dene; daha uzun bir **Toplam zaman aşımı**                                           |
-| **Başlık veya sanatçı yok**       | Dosyaya ekle; **Tümünü yeniden dene** bunu atlar                                             |
-| **İndirme bitmedi**               | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** veya **Kuyruk zaman aşımı**    |
-| **Kopya da düşük kaliteliydi**    | Yeniden dene: başka bir kopya gerçek olabilir                                                |
+| Neden                             | Ne yardımcı olabilir                                                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Kimse paylaşmıyordu**           | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** aramalara daha çok zaman verir                                                                                   |
+| **Hiçbir kopya eşleşmedi**        | Şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez; başka sürümler (mix, edit, live, remix…) bilerek atlanır, böylece yanlış bir sürüm asla şarkının yerine geçmez |
+| **Yalnızca zayıf eşleşmeler**     | Daha sonra yeniden dene: daha iyi adlandırılmış bir kopya çıkabilir                                                                                                            |
+| **Eşleşme yeterince yakın değil** | Daha sonra yeniden dene; hiçbir ayar bunu değiştirmez                                                                                                                          |
+| **Yeterince iyi kopya yok**       | Daha az **Kaçınılacak biçim**                                                                                                                                                  |
+| **Seninkinden iyi kopya yok**     | Hiçbir şey: **Tümünü yeniden dene** bunu atlar                                                                                                                                 |
+| **Arama çalışmadı**               | Yeniden dene; daha uzun bir **Toplam zaman aşımı**                                                                                                                             |
+| **Başlık veya sanatçı yok**       | Dosyaya ekle; **Tümünü yeniden dene** bunu atlar                                                                                                                               |
+| **İndirme bitmedi**               | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** veya **Kuyruk zaman aşımı**                                                                                      |
+| **Kopya da düşük kaliteliydi**    | Yeniden dene: başka bir kopya gerçek olabilir                                                                                                                                  |
 
 **Toplam zaman aşımı** ve **Kuyruk zaman aşımı**, **Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla** altındadır; **Kaçınılacak biçimler** ise **Ayarlar → İndirmeler ve dosyalar** altında. Diğer nedenlerde (kopyada yanlış şarkı ya da süre, müzik çöp kutusunun şarkıyı reddetmesi, yazılamayan bir dosya) ne yapılacağını sayfa söyler.
 

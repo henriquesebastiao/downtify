@@ -4001,7 +4001,7 @@ export default {
       no_results:
         'Niemand auf Soulseek hat diesen Song bei der Suche geteilt. Seltene Songs gibt es dort oft nicht, und ein späterer Versuch kann sie finden. Ein längeres Gesamtzeitlimit (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) gibt Suchen mehr Zeit.',
       no_match:
-        'Es kamen Kopien zurück, aber keine passte nah genug zu Titel, Interpret und Länge. Prüfe die Tags des Songs in der Bibliothek; keine Einstellung ändert das.',
+        'Es kamen Kopien zurück, aber keine passte nah genug zu Titel, Interpret und Länge. Prüfe die Tags des Songs in der Bibliothek; keine Einstellung ändert das. Kopien, die eine andere Version sind (Mix, Edit, Live, Remix…), werden absichtlich übersprungen, damit nie eine falsche Version deinen Song ersetzt.',
       weak_match:
         'Es wurden nur ungenau benannte Kopien gefunden (zum Beispiel ohne Künstler im Dateinamen), daher blieb der Song, wie er ist, statt eine falsche Version zu riskieren. Ein späterer Versuch findet vielleicht eine besser benannte Kopie.',
       low_confidence:

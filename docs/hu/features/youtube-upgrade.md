@@ -49,18 +49,18 @@ Ha az slskd nem válaszol, vagy kiesik a Soulseek-hálózatból, a futás leáll
 
 A **YouTube-másolat maradt** ok szerint csoportosítja azokat a dalokat, amelyekhez a Soulseeken nem volt jó vagy biztos másolat. Pontosan olyanok maradnak, amilyenek voltak. Minden ok megmondja, mi segíthet, a **Dalok mutatása** pedig felsorolja őket. Ezeket a dalokat soha nem próbálja újra magától, sem a következő futáskor, sem éjjel, sem a beállítások változásakor: nyomd meg az **Újra** gombot egy csoportnál vagy a **Mind újra** gombot, ha újra keresnél.
 
-| Ok                                    | Mi segíthet                                                                 |
-| ------------------------------------- | --------------------------------------------------------------------------- |
-| **Senki sem osztotta meg**            | Később újra; a hosszabb **Teljes időkorlát** több időt ad a keresésnek      |
-| **Egy másolat sem egyezett**          | A dal címkéinek ellenőrzése; ezen egy beállítás sem változtat               |
-| **Csak gyenge egyezések**             | Később újra: talán jobban elnevezett másolat kerül elő                      |
-| **Az egyezés nem elég közeli**        | Később újra; ezen egy beállítás sem változtat                               |
-| **Nincs elég jó másolat**             | Kevesebb **Kerülendő formátum**                                             |
-| **Nincs a tiédnél jobb másolat**      | Semmi: a **Mind újra** kihagyja                                             |
-| **A keresés nem működött**            | Újra; hosszabb **Teljes időkorlát**                                         |
-| **Nincs cím vagy előadó**             | Add hozzá a fájlhoz; a **Mind újra** kihagyja                               |
-| **A letöltés nem fejeződött be**      | Később újra; hosszabb **Teljes időkorlát** vagy **Sorban állási időkorlát** |
-| **A másolat is gyenge minőségű volt** | Újra: egy másik másolat lehet valódi                                        |
+| Ok                                    | Mi segíthet                                                                                                                                                                         |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Senki sem osztotta meg**            | Később újra; a hosszabb **Teljes időkorlát** több időt ad a keresésnek                                                                                                              |
+| **Egy másolat sem egyezett**          | A dal címkéinek ellenőrzése; ezen egy beállítás sem változtat; a más változatokat (mix, edit, live, remix…) szándékosan kihagyja, hogy rossz változat soha ne cserélje le a dalodat |
+| **Csak gyenge egyezések**             | Később újra: talán jobban elnevezett másolat kerül elő                                                                                                                              |
+| **Az egyezés nem elég közeli**        | Később újra; ezen egy beállítás sem változtat                                                                                                                                       |
+| **Nincs elég jó másolat**             | Kevesebb **Kerülendő formátum**                                                                                                                                                     |
+| **Nincs a tiédnél jobb másolat**      | Semmi: a **Mind újra** kihagyja                                                                                                                                                     |
+| **A keresés nem működött**            | Újra; hosszabb **Teljes időkorlát**                                                                                                                                                 |
+| **Nincs cím vagy előadó**             | Add hozzá a fájlhoz; a **Mind újra** kihagyja                                                                                                                                       |
+| **A letöltés nem fejeződött be**      | Később újra; hosszabb **Teljes időkorlát** vagy **Sorban állási időkorlát**                                                                                                         |
+| **A másolat is gyenge minőségű volt** | Újra: egy másik másolat lehet valódi                                                                                                                                                |
 
 A **Teljes időkorlát** és a **Sorban állási időkorlát** a **Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása** alatt van, a **Kerülendő formátumok** a **Beállítások → Letöltések és fájlok** alatt. A többi oknál (rossz dal vagy hossz a másolatban, a zenekuka nem fogadja be a dalt, egy fájlt nem sikerült kiírni) az oldal megmondja, mit tegyél.
 
