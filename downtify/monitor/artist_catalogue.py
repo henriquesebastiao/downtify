@@ -118,6 +118,7 @@ class ArtistCatalogue:
             choice TEXT NOT NULL DEFAULT '',
             listed_at TEXT NOT NULL,
             release_date TEXT NOT NULL DEFAULT '',
+            announced_at TEXT NOT NULL DEFAULT '',
             PRIMARY KEY (playlist_id, album_id),
             FOREIGN KEY (playlist_id) REFERENCES monitored_playlists(id)
                 ON DELETE CASCADE
@@ -128,6 +129,11 @@ class ArtistCatalogue:
         if 'release_date' not in columns:
             conn.execute(
                 'ALTER TABLE artist_catalogue ADD COLUMN release_date '
+                "TEXT NOT NULL DEFAULT ''"
+            )
+        if 'announced_at' not in columns:
+            conn.execute(
+                'ALTER TABLE artist_catalogue ADD COLUMN announced_at '
                 "TEXT NOT NULL DEFAULT ''"
             )
         # Each release's tracklist, once a sweep or "Check what I
@@ -282,6 +288,37 @@ class ArtistCatalogue:
                 'WHERE playlist_id = ? AND album_id = ?',
                 (playlist_id, album_id),
             )
+
+    def announced(self, playlist_id: int) -> set[str]:
+        """The releases a "new releases" notification already named."""
+
+        with self._connect() as conn:
+            return {
+                r['album_id']
+                for r in conn.execute(
+                    'SELECT album_id FROM artist_catalogue '
+                    "WHERE playlist_id = ? AND announced_at != ''",
+                    (playlist_id,),
+                )
+            }
+
+    def mark_announced(
+        self, playlist_id: int, album_ids: Iterable[str]
+    ) -> None:
+        """Remember that *album_ids* were announced as new. A release
+        is news once, however long it takes to complete: one with a song
+        that keeps failing, or that a catalogue lists only part of, is
+        gone through on every sweep and never reaches ``seen_albums``."""
+
+        now = _now()
+        with self._connect() as conn:
+            for album_id in album_ids:
+                conn.execute(
+                    'UPDATE artist_catalogue SET announced_at = ? '
+                    'WHERE playlist_id = ? AND album_id = ? '
+                    "AND announced_at = ''",
+                    (now, playlist_id, str(album_id)),
+                )
 
     def choices(self, playlist_id: int) -> dict[str, str]:
         """``{album_id: 'on' | 'off'}`` for releases the user switched."""
