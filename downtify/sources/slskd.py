@@ -1309,7 +1309,9 @@ def _score_slskd_candidate(  # noqa: PLR0914
     if title and _title_in_basename(filename, title):
         score += 2
         reasons.append('title')
-        if artist and base_alnum.find(artist) < base_alnum.find(title):
+        artist_pos = base_alnum.find(artist) if artist else -1
+        title_pos = base_alnum.find(title)
+        if 0 <= artist_pos < title_pos:
             score += 2
             reasons.append('artist_before_title')
     elif (

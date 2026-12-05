@@ -68,7 +68,6 @@ from collections.abc import (
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from http.cookies import SimpleCookie
 from ipaddress import ip_address, ip_network
 from pathlib import Path
 from typing import Any, Optional
@@ -1224,13 +1223,14 @@ def _cookie(scope: MutableMapping[str, Any], name: str) -> str:
     raw = _header(scope, 'cookie')
     if not raw:
         return ''
-    jar = SimpleCookie()
-    try:
-        jar.load(raw)
-    except Exception:
-        return ''
-    morsel = jar.get(name)
-    return morsel.value if morsel else ''
+    for part in raw.split(';'):
+        key, sep, value = part.strip().partition('=')
+        if sep and key.strip() == name:
+            val = value.strip()
+            if len(val) >= 2 and val[0] == '"' and val[-1] == '"':
+                val = val[1:-1]
+            return val
+    return ''
 
 
 def _same_origin(scope: MutableMapping[str, Any], trusted: list[Any]) -> bool:

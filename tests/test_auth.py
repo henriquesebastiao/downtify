@@ -1264,3 +1264,15 @@ def test_auth_routes_are_served(client):
 )
 def test_client_exceptions_win_over_admin_blocks(method, path, scope):
     assert classify(method, path) == scope
+
+
+def test_session_cookie_survives_malformed_sibling_cookie() -> None:
+    scope = {
+        'headers': [
+            (
+                b'cookie',
+                b'analytics[id]=123; downtify_session="valid_session_token"',
+            )
+        ]
+    }
+    assert auth.session_cookie(scope) == 'valid_session_token'

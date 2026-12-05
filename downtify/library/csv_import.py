@@ -96,6 +96,7 @@ def parse_library_csv(text: str) -> list[dict[str, Any]]:
     it exceeds :data:`MAX_CSV_ROWS` rows (a sanity cap, not a real-world
     library size limit).
     """
+    text = text.lstrip('\ufeff')
     dialect = _sniff_dialect(text[:4096])
     reader = csv.DictReader(io.StringIO(text), dialect=dialect)
     fieldnames = reader.fieldnames or []

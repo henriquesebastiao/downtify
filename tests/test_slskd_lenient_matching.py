@@ -444,3 +444,29 @@ def test_a_song_over_1000_seconds_keeps_its_length():
     # An 18-minute song is 1082 seconds, not 1.
     assert sp._song_duration_seconds({'duration': 1082}) == 1082
     assert sp._song_duration_seconds({'duration': 245_000}) == 245
+
+
+def test_folder_only_artist_does_not_get_artist_before_title_bonus() -> None:
+    song = {
+        'name': 'Starlight',
+        'artists': ['Muse'],
+        'album_name': 'Black Holes',
+    }
+    folder_only = sp._score_slskd_candidate(
+        song,
+        r'peer\Music\Muse\01 Starlight.flac',
+        {'length': 240, 'bitRate': 1000},
+        target_duration=240,
+    )
+    assert folder_only is not None
+    assert 'artist_in_path' in folder_only[1]
+    assert 'artist_before_title' not in folder_only[1]
+
+    in_leaf = sp._score_slskd_candidate(
+        song,
+        r'peer\Music\Muse - 01 Starlight.flac',
+        {'length': 240, 'bitRate': 1000},
+        target_duration=240,
+    )
+    assert in_leaf is not None
+    assert 'artist_before_title' in in_leaf[1]
