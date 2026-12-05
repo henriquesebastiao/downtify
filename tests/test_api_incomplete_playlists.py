@@ -16,6 +16,7 @@ from downtify.library.songs import LibrarySongs
 from downtify.library.track_index import TrackIndex
 from downtify.playlists.batches import (
     PlaylistBatchStore,
+    ensure_batch_records,
     split_tracks_by_library,
 )
 from downtify.playlists.catalog import PlaylistCatalog
@@ -44,9 +45,9 @@ def test_build_incomplete_playlist_reports_marks_complete(
 
     store = PlaylistBatchStore(db)
     batch_id = store.start_batch(
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'Test List',
-        'https://open.spotify.com/playlist/playlist12345678901234567890',
+        'https://open.spotify.com/playlist/playlist12345678901234',
         1,
     )
     store.finish_batch(batch_id, 0, 1, status='incomplete')
@@ -97,16 +98,16 @@ def test_build_incomplete_playlist_reports_summary_skips_spotify(
 
     store = PlaylistBatchStore(db)
     batch_id = store.start_batch(
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'Test List',
-        'https://open.spotify.com/playlist/playlist12345678901234567890',
+        'https://open.spotify.com/playlist/playlist12345678901234',
         2,
     )
     store.finish_batch(batch_id, 1, 1, status='incomplete')
 
     cache = PlaylistSpotifyCache(db)
     cache.store(
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'Test List',
         [
             {'song_id': '4uLU6hMCjMI75M1A2tKUQC', 'name': 'Have'},
@@ -156,9 +157,9 @@ def test_report_for_spotify_playlist_includes_missing_tracks(
 
     store = PlaylistBatchStore(db)
     batch_id = store.start_batch(
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'Test List',
-        'https://open.spotify.com/playlist/playlist12345678901234567890',
+        'https://open.spotify.com/playlist/playlist12345678901234',
         2,
     )
     store.finish_batch(batch_id, 1, 1, status='incomplete')
@@ -184,7 +185,7 @@ def test_report_for_spotify_playlist_includes_missing_tracks(
             return_value=('Test List', spotify_tracks),
         ):
             row = batch_jobs.report_for_spotify_playlist(
-                'playlist12345678901234567890',
+                'playlist12345678901234',
                 mode='spotify',
             )
         assert row is not None
@@ -207,9 +208,9 @@ def test_report_for_spotify_playlist_counts_only(
 
     store = PlaylistBatchStore(db)
     batch_id = store.start_batch(
-        'playlist12345678901234567890',
+        'playlist12345678901234',
         'Test List',
-        'https://open.spotify.com/playlist/playlist12345678901234567890',
+        'https://open.spotify.com/playlist/playlist12345678901234',
         2,
     )
     store.finish_batch(batch_id, 1, 1, status='incomplete')
@@ -235,7 +236,7 @@ def test_report_for_spotify_playlist_counts_only(
             return_value=('Test List', spotify_tracks),
         ):
             row = batch_jobs.report_for_spotify_playlist(
-                'playlist12345678901234567890',
+                'playlist12345678901234',
                 mode='spotify',
                 include_missing_tracks=False,
             )
@@ -261,7 +262,7 @@ def test_build_playlist_batch_reports_from_catalog_only(
     catalog.replace_playlist_tracks(
         'My Saved List',
         [],
-        spotify_id='catalogonly123456789012345',
+        spotify_id='catalogonly12345678901',
     )
 
     index = TrackIndex(db)
@@ -284,10 +285,64 @@ def test_build_playlist_batch_reports_from_catalog_only(
             rows = batch_jobs.build_playlist_batch_reports()
             mock_fetch.assert_not_called()
         assert len(rows) == 1
-        assert rows[0]['spotify_playlist_id'] == 'catalogonly123456789012345'
+        assert rows[0]['spotify_playlist_id'] == 'catalogonly12345678901'
         assert rows[0]['playlist_name'] == 'My Saved List'
         assert rows[0]['source'] == 'pending'
         assert rows[0]['status'] == 'pending'
+    finally:
+        app_state.state.playlist_batch_store = None
+        app_state.state.playlist_catalog = None
+        app_state.state.playlist_spotify_cache = None
+        app_state.state.track_index = None
+        app_state.state.downloader = None
+        app_state.state.download_jobs.clear()
+
+
+def test_batch_reports_skip_youtube_ids_in_the_catalog(
+    tmp_path: Path,
+) -> None:
+    """Issue #691: older versions stored a YouTube Music artist watch's
+    channel id as its catalog playlist's ``spotify_id``; it is no
+    Spotify playlist, so it gets no batch (an empty "0 of 1" card) and
+    no ``open.spotify.com/playlist/UC...`` link."""
+
+    db = tmp_path / 'lib.db'
+    download_dir = tmp_path / 'downloads'
+    download_dir.mkdir()
+
+    catalog = PlaylistCatalog(db)
+    catalog.replace_playlist_tracks(
+        'Beyoncé', [], spotify_id='UCvWtix2TtWGe9kffqnwdaMw'
+    )
+    catalog.replace_playlist_tracks(
+        'My Saved List', [], spotify_id='catalogonly12345678901'
+    )
+    store = PlaylistBatchStore(db)
+    downloader = MagicMock()
+    downloader.download_dir = str(download_dir)
+    downloader.organize_by_artist = False
+
+    app_state.state.playlist_batch_store = store
+    app_state.state.playlist_catalog = catalog
+    app_state.state.playlist_spotify_cache = PlaylistSpotifyCache(db)
+    app_state.state.track_index = TrackIndex(db)
+    app_state.state.downloader = downloader
+    app_state.state.monitor_db = None
+    app_state.state.download_jobs = {}
+
+    try:
+        assert set(batch_jobs.known_spotify_playlist_sources()) == {
+            'catalogonly12345678901'
+        }
+        ensure_batch_records(
+            store, batch_jobs.collect_playlist_batch_sync_rows()
+        )
+        assert [
+            b['spotify_playlist_id'] for b in store.list_latest_batches()
+        ] == ['catalogonly12345678901']
+        with patch('downtify.metadata.spotify.playlist_info_and_tracks'):
+            rows = batch_jobs.build_playlist_batch_reports()
+        assert [row['playlist_name'] for row in rows] == ['My Saved List']
     finally:
         app_state.state.playlist_batch_store = None
         app_state.state.playlist_catalog = None
@@ -306,9 +361,9 @@ def test_build_playlist_batch_reports_includes_complete(
 
     store = PlaylistBatchStore(db)
     batch_id = store.start_batch(
-        'doneplaylist12345678901234',
+        'doneplaylist1234567890',
         'Done List',
-        'https://open.spotify.com/playlist/doneplaylist12345678901234',
+        'https://open.spotify.com/playlist/doneplaylist1234567890',
         1,
     )
     store.finish_batch(batch_id, 1, 0, status='complete')
@@ -321,7 +376,7 @@ def test_build_playlist_batch_reports_includes_complete(
     )
     cache = PlaylistSpotifyCache(db)
     cache.store(
-        'doneplaylist12345678901234',
+        'doneplaylist1234567890',
         'Done List',
         [{'song_id': '4uLU6hMCjMI75M1A2tKUQC', 'name': 'Song'}],
     )
@@ -362,7 +417,7 @@ def test_playlist_batch_summary_complete_from_catalog_counts(
     db = tmp_path / 'lib.db'
     download_dir = tmp_path / 'downloads'
     download_dir.mkdir()
-    sid = 'stalebatch1234567890123456'
+    sid = 'stalebatch123456789012'
 
     store = PlaylistBatchStore(db)
     batch_id = store.start_batch(
@@ -434,7 +489,7 @@ def test_split_tracks_by_library_uses_playlist_catalog(
     db = tmp_path / 'lib.db'
     download_dir = tmp_path / 'downloads'
     download_dir.mkdir()
-    sid = 'catalogsplit12345678901234'
+    sid = 'catalogsplit1234567890'
     tid = '4uLU6hMCjMI75M1A2tKUQC'
     path = download_dir / 'Artist - Song.mp3'
     path.write_bytes(b'audio')
@@ -480,7 +535,7 @@ def test_delete_playlist_batch_endpoint(tmp_path: Path) -> None:
     db = tmp_path / 'lib.db'
     download_dir = tmp_path / 'downloads'
     download_dir.mkdir()
-    sid = 'deletebatch12345678901234'
+    sid = 'deletebatch12345678901'
     pl_name = 'Gone List'
     path = download_dir / 'Artist - Song.mp3'
     path.write_bytes(b'audio')

@@ -7,7 +7,7 @@ import pytest
 from downtify.playlists.batches import PlaylistBatchStore, ensure_batch_records
 from tests.db.helpers import query
 
-SID = 'playlist12345678901234567890'
+SID = 'playlist12345678901234'
 URL = f'https://open.spotify.com/playlist/{SID}'
 
 
@@ -75,7 +75,7 @@ def test_list_open_and_latest_per_playlist(backend_db):
     old = store.start_batch(SID, 'A', URL, 2, user_id=1)
     store.finish_batch(old, 2, 0, status='complete')
     new = store.start_batch(SID, 'A', URL, 2, user_id=1)
-    other = store.start_batch('other', 'B', URL, 1, user_id=2)
+    other = store.start_batch('otherplaylist123456789', 'B', URL, 1, user_id=2)
     store.finish_batch(other, 0, 1, status='incomplete')
 
     open_ids = sorted(b['id'] for b in store.list_open_batches())
@@ -95,7 +95,7 @@ def test_list_open_and_latest_per_playlist(backend_db):
 def test_reassign_legacy_only_touches_user_zero(backend_db):
     store = PlaylistBatchStore(backend_db)
     legacy = store.start_batch(SID, 'L', URL, 1)
-    owned = store.start_batch('other', 'O', URL, 1, user_id=5)
+    owned = store.start_batch('otherplaylist123456789', 'O', URL, 1, user_id=5)
 
     assert store.reassign_legacy(0) == 0
     assert store.reassign_legacy(9) == 1
@@ -108,7 +108,7 @@ def test_delete_for_spotify_playlist(backend_db):
     store = PlaylistBatchStore(backend_db)
     store.start_batch(SID, 'A', URL, 1, user_id=1)
     store.start_batch(SID, 'A', URL, 1, user_id=2)
-    keep = store.start_batch('other', 'B', URL, 1, user_id=1)
+    keep = store.start_batch('otherplaylist123456789', 'B', URL, 1, user_id=1)
 
     assert store.delete_for_spotify_playlist('  ') == 0
     assert store.delete_for_spotify_playlist(SID, user_id=1) == 1
@@ -122,10 +122,10 @@ def test_ensure_batch_records_creates_missing_rows(backend_db):
     existing = store.start_batch(SID, 'Mine', URL, 4)
     playlists = [
         {'spotify_id': SID, 'name': 'Skip me', 'track_count': 9},
-        {'spotify_id': 'new1', 'name': '', 'track_count': 0},
+        {'spotify_id': 'newplaylistone12345678', 'name': '', 'track_count': 0},
         {'spotify_id': '', 'name': 'no id'},
         {
-            'spotify_id': 'new2',
+            'spotify_id': 'newplaylisttwo12345678',
             'name': 'Two',
             'url': 'https://x/2',
             'expected': 3,
@@ -137,9 +137,14 @@ def test_ensure_batch_records_creates_missing_rows(backend_db):
 
     latest = {b['spotify_playlist_id']: b for b in store.list_latest_batches()}
     assert latest[SID]['id'] == existing
-    assert latest['new1']['playlist_name'] == 'new1'
-    assert latest['new1']['expected_count'] == 1
-    assert latest['new1']['status'] == 'incomplete'
-    assert latest['new1']['playlist_url'].endswith('/new1')
-    assert latest['new2']['expected_count'] == 3
-    assert latest['new2']['playlist_url'] == 'https://x/2'
+    assert (
+        latest['newplaylistone12345678']['playlist_name']
+        == 'newplaylistone12345678'
+    )
+    assert latest['newplaylistone12345678']['expected_count'] == 1
+    assert latest['newplaylistone12345678']['status'] == 'incomplete'
+    assert latest['newplaylistone12345678']['playlist_url'].endswith(
+        '/newplaylistone12345678'
+    )
+    assert latest['newplaylisttwo12345678']['expected_count'] == 3
+    assert latest['newplaylisttwo12345678']['playlist_url'] == 'https://x/2'

@@ -4,6 +4,7 @@
 
 import { coverURL, fileURL, playlistCoverURL } from './paths'
 import { fileFormat } from './format'
+import { playlistNameKey, sanitizePlaylistName } from './playlistName'
 
 const collator = new Intl.Collator(undefined, {
   sensitivity: 'base',
@@ -377,17 +378,43 @@ export function trackRowKey(track) {
  * Downloaded playlists (`GET /playlists`, one per M3U) joined with the
  * library tracks they reference and, when known, their Spotify
  * download tracking (`GET /api/playlists/batches`).
+ *
+ * A batch keeps the playlist's Spotify name while its M3U is named
+ * after the sanitized one, so the two are matched by `playlistNameKey`
+ * (an exact sanitized name first). A playlist's length is only known
+ * once every library track is loaded (`tracksComplete`), its own songs
+ * were (`loadedPlaylists`, names) or all of its files resolved; it is 0
+ * (not shown) before.
  */
-export function buildPlaylists(playlists, tracksByFile, batches = []) {
-  const batchByName = new Map(
-    batches.map((batch) => [String(batch.playlist_name || ''), batch])
+export function buildPlaylists(
+  playlists,
+  tracksByFile,
+  batches = [],
+  { tracksComplete = false, loadedPlaylists = new Set() } = {}
+) {
+  const batchByName = new Map()
+  const batchByKey = new Map()
+  for (const batch of batches) {
+    const name = sanitizePlaylistName(batch.playlist_name)
+    batchByName.set(name, batch)
+    batchByKey.set(name.toLowerCase(), batch)
+  }
+  const batchFor = (name) =>
+    batchByName.get(sanitizePlaylistName(name)) ||
+    batchByKey.get(playlistNameKey(name)) ||
+    null
+  const keys = new Set(
+    playlists.map((playlist) => playlistNameKey(playlist.name))
   )
-  const names = new Set(playlists.map((playlist) => playlist.name))
   const fromM3u = playlists.map((playlist) => {
     const files = playlist.files || []
     const tracks = withRepeats(
       files.map((file) => tracksByFile.get(file)).filter(Boolean)
     )
+    const lengthKnown =
+      tracksComplete ||
+      loadedPlaylists.has(playlist.name) ||
+      tracks.length === files.length
     // Mosaic from the M3U paths so the sidebar does not wait for
     // GET /tracks rows. `/cover?file=` reads tags on its own.
     const covers = [...new Set(files.map((file) => coverURL(file)))].slice(0, 4)
@@ -410,11 +437,15 @@ export function buildPlaylists(playlists, tracksByFile, batches = []) {
           ? ''
           : playlistCoverURL(playlist.cover),
       covers,
-      duration: tracks.reduce((sum, track) => sum + track.duration, 0),
+      // A sum over the tracks loaded so far would show a 6-hour
+      // playlist as "4 min" until the rest arrive.
+      duration: lengthKnown
+        ? tracks.reduce((sum, track) => sum + track.duration, 0)
+        : 0,
       // M3U mtime from GET /playlists — not the resolved tracks, or the
       // sidebar would reshuffle every time a playlist's songs load.
       added: Number(playlist.added) || 0,
-      batch: batchByName.get(playlist.name) || null,
+      batch: batchFor(playlist.name),
       // Sharing (see downtify/playlists/shares.py). Without these fields a
       // playlist is the user's own and private.
       mine: playlist.mine !== false,
@@ -441,7 +472,7 @@ export function buildPlaylists(playlists, tracksByFile, batches = []) {
   // A tracked Spotify playlist whose M3U isn't written (M3U export off,
   // or nothing downloaded yet) still belongs in the list.
   const tracked = batches
-    .filter((batch) => !names.has(String(batch.playlist_name || '')))
+    .filter((batch) => !keys.has(playlistNameKey(batch.playlist_name)))
     .map((batch) => ({
       key: String(batch.playlist_name || '').toLowerCase(),
       name: String(batch.playlist_name || ''),

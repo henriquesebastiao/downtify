@@ -914,6 +914,23 @@ watch(
   }
 )
 
+// A link may carry the playlist's Spotify name ("Adele: Albums", the
+// queue's batches) while the library lists it under its M3U's
+// ("Adele Albums"): move to that one, which every request here uses.
+watch(
+  () => playlist.value?.name,
+  (name) => {
+    if (
+      name &&
+      route.name === 'Playlist' &&
+      name !== String(route.query.name || '')
+    ) {
+      router.replace({ query: { ...route.query, name } })
+    }
+  },
+  { immediate: true }
+)
+
 watch(
   () => String(route.query.name || ''),
   async (name) => {

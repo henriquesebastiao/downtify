@@ -13,6 +13,7 @@ from downtify.core.db.core import Connection, Database, as_database
 from downtify.library.cache_keys import file_content_key
 from downtify.library.paths import locate_library_file
 from downtify.library.track_index import (
+    is_spotify_id,
     normalize_spotify_track_id,
     read_monitor_rows,
 )
@@ -237,6 +238,11 @@ class PlaylistCatalog:  # noqa: PLR0904
         in the playlist (``track_order``, set by the watch's last sweep).
         A track the catalog lacks goes after the playlist's last one, in
         download order. Returns how many tracks were added or changed.
+
+        Only a Spotify watch's id becomes the playlist's ``spotify_id``:
+        a YouTube Music or Deezer watch has none here, as the watch
+        sweeps record it. One an older version stored stays (it is what
+        the playlist's favorite is keyed by); the batch reports skip it.
         """
 
         rows = read_monitor_rows(
@@ -277,7 +283,8 @@ class PlaylistCatalog:  # noqa: PLR0904
         # A few commits instead of three per row (downtify/core/db/batching.py).
         for row in in_short_transactions(self.db, rows):
             pl_name = str(row[0] or '').strip()
-            spotify_id = str(row[1] or '').strip() or None
+            source_id = str(row[1] or '').strip()
+            spotify_id = source_id if is_spotify_id(source_id) else None
             tid = _catalog_track_id({'song_id': str(row[2] or '').strip()})
             filename = _norm_path(str(row[3] or ''))
             if not pl_name or not tid or not filename:

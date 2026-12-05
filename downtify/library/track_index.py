@@ -24,6 +24,17 @@ _SPOTIFY_TRACK_URL = re.compile(
 )
 
 
+def is_spotify_id(value: object) -> bool:
+    """Whether *value* is a Spotify id (22 letters and digits).
+
+    Tells a Spotify playlist apart from what other watches keep in the
+    same ``spotify_id`` columns: a YouTube channel (``UC`` + 22) or
+    playlist id, a Deezer number, a MusicBrainz UUID.
+    """
+
+    return bool(_SPOTIFY_TRACK_ID.fullmatch(str(value or '').strip()))
+
+
 def normalize_spotify_track_id(song: dict[str, Any]) -> Optional[str]:
     """Return a 22-char Spotify track id when ``song`` has one, else ``None``."""
 

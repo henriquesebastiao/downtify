@@ -198,3 +198,24 @@ def test_index_still_takes_the_history_file(backend_db, download_dir):
     assert index.backfill_from_monitor_db(backend_db) == 2
     assert index.lookup(TIDS[0]) == 'Artist - Song 0.mp3'
     assert index.lookup(TIDS[1]) == 'Artist - Song 1.mp3'
+
+
+def test_youtube_watch_id_is_not_a_spotify_playlist(backend_db, download_dir):
+    """Issue #691: the history of a YouTube Music artist watch gives its
+    catalog playlist no ``spotify_id`` (it was copied there, and the
+    channel id then passed for a Spotify playlist)."""
+
+    monitor = PlaylistMonitorDB(backend_db)
+    watch = monitor.add_playlist(
+        'UCvWtix2TtWGe9kffqnwdaMw', 'Road Mix', 'http://x'
+    )
+    monitor.mark_track_downloaded(watch.id, TIDS[0], _song(download_dir, 0))
+    catalog = PlaylistCatalog(backend_db)
+
+    assert (
+        catalog.backfill_from_monitor_db(backend_db, download_dir=download_dir)
+        == 1
+    )
+    assert _order(catalog) == [TIDS[0]]
+    assert catalog.spotify_id_for_playlist('Road Mix') is None
+    assert catalog.list_playlists_with_spotify_id() == []

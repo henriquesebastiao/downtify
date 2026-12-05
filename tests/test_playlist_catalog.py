@@ -16,7 +16,7 @@ def test_replace_and_list_tracks(tmp_path: Path) -> None:
     catalog.replace_playlist_tracks(
         'My List',
         [(song, 'Artist - Song.mp3', track)],
-        spotify_id='playlist12345678901234567890',
+        spotify_id='playlist12345678901234',
     )
     rows = catalog.list_tracks('My List')
     assert len(rows) == 1

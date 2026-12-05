@@ -38,6 +38,7 @@ from downtify.library.reconcile import (
 )
 from downtify.library.songs import LibrarySongs
 from downtify.library.track_index import (
+    is_spotify_id,
     normalize_spotify_track_id,
     resolve_existing_download,
 )
@@ -702,7 +703,8 @@ def known_spotify_playlist_sources(
                 )
         for row in state.playlist_catalog.list_playlists_with_spotify_id():
             sid = str(row['spotify_id'] or '').strip()
-            if not sid:
+            # An older version stored YouTube Music watches' ids here too.
+            if not is_spotify_id(sid):
                 continue
             if (
                 user_id is not None
@@ -754,7 +756,7 @@ def known_spotify_playlist_sources(
                     batch = batch_by_name.get(name)
                     if batch:
                         sid = str(batch['spotify_playlist_id']).strip()
-            if not sid or sid in sources:
+            if not is_spotify_id(sid) or sid in sources:
                 continue
             track_count = len(state.playlist_catalog.list_tracks(name))
             sources[sid] = {
