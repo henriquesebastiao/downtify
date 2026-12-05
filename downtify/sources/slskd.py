@@ -1724,6 +1724,36 @@ def _disk_complete(path: Path, expected_size: int) -> bool:
     return size > 50_000
 
 
+def _renamed_pattern(basename: str) -> re.Pattern[str]:
+    """The name slskd gives a download when *basename* already exists in
+    its folder: ``<stem>_<digits><ext>``."""
+
+    path = Path(basename)
+    return re.compile(re.escape(path.stem) + r'_\d+' + re.escape(path.suffix))
+
+
+def _newest(
+    paths: list[Path],
+    min_size: int,
+    skip: Optional[Callable[[Path], bool]],
+) -> Optional[Path]:
+    best: Optional[Path] = None
+    best_mtime = 0.0
+    for candidate in paths:
+        try:
+            if not candidate.is_file():
+                continue
+            stat = candidate.stat()
+        except OSError:
+            continue
+        if stat.st_size < min_size or (skip and skip(candidate)):
+            continue
+        if stat.st_mtime >= best_mtime:
+            best = candidate
+            best_mtime = stat.st_mtime
+    return best
+
+
 def _find_on_disk(
     roots: list[Path],
     soulseek_filename: str,
@@ -1734,7 +1764,10 @@ def _find_on_disk(
     skip: Optional[Callable[[Path], bool]] = None,
 ) -> Optional[Path]:
     """*skip*: a file it says yes to is never a match (it is not the
-    transfer, e.g. a library file; the caller keeps waiting)."""
+    transfer, e.g. a library file; the caller keeps waiting). With
+    *skip*, slskd's own renamed copy (``<stem>_<digits><ext>``, saved
+    so when a file of that name was already there) is looked for too,
+    newest first: the exact name is then usually the skipped old file."""
 
     basename, parent = _parse_soulseek_path(soulseek_filename)
     if not basename:
@@ -1759,8 +1792,40 @@ def _find_on_disk(
             ):
                 return candidate
 
+    renamed = _renamed_pattern(basename) if skip is not None else None
+    if renamed is not None:
+        beside: list[Path] = []
+        for root in roots:
+            for rel in relative_candidates:
+                folder = (root / rel).parent
+                try:
+                    beside.extend(
+                        p
+                        for p in folder.iterdir()
+                        if renamed.fullmatch(p.name)
+                    )
+                except OSError:
+                    continue
+        found = _newest(beside, min_size, skip)
+        if found is not None:
+            return found
+
     if not deep_scan:
         return None
+    if renamed is not None:
+        anywhere: list[Path] = []
+        for root in roots:
+            if not root.exists():
+                continue
+            try:
+                anywhere.extend(
+                    p
+                    for p in root.rglob(f'*{Path(basename).suffix}')
+                    if p.name == basename or renamed.fullmatch(p.name)
+                )
+            except OSError:
+                continue
+        return _newest(anywhere, min_size, skip)
     best: Optional[Path] = None
     best_mtime = 0.0
     for root in roots:
@@ -1813,7 +1878,14 @@ def _find_on_disk_for_song(
     if not deep_scan:
         return None
 
-    title = _normalize_token(str(song.get('name') or ''))
+    def words(text: str) -> str:
+        # With *skip* (an upgrade), "Artist_-_Title.mp3" names the title
+        # too: underscores read as spaces.
+        if skip is not None:
+            text = text.replace('_', ' ')
+        return _normalize_token(text)
+
+    title = words(str(song.get('name') or ''))
     if len(title) < 3:
         return None
     # The scan looks for the requested transfer saved under another name,
@@ -1844,7 +1916,7 @@ def _find_on_disk_for_song(
             for candidate in matches:
                 if not candidate.is_file():
                     continue
-                if title not in _normalize_token(candidate.name):
+                if title not in words(candidate.name):
                     continue
                 try:
                     size = candidate.stat().st_size
