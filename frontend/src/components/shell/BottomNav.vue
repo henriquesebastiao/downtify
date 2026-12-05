@@ -5,7 +5,7 @@
   >
     <div class="flex h-[4.75rem] items-stretch px-1 pt-1.5">
       <RouterLink
-        v-for="item in items"
+        v-for="item in visibleItems"
         :key="item.name"
         :to="{ name: item.name }"
         class="relative flex flex-1 flex-col items-center gap-1 pt-1.5"
@@ -30,6 +30,11 @@
           "
           :title="queuePaused ? t('queue.pausedTitle') : undefined"
           >{{ pending }}</span
+        >
+        <span
+          v-if="item.name === 'Maintenance' && maintenanceBadge"
+          class="tabular absolute top-0 left-[calc(50%+4px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent"
+          >{{ maintenanceBadge }}</span
         >
       </RouterLink>
       <button
@@ -150,6 +155,7 @@ import { useRoute } from 'vue-router'
 import AppIcon from '../ui/AppIcon.vue'
 import { useI18n } from '/src/i18n'
 import { useAuth } from '/src/model/auth'
+import { useMaintenance } from '/src/model/maintenance'
 import { useQueuePause } from '/src/model/queuePause'
 import { useTheme } from '/src/model/theme'
 import { useUpdateCheck } from '/src/model/updateCheck'
@@ -161,6 +167,7 @@ const route = useRoute()
 const theme = useTheme()
 const auth = useAuth()
 const pending = usePendingCount()
+const maintenanceBadge = useMaintenance().badge
 const queuePaused = useQueuePause().paused
 const sheet = ref(false)
 const sheetDuration = useMotionDuration(420, 300)
@@ -182,6 +189,7 @@ const items = [
     match: ['Album', 'Artist', 'Playlist'],
   },
   { name: 'Queue', icon: 'download', label: 'nav.queue' },
+  { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
 ]
 const moreLinks = [
   {
@@ -207,6 +215,11 @@ const moreLinks = [
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
   { name: 'Settings', icon: 'settings', label: 'nav.settings' },
 ]
+
+// Maintenance is the admins' page.
+const visibleItems = computed(() =>
+  items.filter((item) => !item.admin || auth.isAdmin.value)
+)
 
 function isActive(item) {
   return route.name === item.name || (item.match || []).includes(route.name)
