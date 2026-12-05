@@ -3972,4 +3972,165 @@ export default {
       failed: 'Qualcosa è andato storto.',
     },
   },
+  youtubeUpgrade: {
+    title: 'Migliora i download da YouTube',
+    subtitle:
+      'Sostituisci i brani arrivati da YouTube con copie di qualità reale da Soulseek.',
+    backToUpgrade: 'Miglioramento della libreria',
+    adminOnly: 'Solo gli amministratori possono vederlo',
+    trueQualityTitle: 'Cosa dà davvero YouTube',
+    trueQuality:
+      'YouTube e YouTube Music danno audio a circa 128–160 kbps. Downtify lo salva nel formato scelto, per esempio MP3 320, ma l’etichetta non può ridare ciò che la fonte non aveva. Le vere copie a 320 kbps arrivano da Soulseek.',
+    howItWorks:
+      'Downtify trova i brani arrivati da YouTube e controlla il suono dei brani più vecchi senza fonte nota. Per ognuno cerca su Soulseek (slskd). Quando una copia supera ogni controllo, sostituisce il brano da solo e il vecchio file va nel cestino della musica, da cui puoi ripristinarlo. Se su Soulseek non c’è una copia sicura, il brano resta la copia di YouTube. Procede un brano alla volta, aspetta che finiscano i tuoi download e fa una pausa tra un brano e l’altro per non sovraccaricare slskd.',
+    slskdOff:
+      'Soulseek (slskd) non è configurato, quindi non si può migliorare nulla. Attivalo in Impostazioni → Fonti audio.',
+    trashOff:
+      'Su questo server il cestino è disattivato. Il miglioramento ne ha bisogno, così ogni sostituzione si può annullare.',
+    analysisOff:
+      'Questo server non può controllare il suono dei file (manca ffmpeg), quindi vengono migliorati solo i brani che Downtify sa essere arrivati da YouTube.',
+    start: 'Avvia',
+    stop: 'Ferma',
+    stopping:
+      'Arresto in corso. Un brano ancora in download aspetta la prossima esecuzione.',
+    nightly: 'Continua ogni notte',
+    nightlyHint:
+      'Ogni notte alle 3:00 lavora su un massimo di 200 dei brani rimasti.',
+    running: 'In corso…',
+    idle: 'Fermo',
+    current: 'Ora: {file}',
+    waitingForDownloads: 'In attesa che finiscano i tuoi download',
+    queuePaused: 'In attesa: la tua coda dei download è in pausa',
+    openQueue: 'Apri la coda',
+    analysing: 'Controllo dei brani senza fonte nota: {done} di {total}',
+    confirmTitle: 'Avviare il miglioramento?',
+    confirmBody:
+      'I brani vengono sostituiti senza chiedere quando una copia supera ogni controllo. Ogni vecchio file va nel cestino della musica, quindi puoi ripristinarlo.',
+    counts: {
+      found: 'Trovati',
+      waiting: 'In attesa',
+      upgraded: 'Migliorati',
+      failed: 'Lasciati come copia YouTube',
+      fine: 'Già buoni',
+      missing: 'Non più in libreria',
+    },
+    empty: 'Ancora niente trovato',
+    emptyHint:
+      'Premi Avvia: Downtify prima scorre la libreria, poi inizia a migliorare.',
+    stopped: {
+      unreachable:
+        'Fermato: Downtify non è riuscito a raggiungere slskd. Controlla che sia in funzione, poi premi Avvia.',
+      offline:
+        'Fermato: slskd non è connesso alla rete Soulseek. Si riconnette da solo; premi di nuovo Avvia più tardi.',
+      not_configured:
+        'Fermato: slskd non è configurato. Compilalo in Impostazioni → Fonti audio, poi premi Avvia.',
+    },
+    failedTitle: 'Lasciati come copia YouTube',
+    failedHint:
+      'Su Soulseek non c’era una copia abbastanza buona o sicura per questi brani, quindi restano copie di YouTube. Non vengono riprovati da soli: premi Riprova quando vuoi cercare di nuovo. Raggruppati per motivo, con ciò che può aiutare.',
+    tryAgain: 'Riprova',
+    tryAgainAll: 'Riprova tutto',
+    noRetry:
+      'Riprova tutto salta questo motivo: un altro tentativo da solo non aiuterà.',
+    retried: {
+      one: '{count} brano verrà riprovato alla prossima esecuzione.',
+      other: '{count} brani verranno riprovati alla prossima esecuzione.',
+    },
+    songs: {
+      one: '{count} brano',
+      other: '{count} brani',
+    },
+    showSongs: 'Mostra i brani',
+    hideSongs: 'Nascondi i brani',
+    upgradedTitle: 'Migliorati di recente',
+    upgradedHint:
+      'I vecchi file sono nel cestino della musica. Ripristinane uno lì per annullarne il miglioramento.',
+    nowFile: 'ora {file}',
+    openTrash: 'Apri il cestino',
+    panelTitle: 'Migliora i download da YouTube',
+    panelHint:
+      'I brani di YouTube sono in realtà a circa 128–160 kbps, anche se salvati come MP3 320. Sostituiscili automaticamente con copie vere da Soulseek.',
+    open: 'Apri',
+    queueTitle: 'Miglioramento dei download da YouTube',
+    queueLeft: 'Ne restano {left} su {total}',
+    queueNightly: 'Il miglioramento YouTube parte ogni notte alle 3:00',
+    reasons: {
+      no_results: 'Nessuno lo condivideva',
+      no_match: 'Nessuna copia corrispondeva',
+      weak_match: 'Solo corrispondenze deboli',
+      low_confidence: 'Corrispondenza non abbastanza vicina',
+      quality_filtered: 'Nessuna copia abbastanza buona',
+      not_better: 'Nessuna copia migliore della tua',
+      search_failed: 'La ricerca non ha funzionato',
+      no_tags: 'Nessun titolo o artista',
+      transfer_failed: 'Il download non è finito',
+      tag_mismatch: 'Brano sbagliato nella copia',
+      length_mismatch: 'Durata diversa',
+      unreadable: 'Audio non leggibile',
+      copy_is_transcode: 'Anche la copia era di bassa qualità',
+      trash_off: 'Cestino della musica disattivato',
+      trash_refused: 'Il cestino della musica l’ha rifiutato',
+      merge_refused: 'Playlist e Mi piace non spostati',
+      target_exists: 'Il nuovo nome era già usato',
+      write_failed: 'Impossibile scrivere la copia',
+      dedupe_missing: 'Un file mancava',
+      dedupe_invalid: 'La sostituzione non era valida',
+      dedupe_replacement_pending: 'Era in corso un’altra sostituzione',
+      failed: 'Qualcosa è andato storto',
+    },
+    hints: {
+      no_results:
+        'Nessuno su Soulseek condivideva questo brano al momento della ricerca. I brani rari spesso non ci sono, e un nuovo tentativo più tardi può trovarli. Un Timeout totale più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) dà più tempo alle ricerche.',
+      no_match:
+        'Sono arrivate copie, ma nessuna corrispondeva abbastanza a titolo, artista e durata. Controlla i tag del brano nella libreria; nessuna impostazione cambia questo. Le copie che sono un’altra versione (mix, edit, live, remix…) vengono saltate di proposito, così una versione sbagliata non sostituisce mai il tuo brano.',
+      weak_match:
+        'Sono state trovate solo copie con nomi imprecisi (per esempio senza artista nel nome del file), quindi il brano è stato lasciato com’è invece di rischiare una versione sbagliata. Riprovare più tardi può trovare una copia con un nome migliore.',
+      low_confidence:
+        'È comparsa una copia simile, ma non corrispondeva abbastanza per essere sicura (potrebbe essere un remix o una versione live). Nessuna impostazione cambia questo; un nuovo tentativo più tardi può trovare una copia con un nome migliore.',
+      quality_filtered:
+        'Sono state trovate copie corrispondenti, ma nessuna era un file con perdita a 256 kbps o più fuori da Formati da evitare (Impostazioni → Download e file). Le copie senza perdita (FLAC) qui non si usano.',
+      not_better:
+        'Nessuna copia trovata era migliore della qualità reale del tuo brano. Cambiare le impostazioni non aiuta.',
+      search_failed:
+        'slskd non ha eseguito la ricerca, o il tempo è scaduto, spesso mentre slskd si sta ancora collegando a Soulseek. Riprova; un Timeout totale più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) può aiutare.',
+      no_tags:
+        'Il brano non ha titolo o artista da cercare. Aggiungili al file, poi premi Riprova su questo gruppo. Cambiare le impostazioni non aiuta.',
+      transfer_failed:
+        'L’altro utente ha rifiutato il download, o non è arrivato completo (le persone vanno offline, le code sono lunghe). Riprova più tardi; un Timeout totale o un Timeout in coda più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) può aiutare.',
+      tag_mismatch:
+        'I tag della copia scaricata indicavano un altro brano, quindi non è stata usata. Riprovare può scegliere un’altra copia.',
+      length_mismatch:
+        'La copia scaricata aveva una durata diversa dal tuo brano (spesso un’altra versione), quindi non è stata usata. Riprovare può scegliere un’altra copia.',
+      unreadable:
+        'La copia scaricata non era audio leggibile. Riprovare può scegliere un’altra copia.',
+      copy_is_transcode:
+        'La copia dichiarava 320 kbps, ma il suo suono mostrava che anche lei veniva da audio di bassa qualità, quindi non è stata usata. Riprovare può trovarne una vera.',
+      trash_off:
+        'Il cestino della musica era disattivato. Attivalo sul server, poi premi Riprova.',
+      trash_refused:
+        'Il cestino della musica non può accettare questo brano: servono titolo, artista e album, oppure un ID. Correggi i tag, poi premi Riprova.',
+      merge_refused:
+        'Lo spostamento di playlist, Mi piace e valutazioni sulla nuova copia non è riuscito, quindi il tuo file è stato tenuto. Premi Riprova; se succede ancora, esegui la Diagnostica.',
+      target_exists:
+        'C’era già un file con il nome della nuova copia, quindi il tuo file è stato tenuto. Sposta quel file, poi premi Riprova.',
+      write_failed:
+        'Impossibile scrivere la nuova copia (il disco potrebbe essere pieno, o la cartella di sola lettura). Controlla la cartella della musica, poi premi Riprova.',
+      dedupe_missing:
+        'Uno dei file non c’era più al momento della sostituzione. Premi Riprova.',
+      dedupe_invalid: 'La sostituzione non era valida. Premi Riprova.',
+      dedupe_replacement_pending:
+        'Un’altra sostituzione di questo brano non era finita. Premi Riprova quando lo è.',
+      failed:
+        'Qualcosa di inatteso è andato storto. Premi Riprova; il log del server ha i dettagli.',
+    },
+    errors: {
+      slskd_off:
+        'Soulseek (slskd) è spento o non configurato. Attivalo in Impostazioni → Fonti audio.',
+      trash_off: 'Su questo server il cestino della musica è disattivato.',
+      library_only:
+        'La modalità solo libreria è attiva, quindi non si può scaricare nulla.',
+      not_ready: 'Downtify si sta ancora avviando. Riprova tra un momento.',
+      failed: 'Qualcosa è andato storto.',
+    },
+  },
 }

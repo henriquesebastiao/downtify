@@ -63,6 +63,7 @@ from downtify.tagging.lyrics_cache import LyricsLookupCache
 from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.upgrade.hand_replaced import HandReplacedFiles
 from downtify.upgrade.store import LibraryUpgradeDB
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 
 _URL_ENV = 'TEST_DATABASE_URL'
 _MIGRATION_TABLE = 'schema_migrations'
@@ -106,6 +107,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     AlbumEditions,
     LibraryUpgradeDB,
     AudioReplacementStore,
+    YoutubeUpgradeStore,
 )
 
 

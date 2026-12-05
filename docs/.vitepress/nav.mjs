@@ -64,6 +64,10 @@ export const NAV = [
       { title: 'Replace Audio', page: 'features/replace-audio.md' },
       { title: 'Low-bitrate Report', page: 'features/low-bitrate-report.md' },
       {
+        title: 'Upgrade YouTube Downloads',
+        page: 'features/youtube-upgrade.md',
+      },
+      {
         title: 'Artist Photo, Banner & Bio',
         page: 'features/artist-images.md',
       },

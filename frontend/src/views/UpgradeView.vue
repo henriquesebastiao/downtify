@@ -142,6 +142,19 @@
         {{ t('lowBitrate.open') }}
       </UiButton>
     </UiPanel>
+    <UiPanel
+      v-if="auth.isAdmin.value"
+      :title="t('youtubeUpgrade.panelTitle')"
+      :description="t('youtubeUpgrade.panelHint')"
+    >
+      <UiButton
+        variant="secondary"
+        icon="youtube"
+        :to="{ name: 'YoutubeUpgrade' }"
+      >
+        {{ t('youtubeUpgrade.open') }}
+      </UiButton>
+    </UiPanel>
     <p v-if="status.finalizationError" role="alert" class="text-sm text-danger">
       {{ status.finalizationError }}
     </p>

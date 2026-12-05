@@ -114,6 +114,8 @@ Cela diffère de l’[enrichissement des dossiers existants](external-library.md
 
 Les améliorations ordinaires de tags ne remplacent pas l’audio. Le mode distinct ci-dessous exige des métadonnées d’enregistrement exactes et une référence de publication ; les versions incertaines restent pour une revue manuelle.
 
+Les morceaux téléchargés depuis YouTube font en réalité environ 128–160 kbps, même enregistrés en MP3 320 : [Améliorer les téléchargements YouTube](youtube-upgrade.md) les remplace par de vraies copies depuis Soulseek.
+
 ## Remplacement des enregistrements par Deemix
 
 Après avoir activé et testé la [source Deemix](deemix.md), **Améliorer la bibliothèque** propose deux interrupteurs indépendants avant l’analyse :

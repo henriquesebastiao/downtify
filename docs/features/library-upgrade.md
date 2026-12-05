@@ -118,6 +118,8 @@ This differs from [existing-folder enrichment](external-library.md), which can k
 
 Ordinary tag upgrades do not replace audio. The separate mode below requires exact recording metadata and reference publication; uncertain versions remain for manual review.
 
+Songs downloaded from YouTube are really about 128–160 kbps, even when saved as MP3 320: [Upgrade YouTube downloads](youtube-upgrade.md) replaces them with real copies from Soulseek.
+
 ## Deemix recording replacement
 
 After enabling and testing the [Deemix source](deemix.md), **Upgrade library** offers two independent switches before scanning:

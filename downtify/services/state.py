@@ -115,6 +115,7 @@ from downtify.tagging.cover_thumbs import CoverThumbs
 from downtify.tagging.loudness import LoudnessAnalyzer
 from downtify.tagging.lyrics_cache import LyricsLookupCache
 from downtify.upgrade import runner as library_upgrade
+from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 
 
 class ConnectionManager:
@@ -321,6 +322,9 @@ class AppState:
     # The editions found per library album, kept for weeks
     # (downtify/library/album_editions.py).
     album_editions: Optional[AlbumEditions] = None
+    # What became of each file that came from YouTube
+    # (downtify/upgrade/youtube_store.py).
+    youtube_upgrade: Optional[YoutubeUpgradeStore] = None
     usage_snapshots: Optional[UsageSnapshots] = None
     external_playlist_imports: Optional[ExternalPlaylistImports] = None
     loudness_analyzer: Optional[LoudnessAnalyzer] = None
