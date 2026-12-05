@@ -6,7 +6,7 @@ icon: lucide/youtube
 
 YouTube ve YouTube Music yaklaşık **128–160 kbps** ses verir. Downtify bunu seçtiğin biçimde, örneğin MP3 320 olarak kaydeder, ama etiket kaynağın sahip olmadığını geri getiremez: dosya 320 kbps der, ses yine 128 civarındadır. Gerçek 320 kbps kopyalar Soulseek’ten (slskd) gelir.
 
-**YouTube indirmelerini iyileştir** bu şarkıları bulur ve her birini **otomatik olarak** Soulseek’ten gerçek bir kopyayla değiştirir. Değiştirilen her dosya [müzik çöp kutusuna](music-trash.md) gider, yani geri alabilirsin. Bir şarkı iyileştirilemezse sayfa nedenini ve neyin yardımcı olabileceğini söyler.
+**YouTube indirmelerini iyileştir** bu şarkıları bulur ve her birini **otomatik olarak** Soulseek’ten gerçek bir kopyayla değiştirir: incelenecek bir şey yoktur. Değiştirilen her dosya [müzik çöp kutusuna](music-trash.md) gider, yani geri alabilirsin. Soulseek’te yeterince iyi ya da güvenilir bir kopya yoksa şarkı yalnızca YouTube kopyası olarak kalır ve sayfa nedenini söyler.
 
 Yalnızca yöneticiler kullanabilir (bkz. [Kullanıcılar ve oturum açma](users.md#admins-and-users)). [slskd](slskd-navidrome.md) ve [müzik çöp kutusu](music-trash.md) gerekir.
 
@@ -29,9 +29,9 @@ Downtify her şarkı için Soulseek’te [Düşük bit hızı raporu](low-bitrat
 
 Eşleşme net olduğunda Downtify kopyayı indirir ve kontrol eder: okunabilir ses, doğru şarkı, aşağı yukarı aynı süre, şarkından gerçekten daha iyi ve **kendi sesi onun da düşük kaliteli olduğunu ele vermemeli**. Geçen bir kopya şarkıyı tam olarak Düşük bit hızı raporundaki **Değiştir** gibi değiştirir: aynı etiketler, kapak ve şarkı sözleri, her çalma listesi, beğeni ve puan ona taşınır, eski dosya da **Başlat**’a basan yöneticinin müzik çöp kutusuna gider.
 
-Downtify emin olmadığında (başka bir sürüm olabilecek bir eşleşme ya da sesi kesin olarak kontrol edilemeyen bir kopya) şarkı bunun yerine **İnceleme bekliyor** altında bekler.
+Sesi ne bir yönde ne de diğer yönde değerlendirilemeyen bir kopya da alınır: diğer tüm kontrollerden zaten geçmiştir. Yalnızca belirsiz eşleşmeler varsa (örneğin sanatçı içermeyen ve başka bir sürüm olabilecek bir dosya adı), hiçbir şey indirilmez ve şarkı **Yalnızca zayıf eşleşmeler** altında YouTube kopyası olarak kalır.
 
-Şarkılar tek tek, aralarında kısa bir mola ile işlenir; böylece indirmeler yerlerini korur.
+Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yarım dakika ve kendi indirmelerin sürerken ya da [indirme kuyruğunda](download-queue.md) beklerken hiç iyileştirme yok.
 
 ## Çalıştırmak
 
@@ -39,18 +39,21 @@ Downtify emin olmadığında (başka bir sürüm olabilecek bir eşleşme ya da 
 - **Durdur** üzerinde çalıştığı şarkıdan sonra durur.
 - **Her gece devam et** her gece 3:00’te (sunucu saati) kalan şarkılardan en fazla 200 tanesini işler. Varsayılan olarak kapalıdır.
 
-Bir çalışma sürerken sayfa üzerinde çalışılan şarkıyı ve ilk seferde kaynağı bilinmeyen kaç şarkının kontrol edildiğini gösterir. Sayaçlar kaç şarkının **Bulunan** olduğunu ve kaçının **Bekleyen**, **İyileştirilen**, **İyileştirilemeyen** ve **İnceleme bekliyor** durumda olduğunu gösterir.
+Bir çalışma sürerken sayfa üzerinde çalışılan şarkıyı (ya da **İndirmelerinin bitmesi bekleniyor** bilgisini) ve ilk seferde kaynağı bilinmeyen kaç şarkının kontrol edildiğini gösterir. Sayaçlar kaç şarkının **Bulunan** olduğunu ve kaçının **Bekleyen**, **İyileştirilen** ve **YouTube kopyası olarak kaldı** olduğunu gösterir.
+
+**Kuyruk** sayfası da çalışmayı gösterir: **YouTube indirmeleri iyileştiriliyor**, kaç şarkı kaldığı, üzerinde çalışılan şarkı ve bu sayfaya bir bağlantı. Çalışmıyor ama **Her gece devam et** açıksa, sade bir satır her gece 3:00’te çalıştığını söyler.
 
 slskd yanıt vermezse ya da Soulseek ağından düşerse çalışma durur ve bunu söyler; üzerinde çalışılan şarkı bir dahaki sefere yeniden denenir. [Yalnızca kitaplık modunda](library-only.md) hiçbir şey çalışmaz.
 
-## Bir şarkı iyileştirilemediğinde
+## YouTube kopyası olarak kalan şarkılar
 
-**İyileştirilemeyen** şarkıları nedene göre gruplar. Her neden neyin yardımcı olabileceğini söyler, çoğu zaman bir slskd ayarı; **Şarkıları göster** de onları listeler. Başarısız bir şarkı her çalışmada yeniden denenmez: bir grupta **Yeniden dene**’ye ya da **Tümünü yeniden dene**’ye bas. slskd ayarlarını kaydetmek de bu şarkıların bir sonraki çalışmada yeniden denenmesini sağlar; hiçbir şey kendiliğinden başlamaz.
+**YouTube kopyası olarak kalanlar**, Soulseek’te iyi ya da güvenilir bir kopyası olmayan şarkıları nedene göre gruplar. Bu şarkılar tam olarak oldukları gibi kalır. Her neden neyin yardımcı olabileceğini söyler ve **Şarkıları göster** onları listeler. Bu şarkılar asla kendiliğinden yeniden denenmez; ne bir sonraki çalışmada, ne gece, ne de ayarlar değiştiğinde: yeniden aramak istediğinde bir grupta **Yeniden dene**’ye ya da **Tümünü yeniden dene**’ye bas.
 
 | Neden                             | Ne yardımcı olabilir                                                                         |
 | --------------------------------- | -------------------------------------------------------------------------------------------- |
 | **Kimse paylaşmıyordu**           | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** aramalara daha çok zaman verir |
 | **Hiçbir kopya eşleşmedi**        | Şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez                               |
+| **Yalnızca zayıf eşleşmeler**     | Daha sonra yeniden dene: daha iyi adlandırılmış bir kopya çıkabilir                          |
 | **Eşleşme yeterince yakın değil** | Daha sonra yeniden dene; hiçbir ayar bunu değiştirmez                                        |
 | **Yeterince iyi kopya yok**       | Daha az **Kaçınılacak biçim**                                                                |
 | **Seninkinden iyi kopya yok**     | Hiçbir şey: **Tümünü yeniden dene** bunu atlar                                               |
@@ -58,13 +61,8 @@ slskd yanıt vermezse ya da Soulseek ağından düşerse çalışma durur ve bun
 | **Başlık veya sanatçı yok**       | Dosyaya ekle; **Tümünü yeniden dene** bunu atlar                                             |
 | **İndirme bitmedi**               | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** veya **Kuyruk zaman aşımı**    |
 | **Kopya da düşük kaliteliydi**    | Yeniden dene: başka bir kopya gerçek olabilir                                                |
-| **Kopyayı reddettin**             | Grupta **Yeniden dene**; **Tümünü yeniden dene** bunu atlar                                  |
 
 **Toplam zaman aşımı** ve **Kuyruk zaman aşımı**, **Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla** altındadır; **Kaçınılacak biçimler** ise **Ayarlar → İndirmeler ve dosyalar** altında. Diğer nedenlerde (kopyada yanlış şarkı ya da süre, müzik çöp kutusunun şarkıyı reddetmesi, yazılamayan bir dosya) ne yapılacağını sayfa söyler.
-
-## İnceleme bekliyor
-
-**İnceleme bekliyor** altındaki her şarkı, Downtify’ın neden emin olmadığını ve bulunan kopyayı gösterir: kalite, boyut, paylaşan kullanıcı ve ne kadar eşleştiği. **Kabul et** gerekirse kopyayı indirir, kontrol eder ve şarkıyı değiştirir (sesi düşük kalite gösteren bir kopya yine de reddedilir). **Reddet** dosyanı olduğu gibi bırakır ve şarkı **Kopyayı reddettin** nedeniyle **İyileştirilemeyen** altına geçer.
 
 ## Bir iyileştirmeyi geri almak
 
@@ -72,13 +70,11 @@ slskd yanıt vermezse ya da Soulseek ağından düşerse çalışma durur ve bun
 
 ## API
 
-| Yöntem | Yol                                          | Açıklama                                                                   |
-| ------ | -------------------------------------------- | -------------------------------------------------------------------------- |
-| `GET`  | `/api/library/youtube-upgrade`               | Sayaçlar, nedenler, bir çalışmanın sürüp sürmediği, gece anahtarı          |
-| `GET`  | `/api/library/youtube-upgrade/files`         | Bir durumdaki şarkılar (`?status=failed`, `review`, …)                     |
-| `POST` | `/api/library/youtube-upgrade/start`         | Bir çalışma başlat (slskd veya müzik çöp kutusu kapalıysa `409`)           |
-| `POST` | `/api/library/youtube-upgrade/stop`          | Üzerinde çalışılan şarkıdan sonra dur                                      |
-| `POST` | `/api/library/youtube-upgrade/retry`         | Başarısız şarkıları yeniden dene (bazı nedenler için `{"reasons": [...]}`) |
-| `POST` | `/api/library/youtube-upgrade/review/accept` | Bir şarkının kopyasını kabul et (`{"file": ...}`)                          |
-| `POST` | `/api/library/youtube-upgrade/review/reject` | Bir şarkının kopyasını reddet (`{"file": ...}`)                            |
-| `PUT`  | `/api/library/youtube-upgrade/nightly`       | **Her gece devam et**’i aç veya kapat (`{"on": true}`)                     |
+| Yöntem | Yol                                    | Açıklama                                                                   |
+| ------ | -------------------------------------- | -------------------------------------------------------------------------- |
+| `GET`  | `/api/library/youtube-upgrade`         | Sayaçlar, nedenler, bir çalışmanın sürüp sürmediği, gece anahtarı          |
+| `GET`  | `/api/library/youtube-upgrade/files`   | Bir durumdaki şarkılar (`?status=failed`, `upgraded`, …)                   |
+| `POST` | `/api/library/youtube-upgrade/start`   | Bir çalışma başlat (slskd veya müzik çöp kutusu kapalıysa `409`)           |
+| `POST` | `/api/library/youtube-upgrade/stop`    | Üzerinde çalışılan şarkıdan sonra dur                                      |
+| `POST` | `/api/library/youtube-upgrade/retry`   | Başarısız şarkıları yeniden dene (bazı nedenler için `{"reasons": [...]}`) |
+| `PUT`  | `/api/library/youtube-upgrade/nightly` | **Her gece devam et**’i aç veya kapat (`{"on": true}`)                     |

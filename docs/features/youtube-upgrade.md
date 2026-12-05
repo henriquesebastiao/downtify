@@ -6,7 +6,7 @@ icon: lucide/youtube
 
 YouTube and YouTube Music give about **128–160 kbps** audio. Downtify saves it in your chosen format, such as MP3 320, but the label can't add back what the source didn't have: the file says 320 kbps, the sound is still about 128. Real 320 kbps copies come from Soulseek (slskd).
 
-**Upgrade YouTube downloads** finds those songs and replaces each one with a real copy from Soulseek, **automatically**. Every replaced file goes to the [music trash](music-trash.md), so you can undo it. When a song can't be upgraded, the page says why and what may help.
+**Upgrade YouTube downloads** finds those songs and replaces each one with a real copy from Soulseek, **automatically**: there is nothing to review. Every replaced file goes to the [music trash](music-trash.md), so you can undo it. When Soulseek has no copy good or sure enough, the song is simply left as the YouTube copy, and the page says why.
 
 Only admins can use it (see [Users & Sign-in](users.md#admins-and-users)). It needs [slskd](slskd-navidrome.md) and the [music trash](music-trash.md).
 
@@ -29,9 +29,9 @@ For each song, Downtify searches Soulseek the same way the [Low-bitrate report](
 
 When the match is clear, Downtify downloads the copy and checks it: readable audio, the right song, about the same length, really better than your song, and **its own sound must not give it away as low quality too**. A copy that passes replaces the song exactly as **Replace** does in the Low-bitrate report: same tags, cover and lyrics, every playlist, like and rating moved onto it, and the old file in the music trash of the admin who pressed **Start**.
 
-When Downtify isn't sure (a match that may be another version, or a copy whose sound can't be checked for sure), the song waits under **For review** instead.
+A copy whose sound can't be judged either way is taken too: it already passed every other check. When the only matches are loose (for example a file name with no artist, which could be another version), nothing is downloaded and the song is left as the YouTube copy, under **Only weak matches**.
 
-Songs are done one at a time, with a short pause between them, so downloads keep their slots.
+Downtify goes easy on slskd: one song at a time, half a minute between two songs, and no upgrading while your own downloads are running or waiting in the [download queue](download-queue.md).
 
 ## Running it
 
@@ -39,18 +39,21 @@ Songs are done one at a time, with a short pause between them, so downloads keep
 - **Stop** stops after the song it's working on.
 - **Keep going each night** works through up to 200 of the songs that are left, every night at 3:00 (server time). It is off by default.
 
-While a run goes, the page shows the song being worked on and, the first time, how many songs with no known source have been checked. The counts show how many songs were **Found**, and how many are **Waiting**, **Upgraded**, **Couldn't upgrade** and **For review**.
+While a run goes, the page shows the song being worked on (or **Waiting for your downloads to finish**) and, the first time, how many songs with no known source have been checked. The counts show how many songs were **Found**, and how many are **Waiting**, **Upgraded** and **Left as YouTube copy**.
+
+The **Queue** page shows the run too: **Upgrading YouTube downloads**, how many songs are left, the song being worked on, and a link to this page. When it isn't running but **Keep going each night** is on, a quiet line says it runs each night at 3:00.
 
 If slskd stops answering, or drops off the Soulseek network, the run stops and says so; the song it was on is tried again next time. Nothing runs in [library-only mode](library-only.md).
 
-## When a song can't be upgraded
+## Songs left as the YouTube copy
 
-**Couldn't upgrade** groups the songs by reason. Each reason says what may help, often an slskd setting, and **Show songs** lists them. A song that failed isn't tried again on every run: press **Try again** on a group, or **Try again all**. Saving the slskd settings also lets these songs be tried again on the next run; nothing starts by itself.
+**Left as the YouTube copy** groups, by reason, the songs Soulseek had no good or sure copy for. They stay exactly as they were. Each reason says what may help, and **Show songs** lists them. These songs are never tried again by themselves, not on the next run, not at night and not when settings change: press **Try again** on a group, or **Try again all**, when you want another look.
 
 | Reason                           | What may help                                                        |
 | -------------------------------- | -------------------------------------------------------------------- |
 | **Nobody shared it**             | Try again later; a longer **Total timeout** gives searches more time |
 | **No copy matched the song**     | Check the song's tags; no setting changes this                       |
+| **Only weak matches**            | Try again later: a better-named copy may turn up                     |
 | **Match not close enough**       | Try again later; no setting changes this                             |
 | **No copy good enough**          | Fewer **Formats to avoid**                                           |
 | **No copy better than yours**    | Nothing: **Try again all** skips it                                  |
@@ -58,13 +61,8 @@ If slskd stops answering, or drops off the Soulseek network, the run stops and s
 | **No title or artist**           | Add them to the file; **Try again all** skips it                     |
 | **The download didn't finish**   | Try again later; a longer **Total timeout** or **Queued timeout**    |
 | **The copy was low quality too** | Try again: another copy may be real                                  |
-| **You rejected the copy**        | **Try again** on the group; **Try again all** skips it               |
 
 **Total timeout** and **Queued timeout** are in **Settings → Audio sources → Fine-tune quality and matching**; **Formats to avoid** is in **Settings → Downloads & files**. The other reasons (a wrong song or length in the copy, the music trash refusing the song, a file that couldn't be written) say on the page what to do.
-
-## For review
-
-Each song under **For review** shows why Downtify wasn't sure and the copy it found: quality, size, the user sharing it and how well it matched. **Accept** downloads the copy if needed, checks it, and replaces the song (a copy whose sound shows it is low quality is still refused). **Reject** keeps your file as it is, and the song moves to **Couldn't upgrade** as **You rejected the copy**.
 
 ## Undoing an upgrade
 
@@ -72,13 +70,11 @@ Each song under **For review** shows why Downtify wasn't sure and the copy it fo
 
 ## API
 
-| Method | Path                                         | Description                                                    |
-| ------ | -------------------------------------------- | -------------------------------------------------------------- |
-| `GET`  | `/api/library/youtube-upgrade`               | Counts, reasons, whether a run goes, the nightly switch        |
-| `GET`  | `/api/library/youtube-upgrade/files`         | The songs in one state (`?status=failed`, `review`, …)         |
-| `POST` | `/api/library/youtube-upgrade/start`         | Start a run (`409` when slskd or the music trash is off)       |
-| `POST` | `/api/library/youtube-upgrade/stop`          | Stop after the current song                                    |
-| `POST` | `/api/library/youtube-upgrade/retry`         | Try failed songs again (`{"reasons": [...]}` for some reasons) |
-| `POST` | `/api/library/youtube-upgrade/review/accept` | Accept a song's copy (`{"file": ...}`)                         |
-| `POST` | `/api/library/youtube-upgrade/review/reject` | Reject a song's copy (`{"file": ...}`)                         |
-| `PUT`  | `/api/library/youtube-upgrade/nightly`       | Turn **Keep going each night** on or off (`{"on": true}`)      |
+| Method | Path                                   | Description                                                    |
+| ------ | -------------------------------------- | -------------------------------------------------------------- |
+| `GET`  | `/api/library/youtube-upgrade`         | Counts, reasons, whether a run goes, the nightly switch        |
+| `GET`  | `/api/library/youtube-upgrade/files`   | The songs in one state (`?status=failed`, `upgraded`, …)       |
+| `POST` | `/api/library/youtube-upgrade/start`   | Start a run (`409` when slskd or the music trash is off)       |
+| `POST` | `/api/library/youtube-upgrade/stop`    | Stop after the current song                                    |
+| `POST` | `/api/library/youtube-upgrade/retry`   | Try failed songs again (`{"reasons": [...]}` for some reasons) |
+| `PUT`  | `/api/library/youtube-upgrade/nightly` | Turn **Keep going each night** on or off (`{"on": true}`)      |

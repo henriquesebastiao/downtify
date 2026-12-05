@@ -6,7 +6,7 @@ icon: lucide/youtube
 
 YouTube et YouTube Music donnent un son d’environ **128–160 kbps**. Downtify l’enregistre dans le format choisi, par exemple MP3 320, mais l’étiquette ne peut pas rendre ce que la source n’avait pas : le fichier annonce 320 kbps, le son reste autour de 128. Les vraies copies à 320 kbps viennent de Soulseek (slskd).
 
-**Améliorer les téléchargements YouTube** trouve ces morceaux et remplace chacun par une vraie copie depuis Soulseek, **automatiquement**. Chaque fichier remplacé va dans la [corbeille musicale](music-trash.md) : vous pouvez donc annuler. Quand un morceau ne peut pas être amélioré, la page dit pourquoi et ce qui peut aider.
+**Améliorer les téléchargements YouTube** trouve ces morceaux et remplace chacun par une vraie copie venue de Soulseek, **automatiquement** : il n’y a rien à vérifier. Chaque fichier remplacé va dans la [corbeille musicale](music-trash.md), vous pouvez donc annuler. Quand Soulseek n’a aucune copie assez bonne ou assez sûre, le morceau reste simplement la copie YouTube, et la page dit pourquoi.
 
 Seuls les administrateurs peuvent l’utiliser (voir [Utilisateurs et connexion](users.md#admins-and-users)). Il faut [slskd](slskd-navidrome.md) et la [corbeille musicale](music-trash.md).
 
@@ -29,9 +29,9 @@ Pour chaque morceau, Downtify cherche sur Soulseek de la même façon que le [Ra
 
 Quand la correspondance est nette, Downtify télécharge la copie et la vérifie : audio lisible, bon morceau, à peu près la même durée, vraiment meilleure que votre morceau, et **son propre son ne doit pas la trahir comme étant aussi de faible qualité**. Une copie qui passe remplace le morceau exactement comme **Remplacer** dans le Rapport de faible débit : mêmes tags, pochette et paroles, chaque playlist, j’aime et note déplacés dessus, et l’ancien fichier dans la corbeille musicale de l’administrateur qui a appuyé sur **Démarrer**.
 
-Quand Downtify n’est pas sûr (une correspondance qui pourrait être une autre version, ou une copie dont le son ne peut pas être vérifié avec certitude), le morceau attend plutôt dans **À vérifier**.
+Une copie dont le son ne peut être jugé ni dans un sens ni dans l’autre est prise aussi : elle a déjà passé toutes les autres vérifications. Quand il n’y a que des correspondances approximatives (par exemple un nom de fichier sans artiste, qui pourrait être une autre version), rien n’est téléchargé et le morceau reste la copie YouTube, sous **Correspondances faibles seulement**.
 
-Les morceaux sont traités un par un, avec une courte pause entre eux, pour que les téléchargements gardent leurs places.
+Downtify ménage slskd : un morceau à la fois, une demi-minute entre deux morceaux, et aucune amélioration tant que vos propres téléchargements sont en cours ou attendent dans la [file de téléchargement](download-queue.md).
 
 ## Le lancer
 
@@ -39,18 +39,21 @@ Les morceaux sont traités un par un, avec une courte pause entre eux, pour que 
 - **Arrêter** s’arrête après le morceau en cours.
 - **Continuer chaque nuit** traite jusqu’à 200 des morceaux restants, chaque nuit à 3:00 (heure du serveur). C’est désactivé par défaut.
 
-Pendant un passage, la page montre le morceau en cours et, la première fois, combien de morceaux sans source connue ont été vérifiés. Les compteurs montrent combien de morceaux ont été **Trouvés**, et combien sont **En attente**, **Améliorés**, **Non améliorés** et **À vérifier**.
+Pendant un passage, la page montre le morceau en cours (ou **En attente de la fin de vos téléchargements**) et, la première fois, combien de morceaux sans source connue ont été vérifiés. Les compteurs montrent combien de morceaux ont été **Trouvés**, et combien sont **En attente**, **Améliorés** et **Laissés en copie YouTube**.
+
+La page **File** montre aussi le passage : **Amélioration des téléchargements YouTube**, combien de morceaux restent, le morceau en cours et un lien vers cette page. Quand il ne tourne pas mais que **Continuer chaque nuit** est activé, une ligne discrète indique qu’il tourne chaque nuit à 3:00.
 
 Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et le dit ; le morceau en cours sera retenté la prochaine fois. Rien ne tourne en [Mode bibliothèque seule](library-only.md).
 
-## Quand un morceau ne peut pas être amélioré
+## Morceaux laissés en copie YouTube
 
-**Non améliorés** regroupe les morceaux par raison. Chaque raison dit ce qui peut aider, souvent un paramètre de slskd, et **Afficher les morceaux** les liste. Un morceau en échec n’est pas retenté à chaque passage : appuyez sur **Réessayer** pour un groupe, ou sur **Tout réessayer**. Enregistrer les paramètres de slskd permet aussi de retenter ces morceaux au prochain passage ; rien ne démarre tout seul.
+**Laissés en copie YouTube** regroupe par raison les morceaux pour lesquels Soulseek n’avait aucune copie bonne ou sûre. Ils restent exactement comme ils étaient. Chaque raison dit ce qui peut aider, et **Afficher les morceaux** les liste. Ces morceaux ne sont jamais retentés d’eux-mêmes, ni au prochain passage, ni la nuit, ni quand les paramètres changent : appuyez sur **Réessayer** sur un groupe, ou sur **Tout réessayer**, quand vous voulez chercher à nouveau.
 
 | Raison                                     | Ce qui peut aider                                                                      |
 | ------------------------------------------ | -------------------------------------------------------------------------------------- |
 | **Personne ne le partageait**              | Réessayer plus tard ; un **Délai total** plus long laisse plus de temps aux recherches |
 | **Aucune copie ne correspondait**          | Vérifier les tags du morceau ; aucun paramètre ne change cela                          |
+| **Correspondances faibles seulement**      | Réessayer plus tard : une copie mieux nommée peut apparaître                           |
 | **Correspondance pas assez proche**        | Réessayer plus tard ; aucun paramètre ne change cela                                   |
 | **Aucune copie assez bonne**               | Moins de **Formats à éviter**                                                          |
 | **Aucune copie meilleure que la vôtre**    | Rien : **Tout réessayer** l’ignore                                                     |
@@ -58,13 +61,8 @@ Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et
 | **Pas de titre ni d’artiste**              | Les ajouter au fichier ; **Tout réessayer** l’ignore                                   |
 | **Le téléchargement n’a pas abouti**       | Réessayer plus tard ; un **Délai total** ou un **Délai en file** plus long             |
 | **La copie était aussi de faible qualité** | Réessayer : une autre copie sera peut-être vraie                                       |
-| **Vous avez refusé la copie**              | **Réessayer** pour le groupe ; **Tout réessayer** l’ignore                             |
 
 **Délai total** et **Délai en file** se trouvent dans **Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance** ; **Formats à éviter** dans **Paramètres → Téléchargements et fichiers**. Pour les autres raisons (mauvais morceau ou mauvaise durée dans la copie, corbeille musicale qui refuse le morceau, fichier impossible à écrire), la page dit quoi faire.
-
-## À vérifier
-
-Chaque morceau dans **À vérifier** montre pourquoi Downtify n’était pas sûr et la copie trouvée : qualité, taille, l’utilisateur qui la partage et sa correspondance. **Accepter** télécharge la copie si besoin, la vérifie et remplace le morceau (une copie dont le son montre une faible qualité est quand même refusée). **Refuser** garde votre fichier tel quel, et le morceau passe dans **Non améliorés** comme **Vous avez refusé la copie**.
 
 ## Annuler une amélioration
 
@@ -72,13 +70,11 @@ Chaque morceau dans **À vérifier** montre pourquoi Downtify n’était pas sû
 
 ## API
 
-| Méthode | Chemin                                       | Description                                                                  |
-| ------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
-| `GET`   | `/api/library/youtube-upgrade`               | Compteurs, raisons, passage en cours ou non, interrupteur de nuit            |
-| `GET`   | `/api/library/youtube-upgrade/files`         | Les morceaux dans un état (`?status=failed`, `review`, …)                    |
-| `POST`  | `/api/library/youtube-upgrade/start`         | Lancer un passage (`409` quand slskd ou la corbeille musicale est désactivé) |
-| `POST`  | `/api/library/youtube-upgrade/stop`          | S’arrêter après le morceau en cours                                          |
-| `POST`  | `/api/library/youtube-upgrade/retry`         | Retenter les morceaux en échec (`{"reasons": [...]}` pour certaines raisons) |
-| `POST`  | `/api/library/youtube-upgrade/review/accept` | Accepter la copie d’un morceau (`{"file": ...}`)                             |
-| `POST`  | `/api/library/youtube-upgrade/review/reject` | Refuser la copie d’un morceau (`{"file": ...}`)                              |
-| `PUT`   | `/api/library/youtube-upgrade/nightly`       | Activer ou désactiver **Continuer chaque nuit** (`{"on": true}`)             |
+| Méthode | Chemin                                 | Description                                                                  |
+| ------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| `GET`   | `/api/library/youtube-upgrade`         | Compteurs, raisons, passage en cours ou non, interrupteur de nuit            |
+| `GET`   | `/api/library/youtube-upgrade/files`   | Les morceaux dans un état (`?status=failed`, `upgraded`, …)                  |
+| `POST`  | `/api/library/youtube-upgrade/start`   | Lancer un passage (`409` quand slskd ou la corbeille musicale est désactivé) |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | S’arrêter après le morceau en cours                                          |
+| `POST`  | `/api/library/youtube-upgrade/retry`   | Retenter les morceaux en échec (`{"reasons": [...]}` pour certaines raisons) |
+| `PUT`   | `/api/library/youtube-upgrade/nightly` | Activer ou désactiver **Continuer chaque nuit** (`{"on": true}`)             |
