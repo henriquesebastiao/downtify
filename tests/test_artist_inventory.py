@@ -9,6 +9,8 @@ All offline: the catalogues are faked.
 from __future__ import annotations
 
 import asyncio
+import sqlite3
+from contextlib import closing
 
 import pytest
 from fastapi import HTTPException
@@ -22,7 +24,12 @@ from downtify.services import watches as watch_service
 from downtify.web.routes import monitor as monitor_routes
 from tests.test_artist_catalogue import _by_name, _catalogues, _view
 from tests.test_artist_watch_deezer import _release, _sweep, _watch
-from tests.test_artist_watch_duplicates import _FakeDownloader
+from tests.test_artist_watch_duplicates import (
+    _album,
+    _FakeDownloader,
+    _patch,
+    _track,
+)
 from tests.test_monitor_edit import _Req
 
 ON = {'artist_watch_deezer': True, 'artist_watch_musicbrainz': True}
@@ -514,6 +521,130 @@ def test_a_sweep_announces_only_releases_it_had_not_seen(
     sent.clear()
     _sweep(db, watch, dl, ON)
     assert sent == []
+
+
+class _FailingDownloader(_FakeDownloader):
+    """Downloads every song but *broken*, which fails each time."""
+
+    def __init__(self, root, broken):
+        super().__init__(root)
+        self.broken = broken
+
+    def download(self, song, progress_cb=None, subdir=None):
+        if song['song_id'] == self.broken:
+            raise RuntimeError('Requested format is not available')
+        return super().download(song, progress_cb, subdir)
+
+
+def _eiskalt(monkeypatch, *, total=2):
+    """An album of two songs on YouTube Music, which says it has *total*."""
+
+    _patch(
+        monkeypatch,
+        [_album('EIS', 'Eiskalt')],
+        {
+            'EIS': [
+                {
+                    **_track('herz', 'Herzdieb', 'Eiskalt', 1, duration=266),
+                    'album_track_total': total,
+                },
+                {
+                    **_track('leider', 'Leider', 'Eiskalt', 2, duration=250),
+                    'album_track_total': total,
+                },
+            ]
+        },
+    )
+
+
+def test_a_release_with_a_failing_song_is_announced_once(
+    monkeypatch, tmp_path
+):
+    _eiskalt(monkeypatch)
+    db, watch = _watch(tmp_path)
+    dl = _FailingDownloader(tmp_path, 'leider')
+    sent = _new_release_notices(monkeypatch)
+    _sweep(db, watch, dl, {})
+    assert sent == [('Drake', 'Eiskalt')]
+    # The release stays unfinished, so every sweep goes through it again.
+    assert 'EIS' not in db.get_seen_album_ids(watch.id)
+
+    sent.clear()
+    _sweep(db, watch, dl, {})
+    assert sent == []
+
+
+def test_a_release_with_songs_youtube_music_lacks_is_announced_once(
+    monkeypatch, tmp_path
+):
+    # YouTube Music counts three songs and lists two: the release never
+    # completes, though every song it lists is downloaded.
+    _eiskalt(monkeypatch, total=3)
+    db, watch = _watch(tmp_path)
+    dl = _FakeDownloader(tmp_path)
+    sent = _new_release_notices(monkeypatch)
+    _sweep(db, watch, dl, {})
+    assert sent == [('Drake', 'Eiskalt')]
+    assert 'EIS' not in db.get_seen_album_ids(watch.id)
+
+    sent.clear()
+    _sweep(db, watch, dl, {})
+    assert sent == []
+
+
+def test_a_release_out_since_is_announced_without_the_unfinished_one(
+    monkeypatch, tmp_path
+):
+    _eiskalt(monkeypatch, total=3)
+    db, watch = _watch(tmp_path)
+    dl = _FakeDownloader(tmp_path)
+    _sweep(db, watch, dl, {})
+    sent = _new_release_notices(monkeypatch)
+
+    _patch(
+        monkeypatch,
+        [_album('EIS', 'Eiskalt'), _album('LIE', 'Liebe Macht Monster')],
+        {'LIE': [_track('frommer', 'Frommer Mann', 'LIE', 1, duration=215)]},
+    )
+    _sweep(db, watch, dl, {})
+
+    assert sent == [('Drake', 'Liebe Macht Monster')]
+
+
+def test_a_watch_database_from_before_learns_what_it_announced(tmp_path):
+    # The catalogue as a release before this change created it.
+    with closing(sqlite3.connect(tmp_path / 'monitor.db')) as old:
+        old.execute("""CREATE TABLE artist_catalogue (
+            playlist_id INTEGER NOT NULL,
+            album_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            release_type TEXT NOT NULL DEFAULT '',
+            kinds TEXT NOT NULL DEFAULT '',
+            year TEXT NOT NULL DEFAULT '',
+            source TEXT NOT NULL DEFAULT '',
+            cover_url TEXT NOT NULL DEFAULT '',
+            url TEXT NOT NULL DEFAULT '',
+            position INTEGER NOT NULL DEFAULT 0,
+            track_total INTEGER NOT NULL DEFAULT 0,
+            not_own INTEGER NOT NULL DEFAULT 0,
+            choice TEXT NOT NULL DEFAULT '',
+            listed_at TEXT NOT NULL,
+            release_date TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY (playlist_id, album_id)
+        )""")
+        old.execute(
+            'INSERT INTO artist_catalogue '
+            '(playlist_id, album_id, name, listed_at) '
+            "VALUES (1, 'EIS', 'Eiskalt', '2026-12-01T00:00:00+00:00')"
+        )
+        old.commit()
+
+    db, watch = _watch(tmp_path)
+
+    assert watch.id == 1
+    assert db.catalogue.announced(watch.id) == set()
+    db.catalogue.mark_announced(watch.id, ['EIS'])
+    assert db.catalogue.announced(watch.id) == {'EIS'}
 
 
 def test_what_download_missing_would_fetch():

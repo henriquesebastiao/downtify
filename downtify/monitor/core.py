@@ -2896,9 +2896,13 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         (playlist.release_types or ALL_RELEASE_TYPES).split(',')
     )
     seen = await asyncio.to_thread(db.get_seen_album_ids, playlist.id)
-    # Going through a release processed before again - the oldest one
-    # each sweep, or all of them for "Download missing" - is no news.
-    known = set(seen)
+    # Going through a release again is no news: one processed before
+    # (the oldest each sweep, or all of them for "Download missing"), or
+    # one announced before that never completed - a song keeps failing,
+    # or the catalogue lists fewer songs than the release has.
+    known = set(seen) | await asyncio.to_thread(
+        db.catalogue.announced, playlist.id
+    )
     seen.discard(
         await asyncio.to_thread(db.releases.next_release, playlist.id)
     )
@@ -2930,6 +2934,11 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             playlist.name,
             ', '.join(str(a.get('name') or '') for a in fresh[:5])
             + (f' +{len(fresh) - 5}' if len(fresh) > 5 else ''),
+        )
+        await asyncio.to_thread(
+            db.catalogue.mark_announced,
+            playlist.id,
+            [a['album_id'] for a in fresh],
         )
     if len(new_albums) > len(fresh):
         logger.info(
