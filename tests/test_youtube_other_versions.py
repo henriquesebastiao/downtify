@@ -55,6 +55,10 @@ def test_the_josh_harris_mix_is_another_version():
         'Killers\\Singles\\Somebody Told Me - Original Mix.mp3',
         'Killers\\Singles\\Somebody Told Me (Album Version).mp3',
         'Killers\\Singles\\Somebody Told Me (Original Version).mp3',
+        # Album editions hold the usual recordings.
+        'Killers\\Hot Fuss (Deluxe Version)\\03 - Somebody Told Me.mp3',
+        'Killers\\Hot Fuss (Bonus Track Version)\\03 - Somebody Told Me.mp3',
+        'Killers\\Hot Fuss (Explicit Version)\\03 - Somebody Told Me.mp3',
         # Whole words only.
         'Killers\\Mixtape 2004\\Somebody Told Me.mp3',
         'Killers\\Hot Fuss\\Somebody Told Me (Livewire Rip).mp3',

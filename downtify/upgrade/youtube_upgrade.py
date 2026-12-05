@@ -267,11 +267,17 @@ OTHER_VERSION_WORDS = frozenset({
     'instrumental',
     'karaoke',
 })
-#: ...except these, which name the song itself.
+#: ...except these, which name the song itself, or an album edition
+#: whose folder holds the usual recordings ("Hot Fuss (Deluxe Version)").
 SAME_VERSION_PHRASES = (
     'original mix',
     'album version',
     'original version',
+    'deluxe version',
+    'expanded version',
+    'special version',
+    'explicit version',
+    'track version',
     'remastered',
     'remaster',
 )
