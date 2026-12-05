@@ -22,9 +22,9 @@ click==8.5.1
     # via uvicorn
 colorama==0.4.6 ; sys_platform == 'win32'
     # via loguru
-cryptography==51.0.0
+cryptography==51.0.1
     # via joserfc
-fastapi==0.165.0
+fastapi==0.165.2
     # via downtify
 feedparser==6.0.14
     # via downtify
@@ -38,7 +38,7 @@ httpcore==1.0.9
     # via httpx
 httpx==0.29.0
     # via downtify
-idna==3.20
+idna==3.21
     # via
     #   anyio
     #   httpx
@@ -53,7 +53,7 @@ loguru==0.8.0
     # via downtify
 mutagen==1.48.1
     # via downtify
-opentelemetry-api==1.45.3
+opentelemetry-api==1.46.1
     # via fastapi
 psycopg==3.3.9
     # via downtify
