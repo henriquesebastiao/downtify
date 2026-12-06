@@ -2771,6 +2771,32 @@ export default {
     copy: '복사',
     copied: '복사됨',
   },
+  subsonic: {
+    title: 'Subsonic 앱',
+    hint: 'Symfonium, Feishin, DSub, Substreamer 같은 Subsonic 및 OpenSubsonic 앱에서 라이브러리를 재생하세요.',
+    enable: 'Subsonic API',
+    enableHint:
+      'Subsonic 앱은 아래에서 만든 앱 비밀번호로 로그인합니다. 끄면 모든 Subsonic 앱이 작동하지 않습니다.',
+    online: 'YouTube Music도 검색',
+    onlineHint:
+      'Subsonic 앱에서 검색하면 아직 다운로드하지 않은 노래도 표시됩니다. 바로 재생되며, 별표를 누르면 다운로드됩니다.',
+    off: '관리자가 이 서버의 Subsonic API를 껐습니다.',
+    connect: '앱 연결',
+    connectHint:
+      '앱에서 이 주소, 사용자 이름, 앱 비밀번호로 Subsonic(또는 OpenSubsonic) 서버를 추가하세요.',
+    server: '서버 주소',
+    username: '사용자 이름',
+    appName: '앱 이름',
+    appNamePlaceholder: '내 휴대폰의 Symfonium',
+    make: '앱 비밀번호 만들기',
+    password: '앱 비밀번호',
+    passwordOnce:
+      '지금 복사하세요. 다시 표시되지 않습니다. Downtify 비밀번호는 Subsonic 앱에서 작동하지 않습니다.',
+    copy: '복사',
+    copied: '복사됨',
+    listed:
+      '각 앱 비밀번호는 연결된 앱 기기에 표시되며, 거기서 연결을 해제할 수 있습니다.',
+  },
   apps: {
     serverGroup: '현재 서버',
     serverGroupHint: 'Downtify 앱에서 이 서버를 식별하는 정보입니다.',

@@ -44,6 +44,7 @@ from downtify.core.server_port import (
 )
 from downtify.services import activity as activity_service
 from downtify.services import state as app_state
+from downtify.services import subsonic as subsonic_service
 
 router = APIRouter()
 
@@ -587,6 +588,53 @@ async def revoke_all(response: Response) -> dict[str, Any]:
     response.delete_cookie(SESSION_COOKIE, path='/')
     logger.warning('Signed out every device and browser')
     return {'revoked': True}
+
+
+# ── Subsonic apps ───────────────────────────────────────────────────────
+
+
+@router.get('/api/auth/subsonic')
+def subsonic_info(request: Request) -> dict[str, Any]:
+    """What a Subsonic app needs besides a password: ``{enabled,
+    online_search, username, path}`` - ``path`` (``/rest``) is where the
+    API answers; apps want this server's address, without it."""
+
+    me = _me(request)
+    return {
+        'enabled': subsonic_service.enabled(),
+        'online_search': subsonic_service.online_search_enabled(),
+        'username': me.username,
+        'path': '/rest',
+    }
+
+
+@router.post('/api/auth/subsonic')
+async def create_subsonic_password(request: Request) -> dict[str, Any]:
+    """A new Subsonic app password for the signed-in user (``{name}``,
+    the app it is for): ``{device, username, password}``. Shown once;
+    the app is listed and revoked with the paired apps."""
+
+    me = _me(request)
+    if not subsonic_service.enabled():
+        raise HTTPException(
+            status_code=403, detail='The Subsonic API is turned off'
+        )
+    credentials = app_state.state.subsonic_credentials
+    if credentials is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    payload = await _json(request)
+    name = clean_device_name(payload.get('name') or '') or 'Subsonic app'
+    device, password = await asyncio.to_thread(
+        credentials.create, me.user_id, name, _ip(request)
+    )
+    await activity_service.log_activity(
+        request,
+        'device_paired',
+        name,
+        {'device_id': device.get('id'), 'platform': 'Subsonic'},
+    )
+    logger.info('Made a Subsonic app password for user {}', me.username)
+    return {'device': device, 'username': me.username, 'password': password}
 
 
 # ── Pairing ─────────────────────────────────────────────────────────────

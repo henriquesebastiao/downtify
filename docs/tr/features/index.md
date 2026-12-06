@@ -77,6 +77,7 @@ Downtify’ın yaptığı her şey, kenar çubuğundaki gibi alanlara göre grup
 | [İstatistikler](stats.md) | En çok dinlediğiniz sanatçılar, albümler, şarkılar ve türler, dinleme süreniz ve indirdikleriniz; haftalık, aylık ya da yıllık |
 | [Podcast’ler](podcasts.md) | Bir programa RSS akışı, Spotify bağlantısı veya adla abone olun; yeni bölümler kendiliğinden indirilir ve etiketlenir |
 | [Mobil uygulamalar](mobile-apps.md) | Android ve iOS uygulamalarında oturum açın ya da onları QR koduyla eşleştirin ve kitaplığı onlara akıtın (özgün ya da dönüştürülmüş) |
+| [Subsonic uygulamaları](subsonic.md) | Kitaplığı Symfonium, Feishin, DSub ve diğer Subsonic uygulamalarında dinleyin; bunlar henüz sizde olmayan YouTube Music şarkılarını da bulup çalar |
 | [Uygulama olarak yükle](pwa.md) | Downtify’ı telefonun ana ekranına ekleyin; orada yerel bir uygulama gibi tam ekran açılır |
 
 ## Kaynaklar ve entegrasyonlar

@@ -113,6 +113,8 @@ const settings = ref({
   write_replaygain: false,
   acoustid_enabled: false,
   aurral_enabled: false,
+  subsonic_enabled: true,
+  subsonic_online_search: true,
   avoid_formats: [],
   verify_downloaded_audio: true,
   search_albums: true,

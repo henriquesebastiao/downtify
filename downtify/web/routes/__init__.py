@@ -67,4 +67,9 @@ Endpoints served by the other routers of this package:
   ``GET /api/v1/usernames``, ``GET|PUT /api/v1/likes`` and
   ``POST /api/v1/sign`` - see
   ``downtify/web/routes/mobile.py`` and ``docs/mobile-client-contract.md``
+* ``GET|POST /rest/<method>[.view]``: the Subsonic API for Subsonic and
+  OpenSubsonic apps (signed in with an app password), and ``GET|POST
+  /api/auth/subsonic`` (what an app needs; ``{name}`` makes an app
+  password, shown once: ``{device, username, password}``) - see
+  ``downtify/web/routes/subsonic.py`` and ``docs/features/subsonic.md``
 """

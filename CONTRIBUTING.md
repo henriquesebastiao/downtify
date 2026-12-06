@@ -94,6 +94,7 @@ downtify/
   upgrade/        # library upgrade, audio replacement, low bitrate, format conversion
   doctor/         # the Doctor and its AI helper
   integrations/   # Navidrome, Aurral, Discord, notifications, Spotify companion
+  subsonic/       # the Subsonic API: protocol, app passwords, library index, stars and play queues
 ```
 
 Each package's `__init__.py` docstring says what belongs in it; `downtify/web/routes/__init__.py` lists the endpoints the web app relies on.

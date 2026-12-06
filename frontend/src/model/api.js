@@ -1368,6 +1368,16 @@ function aurralKey() {
   return API.post('/api/aurral/key')
 }
 
+// Subsonic apps (downtify/web/routes/subsonic.py): what an app needs, and
+// a new app password for the signed-in account (shown once).
+function subsonicInfo() {
+  return API.get('/api/auth/subsonic')
+}
+
+function subsonicPassword(name) {
+  return API.post('/api/auth/subsonic', { name })
+}
+
 // The Spotify companion (downtify/web/routes/spotify_companion.py).
 function companionStatus() {
   return API.get('/api/companion')
@@ -1773,6 +1783,8 @@ export default {
   doctorDuplicatesKeepReset,
   doctorNavidromeRepair,
   aurralKey,
+  subsonicInfo,
+  subsonicPassword,
   companionStatus,
   companionSave,
   companionUseAccount,

@@ -77,6 +77,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Statisztika](stats.md) | A legtöbbet hallgatott előadóid, albumaid, dalaid és műfajaid, a hallgatási időd és amit letöltöttél – hetente, havonta vagy évente |
 | [Podcastok](podcasts.md) | Iratkozz fel egy műsorra RSS-csatornával, Spotify-hivatkozással vagy névvel; az új epizódok maguktól letöltődnek és címkézést kapnak |
 | [Mobilalkalmazások](mobile-apps.md) | Jelentkezz be az Android- és iOS-alkalmazásokból, vagy párosítsd őket QR-kóddal, és streameld nekik a könyvtárat (eredeti vagy átkódolt) |
+| [Subsonic-alkalmazások](subsonic.md) | Hallgasd a könyvtárat Symfoniumban, Feishinben, DSubban és más Subsonic-alkalmazásokban, amelyek a még meg nem lévő YouTube Music-dalokat is megtalálják és lejátsszák |
 | [Telepítés alkalmazásként](pwa.md) | Tedd ki a Downtifyt a telefon kezdőképernyőjére, ahol teljes képernyőn nyílik meg, mint egy natív alkalmazás |
 
 ## Források és integrációk

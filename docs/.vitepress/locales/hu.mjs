@@ -101,6 +101,7 @@ export default {
       'features/storage-quotas.md': 'Tárhelykvóták',
       'features/user-folders.md': 'Külön mappa minden felhasználónak',
       'features/mobile-apps.md': 'Mobilalkalmazások',
+      'features/subsonic.md': 'Subsonic-alkalmazások',
       'features/library-only.md': 'Csak könyvtár mód',
       'features/server.md': 'Szerverbeállítások',
       'features/outbound-proxy.md': 'Kimenő proxy',

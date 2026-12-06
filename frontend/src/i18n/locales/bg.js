@@ -2777,6 +2777,32 @@ export default {
     copy: 'Копирай',
     copied: 'Копирано',
   },
+  subsonic: {
+    title: 'Приложения Subsonic',
+    hint: 'Слушайте библиотеката си в приложения Subsonic и OpenSubsonic, като Symfonium, Feishin, DSub или Substreamer.',
+    enable: 'Subsonic API',
+    enableHint:
+      'Приложенията Subsonic влизат с парола за приложение, създадена по-долу. Изключено: никое приложение Subsonic не работи.',
+    online: 'Търсене и в YouTube Music',
+    onlineHint:
+      'Търсене в приложение Subsonic показва и песни, които още не са изтеглени. Пускат се веднага, а отбелязването на една със звезда я изтегля.',
+    off: 'Администратор е изключил Subsonic API на този сървър.',
+    connect: 'Свързване на приложение',
+    connectHint:
+      'В приложението добавете сървър Subsonic (или OpenSubsonic) с този адрес, вашето потребителско име и парола за приложение.',
+    server: 'Адрес на сървъра',
+    username: 'Потребителско име',
+    appName: 'Име на приложението',
+    appNamePlaceholder: 'Symfonium на телефона ми',
+    make: 'Създай парола за приложение',
+    password: 'Парола за приложение',
+    passwordOnce:
+      'Копирайте я сега: няма да се покаже отново. Паролата ви за Downtify не работи в приложения Subsonic.',
+    copy: 'Копирай',
+    copied: 'Копирано',
+    listed:
+      'Всяка парола за приложение е в „Сдвоени приложения“, където можете да я премахнете.',
+  },
   apps: {
     serverGroup: 'Този сървър',
     serverGroupHint: 'Как приложенията на Downtify виждат този сървър.',

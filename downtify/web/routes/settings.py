@@ -320,6 +320,8 @@ async def update_settings_endpoint(
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
                 'aurral_enabled',
+                'subsonic_enabled',
+                'subsonic_online_search',
                 'per_user_library',
                 'user_folders',
                 'discover_navidrome_plays',

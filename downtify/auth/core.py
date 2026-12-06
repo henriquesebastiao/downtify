@@ -552,6 +552,21 @@ class AuthStore:
                     user_id INTEGER NOT NULL DEFAULT 0
                 )
             """)
+            # Subsonic app passwords (downtify/subsonic/credentials.py):
+            # one per paired device of platform ``Subsonic``.
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS subsonic_passwords (
+                    device_id TEXT PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    secret_hash TEXT NOT NULL UNIQUE,
+                    secret_box TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
+            conn.execute(
+                'CREATE INDEX IF NOT EXISTS idx_subsonic_passwords_user '
+                'ON subsonic_passwords (user_id)'
+            )
             # Databases from before accounts: sessions and devices gain
             # their owner.
             for table in ('auth_devices', 'auth_sessions'):
@@ -999,6 +1014,13 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # The Doctor's AI helper: an assistant has no account; the
         # endpoint checks the helper's own key (downtify/doctor/ai.py).
         (_m('GET', 'POST', 'DELETE'), r'^/api/doctor/ai/mcp$', PUBLIC),
+        # The Subsonic API: apps sign in with Subsonic's own parameters
+        # and an app password, checked by the route itself
+        # (downtify/web/routes/subsonic.py), and get Subsonic errors.
+        (_m('GET', 'POST'), r'^/rest/[A-Za-z0-9]+(\.view)?$', PUBLIC),
+        # Making a Subsonic app password: any signed-in browser, for
+        # its own account (downtify/web/routes/auth.py).
+        (_ALL, r'^/api/auth/subsonic$', USER),
         # Any signed-in user: their own account, devices and pairing
         # (the routes check whose), and a WebSocket ticket.
         (_m('POST'), r'^/api/auth/ws-ticket$', CLIENT),
@@ -1196,6 +1218,7 @@ PROTECTED_PREFIXES = (
     '/docs',
     '/redoc',
     '/openapi.json',
+    '/rest/',
 )
 
 

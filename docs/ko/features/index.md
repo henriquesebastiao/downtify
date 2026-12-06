@@ -77,6 +77,7 @@ Downtify가 하는 모든 일을 사이드바와 같은 영역별로 묶었습�
 | [통계](stats.md) | 가장 많이 들은 아티스트, 앨범, 곡, 장르와 청취 시간, 다운로드한 곡을 주·월·연 단위로 보여줌 |
 | [팟캐스트](podcasts.md) | RSS 피드, Spotify 링크 또는 이름으로 프로그램을 구독하면 새 에피소드가 자동으로 내려받아지고 태그가 입력됨 |
 | [모바일 앱](mobile-apps.md) | Android·iOS 앱에서 로그인하거나 QR 코드로 페어링하고 라이브러리를 스트리밍(원본 또는 트랜스코딩) |
+| [Subsonic 앱](subsonic.md) | Symfonium, Feishin, DSub 등 Subsonic 앱에서 라이브러리를 재생하고, 아직 없는 YouTube Music 노래도 찾아 재생 |
 | [앱으로 설치](pwa.md) | Downtify를 휴대폰 홈 화면에 추가하면 네이티브 앱처럼 전체 화면으로 열립니다 |
 
 ## 소스와 연동

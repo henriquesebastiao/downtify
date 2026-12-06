@@ -2648,6 +2648,32 @@ export default {
     copy: '複製',
     copied: '已複製',
   },
+  subsonic: {
+    title: 'Subsonic 應用程式',
+    hint: '在 Symfonium、Feishin、DSub 或 Substreamer 等 Subsonic 與 OpenSubsonic 應用程式中播放你的音樂庫。',
+    enable: 'Subsonic API',
+    enableHint:
+      'Subsonic 應用程式以下方產生的應用程式密碼登入。關閉後，所有 Subsonic 應用程式都將無法使用。',
+    online: '同時搜尋 YouTube Music',
+    onlineHint:
+      '在 Subsonic 應用程式中搜尋時，也會列出尚未下載的歌曲。它們可以立即播放，加上星號即可下載。',
+    off: '管理員已在此伺服器上關閉 Subsonic API。',
+    connect: '連接應用程式',
+    connectHint:
+      '在應用程式中新增一個 Subsonic（或 OpenSubsonic）伺服器，填入此位址、你的使用者名稱和一組應用程式密碼。',
+    server: '伺服器位址',
+    username: '使用者名稱',
+    appName: '應用程式名稱',
+    appNamePlaceholder: '我手機上的 Symfonium',
+    make: '產生應用程式密碼',
+    password: '應用程式密碼',
+    passwordOnce:
+      '請立即複製：它不會再次顯示。你的 Downtify 密碼無法在 Subsonic 應用程式中使用。',
+    copy: '複製',
+    copied: '已複製',
+    listed:
+      '每組應用程式密碼都列在「已配對的應用程式」中，你可以在那裡取消配對。',
+  },
   apps: {
     serverGroup: '這台伺服器',
     serverGroupHint: 'Downtify 應用程式看到的伺服器資訊。',

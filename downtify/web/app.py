@@ -145,6 +145,8 @@ from downtify.sources.ytdlp.update import (
 from downtify.sources.ytdlp.update import (
     running_version as running_ytdlp_version,
 )
+from downtify.subsonic.credentials import SubsonicCredentials
+from downtify.subsonic.store import SubsonicStore
 from downtify.tagging.compilation import CompilationMarks
 from downtify.tagging.cover_cache import CoverArtCache
 from downtify.tagging.cover_thumbs import CoverThumbs
@@ -326,6 +328,9 @@ def _open_library_stores(
     # Each account's plays, for its Stats page
     # (downtify/player/play_history.py).
     app_state.state.play_history = PlayHistory(library_db)
+    # Stars, ratings and play queues of Subsonic apps
+    # (downtify/subsonic/store.py).
+    app_state.state.subsonic = SubsonicStore(library_db)
     app_state.state.playlist_hidden = PlaylistHiddenSongs(library_db)
     app_state.state.file_providers = FileProviders(library_db)
     app_state.state.download_log = DownloadLog(library_db)
@@ -821,6 +826,10 @@ def build_app() -> FastAPI:
     # Where this server listens (downtify/core/server_port.py), for Settings.
     app_state.state.listen = LISTEN
     app_state.state.auth = open_auth_store()
+    # Subsonic app passwords (downtify/subsonic/credentials.py).
+    app_state.state.subsonic_credentials = SubsonicCredentials(
+        app_state.state.auth, paths.DATABASE_DIR / '.subsonic_secret'
+    )
     oidc_config = OIDCConfig.from_env()
     app_state.state.local_login_enabled = local_login_enabled_from_env()
     if (

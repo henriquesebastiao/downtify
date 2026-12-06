@@ -2802,6 +2802,32 @@ export default {
     copy: 'Másolás',
     copied: 'Kimásolva',
   },
+  subsonic: {
+    title: 'Subsonic-alkalmazások',
+    hint: 'Hallgasd a könyvtáradat Subsonic és OpenSubsonic alkalmazásokban, például Symfoniumban, Feishinben, DSubban vagy Substreamerben.',
+    enable: 'Subsonic API',
+    enableHint:
+      'A Subsonic-alkalmazások egy lent létrehozott alkalmazásjelszóval jelentkeznek be. Kikapcsolva egyik Subsonic-alkalmazás sem működik.',
+    online: 'Keresés a YouTube Musicban is',
+    onlineHint:
+      'A Subsonic-alkalmazásban végzett keresés a még le nem töltött dalokat is mutatja. Azonnal lejátszhatók, és egy csillag letölti a dalt.',
+    off: 'Egy admin kikapcsolta a Subsonic API-t ezen a szerveren.',
+    connect: 'Alkalmazás csatlakoztatása',
+    connectHint:
+      'Az alkalmazásban adj hozzá egy Subsonic (vagy OpenSubsonic) szervert ezzel a címmel, a felhasználóneveddel és egy alkalmazásjelszóval.',
+    server: 'Szerver címe',
+    username: 'Felhasználónév',
+    appName: 'Alkalmazás neve',
+    appNamePlaceholder: 'Symfonium a telefonomon',
+    make: 'Alkalmazásjelszó létrehozása',
+    password: 'Alkalmazásjelszó',
+    passwordOnce:
+      'Másold ki most: többé nem jelenik meg. A Downtify-jelszavad nem működik a Subsonic-alkalmazásokban.',
+    copy: 'Másolás',
+    copied: 'Kimásolva',
+    listed:
+      'Minden alkalmazásjelszó megjelenik a Párosított alkalmazások között, ahol leválaszthatod.',
+  },
   apps: {
     serverGroup: 'Ez a szerver',
     serverGroupHint: 'Hogyan látják ezt a szervert a Downtify alkalmazások.',
