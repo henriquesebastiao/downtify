@@ -338,6 +338,7 @@ import PageHeader from '/src/components/library/PageHeader.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
+import { sendInChunks } from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'
 import { formatBytes } from '/src/lib/format'
 import { lengthDiff } from '/src/lib/replaceAudio'
@@ -441,9 +442,9 @@ async function search(files) {
   error.value = ''
   try {
     // The server takes 50 files a request.
-    for (let i = 0; i < files.length; i += 50) {
-      await API.lowBitrateSearch(files.slice(i, i + 50), includeLossless.value)
-    }
+    await sendInChunks(files, 50, (chunk) =>
+      API.lowBitrateSearch(chunk, includeLossless.value)
+    )
     await load()
   } catch (e) {
     error.value = message(e)

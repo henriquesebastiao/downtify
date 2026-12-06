@@ -23,6 +23,7 @@ import {
 } from '/src/lib/upgrade'
 import API from '/src/model/api'
 import { useLibrary } from '/src/model/library'
+import { notifyWaiting } from '/src/model/maintenance'
 
 const status = ref(normalizeStatus(null))
 const jobs = shallowRef([])
@@ -89,6 +90,8 @@ async function run(call) {
   error.value = ''
   try {
     const res = await call()
+    // Kept in line behind another job: the body is not the run's state.
+    if (notifyWaiting(res)) return
     apply(res.data)
     await refreshJobs()
   } catch (err) {

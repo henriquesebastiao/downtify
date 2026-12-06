@@ -125,6 +125,7 @@ export default {
       'features/storage-usage.md': 'Хранилище и объём',
       'features/music-trash.md': 'Музыкальная корзина',
       'features/doctor.md': 'Доктор',
+      'features/maintenance.md': 'Обслуживание',
       'features/backups.md': 'Резервные копии',
       'features/notifications.md': 'Уведомления',
       'features/replace-audio.md': 'Замена аудио',

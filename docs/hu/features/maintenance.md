@@ -1,0 +1,110 @@
+---
+icon: lucide/activity
+---
+
+# Karbantartás
+
+Egyes feladatok a könyvtárad minden dalán végigmennek: hiányzó dalszövegek keresése, hibás fájlok keresése, hangerő mérése. Nagy könyvtárnál sok memóriát használhatnak, kis szerveren pedig több egyszerre az összeset elhasználhatja. A **Karbantartás** oldal egy helyre gyűjti ezeket a feladatokat, és **sorban futtatja** őket, hogy a Downtify a neki adott memórián belül maradjon.
+
+Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelentkezés](users.md#admins-and-users)). Az oldalsávban van, közvetlenül a **Várólista** után. A bejegyzés számot mutat, amíg feladatok futnak vagy várnak.
+
+## Mit mutat az oldal
+
+- **Memória**: mennyi memóriát használ a Downtify, a **keret**, amely alatt igyekszik maradni, és a konténer korlátja, ha van. Üzenet jelenik meg, amikor a memória kezd megtelni.
+- **Javasolt konténerkorlát**: mennyi memóriát adj a konténernek. A **Miért?** megmutatja, mire való a szám egyes részei.
+- **Most fut**: minden futó nagy feladat az előrehaladásával és, ha van elég adat, a hátralévő idő becslésével. A **Részletek** megnyitja a feladat saját képernyőjét, ahol szüneteltetheted vagy leállíthatod.
+- **Sorban áll**: indulásra kész, de a sorára váró feladatok sorrendben. Az **Eltávolítás** kivesz egyet a sorból.
+- **Újraindítás miatt leállt**: feladatok, amelyek futottak vagy vártak, amikor a Downtify újraindult. Ahol az oldal maga el tudja indítani a feladatot, az **Indítás újra** az elejétől indítja. Egyébként a **Megnyitás** a feladat képernyőjére visz.
+- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése és a hangerő-vizsgálat). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
+- **Legutóbbiak**: az utolsó befejezett, leállított vagy sikertelen feladatok.
+
+Az oldal néhány másodpercenként magától frissül, így újratöltés után vagy másik eszközön is pontos. E feladatok képernyői a helyükön maradnak; mostantól azt is jelzik, ha egy feladat a sorára vár.
+
+## Mely feladatok állnak sorba
+
+Ezek a feladatok a soron mennek át, bárhonnan indítod őket:
+
+- a [könyvtárfrissítés](library-upgrade.md), annak vizsgálata és futtatása (dalszövegek, borítók, címkék stb.);
+- a [Doktorból](doctor.md) az állapotellenőrzés, a hibás dalok keresése, az átalakítandó formátumok keresése és az MP3-má alakítás;
+- az [alacsony bitráta](low-bitrate-report.md) keresése;
+- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md)).
+
+Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik vagy a sorban, és a feladat magától elindul, amikor sorra kerül. Semmi nem vész el: a sor mentődik, és újraindítás után a várakozó feladatok az **Újraindítás miatt leállt** alatt jelennek meg. A Doktor egyszerre egy ellenőrzést futtat: amíg egy Doktor-ellenőrzés fut, egy másik indítását a „A Doktor elfoglalt” üzenettel elutasítja ahelyett, hogy sorba állítaná, ezért indítsd újra, amikor a jelenlegi befejeződött.
+
+Ezek **nem** várnak, és soha nem tartjuk vissza őket:
+
+- **Letöltések és figyelés-ellenőrzések.** A memóriára váró feladat soha nem lassít vagy állít le letöltést.
+- **Biztonsági mentések, csillagos értékelések és a Wanted ellenőrzése.** Inkább a hálózatot használják, mint a memóriát, és a mentés soha ne várjon egy hosszú vizsgálat mögött. A csillagos értékelések és a Wanted ellenőrzése futás közben a **Most fut** alatt látszanak.
+- **A Doktor azon feladatai, amelyek szüneteltetik a letöltési sort** (a slskd-vizsgálat és a takarítás). Rövidek, és visszatartásuk szüneteltetve hagyná a letöltéseidet.
+
+## A memóriakeret
+
+A **keret** az a memória, amely alatt a Downtify igyekszik maradni. Az oldalon a **Memória** alatt válassz:
+
+- **Automatikus** (alapértelmezett): a konténer memóriakorlátjának 85%-a. Konténerkorlát nélkül a gép memóriájának fele; az oldal ilyenkor jelzi, hogy nem talált korlátot, és javasolja, hogy állíts be egyet.
+- **Kézzel**: GB-ban megadott szám, 0,1 és 1024 között. Akkor használd, ha az automatikus szám nem illik a telepítésedhez. A 0 azt jelenti: automatikus.
+
+A „használt” néven mutatott szám az a memória, amelyre a konténernek valóban szüksége van, és amely a memória elfogyásánál számít. Nem tartalmazza a gyorsítótárat, amelyet a rendszered már zenefájlok olvasásától is megtölt, és amely felszabadul, ha memória kell. A gyorsítótárat is számoló kijelző, például egy NAS-é, nagyobb számot mutathat.
+
+A Downtify néhány másodpercenként megnézi a memóriát, és három szint egyikébe sorolja:
+
+| Szint        | Használt memória    | Mi történik                                                                               |
+| ------------ | ------------------- | ----------------------------------------------------------------------------------------- |
+| Normál       | A keret 70%-a alatt | Két nagy feladat futhat egyszerre, amíg a használat a keret 40%-a alatt van; fölötte egy. |
+| Óvatos       | 70% és 85% között   | Egyszerre egy nagy feladat.                                                               |
+| Visszatartás | 85% fölött          | Egy nagy feladat sem indul. A sorban várnak.                                              |
+
+A szintek között van hézag, hogy a feladatok ne induljanak és álljanak le néhány másodpercenként egy határ közelében. Az „Óvatos” szintből csak 65% alatt lépünk ki. A „Visszatartás” szintből csak 60% alatt, és legkorábban 30 másodperccel a kezdete után.
+
+Amikor egy visszatartás először indul várakozó feladatokkal, egy **Memória** üzenet megy az [értesítési](notifications.md) csatornáidra. Nem ismétlődik, amíg a visszatartás tart.
+
+::: info Még nem egy feladat közepén
+Egyelőre a keret azt dönti el, mikor **indulnak** a feladatok. Egy már futó feladat nem szünetel menet közben; minden feladat akkor tanulja meg, amikor kis kötegekben dolgozóra alakítják. Addig hagyj mozgásteret a konténerkorlát megadásakor (lásd lent).
+:::
+
+## A javasolt konténerkorlát
+
+Az oldal négy részt összead, és az összeget egész GB-ra kerekíti felfelé:
+
+| Rész                     | Méret                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| Maga a Downtify          | Körülbelül 340 MB                                                                         |
+| A könyvtárad             | Körülbelül 12 MB minden 1000 dalhoz                                                       |
+| Egyidejű letöltések      | Körülbelül 60 MB minden [párhuzamos letöltéshez](download-settings.md#parallel-downloads) |
+| Hely egy nagy feladatnak | Körülbelül 840 MB                                                                         |
+
+A méretek a Downtify 70 000 dalos könyvtáron végzett méréséből származnak; a letöltések mérete becslés, mert abban a tesztben nem volt letöltés. Például 70 000 dal és 8 párhuzamos letöltés 340 + 840 + 480 + 840 = 2500 MB, ezért az oldal **3 GB**-ot javasol. Tekintsd jó kiindulópontnak, nem ígéretnek: a valódi könyvtárakban hosszabbak a címkék, nagyobbak a borítók és több a duplikátum, mint a tesztkönyvtárban.
+
+## Memóriakorlát beállítása a konténernek
+
+Korlát nélkül a Downtify a szerver teljes memóriáját használhatja, és minden más szenved rajta. Korláttal a Downtify látja, mennyi helye van, és azon belül tartja a feladatokat.
+
+### Docker Compose
+
+Add hozzá a `mem_limit` sort a `docker-compose.yml` ([Docker Compose](../getting-started/docker-compose.md)) `downtify` szolgáltatásához, majd az alkalmazáshoz futtasd a `docker compose up -d` parancsot:
+
+```yaml
+services:
+  downtify:
+    image: ghcr.io/henriquesebastiao/downtify:latest
+    mem_limit: 3g
+```
+
+Sima `docker run` esetén add hozzá a `--memory` kapcsolót:
+
+```bash
+docker run -d --memory 3g -p 8000:8000 ghcr.io/henriquesebastiao/downtify:latest
+```
+
+### ZimaOS és más NAS-felületek
+
+Nyisd meg a Downtify alkalmazás menüjét, és válaszd a **Beállítások** pontot (egyes verziókban **Szerkesztés** vagy **Konfigurálás**). Keresd meg a memóriakorlátot, ami általában csúszka vagy MB-ban vagy GB-ban megadható mező a processzorbeállítás közelében, állítsd a javasolt méretre, és mentsd. Az alkalmazás az új korláttal újraindul. A nevek verziónként és NAS-márkánként eltérnek; minden mező, amely memóriakorlátot állít a konténernek, ugyanazt teszi, mint a `mem_limit`.
+
+Az újraindítás után nyisd meg a Karbantartás oldalt: a korlátnak a keret mellett kell látszania, és az **Automatikus** alatti keretnek a korlát 85%-ának kell lennie.
+
+## Jó tudni
+
+- Egy feladat nem fut gyorsabban attól, hogy több memóriát adsz neki; a keret csak azt dönti el, hány fut egyszerre és mikor indulhat új.
+- A szüneteltetett könyvtárfrissítés megtartja a helyét, amíg újra nem indítod vagy le nem állítod, így a többi nagy feladat mögötte vár.
+- A sor és a memóriaszámok nem lassítják a letöltéseket, a keresést vagy a lejátszót.
+- Ha a memória a rendszereden soha nem olvasható (például a Downtify konténeren kívül fut Windowson), az oldal jelzi, hogy nem tudja olvasni a memóriahasználatot, és a feladatok csak sorban, egyesével futnak.

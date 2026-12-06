@@ -18,7 +18,7 @@
 
     <nav class="flex flex-col gap-0.5" :aria-label="t('nav.main')">
       <RouterLink
-        v-for="item in items"
+        v-for="item in visibleItems"
         :key="item.name"
         :to="{ name: item.name }"
         class="group relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors"
@@ -48,6 +48,16 @@
           ]"
           :title="queuePaused ? t('queue.pausedTitle') : undefined"
           >{{ pending }}</span
+        >
+        <span
+          v-if="item.name === 'Maintenance' && maintenanceBadge"
+          class="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
+          :class="
+            collapsed
+              ? 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]'
+              : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px] xl:static xl:ml-auto xl:h-5 xl:min-w-5 xl:px-1.5 xl:text-[11px]'
+          "
+          >{{ maintenanceBadge }}</span
         >
       </RouterLink>
     </nav>
@@ -221,6 +231,7 @@ import { useI18n } from '/src/i18n'
 import { itemTrackCount } from '/src/lib/library'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
+import { useMaintenance } from '/src/model/maintenance'
 import { useQueuePause } from '/src/model/queuePause'
 import { openOnHold, useTrackDropTarget } from '/src/model/trackDrag'
 import { useUpdateCheck } from '/src/model/updateCheck'
@@ -231,6 +242,7 @@ const route = useRoute()
 const library = useLibrary()
 const auth = useAuth()
 const pending = usePendingCount()
+const maintenanceBadge = useMaintenance().badge
 const queuePaused = useQueuePause().paused
 const update = useUpdateCheck().status
 // Songs dragged from a track list are dropped on these playlists, or
@@ -261,6 +273,7 @@ const items = [
     match: ['Album', 'Artist', 'Playlist'],
   },
   { name: 'Queue', icon: 'download', label: 'nav.queue' },
+  { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
   {
     name: 'Discover',
     icon: 'sparkle',
@@ -288,6 +301,11 @@ const items = [
   { name: 'Charts', icon: 'trending', label: 'nav.charts' },
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
 ]
+
+// Maintenance is the admins' page.
+const visibleItems = computed(() =>
+  items.filter((item) => !item.admin || auth.isAdmin.value)
+)
 
 function isActive(item) {
   return route.name === item.name || (item.match || []).includes(route.name)

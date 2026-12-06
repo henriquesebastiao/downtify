@@ -122,6 +122,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Pause downloads while a folder Downtify writes to has less free
     # space than this, in GB (downtify/downloads/disk_guard.py); 0 = never.
     'min_free_space_gb': 5,
+    # Memory the heavy library jobs (Doctor, Library upgrade, loudness...)
+    # share, in GB; 0 = work it out from the container's own limit.
+    'memory_budget_gb': 0,
     'download_delay_seconds': 0,
     'download_retry_budget_minutes': 0,
     'max_track_duration_seconds': MAX_TRACK_DURATION_SECONDS,

@@ -116,6 +116,7 @@ export default {
       'features/storage-usage.md': 'Almacenamiento y uso',
       'features/music-trash.md': 'Papelera de música',
       'features/doctor.md': 'Doctor',
+      'features/maintenance.md': 'Mantenimiento',
       'features/backups.md': 'Copias de seguridad',
       'features/notifications.md': 'Notificaciones',
       'features/replace-audio.md': 'Reemplazar audio',

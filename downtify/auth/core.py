@@ -1168,6 +1168,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST', 'PATCH', 'DELETE'), r'^/api/podcasts/', ADMIN),
         (_m('POST', 'PATCH', 'DELETE'), r'^/api/monitor/', ADMIN),
         (_ALL, r'^/api/(users|activity)(/|$)', ADMIN),
+        (_ALL, r'^/api/maintenance(/|$)', ADMIN),
     ]
 ]
 

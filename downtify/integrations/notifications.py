@@ -62,6 +62,7 @@ EVENTS = (
     'watch_failing',
     'disk_space',
     'spotify',
+    'memory',
 )
 #: Events added after channels were first saved, with the date. A saved
 #: channel that never saw one (``known_events`` lacks it) gets its
@@ -73,7 +74,8 @@ _ADDED_EVENTS = (
     'watch_failing',
     'disk_space',
     'spotify',
-)  # 2026-11
+    'memory',
+)  # 2026-11 and 2026-12 (memory)
 CHANNELS = ('discord', 'ntfy', 'gotify', 'webhook')
 
 #: Settings that are secrets: never sent back to the page.
@@ -105,6 +107,7 @@ _DEFAULT_EVENTS = [
     'watch_failing',
     'disk_space',
     'spotify',
+    'memory',
 ]
 _DEFAULT_PHASES = ['start', 'finish', 'fail']
 
@@ -414,6 +417,9 @@ _EVENT_TEXT = {
     # Spotify changed a query code: found again, or still broken
     # (downtify/metadata/spotify_hashes.py).
     'spotify': ('Spotify', 'Spotify: {n} changes', 'warning'),
+    # Memory use is high, so heavy library jobs wait
+    # (downtify/maintenance/coordinator.py).
+    'memory': ('Memory', 'Memory: {n} changes', 'warning'),
 }
 
 

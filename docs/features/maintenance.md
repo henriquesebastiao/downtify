@@ -1,0 +1,110 @@
+---
+icon: lucide/activity
+---
+
+# Maintenance
+
+Some jobs touch every song in your library: scanning for missing lyrics, looking for broken files, measuring loudness. On a big library they can use a lot of memory, and on a small server several of them at once can use all of it. The **Maintenance** page puts these jobs in one place and makes them **take turns**, so Downtify stays inside the memory you give it.
+
+Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It is in the sidebar, right after **Queue**. The sidebar entry shows a number while jobs are running or waiting.
+
+## What the page shows
+
+- **Memory**: how much memory Downtify is using, the **budget** it tries to stay under, and the container's limit when there is one. A message appears when memory is getting full.
+- **Recommended container limit**: how much memory to give the container. **Why?** shows what each part of that number is for.
+- **Running now**: every big job that is running, with its progress and, once there is enough to go on, about how long it will take. **Details** opens the job's own screen, where you can pause or stop it.
+- **Waiting in line**: jobs that are ready to start but are waiting for a turn, in order. **Remove** takes one out of the line.
+- **Stopped by a restart**: jobs that were running or waiting when Downtify was restarted. Where the page can start the job itself, **Start again** does it, from the beginning. Otherwise **Open** takes you to the job's screen.
+- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, and the loudness scan). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
+- **Recent**: the last jobs that finished, stopped or failed.
+
+The page refreshes by itself every few seconds, so it is right after you reload it or open it on another device. The screens of these jobs stay where they are; they now say when a job is waiting its turn.
+
+## Which jobs wait in line
+
+These jobs go through the line, wherever you start them from:
+
+- the [library upgrade](library-upgrade.md), its scan and its run (lyrics, artwork, tags and so on);
+- the [Doctor's](doctor.md) health check, finding broken songs, finding formats to convert, and converting to MP3;
+- the [low-bitrate](low-bitrate-report.md) search;
+- the loudness scan ([Volume normalization](playback-normalization.md)).
+
+When you start one while another is busy, the screen tells you where you are in line, and the job starts by itself when it is its turn. Nothing is lost: the line is saved, so after a restart the jobs that were waiting show up under **Stopped by a restart**. The Doctor runs one check at a time: while a Doctor check is running, starting another one is refused with a "Doctor is busy" message instead of waiting in line, so start it again once the current one finishes.
+
+These do **not** wait, and are never held back:
+
+- **Downloads and watch checks.** A job waiting for memory never slows or stops a download.
+- **Backups, star ratings and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. Star ratings and the Wanted check show under **Running now** while they run.
+- **Doctor jobs that pause the download queue** (the slskd scan and clean-up). They are short, and holding one would leave your downloads paused.
+
+## The memory budget
+
+The **budget** is the memory Downtify tries to stay under. Under **Memory** on the page, choose:
+
+- **Automatic** (the default): 85% of the container's memory limit. With no container limit, half of the machine's memory, and the page says that no limit was found and suggests you set one.
+- **Set by hand**: a number of GB, from 0.1 to 1024. Use it when the automatic number is wrong for your setup. A number of 0 means automatic.
+
+The number shown as "used" is the memory the container really needs, which is what counts toward running out. It leaves out the cache your system fills just by reading music files, and that cache is freed when memory is needed. A dashboard that counts the cache, such as a NAS's, may show a larger number.
+
+Downtify looks at memory every few seconds and sorts it into three levels:
+
+| Level   | Memory used             | What happens                                                                                 |
+| ------- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| Normal  | Under 70% of the budget | Two big jobs may run at the same time while use is under 40% of the budget; above that, one. |
+| Careful | 70% to 85%              | One big job at a time.                                                                       |
+| Hold    | Above 85%               | No big job starts. They wait in line.                                                        |
+
+The levels have a gap, so jobs do not start and stop every few seconds near a limit. Careful is left only below 65%. Hold is left only below 60%, and never sooner than 30 seconds after it began.
+
+The first time a hold starts with jobs waiting, one **Memory** message goes to your [notification](notifications.md) channels. It does not repeat while the hold lasts.
+
+::: info Not yet in the middle of a job
+For now the budget decides when jobs **start**. A job that is already running is not paused part-way; each job learns to do that when it is changed to work in small batches. Until then, set the container limit with some room (see below).
+:::
+
+## The recommended container limit
+
+The page adds up four parts and rounds the total up to a whole GB:
+
+| Part                       | Size                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| Downtify itself            | About 340 MB                                                                      |
+| Your library               | About 12 MB for every 1,000 songs                                                 |
+| Downloads at the same time | About 60 MB for each [parallel download](download-settings.md#parallel-downloads) |
+| Room for one big job       | About 840 MB                                                                      |
+
+The sizes come from measuring Downtify on a library of 70,000 songs; the download size is an estimate, since no downloads were run in that test. For example, 70,000 songs and 8 parallel downloads give 340 + 840 + 480 + 840 = 2,500 MB, so the page recommends **3 GB**. Treat it as a good starting point, not a promise: real libraries have longer tags, bigger covers and more duplicates than the test library.
+
+## Setting a container memory limit
+
+Without a limit, Downtify can use all the memory of the server, and everything else on it suffers. With a limit, Downtify can see how much room it has and keep jobs inside it.
+
+### Docker Compose
+
+Add `mem_limit` to the `downtify` service of your `docker-compose.yml` ([Docker Compose](../getting-started/docker-compose.md)), then run `docker compose up -d` to apply it:
+
+```yaml
+services:
+  downtify:
+    image: ghcr.io/henriquesebastiao/downtify:latest
+    mem_limit: 3g
+```
+
+With plain `docker run`, add `--memory`:
+
+```bash
+docker run -d --memory 3g -p 8000:8000 ghcr.io/henriquesebastiao/downtify:latest
+```
+
+### ZimaOS and other NAS screens
+
+Open the Downtify app's menu and choose **Settings** (on some versions, **Edit** or **Configure**). Find the memory limit, which is usually a slider or a field in MB or GB near the CPU setting, set it to the recommended size and save. The app restarts with the new limit. The names differ between versions and between NAS brands; any field that sets a memory limit on the container does the same thing as `mem_limit`.
+
+After the restart, open the Maintenance page: it should show the limit next to the budget, and the budget under **Automatic** should be 85% of it.
+
+## Good to know
+
+- A job does not run faster because you gave it more memory; the budget only decides how many run at once and when a new one may start.
+- A paused library upgrade still holds its turn until you resume or stop it, so other big jobs wait behind it.
+- The line and the memory numbers do not slow down downloads, search or the player.
+- If memory is never read on your system (for example Downtify runs outside a container on Windows), the page says it cannot read memory use, and jobs only take turns, one at a time.

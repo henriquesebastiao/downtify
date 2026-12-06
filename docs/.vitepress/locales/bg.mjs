@@ -116,6 +116,7 @@ export default {
       'features/storage-usage.md': 'Хранилище и използване',
       'features/music-trash.md': 'Кошче за музика',
       'features/doctor.md': 'Доктор',
+      'features/maintenance.md': 'Поддръжка',
       'features/backups.md': 'Резервни копия',
       'features/notifications.md': 'Известия',
       'features/replace-audio.md': 'Замяна на аудио',

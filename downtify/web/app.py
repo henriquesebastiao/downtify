@@ -86,6 +86,8 @@ from downtify.library.track_owners import TrackOwners
 from downtify.library.trash import trash_from_env
 from downtify.library.usage import UsageSnapshots
 from downtify.library.visibility import LibraryVisibility
+from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import gate as maintenance_gate
 from downtify.metadata import spotify_hashes
 from downtify.monitor import watch_reads
 from downtify.monitor.core import (
@@ -155,6 +157,7 @@ from downtify.web.etag import JsonETagMiddleware
 from downtify.web.routes import acoustid as acoustid_routes
 from downtify.web.routes import aurral as aurral_routes
 from downtify.web.routes import backups as backup_routes
+from downtify.web.routes import maintenance as maintenance_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import notifications as notification_routes
 from downtify.web.routes import spotify_companion as spotify_companion_routes
@@ -683,6 +686,15 @@ def build_app() -> FastAPI:
         app_state.spawn_task(
             usage_service.disk_guard_loop(), name='disk-guard-loop'
         )
+        # Heavy library jobs take turns under a memory budget
+        # (downtify/maintenance/coordinator.py).
+        try:
+            maintenance_routes.configure()
+        except Exception:
+            logger.exception('Maintenance: could not start the coordinator')
+        app_state.spawn_task(
+            maintenance_routes.maintenance_loop(), name='maintenance-loop'
+        )
         # Saved artist photos/banners swapped for sharper copies once a
         # day (downtify/discovery/artist_art_sharpen.py).
         app_state.spawn_task(
@@ -765,6 +777,9 @@ def build_app() -> FastAPI:
 
         yield
 
+        # A later app in the same process starts clean.
+        coordinator_module.coordinator = None
+        maintenance_gate.set_loop(None)
         if app_state.state.discovery is not None:
             await app_state.state.discovery.stop()
             app_state.state.discovery = None

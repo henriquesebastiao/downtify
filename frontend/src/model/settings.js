@@ -96,6 +96,7 @@ const settings = ref({
   match_folder_case: true,
   max_parallel_downloads: 3,
   min_free_space_gb: 5,
+  memory_budget_gb: 0,
   download_delay_seconds: 0,
   max_track_duration_seconds: 600,
   external_sync_delay_seconds: 0,

@@ -114,6 +114,8 @@ from downtify.library.paths import SLSKD_LIBRARY_PREFIX, locate_library_file
 from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.library.trash import TrashError
 from downtify.library.usage import duplicates
+from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance.coordinator import NotReady
 from downtify.metadata import deezer, spotify
 from downtify.playlists import m3u
 from downtify.playlists.identity import made_by_downtify, playlist_key
@@ -245,6 +247,38 @@ def _start(kind: str, work: Callable[[dict[str, Any]], Any]) -> dict[str, Any]:
 
     asyncio.get_running_loop().create_task(run())
     return _public_job()
+
+
+def when_free(start: Callable[[], dict[str, Any]]) -> Callable[[], Any]:
+    """*start*, but a Doctor that got busy meanwhile (another queued Doctor
+    job, or an slskd one that started at once) means "not ready yet": the
+    run stays in line instead of failing with ``doctor_busy``."""
+
+    def go() -> dict[str, Any]:
+        if _busy():
+            raise NotReady
+        return start()
+
+    return go
+
+
+async def _heavy(
+    kind: str,
+    start: Callable[[], dict[str, Any]],
+    options: Optional[dict[str, Any]] = None,
+) -> Any:
+    """Start a heavy Doctor job when the coordinator has a turn free, else
+    queue it (202). The Doctor's own one-job rule stays: a busy Doctor
+    refuses at once, as it always did."""
+
+    if _busy():
+        raise HTTPException(409, detail={'code': 'doctor_busy'})
+
+    return await maintenance_gate.run(kind, when_free(start), options=options)
+
+
+def _state_settings() -> dict[str, Any]:
+    return app_state.state.settings
 
 
 def _mark(kind: str, *, done: bool) -> None:
@@ -409,14 +443,18 @@ def _rescan(
 # ---------------------------------------------------------------------------
 
 
-@router.post('/scan')
-async def doctor_scan() -> dict[str, Any]:
-    """Look for everything the Doctor knows how to find. Changes nothing."""
-
+def health_starter() -> Callable[[], dict[str, Any]]:
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await asyncio.to_thread(_health, job)
 
-    return _start('health', work)
+    return lambda: _start('health', work)
+
+
+@router.post('/scan')
+async def doctor_scan() -> Any:
+    """Look for everything the Doctor knows how to find. Changes nothing."""
+
+    return await _heavy('doctor_health', health_starter())
 
 
 def _health(job: dict[str, Any]) -> dict[str, Any]:
@@ -1676,19 +1714,31 @@ class FormatConvert(BaseModel):
     files: list[str] = Field(min_length=1, max_length=CONVERT_MAX)
 
 
-@router.post('/formats/scan')
-async def formats_scan(payload: FormatScan) -> dict[str, Any]:
-    """List the library files in *formats* (FLAC, WAV, …) with their size
-    and the size they would have as MP3s. Changes nothing."""
+def formats_starter(
+    chosen: Optional[list[str]] = None,
+) -> tuple[Callable[[], dict[str, Any]], dict[str, Any]]:
+    """The start of a formats scan, and its options for the history.
+    With no *chosen* formats the saved ``avoid_formats`` are scanned."""
 
-    formats = normalize_formats(payload.formats)
+    if chosen is None:
+        chosen = list(_state_settings().get('avoid_formats') or [])
+    formats = normalize_formats(chosen)
     if not formats:
         raise HTTPException(400, detail={'code': 'formats_none'})
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await asyncio.to_thread(_formats_found, job, formats)
 
-    return _start('formats', work)
+    return lambda: _start('formats', work), {'formats': formats}
+
+
+@router.post('/formats/scan')
+async def formats_scan(payload: FormatScan) -> Any:
+    """List the library files in *formats* (FLAC, WAV, …) with their size
+    and the size they would have as MP3s. Changes nothing."""
+
+    start, options = formats_starter(payload.formats)
+    return await _heavy('doctor_formats', start, options)
 
 
 def _formats_found(job: dict[str, Any], formats: list[str]) -> dict[str, Any]:
@@ -1725,9 +1775,7 @@ def _formats_found(job: dict[str, Any], formats: list[str]) -> dict[str, Any]:
 
 
 @router.post('/formats/convert')
-async def formats_convert(
-    payload: FormatConvert, request: Request
-) -> dict[str, Any]:
+async def formats_convert(payload: FormatConvert, request: Request) -> Any:
     """Convert *files* (from the last format scan) to MP3 at the
     Downloads quality: each new MP3 takes over the old file's playlists,
     likes and watches, and the old file goes to the music trash when it
@@ -1753,7 +1801,11 @@ async def formats_convert(
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await _convert_files(job, files, user_id)
 
-    return _start('convert', work)
+    return await _heavy(
+        'doctor_convert',
+        lambda: _start('convert', work),
+        {'files': len(files)},
+    )
 
 
 def _mp3_name(name: str) -> str:
@@ -1987,23 +2039,33 @@ class BrokenScan(BaseModel):
     thorough: bool = False
 
 
-@router.post('/broken/scan')
-async def broken_scan(payload: Optional[BrokenScan] = None) -> dict[str, Any]:
-    """List the songs in the downloads folder that don't play (empty, or
-    not readable as audio) and the pieces unfinished downloads left
-    (``.part``, ``.ytdl``, ``.webm``...). With ``thorough`` every song
-    is also decoded once, and those that decode clearly short of their
-    stated length or with many errors are listed too. Changes nothing."""
-
+def broken_starter(
+    thorough: bool = False,
+) -> Callable[[], dict[str, Any]]:
     root = _downloads_root()
-    thorough = bool(payload and payload.thorough)
     if thorough and not downloader.can_decode_check():
         raise HTTPException(503, detail={'code': 'broken_no_ffmpeg'})
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await asyncio.to_thread(_broken_found, job, root, thorough)
 
-    return _start('broken', work)
+    return lambda: _start('broken', work)
+
+
+@router.post('/broken/scan')
+async def broken_scan(payload: Optional[BrokenScan] = None) -> Any:
+    """List the songs in the downloads folder that don't play (empty, or
+    not readable as audio) and the pieces unfinished downloads left
+    (``.part``, ``.ytdl``, ``.webm``...). With ``thorough`` every song
+    is also decoded once, and those that decode clearly short of their
+    stated length or with many errors are listed too. Changes nothing."""
+
+    thorough = bool(payload and payload.thorough)
+    return await _heavy(
+        'doctor_broken',
+        broken_starter(thorough),
+        {'thorough': thorough},
+    )
 
 
 def _broken_found(

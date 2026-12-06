@@ -41,6 +41,7 @@ import re
 from pathlib import Path
 from typing import (
     Any,
+    Callable,
     Optional,
 )
 from urllib.parse import quote
@@ -70,6 +71,7 @@ from downtify.library.metadata import read_audio_metadata
 from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
 )
+from downtify.maintenance import gate as maintenance_gate
 from downtify.playlists.likes import (
     content_key_for,
 )
@@ -688,10 +690,20 @@ def library_upgrade_jobs(
     return runner.db.jobs(int(run['id']), status=status, limit=limit)
 
 
+def _refuse_if_upgrade_busy(runner: Any) -> None:
+    """A second scan or start while one runs is refused at once, as it
+    always was, instead of waiting in line to run again later."""
+
+    if runner.busy():
+        raise HTTPException(
+            status_code=409, detail='A library upgrade is already running'
+        )
+
+
 @router.post('/api/library/upgrade/scan')
 async def library_upgrade_scan(
     payload: dict[str, Any] = Body(default={}),
-) -> dict[str, Any]:
+) -> Any:
     """Look at every library track and report what is behind.
 
     Nothing is written: the scan fills a queue the client then confirms
@@ -699,26 +711,45 @@ async def library_upgrade_scan(
     """
 
     runner = _require_upgrade_runner()
-    try:
-        return runner.start_scan(_upgrade_options(payload))
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    options = _upgrade_options(payload)
+    _refuse_if_upgrade_busy(runner)
+
+    def start() -> dict[str, Any]:
+        try:
+            return runner.start_scan(options)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return await maintenance_gate.run(
+        'upgrade_scan',
+        start,
+        options={
+            'categories': list(getattr(options, 'categories', None) or [])
+        },
+    )
 
 
 @router.post('/api/library/upgrade/start')
 async def library_upgrade_start(
     payload: dict[str, Any] = Body(default={}),
-) -> dict[str, Any]:
+) -> Any:
     """Begin upgrading the scanned tracks, for the chosen categories."""
 
     runner = _require_upgrade_runner()
     categories = library_upgrade.normalize_categories(
         (payload or {}).get('categories')
     )
-    try:
-        return runner.start(categories)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    _refuse_if_upgrade_busy(runner)
+
+    def start() -> dict[str, Any]:
+        try:
+            return runner.start(categories)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return await maintenance_gate.run(
+        'upgrade_run', start, options={'categories': list(categories)}
+    )
 
 
 @router.post('/api/library/upgrade/pause')
@@ -773,22 +804,56 @@ async def loudness_status(request: Request) -> dict[str, Any]:
     return await asyncio.to_thread(state.loudness_analyzer.status)
 
 
+def loudness_starter(request: Optional[Request]) -> Callable[[], Any]:
+    """Measure every track *request* may browse; returns the status."""
+
+    def start() -> dict[str, Any]:
+        runner = state.loudness_analyzer
+        if runner is None:
+            raise HTTPException(status_code=503, detail='Starting up')
+        try:
+            # No request: the Maintenance page's start, which is admin-only
+            # and measures the whole library, as an admin's request does.
+            entries = (
+                access.listing_for_request(app_state.library_context())
+                if request is None
+                else access.entries_for_request(request)
+            )
+            runner.start([entry['file'] for entry in entries])
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return runner.status()
+
+    return start
+
+
+async def refuse_if_loudness_active() -> None:
+    """A second Loudness start while one runs is refused at once, not
+    queued to measure the whole library again."""
+
+    runner = state.loudness_analyzer
+    if runner is None:
+        return
+    if (await asyncio.to_thread(runner.status)).get('active'):
+        raise HTTPException(
+            status_code=409, detail='An analysis is already running'
+        )
+
+
 @router.post('/api/library/loudness/{action}')
-async def control_loudness(request: Request, action: str) -> dict[str, Any]:
+async def control_loudness(request: Request, action: str) -> Any:
     if not deps.request_is_admin(request):
         raise HTTPException(status_code=403, detail='This needs an admin')
     runner = state.loudness_analyzer
     if runner is None:
         raise HTTPException(status_code=503, detail='Starting up')
+    if action == 'start':
+        await refuse_if_loudness_active()
+        return await maintenance_gate.run(
+            'loudness', loudness_starter(request), on_loop=False
+        )
     try:
-        if action == 'start':
-            entries = await asyncio.to_thread(
-                access.entries_for_request, request
-            )
-            await asyncio.to_thread(
-                runner.start, [entry['file'] for entry in entries]
-            )
-        elif action == 'pause':
+        if action == 'pause':
             runner.pause()
         elif action == 'resume':
             runner.resume()

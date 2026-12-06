@@ -528,19 +528,25 @@ def lyrics_outcome(db: LibraryUpgradeDB, run_id: int) -> dict[str, int]:
     (``pending``)."""
 
     found = {'added': 0, 'not_found': 0, 'failed': 0, 'pending': 0}
+    # Counted by the database: reading every row of a big run into Python
+    # (70,000 on a big library) takes minutes while other threads are busy,
+    # as each row fetch waits for the interpreter lock.
     with db.db.connect() as conn:
         rows = conn.execute(
-            """SELECT status, changed FROM library_upgrade_jobs
-               WHERE run_id = ? AND categories LIKE ?""",
-            (run_id, '%"lyrics"%'),
+            """SELECT status,
+                      CASE WHEN changed LIKE ? THEN 1 ELSE 0 END,
+                      COUNT(*)
+               FROM library_upgrade_jobs
+               WHERE run_id = ? AND categories LIKE ?
+               GROUP BY 1, 2""",
+            ('%"lyrics"%', run_id, '%"lyrics"%'),
         ).fetchall()
     for row in rows:
-        status = str(row['status'])
+        status, added, count = str(row[0]), row[1], row[2]
         if status == JOB_FAILED:
-            found['failed'] += 1
+            found['failed'] += int(count)
         elif status in {JOB_DONE, JOB_SKIPPED}:
-            added = 'lyrics' in _json_list(row['changed'])
-            found['added' if added else 'not_found'] += 1
+            found['added' if added else 'not_found'] += int(count)
         else:
-            found['pending'] += 1
+            found['pending'] += int(count)
     return found

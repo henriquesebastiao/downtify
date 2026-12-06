@@ -124,6 +124,7 @@ export default {
       'features/storage-usage.md': 'Storage & Usage',
       'features/music-trash.md': 'Music Trash',
       'features/doctor.md': 'Doctor',
+      'features/maintenance.md': 'Maintenance',
       'features/backups.md': 'Backups',
       'features/notifications.md': 'Notifications',
       'features/replace-audio.md': 'Replace Audio',

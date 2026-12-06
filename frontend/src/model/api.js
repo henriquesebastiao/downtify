@@ -1372,6 +1372,19 @@ function writePlaylistM3u(payload) {
   return API.post('/api/playlist/m3u', payload)
 }
 
+// ── Maintenance ─────────────────────────────────────────────────────
+function maintenance() {
+  return API.get('/api/maintenance', { quiet: true })
+}
+
+function startMaintenance(kind) {
+  return API.post(`/api/maintenance/start/${encodeURIComponent(kind)}`)
+}
+
+function removeMaintenanceRun(runId) {
+  return API.delete(`/api/maintenance/runs/${encodeURIComponent(runId)}`)
+}
+
 // ── Queue ────────────────────────────────────────────────────────────
 function getQueue() {
   return API.get('/api/queue')
@@ -1546,6 +1559,9 @@ export default {
   importExternalPlaylists,
   getTrackLoudness,
   getLoudnessStatus,
+  maintenance,
+  startMaintenance,
+  removeMaintenanceRun,
   controlLoudness,
   editLibraryPlaylistTracks,
   reorderLibraryPlaylist,

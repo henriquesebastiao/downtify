@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from loguru import logger
 from pydantic import BaseModel
 
 from downtify.integrations import notifications
@@ -35,6 +36,7 @@ from downtify.services import downloads as download_service
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import low_bitrate as low_bitrate_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import wanted as wanted_routes
 
@@ -394,6 +396,69 @@ SOURCES = {
     'wanted': wanted_tasks,
     'upgrade': upgrade_tasks,
 }
+
+
+def loudness_tasks() -> list[Task]:
+    """The loudness scan while it runs. For the Maintenance page and its
+    coordinator only: not registered in ``SOURCES``, so it sends nothing."""
+
+    runner = app_state.state.loudness_analyzer
+    if runner is None:
+        return []
+    status = runner.status()
+    if not status.get('active'):
+        return []
+    return [
+        Task(
+            key='loudness:scan',
+            kind='loudness',
+            title='Loudness scan',
+            state='running',
+            done=int(status.get('done') or 0) + int(status.get('failed') or 0),
+            total=int(status.get('total') or 0),
+            step='Measuring loudness',
+        )
+    ]
+
+
+def low_bitrate_tasks() -> list[Task]:
+    """The Low bitrate search while files are searched; same use as
+    :func:`loudness_tasks`."""
+
+    searches = list(low_bitrate_routes._searches.values())
+    active = [s for s in searches if s.get('state') in {'queued', 'searching'}]
+    if not active:
+        return []
+    return [
+        Task(
+            key='low_bitrate:search',
+            kind='low_bitrate',
+            title='Low bitrate: searching for better copies',
+            state='running',
+            step=f'Searching Soulseek for {len(active):,} files',
+        )
+    ]
+
+
+#: What the Maintenance page and the coordinator see: every source the
+#: notifications have, and the two that only they read.
+MAINTENANCE_SOURCES = {
+    **SOURCES,
+    'loudness': loudness_tasks,
+    'low_bitrate': low_bitrate_tasks,
+}
+
+
+def maintenance_tasks() -> list[Task]:
+    tasks: list[Task] = []
+    for name, source in MAINTENANCE_SOURCES.items():
+        try:
+            tasks.extend(source())
+        except Exception:
+            logger.opt(exception=True).debug(
+                'maintenance: reading {} failed', name
+            )
+    return tasks
 
 
 # ---------------------------------------------------------------------------

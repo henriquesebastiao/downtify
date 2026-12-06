@@ -1,0 +1,714 @@
+"""Heavy library jobs take turns under a memory budget.
+
+The coordinator never runs a job itself. A caller asks for a turn with
+``request``; the coordinator calls the caller's ``start`` function when a
+slot is free, and otherwise keeps the run in a line. ``tick`` (called every
+few seconds from a worker thread) watches the running tasks and the memory,
+and starts the next waiting run when it is safe.
+
+Running heavy jobs are found through the same task records the
+notifications use, so a job started from its own page still counts.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+from loguru import logger
+
+from downtify.integrations import notifications
+from downtify.integrations.notifications import Task
+from downtify.maintenance.memory import (
+    MemoryLevel,
+    MemoryReading,
+    budget_bytes,
+    read_memory,
+    slots,
+    trim,
+)
+
+HISTORY_MAX = 30
+#: A started run with no matching task after this long is recorded as done.
+GRACE_SECONDS = 30.0
+#: Progress samples older than this are dropped.
+SAMPLE_WINDOW = 600.0
+#: The two samples used for a speed must be at least this far apart.
+SAMPLE_MIN_SPAN = 60.0
+#: While nothing runs or waits and nobody looks at the page, the sources
+#: are read only this often (the memory is read on every tick).
+IDLE_SOURCES_SECONDS = 30.0
+#: The page counts as watched this long after its last reading.
+WATCHED_SECONDS = 15.0
+
+
+class NotReady(Exception):
+    """Raised by a ``start`` that cannot begin yet (for example the Doctor
+    is busy with another job). The run stays first in line and is tried
+    again on a later tick; it is not recorded as failed."""
+
+
+@dataclass
+class HeavyKind:
+    kind: str
+    title: str
+    #: The Vue route name that shows this job.
+    screen: str
+    #: ``Task.kind`` and the start of ``Task.title`` of its task record.
+    task_kind: str
+    task_title_prefix: str
+
+
+def _kinds(*items: HeavyKind) -> dict[str, HeavyKind]:
+    return {item.kind: item for item in items}
+
+
+# The titles come from downtify/web/routes/notifications.py (upgrade_title,
+# DOCTOR_TITLES). The Upgrade's scan and run are both Task kind 'upgrade'
+# titled 'Library upgrade ...', so either kind matches any running upgrade.
+# Loudness and the low-bitrate search have task records too
+# (maintenance_tasks in the same file), titled 'Loudness ...' and
+# 'Low bitrate ...'; the prefixes below match those titles.
+HEAVY_KINDS: dict[str, HeavyKind] = _kinds(
+    HeavyKind(
+        'upgrade_scan',
+        'Library upgrade scan',
+        'Upgrade',
+        'upgrade',
+        'Library upgrade',
+    ),
+    HeavyKind(
+        'upgrade_run',
+        'Library upgrade',
+        'Upgrade',
+        'upgrade',
+        'Library upgrade',
+    ),
+    HeavyKind(
+        'doctor_health',
+        'Doctor health check',
+        'Settings',
+        'doctor',
+        'Doctor health check',
+    ),
+    HeavyKind(
+        'doctor_formats',
+        'Find formats to convert',
+        'Settings',
+        'doctor',
+        'Doctor: find formats',
+    ),
+    HeavyKind(
+        'doctor_convert',
+        'Convert to MP3',
+        'Settings',
+        'doctor',
+        'Doctor: convert to MP3',
+    ),
+    HeavyKind(
+        'doctor_broken',
+        'Find broken songs',
+        'Settings',
+        'doctor',
+        'Doctor: find broken songs',
+    ),
+    HeavyKind('loudness', 'Loudness scan', 'Settings', 'loudness', 'Loudness'),
+    HeavyKind(
+        'low_bitrate_find',
+        'Find low-bitrate songs',
+        'LowBitrate',
+        'low_bitrate',
+        'Low bitrate',
+    ),
+)
+
+coordinator: Optional['Coordinator'] = None
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
+def _matches(kind: HeavyKind, task: Task) -> bool:
+    return task.kind == kind.task_kind and task.title.startswith(
+        kind.task_title_prefix
+    )
+
+
+def _matching_kind(task: Task) -> Optional[HeavyKind]:
+    for kind in HEAVY_KINDS.values():
+        if _matches(kind, task):
+            return kind
+    return None
+
+
+class _Live:
+    """Memory-only facts about a run that was started."""
+
+    def __init__(self, started_clock: float, ignore: set[str]) -> None:
+        self.started_clock = started_clock
+        #: Tasks that were already running before this run started.
+        self.ignore = ignore
+        self.task_key: Optional[str] = None
+
+
+class Coordinator:
+    def __init__(
+        self,
+        sources: Callable[[], list[Task]],
+        settings: Callable[[], dict],
+        read: Callable[[], MemoryReading] = read_memory,
+        clock: Callable[[], float] = time.monotonic,
+        emit: Callable[[str, str, str], None] = notifications.emit,
+    ) -> None:
+        self._sources = sources
+        self._settings = settings
+        self._read = read
+        self._clock = clock
+        self._emit = emit
+        self._lock = threading.Lock()
+        self._path: Optional[Path] = None
+        self._level = MemoryLevel()
+        self._running: list[dict] = []
+        self._waiting: list[dict] = []
+        self._interrupted: list[dict] = []
+        self._history: list[dict] = []
+        self._live: dict[str, _Live] = {}
+        self._starts: dict[str, Callable[[], Any]] = {}
+        self._samples: dict[str, list[tuple[float, int]]] = {}
+        self._progress: dict[str, tuple[int, int]] = {}
+        self._hold_notified = False
+        self._last_used: Optional[int] = None
+        self._last_budget: Optional[int] = None
+        #: What the last tick/refresh read, for the page and for requests
+        #: made on the event loop (which must not wait on a source).
+        self._tasks: list[Task] = []
+        self._reading: Optional[MemoryReading] = None
+        self._checked_at: Optional[str] = None
+        self._sources_clock: Optional[float] = None
+        self._viewed_clock: Optional[float] = None
+        self._saw_heavy = False
+
+    def touch(self) -> None:
+        """The page was just served: read the sources on every tick for a
+        while."""
+
+        with self._lock:
+            self._viewed_clock = self._clock()
+
+    # -- saving ----------------------------------------------------------
+
+    def configure(self, path: Optional[Path]) -> None:
+        with self._lock:
+            self._path = Path(path) if path else None
+            if self._path is None:
+                return
+            try:
+                data = json.loads(self._path.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                data = {}
+            if not isinstance(data, dict):
+                data = {}
+            # One interrupted run per kind: the newest wins (a run that was
+            # running or waiting is newer than one already interrupted).
+            old: dict[str, dict] = {}
+            groups = [
+                (key, self._valid_runs(data.get(key)))
+                for key in ('running', 'waiting', 'interrupted')
+            ]
+            groups.append(('interrupted', list(self._interrupted)))
+            for key, runs in groups:
+                for run in runs:
+                    if key != 'interrupted':
+                        run['state'] = 'interrupted'
+                    old.setdefault(run['kind'], run)
+            self._interrupted = list(old.values())
+            self._history = self._valid_runs(data.get('history'))[:HISTORY_MAX]
+            self._save()
+
+    @staticmethod
+    def _valid_runs(value: Any) -> list[dict]:
+        """The entries of a saved list that can be used: dicts with a
+        string ``run_id`` and ``kind``. Anything else is left out."""
+
+        if not isinstance(value, list):
+            return []
+        return [
+            r
+            for r in value
+            if isinstance(r, dict)
+            and isinstance(r.get('run_id'), str)
+            and isinstance(r.get('kind'), str)
+        ]
+
+    def _save(self) -> None:
+        if self._path is None:
+            return
+        data = {
+            'running': self._running,
+            'waiting': self._waiting,
+            'interrupted': self._interrupted,
+            'history': self._history,
+        }
+        try:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self._path.with_suffix('.tmp')
+            tmp.write_text(json.dumps(data, indent=1), encoding='utf-8')
+            tmp.replace(self._path)
+        except OSError:
+            logger.opt(exception=True).debug('maintenance: save failed')
+
+    # -- helpers (lock held) ---------------------------------------------
+
+    @staticmethod
+    def _new_run(kind: str, options: Optional[dict]) -> dict:
+        return {
+            'run_id': uuid.uuid4().hex[:12],
+            'kind': kind,
+            'options': dict(options or {}),
+            'state': 'waiting',
+            'requested_at': _now_iso(),
+            'started_at': None,
+            'finished_at': None,
+            'error': None,
+        }
+
+    def _finish(
+        self, run: dict, state: str, error: Optional[str] = None
+    ) -> None:
+        if run in self._running:
+            self._running.remove(run)
+        self._live.pop(run['run_id'], None)
+        self._starts.pop(run['run_id'], None)
+        run['state'] = state
+        run['finished_at'] = _now_iso()
+        run['error'] = error or None
+        self._history.insert(0, run)
+        del self._history[HISTORY_MAX:]
+
+    def _mark_started(self, run: dict, tasks: list[Task]) -> None:
+        run['state'] = 'running'
+        run['started_at'] = _now_iso()
+        self._running.append(run)
+        ignore = {t.key for t in tasks if t.state == 'running'}
+        self._live[run['run_id']] = _Live(self._clock(), ignore)
+
+    def _heavy_running(self, tasks: list[Task]) -> int:
+        """Running heavy tasks, plus started runs whose task isn't there
+        yet. A run and its own task are one slot."""
+
+        heavy = {
+            t.key: t
+            for t in tasks
+            if t.state == 'running' and _matching_kind(t) is not None
+        }
+        keys = set(heavy)
+        claimed = {
+            live.task_key
+            for live in self._live.values()
+            if live.task_key in keys
+        }
+        # A run not yet joined to a task may be one of the unclaimed
+        # tasks, but only one of its own kind that it did not see running
+        # when it started. Otherwise it takes a slot of its own.
+        free = keys - claimed
+        extra = 0
+        for run in self._running:
+            live = self._live[run['run_id']]
+            if live.task_key is not None:
+                continue
+            kind = HEAVY_KINDS[run['kind']]
+            match = next(
+                (
+                    k
+                    for k in sorted(free)
+                    if k not in live.ignore and _matches(kind, heavy[k])
+                ),
+                None,
+            )
+            if match is None:
+                extra += 1
+            else:
+                free.discard(match)
+                claimed.add(match)
+        return len(claimed) + len(free) + extra
+
+    def _free_slot(self, tasks: list[Task], level: str) -> bool:
+        used, budget = self._last_used, self._last_budget
+        return self._heavy_running(tasks) < slots(level, used, budget)
+
+    # -- requests --------------------------------------------------------
+
+    def request(
+        self,
+        kind: str,
+        start: Callable[[], Any],
+        *,
+        options: Optional[dict] = None,
+        use_cache: bool = False,
+    ) -> dict:
+        """*use_cache*: decide from what the last :meth:`refresh` or
+        :meth:`tick` read, without calling a source or the memory reader
+        (for the event loop, where a slow source would freeze the app)."""
+
+        if kind not in HEAVY_KINDS:
+            raise ValueError(f'unknown heavy job: {kind}')
+        if use_cache:
+            # Never a source or the reader. With no reading yet (the first
+            # refresh has not finished), decide as if memory is unreadable
+            # and nothing else runs: normal level, one slot, and this
+            # coordinator's own running jobs.
+            with self._lock:
+                tasks = list(self._tasks)
+                reading = self._reading or MemoryReading(
+                    None, None, None, 'unknown'
+                )
+        else:
+            tasks = self._sources()
+            reading = self._read()
+        with self._lock:
+            for i, run in enumerate(self._waiting):
+                if run['kind'] == kind:
+                    return {
+                        'run_id': run['run_id'],
+                        'state': 'waiting',
+                        'position': i + 1,
+                        'result': None,
+                    }
+            # Starting again replaces the "stopped by a restart" row.
+            self._interrupted = [
+                r for r in self._interrupted if r['kind'] != kind
+            ]
+            self._measure(reading)
+            self._level.update(
+                self._last_used, self._last_budget, self._clock()
+            )
+            run = self._new_run(kind, options)
+            if not self._waiting and self._free_slot(tasks, self._level.level):
+                self._mark_started(run, tasks)
+                self._save()
+                immediate = True
+            else:
+                self._waiting.append(run)
+                self._starts[run['run_id']] = start
+                self._save()
+                immediate = False
+                position = len(self._waiting)
+        if not immediate:
+            return {
+                'run_id': run['run_id'],
+                'state': 'waiting',
+                'position': position,
+                'result': None,
+            }
+        try:
+            result = start()
+        except NotReady:
+            # Not able to begin after all (a Doctor job began meanwhile):
+            # first in line, like a start that was not ready on a tick.
+            with self._lock:
+                if run in self._running:
+                    self._running.remove(run)
+                self._live.pop(run['run_id'], None)
+                run['state'] = 'waiting'
+                run['started_at'] = None
+                self._waiting.insert(0, run)
+                self._starts[run['run_id']] = start
+                self._save()
+                position = self._waiting.index(run) + 1
+            return {
+                'run_id': run['run_id'],
+                'state': 'waiting',
+                'position': position,
+                'result': None,
+            }
+        except BaseException:
+            with self._lock:
+                if run in self._running:
+                    self._running.remove(run)
+                self._live.pop(run['run_id'], None)
+                self._save()
+            raise
+        return {
+            'run_id': run['run_id'],
+            'state': 'running',
+            'position': None,
+            'result': result,
+        }
+
+    def remove(self, run_id: str) -> bool:
+        with self._lock:
+            for group in (self._waiting, self._interrupted):
+                for run in group:
+                    if run['run_id'] == run_id:
+                        group.remove(run)
+                        self._starts.pop(run_id, None)
+                        self._save()
+                        return True
+        return False
+
+    def _measure(self, reading: MemoryReading) -> None:
+        setting = self._settings().get('memory_budget_gb') or 0
+        try:
+            setting = float(setting)
+        except (TypeError, ValueError):
+            setting = 0
+        self._last_used = reading.used
+        self._last_budget = budget_bytes(setting, reading)
+
+    # -- the loop --------------------------------------------------------
+
+    def refresh(self, sources: bool = True) -> list[Task]:
+        """Read the sources and the memory now and keep them (worker
+        thread: either may be slow). With *sources* false only the memory
+        is read and the last task list is kept."""
+
+        tasks = self._sources() if sources else None
+        reading = self._read()
+        with self._lock:
+            if tasks is not None:
+                self._tasks = list(tasks)
+                self._sources_clock = self._clock()
+                self._saw_heavy = any(
+                    t.state == 'running' and _matching_kind(t) is not None
+                    for t in tasks
+                )
+            else:
+                tasks = list(self._tasks)
+            self._reading = reading
+            self._checked_at = _now_iso()
+        return tasks
+
+    def _sources_due(self) -> bool:
+        """Whether this tick reads the sources. They can be slow (the
+        Upgrade counts rows), so an idle, unwatched Downtify reads them
+        only now and then."""
+
+        with self._lock:
+            now = self._clock()
+            if self._running or self._waiting or self._saw_heavy:
+                return True
+            viewed = self._viewed_clock
+            if viewed is not None and now - viewed < WATCHED_SECONDS:
+                return True
+            last = self._sources_clock
+            return last is None or now - last >= IDLE_SOURCES_SECONDS
+
+    def tick(self) -> None:
+        tasks = self.refresh(sources=self._sources_due())
+        by_key = {t.key: t for t in tasks}
+        ended = 0
+        with self._lock:
+            now = self._clock()
+            self._record_samples(tasks, now)
+            ended = self._reconcile(tasks, by_key, now)
+        if ended:
+            trim()  # can block: never under the lock
+        if ended:
+            # Memory was just given back: read it again for the level.
+            reading = self._read()
+            with self._lock:
+                self._reading = reading
+        else:
+            with self._lock:
+                reading = self._reading
+        message: Optional[tuple[str, str, str]] = None
+        with self._lock:
+            now = self._clock()
+            self._measure(reading)
+            level = self._level.update(self._last_used, self._last_budget, now)
+            if level != 'hold':
+                self._hold_notified = False
+            elif self._waiting and not self._hold_notified:
+                self._hold_notified = True
+                message = (
+                    'memory',
+                    'Memory is high',
+                    'Heavy jobs are waiting until memory use drops.',
+                )
+        if message:
+            try:
+                self._emit(*message)
+            except Exception:
+                logger.opt(exception=True).debug('maintenance: emit failed')
+        self._start_waiting(tasks, level)
+
+    def _record_samples(self, tasks: list[Task], now: float) -> None:
+        live = set()
+        for task in tasks:
+            if task.state != 'running' or _matching_kind(task) is None:
+                continue
+            live.add(task.key)
+            samples = self._samples.setdefault(task.key, [])
+            samples.append((now, task.done))
+            self._progress[task.key] = (task.done, task.total)
+            cut = now - SAMPLE_WINDOW
+            while len(samples) > 2 and samples[1][0] < cut:
+                samples.pop(0)
+        for key in list(self._samples):
+            if key not in live:
+                del self._samples[key]
+                self._progress.pop(key, None)
+
+    def _reconcile(
+        self, tasks: list[Task], by_key: dict[str, Task], now: float
+    ) -> int:
+        ended = 0
+        self._drop_resumed(tasks)
+        claimed = {
+            live.task_key for live in self._live.values() if live.task_key
+        }
+        for run in list(self._running):
+            live = self._live[run['run_id']]
+            kind = HEAVY_KINDS[run['kind']]
+            if live.task_key is None:
+                for task in tasks:
+                    if (
+                        task.state == 'running'
+                        and task.key not in live.ignore
+                        and task.key not in claimed
+                        and _matches(kind, task)
+                    ):
+                        live.task_key = task.key
+                        claimed.add(task.key)
+                        break
+            if live.task_key is not None:
+                task = by_key.get(live.task_key)
+                if task is None or task.state == 'running':
+                    if task is None:
+                        self._finish(run, 'done')
+                        ended += 1
+                    continue
+                state = (
+                    task.state
+                    if task.state in {'done', 'stopped', 'failed'}
+                    else 'done'
+                )
+                self._finish(
+                    run, state, task.error if state == 'failed' else None
+                )
+                ended += 1
+            elif now - live.started_clock >= GRACE_SECONDS:
+                self._finish(run, 'done')
+                ended += 1
+        if ended:
+            self._save()
+        return ended
+
+    def _drop_resumed(self, tasks: list[Task]) -> None:
+        """A job that came back by itself after a restart (the Library
+        upgrade does) is running: it is no longer "stopped by a restart"."""
+
+        keep = []
+        for run in self._interrupted:
+            kind = HEAVY_KINDS.get(run['kind'])
+            if kind is not None and any(
+                t.state == 'running' and _matches(kind, t) for t in tasks
+            ):
+                continue
+            keep.append(run)
+        if len(keep) != len(self._interrupted):
+            self._interrupted = keep
+            self._save()
+
+    def _start_waiting(self, tasks: list[Task], level: str) -> None:
+        #: Runs whose start was not ready: they keep their place in line
+        #: and the runs behind them get their turn.
+        skipped: set[str] = set()
+        while True:
+            with self._lock:
+                run = next(
+                    (r for r in self._waiting if r['run_id'] not in skipped),
+                    None,
+                )
+                if run is None or not self._free_slot(tasks, level):
+                    return
+                index = self._waiting.index(run)
+                self._waiting.remove(run)
+                start = self._starts.pop(run['run_id'], None)
+                self._mark_started(run, tasks)
+                self._save()
+            try:
+                if start is None:
+                    raise RuntimeError('Nothing to start')
+                start()
+            except NotReady:
+                with self._lock:
+                    if run in self._running:
+                        self._running.remove(run)
+                    self._live.pop(run['run_id'], None)
+                    run['state'] = 'waiting'
+                    run['started_at'] = None
+                    self._waiting.insert(index, run)
+                    self._starts[run['run_id']] = start
+                    self._save()
+                skipped.add(run['run_id'])
+            except Exception as exc:
+                logger.opt(exception=True).debug('maintenance: start failed')
+                with self._lock:
+                    self._finish(run, 'failed', str(exc)[:200])
+                    self._save()
+
+    # -- reading ---------------------------------------------------------
+
+    def view(self) -> dict:
+        with self._lock:
+            running = []
+            for run in self._running:
+                info = dict(run)
+                key = self._live[run['run_id']].task_key
+                done, total = self._progress.get(key or '', (0, 0))
+                info['progress'] = {'done': done, 'total': total}
+                info['eta_seconds'] = (
+                    self._eta(key, done, total) if key else None
+                )
+                running.append(info)
+            waiting = [
+                {**run, 'position': i + 1}
+                for i, run in enumerate(self._waiting)
+            ]
+            return {
+                'checked_at': self._checked_at,
+                'tasks': list(self._tasks),
+                'reading': self._reading,
+                'level': self._level.level,
+                'used': self._last_used,
+                'budget': self._last_budget,
+                'slots': slots(
+                    self._level.level, self._last_used, self._last_budget
+                ),
+                'running': running,
+                'waiting': waiting,
+                'interrupted': [dict(r) for r in self._interrupted],
+                'history': [dict(r) for r in self._history],
+                'kinds': {
+                    k: {'title': v.title, 'screen': v.screen}
+                    for k, v in HEAVY_KINDS.items()
+                },
+            }
+
+    def _eta(self, task_key: str, done: int, total: int) -> Optional[int]:
+        samples = self._samples.get(task_key) or []
+        if len(samples) < 2 or total <= 0:
+            return None
+        newest = samples[-1][0]
+        recent = [s for s in samples if s[0] >= newest - SAMPLE_WINDOW]
+        if len(recent) < 2:
+            return None
+        (t0, d0), (t1, d1) = recent[0], recent[-1]
+        if t1 - t0 < SAMPLE_MIN_SPAN or d1 <= d0:
+            return None
+        speed = (d1 - d0) / (t1 - t0)
+        return max(0, round((total - done) / speed))
+
+    def eta_seconds(
+        self, task_key: str, done: int, total: int
+    ) -> Optional[int]:
+        with self._lock:
+            return self._eta(task_key, done, total)

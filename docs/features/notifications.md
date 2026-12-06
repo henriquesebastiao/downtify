@@ -32,6 +32,7 @@ For each task you pick the moments you want to hear about: **Started**, **Progre
 | Disk space         | Downloads were [paused because the disk is almost full](download-queue.md#when-the-disk-is-almost-full), and again when there is room and they resumed. On by default, also for channels saved before it existed.                                                                                            |
 | Spotify            | Spotify changed its web player and stopped accepting a query Downtify reads playlists, artists or search with: either Downtify [found the new one by itself](../troubleshooting.md#spotify-playlists-stop-loading), or it could not (then Spotify reading fails until an update). On by default, also for channels saved before it existed. |
 | YouTube cookies    | YouTube signed the [cookies](youtube-cookies.md) out, or signed them in again, or YouTube downloads keep hitting its bot check. On by default, also for channels saved before it existed.                                                                                                                                                   |
+| Memory             | Heavy library jobs are being held because [memory is high](maintenance.md#the-memory-budget): one message when the hold starts with jobs waiting, not repeated while it lasts. On by default, also for channels saved before it existed. |
 
 A burst of the same event is grouped: Downtify waits 30 seconds and sends one message such as "12 downloads failed" with the first ten songs listed, not twelve messages.
 

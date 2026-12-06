@@ -115,6 +115,7 @@ export default {
       'features/storage-usage.md': '저장 공간 및 사용량',
       'features/music-trash.md': '음악 휴지통',
       'features/doctor.md': '닥터',
+      'features/maintenance.md': '유지보수',
       'features/backups.md': '백업',
       'features/notifications.md': '알림',
       'features/replace-audio.md': '오디오 교체',

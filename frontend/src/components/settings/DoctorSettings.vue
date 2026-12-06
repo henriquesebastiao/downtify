@@ -838,6 +838,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import API from '/src/model/api'
+import { applyUnlessWaiting } from '/src/model/maintenance'
 import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'
@@ -1320,8 +1321,9 @@ function schedule() {
 async function start(call) {
   jobError.value = ''
   try {
-    const { data } = await call()
-    applyJob(data)
+    const res = await call()
+    // Waiting in line: the answer is not the job's state.
+    applyUnlessWaiting(res, applyJob)
     schedule()
   } catch (err) {
     ui.toast(errorOf(err), { kind: 'error' })

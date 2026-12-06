@@ -1,0 +1,265 @@
+"""The Maintenance page's API (admins): what heavy library jobs are
+running, waiting or interrupted, the memory they share, and a way to
+start the ones that need no options. The turn-taking itself is in
+:mod:`downtify.maintenance.coordinator`.
+
+``GET /api/maintenance``
+    The whole picture in one reading.
+``POST /api/maintenance/start/{kind}``
+    Start (or queue) a job that needs no options.
+``DELETE /api/maintenance/runs/{run_id}``
+    Drop a waiting or interrupted run from the lists.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Any, Callable, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from loguru import logger
+
+from downtify.core import paths
+from downtify.integrations import notifications
+from downtify.library.catalog import list_library_entries
+from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import gate
+from downtify.maintenance.coordinator import (
+    HEAVY_KINDS,
+    Coordinator,
+    _matching_kind,
+)
+from downtify.maintenance.memory import MemoryReading, recommend_limit
+from downtify.services import state as app_state
+from downtify.web.admin_access import admin_user
+from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import notifications as notifications_routes
+
+router = APIRouter(
+    prefix='/api/maintenance', dependencies=[Depends(admin_user)]
+)
+
+FILE_NAME = 'maintenance.json'
+LOOP_SECONDS = 3
+
+#: Kinds that need no options: the page can start these itself. The
+#: others have their own screen, where the options are chosen.
+STARTABLE_NOW = (
+    'doctor_health',
+    'doctor_broken',
+    'doctor_formats',
+    'loudness',
+)
+
+#: Where a running task of a source that is not a heavy kind is shown.
+_SCREENS = {'ratings': 'Settings', 'wanted': 'Monitor', 'backup': 'Settings'}
+
+
+def configure() -> Coordinator:
+    """Build the coordinator and load what it saved (at startup)."""
+
+    coord = Coordinator(
+        sources=notifications_routes.maintenance_tasks,
+        settings=lambda: app_state.state.settings,
+        emit=_emit,
+    )
+    coord.configure(paths.DATABASE_DIR / FILE_NAME)
+    coordinator_module.coordinator = coord
+    return coord
+
+
+def _emit(event: str, title: str, text: str) -> None:
+    notifications.emit(event, title, text)
+
+
+async def maintenance_loop() -> None:
+    """Let the coordinator look every few seconds; never stops."""
+
+    gate.set_loop(asyncio.get_running_loop())
+    counting: Optional[asyncio.Future] = None
+    while True:
+        coord = coordinator_module.coordinator
+        if coord is not None:
+            try:
+                if counting is None or counting.done():
+                    # Apart from the tick: counting a big library is slow.
+                    counting = asyncio.ensure_future(
+                        asyncio.to_thread(refresh_song_count)
+                    )
+                await asyncio.to_thread(coord.tick)
+            except Exception:
+                logger.opt(exception=True).warning('maintenance: tick failed')
+        await asyncio.sleep(LOOP_SECONDS)
+
+
+def _require() -> Coordinator:
+    coord = coordinator_module.coordinator
+    if coord is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    return coord
+
+
+def _kind_info(kind: str) -> dict[str, Any]:
+    info = HEAVY_KINDS.get(kind)
+    return {
+        'title': info.title if info else kind,
+        'screen': info.screen if info else 'Settings',
+    }
+
+
+#: Songs in the library, counted by the loop and shown by the page: a
+#: request never walks the library listing itself.
+SONG_COUNT_SECONDS = 600
+_songs_count = 0
+_songs_at: Optional[float] = None
+
+
+def refresh_song_count(now: Optional[float] = None) -> None:
+    """Count the library again when the last count is old (worker thread)."""
+
+    global _songs_count, _songs_at
+    now = time.monotonic() if now is None else now
+    if _songs_at is not None and now - _songs_at < SONG_COUNT_SECONDS:
+        return
+    _songs_at = now
+    try:
+        _songs_count = len(list_library_entries(app_state.library_context()))
+    except Exception:
+        logger.opt(exception=True).debug('maintenance: song count failed')
+
+
+def _songs() -> int:
+    return _songs_count
+
+
+def _view(coord: Coordinator) -> dict[str, Any]:
+    raw = coord.view()
+    reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
+    setting = app_state.state.settings.get('memory_budget_gb') or 0
+    parallel = int(app_state.state.settings.get('max_parallel_downloads') or 0)
+    rec = recommend_limit(_songs(), parallel)
+    tasks = raw['tasks']
+    running = []
+    for task in tasks:
+        if task.state != 'running':
+            continue
+        kind = _matching_kind(task)
+        running.append({
+            'key': task.key,
+            'kind': kind.kind if kind else task.kind,
+            'title': task.title,
+            'done': task.done,
+            'total': task.total,
+            'step': task.step,
+            'eta_seconds': coord.eta_seconds(task.key, task.done, task.total)
+            if kind
+            else None,
+            'heavy': kind is not None,
+            'screen': kind.screen
+            if kind
+            else _SCREENS.get(task.kind, 'Settings'),
+        })
+    return {
+        'checked_at': raw['checked_at'],
+        'memory': {
+            'used': reading.used,
+            'limit': reading.limit,
+            'machine': reading.machine,
+            'source': reading.source,
+            'budget': raw['budget'],
+            'level': raw['level'],
+            'setting_gb': setting,
+        },
+        'recommendation': {
+            'gb': rec.gb,
+            'parts': [{'key': k, 'mib': mib} for k, mib in rec.parts],
+        },
+        'running': running,
+        'waiting': [
+            {
+                'run_id': r['run_id'],
+                'kind': r['kind'],
+                'title': _kind_info(r['kind'])['title'],
+                'position': r['position'],
+                'screen': _kind_info(r['kind'])['screen'],
+            }
+            for r in raw['waiting']
+        ],
+        'interrupted': [
+            {
+                'run_id': r['run_id'],
+                'kind': r['kind'],
+                'title': _kind_info(r['kind'])['title'],
+                'screen': _kind_info(r['kind'])['screen'],
+                'can_start': r['kind'] in STARTABLE_NOW,
+            }
+            for r in raw['interrupted']
+        ],
+        'history': [
+            {
+                'run_id': r['run_id'],
+                'kind': r['kind'],
+                'title': _kind_info(r['kind'])['title'],
+                'state': r['state'],
+                'started_at': r.get('started_at'),
+                'finished_at': r.get('finished_at'),
+                'error': r.get('error'),
+            }
+            for r in raw['history']
+        ],
+        'startable': [
+            {
+                'kind': kind,
+                'title': info.title,
+                'screen': info.screen,
+                'can_start': kind in STARTABLE_NOW,
+            }
+            for kind, info in HEAVY_KINDS.items()
+        ],
+    }
+
+
+@router.get('')
+async def maintenance_view() -> dict[str, Any]:
+    coord = _require()
+    coord.touch()
+    return _view(coord)
+
+
+def _starter(kind: str) -> tuple[Callable[[], Any], bool]:
+    """``(start, on_loop)`` for a kind that needs no options."""
+
+    if kind == 'doctor_health':
+        return doctor_routes.health_starter(), True
+    if kind == 'doctor_broken':
+        return doctor_routes.broken_starter(), True
+    if kind == 'doctor_formats':
+        return doctor_routes.formats_starter()[0], True
+    if kind == 'loudness':
+        return library_tools_routes.loudness_starter(None), False
+    raise HTTPException(status_code=404, detail='Unknown job')
+
+
+@router.post('/start/{kind}')
+async def maintenance_start(kind: str) -> Any:
+    if kind not in STARTABLE_NOW:
+        raise HTTPException(status_code=404, detail='Unknown job')
+    _require()
+    start, on_loop = _starter(kind)
+    if kind.startswith('doctor_'):
+        if doctor_routes._busy():
+            raise HTTPException(409, detail={'code': 'doctor_busy'})
+        start = doctor_routes.when_free(start)
+    elif kind == 'loudness':
+        await library_tools_routes.refuse_if_loudness_active()
+    return await gate.run(kind, start, on_loop=on_loop)
+
+
+@router.delete('/runs/{run_id}')
+async def maintenance_remove(run_id: str) -> dict[str, Any]:
+    coord = _require()
+    if not coord.remove(run_id):
+        raise HTTPException(status_code=404, detail='No such run')
+    return {'removed': run_id}

@@ -32,6 +32,13 @@ const routes = [
     component: () => import('/src/views/QueueView.vue'),
   },
   {
+    // Heavy library jobs: what runs, what waits, and the memory they
+    // share (admins).
+    path: '/maintenance',
+    name: 'Maintenance',
+    component: () => import('/src/views/MaintenanceView.vue'),
+  },
+  {
     path: `/library/:tab(${LIBRARY_TABS})?`,
     name: 'Library',
     component: () => import('/src/views/LibraryView.vue'),

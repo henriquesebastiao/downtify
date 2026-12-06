@@ -42,6 +42,7 @@ Downtify’ın yaptığı her şey, kenar çubuğundaki gibi alanlara göre grup
 | [Depolama ve kullanım](storage-usage.md) | Kitaplığın ne kadar büyük olduğunu ve ne hızla büyüdüğünü, her parçanın hangi kaynaktan geldiğini, indirmelerin nasıl sonuçlandığını ve yinelenenlerin, slskd kopyalarının ve artıkların ne kadar yer kapladığını görün |
 | [Müzik çöp kutusu](music-trash.md) | İsteğe bağlı: kaldırılan şarkılar 30 gün boyunca bir çöp kutusunda bekler, beğenileri ve çalma listeleriyle geri getirilmeye hazır |
 | [Doktor](doctor.md) | Eski sürümlerin geride bıraktıklarını, örneğin Soulseek indirmelerinin ikinci kopyalarını veya Navidrome’daki yinelenen çalma listelerini bulun ve güvenli olanı onarın |
+| [Bakım](maintenance.md) | Kütüphanenin büyük işlerini tek yerde gör, bellek bütçesi içinde sırayla çalışmalarını sağla ve kapsayıcı için önerilen bellek sınırını öğren |
 
 ## Etiketler ve dosyalar
 
