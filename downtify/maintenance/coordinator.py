@@ -324,9 +324,16 @@ class Coordinator:
 
         if kind not in HEAVY_KINDS:
             raise ValueError(f'unknown heavy job: {kind}')
-        if use_cache and self._reading is not None:
+        if use_cache:
+            # Never a source or the reader. With no reading yet (the first
+            # refresh has not finished), decide as if memory is unreadable
+            # and nothing else runs: normal level, one slot, and this
+            # coordinator's own running jobs.
             with self._lock:
-                tasks, reading = list(self._tasks), self._reading
+                tasks = list(self._tasks)
+                reading = self._reading or MemoryReading(
+                    None, None, None, 'unknown'
+                )
         else:
             tasks = self._sources()
             reading = self._read()

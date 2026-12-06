@@ -513,27 +513,38 @@ def test_page_queued_doctor_run_waits_while_the_doctor_is_busy(
 
 def test_get_is_quick_while_a_source_blocks(client, monkeypatch):
     release = threading.Event()
-    calls = []
+    entered = threading.Event()
+    block = []
 
-    def slow_source():
-        calls.append(1)
-        release.wait(10)
+    def source():
+        if block:
+            entered.set()
+            release.wait(10)
         return []
 
     coord = Coordinator(
-        sources=slow_source,
+        sources=source,
         settings=lambda: {},
         read=lambda: MemoryReading(None, None, None, 'unknown'),
     )
     monkeypatch.setattr(coordinator_module, 'coordinator', coord)
-    started = time.perf_counter()
-    out = client.get('/api/maintenance')
-    elapsed = time.perf_counter() - started
-    release.set()
+    # What the page used to call itself, now blocked too.
+    monkeypatch.setattr(notification_routes, 'maintenance_tasks', source)
+    coord.tick()  # a snapshot exists
+    block.append(1)
+    ticking = threading.Thread(target=coord.tick, daemon=True)
+    ticking.start()
+    try:
+        assert entered.wait(5)  # a tick is stuck inside a source
+        started = time.perf_counter()
+        out = client.get('/api/maintenance')
+        elapsed = time.perf_counter() - started
+    finally:
+        release.set()
+        ticking.join(5)
     assert out.status_code == 200
     assert elapsed < 1.0
-    assert calls == []
-    assert out.json()['checked_at'] is None
+    assert out.json()['checked_at']
 
 
 def test_get_serves_what_the_tick_read(client, rig):
@@ -628,3 +639,39 @@ def test_lyrics_outcome_is_counted_by_the_database(tmp_path):
         'failed': 1,
         'pending': 2,
     }
+
+
+def test_request_with_no_snapshot_and_a_hung_source_never_reads_on_the_loop(
+    monkeypatch,
+):
+    release = threading.Event()
+    main = threading.get_ident()
+    seen = []
+
+    def source():
+        seen.append(threading.get_ident())
+        release.wait(10)
+        return []
+
+    def read():
+        seen.append(threading.get_ident())
+        return MemoryReading(0, None, None, 'x')
+
+    coord = Coordinator(
+        sources=source, settings=lambda: {'memory_budget_gb': 1}, read=read
+    )  # never refreshed: no snapshot
+    monkeypatch.setattr(coordinator_module, 'coordinator', coord)
+    monkeypatch.setattr(gate, 'REFRESH_TIMEOUT', 0.2)
+
+    async def go():
+        started = time.perf_counter()
+        try:
+            out = await gate.run('doctor_health', lambda: {'ok': True})
+        finally:
+            release.set()
+        return out, time.perf_counter() - started
+
+    out, elapsed = asyncio.run(go())
+    assert out == {'ok': True}  # one slot: it starts at once
+    assert elapsed < 2
+    assert main not in seen
