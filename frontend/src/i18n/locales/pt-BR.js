@@ -1479,6 +1479,11 @@ export default {
     added: 'Adicionada',
     file: 'Arquivo',
   },
+  handoff: {
+    continueHere: 'Continuar aqui',
+    moved: 'Reprodução transferida para {device}',
+    failed: 'Não foi possível continuar essa música aqui',
+  },
   player: {
     unlockLayout: 'Desbloquear o layout do player',
     lockLayout: 'Bloquear o layout do player',

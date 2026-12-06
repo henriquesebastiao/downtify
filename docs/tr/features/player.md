@@ -88,6 +88,12 @@ Aynı eylemler Kitaplıktaki çok parçalı bir seçim için de geçerlidir.
 
 Kuyruk, geçerli parça, konumu, karıştır ve tekrarla hatırlanır; böylece Downtify’ı yeniden açmak kaldığınız yerden sürdürür (2000’den fazla parçalık kuyruklar hatırlanmaz). Silinen dosyalar kuyruktan otomatik olarak düşer.
 
+## Başka bir cihazda devam etme
+
+Aynı hesap başka bir yerde — başka bir tarayıcıda, başka bir sekmede ya da bunu destekleyen bir uygulamada — müzik çalarken üst çubuğun sağında **Burada devam et** düğmesi (iki ekran) belirir. Bu cihazları her birinde çalan şarkıyla listeler; birini seçin, sırası buraya, kaldığı şarkıda ve anda yüklenir; diğer cihaz duraklar ve müziğin nereye geçtiğini söyler.
+
+Yalnızca kendi cihazlarınız listelenir, başka bir hesabınkiler asla. Bir cihaz, çalmayı bıraktıktan ya da kapatıldıktan yaklaşık 90 saniye sonra listeden düşer. Kitaplığınızdaki şarkılar aktarılır: indirilmemiş akış şarkıları, önizlemeler ve podcast'ler aktarılmaz. Uygulamalar bunu desteklediklerinde katılır (bkz. [mobil istemci sözleşmesi](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Klavye ve medya tuşları
 
 | Tuş | Eylem |

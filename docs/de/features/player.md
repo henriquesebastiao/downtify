@@ -88,6 +88,12 @@ Dieselben Aktionen gelten für eine Mehrfachauswahl in der Bibliothek.
 
 Warteschlange, aktueller Titel, seine Position, Zufall und Wiederholen werden gemerkt, sodass das erneute Öffnen von Downtify dort fortsetzt, wo du aufgehört hast (Warteschlangen mit mehr als 2000 Titeln werden nicht gemerkt). Gelöschte Dateien fallen automatisch aus der Warteschlange.
 
+## Auf einem anderen Gerät fortsetzen
+
+Spielt dasselbe Konto woanders Musik – in einem anderen Browser, einem anderen Tab oder einer App, die das unterstützt –, erscheint rechts in der oberen Leiste die Schaltfläche **Hier fortsetzen** (zwei Bildschirme). Sie listet diese Geräte mit dem Titel, den jedes gerade spielt; wähle eines, und seine Warteschlange wird hier geladen, beim Titel und an der Stelle, die es erreicht hatte. Das andere Gerät pausiert und zeigt an, wohin die Musik gewechselt ist.
+
+Aufgeführt werden nur deine eigenen Geräte, nie die eines anderen Kontos. Ein Gerät verschwindet etwa 90 Sekunden, nachdem es aufgehört hat zu spielen oder geschlossen wurde, aus der Liste. Übernommen werden die Titel deiner Bibliothek: gestreamte, nicht heruntergeladene Titel, Hörproben und Podcasts gehen nicht mit. Apps machen mit, sobald sie es unterstützen (siehe den [Vertrag für mobile Clients](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Tastatur und Medientasten
 
 | Taste | Aktion |

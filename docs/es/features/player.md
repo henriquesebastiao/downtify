@@ -88,6 +88,12 @@ Las mismas acciones valen para una selección de varias canciones en la Bibliote
 
 La cola, la canción actual, su posición, el aleatorio y la repetición se recuerdan, así que al reabrir Downtify se retoma donde lo dejaste (las colas de más de 2000 canciones no se recuerdan). Los archivos eliminados salen de la cola automáticamente.
 
+## Continuar en otro dispositivo
+
+Cuando la misma cuenta reproduce música en otro lugar —otro navegador, otra pestaña o una aplicación que lo admita—, aparece un botón **Continuar aquí** (dos pantallas) a la derecha de la barra superior. Muestra esos dispositivos con la canción que suena en cada uno; elige uno y su cola se carga aquí, en la canción y el momento al que había llegado, mientras el otro dispositivo se pausa e indica adónde fue la música.
+
+Solo aparecen tus propios dispositivos, nunca los de otra cuenta. Un dispositivo sale de la lista unos 90 segundos después de dejar de reproducir o de cerrarse. Pasan las canciones de tu biblioteca: las canciones en streaming sin descargar, las vistas previas y los podcasts no se trasladan. Las aplicaciones participan en cuanto lo admiten (consulta el [contrato de clientes móviles](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Teclado y teclas multimedia
 
 | Tecla | Acción |

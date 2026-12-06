@@ -1501,6 +1501,11 @@ export default {
     added: 'Aggiunto',
     file: 'File',
   },
+  handoff: {
+    continueHere: 'Continua qui',
+    moved: 'Riproduzione spostata su {device}',
+    failed: 'Impossibile continuare questo brano qui',
+  },
   player: {
     unlockLayout: 'Sblocca il layout del lettore',
     lockLayout: 'Blocca il layout del lettore',

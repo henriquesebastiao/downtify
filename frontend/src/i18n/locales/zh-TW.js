@@ -1389,6 +1389,11 @@ export default {
     added: '新增日期',
     file: '檔案',
   },
+  handoff: {
+    continueHere: '在此繼續',
+    moved: '播放已轉到 {device}',
+    failed: '無法在此繼續播放這首歌',
+  },
   player: {
     unlockLayout: '解鎖播放器版面',
     lockLayout: '鎖定播放器版面',

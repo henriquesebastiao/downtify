@@ -1471,6 +1471,11 @@ export default {
     added: 'Eklenme',
     file: 'Dosya',
   },
+  handoff: {
+    continueHere: 'Burada devam et',
+    moved: 'Çalma {device} cihazına aktarıldı',
+    failed: 'Bu şarkıya burada devam edilemedi',
+  },
   player: {
     unlockLayout: 'Oynatıcı düzeninin kilidini aç',
     lockLayout: 'Oynatıcı düzenini kilitle',

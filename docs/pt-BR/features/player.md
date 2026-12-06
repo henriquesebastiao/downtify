@@ -88,6 +88,12 @@ As mesmas ações valem para uma seleção de várias faixas na Biblioteca.
 
 A fila, a faixa atual, a posição, o aleatório e a repetição são lembrados, então reabrir o Downtify retoma de onde você parou (filas com mais de 2000 faixas não são lembradas). Arquivos excluídos saem da fila automaticamente.
 
+## Continuar em outro dispositivo
+
+Quando a mesma conta toca música em outro lugar — outro navegador, outra aba ou um app compatível —, um botão **Continuar aqui** (duas telas) aparece à direita da barra superior. Ele lista esses dispositivos com a música que cada um toca; escolha um e a fila dele é carregada aqui, na música e no ponto em que estava, enquanto o outro dispositivo pausa e informa para onde a música foi.
+
+Só os seus próprios dispositivos aparecem, nunca os de outra conta. Um dispositivo sai da lista cerca de 90 segundos depois de parar de tocar ou ser fechado. Passam as músicas da sua biblioteca: músicas em streaming não baixadas, prévias e podcasts não são transferidos. Os apps participam assim que oferecerem suporte (veja o [contrato de clientes móveis](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Teclado e teclas de mídia
 
 | Tecla | Ação |

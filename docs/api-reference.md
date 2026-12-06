@@ -4043,7 +4043,7 @@ Who this server is, signing in, and pairing apps — see [Users & Sign-in](featu
 | Scope  | Credentials                                                                                                        | Covers                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Public | none                                                                                                               | The web app's own files, `GET /api/health`, `GET /api/version`, `GET /api/server/info`, `GET /api/auth/status`, `GET /api/auth/oidc` and `/api/auth/oidc/callback` (when configured), `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/pair`, `POST /api/auth/token`                                                                                                                                             |
-| Client | a device token (`Authorization: Bearer dtfy_…`), a signed URL (reads only), a WebSocket ticket, or any web session | Library and media reads (`/tracks`, `/list`, `/playlists`, `/lyrics`, `/cover`, `/playlist-cover`, `/downloads/…`, `/media/…`), `/api/v1/…`, search and link resolving, previews, `POST /api/download/url\|batch\|album`, likes, Discover and listens, podcast reads, episode downloads and playback, the queue and monitor lists (read), `GET /api/me`, `POST /api/activity/playback`, `POST /api/auth/ws-ticket`, `WS /api/ws` |
+| Client | a device token (`Authorization: Bearer dtfy_…`), a signed URL (reads only), a WebSocket ticket, or any web session | Library and media reads (`/tracks`, `/list`, `/playlists`, `/lyrics`, `/cover`, `/playlist-cover`, `/downloads/…`, `/media/…`), `/api/v1/…`, search and link resolving, previews, `POST /api/download/url\|batch\|album`, likes, Discover and listens, podcast reads, episode downloads and playback, the queue and monitor lists (read), `GET /api/me`, `POST /api/activity/playback`, `GET /api/playback/sessions`, `POST /api/playback/transfer`, `POST /api/auth/ws-ticket`, `WS /api/ws` |
 | User   | a web session of any user (the `downtify_session` cookie)                                                          | Client, plus your own account (`/api/me…`), your paired devices and pairing (`/api/auth/devices…`, `/api/auth/pairing…`)                                                                                                                                                                                                                                                                                                         |
 | Admin  | a web session of an **admin**                                                                                      | Everything else: settings, cookies, deleting files and playlists, library upgrade/reconcile/archive, hiding songs from users, queue changes, monitor and podcast subscription changes, artist photo/bio edits, CSV import, renaming the server, users, the activity log, signing everyone out                                                                                                                                    |
 
@@ -4454,6 +4454,48 @@ Admin. What each browser tab and app is playing — the players that reported in
 ### `POST /api/activity/playback`
 
 Client. A player says what it plays: `{ "player": "<id stable for this player>", "state": "playing" | "paused" | "stopped", "track": { "title", "artist", "album", "file" or "track_id", "duration" }, "position": 42 }`. Send it when a song starts, on pause/resume and stop, and about every 30 seconds while playing. A new song adds a `playback` entry to the log; the rest only update `GET /api/activity/now`. `400` for an unknown `state`, or no `file`/`track_id` (except for `stopped`). **Response:** `{ "ok": true }`.
+
+A player may add its queue, for [Continue here](#get-apiplaybacksessions) on the account's other devices: `"queue": { "items": [track, …], "index": 3 }`, its songs (same shape as `track`; songs without `file` or `track_id` are dropped) and which one plays. The server keeps at most 500 songs, cut around the playing one. A report without `queue` keeps the last one sent, so send it when the queue or the song changes, not with every heartbeat; `"items": []` clears it. Players that don't send it work as before.
+
+---
+
+### `GET /api/playback/sessions`
+
+Client. The signed-in user's own players (browser tabs, apps) that reported in the last 90 seconds, latest first — what the web player's **Continue here** offers. Never another account's players, admins included. `player` (query, optional) is the caller's own player id, as it sends it in reports: that entry comes back with `current: true`.
+
+```json
+[
+  {
+    "id": "8uz4d35zjpn2:3f6c…",
+    "player": "3f6c…",
+    "client": "Pixel 8",
+    "track": {
+      "title": "Roads",
+      "artist": "Portishead",
+      "track_id": "t7b255c87668ba03b",
+      "file": "Portishead/Dummy/Roads.mp3",
+      "duration": 305.0
+    },
+    "paused": false,
+    "position": 54.2,
+    "queue": {
+      "items": [{ "title": "Mysterons", "file": "…", "track_id": "…" }],
+      "index": 0
+    },
+    "started_at": "2026-09-27T19:10:03+00:00",
+    "seconds_ago": 12,
+    "current": false
+  }
+]
+```
+
+`position` is where the song should be now: the reported position plus the time since, while playing (never past `duration`). `queue` is `null` when the player sent none. Songs carry both `file` and `track_id` when the library knows them, whichever the player reported, so the web player can load what an app plays and the other way round.
+
+---
+
+### `POST /api/playback/transfer`
+
+Client. Body `{ "id": "<a session id>" }`: this device took over that player's song (after loading it from [`GET /api/playback/sessions`](#get-apiplaybacksessions)). The user's sockets get a [`playback_transferred`](#ws-apiws) frame; the player it names pauses. `404` for an id that isn't one of the user's current players. **Response:** `{ "ok": true }`.
 
 ---
 
@@ -5006,6 +5048,17 @@ When a playlist is shared, unshared, followed, copied, detached, renamed or dele
 
 ```json
 { "type": "playlists_changed" }
+```
+
+When one device takes over what another one of the same account plays ([`POST /api/playback/transfer`](#post-apiplaybacktransfer)), that account's sockets get the player that should pause (`player`: the id it reports itself as) and the device that took over (`to`):
+
+```json
+{
+  "type": "playback_transferred",
+  "id": "8uz4d35zjpn2:3f6c…",
+  "player": "3f6c…",
+  "to": "Web (Firefox on Linux)"
+}
 ```
 
 When an app is paired, the web page showing the code learns it at once:

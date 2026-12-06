@@ -1511,6 +1511,11 @@ export default {
     added: 'Ajouté',
     file: 'Fichier',
   },
+  handoff: {
+    continueHere: 'Continuer ici',
+    moved: 'Lecture transférée vers {device}',
+    failed: 'Impossible de reprendre ce titre ici',
+  },
   player: {
     unlockLayout: 'Déverrouiller la disposition du lecteur',
     lockLayout: 'Verrouiller la disposition du lecteur',

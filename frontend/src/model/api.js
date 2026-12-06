@@ -844,6 +844,19 @@ function reportPlayback(report) {
   return API.post('/api/activity/playback', report, { quiet: true })
 }
 
+/** This account's players (other tabs, the apps), for "Continue here". */
+function getPlaybackSessions() {
+  return API.get('/api/playback/sessions', {
+    params: { player: sessionID },
+    quiet: true,
+  })
+}
+
+/** Tell the player of session `id` that this tab took over (it pauses). */
+function transferPlayback(id) {
+  return API.post('/api/playback/transfer', { id }, { quiet: true })
+}
+
 function listDevices() {
   return API.get('/api/auth/devices')
 }
@@ -1615,6 +1628,8 @@ export default {
   getActivity,
   getNowPlaying,
   reportPlayback,
+  getPlaybackSessions,
+  transferPlayback,
   listDevices,
   renameDevice,
   revokeDevice,

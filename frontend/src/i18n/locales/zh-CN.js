@@ -1363,6 +1363,11 @@ export default {
     added: '添加时间',
     file: '文件',
   },
+  handoff: {
+    continueHere: '在此继续',
+    moved: '播放已转到 {device}',
+    failed: '无法在此继续播放这首歌',
+  },
   player: {
     unlockLayout: '解锁播放器布局',
     lockLayout: '锁定播放器布局',

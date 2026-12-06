@@ -88,6 +88,12 @@ Les mêmes actions s’appliquent à une sélection de plusieurs morceaux dans l
 
 La file, le morceau actuel, sa position, l’aléatoire et la répétition sont mémorisés, si bien que rouvrir Downtify reprend là où vous vous étiez arrêté (les files de plus de 2000 morceaux ne sont pas mémorisées). Les fichiers supprimés sortent automatiquement de la file.
 
+## Continuer sur un autre appareil
+
+Quand le même compte écoute de la musique ailleurs — un autre navigateur, un autre onglet ou une application qui le prend en charge —, un bouton **Continuer ici** (deux écrans) apparaît à droite de la barre du haut. Il liste ces appareils avec le titre que chacun joue ; choisissez-en un et sa file se charge ici, au titre et à l’instant où il en était, tandis que l’autre appareil se met en pause et indique où la musique est partie.
+
+Seuls vos propres appareils sont listés, jamais ceux d’un autre compte. Un appareil disparaît de la liste environ 90 secondes après avoir cessé de jouer ou avoir été fermé. Seuls les titres de votre bibliothèque passent d’un appareil à l’autre : les titres diffusés sans être téléchargés, les extraits et les podcasts ne suivent pas. Les applications y participent dès qu’elles le prennent en charge (voir le [contrat des clients mobiles](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Clavier et touches multimédias
 
 | Touche | Action |

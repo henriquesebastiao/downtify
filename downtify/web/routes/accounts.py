@@ -6,6 +6,8 @@
 * ``/api/activity...`` - admins read the activity log and see what is
   playing; every player reports what it plays to
   ``POST /api/activity/playback``.
+* ``/api/playback...`` - a user's own players, so one device can
+  continue where another is ("Continue here").
 
 Who may call what is in :data:`downtify.auth.core.RULES`; the routes here
 only check *whose* data it is. Stores: :mod:`downtify.auth.users`,
@@ -20,7 +22,12 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from loguru import logger
 
-from downtify.auth.activity import KINDS, clean_track, track_label
+from downtify.auth.activity import (
+    KINDS,
+    clean_queue,
+    clean_track,
+    track_label,
+)
 from downtify.auth.core import (
     SESSION_COOKIE,
     AuthStore,
@@ -31,6 +38,7 @@ from downtify.auth.users import ROLE_USER, UserError, UserStore
 from downtify.monitor.core import delete_user_watches
 from downtify.services import access, quota
 from downtify.services import activity as activity_service
+from downtify.services import playback as playback_service
 from downtify.services import state as app_state
 from downtify.web import deps
 
@@ -478,7 +486,11 @@ async def report_playback(request: Request) -> dict[str, Any]:
     tab, an app install), ``state`` ``playing``, ``paused`` or
     ``stopped``, ``track`` ``{title, artist, album, file | track_id,
     duration, cover}``. Send it when a song starts, on pause/resume and
-    stop, and about every 30 s while playing."""
+    stop, and about every 30 s while playing. ``queue`` (optional)
+    ``{items: [track, ...], index}`` is the player's queue and which of
+    its songs plays; a report without it keeps the last one sent, so
+    send it when the queue or the song changes, not with every
+    heartbeat."""
 
     me = _me(request)
     payload = await _json(request)
@@ -495,19 +507,81 @@ async def report_playback(request: Request) -> dict[str, Any]:
     client = await asyncio.to_thread(
         activity_service.client_label, request, me
     )
-    player = str(payload.get('player') or me.device_id or 'web')[:64]
+    player = str(payload.get('player') or me.device_id or 'web')
     started = app_state.state.now_playing.report(
         user_id=me.user_id,
         username=me.username,
-        player=f'{me.device_id}:{player}',
+        player=_player_key(me, player),
         client=client,
         state=state,
         track=track,
         position=position,
         ip=activity_service.request_ip(request),
+        queue=clean_queue(payload.get('queue')),
     )
     if started:
         await activity_service.log_activity(
             request, 'playback', track_label(track), {'track': track}
         )
+    return {'ok': True}
+
+
+# ── Your players ────────────────────────────────────────────────────────
+
+
+def _player_key(me: Principal, player: str) -> str:
+    """How :class:`NowPlaying` knows a player: its device and its id."""
+
+    return f'{me.device_id}:{player[:64]}'
+
+
+@router.get('/api/playback/sessions')
+async def playback_sessions(
+    request: Request, player: str = Query('')
+) -> list[dict[str, Any]]:
+    """The signed-in user's players heard from in the last 90 seconds,
+    latest first: ``[{id, player, client, track, paused, position,
+    queue, started_at, seconds_ago, current}]``. ``position`` is where
+    the song should be now; ``queue`` is ``{items, index}`` or ``null``.
+    Songs carry both ``file`` and ``track_id`` when the library knows
+    them. ``player`` is the caller's own player id, marked ``current``.
+    Never anyone else's players."""
+
+    me = _me(request)
+    own = _player_key(me, player) if player else ''
+    sessions = await asyncio.to_thread(
+        playback_service.with_both_ids,
+        app_state.state.now_playing.sessions(me.user_id),
+    )
+    for session in sessions:
+        session['current'] = session['id'] == own
+    return sessions
+
+
+@router.post('/api/playback/transfer')
+async def transfer_playback(request: Request) -> dict[str, Any]:
+    """``{id}``: this device took over that player's song. The user's
+    sockets get ``{type: 'playback_transferred', id, player, to}``
+    (``to``: the device that took over), and the player whose id it is
+    pauses. 404 for an id that isn't one of the user's players."""
+
+    me = _me(request)
+    payload = await _json(request)
+    session_id = str(payload.get('id') or '')
+    sessions = app_state.state.now_playing.sessions(me.user_id)
+    source = next((s for s in sessions if s['id'] == session_id), None)
+    if source is None:
+        raise HTTPException(status_code=404, detail='No such player')
+    client = await asyncio.to_thread(
+        activity_service.client_label, request, me
+    )
+    await app_state.state.connections.send_user(
+        me.user_id,
+        {
+            'type': 'playback_transferred',
+            'id': source['id'],
+            'player': source['player'],
+            'to': client,
+        },
+    )
     return {'ok': True}

@@ -1483,6 +1483,11 @@ export default {
     added: 'Hozzáadva',
     file: 'Fájl',
   },
+  handoff: {
+    continueHere: 'Folytatás itt',
+    moved: 'A lejátszás átkerült ide: {device}',
+    failed: 'Ezt a dalt nem lehet itt folytatni',
+  },
   player: {
     unlockLayout: 'Lejátszó elrendezésének feloldása',
     lockLayout: 'Lejátszó elrendezésének zárolása',

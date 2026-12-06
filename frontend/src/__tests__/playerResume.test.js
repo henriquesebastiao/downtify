@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('/src/model/streamResolve', () => ({
+  resolveTrackUrl: vi.fn(),
+  warmServerCache: vi.fn(),
+}))
+
+const audios = vi.hoisted(() => ({ list: [] }))
+
+function stubAudio() {
+  const handlers = {}
+  const audio = {
+    src: '',
+    currentTime: 0,
+    duration: 0,
+    volume: 1,
+    playbackRate: 1,
+    buffered: { length: 0, end: () => 0 },
+    play: vi.fn(() => Promise.resolve()),
+    pause: vi.fn(),
+    removeAttribute: vi.fn(),
+    addEventListener: vi.fn((event, fn) => {
+      handlers[event] = fn
+    }),
+    fire: (event) => handlers[event]?.(),
+  }
+  audios.list.push(audio)
+  return audio
+}
+
+const lib = (title) => ({
+  file: `${title}.mp3`,
+  title,
+  artist: 'Artist',
+  url: `/downloads/${title}.mp3`,
+})
+
+describe('resumeQueue ("Continue here")', () => {
+  let player
+
+  beforeEach(async () => {
+    vi.resetModules()
+    audios.list.length = 0
+    globalThis.window = {
+      innerWidth: 1280,
+      addEventListener: () => {},
+      location: { protocol: 'http:', hostname: 'localhost', port: '' },
+    }
+    globalThis.localStorage = {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    }
+    globalThis.Audio = function () {
+      return stubAudio()
+    }
+    player = (await import('../model/player.js')).usePlayer()
+  })
+
+  it('plays the queue from the given song, at the given time', async () => {
+    player.resumeQueue([lib('A'), lib('B'), lib('C')], { index: 1, at: 42 })
+    expect(player.currentTrack.value.title).toBe('B')
+    expect(player.currentTime.value).toBe(42)
+    const audio = audios.list[0]
+    expect(audio.src).toBe('/downloads/B.mp3')
+    audio.duration = 200
+    audio.fire('loadedmetadata')
+    expect(audio.currentTime).toBe(42)
+    expect(player.playlist.value.map((t) => t.title)).toEqual(['A', 'B', 'C'])
+  })
+
+  it('does nothing with an empty queue', () => {
+    player.resumeQueue([], { index: 0, at: 10 })
+    expect(player.currentTrack.value).toBeNull()
+    expect(player.currentTime.value).toBe(0)
+  })
+})
