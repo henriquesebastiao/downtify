@@ -1972,6 +1972,9 @@ export default {
     perUserLibrary: '每位用户拥有自己的曲库',
     perUserLibraryHint:
       '用户只能看到自己下载的歌曲，以及他们可以打开的歌单中的歌曲。管理员仍能看到全部内容。没有人通过 Downtify 下载的歌曲（手动放入文件夹的）这时只对管理员显示。',
+    userFolders: '为每个用户使用单独的文件夹',
+    userFoldersHint:
+      '每个用户的新下载都会保存在音乐文件夹内以其用户名命名的专属文件夹中，这样其他应用（例如每人一个 Navidrome 音乐库）就能分别读取每个人的音乐。别人已有的歌曲会链接到该文件夹，而不是重新下载。资料库中已有的歌曲保留在原处。',
     searchAlbums: '在搜索结果中显示专辑',
     searchAlbumsHint: '搜索时同时查找专辑，并提供整张下载选项。',
     shortcutsGroup: '键盘',
@@ -2890,6 +2893,7 @@ export default {
     lastSignIn: '登录于 {when}',
     neverSignedIn: '从未登录',
     defaultPassword: '默认密码',
+    folder: '文件夹 {folder}',
     tracksStat: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
     likesStat: { one: '{count} 个喜欢', other: '{count} 个喜欢' },
     playlistsStat: { one: '{count} 个播放列表', other: '{count} 个播放列表' },

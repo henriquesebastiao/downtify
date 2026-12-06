@@ -2125,6 +2125,9 @@ export default {
     perUserLibrary: 'Cada usuário tem a própria biblioteca',
     perUserLibraryHint:
       'Os usuários veem só as músicas que baixaram, mais as das playlists que podem abrir. Os administradores continuam vendo tudo. Músicas que ninguém baixou pelo Downtify (colocadas à mão na pasta) passam a aparecer só para administradores.',
+    userFolders: 'Pasta separada para cada usuário',
+    userFoldersHint:
+      'Os novos downloads de cada usuário são salvos numa pasta só dele dentro da pasta de música, com o nome dele, para que outros apps (uma biblioteca do Navidrome por pessoa, por exemplo) leiam a música de cada um separadamente. Uma música que outra pessoa já tem é vinculada à pasta em vez de baixada de novo. As músicas que já estão na biblioteca ficam onde estão.',
     searchAlbums: 'Mostrar álbuns nos resultados',
     searchAlbumsHint:
       'Também buscar álbuns, com a opção de baixar o álbum inteiro.',
@@ -3105,6 +3108,7 @@ export default {
     lastSignIn: 'entrou {when}',
     neverSignedIn: 'nunca entrou',
     defaultPassword: 'senha padrão',
+    folder: 'pasta {folder}',
     tracksStat: { one: '{count} faixa', other: '{count} faixas' },
     likesStat: { one: '{count} curtida', other: '{count} curtidas' },
     playlistsStat: { one: '{count} playlist', other: '{count} playlists' },

@@ -4318,7 +4318,7 @@ User. Unpairs every app of yours and ends every web session of yours, this one i
 
 ### `GET /api/users`
 
-Admin. Every account, by username: the `user` shape plus `devices` (how many apps it has paired).
+Admin. Every account, by username: the `user` shape plus `devices` (how many apps it has paired) and, once the account has one, `folder` — the folder its downloads go into inside the music folder when **Separate folder for each user** is on (see [A Folder for Each User](features/user-folders.md)).
 
 ---
 

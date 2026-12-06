@@ -17,7 +17,9 @@ from loguru import logger
 from downtify.auth.traffic import DIRECTION_IN
 from downtify.library.catalog import (
     drop_library_listing_files,
+    entry_content_key,
     list_library_paths,
+    listing_for_request,
     resolve_library_file,
 )
 from downtify.library.paths import (
@@ -33,6 +35,7 @@ from downtify.playlists.likes import (
 from downtify.services import access, library_events, playlist_sync
 from downtify.services import likes as like_service
 from downtify.services import state as app_state
+from downtify.services import user_folders as user_folder_service
 from downtify.services.state import state
 from downtify.web import deps
 
@@ -80,11 +83,17 @@ def ownership_action(
     key = stored_content_key(stored_path)
     if not key:
         return 'missing', ''
-    if state.track_owners is None:
-        return 'delete', key
     if deps.request_is_admin(request):
         return 'delete', key
     user_id = deps.request_user_id(request)
+    # A file in an account's own folder is theirs alone (issue #695):
+    # someone else's copy of the song is another file.
+    folder_owner = user_folder_service.owner_of(stored_path)
+    if folder_owner is not None:
+        mine = bool(user_id) and folder_owner == user_id
+        return ('delete' if mine else 'foreign'), key
+    if state.track_owners is None:
+        return 'delete', key
     try:
         owners = state.track_owners.owners(key)
     except Exception:
@@ -229,6 +238,62 @@ def drop_file_owners(content_key: str) -> None:
             logger.opt(exception=True).debug(
                 'Could not drop the provider of a deleted file'
             )
+
+
+def _other_copies(content_key: str, stored_path: str) -> list[str]:
+    """Library files other than *stored_path* with *content_key* - the
+    same song linked into other accounts' folders."""
+
+    gone = str(stored_path or '').strip().replace('\\', '/')
+    try:
+        listing = listing_for_request(app_state.library_context())
+    except Exception:
+        logger.opt(exception=True).debug('Could not read the library')
+        return []
+    return [
+        str(entry.get('file') or '')
+        for entry in listing
+        if str(entry.get('file') or '') != gone
+        and entry_content_key(entry) == content_key
+    ]
+
+
+def forget_deleted_file(stored_path: str, content_key: str) -> None:
+    """After *stored_path* was deleted from disk: forget its owners
+    (:func:`drop_file_owners`) - unless copies of it are still in
+    accounts' own folders (issue #695). Then only the owners no copy is
+    left for are dropped, and what else is keyed by the file stays."""
+
+    if not content_key:
+        return
+    others = (
+        _other_copies(content_key, stored_path)
+        if user_folder_service.folders()
+        else []
+    )
+    holders = {user_folder_service.owner_of(other) for other in others}
+    if not others or (
+        holders == {None} and user_folder_service.owner_of(stored_path) is None
+    ):
+        # No copy in an account's folder is involved: as before.
+        drop_file_owners(content_key)
+        return
+    if state.track_owners is None:
+        return
+    keep = {holder for holder in holders if holder is not None}
+    shared = None in holders
+    try:
+        for owner in state.track_owners.owners(content_key):
+            if owner in keep:
+                continue
+            if shared and owner != user_folder_service.owner_of(stored_path):
+                # A copy outside every folder is still there for them.
+                continue
+            state.track_owners.remove(content_key, owner)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not drop owners for a deleted file'
+        )
 
 
 #: Who pre-feature files belong to on the first start with ownership.

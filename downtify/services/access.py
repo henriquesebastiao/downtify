@@ -19,7 +19,7 @@ from fastapi import (
 )
 from loguru import logger
 
-from downtify.library import library_only
+from downtify.library import library_only, user_folders
 from downtify.library.catalog import (
     LibraryContext,
     entry_content_key,
@@ -45,6 +45,7 @@ from downtify.playlists.shares import (
 )
 from downtify.services import activity as activity_service
 from downtify.services import state as app_state
+from downtify.services import user_folders as user_folder_service
 from downtify.services.state import state
 from downtify.web import deps
 
@@ -110,6 +111,10 @@ def own_entry_test(
     still has its songs. ``None`` when everything counts (shared library,
     or an admin).
 
+    With a folder of their own for each account (issue #695), a file in
+    someone's folder is that account's alone, whoever else has the song:
+    their own copy is another file, in their folder.
+
     It narrows listings like the hide rules do, nothing more: streaming
     a file by its path is not gated.
     """
@@ -128,10 +133,21 @@ def own_entry_test(
         for playlist in playlists_for_request(request)
         for file in playlist.get('files') or []
     }
-    return lambda entry: (
-        entry_content_key(entry) in owned
-        or str(entry.get('file') or '') in files
-    )
+    folder_owners = {
+        folder.casefold(): owner
+        for owner, folder in user_folder_service.folders().items()
+    }
+
+    def own(entry: dict[str, Any]) -> bool:
+        name = str(entry.get('file') or '')
+        if name in files:
+            return True
+        holder = folder_owners.get(user_folders.top_folder(name).casefold())
+        if holder is not None:
+            return holder == user_id
+        return entry_content_key(entry) in owned
+
+    return own
 
 
 def playlist_owner_maps() -> tuple[dict[str, int], dict[str, int]]:

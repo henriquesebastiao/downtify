@@ -99,6 +99,7 @@ export default {
       'features/playlist-order.md': 'Sorrend és ismétlődő számok',
       'features/users.md': 'Felhasználók és bejelentkezés',
       'features/storage-quotas.md': 'Tárhelykvóták',
+      'features/user-folders.md': 'Külön mappa minden felhasználónak',
       'features/mobile-apps.md': 'Mobilalkalmazások',
       'features/library-only.md': 'Csak könyvtár mód',
       'features/server.md': 'Szerverbeállítások',

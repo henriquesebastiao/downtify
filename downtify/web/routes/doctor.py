@@ -101,7 +101,7 @@ from downtify.integrations.navidrome import (
     NavidromeClient,
     _effective_navidrome_settings,
 )
-from downtify.library import album_completion, library_only
+from downtify.library import album_completion, library_only, user_folders
 from downtify.library.catalog import (
     AUDIO_EXTENSIONS,
     drop_library_listing_files,
@@ -126,6 +126,7 @@ from downtify.services import playlist_sync, quota
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
+from downtify.services import user_folders as user_folder_service
 from downtify.upgrade.audio_formats import normalize_formats
 from downtify.upgrade.format_convert import (
     ConvertError,
@@ -471,7 +472,12 @@ def _health(job: dict[str, Any]) -> dict[str, Any]:
         referenced=referenced,
     )
     _step(job, 'duplicates')
-    dupes = duplicates(library, inputs['providers'], limit=None)
+    dupes = duplicates(
+        library,
+        inputs['providers'],
+        limit=None,
+        user_folders=user_folder_service.folders().values(),
+    )
     found_groups = m3u_duplicate_groups(infos)
     groups = _playlist_review(found_groups)
     report: dict[str, Any] = {
@@ -2203,6 +2209,10 @@ def _subdir_for(
     playlist folder, say), else ``None`` (where it downloads now)."""
 
     parent = source.parent.relative_to(root).as_posix()
+    own = user_folders.song_folder(song)
+    if own and user_folders.in_folder(f'{parent}/x', own):
+        # In an account's own folder: the song names that folder already.
+        parent = parent.split('/', 1)[1] if '/' in parent else ''
     options: list[Optional[str]] = [] if parent in {'', '.'} else [parent]
     for subdir in [*options, None]:
         try:
@@ -2244,6 +2254,9 @@ async def _redownload_one(
     )
     if song is None:
         raise _Skip('broken_unknown')
+    if user_folder_service.owner_of(name) is not None:
+        # Back into the account's own folder it was in (issue #695).
+        song = user_folders.with_folder(song, user_folders.top_folder(name))
     subdir = await asyncio.to_thread(_subdir_for, dl, song, source, root)
     # Set aside, so the download doesn't take the broken file for the
     # song being there already.

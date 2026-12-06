@@ -2106,6 +2106,9 @@ export default {
     perUserLibrary: 'Her kullanıcının kendi kütüphanesi olsun',
     perUserLibraryHint:
       'Kullanıcılar yalnızca indirdikleri şarkıları ve açabildikleri çalma listelerinin şarkılarını görür. Yöneticiler her şeyi görmeye devam eder. Kimsenin Downtify ile indirmediği şarkılar (klasöre elle eklenenler) bu durumda yalnızca yöneticilere gösterilir.',
+    userFolders: 'Her kullanıcı için ayrı klasör',
+    userFoldersHint:
+      'Her kullanıcının yeni indirmeleri müzik klasörünün içinde, adını taşıyan kendi klasörüne kaydedilir; böylece başka uygulamalar (örneğin kişi başına bir Navidrome kütüphanesi) herkesin müziğini ayrı okuyabilir. Başka birinin zaten sahip olduğu bir şarkı yeniden indirilmek yerine klasöre bağlanır. Kütüphanede zaten olan şarkılar oldukları yerde kalır.',
     searchAlbums: 'Arama sonuçlarında albümleri göster',
     searchAlbumsHint:
       'Aramada albümleri de getir ve albümün tamamını indirme seçeneği sun.',
@@ -3086,6 +3089,7 @@ export default {
     lastSignIn: '{when} giriş yaptı',
     neverSignedIn: 'hiç giriş yapmadı',
     defaultPassword: 'varsayılan parola',
+    folder: 'klasör {folder}',
     tracksStat: { one: '{count} parça', other: '{count} parça' },
     likesStat: { one: '{count} beğeni', other: '{count} beğeni' },
     playlistsStat: {

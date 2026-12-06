@@ -412,6 +412,7 @@ function details(user) {
   ]
   if (user.devices) parts.push(t('apps.deviceCount', { count: user.devices }))
   if (user.default_password) parts.push(t('users.defaultPassword'))
+  if (user.folder) parts.push(t('users.folder', { folder: user.folder }))
   const usage = usageOf(user)
   if (usage) parts.push(usage)
   const quota = storageOf(user)

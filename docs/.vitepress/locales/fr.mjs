@@ -99,6 +99,7 @@ export default {
       'features/playlist-order.md': 'Ordre et titres répétés',
       'features/users.md': 'Utilisateurs et connexion',
       'features/storage-quotas.md': 'Quotas de stockage',
+      'features/user-folders.md': 'Un dossier par utilisateur',
       'features/mobile-apps.md': 'Applications mobiles',
       'features/library-only.md': 'Mode bibliothèque seule',
       'features/server.md': 'Réglages du serveur',
