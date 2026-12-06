@@ -504,6 +504,30 @@ export default {
     showAllSongs: 'Показать все {count} песен',
     recent: 'Недавние запросы',
     inLibrary: 'В библиотеке',
+    videos: 'Клипы',
+    showAllVideos: 'Показать все {count} видео',
+    videoOfficial: 'Официальный',
+    videoViews: '{views} просмотров',
+    videoPreview: 'Смотреть {name}',
+    videoPreviewLoading: 'Готовим предпросмотр…',
+    videoPreviewFailed: 'Предпросмотр не загрузился',
+    videoSave: 'Сохранить клип',
+    videoSaveHint:
+      'Сохраняется рядом с «{title}» в библиотеке и показывается в «Сейчас играет», пока звучит песня.',
+    videoReplace: 'Заменить клип',
+    videoReplaceHint: 'У «{title}» уже есть клип: этот займёт его место.',
+    videoDownloadSong: 'Скачать песню + клип',
+    videoDownloadSongHint:
+      'Этой песни ещё нет в библиотеке: Downtify скачает её, а затем сохранит этот клип рядом.',
+    videoSaved: 'Клип сохранён',
+    videoSavedHint: 'Это клип, сохранённый с «{title}».',
+    videoTaken: 'Есть клип',
+    videoTakenHint:
+      'У «{title}» уже есть клип. Заменить его может только администратор.',
+    videoQueued: 'В очереди',
+    videoQueuedHint:
+      'Песня в очереди загрузок; клип сохранится рядом, как только она появится.',
+    videoSaving: 'Сохраняем клип…',
     explicit: 'Explicit',
     openSource: 'Открыть на YouTube Music',
     typeAlbum: 'Альбом',
@@ -3671,6 +3695,9 @@ export default {
       'Убирается только сохранённый файл изображения — больше ничего не затронуто.',
   },
   toast: {
+    musicVideoSaved: 'Клип сохранён с «{title}»',
+    musicVideoSongQueued: '«{title}» в очереди — клип будет следом',
+    musicVideoNoSong: 'Не удалось найти песню этого клипа в YouTube Music',
     playingNext: {
       one: 'Играет следующим',
       few: '{count} трека играют следом',

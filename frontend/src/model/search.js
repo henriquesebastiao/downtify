@@ -1,4 +1,5 @@
-// Free-text search across YouTube Music songs, albums and artists.
+// Free-text search across YouTube Music songs, albums, artists and music
+// videos.
 import { ref, watch } from 'vue'
 import { libraryOnly } from '/src/model/musicPolicy'
 
@@ -9,6 +10,7 @@ const query = ref('')
 const songs = ref([])
 const albums = ref([])
 const artists = ref([])
+const videos = ref([])
 const loading = ref(false)
 const error = ref('')
 let serial = 0
@@ -18,6 +20,7 @@ watch(libraryOnly, () => {
   songs.value = []
   albums.value = []
   artists.value = []
+  videos.value = []
   loading.value = false
   error.value = ''
 })
@@ -29,6 +32,7 @@ async function searchFor(text) {
     songs.value = []
     albums.value = []
     artists.value = []
+    videos.value = []
     return
   }
   const mine = ++serial
@@ -36,11 +40,15 @@ async function searchFor(text) {
   error.value = ''
   // The signed-in user's own choice (Settings > General).
   const withAlbums = useAccount().searchAlbums.value !== false
-  // Albums and artists are extras: their failure never hides songs.
-  const [songRes, albumRes, artistRes] = await Promise.allSettled([
+  // Albums, artists and videos are extras: their failure never hides
+  // songs. Library-only mode has no music videos to offer.
+  const [songRes, albumRes, artistRes, videoRes] = await Promise.allSettled([
     API.search(term),
     withAlbums ? API.searchAlbums(term) : Promise.resolve({ data: [] }),
     API.searchArtists(term),
+    libraryOnly.value
+      ? Promise.resolve({ data: [] })
+      : API.searchMusicVideos(term),
   ])
   if (mine !== serial) return
   if (songRes.status === 'fulfilled') {
@@ -54,9 +62,11 @@ async function searchFor(text) {
     albumRes.status === 'fulfilled' ? albumRes.value.data || [] : []
   artists.value =
     artistRes.status === 'fulfilled' ? artistRes.value.data || [] : []
+  videos.value =
+    videoRes.status === 'fulfilled' ? videoRes.value.data || [] : []
   loading.value = false
 }
 
 export function useSearch() {
-  return { query, songs, albums, artists, loading, error, searchFor }
+  return { query, songs, albums, artists, videos, loading, error, searchFor }
 }

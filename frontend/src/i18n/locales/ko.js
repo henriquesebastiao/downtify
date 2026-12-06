@@ -453,6 +453,31 @@ export default {
     showAllSongs: '곡 {count}개 모두 보기',
     recent: '최근 검색어',
     inLibrary: '라이브러리에 있음',
+    videos: '뮤직비디오',
+    showAllVideos: '동영상 {count}개 모두 보기',
+    videoOfficial: '공식',
+    videoViews: '조회수 {views}',
+    videoPreview: '{name} 보기',
+    videoPreviewLoading: '미리보기 준비 중…',
+    videoPreviewFailed: '미리보기를 불러오지 못했습니다',
+    videoSave: '동영상 저장',
+    videoSaveHint:
+      '라이브러리의 “{title}” 옆에 저장되며, 재생 중에는 지금 재생 중 화면에 표시됩니다.',
+    videoReplace: '동영상 교체',
+    videoReplaceHint:
+      '“{title}”에는 이미 뮤직비디오가 있습니다. 이 동영상으로 바뀝니다.',
+    videoDownloadSong: '곡 + 동영상 다운로드',
+    videoDownloadSongHint:
+      '이 곡은 아직 라이브러리에 없습니다. Downtify가 곡을 다운로드한 뒤 이 동영상을 옆에 저장합니다.',
+    videoSaved: '동영상 저장됨',
+    videoSavedHint: '“{title}”과 함께 저장된 뮤직비디오입니다.',
+    videoTaken: '동영상 있음',
+    videoTakenHint:
+      '“{title}”에는 이미 뮤직비디오가 있습니다. 관리자만 교체할 수 있습니다.',
+    videoQueued: '대기 중',
+    videoQueuedHint:
+      '곡이 다운로드 대기열에 있습니다. 곡이 들어오면 이 동영상이 옆에 저장됩니다.',
+    videoSaving: '동영상 저장 중…',
     explicit: '선정적 콘텐츠 (Explicit)',
     openSource: 'YouTube Music에서 열기',
     typeAlbum: '앨범',
@@ -3273,6 +3298,10 @@ export default {
       '저장된 이미지 파일만 삭제되며 다른 데이터에는 영향을 주지 않습니다.',
   },
   toast: {
+    musicVideoSaved: '“{title}”과 함께 뮤직비디오를 저장했습니다',
+    musicVideoSongQueued:
+      '“{title}” 대기열에 추가됨 — 뮤직비디오가 이어서 저장됩니다',
+    musicVideoNoSong: 'YouTube Music에서 이 동영상의 곡을 찾지 못했습니다',
     playingNext: {
       one: '다음 곡으로 재생',
       other: '{count}개 트랙을 다음 곡으로 재생',

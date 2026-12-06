@@ -99,7 +99,10 @@ from downtify.monitor.core import (
 )
 from downtify.player.play_history import PlayHistory
 from downtify.player.podcasts import PodcastStore
-from downtify.player.stream import stream_cache_from_env
+from downtify.player.stream import (
+    stream_cache_from_env,
+    video_preview_cache_from_env,
+)
 from downtify.player.transcode import transcoder_from_env
 from downtify.playlists.batches import PlaylistBatchStore, ensure_batch_records
 from downtify.playlists.catalog import (
@@ -398,6 +401,10 @@ def _open_library_stores(
     app_state.state.library_sync = LibrarySync(library_db)
     app_state.state.transcoder = transcoder_from_env(paths.DATABASE_DIR)
     app_state.state.stream_cache = stream_cache_from_env(paths.DATABASE_DIR)
+    # Music video previews on the search page (issue #680).
+    app_state.state.video_preview_cache = video_preview_cache_from_env(
+        paths.DATABASE_DIR
+    )
     app_state.state.cover_thumbs = CoverThumbs(
         paths.DATABASE_DIR / 'cover_thumbs'
     )

@@ -452,6 +452,31 @@ export default {
     showAllSongs: 'Show all {count} songs',
     recent: 'Recent searches',
     inLibrary: 'In library',
+    videos: 'Music videos',
+    showAllVideos: 'Show all {count} videos',
+    videoOfficial: 'Official',
+    videoViews: '{views} views',
+    videoPreview: 'Watch {name}',
+    videoPreviewLoading: 'Getting the preview ready…',
+    videoPreviewFailed: "The preview didn't load",
+    videoSave: 'Save video',
+    videoSaveHint:
+      'Saved next to “{title}” in your library, and shown in Now playing while it plays.',
+    videoReplace: 'Replace video',
+    videoReplaceHint:
+      '“{title}” already has a music video: this one takes its place.',
+    videoDownloadSong: 'Download song + video',
+    videoDownloadSongHint:
+      "This song isn't in your library yet: Downtify downloads it, then saves this video next to it.",
+    videoSaved: 'Video saved',
+    videoSavedHint: 'This is the music video saved with “{title}”.',
+    videoTaken: 'Has a video',
+    videoTakenHint:
+      '“{title}” already has a music video. Only an admin can replace it.',
+    videoQueued: 'Queued',
+    videoQueuedHint:
+      'The song is in the download queue; this video is saved next to it once the song is in.',
+    videoSaving: 'Saving video…',
     explicit: 'Explicit',
     openSource: 'Open on YouTube Music',
     typeAlbum: 'Album',
@@ -3243,6 +3268,9 @@ export default {
       'This only removes the saved image file — nothing else is affected.',
   },
   toast: {
+    musicVideoSaved: 'Music video saved with “{title}”',
+    musicVideoSongQueued: '“{title}” queued — its music video follows',
+    musicVideoNoSong: "Couldn't find this video's song on YouTube Music",
     playingNext: { one: 'Playing next', other: '{count} tracks play next' },
     addedToQueue: {
       one: 'Added to queue',

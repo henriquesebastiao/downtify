@@ -467,6 +467,30 @@ export default {
     showAllSongs: 'Mostrar las {count} canciones',
     recent: 'Búsquedas recientes',
     inLibrary: 'En la biblioteca',
+    videos: 'Videoclips',
+    showAllVideos: 'Mostrar los {count} vídeos',
+    videoOfficial: 'Oficial',
+    videoViews: '{views} visualizaciones',
+    videoPreview: 'Ver {name}',
+    videoPreviewLoading: 'Preparando la vista previa…',
+    videoPreviewFailed: 'La vista previa no se cargó',
+    videoSave: 'Guardar vídeo',
+    videoSaveHint:
+      'Se guarda junto a «{title}» en tu biblioteca y se muestra en Reproduciendo mientras suena.',
+    videoReplace: 'Reemplazar vídeo',
+    videoReplaceHint: '«{title}» ya tiene un videoclip: este ocupa su lugar.',
+    videoDownloadSong: 'Descargar canción + vídeo',
+    videoDownloadSongHint:
+      'Esta canción aún no está en tu biblioteca: Downtify la descarga y después guarda este vídeo junto a ella.',
+    videoSaved: 'Vídeo guardado',
+    videoSavedHint: 'Este es el videoclip guardado con «{title}».',
+    videoTaken: 'Ya tiene vídeo',
+    videoTakenHint:
+      '«{title}» ya tiene un videoclip. Solo un administrador puede reemplazarlo.',
+    videoQueued: 'En cola',
+    videoQueuedHint:
+      'La canción está en la cola de descargas; este vídeo se guarda junto a ella cuando llegue.',
+    videoSaving: 'Guardando vídeo…',
     explicit: 'Explícito',
     openSource: 'Abrir en YouTube Music',
     typeAlbum: 'Álbum',
@@ -3336,6 +3360,10 @@ export default {
       'Esto solo elimina el archivo de imagen guardado — nada más se ve afectado.',
   },
   toast: {
+    musicVideoSaved: 'Videoclip guardado con «{title}»',
+    musicVideoSongQueued: '«{title}» en cola — su videoclip llegará después',
+    musicVideoNoSong:
+      'No se encontró la canción de este vídeo en YouTube Music',
     playingNext: {
       one: 'Sonará a continuación',
       other: '{count} canciones a continuación',

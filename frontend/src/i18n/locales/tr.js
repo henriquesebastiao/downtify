@@ -461,6 +461,31 @@ export default {
     showAllSongs: '{count} şarkının tümünü göster',
     recent: 'Son aramalar',
     inLibrary: 'Kitaplıkta',
+    videos: 'Müzik videoları',
+    showAllVideos: '{count} videonun tümünü göster',
+    videoOfficial: 'Resmî',
+    videoViews: '{views} görüntüleme',
+    videoPreview: '{name} izle',
+    videoPreviewLoading: 'Önizleme hazırlanıyor…',
+    videoPreviewFailed: 'Önizleme yüklenemedi',
+    videoSave: 'Videoyu kaydet',
+    videoSaveHint:
+      'Kitaplığındaki “{title}” şarkısının yanına kaydedilir ve çalarken Şimdi çalıyor ekranında gösterilir.',
+    videoReplace: 'Videoyu değiştir',
+    videoReplaceHint:
+      '“{title}” şarkısının zaten bir müzik videosu var: bu onun yerini alır.',
+    videoDownloadSong: 'Şarkı + video indir',
+    videoDownloadSongHint:
+      'Bu şarkı henüz kitaplığında değil: Downtify önce şarkıyı indirir, sonra bu videoyu yanına kaydeder.',
+    videoSaved: 'Video kaydedildi',
+    videoSavedHint: 'Bu, “{title}” ile kaydedilmiş müzik videosu.',
+    videoTaken: 'Videosu var',
+    videoTakenHint:
+      '“{title}” şarkısının zaten bir müzik videosu var. Yalnızca bir yönetici değiştirebilir.',
+    videoQueued: 'Sırada',
+    videoQueuedHint:
+      'Şarkı indirme sırasında; şarkı geldiğinde bu video yanına kaydedilir.',
+    videoSaving: 'Video kaydediliyor…',
     explicit: 'Açık içerik',
     openSource: 'YouTube Music’te aç',
     typeAlbum: 'Albüm',
@@ -3292,6 +3317,10 @@ export default {
       'Bu yalnızca kaydedilen görsel dosyasını kaldırır — başka hiçbir şeyi etkilemez.',
   },
   toast: {
+    musicVideoSaved: 'Müzik videosu “{title}” ile kaydedildi',
+    musicVideoSongQueued:
+      '“{title}” sıraya alındı — müzik videosu ardından gelecek',
+    musicVideoNoSong: 'Bu videonun şarkısı YouTube Music’te bulunamadı',
     playingNext: {
       one: 'Sıradaki olarak çalacak',
       other: '{count} parça sırada',

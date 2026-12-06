@@ -474,6 +474,32 @@ export default {
     showAllSongs: 'Εμφάνιση και των {count} τραγουδιών',
     recent: 'Πρόσφατες αναζητήσεις',
     inLibrary: 'Στη βιβλιοθήκη',
+    videos: 'Βίντεο κλιπ',
+    showAllVideos: 'Εμφάνιση και των {count} βίντεο',
+    videoOfficial: 'Επίσημο',
+    videoViews: '{views} προβολές',
+    videoPreview: 'Δες το {name}',
+    videoPreviewLoading: 'Ετοιμάζεται η προεπισκόπηση…',
+    videoPreviewFailed: 'Η προεπισκόπηση δεν φόρτωσε',
+    videoSave: 'Αποθήκευση βίντεο',
+    videoSaveHint:
+      'Αποθηκεύεται δίπλα στο «{title}» στη βιβλιοθήκη σου και εμφανίζεται στο «Παίζει τώρα» όσο παίζει.',
+    videoReplace: 'Αντικατάσταση βίντεο',
+    videoReplaceHint:
+      'Το «{title}» έχει ήδη βίντεο κλιπ: αυτό παίρνει τη θέση του.',
+    videoDownloadSong: 'Λήψη τραγουδιού + βίντεο',
+    videoDownloadSongHint:
+      'Αυτό το τραγούδι δεν είναι ακόμη στη βιβλιοθήκη σου: το Downtify το κατεβάζει και μετά αποθηκεύει αυτό το βίντεο δίπλα του.',
+    videoSaved: 'Το βίντεο αποθηκεύτηκε',
+    videoSavedHint:
+      'Αυτό είναι το βίντεο κλιπ που αποθηκεύτηκε με το «{title}».',
+    videoTaken: 'Έχει βίντεο',
+    videoTakenHint:
+      'Το «{title}» έχει ήδη βίντεο κλιπ. Μόνο ένας διαχειριστής μπορεί να το αντικαταστήσει.',
+    videoQueued: 'Στην ουρά',
+    videoQueuedHint:
+      'Το τραγούδι είναι στην ουρά λήψεων· αυτό το βίντεο αποθηκεύεται δίπλα του μόλις φτάσει.',
+    videoSaving: 'Αποθήκευση βίντεο…',
     explicit: 'Ακατάλληλο',
     openSource: 'Άνοιγμα στο YouTube Music',
     typeAlbum: 'Άλμπουμ',
@@ -3352,6 +3378,11 @@ export default {
       'Αυτό αφαιρεί μόνο το αποθηκευμένο αρχείο εικόνας — τίποτα άλλο δεν επηρεάζεται.',
   },
   toast: {
+    musicVideoSaved: 'Το βίντεο κλιπ αποθηκεύτηκε με το «{title}»',
+    musicVideoSongQueued:
+      'Το «{title}» μπήκε στην ουρά — το βίντεο κλιπ ακολουθεί',
+    musicVideoNoSong:
+      'Δεν βρέθηκε το τραγούδι αυτού του βίντεο στο YouTube Music',
     playingNext: { one: 'Παίζει επόμενο', other: '{count} κομμάτια επόμενα' },
     addedToQueue: {
       one: 'Προστέθηκε στην ουρά',

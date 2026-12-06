@@ -473,6 +473,32 @@ export default {
     showAllSongs: 'Alle {count} Titel anzeigen',
     recent: 'Letzte Suchen',
     inLibrary: 'In der Bibliothek',
+    videos: 'Musikvideos',
+    showAllVideos: 'Alle {count} Videos anzeigen',
+    videoOfficial: 'Offiziell',
+    videoViews: '{views} Aufrufe',
+    videoPreview: '{name} ansehen',
+    videoPreviewLoading: 'Vorschau wird vorbereitet…',
+    videoPreviewFailed: 'Die Vorschau wurde nicht geladen',
+    videoSave: 'Video speichern',
+    videoSaveHint:
+      'Wird neben „{title}“ in deiner Bibliothek gespeichert und während der Wiedergabe in „Läuft gerade“ gezeigt.',
+    videoReplace: 'Video ersetzen',
+    videoReplaceHint:
+      '„{title}“ hat bereits ein Musikvideo: dieses tritt an seine Stelle.',
+    videoDownloadSong: 'Titel + Video laden',
+    videoDownloadSongHint:
+      'Dieser Titel ist noch nicht in deiner Bibliothek: Downtify lädt ihn herunter und speichert dieses Video daneben.',
+    videoSaved: 'Video gespeichert',
+    videoSavedHint:
+      'Das ist das Musikvideo, das mit „{title}“ gespeichert ist.',
+    videoTaken: 'Hat ein Video',
+    videoTakenHint:
+      '„{title}“ hat bereits ein Musikvideo. Nur ein Admin kann es ersetzen.',
+    videoQueued: 'In der Warteschlange',
+    videoQueuedHint:
+      'Der Titel ist in der Download-Warteschlange; dieses Video wird daneben gespeichert, sobald er da ist.',
+    videoSaving: 'Video wird gespeichert…',
     explicit: 'Explizite Inhalte',
     openSource: 'Auf YouTube Music öffnen',
     typeAlbum: 'Album',
@@ -3380,6 +3406,10 @@ export default {
       'Dadurch wird nur die gespeicherte Bilddatei entfernt - alles andere bleibt unverändert.',
   },
   toast: {
+    musicVideoSaved: 'Musikvideo mit „{title}“ gespeichert',
+    musicVideoSongQueued: '„{title}“ eingereiht – das Musikvideo folgt',
+    musicVideoNoSong:
+      'Der Titel zu diesem Video wurde auf YouTube Music nicht gefunden',
     playingNext: {
       one: 'Wird als Nächstes abgespielt',
       other: '{count} Titel werden als Nächstes abgespielt',

@@ -463,6 +463,31 @@ export default {
     showAllSongs: 'Mind a(z) {count} dal megjelenítése',
     recent: 'Legutóbbi keresések',
     inLibrary: 'A könyvtárban',
+    videos: 'Videoklipek',
+    showAllVideos: 'Mind a(z) {count} videó megjelenítése',
+    videoOfficial: 'Hivatalos',
+    videoViews: '{views} megtekintés',
+    videoPreview: '{name} megtekintése',
+    videoPreviewLoading: 'Az előnézet készül…',
+    videoPreviewFailed: 'Az előnézet nem töltődött be',
+    videoSave: 'Videó mentése',
+    videoSaveHint:
+      'A(z) „{title}” mellé kerül a könyvtáradban, és a Most szól nézetben látszik lejátszás közben.',
+    videoReplace: 'Videó cseréje',
+    videoReplaceHint:
+      'A(z) „{title}” dalnak már van videoklipje: ez a helyére kerül.',
+    videoDownloadSong: 'Dal + videó letöltése',
+    videoDownloadSongHint:
+      'Ez a dal még nincs a könyvtáradban: a Downtify letölti, majd mellé menti ezt a videót.',
+    videoSaved: 'Videó mentve',
+    videoSavedHint: 'Ez a(z) „{title}” mellé mentett videoklip.',
+    videoTaken: 'Már van videója',
+    videoTakenHint:
+      'A(z) „{title}” dalnak már van videoklipje. Csak adminisztrátor cserélheti le.',
+    videoQueued: 'Sorban áll',
+    videoQueuedHint:
+      'A dal a letöltési sorban van; ez a videó mellé kerül, amint a dal megérkezik.',
+    videoSaving: 'Videó mentése…',
     explicit: 'Explicit',
     openSource: 'Megnyitás a YouTube Musicban',
     typeAlbum: 'Album',
@@ -3321,6 +3346,9 @@ export default {
       'Ez csak a mentett képfájlt távolítja el — semmi mást nem érint.',
   },
   toast: {
+    musicVideoSaved: 'Videoklip mentve: „{title}”',
+    musicVideoSongQueued: '„{title}” sorba állítva — a videoklip utána jön',
+    musicVideoNoSong: 'Nem található a videó dala a YouTube Musicban',
     playingNext: {
       one: 'Következőként szól',
       other: '{count} szám következik',

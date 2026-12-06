@@ -802,6 +802,40 @@ function getMusicVideo(file) {
   return API.get('/api/music-video', { params: { file }, quiet: true })
 }
 
+/** YouTube Music's music videos for a search, each with the library song
+ * it belongs to (`library`, or null). */
+function searchMusicVideos(query) {
+  return API.get('/api/music-video/search', { params: { query } })
+}
+
+/** Where a music video's preview plays from (fetched once by the server). */
+function musicVideoPreviewURL(videoId, seconds = 0) {
+  const params = new URLSearchParams({ video_id: videoId })
+  if (Number(seconds) > 0) params.set('duration', String(seconds))
+  return `/api/music-video/preview?${params}`
+}
+
+/** The song a music video belongs to, as a row to download (it carries
+ * `music_video_id`, so the video follows the song); 404 when none. */
+function musicVideoSong(video) {
+  const params = new URLSearchParams({
+    title: video.song_title || video.title || '',
+    video_id: video.video_id || '',
+  })
+  for (const artist of video.song_artists || video.artists || []) {
+    params.append('artist', artist)
+  }
+  if (video.duration_seconds) {
+    params.set('duration', String(video.duration_seconds))
+  }
+  return API.get(`/api/music-video/song?${params}`)
+}
+
+/** Save a music video next to the library song `file` (waits for it). */
+function downloadMusicVideo(videoId, file) {
+  return API.post('/api/music-video/download', { video_id: videoId, file })
+}
+
 function getUserStats() {
   return API.get('/api/users/stats')
 }
@@ -1620,6 +1654,10 @@ export default {
   deleteUser,
   getUserStats,
   getMusicVideo,
+  searchMusicVideos,
+  musicVideoPreviewURL,
+  musicVideoSong,
+  downloadMusicVideo,
   getMyStorage,
   getUsersStorage,
   setDefaultStorageQuota,

@@ -475,6 +475,31 @@ export default {
     showAllSongs: 'Mostra tutti i {count} brani',
     recent: 'Ricerche recenti',
     inLibrary: 'In libreria',
+    videos: 'Videoclip',
+    showAllVideos: 'Mostra tutti i {count} video',
+    videoOfficial: 'Ufficiale',
+    videoViews: '{views} visualizzazioni',
+    videoPreview: 'Guarda {name}',
+    videoPreviewLoading: 'Preparazione dell’anteprima…',
+    videoPreviewFailed: 'L’anteprima non si è caricata',
+    videoSave: 'Salva video',
+    videoSaveHint:
+      'Salvato accanto a «{title}» nella tua libreria e mostrato in In riproduzione mentre suona.',
+    videoReplace: 'Sostituisci video',
+    videoReplaceHint:
+      '«{title}» ha già un videoclip: questo prende il suo posto.',
+    videoDownloadSong: 'Scarica brano + video',
+    videoDownloadSongHint:
+      'Questo brano non è ancora nella tua libreria: Downtify lo scarica e poi salva questo video accanto.',
+    videoSaved: 'Video salvato',
+    videoSavedHint: 'Questo è il videoclip salvato con «{title}».',
+    videoTaken: 'Ha già un video',
+    videoTakenHint:
+      '«{title}» ha già un videoclip. Solo un amministratore può sostituirlo.',
+    videoQueued: 'In coda',
+    videoQueuedHint:
+      'Il brano è nella coda dei download; questo video viene salvato accanto appena arriva.',
+    videoSaving: 'Salvataggio del video…',
     explicit: 'Esplicito',
     openSource: 'Apri su YouTube Music',
     typeAlbum: 'Album',
@@ -3337,6 +3362,10 @@ export default {
       'Viene rimosso solo il file immagine salvato: nient’altro viene toccato.',
   },
   toast: {
+    musicVideoSaved: 'Videoclip salvato con «{title}»',
+    musicVideoSongQueued: '«{title}» in coda — il videoclip segue',
+    musicVideoNoSong:
+      'Impossibile trovare il brano di questo video su YouTube Music',
     playingNext: {
       one: 'Verrà riprodotto dopo',
       other: '{count} brani verranno riprodotti dopo',

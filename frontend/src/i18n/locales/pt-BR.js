@@ -465,6 +465,30 @@ export default {
     showAllSongs: 'Mostrar todas as {count} músicas',
     recent: 'Buscas recentes',
     inLibrary: 'Na biblioteca',
+    videos: 'Videoclipes',
+    showAllVideos: 'Mostrar todos os {count} vídeos',
+    videoOfficial: 'Oficial',
+    videoViews: '{views} visualizações',
+    videoPreview: 'Assistir {name}',
+    videoPreviewLoading: 'Preparando a prévia…',
+    videoPreviewFailed: 'A prévia não carregou',
+    videoSave: 'Salvar vídeo',
+    videoSaveHint:
+      'Salvo ao lado de “{title}” na sua biblioteca, e exibido em Tocando agora enquanto ela toca.',
+    videoReplace: 'Substituir vídeo',
+    videoReplaceHint: '“{title}” já tem um videoclipe: este toma o lugar dele.',
+    videoDownloadSong: 'Baixar música + vídeo',
+    videoDownloadSongHint:
+      'Esta música ainda não está na sua biblioteca: o Downtify baixa a música e depois salva este vídeo ao lado dela.',
+    videoSaved: 'Vídeo salvo',
+    videoSavedHint: 'Este é o videoclipe salvo com “{title}”.',
+    videoTaken: 'Já tem vídeo',
+    videoTakenHint:
+      '“{title}” já tem um videoclipe. Só um administrador pode substituí-lo.',
+    videoQueued: 'Na fila',
+    videoQueuedHint:
+      'A música está na fila de downloads; este vídeo é salvo ao lado dela assim que ela chegar.',
+    videoSaving: 'Salvando vídeo…',
     explicit: 'Explícito',
     openSource: 'Abrir no YouTube Music',
     typeAlbum: 'Álbum',
@@ -3308,6 +3332,10 @@ export default {
       'Isso só remove o arquivo de imagem salvo — nada mais é afetado.',
   },
   toast: {
+    musicVideoSaved: 'Videoclipe salvo com “{title}”',
+    musicVideoSongQueued: '“{title}” na fila — o videoclipe vem em seguida',
+    musicVideoNoSong:
+      'Não foi possível encontrar a música deste vídeo no YouTube Music',
     playingNext: { one: 'Tocará a seguir', other: '{count} faixas a seguir' },
     addedToQueue: {
       one: 'Adicionada à fila',

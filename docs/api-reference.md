@@ -3098,13 +3098,64 @@ Where to buy a song, an album or an artist's music, to support them — the **Su
 
 ### `GET /api/music-video`
 
-Client. The music video saved for a library song (see [Music Videos](features/music-videos.md)): `?file=` the song's library path. **Response:** `{ "video": "Artist/Album/03 - Song-video.mp4", "url": "/api/music-video/file?file=…", "crop": { "width": 464, "height": 360, "x": 88, "y": 0, "video_width": 640, "video_height": 360 } }` — `crop` is the picture's box when black bars are burnt into the video (measured with ffmpeg the first time it is asked for, if not when it was saved), `null` when there are none; `404` when the song has none (or isn't in the library, or is hidden from you).
+Client. The music video saved for a library song (see [Music Videos](features/music-videos.md)): `?file=` the song's library path. **Response:** `{ "video": "Artist/Album/03 - Song-video.mp4", "url": "/api/music-video/file?file=…", "crop": { "width": 464, "height": 360, "x": 88, "y": 0, "video_width": 640, "video_height": 360 }, "video_id": "dQw4w9WgXcQ" }` — `video_id` is the YouTube video it came from (`""` for a video file found already in place), `crop` is the picture's box when black bars are burnt into the video (measured with ffmpeg the first time it is asked for, if not when it was saved), `null` when there are none; `404` when the song has none (or isn't in the library, or is hidden from you).
 
 ---
 
 ### `GET /api/music-video/file`
 
 Client. That video itself (`?file=` the song's library path, not the video's), with `Range` support for seeking. `404` as above.
+
+---
+
+### `GET /api/music-video/search`
+
+Client. YouTube Music's music videos for a search (the search page's **Music videos**, see [Music Videos](features/music-videos.md#from-the-search-results)): `?query=` and `?limit=` (1–30, default 12). **Response:** a list, in YouTube Music's order:
+
+```json
+[
+  {
+    "video_id": "djV11Xbc914",
+    "title": "Take On Me (Official Video)",
+    "song_title": "Take On Me",
+    "artists": ["a-ha"],
+    "song_artists": ["a-ha"],
+    "duration": "4:04",
+    "duration_seconds": 244,
+    "thumbnail_url": "https://i.ytimg.com/vi/djV11Xbc914/hqdefault.jpg",
+    "official": true,
+    "views": "2.5B",
+    "url": "https://www.youtube.com/watch?v=djV11Xbc914",
+    "library": {
+      "file": "a-ha/Take On Me.mp3",
+      "title": "Take On Me",
+      "artist": "a-ha",
+      "has_video": true,
+      "saved": true
+    }
+  }
+]
+```
+
+`song_title` is the title without decorations like "(Official Video)"; `artists` uploaded the video and `song_artists` sing the song — the same, except for a fan's upload titled "Artist - Title", which names the song's artist itself. `official` marks the artist's own music video. `library` is the library song the video belongs to (the song downloaded from this very video, else the same title and artist, among the songs you can see), with `has_video` when it has a music video saved and `saved` when this one is it; `null` when the library doesn't have the song. Answers `[]` for an empty query; refused in [library-only mode](features/library-only.md).
+
+---
+
+### `GET /api/music-video/preview`
+
+Client. A small copy of a YouTube video, to watch before saving it: `?video_id=` and, when known, `?duration=` (seconds, to refuse a long video before fetching anything). The first request fetches it into `<data>/video_preview_cache` — YouTube's 360p MP4 when there is one, else a picture of at most 480p merged with the sound — and later ones are served from disk, with `Range` support for seeking. The cache is pruned least-recently-used past `DOWNTIFY_VIDEO_PREVIEW_CACHE_MB` (default 512), one fetch at a time. `400` for a malformed id or a video longer than the length limit for streaming, `503` when YouTube can't provide it.
+
+---
+
+### `GET /api/music-video/song`
+
+Client. The song a music video belongs to, found on YouTube Music: `?title=` (the card's `song_title`), `?artist=` (repeatable: `song_artists`), `?duration=` (seconds; the closest length wins) and `?video_id=`. **Response:** a song row like [`GET /api/songs/search`](#get-apisongssearch)'s, with `download_by_metadata: true` and, when `video_id` is a video id, `music_video_id`. Sent to [`POST /api/download/url`](#post-apidownloadurl) as its body, it downloads the song and then saves that video next to it (whether **Download music videos** is on or not). `404` when YouTube Music has no song with that title and artist.
+
+---
+
+### `POST /api/music-video/download`
+
+Client. Save a video as the music video of a song already in the library. **Body:** `{ "video_id": "djV11Xbc914", "file": "a-ha/Take On Me.mp3" }` (`file` as `GET /tracks` lists it). It is named and formatted like the videos saved with downloads, replaces the one the song had (deleted once the new one is in; a failed download leaves it as it was), and answers once it is saved: `{ "file": "a-ha/Take On Me.mp3", "video": "a-ha/Take On Me-video.mp4", "video_id": "djV11Xbc914" }`. Asking again while it downloads waits for the same download. `400` for a malformed video id, `403` when the song already has another video and you aren't an admin, `404` when the song isn't in the library or is hidden from you, `502` when YouTube gave no video, `507` when your [storage quota](features/storage-quotas.md) is full. Logged in the activity log as a download.
 
 ---
 

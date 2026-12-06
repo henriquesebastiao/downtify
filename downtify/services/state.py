@@ -357,6 +357,8 @@ class AppState:
     library_trash: Any = None
     transcoder: Optional[Transcoder] = None
     stream_cache: Optional[StreamCache] = None
+    #: Music video previews of the search page (``player.stream``).
+    video_preview_cache: Optional[StreamCache] = None
     cover_thumbs: Optional[CoverThumbs] = None
     discovery: Any = None
 

@@ -456,6 +456,30 @@ export default {
     showAllSongs: 'Покажи всички {count} песни',
     recent: 'Скорошни търсения',
     inLibrary: 'В библиотеката',
+    videos: 'Видеоклипове',
+    showAllVideos: 'Покажи всички {count} видеоклипа',
+    videoOfficial: 'Официален',
+    videoViews: '{views} гледания',
+    videoPreview: 'Гледай {name}',
+    videoPreviewLoading: 'Подготвяне на прегледа…',
+    videoPreviewFailed: 'Прегледът не се зареди',
+    videoSave: 'Запази видеоклипа',
+    videoSaveHint:
+      'Запазва се до „{title}“ в библиотеката и се показва в „Сега звучи“, докато песента върви.',
+    videoReplace: 'Замени видеоклипа',
+    videoReplaceHint: '„{title}“ вече има видеоклип: този заема мястото му.',
+    videoDownloadSong: 'Изтегли песен + видео',
+    videoDownloadSongHint:
+      'Тази песен още не е в библиотеката: Downtify я изтегля, след това запазва този видеоклип до нея.',
+    videoSaved: 'Видеоклипът е запазен',
+    videoSavedHint: 'Това е видеоклипът, запазен с „{title}“.',
+    videoTaken: 'Има видеоклип',
+    videoTakenHint:
+      '„{title}“ вече има видеоклип. Само администратор може да го замени.',
+    videoQueued: 'В опашката',
+    videoQueuedHint:
+      'Песента е в опашката за изтегляне; този видеоклип се запазва до нея, щом тя пристигне.',
+    videoSaving: 'Запазване на видеоклипа…',
     explicit: 'Нецензурно',
     openSource: 'Отвори в YouTube Music',
     typeAlbum: 'Албум',
@@ -3291,6 +3315,10 @@ export default {
       'Това само премахва запазения файл с изображение — нищо друго не се засяга.',
   },
   toast: {
+    musicVideoSaved: 'Видеоклипът е запазен с „{title}“',
+    musicVideoSongQueued: '„{title}“ е в опашката — видеоклипът следва',
+    musicVideoNoSong:
+      'Песента на този видеоклип не бе намерена в YouTube Music',
     playingNext: { one: 'Ще звучи следваща', other: '{count} песни следват' },
     addedToQueue: {
       one: 'Добавена към опашката',

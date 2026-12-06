@@ -474,6 +474,30 @@ export default {
     showAllSongs: 'Afficher les {count} titres',
     recent: 'Recherches récentes',
     inLibrary: 'Dans la bibliothèque',
+    videos: 'Clips vidéo',
+    showAllVideos: 'Afficher les {count} vidéos',
+    videoOfficial: 'Officiel',
+    videoViews: '{views} vues',
+    videoPreview: 'Regarder {name}',
+    videoPreviewLoading: 'Préparation de l’aperçu…',
+    videoPreviewFailed: 'L’aperçu n’a pas pu être chargé',
+    videoSave: 'Enregistrer la vidéo',
+    videoSaveHint:
+      'Enregistrée à côté de « {title} » dans ta bibliothèque, et affichée dans En cours de lecture pendant le titre.',
+    videoReplace: 'Remplacer la vidéo',
+    videoReplaceHint: '« {title} » a déjà un clip : celui-ci prend sa place.',
+    videoDownloadSong: 'Télécharger titre + vidéo',
+    videoDownloadSongHint:
+      'Ce titre n’est pas encore dans ta bibliothèque : Downtify le télécharge, puis enregistre cette vidéo à côté.',
+    videoSaved: 'Vidéo enregistrée',
+    videoSavedHint: 'C’est le clip enregistré avec « {title} ».',
+    videoTaken: 'A déjà une vidéo',
+    videoTakenHint:
+      '« {title} » a déjà un clip. Seul un administrateur peut le remplacer.',
+    videoQueued: 'En file',
+    videoQueuedHint:
+      'Le titre est dans la file de téléchargement ; cette vidéo sera enregistrée à côté dès qu’il sera là.',
+    videoSaving: 'Enregistrement de la vidéo…',
     explicit: 'Explicite',
     openSource: 'Ouvrir dans YouTube Music',
     typeAlbum: 'Album',
@@ -3360,6 +3384,10 @@ export default {
       "Cela ne supprime que le fichier image enregistré — rien d'autre n'est affecté.",
   },
   toast: {
+    musicVideoSaved: 'Clip enregistré avec « {title} »',
+    musicVideoSongQueued: '« {title} » en file — son clip suivra',
+    musicVideoNoSong:
+      'Impossible de trouver le titre de cette vidéo sur YouTube Music',
     playingNext: { one: 'Lu ensuite', other: '{count} titres lus ensuite' },
     addedToQueue: {
       one: 'Ajouté à la file',

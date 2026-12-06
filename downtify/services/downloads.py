@@ -46,6 +46,7 @@ from downtify.library import library_only
 from downtify.library.catalog import (
     merge_library_listing_file,
     resolve_library_file,
+    resolve_library_video,
 )
 from downtify.library.paths import (
     library_stored_path,
@@ -1149,6 +1150,9 @@ def _fetch_music_video(song: dict[str, Any], stored: str) -> Optional[str]:
         )
         if full is None:
             return None
+        chosen = music_video.valid_video_id(song.get('music_video_id'))
+        if chosen:
+            return _fetch_chosen_video(song, stored, full, chosen)
         return music_video.fetch_for_track(
             song=song,
             stored=stored,
@@ -1165,17 +1169,74 @@ def _fetch_music_video(song: dict[str, Any], stored: str) -> Optional[str]:
         return None
 
 
-def schedule_music_video(song: dict[str, Any], stored: str) -> bool:
-    """With *Download music videos* on, queue the music video of the
-    song just saved at *stored* (one at a time, apart from the download
-    queue). Whether one was queued."""
+def _fetch_chosen_video(
+    song: dict[str, Any], stored: str, full: Path, video_id: str
+) -> Optional[str]:
+    """Blocking: save the hand-picked video *video_id* as the music
+    video of the library song *stored* (at *full*)."""
 
-    if not state.settings.get('download_music_videos') or not stored:
+    ctx = app_state.library_context()
+    return music_video.fetch_chosen(
+        video_id=video_id,
+        song=song,
+        stored=stored,
+        full=full,
+        downloader=state.downloader,
+        store=state.music_videos,
+        settings=state.settings,
+        stored_of=lambda path: library_stored_path(
+            path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+        ),
+        resolve_video=lambda video: resolve_library_video(video, ctx),
+    )
+
+
+def schedule_music_video(song: dict[str, Any], stored: str) -> bool:
+    """Queue the music video of the song just saved at *stored* (one at
+    a time, apart from the download queue): the video picked on the
+    search page when the song row names one (``music_video_id``), else
+    the one looked up with *Download music videos* on. Whether one was
+    queued."""
+
+    if not stored or state.music_videos is None or 'replace' in song:
         return False
-    if state.music_videos is None or 'replace' in song:
+    chosen = music_video.valid_video_id(song.get('music_video_id'))
+    if not chosen and not state.settings.get('download_music_videos'):
         return False
     music_video.executor().submit(_fetch_music_video, dict(song), stored)
     return True
+
+
+async def save_chosen_music_video(
+    entry: dict[str, Any], video_id: str
+) -> Optional[str]:
+    """Save the video *video_id* as the music video of the library song
+    *entry* (a listing row) and wait for it: the video's library path,
+    ``None`` when YouTube gave no file. Raises what the download raised
+    (yt-dlp errors) and :class:`LookupError` when the song's file is
+    gone."""
+
+    stored = str(entry.get('file') or '').replace('\\', '/')
+    if state.downloader is None or state.music_videos is None:
+        raise LookupError('Music videos are not ready yet')
+    ctx = app_state.library_context()
+    full = locate_library_file(
+        stored, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+    )
+    if full is None:
+        raise LookupError('Song not found in the library')
+    song = {
+        'name': entry.get('title') or '',
+        'artist': entry.get('artist') or '',
+        'album': entry.get('album') or '',
+        'track_number': entry.get('track_number') or '',
+    }
+    future = music_video.submit_chosen(
+        stored,
+        video_id,
+        lambda: _fetch_chosen_video(song, stored, full, video_id),
+    )
+    return await asyncio.wrap_future(future)
 
 
 def global_queue_status() -> dict[str, Any]:
