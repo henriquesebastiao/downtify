@@ -1,7 +1,8 @@
 """Pick the database for one store group at runtime.
 
-``db_target`` reads the environment when it is called: with
-``DATABASE_URL`` set it returns one shared PostgreSQL ``Database`` (after
+``db_target`` reads the environment when it is called: with PostgreSQL
+configured (``DATABASE_URL``, ``DATABASE_URL_FILE`` or ``POSTGRES_HOST``,
+see ``config.resolve_database_url``) it returns one shared PostgreSQL ``Database`` (after
 the schema migrations ran once for this process), otherwise the SQLite
 file path the group has always used under ``DATABASE_DIR``.
 """

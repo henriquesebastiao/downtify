@@ -44,6 +44,7 @@ from downtify.auth.traffic import (
 )
 from downtify.core import paths
 from downtify.core.db import runtime as db_runtime
+from downtify.core.db.config import resolve_database_url
 from downtify.core.db.core import Database
 from downtify.core.db.migrate_sqlite import (
     MARKER_NAME,
@@ -535,16 +536,16 @@ def _warn_if_migrated_to_sqlite() -> None:
     """Warn when the server runs on SQLite although the data was migrated
     to PostgreSQL: the SQLite files are then stale."""
 
-    if (os.getenv('DATABASE_URL') or '').strip():
+    if resolve_database_url():
         return
     data_dir = Path(os.getenv('DATABASE_DIR') or '/data')
     if not (data_dir / MARKER_NAME).exists():
         return
     logger.warning(
-        'This data was migrated to PostgreSQL ({} exists), but DATABASE_URL '
-        'is not set, so the server is using the SQLite files in {}, which '
-        'may be stale. To go back to the migrated data, set DATABASE_URL to '
-        'the PostgreSQL URL.',
+        'This data was migrated to PostgreSQL ({} exists), but no PostgreSQL '
+        'connection is set (DATABASE_URL or POSTGRES_HOST), so the server is '
+        'using the SQLite files in {}, which may be stale. To go back to the '
+        'migrated data, set DATABASE_URL to the PostgreSQL URL.',
         MARKER_NAME,
         data_dir,
     )

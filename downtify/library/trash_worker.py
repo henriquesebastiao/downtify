@@ -8,7 +8,8 @@ read-only to recheck administrator rights.
 SQLite (default): ``--database`` and ``--auth-database`` are required
 files. The auth database is opened with a read-only SQLite URI.
 
-PostgreSQL: when the ``DATABASE_URL`` environment variable is set,
+PostgreSQL: when the environment points to PostgreSQL (``DATABASE_URL``,
+``DATABASE_URL_FILE`` or ``POSTGRES_HOST``; see ``core.db.config``),
 ``--database`` and ``--auth-database`` are optional and ignored; the
 library and auth stores come from ``--data-dir`` (default ``DATABASE_DIR``
 or ``/data``) via ``downtify.core.db.runtime``. The admin recheck runs in a
@@ -26,7 +27,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from downtify.core.db import runtime
-from downtify.core.db.config import Dialect
+from downtify.core.db.config import Dialect, resolve_database_url
 from downtify.core.db.core import Database
 from downtify.library.trash import trash_from_config
 
@@ -79,13 +80,14 @@ def _postgres_authorizer(db: Database) -> Callable[[Any], bool]:
 
 
 def _database_url_set() -> bool:
-    return bool((os.environ.get('DATABASE_URL') or '').strip())
+    return resolve_database_url() is not None
 
 
 def main():
     parser = argparse.ArgumentParser(
         epilog=(
-            'With DATABASE_URL set (PostgreSQL), --database and '
+            'With PostgreSQL configured (DATABASE_URL, DATABASE_URL_FILE or '
+            'POSTGRES_HOST), --database and '
             '--auth-database are optional and ignored; --data-dir is only '
             'used for the database group locations.'
         )
