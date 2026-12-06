@@ -224,6 +224,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
 @router.get('')
 async def maintenance_view() -> dict[str, Any]:
     coord = _require()
+    coord.touch()
     return _view(coord)
 
 
@@ -250,8 +251,9 @@ async def maintenance_start(kind: str) -> Any:
     if kind.startswith('doctor_'):
         if doctor_routes._busy():
             raise HTTPException(409, detail={'code': 'doctor_busy'})
-    if kind.startswith('doctor_'):
         start = doctor_routes.when_free(start)
+    elif kind == 'loudness':
+        await library_tools_routes.refuse_if_loudness_active()
     return await gate.run(kind, start, on_loop=on_loop)
 
 

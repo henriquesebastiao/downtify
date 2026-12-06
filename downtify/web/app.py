@@ -85,6 +85,8 @@ from downtify.library.track_owners import TrackOwners
 from downtify.library.trash import trash_from_env
 from downtify.library.usage import UsageSnapshots
 from downtify.library.visibility import LibraryVisibility
+from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import gate as maintenance_gate
 from downtify.metadata import spotify_hashes
 from downtify.monitor import watch_reads
 from downtify.monitor.core import (
@@ -685,7 +687,10 @@ def build_app() -> FastAPI:
         )
         # Heavy library jobs take turns under a memory budget
         # (downtify/maintenance/coordinator.py).
-        maintenance_routes.configure()
+        try:
+            maintenance_routes.configure()
+        except Exception:
+            logger.exception('Maintenance: could not start the coordinator')
         app_state.spawn_task(
             maintenance_routes.maintenance_loop(), name='maintenance-loop'
         )
@@ -771,6 +776,9 @@ def build_app() -> FastAPI:
 
         yield
 
+        # A later app in the same process starts clean.
+        coordinator_module.coordinator = None
+        maintenance_gate.set_loop(None)
         if app_state.state.discovery is not None:
             await app_state.state.discovery.stop()
             app_state.state.discovery = None

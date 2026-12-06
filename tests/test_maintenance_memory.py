@@ -80,6 +80,16 @@ def test_budget_auto_and_manual():
     assert budget_bytes(0, MemoryReading(None, None, None, 'unknown')) is None
 
 
+def test_budget_never_counts_a_limit_above_the_machine():
+    # A 16 GB limit on an 8 GB machine: the machine runs out first.
+    machine = 8_000_000_000
+    reading = MemoryReading(1, 16_000_000_000, machine, 'cgroup2')
+    assert budget_bytes(0, reading) == machine * 85 // 100
+    # A limit below the machine stays as it is.
+    reading = MemoryReading(1, 4_000_000_000, machine, 'cgroup2')
+    assert budget_bytes(0, reading) == 3_400_000_000
+
+
 def test_hold_has_gap_and_minimum_time():
     lv, b = MemoryLevel(), 1000
     assert lv.update(700, b, 0) == 'careful'

@@ -690,6 +690,16 @@ def library_upgrade_jobs(
     return runner.db.jobs(int(run['id']), status=status, limit=limit)
 
 
+def _refuse_if_upgrade_busy(runner: Any) -> None:
+    """A second scan or start while one runs is refused at once, as it
+    always was, instead of waiting in line to run again later."""
+
+    if runner.busy():
+        raise HTTPException(
+            status_code=409, detail='A library upgrade is already running'
+        )
+
+
 @router.post('/api/library/upgrade/scan')
 async def library_upgrade_scan(
     payload: dict[str, Any] = Body(default={}),
@@ -702,6 +712,7 @@ async def library_upgrade_scan(
 
     runner = _require_upgrade_runner()
     options = _upgrade_options(payload)
+    _refuse_if_upgrade_busy(runner)
 
     def start() -> dict[str, Any]:
         try:
@@ -728,6 +739,7 @@ async def library_upgrade_start(
     categories = library_upgrade.normalize_categories(
         (payload or {}).get('categories')
     )
+    _refuse_if_upgrade_busy(runner)
 
     def start() -> dict[str, Any]:
         try:
@@ -815,6 +827,19 @@ def loudness_starter(request: Optional[Request]) -> Callable[[], Any]:
     return start
 
 
+async def refuse_if_loudness_active() -> None:
+    """A second Loudness start while one runs is refused at once, not
+    queued to measure the whole library again."""
+
+    runner = state.loudness_analyzer
+    if runner is None:
+        return
+    if (await asyncio.to_thread(runner.status)).get('active'):
+        raise HTTPException(
+            status_code=409, detail='An analysis is already running'
+        )
+
+
 @router.post('/api/library/loudness/{action}')
 async def control_loudness(request: Request, action: str) -> Any:
     if not deps.request_is_admin(request):
@@ -823,6 +848,7 @@ async def control_loudness(request: Request, action: str) -> Any:
     if runner is None:
         raise HTTPException(status_code=503, detail='Starting up')
     if action == 'start':
+        await refuse_if_loudness_active()
         return await maintenance_gate.run(
             'loudness', loudness_starter(request), on_loop=False
         )

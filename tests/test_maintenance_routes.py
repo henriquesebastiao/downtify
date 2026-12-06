@@ -6,12 +6,14 @@ import asyncio
 import threading
 import time
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, rule_for
 from downtify.core import paths as core_paths
+from downtify.library import catalog_worker
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
 from downtify.maintenance.coordinator import Coordinator
@@ -62,6 +64,13 @@ class FakeRunner:
     def start_scan(self, options):
         self.scans.append(options)
         return {'state': 'scanning'}
+
+    def busy(self):
+        return self.state in {'scanning', 'running'}
+
+    def start(self, categories):
+        self.scans.append(categories)
+        return {'state': 'running'}
 
 
 @pytest.fixture
@@ -379,6 +388,8 @@ def test_page_loudness_start_measures_the_whole_library(
             started.append(list(files))
 
         def status(self):  # noqa: PLR6301
+            if not started:
+                return {'active': False}
             return {'active': True, 'total': len(started[-1])}
 
     monkeypatch.setattr(app_state.state, 'loudness_analyzer', Runner())
@@ -531,6 +542,7 @@ def test_get_is_quick_while_a_source_blocks(client, monkeypatch):
     # What the page used to call itself, now blocked too.
     monkeypatch.setattr(notification_routes, 'maintenance_tasks', source)
     coord.tick()  # a snapshot exists
+    coord.touch()  # the page is open, so the tick reads the sources
     block.append(1)
     ticking = threading.Thread(target=coord.tick, daemon=True)
     ticking.start()
@@ -675,3 +687,96 @@ def test_request_with_no_snapshot_and_a_hung_source_never_reads_on_the_loop(
     assert out == {'ok': True}  # one slot: it starts at once
     assert elapsed < 2
     assert main not in seen
+
+
+def test_second_upgrade_scan_or_start_is_refused_not_queued(client, rig):
+    app_state.state.upgrade_runner = FakeRunner('scanning')
+    for url in ('/api/library/upgrade/scan', '/api/library/upgrade/start'):
+        out = client.post(url, json={})
+        assert out.status_code == 409
+        assert out.json()['detail'] == 'A library upgrade is already running'
+    assert rig.coord.view()['waiting'] == []
+    assert app_state.state.upgrade_runner.scans == []
+
+
+def test_second_upgrade_is_refused_even_while_another_job_holds_the_turn(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+    app_state.state.upgrade_runner = FakeRunner('running')
+    out = client.post('/api/library/upgrade/start', json={})
+    assert out.status_code == 409
+    assert rig.coord.view()['waiting'] == []
+
+
+def test_second_loudness_start_is_refused_not_queued(client, rig, monkeypatch):
+    class Runner:
+        def start(self, files):  # noqa: PLR6301
+            raise AssertionError('must not start')
+
+        def status(self):  # noqa: PLR6301
+            return {'active': True}
+
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', Runner())
+    for url in (
+        '/api/library/loudness/start',
+        '/api/maintenance/start/loudness',
+    ):
+        out = client.post(url)
+        assert out.status_code == 409
+        assert out.json()['detail'] == 'An analysis is already running'
+    assert rig.coord.view()['waiting'] == []
+
+
+def _lifespan_setup(monkeypatch, tmp_path):
+    data = tmp_path / 'data'
+    data.mkdir()
+    (tmp_path / 'downloads').mkdir()
+    web = tmp_path / 'web'
+    web.mkdir()
+    (web / 'index.html').write_text('<html></html>')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(app_state, 'state', type(app_state.state)())
+    monkeypatch.setattr(app_state, 'release_thread_pools', Mock())
+    monkeypatch.setattr(web_app, 'start_catalog_worker', lambda: None)
+    monkeypatch.setattr(catalog_worker, 'stop_catalog_worker', lambda: None)
+    monkeypatch.setattr(web_app, '_warm_library_listing', lambda: None)
+    monkeypatch.setattr(web_app, 'discovery_enabled', lambda: False)
+    monkeypatch.setattr(app_state, '_shutdown_done', False)
+    monkeypatch.setenv('DOWNTIFY_DISABLE_AUTH', '1')
+
+    async def idle(*args, **kwargs):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(web_app, 'update_check_loop', idle)
+    monkeypatch.setattr(web_app, 'monitor_loop', idle)
+    monkeypatch.setattr(web_app, 'reconcile_loop', idle)
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
+
+
+def test_a_bad_maintenance_file_does_not_stop_startup(monkeypatch, tmp_path):
+    _lifespan_setup(monkeypatch, tmp_path)
+
+    def boom():
+        raise TypeError('bad file')
+
+    monkeypatch.setattr(maintenance_routes, 'configure', boom)
+    with TestClient(web_app.build_app()) as test_client:
+        assert test_client.get('/api/queue/state').status_code == 200
+        assert test_client.get('/api/maintenance').status_code == 503
+
+
+def test_shutdown_resets_the_coordinator_and_loop(monkeypatch, tmp_path):
+    _lifespan_setup(monkeypatch, tmp_path)
+    (tmp_path / 'data' / 'maintenance.json').write_text('{"running": 5}')
+    with TestClient(web_app.build_app()) as test_client:
+        assert test_client.get('/api/queue/state').status_code == 200
+        assert coordinator_module.coordinator is not None
+    assert coordinator_module.coordinator is None
+    assert gate._loop is None

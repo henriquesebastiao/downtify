@@ -139,9 +139,12 @@ def budget_bytes(setting_gb: float, reading: MemoryReading) -> Optional[int]:
     if setting_gb and setting_gb > 0:
         return int(setting_gb * 1024**3)
     if reading.limit:
-        return int(reading.limit * 0.85)
+        # A limit set above the machine's own RAM is never reached: the
+        # machine runs out first, so the smaller of the two counts.
+        limit = min(reading.limit, reading.machine or reading.limit)
+        return limit * 85 // 100
     if reading.machine:
-        return int(reading.machine * 0.5)
+        return reading.machine // 2
     return None
 
 

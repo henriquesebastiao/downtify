@@ -201,3 +201,131 @@ def test_not_ready_run_keeps_its_place_and_does_not_block_the_line():
     view = rig.coord.view()
     assert [r['kind'] for r in view['waiting']] == ['doctor_broken']
     assert view['history'] == []
+
+
+def test_corrupt_json_is_ignored(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    path.write_text('{"running": 5, "waiting": "x", "history": 5}')
+    rig = Rig(path=path)
+    assert rig.coord.view()['interrupted'] == []
+    path.write_text(
+        '{"running": [{"kind": "doctor_health"}, 7,'
+        ' {"run_id": "a", "kind": 3},'
+        ' {"run_id": "b", "kind": "loudness"}],'
+        ' "history": [{"run_id": "h"}, {"run_id": "i", "kind": "loudness"}]}'
+    )
+    rig = Rig(path=path)
+    view = rig.coord.view()
+    assert [r['run_id'] for r in view['interrupted']] == ['b']
+    assert [r['run_id'] for r in view['history']] == ['i']
+    path.write_text('[1, 2]')
+    assert Rig(path=path).coord.view()['interrupted'] == []
+
+
+def test_one_interrupted_run_per_kind_after_reload(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('doctor_health', lambda: None)
+    for _ in range(3):
+        rig = Rig(path=path, used=0.9)
+        rig.coord.request('doctor_health', lambda: None)
+    again = Rig(path=path)
+    assert [r['kind'] for r in again.coord.view()['interrupted']] == [
+        'doctor_health'
+    ]
+
+
+def test_start_again_drops_the_interrupted_row(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('doctor_health', lambda: None)
+    rig.coord.request('loudness', lambda: None)
+    again = Rig(path=path)
+    assert len(again.coord.view()['interrupted']) == 2
+    again.coord.request('doctor_health', lambda: 'ok')
+    assert [r['kind'] for r in again.coord.view()['interrupted']] == [
+        'loudness'
+    ]
+
+
+def test_a_job_that_resumes_by_itself_is_no_longer_interrupted(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('doctor_health', lambda: None)
+    again = Rig(path=path)
+    assert len(again.coord.view()['interrupted']) == 1
+    again.tasks.append(doctor_task())
+    again.coord.tick()
+    assert again.coord.view()['interrupted'] == []
+    assert Rig(path=path).coord.view()['interrupted'] == []
+
+
+def test_not_ready_on_the_immediate_path_waits_in_line():
+    rig = Rig()
+    ready = []
+
+    def start():
+        if not ready:
+            raise NotReady
+        return 'started'
+
+    out = rig.coord.request('doctor_health', start)
+    assert out['state'] == 'waiting'
+    assert out['position'] == 1
+    assert rig.coord.view()['running'] == []
+    ready.append(1)
+    rig.coord.tick()
+    assert [r['kind'] for r in rig.coord.view()['running']] == [
+        'doctor_health'
+    ]
+
+
+def test_idle_tick_reads_sources_rarely():
+    rig = Rig()
+    reads = []
+    real = rig.coord._sources
+    rig.coord._sources = lambda: reads.append(1) or real()
+    rig.coord.tick()
+    assert len(reads) == 1  # the first tick reads
+    for _ in range(5):
+        rig.now += 3
+        rig.coord.tick()
+    assert len(reads) == 1  # idle and unwatched: memory only
+    rig.now += 30
+    rig.coord.tick()
+    assert len(reads) == 2  # at most every 30 s
+    rig.coord.touch()  # the page was served
+    rig.now += 3
+    rig.coord.tick()
+    rig.now += 3
+    rig.coord.tick()
+    assert len(reads) == 4
+    rig.now += 20  # not watched any more
+    rig.coord.tick()
+    assert len(reads) == 4
+
+
+def test_tick_reads_sources_while_runs_wait_or_heavy_task_seen():
+    rig = Rig(used=0.9)
+    reads = []
+    real = rig.coord._sources
+    rig.coord._sources = lambda: reads.append(1) or real()
+    rig.coord.tick()
+    rig.coord.request('doctor_health', lambda: None)  # held: waits
+    before = len(reads)
+    rig.now += 3
+    rig.coord.tick()
+    assert len(reads) == before + 1
+    # A heavy task seen on one tick keeps the next ticks reading.
+    other = Rig()
+    reads2 = []
+    real2 = other.coord._sources
+    other.coord._sources = lambda: reads2.append(1) or real2()
+    other.tasks.append(doctor_task())
+    other.coord.tick()
+    other.tasks.clear()
+    other.now += 3
+    other.coord.tick()
+    other.now += 3
+    other.coord.tick()
+    assert len(reads2) == 2
