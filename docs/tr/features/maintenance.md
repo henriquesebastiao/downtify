@@ -34,7 +34,7 @@ Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş s�
 Şunlar **beklemez** ve asla tutulmaz:
 
 - **İndirmeler ve izleme kontrolleri.** Bellek bekleyen bir iş bir indirmeyi asla yavaşlatmaz veya durdurmaz.
-- **Yedeklemeler, yıldız puanları ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedekleme uzun bir taramanın arkasında beklememelidir. Çalıştıkları sürece **Şimdi çalışanlar** altında görünürler.
+- **Yedeklemeler, yıldız puanları ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedekleme uzun bir taramanın arkasında beklememelidir. Yıldız puanları ve Wanted kontrolü çalıştıkları sürece **Şimdi çalışanlar** altında görünür.
 - **İndirme kuyruğunu duraklatan Doktor işleri** (slskd taraması ve temizlik). Kısadırlar ve tutmak indirmelerini duraklatılmış bırakırdı.
 
 ## Bellek bütçesi
@@ -52,7 +52,7 @@ Downtify belleğe birkaç saniyede bir bakar ve üç seviyeden birine ayırır:
 | -------- | ---------------------- | --------------------------------------------------------------------------------------- |
 | Normal   | Bütçenin %70'inin altı | Kullanım bütçenin %40'ının altındayken iki büyük iş aynı anda çalışabilir; üstünde bir. |
 | Dikkatli | %70 ile %85 arası      | Aynı anda bir büyük iş.                                                                 |
-| Tutma    | %85'in üstü            | Hiçbir iş başlamaz. Sırada beklerler.                                                   |
+| Tutma    | %85'in üstü            | Hiçbir büyük iş başlamaz. Sırada beklerler.                                             |
 
 Seviyeler arasında bir aralık vardır; böylece işler bir sınırın yakınında birkaç saniyede bir başlayıp durmaz. «Dikkatli»den yalnızca %65'in altında çıkılır. «Tutma»dan yalnızca %60'ın altında ve başladıktan en az 30 saniye sonra çıkılır.
 
@@ -104,6 +104,7 @@ Yeniden başlatmadan sonra Bakım sayfasını aç: sınırı bütçenin yanında
 
 ## Bilmekte fayda var
 
-- Bir işe daha fazla bellek verdiğin için daha erken başlamaz; bütçe yalnızca aynı anda kaç işin çalışacağına ve yeni bir işin ne zaman başlayabileceğine karar verir.
+- Bir iş daha fazla bellek verdiğin için daha hızlı çalışmaz; bütçe yalnızca aynı anda kaç işin çalışacağına ve yeni bir işin ne zaman başlayabileceğine karar verir.
+- Duraklatılmış bir kütüphane yükseltmesi, sen onu sürdürene veya durdurana kadar sırasını tutar; bu yüzden diğer büyük işler arkasında bekler.
 - Sıra ve bellek sayıları indirmeleri, aramayı veya oynatıcıyı yavaşlatmaz.
 - Sisteminde bellek hiç okunamıyorsa (örneğin Downtify Windows'ta kapsayıcı dışında çalışıyorsa), sayfa bellek kullanımını okuyamadığını söyler ve işler yalnızca sırayla, birer birer çalışır.

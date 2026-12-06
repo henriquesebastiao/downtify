@@ -34,7 +34,7 @@ Se você iniciar um enquanto outro está ocupado, a tela mostra sua posição na
 Estes **não** esperam e nunca são seguros:
 
 - **Downloads e verificações de monitoramentos.** Um trabalho esperando memória nunca atrasa nem para um download.
-- **Backups, avaliações por estrelas e a verificação do Wanted.** Eles usam mais a rede do que a memória, e um backup nunca deve esperar atrás de uma análise longa. Aparecem em **Em andamento agora** enquanto rodam.
+- **Backups, avaliações por estrelas e a verificação do Wanted.** Eles usam mais a rede do que a memória, e um backup nunca deve esperar atrás de uma análise longa. As avaliações por estrelas e a verificação do Wanted aparecem em **Em andamento agora** enquanto rodam.
 - **Trabalhos do Doutor que pausam a fila de downloads** (a análise do slskd e a limpeza). São curtos, e segurá-los deixaria seus downloads pausados.
 
 ## O orçamento de memória
@@ -52,7 +52,7 @@ O Downtify olha a memória a cada poucos segundos e a classifica em três nívei
 | -------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Normal   | Menos de 70% do orçamento | Dois trabalhos grandes podem rodar ao mesmo tempo enquanto o uso estiver abaixo de 40% do orçamento; acima disso, um. |
 | Cuidado  | De 70% a 85%              | Um trabalho grande por vez.                                                                                           |
-| Retenção | Mais de 85%               | Nenhum trabalho começa. Eles esperam na fila.                                                                         |
+| Retenção | Mais de 85%               | Nenhum trabalho grande começa. Eles esperam na fila.                                                                  |
 
 Os níveis têm uma folga, para que os trabalhos não comecem e parem a cada poucos segundos perto de um limite. «Cuidado» só termina abaixo de 65%. «Retenção» só termina abaixo de 60% e nunca antes de 30 segundos depois de começar.
 
@@ -104,6 +104,7 @@ Depois da reinicialização, abra a página Manutenção: ela deve mostrar o lim
 
 ## Bom saber
 
-- Um trabalho não começa mais cedo porque você deu mais memória a ele; o orçamento só decide quantos rodam ao mesmo tempo e quando um novo pode começar.
+- Um trabalho não roda mais rápido porque você deu mais memória a ele; o orçamento só decide quantos rodam ao mesmo tempo e quando um novo pode começar.
+- Uma melhoria da biblioteca pausada continua ocupando a vez dela até você retomá-la ou pará-la, então os outros trabalhos grandes esperam atrás.
 - A fila e os números de memória não atrasam downloads, busca nem o player.
 - Se a memória nunca puder ser lida no seu sistema (por exemplo, o Downtify roda fora de um contêiner no Windows), a página diz que não consegue ler o uso de memória e os trabalhos apenas se revezam, um de cada vez.

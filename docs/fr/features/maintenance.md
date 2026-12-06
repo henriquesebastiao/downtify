@@ -34,7 +34,7 @@ Si vous en lancez un pendant qu'un autre est occupé, l'écran vous donne votre 
 Ceux-ci **n'attendent pas** et ne sont jamais retenus :
 
 - **Les téléchargements et les vérifications de suivis.** Un travail qui attend de la mémoire ne ralentit ni n'arrête jamais un téléchargement.
-- **Les sauvegardes, les notes en étoiles et la vérification Wanted.** Ils utilisent plus le réseau que la mémoire, et une sauvegarde ne doit jamais attendre derrière une longue analyse. Ils apparaissent sous **En cours** pendant qu'ils tournent.
+- **Les sauvegardes, les notes en étoiles et la vérification Wanted.** Ils utilisent plus le réseau que la mémoire, et une sauvegarde ne doit jamais attendre derrière une longue analyse. Les notes en étoiles et la vérification Wanted apparaissent sous **En cours** pendant qu'elles tournent.
 - **Les travaux du Docteur qui mettent la file de téléchargement en pause** (l'analyse slskd et le nettoyage). Ils sont courts, et les retenir laisserait vos téléchargements en pause.
 
 ## Le budget de mémoire
@@ -52,7 +52,7 @@ Downtify regarde la mémoire toutes les quelques secondes et la range dans trois
 | ------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Normal  | Moins de 70 % du budget | Deux gros travaux peuvent tourner en même temps tant que l'utilisation est sous 40 % du budget ; au-dessus, un seul. |
 | Prudent | De 70 % à 85 %          | Un gros travail à la fois.                                                                                           |
-| Retenue | Plus de 85 %            | Aucun travail ne démarre. Ils attendent dans la file.                                                                |
+| Retenue | Plus de 85 %            | Aucun gros travail ne démarre. Ils attendent dans la file.                                                           |
 
 Les niveaux ont un écart, pour que les travaux ne démarrent pas et ne s'arrêtent pas toutes les quelques secondes près d'une limite. On ne quitte « Prudent » que sous 65 %. On ne quitte « Retenue » que sous 60 % et jamais moins de 30 secondes après son début.
 
@@ -104,6 +104,7 @@ Après le redémarrage, ouvrez la page Maintenance : elle devrait montrer la lim
 
 ## Bon à savoir
 
-- Un travail ne démarre pas plus tôt parce que vous lui avez donné plus de mémoire ; le budget décide seulement du nombre de travaux simultanés et du moment où un nouveau peut démarrer.
+- Un travail ne va pas plus vite parce que vous lui avez donné plus de mémoire ; le budget décide seulement du nombre de travaux simultanés et du moment où un nouveau peut démarrer.
+- Une amélioration de la bibliothèque en pause garde sa place jusqu'à ce que vous la repreniez ou l'arrêtiez ; les autres gros travaux attendent donc derrière elle.
 - La file et les chiffres de mémoire ne ralentissent ni les téléchargements, ni la recherche, ni le lecteur.
 - Si la mémoire ne peut jamais être lue sur votre système (par exemple Downtify tourne hors conteneur sous Windows), la page indique qu'elle ne peut pas lire l'utilisation de la mémoire et les travaux ne font que passer chacun leur tour, un seul à la fois.

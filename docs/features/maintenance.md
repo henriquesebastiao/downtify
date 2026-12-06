@@ -34,7 +34,7 @@ When you start one while another is busy, the screen tells you where you are in 
 These do **not** wait, and are never held back:
 
 - **Downloads and watch checks.** A job waiting for memory never slows or stops a download.
-- **Backups, star ratings and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. They show under **Running now** while they run.
+- **Backups, star ratings and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. Star ratings and the Wanted check show under **Running now** while they run.
 - **Doctor jobs that pause the download queue** (the slskd scan and clean-up). They are short, and holding one would leave your downloads paused.
 
 ## The memory budget
@@ -52,7 +52,7 @@ Downtify looks at memory every few seconds and sorts it into three levels:
 | ------- | ----------------------- | -------------------------------------------------------------------------------------------- |
 | Normal  | Under 70% of the budget | Two big jobs may run at the same time while use is under 40% of the budget; above that, one. |
 | Careful | 70% to 85%              | One big job at a time.                                                                       |
-| Hold    | Above 85%               | No job starts. They wait in line.                                                            |
+| Hold    | Above 85%               | No big job starts. They wait in line.                                                        |
 
 The levels have a gap, so jobs do not start and stop every few seconds near a limit. Careful is left only below 65%. Hold is left only below 60%, and never sooner than 30 seconds after it began.
 
@@ -104,6 +104,7 @@ After the restart, open the Maintenance page: it should show the limit next to t
 
 ## Good to know
 
-- A job does not start sooner because you gave it more memory; the budget only decides how many run at once and when a new one may start.
+- A job does not run faster because you gave it more memory; the budget only decides how many run at once and when a new one may start.
+- A paused library upgrade still holds its turn until you resume or stop it, so other big jobs wait behind it.
 - The line and the memory numbers do not slow down downloads, search or the player.
 - If memory is never read on your system (for example Downtify runs outside a container on Windows), the page says it cannot read memory use, and jobs only take turns, one at a time.

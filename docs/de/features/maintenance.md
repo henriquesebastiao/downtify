@@ -34,7 +34,7 @@ Startest du eine, während eine andere beschäftigt ist, sagt dir die Ansicht, a
 Diese warten **nicht** und werden nie aufgehalten:
 
 - **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf Speicher wartet, bremst oder stoppt nie einen Download.
-- **Sicherungen, Sternebewertungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten. Sie erscheinen unter **Läuft gerade**, solange sie laufen.
+- **Sicherungen, Sternebewertungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten. Sternebewertungen und die Wanted-Prüfung erscheinen unter **Läuft gerade**, solange sie laufen.
 - **Doctor-Aufgaben, die die Download-Warteschlange anhalten** (der slskd-Scan und die Bereinigung). Sie sind kurz, und sie aufzuhalten würde deine Downloads pausiert lassen.
 
 ## Das Speicherbudget
@@ -52,7 +52,7 @@ Downtify prüft den Speicher alle paar Sekunden und ordnet ihn drei Stufen zu:
 | ---------- | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Normal     | Unter 70 % des Budgets | Zwei große Aufgaben dürfen gleichzeitig laufen, solange die Nutzung unter 40 % des Budgets liegt; darüber eine. |
 | Vorsichtig | 70 % bis 85 %          | Eine große Aufgabe zur Zeit.                                                                                    |
-| Halten     | Über 85 %              | Keine Aufgabe startet. Sie warten in der Schlange.                                                              |
+| Halten     | Über 85 %              | Keine große Aufgabe startet. Sie warten in der Schlange.                                                        |
 
 Die Stufen haben einen Abstand, damit Aufgaben nahe einer Grenze nicht alle paar Sekunden starten und stoppen. „Vorsichtig“ endet erst unter 65 %. „Halten“ endet erst unter 60 % und frühestens 30 Sekunden nach dem Beginn.
 
@@ -104,6 +104,7 @@ docker run -d --memory 3g -p 8000:8000 ghcr.io/henriquesebastiao/downtify:latest
 
 ## Gut zu wissen
 
-- Eine Aufgabe startet nicht früher, weil du ihr mehr Speicher gegeben hast; das Budget entscheidet nur, wie viele gleichzeitig laufen und wann eine neue starten darf.
+- Eine Aufgabe läuft nicht schneller, weil du ihr mehr Speicher gegeben hast; das Budget entscheidet nur, wie viele gleichzeitig laufen und wann eine neue starten darf.
+- Ein pausiertes Bibliotheks-Upgrade behält seinen Platz, bis du es fortsetzt oder stoppst; andere große Aufgaben warten so lange dahinter.
 - Die Schlange und die Speicherwerte bremsen weder Downloads noch Suche oder Player.
 - Wird der Speicher auf deinem System nie gelesen (zum Beispiel läuft Downtify unter Windows ohne Container), sagt die Seite, dass sie den Speicherverbrauch nicht lesen kann, und die Aufgaben laufen nur nacheinander, jeweils eine.

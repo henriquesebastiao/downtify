@@ -34,7 +34,7 @@ Si inicias uno mientras otro está ocupado, la pantalla te dice en qué lugar de
 Estos **no** esperan y nunca se retienen:
 
 - **Descargas y revisiones de seguimientos.** Un trabajo que espera memoria nunca frena ni detiene una descarga.
-- **Copias de seguridad, valoraciones con estrellas y la revisión de Wanted.** Usan más la red que la memoria, y una copia de seguridad nunca debe esperar detrás de un análisis largo. Aparecen en **En marcha ahora** mientras se ejecutan.
+- **Copias de seguridad, valoraciones con estrellas y la revisión de Wanted.** Usan más la red que la memoria, y una copia de seguridad nunca debe esperar detrás de un análisis largo. Las valoraciones con estrellas y la revisión de Wanted aparecen en **En marcha ahora** mientras se ejecutan.
 - **Trabajos del Doctor que pausan la cola de descargas** (el análisis de slskd y la limpieza). Son cortos, y retenerlos dejaría tus descargas en pausa.
 
 ## El presupuesto de memoria
@@ -52,7 +52,7 @@ Downtify mira la memoria cada pocos segundos y la clasifica en tres niveles:
 | --------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | Normal    | Menos del 70 % del presupuesto | Dos trabajos grandes pueden ejecutarse a la vez mientras el uso esté por debajo del 40 % del presupuesto; por encima, uno. |
 | Cuidado   | Del 70 % al 85 %               | Un trabajo grande a la vez.                                                                                                |
-| Retención | Más del 85 %                   | No empieza ningún trabajo. Esperan en la fila.                                                                             |
+| Retención | Más del 85 %                   | No empieza ningún trabajo grande. Esperan en la fila.                                                                      |
 
 Los niveles tienen un margen, para que los trabajos no empiecen y se detengan cada pocos segundos cerca de un límite. Se sale de «Cuidado» solo por debajo del 65 %. Se sale de «Retención» solo por debajo del 60 % y nunca antes de 30 segundos desde que empezó.
 
@@ -104,6 +104,7 @@ Tras el reinicio, abre la página Mantenimiento: debería mostrar el límite jun
 
 ## Conviene saber
 
-- Un trabajo no empieza antes porque le des más memoria; el presupuesto solo decide cuántos se ejecutan a la vez y cuándo puede empezar uno nuevo.
+- Un trabajo no se ejecuta más rápido porque le des más memoria; el presupuesto solo decide cuántos se ejecutan a la vez y cuándo puede empezar uno nuevo.
+- Una mejora de la biblioteca en pausa sigue ocupando su turno hasta que la reanudes o la detengas, así que los demás trabajos grandes esperan detrás.
 - La fila y los números de memoria no frenan las descargas, la búsqueda ni el reproductor.
 - Si en tu sistema nunca se puede leer la memoria (por ejemplo, Downtify se ejecuta fuera de un contenedor en Windows), la página dice que no puede leer el uso de memoria y los trabajos solo se turnan, de uno en uno.

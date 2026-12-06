@@ -34,7 +34,7 @@ Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik va
 Ezek **nem** várnak, és soha nem tartjuk vissza őket:
 
 - **Letöltések és figyelés-ellenőrzések.** A memóriára váró feladat soha nem lassít vagy állít le letöltést.
-- **Biztonsági mentések, csillagos értékelések és a Wanted ellenőrzése.** Inkább a hálózatot használják, mint a memóriát, és a mentés soha ne várjon egy hosszú vizsgálat mögött. Futás közben a **Most fut** alatt látszanak.
+- **Biztonsági mentések, csillagos értékelések és a Wanted ellenőrzése.** Inkább a hálózatot használják, mint a memóriát, és a mentés soha ne várjon egy hosszú vizsgálat mögött. A csillagos értékelések és a Wanted ellenőrzése futás közben a **Most fut** alatt látszanak.
 - **A Doktor azon feladatai, amelyek szüneteltetik a letöltési sort** (a slskd-vizsgálat és a takarítás). Rövidek, és visszatartásuk szüneteltetve hagyná a letöltéseidet.
 
 ## A memóriakeret
@@ -52,7 +52,7 @@ A Downtify néhány másodpercenként megnézi a memóriát, és három szint eg
 | ------------ | ------------------- | ----------------------------------------------------------------------------------------- |
 | Normál       | A keret 70%-a alatt | Két nagy feladat futhat egyszerre, amíg a használat a keret 40%-a alatt van; fölötte egy. |
 | Óvatos       | 70% és 85% között   | Egyszerre egy nagy feladat.                                                               |
-| Visszatartás | 85% fölött          | Egy feladat sem indul. A sorban várnak.                                                   |
+| Visszatartás | 85% fölött          | Egy nagy feladat sem indul. A sorban várnak.                                              |
 
 A szintek között van hézag, hogy a feladatok ne induljanak és álljanak le néhány másodpercenként egy határ közelében. Az „Óvatos” szintből csak 65% alatt lépünk ki. A „Visszatartás” szintből csak 60% alatt, és legkorábban 30 másodperccel a kezdete után.
 
@@ -104,6 +104,7 @@ Az újraindítás után nyisd meg a Karbantartás oldalt: a korlátnak a keret m
 
 ## Jó tudni
 
-- Egy feladat nem indul hamarabb attól, hogy több memóriát adsz neki; a keret csak azt dönti el, hány fut egyszerre és mikor indulhat új.
+- Egy feladat nem fut gyorsabban attól, hogy több memóriát adsz neki; a keret csak azt dönti el, hány fut egyszerre és mikor indulhat új.
+- A szüneteltetett könyvtárfrissítés megtartja a helyét, amíg újra nem indítod vagy le nem állítod, így a többi nagy feladat mögötte vár.
 - A sor és a memóriaszámok nem lassítják a letöltéseket, a keresést vagy a lejátszót.
 - Ha a memória a rendszereden soha nem olvasható (például a Downtify konténeren kívül fut Windowson), az oldal jelzi, hogy nem tudja olvasni a memóriahasználatot, és a feladatok csak sorban, egyesével futnak.
