@@ -101,6 +101,12 @@ The same actions apply to a multi-track selection in the Library.
 
 The queue, the current track, its position, shuffle and repeat are remembered, so reopening Downtify resumes where you left off (queues of more than 2000 tracks aren't remembered). Deleted files drop out of the queue automatically.
 
+## Continue on another device
+
+When the same account plays music somewhere else — another browser, another tab, or an app that supports it — a **Continue here** button (two screens) appears at the right of the top bar. It lists those devices with the song each one plays; pick one and its queue loads here, at the song and the moment it had reached, and the other device pauses and says where the music went.
+
+Only your own devices are listed, never another account's. A device drops off the list about 90 seconds after it stops playing or closes. The list holds the songs of your library: streamed songs that aren't downloaded, previews and podcasts don't carry over. Apps take part once they support it (see the [mobile client contract](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Keyboard and media keys
 
 | Key | Action |

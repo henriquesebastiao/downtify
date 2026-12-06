@@ -221,6 +221,7 @@ Authorization: Bearer <token>
 | `{ "song": {…}, "progress": 42.5, "status": "downloading"\|"done"\|"error", "message", "filename", "provider" }` | 服务器下载进度（没有 `type`）；仅推送当前用户自己的任务（管理员设备可查看所有任务）。 |
 | `{ "type": "podcasts" }` / `{ "type": "podcast_progress", … }` | 播客剧集下载或进度更新。 |
 | `{ "type": "device_paired", … }` | 新设备已配对（此消息供网页使用；客户端可忽略）。 |
+| `{ "type": "playback_transferred", "id", "player", "to" }` | 同一账户的另一台设备接管了一首歌曲（[在此继续](#continue-on-another-device)）；如果 `player` 是本安装实例的播放器 ID，则暂停，并显示 `to`（设备名称）。 |
 
 “服务器正在下载 N 首歌曲”：调用 `GET /api/queue`，统计 `status` 为 `queued` 或 `downloading` 的行数，并根据进度消息更新。等待中的行包含 `position`（队列中的 1 起始位置；完成后为 `null`）和 `user_ids`（所有等待该任务的账户；多个账户同时请求同一曲目时，共享一个任务行）。关闭代码 `4401` 表示已取消配对。
 
@@ -245,6 +246,17 @@ POST /api/activity/playback
 
 - 在歌曲开始、暂停/恢复（`state: "paused"`/`"playing"`）、停止时（`"stopped"`，`track` 可为 `{}`）发送；播放期间约每 30 秒发送一次。仅在线时发送，不要将这些消息排队。
 - `player` 可为此安装实例中任意稳定 ID。应用在服务器中会以设备名称显示。
+
+### 在其他设备上继续
+
+Web 播放器的 **在此继续** 会接续同一账户另一台设备正在播放的内容，应用也可以这样做。它建立在上述上报之上；不参与此功能的应用不受任何影响。
+
+1. **上报播放队列。** 在队列或歌曲变化时，向 `POST /api/activity/playback` 添加 `"queue": { "items": [track, …], "index": 3 }`（歌曲与 `track` 形状相同，以及正在播放的是哪一首）；心跳可以省略它，服务器会保留上一次发送的队列。最多保留 500 首，以正在播放的歌曲为中心截取。
+2. **列出账户的播放器。** `GET /api/playback/sessions?player=<本安装实例的播放器 ID>` 返回最近 90 秒内上报过的播放器，最新的在前，包含 `client`（设备名称或 `Web (Firefox on Linux)`）、`track`、`paused`、`position`（歌曲现在应处的位置）和 `queue`（`{ items, index }` 或 `null`）。应用自己的条目带有 `current: true`：将其排除。资料库已知的歌曲同时带有 `track_id` 和 `file`，因此在浏览器中开始的队列可以映射到资料库 ID。
+3. **在此继续。** 按 `track_id` 加载队列，跳转到 `position` 并播放，然后以 `{ "id": <该会话的 id> }` 调用 `POST /api/playback/transfer`。
+4. **交接。** 当 `playback_transferred` 消息指明的 `player` 是本安装实例时，暂停播放并提示歌曲已转到 `to`。
+
+只会列出或触及账户自己的播放器。参见 [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) 和 [`POST /api/playback/transfer`](api-reference.md#post-apiplaybacktransfer)。
 
 播客剧集使用 `PUT /api/podcasts/episodes/{id}/playback` 并发送 `{ "position_seconds", "played" }`（参见 API 参考），播放期间约每 10 秒发送一次，暂停时也发送。
 

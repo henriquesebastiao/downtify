@@ -46,6 +46,7 @@
           @click="theme.toggle()"
         />
       </div>
+      <ContinueHere />
     </div>
   </header>
 </template>
@@ -56,6 +57,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '../ui/AppLogo.vue'
 import UiIconButton from '../ui/UiIconButton.vue'
 import GlobalSearch from './GlobalSearch.vue'
+import ContinueHere from './ContinueHere.vue'
 import { useTheme } from '/src/model/theme'
 import { useI18n } from '/src/i18n'
 

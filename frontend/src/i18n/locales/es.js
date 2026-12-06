@@ -1432,6 +1432,11 @@ export default {
     added: 'Añadida',
     file: 'Archivo',
   },
+  handoff: {
+    continueHere: 'Continuar aquí',
+    moved: 'Reproducción transferida a {device}',
+    failed: 'No se pudo continuar esa canción aquí',
+  },
   player: {
     unlockLayout: 'Desbloquear el diseño del reproductor',
     lockLayout: 'Bloquear el diseño del reproductor',

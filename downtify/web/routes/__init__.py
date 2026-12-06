@@ -30,8 +30,11 @@ Endpoints served by the other routers of this package:
   /api/me/preferences``, ``POST /api/me/sign-out-everywhere`` (your
   account), ``GET|POST /api/users``, ``PATCH|DELETE /api/users/{id}``
   (admins), ``GET /api/activity``, ``GET /api/activity/now`` (admins) and
-  ``POST /api/activity/playback`` (players report what they play) - see
-  ``downtify/web/routes/accounts.py``
+  ``POST /api/activity/playback`` (players report what they play, with
+  their queue), ``GET /api/playback/sessions`` (the signed-in user's own
+  players, for "Continue here") and ``POST /api/playback/transfer``
+  (``{id}``: tells that player, over the WebSocket, that another device
+  took over) - see ``downtify/web/routes/accounts.py``
 * ``GET  /api/me/storage`` (your storage quota: ``{used, limit,
   remaining, unlimited, exceeded, source, own}``), ``GET
   /api/users/storage``, ``PUT /api/users/storage/default``, ``PUT

@@ -1409,6 +1409,11 @@ export default {
     added: '추가일',
     file: '파일',
   },
+  handoff: {
+    continueHere: '여기서 계속',
+    moved: '{device}(으)로 재생을 옮겼습니다',
+    failed: '이 곡을 여기서 이어 재생할 수 없습니다',
+  },
   player: {
     unlockLayout: '플레이어 레이아웃 잠금 해제',
     lockLayout: '플레이어 레이아웃 잠금',

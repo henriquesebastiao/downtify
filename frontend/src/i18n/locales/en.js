@@ -1399,6 +1399,11 @@ export default {
     added: 'Added',
     file: 'File',
   },
+  handoff: {
+    continueHere: 'Continue here',
+    moved: 'Playback moved to {device}',
+    failed: "Couldn't continue that song here",
+  },
   player: {
     unlockLayout: 'Unlock player layout',
     lockLayout: 'Lock player layout',

@@ -587,6 +587,8 @@ def test_the_signing_key_is_private_and_kept(tmp_path):
         ('GET', '/api/activity', ADMIN),
         ('GET', '/api/activity/now', ADMIN),
         ('POST', '/api/activity/playback', CLIENT),
+        ('GET', '/api/playback/sessions', CLIENT),
+        ('POST', '/api/playback/transfer', CLIENT),
         ('GET', '/api/settings', ADMIN),
         ('GET', '/api/fs/dirs', ADMIN),
         ('POST', '/api/cookies', ADMIN),

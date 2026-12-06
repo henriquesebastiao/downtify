@@ -221,6 +221,7 @@ Messages the app can rely on:
 | `{ "song": {…}, "progress": 42.5, "status": "downloading"\|"done"\|"error", "message", "filename", "provider" }` | A server download's progress (no `type`) — one’s own jobs only (every job on an admin’s device) |
 | `{ "type": "podcasts" }` / `{ "type": "podcast_progress", … }` | Podcast episodes downloaded / progress |
 | `{ "type": "device_paired", … }` | A device was paired (for the web page; ignore) |
+| `{ "type": "playback_transferred", "id", "player", "to" }` | Another device of the account took over a song ([Continue here](#continue-on-another-device)) — pause if `player` is this install's player id, show `to` (the device's name) |
 
 "The server is downloading N songs": `GET /api/queue` (count rows with `status` `queued` or `downloading`), kept fresh by the progress messages. A waiting row carries `position` (1-based place in the queue, `null` once finished) and `user_ids` (every account waiting on that job — one shared row when two accounts ask for the same track at once). Close code `4401` = unpaired.
 
@@ -245,6 +246,17 @@ POST /api/activity/playback
 
 - Send it when a song starts, on pause/resume (`state: "paused"`/`"playing"`), on stop (`"stopped"`, `track` may be `{}`), and about every 30 s while playing. Only while online; don't queue these.
 - `player` is any id stable for this install. The app shows up by its device name.
+
+### Continue on another device
+
+The web player's **Continue here** picks up what another device of the same account plays, and an app can do the same. It is built on the reports above; nothing changes for an app that doesn't take part.
+
+1. **Report the queue.** Add `"queue": { "items": [track, …], "index": 3 }` to `POST /api/activity/playback` (the songs, same shape as `track`, and which one plays) when the queue or the song changes; heartbeats can leave it out, the server keeps the last one. Up to 500 songs are kept, cut around the playing one.
+2. **List the account's players.** `GET /api/playback/sessions?player=<this install's player id>` returns the players heard from in the last 90 s, latest first, with `client` (a device name or `Web (Firefox on Linux)`), `track`, `paused`, `position` (where the song should be now) and `queue` (`{ items, index }` or `null`). The app's own entry has `current: true`: leave it out. Songs carry both `track_id` and `file` when the library knows them, so a queue started in the browser maps onto library ids.
+3. **Continue here.** Load the queue (by `track_id`), seek to `position`, play, then `POST /api/playback/transfer` with `{ "id": <the session's id> }`.
+4. **Hand over.** When a `playback_transferred` frame names this install's `player`, pause and say the song moved to `to`.
+
+Only the account's own players are ever listed or reachable. See [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) and [`POST /api/playback/transfer`](api-reference.md#post-apiplaybacktransfer).
 
 Podcast episodes: `PUT /api/podcasts/episodes/{id}/playback` with `{ "position_seconds", "played" }` (see the API reference), roughly every 10 s while playing and on pause.
 

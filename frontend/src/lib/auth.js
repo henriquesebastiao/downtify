@@ -29,11 +29,13 @@ export function settingsSectionsFor(role, sections, { authDisabled } = {}) {
  * What a player sends to `POST /api/activity/playback` about `track`
  * (a player track: `{ file, title, artists, album, duration, ... }`).
  * `null` for nothing worth reporting (no track, a preview, a podcast).
+ * `queue` (`{ items, index }`, see lib/handoff.js) goes along when given:
+ * the server keeps the last one sent, for "Continue here".
  */
-export function playbackReport(track, { player, state, position = 0 }) {
+export function playbackReport(track, { player, state, position = 0, queue }) {
   if (state === 'stopped') return { player, state, track: {}, position: 0 }
   if (!track?.file || track.isPodcast || track.isPreview) return null
-  return {
+  const report = {
     player,
     state,
     position: Math.max(0, Math.round(Number(position) || 0)),
@@ -45,6 +47,8 @@ export function playbackReport(track, { player, state, position = 0 }) {
       duration: Number(track.duration) || 0,
     },
   }
+  if (queue) report.queue = queue
+  return report
 }
 
 /**

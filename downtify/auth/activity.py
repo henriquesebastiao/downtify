@@ -11,7 +11,10 @@ Admins see both in Settings > Activity (``GET /api/activity``,
 * :class:`NowPlaying` - kept in memory: what each browser tab and app is
   playing right now, from the reports players send to
   ``POST /api/activity/playback`` while they play. A player that stops
-  reporting drops off after :data:`NOW_PLAYING_TIMEOUT` seconds.
+  reporting drops off after :data:`NOW_PLAYING_TIMEOUT` seconds. A
+  player may add its queue to the report; :meth:`NowPlaying.sessions`
+  hands a user their own players, so another device can continue where
+  one of them is (``GET /api/playback/sessions``).
 """
 
 from __future__ import annotations
@@ -34,6 +37,10 @@ RETENTION_DAYS = 90
 NOW_PLAYING_TIMEOUT = 90
 #: Longest page of entries one request gets.
 MAX_PAGE = 200
+#: Most songs of a player's queue kept (around the one playing).
+MAX_QUEUE = 500
+#: Songs kept before the one playing when a queue is cut to MAX_QUEUE.
+QUEUE_HISTORY = 50
 
 #: What entries record (``kind``).
 KINDS = (
@@ -267,9 +274,12 @@ class NowPlaying:
         track: dict[str, Any],
         position: float = 0.0,
         ip: str = '',
+        queue: Optional[dict[str, Any]] = None,
     ) -> bool:
         """Note a player's report; whether it started a new song (the
-        caller logs that). *state* ``stopped`` removes the player."""
+        caller logs that). *state* ``stopped`` removes the player.
+        *queue* (from :func:`clean_queue`) replaces the player's queue;
+        ``None`` keeps the one it sent last."""
 
         key = (int(user_id), player)
         now = time.monotonic()
@@ -281,6 +291,8 @@ class NowPlaying:
             previous = self._players.get(key)
             song = str(track.get('track_id') or track.get('file') or '')
             started = previous is None or previous['song'] != song
+            if queue is None and previous is not None:
+                queue = previous['queue']
             self._players[key] = {
                 'user_id': int(user_id),
                 'username': username,
@@ -290,6 +302,7 @@ class NowPlaying:
                 'track': track,
                 'paused': state == 'paused',
                 'position': max(0.0, float(position or 0)),
+                'queue': queue,
                 'seen': now,
                 'started_at': (
                     _now().isoformat() if started else previous['started_at']
@@ -331,6 +344,25 @@ class NowPlaying:
             entries, key=lambda e: (e['paused'], e['username'].lower())
         )
 
+    def sessions(self, user_id: int) -> list[dict[str, Any]]:
+        """*user_id*'s own players heard from lately, latest first, with
+        their queue: what "Continue here" offers. ``position`` is where
+        the player should be now (the one reported, plus the time since
+        while playing); ``id`` is what ``POST /api/playback/transfer``
+        takes, ``player`` the id the player reports itself as."""
+
+        now = time.monotonic()
+        user_id = int(user_id)
+        with self._lock:
+            self._drop_stale(now)
+            found = [
+                (key, entry)
+                for key, entry in self._players.items()
+                if key[0] == user_id
+            ]
+            found.sort(key=lambda item: item[1]['seen'], reverse=True)
+            return [_session(key[1], entry, now) for key, entry in found]
+
 
 def clean_track(value: Any) -> dict[str, Any]:
     """The track a player reports, reduced to what's shown."""
@@ -349,3 +381,63 @@ def clean_track(value: Any) -> dict[str, Any]:
     if duration > 0:
         track['duration'] = round(duration, 1)
     return track
+
+
+def _session(key: str, entry: dict[str, Any], now: float) -> dict[str, Any]:
+    elapsed = now - entry['seen']
+    position = entry['position']
+    if not entry['paused']:
+        position += elapsed
+        duration = entry['track'].get('duration') or 0
+        if duration:
+            position = min(position, duration)
+    queue = entry['queue']
+    # Copies: the caller may fill in ids without touching what's kept.
+    if queue and queue['items']:
+        queue = {
+            'items': [dict(item) for item in queue['items']],
+            'index': queue['index'],
+        }
+    else:
+        queue = None
+    return {
+        'id': key,
+        'player': key.split(':', 1)[-1],
+        'client': entry['client'],
+        'track': dict(entry['track']),
+        'paused': entry['paused'],
+        'position': round(position, 1),
+        'queue': queue,
+        'started_at': entry['started_at'],
+        'seconds_ago': int(elapsed),
+    }
+
+
+def clean_queue(value: Any) -> Optional[dict[str, Any]]:
+    """The queue a player reports, ``{items, index}``: its songs (as
+    :func:`clean_track` keeps them, those without ``file`` or
+    ``track_id`` dropped) and which one plays. A long queue is cut to
+    :data:`MAX_QUEUE` songs around that one. ``None`` when the report
+    has none (the player keeps the queue it sent before); an empty
+    ``items`` clears it."""
+
+    if not isinstance(value, dict) or not isinstance(value.get('items'), list):
+        return None
+    try:
+        index = int(value.get('index', -1))
+    except (TypeError, ValueError):
+        index = -1
+    items: list[dict[str, Any]] = []
+    for position, raw in enumerate(value['items']):
+        track = clean_track(raw)
+        if track.get('file') or track.get('track_id'):
+            items.append(track)
+        elif position < index:
+            index -= 1
+    if not 0 <= index < len(items):
+        index = 0 if items else -1
+    if len(items) > MAX_QUEUE:
+        start = max(0, min(index - QUEUE_HISTORY, len(items) - MAX_QUEUE))
+        items = items[start : start + MAX_QUEUE]
+        index -= start
+    return {'items': items, 'index': index}

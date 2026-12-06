@@ -1454,6 +1454,11 @@ export default {
     added: 'Hinzugefügt',
     file: 'Datei',
   },
+  handoff: {
+    continueHere: 'Hier fortsetzen',
+    moved: 'Wiedergabe an {device} übergeben',
+    failed: 'Dieser Titel kann hier nicht fortgesetzt werden',
+  },
   player: {
     unlockLayout: 'Player-Layout entsperren',
     lockLayout: 'Player-Layout sperren',

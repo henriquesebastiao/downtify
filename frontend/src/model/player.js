@@ -205,6 +205,17 @@ function setPlaylist(files, options = {}) {
   }
 }
 
+/**
+ * Load a queue and play it from `index`, `at` seconds into that song:
+ * "Continue here" picking up what another device was playing.
+ */
+function resumeQueue(files, { index = 0, at = 0, context: ctx = null } = {}) {
+  setPlaylist(files, { startIndex: index, context: ctx })
+  if (currentIndex.value < 0) return
+  restoreTime = Math.max(0, Number(at) || 0)
+  currentTime.value = restoreTime
+}
+
 /** Play a list, optionally shuffled, starting from the first track. */
 function playList(files, { context: ctx = null, shuffled = false } = {}) {
   const tracks = (files || [])
@@ -905,6 +916,7 @@ export function usePlayer() {
     sleepAt,
     resolving,
     setPlaylist,
+    resumeQueue,
     playList,
     enqueue,
     playNext,

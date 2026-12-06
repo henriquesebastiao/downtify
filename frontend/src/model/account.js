@@ -1,5 +1,6 @@
 // The signed-in user's own preferences (Settings > General) and the
-// "what am I playing" reports behind the admins' Activity page.
+// "what am I playing" reports behind the admins' Activity page and
+// "Continue here" on the account's other devices.
 //
 // Theme, language, "Show lyrics" and "Normalize playback volume" still
 // apply at once in this browser (and are remembered in it); they are
@@ -11,6 +12,7 @@ import { ref, watch } from 'vue'
 import API from '/src/model/api'
 import { currentLocale, setLocale } from '/src/i18n'
 import { playbackReport } from '/src/lib/auth'
+import { queueReport, queueSignature } from '/src/lib/handoff'
 import { useAuth } from '/src/model/auth'
 import { usePlayer } from '/src/model/player'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
@@ -110,20 +112,32 @@ function startPlaybackReports() {
   let lastSent = 0
   let lastState = ''
   let lastFile = ''
+  let lastQueue = ''
 
   function send(state) {
     const track = player.currentTrack.value
+    // The queue only goes along when it changed: the server keeps the
+    // last one, and heartbeats stay small.
+    const queue =
+      state === 'stopped'
+        ? null
+        : queueReport(player.playlist.value, player.currentIndex.value)
+    const signature = queueSignature(queue)
     const report = playbackReport(track, {
       player: API.clientId,
       state,
       position: player.currentTime.value,
+      queue: signature !== lastQueue ? queue : null,
     })
     if (!report) return
     lastSent = Date.now()
     lastState = state
     lastFile = track?.file || ''
+    lastQueue = signature
     API.reportPlayback(report).catch(() => {
-      // Best effort: it only feeds the admins' Activity page.
+      // Best effort: it feeds the admins' Activity page and the other
+      // devices' "Continue here". The next change sends the queue again.
+      lastQueue = ''
     })
   }
 

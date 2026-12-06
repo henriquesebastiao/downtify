@@ -88,6 +88,12 @@ Ugyanezek a műveletek érvényesek a Könyvtárban egy többszámos kijelölés
 
 A sor, az aktuális szám, annak pozíciója, a véletlen sorrend és az ismétlés megmarad, így a Downtify újranyitása ott folytatja, ahol abbahagytad (a 2000-nél több számos sorok nem maradnak meg). A törölt fájlok automatikusan kiesnek a sorból.
 
+## Folytatás másik eszközön
+
+Ha ugyanaz a fiók máshol is zenét játszik — másik böngészőben, másik lapon vagy egy ezt támogató alkalmazásban —, a felső sáv jobb szélén megjelenik a **Folytatás itt** gomb (két képernyő). Felsorolja ezeket az eszközöket az éppen szóló dallal; válasszon egyet, és a lejátszási sora itt töltődik be, annál a dalnál és annál a pillanatnál, ahol tartott, a másik eszköz pedig megáll, és jelzi, hová került a zene.
+
+Csak a saját eszközei jelennek meg, más fiókéi soha. Egy eszköz nagyjából 90 másodperccel azután tűnik el a listából, hogy abbahagyta a lejátszást vagy bezárták. A könyvtára dalai kerülnek át: a le nem töltött, streamelt dalok, az előnézetek és a podcastok nem. Az alkalmazások akkor csatlakoznak, amikor már támogatják (lásd a [mobilkliens-szerződést](../mobile-client-contract.md#continue-on-another-device)).
+
 ## Billentyűzet és médiabillentyűk
 
 | Billentyű | Művelet |
