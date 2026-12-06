@@ -76,6 +76,7 @@ from downtify.library.catalog import (
 from downtify.library.delete import (
     delete_library_files,
     delete_playlist_from_library,
+    files_used_outside_playlist,
     remove_playlist_shell,
 )
 from downtify.library.paths_cache import (
@@ -1303,9 +1304,19 @@ async def _delete_owned_playlist(
             for item in (match.get('files') or [])
             if str(item or '').strip()
         ]
+        organize = bool(
+            state.settings.get('organize_by_artist', False)
+            or state.settings.get('organize_by_album', False)
+        )
+        ctx = app_state.library_context()
+        protected = files_used_outside_playlist(
+            name, ctx, state, organized=organize
+        )
         to_delete: list[str] = []
         released = 0
         for stored in files:
+            if stored in protected:
+                continue
             action, key = ownership.ownership_action(stored, request)
             if action == 'delete' and key:
                 to_delete.append(stored)
@@ -1316,18 +1327,12 @@ async def _delete_owned_playlist(
             stored: ownership.stored_content_key(stored)
             for stored in to_delete
         }
-        batch = delete_library_files(
-            to_delete, app_state.library_context(), state, log_failures=False
-        )
+        batch = delete_library_files(to_delete, ctx, state, log_failures=False)
         for gone in batch.get('deleted') or []:
             if keys.get(gone):
                 ownership.forget_deleted_file(gone, keys[gone])
         if state.playlist_catalog is not None:
             state.playlist_catalog.delete_playlist(name)
-        organize = bool(
-            state.settings.get('organize_by_artist', False)
-            or state.settings.get('organize_by_album', False)
-        )
         shell = remove_playlist_shell(
             name, download_dir, organize_by_artist=organize
         )
