@@ -15,11 +15,21 @@ from downtify.core.db import runtime
 from downtify.web import app as web_app
 
 _TEST_URL_ENV = 'TEST_DATABASE_URL'
+_DB_ENV = (
+    'DATABASE_URL',
+    'POSTGRES_HOST',
+    'POSTGRES_PORT',
+    'POSTGRES_USER',
+    'POSTGRES_PASSWORD',
+    'POSTGRES_DB',
+)
 
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    monkeypatch.delenv('DATABASE_URL', raising=False)
+    for name in _DB_ENV:
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(f'{name}_FILE', raising=False)
     monkeypatch.delenv('DB_SEARCH_PATH', raising=False)
     yield
     runtime.shutdown()
@@ -150,5 +160,81 @@ def test_no_startup_warning_without_marker(
     monkeypatch, tmp_path, captured_logs
 ):
     monkeypatch.setenv('DATABASE_DIR', str(tmp_path))
+    web_app._warn_if_migrated_to_sqlite()
+    assert not captured_logs
+
+
+# ── PostgreSQL from secrets / POSTGRES_* parts (#693) ──────────────────
+
+
+class _FakeDb:
+    closed = False
+
+    def close(self):
+        self.closed = True
+
+
+def _capture_target(monkeypatch) -> list:
+    """Stop db-migrate right before it touches PostgreSQL; return the
+    configs it would have connected with."""
+
+    seen: list = []
+
+    def for_group(cfg, group):
+        seen.append(cfg)
+        return _FakeDb()
+
+    def migrate(*_args, **_kwargs):
+        raise cli.MigrationError('stopped by the test')
+
+    monkeypatch.setattr(cli.Database, 'for_group', staticmethod(for_group))
+    monkeypatch.setattr(cli, 'migrate', migrate)
+    return seen
+
+
+def test_db_migrate_parser_leaves_to_unset(monkeypatch):
+    monkeypatch.setenv('DATABASE_URL', 'postgresql://u:secret@h/db')
+    monkeypatch.setattr(sys, 'argv', ['main.py', 'db-migrate'])
+    assert not cli._parse_args().to
+
+
+def test_db_migrate_defaults_to_postgres_parts(monkeypatch, tmp_path):
+    seen = _capture_target(monkeypatch)
+    monkeypatch.setenv('POSTGRES_HOST', 'pg')
+    monkeypatch.setenv('POSTGRES_USER', 'downtify')
+    (tmp_path / 'pw').write_text('secret\n', encoding='utf-8')
+    monkeypatch.setenv('POSTGRES_PASSWORD_FILE', str(tmp_path / 'pw'))
+    status = cli._db_migrate(_namespace(from_sqlite=str(tmp_path)))
+    assert status == 1  # the fake migrate stops it
+    assert [cfg.url for cfg in seen] == [
+        'postgresql://downtify:secret@pg:5432/downtify'
+    ]
+
+
+def test_db_migrate_to_flag_wins_over_url_file(monkeypatch, tmp_path):
+    seen = _capture_target(monkeypatch)
+    (tmp_path / 'url').write_text('postgresql://a@env/db', encoding='utf-8')
+    monkeypatch.setenv('DATABASE_URL_FILE', str(tmp_path / 'url'))
+    cli._db_migrate(
+        _namespace(from_sqlite=str(tmp_path), to='postgresql://b@flag/db')
+    )
+    assert [cfg.url for cfg in seen] == ['postgresql://b@flag/db']
+
+
+def test_db_migrate_bad_secret_file_exits_1(
+    monkeypatch, tmp_path, captured_logs
+):
+    monkeypatch.setenv('DATABASE_URL_FILE', str(tmp_path / 'missing'))
+    status = cli._db_migrate(_namespace(from_sqlite=str(tmp_path)))
+    assert status == 1
+    assert 'DATABASE_URL_FILE' in '\n'.join(captured_logs)
+
+
+def test_no_startup_warning_with_postgres_parts(
+    monkeypatch, tmp_path, captured_logs
+):
+    monkeypatch.setenv('DATABASE_DIR', str(tmp_path))
+    monkeypatch.setenv('POSTGRES_HOST', 'pg')
+    (tmp_path / 'MIGRATED_TO_POSTGRES').write_text('x')
     web_app._warn_if_migrated_to_sqlite()
     assert not captured_logs

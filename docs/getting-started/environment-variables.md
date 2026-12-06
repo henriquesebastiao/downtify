@@ -18,7 +18,7 @@ All environment variables are optional. Downtify works out of the box without an
 
 ## Database
 
-By default Downtify keeps its data in SQLite files under `DATABASE_DIR`. Set `DATABASE_URL` to use PostgreSQL instead; the [Database](../database.md) page covers setup, migrations and what is stored where.
+By default Downtify keeps its data in SQLite files under `DATABASE_DIR`. Set `DATABASE_URL` to use PostgreSQL instead, or give the connection in parts (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`), each of which, like `DATABASE_URL`, can also be read from a file with its `_FILE` variant for Docker or Podman secrets; the [Database](../database.md) page covers setup, these variables, migrations and what is stored where.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -29,7 +29,7 @@ By default Downtify keeps its data in SQLite files under `DATABASE_DIR`. Set `DA
 | `DB_SEARCH_PATH` | _(unset)_ | PostgreSQL schema to use, for a database shared with other applications. A plain identifier only: letters, digits and underscores, not starting with a digit. Unset: the server's default (`public`). |
 | `DATABASE_DIR` | `/data` | Directory for settings, caches and the SQLite files. It is still used with PostgreSQL, for everything that isn't a database table. |
 | `YTDLP_DIR` | `DATABASE_DIR/ytdlp` | Where yt-dlp downloads, converts and tags songs from YouTube and SoundCloud, outside the music folder. `in-progress/` holds unfinished downloads (removed when one fails, and at start-up); a finished song moves through `completed/` into the library. Navidrome never sees a half-done file. Keep it on the same disk as `DOWNLOAD_DIR` and the move is instant; on another disk the song is copied, then renamed into place. |
-| `POSTGRES_PASSWORD` | `downtify` | Docker Compose only (read by the repository's `docker-compose.yml`, not by the server): the password of the `downtify` user in the bundled `postgres` service, which `DATABASE_URL` uses too. Put it in a `.env` file next to the Compose file before the first start. PostgreSQL applies it only when it creates its data volume, so changing it later doesn't change an existing database's password. |
+| `POSTGRES_PASSWORD` | `downtify` | In the repository's `docker-compose.yml`: the password of the `downtify` user in the bundled `postgres` service, which `DATABASE_URL` uses too. Put it in a `.env` file next to the Compose file before the first start. PostgreSQL applies it only when it creates its data volume, so changing it later doesn't change an existing database's password. The server itself only reads it when `POSTGRES_HOST` is set too. |
 
 ```yaml
 environment:
