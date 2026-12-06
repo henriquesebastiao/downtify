@@ -29,7 +29,7 @@ Estes trabalhos passam pela fila, de onde quer que você os inicie:
 - a busca de [baixa taxa de bits](low-bitrate-report.md);
 - a análise de volume ([Normalização de volume](playback-normalization.md)).
 
-Se você iniciar um enquanto outro está ocupado, a tela mostra sua posição na fila e o trabalho começa sozinho quando chegar a vez. Nada se perde: a fila é salva e, depois de uma reinicialização, os trabalhos que esperavam aparecem em **Parados por uma reinicialização**.
+Se você iniciar um enquanto outro está ocupado, a tela mostra sua posição na fila e o trabalho começa sozinho quando chegar a vez. Nada se perde: a fila é salva e, depois de uma reinicialização, os trabalhos que esperavam aparecem em **Parados por uma reinicialização**. O Doutor faz uma verificação por vez: enquanto uma verificação do Doutor está rodando, iniciar outra é recusado com a mensagem «O Doutor está ocupado» em vez de esperar na fila; inicie de novo quando a atual terminar.
 
 Estes **não** esperam e nunca são seguros:
 

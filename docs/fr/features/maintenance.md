@@ -29,7 +29,7 @@ Ces travaux passent par la file, d'où que vous les lanciez :
 - la recherche des [bas débits](low-bitrate-report.md) ;
 - l'analyse du volume ([Normalisation du volume](playback-normalization.md)).
 
-Si vous en lancez un pendant qu'un autre est occupé, l'écran vous donne votre place dans la file et le travail démarre tout seul à son tour. Rien n'est perdu : la file est enregistrée, et après un redémarrage les travaux qui attendaient apparaissent sous **Arrêtés par un redémarrage**.
+Si vous en lancez un pendant qu'un autre est occupé, l'écran vous donne votre place dans la file et le travail démarre tout seul à son tour. Rien n'est perdu : la file est enregistrée, et après un redémarrage les travaux qui attendaient apparaissent sous **Arrêtés par un redémarrage**. Le Docteur fait une vérification à la fois : tant qu'une vérification du Docteur est en cours, en lancer une autre est refusé avec le message « Le Docteur est occupé » au lieu d'attendre dans la file ; relancez-la quand la vérification en cours est terminée.
 
 Ceux-ci **n'attendent pas** et ne sont jamais retenus :
 

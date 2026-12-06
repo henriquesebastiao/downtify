@@ -29,7 +29,7 @@ Ezek a feladatok a soron mennek át, bárhonnan indítod őket:
 - az [alacsony bitráta](low-bitrate-report.md) keresése;
 - a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md)).
 
-Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik vagy a sorban, és a feladat magától elindul, amikor sorra kerül. Semmi nem vész el: a sor mentődik, és újraindítás után a várakozó feladatok az **Újraindítás miatt leállt** alatt jelennek meg.
+Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik vagy a sorban, és a feladat magától elindul, amikor sorra kerül. Semmi nem vész el: a sor mentődik, és újraindítás után a várakozó feladatok az **Újraindítás miatt leállt** alatt jelennek meg. A Doktor egyszerre egy ellenőrzést futtat: amíg egy Doktor-ellenőrzés fut, egy másik indítását a „A Doktor elfoglalt” üzenettel elutasítja ahelyett, hogy sorba állítaná, ezért indítsd újra, amikor a jelenlegi befejeződött.
 
 Ezek **nem** várnak, és soha nem tartjuk vissza őket:
 

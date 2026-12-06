@@ -29,7 +29,7 @@ Bu işler, nereden başlatırsan başlat sıradan geçer:
 - [düşük bit hızı](low-bitrate-report.md) araması;
 - ses seviyesi taraması ([Ses seviyesi normalleştirme](playback-normalization.md)).
 
-Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş sırası gelince kendiliğinden başlar. Hiçbir şey kaybolmaz: sıra kaydedilir ve yeniden başlatmadan sonra bekleyen işler **Yeniden başlatmayla durdurulanlar** altında görünür.
+Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş sırası gelince kendiliğinden başlar. Hiçbir şey kaybolmaz: sıra kaydedilir ve yeniden başlatmadan sonra bekleyen işler **Yeniden başlatmayla durdurulanlar** altında görünür. Doktor aynı anda tek bir kontrol çalıştırır: bir Doktor kontrolü çalışırken başka birini başlatmak sıraya girmek yerine «Doktor meşgul» mesajıyla reddedilir; mevcut kontrol bitince yeniden başlat.
 
 Şunlar **beklemez** ve asla tutulmaz:
 

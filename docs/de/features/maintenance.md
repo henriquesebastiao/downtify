@@ -29,7 +29,7 @@ Diese Aufgaben laufen durch die Schlange, egal von wo du sie startest:
 - die Suche nach [niedrigen Bitraten](low-bitrate-report.md);
 - der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md)).
 
-Startest du eine, während eine andere beschäftigt ist, sagt dir die Ansicht, an welcher Stelle du stehst, und die Aufgabe startet von selbst, wenn sie dran ist. Nichts geht verloren: Die Schlange wird gespeichert, und nach einem Neustart erscheinen die wartenden Aufgaben unter **Durch einen Neustart gestoppt**.
+Startest du eine, während eine andere beschäftigt ist, sagt dir die Ansicht, an welcher Stelle du stehst, und die Aufgabe startet von selbst, wenn sie dran ist. Nichts geht verloren: Die Schlange wird gespeichert, und nach einem Neustart erscheinen die wartenden Aufgaben unter **Durch einen Neustart gestoppt**. Der Doctor führt jeweils nur eine Prüfung aus: Läuft eine Doctor-Prüfung, wird das Starten einer weiteren mit der Meldung „Doctor ist beschäftigt“ abgelehnt, statt sie in die Schlange zu stellen. Starte sie einfach erneut, wenn die laufende fertig ist.
 
 Diese warten **nicht** und werden nie aufgehalten:
 
