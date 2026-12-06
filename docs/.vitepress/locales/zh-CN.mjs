@@ -115,6 +115,7 @@ export default {
       'features/storage-usage.md': '存储空间与用量',
       'features/music-trash.md': '音乐回收站',
       'features/doctor.md': '医生',
+      'features/maintenance.md': '维护',
       'features/backups.md': '备份',
       'features/notifications.md': '通知',
       'features/replace-audio.md': '替换音频',

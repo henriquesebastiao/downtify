@@ -116,6 +116,7 @@ export default {
       'features/storage-usage.md': 'Tárhely és használat',
       'features/music-trash.md': 'Zenekuka',
       'features/doctor.md': 'Doktor',
+      'features/maintenance.md': 'Karbantartás',
       'features/backups.md': 'Biztonsági mentések',
       'features/notifications.md': 'Értesítések',
       'features/replace-audio.md': 'Hang cseréje',

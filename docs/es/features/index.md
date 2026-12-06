@@ -42,6 +42,7 @@ Todo lo que hace Downtify, agrupado por áreas como en la barra lateral. Cada fu
 | [Almacenamiento y uso](storage-usage.md) | Mira cuánto ocupa la biblioteca y cuánto crece, de qué fuente vino cada parte, cómo terminaron las descargas y cuánto ocupan duplicados, copias de slskd y restos |
 | [Papelera de música](music-trash.md) | Opcional: las canciones eliminadas esperan 30 días en una papelera, listas para volver con sus «me gusta» y sus playlists |
 | [Doctor](doctor.md) | Encuentra lo que dejaron las versiones antiguas, como segundas copias de descargas de Soulseek o playlists duplicadas en Navidrome, y repara lo que sea seguro |
+| [Mantenimiento](maintenance.md) | Mira los trabajos grandes de la biblioteca en un solo lugar, haz que esperen su turno dentro de un presupuesto de memoria y consulta el límite de memoria recomendado para el contenedor |
 
 ## Etiquetas y archivos
 

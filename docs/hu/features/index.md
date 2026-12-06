@@ -42,6 +42,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Tárhely és használat](storage-usage.md) | Nézd meg, mekkora a könyvtár és milyen gyorsan nő, melyik része melyik forrásból jött, hogyan végződtek a letöltések, és mennyi helyet foglalnak az ismétlődések, az slskd-másolatok és a maradékok |
 | [Zenekuka](music-trash.md) | Opcionális: az eltávolított dalok 30 napig egy kukában várnak, és a kedveléseikkel és lejátszási listáikkal együtt visszaállíthatók |
 | [Doktor](doctor.md) | Keresd meg, mit hagytak hátra a régebbi verziók, például a Soulseek-letöltések második példányait vagy a duplikált Navidrome-listákat, és javítsd ki, ami biztonságos |
+| [Karbantartás](maintenance.md) | A nagy könyvtári feladatok egy helyen, memóriakeretben egymás után futtatva, és javasolt memóriakorlát a konténernek |
 
 ## Címkék és fájlok
 

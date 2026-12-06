@@ -42,6 +42,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [Stockage et utilisation](storage-usage.md) | Voyez la taille de la bibliothèque et sa croissance, la source de chaque partie, comment se sont terminés les téléchargements et la place prise par les doublons, les copies slskd et les restes |
 | [Corbeille musicale](music-trash.md) | En option : les morceaux supprimés attendent 30 jours dans une corbeille, prêts à revenir avec leurs likes et leurs playlists |
 | [Docteur](doctor.md) | Retrouvez ce que les anciennes versions ont laissé derrière elles, comme les doubles copies des téléchargements Soulseek ou les playlists Navidrome en double, et réparez ce qui est sans risque |
+| [Maintenance](maintenance.md) | Voir les gros travaux de la bibliothèque au même endroit, les faire passer chacun leur tour dans un budget de mémoire et obtenir une limite de mémoire recommandée pour le conteneur |
 
 ## Tags et fichiers
 

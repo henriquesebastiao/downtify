@@ -42,6 +42,7 @@ Everything Downtify does, grouped by area as in the sidebar. Every feature has i
 | [Storage & Usage](storage-usage.md) | See how big the library is and how fast it grows, which source each part came from, how downloads ended, and what duplicates, slskd copies and leftovers take up |
 | [Music Trash](music-trash.md) | Optional: removed songs wait 30 days in a trash, ready to be restored with their likes and playlists |
 | [Doctor](doctor.md) | Find what older versions left behind, such as second copies of Soulseek downloads or duplicate Navidrome playlists, and repair what is safe |
+| [Maintenance](maintenance.md) | See the big library jobs in one place, let them take turns under a memory budget, and get a recommended memory limit for the container |
 
 ## Tags & files
 

@@ -117,6 +117,7 @@ export default {
       'features/storage-usage.md': 'Χώρος και χρήση',
       'features/music-trash.md': 'Κάδος μουσικής',
       'features/doctor.md': 'Γιατρός',
+      'features/maintenance.md': 'Συντήρηση',
       'features/backups.md': 'Αντίγραφα ασφαλείας',
       'features/notifications.md': 'Ειδοποιήσεις',
       'features/replace-audio.md': 'Αντικατάσταση ήχου',

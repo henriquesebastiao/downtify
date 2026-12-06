@@ -42,6 +42,7 @@ Alles, was Downtify kann, nach Bereichen gruppiert wie in der Seitenleiste. Jede
 | [Speicher und Nutzung](storage-usage.md) | Sieh, wie groß die Bibliothek ist und wie schnell sie wächst, aus welcher Quelle jeder Teil stammt, wie Downloads endeten und wie viel Platz Duplikate, slskd-Kopien und Reste belegen |
 | [Musik-Papierkorb](music-trash.md) | Optional: Entfernte Songs warten 30 Tage in einem Papierkorb und lassen sich mit ihren Likes und Playlists wiederherstellen |
 | [Doktor](doctor.md) | Finde, was ältere Versionen hinterlassen haben, etwa zweite Kopien von Soulseek-Downloads oder doppelte Navidrome-Playlists, und repariere, was sicher ist |
+| [Wartung](maintenance.md) | Sieh die großen Bibliotheksaufgaben an einem Ort, lass sie unter einem Speicherbudget nacheinander laufen und erhalte ein empfohlenes Speicherlimit für den Container |
 
 ## Tags & Dateien
 
