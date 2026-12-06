@@ -30,7 +30,7 @@ from downtify.maintenance.coordinator import (
     Coordinator,
     _matching_kind,
 )
-from downtify.maintenance.memory import recommend_limit
+from downtify.maintenance.memory import MemoryReading, recommend_limit
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
@@ -78,11 +78,16 @@ async def maintenance_loop() -> None:
     """Let the coordinator look every few seconds; never stops."""
 
     gate.set_loop(asyncio.get_running_loop())
+    counting: Optional[asyncio.Future] = None
     while True:
         coord = coordinator_module.coordinator
         if coord is not None:
             try:
-                await asyncio.to_thread(refresh_song_count)
+                if counting is None or counting.done():
+                    # Apart from the tick: counting a big library is slow.
+                    counting = asyncio.ensure_future(
+                        asyncio.to_thread(refresh_song_count)
+                    )
                 await asyncio.to_thread(coord.tick)
             except Exception:
                 logger.opt(exception=True).warning('maintenance: tick failed')
@@ -131,11 +136,11 @@ def _songs() -> int:
 
 def _view(coord: Coordinator) -> dict[str, Any]:
     raw = coord.view()
-    reading = coord.memory()
+    reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
     setting = app_state.state.settings.get('memory_budget_gb') or 0
     parallel = int(app_state.state.settings.get('max_parallel_downloads') or 0)
     rec = recommend_limit(_songs(), parallel)
-    tasks = notifications_routes.maintenance_tasks()
+    tasks = raw['tasks']
     running = []
     for task in tasks:
         if task.state != 'running':
@@ -157,6 +162,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             else _SCREENS.get(task.kind, 'Settings'),
         })
     return {
+        'checked_at': raw['checked_at'],
         'memory': {
             'used': reading.used,
             'limit': reading.limit,
@@ -218,7 +224,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
 @router.get('')
 async def maintenance_view() -> dict[str, Any]:
     coord = _require()
-    return await asyncio.to_thread(_view, coord)
+    return _view(coord)
 
 
 def _starter(kind: str) -> tuple[Callable[[], Any], bool]:

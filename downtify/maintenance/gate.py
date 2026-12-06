@@ -19,6 +19,8 @@ from downtify.maintenance import coordinator as coordinator_module
 #: needs the loop (it creates a task) is sent back here when the
 #: coordinator's worker thread starts it later.
 _loop: Optional[asyncio.AbstractEventLoop] = None
+#: Longest a request waits for a fresh reading before it uses the last.
+REFRESH_TIMEOUT = 1.0
 
 
 def set_loop(loop: Optional[asyncio.AbstractEventLoop]) -> None:
@@ -74,7 +76,18 @@ async def run(
         return await asyncio.to_thread(start)
     if on_loop:
         set_loop(asyncio.get_running_loop())
-        out = coord.request(kind, _on_loop(start), options=options)
+        # The sources and the memory reader are read in a worker thread
+        # (and for a second at most); the request then decides from that
+        # reading and never calls them on the event loop.
+        try:
+            await asyncio.wait_for(
+                asyncio.to_thread(coord.refresh), REFRESH_TIMEOUT
+            )
+        except asyncio.TimeoutError:
+            pass
+        out = coord.request(
+            kind, _on_loop(start), options=options, use_cache=True
+        )
     else:
         out = await asyncio.to_thread(
             coord.request, kind, start, options=options

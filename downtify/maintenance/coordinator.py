@@ -180,6 +180,11 @@ class Coordinator:
         self._hold_notified = False
         self._last_used: Optional[int] = None
         self._last_budget: Optional[int] = None
+        #: What the last tick/refresh read, for the page and for requests
+        #: made on the event loop (which must not wait on a source).
+        self._tasks: list[Task] = []
+        self._reading: Optional[MemoryReading] = None
+        self._checked_at: Optional[str] = None
 
     # -- saving ----------------------------------------------------------
 
@@ -311,11 +316,20 @@ class Coordinator:
         start: Callable[[], Any],
         *,
         options: Optional[dict] = None,
+        use_cache: bool = False,
     ) -> dict:
+        """*use_cache*: decide from what the last :meth:`refresh` or
+        :meth:`tick` read, without calling a source or the memory reader
+        (for the event loop, where a slow source would freeze the app)."""
+
         if kind not in HEAVY_KINDS:
             raise ValueError(f'unknown heavy job: {kind}')
-        tasks = self._sources()
-        reading = self._read()
+        if use_cache and self._reading is not None:
+            with self._lock:
+                tasks, reading = list(self._tasks), self._reading
+        else:
+            tasks = self._sources()
+            reading = self._read()
         with self._lock:
             for i, run in enumerate(self._waiting):
                 if run['kind'] == kind:
@@ -385,8 +399,20 @@ class Coordinator:
 
     # -- the loop --------------------------------------------------------
 
-    def tick(self) -> None:
+    def refresh(self) -> list[Task]:
+        """Read the sources and the memory now and keep them (worker
+        thread: either may be slow)."""
+
         tasks = self._sources()
+        reading = self._read()
+        with self._lock:
+            self._tasks = list(tasks)
+            self._reading = reading
+            self._checked_at = _now_iso()
+        return tasks
+
+    def tick(self) -> None:
+        tasks = self.refresh()
         by_key = {t.key: t for t in tasks}
         ended = 0
         with self._lock:
@@ -395,7 +421,14 @@ class Coordinator:
             ended = self._reconcile(tasks, by_key, now)
         if ended:
             trim()  # can block: never under the lock
-        reading = self._read()
+        if ended:
+            # Memory was just given back: read it again for the level.
+            reading = self._read()
+            with self._lock:
+                self._reading = reading
+        else:
+            with self._lock:
+                reading = self._reading
         message: Optional[tuple[str, str, str]] = None
         with self._lock:
             now = self._clock()
@@ -535,6 +568,9 @@ class Coordinator:
                 for i, run in enumerate(self._waiting)
             ]
             return {
+                'checked_at': self._checked_at,
+                'tasks': list(self._tasks),
+                'reading': self._reading,
                 'level': self._level.level,
                 'used': self._last_used,
                 'budget': self._last_budget,
@@ -564,11 +600,6 @@ class Coordinator:
             return None
         speed = (d1 - d0) / (t1 - t0)
         return max(0, round((total - done) / speed))
-
-    def memory(self) -> MemoryReading:
-        """A fresh reading, for the page."""
-
-        return self._read()
 
     def eta_seconds(
         self, task_key: str, done: int, total: int

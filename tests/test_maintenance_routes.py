@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import threading
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -11,10 +13,12 @@ from fastapi.testclient import TestClient
 from downtify.auth.core import ADMIN, rule_for
 from downtify.core import paths as core_paths
 from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import gate
 from downtify.maintenance.coordinator import Coordinator
 from downtify.maintenance.memory import MemoryReading
 from downtify.services import access
 from downtify.services import state as app_state
+from downtify.upgrade import store as upgrade_store
 from downtify.web import app as web_app
 from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import low_bitrate as low_bitrate_routes
@@ -94,6 +98,7 @@ def client(tmp_path, monkeypatch):
 
 def test_view_without_memory_reading(client, rig):
     rig.reading = MemoryReading(None, None, None, 'unknown')
+    rig.coord.refresh()
     out = client.get('/api/maintenance')
     assert out.status_code == 200
     body = out.json()
@@ -128,8 +133,10 @@ def test_view_lists_running_waiting_and_other_sources(
     )
     waited = client.post('/api/library/upgrade/scan', json={})
     assert waited.status_code == 202
+    rig.coord.refresh()
     body = client.get('/api/maintenance').json()
     assert set(body) == {
+        'checked_at',
         'memory',
         'recommendation',
         'running',
@@ -502,3 +509,122 @@ def test_page_queued_doctor_run_waits_while_the_doctor_is_busy(
     doctor_routes._job['state'] = 'done'
     rig.coord.tick()
     assert started == ['health']
+
+
+def test_get_is_quick_while_a_source_blocks(client, monkeypatch):
+    release = threading.Event()
+    calls = []
+
+    def slow_source():
+        calls.append(1)
+        release.wait(10)
+        return []
+
+    coord = Coordinator(
+        sources=slow_source,
+        settings=lambda: {},
+        read=lambda: MemoryReading(None, None, None, 'unknown'),
+    )
+    monkeypatch.setattr(coordinator_module, 'coordinator', coord)
+    started = time.perf_counter()
+    out = client.get('/api/maintenance')
+    elapsed = time.perf_counter() - started
+    release.set()
+    assert out.status_code == 200
+    assert elapsed < 1.0
+    assert calls == []
+    assert out.json()['checked_at'] is None
+
+
+def test_get_serves_what_the_tick_read(client, rig):
+    rig.coord.tick()
+    assert client.get('/api/maintenance').json()['checked_at']
+
+
+def test_request_does_not_call_sources_on_the_event_loop(monkeypatch):
+    main = threading.get_ident()
+    seen = []
+
+    def source():
+        seen.append(threading.get_ident())
+        return []
+
+    def read():
+        seen.append(threading.get_ident())
+        return MemoryReading(0, None, None, 'x')
+
+    coord = Coordinator(
+        sources=source, settings=lambda: {'memory_budget_gb': 1}, read=read
+    )
+    monkeypatch.setattr(coordinator_module, 'coordinator', coord)
+
+    async def go():
+        return await gate.run('doctor_health', lambda: {'ok': True})
+
+    assert asyncio.run(go()) == {'ok': True}
+    assert seen
+    assert main not in seen
+
+
+def test_request_on_the_loop_survives_a_hung_source(monkeypatch):
+    release = threading.Event()
+    first = []
+
+    def source():
+        if first:
+            release.wait(10)
+        first.append(1)
+        return []
+
+    coord = Coordinator(
+        sources=source,
+        settings=lambda: {'memory_budget_gb': 1},
+        read=lambda: MemoryReading(0, None, None, 'x'),
+    )
+    coord.refresh()  # the last good reading
+    monkeypatch.setattr(coordinator_module, 'coordinator', coord)
+    monkeypatch.setattr(gate, 'REFRESH_TIMEOUT', 0.2)
+
+    async def go():
+        started = time.perf_counter()
+        out = await gate.run('doctor_health', lambda: {'ok': True})
+        return out, time.perf_counter() - started
+
+    try:
+        out, elapsed = asyncio.run(_with_release(go(), release))
+    finally:
+        release.set()
+    assert out == {'ok': True}
+    assert elapsed < 2
+
+
+async def _with_release(coro, release):
+    # The hung source's thread is let go once the request has answered,
+    # so the loop can shut down.
+    try:
+        return await coro
+    finally:
+        release.set()
+
+
+def test_lyrics_outcome_is_counted_by_the_database(tmp_path):
+    db = upgrade_store.LibraryUpgradeDB(tmp_path / 'u.db')
+    run = db.create_run(['lyrics'], {})
+    db.add_jobs(
+        run,
+        [
+            {'file': f'{n}.mp3', 'categories': ['lyrics', 'art']}
+            for n in 'abcde'
+        ]
+        + [{'file': 'f.mp3', 'categories': ['art']}],
+    )
+    db.finish_job(run, 'a.mp3', upgrade_store.JOB_DONE, changed=['lyrics'])
+    db.finish_job(run, 'b.mp3', upgrade_store.JOB_SKIPPED, changed=['art'])
+    db.finish_job(run, 'c.mp3', upgrade_store.JOB_FAILED)
+    db.finish_job(run, 'f.mp3', upgrade_store.JOB_DONE, changed=['lyrics'])
+    assert upgrade_store.lyrics_outcome(db, run) == {
+        'added': 1,
+        'not_found': 1,
+        'failed': 1,
+        'pending': 2,
+    }
