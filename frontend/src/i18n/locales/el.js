@@ -474,6 +474,32 @@ export default {
     showAllSongs: 'Εμφάνιση και των {count} τραγουδιών',
     recent: 'Πρόσφατες αναζητήσεις',
     inLibrary: 'Στη βιβλιοθήκη',
+    videos: 'Βίντεο κλιπ',
+    showAllVideos: 'Εμφάνιση και των {count} βίντεο',
+    videoOfficial: 'Επίσημο',
+    videoViews: '{views} προβολές',
+    videoPreview: 'Δες το {name}',
+    videoPreviewLoading: 'Ετοιμάζεται η προεπισκόπηση…',
+    videoPreviewFailed: 'Η προεπισκόπηση δεν φόρτωσε',
+    videoSave: 'Αποθήκευση βίντεο',
+    videoSaveHint:
+      'Αποθηκεύεται δίπλα στο «{title}» στη βιβλιοθήκη σου και εμφανίζεται στο «Παίζει τώρα» όσο παίζει.',
+    videoReplace: 'Αντικατάσταση βίντεο',
+    videoReplaceHint:
+      'Το «{title}» έχει ήδη βίντεο κλιπ: αυτό παίρνει τη θέση του.',
+    videoDownloadSong: 'Λήψη τραγουδιού + βίντεο',
+    videoDownloadSongHint:
+      'Αυτό το τραγούδι δεν είναι ακόμη στη βιβλιοθήκη σου: το Downtify το κατεβάζει και μετά αποθηκεύει αυτό το βίντεο δίπλα του.',
+    videoSaved: 'Το βίντεο αποθηκεύτηκε',
+    videoSavedHint:
+      'Αυτό είναι το βίντεο κλιπ που αποθηκεύτηκε με το «{title}».',
+    videoTaken: 'Έχει βίντεο',
+    videoTakenHint:
+      'Το «{title}» έχει ήδη βίντεο κλιπ. Μόνο ένας διαχειριστής μπορεί να το αντικαταστήσει.',
+    videoQueued: 'Στην ουρά',
+    videoQueuedHint:
+      'Το τραγούδι είναι στην ουρά λήψεων· αυτό το βίντεο αποθηκεύεται δίπλα του μόλις φτάσει.',
+    videoSaving: 'Αποθήκευση βίντεο…',
     explicit: 'Ακατάλληλο',
     openSource: 'Άνοιγμα στο YouTube Music',
     typeAlbum: 'Άλμπουμ',
@@ -781,6 +807,7 @@ export default {
   library: {
     title: 'Βιβλιοθήκη',
     tracks: 'Κομμάτια',
+    videos: 'Βίντεο',
     albums: 'Άλμπουμ',
     artists: 'Καλλιτέχνες',
     playlists: 'Λίστες',
@@ -3351,7 +3378,47 @@ export default {
     removeArtistArtBody:
       'Αυτό αφαιρεί μόνο το αποθηκευμένο αρχείο εικόνας — τίποτα άλλο δεν επηρεάζεται.',
   },
+  videos: {
+    watch: 'Δες το {name}',
+    watchedShare: 'Προβλήθηκε',
+    listen: 'Άκου το τραγούδι',
+    goToAlbum: 'Μετάβαση στο άλμπουμ',
+    goToArtist: 'Μετάβαση στον καλλιτέχνη',
+    play: 'Αναπαραγωγή',
+    resumeFrom: 'Συνέχεια από {time}',
+    shuffleAll: 'Τυχαία',
+    scrollBack: 'Πίσω',
+    scrollOn: 'Μπροστά',
+    loading: 'Φόρτωση…',
+    failed: 'Αυτό το βίντεο δεν παίχτηκε',
+    next: 'Επόμενο βίντεο',
+    previous: 'Προηγούμενο βίντεο',
+    close: 'Πίσω',
+    resumedAt: 'Συνεχίζει από {time}',
+    startOver: 'Από την αρχή',
+    upNextIn: 'Ακολουθεί σε {seconds} δ',
+    upNext: 'Ακολουθεί',
+    seek: 'Θέση',
+    fullscreen: 'Πλήρης οθόνη',
+    exitFullscreen: 'Έξοδος από πλήρη οθόνη',
+    loadFailed: 'Δεν φορτώθηκαν τα βίντεο',
+    emptyTitle: 'Δεν υπάρχουν ακόμη βίντεο κλιπ',
+    emptyBody:
+      'Αποθήκευσε το βίντεο κλιπ ενός τραγουδιού από τα αποτελέσματα αναζήτησης ή κάνε κάθε λήψη να φέρνει και το βίντεό της.',
+    emptySearch: 'Αναζήτηση',
+    emptySettings: 'Ρυθμίσεις βίντεο κλιπ',
+    latest: 'Πιο πρόσφατο βίντεο',
+    continueWatching: 'Συνέχεια παρακολούθησης',
+    all: 'Όλα τα βίντεο',
+    filter: 'Φιλτράρισμα βίντεο',
+    unknownArtist: 'Άγνωστος καλλιτέχνης',
+  },
   toast: {
+    musicVideoSaved: 'Το βίντεο κλιπ αποθηκεύτηκε με το «{title}»',
+    musicVideoSongQueued:
+      'Το «{title}» μπήκε στην ουρά — το βίντεο κλιπ ακολουθεί',
+    musicVideoNoSong:
+      'Δεν βρέθηκε το τραγούδι αυτού του βίντεο στο YouTube Music',
     playingNext: { one: 'Παίζει επόμενο', other: '{count} κομμάτια επόμενα' },
     addedToQueue: {
       one: 'Προστέθηκε στην ουρά',

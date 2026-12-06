@@ -159,8 +159,44 @@
               />
             </div>
           </section>
+
+          <section
+            v-if="show('videos') && search.videos.value.length"
+            class="flex flex-col gap-4"
+          >
+            <h2
+              v-if="filter === 'all'"
+              class="text-display text-xl font-semibold"
+            >
+              {{ t('search.videos') }}
+            </h2>
+            <div
+              class="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+            >
+              <MusicVideoCard
+                v-for="video in visibleVideos"
+                :key="video.video_id"
+                :video="video"
+                @preview="previewing = $event"
+              />
+            </div>
+            <button
+              v-if="
+                filter === 'all' &&
+                search.videos.value.length > visibleVideos.length
+              "
+              type="button"
+              class="self-start text-[13px] font-semibold text-muted hover:text-fg"
+              @click="filter = 'videos'"
+            >
+              {{
+                t('search.showAllVideos', { count: search.videos.value.length })
+              }}
+            </button>
+          </section>
         </div>
       </Transition>
+      <MusicVideoPreview :video="previewing" @close="previewing = null" />
     </template>
   </div>
 </template>
@@ -175,6 +211,8 @@ import UiChips from '/src/components/ui/UiChips.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
 import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
+import MusicVideoCard from '/src/components/search/MusicVideoCard.vue'
+import MusicVideoPreview from '/src/components/search/MusicVideoPreview.vue'
 import ReleaseCard from '/src/components/search/ReleaseCard.vue'
 import SongRow from '/src/components/search/SongRow.vue'
 import { useSearch } from '/src/model/search'
@@ -187,6 +225,8 @@ const route = useRoute()
 const search = useSearch()
 const library = useLibrary()
 const filter = ref('all')
+// The music video being watched before saving it (MusicVideoPreview).
+const previewing = ref(null)
 const recent = useLocalStorage('downtify-recent-searches', [])
 
 watch(
@@ -200,6 +240,7 @@ watch(
   query,
   (value) => {
     filter.value = 'all'
+    previewing.value = null
     if (!value) return
     recent.value = [
       value,
@@ -225,6 +266,17 @@ const filters = computed(() => [
     label: t('search.artists'),
     count: search.artists.value.length,
   },
+  // Only when there are some: library-only mode and a failed lookup
+  // have none to offer.
+  ...(search.videos.value.length
+    ? [
+        {
+          id: 'videos',
+          label: t('search.videos'),
+          count: search.videos.value.length,
+        },
+      ]
+    : []),
 ])
 
 function show(section) {
@@ -235,7 +287,8 @@ const hasResults = computed(
   () =>
     search.songs.value.length ||
     search.albums.value.length ||
-    search.artists.value.length
+    search.artists.value.length ||
+    search.videos.value.length
 )
 
 const visibleSongs = computed(() =>
@@ -243,6 +296,9 @@ const visibleSongs = computed(() =>
 )
 const visibleAlbums = computed(() =>
   filter.value === 'all' ? search.albums.value.slice(0, 6) : search.albums.value
+)
+const visibleVideos = computed(() =>
+  filter.value === 'all' ? search.videos.value.slice(0, 4) : search.videos.value
 )
 const visibleArtists = computed(() =>
   filter.value === 'all'

@@ -51,6 +51,11 @@ REMOTE_PREFIXES = (
     '/api/playlists/batches/',
     # Looking an album's editions up on Deezer / YouTube Music.
     '/api/library/albums/complete',
+    # Music videos on the search page (searching, previewing, fetching).
+    '/api/music-video/search',
+    '/api/music-video/preview',
+    '/api/music-video/song',
+    '/api/music-video/download',
 )
 REMOTE_ACTIONS = {
     '/api/artists/profile/bio',

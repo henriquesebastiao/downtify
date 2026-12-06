@@ -56,3 +56,23 @@ export function coverPicture(crop, boxWidth, boxHeight) {
     height: frameH * scale,
   }
 }
+
+// ── Music videos on the search page ─────────────────────────────────────
+
+/**
+ * What saving the search result `video` does (`video.library` is the
+ * library song it belongs to, or null):
+ * - 'saved': it already is that song's video;
+ * - 'save': the song has no video yet, this one is saved next to it;
+ * - 'replace': the song has another video, an admin may swap it;
+ * - 'taken': the song has another video, only an admin can swap it;
+ * - 'song': the song isn't in the library — download it with the video;
+ * - 'queued': that download was asked for (`video.song_queued`).
+ */
+export function videoSaveAction(video, isAdmin = false) {
+  const song = video?.library
+  if (!song?.file) return video?.song_queued ? 'queued' : 'song'
+  if (song.saved) return 'saved'
+  if (!song.has_video) return 'save'
+  return isAdmin ? 'replace' : 'taken'
+}

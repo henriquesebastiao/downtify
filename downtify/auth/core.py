@@ -1111,7 +1111,13 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         ),
         (_READ, r'^/api/stream/file$', CLIENT),
         # A song's music video (downtify/downloads/music_video.py).
-        (_READ, r'^/api/music-video(/file)?$', CLIENT),
+        (_READ, r'^/api/music-video(/file|/poster)?$', CLIENT),
+        # Every saved music video (the Library's Videos tab).
+        (_READ, r'^/api/music-videos$', CLIENT),
+        # Music videos on the search page: results, previews, the song a
+        # video belongs to, and saving one next to its song.
+        (_READ, r'^/api/music-video/(search|preview|song)$', CLIENT),
+        (_m('POST'), r'^/api/music-video/download$', CLIENT),
         (_m('POST'), r'^/api/stream/prefetch$', CLIENT),
         (_m('POST'), r'^/api/download/(url|batch|album)$', CLIENT),
         (_READ, r'^/api/queue(/state)?$', CLIENT),

@@ -73,6 +73,7 @@ from downtify.library.usage import (
     UsageSnapshots,
 )
 from downtify.library.user_folders import UserFolders
+from downtify.library.video_posters import VideoPosters
 from downtify.library.visibility import LibraryVisibility
 from downtify.monitor.core import (
     PlaylistMonitorDB,
@@ -306,6 +307,8 @@ class AppState:
     likes: Optional[LikedTracks] = None
     track_owners: Optional[TrackOwners] = None
     music_videos: Optional[music_video.MusicVideos] = None
+    #: Posters of the saved music videos (the Library's Videos tab).
+    video_posters: Optional[VideoPosters] = None
     storage_quotas: Optional[StorageQuotas] = None
     # Each account's own folder in the music folder
     # (downtify/library/user_folders.py, issue #695).
@@ -357,6 +360,8 @@ class AppState:
     library_trash: Any = None
     transcoder: Optional[Transcoder] = None
     stream_cache: Optional[StreamCache] = None
+    #: Music video previews of the search page (``player.stream``).
+    video_preview_cache: Optional[StreamCache] = None
     cover_thumbs: Optional[CoverThumbs] = None
     discovery: Any = None
 

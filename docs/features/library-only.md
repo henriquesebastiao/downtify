@@ -19,7 +19,7 @@ returns an empty result without falling back to an external radio service.
 The existing library visibility rules still apply. Local music folders added
 to the server are part of the library, including read-only mounts.
 
-External music search, link resolution, previews, streams (including stream
+External music search (music videos too), link resolution, previews, streams (including stream
 cache files), downloads, replacements and online library upgrades are refused.
 Automatic watched playlists and Spotify cache warming stop fetching, without
 deleting subscriptions, changing their last-check time or consuming their

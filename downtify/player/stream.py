@@ -12,7 +12,10 @@ never touches YouTube at all.
 
 Two endpoints share this module: ``GET /api/stream`` hands out a
 fresh direct-audio URL for third-party clients, ``GET
-/api/stream/file`` serves the cached file to the web player.
+/api/stream/file`` serves the cached file to the web player. A second
+cache of the same kind holds music video previews (``GET
+/api/music-video/preview``): a small, already-muxed MP4 of a video the
+search page lists, so it plays before anything is downloaded.
 
 Failures surface as :class:`ValueError` (same convention as
 :mod:`downtify.metadata.deezer`), so the endpoints map them to ``503``.
@@ -141,8 +144,16 @@ def resolve_cookies_file(store: Optional[Any]) -> str:
     return os.getenv('DOWNTIFY_COOKIES_FILE', '').strip()
 
 
+#: What a stream download fetches: the audio only.
+AUDIO_FORMAT = 'bestaudio[ext=m4a]/bestaudio/best'
+#: What a music video preview fetches: one small file holding picture
+#: and sound already (no ffmpeg merge), H.264 MP4 first (format 18 is
+#: YouTube's 360p MP4) so every browser plays it.
+PREVIEW_VIDEO_FORMAT = '18/b[height<=480][ext=mp4]/b[height<=480]/w[ext=mp4]/w'
 #: Default cap of the on-disk stream cache (see ``stream_cache_from_env``).
 DEFAULT_STREAM_CACHE_MB = 1024
+#: Default cap of the music video preview cache.
+DEFAULT_VIDEO_PREVIEW_CACHE_MB = 512
 #: How many stream downloads may run at once (they are heavier than
 #: metadata lookups but lighter than full tagged downloads).
 DEFAULT_STREAM_CONCURRENCY = 2
@@ -160,10 +171,21 @@ _MEDIA_TYPES = {
 }
 
 
-def media_type_for(path: Any) -> str:
-    """The ``Content-Type`` a cached stream file is served with."""
+_VIDEO_MEDIA_TYPES = {
+    'mp4': 'video/mp4',
+    'webm': 'video/webm',
+    'mkv': 'video/x-matroska',
+    '3gp': 'video/3gpp',
+}
+
+
+def media_type_for(path: Any, *, video: bool = False) -> str:
+    """The ``Content-Type`` a cached stream file (*video*: a music video
+    preview) is served with."""
 
     ext = str(getattr(path, 'suffix', '') or '').lower().lstrip('.')
+    if video and ext in _VIDEO_MEDIA_TYPES:
+        return _VIDEO_MEDIA_TYPES[ext]
     return _MEDIA_TYPES.get(ext, 'application/octet-stream')
 
 
@@ -226,7 +248,11 @@ class StreamCache:
         *,
         max_bytes: int = DEFAULT_STREAM_CACHE_MB * 1024**2,
         max_concurrent: int = DEFAULT_STREAM_CONCURRENCY,
+        format_selector: str = AUDIO_FORMAT,
+        merge_output_format: str = '',
     ) -> None:
+        self._format = format_selector or AUDIO_FORMAT
+        self._merge_format = merge_output_format
         self._dir = (
             Path(cache_dir) if not isinstance(cache_dir, Path) else cache_dir
         )
@@ -243,7 +269,9 @@ class StreamCache:
         except ValueError:
             return None
         for path in sorted(self._dir.glob(f'{vid}.*')):
-            if path.name.endswith('.part') or not path.is_file():
+            # Only the finished file: never a ``.part``, nor the picture or
+            # sound of a merge still under way (``<id>.f134.mp4``).
+            if path.stem != vid or not path.is_file():
                 continue
             try:
                 stat = path.stat()
@@ -357,10 +385,16 @@ class StreamCache:
             return found
 
     def _fetch(self, video_id: str, cookies_file: str) -> None:
-        """Download *video_id*'s audio into the cache dir (blocking)."""
+        """Download *video_id*'s audio (or, for the preview cache, its
+        small video) into the cache dir (blocking)."""
 
         opts: dict[str, Any] = {
-            'format': 'bestaudio[ext=m4a]/bestaudio/best',
+            'format': self._format,
+            **(
+                {'merge_output_format': self._merge_format}
+                if self._merge_format
+                else {}
+            ),
             'outtmpl': str(self._dir / f'{video_id}.%(ext)s'),
             'quiet': True,
             'noprogress': True,
@@ -442,6 +476,13 @@ class StreamCache:
         return removed
 
 
+def _env_int(name: str, default: int) -> int:
+    try:
+        return max(0, int(os.getenv(name, '') or default))
+    except (TypeError, ValueError):
+        return default
+
+
 def stream_cache_from_env(data_dir: Any) -> StreamCache:
     """A :class:`StreamCache` under ``<data_dir>/stream_cache``.
 
@@ -449,19 +490,32 @@ def stream_cache_from_env(data_dir: Any) -> StreamCache:
     ``DOWNTIFY_STREAM_CONCURRENCY`` (default 2).
     """
 
-    def _int(name: str, default: int) -> int:
-        try:
-            return max(0, int(os.getenv(name, '') or default))
-        except (TypeError, ValueError):
-            return default
-
     base = Path(data_dir) if not isinstance(data_dir, Path) else data_dir
     return StreamCache(
         base / 'stream_cache',
-        max_bytes=_int('DOWNTIFY_STREAM_CACHE_MB', DEFAULT_STREAM_CACHE_MB)
+        max_bytes=_env_int('DOWNTIFY_STREAM_CACHE_MB', DEFAULT_STREAM_CACHE_MB)
         * 1024**2,
-        max_concurrent=_int(
+        max_concurrent=_env_int(
             'DOWNTIFY_STREAM_CONCURRENCY', DEFAULT_STREAM_CONCURRENCY
         )
         or DEFAULT_STREAM_CONCURRENCY,
+    )
+
+
+def video_preview_cache_from_env(data_dir: Any) -> StreamCache:
+    """The music video preview cache, under
+    ``<data_dir>/video_preview_cache``: capped by
+    ``DOWNTIFY_VIDEO_PREVIEW_CACHE_MB`` (default 512), one download at a
+    time."""
+
+    base = Path(data_dir) if not isinstance(data_dir, Path) else data_dir
+    return StreamCache(
+        base / 'video_preview_cache',
+        max_bytes=_env_int(
+            'DOWNTIFY_VIDEO_PREVIEW_CACHE_MB', DEFAULT_VIDEO_PREVIEW_CACHE_MB
+        )
+        * 1024**2,
+        max_concurrent=1,
+        format_selector=PREVIEW_VIDEO_FORMAT,
+        merge_output_format='mp4',
     )

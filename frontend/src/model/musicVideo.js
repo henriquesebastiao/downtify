@@ -35,9 +35,11 @@ export function musicVideoCrop(file) {
   return known.get(file)?.crop || null
 }
 
-/** Forget what was learnt (a video may have arrived since). */
-export function forgetMusicVideos() {
-  known.clear()
+/** Forget what was learnt (a video may have arrived since); only
+ * *file*'s answer when one is named. */
+export function forgetMusicVideos(file) {
+  if (file) known.delete(file)
+  else known.clear()
 }
 
 /**

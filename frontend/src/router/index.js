@@ -2,7 +2,7 @@ import { createWebHistory, createRouter } from 'vue-router'
 import config from '/src/config'
 import HomeView from '/src/views/HomeView.vue'
 
-const LIBRARY_TABS = 'tracks|albums|artists|playlists'
+const LIBRARY_TABS = 'tracks|albums|artists|playlists|videos'
 const CHARTS_TABS = 'tracks|albums|artists|playlists'
 
 const routes = [

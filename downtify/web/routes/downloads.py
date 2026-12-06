@@ -24,9 +24,35 @@
   generate_m3u}`` - the raw CSV text, read client-side, not a multipart
   upload)
 * ``GET  /api/music-video`` (``?file=`` a library song: ``{video,
-  url}`` for its saved music video, ``404`` when it has none) and ``GET
-  /api/music-video/file`` (``?file=``: that video, seekable) - see
-  ``downtify/downloads/music_video.py``
+  url, crop, video_id}`` for its saved music video, ``404`` when it has
+  none) and ``GET /api/music-video/file`` (``?file=``: that video,
+  seekable) - see ``downtify/downloads/music_video.py``
+* ``GET  /api/music-videos`` (the Library's Videos tab: every saved
+  music video whose song the caller can see, most recently added first,
+  as ``{videos: [{file, video, video_id, added_at, url, poster,
+  duration, width, height, crop, song}]}`` - ``song`` is the song's
+  library row, ``duration``/``width``/``height`` are ``null`` until the
+  poster was made) and ``GET /api/music-video/poster`` (``?file=`` a
+  library song: a JPEG taken from its video, made on first ask)
+* ``GET  /api/music-video/search`` (``?query=&limit=``: YouTube Music's
+  video results as ``[{video_id, title, song_title, artists,
+  song_artists, duration, duration_seconds, thumbnail_url, official,
+  views, url, library}]`` (``artists`` uploaded it, ``song_artists``
+  sing it - a fan's upload names them in its title);
+  ``library`` is the library song the video belongs to - ``{file,
+  title, artist, has_video, saved}``, ``saved`` when this very video is
+  the one saved for it - or ``null``)
+* ``GET  /api/music-video/preview`` (``?video_id=&duration=``: a small
+  MP4 of that video, fetched once into ``/data/video_preview_cache`` and
+  served seekable, like ``/api/stream/file``)
+* ``GET  /api/music-video/song`` (``?title=&artist=&duration=`` of a
+  video: the song row to download it with, carrying ``music_video_id``
+  when ``video_id`` is given - the video is saved next to the song once
+  the song is downloaded; ``404`` when YouTube Music has no such song)
+* ``POST /api/music-video/download`` (body ``{video_id, file}``: save
+  that video as the music video of the library song ``file``, replacing
+  the one it had - only admins replace one - and answer once it is
+  saved: ``{file, video, video_id}``)
 """
 
 from __future__ import annotations
@@ -69,11 +95,12 @@ from downtify.monitor.core import (
     SOURCE_SPOTIFY,
     parse_playlist_url,
 )
+from downtify.player import stream
+from downtify.services import access, ownership, playlist_sync, quota
 from downtify.services import activity as activity_service
 from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
 from downtify.services import library as library_service
-from downtify.services import playlist_sync, quota
 from downtify.services import state as app_state
 from downtify.services.state import state
 from downtify.sources import providers
@@ -107,6 +134,7 @@ def get_music_video(
         'video': video,
         'url': '/api/music-video/file?' + urlencode({'file': file}),
         'crop': music_video.parse_crop(crop),
+        'video_id': store.video_id(file) or '',
     }
 
 
@@ -124,6 +152,273 @@ def stream_music_video(file: str = Query(...)) -> FileResponse:
         full,
         media_type=mimetypes.guess_type(str(full))[0] or 'video/mp4',
     )
+
+
+def _saved_videos(request: Request) -> list[dict[str, Any]]:
+    store = state.music_videos
+    posters = state.video_posters
+    if store is None:
+        return []
+    ctx = app_state.library_context()
+    songs = {
+        str(entry.get('file') or '').replace('\\', '/'): entry
+        for entry in access.entries_for_request(request)
+    }
+    videos: list[dict[str, Any]] = []
+    to_warm: list[tuple[Any, Optional[dict[str, int]]]] = []
+    for row in store.all():
+        song = songs.get(row['file'])
+        full = resolve_library_video(row['video'], ctx) if song else None
+        if full is None:
+            continue
+        info = (posters.info(full) if posters is not None else None) or {}
+        crop = music_video.parse_crop(row['crop'])
+        if not info:
+            to_warm.append((full, crop))
+        query = {'file': row['file']}
+        version = row['video_id'] or row['added_at']
+        videos.append({
+            **row,
+            'crop': crop,
+            'url': '/api/music-video/file?' + urlencode(query),
+            'poster': '/api/music-video/poster?'
+            + urlencode({**query, 'v': version}),
+            'duration': info.get('duration'),
+            'width': info.get('width'),
+            'height': info.get('height'),
+            'song': song,
+        })
+    if posters is not None and to_warm:
+        posters.warm(to_warm)
+    return videos
+
+
+@router.get('/api/music-videos')
+async def list_music_videos(request: Request) -> dict[str, Any]:
+    """Every saved music video whose song *request* may see, the most
+    recently added first (the Library's Videos tab)."""
+
+    return {'videos': await asyncio.to_thread(_saved_videos, request)}
+
+
+@router.get('/api/music-video/poster')
+async def music_video_poster(
+    file: str = Query(...), v: str = Query('')
+) -> FileResponse:
+    """A picture of the library song *file*'s music video (JPEG), taken
+    from the video itself the first time. ``404`` when the song has no
+    video or ffmpeg couldn't take one. *v* only tells versions apart in
+    the browser's cache."""
+
+    store = state.music_videos
+    posters = state.video_posters
+    ctx = app_state.library_context()
+    video = store.get(file) if store is not None else None
+    full = resolve_library_video(video, ctx) if video else None
+    if full is None or posters is None:
+        raise HTTPException(status_code=404, detail='No music video')
+    crop = music_video.parse_crop(store.crop(file))
+    poster = await asyncio.to_thread(posters.poster, full, crop)
+    if poster is None:
+        raise HTTPException(status_code=404, detail='No poster')
+    headers = {'Cache-Control': 'private, max-age=604800'} if v else {}
+    return FileResponse(poster, media_type='image/jpeg', headers=headers)
+
+
+def _video_library_row(
+    matcher: Any, card: dict[str, Any]
+) -> Optional[dict[str, Any]]:
+    """The library song the video *card* belongs to, as the search
+    result's ``library``: the video's own upload first (a song downloaded
+    from it), then title + each credited artist."""
+
+    store = state.music_videos
+    tries = [{'youtube_id': card['video_id']}] + [
+        {'title': card['song_title'], 'artist': artist}
+        for artist in card['song_artists'] or ['']
+    ]
+    for wanted in tries:
+        hit = matcher.match(wanted)
+        if hit is None:
+            continue
+        row = hit[0]
+        file = str(row.get('file') or '')
+        saved_id = store.video_id(file) if store is not None else None
+        return {
+            'file': file,
+            'title': str(row.get('title') or ''),
+            'artist': str(row.get('artist') or ''),
+            'has_video': saved_id is not None,
+            'saved': bool(saved_id) and saved_id == card['video_id'],
+        }
+    return None
+
+
+def _video_search(
+    request: Request, query: str, limit: int
+) -> list[dict[str, Any]]:
+    cards = music_video.search_videos(query, limit=limit)
+    if not cards:
+        return []
+    matcher = library_service.library_matcher(
+        request, [{'youtube_id': c['video_id']} for c in cards]
+    )
+    return [
+        {**card, 'library': _video_library_row(matcher, card)}
+        for card in cards
+    ]
+
+
+@router.get('/api/music-video/search')
+async def search_music_videos(
+    request: Request,
+    query: str = Query(''),
+    limit: int = Query(12, ge=1, le=30),
+) -> list[dict[str, Any]]:
+    """YouTube Music's music videos for *query*, each with the library
+    song it belongs to (see the module docstring)."""
+
+    if not query.strip():
+        return []
+    return await asyncio.to_thread(_video_search, request, query, limit)
+
+
+@router.get('/api/music-video/preview')
+async def preview_music_video(
+    request: Request,
+    video_id: str = Query(..., min_length=1, max_length=64),
+    duration: float = Query(0, ge=0),
+) -> FileResponse:
+    """A small MP4 of the YouTube video *video_id*, to watch before
+    saving it: fetched once into the preview cache, then served from
+    disk with seeking. ``400`` for a malformed id or a video past the
+    length limit (Settings > Downloads), ``503`` when YouTube can't
+    provide it."""
+
+    vid = music_video.valid_video_id(video_id)
+    if not vid:
+        raise HTTPException(status_code=400, detail='Not a YouTube video id')
+    limit = app_state.max_track_duration_seconds()
+    if limit and duration > limit:
+        raise HTTPException(
+            status_code=400, detail=stream.too_long_detail(limit)
+        )
+    cache = state.video_preview_cache
+    if cache is None:
+        raise HTTPException(
+            status_code=503, detail='Video previews are not ready yet'
+        )
+    cookies = stream.resolve_cookies_file(state.cookies_store)
+    was_cached = await asyncio.to_thread(cache.cached_path, vid) is not None
+    try:
+        path = await cache.get(vid, cookies_file=cookies, max_seconds=limit)
+    except TrackTooLongError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not was_cached:
+        ownership.record_stream_fetch_traffic(
+            path, deps.request_user_id(request)
+        )
+    return FileResponse(
+        str(path),
+        media_type=stream.media_type_for(path, video=True),
+        filename=f'{vid}{path.suffix}',
+    )
+
+
+@router.get('/api/music-video/song')
+async def music_video_song(
+    title: str = Query(..., min_length=1, max_length=300),
+    artist: list[str] = Query(default=[]),
+    duration: float = Query(0, ge=0),
+    video_id: str = Query(''),
+) -> dict[str, Any]:
+    """The song a music video belongs to, as a row ``POST
+    /api/download/url`` takes; with *video_id*, the row carries it as
+    ``music_video_id``, so the video is saved next to the song once the
+    song is downloaded. ``404`` when YouTube Music has no such song."""
+
+    artists = [a.strip() for a in artist if a and a.strip()][:5]
+    song = await asyncio.to_thread(
+        music_video.find_song, title, artists, duration or None
+    )
+    if song is None:
+        raise HTTPException(
+            status_code=404, detail='No song matches this music video'
+        )
+    row: dict[str, Any] = {**song, 'download_by_metadata': True}
+    chosen = music_video.valid_video_id(video_id)
+    if chosen:
+        row['music_video_id'] = chosen
+    return row
+
+
+def _visible_entry(request: Request, file: str) -> Optional[dict[str, Any]]:
+    key = str(file or '').strip().replace('\\', '/')
+    for entry in access.entries_for_request(request):
+        if str(entry.get('file') or '').replace('\\', '/') == key:
+            return entry
+    return None
+
+
+@router.post('/api/music-video/download')
+async def download_music_video(request: Request) -> dict[str, Any]:
+    """Save the video ``video_id`` as the music video of the library
+    song ``file`` (JSON body) and answer once it is saved: ``{file,
+    video, video_id}``. Replacing a song's video is for admins (``403``
+    otherwise); ``404`` for a song the caller can't see, ``502`` when
+    YouTube gave no video."""
+
+    payload = await deps.json_object(request)
+    vid = music_video.valid_video_id(payload.get('video_id'))
+    if not vid:
+        raise HTTPException(status_code=400, detail='Not a YouTube video id')
+    store = state.music_videos
+    if state.downloader is None or store is None:
+        raise HTTPException(status_code=503, detail='Downloader not ready')
+    file = str(payload.get('file') or '').strip()
+    entry = (
+        await asyncio.to_thread(_visible_entry, request, file)
+        if file
+        else None
+    )
+    if entry is None:
+        raise HTTPException(status_code=404, detail='Song not found')
+    stored = str(entry.get('file') or '')
+    saved_id = await asyncio.to_thread(store.video_id, stored)
+    if (
+        saved_id is not None
+        and saved_id != vid
+        and not deps.request_is_admin(request)
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Only an admin can replace a song's music video",
+        )
+    await quota.ensure_storage_quota(request)
+    label = activity_service.song_label({
+        'name': entry.get('title') or '',
+        'artists': [entry.get('artist')] if entry.get('artist') else [],
+    })
+    await activity_service.log_activity(
+        request,
+        'download',
+        f'{label or stored[:200]} (music video)',
+        {'video_id': vid, 'file': stored[:500]},
+    )
+    try:
+        video = await download_service.save_chosen_music_video(entry, vid)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.warning('Music video {} for {} failed: {}', vid, stored, exc)
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    if video is None:
+        raise HTTPException(
+            status_code=502, detail='YouTube gave no file for this video'
+        )
+    return {'file': stored, 'video': video, 'video_id': vid}
 
 
 @router.post('/api/download/url')
