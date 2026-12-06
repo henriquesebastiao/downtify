@@ -1183,12 +1183,19 @@ def test_original_format_uses_best_available_audio_without_bitrate_encoding(
     assert pp._bitrate_bps is None
 
 
+def _skip_ffmpeg_check(monkeypatch):
+    """yt-dlp's ExtractAudio asks for ffmpeg before converting, even when
+    the test stands in for ffprobe and ffmpeg: CI has neither."""
+    monkeypatch.setattr(_ExtractAudioPP, 'check_version', lambda self: None)
+
+
 def test_original_format_remuxes_webm_opus_without_encoding(
     tmp_path, monkeypatch
 ):
     source = tmp_path / 'Song.webm'
     source.write_bytes(b'webm')
     pp = _ExtractAudioPP(yt_dlp.YoutubeDL({'quiet': True}), 'best', '')
+    _skip_ffmpeg_check(monkeypatch)
     monkeypatch.setattr(pp, 'get_audio_codec', lambda path: 'opus')
     calls = []
 
@@ -1235,6 +1242,7 @@ class _WritingYoutubeDL(yt_dlp.YoutubeDL):
 
 
 def _remux_without_ffmpeg(monkeypatch):
+    _skip_ffmpeg_check(monkeypatch)
     monkeypatch.setattr(
         _ExtractAudioPP, 'get_audio_codec', lambda self, path: 'opus'
     )
@@ -1537,6 +1545,7 @@ class _PremiumUnreadableYoutubeDL(yt_dlp.YoutubeDL):
 
 
 def _probe_reads_only_audio(monkeypatch):
+    _skip_ffmpeg_check(monkeypatch)
     monkeypatch.setattr(
         _ExtractAudioPP,
         'get_audio_codec',
