@@ -356,7 +356,8 @@ export default {
     remove: 'Rimuovi',
     removeFailed: 'Impossibile rimuoverlo',
     interruptedTitle: 'Fermati da un riavvio',
-    interruptedHint: 'Erano in corso quando Downtify si è riavviato.',
+    interruptedHint:
+      'Erano in corso o in attesa quando Downtify si è riavviato.',
     startAgain: 'Riavvia',
     startTitle: 'Avvia un lavoro',
     start: 'Avvia',

@@ -49,12 +49,15 @@ export function timeLeft(seconds, translate = t) {
   return translate('maintenance.aboutHours', { h: hours, m: minutes % 60 })
 }
 
-/** Bytes as "2.1 GB" (or "512 MB" below a gigabyte). */
+/**
+ * Bytes as "2.1 GB" (or "512 MB" below a gigabyte). Binary units (GiB),
+ * like the budget the user sets and the recommendation.
+ */
 export function formatBytes(bytes) {
   if (bytes == null) return '—'
-  const gb = bytes / 1e9
+  const gb = bytes / 1024 ** 3
   if (gb >= 1) return `${gb.toFixed(1)} GB`
-  return `${Math.round(bytes / 1e6)} MB`
+  return `${Math.round(bytes / 1024 ** 2)} MB`
 }
 
 /** A 202 `{waiting: true, ...}` from a job's start route. */

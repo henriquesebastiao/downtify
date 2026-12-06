@@ -346,7 +346,8 @@ export default {
     remove: 'Remover',
     removeFailed: 'Não foi possível remover',
     interruptedTitle: 'Paradas por uma reinicialização',
-    interruptedHint: 'Estavam em andamento quando o Downtify reiniciou.',
+    interruptedHint:
+      'Estavam em andamento ou em espera quando o Downtify reiniciou.',
     startAgain: 'Começar de novo',
     startTitle: 'Iniciar uma tarefa',
     start: 'Iniciar',

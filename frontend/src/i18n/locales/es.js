@@ -351,7 +351,8 @@ export default {
     remove: 'Quitar',
     removeFailed: 'No se pudo quitar',
     interruptedTitle: 'Detenidos por un reinicio',
-    interruptedHint: 'Estaban en marcha cuando Downtify se reinició.',
+    interruptedHint:
+      'Estaban en marcha o en espera cuando Downtify se reinició.',
     startAgain: 'Empezar de nuevo',
     startTitle: 'Empezar un trabajo',
     start: 'Empezar',

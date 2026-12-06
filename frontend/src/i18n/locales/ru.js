@@ -383,7 +383,8 @@ export default {
     remove: 'Убрать',
     removeFailed: 'Не удалось убрать',
     interruptedTitle: 'Остановлены перезапуском',
-    interruptedHint: 'Они работали, когда Downtify перезапустился.',
+    interruptedHint:
+      'Они работали или ждали своей очереди, когда Downtify перезапустился.',
     startAgain: 'Запустить снова',
     startTitle: 'Запустить задачу',
     start: 'Запустить',

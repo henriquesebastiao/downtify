@@ -355,7 +355,8 @@ export default {
     remove: 'Αφαίρεση',
     removeFailed: 'Δεν αφαιρέθηκε',
     interruptedTitle: 'Σταμάτησαν από επανεκκίνηση',
-    interruptedHint: 'Εκτελούνταν όταν έγινε επανεκκίνηση του Downtify.',
+    interruptedHint:
+      'Εκτελούνταν ή περίμεναν όταν έγινε επανεκκίνηση του Downtify.',
     startAgain: 'Νέα εκκίνηση',
     startTitle: 'Έναρξη εργασίας',
     start: 'Έναρξη',

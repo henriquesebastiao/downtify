@@ -321,7 +321,7 @@ export default {
     remove: '移除',
     removeFailed: '無法移除',
     interruptedTitle: '因重新啟動而中斷',
-    interruptedHint: '這些工作在 Downtify 重新啟動時正在執行。',
+    interruptedHint: '這些工作在 Downtify 重新啟動時正在執行或排隊等候。',
     startAgain: '重新開始',
     startTitle: '開始工作',
     start: '開始',

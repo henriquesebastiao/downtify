@@ -341,7 +341,7 @@ export default {
     remove: 'Премахни',
     removeFailed: 'Не можа да се премахне',
     interruptedTitle: 'Спрени от рестарт',
-    interruptedHint: 'Те работеха, когато Downtify се рестартира.',
+    interruptedHint: 'Те работеха или чакаха, когато Downtify се рестартира.',
     startAgain: 'Старт отново',
     startTitle: 'Стартирай задача',
     start: 'Старт',

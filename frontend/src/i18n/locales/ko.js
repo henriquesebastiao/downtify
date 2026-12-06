@@ -338,7 +338,8 @@ export default {
     remove: '제거',
     removeFailed: '제거하지 못했어요',
     interruptedTitle: '재시작으로 멈춘 작업',
-    interruptedHint: 'Downtify가 재시작될 때 실행 중이던 작업이에요.',
+    interruptedHint:
+      'Downtify가 재시작될 때 실행 중이거나 대기 중이던 작업이에요.',
     startAgain: '다시 시작',
     startTitle: '작업 시작',
     start: '시작',

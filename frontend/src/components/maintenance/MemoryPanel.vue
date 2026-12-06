@@ -38,8 +38,9 @@
           <UiInput
             v-model="gb"
             type="number"
-            :min="1"
+            :min="0.1"
             :max="1024"
+            :step="0.1"
             inputmode="decimal"
             suffix="GB"
             :aria-label="t('maintenance.budgetLabel')"

@@ -354,7 +354,8 @@ export default {
     remove: 'Entfernen',
     removeFailed: 'Konnte nicht entfernt werden',
     interruptedTitle: 'Durch Neustart gestoppt',
-    interruptedHint: 'Diese liefen, als Downtify neu gestartet wurde.',
+    interruptedHint:
+      'Diese liefen oder warteten, als Downtify neu gestartet wurde.',
     startAgain: 'Neu starten',
     startTitle: 'Aufgabe starten',
     start: 'Starten',

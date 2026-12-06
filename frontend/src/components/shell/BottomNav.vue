@@ -5,7 +5,7 @@
   >
     <div class="flex h-[4.75rem] items-stretch px-1 pt-1.5">
       <RouterLink
-        v-for="item in visibleItems"
+        v-for="item in items"
         :key="item.name"
         :to="{ name: item.name }"
         class="relative flex flex-1 flex-col items-center gap-1 pt-1.5"
@@ -30,11 +30,6 @@
           "
           :title="queuePaused ? t('queue.pausedTitle') : undefined"
           >{{ pending }}</span
-        >
-        <span
-          v-if="item.name === 'Maintenance' && maintenanceBadge"
-          class="tabular absolute top-0 left-[calc(50%+4px)] flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent"
-          >{{ maintenanceBadge }}</span
         >
       </RouterLink>
       <button
@@ -89,7 +84,7 @@
               <AppIcon name="arrow-up-right" :size="16" class="ml-auto" />
             </a>
             <RouterLink
-              v-for="link in moreLinks"
+              v-for="link in visibleMoreLinks"
               :key="link.name"
               :to="{ name: link.name }"
               class="flex h-14 items-center gap-4 rounded-control px-2 text-[15px] font-medium"
@@ -101,6 +96,11 @@
                 <AppIcon :name="link.icon" :size="18" />
               </span>
               {{ t(link.label) }}
+              <span
+                v-if="link.name === 'Maintenance' && maintenanceBadge"
+                class="tabular flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent"
+                >{{ maintenanceBadge }}</span
+              >
               <AppIcon
                 name="chevron-right"
                 :size="18"
@@ -189,7 +189,6 @@ const items = [
     match: ['Album', 'Artist', 'Playlist'],
   },
   { name: 'Queue', icon: 'download', label: 'nav.queue' },
-  { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
 ]
 const moreLinks = [
   {
@@ -213,12 +212,13 @@ const moreLinks = [
   { name: 'Podcasts', icon: 'mic', label: 'nav.podcasts' },
   { name: 'Charts', icon: 'trending', label: 'nav.charts' },
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
+  { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
   { name: 'Settings', icon: 'settings', label: 'nav.settings' },
 ]
 
 // Maintenance is the admins' page.
-const visibleItems = computed(() =>
-  items.filter((item) => !item.admin || auth.isAdmin.value)
+const visibleMoreLinks = computed(() =>
+  moreLinks.filter((link) => !link.admin || auth.isAdmin.value)
 )
 
 function isActive(item) {

@@ -355,7 +355,8 @@ export default {
     remove: 'Retirer',
     removeFailed: 'Impossible de le retirer',
     interruptedTitle: 'Arrêtés par un redémarrage',
-    interruptedHint: 'Ils tournaient quand Downtify a redémarré.',
+    interruptedHint:
+      'Ils tournaient ou attendaient quand Downtify a redémarré.',
     startAgain: 'Relancer',
     startTitle: 'Lancer un travail',
     start: 'Lancer',

@@ -314,7 +314,7 @@ export default {
     remove: '移除',
     removeFailed: '无法移除',
     interruptedTitle: '因重启而中断',
-    interruptedHint: '这些任务在 Downtify 重启时正在运行。',
+    interruptedHint: '这些任务在 Downtify 重启时正在运行或在排队等待。',
     startAgain: '重新开始',
     startTitle: '开始任务',
     start: '开始',

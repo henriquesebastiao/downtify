@@ -341,7 +341,8 @@ export default {
     remove: 'Kaldır',
     removeFailed: 'Kaldırılamadı',
     interruptedTitle: 'Yeniden başlatma yüzünden durdu',
-    interruptedHint: 'Downtify yeniden başladığında bunlar çalışıyordu.',
+    interruptedHint:
+      'Downtify yeniden başladığında bunlar çalışıyordu ya da sırada bekliyordu.',
     startAgain: 'Yeniden başlat',
     startTitle: 'İş başlat',
     start: 'Başlat',

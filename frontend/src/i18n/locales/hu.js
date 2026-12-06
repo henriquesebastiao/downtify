@@ -347,7 +347,8 @@ export default {
     remove: 'Eltávolítás',
     removeFailed: 'Nem sikerült eltávolítani',
     interruptedTitle: 'Újraindítás miatt leállt',
-    interruptedHint: 'Ezek futottak, amikor a Downtify újraindult.',
+    interruptedHint:
+      'Ezek futottak vagy várakoztak, amikor a Downtify újraindult.',
     startAgain: 'Indítás újra',
     startTitle: 'Feladat indítása',
     start: 'Indítás',

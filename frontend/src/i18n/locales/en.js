@@ -337,7 +337,7 @@ export default {
     remove: 'Remove',
     removeFailed: "Couldn't remove it",
     interruptedTitle: 'Stopped by a restart',
-    interruptedHint: 'These were running when Downtify restarted.',
+    interruptedHint: 'These were running or waiting when Downtify restarted.',
     startAgain: 'Start again',
     startTitle: 'Start a job',
     start: 'Start',

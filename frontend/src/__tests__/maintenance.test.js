@@ -73,9 +73,10 @@ describe('maintenance model', () => {
 
 describe('formatBytes', () => {
   it('shows GB above a gigabyte, MB below, a dash when unknown', () => {
-    expect(formatBytes(2.1e9)).toBe('2.1 GB')
-    expect(formatBytes(4e9)).toBe('4.0 GB')
-    expect(formatBytes(512e6)).toBe('512 MB')
+    expect(formatBytes(2.1 * 1024 ** 3)).toBe('2.1 GB')
+    // A 4 GB budget set by hand reads as 4.0, like the recommendation.
+    expect(formatBytes(4 * 1024 ** 3)).toBe('4.0 GB')
+    expect(formatBytes(512 * 1024 ** 2)).toBe('512 MB')
     expect(formatBytes(null)).toBe('—')
     expect(formatBytes(undefined)).toBe('—')
   })
