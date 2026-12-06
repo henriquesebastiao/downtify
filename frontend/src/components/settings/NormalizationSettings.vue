@@ -93,7 +93,7 @@ import UiButton from '../ui/UiButton.vue'
 import UiSwitch from '../ui/UiSwitch.vue'
 import UiSegmented from '../ui/UiSegmented.vue'
 import API from '/src/model/api'
-import { notifyWaiting } from '/src/model/maintenance'
+import { applyUnlessWaiting } from '/src/model/maintenance'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { normalizationState } from '/src/model/normalization'
 import { useEqualizer } from '/src/model/equalizer'
@@ -132,7 +132,7 @@ async function control(action) {
   try {
     const res = await API.controlLoudness(action)
     // Waiting in line: the answer is not the analysis status.
-    if (!notifyWaiting(res)) status.value = res.data
+    applyUnlessWaiting(res, (data) => (status.value = data))
   } catch (err) {
     error.value = err?.response?.data?.detail || t('toast.actionFailed')
   } finally {

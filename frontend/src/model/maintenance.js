@@ -81,6 +81,30 @@ export function notifyWaiting(res) {
   return true
 }
 
+/**
+ * Use a start route's answer as the job's state, unless it says the job
+ * is waiting in line (then: one toast, `apply` is not called).
+ * Returns true when the answer was applied.
+ */
+export function applyUnlessWaiting(res, apply) {
+  if (notifyWaiting(res)) return false
+  apply(res.data)
+  return true
+}
+
+/**
+ * Send `files` in chunks; if any chunk was kept in line, say so once
+ * for the whole click rather than once per chunk.
+ */
+export async function sendInChunks(files, size, send) {
+  let waiting = null
+  for (let i = 0; i < files.length; i += size) {
+    const res = await send(files.slice(i, i + size))
+    if (isWaiting(res)) waiting = res
+  }
+  if (waiting) notifyWaiting(waiting)
+}
+
 async function load() {
   loading.value = true
   try {
