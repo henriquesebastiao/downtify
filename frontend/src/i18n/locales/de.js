@@ -2172,6 +2172,9 @@ export default {
     perUserLibrary: 'Jeder Benutzer hat seine eigene Bibliothek',
     perUserLibraryHint:
       'Benutzer sehen nur die Songs, die sie heruntergeladen haben, und die der Playlists, die sie öffnen dürfen. Admins sehen weiterhin alles. Songs, die niemand über Downtify heruntergeladen hat (von Hand in den Ordner gelegt), sehen dann nur Admins.',
+    userFolders: 'Eigener Ordner für jeden Benutzer',
+    userFoldersHint:
+      'Neue Downloads jedes Benutzers werden in einem eigenen Ordner mit seinem Namen im Musikordner gespeichert, damit andere Apps (etwa eine Navidrome-Bibliothek pro Person) die Musik jedes Einzelnen getrennt lesen können. Ein Song, den schon jemand anderes hat, wird in den Ordner verlinkt statt erneut heruntergeladen. Songs, die schon in der Bibliothek sind, bleiben, wo sie sind.',
     searchAlbums: 'Alben in Suchergebnissen anzeigen',
     searchAlbumsHint:
       'Suche auch nach Alben und biete die Möglichkeit, das gesamte Album herunterzuladen.',
@@ -3174,6 +3177,7 @@ export default {
     lastSignIn: 'Angemeldet {when}',
     neverSignedIn: 'Noch nie angemeldet',
     defaultPassword: 'Standardpasswort',
+    folder: 'Ordner {folder}',
     tracksStat: { one: '{count} Titel', other: '{count} Titel' },
     likesStat: { one: '{count} Like', other: '{count} Likes' },
     playlistsStat: { one: '{count} Playlist', other: '{count} Playlists' },

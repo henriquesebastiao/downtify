@@ -13,6 +13,7 @@ from loguru import logger
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Database, as_database
 from downtify.core.db.dialect import insert_returning_id
+from downtify.library import user_folders
 from downtify.library.cache_keys import file_content_key
 from downtify.library.paths import (
     locate_library_file,
@@ -433,19 +434,24 @@ def _file_on_disk(
     subdir: Optional[str],
     catalog_filenames: Optional[dict[str, str]],
 ) -> Optional[str]:
-    """The library file holding *track*, checked on disk."""
+    """The library file holding *track*, checked on disk - only one in
+    the account's own folder when *track* names one (issue #695)."""
 
+    own = user_folders.song_folder(track)
     hit = resolve_existing_download(
         downloader,
         track,
         subdir=subdir,
-        track_index=track_index,
+        # The index knows one copy, maybe someone else's.
+        track_index=None if own else track_index,
     )
     if hit:
         return hit[0]
     tid = normalize_spotify_track_id(track)
     if tid and catalog_filenames:
         candidate = str(catalog_filenames.get(tid) or '').strip()
+        if own and not user_folders.in_folder(candidate, own):
+            return None
         if candidate and locate_library_file(
             candidate,
             Path(downloader.download_dir),
@@ -467,7 +473,10 @@ def _file_in_snapshot(
     :func:`_file_on_disk` (index, expected name, catalog), in memory."""
 
     tid = normalize_spotify_track_id(track)
+    own = user_folders.song_folder(track)
     canonical = snapshot.track_files.get(tid) if tid else None
+    if own and not user_folders.in_folder(canonical, own):
+        canonical = None
     if canonical and snapshot.has(canonical):
         return canonical
     found = snapshot.file_for_stem(
@@ -478,6 +487,8 @@ def _file_in_snapshot(
         return found
     if tid and catalog_filenames:
         candidate = str(catalog_filenames.get(tid) or '').strip()
+        if own and not user_folders.in_folder(candidate, own):
+            return None
         if candidate and snapshot.has(candidate):
             return candidate
     return None
@@ -492,6 +503,7 @@ def split_tracks_by_library(
     catalog_filenames: Optional[dict[str, str]] = None,
     owned_keys: Optional[Collection[str]] = None,
     snapshot: Optional[LibrarySnapshot] = None,
+    folder: Optional[str] = None,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Return ``(downloaded_count, missing_tracks)`` for *tracks*.
 
@@ -503,6 +515,9 @@ def split_tracks_by_library(
     - no file system access and no track index writes, for summaries
     that check every tracked playlist at once. It may lag the disk by a
     listing refresh; callers that act on the result check the disk.
+
+    With *folder* (the account's own, issue #695): only files in it
+    count - a copy in someone else's folder is still missing for them.
     """
 
     download_dir = Path(downloader.download_dir)
@@ -513,9 +528,10 @@ def split_tracks_by_library(
     for track in tracks:
         if not track.get('song_id') and not normalize_spotify_track_id(track):
             continue
+        checked = user_folders.with_folder(track, folder)
         if snapshot is not None:
             filename = _file_in_snapshot(
-                track,
+                checked,
                 snapshot,
                 downloader=downloader,
                 subdir=subdir,
@@ -523,7 +539,7 @@ def split_tracks_by_library(
             )
         else:
             filename = _file_on_disk(
-                track,
+                checked,
                 downloader=downloader,
                 track_index=track_index,
                 subdir=subdir,

@@ -67,6 +67,7 @@ const settings = ref({
   sync_navidrome: true,
   allow_playlist_sharing: true,
   per_user_library: false,
+  user_folders: false,
   discover_navidrome_plays: false,
   navidrome: {
     enabled: false,

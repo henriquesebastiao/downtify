@@ -2098,6 +2098,9 @@ export default {
     perUserLibrary: '사용자마다 자신만의 라이브러리',
     perUserLibraryHint:
       '사용자는 자신이 다운로드한 곡과 열 수 있는 플레이리스트의 곡만 봅니다. 관리자는 계속 모든 곡을 봅니다. 아무도 Downtify로 다운로드하지 않은 곡(폴더에 직접 넣은 곡)은 이때 관리자에게만 보입니다.',
+    userFolders: '사용자마다 별도 폴더',
+    userFoldersHint:
+      '각 사용자의 새 다운로드는 음악 폴더 안에 그 사용자의 이름으로 된 전용 폴더에 저장되어, 다른 앱(예: 사람마다 하나씩인 Navidrome 라이브러리)이 각자의 음악을 따로 읽을 수 있습니다. 다른 사람이 이미 가진 곡은 다시 다운로드하지 않고 폴더에 연결합니다. 이미 라이브러리에 있는 곡은 그대로 둡니다.',
     searchAlbums: '검색 결과에 앨범 표시',
     searchAlbumsHint:
       '검색 시 앨범도 함께 검색하며 전체 앨범 다운로드 옵션을 제공합니다.',
@@ -3072,6 +3075,7 @@ export default {
     lastSignIn: '최근 로그인: {when}',
     neverSignedIn: '로그인 기록 없음',
     defaultPassword: '기본 비밀번호',
+    folder: '폴더 {folder}',
     tracksStat: { one: '트랙 {count}개', other: '트랙 {count}개' },
     likesStat: { one: '좋아요 {count}개', other: '좋아요 {count}개' },
     playlistsStat: { one: '재생목록 {count}개', other: '재생목록 {count}개' },

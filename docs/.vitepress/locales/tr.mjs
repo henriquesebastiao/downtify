@@ -99,6 +99,7 @@ export default {
       'features/playlist-order.md': 'Sıralama ve tekrarlanan şarkılar',
       'features/users.md': 'Kullanıcılar ve oturum açma',
       'features/storage-quotas.md': 'Depolama kotaları',
+      'features/user-folders.md': 'Her kullanıcıya bir klasör',
       'features/mobile-apps.md': 'Mobil uygulamalar',
       'features/library-only.md': 'Yalnızca kitaplık modu',
       'features/server.md': 'Sunucu ayarları',

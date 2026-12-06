@@ -40,6 +40,7 @@ from downtify.services import access, quota
 from downtify.services import activity as activity_service
 from downtify.services import playback as playback_service
 from downtify.services import state as app_state
+from downtify.services import user_folders as user_folder_service
 from downtify.web import deps
 
 router = APIRouter()
@@ -221,11 +222,22 @@ async def sign_out_everywhere(
 
 
 def _with_devices(users: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """*users* with how many apps each paired and, once they have one,
+    the folder their downloads go into (``folder``, issue #695)."""
+
     counts: dict[int, int] = {}
     for device in _store().list_devices():
         uid = int(device['user_id'])
         counts[uid] = counts.get(uid, 0) + 1
-    return [{**u, 'devices': counts.get(u['id'], 0)} for u in users]
+    folders = user_folder_service.folders()
+    return [
+        {
+            **u,
+            'devices': counts.get(u['id'], 0),
+            **({'folder': folders[u['id']]} if u['id'] in folders else {}),
+        }
+        for u in users
+    ]
 
 
 @router.get('/api/users')

@@ -321,6 +321,7 @@ async def update_settings_endpoint(
                 'artist_watch_complete_albums',
                 'aurral_enabled',
                 'per_user_library',
+                'user_folders',
                 'discover_navidrome_plays',
             }:
                 state.settings[key] = raw_value is True

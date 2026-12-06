@@ -409,13 +409,23 @@ def duplicates(
     providers: dict[str, str],
     *,
     limit: Optional[int] = EXAMPLES,
+    user_folders: Collection[str] = (),
 ) -> dict[str, Any]:
     """Library files holding the same song more than once.
 
     ``bytes`` is what keeping only the biggest file of each group would
     free. ``examples`` lists the *limit* groups that would free most
     (every group with ``None``).
+
+    Copies in different accounts' own folders (*user_folders*, issue
+    #695) are each their account's song, not duplicates of each other.
     """
+
+    folders = {str(folder).casefold() for folder in user_folders}
+
+    def scope(name: str) -> str:
+        top = name.split('/', 1)[0].casefold() if '/' in name else ''
+        return top if top in folders else ''
 
     by_file = {norm_path(e.get('file')): e for e in entries}
     by_file.pop('', None)
@@ -425,12 +435,12 @@ def duplicates(
     for name, entry in by_file.items():
         key = entry_content_key(entry)
         if key:
-            by_key[key].append(name)
+            by_key[f'{scope(name)}\0{key}'].append(name)
         song = song_key(
             str(entry.get('artist') or ''), str(entry.get('title') or '')
         )
         if song != '|':
-            by_song[song].append(entry)
+            by_song[f'{scope(name)}\0{song}'].append(entry)
     for names in by_key.values():
         if len(names) > 1:
             groups.join(names)
@@ -561,6 +571,7 @@ def usage_report(
     watch_events: Iterable[dict[str, Any]] = (),
     watched_playlists: Iterable[dict[str, Any]] = (),
     queued: int = 0,
+    user_folders: Collection[str] = (),
 ) -> dict[str, Any]:
     """Everything the library usage page shows but the folder scan.
 
@@ -621,7 +632,9 @@ def usage_report(
         'downloads': download_totals(
             downloads, now=now, days=days, first_at=downloads_since
         ),
-        'duplicates': duplicates(library, providers),
+        'duplicates': duplicates(
+            library, providers, user_folders=user_folders
+        ),
         'working': {
             'files': len(working),
             'bytes': sum(working.values()),

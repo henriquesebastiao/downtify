@@ -2000,6 +2000,9 @@ export default {
     perUserLibrary: '每位使用者擁有自己的音樂庫',
     perUserLibraryHint:
       '使用者只會看到自己下載的歌曲，以及他們可以開啟的播放清單中的歌曲。管理員仍可看到全部內容。沒有人透過 Downtify 下載的歌曲（手動放入資料夾的）這時只會對管理員顯示。',
+    userFolders: '為每位使用者使用獨立資料夾',
+    userFoldersHint:
+      '每位使用者的新下載都會存放在音樂資料夾內以其名稱命名的專屬資料夾中，讓其他 App（例如每人一個 Navidrome 音樂庫）能分別讀取每個人的音樂。別人已經有的歌曲會連結到該資料夾，而不是重新下載。音樂庫中已有的歌曲會留在原處。',
     searchAlbums: '在搜尋結果中顯示專輯',
     searchAlbumsHint: '搜尋時也會查詢專輯，並可下載整張專輯。',
     shortcutsGroup: '鍵盤',
@@ -2939,6 +2942,7 @@ export default {
     lastSignIn: '上次登入：{when}',
     neverSignedIn: '從未登入',
     defaultPassword: '預設密碼',
+    folder: '資料夾 {folder}',
     tracksStat: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
     likesStat: { one: '{count} 個喜歡', other: '{count} 個喜歡' },
     playlistsStat: { one: '{count} 份播放清單', other: '{count} 份播放清單' },

@@ -85,6 +85,7 @@ from downtify.library.track_index import TrackIndex
 from downtify.library.track_owners import TrackOwners
 from downtify.library.trash import trash_from_env
 from downtify.library.usage import UsageSnapshots
+from downtify.library.user_folders import UserFolders
 from downtify.library.visibility import LibraryVisibility
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
@@ -354,6 +355,8 @@ def _open_library_stores(
     app_state.state.music_videos = MusicVideos(library_db)
     # Per-user storage quotas (downtify/auth/storage_quota.py).
     app_state.state.storage_quotas = StorageQuotas(library_db)
+    # Each account's own folder (downtify/library/user_folders.py).
+    app_state.state.user_folders = UserFolders(library_db)
     app_state.state.library_visibility = LibraryVisibility(library_db)
     app_state.state.traffic = TrafficCounters(library_db)
     # Albums an admin marked (or unmarked) as Various Artists by hand.

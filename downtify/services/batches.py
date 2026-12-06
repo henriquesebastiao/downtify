@@ -62,6 +62,7 @@ from downtify.playlists.hidden import (
 from downtify.services import downloads as download_service
 from downtify.services import playlist_sync
 from downtify.services import state as app_state
+from downtify.services import user_folders as user_folder_service
 from downtify.services.state import state
 from downtify.tagging.album_artist import as_playlist_album
 from downtify.web import deps
@@ -994,6 +995,7 @@ def _playlist_completeness_report(
         subdir=subdir,
         catalog_filenames=catalog_filenames,
         owned_keys=owned,
+        folder=user_folder_service.folder_for(user_id or 0),
     )
     expected_count = len(tracks) or int(expected_hint or 0)
     if batch is not None and not expected_count:
@@ -1210,6 +1212,7 @@ def missing_tracks_for_playlist(
         subdir=subdir,
         catalog_filenames=catalog_filenames,
         owned_keys=owned,
+        folder=user_folder_service.folder_for(user_id or 0),
     )
     playlist_url = f'https://open.spotify.com/playlist/{sid}'
     return playlist_name, playlist_url, missing
