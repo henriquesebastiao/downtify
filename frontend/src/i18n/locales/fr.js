@@ -2166,6 +2166,9 @@ export default {
     perUserLibrary: 'Chaque utilisateur a sa propre bibliothèque',
     perUserLibraryHint:
       'Les utilisateurs ne voient que les titres qu’ils ont téléchargés, plus ceux des playlists qu’ils peuvent ouvrir. Les administrateurs voient toujours tout. Les titres que personne n’a téléchargés avec Downtify (ajoutés à la main dans le dossier) ne sont alors visibles que par les administrateurs.',
+    userFolders: 'Un dossier pour chaque utilisateur',
+    userFoldersHint:
+      'Les nouveaux téléchargements de chaque utilisateur sont enregistrés dans un dossier à son nom à l’intérieur du dossier de musique, pour que d’autres applications (une bibliothèque Navidrome par personne, par exemple) lisent la musique de chacun séparément. Un morceau qu’une autre personne a déjà est lié dans le dossier au lieu d’être téléchargé à nouveau. Les morceaux déjà dans la bibliothèque restent où ils sont.',
     searchAlbums: 'Afficher les albums dans les résultats',
     searchAlbumsHint:
       'Chercher aussi les albums, avec la possibilité de télécharger l’album entier.',
@@ -3156,6 +3159,7 @@ export default {
     lastSignIn: 'connecté {when}',
     neverSignedIn: 'jamais connecté',
     defaultPassword: 'mot de passe par défaut',
+    folder: 'dossier {folder}',
     tracksStat: { one: '{count} morceau', other: '{count} morceaux' },
     likesStat: { one: '{count} coup de cœur', other: '{count} coups de cœur' },
     playlistsStat: { one: '{count} playlist', other: '{count} playlists' },

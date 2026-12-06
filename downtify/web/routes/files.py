@@ -283,7 +283,7 @@ async def delete_download(file: str, request: Request) -> dict:
             ctx.extra_dirs,
         )
         if result.get('deleted') and key:
-            await asyncio.to_thread(ownership.drop_file_owners, key)
+            await asyncio.to_thread(ownership.forget_deleted_file, file, key)
     await activity_service.log_activity(request, 'delete', file)
     return await ownership.after_library_delete(
         {file: result}, result, user_id
@@ -347,7 +347,9 @@ async def delete_downloads_batch(
                     ctx.extra_dirs,
                 )
                 if results[name].get('deleted') and key:
-                    await asyncio.to_thread(ownership.drop_file_owners, key)
+                    await asyncio.to_thread(
+                        ownership.forget_deleted_file, name, key
+                    )
         deleted = sum(1 for r in results.values() if r.get('deleted'))
         released = sum(1 for r in results.values() if r.get('released'))
         result = {

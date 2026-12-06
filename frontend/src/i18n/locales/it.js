@@ -2151,6 +2151,9 @@ export default {
     perUserLibrary: 'Ogni utente ha la propria libreria',
     perUserLibraryHint:
       'Gli utenti vedono solo i brani che hanno scaricato, più quelli delle playlist che possono aprire. Gli amministratori continuano a vedere tutto. I brani che nessuno ha scaricato tramite Downtify (aggiunti a mano alla cartella) vengono quindi mostrati solo agli amministratori.',
+    userFolders: 'Una cartella per ogni utente',
+    userFoldersHint:
+      'I nuovi download di ogni utente vengono salvati in una cartella tutta sua, con il suo nome, dentro la cartella della musica, così altre app (una libreria Navidrome per persona, per esempio) leggono la musica di ciascuno separatamente. Un brano che qualcun altro ha già viene collegato nella cartella invece di essere scaricato di nuovo. I brani già nella libreria restano dove sono.',
     searchAlbums: 'Mostra gli album nei risultati di ricerca',
     searchAlbumsHint:
       'Cerca anche gli album durante la ricerca, con l’opzione di scaricarli per intero.',
@@ -3132,6 +3135,7 @@ export default {
     lastSignIn: 'ultimo accesso {when}',
     neverSignedIn: 'nessun accesso',
     defaultPassword: 'password predefinita',
+    folder: 'cartella {folder}',
     tracksStat: { one: '{count} brano', other: '{count} brani' },
     likesStat: { one: '{count} Mi piace', other: '{count} Mi piace' },
     playlistsStat: { one: '{count} playlist', other: '{count} playlist' },

@@ -2126,6 +2126,9 @@ export default {
     perUserLibrary: 'Minden felhasználónak saját könyvtára van',
     perUserLibraryHint:
       'A felhasználók csak az általuk letöltött dalokat látják, valamint azokét a lejátszási listákét, amelyeket megnyithatnak. Az adminisztrátorok továbbra is mindent látnak. Azokat a dalokat, amelyeket senki sem a Downtifyjal töltött le (kézzel kerültek a mappába), ekkor csak az adminisztrátorok látják.',
+    userFolders: 'Külön mappa minden felhasználónak',
+    userFoldersHint:
+      'Minden felhasználó új letöltései a zenemappán belül egy saját, a nevét viselő mappába kerülnek, így más alkalmazások (például személyenként egy Navidrome-könyvtár) külön olvashatják mindenki zenéjét. Egy dalt, amely már megvan valaki másnak, a mappába linkel ahelyett, hogy újra letöltené. A könyvtárban már meglévő dalok a helyükön maradnak.',
     searchAlbums: 'Albumok a találatok között',
     searchAlbumsHint:
       'Albumokat is keres, és felkínálja a teljes album letöltését.',
@@ -3113,6 +3116,7 @@ export default {
     lastSignIn: 'bejelentkezett: {when}',
     neverSignedIn: 'még nem jelentkezett be',
     defaultPassword: 'alapértelmezett jelszó',
+    folder: 'mappa: {folder}',
     tracksStat: { one: '{count} szám', other: '{count} szám' },
     likesStat: { one: '{count} kedvenc', other: '{count} kedvenc' },
     playlistsStat: {

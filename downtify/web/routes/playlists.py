@@ -1321,7 +1321,7 @@ async def _delete_owned_playlist(
         )
         for gone in batch.get('deleted') or []:
             if keys.get(gone):
-                ownership.drop_file_owners(keys[gone])
+                ownership.forget_deleted_file(gone, keys[gone])
         if state.playlist_catalog is not None:
             state.playlist_catalog.delete_playlist(name)
         organize = bool(

@@ -67,6 +67,7 @@ from downtify.services import activity as activity_service
 from downtify.services import artists as artist_service
 from downtify.services import ownership, playlist_sync, quota
 from downtify.services import state as app_state
+from downtify.services import user_folders as user_folder_service
 from downtify.services.state import state
 from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
@@ -506,16 +507,28 @@ def job_users(job: dict[str, Any]) -> set[int]:
     return set()
 
 
-def _note_download_owner(stored_path: str, user_id: int) -> None:
-    """Record *user_id* as an owner of an on-disk download (best effort).
+def _note_download_owner(
+    stored_path: str,
+    user_id: int,
+    song: Optional[dict[str, Any]] = None,
+    subdir: Optional[str] = None,
+) -> str:
+    """Record *user_id* as an owner of an on-disk download (best effort)
+    and return the file as theirs.
 
     Called for fresh downloads and for dedup hits alike, so two users
-    asking for the same track share the one file with one row each.
-    Never fails the download it runs next to.
+    asking for the same track share the one file with one row each -
+    or, with a folder of their own for each account, each gets the file
+    linked into their folder (:mod:`downtify.services.user_folders`) and
+    owns that copy. Never fails the download it runs next to.
     """
 
+    if user_id:
+        stored_path = user_folder_service.place_for(
+            stored_path, user_id, song, subdir
+        )
     if not user_id or state.track_owners is None or state.downloader is None:
-        return
+        return stored_path
     try:
         full = locate_library_file(
             stored_path,
@@ -537,14 +550,23 @@ def _note_download_owner(stored_path: str, user_id: int) -> None:
         logger.opt(exception=True).debug(
             'Could not record owner for {}', stored_path
         )
+    return stored_path
 
 
-def _note_download_owners(stored_path: str, user_ids: Collection[int]) -> None:
-    """Claim one finished file for every account waiting on its job."""
+def _note_download_owners(
+    stored_path: str,
+    user_ids: Collection[int],
+    song: Optional[dict[str, Any]] = None,
+    subdir: Optional[str] = None,
+) -> dict[int, str]:
+    """Claim one finished file for every account waiting on its job:
+    ``{user id: the file as theirs}``."""
 
-    for waiter in sorted(set(user_ids)):
-        if waiter:
-            _note_download_owner(stored_path, waiter)
+    return {
+        waiter: _note_download_owner(stored_path, waiter, song, subdir)
+        for waiter in sorted(set(user_ids))
+        if waiter
+    }
 
 
 def pending_download(
@@ -731,6 +753,9 @@ async def run_download(
         raise HTTPException(status_code=409, detail=library_only.DETAIL)
     if state.downloader is None:
         raise RuntimeError('Downloader not ready')
+    # With a folder of their own for each account, the song is saved in
+    # the requester's (issue #695).
+    song = await asyncio.to_thread(user_folder_service.for_user, song, user_id)
 
     loop = state.loop or asyncio.get_running_loop()
     job = state.download_jobs.get(song_id)
@@ -771,13 +796,16 @@ async def run_download(
         async with lock:
             if job.get('status') == 'done' and job.get('filename'):
                 sharers = job_users(job)
+                placed: dict[int, str] = {}
                 if sharers:
-                    await asyncio.to_thread(
+                    placed = await asyncio.to_thread(
                         _note_download_owners,
                         job['filename'],
                         sharers,
+                        song,
+                        subdir,
                     )
-                return job['filename']
+                return placed.get(user_id) or job['filename']
             return await _run_download_locked(
                 song,
                 song_id,
@@ -804,10 +832,14 @@ async def run_download(
 
 
 async def _finish_with_existing(
-    song: dict[str, Any], job: dict[str, Any], subdir: Optional[str]
+    song: dict[str, Any],
+    job: dict[str, Any],
+    subdir: Optional[str],
+    user_id: int = 0,
 ) -> Optional[str]:
     """With *Overwrite existing files* off, end *job* with the song's
-    copy already in the library - its stored path, or ``None``."""
+    copy already in the library - its stored path (as *user_id* has it,
+    linked into their own folder when they have one), or ``None``."""
 
     if getattr(state.downloader, 'overwrite_existing_files', True):
         return None
@@ -838,10 +870,15 @@ async def _finish_with_existing(
         message=skip_message,
     )
     sharers = job_users(job)
+    placed: dict[int, str] = {}
     if sharers:
         # The file is shared, the ownership isn't: everyone waiting on
         # this job asked for it too.
-        await asyncio.to_thread(_note_download_owners, existing, sharers)
+        placed = await asyncio.to_thread(
+            _note_download_owners, existing, sharers, song, subdir
+        )
+    existing = placed.get(user_id) or existing
+    job['filename'] = existing
     await state.connections.broadcast_job(
         job_users(job),
         {
@@ -885,7 +922,9 @@ async def _run_download_locked(
             if not await queue_turn(song_id, job, song):
                 return None
             async with queue_pause.running():
-                existing = await _finish_with_existing(song, job, subdir)
+                existing = await _finish_with_existing(
+                    song, job, subdir, user_id
+                )
                 if existing:
                     return existing
                 # Checked as it starts, not only when it was asked for:
@@ -960,7 +999,11 @@ async def _run_download_locked(
                         # _record_finished_download; everyone else waiting
                         # on the shared job claims the same file too.
                         await asyncio.to_thread(
-                            _note_download_owners, filename, others
+                            _note_download_owners,
+                            filename,
+                            others,
+                            song,
+                            subdir,
                         )
                 invalidate_library_paths_cache()
                 await state.connections.broadcast_job(

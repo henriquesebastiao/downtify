@@ -44,6 +44,7 @@ from downtify.library.track_index import TrackIndex
 from downtify.library.track_owners import TrackOwners
 from downtify.library.trash import LibraryTrash, TrashRoot
 from downtify.library.usage import UsageSnapshots
+from downtify.library.user_folders import UserFolders
 from downtify.library.visibility import LibraryVisibility
 from downtify.monitor.core import PlaylistMonitorDB
 from downtify.player.play_history import PlayHistory
@@ -97,6 +98,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     LikedTracks,
     TrackOwners,
     StorageQuotas,
+    UserFolders,
     MusicVideos,
     LibraryVisibility,
     CompilationMarks,

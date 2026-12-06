@@ -45,6 +45,7 @@ from yt_dlp.utils import PostProcessingError
 
 from downtify.tagging import cover_sources
 from downtify.library import name_index as library_name_index
+from downtify.library import user_folders
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.metadata import deezer as deezer_mod
 from downtify.metadata import isrc as isrc_mod
@@ -67,7 +68,7 @@ from downtify.tagging.image_size import (image_short_side)
 from downtify.metadata.itunes import (fetch_genre as _fetch_itunes_genre)
 from downtify.library.catalog import (UPGRADE_STAGING_MARKER)
 from downtify.library.name_index import (AUDIO_EXTENSIONS)
-from downtify.library.paths import (library_stored_path, slskd_dir_from_downloader)
+from downtify.library.paths import (library_stored_path, locate_library_file, slskd_dir_from_downloader)
 from downtify.playlists.m3u import (sanitize_playlist_name)
 from downtify.sources.providers import (cover_resolution, enrich_from_match, excluded_source, excluding_sources, find_match, find_match_for_video, find_match_soundcloud, find_match_youtube_only, parse_soundcloud_url, soundcloud_track_url)
 from downtify.monitor.release_files import (matches_release)
@@ -1514,10 +1515,13 @@ class Downloader:
 
         output_parts = self._format_output_parts(song)
         leading = self._subdir_parts(self._effective_subdir(song, subdir))
+        # The account's own folder (issue #695) comes first, as it is.
+        own = user_folders.song_folder(song)
+        base = [own] if own else []
         if self.organize_by_artist or self.organize_by_album:
-            kept, named = [], leading + output_parts[:-1]
+            kept, named = base, leading + output_parts[:-1]
         else:
-            kept, named = leading, output_parts[:-1]
+            kept, named = base + leading, output_parts[:-1]
         if match_case:
             named = self._case_matched(
                 self.download_dir.joinpath(*kept), named
@@ -1602,22 +1606,71 @@ class Downloader:
                     )
             return exact
         wanted = [p.casefold() for p in self._format_output_parts(song)]
-        if song.get('_monitor_release'):
-            return self._scan_library(wanted[-1], wanted[:-1], song)
-        return self._scan_library(wanted[-1], wanted[:-1])
+        release = song if song.get('_monitor_release') else None
+        own = user_folders.song_folder(song)
+        found = self._scan_library(wanted[-1], wanted[:-1], release, own)
+        if found is not None or not own:
+            return found
+        # Not in the account's own folder: a copy someone else has is
+        # linked in rather than downloaded again.
+        elsewhere = self._scan_library(wanted[-1], wanted[:-1], release)
+        if elsewhere is None:
+            return None
+        return self.place_in_user_folder(song, elsewhere, subdir)
+
+    def user_folder_path(
+        self, song: dict[str, Any], subdir: Optional[str], suffix: str
+    ) -> str:
+        """The library path a download of *song* gets, with *suffix*
+        (``.mp3``) - inside its account's folder when it has one."""
+
+        _target_dir, prefix, basename = self._expected_location(song, subdir)
+        return f'{prefix}{basename}{suffix}'
+
+    def place_in_user_folder(
+        self,
+        song: dict[str, Any],
+        stored: str,
+        subdir: Optional[str] = None,
+    ) -> Optional[str]:
+        """*stored* (a library file holding *song*) put where *song*
+        downloads to in its account's folder (a hard link, else a copy)
+        and that path; *stored* itself without a folder, or when it is in
+        it already. ``None`` when it couldn't be put there."""
+
+        own = user_folders.song_folder(song)
+        if not own or user_folders.in_folder(stored, own):
+            return stored
+        source = locate_library_file(
+            stored, self.download_dir, slskd_dir_from_downloader(self)
+        )
+        if source is None:
+            return None
+        with self._folder_case_lock:
+            target = self.user_folder_path(song, subdir, source.suffix)
+            placed = user_folders.place_file(
+                source, self.download_dir, target
+            )
+        if placed:
+            library_name_index.note_saved(self.download_dir, placed)
+        return placed
 
     def _scan_library(
         self,
         stem: str,
         parents: list[str],
         release: Optional[dict[str, Any]] = None,
+        within: str = '',
     ) -> Optional[str]:
         """The first audio file in folder order named *stem* (casefolded)
-        under folders ending in *parents*. Reads the in-memory listing
+        under folders ending in *parents* - only inside the folder
+        *within*, when given. Reads the in-memory listing
         (:mod:`library_name_index`), not the whole folder each time."""
 
         root_dir = self.download_dir
         for rel_name in library_name_index.candidates(root_dir, stem):
+            if within and not user_folders.in_folder(rel_name, within):
+                continue
             rel = Path(rel_name)
             path = root_dir / rel
             if not path.is_file():
@@ -2338,8 +2391,11 @@ class Downloader:
         cleanup_source: Optional[Path] = None
         lookups = _MetadataLookups(self, song)
         try:
-            if provider == 'slskd' and self.slskd_settings.get(
-                'leave_in_place', True
+            if (
+                provider == 'slskd'
+                and self.slskd_settings.get('leave_in_place', True)
+                # A song for an account's own folder is copied into it.
+                and not user_folders.song_folder(song)
             ):
                 final_path = source_path
                 target_dir = source_path.parent

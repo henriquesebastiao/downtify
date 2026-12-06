@@ -44,6 +44,7 @@ from downtify.integrations.navidrome import (
     sync_playlist_to_navidrome,
 )
 from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.library import user_folders
 from downtify.library.cache_keys import file_content_key
 from downtify.library.external import extra_dirs_from_settings
 from downtify.library.library_only import enabled, policy
@@ -164,6 +165,28 @@ class LibraryStores:
     external_playlist_imports: Optional[Any] = None
     manual_playlist_owners: Optional[Any] = None
     named_by_user: Optional[Callable[[str], bool]] = None
+    # The folder a watch owner's downloads go into (issue #695); ``None``
+    # (or answering ``None``): the music folder itself.
+    user_folder: Optional[Callable[[int], Optional[str]]] = None
+
+
+def _for_owner(
+    song: dict[str, Any], library: Optional[LibraryStores], owner_id: int
+) -> dict[str, Any]:
+    """*song*, to be saved in the watch owner's own folder when they
+    have one (see :mod:`downtify.library.user_folders`)."""
+
+    hook = library.user_folder if library is not None else None
+    if hook is None or not owner_id:
+        return song
+    try:
+        folder = hook(owner_id)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not pick the folder of user {}', owner_id
+        )
+        return song
+    return user_folders.with_folder(song, folder)
 
 
 def _now_iso() -> str:
@@ -1351,7 +1374,9 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         filename = None
         try:
             filename = await _fetch_watch_track(
-                song,
+                await asyncio.to_thread(
+                    _for_owner, song, library, playlist.user_id
+                ),
                 playlist,
                 db,
                 downloader,
@@ -3154,7 +3179,10 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                     lambda s=song, a=album, progress_state=observed: (
                         _download_release_track(
                             downloader,
-                            {**s, '_monitor_release': a['album_id']},
+                            {
+                                **_for_owner(s, library, playlist.user_id),
+                                '_monitor_release': a['album_id'],
+                            },
                             a,
                             _progress_cb(
                                 s,

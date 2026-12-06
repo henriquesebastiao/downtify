@@ -1264,6 +1264,15 @@
                 />
               </SettingRow>
               <SettingRow
+                :label="t('settings.userFolders')"
+                :description="t('settings.userFoldersHint')"
+              >
+                <UiSwitch
+                  v-model="s.user_folders"
+                  :aria-label="t('settings.userFolders')"
+                />
+              </SettingRow>
+              <SettingRow
                 :label="t('settings.reconcile')"
                 :description="t('settings.reconcileHint')"
                 stacked

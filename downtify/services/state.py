@@ -72,6 +72,7 @@ from downtify.library.track_owners import TrackOwners
 from downtify.library.usage import (
     UsageSnapshots,
 )
+from downtify.library.user_folders import UserFolders
 from downtify.library.visibility import LibraryVisibility
 from downtify.monitor.core import (
     PlaylistMonitorDB,
@@ -306,6 +307,9 @@ class AppState:
     track_owners: Optional[TrackOwners] = None
     music_videos: Optional[music_video.MusicVideos] = None
     storage_quotas: Optional[StorageQuotas] = None
+    # Each account's own folder in the music folder
+    # (downtify/library/user_folders.py, issue #695).
+    user_folders: Optional[UserFolders] = None
     library_visibility: Optional[LibraryVisibility] = None
     manual_playlist_owners: Optional[ManualPlaylistOwners] = None
     playlist_shares: Optional[PlaylistShares] = None

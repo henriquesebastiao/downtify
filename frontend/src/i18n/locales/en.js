@@ -2084,6 +2084,9 @@ export default {
     perUserLibrary: 'Each user has their own library',
     perUserLibraryHint:
       'Users see only the songs they downloaded, plus those of the playlists they can open. Admins still see everything. Songs nobody downloaded through Downtify (added to the folder by hand) are then only shown to admins.',
+    userFolders: 'Separate folder for each user',
+    userFoldersHint:
+      'Each user’s new downloads are saved in a folder of their own inside the music folder, named after them, so other apps (a Navidrome library per person, say) can read each one apart. A song someone else already has is linked into the folder instead of downloaded again. Songs already in the library stay where they are.',
     searchAlbums: 'Show albums in search results',
     searchAlbumsHint:
       'Also look up albums when searching, with an option to download the whole thing.',
@@ -3042,6 +3045,7 @@ export default {
     lastSignIn: 'signed in {when}',
     neverSignedIn: 'never signed in',
     defaultPassword: 'default password',
+    folder: 'folder {folder}',
     tracksStat: { one: '{count} track', other: '{count} tracks' },
     likesStat: { one: '{count} like', other: '{count} likes' },
     playlistsStat: { one: '{count} playlist', other: '{count} playlists' },

@@ -215,6 +215,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # downloaded and those of the playlists they may open. Admins still
     # see everything. See ``allowed_entry_keys``.
     'per_user_library': False,
+    # Each account downloads into a folder of its own inside the music
+    # folder (issue #695, ``downtify/library/user_folders.py``). Off:
+    # everything goes straight into the music folder, as before.
+    'user_folders': False,
     # The Navidrome account's plays and stars count in admins' Discover
     # (issue #423, ``downtify/integrations/navidrome_listens.py``).
     'discover_navidrome_plays': False,
