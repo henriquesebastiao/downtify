@@ -77,6 +77,7 @@ Todo lo que hace Downtify, agrupado por áreas como en la barra lateral. Cada fu
 | [Estadísticas](stats.md) | Tus artistas, álbumes, canciones y géneros más escuchados, tu tiempo de escucha y lo que descargaste, por semana, mes o año |
 | [Podcasts](podcasts.md) | Suscríbete a un programa por feed RSS, enlace de Spotify o nombre; los episodios nuevos se descargan y etiquetan solos |
 | [Apps móviles](mobile-apps.md) | Inicia sesión desde las apps de Android e iOS, o vincúlalas por código QR, y emite la biblioteca hacia ellas (original o transcodificada) |
+| [Apps Subsonic](subsonic.md) | Escucha la biblioteca en Symfonium, Feishin, DSub y otras apps Subsonic, que también encuentran y reproducen canciones de YouTube Music que aún no tienes |
 | [Instalar como app](pwa.md) | Añade Downtify a la pantalla de inicio del móvil, donde se abre a pantalla completa como una app nativa |
 
 ## Fuentes e integraciones

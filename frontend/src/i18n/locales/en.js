@@ -2745,6 +2745,32 @@ export default {
     copy: 'Copy',
     copied: 'Copied',
   },
+  subsonic: {
+    title: 'Subsonic apps',
+    hint: 'Play your library in Subsonic and OpenSubsonic apps, such as Symfonium, Feishin, DSub or Substreamer.',
+    enable: 'Subsonic API',
+    enableHint:
+      'Lets Subsonic apps sign in with an app password made below. Off: every Subsonic app stops working.',
+    online: 'Search YouTube Music too',
+    onlineHint:
+      "A search in a Subsonic app also lists songs that aren't downloaded yet. They play right away, and starring one downloads it.",
+    off: 'An admin turned the Subsonic API off on this server.',
+    connect: 'Connect an app',
+    connectHint:
+      'In the app, add a Subsonic (or OpenSubsonic) server with this address, your username and an app password.',
+    server: 'Server address',
+    username: 'Username',
+    appName: 'App name',
+    appNamePlaceholder: 'Symfonium on my phone',
+    make: 'Make an app password',
+    password: 'App password',
+    passwordOnce:
+      "Copy it now: it isn't shown again. Your Downtify password doesn't work in Subsonic apps.",
+    copy: 'Copy',
+    copied: 'Copied',
+    listed:
+      'Each app password is listed under Paired apps, where you can unpair it.',
+  },
   apps: {
     serverGroup: 'This server',
     serverGroupHint: 'How the Downtify apps see this server.',

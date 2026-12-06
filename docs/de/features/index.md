@@ -77,6 +77,7 @@ Alles, was Downtify kann, nach Bereichen gruppiert wie in der Seitenleiste. Jede
 | [Statistik](stats.md) | Deine meistgehörten Künstler, Alben, Titel und Genres, deine Hörzeit und was du heruntergeladen hast – pro Woche, Monat oder Jahr |
 | [Podcasts](podcasts.md) | Eine Sendung per RSS-Feed, Spotify-Link oder Namen abonnieren; neue Folgen werden von selbst geladen und getaggt |
 | [Mobile Apps](mobile-apps.md) | In den Android- und iOS-Apps anmelden oder sie per QR-Code koppeln und die Bibliothek an sie streamen (original oder transkodiert) |
+| [Subsonic-Apps](subsonic.md) | Die Bibliothek in Symfonium, Feishin, DSub und anderen Subsonic-Apps hören, die auch Songs von YouTube Music finden und abspielen, die du noch nicht hast |
 | [Als App installieren](pwa.md) | Downtify auf den Startbildschirm des Handys legen, wo es wie eine native App im Vollbild startet |
 
 ## Quellen & Integrationen

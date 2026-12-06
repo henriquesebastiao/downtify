@@ -2863,6 +2863,32 @@ export default {
     copy: 'Kopieren',
     copied: 'Kopiert',
   },
+  subsonic: {
+    title: 'Subsonic-Apps',
+    hint: 'Hör deine Bibliothek in Subsonic- und OpenSubsonic-Apps wie Symfonium, Feishin, DSub oder Substreamer.',
+    enable: 'Subsonic-API',
+    enableHint:
+      'Subsonic-Apps melden sich mit einem unten erstellten App-Passwort an. Aus: Keine Subsonic-App funktioniert mehr.',
+    online: 'Auch YouTube Music durchsuchen',
+    onlineHint:
+      'Eine Suche in einer Subsonic-App zeigt auch Songs, die noch nicht heruntergeladen sind. Sie spielen sofort, und ein Stern lädt den Song herunter.',
+    off: 'Ein Admin hat die Subsonic-API auf diesem Server ausgeschaltet.',
+    connect: 'App verbinden',
+    connectHint:
+      'Füge in der App einen Subsonic- (oder OpenSubsonic-)Server mit dieser Adresse, deinem Benutzernamen und einem App-Passwort hinzu.',
+    server: 'Serveradresse',
+    username: 'Benutzername',
+    appName: 'App-Name',
+    appNamePlaceholder: 'Symfonium auf meinem Handy',
+    make: 'App-Passwort erstellen',
+    password: 'App-Passwort',
+    passwordOnce:
+      'Jetzt kopieren: Es wird nicht noch einmal angezeigt. Dein Downtify-Passwort funktioniert in Subsonic-Apps nicht.',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    listed:
+      'Jedes App-Passwort steht unter Verbundene Apps, wo du es trennen kannst.',
+  },
   apps: {
     serverGroup: 'Dieser Server',
     serverGroupHint: 'So sehen die Downtify-Apps diesen Server.',

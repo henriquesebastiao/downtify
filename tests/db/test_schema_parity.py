@@ -58,6 +58,7 @@ from downtify.playlists.saved_links import SavedLinks
 from downtify.playlists.shares import PlaylistShares
 from downtify.playlists.spotify_cache import PlaylistSpotifyCache
 from downtify.sources.slskd_misses import SlskdMisses
+from downtify.subsonic.store import SubsonicStore
 from downtify.tagging.compilation import CompilationMarks
 from downtify.tagging.loudness import LoudnessAnalyzer
 from downtify.tagging.lyrics_cache import LyricsLookupCache
@@ -106,6 +107,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     LibrarySync,
     DiscoverStore,
     PlayHistory,
+    SubsonicStore,
     AlbumEditions,
     LibraryUpgradeDB,
     AudioReplacementStore,

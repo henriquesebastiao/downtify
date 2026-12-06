@@ -111,6 +111,8 @@ from downtify.sources.slskd_misses import SlskdMisses
 from downtify.sources.ytdlp.cookies import (
     CookiesStore,
 )
+from downtify.subsonic.credentials import SubsonicCredentials
+from downtify.subsonic.store import SubsonicStore
 from downtify.tagging import compilation, lyrics
 from downtify.tagging.cover_cache import CoverArtCache
 from downtify.tagging.cover_thumbs import CoverThumbs
@@ -342,8 +344,13 @@ class AppState:
     # Each account's plays, for its Stats page
     # (downtify/player/play_history.py).
     play_history: Optional[PlayHistory] = None
+    # Stars, ratings and play queues of Subsonic apps
+    # (downtify/subsonic/store.py).
+    subsonic: Optional[SubsonicStore] = None
     # Sign-in and paired apps (see downtify/auth/core.py and auth_routes.py).
     auth: Optional[AuthStore] = None
+    # Subsonic app passwords (downtify/subsonic/credentials.py).
+    subsonic_credentials: Optional[SubsonicCredentials] = None
     pairing: PairingStore = PairingStore()
     ws_tickets: TicketStore = TicketStore()
     login_limiter: RateLimiter = RateLimiter()

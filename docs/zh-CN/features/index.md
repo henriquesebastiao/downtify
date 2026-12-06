@@ -77,6 +77,7 @@ Downtify 的全部功能，按侧边栏中的领域分组。每个功能都有�
 | [统计](stats.md) | 按周、月或年查看你最常听的艺人、专辑、歌曲和流派、收听时长以及下载的歌曲 |
 | [播客](podcasts.md) | 通过 RSS feed、Spotify 链接或名称订阅节目；新剧集会自动下载并写入标签 |
 | [移动应用](mobile-apps.md) | 在 Android 和 iOS 应用中登录，或通过二维码配对，并向其传输原始或转码后的媒体库音频 |
+| [Subsonic 应用](subsonic.md) | 在 Symfonium、Feishin、DSub 等 Subsonic 应用中播放媒体库，还能找到并播放你尚未拥有的 YouTube Music 歌曲 |
 | [安装为应用](pwa.md) | 将 Downtify 添加到手机主屏幕，像原生应用一样全屏打开 |
 
 ## 音源与集成

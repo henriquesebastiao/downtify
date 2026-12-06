@@ -101,6 +101,7 @@ export default {
       'features/storage-quotas.md': 'Cotas de armazenamento',
       'features/user-folders.md': 'Uma pasta para cada usuário',
       'features/mobile-apps.md': 'Apps para celular',
+      'features/subsonic.md': 'Apps Subsonic',
       'features/library-only.md': 'Modo somente biblioteca',
       'features/server.md': 'Configurações do servidor',
       'features/outbound-proxy.md': 'Proxy de saída',

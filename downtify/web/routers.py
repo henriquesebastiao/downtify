@@ -41,6 +41,7 @@ from downtify.web.routes import (
     stats,
     storage_quota,
     stream,
+    subsonic,
     system,
     trash,
     wanted,
@@ -92,6 +93,8 @@ ROUTERS: tuple[APIRouter, ...] = (
     spotify_companion.router,
     aurral.router,
     ytdlp.router,
+    # The Subsonic API (/rest/<method>, issue #792).
+    subsonic.router,
     # The library file routes outside /api (/list, /tracks, /media,
     # /delete, /cover, ...), last as they were in build_app.
     files.router,

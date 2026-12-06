@@ -2611,12 +2611,37 @@ export default {
       '开启后，Aurral 的 Downtify 插件可以在这里搜索并获取歌曲和专辑。它的下载保存在单独的文件夹中，不会进入你的音乐库，Aurral 取走后即删除。',
     key: 'Aurral 密钥',
     keyHint:
-      '连同本服务器的地址一起粘贴到 Aurral 中 Downtify 插件的设置里。它会列在“已配对的应用”中，你可以在那里撤销。',
+      '连同本服务器的地址一起粘贴到 Aurral 中 Downtify 插件的设置里。它会列在“已配对应用”中，你可以在那里撤销。',
     makeKey: '生成密钥',
     plugin: 'Aurral 插件',
     keyOnce: '请立即复制：之后不会再显示。',
     copy: '复制',
     copied: '已复制',
+  },
+  subsonic: {
+    title: 'Subsonic 应用',
+    hint: '在 Symfonium、Feishin、DSub 或 Substreamer 等 Subsonic 和 OpenSubsonic 应用中播放你的音乐库。',
+    enable: 'Subsonic API',
+    enableHint:
+      'Subsonic 应用使用下方生成的应用密码登录。关闭后，所有 Subsonic 应用都将无法使用。',
+    online: '同时搜索 YouTube Music',
+    onlineHint:
+      '在 Subsonic 应用中搜索时，也会列出尚未下载的歌曲。它们可以立即播放，加星标即可下载。',
+    off: '管理员已在此服务器上关闭 Subsonic API。',
+    connect: '连接应用',
+    connectHint:
+      '在应用中添加一个 Subsonic（或 OpenSubsonic）服务器，填写此地址、你的用户名和一个应用密码。',
+    server: '服务器地址',
+    username: '用户名',
+    appName: '应用名称',
+    appNamePlaceholder: '我手机上的 Symfonium',
+    make: '生成应用密码',
+    password: '应用密码',
+    passwordOnce:
+      '请立即复制：它不会再次显示。你的 Downtify 密码不能在 Subsonic 应用中使用。',
+    copy: '复制',
+    copied: '已复制',
+    listed: '每个应用密码都列在“已配对应用”中，你可以在那里取消配对。',
   },
   apps: {
     serverGroup: '此服务器',

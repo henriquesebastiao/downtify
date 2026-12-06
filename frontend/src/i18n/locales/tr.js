@@ -2778,6 +2778,32 @@ export default {
     copy: 'Kopyala',
     copied: 'Kopyalandı',
   },
+  subsonic: {
+    title: 'Subsonic uygulamaları',
+    hint: 'Kitaplığını Symfonium, Feishin, DSub veya Substreamer gibi Subsonic ve OpenSubsonic uygulamalarında dinle.',
+    enable: 'Subsonic API',
+    enableHint:
+      'Subsonic uygulamaları aşağıda oluşturulan bir uygulama şifresiyle giriş yapar. Kapalıyken hiçbir Subsonic uygulaması çalışmaz.',
+    online: 'YouTube Music’te de ara',
+    onlineHint:
+      'Bir Subsonic uygulamasındaki arama henüz indirilmemiş şarkıları da listeler. Hemen çalarlar ve birine yıldız vermek onu indirir.',
+    off: 'Bir yönetici bu sunucuda Subsonic API’yi kapattı.',
+    connect: 'Uygulama bağla',
+    connectHint:
+      'Uygulamada bu adres, kullanıcı adın ve bir uygulama şifresiyle bir Subsonic (veya OpenSubsonic) sunucusu ekle.',
+    server: 'Sunucu adresi',
+    username: 'Kullanıcı adı',
+    appName: 'Uygulama adı',
+    appNamePlaceholder: 'Telefonumdaki Symfonium',
+    make: 'Uygulama şifresi oluştur',
+    password: 'Uygulama şifresi',
+    passwordOnce:
+      'Şimdi kopyala: bir daha gösterilmez. Downtify şifren Subsonic uygulamalarında çalışmaz.',
+    copy: 'Kopyala',
+    copied: 'Kopyalandı',
+    listed:
+      'Her uygulama şifresi Eşleştirilmiş uygulamalar altında listelenir; oradan eşleştirmeyi kaldırabilirsin.',
+  },
   apps: {
     serverGroup: 'Bu sunucu',
     serverGroupHint: 'Downtify uygulamalarının bu sunucuyu nasıl gördüğü.',

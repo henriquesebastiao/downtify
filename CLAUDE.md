@@ -37,6 +37,7 @@ downtify/
   upgrade/             # Library upgrade (runner.py), audio replacement, low bitrate, format conversion, Deemix upgrade
   doctor/              # The Doctor (core.py) and its AI helper
   integrations/        # Navidrome, Aurral, Discord, notifications, Spotify companion (+ browser extension)
+  subsonic/            # Subsonic/OpenSubsonic API: protocol (XML/JSON), app passwords, library index + views, stars/queue store
   services/            # Application services: runtime state (state.py), settings, access/ownership, downloads, batches, usage...
   web/                 # HTTP layer only: app.py (build_app), routers.py, routes/ (one router per area), deps, static, etag
 frontend/              # Vue SPA (built into frontend/dist, served by FastAPI)

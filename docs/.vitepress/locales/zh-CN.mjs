@@ -100,6 +100,7 @@ export default {
       'features/storage-quotas.md': '存储配额',
       'features/user-folders.md': '每个用户一个文件夹',
       'features/mobile-apps.md': '移动应用',
+      'features/subsonic.md': 'Subsonic 应用',
       'features/library-only.md': '仅媒体库模式',
       'features/server.md': '服务器设置',
       'features/outbound-proxy.md': '出站代理',

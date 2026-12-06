@@ -282,6 +282,23 @@ class PlayHistory:
             ).fetchone()
         return str(row['first']) if row and row['first'] else None
 
+    def song_plays(self, user_id: int) -> dict[str, tuple[int, str]]:
+        """``{track_key: (plays, last played)}`` of every song *user_id*
+        played - the play counts Subsonic apps show
+        (:mod:`downtify.subsonic`)."""
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                'SELECT track_key, COUNT(*) AS plays, '
+                'MAX(played_at) AS last FROM play_history '
+                "WHERE user_id = ? AND track_key != '' GROUP BY track_key",
+                (int(user_id),),
+            ).fetchall()
+        return {
+            str(row['track_key']): (int(row['plays']), str(row['last']))
+            for row in rows
+        }
+
     def summary(
         self,
         user_id: int,

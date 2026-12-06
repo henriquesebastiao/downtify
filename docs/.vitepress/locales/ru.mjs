@@ -110,6 +110,7 @@ export default {
       'features/storage-quotas.md': 'Квоты хранилища',
       'features/user-folders.md': 'Папка для каждого пользователя',
       'features/mobile-apps.md': 'Мобильные приложения',
+      'features/subsonic.md': 'Приложения Subsonic',
       'features/library-only.md': 'Только библиотека',
       'features/server.md': 'Настройки сервера',
       'features/outbound-proxy.md': 'Исходящий прокси',

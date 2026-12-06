@@ -63,4 +63,17 @@ DDL: list[str] = [
         user_id BIGINT NOT NULL DEFAULT 0
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS subsonic_passwords (
+        device_id TEXT PRIMARY KEY,
+        user_id BIGINT NOT NULL,
+        secret_hash TEXT NOT NULL UNIQUE,
+        secret_box TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_subsonic_passwords_user
+    ON subsonic_passwords (user_id)
+    """,
 ]

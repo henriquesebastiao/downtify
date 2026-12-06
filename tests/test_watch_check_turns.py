@@ -49,12 +49,14 @@ def test_many_checks_asked_at_once_run_a_few_at_a_time(monkeypatch):
             pass
 
         loop = asyncio.get_running_loop()
-        return await asyncio.gather(*(
-            monitor._check_watch_online(
-                _watch(i), None, SimpleNamespace(), broadcast, loop
+        return await asyncio.gather(
+            *(
+                monitor._check_watch_online(
+                    _watch(i), None, SimpleNamespace(), broadcast, loop
+                )
+                for i in range(10)
             )
-            for i in range(10)
-        ))
+        )
 
     counts = asyncio.run(run())
 

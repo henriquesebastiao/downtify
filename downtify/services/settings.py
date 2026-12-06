@@ -150,6 +150,11 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Let Aurral use Downtify as a download source (downtify/integrations/aurral.py,
     # Settings > Apps > Aurral). Off: nothing changes.
     'aurral_enabled': False,
+    # The Subsonic API for Subsonic apps (downtify/web/routes/subsonic.py,
+    # Settings > Apps > Subsonic apps). Apps still need an app password.
+    'subsonic_enabled': True,
+    # Subsonic searches also list YouTube Music songs not downloaded yet.
+    'subsonic_online_search': True,
     'download_cover_art': True,
     'overwrite_existing_files': True,
     # With overwrite_existing_files on, a song downloaded again only

@@ -101,6 +101,7 @@ export default {
       'features/storage-quotas.md': 'Depolama kotaları',
       'features/user-folders.md': 'Her kullanıcıya bir klasör',
       'features/mobile-apps.md': 'Mobil uygulamalar',
+      'features/subsonic.md': 'Subsonic uygulamaları',
       'features/library-only.md': 'Yalnızca kitaplık modu',
       'features/server.md': 'Sunucu ayarları',
       'features/outbound-proxy.md': 'Giden proxy',

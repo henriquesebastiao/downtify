@@ -128,6 +128,7 @@ export const NAV = [
       { title: 'Stats', page: 'features/stats.md' },
       { title: 'Podcasts', page: 'features/podcasts.md' },
       { title: 'Mobile Apps', page: 'features/mobile-apps.md' },
+      { title: 'Subsonic apps', page: 'features/subsonic.md' },
       { title: 'Install as an App (PWA)', page: 'features/pwa.md' },
     ],
   },
