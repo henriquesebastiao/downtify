@@ -3247,7 +3247,7 @@ export default {
       'I file vengono rimossi dal disco. Le playlist che li includono vengono aggiornate.',
     deletePlaylistTitle: 'Eliminare la playlist “{name}”?',
     deletePlaylistBody:
-      'I suoi brani vengono rimossi dal disco, compresi quelli usati anche da altre playlist, insieme al suo file M3U.',
+      'Il file M3U e i file audio non condivisi vengono rimossi dal disco. I brani usati da un’altra playlist o dal monitoraggio di un artista vengono conservati.',
     deleteManualPlaylistBody:
       'La playlist viene rimossa. I brani restano nella tua libreria.',
     clearQueueTitle: 'Svuotare la coda?',
