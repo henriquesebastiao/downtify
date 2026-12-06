@@ -19,7 +19,7 @@ Videos are downloaded up to 1080p (YouTube offers more than 360p only to a downl
 Downtify looks the song up among YouTube Music's videos and only takes one whose title and artist match the song's. Live performances, lyric videos, covers, remixes, visualizers and "official audio" uploads are left out, unless the song itself is one (a live song can get a live video). An artist's official music video comes first, then the one whose length is closest to the song's. Downloads use the same [YouTube cookies](youtube-cookies.md) and connection settings as songs.
 :::
 
-The Library doesn't list video files as songs. Deleting a song deletes its video too.
+The Library doesn't list video files as songs: they have a tab of their own, [**Videos**](#the-videos-tab). Deleting a song deletes its video too.
 
 ## From the search results
 
@@ -31,6 +31,31 @@ A search also lists YouTube Music's **Music videos**, after the songs, albums an
 - **Download song + video** — the song isn't in your library yet: Downtify finds it on YouTube Music (same title and artist; for a fan's upload titled "Artist - Title", that artist and title), queues it like any other download, and saves this video next to it once the song is in. When YouTube Music has no such song, it says so and nothing is queued.
 
 This works whether **Download music videos** is on or off: the setting only decides whether every download looks its video up by itself. In [library-only mode](library-only.md) the search lists no music videos.
+
+## The Videos tab
+
+**Library → Videos** (`/library/videos`) lists every music video saved in the library, to watch on their own, the way Plex or Jellyfin show films:
+
+- **The latest video** fills a banner at the top, with **Play** and **Shuffle all**.
+- **Continue watching** holds the videos you stopped halfway, the most recent first. Where you stopped is kept by the browser (not your account), for the last 200 videos; a video watched to the end, or for less than ten seconds, starts from the beginning again.
+- **All videos** comes after, as a grid of pictures with each one's length. **Filter videos** narrows it by title, artist or album, and the sort menu orders it by **Recently added**, **Name** or **Artist** (grouped under each artist). Each video's **⋯** menu plays its song instead, or opens its album or artist.
+
+The picture of each video is a frame from the video itself (a third of the way in, black bars cropped away), made by ffmpeg on the server the first time the tab is opened and kept in `<data>/video_posters`. Until it is ready, the song's cover stands in.
+
+Clicking a video opens it full window, **with its own sound**: the music player pauses meanwhile and carries on when you close it. The controls step aside while it plays and come back when you move the mouse or touch the screen. A video you had stopped halfway picks up where you left it (**Start over** goes back to the beginning). When it ends, the next one of the list you opened it from begins; during its last ten seconds a card shows what comes next, and **Up next** lists the whole queue to jump around in.
+
+| Key                   | Does                       |
+| --------------------- | -------------------------- |
+| `Space` / `K`         | Play or pause              |
+| `←` / `→`             | Back or forward 5 seconds  |
+| `J` / `L`             | Back or forward 10 seconds |
+| `↑` / `↓`             | Volume                     |
+| `M`                   | Mute                       |
+| `F`                   | Full screen                |
+| `Shift+N` / `Shift+P` | Next or previous video     |
+| `Esc`                 | Close                      |
+
+The address carries the video playing (`/library/videos?watch=…`), so the browser's Back button closes it and the link opens it again. The tab lists the same videos the Library shows you: a song [hidden from you](users.md#hiding-from-users) hides its video too.
 
 ## Watching in the player
 
@@ -46,4 +71,4 @@ To keep the usual background, turn off **Play music videos** in **Settings → G
 
 ## API
 
-[`GET /api/music-video`](../api-reference.md#get-apimusic-video) answers `{video, url, crop, video_id}` for a library song that has a video, and `GET /api/music-video/file` streams it. The search page uses [`GET /api/music-video/search`](../api-reference.md#get-apimusic-videosearch), [`GET /api/music-video/preview`](../api-reference.md#get-apimusic-videopreview), [`GET /api/music-video/song`](../api-reference.md#get-apimusic-videosong) and [`POST /api/music-video/download`](../api-reference.md#post-apimusic-videodownload).
+[`GET /api/music-video`](../api-reference.md#get-apimusic-video) answers `{video, url, crop, video_id}` for a library song that has a video, and `GET /api/music-video/file` streams it. The Videos tab lists them with [`GET /api/music-videos`](../api-reference.md#get-apimusic-videos), and takes each one's picture from [`GET /api/music-video/poster`](../api-reference.md#get-apimusic-videoposter). The search page uses [`GET /api/music-video/search`](../api-reference.md#get-apimusic-videosearch), [`GET /api/music-video/preview`](../api-reference.md#get-apimusic-videopreview), [`GET /api/music-video/song`](../api-reference.md#get-apimusic-videosong) and [`POST /api/music-video/download`](../api-reference.md#post-apimusic-videodownload).

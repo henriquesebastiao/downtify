@@ -4,6 +4,7 @@
 import { ref } from 'vue'
 import API from '/src/model/api'
 import { forgetMusicVideos } from '/src/model/musicVideo'
+import { useVideoLibrary } from '/src/model/videoLibrary'
 import { useDownloadManager } from '/src/model/download'
 import { useUi } from '/src/model/ui'
 import { useI18n } from '/src/i18n'
@@ -36,6 +37,7 @@ export function useMusicVideoSearch() {
     const { data } = await API.downloadMusicVideo(video.video_id, song.file)
     video.library = { ...song, has_video: true, saved: true }
     forgetMusicVideos(data?.file || song.file)
+    useVideoLibrary().invalidate()
     ui.toast(t('toast.musicVideoSaved', { title: song.title }), {
       kind: 'success',
     })
@@ -61,6 +63,7 @@ export function useMusicVideoSearch() {
     // The song goes through the download queue like any other; the
     // server saves the video once the song is in (`music_video_id`).
     video.song_queued = true
+    useVideoLibrary().invalidate()
     dm.queue(row)
   }
 

@@ -3108,6 +3108,46 @@ Client. That video itself (`?file=` the song's library path, not the video's), w
 
 ---
 
+### `GET /api/music-videos`
+
+Client. Every music video saved in the library that you can see (the Library's **Videos** tab, see [Music Videos](features/music-videos.md#the-videos-tab)), the most recently saved first. A song hidden from you, or whose video file is gone, is left out. **Response:**
+
+```json
+{
+  "videos": [
+    {
+      "file": "a-ha/Hunting High and Low/Take On Me.mp3",
+      "video": "a-ha/Hunting High and Low/Take On Me-video.mp4",
+      "video_id": "djV11Xbc914",
+      "added_at": "2026-12-06 14:03:11",
+      "crop": null,
+      "url": "/api/music-video/file?file=…",
+      "poster": "/api/music-video/poster?file=…&v=djV11Xbc914",
+      "duration": 244.0,
+      "width": 1440,
+      "height": 1080,
+      "song": {
+        "file": "a-ha/Hunting High and Low/Take On Me.mp3",
+        "title": "Take On Me",
+        "artist": "a-ha",
+        "album": "Hunting High and Low",
+        "…": "…"
+      }
+    }
+  ]
+}
+```
+
+`song` is the song's row, as in [`GET /tracks`](#get-tracks). `crop` is as in [`GET /api/music-video`](#get-apimusic-video). `duration`, `width` and `height` are `null` until the video's picture has been made: the first answer starts making the missing ones in the background (ffmpeg), and the next lists them.
+
+---
+
+### `GET /api/music-video/poster`
+
+Client. A frame of the song's music video as a JPEG (at most 960 px wide, black bars cropped away), made by ffmpeg the first time it is asked for and kept in `<data>/video_posters`: `?file=` the song's library path, `?v=` the value in the `poster` link of [`GET /api/music-videos`](#get-apimusic-videos), which changes with the video so the browser may keep the picture for a week. `404` when the song has no video, the picture can't be made, or the song is hidden from you.
+
+---
+
 ### `GET /api/music-video/search`
 
 Client. YouTube Music's music videos for a search (the search page's **Music videos**, see [Music Videos](features/music-videos.md#from-the-search-results)): `?query=` and `?limit=` (1–30, default 12). **Response:** a list, in YouTube Music's order:

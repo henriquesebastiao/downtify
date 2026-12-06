@@ -63,7 +63,7 @@ from downtify.downloads.download_sources import DownloadSources
 from downtify.downloads.downloader import Downloader
 from downtify.downloads.file_providers import FileProviders
 from downtify.downloads.log import DownloadLog
-from downtify.downloads.music_video import MusicVideos
+from downtify.downloads.music_video import MusicVideos, probe
 from downtify.downloads.queue import PendingDownloads, queue_pause
 from downtify.integrations import notifications
 from downtify.integrations.navidrome_index import NavidromeIndex
@@ -86,6 +86,7 @@ from downtify.library.track_owners import TrackOwners
 from downtify.library.trash import trash_from_env
 from downtify.library.usage import UsageSnapshots
 from downtify.library.user_folders import UserFolders
+from downtify.library.video_posters import VideoPosters
 from downtify.library.visibility import LibraryVisibility
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
@@ -356,6 +357,10 @@ def _open_library_stores(
     app_state.state.track_owners = TrackOwners(library_db)
     # Each song's music video (downtify/downloads/music_video.py, issue #680).
     app_state.state.music_videos = MusicVideos(library_db)
+    # Their posters, for the Library's Videos tab.
+    app_state.state.video_posters = VideoPosters(
+        paths.DATABASE_DIR / 'video_posters', probe=probe
+    )
     # Per-user storage quotas (downtify/auth/storage_quota.py).
     app_state.state.storage_quotas = StorageQuotas(library_db)
     # Each account's own folder (downtify/library/user_folders.py).

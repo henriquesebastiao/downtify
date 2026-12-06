@@ -515,6 +515,13 @@ def parse_crop(text: str) -> Optional[dict[str, int]]:
     }
 
 
+def probe(path: Path) -> tuple[float, int, int]:
+    """``(seconds, width, height)`` of the video at *path* (zeros when
+    ffprobe can't tell)."""
+
+    return _probe(path)
+
+
 def _probe(path: Path) -> tuple[float, int, int]:
     out = subprocess.run(
         [
@@ -683,6 +690,26 @@ class MusicVideos:
                     (self._key(file),),
                 )
         return video
+
+    def all(self) -> list[dict[str, str]]:
+        """Every saved video: ``{file, video, video_id, added_at, crop}``,
+        the most recently added first."""
+
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                'SELECT file, video, video_id, added_at, crop '
+                'FROM music_videos ORDER BY added_at DESC'
+            ).fetchall()
+        return [
+            {
+                'file': str(row['file']),
+                'video': str(row['video']),
+                'video_id': str(row['video_id'] or ''),
+                'added_at': str(row['added_at'] or ''),
+                'crop': str(row['crop'] or ''),
+            }
+            for row in rows
+        ]
 
     def count(self) -> int:
         with self.db.connect() as conn:

@@ -802,6 +802,11 @@ function getMusicVideo(file) {
   return API.get('/api/music-video', { params: { file }, quiet: true })
 }
 
+/** Every saved music video whose song you can see (Library → Videos). */
+function getMusicVideos() {
+  return API.get('/api/music-videos')
+}
+
 /** YouTube Music's music videos for a search, each with the library song
  * it belongs to (`library`, or null). */
 function searchMusicVideos(query) {
@@ -1655,6 +1660,7 @@ export default {
   getUserStats,
   getMusicVideo,
   searchMusicVideos,
+  getMusicVideos,
   musicVideoPreviewURL,
   musicVideoSong,
   downloadMusicVideo,
