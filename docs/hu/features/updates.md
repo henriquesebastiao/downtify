@@ -39,7 +39,7 @@ docker compose up -d
 
 ## yt-dlp frissítések
 
-A YouTube néhány hetente megváltoztatja az oldalait, és ilyenkor egy régebbi [yt-dlp](https://github.com/yt-dlp/yt-dlp) minden YouTube-letöltést elront, amíg nem frissül. Minden Downtify-kiadás a saját idejének yt-dlp-jét hozza, így a javítás általában a következő kiadásra vár. A **Beállítások → Hangforrások → YouTube → yt-dlp** két kiadás között is frissítheti. Alapból ki van kapcsolva.
+A YouTube néhány hetente megváltoztatja az oldalait, és ilyenkor egy régebbi [yt-dlp](https://github.com/yt-dlp/yt-dlp) minden YouTube-letöltést elront, amíg nem frissül. Minden Downtify-kiadás a saját idejének yt-dlp-jét hozza, így a javítás általában a következő kiadásra vár. A **Beállítások → Hangforrások → YouTube → yt-dlp** két kiadás között is frissítheti. Alapból be van kapcsolva; ha kikapcsolja, az úgy marad.
 
 Ha a **yt-dlp automatikus frissítése** be van kapcsolva, naponta egyszer (és két órán belül, ha a YouTube-letöltések folyamatosan hibáznak) a Downtify:
 
@@ -65,3 +65,19 @@ A lemezen csak a jelenlegi és az előző verzió marad meg. Egy Downtify-friss�
 Akár be van kapcsolva a frissítés, akár nem, a Downtify figyeli a YouTube-letöltéseket. Ha tíz egymás után hibázik, legalább három különböző számnál, olyan okból, amely nem egyetlen számra (eltávolított, privát, régióhoz kötött, korhatáros) vagy a hálózatra vonatkozik, a **yt-dlp** kártya mutatja, és a **yt-dlp** [értesítés](notifications.md) jelzi, a használt yt-dlp-vel és az utolsó hibával. Ha a frissítés ki van kapcsolva, azt is jelzi, ha újabb yt-dlp jelent meg. Az első újra működő YouTube-letöltés „újra működik” üzenetet küld.
 
 Ha e hibák többsége a YouTube botellenőrzése („Sign in to confirm you're not a bot”), az üzenet helyette **YouTube-sütik** értesítésként érkezik, és friss [sütiket](youtube-cookies.md) kér.
+
+### Önjavítás
+
+Ha a YouTube-letöltések folyamatosan hibára futnak, a Downtify nem csak szól. Néhány percen belül egymás után kipróbálja a javításokat, és az első olyannál megáll, amelyik átmegy a teszten:
+
+1. üríti a yt-dlp gyorsítótárát (régi lejátszó- vagy megoldóadatok);
+2. a yt-dlp saját lejátszókliensait használja a Downtify listája helyett, vagy fordítva. Ehhez nem kell újraindítás, és **A Downtify klienseinek használata** visszaállítja;
+3. a legújabb yt-dlp kiadást, ha újabb a használtnál;
+4. a legújabb **éjszakai kiadást**: a yt-dlp itt adja ki a YouTube-javításokat napokkal a rendes kiadás előtt. Amint egy újabb rendes kiadás átmegy a teszten, a napi ellenőrzés visszavált rá;
+5. egy újabb **Denót** – ezzel a programmal oldja meg a yt-dlp a YouTube JavaScript-ellenőrzéseit –, ha a yt-dlp kér ilyet, vagy a tesztje szerint az ellenőrzések nem oldhatók meg. A PyPI `deno` csomagjából érkezik, az ellenőrzőösszege alapján ellenőrizve, és a `<data>/deno/` mappába kerül.
+
+Az 1. és 2. lépés kikapcsolt frissítésnél is lefut; a 3–5. lépéshez kell a **yt-dlp automatikus frissítése**. A yt-dlp kártya **Javítás most** gombja azonnal lefuttatja ugyanezeket a lépéseket, és a kártya mutatja az utolsó javítást. A **yt-dlp** értesítés megmondja, mi segített, vagy mit próbált.
+
+Minden új yt-dlp pontosan azt a kihívásmegoldót (`yt-dlp-ejs`) hozza magával, amelyet kér, és minden teszt a valódi letöltések beállításait használja (lejátszókliensek, sütik, Deno), így a teszten átment verzió valóban le is tölt.
+
+Ha a javítás egy új yt-dlp, miközben a YouTube hibára fut, a Downtify nem várja meg, hogy kiürüljön a sor: a futó letöltések öt percet kapnak, aztán újraindul, és a sor ott folytatódik, ahol abbamaradt. A hosszú feladatok (Doctor, könyvtárfrissítés, biztonsági mentés…) továbbra is késleltetik az újraindítást.

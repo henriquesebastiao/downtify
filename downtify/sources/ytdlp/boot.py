@@ -31,7 +31,8 @@ STATE_FILE = 'ytdlp.json'
 #: Folder holding one sub-folder per installed version.
 VERSIONS_DIR = 'yt-dlp'
 
-_VERSION_RE = re.compile(r'^\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?$')
+#: A release (``2026.12.6``) or a nightly build (``2026.12.6.3813.dev0``).
+_VERSION_RE = re.compile(r'^\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?(?:\.dev\d+)?$')
 
 #: What happened at start: ``source`` is ``image`` or ``saved``;
 #: ``version`` the yt-dlp in use; ``error`` why a saved copy wasn't used.
@@ -52,6 +53,29 @@ def valid_version(value: Any) -> bool:
     return isinstance(value, str) and bool(_VERSION_RE.match(value))
 
 
+def normalized(value: Any) -> str:
+    """One spelling for one yt-dlp version.
+
+    yt-dlp calls itself ``2026.12.06`` (``yt_dlp.version.__version__``)
+    while PyPI names the same release ``2026.12.6``: every release with a
+    one-digit month or day differs by a leading zero. A nightly build
+    calls itself ``2026.12.06.003813`` and is ``2026.12.6.3813.dev0`` on
+    PyPI.
+    """
+
+    text = str(value or '')
+    parts = [part for part in text.split('.') if not part.startswith('dev')]
+    if not all(part.isdigit() for part in parts):
+        return text
+    return '.'.join(str(int(part)) for part in parts)
+
+
+def same_version(a: Any, b: Any) -> bool:
+    """Whether *a* and *b* name the same yt-dlp (see :func:`normalized`)."""
+
+    return bool(a) and bool(b) and normalized(a) == normalized(b)
+
+
 def version_dir(base: Path, version: str) -> Path:
     return Path(base) / VERSIONS_DIR / version
 
@@ -66,7 +90,7 @@ def read_state(base: Path) -> dict[str, Any]:
 
 def _forget_modules() -> None:
     for name in list(sys.modules):
-        if name == 'yt_dlp' or name.startswith('yt_dlp.'):
+        if name.split('.')[0] in {'yt_dlp', 'yt_dlp_ejs'}:
             del sys.modules[name]
 
 
@@ -74,6 +98,19 @@ def _import_version() -> Optional[str]:
     import yt_dlp.version  # noqa: PLC0415
 
     return str(yt_dlp.version.__version__)
+
+
+def updating_on(state: dict[str, Any]) -> bool:
+    """Whether "Update yt-dlp by itself" is on in a saved *state*.
+
+    It is on unless someone switched it off (``enabled_set``): saved
+    files from before it was on by default carry ``enabled: false``
+    without anyone having chosen it.
+    """
+
+    if state.get('enabled_set') is True:
+        return state.get('enabled') is True
+    return True
 
 
 def activate(base: Optional[Path] = None) -> dict[str, Any]:
@@ -84,7 +121,7 @@ def activate(base: Optional[Path] = None) -> dict[str, Any]:
     state = read_state(base)
     wanted = state.get('active')
     BOOT.update(source='image', path=None, error=None, wanted=None)
-    if state.get('enabled') is True and valid_version(wanted):
+    if updating_on(state) and valid_version(wanted):
         BOOT['wanted'] = wanted
         folder = version_dir(base, wanted)
         if (folder / 'yt_dlp' / '__init__.py').is_file():
@@ -95,7 +132,7 @@ def activate(base: Optional[Path] = None) -> dict[str, Any]:
             except Exception as exc:  # a broken copy must never stop start
                 loaded = None
                 BOOT['error'] = f'{type(exc).__name__}: {exc}'[:300]
-            if loaded == wanted:
+            if same_version(loaded, wanted):
                 BOOT.update(source='saved', version=loaded, path=str(folder))
                 return BOOT
             if loaded is not None:

@@ -1193,6 +1193,10 @@ function checkYtdlp() {
   return API.post('/api/ytdlp/check')
 }
 
+function repairYtdlp() {
+  return API.post('/api/ytdlp/repair')
+}
+
 function useYtdlp(version) {
   return API.post('/api/ytdlp/use', { version })
 }
@@ -1818,6 +1822,7 @@ export default {
   getYtdlp,
   setYtdlp,
   checkYtdlp,
+  repairYtdlp,
   useYtdlp,
   restartForYtdlp,
   getCookiesStatus,

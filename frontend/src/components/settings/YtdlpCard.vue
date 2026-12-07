@@ -15,6 +15,9 @@
               : t('settings.ytdlpFromImage')
           }}</UiBadge
         >
+        <UiBadge v-if="status.channel === 'nightly'" tone="warn">{{
+          t('settings.ytdlpNightly')
+        }}</UiBadge>
       </p>
       <p class="mt-0.5 text-[13px] text-pretty text-muted">
         {{ t('settings.ytdlpHint') }}
@@ -67,6 +70,15 @@
       >
         {{ checking || status.busy ? phaseLabel : t('settings.ytdlpCheck') }}
       </UiButton>
+      <UiButton
+        variant="secondary"
+        size="sm"
+        icon="stethoscope"
+        :disabled="checking || status.busy"
+        @click="repair"
+      >
+        {{ t('settings.ytdlpRepair') }}
+      </UiButton>
       <span v-if="status.latest" class="text-muted">{{
         t('settings.ytdlpLatest', { version: status.latest })
       }}</span>
@@ -77,6 +89,10 @@
       }}</span>
     </div>
 
+    <p class="text-xs text-pretty text-muted">
+      {{ t('settings.ytdlpRepairHint') }}
+    </p>
+
     <p
       v-if="status.update_available && !status.enabled"
       class="text-[13px] text-pretty"
@@ -86,6 +102,56 @@
     <p v-if="status.error" class="text-[13px] text-pretty text-warn">
       {{ status.error }}
     </p>
+    <p
+      v-if="status.repair"
+      class="text-[13px] text-pretty"
+      :class="status.repair.ok ? 'text-muted' : 'text-warn'"
+    >
+      {{
+        t(
+          status.repair.ok
+            ? 'settings.ytdlpRepaired'
+            : 'settings.ytdlpNotRepaired',
+          {
+            when: timeAgo(status.repair.at, locale),
+            text: status.repair.text,
+          }
+        )
+      }}
+    </p>
+
+    <div class="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+      <span>{{
+        status.deno?.version
+          ? t('settings.ytdlpDeno', { version: status.deno.version })
+          : t('settings.ytdlpDenoMissing')
+      }}</span>
+      <UiBadge
+        v-if="status.deno?.version"
+        :tone="status.deno.source === 'saved' ? 'accent' : 'neutral'"
+        >{{
+          status.deno.source === 'saved'
+            ? t('settings.ytdlpFromUpdate')
+            : t('settings.ytdlpFromImage')
+        }}</UiBadge
+      >
+    </div>
+    <div
+      v-if="status.player_clients === 'ytdlp'"
+      class="flex flex-wrap items-center gap-2 text-[13px]"
+    >
+      <span class="min-w-0 flex-1 text-pretty">{{
+        t('settings.ytdlpClientsYtdlp')
+      }}</span>
+      <UiButton
+        variant="ghost"
+        size="sm"
+        :disabled="saving"
+        @click="use('clients')"
+      >
+        {{ t('settings.ytdlpUseOwnClients') }}
+      </UiButton>
+    </div>
 
     <div
       v-if="status.restart_pending"
@@ -172,6 +238,8 @@ const phaseLabel = computed(
     ({
       downloading: t('settings.ytdlpDownloading'),
       testing: t('settings.ytdlpTesting'),
+      repairing: t('settings.ytdlpRepairing'),
+      deno: t('settings.ytdlpInstallingDeno'),
     })[status.value.phase] || t('settings.ytdlpChecking')
 )
 
@@ -212,6 +280,30 @@ async function check() {
   } finally {
     clearInterval(poll)
     poll = null
+    checking.value = false
+  }
+}
+
+async function repair() {
+  checking.value = true
+  // The repair runs in the background and can take minutes (it may
+  // download yt-dlp builds and Deno): follow it until it ends.
+  try {
+    status.value = (await API.repairYtdlp()).data
+    error.value = ''
+    await new Promise((resolve) => {
+      poll = setInterval(async () => {
+        await refresh()
+        if (!status.value.busy) {
+          clearInterval(poll)
+          poll = null
+          resolve()
+        }
+      }, 2000)
+    })
+  } catch (err) {
+    error.value = detailOf(err)
+  } finally {
     checking.value = false
   }
 }

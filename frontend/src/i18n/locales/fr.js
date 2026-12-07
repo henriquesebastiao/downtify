@@ -2710,6 +2710,19 @@ export default {
     ytdlpFailing:
       'Les téléchargements YouTube échouent sans cesse ({count} d’affilée). Dernière erreur : {error}',
     ytdlpBootError: 'Le yt-dlp mis à jour n’a pas pu être chargé : {error}',
+    ytdlpNightly: 'version nightly',
+    ytdlpRepair: 'Réparer maintenant',
+    ytdlpRepairing: 'Réparation…',
+    ytdlpInstallingDeno: 'Installation de Deno…',
+    ytdlpRepairHint:
+      'Quand les téléchargements YouTube échouent sans arrêt, Downtify les répare tout seul : il vide le cache de yt-dlp et essaie les clients de lecture propres à yt-dlp ; avec la mise à jour activée, aussi la dernière version de yt-dlp, puis sa version nightly et un Deno plus récent. « Réparer maintenant » fait la même chose tout de suite.',
+    ytdlpRepaired: 'Dernière réparation {when} : {text}',
+    ytdlpNotRepaired: 'La dernière réparation {when} n’a pas aidé : {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno introuvable',
+    ytdlpClientsYtdlp:
+      'Les téléchargements utilisent les clients de lecture propres à yt-dlp, car la liste de Downtify ne fonctionnait plus.',
+    ytdlpUseOwnClients: 'Utiliser les clients de Downtify',
     ytdlpNotify:
       'Réglages > Notifications peut vous prévenir quand les téléchargements YouTube échouent sans cesse, quand yt-dlp est mis à jour et quand les cookies sont déconnectés.',
     diskSpaceGroup: 'Espace disque',

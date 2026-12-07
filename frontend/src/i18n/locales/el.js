@@ -2700,6 +2700,19 @@ export default {
     ytdlpFailing:
       'Οι λήψεις από το YouTube αποτυγχάνουν συνεχώς ({count} στη σειρά). Τελευταίο σφάλμα: {error}',
     ytdlpBootError: 'Το ενημερωμένο yt-dlp δεν φόρτωσε: {error}',
+    ytdlpNightly: 'νυχτερινή έκδοση',
+    ytdlpRepair: 'Επιδιόρθωση τώρα',
+    ytdlpRepairing: 'Επιδιόρθωση…',
+    ytdlpInstallingDeno: 'Εγκατάσταση Deno…',
+    ytdlpRepairHint:
+      'Όταν οι λήψεις από το YouTube αποτυγχάνουν συνεχώς, το Downtify τις επιδιορθώνει μόνο του: καθαρίζει την κρυφή μνήμη του yt-dlp και δοκιμάζει τους δικούς του πελάτες αναπαραγωγής του yt-dlp· με την ενημέρωση ενεργή, και τη νεότερη έκδοση του yt-dlp, μετά τη νυχτερινή της έκδοση και νεότερο Deno. Το «Επιδιόρθωση τώρα» κάνει το ίδιο αμέσως.',
+    ytdlpRepaired: 'Τελευταία επιδιόρθωση {when}: {text}',
+    ytdlpNotRepaired: 'Η τελευταία επιδιόρθωση {when} δεν βοήθησε: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Το Deno δεν βρέθηκε',
+    ytdlpClientsYtdlp:
+      'Οι λήψεις χρησιμοποιούν τους δικούς πελάτες αναπαραγωγής του yt-dlp, επειδή η λίστα του Downtify σταμάτησε να λειτουργεί.',
+    ytdlpUseOwnClients: 'Χρήση των πελατών του Downtify',
     ytdlpNotify:
       'Οι Ρυθμίσεις > Ειδοποιήσεις μπορούν να σε ενημερώνουν όταν οι λήψεις από το YouTube αποτυγχάνουν συνεχώς, όταν ενημερώνεται το yt-dlp και όταν τα cookies αποσυνδέονται.',
     diskSpaceGroup: 'Χώρος δίσκου',

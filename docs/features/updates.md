@@ -39,7 +39,7 @@ docker compose up -d
 
 ## yt-dlp updates
 
-YouTube changes its pages every few weeks, and an older [yt-dlp](https://github.com/yt-dlp/yt-dlp) then fails every YouTube download until it is updated. Each Downtify release ships the yt-dlp of its day, so a fix normally waits for the next release. **Settings → Sources → YouTube → yt-dlp** can update it in between. It is off by default.
+YouTube changes its pages every few weeks, and an older [yt-dlp](https://github.com/yt-dlp/yt-dlp) then fails every YouTube download until it is updated. Each Downtify release ships the yt-dlp of its day, so a fix normally waits for the next release. **Settings → Sources → YouTube → yt-dlp** can update it in between. It is on by default; switching it off is remembered.
 
 With **Update yt-dlp by itself** on, once a day (and within two hours when YouTube downloads keep failing) Downtify:
 
@@ -65,3 +65,19 @@ Only the current and the previous version are kept on disk. A Downtify update br
 Whether updating is on or not, Downtify watches YouTube downloads. When ten fail in a row, over at least three different songs, for reasons that aren't about one song (removed, private, region-locked, age-restricted) or the network, the **yt-dlp** card shows it and the **yt-dlp** [notification](notifications.md) says so, with the yt-dlp in use and the last error. With updating off, it also says when a newer yt-dlp is out. The first YouTube download that works again sends "working again".
 
 When most of those failures are YouTube's bot check ("Sign in to confirm you're not a bot"), the message comes as the **YouTube cookies** notification instead and asks for fresh [cookies](youtube-cookies.md).
+
+### Repairing itself
+
+When YouTube downloads keep failing, Downtify doesn't only tell you. Within a few minutes it tries one fix after another and stops at the first one that passes the test:
+
+1. clear yt-dlp's cache (old player or solver data);
+2. use yt-dlp's own player clients instead of Downtify's list, or the other way round. This needs no restart, and **Use Downtify's player clients** goes back;
+3. the newest yt-dlp release, if it is newer than the one in use;
+4. the newest **nightly build**: yt-dlp ships YouTube fixes there days before a release. Once a newer release passes, the daily check moves back to it;
+5. a newer **Deno**, the program yt-dlp solves YouTube's JavaScript checks with, when yt-dlp asks for one or its test shows the checks can't be solved. It comes from PyPI's `deno` package, is checked against its checksum and is kept in `<data>/deno/`.
+
+Steps 1 and 2 run with updating off too; steps 3 to 5 need **Update yt-dlp by itself**. **Repair now** on the yt-dlp card runs the same steps straight away, and the card shows the last repair. The **yt-dlp** notification says what fixed it, or what was tried.
+
+Each new yt-dlp also brings the exact challenge solver (`yt-dlp-ejs`) it asks for, and every test uses the settings real downloads use (player clients, cookies, Deno), so a version that passes the test also downloads.
+
+When the fix is a new yt-dlp while YouTube is failing, Downtify doesn't wait for the queue to empty: downloads still running get five minutes, then it restarts and the queue carries on where it stopped. Long jobs (Doctor, library upgrade, backup…) still hold the restart.

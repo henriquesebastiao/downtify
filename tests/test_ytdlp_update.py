@@ -274,6 +274,7 @@ def test_both_failing_changes_nothing_and_tries_again(tmp_path, running):
 def test_switched_off_it_only_says_an_update_is_out_once(tmp_path, running):
     fake = _Fake()
     up = _updater(tmp_path, fake)
+    up.configure(enabled=False)
 
     up.check_now()
     up.check_now()
@@ -287,6 +288,7 @@ def test_switched_off_it_only_says_an_update_is_out_once(tmp_path, running):
 
 def test_switched_off_pypi_is_only_asked_when_downloads_fail(tmp_path):
     up = _updater(tmp_path, _Fake())
+    up.configure(enabled=False)
 
     assert up.check_due(now=10**6) is False
     up.ask_soon()
@@ -468,7 +470,7 @@ def test_boot_loads_the_saved_copy_when_switched_on(tmp_path):
 def test_boot_ignores_the_saved_copy_when_switched_off(tmp_path):
     _saved_copy(tmp_path, NEW)
     (tmp_path / 'ytdlp.json').write_text(
-        json.dumps({'enabled': False, 'active': NEW})
+        json.dumps({'enabled': False, 'enabled_set': True, 'active': NEW})
     )
 
     boot = _boot(tmp_path)
@@ -513,3 +515,127 @@ def test_the_test_script_reports_a_broken_copy(tmp_path):
 
     assert result['ok'] is False
     assert 'nope' in result['error']
+
+
+# -- yt-dlp calls itself 2026.12.06, PyPI says 2026.12.6 -----------------
+
+PADDED = '2099.01.02'  # what NEW (2099.1.2) reports about itself
+
+
+def test_version_spellings_with_a_leading_zero_are_the_same():
+    assert ytdlp_boot.same_version('2026.12.06', '2026.12.6')
+    assert ytdlp_boot.same_version('2026.1.2', '2026.01.02')
+    assert not ytdlp_boot.same_version('2026.12.6', '2026.12.7')
+    assert not ytdlp_boot.same_version(None, '2026.12.6')
+    assert ytdlp_boot.normalized('2026.12.06') == '2026.12.6'
+
+
+def test_a_release_that_reports_a_leading_zero_is_kept(tmp_path, running):
+    fake = _Fake()
+    fake.results = [{'ok': True, 'version': PADDED}]
+    up = _updater(tmp_path, fake)
+    up.configure(enabled=True)
+
+    status = up.check_now()
+
+    assert status['active'] == NEW
+    assert up.load()['rejected'] == {}
+    assert [title for _e, title, _t in fake.sent] == [f'Updated to {NEW}']
+
+
+def test_running_the_padded_spelling_is_not_a_pending_restart(
+    tmp_path, running
+):
+    fake = _Fake()
+    up = _updater(tmp_path, fake, boot={'source': 'saved'})
+    up.configure(enabled=True)
+    up._update(active=NEW)
+    running['value'] = PADDED
+
+    assert up.restart_pending() is False
+    assert up.maybe_restart() is False
+    assert fake.restarts == 0
+
+
+def test_an_earlier_rejection_for_the_leading_zero_is_forgotten(
+    tmp_path, running
+):
+    fake = _Fake()
+    fake.results = [{'ok': True, 'version': PADDED}]
+    up = _updater(tmp_path, fake)
+    up.configure(enabled=True)
+    up._update(
+        rejected={
+            NEW: f'it reported version {PADDED}',
+            '2099.1.3': 'no audio formats found',
+        }
+    )
+
+    assert up.load()['rejected'] == {'2099.1.3': 'no audio formats found'}
+    assert up.check_now()['active'] == NEW
+
+
+def test_boot_loads_a_saved_copy_that_reports_a_leading_zero(tmp_path):
+    _saved_copy(tmp_path, NEW)
+    version_py = (
+        ytdlp_boot.version_dir(tmp_path, NEW) / 'yt_dlp' / 'version.py'
+    )
+    version_py.write_text(f'__version__ = {PADDED!r}\n')
+    (tmp_path / 'ytdlp.json').write_text(
+        json.dumps({'enabled': True, 'active': NEW})
+    )
+
+    boot = _boot(tmp_path)
+
+    assert boot['source'] == 'saved'
+    assert boot['loaded'] == PADDED
+    assert boot['error'] is None
+
+
+def test_old_versions_are_pruned_but_not_the_padded_running_one(
+    tmp_path, running
+):
+    fake = _Fake()
+    up = _updater(tmp_path, fake)
+    for version in (OLD, NEW, '2099.1.0'):
+        _saved_copy(tmp_path, version)
+    running['value'] = '2099.01.01'
+
+    up._prune({'active': NEW, 'previous': None})
+
+    assert sorted(p.name for p in (tmp_path / 'yt-dlp').iterdir()) == [
+        OLD,
+        NEW,
+    ]
+
+
+# -- on by default ---------------------------------------------------------
+
+
+def test_updating_is_on_by_default(tmp_path):
+    up = _updater(tmp_path, _Fake())
+
+    assert up.status()['enabled'] is True
+    assert up.check_due(now=10**6) is True
+
+
+def test_an_old_saved_off_nobody_chose_counts_as_on(tmp_path):
+    """Files saved while it was off by default say ``enabled: false``
+    without anyone having switched it off."""
+
+    (tmp_path / 'ytdlp.json').write_text(
+        json.dumps({'enabled': False, 'latest': NEW})
+    )
+    up = _updater(tmp_path, _Fake())
+
+    assert up.status()['enabled'] is True
+
+
+def test_switching_it_off_is_remembered(tmp_path):
+    up = _updater(tmp_path, _Fake())
+    up.configure(enabled=False)
+
+    again = _updater(tmp_path, _Fake())
+
+    assert again.status()['enabled'] is False
+    assert again.check_due(now=10**6) is False

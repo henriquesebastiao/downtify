@@ -39,7 +39,7 @@ docker compose up -d
 
 ## yt-dlp 更新
 
-YouTube 每隔几周就会改动页面，旧版 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 随后会让每次 YouTube 下载都失败，直到更新为止。每个 Downtify 版本自带的是当时的 yt-dlp，所以修复通常要等下一个版本。**设置 → 音频来源 → YouTube → yt-dlp** 可以在两次发布之间更新它。默认关闭。
+YouTube 每隔几周就会改动页面，旧版 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 随后会让每次 YouTube 下载都失败，直到更新为止。每个 Downtify 版本自带的是当时的 yt-dlp，所以修复通常要等下一个版本。**设置 → 音频来源 → YouTube → yt-dlp** 可以在两次发布之间更新它。默认开启；关闭后会一直保持关闭。
 
 开启 **自动更新 yt-dlp** 后，Downtify 每天一次（YouTube 下载持续失败时则在两小时内）：
 
@@ -65,3 +65,19 @@ YouTube 每隔几周就会改动页面，旧版 [yt-dlp](https://github.com/yt-d
 无论是否开启更新，Downtify 都会关注 YouTube 下载。当连续十次失败、涉及至少三首不同的歌曲，且原因与单首歌曲（已删除、私享、地区限制、年龄限制）或网络无关时，**yt-dlp** 卡片会显示出来，**yt-dlp** [通知](notifications.md)也会告知，并附上正在使用的 yt-dlp 和最近的错误。关闭更新时，它还会告知有更新的 yt-dlp 发布。第一次重新成功的 YouTube 下载会发送"已恢复"。
 
 如果这些失败大多是 YouTube 的机器人验证（"Sign in to confirm you're not a bot"），消息会改为以 **YouTube Cookie** 通知发送，并要求提供新的 [Cookie](youtube-cookies.md)。
+
+### 自行修复
+
+当 YouTube 下载接连失败时，Downtify 不只是通知你。它会在几分钟内依次尝试各种修复，并在第一个通过测试的修复处停下：
+
+1. 清除 yt-dlp 的缓存（旧的播放器或解题脚本数据）；
+2. 改用 yt-dlp 自带的播放器客户端而不是 Downtify 的列表，或者反过来。无需重启，**使用 Downtify 的客户端**可以改回；
+3. 最新的 yt-dlp 正式版（如果比正在使用的更新）；
+4. 最新的**每夜版**：yt-dlp 会比正式版早几天在这里发布 YouTube 修复。一旦更新的正式版通过测试，每日检查就会回到正式版；
+5. 当 yt-dlp 要求或测试显示无法通过 JavaScript 检查时，使用更新的 **Deno**（yt-dlp 用来解开 YouTube JavaScript 检查的程序）。它来自 PyPI 的 `deno` 包，会按校验和核对，并保存在 `<data>/deno/`。
+
+第 1、2 步在关闭自动更新时也会运行；第 3 到 5 步需要开启**自动更新 yt-dlp**。yt-dlp 卡片上的**立即修复**会马上执行同样的步骤，卡片也会显示上次修复。**yt-dlp** 通知会说明是什么解决了问题，或尝试了哪些办法。
+
+每个新的 yt-dlp 还会带上它所需的确切解题器（`yt-dlp-ejs`），每次测试都使用真实下载的设置（播放器客户端、cookies、Deno），因此通过测试的版本也确实能下载。
+
+如果在 YouTube 失败期间修复方式是新的 yt-dlp，Downtify 不会等队列清空：正在进行的下载有五分钟时间完成，然后重启，队列从停下的地方继续。耗时任务（Doctor、音乐库升级、备份等）仍会推迟重启。

@@ -2634,6 +2634,19 @@ export default {
     ytdlpFailing:
       'YouTube 다운로드가 계속 실패하고 있습니다(연속 {count}회). 마지막 오류: {error}',
     ytdlpBootError: '업데이트된 yt-dlp를 불러오지 못했습니다: {error}',
+    ytdlpNightly: '나이틀리 빌드',
+    ytdlpRepair: '지금 복구',
+    ytdlpRepairing: '복구 중…',
+    ytdlpInstallingDeno: 'Deno 설치 중…',
+    ytdlpRepairHint:
+      "YouTube 다운로드가 계속 실패하면 Downtify가 스스로 복구합니다. yt-dlp 캐시를 비우고 yt-dlp 자체 플레이어 클라이언트를 시도하며, 자동 업데이트가 켜져 있으면 최신 yt-dlp 릴리스, 그다음 나이틀리 빌드, 더 새로운 Deno도 시도합니다. '지금 복구'는 같은 작업을 바로 실행합니다.",
+    ytdlpRepaired: '마지막 복구 {when}: {text}',
+    ytdlpNotRepaired: '{when}의 마지막 복구로 해결되지 않음: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno를 찾을 수 없음',
+    ytdlpClientsYtdlp:
+      'Downtify의 목록이 작동하지 않아 다운로드에 yt-dlp 자체 플레이어 클라이언트를 사용합니다.',
+    ytdlpUseOwnClients: 'Downtify 클라이언트 사용',
     ytdlpNotify:
       '설정 > 알림에서 YouTube 다운로드가 계속 실패할 때, yt-dlp가 업데이트될 때, 쿠키가 로그아웃될 때 알림을 받을 수 있습니다.',
     diskSpaceGroup: '디스크 공간',
