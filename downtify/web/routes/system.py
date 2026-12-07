@@ -6,12 +6,16 @@
   requests, regardless of downloader/monitor readiness)
 * ``WS   /api/ws`` (also ``library_changed``, ``playlists_changed``,
   ``device_paired``, ``playback_transferred``, ``playback_command`` and
-  ``playback_state`` messages; a device token, session cookie or ``?ticket=`` is needed)
+  ``playback_state``, ``playback_sync`` and ``clock_pong`` /
+  ``sync_state`` and ``presence`` messages; clients send ``clock_ping``,
+  ``presence`` (``{auto_sync}``: on opening, on a change and every 30 s)
+  and the leader's ``sync_state``, see ``downtify/services/playback_sync.py``; a device token, session cookie or ``?ticket=`` is needed)
 * ``GET  /api/check_update``
 """
 
 from __future__ import annotations
 
+import asyncio
 from typing import (
     Any,
     Optional,
@@ -28,6 +32,8 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from downtify.core.db import runtime as db_runtime
+from downtify.services import activity as activity_service
+from downtify.services import playback_sync
 from downtify.services.state import state
 from downtify.web import deps
 
@@ -82,17 +88,30 @@ async def websocket_endpoint(
     ws: WebSocket, client_id: str = Query(...)
 ) -> None:
     principal = (ws.scope.get('state') or {}).get('principal')
+    user_id = getattr(principal, 'user_id', 0) or 0
+    label = await asyncio.to_thread(
+        activity_service.label_for,
+        ws.headers,
+        principal,
+        '',
+        activity_service.scope_ip(ws.scope),
+        True,
+    )
     await state.connections.connect(
         client_id,
         ws,
         getattr(principal, 'device_id', '') or '',
-        getattr(principal, 'user_id', 0) or 0,
+        user_id,
         bool(getattr(principal, 'is_admin', False)),
+        label,
     )
     try:
         while True:
-            await ws.receive_text()
+            await playback_sync.handle_message(
+                client_id, user_id, await ws.receive_text()
+            )
     except WebSocketDisconnect:
         state.connections.disconnect(client_id)
     except Exception:
         state.connections.disconnect(client_id)
+    await playback_sync.socket_closed(client_id, user_id)

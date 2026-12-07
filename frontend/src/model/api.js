@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { restoreParams } from '/src/lib/backups'
 import { coverURL, fileURL, saveName } from '/src/lib/paths'
 import { seedSeenVersion } from '/src/lib/whatsNew'
+import { storedDeviceName } from '/src/lib/deviceName'
 
 const API = axios.create({
   baseURL: `${config.PROTOCOL}//${config.BACKEND}:${config.PORT}${config.BASEURL}`,
@@ -62,6 +63,7 @@ const versionReady = getVersion()
 // ── WebSocket: progress events, reconnecting with backoff ────────────
 const listeners = new Set()
 const errorListeners = new Set()
+const openListeners = new Set()
 let socket = null
 let retryDelay = 1000
 
@@ -75,6 +77,7 @@ function connect() {
   socket = new WebSocket(socketURL())
   socket.onopen = () => {
     retryDelay = 1000
+    for (const fn of openListeners) fn()
   }
   socket.onmessage = (event) => {
     let data
@@ -101,6 +104,23 @@ connect()
 function onMessage(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
+}
+
+/** Run `fn` each time the socket (re)connects; returns an unsubscribe. */
+function onOpen(fn) {
+  openListeners.add(fn)
+  return () => openListeners.delete(fn)
+}
+
+/** Send a JSON message on the open socket; false when it isn't open. */
+function send(message) {
+  if (!socket || socket.readyState !== 1) return false
+  try {
+    socket.send(JSON.stringify(message))
+    return true
+  } catch {
+    return false
+  }
 }
 
 function ws_onmessage(fn) {
@@ -880,7 +900,13 @@ function getNowPlaying() {
 
 /** Tell the server what this tab plays (for the admins' Activity page). */
 function reportPlayback(report) {
-  return API.post('/api/activity/playback', report, { quiet: true })
+  return API.post('/api/activity/playback', named(report), { quiet: true })
+}
+
+/** `body` with the name the user gave this device, when there is one. */
+function named(body) {
+  const device_name = storedDeviceName()
+  return device_name ? { ...body, device_name } : body
 }
 
 /** This account's players (other tabs, the apps), for "Continue here". */
@@ -893,7 +919,7 @@ function getPlaybackSessions() {
 
 /** Tell the player of session `id` that this tab took over (it pauses). */
 function transferPlayback(id) {
-  return API.post('/api/playback/transfer', { id }, { quiet: true })
+  return API.post('/api/playback/transfer', named({ id }), { quiet: true })
 }
 
 /**
@@ -902,11 +928,43 @@ function transferPlayback(id) {
  * `extra.position`).
  */
 function playbackCommand(id, action, extra = {}) {
-  return API.post(
-    '/api/playback/command',
-    { id, action, ...extra },
-    { quiet: true }
-  )
+  return API.post('/api/playback/command', named({ id, action, ...extra }), {
+    quiet: true,
+  })
+}
+
+/** The account's synchronized-playback group, or `null` (data). */
+function getPlaybackSync() {
+  return API.get('/api/playback/sync', { quiet: true })
+}
+
+/** Start (or replace) the group: `leader` and `members` are session ids. */
+function startPlaybackSync(leader, members) {
+  return API.post('/api/playback/sync', { leader, members }, { quiet: true })
+}
+
+/** Take the member of session `id` out of the group (the leader ends it). */
+function leavePlaybackSync(id) {
+  return API.post('/api/playback/sync/leave', { id }, { quiet: true })
+}
+
+/**
+ * Ask to become the group's leader: accepted once the leader went quiet, or
+ * at once with `{ take: true }` (the device the user touches leads).
+ */
+function leadPlaybackSync(id, { take = false, claim = false } = {}) {
+  const body = claim ? { id, claim: true } : take ? { id, take: true } : { id }
+  return API.post('/api/playback/sync/lead', body, { quiet: true })
+}
+
+/** Only these members (`ids`, or `'all'`) sound; the others follow muted. */
+function outputPlaybackSync(ids) {
+  return API.post('/api/playback/sync/output', { ids }, { quiet: true })
+}
+
+/** End the group for everyone. */
+function stopPlaybackSync() {
+  return API.delete('/api/playback/sync', { quiet: true })
 }
 
 function listDevices() {
@@ -1702,6 +1760,14 @@ export default {
   getPlaybackSessions,
   transferPlayback,
   playbackCommand,
+  getPlaybackSync,
+  startPlaybackSync,
+  leavePlaybackSync,
+  leadPlaybackSync,
+  outputPlaybackSync,
+  stopPlaybackSync,
+  send,
+  onOpen,
   listDevices,
   renameDevice,
   revokeDevice,

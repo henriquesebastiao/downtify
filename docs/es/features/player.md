@@ -90,9 +90,29 @@ La cola, la canción actual, su posición, el aleatorio y la repetición se recu
 
 ## Continuar en otro dispositivo
 
-Cuando la misma cuenta reproduce música en otro lugar —otro navegador, otra pestaña o una aplicación que lo admita—, aparece un botón **Continuar aquí** (dos pantallas) a la derecha de la barra superior. Muestra esos dispositivos con la canción que suena en cada uno; elige uno y su cola se carga aquí, en la canción y el momento al que había llegado, mientras el otro dispositivo se pausa e indica adónde fue la música.
+Cuando la misma cuenta reproduce música en otro lugar —otro navegador, otra pestaña o una aplicación que lo admita—, aparece un botón **Dispositivos** (dos pantallas) a la derecha de la barra superior. Abre un panel que lista cada otro dispositivo con su nombre, la canción que reproduce y si está reproduciendo o en pausa. Solo se muestra mientras haya al menos otro dispositivo cerca.
+
+Con cada dispositivo puedes:
+
+- usar **Canción anterior**, **Reproducir** / **Pausa** y **Canción siguiente** para controlarlo desde aquí;
+- **Continuar aquí**: su cola se carga aquí, en la canción y el momento al que había llegado, y el otro dispositivo se pausa e indica adónde fue la música;
+- **Escuchar allí**: enviar la cola y la posición de esta pestaña a ese dispositivo, que empieza a reproducirla mientras esta pestaña se pausa. Solo aparece mientras esta pestaña tenga cargada una canción de tu biblioteca, y un dispositivo al que no se llega muestra un error.
+
+La lista sigue a los dispositivos en directo. Un dispositivo en pausa permanece en ella y se puede controlar hasta 30 minutos después de pausarse.
 
 Solo aparecen tus propios dispositivos, nunca los de otra cuenta. Un dispositivo sale de la lista unos 90 segundos después de dejar de reproducir o de cerrarse. Pasan las canciones de tu biblioteca: las canciones en streaming sin descargar, las vistas previas y los podcasts no se trasladan. Las aplicaciones participan en cuanto lo admiten (consulta el [contrato de clientes móviles](../mobile-client-contract.md#continue-on-another-device)).
+
+### Reproducir sincronizado
+
+Varios de tus dispositivos pueden reproducir la misma canción en el mismo instante, en una habitación o en varias. En el panel **Dispositivos**, **Reproducir sincronizado** te deja marcar los dispositivos que se unen (**Este dispositivo** incluido; al menos dos) y luego **Iniciar sincronización**. El dispositivo que está reproduciendo lidera (esta pestaña primero); los demás lo siguen, cargan su canción y se mantienen a pocos milisegundos de él. Pausar, saltar o cambiar de canción en el líder mueve a todos. El panel muestra la canción del grupo con una sola fila **Canción anterior**, **Reproducir** / **Pausa**, **Canción siguiente** para todo el grupo y después una línea por dispositivo: toca un dispositivo para reproducir solo ahí (**Reproducir aquí** / **Reproducir allí**); el botón del altavoz de su línea lo añade a las salidas o lo quita (el último dispositivo que suena no se puede silenciar); **Reproducir todo** los hace sonar todos. Los botones **Canción anterior**, **Reproducir** / **Pausa** y **Canción siguiente** pulsados en un seguidor se envían al líder.
+
+- **Salir de la sincronización** saca a este dispositivo y deja reproduciendo a los demás; **Detener la sincronización** termina el grupo para todos.
+- **Retardo de sincronización** (de −500 a +500 ms, guardado en este dispositivo) desplaza solo este dispositivo. Auméntalo para un altavoz Bluetooth que suena con retraso, redúcelo para uno que suena adelantado, hasta que los altavoces coincidan de oído. Los navegadores informan de la latencia de salida de audio solo de forma aproximada, así que este control sirve para afinar una salida inalámbrica.
+- **El volumen** es propio de cada dispositivo: cada línea del panel Dispositivos (este dispositivo, los demás y los que reproducen por su cuenta) tiene un control de volumen que ajusta el del dispositivo, aquí o a distancia; el dispositivo lo aplica y lo comunica. No es el botón del altavoz: el altavoz añade el dispositivo al sonido del grupo o lo quita, el control solo cambia lo fuerte que suena (un dispositivo a 0 sigue contando como sonando). El líder no impone su volumen a los demás y un seguidor no transmite el suyo; un dispositivo silencioso conserva su nivel para cuando reciba el sonido; un dispositivo que no comunica su volumen (una app antigua) no muestra control.
+- Mientras un dispositivo está en un grupo, su propio ajuste de velocidad de reproducción se aparta y se restablece al salir; un seguidor nunca pasa solo a la canción siguiente, espera al líder.
+- Si el líder desaparece (se cierra su pestaña, se detiene, pierde la red), el siguiente dispositivo del grupo toma el relevo y la música continúa sin cortes; un mensaje discreto dice qué dispositivo lo hizo. Un líder que simplemente se queda en silencio es reemplazado tras unos 4 segundos, y mientras tanto los seguidores siguen reproduciendo por su cuenta.
+
+Precisión: tras unos segundos, los dispositivos se sitúan a unos 30 ms unos de otros (el objetivo; depende de la salida de audio de cada dispositivo y de la ida y vuelta de red, que se mide cada 30 segundos). Un dispositivo muy desfasado salta al lugar correcto, uno casi correcto se acelera o se frena hasta un 5 % sin cambiar el tono. Límites: solo las canciones de tu biblioteca suenan sincronizadas (un seguidor que no tiene la canción lo indica), solo pueden unirse tus propios dispositivos, un dispositivo debe haber informado de una reproducción (una canción cargada) para aparecer como **Este dispositivo**, y las salidas inalámbricas añaden una latencia que ningún navegador puede medir con exactitud.
 
 ## Teclado y teclas multimedia
 

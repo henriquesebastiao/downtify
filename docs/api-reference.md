@@ -4163,7 +4163,7 @@ Who this server is, signing in, and pairing apps — see [Users & Sign-in](featu
 | Scope  | Credentials                                                                                                        | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Public | none                                                                                                               | The web app's own files, `GET /api/health`, `GET /api/version`, `GET /api/server/info`, `GET /api/auth/status`, `GET /api/auth/oidc` and `/api/auth/oidc/callback` (when configured), `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/pair`, `POST /api/auth/token`                                                                                                                                                                                                          |
-| Client | a device token (`Authorization: Bearer dtfy_…`), a signed URL (reads only), a WebSocket ticket, or any web session | Library and media reads (`/tracks`, `/list`, `/playlists`, `/lyrics`, `/cover`, `/playlist-cover`, `/downloads/…`, `/media/…`), `/api/v1/…`, search and link resolving, previews, `POST /api/download/url\|batch\|album`, likes, Discover and listens, podcast reads, episode downloads and playback, the queue and monitor lists (read), `GET /api/me`, `POST /api/activity/playback`, `GET /api/playback/sessions`, `POST /api/playback/transfer`, `POST /api/auth/ws-ticket`, `WS /api/ws` |
+| Client | a device token (`Authorization: Bearer dtfy_…`), a signed URL (reads only), a WebSocket ticket, or any web session | Library and media reads (`/tracks`, `/list`, `/playlists`, `/lyrics`, `/cover`, `/playlist-cover`, `/downloads/…`, `/media/…`), `/api/v1/…`, search and link resolving, previews, `POST /api/download/url\|batch\|album`, likes, Discover and listens, podcast reads, episode downloads and playback, the queue and monitor lists (read), `GET /api/me`, `POST /api/activity/playback`, `GET /api/playback/sessions`, `POST /api/playback/transfer`, `POST /api/playback/command`, `GET|POST|DELETE /api/playback/sync`, `POST /api/playback/sync/leave\|lead\|output`, `POST /api/auth/ws-ticket`, `WS /api/ws` |
 | User   | a web session of any user (the `downtify_session` cookie)                                                          | Client, plus your own account (`/api/me…`), your paired devices and pairing (`/api/auth/devices…`, `/api/auth/pairing…`)                                                                                                                                                                                                                                                                                                                                                                      |
 | Admin  | a web session of an **admin**                                                                                      | Everything else: settings, cookies, deleting files and playlists, library upgrade/reconcile/archive, hiding songs from users, queue changes, monitor and podcast subscription changes, artist photo/bio edits, CSV import, renaming the server, users, the activity log, signing everyone out                                                                                                                                                                                                 |
 
@@ -4575,6 +4575,10 @@ Admin. What each browser tab and app is playing — the players that reported in
 
 Client. A player says what it plays: `{ "player": "<id stable for this player>", "state": "playing" | "paused" | "stopped", "track": { "title", "artist", "album", "file" or "track_id", "duration" }, "position": 42 }`. Send it when a song starts, on pause/resume and stop, and about every 30 seconds while playing. A new song adds a `playback` entry to the log; the rest only update `GET /api/activity/now`. `400` for an unknown `state`, or no `file`/`track_id` (except for `stopped`). **Response:** `{ "ok": true }`.
 
+A web player may add `"device_name"` (optional text, one line, 40 characters at most): the name its user gave the device (_Name of this device_ in the Devices panel). It becomes the player's `client` in [`GET /api/playback/sessions`](#get-apiplaybacksessions) and the `from` / `to` of orders, in place of the host name the network gives the client's address or `Firefox on Linux`; a paired app keeps its own name. `POST /api/playback/command` and `POST /api/playback/transfer` take the same field.
+
+A player may add `"volume"` (optional, a number from `0` to `1`, kept to two decimals): its own volume, the level the user set on that device. It shows as `volume` in [`GET /api/playback/sessions`](#get-apiplaybacksessions) and in the `playback_state` frames, so the account's other devices can show it and set it with [`POST /api/playback/command`](#post-apiplaybackcommand). A report without it keeps the last one sent; a value that isn't a number is ignored and one outside the range is clamped. Players that don't send it work as before.
+
 A player may add its queue, for [Continue here](#get-apiplaybacksessions) on the account's other devices: `"queue": { "items": [track, …], "index": 3 }`, its songs (same shape as `track`; songs without `file` or `track_id` are dropped) and which one plays. The server keeps at most 500 songs, cut around the playing one. A report without `queue` keeps the last one sent, so send it when the queue or the song changes, not with every heartbeat; `"items": []` clears it. Players that don't send it work as before.
 
 ---
@@ -4609,7 +4613,7 @@ Client. The signed-in user's own players (browser tabs, apps) that reported in t
 ]
 ```
 
-`position` is where the song should be now: the reported position plus the time since, while playing (never past `duration`). `queue` is `null` when the player sent none. Songs carry both `file` and `track_id` when the library knows them, whichever the player reported, so the web player can load what an app plays and the other way round.
+`position` is where the song should be now: the reported position plus the time since, while playing (never past `duration`). `queue` is `null` when the player sent none. `volume` (`0` to `1`) is the player's own volume as it last reported it; the field is missing for a player that never said (an older client). Songs carry both `file` and `track_id` when the library knows them, whichever the player reported, so the web player can load what an app plays and the other way round.
 
 ---
 
@@ -4629,8 +4633,37 @@ Client. Drives one of the user's own players from another device (remote control
 | `next`, `previous` | | Skip within the player's queue |
 | `seek` | `position` (seconds, a number `>= 0`) | Jump to that position |
 | `load` | `queue` (`{ "items": [track, …], "index": 0 }`), optional `position` (seconds, default `0`) | Replace the player's queue and play the song at `index` from `position` |
+| `volume` | `level` (a number from `0` to `1`) | Set the player's own volume, the same way its volume slider does (and keep it like that setting), then report it back. Nothing else moves: a synchronized group neither passes it on nor takes it from the leader |
 
-The queue is cleaned like the one in a playback report, and each song gets both `file` and `track_id` when the library knows them. The user's sockets get a [`playback_command`](#ws-apiws) frame; the player whose id it is carries it out. `400` for an unknown action, a `seek` without `position`, a negative or non-numeric `position`, or a `load` without a usable `queue`; `404` for an id that isn't one of the user's current players. **Response:** `{ "ok": true }`.
+The queue is cleaned like the one in a playback report, and each song gets both `file` and `track_id` when the library knows them. The user's sockets get a [`playback_command`](#ws-apiws) frame; the player whose id it is carries it out. `400` for an unknown action, a `seek` without `position`, a negative or non-numeric `position`, a `load` without a usable `queue`, or a `volume` without a `level` between `0` and `1`; `404` for an id that isn't one of the user's current players. A `volume` order also takes the `id` of a connected device that plays nothing (a `presence` entry's `id`, a silent group member for example), which has no session. **Response:** `{ "ok": true }`.
+
+### `GET /api/playback/sync`
+
+Client. The account's [synchronized playback](#post-apiplaybacksync) group, or `null`. A group whose leader is gone is handed over (or ended) first. **Response:** `{ "id": "k3Xq9w", "leader": { "id": "…", "player": "…" }, "members": [{ "id": "…", "player": "…", "output": true }, …] }`: `members` includes the leader, first, then the other devices in the order they were asked for.
+
+### `POST /api/playback/sync`
+
+Client. Body `{ "leader": "<a session id>", "members": ["<a session id>", …] }` (ids of [`GET /api/playback/sessions`](#get-apiplaybacksessions)): the account's players play the same song at the same time, the **leader** giving the tempo and the others (the **followers**) catching up. One group per account; a new one replaces the old. `404` for an id that isn't one of the user's current players, `400` for fewer than two distinct devices (leader included). The account's sockets get a [`playback_sync`](#ws-apiws) frame. **Response:** the group, as above.
+
+Players do the rest over the [WebSocket](#ws-apiws): the leader sends `sync_state`, everyone measures the server clock with `clock_ping`. The group lives in memory and ends when fewer than two devices are left.
+
+### `POST /api/playback/sync/leave`
+
+Client. Body `{ "id": "<a session id>" }`: that device leaves the group. When the leader leaves, the first member after it takes over (the music goes on) and the frame carries a `handover` with `reason: "leave"`; the group ends when fewer than two devices are left. The account's sockets get a `playback_sync` frame. **Response:** the group as it stands, or `null` when it ended.
+
+### `POST /api/playback/sync/lead`
+
+Client. Body `{ "id": "<a session id>", "take"?: true }`: a member asks to become the leader, for a leader that went silent without saying goodbye (a crash, a lost network). Granted (`200`, the group with that member leading and a `playback_sync` frame with `handover`) only when the leader relayed no `sync_state` for 4 seconds although its last one said it was playing, or when it is no longer one of the account's players. `409` while the leader is still there, `404` for an id that isn't in the account's group. With `"take": true` the lead is granted at once, whatever the leader does (the device the user touches leads, for example a follower that starts another song): no silence is needed, the frame carries a `handover` with `reason: "take"` (the queue as last read from the old leader, so the new one can carry on with it), and the old leader stays a member, right after the new one, and becomes a follower. Asking for the lead of a group you already lead changes nothing. With `"claim": true` (a device the user pressed play on, or started a song on, while the leader is a *forgotten* device) the lead is granted (the frame carries a `handover` with `reason: "claim"`), and the sound goes to that member alone, only when the leader has been paused for over 10 minutes or is no longer one of the account's players; `409` otherwise (the order then goes to the leader as a `POST /api/playback/command`). **Response:** the group.
+
+### `POST /api/playback/sync/output`
+
+Client. Body `{ "ids": ["<a member id>", …] }` or `{ "ids": "all" }`: only those members of the account's group **sound**; the others keep following (they show the shared playback, can drive it and stay aligned) but don't play: they download nothing and only show the shared playback. Every member of a group carries `output` (`true` when it sounds). The leader always sounds: when it isn't listed, the first listed member takes over the lead and the frame carries a `handover` with `reason: "output"`: the queue is read again from the old leader just before, so the music goes on with the whole queue on the new leader. `404` for an id outside the group (or when there is no group), `400` for an empty list. The account's sockets get a `playback_sync` frame. **Response:** the group.
+
+### `DELETE /api/playback/sync`
+
+Client. Ends the group. The account's sockets get `{ "type": "playback_sync", "group": null }`. **Response:** `{ "ok": true }`.
+
+When a leader leaves or drops off the list of players, the server hands the group over without waiting for a request: the first member after it becomes the leader, the old leader leaves `members`, and every socket gets the new group with a `handover`. A leader that reports `stopped` is given 5 seconds to report `playing` or `paused` again (a song change or the end of a song looks like that) before this happens. A follower's `stopped` never removes it from the group: it leaves with [`/leave`](#post-apiplaybacksyncleave), or once it has been gone from the list of players for 90 seconds. Below two members the group ends.
 
 ---
 
@@ -5240,11 +5273,11 @@ When one device takes over what another one of the same account plays ([`POST /a
   "type": "playback_transferred",
   "id": "8uz4d35zjpn2:3f6c…",
   "player": "3f6c…",
-  "to": "Web (Firefox on Linux)"
+  "to": "Firefox on Linux"
 }
 ```
 
-When a device sends a [remote-control command](#post-apiplaybackcommand), that account's sockets get it; the player named by `player` carries it out (`from` is the device that sent it). `position` comes with `seek` and `load`, `queue` with `load`:
+When a device sends a [remote-control command](#post-apiplaybackcommand), that account's sockets get it; the player named by `player` carries it out (`from` is the device that sent it). `position` comes with `seek` and `load`, `queue` with `load`, `level` (`0` to `1`) with `volume`:
 
 ```json
 {
@@ -5252,7 +5285,7 @@ When a device sends a [remote-control command](#post-apiplaybackcommand), that a
   "id": "8uz4d35zjpn2:3f6c…",
   "player": "3f6c…",
   "action": "load",
-  "from": "Web (Firefox on Linux)",
+  "from": "Firefox on Linux",
   "position": 42.0,
   "queue": {
     "items": [{ "title": "Roads", "file": "…", "track_id": "…" }],
@@ -5281,6 +5314,57 @@ Every accepted [playback report](#post-apiactivityplayback) is passed on to the 
 
 ```json
 { "type": "playback_state", "id": "8uz4d35zjpn2:3f6c…", "stopped": true }
+```
+
+Synchronized playback ([`POST /api/playback/sync`](#post-apiplaybacksync)) uses the socket in both directions. Client frames are JSON text; one that is malformed, over 8 KB or of an unknown type is ignored and never closes the socket.
+
+`clock_ping` - to estimate the offset to the server clock. Answered on the same socket with `clock_pong`, which carries the four stamps of an NTP exchange: `t0` (yours, echoed), `t1` (the server clock when the ping arrived) and `t2` (the server clock just before it answered), all in milliseconds since the epoch; `server` (equal to `t1`) stays for the clients that read a single stamp. The server clock is monotonic (anchored once on the epoch), so it doesn't jump when the machine's clock is stepped. Take `t3`, your clock when the answer arrives, then `delay = (t3 - t0) - (t2 - t1)` and `offset = ((t1 - t0) + (t2 - t3)) / 2` (the server clock minus yours). Recommended use: a burst of 8 pings 100 ms apart when you enter a group and after each reconnection, then one ping every 2 seconds while you are a member; keep a sliding window of the last 30 samples, drop those whose `delay` is over 3 times the smallest, take the median offset of the quarter with the smallest `delay`, and estimate the drift (parts per million) by a linear regression of the offset over time to carry the offset between two samples. Read your own clock with a monotonic source (`performance.timeOrigin + performance.now()` in a browser):
+
+```json
+{ "type": "clock_ping", "t0": 1767225600123.4 }
+```
+
+```json
+{
+  "type": "clock_pong",
+  "t0": 1767225600123.4,
+  "t1": 1767225600190.2,
+  "t2": 1767225600190.5,
+  "server": 1767225600190.2
+}
+```
+
+`sync_state` - sent by the group's **leader** (only: a `sync_state` is relayed only when it comes from the leader's own socket, the one opened with `client_id` equal to the leader's player id (the `player` of its reports); one from another socket, for another group id, or when the account has no group, is ignored). The server cleans it (known fields, finite numbers, `track` as in a playback report) and passes it on to every socket of the account, the leader's too. `position` (seconds) is where the leader's song was at the server instant `at` (milliseconds), `latency` the leader's audio output latency in seconds, `index` its place in its queue. When `out` is `true`, `at` is the instant (server clock) at which `position` leaves the leader's **speaker**, not the instant it was decoded: the leader sets it from the Web Audio output timestamp (`AudioContext.getOutputTimestamp()`), and followers then must not subtract `latency` again (`expected = position + (serverNow - at) / 1000 + latencySelf + userOffset`). Without `out` (absent, as before) `at` is the decode instant and the original formula, with the latency gap, applies. `file` or `track_id` is filled in when the library knows the other one:
+
+```json
+{
+  "type": "sync_state",
+  "group": "k3Xq9w",
+  "track": { "title": "Roads", "artist": "Portishead", "album": "Dummy", "duration": 305, "file": "…", "track_id": "…" },
+  "index": 0,
+  "position": 54.2,
+  "at": 1767225600190.2,
+  "playing": true,
+  "latency": 0.04
+}
+```
+
+`presence` - sent by every socket that wants to take part in the **automatic group**: on opening, whenever its switch changes and every 30 seconds. The server keeps, per account, the sockets that announced themselves in the last 90 seconds (a closed socket is dropped at once), with their `auto_sync` and paired device. `auto_sync` (default `true`) is the device's _Sync automatically_ switch; `browser` (optional) is an id the tabs of one browser share, for a browser that has no paired device. `volume` (optional, `0` to `1`) is the device's own volume: send it with every announcement and again as soon as it changes, so the devices that play nothing, or sound nowhere, show their level too. A present device is a group member under the id `<device id>:<client_id>` (the same form as a session id) and may play nothing. Of the sockets of one device only one is a candidate: the one that plays, else the one that connected last:
+
+```json
+{ "type": "presence", "auto_sync": true, "browser": "k3x9a1b2c3", "name": "Living room PC", "volume": 0.85 }
+```
+
+When a device plays (a `playing` [report](#post-apiactivityplayback)) while another device of the account is present with `auto_sync` on, the server makes a group with the playing device as leader and every present `auto_sync` device as a member, and only the one that played sounds (`output`). With a group already there, the playing device that isn't a member joins it and leads, and devices that become present (or have switched `auto_sync` on) are added silently. A device that announces `auto_sync: false` leaves the group and isn't added again. The account's sockets are told who is present with `{ "type": "presence", "devices": [{ "id": "…", "player": "…", "auto_sync": true, "label": "Living room PC", "volume": 0.85 }] }` whenever that set (or a device's volume) changes. `volume` is missing for a device that never said. `label` is the name the account's playback sessions give that device: the paired device's name; for a browser the `name` it sent (optional text, one line, 40 characters at most: the _Name of this device_ field of the Devices panel, which a new `presence` can change or empty); else the host name the network gives the client's address (reverse DNS, first label only, e.g. `GROSPC`; looked up once an hour per address and never while a frame is handled); else `Firefox on Linux` from the User-Agent (`Web` for an unknown client). It may be empty.
+
+`playback_sync` - the account's group changed (`group` is `null` when there is none). Whenever the leader changes (the leader stopped, left or dropped off, a member was granted [`/lead`](#post-apiplaybacksynclead), or the output moved to another device) it carries `handover`: `from` the previous leader's session id, `reason` why (`gone` the leader stopped or dropped off, `leave` it left, `take`, `claim` or `output` the user chose it: no "took over" notice is due for these three), `queue` the leader's queue as last known (`{ items, index }` or `null`) and `state` its last `sync_state` (or `null`), so the new leader can carry on from there:
+
+```json
+{
+  "type": "playback_sync",
+  "group": { "id": "k3Xq9w", "leader": { "id": "…", "player": "…", "output": true }, "members": [{ "id": "…", "player": "…", "output": true }] },
+  "handover": { "from": "…", "reason": "gone", "queue": { "items": [], "index": 0 }, "state": null }
+}
 ```
 
 When an app is paired, the web page showing the code learns it at once:

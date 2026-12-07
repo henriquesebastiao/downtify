@@ -29,6 +29,9 @@ const showPublicPlaylists = ref(true)
 // Whether the admin lets users share playlists at all.
 const playlistSharing = ref(true)
 const ready = ref(false)
+// Whether this tab is a member of a synchronized playback group
+// (model/sync.js keeps it).
+const inSyncGroup = ref(false)
 let started = false
 
 function current() {
@@ -107,6 +110,7 @@ async function start() {
 
 // ── Playback reports ──────────────────────────────────────────────────
 const HEARTBEAT_MS = 30000
+const VOLUME_REPORT_MS = 200
 let reporting = false
 // Sends a report at once (set up by startPlaybackReports).
 let sendNow = () => {}
@@ -127,6 +131,8 @@ function startPlaybackReports() {
   let pausedAt = 0
 
   function send(state) {
+    // A remote view (a silent group member) isn't this tab's own playback.
+    if (player.remoteView?.value) return
     const track = player.currentTrack.value
     // The queue only goes along when it changed: the server keeps the
     // last one, and heartbeats stay small.
@@ -140,6 +146,7 @@ function startPlaybackReports() {
       state,
       position: player.currentTime.value,
       queue: signature !== lastQueue ? queue : null,
+      volume: player.volume?.value,
     })
     if (!report) return
     lastSent = Date.now()
@@ -163,12 +170,25 @@ function startPlaybackReports() {
     () => [player.currentTrack.value?.file, player.isPlaying.value],
     ([file, playing]) => {
       if (!file) {
-        if (lastFile) send('stopped')
+        // A member's player may empty at a song's end or while the
+        // group changes song: the group goes on, so it isn't a stop (the
+        // server forgets a silent player by itself). Closing the page is.
+        if (lastFile && !inSyncGroup.value) send('stopped')
         lastFile = ''
         return
       }
       const state = playing ? 'playing' : 'paused'
       if (file !== lastFile || state !== lastState) send(state)
+    }
+  )
+  // A new volume (the slider, or another device's order) goes out on its
+  // own, slowly enough for a drag not to flood the server.
+  let volumeTimer = null
+  watch(
+    () => player.volume?.value,
+    () => {
+      clearTimeout(volumeTimer)
+      volumeTimer = setTimeout(() => sendNow(), VOLUME_REPORT_MS)
     }
   )
   watch(player.currentTime, () => {
@@ -201,6 +221,7 @@ export function useAccount() {
     showPublicPlaylists,
     playlistSharing,
     ready,
+    inSyncGroup,
     start,
     startPlaybackReports,
     reportNow,

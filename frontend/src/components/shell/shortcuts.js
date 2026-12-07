@@ -1,5 +1,9 @@
 // Global keyboard shortcuts (ignored while typing in a field).
 import { onBeforeUnmount, onMounted } from 'vue'
+import { stepLevel } from '/src/lib/volume'
+
+// One key press moves the volume slider by this many percent (not the gain).
+const VOLUME_STEP = 5
 
 export const SHORTCUTS = [
   { keys: ['Space'], label: 'shortcuts.playPause' },
@@ -101,12 +105,12 @@ export function createShortcutHandler({
       case 'ArrowUp':
         if (!player.currentTrack.value) return
         event.preventDefault()
-        player.setVolume(player.volume.value + 0.05)
+        player.setVolume(stepLevel(player.volume.value, VOLUME_STEP))
         break
       case 'ArrowDown':
         if (!player.currentTrack.value) return
         event.preventDefault()
-        player.setVolume(player.volume.value - 0.05)
+        player.setVolume(stepLevel(player.volume.value, -VOLUME_STEP))
         break
       default:
         handleLetter(event)

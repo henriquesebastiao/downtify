@@ -75,6 +75,7 @@ import TrackOriginDialog from '../monitor/TrackOriginDialog.vue'
 import API from '/src/model/api'
 import { useAccount } from '/src/model/account'
 import { useHandoff } from '/src/model/handoff'
+import { useSync } from '/src/model/sync'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
 import { usePlayer } from '/src/model/player'
@@ -89,6 +90,7 @@ import { prefetchRoutes } from '/src/lib/prefetch'
 const auth = useAuth()
 const account = useAccount()
 const handoff = useHandoff()
+const sync = useSync()
 const { t } = useI18n()
 const player = usePlayer()
 const { showLyrics } = usePlayerPrefs()
@@ -146,6 +148,7 @@ watch(
     account.start()
     account.startPlaybackReports()
     handoff.start()
+    sync.start()
   },
   { immediate: true }
 )

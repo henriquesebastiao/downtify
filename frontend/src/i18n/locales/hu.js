@@ -1526,6 +1526,51 @@ export default {
     sentTo: 'Lejátszás itt: {device}',
     commandFailed: '{device} nem érhető el',
   },
+  sync: {
+    playInSync: 'Lejátszás szinkronban',
+    pickDevices: 'Válaszd ki a szinkronban játszó eszközöket',
+    thisDevice: 'Ez az eszköz',
+    start: 'Szinkron indítása',
+    cancel: 'Mégse',
+    leave: 'Kilépés a szinkronból',
+    stop: 'Szinkron leállítása',
+    delay: 'Szinkronkésleltetés',
+    delayValue: '{ms} ms',
+    delayHint:
+      'Csak ezt az eszközt tolja el. Növeld, ha egy Bluetooth-hangszóró késve szól.',
+    failed: 'Nem sikerült elindítani a szinkron lejátszást',
+    noSong:
+      'Ez a szám itt nincs a könyvtáradban, ezért nem játszható szinkronban',
+    tookOver: '{device} átvette a vezetést',
+    join: 'Csatlakozás a szinkronhoz',
+    joinPrompt: 'Koppints, hogy a többi eszközzel szinkronban szóljon',
+    joinPromptDevice:
+      'Koppints, hogy a(z) {device} eszközzel szinkronban szóljon',
+    delayLess: 'Szinkronkésleltetés: 10 ms-mal kevesebb',
+    delayMore: 'Szinkronkésleltetés: 10 ms-mal több',
+    latency: 'Mért kimeneti késleltetés: {ms} ms',
+    autoSync: 'Automatikus szinkronizálás',
+    autoSyncHint:
+      'Az eszközeid alapból követik egymást. A hang csak egy eszközön szól, hacsak nem választasz többet.',
+    playHere: 'Lejátszás itt',
+    playThere: 'Lejátszás ott',
+    playAll: 'Lejátszás minden eszközön',
+    tapToListen: 'Koppints, hogy itt hallgasd',
+    deviceName: 'Ez az eszköz neve',
+    deviceNameHint:
+      'A többi eszköz ezen a néven listázza ezt az eszközt. Hagyd üresen, hogy a hálózat által adott nevet használja.',
+    deviceNamePlaceholder: 'pl. nappali gép',
+    settings: 'Beállítások',
+    soundOn: 'Hang itt: {device}',
+    lastSpeaker: 'Legalább egy eszköznek hangot kell lejátszania',
+    volumeOf: 'Hangerő: {device}',
+    volumeValue: '{percent}%',
+    outputHint:
+      'Koppints egy eszközre, hogy csak ott szóljon. A hangszóró hozzáadja vagy eltávolítja.',
+    ownPlayback: 'Önállóan játszanak',
+    alone:
+      'Nyisd meg a Downtifyt egy másik eszközön a szinkronizált lejátszáshoz.',
+  },
   player: {
     unlockLayout: 'Lejátszó elrendezésének feloldása',
     lockLayout: 'Lejátszó elrendezésének zárolása',

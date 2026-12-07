@@ -90,9 +90,29 @@ A fila, a faixa atual, a posição, o aleatório e a repetição são lembrados,
 
 ## Continuar em outro dispositivo
 
-Quando a mesma conta toca música em outro lugar — outro navegador, outra aba ou um app compatível —, um botão **Continuar aqui** (duas telas) aparece à direita da barra superior. Ele lista esses dispositivos com a música que cada um toca; escolha um e a fila dele é carregada aqui, na música e no ponto em que estava, enquanto o outro dispositivo pausa e informa para onde a música foi.
+Quando a mesma conta toca música em outro lugar — outro navegador, outra aba ou um app compatível —, um botão **Dispositivos** (duas telas) aparece à direita da barra superior. Ele abre um painel que lista cada outro dispositivo com seu nome, a música que toca e se está tocando ou pausado. Só aparece enquanto houver pelo menos um outro dispositivo por perto.
+
+Para cada dispositivo, você pode:
+
+- usar **Música anterior**, **Tocar** / **Pausar** e **Próxima música** para controlá-lo daqui;
+- **Continuar aqui**: a fila dele é carregada aqui, na música e no ponto em que estava, e o outro dispositivo pausa e informa para onde a música foi;
+- **Ouvir lá**: enviar a fila e a posição desta aba para esse dispositivo, que começa a tocá-la enquanto esta aba pausa. Só aparece enquanto esta aba tiver uma música da sua biblioteca carregada, e um dispositivo que não pode ser alcançado mostra um erro.
+
+A lista acompanha os dispositivos ao vivo. Um dispositivo pausado continua nela e ainda pode ser controlado por até 30 minutos depois de pausar.
 
 Só os seus próprios dispositivos aparecem, nunca os de outra conta. Um dispositivo sai da lista cerca de 90 segundos depois de parar de tocar ou ser fechado. Passam as músicas da sua biblioteca: músicas em streaming não baixadas, prévias e podcasts não são transferidos. Os apps participam assim que oferecerem suporte (veja o [contrato de clientes móveis](../mobile-client-contract.md#continue-on-another-device)).
+
+### Tocar em sincronia
+
+Vários dos seus dispositivos podem tocar a mesma música no mesmo instante, em um cômodo ou em vários. No painel **Dispositivos**, **Tocar em sincronia** permite marcar os dispositivos que entram (**Este dispositivo** incluído; pelo menos dois) e depois **Iniciar sincronia**. O dispositivo que está tocando lidera (esta aba primeiro); os outros o seguem, carregam a música dele e ficam a poucos milissegundos dele. Pausar, avançar ou trocar de música no líder move todos. O painel mostra a música do grupo com uma única fileira **Música anterior**, **Tocar** / **Pausar**, **Próxima música** para todo o grupo, e depois uma linha por dispositivo: toque em um dispositivo para tocar só nele (**Tocar aqui** / **Tocar lá**); o botão de alto-falante da linha o adiciona às saídas ou o retira (o último dispositivo que toca não pode ser silenciado); **Tocar tudo** faz todos tocarem. Os botões **Música anterior**, **Tocar** / **Pausar** e **Próxima música** pressionados em um seguidor são enviados ao líder.
+
+- **Sair da sincronia** tira este dispositivo e deixa os outros tocando; **Parar a sincronia** encerra o grupo para todos.
+- **Atraso de sincronia** (de −500 a +500 ms, guardado neste dispositivo) desloca apenas este dispositivo. Aumente para uma caixa Bluetooth que toca atrasada, diminua para uma que toca adiantada, até as caixas se alinharem de ouvido. Os navegadores informam a latência da saída de áudio apenas de forma aproximada, então este controle serve para ajustar finamente uma saída sem fio.
+- **O volume** é de cada dispositivo: cada linha do painel Dispositivos (este dispositivo, os outros e os que tocam por conta própria) tem um controle de volume que ajusta o do dispositivo, aqui ou à distância; o dispositivo o aplica e o informa de volta. Não é o botão do alto-falante: o alto-falante inclui o dispositivo no som do grupo ou o retira, o controle só muda o quanto ele toca alto (um dispositivo em 0 ainda conta como tocando). O líder não impõe seu volume aos outros e um seguidor não repassa o seu; um dispositivo silencioso guarda seu nível para quando receber o som; um dispositivo que não informa o volume (um app mais antigo) não mostra o controle.
+- Enquanto um dispositivo está em um grupo, sua própria configuração de velocidade de reprodução fica de lado e é restaurada quando ele sai; um seguidor nunca passa sozinho para a próxima música, ele espera o líder.
+- Se o líder sumir (a aba fecha, ele para, perde a rede), o próximo dispositivo do grupo assume e a música continua sem interrupção; uma mensagem discreta diz qual dispositivo assumiu. Um líder que apenas fica em silêncio é substituído após cerca de 4 segundos, e os seguidores continuam tocando por conta própria nesse meio-tempo.
+
+Precisão: após alguns segundos, os dispositivos se acertam em cerca de 30 ms uns dos outros (a meta; depende da saída de áudio de cada dispositivo e do tempo de ida e volta da rede, medido a cada 30 segundos). Um dispositivo muito fora salta para o ponto certo, um quase certo acelera ou desacelera até 5 % sem mudar o tom. Limites: só músicas da sua biblioteca tocam em sincronia (um seguidor que não tem a música avisa), só os seus próprios dispositivos podem entrar, um dispositivo precisa ter informado uma reprodução (uma música carregada) para aparecer como **Este dispositivo**, e saídas sem fio acrescentam uma latência que nenhum navegador consegue medir com exatidão.
 
 ## Teclado e teclas de mídia
 

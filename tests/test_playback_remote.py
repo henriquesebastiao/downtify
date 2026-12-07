@@ -323,3 +323,128 @@ def test_stopping_broadcasts_stopped(client, sent):
         'id': session_id,
         'stopped': True,
     }
+
+
+# ── the volume ──────────────────────────────────────────────────────────
+
+
+def test_a_volume_order_reaches_the_player(client, sent):
+    phone = _phone('maria')
+    _play(client, phone)
+    session_id = _session_id(client, phone)
+    sent.clear()
+
+    for level in (0, 0.4, 1):
+        response = client.post(
+            '/api/playback/command',
+            json={'id': session_id, 'action': 'volume', 'level': level},
+            headers=phone,
+        )
+        assert response.status_code == 200
+    assert [m['level'] for _user, m in sent] == [0.0, 0.4, 1.0]
+    message = sent[1][1]
+    assert message['type'] == 'playback_command'
+    assert message['action'] == 'volume'
+    assert message['id'] == session_id
+    assert message['player'] == 'app'
+    assert 'position' not in message
+    assert 'queue' not in message
+
+
+def test_a_volume_order_needs_a_level_in_range(client, sent):
+    phone = _phone('maria')
+    _play(client, phone)
+    session_id = _session_id(client, phone)
+    sent.clear()
+    for body in (
+        {},
+        {'level': -0.1},
+        {'level': 1.1},
+        {'level': 'loud'},
+        {'level': True},
+        {'level': None},
+    ):
+        response = client.post(
+            '/api/playback/command',
+            json={'id': session_id, 'action': 'volume', **body},
+            headers=phone,
+        )
+        assert response.status_code == 400, body
+    assert sent == []
+
+
+def test_other_accounts_players_keep_their_volume(client, sent):
+    phone = _phone('maria')
+    _play(client, phone)
+    session_id = _session_id(client, phone)
+    sent.clear()
+    admin = _browser(client)
+    for target in (session_id, 'nope'):
+        response = admin.post(
+            '/api/playback/command',
+            json={'id': target, 'action': 'volume', 'level': 0.2},
+        )
+        assert response.status_code == 404
+    assert sent == []
+
+
+def test_a_device_playing_nothing_takes_a_volume_order(client, sent):
+    phone = _phone('maria')
+    user_id = app_state.state.auth.users.by_username('maria')['id']
+    presence = app_state.state.sync_groups.presence
+    presence.announce(user_id, 'tab-idle', 'dev-1', volume=0.5)
+    [idle] = presence.devices(user_id)
+    assert idle['volume'] == 0.5
+    sent.clear()
+
+    response = client.post(
+        '/api/playback/command',
+        json={'id': idle['id'], 'action': 'volume', 'level': 0.1},
+        headers=phone,
+    )
+    assert response.status_code == 200
+    [(to, message)] = sent
+    assert to == user_id
+    assert message['player'] == 'tab-idle'
+    assert message['level'] == 0.1
+    # Only the volume reaches a device that has no session.
+    again = client.post(
+        '/api/playback/command',
+        json={'id': idle['id'], 'action': 'pause'},
+        headers=phone,
+    )
+    assert again.status_code == 404
+
+
+def test_the_volume_shows_in_the_sessions(client, sent):
+    phone = _phone('maria')
+    _play(client, phone)
+    [session] = client.get('/api/playback/sessions', headers=phone).json()
+    # An older client says nothing: no field.
+    assert 'volume' not in session
+
+    _play(client, phone, volume=0.456)
+    [session] = client.get('/api/playback/sessions', headers=phone).json()
+    assert session['volume'] == 0.46
+    states = [m for _u, m in sent if m.get('type') == 'playback_state']
+    assert states[-1]['session']['volume'] == 0.46
+
+    # A report without it keeps the last one; a bad one is ignored.
+    _play(client, phone)
+    _play(client, phone, volume='loud')
+    [session] = client.get('/api/playback/sessions', headers=phone).json()
+    assert session['volume'] == 0.46
+
+    _play(client, phone, volume=7)
+    [session] = client.get('/api/playback/sessions', headers=phone).json()
+    assert session['volume'] == 1.0
+
+
+def test_a_volume_report_is_cleaned():
+    now = NowPlaying()
+    now.report(
+        player='dev:app', state='playing', track=ROADS, volume=0.5, **COMMON
+    )
+    assert now.session(1, 'dev:app')['volume'] == 0.5
+    now.report(player='dev:app', state='paused', track=ROADS, **COMMON)
+    assert now.session(1, 'dev:app')['volume'] == 0.5

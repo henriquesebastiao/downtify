@@ -7,15 +7,15 @@
       @click="player.toggleMute()"
     />
     <SliderBar
-      :model-value="player.isMuted.value ? 0 : player.volume.value * 100"
+      :model-value="sliderPercent"
       :label="t('player.volume')"
-      :value-text="`${Math.round(player.volume.value * 100)}%`"
+      :value-text="`${Math.round(sliderPercent)}%`"
       :step="5"
       :class="width"
       :track-class="trackClass"
       :fill-class="fillClass"
       :thumb-class="thumbClass"
-      @update:model-value="(v) => player.setVolume(v / 100)"
+      @update:model-value="setPosition"
     />
   </div>
 
@@ -52,16 +52,16 @@
             @click="player.toggleMute()"
           />
           <SliderBar
-            :model-value="player.isMuted.value ? 0 : player.volume.value * 100"
+            :model-value="sliderPercent"
             :label="t('player.volume')"
-            :value-text="`${Math.round(player.volume.value * 100)}%`"
+            :value-text="`${Math.round(sliderPercent)}%`"
             :step="5"
             class="w-32"
             :track-class="trackClass"
             :fill-class="fillClass"
             :thumb-class="thumbClass"
             always-thumb
-            @update:model-value="(v) => player.setVolume(v / 100)"
+            @update:model-value="setPosition"
           />
         </div>
       </Transition>
@@ -75,6 +75,7 @@ import SliderBar from './SliderBar.vue'
 import UiIconButton from '../ui/UiIconButton.vue'
 import { usePlayer } from '/src/model/player'
 import { popoverOrigin } from '/src/lib/motion'
+import { gainFromSlider, sliderFromGain, volumeIcon } from '/src/lib/volume'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -89,10 +90,18 @@ const props = defineProps({
 const player = usePlayer()
 const { t } = useI18n()
 
-const icon = computed(() => {
-  if (player.isMuted.value || player.volume.value === 0) return 'volume-mute'
-  return player.volume.value < 0.5 ? 'volume-low' : 'volume'
-})
+// The slider shows a position on the perceptual scale; the player keeps
+// the gain (lib/volume.js).
+const sliderPercent = computed(() =>
+  player.isMuted.value ? 0 : (sliderFromGain(player.volume.value) ?? 0) * 100
+)
+const icon = computed(() =>
+  volumeIcon(player.volume.value, player.isMuted.value)
+)
+
+function setPosition(percent) {
+  player.setVolume(gainFromSlider(percent / 100) ?? 0)
+}
 
 const open = ref(false)
 const trigger = ref(null)

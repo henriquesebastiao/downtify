@@ -219,6 +219,21 @@ describe('usePlayer queue', () => {
     expect(upcoming()).toEqual([])
   })
 
+  it('keeps the volume through a sync alignment and a song change', () => {
+    const saved = []
+    globalThis.localStorage.setItem = (key, value) => saved.push([key, value])
+    player.setVolume(0.3)
+    expect(player.volume.value).toBe(0.3)
+    expect(saved).toContainEqual(['downtify-player-volume', '0.3'])
+    // What a follower's alignment does: speed and seeks only.
+    player.setRateOverride(1.02)
+    player.seek(5)
+    player.setRateOverride(null)
+    player.next()
+    expect(player.volume.value).toBe(0.3)
+    expect(player.getAudio().volume).toBe(0.3)
+  })
+
   it('stops after the last track unless repeating', () => {
     player.playAt(2)
     player.next()

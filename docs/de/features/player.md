@@ -90,9 +90,29 @@ Warteschlange, aktueller Titel, seine Position, Zufall und Wiederholen werden ge
 
 ## Auf einem anderen Gerät fortsetzen
 
-Spielt dasselbe Konto woanders Musik – in einem anderen Browser, einem anderen Tab oder einer App, die das unterstützt –, erscheint rechts in der oberen Leiste die Schaltfläche **Hier fortsetzen** (zwei Bildschirme). Sie listet diese Geräte mit dem Titel, den jedes gerade spielt; wähle eines, und seine Warteschlange wird hier geladen, beim Titel und an der Stelle, die es erreicht hatte. Das andere Gerät pausiert und zeigt an, wohin die Musik gewechselt ist.
+Spielt dasselbe Konto woanders Musik – in einem anderen Browser, einem anderen Tab oder einer App, die das unterstützt –, erscheint rechts in der oberen Leiste die Schaltfläche **Geräte** (zwei Bildschirme). Sie öffnet ein Panel, das jedes andere Gerät mit seinem Namen, dem gespielten Titel und dem Status (Wiedergabe oder pausiert) auflistet. Es erscheint nur, solange mindestens ein anderes Gerät da ist.
+
+Für jedes Gerät kannst du:
+
+- mit **Vorheriger Titel**, **Wiedergabe** / **Pause** und **Nächster Titel** es von hier aus steuern;
+- **Hier fortsetzen**: Seine Warteschlange wird hier geladen, beim Titel und an der Stelle, die es erreicht hatte, und das andere Gerät pausiert und zeigt an, wohin die Musik gewechselt ist;
+- **Dort anhören**: Die Warteschlange und Position dieses Tabs an das Gerät schicken, das sie abspielt, während dieser Tab pausiert. Das erscheint nur, solange in diesem Tab ein Titel aus deiner Bibliothek geladen ist, und ein nicht erreichbares Gerät zeigt einen Fehler.
+
+Die Liste folgt den Geräten live. Ein pausiertes Gerät bleibt in der Liste und lässt sich noch bis zu 30 Minuten nach der Pause steuern.
 
 Aufgeführt werden nur deine eigenen Geräte, nie die eines anderen Kontos. Ein Gerät verschwindet etwa 90 Sekunden, nachdem es aufgehört hat zu spielen oder geschlossen wurde, aus der Liste. Übernommen werden die Titel deiner Bibliothek: gestreamte, nicht heruntergeladene Titel, Hörproben und Podcasts gehen nicht mit. Apps machen mit, sobald sie es unterstützen (siehe den [Vertrag für mobile Clients](../mobile-client-contract.md#continue-on-another-device)).
+
+### Synchron abspielen
+
+Mehrere deiner Geräte können denselben Titel im selben Moment spielen, in einem Raum oder in mehreren. Im Panel **Geräte** lässt dich **Synchron abspielen** die teilnehmenden Geräte ankreuzen (**Dieses Gerät** eingeschlossen; mindestens zwei) und dann **Synchronisation starten**. Das Gerät, das gerade spielt, führt (zuerst dieser Tab); die anderen folgen ihm, laden seinen Titel und bleiben wenige Millisekunden hinter ihm. Pausieren, Spulen oder Titelwechsel am Anführer bewegt alle. Das Panel zeigt den Titel der Gruppe mit einer einzigen Reihe **Vorheriger Titel**, **Wiedergabe** / **Pause**, **Nächster Titel** für die ganze Gruppe, dann eine Zeile je Gerät: Tippe auf ein Gerät, um nur dort zu spielen (**Hier abspielen** / **Dort abspielen**); der Lautsprecher-Knopf der Zeile fügt es den Ausgaben hinzu oder nimmt es heraus (das letzte tönende Gerät lässt sich nicht abschalten); **Alle abspielen** lässt alle klingen. Die Tasten **Vorheriger Titel**, **Wiedergabe** / **Pause** und **Nächster Titel** an einem folgenden Gerät werden an den Anführer geschickt.
+
+- **Synchronisation verlassen** nimmt dieses Gerät heraus und lässt die anderen weiterspielen; **Synchronisation beenden** beendet die Gruppe für alle.
+- **Synchronisationsverzögerung** (−500 bis +500 ms, auf diesem Gerät gespeichert) verschiebt nur dieses Gerät. Erhöhe sie bei einem Bluetooth-Lautsprecher, der zu spät klingt, senke sie bei einem, der zu früh klingt, bis die Lautsprecher nach Gehör zusammenpassen. Browser melden die Latenz der Audioausgabe nur grob, deshalb dient dieser Regler dem Feinabgleich eines drahtlosen Ausgangs.
+- **Die Lautstärke** gehört zu jedem Gerät einzeln: Jede Zeile im Geräte-Bereich (dieses Gerät, die anderen und die, die für sich spielen) hat einen Lautstärkeregler, der die Lautstärke dieses Geräts einstellt, hier oder aus der Ferne; das Gerät übernimmt sie und meldet sie zurück. Das ist nicht die Lautsprecher-Taste: Der Lautsprecher nimmt das Gerät in den Ton der Gruppe auf oder heraus, der Regler ändert nur, wie laut es spielt (ein Gerät auf 0 zählt weiter als spielend). Der Leader zwingt den anderen seine Lautstärke nicht auf, und ein Follower gibt seine nicht weiter; ein stilles Gerät behält seinen Pegel für den Moment, in dem es den Ton bekommt; ein Gerät, das seine Lautstärke nicht meldet (eine ältere App), zeigt keinen Regler.
+- Solange ein Gerät in einer Gruppe ist, wird seine eigene Wiedergabegeschwindigkeit beiseitegelegt und beim Verlassen wiederhergestellt; ein folgendes Gerät springt nie von selbst zum nächsten Titel, es wartet auf den Anführer.
+- Verschwindet der Anführer (sein Tab schließt sich, er stoppt, er verliert das Netz), übernimmt das nächste Gerät der Gruppe und die Musik läuft ohne Unterbrechung weiter; eine dezente Meldung nennt das Gerät. Ein Anführer, der nur verstummt, wird nach etwa 4 Sekunden ersetzt, und die folgenden Geräte spielen währenddessen allein weiter.
+
+Genauigkeit: Nach wenigen Sekunden liegen die Geräte etwa 30 ms auseinander (das Ziel; es hängt von der Audioausgabe jedes Geräts und der Netzwerk-Laufzeit ab, die alle 30 Sekunden gemessen wird). Ein Gerät, das weit daneben liegt, springt an die richtige Stelle, ein fast richtiges wird bis zu 5 % schneller oder langsamer, ohne die Tonhöhe zu ändern. Grenzen: Nur Titel deiner Bibliothek spielen synchron (ein folgendes Gerät ohne den Titel meldet das), nur deine eigenen Geräte können teilnehmen, ein Gerät muss eine Wiedergabe gemeldet haben (ein Titel geladen), um als **Dieses Gerät** zu erscheinen, und drahtlose Ausgänge fügen eine Latenz hinzu, die kein Browser genau messen kann.
 
 ## Tastatur und Medientasten
 

@@ -90,9 +90,29 @@ La file, le morceau actuel, sa position, l’aléatoire et la répétition sont 
 
 ## Continuer sur un autre appareil
 
-Quand le même compte écoute de la musique ailleurs — un autre navigateur, un autre onglet ou une application qui le prend en charge —, un bouton **Continuer ici** (deux écrans) apparaît à droite de la barre du haut. Il liste ces appareils avec le titre que chacun joue ; choisissez-en un et sa file se charge ici, au titre et à l’instant où il en était, tandis que l’autre appareil se met en pause et indique où la musique est partie.
+Quand le même compte écoute de la musique ailleurs — un autre navigateur, un autre onglet ou une application qui le prend en charge —, un bouton **Appareils** (deux écrans) apparaît à droite de la barre du haut. Il ouvre un panneau qui liste chaque autre appareil avec son nom, le titre qu’il joue et s’il est en lecture ou en pause. Il ne s’affiche que tant qu’au moins un autre appareil est là.
+
+Pour chaque appareil, vous pouvez :
+
+- utiliser **Titre précédent**, **Lecture** / **Pause** et **Titre suivant** pour le piloter d’ici ;
+- **Continuer ici** : sa file se charge ici, au titre et à l’instant où il en était, et l’autre appareil se met en pause et indique où la musique est partie ;
+- **Écouter là-bas** : envoyer la file et la position de cet onglet à cet appareil, qui se met à la jouer pendant que cet onglet se met en pause. Cette action n’apparaît que lorsque cet onglet a un titre de votre bibliothèque chargé, et un appareil injoignable affiche une erreur.
+
+La liste suit les appareils en direct. Un appareil en pause reste dans la liste et peut encore être piloté jusqu’à 30 minutes après sa mise en pause.
 
 Seuls vos propres appareils sont listés, jamais ceux d’un autre compte. Un appareil disparaît de la liste environ 90 secondes après avoir cessé de jouer ou avoir été fermé. Seuls les titres de votre bibliothèque passent d’un appareil à l’autre : les titres diffusés sans être téléchargés, les extraits et les podcasts ne suivent pas. Les applications y participent dès qu’elles le prennent en charge (voir le [contrat des clients mobiles](../mobile-client-contract.md#continue-on-another-device)).
+
+### Lire en synchronisé
+
+Plusieurs de vos appareils peuvent jouer le même titre au même instant, dans une même pièce ou dans plusieurs. Dans le panneau **Appareils**, **Lire en synchronisé** vous laisse cocher les appareils à joindre (**Cet appareil** compris ; au moins deux), puis **Démarrer la synchro**. L’appareil qui joue mène (cet onglet en premier) ; les autres le suivent, chargent son titre et restent à quelques millisecondes de lui. Mettre en pause, avancer ou changer de titre sur le meneur déplace tout le monde. Le panneau montre le titre joué par le groupe avec une seule rangée **Titre précédent**, **Lecture** / **Pause**, **Titre suivant** pour tout le groupe, puis une ligne par appareil : touchez un appareil pour jouer seulement là (**Jouer ici** / **Jouer là-bas**), le bouton haut-parleur de sa ligne l’ajoute aux sorties ou l’en retire (le dernier appareil qui sonne ne peut pas être coupé), **Tout lire** les fait tous sonner. Les boutons **Titre précédent**, **Lecture** / **Pause** et **Titre suivant** pressés sur un suiveur sont envoyés au meneur.
+
+- **Quitter la synchro** retire cet appareil et laisse les autres jouer ; **Arrêter la synchro** met fin au groupe pour tout le monde.
+- **Décalage de synchro** (−500 à +500 ms, conservé sur cet appareil) ne décale que cet appareil. Augmentez-le pour une enceinte Bluetooth qui sonne en retard, diminuez-le pour une qui sonne en avance, jusqu’à ce que les enceintes soient alignées à l’oreille. Les navigateurs ne signalent la latence de sortie audio que grossièrement : ce curseur sert donc à régler finement une sortie sans fil.
+- **Le volume** est propre à chaque appareil : chaque ligne du panneau Appareils (cet appareil, les autres et ceux qui jouent de leur côté) a un curseur de volume qui règle celui de l’appareil, ici ou à distance ; l’appareil l’applique puis le signale. Ce n’est pas le bouton haut-parleur : le haut-parleur ajoute l’appareil au son du groupe ou le retire, le curseur ne change que la force du son (un appareil à 0 compte toujours comme jouant le son). Le meneur n’impose pas son volume aux autres et un suiveur ne transmet pas le sien ; un appareil silencieux garde son niveau pour le moment où il recevra le son ; un appareil qui ne signale pas son volume (une application plus ancienne) n’a pas de curseur.
+- Tant qu’un appareil est dans un groupe, son réglage de vitesse de lecture est mis de côté, puis rétabli quand il quitte le groupe ; un suiveur ne passe jamais seul au titre suivant, il attend le meneur.
+- Si le meneur disparaît (son onglet se ferme, il s’arrête, il perd le réseau), l’appareil suivant du groupe prend le relais et la musique continue sans coupure ; un message discret indique quel appareil l’a fait. Un meneur qui devient simplement silencieux est remplacé au bout d’environ 4 secondes, et les suiveurs continuent de jouer seuls entre-temps.
+
+Précision : après quelques secondes, les appareils se calent à environ 30 ms les uns des autres (l’objectif ; cela dépend de la sortie audio de chaque appareil et de l’aller-retour réseau, mesuré toutes les 30 secondes). Un appareil très éloigné saute au bon endroit, un appareil presque juste accélère ou ralentit jusqu’à 5 % sans changer la hauteur. Limites : seuls les titres de votre bibliothèque jouent en synchro (un suiveur qui n’a pas le titre le dit), seuls vos propres appareils peuvent se joindre, un appareil doit avoir signalé une lecture (un titre chargé) pour apparaître comme **Cet appareil**, et les sorties sans fil ajoutent une latence qu’aucun navigateur ne peut mesurer exactement.
 
 ## Clavier et touches multimédias
 

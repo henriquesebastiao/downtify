@@ -61,6 +61,17 @@ describe('playbackReport', () => {
     duration: 305.2,
   }
 
+  it('carries the (clamped) volume only when there is one', () => {
+    const base = { player: 'tab', state: 'playing' }
+    expect(playbackReport(track, { ...base, volume: 0.4 }).volume).toBe(0.4)
+    expect(playbackReport(track, { ...base, volume: 0 }).volume).toBe(0)
+    expect(playbackReport(track, { ...base, volume: 3 }).volume).toBe(1)
+    expect(playbackReport(track, base)).not.toHaveProperty('volume')
+    expect(
+      playbackReport(track, { ...base, volume: undefined })
+    ).not.toHaveProperty('volume')
+  })
+
   it('describes the song for the Activity page', () => {
     expect(
       playbackReport(track, { player: 'tab', state: 'playing', position: 12.7 })

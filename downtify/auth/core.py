@@ -1164,6 +1164,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_READ, r'^/api/playback/sessions$', CLIENT),
         (_m('POST'), r'^/api/playback/transfer$', CLIENT),
         (_m('POST'), r'^/api/playback/command$', CLIENT),
+        (_m('GET', 'HEAD', 'POST', 'DELETE'), r'^/api/playback/sync$', CLIENT),
+        (_m('POST'), r'^/api/playback/sync/(leave|lead|output)$', CLIENT),
         (_READ, r'^/api/monitor/playlists$', CLIENT),
         (_READ, r'^/api/check_update$', CLIENT),
         # Aurral's Downtify plugin, with a key made under Settings >

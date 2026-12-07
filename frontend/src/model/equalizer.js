@@ -27,6 +27,7 @@ import {
   presetGains,
   snapGain,
 } from '/src/lib/equalizer'
+import { outputLatencyFrom } from '/src/lib/sync'
 
 const STORAGE_KEY = 'downtify-equalizer'
 // Time constant for gain changes: fast enough to feel instant, slow
@@ -149,6 +150,44 @@ export function resumeEqualizer() {
   if ((enabled.value || normalizationEnabled.value) && !context) build()
   if (context && context.state !== 'running') {
     context.resume().catch(() => {})
+  }
+}
+
+/** Wake the AudioContext, if there is one (a first touch of the page). */
+export function unlockEqualizer() {
+  if (context && context.state !== 'running') {
+    context.resume().catch(() => {})
+  }
+}
+
+/**
+ * Output latency (seconds) of the player's own AudioContext while it runs,
+ * else `null` (no context, or one that is suspended and reports 0).
+ */
+export function playerOutputLatency() {
+  if (!context || context.state !== 'running') return null
+  return (
+    (Number(context.outputLatency) || 0) + (Number(context.baseLatency) || 0)
+  )
+}
+
+/**
+ * The real output latency (seconds) read from the player's AudioContext
+ * clock pair (`getOutputTimestamp()`), or `null` when the context is absent,
+ * stopped, or the browser can't tell: the caller then falls back on
+ * `playerOutputLatency()`.
+ */
+export function playerOutputStamp() {
+  if (!context || context.state !== 'running') return null
+  if (typeof context.getOutputTimestamp !== 'function') return null
+  try {
+    return outputLatencyFrom(
+      context.getOutputTimestamp(),
+      context.currentTime,
+      globalThis.performance?.now?.()
+    )
+  } catch {
+    return null
   }
 }
 
