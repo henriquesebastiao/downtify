@@ -61,6 +61,15 @@ function runCommand(data) {
       if (!Number.isFinite(Number(data.position))) return
       player.seek(Number(data.position))
       break
+    case 'volume': {
+      // The same path as the player's own slider: applied and kept. The
+      // account report (the player watches its volume) and the presence
+      // announce the new level to the other devices.
+      const level = Number(data.level)
+      if (!Number.isFinite(level) || level < 0 || level > 1) return
+      player.setVolume(level)
+      return
+    }
     case 'load': {
       const plan = loadPlan(data)
       if (!plan) return

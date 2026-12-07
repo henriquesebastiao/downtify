@@ -589,6 +589,7 @@ class SyncGroups:
         browser: str,
         now_playing: Any,
         label: str = '',
+        volume: Optional[float] = None,
     ) -> tuple[bool, Outcome]:
         """A socket says it is there. Returns whether the present
         devices changed and what that did to the group: a device turned
@@ -597,7 +598,7 @@ class SyncGroups:
         with that device leading."""
 
         changed = self.presence.announce(
-            user_id, client_id, device_id, auto_sync, browser, label
+            user_id, client_id, device_id, auto_sync, browser, label, volume
         )
         mid = presence_id(device_id, client_id)
         with self._lock:

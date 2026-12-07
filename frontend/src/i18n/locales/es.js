@@ -1569,6 +1569,8 @@ export default {
     settings: 'Ajustes',
     soundOn: 'Sonido en {device}',
     lastSpeaker: 'Al menos un dispositivo debe reproducir el sonido',
+    volumeOf: 'Volumen de {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Toca un dispositivo para reproducir solo ahí. El altavoz lo añade o lo quita.',
     ownPlayback: 'Reproducción independiente',

@@ -1549,6 +1549,8 @@ export default {
     settings: 'Ayarlar',
     soundOn: '{device} cihazında ses',
     lastSpeaker: 'En az bir cihaz sesi çalmalı',
+    volumeOf: '{device} ses düzeyi',
+    volumeValue: '%{percent}',
     outputHint:
       'Yalnızca orada çalmak için bir cihaza dokun. Hoparlör onu ekler veya çıkarır.',
     ownPlayback: 'Kendi başına çalanlar',

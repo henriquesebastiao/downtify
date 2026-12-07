@@ -1589,6 +1589,8 @@ export default {
     settings: 'Réglages',
     soundOn: 'Son sur {device}',
     lastSpeaker: 'Au moins un appareil doit jouer le son',
+    volumeOf: 'Volume de {device}',
+    volumeValue: '{percent} %',
     outputHint:
       'Touche un appareil pour jouer seulement là. Le haut-parleur l’ajoute ou le retire.',
     ownPlayback: 'Lecture indépendante',

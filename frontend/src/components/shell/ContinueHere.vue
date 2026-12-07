@@ -128,6 +128,14 @@
                   </span>
                 </span>
               </button>
+              <DeviceVolume
+                v-if="volumeOf(row.id, row.self) !== null"
+                :name="row.name"
+                :level="volumeOf(row.id, row.self)"
+                class="w-20 shrink-0"
+                @input="setVolume(row.id, row.name, row.self, $event)"
+                @commit="deviceVolume.commit(row.id, row.self)"
+              />
               <UiIconButton
                 :icon="row.sounds ? 'volume' : 'volume-mute'"
                 toggle
@@ -219,6 +227,25 @@
                   </div>
                 </div>
                 <div
+                  v-if="volumeOf(session.id) !== null"
+                  class="flex items-center gap-2 pb-1 pl-[2.625rem]"
+                >
+                  <AppIcon
+                    name="volume"
+                    :size="14"
+                    class="shrink-0 text-muted"
+                  />
+                  <DeviceVolume
+                    :name="session.client"
+                    :level="volumeOf(session.id)"
+                    class="min-w-0 flex-1"
+                    @input="
+                      setVolume(session.id, session.client, false, $event)
+                    "
+                    @commit="deviceVolume.commit(session.id)"
+                  />
+                </div>
+                <div
                   v-if="handoff.canContinueFrom(session) || canListen"
                   class="flex flex-wrap gap-x-1 gap-y-0.5 pb-1.5 pl-[2.625rem]"
                 >
@@ -264,6 +291,14 @@
                     {{ t('handoff.nothingPlaying') }}
                   </p>
                 </div>
+                <DeviceVolume
+                  v-if="volumeOf(idle.id) !== null"
+                  :name="idle.label"
+                  :level="volumeOf(idle.id)"
+                  class="w-20 shrink-0"
+                  @input="setVolume(idle.id, idle.label, false, $event)"
+                  @commit="deviceVolume.commit(idle.id)"
+                />
               </li>
             </ul>
           </template>
@@ -444,11 +479,13 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import CoverArt from '../ui/CoverArt.vue'
+import DeviceVolume from './DeviceVolume.vue'
 import UiIconButton from '../ui/UiIconButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiSwitch from '../ui/UiSwitch.vue'
 import { sessionLabel } from '/src/lib/handoff'
 import { deviceKind } from '/src/lib/sync'
+import { useDeviceVolume } from '/src/model/deviceVolume'
 import { useHandoff } from '/src/model/handoff'
 import { usePlayer } from '/src/model/player'
 import { useSync } from '/src/model/sync'
@@ -458,6 +495,13 @@ const { t } = useI18n()
 const handoff = useHandoff()
 const sync = useSync()
 const player = usePlayer()
+const deviceVolume = useDeviceVolume()
+
+// A device's own volume (not the group's sound switch): this tab's player
+// directly, another device by an order. `null`: it never said, no slider.
+const volumeOf = (id, self = false) => deviceVolume.levelOf(id, self)
+const setVolume = (id, name, self, level) =>
+  deviceVolume.setLevel(id, name, self, level)
 
 const linkButton =
   'press transition-press rounded-control px-2 py-1 text-xs font-medium text-accent hover:bg-accent/10 disabled:pointer-events-none disabled:opacity-50'

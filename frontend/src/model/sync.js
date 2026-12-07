@@ -124,6 +124,8 @@ const leaderPlaying = ref(false)
 /** This tab took the lead over by a handover (it may need a gesture). */
 const tookLead = ref(false)
 const graphState = useEqualizer().graphState
+/** How long a volume change waits before it is announced (ms). */
+const VOLUME_PRESENCE_MS = 150
 /** How long a click's expected state stands before the real one returns. */
 const PENDING_MS = 3000
 /** What the user just asked of the group (`{playing}`), until it shows. */
@@ -272,11 +274,14 @@ const outputLatency = () => playerOutputStamp() ?? measuredLatency.value
 // ── Presence ─────────────────────────────────────────────────────────
 /** Tell the server this tab is connected (and whether it joins by itself). */
 function sendPresence() {
+  const volume = usePlayer().volume?.value
   API.send({
     type: 'presence',
     auto_sync: autoSync.value,
     browser: browserId(),
     name: chosenName.value,
+    // This device's own level: the other devices' panels show it.
+    ...(Number.isFinite(volume) ? { volume } : {}),
   })
 }
 
@@ -851,6 +856,16 @@ function start() {
         pending.value?.playing === Boolean(playing)
       )
         clearPending()
+    }
+  )
+  // A volume change (the user's, or another device's order) is announced,
+  // slowly enough for a slider drag not to flood the socket.
+  let volumeTimer = null
+  watch(
+    () => usePlayer().volume?.value,
+    () => {
+      clearTimeout(volumeTimer)
+      volumeTimer = setTimeout(sendPresence, VOLUME_PRESENCE_MS)
     }
   )
   void load()

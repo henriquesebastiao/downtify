@@ -802,6 +802,30 @@ def test_presence_is_announced_listed_and_dropped(client, two_devices):
     assert app_state.state.sync_groups.presence.devices(_user_id()) == []
 
 
+def test_presence_carries_each_devices_volume(client, two_devices):
+    one, two = two_devices
+    with _socket(client, one, 'tab-one') as first:
+        _present(first, volume=0.3)
+        frame = _frames_until(first, 'presence')
+        assert frame['devices'][0]['volume'] == 0.3
+        with _socket(client, two, 'tab-two') as second:
+            # An older client says nothing: no field.
+            _present(second)
+            frame = _frames_until(first, 'presence')
+            by_player = {d['player']: d for d in frame['devices']}
+            assert by_player['tab-one']['volume'] == 0.3
+            assert 'volume' not in by_player['tab-two']
+            # A change of volume alone is announced to everyone.
+            _present(second, volume=1)
+            frame = _frames_until(first, 'presence')
+            by_player = {d['player']: d for d in frame['devices']}
+            assert by_player['tab-two']['volume'] == 1.0
+            _present(second, volume='loud')
+            frame = _frames_until(first, 'presence')
+            by_player = {d['player']: d for d in frame['devices']}
+            assert 'volume' not in by_player['tab-two']
+
+
 def test_a_silent_socket_expires_from_presence(
     client, two_devices, monkeypatch
 ):

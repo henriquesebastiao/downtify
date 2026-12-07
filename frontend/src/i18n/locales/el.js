@@ -1581,6 +1581,8 @@ export default {
     settings: 'Ρυθμίσεις',
     soundOn: 'Ήχος στη συσκευή {device}',
     lastSpeaker: 'Τουλάχιστον μία συσκευή πρέπει να παίζει τον ήχο',
+    volumeOf: 'Ένταση ήχου: {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Πάτησε μια συσκευή για να παίζει μόνο εκεί. Το ηχείο την προσθέτει ή την αφαιρεί.',
     ownPlayback: 'Παίζουν ανεξάρτητα',

@@ -222,7 +222,7 @@ Authorization: Bearer <token>
 | `{ "type": "podcasts" }` / `{ "type": "podcast_progress", … }` | 播客剧集下载或进度更新。 |
 | `{ "type": "device_paired", … }` | 新设备已配对（此消息供网页使用；客户端可忽略）。 |
 | `{ "type": "playback_transferred", "id", "player", "to" }` | 同一账户的另一台设备接管了一首歌曲（[在此继续](#continue-on-another-device)）；如果 `player` 是本安装实例的播放器 ID，则暂停，并显示 `to`（设备名称）。 |
-| `{ "type": "playback_command", "id", "player", "action", "from", "position"?, "queue"? }` | 同一账户的另一台设备在控制某个播放器（[远程控制](#remote-control)）；如果 `player` 是本安装实例的播放器 ID，则执行该命令。 |
+| `{ "type": "playback_command", "id", "player", "action", "from", "position"?, "queue"?, "level"? }` | 同一账户的另一台设备在控制某个播放器（[远程控制](#remote-control)）；如果 `player` 是本安装实例的播放器 ID，则执行该命令。 |
 | `{ "type": "playback_state", "session" }` / `{ "type": "playback_state", "id", "stopped": true }` | 账户的某个播放器上报了状态（或已停止）；据此更新设备列表（[远程控制](#remote-control)）。 |
 
 “服务器正在下载 N 首歌曲”：调用 `GET /api/queue`，统计 `status` 为 `queued` 或 `downloading` 的行数，并根据进度消息更新。等待中的行包含 `position`（队列中的 1 起始位置；完成后为 `null`）和 `user_ids`（所有等待该任务的账户；多个账户同时请求同一曲目时，共享一个任务行）。关闭代码 `4401` 表示已取消配对。
@@ -264,13 +264,21 @@ Web 播放器的 **在此继续** 会接续同一账户另一台设备正在播�
 
 同一账户的另一台设备（Web 播放器或应用）可以控制本安装实例的播放器，类似 Spotify Connect。它建立在上述上报和会话列表之上。
 
-1. **执行命令。** 当 `playback_command` 消息指明的 `player` 是本安装实例时，执行其 `action`：`play`、`pause`、`next`、`previous`、`seek`（跳转到 `position` 秒）或 `load`（用 `queue` 替换队列，从其 `index` 处按 `position` 开始播放）。忽略指向其他播放器的消息。`from` 是发送命令的设备名称。
+1. **执行命令。** 当 `playback_command` 消息指明的 `player` 是本安装实例时，执行其 `action`：`play`、`pause`、`next`、`previous`、`seek`（跳转到 `position` 秒）`load`（用 `queue` 替换队列，从其 `index` 处按 `position` 开始播放）或 `volume`（把播放器音量设为 `level`，0 到 1，见[音量](#volume)）。忽略指向其他播放器的消息。`from` 是发送命令的设备名称。
 2. **随后立即上报。** 命令执行完毕后立刻发送 `POST /api/activity/playback`，让发送方看到新的状态。
 3. **暂停时继续上报。** 停止上报的播放器会在 90 秒后从列表中消失，消失的播放器无法被控制。暂停期间每 30 秒上报一次，暂停后最多持续 30 分钟。
 4. **跟踪其他播放器。** 账户的每次上报都会以 `playback_state` 消息推送给其 WebSocket：`session` 的形状与 [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) 条目相同，但不含 `queue` 和 `current`；已停止的播放器发送 `{ "id", "stopped": true }`。据此更新设备列表，无需轮询。
-5. **控制其他播放器。** 以 `{ "id": <该会话的 id>, "action", "position"?, "queue"? }` 调用 `POST /api/playback/command`。
+5. **控制其他播放器。** 以 `{ "id": <该会话的 id>, "action", "position"?, "queue"?, "level"? }` 调用 `POST /api/playback/command`。
 
 只能控制账户自己的播放器。参见 [`POST /api/playback/command`](api-reference.md#post-apiplaybackcommand)。
+
+#### 音量
+
+每台设备都有自己的音量；网页播放器的“设备”面板为每台设备显示一个滑块，并可从任何一台设备设置它。
+
+1. **执行命令。** 收到 `action: "volume"` 且 `level` 为 0 到 1 的 `playback_command` 时，把本安装实例的播放器音量设为 `level`（与应用自身音量控件的设置相同，并同样保存），不影响播放。忽略超出范围的 `level`。
+2. **报告自己的音量。** 在每次 `POST /api/activity/playback` 报告中加入 `"volume": <0 到 1>`，并在 `presence` 消息中也加入（[在线状态与自动分组](#synchronized-playback)）：每次宣告时，以及音量一变化（用户操作或命令导致）就立即发送。不播放任何内容的设备或静音的分组成员没有会话，其他设备正是通过 `presence` 得知它的音量。没有 `volume` 时，其他设备不会为本实例显示滑块，但仍可向它下发音量命令。
+3. **音量属于自己。** 分组从不传递音量：领队的音量不会发给跟随者，跟随者也不会把自己的音量转发给领队。静音成员（`output: false`）会为将来获得声音时保留自己的音量。跟随领队（速度、跳转）绝不改变音量。关闭设备在分组中的声音（`output`）不等于音量 0。
 
 播客剧集使用 `PUT /api/podcasts/episodes/{id}/playback` 并发送 `{ "position_seconds", "played" }`（参见 API 参考），播放期间约每 10 秒发送一次，暂停时也发送。
 
@@ -286,7 +294,7 @@ Web 播放器的 **在此继续** 会接续同一账户另一台设备正在播�
 6. **被触碰的设备当领队。** 在跟随者上，用户的播放、暂停、跳转、上一首、下一首不在本地执行，而是用 `POST /api/playback/command`（`play`、`pause`、`seek` 附 `position`、`next`、`previous`）发给领队，效果通过 `sync_state` 回到所有设备；跟随者收到的 `playback_command` 同样转发给领队。用户在跟随者上开始另一首歌或另一个队列时，先在本地播放，再调用 `POST /api/playback/sync/lead`，请求体 `{ "id": <自己的会话 id>, "take": true }`：立即授予领队（`200`，无需等待静默，`playback_sync` 帧的 `handover` 带有 `reason: "take"`：歌曲是本设备自己开始的，忽略其队列），原领队仍是成员并变为跟随者，本设备开始发送 `sync_state`。
 7. **组内的上报。** 组内设备在歌曲结束、播放器清空或换歌时不得发送 `stopped` 上报，只有应用或页面真正关闭时才发送。服务器在跟随者 `stopped` 后仍保留其成员身份（用 `/leave` 退出，或 90 秒无任何上报后移除）；领队上报 `stopped` 后有 5 秒宽限期，期间再次上报 `playing` 或 `paused` 就不会交接。领队的队列播完时，组仍然保留，所有设备暂停；任一成员开始播放新歌即重新同步（第 6 步）。
 
-8. **在线状态与自动分组。** 要让设备无需任何按钮就与账户的其他设备相连，请在套接字（以 `client_id` = 自己的播放器 id 打开；之后的 `presence` 帧会为每台设备给出 `label`，即账户会话中显示的设备名称，取自握手时的 User-Agent 或已配对设备的名称，可用来代替笼统的“已连接设备”）上声明在线状态：套接字打开时、用户更改“自动同步”开关时，以及每 30 秒发送 `{ "type": "presence", "auto_sync": true }`。声明过的设备才会参与**自动分组**：账户的某台设备开始播放而另一台设备在线时，服务器会建组并发送 `playback_sync` 帧（见 [`presence`](api-reference.md#ws-apiws)）。不声明在线状态的应用不会被加入自动分组。被加入但未在播放的设备会在下一个 `sync_state` 到来时加载领队的歌曲并播放；如果系统拒绝在没有用户操作时启动音频，应显示“加入同步”提示，由用户点按启动。用户关闭开关时，发送 `auto_sync: false` 的 `presence` 并调用 `/leave`。 网页播放器还可在 `presence` 中发送 `name`(用户为设备起的名称,最多 40 个字符),并在播放上报和指令中发送 `device_name`;已配对的应用保留其设备名称。
+8. **在线状态与自动分组。** 要让设备无需任何按钮就与账户的其他设备相连，请在套接字（以 `client_id` = 自己的播放器 id 打开；之后的 `presence` 帧会为每台设备给出 `label`，即账户会话中显示的设备名称，取自握手时的 User-Agent 或已配对设备的名称，可用来代替笼统的“已连接设备”）上声明在线状态：套接字打开时、用户更改“自动同步”开关时，以及每 30 秒发送 `{ "type": "presence", "auto_sync": true }`。声明过的设备才会参与**自动分组**：账户的某台设备开始播放而另一台设备在线时，服务器会建组并发送 `playback_sync` 帧（见 [`presence`](api-reference.md#ws-apiws)）。不声明在线状态的应用不会被加入自动分组。被加入但未在播放的设备会在下一个 `sync_state` 到来时加载领队的歌曲并播放；如果系统拒绝在没有用户操作时启动音频，应显示“加入同步”提示，由用户点按启动。用户关闭开关时，发送 `auto_sync: false` 的 `presence` 并调用 `/leave`。`presence` 中也要带上 `volume`（见[音量](#volume)）。网页播放器还可在 `presence` 中发送 `name`(用户为设备起的名称,最多 40 个字符),并在播放上报和指令中发送 `device_name`;已配对的应用保留其设备名称。
 9. **谁出声。** 每个成员都有 `output`。`output: false` 的成员照常跟随（对齐、显示、可被控制），但不播放：**不加载任何音频，不下载任何内容**。它以遥控方式显示共同播放（歌曲、封面、根据最近一次 `sync_state` 和服务器时钟推算的位置、播放或暂停），用户的按钮照常发给领队。添加设备时服务器会再次发送领队最近一次的 `sync_state`，因此加入已暂停分组的设备也有内容可显示。`POST /api/playback/sync/output`（`{ "ids": [<成员 id>, …] }` 或 `{ "ids": "all" }`）决定谁出声：“在此播放”是自己的 id，“在那里播放”是另一台设备的 id，“在所有设备上播放”是 `"all"`。获得声音的静音成员加载领队的歌曲，跳到预期位置并播放（需一到两秒）；若系统拒绝启动音频，则请求一次点按（“点按即可在此收听”）。在成员上开始另一首歌或另一个队列不再是接管：静音设备不加载它，而是作为 `load` 命令（`POST /api/playback/command`，带 `queue` 和 `position`）发给领队，让音乐在出声的设备上继续。如果领队已暂停超过 10 分钟（或已消失），先调用 `POST /api/playback/sync/lead`，请求体 `{ "id": <自己的 id>, "claim": true }`：本设备成为领队且是唯一出声的设备（`409`：照常把命令发给领队）。
 
 详见 [`POST /api/playback/sync`](api-reference.md#post-apiplaybacksync) 以及 [`WS /api/ws`](api-reference.md#ws-apiws) 的消息帧。

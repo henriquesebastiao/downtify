@@ -1545,6 +1545,8 @@ export default {
     settings: '설정',
     soundOn: '{device}에서 소리 재생',
     lastSpeaker: '소리를 재생하는 기기가 하나는 있어야 합니다',
+    volumeOf: '{device} 음량',
+    volumeValue: '{percent}%',
     outputHint:
       '기기를 누르면 그 기기에서만 재생합니다. 스피커 아이콘으로 추가하거나 뺄 수 있습니다.',
     ownPlayback: '독립 재생 중인 기기',

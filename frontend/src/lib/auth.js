@@ -30,9 +30,13 @@ export function settingsSectionsFor(role, sections, { authDisabled } = {}) {
  * (a player track: `{ file, title, artists, album, duration, ... }`).
  * `null` for nothing worth reporting (no track, a preview, a podcast).
  * `queue` (`{ items, index }`, see lib/handoff.js) goes along when given:
- * the server keeps the last one sent, for "Continue here".
+ * the server keeps the last one sent, for "Continue here". `volume`
+ * (0 to 1) is this player's own level, shown on the other devices.
  */
-export function playbackReport(track, { player, state, position = 0, queue }) {
+export function playbackReport(
+  track,
+  { player, state, position = 0, queue, volume }
+) {
   if (state === 'stopped') return { player, state, track: {}, position: 0 }
   if (!track?.file || track.isPodcast || track.isPreview) return null
   const report = {
@@ -48,6 +52,7 @@ export function playbackReport(track, { player, state, position = 0, queue }) {
     },
   }
   if (queue) report.queue = queue
+  if (Number.isFinite(volume)) report.volume = Math.min(1, Math.max(0, volume))
   return report
 }
 

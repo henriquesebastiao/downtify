@@ -1557,6 +1557,8 @@ export default {
     settings: 'Ajustes',
     soundOn: 'Som em {device}',
     lastSpeaker: 'Pelo menos um dispositivo precisa tocar o som',
+    volumeOf: 'Volume de {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Toque em um dispositivo para tocar só nele. O alto-falante o adiciona ou remove.',
     ownPlayback: 'Reprodução independente',

@@ -19,6 +19,7 @@ const player = vi.hoisted(() => ({
   next: vi.fn(),
   prev: vi.fn(),
   seek: vi.fn(),
+  setVolume: vi.fn(),
 }))
 const toast = vi.hoisted(() => vi.fn())
 const reportNow = vi.hoisted(() => vi.fn())
@@ -66,6 +67,7 @@ describe('Continue here', () => {
       player.next,
       player.prev,
       player.seek,
+      player.setVolume,
       api.playbackCommand,
       reportNow,
     ])
@@ -98,6 +100,24 @@ describe('Continue here', () => {
     expect(handoff.continueFrom(appOnly)).toBe(false)
     expect(player.resumeQueue).not.toHaveBeenCalled()
     expect(toast).toHaveBeenCalledWith('handoff.failed', { kind: 'error' })
+  })
+
+  it('applies a volume order sent to this tab, and only to this tab', () => {
+    handoff.start()
+    const order = (data) => {
+      for (const fn of api.listeners)
+        fn({ type: 'playback_command', action: 'volume', ...data })
+    }
+    order({ player: 'tab-1', level: 0.35 })
+    expect(player.setVolume).toHaveBeenCalledWith(0.35)
+    order({ player: 'tab-1', level: 0 })
+    expect(player.setVolume).toHaveBeenLastCalledWith(0)
+    player.setVolume.mockClear()
+    order({ player: 'other', level: 0.5 })
+    order({ player: 'tab-1', level: 1.5 })
+    order({ player: 'tab-1', level: 'loud' })
+    order({ player: 'tab-1' })
+    expect(player.setVolume).not.toHaveBeenCalled()
   })
 
   it('pauses here when another device takes over this tab', () => {

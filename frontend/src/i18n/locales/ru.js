@@ -1755,6 +1755,8 @@ export default {
     settings: 'Настройки',
     soundOn: 'Звук на {device}',
     lastSpeaker: 'Хотя бы одно устройство должно воспроизводить звук',
+    volumeOf: 'Громкость на {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Нажмите на устройство, чтобы играть только на нём. Динамик добавляет или убирает его.',
     ownPlayback: 'Играют сами по себе',

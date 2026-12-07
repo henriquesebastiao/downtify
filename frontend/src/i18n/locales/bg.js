@@ -1544,6 +1544,8 @@ export default {
     settings: 'Настройки',
     soundOn: 'Звук на {device}',
     lastSpeaker: 'Поне едно устройство трябва да възпроизвежда звука',
+    volumeOf: 'Сила на звука на {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Докосни устройство, за да свири само там. Високоговорителят го добавя или премахва.',
     ownPlayback: 'Свирят самостоятелно',

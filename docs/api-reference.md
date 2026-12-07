@@ -4577,6 +4577,8 @@ Client. A player says what it plays: `{ "player": "<id stable for this player>",
 
 A web player may add `"device_name"` (optional text, one line, 40 characters at most): the name its user gave the device (_Name of this device_ in the Devices panel). It becomes the player's `client` in [`GET /api/playback/sessions`](#get-apiplaybacksessions) and the `from` / `to` of orders, in place of the host name the network gives the client's address or `Firefox on Linux`; a paired app keeps its own name. `POST /api/playback/command` and `POST /api/playback/transfer` take the same field.
 
+A player may add `"volume"` (optional, a number from `0` to `1`, kept to two decimals): its own volume, the level the user set on that device. It shows as `volume` in [`GET /api/playback/sessions`](#get-apiplaybacksessions) and in the `playback_state` frames, so the account's other devices can show it and set it with [`POST /api/playback/command`](#post-apiplaybackcommand). A report without it keeps the last one sent; a value that isn't a number is ignored and one outside the range is clamped. Players that don't send it work as before.
+
 A player may add its queue, for [Continue here](#get-apiplaybacksessions) on the account's other devices: `"queue": { "items": [track, …], "index": 3 }`, its songs (same shape as `track`; songs without `file` or `track_id` are dropped) and which one plays. The server keeps at most 500 songs, cut around the playing one. A report without `queue` keeps the last one sent, so send it when the queue or the song changes, not with every heartbeat; `"items": []` clears it. Players that don't send it work as before.
 
 ---
@@ -4611,7 +4613,7 @@ Client. The signed-in user's own players (browser tabs, apps) that reported in t
 ]
 ```
 
-`position` is where the song should be now: the reported position plus the time since, while playing (never past `duration`). `queue` is `null` when the player sent none. Songs carry both `file` and `track_id` when the library knows them, whichever the player reported, so the web player can load what an app plays and the other way round.
+`position` is where the song should be now: the reported position plus the time since, while playing (never past `duration`). `queue` is `null` when the player sent none. `volume` (`0` to `1`) is the player's own volume as it last reported it; the field is missing for a player that never said (an older client). Songs carry both `file` and `track_id` when the library knows them, whichever the player reported, so the web player can load what an app plays and the other way round.
 
 ---
 
@@ -4631,8 +4633,9 @@ Client. Drives one of the user's own players from another device (remote control
 | `next`, `previous` | | Skip within the player's queue |
 | `seek` | `position` (seconds, a number `>= 0`) | Jump to that position |
 | `load` | `queue` (`{ "items": [track, …], "index": 0 }`), optional `position` (seconds, default `0`) | Replace the player's queue and play the song at `index` from `position` |
+| `volume` | `level` (a number from `0` to `1`) | Set the player's own volume, the same way its volume slider does (and keep it like that setting), then report it back. Nothing else moves: a synchronized group neither passes it on nor takes it from the leader |
 
-The queue is cleaned like the one in a playback report, and each song gets both `file` and `track_id` when the library knows them. The user's sockets get a [`playback_command`](#ws-apiws) frame; the player whose id it is carries it out. `400` for an unknown action, a `seek` without `position`, a negative or non-numeric `position`, or a `load` without a usable `queue`; `404` for an id that isn't one of the user's current players. **Response:** `{ "ok": true }`.
+The queue is cleaned like the one in a playback report, and each song gets both `file` and `track_id` when the library knows them. The user's sockets get a [`playback_command`](#ws-apiws) frame; the player whose id it is carries it out. `400` for an unknown action, a `seek` without `position`, a negative or non-numeric `position`, a `load` without a usable `queue`, or a `volume` without a `level` between `0` and `1`; `404` for an id that isn't one of the user's current players. A `volume` order also takes the `id` of a connected device that plays nothing (a `presence` entry's `id`, a silent group member for example), which has no session. **Response:** `{ "ok": true }`.
 
 ### `GET /api/playback/sync`
 
@@ -5274,7 +5277,7 @@ When one device takes over what another one of the same account plays ([`POST /a
 }
 ```
 
-When a device sends a [remote-control command](#post-apiplaybackcommand), that account's sockets get it; the player named by `player` carries it out (`from` is the device that sent it). `position` comes with `seek` and `load`, `queue` with `load`:
+When a device sends a [remote-control command](#post-apiplaybackcommand), that account's sockets get it; the player named by `player` carries it out (`from` is the device that sent it). `position` comes with `seek` and `load`, `queue` with `load`, `level` (`0` to `1`) with `volume`:
 
 ```json
 {
@@ -5346,13 +5349,13 @@ Synchronized playback ([`POST /api/playback/sync`](#post-apiplaybacksync)) uses 
 }
 ```
 
-`presence` - sent by every socket that wants to take part in the **automatic group**: on opening, whenever its switch changes and every 30 seconds. The server keeps, per account, the sockets that announced themselves in the last 90 seconds (a closed socket is dropped at once), with their `auto_sync` and paired device. `auto_sync` (default `true`) is the device's _Sync automatically_ switch; `browser` (optional) is an id the tabs of one browser share, for a browser that has no paired device. A present device is a group member under the id `<device id>:<client_id>` (the same form as a session id) and may play nothing. Of the sockets of one device only one is a candidate: the one that plays, else the one that connected last:
+`presence` - sent by every socket that wants to take part in the **automatic group**: on opening, whenever its switch changes and every 30 seconds. The server keeps, per account, the sockets that announced themselves in the last 90 seconds (a closed socket is dropped at once), with their `auto_sync` and paired device. `auto_sync` (default `true`) is the device's _Sync automatically_ switch; `browser` (optional) is an id the tabs of one browser share, for a browser that has no paired device. `volume` (optional, `0` to `1`) is the device's own volume: send it with every announcement and again as soon as it changes, so the devices that play nothing, or sound nowhere, show their level too. A present device is a group member under the id `<device id>:<client_id>` (the same form as a session id) and may play nothing. Of the sockets of one device only one is a candidate: the one that plays, else the one that connected last:
 
 ```json
-{ "type": "presence", "auto_sync": true, "browser": "k3x9a1b2c3", "name": "Living room PC" }
+{ "type": "presence", "auto_sync": true, "browser": "k3x9a1b2c3", "name": "Living room PC", "volume": 0.85 }
 ```
 
-When a device plays (a `playing` [report](#post-apiactivityplayback)) while another device of the account is present with `auto_sync` on, the server makes a group with the playing device as leader and every present `auto_sync` device as a member, and only the one that played sounds (`output`). With a group already there, the playing device that isn't a member joins it and leads, and devices that become present (or have switched `auto_sync` on) are added silently. A device that announces `auto_sync: false` leaves the group and isn't added again. The account's sockets are told who is present with `{ "type": "presence", "devices": [{ "id": "…", "player": "…", "auto_sync": true, "label": "Living room PC" }] }` whenever that set changes. `label` is the name the account's playback sessions give that device: the paired device's name; for a browser the `name` it sent (optional text, one line, 40 characters at most: the _Name of this device_ field of the Devices panel, which a new `presence` can change or empty); else the host name the network gives the client's address (reverse DNS, first label only, e.g. `GROSPC`; looked up once an hour per address and never while a frame is handled); else `Firefox on Linux` from the User-Agent (`Web` for an unknown client). It may be empty.
+When a device plays (a `playing` [report](#post-apiactivityplayback)) while another device of the account is present with `auto_sync` on, the server makes a group with the playing device as leader and every present `auto_sync` device as a member, and only the one that played sounds (`output`). With a group already there, the playing device that isn't a member joins it and leads, and devices that become present (or have switched `auto_sync` on) are added silently. A device that announces `auto_sync: false` leaves the group and isn't added again. The account's sockets are told who is present with `{ "type": "presence", "devices": [{ "id": "…", "player": "…", "auto_sync": true, "label": "Living room PC", "volume": 0.85 }] }` whenever that set (or a device's volume) changes. `volume` is missing for a device that never said. `label` is the name the account's playback sessions give that device: the paired device's name; for a browser the `name` it sent (optional text, one line, 40 characters at most: the _Name of this device_ field of the Devices panel, which a new `presence` can change or empty); else the host name the network gives the client's address (reverse DNS, first label only, e.g. `GROSPC`; looked up once an hour per address and never while a frame is handled); else `Firefox on Linux` from the User-Agent (`Web` for an unknown client). It may be empty.
 
 `playback_sync` - the account's group changed (`group` is `null` when there is none). Whenever the leader changes (the leader stopped, left or dropped off, a member was granted [`/lead`](#post-apiplaybacksynclead), or the output moved to another device) it carries `handover`: `from` the previous leader's session id, `reason` why (`gone` the leader stopped or dropped off, `leave` it left, `take`, `claim` or `output` the user chose it: no "took over" notice is due for these three), `queue` the leader's queue as last known (`{ items, index }` or `null`) and `state` its last `sync_state` (or `null`), so the new leader can carry on from there:
 

@@ -1563,6 +1563,8 @@ export default {
     settings: 'Beállítások',
     soundOn: 'Hang itt: {device}',
     lastSpeaker: 'Legalább egy eszköznek hangot kell lejátszania',
+    volumeOf: 'Hangerő: {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Koppints egy eszközre, hogy csak ott szóljon. A hangszóró hozzáadja vagy eltávolítja.',
     ownPlayback: 'Önállóan játszanak',

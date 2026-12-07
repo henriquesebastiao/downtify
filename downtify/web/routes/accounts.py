@@ -32,6 +32,7 @@ from downtify.auth.activity import (
     KINDS,
     clean_queue,
     clean_track,
+    clean_volume,
     track_label,
 )
 from downtify.auth.core import (
@@ -519,7 +520,9 @@ async def report_playback(request: Request) -> dict[str, Any]:
     heartbeat. ``device_name`` (optional, text, 40 characters at most) is
     the name the user gave this web player: it is the player's ``client``
     in the sessions, in place of the browser or the host name the network
-    gives (a paired app keeps its own name)."""
+    gives (a paired app keeps its own name). ``volume`` (optional, a
+    number from 0 to 1) is the player's own volume; it shows in the
+    sessions, and a report without it keeps the last one."""
 
     me = _me(request)
     payload = await _json(request)
@@ -548,6 +551,7 @@ async def report_playback(request: Request) -> dict[str, Any]:
         position=position,
         ip=activity_service.request_ip(request),
         queue=clean_queue(payload.get('queue')),
+        volume=clean_volume(payload.get('volume')),
     )
     if started:
         await activity_service.log_activity(
@@ -590,7 +594,8 @@ async def playback_sessions(
 ) -> list[dict[str, Any]]:
     """The signed-in user's players heard from in the last 90 seconds,
     latest first: ``[{id, player, client, track, paused, position,
-    queue, started_at, seconds_ago, current}]``. ``position`` is where
+    queue, started_at, seconds_ago, current}]`` (plus ``volume``, 0 to 1,
+    once the player has said what it is). ``position`` is where
     the song should be now; ``queue`` is ``{items, index}`` or ``null``.
     Songs carry both ``file`` and ``track_id`` when the library knows
     them. ``player`` is the caller's own player id, marked ``current``.
@@ -636,7 +641,7 @@ async def transfer_playback(request: Request) -> dict[str, Any]:
     return {'ok': True}
 
 
-COMMANDS = ('play', 'pause', 'next', 'previous', 'seek', 'load')
+COMMANDS = ('play', 'pause', 'next', 'previous', 'seek', 'load', 'volume')
 
 
 def _seconds(value: Any) -> float | None:
@@ -649,17 +654,30 @@ def _seconds(value: Any) -> float | None:
     return float(value)
 
 
+def _level(value: Any) -> float | None:
+    """*value* as a volume from 0 to 1, or ``None`` (not a number, or
+    outside the range)."""
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or not 0 <= value <= 1:
+        return None
+    return float(value)
+
+
 @router.post('/api/playback/command')
 async def command_playback(request: Request) -> dict[str, Any]:
-    """``{id, action, position?, queue?}``: drive one of the user's own
-    players. ``id`` is a session id of ``GET /api/playback/sessions``
-    (404 for any other); ``action`` is ``play``, ``pause``, ``next``,
-    ``previous``, ``seek`` (needs ``position``, seconds) or ``load``
-    (needs ``queue`` ``{items, index}``, ``position`` defaults to 0).
-    The user's sockets get ``{type: 'playback_command', id, player,
-    action, from}`` plus ``position`` and ``queue`` where they apply; the
-    player whose id it is carries it out. ``from`` names the device that
-    sent it."""
+    """``{id, action, position?, queue?, level?}``: drive one of the
+    user's own players. ``id`` is a session id of ``GET
+    /api/playback/sessions`` (404 for any other; ``volume`` also takes
+    the id of a connected device that plays nothing); ``action`` is
+    ``play``, ``pause``, ``next``, ``previous``, ``seek`` (needs
+    ``position``, seconds), ``load`` (needs ``queue`` ``{items, index}``,
+    ``position`` defaults to 0) or ``volume`` (needs ``level``, 0 to 1:
+    400 outside it). The user's sockets get ``{type: 'playback_command',
+    id, player, action, from}`` plus ``position``, ``queue`` and
+    ``level`` where they apply; the player whose id it is carries it
+    out. ``from`` names the device that sent it."""
 
     me = _me(request)
     payload = await _json(request)
@@ -680,6 +698,11 @@ async def command_playback(request: Request) -> dict[str, Any]:
     queue = clean_queue(payload.get('queue')) if action == 'load' else None
     if action == 'load' and not (queue and queue['items']):
         raise HTTPException(status_code=400, detail='queue is required')
+    level = _level(payload.get('level'))
+    if action == 'volume' and level is None:
+        raise HTTPException(
+            status_code=400, detail='level is required (0 to 1)'
+        )
     session_id = str(payload.get('id') or '')
     player = next(
         (
@@ -689,6 +712,11 @@ async def command_playback(request: Request) -> dict[str, Any]:
         ),
         None,
     )
+    if player is None and action == 'volume':
+        # A device that plays nothing has no session, but has a volume.
+        player = app_state.state.sync_groups.presence.get(
+            me.user_id, session_id
+        )
     if player is None:
         raise HTTPException(status_code=404, detail='No such player')
     message: dict[str, Any] = {
@@ -705,6 +733,8 @@ async def command_playback(request: Request) -> dict[str, Any]:
     }
     if action == 'seek':
         message['position'] = position
+    if action == 'volume':
+        message['level'] = level
     if queue is not None:
         message['position'] = position or 0.0
         message['queue'] = await asyncio.to_thread(

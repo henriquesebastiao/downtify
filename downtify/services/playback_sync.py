@@ -18,7 +18,7 @@ from typing import Any, Optional
 
 from loguru import logger
 
-from downtify.auth.activity import clean_track
+from downtify.auth.activity import clean_track, clean_volume
 from downtify.player.sync import Outcome
 from downtify.services import device_names
 from downtify.services import playback as playback_service
@@ -212,7 +212,7 @@ async def after_report(user_id: int, key: str, report_state: str) -> None:
 
 async def send_presence(user_id: int) -> None:
     """Tell the user's sockets which devices are present (``{type:
-    'presence', devices: [{id, player, auto_sync, label}]}``)."""
+    'presence', devices: [{id, player, auto_sync, label, volume?}]}``)."""
 
     await state.connections.send_user(
         user_id,
@@ -226,8 +226,9 @@ async def send_presence(user_id: int) -> None:
 async def _presence(
     client_id: str, user_id: int, message: dict[str, Any]
 ) -> None:
-    """A socket announces itself: ``{auto_sync, browser?, name?}``
-    (*name*: what the user called this web player)."""
+    """A socket announces itself: ``{auto_sync, browser?, name?,
+    volume?}`` (*name*: what the user called this web player, *volume*:
+    its own level, 0 to 1)."""
 
     browser = message.get('browser')
     if not state.connections.device_of(client_id):
@@ -242,6 +243,7 @@ async def _presence(
         browser if isinstance(browser, str) else '',
         state.now_playing,
         state.connections.label_of(client_id),
+        clean_volume(message.get('volume')),
     )
     await publish(user_id, outcome)
     if changed:

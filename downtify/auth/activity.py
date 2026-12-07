@@ -20,6 +20,7 @@ Admins see both in Settings > Activity (``GET /api/activity``,
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
 import time
@@ -275,11 +276,14 @@ class NowPlaying:
         position: float = 0.0,
         ip: str = '',
         queue: Optional[dict[str, Any]] = None,
+        volume: Optional[float] = None,
     ) -> bool:
         """Note a player's report; whether it started a new song (the
         caller logs that). *state* ``stopped`` removes the player.
         *queue* (from :func:`clean_queue`) replaces the player's queue;
-        ``None`` keeps the one it sent last."""
+        ``None`` keeps the one it sent last. *volume* (from
+        :func:`clean_volume`) is the player's own level; ``None`` (an
+        older client) keeps the last one."""
 
         key = (int(user_id), player)
         now = time.monotonic()
@@ -293,6 +297,8 @@ class NowPlaying:
             started = previous is None or previous['song'] != song
             if queue is None and previous is not None:
                 queue = previous['queue']
+            if volume is None and previous is not None:
+                volume = previous.get('volume')
             self._players[key] = {
                 'user_id': int(user_id),
                 'username': username,
@@ -303,6 +309,7 @@ class NowPlaying:
                 'paused': state == 'paused',
                 'position': max(0.0, float(position or 0)),
                 'queue': queue,
+                'volume': volume,
                 'seen': now,
                 'started_at': (
                     _now().isoformat() if started else previous['started_at']
@@ -412,7 +419,7 @@ def _session(key: str, entry: dict[str, Any], now: float) -> dict[str, Any]:
         }
     else:
         queue = None
-    return {
+    session = {
         'id': key,
         'player': key.split(':', 1)[-1],
         'client': entry['client'],
@@ -423,6 +430,21 @@ def _session(key: str, entry: dict[str, Any], now: float) -> dict[str, Any]:
         'started_at': entry['started_at'],
         'seconds_ago': int(elapsed),
     }
+    if entry.get('volume') is not None:
+        session['volume'] = entry['volume']
+    return session
+
+
+def clean_volume(value: Any) -> Optional[float]:
+    """The volume a player reports: a number from 0 (silent) to 1 (full),
+    kept to two decimals; ``None`` for anything else (a client that does
+    not say)."""
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value):
+        return None
+    return round(min(1.0, max(0.0, float(value))), 2)
 
 
 def clean_queue(value: Any) -> Optional[dict[str, Any]]:

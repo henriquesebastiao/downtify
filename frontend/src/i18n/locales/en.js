@@ -1533,6 +1533,8 @@ export default {
     settings: 'Settings',
     soundOn: 'Sound on {device}',
     lastSpeaker: 'At least one device has to play the sound',
+    volumeOf: 'Volume of {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Tap a device to play only there. The speaker adds or removes it.',
     ownPlayback: 'Playing on their own',

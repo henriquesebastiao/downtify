@@ -1594,6 +1594,8 @@ export default {
     settings: 'Einstellungen',
     soundOn: 'Ton auf {device}',
     lastSpeaker: 'Mindestens ein Gerät muss den Ton wiedergeben',
+    volumeOf: 'Lautstärke von {device}',
+    volumeValue: '{percent}%',
     outputHint:
       'Tippe auf ein Gerät, um nur dort zu spielen. Der Lautsprecher fügt es hinzu oder entfernt es.',
     ownPlayback: 'Spielen eigenständig',

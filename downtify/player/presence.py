@@ -81,9 +81,11 @@ class Presence:
         auto_sync: bool = True,
         browser: str = '',
         label: str = '',
+        volume: Optional[float] = None,
     ) -> bool:
         """Note a socket's announcement; whether the set of present
-        devices (or one's switch) changed."""
+        devices (or one's switch or volume) changed. *volume* is the
+        device's own level (0 to 1), ``None`` when it does not say."""
 
         now = _clock()
         client_id = str(client_id)[:_ID_MAX]
@@ -97,6 +99,7 @@ class Presence:
                 and previous['auto_sync'] == bool(auto_sync)
                 and previous['browser'] == browser
                 and previous['label'] == str(label)[:_LABEL_MAX]
+                and previous['volume'] == volume
             )
             self._entries[key] = {
                 'id': member_id(device_id, client_id),
@@ -107,6 +110,7 @@ class Presence:
                 'label': str(label)[:_LABEL_MAX],
                 'user_id': int(user_id),
                 'auto_sync': bool(auto_sync),
+                'volume': volume,
                 'seen': now,
                 'since': previous['since'] if same and previous else now,
             }
@@ -177,7 +181,8 @@ class Presence:
     def devices(self, user_id: int) -> list[dict[str, Any]]:
         """What the user's sockets are told: ``[{id, player,
         auto_sync, label}]``, one per socket (*label*: the name the
-        sessions show, from the handshake)."""
+        sessions show, from the handshake), plus ``volume`` (0 to 1) for
+        a device that said it."""
 
         return [
             {
@@ -185,6 +190,7 @@ class Presence:
                 'player': e['player'],
                 'auto_sync': e['auto_sync'],
                 'label': e.get('label', ''),
+                **({} if e['volume'] is None else {'volume': e['volume']}),
             }
             for e in self.entries(user_id)
         ]

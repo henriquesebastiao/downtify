@@ -1438,6 +1438,8 @@ export default {
     settings: '设置',
     soundOn: '在 {device} 上发声',
     lastSpeaker: '至少要有一台设备播放声音',
+    volumeOf: '{device} 的音量',
+    volumeValue: '{percent}%',
     outputHint: '点按设备即可只在该设备上播放。扬声器图标用于添加或移除。',
     ownPlayback: '独立播放的设备',
     alone: '在另一台设备上打开 Downtify，即可同步播放。',
