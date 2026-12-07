@@ -521,6 +521,101 @@ def test_the_monitor_leaves_companion_mixes_alone(tmp_path, monkeypatch):
     assert not monitor.companion_reads(playlist(SAD))
 
 
+# ── Private playlists (issue #740) ──────────────────────────────────
+
+PRIVATE_ID = '3cEYpjA9oz9GiPac4AsH4n'
+NOT_FOUND = {
+    'props': {'pageProps': {'status': 404, 'title': 'Page not found'}}
+}
+
+
+def _not_found(monkeypatch):
+    calls = []
+
+    def fetch(kind, pid):
+        calls.append(pid)
+        return NOT_FOUND
+
+    monkeypatch.setattr(spotify, '_fetch_embed_json', fetch)
+    return calls
+
+
+def test_a_private_playlist_says_why_with_the_companion_off(
+    tmp_path, monkeypatch
+):
+    _not_found(monkeypatch)
+    monkeypatch.setattr(spotify_companion, '_current', None)
+    with pytest.raises(spotify.PlaylistNotPublic, match='private'):
+        spotify.playlist_tracks_from_id(PRIVATE_ID)
+    store = _store(tmp_path)
+    store.set_config({'enabled': False})
+    monkeypatch.setattr(spotify_companion, '_current', store)
+    with pytest.raises(spotify.PlaylistNotPublic, match='Spotify companion'):
+        spotify.playlist_info_and_tracks(PRIVATE_ID)
+    assert not store.is_private(PRIVATE_ID)
+
+
+def test_the_companion_reads_a_private_playlist(tmp_path, monkeypatch):
+    calls = _not_found(monkeypatch)
+    store = _store(
+        tmp_path,
+        slots=[
+            {
+                'name': 'Dailies only',
+                'days': list(range(7)),
+                'start': '18:00',
+                'end': '23:00',
+                'seats': 9,
+                'kinds': ['daily'],
+            }
+        ],
+    )
+    monkeypatch.setattr(spotify_companion, '_current', store)
+
+    with pytest.raises(CompanionWaiting, match='private'):
+        spotify.playlist_tracks_from_id(PRIVATE_ID)
+    assert store.is_private(PRIVATE_ID)
+    assert spotify_companion.manages(PRIVATE_ID)
+    # Known private now: no more signed-out reads.
+    with pytest.raises(CompanionWaiting):
+        spotify.playlist_info_and_tracks(PRIVATE_ID)
+    assert calls == [PRIVATE_ID]
+
+    # Read in any slot, whatever kinds it takes.
+    _ready(store, EVENING)
+    watch = _watch(4, PRIVATE_ID, 'Private Spotify playlist')
+    assert watch.kind == spotify_companion.PRIVATE
+    now, job = _first_job(store, EVENING, [watch])
+    assert job['playlist_id'] == PRIVATE_ID
+    store.finish(now, job['id'], tracks=[{'song_id': 'x'}], name='Road trip')
+    assert spotify.playlist_info_and_tracks(PRIVATE_ID) == (
+        'Road trip',
+        [{'song_id': 'x'}],
+    )
+    summary = store.summary(now, [watch])
+    assert summary['watches'][4]['kind'] == 'private'
+
+    # Remembered across a restart.
+    assert Store(tmp_path / 'companion', tz=UTC).is_private(PRIVATE_ID)
+
+
+def test_adding_a_private_playlist_names_it_until_read(tmp_path, monkeypatch):
+    _not_found(monkeypatch)
+    store = _store(tmp_path)
+    monkeypatch.setattr(spotify_companion, '_current', store)
+    kind, key, name = asyncio.run(
+        monitor_routes._resolve_watch_target(
+            f'https://open.spotify.com/playlist/{PRIVATE_ID}'
+        )
+    )
+    assert (kind, key, name) == (
+        'playlist',
+        PRIVATE_ID,
+        'Private Spotify playlist',
+    )
+    assert store.is_private(PRIVATE_ID)
+
+
 def test_the_event_can_be_chosen_and_is_on_by_default():
     assert 'spotify_companion' in notifications.EVENTS
     channel = notifications.effective({})['channels']['ntfy']

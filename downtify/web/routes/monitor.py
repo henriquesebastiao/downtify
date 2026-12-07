@@ -263,11 +263,15 @@ async def _resolve_watch_target(url: str) -> tuple[str, str, str]:
         except spotify_companion.CompanionWaiting:
             # A personal mix the Spotify companion hasn't read yet: its
             # name is public, its songs come once the companion reads it
-            # (the first check asks for that read).
+            # (the first check asks for that read). A private playlist's
+            # name isn't public either: a stand-in until the companion
+            # reads it (the check then follows the real name).
             try:
                 name = await asyncio.to_thread(
                     spotify.playlist_name_from_id, playlist_id
                 )
+            except spotify.PlaylistNotPublic:
+                name = 'Private Spotify playlist'
             except Exception as exc:
                 logger.exception('Failed to resolve playlist {}', playlist_id)
                 raise HTTPException(status_code=502, detail=str(exc)) from exc

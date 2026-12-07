@@ -70,6 +70,10 @@ To keep your own version, copy its songs into a playlist you own on Spotify (sel
 
 Or let the [Spotify companion](spotify-companion.md) read your own version: an optional browser extension that runs where you're signed in to Spotify, so your Spotify sign-in never reaches Downtify.
 
+### Private Spotify playlists
+
+Spotify shows a private playlist only to people signed in who may see it; signed out, its link looks like a deleted playlist's. Downtify says so when you paste one or watch one. Make the playlist public in Spotify (**…** → **Make public**), or turn on the [Spotify companion](spotify-companion.md#private-playlists), which reads it from a browser where you're signed in.
+
 If a mix was watched before, its **Activity and songs** page (see [below](#activity-and-storage-per-watch)) lists the songs it brought in, so you can find and delete the ones that don't belong.
 
 ## YouTube Music playlists

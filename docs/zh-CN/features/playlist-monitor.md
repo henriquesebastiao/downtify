@@ -66,6 +66,10 @@ Downtify 通过 id 识别这些歌单，并且：
 
 或者让 [Spotify 伴侣扩展](spotify-companion.md) 读取你自己的版本：这是一个可选的浏览器扩展，在你已登录 Spotify 的浏览器里运行，因此你的 Spotify 登录信息永远不会到达 Downtify。
 
+### Spotify 私密歌单
+
+Spotify 只向已登录且有权查看的人显示私密歌单；未登录时，它的链接看起来就像已删除的歌单。粘贴或监控这样的歌单时，Downtify 会说明原因。请在 Spotify 中把歌单设为公开（**…** → **设为公开**），或者开启 [Spotify 伴侣扩展](spotify-companion.md#private-playlists)，它会在你已登录的浏览器里读取歌单。
+
 如果之前已经在监控某个混音歌单，它的 **活动与歌曲** 页面（见[下文](#activity-and-storage-per-watch)）会列出它带来的歌曲，方便你找出并删除不该有的歌曲。
 
 ## YouTube Music 播放列表

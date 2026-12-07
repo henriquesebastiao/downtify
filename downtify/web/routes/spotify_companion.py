@@ -90,7 +90,7 @@ def _watches() -> list[tuple[MonitoredPlaylist, Watch]]:
         if (
             playlist.kind != KIND_PLAYLIST
             or playlist.source != SOURCE_SPOTIFY
-            or not spotify_companion.is_personal_mix(playlist.spotify_id)
+            or not spotify_companion.handles(playlist.spotify_id)
         ):
             continue
         found.append((

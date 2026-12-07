@@ -36,6 +36,14 @@ hammering Spotify:
   (they are "on hold"), and a notification says why. It says so again
   when everything is back.
 
+It reads private playlists too (issue #740). Spotify shows a private
+playlist only to someone signed in who may see it: signed out, its page
+is "not found", like a deleted one. With the companion on, a Spotify
+playlist found that way is remembered as private and read like a mix
+(any slot takes it, whatever kinds it's set to). Its songs and name
+come from the companion; a playlist the signed-in account can't see
+either fails its read, and the watch says so.
+
 The pure parts (settings, kinds, the plan) are at the top; :class:`Store`
 keeps the state in ``spotify_companion/`` beside ``settings.json``.
 Nothing here imports the rest of Downtify, so :mod:`downtify.metadata.spotify`
@@ -71,6 +79,10 @@ DAILY = 'daily'
 WEEKLY = 'weekly'
 MIXES = 'mixes'
 KINDS = (DAILY, WEEKLY, MIXES)
+#: A private playlist (not a kind a slot is set to: every slot takes it).
+PRIVATE = 'private'
+#: Private playlists remembered, at most.
+MAX_PRIVATE = 2000
 
 #: What the companion says about itself when it asks for work.
 READY = 'ready'
@@ -161,8 +173,11 @@ def refresh_weekday(name: Any) -> Optional[int]:
 
 
 def kind_of(playlist_id: str, name: str) -> str:
-    """Which kind of mix (:data:`KINDS`) a personal mix is."""
+    """Which kind of mix (:data:`KINDS`) a personal mix is;
+    :data:`PRIVATE` for any other playlist the companion reads."""
 
+    if not is_personal_mix(playlist_id):
+        return PRIVATE
     if (
         playlist_id.startswith(WEEKLY_PREFIX)
         or refresh_weekday(name) is not None
@@ -381,6 +396,9 @@ def _blank_state() -> dict[str, Any]:
         'reads': [],
         'requests': [],
         'errors': {},
+        # Spotify playlists found private (not found signed out): the
+        # companion reads them like mixes.
+        'private': [],
     }
 
 
@@ -446,6 +464,30 @@ class Store:
                 self.state['requests'] = []
             self._save()
             return self.config
+
+    # ── Private playlists ──
+
+    def is_private(self, playlist_id: Any) -> bool:
+        return str(playlist_id or '') in self.state['private']
+
+    def handles(self, playlist_id: Any) -> bool:
+        """Whether the companion reads *playlist_id*: a personal mix,
+        or a playlist found private."""
+
+        return is_personal_mix(playlist_id) or self.is_private(playlist_id)
+
+    def mark_private(self, playlist_id: str) -> None:
+        """Remember *playlist_id* as private: from now on the companion
+        reads it."""
+
+        with self._lock:
+            if not playlist_id or self.handles(playlist_id):
+                return
+            self.state['private'] = [
+                *self.state['private'][-(MAX_PRIVATE - 1) :],
+                playlist_id,
+            ]
+            self._save()
 
     def accept_account(self) -> None:
         """Make the account the companion is signed in to now the one
@@ -664,7 +706,7 @@ class Store:
         mine = {
             w.id: w
             for w in watches
-            if w.enabled and is_personal_mix(w.playlist_id)
+            if w.enabled and self.handles(w.playlist_id)
         }
         gap = self.config['min_gap_seconds']
         # "Check now" first.
@@ -703,7 +745,7 @@ class Store:
                 continue
             candidates = []
             for watch in mine.values():
-                if watch.kind not in slot['kinds']:
+                if watch.kind != PRIVATE and watch.kind not in slot['kinds']:
                     continue
                 due = due_at(watch, self.last_read(watch), self.tz)
                 if due is None or due <= now:
@@ -840,9 +882,7 @@ class Store:
     def summary(self, now: datetime, watches: list[Watch]) -> dict[str, Any]:
         with self._lock:
             mine = [
-                w
-                for w in watches
-                if w.enabled and is_personal_mix(w.playlist_id)
+                w for w in watches if w.enabled and self.handles(w.playlist_id)
             ]
             local = now.astimezone(self.tz)
             today = local.date()
@@ -926,7 +966,29 @@ def manages(playlist_id: Any) -> bool:
     of Spotify playlist *playlist_id*."""
 
     store = _current
-    return store is not None and store.enabled and is_personal_mix(playlist_id)
+    return store is not None and store.enabled and store.handles(playlist_id)
+
+
+def handles(playlist_id: Any) -> bool:
+    """Whether *playlist_id* is one the companion reads when it's on:
+    a personal mix, or a playlist found private."""
+
+    store = _current
+    if store is None:
+        return is_personal_mix(playlist_id)
+    return store.handles(playlist_id)
+
+
+def adopt_private(playlist_id: str) -> bool:
+    """*playlist_id* was not found signed out. With the companion on,
+    remember it as private (the companion reads it from now on) and
+    return True; else False."""
+
+    store = _current
+    if store is None or not store.enabled or not playlist_id:
+        return False
+    store.mark_private(playlist_id)
+    return True
 
 
 def personal_playlist(
@@ -939,6 +1001,13 @@ def personal_playlist(
     if not manages(playlist_id):
         return None
     found = _current.snapshot(playlist_id) if _current else None
+    if found is None and not is_personal_mix(playlist_id):
+        raise CompanionWaiting(
+            'This Spotify playlist is private: Spotify only shows it to '
+            'someone signed in. Watch it on the Monitor page and the '
+            'Spotify companion reads it from your signed-in browser '
+            '(Settings > Apps > Spotify companion).'
+        )
     if found is None:
         raise CompanionWaiting(
             'This Spotify mix is made for whoever is signed in. The '

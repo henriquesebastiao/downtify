@@ -8,6 +8,8 @@ Spotify builds some playlists for one listener: Daily Mixes, Discover Weekly, Re
 
 The **Spotify companion** is an optional browser extension that fixes this. It runs in a browser where *you* are signed in to Spotify: your own computer, or a browser container on your server. It reads your version of each mix and sends the song list to Downtify. With it, watching your mixes downloads the songs Spotify picked for you.
 
+It also reads your [private playlists](#private-playlists), which Spotify shows to nobody who isn't signed in.
+
 It's off until an admin turns it on under **Settings → Apps → Spotify companion**.
 
 ## What stays where
@@ -73,6 +75,18 @@ You still sign in to Spotify yourself. The instructions tell the agent never to 
 
 The link ends after a day or when Downtify restarts. Make new instructions to get another one.
 
+## Private playlists
+
+Spotify shows a private playlist only to people signed in who may see it. To anyone signed out, Downtify included, its link answers "page not found", the same as a deleted playlist. With the companion off, such a link says so: make the playlist public in Spotify (**…** → **Make public**), or turn the companion on.
+
+With the companion on, watch the private playlist on the Monitor page like any other:
+
+1. Paste its link on the Monitor page's **Playlists** tab. Spotify doesn't show its name either, so the watch is called **Private Spotify playlist** until the first read.
+2. The companion reads it like a mix: in the next free seat of a time slot, whatever kinds of mix the slot takes, or right away with **Check now**. The watch then takes the playlist's real name and downloads its songs.
+3. After that it's checked at the watch's interval, and its badge shows **Your version** (or **On hold**), like a mix's.
+
+The browser's Spotify account must be able to open the playlist: your own, or one you follow. One it can't open either fails its read, and the watch shows the error. A pasted link of a private playlist on its own (outside a watch) shows its songs once the companion has read it for a watch. The playlist's picture isn't public, so the watch has no cover picture.
+
 ## When it reads
 
 Downtify decides what is read and when, so the browser never looks like a script hammering Spotify:
@@ -107,4 +121,4 @@ With [notifications](notifications.md) set up, the **Spotify companion** event t
 
 ## Turning it off
 
-Switch **Read personal mixes with the companion** off and Downtify goes back to reading these mixes signed out, with the **Personal mix** warning. Revoke the key under **Paired apps** and remove the extension from the browser. Songs already downloaded stay in your library.
+Switch **Read personal mixes with the companion** off and Downtify goes back to reading these mixes signed out, with the **Personal mix** warning. Watches of private playlists fail their checks again, with the reason. Revoke the key under **Paired apps** and remove the extension from the browser. Songs already downloaded stay in your library.
