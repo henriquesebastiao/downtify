@@ -66,6 +66,10 @@ Downtify는 이런 플레이리스트를 ID로 알아보고:
 
 또는 [Spotify 동반 확장](spotify-companion.md)이 내 버전을 읽게 할 수 있습니다. Spotify에 로그인한 브라우저에서 실행되는 선택형 브라우저 확장이라, Spotify 로그인 정보는 Downtify로 전달되지 않습니다.
 
+### 비공개 Spotify 플레이리스트
+
+Spotify는 비공개 플레이리스트를 볼 권한이 있는 로그인한 사람에게만 보여 줍니다. 로그인하지 않으면 그 링크는 삭제된 플레이리스트처럼 보입니다. 그런 링크를 붙여 넣거나 모니터링하면 Downtify가 알려 줍니다. Spotify에서 플레이리스트를 공개로 바꾸거나(**…** → **공개로 설정**) [Spotify 동반 확장](spotify-companion.md#private-playlists)을 켜세요. 동반 확장은 로그인한 브라우저에서 플레이리스트를 읽습니다.
+
 이미 모니터링하던 믹스라면 그 **활동 및 곡** 페이지([아래](#activity-and-storage-per-watch) 참고)에 가져온 곡이 나와 있으니, 맞지 않는 곡을 찾아 삭제할 수 있습니다.
 
 ## YouTube Music 재생목록

@@ -66,6 +66,10 @@ Kendi sürümünü korumak için şarkıları Spotify'da kendi çalma listene ko
 
 Ya da kendi sürümünü [Spotify yardımcısı](spotify-companion.md) okusun: Spotify'a giriş yaptığın tarayıcıda çalışan isteğe bağlı bir tarayıcı uzantısıdır, böylece Spotify girişin hiçbir zaman Downtify'a ulaşmaz.
 
+### Gizli Spotify çalma listeleri
+
+Spotify gizli bir çalma listesini yalnızca giriş yapmış ve onu görebilen kişilere gösterir; giriş yapmadan bağlantısı silinmiş bir listeninki gibi görünür. Böyle bir listeyi yapıştırdığında veya izlediğinde Downtify bunu söyler. Listeyi Spotify'da herkese açık yap (**…** → **Herkese açık yap**) ya da [Spotify yardımcısını](spotify-companion.md#private-playlists) aç; giriş yaptığın bir tarayıcıdan listeyi okur.
+
 Bir mix daha önce izlendiyse, **Etkinlik ve şarkılar** sayfası ([aşağıya](#activity-and-storage-per-watch) bak) getirdiği şarkıları listeler; yerinde olmayanları bulup silebilirsin.
 
 ## YouTube Music çalma listeleri

@@ -66,6 +66,10 @@ Para quedarte con tu versión, copia sus canciones a una lista tuya en Spotify (
 
 O deja que el [Compañero de Spotify](spotify-companion.md) lea tu propia versión: una extensión opcional del navegador que funciona donde tienes la sesión de Spotify iniciada, así tu sesión de Spotify nunca llega a Downtify.
 
+### Playlists privadas de Spotify
+
+Spotify solo muestra una playlist privada a quien tiene la sesión iniciada y puede verla; sin sesión, su enlace parece el de una playlist borrada. Downtify lo indica cuando pegas o vigilas una. Haz pública la playlist en Spotify (**…** → **Hacer pública**) o activa el [Compañero de Spotify](spotify-companion.md#private-playlists), que la lee desde un navegador donde tienes la sesión iniciada.
+
 Si ya vigilabas un mix, su página **Actividad y canciones** (ver [abajo](#activity-and-storage-per-watch)) lista las canciones que trajo, para que encuentres y borres las que no corresponden.
 
 ## Playlists de YouTube Music

@@ -66,6 +66,10 @@ Ha a saját változatodat szeretnéd, másold a dalokat egy saját lejátszási 
 
 Vagy hagyd, hogy a [Spotify-kísérő](spotify-companion.md) a saját változatodat olvassa: egy választható böngészőbővítmény, amely ott fut, ahol be vagy jelentkezve a Spotifyba, így a Spotify-bejelentkezésed sosem jut el a Downtifyhoz.
 
+### Privát Spotify-lejátszási listák
+
+A Spotify a privát lejátszási listát csak a bejelentkezett, arra jogosult embereknek mutatja; kijelentkezve a linkje olyan, mint egy törölt listáé. A Downtify ezt jelzi, ha ilyet illesztesz be vagy figyelsz. Tedd nyilvánossá a listát a Spotifyban (**…** → **Nyilvánossá tétel**), vagy kapcsold be a [Spotify-kísérőt](spotify-companion.md#private-playlists), amely egy olyan böngészőből olvassa, ahol be vagy jelentkezve.
+
 Ha egy mixet már figyeltél, az **Aktivitás és számok** oldala (lásd [lent](#activity-and-storage-per-watch)) felsorolja, milyen dalokat hozott, így megtalálhatod és törölheted azokat, amelyek nem oda valók.
 
 ## YouTube Music-lejátszási listák

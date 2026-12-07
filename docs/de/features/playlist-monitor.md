@@ -66,6 +66,10 @@ Um deine Version zu behalten, kopiere die Songs in eine eigene Playlist auf Spot
 
 Oder lass den [Spotify-Begleiter](spotify-companion.md) deine eigene Version lesen: eine optionale Browser-Erweiterung, die dort läuft, wo du bei Spotify angemeldet bist, sodass deine Spotify-Anmeldung nie bei Downtify landet.
 
+### Private Spotify-Playlists
+
+Spotify zeigt eine private Playlist nur angemeldeten Personen, die sie sehen dürfen; abgemeldet sieht ihr Link aus wie der einer gelöschten Playlist. Downtify sagt das, wenn du eine solche einfügst oder überwachst. Mach die Playlist in Spotify öffentlich (**…** → **Öffentlich machen**) oder schalte den [Spotify-Begleiter](spotify-companion.md#private-playlists) ein, der sie aus einem Browser liest, in dem du angemeldet bist.
+
 Wurde ein Mix bereits überwacht, listet seine Seite **Aktivität und Titel** (siehe [unten](#activity-and-storage-per-watch)) die Songs auf, die er hinzugefügt hat, damit du die unpassenden findest und löschst.
 
 ## YouTube-Music-Playlists

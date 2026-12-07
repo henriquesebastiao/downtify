@@ -3423,6 +3423,10 @@ def _download_cover_for_watch(
             url = fetch_playlist_cover_url(
                 playlist.source, playlist.spotify_id
             )
+        except spotify.PlaylistNotPublic:
+            # A private playlist the Spotify companion reads: its picture
+            # isn't public either.
+            return False
         except Exception:
             logger.opt(exception=True).warning(
                 'Failed to resolve playlist cover art for {} ({})',

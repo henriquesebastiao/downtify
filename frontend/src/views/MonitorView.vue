@@ -600,7 +600,11 @@
                       : ''
                   "
                 >
-                  <WatchSourceBadge :source="item.source" :url="item.url" />
+                  <WatchSourceBadge
+                    :source="item.source"
+                    :url="item.url"
+                    :watch-id="item.source === 'spotify' ? item.id : null"
+                  />
                 </span>
                 <UiSelect
                   :class="

@@ -188,6 +188,55 @@ def _log_spotify_embed_entity_summary(
     )
 
 
+class PlaylistNotPublic(ValueError):
+    """Spotify's embed page says "not found" for a playlist: it is
+    private (shown only to someone signed in who may see it) or deleted.
+    Signed out, the two look the same (issue #740)."""
+
+    def __init__(self, playlist_id: str) -> None:
+        super().__init__(
+            'Spotify does not show this playlist to anyone signed out: it '
+            'is private, or it was deleted. Downtify reads Spotify without '
+            'an account. Make the playlist public in Spotify (... > Make '
+            'public), or turn on the Spotify companion (Settings > Apps > '
+            'Spotify companion) and watch it on the Monitor page: the '
+            'companion reads it from a browser where you are signed in.'
+        )
+        self.playlist_id = playlist_id
+
+
+def _playlist_embed_json(playlist_id: str) -> dict[str, Any]:
+    """A playlist's embed payload; :class:`PlaylistNotPublic` when
+    Spotify answers with its "not found" page."""
+
+    payload = _fetch_embed_json('playlist', playlist_id)
+    page_props = payload.get('props', {}).get('pageProps', {}) or {}
+    if page_props.get('status') == 404:
+        raise PlaylistNotPublic(playlist_id)
+    return payload
+
+
+def _playlist_embed_or_companion(
+    playlist_id: str,
+) -> dict[str, Any] | tuple[str, list[dict[str, Any]]]:
+    """A playlist's embed payload, read signed out. One Spotify doesn't
+    show signed out is handed to the Spotify companion when it's on (see
+    :func:`spotify_companion.adopt_private`): then ``(name, tracks)``
+    from its last read, or :class:`spotify_companion.CompanionWaiting`
+    until it has read it. With the companion off,
+    :class:`PlaylistNotPublic` says why it can't be read."""
+
+    try:
+        return _playlist_embed_json(playlist_id)
+    except PlaylistNotPublic:
+        if not spotify_companion.adopt_private(playlist_id):
+            raise
+    found = spotify_companion.personal_playlist(playlist_id)
+    if found is None:  # turned off meanwhile
+        raise PlaylistNotPublic(playlist_id)
+    return found
+
+
 def _entity_from(payload: dict[str, Any]) -> dict[str, Any]:
     page_props = payload.get('props', {}).get('pageProps', {}) or {}
     candidates: list[Any] = [
@@ -1168,7 +1217,10 @@ def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
     if personal is not None:
         playlist_names.remember('spotify', playlist_id, personal[0])
         return personal[1]
-    payload = _fetch_embed_json('playlist', playlist_id)
+    payload = _playlist_embed_or_companion(playlist_id)
+    if isinstance(payload, tuple):
+        playlist_names.remember('spotify', playlist_id, payload[0])
+        return payload[1]
     entity = _entity_from(payload)
     _note_playlist_cover(playlist_id, entity)
     embed_name = entity.get('name') or entity.get('title')
@@ -1196,7 +1248,9 @@ def playlist_info_and_tracks(
     personal = spotify_companion.personal_playlist(playlist_id)
     if personal is not None:
         return personal[0] or playlist_id, personal[1]
-    payload = _fetch_embed_json('playlist', playlist_id)
+    payload = _playlist_embed_or_companion(playlist_id)
+    if isinstance(payload, tuple):
+        return payload[0] or playlist_id, payload[1]
     entity = _entity_from(payload)
     embed_name = entity.get('name') or entity.get('title') or playlist_id
     _note_playlist_cover(playlist_id, entity)
@@ -1221,7 +1275,7 @@ def playlist_name_from_id(playlist_id: str) -> str:
     safe to read signed out even while the Spotify companion supplies
     the songs."""
 
-    entity = _entity_from(_fetch_embed_json('playlist', playlist_id))
+    entity = _entity_from(_playlist_embed_json(playlist_id))
     return entity.get('name') or entity.get('title') or playlist_id
 
 
@@ -1233,7 +1287,7 @@ def playlist_cover_url_from_id(playlist_id: str) -> str:
     ``_parse_playlist_tracks``) — so this reads it once, directly off
     the playlist entity, for saving alongside the playlist's M3U file.
     """
-    payload = _fetch_embed_json('playlist', playlist_id)
+    payload = _playlist_embed_json(playlist_id)
     entity = _entity_from(payload)
     return _cover_url(entity)
 
