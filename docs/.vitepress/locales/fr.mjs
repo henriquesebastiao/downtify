@@ -120,6 +120,7 @@ export default {
       'features/doctor.md': 'Docteur',
       'features/maintenance.md': 'Maintenance',
       'features/backups.md': 'Sauvegardes',
+      'features/diagnostics.md': 'Exporter le diagnostic',
       'features/notifications.md': 'Notifications',
       'features/replace-audio.md': 'Remplacer l’audio',
       'features/low-bitrate-report.md': 'Rapport de faible débit',

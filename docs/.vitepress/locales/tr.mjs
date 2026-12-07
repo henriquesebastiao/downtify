@@ -120,6 +120,7 @@ export default {
       'features/doctor.md': 'Doktor',
       'features/maintenance.md': 'Bakım',
       'features/backups.md': 'Yedekler',
+      'features/diagnostics.md': 'Tanılamayı dışa aktar',
       'features/notifications.md': 'Bildirimler',
       'features/replace-audio.md': 'Sesi değiştir',
       'features/low-bitrate-report.md': 'Düşük bit hızı raporu',

@@ -109,3 +109,5 @@ Downtify 从 Spotify 获取元数据，并在 YouTube Music 上匹配音频。�
 - Downtify 版本（显示在侧边栏底部以及 **Settings → About** 中）；
 - 出错时段附近的容器日志（`docker compose logs downtify`）；
 - 是否已配置 Cookie。
+
+一次性提供以上全部内容的最快方式：**Settings → About → 导出诊断信息**会下载一个包含版本、设置和最近日志的文件，密钥已移除（参见[导出诊断信息](features/diagnostics.md)）。把它附加到 issue 中。

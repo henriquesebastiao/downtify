@@ -109,3 +109,5 @@ Ouvrez une issue sur [github.com/henriquesebastiao/downtify/issues](https://gith
 - la version de Downtify (affichée en bas de la barre latérale et dans **Paramètres → À propos**),
 - les journaux du conteneur autour de l’échec (`docker compose logs downtify`),
 - et si des cookies sont configurés.
+
+Le plus rapide pour fournir tout cela d’un coup : **Paramètres → À propos → Exporter le diagnostic** télécharge un fichier avec la version, les réglages et les journaux récents, sans les secrets (voir [Exporter le diagnostic](features/diagnostics.md)). Joignez-le à l’issue.

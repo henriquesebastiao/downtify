@@ -111,3 +111,5 @@ Open an issue at [github.com/henriquesebastiao/downtify/issues](https://github.c
 - the Downtify version (shown at the bottom of the sidebar, and in **Settings → About**),
 - the container logs around the failure (`docker compose logs downtify`),
 - and whether cookies are configured.
+
+The quickest way to give all of that at once: **Settings → About → Export diagnostics** downloads one file with the version, settings and recent logs, secrets removed (see [Export Diagnostics](features/diagnostics.md)). Attach it to the issue.

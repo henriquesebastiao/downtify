@@ -109,3 +109,5 @@ Abre un issue en [github.com/henriquesebastiao/downtify/issues](https://github.c
 - la versión de Downtify (se muestra al final de la barra lateral y en **Ajustes → Acerca de**),
 - los registros del contenedor alrededor del fallo (`docker compose logs downtify`),
 - y si hay cookies configuradas.
+
+La forma más rápida de dar todo eso de una vez: **Ajustes → Acerca de → Exportar diagnóstico** descarga un archivo con la versión, los ajustes y los registros recientes, sin secretos (consulta [Exportar diagnóstico](features/diagnostics.md)). Adjúntalo al issue.

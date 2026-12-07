@@ -156,6 +156,7 @@ export const NAV = [
       { title: 'A Folder for Each User', page: 'features/user-folders.md' },
       { title: 'Server Settings', page: 'features/server.md' },
       { title: 'Backups', page: 'features/backups.md' },
+      { title: 'Export Diagnostics', page: 'features/diagnostics.md' },
       { title: 'Notifications', page: 'features/notifications.md' },
       { title: 'Library-only mode', page: 'features/library-only.md' },
       { title: 'Outbound Proxy', page: 'features/outbound-proxy.md' },

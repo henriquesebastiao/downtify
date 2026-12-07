@@ -2572,6 +2572,16 @@ Take a waiting or interrupted run off the lists. Answers `{ "removed": "<run_id>
 
 ---
 
+## Diagnostics
+
+Admin only. See [Export Diagnostics](features/diagnostics.md).
+
+### `GET /api/diagnostics/export`
+
+One plain-text file (`text/plain`, sent as the attachment `downtify-diagnostics-<date>-<time>.txt`) with the system summary, which features are on, the settings and notification settings, the environment variables Downtify reads and about the last 1 MB of the log. Passwords, API keys, tokens, webhook links, cookies and email addresses are replaced by `<removed>`.
+
+---
+
 ## Likes
 
 The heart on a library track — see [Liked songs](features/liked-songs.md). Files are library paths, the same ones [`GET /tracks`](#get-tracks) uses. Hearts belong to whoever tapped them: a user sees their own, an admin sees everyone's.
