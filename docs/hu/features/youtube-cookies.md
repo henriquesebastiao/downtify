@@ -11,6 +11,8 @@ A Downtify a hangját a YouTube-ról szerzi. Legtöbbször ez névtelenül is m�
 
 Egy `cookies.txt` megadása mindkettőt megoldja: a yt-dlp ekkor úgy beszél a YouTube-bal, ahogy a bejelentkezett böngészőmunkameneted.
 
+A YouTube Music albumait, lejátszási listáit és kereséseit ugyanezekkel a sütikkel olvassa. YouTube Music Premium fiókkal így a csak Premium-előfizetőknek elérhető számok is megjelennek az albumukban, ahelyett hogy szó nélkül hiányoznának. Ha a YouTube Music elutasítja a sütiket, a Downtify vendégként olvas tovább, amíg a fájl meg nem változik.
+
 ## cookies.txt feltöltése (ajánlott)
 
 1. Telepíts egy sütiexportáló bővítményt: [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc) (Chrome/Edge) vagy [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/) (Firefox)

@@ -11,6 +11,8 @@ Downtify는 오디오를 YouTube에서 가져옵니다. 대부분은 익명으�
 
 `cookies.txt`를 제공하면 둘 다 해결됩니다. 그러면 yt-dlp가 로그인한 브라우저 세션처럼 YouTube와 통신합니다.
 
+YouTube Music 앨범, 재생목록, 검색도 같은 쿠키로 읽습니다. YouTube Music Premium 계정이라면 Premium 전용 곡이 앨범에서 조용히 빠지지 않고 그대로 표시됩니다. YouTube Music이 쿠키를 거부하면 Downtify는 파일이 바뀔 때까지 게스트로 계속 읽습니다.
+
 ## cookies.txt 업로드(권장)
 
 1. 쿠키 내보내기 확장 프로그램을 설치합니다: [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)(Chrome/Edge) 또는 [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/)(Firefox)

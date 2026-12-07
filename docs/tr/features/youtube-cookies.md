@@ -11,6 +11,8 @@ Downtify sesini YouTube’dan alır. Çoğu zaman bu anonim olarak çalışır �
 
 Bir `cookies.txt` sağlamak ikisini de çözer: yt-dlp o zaman YouTube ile oturum açmış tarayıcı oturumunuzun yaptığı gibi konuşur.
 
+YouTube Music albümleri, çalma listeleri ve aramalar da aynı çerezlerle okunur. YouTube Music Premium hesabıyla, yalnızca Premium’a özel parçalar albümlerinden sessizce eksilmek yerine görünür. YouTube Music çerezleri reddederse Downtify, dosya değişene kadar misafir olarak okumaya devam eder.
+
 ## cookies.txt yükleme (önerilir)
 
 1. Bir çerez dışa aktarma eklentisi kurun: [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc) (Chrome/Edge) veya [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/) (Firefox)
