@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from typing import (
     Any,
+    Mapping,
     Optional,
 )
 
@@ -18,6 +19,7 @@ from downtify.auth.core import (
     Principal,
     client_ip,
 )
+from downtify.services import device_names
 from downtify.services.state import state
 from downtify.web import deps
 
@@ -26,15 +28,50 @@ def request_ip(request: Request) -> str:
     return client_ip(request.scope, deps.TRUSTED_PROXIES)
 
 
-def client_label(request: Request, principal: Optional[Principal]) -> str:
+def scope_ip(scope: Any) -> str:
+    """The address of a WebSocket's client."""
+
+    return client_ip(scope, deps.TRUSTED_PROXIES)
+
+
+def client_label(
+    request: Request,
+    principal: Optional[Principal],
+    name: object = '',
+    wait: bool = False,
+) -> str:
     """What a request came from, for the activity log: a paired app's
-    name, or ``Web (Firefox on Linux)``."""
+    name, the name a web player's user gave it, the host name the network
+    gives its address, or ``Firefox on Linux``."""
+
+    return label_for(
+        request.headers, principal, name, request_ip(request), wait
+    )
+
+
+def label_for(
+    headers: Mapping[str, str],
+    principal: Optional[Principal],
+    name: object = '',
+    ip: str = '',
+    wait: bool = False,
+) -> str:
+    """:func:`client_label` from the headers of a request or of a
+    WebSocket handshake (it needs only the User-Agent), the principal,
+    the name the user chose (*name*) and the client's address. *wait*:
+    a lookup of the address may be waited for a moment (never on the
+    path of a frame)."""
 
     if principal is not None and principal.device_id and state.auth:
         device = state.auth.get_device(principal.device_id) or {}
         return str(device.get('name') or 'App')
-    browser = describe_user_agent(request.headers.get('user-agent', ''))
-    return f'Web ({browser})' if browser else 'Web'
+    chosen = device_names.clean_name(name)
+    if chosen:
+        return chosen
+    host = device_names.network_name(ip, wait)
+    if host:
+        return host
+    return describe_user_agent(headers.get('user-agent', '')) or 'Web'
 
 
 def user_preferences(request: Request) -> dict[str, Any]:

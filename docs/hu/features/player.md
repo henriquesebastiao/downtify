@@ -90,9 +90,28 @@ A sor, az aktuális szám, annak pozíciója, a véletlen sorrend és az ismétl
 
 ## Folytatás másik eszközön
 
-Ha ugyanaz a fiók máshol is zenét játszik — másik böngészőben, másik lapon vagy egy ezt támogató alkalmazásban —, a felső sáv jobb szélén megjelenik a **Folytatás itt** gomb (két képernyő). Felsorolja ezeket az eszközöket az éppen szóló dallal; válasszon egyet, és a lejátszási sora itt töltődik be, annál a dalnál és annál a pillanatnál, ahol tartott, a másik eszköz pedig megáll, és jelzi, hová került a zene.
+Ha ugyanaz a fiók máshol is zenét játszik — másik böngészőben, másik lapon vagy egy ezt támogató alkalmazásban —, a felső sáv jobb szélén megjelenik az **Eszközök** gomb (két képernyő). Panelt nyit, amely felsorol minden más eszközt a nevével, az éppen szóló dallal, és hogy játszik-e vagy szünetel. Csak akkor látszik, ha legalább egy másik eszköz is van.
+
+Minden eszközzel a következőket teheti:
+
+- az **Előző szám**, a **Lejátszás** / **Szünet** és a **Következő szám** gombbal innen irányíthatja;
+- **Folytatás itt**: a lejátszási sora itt töltődik be, annál a dalnál és annál a pillanatnál, ahol tartott, a másik eszköz pedig megáll, és jelzi, hová került a zene;
+- **Meghallgatás ott**: ennek a lapnak a sorát és pozícióját elküldheti arra az eszközre, amely elkezdi lejátszani, miközben ez a lap szünetel. Csak akkor látszik, ha ezen a lapon be van töltve egy dal a könyvtárából, az elérhetetlen eszköz pedig hibát jelez.
+
+A lista élőben követi az eszközöket. A szüneteltetett eszköz a listán marad, és a szüneteltetés után még legfeljebb 30 percig irányítható.
 
 Csak a saját eszközei jelennek meg, más fiókéi soha. Egy eszköz nagyjából 90 másodperccel azután tűnik el a listából, hogy abbahagyta a lejátszást vagy bezárták. A könyvtára dalai kerülnek át: a le nem töltött, streamelt dalok, az előnézetek és a podcastok nem. Az alkalmazások akkor csatlakoznak, amikor már támogatják (lásd a [mobilkliens-szerződést](../mobile-client-contract.md#continue-on-another-device)).
+
+### Lejátszás szinkronban
+
+Több eszköze is játszhatja ugyanazt a dalt ugyanabban a pillanatban, egy szobában vagy többen. Az **Eszközök** panelen a **Lejátszás szinkronban** lehetővé teszi, hogy kipipálja a csatlakozó eszközöket (az **Ez az eszköz** is; legalább kettő), majd a **Szinkron indítása** gombot. Az az eszköz vezet, amelyik éppen játszik (először ez a lap); a többi követi, betölti a dalát, és néhány ezredmásodpercen belül marad tőle. A vezetőn szüneteltetni, tekerni vagy dalt váltani mindenkit mozgat. A panel egyetlen **Előző szám**, **Lejátszás** / **Szünet**, **Következő szám** sorral mutatja a csoport dalát az egész csoportnak, alatta eszközönként egy sor: koppints egy eszközre, hogy csak ott szóljon (**Lejátszás itt** / **Lejátszás ott**); a sor hangszóró gombja hozzáadja a kimenetekhez vagy eltávolítja onnan (az utolsó szóló eszköz nem némítható); az **Összes lejátszása** mindet megszólaltatja. A követőn megnyomott **Előző szám**, **Lejátszás** / **Szünet** és **Következő szám** pedig a vezetőhöz kerül.
+
+- A **Kilépés a szinkronból** kiveszi ezt az eszközt, a többi tovább játszik; a **Szinkron leállítása** mindenki számára megszünteti a csoportot.
+- A **Szinkronkésleltetés** (−500 és +500 ms között, ezen az eszközön tárolva) csak ezt az eszközt tolja el. Növelje a késve szóló Bluetooth-hangszórónál, csökkentse a korán szólónál, amíg a hangszórók fülre egybe nem esnek. A böngészők csak hozzávetőlegesen jelentik a hangkimenet késleltetését, ezért ezzel a csúszkával lehet finomhangolni a vezeték nélküli kimenetet.
+- Amíg egy eszköz csoportban van, a saját lejátszási sebesség-beállítása félre kerül, és kilépéskor visszaáll; a követő soha nem lép magától a következő dalra, megvárja a vezetőt.
+- Ha a vezető eltűnik (bezárul a lapja, leáll, elveszti a hálózatot), a csoport következő eszköze átveszi, és a zene megszakítás nélkül folytatódik; egy visszafogott üzenet megmondja, melyik eszköz tette. Az a vezető, amely csak elnémul, nagyjából 4 másodperc után lecserélődik, a követők addig magukban játszanak tovább.
+
+Pontosság: néhány másodperc után az eszközök nagyjából 30 ms-on belül állnak be egymáshoz (ez a cél; az egyes eszközök hangkimenetétől és a 30 másodpercenként mért hálózati körúti időtől függ). A nagyon eltérő eszköz a helyes pontra ugrik, a majdnem pontos legfeljebb 5 %-kal gyorsul vagy lassul a hangmagasság változása nélkül. Korlátok: csak a könyvtára dalai játszhatók szinkronban (a követő, amelynek nincs meg a dal, jelzi), csak a saját eszközei csatlakozhatnak, az eszköznek lejátszást kell jelentenie (betöltött dal), hogy **Ez az eszköz** néven megjelenjen, a vezeték nélküli kimenetek pedig olyan késleltetést tesznek hozzá, amelyet semmilyen böngésző nem tud pontosan mérni.
 
 ## Billentyűzet és médiabillentyűk
 

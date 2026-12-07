@@ -5,6 +5,7 @@ import { ref, computed, watch } from 'vue'
 import { libraryOnly } from '/src/model/musicPolicy'
 
 import { normalizeTrack } from '/src/lib/library'
+import { unlockAudio as unlockElement } from '/src/lib/audioUnlock'
 import { attachEqualizer, resumeEqualizer } from '/src/model/equalizer'
 import { resolveTrackUrl, warmServerCache } from '/src/model/streamResolve'
 import {
@@ -47,6 +48,11 @@ function storage() {
 const playlist = ref([])
 const currentIndex = ref(-1)
 const isPlaying = ref(false)
+// A play() the browser refused (autoplay policy: no user gesture yet).
+const playBlocked = ref(false)
+// A silent sound is playing to unlock the audio (`unlockAudio`): the
+// element's events say nothing about the player then.
+let unlocking = false
 const isBuffering = ref(false)
 const currentTime = ref(0)
 const duration = ref(0)
@@ -79,6 +85,37 @@ let shufflePos = 0
 let sleepTimer = null
 let restoreTime = 0
 let playbackAttempt = 0
+// Synchronized playback (model/sync.js): a speed that stands in for the
+// user's own while the tab is in a group, and the follower mode, in which
+// the tab never moves to the next song by itself (the leader does).
+let rateOverride = null
+let following = false
+// What another device plays, shown here without audio (`setRemoteView`).
+const remote = ref(null)
+// The group's play/pause as a sounding follower shows it (`setPlayingView`),
+// or `null`: the audio's own state.
+const playingView = ref(null)
+// A follower hands what the user does to the group (model/sync.js): it
+// answers `true` when it took the gesture over (sent to the leader, or the
+// tab became the leader), so the player does nothing more. Without a
+// delegate - out of a group, or on the leader - every gesture runs here.
+let followerDelegate = null
+
+/**
+ * Whether the delegate took a gesture of the user. `run` does the gesture
+ * here: a gesture that starts something else (a new song, a new queue)
+ * hands it over to run once this tab leads.
+ */
+function delegated(action, extra, run) {
+  return followerDelegate
+    ? followerDelegate(action, extra, run) === true
+    : false
+}
+
+/** The speed the audio element runs at: the group's, else the user's. */
+function effectiveRate() {
+  return rateOverride ?? playbackRate.value
+}
 
 function ensureAudio() {
   if (audio) return audio
@@ -87,16 +124,20 @@ function ensureAudio() {
   // the next one is already resolved one track ahead (see prefetchNext).
   audio.preload = 'auto'
   audio.volume = volume.value
-  audio.playbackRate = playbackRate.value
+  audio.muted = isMuted.value
+  audio.playbackRate = effectiveRate()
   audio.addEventListener('timeupdate', () => {
+    if (unlocking) return
     currentTime.value = audio.currentTime
   })
   audio.addEventListener('progress', () => {
+    if (unlocking) return
     // The current track finished loading: warm the next one now, so a
     // skip starts instantly instead of waiting on the network.
     if (fullyBuffered()) maybePrefetch()
   })
   audio.addEventListener('loadedmetadata', () => {
+    if (unlocking) return
     duration.value = isFinite(audio.duration) ? audio.duration : 0
     if (restoreTime) {
       audio.currentTime = Math.min(restoreTime, duration.value || 0)
@@ -104,23 +145,33 @@ function ensureAudio() {
     }
   })
   audio.addEventListener('durationchange', () => {
+    if (unlocking) return
     duration.value = isFinite(audio.duration) ? audio.duration : 0
   })
-  audio.addEventListener('ended', onEnded)
+  audio.addEventListener('ended', () => {
+    if (unlocking) return
+    if (!unlocking) onEnded()
+  })
   audio.addEventListener('play', () => {
+    if (unlocking) return
     isPlaying.value = true
   })
   audio.addEventListener('pause', () => {
+    if (unlocking) return
     isPlaying.value = false
   })
   audio.addEventListener('waiting', () => {
+    if (unlocking) return
     isBuffering.value = true
   })
   audio.addEventListener('playing', () => {
+    if (unlocking) return
+    playBlocked.value = false
     isBuffering.value = false
     playError.value = ''
   })
   audio.addEventListener('error', () => {
+    if (unlocking) return
     isBuffering.value = false
     playError.value = 'unplayable'
   })
@@ -214,6 +265,20 @@ function resumeQueue(files, { index = 0, at = 0, context: ctx = null } = {}) {
   if (currentIndex.value < 0) return
   restoreTime = Math.max(0, Number(at) || 0)
   currentTime.value = restoreTime
+}
+
+/**
+ * Replace the queue under the song that is playing, without touching the
+ * audio: `index` is where that song sits in `files`. Nothing happens when
+ * it isn't there.
+ */
+function adoptQueue(files, index) {
+  const tracks = (files || []).map(toTrack)
+  if (!tracks[index]) return
+  playlist.value = tracks
+  currentIndex.value = index
+  prefetchedFor = -1
+  if (shuffle.value) buildShuffleOrder()
 }
 
 /** Play a list, optionally shuffled, starting from the first track. */
@@ -388,7 +453,7 @@ function startAudio(a, index) {
   a.currentTime = 0
   // A track change doesn't reliably keep the rate in every browser — a
   // podcast episode played at 1.5x shouldn't drop back to 1x on next.
-  a.playbackRate = playbackRate.value
+  a.playbackRate = effectiveRate()
   currentTime.value = 0
   startPlayback(a)
   // One track ahead: the next stream resolves while this one plays, so
@@ -482,6 +547,14 @@ function prefetchNext() {
   )
 }
 
+/** `play()`, noting a refusal for lack of a user gesture in `playBlocked`. */
+function tryPlay(a) {
+  const result = a.play()
+  result?.catch?.((error) => {
+    if (error?.name === 'NotAllowedError') playBlocked.value = true
+  })
+}
+
 function startPlayback(a) {
   if (libraryOnly.value && playlist.value[currentIndex.value]?.stream) return
   const attempt = ++playbackAttempt
@@ -508,13 +581,13 @@ function startPlayback(a) {
       applyTrackNormalization(profile)
       isBuffering.value = false
       resumeEqualizer()
-      a.play().catch(() => {})
+      tryPlay(a)
     })
     return
   }
   applyTrackNormalization(known)
   resumeEqualizer()
-  a.play().catch(() => {})
+  tryPlay(a)
 }
 
 function play() {
@@ -588,7 +661,7 @@ function toggleMute() {
 function setPlaybackRate(rate) {
   const clamped = Math.max(0.5, Math.min(3, rate))
   playbackRate.value = clamped
-  if (audio) audio.playbackRate = clamped
+  if (audio) audio.playbackRate = effectiveRate()
   try {
     storage()?.setItem(RATE_KEY, String(clamped))
   } catch {
@@ -648,6 +721,7 @@ function prev() {
 }
 
 function onEnded() {
+  if (following) return
   if (sleepAt.value === 'track') {
     setSleepTimer(null)
     pause()
@@ -706,6 +780,110 @@ function setSleepTimer(minutes) {
   )
 }
 
+// ── Synchronized playback hooks ──────────────────────────────────────
+/** The audio element, for the group's clock-accurate position. */
+function getAudio() {
+  return ensureAudio()
+}
+
+/**
+ * Run the audio at `rate` without touching the user's speed preference
+ * (`null` hands it back). The pitch is kept.
+ */
+function setRateOverride(rate) {
+  rateOverride = Number.isFinite(rate) ? rate : null
+  if (!audio) return
+  if (rateOverride !== null) audio.preservesPitch = true
+  audio.playbackRate = effectiveRate()
+}
+
+/**
+ * Show another device's playback as this tab's own without loading any
+ * audio ("remote view", for a group member that doesn't sound here):
+ * `{ track, position, playing }` feeds `currentTrack`, `currentTime`,
+ * `duration` and `isPlaying` as the interface and the media session read
+ * them; `null` ends it. The audio element isn't touched.
+ */
+function setRemoteView(view) {
+  remote.value = view && view.track ? { ...view } : null
+}
+
+/**
+ * What the play button shows while this tab follows a group that it sounds
+ * for: the group's state (`true` / `false`), so it turns at the click instead
+ * of when the audio catches up; `null` hands it back to the audio.
+ */
+function setPlayingView(playing) {
+  playingView.value = typeof playing === 'boolean' ? playing : null
+}
+
+/**
+ * The first touch of the page: let the audio element play later without
+ * another one (`lib/audioUnlock`). Nothing audible, no change of state.
+ */
+function unlockAudio() {
+  unlockElement(ensureAudio(), {
+    begin: () => {
+      unlocking = true
+    },
+    end: () => setTimeout(() => (unlocking = false), 100),
+  })
+}
+
+/** Stop and unload the audio element, so a silent member downloads nothing. */
+function releaseAudio() {
+  playbackAttempt += 1
+  isBuffering.value = false
+  if (!audio) return
+  audio.pause()
+  audio.removeAttribute('src')
+  audio.load?.()
+}
+
+/** In follower mode the tab waits for the leader instead of advancing. */
+function setFollowing(on) {
+  following = !!on
+}
+
+/**
+ * Who handles the user's gestures while this tab follows a group
+ * (`fn(action, extra, run)`, see `delegated`; `null` hands them back). The
+ * calls the synchronization makes itself go through the same functions:
+ * the delegate recognizes them and answers `false`.
+ */
+function setFollowerDelegate(fn) {
+  followerDelegate = typeof fn === 'function' ? fn : null
+}
+
+// What the user triggers (buttons, progress bar, keys, Now playing, the
+// system's media controls). Each one gives the delegate a chance first.
+const userPlay = () => delegated('play') || play()
+const userPause = () => delegated('pause') || pause()
+const userToggle = () => (shownPlaying.value ? userPause() : userPlay())
+const userNext = () => delegated('next') || next()
+const userPrev = () => delegated('previous') || prev()
+function userSeek(seconds) {
+  const max = shownDuration.value || 0
+  const position = Math.max(0, Math.min(max, seconds))
+  return delegated('seek', { position }) || seek(seconds)
+}
+function userSeekRatio(ratio) {
+  if (!shownDuration.value) return
+  userSeek(shownDuration.value * Math.max(0, Math.min(1, ratio)))
+}
+const userSeekBy = (delta) => userSeek(shownTime.value + delta)
+// Starting another song or queue: this tab becomes the group's leader.
+const launch = (name, fn) =>
+  function (...args) {
+    return delegated('launch', { name }, () => fn(...args)) || fn(...args)
+  }
+const userPlayAt = launch('playAt', playAt)
+const userSetPlaylist = launch('setPlaylist', setPlaylist)
+const userResumeQueue = launch('resumeQueue', resumeQueue)
+const userPlayList = launch('playList', playList)
+const userEnqueue = launch('enqueue', enqueue)
+const userPlayNext = launch('playNext', playNext)
+
 // ── Derived state ────────────────────────────────────────────────────
 const currentTrack = computed(() =>
   currentIndex.value >= 0 && currentIndex.value < playlist.value.length
@@ -713,8 +891,25 @@ const currentTrack = computed(() =>
     : null
 )
 
+// What the interface shows: the remote view when there is one, else the
+// audio's own state.
+const shownTrack = computed(() =>
+  remote.value ? remote.value.track : currentTrack.value
+)
+const shownPlaying = computed(() =>
+  remote.value
+    ? Boolean(remote.value.playing)
+    : (playingView.value ?? isPlaying.value)
+)
+const shownTime = computed(() =>
+  remote.value ? Number(remote.value.position) || 0 : currentTime.value
+)
+const shownDuration = computed(() =>
+  remote.value ? Number(remote.value.track?.duration) || 0 : duration.value
+)
+
 const progressPct = computed(() =>
-  duration.value > 0 ? (currentTime.value / duration.value) * 100 : 0
+  shownDuration.value > 0 ? (shownTime.value / shownDuration.value) * 100 : 0
 )
 
 /** Upcoming tracks, in the order they'll play: `[{ track, index }]`. */
@@ -763,14 +958,14 @@ function updateMediaSession(track) {
     })
   }
   const handlers = {
-    play,
-    pause,
-    previoustrack: prev,
-    nexttrack: next,
-    seekbackward: () => seekBy(-10),
-    seekforward: () => seekBy(10),
-    seekto: (details) => seek(details.seekTime || 0),
-    stop: pause,
+    play: userPlay,
+    pause: userPause,
+    previoustrack: userPrev,
+    nexttrack: userNext,
+    seekbackward: () => userSeekBy(-10),
+    seekforward: () => userSeekBy(10),
+    seekto: (details) => userSeek(details.seekTime || 0),
+    stop: userPause,
   }
   for (const [action, handler] of Object.entries(handlers)) {
     try {
@@ -781,7 +976,7 @@ function updateMediaSession(track) {
   }
 }
 
-watch(currentTrack, (track) => updateMediaSession(track))
+watch(shownTrack, (track) => updateMediaSession(track))
 
 // Switched on mid-song: level the current one too (the equalizer ramps
 // to it), instead of waiting for the next.
@@ -899,14 +1094,17 @@ export function usePlayer() {
   return {
     playlist,
     currentIndex,
-    currentTrack,
+    currentTrack: shownTrack,
+    realTrack: currentTrack,
+    remoteView: remote,
     upcoming,
     context,
-    isPlaying,
+    isPlaying: shownPlaying,
+    playBlocked,
     isBuffering,
     playError,
-    currentTime,
-    duration,
+    currentTime: shownTime,
+    duration: shownDuration,
     progressPct,
     volume,
     isMuted,
@@ -915,29 +1113,38 @@ export function usePlayer() {
     shuffle,
     sleepAt,
     resolving,
-    setPlaylist,
-    resumeQueue,
-    playList,
-    enqueue,
-    playNext,
+    setPlaylist: userSetPlaylist,
+    resumeQueue: userResumeQueue,
+    playList: userPlayList,
+    enqueue: userEnqueue,
+    playNext: userPlayNext,
     moveTrack,
     removeAt,
     clearUpcoming,
     forgetFiles,
     refreshTracks,
     stop,
-    playAt,
-    play,
-    pause,
-    toggle,
-    seek,
-    seekRatio,
-    seekBy,
+    playAt: userPlayAt,
+    play: userPlay,
+    pause: userPause,
+    toggle: userToggle,
+    seek: userSeek,
+    seekRatio: userSeekRatio,
+    seekBy: userSeekBy,
     setVolume,
     toggleMute,
     setPlaybackRate,
-    next,
-    prev,
+    getAudio,
+    setRateOverride,
+    setFollowing,
+    setRemoteView,
+    setPlayingView,
+    adoptQueue,
+    releaseAudio,
+    unlockAudio,
+    setFollowerDelegate,
+    next: userNext,
+    prev: userPrev,
     setRepeat,
     cycleRepeat,
     setShuffle,

@@ -90,9 +90,28 @@ Kuyruk, geçerli parça, konumu, karıştır ve tekrarla hatırlanır; böylece 
 
 ## Başka bir cihazda devam etme
 
-Aynı hesap başka bir yerde — başka bir tarayıcıda, başka bir sekmede ya da bunu destekleyen bir uygulamada — müzik çalarken üst çubuğun sağında **Burada devam et** düğmesi (iki ekran) belirir. Bu cihazları her birinde çalan şarkıyla listeler; birini seçin, sırası buraya, kaldığı şarkıda ve anda yüklenir; diğer cihaz duraklar ve müziğin nereye geçtiğini söyler.
+Aynı hesap başka bir yerde — başka bir tarayıcıda, başka bir sekmede ya da bunu destekleyen bir uygulamada — müzik çalarken üst çubuğun sağında **Cihazlar** düğmesi (iki ekran) belirir. Her diğer cihazı adı, çaldığı şarkı ve çalıyor mu duraklatılmış mı bilgisiyle listeleyen bir panel açar. Yalnızca en az bir başka cihaz olduğu sürece görünür.
+
+Her cihaz için şunları yapabilirsiniz:
+
+- onu buradan yönetmek için **Önceki şarkı**, **Oynat** / **Duraklat** ve **Sonraki şarkı** düğmelerini kullanmak;
+- **Burada devam et**: sırası buraya, kaldığı şarkıda ve anda yüklenir; diğer cihaz duraklar ve müziğin nereye geçtiğini söyler;
+- **Orada dinle**: bu sekmenin sırasını ve konumunu o cihaza göndermek; cihaz çalmaya başlarken bu sekme duraklar. Yalnızca bu sekmede kitaplığınızdan bir şarkı yüklüyken görünür ve ulaşılamayan bir cihaz hata gösterir.
+
+Liste cihazları canlı izler. Duraklatılmış bir cihaz listede kalır ve duraklatıldıktan sonra 30 dakikaya kadar yine yönetilebilir.
 
 Yalnızca kendi cihazlarınız listelenir, başka bir hesabınkiler asla. Bir cihaz, çalmayı bıraktıktan ya da kapatıldıktan yaklaşık 90 saniye sonra listeden düşer. Kitaplığınızdaki şarkılar aktarılır: indirilmemiş akış şarkıları, önizlemeler ve podcast'ler aktarılmaz. Uygulamalar bunu desteklediklerinde katılır (bkz. [mobil istemci sözleşmesi](../mobile-client-contract.md#continue-on-another-device)).
+
+### Eşzamanlı çal
+
+Birkaç cihazınız aynı şarkıyı aynı anda çalabilir; ister aynı odada ister farklı odalarda. **Cihazlar** panelinde **Eşzamanlı çal**, katılacak cihazları işaretlemenizi (**Bu cihaz** dahil; en az iki) ve ardından **Eşzamanlamayı başlat** düğmesine basmanızı sağlar. Çalan cihaz lider olur (önce bu sekme); diğerleri onu izler, şarkısını yükler ve ondan birkaç milisaniye içinde kalır. Liderde duraklatmak, ileri sarmak ya da şarkı değiştirmek herkesi hareket ettirir. Panel, grubun şarkısını tüm grup için tek sıra **Önceki şarkı**, **Oynat** / **Duraklat**, **Sonraki şarkı** düğmesiyle gösterir; altında cihaz başına bir satır vardır: yalnızca orada çalmak için bir cihaza dokunun (**Burada çal** / **Orada çal**); satırın hoparlör düğmesi onu çıkışlara ekler veya çıkarır (sesi çalan son cihaz kapatılamaz); **Tümünü çal** hepsini çaldırır. Bir izleyicide basılan **Önceki şarkı**, **Oynat** / **Duraklat** ve **Sonraki şarkı** liderine gönderilir.
+
+- **Eşzamanlamadan ayrıl** bu cihazı çıkarır ve diğerlerini çalar bırakır; **Eşzamanlamayı durdur** grubu herkes için bitirir.
+- **Eşzamanlama gecikmesi** (−500 ile +500 ms arası, bu cihazda saklanır) yalnızca bu cihazı kaydırır. Geç duyulan bir Bluetooth hoparlör için artırın, erken duyulan için azaltın; hoparlörler kulakla hizalanana kadar. Tarayıcılar ses çıkışı gecikmesini yalnızca kabaca bildirir, bu yüzden bu kaydırıcı kablosuz bir çıkışa ince ayar yapmak içindir.
+- Bir cihaz bir gruptayken kendi oynatma hızı ayarı bir kenara konur ve gruptan ayrılınca geri yüklenir; bir izleyici kendiliğinden sonraki şarkıya geçmez, lideri bekler.
+- Lider giderse (sekmesi kapanır, durur, ağı kaybeder), gruptaki sonraki cihaz devralır ve müzik kesintisiz sürer; gösterişsiz bir mesaj hangi cihazın devraldığını söyler. Yalnızca sessizleşen bir lider yaklaşık 4 saniye sonra değiştirilir ve bu arada izleyiciler kendi başlarına çalmaya devam eder.
+
+Doğruluk: birkaç saniye sonra cihazlar birbirinden yaklaşık 30 ms içinde oturur (hedef budur; her cihazın ses çıkışına ve 30 saniyede bir ölçülen ağ gidiş-dönüş süresine bağlıdır). Çok uzakta kalan bir cihaz doğru yere atlar, neredeyse doğru olan perdeyi değiştirmeden en fazla %5 hızlanır ya da yavaşlar. Sınırlar: yalnızca kitaplığınızdaki şarkılar eşzamanlı çalar (şarkıya sahip olmayan bir izleyici bunu söyler), yalnızca kendi cihazlarınız katılabilir, bir cihazın **Bu cihaz** olarak görünmesi için çalma bildirmiş olması (bir şarkı yüklü olması) gerekir ve kablosuz çıkışlar hiçbir tarayıcının tam ölçemediği bir gecikme ekler.
 
 ## Klavye ve medya tuşları
 

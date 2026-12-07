@@ -29,6 +29,9 @@ const showPublicPlaylists = ref(true)
 // Whether the admin lets users share playlists at all.
 const playlistSharing = ref(true)
 const ready = ref(false)
+// Whether this tab is a member of a synchronized playback group
+// (model/sync.js keeps it).
+const inSyncGroup = ref(false)
 let started = false
 
 function current() {
@@ -127,6 +130,8 @@ function startPlaybackReports() {
   let pausedAt = 0
 
   function send(state) {
+    // A remote view (a silent group member) isn't this tab's own playback.
+    if (player.remoteView?.value) return
     const track = player.currentTrack.value
     // The queue only goes along when it changed: the server keeps the
     // last one, and heartbeats stay small.
@@ -163,7 +168,10 @@ function startPlaybackReports() {
     () => [player.currentTrack.value?.file, player.isPlaying.value],
     ([file, playing]) => {
       if (!file) {
-        if (lastFile) send('stopped')
+        // A member's player may empty at a song's end or while the
+        // group changes song: the group goes on, so it isn't a stop (the
+        // server forgets a silent player by itself). Closing the page is.
+        if (lastFile && !inSyncGroup.value) send('stopped')
         lastFile = ''
         return
       }
@@ -201,6 +209,7 @@ export function useAccount() {
     showPublicPlaylists,
     playlistSharing,
     ready,
+    inSyncGroup,
     start,
     startPlaybackReports,
     reportNow,

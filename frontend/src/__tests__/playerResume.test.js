@@ -74,4 +74,19 @@ describe('resumeQueue ("Continue here")', () => {
     expect(player.currentTrack.value).toBeNull()
     expect(player.currentTime.value).toBe(0)
   })
+
+  it('adoptQueue swaps the queue under the song without touching the audio', () => {
+    player.resumeQueue([lib('B')], { index: 0, at: 5 })
+    const audio = audios.list[0]
+    audio.src = '/downloads/B.mp3'
+    audio.removeAttribute.mockClear()
+    player.adoptQueue([lib('A'), lib('B'), lib('C')], 1)
+    expect(player.playlist.value.map((t) => t.title)).toEqual(['A', 'B', 'C'])
+    expect(player.currentIndex.value).toBe(1)
+    expect(player.currentTrack.value.title).toBe('B')
+    expect(audio.src).toBe('/downloads/B.mp3')
+    expect(audio.removeAttribute).not.toHaveBeenCalled()
+    player.adoptQueue([lib('A')], 3)
+    expect(player.playlist.value).toHaveLength(3)
+  })
 })
