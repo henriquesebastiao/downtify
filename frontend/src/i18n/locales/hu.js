@@ -2841,6 +2841,51 @@ export default {
     listed:
       'Minden alkalmazásjelszó megjelenik a Párosított alkalmazások között, ahol leválaszthatod.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: 'Küldd el a hallgatott dalokat a ListenBrainz-profilodba: a Downtifyban, az alkalmazásaiban és a Downtifyhoz kapcsolt Subsonic-alkalmazásokban. Csak a saját lejátszásaidat, a saját tokeneddel.',
+    navidrome: 'A Navidrome már küldi a lejátszásaidat a ListenBrainznek?',
+    navidromeHint:
+      'Kapcsold be, ha a Navidrome-ban bekapcsoltad a ListenBrainz-scrobblingot. Ekkor a Downtify semmit sem küld, és a Navidrome-ra hagyja.',
+    navidromeOn:
+      'A Downtify nem küldi el a lejátszásaidat. A Navidrome csak azt küldi, amit a Navidrome-hoz kapcsolt alkalmazásokban hallgatsz: a Downtifyban, a Downtify-alkalmazásokban vagy a Downtifyhoz kapcsolt Subsonic-alkalmazásokban lejátszott dalok nem mennek át a Navidrome-on, így nem jutnak el a ListenBrainzhez. Kapcsold ki, hogy a Downtify ezeket is elküldje; semmi sem számít kétszer.',
+    enable: 'Lejátszásaim küldése a ListenBrainznek',
+    enableHint:
+      'Egy dal akkor számít, ha a fele (vagy négy perc) lement, mint a Statisztika oldalon.',
+    enableNoToken:
+      'Előbb mentsd el lent a ListenBrainz felhasználói tokenedet.',
+    enableNavidrome: 'Kikapcsolva, amíg a Navidrome küldi a lejátszásaidat.',
+    token: 'Felhasználói token',
+    tokenHint:
+      'Ezen a szerveren csak a fiókodhoz tárolódik, és többé nem jelenik meg.',
+    tokenWhere: 'Másold ki a felhasználói tokened innen:',
+    tokenPlaceholder: 'Illeszd be a felhasználói tokened',
+    save: 'Ellenőrzés és mentés',
+    remove: 'Eltávolítás',
+    server: 'Szervercím (nem kötelező)',
+    serverHint:
+      'Hagyd üresen a listenbrainz.org-hoz. Csak a ListenBrainz API-t használó saját szerverhez töltsd ki.',
+    connected: 'Csatlakozva mint {name}.',
+    sent: {
+      one: '{count} lejátszás elküldve, az utolsó {when}.',
+      other: '{count} lejátszás elküldve, az utolsó {when}.',
+    },
+    pending: {
+      one: '{count} lejátszás vár küldésre.',
+      other: '{count} lejátszás vár küldésre.',
+    },
+    retrying:
+      'Legutóbb a ListenBrainz nem volt elérhető. A várakozó lejátszások megmaradnak, és később elküldésre kerülnek.',
+    refused:
+      'A ListenBrainz elutasította a tokenedet, ezért semmi sem kerül elküldésre. Mentsd el újra a jelenlegi tokenedet.',
+    tokenRefused:
+      'A ListenBrainz elutasította ezt a tokent. Ellenőrizd, hogy teljesen kimásoltad-e.',
+    tokenBad: 'Ez nem úgy néz ki, mint egy ListenBrainz felhasználói token.',
+    serverBad:
+      'A szervercímnek http:// vagy https:// előtaggal kell kezdődnie.',
+    unreachable:
+      'A ListenBrainz nem volt elérhető a token ellenőrzéséhez. Próbáld újra később.',
+  },
   apps: {
     serverGroup: 'Ez a szerver',
     serverGroupHint: 'Hogyan látják ezt a szervert a Downtify alkalmazások.',

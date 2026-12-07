@@ -2810,6 +2810,48 @@ export default {
     listed:
       '각 앱 비밀번호는 연결된 앱 기기에 표시되며, 거기서 연결을 해제할 수 있습니다.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: '재생한 노래를 내 ListenBrainz 프로필로 보냅니다: Downtify, Downtify 앱, Downtify에 연결된 Subsonic 앱에서 재생한 노래. 내 토큰으로 내 재생만 보냅니다.',
+    navidrome: 'Navidrome이 이미 재생 기록을 ListenBrainz로 보내고 있나요?',
+    navidromeHint:
+      'Navidrome에서 ListenBrainz 스크로블을 켰다면 이것을 켜세요. 그러면 Downtify는 아무것도 보내지 않고 Navidrome에 맡깁니다.',
+    navidromeOn:
+      'Downtify는 재생 기록을 보내지 않습니다. Navidrome은 Navidrome에 연결된 앱에서 재생한 것만 보냅니다. Downtify, Downtify 앱, Downtify에 연결된 Subsonic 앱에서 재생한 노래는 Navidrome을 거치지 않으므로 ListenBrainz에 도착하지 않습니다. Downtify가 이것들도 보내게 하려면 끄세요. 두 번 집계되는 것은 없습니다.',
+    enable: '내 재생 기록을 ListenBrainz로 보내기',
+    enableHint:
+      '노래의 절반(또는 4분)이 재생되면 집계됩니다. 통계 페이지와 같습니다.',
+    enableNoToken: '먼저 아래에 ListenBrainz 사용자 토큰을 저장하세요.',
+    enableNavidrome: 'Navidrome이 재생 기록을 보내는 동안 꺼져 있습니다.',
+    token: '사용자 토큰',
+    tokenHint: '이 서버에 내 계정용으로만 보관되며 다시 표시되지 않습니다.',
+    tokenWhere: '사용자 토큰 복사 위치:',
+    tokenPlaceholder: '사용자 토큰 붙여넣기',
+    save: '확인 후 저장',
+    remove: '삭제',
+    server: '서버 주소 (선택)',
+    serverHint:
+      'listenbrainz.org를 쓰려면 비워 두세요. ListenBrainz API를 지원하는 자체 호스팅 서버일 때만 입력하세요.',
+    connected: '{name}(으)로 연결됨.',
+    sent: {
+      one: '재생 {count}회 보냄, 마지막 {when}.',
+      other: '재생 {count}회 보냄, 마지막 {when}.',
+    },
+    pending: {
+      one: '재생 {count}회가 전송 대기 중입니다.',
+      other: '재생 {count}회가 전송 대기 중입니다.',
+    },
+    retrying:
+      '지난번에 ListenBrainz에 연결할 수 없었습니다. 대기 중인 재생 기록은 보관되었다가 나중에 전송됩니다.',
+    refused:
+      'ListenBrainz가 토큰을 거부해 아무것도 보내지 않습니다. 현재 토큰을 다시 저장하세요.',
+    tokenRefused:
+      'ListenBrainz가 이 토큰을 거부했습니다. 전부 복사했는지 확인하세요.',
+    tokenBad: 'ListenBrainz 사용자 토큰처럼 보이지 않습니다.',
+    serverBad: '서버 주소는 http:// 또는 https://로 시작해야 합니다.',
+    unreachable:
+      '토큰을 확인하려고 ListenBrainz에 연결할 수 없었습니다. 나중에 다시 시도하세요.',
+  },
   apps: {
     serverGroup: '현재 서버',
     serverGroupHint: 'Downtify 앱에서 이 서버를 식별하는 정보입니다.',

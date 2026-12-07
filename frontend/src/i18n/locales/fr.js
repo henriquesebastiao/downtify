@@ -2885,6 +2885,50 @@ export default {
     listed:
       'Chaque mot de passe d’app figure dans Apps associées, où vous pouvez le dissocier.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: 'Envoyez les morceaux que vous écoutez à votre profil ListenBrainz : dans Downtify, ses applis et les applis Subsonic connectées à Downtify. Seulement vos propres écoutes, avec votre propre jeton.',
+    navidrome: 'Navidrome envoie-t-il déjà vos écoutes à ListenBrainz ?',
+    navidromeHint:
+      'Activez ceci si vous avez activé le scrobbling vers ListenBrainz dans Navidrome. Downtify n’envoie alors rien et laisse faire Navidrome.',
+    navidromeOn:
+      'Downtify n’enverra pas vos écoutes. Navidrome n’envoie que ce que vous écoutez dans les applis connectées à Navidrome : les morceaux joués dans Downtify, les applis Downtify ou les applis Subsonic connectées à Downtify ne passent pas par Navidrome et n’arriveront donc pas sur ListenBrainz. Désactivez ceci pour que Downtify les envoie aussi ; rien n’est compté deux fois.',
+    enable: 'Envoyer mes écoutes à ListenBrainz',
+    enableHint:
+      'Un morceau compte dès que la moitié (ou quatre minutes) a été jouée, comme sur votre page Statistiques.',
+    enableNoToken:
+      'Enregistrez d’abord votre jeton utilisateur ListenBrainz ci-dessous.',
+    enableNavidrome: 'Désactivé tant que Navidrome envoie vos écoutes.',
+    token: 'Jeton utilisateur',
+    tokenHint:
+      'Conservé sur ce serveur pour votre compte uniquement, et jamais réaffiché.',
+    tokenWhere: 'Copiez votre jeton utilisateur depuis',
+    tokenPlaceholder: 'Collez votre jeton utilisateur',
+    save: 'Vérifier et enregistrer',
+    remove: 'Retirer',
+    server: 'Adresse du serveur (facultatif)',
+    serverHint:
+      'Laissez vide pour listenbrainz.org. À remplir uniquement pour un serveur auto-hébergé compatible avec l’API ListenBrainz.',
+    connected: 'Connecté en tant que {name}.',
+    sent: {
+      one: '{count} écoute envoyée, la dernière {when}.',
+      other: '{count} écoutes envoyées, la dernière {when}.',
+    },
+    pending: {
+      one: '{count} écoute en attente d’envoi.',
+      other: '{count} écoutes en attente d’envoi.',
+    },
+    retrying:
+      'ListenBrainz était injoignable la dernière fois. Les écoutes en attente sont conservées et envoyées plus tard.',
+    refused:
+      'ListenBrainz a refusé votre jeton, rien n’est donc envoyé. Enregistrez à nouveau votre jeton actuel.',
+    tokenRefused:
+      'ListenBrainz a refusé ce jeton. Vérifiez que vous l’avez copié en entier.',
+    tokenBad: 'Cela ne ressemble pas à un jeton utilisateur ListenBrainz.',
+    serverBad: 'L’adresse du serveur doit commencer par http:// ou https://.',
+    unreachable:
+      'Impossible de joindre ListenBrainz pour vérifier le jeton. Réessayez plus tard.',
+  },
   apps: {
     serverGroup: 'Ce serveur',
     serverGroupHint: 'Comment les apps Downtify voient ce serveur.',

@@ -2817,6 +2817,49 @@ export default {
     listed:
       'Her uygulama şifresi Eşleştirilmiş uygulamalar altında listelenir; oradan eşleştirmeyi kaldırabilirsin.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: 'Dinlediğin şarkıları ListenBrainz profiline gönder: Downtify’da, uygulamalarında ve Downtify’a bağlı Subsonic uygulamalarında. Yalnızca kendi dinlemelerin, kendi token’ınla.',
+    navidrome: 'Navidrome dinlemelerini zaten ListenBrainz’e gönderiyor mu?',
+    navidromeHint:
+      'Navidrome’da ListenBrainz scrobbling’i açtıysan bunu aç. O zaman Downtify hiçbir şey göndermez ve işi Navidrome’a bırakır.',
+    navidromeOn:
+      'Downtify dinlemelerini göndermeyecek. Navidrome yalnızca Navidrome’a bağlı uygulamalarda dinlediklerini gönderir: Downtify’da, Downtify uygulamalarında veya Downtify’a bağlı Subsonic uygulamalarında çalınan şarkılar Navidrome’dan geçmez, bu yüzden ListenBrainz’e ulaşmaz. Downtify’ın bunları da göndermesi için bunu kapat; hiçbir şey iki kez sayılmaz.',
+    enable: 'Dinlemelerimi ListenBrainz’e gönder',
+    enableHint:
+      'Bir şarkı, yarısı (veya dört dakikası) çalındığında sayılır; İstatistikler sayfandaki gibi.',
+    enableNoToken: 'Önce aşağıya ListenBrainz kullanıcı token’ını kaydet.',
+    enableNavidrome: 'Navidrome dinlemelerini gönderirken kapalı.',
+    token: 'Kullanıcı token’ı',
+    tokenHint:
+      'Bu sunucuda yalnızca hesabın için saklanır ve bir daha gösterilmez.',
+    tokenWhere: 'Kullanıcı token’ını şuradan kopyala:',
+    tokenPlaceholder: 'Kullanıcı token’ını yapıştır',
+    save: 'Kontrol et ve kaydet',
+    remove: 'Kaldır',
+    server: 'Sunucu adresi (isteğe bağlı)',
+    serverHint:
+      'listenbrainz.org için boş bırak. Yalnızca ListenBrainz API’sini kullanan kendi sunucun için doldur.',
+    connected: '{name} olarak bağlı.',
+    sent: {
+      one: '{count} dinleme gönderildi, sonuncusu {when}.',
+      other: '{count} dinleme gönderildi, sonuncusu {when}.',
+    },
+    pending: {
+      one: '{count} dinleme gönderilmeyi bekliyor.',
+      other: '{count} dinleme gönderilmeyi bekliyor.',
+    },
+    retrying:
+      'Geçen sefer ListenBrainz’e ulaşılamadı. Bekleyen dinlemeler saklanır ve sonra gönderilir.',
+    refused:
+      'ListenBrainz token’ını reddetti, bu yüzden hiçbir şey gönderilmiyor. Güncel token’ını yeniden kaydet.',
+    tokenRefused:
+      'ListenBrainz bu token’ı reddetti. Tamamını kopyaladığından emin ol.',
+    tokenBad: 'Bu bir ListenBrainz kullanıcı token’ına benzemiyor.',
+    serverBad: 'Sunucu adresi http:// veya https:// ile başlamalı.',
+    unreachable:
+      'Token’ı kontrol etmek için ListenBrainz’e ulaşılamadı. Daha sonra tekrar dene.',
+  },
   apps: {
     serverGroup: 'Bu sunucu',
     serverGroupHint: 'Downtify uygulamalarının bu sunucuyu nasıl gördüğü.',

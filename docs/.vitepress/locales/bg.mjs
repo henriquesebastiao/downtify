@@ -102,6 +102,7 @@ export default {
       'features/user-folders.md': 'Папка за всеки потребител',
       'features/mobile-apps.md': 'Мобилни приложения',
       'features/subsonic.md': 'Приложения Subsonic',
+      'features/listenbrainz.md': 'ListenBrainz',
       'features/library-only.md': 'Режим само библиотека',
       'features/server.md': 'Настройки на сървъра',
       'features/outbound-proxy.md': 'Изходящ прокси сървър',

@@ -2784,6 +2784,49 @@ export default {
     listed:
       'Each app password is listed under Paired apps, where you can unpair it.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: 'Send the songs you play to your ListenBrainz profile: in Downtify, its apps and Subsonic apps connected to Downtify. Only your own plays, with your own token.',
+    navidrome: 'Is Navidrome already sending your plays to ListenBrainz?',
+    navidromeHint:
+      'Switch this on if you turned on ListenBrainz scrobbling in Navidrome. Downtify then sends nothing and leaves it to Navidrome.',
+    navidromeOn:
+      "Downtify won't send your plays. Navidrome only sends what you play in apps connected to Navidrome: songs played in Downtify, the Downtify apps or Subsonic apps connected to Downtify don't go through Navidrome, so they won't reach ListenBrainz. Switch this off to have Downtify send those too; nothing gets counted twice.",
+    enable: 'Send my plays to ListenBrainz',
+    enableHint:
+      'A song counts once half of it (or four minutes) has played, like on your Stats page.',
+    enableNoToken: 'Save your ListenBrainz user token below first.',
+    enableNavidrome: 'Off while Navidrome sends your plays.',
+    token: 'User token',
+    tokenHint:
+      'Kept on this server for your account only, and never shown again.',
+    tokenWhere: 'Copy your user token from',
+    tokenPlaceholder: 'Paste your user token',
+    save: 'Check and save',
+    remove: 'Remove',
+    server: 'Server address (optional)',
+    serverHint:
+      'Leave empty for listenbrainz.org. Fill in only for a self-hosted server that speaks the ListenBrainz API.',
+    connected: 'Connected as {name}.',
+    sent: {
+      one: '{count} play sent, the last {when}.',
+      other: '{count} plays sent, the last {when}.',
+    },
+    pending: {
+      one: '{count} play waiting to be sent.',
+      other: '{count} plays waiting to be sent.',
+    },
+    retrying:
+      "ListenBrainz couldn't be reached last time. Waiting plays are kept and sent later.",
+    refused:
+      'ListenBrainz refused your token, so nothing is sent. Save your current token again.',
+    tokenRefused:
+      'ListenBrainz refused this token. Check that you copied all of it.',
+    tokenBad: "That doesn't look like a ListenBrainz user token.",
+    serverBad: 'The server address must start with http:// or https://.',
+    unreachable:
+      "Couldn't reach ListenBrainz to check the token. Try again later.",
+  },
   apps: {
     serverGroup: 'This server',
     serverGroupHint: 'How the Downtify apps see this server.',

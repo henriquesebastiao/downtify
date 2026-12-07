@@ -102,6 +102,7 @@ export default {
       'features/user-folders.md': 'Her kullanıcıya bir klasör',
       'features/mobile-apps.md': 'Mobil uygulamalar',
       'features/subsonic.md': 'Subsonic uygulamaları',
+      'features/listenbrainz.md': 'ListenBrainz',
       'features/library-only.md': 'Yalnızca kitaplık modu',
       'features/server.md': 'Sunucu ayarları',
       'features/outbound-proxy.md': 'Giden proxy',

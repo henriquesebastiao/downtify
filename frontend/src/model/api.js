@@ -1382,6 +1382,20 @@ function subsonicPassword(name) {
   return API.post('/api/auth/subsonic', { name })
 }
 
+// ListenBrainz (downtify/web/routes/listenbrainz.py): the signed-in
+// account's own plays sent to its ListenBrainz profile.
+function listenbrainzStatus() {
+  return API.get('/api/me/listenbrainz')
+}
+
+function listenbrainzSetToken(token, server = '') {
+  return API.put('/api/me/listenbrainz/token', { token, server })
+}
+
+function listenbrainzSwitches(values) {
+  return API.patch('/api/me/listenbrainz', values)
+}
+
 // The Spotify companion (downtify/web/routes/spotify_companion.py).
 function companionStatus() {
   return API.get('/api/companion')
@@ -1789,6 +1803,9 @@ export default {
   aurralKey,
   subsonicInfo,
   subsonicPassword,
+  listenbrainzStatus,
+  listenbrainzSetToken,
+  listenbrainzSwitches,
   companionStatus,
   companionSave,
   companionUseAccount,

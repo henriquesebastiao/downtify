@@ -2902,6 +2902,49 @@ export default {
     listed:
       'Jedes App-Passwort steht unter Verbundene Apps, wo du es trennen kannst.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: 'Sende die Songs, die du hörst, an dein ListenBrainz-Profil: in Downtify, seinen Apps und mit Downtify verbundenen Subsonic-Apps. Nur deine eigenen Wiedergaben, mit deinem eigenen Token.',
+    navidrome: 'Sendet Navidrome deine Wiedergaben schon an ListenBrainz?',
+    navidromeHint:
+      'Schalte das ein, wenn du in Navidrome das Scrobbeln an ListenBrainz eingeschaltet hast. Downtify sendet dann nichts und überlässt es Navidrome.',
+    navidromeOn:
+      'Downtify sendet deine Wiedergaben nicht. Navidrome sendet nur, was du in mit Navidrome verbundenen Apps hörst: Songs, die in Downtify, den Downtify-Apps oder mit Downtify verbundenen Subsonic-Apps laufen, gehen nicht über Navidrome und kommen deshalb nicht bei ListenBrainz an. Schalte das aus, damit Downtify auch diese sendet; nichts wird doppelt gezählt.',
+    enable: 'Meine Wiedergaben an ListenBrainz senden',
+    enableHint:
+      'Ein Song zählt, sobald die Hälfte (oder vier Minuten) gespielt wurde, wie auf deiner Statistik-Seite.',
+    enableNoToken: 'Speichere zuerst unten deinen ListenBrainz-Benutzertoken.',
+    enableNavidrome: 'Aus, solange Navidrome deine Wiedergaben sendet.',
+    token: 'Benutzertoken',
+    tokenHint:
+      'Wird auf diesem Server nur für dein Konto gespeichert und nie wieder angezeigt.',
+    tokenWhere: 'Kopiere deinen Benutzertoken von',
+    tokenPlaceholder: 'Benutzertoken einfügen',
+    save: 'Prüfen und speichern',
+    remove: 'Entfernen',
+    server: 'Serveradresse (optional)',
+    serverHint:
+      'Leer lassen für listenbrainz.org. Nur für einen selbst gehosteten Server ausfüllen, der die ListenBrainz-API spricht.',
+    connected: 'Verbunden als {name}.',
+    sent: {
+      one: '{count} Wiedergabe gesendet, die letzte {when}.',
+      other: '{count} Wiedergaben gesendet, die letzte {when}.',
+    },
+    pending: {
+      one: '{count} Wiedergabe wartet aufs Senden.',
+      other: '{count} Wiedergaben warten aufs Senden.',
+    },
+    retrying:
+      'ListenBrainz war beim letzten Mal nicht erreichbar. Wartende Wiedergaben bleiben erhalten und werden später gesendet.',
+    refused:
+      'ListenBrainz hat deinen Token abgelehnt, daher wird nichts gesendet. Speichere deinen aktuellen Token erneut.',
+    tokenRefused:
+      'ListenBrainz hat diesen Token abgelehnt. Prüfe, ob du ihn vollständig kopiert hast.',
+    tokenBad: 'Das sieht nicht nach einem ListenBrainz-Benutzertoken aus.',
+    serverBad: 'Die Serveradresse muss mit http:// oder https:// beginnen.',
+    unreachable:
+      'ListenBrainz war zum Prüfen des Tokens nicht erreichbar. Versuche es später erneut.',
+  },
   apps: {
     serverGroup: 'Dieser Server',
     serverGroupHint: 'So sehen die Downtify-Apps diesen Server.',
