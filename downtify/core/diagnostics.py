@@ -382,8 +382,10 @@ def features(
 _HEADER = """\
 # Downtify diagnostics
 
-Made {made}. Attach this file to a GitHub issue or give it to an AI chat
-to help find what went wrong.
+Made {made}.
+
+Attach this file to a GitHub issue, or give it to an AI chat, to help
+find what went wrong.
 
 Passwords, API keys, tokens, webhook links, cookies and email addresses
 were removed. Server addresses, user names, folder paths and song names
