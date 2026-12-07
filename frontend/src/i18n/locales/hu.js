@@ -2946,6 +2946,49 @@ export default {
       'A szervercímnek http:// vagy https:// előtaggal kell kezdődnie.',
     unreachable:
       'A ListenBrainz nem volt elérhető a token ellenőrzéséhez. Próbáld újra később.',
+    discovery: {
+      title: 'Heti lejátszási listák',
+      hint: 'A ListenBrainz abból készít neked listákat, amit hallgatsz. Kövess egyet, és a Downtify letölti a dalait, majd követi az új listát, amint megjelenik.',
+      needToken:
+        'Előbb mentsd el fent a ListenBrainz felhasználói tokenedet: a Downtify a ListenBrainz-nevedből találja meg a listáidat.',
+      watch: 'Követés',
+      open: 'Követés megnyitása',
+      oldSongs: 'A listából kikerülő dalok',
+      weeks: 'Hetek a takarításig',
+      counts:
+        'Kikerültek a listából: {out} várakozik, {kept} megtartva, {trashed} a zenei lomtárba helyezve.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          'Dalok, amiket még nem hallgattál, az ízlésed alapján válogatva. Minden hétfőn új.',
+        weeklyJams: 'Dalok, amiket már ismersz és szeretsz. Minden hétfőn új.',
+        dailyJams: 'Napi válogatás ismert dalokból. Minden nap új.',
+      },
+      modes: {
+        keep: 'Megtartás',
+        unless_kept: 'Takarítás, hacsak meg nem tartottam',
+        unless_played: 'Takarítás, hacsak meg nem hallgattam',
+      },
+      modeHints: {
+        keep: 'Minden dal a könyvtáradban marad, miután kikerült a listából. Soha semmi nem törlődik.',
+        unless_kept:
+          'Miután egy dal kikerült a listából, {weeks} hét múlva a zenei lomtárba kerül, kivéve, ha kedvelted, csillagoztad vagy értékelted, legalább {plays}-szor meghallgattad, vagy egy másik lista, követés vagy fiók tartalmazza.',
+        unless_played:
+          'Ugyanez, de egy lejátszás is elég: miután egy dal kikerült a listából, {weeks} hét múlva csak akkor kerül a zenei lomtárba, ha soha nem hallgattad, kedvelted, csillagoztad vagy értékelted, és semmi más nem tartalmazza.',
+      },
+      notes: {
+        trashOff:
+          'A zenei lomtár nincs bekapcsolva ezen a szerveren, így semmi sem törlődik. A szerver adminisztrátora kapcsolja be (lásd Zenei lomtár a dokumentációban); a benne lévő dalok 30 napig visszaállíthatók.',
+        notAdmin:
+          'Csak egy adminisztrátor követései takarítanak, így ebből semmi sem törlődik.',
+        noNavidrome:
+          'A Navidrome nincs beállítva a Beállításokban, így csak a Downtifyban történt lejátszások számítanak. Ha a Navidrome-on keresztül hallgatsz (például a Symfoniumban), állítsd be a Beállítások → Navidrome részt ugyanazzal a Navidrome-fiókkal, hogy azok a lejátszások, csillagok és értékelések is számítsanak.',
+      },
+    },
   },
   apps: {
     serverGroup: 'Ez a szerver',

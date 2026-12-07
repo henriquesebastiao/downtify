@@ -149,6 +149,141 @@
             </p>
           </template>
         </div>
+
+        <!-- Weekly playlists ListenBrainz makes for this account, watched
+             like any playlist; songs that leave them can be cleared. -->
+        <div
+          class="flex flex-col gap-3 border-t border-line px-5 py-4"
+          aria-labelledby="lb-discovery-title"
+        >
+          <div class="flex flex-col gap-1">
+            <h3
+              id="lb-discovery-title"
+              class="text-[14px] font-semibold text-fg"
+            >
+              {{ t('listenbrainz.discovery.title') }}
+            </h3>
+            <p class="text-[13px] text-pretty text-muted">
+              {{ t('listenbrainz.discovery.hint') }}
+            </p>
+          </div>
+          <p
+            v-if="discovery && !discovery.user_name"
+            class="text-[13px] text-pretty text-muted"
+            role="note"
+          >
+            {{ t('listenbrainz.discovery.needToken') }}
+          </p>
+          <template v-else-if="discovery">
+            <div
+              v-for="item in discovery.playlists"
+              :key="item.kind"
+              class="flex flex-col gap-3 rounded-control border border-line px-4 py-3"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex min-w-0 flex-col">
+                  <span class="text-[14px] font-medium text-fg">{{
+                    t(`listenbrainz.discovery.kinds.${kindKey(item.kind)}`)
+                  }}</span>
+                  <span class="text-[12px] text-pretty text-muted">{{
+                    t(`listenbrainz.discovery.kindHints.${kindKey(item.kind)}`)
+                  }}</span>
+                </div>
+                <RouterLink
+                  v-if="item.watch"
+                  :to="`/monitor/watch/${item.watch.id}`"
+                  class="text-[13px] text-accent underline"
+                  >{{ t('listenbrainz.discovery.open') }}</RouterLink
+                >
+                <UiButton
+                  v-else
+                  variant="secondary"
+                  icon="plus"
+                  :loading="adding === item.kind"
+                  :disabled="!!adding"
+                  @click="watch(item)"
+                >
+                  {{ t('listenbrainz.discovery.watch') }}
+                </UiButton>
+              </div>
+
+              <template v-if="item.watch">
+                <fieldset class="flex flex-col gap-2">
+                  <legend class="mb-1 text-[13px] font-medium text-fg-2">
+                    {{ t('listenbrainz.discovery.oldSongs') }}
+                  </legend>
+                  <label
+                    v-for="mode in MODES"
+                    :key="mode"
+                    class="flex cursor-pointer items-start gap-2.5 rounded-control px-2 py-1.5 hover:bg-surface-2"
+                  >
+                    <input
+                      type="radio"
+                      class="mt-1 accent-accent"
+                      :name="`lb-mode-${item.kind}`"
+                      :value="mode"
+                      :checked="item.watch.mode === mode"
+                      :disabled="!!savingOptions"
+                      @change="setOptions(item.watch, { mode })"
+                    />
+                    <span class="flex flex-col">
+                      <span class="text-[13px] text-fg">{{
+                        t(`listenbrainz.discovery.modes.${mode}`)
+                      }}</span>
+                      <span class="text-[12px] text-pretty text-muted">{{
+                        t(`listenbrainz.discovery.modeHints.${mode}`, {
+                          weeks: item.watch.weeks,
+                          plays: KEEP_PLAYS,
+                        })
+                      }}</span>
+                    </span>
+                  </label>
+                </fieldset>
+                <div
+                  v-if="item.watch.mode !== 'keep'"
+                  class="flex flex-wrap items-end gap-2"
+                >
+                  <UiInput
+                    class="w-48"
+                    type="number"
+                    min="1"
+                    max="52"
+                    inputmode="numeric"
+                    :label="t('listenbrainz.discovery.weeks')"
+                    :model-value="item.watch.weeks"
+                    @change="setWeeks(item.watch, $event)"
+                  />
+                </div>
+                <p
+                  v-if="item.watch.out || item.watch.kept || item.watch.trashed"
+                  class="text-[12px] text-muted"
+                >
+                  {{
+                    t('listenbrainz.discovery.counts', {
+                      out: item.watch.out,
+                      kept: item.watch.kept,
+                      trashed: item.watch.trashed,
+                    })
+                  }}
+                </p>
+                <template v-if="item.watch.mode !== 'keep'">
+                  <p
+                    v-for="note in notes"
+                    :key="note"
+                    class="flex items-start gap-2 text-[12px] text-pretty text-warn"
+                    role="note"
+                  >
+                    <AppIcon name="alert" :size="14" class="mt-0.5 shrink-0" />
+                    <span>{{ t(`listenbrainz.discovery.notes.${note}`) }}</span>
+                  </p>
+                </template>
+              </template>
+            </div>
+          </template>
+          <p v-if="discoveryError" class="text-[13px] text-danger">
+            {{ discoveryError }}
+          </p>
+        </div>
       </div>
     </Transition>
   </SettingGroup>
@@ -159,7 +294,8 @@
 // to its own ListenBrainz profile (downtify/web/routes/listenbrainz.py).
 // Every account sets this for itself, admins too. "Navidrome sends my
 // plays already" stops Downtify sending, as the person asked.
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
@@ -168,6 +304,7 @@ import UiSwitch from '../ui/UiSwitch.vue'
 import SettingGroup from './SettingGroup.vue'
 import SettingRow from './SettingRow.vue'
 import API from '/src/model/api'
+import monitorAPI from '/src/model/monitor'
 import { timeAgo } from '/src/lib/format'
 import { useI18n } from '/src/i18n'
 
@@ -179,6 +316,78 @@ const server = ref('')
 const saving = ref(false)
 const busy = ref(false)
 const error = ref('')
+
+// Weekly playlists (downtify/monitor/discovery_rotation.py): what to do
+// with songs that leave a watched one. "keep" is the default.
+const MODES = ['keep', 'unless_kept', 'unless_played']
+const KEEP_PLAYS = 3
+const discovery = ref(null)
+const discoveryError = ref('')
+const adding = ref('')
+const savingOptions = ref(false)
+
+// i18n keys can't hold dashes nicely: weekly-exploration -> weeklyExploration
+function kindKey(kind) {
+  return kind.replace(/-(\w)/g, (_, c) => c.toUpperCase())
+}
+
+// Why songs may not be removed yet, shown under a cleanup choice.
+const notes = computed(() => {
+  const d = discovery.value
+  if (!d) return []
+  const out = []
+  if (!d.admin) out.push('notAdmin')
+  else if (!d.trash_on) out.push('trashOff')
+  if (!d.navidrome_on) out.push('noNavidrome')
+  return out
+})
+
+async function loadDiscovery() {
+  try {
+    discovery.value = (await API.listenbrainzDiscovery()).data
+  } catch {
+    discovery.value = null
+  }
+}
+
+async function watch(item) {
+  adding.value = item.kind
+  discoveryError.value = ''
+  try {
+    await monitorAPI.addMonitoredPlaylist(
+      item.url,
+      discovery.value.interval_minutes
+    )
+    await loadDiscovery()
+  } catch (err) {
+    discoveryError.value =
+      err?.response?.data?.detail || t('toast.actionFailed')
+  } finally {
+    adding.value = ''
+  }
+}
+
+async function setOptions(watched, values) {
+  savingOptions.value = true
+  discoveryError.value = ''
+  try {
+    discovery.value = (
+      await API.listenbrainzDiscoveryOptions(watched.id, values)
+    ).data
+  } catch (err) {
+    discoveryError.value =
+      err?.response?.data?.detail || t('toast.actionFailed')
+    await loadDiscovery()
+  } finally {
+    savingOptions.value = false
+  }
+}
+
+function setWeeks(watched, event) {
+  const weeks = Number(event?.target?.value ?? event)
+  if (!Number.isInteger(weeks) || weeks < 1 || weeks > 52) return
+  if (weeks !== watched.weeks) setOptions(watched, { weeks })
+}
 
 function shown(data) {
   status.value = data
@@ -214,6 +423,7 @@ async function saveToken(token) {
   try {
     shown((await API.listenbrainzSetToken(token, server.value)).data)
     draft.value = ''
+    loadDiscovery()
   } catch (err) {
     error.value = saveError(err)
   } finally {
@@ -233,5 +443,8 @@ async function setSwitch(name, value) {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadDiscovery()
+})
 </script>

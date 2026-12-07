@@ -2969,6 +2969,49 @@ export default {
     serverBad: 'L’indirizzo del server deve iniziare con http:// o https://.',
     unreachable:
       'Impossibile raggiungere ListenBrainz per verificare il token. Riprova più tardi.',
+    discovery: {
+      title: 'Playlist settimanali',
+      hint: 'ListenBrainz crea playlist per te in base a ciò che ascolti. Seguine una e Downtify ne scarica i brani, poi segue ogni nuova playlist appena esce.',
+      needToken:
+        'Prima salva qui sopra il tuo token utente di ListenBrainz: Downtify trova le tue playlist tramite il tuo nome su ListenBrainz.',
+      watch: 'Segui',
+      open: 'Apri il monitoraggio',
+      oldSongs: 'Brani che escono dalla playlist',
+      weeks: 'Settimane prima della pulizia',
+      counts:
+        'Usciti dalla playlist: {out} in attesa, {kept} tenuti, {trashed} spostati nel cestino musicale.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          'Brani che non hai ancora ascoltato, scelti in base ai tuoi gusti. Nuova ogni lunedì.',
+        weeklyJams: 'Brani che conosci già e ti piacciono. Nuova ogni lunedì.',
+        dailyJams: 'Un mix quotidiano di brani che conosci. Nuovo ogni giorno.',
+      },
+      modes: {
+        keep: 'Tienili',
+        unless_kept: "Pulisci a meno che non l'abbia tenuto",
+        unless_played: "Pulisci a meno che non l'abbia ascoltato",
+      },
+      modeHints: {
+        keep: 'Ogni brano resta nella tua libreria dopo essere uscito dalla playlist. Non viene mai rimosso nulla.',
+        unless_kept:
+          "{weeks} settimane dopo che un brano è uscito dalla playlist, finisce nel cestino musicale, a meno che tu non gli abbia messo mi piace, una stella o un voto, non l'abbia ascoltato almeno {plays} volte, o un'altra playlist, un altro monitoraggio o un altro account non lo abbia.",
+        unless_played:
+          "Uguale, ma basta un ascolto: {weeks} settimane dopo che un brano è uscito dalla playlist, finisce nel cestino musicale solo se non l'hai mai ascoltato, né gli hai messo mi piace, una stella o un voto, e nient'altro lo ha.",
+      },
+      notes: {
+        trashOff:
+          "Il cestino musicale non è attivo su questo server, quindi non viene rimosso nulla. Lo attiva l'amministratore del server (vedi Cestino musicale nella documentazione); i brani al suo interno si possono ripristinare per 30 giorni.",
+        notAdmin:
+          'Solo i monitoraggi di un amministratore fanno pulizia, quindi da questo non viene rimosso nulla.',
+        noNavidrome:
+          'Navidrome non è configurato nelle Impostazioni, quindi contano solo gli ascolti in Downtify. Se ascolti tramite Navidrome (ad esempio in Symfonium), configura Impostazioni → Navidrome con lo stesso account Navidrome, così contano anche quegli ascolti, stelle e voti.',
+      },
+    },
   },
   apps: {
     serverGroup: 'Questo server',

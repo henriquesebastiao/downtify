@@ -2884,6 +2884,49 @@ export default {
     serverBad: 'The server address must start with http:// or https://.',
     unreachable:
       "Couldn't reach ListenBrainz to check the token. Try again later.",
+    discovery: {
+      title: 'Weekly playlists',
+      hint: 'ListenBrainz makes playlists for you from what you play. Watch one and Downtify downloads its songs, then follows each new playlist as it comes out.',
+      needToken:
+        'Save your ListenBrainz user token above first: Downtify finds your playlists by your ListenBrainz name.',
+      watch: 'Watch',
+      open: 'Open watch',
+      oldSongs: 'Songs that leave the playlist',
+      weeks: 'Weeks before clearing',
+      counts:
+        'Left the playlist: {out} waiting, {kept} kept, {trashed} moved to the music trash.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          "Songs you haven't played yet, picked from what you like. New every Monday.",
+        weeklyJams: 'Songs you already know and like. New every Monday.',
+        dailyJams: 'A daily mix of songs you know. New every day.',
+      },
+      modes: {
+        keep: 'Keep them',
+        unless_kept: 'Clear out unless I kept it',
+        unless_played: 'Clear out unless I played it',
+      },
+      modeHints: {
+        keep: 'Every song stays in your library after it leaves the playlist. Nothing is ever removed.',
+        unless_kept:
+          '{weeks} weeks after a song leaves the playlist, it moves to the music trash, unless you liked, starred or rated it, played it at least {plays} times, or another playlist, watch or account has it.',
+        unless_played:
+          'The same, but one play is enough: {weeks} weeks after a song leaves the playlist, it moves to the music trash only if you never played, liked, starred or rated it and nothing else has it.',
+      },
+      notes: {
+        trashOff:
+          "The music trash isn't turned on for this server, so nothing is removed. The server's admin turns it on (see Music trash in the docs); songs in it can be restored for 30 days.",
+        notAdmin:
+          "Only an admin's watches clear songs out, so nothing is removed from this one.",
+        noNavidrome:
+          "Navidrome isn't set up in Settings, so only plays in Downtify count. If you listen through Navidrome (for example in Symfonium), set up Settings → Navidrome with that same Navidrome account so those plays, stars and ratings count too.",
+      },
+    },
   },
   apps: {
     serverGroup: 'This server',

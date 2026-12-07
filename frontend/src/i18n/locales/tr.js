@@ -2917,6 +2917,51 @@ export default {
     serverBad: 'Sunucu adresi http:// veya https:// ile başlamalı.',
     unreachable:
       'Token’ı kontrol etmek için ListenBrainz’e ulaşılamadı. Daha sonra tekrar dene.',
+    discovery: {
+      title: 'Haftalık çalma listeleri',
+      hint: 'ListenBrainz dinlediklerinden sana çalma listeleri hazırlar. Birini takip et; Downtify şarkılarını indirir ve her yeni liste çıktığında onu izler.',
+      needToken:
+        'Önce yukarıda ListenBrainz kullanıcı jetonunu kaydet: Downtify listelerini ListenBrainz adından bulur.',
+      watch: 'Takip et',
+      open: 'Takibi aç',
+      oldSongs: 'Listeden çıkan şarkılar',
+      weeks: 'Temizlemeden önceki hafta',
+      counts:
+        'Listeden çıkanlar: {out} bekliyor, {kept} tutuldu, {trashed} müzik çöp kutusuna taşındı.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          'Zevkine göre seçilmiş, henüz dinlemediğin şarkılar. Her pazartesi yenilenir.',
+        weeklyJams:
+          'Zaten bildiğin ve sevdiğin şarkılar. Her pazartesi yenilenir.',
+        dailyJams:
+          'Bildiğin şarkılardan günlük bir karışım. Her gün yenilenir.',
+      },
+      modes: {
+        keep: 'Tut',
+        unless_kept: 'Tutmadıysam temizle',
+        unless_played: 'Dinlemediysem temizle',
+      },
+      modeHints: {
+        keep: 'Her şarkı listeden çıktıktan sonra kitaplığında kalır. Hiçbir şey silinmez.',
+        unless_kept:
+          'Bir şarkı listeden çıktıktan {weeks} hafta sonra müzik çöp kutusuna gider; beğendiysen, yıldızladıysan ya da puanladıysan, en az {plays} kez dinlediysen veya başka bir liste, takip ya da hesapta varsa kalır.',
+        unless_played:
+          'Aynısı, ama bir dinleme yeter: bir şarkı listeden çıktıktan {weeks} hafta sonra yalnızca hiç dinlemediysen, beğenmediysen, yıldızlamadıysan ya da puanlamadıysan ve başka hiçbir yerde yoksa müzik çöp kutusuna gider.',
+      },
+      notes: {
+        trashOff:
+          'Bu sunucuda müzik çöp kutusu açık değil, bu yüzden hiçbir şey silinmez. Sunucunun yöneticisi açar (belgelerdeki Müzik çöp kutusu bölümüne bak); içindeki şarkılar 30 gün boyunca geri yüklenebilir.',
+        notAdmin:
+          'Yalnızca bir yöneticinin takipleri şarkı temizler, bu yüzden bundan hiçbir şey silinmez.',
+        noNavidrome:
+          'Ayarlarda Navidrome kurulu değil, bu yüzden yalnızca Downtify’daki dinlemeler sayılır. Navidrome üzerinden dinliyorsan (örneğin Symfonium’da), o dinlemeler, yıldızlar ve puanlar da sayılsın diye Ayarlar → Navidrome’u aynı Navidrome hesabıyla kur.',
+      },
+    },
   },
   apps: {
     serverGroup: 'Bu sunucu',

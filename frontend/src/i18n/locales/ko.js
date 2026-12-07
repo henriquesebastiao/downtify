@@ -2909,6 +2909,49 @@ export default {
     serverBad: '서버 주소는 http:// 또는 https://로 시작해야 합니다.',
     unreachable:
       '토큰을 확인하려고 ListenBrainz에 연결할 수 없었습니다. 나중에 다시 시도하세요.',
+    discovery: {
+      title: '주간 플레이리스트',
+      hint: 'ListenBrainz는 듣는 음악을 바탕으로 플레이리스트를 만들어 줍니다. 하나를 지켜보면 Downtify가 노래를 다운로드하고, 새 플레이리스트가 나올 때마다 따라갑니다.',
+      needToken:
+        '먼저 위에서 ListenBrainz 사용자 토큰을 저장하세요. Downtify는 ListenBrainz 이름으로 플레이리스트를 찾습니다.',
+      watch: '지켜보기',
+      open: '지켜보기 열기',
+      oldSongs: '플레이리스트에서 빠진 노래',
+      weeks: '정리하기 전 주 수',
+      counts:
+        '플레이리스트에서 빠짐: 대기 {out}곡, 유지 {kept}곡, 음악 휴지통으로 이동 {trashed}곡.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          '아직 듣지 않은 노래를 취향에 맞춰 골랐습니다. 매주 월요일 새로 나옵니다.',
+        weeklyJams: '이미 알고 좋아하는 노래. 매주 월요일 새로 나옵니다.',
+        dailyJams: '아는 노래로 만든 매일의 믹스. 매일 새로 나옵니다.',
+      },
+      modes: {
+        keep: '유지하기',
+        unless_kept: '내가 남긴 노래가 아니면 정리',
+        unless_played: '내가 들은 노래가 아니면 정리',
+      },
+      modeHints: {
+        keep: '플레이리스트에서 빠진 뒤에도 모든 노래가 라이브러리에 남습니다. 아무것도 삭제되지 않습니다.',
+        unless_kept:
+          '노래가 플레이리스트에서 빠지고 {weeks}주가 지나면 음악 휴지통으로 옮겨집니다. 단, 좋아요·별표·평점을 주었거나, {plays}번 이상 들었거나, 다른 플레이리스트·지켜보기·계정에 있으면 남습니다.',
+        unless_played:
+          '같지만 한 번만 들어도 남습니다. 노래가 플레이리스트에서 빠지고 {weeks}주가 지났을 때, 한 번도 듣지 않았고 좋아요·별표·평점도 없으며 다른 곳에도 없을 때만 음악 휴지통으로 옮겨집니다.',
+      },
+      notes: {
+        trashOff:
+          '이 서버에는 음악 휴지통이 켜져 있지 않아 아무것도 삭제되지 않습니다. 서버 관리자가 켭니다(문서의 음악 휴지통 참고). 휴지통의 노래는 30일 동안 복원할 수 있습니다.',
+        notAdmin:
+          '관리자의 지켜보기만 노래를 정리하므로 여기서는 아무것도 삭제되지 않습니다.',
+        noNavidrome:
+          '설정에 Navidrome이 설정되어 있지 않아 Downtify에서 재생한 것만 셉니다. Navidrome(예: Symfonium)으로 듣는다면 설정 → Navidrome에 같은 Navidrome 계정을 설정해 그 재생·별표·평점도 세도록 하세요.',
+      },
+    },
   },
   apps: {
     serverGroup: '현재 서버',

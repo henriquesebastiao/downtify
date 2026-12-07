@@ -3003,6 +3003,49 @@ export default {
     serverBad: 'Die Serveradresse muss mit http:// oder https:// beginnen.',
     unreachable:
       'ListenBrainz war zum Prüfen des Tokens nicht erreichbar. Versuche es später erneut.',
+    discovery: {
+      title: 'Wöchentliche Playlists',
+      hint: 'ListenBrainz erstellt aus dem, was du hörst, Playlists für dich. Beobachte eine, und Downtify lädt ihre Songs herunter und folgt jeder neuen Ausgabe.',
+      needToken:
+        'Speichere zuerst oben dein ListenBrainz-Benutzertoken: Downtify findet deine Playlists über deinen ListenBrainz-Namen.',
+      watch: 'Beobachten',
+      open: 'Beobachtung öffnen',
+      oldSongs: 'Songs, die die Playlist verlassen',
+      weeks: 'Wochen bis zum Aufräumen',
+      counts:
+        'Aus der Playlist gefallen: {out} wartend, {kept} behalten, {trashed} in den Musik-Papierkorb verschoben.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          'Songs, die du noch nicht gehört hast, ausgewählt nach deinem Geschmack. Jeden Montag neu.',
+        weeklyJams: 'Songs, die du schon kennst und magst. Jeden Montag neu.',
+        dailyJams: 'Ein täglicher Mix aus Songs, die du kennst. Jeden Tag neu.',
+      },
+      modes: {
+        keep: 'Behalten',
+        unless_kept: 'Aufräumen, außer ich habe ihn behalten',
+        unless_played: 'Aufräumen, außer ich habe ihn gehört',
+      },
+      modeHints: {
+        keep: 'Jeder Song bleibt in deiner Bibliothek, nachdem er die Playlist verlassen hat. Es wird nie etwas entfernt.',
+        unless_kept:
+          '{weeks} Wochen nachdem ein Song die Playlist verlassen hat, kommt er in den Musik-Papierkorb, außer du hast ihn geliked, mit Stern versehen oder bewertet, mindestens {plays}-mal gehört, oder eine andere Playlist, Beobachtung oder ein anderes Konto hat ihn.',
+        unless_played:
+          'Genauso, aber ein Abspielen genügt: {weeks} Wochen nachdem ein Song die Playlist verlassen hat, kommt er nur in den Musik-Papierkorb, wenn du ihn nie gehört, geliked, mit Stern versehen oder bewertet hast und nichts anderes ihn hat.',
+      },
+      notes: {
+        trashOff:
+          'Der Musik-Papierkorb ist auf diesem Server nicht eingeschaltet, daher wird nichts entfernt. Der Admin des Servers schaltet ihn ein (siehe Musik-Papierkorb in der Dokumentation); Songs darin lassen sich 30 Tage lang wiederherstellen.',
+        notAdmin:
+          'Nur die Beobachtungen eines Admins räumen Songs auf, daher wird hier nichts entfernt.',
+        noNavidrome:
+          'Navidrome ist in den Einstellungen nicht eingerichtet, daher zählen nur Wiedergaben in Downtify. Wenn du über Navidrome hörst (zum Beispiel in Symfonium), richte unter Einstellungen → Navidrome dasselbe Navidrome-Konto ein, damit auch diese Wiedergaben, Sterne und Bewertungen zählen.',
+      },
+    },
   },
   apps: {
     serverGroup: 'Dieser Server',

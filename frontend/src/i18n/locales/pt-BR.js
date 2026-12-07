@@ -2942,6 +2942,51 @@ export default {
       'O endereço do servidor precisa começar com http:// ou https://.',
     unreachable:
       'Não foi possível falar com o ListenBrainz para conferir o token. Tente de novo mais tarde.',
+    discovery: {
+      title: 'Playlists semanais',
+      hint: 'O ListenBrainz cria playlists para você com base no que você ouve. Acompanhe uma e o Downtify baixa as músicas dela e segue cada nova playlist que sair.',
+      needToken:
+        'Primeiro salve acima seu token de usuário do ListenBrainz: o Downtify encontra suas playlists pelo seu nome no ListenBrainz.',
+      watch: 'Acompanhar',
+      open: 'Abrir acompanhamento',
+      oldSongs: 'Músicas que saem da playlist',
+      weeks: 'Semanas antes de limpar',
+      counts:
+        'Saíram da playlist: {out} aguardando, {kept} mantidas, {trashed} movidas para a lixeira de músicas.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          'Músicas que você ainda não ouviu, escolhidas pelo seu gosto. Nova toda segunda-feira.',
+        weeklyJams:
+          'Músicas que você já conhece e curte. Nova toda segunda-feira.',
+        dailyJams:
+          'Uma mistura diária de músicas que você conhece. Nova todo dia.',
+      },
+      modes: {
+        keep: 'Mantê-las',
+        unless_kept: 'Limpar, a menos que eu tenha guardado',
+        unless_played: 'Limpar, a menos que eu tenha ouvido',
+      },
+      modeHints: {
+        keep: 'Toda música continua na sua biblioteca depois de sair da playlist. Nada é removido.',
+        unless_kept:
+          '{weeks} semanas depois que uma música sai da playlist, ela vai para a lixeira de músicas, a menos que você tenha curtido, dado estrela ou nota, ouvido pelo menos {plays} vezes, ou que outra playlist, acompanhamento ou conta a tenha.',
+        unless_played:
+          'O mesmo, mas uma reprodução basta: {weeks} semanas depois que uma música sai da playlist, ela só vai para a lixeira de músicas se você nunca a ouviu, curtiu, deu estrela ou nota e nada mais a tem.',
+      },
+      notes: {
+        trashOff:
+          'A lixeira de músicas não está ativada neste servidor, então nada é removido. O administrador do servidor a ativa (veja Lixeira de músicas na documentação); as músicas nela podem ser restauradas por 30 dias.',
+        notAdmin:
+          'Só os acompanhamentos de um administrador limpam músicas, então nada é removido deste.',
+        noNavidrome:
+          'O Navidrome não está configurado nas Configurações, então só contam as reproduções no Downtify. Se você ouve pelo Navidrome (por exemplo no Symfonium), configure Configurações → Navidrome com essa mesma conta do Navidrome para que essas reproduções, estrelas e notas também contem.',
+      },
+    },
   },
   apps: {
     serverGroup: 'Este servidor',

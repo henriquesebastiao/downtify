@@ -2961,6 +2961,50 @@ export default {
     serverBad: 'La dirección del servidor debe empezar por http:// o https://.',
     unreachable:
       'No se pudo contactar con ListenBrainz para comprobar el token. Inténtalo más tarde.',
+    discovery: {
+      title: 'Listas semanales',
+      hint: 'ListenBrainz crea listas para ti a partir de lo que escuchas. Sigue una y Downtify descarga sus canciones y sigue cada nueva lista que salga.',
+      needToken:
+        'Primero guarda arriba tu token de usuario de ListenBrainz: Downtify encuentra tus listas por tu nombre en ListenBrainz.',
+      watch: 'Seguir',
+      open: 'Abrir seguimiento',
+      oldSongs: 'Canciones que salen de la lista',
+      weeks: 'Semanas antes de limpiar',
+      counts:
+        'Salieron de la lista: {out} en espera, {kept} conservadas, {trashed} movidas a la papelera de música.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          'Canciones que aún no has escuchado, elegidas según tus gustos. Nueva cada lunes.',
+        weeklyJams: 'Canciones que ya conoces y te gustan. Nueva cada lunes.',
+        dailyJams:
+          'Una mezcla diaria de canciones que conoces. Nueva cada día.',
+      },
+      modes: {
+        keep: 'Conservarlas',
+        unless_kept: 'Limpiar salvo que la haya guardado',
+        unless_played: 'Limpiar salvo que la haya escuchado',
+      },
+      modeHints: {
+        keep: 'Cada canción se queda en tu biblioteca después de salir de la lista. Nunca se elimina nada.',
+        unless_kept:
+          '{weeks} semanas después de que una canción salga de la lista, pasa a la papelera de música, salvo que le hayas dado me gusta, estrella o valoración, la hayas escuchado al menos {plays} veces, u otra lista, seguimiento o cuenta la tenga.',
+        unless_played:
+          'Lo mismo, pero basta una reproducción: {weeks} semanas después de que una canción salga de la lista, solo pasa a la papelera de música si nunca la escuchaste, ni le diste me gusta, estrella o valoración, y nada más la tiene.',
+      },
+      notes: {
+        trashOff:
+          'La papelera de música no está activada en este servidor, así que no se elimina nada. La activa el administrador del servidor (consulta Papelera de música en la documentación); las canciones en ella se pueden restaurar durante 30 días.',
+        notAdmin:
+          'Solo los seguimientos de un administrador limpian canciones, así que de este no se elimina nada.',
+        noNavidrome:
+          'Navidrome no está configurado en Ajustes, así que solo cuentan las reproducciones en Downtify. Si escuchas a través de Navidrome (por ejemplo en Symfonium), configura Ajustes → Navidrome con esa misma cuenta de Navidrome para que también cuenten esas reproducciones, estrellas y valoraciones.',
+      },
+    },
   },
   apps: {
     serverGroup: 'Este servidor',

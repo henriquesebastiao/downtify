@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,7 +45,18 @@ def _catalog_track_id(song: dict[str, Any]) -> Optional[str]:
         and track_id.removeprefix('deezer-').isdigit()
     ):
         return track_id
+    if song.get('source') == 'musicbrainz' and _MB_TRACK_ID.fullmatch(
+        track_id
+    ):
+        # A MusicBrainz recording (a ListenBrainz playlist's song):
+        # namespaced like Deezer's, never a Spotify id.
+        return track_id
     return None
+
+
+_MB_TRACK_ID = re.compile(
+    r'mb-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+)
 
 
 def _chunked(values: list[str], size: int):
