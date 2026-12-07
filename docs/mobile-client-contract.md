@@ -222,6 +222,8 @@ Messages the app can rely on:
 | `{ "type": "podcasts" }` / `{ "type": "podcast_progress", … }` | Podcast episodes downloaded / progress |
 | `{ "type": "device_paired", … }` | A device was paired (for the web page; ignore) |
 | `{ "type": "playback_transferred", "id", "player", "to" }` | Another device of the account took over a song ([Continue here](#continue-on-another-device)) — pause if `player` is this install's player id, show `to` (the device's name) |
+| `{ "type": "playback_command", "id", "player", "action", "from", "position"?, "queue"? }` | Another device of the account drives a player ([Remote control](#remote-control)) — carry it out if `player` is this install's player id |
+| `{ "type": "playback_state", "session" }` / `{ "type": "playback_state", "id", "stopped": true }` | A player of the account reported (or stopped) — update the device list ([Remote control](#remote-control)) |
 
 "The server is downloading N songs": `GET /api/queue` (count rows with `status` `queued` or `downloading`), kept fresh by the progress messages. A waiting row carries `position` (1-based place in the queue, `null` once finished) and `user_ids` (every account waiting on that job — one shared row when two accounts ask for the same track at once). Close code `4401` = unpaired.
 
@@ -257,6 +259,18 @@ The web player's **Continue here** picks up what another device of the same acco
 4. **Hand over.** When a `playback_transferred` frame names this install's `player`, pause and say the song moved to `to`.
 
 Only the account's own players are ever listed or reachable. See [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) and [`POST /api/playback/transfer`](api-reference.md#post-apiplaybacktransfer).
+
+### Remote control
+
+Another device of the account (the web player, or an app) can drive this install's player, like Spotify Connect. It builds on the reports and the session list above.
+
+1. **Carry out commands.** When a `playback_command` frame names this install's `player`, do its `action`: `play`, `pause`, `next`, `previous`, `seek` (to `position` seconds) or `load` (replace the queue with `queue`, start at its `index` from `position`). Ignore frames for other players. `from` is the name of the device that sent it.
+2. **Report right after.** Send a `POST /api/activity/playback` as soon as the command is done, so the sender sees the new state.
+3. **Keep reporting while paused.** A player that stops reporting drops off the list after 90 s, and a dropped player can't be commanded. While paused, report every 30 s, for at most 30 minutes after the pause.
+4. **Follow the other players.** Every report of the account reaches its sockets as a `playback_state` frame: `session` has the shape of a [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) item without `queue` and `current`, and a player that stopped sends `{ "id", "stopped": true }`. Update the device list from them instead of polling.
+5. **Command another player.** `POST /api/playback/command` with `{ "id": <the session's id>, "action", "position"?, "queue"? }`.
+
+Only the account's own players can be commanded. See [`POST /api/playback/command`](api-reference.md#post-apiplaybackcommand).
 
 Podcast episodes: `PUT /api/podcasts/episodes/{id}/playback` with `{ "position_seconds", "played" }` (see the API reference), roughly every 10 s while playing and on pause.
 

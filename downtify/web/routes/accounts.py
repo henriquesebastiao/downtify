@@ -7,7 +7,9 @@
   playing; every player reports what it plays to
   ``POST /api/activity/playback``.
 * ``/api/playback...`` - a user's own players, so one device can
-  continue where another is ("Continue here").
+  continue where another is ("Continue here"), and drive one of them
+  from another (``POST /api/playback/command``; every report also
+  reaches the user's sockets as ``playback_state``).
 
 Who may call what is in :data:`downtify.auth.core.RULES`; the routes here
 only check *whose* data it is. Stores: :mod:`downtify.auth.users`,
@@ -17,6 +19,7 @@ only check *whose* data it is. Stores: :mod:`downtify.auth.users`,
 from __future__ import annotations
 
 import asyncio
+import math
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -522,10 +525,11 @@ async def report_playback(request: Request) -> dict[str, Any]:
         activity_service.client_label, request, me
     )
     player = str(payload.get('player') or me.device_id or 'web')
+    key = _player_key(me, player)
     started = app_state.state.now_playing.report(
         user_id=me.user_id,
         username=me.username,
-        player=_player_key(me, player),
+        player=key,
         client=client,
         state=state,
         track=track,
@@ -537,7 +541,25 @@ async def report_playback(request: Request) -> dict[str, Any]:
         await activity_service.log_activity(
             request, 'playback', track_label(track), {'track': track}
         )
+    await _broadcast_playback_state(me.user_id, key)
     return {'ok': True}
+
+
+async def _broadcast_playback_state(user_id: int, key: str) -> None:
+    """Tell the user's sockets how the player known as *key* stands: its
+    session without ``queue`` and ``current``, or ``stopped``."""
+
+    session = app_state.state.now_playing.session(user_id, key)
+    if session is None:
+        message: dict[str, Any] = {
+            'type': 'playback_state',
+            'id': key,
+            'stopped': True,
+        }
+    else:
+        session.pop('queue', None)
+        message = {'type': 'playback_state', 'session': session}
+    await app_state.state.connections.send_user(user_id, message)
 
 
 # ── Your players ────────────────────────────────────────────────────────
@@ -598,4 +620,79 @@ async def transfer_playback(request: Request) -> dict[str, Any]:
             'to': client,
         },
     )
+    return {'ok': True}
+
+
+COMMANDS = ('play', 'pause', 'next', 'previous', 'seek', 'load')
+
+
+def _seconds(value: Any) -> float | None:
+    """*value* as a number of seconds (``>= 0``), or ``None``."""
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or value < 0:
+        return None
+    return float(value)
+
+
+@router.post('/api/playback/command')
+async def command_playback(request: Request) -> dict[str, Any]:
+    """``{id, action, position?, queue?}``: drive one of the user's own
+    players. ``id`` is a session id of ``GET /api/playback/sessions``
+    (404 for any other); ``action`` is ``play``, ``pause``, ``next``,
+    ``previous``, ``seek`` (needs ``position``, seconds) or ``load``
+    (needs ``queue`` ``{items, index}``, ``position`` defaults to 0).
+    The user's sockets get ``{type: 'playback_command', id, player,
+    action, from}`` plus ``position`` and ``queue`` where they apply; the
+    player whose id it is carries it out. ``from`` names the device that
+    sent it."""
+
+    me = _me(request)
+    payload = await _json(request)
+    action = str(payload.get('action') or '')
+    if action not in COMMANDS:
+        raise HTTPException(status_code=400, detail='Unknown action')
+    position = _seconds(payload.get('position'))
+    if action == 'seek' and position is None:
+        raise HTTPException(
+            status_code=400, detail='position is required (seconds)'
+        )
+    if (
+        action == 'load'
+        and payload.get('position') is not None
+        and position is None
+    ):
+        raise HTTPException(status_code=400, detail='Bad position')
+    queue = clean_queue(payload.get('queue')) if action == 'load' else None
+    if action == 'load' and not (queue and queue['items']):
+        raise HTTPException(status_code=400, detail='queue is required')
+    session_id = str(payload.get('id') or '')
+    player = next(
+        (
+            s
+            for s in app_state.state.now_playing.sessions(me.user_id)
+            if s['id'] == session_id
+        ),
+        None,
+    )
+    if player is None:
+        raise HTTPException(status_code=404, detail='No such player')
+    message: dict[str, Any] = {
+        'type': 'playback_command',
+        'id': player['id'],
+        'player': player['player'],
+        'action': action,
+        'from': await asyncio.to_thread(
+            activity_service.client_label, request, me
+        ),
+    }
+    if action == 'seek':
+        message['position'] = position
+    if queue is not None:
+        message['position'] = position or 0.0
+        message['queue'] = await asyncio.to_thread(
+            playback_service.queue_with_both_ids, queue
+        )
+    await app_state.state.connections.send_user(me.user_id, message)
     return {'ok': True}

@@ -103,9 +103,17 @@ The queue, the current track, its position, shuffle and repeat are remembered, s
 
 ## Continue on another device
 
-When the same account plays music somewhere else — another browser, another tab, or an app that supports it — a **Continue here** button (two screens) appears at the right of the top bar. It lists those devices with the song each one plays; pick one and its queue loads here, at the song and the moment it had reached, and the other device pauses and says where the music went.
+When the same account plays music somewhere else — another browser, another tab, or an app that supports it — a **Devices** button (two screens) appears at the right of the top bar. It opens a panel listing every other device with its name, the song it plays and whether it plays or is paused. It only shows while at least one other device is around.
 
-Only your own devices are listed, never another account's. A device drops off the list about 90 seconds after it stops playing or closes. The list holds the songs of your library: streamed songs that aren't downloaded, previews and podcasts don't carry over. Apps take part once they support it (see the [mobile client contract](../mobile-client-contract.md#continue-on-another-device)).
+For each device you can:
+
+- use **Previous song**, **Play** / **Pause** and **Next song** to drive it from here;
+- **Continue here**: its queue loads here, at the song and the moment it had reached, and the other device pauses and says where the music went;
+- **Listen there**: send this tab's queue and position to that device, which starts playing it while this tab pauses. It shows only while this tab has a song from your library loaded, and a device that can't be reached shows an error.
+
+The list follows the devices live. A paused device stays in it and can still be driven for up to 30 minutes after it paused.
+
+Only your own devices are listed, never another account's. A device drops off the list about 90 seconds after it stops reporting or closes. Songs carry over when they are in your library: streamed songs that aren't downloaded, previews and podcasts don't. Apps take part once they support it (see the [mobile client contract](../mobile-client-contract.md#continue-on-another-device)).
 
 ## Keyboard and media keys
 

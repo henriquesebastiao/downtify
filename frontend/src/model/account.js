@@ -12,7 +12,11 @@ import { ref, watch } from 'vue'
 import API from '/src/model/api'
 import { currentLocale, setLocale } from '/src/i18n'
 import { playbackReport } from '/src/lib/auth'
-import { queueReport, queueSignature } from '/src/lib/handoff'
+import {
+  pausedHeartbeatDue,
+  queueReport,
+  queueSignature,
+} from '/src/lib/handoff'
 import { useAuth } from '/src/model/auth'
 import { usePlayer } from '/src/model/player'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
@@ -104,6 +108,13 @@ async function start() {
 // ── Playback reports ──────────────────────────────────────────────────
 const HEARTBEAT_MS = 30000
 let reporting = false
+// Sends a report at once (set up by startPlaybackReports).
+let sendNow = () => {}
+
+/** Report this tab's playback now (after an order from another device). */
+function reportNow(state) {
+  sendNow(state)
+}
 
 function startPlaybackReports() {
   if (reporting) return
@@ -113,6 +124,7 @@ function startPlaybackReports() {
   let lastState = ''
   let lastFile = ''
   let lastQueue = ''
+  let pausedAt = 0
 
   function send(state) {
     const track = player.currentTrack.value
@@ -131,6 +143,7 @@ function startPlaybackReports() {
     })
     if (!report) return
     lastSent = Date.now()
+    if (state === 'paused' && lastState !== 'paused') pausedAt = lastSent
     lastState = state
     lastFile = track?.file || ''
     lastQueue = signature
@@ -139,6 +152,11 @@ function startPlaybackReports() {
       // devices' "Continue here". The next change sends the queue again.
       lastQueue = ''
     })
+  }
+
+  sendNow = (state) => {
+    if (!player.currentTrack.value) return
+    send(state || (player.isPlaying.value ? 'playing' : 'paused'))
   }
 
   watch(
@@ -157,6 +175,20 @@ function startPlaybackReports() {
     if (player.isPlaying.value && Date.now() - lastSent > HEARTBEAT_MS)
       send('playing')
   })
+  // A paused tab stays drivable from another device: the server forgets a
+  // silent player after 90 s, so it keeps reporting (for 30 minutes).
+  setInterval(() => {
+    if (
+      pausedHeartbeatDue({
+        paused: lastState === 'paused' && Boolean(player.currentTrack.value),
+        pausedAt,
+        lastSent,
+        now: Date.now(),
+        every: HEARTBEAT_MS,
+      })
+    )
+      send('paused')
+  }, 5000)
   window.addEventListener('pagehide', () => {
     if (lastFile) send('stopped')
   })
@@ -171,6 +203,7 @@ export function useAccount() {
     ready,
     start,
     startPlaybackReports,
+    reportNow,
     user: auth.user,
   }
 }
