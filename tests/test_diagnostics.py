@@ -504,3 +504,68 @@ def test_extra_secrets_and_features_in_report(tmp_path: Path) -> None:
 
     assert 'ACOUSTIDKEY42' not in text
     assert '- YouTube cookies loaded: True' in text
+
+
+# ── Leftovers from the review ───────────────────────────────────────────
+
+
+@pytest.mark.parametrize('scheme', ['Bot', 'Token', 'Bearer', 'Basic'])
+def test_authorization_schemes_removed(scheme: str) -> None:
+    text = diagnostics.scrub_text(
+        f'Authorization: {scheme} MTAxNzE2.abc-DEF_123'
+    )
+
+    assert 'MTAxNzE2' not in text
+    assert scheme in text
+
+
+def test_common_word_password_keeps_the_word_elsewhere() -> None:
+    secrets = ['downtify']
+    text = diagnostics.scrub_text(
+        'INFO | downtify.web.app - started in /data/downtify/logs\n'
+        'navidrome login with password downtify failed\n'
+        'GET /rest/ping?u=bob&x=downtify&v=1\n'
+        'the password was downtify.',
+        secrets,
+    )
+
+    assert 'downtify.web.app' in text
+    assert '/data/downtify/logs' in text
+    assert 'password downtify failed' not in text
+    assert 'x=downtify&' not in text
+    assert 'was downtify.' not in text
+
+
+def test_password_with_digits_removed_everywhere() -> None:
+    text = diagnostics.scrub_text('path /music/Hunter2pass/x', ['Hunter2pass'])
+
+    assert 'Hunter2pass' not in text
+
+
+def test_user_at_host_without_password_keeps_host() -> None:
+    text = diagnostics.scrub_text(
+        'proxy http://alice@nas.example.com:3128 mail bob@example.com'
+    )
+
+    assert 'http://alice@nas.example.com:3128' in text
+    assert 'bob@example.com' not in text
+
+
+def test_export_is_not_cached(client) -> None:
+    response = client.get('/api/diagnostics/export')
+
+    assert response.headers['cache-control'] == 'no-store'
+
+
+@pytest.mark.parametrize(
+    ('mode', 'has_file'),
+    [('web', True), ('auth-reset', False), ('db-migrate', False)],
+)
+def test_only_the_server_writes_the_log_file(
+    mode: str, has_file: bool
+) -> None:
+    from downtify import cli  # noqa: PLC0415
+    from downtify.core import paths  # noqa: PLC0415
+
+    expected = paths.DATABASE_DIR if has_file else None
+    assert cli.log_dir_for(mode) == expected

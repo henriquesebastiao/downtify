@@ -7,6 +7,7 @@ import asyncio
 import os
 import sys
 from pathlib import Path
+from typing import Optional
 
 from loguru import logger
 from uvicorn import Config, Server
@@ -147,9 +148,21 @@ def _db_migrate(args: argparse.Namespace) -> int:
     return 0
 
 
+#: One-off commands, often run with ``docker exec`` while the server is
+#: up: they log to the terminal only, so two processes never rotate the
+#: same log file.
+ONE_OFF_MODES = frozenset({'auth-reset', 'db-migrate'})
+
+
+def log_dir_for(mode: str) -> Optional[Path]:
+    """Where *mode* keeps its log file; None for the one-off commands."""
+
+    return None if mode in ONE_OFF_MODES else paths.DATABASE_DIR
+
+
 def main() -> None:
     args = _parse_args()
-    setup_logging(args.log_level, paths.DATABASE_DIR)
+    setup_logging(args.log_level, log_dir_for(args.mode))
     if args.mode == 'auth-reset':
         _auth_reset()
         return None

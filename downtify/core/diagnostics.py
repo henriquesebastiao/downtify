@@ -71,7 +71,10 @@ _SECRET_CHILDREN = frozenset({('webhook', 'url'), ('ntfy', 'topic')})
 # a three-letter password would blank every word that contains it.
 _MIN_LIVE_SECRET = 6
 
-_EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b')
+# Not right after ``://``: ``http://alice@nas.lan`` is a user and a host.
+_EMAIL = re.compile(
+    r'(?<![\w.+/-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b'
+)
 _DISCORD_WEBHOOK = re.compile(
     r'https?://(?:[\w-]+\.)?discord(?:app)?\.com/api/webhooks/\S+', re.I
 )
@@ -79,7 +82,11 @@ _DISCORD_WEBHOOK = re.compile(
 _URL_PASSWORD = re.compile(
     r'(\b[a-z][a-z0-9+.-]*://[^\s:/@]*):[^\s@/]+@', re.I
 )
-_BEARER = re.compile(r'\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+', re.I)
+_AUTH_SCHEMES = ('Bearer', 'Basic', 'Bot', 'Token')
+_SCHEMES_CASEFOLD = frozenset(s.casefold() for s in _AUTH_SCHEMES)
+_BEARER = re.compile(
+    r'\b(' + '|'.join(_AUTH_SCHEMES) + r')\s+[A-Za-z0-9._~+/=-]+', re.I
+)
 _QUERY_SECRET = re.compile(
     r'([?&](?:sig|ticket|code|token|access_token|password|key|api_key|apikey'
     r'|auth)=)[^&\s"\'<>]+',
@@ -159,7 +166,7 @@ def scrub_text(text: str, secrets: Iterable[str] = ()) -> str:
     # part of one and leave the rest behind.
     for secret in sorted(set(secrets), key=len, reverse=True):
         if len(secret) >= _MIN_LIVE_SECRET:
-            text = text.replace(secret, REMOVED)
+            text = _remove_live(text, secret)
     text = redact_url_secrets(text).replace('<redacted>', REMOVED)
     text = _DISCORD_WEBHOOK.sub(REMOVED, text)
     text = _URL_PASSWORD.sub(r'\1:' + REMOVED + '@', text)
@@ -169,8 +176,23 @@ def scrub_text(text: str, secrets: Iterable[str] = ()) -> str:
     return _EMAIL.sub('<email removed>', text)
 
 
+def _remove_live(text: str, secret: str) -> str:
+    """*text* without *secret*. A password made only of letters may also be
+    an ordinary word (``downtify``), so it is removed only where it stands
+    on its own, not inside a name, a path or a module."""
+
+    if not secret.isalpha():
+        return text.replace(secret, REMOVED)
+    alone = re.compile(
+        r'(?<![\w./-])' + re.escape(secret) + r'(?![\w/-]|\.\w)'
+    )
+    return alone.sub(REMOVED, text)
+
+
 def _named_value(match: re.Match) -> str:
-    if match.group(2) == REMOVED:
+    value = match.group(2)
+    if value == REMOVED or value.casefold() in _SCHEMES_CASEFOLD:
+        # Already gone, or ``Authorization: Bearer <removed>``.
         return match.group(0)
     return match.group(1) + REMOVED
 

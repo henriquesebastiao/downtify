@@ -92,5 +92,9 @@ async def export_diagnostics() -> PlainTextResponse:
     name = diagnostics.filename(now)
     return PlainTextResponse(
         text,
-        headers={'Content-Disposition': f'attachment; filename="{name}"'},
+        headers={
+            'Content-Disposition': f'attachment; filename="{name}"',
+            # Settings and logs: never kept by a browser or a proxy.
+            'Cache-Control': 'no-store',
+        },
     )
