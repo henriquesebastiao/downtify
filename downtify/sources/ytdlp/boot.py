@@ -52,6 +52,27 @@ def valid_version(value: Any) -> bool:
     return isinstance(value, str) and bool(_VERSION_RE.match(value))
 
 
+def normalized(value: Any) -> str:
+    """One spelling for one yt-dlp version.
+
+    yt-dlp calls itself ``2026.12.06`` (``yt_dlp.version.__version__``)
+    while PyPI names the same release ``2026.12.6``: every release with a
+    one-digit month or day differs by a leading zero.
+    """
+
+    text = str(value or '')
+    parts = text.split('.')
+    if not all(part.isdigit() for part in parts):
+        return text
+    return '.'.join(str(int(part)) for part in parts)
+
+
+def same_version(a: Any, b: Any) -> bool:
+    """Whether *a* and *b* name the same yt-dlp (see :func:`normalized`)."""
+
+    return bool(a) and bool(b) and normalized(a) == normalized(b)
+
+
 def version_dir(base: Path, version: str) -> Path:
     return Path(base) / VERSIONS_DIR / version
 
@@ -95,7 +116,7 @@ def activate(base: Optional[Path] = None) -> dict[str, Any]:
             except Exception as exc:  # a broken copy must never stop start
                 loaded = None
                 BOOT['error'] = f'{type(exc).__name__}: {exc}'[:300]
-            if loaded == wanted:
+            if same_version(loaded, wanted):
                 BOOT.update(source='saved', version=loaded, path=str(folder))
                 return BOOT
             if loaded is not None:

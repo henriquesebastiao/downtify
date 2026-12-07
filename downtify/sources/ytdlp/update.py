@@ -168,6 +168,18 @@ def running_version() -> Optional[str]:
         return ytdlp_boot.BOOT.get('version')
 
 
+def _zero_padding_rejection(version: str, reason: Any) -> bool:
+    """A version turned down only because it calls itself ``2026.12.06``
+    while PyPI says ``2026.12.6`` - it passed the test, so it may be
+    installed after all."""
+
+    prefix = 'it reported version '
+    text = str(reason or '')
+    return text.startswith(prefix) and ytdlp_boot.same_version(
+        text[len(prefix) :].strip(), version
+    )
+
+
 class UpdateError(RuntimeError):
     """A step of an update failed; the message says which, in words."""
 
@@ -268,6 +280,11 @@ class YtdlpUpdater:
                 state[key] = None
         if not isinstance(state['rejected'], dict):
             state['rejected'] = {}
+        state['rejected'] = {
+            version: reason
+            for version, reason in state['rejected'].items()
+            if not _zero_padding_rejection(version, reason)
+        }
         return state
 
     def save(self, state: dict[str, Any]) -> None:
@@ -291,7 +308,7 @@ class YtdlpUpdater:
         state = state or self.load()
         if not state['enabled'] or not state['active']:
             return self.boot.get('source') == 'saved'
-        return state['active'] != running_version()
+        return not ytdlp_boot.same_version(state['active'], running_version())
 
     def status(self) -> dict[str, Any]:
         state = self.load()
@@ -572,7 +589,9 @@ class YtdlpUpdater:
             wheel_file.unlink()
             self.phase = 'testing'
             result = self.test(folder)
-            if result.get('ok') and result.get('version') == version:
+            if result.get('ok') and ytdlp_boot.same_version(
+                result.get('version'), version
+            ):
                 self._keep(folder, version)
                 return
             reason = result.get('error') or (
@@ -622,10 +641,14 @@ class YtdlpUpdater:
         )
 
     def _prune(self, state: dict[str, Any]) -> None:
-        keep = {state['active'], state['previous'], running_version()}
+        keep = {
+            ytdlp_boot.normalized(v)
+            for v in (state['active'], state['previous'], running_version())
+            if v
+        }
         root = self.base / ytdlp_boot.VERSIONS_DIR
         for child in root.iterdir() if root.is_dir() else []:
-            if not child.is_dir() or child.name in keep:
+            if not child.is_dir() or ytdlp_boot.normalized(child.name) in keep:
                 continue
             # Old versions, and work folders left by a crash mid-update.
             if ytdlp_boot.valid_version(child.name) or child.name.startswith(
