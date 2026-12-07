@@ -303,7 +303,7 @@ import { useLibrary } from '/src/model/library'
 import { useQueuePause } from '/src/model/queuePause'
 import { useStillMissing } from '/src/model/stillMissing'
 import { useUi } from '/src/model/ui'
-import { queueRowEstimate } from '/src/lib/queueList'
+import { queueRowEstimate, queueRowKey } from '/src/lib/queueList'
 import { shouldJumpToActive } from '/src/lib/queueTab'
 import { queueWatches, watchCover } from '/src/lib/queueWatches'
 import { watchRouteFor } from '/src/lib/watchStats'
@@ -412,6 +412,7 @@ const virtualizer = useWindowVirtualizer(
   computed(() => ({
     count: items.value.length,
     estimateSize: (index) => queueRowEstimate(items.value[index]?.state),
+    getItemKey: (index) => queueRowKey(items.value, index),
     overscan: 8,
     scrollMargin: scrollMargin.value,
   }))
