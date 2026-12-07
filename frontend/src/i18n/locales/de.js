@@ -2676,6 +2676,10 @@ export default {
     docs: 'Dokumentation',
     docsHint: 'Einrichtung, Einstellungen und API-Referenz.',
     openDocs: 'Dokumentation öffnen',
+    diagnostics: 'Diagnose exportieren',
+    diagnosticsHint:
+      'Eine Textdatei mit den letzten Logs und deinen Einstellungen, für einen Fehlerbericht oder einen KI-Chat. Passwörter, Schlüssel, Tokens und E-Mail-Adressen werden entfernt; prüfe sie, bevor du sie öffentlich teilst.',
+    diagnosticsDownload: 'Herunterladen',
     users: 'Benutzer',
     activity: 'Aktivität',
     personalHint:

@@ -91,6 +91,19 @@ describe('parseSettingsSources', () => {
     expect(keys).toContain('doctor.runCheckup')
     expect(new Set(found.map((e) => e.section)).size).toBeGreaterThan(10)
   })
+
+  it('finds Export diagnostics in About by its name, logs or bug report', async () => {
+    const en = (await import('../i18n/locales/en.js')).default
+    const t = (key) => key.split('.').reduce((o, k) => o?.[k], en) ?? key
+    const found = parseSettingsSources(realSources)
+    const sections = [{ id: 'about', label: 'About' }]
+    for (const query of ['diagnostics', 'logs', 'bug report']) {
+      const hits = searchSettings(found, query, t, sections)
+      expect(hits.map((h) => h.label.key)).toContain('settings.diagnostics')
+    }
+    const entry = found.find((e) => e.label.key === 'settings.diagnostics')
+    expect(entry.section).toBe('about')
+  })
 })
 
 describe('searchSettings', () => {

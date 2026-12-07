@@ -2593,6 +2593,10 @@ export default {
     docs: 'Belgeler',
     docsHint: 'Kurulum, ayarlar ve API başvurusu.',
     openDocs: 'Belgeleri aç',
+    diagnostics: 'Tanılamayı dışa aktar',
+    diagnosticsHint:
+      'Hata bildirimi veya yapay zekâ sohbeti için son günlükleri (logs) ve ayarlarınızı içeren bir metin dosyası. Parolalar, anahtarlar, tokenlar ve e-posta adresleri kaldırılır; herkese açık paylaşmadan önce kontrol edin.',
+    diagnosticsDownload: 'İndir',
     users: 'Kullanıcılar',
     activity: 'Etkinlik',
     personalHint:

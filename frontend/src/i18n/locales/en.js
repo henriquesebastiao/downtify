@@ -2619,6 +2619,10 @@ export default {
     docs: 'Documentation',
     docsHint: 'Setup, settings and the API reference.',
     openDocs: 'Open docs',
+    diagnostics: 'Export diagnostics',
+    diagnosticsHint:
+      'A text file with recent logs and your settings, for a bug report or an AI chat. Passwords, keys, tokens and email addresses are removed; check it before posting it publicly.',
+    diagnosticsDownload: 'Download',
     users: 'Users',
     activity: 'Activity',
     personalHint:

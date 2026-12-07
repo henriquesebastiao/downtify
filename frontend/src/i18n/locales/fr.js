@@ -2661,6 +2661,10 @@ export default {
     docs: 'Documentation',
     docsHint: 'Installation, paramètres et référence de l’API.',
     openDocs: 'Ouvrir la documentation',
+    diagnostics: 'Exporter le diagnostic',
+    diagnosticsHint:
+      'Un fichier texte avec les journaux (logs) récents et vos réglages, pour un rapport de bug ou un chat avec une IA. Les mots de passe, clés, jetons et adresses e-mail sont retirés ; relisez-le avant de le publier.',
+    diagnosticsDownload: 'Télécharger',
     users: 'Utilisateurs',
     activity: 'Activité',
     personalHint:

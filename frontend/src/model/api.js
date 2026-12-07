@@ -529,6 +529,11 @@ function setBackupSchedule(hours) {
   return API.put('/api/backups/schedule', { interval_hours: Number(hours) })
 }
 
+/** Export diagnostics: a text file for a bug report, secrets removed. */
+function diagnosticsExportURL() {
+  return '/api/diagnostics/export'
+}
+
 function backupDownloadURL(name) {
   return `/api/backups/${encodeURIComponent(name)}`
 }
@@ -1706,6 +1711,7 @@ export default {
   createBackup,
   setBackupSchedule,
   backupDownloadURL,
+  diagnosticsExportURL,
   restoreBackup,
   restoreBackupFile,
   lowBitrateReport,

@@ -2703,6 +2703,10 @@ export default {
     docs: 'Documentazione',
     docsHint: 'Installazione, impostazioni e riferimento dell’API.',
     openDocs: 'Apri la documentazione',
+    diagnostics: 'Esporta diagnostica',
+    diagnosticsHint:
+      'Un file di testo con i log recenti e le tue impostazioni, per una segnalazione di bug o una chat con un’IA. Password, chiavi, token e indirizzi email vengono rimossi; controllalo prima di pubblicarlo.',
+    diagnosticsDownload: 'Scarica',
     users: 'Utenti',
     activity: 'Attività',
     personalHint:

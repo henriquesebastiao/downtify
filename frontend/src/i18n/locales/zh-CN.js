@@ -2438,6 +2438,10 @@ export default {
     docs: '文档',
     docsHint: '部署、设置和 API 参考。',
     openDocs: '打开文档',
+    diagnostics: '导出诊断信息',
+    diagnosticsHint:
+      '一个包含最近日志（logs）和设置的文本文件，用于提交错误报告或交给 AI 聊天排查。密码、密钥、令牌和电子邮件地址会被移除；公开发布前请先检查。',
+    diagnosticsDownload: '下载',
     users: '用户',
     activity: '活动',
     personalHint: '仅属于你：会随账户同步至各浏览器，不影响其他用户。',
