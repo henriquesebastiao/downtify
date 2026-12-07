@@ -317,3 +317,5 @@ data/settings.json
 !.claude/skills/
 data/
 design/
+# Crash dumps left by Git Bash / MSYS on Windows
+*.stackdump
