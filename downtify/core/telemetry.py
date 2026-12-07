@@ -21,9 +21,20 @@ _URL_SECRET = re.compile(
 )
 
 
+# A Subsonic request (``?u=alice&t=<md5>&s=<salt>`` or ``&p=<password>``):
+# its t, s and p are a reusable login, masked when the link has a ``u``.
+_SUBSONIC_LINK = re.compile(r'\S*[?&]u=\S*')
+_SUBSONIC_SECRET = re.compile(r'([?&](?:t|s|p|apiKey)=)[^&\s"\']+', re.I)
+
+
+def _mask_subsonic(match: re.Match) -> str:
+    return _SUBSONIC_SECRET.sub(r'\1<redacted>', match.group(0))
+
+
 def redact_url_secrets(text: str) -> str:
     """*text* (a log line) with credential query values masked."""
 
+    text = _SUBSONIC_LINK.sub(_mask_subsonic, text)
     return _URL_SECRET.sub(r'\1<redacted>', text)
 
 

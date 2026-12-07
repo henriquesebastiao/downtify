@@ -412,3 +412,95 @@ def test_export_route_is_admin_only() -> None:
     from downtify.auth.core import ADMIN, rule_for  # noqa: PLC0415
 
     assert rule_for('GET', '/api/diagnostics/export') == ADMIN
+
+
+# ── Review fixes ────────────────────────────────────────────────────────
+
+
+def test_log_file_has_no_local_values_from_tracebacks(
+    tmp_path: Path, restore_logging
+) -> None:
+    path = log.setup_logging('INFO', tmp_path)
+
+    def connect():
+        acoustid_key = 'LocalSecret98765'
+        raise RuntimeError('refused ' + acoustid_key[:0])
+
+    try:
+        connect()
+    except RuntimeError:
+        logger.exception('connect failed')
+    logger.complete()
+    text = path.read_text(encoding='utf-8')
+
+    assert 'connect failed' in text
+    assert 'RuntimeError' in text
+    assert 'LocalSecret98765' not in text
+
+
+def test_subsonic_url_credentials_removed() -> None:
+    text = diagnostics.scrub_text(
+        'ping failed http://nas:4533/rest/ping.view?u=alice&t=5f4dcc3b5aa7'
+        '&s=abc123&v=1.16.1&c=Downtify err=timeout\n'
+        'GET /rest/getSong?u=alice&p=enc:73656372657432&v=1.16.1&id=7\n'
+        'search ?s=queen&q=x'
+    )
+
+    assert '5f4dcc3b5aa7' not in text
+    assert 'abc123' not in text
+    assert '73656372657432' not in text
+    assert 'u=alice' in text
+    assert 'id=7' in text
+    assert '?s=queen' in text
+
+
+def test_subsonic_credentials_masked_in_log_lines(
+    tmp_path: Path, restore_logging
+) -> None:
+    path = log.setup_logging('INFO', tmp_path)
+    logger.info('GET /rest/ping?u=bob&t=deadbeef42&s=salt99')
+    logger.complete()
+
+    text = path.read_text(encoding='utf-8')
+    assert 'deadbeef42' not in text
+    assert 'salt99' not in text
+
+
+def test_live_secret_removed_before_patterns_change_it() -> None:
+    secret = 'pw&token=abc12345'
+    text = diagnostics.scrub_text(f'login with {secret} failed', [secret])
+
+    assert 'pw&' not in text
+    assert 'abc12345' not in text
+
+
+def test_ntfy_topic_removed() -> None:
+    out = diagnostics.scrub_mapping(_notifications())
+    assert not out['channels']['ntfy']['topic']
+    cfg = _notifications()
+    cfg['channels']['ntfy']['topic'] = 'my-private-topic'
+
+    out = diagnostics.scrub_mapping(cfg)
+
+    assert out['channels']['ntfy']['topic'] == REMOVED
+    assert out['channels']['ntfy']['server'] == 'https://ntfy.sh'
+
+
+def test_extra_secrets_and_features_in_report(tmp_path: Path) -> None:
+    logs = tmp_path / 'logs'
+    logs.mkdir()
+    (logs / 'downtify.log').write_text('acoustid said ACOUSTIDKEY42 bad\n')
+
+    text = diagnostics.build_report(
+        settings=_settings(),
+        notifications=_notifications(),
+        env={},
+        data_dir=tmp_path,
+        download_dir=tmp_path,
+        system={},
+        extra_secrets=['ACOUSTIDKEY42'],
+        extra_features={'YouTube cookies loaded': True},
+    )
+
+    assert 'ACOUSTIDKEY42' not in text
+    assert '- YouTube cookies loaded: True' in text

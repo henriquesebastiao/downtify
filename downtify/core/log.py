@@ -66,6 +66,10 @@ def _add_file_sink(level: str, data_dir: Path) -> Optional[Path]:
             format=_FILE_FORMAT,
             level=level.upper(),
             colorize=False,
+            # Tracebacks without each frame's variable values: those can
+            # hold passwords and keys, and this file is shared in bug
+            # reports.
+            diagnose=False,
             encoding='utf-8',
             rotation=LOG_ROTATE_BYTES,
             retention=1,

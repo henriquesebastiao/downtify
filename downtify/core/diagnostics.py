@@ -39,6 +39,7 @@ from loguru import logger
 
 from downtify import __version__
 from downtify.core import log
+from downtify.core.telemetry import redact_url_secrets
 
 #: What a filled-in secret becomes. An empty one stays empty, so the
 #: reader can still tell whether it was set.
@@ -62,9 +63,9 @@ _SECRET_WORDS = (
 )
 # ...or is exactly one of these.
 _SECRET_NAMES = frozenset({'key', 'arl', 'pass', 'sig', 'auth'})
-# ``url`` is a secret inside these sections: a generic webhook's link
-# carries its own key.
-_SECRET_URL_PARENTS = frozenset({'webhook'})
+# Fields that are secrets only inside one section: a generic webhook's
+# link carries its own key, and on ntfy.sh the topic is the only lock.
+_SECRET_CHILDREN = frozenset({('webhook', 'url'), ('ntfy', 'topic')})
 
 # Live secret values shorter than this are not searched for in the text:
 # a three-letter password would blank every word that contains it.
@@ -122,9 +123,7 @@ def is_secret_name(name: Any, parent: Any = None) -> bool:
         return True
     if any(word in lower for word in _SECRET_WORDS):
         return True
-    return (
-        lower == 'url' and str(parent or '').casefold() in _SECRET_URL_PARENTS
-    )
+    return (str(parent or '').casefold(), lower) in _SECRET_CHILDREN
 
 
 def _blank(value: Any) -> Any:
@@ -156,16 +155,18 @@ def scrub_text(text: str, secrets: Iterable[str] = ()) -> str:
     """*text* with secret-looking values (pass 2) and the given live
     secret values (pass 3) removed."""
 
+    # The live values first, longest first: a pattern below could rewrite
+    # part of one and leave the rest behind.
+    for secret in sorted(set(secrets), key=len, reverse=True):
+        if len(secret) >= _MIN_LIVE_SECRET:
+            text = text.replace(secret, REMOVED)
+    text = redact_url_secrets(text).replace('<redacted>', REMOVED)
     text = _DISCORD_WEBHOOK.sub(REMOVED, text)
     text = _URL_PASSWORD.sub(r'\1:' + REMOVED + '@', text)
     text = _BEARER.sub(r'\1 ' + REMOVED, text)
     text = _QUERY_SECRET.sub(r'\1' + REMOVED, text)
     text = _NAMED_VALUE.sub(_named_value, text)
-    text = _EMAIL.sub('<email removed>', text)
-    for secret in sorted(set(secrets), key=len, reverse=True):
-        if len(secret) >= _MIN_LIVE_SECRET:
-            text = text.replace(secret, REMOVED)
-    return text
+    return _EMAIL.sub('<email removed>', text)
 
 
 def _named_value(match: re.Match) -> str:
@@ -415,6 +416,8 @@ def build_report(
     data_dir: Path,
     download_dir: Path,
     system: Mapping[str, Any],
+    extra_secrets: Iterable[str] = (),
+    extra_features: Optional[Mapping[str, Any]] = None,
     now: Optional[datetime] = None,
 ) -> str:
     """The whole diagnostics file, secrets removed."""
@@ -432,7 +435,11 @@ def build_report(
     parts = [
         _HEADER.format(made=made),
         '## System\n\n' + _facts(system),
-        '## Features\n\n' + _facts(features(settings, notifications)),
+        '## Features\n\n'
+        + _facts({
+            **features(settings, notifications),
+            **(extra_features or {}),
+        }),
         '## Settings\n\n' + _json(scrub_mapping(dict(settings))),
         '## Notifications\n\n' + _json(scrub_mapping(dict(notifications))),
         '## Environment\n\n' + (_facts(relevant_env(env)) or '- (none set)'),
@@ -440,7 +447,13 @@ def build_report(
     ]
     text = '\n\n'.join(parts) + '\n'
     # Last: every pattern and every live secret over the whole file.
-    return scrub_text(text, live_secrets(settings, notifications, env))
+    secrets = live_secrets(settings, notifications, env)
+    secrets.update(
+        s.strip()
+        for s in extra_secrets
+        if s and len(s.strip()) >= _MIN_LIVE_SECRET
+    )
+    return scrub_text(text, secrets)
 
 
 def filename(now: datetime) -> str:
