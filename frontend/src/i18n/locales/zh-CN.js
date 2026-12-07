@@ -2693,6 +2693,47 @@ export default {
     tokenBad: '这看起来不像 ListenBrainz 用户令牌。',
     serverBad: '服务器地址必须以 http:// 或 https:// 开头。',
     unreachable: '无法连接 ListenBrainz 检查令牌。请稍后再试。',
+    discovery: {
+      title: '每周歌单',
+      hint: 'ListenBrainz 会根据你听的歌为你生成歌单。关注其中一个，Downtify 会下载其中的歌曲，并在每次新歌单发布时跟上。',
+      needToken:
+        '请先在上方保存你的 ListenBrainz 用户令牌：Downtify 通过你的 ListenBrainz 用户名查找歌单。',
+      watch: '关注',
+      open: '打开关注',
+      oldSongs: '离开歌单的歌曲',
+      weeks: '清理前的周数',
+      counts:
+        '已离开歌单：{out} 首等待中，{kept} 首保留，{trashed} 首移入音乐回收站。',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration: '按你的口味挑选、你还没听过的歌。每周一更新。',
+        weeklyJams: '你已经熟悉并喜欢的歌。每周一更新。',
+        dailyJams: '由你熟悉的歌组成的每日合集。每天更新。',
+      },
+      modes: {
+        keep: '保留',
+        unless_kept: '未保留则清理',
+        unless_played: '未播放则清理',
+      },
+      modeHints: {
+        keep: '歌曲离开歌单后仍留在你的音乐库中，不会删除任何内容。',
+        unless_kept:
+          '歌曲离开歌单 {weeks} 周后会移入音乐回收站，除非你喜欢、加星或评分过它，播放过至少 {plays} 次，或者其他歌单、关注或账户也有它。',
+        unless_played:
+          '同上，但播放一次就够：歌曲离开歌单 {weeks} 周后，只有在你从未播放、喜欢、加星或评分过，且没有其他地方需要它时，才会移入音乐回收站。',
+      },
+      notes: {
+        trashOff:
+          '此服务器未开启音乐回收站，因此不会删除任何内容。由服务器管理员开启（见文档中的“音乐回收站”）；回收站中的歌曲可在 30 天内恢复。',
+        notAdmin: '只有管理员的关注会清理歌曲，因此这里不会删除任何内容。',
+        noNavidrome:
+          '设置中尚未配置 Navidrome，因此只统计在 Downtify 中的播放。如果你通过 Navidrome 收听（例如在 Symfonium 中），请在 设置 → Navidrome 中配置同一个 Navidrome 账户，这样那些播放、星标和评分也会计入。',
+      },
+    },
   },
   apps: {
     serverGroup: '此服务器',

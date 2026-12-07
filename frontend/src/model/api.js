@@ -1396,6 +1396,17 @@ function listenbrainzSwitches(values) {
   return API.patch('/api/me/listenbrainz', values)
 }
 
+// The weekly playlists ListenBrainz makes for this account, which of
+// them are watched, and what happens to songs that leave them.
+function listenbrainzDiscovery() {
+  return API.get('/api/me/listenbrainz/discovery')
+}
+
+// { mode: 'keep' | 'unless_kept' | 'unless_played', weeks: 1-52 }
+function listenbrainzDiscoveryOptions(watchId, values) {
+  return API.patch(`/api/me/listenbrainz/discovery/${watchId}`, values)
+}
+
 // The Spotify companion (downtify/web/routes/spotify_companion.py).
 function companionStatus() {
   return API.get('/api/companion')
@@ -1806,6 +1817,8 @@ export default {
   listenbrainzStatus,
   listenbrainzSetToken,
   listenbrainzSwitches,
+  listenbrainzDiscovery,
+  listenbrainzDiscoveryOptions,
   companionStatus,
   companionSave,
   companionUseAccount,

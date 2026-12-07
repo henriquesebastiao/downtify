@@ -3407,13 +3407,15 @@ Add a watch. Triggers an immediate initial download.
 }
 ```
 
-| `url`                                                     | Creates                                                                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Spotify playlist URL                                      | A playlist watch                                                                                                                |
-| Public Deezer playlist URL (`deezer.com/playlist/…`)      | A playlist watch                                                                                                                |
-| YouTube Music playlist URL (`…/playlist?list=…`)          | A playlist watch                                                                                                                |
-| Spotify artist URL                                        | An artist watch (resolved to the matching YouTube Music artist — see [Artist Watch](features/playlist-monitor.md#artist-watch)) |
-| YouTube Music artist URL (`…/channel/UC…` or `…/@handle`) | An artist watch                                                                                                                 |
+| `url`                                                                                                                            | Creates                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Spotify playlist URL                                                                                                             | A playlist watch                                                                                                                |
+| Public Deezer playlist URL (`deezer.com/playlist/…`)                                                                             | A playlist watch                                                                                                                |
+| YouTube Music playlist URL (`…/playlist?list=…`)                                                                                 | A playlist watch                                                                                                                |
+| ListenBrainz weekly playlist (`listenbrainz.org/user/<name>/recommendations/#weekly-exploration`, `#weekly-jams`, `#daily-jams`) | A playlist watch that moves to each new one ([Weekly playlists](features/listenbrainz.md#weekly-playlists))                     |
+| ListenBrainz playlist URL (`listenbrainz.org/playlist/<id>`)                                                                     | A playlist watch                                                                                                                |
+| Spotify artist URL                                                                                                               | An artist watch (resolved to the matching YouTube Music artist — see [Artist Watch](features/playlist-monitor.md#artist-watch)) |
+| YouTube Music artist URL (`…/channel/UC…` or `…/@handle`)                                                                        | An artist watch                                                                                                                 |
 
 An artist watch also takes:
 
@@ -5121,6 +5123,44 @@ User. Body `{"token": "...", "server": ""}`. The token is checked with ListenBra
 ### `PATCH /api/me/listenbrainz`
 
 User. Body `{"enabled": bool, "navidrome_sends": bool}` (either). With `navidrome_sends` on, nothing is sent; plays waiting when sending stops are dropped. Answers the status above.
+
+### `GET /api/me/listenbrainz/discovery`
+
+User. The weekly playlists ListenBrainz makes for the account ([Weekly playlists](features/listenbrainz.md#weekly-playlists)), and which of them the account watches:
+
+```json
+{
+  "user_name": "me",
+  "playlists": [
+    {
+      "kind": "weekly-exploration",
+      "name": "Weekly Exploration",
+      "url": "https://listenbrainz.org/user/me/recommendations/#weekly-exploration",
+      "watch": {
+        "id": 12,
+        "name": "Weekly Exploration (me)",
+        "enabled": true,
+        "mode": "unless_played",
+        "weeks": 4,
+        "out": 3,
+        "kept": 10,
+        "trashed": 7
+      }
+    }
+  ],
+  "interval_minutes": 720,
+  "trash_on": true,
+  "admin": true,
+  "navidrome_on": true,
+  "last_run": "2026-12-07T12:00:00+00:00"
+}
+```
+
+`kind` is `weekly-exploration`, `weekly-jams` or `daily-jams`; `watch` is `null` until it's watched (add it with `POST /api/monitor/playlists` and the `url`). `url` is empty until the token is saved. `out` counts songs that left the playlist and wait, `kept` and `trashed` what became of the others. `trash_on` says whether the music trash is on, `navidrome_on` whether Navidrome plays can be read.
+
+### `PATCH /api/me/listenbrainz/discovery/{watch_id}`
+
+User, the watch's owner. Body `{"mode": "keep" | "unless_kept" | "unless_played", "weeks": 1-52}` (either): what happens to songs that leave the playlist, and after how many weeks. Songs already past the new limit are looked at right away. Answers the status above; `400` for another mode or number of weeks, `404` when it isn't the account's own weekly-playlist watch.
 
 ---
 

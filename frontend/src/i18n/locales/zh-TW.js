@@ -2724,6 +2724,47 @@ export default {
     tokenBad: '這看起來不像 ListenBrainz 使用者權杖。',
     serverBad: '伺服器位址必須以 http:// 或 https:// 開頭。',
     unreachable: '無法連接 ListenBrainz 檢查權杖。請稍後再試。',
+    discovery: {
+      title: '每週播放清單',
+      hint: 'ListenBrainz 會根據你聽的歌為你建立播放清單。追蹤其中一個，Downtify 會下載其中的歌曲，並在每次新清單推出時跟上。',
+      needToken:
+        '請先在上方儲存你的 ListenBrainz 使用者權杖：Downtify 會透過你的 ListenBrainz 名稱找到播放清單。',
+      watch: '追蹤',
+      open: '開啟追蹤',
+      oldSongs: '離開播放清單的歌曲',
+      weeks: '清理前的週數',
+      counts:
+        '已離開播放清單：{out} 首等待中，{kept} 首保留，{trashed} 首移到音樂垃圾桶。',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration: '依你的喜好挑選、你還沒聽過的歌。每週一更新。',
+        weeklyJams: '你已經熟悉並喜歡的歌。每週一更新。',
+        dailyJams: '由你熟悉的歌組成的每日混音。每天更新。',
+      },
+      modes: {
+        keep: '保留',
+        unless_kept: '未保留就清理',
+        unless_played: '未播放就清理',
+      },
+      modeHints: {
+        keep: '歌曲離開播放清單後仍留在你的音樂庫中，不會刪除任何內容。',
+        unless_kept:
+          '歌曲離開播放清單 {weeks} 週後會移到音樂垃圾桶，除非你按過喜歡、加星或評分，播放過至少 {plays} 次，或其他播放清單、追蹤或帳號也有它。',
+        unless_played:
+          '同上，但播放一次就夠：歌曲離開播放清單 {weeks} 週後，只有在你從未播放、按喜歡、加星或評分，且沒有其他地方需要它時，才會移到音樂垃圾桶。',
+      },
+      notes: {
+        trashOff:
+          '此伺服器未開啟音樂垃圾桶，因此不會刪除任何內容。由伺服器管理員開啟（見文件中的「音樂垃圾桶」）；垃圾桶中的歌曲可在 30 天內還原。',
+        notAdmin: '只有管理員的追蹤會清理歌曲，因此這裡不會刪除任何內容。',
+        noNavidrome:
+          '設定中尚未設定 Navidrome，因此只計算在 Downtify 中的播放。如果你透過 Navidrome 收聽（例如在 Symfonium 中），請在 設定 → Navidrome 設定同一個 Navidrome 帳號，讓那些播放、星號和評分也能計入。',
+      },
+    },
   },
   apps: {
     serverGroup: '這台伺服器',

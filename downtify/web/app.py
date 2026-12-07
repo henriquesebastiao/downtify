@@ -169,6 +169,7 @@ from downtify.web.etag import JsonETagMiddleware
 from downtify.web.routes import acoustid as acoustid_routes
 from downtify.web.routes import aurral as aurral_routes
 from downtify.web.routes import backups as backup_routes
+from downtify.web.routes import listenbrainz as listenbrainz_routes
 from downtify.web.routes import maintenance as maintenance_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import notifications as notification_routes
@@ -653,6 +654,11 @@ def build_app() -> FastAPI:
             app_state.spawn_task(
                 trash_routes.watch_trash(), name='library-trash-events'
             )
+        # Songs that left a ListenBrainz discovery watch, hourly
+        # (downtify/services/discovery_cleanup.py).
+        app_state.spawn_task(
+            listenbrainz_routes.run_cleanup_loop(), name='discovery-cleanup'
+        )
         # First start with per-user libraries: every file on disk
         # becomes the migration user's (plus their likes, playlists,
         # batches, shows, watches and history). Later arrivals record

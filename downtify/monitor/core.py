@@ -57,7 +57,13 @@ from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.library.songs import LibrarySongs, same_recording, song_identity
 from downtify.library.track_index import TrackIndex, normalize_spotify_track_id
 from downtify.library.track_owners import TrackOwners
-from downtify.metadata import deezer, musicbrainz, spotify, spotify_throttle
+from downtify.metadata import (
+    deezer,
+    listenbrainz_playlists,
+    musicbrainz,
+    spotify,
+    spotify_throttle,
+)
 from downtify.monitor import retry_backoff, watch_reads
 from downtify.monitor.artist_catalogue import (
     ArtistCatalogue,
@@ -68,6 +74,7 @@ from downtify.monitor.artist_catalogue import (
 )
 from downtify.monitor.artist_catalogue import wanted as release_wanted
 from downtify.monitor.artist_release_store import ArtistReleaseStore
+from downtify.monitor.discovery_rotation import DiscoveryRotation
 from downtify.monitor.release_files import matches_release
 from downtify.monitor.watch_history import (
     OUTCOME_DOWNLOADED,
@@ -273,6 +280,10 @@ SOURCE_YOUTUBE_MUSIC = 'youtube_music'
 SOURCE_DEEZER = 'deezer'
 DEEZER_PLAYLIST_PREFIX = 'deezer:playlist:'
 SOURCE_MUSICBRAINZ = 'musicbrainz'
+#: A ListenBrainz playlist: one playlist by its id, or the newest
+#: Weekly Exploration / Weekly Jams / Daily Jams made for a listener
+#: (:mod:`downtify.metadata.listenbrainz_playlists`).
+SOURCE_LISTENBRAINZ = 'listenbrainz'
 #: The key (``spotify_id`` column) of an artist watch followed through
 #: MusicBrainz alone - an artist YouTube Music doesn't have - before the
 #: artist's MusicBrainz id. Every other artist watch is keyed by its
@@ -345,6 +356,8 @@ def watch_source(url: str) -> str:
         return SOURCE_DEEZER
     if musicbrainz.parse_artist_url(url or ''):
         return SOURCE_MUSICBRAINZ
+    if listenbrainz_playlists.parse_url(url or '') is not None:
+        return SOURCE_LISTENBRAINZ
     return SOURCE_SPOTIFY
 
 
@@ -359,6 +372,9 @@ def parse_playlist_url(url: str) -> Optional[tuple[str, str]]:
     deezer_parsed = deezer.parse_deezer_url(url or '')
     if deezer_parsed is not None and deezer_parsed[0] == 'playlist':
         return SOURCE_DEEZER, deezer_parsed[1]
+    listenbrainz_parsed = listenbrainz_playlists.parse_url(url or '')
+    if listenbrainz_parsed is not None:
+        return SOURCE_LISTENBRAINZ, listenbrainz_parsed[1]
     return None
 
 
@@ -369,6 +385,10 @@ def playlist_watch_key(source: str, playlist_id: str) -> str:
 
     if source == SOURCE_DEEZER:
         return DEEZER_PLAYLIST_PREFIX + playlist_id
+    if source == SOURCE_LISTENBRAINZ:
+        return listenbrainz_playlists.KEY_PREFIX + playlist_id.removeprefix(
+            listenbrainz_playlists.KEY_PREFIX
+        )
     return playlist_id
 
 
@@ -376,6 +396,10 @@ def fetch_playlist(
     source: str, playlist_id: str
 ) -> tuple[str, list[dict[str, Any]]]:
     """``(name, tracks)`` of a public playlist (blocking)."""
+    if source == SOURCE_LISTENBRAINZ:
+        key = playlist_watch_key(source, playlist_id)
+        name, tracks, _id = listenbrainz_playlists.read_watch(key)
+        return listenbrainz_playlists.watch_name(key, name), tracks
     if source == SOURCE_YOUTUBE_MUSIC:
         return providers.playlist_info_and_tracks_from_id(playlist_id)
     if source == SOURCE_DEEZER:
@@ -391,7 +415,7 @@ def fetch_playlist_tracks(
     """Every track of a public playlist (blocking)."""
     if source == SOURCE_SPOTIFY:
         return spotify.playlist_tracks_from_id(playlist_id)
-    if source == SOURCE_DEEZER:
+    if source in {SOURCE_DEEZER, SOURCE_LISTENBRAINZ}:
         return fetch_playlist(source, playlist_id)[1]
     return providers.playlist_tracks_from_id(playlist_id)
 
@@ -406,6 +430,13 @@ def fetch_playlist_named(
     if source == SOURCE_DEEZER:
         name, tracks = fetch_playlist(source, playlist_id)
         return ('' if name == playlist_id else name), tracks
+    if source == SOURCE_LISTENBRAINZ:
+        # A "newest Weekly Exploration" watch has no name of its own (each
+        # week's playlist is dated), so it is never followed as a rename.
+        name, tracks, _id = listenbrainz_playlists.read_watch(
+            playlist_watch_key(source, playlist_id)
+        )
+        return name, tracks
     tracks = fetch_playlist_tracks(source, playlist_id)
     service = 'spotify' if source == SOURCE_SPOTIFY else 'youtube_music'
     return playlist_names.seen(service, playlist_id), tracks
@@ -413,6 +444,9 @@ def fetch_playlist_named(
 
 def fetch_playlist_cover_url(source: str, playlist_id: str) -> str:
     """Largest playlist cover art available on its service (blocking)."""
+    if source == SOURCE_LISTENBRAINZ:
+        # ListenBrainz playlists have no picture of their own.
+        return ''
     if source == SOURCE_YOUTUBE_MUSIC:
         return providers.playlist_cover_url_from_id(playlist_id)
     if source == SOURCE_DEEZER:
@@ -510,6 +544,9 @@ class PlaylistMonitorDB:
         self.download_policy = DownloadPolicy(self._connect)
         # What each watch added and failed to (provenance and statistics).
         self.history = WatchHistoryStore(self._connect)
+        # ListenBrainz discovery watches: songs that left the playlist
+        # and what happens to them (downtify/monitor/discovery_rotation.py).
+        self.discovery = DiscoveryRotation(self._connect)
 
     @contextlib.contextmanager
     def _connect(self) -> Iterator[Connection]:
@@ -1446,17 +1483,26 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         playlist.id,
         {str(t.get('song_id')) for t in tracks if t.get('song_id')},
     )
+    # A discovery watch (the newest Weekly Exploration...) holds this
+    # week's songs: last week's leave its playlist, and are noted for
+    # what its owner chose to happen to them.
+    rotated = 0
+    if is_discovery_watch(playlist):
+        rotated = await asyncio.to_thread(
+            _note_discovery, db, playlist, tracks
+        )
 
     if (
         downloaded > 0
         or linked_from_library > 0
         or cover_changed
         or renamed_from is not None
+        or rotated > 0
     ):
         known_tracks = await asyncio.to_thread(
             db.get_track_filenames, playlist.id
         )
-        if (downloaded > 0 or linked_from_library > 0) and (
+        if (downloaded > 0 or linked_from_library > 0 or rotated > 0) and (
             settings is None or settings.get('generate_m3u', True)
         ):
             await asyncio.to_thread(
@@ -1915,6 +1961,40 @@ def _failure_event(
         # The badge names the last source tried.
         event['provider'] = sources[-1]['provider']
     return event
+
+
+def is_discovery_watch(playlist: MonitoredPlaylist) -> bool:
+    """Whether *playlist* follows the newest Weekly Exploration (or
+    Weekly Jams, Daily Jams) ListenBrainz made for someone."""
+
+    if playlist.kind != KIND_PLAYLIST:
+        return False
+    if playlist.source != SOURCE_LISTENBRAINZ:
+        return False
+    kind, _user = listenbrainz_playlists.split_key(playlist.spotify_id)
+    return bool(kind)
+
+
+def _note_discovery(
+    db: PlaylistMonitorDB,
+    playlist: MonitoredPlaylist,
+    tracks: list[dict[str, Any]],
+) -> int:
+    """Note which songs left a discovery watch's playlist; how many
+    left it with this check."""
+
+    try:
+        known = db.get_track_filenames(playlist.id)
+        return db.discovery.note_check(
+            playlist.id,
+            {str(t.get('song_id')) for t in tracks if t.get('song_id')},
+            known,
+        )
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not note the songs that left watch "{}"', playlist.name
+        )
+        return 0
 
 
 def _forget_stale_failures(

@@ -1695,3 +1695,38 @@ def sync_playlist_to_navidrome(  # noqa: PLR0914
     return PlaylistSyncResult(
         playlist_id, playlist_name, matched, total, scanned, scan_complete
     )
+
+
+def listening_client(settings: dict[str, Any]) -> Optional[NavidromeClient]:
+    """A client signed in as the Navidrome account in Settings, or
+    ``None`` when Navidrome isn't set up."""
+
+    cfg = _effective_navidrome_settings(settings or {})
+    if not cfg.get('enabled'):
+        return None
+    client = NavidromeClient(cfg)
+    return client if client.configured() else None
+
+
+def song_listening(client: NavidromeClient, song_id: str) -> dict[str, Any]:
+    """``{plays, starred, rating}`` of one Navidrome song, for the
+    signed-in account (``getSong``: Subsonic only tells one's own).
+    Raises on any failure - the caller can't tell "never played" then."""
+
+    body = client._request('getSong', {'id': song_id})
+    song = body.get('song') if isinstance(body, dict) else None
+    if not isinstance(song, dict):
+        raise ValueError('Navidrome sent no song')
+    try:
+        plays = int(song.get('playCount') or 0)
+    except (TypeError, ValueError):
+        plays = 0
+    try:
+        rating = int(song.get('userRating') or 0)
+    except (TypeError, ValueError):
+        rating = 0
+    return {
+        'plays': max(0, plays),
+        'starred': bool(song.get('starred')),
+        'rating': max(0, rating),
+    }

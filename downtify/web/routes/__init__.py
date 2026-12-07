@@ -63,7 +63,11 @@ Endpoints served by the other routers of this package:
   token_hint, server, user_name, refused, sending, sent, last_sent,
   last_error, pending}``; PATCH ``{enabled, navidrome_sends}``) and
   ``PUT /api/me/listenbrainz/token`` (``{token, server}``, checked with
-  ListenBrainz first; ``''`` removes it) - see
+  ListenBrainz first; ``''`` removes it), ``GET
+  /api/me/listenbrainz/discovery`` (the weekly playlists ListenBrainz
+  makes for you and their watches) and ``PATCH
+  /api/me/listenbrainz/discovery/{watch_id}`` (``{mode, weeks}``: what
+  happens to songs that leave one) - see
   ``downtify/web/routes/listenbrainz.py``
 * ``/api/v1/...``: the apps' API, by track id - ``GET /api/v1/library``
   (``?since=`` change feed), ``GET /api/v1/tracks/{id}`` (and

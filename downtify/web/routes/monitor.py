@@ -337,8 +337,8 @@ async def _resolve_watch_target(url: str) -> tuple[str, str, str]:
     raise HTTPException(
         status_code=400,
         detail=(
-            'A Spotify, Deezer or YouTube Music playlist URL, or a Spotify, '
-            'YouTube Music or MusicBrainz artist URL, is required'
+            'A Spotify, Deezer, YouTube Music or ListenBrainz playlist URL, or a '
+            'Spotify, YouTube Music or MusicBrainz artist URL, is required'
         ),
     )
 

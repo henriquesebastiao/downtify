@@ -2928,6 +2928,51 @@ export default {
     serverBad: 'L’adresse du serveur doit commencer par http:// ou https://.',
     unreachable:
       'Impossible de joindre ListenBrainz pour vérifier le jeton. Réessayez plus tard.',
+    discovery: {
+      title: 'Playlists hebdomadaires',
+      hint: 'ListenBrainz crée des playlists pour vous à partir de ce que vous écoutez. Suivez-en une et Downtify télécharge ses titres, puis suit chaque nouvelle playlist à sa sortie.',
+      needToken:
+        "Enregistrez d'abord votre jeton utilisateur ListenBrainz ci-dessus : Downtify trouve vos playlists grâce à votre nom ListenBrainz.",
+      watch: 'Suivre',
+      open: 'Ouvrir le suivi',
+      oldSongs: 'Titres qui quittent la playlist',
+      weeks: 'Semaines avant le nettoyage',
+      counts:
+        'Sortis de la playlist : {out} en attente, {kept} gardés, {trashed} mis dans la corbeille musicale.',
+      kinds: {
+        weeklyExploration: 'Weekly Exploration',
+        weeklyJams: 'Weekly Jams',
+        dailyJams: 'Daily Jams',
+      },
+      kindHints: {
+        weeklyExploration:
+          "Des titres que vous n'avez pas encore écoutés, choisis selon vos goûts. Nouvelle chaque lundi.",
+        weeklyJams:
+          'Des titres que vous connaissez et aimez déjà. Nouvelle chaque lundi.',
+        dailyJams:
+          'Un mix quotidien de titres que vous connaissez. Nouveau chaque jour.',
+      },
+      modes: {
+        keep: 'Les garder',
+        unless_kept: "Nettoyer sauf si je l'ai gardé",
+        unless_played: "Nettoyer sauf si je l'ai écouté",
+      },
+      modeHints: {
+        keep: 'Chaque titre reste dans votre bibliothèque après avoir quitté la playlist. Rien n’est jamais supprimé.',
+        unless_kept:
+          "{weeks} semaines après qu'un titre a quitté la playlist, il va dans la corbeille musicale, sauf si vous l'avez aimé, mis en favori ou noté, écouté au moins {plays} fois, ou si une autre playlist, un autre suivi ou un autre compte l'a.",
+        unless_played:
+          "Pareil, mais une écoute suffit : {weeks} semaines après qu'un titre a quitté la playlist, il ne va dans la corbeille musicale que si vous ne l'avez jamais écouté, aimé, mis en favori ou noté et que rien d'autre ne l'a.",
+      },
+      notes: {
+        trashOff:
+          "La corbeille musicale n'est pas activée sur ce serveur, donc rien n'est supprimé. L'administrateur du serveur l'active (voir Corbeille musicale dans la documentation) ; les titres qui s'y trouvent peuvent être restaurés pendant 30 jours.",
+        notAdmin:
+          "Seuls les suivis d'un administrateur font le ménage, donc rien n'est supprimé de celui-ci.",
+        noNavidrome:
+          "Navidrome n'est pas configuré dans les Paramètres, donc seules les écoutes dans Downtify comptent. Si vous écoutez via Navidrome (par exemple dans Symfonium), configurez Paramètres → Navidrome avec ce même compte Navidrome pour que ces écoutes, favoris et notes comptent aussi.",
+      },
+    },
   },
   apps: {
     serverGroup: 'Ce serveur',

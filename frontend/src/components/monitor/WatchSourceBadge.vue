@@ -8,6 +8,9 @@
   <UiBadge v-else-if="source === 'musicbrainz'" tone="neutral"
     >MusicBrainz</UiBadge
   >
+  <UiBadge v-else-if="source === 'listenbrainz'" tone="neutral"
+    >ListenBrainz</UiBadge
+  >
   <span v-else class="inline-flex flex-wrap items-center gap-1.5">
     <UiBadge tone="spotify" icon="spotify">Spotify</UiBadge>
     <!-- A mix made for one listener: without the Spotify companion the
