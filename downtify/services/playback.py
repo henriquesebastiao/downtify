@@ -1,5 +1,6 @@
 """A user's own players, for "Continue here" (``GET
-/api/playback/sessions``).
+/api/playback/sessions``) and remote control (``POST
+/api/playback/command``).
 
 The web player reports library songs by ``file``, the apps by
 ``track_id``: each song of the sessions gets both when the library sync
@@ -50,3 +51,14 @@ def with_both_ids(
             if row.get('file'):
                 song['file'] = str(row['file'])
     return sessions
+
+
+def queue_with_both_ids(
+    queue: dict[str, Any], sync: Optional[Any] = None
+) -> dict[str, Any]:
+    """*queue* (``{items, index}``, as :func:`clean_queue` returns it)
+    with both ids on its songs, like :func:`with_both_ids`. Changes it
+    in place."""
+
+    with_both_ids([{'track': {}, 'queue': queue}], sync)
+    return queue

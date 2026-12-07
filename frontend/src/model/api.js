@@ -896,6 +896,19 @@ function transferPlayback(id) {
   return API.post('/api/playback/transfer', { id }, { quiet: true })
 }
 
+/**
+ * Drive the player `id` of this account: `action` is play, pause, next,
+ * previous, seek (`extra.position`) or load (`extra.queue`, optional
+ * `extra.position`).
+ */
+function playbackCommand(id, action, extra = {}) {
+  return API.post(
+    '/api/playback/command',
+    { id, action, ...extra },
+    { quiet: true }
+  )
+}
+
 function listDevices() {
   return API.get('/api/auth/devices')
 }
@@ -1688,6 +1701,7 @@ export default {
   reportPlayback,
   getPlaybackSessions,
   transferPlayback,
+  playbackCommand,
   listDevices,
   renameDevice,
   revokeDevice,

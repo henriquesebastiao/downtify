@@ -1163,6 +1163,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # Your own players, for "Continue here" (routes/accounts.py).
         (_READ, r'^/api/playback/sessions$', CLIENT),
         (_m('POST'), r'^/api/playback/transfer$', CLIENT),
+        (_m('POST'), r'^/api/playback/command$', CLIENT),
         (_READ, r'^/api/monitor/playlists$', CLIENT),
         (_READ, r'^/api/check_update$', CLIENT),
         # Aurral's Downtify plugin, with a key made under Settings >

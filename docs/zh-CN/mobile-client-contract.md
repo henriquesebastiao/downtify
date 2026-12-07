@@ -222,6 +222,8 @@ Authorization: Bearer <token>
 | `{ "type": "podcasts" }` / `{ "type": "podcast_progress", … }` | 播客剧集下载或进度更新。 |
 | `{ "type": "device_paired", … }` | 新设备已配对（此消息供网页使用；客户端可忽略）。 |
 | `{ "type": "playback_transferred", "id", "player", "to" }` | 同一账户的另一台设备接管了一首歌曲（[在此继续](#continue-on-another-device)）；如果 `player` 是本安装实例的播放器 ID，则暂停，并显示 `to`（设备名称）。 |
+| `{ "type": "playback_command", "id", "player", "action", "from", "position"?, "queue"? }` | 同一账户的另一台设备在控制某个播放器（[远程控制](#remote-control)）；如果 `player` 是本安装实例的播放器 ID，则执行该命令。 |
+| `{ "type": "playback_state", "session" }` / `{ "type": "playback_state", "id", "stopped": true }` | 账户的某个播放器上报了状态（或已停止）；据此更新设备列表（[远程控制](#remote-control)）。 |
 
 “服务器正在下载 N 首歌曲”：调用 `GET /api/queue`，统计 `status` 为 `queued` 或 `downloading` 的行数，并根据进度消息更新。等待中的行包含 `position`（队列中的 1 起始位置；完成后为 `null`）和 `user_ids`（所有等待该任务的账户；多个账户同时请求同一曲目时，共享一个任务行）。关闭代码 `4401` 表示已取消配对。
 
@@ -257,6 +259,18 @@ Web 播放器的 **在此继续** 会接续同一账户另一台设备正在播�
 4. **交接。** 当 `playback_transferred` 消息指明的 `player` 是本安装实例时，暂停播放并提示歌曲已转到 `to`。
 
 只会列出或触及账户自己的播放器。参见 [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) 和 [`POST /api/playback/transfer`](api-reference.md#post-apiplaybacktransfer)。
+
+### 远程控制
+
+同一账户的另一台设备（Web 播放器或应用）可以控制本安装实例的播放器，类似 Spotify Connect。它建立在上述上报和会话列表之上。
+
+1. **执行命令。** 当 `playback_command` 消息指明的 `player` 是本安装实例时，执行其 `action`：`play`、`pause`、`next`、`previous`、`seek`（跳转到 `position` 秒）或 `load`（用 `queue` 替换队列，从其 `index` 处按 `position` 开始播放）。忽略指向其他播放器的消息。`from` 是发送命令的设备名称。
+2. **随后立即上报。** 命令执行完毕后立刻发送 `POST /api/activity/playback`，让发送方看到新的状态。
+3. **暂停时继续上报。** 停止上报的播放器会在 90 秒后从列表中消失，消失的播放器无法被控制。暂停期间每 30 秒上报一次，暂停后最多持续 30 分钟。
+4. **跟踪其他播放器。** 账户的每次上报都会以 `playback_state` 消息推送给其 WebSocket：`session` 的形状与 [`GET /api/playback/sessions`](api-reference.md#get-apiplaybacksessions) 条目相同，但不含 `queue` 和 `current`；已停止的播放器发送 `{ "id", "stopped": true }`。据此更新设备列表，无需轮询。
+5. **控制其他播放器。** 以 `{ "id": <该会话的 id>, "action", "position"?, "queue"? }` 调用 `POST /api/playback/command`。
+
+只能控制账户自己的播放器。参见 [`POST /api/playback/command`](api-reference.md#post-apiplaybackcommand)。
 
 播客剧集使用 `PUT /api/podcasts/episodes/{id}/playback` 并发送 `{ "position_seconds", "played" }`（参见 API 参考），播放期间约每 10 秒发送一次，暂停时也发送。
 

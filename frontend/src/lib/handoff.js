@@ -75,17 +75,91 @@ export function resumePlan(session) {
 }
 
 /**
+ * Whether this device can pick up what `session` plays. A paused one on
+ * the song `playing` here is left out: it's the one this device just
+ * took over.
+ */
+export function canContinue(session, { playing = '' } = {}) {
+  return Boolean(
+    session &&
+    !session.current &&
+    !(playing && session.paused && session.track?.file === playing) &&
+    resumePlan(session)
+  )
+}
+
+/**
  * The account's other players that have something this one can load.
- * A paused one on the song `playing` here is left out: it's the one this
- * device just took over.
  */
 export function otherSessions(sessions, { playing = '' } = {}) {
-  return (sessions || []).filter(
-    (session) =>
-      !session.current &&
-      !(playing && session.paused && session.track?.file === playing) &&
-      resumePlan(session)
-  )
+  return (sessions || []).filter((session) => canContinue(session, { playing }))
+}
+
+/** Every player of the account but this one, loadable or not. */
+export function otherDevices(sessions) {
+  return (sessions || []).filter((session) => session && !session.current)
+}
+
+/**
+ * The device list after a `playback_state` frame: a player's new state
+ * replaces (or joins) its row, and `stopped` removes it. The frame has no
+ * queue, so the one already known is kept. `self` is this tab's player id.
+ */
+export function applyPlaybackState(sessions, frame, { self = '' } = {}) {
+  const list = sessions || []
+  if (!frame) return list
+  if (frame.stopped) {
+    return list.some((s) => s.id === frame.id)
+      ? list.filter((s) => s.id !== frame.id)
+      : list
+  }
+  const incoming = frame.session
+  if (!incoming?.id || incoming.current) return list
+  if (self && incoming.player === self) return list
+  const known = list.find((s) => s.id === incoming.id)
+  const merged = { ...known, ...incoming }
+  if (!incoming.queue && known?.queue) merged.queue = known.queue
+  return known
+    ? list.map((s) => (s.id === incoming.id ? merged : s))
+    : [...list, merged]
+}
+
+/**
+ * The `load` order that sends this tab's queue to another player: its
+ * library songs, which one plays and where. `null` when the playing song
+ * isn't a library song (nothing the other device could load).
+ */
+export function loadCommand(tracks, index, position = 0) {
+  const queue = queueReport(tracks, index)
+  if (!queue) return null
+  return { queue, position: Math.max(0, Number(position) || 0) }
+}
+
+/**
+ * What an incoming `load` order plays here: the queue and position it
+ * carries as a resume plan, or `null` when none of its songs is playable.
+ */
+export function loadPlan(order) {
+  const items = order?.queue?.items || []
+  return resumePlan({
+    queue: order?.queue,
+    track: items[order?.queue?.index] || null,
+    position: order?.position,
+  })
+}
+
+/** A paused player keeps answering "I'm here" for at most 30 minutes. */
+export const PAUSED_HEARTBEAT_MAX_MS = 30 * 60 * 1000
+
+/**
+ * Whether a paused tab should repeat its report now, so the server keeps
+ * it as a player that can be driven: every `every` ms, for at most 30
+ * minutes after the pause.
+ */
+export function pausedHeartbeatDue({ paused, pausedAt, lastSent, now, every }) {
+  if (!paused || !pausedAt) return false
+  if (now - pausedAt > PAUSED_HEARTBEAT_MAX_MS) return false
+  return now - lastSent >= every
 }
 
 /** A session's song as one line: `Title · Artist`. */

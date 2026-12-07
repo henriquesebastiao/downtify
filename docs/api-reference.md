@@ -4619,6 +4619,21 @@ Client. Body `{ "id": "<a session id>" }`: this device took over that player's s
 
 ---
 
+### `POST /api/playback/command`
+
+Client. Drives one of the user's own players from another device (remote control). Body `{ "id": "<a session id>", "action": "pause" }`, where `id` is an `id` of [`GET /api/playback/sessions`](#get-apiplaybacksessions) and `action` is one of:
+
+| `action` | Needs | Effect |
+|----------|-------|--------|
+| `play`, `pause` | | Resume or pause the song |
+| `next`, `previous` | | Skip within the player's queue |
+| `seek` | `position` (seconds, a number `>= 0`) | Jump to that position |
+| `load` | `queue` (`{ "items": [track, …], "index": 0 }`), optional `position` (seconds, default `0`) | Replace the player's queue and play the song at `index` from `position` |
+
+The queue is cleaned like the one in a playback report, and each song gets both `file` and `track_id` when the library knows them. The user's sockets get a [`playback_command`](#ws-apiws) frame; the player whose id it is carries it out. `400` for an unknown action, a `seek` without `position`, a negative or non-numeric `position`, or a `load` without a usable `queue`; `404` for an id that isn't one of the user's current players. **Response:** `{ "ok": true }`.
+
+---
+
 ## Music trash
 
 The [music trash](features/music-trash.md), when the server has it on (`DOWNTIFY_TRASH` or `DOWNTIFY_TRASH_CONFIG`): songs an admin removes are moved aside and kept for 30 days, restorable until then. The web app and the Android app use the same endpoints.
@@ -5227,6 +5242,45 @@ When one device takes over what another one of the same account plays ([`POST /a
   "player": "3f6c…",
   "to": "Web (Firefox on Linux)"
 }
+```
+
+When a device sends a [remote-control command](#post-apiplaybackcommand), that account's sockets get it; the player named by `player` carries it out (`from` is the device that sent it). `position` comes with `seek` and `load`, `queue` with `load`:
+
+```json
+{
+  "type": "playback_command",
+  "id": "8uz4d35zjpn2:3f6c…",
+  "player": "3f6c…",
+  "action": "load",
+  "from": "Web (Firefox on Linux)",
+  "position": 42.0,
+  "queue": {
+    "items": [{ "title": "Roads", "file": "…", "track_id": "…" }],
+    "index": 0
+  }
+}
+```
+
+Every accepted [playback report](#post-apiactivityplayback) is passed on to the same account's sockets, so a device can show what its other players do without polling. `session` has the shape of an item of [`GET /api/playback/sessions`](#get-apiplaybacksessions) without `queue` and `current`; a player that stopped sends `stopped` instead:
+
+```json
+{
+  "type": "playback_state",
+  "session": {
+    "id": "8uz4d35zjpn2:3f6c…",
+    "player": "3f6c…",
+    "client": "Pixel 8",
+    "track": { "title": "Roads", "file": "…" },
+    "paused": false,
+    "position": 54.2,
+    "started_at": "2026-09-27T19:10:03+00:00",
+    "seconds_ago": 0
+  }
+}
+```
+
+```json
+{ "type": "playback_state", "id": "8uz4d35zjpn2:3f6c…", "stopped": true }
 ```
 
 When an app is paired, the web page showing the code learns it at once:

@@ -222,6 +222,7 @@ def test_continue_on_another_device(client, sent):
     ).json()
     assert mine['current'] is True
 
+    sent.clear()  # the report's playback_state frame
     moved = browser.post('/api/playback/transfer', json={'id': session['id']})
     assert moved.status_code == 200
     [(user_id, message)] = sent
@@ -238,6 +239,7 @@ def test_other_accounts_players_stay_out_of_reach(client, sent):
         json={'player': 'app', 'state': 'playing', 'track': ROADS},
         headers=phone,
     )
+    sent.clear()  # the report's playback_state frame
     _sign_in(client)  # the admin: still not maria's players
     assert client.get('/api/playback/sessions').json() == []
     [session] = client.get('/api/playback/sessions', headers=phone).json()

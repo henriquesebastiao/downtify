@@ -363,6 +363,18 @@ class NowPlaying:
             found.sort(key=lambda item: item[1]['seen'], reverse=True)
             return [_session(key[1], entry, now) for key, entry in found]
 
+    def session(self, user_id: int, key: str) -> Optional[dict[str, Any]]:
+        """One of :meth:`sessions` (the player known as *key*), or
+        ``None`` when *user_id* has no such player (any more)."""
+
+        now = time.monotonic()
+        with self._lock:
+            self._drop_stale(now)
+            entry = self._players.get((int(user_id), key))
+            if entry is None:
+                return None
+            return _session(key, entry, now)
+
 
 def clean_track(value: Any) -> dict[str, Any]:
     """The track a player reports, reduced to what's shown."""

@@ -5,7 +5,8 @@
   see ``healthcheck.sh``; always ``200`` once the server can answer
   requests, regardless of downloader/monitor readiness)
 * ``WS   /api/ws`` (also ``library_changed``, ``playlists_changed``,
-  ``device_paired`` messages; a device token, session cookie or ``?ticket=`` is needed)
+  ``device_paired``, ``playback_transferred``, ``playback_command`` and
+  ``playback_state`` messages; a device token, session cookie or ``?ticket=`` is needed)
 * ``GET  /api/check_update``
 """
 

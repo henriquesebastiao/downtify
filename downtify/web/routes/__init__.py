@@ -34,7 +34,10 @@ Endpoints served by the other routers of this package:
   their queue), ``GET /api/playback/sessions`` (the signed-in user's own
   players, for "Continue here") and ``POST /api/playback/transfer``
   (``{id}``: tells that player, over the WebSocket, that another device
-  took over) - see ``downtify/web/routes/accounts.py``
+  took over) and ``POST /api/playback/command`` (``{id, action,
+  position?, queue?}``: drives one of the user's own players over the
+  WebSocket; every playback report reaches the user's sockets as a
+  ``playback_state`` frame) - see ``downtify/web/routes/accounts.py``
 * ``GET  /api/me/storage`` (your storage quota: ``{used, limit,
   remaining, unlimited, exceeded, source, own}``), ``GET
   /api/users/storage``, ``PUT /api/users/storage/default``, ``PUT
