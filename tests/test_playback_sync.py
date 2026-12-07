@@ -1432,22 +1432,26 @@ def test_a_web_player_names_itself_in_presence(client, monkeypatch):
     async def run():
         conns = app_state.state.connections
         await conns.connect('tab-w', FakeSocket(), '', 77, False, 'Chrome')
-        await playback_sync.handle_message(
-            'tab-w',
-            77,
-            json.dumps({'type': 'presence', 'name': ' Salon  PC '}),
-        )
-        named = [
-            d['label']
-            for d in app_state.state.sync_groups.presence.devices(77)
-        ]
-        await playback_sync.handle_message(
-            'tab-w', 77, json.dumps({'type': 'presence', 'name': ''})
-        )
-        back = [
-            d['label']
-            for d in app_state.state.sync_groups.presence.devices(77)
-        ]
+        try:
+            await playback_sync.handle_message(
+                'tab-w',
+                77,
+                json.dumps({'type': 'presence', 'name': ' Salon  PC '}),
+            )
+            named = [
+                d['label']
+                for d in app_state.state.sync_groups.presence.devices(77)
+            ]
+            await playback_sync.handle_message(
+                'tab-w', 77, json.dumps({'type': 'presence', 'name': ''})
+            )
+            back = [
+                d['label']
+                for d in app_state.state.sync_groups.presence.devices(77)
+            ]
+        finally:
+            # The connection manager is shared: leave no socket behind.
+            conns.disconnect('tab-w')
         return named, back
 
     named, back = asyncio.run(run())
