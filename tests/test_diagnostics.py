@@ -357,3 +357,58 @@ def test_filename() -> None:
         diagnostics.filename(datetime(2026, 12, 7, 9, 5, 3))
         == 'downtify-diagnostics-20261207-090503.txt'
     )
+
+
+# ── The route ───────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient  # noqa: PLC0415
+
+    from downtify.core import paths as core_paths  # noqa: PLC0415
+    from downtify.services import state as app_state  # noqa: PLC0415
+    from downtify.web import app as web_app  # noqa: PLC0415
+
+    web = tmp_path / 'web'
+    web.mkdir()
+    (web / 'index.html').write_text('<html>Downtify</html>')
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', tmp_path / 'downloads')
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
+    for name in ('auth', 'activity', 'identity', 'downloader', 'settings'):
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    client = TestClient(web_app.build_app(), base_url='http://testserver')
+    response = client.post(
+        '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
+    )
+    assert response.status_code == 200, response.text
+    return client
+
+
+def test_export_route_returns_attachment(client, monkeypatch) -> None:
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    app_state.state.settings['slskd']['api_key'] = 'SLSKDKEY123'
+    monkeypatch.setenv('POSTGRES_PASSWORD', 'PGPASS1234')
+
+    response = client.get('/api/diagnostics/export')
+
+    assert response.status_code == 200, response.text
+    assert response.headers['content-type'].startswith('text/plain')
+    disposition = response.headers['content-disposition']
+    assert disposition.startswith(
+        'attachment; filename="downtify-diagnostics-'
+    )
+    assert disposition.endswith('.txt"')
+    assert '## System' in response.text
+    assert 'SLSKDKEY123' not in response.text
+    assert 'PGPASS1234' not in response.text
+
+
+def test_export_route_is_admin_only() -> None:
+    from downtify.auth.core import ADMIN, rule_for  # noqa: PLC0415
+
+    assert rule_for('GET', '/api/diagnostics/export') == ADMIN

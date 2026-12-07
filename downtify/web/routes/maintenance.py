@@ -134,6 +134,12 @@ def _songs() -> int:
     return _songs_count
 
 
+def song_count() -> Optional[int]:
+    """Songs in the library at the last count; None before the first."""
+
+    return None if _songs_at is None else _songs_count
+
+
 def _view(coord: Coordinator) -> dict[str, Any]:
     raw = coord.view()
     reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
