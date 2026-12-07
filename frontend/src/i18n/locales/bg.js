@@ -2639,6 +2639,19 @@ export default {
     ytdlpFailing:
       'Изтеглянията от YouTube продължават да се провалят ({count} подред). Последна грешка: {error}',
     ytdlpBootError: 'Обновеният yt-dlp не се зареди: {error}',
+    ytdlpNightly: 'нощна версия',
+    ytdlpRepair: 'Поправи сега',
+    ytdlpRepairing: 'Поправяне…',
+    ytdlpInstallingDeno: 'Инсталиране на Deno…',
+    ytdlpRepairHint:
+      'Когато изтеглянията от YouTube продължават да се провалят, Downtify ги поправя сам: изчиства кеша на yt-dlp и пробва собствените клиенти на yt-dlp; при включено обновяване — и най-новото издание на yt-dlp, после нощната му версия и по-нов Deno. „Поправи сега“ прави същото веднага.',
+    ytdlpRepaired: 'Последна поправка {when}: {text}',
+    ytdlpNotRepaired: 'Последната поправка {when} не помогна: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno не е намерен',
+    ytdlpClientsYtdlp:
+      'Изтеглянията използват собствените клиенти на yt-dlp, защото списъкът на Downtify спря да работи.',
+    ytdlpUseOwnClients: 'Използвай клиентите на Downtify',
     ytdlpNotify:
       'Настройки > Известия може да ти каже, когато изтеглянията от YouTube продължават да се провалят, когато yt-dlp се обнови и когато бисквитките излязат от профила.',
     diskSpaceGroup: 'Дисково пространство',

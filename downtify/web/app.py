@@ -131,12 +131,16 @@ from downtify.services import usage as usage_service
 from downtify.sources import providers
 from downtify.sources.slskd_misses import SlskdMisses
 from downtify.sources.ytdlp import health as ytdlp_health
+from downtify.sources.ytdlp import runtime as ytdlp_runtime
 from downtify.sources.ytdlp.cookie_refresh import (
     bind_store as bind_cookie_store,
 )
 from downtify.sources.ytdlp.cookie_refresh import cookie_refresh_loop
 from downtify.sources.ytdlp.cookies import CookiesStore
 from downtify.sources.ytdlp.folder import YtdlpFolder
+from downtify.sources.ytdlp.update import (
+    DRAIN_SECONDS as YTDLP_DRAIN_SECONDS,
+)
 from downtify.sources.ytdlp.update import (
     YtdlpUpdater,
     version_key,
@@ -195,15 +199,16 @@ def _use_ytdlp_folder(downloader: Downloader) -> None:
     downloader.ytdlp_folder = folder
 
 
-def _downtify_quiet() -> bool:
-    """Nothing is downloading and no long job runs: a restart (for a new
-    yt-dlp) interrupts nothing."""
-
-    if any(
-        job.get('status') in {'queued', 'downloading'}
+def _downloading() -> bool:
+    return any(
+        job.get('status') == 'downloading'
         for job in app_state.state.download_jobs.values()
-    ):
-        return False
+    )
+
+
+def _long_jobs_quiet() -> bool:
+    """No long job (library upgrade, Doctor, ratings, backup...) runs."""
+
     runner = app_state.state.upgrade_runner
     if runner is not None and runner.busy():
         return False
@@ -213,16 +218,45 @@ def _downtify_quiet() -> bool:
     )
 
 
+def _downtify_quiet() -> bool:
+    """Nothing is downloading and no long job runs: a restart (for a new
+    yt-dlp) interrupts nothing."""
+
+    if any(
+        job.get('status') in {'queued', 'downloading'}
+        for job in app_state.state.download_jobs.values()
+    ):
+        return False
+    return _long_jobs_quiet()
+
+
 def _ytdlp_updater() -> YtdlpUpdater:
     def cookies_file() -> Optional[str]:
         store = app_state.state.cookies_store
         path = store.active_path() if store is not None else None
         return str(path) if path else None
 
+    def restart_while_failing(waited: float) -> bool:
+        """YouTube downloads keep failing and a tested fix is ready: the
+        queue is saved and carries on after a restart, so only long jobs
+        hold it - and downloads still running get a few minutes."""
+
+        if not _long_jobs_quiet():
+            return False
+        return not _downloading() or waited >= YTDLP_DRAIN_SECONDS
+
+    def on_repaired() -> None:
+        # Watch songs that failed meanwhile are tried at the next check.
+        download_service.start_retry_waits_over('YouTube downloads repaired')
+
+    ytdlp_runtime.configure(paths.DATABASE_DIR)
     updater = YtdlpUpdater(
         paths.DATABASE_DIR,
         cookies_file=cookies_file,
         is_idle=_downtify_quiet,
+        is_failing=lambda: ytdlp_health.monitor.broken,
+        restart_while_failing=restart_while_failing,
+        on_repaired=on_repaired,
         restart=request_restart,
     )
 
@@ -233,15 +267,17 @@ def _ytdlp_updater() -> YtdlpUpdater:
             running_ytdlp_version()
         )
         if state['enabled']:
-            return 'Checking for a newer yt-dlp now. '
+            return 'Downtify is trying to repair it now. '
         if newer:
             return (
-                f'yt-dlp {latest} is out: turn on "Update yt-dlp by '
-                'itself" in Settings > Sources. '
+                f'Downtify is trying to repair it now. yt-dlp {latest} is '
+                'out: turn on "Update yt-dlp by itself" in Settings > '
+                'Sources so the repair can use it. '
             )
         return (
-            'Turn on "Update yt-dlp by itself" in Settings > Sources to '
-            'get fixes without waiting for a Downtify release. '
+            'Downtify is trying to repair it now. Turn on "Update yt-dlp '
+            'by itself" in Settings > Sources so the repair can also try '
+            'newer yt-dlp builds. '
         )
 
     ytdlp_health.monitor.version = running_ytdlp_version

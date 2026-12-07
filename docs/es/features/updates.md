@@ -39,7 +39,7 @@ docker compose up -d
 
 ## Actualizaciones de yt-dlp
 
-YouTube cambia sus páginas cada pocas semanas, y entonces un [yt-dlp](https://github.com/yt-dlp/yt-dlp) antiguo falla en todas las descargas de YouTube hasta que se actualiza. Cada versión de Downtify trae el yt-dlp de su momento, así que un arreglo normalmente espera a la siguiente versión. **Ajustes → Fuentes de audio → YouTube → yt-dlp** puede actualizarlo entre medias. Viene desactivado.
+YouTube cambia sus páginas cada pocas semanas, y entonces un [yt-dlp](https://github.com/yt-dlp/yt-dlp) antiguo falla en todas las descargas de YouTube hasta que se actualiza. Cada versión de Downtify trae el yt-dlp de su momento, así que un arreglo normalmente espera a la siguiente versión. **Ajustes → Fuentes de audio → YouTube → yt-dlp** puede actualizarlo entre medias. Viene activado; si lo desactivas, se recuerda.
 
 Con **Actualizar yt-dlp automáticamente** activado, una vez al día (y en menos de dos horas cuando las descargas de YouTube siguen fallando) Downtify:
 
@@ -65,3 +65,19 @@ Solo se guardan en disco la versión actual y la anterior. Una actualización de
 Esté la actualización activada o no, Downtify vigila las descargas de YouTube. Cuando fallan diez seguidas, en al menos tres canciones distintas, por motivos que no tienen que ver con una sola canción (eliminada, privada, bloqueada por región, con restricción de edad) ni con la red, la tarjeta **yt-dlp** lo muestra y la [notificación](notifications.md) **yt-dlp** lo avisa, con el yt-dlp en uso y el último error. Con la actualización desactivada, también avisa cuando sale un yt-dlp más nuevo. La primera descarga de YouTube que vuelve a funcionar envía «funciona de nuevo».
 
 Cuando la mayoría de esos fallos son la comprobación de bots de YouTube («Sign in to confirm you're not a bot»), el mensaje llega en su lugar como la notificación **Cookies de YouTube** y pide [cookies](youtube-cookies.md) nuevas.
+
+### Reparación automática
+
+Cuando las descargas de YouTube siguen fallando, Downtify no solo te avisa. En pocos minutos prueba un arreglo tras otro y se detiene en el primero que pasa la prueba:
+
+1. vaciar la caché de yt-dlp (datos viejos del reproductor o del solucionador);
+2. usar los clientes de reproductor propios de yt-dlp en lugar de la lista de Downtify, o al revés. No hace falta reiniciar, y **Usar los clientes de Downtify** lo deshace;
+3. la versión más reciente de yt-dlp, si es más nueva que la que se usa;
+4. la **versión nightly** más reciente: yt-dlp publica ahí los arreglos para YouTube días antes de una versión estable. Cuando una versión estable más nueva pasa la prueba, la comprobación diaria vuelve a ella;
+5. un **Deno** más nuevo, el programa con el que yt-dlp resuelve las comprobaciones JavaScript de YouTube, cuando yt-dlp lo pide o su prueba muestra que no se pueden resolver. Viene del paquete `deno` de PyPI, se verifica con su suma de comprobación y se guarda en `<data>/deno/`.
+
+Los pasos 1 y 2 se ejecutan también con la actualización desactivada; los pasos 3 a 5 necesitan **Actualizar yt-dlp solo**. **Reparar ahora** en la tarjeta de yt-dlp ejecuta los mismos pasos al instante, y la tarjeta muestra la última reparación. La notificación **yt-dlp** dice qué lo arregló o qué se probó.
+
+Cada yt-dlp nuevo trae además el solucionador exacto (`yt-dlp-ejs`) que pide, y cada prueba usa los ajustes de las descargas reales (clientes de reproductor, cookies, Deno), así que una versión que pasa la prueba también descarga.
+
+Cuando el arreglo es un yt-dlp nuevo mientras YouTube falla, Downtify no espera a que se vacíe la cola: las descargas en curso tienen cinco minutos, luego se reinicia y la cola sigue donde se detuvo. Las tareas largas (Doctor, mejora de la biblioteca, copia de seguridad…) siguen retrasando el reinicio.

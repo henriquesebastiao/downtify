@@ -6,8 +6,13 @@
 * ``PUT /api/ytdlp`` ``{enabled?, auto_restart?}`` - the two switches.
 * ``POST /api/ytdlp/check`` - ask PyPI now (and install and test a newer
   version when switched on); answers once that is done.
-* ``POST /api/ytdlp/use`` ``{version: 'previous' | 'image'}`` - go back;
-  it applies at the next restart.
+* ``POST /api/ytdlp/repair`` - run the repairs now, as when YouTube
+  downloads keep failing (clear yt-dlp's cache, the other player
+  clients, newer yt-dlp builds, a newer Deno). Answers at once; the work
+  shows in ``busy`` / ``phase`` and ends in ``repair``.
+* ``POST /api/ytdlp/use`` ``{version: 'previous' | 'image' | 'clients'}``
+  - go back (a version applies at the next restart; ``clients`` - back
+  to Downtify's own player clients - at once).
 * ``POST /api/ytdlp/restart`` - restart Downtify now to load the chosen
   yt-dlp.
 """
@@ -28,6 +33,9 @@ from downtify.web.admin_access import admin_user
 
 router = APIRouter(prefix='/api/ytdlp', dependencies=[Depends(admin_user)])
 
+#: Repairs started from Settings (kept so they aren't garbage collected).
+_running: set[asyncio.Task[Any]] = set()
+
 
 class Switches(BaseModel):
     enabled: Optional[bool] = None
@@ -35,7 +43,7 @@ class Switches(BaseModel):
 
 
 class UseRequest(BaseModel):
-    version: Literal['previous', 'image']
+    version: Literal['previous', 'image', 'clients']
 
 
 def _updater() -> YtdlpUpdater:
@@ -74,6 +82,16 @@ async def ytdlp_check() -> dict[str, Any]:
     updater = _updater()
     await asyncio.to_thread(updater.check_now)
     return await asyncio.to_thread(_status, updater)
+
+
+@router.post('/repair')
+async def ytdlp_repair() -> dict[str, Any]:
+    updater = _updater()
+    if not updater.status()['busy']:
+        task = asyncio.create_task(asyncio.to_thread(updater.repair_now))
+        _running.add(task)
+        task.add_done_callback(_running.discard)
+    return {**(await asyncio.to_thread(_status, updater)), 'busy': True}
 
 
 @router.post('/use')

@@ -2640,6 +2640,19 @@ export default {
     ytdlpFailing:
       'YouTube indirmeleri sürekli başarısız oluyor (art arda {count}). Son hata: {error}',
     ytdlpBootError: 'Güncellenen yt-dlp yüklenemedi: {error}',
+    ytdlpNightly: 'gecelik sürüm',
+    ytdlpRepair: 'Şimdi onar',
+    ytdlpRepairing: 'Onarılıyor…',
+    ytdlpInstallingDeno: 'Deno kuruluyor…',
+    ytdlpRepairHint:
+      'YouTube indirmeleri sürekli başarısız olduğunda Downtify bunları kendisi onarır: yt-dlp önbelleğini temizler ve yt-dlp\'nin kendi oynatıcı istemcilerini dener; güncelleme açıksa en yeni yt-dlp sürümünü, ardından gecelik sürümünü ve daha yeni bir Deno\'yu da dener. "Şimdi onar" aynısını hemen yapar.',
+    ytdlpRepaired: 'Son onarım {when}: {text}',
+    ytdlpNotRepaired: '{when} yapılan son onarım işe yaramadı: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno bulunamadı',
+    ytdlpClientsYtdlp:
+      "Downtify'ın listesi çalışmayı bıraktığı için indirmeler yt-dlp'nin kendi oynatıcı istemcilerini kullanıyor.",
+    ytdlpUseOwnClients: "Downtify'ın istemcilerini kullan",
     ytdlpNotify:
       'Ayarlar > Bildirimler, YouTube indirmeleri sürekli başarısız olduğunda, yt-dlp güncellendiğinde ve çerezlerin oturumu kapandığında sana haber verebilir.',
     diskSpaceGroup: 'Disk alanı',

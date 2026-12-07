@@ -39,7 +39,7 @@ docker compose up -d
 
 ## Mises à jour de yt-dlp
 
-YouTube modifie ses pages toutes les quelques semaines, et un [yt-dlp](https://github.com/yt-dlp/yt-dlp) trop ancien fait alors échouer tous les téléchargements YouTube jusqu’à sa mise à jour. Chaque version de Downtify embarque le yt-dlp de son époque, donc un correctif attend en général la version suivante. **Paramètres → Sources audio → YouTube → yt-dlp** peut le mettre à jour entre-temps. C’est désactivé par défaut.
+YouTube modifie ses pages toutes les quelques semaines, et un [yt-dlp](https://github.com/yt-dlp/yt-dlp) trop ancien fait alors échouer tous les téléchargements YouTube jusqu’à sa mise à jour. Chaque version de Downtify embarque le yt-dlp de son époque, donc un correctif attend en général la version suivante. **Paramètres → Sources audio → YouTube → yt-dlp** peut le mettre à jour entre-temps. C’est activé par défaut ; si vous le désactivez, c’est retenu.
 
 Avec **Mettre à jour yt-dlp tout seul** activé, une fois par jour (et dans les deux heures quand les téléchargements YouTube échouent sans cesse), Downtify :
 
@@ -65,3 +65,19 @@ Seules la version actuelle et la précédente sont gardées sur le disque. Une m
 Que la mise à jour soit activée ou non, Downtify surveille les téléchargements YouTube. Quand dix échouent d’affilée, sur au moins trois morceaux différents, pour des raisons qui ne tiennent pas à un seul morceau (supprimé, privé, bloqué dans la région, soumis à une limite d’âge) ni au réseau, la carte **yt-dlp** l’affiche et la [notification](notifications.md) **yt-dlp** le signale, avec le yt-dlp utilisé et la dernière erreur. Quand la mise à jour est désactivée, elle indique aussi qu’un yt-dlp plus récent est sorti. Le premier téléchargement YouTube qui fonctionne de nouveau envoie « fonctionne de nouveau ».
 
 Quand la plupart de ces échecs viennent de la vérification anti-robot de YouTube (« Sign in to confirm you're not a bot »), le message arrive plutôt sous la forme de la notification **Cookies YouTube** et demande de nouveaux [cookies](youtube-cookies.md).
+
+### Réparation automatique
+
+Quand les téléchargements YouTube échouent sans arrêt, Downtify ne se contente pas de le dire. En quelques minutes, il essaie une solution après l’autre et s’arrête à la première qui passe le test :
+
+1. vider le cache de yt-dlp (anciennes données du lecteur ou du solveur) ;
+2. utiliser les clients de lecture propres à yt-dlp au lieu de la liste de Downtify, ou l’inverse. Aucun redémarrage n’est nécessaire, et **Utiliser les clients de Downtify** revient en arrière ;
+3. la dernière version de yt-dlp, si elle est plus récente que celle utilisée ;
+4. la dernière **version nightly** : yt-dlp y publie les correctifs YouTube des jours avant une version stable. Dès qu’une version stable plus récente passe le test, la vérification quotidienne y revient ;
+5. un **Deno** plus récent, le programme avec lequel yt-dlp résout les vérifications JavaScript de YouTube, quand yt-dlp en demande un ou que son test montre qu’elles ne peuvent pas être résolues. Il vient du paquet `deno` de PyPI, est vérifié avec sa somme de contrôle et rangé dans `<data>/deno/`.
+
+Les étapes 1 et 2 s’exécutent aussi quand la mise à jour est désactivée ; les étapes 3 à 5 demandent **Mettre à jour yt-dlp tout seul**. **Réparer maintenant** sur la carte yt-dlp lance les mêmes étapes tout de suite, et la carte affiche la dernière réparation. La notification **yt-dlp** dit ce qui a réglé le problème, ou ce qui a été essayé.
+
+Chaque nouveau yt-dlp apporte aussi le solveur exact (`yt-dlp-ejs`) qu’il demande, et chaque test utilise les réglages des vrais téléchargements (clients de lecture, cookies, Deno) : une version qui passe le test télécharge donc aussi.
+
+Quand la solution est un nouveau yt-dlp alors que YouTube échoue, Downtify n’attend pas que la file se vide : les téléchargements en cours ont cinq minutes, puis il redémarre et la file reprend là où elle s’était arrêtée. Les longues tâches (Doctor, mise à niveau de la bibliothèque, sauvegarde…) retardent toujours le redémarrage.

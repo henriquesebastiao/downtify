@@ -38,11 +38,11 @@ from mutagen import File as _mutagen_file
 from downtify.downloads.downloader import (
     MAX_TRACK_DURATION_SECONDS,
     TrackTooLongError,
-    _yt_player_clients,
     _YtdlpLogger,
     describe_duration,
     is_age_restricted_error,
 )
+from downtify.sources.ytdlp import runtime as ytdlp_runtime
 from downtify.sources.ytdlp.cookies import private_cookiefile
 
 #: What a YouTube video id looks like — anything else is rejected
@@ -78,8 +78,7 @@ def _ydl_options() -> dict[str, Any]:
         'noplaylist': True,
         'nocheckcertificate': True,
         'socket_timeout': _TIMEOUT,
-        'extractor_args': {'youtube': {'player_client': _yt_player_clients()}},
-        'remote_components': ['ejs:github'],
+        **ytdlp_runtime.youtube_options(),
     }
     if os.getenv('DOWNTIFY_FORCE_IPV4', '').strip() in {'1', 'true', 'yes'}:
         opts['source_address'] = '0.0.0.0'
@@ -404,10 +403,7 @@ class StreamCache:
             'socket_timeout': _TIMEOUT,
             'retries': 10,
             'extractor_retries': 3,
-            'extractor_args': {
-                'youtube': {'player_client': _yt_player_clients()}
-            },
-            'remote_components': ['ejs:github'],
+            **ytdlp_runtime.youtube_options(),
         }
         if os.getenv('DOWNTIFY_FORCE_IPV4', '').strip() in {
             '1',

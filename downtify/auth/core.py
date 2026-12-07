@@ -1089,7 +1089,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # AcoustID: the key and its test (downtify/web/routes/acoustid.py).
         (_ALL, r'^/api/acoustid(/key|/test)?$', ADMIN),
         # yt-dlp updates (downtify/web/routes/ytdlp.py).
-        (_ALL, r'^/api/ytdlp(/check|/use|/restart)?$', ADMIN),
+        (_ALL, r'^/api/ytdlp(/check|/repair|/use|/restart)?$', ADMIN),
         # Why downloads didn't come from slskd (downtify/sources/slskd_misses.py).
         (_ALL, r'^/api/slskd/misses$', ADMIN),
         (_ALL, r'^/api/proxy/test$', ADMIN),

@@ -2997,6 +2997,19 @@ export default {
     ytdlpFailing:
       'Загрузки с YouTube продолжают проваливаться ({count} подряд). Последняя ошибка: {error}',
     ytdlpBootError: 'Обновлённый yt-dlp не загрузился: {error}',
+    ytdlpNightly: 'ночная сборка',
+    ytdlpRepair: 'Починить сейчас',
+    ytdlpRepairing: 'Починка…',
+    ytdlpInstallingDeno: 'Установка Deno…',
+    ytdlpRepairHint:
+      'Когда загрузки с YouTube раз за разом не удаются, Downtify чинит их сам: очищает кэш yt-dlp и пробует собственные клиенты плеера yt-dlp; при включённом обновлении — ещё и новейший выпуск yt-dlp, затем его ночную сборку и более новый Deno. «Починить сейчас» делает то же самое сразу.',
+    ytdlpRepaired: 'Последняя починка {when}: {text}',
+    ytdlpNotRepaired: 'Последняя починка {when} не помогла: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno не найден',
+    ytdlpClientsYtdlp:
+      'Загрузки используют собственные клиенты плеера yt-dlp, потому что список Downtify перестал работать.',
+    ytdlpUseOwnClients: 'Вернуть клиенты Downtify',
     ytdlpNotify:
       'Настройки > Уведомления могут сообщать, когда загрузки с YouTube продолжают проваливаться, когда yt-dlp обновлён и когда куки вышли из аккаунта.',
     diskSpaceGroup: 'Место на диске',

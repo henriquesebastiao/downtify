@@ -2663,6 +2663,19 @@ export default {
     ytdlpFailing:
       'A YouTube-letöltések folyamatosan hibáznak ({count} egymás után). Utolsó hiba: {error}',
     ytdlpBootError: 'A frissített yt-dlp nem töltődött be: {error}',
+    ytdlpNightly: 'éjszakai kiadás',
+    ytdlpRepair: 'Javítás most',
+    ytdlpRepairing: 'Javítás…',
+    ytdlpInstallingDeno: 'Deno telepítése…',
+    ytdlpRepairHint:
+      'Ha a YouTube-letöltések folyamatosan hibára futnak, a Downtify magától javítja őket: üríti a yt-dlp gyorsítótárát, és kipróbálja a yt-dlp saját lejátszókliensait; bekapcsolt frissítésnél a legújabb yt-dlp kiadást, majd az éjszakai kiadását és egy újabb Denót is. A „Javítás most” ugyanezt azonnal elvégzi.',
+    ytdlpRepaired: 'Utolsó javítás {when}: {text}',
+    ytdlpNotRepaired: 'Az utolsó javítás ({when}) nem segített: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno nem található',
+    ytdlpClientsYtdlp:
+      'A letöltések a yt-dlp saját lejátszókliensait használják, mert a Downtify listája nem működött tovább.',
+    ytdlpUseOwnClients: 'A Downtify klienseinek használata',
     ytdlpNotify:
       'A Beállítások > Értesítések szólhat, ha a YouTube-letöltések folyamatosan hibáznak, ha a yt-dlp frissül, és ha a sütik kijelentkeztek.',
     diskSpaceGroup: 'Lemezterület',

@@ -274,6 +274,7 @@ def test_both_failing_changes_nothing_and_tries_again(tmp_path, running):
 def test_switched_off_it_only_says_an_update_is_out_once(tmp_path, running):
     fake = _Fake()
     up = _updater(tmp_path, fake)
+    up.configure(enabled=False)
 
     up.check_now()
     up.check_now()
@@ -287,6 +288,7 @@ def test_switched_off_it_only_says_an_update_is_out_once(tmp_path, running):
 
 def test_switched_off_pypi_is_only_asked_when_downloads_fail(tmp_path):
     up = _updater(tmp_path, _Fake())
+    up.configure(enabled=False)
 
     assert up.check_due(now=10**6) is False
     up.ask_soon()
@@ -468,7 +470,7 @@ def test_boot_loads_the_saved_copy_when_switched_on(tmp_path):
 def test_boot_ignores_the_saved_copy_when_switched_off(tmp_path):
     _saved_copy(tmp_path, NEW)
     (tmp_path / 'ytdlp.json').write_text(
-        json.dumps({'enabled': False, 'active': NEW})
+        json.dumps({'enabled': False, 'enabled_set': True, 'active': NEW})
     )
 
     boot = _boot(tmp_path)
@@ -605,3 +607,35 @@ def test_old_versions_are_pruned_but_not_the_padded_running_one(
         OLD,
         NEW,
     ]
+
+
+# -- on by default ---------------------------------------------------------
+
+
+def test_updating_is_on_by_default(tmp_path):
+    up = _updater(tmp_path, _Fake())
+
+    assert up.status()['enabled'] is True
+    assert up.check_due(now=10**6) is True
+
+
+def test_an_old_saved_off_nobody_chose_counts_as_on(tmp_path):
+    """Files saved while it was off by default say ``enabled: false``
+    without anyone having switched it off."""
+
+    (tmp_path / 'ytdlp.json').write_text(
+        json.dumps({'enabled': False, 'latest': NEW})
+    )
+    up = _updater(tmp_path, _Fake())
+
+    assert up.status()['enabled'] is True
+
+
+def test_switching_it_off_is_remembered(tmp_path):
+    up = _updater(tmp_path, _Fake())
+    up.configure(enabled=False)
+
+    again = _updater(tmp_path, _Fake())
+
+    assert again.status()['enabled'] is False
+    assert again.check_due(now=10**6) is False

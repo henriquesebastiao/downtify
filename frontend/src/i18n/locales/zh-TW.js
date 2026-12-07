@@ -2512,6 +2512,19 @@ export default {
     ytdlpFailing:
       'YouTube 下載持續失敗（連續 {count} 次）。最近的錯誤：{error}',
     ytdlpBootError: '更新後的 yt-dlp 無法載入：{error}',
+    ytdlpNightly: '每夜版',
+    ytdlpRepair: '立即修復',
+    ytdlpRepairing: '正在修復…',
+    ytdlpInstallingDeno: '正在安裝 Deno…',
+    ytdlpRepairHint:
+      '當 YouTube 下載接連失敗時，Downtify 會自行修復：清除 yt-dlp 的快取並嘗試 yt-dlp 內建的播放器用戶端；開啟自動更新時，還會依序嘗試最新的 yt-dlp 正式版、它的每夜版以及更新的 Deno。「立即修復」會馬上執行同樣的步驟。',
+    ytdlpRepaired: '上次修復 {when}：{text}',
+    ytdlpNotRepaired: '{when} 的上次修復沒有解決問題：{text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: '找不到 Deno',
+    ytdlpClientsYtdlp:
+      '由於 Downtify 的清單已失效，下載正在使用 yt-dlp 內建的播放器用戶端。',
+    ytdlpUseOwnClients: '使用 Downtify 的用戶端',
     ytdlpNotify:
       '設定 > 通知可以在 YouTube 下載持續失敗、yt-dlp 更新以及 Cookie 登入失效時通知你。',
     diskSpaceGroup: '磁碟空間',

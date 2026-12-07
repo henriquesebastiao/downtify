@@ -2275,6 +2275,19 @@ export default {
     ytdlpFailing:
       'YouTube downloads keep failing ({count} in a row). Last error: {error}',
     ytdlpBootError: 'The updated yt-dlp would not load: {error}',
+    ytdlpNightly: 'nightly build',
+    ytdlpRepair: 'Repair now',
+    ytdlpRepairing: 'Repairing…',
+    ytdlpInstallingDeno: 'Installing Deno…',
+    ytdlpRepairHint:
+      "When YouTube downloads keep failing, Downtify repairs them by itself: it clears yt-dlp's cache and tries yt-dlp's own player clients; with updating on, also the newest yt-dlp release, then its nightly build, and a newer Deno. Repair now does the same straight away.",
+    ytdlpRepaired: 'Last repair {when}: {text}',
+    ytdlpNotRepaired: 'Last repair {when} did not help: {text}',
+    ytdlpDeno: 'Deno {version}',
+    ytdlpDenoMissing: 'Deno not found',
+    ytdlpClientsYtdlp:
+      "Downloads use yt-dlp's own player clients, because Downtify's list stopped working.",
+    ytdlpUseOwnClients: "Use Downtify's player clients",
     ytdlpNotify:
       'Settings > Notifications can tell you when YouTube downloads keep failing, when yt-dlp is updated and when the cookies are signed out.',
     diskSpaceGroup: 'Disk space',
