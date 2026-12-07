@@ -214,25 +214,21 @@
               @click="toggleMute"
             >
               <AppIcon
-                :name="
-                  sound.muted || sound.volume === 0
-                    ? 'volume-mute'
-                    : sound.volume < 0.5
-                      ? 'volume-low'
-                      : 'volume'
-                "
+                :name="volumeIcon(sound.volume, sound.muted)"
                 :size="20"
               />
             </button>
             <SliderBar
-              :model-value="sound.muted ? 0 : sound.volume * 100"
+              :model-value="
+                sound.muted ? 0 : (sliderFromGain(sound.volume) ?? 0) * 100
+              "
               :max="100"
               :label="t('player.volume')"
               track-class="bg-white/25"
               fill-class="bg-white"
               thumb-class="bg-white"
               class="w-24 max-sm:hidden"
-              @update:model-value="setVolume($event / 100)"
+              @update:model-value="setVolume(gainFromSlider($event / 100))"
             />
             <button
               v-if="queue.length > 1"
@@ -330,6 +326,12 @@ import UiButton from '../../ui/UiButton.vue'
 import UiMenu from '../../ui/UiMenu.vue'
 import SliderBar from '../../player/SliderBar.vue'
 import { resumeAt, videoArtist, videoTitle } from '/src/lib/videoLibrary'
+import {
+  gainFromSlider,
+  sliderFromGain,
+  stepLevel,
+  volumeIcon,
+} from '/src/lib/volume'
 import { formatTime, usePlayer } from '/src/model/player'
 import { useVideoLibrary } from '/src/model/videoLibrary'
 import { useVideoSongMenu } from '/src/model/videoSongMenu'
@@ -596,8 +598,8 @@ function onKey(event) {
     ArrowRight: () => seekBy(5),
     j: () => seekBy(-10),
     l: () => seekBy(10),
-    ArrowUp: () => setVolume(sound.value.volume + 0.1),
-    ArrowDown: () => setVolume(sound.value.volume - 0.1),
+    ArrowUp: () => setVolume(stepLevel(sound.value.volume, 10)),
+    ArrowDown: () => setVolume(stepLevel(sound.value.volume, -10)),
     m: toggleMute,
     f: toggleFullscreen,
     N: goNext,

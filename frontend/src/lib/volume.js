@@ -14,24 +14,71 @@ export function clampLevel(value) {
   return Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : null
 }
 
-/** A volume (0 to 1) as a whole percent. */
-export function volumePercent(level) {
-  return Math.round((clampLevel(level) ?? 0) * 100)
+/**
+ * The volume scale. A level (what the player applies, stores and reports,
+ * 0 to 1) is a *gain*; the sliders show a *position* (0 to 1) because the
+ * ear hears loudness roughly logarithmically: with a linear slider the
+ * first notch (1 %, -40 dB) is already loud and the whole lower half is
+ * crowded. A power law gives the bottom of the bar room: gain = position^2.5.
+ *
+ *   position   1 %      5 %      10 %     25 %    50 %    75 %    100 %
+ *   gain       0.00001  0.00056  0.0032   0.031   0.177   0.487   1
+ *   dB         -100     -65      -50      -30     -15     -6      0
+ *
+ * (The cube, the other common choice, puts 10 % at -60 dB, which is silent
+ * on most speakers: a third of the bar would do nothing.)
+ */
+export const VOLUME_CURVE = 2.5
+
+/** The gain (0 to 1) of a slider position (0 to 1). */
+export function gainFromSlider(position) {
+  const p = clampLevel(position)
+  return p === null ? null : p ** VOLUME_CURVE
 }
 
-/** The level a slider position (a percent) stands for. */
+/** The slider position (0 to 1) of a gain (0 to 1). */
+export function sliderFromGain(gain) {
+  const g = clampLevel(gain)
+  return g === null ? null : g ** (1 / VOLUME_CURVE)
+}
+
+/** A gain (0 to 1) as the whole percent its slider shows. */
+export function volumePercent(level) {
+  return Math.round((sliderFromGain(level) ?? 0) * 100)
+}
+
+/** The gain a slider position (a percent) stands for. */
 export function levelFromPercent(percent) {
-  const level = clampLevel(Number(percent) / 100)
-  return level === null ? null : Math.round(level * 100) / 100
+  const gain = gainFromSlider(Number(percent) / 100)
+  // 7 decimals: fine enough for the first notch (0.00001), short to send.
+  return gain === null ? null : Math.round(gain * 1e7) / 1e7
+}
+
+/**
+ * The gain one `step` (in percent of the slider, negative to go down)
+ * away from `level`: what the keyboard shortcuts use.
+ */
+export function stepLevel(level, step) {
+  const percent = Math.round((sliderFromGain(level) ?? 0) * 100) + step
+  return levelFromPercent(Math.max(0, Math.min(100, percent)))
+}
+
+/** The speaker icon for a gain: by slider position, not by gain. */
+export function volumeIcon(level, muted = false) {
+  const g = clampLevel(level) ?? 0
+  if (muted || g === 0) return 'volume-mute'
+  return (sliderFromGain(g) ?? 0) < 0.5 ? 'volume-low' : 'volume'
 }
 
 /**
  * Whether the level a device reported is the one the user asked for (to
- * the percent): the reported value takes over from the optimistic one.
+ * the percent of the slider): the reported value takes over from the
+ * optimistic one. Compared in slider positions, not gains: at a low level
+ * a 1 % gap of gain is a huge step of the slider.
  */
 export function settled(asked, reported) {
-  const a = clampLevel(asked)
-  const r = clampLevel(reported)
+  const a = sliderFromGain(asked)
+  const r = sliderFromGain(reported)
   return a !== null && r !== null && Math.abs(a - r) < 0.015
 }
 

@@ -95,6 +95,20 @@ describe('the devices volume', () => {
     expect(volume.levelOf('d:tab')).toBe(0.5)
   })
 
+  it('keeps a very low pick until the device reports that very level', async () => {
+    volume.setLevel('d:tab', 'Kitchen', false, 0.0003)
+    // 0.3 % of gain is a long way up the slider: not the same level.
+    present.value = [{ id: 'd:tab', player: 'tab', volume: 0.03 }]
+    await nextTick()
+    expect(volume.levelOf('d:tab')).toBe(0.0003)
+    present.value = [{ id: 'd:tab', player: 'tab', volume: 0.0003 }]
+    await nextTick()
+    expect(volume.levelOf('d:tab')).toBe(0.0003)
+    present.value = [{ id: 'd:tab', player: 'tab', volume: 0.7 }]
+    await nextTick()
+    expect(volume.levelOf('d:tab')).toBe(0.7)
+  })
+
   it('drops the picked level when the order fails', async () => {
     handoff.command.mockImplementation(() => Promise.resolve(false))
     volume.setLevel('d:phone', 'Pixel', false, 0.1)

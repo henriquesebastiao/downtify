@@ -49,6 +49,26 @@ describe('keyboard shortcuts', () => {
     expect(player.toggle).toHaveBeenCalledOnce()
   })
 
+  it('moves the volume by 5 % of the slider, not of the gain', () => {
+    const { handle, player } = setup()
+    // Slider at 50 % (gain 0.177): one press up is the 55 % position.
+    player.volume.value = 0.5 ** 2.5
+    handle(key('ArrowUp'))
+    expect(player.setVolume.mock.calls[0][0]).toBeCloseTo(0.55 ** 2.5, 6)
+    handle(key('ArrowDown'))
+    expect(player.setVolume.mock.calls[1][0]).toBeCloseTo(0.45 ** 2.5, 6)
+    // At the bottom, a press down stays silent; up is the 5 % position.
+    player.volume.value = 0
+    handle(key('ArrowDown'))
+    expect(player.setVolume).toHaveBeenLastCalledWith(0)
+    handle(key('ArrowUp'))
+    expect(player.setVolume.mock.calls[3][0]).toBeCloseTo(0.05 ** 2.5, 6)
+    // At the top it stays at 1.
+    player.volume.value = 1
+    handle(key('ArrowUp'))
+    expect(player.setVolume).toHaveBeenLastCalledWith(1)
+  })
+
   it('ignores keys typed into a field', () => {
     const { handle, player } = setup()
     handle(key(' ', { target: { tagName: 'INPUT' } }))
