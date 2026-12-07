@@ -149,7 +149,7 @@ def _db_migrate(args: argparse.Namespace) -> int:
 
 def main() -> None:
     args = _parse_args()
-    setup_logging(args.log_level)
+    setup_logging(args.log_level, paths.DATABASE_DIR)
     if args.mode == 'auth-reset':
         _auth_reset()
         return None
