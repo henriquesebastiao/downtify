@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Any, Optional
 
@@ -32,6 +33,9 @@ class InterceptHandler(logging.Handler):
             level, redact_url_secrets(record.getMessage())
         )
 
+
+#: When this process started (for Export diagnostics).
+STARTED_AT = time.time()
 
 #: Where the log file lives, under the data folder (``DATABASE_DIR``).
 LOG_DIRNAME = 'logs'
@@ -78,7 +82,9 @@ def _add_file_sink(level: str, data_dir: Path) -> Optional[Path]:
     return path
 
 
-def setup_logging(level: str, data_dir: Optional[Path] = None) -> Optional[Path]:
+def setup_logging(
+    level: str, data_dir: Optional[Path] = None
+) -> Optional[Path]:
     """Log to the terminal and, given *data_dir*, to a log file there
     (kept across restarts, read by Export diagnostics). Returns the log
     file's path, or None when there is none."""
