@@ -11,6 +11,8 @@ icon: lucide/cookie
 
 Η παροχή ενός `cookies.txt` διορθώνει και τα δύο: το yt-dlp μιλά τότε στο YouTube όπως η συνδεδεμένη συνεδρία του browser σου.
 
+Τα άλμπουμ, οι λίστες αναπαραγωγής και οι αναζητήσεις στο YouTube Music διαβάζονται με τα ίδια cookies. Με λογαριασμό YouTube Music Premium, τα τραγούδια που είναι μόνο για Premium εμφανίζονται στο άλμπουμ τους αντί να λείπουν σιωπηλά. Αν το YouTube Music απορρίψει τα cookies, το Downtify συνεχίζει να διαβάζει ως επισκέπτης μέχρι να αλλάξει το αρχείο.
+
 ## Μεταφόρτωση cookies.txt (προτείνεται)
 
 1. Εγκατάστησε μια επέκταση εξαγωγής cookies: [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc) (Chrome/Edge) ή [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/) (Firefox)

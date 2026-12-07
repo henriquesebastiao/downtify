@@ -52,6 +52,7 @@ from downtify.sources.ytdlp.cookies import (
     changed_cookies,
     load_jar,
     merge_into,
+    register_store,
 )
 
 #: Minutes between two keep-alive runs; ``0`` disables the loop.
@@ -92,9 +93,11 @@ _run_lock = threading.Lock()
 
 
 def bind_store(store: Optional[CookiesStore]) -> None:
-    """Make *store* the one :func:`note_ytdlp_message` reports into."""
+    """Make *store* the one :func:`note_ytdlp_message` reports into, and
+    the one YouTube Music lookups read their cookies from."""
 
     _bound['store'] = store
+    register_store(store)
 
 
 def interval_minutes() -> int:

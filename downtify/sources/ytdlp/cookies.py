@@ -363,3 +363,30 @@ class CookiesStore:
         self.health = dict(UNKNOWN_HEALTH)
         logger.info('Removed uploaded cookies file at {}', self._path)
         return True
+
+
+#: The store the running app uses (see :func:`register_store`), so code
+#: that isn't handed one - the YouTube Music lookups - reads the same file
+#: the downloads do.
+_registered: dict[str, Optional[CookiesStore]] = {'store': None}
+
+
+def register_store(store: Optional[CookiesStore]) -> None:
+    """Make *store* the one :func:`active_cookies_file` answers from."""
+
+    _registered['store'] = store
+
+
+def active_cookies_file() -> Optional[Path]:
+    """The cookies.txt YouTube should be read with, or ``None``.
+
+    The registered store's answer (``DOWNTIFY_COOKIES_FILE`` first, then
+    the uploaded file); without a store, the environment variable alone.
+    Asked on every use, so an upload or a removal counts at once.
+    """
+
+    store = _registered['store']
+    if store is not None:
+        return store.active_path()
+    env_path = os.getenv(ENV_VAR, '').strip()
+    return Path(env_path) if env_path else None

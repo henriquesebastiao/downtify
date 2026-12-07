@@ -11,6 +11,8 @@ Downtify 从 YouTube 获取音频。大多数情况下可以匿名访问，但�
 
 提供 `cookies.txt` 可同时解决这两类问题：yt-dlp 会像已登录的浏览器会话一样访问 YouTube。
 
+YouTube Music 的专辑、播放列表和搜索也使用同一份 cookies 读取。使用 YouTube Music Premium 账户时，仅限 Premium 的歌曲会出现在其专辑中，而不会悄悄缺失。如果 YouTube Music 拒绝这些 cookies，Downtify 会以访客身份继续读取，直到文件发生变化。
+
 ## 上传 cookies.txt（推荐）
 
 1. 安装 cookie 导出扩展：[Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)（Chrome/Edge）或 [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/)（Firefox）。

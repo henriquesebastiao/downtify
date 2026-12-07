@@ -11,6 +11,8 @@ Downtify obtiene su audio de YouTube. La mayoría de las veces funciona de forma
 
 Aportar un `cookies.txt` arregla ambos: yt-dlp pasa a hablar con YouTube como lo hace tu sesión iniciada en el navegador.
 
+Los álbumes, las listas y las búsquedas de YouTube Music se leen con las mismas cookies. Con una cuenta de YouTube Music Premium, las canciones exclusivas de Premium aparecen en su álbum en vez de faltar sin aviso. Si YouTube Music rechaza las cookies, Downtify sigue leyendo como invitado hasta que el archivo cambie.
+
 ## Subir un cookies.txt (recomendado)
 
 1. Instala una extensión para exportar cookies: [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc) (Chrome/Edge) o [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/) (Firefox)

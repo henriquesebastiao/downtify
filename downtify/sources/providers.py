@@ -24,6 +24,7 @@ from ytmusicapi.continuations import (
     get_continuations,
     get_reloadable_continuation_params,
 )
+from ytmusicapi.exceptions import YTMusicServerError
 from ytmusicapi.navigation import (
     CONTENT,
     GRID,
@@ -43,6 +44,8 @@ from downtify.core.proxy import requests_proxies_for_youtube_music
 from downtify.core.telemetry import json_log_blob, redact_sensitive_mapping
 from downtify.downloads.naming import file_name_key
 from downtify.playlists import names as playlist_names
+from downtify.sources import ytmusic_auth
+from downtify.sources.ytdlp.cookies import active_cookies_file
 from downtify.tagging.album_artist import album_artist_fields, is_act_of
 
 
@@ -123,13 +126,137 @@ _CHANNEL_NAME_RETRY_SECONDS = 600
 _CHANNEL_NAME_WORKERS = 4
 
 
+# The lookup client follows the YouTube cookies (issue #761): signed in
+# with the uploaded cookies.txt, a guest without one.
+#
+# The cookie file the client was made from, as ``(path, mtime, size)``,
+# or ``None`` for a guest's: a new upload, a removal or a refresh of the
+# file makes a new client.
+_client_cookies: Optional[tuple[str, int, int]] = None
+# Who the client is signed in as (ytmusic_auth.signed_in_as), '' a guest.
+_client_signed_in_as = ''
+# The cookie file (same shape) YouTube Music refused: the lookups stay a
+# guest's until the file changes - a new upload, or the keep-alive
+# refreshing it.
+_refused_cookies: Optional[tuple[str, int, int]] = None
+_client_lock = Lock()
+
+
+def _cookies_file_state() -> Optional[tuple[str, int, int]]:
+    path = active_cookies_file()
+    if path is None:
+        return None
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return (str(path), stat.st_mtime_ns, stat.st_size)
+
+
+def _clear_lookup_caches() -> None:
+    """Forget what the lookups learnt as somebody else: a guest's album
+    misses the Premium-only songs a signed-in one lists."""
+
+    with _lock:
+        for cache in (
+            _album_track_cache,
+            _album_meta_cache,
+            _album_browse_search_cache,
+            _album_search_artist_cache,
+            _omv_preference_cache,
+            _shared_video_cache,
+        ):
+            cache.clear()
+
+
+def _refused(exc: YTMusicServerError) -> bool:
+    message = str(exc)
+    return 'HTTP 401' in message or 'HTTP 403' in message
+
+
+class _SignedInYTMusic:
+    """A signed-in client that, should YouTube Music refuse the cookies,
+    asks again as a guest instead of failing every lookup."""
+
+    def __init__(self, client: YTMusic, cookies: tuple[str, int, int]) -> None:
+        self._client = client
+        self._cookies = cookies
+
+    def __getattr__(self, name: str) -> Any:
+        attr = getattr(self._client, name)
+        if not callable(attr):
+            return attr
+
+        def call(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return attr(*args, **kwargs)
+            except YTMusicServerError as exc:
+                if not _refused(exc):
+                    raise
+                _refuse_cookies(self._cookies)
+                return getattr(_ytm(), name)(*args, **kwargs)
+
+        return call
+
+
+def _refuse_cookies(cookies: tuple[str, int, int]) -> None:
+    global _refused_cookies, _client_cookies, _client
+    with _client_lock:
+        if _refused_cookies != cookies:
+            logger.warning(
+                'YouTube Music refused the YouTube cookies; albums and '
+                'searches are read as a guest (without Premium-only songs) '
+                'until the cookies change'
+            )
+        _refused_cookies = cookies
+        _client = None
+        _client_cookies = None
+
+
 def _ytm() -> YTMusic:
-    global _client
-    if _client is None:
-        with _lock:
-            if _client is None:
-                _client = YTMusic(proxies=requests_proxies_for_youtube_music())
-    return _client
+    """The YouTube Music client, signed in with the YouTube cookies when
+    there are any that can sign in."""
+
+    global _client, _client_cookies, _client_signed_in_as
+    state = _cookies_file_state()
+    client = _client
+    if client is not None and state == _client_cookies:
+        return client
+    with _client_lock:
+        if _client is not None and state == _client_cookies:
+            return _client
+        proxies = requests_proxies_for_youtube_music()
+        headers = None
+        if state is not None and state != _refused_cookies:
+            headers = ytmusic_auth.auth_headers(state[0])
+        signed_in_as = ytmusic_auth.signed_in_as(headers)
+        new_client: Any = None
+        if state is not None and signed_in_as:
+            try:
+                new_client = _SignedInYTMusic(
+                    YTMusic(auth=headers, proxies=proxies), state
+                )
+            except Exception:
+                logger.opt(exception=True).warning(
+                    'YouTube Music could not sign in with the YouTube '
+                    'cookies; reading as a guest'
+                )
+                signed_in_as = ''
+        if new_client is None:
+            new_client = YTMusic(proxies=proxies)
+        if signed_in_as != _client_signed_in_as:
+            if _client is not None or signed_in_as:
+                logger.info(
+                    'YouTube Music lookups now {}',
+                    'signed in with the YouTube cookies'
+                    if signed_in_as
+                    else 'read as a guest',
+                )
+            _clear_lookup_caches()
+        _client = new_client
+        _client_cookies = state
+        _client_signed_in_as = signed_in_as
+        return _client
 
 
 def _artist_channel_name(channel_id: str) -> str:
