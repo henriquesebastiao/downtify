@@ -103,6 +103,7 @@ export default {
       'features/user-folders.md': 'Ένας φάκελος για κάθε χρήστη',
       'features/mobile-apps.md': 'Εφαρμογές κινητού',
       'features/subsonic.md': 'Εφαρμογές Subsonic',
+      'features/listenbrainz.md': 'ListenBrainz',
       'features/library-only.md': 'Λειτουργία μόνο βιβλιοθήκης',
       'features/server.md': 'Ρυθμίσεις διακομιστή',
       'features/outbound-proxy.md': 'Εξερχόμενος διακομιστής μεσολάβησης',

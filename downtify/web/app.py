@@ -66,6 +66,7 @@ from downtify.downloads.log import DownloadLog
 from downtify.downloads.music_video import MusicVideos, probe
 from downtify.downloads.queue import PendingDownloads, queue_pause
 from downtify.integrations import notifications
+from downtify.integrations.listenbrainz import ListenBrainz
 from downtify.integrations.navidrome_index import NavidromeIndex
 from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
@@ -364,6 +365,17 @@ def _open_library_stores(
     # Each account's plays, for its Stats page
     # (downtify/player/play_history.py).
     app_state.state.play_history = PlayHistory(library_db)
+    # Each account's plays, sent on to its ListenBrainz profile
+    # (downtify/integrations/listenbrainz.py).
+    if app_state.state.listenbrainz is not None:
+        app_state.state.listenbrainz.stop()
+    app_state.state.listenbrainz = ListenBrainz(
+        paths.DATABASE_DIR / 'listenbrainz.json', version=__version__
+    )
+    app_state.state.listenbrainz.start()
+    app_state.state.play_history.listeners.append(
+        app_state.state.listenbrainz.note_play
+    )
     # Stars, ratings and play queues of Subsonic apps
     # (downtify/subsonic/store.py).
     app_state.state.subsonic = SubsonicStore(library_db)

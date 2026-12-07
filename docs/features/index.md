@@ -78,6 +78,7 @@ Everything Downtify does, grouped by area as in the sidebar. Every feature has i
 | [Podcasts](podcasts.md)                           | Subscribe to a show by RSS feed, Spotify link or name; new episodes download and tag on their own                                     |
 | [Mobile Apps](mobile-apps.md)                     | Sign in from the Android and iOS apps, or pair them by QR code, and stream the library to them (original or transcoded)               |
 | [Subsonic apps](subsonic.md)                      | Play the library in Symfonium, Feishin, DSub and other Subsonic apps, which also find and play YouTube Music songs you don't have yet |
+| [ListenBrainz](listenbrainz.md) | Send the songs you play in Downtify, its apps and Subsonic apps to your own ListenBrainz profile |
 | [Install as an App](pwa.md)                       | Add Downtify to your phone's home screen, where it opens full-screen like a native app                                                |
 
 ## Sources & integrations

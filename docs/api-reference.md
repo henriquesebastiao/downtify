@@ -5144,6 +5144,44 @@ Paths must start with `/api/v1/tracks/`, `/downloads/`, `/media/`, `/cover` or `
 
 ---
 
+## ListenBrainz
+
+Each account's own plays sent to its own ListenBrainz profile ([ListenBrainz](features/listenbrainz.md)). Every route is the signed-in account's own, admins included; the token is never sent back.
+
+### `GET /api/me/listenbrainz`
+
+User. The account's settings and how sending goes:
+
+```json
+{
+  "enabled": true,
+  "navidrome_sends": false,
+  "token_set": true,
+  "token_hint": "4444",
+  "server": "",
+  "default_server": "https://api.listenbrainz.org",
+  "user_name": "me",
+  "refused": false,
+  "sending": true,
+  "sent": 120,
+  "last_sent": "2026-12-07T12:00:00+00:00",
+  "last_error": "",
+  "pending": 0
+}
+```
+
+`sending` is `enabled` with a token, `navidrome_sends` off and the token not `refused`. `pending` counts the plays waiting to be sent.
+
+### `PUT /api/me/listenbrainz/token`
+
+User. Body `{"token": "...", "server": ""}`. The token is checked with ListenBrainz (`/1/validate-token`) and saved only if it works; saving one turns sending on. `server` is empty for listenbrainz.org, or the address of a server speaking the ListenBrainz API. An empty `token` removes it and the waiting plays. Answers the status above; `400` when ListenBrainz refuses the token or the address isn't `http(s)://`, `502` when ListenBrainz can't be reached.
+
+### `PATCH /api/me/listenbrainz`
+
+User. Body `{"enabled": bool, "navidrome_sends": bool}` (either). With `navidrome_sends` on, nothing is sent; plays waiting when sending stops are dropped. Answers the status above.
+
+---
+
 ## Subsonic API
 
 Subsonic and OpenSubsonic apps play the library through `/rest/<method>` (and `/rest/<method>.view`), by GET or form POST, in XML, JSON (`f=json`) or JSONP. They sign in with an app password from the endpoint below, never the account password. What each method answers, the ids and the settings are in [Subsonic apps](features/subsonic.md#for-developers).

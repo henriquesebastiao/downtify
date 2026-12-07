@@ -2712,6 +2712,44 @@ export default {
     copied: '已复制',
     listed: '每个应用密码都列在“已配对应用”中，你可以在那里取消配对。',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: '把你播放的歌曲发送到你的 ListenBrainz 主页：包括 Downtify、它的应用以及连接到 Downtify 的 Subsonic 应用中的播放。只发送你自己的播放，使用你自己的令牌。',
+    navidrome: 'Navidrome 是否已经把你的播放记录发送到 ListenBrainz？',
+    navidromeHint:
+      '如果你在 Navidrome 中开启了 ListenBrainz 记录，请打开此项。Downtify 将不再发送任何内容，交给 Navidrome 处理。',
+    navidromeOn:
+      'Downtify 不会发送你的播放记录。Navidrome 只发送你在连接到 Navidrome 的应用中播放的内容：在 Downtify、Downtify 应用或连接到 Downtify 的 Subsonic 应用中播放的歌曲不经过 Navidrome，因此不会到达 ListenBrainz。关闭此项即可让 Downtify 也发送这些播放；不会重复计数。',
+    enable: '把我的播放记录发送到 ListenBrainz',
+    enableHint: '歌曲播放一半（或四分钟）后才计数，与统计页面相同。',
+    enableNoToken: '请先在下方保存你的 ListenBrainz 用户令牌。',
+    enableNavidrome: 'Navidrome 发送你的播放记录时关闭。',
+    token: '用户令牌',
+    tokenHint: '只为你的账户保存在此服务器上，不会再次显示。',
+    tokenWhere: '从这里复制你的用户令牌：',
+    tokenPlaceholder: '粘贴你的用户令牌',
+    save: '检查并保存',
+    remove: '移除',
+    server: '服务器地址（可选）',
+    serverHint:
+      '使用 listenbrainz.org 请留空。仅当自托管服务器支持 ListenBrainz API 时填写。',
+    connected: '已连接为 {name}。',
+    sent: {
+      one: '已发送 {count} 次播放，最近一次 {when}。',
+      other: '已发送 {count} 次播放，最近一次 {when}。',
+    },
+    pending: {
+      one: '{count} 次播放等待发送。',
+      other: '{count} 次播放等待发送。',
+    },
+    retrying: '上次无法连接 ListenBrainz。等待中的播放记录会被保留，稍后发送。',
+    refused:
+      'ListenBrainz 拒绝了你的令牌，因此不会发送任何内容。请重新保存你当前的令牌。',
+    tokenRefused: 'ListenBrainz 拒绝了此令牌。请检查是否完整复制。',
+    tokenBad: '这看起来不像 ListenBrainz 用户令牌。',
+    serverBad: '服务器地址必须以 http:// 或 https:// 开头。',
+    unreachable: '无法连接 ListenBrainz 检查令牌。请稍后再试。',
+  },
   apps: {
     serverGroup: '此服务器',
     serverGroupHint: 'Downtify 应用看到的服务器信息。',

@@ -35,7 +35,9 @@ import math
 from contextlib import AbstractContextManager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
+
+from loguru import logger
 
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Connection, Database, as_database
@@ -167,6 +169,12 @@ class PlayHistory:
 
     def __init__(self, path_or_db: str | Path | Database) -> None:
         self.db = as_database(path_or_db, 'library')
+        #: Called with ``(user_id, play, when)`` after each play is
+        #: added (not for a repeated ``play_id``): sending plays to
+        #: ListenBrainz (:mod:`downtify.integrations.listenbrainz`).
+        self.listeners: list[
+            Callable[[int, dict[str, Any], Optional[datetime]], Any]
+        ] = []
         self._init_db()
 
     def _connect(self) -> AbstractContextManager[Connection]:
@@ -228,7 +236,21 @@ class PlayHistory:
                     *(play[column] for column in _COLUMNS),
                 ),
             )
-            return cur.rowcount > 0
+            added = cur.rowcount > 0
+        if added:
+            self._tell_listeners(uid, play, when)
+        return added
+
+    def _tell_listeners(
+        self, user_id: int, play: dict[str, Any], when: Optional[datetime]
+    ) -> None:
+        for listener in self.listeners:
+            try:
+                listener(user_id, play, when)
+            except Exception:
+                logger.opt(exception=True).warning(
+                    'A play listener failed for user {}', user_id
+                )
 
     def clear(self, user_id: int) -> int:
         """Forget every play of *user_id*; how many there were."""

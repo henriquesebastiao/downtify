@@ -463,6 +463,8 @@ def _forget_user_library(user_id: int) -> None:
             app_state.state.discover.remove_user(user_id)
         if app_state.state.play_history is not None:
             app_state.state.play_history.remove_user(user_id)
+        if app_state.state.listenbrainz is not None:
+            app_state.state.listenbrainz.remove_user(user_id)
         if app_state.state.traffic is not None:
             app_state.state.traffic.remove_user(user_id)
         if app_state.state.subsonic is not None:

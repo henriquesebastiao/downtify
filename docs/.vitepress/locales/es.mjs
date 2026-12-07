@@ -102,6 +102,7 @@ export default {
       'features/user-folders.md': 'Una carpeta para cada usuario',
       'features/mobile-apps.md': 'Apps móviles',
       'features/subsonic.md': 'Apps Subsonic',
+      'features/listenbrainz.md': 'ListenBrainz',
       'features/library-only.md': 'Modo solo biblioteca',
       'features/server.md': 'Ajustes del servidor',
       'features/outbound-proxy.md': 'Proxy de salida',

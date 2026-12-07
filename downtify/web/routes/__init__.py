@@ -67,6 +67,13 @@ Endpoints served by the other routers of this package:
   Discover isn't told) and ``DELETE /api/stats/listens`` (clear the
   account's play history; Discover's listens stay) - see
   ``downtify/web/routes/stats.py``
+* ``GET|PATCH /api/me/listenbrainz`` (your own plays sent to your
+  ListenBrainz profile: ``{enabled, navidrome_sends, token_set,
+  token_hint, server, user_name, refused, sending, sent, last_sent,
+  last_error, pending}``; PATCH ``{enabled, navidrome_sends}``) and
+  ``PUT /api/me/listenbrainz/token`` (``{token, server}``, checked with
+  ListenBrainz first; ``''`` removes it) - see
+  ``downtify/web/routes/listenbrainz.py``
 * ``/api/v1/...``: the apps' API, by track id - ``GET /api/v1/library``
   (``?since=`` change feed), ``GET /api/v1/tracks/{id}`` (and
   ``/stream``, ``/cover``, ``/lyrics``), ``GET|POST|DELETE

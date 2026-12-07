@@ -110,6 +110,7 @@ export default {
       'features/user-folders.md': 'A Folder for Each User',
       'features/mobile-apps.md': 'Mobile Apps',
       'features/subsonic.md': 'Subsonic apps',
+      'features/listenbrainz.md': 'ListenBrainz',
       'features/library-only.md': 'Library-only mode',
       'features/server.md': 'Server Settings',
       'features/outbound-proxy.md': 'Outbound Proxy',

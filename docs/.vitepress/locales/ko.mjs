@@ -101,6 +101,7 @@ export default {
       'features/user-folders.md': '사용자별 폴더',
       'features/mobile-apps.md': '모바일 앱',
       'features/subsonic.md': 'Subsonic 앱',
+      'features/listenbrainz.md': 'ListenBrainz',
       'features/library-only.md': '라이브러리 전용 모드',
       'features/server.md': '서버 설정',
       'features/outbound-proxy.md': '아웃바운드 프록시',

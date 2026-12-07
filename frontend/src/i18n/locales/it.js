@@ -2927,6 +2927,49 @@ export default {
     listed:
       'Ogni password per app compare in App abbinate, dove puoi rimuoverla.',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: 'Invia i brani che ascolti al tuo profilo ListenBrainz: in Downtify, nelle sue app e nelle app Subsonic collegate a Downtify. Solo i tuoi ascolti, con il tuo token.',
+    navidrome: 'Navidrome invia già i tuoi ascolti a ListenBrainz?',
+    navidromeHint:
+      'Attivalo se hai attivato lo scrobbling su ListenBrainz in Navidrome. Downtify allora non invia nulla e lascia fare a Navidrome.',
+    navidromeOn:
+      'Downtify non invierà i tuoi ascolti. Navidrome invia solo ciò che ascolti nelle app collegate a Navidrome: i brani riprodotti in Downtify, nelle app Downtify o nelle app Subsonic collegate a Downtify non passano da Navidrome, quindi non arriveranno su ListenBrainz. Disattivalo perché Downtify invii anche quelli; niente viene contato due volte.',
+    enable: 'Invia i miei ascolti a ListenBrainz',
+    enableHint:
+      'Un brano conta quando ne è stata riprodotta metà (o quattro minuti), come nella pagina Statistiche.',
+    enableNoToken: 'Prima salva qui sotto il tuo token utente di ListenBrainz.',
+    enableNavidrome: 'Disattivato finché Navidrome invia i tuoi ascolti.',
+    token: 'Token utente',
+    tokenHint:
+      'Conservato su questo server solo per il tuo account e mai più mostrato.',
+    tokenWhere: 'Copia il tuo token utente da',
+    tokenPlaceholder: 'Incolla il tuo token utente',
+    save: 'Verifica e salva',
+    remove: 'Rimuovi',
+    server: 'Indirizzo del server (facoltativo)',
+    serverHint:
+      'Lascia vuoto per listenbrainz.org. Compilalo solo per un server self-hosted che usa l’API di ListenBrainz.',
+    connected: 'Collegato come {name}.',
+    sent: {
+      one: '{count} ascolto inviato, l’ultimo {when}.',
+      other: '{count} ascolti inviati, l’ultimo {when}.',
+    },
+    pending: {
+      one: '{count} ascolto in attesa di invio.',
+      other: '{count} ascolti in attesa di invio.',
+    },
+    retrying:
+      'L’ultima volta ListenBrainz non era raggiungibile. Gli ascolti in attesa vengono conservati e inviati più tardi.',
+    refused:
+      'ListenBrainz ha rifiutato il tuo token, quindi non viene inviato nulla. Salva di nuovo il tuo token attuale.',
+    tokenRefused:
+      'ListenBrainz ha rifiutato questo token. Controlla di averlo copiato tutto.',
+    tokenBad: 'Non sembra un token utente di ListenBrainz.',
+    serverBad: 'L’indirizzo del server deve iniziare con http:// o https://.',
+    unreachable:
+      'Impossibile raggiungere ListenBrainz per verificare il token. Riprova più tardi.',
+  },
   apps: {
     serverGroup: 'Questo server',
     serverGroupHint: 'Come le app di Downtify vedono questo server.',

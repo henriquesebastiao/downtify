@@ -2743,6 +2743,44 @@ export default {
     listed:
       '每組應用程式密碼都列在「已配對的應用程式」中，你可以在那裡取消配對。',
   },
+  listenbrainz: {
+    title: 'ListenBrainz',
+    hint: '把你播放的歌曲傳送到你的 ListenBrainz 個人頁面：包括 Downtify、它的 App 以及連接到 Downtify 的 Subsonic App 中的播放。只傳送你自己的播放，使用你自己的權杖。',
+    navidrome: 'Navidrome 是否已經把你的播放紀錄傳送到 ListenBrainz？',
+    navidromeHint:
+      '如果你在 Navidrome 中開啟了 ListenBrainz 記錄，請開啟此項。Downtify 將不再傳送任何內容，交給 Navidrome 處理。',
+    navidromeOn:
+      'Downtify 不會傳送你的播放紀錄。Navidrome 只傳送你在連接到 Navidrome 的 App 中播放的內容：在 Downtify、Downtify App 或連接到 Downtify 的 Subsonic App 中播放的歌曲不經過 Navidrome，因此不會到達 ListenBrainz。關閉此項即可讓 Downtify 也傳送這些播放；不會重複計算。',
+    enable: '把我的播放紀錄傳送到 ListenBrainz',
+    enableHint: '歌曲播放一半（或四分鐘）後才計算，與統計頁面相同。',
+    enableNoToken: '請先在下方儲存你的 ListenBrainz 使用者權杖。',
+    enableNavidrome: 'Navidrome 傳送你的播放紀錄時關閉。',
+    token: '使用者權杖',
+    tokenHint: '只為你的帳戶保存在此伺服器上，不會再次顯示。',
+    tokenWhere: '從這裡複製你的使用者權杖：',
+    tokenPlaceholder: '貼上你的使用者權杖',
+    save: '檢查並儲存',
+    remove: '移除',
+    server: '伺服器位址（選填）',
+    serverHint:
+      '使用 listenbrainz.org 請留空。僅當自架伺服器支援 ListenBrainz API 時填寫。',
+    connected: '已連接為 {name}。',
+    sent: {
+      one: '已傳送 {count} 次播放，最近一次 {when}。',
+      other: '已傳送 {count} 次播放，最近一次 {when}。',
+    },
+    pending: {
+      one: '{count} 次播放等待傳送。',
+      other: '{count} 次播放等待傳送。',
+    },
+    retrying: '上次無法連接 ListenBrainz。等待中的播放紀錄會被保留，稍後傳送。',
+    refused:
+      'ListenBrainz 拒絕了你的權杖，因此不會傳送任何內容。請重新儲存你目前的權杖。',
+    tokenRefused: 'ListenBrainz 拒絕了此權杖。請檢查是否完整複製。',
+    tokenBad: '這看起來不像 ListenBrainz 使用者權杖。',
+    serverBad: '伺服器位址必須以 http:// 或 https:// 開頭。',
+    unreachable: '無法連接 ListenBrainz 檢查權杖。請稍後再試。',
+  },
   apps: {
     serverGroup: '這台伺服器',
     serverGroupHint: 'Downtify 應用程式看到的伺服器資訊。',

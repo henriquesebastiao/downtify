@@ -78,6 +78,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | [Podcasts](podcasts.md) | Assine um programa por feed RSS, link do Spotify ou nome; os novos episódios são baixados e etiquetados sozinhos |
 | [Apps para celular](mobile-apps.md) | Entre pelos apps de Android e iOS, ou pareie-os por QR code, e transmita a biblioteca para eles (original ou transcodificada) |
 | [Apps Subsonic](subsonic.md) | Ouça a biblioteca no Symfonium, Feishin, DSub e outros apps Subsonic, que também encontram e tocam músicas do YouTube Music que você ainda não tem |
+| [ListenBrainz](listenbrainz.md) | Envie as músicas que você ouve no Downtify, nos apps dele e em apps Subsonic para o seu próprio perfil do ListenBrainz |
 | [Instalar como app](pwa.md) | Adicione o Downtify à tela inicial do celular, onde ele abre em tela cheia como um app nativo |
 
 ## Fontes e integrações

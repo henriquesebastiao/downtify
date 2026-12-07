@@ -51,6 +51,7 @@ from downtify.downloads.log import (
 from downtify.downloads.queue import (
     PendingDownloads,
 )
+from downtify.integrations.listenbrainz import ListenBrainz
 from downtify.integrations.navidrome_index import NavidromeIndex
 from downtify.library import catalog_worker, library_only
 from downtify.library.album_editions import AlbumEditions
@@ -374,6 +375,9 @@ class AppState:
     # Each account's plays, for its Stats page
     # (downtify/player/play_history.py).
     play_history: Optional[PlayHistory] = None
+    # Each account's plays sent to its ListenBrainz profile
+    # (downtify/integrations/listenbrainz.py).
+    listenbrainz: Optional[ListenBrainz] = None
     # Stars, ratings and play queues of Subsonic apps
     # (downtify/subsonic/store.py).
     subsonic: Optional[SubsonicStore] = None
