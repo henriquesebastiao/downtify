@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import logging
 import sys
+import time
+from pathlib import Path
+from typing import Any, Optional
 
 from loguru import logger
 
@@ -31,8 +34,69 @@ class InterceptHandler(logging.Handler):
         )
 
 
-def setup_logging(level: str) -> None:
+#: When this process started (for Export diagnostics).
+STARTED_AT = time.time()
+
+#: Where the log file lives, under the data folder (``DATABASE_DIR``).
+LOG_DIRNAME = 'logs'
+LOG_FILENAME = 'downtify.log'
+#: The log file starts over past this size; one older file is kept, so the
+#: logs take about 10 MB at most.
+LOG_ROTATE_BYTES = 5_000_000
+
+_FILE_FORMAT = '{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name} - {message}'
+
+
+def log_file_path(data_dir: Path) -> Path:
+    """The current log file in *data_dir* (it may not exist yet)."""
+
+    return Path(data_dir) / LOG_DIRNAME / LOG_FILENAME
+
+
+def _redact(record: Any) -> None:
+    record['message'] = redact_url_secrets(record['message'])
+
+
+def _add_file_sink(level: str, data_dir: Path) -> Optional[Path]:
+    path = log_file_path(data_dir)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        logger.add(
+            path,
+            format=_FILE_FORMAT,
+            level=level.upper(),
+            colorize=False,
+            # Tracebacks without each frame's variable values: those can
+            # hold passwords and keys, and this file is shared in bug
+            # reports.
+            diagnose=False,
+            encoding='utf-8',
+            rotation=LOG_ROTATE_BYTES,
+            retention=1,
+            enqueue=True,
+        )
+    except OSError as exc:
+        logger.warning(
+            'Could not write the log file in {} ({}); logging to the '
+            'terminal only',
+            path.parent,
+            exc,
+        )
+        return None
+    return path
+
+
+def setup_logging(
+    level: str, data_dir: Optional[Path] = None
+) -> Optional[Path]:
+    """Log to the terminal and, given *data_dir*, to a log file there
+    (kept across restarts, read by Export diagnostics). Returns the log
+    file's path, or None when there is none."""
+
     logger.remove()
+    # Every message, ours or a library's, is masked the same way before
+    # it reaches the terminal or the file.
+    logger.configure(patcher=_redact)
     logger.add(
         sys.stderr,
         format=(
@@ -44,6 +108,7 @@ def setup_logging(level: str) -> None:
         level=level.upper(),
         colorize=None,
     )
+    log_path = _add_file_sink(level, data_dir) if data_dir else None
     logging.basicConfig(handlers=[InterceptHandler()], level=0, force=True)
     # Explicitly override uvicorn's loggers before it starts — uvicorn will
     # still write to these logger names, and we want them flowing through
@@ -58,3 +123,4 @@ def setup_logging(level: str) -> None:
     logging.getLogger('uvicorn.access').setLevel(
         logging.DEBUG if level.upper() == 'DEBUG' else logging.WARNING
     )
+    return log_path

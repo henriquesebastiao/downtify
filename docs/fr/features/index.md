@@ -97,6 +97,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [Utilisateurs et connexion](users.md) | Connexion par nom d’utilisateur et mot de passe (`admin` / `downtify` sur un nouveau serveur), comptes administrateur et utilisateur, préférences par utilisateur et journal d’activité des connexions et de ce que chacun écoute |
 | [Réglages du serveur](server.md) | Le port sur lequel Downtify écoute, modifié depuis les Paramètres (administrateurs), avec redémarrage immédiat si vous le souhaitez |
 | [Sauvegardes](backups.md) | Enregistrez les réglages, les surveillances et la liste des morceaux, selon un calendrier ou à la demande, pour les retrouver après la perte d’un disque ou sur un nouveau serveur |
+| [Exporter le diagnostic](diagnostics.md) | Un fichier texte avec la version, les réglages et les journaux récents, sans les secrets, pour une issue GitHub ou un chat avec une IA |
 | [Notifications](notifications.md) | Des messages sur les longues tâches (Docteur, mise à niveau de la bibliothèque, notes, sauvegardes) et les téléchargements sur Discord, ntfy, Gotify ou un webhook, avec des commandes Discord comme `/status` |
 | [Mode bibliothèque seule](library-only.md) | Limitez tous les comptes et toutes les applications à la musique déjà présente dans la bibliothèque : ni recherche extérieure, ni flux, ni téléchargement |
 | [Proxy sortant](outbound-proxy.md) | Faites passer le trafic sortant de Downtify par un proxy HTTP, HTTPS ou SOCKS5 |

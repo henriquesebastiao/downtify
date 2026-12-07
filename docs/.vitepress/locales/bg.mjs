@@ -120,6 +120,7 @@ export default {
       'features/doctor.md': 'Доктор',
       'features/maintenance.md': 'Поддръжка',
       'features/backups.md': 'Резервни копия',
+      'features/diagnostics.md': 'Експорт на диагностика',
       'features/notifications.md': 'Известия',
       'features/replace-audio.md': 'Замяна на аудио',
       'features/low-bitrate-report.md': 'Отчет за нисък битрейт',

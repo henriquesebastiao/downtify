@@ -2519,6 +2519,10 @@ export default {
     docs: '說明文件',
     docsHint: '安裝、設定和 API 參考資料。',
     openDocs: '開啟說明文件',
+    diagnostics: '匯出診斷資訊',
+    diagnosticsHint:
+      '一個包含最近日誌（logs）和設定的文字檔，用於提交錯誤回報或交給 AI 聊天排查。密碼、金鑰、權杖和電子郵件地址會被移除；公開發佈前請先檢查。',
+    diagnosticsDownload: '下載',
     users: '使用者',
     activity: '活動',
     personalHint:

@@ -2642,6 +2642,10 @@ export default {
     docs: '문서',
     docsHint: '설치 가이드, 설정 안내 및 API 레퍼런스.',
     openDocs: '문서 열기',
+    diagnostics: '진단 정보 내보내기',
+    diagnosticsHint:
+      '최근 로그(logs)와 설정이 담긴 텍스트 파일로, 버그 신고나 AI 채팅에 씁니다. 비밀번호, 키, 토큰, 이메일 주소는 제거됩니다. 공개하기 전에 확인하세요.',
+    diagnosticsDownload: '다운로드',
     users: '사용자 관리',
     activity: '활동 로그',
     personalHint:

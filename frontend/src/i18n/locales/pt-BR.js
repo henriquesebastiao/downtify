@@ -2670,6 +2670,10 @@ export default {
     docs: 'Documentação',
     docsHint: 'Instalação, configurações e referência da API.',
     openDocs: 'Abrir documentação',
+    diagnostics: 'Exportar diagnóstico',
+    diagnosticsHint:
+      'Um arquivo de texto com os logs recentes e suas configurações, para relatar um bug ou usar num chat com IA. Senhas, chaves, tokens e e-mails são removidos; confira antes de publicar.',
+    diagnosticsDownload: 'Baixar',
     users: 'Usuários',
     activity: 'Atividade',
     personalHint:

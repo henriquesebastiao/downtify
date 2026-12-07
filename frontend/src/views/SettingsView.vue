@@ -1417,6 +1417,19 @@
                   {{ t('settings.openDocs') }}
                 </UiButton>
               </SettingRow>
+              <SettingRow
+                v-if="auth.isAdmin.value"
+                :label="t('settings.diagnostics')"
+                :description="t('settings.diagnosticsHint')"
+              >
+                <UiButton
+                  variant="ghost"
+                  icon="download"
+                  :href="API.diagnosticsExportURL()"
+                >
+                  {{ t('settings.diagnosticsDownload') }}
+                </UiButton>
+              </SettingRow>
             </SettingGroup>
           </template>
         </div>

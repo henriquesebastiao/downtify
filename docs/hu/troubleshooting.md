@@ -109,3 +109,5 @@ Nyiss egy issue-t a [github.com/henriquesebastiao/downtify/issues](https://githu
 - a Downtify verzióját (az oldalsáv alján és a **Beállítások → Névjegy** oldalon látható),
 - a konténernaplókat a hiba környékén (`docker compose logs downtify`),
 - és hogy be vannak-e állítva sütik.
+
+Mindezt a leggyorsabban így adhatod meg egyszerre: a **Beállítások → Névjegy → Diagnosztika exportálása** letölt egy fájlt a verzióval, a beállításokkal és a legutóbbi naplókkal, titkok nélkül (lásd: [Diagnosztika exportálása](features/diagnostics.md)). Csatold az issue-hoz.

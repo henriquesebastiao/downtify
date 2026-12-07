@@ -109,3 +109,5 @@ Eröffne ein Issue unter [github.com/henriquesebastiao/downtify/issues](https://
 - der Downtify-Version (unten in der Seitenleiste und unter **Einstellungen → Über** zu sehen),
 - den Container-Logs rund um den Fehler (`docker compose logs downtify`),
 - und der Angabe, ob Cookies konfiguriert sind.
+
+Am schnellsten gibst du all das auf einmal mit: **Einstellungen → Über → Diagnose exportieren** lädt eine Datei mit Version, Einstellungen und den letzten Logs herunter, ohne Geheimnisse (siehe [Diagnose exportieren](features/diagnostics.md)). Häng sie an das Issue an.

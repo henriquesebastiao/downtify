@@ -2673,6 +2673,10 @@ export default {
     docs: 'Dokumentáció',
     docsHint: 'Telepítés, beállítások és API-referencia.',
     openDocs: 'Dokumentáció megnyitása',
+    diagnostics: 'Diagnosztika exportálása',
+    diagnosticsHint:
+      'Szövegfájl a legutóbbi naplókkal (logs) és a beállításaiddal, hibajelentéshez vagy AI-csevegéshez. A jelszavak, kulcsok, tokenek és e-mail-címek kikerülnek belőle; közzététel előtt nézd át.',
+    diagnosticsDownload: 'Letöltés',
     users: 'Felhasználók',
     activity: 'Tevékenység',
     personalHint:

@@ -109,3 +109,5 @@ Downtify는 Spotify에서 메타데이터를 가져오고 YouTube Music에서 �
 - Downtify 버전(사이드바 하단과 **설정 → 정보**에 표시됨),
 - 실패 시점 전후의 컨테이너 로그(`docker compose logs downtify`),
 - 쿠키 설정 여부.
+
+이 모든 것을 한 번에 전달하는 가장 빠른 방법: **설정 → 정보 → 진단 정보 내보내기**를 누르면 버전, 설정, 최근 로그가 비밀 값 없이 담긴 파일 하나를 받습니다([진단 정보 내보내기](features/diagnostics.md) 참고). 이슈에 첨부하세요.
