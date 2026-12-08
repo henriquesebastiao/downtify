@@ -8,6 +8,7 @@ import {
 } from '/src/model/url'
 
 import API from '/src/model/api'
+import { originOf } from '/src/lib/queueOrigin'
 import { useSettingsManager } from '/src/model/settings'
 
 const STATUS = {
@@ -73,6 +74,8 @@ class DownloadItem {
     this.position = null
     // The Monitor watch downloading this song (see lib/queueWatches.js).
     this.watch = null
+    // What else put it in the queue (see lib/queueOrigin.js).
+    this.origin = originOf(song)
     // A failure's error text, and what each audio source did
     // (see lib/sourceAttempts.js).
     this.detail = ''
@@ -157,6 +160,8 @@ class DownloadItem {
     if (message.provider) values.provider = message.provider
     if (message.reused) values.provider = ''
     if (message.watch) values.watch = message.watch
+    const origin = originOf(message.song)
+    if (origin && !sameOrigin(origin, this.origin)) values.origin = origin
     if (message.status === 'error') {
       values.detail = message.detail || ''
       values.sources = Array.isArray(message.sources) ? message.sources : []
@@ -165,8 +170,14 @@ class DownloadItem {
   }
 }
 
+function sameOrigin(a, b) {
+  return JSON.stringify(a || null) === JSON.stringify(b || null)
+}
+
 function applyServerJob(item, job) {
+  const origin = originOf(job)
   item.patch({
+    ...(origin && !sameOrigin(origin, item.origin) ? { origin } : {}),
     ...(job.provider ? { provider: job.provider } : {}),
     // Only a changed list: the poll re-reads every failed job.
     ...(job.status === 'error' &&

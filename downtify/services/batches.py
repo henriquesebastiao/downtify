@@ -1228,12 +1228,27 @@ async def submit_playlist_batch(
     cover_url: Optional[str] = None,
     user_id: int = 0,
     as_album: bool = False,
+    queued_by: str = '',
 ) -> dict[str, Any]:
+    """Queue *songs* as one batch. *queued_by* is what the queue says
+    put them there (``download_service.QUEUED_BY_KINDS``); by default a
+    playlist download, or an album one with *as_album*."""
+
     valid_songs: list[dict[str, Any]] = []
     job_ids: list[str] = []
+    kind = queued_by or ('album' if as_album else 'playlist')
+    named = kind in {'playlist', 'album'}
     for song in songs:
         if not isinstance(song, dict):
             continue
+        name = ''
+        if named:
+            name = playlist_name or ''
+            if kind == 'album' and not name:
+                name = str(song.get('album_name') or '')
+        download_service.mark_queued_by(
+            song, kind, name, playlist_url if named else ''
+        )
         song_id = download_service.register_job(
             song, status='queued', user_id=user_id
         )

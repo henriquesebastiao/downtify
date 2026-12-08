@@ -1485,6 +1485,7 @@ async def _download_online(call: Call, video_id: str) -> None:
         download_service.song_from_download_request, url, hints
     )
     user_id = call.user_id
+    download_service.mark_queued_by(song, 'app')
     job_id = download_service.register_job(
         song, status='queued', user_id=user_id
     )
