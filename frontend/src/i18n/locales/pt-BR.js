@@ -2571,6 +2571,10 @@ export default {
         'Esta conta não pode iniciar varreduras da biblioteca — o Navidrome só permite a administradores. Preencha o usuário e a senha de administrador para as músicas novas aparecerem mais cedo.',
       scan_not_admin_separate:
         'A conta de administrador informada não é administradora, então não pode iniciar varreduras da biblioteca.',
+      paths_real:
+        'O Navidrome informa ao Downtify onde estão os arquivos, então as músicas são associadas pelo arquivo.',
+      paths_generated:
+        'O Navidrome esconde onde estão os arquivos, então algumas músicas podem ficar fora das playlists. No Navidrome, abra Players, edite “{detail}” e ative Report Real Path.',
       scan_bad_admin:
         'O Navidrome recusou o usuário ou a senha do administrador.',
     },

@@ -2629,6 +2629,10 @@ export default {
         'Dieses Konto kann keine Bibliotheksprüfungen starten - Navidrome erlaubt das nur Admins. Gib Admin-Benutzername und Passwort ein, damit neue Titel schneller angezeigt werden.',
       scan_not_admin_separate:
         'Das Admin-Konto hat keine Admin-Rechte und kann daher keine Bibliotheksprüfungen starten.',
+      paths_real:
+        'Navidrome sagt Downtify, wo seine Dateien liegen, also werden Songs über die Datei zugeordnet.',
+      paths_generated:
+        'Navidrome verbirgt, wo seine Dateien liegen, daher fehlen manche Songs womöglich in Playlists. Öffne in Navidrome „Players“, bearbeite „{detail}“ und schalte „Report Real Path“ ein.',
       scan_bad_admin:
         'Navidrome hat den Admin-Benutzernamen oder das Passwort abgelehnt.',
     },

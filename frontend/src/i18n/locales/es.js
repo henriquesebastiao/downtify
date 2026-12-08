@@ -2592,6 +2592,10 @@ export default {
         'Esta cuenta no puede iniciar escaneos de la biblioteca: Navidrome solo lo permite a los administradores. Rellena el usuario y la contraseña de administrador para que las canciones nuevas aparezcan antes.',
       scan_not_admin_separate:
         'La cuenta de administrador indicada no es administradora, así que no puede iniciar escaneos de la biblioteca.',
+      paths_real:
+        'Navidrome le dice a Downtify dónde están sus archivos, así que las canciones se emparejan por archivo.',
+      paths_generated:
+        'Navidrome oculta dónde están sus archivos, así que puede que falten algunas canciones en las listas. En Navidrome, abre Players, edita «{detail}» y activa Report Real Path.',
       scan_bad_admin:
         'Navidrome rechazó el usuario o la contraseña del administrador.',
     },

@@ -2574,6 +2574,10 @@ export default {
         'Ez a fiók nem indíthat könyvtárvizsgálatot — a Navidrome ezt csak adminisztrátoroknak engedi. Add meg az admin felhasználónevet és jelszót, hogy az új számok előbb megjelenjenek.',
       scan_not_admin_separate:
         'A megadott admin fiók nem adminisztrátor, ezért nem indíthat könyvtárvizsgálatot.',
+      paths_real:
+        'A Navidrome megmondja a Downtifynak, hol vannak a fájljai, így a dalok fájl alapján párosulnak.',
+      paths_generated:
+        'A Navidrome elrejti, hol vannak a fájljai, ezért néhány dal kimaradhat a lejátszási listákból. A Navidrome-ban nyisd meg a Players oldalt, szerkeszd a(z) „{detail}” lejátszót, és kapcsold be a Report Real Path beállítást.',
       scan_bad_admin:
         'A Navidrome elutasította az admin felhasználónevet vagy jelszót.',
     },

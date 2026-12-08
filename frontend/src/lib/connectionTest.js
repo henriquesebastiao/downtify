@@ -28,6 +28,8 @@ export const KNOWN_CODES = new Set([
   'scan_not_admin',
   'scan_not_admin_separate',
   'scan_bad_admin',
+  'paths_real',
+  'paths_generated',
 ])
 
 /** Checks that only say "fine" and are folded into "Connected to …". */

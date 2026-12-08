@@ -2543,6 +2543,10 @@ export default {
         '이 계정으로는 라이브러리 검사를 시작할 수 없습니다. Navidrome은 관리자 계정만 검사를 허용합니다. 새 곡이 빠르게 반영되도록 관리자 정보를 입력하세요.',
       scan_not_admin_separate:
         '입력한 관리자 계정에 관리자 권한이 없어 라이브러리 검사를 시작할 수 없습니다.',
+      paths_real:
+        'Navidrome이 파일 위치를 Downtify에 알려 주므로 곡을 파일로 맞춥니다.',
+      paths_generated:
+        'Navidrome이 파일 위치를 숨기고 있어 일부 곡이 재생목록에서 빠질 수 있습니다. Navidrome에서 Players를 열고 “{detail}”을(를) 편집해 Report Real Path를 켜세요.',
       scan_bad_admin:
         'Navidrome에서 관리자 사용자 이름 또는 비밀번호를 거부했습니다.',
     },

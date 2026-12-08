@@ -135,6 +135,7 @@ Press **Test connection** under the fields to check them before you save — it 
 | **This account can't start library scans.** | Navidrome only lets admins start a scan, and it doesn't say so when Downtify tries — new songs simply show up late. Fill in an admin username and password |
 | **The admin account isn't an admin.** | The admin login you entered works but belongs to a normal user |
 | **Navidrome rejected the admin username or password.** | The scan account's login is wrong; the main login is reported separately |
+| **Navidrome hides where its files are.** | Navidrome answers with a made-up path (album artist / album / track - title) unless *Report Real Path* is on for Downtify's player, so songs can only be matched by title and some quietly stay out of playlists. In Navidrome open **Players**, edit the one named after Downtify's client name (`Downtify` by default) and turn on **Report Real Path**. The check looks at the first songs of the library, so an empty library skips it |
 | **Navidrome rejected the username or password.** | The server answered, but not to this login |
 | **Can't reach … / didn't answer in time.** | Wrong address or port, the server is down, or it isn't reachable from the Downtify container |
 | **Doesn't look like Navidrome.** | Something answered, but not the Subsonic API — often a wrong port, or a base URL that is missing from the address |
