@@ -787,6 +787,21 @@ export default {
     fromWatch: 'Von {name}',
     fromWatchTitle:
       'Der Monitor lädt das für {name} herunter. Öffnet die Beobachtung.',
+    queuedBy: {
+      title: 'Was diesen Song in die Warteschlange gebracht hat',
+      song: 'Einzelner Song',
+      playlist: 'Playlist: {name}',
+      playlistAny: 'Playlist-Download',
+      album: 'Album: {name}',
+      albumAny: 'Album-Download',
+      csv: 'CSV-Import: {name}',
+      csvAny: 'CSV-Import',
+      doctor: 'Doctor: Alben vervollständigen',
+      backup: 'Wiederherstellung aus Backup',
+      replace: 'Audio ersetzen',
+      low_bitrate: 'Bericht zu niedriger Bitrate',
+      app: 'Von einer Musik-App angefordert',
+    },
     watches: 'Downloads für Beobachtungen',
     watchesHint:
       'Die Monitor-Beobachtungen, aus denen die Songs in dieser Warteschlange stammen. Öffne eine, um sie zu pausieren oder zu beenden.',

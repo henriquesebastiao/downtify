@@ -2485,7 +2485,11 @@ async def albums_download(
     job_ids: list[str] = []
     if plan['songs']:
         queued = await batch_jobs.submit_playlist_batch(
-            plan['songs'], '', generate_m3u=False, user_id=user_id
+            plan['songs'],
+            '',
+            generate_m3u=False,
+            user_id=user_id,
+            queued_by='doctor',
         )
         job_ids = queued['job_ids']
         await activity_service.log_activity(

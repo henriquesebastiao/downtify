@@ -793,6 +793,21 @@ export default {
     fromWatch: 'Da {name}',
     fromWatchTitle:
       'Il Monitoraggio lo sta scaricando per {name}. Apri il monitoraggio.',
+    queuedBy: {
+      title: 'Cosa ha messo questo brano in coda',
+      song: 'Brano singolo',
+      playlist: 'Playlist: {name}',
+      playlistAny: 'Download di playlist',
+      album: 'Album: {name}',
+      albumAny: 'Download di album',
+      csv: 'Importazione CSV: {name}',
+      csvAny: 'Importazione CSV',
+      doctor: 'Doctor: completa gli album',
+      backup: 'Ripristino da backup',
+      replace: 'Sostituisci audio',
+      low_bitrate: 'Rapporto bitrate basso',
+      app: "Richiesto da un'app musicale",
+    },
     watches: 'Download per i monitoraggi',
     watchesHint:
       'I monitoraggi da cui provengono i brani di questa coda. Aprine uno per metterlo in pausa o smettere di monitorarlo.',

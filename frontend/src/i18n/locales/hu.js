@@ -764,6 +764,21 @@ export default {
     fromWatch: 'Innen: {name}',
     fromWatchTitle:
       'A Figyelő ezt a(z) {name} miatt tölti le. Megnyitja a figyelést.',
+    queuedBy: {
+      title: 'Mi tette ezt a dalt a sorba',
+      song: 'Egyetlen dal',
+      playlist: 'Lejátszási lista: {name}',
+      playlistAny: 'Lejátszási lista letöltése',
+      album: 'Album: {name}',
+      albumAny: 'Album letöltése',
+      csv: 'CSV-import: {name}',
+      csvAny: 'CSV-import',
+      doctor: 'Doctor: albumok kiegészítése',
+      backup: 'Visszaállítás mentésből',
+      replace: 'Hang cseréje',
+      low_bitrate: 'Alacsony bitráta jelentés',
+      app: 'Egy zenei alkalmazás kérte',
+    },
     watches: 'Letöltések figyelésekhez',
     watchesHint:
       'A Figyelő figyelései, amelyekből a sorban lévő dalok jönnek. Nyiss meg egyet a szüneteltetéshez vagy leállításhoz.',

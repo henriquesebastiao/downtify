@@ -762,6 +762,21 @@ export default {
     fromWatch: 'De {name}',
     fromWatchTitle:
       'O Monitor está baixando isto para {name}. Abre o monitoramento.',
+    queuedBy: {
+      title: 'O que colocou esta música na fila',
+      song: 'Música avulsa',
+      playlist: 'Playlist: {name}',
+      playlistAny: 'Download de playlist',
+      album: 'Álbum: {name}',
+      albumAny: 'Download de álbum',
+      csv: 'Importação CSV: {name}',
+      csvAny: 'Importação CSV',
+      doctor: 'Doctor: completar álbuns',
+      backup: 'Restauração de backup',
+      replace: 'Substituir áudio',
+      low_bitrate: 'Relatório de bitrate baixo',
+      app: 'Pedida por um app de música',
+    },
     watches: 'Baixando para monitoramentos',
     watchesHint:
       'Os monitoramentos de onde vêm as músicas desta fila. Abra um para pausá-lo ou parar de monitorar.',

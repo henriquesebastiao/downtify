@@ -404,6 +404,7 @@ def _start_job(
     user_id: int,
 ) -> str:
     song = _job_song(file, entry, candidate)
+    download_service.mark_queued_by(song, 'low_bitrate')
     job_id = download_service.register_job(
         song, status='queued', user_id=user_id
     )

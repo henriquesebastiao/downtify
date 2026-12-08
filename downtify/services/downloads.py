@@ -455,6 +455,42 @@ def _song_for_download(url: str) -> dict[str, Any]:
 #: once share one download instead of writing one file twice.
 _download_locks: dict[str, asyncio.Lock] = {}
 
+#: Song key saying what put a job in the queue (#394, item 8):
+#: ``{kind, name?, url?}``. Kept on the song itself, so every job event,
+#: ``GET /api/queue``, the saved pending and failed copies and a
+#: restart all carry it without a field of their own. Monitor's songs
+#: say it with ``watch`` instead (see ``monitor.with_watch``).
+QUEUED_BY = 'queued_by'
+
+#: The kinds the queue knows how to name.
+QUEUED_BY_KINDS = frozenset({
+    'song',  # one song (a link, search, Discover, Retry)
+    'playlist',  # a playlist download
+    'album',  # an album download
+    'csv',  # a CSV import
+    'doctor',  # Doctor → Complete albums
+    'backup',  # songs missing after a backup restore
+    'replace',  # Replace audio
+    'low_bitrate',  # Low-bitrate report → Replace
+    'app',  # a music app, through the Subsonic API
+})
+
+
+def mark_queued_by(
+    song: dict[str, Any], kind: str, name: str = '', url: str = ''
+) -> dict[str, Any]:
+    """Say on *song* what queued it, unless it already says: a retried
+    song keeps what first queued it. Returns *song*."""
+
+    if kind in QUEUED_BY_KINDS and not isinstance(song.get(QUEUED_BY), dict):
+        origin: dict[str, str] = {'kind': kind}
+        if str(name or '').strip():
+            origin['name'] = str(name).strip()[:200]
+        if str(url or '').startswith('https://'):
+            origin['url'] = str(url)[:500]
+        song[QUEUED_BY] = origin
+    return song
+
 
 def register_job(
     song: dict[str, Any], status: str = 'queued', user_id: int = 0
