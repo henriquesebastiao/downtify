@@ -2049,6 +2049,84 @@ export default {
     nextTry: 'следващ опит {when}',
     nextTryNextCheck: 'нов опит при следващата проверка',
   },
+  songDetails: {
+    menu: 'Подробности за песента',
+    title: 'Подробности за песента',
+    body: 'Какво е запазил Downtify за този файл и как съвпада в Navidrome.',
+    failed: 'Подробностите не се заредиха. Достъпен ли е още Downtify?',
+    fileTitle: 'Файл',
+    stored: 'Запазен като',
+    onDisk: 'На сървъра',
+    missing: 'Файлът липсва',
+    size: 'Размер',
+    modified: 'Променен',
+    tagsTitle: 'Тагове във файла',
+    tag: {
+      title: 'Заглавие',
+      artists: 'Изпълнители',
+      album: 'Албум',
+      album_artist: 'Изпълнител на албума',
+      track_number: 'Песен №',
+      year: 'Година',
+      duration: 'Дължина',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Запазено от Downtify',
+    spotify: 'Песен в Spotify',
+    provider: 'Изтеглено от',
+    watches: 'Наблюдения',
+    watchCount: { one: 'В {count} наблюдение', other: 'В {count} наблюдения' },
+    contentKey: 'Ключ на съдържанието',
+    none: 'Няма',
+    unknown: 'Неизвестно',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'Navidrome не е настроен или синхронизирането на плейлисти към него е изключено.',
+    savedId: 'Запазен идентификатор:',
+    noSavedId:
+      'Все още няма запазен идентификатор на песен в Navidrome за този файл.',
+    savedBy: {
+      content_key: 'намерен по съдържанието на файла',
+      filename: 'намерен по името на файла',
+      spotify_id: 'намерен по Spotify идентификатор',
+      earlier: 'намерен по-рано',
+    },
+    check: 'Провери в Navidrome сега',
+    unreachable:
+      'Няма връзка с Navidrome. Проверете адреса и данните за вход в Настройки.',
+    savedFound:
+      'Запазеният идентификатор все още е песен в Navidrome: {title}.',
+    savedGone:
+      'Запазеният идентификатор вече не е в Navidrome (повторно сканиране или преместен файл променят идентификаторите).',
+    verdict: {
+      matched:
+        'Navidrome има тази песен, така че плейлистите могат да я включат.',
+      moved:
+        'Navidrome има тази песен, но с различен идентификатор от запазения.',
+      savedGone: 'Navidrome няма песен, която съвпада с този файл.',
+      noMatch:
+        'Navidrome намери песни, но нито една не мина проверките по-долу.',
+      noResults:
+        'Търсенето в Navidrome не намери нищо за тази песен. Сканирал ли е Navidrome папката си?',
+    },
+    method: {
+      path: 'съвпадение по път на файла',
+      tags: 'съвпадение по тагове и дължина',
+      title_artist: 'съвпадение по заглавие, изпълнител и дължина',
+      title: 'съвпадение по заглавие и дължина',
+      any: 'съвпадение',
+    },
+    searches: 'Търсения на Downtify',
+    found: { one: '{count} намерена', other: '{count} намерени' },
+    fallback: 'резервно',
+    offered: 'Песни, предложени от Navidrome',
+    checks: {
+      path: 'път',
+      title: 'заглавие',
+      artist: 'изпълнител',
+      length: 'дължина',
+    },
+  },
   origin: {
     menu: 'Откъде е дошла',
     title: 'Откъде е дошла тази песен',

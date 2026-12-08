@@ -63,6 +63,11 @@ from downtify.downloads.downloader import (
 from downtify.downloads.queue import (
     queue_pause,
 )
+from downtify.integrations.navidrome import (
+    NavidromeClient,
+    _effective_navidrome_settings,
+)
+from downtify.library import song_details as song_details_lib
 from downtify.library.catalog import (
     refresh_library_listing_files,
     resolve_library_file,
@@ -862,3 +867,59 @@ async def control_loudness(request: Request, action: str) -> Any:
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return await asyncio.to_thread(runner.status)
+
+
+# ── Song details (#394, item 3) ─────────────────────────────────────────
+
+
+def _song_details(file: str) -> dict[str, Any]:
+    stores = song_details_lib.SongDetailsStores(
+        track_index=state.track_index,
+        file_providers=state.file_providers,
+        monitor_db=state.monitor_db,
+        navidrome_index=state.navidrome_index,
+        navidrome_enabled=bool(
+            state.settings.get('sync_navidrome', True)
+            and _effective_navidrome_settings(state.settings).get('enabled')
+        ),
+    )
+    found = song_details_lib.song_details(
+        file, app_state.library_context(), stores
+    )
+    if found is None:
+        raise HTTPException(status_code=404, detail='Not a library file')
+    return found
+
+
+@router.get('/api/library/song-details')
+async def library_song_details(file: str = '') -> dict[str, Any]:
+    """Everything Downtify saved about one library file (admins: it
+    shows where files are on the server). Reads only; see
+    :mod:`downtify.library.song_details`."""
+
+    return await asyncio.to_thread(_song_details, file)
+
+
+@router.get('/api/library/song-details/navidrome')
+async def library_song_details_navidrome(file: str = '') -> dict[str, Any]:
+    """Ask Navidrome now how this file matches: the saved id, and every
+    search playlist sync would make with the songs it offered (``409
+    navidrome_off`` when Navidrome isn't set up)."""
+
+    details = await asyncio.to_thread(_song_details, file)
+    if not details['navidrome'].get('enabled'):
+        raise HTTPException(status_code=409, detail='navidrome_off')
+    client = NavidromeClient(_effective_navidrome_settings(state.settings))
+    if not client.configured():
+        raise HTTPException(status_code=409, detail='navidrome_off')
+    try:
+        return await asyncio.to_thread(
+            song_details_lib.navidrome_check, client, details
+        )
+    except Exception as exc:
+        logger.info(
+            'Song details: Navidrome check failed: {}', type(exc).__name__
+        )
+        raise HTTPException(
+            status_code=502, detail='navidrome_unreachable'
+        ) from exc

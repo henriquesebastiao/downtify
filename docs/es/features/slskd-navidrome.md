@@ -126,6 +126,10 @@ Las canciones se asocian a las de Navidrome primero por ruta, luego por etiqueta
 Cuando se actualiza una playlist (tras borrados, **Reparar rutas de la biblioteca** o **Descargar las que faltan** en una playlist ya completa), un archivo de la biblioteca registrado para una canción de Spotify se **borra del disco** si su título/artista incrustados claramente no coinciden con esa canción — Downtify lo trata como una descarga equivocada. Tenlo en cuenta si editas etiquetas a mano.
 :::
 
+### Cuando falta una canción en una playlist de Navidrome
+
+Los administradores pueden abrir **Detalles de la canción** desde el menú de una canción en la Biblioteca. Muestra lo que Downtify guardó sobre el archivo: dónde está en el servidor, sus etiquetas, su canción de Spotify, qué fuente la descargó, en cuántos seguimientos está y el ID de canción de Navidrome guardado. **Comprobar en Navidrome ahora** hace las mismas búsquedas que la sincronización de playlists y lista las canciones que ofreció Navidrome, con las comprobaciones que pasó cada una (ruta, título, artista, duración) y cómo se hizo la coincidencia, o por qué no la hubo. Si Navidrome no encontró nada, puede que aún no haya escaneado la carpeta; si todas las canciones fallan la comprobación de ruta, consulta *Navidrome oculta dónde están sus archivos* más arriba.
+
 ### Portada de la playlist
 
 Nada que configurar: con [Guardar la portada de la playlist](playlist-cover-art.md) activado, Navidrome recoge el `.jpg` que Downtify escribe junto al M3U de la playlist como **imagen auxiliar (sidecar)** — su propia forma de resolver la imagen de las playlists — siempre que su carpeta de música cubra ese archivo. Downtify no hace ninguna llamada a la API para ello.

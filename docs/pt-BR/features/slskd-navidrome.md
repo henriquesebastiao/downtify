@@ -126,6 +126,10 @@ As faixas são associadas às músicas do Navidrome primeiro pelo caminho, depoi
 Quando uma playlist é atualizada (depois de exclusões, **Corrigir caminhos da biblioteca** ou **Baixar o que falta** numa playlist já completa), um arquivo da biblioteca registrado para uma faixa do Spotify é **excluído do disco** se o título/artista embutido claramente não corresponder àquela faixa — o Downtify o trata como um download errado. Tenha isso em mente se você edita tags à mão.
 :::
 
+### Quando uma música falta em uma playlist do Navidrome
+
+Administradores podem abrir **Detalhes da música** pelo menu de uma música na Biblioteca. Ele mostra o que o Downtify salvou sobre o arquivo: onde ele está no servidor, as tags, a faixa do Spotify, qual fonte o baixou, em quantos monitoramentos está e o ID de música do Navidrome salvo. **Verificar no Navidrome agora** faz as mesmas buscas que a sincronização de playlists e lista as músicas oferecidas pelo Navidrome, com as verificações que cada uma passou (caminho, título, artista, duração) e como a correspondência foi feita, ou por que não houve. Se o Navidrome não encontrou nada, talvez ainda não tenha varrido a pasta; se todas as músicas falharem na verificação de caminho, veja *O Navidrome esconde onde estão os arquivos* acima.
+
 ### Capa da playlist
 
 Nada a configurar: com [Salvar a capa da playlist](playlist-cover-art.md) ligado, o Navidrome pega o `.jpg` que o Downtify grava ao lado do M3U da playlist como uma **imagem auxiliar (sidecar)** — a forma dele de resolver a arte de playlists — desde que a pasta de música dele cubra esse arquivo. O Downtify não faz nenhuma chamada de API para isso.

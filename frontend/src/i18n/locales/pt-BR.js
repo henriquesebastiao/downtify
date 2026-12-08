@@ -2070,6 +2070,87 @@ export default {
     nextTry: 'próxima tentativa {when}',
     nextTryNextCheck: 'tentada de novo na próxima verificação',
   },
+  songDetails: {
+    menu: 'Detalhes da música',
+    title: 'Detalhes da música',
+    body: 'O que o Downtify salvou sobre este arquivo e como ele corresponde no Navidrome.',
+    failed:
+      'Não foi possível carregar os detalhes. O Downtify ainda está acessível?',
+    fileTitle: 'Arquivo',
+    stored: 'Salvo como',
+    onDisk: 'No servidor',
+    missing: 'Arquivo ausente',
+    size: 'Tamanho',
+    modified: 'Alterado',
+    tagsTitle: 'Tags no arquivo',
+    tag: {
+      title: 'Título',
+      artists: 'Artistas',
+      album: 'Álbum',
+      album_artist: 'Artista do álbum',
+      track_number: 'Faixa',
+      year: 'Ano',
+      duration: 'Duração',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Salvo pelo Downtify',
+    spotify: 'Faixa do Spotify',
+    provider: 'Baixado de',
+    watches: 'Monitoramentos',
+    watchCount: {
+      one: 'Em {count} monitoramento',
+      other: 'Em {count} monitoramentos',
+    },
+    contentKey: 'Chave de conteúdo',
+    none: 'Nenhum',
+    unknown: 'Desconhecido',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'O Navidrome não está configurado ou a sincronização de playlists com ele está desligada.',
+    savedId: 'ID da música salvo:',
+    noSavedId:
+      'Ainda não há um ID de música do Navidrome salvo para este arquivo.',
+    savedBy: {
+      content_key: 'encontrado pelo conteúdo do arquivo',
+      filename: 'encontrado pelo nome do arquivo',
+      spotify_id: 'encontrado pelo ID do Spotify',
+      earlier: 'encontrado antes',
+    },
+    check: 'Verificar no Navidrome agora',
+    unreachable:
+      'Não foi possível acessar o Navidrome. Confira o endereço e o login nas Configurações.',
+    savedFound: 'O ID salvo ainda é uma música no Navidrome: {title}.',
+    savedGone:
+      'O ID salvo não está mais no Navidrome (uma nova varredura ou um arquivo movido muda os IDs).',
+    verdict: {
+      matched:
+        'O Navidrome tem esta música, então as playlists podem incluí-la.',
+      moved: 'O Navidrome tem esta música, com um ID diferente do salvo.',
+      savedGone:
+        'O Navidrome não tem nenhuma música que corresponda a este arquivo.',
+      noMatch:
+        'O Navidrome encontrou músicas, mas nenhuma passou nas verificações abaixo.',
+      noResults:
+        'A busca do Navidrome não encontrou nada para esta música. O Navidrome já varreu a pasta dele?',
+    },
+    method: {
+      path: 'correspondência pelo caminho do arquivo',
+      tags: 'correspondência por tags e duração',
+      title_artist: 'correspondência por título, artista e duração',
+      title: 'correspondência por título e duração',
+      any: 'correspondência',
+    },
+    searches: 'Buscas feitas pelo Downtify',
+    found: { one: '{count} encontrada', other: '{count} encontradas' },
+    fallback: 'alternativa',
+    offered: 'Músicas oferecidas pelo Navidrome',
+    checks: {
+      path: 'caminho',
+      title: 'título',
+      artist: 'artista',
+      length: 'duração',
+    },
+  },
   origin: {
     menu: 'De onde veio',
     title: 'De onde veio esta música',

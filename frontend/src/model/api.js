@@ -1058,6 +1058,17 @@ function youtubeUpgradeNightly(on) {
   return API.put(`${YOUTUBE_UPGRADE}/nightly`, { on })
 }
 
+// ── Song details (admins) ─────────────────────────────────────────
+// What Downtify saved about one library file.
+function getSongDetails(file) {
+  return API.get('/api/library/song-details', { params: { file } })
+}
+
+// Ask Navidrome now how that file matches (a few searches).
+function checkSongInNavidrome(file) {
+  return API.get('/api/library/song-details/navidrome', { params: { file } })
+}
+
 // ── Replacing a track's audio ─────────────────────────────────────
 function getReplaceCandidates(file, query = '') {
   return API.get('/api/library/replace/candidates', {
@@ -1829,6 +1840,8 @@ export default {
   youtubeUpgradeStop,
   youtubeUpgradeRetry,
   youtubeUpgradeNightly,
+  getSongDetails,
+  checkSongInNavidrome,
   getReplaceCandidates,
   replaceAudio,
   replaceAudioFromFile,

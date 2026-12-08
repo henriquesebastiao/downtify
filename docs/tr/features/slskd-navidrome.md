@@ -126,6 +126,10 @@ Parçalar Navidrome şarkılarıyla önce yola, sonra etiketlere göre eşleşti
 Bir çalma listesi yenilendiğinde (silmelerden, **Kitaplık yollarını düzelt**’ten ya da zaten tam bir çalma listesinde **Eksikleri indir**’den sonra), bir Spotify parçası için kaydedilmiş bir kitaplık dosyası, gömülü başlığı/sanatçısı o parçayla açıkça uyuşmuyorsa **diskten silinir** — Downtify bunu yanlış bir indirme sayar. Etiketleri elle düzenliyorsanız bunu aklınızda tutun.
 :::
 
+### Bir şarkı Navidrome çalma listesinde yoksa
+
+Yöneticiler Kütüphane'de bir şarkının menüsünden **Şarkı ayrıntıları**'nı açabilir. Downtify'ın dosya hakkında kaydettiklerini gösterir: sunucudaki yeri, etiketleri, Spotify parçası, hangi kaynağın indirdiği, kaç izlemede olduğu ve kayıtlı Navidrome şarkı kimliği. **Navidrome'da şimdi kontrol et**, çalma listesi eşitlemenin yaptığı aramaların aynısını yapar ve Navidrome'un sunduğu şarkıları, her birinin geçtiği kontrollerle (yol, başlık, sanatçı, süre) ve eşleşmenin nasıl yapıldığıyla ya da neden yapılmadığıyla listeler. Navidrome hiçbir şey bulmadıysa klasörü henüz taramamış olabilir; tüm şarkılar yol kontrolünde kalıyorsa yukarıdaki *Navidrome dosyalarının yerini gizliyor* bölümüne bakın.
+
 ### Çalma listesi kapağı
 
 Kurulacak bir şey yok: [Çalma listesi kapağını kaydet](playlist-cover-art.md) açıkken Navidrome, Downtify’ın çalma listesinin M3U’sunun yanına yazdığı `.jpg`’yi, müzik klasörü o dosyayı kapsadığı sürece bir **yan görüntü (sidecar)** olarak — çalma listesi görsellerini çözmenin kendi yolu — alır. Downtify bunun için hiçbir API çağrısı yapmaz.
