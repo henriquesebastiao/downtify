@@ -2548,6 +2548,10 @@ export default {
         'Bu hesap kitaplık taraması başlatamaz — Navidrome bunu yalnızca yöneticilere verir. Yeni şarkılar daha erken görünsün diye yönetici kullanıcı adını ve parolasını doldurun.',
       scan_not_admin_separate:
         'Girilen yönetici hesabı yönetici değil, bu yüzden kitaplık taraması başlatamaz.',
+      paths_real:
+        "Navidrome dosyalarının nerede olduğunu Downtify'a söylüyor, bu yüzden şarkılar dosyaya göre eşleşiyor.",
+      paths_generated:
+        "Navidrome dosyalarının yerini gizliyor, bu yüzden bazı şarkılar çalma listelerinde eksik kalabilir. Navidrome'da Players'ı açın, “{detail}” öğesini düzenleyin ve Report Real Path'i açın.",
       scan_bad_admin:
         'Navidrome yönetici kullanıcı adını veya parolasını reddetti.',
     },

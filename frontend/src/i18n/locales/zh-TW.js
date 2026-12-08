@@ -2422,6 +2422,10 @@ export default {
         '這個帳號無法啟動媒體庫掃描，Navidrome 只允許管理員執行。請填寫管理員使用者名稱和密碼，新歌曲才能更快出現。',
       scan_not_admin_separate:
         '這個管理員帳號實際上不是管理員，因此無法啟動媒體庫掃描。',
+      paths_real:
+        'Navidrome 會告訴 Downtify 檔案所在位置，因此依檔案比對歌曲。',
+      paths_generated:
+        'Navidrome 隱藏了檔案所在位置，因此部分歌曲可能不會出現在播放清單中。請在 Navidrome 中開啟 Players，編輯「{detail}」並開啟 Report Real Path。',
       scan_bad_admin: 'Navidrome 拒絕了管理員使用者名稱或密碼。',
     },
     navidromeSync: '在 Navidrome 建立播放清單',

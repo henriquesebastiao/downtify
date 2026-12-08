@@ -2659,6 +2659,10 @@ export default {
         'Questo account non può avviare scansioni della libreria: Navidrome lo consente solo agli amministratori. Inserisci nome utente e password dell’amministratore così i nuovi brani compaiono prima.',
       scan_not_admin_separate:
         'L’account amministratore non è un amministratore, quindi non può avviare scansioni della libreria.',
+      paths_real:
+        'Navidrome dice a Downtify dove si trovano i suoi file, quindi i brani vengono abbinati per file.',
+      paths_generated:
+        'Navidrome nasconde dove si trovano i suoi file, quindi alcuni brani potrebbero mancare dalle playlist. In Navidrome apri Players, modifica «{detail}» e attiva Report Real Path.',
       scan_bad_admin:
         'Navidrome ha rifiutato il nome utente o la password dell’amministratore.',
     },

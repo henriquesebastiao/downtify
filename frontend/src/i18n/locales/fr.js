@@ -2616,6 +2616,10 @@ export default {
         'Ce compte ne peut pas lancer d’analyse de la bibliothèque : Navidrome la réserve aux administrateurs. Renseignez l’identifiant et le mot de passe administrateur pour que les nouveaux morceaux apparaissent plus vite.',
       scan_not_admin_separate:
         'Le compte administrateur indiqué n’est pas administrateur, il ne peut donc pas lancer d’analyses de la bibliothèque.',
+      paths_real:
+        'Navidrome indique à Downtify où se trouvent ses fichiers : les titres sont donc associés par fichier.',
+      paths_generated:
+        'Navidrome cache l’emplacement de ses fichiers : certains titres peuvent manquer dans les playlists. Dans Navidrome, ouvrez Players, modifiez « {detail} » et activez Report Real Path.',
       scan_bad_admin:
         'Navidrome a refusé le nom d’utilisateur ou le mot de passe de l’administrateur.',
     },

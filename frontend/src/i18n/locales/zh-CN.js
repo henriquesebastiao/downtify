@@ -2393,6 +2393,10 @@ export default {
         '此账户无法发起音乐库扫描，Navidrome 仅允许管理员执行。请填写管理员用户名和密码，以便新歌曲更快显示。',
       scan_not_admin_separate:
         '所填管理员账户没有管理员权限，无法发起音乐库扫描。',
+      paths_real:
+        'Navidrome 会告诉 Downtify 文件所在位置，因此按文件匹配歌曲。',
+      paths_generated:
+        'Navidrome 隐藏了文件所在位置，因此部分歌曲可能不会出现在播放列表中。请在 Navidrome 中打开 Players，编辑“{detail}”并开启 Report Real Path。',
       scan_bad_admin: 'Navidrome 拒绝了管理员用户名或密码。',
     },
     navidromeSync: '在 Navidrome 中创建播放列表',

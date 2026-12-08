@@ -99,6 +99,7 @@ Pressione **Testar conexão** sob os campos para verificá-los antes de salvar �
 | **Esta conta não pode iniciar varreduras da biblioteca.** | O Navidrome só deixa admins iniciarem uma varredura, e não avisa quando o Downtify tenta — as músicas novas simplesmente aparecem tarde. Preencha um usuário e uma senha de admin |
 | **A conta de admin não é admin.** | O login de admin informado funciona, mas pertence a um usuário comum |
 | **O Navidrome recusou o usuário ou a senha de admin.** | O login da conta de varredura está errado; o login principal é informado separadamente |
+| **O Navidrome esconde onde estão os arquivos.** | O Navidrome responde com um caminho inventado (artista do álbum / álbum / número - título) a menos que *Report Real Path* esteja ativado para o player do Downtify, então as músicas só podem ser associadas pelo título e algumas ficam fora das playlists sem aviso. No Navidrome, abra **Players**, edite o que tem o nome de cliente do Downtify (`Downtify` por padrão) e ative **Report Real Path**. A verificação olha as primeiras músicas da biblioteca, então uma biblioteca vazia a pula |
 | **O Navidrome recusou o usuário ou a senha.** | O servidor respondeu, mas não a este login |
 | **Não foi possível alcançar … / não respondeu a tempo.** | Endereço ou porta errados, o servidor está fora do ar ou não é alcançável a partir do contêiner do Downtify |
 | **Não parece ser o Navidrome.** | Algo respondeu, mas não a API Subsonic — muitas vezes uma porta errada, ou uma URL base faltando no endereço |

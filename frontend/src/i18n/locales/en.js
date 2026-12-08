@@ -2575,6 +2575,10 @@ export default {
         "This account can't start library scans — Navidrome only lets admins. Fill in the admin username and password so new songs show up sooner.",
       scan_not_admin_separate:
         "The admin account isn't an admin, so it can't start library scans.",
+      paths_real:
+        'Navidrome tells Downtify where its files are, so songs are matched by file.',
+      paths_generated:
+        'Navidrome hides where its files are, so some songs may be left out of playlists. In Navidrome, open Players, edit “{detail}” and turn on Report Real Path.',
       scan_bad_admin: 'Navidrome rejected the admin username or password.',
     },
     navidromeSync: 'Create playlists in Navidrome',

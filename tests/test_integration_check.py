@@ -440,6 +440,7 @@ def _navidrome_server(
     ping: Any = None,
     users: dict[str, Any] | None = None,
     seen: list | None = None,
+    songs: list[dict[str, Any]] | None = None,
 ) -> Callable[..., httpx.Response]:
     """A fake Navidrome: ``ping`` for everyone, ``getUser`` per account.
 
@@ -467,6 +468,8 @@ def _navidrome_server(
             if user not in users:
                 return _subsonic(_failed(40, 'Wrong username or password'))
             return _subsonic(users[user])
+        if endpoint == 'search3':
+            return _subsonic(_ok_body(searchResult3={'song': songs or []}))
         return _response(404)
 
     return fake
@@ -614,7 +617,7 @@ def test_scan_rights_are_not_looked_at_when_scanning_is_off(monkeypatch):
     result = check_navidrome(_navidrome_cfg(scan_after_download=False))
 
     assert 'scan' not in _by_id(result)
-    assert [endpoint for endpoint, _ in seen] == ['ping']
+    assert 'getUser' not in [endpoint for endpoint, _ in seen]
 
 
 def test_a_server_without_getuser_is_skipped_not_blamed(monkeypatch):
@@ -855,3 +858,85 @@ def test_a_failed_test_is_an_answer_not_an_error(monkeypatch, tmp_path):
     # A plain dict is returned, so the client gets a 200 to read.
     assert result['ok'] is False
     assert result['checks'][0]['code'] == 'unreachable'
+
+
+def _song(path: str, **extra: Any) -> dict[str, Any]:
+    return {
+        'id': 's1',
+        'title': 'Mad Sounds',
+        'album': 'AM',
+        'track': 5,
+        'suffix': 'mp3',
+        'path': path,
+        **extra,
+    }
+
+
+def _paths_check(monkeypatch, songs: list[dict[str, Any]]) -> Any:
+    monkeypatch.setattr(
+        navidrome.httpx,
+        'get',
+        _navidrome_server(
+            users={'listener': _admin('listener', True)}, songs=songs
+        ),
+    )
+    return _by_id(check_navidrome(_navidrome_cfg())).get('paths')
+
+
+def test_made_up_paths_are_a_warning_naming_the_player(monkeypatch):
+    # Navidrome's fakePath: <album artist>/<album>/<track> - <title>.<ext>
+    check = _paths_check(
+        monkeypatch, [_song('Arctic Monkeys/AM/05 - Mad Sounds.mp3')]
+    )
+
+    assert (check['status'], check['code'], check['detail']) == (
+        'warn',
+        'generated',
+        'Downtify',
+    )
+
+
+def test_real_paths_are_fine(monkeypatch):
+    check = _paths_check(
+        monkeypatch,
+        [_song('/music/Arctic Monkeys - Mad Sounds.mp3')],
+    )
+
+    assert (check['status'], check['code']) == ('ok', 'real')
+
+
+def test_a_windows_navidrome_path_counts_as_real(monkeypatch):
+    check = _paths_check(
+        monkeypatch, [_song(r'D:\Music\Arctic Monkeys - Mad Sounds.mp3')]
+    )
+
+    assert check['code'] == 'real'
+
+
+def test_a_made_up_path_with_no_album_artist_is_still_made_up(monkeypatch):
+    check = _paths_check(
+        monkeypatch, [_song('/AM/01-05 - Mad Sounds.mp3', discNumber=1)]
+    )
+
+    assert check['code'] == 'generated'
+
+
+def test_an_empty_library_says_nothing_about_paths(monkeypatch):
+    assert _paths_check(monkeypatch, []) is None
+
+
+def test_the_path_check_asks_as_the_downtify_player(monkeypatch):
+    # Report Real Path is set per player, which Navidrome keys by the
+    # client name, so the check must use the same one as playlist sync.
+    seen_clients: list[str] = []
+    server = _navidrome_server(users={'listener': _admin('listener', True)})
+
+    def fake(url: str, **kwargs: Any) -> httpx.Response:
+        seen_clients.append(parse_qs(urlparse(url).query).get('c', [''])[0])
+        return server(url, **kwargs)
+
+    monkeypatch.setattr(navidrome.httpx, 'get', fake)
+
+    check_navidrome(_navidrome_cfg(client_name='Downtify-test'))
+
+    assert set(seen_clients) == {'Downtify-test'}

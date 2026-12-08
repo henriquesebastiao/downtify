@@ -322,6 +322,66 @@ def _navidrome_scan(
     return None
 
 
+#: Songs looked at to tell real paths from made-up ones.
+_PATH_SAMPLE = 20
+
+_DRIVE = re.compile(r'^[A-Za-z]:[\\/]')
+
+
+def _generated_path(song: dict[str, Any]) -> bool:
+    """True when *song*'s ``path`` is the one Navidrome makes up.
+
+    Unless its player has *Report Real Path* on, Navidrome answers with
+    ``<album artist>/<album>/<disc>-<track> - <title>.<suffix>`` (see
+    ``fakePath`` in its ``server/subsonic/helpers.go``) instead of where
+    the file is. That made-up path is never absolute; a real one is.
+    The tail is compared too, for the rare empty album artist that makes
+    a made-up path start with ``/``.
+    """
+
+    path = str(song.get('path') or '')
+    if not path:
+        return False
+    if not (path.startswith(('/', '\\')) or _DRIVE.match(path)):
+        return True
+    name = str(song.get('title') or '').replace('/', '_')
+    try:
+        track = int(song.get('track') or 0)
+        disc = int(song.get('discNumber') or 0)
+    except (TypeError, ValueError):
+        return False
+    if track:
+        name = f'{track:02d} - {name}'
+    if disc:
+        name = f'{disc:02d}-{name}'
+    album = str(song.get('album') or '').replace('/', '_')
+    suffix = str(song.get('suffix') or '')
+    return path.endswith(f'/{album}/{name}.{suffix}')
+
+
+def _navidrome_paths(client: NavidromeClient) -> Optional[dict[str, str]]:
+    """Whether Navidrome tells this player where its files really are.
+
+    Matching a downloaded song to Navidrome's copy goes by path first.
+    With made-up paths only the title search is left, which misses songs
+    Navidrome titles differently, so a playlist quietly lacks a few. An
+    empty search lists the first songs of the library; ``None`` when it
+    has none or the search fails (nothing to tell either way).
+    """
+
+    try:
+        songs = client._search3_songs('', song_count=_PATH_SAMPLE)
+    except Exception as exc:
+        _log_failure('navidrome paths', exc)
+        return None
+    songs = [song for song in songs if song.get('path')]
+    if not songs:
+        return None
+    if all(_generated_path(song) for song in songs):
+        return _check('paths', STATUS_WARN, 'generated', client.client_name)
+    return _check('paths', STATUS_OK, 'real')
+
+
 def check_navidrome(cfg: dict[str, Any]) -> dict[str, Any]:
     """Test a normalized Navidrome configuration (see ``_effective_navidrome_settings``)."""
 
@@ -344,6 +404,9 @@ def check_navidrome(cfg: dict[str, Any]) -> dict[str, Any]:
         scan = _navidrome_scan(client, cfg)
         if scan is not None:
             checks.append(scan)
+    paths = _navidrome_paths(client)
+    if paths is not None:
+        checks.append(paths)
     name = str(body.get('type') or 'Subsonic')
     version = str(body.get('serverVersion') or '')
     return _result(checks, f'{name} {version}'.strip())
