@@ -1957,6 +1957,23 @@ export default {
       not_own: 'Colaboración o bootleg',
     },
   },
+  reconcile: {
+    heldTitle:
+      'Faltan {count} canciones descargadas en las carpetas de la biblioteca',
+    heldBody:
+      'Es una gran parte de las {checked} canciones que han descargado los seguimientos, así que Downtify no las ha olvidado: puede que una carpeta de música no esté montada o accesible. No se vuelve a descargar nada hasta que decidas. Si la carpeta vuelve, esto desaparece en la próxima comprobación horaria.',
+    heldSample: 'Mostrar las primeras {count}',
+    forget: 'Olvidarlas',
+    forgetTitle: '¿Olvidar {count} canciones que faltan?',
+    forgetBody:
+      'Sus seguimientos las volverán a descargar en la próxima comprobación. Hazlo solo si los archivos de verdad ya no están, no si una carpeta solo está desconectada.',
+    forgotten: 'Olvidadas: {count}. Sus seguimientos las volverán a descargar.',
+    failed: 'No ha funcionado. ¿Sigue accesible Downtify?',
+    removedTitle: 'Canciones olvidadas porque falta su archivo ({count})',
+    removedBody:
+      'Una vez por hora Downtify revisa las canciones que han descargado los seguimientos. Una canción cuyo archivo ya no está en ninguna carpeta de la biblioteca se olvida, y su seguimiento la vuelve a descargar en la próxima comprobación.',
+    clear: 'Vaciar lista',
+  },
   watchProgress: {
     title: 'Progreso de descarga',
     titleArtists: 'Artistas vigilados: progreso de descarga',

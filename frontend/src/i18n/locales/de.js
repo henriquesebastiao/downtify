@@ -1989,6 +1989,23 @@ export default {
       not_own: 'Gastauftritt oder Bootleg',
     },
   },
+  reconcile: {
+    heldTitle:
+      '{count} heruntergeladene Songs fehlen in den Bibliotheksordnern',
+    heldBody:
+      'Das ist ein großer Teil der {checked} Songs, die Watches heruntergeladen haben, daher hat Downtify sie nicht vergessen: Ein Musikordner ist vielleicht nicht eingehängt oder erreichbar. Nichts wird erneut geladen, bis du entscheidest. Kommt der Ordner zurück, verschwindet dieser Hinweis bei der nächsten stündlichen Prüfung.',
+    heldSample: 'Die ersten {count} zeigen',
+    forget: 'Vergessen',
+    forgetTitle: '{count} fehlende Songs vergessen?',
+    forgetBody:
+      'Ihre Watches laden sie bei der nächsten Prüfung erneut herunter. Tu das nur, wenn die Dateien wirklich weg sind, nicht wenn ein Ordner nur offline ist.',
+    forgotten: 'Vergessen: {count}. Ihre Watches laden sie erneut herunter.',
+    failed: 'Das hat nicht geklappt. Ist Downtify noch erreichbar?',
+    removedTitle: 'Songs vergessen, weil ihre Datei fehlt ({count})',
+    removedBody:
+      'Einmal pro Stunde prüft Downtify die Songs, die Watches heruntergeladen haben. Ein Song, dessen Datei in keinem Bibliotheksordner mehr liegt, wird vergessen, und sein Watch lädt ihn bei der nächsten Prüfung erneut.',
+    clear: 'Liste leeren',
+  },
   watchProgress: {
     title: 'Download-Fortschritt',
     titleArtists: 'Beobachtete Künstler: Download-Fortschritt',

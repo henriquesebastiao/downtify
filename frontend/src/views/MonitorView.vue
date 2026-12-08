@@ -17,6 +17,8 @@
 
     <UiTabs :items="tabs" :model-value="tab" />
 
+    <ReconcileSummary />
+
     <form
       v-if="tab !== 'wanted'"
       ref="watchForm"
@@ -805,6 +807,7 @@ import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import UiTabs from '/src/components/ui/UiTabs.vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
+import ReconcileSummary from '/src/components/monitor/ReconcileSummary.vue'
 import ReleaseFilters from '/src/components/monitor/ReleaseFilters.vue'
 import ArtistSuggestions from '/src/components/monitor/ArtistSuggestions.vue'
 import ArtistNameSearch from '/src/components/monitor/ArtistNameSearch.vue'

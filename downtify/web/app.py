@@ -92,7 +92,7 @@ from downtify.library.visibility import LibraryVisibility
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
 from downtify.metadata import spotify_hashes
-from downtify.monitor import watch_reads
+from downtify.monitor import reconcile_log, watch_reads
 from downtify.monitor.core import (
     PlaylistMonitorDB,
     monitor_loop,
@@ -643,6 +643,10 @@ def build_app() -> FastAPI:
         db_path = db_runtime.db_target('monitor', paths.DATABASE_DIR)
         with timings.step('opening the watch database'):
             app_state.state.monitor_db = PlaylistMonitorDB(db_path)
+        # What the hourly sweep of downloaded songs forgot, or held
+        # back (downtify/monitor/reconcile_log.py), kept across
+        # restarts. Before the sweep starts, or its first result is lost.
+        reconcile_log.configure(paths.DATABASE_DIR / reconcile_log.FILE_NAME)
         app_state.state.downloader.download_policy = (
             app_state.state.monitor_db.download_policy
         )

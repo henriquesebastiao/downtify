@@ -1939,6 +1939,22 @@ export default {
       not_own: 'Participação ou bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} músicas baixadas sumiram das pastas da biblioteca',
+    heldBody:
+      'É uma boa parte das {checked} músicas que os monitoramentos baixaram, então o Downtify não as esqueceu: talvez uma pasta de música não esteja montada ou acessível. Nada é baixado de novo até você decidir. Se a pasta voltar, isto some na próxima verificação de hora em hora.',
+    heldSample: 'Mostrar as primeiras {count}',
+    forget: 'Esquecer',
+    forgetTitle: 'Esquecer {count} músicas que sumiram?',
+    forgetBody:
+      'Os monitoramentos as baixam de novo na próxima verificação. Só faça isso se os arquivos realmente sumiram, não se uma pasta só está offline.',
+    forgotten: 'Esquecidas: {count}. Os monitoramentos vão baixá-las de novo.',
+    failed: 'Não deu certo. O Downtify ainda está acessível?',
+    removedTitle: 'Músicas esquecidas porque o arquivo sumiu ({count})',
+    removedBody:
+      'Uma vez por hora o Downtify confere as músicas que os monitoramentos baixaram. Uma música cujo arquivo não está em nenhuma pasta da biblioteca é esquecida, e o monitoramento a baixa de novo na próxima verificação.',
+    clear: 'Limpar lista',
+  },
   watchProgress: {
     title: 'Progresso do download',
     titleArtists: 'Artistas monitorados: progresso do download',
