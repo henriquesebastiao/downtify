@@ -15,7 +15,7 @@ Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-use
 - **Läuft gerade**: jede große Aufgabe, die läuft, mit Fortschritt und, sobald genug Daten da sind, der ungefähren Restdauer. **Details** öffnet die eigene Ansicht der Aufgabe, wo du sie pausieren oder stoppen kannst.
 - **In der Warteschlange**: Aufgaben, die bereit sind, aber auf ihren Zug warten, in der Reihenfolge. **Entfernen** nimmt eine aus der Schlange.
 - **Durch einen Neustart gestoppt**: Aufgaben, die liefen oder warteten, als Downtify neu gestartet wurde. Wo die Seite die Aufgabe selbst starten kann, startet **Erneut starten** sie von vorn. Sonst bringt dich **Öffnen** zur Ansicht der Aufgabe.
-- **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und der Lautheits-Scan). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht.
+- **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und der Lautheits-Scan; außerdem das Verbessern der Playlist- und Album-Cover). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht.
 - **Zuletzt**: die letzten Aufgaben, die fertig wurden, gestoppt wurden oder fehlschlugen.
 
 Die Seite aktualisiert sich alle paar Sekunden von selbst und stimmt daher auch nach dem Neuladen oder auf einem anderen Gerät. Die Ansichten dieser Aufgaben bleiben, wo sie sind; sie zeigen jetzt an, wenn eine Aufgabe auf ihren Zug wartet.
@@ -27,7 +27,8 @@ Diese Aufgaben laufen durch die Schlange, egal von wo du sie startest:
 - das [Bibliotheks-Upgrade](library-upgrade.md), Scan und Lauf (Songtexte, Cover, Tags und so weiter);
 - beim [Doctor](doctor.md) die Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und die Umwandlung in MP3;
 - die Suche nach [niedrigen Bitraten](low-bitrate-report.md);
-- der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md)).
+- der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md));
+- die Prüfung der Playlist- und Album-Cover.
 
 Startest du eine, während eine andere beschäftigt ist, sagt dir die Ansicht, an welcher Stelle du stehst, und die Aufgabe startet von selbst, wenn sie dran ist. Nichts geht verloren: Die Schlange wird gespeichert, und nach einem Neustart erscheinen die wartenden Aufgaben unter **Durch einen Neustart gestoppt**. Der Doctor führt jeweils nur eine Prüfung aus: Läuft eine Doctor-Prüfung, wird das Starten einer weiteren mit der Meldung „Doctor ist beschäftigt“ abgelehnt, statt sie in die Schlange zu stellen. Starte sie einfach erneut, wenn die laufende fertig ist.
 

@@ -32,10 +32,11 @@ Ha az **M3U listák írása** ki van kapcsolva, borító sem mentődik: a Downti
 
 | Forrás | Felbontás |
 |--------|-----------|
-| **Spotify** | A legnagyobb kép, amelyet a nyilvános beágyazási oldala a lejátszási listához kínál — ugyanaz, amelyet a számok borítójához is használnak |
+| **Spotify** | A legnagyobb méret, ami a Spotifynál van: 1280×1280 a Spotify saját listáinál és mixeinél („Disney Hits”, „Chill Mix”, „This Is …”), még ha az oldaluk csak 640-et vagy 320-at ad is meg. A többi lista az oldala által kínált legnagyobb képet kapja |
 | **YouTube Music** | Mindig 1200×1200-ban kéri, függetlenül a [Borító felbontásától](download-settings.md#cover-art-resolution), amely csak a számonkénti borítókat érinti |
+| **Deezer** | 1200×1200, bár a Deezer legfeljebb 1000-et ad meg |
 
-Mindkét szolgáltatás JPEG-et szolgáltat ezekhez az URL-ekhez, még ha az eredeti kép PNG volt is, ezért a fájl mindig `.jpg`-ként mentődik.
+Mindkét szolgáltatás JPEG-et szolgáltat ezekhez az URL-ekhez, még ha az eredeti kép PNG volt is, ezért a fájl mindig `.jpg`-ként mentődik. Ha egy képnek nincs nagyobb mérete, a legnagyobb megadott méret lesz használva.
 
 ## Mikor töltődik le
 
@@ -44,7 +45,18 @@ Mindkét szolgáltatás JPEG-et szolgáltat ezekhez az URL-ekhez, még ha az ere
 - **Kézi lejátszásilista-letöltés** — egyszer, amint a lejátszási lista neve feloldódott, az első szám indulása előtt.
 - **[Lejátszási lista figyelő](playlist-monitor.md)** — átfutásonként egyszer, amelynek van letöltenivalója, az adott átfutás első száma előtt. Az az átfutás, amely nem talál semmi újat, nem tölti le újra.
 
+Egy mentett képet sosem cserél le ugyanannak a képnek egy kisebb példánya, például amikor a nagyobb méret egy ellenőrzésnél nem válaszolt. Egy új kép a szolgáltatásnál a méretétől függetlenül lecseréli a régit.
+
 A borító feloldásának vagy letöltésének kudarca (hálózati hiba, kép nélküli lejátszási lista) naplózásra kerül, és kimarad — magát a letöltést soha nem tartja fel és nem buktatja meg.
+
+## Régi képek javítása
+
+Egy régebbi Downtify által mentett képek kisebbek lehetnek annál, ami most a szolgáltatásnál van: 300 vagy 320 pixel ott, ahol 1280 is van. Egy figyelt lejátszási lista képe a következő ellenőrzésnél magától felzárkózik. Ha egyszerre szeretnéd mindet, használd a **Borítók ellenőrzése** vagy a **Borítók javítása** gombot. Ugyanezek a gombok három helyen vannak: a **Beállítások → Letöltések és fájlok** alatt, a **Lejátszási lista borítójának mentése** alatt; a [Doktor](doctor.md) **Kis lejátszásilista- és albumborítók** szakaszában; és a [Karbantartás](maintenance.md) oldal **Feladat indítása** listájában, amely mindig javít.
+
+- A **Borítók ellenőrzése** felsorol minden képet, amely nagyobb lehet, a mostani és az új méretével, és semmit sem változtat. A lista alatti **N borító javítása** aztán elvégzi.
+- A **Borítók javítása** egy lépésben keres és cserél.
+
+Megnéz minden figyelt lejátszási listát, amelynek van mentett képe, és a letöltési mappa minden albummappáját, amelyben van `cover.jpg`. Egy album `cover.jpg`-jét a dalaiban lévő legnagyobb borító váltja, ha az nagyobb, így miután a [könyvtár javítása](library-upgrade.md) 1200 pixeles borítót adott a dalokhoz, a mappa képe követi. A letöltések és a könyvtár javítása mostantól ezt maguktól is megteszik. Egy [meglévő zenei mappa](external-library.md) mappáihoz nem nyúl. Az ellenőrzés a többi nagy feladattal együtt várja a sorát, és a **Leállítás** két kép között fejezi be.
 
 ## A Downtify felületén
 

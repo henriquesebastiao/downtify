@@ -53,6 +53,7 @@ from mutagen import File as MutagenFile
 
 from downtify.downloads.downloader import embed_lyrics, embed_metadata
 from downtify.downloads.queue import queue_pause
+from downtify.library import album_covers
 from downtify.library.cache_keys import file_content_key
 from downtify.library.catalog import (
     UPGRADE_STAGING_MARKER,
@@ -694,6 +695,9 @@ def _write_upgrade(
     if not _commit(stage):
         staged_lrc.unlink(missing_ok=True)
         return 'The rewritten file did not verify; kept the original'
+    if artwork.data:
+        # The album folder's cover.jpg follows the bigger cover.
+        album_covers.follow_song_cover(full.parent, artwork.data)
     if new_lyrics is not None and staged_lrc.exists():
         dest_lrc = lyrics_mod.lrc_path_for(full)
         dest_lrc.parent.mkdir(parents=True, exist_ok=True)

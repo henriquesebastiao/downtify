@@ -763,6 +763,14 @@
                   :aria-label="t('settings.playlistCover')"
                 />
               </SettingRow>
+              <!-- Same check as the Doctor's and the Maintenance page's. -->
+              <SettingRow
+                stacked
+                :label="t('covers.settingsLabel')"
+                :description="t('covers.hint')"
+              >
+                <CoverUpgradePanel compact />
+              </SettingRow>
               <!-- Saved once, the first time an artist's page is opened;
                    the artist edit modal can always pick either by hand. -->
               <SettingRow
@@ -1504,6 +1512,7 @@ import NavidromeRatings from '/src/components/settings/NavidromeRatings.vue'
 import ServerPortSetting from '/src/components/settings/ServerPortSetting.vue'
 import { lazyComponent } from '/src/components/ui/lazy'
 import SettingGroup from '/src/components/settings/SettingGroup.vue'
+import CoverUpgradePanel from '/src/components/covers/CoverUpgradePanel.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
 import SourceOrder from '/src/components/settings/SourceOrder.vue'
 import { onlyOwnServers as onlyOwnServersEnabled } from '/src/lib/providerOrder'

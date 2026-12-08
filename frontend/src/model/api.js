@@ -1552,6 +1552,20 @@ function removeMaintenanceRun(runId) {
   return API.delete(`/api/maintenance/runs/${encodeURIComponent(runId)}`)
 }
 
+// ── Playlist and album covers ───────────────────────────────────────
+function coverCheck() {
+  return API.get('/api/covers/check', { quiet: true })
+}
+
+/** lookOnly: list what could be bigger and write nothing. */
+function startCoverCheck(lookOnly) {
+  return API.post('/api/covers/check', { look_only: Boolean(lookOnly) })
+}
+
+function stopCoverCheck() {
+  return API.post('/api/covers/check/stop')
+}
+
 // ── Queue ────────────────────────────────────────────────────────────
 function getQueue() {
   return API.get('/api/queue')
@@ -1729,6 +1743,9 @@ export default {
   maintenance,
   startMaintenance,
   removeMaintenanceRun,
+  coverCheck,
+  startCoverCheck,
+  stopCoverCheck,
   controlLoudness,
   editLibraryPlaylistTracks,
   reorderLibraryPlaylist,

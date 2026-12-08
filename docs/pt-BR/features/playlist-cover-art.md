@@ -32,10 +32,11 @@ Com **Gerar playlists M3U** desativado, nenhuma capa é salva também: o Downtif
 
 | Fonte | Resolução |
 |--------|-----------|
-| **Spotify** | A maior imagem que a página pública de incorporação oferece para a playlist — a mesma já usada para a capa das faixas |
+| **Spotify** | O maior tamanho que o Spotify tem: 1280×1280 para as próprias playlists e mixes do Spotify ("Disney Hits", "Chill Mix", "This Is …"), mesmo que a página só indique 640 ou 320. As outras playlists recebem a maior imagem que a página oferece |
 | **YouTube Music** | Sempre solicitada em 1200×1200, independentemente da [Resolução da capa](download-settings.md#cover-art-resolution), que afeta apenas as capas por faixa |
+| **Deezer** | 1200×1200, embora o Deezer indique no máximo 1000 |
 
-Os dois serviços entregam JPEG para essas URLs mesmo quando a arte original era PNG, então o arquivo é sempre salvo como `.jpg`.
+Os dois serviços entregam JPEG para essas URLs mesmo quando a arte original era PNG, então o arquivo é sempre salvo como `.jpg`. Quando o tamanho maior não existe para uma imagem, é usado o maior indicado.
 
 ## Quando é baixada
 
@@ -44,7 +45,18 @@ Os dois serviços entregam JPEG para essas URLs mesmo quando a arte original era
 - **Um download manual de playlist** — uma vez, assim que o nome da playlist é resolvido, antes de a primeira faixa começar.
 - **[Monitor de playlists](playlist-monitor.md)** — uma vez por varredura que tenha algo para baixar, antes da primeira faixa dessa varredura. Uma varredura que não encontra nada novo não busca de novo.
 
+Uma imagem salva nunca é trocada por uma cópia menor da mesma imagem, por exemplo quando o tamanho maior não respondeu em uma verificação. Uma imagem nova no serviço substitui a antiga, seja qual for o tamanho.
+
 Falhar em resolver ou baixar a capa (um erro de rede, uma playlist sem arte) é registrado em log e ignorado — nunca atrasa nem faz falhar o próprio download.
+
+## Melhorar imagens antigas
+
+Imagens salvas por um Downtify mais antigo podem ser menores do que o serviço tem agora: 300 ou 320 pixels onde existe 1280. A imagem de uma playlist monitorada se atualiza sozinha na próxima verificação. Para fazer todas de uma vez, use **Verificar capas** ou **Melhorar capas**. Os mesmos botões estão em três lugares: em **Configurações → Downloads e arquivos**, abaixo de **Salvar a capa da playlist**; na seção **Capas pequenas de playlists e álbuns** do [Doutor](doctor.md); e na lista **Iniciar uma tarefa** da página [Manutenção](maintenance.md), que sempre melhora.
+
+- **Verificar capas** lista cada imagem que pode ser maior, com o tamanho atual e o novo, e não muda nada. **Melhorar N capas**, abaixo da lista, faz isso depois.
+- **Melhorar capas** procura e substitui de uma vez.
+
+Ela olha cada playlist monitorada com uma imagem salva e cada pasta de álbum da pasta de downloads que tem um `cover.jpg`. O `cover.jpg` de um álbum é substituído pela maior capa dentro das suas músicas quando ela é maior; assim, depois que [Melhorar biblioteca](library-upgrade.md) der às músicas capas de 1200 pixels, a imagem da pasta acompanha. Os downloads e a melhoria da biblioteca também fazem isso sozinhos a partir de agora. Pastas de uma [pasta de música existente](external-library.md) não são tocadas. A verificação espera a vez com as outras tarefas grandes, e **Parar** a encerra entre duas imagens.
 
 ## Na interface do Downtify
 

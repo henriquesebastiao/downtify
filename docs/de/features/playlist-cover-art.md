@@ -32,10 +32,11 @@ Ist **M3U-Playlists erstellen** aus, wird auch kein Cover gespeichert: Downtify 
 
 | Quelle | Auflösung |
 |--------|-----------|
-| **Spotify** | Das größte Bild, das die öffentliche Einbettungsseite für die Playlist bietet — dasselbe, das schon für die Cover der Titel verwendet wird |
+| **Spotify** | Die größte Größe, die Spotify hat: 1280×1280 für Spotifys eigene Playlists und Mixe („Disney Hits“, „Chill Mix“, „This Is …“), auch wenn ihre Seite nur 640 oder 320 nennt. Andere Playlists bekommen das größte Bild, das ihre Seite anbietet |
 | **YouTube Music** | Immer in 1200×1200 angefordert, unabhängig von der [Cover-Auflösung](download-settings.md#cover-art-resolution), die nur die Cover einzelner Titel betrifft |
+| **Deezer** | 1200×1200, obwohl Deezer höchstens 1000 nennt |
 
-Beide Dienste liefern für diese URLs JPEG, auch wenn das Original-Artwork ein PNG war; die Datei wird daher immer als `.jpg` gespeichert.
+Beide Dienste liefern für diese URLs JPEG, auch wenn das Original-Artwork ein PNG war; die Datei wird daher immer als `.jpg` gespeichert. Gibt es die größere Größe für ein Bild nicht, wird die größte genannte verwendet.
 
 ## Wann es heruntergeladen wird
 
@@ -44,7 +45,18 @@ Beide Dienste liefern für diese URLs JPEG, auch wenn das Original-Artwork ein P
 - **Ein manueller Playlist-Download** — einmal, sobald der Playlist-Name aufgelöst ist, vor dem ersten Titel.
 - **[Playlist-Überwachung](playlist-monitor.md)** — einmal pro Durchlauf, der etwas herunterzuladen hat, vor dem ersten Titel dieses Durchlaufs. Ein Durchlauf, der nichts Neues findet, holt es nicht erneut.
 
+Ein gespeichertes Bild wird nie durch eine kleinere Kopie desselben Bildes ersetzt, etwa wenn die größere Größe bei einer Prüfung nicht antwortete. Ein neues Bild beim Dienst ersetzt das alte, egal wie groß es ist.
+
 Schlägt das Auflösen oder Herunterladen des Covers fehl (Netzwerkfehler, Playlist ohne Artwork), wird das protokolliert und übersprungen — der Download selbst wird dadurch nie aufgehalten oder zum Scheitern gebracht.
+
+## Ältere Bilder verbessern
+
+Bilder, die eine ältere Downtify-Version gespeichert hat, können kleiner sein als das, was der Dienst heute hat: 300 oder 320 Pixel, wo es 1280 gibt. Das Bild einer überwachten Playlist holt bei ihrer nächsten Prüfung von selbst auf. Um alle auf einmal zu machen, nutze **Cover prüfen** oder **Cover verbessern**. Dieselben Knöpfe gibt es an drei Stellen: unter **Einstellungen → Downloads und Dateien** bei **Playlist-Cover speichern**; im Abschnitt **Kleine Playlist- und Album-Cover** des [Doktors](doctor.md); und in der Liste **Aufgabe starten** der Seite [Wartung](maintenance.md), die immer verbessert.
+
+- **Cover prüfen** listet jedes Bild, das größer sein kann, mit seiner Größe jetzt und danach, und ändert nichts. **N Cover verbessern** unter der Liste erledigt es dann.
+- **Cover verbessern** sucht und ersetzt in einem Durchgang.
+
+Geprüft wird jede überwachte Playlist mit gespeichertem Bild und jeder Albumordner im Download-Ordner, der eine `cover.jpg` hat. Die `cover.jpg` eines Albums wird durch das größte Cover in seinen Songs ersetzt, wenn dieses größer ist; nachdem das [Bibliotheks-Upgrade](library-upgrade.md) den Songs 1200-Pixel-Cover gegeben hat, folgt also das Ordnerbild. Downloads und das Bibliotheks-Upgrade machen das ab jetzt auch von selbst. Ordner eines [vorhandenen Musikordners](external-library.md) bleiben unberührt. Die Prüfung wartet wie die anderen großen Aufgaben auf ihren Zug, und **Stoppen** beendet sie zwischen zwei Bildern.
 
 ## In der Downtify-Oberfläche
 

@@ -32,10 +32,11 @@ With **Write M3U playlists** off, no cover is saved either: Downtify places the 
 
 | Source | Resolution |
 |--------|-----------|
-| **Spotify** | The largest image its public embed page offers for the playlist — the same one already used for the tracks' cover art |
+| **Spotify** | The largest size Spotify has: 1280×1280 for its own playlists and mixes ("Disney Hits", "Chill Mix", "This Is …"), even though their page only lists 640 or 320. Other playlists get the largest size their page offers |
 | **YouTube Music** | Always requested at 1200×1200, independently of [Cover art resolution](download-settings.md#cover-art-resolution), which only affects per-track covers |
+| **Deezer** | 1200×1200, although Deezer lists 1000 at most |
 
-Both services serve JPEG for these URLs even when the original artwork was a PNG, so the file is always saved as `.jpg`.
+The services serve JPEG for these URLs even when the original artwork was a PNG, so the file is always saved as `.jpg`. When the bigger size isn't there for a picture, the largest listed one is used.
 
 ## When it downloads
 
@@ -46,7 +47,18 @@ Both services serve JPEG for these URLs even when the original artwork was a PNG
 
 Failing to resolve or download the cover (a network error, a playlist with no artwork) is logged and skipped — it never holds up or fails the download itself, and a picture saved earlier stays.
 
+A saved picture is never swapped for a smaller copy of the same picture, for example when the bigger size didn't answer on one check. A new picture on the service replaces the old one whatever its size.
+
 A Spotify playlist without a picture of its own gets a mosaic of its first four albums' covers, and that is what Downtify saves. To show a picture of your own instead, set one for the playlist in Spotify. The next check of the watch replaces the saved mosaic, and Navidrome shows the new picture too.
+
+## Upgrading older pictures
+
+Pictures saved by an older Downtify can be smaller than what the service has now: 300 or 320 pixels where 1280 is there. A watched playlist's picture catches up by itself at its next check. To do them all at once, use **Check covers** or **Upgrade covers**. You find the same buttons in three places: **Settings → Downloads & files**, under **Save playlist cover art**; the **Small playlist and album covers** section of the [Doctor](doctor.md); and the **Start a job** list of the [Maintenance](maintenance.md) page, which always upgrades.
+
+- **Check covers** lists every picture that can be bigger, with its size now and after, and changes nothing. **Upgrade N covers** below the list then does it.
+- **Upgrade covers** looks and replaces in one go.
+
+It looks at every watched playlist with a saved picture, and at every album folder in the download folder that has a `cover.jpg`. An album's `cover.jpg` is replaced by the biggest cover inside its songs when that one is bigger, so after [Upgrade library](library-upgrade.md) gave the songs 1200-pixel art, the folder picture follows. Downloads and the library upgrade also do that by themselves from now on. Folders of an [existing music folder](external-library.md) are left alone. The check takes its turn with the other big jobs, and **Stop** ends it between two pictures.
 
 ## In the Downtify interface
 

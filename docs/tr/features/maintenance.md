@@ -15,7 +15,7 @@ Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.m
 - **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin.
 - **Sırada bekleyenler**: başlamaya hazır ama sırasını bekleyen işler, sırayla. **Kaldır** birini sıradan çıkarır.
 - **Yeniden başlatmayla durdurulanlar**: Downtify yeniden başlatıldığında çalışan veya bekleyen işler. Sayfanın işi kendisinin başlatabildiği yerde **Yeniden başlat** onu baştan başlatır. Aksi halde **Aç** seni işin ekranına götürür.
-- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve ses seviyesi taraması). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar.
+- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve ses seviyesi taraması; ve çalma listesi ile albüm kapaklarını iyileştirme). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar.
 - **Son işler**: biten, durdurulan veya başarısız olan son işler.
 
 Sayfa birkaç saniyede bir kendiliğinden yenilenir; bu yüzden yeniden yükledikten sonra veya başka bir cihazda doğrudur. Bu işlerin ekranları olduğu yerde kalır; artık bir iş sırasını beklerken bunu da söylerler.
@@ -27,7 +27,8 @@ Bu işler, nereden başlatırsan başlat sıradan geçer:
 - [kütüphane yükseltme](library-upgrade.md), taraması ve çalıştırması (sözler, kapaklar, etiketler vb.);
 - [Doktor](doctor.md)'dan sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve MP3'e dönüştürme;
 - [düşük bit hızı](low-bitrate-report.md) araması;
-- ses seviyesi taraması ([Ses seviyesi normalleştirme](playback-normalization.md)).
+- ses seviyesi taraması ([Ses seviyesi normalleştirme](playback-normalization.md));
+- çalma listesi ve albüm kapağı kontrolü.
 
 Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş sırası gelince kendiliğinden başlar. Hiçbir şey kaybolmaz: sıra kaydedilir ve yeniden başlatmadan sonra bekleyen işler **Yeniden başlatmayla durdurulanlar** altında görünür. Doktor aynı anda tek bir kontrol çalıştırır: bir Doktor kontrolü çalışırken başka birini başlatmak sıraya girmek yerine «Doktor meşgul» mesajıyla reddedilir; mevcut kontrol bitince yeniden başlat.
 
