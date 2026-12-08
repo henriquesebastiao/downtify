@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Rádio",
+    description: "Conecte o Downtify a uma estação SUB/WAVE.",
+    connection: "Endereço da API SUB/WAVE",
+    noEndpoint: "Configure DOWNTIFY_SUBWAVE_URL no servidor Downtify.",
+    check: "Verificar conexão",
+    enable: "Ativar rádio",
+    enableHint: "Permite ouvir e escolher programas no Downtify.",
+    transition: "Estilo de transição",
+    transitionHint: "Aplica antes da reprodução quando não há ouvintes.",
+    station: "Configurações da estação",
+    short: "Transição curta · 4 s",
+    steady: "Transição equilibrada · 10 s",
+    long: "Transição longa · 16 s",
+    pending: "Aguardando aplicação do estilo.",
+    connected: "API SUB/WAVE e credenciais verificadas.",
+    failed: "Não foi possível verificar ou salvar as configurações SUB/WAVE.",
+  },
   artistSuggestions: {
     title: 'Artistas para seguir',
     listening: 'Com base no que você ouve',

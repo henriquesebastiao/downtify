@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Радио",
+    description: "Свържете Downtify със станция SUB/WAVE.",
+    connection: "Адрес на API на SUB/WAVE",
+    noEndpoint: "Задайте DOWNTIFY_SUBWAVE_URL на сървъра на Downtify.",
+    check: "Проверка на връзката",
+    enable: "Включване на радиото",
+    enableHint: "Разрешава слушане и избор на програми в Downtify.",
+    transition: "Вид на прехода",
+    transitionHint: "Прилага се преди слушане, когато няма слушатели.",
+    station: "Настройки на станцията",
+    short: "Кратък преход · 4 сек",
+    steady: "Равномерен преход · 10 сек",
+    long: "Дълъг преход · 16 сек",
+    pending: "Преходът чака прилагане.",
+    connected: "API на SUB/WAVE и достъпът са проверени.",
+    failed: "Настройките на SUB/WAVE не можаха да се проверят или запазят.",
+  },
   artistSuggestions: {
     title: 'Изпълнители за следване',
     listening: 'Според слушанията ти',

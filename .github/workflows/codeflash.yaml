@@ -33,7 +33,7 @@ jobs:
           enable-cache: true
       - name: 📦 Install Dependencies
         run: |
-          uv sync --all-extras
+          uv sync --all-extras --frozen
           uv pip install --upgrade codeflash
       - name: ⚡️Codeflash Optimization
-        run: uv run codeflash
+        run: uv run --no-sync codeflash

@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "라디오",
+    description: "Downtify를 SUB/WAVE 방송국에 연결합니다.",
+    connection: "SUB/WAVE API 주소",
+    noEndpoint: "Downtify 서버에 DOWNTIFY_SUBWAVE_URL을 설정하세요.",
+    check: "연결 확인",
+    enable: "라디오 사용",
+    enableHint: "Downtify에서 라디오를 듣고 프로그램을 선택할 수 있습니다.",
+    transition: "전환 방식",
+    transitionHint: "청취자가 없을 때 재생 전에 적용됩니다.",
+    station: "방송국 설정",
+    short: "짧은 페이드 · 4초",
+    steady: "균형 페이드 · 10초",
+    long: "긴 페이드 · 16초",
+    pending: "전환 설정 적용을 기다리는 중입니다.",
+    connected: "SUB/WAVE API와 인증을 확인했습니다.",
+    failed: "SUB/WAVE 설정을 확인하거나 저장할 수 없습니다.",
+  },
   artistSuggestions: {
     title: '팔로우할 아티스트',
     listening: '감상 기록 기반',
