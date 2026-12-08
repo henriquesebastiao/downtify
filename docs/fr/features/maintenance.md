@@ -15,7 +15,7 @@ Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users
 - **En cours** : chaque gros travail en cours, avec sa progression et, quand on a assez de données, le temps restant approximatif. **Détails** ouvre l'écran propre au travail, où vous pouvez le mettre en pause ou l'arrêter.
 - **En attente** : les travaux prêts à démarrer qui attendent leur tour, dans l'ordre. **Retirer** en enlève un de la file.
 - **Arrêtés par un redémarrage** : les travaux qui tournaient ou attendaient quand Downtify a redémarré. Là où la page peut lancer le travail elle-même, **Recommencer** le relance depuis le début. Sinon, **Ouvrir** vous mène à l'écran du travail.
-- **Lancer un travail** : les travaux qui ne demandent aucun choix (le contrôle de santé du Docteur, la recherche de morceaux abîmés, la recherche de formats à convertir et l'analyse du volume). Les travaux qui demandent des choix, comme l'[amélioration de la bibliothèque](library-upgrade.md) et le [rapport des bas débits](low-bitrate-report.md), ouvrent leur propre écran.
+- **Lancer un travail** : les travaux qui ne demandent aucun choix (le contrôle de santé du Docteur, la recherche de morceaux abîmés, la recherche de formats à convertir et l'analyse du volume ; et améliorer les pochettes de playlists et d'albums). Les travaux qui demandent des choix, comme l'[amélioration de la bibliothèque](library-upgrade.md) et le [rapport des bas débits](low-bitrate-report.md), ouvrent leur propre écran.
 - **Récents** : les derniers travaux terminés, arrêtés ou échoués.
 
 La page se met à jour toute seule toutes les quelques secondes ; elle est donc juste après un rechargement ou sur un autre appareil. Les écrans de ces travaux restent où ils sont ; ils indiquent maintenant quand un travail attend son tour.
@@ -27,7 +27,8 @@ Ces travaux passent par la file, d'où que vous les lanciez :
 - l'[amélioration de la bibliothèque](library-upgrade.md), son analyse et son exécution (paroles, pochettes, tags, etc.) ;
 - pour le [Docteur](doctor.md) : le contrôle de santé, la recherche de morceaux abîmés, la recherche de formats à convertir et la conversion en MP3 ;
 - la recherche des [bas débits](low-bitrate-report.md) ;
-- l'analyse du volume ([Normalisation du volume](playback-normalization.md)).
+- l'analyse du volume ([Normalisation du volume](playback-normalization.md));
+- la vérification des pochettes de playlists et d'albums.
 
 Si vous en lancez un pendant qu'un autre est occupé, l'écran vous donne votre place dans la file et le travail démarre tout seul à son tour. Rien n'est perdu : la file est enregistrée, et après un redémarrage les travaux qui attendaient apparaissent sous **Arrêtés par un redémarrage**. Le Docteur fait une vérification à la fois : tant qu'une vérification du Docteur est en cours, en lancer une autre est refusé avec le message « Le Docteur est occupé » au lieu d'attendre dans la file ; relancez-la quand la vérification en cours est terminée.
 

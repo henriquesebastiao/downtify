@@ -15,7 +15,7 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
 - **Most fut**: minden futó nagy feladat az előrehaladásával és, ha van elég adat, a hátralévő idő becslésével. A **Részletek** megnyitja a feladat saját képernyőjét, ahol szüneteltetheted vagy leállíthatod.
 - **Sorban áll**: indulásra kész, de a sorára váró feladatok sorrendben. Az **Eltávolítás** kivesz egyet a sorból.
 - **Újraindítás miatt leállt**: feladatok, amelyek futottak vagy vártak, amikor a Downtify újraindult. Ahol az oldal maga el tudja indítani a feladatot, az **Indítás újra** az elejétől indítja. Egyébként a **Megnyitás** a feladat képernyőjére visz.
-- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése és a hangerő-vizsgálat). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
+- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése és a hangerő-vizsgálat; valamint a lejátszási listák és albumok borítóinak javítása). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
 - **Legutóbbiak**: az utolsó befejezett, leállított vagy sikertelen feladatok.
 
 Az oldal néhány másodpercenként magától frissül, így újratöltés után vagy másik eszközön is pontos. E feladatok képernyői a helyükön maradnak; mostantól azt is jelzik, ha egy feladat a sorára vár.
@@ -27,7 +27,8 @@ Ezek a feladatok a soron mennek át, bárhonnan indítod őket:
 - a [könyvtárfrissítés](library-upgrade.md), annak vizsgálata és futtatása (dalszövegek, borítók, címkék stb.);
 - a [Doktorból](doctor.md) az állapotellenőrzés, a hibás dalok keresése, az átalakítandó formátumok keresése és az MP3-má alakítás;
 - az [alacsony bitráta](low-bitrate-report.md) keresése;
-- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md)).
+- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md));
+- a lejátszási listák és albumok borítóinak ellenőrzése.
 
 Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik vagy a sorban, és a feladat magától elindul, amikor sorra kerül. Semmi nem vész el: a sor mentődik, és újraindítás után a várakozó feladatok az **Újraindítás miatt leállt** alatt jelennek meg. A Doktor egyszerre egy ellenőrzést futtat: amíg egy Doktor-ellenőrzés fut, egy másik indítását a „A Doktor elfoglalt” üzenettel elutasítja ahelyett, hogy sorba állítaná, ezért indítsd újra, amikor a jelenlegi befejeződött.
 

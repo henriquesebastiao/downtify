@@ -15,7 +15,7 @@ Solo los administradores ven la página (consulta [Usuarios e inicio de sesión]
 - **En marcha ahora**: cada trabajo grande que se está ejecutando, con su progreso y, cuando hay datos suficientes, cuánto falta aproximadamente. **Detalles** abre la pantalla propia del trabajo, donde puedes pausarlo o detenerlo.
 - **En espera**: trabajos listos para empezar que esperan su turno, en orden. **Quitar** saca uno de la fila.
 - **Detenidos por un reinicio**: trabajos que estaban en marcha o esperando cuando se reinició Downtify. Donde la página puede iniciar el trabajo por sí misma, **Empezar de nuevo** lo hace, desde el principio. Si no, **Abrir** te lleva a la pantalla del trabajo.
-- **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir y el análisis de volumen). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), abren su propia pantalla.
+- **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir y el análisis de volumen; y mejorar las portadas de listas y álbumes). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), abren su propia pantalla.
 - **Recientes**: los últimos trabajos que terminaron, se detuvieron o fallaron.
 
 La página se actualiza sola cada pocos segundos, así que es correcta al recargarla o al abrirla en otro dispositivo. Las pantallas de estos trabajos siguen donde estaban; ahora indican cuándo un trabajo espera su turno.
@@ -27,7 +27,8 @@ Estos trabajos pasan por la fila, desde donde los inicies:
 - la [mejora de la biblioteca](library-upgrade.md), su análisis y su ejecución (letras, carátulas, etiquetas, etc.);
 - del [Doctor](doctor.md): la revisión de salud, buscar canciones dañadas, buscar formatos para convertir y convertir a MP3;
 - la búsqueda de [baja tasa de bits](low-bitrate-report.md);
-- el análisis de volumen ([Normalización de volumen](playback-normalization.md)).
+- el análisis de volumen ([Normalización de volumen](playback-normalization.md));
+- la revisión de portadas de listas y álbumes.
 
 Si inicias uno mientras otro está ocupado, la pantalla te dice en qué lugar de la fila estás y el trabajo empieza solo cuando le toca. No se pierde nada: la fila se guarda y, tras un reinicio, los trabajos que esperaban aparecen en **Detenidos por un reinicio**. El Doctor hace una revisión a la vez: mientras una revisión del Doctor está en marcha, iniciar otra se rechaza con el mensaje «El Doctor está ocupado» en lugar de ponerse en la fila; vuelve a iniciarla cuando termine la actual.
 

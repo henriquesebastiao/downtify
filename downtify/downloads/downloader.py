@@ -86,7 +86,8 @@ from downtify.sources.ytdlp import runtime as ytdlp_runtime
 from downtify.sources.ytdlp.cookie_refresh import note_ytdlp_message
 from downtify.sources.ytdlp.cookies import CookiesStore, private_cookiefile
 from downtify.sources.ytdlp.folder import YtdlpFolder
-from downtify.tagging import cover_sources
+from downtify.library import album_covers
+from downtify.tagging import cover_sources, cover_variants
 from downtify.tagging import lyrics as lyrics_mod
 from downtify.tagging import replaygain as replaygain_mod
 from downtify.tagging.album_artist import VARIOUS_ARTISTS, filing_artist
@@ -1415,8 +1416,12 @@ class Downloader:
         Only runs when organizing by album, so ``target_dir`` is the
         album's own folder. ``song['cover_url']`` already points at the
         largest image Spotify offers (see ``spotify._largest_image``).
-        Skipped when ``cover.jpg`` already exists so the art is fetched
-        once per album rather than once per track. ``cover_bytes``, when
+        Not downloaded again when ``cover.jpg`` already exists, so the
+        art is fetched once per album rather than once per track; a
+        later song of the album that came with a bigger cover
+        (``cover_bytes``) replaces a smaller saved one, so an album
+        started by an old download catches up (see
+        :mod:`downtify.library.album_covers`). ``cover_bytes``, when
         already fetched for embedding, is written instead of downloading
         the image again.
         """
@@ -1425,6 +1430,8 @@ class Downloader:
             return
         cover_path = target_dir / 'cover.jpg'
         if cover_path.exists():
+            if cover_bytes:
+                album_covers.follow_song_cover(target_dir, cover_bytes)
             return
         data = cover_bytes or _download_cover(song.get('cover_url', ''))
         if not data:
@@ -2979,10 +2986,17 @@ def _lookup_result(
 def _download_cover(url: str) -> Optional[bytes]:
     """The cover at *url*. A small Spotify cover (300 or 64 px) is asked
     for at Spotify's 640 px size first, and at *url* as given only when
-    that fails."""
+    that fails. A playlist picture is first asked for in a bigger size
+    its service has but doesn't list (Spotify's 1280 px, Deezer's
+    1200 px; see :mod:`downtify.tagging.cover_variants`)."""
 
     if not url:
         return None
+    # Not every picture has the bigger size, so a miss quietly moves on.
+    for bigger in cover_variants.larger_variants(url):
+        data = _fetch_cover(bigger, quiet=True)
+        if data and image_short_side(data):
+            return data
     largest = spotify_mod.largest_cover_url(url)
     if largest != url:
         data = _fetch_cover(largest)
@@ -2991,12 +3005,17 @@ def _download_cover(url: str) -> Optional[bytes]:
     return _fetch_cover(url)
 
 
-def _fetch_cover(url: str) -> Optional[bytes]:
+def _fetch_cover(url: str, *, quiet: bool = False) -> Optional[bytes]:
     try:
         response = httpx.get(url, timeout=15)
         response.raise_for_status()
     except Exception:
-        logger.opt(exception=True).warning('Failed to fetch cover art {}', url)
+        if quiet:
+            logger.debug('No cover art at {}', url)
+        else:
+            logger.opt(exception=True).warning(
+                'Failed to fetch cover art {}', url
+            )
         return None
     return response.content
 

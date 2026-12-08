@@ -33,6 +33,7 @@ from downtify.maintenance.coordinator import (
 from downtify.maintenance.memory import MemoryReading, recommend_limit
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
+from downtify.web.routes import covers as covers_routes
 from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import library_tools as library_tools_routes
 from downtify.web.routes import notifications as notifications_routes
@@ -51,6 +52,7 @@ STARTABLE_NOW = (
     'doctor_broken',
     'doctor_formats',
     'loudness',
+    'cover_upgrade',
 )
 
 #: Where a running task of a source that is not a heavy kind is shown.
@@ -245,6 +247,8 @@ def _starter(kind: str) -> tuple[Callable[[], Any], bool]:
         return doctor_routes.formats_starter()[0], True
     if kind == 'loudness':
         return library_tools_routes.loudness_starter(None), False
+    if kind == 'cover_upgrade':
+        return covers_routes.starter(look_only=False), False
     raise HTTPException(status_code=404, detail='Unknown job')
 
 
@@ -260,6 +264,8 @@ async def maintenance_start(kind: str) -> Any:
         start = doctor_routes.when_free(start)
     elif kind == 'loudness':
         await library_tools_routes.refuse_if_loudness_active()
+    elif kind == 'cover_upgrade':
+        covers_routes.refuse_if_running()
     return await gate.run(kind, start, on_loop=on_loop)
 
 

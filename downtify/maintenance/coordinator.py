@@ -126,6 +126,13 @@ HEAVY_KINDS: dict[str, HeavyKind] = _kinds(
         'low_bitrate',
         'Low bitrate',
     ),
+    HeavyKind(
+        'cover_upgrade',
+        'Upgrade playlist and album covers',
+        'Settings',
+        'covers',
+        'Covers',
+    ),
 )
 
 coordinator: Optional['Coordinator'] = None

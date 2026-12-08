@@ -136,6 +136,10 @@ The result lists the incomplete albums closest to complete first (fewest songs m
 
 Tick albums, or **Select all**, and press **Download N missing songs**. After a confirmation saying how many songs from how many albums, the server queues the songs each album still lacks, tagged with the album's own title, album artist and year and with the edition's track numbers, as **Complete album** does, so they join the album and its folder. What you have is worked out again first, so a song downloaded since the check isn't downloaded twice. The songs go through the download queue like any other (your sources in your order, storage quotas, songs already downloaded skipped) and show in **Queue**. The section isn't shown in [library-only mode](library-only.md), which looks nothing up.
 
+## Small playlist and album covers
+
+Playlist pictures and album `cover.jpg` files saved by an older version can be smaller than what their source has now. **Check covers** lists the ones that can be bigger, with their size now and after, and changes nothing; **Upgrade covers** replaces them. See [Upgrading older pictures](playlist-cover-art.md#upgrading-older-pictures).
+
 ## Downloaded again under a new Spotify ID
 
 Spotify sometimes replaces a playlist's track with the same song under a new ID — a re-release, a remaster, a regional version. Downtify remembers a monitored playlist's tracks by ID, so the replacement looks new and is downloaded again, though nobody changed the playlist. The check lists songs a monitored playlist holds under several IDs in several files.

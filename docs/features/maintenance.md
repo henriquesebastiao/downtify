@@ -15,7 +15,7 @@ Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It 
 - **Running now**: every big job that is running, with its progress and, once there is enough to go on, about how long it will take. **Details** opens the job's own screen, where you can pause or stop it.
 - **Waiting in line**: jobs that are ready to start but are waiting for a turn, in order. **Remove** takes one out of the line.
 - **Stopped by a restart**: jobs that were running or waiting when Downtify was restarted. Where the page can start the job itself, **Start again** does it, from the beginning. Otherwise **Open** takes you to the job's screen.
-- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, and the loudness scan). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
+- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, the loudness scan, and upgrading playlist and album covers). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
 - **Recent**: the last jobs that finished, stopped or failed.
 
 The page refreshes by itself every few seconds, so it is right after you reload it or open it on another device. The screens of these jobs stay where they are; they now say when a job is waiting its turn.
@@ -27,7 +27,8 @@ These jobs go through the line, wherever you start them from:
 - the [library upgrade](library-upgrade.md), its scan and its run (lyrics, artwork, tags and so on);
 - the [Doctor's](doctor.md) health check, finding broken songs, finding formats to convert, and converting to MP3;
 - the [low-bitrate](low-bitrate-report.md) search;
-- the loudness scan ([Volume normalization](playback-normalization.md)).
+- the loudness scan ([Volume normalization](playback-normalization.md));
+- the playlist and album cover check.
 
 When you start one while another is busy, the screen tells you where you are in line, and the job starts by itself when it is its turn. Nothing is lost: the line is saved, so after a restart the jobs that were waiting show up under **Stopped by a restart**. The Doctor runs one check at a time: while a Doctor check is running, starting another one is refused with a "Doctor is busy" message instead of waiting in line, so start it again once the current one finishes.
 

@@ -32,10 +32,11 @@ Kapak, **çalma listesinin M3U’suyla aynı adla ve aynı klasöre**, yalnızca
 
 | Kaynak | Çözünürlük |
 |--------|-----------|
-| **Spotify** | Herkese açık gömme sayfasının çalma listesi için sunduğu en büyük görsel — parçaların kapakları için zaten kullanılanla aynı |
+| **Spotify** | Spotify'ın sahip olduğu en büyük boyut: Spotify'ın kendi çalma listeleri ve mix'leri için ("Disney Hits", "Chill Mix", "This Is …") sayfaları yalnızca 640 veya 320 gösterse de 1280×1280. Diğer çalma listeleri sayfalarının sunduğu en büyük resmi alır |
 | **YouTube Music** | Her zaman 1200×1200 istenir; yalnızca parça başına kapakları etkileyen [Kapak çözünürlüğü](download-settings.md#cover-art-resolution)’nden bağımsızdır |
+| **Deezer** | 1200×1200, Deezer en fazla 1000 gösterse de |
 
-İki hizmet de özgün görsel PNG olsa bile bu URL’ler için JPEG sunar; bu yüzden dosya her zaman `.jpg` olarak kaydedilir.
+İki hizmet de özgün görsel PNG olsa bile bu URL’ler için JPEG sunar; bu yüzden dosya her zaman `.jpg` olarak kaydedilir. Bir resim için daha büyük boyut yoksa, gösterilen en büyüğü kullanılır.
 
 ## Ne zaman indirilir
 
@@ -44,7 +45,18 @@ Her iki durumda da **parçalardan önce** — klasör dolarken zaten çalma list
 - **Elle çalma listesi indirmesi** — çalma listesi adı çözümlenir çözümlenmez, ilk parça başlamadan önce bir kez.
 - **[Çalma Listesi İzleyici](playlist-monitor.md)** — indirilecek bir şey bulan her tarama için, o taramanın ilk parçasından önce bir kez. Yeni bir şey bulmayan tarama onu yeniden almaz.
 
+Kaydedilmiş bir resim, aynı resmin daha küçük bir kopyasıyla asla değiştirilmez; örneğin daha büyük boyut bir kontrolde yanıt vermediğinde. Serviste yeni bir resim, boyutu ne olursa olsun eskisinin yerini alır.
+
 Kapağın çözümlenememesi veya indirilememesi (bir ağ hatası, görseli olmayan bir çalma listesi) günlüğe yazılır ve atlanır — indirmenin kendisini asla geciktirmez ya da başarısız kılmaz.
+
+## Eski resimleri iyileştirme
+
+Eski bir Downtify sürümünün kaydettiği resimler, servisin şu an sunduğundan küçük olabilir: 1280 varken 300 veya 320 piksel. Takip edilen bir çalma listesinin resmi bir sonraki kontrolünde kendiliğinden güncellenir. Hepsini birden yapmak için **Kapakları kontrol et** veya **Kapakları iyileştir** kullanın. Aynı düğmeler üç yerde bulunur: **Ayarlar → İndirmeler ve dosyalar** altında, **Çalma listesi kapağını kaydet** altında; [Doktor](doctor.md) içindeki **Küçük çalma listesi ve albüm kapakları** bölümünde; ve her zaman iyileştiren [Bakım](maintenance.md) sayfasının **İş başlat** listesinde.
+
+- **Kapakları kontrol et**, daha büyük olabilecek her resmi şimdiki ve sonraki boyutuyla listeler ve hiçbir şeyi değiştirmez. Listenin altındaki **N kapağı iyileştir** sonra bunu yapar.
+- **Kapakları iyileştir** tek seferde arar ve değiştirir.
+
+Kaydedilmiş resmi olan her takip edilen çalma listesine ve indirme klasöründe `cover.jpg` bulunan her albüm klasörüne bakar. Bir albümün `cover.jpg` dosyası, şarkılarının içindeki en büyük kapak daha büyükse onunla değiştirilir; böylece [Kütüphaneyi yükselt](library-upgrade.md) şarkılara 1200 piksellik kapaklar verdikten sonra klasör resmi de onları izler. İndirmeler ve kütüphane yükseltmesi artık bunu kendiliğinden de yapar. [Mevcut bir müzik klasörünün](external-library.md) klasörlerine dokunulmaz. Kontrol diğer büyük işlerle birlikte sırasını bekler ve **Durdur** onu iki resim arasında bitirir.
 
 ## Downtify arayüzünde
 

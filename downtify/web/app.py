@@ -106,6 +106,7 @@ from downtify.player.stream import (
     video_preview_cache_from_env,
 )
 from downtify.player.transcode import transcoder_from_env
+from downtify.playlists import cover_upgrade
 from downtify.playlists.batches import PlaylistBatchStore, ensure_batch_records
 from downtify.playlists.catalog import (
     ManualPlaylistOwners,
@@ -951,6 +952,10 @@ def build_app() -> FastAPI:
     # Spotify query codes learnt from its player after it changed them
     # (downtify/metadata/spotify_hashes.py), kept across restarts.
     spotify_hashes.configure(paths.DATABASE_DIR / spotify_hashes.FILE_NAME)
+    # Which picture and size each saved playlist picture is
+    # (downtify/playlists/cover_upgrade.py), so a smaller copy of the
+    # same picture never replaces it.
+    cover_upgrade.configure(paths.DATABASE_DIR)
 
     cookies_store = CookiesStore(paths.DATABASE_DIR / 'cookies.txt')
     app_state.state.cookies_store = cookies_store
