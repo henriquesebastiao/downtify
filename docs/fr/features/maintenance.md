@@ -16,6 +16,7 @@ Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users
 - **En attente** : les travaux prêts à démarrer qui attendent leur tour, dans l'ordre. **Retirer** en enlève un de la file.
 - **Arrêtés par un redémarrage** : les travaux qui tournaient ou attendaient quand Downtify a redémarré. Là où la page peut lancer le travail elle-même, **Recommencer** le relance depuis le début. Sinon, **Ouvrir** vous mène à l'écran du travail.
 - **Lancer un travail** : les travaux qui ne demandent aucun choix (le contrôle de santé du Docteur, la recherche de morceaux abîmés, la recherche de formats à convertir et l'analyse du volume). Les travaux qui demandent des choix, comme l'[amélioration de la bibliothèque](library-upgrade.md) et le [rapport des bas débits](low-bitrate-report.md), ouvrent leur propre écran.
+- **Notes depuis Deezer** : donne des étoiles à vos morceaux dans Navidrome selon leur popularité sur Deezer, avec ses options et son bouton **Lancer maintenant**. C’était avant dans **Réglages → Navidrome** ; voir [Notes depuis Deezer](navidrome-ratings.md).
 - **Récents** : les derniers travaux terminés, arrêtés ou échoués.
 
 La page se met à jour toute seule toutes les quelques secondes ; elle est donc juste après un rechargement ou sur un autre appareil. Les écrans de ces travaux restent où ils sont ; ils indiquent maintenant quand un travail attend son tour.
@@ -73,7 +74,7 @@ La page additionne quatre parts et arrondit le total au Go supérieur :
 | Téléchargements simultanés       | Environ 60 Mo par [téléchargement en parallèle](download-settings.md#parallel-downloads) |
 | De la place pour un gros travail | Environ 840 Mo                                                                           |
 
-Les tailles viennent de mesures de Downtify sur une bibliothèque de 70 000 morceaux ; la taille des téléchargements est une estimation, car aucun téléchargement n'a été fait dans ce test. Par exemple, 70 000 morceaux et 8 téléchargements en parallèle donnent 340 + 840 + 480 + 840 = 2 500 Mo, la page recommande donc **3 Go**. Prenez cela comme un bon point de départ, pas comme une promesse : les vraies bibliothèques ont des tags plus longs, de plus grandes pochettes et plus de doublons que la bibliothèque de test.
+Les emplacements pour les téléchargements de maintenance (Réglages → Téléchargements) comptent ici comme des téléchargements simultanés. Les tailles viennent de mesures de Downtify sur une bibliothèque de 70 000 morceaux ; la taille des téléchargements est une estimation, car aucun téléchargement n'a été fait dans ce test. Par exemple, 70 000 morceaux et 8 téléchargements en parallèle donnent 340 + 840 + 480 + 840 = 2 500 Mo, la page recommande donc **3 Go**. Prenez cela comme un bon point de départ, pas comme une promesse : les vraies bibliothèques ont des tags plus longs, de plus grandes pochettes et plus de doublons que la bibliothèque de test.
 
 ## Fixer une limite de mémoire au conteneur
 

@@ -13,6 +13,7 @@ import NavidromeRatings from '../components/settings/NavidromeRatings.vue'
 import { setLocale } from '../i18n'
 import {
   describeRatings,
+  ratingChoices,
   useNavidromeRatings,
 } from '../lib/navidromeRatings.js'
 
@@ -324,5 +325,22 @@ describe('NavidromeRatings', () => {
     expect(html).toContain('Preview')
     expect(html).toContain('Not run yet')
     expect(html).not.toContain('Stop')
+  })
+})
+
+describe('ratingChoices', () => {
+  it('lists the Repeat and Grading choices with their labels', () => {
+    const t = (key) => key
+    expect(ratingChoices('repeat', t)).toEqual([
+      { value: 'off', label: 'settings.ratingsRepeatOff' },
+      { value: 'daily', label: 'settings.ratingsRepeatDaily' },
+      { value: 'weekly', label: 'settings.ratingsRepeatWeekly' },
+      { value: 'monthly', label: 'settings.ratingsRepeatMonthly' },
+    ])
+    expect(ratingChoices('grading', t).map((c) => c.value)).toEqual([
+      'absolute',
+      'artist',
+      'album',
+    ])
   })
 })

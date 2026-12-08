@@ -96,6 +96,15 @@ Azt szabályozza, hány dal tölt le egyszerre. Válassz egy előbeállítást (
 
 A korlát minden kötegelt letöltésre vonatkozik — lejátszási lista-/albumletöltések, a kötegelt sorvégpont és a CSV [könyvtárimportok](library-import.md) —, valamint a **[Meglévő zenei mappák](external-library.md)** szinkronizálási lekérdezéseire (dalszövegek, borítók, műfaj). A [Lejátszási lista figyelő](playlist-monitor.md) ellenőrzéseire is vonatkozik: egy figyelés letöltései a többihez hasonlóan szabad helyre várnak, és addig várakozóként látszanak a sorban, így sok figyelés egyszerre hozzáadása, az **Ellenőrzés most** vagy a **Minden hiányzó letöltése** sem indít ennél több letöltést. Ennek az értéknek a módosítása a Beállításokban újraindítás nélkül azonnal érvénybe lép; a szerver az `1–30` tartományon kívüli értékeket a tartományba szorítja.
 
+## Helyek a karbantartásnak
+
+Csak a karbantartási feladatok által használt letöltési helyek: dalok cseréje az [alacsony bitráta jelentésből](low-bitrate-report.md) és a [YouTube-letöltések javítása](youtube-upgrade.md). A Könyvtár **Hang cseréje** funkciója kézi javítás, ezért továbbra is a normál helyeket használja. Válaszd a **Ki (közös)** alapértéket, vagy **1–8** közötti számot.
+
+- **Ki**: ezek a feladatok a **Párhuzamos letöltések** helyein osztoznak minden más letöltéssel, ahogy eddig.
+- **1–8**: ennyi saját helyet kapnak a **Párhuzamos letöltések** mellé. A normál letöltések soha nem használják őket, és a karbantartási feladatok sem a normálokat, így egy hosszú javítás nem vár a letöltéseidre, és a letöltéseid sem várnak rá. 8 párhuzamos letöltéssel és 2 karbantartási hellyel egyszerre legfeljebb 10 dal töltődik le.
+
+A **YouTube-letöltések javítása** ilyenkor annyi dalon dolgozik egyszerre, ahány hely van, és nem várja meg, hogy a saját letöltéseid befejeződjenek (a szüneteltetett letöltési sor továbbra is megállítja). Ezeknek a feladatoknak az slskd-keresései és -átvitelei ugyanezeket a helyeket használják. A [Karbantartás](maintenance.md) oldal ajánlott konténerkorlátja letöltésként számolja ezeket a helyeket. A változás újraindítás nélkül érvényes.
+
 ## Szünet a letöltések között
 
 Azt éri el, hogy a Downtify egy dal befejezése után beállítható számú másodpercet várjon a következő megkezdése előtt, ahelyett hogy egymás után sorozatban lőné ki a kéréseket.

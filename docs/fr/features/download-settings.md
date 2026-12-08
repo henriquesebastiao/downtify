@@ -96,6 +96,15 @@ Contrôle combien de morceaux sont téléchargés en même temps. Choisissez une
 
 La limite s’applique à tout téléchargement par lot — téléchargements de playlists/albums, endpoint de file par lot et [imports de bibliothèque](library-import.md) CSV — et aux recherches de la synchronisation des **[Dossiers de musique existants](external-library.md)** (paroles, pochettes, genre). Elle s’applique aussi aux vérifications du [Suivi de playlists](playlist-monitor.md) : les téléchargements d’un suivi attendent une place libre comme les autres et apparaissent en attente dans la file. Ajouter beaucoup de suivis d’un coup, **Vérifier maintenant** ou **Télécharger tout ce qui manque** ne lancent donc jamais plus de téléchargements que cette limite. Modifier cette valeur dans les Paramètres prend effet immédiatement sans redémarrage ; le serveur ramène toute valeur hors de `1–30` dans cet intervalle.
 
+## Emplacements pour la maintenance
+
+Des emplacements de téléchargement réservés aux tâches de maintenance : remplacer des morceaux depuis le [rapport des débits faibles](low-bitrate-report.md) et [Améliorer les téléchargements YouTube](youtube-upgrade.md). **Remplacer l’audio** dans la Bibliothèque est une correction faite à la main, il garde donc les emplacements normaux. Choisissez **Désactivé (partagés)**, la valeur par défaut, ou **de 1 à 8**.
+
+- **Désactivé** : ces tâches partagent les emplacements des **Téléchargements simultanés** avec tous les autres téléchargements, comme avant.
+- **De 1 à 8** : elles reçoivent autant d’emplacements à elles, en plus des **Téléchargements simultanés**. Les téléchargements normaux ne les utilisent jamais, et les tâches de maintenance n’utilisent jamais les normaux : une longue amélioration n’attend pas vos téléchargements, et vos téléchargements ne l’attendent jamais. Avec 8 téléchargements simultanés et 2 emplacements pour la maintenance, jusqu’à 10 morceaux se téléchargent en même temps.
+
+**Améliorer les téléchargements YouTube** travaille alors sur autant de morceaux à la fois qu’il y a d’emplacements, et n’attend plus la fin de vos propres téléchargements (une file en pause le retient toujours). Les recherches et transferts slskd de ces tâches utilisent les mêmes emplacements. La limite de conteneur recommandée sur la page [Maintenance](maintenance.md) compte ces emplacements comme des téléchargements. Un changement s’applique sans redémarrage.
+
 ## Pause entre téléchargements
 
 Fait attendre Downtify un nombre de secondes configurable après avoir terminé un morceau avant de commencer le suivant, au lieu d’enchaîner les requêtes.

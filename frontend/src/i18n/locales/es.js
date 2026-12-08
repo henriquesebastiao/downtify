@@ -355,6 +355,11 @@ export default {
       'Estaban en marcha o en espera cuando Downtify se reinició.',
     startAgain: 'Empezar de nuevo',
     startTitle: 'Empezar un trabajo',
+    ratingsHint:
+      'Da a tus canciones en Navidrome de 0 a 5 estrellas según su popularidad en Deezer, como dztnr. Las estrellas son de la cuenta de Navidrome de Ajustes.',
+    ratingsNeedNavidrome:
+      'Activa Navidrome en Ajustes para dar estrellas a tus canciones.',
+    ratingsSaveFailed: 'No se pudieron guardar las opciones de valoración',
     start: 'Empezar',
     started: 'Iniciado',
     startFailed: 'No se pudo iniciar el trabajo',
@@ -2416,6 +2421,10 @@ export default {
     pacingGroup: 'Ritmo',
     parallel: 'Descargas simultáneas',
     parallelHint: 'Cuántas canciones se descargan o sincronizan a la vez.',
+    maintenanceSlots: 'Espacios para mantenimiento',
+    maintenanceSlotsHint:
+      'Espacios de descarga extra que solo usan las tareas de mantenimiento: Reemplazar por bajo bitrate y Mejorar descargas de YouTube. Las descargas normales nunca los usan, y el mantenimiento nunca usa los suyos. Desactivado: comparten Descargas simultáneas.',
+    maintenanceSlotsOff: 'Desactivado (compartidos)',
     delay: 'Pausa entre descargas',
     delayHint:
       'Espera entre canciones para parecer menos un bot en playlists grandes.',
@@ -2499,8 +2508,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Omite las letras sin marcas de tiempo y pregunta al siguiente proveedor. Mejorar biblioteca cuenta entonces como faltantes las pistas con solo letra simple. La letra sincronizada la reemplaza, también en las etiquetas del propio archivo.',
     ratingsGroup: 'Valoraciones de Deezer',
-    ratingsHint:
-      'Da a tus canciones de Navidrome de 0 a 5 estrellas según su popularidad en Deezer, como dztnr. Las estrellas pertenecen a la cuenta de Navidrome indicada arriba.',
+    ratingsMoved: 'Movido a Mantenimiento',
+    ratingsMovedHint:
+      'Valorar tus canciones con Deezer ahora tiene su propio panel en la página Mantenimiento, junto a las demás tareas de la biblioteca.',
+    ratingsOpenMaintenance: 'Abrir Mantenimiento',
     ratingsRepeat: 'Repetir',
     ratingsRepeatOff: 'Desactivado',
     ratingsRepeatDaily: 'Cada día',
