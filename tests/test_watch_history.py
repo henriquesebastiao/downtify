@@ -1,4 +1,4 @@
-"""What each watch added, and how (``downtify/watch_history.py``): the
+"""What each watch added, and how (``downtify/monitor/watch_history.py``): the
 sweeps record outcomes, providers, backfills and failures."""
 
 from __future__ import annotations
@@ -6,11 +6,12 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from downtify import monitor, retry_backoff
-from downtify.db.core import Database
-from downtify.monitor import LibraryStores, PlaylistMonitorDB
-from downtify.track_index import TrackIndex
-from downtify.watch_history import (
+from downtify.core.db.core import Database
+from downtify.library.track_index import TrackIndex
+from downtify.monitor import core as monitor
+from downtify.monitor import retry_backoff
+from downtify.monitor.core import LibraryStores, PlaylistMonitorDB
+from downtify.monitor.watch_history import (
     OUTCOME_DOWNLOADED,
     OUTCOME_LINKED,
     OUTCOME_UNKNOWN,
@@ -173,7 +174,7 @@ def test_failures_are_kept_until_the_track_succeeds_or_leaves(
     tracks = [_song(TRACK_A, 'Alpha'), _song(TRACK_B, 'Beta')]
 
     # Back to back, as Check now does: no song waits for its next try
-    # (downtify/retry_backoff.py).
+    # (downtify/monitor/retry_backoff.py).
     with retry_backoff.every_failure():
         _sweep(monkeypatch, db, downloader, tracks)
         _sweep(monkeypatch, db, downloader, tracks)

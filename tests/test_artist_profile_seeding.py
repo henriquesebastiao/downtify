@@ -1,4 +1,4 @@
-"""Seeding an artist's profile (downtify/artist_profile.py): what is saved and
+"""Seeding an artist's profile (downtify/discovery/artist_profile.py): what is saved and
 what is not when a service fails, and how the download pipeline queues the
 work - offline: every service is faked."""
 
@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from downtify import artist_profile as ap
+from downtify.discovery import artist_profile as ap
 
 APPLE_FULL = {
     'bio_html': '<p>Apple bio</p>',

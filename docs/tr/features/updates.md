@@ -20,7 +20,7 @@ Downtify güncellendikten sonra web uygulaması ilk açıldığında, **Downtify
 
 ## Nasıl çalışır
 
-- Arka uçtaki bir arka plan görevi (`downtify/update_check.py`) en son sürümü GitHub API’sinden başlangıçta hemen bir kez, ardından her saat alır. “Gönder ve unut” türündedir: arayüzdeki hiçbir şey onu beklemez.
+- Arka uçtaki bir arka plan görevi (`downtify/core/update_check.py`) en son sürümü GitHub API’sinden başlangıçta hemen bir kez, ardından her saat alır. “Gönder ve unut” türündedir: arayüzdeki hiçbir şey onu beklemez.
 - Web arayüzü önbelleğe alınmış sonucu saatte bir `GET /api/check_update` üzerinden okur ([API başvurusu](../api-reference.md)’na bakın) ve daha yeni bir sürüm bulunduğunda bildirimi gösterir.
 - Sürümler sayısal olarak karşılaştırılır (`2.10.0` < `2.9.0` ifadesi, düz bir metin karşılaştırmasının aksine, yanlıştır) ve sürüm etiketindeki isteğe bağlı `v` öneki yok sayılır.
 

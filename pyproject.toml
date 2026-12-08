@@ -1,6 +1,6 @@
 [project]
 name = "downtify"
-version = "3.14.0"
+version = "3.15.0"
 description = "Download your Spotify playlists and songs along with album art and metadata in a self-hosted way via Docker"
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
@@ -59,7 +59,6 @@ preview = true
 quote-style = 'single'
 
 [tool.ruff.lint.per-file-ignores]
-"main.py" = ["E501", "PLR0915", "PLR2004", "PLR1702", "PLR0912", "PLR0911"]
 "downloader.py" = ["PLC1901"]
 "downtify/*.py" = ["E501", "PLR0913", "PLR0917", "PLR2004", "PLW0603", "PLR0911", "PLR0915", "PLR0912", "PLR0916"]
 "tests/*.py" = ["PLR2004", "PLC2701", "E501"]

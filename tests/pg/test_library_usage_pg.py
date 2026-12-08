@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from downtify.library_usage import UsageSnapshots
+from downtify.library.usage import UsageSnapshots
 
 NOW = datetime(2026, 10, 27, 12, 0, tzinfo=timezone.utc)
 

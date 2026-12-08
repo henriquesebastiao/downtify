@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from downtify import library_paths_cache as paths_cache
-from downtify.library_catalog import LibraryContext, list_library_entries
+from downtify.library import paths_cache
+from downtify.library.catalog import LibraryContext, list_library_entries
 
 
 @pytest.fixture

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from downtify.downloader import (
+from downtify.downloads.downloader import (
     Downloader,
     TrackTooLongError,
     reject_overlong_song,

@@ -1,4 +1,4 @@
-"""yt-dlp's own folder (downtify/ytdlp_folder.py): songs are downloaded,
+"""yt-dlp's own folder (downtify/sources/ytdlp/folder.py): songs are downloaded,
 converted and tagged outside the library, and only a finished song moves
 in. An interrupted download leaves nothing in the library."""
 
@@ -11,10 +11,10 @@ from pathlib import Path
 import pytest
 from mutagen import File as MutagenFile
 
-from downtify import audio_replace
-from downtify.downloader import Downloader, _LookupResults
-from downtify.lyrics import Lyrics
-from downtify.ytdlp_folder import YtdlpFolder, move_into_place
+from downtify.downloads.downloader import Downloader, _LookupResults
+from downtify.sources.ytdlp.folder import YtdlpFolder, move_into_place
+from downtify.tagging.lyrics import Lyrics
+from downtify.upgrade import audio_replace
 
 _needs_ffmpeg = pytest.mark.skipif(
     shutil.which('ffmpeg') is None, reason='no ffmpeg'
@@ -82,7 +82,9 @@ def _no_lookups(monkeypatch, lyrics=None) -> None:
         def cancel(self) -> None:
             self.found = found
 
-    monkeypatch.setattr('downtify.downloader._MetadataLookups', _Lookups)
+    monkeypatch.setattr(
+        'downtify.downloads.downloader._MetadataLookups', _Lookups
+    )
 
 
 # ── The folder ──────────────────────────────────────────────────────────
@@ -123,7 +125,7 @@ def test_a_copy_from_another_disk_is_renamed_into_place(tmp_path, monkeypatch):
             raise OSError(18, 'Invalid cross-device link')
         return real_replace(src, dst)
 
-    monkeypatch.setattr('downtify.ytdlp_folder.os.replace', replace)
+    monkeypatch.setattr('downtify.sources.ytdlp.folder.os.replace', replace)
     source = tmp_path / 'a' / 'Song.mp3'
     source.parent.mkdir()
     source.write_bytes(b'audio')

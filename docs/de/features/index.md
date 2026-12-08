@@ -72,6 +72,7 @@ Alles, was Downtify kann, nach Bereichen gruppiert wie in der Seitenleiste. Jede
 | [Integrierter Player](player.md) | Die Bibliothek im Browser abspielen: synchrone Songtexte, Karaoke, eine bearbeitbare Warteschlange, Schlaf-Timer, Tastenkürzel und Mediatasten |
 | [Lautstärkenormalisierung](playback-normalization.md) | Alle Songs in ähnlicher Lautstärke abspielen, nach Messungen, die ein Admin startet; Audiodateien werden nie verändert |
 | [Lieblingssongs](liked-songs.md) | Mit einem Herz einen Song liken; eine Playlist aller gelikten Songs entsteht von selbst |
+| [Statistik](stats.md) | Deine meistgehörten Künstler, Alben, Titel und Genres, deine Hörzeit und was du heruntergeladen hast – pro Woche, Monat oder Jahr |
 | [Podcasts](podcasts.md) | Eine Sendung per RSS-Feed, Spotify-Link oder Namen abonnieren; neue Folgen werden von selbst geladen und getaggt |
 | [Mobile Apps](mobile-apps.md) | In den Android- und iOS-Apps anmelden oder sie per QR-Code koppeln und die Bibliothek an sie streamen (original oder transkodiert) |
 | [Als App installieren](pwa.md) | Downtify auf den Startbildschirm des Handys legen, wo es wie eine native App im Vollbild startet |

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import struct
 
-from downtify.image_size import image_dimensions, image_short_side
+from downtify.tagging.image_size import image_dimensions, image_short_side
 
 
 def _png(width: int, height: int) -> bytes:

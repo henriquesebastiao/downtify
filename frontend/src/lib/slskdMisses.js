@@ -2,7 +2,7 @@
 // fell through from slskd to another source, as bars.
 
 // Every reason the server reports, in the order a download gets further
-// (downtify/slskd_provider.py MISS_REASONS), plus `unknown`.
+// (downtify/sources/slskd.py MISS_REASONS), plus `unknown`.
 export const MISS_REASONS = [
   'not_configured',
   'unreachable',

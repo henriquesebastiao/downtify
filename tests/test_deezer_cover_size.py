@@ -1,4 +1,4 @@
-"""Tests for downtify.deezer._cover_from_images: Deezer only offers four
+"""Tests for downtify.metadata.deezer._cover_from_images: Deezer only offers four
 fixed image sizes (56/250/500/1000px, unlike a YouTube Music thumbnail,
 whose URL can be resized freely - see providers._resize_thumbnail), so
 picking a "cover size" here means picking the smallest of those four that
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from downtify import deezer
+from downtify.metadata import deezer
 
 _ALL_SIZES = {
     'cover_small': 'https://example.test/56.jpg',

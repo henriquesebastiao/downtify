@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.activity import RETENTION_DAYS, ActivityLog
+from downtify.auth.activity import RETENTION_DAYS, ActivityLog
 
 
 def _backdate(log: ActivityLog, at: str) -> None:

@@ -1,5 +1,5 @@
 """slskd cut off from Soulseek: say so, and pause the queue after a run of
-songs it couldn't search for (downtify/slskd_outage.py)."""
+songs it couldn't search for (downtify/sources/slskd_outage.py)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,16 @@ import asyncio
 
 import pytest
 
-from downtify import api, notifications, slskd_outage, slskd_provider
-from downtify.download_log import OUTCOME_COMPLETED
-from downtify.download_queue import queue_pause
-from downtify.slskd_outage import OutageWatch
+from downtify.downloads.log import OUTCOME_COMPLETED
+from downtify.downloads.queue import queue_pause
+from downtify.integrations import notifications
+from downtify.services import downloads as download_service
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.sources import slskd as slskd_provider
+from downtify.sources import slskd_outage
+from downtify.sources.slskd_outage import OutageWatch
+from downtify.web.routes import queue as queue_routes
 
 SONG = {'name': 'Light', 'artists': ['Tom Jung'], 'duration': 200}
 
@@ -76,7 +82,9 @@ def test_pause_after_setting(raw, expected):
 def test_settings_keep_zero():
     def saved(value):
         settings = {'slskd': {'outage_pause_after': value}}
-        return api._effective_slskd_settings(settings)['outage_pause_after']
+        return app_settings.effective_slskd_settings(settings)[
+            'outage_pause_after'
+        ]
 
     assert saved(0) == 0
     assert saved(None) == 25
@@ -161,14 +169,14 @@ def outage(monkeypatch):
     monkeypatch.setattr(slskd_outage, 'watch', watch)
     monkeypatch.setattr(slskd_outage, 'CHECK_SECONDS', 0)
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'settings',
         {
-            **api.state.settings,
+            **app_state.state.settings,
             'slskd': {'enabled': True, 'outage_pause_after': 3},
         },
     )
-    monkeypatch.setattr(api.state, 'pending_downloads', None)
+    monkeypatch.setattr(app_state.state, 'pending_downloads', None)
     sent = []
     monkeypatch.setattr(notifications, 'emit', lambda *args: sent.append(args))
     queue_pause.resume()
@@ -189,13 +197,17 @@ def test_pauses_after_a_run_and_resumes_when_slskd_is_back(
 ):
     watch, sent = outage
     back = iter([False, True])
-    monkeypatch.setattr(api, '_slskd_is_back', lambda s: next(back))
+    monkeypatch.setattr(
+        download_service, '_slskd_is_back', lambda s: next(back)
+    )
 
     async def run():
-        api.state.loop = asyncio.get_running_loop()
+        app_state.state.loop = asyncio.get_running_loop()
         for _ in range(3):
             await asyncio.to_thread(
-                api._note_slskd_outage, _miss('offline'), OUTCOME_COMPLETED
+                download_service._note_slskd_outage,
+                _miss('offline'),
+                OUTCOME_COMPLETED,
             )
         for _ in range(50):
             await asyncio.sleep(0)
@@ -221,9 +233,9 @@ def test_pauses_after_a_run_and_resumes_when_slskd_is_back(
 
 def test_a_slskd_download_resets_the_run(outage):
     watch, _sent = outage
-    api._note_slskd_outage(_miss('offline'), OUTCOME_COMPLETED)
-    api._note_slskd_outage(_miss('offline'), OUTCOME_COMPLETED)
-    api._note_slskd_outage(
+    download_service._note_slskd_outage(_miss('offline'), OUTCOME_COMPLETED)
+    download_service._note_slskd_outage(_miss('offline'), OUTCOME_COMPLETED)
+    download_service._note_slskd_outage(
         {**SONG, 'download_provider': 'slskd'}, OUTCOME_COMPLETED
     )
     assert watch.streak == 0
@@ -232,7 +244,7 @@ def test_a_slskd_download_resets_the_run(outage):
 def test_resuming_by_hand_ends_the_watch(outage):
     watch, _sent = outage
     watch.paused_by_outage = True
-    asyncio.run(api.resume_queue())
+    asyncio.run(queue_routes.resume_queue())
     assert watch.paused_by_outage is False
 
 

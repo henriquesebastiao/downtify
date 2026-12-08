@@ -18,7 +18,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict
 from starlette.background import BackgroundTask
 
-from . import api
+from .services.state import state
+from .web import deps
 
 router = APIRouter(prefix='/api/v1/radio', tags=['radio'])
 TRACK_ID = re.compile(r'[A-Za-z0-9_-]{1,100}')
@@ -51,7 +52,7 @@ def _station() -> str:
 
 
 def _settings_path() -> Path:
-    return Path(api.state.settings_path or 'data/settings.json').with_name(
+    return Path(state.settings_path or 'data/settings.json').with_name(
         'subwave-radio-settings.json'
     )
 
@@ -80,11 +81,11 @@ def _write(settings: dict[str, Any]) -> None:
 
 
 def _require_admin(request: Request, *, write: bool = False) -> None:
-    principal = api.principal_of(request)
+    principal = deps.principal_of(request)
     if (
         principal is None
         or principal.kind not in {'session', 'device', 'bearer'}
-        or not api.request_is_admin(request)
+        or not deps.request_is_admin(request)
     ):
         raise HTTPException(403, 'Radio requires an administrator')
     if write and request.headers.get('X-Downtify-Radio') != '1':

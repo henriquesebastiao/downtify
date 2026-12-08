@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from downtify.playlist_batches import PlaylistBatchStore, ensure_batch_records
+from downtify.playlists.batches import PlaylistBatchStore, ensure_batch_records
 from tests.db.helpers import query
 
 SID = 'playlist12345678901234567890'

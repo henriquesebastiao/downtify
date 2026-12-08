@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from downtify import api, navidrome, navidrome_listens
-from downtify.discover import seed_weights
-from downtify.navidrome_listens import (
+from downtify.discovery.discover import seed_weights
+from downtify.integrations import navidrome, navidrome_listens
+from downtify.integrations.navidrome_listens import (
     REFRESH_SECONDS,
     RETRY_SECONDS,
     StoreWithNavidrome,
@@ -17,6 +17,10 @@ from downtify.navidrome_listens import (
     taste_from,
     with_starred,
 )
+from downtify.services import settings as app_settings
+from downtify.services import state as app_state
+from downtify.web import deps
+from downtify.web.routes import discover as discover_routes
 
 ANSWER = {
     'albums': [
@@ -140,10 +144,10 @@ def test_the_answer_is_cached_and_a_failure_keeps_the_last_one(monkeypatch):
 @pytest.fixture
 def server(monkeypatch):
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'settings',
         {
-            **api.DEFAULT_SETTINGS,
+            **app_settings.DEFAULT_SETTINGS,
             'discover_navidrome_plays': True,
             'navidrome': {
                 'enabled': True,
@@ -154,10 +158,12 @@ def server(monkeypatch):
         },
     )
     monkeypatch.setattr(
-        api, 'navidrome_taste', lambda _cfg, _client: taste_from(ANSWER)
+        discover_routes,
+        'navidrome_taste',
+        lambda _cfg, _client: taste_from(ANSWER),
     )
     admin = SimpleNamespace(admin=True)
-    monkeypatch.setattr(api, 'request_is_admin', lambda r: r.admin)
+    monkeypatch.setattr(deps, 'request_is_admin', lambda r: r.admin)
     return SimpleNamespace(admin=admin, user=SimpleNamespace(admin=False))
 
 
@@ -171,7 +177,9 @@ class _Store:
 
 
 def test_an_admins_discover_gets_navidromes_plays(server):
-    store, library = api._discover_inputs(server.admin, _Store(), LIBRARY)
+    store, library = discover_routes._discover_inputs(
+        server.admin, _Store(), LIBRARY
+    )
     assert library == [{'name': 'Solenne', 'tracks': 2, 'liked': 3}]
     names = [row['name'] for row in store.listens(1)]
     assert names[0] == 'Own'
@@ -180,20 +188,20 @@ def test_an_admins_discover_gets_navidromes_plays(server):
 
 def test_a_users_discover_does_not(server):
     store = _Store()
-    assert api._discover_inputs(server.user, store, LIBRARY) == (
+    assert discover_routes._discover_inputs(server.user, store, LIBRARY) == (
         store,
         LIBRARY,
     )
 
 
 def test_nothing_changes_with_the_setting_off(server):
-    api.state.settings['discover_navidrome_plays'] = False
+    app_state.state.settings['discover_navidrome_plays'] = False
     store = _Store()
-    assert api._discover_inputs(server.admin, store, LIBRARY) == (
+    assert discover_routes._discover_inputs(server.admin, store, LIBRARY) == (
         store,
         LIBRARY,
     )
 
 
 def test_it_is_off_by_default():
-    assert api.DEFAULT_SETTINGS['discover_navidrome_plays'] is False
+    assert app_settings.DEFAULT_SETTINGS['discover_navidrome_plays'] is False

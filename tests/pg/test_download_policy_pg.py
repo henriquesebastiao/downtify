@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from downtify.download_policy import DownloadPolicy, DownloadPolicyBlocked
+from downtify.downloads.policy import DownloadPolicy, DownloadPolicyBlocked
 from tests.db.helpers import query
 
 SONG = {

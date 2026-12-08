@@ -1,0 +1,513 @@
+"""HTTP routes for accounts: your own, everyone's (admins), and activity.
+
+* ``/api/me...`` - the signed-in user: who they are, their username,
+  password, preferences (Settings > General) and signing out everywhere.
+* ``/api/users...`` - admins manage every account.
+* ``/api/activity...`` - admins read the activity log and see what is
+  playing; every player reports what it plays to
+  ``POST /api/activity/playback``.
+
+Who may call what is in :data:`downtify.auth.core.RULES`; the routes here
+only check *whose* data it is. Stores: :mod:`downtify.auth.users`,
+:mod:`downtify.auth.activity`.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from loguru import logger
+
+from downtify.auth.activity import KINDS, clean_track, track_label
+from downtify.auth.core import (
+    SESSION_COOKIE,
+    AuthStore,
+    Principal,
+    session_cookie,
+)
+from downtify.auth.users import ROLE_USER, UserError, UserStore
+from downtify.monitor.core import delete_user_watches
+from downtify.services import access, quota
+from downtify.services import activity as activity_service
+from downtify.services import state as app_state
+from downtify.web import deps
+
+router = APIRouter()
+
+
+def _store() -> AuthStore:
+    if app_state.state.auth is None:
+        raise HTTPException(status_code=500, detail='Sign-in is not ready')
+    return app_state.state.auth
+
+
+def _users() -> UserStore:
+    return _store().users
+
+
+def _accounts_on() -> None:
+    """409 when accounts are turned off (``DOWNTIFY_DISABLE_AUTH``):
+    there is one user and no password to manage."""
+
+    if _store().auth_disabled:
+        raise HTTPException(
+            status_code=409,
+            detail='Accounts are turned off (DOWNTIFY_DISABLE_AUTH)',
+        )
+
+
+def _me(request: Request) -> Principal:
+    principal = deps.principal_of(request)
+    if principal is None or not principal.user_id:
+        raise HTTPException(status_code=401, detail='Sign in required')
+    return principal
+
+
+async def _json(request: Request) -> dict[str, Any]:
+    try:
+        payload = await request.json()
+    except Exception:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _bad(exc: UserError) -> HTTPException:
+    return HTTPException(status_code=400, detail=str(exc))
+
+
+async def _sign_out_user(user_id: int, keep_session: str = '') -> None:
+    """Unpair *user_id*'s devices and end their sessions but
+    *keep_session*, closing their sockets."""
+
+    devices = await asyncio.to_thread(
+        _store().revoke_user, user_id, keep_session
+    )
+    for device_id in devices:
+        await app_state.state.connections.close_device(device_id)
+    if not keep_session:
+        await app_state.state.connections.close_user(user_id)
+
+
+# ── You ─────────────────────────────────────────────────────────────────
+
+
+@router.get('/api/me')
+def get_me(request: Request) -> dict[str, Any]:
+    """``{user, preferences, playlist_sharing}`` for whoever is signed
+    in (a browser or a paired app); ``playlist_sharing`` is whether the
+    admin lets users share playlists."""
+
+    me = _me(request)
+    user = _users().get(me.user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail='Sign in required')
+    return {
+        'user': user,
+        'preferences': _users().preferences(me.user_id),
+        'playlist_sharing': access.sharing_enabled(),
+    }
+
+
+@router.patch('/api/me')
+async def update_me(request: Request) -> dict[str, Any]:
+    """Change your own username: ``{username}``."""
+
+    _accounts_on()
+    me = _me(request)
+    payload = await _json(request)
+    try:
+        user = await asyncio.to_thread(
+            _users().update, me.user_id, username=payload.get('username')
+        )
+    except UserError as exc:
+        raise _bad(exc) from exc
+    if user['username'] != me.username:
+        await activity_service.log_activity(
+            request,
+            'user_updated',
+            user['username'],
+            {'from': me.username, 'to': user['username']},
+        )
+    return {'user': user}
+
+
+@router.put('/api/me/password')
+async def change_my_password(request: Request) -> dict[str, Any]:
+    """Change your password: ``{current_password, new_password}``. Every
+    other browser and app of yours stays signed in; use
+    ``POST /api/me/sign-out-everywhere`` for that."""
+
+    _accounts_on()
+    me = _me(request)
+    ip = activity_service.request_ip(request)
+    limiter = app_state.state.login_limiter
+    wait = limiter.retry_after(ip)
+    if wait:
+        raise HTTPException(
+            status_code=429,
+            detail='Too many attempts. Try again later.',
+            headers={'Retry-After': str(wait)},
+        )
+    payload = await _json(request)
+    current = str(payload.get('current_password') or '')
+    if not await asyncio.to_thread(
+        _users().check_password, me.user_id, current
+    ):
+        limiter.fail(ip)
+        raise HTTPException(
+            status_code=403, detail='The current password is wrong'
+        )
+    try:
+        await asyncio.to_thread(
+            _users().set_password,
+            me.user_id,
+            payload.get('new_password'),
+        )
+    except UserError as exc:
+        raise _bad(exc) from exc
+    await activity_service.log_activity(
+        request, 'password_changed', me.username
+    )
+    user = await asyncio.to_thread(_users().get, me.user_id)
+    return {'user': user}
+
+
+@router.get('/api/me/preferences')
+def get_my_preferences(request: Request) -> dict[str, Any]:
+    return _users().preferences(_me(request).user_id)
+
+
+@router.put('/api/me/preferences')
+async def set_my_preferences(request: Request) -> dict[str, Any]:
+    """Merge ``{theme, locale, show_lyrics, search_albums,
+    show_public_playlists}`` (any of them)
+    into your preferences; the result. Yours only - nobody else's
+    Downtify changes."""
+
+    me = _me(request)
+    payload = await _json(request)
+    return await asyncio.to_thread(
+        _users().set_preferences, me.user_id, payload
+    )
+
+
+@router.post('/api/me/sign-out-everywhere')
+async def sign_out_everywhere(
+    request: Request, response: Response
+) -> dict[str, Any]:
+    """Unpair every app of yours and sign out every browser of yours,
+    this one included."""
+
+    _accounts_on()
+    me = _me(request)
+    await _sign_out_user(me.user_id)
+    app_state.state.now_playing.forget_user(me.user_id)
+    response.delete_cookie(SESSION_COOKIE, path='/')
+    logger.info('User {} signed out everywhere', me.username)
+    return {'revoked': True}
+
+
+# ── Everyone (admins) ───────────────────────────────────────────────────
+
+
+def _with_devices(users: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    counts: dict[int, int] = {}
+    for device in _store().list_devices():
+        uid = int(device['user_id'])
+        counts[uid] = counts.get(uid, 0) + 1
+    return [{**u, 'devices': counts.get(u['id'], 0)} for u in users]
+
+
+@router.get('/api/users')
+def list_users() -> list[dict[str, Any]]:
+    """Every account, with how many apps each has paired."""
+
+    _accounts_on()
+    return _with_devices(_users().list())
+
+
+@router.post('/api/users')
+async def create_user(request: Request) -> dict[str, Any]:
+    """Add an account: ``{username, password, role}`` (``admin`` or
+    ``user``, default ``user``)."""
+
+    _accounts_on()
+    payload = await _json(request)
+    try:
+        user = await asyncio.to_thread(
+            _users().create,
+            payload.get('username'),
+            payload.get('password'),
+            str(payload.get('role') or ROLE_USER),
+        )
+    except UserError as exc:
+        raise _bad(exc) from exc
+    await activity_service.log_activity(
+        request, 'user_created', user['username'], {'role': user['role']}
+    )
+    logger.info('Created user {} ({})', user['username'], user['role'])
+    return user
+
+
+@router.patch('/api/users/{user_id}')
+async def update_user(user_id: int, request: Request) -> dict[str, Any]:
+    """Change an account: any of ``{username, role, password}``. A new
+    password signs that user out of every browser (but this one, when
+    it's your own) - their paired apps stay paired."""
+
+    _accounts_on()
+    me = _me(request)
+    payload = await _json(request)
+    before = await asyncio.to_thread(_users().get, user_id)
+    if before is None:
+        raise HTTPException(status_code=404, detail='User not found')
+    try:
+        user = await asyncio.to_thread(
+            _users().update,
+            user_id,
+            username=payload.get('username'),
+            role=payload.get('role'),
+        )
+        if payload.get('password'):
+            await asyncio.to_thread(
+                _users().set_password, user_id, payload.get('password')
+            )
+            keep = (
+                session_cookie(request.scope) if user_id == me.user_id else ''
+            )
+            await asyncio.to_thread(_store().end_user_sessions, user_id, keep)
+            await activity_service.log_activity(
+                request, 'password_changed', user['username']
+            )
+    except UserError as exc:
+        raise _bad(exc) from exc
+    changes = {
+        key: {'from': before[key], 'to': user[key]}
+        for key in ('username', 'role')
+        if before[key] != user[key]
+    }
+    if changes:
+        await activity_service.log_activity(
+            request, 'user_updated', user['username'], changes
+        )
+    found = await asyncio.to_thread(_users().get, user_id)
+    return found or user
+
+
+@router.delete('/api/users/{user_id}')
+async def delete_user(user_id: int, request: Request) -> dict[str, Any]:
+    """Delete an account: its apps are unpaired and its browsers signed
+    out. Not your own, and not the last admin."""
+
+    _accounts_on()
+    me = _me(request)
+    if user_id == me.user_id:
+        raise HTTPException(
+            status_code=400, detail='You cannot delete your own account'
+        )
+    try:
+        user = await asyncio.to_thread(_users().delete, user_id)
+    except UserError as exc:
+        status = 404 if 'not found' in str(exc) else 400
+        raise HTTPException(status_code=status, detail=str(exc)) from exc
+    await _sign_out_user(user_id)
+    app_state.state.now_playing.forget_user(user_id)
+    await asyncio.to_thread(_forget_user_library, user_id)
+    await activity_service.log_activity(
+        request, 'user_deleted', user['username']
+    )
+    logger.info('Deleted user {}', user['username'])
+    return {'id': user_id, 'deleted': True}
+
+
+@router.get('/api/users/stats')
+async def user_library_stats(request: Request) -> dict[str, Any]:
+    """Per-account usage for Settings → Users (admins): tracks and bytes
+    owned, likes, playlists, downloads ordered and traffic both ways,
+    plus the totals across everyone."""
+
+    _me(request)
+    return await asyncio.to_thread(_build_user_stats)
+
+
+def _build_user_stats() -> dict[str, Any]:
+    users = _users().list()
+    live = quota.library_live_sizes()
+    owners = app_state.state.track_owners
+    owned: dict[int, set[str]] = {}
+    if owners is not None:
+        for user in users:
+            try:
+                owned[user['id']] = owners.owned_keys(user['id'])
+            except Exception:
+                owned[user['id']] = set()
+    likes = (
+        app_state.state.likes.count_by_user()
+        if app_state.state.likes is not None
+        else {}
+    )
+    playlists: dict[int, int] = {}
+    catalog = app_state.state.playlist_catalog
+    if catalog is not None:
+        try:
+            for uid in catalog.playlist_owner_map().values():
+                playlists[int(uid)] = playlists.get(int(uid), 0) + 1
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Could not count catalog playlists per user'
+            )
+    manual = app_state.state.manual_playlist_owners
+    if manual is not None:
+        try:
+            for uid in manual.owner_map().values():
+                playlists[int(uid)] = playlists.get(int(uid), 0) + 1
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Could not count manual playlists per user'
+            )
+    traffic = (
+        app_state.state.traffic.totals()
+        if app_state.state.traffic is not None
+        else {}
+    )
+    rows = []
+    for user in users:
+        uid = user['id']
+        keys = owned.get(uid, set()) & live.keys()
+        flow = traffic.get(uid, {})
+        rows.append({
+            'id': uid,
+            'username': user['username'],
+            'role': user['role'],
+            'tracks': len(keys),
+            'bytes': sum(live[key] for key in keys),
+            'likes': likes.get(uid, 0),
+            'playlists': playlists.get(uid, 0),
+            'downloads': len(owned.get(uid, set())),
+            'traffic_in': flow.get('in', 0),
+            'traffic_out': flow.get('out', 0),
+        })
+    return {
+        'users': rows,
+        'totals': {
+            'users': len(rows),
+            'tracks': len(live),
+            'bytes': sum(live.values()),
+            'likes': sum(likes.values()),
+            'playlists': sum(playlists.values()),
+            'downloads': sum(len(keys) for keys in owned.values()),
+            'traffic_in': sum(flow.get('in', 0) for flow in traffic.values()),
+            'traffic_out': sum(
+                flow.get('out', 0) for flow in traffic.values()
+            ),
+        },
+    }
+
+
+def _forget_user_library(user_id: int) -> None:
+    """Release a deleted account's library: track ownership, likes,
+    manual playlists, saved links, podcast shows, watches, listens, play
+    history and traffic. Files stay on disk (now admin-visible)."""
+
+    try:
+        if app_state.state.track_owners is not None:
+            app_state.state.track_owners.remove_user(user_id)
+        if app_state.state.storage_quotas is not None:
+            app_state.state.storage_quotas.remove_user(user_id)
+        if app_state.state.likes is not None:
+            app_state.state.likes.remove_user(user_id)
+        if app_state.state.manual_playlist_owners is not None:
+            app_state.state.manual_playlist_owners.remove_user(user_id)
+        if app_state.state.playlist_shares is not None:
+            app_state.state.playlist_shares.remove_user(user_id)
+        if app_state.state.saved_links is not None:
+            app_state.state.saved_links.remove_user(user_id)
+        if app_state.state.podcasts is not None:
+            app_state.state.podcasts.remove_user(user_id)
+        if app_state.state.discover is not None:
+            app_state.state.discover.remove_user(user_id)
+        if app_state.state.play_history is not None:
+            app_state.state.play_history.remove_user(user_id)
+        if app_state.state.traffic is not None:
+            app_state.state.traffic.remove_user(user_id)
+        if app_state.state.monitor_db is not None:
+            delete_user_watches(app_state.state.monitor_db, user_id)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not release the library of deleted user {}', user_id
+        )
+
+
+# ── Activity ────────────────────────────────────────────────────────────
+
+
+@router.get('/api/activity')
+def get_activity(
+    limit: int = Query(100, ge=1, le=200),
+    before: int = Query(0, ge=0),
+    user_id: int = Query(0, ge=0),
+    kind: str = Query(''),
+) -> dict[str, Any]:
+    """The activity log, newest first: ``{entries, next}``. ``kind`` is
+    one kind or several, comma-separated; ``next`` goes in ``before``
+    for the next page (``0``: there is none)."""
+
+    log = app_state.state.activity
+    if log is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    kinds = [k for k in kind.split(',') if k in KINDS] if kind else None
+    return log.entries(
+        limit=limit, before=before, user_id=user_id, kinds=kinds
+    )
+
+
+@router.get('/api/activity/now')
+def now_playing() -> list[dict[str, Any]]:
+    """What every browser and app is playing now (heard from in the last
+    90 seconds), playing ones first."""
+
+    return app_state.state.now_playing.active()
+
+
+@router.post('/api/activity/playback')
+async def report_playback(request: Request) -> dict[str, Any]:
+    """A player says what it's playing: ``{player, state, track,
+    position}`` - ``player`` any id stable for this player (a browser
+    tab, an app install), ``state`` ``playing``, ``paused`` or
+    ``stopped``, ``track`` ``{title, artist, album, file | track_id,
+    duration, cover}``. Send it when a song starts, on pause/resume and
+    stop, and about every 30 s while playing."""
+
+    me = _me(request)
+    payload = await _json(request)
+    state = str(payload.get('state') or 'playing')
+    if state not in {'playing', 'paused', 'stopped'}:
+        raise HTTPException(status_code=400, detail='Unknown state')
+    track = clean_track(payload.get('track'))
+    if state != 'stopped' and not (track.get('file') or track.get('track_id')):
+        raise HTTPException(status_code=400, detail='track is required')
+    try:
+        position = float(payload.get('position') or 0)
+    except (TypeError, ValueError):
+        position = 0.0
+    client = await asyncio.to_thread(
+        activity_service.client_label, request, me
+    )
+    player = str(payload.get('player') or me.device_id or 'web')[:64]
+    started = app_state.state.now_playing.report(
+        user_id=me.user_id,
+        username=me.username,
+        player=f'{me.device_id}:{player}',
+        client=client,
+        state=state,
+        track=track,
+        position=position,
+        ip=activity_service.request_ip(request),
+    )
+    if started:
+        await activity_service.log_activity(
+            request, 'playback', track_label(track), {'track': track}
+        )
+    return {'ok': True}

@@ -12,8 +12,11 @@ from __future__ import annotations
 import asyncio
 import threading
 
-from downtify import api, monitor
-from downtify.downloader import Downloader
+from downtify.downloads.downloader import Downloader
+from downtify.monitor import core as monitor
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
 
 PLAYLIST_NAME = 'My Playlist'
 
@@ -60,9 +63,9 @@ def test_process_batch_writes_m3u_before_slow_track_finishes(
         {'song_id': 'b', 'name': 'Song B', 'artists': ['Artist B']},
     ]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
 
     release_slow = asyncio.Event()
 
@@ -73,13 +76,13 @@ def test_process_batch_writes_m3u_before_slow_track_finishes(
             await release_slow.wait()
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     m3u_path = tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.m3u'
 
     async def _scenario():
         task = asyncio.create_task(
-            api._process_batch(
+            batch_jobs.process_batch(
                 songs,
                 ['job-a', 'job-b'],
                 playlist_url='',
@@ -120,9 +123,9 @@ def test_process_batch_m3u_grows_with_each_completed_track(
         {'song_id': 'c', 'name': 'Song C', 'artists': ['Artist C']},
     ]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
 
     release_b = asyncio.Event()
     release_c = asyncio.Event()
@@ -136,7 +139,7 @@ def test_process_batch_m3u_grows_with_each_completed_track(
             await release_c.wait()
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     m3u_path = tmp_path / PLAYLIST_NAME / f'{PLAYLIST_NAME}.m3u'
 
@@ -145,7 +148,7 @@ def test_process_batch_m3u_grows_with_each_completed_track(
 
     async def _scenario():
         task = asyncio.create_task(
-            api._process_batch(
+            batch_jobs.process_batch(
                 songs,
                 ['job-a', 'job-b', 'job-c'],
                 playlist_url='',
@@ -190,19 +193,19 @@ def test_process_batch_skips_m3u_when_generation_disabled(
 ):
     songs = [{'song_id': 'a', 'name': 'Song A', 'artists': ['Artist A']}]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
 
     async def fake_run_download(
         song, song_id, subdir=None, delay_seconds=0, **_kwargs
     ):
         return _write_track_file(dl, song, subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a'],
             playlist_url='',
@@ -224,9 +227,9 @@ def test_process_batch_m3u_keeps_playlist_order_not_completion_order(
         {'song_id': 'b', 'name': 'Song B', 'artists': ['Artist B']},
     ]
     dl = _make_downloader(tmp_path)
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
 
     b_done = asyncio.Event()
 
@@ -240,10 +243,10 @@ def test_process_batch_m3u_keeps_playlist_order_not_completion_order(
             b_done.set()
         return filename
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a', 'job-b'],
             playlist_url='',

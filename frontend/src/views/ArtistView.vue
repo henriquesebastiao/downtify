@@ -424,7 +424,7 @@ function playAlbum(album) {
 
 // ── Artist photo / banner (manual picker, always available here - the
 // download_cover_art_artist(_banner) settings only gate the automatic
-// first-visit save done by ensure, see downtify/artist_profile.py) ─────
+// first-visit save done by ensure, see downtify/discovery/artist_profile.py) ─────
 const trackFiles = computed(() =>
   allTracks.value.map((track) => track.file).filter(Boolean)
 )
@@ -459,7 +459,7 @@ async function refreshArt() {
   try {
     const res = await API.getArtistArt(artist.value.name)
     // The saved file keeps the same URL across re-saves (named after the
-    // artist, see downtify/artist_profile.py), so a re-upload never changes
+    // artist, see downtify/discovery/artist_profile.py), so a re-upload never changes
     // the <img> src on its own - its version, which does change, goes in.
     artPhotoUrl.value = versionedArtUrl(
       res.data?.photo_url,
@@ -534,12 +534,12 @@ const bioParagraphs = computed(() =>
 )
 
 // origin/born_or_formed only ever come from Apple Music (see
-// downtify/apple_music.py) and aren't translated text, so they're shown
+// downtify/metadata/apple_music.py) and aren't translated text, so they're shown
 // as a plain facts line above the bio itself - "Born ..." for a solo
 // artist, "Formed in ..." for a group (see lib/artistBio.js).
 const bioFacts = computed(() => artistFacts(profile.value, t))
 
-// Names only (see downtify/deezer.py's relatedArtist query) - links to
+// Names only (see downtify/metadata/deezer.py's relatedArtist query) - links to
 // the artist page when they're already in this library, otherwise to a
 // search for the name instead of a dead link.
 //
@@ -631,7 +631,7 @@ async function seedProfile() {
 watch(() => artist.value?.name, seedProfile, { immediate: true })
 
 // ── Top songs tab: the artist's first five Spotify top songs, read from
-// the file the backend keeps per artist (see the profile_top_songs_* functions in downtify/artist_profile.py).
+// the file the backend keeps per artist (see the profile_top_songs_* functions in downtify/discovery/artist_profile.py).
 // Asked for as soon as the artist's Spotify id is known - not only when
 // the tab is opened - so the tab's count shows up on its own once the
 // backend has the songs, and the list is ready by the time it's clicked.

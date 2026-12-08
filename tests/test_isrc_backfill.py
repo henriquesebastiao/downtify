@@ -5,8 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from downtify import isrc, library_upgrade
-from downtify.library_upgrade import (
+from downtify.metadata import isrc
+from downtify.upgrade import runner as library_upgrade
+from downtify.upgrade.runner import (
     CATEGORY_ARTWORK,
     CATEGORY_ISRC,
     ISRC_LOOKUP_ONLY,

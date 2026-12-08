@@ -8,12 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from downtify import monitor, navidrome, playlist_names
-from downtify.monitor import LibraryStores, PlaylistMonitorDB
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.playlist_hidden import PlaylistHiddenSongs
-from downtify.playlist_shares import PlaylistShares
-from downtify.track_index import TrackIndex
+from downtify.integrations import navidrome
+from downtify.library.track_index import TrackIndex
+from downtify.monitor import core as monitor
+from downtify.monitor.core import LibraryStores, PlaylistMonitorDB
+from downtify.playlists import names as playlist_names
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.playlists.hidden import PlaylistHiddenSongs
+from downtify.playlists.shares import PlaylistShares
 
 TRACK_A = '4uLU6hMCjMI75M1A2tKUQC'
 TRACK_B = '7ouMYWpwJ422jRcDASZB7P'

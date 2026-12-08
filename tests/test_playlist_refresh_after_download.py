@@ -6,11 +6,13 @@ import asyncio
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from downtify import api
-from downtify.downloader import Downloader
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import normalize_spotify_track_id
-from downtify.track_owners import TrackOwners
+from downtify.downloads.downloader import Downloader
+from downtify.library.track_index import normalize_spotify_track_id
+from downtify.library.track_owners import TrackOwners
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.services import downloads as download_service
+from downtify.services import playlist_sync
+from downtify.services import state as app_state
 
 
 def test_playlists_for_track_returns_distinct_playlists(
@@ -27,15 +29,15 @@ def test_playlists_for_track_returns_distinct_playlists(
 
 
 def test_playlist_context_from_url_hint_resolves_name() -> None:
-    api.state.downloader = MagicMock()
-    api.state.downloader.organize_by_artist = False
-    api.state.downloader.organize_by_album = False
-    api.state.settings = {'organize_by_artist': False}
+    app_state.state.downloader = MagicMock()
+    app_state.state.downloader.organize_by_artist = False
+    app_state.state.downloader.organize_by_album = False
+    app_state.state.settings = {'organize_by_artist': False}
     with patch(
-        'downtify.api.spotify.playlist_info_and_tracks',
+        'downtify.metadata.spotify.playlist_info_and_tracks',
         return_value=('Summer Hits', []),
     ):
-        ctx = api._playlist_context_from_hints({
+        ctx = playlist_sync.playlist_context_from_hints({
             'downtify_playlist_url': (
                 'https://open.spotify.com/playlist/abc123'
             ),
@@ -50,12 +52,14 @@ def test_playlist_context_from_url_hint_resolves_name() -> None:
 def test_playlists_for_successful_download_merges_catalog_and_primary() -> (
     None
 ):
-    api.state.playlist_catalog = MagicMock()
-    api.state.monitor_db = MagicMock()
-    api.state.playlist_catalog.playlists_for_track.return_value = ['Other']
-    api.state.monitor_db.playlists_for_track.return_value = {'Monitored'}
+    app_state.state.playlist_catalog = MagicMock()
+    app_state.state.monitor_db = MagicMock()
+    app_state.state.playlist_catalog.playlists_for_track.return_value = [
+        'Other'
+    ]
+    app_state.state.monitor_db.playlists_for_track.return_value = {'Monitored'}
     tid = '4uLU6hMCjMI75M1A2tKUQC'
-    names = api._playlists_for_successful_download(
+    names = playlist_sync._playlists_for_successful_download(
         {'song_id': tid},
         primary_playlist='Batch List',
     )
@@ -74,18 +78,18 @@ def test_register_download_playlists_updates_monitor_and_catalog(
     monitor_db = MagicMock()
     monitor_db.playlists_for_track.return_value = set()
 
-    api.state.downloader = MagicMock()
-    api.state.downloader.download_dir = str(dl_dir)
-    api.state.playlist_catalog = catalog
-    api.state.track_index = track_index
-    api.state.monitor_db = monitor_db
+    app_state.state.downloader = MagicMock()
+    app_state.state.downloader.download_dir = str(dl_dir)
+    app_state.state.playlist_catalog = catalog
+    app_state.state.track_index = track_index
+    app_state.state.monitor_db = monitor_db
 
     song = {
         'song_id': '4uLU6hMCjMI75M1A2tKUQC',
         'name': 'Song',
         'artists': ['Artist'],
     }
-    affected = api._register_download_playlists_on_disk(
+    affected = playlist_sync.register_download_playlists_on_disk(
         song,
         'Artist - Song.mp3',
         playlist_name='My Playlist',
@@ -118,20 +122,20 @@ def test_a_failing_playlist_store_never_hides_the_download(
     downloads.mkdir()
     (downloads / 'Artist - Song.mp3').write_bytes(b'audio')
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         Downloader(download_dir=downloads, audio_format='mp3'),
     )
     owners = TrackOwners(tmp_path / 'lib.db')
-    monkeypatch.setattr(api.state, 'track_owners', owners)
+    monkeypatch.setattr(app_state.state, 'track_owners', owners)
     catalog = MagicMock()
     catalog.playlists_for_track.side_effect = RuntimeError(
         'database is locked'
     )
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'monitor_db', None)
-    monkeypatch.setattr(api.state, 'track_index', None)
-    monkeypatch.setattr(api.state, 'settings', {})
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'monitor_db', None)
+    monkeypatch.setattr(app_state.state, 'track_index', None)
+    monkeypatch.setattr(app_state.state, 'settings', {})
 
     song = {
         'song_id': '4uLU6hMCjMI75M1A2tKUQC',
@@ -139,7 +143,7 @@ def test_a_failing_playlist_store_never_hides_the_download(
         'artists': ['Artist'],
     }
     asyncio.run(
-        api._record_finished_download(
+        download_service._record_finished_download(
             song,
             'Artist - Song.mp3',
             playlist_name='My Playlist',

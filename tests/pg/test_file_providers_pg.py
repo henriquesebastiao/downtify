@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.file_providers import (
+from downtify.downloads.file_providers import (
     FOLDER,
     FileProviders,
     guess_provider,

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from downtify import monitor
+from downtify.monitor import core as monitor
 
 
 @pytest.fixture(autouse=True)

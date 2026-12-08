@@ -2,7 +2,7 @@
 
 Every account browses every downloaded track; an admin can hide songs,
 albums or artists from users (never from admins). See
-``downtify/library_visibility.py``.
+``downtify/library/visibility.py``.
 """
 
 from __future__ import annotations
@@ -17,21 +17,21 @@ from fastapi import HTTPException
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TPE2
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import ADMIN, Principal, classify
-from downtify.library_catalog import (
+from downtify.auth.core import ADMIN, Principal, classify
+from downtify.library.catalog import (
     LibraryContext,
     entry_content_key,
     library_album_index,
     library_artist_index,
     list_library_entries,
 )
-from downtify.library_paths_cache import (
+from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
     set_listing_refresh_fn,
 )
-from downtify.library_sync import LibrarySync
-from downtify.library_visibility import (
+from downtify.library.sync import LibrarySync
+from downtify.library.track_owners import TrackOwners
+from downtify.library.visibility import (
     KIND_ALBUM,
     KIND_ARTIST,
     KIND_TRACK,
@@ -40,7 +40,10 @@ from downtify.library_visibility import (
     album_key,
     artist_key,
 )
-from downtify.track_owners import TrackOwners
+from downtify.services import access, ownership
+from downtify.services import activity as activity_service
+from downtify.services import state as app_state
+from downtify.web.routes import library as library_routes
 
 TRACKS = (
     # file, title, artist, album
@@ -96,10 +99,12 @@ def library(tmp_path, monkeypatch):
     set_listing_refresh_fn(lambda: list_library_entries(ctx))
     list_library_entries(ctx)
     db = tmp_path / 'lib.db'
-    monkeypatch.setattr(api, 'library_context', lambda: ctx)
-    monkeypatch.setattr(api.state, 'library_visibility', LibraryVisibility(db))
-    monkeypatch.setattr(api.state, 'track_owners', TrackOwners(db))
-    monkeypatch.setattr(api.state, 'library_sync', LibrarySync(db))
+    monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
+    monkeypatch.setattr(
+        app_state.state, 'library_visibility', LibraryVisibility(db)
+    )
+    monkeypatch.setattr(app_state.state, 'track_owners', TrackOwners(db))
+    monkeypatch.setattr(app_state.state, 'library_sync', LibrarySync(db))
     yield ctx
     set_listing_refresh_fn(lambda: None)
     invalidate_library_paths_cache()
@@ -110,7 +115,7 @@ def _files(rows: list[dict[str, Any]]) -> list[str]:
 
 
 def _update(request: Request) -> dict[str, Any]:
-    return asyncio.run(api.library_visibility_update(request))
+    return asyncio.run(library_routes.library_visibility_update(request))
 
 
 # ── rules ────────────────────────────────────────────────────────────
@@ -253,21 +258,21 @@ def test_items_list_newest_first_with_labels(tmp_path):
 def test_users_see_every_download_when_nothing_is_hidden(library):
     # Nobody owns anything: still every account browses everything.
     for request in (_request(5), _request(7), _admin()):
-        assert api.allowed_entry_keys(request) is None
-        assert len(api.entries_for_request(request)) == len(TRACKS)
+        assert access.allowed_entry_keys(request) is None
+        assert len(access.entries_for_request(request)) == len(TRACKS)
 
 
 def test_someone_elses_download_is_visible(library):
-    api.state.track_owners.add(
-        entry_content_key(api.entries_for_request(_admin())[0]), 5
+    app_state.state.track_owners.add(
+        entry_content_key(access.entries_for_request(_admin())[0]), 5
     )
 
-    assert len(api.entries_for_request(_request(7))) == len(TRACKS)
+    assert len(access.entries_for_request(_request(7))) == len(TRACKS)
 
 
 def test_an_unidentified_request_sees_nothing(library):
-    assert api.allowed_entry_keys(_request()) == set()
-    assert api.entries_for_request(_request()) == []
+    assert access.allowed_entry_keys(_request()) == set()
+    assert access.entries_for_request(_request()) == []
 
 
 def test_hiding_cuts_users_and_marks_admins(library):
@@ -278,19 +283,19 @@ def test_hiding_cuts_users_and_marks_admins(library):
         })
     )
 
-    seen = api.entries_for_request(_request(5))
+    seen = access.entries_for_request(_request(5))
     assert 'Ana/Sun/Ana - One.mp3' not in _files(seen)
     assert len(seen) == len(TRACKS) - 1
-    allowed = api.allowed_entry_keys(_request(5))
+    allowed = access.allowed_entry_keys(_request(5))
     assert allowed is not None
     assert len(allowed) == len(TRACKS) - 1
 
-    everything = api.entries_for_request(_admin())
+    everything = access.entries_for_request(_admin())
     assert len(everything) == len(TRACKS)
     marks = {r['file']: r.get('hidden_by') for r in everything}
     assert marks['Ana/Sun/Ana - One.mp3'] == KIND_TRACK
     assert marks['Ana/Sun/Ana - Two.mp3'] is None
-    assert api.allowed_entry_keys(_admin()) is None
+    assert access.allowed_entry_keys(_admin()) is None
 
 
 def test_hiding_an_album_hides_all_of_it(library):
@@ -301,20 +306,20 @@ def test_hiding_an_album_hides_all_of_it(library):
         })
     )
 
-    assert _files(api.entries_for_request(_request(5))) == [
+    assert _files(access.entries_for_request(_request(5))) == [
         'Ana/Moon/Ana - Three.mp3',
         'Bo/Sea/Bo - Four.mp3',
     ]
     albums = library_album_index(
         library,
-        allowed_keys=api.allowed_entry_keys(_request(5)),
-        hidden=api.admin_hidden_rules(_request(5)),
+        allowed_keys=access.allowed_entry_keys(_request(5)),
+        hidden=access.admin_hidden_rules(_request(5)),
     )
     assert sorted(a['title'] for a in albums) == ['Moon', 'Sea']
     admin_albums = library_album_index(
         library,
-        allowed_keys=api.allowed_entry_keys(_admin()),
-        hidden=api.admin_hidden_rules(_admin()),
+        allowed_keys=access.allowed_entry_keys(_admin()),
+        hidden=access.admin_hidden_rules(_admin()),
     )
     marks = {a['title']: a.get('hidden_by') for a in admin_albums}
     assert marks == {'Sun': KIND_ALBUM, 'Moon': None, 'Sea': None}
@@ -328,22 +333,22 @@ def test_hiding_an_artist_hides_every_album_of_theirs(library):
         })
     )
 
-    assert _files(api.entries_for_request(_request(5))) == [
+    assert _files(access.entries_for_request(_request(5))) == [
         'Bo/Sea/Bo - Four.mp3'
     ]
-    allowed = api.allowed_entry_keys(_request(5))
+    allowed = access.allowed_entry_keys(_request(5))
     artists = library_artist_index(library, set(), allowed_keys=allowed)
     assert [a['name'] for a in artists] == ['Bo']
     admin_artists = library_artist_index(
         library,
         set(),
         allowed_keys=None,
-        hidden=api.admin_hidden_rules(_admin()),
+        hidden=access.admin_hidden_rules(_admin()),
     )
     marks = {a['name']: a.get('hidden_by') for a in admin_artists}
     assert marks == {'Ana': KIND_ARTIST, 'Bo': None}
     albums = library_album_index(
-        library, hidden=api.admin_hidden_rules(_admin())
+        library, hidden=access.admin_hidden_rules(_admin())
     )
     assert {a['title']: a.get('hidden_by') for a in albums} == {
         'Sun': KIND_ARTIST,
@@ -355,13 +360,13 @@ def test_hiding_an_artist_hides_every_album_of_theirs(library):
 def test_showing_brings_everything_back(library):
     item = {'kind': 'album', 'artist': 'Ana', 'title': 'Sun'}
     _update(_admin({'action': 'hide', 'items': [item]}))
-    assert len(api.entries_for_request(_request(5))) == 2
+    assert len(access.entries_for_request(_request(5))) == 2
 
     result = _update(_admin({'action': 'show', 'items': [item]}))
 
     assert result['changed'] == 1
-    assert len(api.entries_for_request(_request(5))) == len(TRACKS)
-    assert api.allowed_entry_keys(_request(5)) is None
+    assert len(access.entries_for_request(_request(5))) == len(TRACKS)
+    assert access.allowed_entry_keys(_request(5)) is None
     assert result['albums'] == []
 
 
@@ -394,13 +399,13 @@ def test_a_hidden_song_stays_hidden_after_a_move(library):
     )
     original = next(
         e
-        for e in api.entries_for_request(_admin())
+        for e in access.entries_for_request(_admin())
         if e['file'] == 'Bo/Sea/Bo - Four.mp3'
     )
     # Same name and size under another folder: the content key matches.
     moved = {**original, 'file': 'Elsewhere/Bo - Four.mp3'}
 
-    assert api.hidden_rules().hides(moved)
+    assert access.hidden_rules().hides(moved)
 
 
 def test_a_playlists_tracks_leave_out_hidden_songs(library):
@@ -410,12 +415,12 @@ def test_a_playlists_tracks_leave_out_hidden_songs(library):
             'items': [{'kind': 'artist', 'name': 'Bo'}],
         })
     )
-    rows = api.entries_for_request(_admin())
+    rows = access.entries_for_request(_admin())
 
-    assert _files(api.visible_entries(rows, _request(5))) == _files([
+    assert _files(access.visible_entries(rows, _request(5))) == _files([
         r for r in rows if r['artist'] != 'Bo'
     ])
-    assert len(api.visible_entries(rows, _admin())) == len(TRACKS)
+    assert len(access.visible_entries(rows, _admin())) == len(TRACKS)
 
 
 def test_the_path_listing_follows_the_same_rule(library):
@@ -425,16 +430,16 @@ def test_the_path_listing_follows_the_same_rule(library):
             'items': [{'kind': 'artist', 'name': 'Bo'}],
         })
     )
-    paths = [row['file'] for row in api.entries_for_request(_admin())]
+    paths = [row['file'] for row in access.entries_for_request(_admin())]
 
-    assert 'Bo/Sea/Bo - Four.mp3' not in api.filter_paths_for_request(
+    assert 'Bo/Sea/Bo - Four.mp3' not in access.filter_paths_for_request(
         paths, _request(5)
     )
-    assert api.filter_paths_for_request(paths, _admin()) == paths
+    assert access.filter_paths_for_request(paths, _admin()) == paths
 
 
 def test_hiding_pokes_the_sync_feed_for_apps(library):
-    sync = api.state.library_sync
+    sync = app_state.state.library_sync
     touched: list[str] = []
     sync.touch = lambda path: touched.append(path) or True
 
@@ -480,7 +485,7 @@ def test_bad_requests_are_rejected(library, body):
         _update(_admin(body))
 
     assert caught.value.status_code in {400, 404}
-    assert not api.hidden_rules()
+    assert not access.hidden_rules()
 
 
 def test_too_many_items_are_refused(library):
@@ -504,7 +509,7 @@ def test_hiding_and_showing_are_logged_with_what_changed(library, monkeypatch):
     async def record(request, kind, summary='', detail=None):
         logged.append((kind, summary, detail))
 
-    monkeypatch.setattr(api, 'log_activity', record)
+    monkeypatch.setattr(activity_service, 'log_activity', record)
     items = [{'kind': 'artist', 'name': n} for n in ('Ana', 'Bo')]
 
     _update(_admin({'action': 'hide', 'items': items}))
@@ -529,7 +534,7 @@ def test_the_list_endpoint_returns_what_is_hidden(library):
         })
     )
 
-    listed = api.library_visibility_list()
+    listed = library_routes.library_visibility_list()
 
     assert [a['name'] for a in listed['artists']] == ['Bo']
     assert listed['tracks'][0]['label'] == 'Ana - One'
@@ -542,26 +547,26 @@ def test_the_endpoint_is_admin_only():
 
 
 def test_a_missing_store_is_a_503(monkeypatch):
-    monkeypatch.setattr(api.state, 'library_visibility', None)
+    monkeypatch.setattr(app_state.state, 'library_visibility', None)
 
     with pytest.raises(HTTPException) as caught:
-        api.library_visibility_list()
+        library_routes.library_visibility_list()
 
     assert caught.value.status_code == 503
-    assert not api.hidden_rules()
+    assert not access.hidden_rules()
 
 
 # ── deleting stays with whoever downloaded it ────────────────────────
 
 
 def test_only_the_owner_or_an_admin_may_delete(library):
-    key = entry_content_key(api.entries_for_request(_admin())[0])
-    file = api.entries_for_request(_admin())[0]['file']
-    api.state.track_owners.add(key, 5)
+    key = entry_content_key(access.entries_for_request(_admin())[0])
+    file = access.entries_for_request(_admin())[0]['file']
+    app_state.state.track_owners.add(key, 5)
 
-    assert api.ownership_action(file, _request(5))[0] == 'delete'
-    assert api.ownership_action(file, _request(7))[0] == 'foreign'
-    assert api.ownership_action(file, _admin())[0] == 'delete'
+    assert ownership.ownership_action(file, _request(5))[0] == 'delete'
+    assert ownership.ownership_action(file, _request(7))[0] == 'foreign'
+    assert ownership.ownership_action(file, _admin())[0] == 'delete'
 
 
 def test_rewrite_and_delete_hooks_keep_the_rules_in_step(library):
@@ -571,14 +576,14 @@ def test_rewrite_and_delete_hooks_keep_the_rules_in_step(library):
             'items': [{'kind': 'track', 'file': 'Bo/Sea/Bo - Four.mp3'}],
         })
     )
-    old = next(iter(api.hidden_rules().track_keys))
+    old = next(iter(access.hidden_rules().track_keys))
 
-    api.rekey_file_owners(old, 'new-key', 'Bo/Sea/Bo - Four.mp3')
-    assert api.hidden_rules().track_keys == {'new-key'}
+    ownership.rekey_file_owners(old, 'new-key', 'Bo/Sea/Bo - Four.mp3')
+    assert access.hidden_rules().track_keys == {'new-key'}
 
-    api.drop_file_owners('new-key')
-    assert not api.hidden_rules()
+    ownership.drop_file_owners('new-key')
+    assert not access.hidden_rules()
 
 
 def test_the_delete_error_names_who_may_delete():
-    assert 'admin' in api.NOT_YOURS_ERROR
+    assert 'admin' in ownership.NOT_YOURS_ERROR

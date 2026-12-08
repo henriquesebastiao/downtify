@@ -153,7 +153,7 @@ import { useI18n } from '/src/i18n'
 const { t, locale } = useI18n()
 const ui = useUi()
 
-// Shape: GET /api/ytdlp (downtify/ytdlp_routes.py).
+// Shape: GET /api/ytdlp (downtify/web/routes/ytdlp.py).
 const status = ref({
   enabled: false,
   auto_restart: true,

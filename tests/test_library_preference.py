@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from downtify.catalog_worker import fold_library_entries
-from downtify.external_library import (
+from downtify.library.catalog import LibraryContext, library_context_from_state
+from downtify.library.catalog_worker import fold_library_entries
+from downtify.library.external import (
     effective_external_library,
     finish_library_entries,
 )
-from downtify.library_catalog import LibraryContext, library_context_from_state
-from downtify.library_paths import extra_dir_id
-from downtify.library_paths_cache import _cache_key
+from downtify.library.paths import extra_dir_id
+from downtify.library.paths_cache import _cache_key
 
 
 def row(file, **kwargs):

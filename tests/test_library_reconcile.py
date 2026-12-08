@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.library_catalog import LibraryContext
-from downtify.library_reconcile import (
+from downtify.library.catalog import LibraryContext
+from downtify.library.reconcile import (
     build_disk_content_index,
     reconcile_library_paths,
 )
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
+from downtify.library.track_index import TrackIndex
+from downtify.playlists.catalog import PlaylistCatalog
 
 
 def test_reconcile_updates_stale_path(tmp_path: Path) -> None:

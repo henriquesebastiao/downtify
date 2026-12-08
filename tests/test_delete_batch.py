@@ -1,5 +1,5 @@
-"""Tests for bulk deletion: ``main._delete_track_file`` (factored out of
-``DELETE /delete``, unchanged behavior) and ``main._delete_tracks_batch``
+"""Tests for bulk deletion: ``library_delete.delete_track_file`` (factored out of
+``DELETE /delete``, unchanged behavior) and ``library_delete.delete_tracks_batch``
 (``DELETE /delete/batch``).
 
 Powers the Library page's multi-select — deleting many tracks matching
@@ -10,7 +10,7 @@ still deleted independently through the same path as a single delete
 bad path or an already-gone file never stops the rest.
 
 ``DELETE /delete`` and ``DELETE /delete/batch`` live inside
-``main.build_app()`` alongside the other file-management routes, none
+``web_app.build_app()`` alongside the other file-management routes, none
 of which have route-level tests in this suite (no TestClient fixture).
 Both underlying functions are plain
 module-level functions, so they're tested directly here.
@@ -22,11 +22,12 @@ import asyncio
 
 import pytest
 
-import main
-from downtify import api
-from downtify.library_paths import EXTERNAL_LIBRARY_PREFIX, extra_dir_id
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
+from downtify.library import delete as library_delete
+from downtify.library.paths import EXTERNAL_LIBRARY_PREFIX, extra_dir_id
+from downtify.library.track_index import TrackIndex
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.services import ownership, playlist_sync
+from downtify.services import state as app_state
 
 
 def _track(base, name: str, content: bytes = b'audio') -> None:
@@ -41,19 +42,19 @@ def _track(base, name: str, content: bytes = b'audio') -> None:
 def test_delete_track_file_removes_the_file(tmp_path):
     _track(tmp_path, 'Song.mp3')
 
-    result = main._delete_track_file('Song.mp3', tmp_path)
+    result = library_delete.delete_track_file('Song.mp3', tmp_path)
 
     assert result == {'deleted': True}
     assert not (tmp_path / 'Song.mp3').exists()
 
 
 def test_delete_track_file_missing_file(tmp_path):
-    result = main._delete_track_file('Nope.mp3', tmp_path)
+    result = library_delete.delete_track_file('Nope.mp3', tmp_path)
     assert result == {'deleted': False, 'error': 'File not found'}
 
 
 def test_delete_track_file_rejects_path_traversal(tmp_path):
-    result = main._delete_track_file('../outside.mp3', tmp_path)
+    result = library_delete.delete_track_file('../outside.mp3', tmp_path)
     assert result == {'deleted': False, 'error': 'Invalid path'}
 
 
@@ -63,7 +64,7 @@ def test_delete_track_file_also_prunes_sidecars_and_empty_folder(tmp_path):
     (tmp_path / 'Some Album' / 'Song.lrc').write_text('x', encoding='utf-8')
     (tmp_path / 'Some Album' / 'cover.jpg').write_bytes(b'jpeg')
 
-    result = main._delete_track_file('Some Album/Song.mp3', tmp_path)
+    result = library_delete.delete_track_file('Some Album/Song.mp3', tmp_path)
 
     assert result == {'deleted': True}
     assert not (tmp_path / 'Some Album').exists()
@@ -77,7 +78,9 @@ def test_batch_deletes_every_file(tmp_path):
     _track(tmp_path, 'B.mp3')
     _track(tmp_path, 'C.mp3')
 
-    result = main._delete_tracks_batch(['A.mp3', 'B.mp3', 'C.mp3'], tmp_path)
+    result = library_delete.delete_tracks_batch(
+        ['A.mp3', 'B.mp3', 'C.mp3'], tmp_path
+    )
 
     assert result['deleted_count'] == 3
     assert result['failed_count'] == 0
@@ -89,7 +92,9 @@ def test_batch_continues_past_a_missing_file(tmp_path):
     _track(tmp_path, 'A.mp3')
     _track(tmp_path, 'C.mp3')
 
-    result = main._delete_tracks_batch(['A.mp3', 'B.mp3', 'C.mp3'], tmp_path)
+    result = library_delete.delete_tracks_batch(
+        ['A.mp3', 'B.mp3', 'C.mp3'], tmp_path
+    )
 
     assert result['deleted_count'] == 2
     assert result['failed_count'] == 1
@@ -107,7 +112,7 @@ def test_batch_deletes_an_entire_album_folder(tmp_path):
     _track(tmp_path, 'My Album/Track 2.mp3')
     (tmp_path / 'My Album' / 'cover.jpg').write_bytes(b'jpeg')
 
-    result = main._delete_tracks_batch(
+    result = library_delete.delete_tracks_batch(
         ['My Album/Track 1.mp3', 'My Album/Track 2.mp3'], tmp_path
     )
 
@@ -120,7 +125,7 @@ def test_batch_deletes_an_entire_album_folder(tmp_path):
 def test_batch_dedupes_repeated_paths(tmp_path):
     _track(tmp_path, 'A.mp3')
 
-    result = main._delete_tracks_batch(['A.mp3', 'A.mp3'], tmp_path)
+    result = library_delete.delete_tracks_batch(['A.mp3', 'A.mp3'], tmp_path)
 
     # One real deletion, not a spurious "File not found" on the repeat.
     assert result['deleted_count'] == 1
@@ -131,7 +136,9 @@ def test_batch_dedupes_repeated_paths(tmp_path):
 def test_batch_rejects_path_traversal_per_file(tmp_path):
     _track(tmp_path, 'A.mp3')
 
-    result = main._delete_tracks_batch(['A.mp3', '../evil.mp3'], tmp_path)
+    result = library_delete.delete_tracks_batch(
+        ['A.mp3', '../evil.mp3'], tmp_path
+    )
 
     assert result['deleted_count'] == 1
     assert result['results']['../evil.mp3'] == {
@@ -141,19 +148,19 @@ def test_batch_rejects_path_traversal_per_file(tmp_path):
 
 
 def test_batch_empty_list_is_a_no_op(tmp_path):
-    result = main._delete_tracks_batch([], tmp_path)
+    result = library_delete.delete_tracks_batch([], tmp_path)
     assert result == {'deleted_count': 0, 'failed_count': 0, 'results': {}}
 
 
 def test_batch_over_the_limit_raises_value_error(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, 'MAX_BATCH_DELETE', 3)
+    monkeypatch.setattr(library_delete, 'MAX_BATCH_DELETE', 3)
     with pytest.raises(ValueError, match='Cannot delete more than 3'):
-        main._delete_tracks_batch(['a', 'b', 'c', 'd'], tmp_path)
+        library_delete.delete_tracks_batch(['a', 'b', 'c', 'd'], tmp_path)
 
 
 def test_batch_at_exactly_the_limit_is_allowed(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, 'MAX_BATCH_DELETE', 3)
-    result = main._delete_tracks_batch(['a', 'b', 'c'], tmp_path)
+    monkeypatch.setattr(library_delete, 'MAX_BATCH_DELETE', 3)
+    result = library_delete.delete_tracks_batch(['a', 'b', 'c'], tmp_path)
     assert result['failed_count'] == 3  # none of them exist, but no raise
 
 
@@ -167,7 +174,7 @@ def test_delete_track_file_resolves_slskd_paths_against_slskd_dir(tmp_path):
     _track(slskd, 'peer/Album/01 - Song.mp3')
     _track(slskd, 'peer/Album/01 - Song.lrc', b'[00:01.00]la')
 
-    result = main._delete_track_file(
+    result = library_delete.delete_track_file(
         'slskd/peer/Album/01 - Song.mp3', base.resolve(), slskd
     )
 
@@ -184,7 +191,7 @@ def test_delete_track_file_rejects_traversal_out_of_slskd_dir(tmp_path):
     slskd.mkdir()
     _track(tmp_path, 'secret.mp3')
 
-    result = main._delete_track_file(
+    result = library_delete.delete_track_file(
         'slskd/../secret.mp3', base.resolve(), slskd
     )
 
@@ -195,7 +202,7 @@ def test_delete_track_file_rejects_traversal_out_of_slskd_dir(tmp_path):
 def test_slskd_paths_without_slskd_dir_stay_under_downloads(tmp_path):
     _track(tmp_path, 'slskd/local.mp3')
 
-    result = main._delete_track_file('slskd/local.mp3', tmp_path)
+    result = library_delete.delete_track_file('slskd/local.mp3', tmp_path)
 
     assert result == {'deleted': True}
 
@@ -208,7 +215,7 @@ def test_delete_track_file_resolves_extra_folder_paths(tmp_path):
     _track(extra, 'Band/Song.lrc', b'[00:01.00]la')
     stored = f'{EXTERNAL_LIBRARY_PREFIX}{extra_dir_id(extra)}/Band/Song.mp3'
 
-    result = main._delete_track_file(
+    result = library_delete.delete_track_file(
         stored, base.resolve(), extra_dirs=(extra,)
     )
 
@@ -225,7 +232,7 @@ def test_delete_track_file_rejects_traversal_out_of_extra_dir(tmp_path):
     _track(tmp_path, 'secret.mp3')
     stored = f'{EXTERNAL_LIBRARY_PREFIX}{extra_dir_id(extra)}/../secret.mp3'
 
-    result = main._delete_track_file(
+    result = library_delete.delete_track_file(
         stored, base.resolve(), extra_dirs=(extra,)
     )
 
@@ -240,7 +247,7 @@ def test_batch_deletes_extra_folder_tracks(tmp_path):
     _track(extra, 'A.mp3')
     stored = f'{EXTERNAL_LIBRARY_PREFIX}{extra_dir_id(extra)}/A.mp3'
 
-    result = main._delete_tracks_batch(
+    result = library_delete.delete_tracks_batch(
         [stored], base.resolve(), extra_dirs=(extra,)
     )
 
@@ -264,23 +271,23 @@ def test_after_library_delete_forgets_files_and_reports_playlists(
     catalog.upsert_track('Mix', song, 'Mix/Artist - Song.mp3', track)
     index = TrackIndex(db)
     index.register_song(song, 'Mix/Artist - Song.mp3', full_path=track)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'track_index', index)
-    monkeypatch.setattr(api.state, 'navidrome_index', None)
-    monkeypatch.setattr(api.state, 'metadata_cache', None)
-    monkeypatch.setattr(api.state, 'cover_cache', None)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'track_index', index)
+    monkeypatch.setattr(app_state.state, 'navidrome_index', None)
+    monkeypatch.setattr(app_state.state, 'metadata_cache', None)
+    monkeypatch.setattr(app_state.state, 'cover_cache', None)
     refreshed = []
 
     async def _schedule(names):
         refreshed.append(names)
 
     monkeypatch.setattr(
-        api, '_schedule_playlist_refresh_after_delete', _schedule
+        playlist_sync, 'schedule_playlist_refresh_after_delete', _schedule
     )
     track.unlink()
 
     response = asyncio.run(
-        api.after_library_delete(
+        ownership.after_library_delete(
             {'Mix/Artist - Song.mp3': {'deleted': True}}, {'deleted': True}
         )
     )

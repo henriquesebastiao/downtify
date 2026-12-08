@@ -1,6 +1,6 @@
 // Telling the server which language the page is shown in. The choice lives in
 // the browser (see i18n/index.js), and the server needs it for work that runs
-// without one - see `ui_language` in downtify/api.py. Pure, so it's
+// without one - see `ui_language` in downtify/services/settings.py. Pure, so it's
 // unit-testable.
 
 /**

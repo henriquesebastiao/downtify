@@ -131,7 +131,7 @@
 <script setup>
 // Settings > Server > Backups (admins): automatic and manual backups of
 // settings, watches and the library's song list, and restoring one into
-// this install. See downtify/backup.py.
+// this install. See downtify/core/backup.py.
 import { computed, onMounted, reactive, ref } from 'vue'
 import UiButton from '../ui/UiButton.vue'
 import UiSegmented from '../ui/UiSegmented.vue'

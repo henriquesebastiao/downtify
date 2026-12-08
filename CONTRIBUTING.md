@@ -11,18 +11,19 @@ By submitting a pull request you agree that your contribution is licensed under 
 1. [Code of conduct](#code-of-conduct)
 2. [Ways to contribute](#ways-to-contribute)
 3. [Project overview](#project-overview)
-4. [Prerequisites](#prerequisites)
-5. [Local setup](#local-setup)
-6. [Running the app](#running-the-app)
-7. [Coding standards](#coding-standards)
-8. [Formatting and linting](#formatting-and-linting)
-9. [Testing](#testing)
-10. [Commits](#commits)
-11. [Pull requests](#pull-requests)
-12. [Branching and releases](#branching-and-releases)
-13. [Reporting bugs and requesting features](#reporting-bugs-and-requesting-features)
-14. [Translations](#translations)
-15. [Security issues](#security-issues)
+4. [Code organization](#code-organization)
+5. [Prerequisites](#prerequisites)
+6. [Local setup](#local-setup)
+7. [Running the app](#running-the-app)
+8. [Coding standards](#coding-standards)
+9. [Formatting and linting](#formatting-and-linting)
+10. [Testing](#testing)
+11. [Commits](#commits)
+12. [Pull requests](#pull-requests)
+13. [Branching and releases](#branching-and-releases)
+14. [Reporting bugs and requesting features](#reporting-bugs-and-requesting-features)
+15. [Translations](#translations)
+16. [Security issues](#security-issues)
 
 ---
 
@@ -52,22 +53,79 @@ Downtify is a self-hosted Spotify downloader. It resolves track/album/playlist m
 Repository layout:
 
 ```
-main.py                # FastAPI boot, logging, CLI args, static SPA serving
-downtify/
-  api.py               # FastAPI router
-  downloader.py        # yt-dlp wrapper, file naming, sanitization
-  spotify.py           # open.spotify.com/embed scraping + playlist pagination
-  providers.py         # YouTube / yt-music search and match scoring
-  lyrics.py            # lrclib lookup + tag embedding + .lrc sidecar
-  m3u.py               # M3U / M3U8 playlist generation
-  monitor.py           # Playlist watcher (sqlite-backed)
-  telemetry.py         # Optional anonymous metrics
+main.py                # Thin launcher: python main.py [web|auth-reset|db-migrate]
+downtify/              # The backend, one package per area (see Code organization)
 frontend/              # Vue 3 + Vite SPA (built into frontend/dist)
-tests/                 # pytest suite (Python) + Vitest under frontend/
+docs/                  # Documentation site (VitePress)
+tests/                 # pytest suite (Python) + Vitest under frontend/ and docs/
 docker/                # Compose volumes
+benchmarks/            # Scale benchmarks (catalog, database, migration)
 ```
 
-See [`CLAUDE.md`](./CLAUDE.md) for the deeper architectural notes and known domain gotchas (Spotify embed schema quirks, yt-dlp anti-bot knobs, tag round-tripping across container formats, etc.).
+See [`CLAUDE.md`](./CLAUDE.md) for the known domain gotchas (Spotify embed schema quirks, yt-dlp anti-bot knobs, tag round-tripping across container formats, etc.).
+
+---
+
+## Code organization
+
+The backend is organized **by domain, with the HTTP layer kept apart**: each package under `downtify/` owns one area of the product (the library, playlists, downloads, ...) and holds only its rules and storage; everything that knows about FastAPI requests lives in `downtify/web/`. The domain code can be tested and reused (background loops, the CLI, the trash worker) without an HTTP request.
+
+```
+downtify/
+  cli.py          # command line: web | auth-reset | db-migrate; runs uvicorn
+  web/            # HTTP layer
+    app.py        #   build_app(): start-up/shutdown (lifespan), middleware, mounts
+    routers.py    #   every router, in the order the app includes them
+    routes/       #   one APIRouter per area (library.py, monitor.py, mobile.py, ...)
+    deps.py       #   request dependencies: who is asking, library-only guard
+    admin_access.py, static.py, etag.py
+  services/       # application services: runtime state + workflows shared by routes and loops
+  core/           # infrastructure: db/, paths, log, proxy, telemetry, backups, port, identity
+  auth/           # accounts, sessions, pairing, OIDC, activity, traffic, quotas
+  metadata/       # Spotify, Deezer, iTunes, Apple Music, MusicBrainz, ISRC, AcoustID
+  sources/        # where audio comes from: providers, slskd, Deemix, ytdlp/
+  downloads/      # downloader, queue, policy, naming, disk guard, logs
+  tagging/        # tags, covers, lyrics, ReplayGain, loudness, explicit mark
+  library/        # catalog, listings, paths, caches, visibility, owners, sync, trash, delete
+  playlists/      # M3U, manual playlists, batches, shares, hidden songs, likes, saved links
+  monitor/        # Playlist Monitor, artist watches, watch stats and history
+  discovery/      # Discover, artist profiles and photos, buy links
+  player/         # streaming, transcoding, podcasts, play history and stats
+  upgrade/        # library upgrade, audio replacement, low bitrate, format conversion
+  doctor/         # the Doctor and its AI helper
+  integrations/   # Navidrome, Aurral, Discord, notifications, Spotify companion
+```
+
+Each package's `__init__.py` docstring says what belongs in it; `downtify/web/routes/__init__.py` lists the endpoints the web app relies on.
+
+### Layers
+
+```
+web  ──►  services  ──►  domain packages  ──►  core
+(routes,   (state,         (library, playlists,   (database, paths,
+ deps,      settings,       downloads, sources,     logging, proxy)
+ app)       workflows)      metadata, tagging...)
+```
+
+- **Dependencies point one way**: down the arrows. `core` imports nothing else from `downtify`. Domain packages may use each other and `core`, never `services` or `web`.
+- **`web/` holds no business rules.** A route parses the request, checks who is asking (`web.deps`, `web.admin_access`), calls a service or a domain function and shapes the answer.
+- **`services/` wires things together**: `services/state.py` holds the running server's state (the stores opened at start-up, the download jobs, the WebSocket connections), `services/settings.py` the saved settings, and the other modules the workflows several routes or background loops share (queueing downloads, per-request access and ownership, usage, batches). A service may read the request's principal through `web.deps`.
+- Known exceptions, kept on purpose: the Doctor's AI helper (`doctor/ai.py`, `doctor/ai_sections.py`) calls Doctor and trash routes as its tools, and `integrations/aurral.py` reads `services.settings`. Don't add new ones.
+
+### Where new code goes
+
+1. **A new rule, store or parser** goes in the domain package it is about (`library/`, `playlists/`, ...), in an existing module if it fits, otherwise a new module named after what it does, without repeating the package name (`library/trash.py`, not `library/library_trash.py`). A package's main module is `core.py` when nothing more specific fits (`monitor/core.py`, `doctor/core.py`).
+2. **A workflow that several routes or loops share**, or that needs the running server's state, goes in `services/`.
+3. **A new endpoint** goes in the router of its area in `web/routes/`; a new area gets a new module with `router = APIRouter(...)`, added to `web/routers.py`. Order there only matters when two paths could match the same request. List it in `web/routes/__init__.py`'s docstring and in `docs/api-reference.md`.
+4. **Something every package may need** (database, paths, logging, HTTP plumbing) goes in `core/`.
+
+Conventions:
+
+- Absolute imports only (`from downtify.library import catalog`). There are no compatibility re-exports: when a module moves, its importers (and the tests) change with it.
+- The folders come from the environment once, in `core/paths.py`. Read them as `paths.DOWNLOAD_DIR` (the module attribute), never `from downtify.core.paths import DOWNLOAD_DIR`, so tests can point them elsewhere.
+- In tests, `monkeypatch` the module where the name is **looked up**, not where it is defined: a route module that does `from downtify.library.catalog import listing_for_request` keeps its own reference.
+- Tests stay in a flat `tests/` folder, named after the behavior they cover (`tests/test_<area>_<topic>.py`); `tests/db/`, `tests/pg/` and `tests/benchmarks/` hold the database-layer, PostgreSQL and benchmark suites.
+- The trash worker runs as `python -m downtify.library.trash_worker`; the old `python -m downtify.trash_worker` still works and prints that the command moved.
 
 ---
 
@@ -166,14 +224,14 @@ Pages are Markdown in `docs/`; the sidebar lives in `docs/.vitepress/nav.mjs`. T
   - `preview = true`
   - Lint rule sets: `I, F, E, W, PL, PT`
 - **Type hints are required** on all public functions and on any new code. Use `from __future__ import annotations` (existing convention across the repo).
-- **Logging** uses `loguru` (`from loguru import logger`). Stdlib `logging` is intercepted in `main.py:_InterceptHandler` — do not reconfigure it.
+- **Logging** uses `loguru` (`from loguru import logger`). Stdlib `logging` is intercepted in `downtify/core/log.py:InterceptHandler` — do not reconfigure it.
 - **Do not widen per-file `extend-ignore` rules** in `pyproject.toml` to silence lint warnings. Fix the code instead.
 - **Do not bypass formatting** with inline `# ruff: noqa` / `# noqa` directives unless there is a documented, justified reason in a comment on the same line.
 - Keep functions small, pure where possible, and free of premature abstraction. Three similar lines are better than a speculative helper.
 
 ### API stability
 
-The Vue frontend depends on the exact endpoint paths and response shapes documented in `downtify/api.py`'s module docstring. **Do not rename or change existing endpoints in a breaking way.** Add new endpoints instead, and update the frontend in the same PR.
+The Vue frontend depends on the exact endpoint paths and response shapes documented in the `downtify/web/routes/__init__.py` package docstring. **Do not rename or change existing endpoints in a breaking way.** Add new endpoints instead, and update the frontend in the same PR.
 
 ### Frontend (Vue / JS)
 

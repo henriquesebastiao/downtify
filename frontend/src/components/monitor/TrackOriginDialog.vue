@@ -164,7 +164,7 @@
 <script setup>
 // "Where it came from": which Playlist Monitor watch first downloaded a
 // library song and every watch that holds it now - see
-// GET /api/monitor/provenance and downtify/watch_stats.py.
+// GET /api/monitor/provenance and downtify/monitor/watch_stats.py.
 import { computed, ref, watch } from 'vue'
 import UiBadge from '../ui/UiBadge.vue'
 import UiButton from '../ui/UiButton.vue'

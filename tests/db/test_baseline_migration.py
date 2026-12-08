@@ -6,8 +6,8 @@ import uuid
 import psycopg
 import pytest
 
-from downtify.db.core import Database
-from downtify.db.migrations.runner import discover, run_migrations
+from downtify.core.db.core import Database
+from downtify.core.db.migrations.runner import discover, run_migrations
 
 _TEST_URL_ENV = 'TEST_DATABASE_URL'
 

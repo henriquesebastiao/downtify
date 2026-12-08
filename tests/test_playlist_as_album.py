@@ -5,9 +5,14 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from downtify import api
-from downtify.album_artist import PLAYLIST_ALBUM, VARIOUS_ARTISTS
-from downtify.downloader import Downloader
+from downtify.downloads.downloader import Downloader
+from downtify.services import activity as activity_service
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.tagging.album_artist import PLAYLIST_ALBUM, VARIOUS_ARTISTS
+from downtify.web import deps
+from downtify.web.routes import downloads as downloads_routes
 
 PLAYLIST = 'Road Trip'
 
@@ -38,9 +43,9 @@ def _run_batch(monkeypatch, tmp_path, *, as_album: bool) -> list[str]:
         organize_by_artist=True,
         organize_by_album=True,
     )
-    monkeypatch.setattr(api.state, 'downloader', dl)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api.state, 'download_semaphore', None)
+    monkeypatch.setattr(app_state.state, 'downloader', dl)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_semaphore', None)
     saved: list[str] = []
 
     async def fake_run_download(song, song_id, subdir=None, **_kwargs):
@@ -48,9 +53,9 @@ def _run_batch(monkeypatch, tmp_path, *, as_album: bool) -> list[str]:
         folder = dl._effective_subdir(song, subdir)
         saved.append(f'{folder}/{parts[-1]}')
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             _songs(),
             ['job-a', 'job-b'],
             playlist_url='',
@@ -102,11 +107,11 @@ def test_the_batch_endpoint_passes_as_album_on(monkeypatch):
     async def no_log(*_a, **_k):
         return None
 
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api, '_submit_playlist_batch', fake_submit)
-    monkeypatch.setattr(api, 'log_activity', no_log)
-    monkeypatch.setattr(api, 'request_user_id', lambda _r: 0)
-    asyncio.run(api.download_batch_endpoint(_Request()))
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(batch_jobs, 'submit_playlist_batch', fake_submit)
+    monkeypatch.setattr(activity_service, 'log_activity', no_log)
+    monkeypatch.setattr(deps, 'request_user_id', lambda _r: 0)
+    asyncio.run(downloads_routes.download_batch_endpoint(_Request()))
     assert seen['as_album'] is True
 
 
@@ -122,12 +127,20 @@ def test_an_album_track_ignores_the_copy_elsewhere_in_the_library(
         seen.append(track_index)
 
     monkeypatch.setattr(
-        api.state,
+        app_state.state,
         'downloader',
         SimpleNamespace(overwrite_existing_files=False),
     )
-    monkeypatch.setattr(api.state, 'track_index', 'the index')
-    monkeypatch.setattr(api, 'resolve_existing_download', fake_resolve)
-    asyncio.run(api._finish_with_existing({PLAYLIST_ALBUM: True}, {}, None))
-    asyncio.run(api._finish_with_existing({}, {}, None))
+    monkeypatch.setattr(app_state.state, 'track_index', 'the index')
+    for module in (
+        batch_jobs,
+        download_service,
+    ):
+        monkeypatch.setattr(module, 'resolve_existing_download', fake_resolve)
+    asyncio.run(
+        download_service._finish_with_existing(
+            {PLAYLIST_ALBUM: True}, {}, None
+        )
+    )
+    asyncio.run(download_service._finish_with_existing({}, {}, None))
     assert seen == [None, 'the index']

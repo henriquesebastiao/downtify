@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from downtify.db.core import Database
-from downtify.monitor import PlaylistMonitorDB
-from downtify.playlist_catalog import PlaylistCatalog
-from downtify.track_index import TrackIndex
+from downtify.core.db.core import Database
+from downtify.library.track_index import TrackIndex
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.playlists.catalog import PlaylistCatalog
 
 TIDS = [
     '4uLU6hMCjMI75M1A2tKUQC',

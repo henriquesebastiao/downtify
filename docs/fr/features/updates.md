@@ -20,7 +20,7 @@ La première fois que l’application web s’ouvre après une mise à jour de D
 
 ## Fonctionnement
 
-- Une tâche d’arrière-plan du backend (`downtify/update_check.py`) récupère la dernière version via l’API de GitHub une fois dès le démarrage, puis toutes les heures. C’est du « lancer et oublier » : rien dans l’interface ne l’attend.
+- Une tâche d’arrière-plan du backend (`downtify/core/update_check.py`) récupère la dernière version via l’API de GitHub une fois dès le démarrage, puis toutes les heures. C’est du « lancer et oublier » : rien dans l’interface ne l’attend.
 - L’interface web lit le résultat mis en cache depuis `GET /api/check_update` (voir la [Référence de l’API](../api-reference.md)) une fois par heure et affiche l’avis quand une version plus récente est trouvée.
 - Les versions sont comparées numériquement (`2.10.0` < `2.9.0` est faux, contrairement à une simple comparaison de chaînes), et un préfixe `v` facultatif sur le tag de la release est ignoré.
 

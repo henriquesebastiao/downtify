@@ -1,4 +1,4 @@
-// An artist's profile links (see downtify/artist_profile.py): the social
+// An artist's profile links (see downtify/discovery/artist_profile.py): the social
 // networks they filled in and the streaming platforms they were found on.
 // Pure, so it's unit-testable. Used by the artist page's Links tab and by the
 // icons on its banner.
@@ -12,7 +12,7 @@ const SOCIAL = {
 }
 
 // Base URL each platform's saved id is appended to. The backend resolves all
-// four automatically (see downtify/artist_profile.py) and a hand-edit of the
+// four automatically (see downtify/discovery/artist_profile.py) and a hand-edit of the
 // profile JSON can set any of them. Unrecognized keys are skipped rather than
 // erroring, so this grows without a change needed elsewhere.
 const PLATFORMS = {

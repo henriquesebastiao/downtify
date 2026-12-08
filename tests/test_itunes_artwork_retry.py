@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from downtify import itunes
+from downtify.metadata import itunes
 
 SONG = {
     'name': 'Last Thing You Need',

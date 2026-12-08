@@ -1,7 +1,7 @@
 """The mobile API: stable track ids and the library feed
-(downtify/library_sync.py), transcoding (downtify/transcode.py), cover
-sizes (downtify/cover_thumbs.py) and the /api/v1 routes
-(downtify/mobile_routes.py). Offline; the ffmpeg-dependent tests are
+(downtify/library/sync.py), transcoding (downtify/player/transcode.py), cover
+sizes (downtify/tagging/cover_thumbs.py) and the /api/v1 routes
+(downtify/web/routes/mobile.py). Offline; the ffmpeg-dependent tests are
 skipped where ffmpeg isn't installed."""
 
 from __future__ import annotations
@@ -20,26 +20,23 @@ import pytest
 from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1
 from starlette.testclient import TestClient
 
-import main
-from downtify import api
-from downtify.cover_thumbs import CoverThumbs, normalize_size
-from downtify.discover import DiscoverStore
-from downtify.discovery import (
+from downtify.core import paths as core_paths
+from downtify.core.mdns import (
     discovery_enabled,
     instance_name,
     local_addresses,
     txt_record,
 )
-from downtify.library_metadata import read_audio_metadata
-from downtify.library_sync import (
+from downtify.core.server_identity import ServerIdentity
+from downtify.discovery.discover import DiscoverStore
+from downtify.library.metadata import read_audio_metadata
+from downtify.library.sync import (
     TOMBSTONE_DAYS,
     LibrarySync,
     grouping_keys,
     split_artists,
 )
-from downtify.manual_playlists import MAX_TRACKS_PER_EDIT
-from downtify.server_identity import ServerIdentity
-from downtify.transcode import (
+from downtify.player.transcode import (
     FORMATS,
     Transcoder,
     cache_key,
@@ -47,6 +44,10 @@ from downtify.transcode import (
     normalize_bitrate,
     serve_original,
 )
+from downtify.playlists.manual import MAX_TRACKS_PER_EDIT
+from downtify.services import state as app_state
+from downtify.tagging.cover_thumbs import CoverThumbs, normalize_size
+from downtify.web import app as web_app
 
 _HAS_FFMPEG = bool(shutil.which('ffmpeg'))
 _needs_ffmpeg = pytest.mark.skipif(not _HAS_FFMPEG, reason='no ffmpeg')
@@ -472,7 +473,9 @@ def test_cover_sizes_are_made_once(tmp_path, monkeypatch):
     def boom(*_args):
         raise AssertionError('re-extracted')
 
-    monkeypatch.setattr('downtify.cover_thumbs.extract_cover_art', boom)
+    monkeypatch.setattr(
+        'downtify.tagging.cover_thumbs.extract_cover_art', boom
+    )
     assert thumbs.get(source, 150)[0] == small[0]
 
 
@@ -515,9 +518,9 @@ def app_dirs(tmp_path, monkeypatch):
     data = tmp_path / 'data'
     downloads.mkdir()
     data.mkdir()
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', data)
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -533,15 +536,17 @@ def app_dirs(tmp_path, monkeypatch):
         'track_index',
         'playlist_catalog',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name, None))
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name, None)
+        )
     return downloads, data
 
 
 @pytest.fixture
 def client(app_dirs):
     downloads, data = app_dirs
-    app = main.build_app()
-    main._open_library_stores(data / 'downtify_monitor.db')
+    app = web_app.build_app()
+    web_app._open_library_stores(data / 'downtify_monitor.db')
     client = TestClient(app)
     # A new install: the admin with the default password.
     client.post(
@@ -856,7 +861,7 @@ def _paired_playlist_setup(client, app_dirs):
     downloads, _data = app_dirs
     _make_mp3(downloads / 'Roads.mp3')
     track_id = _library(client)['tracks'][0]['id']
-    auth = api.state.auth
+    auth = app_state.state.auth
     users = {
         name: auth.users.create(name, 'correct horse battery')
         for name in (
@@ -887,7 +892,7 @@ def _paired_playlist_setup(client, app_dirs):
         ).status_code
         == 200
     )
-    api.state.playlist_shares.set_visibility(
+    app_state.state.playlist_shares.set_visibility(
         'Paired Mix',
         'shared',
         [users['playlist-editor']['id'], users['playlist-viewer']['id']],
@@ -1133,7 +1138,7 @@ def test_mobile_playlist_delete_refuses_imported_playlists(client, app_dirs):
 def test_signed_stream_url_for_a_cast_receiver(client, app_dirs):
     downloads, _data = app_dirs
     _make_mp3(downloads / 'Portishead - Roads.mp3')
-    store = api.state.auth
+    store = app_state.state.auth
     _device, token = store.create_device('Pixel', user_id=1)
     headers = {'Authorization': f'Bearer {token}'}
     track_id = client.get('/api/v1/library', headers=headers).json()['tracks'][
@@ -1235,7 +1240,7 @@ def test_edit_metadata_by_device_and_batch_results(client, app_dirs):
     path = _make_mp3(downloads / 'Portishead - Roads.mp3', cover=False)
     first = _library(client)
     track = first['tracks'][0]
-    _device, token = api.state.auth.create_device('Phone', user_id=1)
+    _device, token = app_state.state.auth.create_device('Phone', user_id=1)
     client.cookies.clear()
     url = f'/api/v1/tracks/{track["id"]}/metadata'
     assert (

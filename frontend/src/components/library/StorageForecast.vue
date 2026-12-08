@@ -152,7 +152,7 @@
 
 <script setup>
 // "When is the disk full?" on the Storage and usage page: the forecast
-// part of GET /api/library/usage (downtify/storage_forecast.py). The
+// part of GET /api/library/usage (downtify/library/storage_forecast.py). The
 // server works everything out; this only words it.
 import { computed } from 'vue'
 import AppIcon from '/src/components/ui/AppIcon.vue'

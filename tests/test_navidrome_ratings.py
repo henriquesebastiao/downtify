@@ -1,4 +1,4 @@
-"""Tests for downtify/navidrome_ratings.py: dztnr's star scale, the
+"""Tests for downtify/integrations/navidrome_ratings.py: dztnr's star scale, the
 options sanitiser and the repeat-schedule rule. All pure and offline.
 """
 
@@ -8,8 +8,9 @@ from datetime import datetime, timezone
 
 import pytest
 
-from downtify import deezer, navidrome_ratings
-from downtify.navidrome import SubsonicError
+from downtify.integrations import navidrome_ratings
+from downtify.integrations.navidrome import SubsonicError
+from downtify.metadata import deezer
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 

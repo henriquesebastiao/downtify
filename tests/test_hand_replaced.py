@@ -1,5 +1,5 @@
 """Replacing a track's audio from a file, and keeping hand-replaced files
-from being downloaded over (downtify/hand_replaced.py,
+from being downloaded over (downtify/upgrade/hand_replaced.py,
 audio_replace.replace_from_file, /api/library/replace/upload and
 /protected; issue #582)."""
 
@@ -18,19 +18,28 @@ import pytest
 from mutagen.flac import FLAC
 from starlette.testclient import TestClient
 
-import main
-from downtify import api, audio_replace, library_only
-from downtify import downloader as downloader_mod
-from downtify.downloader import Downloader, embed_lyrics, embed_metadata
-from downtify.hand_replaced import HandReplacedFiles
-from downtify.library_metadata import read_audio_metadata
-from downtify.library_upgrade import (
+from downtify.core import paths as core_paths
+from downtify.downloads import downloader as downloader_mod
+from downtify.downloads.downloader import (
+    Downloader,
+    embed_lyrics,
+    embed_metadata,
+)
+from downtify.library import library_only
+from downtify.library.metadata import read_audio_metadata
+from downtify.services import state as app_state
+from downtify.tagging import cover_art
+from downtify.tagging.lyrics import Lyrics, read_track_lyrics
+from downtify.upgrade import audio_replace
+from downtify.upgrade.hand_replaced import HandReplacedFiles
+from downtify.upgrade.runner import (
     JOB_SKIPPED,
     LibraryUpgradeRunner,
     UpgradeDeps,
     UpgradeOptions,
 )
-from downtify.lyrics import Lyrics, read_track_lyrics
+from downtify.web import app as web_app
+from downtify.web.routes import library_tools as library_tools_routes
 from tests.test_audio_replace import _set_flac_pictures
 
 _needs_ffmpeg = pytest.mark.skipif(
@@ -303,9 +312,9 @@ def client(tmp_path, monkeypatch):
     web.mkdir()
     (web / 'index.html').write_text('<html>Downtify</html>')
     downloads = tmp_path / 'downloads'
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -317,17 +326,21 @@ def client(tmp_path, monkeypatch):
         'download_jobs',
         'hand_replaced',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name))
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    app = TestClient(main.build_app(), base_url='http://testserver')
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name)
+        )
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    app = TestClient(web_app.build_app(), base_url='http://testserver')
     app.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
     )
     # The lifespan (not run by a bare TestClient) opens the stores.
     monkeypatch.setattr(
-        api.state, 'hand_replaced', HandReplacedFiles(tmp_path / 'hand.db')
+        app_state.state,
+        'hand_replaced',
+        HandReplacedFiles(tmp_path / 'hand.db'),
     )
-    api.state.downloader.hand_replaced = api.state.hand_replaced
+    app_state.state.downloader.hand_replaced = app_state.state.hand_replaced
     app.downloads = downloads
     return app
 
@@ -383,7 +396,7 @@ def test_flac_upload_route_preserves_original_cover_and_protection(
 ) -> None:
     target = _tagged(client.downloads / 'Roads.flac', seconds=1)
     pictures = _set_flac_pictures(target, picture_count, 'original')
-    original_cover = main._extract_cover(target)
+    original_cover = cover_art.extract_cover_art(target)
     sent = _tagged(tmp_path / 'from my computer.flac', seconds=2)
     _set_flac_pictures(sent, 2, 'replacement')
 
@@ -423,7 +436,7 @@ def test_the_upload_route_refuses_bad_files(client):
     assert garbage.status_code == 400
     assert missing.status_code == 404
     assert target.read_bytes() == original
-    assert api.state.hand_replaced.get('Roads.mp3') is None
+    assert app_state.state.hand_replaced.get('Roads.mp3') is None
     assert sorted(p.name for p in client.downloads.iterdir()) == [
         'Roads.lrc',
         'Roads.mp3',
@@ -434,7 +447,7 @@ def test_a_youtube_replacement_protects_the_file_too(client, monkeypatch):
     client.downloads.mkdir(parents=True, exist_ok=True)
     (client.downloads / 'Roads.mp3').write_bytes(b'')
     monkeypatch.setattr(
-        api,
+        library_tools_routes,
         '_replaceable_track',
         lambda file: (client.downloads / file, {'title': 'Roads'}),
     )
@@ -443,23 +456,27 @@ def test_a_youtube_replacement_protects_the_file_too(client, monkeypatch):
         'replace_audio',
         lambda *a, **kw: {'duration_before': 1, 'duration_after': 2},
     )
-    monkeypatch.setattr(api, '_after_replacement', lambda *a: None)
+    monkeypatch.setattr(
+        library_tools_routes, 'after_replacement', lambda *a: None
+    )
     spawned = []
     monkeypatch.setattr(
-        api, 'spawn_task', lambda coro, name=None: spawned.append(coro)
+        app_state, 'spawn_task', lambda coro, name=None: spawned.append(coro)
     )
-    monkeypatch.setattr(api.state, 'loop', None)
+    monkeypatch.setattr(app_state.state, 'loop', None)
     client.post(
         '/api/library/replace',
         json={'file': 'Roads.mp3', 'video_id': 'bbbbbbbbbbb'},
     )
     asyncio.run(spawned[0])
 
-    assert api.state.hand_replaced.get('Roads.mp3')['source'] == 'youtube'
+    assert (
+        app_state.state.hand_replaced.get('Roads.mp3')['source'] == 'youtube'
+    )
 
 
 def test_only_admins_upload_or_lift(client):
-    api.state.auth.users.create('maria', 'correct horse battery')
+    app_state.state.auth.users.create('maria', 'correct horse battery')
     client.cookies.clear()
     client.post(
         '/api/auth/login',

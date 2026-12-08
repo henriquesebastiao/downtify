@@ -8,7 +8,11 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 
-from downtify import api
+from downtify.playlists import m3u
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.web.routes import downloads as downloads_routes
 
 
 class _StubDownloader:
@@ -25,8 +29,8 @@ class _FakeRequest:
 
 
 def _run(monkeypatch, payload, *, downloader=object()):
-    monkeypatch.setattr(api.state, 'downloader', downloader)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     captured_batches = []
 
     async def fake_process_batch(
@@ -45,10 +49,12 @@ def _run(monkeypatch, payload, *, downloader=object()):
             'playlist_name': playlist_name,
         })
 
-    monkeypatch.setattr(api, '_process_batch', fake_process_batch)
+    monkeypatch.setattr(batch_jobs, 'process_batch', fake_process_batch)
 
     async def _invoke():
-        result = await api.download_csv_endpoint(_FakeRequest(payload))
+        result = await downloads_routes.download_csv_endpoint(
+            _FakeRequest(payload)
+        )
         # _process_batch runs as a background task (asyncio.create_task);
         # yield back to the loop so it actually runs before we assert.
         await asyncio.sleep(0)
@@ -60,31 +66,39 @@ def _run(monkeypatch, payload, *, downloader=object()):
 
 
 def test_download_csv_requires_downloader(monkeypatch):
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
     with pytest.raises(HTTPException) as exc_info:
-        asyncio.run(api.download_csv_endpoint(_FakeRequest({'csv': 'x'})))
+        asyncio.run(
+            downloads_routes.download_csv_endpoint(_FakeRequest({'csv': 'x'}))
+        )
     assert exc_info.value.status_code == 500
 
 
 def test_download_csv_rejects_missing_csv_field(monkeypatch):
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     with pytest.raises(HTTPException) as exc_info:
-        asyncio.run(api.download_csv_endpoint(_FakeRequest({})))
+        asyncio.run(downloads_routes.download_csv_endpoint(_FakeRequest({})))
     assert exc_info.value.status_code == 400
 
 
 def test_download_csv_rejects_blank_csv(monkeypatch):
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     with pytest.raises(HTTPException) as exc_info:
-        asyncio.run(api.download_csv_endpoint(_FakeRequest({'csv': '   '})))
+        asyncio.run(
+            downloads_routes.download_csv_endpoint(
+                _FakeRequest({'csv': '   '})
+            )
+        )
     assert exc_info.value.status_code == 400
 
 
 def test_download_csv_rejects_unparsable_csv(monkeypatch):
-    monkeypatch.setattr(api.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'downloader', object())
     with pytest.raises(HTTPException) as exc_info:
         asyncio.run(
-            api.download_csv_endpoint(_FakeRequest({'csv': 'Foo,Bar\n1,2\n'}))
+            downloads_routes.download_csv_endpoint(
+                _FakeRequest({'csv': 'Foo,Bar\n1,2\n'})
+            )
         )
     assert exc_info.value.status_code == 400
 
@@ -142,8 +156,8 @@ def test_download_csv_honors_generate_m3u_flag(monkeypatch):
 
 
 def test_download_csv_broadcasts_one_queue_reload(monkeypatch):
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     sent = []
 
     async def fake_broadcast(message):
@@ -152,13 +166,15 @@ def test_download_csv_broadcasts_one_queue_reload(monkeypatch):
     async def fake_process_batch(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr(api.state.connections, 'broadcast', fake_broadcast)
-    monkeypatch.setattr(api, '_process_batch', fake_process_batch)
+    monkeypatch.setattr(
+        app_state.state.connections, 'broadcast', fake_broadcast
+    )
+    monkeypatch.setattr(batch_jobs, 'process_batch', fake_process_batch)
 
     rows = ''.join(f'Song {i},Artist {i}\n' for i in range(20))
 
     async def _invoke():
-        result = await api.download_csv_endpoint(
+        result = await downloads_routes.download_csv_endpoint(
             _FakeRequest({'csv': f'Title,Artist\n{rows}'})
         )
         await asyncio.sleep(0)
@@ -169,29 +185,29 @@ def test_download_csv_broadcasts_one_queue_reload(monkeypatch):
     assert result['count'] == 20
     assert sent == [{'type': 'queue_reload'}]
     for job_id in result['job_ids']:
-        assert api.state.download_jobs[job_id]['status'] == 'queued'
+        assert app_state.state.download_jobs[job_id]['status'] == 'queued'
 
 
 def test_download_csv_registers_jobs_for_every_row(monkeypatch):
     csv_text = 'Title,Artist\nSong A,Artist A\nSong B,Artist B\n'
     result, _ = _run(monkeypatch, {'csv': csv_text})
     for job_id in result['job_ids']:
-        assert job_id in api.state.download_jobs
-        assert api.state.download_jobs[job_id]['status'] == 'queued'
+        assert job_id in app_state.state.download_jobs
+        assert app_state.state.download_jobs[job_id]['status'] == 'queued'
 
 
 def test_download_csv_second_import_keeps_the_first_jobs(monkeypatch):
     """Two files both start at csv:0 in the parser. Queue keys must not."""
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
 
     async def fake_process_batch(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr(api, '_process_batch', fake_process_batch)
+    monkeypatch.setattr(batch_jobs, 'process_batch', fake_process_batch)
 
     async def _import(csv_text: str) -> dict:
-        result = await api.download_csv_endpoint(
+        result = await downloads_routes.download_csv_endpoint(
             _FakeRequest({'csv': csv_text, 'playlist_name': 'Imported'})
         )
         await asyncio.sleep(0)
@@ -208,17 +224,21 @@ def test_download_csv_second_import_keeps_the_first_jobs(monkeypatch):
     first, second = asyncio.run(_both())
     assert len(first['job_ids']) == 2
     assert len(second['job_ids']) == 3
-    assert len(api.state.download_jobs) == 5
+    assert len(app_state.state.download_jobs) == 5
     assert set(first['job_ids']).isdisjoint(second['job_ids'])
     assert _assert_scoped_csv_ids(first['job_ids']) != _assert_scoped_csv_ids(
         second['job_ids']
     )
-    assert api.state.download_jobs[first['job_ids'][0]]['song']['name'] == 'A1'
     assert (
-        api.state.download_jobs[second['job_ids'][0]]['song']['name'] == 'B1'
+        app_state.state.download_jobs[first['job_ids'][0]]['song']['name']
+        == 'A1'
+    )
+    assert (
+        app_state.state.download_jobs[second['job_ids'][0]]['song']['name']
+        == 'B1'
     )
     for job_id in (*first['job_ids'], *second['job_ids']):
-        assert api.state.download_jobs[job_id]['status'] == 'queued'
+        assert app_state.state.download_jobs[job_id]['status'] == 'queued'
 
 
 # ── _process_batch with an explicit playlist_name (no Spotify URL) ─────────
@@ -228,16 +248,16 @@ def test_process_batch_writes_m3u_under_explicit_playlist_name(monkeypatch):
     """CSV imports have no Spotify playlist_url to resolve a name from;
     _process_batch must accept an explicit playlist_name instead and
     still group tracks into that playlist's subfolder / M3U."""
-    monkeypatch.setattr(api.state, 'downloader', _StubDownloader())
-    monkeypatch.setattr(api.state, 'download_jobs', {})
-    monkeypatch.setattr(api, '_organize_enabled', lambda: False)
+    monkeypatch.setattr(app_state.state, 'downloader', _StubDownloader())
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state, 'organize_enabled', lambda: False)
 
     async def fake_run_download(
         song, song_id, subdir=None, delay_seconds=0, **_kwargs
     ):
         return f'{song["name"]}.mp3'
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     written = {}
 
@@ -256,14 +276,14 @@ def test_process_batch_writes_m3u_under_explicit_playlist_name(monkeypatch):
             written['entries']
         )
 
-    monkeypatch.setattr(api.m3u, 'write_m3u', fake_write_m3u)
+    monkeypatch.setattr(m3u, 'write_m3u', fake_write_m3u)
 
     songs = [
         {'name': 'Song A', 'artists': ['Artist A']},
         {'name': 'Song B', 'artists': ['Artist B']},
     ]
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs,
             ['job-a', 'job-b'],
             playlist_url='',
@@ -278,24 +298,24 @@ def test_process_batch_writes_m3u_under_explicit_playlist_name(monkeypatch):
 
 
 def test_process_batch_skips_m3u_when_playlist_name_missing(monkeypatch):
-    monkeypatch.setattr(api.state, 'downloader', object())
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'downloader', object())
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
 
     async def fake_run_download(
         song, song_id, subdir=None, delay_seconds=0, **_kwargs
     ):
         return f'{song["name"]}.mp3'
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
 
     def fake_write_m3u(*_a, **_kw):
         raise AssertionError('should not write an M3U with no playlist name')
 
-    monkeypatch.setattr(api.m3u, 'write_m3u', fake_write_m3u)
+    monkeypatch.setattr(m3u, 'write_m3u', fake_write_m3u)
 
     songs = [{'name': 'Song A', 'artists': ['Artist A']}]
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             songs, ['job-a'], playlist_url='', generate_m3u=True
         )
     )

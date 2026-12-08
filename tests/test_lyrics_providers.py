@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from downtify import lyrics
-from downtify.lyrics import Lyrics
-from downtify.lyrics_cache import LyricsLookupCache, song_key
+from downtify.tagging import lyrics
+from downtify.tagging.lyrics import Lyrics
+from downtify.tagging.lyrics_cache import LyricsLookupCache, song_key
 
 SONG = {
     'song_id': '4cOdK2wGLETKBW3PvgPWqT',

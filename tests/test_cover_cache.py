@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from mutagen.id3 import APIC, ID3
 
-from downtify.cover_cache import CoverArtCache
+from downtify.tagging.cover_cache import CoverArtCache
 
 
 def _write_mp3_with_cover(path: Path, cover: bytes) -> None:
@@ -35,7 +35,7 @@ def test_cover_cache_lookup_after_store(tmp_path: Path) -> None:
     cache = CoverArtCache(tmp_path / 'covers')
     cache.store('Artist - Song.mp3', track, cover_bytes, 'image/jpeg')
 
-    with patch('downtify.cover_art.extract_cover_art') as extract:
+    with patch('downtify.tagging.cover_art.extract_cover_art') as extract:
         hit = cache.lookup('Artist - Song.mp3', track)
         extract.assert_not_called()
 

@@ -91,6 +91,7 @@ export default {
       'features/playback-normalization.md': '볼륨 정규화',
       'features/player.md': '내장 플레이어',
       'features/liked-songs.md': '좋아요 표시한 곡',
+      'features/stats.md': '통계',
       'features/podcasts.md': '팟캐스트',
       'features/discover.md': '둘러보기',
       'features/collaborative-playlists.md': '함께 편집하는 재생목록',

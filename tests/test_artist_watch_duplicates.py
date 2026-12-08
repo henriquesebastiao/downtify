@@ -1,5 +1,5 @@
 """Artist Watch must not download a song the library already holds under
-another name (downtify/library_songs.py, monitor.check_artist).
+another name (downtify/library/songs.py, monitor.check_artist).
 
 The names come from real data: Drake's songs as Spotify names them (a
 playlist download) and as YouTube Music lists them (an artist watch).
@@ -13,9 +13,9 @@ import hashlib
 
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TRCK
 
-from downtify import monitor
-from downtify.downloader import Downloader
-from downtify.library_songs import LibrarySongs, same_recording
+from downtify.downloads.downloader import Downloader
+from downtify.library.songs import LibrarySongs, same_recording
+from downtify.monitor import core as monitor
 
 CHANNEL_ID = 'UCdrake0000000000000000'
 #: One 32 kbps MPEG-1 Layer III frame header (frames are 104 bytes and

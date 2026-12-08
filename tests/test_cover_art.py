@@ -6,7 +6,7 @@ from pathlib import Path
 
 from mutagen.id3 import APIC, ID3
 
-from downtify.cover_art import (
+from downtify.tagging.cover_art import (
     extract_cover_art,
     extract_folder_cover,
     file_has_cover_art,

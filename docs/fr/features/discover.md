@@ -49,7 +49,7 @@ Tout est conservé une semaine, comme les artistes similaires, et la corresponda
 
 ## Ce qui compte comme une écoute
 
-Un morceau compte une fois par lecture, une fois que **la moitié** (ou **quatre minutes**, pour les morceaux longs) a réellement été jouée — sauter au milieu ne compte pas, et les morceaux de moins de 30 secondes ne comptent jamais. Les épisodes de podcast ne comptent pas.
+Un morceau compte une fois par lecture, une fois que **la moitié** (ou **quatre minutes**, pour les morceaux longs) a réellement été jouée — sauter au milieu ne compte pas, et les morceaux de moins de 30 secondes ne comptent jamais. Les épisodes de podcast ne comptent pas. Chaque écoute compte aussi sur votre propre page [Statistiques](stats.md), avec le morceau écouté.
 
 Les écoutes sont conservées sur le serveur, donc ce que vous écoutez sur votre téléphone façonne aussi les suggestions sur votre ordinateur. Pour repartir de zéro, ouvrez **Artistes masqués → Effacer l’historique d’écoute** ; votre bibliothèque et vos morceaux aimés restent tels quels.
 

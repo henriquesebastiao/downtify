@@ -1,4 +1,4 @@
-"""Spotify query codes repaired from its player (downtify/spotify_hashes.py)."""
+"""Spotify query codes repaired from its player (downtify/metadata/spotify_hashes.py)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from downtify import spotify, spotify_hashes
-from downtify.spotify_hashes import HashStore
+from downtify.metadata import spotify, spotify_hashes
+from downtify.metadata.spotify_hashes import HashStore
 
 OLD = 'a' * 64
 NEW = 'b' * 64
@@ -162,7 +162,7 @@ def test_page_without_the_player_script_is_broken():
     assert 'web-player' in sent[0][2]
 
 
-# -- the requests in downtify/spotify.py ----------------------------------
+# -- the requests in downtify/metadata/spotify.py ----------------------------------
 
 
 def _answer(payload):
@@ -193,7 +193,7 @@ def test_a_stale_answer_is_repaired_and_sent_again(fresh_store, monkeypatch):
             return _answer({'errors': [{'message': 'PersistedQueryNotFound'}]})
         return _answer({'data': {'ok': True}})
 
-    with patch('downtify.spotify.httpx.get', side_effect=get):
+    with patch('downtify.metadata.spotify.httpx.get', side_effect=get):
         data = spotify._persisted_query('fetchPlaylist', {}, OLD, 'tok')
 
     assert data == {'data': {'ok': True}}
@@ -204,7 +204,9 @@ def test_no_repair_means_the_stale_answer_comes_back(fresh_store, monkeypatch):
     monkeypatch.setattr(fresh_store, 'repair', lambda *_a: None)
     stale = {'errors': [{'message': 'PersistedQueryNotFound'}]}
 
-    with patch('downtify.spotify.httpx.get', return_value=_answer(stale)) as g:
+    with patch(
+        'downtify.metadata.spotify.httpx.get', return_value=_answer(stale)
+    ) as g:
         data = spotify._persisted_query('fetchPlaylist', {}, OLD, 'tok')
 
     assert data == stale
@@ -221,14 +223,14 @@ def test_a_learnt_code_is_used_first(fresh_store):
         )
         return _answer({'data': {}})
 
-    with patch('downtify.spotify.httpx.get', side_effect=get):
+    with patch('downtify.metadata.spotify.httpx.get', side_effect=get):
         spotify._persisted_query('searchSuggestions', {}, OLD, 'tok')
 
     assert sent == [NEW]
 
 
 def test_spotify_event_reaches_channels_saved_before_it():
-    from downtify import notifications  # noqa: PLC0415
+    from downtify.integrations import notifications  # noqa: PLC0415
 
     saved = {'channels': {'discord': {'events': ['download_failed']}}}
     events = notifications.effective(saved)['channels']['discord']['events']

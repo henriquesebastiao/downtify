@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from downtify.album_artist import VARIOUS_ARTISTS
-from downtify.compilation import CompilationMarks
+from downtify.tagging.album_artist import VARIOUS_ARTISTS
+from downtify.tagging.compilation import CompilationMarks
 
 
 def _rows(marks: CompilationMarks, album: str) -> list[tuple[str, str, str]]:

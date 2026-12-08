@@ -1,4 +1,4 @@
-// Settings > Notifications helpers (downtify/notification_routes.py).
+// Settings > Notifications helpers (downtify/web/routes/notifications.py).
 // The server never sends a secret back: each one arrives as `<key>_set`.
 // The form holds what the admin typed instead (blank: keep the saved
 // one), and `clear` lists the saved secrets to remove.

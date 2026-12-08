@@ -9,7 +9,7 @@ import pytest
 from joserfc import jwt
 from joserfc.jwk import RSAKey
 
-from downtify.oidc import (
+from downtify.auth.oidc import (
     OIDCConfig,
     OIDCError,
     OIDCTransactions,

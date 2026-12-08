@@ -72,6 +72,7 @@ Everything Downtify does, grouped by area as in the sidebar. Every feature has i
 | [Built-in Player](player.md) | Play your library in the browser: synced lyrics, karaoke, an editable queue, a sleep timer, keyboard shortcuts and media keys |
 | [Volume normalization](playback-normalization.md) | Play every song at a similar loudness, from measurements an admin starts; audio files are never changed |
 | [Liked songs](liked-songs.md) | Heart a song to like it; a playlist of everything you have liked appears on its own |
+| [Stats](stats.md) | Your most played artists, albums, songs and genres, your listening time, and what you downloaded, per week, month or year |
 | [Podcasts](podcasts.md) | Subscribe to a show by RSS feed, Spotify link or name; new episodes download and tag on their own |
 | [Mobile Apps](mobile-apps.md) | Sign in from the Android and iOS apps, or pair them by QR code, and stream the library to them (original or transcoded) |
 | [Install as an App](pwa.md) | Add Downtify to your phone's home screen, where it opens full-screen like a native app |
@@ -97,7 +98,7 @@ Everything Downtify does, grouped by area as in the sidebar. Every feature has i
 | [Library-only mode](library-only.md) | Keep every account and app to the music already in the library: no outside search, streams or downloads |
 | [Outbound Proxy](outbound-proxy.md) | Send Downtify's outbound traffic through an HTTP, HTTPS or SOCKS5 proxy |
 | [Update Notifications](updates.md) | Hourly check against GitHub Releases; a notice appears in the sidebar when a newer version is out, and a "What's new" summary after you update |
-| [Internationalization](internationalization.md) | The app in 13 languages and the documentation in nearly all of them, and how to add yours |
+| [Internationalization](internationalization.md) | The app in 14 languages and the documentation in nearly all of them, and how to add yours |
 
 ## Input types
 

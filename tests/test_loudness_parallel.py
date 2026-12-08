@@ -5,9 +5,9 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from downtify import loudness
-from downtify.library_catalog import LibraryContext
-from downtify.loudness import LoudnessAnalyzer
+from downtify.library.catalog import LibraryContext
+from downtify.tagging import loudness
+from downtify.tagging.loudness import LoudnessAnalyzer
 
 
 def wait_idle(runner):

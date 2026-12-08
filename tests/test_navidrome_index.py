@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from downtify.navidrome_index import NavidromeIndex
+from downtify.integrations.navidrome_index import NavidromeIndex
 
 
 def _touch(path: Path, payload: bytes = b'x') -> Path:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from downtify.playlist_shares import PRIVATE, PUBLIC, SHARED, PlaylistShares
+from downtify.playlists.shares import PRIVATE, PUBLIC, SHARED, PlaylistShares
 from tests.db.helpers import query
 
 OWNER = 1

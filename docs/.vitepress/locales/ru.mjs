@@ -101,6 +101,7 @@ export default {
       'features/playback-normalization.md': 'Нормализация громкости',
       'features/player.md': 'Встроенный плеер',
       'features/liked-songs.md': 'Любимые песни',
+      'features/stats.md': 'Статистика',
       'features/podcasts.md': 'Подкасты',
       'features/discover.md': 'Discover',
       'features/collaborative-playlists.md': 'Совместные плейлисты',

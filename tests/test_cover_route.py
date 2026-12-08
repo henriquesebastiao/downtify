@@ -16,9 +16,11 @@ import pytest
 from mutagen.id3 import APIC, ID3, TIT2
 from starlette.testclient import TestClient
 
-import main
-from downtify import api, cover_thumbs
-from downtify.cover_thumbs import CoverThumbs
+from downtify.core import paths as core_paths
+from downtify.services import state as app_state
+from downtify.tagging import cover_thumbs
+from downtify.tagging.cover_thumbs import CoverThumbs
+from downtify.web import app as web_app
 
 FULL = b'\xff\xd8\xff\xe0' + b'full-size-cover' * 100
 SMALL = b'\xff\xd8\xff\xe0small'
@@ -43,9 +45,9 @@ def client(tmp_path, monkeypatch):
     data = tmp_path / 'data'
     downloads.mkdir()
     data.mkdir()
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', data)
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -58,12 +60,14 @@ def client(tmp_path, monkeypatch):
         'track_index',
         'playlist_catalog',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name, None))
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name, None)
+        )
     monkeypatch.setattr(
         CoverThumbs, '_scale', lambda _self, _data, _size: SMALL
     )
-    app = main.build_app()
-    main._open_library_stores(data / 'downtify_monitor.db')
+    app = web_app.build_app()
+    web_app._open_library_stores(data / 'downtify_monitor.db')
     test_client = TestClient(app)
     test_client.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
@@ -182,7 +186,7 @@ def test_a_cover_only_in_the_cover_cache_falls_back_to_full_size(
 
     bare = tmp_path / 'downloads' / 'Bare.mp3'
     bare.write_bytes(b'\x00' * 2048)
-    api.state.cover_cache.store('Bare.mp3', bare, FULL, 'image/jpeg')
+    app_state.state.cover_cache.store('Bare.mp3', bare, FULL, 'image/jpeg')
 
     sized = client.get('/cover', params={'file': 'Bare.mp3', 'size': '150'})
 

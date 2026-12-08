@@ -9,12 +9,13 @@ import asyncio
 import pytest
 from starlette.requests import Request
 
-from downtify import api
-from downtify.auth import RULES, USER, Principal
-from downtify.download_queue import PendingDownload, PendingDownloads
-from downtify.monitor import PlaylistMonitorDB
-from downtify.still_missing import still_missing
-from downtify.watch_history import OUTCOME_DOWNLOADED
+from downtify.auth.core import RULES, USER, Principal
+from downtify.downloads.queue import PendingDownload, PendingDownloads
+from downtify.downloads.still_missing import still_missing
+from downtify.monitor.core import PlaylistMonitorDB
+from downtify.monitor.watch_history import OUTCOME_DOWNLOADED
+from downtify.services import state as app_state
+from downtify.web.routes import queue as queue_routes
 
 ADMIN_ID, BOB_ID, EVE_ID = 1, 2, 3
 
@@ -47,14 +48,14 @@ def _song(song_id: str, name: str = '', artists=('Artist',)) -> dict:
 def stores(monkeypatch, tmp_path):
     monitor = PlaylistMonitorDB(tmp_path / 'monitor.db')
     queue = PendingDownloads(tmp_path / 'library.db')
-    monkeypatch.setattr(api.state, 'monitor_db', monitor)
-    monkeypatch.setattr(api.state, 'pending_downloads', queue)
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'monitor_db', monitor)
+    monkeypatch.setattr(app_state.state, 'pending_downloads', queue)
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     return monitor, queue
 
 
 def _missing(request) -> dict:
-    return asyncio.run(api.queue_still_missing(request))
+    return asyncio.run(queue_routes.queue_still_missing(request))
 
 
 def test_a_watch_failure_is_listed_with_its_watch(stores):
@@ -160,7 +161,7 @@ def test_a_queue_job_downloading_again_is_marked_retrying(stores, monkeypatch):
     _, queue = stores
     queue.save_failed(PendingDownload('fff', _song('fff'), {}, [BOB_ID]), 'x')
     monkeypatch.setattr(
-        api.state, 'download_jobs', {'fff': {'status': 'downloading'}}
+        app_state.state, 'download_jobs', {'fff': {'status': 'downloading'}}
     )
 
     assert _missing(BOB)['songs'][0]['retrying'] is True
@@ -168,7 +169,7 @@ def test_a_queue_job_downloading_again_is_marked_retrying(stores, monkeypatch):
 
 def test_works_without_a_monitor(stores, monkeypatch):
     _, queue = stores
-    monkeypatch.setattr(api.state, 'monitor_db', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', None)
     queue.save_failed(PendingDownload('ggg', _song('ggg'), {}, [BOB_ID]), 'x')
 
     assert [s['song_id'] for s in _missing(BOB)['songs']] == ['ggg']

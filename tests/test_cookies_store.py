@@ -1,4 +1,4 @@
-"""Tests for the managed cookies.txt storage (downtify/cookies.py) and the
+"""Tests for the managed cookies.txt storage (downtify/sources/ytdlp/cookies.py) and the
 /api/cookies endpoints that expose it to the settings UI.
 
 Covers the rules the feature hinges on: DOWNTIFY_COOKIES_FILE always
@@ -14,15 +14,16 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 
-from downtify import api
-from downtify.cookies import (
+from downtify.downloads.downloader import Downloader
+from downtify.services import state as app_state
+from downtify.sources.ytdlp.cookies import (
     ENV_VAR,
     MAX_COOKIES_BYTES,
     CookiesStore,
     InvalidCookiesFile,
     validate_cookies,
 )
-from downtify.downloader import Downloader
+from downtify.web.routes import settings as settings_routes
 
 _COOKIE_LINE = (
     '.youtube.com\tTRUE\t/\tTRUE\t1800000000\tSID\tsome-session-value'
@@ -202,51 +203,59 @@ class _FakeRequest:
 def test_endpoint_upload_and_delete_round_trip(tmp_path, monkeypatch):
     monkeypatch.delenv(ENV_VAR, raising=False)
     store = _store(tmp_path)
-    monkeypatch.setattr(api.state, 'cookies_store', store)
+    monkeypatch.setattr(app_state.state, 'cookies_store', store)
 
     uploaded = asyncio.run(
-        api.upload_cookies_endpoint(_FakeRequest(VALID_COOKIES))
+        settings_routes.upload_cookies_endpoint(_FakeRequest(VALID_COOKIES))
     )
     assert uploaded['configured'] is True
     assert uploaded['warnings'] == []
 
-    assert api.get_cookies_endpoint()['source'] == 'upload'
+    assert settings_routes.get_cookies_endpoint()['source'] == 'upload'
 
-    deleted = asyncio.run(api.delete_cookies_endpoint())
+    deleted = asyncio.run(settings_routes.delete_cookies_endpoint())
     assert deleted['deleted'] is True
     assert deleted['configured'] is False
 
 
 def test_endpoint_rejects_invalid_upload(tmp_path, monkeypatch):
     monkeypatch.delenv(ENV_VAR, raising=False)
-    monkeypatch.setattr(api.state, 'cookies_store', _store(tmp_path))
+    monkeypatch.setattr(app_state.state, 'cookies_store', _store(tmp_path))
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.upload_cookies_endpoint(_FakeRequest(b'nope')))
+        asyncio.run(
+            settings_routes.upload_cookies_endpoint(_FakeRequest(b'nope'))
+        )
     assert exc.value.status_code == 400
 
 
 def test_endpoint_upload_blocked_while_env_var_set(tmp_path, monkeypatch):
     monkeypatch.setenv(ENV_VAR, str(tmp_path / 'mounted.txt'))
-    monkeypatch.setattr(api.state, 'cookies_store', _store(tmp_path))
+    monkeypatch.setattr(app_state.state, 'cookies_store', _store(tmp_path))
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.upload_cookies_endpoint(_FakeRequest(VALID_COOKIES)))
+        asyncio.run(
+            settings_routes.upload_cookies_endpoint(
+                _FakeRequest(VALID_COOKIES)
+            )
+        )
     assert exc.value.status_code == 409
 
 
 def test_endpoint_delete_blocked_while_env_var_set(tmp_path, monkeypatch):
     monkeypatch.setenv(ENV_VAR, str(tmp_path / 'mounted.txt'))
-    monkeypatch.setattr(api.state, 'cookies_store', _store(tmp_path))
+    monkeypatch.setattr(app_state.state, 'cookies_store', _store(tmp_path))
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.delete_cookies_endpoint())
+        asyncio.run(settings_routes.delete_cookies_endpoint())
     assert exc.value.status_code == 409
 
 
 def test_endpoint_reports_warnings_from_upload(tmp_path, monkeypatch):
     monkeypatch.delenv(ENV_VAR, raising=False)
-    monkeypatch.setattr(api.state, 'cookies_store', _store(tmp_path))
+    monkeypatch.setattr(app_state.state, 'cookies_store', _store(tmp_path))
     content = (
         '.example.com\tTRUE\t/\tTRUE\t1800000000\tSID\tvalue\n'
     ).encode()
-    result = asyncio.run(api.upload_cookies_endpoint(_FakeRequest(content)))
+    result = asyncio.run(
+        settings_routes.upload_cookies_endpoint(_FakeRequest(content))
+    )
     assert result['configured'] is True
     assert len(result['warnings']) == 1

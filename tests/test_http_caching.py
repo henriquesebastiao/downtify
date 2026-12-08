@@ -11,10 +11,12 @@ from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 
-import main
-from downtify import api
-from downtify.http_etag import JsonETagMiddleware
-from downtify.library_paths_cache import invalidate_library_paths_cache
+from downtify.core import paths as core_paths
+from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.services import state as app_state
+from downtify.web import app as web_app
+from downtify.web import static
+from downtify.web.etag import JsonETagMiddleware
 
 BIG = list(range(2000))
 
@@ -100,7 +102,9 @@ def spa(tmp_path):
     (tmp_path / 'index.html').write_text('<html></html>')
     (tmp_path / 'icon.png').write_bytes(b'\x89PNG')
     app = Starlette(
-        routes=[Mount('/', main.SPAStaticFiles(directory=tmp_path, html=True))]
+        routes=[
+            Mount('/', static.SPAStaticFiles(directory=tmp_path, html=True))
+        ]
     )
     return TestClient(app)
 
@@ -108,7 +112,7 @@ def spa(tmp_path):
 def test_hashed_frontend_files_are_kept_for_good(spa):
     response = spa.get('/assets/index-abc123.js')
     assert response.status_code == 200
-    assert response.headers['cache-control'] == main.IMMUTABLE_ASSET
+    assert response.headers['cache-control'] == static.IMMUTABLE_ASSET
 
 
 @pytest.mark.parametrize('path', ['/', '/library/albums'])
@@ -150,9 +154,9 @@ def accounts(tmp_path, monkeypatch):
             '#EXTM3U\n../Shown.mp3\n../Hidden.mp3\n', encoding='utf-8'
         )
     invalidate_library_paths_cache()
-    monkeypatch.setattr(main, 'DOWNLOAD_DIR', downloads)
-    monkeypatch.setattr(main, 'DATABASE_DIR', tmp_path / 'data')
-    monkeypatch.setattr(main, 'WEB_GUI_LOCATION', str(web))
+    monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
+    monkeypatch.setattr(core_paths, 'DATABASE_DIR', tmp_path / 'data')
+    monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
     for name in (
         'auth',
         'activity',
@@ -167,10 +171,12 @@ def accounts(tmp_path, monkeypatch):
         'playlist_shares',
         'library_visibility',
     ):
-        monkeypatch.setattr(api.state, name, getattr(api.state, name, None))
+        monkeypatch.setattr(
+            app_state.state, name, getattr(app_state.state, name, None)
+        )
     (tmp_path / 'data').mkdir()
-    app = main.build_app()
-    main._open_library_stores(tmp_path / 'data' / 'downtify_monitor.db')
+    app = web_app.build_app()
+    web_app._open_library_stores(tmp_path / 'data' / 'downtify_monitor.db')
 
     admin = TestClient(app, base_url='http://testserver')
     assert _sign_in(admin, 'admin', 'downtify').status_code == 200
@@ -187,7 +193,7 @@ def accounts(tmp_path, monkeypatch):
     )
     assert hidden.status_code == 200
     for owned, spotify_id in (('Secret plans', 'sp1'), ('Open', 'sp2')):
-        api.state.playlist_catalog.ensure_playlist(
+        app_state.state.playlist_catalog.ensure_playlist(
             owned, spotify_id=spotify_id, user_id=1
         )
     invalidate_library_paths_cache()

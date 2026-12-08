@@ -11,8 +11,8 @@ from unittest.mock import MagicMock, patch
 import httpx
 import pytest
 
-from downtify import navidrome
-from downtify.navidrome import (
+from downtify.integrations import navidrome
+from downtify.integrations.navidrome import (
     NavidromeClient,
     _give_playlist_picture,
     sync_playlist_to_navidrome,
@@ -75,7 +75,7 @@ def _client():
     })
 
 
-@patch('downtify.navidrome.httpx.post')
+@patch('downtify.integrations.navidrome.httpx.post')
 def test_set_playlist_image_signs_in_and_posts_the_image(mock_post):
     login = MagicMock()
     login.json.return_value = {'token': 'jwt'}
@@ -92,7 +92,7 @@ def test_set_playlist_image_signs_in_and_posts_the_image(mock_post):
     assert upload_call[1]['files']['image'][1] == b'IMG'
 
 
-@patch('downtify.navidrome.httpx.post')
+@patch('downtify.integrations.navidrome.httpx.post')
 def test_set_playlist_image_is_false_on_an_older_navidrome(mock_post):
     login = MagicMock()
     login.json.return_value = {'token': 'jwt'}

@@ -10,8 +10,8 @@ import wave
 
 import pytest
 
-from downtify.library_catalog import LibraryContext
-from downtify.loudness import LoudnessAnalyzer
+from downtify.library.catalog import LibraryContext
+from downtify.tagging.loudness import LoudnessAnalyzer
 
 
 @pytest.mark.skipif(not shutil.which('ffmpeg'), reason='FFmpeg unavailable')

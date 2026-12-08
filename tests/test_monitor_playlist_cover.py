@@ -9,7 +9,9 @@ import pytest
 from fastapi import HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
 
-from downtify import api, monitor
+from downtify.monitor import core as monitor
+from downtify.services import state as app_state
+from downtify.web.routes import monitor as monitor_routes
 from tests.test_monitor_edit import _Req
 
 COVER = 'https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84cover'
@@ -33,8 +35,8 @@ def setup(monkeypatch, tmp_path):
         'UCdrake', 'Drake', 'url', 1440, monitor.KIND_ARTIST
     )
     downloader = _Downloader(tmp_path / 'music')
-    monkeypatch.setattr(api.state, 'monitor_db', db)
-    monkeypatch.setattr(api.state, 'downloader', downloader)
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'downloader', downloader)
     monkeypatch.setattr(monitor, '_watch_cover_urls', {})
     lookups: list[tuple[str, str]] = []
 
@@ -47,7 +49,9 @@ def setup(monkeypatch, tmp_path):
 
 
 def _cover(watch_id):
-    return asyncio.run(api.monitor_playlist_cover(watch_id, _Req({})))
+    return asyncio.run(
+        monitor_routes.monitor_playlist_cover(watch_id, _Req({}))
+    )
 
 
 def test_the_saved_cover_beside_the_m3u_is_served(setup):

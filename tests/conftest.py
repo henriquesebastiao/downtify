@@ -7,15 +7,13 @@ import psycopg
 import pytest
 import requests
 
-from downtify import (
-    cookie_refresh,
-    library_name_index,
-    playlist_names,
-    slskd_provider,
-)
-from downtify import downloader as downloader_mod
-from downtify.db.core import Database
-from downtify.db.migrations.runner import run_migrations
+from downtify.core.db.core import Database
+from downtify.core.db.migrations.runner import run_migrations
+from downtify.downloads import downloader as downloader_mod
+from downtify.library import name_index as library_name_index
+from downtify.playlists import names as playlist_names
+from downtify.sources import slskd as slskd_provider
+from downtify.sources.ytdlp import cookie_refresh
 
 
 @pytest.fixture(autouse=True)
@@ -85,7 +83,7 @@ def _no_remembered_library_names():
 @pytest.fixture(autouse=True)
 def _offline_cookie_keepalive(monkeypatch):
     """An uploaded cookies.txt starts a keep-alive pass in the background
-    (``downtify/cookie_refresh.py``); without this it would call YouTube.
+    (``downtify/sources/ytdlp/cookie_refresh.py``); without this it would call YouTube.
     Tests of the keep-alive install their own fake session."""
 
     def _refuse(*_args, **_kwargs):

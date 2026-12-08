@@ -12,8 +12,14 @@ import asyncio
 import pytest
 from fastapi import HTTPException
 
-from downtify import api, monitor, providers
-from downtify.playlist_catalog import PlaylistCatalog
+from downtify.monitor import core as monitor
+from downtify.playlists.catalog import PlaylistCatalog
+from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
+from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.web.routes import monitor as monitor_routes
+from downtify.web.routes import search as search_routes
 
 PLAYLIST_ID = 'PLx6XKQDAhfWZ4vxtvdmpkDKUnR2omdAdr'
 PLAYLIST_URL = (
@@ -494,12 +500,12 @@ def test_check_spotify_playlist_still_uses_spotify(monkeypatch, tmp_path):
 
 
 def _resolve_watch(url):
-    return asyncio.run(api._resolve_watch_target(url))
+    return asyncio.run(monitor_routes._resolve_watch_target(url))
 
 
 def test_watch_youtube_music_playlist(monkeypatch):
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'playlist_info_and_tracks_from_id',
         lambda pid: ('Best of MrSuicideSheep', []),
     )
@@ -512,12 +518,12 @@ def test_watch_youtube_music_playlist(monkeypatch):
 
 def test_watch_youtube_music_artist_handle(monkeypatch):
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'resolve_artist_channel_id',
         lambda value: CHANNEL_ID if value == '@HenriqueeJuliano' else None,
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'artist_info_from_channel_id',
         lambda cid: {'name': 'Henrique & Juliano'},
     )
@@ -532,7 +538,7 @@ def test_watch_unknown_handle_is_404(monkeypatch):
     def _unknown(value):
         raise ValueError(f'No YouTube Music artist found for {value}')
 
-    monkeypatch.setattr(api.providers, 'resolve_artist_channel_id', _unknown)
+    monkeypatch.setattr(providers, 'resolve_artist_channel_id', _unknown)
     with pytest.raises(HTTPException) as exc:
         _resolve_watch('https://music.youtube.com/@nobody-here')
     assert exc.value.status_code == 404
@@ -540,17 +546,19 @@ def test_watch_unknown_handle_is_404(monkeypatch):
 
 def test_same_artist_by_handle_and_channel_is_one_watch(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        api.providers, 'resolve_artist_channel_id', lambda value: CHANNEL_ID
+        providers, 'resolve_artist_channel_id', lambda value: CHANNEL_ID
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'artist_info_from_channel_id',
         lambda cid: {'name': 'Henrique & Juliano'},
     )
     monkeypatch.setattr(
-        api.state, 'monitor_db', monitor.PlaylistMonitorDB(tmp_path / 'm.db')
+        app_state.state,
+        'monitor_db',
+        monitor.PlaylistMonitorDB(tmp_path / 'm.db'),
     )
-    monkeypatch.setattr(api.state, 'downloader', None)
+    monkeypatch.setattr(app_state.state, 'downloader', None)
 
     class _Req:
         def __init__(self, url):
@@ -561,14 +569,14 @@ def test_same_artist_by_handle_and_channel_is_one_watch(monkeypatch, tmp_path):
             return {'url': self.url, 'interval_minutes': 60}
 
     added = asyncio.run(
-        api.add_monitor_playlist(
+        monitor_routes.add_monitor_playlist(
             _Req(f'https://music.youtube.com/channel/{CHANNEL_ID}')
         )
     )
     assert added['source'] == 'youtube_music'
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
-            api.add_monitor_playlist(
+            monitor_routes.add_monitor_playlist(
                 _Req('https://music.youtube.com/@HenriqueeJuliano')
             )
         )
@@ -581,34 +589,34 @@ def test_same_artist_by_handle_and_channel_is_one_watch(monkeypatch, tmp_path):
 def test_resolve_url_lists_youtube_music_playlist_tracks(monkeypatch):
     songs = [{'song_id': 'v1', 'name': 'One', 'artists': ['A']}]
     monkeypatch.setattr(
-        api.providers, 'playlist_tracks_from_id', lambda pid: songs
+        providers, 'playlist_tracks_from_id', lambda pid: songs
     )
-    assert api._resolve_url(PLAYLIST_URL) == songs
+    assert search_routes._resolve_url(PLAYLIST_URL) == songs
 
 
 def test_resolve_url_lists_releases_for_artist_handle(monkeypatch):
     monkeypatch.setattr(
-        api.providers, 'resolve_artist_channel_id', lambda value: CHANNEL_ID
+        providers, 'resolve_artist_channel_id', lambda value: CHANNEL_ID
     )
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'artist_albums_from_channel_id',
         lambda cid: [{'album_id': 'MPREb_1', 'channel': cid}],
     )
-    assert api._resolve_url('https://music.youtube.com/@HenriqueeJuliano') == [
-        {'album_id': 'MPREb_1', 'channel': CHANNEL_ID}
-    ]
+    assert search_routes._resolve_url(
+        'https://music.youtube.com/@HenriqueeJuliano'
+    ) == [{'album_id': 'MPREb_1', 'channel': CHANNEL_ID}]
 
 
 def test_batch_from_youtube_music_playlist_uses_its_folder(
     monkeypatch, tmp_path
 ):
     monkeypatch.setattr(
-        api.providers,
+        providers,
         'playlist_info_and_tracks_from_id',
         lambda pid: ('Best of MrSuicideSheep', []),
     )
-    monkeypatch.setattr(api.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
     subdirs = []
 
     async def fake_run_download(
@@ -616,9 +624,9 @@ def test_batch_from_youtube_music_playlist_uses_its_folder(
     ):
         subdirs.append(subdir)
 
-    monkeypatch.setattr(api, '_run_download', fake_run_download)
+    monkeypatch.setattr(download_service, 'run_download', fake_run_download)
     asyncio.run(
-        api._process_batch(
+        batch_jobs.process_batch(
             [{'song_id': 'v1', 'name': 'One', 'artists': ['A']}],
             ['v1'],
             playlist_url=PLAYLIST_URL,
@@ -712,8 +720,8 @@ def test_only_spotify_playlist_watches_are_looked_up_on_spotify(
     # The YouTube playlist also exists in the catalog, without a Spotify id.
     catalog = PlaylistCatalog(tmp_path / 'library.db')
     catalog.ensure_playlist('Mix')
-    monkeypatch.setattr(api.state, 'monitor_db', db)
-    monkeypatch.setattr(api.state, 'playlist_catalog', catalog)
-    monkeypatch.setattr(api.state, 'playlist_batch_store', None)
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
+    monkeypatch.setattr(app_state.state, 'playlist_catalog', catalog)
+    monkeypatch.setattr(app_state.state, 'playlist_batch_store', None)
 
-    assert api.known_spotify_playlist_ids() == [SPOTIFY_ID]
+    assert batch_jobs.known_spotify_playlist_ids() == [SPOTIFY_ID]

@@ -1,4 +1,4 @@
-// What admins hide from users (downtify/library_visibility.py): the items
+// What admins hide from users (downtify/library/visibility.py): the items
 // the API takes, what a menu or selection offers, and the local update
 // that follows a change. Pure, so it's unit-testable.
 
