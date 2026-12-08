@@ -317,6 +317,10 @@ export default {
     interruptedHint: '这些任务在 Downtify 重启时正在运行或在排队等待。',
     startAgain: '重新开始',
     startTitle: '开始任务',
+    ratingsHint:
+      '像 dztnr 一样，按歌曲在 Deezer 上的热度给 Navidrome 中的歌曲打 0–5 星。星级属于设置中的 Navidrome 账号。',
+    ratingsNeedNavidrome: '在设置中开启 Navidrome 后才能给歌曲打星。',
+    ratingsSaveFailed: '无法保存评分选项',
     start: '开始',
     started: '已开始',
     startFailed: '无法开始任务',
@@ -2227,6 +2231,10 @@ export default {
     pacingGroup: '下载节奏',
     parallel: '并行下载数',
     parallelHint: '同时下载或同步的歌曲数量。',
+    maintenanceSlots: '维护专用下载位',
+    maintenanceSlotsHint:
+      '只给维护任务用的额外下载位：低码率替换和升级 YouTube 下载。普通下载从不占用它们，维护也从不占用普通下载的。关闭：共用并行下载数。',
+    maintenanceSlotsOff: '关闭（共用）',
     delay: '下载间隔',
     delayHint: '歌曲之间稍作等待，降低大型播放列表下载被识别为机器人的风险。',
     maxDuration: '最大歌曲时长',
@@ -2307,8 +2315,10 @@ export default {
     lyricsSyncedOnlyHint:
       '跳过没有时间轴的歌词，改问下一个来源。“升级音乐库”也会把只有纯文本歌词的歌曲算作缺少歌词。找到同步歌词后会替换它们，文件自身的标签里也会写入。',
     ratingsGroup: '来自 Deezer 的评分',
-    ratingsHint:
-      '根据歌曲在 Deezer 上的热度，为 Navidrome 中的歌曲打 0–5 星，类似 dztnr。星级保存在上方的 Navidrome 账户中。',
+    ratingsMoved: '已移到维护',
+    ratingsMovedHint:
+      '用 Deezer 给歌曲评分现在在维护页面有自己的面板，与其他资料库任务放在一起。',
+    ratingsOpenMaintenance: '打开维护',
     ratingsRepeat: '重复',
     ratingsRepeatOff: '关闭',
     ratingsRepeatDaily: '每天',

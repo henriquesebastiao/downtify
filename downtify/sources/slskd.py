@@ -59,8 +59,33 @@ def reset_slskd_parallelism(settings: dict[str, Any]) -> None:
     _SLSKD_SEM_LIMIT = limit
 
 
-def _slskd_semaphore(settings: dict[str, Any]) -> threading.Semaphore:
-    """Match Downtify parallel download setting; do not serialize all slskd work."""
+_MAINTENANCE_SEM: Optional[threading.Semaphore] = None
+_MAINTENANCE_SEM_LIMIT = 0
+
+
+def _maintenance_limit(settings: dict[str, Any]) -> int:
+    return _int_setting(
+        settings, 'maintenance_download_slots', 0, minimum=0, maximum=8
+    )
+
+
+def _slskd_semaphore(
+    settings: dict[str, Any], *, maintenance: bool = False
+) -> threading.Semaphore:
+    """Match Downtify parallel download setting; do not serialize all slskd work.
+
+    *maintenance*: a maintenance search or download (Low-bitrate report,
+    Upgrade YouTube downloads). With "Slots for maintenance" on it waits
+    only for those slots, never for the ones normal downloads hold.
+    """
+    global _MAINTENANCE_SEM, _MAINTENANCE_SEM_LIMIT
+    if maintenance:
+        own = _maintenance_limit(settings)
+        if own:
+            if _MAINTENANCE_SEM is None or _MAINTENANCE_SEM_LIMIT != own:
+                _MAINTENANCE_SEM = threading.Semaphore(own)
+                _MAINTENANCE_SEM_LIMIT = own
+            return _MAINTENANCE_SEM
     limit = _slskd_parallel_limit(settings)
     if _SLSKD_SEM is None or _SLSKD_SEM_LIMIT != limit:
         reset_slskd_parallelism(settings)

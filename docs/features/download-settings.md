@@ -96,6 +96,15 @@ Controls how many songs are downloaded simultaneously. Pick a preset (1, 2, 3, 5
 
 The limit applies to every batch download — playlist/album downloads, the batch queue endpoint, and CSV [library imports](library-import.md) — and to **[Existing music folders](external-library.md)** Sync lookups (lyrics, covers, genre). It applies to [Playlist Monitor](playlist-monitor.md) checks too: a watch's downloads wait for a free slot like any other, showing as waiting in the queue, so adding many watches at once, **Check now** or **Download all missing** never runs more downloads than this. Each watch also uses every free slot: an artist or playlist watch downloads as many of its songs at once as this allows, rather than one after another. Changing this value in Settings takes effect immediately without a restart; the server clamps any value outside `1–30`.
 
+## Slots for maintenance
+
+Download slots kept only for maintenance jobs: replacing songs from the [low-bitrate report](low-bitrate-report.md) and [Upgrade YouTube downloads](youtube-upgrade.md). **Replace audio** in the Library is a fix you make by hand, so it keeps using the normal slots. Choose **Off (shared)**, the default, or **1 to 8**.
+
+- **Off**: these jobs share the **Parallel downloads** slots with every other download, as before.
+- **1 to 8**: they get that many slots of their own, on top of **Parallel downloads**. Normal downloads never use them, and maintenance jobs never use the normal ones, so a long upgrade doesn't wait for your downloads and your downloads never wait for it. With 8 parallel downloads and 2 slots for maintenance, up to 10 songs download at once.
+
+**Upgrade YouTube downloads** then works on as many songs at once as there are slots, and no longer waits for your own downloads to finish (a paused download queue still holds it). The slskd searches and transfers of these jobs use the same slots. The recommended container limit on the [Maintenance](maintenance.md) page counts these slots as downloads. A change takes effect without a restart.
+
 ## Delay between downloads
 
 Makes Downtify wait a configurable number of seconds after finishing one song before starting the next one, instead of firing requests back-to-back.

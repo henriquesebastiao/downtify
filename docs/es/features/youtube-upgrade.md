@@ -31,7 +31,7 @@ Cuando la coincidencia es clara, Downtify descarga la copia y la comprueba: audi
 
 Una copia cuyo sonido no se puede juzgar ni en un sentido ni en otro también se toma: ya pasó todas las demás comprobaciones. Cuando solo hay coincidencias imprecisas (por ejemplo, un nombre de archivo sin artista, que podría ser otra versión), no se descarga nada y la canción se queda como copia de YouTube, en **Solo coincidencias débiles**.
 
-Downtify trata a slskd con cuidado: una canción a la vez, medio minuto entre dos canciones y ninguna mejora mientras tus propias descargas están en curso o esperando en la [cola de descargas](download-queue.md). Una cola de descargas en pausa también lo detiene, aunque esté vacía: la página dice entonces **En espera: tu cola de descargas está en pausa**, con un botón a la cola.
+Downtify trata a slskd con cuidado: una canción a la vez, medio minuto entre dos canciones y ninguna mejora mientras tus propias descargas están en curso o esperando en la [cola de descargas](download-queue.md). Una cola de descargas en pausa también lo detiene, aunque esté vacía: la página dice entonces **En espera: tu cola de descargas está en pausa**, con un botón a la cola. Con los [Espacios para mantenimiento](download-settings.md#slots-for-maintenance) activados, trabaja en esa cantidad de canciones a la vez en espacios propios y deja de esperar a tus descargas (una cola en pausa la sigue deteniendo).
 
 ## Ejecutarlo
 

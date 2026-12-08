@@ -96,6 +96,15 @@ Controla quantas músicas são baixadas ao mesmo tempo. Escolha uma predefiniç�
 
 O limite vale para todo download em lote — downloads de playlists/álbuns, o endpoint da fila em lote e [importações de biblioteca](library-import.md) por CSV — e para as consultas da sincronização das **[Pastas de músicas existentes](external-library.md)** (letras, capas, gênero). Ele também vale para as verificações do [Monitor de playlists](playlist-monitor.md): os downloads de um monitoramento esperam uma vaga livre como qualquer outro e aparecem como aguardando na fila, então adicionar muitos monitoramentos de uma vez, **Verificar agora** ou **Baixar tudo o que falta** nunca rodam mais downloads que este limite. Mudar este valor em Configurações tem efeito imediato, sem reiniciar; o servidor limita qualquer valor fora de `1–30`.
 
+## Vagas para manutenção
+
+Vagas de download só para as tarefas de manutenção: substituir músicas do [relatório de bitrate baixo](low-bitrate-report.md) e [Melhorar downloads do YouTube](youtube-upgrade.md). **Substituir áudio** na Biblioteca é um ajuste feito à mão, então continua usando as vagas normais. Escolha **Desligado (compartilhadas)**, o padrão, ou **de 1 a 8**.
+
+- **Desligado**: essas tarefas compartilham as vagas de **Downloads simultâneos** com todos os outros downloads, como antes.
+- **De 1 a 8**: elas ganham esse número de vagas próprias, além dos **Downloads simultâneos**. Os downloads normais nunca as usam, e as tarefas de manutenção nunca usam as normais, então uma melhoria longa não espera seus downloads e seus downloads nunca esperam por ela. Com 8 downloads simultâneos e 2 vagas para manutenção, até 10 músicas baixam ao mesmo tempo.
+
+**Melhorar downloads do YouTube** passa a trabalhar em tantas músicas ao mesmo tempo quantas forem as vagas, e não espera mais seus próprios downloads terminarem (uma fila pausada continua segurando). As buscas e transferências do slskd dessas tarefas usam as mesmas vagas. O limite de contêiner recomendado na página [Manutenção](maintenance.md) conta essas vagas como downloads. Uma mudança vale sem reiniciar.
+
 ## Pausa entre downloads
 
 Faz o Downtify esperar um número configurável de segundos ao terminar uma música antes de começar a próxima, em vez de disparar as requisições em sequência.
