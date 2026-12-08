@@ -1906,6 +1906,22 @@ export default {
       not_own: 'Guest spot or bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} downloaded songs are missing from the library folders',
+    heldBody:
+      "That's a large share of the {checked} songs watches have downloaded, so Downtify hasn't forgotten them: a music folder may not be mounted or reachable. Nothing downloads again until you decide. If the folder comes back, this goes away at the next hourly check.",
+    heldSample: 'Show the first {count}',
+    forget: 'Forget them',
+    forgetTitle: 'Forget {count} missing songs?',
+    forgetBody:
+      'Their watches download them again at their next check. Only do this if the files really are gone, not if a folder is just offline.',
+    forgotten: 'Forgotten: {count}. Their watches download them again.',
+    failed: "That didn't work. Is Downtify still reachable?",
+    removedTitle: 'Songs forgotten because their file is gone ({count})',
+    removedBody:
+      'Once an hour Downtify checks the songs watches downloaded. A song whose file is gone from every library folder is forgotten, and its watch downloads it again at its next check.',
+    clear: 'Clear list',
+  },
   watchProgress: {
     title: 'Download progress',
     titleArtists: 'Artist watches: download progress',

@@ -1823,6 +1823,22 @@ export default {
       not_own: '客串或私錄',
     },
   },
+  reconcile: {
+    heldTitle: '媒體庫資料夾中缺少 {count} 首已下載的歌曲',
+    heldBody:
+      '這占了監控下載的 {checked} 首歌曲中的很大一部分，所以 Downtify 沒有遺忘它們：某個音樂資料夾可能沒有掛載或無法存取。在你決定之前不會重新下載任何內容。如果資料夾恢復，下一次每小時檢查時這則提示就會消失。',
+    heldSample: '顯示前 {count} 首',
+    forget: '遺忘它們',
+    forgetTitle: '遺忘 {count} 首缺少的歌曲？',
+    forgetBody:
+      '它們的監控會在下次檢查時重新下載。只有在檔案確實不見了時才這樣做，而不是資料夾只是暫時離線。',
+    forgotten: '已遺忘：{count} 首。它們的監控會重新下載。',
+    failed: '操作失敗。Downtify 還能存取嗎？',
+    removedTitle: '因檔案遺失而遺忘的歌曲（{count}）',
+    removedBody:
+      'Downtify 每小時檢查一次監控下載的歌曲。檔案在所有媒體庫資料夾中都找不到的歌曲會被遺忘，其監控會在下次檢查時重新下載。',
+    clear: '清空清單',
+  },
   watchProgress: {
     title: '下載進度',
     titleArtists: '關注的藝人：下載進度',

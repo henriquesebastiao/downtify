@@ -1921,6 +1921,22 @@ export default {
       not_own: '피처링 또는 부틀렉',
     },
   },
+  reconcile: {
+    heldTitle: '다운로드한 곡 {count}개가 라이브러리 폴더에 없습니다',
+    heldBody:
+      '감시가 다운로드한 곡 {checked}개 중 상당 부분이라 Downtify는 잊지 않았습니다. 음악 폴더가 마운트되지 않았거나 연결되지 않았을 수 있습니다. 결정하기 전까지 아무것도 다시 다운로드하지 않습니다. 폴더가 돌아오면 다음 매시간 검사에서 사라집니다.',
+    heldSample: '처음 {count}개 보기',
+    forget: '잊기',
+    forgetTitle: '없는 곡 {count}개를 잊을까요?',
+    forgetBody:
+      '각 감시가 다음 검사 때 다시 다운로드합니다. 폴더가 잠시 오프라인인 경우가 아니라 파일이 정말 사라진 경우에만 하세요.',
+    forgotten: '잊음: {count}개. 감시가 다시 다운로드합니다.',
+    failed: '실패했습니다. Downtify에 아직 연결할 수 있나요?',
+    removedTitle: '파일이 사라져 잊은 곡 ({count})',
+    removedBody:
+      'Downtify는 한 시간마다 감시가 다운로드한 곡을 확인합니다. 어떤 라이브러리 폴더에도 파일이 없는 곡은 잊히고, 해당 감시가 다음 검사 때 다시 다운로드합니다.',
+    clear: '목록 비우기',
+  },
   watchProgress: {
     title: '다운로드 진행 상황',
     titleArtists: '지켜보는 아티스트: 다운로드 진행 상황',

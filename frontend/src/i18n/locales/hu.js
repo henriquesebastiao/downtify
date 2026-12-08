@@ -1945,6 +1945,22 @@ export default {
       not_own: 'Vendégszereplés vagy bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} letöltött dal hiányzik a könyvtár mappáiból',
+    heldBody:
+      'Ez nagy része annak a(z) {checked} dalnak, amelyet a figyelések letöltöttek, ezért a Downtify nem felejtette el őket: lehet, hogy egy zenei mappa nincs csatolva vagy nem érhető el. Semmi sem töltődik le újra, amíg nem döntesz. Ha a mappa visszatér, ez a következő óránkénti ellenőrzéskor eltűnik.',
+    heldSample: 'Az első {count} megjelenítése',
+    forget: 'Elfelejtés',
+    forgetTitle: 'Elfelejted a(z) {count} hiányzó dalt?',
+    forgetBody:
+      'A figyeléseik a következő ellenőrzéskor újra letöltik őket. Csak akkor tedd, ha a fájlok tényleg eltűntek, nem pedig ha egy mappa csak offline.',
+    forgotten: 'Elfelejtve: {count}. A figyeléseik újra letöltik őket.',
+    failed: 'Nem sikerült. Elérhető még a Downtify?',
+    removedTitle: 'Elfelejtett dalok, mert hiányzik a fájljuk ({count})',
+    removedBody:
+      'Óránként egyszer a Downtify ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti.',
+    clear: 'Lista ürítése',
+  },
   watchProgress: {
     title: 'Letöltési állapot',
     titleArtists: 'Figyelt előadók: letöltési állapot',

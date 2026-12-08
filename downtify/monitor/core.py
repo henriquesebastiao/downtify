@@ -64,7 +64,7 @@ from downtify.metadata import (
     spotify,
     spotify_throttle,
 )
-from downtify.monitor import retry_backoff, watch_reads
+from downtify.monitor import reconcile_log, retry_backoff, watch_reads
 from downtify.monitor.artist_catalogue import (
     ArtistCatalogue,
     release_day,
@@ -3968,6 +3968,7 @@ async def reconcile_downloaded_tracks(
     downloader: Downloader,
     *,
     settings: Optional[dict[str, Any]] = None,
+    allow_many: bool = False,
 ) -> int:
     """Drop ``downloaded_tracks`` rows absent from the registered library.
 
@@ -3980,7 +3981,29 @@ async def reconcile_downloaded_tracks(
     eligible for re-download again on the watch's next check. Returns
     the number of rows removed. Configured external music folders are
     checked alongside downloads and the slskd source folder.
+
+    So many missing at once that it looks like a folder that is away
+    (:func:`reconcile_log.should_hold`) forgets nothing unless
+    *allow_many* (an admin said so on the Monitor page); the result,
+    held or not, is kept for that page (:mod:`downtify.monitor.reconcile_log`).
     """
+    async with _reconcile_lock:
+        return await _reconcile_downloaded_tracks(
+            db, downloader, settings=settings, allow_many=allow_many
+        )
+
+
+#: One sweep at a time: the hourly one and one an admin starts.
+_reconcile_lock = asyncio.Lock()
+
+
+async def _reconcile_downloaded_tracks(
+    db: PlaylistMonitorDB,
+    downloader: Downloader,
+    *,
+    settings: Optional[dict[str, Any]],
+    allow_many: bool,
+) -> int:
     rows = await asyncio.to_thread(db.list_all_downloaded_tracks)
     slskd_dir = slskd_dir_from_downloader(downloader)
     extra_dirs = await asyncio.to_thread(
@@ -3991,9 +4014,9 @@ async def reconcile_downloaded_tracks(
     )
     # One stat() per downloaded track — thousands of them on a slow disk
     # or network mount — so off the event loop.
-    missing = await asyncio.to_thread(
+    gone = await asyncio.to_thread(
         lambda: [
-            (row['playlist_id'], row['track_spotify_id'])
+            row
             for row in rows
             if locate_library_file(
                 row['filename'],
@@ -4004,9 +4027,51 @@ async def reconcile_downloaded_tracks(
             is None
         ]
     )
-    if missing:
-        await asyncio.to_thread(db.remove_downloaded_tracks, missing)
-    return len(missing)
+    listed = await asyncio.to_thread(_forgotten_rows, db, gone)
+    if (
+        gone
+        and not allow_many
+        and reconcile_log.should_hold(len(gone), len(rows))
+    ):
+        logger.warning(
+            '{} of {} downloaded songs are missing from the library '
+            'folders. Not forgetting them: a folder may be away (not '
+            'mounted). Monitor page: Forget them, once the folder is back '
+            'or they really are gone.',
+            len(gone),
+            len(rows),
+        )
+        await asyncio.to_thread(reconcile_log.log.held, len(rows), listed)
+        return 0
+    if gone:
+        await asyncio.to_thread(
+            db.remove_downloaded_tracks,
+            [(row['playlist_id'], row['track_spotify_id']) for row in gone],
+        )
+    await asyncio.to_thread(reconcile_log.log.swept, len(rows), listed)
+    return len(gone)
+
+
+def _forgotten_rows(
+    db: PlaylistMonitorDB, rows: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """*rows* (``downloaded_tracks``) as the Monitor page lists them:
+    with the watch's name and kind."""
+
+    if not rows:
+        return []
+    watches = {w.id: w for w in db.list_playlists(None)}
+    out = []
+    for row in rows:
+        watch = watches.get(row['playlist_id'])
+        out.append({
+            'watch_id': row['playlist_id'],
+            'watch': watch.name if watch else '',
+            'kind': watch.kind if watch else '',
+            'track_id': row['track_spotify_id'],
+            'filename': str(row['filename'] or ''),
+        })
+    return out
 
 
 async def reconcile_loop(

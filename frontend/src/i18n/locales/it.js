@@ -1961,6 +1961,22 @@ export default {
       not_own: 'Partecipazione o bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} brani scaricati mancano dalle cartelle della libreria',
+    heldBody:
+      'È una buona parte dei {checked} brani scaricati dai monitoraggi, quindi Downtify non li ha dimenticati: una cartella musicale potrebbe non essere montata o raggiungibile. Non viene riscaricato nulla finché non decidi. Se la cartella torna, questo avviso sparisce al prossimo controllo orario.',
+    heldSample: 'Mostra i primi {count}',
+    forget: 'Dimenticali',
+    forgetTitle: 'Dimenticare {count} brani mancanti?',
+    forgetBody:
+      'I loro monitoraggi li riscaricheranno al prossimo controllo. Fallo solo se i file sono davvero spariti, non se una cartella è solo offline.',
+    forgotten: 'Dimenticati: {count}. I loro monitoraggi li riscaricheranno.',
+    failed: 'Non ha funzionato. Downtify è ancora raggiungibile?',
+    removedTitle: "Brani dimenticati perché il file non c'è più ({count})",
+    removedBody:
+      "Una volta all'ora Downtify controlla i brani scaricati dai monitoraggi. Un brano il cui file non è più in nessuna cartella della libreria viene dimenticato e il suo monitoraggio lo riscarica al prossimo controllo.",
+    clear: 'Svuota elenco',
+  },
   watchProgress: {
     title: 'Avanzamento download',
     titleArtists: 'Artisti seguiti: avanzamento download',

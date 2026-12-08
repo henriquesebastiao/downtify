@@ -1929,6 +1929,22 @@ export default {
       not_own: 'Konuk katılım veya bootleg',
     },
   },
+  reconcile: {
+    heldTitle: 'İndirilen {count} şarkı kütüphane klasörlerinde yok',
+    heldBody:
+      'Bu, izlemelerin indirdiği {checked} şarkının büyük bir kısmı; bu yüzden Downtify onları unutmadı: bir müzik klasörü bağlı veya erişilebilir olmayabilir. Siz karar verene kadar hiçbir şey yeniden indirilmez. Klasör geri gelirse bu, bir sonraki saatlik kontrolde kaybolur.',
+    heldSample: 'İlk {count} şarkıyı göster',
+    forget: 'Unut',
+    forgetTitle: 'Eksik {count} şarkı unutulsun mu?',
+    forgetBody:
+      'İzlemeleri onları bir sonraki kontrolde yeniden indirir. Bunu yalnızca dosyalar gerçekten gittiyse yapın, bir klasör sadece çevrimdışıysa değil.',
+    forgotten: 'Unutuldu: {count}. İzlemeleri onları yeniden indirecek.',
+    failed: "Olmadı. Downtify'a hâlâ erişilebiliyor mu?",
+    removedTitle: 'Dosyası kaybolduğu için unutulan şarkılar ({count})',
+    removedBody:
+      'Downtify saatte bir, izlemelerin indirdiği şarkıları kontrol eder. Dosyası hiçbir kütüphane klasöründe bulunmayan şarkı unutulur ve izlemesi onu bir sonraki kontrolde yeniden indirir.',
+    clear: 'Listeyi temizle',
+  },
   watchProgress: {
     title: 'İndirme ilerlemesi',
     titleArtists: 'İzlenen sanatçılar: indirme ilerlemesi',

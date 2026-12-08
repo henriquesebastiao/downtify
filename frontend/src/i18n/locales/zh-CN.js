@@ -1796,6 +1796,22 @@ export default {
       not_own: '客串或私录',
     },
   },
+  reconcile: {
+    heldTitle: '媒体库文件夹中缺少 {count} 首已下载的歌曲',
+    heldBody:
+      '这占了监控下载的 {checked} 首歌曲中的很大一部分，所以 Downtify 没有遗忘它们：某个音乐文件夹可能没有挂载或无法访问。在你决定之前不会重新下载任何内容。如果文件夹恢复，下一次每小时检查时这条提示就会消失。',
+    heldSample: '显示前 {count} 首',
+    forget: '遗忘它们',
+    forgetTitle: '遗忘 {count} 首缺失的歌曲？',
+    forgetBody:
+      '它们的监控会在下次检查时重新下载。只有在文件确实不见了时才这样做，而不是文件夹只是暂时离线。',
+    forgotten: '已遗忘：{count} 首。它们的监控会重新下载。',
+    failed: '操作失败。Downtify 还能访问吗？',
+    removedTitle: '因文件丢失而遗忘的歌曲（{count}）',
+    removedBody:
+      'Downtify 每小时检查一次监控下载的歌曲。文件在所有媒体库文件夹中都找不到的歌曲会被遗忘，其监控会在下次检查时重新下载。',
+    clear: '清空列表',
+  },
   watchProgress: {
     title: '下载进度',
     titleArtists: '关注的艺人：下载进度',
