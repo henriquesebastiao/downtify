@@ -168,6 +168,10 @@ A library scan can make playback stutter or stop on some setups. **Wait for scan
 When a playlist is refreshed (after deletes, **Fix library paths**, or **Download missing** on an already complete playlist), a library file registered for a Spotify track is **deleted from disk** if its embedded title/artist clearly don't match that track — Downtify treats it as a wrong download. Keep this in mind if you edit tags by hand.
 :::
 
+### When a song is missing from a Navidrome playlist
+
+Admins can open **Song details** from a song's menu in the Library. It shows what Downtify saved about the file: where it is on the server, its tags, its Spotify track, which source downloaded it, how many watches hold it and the Navidrome song id saved for it. **Check in Navidrome now** makes the same searches playlist sync makes and lists the songs Navidrome offered, with the checks each passed (path, title, artist, length) and how the match was made, or why none was. If Navidrome found nothing, it may not have scanned the folder yet; if every song fails the path check, see *Navidrome hides where its files are* above.
+
 ### Playlist cover art
 
 Nothing to set up: with [Save playlist cover art](playlist-cover-art.md) on, Navidrome picks up the `.jpg` Downtify writes next to the playlist's M3U as a **sidecar image** — its own way of resolving playlist artwork — as long as its music folder covers that file. Downtify makes no API call for it.

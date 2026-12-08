@@ -2075,6 +2075,83 @@ export default {
     nextTry: 'következő próba {when}',
     nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
   },
+  songDetails: {
+    menu: 'Dal részletei',
+    title: 'Dal részletei',
+    body: 'Mit mentett a Downtify erről a fájlról, és hogyan párosul a Navidrome-ban.',
+    failed: 'Nem sikerült betölteni a részleteket. Elérhető még a Downtify?',
+    fileTitle: 'Fájl',
+    stored: 'Mentve mint',
+    onDisk: 'A szerveren',
+    missing: 'A fájl hiányzik',
+    size: 'Méret',
+    modified: 'Módosítva',
+    tagsTitle: 'Címkék a fájlban',
+    tag: {
+      title: 'Cím',
+      artists: 'Előadók',
+      album: 'Album',
+      album_artist: 'Album előadója',
+      track_number: 'Sorszám',
+      year: 'Év',
+      duration: 'Hossz',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'A Downtify mentette',
+    spotify: 'Spotify-dal',
+    provider: 'Letöltve innen',
+    watches: 'Figyelések',
+    watchCount: { one: '{count} figyelésben', other: '{count} figyelésben' },
+    contentKey: 'Tartalomkulcs',
+    none: 'Nincs',
+    unknown: 'Ismeretlen',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'A Navidrome nincs beállítva, vagy a lejátszási listák szinkronizálása ki van kapcsolva.',
+    savedId: 'Mentett dalazonosító:',
+    noSavedId: 'Ehhez a fájlhoz még nincs mentett Navidrome-dalazonosító.',
+    savedBy: {
+      content_key: 'a fájl tartalma alapján',
+      filename: 'a fájlnév alapján',
+      spotify_id: 'a Spotify-azonosító alapján',
+      earlier: 'korábban találva',
+    },
+    check: 'Ellenőrzés a Navidrome-ban most',
+    unreachable:
+      'A Navidrome nem érhető el. Ellenőrizd a címét és a bejelentkezést a Beállításokban.',
+    savedFound:
+      'A mentett azonosító még mindig egy dal a Navidrome-ban: {title}.',
+    savedGone:
+      'A mentett azonosító már nincs a Navidrome-ban (egy újraolvasás vagy áthelyezett fájl megváltoztatja az azonosítókat).',
+    verdict: {
+      matched:
+        'A Navidrome-ban megvan ez a dal, így a lejátszási listák tartalmazhatják.',
+      moved:
+        'A Navidrome-ban megvan ez a dal, de más azonosítóval, mint a mentett.',
+      savedGone: 'A Navidrome-ban nincs ehhez a fájlhoz illő dal.',
+      noMatch:
+        'A Navidrome talált dalokat, de egyik sem ment át a lenti ellenőrzéseken.',
+      noResults:
+        'A Navidrome keresése semmit sem talált ehhez a dalhoz. Beolvasta már a Navidrome a mappáját?',
+    },
+    method: {
+      path: 'fájlútvonal alapján párosítva',
+      tags: 'címkék és hossz alapján párosítva',
+      title_artist: 'cím, előadó és hossz alapján párosítva',
+      title: 'cím és hossz alapján párosítva',
+      any: 'párosítva',
+    },
+    searches: 'A Downtify keresései',
+    found: { one: '{count} találat', other: '{count} találat' },
+    fallback: 'tartalék',
+    offered: 'A Navidrome által kínált dalok',
+    checks: {
+      path: 'útvonal',
+      title: 'cím',
+      artist: 'előadó',
+      length: 'hossz',
+    },
+  },
   origin: {
     menu: 'Honnan jött',
     title: 'Honnan jött ez a szám',

@@ -126,6 +126,10 @@ Titel werden Navidrome-Songs zuerst über den Pfad, dann über die Tags zugeordn
 Wird eine Playlist aktualisiert (nach Löschungen, **Bibliothekspfade korrigieren** oder **Fehlende herunterladen** bei einer bereits vollständigen Playlist), wird eine für einen Spotify-Titel registrierte Bibliotheksdatei **von der Festplatte gelöscht**, wenn ihr eingebetteter Titel/Künstler erkennbar nicht zu diesem Titel passt — Downtify behandelt sie als falschen Download. Denk daran, wenn du Tags von Hand bearbeitest.
 :::
 
+### Wenn ein Song in einer Navidrome-Playlist fehlt
+
+Admins öffnen **Songdetails** über das Menü eines Songs in der Bibliothek. Dort steht, was Downtify über die Datei gespeichert hat: wo sie auf dem Server liegt, ihre Tags, der Spotify-Titel, welche Quelle sie heruntergeladen hat, in wie vielen Überwachungen sie ist und die gespeicherte Navidrome-Song-ID. **Jetzt in Navidrome prüfen** macht dieselben Suchen wie die Playlist-Synchronisierung und listet die Songs, die Navidrome angeboten hat, mit den Prüfungen, die jeder bestanden hat (Pfad, Titel, Künstler, Länge), und wie zugeordnet wurde oder warum nicht. Hat Navidrome nichts gefunden, hat es den Ordner vielleicht noch nicht gescannt; fällt jeder Song bei der Pfadprüfung durch, siehe *Navidrome verbirgt, wo seine Dateien liegen* oben.
+
 ### Playlist-Cover
 
 Nichts einzurichten: Ist [Playlist-Cover speichern](playlist-cover-art.md) an, nimmt Navidrome das `.jpg`, das Downtify neben die M3U der Playlist schreibt, als **Sidecar-Bild** auf — seine eigene Art, Playlist-Artwork aufzulösen —, solange sein Musikordner diese Datei abdeckt. Downtify macht dafür keinen API-Aufruf.

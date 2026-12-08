@@ -126,6 +126,10 @@ A számokat előbb útvonal, majd címkék alapján egyezteti a Navidrome-dalokk
 Amikor egy lejátszási lista frissül (törlések, **Könyvtárútvonalak javítása** vagy egy már teljes listán a **Hiányzók letöltése** után), egy Spotify-számhoz regisztrált könyvtárfájl **törlődik a lemezről**, ha a beágyazott címe/előadója nyilvánvalóan nem egyezik azzal a számmal — a Downtify rossz letöltésnek tekinti. Tartsd észben, ha kézzel szerkeszted a címkéket.
 :::
 
+### Ha egy dal hiányzik egy Navidrome lejátszási listából
+
+Az adminisztrátorok a Könyvtárban a dal menüjéből nyithatják meg a **Dal részletei** ablakot. Megmutatja, mit mentett a Downtify a fájlról: hol van a szerveren, a címkéit, a Spotify-dalt, melyik forrás töltötte le, hány figyelésben van, és a mentett Navidrome-dalazonosítót. Az **Ellenőrzés a Navidrome-ban most** ugyanazokat a kereséseket végzi, mint a lejátszási listák szinkronizálása, és felsorolja a Navidrome által kínált dalokat azzal, hogy melyik ellenőrzésen ment át mindegyik (útvonal, cím, előadó, hossz), és hogyan történt a párosítás, vagy miért nem. Ha a Navidrome semmit sem talált, lehet, hogy még nem olvasta be a mappát; ha minden dal elbukik az útvonal-ellenőrzésen, lásd fent: *A Navidrome elrejti, hol vannak a fájljai*.
+
 ### Lejátszási lista borítója
 
 Nincs mit beállítani: ha a [Lejátszási lista borítójának mentése](playlist-cover-art.md) be van kapcsolva, a Navidrome felveszi a `.jpg` fájlt, amelyet a Downtify a lista M3U-ja mellé ír, **kísérőképként (sidecar)** — a saját módszere a listák képének feloldására —, amennyiben a zenemappája lefedi azt a fájlt. A Downtify ehhez nem hív API-t.

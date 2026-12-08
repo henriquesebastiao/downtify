@@ -126,6 +126,10 @@ Les morceaux sont appariés aux titres de Navidrome d’abord par chemin, puis p
 Quand une playlist est actualisée (après des suppressions, **Réparer les chemins** ou **Télécharger les manquants** sur une playlist déjà complète), un fichier de la bibliothèque enregistré pour un morceau Spotify est **supprimé du disque** si son titre/artiste intégré ne correspond clairement pas à ce morceau — Downtify le traite comme un mauvais téléchargement. Gardez-le à l’esprit si vous modifiez les tags à la main.
 :::
 
+### Quand un morceau manque dans une playlist Navidrome
+
+Les administrateurs ouvrent **Détails du morceau** depuis le menu d’un morceau dans la Bibliothèque. On y voit ce que Downtify a enregistré sur le fichier : où il se trouve sur le serveur, ses tags, son titre Spotify, la source qui l’a téléchargé, le nombre de surveillances qui le contiennent et l’ID de morceau Navidrome enregistré. **Vérifier dans Navidrome maintenant** fait les mêmes recherches que la synchronisation des playlists et liste les morceaux proposés par Navidrome, avec les vérifications passées par chacun (chemin, titre, artiste, durée) et la façon dont la correspondance a été faite, ou pourquoi il n’y en a pas. Si Navidrome n’a rien trouvé, il n’a peut-être pas encore scanné le dossier ; si tous les morceaux échouent à la vérification du chemin, voir *Navidrome cache l’emplacement de ses fichiers* plus haut.
+
 ### Pochette de playlist
 
 Rien à configurer : avec [Enregistrer la pochette de la playlist](playlist-cover-art.md) activé, Navidrome récupère le `.jpg` que Downtify écrit à côté du M3U de la playlist comme **image auxiliaire (sidecar)** — sa propre façon de résoudre l’image des playlists — tant que son dossier de musique couvre ce fichier. Downtify ne fait aucun appel d’API pour cela.

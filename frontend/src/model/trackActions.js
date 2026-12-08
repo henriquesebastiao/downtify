@@ -9,6 +9,7 @@ import { useAuth } from '/src/model/auth'
 import { useReplaceAudio } from '/src/model/replaceAudio'
 import { useBuyLinks } from '/src/model/buyLinks'
 import { useTrackOrigin } from '/src/model/trackOrigin'
+import { useSongDetails } from '/src/model/songDetails'
 import { buyTargetForTrack } from '/src/lib/buyLinks'
 import { useVisibility } from '/src/model/visibility'
 import { canReplace } from '/src/lib/replaceAudio'
@@ -28,6 +29,7 @@ export function useTrackActions() {
   const replaceAudio = useReplaceAudio()
   const buyLinks = useBuyLinks()
   const trackOrigin = useTrackOrigin()
+  const songDetails = useSongDetails()
   const visibility = useVisibility()
   const router = useRouter()
   const { t } = useI18n()
@@ -226,6 +228,13 @@ export function useTrackActions() {
         label: t('origin.menu'),
         icon: 'radar',
         action: () => trackOrigin.open(track),
+      },
+      {
+        // Admins: everything saved about the file, and its Navidrome match.
+        label: t('songDetails.menu'),
+        icon: 'info',
+        hidden: !auth.isAdmin.value,
+        action: () => songDetails.open(track),
       },
       {
         label: t('library.saveToDevice'),
