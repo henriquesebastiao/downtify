@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: '나를 위한 음악',
+    daily: '오늘의 믹스',
+    weekly: '주간 발견 믹스',
+    play: '믹스 재생',
+  },
   artistSuggestions: {
     title: '팔로우할 아티스트',
     listening: '감상 기록 기반',

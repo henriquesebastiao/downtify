@@ -226,6 +226,8 @@
       </div>
     </section>
 
+    <LocalMixes />
+
     <!-- Recently added -->
     <section
       v-if="recentAlbums.length"
@@ -320,6 +322,7 @@ import { useRouter } from 'vue-router'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import CoverArt from '/src/components/ui/CoverArt.vue'
 import HomeShelf from '/src/components/home/HomeShelf.vue'
+import LocalMixes from '/src/components/home/LocalMixes.vue'
 import SourceBadge from '/src/components/ui/SourceBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'

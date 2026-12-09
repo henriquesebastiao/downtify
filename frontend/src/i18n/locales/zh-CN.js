@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: '为你推荐',
+    daily: '每日精选',
+    weekly: '每周发现',
+    play: '播放精选',
+  },
   artistSuggestions: {
     title: '值得关注的艺人',
     listening: '根据收听记录',
