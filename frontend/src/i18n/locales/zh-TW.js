@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: '為你推薦',
+    daily: '每日精選',
+    weekly: '每週探索',
+    play: '播放精選',
+  },
   artistSuggestions: {
     title: '值得追蹤的藝人',
     listening: '根據你的收聽記錄',

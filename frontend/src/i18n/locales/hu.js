@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: 'Neked',
+    daily: 'Napi mix',
+    weekly: 'Heti felfedezőmix',
+    play: 'Mix lejátszása',
+  },
   artistSuggestions: {
     title: 'Követhető előadók',
     listening: 'A hallgatásaid alapján',

@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: 'За вас',
+    daily: 'Дневен микс',
+    weekly: 'Седмичен микс за откриване',
+    play: 'Пусни микса',
+  },
   artistSuggestions: {
     title: 'Изпълнители за следване',
     listening: 'Според слушанията ти',

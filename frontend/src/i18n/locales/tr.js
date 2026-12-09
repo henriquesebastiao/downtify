@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: 'Senin için',
+    daily: 'Günlük miks',
+    weekly: 'Haftalık keşif miksi',
+    play: 'Miksi oynat',
+  },
   artistSuggestions: {
     title: 'Takip edilecek sanatçılar',
     listening: 'Dinlediklerine göre',

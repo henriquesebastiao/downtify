@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: 'Για εσάς',
+    daily: 'Ημερήσια μίξη',
+    weekly: 'Εβδομαδιαία μίξη ανακάλυψης',
+    play: 'Αναπαραγωγή μίξης',
+  },
   artistSuggestions: {
     title: 'Καλλιτέχνες για να ακολουθήσεις',
     listening: 'Με βάση όσα ακούς',

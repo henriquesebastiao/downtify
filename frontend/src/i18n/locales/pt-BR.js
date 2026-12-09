@@ -1,4 +1,10 @@
 export default {
+  mixes: {
+    title: 'Para você',
+    daily: 'Mix do dia',
+    weekly: 'Mix semanal de descobertas',
+    play: 'Reproduzir mix',
+  },
   artistSuggestions: {
     title: 'Artistas para seguir',
     listening: 'Com base no que você ouve',
