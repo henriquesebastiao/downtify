@@ -856,6 +856,9 @@ def test_queue_order_survives_restart_and_starts_by_itself(
     assert view['waiting'][0]['state'] == 'waiting'
     assert 'resumed' not in view['waiting'][1]
     again.coord.tick()
+    assert built == []  # it may yet resume by itself
+    again.now += 30
+    again.coord.tick()
     assert built == ['a'] and started == ['a']
     for kind, after in (('a', 'b'), ('b', 'c')):
         again.tasks = [_task_for(kind)]
@@ -984,3 +987,59 @@ def test_seq_counter_carries_on_after_restart(tmp_path):
     again = Rig(path=path, used=0.9)
     again.coord.request('doctor_broken', lambda: None)
     assert again.coord.view()['waiting'][-1]['seq'] == max(seqs) + 1
+
+
+def _upgrade_was_running(tmp_path, registry, built):
+    registry.register(
+        dataclasses.replace(
+            jobs.get('upgrade_run'),
+            build=lambda options: built.append(1) or (lambda: None),
+        )
+    )
+    path = tmp_path / 'm.json'
+    rig = Rig(path=path)
+    assert rig.coord.request('upgrade_run', lambda: None)['state'] == (
+        'running'
+    )
+    rig.coord.request('loudness', lambda: None)
+    return Rig(path=path)
+
+
+def test_resumed_run_waits_for_its_job_to_come_back(tmp_path, registry):
+    built = []
+    again = _upgrade_was_running(tmp_path, registry, built)
+    again.coord.tick()  # the upgrade has not come back yet
+    assert built == []
+    assert again.coord.view()['running'] == []
+    again.now += 10
+    again.tasks = [upgrade_task()]
+    again.coord.tick()
+    assert built == []
+    assert [r['kind'] for r in again.coord.view()['running']] == [
+        'upgrade_run'
+    ]
+    again.now += 60
+    again.coord.tick()
+    assert built == []
+    assert _waiting_kinds(again) == ['loudness']
+
+
+def test_resumed_run_starts_once_when_its_job_does_not_come_back(
+    tmp_path, registry
+):
+    built = []
+    again = _upgrade_was_running(tmp_path, registry, built)
+    again.coord.tick()
+    again.now += 29
+    again.coord.tick()
+    assert built == []
+    again.now += 1
+    again.coord.tick()
+    assert built == [1]
+    assert [r['kind'] for r in again.coord.view()['running']] == [
+        'upgrade_run'
+    ]
+    again.now += 5
+    again.coord.tick()
+    assert built == [1]
+    assert _waiting_kinds(again) == ['loudness']

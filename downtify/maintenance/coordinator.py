@@ -50,6 +50,11 @@ WATCHED_SECONDS = 15.0
 #: the notifications are set up and jobs that resume by themselves (the
 #: Library upgrade) have done so.
 INTERRUPTED_NOTICE_SECONDS = 60.0
+#: After a restart, the run that was running waits this long before it is
+#: started again, so a job that resumes by itself (the Library upgrade)
+#: is joined to its run instead of being started a second time. Nothing
+#: behind it starts meanwhile.
+RESUME_GRACE_SECONDS = 30.0
 #: The notification event for what happens in the line of heavy jobs.
 EVENT = 'maintenance'
 
@@ -300,6 +305,16 @@ class Coordinator:
     def _title(kind: str) -> str:
         spec = jobs.get(kind)
         return spec.title if spec is not None else kind
+
+    def _resume_pending(self) -> bool:
+        """Whether a run that was running before the restart still waits
+        and its job may yet resume by itself: then nothing starts."""
+
+        if self._configured_clock is None:
+            return False
+        if self._clock() - self._configured_clock >= RESUME_GRACE_SECONDS:
+            return False
+        return any(r.get('resumed') for r in self._waiting)
 
     def _interrupt(self, run: dict, error: Optional[str]) -> bool:
         """Move a run that cannot start again to the interrupted list
@@ -835,7 +850,7 @@ class Coordinator:
         skipped: set[str] = set()
         while True:
             with self._lock:
-                if self._paused:
+                if self._paused or self._resume_pending():
                     return
                 run = next(
                     (r for r in self._waiting if r['run_id'] not in skipped),
