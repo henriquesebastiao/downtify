@@ -111,13 +111,14 @@ def test_slots():
     assert slots('hold', 900, 1000) == 0
     assert slots('careful', 700, 1000) == 1
     assert slots('normal', 500, 1000) == 1
-    assert slots('normal', 300, 1000) == 2
+    assert slots('normal', 300, 1000) == 1
     assert slots('normal', None, None) == 1
 
 
-def test_slots_two_only_below_40_percent():
-    assert slots('normal', 399, 1000) == 2
-    assert slots('normal', 400, 1000) == 1
+def test_slots_never_more_than_one():
+    assert slots('normal', 1, 100) == 1
+    assert slots('normal', 399, 1000) == 1
+    assert slots('hold', 1, 100) == 0
 
 
 def test_recommend_limit_rounds_up_and_explains():

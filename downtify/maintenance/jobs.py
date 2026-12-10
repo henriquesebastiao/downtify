@@ -1,0 +1,144 @@
+"""The kinds of heavy library job the maintenance line knows about.
+
+Each kind is described once by a ``JobSpec``. The route modules register
+how to start their kind (``build``); the coordinator only looks kinds up
+here. This module must not import the coordinator (the coordinator
+imports it).
+"""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
+from typing import Any, Callable, Optional
+
+
+class CannotRebuild(Exception):
+    """Raised by a ``build`` that cannot make a start from the saved
+    options (for example an uploaded file that is gone)."""
+
+
+def _cannot_rebuild(options: dict) -> Callable[[], Any]:
+    raise CannotRebuild('This job cannot be started from saved options yet')
+
+
+@dataclass(frozen=True)
+class JobSpec:
+    kind: str
+    title: str
+    #: The Vue route name that shows this job.
+    screen: str
+    #: ``Task.kind`` and the start of ``Task.title`` of its task record.
+    task_kind: str
+    task_title_prefix: str
+    #: Makes the ``start`` function for a run from its saved options.
+    build: Callable[[dict], Callable[[], Any]] = _cannot_rebuild
+    #: Whether the job joins the repeating loop of jobs.
+    on_loop: bool = True
+    #: Kinds this one depends on.
+    after: tuple[str, ...] = ()
+    #: Whether the job needs the user to fix things by hand afterwards.
+    hand_fix: bool = False
+    #: Only one waiting run of this kind at a time.
+    unique: bool = True
+
+
+_specs: dict[str, JobSpec] = {}
+_lock = threading.Lock()
+
+
+def register(spec: JobSpec) -> None:
+    """Add a kind. Registering the same kind again replaces it."""
+
+    with _lock:
+        _specs[spec.kind] = spec
+
+
+def get(kind: str) -> Optional[JobSpec]:
+    with _lock:
+        return _specs.get(kind)
+
+
+def all_specs() -> dict[str, JobSpec]:
+    with _lock:
+        return dict(_specs)
+
+
+class _Specs(Mapping):
+    """A live read-only view of the registry, kind to spec."""
+
+    def __getitem__(self, kind: str) -> JobSpec:
+        spec = get(kind)
+        if spec is None:
+            raise KeyError(kind)
+        return spec
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(all_specs())
+
+    def __len__(self) -> int:
+        return len(all_specs())
+
+
+specs_view: Mapping[str, JobSpec] = _Specs()
+
+# The titles come from downtify/web/routes/notifications.py (upgrade_title,
+# DOCTOR_TITLES). The Upgrade's scan and run are both Task kind 'upgrade'
+# titled 'Library upgrade ...', so either kind matches any running upgrade.
+# Loudness and the low-bitrate search have task records too
+# (maintenance_tasks in the same file), titled 'Loudness ...' and
+# 'Low bitrate ...'; the prefixes below match those titles.
+for _spec in (
+    JobSpec(
+        'upgrade_scan',
+        'Library upgrade scan',
+        'Upgrade',
+        'upgrade',
+        'Library upgrade',
+    ),
+    JobSpec(
+        'upgrade_run',
+        'Library upgrade',
+        'Upgrade',
+        'upgrade',
+        'Library upgrade',
+    ),
+    JobSpec(
+        'doctor_health',
+        'Doctor health check',
+        'Settings',
+        'doctor',
+        'Doctor health check',
+    ),
+    JobSpec(
+        'doctor_formats',
+        'Find formats to convert',
+        'Settings',
+        'doctor',
+        'Doctor: find formats',
+    ),
+    JobSpec(
+        'doctor_convert',
+        'Convert to MP3',
+        'Settings',
+        'doctor',
+        'Doctor: convert to MP3',
+    ),
+    JobSpec(
+        'doctor_broken',
+        'Find broken songs',
+        'Settings',
+        'doctor',
+        'Doctor: find broken songs',
+    ),
+    JobSpec('loudness', 'Loudness scan', 'Settings', 'loudness', 'Loudness'),
+    JobSpec(
+        'low_bitrate_find',
+        'Find low-bitrate songs',
+        'LowBitrate',
+        'low_bitrate',
+        'Low bitrate',
+    ),
+):
+    register(_spec)

@@ -537,7 +537,7 @@ def test_queued_doctor_jobs_wait_for_each_other(client, rig, monkeypatch):
     first = client.post('/api/doctor/scan')
     second = client.post('/api/doctor/broken/scan')
     assert (first.status_code, second.status_code) == (202, 202)
-    # Room for two jobs at once; the Doctor still has room for one.
+    # Memory is low, but only one job runs at a time.
     app_state.state.upgrade_runner = FakeRunner()
     rig.reading = MemoryReading(int(0.1 * GB), None, None, 'cgroup2')
     rig.coord.tick()
@@ -545,6 +545,8 @@ def test_queued_doctor_jobs_wait_for_each_other(client, rig, monkeypatch):
     view = rig.coord.view()
     assert [r['kind'] for r in view['waiting']] == ['doctor_broken']
     assert view['history'] == []
+    rig.coord.tick()  # sees the health task running, and joins it
+    assert started == ['health']
     doctor_routes._job['state'] = 'done'
     rig.coord.tick()
     assert started == ['health', 'broken']

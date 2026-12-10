@@ -46,6 +46,13 @@ def test_starts_at_once_when_free():
     assert len(calls) == 1
 
 
+def test_two_jobs_never_run_together_even_with_low_memory():
+    rig = Rig(used=0.05)
+    rig.tasks = [doctor_task()]
+    out = rig.coord.request('loudness', lambda: None)
+    assert out['state'] == 'waiting'
+
+
 def test_second_heavy_job_waits_then_starts_when_first_ends():
     rig = Rig(used=0.5)  # one slot only
     rig.tasks = [doctor_task()]
@@ -174,11 +181,14 @@ def test_outside_task_is_not_absorbed_by_pending_runs():
     starts = []
     rig.coord.request('upgrade_scan', lambda: starts.append('a'))
     rig.coord.request('loudness', lambda: starts.append('b'))
-    rig.used = 0.1  # two slots once hold lifts
+    rig.used = 0.1  # memory is fine once hold lifts
     rig.now += 100
     rig.coord.tick()  # hold -> careful: one slot, taken by the outside task
     rig.now += 100
-    rig.coord.tick()  # normal: two slots, one outside + one new run
+    rig.coord.tick()  # normal: still one slot, still taken
+    assert starts == []
+    rig.tasks = []  # the outside task ends: one waiting run starts
+    rig.coord.tick()
     assert len(starts) == 1
 
 

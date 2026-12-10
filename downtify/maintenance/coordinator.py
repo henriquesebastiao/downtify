@@ -16,7 +16,6 @@ import json
 import threading
 import time
 import uuid
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -25,6 +24,7 @@ from loguru import logger
 
 from downtify.integrations import notifications
 from downtify.integrations.notifications import Task
+from downtify.maintenance import jobs
 from downtify.maintenance.memory import (
     MemoryLevel,
     MemoryReading,
@@ -60,79 +60,10 @@ class NotReady(Exception):
     again on a later tick; it is not recorded as failed."""
 
 
-@dataclass
-class HeavyKind:
-    kind: str
-    title: str
-    #: The Vue route name that shows this job.
-    screen: str
-    #: ``Task.kind`` and the start of ``Task.title`` of its task record.
-    task_kind: str
-    task_title_prefix: str
-
-
-def _kinds(*items: HeavyKind) -> dict[str, HeavyKind]:
-    return {item.kind: item for item in items}
-
-
-# The titles come from downtify/web/routes/notifications.py (upgrade_title,
-# DOCTOR_TITLES). The Upgrade's scan and run are both Task kind 'upgrade'
-# titled 'Library upgrade ...', so either kind matches any running upgrade.
-# Loudness and the low-bitrate search have task records too
-# (maintenance_tasks in the same file), titled 'Loudness ...' and
-# 'Low bitrate ...'; the prefixes below match those titles.
-HEAVY_KINDS: dict[str, HeavyKind] = _kinds(
-    HeavyKind(
-        'upgrade_scan',
-        'Library upgrade scan',
-        'Upgrade',
-        'upgrade',
-        'Library upgrade',
-    ),
-    HeavyKind(
-        'upgrade_run',
-        'Library upgrade',
-        'Upgrade',
-        'upgrade',
-        'Library upgrade',
-    ),
-    HeavyKind(
-        'doctor_health',
-        'Doctor health check',
-        'Settings',
-        'doctor',
-        'Doctor health check',
-    ),
-    HeavyKind(
-        'doctor_formats',
-        'Find formats to convert',
-        'Settings',
-        'doctor',
-        'Doctor: find formats',
-    ),
-    HeavyKind(
-        'doctor_convert',
-        'Convert to MP3',
-        'Settings',
-        'doctor',
-        'Doctor: convert to MP3',
-    ),
-    HeavyKind(
-        'doctor_broken',
-        'Find broken songs',
-        'Settings',
-        'doctor',
-        'Doctor: find broken songs',
-    ),
-    HeavyKind('loudness', 'Loudness scan', 'Settings', 'loudness', 'Loudness'),
-    HeavyKind(
-        'low_bitrate_find',
-        'Find low-bitrate songs',
-        'LowBitrate',
-        'low_bitrate',
-        'Low bitrate',
-    ),
-)
+#: Every kind of heavy job, kind name to ``JobSpec``. A live view of the
+#: registry in ``jobs.py``, so kinds registered later show up here too.
+HEAVY_KINDS = jobs.specs_view
+HeavyKind = jobs.JobSpec
 
 coordinator: Optional['Coordinator'] = None
 
