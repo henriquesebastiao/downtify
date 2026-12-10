@@ -1,3 +1,4 @@
+import { playlistDestinations } from '/src/lib/library'
 import { describe, expect, it } from 'vitest'
 import {
   albumLinkFor,
@@ -725,5 +726,24 @@ describe('songAlbumKey', () => {
     expect(songAlbumKey('Drake', 'Hotline Bling', 'Greatest Hits')).not.toBe(
       onAlbum
     )
+  })
+})
+
+describe('playlist destinations', () => {
+  it('uses file membership even when the playlist tracks are not loaded', () => {
+    const current = { name: 'Current', files: ['one.mp3'], tracks: [] }
+    const other = { name: 'Other', files: ['two.mp3'], tracks: [] }
+    expect(
+      playlistDestinations([current, other], [{ file: 'one.mp3' }])
+    ).toEqual([other])
+  })
+
+  it('keeps partially matching playlists and counts repeated files once', () => {
+    const partial = { files: ['one.mp3', 'one.mp3'] }
+    const complete = { files: ['one.mp3', 'two.mp3'] }
+    expect(
+      playlistDestinations([partial, complete], ['one.mp3', 'two.mp3'])
+    ).toEqual([partial])
+    expect(playlistDestinations([partial, complete], [])).toEqual([])
   })
 })

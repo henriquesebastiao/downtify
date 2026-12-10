@@ -403,6 +403,7 @@ export function buildPlaylists(playlists, tracksByFile, batches = []) {
       explicitCover: Boolean(playlist.explicit_cover),
       fileCount: playlist.count != null ? Number(playlist.count) : files.length,
       tracks,
+      files,
       // A manual playlist uses a live mosaic unless a source image was
       // explicitly imported with it.
       cover:
@@ -663,4 +664,22 @@ export function localCatalogRoute(item, kind = item?.kind) {
       title: item.album_name || item.name || '',
     },
   }
+}
+
+export function playlistDestinations(playlists, tracks) {
+  const files = new Set(
+    tracks.map((track) => (typeof track === 'string' ? track : track.file))
+  )
+  return playlists.filter((playlist) => {
+    let present = 0
+    const seen = new Set()
+    for (const file of playlist.files || []) {
+      if (files.has(file) && !seen.has(file)) {
+        seen.add(file)
+        present++
+        if (present === files.size) return false
+      }
+    }
+    return files.size > 0
+  })
 }
