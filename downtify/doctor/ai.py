@@ -431,6 +431,13 @@ async def tool_run_health_check(args: dict[str, Any]) -> dict[str, Any]:
         job = await dr.doctor_scan()
     except HTTPException as exc:
         raise _http_error(exc) from None
+    if not isinstance(job, dict):
+        # Other library jobs run: the check waits its turn (a 202).
+        return {
+            'state': 'waiting',
+            'note': 'Waiting its turn behind other library jobs (the '
+            'Maintenance page); call get_job later.',
+        }
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if dr._job.get('id') != job['id'] or dr._job.get('state') != 'running':

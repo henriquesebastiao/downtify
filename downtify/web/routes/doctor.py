@@ -46,17 +46,20 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import json
 import os
 import secrets
 import threading
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
+from dataclasses import replace as replace_spec
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from loguru import logger
 from pydantic import BaseModel, Field
 
@@ -115,6 +118,7 @@ from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.library.trash import TrashError
 from downtify.library.usage import duplicates
 from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import jobs
 from downtify.maintenance.coordinator import NotReady
 from downtify.metadata import deezer, spotify
 from downtify.playlists import m3u
@@ -263,19 +267,23 @@ def when_free(start: Callable[[], dict[str, Any]]) -> Callable[[], Any]:
     return go
 
 
-async def _heavy(
-    kind: str,
-    start: Callable[[], dict[str, Any]],
-    options: Optional[dict[str, Any]] = None,
-) -> Any:
-    """Start a heavy Doctor job when the coordinator has a turn free, else
-    queue it (202). The Doctor's own one-job rule stays: a busy Doctor
-    refuses at once, as it always did."""
+async def _heavy(kind: str, options: Optional[dict[str, Any]] = None) -> Any:
+    """Start a Doctor job when the coordinator has a turn free, else queue
+    it (202). The start is made from *options* by the kind's ``build``
+    (registered at the end of this module), now or when its turn comes,
+    so a queued run starts the same way and checks again first. The
+    Doctor's own one-job rule stays: a busy Doctor refuses at once, as it
+    always did."""
 
     if _busy():
         raise HTTPException(409, detail={'code': 'doctor_busy'})
+    return await maintenance_gate.run(kind, options=dict(options or {}))
 
-    return await maintenance_gate.run(kind, when_free(start), options=options)
+
+def _waiting(out: Any) -> bool:
+    """Whether a start answer is the 202 of a run waiting its turn."""
+
+    return isinstance(out, JSONResponse) and out.status_code == 202
 
 
 def _state_settings() -> dict[str, Any]:
@@ -455,7 +463,7 @@ def health_starter() -> Callable[[], dict[str, Any]]:
 async def doctor_scan() -> Any:
     """Look for everything the Doctor knows how to find. Changes nothing."""
 
-    return await _heavy('doctor_health', health_starter())
+    return await _heavy('doctor_health')
 
 
 def _health(job: dict[str, Any]) -> dict[str, Any]:
@@ -646,11 +654,7 @@ def _navidrome_health(infos: list[M3UInfo]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-@router.post('/slskd/scan')
-async def slskd_scan() -> dict[str, Any]:
-    """Pause the queue, wait for running downloads, then check every
-    slskd leftover against the library. Deletes nothing."""
-
+def _slskd_scan_start() -> Callable[[], dict[str, Any]]:
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         await _hold_queue(job)
         results = await asyncio.to_thread(_slskd_verify, job)
@@ -666,7 +670,23 @@ async def slskd_scan() -> dict[str, Any]:
             'expires_in': PAUSE_EXPIRY,
         }
 
-    return _start('slskd', work)
+    return lambda: _start('slskd', work)
+
+
+async def slskd_scan() -> dict[str, Any]:
+    """The slskd check, started at once (the Doctor's AI helper, which
+    waits for the Doctor itself)."""
+
+    return _slskd_scan_start()()
+
+
+@router.post('/slskd/scan')
+async def slskd_scan_route() -> Any:
+    """Pause the queue, wait for running downloads, then check every
+    slskd leftover against the library. Deletes nothing. Takes its turn
+    with the other library jobs."""
+
+    return await _heavy('doctor_slskd')
 
 
 async def _hold_queue(job: dict[str, Any]) -> None:
@@ -753,16 +773,15 @@ class Cleanup(BaseModel):
     files: list[str] = Field(default_factory=list, max_length=200_000)
 
 
-@router.post('/slskd/clean')
-async def slskd_clean(payload: Cleanup) -> dict[str, Any]:
-    """Delete verified leftovers from the last scan (all of them, or the
-    listed ones), resume the queue, and have Navidrome rescan."""
+def _slskd_clean_start(files: list[str]) -> Callable[[], dict[str, Any]]:
+    """The cleanup of *files* (all verified leftovers when empty), after
+    checking the last slskd check still stands."""
 
     results: dict[str, CopyResult] = _state.get('copies') or {}
     if not results:
         raise HTTPException(409, detail={'code': 'scan_first'})
     _require_fresh('slskd')
-    wanted = set(payload.files) or set(results)
+    wanted = set(files) or set(results)
     chosen = [
         r
         for name, r in results.items()
@@ -776,7 +795,22 @@ async def slskd_clean(payload: Cleanup) -> dict[str, Any]:
         outcome['navidrome'] = await asyncio.to_thread(_after_slskd_clean, job)
         return outcome
 
-    return _start('slskd_clean', work)
+    return lambda: _start('slskd_clean', work)
+
+
+async def slskd_clean(payload: Cleanup) -> dict[str, Any]:
+    """The cleanup, started at once (the Doctor's AI helper)."""
+
+    return _slskd_clean_start(payload.files)()
+
+
+@router.post('/slskd/clean')
+async def slskd_clean_route(payload: Cleanup) -> Any:
+    """Delete verified leftovers from the last scan (all of them, or the
+    listed ones), resume the queue, and have Navidrome rescan."""
+
+    _slskd_clean_start(payload.files)  # refuses now, as it always did
+    return await _heavy('doctor_slskd_clean', {'files': list(payload.files)})
 
 
 @router.post('/slskd/release')
@@ -934,25 +968,45 @@ def _group_for(
     return PlaylistGroup('manual:' + members[0].path, members, 'manual')
 
 
+def _safe_group(
+    paths: list[str],
+    infos: Optional[dict[str, M3UInfo]] = None,
+    *,
+    with_path: bool = False,
+) -> PlaylistGroup:
+    """The group of *paths*, refused when its playlists differ too much
+    to merge (slow: reads the M3U files)."""
+
+    group = _group_for(paths, infos)
+    if not group.safe():
+        detail: dict[str, Any] = {'code': 'playlists_differ'}
+        if with_path:
+            detail['path'] = group.keeper.path
+        detail['overlap'] = round(group.min_overlap(), 3)
+        raise HTTPException(400, detail=detail)
+    return group
+
+
+def _merge_start(paths: list[str]) -> Callable[[], dict[str, Any]]:
+    """The merge of one playlist's M3U files. The group is read again
+    inside the job, so a run that waited merges what is there now."""
+
+    _require_fresh('playlists')
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        group = await asyncio.to_thread(_safe_group, paths)
+        return await asyncio.to_thread(_merge, job, group)
+
+    return lambda: _start('merge', work)
+
+
 @router.post('/playlists/merge')
-async def playlists_merge(payload: Merge) -> dict[str, Any]:
+async def playlists_merge(payload: Merge) -> Any:
     """Merge M3U files of one playlist, then tidy Navidrome to match."""
 
     _require_fresh('playlists')
-    group = await asyncio.to_thread(_group_for, payload.paths)
-    if not group.safe():
-        raise HTTPException(
-            400,
-            detail={
-                'code': 'playlists_differ',
-                'overlap': round(group.min_overlap(), 3),
-            },
-        )
-
-    async def work(job: dict[str, Any]) -> dict[str, Any]:
-        return await asyncio.to_thread(_merge, job, group)
-
-    return _start('merge', work)
+    await asyncio.to_thread(_safe_group, payload.paths)
+    return await _heavy('doctor_merge', {'paths': list(payload.paths)})
 
 
 class PlaylistDecisions(BaseModel):
@@ -963,28 +1017,19 @@ class PlaylistDecisions(BaseModel):
     apart: list[list[str]] = Field(default_factory=list, max_length=500)
 
 
-@router.post('/playlists/apply')
-async def playlists_apply(payload: PlaylistDecisions) -> dict[str, Any]:
-    """Keep the *apart* groups apart (they stop being listed), and merge
-    every *merge* group in one job: each is merged as by
-    ``/playlists/merge``, then Navidrome is tidied and rescanned once
-    for all of them, not once per playlist."""
+async def _decide_playlists(
+    payload: PlaylistDecisions,
+) -> tuple[list[PlaylistGroup], int, int]:
+    """Check the decisions, keep the *apart* groups apart and take the
+    decided groups off the page: ``(groups to merge, groups kept apart,
+    pairs kept apart)``."""
 
     _require_fresh('playlists')
     infos = {i.path: i for i in await asyncio.to_thread(_m3u_infos, _ctx())}
     groups: list[PlaylistGroup] = []
     seen: set[str] = set()
     for paths in payload.merge:
-        group = _group_for(paths, infos)
-        if not group.safe():
-            raise HTTPException(
-                400,
-                detail={
-                    'code': 'playlists_differ',
-                    'path': group.keeper.path,
-                    'overlap': round(group.min_overlap(), 3),
-                },
-            )
+        group = _safe_group(paths, infos, with_path=True)
         names = {m.path for m in group.members}
         if names & seen:
             raise HTTPException(
@@ -1001,15 +1046,67 @@ async def playlists_apply(payload: PlaylistDecisions) -> dict[str, Any]:
     for names in apart:
         kept += await asyncio.to_thread(_kept_apart().keep, names)
     _settle_playlists([m.path for g in groups for m in g.members], apart)
-    if not groups:
-        return {'job': None, 'apart': len(apart), 'pairs': kept}
+    return groups, len(apart), kept
+
+
+def _playlists_start(
+    merge: list[list[str]], apart: int = 0
+) -> Callable[[], dict[str, Any]]:
+    """The merge of every group in *merge* in one job. The groups are
+    read again inside the job, so a run that waited merges what is there
+    now."""
+
+    _require_fresh('playlists')
+
+    def groups_now() -> list[PlaylistGroup]:
+        infos = {i.path: i for i in _m3u_infos(_ctx())}
+        return [_safe_group(p, infos, with_path=True) for p in merge]
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
+        groups = await asyncio.to_thread(groups_now)
         result = await asyncio.to_thread(_merge_many, job, groups)
-        result['apart'] = len(apart)
+        result['apart'] = apart
         return result
 
-    return {'job': _start('playlists', work), 'apart': len(apart)}
+    return lambda: _start('playlists', work)
+
+
+def _group_paths(groups: list[PlaylistGroup]) -> list[list[str]]:
+    return [[m.path for m in g.members] for g in groups]
+
+
+async def playlists_apply(payload: PlaylistDecisions) -> dict[str, Any]:
+    """The decisions, merged at once (the Doctor's AI helper, which waits
+    for the Doctor itself)."""
+
+    groups, apart, kept = await _decide_playlists(payload)
+    if not groups:
+        return {'job': None, 'apart': apart, 'pairs': kept}
+    start = _playlists_start(_group_paths(groups), apart)
+    return {'job': start(), 'apart': apart}
+
+
+@router.post('/playlists/apply')
+async def playlists_apply_route(payload: PlaylistDecisions) -> Any:
+    """Keep the *apart* groups apart (they stop being listed), and merge
+    every *merge* group in one job: each is merged as by
+    ``/playlists/merge``, then Navidrome is tidied and rescanned once
+    for all of them, not once per playlist. The merge takes its turn
+    with the other library jobs: ``job`` is then null and the answer a
+    202 with ``waiting``."""
+
+    groups, apart, kept = await _decide_playlists(payload)
+    if not groups:
+        return {'job': None, 'apart': apart, 'pairs': kept}
+    out = await _heavy(
+        'doctor_playlists', {'merge': _group_paths(groups), 'apart': apart}
+    )
+    if _waiting(out):
+        body = json.loads(out.body)
+        return JSONResponse(
+            status_code=202, content={**body, 'job': None, 'apart': apart}
+        )
+    return {'job': out, 'apart': apart}
 
 
 @router.post('/playlists/apart/reset')
@@ -1203,10 +1300,10 @@ class NavidromeRepair(BaseModel):
     full_scan: bool = False
 
 
-@router.post('/navidrome/repair')
-async def navidrome_repair(payload: NavidromeRepair) -> dict[str, Any]:
-    """Delete playlists the last health check flagged (duplicates and
-    orphans only), optionally switch on M3U import, rescan, re-check."""
+def _navidrome_start(
+    payload: NavidromeRepair,
+) -> Callable[[], dict[str, Any]]:
+    """The repair, after checking it acts on the last health check."""
 
     _require_fresh('navidrome')
     flagged = _state.get('flagged') or set()
@@ -1219,7 +1316,22 @@ async def navidrome_repair(payload: NavidromeRepair) -> dict[str, Any]:
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await asyncio.to_thread(_navidrome_repair, job, payload)
 
-    return _start('navidrome', work)
+    return lambda: _start('navidrome', work)
+
+
+async def navidrome_repair(payload: NavidromeRepair) -> dict[str, Any]:
+    """The repair, started at once (the Doctor's AI helper)."""
+
+    return _navidrome_start(payload)()
+
+
+@router.post('/navidrome/repair')
+async def navidrome_repair_route(payload: NavidromeRepair) -> Any:
+    """Delete playlists the last health check flagged (duplicates and
+    orphans only), optionally switch on M3U import, rescan, re-check."""
+
+    _navidrome_start(payload)  # refuses now, as it always did
+    return await _heavy('doctor_navidrome', payload.model_dump())
 
 
 def _navidrome_repair(job: dict[str, Any], payload: NavidromeRepair) -> dict:
@@ -1361,19 +1473,47 @@ async def duplicates_keep_reset() -> dict[str, Any]:
 
 
 @router.post('/duplicates/merge')
-async def duplicates_merge(
-    payload: DuplicateMerge, request: Request
-) -> dict[str, Any]:
+async def duplicates_merge(payload: DuplicateMerge, request: Request) -> Any:
     """Keep *keep*, move every reference to the copies in *remove* onto
     it, then remove them - to the music trash when it is on."""
 
-    return start_dedupe(payload, admin_user(request))
+    user_id = admin_user(request)
+    _dedupe_start([payload], user_id, many=False)  # refuses now
+    return await _heavy(
+        'doctor_dedupe',
+        {'merges': [payload.model_dump()], 'user_id': user_id, 'many': False},
+    )
+
+
+def _dedupe_start(
+    merges: list[DuplicateMerge],
+    user_id: int,
+    *,
+    many: bool,
+    grouped: bool = True,
+) -> Callable[[], dict[str, Any]]:
+    """The merge of *merges*: one group (*many* false) or several in one
+    job, after checking they act on the last health check."""
+
+    _require_fresh('duplicates')
+    if many:
+        _check_merges(merges)
+    elif grouped:
+        _same_group([merges[0].keep, *merges[0].remove])
+
+    async def work(job: dict[str, Any]) -> dict[str, Any]:
+        if many:
+            return await _merge_groups(job, merges, user_id)
+        return await _merge_duplicates(job, merges[0], user_id)
+
+    return lambda: _start('dedupe', work)
 
 
 def start_dedupe(
     payload: DuplicateMerge, user_id: int, *, grouped: bool = True
 ) -> dict[str, Any]:
-    """Start the merge of *payload* as the Doctor's job.
+    """Start the merge of *payload* as the Doctor's job, at once (the
+    Doctor's AI helper, which waits for the Doctor itself).
 
     *grouped* (the page): only copies the last health check put in one
     group. The AI helper passes ``False`` for copies it found itself (a
@@ -1381,20 +1521,13 @@ def start_dedupe(
     user approved; the merge's own checks still apply.
     """
 
-    _require_fresh('duplicates')
-    if grouped:
-        _same_group([payload.keep, *payload.remove])
-
-    async def work(job: dict[str, Any]) -> dict[str, Any]:
-        return await _merge_duplicates(job, payload, user_id)
-
-    return _start('dedupe', work)
+    return _dedupe_start([payload], user_id, many=False, grouped=grouped)()
 
 
 @router.post('/duplicates/merge-many')
 async def duplicates_merge_many(
     payload: DuplicateMerges, request: Request
-) -> dict[str, Any]:
+) -> Any:
     """Merge several groups in one Doctor job, each as
     ``/duplicates/merge`` would; the library, its playlists and the apps
     are updated once at the end. A group that can't be merged is
@@ -1403,11 +1536,14 @@ async def duplicates_merge_many(
     _require_fresh('duplicates')
     _check_merges(payload.merges)
     user_id = admin_user(request)
-
-    async def work(job: dict[str, Any]) -> dict[str, Any]:
-        return await _merge_groups(job, payload.merges, user_id)
-
-    return _start('dedupe', work)
+    return await _heavy(
+        'doctor_dedupe',
+        {
+            'merges': [m.model_dump() for m in payload.merges],
+            'user_id': user_id,
+            'many': True,
+        },
+    )
 
 
 def _check_merges(merges: list[DuplicateMerge]) -> None:
@@ -1743,8 +1879,8 @@ async def formats_scan(payload: FormatScan) -> Any:
     """List the library files in *formats* (FLAC, WAV, …) with their size
     and the size they would have as MP3s. Changes nothing."""
 
-    start, options = formats_starter(payload.formats)
-    return await _heavy('doctor_formats', start, options)
+    options = formats_starter(payload.formats)[1]
+    return await _heavy('doctor_formats', options)
 
 
 def _formats_found(job: dict[str, Any], formats: list[str]) -> dict[str, Any]:
@@ -1787,9 +1923,20 @@ async def formats_convert(payload: FormatConvert, request: Request) -> Any:
     likes and watches, and the old file goes to the music trash when it
     is on (as a duplicate merge does)."""
 
+    files = _convertible(payload.files)
+    user_id = admin_user(request)
+    return await _heavy(
+        'doctor_convert', {'files': files, 'user_id': user_id}
+    )
+
+
+def _convertible(chosen: list[str]) -> list[str]:
+    """*chosen* (deduplicated), refused unless the last format scan
+    listed them all and ffmpeg is there."""
+
     _require_fresh('formats')
     known = _state.get('formats') or set()
-    files = list(dict.fromkeys(norm(f) for f in payload.files if norm(f)))
+    files = list(dict.fromkeys(norm(f) for f in chosen if norm(f)))
     unknown = [f for f in files if f not in known]
     if unknown or not files:
         raise HTTPException(
@@ -1802,16 +1949,18 @@ async def formats_convert(payload: FormatConvert, request: Request) -> Any:
         )
     if not format_ffmpeg():
         raise HTTPException(503, detail={'code': 'convert_no_ffmpeg'})
-    user_id = admin_user(request)
+    return files
+
+
+def _convert_start(
+    chosen: list[str], user_id: int
+) -> Callable[[], dict[str, Any]]:
+    files = _convertible(chosen)
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await _convert_files(job, files, user_id)
 
-    return await _heavy(
-        'doctor_convert',
-        lambda: _start('convert', work),
-        {'files': len(files)},
-    )
+    return lambda: _start('convert', work)
 
 
 def _mp3_name(name: str) -> str:
@@ -2067,11 +2216,8 @@ async def broken_scan(payload: Optional[BrokenScan] = None) -> Any:
     stated length or with many errors are listed too. Changes nothing."""
 
     thorough = bool(payload and payload.thorough)
-    return await _heavy(
-        'doctor_broken',
-        broken_starter(thorough),
-        {'thorough': thorough},
-    )
+    broken_starter(thorough)  # refuses now (no ffmpeg), as it always did
+    return await _heavy('doctor_broken', {'thorough': thorough})
 
 
 def _broken_found(
@@ -2143,9 +2289,7 @@ def _known_only(section: str, files: list[str]) -> list[str]:
 
 
 @router.post('/broken/redownload')
-async def broken_redownload(
-    payload: BrokenFiles, request: Request
-) -> dict[str, Any]:
+async def broken_redownload(payload: BrokenFiles, request: Request) -> Any:
     """Download *files* (from the last broken-song scan) again, the way
     any song downloads (your sources, in your order). Each new file takes
     over the broken one's playlists, likes and watches, and the broken
@@ -2153,13 +2297,23 @@ async def broken_redownload(
     download keeps its file as it was."""
 
     files = _known_only('broken', payload.files)
-    root = _downloads_root()
+    _downloads_root()
     user_id = admin_user(request)
+    return await _heavy(
+        'doctor_redownload', {'files': files, 'user_id': user_id}
+    )
+
+
+def _redownload_start(
+    chosen: list[str], user_id: int
+) -> Callable[[], dict[str, Any]]:
+    files = _known_only('broken', chosen)
+    root = _downloads_root()
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await _redownload_files(job, root, files, user_id)
 
-    return _start('redownload', work)
+    return lambda: _start('redownload', work)
 
 
 async def _redownload_files(
@@ -2290,17 +2444,23 @@ async def _redownload_one(
 
 
 @router.post('/broken/leftovers/clean')
-async def broken_leftovers_clean(payload: BrokenFiles) -> dict[str, Any]:
+async def broken_leftovers_clean(payload: BrokenFiles) -> Any:
     """Remove *files* (leftovers of unfinished downloads from the last
     scan) for good: they are pieces of downloads, never a song."""
 
     files = _known_only('leftovers', payload.files)
+    _downloads_root()
+    return await _heavy('doctor_leftovers_clean', {'files': files})
+
+
+def _leftovers_start(chosen: list[str]) -> Callable[[], dict[str, Any]]:
+    files = _known_only('leftovers', chosen)
     root = _downloads_root()
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await asyncio.to_thread(_clean_leftovers, job, root, files)
 
-    return _start('leftovers_clean', work)
+    return lambda: _start('leftovers_clean', work)
 
 
 def _clean_leftovers(
@@ -2367,13 +2527,19 @@ class AlbumsIgnore(BaseModel):
 
 
 @router.post('/albums/scan', dependencies=[Depends(deps.library_only_guard)])
-async def albums_scan(payload: Optional[AlbumsScan] = None) -> dict[str, Any]:
+async def albums_scan(payload: Optional[AlbumsScan] = None) -> Any:
     """Look every library album in scope up (Deezer, else YouTube
     Music) and list those missing songs. Changes nothing."""
 
     payload = payload or AlbumsScan()
+    return await _heavy('doctor_albums', payload.model_dump())
+
+
+def _albums_start(
+    min_songs: int = 1, compilations: bool = False
+) -> Callable[[], dict[str, Any]]:
     scope = incomplete_albums.Scope(
-        min_songs=payload.min_songs, compilations=payload.compilations
+        min_songs=min_songs, compilations=compilations
     )
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
@@ -2384,7 +2550,7 @@ async def albums_scan(payload: Optional[AlbumsScan] = None) -> dict[str, Any]:
                 502, detail={'code': 'albums_unreachable'}
             ) from None
 
-    return _start('albums', work)
+    return lambda: _start('albums', work)
 
 
 def _albums_found(
@@ -2585,3 +2751,183 @@ def _album_missing(
 def _album_names(rows: list[dict[str, Any]]) -> tuple[str, str]:
     summary = album_completion.album_summary(rows)
     return summary['artist'], summary['title']
+
+
+# ---------------------------------------------------------------------------
+# The Doctor's jobs on the maintenance line
+# ---------------------------------------------------------------------------
+
+
+def _list(options: dict[str, Any], key: str) -> list[Any]:
+    """A saved list option; a run saved without it cannot be made again
+    (runs queued before the list was saved kept only its length)."""
+
+    value = options.get(key)
+    if not isinstance(value, list):
+        raise jobs.CannotRebuild(f'The saved run has no {key}')
+    return value
+
+
+def _user(options: dict[str, Any]) -> int:
+    return int(options.get('user_id') or 0)
+
+
+def _build_doctor_health(options: dict[str, Any]) -> Callable[[], Any]:
+    return health_starter()
+
+
+def _build_doctor_formats(options: dict[str, Any]) -> Callable[[], Any]:
+    return formats_starter(options.get('formats'))[0]
+
+
+def _build_doctor_convert(options: dict[str, Any]) -> Callable[[], Any]:
+    return _convert_start(_list(options, 'files'), _user(options))
+
+
+def _build_doctor_broken(options: dict[str, Any]) -> Callable[[], Any]:
+    return broken_starter(bool(options.get('thorough')))
+
+
+def _build_doctor_slskd(options: dict[str, Any]) -> Callable[[], Any]:
+    return _slskd_scan_start()
+
+
+def _build_doctor_slskd_clean(options: dict[str, Any]) -> Callable[[], Any]:
+    return _slskd_clean_start(list(options.get('files') or []))
+
+
+def _build_doctor_navidrome(options: dict[str, Any]) -> Callable[[], Any]:
+    return _navidrome_start(NavidromeRepair(**options))
+
+
+def _build_doctor_dedupe(options: dict[str, Any]) -> Callable[[], Any]:
+    merges = [DuplicateMerge(**m) for m in _list(options, 'merges')]
+    if not merges:
+        raise jobs.CannotRebuild('The saved run has no merges')
+    return _dedupe_start(
+        merges, _user(options), many=bool(options.get('many'))
+    )
+
+
+def _build_doctor_redownload(options: dict[str, Any]) -> Callable[[], Any]:
+    return _redownload_start(_list(options, 'files'), _user(options))
+
+
+def _build_doctor_leftovers_clean(
+    options: dict[str, Any],
+) -> Callable[[], Any]:
+    return _leftovers_start(_list(options, 'files'))
+
+
+def _build_doctor_albums(options: dict[str, Any]) -> Callable[[], Any]:
+    return _albums_start(
+        int(options.get('min_songs') or 1),
+        bool(options.get('compilations')),
+    )
+
+
+def _build_doctor_merge(options: dict[str, Any]) -> Callable[[], Any]:
+    return _merge_start(_list(options, 'paths'))
+
+
+def _build_doctor_playlists(options: dict[str, Any]) -> Callable[[], Any]:
+    return _playlists_start(
+        _list(options, 'merge'), int(options.get('apart') or 0)
+    )
+
+
+def _when_free(
+    build: Callable[[dict[str, Any]], Callable[[], Any]],
+) -> Callable[[dict[str, Any]], Callable[[], Any]]:
+    """*build*, whose start waits in line while the Doctor is busy (see
+    :func:`when_free`) rather than starting a second Doctor job."""
+
+    return lambda options: when_free(build(options))
+
+
+#: The Doctor's jobs that are new on the line: ``(kind, Doctor job,
+#: build, extra spec fields)``. The title is the Doctor job's title in
+#: the notifications (``DOCTOR_TITLES``), so it also finds its task. The
+#: repairs that carry the page's choices are not ``unique``: a second
+#: choice made while the first waits queues too, instead of being lost.
+_NEW_KINDS = (
+    ('doctor_slskd', 'Doctor slskd check', _build_doctor_slskd, {}),
+    (
+        'doctor_slskd_clean',
+        'Doctor slskd cleanup',
+        _build_doctor_slskd_clean,
+        {'unique': False},
+    ),
+    (
+        'doctor_navidrome',
+        'Doctor Navidrome repair',
+        _build_doctor_navidrome,
+        {'unique': False},
+    ),
+    (
+        'doctor_dedupe',
+        'Doctor Navidrome duplicates',
+        _build_doctor_dedupe,
+        {'unique': False},
+    ),
+    (
+        'doctor_redownload',
+        'Doctor: download broken songs again',
+        _build_doctor_redownload,
+        {'after': ('doctor_broken',), 'unique': False},
+    ),
+    (
+        'doctor_leftovers_clean',
+        'Doctor: remove broken-song leftovers',
+        _build_doctor_leftovers_clean,
+        {'after': ('doctor_broken',), 'unique': False},
+    ),
+    ('doctor_albums', 'Doctor album scan', _build_doctor_albums, {}),
+    (
+        'doctor_merge',
+        'Doctor duplicate merge',
+        _build_doctor_merge,
+        {'hand_fix': True, 'unique': False},
+    ),
+    (
+        'doctor_playlists',
+        'Doctor playlist repair',
+        _build_doctor_playlists,
+        {'hand_fix': True, 'unique': False},
+    ),
+)
+
+
+def _register_kinds() -> None:
+    """Every Doctor job takes its turn: the four the line knew gain their
+    build, the others are added."""
+
+    for kind, build, extra in (
+        ('doctor_health', _build_doctor_health, {}),
+        ('doctor_formats', _build_doctor_formats, {}),
+        (
+            'doctor_convert',
+            _build_doctor_convert,
+            {'after': ('doctor_formats',)},
+        ),
+        ('doctor_broken', _build_doctor_broken, {}),
+    ):
+        spec = jobs.get(kind)
+        if spec is None:  # pragma: no cover - jobs.py registers them
+            continue
+        jobs.register(replace_spec(spec, build=_when_free(build), **extra))
+    for kind, title, build, extra in _NEW_KINDS:
+        jobs.register(
+            jobs.JobSpec(
+                kind,
+                title,
+                'Settings',
+                'doctor',
+                title,
+                build=_when_free(build),
+                **extra,
+            )
+        )
+
+
+_register_kinds()

@@ -58,6 +58,7 @@ DOCTOR_TITLES = {
     'broken': 'Doctor: find broken songs',
     'redownload': 'Doctor: download broken songs again',
     'leftovers_clean': 'Doctor: remove broken-song leftovers',
+    'albums': 'Doctor album scan',
 }
 
 #: The Doctor's progress steps (``doctor_routes._step``) in words, as
