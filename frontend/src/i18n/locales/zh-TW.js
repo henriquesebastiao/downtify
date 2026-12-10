@@ -3016,6 +3016,9 @@ export default {
     task_ratings: '星級評分',
     task_wanted: '補齊缺少',
     task_backup: '備份',
+    task_loudness: '響度測量',
+    task_low_bitrate: '低位元率報告：尋找更好的版本',
+    task_youtube_upgrade: '升級 YouTube 下載',
     phase_start: '已開始',
     phase_progress: '進度',
     phase_finish: '已完成',
@@ -3044,6 +3047,7 @@ export default {
     event_watch_failing: '追蹤項目無法讀取，或已恢復',
     event_disk_space: '磁碟快滿了：下載已暫停或已恢復',
     event_memory: '記憶體偏高：大型工作先等待',
+    event_maintenance: '維護：工作在排隊、無法啟動，或因重新啟動而停止',
     event_spotify: 'Spotify 變更了播放器：已自動修復，或已失效',
   },
   port: {

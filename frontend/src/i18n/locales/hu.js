@@ -3196,6 +3196,9 @@ export default {
     task_ratings: 'Csillagos értékelések',
     task_wanted: 'Hiányzók pótlása',
     task_backup: 'Biztonsági mentések',
+    task_loudness: 'Hangosság mérése',
+    task_low_bitrate: 'Alacsony bitráta jelentés: jobb példányok keresése',
+    task_youtube_upgrade: 'YouTube-letöltések feljavítása',
     phase_start: 'Elindult',
     phase_progress: 'Haladás',
     phase_finish: 'Kész',
@@ -3230,6 +3233,8 @@ export default {
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_memory: 'Tele a memória: a nehéz feladatok várnak',
+    event_maintenance:
+      'Karbantartás: egy feladat a sorára vár, nem tud elindulni, vagy egy újraindítás leállította',
     event_spotify:
       'A Spotify megváltoztatta a lejátszóját: magától javítva, vagy elromlott',
   },

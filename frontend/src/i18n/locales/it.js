@@ -3216,6 +3216,9 @@ export default {
     task_ratings: 'Valutazioni a stelle',
     task_wanted: 'Recupero dei mancanti',
     task_backup: 'Backup',
+    task_loudness: 'Misura del volume',
+    task_low_bitrate: 'Rapporto sui bitrate bassi: ricerca di copie migliori',
+    task_youtube_upgrade: 'Migliora i download da YouTube',
     phase_start: 'Avvio',
     phase_progress: 'Avanzamento',
     phase_finish: 'Completamento',
@@ -3233,6 +3236,8 @@ export default {
     event_watch_failing: 'Un monitoraggio non è leggibile o torna a funzionare',
     event_disk_space: 'Disco quasi pieno: download sospesi o ripresi',
     event_memory: 'Memoria alta: i lavori pesanti aspettano',
+    event_maintenance:
+      'Manutenzione: un lavoro aspetta il suo turno, non riesce a partire o è stato fermato da un riavvio',
     event_spotify:
       'Spotify ha cambiato il suo lettore: sistemato da solo o non funzionante',
     test: 'Prova',

@@ -59,6 +59,8 @@ Seviyeler arasında bir aralık vardır; böylece işler bir sınırın yakını
 
 İşler beklerken bir tutma ilk kez başladığında [bildirim](notifications.md) kanallarına bir **Bellek** mesajı gider. Tutma sürdükçe tekrarlanmaz.
 
+Bu sayfadaki her iş, ne zaman başladığını, ne kadar ilerlediğini ve ne zaman bittiğini ya da başarısız olduğunu da bu kanallara bildirir: Doctor işleri, kütüphane iyileştirme, ses yüksekliği ölçümü, düşük bit hızı araması ve yıldız puanları (anları her görev için sen seçersin). İş sırasının kendine ait bir **Bakım** mesajı vardır: bir iş sırasını bekliyor, bekleyen bir iş başlayamadı ya da bir yeniden başlatma işleri durdurdu (açılıştan bir dakika sonra gönderilir, kendiliğinden devam edenler hariç).
+
 ::: info Henüz bir işin ortasında değil
 Şimdilik bütçe, işlerin ne zaman **başlayacağına** karar verir. Zaten çalışan bir iş yarıda duraklatılmaz; her iş, küçük gruplar halinde çalışacak şekilde değiştirildiğinde bunu öğrenecek. O zamana kadar kapsayıcı sınırını biraz payla belirle (aşağıya bak).
 :::

@@ -3127,6 +3127,9 @@ export default {
     task_ratings: 'Star ratings',
     task_wanted: 'Wanted catch-up',
     task_backup: 'Backups',
+    task_loudness: 'Loudness scan',
+    task_low_bitrate: 'Low-bitrate report: searching for better copies',
+    task_youtube_upgrade: 'Upgrade YouTube downloads',
     phase_start: 'Started',
     phase_progress: 'Progress',
     phase_finish: 'Finished',
@@ -3145,6 +3148,8 @@ export default {
     event_disk_space: 'Disk almost full: downloads paused or resumed',
     event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     event_memory: 'Memory is high: heavy jobs wait',
+    event_maintenance:
+      'Maintenance: a job waits its turn, can’t start, or was stopped by a restart',
     test: 'Test',
     testHint:
       'Sends one message now with what is filled in above, saved or not.',

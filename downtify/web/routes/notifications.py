@@ -34,6 +34,7 @@ from downtify.integrations.notifications import (
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import state as app_state
+from downtify.upgrade import youtube_upgrade as yu
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import low_bitrate as low_bitrate_routes
@@ -352,14 +353,18 @@ def upgrade_tasks() -> list[Task]:
             )
         ]
     counts = status.get('counts') or {}
+    scan_error = str(status.get('scan_error') or '')
     scan_task = Task(
         key=f'upgrade:{run["id"]}:scan',
         kind='upgrade',
         title=f'{title} scan',
-        state='stopped' if run_state == 'cancelled' else 'done',
+        state='failed'
+        if scan_error
+        else ('stopped' if run_state == 'cancelled' else 'done'),
         summary=[('To fix', f'{int(counts.get("total") or 0):,}')],
+        error=scan_error,
     )
-    if run_state == 'ready':
+    if run_state == 'ready' or scan_error:
         return [scan_task]
     state = {
         'running': 'running',
@@ -367,6 +372,11 @@ def upgrade_tasks() -> list[Task]:
         'done': 'done',
         'cancelled': 'stopped',
     }.get(run_state, 'done')
+    # The last step (Deemix imports) failed: the run is paused, waiting
+    # for the admin, so it is reported as failed rather than running.
+    finalization_error = str(status.get('finalization_error') or '')
+    if finalization_error and run_state in {'paused', 'cancelled'}:
+        state = 'failed'
     summary = [
         ('Updated', f'{int(counts.get("completed") or 0):,}'),
         ('Skipped', f'{int(counts.get("skipped") or 0):,}'),
@@ -386,7 +396,150 @@ def upgrade_tasks() -> list[Task]:
             total=int(counts.get('total') or 0),
             step='Paused' if run_state == 'paused' else '',
             summary=summary,
+            error=finalization_error if state == 'failed' else '',
         ),
+    ]
+
+
+def loudness_tasks() -> list[Task]:
+    """The loudness scan's latest run (Settings > Library or Maintenance):
+    running, then finished or stopped (paused) with what it measured."""
+
+    runner = app_state.state.loudness_analyzer
+    if runner is None:
+        return []
+    run = runner.run_report()
+    if not run:
+        return []
+    done = int(run.get('done') or 0)
+    failed = int(run.get('failed') or 0)
+    pending = int(run.get('pending') or 0)
+    if run.get('active'):
+        state = 'running'
+    elif pending and run.get('stop_asked'):
+        state = 'stopped'
+    else:
+        state = 'done'
+    summary = [('Measured', f'{done:,}'), ('Failed', f'{failed:,}')]
+    if pending:
+        summary.append(('Left', f'{pending:,}'))
+    return [
+        Task(
+            key=f'loudness:{run["id"]}',
+            kind='loudness',
+            title='Loudness scan',
+            state=state,
+            done=done + failed,
+            total=int(run.get('total') or 0),
+            step='Measuring loudness' if state == 'running' else '',
+            summary=summary,
+        )
+    ]
+
+
+def low_bitrate_tasks() -> list[Task]:
+    """The Low bitrate page's latest search for better copies: running
+    while files are searched, then what was found."""
+
+    run = low_bitrate_routes.search_report()
+    if not run:
+        return []
+    total = int(run['total'])
+    finished = int(run['found']) + int(run['nothing']) + int(run['failed'])
+    if run['active']:
+        state = 'running'
+    elif total and int(run['failed']) == total:
+        state = 'failed'
+    else:
+        state = 'done'
+    return [
+        Task(
+            key=f'low_bitrate:{run["id"]}',
+            kind='low_bitrate',
+            title='Low bitrate: searching for better copies',
+            state=state,
+            done=finished,
+            total=total,
+            step=f'Searching Soulseek for {int(run["searching"]):,} files'
+            if state == 'running'
+            else '',
+            summary=[
+                ('Better copies found', f'{int(run["found"]):,}'),
+                ('Nothing better', f'{int(run["nothing"]):,}'),
+                ('Search failed', f'{int(run["failed"]):,}'),
+            ],
+            error=(str(run.get('error') or '') or 'Every search failed')
+            if state == 'failed'
+            else '',
+        )
+    ]
+
+
+#: Why a YouTube downloads upgrade stopped by itself (``last_stop``).
+YOUTUBE_STOPS = {
+    'offline': 'slskd is not connected to Soulseek',
+    'unreachable': 'slskd can’t be reached',
+    'not_configured': 'slskd is not set up',
+}
+
+
+def youtube_upgrade_tasks() -> list[Task]:
+    """Upgrade YouTube downloads: the latest run (by hand or nightly)."""
+
+    runner = yu.runner()
+    run = runner.run_report()
+    if not run:
+        return []
+    upgraded = int(run.get('upgraded') or 0)
+    failed = int(run.get('failed') or 0)
+    missing = int(run.get('missing') or 0)
+    tried = upgraded + failed + missing
+    state = str(run.get('state') or 'running')
+    step = ''
+    total = 0
+    if state == 'running':
+        status = runner.status()
+        if status.get('downloads_paused'):
+            step = 'Waiting: the download queue is paused'
+        elif status.get('waiting_for_downloads'):
+            step = 'Waiting for downloads to finish'
+        else:
+            analysing = status.get('analysing') or {}
+            if int(analysing.get('done') or 0) < int(
+                analysing.get('total') or 0
+            ):
+                step = (
+                    f'Checking files of unknown source '
+                    f'({int(analysing["done"]):,}/{int(analysing["total"]):,})'
+                )
+        total = tried + int(run.get('waiting') or 0)
+        if run.get('limit'):
+            total = min(total, int(run['limit']))
+    error = ''
+    if state == 'failed':
+        stop = run.get('stop') or {}
+        error = YOUTUBE_STOPS.get(
+            str(stop.get('reason') or ''), str(stop.get('reason') or '')
+        ) or str(run.get('error') or 'The run failed')
+    title = 'Upgrade YouTube downloads' + (
+        ' (nightly)' if run.get('nightly') else ''
+    )
+    return [
+        Task(
+            key=f'youtube_upgrade:{run["id"]}',
+            kind='youtube_upgrade',
+            title=title,
+            state=state,
+            done=tried,
+            total=total,
+            step=step,
+            summary=[
+                ('Upgraded', f'{upgraded:,}'),
+                ('Nothing better', f'{failed:,}'),
+                ('Gone from the library', f'{missing:,}'),
+            ],
+            error=error,
+        )
     ]
 
 
@@ -395,58 +548,15 @@ SOURCES = {
     'ratings': ratings_tasks,
     'wanted': wanted_tasks,
     'upgrade': upgrade_tasks,
-}
-
-
-def loudness_tasks() -> list[Task]:
-    """The loudness scan while it runs. For the Maintenance page and its
-    coordinator only: not registered in ``SOURCES``, so it sends nothing."""
-
-    runner = app_state.state.loudness_analyzer
-    if runner is None:
-        return []
-    status = runner.status()
-    if not status.get('active'):
-        return []
-    return [
-        Task(
-            key='loudness:scan',
-            kind='loudness',
-            title='Loudness scan',
-            state='running',
-            done=int(status.get('done') or 0) + int(status.get('failed') or 0),
-            total=int(status.get('total') or 0),
-            step='Measuring loudness',
-        )
-    ]
-
-
-def low_bitrate_tasks() -> list[Task]:
-    """The Low bitrate search while files are searched; same use as
-    :func:`loudness_tasks`."""
-
-    searches = list(low_bitrate_routes._searches.values())
-    active = [s for s in searches if s.get('state') in {'queued', 'searching'}]
-    if not active:
-        return []
-    return [
-        Task(
-            key='low_bitrate:search',
-            kind='low_bitrate',
-            title='Low bitrate: searching for better copies',
-            state='running',
-            step=f'Searching Soulseek for {len(active):,} files',
-        )
-    ]
-
-
-#: What the Maintenance page and the coordinator see: every source the
-#: notifications have, and the two that only they read.
-MAINTENANCE_SOURCES = {
-    **SOURCES,
     'loudness': loudness_tasks,
     'low_bitrate': low_bitrate_tasks,
+    'youtube_upgrade': youtube_upgrade_tasks,
 }
+
+
+#: What the Maintenance page and the coordinator see: the same sources
+#: the notifications read.
+MAINTENANCE_SOURCES = dict(SOURCES)
 
 
 def maintenance_tasks() -> list[Task]:
@@ -467,7 +577,7 @@ def maintenance_tasks() -> list[Task]:
 
 HELP_LINES = [
     ('/status', 'everything Downtify is doing now'),
-    ('/progress task', 'one task: Doctor, Library upgrade, ratings…'),
+    ('/progress task', 'one task: Doctor, Library upgrade, loudness…'),
     ('/queue', 'the download queue'),
     ('/doctor', 'the Doctor’s running or last job'),
     ('/upgrade', 'the Library upgrade (cover art, lyrics, tags)'),
@@ -579,7 +689,16 @@ def answer(name: str, options: dict[str, Any]) -> Message:
 
     if name == 'progress':
         name = str(options.get('task') or '')
-        if name not in {'doctor', 'upgrade', 'ratings', 'wanted', 'queue'}:
+        if name not in {
+            'doctor',
+            'upgrade',
+            'ratings',
+            'wanted',
+            'loudness',
+            'low_bitrate',
+            'youtube_upgrade',
+            'queue',
+        }:
             return Message(title='Pick a task: doctor, upgrade, ratings…')
     if name == 'status':
         return status_answer()
@@ -595,6 +714,14 @@ def answer(name: str, options: dict[str, Any]) -> Message:
         return ratings_answer()
     if name == 'wanted':
         return _task_answer(wanted_tasks(), 'No Wanted job yet.')
+    if name == 'loudness':
+        return _task_answer(loudness_tasks(), 'No loudness scan yet.')
+    if name == 'low_bitrate':
+        return _task_answer(low_bitrate_tasks(), 'No low-bitrate search yet.')
+    if name == 'youtube_upgrade':
+        return _task_answer(
+            youtube_upgrade_tasks(), 'No YouTube downloads upgrade yet.'
+        )
     return Message(
         title='Downtify commands',
         text='\n'.join(f'`{cmd}` {what}' for cmd, what in HELP_LINES),

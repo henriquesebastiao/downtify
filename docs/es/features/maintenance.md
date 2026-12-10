@@ -59,6 +59,8 @@ Los niveles tienen un margen, para que los trabajos no empiecen y se detengan ca
 
 La primera vez que empieza una retención con trabajos en espera, se envía un aviso de **Memoria** a tus canales de [notificaciones](notifications.md). No se repite mientras dure la retención.
 
+Cada trabajo de esta página también avisa a esos canales cuando empieza, cuánto lleva y cuando termina o falla: los trabajos del Doctor, la mejora de la biblioteca, la medición de sonoridad, la búsqueda de bitrate bajo y las valoraciones con estrellas (eliges los momentos para cada tarea). La fila de trabajos tiene su propio aviso de **Mantenimiento**: un trabajo espera su turno, un trabajo en espera no pudo empezar o un reinicio detuvo trabajos (se envía un minuto después de arrancar, sin los que siguieron solos).
+
 ::: info Todavía no a mitad de un trabajo
 Por ahora el presupuesto decide cuándo **empiezan** los trabajos. Un trabajo que ya está en marcha no se pausa a medias; cada trabajo aprenderá a hacerlo cuando se cambie para trabajar en lotes pequeños. Hasta entonces, deja margen al fijar el límite del contenedor (ver más abajo).
 :::

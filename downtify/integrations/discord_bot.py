@@ -62,6 +62,9 @@ TASK_CHOICES = (
     ('Library upgrade', 'upgrade'),
     ('Star ratings', 'ratings'),
     ('Wanted catch-up', 'wanted'),
+    ('Loudness scan', 'loudness'),
+    ('Low bitrate search', 'low_bitrate'),
+    ('Upgrade YouTube downloads', 'youtube_upgrade'),
     ('Download queue', 'queue'),
 )
 

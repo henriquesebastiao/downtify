@@ -3240,6 +3240,10 @@ export default {
     task_ratings: 'Notes en étoiles',
     task_wanted: 'Rattrapage des manquants',
     task_backup: 'Sauvegardes',
+    task_loudness: 'Mesure du volume sonore',
+    task_low_bitrate:
+      'Rapport de faible débit : recherche de meilleures copies',
+    task_youtube_upgrade: 'Améliorer les téléchargements YouTube',
     phase_start: 'Démarrée',
     phase_progress: 'Progression',
     phase_finish: 'Terminée',
@@ -3272,6 +3276,8 @@ export default {
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_memory: 'Mémoire presque pleine : les gros travaux attendent',
+    event_maintenance:
+      'Maintenance : un travail attend son tour, ne peut pas démarrer ou a été arrêté par un redémarrage',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
   },
   port: {

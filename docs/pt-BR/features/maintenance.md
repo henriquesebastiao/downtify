@@ -59,6 +59,8 @@ Os níveis têm uma folga, para que os trabalhos não comecem e parem a cada pou
 
 Na primeira vez que uma retenção começa com trabalhos esperando, uma mensagem de **Memória** vai para os seus canais de [notificações](notifications.md). Ela não se repete enquanto a retenção durar.
 
+Cada trabalho desta página também avisa esses canais quando começa, quanto já andou e quando termina ou falha: os trabalhos do Doctor, a melhoria da biblioteca, a medição de volume, a busca de bitrate baixo e as notas em estrelas (você escolhe os momentos de cada tarefa). A fila de trabalhos tem sua própria mensagem de **Manutenção**: um trabalho espera a vez, um trabalho na fila não conseguiu começar ou um reinício parou trabalhos (enviada um minuto depois de iniciar, sem os que voltaram sozinhos).
+
 ::: info Ainda não no meio de um trabalho
 Por enquanto o orçamento decide quando os trabalhos **começam**. Um trabalho que já está rodando não é pausado no meio; cada trabalho aprenderá a fazer isso quando for mudado para trabalhar em lotes pequenos. Até lá, deixe folga ao definir o limite do contêiner (veja abaixo).
 :::

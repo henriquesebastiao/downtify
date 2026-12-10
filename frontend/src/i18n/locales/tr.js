@@ -3166,6 +3166,9 @@ export default {
     task_ratings: 'Yıldız puanları',
     task_wanted: 'Eksikleri tamamlama',
     task_backup: 'Yedekler',
+    task_loudness: 'Ses yüksekliği ölçümü',
+    task_low_bitrate: 'Düşük bit hızı raporu: daha iyi kopyaları arama',
+    task_youtube_upgrade: 'YouTube indirmelerini iyileştir',
     phase_start: 'Başladı',
     phase_progress: 'İlerleme',
     phase_finish: 'Bitti',
@@ -3200,6 +3203,8 @@ export default {
     event_disk_space:
       'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
     event_memory: 'Bellek dolu: ağır işler bekliyor',
+    event_maintenance:
+      'Bakım: bir iş sırasını bekliyor, başlayamıyor ya da yeniden başlatma onu durdurdu',
     event_spotify:
       'Spotify oynatıcısını değiştirdi: kendiliğinden düzeltildi ya da bozuldu',
   },

@@ -59,6 +59,8 @@ A szintek között van hézag, hogy a feladatok ne induljanak és álljanak le n
 
 Amikor egy visszatartás először indul várakozó feladatokkal, egy **Memória** üzenet megy az [értesítési](notifications.md) csatornáidra. Nem ismétlődik, amíg a visszatartás tart.
 
+Az oldal minden feladata ezekre a csatornákra is jelzi, mikor indul, hol tart, és mikor ér véget vagy hiúsul meg: a Doktor feladatai, a könyvtár feljavítása, a hangosság mérése, az alacsony bitráta keresése és a csillagos értékelések (az időpontokat feladatonként választod). A feladatsornak saját **Karbantartás** üzenete van: egy feladat a sorára vár, egy várakozó feladat nem tudott elindulni, vagy egy újraindítás leállított feladatokat (egy perccel az indulás után megy ki, a maguktól folytatódók nélkül).
+
 ::: info Még nem egy feladat közepén
 Egyelőre a keret azt dönti el, mikor **indulnak** a feladatok. Egy már futó feladat nem szünetel menet közben; minden feladat akkor tanulja meg, amikor kis kötegekben dolgozóra alakítják. Addig hagyj mozgásteret a konténerkorlát megadásakor (lásd lent).
 :::

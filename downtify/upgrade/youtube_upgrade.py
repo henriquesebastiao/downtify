@@ -42,6 +42,7 @@ import asyncio
 import contextlib
 import re
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, NamedTuple, Optional
@@ -675,6 +676,9 @@ ANALYSE_BATCH = 20
 NIGHTLY_HOUR = 3
 #: ...and upgrades at most this many files.
 NIGHTLY_BATCH = 200
+#: While a run goes, the files left are counted at most this often (for
+#: the notifications' progress).
+WAITING_READ_SECONDS = 30.0
 
 
 def _default_store() -> Optional[YoutubeUpgradeStore]:
@@ -853,12 +857,23 @@ class Runner:
         self.downloads_paused = False
         self._stopping = False
         self._wake: Optional[asyncio.Event] = None
+        #: The latest run since the app started, for the notifications
+        #: (:meth:`run_report`).
+        self._run_info: Optional[dict[str, Any]] = None
+        #: ``(monotonic, count)``: the files waiting, read now and then.
+        self._waiting_count: Optional[tuple[float, int]] = None
 
     @property
     def running(self) -> bool:
         return self.task is not None and not self.task.done()
 
-    def start(self, user_id: int, *, limit: Optional[int] = None) -> bool:
+    def start(
+        self,
+        user_id: int,
+        *,
+        limit: Optional[int] = None,
+        nightly: bool = False,
+    ) -> bool:
         """Start a run for *user_id* (whose music trash takes the old
         files); ``False`` when one is already going. Needs the event
         loop."""
@@ -869,6 +884,18 @@ class Runner:
         store.set_state(running=1, user_id=user_id, started_at=_now_iso())
         self._stopping = False
         self.last_stop = None
+        self._run_info = {
+            'id': uuid.uuid4().hex[:12],
+            'nightly': nightly,
+            'limit': limit,
+            'state': 'running',
+            'upgraded': 0,
+            'failed': 0,
+            'missing': 0,
+            'stop': None,
+            'error': '',
+        }
+        self._waiting_count = None
         self.task = self._spawn(
             self._run(store, user_id, limit), 'youtube-upgrade'
         )
@@ -889,18 +916,66 @@ class Runner:
         self, store: YoutubeUpgradeStore, user_id: int, limit: Optional[int]
     ) -> None:
         self._wake = asyncio.Event()
+        error = ''
         try:
             await self._run_files(store, user_id, limit)
         except asyncio.CancelledError:
             # Shut down: ``running`` stays set, so a restart resumes.
             raise
-        except Exception:
+        except Exception as exc:
             logger.exception('YouTube upgrade: the run failed')
+            error = str(exc)[:200] or type(exc).__name__
+        self._end_run(error)
         store.set_state(running=0)
         self.current = None
         self.working = []
         self.waiting_for_downloads = False
         self.downloads_paused = False
+
+    def _end_run(self, error: str) -> None:
+        info = self._run_info
+        if info is None:
+            return
+        if error:
+            info.update(state='failed', error=error)
+        elif self.last_stop is not None:
+            # slskd went away: the files left wait for the next run.
+            info.update(state='failed', stop=dict(self.last_stop))
+        elif self._stopping:
+            info['state'] = 'stopped'
+        else:
+            info['state'] = 'done'
+
+    def run_report(self) -> Optional[dict[str, Any]]:
+        """The latest run: ``None`` before the first, else its counts and
+        ``state`` (``running``, ``done``, ``stopped`` or ``failed``); while
+        it runs, ``waiting`` is how many files are left to try (read at
+        most every :data:`WAITING_READ_SECONDS`)."""
+
+        info = self._run_info
+        if info is None:
+            return None
+        report = dict(info)
+        if report['state'] == 'running':
+            report['waiting'] = self._waiting_now()
+        return report
+
+    def _waiting_now(self) -> int:
+        now = time.monotonic()
+        cached = self._waiting_count
+        if cached is not None and now - cached[0] < WAITING_READ_SECONDS:
+            return cached[1]
+        count = cached[1] if cached else 0
+        try:
+            store = self._store()
+            if store is not None:
+                count = int(store.counts().get('waiting') or 0)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'YouTube upgrade: waiting files not counted'
+            )
+        self._waiting_count = (now, count)
+        return count
 
     async def _rest(self, seconds: float) -> None:
         """Sleep *seconds*, or less when :meth:`stop` is called."""
@@ -1164,6 +1239,13 @@ class Runner:
                 self.current = self.working[-1] if self.working else None
         if outcome.status != 'stopped':
             _record(store, file, outcome)
+            info = self._run_info
+            if info is not None and outcome.status in {
+                'upgraded',
+                'failed',
+                'missing',
+            }:
+                info[outcome.status] += 1
         if outcome.status == 'upgraded':
             logger.info('YouTube upgrade: {} upgraded', file)
             try:
@@ -1250,7 +1332,7 @@ def start_nightly() -> bool:
     if not routes._slskd_ready() or app_state.state.library_trash is None:
         logger.info('YouTube upgrade: nightly run skipped, slskd or trash off')
         return False
-    return run.start(int(state['user_id']), limit=NIGHTLY_BATCH)
+    return run.start(int(state['user_id']), limit=NIGHTLY_BATCH, nightly=True)
 
 
 async def youtube_upgrade_nightly_loop(

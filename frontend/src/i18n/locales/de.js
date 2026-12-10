@@ -3256,6 +3256,10 @@ export default {
     task_ratings: 'Sternebewertungen',
     task_wanted: 'Gesucht-Abgleich',
     task_backup: 'Sicherungen',
+    task_loudness: 'Lautheitsmessung',
+    task_low_bitrate:
+      'Bericht zu niedriger Bitrate: Suche nach besseren Kopien',
+    task_youtube_upgrade: 'YouTube-Downloads verbessern',
     phase_start: 'Gestartet',
     phase_progress: 'Fortschritt',
     phase_finish: 'Fertig',
@@ -3288,6 +3292,8 @@ export default {
     event_disk_space:
       'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
     event_memory: 'Speicher ist knapp: große Aufgaben warten',
+    event_maintenance:
+      'Wartung: eine Aufgabe wartet, kann nicht starten oder wurde durch einen Neustart beendet',
     event_spotify:
       'Spotify hat seinen Player geändert: selbst repariert oder kaputt',
   },

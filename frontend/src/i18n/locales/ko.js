@@ -3152,6 +3152,9 @@ export default {
     task_ratings: '별점',
     task_wanted: '원하는 항목 따라잡기',
     task_backup: '백업',
+    task_loudness: '라우드니스 측정',
+    task_low_bitrate: '낮은 비트레이트 보고서: 더 좋은 사본 찾기',
+    task_youtube_upgrade: 'YouTube 다운로드 업그레이드',
     phase_start: '시작됨',
     phase_progress: '진행 상황',
     phase_finish: '완료됨',
@@ -3183,6 +3186,8 @@ export default {
     event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_memory: '메모리가 부족해요: 무거운 작업은 대기해요',
+    event_maintenance:
+      '유지 관리: 작업이 차례를 기다리거나, 시작하지 못하거나, 재시작으로 멈췄어요',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },
   port: {

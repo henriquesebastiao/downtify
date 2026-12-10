@@ -59,6 +59,8 @@ Die Stufen haben einen Abstand, damit Aufgaben nahe einer Grenze nicht alle paar
 
 Beginnt ein Halten zum ersten Mal, während Aufgaben warten, geht eine **Speicher**-Nachricht an deine [Benachrichtigungs](notifications.md)-Kanäle. Sie wiederholt sich nicht, solange das Halten dauert.
 
+Jede Aufgabe auf dieser Seite meldet diesen Kanälen außerdem, wann sie startet, wie weit sie ist und wann sie fertig ist oder fehlschlägt: die Doctor-Aufgaben, das Bibliotheks-Upgrade, die Lautheitsmessung, die Suche bei niedriger Bitrate und die Sternebewertungen (die Zeitpunkte wählst du je Aufgabe). Die Warteschlange hat eine eigene **Wartung**-Nachricht: eine Aufgabe wartet, bis sie dran ist, eine wartende Aufgabe konnte nicht starten, oder ein Neustart hat Aufgaben beendet (eine Minute nach dem Start gesendet, ohne die, die von selbst weiterlaufen).
+
 ::: info Noch nicht mitten in einer Aufgabe
 Vorerst entscheidet das Budget, wann Aufgaben **starten**. Eine Aufgabe, die schon läuft, wird nicht mittendrin pausiert; jede Aufgabe lernt das, wenn sie auf kleine Häppchen umgestellt wird. Gib dem Container bis dahin etwas Luft (siehe unten).
 :::

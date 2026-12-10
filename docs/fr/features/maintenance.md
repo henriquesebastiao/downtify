@@ -59,6 +59,8 @@ Les niveaux ont un écart, pour que les travaux ne démarrent pas et ne s'arrêt
 
 La première fois qu'une retenue commence avec des travaux en attente, un message **Mémoire** est envoyé à vos canaux de [notifications](notifications.md). Il ne se répète pas tant que la retenue dure.
 
+Chaque travail de cette page indique aussi à ces canaux quand il démarre, où il en est et quand il se termine ou échoue : les travaux du Doctor, la mise à niveau de la bibliothèque, la mesure du volume sonore, la recherche de faible débit et les notes en étoiles (vous choisissez les moments pour chaque tâche). La file des travaux a son propre message **Maintenance** : un travail attend son tour, un travail en attente n'a pas pu démarrer, ou un redémarrage a arrêté des travaux (envoyé une minute après le démarrage, sans ceux qui ont repris d'eux-mêmes).
+
 ::: info Pas encore au milieu d'un travail
 Pour l'instant, le budget décide du moment où les travaux **démarrent**. Un travail déjà en cours n'est pas mis en pause en route ; chaque travail apprendra à le faire quand il sera adapté pour travailler par petits lots. D'ici là, laissez de la marge pour la limite du conteneur (voir plus bas).
 :::

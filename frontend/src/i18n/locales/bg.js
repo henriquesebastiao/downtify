@@ -3167,6 +3167,9 @@ export default {
     task_ratings: 'Звездни оценки',
     task_wanted: 'Наваксване на търсените',
     task_backup: 'Резервни копия',
+    task_loudness: 'Измерване на силата на звука',
+    task_low_bitrate: 'Отчет за нисък битрейт: търсене на по-добри копия',
+    task_youtube_upgrade: 'Подобри изтеглянията от YouTube',
     phase_start: 'Започната',
     phase_progress: 'Напредък',
     phase_finish: 'Завършена',
@@ -3200,6 +3203,8 @@ export default {
     event_disk_space:
       'Дискът е почти пълен: изтеглянията на пауза или продължени',
     event_memory: 'Паметта е почти пълна: тежките задачи чакат',
+    event_maintenance:
+      'Поддръжка: задача чака реда си, не може да започне или е спряна от рестарт',
     event_spotify: 'Spotify промени плейъра си: поправено само или счупено',
   },
   port: {

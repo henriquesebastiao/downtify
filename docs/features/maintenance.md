@@ -59,6 +59,8 @@ The levels have a gap, so jobs do not start and stop every few seconds near a li
 
 The first time a hold starts with jobs waiting, one **Memory** message goes to your [notification](notifications.md) channels. It does not repeat while the hold lasts.
 
+Every job on this page also tells those channels when it starts, how far it got, and when it finishes or fails: the Doctor jobs, the Library upgrade, the loudness scan, the low-bitrate search and star ratings (you pick the moments for each task). The line of jobs has a **Maintenance** message of its own: a job waits its turn, a waiting job could not start, or a restart stopped jobs (sent a minute after startup, leaving out any that came back by themselves).
+
 ::: info Not yet in the middle of a job
 For now the budget decides when jobs **start**. A job that is already running is not paused part-way; each job learns to do that when it is changed to work in small batches. Until then, set the container limit with some room (see below).
 :::
