@@ -3862,7 +3862,7 @@ export default {
     keeps: 'Megmarad',
     ai: {
       title: 'MI-segéd',
-      hint: 'Egy MI-asszisztens, például Claude, átnézheti veled, amit a Doctor talált. Mondd el egyszerűen, mit szeretnél: elmagyarázza az egyes csoportokat és javasol, a döntés a tiéd.',
+      hint: 'Engedd, hogy egy MI-asszisztens, például Claude vagy ChatGPT veled együtt gondozza a könyvtáradat: a Doctor találatait, a letöltéseket, a figyeléseket, az átalakításokat és a fejlesztéseket. Mondd el egyszerűen, mit szeretnél: elmagyarázza, javasolja, mit tegyetek, és te döntesz.',
       helper: 'MI-segéd',
       offHint:
         'Kikapcsolva. Indítsd el, ha segítség kell. Magától leáll 2 óra használaton kívüli idő után, és amikor a Downtify újraindul.',
@@ -3884,7 +3884,7 @@ export default {
       whoChatgpt:
         'A ChatGPT: a fejlesztői mód kell hozzá (nem minden csomagban), és ugyanilyen internetes elérés.',
       scope:
-        'A Doctor minden részén segít: duplikált listák, duplikált dalok (a remixek és más változatok is, amelyeket az ellenőrzés nem csoportosít), új Spotify-azonosítóval újra letöltött dalok, slskd-maradékok és Navidrome. Megnéz és javasol; semmi sem változik, amíg egy javaslatot nem alkalmaznak.',
+        'A Doctor minden részével dolgozik (ismétlődő lejátszási listák és dalok, új Spotify-azonosítóval ismételt letöltések, slskd-maradékok, Navidrome), és a könyvtár többi részével is: a letöltési sorral és a sikertelen dalokkal, a figyelésekkel és azzal, ami hiányzik belőlük, átalakítandó, újra letöltendő, kiegészítendő vagy fejlesztendő dalok keresésével, a lejátszási listákkal és a zenei lomtárral. Bármikor körülnézhet és ellenőrzéseket indíthat; semmi sem változik, amíg nem alkalmazol egy javaslatot.',
       connectTitle: 'Asszisztens csatlakoztatása',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3896,7 +3896,7 @@ export default {
       otherHint:
         'Bármely alkalmazás, amely HTTP-n beszél MCP-t: add meg neki ezt a címet és fejlécet.',
       keyHint:
-        'A kulcs a segéd minden indításakor megváltozik, és leállításkor érvényét veszti. Tartsd meg magadnak: amíg a segéd fut, akinél megvan, módosíthatja a listáidat.',
+        'A kulcs a segítő minden indításakor megváltozik, és leállításkor érvényét veszti. Tartsd meg magadnak: amíg a segítő fut, bárki, akinél ott van, adminként használhatja a könyvtáradat.',
       copy: 'Másolás',
       copied: 'Kimásolva',
       copyFailed:
@@ -3905,10 +3905,11 @@ export default {
       firstHint:
         'Kezdésnek illeszd be ezt, aztán mondd el a saját szavaiddal, mit szeretnél.',
       firstMessage:
-        'Használd a downtify-doctor eszközöket, hogy segíts rendet rakni a Downtify-könyvtáramban. Kezdd a get_overview hívással (futtass ellenőrzést, ha régi), aztán mondd el egyszerűen, mit talált a Doctor az egyes részekben. Egyszerre egy részt nézz át: minden találatnál magyarázd el, mi van benne, mi a különbség, és mit javasolsz. Ne alkalmazz semmit: tegyél javaslatokat, hogy átnézhessem őket a Downtifyban.',
-      canApply: 'Az asszisztens alkalmazhatja, amit a csevegésben jóváhagysz',
+        'Használd a downtify eszközöket, hogy segíts gondozni a Downtify-könyvtáramat. Kezdd a get_overview és a get_tasks hívással (futtass ellenőrzést, ha régi), aztán mondd el egyszerűen, mit talált a Doctor, és mi igényel még figyelmet: sikertelen letöltések, átalakítandó dalok, hibás dalok, hiányos albumok. Egyszerre egy dolgot nézz át: magyarázd el, mit találtál, és mit javasolsz. Ne alkalmazz semmit: tegyél javaslatokat, hogy átnézhessem őket a Downtifyban.',
+      canApply:
+        'Az asszisztens elvégezheti a csevegésben jóváhagyott változtatásokat',
       canApplyHint:
-        'Ki: itt nyomod meg az Alkalmazás gombot. Be: ha a csevegésben igent mondasz, az asszisztens maga alkalmazhatja ezeket a javaslatokat. A segéd minden indításakor újra kikapcsol.',
+        'Ki: itt nyomod meg az Alkalmaz gombot. Be: amint a csevegésben igent mondasz, az asszisztens maga végezheti el ezeket a változtatásokat (letöltések, átalakítások, fejlesztések, javítások). A segítő minden indításakor újra kikapcsol.',
       suggestionsTitle: 'Az asszisztens javaslatai',
       none: 'Még nincs javaslat.',
       decisionMerge: 'Összevonás',
@@ -3946,6 +3947,26 @@ export default {
         songs: 'Duplikált dalok',
         slskd: 'slskd-maradékok',
         navidrome: 'Navidrome',
+        actions: 'Könyvtári feladatok',
+      },
+      action: {
+        download: 'Dalok letöltése ({count})',
+        playlist_missing: 'Egy lejátszási lista hiányzó dalainak letöltése',
+        wanted: 'A figyelt előadóktól hiányzók letöltése',
+        watch: 'Lejátszási lista vagy előadó figyelése',
+        check_watch: 'Figyelések ellenőrzése most ({count})',
+        convert: 'Átalakítás MP3-ba ({count})',
+        redownload: 'Hibás dalok újbóli letöltése ({count})',
+        complete_albums: 'Albumok kiegészítése ({count})',
+        library_upgrade: 'Borítók, dalszövegek és címkék fejlesztése',
+        youtube_upgrade: 'YouTube-letöltések fejlesztése',
+        low_bitrate: 'Alacsony bitrátájú fájlok cseréje ({count})',
+        loudness: 'Hangerő mérése',
+        ratings: 'Értékelések írása a Navidrome-ba',
+        restore: 'Visszaállítás a zenei lomtárból ({count})',
+        create_playlist: 'Lejátszási lista létrehozása',
+        edit_playlist: 'Lejátszási lista módosítása ({count})',
+        rename_playlist: 'Lejátszási lista átnevezése',
       },
       ndKind: {
         import: 'M3U-ból importálva',

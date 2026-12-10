@@ -3875,7 +3875,7 @@ export default {
     keeps: 'Mantenuta',
     ai: {
       title: 'Assistente IA',
-      hint: 'Lascia che un assistente IA come Claude esamini con te i risultati della Diagnostica. Digli a parole tue cosa vuoi: spiega ogni gruppo e suggerisce cosa fare, e tu decidi.',
+      hint: 'Lascia che un assistente IA come Claude o ChatGPT si occupi della tua libreria insieme a te: i risultati della Diagnostica (Doctor), download, monitoraggi, conversioni e miglioramenti. Digli a parole semplici cosa vuoi: spiega, suggerisce cosa fare e decidi tu.',
       helper: 'Assistente IA',
       offHint:
         'Disattivato. Avvialo quando vuoi aiuto. Si ferma da solo dopo 2 ore di inattività e quando Downtify si riavvia.',
@@ -3897,7 +3897,7 @@ export default {
       whoChatgpt:
         'ChatGPT: richiede la sua modalità sviluppatore (non disponibile in tutti i piani) e lo stesso accesso da internet.',
       scope:
-        'Lavora su ogni sezione della Diagnostica: playlist duplicate, brani duplicati (anche remix e altre versioni che il controllo non raggruppa), brani scaricati di nuovo con un nuovo ID Spotify, residui di slskd e Navidrome. Esamina e suggerisce; non cambia nulla finché un suggerimento non viene applicato.',
+        'Funziona su ogni sezione della Diagnostica (playlist e brani duplicati, ripetizioni con un nuovo ID Spotify, residui di slskd, Navidrome) e sul resto della libreria: la coda dei download e i brani non riusciti, i monitoraggi e ciò che manca loro, trovare brani da convertire, riscaricare, completare o migliorare, le playlist e il cestino musicale. Può guardare e avviare controlli in qualsiasi momento; non cambia nulla finché non applichi un suggerimento.',
       connectTitle: 'Collega il tuo assistente',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3909,17 +3909,18 @@ export default {
       otherHint:
         'Qualsiasi app che parla MCP su HTTP: dalle questo indirizzo e questa intestazione.',
       keyHint:
-        'La chiave cambia ogni volta che avvii l’assistente e smette di funzionare quando lo fermi. Tienila per te: mentre l’assistente è attivo, chi la possiede può modificare le tue playlist.',
+        'La chiave cambia ogni volta che avvii l’assistente e smette di funzionare quando lo fermi. Tienila per te: finché l’assistente è attivo, chiunque la possieda può usare la tua libreria come un admin.',
       copy: 'Copia',
       copied: 'Copiato',
       copyFailed: 'Impossibile copiare. Seleziona il testo e copialo a mano.',
       firstTitle: 'Primo messaggio per il tuo assistente',
       firstHint: 'Incollalo per iniziare, poi di’ cosa vuoi con parole tue.',
       firstMessage:
-        'Usa gli strumenti downtify-doctor per aiutarmi a fare pulizia nella mia libreria di Downtify. Inizia con get_overview (esegui un controllo generale se è vecchio), poi spiegami a parole semplici cosa ha trovato la Diagnostica (Doctor) in ogni sezione. Procedi una sezione alla volta: per ogni risultato, spiega cosa contiene, cosa cambia e cosa consigli. Non applicare nulla: crea dei suggerimenti così posso esaminarli in Downtify.',
-      canApply: 'Lascia che l’assistente applichi ciò che approvi nella chat',
+        'Usa gli strumenti downtify per aiutarmi a prendermi cura della mia libreria di Downtify. Inizia con get_overview e get_tasks (esegui un controllo generale se è vecchio), poi spiegami a parole semplici cosa ha trovato la Diagnostica (Doctor) e cos’altro richiede attenzione: download non riusciti, brani da convertire, brani danneggiati, album incompleti. Procedi una cosa alla volta: spiega cosa hai trovato e cosa consigli. Non applicare nulla: crea dei suggerimenti così posso esaminarli in Downtify.',
+      canApply:
+        'Lascia che l’assistente faccia le modifiche che approvi nella chat',
       canApplyHint:
-        'Disattivato: premi tu Applica qui. Attivo: quando dici di sì nella chat, l’assistente può applicare da solo quei suggerimenti. Si disattiva di nuovo ogni volta che l’assistente si avvia.',
+        'Disattivato: premi Applica qui. Attivato: appena dici di sì nella chat, l’assistente può fare queste modifiche da solo (download, conversioni, miglioramenti, riparazioni). Si disattiva di nuovo a ogni avvio dell’assistente.',
       suggestionsTitle: 'I suggerimenti dell’assistente',
       none: 'Ancora nessun suggerimento.',
       decisionMerge: 'Unisci',
@@ -3957,6 +3958,26 @@ export default {
         songs: 'Brani duplicati',
         slskd: 'Residui di slskd',
         navidrome: 'Navidrome',
+        actions: 'Attività della libreria',
+      },
+      action: {
+        download: 'Scarica brani ({count})',
+        playlist_missing: 'Scarica ciò che manca a una playlist',
+        wanted: 'Scarica ciò che manca agli artisti monitorati',
+        watch: 'Monitora una playlist o un artista',
+        check_watch: 'Controlla i monitoraggi ora ({count})',
+        convert: 'Converti in MP3 ({count})',
+        redownload: 'Riscarica i brani danneggiati ({count})',
+        complete_albums: 'Completa gli album ({count})',
+        library_upgrade: 'Migliora copertine, testi e tag',
+        youtube_upgrade: 'Migliora i download da YouTube',
+        low_bitrate: 'Sostituisci i file a bitrate basso ({count})',
+        loudness: 'Misura il volume',
+        ratings: 'Scrivi le valutazioni su Navidrome',
+        restore: 'Ripristina dal cestino musicale ({count})',
+        create_playlist: 'Crea una playlist',
+        edit_playlist: 'Modifica una playlist ({count})',
+        rename_playlist: 'Rinomina una playlist',
       },
       ndKind: {
         import: 'Importata da un M3U',

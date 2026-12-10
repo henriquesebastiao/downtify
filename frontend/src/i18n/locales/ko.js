@@ -3806,7 +3806,7 @@ export default {
     keeps: '유지',
     ai: {
       title: 'AI 도우미',
-      hint: 'Claude 같은 AI 어시스턴트가 Doctor가 찾은 내용을 함께 살펴보게 하세요. 원하는 것을 쉬운 말로 알려 주면 각 그룹을 설명하고 할 일을 제안하며, 결정은 직접 합니다.',
+      hint: 'Claude나 ChatGPT 같은 AI 어시스턴트가 라이브러리 관리를 함께하게 하세요: Doctor가 찾은 것, 다운로드, 감시, 변환, 업그레이드까지. 원하는 것을 쉬운 말로 말하면 설명하고 할 일을 제안하며, 결정은 직접 내립니다.',
       helper: 'AI 도우미',
       offHint:
         '꺼짐. 도움이 필요할 때 시작하세요. 2시간 동안 사용하지 않거나 Downtify가 다시 시작되면 저절로 멈춥니다.',
@@ -3828,7 +3828,7 @@ export default {
       whoChatgpt:
         'ChatGPT: 개발자 모드(모든 요금제에 있지는 않음)와 같은 인터넷 접근이 필요합니다.',
       scope:
-        'Doctor의 모든 항목에서 도와줍니다: 중복 재생목록, 중복 노래(검사가 묶지 않는 리믹스와 다른 버전 포함), 새 Spotify ID로 다시 받은 노래, slskd 잔여 파일, Navidrome. 살펴보고 제안만 하며, 제안을 적용하기 전에는 아무것도 바뀌지 않습니다.',
+        'Doctor의 모든 항목(중복 플레이리스트와 노래, 새 Spotify ID로 다시 받은 노래, slskd 남은 파일, Navidrome)과 라이브러리의 나머지도 다룹니다: 다운로드 대기열과 실패한 노래, 감시 중인 항목과 빠진 노래, 변환·다시 다운로드·채우기·업그레이드할 노래 찾기, 플레이리스트와 음악 휴지통. 언제든 살펴보고 검사를 실행할 수 있으며, 제안을 적용하기 전에는 아무것도 바뀌지 않습니다.',
       connectTitle: '어시스턴트 연결',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3839,7 +3839,7 @@ export default {
         'claude_desktop_config.json(Settings › Developer › Edit Config)에 추가하고 저장한 뒤 Claude Desktop을 다시 시작하세요.',
       otherHint: 'HTTP로 MCP를 지원하는 앱이라면 이 주소와 헤더를 알려 주세요.',
       keyHint:
-        '키는 도우미를 시작할 때마다 바뀌고, 멈추면 더 이상 쓸 수 없습니다. 다른 사람과 공유하지 마세요. 도우미가 켜져 있는 동안 키를 가진 사람은 재생목록을 바꿀 수 있습니다.',
+        '키는 도우미를 시작할 때마다 바뀌고 멈추면 더 이상 작동하지 않습니다. 다른 사람과 공유하지 마세요. 도우미가 실행 중인 동안 키를 가진 사람은 누구나 관리자처럼 라이브러리를 사용할 수 있습니다.',
       copy: '복사',
       copied: '복사됨',
       copyFailed: '복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.',
@@ -3847,10 +3847,10 @@ export default {
       firstHint:
         '시작할 때 이것을 붙여 넣고, 원하는 것을 자신의 말로 알려 주세요.',
       firstMessage:
-        'downtify-doctor 도구를 사용해서 내 Downtify 라이브러리 정리를 도와줘. get_overview부터 시작하고(검사가 오래됐으면 다시 실행), Doctor가 각 항목에서 무엇을 찾았는지 쉬운 말로 알려 줘. 한 번에 한 항목씩 살펴보면서, 찾은 것마다 무엇이 들어 있는지, 무엇이 다른지, 무엇을 추천하는지 설명해 줘. 아무것도 적용하지 말고 제안만 해 줘. Downtify에서 검토할게.',
-      canApply: '채팅에서 동의한 내용을 어시스턴트가 적용하도록 허용',
+        'downtify 도구를 사용해서 내 Downtify 라이브러리 관리를 도와줘. get_overview와 get_tasks부터 시작하고(검사가 오래됐으면 다시 실행), Doctor가 찾은 것과 그 밖에 신경 써야 할 것(실패한 다운로드, 변환할 노래, 망가진 노래, 빠진 곡이 있는 앨범)을 쉬운 말로 알려 줘. 한 번에 하나씩 살펴보면서 찾은 것과 추천하는 것을 설명해 줘. 아무것도 적용하지 말고 제안만 해 줘. Downtify에서 검토할게.',
+      canApply: '채팅에서 동의한 변경을 어시스턴트가 직접 하도록 허용',
       canApplyHint:
-        '꺼짐: 여기서 적용을 누릅니다. 켜짐: 채팅에서 동의하면 어시스턴트가 그 제안을 직접 적용할 수 있습니다. 도우미를 시작할 때마다 다시 꺼집니다.',
+        '끔: 여기서 직접 적용을 누릅니다. 켬: 채팅에서 동의하면 어시스턴트가 그 변경(다운로드, 변환, 업그레이드, 복구)을 직접 할 수 있습니다. 도우미를 시작할 때마다 다시 꺼집니다.',
       suggestionsTitle: '어시스턴트의 제안',
       none: '아직 제안이 없습니다.',
       decisionMerge: '합치기',
@@ -3888,6 +3888,26 @@ export default {
         songs: '중복 노래',
         slskd: 'slskd 잔여 파일',
         navidrome: 'Navidrome',
+        actions: '라이브러리 작업',
+      },
+      action: {
+        download: '노래 다운로드 ({count})',
+        playlist_missing: '플레이리스트에 빠진 노래 다운로드',
+        wanted: '감시 중인 아티스트의 빠진 노래 다운로드',
+        watch: '플레이리스트나 아티스트 감시',
+        check_watch: '지금 감시 항목 확인 ({count})',
+        convert: 'MP3로 변환 ({count})',
+        redownload: '망가진 노래 다시 다운로드 ({count})',
+        complete_albums: '앨범 채우기 ({count})',
+        library_upgrade: '커버, 가사, 태그 업그레이드',
+        youtube_upgrade: 'YouTube 다운로드 업그레이드',
+        low_bitrate: '낮은 비트레이트 파일 교체 ({count})',
+        loudness: '음량 측정',
+        ratings: 'Navidrome에 평점 기록',
+        restore: '음악 휴지통에서 복원 ({count})',
+        create_playlist: '플레이리스트 만들기',
+        edit_playlist: '플레이리스트 변경 ({count})',
+        rename_playlist: '플레이리스트 이름 바꾸기',
       },
       ndKind: {
         import: 'M3U에서 가져옴',

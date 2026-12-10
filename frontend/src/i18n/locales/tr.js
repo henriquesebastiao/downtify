@@ -3830,7 +3830,7 @@ export default {
     keeps: 'Korunur',
     ai: {
       title: 'Yapay zekâ yardımcısı',
-      hint: 'Claude gibi bir yapay zekâ asistanı, Doctor’ın bulduklarını seninle birlikte gözden geçirsin. Ne istediğini sade sözlerle söyle: her grubu açıklar ve ne yapılacağını önerir, kararı sen verirsin.',
+      hint: 'Claude veya ChatGPT gibi bir yapay zekâ asistanının kitaplığınla seninle birlikte ilgilenmesine izin ver: Doctor’ın bulguları, indirmeler, takipler, dönüştürmeler ve iyileştirmeler. Ne istediğini sade bir dille söyle: açıklar, ne yapılacağını önerir, kararı sen verirsin.',
       helper: 'Yapay zekâ yardımcısı',
       offHint:
         'Kapalı. Yardım istediğinde başlat. 2 saat kullanılmazsa ve Downtify yeniden başladığında kendiliğinden durur.',
@@ -3851,7 +3851,7 @@ export default {
       whoChatgpt:
         'ChatGPT: geliştirici modu (her planda yok) ve aynı internet erişimi gerekir.',
       scope:
-        'Doctor’ın her bölümünde çalışır: yinelenen çalma listeleri, yinelenen şarkılar (kontrolün gruplamadığı remix ve diğer sürümler dahil), yeni Spotify kimliğiyle yeniden indirilen şarkılar, slskd artıkları ve Navidrome. Bakar ve önerir; bir öneri uygulanana kadar hiçbir şey değişmez.',
+        'Doctor’ın her bölümünde (yinelenen çalma listeleri ve şarkılar, yeni Spotify kimliğiyle tekrar inenler, slskd artıkları, Navidrome) ve kitaplığın geri kalanında çalışır: indirme kuyruğu ve başarısız şarkılar, takipler ve eksikleri, dönüştürülecek, yeniden indirilecek, tamamlanacak veya iyileştirilecek şarkıları bulma, çalma listeleri ve müzik çöp kutusu. İstediği zaman bakabilir ve kontroller çalıştırabilir; sen bir öneriyi uygulayana kadar hiçbir şey değişmez.',
       connectTitle: 'Asistanını bağla',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3863,7 +3863,7 @@ export default {
       otherHint:
         'HTTP üzerinden MCP konuşan her uygulama: ona bu adresi ve başlığı ver.',
       keyHint:
-        'Anahtar, yardımcıyı her başlattığında değişir ve durdurduğunda geçersiz olur. Kimseyle paylaşma: yardımcı çalışırken anahtara sahip olan, çalma listelerini değiştirebilir.',
+        'Anahtar, yardımcıyı her başlattığında değişir ve durdurduğunda çalışmayı bırakır. Kimseyle paylaşma: yardımcı çalıştığı sürece anahtara sahip olan herkes kitaplığını bir yönetici gibi kullanabilir.',
       copy: 'Kopyala',
       copied: 'Kopyalandı',
       copyFailed: 'Kopyalanamadı. Metni seç ve elle kopyala.',
@@ -3871,10 +3871,10 @@ export default {
       firstHint:
         'Başlamak için bunu yapıştır, sonra ne istediğini kendi sözlerinle söyle.',
       firstMessage:
-        'Downtify kitaplığımı düzenlememe yardım etmek için downtify-doctor araçlarını kullan. get_overview ile başla (eskiyse bir kontrol çalıştır), sonra Doctor’ın her bölümde ne bulduğunu sade sözlerle anlat. Bölümleri tek tek ele al: her bulgu için içinde ne olduğunu, neyin farklı olduğunu ve ne önerdiğini açıkla. Hiçbir şeyi uygulama: önerilerde bulun ki Downtify’da gözden geçireyim.',
-      canApply: 'Sohbette onayladıklarını asistan uygulayabilsin',
+        'Downtify kitaplığımla ilgilenmeme yardım etmek için downtify araçlarını kullan. get_overview ve get_tasks ile başla (eskiyse bir sağlık kontrolü çalıştır), sonra Doctor’ın ne bulduğunu ve başka nelerin ilgi beklediğini sade bir dille anlat: başarısız indirmeler, dönüştürülecek şarkılar, bozuk şarkılar, eksik albümler. Her seferinde bir şeye bak: ne bulduğunu ve ne önerdiğini açıkla. Hiçbir şey uygulama: Downtify’da inceleyebilmem için öneriler yap.',
+      canApply: 'Asistan, sohbette onayladığın değişiklikleri kendisi yapsın',
       canApplyHint:
-        'Kapalı: Uygula’ya burada sen basarsın. Açık: sohbette evet dediğinde asistan bu önerileri kendisi uygulayabilir. Yardımcı her başladığında yeniden kapanır.',
+        'Kapalı: Uygula’ya burada sen basarsın. Açık: sohbette evet dediğinde asistan bu değişiklikleri (indirmeler, dönüştürmeler, iyileştirmeler, onarımlar) kendisi yapabilir. Yardımcı her başladığında yeniden kapanır.',
       suggestionsTitle: 'Asistanın önerileri',
       none: 'Henüz öneri yok.',
       decisionMerge: 'Birleştir',
@@ -3912,6 +3912,26 @@ export default {
         songs: 'Yinelenen şarkılar',
         slskd: 'slskd artıkları',
         navidrome: 'Navidrome',
+        actions: 'Kitaplık görevleri',
+      },
+      action: {
+        download: 'Şarkıları indir ({count})',
+        playlist_missing: 'Bir çalma listesinin eksiklerini indir',
+        wanted: 'Takip edilen sanatçıların eksiklerini indir',
+        watch: 'Bir çalma listesini veya sanatçıyı takip et',
+        check_watch: 'Takipleri şimdi kontrol et ({count})',
+        convert: 'MP3’e dönüştür ({count})',
+        redownload: 'Bozuk şarkıları yeniden indir ({count})',
+        complete_albums: 'Albümleri tamamla ({count})',
+        library_upgrade: 'Kapakları, şarkı sözlerini ve etiketleri iyileştir',
+        youtube_upgrade: 'YouTube indirmelerini iyileştir',
+        low_bitrate: 'Düşük bit hızlı dosyaları değiştir ({count})',
+        loudness: 'Ses yüksekliğini ölç',
+        ratings: 'Puanları Navidrome’a yaz',
+        restore: 'Müzik çöp kutusundan geri yükle ({count})',
+        create_playlist: 'Çalma listesi oluştur',
+        edit_playlist: 'Çalma listesini değiştir ({count})',
+        rename_playlist: 'Çalma listesini yeniden adlandır',
       },
       ndKind: {
         import: 'M3U’dan içe aktarıldı',

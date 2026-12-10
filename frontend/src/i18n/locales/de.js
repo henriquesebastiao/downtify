@@ -3919,7 +3919,7 @@ export default {
     keeps: 'Bleibt',
     ai: {
       title: 'KI-Helfer',
-      hint: 'Lass einen KI-Assistenten wie Claude die Funde des Doctors mit dir durchgehen. Sag ihm in einfachen Worten, was du willst: Er erklärt jede Gruppe und schlägt vor, was zu tun ist, und du entscheidest.',
+      hint: 'Lass einen KI-Assistenten wie Claude oder ChatGPT deine Bibliothek mit dir pflegen: die Funde des Doctors, Downloads, Beobachtungen, Umwandlungen und Upgrades. Sag ihm in einfachen Worten, was du willst: Er erklärt, schlägt vor, was zu tun ist, und du entscheidest.',
       helper: 'KI-Helfer',
       offHint:
         'Aus. Starte ihn, wenn du Hilfe möchtest. Er stoppt von selbst nach 2 Stunden ohne Nutzung und wenn Downtify neu startet.',
@@ -3941,7 +3941,7 @@ export default {
       whoChatgpt:
         'ChatGPT: braucht den Entwicklermodus (nicht in jedem Abo) und denselben Internetzugang.',
       scope:
-        'Er hilft in jedem Doctor-Bereich: doppelte Playlists, doppelte Songs (auch Remixe und andere Versionen, die die Prüfung nicht gruppiert), Songs, die unter einer neuen Spotify-ID erneut geladen wurden, slskd-Reste und Navidrome. Er schaut und schlägt vor; nichts ändert sich, bevor ein Vorschlag angewendet wird.',
+        'Er arbeitet mit jedem Bereich des Doctors (doppelte Playlists und Songs, Wiederholungen mit neuer Spotify-ID, slskd-Reste, Navidrome) und mit dem Rest der Bibliothek: Download-Warteschlange und fehlgeschlagene Songs, Beobachtungen und was ihnen fehlt, Songs zum Umwandeln, erneuten Herunterladen, Vervollständigen oder Verbessern finden, Playlists und den Musik-Papierkorb. Er kann jederzeit nachsehen und Prüfungen starten; nichts ändert sich, bevor du einen Vorschlag anwendest.',
       connectTitle: 'Assistenten verbinden',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3953,7 +3953,7 @@ export default {
       otherHint:
         'Jede App, die MCP über HTTP spricht: Gib ihr diese Adresse und diesen Header.',
       keyHint:
-        'Der Schlüssel ändert sich bei jedem Start des Helfers und gilt nicht mehr, sobald du ihn stoppst. Behalte ihn für dich: Solange der Helfer läuft, kann jeder damit deine Playlists ändern.',
+        'Der Schlüssel ändert sich bei jedem Start des Helfers und funktioniert nach dem Stoppen nicht mehr. Behalte ihn für dich: Solange der Helfer läuft, kann jeder, der ihn hat, deine Bibliothek wie ein Admin nutzen.',
       copy: 'Kopieren',
       copied: 'Kopiert',
       copyFailed:
@@ -3962,10 +3962,11 @@ export default {
       firstHint:
         'Füge das zum Start ein und sag dann in deinen eigenen Worten, was du willst.',
       firstMessage:
-        'Nutze die downtify-doctor-Werkzeuge, um mir beim Aufräumen meiner Downtify-Bibliothek zu helfen. Beginne mit get_overview (führe eine Prüfung durch, wenn sie alt ist) und sag mir dann in einfachen Worten, was der Doctor in jedem Bereich gefunden hat. Geh einen Bereich nach dem anderen durch: Erkläre bei jedem Fund, was drin ist, was sich unterscheidet und was du empfiehlst. Wende nichts an: Mach Vorschläge, damit ich sie in Downtify prüfen kann.',
-      canApply: 'Assistent darf anwenden, was du im Chat bestätigst',
+        'Nutze die downtify-Werkzeuge, um mir bei der Pflege meiner Downtify-Bibliothek zu helfen. Beginne mit get_overview und get_tasks (führe eine Prüfung durch, wenn sie alt ist) und sag mir dann in einfachen Worten, was der Doctor gefunden hat und was sonst Aufmerksamkeit braucht: fehlgeschlagene Downloads, Songs zum Umwandeln, defekte Songs, unvollständige Alben. Geh eins nach dem anderen durch: Erkläre, was du gefunden hast und was du empfiehlst. Wende nichts an: Mach Vorschläge, damit ich sie in Downtify prüfen kann.',
+      canApply:
+        'Den Assistenten die Änderungen vornehmen lassen, denen du im Chat zustimmst',
       canApplyHint:
-        'Aus: Du drückst hier auf Anwenden. An: Sobald du im Chat zustimmst, darf der Assistent diese Vorschläge selbst anwenden. Schaltet sich bei jedem Start des Helfers wieder aus.',
+        'Aus: Du drückst hier auf Anwenden. An: Sobald du im Chat Ja sagst, darf der Assistent diese Änderungen selbst vornehmen (Downloads, Umwandlungen, Upgrades, Reparaturen). Schaltet sich bei jedem Start des Helfers wieder aus.',
       suggestionsTitle: 'Vorschläge des Assistenten',
       none: 'Noch keine Vorschläge.',
       decisionMerge: 'Zusammenführen',
@@ -4003,6 +4004,26 @@ export default {
         songs: 'Doppelte Songs',
         slskd: 'slskd-Reste',
         navidrome: 'Navidrome',
+        actions: 'Bibliotheksaufgaben',
+      },
+      action: {
+        download: 'Songs herunterladen ({count})',
+        playlist_missing: 'Herunterladen, was einer Playlist fehlt',
+        wanted: 'Herunterladen, was beobachteten Künstlern fehlt',
+        watch: 'Eine Playlist oder einen Künstler beobachten',
+        check_watch: 'Beobachtungen jetzt prüfen ({count})',
+        convert: 'In MP3 umwandeln ({count})',
+        redownload: 'Defekte Songs neu herunterladen ({count})',
+        complete_albums: 'Alben vervollständigen ({count})',
+        library_upgrade: 'Cover, Songtexte und Tags verbessern',
+        youtube_upgrade: 'YouTube-Downloads verbessern',
+        low_bitrate: 'Dateien mit niedriger Bitrate ersetzen ({count})',
+        loudness: 'Lautheit messen',
+        ratings: 'Bewertungen zu Navidrome schreiben',
+        restore: 'Aus dem Musik-Papierkorb wiederherstellen ({count})',
+        create_playlist: 'Eine Playlist erstellen',
+        edit_playlist: 'Eine Playlist ändern ({count})',
+        rename_playlist: 'Eine Playlist umbenennen',
       },
       ndKind: {
         import: 'Aus einer M3U importiert',

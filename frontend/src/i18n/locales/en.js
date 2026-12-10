@@ -3774,7 +3774,7 @@ export default {
     keeps: 'Kept',
     ai: {
       title: 'AI helper',
-      hint: 'Let an AI assistant such as Claude go through the Doctor’s findings with you. Tell it in plain words what you want: it explains each group and suggests what to do, and you decide.',
+      hint: 'Let an AI assistant such as Claude or ChatGPT look after your library with you: the Doctor’s findings, downloads, watches, conversions and upgrades. Tell it in plain words what you want: it explains, suggests what to do, and you decide.',
       helper: 'AI helper',
       offHint:
         'Off. Start it when you want help. It stops by itself after 2 hours without use, and when Downtify restarts.',
@@ -3796,7 +3796,7 @@ export default {
       whoChatgpt:
         'ChatGPT: needs its developer mode (not on every plan) and the same internet access.',
       scope:
-        'It works on every Doctor section: duplicate playlists, duplicate songs (also remixes and other versions the check doesn’t group), songs downloaded again under a new Spotify ID, slskd leftovers and Navidrome. It looks and suggests; nothing changes until a suggestion is applied.',
+        'It works on every Doctor section (duplicate playlists and songs, new Spotify ID repeats, slskd leftovers, Navidrome) and on the rest of the library: the download queue and failed songs, watches and what they miss, finding songs to convert, download again, complete or upgrade, playlists and the music trash. It can look and run checks at any time; nothing changes until you apply a suggestion.',
       connectTitle: 'Connect your assistant',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3808,7 +3808,7 @@ export default {
       otherHint:
         'Any app that speaks MCP over HTTP: give it this address and header.',
       keyHint:
-        'The key changes every time you start the helper and stops working when you stop it. Keep it to yourself: while the helper runs, whoever has it can change your playlists.',
+        'The key changes every time you start the helper and stops working when you stop it. Keep it to yourself: while the helper runs, whoever has it can use your library like an admin.',
       copy: 'Copy',
       copied: 'Copied',
       copyFailed: 'Couldn’t copy. Select the text and copy it by hand.',
@@ -3816,10 +3816,10 @@ export default {
       firstHint:
         'Paste this to get started, then say what you want in your own words.',
       firstMessage:
-        'Use the downtify-doctor tools to help me clean up my Downtify library. Start with get_overview (run a health check if it is old), then tell me in plain words what the Doctor found in each section. Go through one section at a time: for each finding, explain what is in it, what differs, and what you recommend. Do not apply anything: make suggestions so I can review them in Downtify.',
-      canApply: 'Let the assistant apply what you agree to in the chat',
+        'Use the downtify tools to help me look after my Downtify library. Start with get_overview and get_tasks (run a health check if it is old), then tell me in plain words what the Doctor found and what else needs attention: failed downloads, songs to convert, broken songs, incomplete albums. Go through one thing at a time: explain what you found and what you recommend. Do not apply anything: make suggestions so I can review them in Downtify.',
+      canApply: 'Let the assistant make the changes you agree to in the chat',
       canApplyHint:
-        'Off: you press Apply here. On: once you say yes in the chat, the assistant may apply those suggestions itself. Turns off again whenever the helper starts.',
+        'Off: you press Apply here. On: once you say yes in the chat, the assistant may make those changes itself (downloads, conversions, upgrades, repairs). Turns off again whenever the helper starts.',
       suggestionsTitle: 'The assistant’s suggestions',
       none: 'No suggestions yet.',
       decisionMerge: 'Merge',
@@ -3857,6 +3857,26 @@ export default {
         songs: 'Duplicate songs',
         slskd: 'slskd leftovers',
         navidrome: 'Navidrome',
+        actions: 'Library tasks',
+      },
+      action: {
+        download: 'Download songs ({count})',
+        playlist_missing: 'Download what a playlist misses',
+        wanted: 'Download what watched artists miss',
+        watch: 'Watch a playlist or artist',
+        check_watch: 'Check watches now ({count})',
+        convert: 'Convert to MP3 ({count})',
+        redownload: 'Download broken songs again ({count})',
+        complete_albums: 'Complete albums ({count})',
+        library_upgrade: 'Upgrade artwork, lyrics and tags',
+        youtube_upgrade: 'Upgrade YouTube downloads',
+        low_bitrate: 'Replace low-bitrate files ({count})',
+        loudness: 'Measure loudness',
+        ratings: 'Write ratings to Navidrome',
+        restore: 'Restore from the music trash ({count})',
+        create_playlist: 'Create a playlist',
+        edit_playlist: 'Change a playlist ({count})',
+        rename_playlist: 'Rename a playlist',
       },
       ndKind: {
         import: 'Imported from an M3U',
