@@ -116,14 +116,19 @@ def test_failed_start_moves_line_on():
     assert started == [1]
 
 
-def test_waiting_runs_become_interrupted_after_reload(tmp_path):
+def test_waiting_runs_still_wait_after_reload(tmp_path):
     path = tmp_path / 'maintenance.json'
     rig = Rig(path=path, used=0.9)
     rig.coord.request('doctor_health', lambda: None)
-    again = Rig(path=path)
-    interrupted = again.coord.view()['interrupted']
-    assert [r['kind'] for r in interrupted] == ['doctor_health']
-    assert again.coord.view()['waiting'] == []
+    rig.coord.request('loudness', lambda: None)
+    again = Rig(path=path, used=0.9)
+    view = again.coord.view()
+    assert view['interrupted'] == []
+    assert [r['kind'] for r in view['waiting']] == [
+        'doctor_health',
+        'loudness',
+    ]
+    assert all(r['state'] == 'waiting' for r in view['waiting'])
 
 
 def test_eta_from_recent_speed():
@@ -234,42 +239,49 @@ def test_corrupt_json_is_ignored(tmp_path):
     )
     rig = Rig(path=path)
     view = rig.coord.view()
-    assert [r['run_id'] for r in view['interrupted']] == ['b']
+    assert view['interrupted'] == []
+    assert [r['run_id'] for r in view['waiting']] == ['b']
     assert [r['run_id'] for r in view['history']] == ['i']
     path.write_text('[1, 2]')
-    assert Rig(path=path).coord.view()['interrupted'] == []
+    assert Rig(path=path).coord.view()['waiting'] == []
 
 
-def test_one_interrupted_run_per_kind_after_reload(tmp_path):
+def test_a_waiting_run_is_not_doubled_by_restarts(tmp_path):
     path = tmp_path / 'maintenance.json'
     rig = Rig(path=path, used=0.9)
     rig.coord.request('doctor_health', lambda: None)
     for _ in range(3):
         rig = Rig(path=path, used=0.9)
         rig.coord.request('doctor_health', lambda: None)
-    again = Rig(path=path)
-    assert [r['kind'] for r in again.coord.view()['interrupted']] == [
-        'doctor_health'
-    ]
+    again = Rig(path=path, used=0.9)
+    assert _waiting_kinds(again) == ['doctor_health']
+    assert again.coord.view()['interrupted'] == []
 
 
-def test_start_again_drops_the_interrupted_row(tmp_path):
+def test_start_again_drops_the_interrupted_row(tmp_path, registry):
+    registry.register(_spec('nope'))
+    registry.register(_spec('other'))
     path = tmp_path / 'maintenance.json'
     rig = Rig(path=path, used=0.9)
-    rig.coord.request('doctor_health', lambda: None)
-    rig.coord.request('loudness', lambda: None)
+    rig.coord.request('nope', None)
+    rig.coord.request('other', None)
     again = Rig(path=path)
+    again.coord.tick()  # neither can be built: both are interrupted
     assert len(again.coord.view()['interrupted']) == 2
-    again.coord.request('doctor_health', lambda: 'ok')
+    registry.register(_spec('nope', lambda options: (lambda: 'ok')))
+    again.coord.request('nope', None)
     assert [r['kind'] for r in again.coord.view()['interrupted']] == [
-        'loudness'
+        'other'
     ]
 
 
 def test_a_job_that_resumes_by_itself_is_no_longer_interrupted(tmp_path):
     path = tmp_path / 'maintenance.json'
-    rig = Rig(path=path, used=0.9)
-    rig.coord.request('doctor_health', lambda: None)
+    path.write_text(
+        json.dumps(
+            {'interrupted': [{'run_id': 'a', 'kind': 'doctor_health'}]}
+        )
+    )
     again = Rig(path=path)
     assert len(again.coord.view()['interrupted']) == 1
     again.tasks.append(doctor_task())
@@ -390,10 +402,15 @@ def test_a_queued_run_that_fails_to_start_says_why():
 def test_runs_a_restart_stopped_are_announced_once_after_a_while(tmp_path):
     path = tmp_path / 'maintenance.json'
     rig = Rig(path=path, used=0.9)
+    # The built-in kinds cannot be built from saved options yet.
     rig.coord.request('doctor_health', lambda: None)
     rig.coord.request('loudness', lambda: None)
     again = Rig(path=path)
     again.coord.tick()
+    assert [r['kind'] for r in again.coord.view()['interrupted']] == [
+        'doctor_health',
+        'loudness',
+    ]
     assert _maintenance(again) == []  # too soon after startup
     again.now += 61
     again.coord.tick()
@@ -650,16 +667,24 @@ def test_cannot_rebuild_at_immediate_start_is_raised(registry):
     assert view['running'] == [] and view['waiting'] == []
 
 
-def test_cannot_rebuild_at_its_turn_is_recorded_as_failed(registry):
+def test_cannot_rebuild_at_its_turn_is_interrupted_and_next_goes(registry):
+    started = []
     registry.register(_spec('nope'))
     rig = Rig(used=0.5)
     rig.tasks = [doctor_task()]
     rig.coord.request('nope', None)
+    rig.coord.request('loudness', lambda: started.append('loudness'))
     rig.tasks = []
     rig.coord.tick()
-    (hist,) = rig.coord.view()['history']
-    assert hist['state'] == 'failed'
-    assert 'saved options' in hist['error']
+    view = rig.coord.view()
+    assert view['history'] == []
+    (stopped,) = view['interrupted']
+    assert stopped['kind'] == 'nope'
+    assert stopped['state'] == 'interrupted'
+    assert 'saved options' in stopped['error']
+    assert started == ['loudness']
+    titles = [t for t, _x in _maintenance(rig)]
+    assert 'Could not start: Nope' in titles
 
 
 def test_waiting_answer_names_the_job_ahead():
@@ -783,3 +808,179 @@ def test_waiting_response_carries_the_job_ahead():
     body = json.loads(gate.waiting_response(out).body)
     assert body['ahead_title'] == 'Doctor health check'
     assert body['position'] == 1
+
+
+# ── the queue carries on after a restart ───────────────────────────────
+
+
+def _recording_specs(registry, kinds, built, started):
+    """Register test kinds whose build and start are recorded."""
+
+    for kind in kinds:
+
+        def build(options, kind=kind):
+            built.append(kind)
+            return lambda: started.append(kind)
+
+        registry.register(_spec(kind, build))
+
+
+def _task_for(kind, state='running'):
+    return Task(key=f'doctor:{kind}', kind='doctor', title=kind, state=state)
+
+
+def upgrade_task(state='running'):
+    return Task(
+        key='upgrade:7:run',
+        kind='upgrade',
+        title='Library upgrade',
+        state=state,
+    )
+
+
+def test_queue_order_survives_restart_and_starts_by_itself(
+    tmp_path, registry
+):
+    built, started = [], []
+    _recording_specs(registry, ('a', 'b', 'c'), built, started)
+    path = tmp_path / 'm.json'
+    rig = Rig(path=path)
+    assert rig.coord.request('a', lambda: None)['state'] == 'running'
+    rig.coord.request('b', None)
+    rig.coord.request('c', None)
+    again = Rig(path=path)
+    view = again.coord.view()
+    assert view['running'] == []
+    assert [r['kind'] for r in view['waiting']] == ['a', 'b', 'c']
+    assert view['waiting'][0]['resumed'] is True
+    assert view['waiting'][0]['state'] == 'waiting'
+    assert 'resumed' not in view['waiting'][1]
+    again.coord.tick()
+    assert built == ['a'] and started == ['a']
+    for kind, after in (('a', 'b'), ('b', 'c')):
+        again.tasks = [_task_for(kind)]
+        again.coord.tick()
+        assert started[-1] == kind  # nothing new while it runs
+        again.tasks = [_task_for(kind, 'done')]
+        again.coord.tick()
+        assert started[-1] == after
+    assert built == ['a', 'b', 'c']
+    assert _waiting_kinds(again) == []
+
+
+def test_self_resumed_job_is_adopted_not_doubled(tmp_path, registry):
+    built, started = [], []
+    registry.register(
+        dataclasses.replace(
+            jobs.get('upgrade_run'),
+            build=lambda options: built.append(1) or (lambda: None),
+        )
+    )
+    path = tmp_path / 'm.json'
+    rig = Rig(path=path)
+    assert rig.coord.request('upgrade_run', lambda: None)['state'] == (
+        'running'
+    )
+    rig.coord.request('loudness', lambda: started.append('loudness'))
+    again = Rig(path=path)
+    again.tasks = [upgrade_task()]  # the upgrade came back by itself
+    again.coord.tick()
+    view = again.coord.view()
+    assert built == []
+    assert [r['kind'] for r in view['running']] == ['upgrade_run']
+    assert _waiting_kinds(again) == ['loudness']
+    assert started == []
+    again.tasks = [upgrade_task('done')]
+    again.coord.tick()
+    assert again.coord.view()['history'][0]['kind'] == 'upgrade_run'
+    assert again.coord.view()['history'][0]['state'] == 'done'
+
+
+def test_self_resumed_job_behind_others_is_adopted(tmp_path, registry):
+    built, started = [], []
+    _recording_specs(registry, ('a',), built, started)
+    path = tmp_path / 'm.json'
+    rig = Rig(path=path, used=0.9)  # on hold: both wait
+    rig.coord.request('a', None)
+    rig.coord.request('upgrade_run', None)
+    again = Rig(path=path)
+    again.tasks = [upgrade_task()]
+    again.coord.tick()
+    assert [r['kind'] for r in again.coord.view()['running']] == [
+        'upgrade_run'
+    ]
+    assert _waiting_kinds(again) == ['a']
+    assert built == []  # one job at a time: 'a' waits for the upgrade
+
+
+def test_unbuildable_run_becomes_interrupted(tmp_path, registry):
+    built, started = [], []
+    _recording_specs(registry, ('b',), built, started)
+    registry.register(_spec('nope'))
+    path = tmp_path / 'm.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('nope', lambda: None)
+    rig.coord.request('b', lambda: None)
+    again = Rig(path=path)
+    again.coord.tick()
+    view = again.coord.view()
+    assert [r['kind'] for r in view['interrupted']] == ['nope']
+    assert view['interrupted'][0]['state'] == 'interrupted'
+    assert view['history'] == []
+    assert started == ['b']
+    again.now += 61
+    again.coord.tick()
+    titles = [t for t, _x in _maintenance(again)]
+    assert titles == ['Stopped by a restart: Nope']
+
+
+def test_old_file_loads(tmp_path):
+    path = tmp_path / 'm.json'
+
+    def run(run_id, kind, state):
+        return {
+            'run_id': run_id,
+            'kind': kind,
+            'options': {},
+            'state': state,
+            'requested_at': '2026-12-01T10:00:00+00:00',
+            'started_at': None,
+            'finished_at': None,
+            'error': None,
+        }
+
+    path.write_text(
+        json.dumps(
+            {
+                'running': [run('r1', 'doctor_health', 'running')],
+                'waiting': [
+                    run('w1', 'loudness', 'waiting'),
+                    run('w2', 'gone_kind', 'waiting'),
+                ],
+                'interrupted': [],
+                'history': [],
+            }
+        )
+    )
+    rig = Rig(path=path, used=0.9)
+    view = rig.coord.view()
+    assert view['paused'] is False
+    assert [r['run_id'] for r in view['waiting']] == ['r1', 'w1']
+    assert view['waiting'][0]['resumed'] is True
+    assert view['waiting'][0]['state'] == 'waiting'
+    assert [r['seq'] for r in view['waiting']] == [1, 2]
+    assert [r['run_id'] for r in view['interrupted']] == ['w2']
+    assert view['interrupted'][0]['state'] == 'interrupted'
+    rig.coord.request('doctor_broken', lambda: None)
+    assert rig.coord.view()['waiting'][-1]['seq'] == 3
+
+
+def test_seq_counter_carries_on_after_restart(tmp_path):
+    path = tmp_path / 'm.json'
+    rig = Rig(path=path, used=0.9)
+    for kind in ('doctor_health', 'loudness'):
+        rig.coord.request(kind, lambda: None)
+    seqs = [r['seq'] for r in rig.coord.view()['waiting']]
+    again = Rig(path=path, used=0.9)
+    again.coord.request('doctor_broken', lambda: None)
+    assert again.coord.view()['waiting'][-1]['seq'] == max(seqs) + 1

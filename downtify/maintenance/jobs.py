@@ -34,11 +34,15 @@ class JobSpec:
     task_title_prefix: str
     #: Makes the ``start`` function for a run from its saved options.
     build: Callable[[dict], Callable[[], Any]] = _cannot_rebuild
-    #: Whether the job joins the repeating loop of jobs.
+    #: Whether the start function must run on the server's event loop (it
+    #: creates asyncio tasks). Otherwise it may block and runs in a worker
+    #: thread.
     on_loop: bool = True
     #: Kinds this one depends on.
     after: tuple[str, ...] = ()
-    #: Whether the job needs the user to fix things by hand afterwards.
+    #: A short fix a person made to one song (Replace audio, one merge):
+    #: it goes to the front of the queue instead of running alongside
+    #: another job.
     hand_fix: bool = False
     #: Only one waiting run of this kind at a time.
     unique: bool = True
