@@ -49,7 +49,9 @@ def test_unknown_kind_is_none():
 
 
 def test_defaults_and_unbuilt_kinds_cannot_rebuild():
-    spec = jobs.get('loudness')
+    # The route modules give the built-in kinds their builds (Task 5), so
+    # the defaults are checked on a kind nothing has built.
+    spec = JobSpec('z_job', 'Z', 'Maintenance', 'z', 'Z')
     assert (spec.on_loop, spec.after, spec.hand_fix, spec.unique) == (
         True,
         (),

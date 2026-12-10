@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
@@ -251,33 +251,24 @@ async def maintenance_view() -> dict[str, Any]:
     return _view(coord)
 
 
-def _starter(kind: str) -> tuple[Callable[[], Any], bool]:
-    """``(start, on_loop)`` for a kind that needs no options."""
-
-    if kind == 'doctor_health':
-        return doctor_routes.health_starter(), True
-    if kind == 'doctor_broken':
-        return doctor_routes.broken_starter(), True
-    if kind == 'doctor_formats':
-        return doctor_routes.formats_starter()[0], True
-    if kind == 'loudness':
-        return library_tools_routes.loudness_starter(None), False
-    raise HTTPException(status_code=404, detail='Unknown job')
-
-
 @router.post('/start/{kind}')
 async def maintenance_start(kind: str) -> Any:
+    """Start (or queue) a job with no options: the kind's own ``build``
+    makes it, with what the job's page would choose by default. The
+    refusals its own page gives (a busy Doctor, a running scan) still
+    answer at once."""
+
     if kind not in STARTABLE_NOW:
         raise HTTPException(status_code=404, detail='Unknown job')
     _require()
-    start, on_loop = _starter(kind)
     if kind.startswith('doctor_'):
         if doctor_routes._busy():
             raise HTTPException(409, detail={'code': 'doctor_busy'})
-        start = doctor_routes.when_free(start)
+        if kind == 'doctor_formats':
+            doctor_routes.formats_starter()  # no saved formats: 400
     elif kind == 'loudness':
         await library_tools_routes.refuse_if_loudness_active()
-    return await gate.run(kind, start, on_loop=on_loop)
+    return await gate.run(kind, options={})
 
 
 @router.delete('/runs/{run_id}')

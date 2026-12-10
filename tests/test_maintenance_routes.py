@@ -293,8 +293,11 @@ def test_slskd_scan_takes_its_turn_like_every_doctor_job(
 
 
 def test_every_maintenance_source_also_notifies():
-    assert set(notification_routes.MAINTENANCE_SOURCES) == set(
-        notification_routes.SOURCES
+    # Every notification source is a maintenance source. Since Task 5 the
+    # line also reads the jobs that have no notification setting yet
+    # (Replace audio, low-bitrate replacements, sharpening pictures).
+    assert set(notification_routes.SOURCES) <= set(
+        notification_routes.MAINTENANCE_SOURCES
     )
     assert {'loudness', 'low_bitrate', 'youtube_upgrade'} <= set(
         notification_routes.SOURCES

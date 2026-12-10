@@ -37,6 +37,7 @@ from downtify.services import state as app_state
 from downtify.upgrade import youtube_upgrade as yu
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import library_tools as library_tools_routes
 from downtify.web.routes import low_bitrate as low_bitrate_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import wanted as wanted_routes
@@ -555,9 +556,29 @@ SOURCES = {
 }
 
 
-#: What the Maintenance page and the coordinator see: the same sources
-#: the notifications read.
-MAINTENANCE_SOURCES = dict(SOURCES)
+def replace_audio_tasks() -> list[Task]:
+    """Replace audio (a video or an uploaded file): the latest few, so the
+    maintenance line sees the one it started running until it ends."""
+
+    return [
+        Task(
+            key=f'replace_audio:{run["id"]}',
+            kind='replace_audio',
+            title=f'Replace audio: {run["file"]}',
+            state=run['state'],
+            error=run['error'] if run['state'] == 'failed' else '',
+        )
+        for run in library_tools_routes.replace_runs()
+    ]
+
+
+#: What the Maintenance page and the coordinator see: the sources the
+#: notifications read, and the library jobs that send no notifications
+#: of their own (they have no notification setting yet).
+MAINTENANCE_SOURCES = {
+    **SOURCES,
+    'replace_audio': replace_audio_tasks,
+}
 
 
 def maintenance_tasks() -> list[Task]:
