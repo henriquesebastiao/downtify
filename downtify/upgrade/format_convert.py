@@ -267,7 +267,13 @@ def _embedded_lyrics(path: Path) -> str:
             values = None
         if values:
             return str(values[0])
-    values = tags.get('\xa9lyr') if hasattr(tags, 'get') else None
+    # MP4's own lyrics atom. Vorbis comments (FLAC, Ogg) refuse a key
+    # that isn't plain ASCII with a ValueError rather than answering
+    # "none", so a FLAC without lyrics must not get this far unguarded.
+    try:
+        values = tags.get('\xa9lyr') if hasattr(tags, 'get') else None
+    except (ValueError, KeyError):
+        values = None
     return str(values[0]) if values else ''
 
 
