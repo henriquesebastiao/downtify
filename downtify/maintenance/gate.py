@@ -142,3 +142,22 @@ def queue_scheduled(kind: str, options: Optional[dict] = None) -> None:
         logger.opt(exception=True).warning(
             'maintenance: could not queue scheduled {}', kind
         )
+
+
+def queue_scheduled_or_start(kind: str, options: Optional[dict] = None) -> Any:
+    """What a timetable calls when its run is due: the run joins the end
+    of the line (:func:`queue_scheduled`), and None is returned.
+
+    Without a coordinator (a maintenance file that could not be loaded,
+    or a test that never built one) nothing would ever start it, so it
+    starts at once, as before the line existed, and its start's own
+    answer is returned. Call it on the event loop; that start's errors
+    are raised."""
+
+    if coordinator_module.coordinator is None:
+        spec = jobs.get(kind)
+        if spec is None:
+            raise ValueError(f'unknown heavy job: {kind}')
+        return spec.build(dict(options or {}))()
+    queue_scheduled(kind, options)
+    return None
