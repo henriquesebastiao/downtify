@@ -225,21 +225,6 @@
             size="sm"
             @click="nowPlaying.open('queue')"
           />
-          <UiMenu
-            v-if="fits('sleepTimer')"
-            :items="sleepMenu"
-            :label="t('player.sleepTimer')"
-            size="sm"
-          >
-            <template #trigger>
-              <UiIconButton
-                icon="timer"
-                :label="t('player.sleepTimer')"
-                :active="Boolean(player.sleepAt.value)"
-                size="sm"
-              />
-            </template>
-          </UiMenu>
           <!-- Always here: a slider while there's room for one, else a
              button that opens it. -->
           <VolumeControl
@@ -319,11 +304,7 @@ import { useSmoothTime } from '../player/useSmoothTime'
 import VolumeControl from '../player/VolumeControl.vue'
 import PlayerDivider from './PlayerDivider.vue'
 import { useMiniPlayerLayout } from './miniPlayerLayout'
-import {
-  CONTROL_PRIORITY,
-  planControls,
-  sleepTimerMenuItems,
-} from './playerControls'
+import { CONTROL_PRIORITY, planControls } from './playerControls'
 import { usePlayer } from '/src/model/player'
 import { useDownloadManager, useProgressTracker } from '/src/model/download'
 import { useLibrary } from '/src/model/library'
@@ -498,8 +479,6 @@ function fits(id) {
   return plan.value.shown.has(id)
 }
 
-const sleepMenu = computed(() => sleepTimerMenuItems(player, t))
-
 const moreItems = computed(() => {
   const items = []
   for (const id of plan.value.overflow) {
@@ -507,9 +486,6 @@ const moreItems = computed(() => {
       items.push({
         heading: `${formatDuration(player.currentTime.value)} / ${formatDuration(player.duration.value)}`,
       })
-    } else if (id === 'sleepTimer') {
-      if (items.length) items.push({ divider: true })
-      items.push(...sleepMenu.value, { divider: true })
     } else if (id === 'repeat') {
       items.push({
         label: repeatLabel.value,
