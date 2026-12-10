@@ -1,9 +1,17 @@
+import dataclasses
+import json
+
+import pytest
+
 from downtify.integrations.notifications import Task
+from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import gate, jobs
 from downtify.maintenance.coordinator import (
     HEAVY_KINDS,
     Coordinator,
     NotReady,
 )
+from downtify.maintenance.jobs import CannotRebuild, JobSpec
 from downtify.maintenance.memory import MemoryReading
 
 GB = 1024**3
@@ -505,3 +513,273 @@ def test_view_says_when_the_line_is_held_by_memory():
     rig2.tasks = [doctor_task()]
     rig2.coord.request('loudness', lambda: None)
     assert rig2.coord.view()['held'] is False
+
+
+# ── hand fixes, scheduled runs and dependency skips ─────────────────────
+
+
+@pytest.fixture
+def registry():
+    """Kinds a test registers (or replaces) are put back afterwards."""
+
+    saved = jobs.all_specs()
+    yield jobs
+    with jobs._lock:
+        jobs._specs.clear()
+        jobs._specs.update(saved)
+
+
+def _hand_fix(kind):
+    return _spec(kind, hand_fix=True, unique=False)
+
+
+def _spec(kind, build=None, **kwargs):
+    """A test kind whose task is a Doctor task titled after the kind."""
+
+    if build is not None:
+        kwargs['build'] = build
+    return JobSpec(kind, kind.title(), 'Settings', 'doctor', kind, **kwargs)
+
+
+def _with_after(kind, after):
+    return dataclasses.replace(jobs.get(kind), after=after)
+
+
+def formats_task(state='running'):
+    return Task(
+        key='doctor:formats',
+        kind='doctor',
+        title='Doctor: find formats',
+        state=state,
+    )
+
+
+def test_hand_fix_goes_to_front_in_order(registry):
+    registry.register(_hand_fix('h1'))
+    registry.register(_hand_fix('h2'))
+    rig = Rig(used=0.9)  # on hold: everything waits
+    rig.coord.request('doctor_health', lambda: None)
+    rig.coord.request('loudness', lambda: None)
+    rig.coord.request('h1', lambda: None)
+    rig.coord.request('h2', lambda: None)
+    assert _waiting_kinds(rig) == ['h1', 'h2', 'doctor_health', 'loudness']
+
+
+def test_hand_fix_is_never_merged_with_one_already_waiting(registry):
+    registry.register(_hand_fix('h1'))
+    rig = Rig(used=0.9)
+    a = rig.coord.request('h1', lambda: None)
+    b = rig.coord.request('h1', lambda: None)
+    assert a['run_id'] != b['run_id']
+    assert _waiting_kinds(rig) == ['h1', 'h1']
+
+
+def test_hand_fix_starts_at_once_when_nothing_runs(registry):
+    registry.register(_hand_fix('h1'))
+    rig = Rig()
+    out = rig.coord.request('h1', lambda: 'ok')
+    assert out['state'] == 'running'
+    assert out['result'] == 'ok'
+
+
+def test_scheduled_run_not_duplicated(registry):
+    built = []
+
+    def build(options):
+        built.append(dict(options))
+        return lambda: None
+
+    registry.register(_spec('sched', build, unique=False))
+    rig = Rig(used=0.9)
+    rig.coord.request('loudness', lambda: None)
+    rig.coord.request('sched', None, scheduled=True)
+    rig.coord.request('sched', None, scheduled=True)
+    assert _waiting_kinds(rig) == ['loudness', 'sched']
+    # Not built until its turn comes.
+    assert built == []
+    # A scheduled run goes to the end, never ahead of what waits.
+    rig.coord.request('doctor_health', lambda: None)
+    rig.coord.request('doctor_health', None, scheduled=True)
+    assert _waiting_kinds(rig) == ['loudness', 'sched', 'doctor_health']
+
+
+def test_scheduled_run_not_added_while_one_runs(registry):
+    registry.register(_spec('sched', lambda options: (lambda: None)))
+    rig = Rig()
+    out = rig.coord.request('sched', lambda: None)
+    assert out['state'] == 'running'
+    rig.coord.request('sched', None, scheduled=True)
+    assert _waiting_kinds(rig) == []
+
+
+def test_queued_run_is_built_from_the_registry_when_its_turn_comes(
+    registry,
+):
+    calls = []
+
+    def build(options):
+        return lambda: calls.append(options['n'])
+
+    registry.register(_spec('lazy', build))
+    rig = Rig(used=0.5)
+    rig.tasks = [doctor_task()]
+    out = rig.coord.request('lazy', None, options={'n': 7})
+    assert out['state'] == 'waiting'
+    assert calls == []
+    rig.tasks = []
+    rig.coord.tick()
+    assert calls == [7]
+
+
+def test_immediate_start_builds_from_the_registry(registry):
+    registry.register(
+        _spec('lazy', lambda options: (lambda: options['n'] * 2))
+    )
+    rig = Rig()
+    out = rig.coord.request('lazy', None, options={'n': 4})
+    assert out['state'] == 'running'
+    assert out['result'] == 8
+
+
+def test_cannot_rebuild_at_immediate_start_is_raised(registry):
+    registry.register(_spec('nope'))
+    rig = Rig()
+    with pytest.raises(CannotRebuild):
+        rig.coord.request('nope', None)
+    view = rig.coord.view()
+    assert view['running'] == [] and view['waiting'] == []
+
+
+def test_cannot_rebuild_at_its_turn_is_recorded_as_failed(registry):
+    registry.register(_spec('nope'))
+    rig = Rig(used=0.5)
+    rig.tasks = [doctor_task()]
+    rig.coord.request('nope', None)
+    rig.tasks = []
+    rig.coord.tick()
+    (hist,) = rig.coord.view()['history']
+    assert hist['state'] == 'failed'
+    assert 'saved options' in hist['error']
+
+
+def test_waiting_answer_names_the_job_ahead():
+    rig = Rig(used=0.5)  # one slot
+    first = rig.coord.request('doctor_health', lambda: None)
+    assert first['state'] == 'running'
+    second = rig.coord.request('loudness', lambda: None)
+    assert second['ahead_title'] == 'Doctor health check'
+    third = rig.coord.request('doctor_broken', lambda: None)
+    assert third['ahead_title'] == 'Loudness scan'
+    paused = Rig()
+    paused.coord.set_paused(True)
+    alone = paused.coord.request('loudness', lambda: None)
+    assert alone['ahead_title'] is None
+
+
+def _three_with_formats_running(rig, started):
+    out = rig.coord.request('doctor_formats', lambda: None)
+    assert out['state'] == 'running'
+    rig.coord.request('loudness', lambda: started.append('loudness'))
+    rig.coord.request(
+        'doctor_convert', lambda: started.append('doctor_convert')
+    )
+    rig.tasks = [formats_task()]
+    rig.coord.tick()  # the run joins its task
+
+
+def test_failed_prereq_skips_dependents_only(registry):
+    registry.register(_with_after('doctor_convert', ('doctor_formats',)))
+    rig = Rig(used=0.5)  # one slot
+    started = []
+    _three_with_formats_running(rig, started)
+    rig.tasks = [formats_task('failed')]
+    rig.coord.tick()
+    view = rig.coord.view()
+    by_kind = {h['kind']: h for h in view['history']}
+    assert by_kind['doctor_formats']['state'] == 'failed'
+    assert by_kind['doctor_convert']['state'] == 'skipped'
+    assert by_kind['doctor_convert']['error'] == (
+        'Find formats to convert failed'
+    )
+    assert started == ['loudness']
+    assert _waiting_kinds(rig) == []
+    titles = [t for t, _x in _maintenance(rig)]
+    assert 'Skipped: Convert to MP3' in titles
+
+
+def test_stopped_prereq_also_skips(registry):
+    registry.register(_with_after('doctor_convert', ('doctor_formats',)))
+    rig = Rig(used=0.5)
+    started = []
+    _three_with_formats_running(rig, started)
+    rig.tasks = [formats_task('stopped')]
+    rig.coord.tick()
+    by_kind = {h['kind']: h for h in rig.coord.view()['history']}
+    assert by_kind['doctor_convert']['state'] == 'skipped'
+    assert by_kind['doctor_convert']['error'] == (
+        'Find formats to convert stopped'
+    )
+    assert started == ['loudness']
+
+
+def test_done_prereq_skips_nothing(registry):
+    registry.register(_with_after('doctor_convert', ('doctor_formats',)))
+    rig = Rig(used=0.5)
+    started = []
+    _three_with_formats_running(rig, started)
+    rig.tasks = [formats_task('done')]
+    rig.coord.tick()
+    assert started == ['loudness']
+    assert _waiting_kinds(rig) == ['doctor_convert']
+
+
+def test_dependent_queued_before_prereq_not_skipped(registry):
+    registry.register(_with_after('doctor_convert', ('doctor_formats',)))
+    rig = Rig(used=0.9)  # on hold: everything waits
+    started = []
+
+    def bad():
+        raise RuntimeError('no library')
+
+    rig.coord.request(
+        'doctor_convert', lambda: started.append('doctor_convert')
+    )
+    formats = rig.coord.request('doctor_formats', bad)
+    rig.coord.move(formats['run_id'], 1)
+    assert _waiting_kinds(rig) == ['doctor_formats', 'doctor_convert']
+    rig.used = 0.1
+    rig.now += 100
+    rig.coord.tick()  # formats fails to start; convert still has its turn
+    view = rig.coord.view()
+    assert [h['kind'] for h in view['history']] == ['doctor_formats']
+    assert view['history'][0]['state'] == 'failed'
+    assert started == ['doctor_convert']
+
+
+def test_gate_queue_scheduled_without_coordinator_is_a_no_op(monkeypatch):
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
+    assert gate.queue_scheduled('loudness') is None
+
+
+def test_gate_queue_scheduled_adds_to_the_end(monkeypatch, registry):
+    built = []
+    registry.register(
+        _spec('sched', lambda options: built.append(options) or (lambda: None))
+    )
+    rig = Rig(used=0.9)
+    monkeypatch.setattr(coordinator_module, 'coordinator', rig.coord)
+    rig.coord.request('loudness', lambda: None)
+    gate.queue_scheduled('sched', {'a': 1})
+    gate.queue_scheduled('sched', {'a': 1})
+    gate.queue_scheduled('not_a_kind')  # logged, not raised
+    assert _waiting_kinds(rig) == ['loudness', 'sched']
+    assert rig.coord.view()['waiting'][1]['options'] == {'a': 1}
+
+
+def test_waiting_response_carries_the_job_ahead():
+    rig = Rig(used=0.5)
+    rig.coord.request('doctor_health', lambda: None)
+    out = rig.coord.request('loudness', lambda: None)
+    body = json.loads(gate.waiting_response(out).body)
+    assert body['ahead_title'] == 'Doctor health check'
+    assert body['position'] == 1

@@ -136,6 +136,10 @@ class Coordinator:
         #: Run ids a restart stopped, not yet announced, and since when.
         self._to_announce: list[str] = []
         self._configured_clock: Optional[float] = None
+        #: Counts requests, so "queued after" never ties like times can.
+        self._seq = 0
+        #: Notifications decided under the lock, sent once it is released.
+        self._notes: list[tuple[str, str]] = []
 
     def _notify(self, title: str, text: str) -> None:
         """Send a ``maintenance`` notification; never raises (no lock)."""
@@ -144,6 +148,14 @@ class Coordinator:
             self._emit(EVENT, title, text)
         except Exception:
             logger.opt(exception=True).debug('maintenance: emit failed')
+
+    def _send_notes(self) -> None:
+        """Send the notifications collected under the lock (no lock)."""
+
+        with self._lock:
+            notes, self._notes = self._notes, []
+        for title, text in notes:
+            self._notify(title, text)
 
     def touch(self) -> None:
         """The page was just served: read the sources on every tick for a
@@ -226,18 +238,23 @@ class Coordinator:
 
     # -- helpers (lock held) ---------------------------------------------
 
-    @staticmethod
-    def _new_run(kind: str, options: Optional[dict]) -> dict:
-        return {
+    def _new_run(self, kind: str, options: Optional[dict]) -> dict:
+        self._seq += 1
+        run = {
             'run_id': uuid.uuid4().hex[:12],
             'kind': kind,
             'options': dict(options or {}),
             'state': 'waiting',
             'requested_at': _now_iso(),
+            'seq': self._seq,
             'started_at': None,
             'finished_at': None,
             'error': None,
         }
+        spec = jobs.get(kind)
+        if spec is not None and spec.hand_fix:
+            run['hand_fix'] = True
+        return run
 
     def _finish(
         self, run: dict, state: str, error: Optional[str] = None
@@ -251,6 +268,72 @@ class Coordinator:
         run['error'] = error or None
         self._history.insert(0, run)
         del self._history[HISTORY_MAX:]
+        if state in ('failed', 'stopped'):
+            self._skip_dependents(run, state)
+
+    def _skip_dependents(self, run: dict, state: str) -> None:
+        """A step failed or was stopped: the waiting runs asked for after
+        it that need it are finished as skipped. A run asked for before
+        it is left alone (the user put this step ahead of it)."""
+
+        spec = HEAVY_KINDS.get(run['kind'])
+        title = spec.title if spec is not None else run['kind']
+        seq = run.get('seq', 0)
+        for other in list(self._waiting):
+            other_spec = HEAVY_KINDS.get(other['kind'])
+            if (
+                other_spec is None
+                or run['kind'] not in other_spec.after
+                or other.get('seq', 0) <= seq
+            ):
+                continue
+            self._waiting.remove(other)
+            self._finish(other, 'skipped', f'{title} {state}')
+            self._notes.append(
+                (
+                    f'Skipped: {other_spec.title}',
+                    f'It needs {title}, which {state}.',
+                )
+            )
+
+    def _ahead_title(self, run: dict) -> Optional[str]:
+        """The title of the run just ahead of a waiting *run*: the one
+        before it in line, or the running job when it is first."""
+
+        index = self._waiting.index(run)
+        if index > 0:
+            ahead = self._waiting[index - 1]
+        elif self._running:
+            ahead = self._running[-1]
+        else:
+            return None
+        spec = HEAVY_KINDS.get(ahead['kind'])
+        return spec.title if spec is not None else ahead['kind']
+
+    def _waiting_answer(self, run: dict) -> dict:
+        return {
+            'run_id': run['run_id'],
+            'state': 'waiting',
+            'position': self._waiting.index(run) + 1,
+            'result': None,
+            'ahead_title': self._ahead_title(run),
+        }
+
+    @staticmethod
+    def _build(kind: str, options: dict) -> Callable[[], Any]:
+        """Make the start of a run from the registry. A kind that starts
+        on the event loop is sent there when called from a thread."""
+
+        spec = jobs.get(kind)
+        if spec is None:
+            raise jobs.CannotRebuild(f'Unknown job: {kind}')
+        start = spec.build(dict(options or {}))
+        if spec.on_loop:
+            # The gate imports this module, so it is imported here.
+            from downtify.maintenance import gate
+
+            start = gate._on_loop(start)
+        return start
 
     def _mark_started(self, run: dict, tasks: list[Task]) -> None:
         run['state'] = 'running'
@@ -308,16 +391,30 @@ class Coordinator:
     def request(
         self,
         kind: str,
-        start: Callable[[], Any],
+        start: Optional[Callable[[], Any]] = None,
         *,
         options: Optional[dict] = None,
         use_cache: bool = False,
+        scheduled: bool = False,
     ) -> dict:
-        """*use_cache*: decide from what the last :meth:`refresh` or
-        :meth:`tick` read, without calling a source or the memory reader
-        (for the event loop, where a slow source would freeze the app)."""
+        """Ask for a turn for *kind*.
 
-        if kind not in HEAVY_KINDS:
+        *start*: what starts the job. When None it is made from the
+        registry (``build``) only when the run actually starts.
+
+        *use_cache*: decide from what the last :meth:`refresh` or
+        :meth:`tick` read, without calling a source or the memory reader
+        (for the event loop, where a slow source would freeze the app).
+
+        *scheduled*: a run the timetable asks for. It only goes to the end
+        of the line, never starts here, and is not added when a run of
+        that kind already waits or runs.
+
+        Hand-fix kinds go in front of the line, after the hand fixes
+        already there."""
+
+        spec = jobs.get(kind)
+        if spec is None:
             raise ValueError(f'unknown heavy job: {kind}')
         if use_cache:
             # Never a source or the reader. With no reading yet (the first
@@ -333,14 +430,19 @@ class Coordinator:
             tasks = self._sources()
             reading = self._read()
         with self._lock:
-            for i, run in enumerate(self._waiting):
-                if run['kind'] == kind:
-                    return {
-                        'run_id': run['run_id'],
-                        'state': 'waiting',
-                        'position': i + 1,
-                        'result': None,
-                    }
+            if scheduled:
+                for run in self._running:
+                    if run['kind'] == kind:
+                        return {
+                            'run_id': run['run_id'],
+                            'state': 'running',
+                            'position': None,
+                            'result': None,
+                        }
+            if scheduled or spec.unique:
+                for run in self._waiting:
+                    if run['kind'] == kind:
+                        return self._waiting_answer(run)
             # Starting again replaces the "stopped by a restart" row.
             self._interrupted = [
                 r for r in self._interrupted if r['kind'] != kind
@@ -351,7 +453,8 @@ class Coordinator:
             )
             run = self._new_run(kind, options)
             if (
-                not self._paused
+                not scheduled
+                and not self._paused
                 and not self._waiting
                 and self._free_slot(tasks, self._level.level)
             ):
@@ -359,24 +462,32 @@ class Coordinator:
                 self._save()
                 immediate = True
             else:
-                self._waiting.append(run)
-                self._starts[run['run_id']] = start
+                if spec.hand_fix and not scheduled:
+                    index = 0
+                    while index < len(self._waiting) and self._waiting[
+                        index
+                    ].get('hand_fix'):
+                        index += 1
+                    self._waiting.insert(index, run)
+                else:
+                    self._waiting.append(run)
+                if start is not None:
+                    self._starts[run['run_id']] = start
                 self._save()
                 immediate = False
-                position = len(self._waiting)
+                answer = self._waiting_answer(run)
         if not immediate:
-            self._notify(
-                f'Waiting its turn: {HEAVY_KINDS[kind].title}',
-                f'Number {position} in line. It starts by itself when '
-                'other heavy jobs finish and memory allows.',
-            )
-            return {
-                'run_id': run['run_id'],
-                'state': 'waiting',
-                'position': position,
-                'result': None,
-            }
+            if not scheduled:
+                self._notify(
+                    f'Waiting its turn: {spec.title}',
+                    f'Number {answer["position"]} in line. It starts by '
+                    'itself when other heavy jobs finish and memory '
+                    'allows.',
+                )
+            return answer
         try:
+            if start is None:
+                start = self._build(kind, run['options'])
             result = start()
         except NotReady:
             # Not able to begin after all (a Doctor job began meanwhile):
@@ -390,13 +501,8 @@ class Coordinator:
                 self._waiting.insert(0, run)
                 self._starts[run['run_id']] = start
                 self._save()
-                position = self._waiting.index(run) + 1
-            return {
-                'run_id': run['run_id'],
-                'state': 'waiting',
-                'position': position,
-                'result': None,
-            }
+                answer = self._waiting_answer(run)
+            return answer
         except BaseException:
             with self._lock:
                 if run in self._running:
@@ -500,6 +606,7 @@ class Coordinator:
             now = self._clock()
             self._record_samples(tasks, now)
             ended = self._reconcile(tasks, by_key, now)
+        self._send_notes()
         if ended:
             trim()  # can block: never under the lock
         if ended:
@@ -657,7 +764,8 @@ class Coordinator:
                 self._save()
             try:
                 if start is None:
-                    raise RuntimeError('Nothing to start')
+                    # Queued without a start: made from the registry now.
+                    start = self._build(run['kind'], run['options'])
                 start()
             except NotReady:
                 with self._lock:
@@ -680,6 +788,7 @@ class Coordinator:
                     f'It waited its turn, then failed to start: '
                     f'{str(exc)[:200] or type(exc).__name__}',
                 )
+                self._send_notes()
 
     # -- reading ---------------------------------------------------------
 

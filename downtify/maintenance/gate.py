@@ -12,8 +12,10 @@ import asyncio
 from typing import Any, Callable, Optional
 
 from fastapi.responses import JSONResponse
+from loguru import logger
 
 from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import jobs
 
 #: The server's event loop, once a route has run on it. A start that
 #: needs the loop (it creates a task) is sent back here when the
@@ -53,24 +55,40 @@ def waiting_response(out: dict) -> JSONResponse:
             'waiting': True,
             'position': out['position'],
             'run_id': out['run_id'],
+            # The page says "Queued: runs after <title>".
+            'ahead_title': out.get('ahead_title'),
         },
     )
 
 
 async def run(
     kind: str,
-    start: Callable[[], Any],
+    start: Optional[Callable[[], Any]] = None,
     *,
     options: Optional[dict] = None,
-    on_loop: bool = True,
+    on_loop: Optional[bool] = None,
+    scheduled: bool = False,
 ) -> Any:
     """*start*'s own result when it starts at once, else a 202.
 
-    *on_loop*: *start* creates tasks on the event loop (Doctor, Low
-    bitrate). Otherwise it may block, so it runs in a worker thread."""
+    *start*: when None it is made from the kind's registered ``build``
+    (by the coordinator, only when the run starts).
 
+    *on_loop*: *start* creates tasks on the event loop (Doctor, Low
+    bitrate). Otherwise it may block, so it runs in a worker thread.
+    When None it comes from the kind's spec.
+
+    *scheduled*: see :meth:`Coordinator.request`."""
+
+    spec = jobs.get(kind)
+    if on_loop is None:
+        on_loop = spec.on_loop if spec is not None else True
     coord = coordinator_module.coordinator
     if coord is None:
+        if start is None:
+            if spec is None:
+                raise ValueError(f'unknown heavy job: {kind}')
+            start = spec.build(dict(options or {}))
         if on_loop:
             return start()
         return await asyncio.to_thread(start)
@@ -86,12 +104,41 @@ async def run(
         except asyncio.TimeoutError:
             pass
         out = coord.request(
-            kind, _on_loop(start), options=options, use_cache=True
+            kind,
+            _on_loop(start) if start is not None else None,
+            options=options,
+            use_cache=True,
+            scheduled=scheduled,
         )
     else:
         out = await asyncio.to_thread(
-            coord.request, kind, start, options=options
+            coord.request,
+            kind,
+            start,
+            options=options,
+            scheduled=scheduled,
         )
     if out['state'] == 'waiting':
         return waiting_response(out)
     return out['result']
+
+
+def queue_scheduled(kind: str, options: Optional[dict] = None) -> None:
+    """Put a run the timetable asks for at the end of the line.
+
+    Safe from any thread and never blocks on a source (it decides from
+    the last reading). Nothing happens without a coordinator, or when a
+    run of that kind already waits or runs. Errors are logged, not
+    raised."""
+
+    coord = coordinator_module.coordinator
+    if coord is None:
+        return
+    try:
+        coord.request(
+            kind, None, options=options, scheduled=True, use_cache=True
+        )
+    except Exception:
+        logger.opt(exception=True).warning(
+            'maintenance: could not queue scheduled {}', kind
+        )
