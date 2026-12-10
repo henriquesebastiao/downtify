@@ -1465,3 +1465,34 @@ def test_a_queued_upgrade_scan_keeps_its_options(client, rig, monkeypatch):
     rig.coord.tick()
     (options,) = app_state.state.upgrade_runner.scans
     assert tuple(options.categories) == ('artwork',)
+
+
+def test_low_bitrate_replacements_are_a_task_while_they_run(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_replace_run', None)
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_replacements',
+        {'a.mp3': {'state': 'downloading'}, 'b.mp3': {'state': 'queued'}},
+    )
+    assert notification_routes.low_bitrate_replace_tasks() == []
+    low_bitrate_routes._join_replace_run(['a.mp3', 'b.mp3'])
+    (task,) = notification_routes.low_bitrate_replace_tasks()
+    assert (task.kind, task.state, task.total) == ('low_bitrate', 'running', 2)
+    assert task.title.startswith('Low bitrate: replacing')
+    low_bitrate_routes._replacements['a.mp3']['state'] = 'done'
+    low_bitrate_routes._replacements['b.mp3']['state'] = 'error'
+    (done,) = notification_routes.low_bitrate_replace_tasks()
+    assert (done.key, done.state, done.done) == (task.key, 'done', 2)
+
+
+def test_replace_audio_is_a_task_while_it_runs(monkeypatch):
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    monkeypatch.setattr(library_tools, '_replace_runs', [])
+    run = library_tools._replace_run('a.mp3')
+    (task,) = notification_routes.replace_audio_tasks()
+    assert (task.kind, task.state) == ('replace_audio', 'running')
+    assert task.title.startswith('Replace audio')
+    library_tools._end_run(run, 'failed', 'no audio')
+    (task,) = notification_routes.replace_audio_tasks()
+    assert (task.state, task.error) == ('failed', 'no audio')

@@ -556,6 +556,37 @@ SOURCES = {
 }
 
 
+def low_bitrate_replace_tasks() -> list[Task]:
+    """The Low bitrate page's latest replacements: running while any of
+    its files is queued, downloading or being placed."""
+
+    run = low_bitrate_routes.replace_report()
+    if not run:
+        return []
+    total = int(run['total'])
+    if run['active']:
+        state = 'running'
+    elif total and int(run['failed']) == total:
+        state = 'failed'
+    else:
+        state = 'done'
+    return [
+        Task(
+            key=f'low_bitrate_replace:{run["id"]}',
+            kind='low_bitrate',
+            title='Low bitrate: replacing with better copies',
+            state=state,
+            done=int(run['done']) + int(run['failed']),
+            total=total,
+            summary=[
+                ('Replaced', f'{int(run["done"]):,}'),
+                ('Failed', f'{int(run["failed"]):,}'),
+            ],
+            error='Every replacement failed' if state == 'failed' else '',
+        )
+    ]
+
+
 def replace_audio_tasks() -> list[Task]:
     """Replace audio (a video or an uploaded file): the latest few, so the
     maintenance line sees the one it started running until it ends."""
@@ -577,6 +608,7 @@ def replace_audio_tasks() -> list[Task]:
 #: of their own (they have no notification setting yet).
 MAINTENANCE_SOURCES = {
     **SOURCES,
+    'low_bitrate_replace': low_bitrate_replace_tasks,
     'replace_audio': replace_audio_tasks,
 }
 
