@@ -112,12 +112,20 @@ def _finish(job: dict[str, Any]) -> None:
     job['finished_at'] = _now()
     result = job.get('result') or {}
     logger.info(
-        'ratings: run {} (preview={}): rated {}, skipped {}, not found {}',
+        'ratings: run {} (preview={}): rated {}, skipped {} ({}), '
+        'not found {}, library {}',
         job['state'],
         job['preview'],
         result.get('rated', 0),
         result.get('skipped', 0),
+        ', '.join(
+            f'{reason} {n}'
+            for reason, n in (result.get('skipped_by') or {}).items()
+            if n
+        )
+        or 'none',
         result.get('not_found', 0),
+        result.get('total', 0),
     )
     state = _read_state()
     state['last_run'] = {
