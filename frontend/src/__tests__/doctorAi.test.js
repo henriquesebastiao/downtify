@@ -14,7 +14,7 @@ describe('Doctor AI helper connection setups', () => {
   it('gives Claude Code one command with the key as a header', () => {
     const url = 'http://zima.local:8000/api/doctor/ai/mcp'
     expect(connectionSnippet('code', url, KEY)).toBe(
-      `claude mcp add --transport http downtify-doctor ${url} ` +
+      `claude mcp add --transport http downtify ${url} ` +
         `--header "Authorization: Bearer ${KEY}"`
     )
   })
@@ -22,7 +22,7 @@ describe('Doctor AI helper connection setups', () => {
   it('gives Claude Desktop an mcp-remote bridge with the key in env', () => {
     const url = 'http://192.168.1.20:8000/api/doctor/ai/mcp'
     const config = JSON.parse(connectionSnippet('desktop', url, KEY))
-    const server = config.mcpServers['downtify-doctor']
+    const server = config.mcpServers.downtify
     expect(server.command).toBe('npx')
     expect(server.args).toEqual([
       '-y',
@@ -37,9 +37,8 @@ describe('Doctor AI helper connection setups', () => {
 
   it('asks for --allow-http only for plain http away from this computer', () => {
     const args = (url) =>
-      JSON.parse(connectionSnippet('desktop', url, KEY)).mcpServers[
-        'downtify-doctor'
-      ].args
+      JSON.parse(connectionSnippet('desktop', url, KEY)).mcpServers.downtify
+        .args
     expect(args('https://music.example.com/api/doctor/ai/mcp')).not.toContain(
       '--allow-http'
     )

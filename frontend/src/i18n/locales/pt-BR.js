@@ -3848,7 +3848,7 @@ export default {
     keeps: 'Mantido',
     ai: {
       title: 'Assistente de IA',
-      hint: 'Deixe um assistente de IA como o Claude revisar com você o que o Doctor encontrou. Diga com palavras simples o que você quer: ele explica cada grupo e sugere o que fazer, e você decide.',
+      hint: 'Deixe um assistente de IA como o Claude ou o ChatGPT cuidar da sua biblioteca com você: o que o Doctor encontrou, downloads, monitoramentos, conversões e melhorias. Diga com palavras simples o que você quer: ele explica, sugere o que fazer e você decide.',
       helper: 'Assistente de IA',
       offHint:
         'Desligado. Ligue quando quiser ajuda. Ele para sozinho após 2 horas sem uso e quando o Downtify reinicia.',
@@ -3870,7 +3870,7 @@ export default {
       whoChatgpt:
         'ChatGPT: precisa do modo desenvolvedor (não está em todos os planos) e do mesmo acesso pela internet.',
       scope:
-        'Ele atua em todas as seções do Doctor: playlists duplicadas, músicas duplicadas (inclusive remixes e outras versões que a verificação não agrupa), músicas baixadas de novo com um novo ID do Spotify, sobras do slskd e Navidrome. Ele olha e sugere; nada muda até uma sugestão ser aplicada.',
+        'Ele trabalha em todas as seções do Doctor (playlists e músicas duplicadas, repetições com um novo ID do Spotify, sobras do slskd, Navidrome) e no resto da biblioteca: a fila de downloads e as músicas que falharam, os monitoramentos e o que falta neles, encontrar músicas para converter, baixar de novo, completar ou melhorar, as playlists e a lixeira de músicas. Ele pode olhar e rodar verificações a qualquer momento; nada muda até você aplicar uma sugestão.',
       connectTitle: 'Conecte seu assistente',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3882,7 +3882,7 @@ export default {
       otherHint:
         'Qualquer app que fale MCP por HTTP: passe este endereço e este cabeçalho.',
       keyHint:
-        'A chave muda toda vez que você liga o assistente e para de funcionar quando você o desliga. Não compartilhe: enquanto o assistente estiver ligado, quem a tiver pode mudar suas playlists.',
+        'A chave muda toda vez que você inicia o assistente e para de funcionar quando você o desliga. Guarde-a só para você: enquanto o assistente estiver ligado, quem tiver a chave pode usar sua biblioteca como um admin.',
       copy: 'Copiar',
       copied: 'Copiado',
       copyFailed: 'Não foi possível copiar. Selecione o texto e copie à mão.',
@@ -3890,10 +3890,11 @@ export default {
       firstHint:
         'Cole isto para começar e depois diga o que quer com suas palavras.',
       firstMessage:
-        'Use as ferramentas do downtify-doctor para me ajudar a organizar minha biblioteca do Downtify. Comece com get_overview (rode uma verificação se ela for antiga) e depois me diga com palavras simples o que o Doctor encontrou em cada seção. Vá uma seção por vez: para cada achado, explique o que tem nele, o que muda e o que você recomenda. Não aplique nada: faça sugestões para eu revisar no Downtify.',
-      canApply: 'Deixar o assistente aplicar o que você aprovar no chat',
+        'Use as ferramentas do downtify para me ajudar a cuidar da minha biblioteca do Downtify. Comece com get_overview e get_tasks (rode uma verificação se ela for antiga) e depois me diga com palavras simples o que o Doctor encontrou e o que mais precisa de atenção: downloads que falharam, músicas para converter, músicas com defeito, álbuns incompletos. Vá uma coisa por vez: explique o que você encontrou e o que recomenda. Não aplique nada: faça sugestões para eu revisar no Downtify.',
+      canApply:
+        'Deixar o assistente fazer as mudanças que você aprovar no chat',
       canApplyHint:
-        'Desligado: você clica em Aplicar aqui. Ligado: depois que você disser sim no chat, o assistente pode aplicar essas sugestões sozinho. Desliga de novo sempre que o assistente é ligado.',
+        'Desligado: você toca em Aplicar aqui. Ligado: assim que você disser sim no chat, o assistente pode fazer essas mudanças sozinho (downloads, conversões, melhorias, reparos). Desliga de novo sempre que o assistente é iniciado.',
       suggestionsTitle: 'Sugestões do assistente',
       none: 'Nenhuma sugestão ainda.',
       decisionMerge: 'Juntar',
@@ -3931,6 +3932,26 @@ export default {
         songs: 'Músicas duplicadas',
         slskd: 'Sobras do slskd',
         navidrome: 'Navidrome',
+        actions: 'Tarefas da biblioteca',
+      },
+      action: {
+        download: 'Baixar músicas ({count})',
+        playlist_missing: 'Baixar o que falta numa playlist',
+        wanted: 'Baixar o que falta dos artistas monitorados',
+        watch: 'Monitorar uma playlist ou artista',
+        check_watch: 'Verificar monitoramentos agora ({count})',
+        convert: 'Converter para MP3 ({count})',
+        redownload: 'Baixar de novo músicas com defeito ({count})',
+        complete_albums: 'Completar álbuns ({count})',
+        library_upgrade: 'Melhorar capas, letras e tags',
+        youtube_upgrade: 'Melhorar downloads do YouTube',
+        low_bitrate: 'Substituir arquivos de bitrate baixo ({count})',
+        loudness: 'Medir o volume',
+        ratings: 'Gravar avaliações no Navidrome',
+        restore: 'Restaurar da lixeira de músicas ({count})',
+        create_playlist: 'Criar uma playlist',
+        edit_playlist: 'Alterar uma playlist ({count})',
+        rename_playlist: 'Renomear uma playlist',
       },
       ndKind: {
         import: 'Importada de um M3U',

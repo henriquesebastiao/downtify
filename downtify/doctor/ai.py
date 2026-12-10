@@ -1,4 +1,4 @@
-"""The Doctor's AI helper: an MCP server an AI assistant connects to.
+"""The AI helper: an MCP server an AI assistant connects to.
 
 An admin starts it in Settings > Doctor > AI helper when they want an
 assistant (Claude Code, Claude Desktop, any MCP client) to help clean up
@@ -233,11 +233,13 @@ helper = Helper()
 # ---------------------------------------------------------------------------
 
 INSTRUCTIONS = """\
-You are connected to the Doctor of a Downtify server: a self-hosted
-music library (Spotify playlists downloaded as files, with M3U playlist
-files that Navidrome and other players read). The Doctor finds leftover
-problems; this helper lets you look at them, reason about them, and
-suggest repairs that the user approves. Its sections:
+You are connected to a Downtify server: a self-hosted music library
+(Spotify playlists downloaded as files, with M3U playlist files that
+Navidrome and other players read). You can look after the whole
+library with the user: what is running, the download queue and what
+failed, watches, scans that find songs to convert, download again,
+complete or upgrade, and the jobs that fix them. Its Doctor finds
+leftover problems and has these sections:
 
 - DUPLICATE PLAYLISTS: M3U files that hold one playlist. A merge keeps
   the file Downtify writes today ("keeper"), puts every song of all of
@@ -266,6 +268,25 @@ suggest repairs that the user approves. Its sections:
 - NAVIDROME: playlists Navidrome shows twice (an imported M3U and
   Downtify's API copy), imports whose M3U is gone, and more. Only
   playlists the health check flagged can be deleted.
+
+The rest of the library (tools below the Doctor's):
+- See: get_tasks (heavy jobs running or waiting), get_download_queue,
+  get_failed_downloads, get_library_summary, get_storage,
+  list_watches, get_wanted, list_incomplete_playlists, get_low_bitrate,
+  get_task_status, list_trash; search_online and look_up_link find
+  music to download.
+- Checks change nothing and run at once: find_formats_to_convert,
+  find_broken_songs, find_incomplete_albums, scan_library_upgrade,
+  find_better_copies, check_wanted. They run in the background: read
+  their findings with get_scan_results or get_task_status. Heavy jobs
+  take turns; a waiting one starts by itself (get_tasks). stop_task
+  and resume_download_queue pause and carry on.
+- Changes (download, watch, convert_to_mp3, redownload_broken,
+  complete_albums, upgrade_library, replace_low_bitrate, playlists...)
+  need a "reason". They wait as cards under Settings > Doctor > AI
+  helper for the user's Apply, unless ai_can_apply is on and you pass
+  user_agreed: true after the user agreed in this chat to exactly that
+  change: then they run now.
 
 Work like this:
 1. Call get_overview. If there is no health check, it is old, or a
@@ -1189,8 +1210,8 @@ async def handle(message: Any) -> Optional[dict[str, Any]]:
                 'protocolVersion': version,
                 'capabilities': {'tools': {'listChanged': False}},
                 'serverInfo': {
-                    'name': 'downtify-doctor',
-                    'title': 'Downtify Doctor',
+                    'name': 'downtify',
+                    'title': 'Downtify',
                     'version': __version__,
                 },
                 'instructions': INSTRUCTIONS,

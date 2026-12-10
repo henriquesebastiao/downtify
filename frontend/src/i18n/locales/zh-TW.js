@@ -3638,7 +3638,7 @@ export default {
     keeps: '保留',
     ai: {
       title: 'AI 助手',
-      hint: '讓 Claude 等 AI 助理和你一起檢視 Doctor 發現的問題。用平常的話告訴它你想要什麼：它會說明每一組並提出建議，由你決定。',
+      hint: '讓 Claude 或 ChatGPT 等 AI 助理和你一起照顧音樂庫：Doctor 的發現、下載、追蹤、轉換和升級。用平常的話告訴它你想要什麼：它會說明並建議怎麼做，由你決定。',
       helper: 'AI 助手',
       offHint:
         '已關閉。需要幫忙時再啟動。2 小時沒人使用或 Downtify 重新啟動時會自動停止。',
@@ -3658,7 +3658,7 @@ export default {
       whoChatgpt:
         'ChatGPT：需要它的開發者模式（不是每個方案都有）以及同樣的網際網路連線。',
       scope:
-        '它涵蓋醫生的每個部分：重複的播放清單、重複歌曲（包括檢查不會歸組的混音和其他版本）、以新的 Spotify ID 再次下載的歌曲、slskd 遺留檔案和 Navidrome。它只檢視和建議；在套用建議之前，什麼都不會改變。',
+        '它能處理 Doctor 的每個部分（重複的播放清單和歌曲、因新的 Spotify ID 重複下載的歌曲、slskd 殘留、Navidrome），也能處理音樂庫的其他部分：下載佇列和失敗的歌曲、追蹤項目及其缺少的內容、找出要轉換、重新下載、補齊或升級的歌曲、播放清單和音樂回收桶。它隨時可以查看和執行檢查；在你套用建議之前，什麼都不會改變。',
       connectTitle: '連線你的助理',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3669,17 +3669,17 @@ export default {
         '把它加到 claude_desktop_config.json（Settings › Developer › Edit Config），儲存後重新啟動 Claude Desktop。',
       otherHint: '任何支援 HTTP 方式 MCP 的應用程式：把這個網址和標頭告訴它。',
       keyHint:
-        '每次啟動助手都會產生新金鑰，停止後即失效。請勿分享：助手執行期間，持有金鑰的人可以變更你的播放清單。',
+        '每次啟動助手時金鑰都會更換，停止後即失效。請自己保管：助手執行期間，任何拿到它的人都能以管理員身分使用你的音樂庫。',
       copy: '複製',
       copied: '已複製',
       copyFailed: '無法複製。請選取文字後手動複製。',
       firstTitle: '給助理的第一則訊息',
       firstHint: '先貼上這段開始，再用自己的話說你想要什麼。',
       firstMessage:
-        '請用 downtify-doctor 工具幫我整理 Downtify 音樂庫。先呼叫 get_overview（如果檢查已經過時就重新檢查），然後用簡單的話告訴我醫生在每個部分發現了什麼。一次處理一個部分：對每一項發現，說明裡面有什麼、有什麼不同，以及你的建議。先不要套用任何變更：提出建議，我會在 Downtify 中檢視。',
-      canApply: '允許助理套用你在聊天中同意的內容',
+        '請使用 downtify 工具幫我照顧 Downtify 音樂庫。先呼叫 get_overview 和 get_tasks（如果健康檢查已過時就重新執行），然後用平常的話告訴我 Doctor 發現了什麼，以及還有哪些需要處理：下載失敗的歌曲、要轉換的歌曲、損壞的歌曲、不完整的專輯。一次處理一件事：說明你發現了什麼、建議怎麼做。不要套用任何變更：請提出建議，讓我在 Downtify 裡檢閱。',
+      canApply: '允許助理執行你在聊天中同意的變更',
       canApplyHint:
-        '關閉：在這裡由你按「套用」。開啟：你在聊天中同意後，助理可以自己套用這些建議。每次啟動助手時都會重新關閉。',
+        '關閉：你在這裡按「套用」。開啟：你在聊天裡同意後，助理可以自己執行這些變更（下載、轉換、升級、修復）。每次啟動助手時都會重新關閉。',
       suggestionsTitle: '助理的建議',
       none: '還沒有建議。',
       decisionMerge: '合併',
@@ -3716,6 +3716,26 @@ export default {
         songs: '重複歌曲',
         slskd: 'slskd 遺留檔案',
         navidrome: 'Navidrome',
+        actions: '音樂庫工作',
+      },
+      action: {
+        download: '下載歌曲（{count}）',
+        playlist_missing: '下載播放清單缺少的歌曲',
+        wanted: '下載追蹤的藝人缺少的歌曲',
+        watch: '追蹤播放清單或藝人',
+        check_watch: '立即檢查追蹤項目（{count}）',
+        convert: '轉換為 MP3（{count}）',
+        redownload: '重新下載損壞的歌曲（{count}）',
+        complete_albums: '補齊專輯（{count}）',
+        library_upgrade: '升級封面、歌詞和標籤',
+        youtube_upgrade: '升級 YouTube 下載',
+        low_bitrate: '替換低位元率檔案（{count}）',
+        loudness: '測量響度',
+        ratings: '將評分寫入 Navidrome',
+        restore: '從音樂回收桶還原（{count}）',
+        create_playlist: '建立播放清單',
+        edit_playlist: '修改播放清單（{count}）',
+        rename_playlist: '重新命名播放清單',
       },
       ndKind: {
         import: '從 M3U 匯入',

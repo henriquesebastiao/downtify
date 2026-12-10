@@ -3583,7 +3583,7 @@ export default {
     keeps: '保留',
     ai: {
       title: 'AI 助手',
-      hint: '让 Claude 等 AI 助手和你一起查看 Doctor 发现的问题。用平常的话告诉它你想要什么：它会解释每一组并给出建议，由你来决定。',
+      hint: '让 Claude 或 ChatGPT 等 AI 助手和你一起打理音乐库：Doctor 的发现、下载、关注、转换和升级。用平常的话告诉它你想要什么：它会说明并建议怎么做，由你决定。',
       helper: 'AI 助手',
       offHint:
         '已关闭。需要帮助时再启动。2 小时无人使用或 Downtify 重启时会自动停止。',
@@ -3603,7 +3603,7 @@ export default {
       whoChatgpt:
         'ChatGPT：需要它的开发者模式（并非所有套餐都有）以及同样的互联网访问。',
       scope:
-        '它覆盖医生的每个部分：重复的播放列表、重复歌曲（包括检查不会归组的混音和其他版本）、以新的 Spotify ID 再次下载的歌曲、slskd 遗留文件和 Navidrome。它只查看和建议；在应用建议之前，什么都不会改变。',
+        '它能处理 Doctor 的每个部分（重复的播放列表和歌曲、因新的 Spotify ID 重复下载的歌曲、slskd 残留、Navidrome），也能处理音乐库的其他部分：下载队列和失败的歌曲、关注项及其缺少的内容、查找要转换、重新下载、补全或升级的歌曲、播放列表和音乐回收站。它随时可以查看和运行检查；在你应用建议之前，什么都不会改变。',
       connectTitle: '连接你的助手',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3614,17 +3614,17 @@ export default {
         '把它加到 claude_desktop_config.json（Settings › Developer › Edit Config），保存后重启 Claude Desktop。',
       otherHint: '任何支持 HTTP 方式 MCP 的应用：把这个地址和请求头告诉它。',
       keyHint:
-        '每次启动助手都会生成新密钥，停止后即失效。请勿分享：助手运行期间，持有密钥的人可以更改你的播放列表。',
+        '每次启动助手时密钥都会更换，停止后即失效。请自己保管：助手运行期间，任何拿到它的人都能以管理员身份使用你的音乐库。',
       copy: '复制',
       copied: '已复制',
       copyFailed: '无法复制。请选中文字后手动复制。',
       firstTitle: '发给助手的第一条消息',
       firstHint: '先粘贴这段开始，再用自己的话说你想要什么。',
       firstMessage:
-        '请用 downtify-doctor 工具帮我整理 Downtify 音乐库。先调用 get_overview（如果检查已经过时就重新检查），然后用简单的话告诉我医生在每个部分发现了什么。一次处理一个部分：对每一项发现，说明里面有什么、有什么不同，以及你的建议。先不要应用任何更改：给出建议，我会在 Downtify 中查看。',
-      canApply: '允许助手应用你在聊天中同意的内容',
+        '请使用 downtify 工具帮我打理 Downtify 音乐库。先调用 get_overview 和 get_tasks（如果健康检查已过时就重新运行），然后用平常的话告诉我 Doctor 发现了什么，以及还有哪些需要处理：下载失败的歌曲、要转换的歌曲、损坏的歌曲、不完整的专辑。一次处理一件事：说明你发现了什么、建议怎么做。不要应用任何更改：请提出建议，让我在 Downtify 里审阅。',
+      canApply: '允许助手执行你在聊天中同意的更改',
       canApplyHint:
-        '关闭：在这里由你点“应用”。开启：你在聊天中同意后，助手可以自己应用这些建议。每次启动助手时都会重新关闭。',
+        '关闭：你在这里点“应用”。开启：你在聊天里同意后，助手可以自己执行这些更改（下载、转换、升级、修复）。每次启动助手时都会重新关闭。',
       suggestionsTitle: '助手的建议',
       none: '还没有建议。',
       decisionMerge: '合并',
@@ -3661,6 +3661,26 @@ export default {
         songs: '重复歌曲',
         slskd: 'slskd 遗留文件',
         navidrome: 'Navidrome',
+        actions: '音乐库任务',
+      },
+      action: {
+        download: '下载歌曲（{count}）',
+        playlist_missing: '下载播放列表缺少的歌曲',
+        wanted: '下载关注的艺人缺少的歌曲',
+        watch: '关注播放列表或艺人',
+        check_watch: '立即检查关注项（{count}）',
+        convert: '转换为 MP3（{count}）',
+        redownload: '重新下载损坏的歌曲（{count}）',
+        complete_albums: '补全专辑（{count}）',
+        library_upgrade: '升级封面、歌词和标签',
+        youtube_upgrade: '升级 YouTube 下载',
+        low_bitrate: '替换低码率文件（{count}）',
+        loudness: '测量响度',
+        ratings: '将评分写入 Navidrome',
+        restore: '从音乐回收站恢复（{count}）',
+        create_playlist: '创建播放列表',
+        edit_playlist: '修改播放列表（{count}）',
+        rename_playlist: '重命名播放列表',
       },
       ndKind: {
         import: '从 M3U 导入',
