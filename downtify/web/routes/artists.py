@@ -93,6 +93,7 @@ import mimetypes
 from pathlib import Path
 from typing import (
     Any,
+    Callable,
     Optional,
 )
 
@@ -107,8 +108,13 @@ from fastapi import (
 from fastapi.responses import FileResponse
 from loguru import logger
 
-from downtify.discovery import artist_photo_proxy, artist_profile
+from downtify.discovery import (
+    artist_art_sharpen,
+    artist_photo_proxy,
+    artist_profile,
+)
 from downtify.library import library_only
+from downtify.maintenance import jobs
 from downtify.library.catalog import (
     resolve_library_file,
 )
@@ -677,3 +683,38 @@ async def artist_top_songs_from_url_endpoint(
     url: str = Query(...),
 ) -> dict[str, Any]:
     return await asyncio.to_thread(_resolve_artist_top_songs, url)
+
+
+# ── Sharpen artist pictures on the maintenance line ──────────────────
+
+
+def _build_artist_art_sharpen(options: dict[str, Any]) -> Callable[[], Any]:
+    """One pass over the saved photos/banners the settings let Downtify
+    save; refused while a pass runs, in library-only mode, or when no
+    kind may be saved any more."""
+
+    if artist_art_sharpen.running():
+        raise RuntimeError('Sharpening artist pictures is already running')
+    if library_only.enabled(state.settings):
+        raise HTTPException(status_code=409, detail=library_only.DETAIL)
+    kinds = artist_service.artist_image_kinds_to_save(state.settings)
+    if not kinds:
+        raise HTTPException(
+            status_code=409, detail={'code': 'artist_pictures_off'}
+        )
+    download_dir = artist_service.artist_profile_download_dir()
+    return lambda: artist_art_sharpen.start_pass(
+        download_dir, kinds, app_state.spawn_task
+    )
+
+
+jobs.register(
+    jobs.JobSpec(
+        'artist_art_sharpen',
+        'Sharpen artist pictures',
+        'Maintenance',
+        'artist_art',
+        'Sharpen artist pictures',
+        build=_build_artist_art_sharpen,
+    )
+)

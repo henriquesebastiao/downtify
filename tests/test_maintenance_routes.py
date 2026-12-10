@@ -118,12 +118,16 @@ def test_view_without_memory_reading(client, rig):
     assert body['memory']['source'] == 'unknown'
     assert body['memory']['budget'] is None
     assert body['running'] == []
-    assert [s['kind'] for s in body['startable'] if s['can_start']] == [
+    # Since Task 5 the star ratings and the pictures pass start from the
+    # page too (with the saved options).
+    assert {s['kind'] for s in body['startable'] if s['can_start']} == {
         'doctor_health',
         'doctor_formats',
         'doctor_broken',
         'loudness',
-    ]
+        'ratings',
+        'artist_art_sharpen',
+    }
 
 
 def test_view_lists_running_waiting_and_other_sources(

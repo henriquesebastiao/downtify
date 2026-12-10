@@ -142,7 +142,7 @@ def test_eta_from_recent_speed():
     assert rig.coord.eta_seconds('nope', 1, 10) is None
 
 
-def test_light_tasks_never_count_as_heavy():
+def test_light_tasks_never_count_as_heavy(unbuilt):
     rig = Rig(used=0.5)
     rig.tasks = [
         Task(
@@ -399,7 +399,9 @@ def test_a_queued_run_that_fails_to_start_says_why():
     assert 'nothing scanned' in _maintenance(rig)[-1][1]
 
 
-def test_runs_a_restart_stopped_are_announced_once_after_a_while(tmp_path):
+def test_runs_a_restart_stopped_are_announced_once_after_a_while(
+    tmp_path, unbuilt
+):
     path = tmp_path / 'maintenance.json'
     rig = Rig(path=path, used=0.9)
     # The built-in kinds cannot be built from saved options yet.
@@ -544,6 +546,36 @@ def registry():
     with jobs._lock:
         jobs._specs.clear()
         jobs._specs.update(saved)
+
+
+#: The kinds jobs.py registers itself, before any route module builds.
+_BUILT_IN = (
+    'upgrade_scan',
+    'upgrade_run',
+    'doctor_health',
+    'doctor_formats',
+    'doctor_convert',
+    'doctor_broken',
+    'loudness',
+    'low_bitrate_find',
+)
+
+
+@pytest.fixture
+def unbuilt(registry):
+    """Only jobs.py's own kinds, none of them buildable: as when no route
+    module has been imported (the route modules register real builds and
+    more kinds, such as star ratings, since Task 5)."""
+
+    with jobs._lock:
+        for kind in list(jobs._specs):
+            if kind not in _BUILT_IN:
+                del jobs._specs[kind]
+            else:
+                jobs._specs[kind] = dataclasses.replace(
+                    jobs._specs[kind], build=jobs._cannot_rebuild
+                )
+    return jobs
 
 
 def _hand_fix(kind):
@@ -871,9 +903,9 @@ def test_queue_order_survives_restart_and_starts_by_itself(
     assert _waiting_kinds(again) == []
 
 
-def test_self_resumed_job_is_adopted_not_doubled(tmp_path, registry):
+def test_self_resumed_job_is_adopted_not_doubled(tmp_path, unbuilt):
     built, started = [], []
-    registry.register(
+    unbuilt.register(
         dataclasses.replace(
             jobs.get('upgrade_run'),
             build=lambda options: built.append(1) or (lambda: None),

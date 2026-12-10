@@ -37,10 +37,13 @@ from downtify.maintenance.coordinator import (
     _matching_kind,
 )
 from downtify.maintenance.memory import MemoryReading, recommend_limit
+from downtify.discovery import artist_art_sharpen
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import artists as _artists_routes  # noqa: F401
 from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import navidrome_ratings as ratings_routes
 from downtify.web.routes import notifications as notifications_routes
 
 router = APIRouter(
@@ -57,6 +60,9 @@ STARTABLE_NOW = (
     'doctor_broken',
     'doctor_formats',
     'loudness',
+    # With the saved options, as the repeat schedule runs them.
+    'ratings',
+    'artist_art_sharpen',
 )
 
 #: Where a running task of a source that is not a heavy kind is shown.
@@ -268,6 +274,10 @@ async def maintenance_start(kind: str) -> Any:
             doctor_routes.formats_starter()  # no saved formats: 400
     elif kind == 'loudness':
         await library_tools_routes.refuse_if_loudness_active()
+    elif kind == 'ratings':
+        ratings_routes.refuse_now()
+    elif kind == 'artist_art_sharpen' and artist_art_sharpen.running():
+        raise HTTPException(409, detail={'code': 'already_running'})
     return await gate.run(kind, options={})
 
 

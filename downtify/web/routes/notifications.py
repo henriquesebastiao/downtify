@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
 from pydantic import BaseModel
 
+from downtify.discovery import artist_art_sharpen
 from downtify.integrations import notifications
 from downtify.integrations.discord_bot import DiscordBot
 from downtify.integrations.notifications import (
@@ -603,6 +604,34 @@ def replace_audio_tasks() -> list[Task]:
     ]
 
 
+def artist_art_sharpen_tasks() -> list[Task]:
+    """The daily pass that swaps saved artist pictures for sharper ones:
+    the latest, running until it ends."""
+
+    run = artist_art_sharpen.run_report()
+    if not run:
+        return []
+    if run['active']:
+        state = 'running'
+    elif run['error']:
+        state = 'failed'
+    else:
+        state = 'done'
+    return [
+        Task(
+            key=f'artist_art:{run["id"]}',
+            kind='artist_art',
+            title='Sharpen artist pictures',
+            state=state,
+            summary=[
+                ('Made sharper', f'{int(run["replaced"]):,}'),
+                ('Already the sharpest', f'{int(run["kept"]):,}'),
+            ],
+            error=run['error'],
+        )
+    ]
+
+
 #: What the Maintenance page and the coordinator see: the sources the
 #: notifications read, and the library jobs that send no notifications
 #: of their own (they have no notification setting yet).
@@ -610,6 +639,7 @@ MAINTENANCE_SOURCES = {
     **SOURCES,
     'low_bitrate_replace': low_bitrate_replace_tasks,
     'replace_audio': replace_audio_tasks,
+    'artist_art': artist_art_sharpen_tasks,
 }
 
 
