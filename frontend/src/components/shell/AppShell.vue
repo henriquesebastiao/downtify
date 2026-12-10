@@ -37,6 +37,7 @@
     <RenamePlaylistModal />
     <PlaylistShareModal />
     <AddTracksToPlaylistModal />
+    <PlaylistDestinationModal />
     <DefaultPasswordPrompt />
     <WhatsNewDialog />
     <ReplaceAudioDialog v-if="auth.isAdmin.value" />
@@ -65,6 +66,7 @@ import UiDialog from '../ui/UiDialog.vue'
 import CreatePlaylistModal from '../library/CreatePlaylistModal.vue'
 import PlaylistShareModal from '../library/PlaylistShareModal.vue'
 import RenamePlaylistModal from '../library/RenamePlaylistModal.vue'
+import PlaylistDestinationModal from '../library/PlaylistDestinationModal.vue'
 import AddTracksToPlaylistModal from '../library/AddTracksToPlaylistModal.vue'
 import SignIn from './SignIn.vue'
 import DefaultPasswordPrompt from './DefaultPasswordPrompt.vue'
