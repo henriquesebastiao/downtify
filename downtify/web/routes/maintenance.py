@@ -25,6 +25,7 @@ from downtify.integrations import notifications
 from downtify.library.catalog import list_library_entries
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
+from downtify.maintenance import slots as maintenance_slots
 from downtify.maintenance.coordinator import (
     HEAVY_KINDS,
     Coordinator,
@@ -54,7 +55,12 @@ STARTABLE_NOW = (
 )
 
 #: Where a running task of a source that is not a heavy kind is shown.
-_SCREENS = {'ratings': 'Settings', 'wanted': 'Monitor', 'backup': 'Settings'}
+_SCREENS = {
+    'ratings': 'Maintenance',
+    'wanted': 'Monitor',
+    'backup': 'Settings',
+    'youtube_upgrade': 'YoutubeUpgrade',
+}
 
 
 def configure() -> Coordinator:
@@ -144,7 +150,11 @@ def _view(coord: Coordinator) -> dict[str, Any]:
     raw = coord.view()
     reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
     setting = app_state.state.settings.get('memory_budget_gb') or 0
-    parallel = int(app_state.state.settings.get('max_parallel_downloads') or 0)
+    # Every download at once: the shared slots and any kept for
+    # maintenance.
+    parallel = int(
+        app_state.state.settings.get('max_parallel_downloads') or 0
+    ) + maintenance_slots.dedicated(app_state.state.settings)
     rec = recommend_limit(_songs(), parallel)
     tasks = raw['tasks']
     running = []

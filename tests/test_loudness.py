@@ -99,3 +99,48 @@ def test_pause_and_restart_preserve_pending_work_without_auto_resume(
     wait_idle(restarted)
     assert restarted.status()['done'] == 2
     restarted.close()
+
+
+def test_run_report_follows_each_run_for_the_notifications(
+    tmp_path, monkeypatch
+):
+    root = tmp_path / 'music'
+    root.mkdir()
+    for name in ['one.mp3', 'two.mp3']:
+        (root / name).write_bytes(b'audio')
+    ctx = LibraryContext(download_dir=root)
+    runner = LoudnessAnalyzer(tmp_path / 'library.db', lambda: ctx, workers=1)
+    assert runner.run_report() is None
+    started, release = threading.Event(), threading.Event()
+
+    def measure(path):
+        started.set()
+        assert release.wait(5)
+        return {'state': 'silent', 'gain_db': 0, 'algorithm_version': 1}
+
+    monkeypatch.setattr(runner, '_measure', measure)
+    runner.start(['one.mp3', 'two.mp3'])
+    assert started.wait(5)
+    live = runner.run_report()
+    assert (live['active'], live['total']) == (True, 2)
+    runner.pause()
+    release.set()
+    wait_idle(runner)
+    paused = runner.run_report()
+    assert paused['id'] == live['id']
+    assert (paused['active'], paused['done'], paused['pending']) == (
+        False,
+        1,
+        1,
+    )
+    assert paused['stop_asked'] is True
+    runner.resume()
+    wait_idle(runner)
+    resumed = runner.run_report()
+    assert resumed['id'] != live['id']
+    assert (resumed['done'], resumed['pending'], resumed['stop_asked']) == (
+        2,
+        0,
+        False,
+    )
+    runner.close()

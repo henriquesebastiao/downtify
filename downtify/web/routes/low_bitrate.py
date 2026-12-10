@@ -23,6 +23,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
@@ -51,6 +52,7 @@ from downtify.library.catalog import (
 from downtify.library.paths import library_stored_path
 from downtify.library.trash import TrashError
 from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import slots as maintenance_slots
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import library_events, playlist_sync
@@ -82,6 +84,79 @@ _search_slots: Optional[asyncio.Semaphore] = None
 #: Files asked for and not yet taken by a search run, with their entry and
 #: whether lossless copies count.
 _pending: dict[str, tuple[dict[str, Any], bool]] = {}
+#: The latest search run, for the notifications: ``{id, files, results,
+#: error}``. Files asked for while one runs join it; ``results`` says how
+#: each file's search ended (``found``, ``nothing`` or ``failed``).
+_search_run: Optional[dict[str, Any]] = None
+
+
+def _search_outcome(file: str) -> str:
+    found = _searches.get(file) or {}
+    if found.get('state') == 'error':
+        return 'failed'
+    return 'found' if found.get('candidates') else 'nothing'
+
+
+def _join_search_run(files: list[str]) -> None:
+    global _search_run
+    run = _search_run
+    report = search_report()
+    if run is None or report is None or not report['active']:
+        run = _search_run = {
+            'id': uuid.uuid4().hex[:12],
+            'files': set(),
+            'results': {},
+            'error': '',
+        }
+    run['files'].update(files)
+
+
+def _searched(file: str, outcome: Optional[str]) -> None:
+    """*file*'s search ended (*outcome*), or was not run (``None``)."""
+
+    run = _search_run
+    if run is None or file not in run['files']:
+        return
+    if outcome is None:
+        run['files'].discard(file)
+        run['results'].pop(file, None)
+        return
+    run['results'][file] = outcome
+    if outcome == 'failed':
+        run['error'] = str((_searches.get(file) or {}).get('code') or '')
+
+
+def search_report() -> Optional[dict[str, Any]]:
+    """The latest search run in counts; ``None`` before the first."""
+
+    run = _search_run
+    if run is None or not run['files']:
+        return None
+    # Copies first: the notifications read this from a worker thread.
+    files, results = list(run['files']), dict(run['results'])
+    # A file with no recorded end that is no longer queued or searching
+    # (its search task never ran to the end) counts by what it shows.
+    outcomes = [
+        results.get(file)
+        or (
+            'searching'
+            if (_searches.get(file) or {}).get('state')
+            in {'queued', 'searching'}
+            else _search_outcome(file)
+        )
+        for file in files
+    ]
+    searching = outcomes.count('searching')
+    return {
+        'id': run['id'],
+        'active': searching > 0,
+        'total': len(outcomes),
+        'searching': searching,
+        'found': outcomes.count('found'),
+        'nothing': outcomes.count('nothing'),
+        'failed': outcomes.count('failed'),
+        'error': run['error'],
+    }
 
 
 class Files(BaseModel):
@@ -240,9 +315,15 @@ async def _search_task(
     async def one(file: str) -> None:
         async with _search_slots:
             if _searches.get(file, {}).get('state') != 'queued':
+                _searched(file, None)
                 return
             _searches[file]['state'] = 'searching'
-            await asyncio.to_thread(_search_one, file, entries[file], lossless)
+            try:
+                await asyncio.to_thread(
+                    _search_one, file, entries[file], lossless
+                )
+            finally:
+                _searched(file, _search_outcome(file))
 
     await asyncio.gather(*(one(file) for file in files))
 
@@ -293,6 +374,7 @@ async def low_bitrate_search(payload: Files) -> Any:
                 'lossless': include_lossless,
             }
             chosen.setdefault(include_lossless, {})[file] = entry
+        _join_search_run([f for group in chosen.values() for f in group])
         for include_lossless, group in chosen.items():
             app_state.spawn_task(
                 _search_task(list(group), group, include_lossless),
@@ -478,7 +560,8 @@ async def _run(
             raise
         return downloaded, new, figures
 
-    sem = app_state.state.download_semaphore
+    # Its own slots when "Slots for maintenance" is on.
+    sem = maintenance_slots.semaphore()
     try:
         async with sem if sem is not None else contextlib.nullcontext():
             if not await download_service.queue_turn(job_id, job, song):

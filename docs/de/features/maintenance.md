@@ -16,6 +16,7 @@ Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-use
 - **In der Warteschlange**: Aufgaben, die bereit sind, aber auf ihren Zug warten, in der Reihenfolge. **Entfernen** nimmt eine aus der Schlange.
 - **Durch einen Neustart gestoppt**: Aufgaben, die liefen oder warteten, als Downtify neu gestartet wurde. Wo die Seite die Aufgabe selbst starten kann, startet **Erneut starten** sie von vorn. Sonst bringt dich **Öffnen** zur Ansicht der Aufgabe.
 - **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und der Lautheits-Scan). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht.
+- **Bewertungen von Deezer**: Gibt deinen Songs in Navidrome Sterne nach ihrer Beliebtheit bei Deezer, mit seinen Optionen und dem Knopf **Jetzt ausführen**. Früher war es unter **Einstellungen → Navidrome**; siehe [Bewertungen von Deezer](navidrome-ratings.md).
 - **Zuletzt**: die letzten Aufgaben, die fertig wurden, gestoppt wurden oder fehlschlugen.
 
 Die Seite aktualisiert sich alle paar Sekunden von selbst und stimmt daher auch nach dem Neuladen oder auf einem anderen Gerät. Die Ansichten dieser Aufgaben bleiben, wo sie sind; sie zeigen jetzt an, wenn eine Aufgabe auf ihren Zug wartet.
@@ -58,6 +59,8 @@ Die Stufen haben einen Abstand, damit Aufgaben nahe einer Grenze nicht alle paar
 
 Beginnt ein Halten zum ersten Mal, während Aufgaben warten, geht eine **Speicher**-Nachricht an deine [Benachrichtigungs](notifications.md)-Kanäle. Sie wiederholt sich nicht, solange das Halten dauert.
 
+Jede Aufgabe auf dieser Seite meldet diesen Kanälen außerdem, wann sie startet, wie weit sie ist und wann sie fertig ist oder fehlschlägt: die Doctor-Aufgaben, das Bibliotheks-Upgrade, die Lautheitsmessung, die Suche bei niedriger Bitrate und die Sternebewertungen (die Zeitpunkte wählst du je Aufgabe). Die Warteschlange hat eine eigene **Wartung**-Nachricht: eine Aufgabe wartet, bis sie dran ist, eine wartende Aufgabe konnte nicht starten, oder ein Neustart hat Aufgaben beendet (eine Minute nach dem Start gesendet, ohne die, die von selbst weiterlaufen).
+
 ::: info Noch nicht mitten in einer Aufgabe
 Vorerst entscheidet das Budget, wann Aufgaben **starten**. Eine Aufgabe, die schon läuft, wird nicht mittendrin pausiert; jede Aufgabe lernt das, wenn sie auf kleine Häppchen umgestellt wird. Gib dem Container bis dahin etwas Luft (siehe unten).
 :::
@@ -73,7 +76,7 @@ Die Seite addiert vier Teile und rundet die Summe auf ganze GB auf:
 | Gleichzeitige Downloads      | Etwa 60 MB pro [paralleler Download](download-settings.md#parallel-downloads) |
 | Platz für eine große Aufgabe | Etwa 840 MB                                                                   |
 
-Die Größen stammen aus Messungen von Downtify mit einer Bibliothek von 70.000 Songs; die Größe für Downloads ist geschätzt, weil bei dem Test keine Downloads liefen. Beispiel: 70.000 Songs und 8 parallele Downloads ergeben 340 + 840 + 480 + 840 = 2.500 MB, die Seite empfiehlt also **3 GB**. Sieh es als guten Startpunkt, nicht als Versprechen: Echte Bibliotheken haben längere Tags, größere Cover und mehr Duplikate als die Testbibliothek.
+Plätze für Wartungs-Downloads (Einstellungen → Downloads) zählen hier als parallele Downloads. Die Größen stammen aus Messungen von Downtify mit einer Bibliothek von 70.000 Songs; die Größe für Downloads ist geschätzt, weil bei dem Test keine Downloads liefen. Beispiel: 70.000 Songs und 8 parallele Downloads ergeben 340 + 840 + 480 + 840 = 2.500 MB, die Seite empfiehlt also **3 GB**. Sieh es als guten Startpunkt, nicht als Versprechen: Echte Bibliotheken haben längere Tags, größere Cover und mehr Duplikate als die Testbibliothek.
 
 ## Ein Speicherlimit für den Container setzen
 

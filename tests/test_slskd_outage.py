@@ -263,6 +263,7 @@ def test_new_event_reaches_channels_saved_before_it():
         'disk_space',
         'spotify',
         'memory',
+        'maintenance',
     ]
 
 

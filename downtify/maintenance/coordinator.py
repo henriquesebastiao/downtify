@@ -46,6 +46,12 @@ SAMPLE_MIN_SPAN = 60.0
 IDLE_SOURCES_SECONDS = 30.0
 #: The page counts as watched this long after its last reading.
 WATCHED_SECONDS = 15.0
+#: Runs a restart stopped are announced this long after startup, once
+#: the notifications are set up and jobs that resume by themselves (the
+#: Library upgrade) have done so.
+INTERRUPTED_NOTICE_SECONDS = 60.0
+#: The notification event for what happens in the line of heavy jobs.
+EVENT = 'maintenance'
 
 
 class NotReady(Exception):
@@ -194,6 +200,17 @@ class Coordinator:
         self._sources_clock: Optional[float] = None
         self._viewed_clock: Optional[float] = None
         self._saw_heavy = False
+        #: Run ids a restart stopped, not yet announced, and since when.
+        self._to_announce: list[str] = []
+        self._configured_clock: Optional[float] = None
+
+    def _notify(self, title: str, text: str) -> None:
+        """Send a ``maintenance`` notification; never raises (no lock)."""
+
+        try:
+            self._emit(EVENT, title, text)
+        except Exception:
+            logger.opt(exception=True).debug('maintenance: emit failed')
 
     def touch(self) -> None:
         """The page was just served: read the sources on every tick for a
@@ -223,12 +240,20 @@ class Coordinator:
                 for key in ('running', 'waiting', 'interrupted')
             ]
             groups.append(('interrupted', list(self._interrupted)))
+            stopped_now: set[str] = set()
             for key, runs in groups:
                 for run in runs:
                     if key != 'interrupted':
                         run['state'] = 'interrupted'
+                        stopped_now.add(run['run_id'])
                     old.setdefault(run['kind'], run)
             self._interrupted = list(old.values())
+            self._to_announce = [
+                r['run_id']
+                for r in self._interrupted
+                if r['run_id'] in stopped_now
+            ]
+            self._configured_clock = self._clock()
             self._history = self._valid_runs(data.get('history'))[:HISTORY_MAX]
             self._save()
 
@@ -401,6 +426,11 @@ class Coordinator:
                 immediate = False
                 position = len(self._waiting)
         if not immediate:
+            self._notify(
+                f'Waiting its turn: {HEAVY_KINDS[kind].title}',
+                f'Number {position} in line. It starts by itself when '
+                'other heavy jobs finish and memory allows.',
+            )
             return {
                 'run_id': run['run_id'],
                 'state': 'waiting',
@@ -537,7 +567,34 @@ class Coordinator:
                 self._emit(*message)
             except Exception:
                 logger.opt(exception=True).debug('maintenance: emit failed')
+        self._announce_interrupted()
         self._start_waiting(tasks, level)
+
+    def _announce_interrupted(self) -> None:
+        """Once, a while after startup: the runs the restart stopped that
+        are still stopped (not resumed by themselves, not started again)."""
+
+        with self._lock:
+            if not self._to_announce or self._configured_clock is None:
+                return
+            if self._clock() - self._configured_clock < (
+                INTERRUPTED_NOTICE_SECONDS
+            ):
+                return
+            ids = set(self._to_announce)
+            self._to_announce = []
+            titles = [
+                HEAVY_KINDS[r['kind']].title
+                if r['kind'] in HEAVY_KINDS
+                else r['kind']
+                for r in self._interrupted
+                if r['run_id'] in ids
+            ]
+        if titles:
+            self._notify(
+                'Stopped by a restart: ' + ', '.join(titles),
+                'Start them again from the Maintenance page.',
+            )
 
     def _record_samples(self, tasks: list[Task], now: float) -> None:
         live = set()
@@ -654,6 +711,11 @@ class Coordinator:
                 with self._lock:
                     self._finish(run, 'failed', str(exc)[:200])
                     self._save()
+                self._notify(
+                    f'Could not start: {HEAVY_KINDS[run["kind"]].title}',
+                    f'It waited its turn, then failed to start: '
+                    f'{str(exc)[:200] or type(exc).__name__}',
+                )
 
     # -- reading ---------------------------------------------------------
 

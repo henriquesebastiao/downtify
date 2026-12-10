@@ -324,6 +324,10 @@ export default {
     interruptedHint: '這些工作在 Downtify 重新啟動時正在執行或排隊等候。',
     startAgain: '重新開始',
     startTitle: '開始工作',
+    ratingsHint:
+      '像 dztnr 一樣，依歌曲在 Deezer 上的熱門程度為 Navidrome 中的歌曲評 0–5 顆星。星等屬於設定中的 Navidrome 帳號。',
+    ratingsNeedNavidrome: '在設定中開啟 Navidrome 後才能為歌曲評星。',
+    ratingsSaveFailed: '無法儲存評分選項',
     start: '開始',
     started: '已開始',
     startFailed: '無法開始工作',
@@ -2255,6 +2259,10 @@ export default {
     pacingGroup: '下載節奏',
     parallel: '同時下載數',
     parallelHint: '同時下載或同步的歌曲數量。',
+    maintenanceSlots: '維護專用下載位',
+    maintenanceSlotsHint:
+      '只給維護工作用的額外下載位：低位元率替換和升級 YouTube 下載。一般下載從不占用它們，維護也從不占用一般下載的。關閉：共用同時下載數。',
+    maintenanceSlotsOff: '關閉（共用）',
     delay: '下載間隔',
     delayHint: '在歌曲之間等待，下載大型播放清單時比較不像機器人。',
     maxDuration: '歌曲長度上限',
@@ -2335,8 +2343,10 @@ export default {
     lyricsSyncedOnlyHint:
       '略過沒有時間軸的歌詞，改問下一個來源。「升級音樂庫」也會把只有純文字歌詞的歌曲算作缺少歌詞。找到同步歌詞後會取代它們，檔案本身的標籤裡也會寫入。',
     ratingsGroup: '來自 Deezer 的評分',
-    ratingsHint:
-      '依歌曲在 Deezer 上的熱度，為 Navidrome 中的歌曲打 0–5 顆星，類似 dztnr。星級會儲存在上方的 Navidrome 帳號中。',
+    ratingsMoved: '已移到維護',
+    ratingsMovedHint:
+      '用 Deezer 為歌曲評分現在在維護頁面有自己的面板，與其他資料庫工作放在一起。',
+    ratingsOpenMaintenance: '開啟維護',
     ratingsRepeat: '重複',
     ratingsRepeatOff: '關閉',
     ratingsRepeatDaily: '每天',
@@ -3006,6 +3016,9 @@ export default {
     task_ratings: '星級評分',
     task_wanted: '補齊缺少',
     task_backup: '備份',
+    task_loudness: '響度測量',
+    task_low_bitrate: '低位元率報告：尋找更好的版本',
+    task_youtube_upgrade: '升級 YouTube 下載',
     phase_start: '已開始',
     phase_progress: '進度',
     phase_finish: '已完成',
@@ -3034,6 +3047,7 @@ export default {
     event_watch_failing: '追蹤項目無法讀取，或已恢復',
     event_disk_space: '磁碟快滿了：下載已暫停或已恢復',
     event_memory: '記憶體偏高：大型工作先等待',
+    event_maintenance: '維護：工作在排隊、無法啟動，或因重新啟動而停止',
     event_spotify: 'Spotify 變更了播放器：已自動修復，或已失效',
   },
   port: {

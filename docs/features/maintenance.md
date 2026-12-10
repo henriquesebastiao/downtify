@@ -16,6 +16,7 @@ Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It 
 - **Waiting in line**: jobs that are ready to start but are waiting for a turn, in order. **Remove** takes one out of the line.
 - **Stopped by a restart**: jobs that were running or waiting when Downtify was restarted. Where the page can start the job itself, **Start again** does it, from the beginning. Otherwise **Open** takes you to the job's screen.
 - **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, and the loudness scan). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
+- **Ratings from Deezer**: gives your songs in Navidrome stars from how popular they are on Deezer, with its options and its **Run now** button. It used to be in **Settings → Navidrome**; see [Ratings from Deezer](navidrome-ratings.md).
 - **Recent**: the last jobs that finished, stopped or failed.
 
 The page refreshes by itself every few seconds, so it is right after you reload it or open it on another device. The screens of these jobs stay where they are; they now say when a job is waiting its turn.
@@ -58,6 +59,8 @@ The levels have a gap, so jobs do not start and stop every few seconds near a li
 
 The first time a hold starts with jobs waiting, one **Memory** message goes to your [notification](notifications.md) channels. It does not repeat while the hold lasts.
 
+Every job on this page also tells those channels when it starts, how far it got, and when it finishes or fails: the Doctor jobs, the Library upgrade, the loudness scan, the low-bitrate search and star ratings (you pick the moments for each task). The line of jobs has a **Maintenance** message of its own: a job waits its turn, a waiting job could not start, or a restart stopped jobs (sent a minute after startup, leaving out any that came back by themselves).
+
 ::: info Not yet in the middle of a job
 For now the budget decides when jobs **start**. A job that is already running is not paused part-way; each job learns to do that when it is changed to work in small batches. Until then, set the container limit with some room (see below).
 :::
@@ -73,7 +76,7 @@ The page adds up four parts and rounds the total up to a whole GB:
 | Downloads at the same time | About 60 MB for each [parallel download](download-settings.md#parallel-downloads) |
 | Room for one big job       | About 840 MB                                                                      |
 
-The sizes come from measuring Downtify on a library of 70,000 songs; the download size is an estimate, since no downloads were run in that test. For example, 70,000 songs and 8 parallel downloads give 340 + 840 + 480 + 840 = 2,500 MB, so the page recommends **3 GB**. Treat it as a good starting point, not a promise: real libraries have longer tags, bigger covers and more duplicates than the test library.
+The sizes come from measuring Downtify on a library of 70,000 songs; the download size is an estimate, since no downloads were run in that test. For example, 70,000 songs and 8 parallel downloads give 340 + 840 + 480 + 840 = 2,500 MB, so the page recommends **3 GB**. Slots for maintenance downloads (Settings → Downloads) count as parallel downloads here. Treat it as a good starting point, not a promise: real libraries have longer tags, bigger covers and more duplicates than the test library.
 
 ## Setting a container memory limit
 

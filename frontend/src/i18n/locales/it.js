@@ -360,6 +360,11 @@ export default {
       'Erano in corso o in attesa quando Downtify si è riavviato.',
     startAgain: 'Riavvia',
     startTitle: 'Avvia un lavoro',
+    ratingsHint:
+      'Dà ai tuoi brani in Navidrome da 0 a 5 stelle in base alla popolarità su Deezer, come dztnr. Le stelle appartengono all’account Navidrome delle Impostazioni.',
+    ratingsNeedNavidrome:
+      'Attiva Navidrome nelle Impostazioni per dare stelle ai tuoi brani.',
+    ratingsSaveFailed: 'Impossibile salvare le opzioni delle valutazioni',
     start: 'Avvia',
     started: 'Avviato',
     startFailed: 'Impossibile avviare il lavoro',
@@ -2481,6 +2486,10 @@ export default {
     parallel: 'Download in parallelo',
     parallelHint:
       'Quanti brani vengono scaricati o sincronizzati contemporaneamente.',
+    maintenanceSlots: 'Posti per la manutenzione',
+    maintenanceSlotsHint:
+      'Posti di download in più usati solo dalle operazioni di manutenzione: Sostituisci bitrate basso e Migliora download da YouTube. I download normali non li usano mai, e la manutenzione non usa mai i loro. Disattivato: condividono Download in parallelo.',
+    maintenanceSlotsOff: 'Disattivato (condivisi)',
     delay: 'Pausa tra i download',
     delayHint:
       'Attendi tra un brano e l’altro per sembrare meno un bot sulle playlist grandi.',
@@ -2566,8 +2575,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Salta i testi senza tempi e chiedi invece alla fonte successiva. Migliora la libreria conterà allora come mancanti i brani con solo testi semplici, e i testi sincronizzati che trova li sostituiranno, anche nei tag del file.',
     ratingsGroup: 'Valutazioni da Deezer',
-    ratingsHint:
-      'Assegna ai tuoi brani in Navidrome da 0 a 5 stelle in base alla loro popolarità su Deezer, come dztnr. Le stelle appartengono all’account Navidrome indicato sopra.',
+    ratingsMoved: 'Spostato in Manutenzione',
+    ratingsMovedHint:
+      'La valutazione dei brani con Deezer ora ha un suo pannello nella pagina Manutenzione, accanto alle altre operazioni sulla libreria.',
+    ratingsOpenMaintenance: 'Apri Manutenzione',
     ratingsRepeat: 'Ripeti',
     ratingsRepeatOff: 'Mai',
     ratingsRepeatDaily: 'Ogni giorno',
@@ -3205,6 +3216,9 @@ export default {
     task_ratings: 'Valutazioni a stelle',
     task_wanted: 'Recupero dei mancanti',
     task_backup: 'Backup',
+    task_loudness: 'Misura del volume',
+    task_low_bitrate: 'Rapporto sui bitrate bassi: ricerca di copie migliori',
+    task_youtube_upgrade: 'Migliora i download da YouTube',
     phase_start: 'Avvio',
     phase_progress: 'Avanzamento',
     phase_finish: 'Completamento',
@@ -3222,6 +3236,8 @@ export default {
     event_watch_failing: 'Un monitoraggio non è leggibile o torna a funzionare',
     event_disk_space: 'Disco quasi pieno: download sospesi o ripresi',
     event_memory: 'Memoria alta: i lavori pesanti aspettano',
+    event_maintenance:
+      'Manutenzione: un lavoro aspetta il suo turno, non riesce a partire o è stato fermato da un riavvio',
     event_spotify:
       'Spotify ha cambiato il suo lettore: sistemato da solo o non funzionante',
     test: 'Prova',
