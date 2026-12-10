@@ -644,6 +644,66 @@ def test_summary_fields():
     assert all(label != 'Preview' for label, _v in fields)
 
 
+def test_ratings_summary_is_a_library_breakdown():
+    fields = notification_routes.ratings_summary({
+        'total': 70_067,
+        'rated': 20_096,
+        'skipped': 45_112,
+        'skipped_by': {
+            'already_rated': 40_000,
+            'starred': 0,
+            'resumed': 5_100,
+            'removed': 12,
+        },
+        'not_found': 4_859,
+    })
+    assert fields == [
+        ('Rated', '20,096 (28.7%)'),
+        ('Already had stars', '40,000 (57.1%)'),
+        ('Done before a restart', '5,100 (7.3%)'),
+        ('Left the library', '12 (<0.1%)'),
+        ('Not found on Deezer', '4,859 (6.9%)'),
+        ('Library', '70,067 songs'),
+    ]
+
+
+def test_ratings_summary_without_reasons_and_in_preview():
+    fields = notification_routes.ratings_summary(
+        {'total': 0, 'rated': 2, 'skipped': 3, 'not_found': 0},
+        preview=True,
+    )
+    assert fields == [
+        ('Would rate', '2'),
+        ('Skipped', '3'),
+        ('Library', '0 songs'),
+    ]
+
+
+def test_ratings_source_shows_the_breakdown(monkeypatch):
+    job = {
+        'id': 'r1',
+        'state': 'done',
+        'preview': False,
+        'progress': {'done': 4, 'total': 4, 'step': 'rating'},
+        'result': {
+            'total': 4,
+            'rated': 1,
+            'skipped': 3,
+            'skipped_by': {'already_rated': 3},
+            'not_found': 0,
+        },
+    }
+    monkeypatch.setattr(
+        notification_routes.navidrome_ratings_routes, '_job', job
+    )
+    (task,) = notification_routes.ratings_tasks()
+    assert task.summary == [
+        ('Rated', '1 (25.0%)'),
+        ('Already had stars', '3 (75.0%)'),
+        ('Library', '4 songs'),
+    ]
+
+
 def test_upgrade_source_splits_scan_and_run(monkeypatch):
     class Runner:
         def __init__(self, status):

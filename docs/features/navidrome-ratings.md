@@ -66,7 +66,11 @@ The options are saved with the page's **Save** button. **Run now** and **Preview
 - **Preview** looks everything up and lists the stars each song would get, changing nothing in Navidrome. It takes as long as a real run.
 - **Stop** ends a run that is going. Stars already given are kept.
 
-While it runs the page shows **{done} of {total} songs**. After a run it shows how many songs were rated, skipped and not found on Deezer. A finished preview lists the songs with their Deezer popularity and the stars they would get, and the songs **Not found on Deezer**.
+While it runs the page shows **{done} of {total} songs**. After a run it shows how many songs were rated, skipped and not found on Deezer.
+
+The finish notification (Discord and the other channels) splits the library further, each count with its share of the library: **Rated**, **Already had stars** (skipped by **Skip songs that have stars**: after the first run this is usually most of the library), **Starred (left alone)** (with **Skip favourites**), **Done before a restart** (albums an earlier run had finished before it was cut off, so the resumed run does not redo them), **Left the library**, **Not found on Deezer**, and the **Library** size. Reasons with no songs are left out.
+
+A finished preview lists the songs with their Deezer popularity and the stars they would get, and the songs **Not found on Deezer**.
 
 ::: tip Try a Preview first
 A Preview shows what a real run would do, so you can try the **Grading** and **Skip** options before any star changes.
