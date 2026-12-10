@@ -149,6 +149,8 @@ def test_view_lists_running_waiting_and_other_sources(
         'checked_at',
         'memory',
         'recommendation',
+        'paused',
+        'held',
         'running',
         'waiting',
         'interrupted',
@@ -856,3 +858,37 @@ def test_shutdown_resets_the_coordinator_and_loop(monkeypatch, tmp_path):
         assert coordinator_module.coordinator is not None
     assert coordinator_module.coordinator is None
     assert gate._loop is None
+
+
+def test_move_route_404_then_ok(client, rig):
+    resp = client.post(
+        '/api/maintenance/runs/nope/move', json={'position': 1}
+    )
+    assert resp.status_code == 404
+    rig.coord._waiting = [
+        {'run_id': 'a', 'kind': 'doctor_health', 'state': 'waiting'},
+        {'run_id': 'b', 'kind': 'doctor_broken', 'state': 'waiting'},
+    ]
+    resp = client.post('/api/maintenance/runs/b/move', json={'position': 1})
+    assert resp.status_code == 200
+    assert resp.json() == {'moved': 'b'}
+    assert [r['run_id'] for r in rig.coord._waiting] == ['b', 'a']
+    bad = client.post('/api/maintenance/runs/b/move', json={'position': 'x'})
+    assert bad.status_code == 422
+
+
+def test_pause_route_and_view(client, rig):
+    resp = client.post('/api/maintenance/pause', json={'paused': True})
+    assert resp.status_code == 200
+    assert resp.json() == {'paused': True}
+    body = client.get('/api/maintenance').json()
+    assert body['paused'] is True
+    assert 'held' in body
+    resp = client.post('/api/maintenance/pause', json={'paused': False})
+    assert resp.json() == {'paused': False}
+    assert client.get('/api/maintenance').json()['paused'] is False
+
+
+def test_move_and_pause_are_admin_only():
+    assert rule_for('POST', '/api/maintenance/runs/x/move') == ADMIN
+    assert rule_for('POST', '/api/maintenance/pause') == ADMIN

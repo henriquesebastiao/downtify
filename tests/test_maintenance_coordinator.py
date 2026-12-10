@@ -418,3 +418,90 @@ def test_a_run_that_resumed_by_itself_is_not_announced(tmp_path):
     again.now += 61
     again.coord.tick()
     assert _maintenance(again) == []
+
+
+def _three_waiting(rig):
+    for kind in ('doctor_health', 'doctor_broken', 'loudness'):
+        rig.coord.request(kind, lambda: None)
+    return [r['kind'] for r in rig.coord.view()['waiting']]
+
+
+def _waiting_kinds(rig):
+    return [r['kind'] for r in rig.coord.view()['waiting']]
+
+
+def test_move_up_and_down():
+    rig = Rig(used=0.9)  # on hold: everything waits
+    assert _three_waiting(rig) == ['doctor_health', 'doctor_broken', 'loudness']
+    ids = {r['kind']: r['run_id'] for r in rig.coord.view()['waiting']}
+    assert rig.coord.move(ids['loudness'], 1) is True
+    assert _waiting_kinds(rig) == ['loudness', 'doctor_health', 'doctor_broken']
+    assert rig.coord.move(ids['loudness'], 3) is True
+    assert _waiting_kinds(rig) == ['doctor_health', 'doctor_broken', 'loudness']
+    # Positions are clamped to the line.
+    assert rig.coord.move(ids['doctor_health'], 99) is True
+    assert _waiting_kinds(rig) == ['doctor_broken', 'loudness', 'doctor_health']
+    assert rig.coord.move(ids['doctor_health'], -4) is True
+    assert _waiting_kinds(rig)[0] == 'doctor_health'
+    assert [r['position'] for r in rig.coord.view()['waiting']] == [1, 2, 3]
+
+
+def test_move_unknown_or_started_run():
+    rig = Rig(used=0.9)
+    before = _three_waiting(rig)
+    assert rig.coord.move('nope', 1) is False
+    assert _waiting_kinds(rig) == before
+    rig2 = Rig()
+    out = rig2.coord.request('doctor_health', lambda: None)
+    assert out['state'] == 'running'
+    assert rig2.coord.move(out['run_id'], 1) is False
+
+
+def test_paused_queue_starts_nothing_and_request_waits():
+    rig = Rig()
+    rig.coord.set_paused(True)
+    assert rig.coord.view()['paused'] is True
+    calls = []
+    out = rig.coord.request('doctor_health', lambda: calls.append(1))
+    assert out['state'] == 'waiting'
+    assert out['position'] == 1
+    for _ in range(3):
+        rig.now += 100
+        rig.coord.tick()
+    assert calls == []
+    assert _waiting_kinds(rig) == ['doctor_health']
+    rig.coord.set_paused(False)
+    assert rig.coord.view()['paused'] is False
+    rig.now += 100
+    rig.coord.tick()
+    assert calls == [1]
+
+
+def test_pause_does_not_stop_a_running_job():
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    rig.coord.tick()
+    rig.coord.set_paused(True)
+    rig.coord.tick()
+    assert rig.coord.view()['paused'] is True
+    assert rig.tasks[0].state == 'running'
+
+
+def test_pause_survives_restart(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path)
+    assert rig.coord.view()['paused'] is False
+    rig.coord.set_paused(True)
+    again = Rig(path=path)
+    assert again.coord.view()['paused'] is True
+
+
+def test_view_says_when_the_line_is_held_by_memory():
+    rig = Rig(used=0.9)
+    assert rig.coord.view()['held'] is False
+    rig.coord.request('doctor_health', lambda: None)
+    assert rig.coord.view()['held'] is True
+    rig2 = Rig(used=0.5)
+    rig2.tasks = [doctor_task()]
+    rig2.coord.request('loudness', lambda: None)
+    assert rig2.coord.view()['held'] is False

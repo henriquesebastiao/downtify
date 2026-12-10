@@ -121,6 +121,8 @@ class Coordinator:
         self._samples: dict[str, list[tuple[float, int]]] = {}
         self._progress: dict[str, tuple[int, int]] = {}
         self._hold_notified = False
+        #: While paused, nothing waiting starts (running jobs go on).
+        self._paused = False
         self._last_used: Optional[int] = None
         self._last_budget: Optional[int] = None
         #: What the last tick/refresh read, for the page and for requests
@@ -186,6 +188,7 @@ class Coordinator:
             ]
             self._configured_clock = self._clock()
             self._history = self._valid_runs(data.get('history'))[:HISTORY_MAX]
+            self._paused = data.get('paused') is True
             self._save()
 
     @staticmethod
@@ -211,6 +214,7 @@ class Coordinator:
             'waiting': self._waiting,
             'interrupted': self._interrupted,
             'history': self._history,
+            'paused': self._paused,
         }
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
@@ -346,7 +350,11 @@ class Coordinator:
                 self._last_used, self._last_budget, self._clock()
             )
             run = self._new_run(kind, options)
-            if not self._waiting and self._free_slot(tasks, self._level.level):
+            if (
+                not self._paused
+                and not self._waiting
+                and self._free_slot(tasks, self._level.level)
+            ):
                 self._mark_started(run, tasks)
                 self._save()
                 immediate = True
@@ -413,6 +421,29 @@ class Coordinator:
                         self._save()
                         return True
         return False
+
+    def move(self, run_id: str, position: int) -> bool:
+        """Put a waiting run at *position* (1 is first; clamped to the
+        line). False when the run is not waiting."""
+
+        with self._lock:
+            for run in self._waiting:
+                if run['run_id'] == run_id:
+                    self._waiting.remove(run)
+                    index = max(0, min(int(position) - 1, len(self._waiting)))
+                    self._waiting.insert(index, run)
+                    self._save()
+                    return True
+        return False
+
+    def set_paused(self, paused: bool) -> None:
+        """Pause or resume the line. Pausing starts nothing new; a job
+        that already runs is left alone. The next tick starts the front
+        run after a resume."""
+
+        with self._lock:
+            self._paused = bool(paused)
+            self._save()
 
     def _measure(self, reading: MemoryReading) -> None:
         setting = self._settings().get('memory_budget_gb') or 0
@@ -611,6 +642,8 @@ class Coordinator:
         skipped: set[str] = set()
         while True:
             with self._lock:
+                if self._paused:
+                    return
                 run = next(
                     (r for r in self._waiting if r['run_id'] not in skipped),
                     None,
@@ -671,6 +704,8 @@ class Coordinator:
                 'tasks': list(self._tasks),
                 'reading': self._reading,
                 'level': self._level.level,
+                'paused': self._paused,
+                'held': self._level.level == 'hold' and bool(self._waiting),
                 'used': self._last_used,
                 'budget': self._last_budget,
                 'slots': slots(

@@ -9,6 +9,10 @@ start the ones that need no options. The turn-taking itself is in
     Start (or queue) a job that needs no options.
 ``DELETE /api/maintenance/runs/{run_id}``
     Drop a waiting or interrupted run from the lists.
+``POST /api/maintenance/runs/{run_id}/move``
+    Put a waiting run at a place in the line (body ``{"position": n}``).
+``POST /api/maintenance/pause``
+    Pause or resume the line (body ``{"paused": bool}``).
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ from typing import Any, Callable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
+from pydantic import BaseModel
 
 from downtify.core import paths
 from downtify.integrations import notifications
@@ -192,6 +197,8 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             'gb': rec.gb,
             'parts': [{'key': k, 'mib': mib} for k, mib in rec.parts],
         },
+        'paused': raw['paused'],
+        'held': raw['held'],
         'running': running,
         'waiting': [
             {
@@ -279,3 +286,25 @@ async def maintenance_remove(run_id: str) -> dict[str, Any]:
     if not coord.remove(run_id):
         raise HTTPException(status_code=404, detail='No such run')
     return {'removed': run_id}
+
+
+class MoveBody(BaseModel):
+    position: int
+
+
+class PauseBody(BaseModel):
+    paused: bool
+
+
+@router.post('/runs/{run_id}/move')
+async def maintenance_move(run_id: str, body: MoveBody) -> dict[str, Any]:
+    coord = _require()
+    if not coord.move(run_id, body.position):
+        raise HTTPException(status_code=404, detail='No such waiting run')
+    return {'moved': run_id}
+
+
+@router.post('/pause')
+async def maintenance_pause(body: PauseBody) -> dict[str, Any]:
+    _require().set_paused(body.paused)
+    return {'paused': body.paused}
