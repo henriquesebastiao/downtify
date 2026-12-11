@@ -58,12 +58,15 @@ class FakeRunner:
     def status(self):
         if self.state == 'idle':
             return {'state': 'idle', 'run': None}
-        return {
+        status = {
             'state': self.state,
             'run': {'id': 7, 'categories': ['art']},
             'scan': {'scanned': 3, 'total': 10},
             'counts': {},
         }
+        if getattr(self, 'finalization_error', ''):
+            status['finalization_error'] = self.finalization_error
+        return status
 
     def start_scan(self, options):
         self.scans.append(options)
@@ -74,6 +77,10 @@ class FakeRunner:
 
     def start(self, categories):
         self.scans.append(categories)
+        return {'state': 'running'}
+
+    def resume(self):
+        self.scans.append('resume')
         return {'state': 'running'}
 
 
@@ -2356,3 +2363,156 @@ def test_an_upload_after_a_restart_lets_go_of_that_songs_old_upload(
     _assert_waits(out, rig, 'replace_audio')
     assert rig.coord.view()['interrupted'] == []
     assert not os.path.exists(old)
+
+
+# -- Resume buttons and repeat requests take their turn too --------------
+
+
+class LoudnessRunner:
+    """Stands in for the loudness analyzer."""
+
+    def __init__(self, active=False):
+        self.active = active
+        self.calls: list = []
+
+    def status(self):
+        return {'active': self.active, 'paused': not self.active}
+
+    def start(self, files):
+        self.calls.append(('start', list(files)))
+        self.active = True
+
+    def resume(self):
+        self.calls.append(('resume',))
+        self.active = True
+
+    def pause(self):
+        self.calls.append(('pause',))
+
+
+def _loudness_ready(monkeypatch, active=False):
+    runner = LoudnessRunner(active)
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+    monkeypatch.setattr(
+        access, 'listing_for_request', lambda ctx: [{'file': 'a.mp3'}]
+    )
+    return runner
+
+
+def test_loudness_from_its_own_page_waits_while_another_job_runs(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/loudness/start')
+    _assert_waits(out, rig, 'loudness')
+    assert runner.calls == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert runner.calls == [('start', ['a.mp3'])]
+
+
+def test_loudness_resume_waits_its_turn_and_starts_nothing(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/loudness/resume')
+    _assert_waits(out, rig, 'loudness')
+    assert runner.calls == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    # Its turn: it carries on where it stopped, it does not start over.
+    assert runner.calls == [('resume',)]
+
+
+def test_loudness_resume_with_nothing_else_running_resumes_at_once(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch)
+    out = client.post('/api/library/loudness/resume')
+    assert out.status_code == 200
+    assert out.json()['active'] is True
+    assert runner.calls == [('resume',)]
+
+
+def test_loudness_resume_is_refused_while_a_scan_runs(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch, active=True)
+    out = client.post('/api/library/loudness/resume')
+    assert out.status_code == 409
+    assert runner.calls == []
+    assert _waiting(rig) == []
+
+
+def test_loudness_pause_is_not_queued(client, rig, monkeypatch):
+    runner = _loudness_ready(monkeypatch, active=True)
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/loudness/pause')
+    assert out.status_code == 200
+    assert runner.calls == [('pause',)]
+
+
+def test_a_newer_loudness_choice_wins_in_line(client, rig, monkeypatch):
+    runner = _loudness_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    first = client.post('/api/library/loudness/resume')
+    second = client.post('/api/library/loudness/start')
+    assert second.status_code == 202
+    assert second.json()['run_id'] == first.json()['run_id']
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert runner.calls == [('start', ['a.mp3'])]
+
+
+def test_upgrade_resume_after_a_finalization_error_waits_its_turn(
+    client, rig, monkeypatch
+):
+    runner = FakeRunner('paused')
+    runner.finalization_error = 'Deemix import failed'
+    app_state.state.upgrade_runner = runner
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/upgrade/resume')
+    _assert_waits(out, rig, 'upgrade_run')
+    assert runner.scans == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert runner.scans == ['resume']
+
+
+def test_a_paused_upgrade_resumes_at_once_it_holds_the_turn(
+    client, rig, monkeypatch
+):
+    # Paused by hand: the upgrade still counts as running, so it is its
+    # own turn and must not wait behind itself.
+    runner = FakeRunner('paused')
+    app_state.state.upgrade_runner = runner
+    out = client.post('/api/library/upgrade/resume')
+    assert out.status_code == 200
+    assert runner.scans == ['resume']
+    assert _waiting(rig) == []
+
+
+def test_a_manual_ratings_run_joining_a_waiting_preview_wins(
+    client, rig, monkeypatch
+):
+    ratings = _ratings_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    started = []
+    monkeypatch.setattr(
+        ratings,
+        'start_run',
+        lambda **kw: started.append(kw) or {'state': 'running'},
+    )
+    first = client.post('/api/navidrome/ratings/run', json={'preview': True})
+    second = client.post(
+        '/api/navidrome/ratings/run', json={'preview': False}
+    )
+    assert second.status_code == 202
+    assert second.json()['run_id'] == first.json()['run_id']
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (call,) = started
+    assert call['preview'] is False
+    assert call['trigger'] == 'manual'

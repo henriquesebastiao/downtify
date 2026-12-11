@@ -897,8 +897,21 @@ async def library_upgrade_pause() -> dict[str, Any]:
 
 
 @router.post('/api/library/upgrade/resume')
-async def library_upgrade_resume() -> dict[str, Any]:
+async def library_upgrade_resume() -> Any:
+    """Carry on a paused upgrade.
+
+    Paused by hand, the upgrade still counts as the running job: it holds
+    the queue's turn, so it resumes at once. Paused by a failed last step
+    (the Deemix imports), it is reported failed and the queue moved on:
+    then it takes its turn like any start (a 202 while another job runs).
+    """
+
     runner = _require_upgrade_runner()
+    if runner.status().get('finalization_error'):
+        _refuse_if_upgrade_busy(runner)
+        return await maintenance_gate.run(
+            'upgrade_run', options={'resume': True}
+        )
     try:
         return runner.resume()
     except RuntimeError as exc:
@@ -984,11 +997,13 @@ async def control_loudness(request: Request, action: str) -> Any:
     if action == 'start':
         await refuse_if_loudness_active()
         return await maintenance_gate.run('loudness', options={})
+    if action == 'resume':
+        # Pausing ended the scan's turn: carrying on takes a new one.
+        await refuse_if_loudness_active()
+        return await maintenance_gate.run('loudness', options={'resume': True})
     try:
         if action == 'pause':
             runner.pause()
-        elif action == 'resume':
-            runner.resume()
         else:
             raise HTTPException(status_code=404, detail='Unknown action')
     except ValueError as exc:
@@ -1028,9 +1043,13 @@ def _build_upgrade_run(options: dict[str, Any]) -> Callable[[], Any]:
     categories = library_upgrade.normalize_categories(
         options.get('categories')
     )
+    resume = bool(options.get('resume'))
 
     def start() -> dict[str, Any]:
         try:
+            if resume:
+                # The paused run carries on with its own categories.
+                return runner.resume()
             return runner.start(categories)
         except RuntimeError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
@@ -1038,8 +1057,33 @@ def _build_upgrade_run(options: dict[str, Any]) -> Callable[[], Any]:
     return start
 
 
+def _loudness_resume() -> dict[str, Any]:
+    """Carry on a paused scan where it stopped; returns the status.
+    Refuses while a scan runs, like :func:`_loudness_start`."""
+
+    runner = state.loudness_analyzer
+    if runner is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    if runner.status().get('active'):
+        raise HTTPException(
+            status_code=409, detail='An analysis is already running'
+        )
+    try:
+        runner.resume()
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return runner.status()
+
+
 def _build_loudness(options: dict[str, Any]) -> Callable[[], Any]:
-    return _loudness_start
+    return _loudness_resume if options.get('resume') else _loudness_start
+
+
+def _newest(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
+    """A request that joins a waiting run: its choice wins (a start over
+    a resume, or the other way round)."""
+
+    return dict(new)
 
 
 def _build_replace_audio(options: dict[str, Any]) -> Callable[[], Any]:
@@ -1079,7 +1123,7 @@ def _register_kinds() -> None:
         ('upgrade_scan', _build_upgrade_scan, {}),
         ('upgrade_run', _build_upgrade_run, {'after': ('upgrade_scan',)}),
         # Listing the library can take a while: a worker thread.
-        ('loudness', _build_loudness, {'on_loop': False}),
+        ('loudness', _build_loudness, {'on_loop': False, 'merge': _newest}),
     ):
         spec = jobs.get(kind)
         if spec is None:  # pragma: no cover - jobs.py registers them

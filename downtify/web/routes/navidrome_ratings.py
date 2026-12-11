@@ -409,5 +409,8 @@ jobs.register(
         # A preview's task is "Star ratings preview": a turn too.
         'Star ratings',
         build=_build_ratings,
+        # A run asked for while one waits joins it: the newest choice
+        # (a run over a preview, other options) wins.
+        merge=lambda waiting, new: dict(new),
     )
 )
