@@ -39,40 +39,13 @@
           @save="saveBudget"
         />
 
-        <UiPanel :title="t('maintenance.runningTitle')">
-          <template v-if="view.running.length">
-            <div class="flex flex-col divide-y divide-line">
-              <JobRow v-for="job in view.running" :key="job.key" :job="job" />
-            </div>
-          </template>
-          <p v-else class="text-sm text-muted">
-            {{ t('maintenance.nothingRunning') }}
-          </p>
-        </UiPanel>
-
-        <UiPanel
-          v-if="view.waiting.length"
-          :title="t('maintenance.waitingTitle')"
-        >
-          <ul class="flex flex-col divide-y divide-line">
-            <li
-              v-for="job in view.waiting"
-              :key="job.run_id"
-              class="flex flex-wrap items-center justify-between gap-3 py-3"
-            >
-              <div class="min-w-0">
-                <p class="text-sm font-semibold text-fg">
-                  <span class="tabular text-accent">#{{ job.position }}</span>
-                  {{ job.title }}
-                </p>
-                <p class="text-[13px] text-muted">{{ startsAfter(job) }}</p>
-              </div>
-              <UiButton variant="danger" size="sm" @click="drop(job)">
-                {{ t('maintenance.remove') }}
-              </UiButton>
-            </li>
-          </ul>
-        </UiPanel>
+        <QueueBoard
+          :view="view"
+          :busy="busy"
+          @move="move"
+          @remove="drop"
+          @pause="pause"
+        />
 
         <UiPanel
           v-if="view.interrupted.length"
@@ -124,7 +97,20 @@
             >
               <p class="min-w-0 text-sm font-medium text-fg">{{ job.title }}</p>
               <UiButton
-                v-if="job.can_start"
+                v-if="job.can_start && queueState(view, job.kind)"
+                data-start="busy"
+                variant="secondary"
+                size="sm"
+                disabled
+              >
+                {{
+                  queueState(view, job.kind) === 'running'
+                    ? t('maintenance.startRunning')
+                    : t('maintenance.startWaiting')
+                }}
+              </UiButton>
+              <UiButton
+                v-else-if="job.can_start"
                 variant="secondary"
                 size="sm"
                 :loading="starting === job.kind"
@@ -145,34 +131,9 @@
           </ul>
         </UiPanel>
 
-        <UiPanel :title="t('maintenance.recentTitle')">
-          <ul
-            v-if="view.history.length"
-            class="flex flex-col divide-y divide-line"
-          >
-            <li
-              v-for="job in view.history"
-              :key="job.run_id"
-              class="flex flex-wrap items-center justify-between gap-3 py-3"
-            >
-              <div class="min-w-0">
-                <p class="text-sm font-medium text-fg">{{ job.title }}</p>
-                <p class="text-[12px] text-muted">
-                  {{ when(job.finished_at) }}
-                </p>
-                <p v-if="job.error" class="text-[12px] text-danger">
-                  {{ job.error }}
-                </p>
-              </div>
-              <UiBadge :tone="stateTone(job.state)">
-                {{ stateLabel(job.state) }}
-              </UiBadge>
-            </li>
-          </ul>
-          <p v-else class="text-sm text-muted">
-            {{ t('maintenance.nothingRecent') }}
-          </p>
-        </UiPanel>
+        <RatingsPanel />
+
+        <RecentList :history="view.history" />
       </template>
     </template>
   </div>
@@ -181,9 +142,10 @@
 <script setup>
 import { ref } from 'vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
-import JobRow from '/src/components/maintenance/JobRow.vue'
 import MemoryPanel from '/src/components/maintenance/MemoryPanel.vue'
-import UiBadge from '/src/components/ui/UiBadge.vue'
+import QueueBoard from '/src/components/maintenance/QueueBoard.vue'
+import RatingsPanel from '/src/components/maintenance/RatingsPanel.vue'
+import RecentList from '/src/components/maintenance/RecentList.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
@@ -194,6 +156,7 @@ import { useAuth } from '/src/model/auth'
 import {
   isWaiting,
   notifyWaiting,
+  queueState,
   useMaintenance,
 } from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'
@@ -202,12 +165,13 @@ const { t } = useI18n()
 const auth = useAuth()
 const ui = useUi()
 // Reads every 3 s while this page is open, and stops when it closes.
-const { view, loading, failed, load, start, remove } = useMaintenance({
-  fast: true,
-})
+const { view, loading, failed, load, start, remove, moveRun, setPaused } =
+  useMaintenance({ fast: true })
 
 const saving = ref(false)
 const starting = ref('')
+// What the board is changing: 'pause', or the run being moved/removed.
+const busy = ref('')
 
 async function saveBudget(gb) {
   saving.value = true
@@ -247,33 +211,36 @@ async function begin(kind) {
 }
 
 async function drop(job) {
+  busy.value = job.run_id
   try {
     await remove(job.run_id)
   } catch {
     ui.toast(t('maintenance.removeFailed'), { kind: 'error' })
+  } finally {
+    busy.value = ''
   }
 }
 
-// The first in line starts after what runs now; the rest, after those ahead.
-function startsAfter(job) {
-  const ahead = view.value.running.find((item) => item.heavy)
-  return job.position === 1 && ahead
-    ? t('maintenance.startsAfter', { title: ahead.title })
-    : t('maintenance.startsWhen')
+async function move(job, position) {
+  busy.value = job.run_id
+  try {
+    await moveRun(job.run_id, position)
+  } catch {
+    // It started or was taken out since the page last looked.
+    ui.toast(t('maintenance.moveFailed'), { kind: 'error' })
+  } finally {
+    busy.value = ''
+  }
 }
 
-function when(iso) {
-  if (!iso) return ''
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString()
+async function pause(paused) {
+  busy.value = 'pause'
+  try {
+    await setPaused(paused)
+  } catch {
+    ui.toast(t('maintenance.pauseFailed'), { kind: 'error' })
+  } finally {
+    busy.value = ''
+  }
 }
-
-const stateLabel = (state) =>
-  state === 'failed'
-    ? t('maintenance.stateFailed')
-    : state === 'stopped'
-      ? t('maintenance.stateStopped')
-      : t('maintenance.stateDone')
-const stateTone = (state) =>
-  state === 'failed' ? 'danger' : state === 'stopped' ? 'warn' : 'accent'
 </script>

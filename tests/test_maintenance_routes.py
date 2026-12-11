@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 import time
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -13,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, rule_for
 from downtify.core import paths as core_paths
+from downtify.integrations import notifications
 from downtify.library import catalog_worker
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
@@ -28,6 +31,7 @@ from downtify.web.routes import maintenance as maintenance_routes
 from downtify.web.routes import notifications as notification_routes
 
 GB = 1024**3
+NOW_UTC = datetime(2020, 1, 1, tzinfo=timezone.utc)
 
 
 class Rig:
@@ -54,12 +58,15 @@ class FakeRunner:
     def status(self):
         if self.state == 'idle':
             return {'state': 'idle', 'run': None}
-        return {
+        status = {
             'state': self.state,
             'run': {'id': 7, 'categories': ['art']},
             'scan': {'scanned': 3, 'total': 10},
             'counts': {},
         }
+        if getattr(self, 'finalization_error', ''):
+            status['finalization_error'] = self.finalization_error
+        return status
 
     def start_scan(self, options):
         self.scans.append(options)
@@ -70,6 +77,10 @@ class FakeRunner:
 
     def start(self, categories):
         self.scans.append(categories)
+        return {'state': 'running'}
+
+    def resume(self):
+        self.scans.append('resume')
         return {'state': 'running'}
 
 
@@ -114,12 +125,40 @@ def test_view_without_memory_reading(client, rig):
     assert body['memory']['source'] == 'unknown'
     assert body['memory']['budget'] is None
     assert body['running'] == []
-    assert [s['kind'] for s in body['startable'] if s['can_start']] == [
+    # Since Task 5 the star ratings and the pictures pass start from the
+    # page too (with the saved options).
+    assert {s['kind'] for s in body['startable'] if s['can_start']} == {
         'doctor_health',
         'doctor_formats',
         'doctor_broken',
         'loudness',
+        'ratings',
+        'artist_art_sharpen',
+    }
+
+
+def test_view_gives_the_cause_of_a_skipped_run(client, rig):
+    """A skipped run says which job it needed and how that ended, so the
+    page can say it in the reader's language; older rows have neither."""
+
+    rig.coord._history = [
+        {
+            'run_id': 's1',
+            'kind': 'doctor_convert',
+            'state': 'skipped',
+            'error': 'Find formats to convert stopped',
+            'cause_kind': 'doctor_formats',
+            'cause_state': 'stopped',
+        },
+        {'run_id': 'd1', 'kind': 'loudness', 'state': 'done'},
     ]
+    skipped, done = client.get('/api/maintenance').json()['history']
+    assert skipped['cause_kind'] == 'doctor_formats'
+    assert skipped['cause_title'] == 'Find formats to convert'
+    assert skipped['cause_state'] == 'stopped'
+    assert done['cause_kind'] is None
+    assert done['cause_title'] is None
+    assert done['cause_state'] is None
 
 
 def test_view_lists_running_waiting_and_other_sources(
@@ -148,6 +187,8 @@ def test_view_lists_running_waiting_and_other_sources(
         'checked_at',
         'memory',
         'recommendation',
+        'paused',
+        'held',
         'running',
         'waiting',
         'interrupted',
@@ -179,6 +220,83 @@ def test_view_lists_running_waiting_and_other_sources(
     ]
     assert body['recommendation']['gb'] >= 1
     assert body['recommendation']['parts'][0] == {'key': 'base', 'mib': 340}
+
+
+def test_view_lists_a_started_run_whose_task_is_not_seen_yet(client, rig):
+    """A job that began between two readings (or ended before one) is
+    still on the board as running, with its board title."""
+
+    rig.coord.request('doctor_formats', lambda: None)
+    (running,) = client.get('/api/maintenance').json()['running']
+    assert running['kind'] == 'doctor_formats'
+    assert running['title'] == 'Find formats to convert'
+    assert running['heavy'] is True
+    assert running['screen'] == 'Settings'
+    assert running['done'] == 0 and running['total'] == 0
+
+
+def test_running_row_has_the_board_title_and_a_step_key(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'b1',
+            'kind': 'broken',
+            'state': 'running',
+            'progress': {'done': 3, 'total': 9, 'step': 'broken_decode'},
+        },
+    )
+    rig.coord.refresh()
+    (running,) = client.get('/api/maintenance').json()['running']
+    # One title for the job: the same as in line and in Recent.
+    assert running['title'] == 'Find broken songs'
+    # The page says the step in the reader's language from its key.
+    assert running['step_key'] == 'broken_decode'
+    assert running['step'] == 'Decoding each song'
+
+
+def test_an_unknown_doctor_step_is_not_shown_as_a_raw_key(monkeypatch):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'b1',
+            'kind': 'broken',
+            'state': 'running',
+            'progress': {'step': 'some_new_step'},
+        },
+    )
+    (task,) = notification_routes.doctor_tasks()
+    assert task.step == ''
+    assert task.step_key == 'some_new_step'
+
+
+def test_an_upgrade_run_task_is_shown_as_the_upgrade_not_its_scan(
+    client, rig
+):
+    app_state.state.upgrade_runner = FakeRunner('running')
+    rig.coord.refresh()
+    by_key = {
+        r['key']: r for r in client.get('/api/maintenance').json()['running']
+    }
+    assert by_key['upgrade:7:run']['kind'] == 'upgrade_run'
+    assert by_key['upgrade:7:run']['title'] == 'Library upgrade'
+
+
+def test_view_gives_the_code_of_a_refused_start(client, rig):
+    rig.coord._history = [
+        {
+            'run_id': 'f1',
+            'kind': 'doctor_formats',
+            'state': 'failed',
+            'error': 'formats_none',
+            'error_code': 'formats_none',
+        }
+    ]
+    (row,) = client.get('/api/maintenance').json()['history']
+    assert row['error_code'] == 'formats_none'
 
 
 def test_start_unknown_kind_404(client, rig):
@@ -251,7 +369,142 @@ def test_immediate_start_error_reaches_the_client(client, rig):
     assert out.json()['detail'] == 'A scan is already running'
 
 
-def test_doctor_busy_stays_a_409(client, rig, monkeypatch):
+def test_a_busy_doctor_makes_another_doctor_job_wait(
+    client, rig, monkeypatch
+):
+    # Since Task 5 every job takes its turn: a busy Doctor no longer
+    # refuses another of its jobs, it waits in line (202).
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = client.post('/api/doctor/scan')
+    _assert_waits(out, rig, 'doctor_health')
+
+
+def test_the_same_doctor_job_running_is_still_a_409(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+    out = client.post('/api/doctor/scan')
+    assert out.status_code == 409
+    assert out.json()['detail'] == {'code': 'doctor_busy'}
+    assert _waiting(rig) == []
+
+
+def test_the_same_doctor_job_waiting_answers_with_its_waiting_run(
+    client, rig, monkeypatch
+):
+    _slot_held()
+    first = client.post('/api/doctor/scan')
+    _assert_waits(first, rig, 'doctor_health')
+    again = client.post('/api/doctor/scan')
+    _assert_waits(again, rig, 'doctor_health')
+    assert again.json()['run_id'] == first.json()['run_id']
+    assert _waiting(rig) == ['doctor_health']
+
+
+def test_a_second_thorough_broken_scan_joins_the_waiting_one(
+    client, rig, monkeypatch
+):
+    _slot_held()
+    first = client.post('/api/doctor/broken/scan', json={'thorough': False})
+    _assert_waits(first, rig, 'doctor_broken')
+    again = client.post('/api/doctor/broken/scan', json={'thorough': True})
+    assert again.json()['run_id'] == first.json()['run_id']
+    (run,) = rig.coord.view()['waiting']
+    assert run['options'] == {'thorough': True}
+
+
+def test_a_second_formats_scan_joins_the_waiting_one(
+    client, rig, monkeypatch
+):
+    _slot_held()
+    first = client.post('/api/doctor/formats/scan', json={'formats': ['wav']})
+    _assert_waits(first, rig, 'doctor_formats')
+    again = client.post(
+        '/api/doctor/formats/scan', json={'formats': ['flac', 'wav']}
+    )
+    assert again.json()['run_id'] == first.json()['run_id']
+    (run,) = rig.coord.view()['waiting']
+    assert sorted(run['options']['formats']) == ['flac', 'wav']
+
+
+def test_a_second_convert_joins_the_waiting_one(client, rig, monkeypatch):
+    _slot_held()
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        doctor_routes, '_state', {'formats': {'a.wav', 'b.wav'}}
+    )
+    monkeypatch.setattr(doctor_routes, 'format_ffmpeg', lambda: 'ffmpeg')
+    for name in ('a.wav', 'b.wav'):
+        out = client.post(
+            '/api/doctor/formats/convert', json={'files': [name]}
+        )
+        _assert_waits(out, rig, 'doctor_convert')
+    (run,) = rig.coord.view()['waiting']
+    assert run['options']['files'] == ['a.wav', 'b.wav']
+
+
+def test_a_second_album_scan_takes_the_newer_scope(client, rig, monkeypatch):
+    _slot_held()
+    first = client.post('/api/doctor/albums/scan', json={'min_songs': 1})
+    _assert_waits(first, rig, 'doctor_albums')
+    client.post(
+        '/api/doctor/albums/scan', json={'min_songs': 2, 'compilations': True}
+    )
+    (run,) = rig.coord.view()['waiting']
+    assert run['options'] == {'min_songs': 2, 'compilations': True}
+
+
+def test_a_doctor_repair_waits_while_another_doctor_job_runs(
+    client, rig, monkeypatch
+):
+    # Not unique: a second choice made while one waits queues too.
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'broken', 'state': 'running'},
+    )
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        doctor_routes, '_known_only', lambda section, files: files
+    )
+    for _ in range(2):
+        out = client.post(
+            '/api/doctor/broken/leftovers/clean', json={'files': ['a.mp3']}
+        )
+        _assert_waits(out, rig, 'doctor_leftovers_clean')
+    assert _waiting(rig) == [
+        'doctor_leftovers_clean',
+        'doctor_leftovers_clean',
+    ]
+
+
+def test_maintenance_start_waits_while_the_doctor_is_busy(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = client.post('/api/maintenance/start/doctor_health')
+    _assert_waits(out, rig, 'doctor_health')
+    doctor_routes._job['kind'] = 'health'
+    rig.coord.remove(out.json()['run_id'])
+    same = client.post('/api/maintenance/start/doctor_health')
+    assert same.status_code == 409
+    assert same.json()['detail'] == {'code': 'doctor_busy'}
+
+
+def test_a_busy_doctor_without_a_line_is_a_409(client, monkeypatch):
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
     monkeypatch.setattr(
         doctor_routes,
         '_job',
@@ -262,7 +515,11 @@ def test_doctor_busy_stays_a_409(client, rig, monkeypatch):
     assert out.json()['detail'] == {'code': 'doctor_busy'}
 
 
-def test_slskd_scan_never_waits(client, rig, monkeypatch):
+def test_slskd_scan_takes_its_turn_like_every_doctor_job(
+    client, rig, monkeypatch
+):
+    # Until Task 5 the slskd check never waited; now every library job
+    # runs one at a time, so it waits for the running upgrade scan.
     app_state.state.upgrade_runner = FakeRunner('scanning')
     started = []
     monkeypatch.setattr(
@@ -271,26 +528,42 @@ def test_slskd_scan_never_waits(client, rig, monkeypatch):
         lambda kind, work: started.append(kind) or {'kind': kind},
     )
     out = client.post('/api/doctor/slskd/scan')
-    assert out.status_code == 200
-    assert out.json() == {'kind': 'slskd'}
+    assert out.status_code == 202
+    assert out.json()['waiting'] is True
+    assert started == []
+    assert [r['kind'] for r in rig.coord.view()['waiting']] == [
+        'doctor_slskd'
+    ]
+    app_state.state.upgrade_runner = FakeRunner()
+    rig.coord.tick()
     assert started == ['slskd']
-    assert rig.coord.view()['waiting'] == []
 
 
-def test_loudness_and_low_bitrate_are_task_sources_not_notifications():
-    names = set(notification_routes.SOURCES)
-    assert 'loudness' not in names
-    assert 'low_bitrate' not in names
-    assert {'loudness', 'low_bitrate'} <= set(
+def test_every_maintenance_source_also_notifies():
+    # Every notification source is a maintenance source. Since Task 5 the
+    # line also reads the jobs that have no notification setting yet
+    # (Replace audio, low-bitrate replacements, sharpening pictures).
+    assert set(notification_routes.SOURCES) <= set(
         notification_routes.MAINTENANCE_SOURCES
     )
-
-
-def test_loudness_task_while_it_runs(monkeypatch):
-    runner = SimpleNamespace(
-        status=lambda: {'active': True, 'total': 10, 'done': 3, 'failed': 1}
+    assert {'loudness', 'low_bitrate', 'youtube_upgrade'} <= set(
+        notification_routes.SOURCES
     )
+    assert {'loudness', 'low_bitrate', 'youtube_upgrade'} <= set(
+        notifications.TASKS
+    )
+
+
+def _loudness(monkeypatch, report):
+    runner = SimpleNamespace(run_report=lambda: report)
     monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+
+
+def test_loudness_task_runs_then_finishes(monkeypatch):
+    _loudness(monkeypatch, None)
+    assert notification_routes.loudness_tasks() == []
+    run = {'id': 'r1', 'active': True, 'total': 10, 'done': 3, 'failed': 1}
+    _loudness(monkeypatch, run)
     (task,) = notification_routes.loudness_tasks()
     assert (task.kind, task.state, task.done, task.total) == (
         'loudness',
@@ -299,23 +572,88 @@ def test_loudness_task_while_it_runs(monkeypatch):
         10,
     )
     assert task.title.startswith('Loudness')
-    runner.status = lambda: {'active': False, 'total': 10, 'done': 10}
-    assert notification_routes.loudness_tasks() == []
+    _loudness(
+        monkeypatch,
+        {**run, 'active': False, 'done': 9, 'failed': 1, 'pending': 0},
+    )
+    (done,) = notification_routes.loudness_tasks()
+    assert (done.key, done.state) == (task.key, 'done')
+    assert dict(done.summary) == {'Measured': '9', 'Failed': '1'}
 
 
-def test_low_bitrate_task_while_searching(monkeypatch):
-    monkeypatch.setattr(
-        low_bitrate_routes,
-        '_searches',
-        {'a.mp3': {'state': 'searching'}, 'b.mp3': {'state': 'done'}},
+def test_a_paused_loudness_scan_is_stopped(monkeypatch):
+    _loudness(
+        monkeypatch,
+        {
+            'id': 'r1',
+            'active': False,
+            'total': 10,
+            'done': 4,
+            'failed': 0,
+            'pending': 6,
+            'stop_asked': True,
+        },
     )
-    (task,) = notification_routes.low_bitrate_tasks()
-    assert task.kind == 'low_bitrate'
-    assert task.title.startswith('Low bitrate')
-    monkeypatch.setattr(
-        low_bitrate_routes, '_searches', {'b.mp3': {'state': 'done'}}
-    )
+    (task,) = notification_routes.loudness_tasks()
+    assert task.state == 'stopped'
+    assert dict(task.summary)['Left'] == '6'
+
+
+def _search_run(monkeypatch, searches, files):
+    monkeypatch.setattr(low_bitrate_routes, '_searches', searches)
+    monkeypatch.setattr(low_bitrate_routes, '_search_run', None)
+    low_bitrate_routes._join_search_run(files)
+
+
+def test_low_bitrate_search_runs_then_says_what_it_found(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_search_run', None)
     assert notification_routes.low_bitrate_tasks() == []
+    searches = {
+        'a.mp3': {'state': 'searching'},
+        'b.mp3': {'state': 'queued'},
+    }
+    _search_run(monkeypatch, searches, ['a.mp3', 'b.mp3'])
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert (task.kind, task.state, task.done, task.total) == (
+        'low_bitrate',
+        'running',
+        0,
+        2,
+    )
+    assert task.title.startswith('Low bitrate')
+    searches['a.mp3'] = {'state': 'done', 'candidates': [{'id': 'x'}]}
+    low_bitrate_routes._searched('a.mp3', 'found')
+    # Files asked for while a search runs join it.
+    searches['c.mp3'] = {'state': 'queued'}
+    low_bitrate_routes._join_search_run(['c.mp3'])
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert (task.state, task.done, task.total) == ('running', 1, 3)
+    searches['b.mp3'] = {'state': 'done', 'candidates': []}
+    low_bitrate_routes._searched('b.mp3', 'nothing')
+    # c.mp3's search task never reported back: it counts by its state.
+    searches['c.mp3'] = {'state': 'error', 'code': 'search_failed'}
+    (done,) = notification_routes.low_bitrate_tasks()
+    assert (done.key, done.state, done.done) == (task.key, 'done', 3)
+    assert dict(done.summary) == {
+        'Better copies found': '1',
+        'Nothing better': '1',
+        'Search failed': '1',
+    }
+    # The next request starts a new run.
+    searches['d.mp3'] = {'state': 'queued'}
+    low_bitrate_routes._join_search_run(['d.mp3'])
+    (later,) = notification_routes.low_bitrate_tasks()
+    assert later.key != task.key
+    assert later.total == 1
+
+
+def test_a_low_bitrate_search_where_everything_failed_fails(monkeypatch):
+    searches = {'a.mp3': {'state': 'queued'}}
+    _search_run(monkeypatch, searches, ['a.mp3'])
+    searches['a.mp3'] = {'state': 'error', 'code': 'slskd_unreachable'}
+    low_bitrate_routes._searched('a.mp3', 'failed')
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert (task.state, task.error) == ('failed', 'slskd_unreachable')
 
 
 def test_interrupted_runs_say_which_can_start(client, rig):
@@ -463,7 +801,7 @@ def test_queued_doctor_jobs_wait_for_each_other(client, rig, monkeypatch):
     first = client.post('/api/doctor/scan')
     second = client.post('/api/doctor/broken/scan')
     assert (first.status_code, second.status_code) == (202, 202)
-    # Room for two jobs at once; the Doctor still has room for one.
+    # Memory is low, but only one job runs at a time.
     app_state.state.upgrade_runner = FakeRunner()
     rig.reading = MemoryReading(int(0.1 * GB), None, None, 'cgroup2')
     rig.coord.tick()
@@ -471,6 +809,8 @@ def test_queued_doctor_jobs_wait_for_each_other(client, rig, monkeypatch):
     view = rig.coord.view()
     assert [r['kind'] for r in view['waiting']] == ['doctor_broken']
     assert view['history'] == []
+    rig.coord.tick()  # sees the health task running, and joins it
+    assert started == ['health']
     doctor_routes._job['state'] = 'done'
     rig.coord.tick()
     assert started == ['health', 'broken']
@@ -780,3 +1120,1399 @@ def test_shutdown_resets_the_coordinator_and_loop(monkeypatch, tmp_path):
         assert coordinator_module.coordinator is not None
     assert coordinator_module.coordinator is None
     assert gate._loop is None
+
+
+def test_move_route_404_then_ok(client, rig):
+    resp = client.post(
+        '/api/maintenance/runs/nope/move', json={'position': 1}
+    )
+    assert resp.status_code == 404
+    rig.coord._waiting = [
+        {'run_id': 'a', 'kind': 'doctor_health', 'state': 'waiting'},
+        {'run_id': 'b', 'kind': 'doctor_broken', 'state': 'waiting'},
+    ]
+    resp = client.post('/api/maintenance/runs/b/move', json={'position': 1})
+    assert resp.status_code == 200
+    assert resp.json() == {'moved': 'b'}
+    assert [r['run_id'] for r in rig.coord._waiting] == ['b', 'a']
+    bad = client.post('/api/maintenance/runs/b/move', json={'position': 'x'})
+    assert bad.status_code == 422
+
+
+def test_pause_route_and_view(client, rig):
+    resp = client.post('/api/maintenance/pause', json={'paused': True})
+    assert resp.status_code == 200
+    assert resp.json() == {'paused': True}
+    body = client.get('/api/maintenance').json()
+    assert body['paused'] is True
+    assert 'held' in body
+    resp = client.post('/api/maintenance/pause', json={'paused': False})
+    assert resp.json() == {'paused': False}
+    assert client.get('/api/maintenance').json()['paused'] is False
+
+
+def test_move_and_pause_are_admin_only():
+    assert rule_for('POST', '/api/maintenance/runs/x/move') == ADMIN
+    assert rule_for('POST', '/api/maintenance/pause') == ADMIN
+
+
+# ── Every library job takes its turn (Task 5) ─────────────────────────
+
+
+def _doctor_held(monkeypatch):
+    """A Doctor job runs: every other heavy job waits for it."""
+
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+
+
+def _slot_held():
+    """A Library upgrade scan holds the only turn; the Doctor is free."""
+
+    app_state.state.upgrade_runner = FakeRunner('scanning')
+
+
+def _waiting(rig) -> list[str]:
+    return [r['kind'] for r in rig.coord.view()['waiting']]
+
+
+def _assert_waits(out, rig, kind):
+    assert out.status_code == 202, out.text
+    assert out.json()['waiting'] is True
+    assert kind in _waiting(rig)
+    # What a restart needs to start it again is saved as JSON.
+    json.dumps(rig.coord.view()['waiting'])
+
+
+def _group(paths):
+    return SimpleNamespace(
+        safe=lambda: True,
+        members=[SimpleNamespace(path=p) for p in paths],
+        keeper=SimpleNamespace(path=paths[0]),
+        min_overlap=lambda: 1.0,
+    )
+
+
+def test_every_kind_is_registered_by_the_routers():
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.web import routers  # noqa: F401, PLC0415
+
+    specs = jobs.all_specs()
+    expected = {
+        'upgrade_scan': ((), False),
+        'upgrade_run': (('upgrade_scan',), False),
+        'doctor_health': ((), False),
+        'doctor_formats': ((), False),
+        'doctor_convert': (('doctor_formats',), False),
+        'doctor_broken': ((), False),
+        'loudness': ((), False),
+        'low_bitrate_find': ((), False),
+        'youtube_upgrade': ((), False),
+        'low_bitrate_replace': (('low_bitrate_find',), False),
+        'ratings': ((), False),
+        'doctor_slskd': ((), False),
+        'doctor_slskd_clean': ((), False),
+        'doctor_navidrome': ((), False),
+        'doctor_dedupe': ((), False),
+        'doctor_redownload': (('doctor_broken',), False),
+        'doctor_leftovers_clean': (('doctor_broken',), False),
+        'doctor_albums': ((), False),
+        'doctor_merge': ((), True),
+        'doctor_playlists': ((), True),
+        'replace_audio': ((), True),
+        'artist_art_sharpen': ((), False),
+    }
+    for kind, (after, hand_fix) in expected.items():
+        spec = specs[kind]
+        assert spec.after == after, kind
+        assert spec.hand_fix is hand_fix, kind
+        if hand_fix:
+            assert spec.unique is False, kind
+    titles = notification_routes.DOCTOR_TITLES
+    for kind, spec in specs.items():
+        if kind.startswith('doctor_'):
+            job = kind[len('doctor_') :]
+            assert titles[job].startswith(spec.task_title_prefix), kind
+
+
+def test_no_two_kinds_claim_the_same_task():
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.web import routers  # noqa: F401, PLC0415
+
+    specs = list(jobs.all_specs().values())
+    for a in specs:
+        for b in specs:
+            if a is b or a.task_kind != b.task_kind:
+                continue
+            if {a.kind, b.kind} == {'upgrade_scan', 'upgrade_run'}:
+                continue  # one task kind, matched by either
+            assert not b.task_title_prefix.startswith(a.task_title_prefix), (
+                a.kind,
+                b.kind,
+            )
+
+
+@pytest.mark.parametrize(
+    ('url', 'body', 'kind'),
+    [
+        ('/api/doctor/slskd/scan', None, 'doctor_slskd'),
+        ('/api/doctor/slskd/clean', {'files': []}, 'doctor_slskd_clean'),
+        (
+            '/api/doctor/navidrome/repair',
+            {'delete': ['p1']},
+            'doctor_navidrome',
+        ),
+        (
+            '/api/doctor/duplicates/merge',
+            {'keep': 'a.mp3', 'remove': ['b.mp3']},
+            'doctor_dedupe',
+        ),
+        (
+            '/api/doctor/duplicates/merge-many',
+            {'merges': [{'keep': 'a.mp3', 'remove': ['b.mp3']}]},
+            'doctor_dedupe',
+        ),
+        (
+            '/api/doctor/broken/redownload',
+            {'files': ['x.mp3']},
+            'doctor_redownload',
+        ),
+        (
+            '/api/doctor/broken/leftovers/clean',
+            {'files': ['x.mp3.part']},
+            'doctor_leftovers_clean',
+        ),
+        ('/api/doctor/albums/scan', {}, 'doctor_albums'),
+        (
+            '/api/doctor/playlists/merge',
+            {'paths': ['a.m3u', 'b.m3u']},
+            'doctor_merge',
+        ),
+        (
+            '/api/doctor/playlists/apply',
+            {'merge': [['a.m3u', 'b.m3u']]},
+            'doctor_playlists',
+        ),
+    ],
+)
+def test_doctor_job_queues_while_another_job_runs(
+    client, rig, monkeypatch, tmp_path, url, body, kind
+):
+    _slot_held()
+    monkeypatch.setattr(
+        doctor_routes,
+        '_state',
+        {
+            'copies': {
+                'slskd/a.mp3': SimpleNamespace(
+                    file='slskd/a.mp3', status='verified'
+                )
+            },
+            'flagged': {'p1'},
+            'duplicates': {'a.mp3': 0, 'b.mp3': 0},
+            'broken': {'x.mp3'},
+            'leftovers': {'x.mp3.part'},
+        },
+    )
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        app_state.state,
+        'downloader',
+        SimpleNamespace(download_dir=str(tmp_path)),
+    )
+    monkeypatch.setattr(doctor_routes, '_m3u_infos', lambda ctx: [])
+    monkeypatch.setattr(
+        doctor_routes, '_group_for', lambda paths, infos=None: _group(paths)
+    )
+    started = []
+    monkeypatch.setattr(
+        doctor_routes,
+        '_start',
+        lambda job, work: started.append(job) or {'kind': job},
+    )
+    out = client.post(url, json=body) if body is not None else client.post(url)
+    _assert_waits(out, rig, kind)
+    assert started == []
+    # The turn comes: the job starts from what the run saved.
+    app_state.state.upgrade_runner = FakeRunner()
+    rig.coord.tick()
+    assert started == [kind[len('doctor_') :]]
+
+
+def test_playlists_apply_waiting_still_says_what_was_kept_apart(
+    client, rig, monkeypatch
+):
+    _slot_held()
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(doctor_routes, '_m3u_infos', lambda ctx: [])
+    monkeypatch.setattr(
+        doctor_routes, '_group_for', lambda paths, infos=None: _group(paths)
+    )
+    monkeypatch.setattr(
+        doctor_routes,
+        '_kept_apart',
+        lambda: SimpleNamespace(keep=lambda names: 1),
+    )
+    out = client.post(
+        '/api/doctor/playlists/apply',
+        json={'merge': [['a.m3u', 'b.m3u']], 'apart': [['c.m3u', 'd.m3u']]},
+    )
+    assert out.status_code == 202
+    assert out.json()['apart'] == 1
+    assert out.json()['job'] is None
+
+
+def test_a_hand_fix_goes_before_the_waiting_jobs(client, rig, monkeypatch):
+    _slot_held()
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        doctor_routes, '_group_for', lambda paths, infos=None: _group(paths)
+    )
+    assert client.post('/api/doctor/broken/scan').status_code == 202
+    out = client.post(
+        '/api/doctor/playlists/merge', json={'paths': ['a.m3u', 'b.m3u']}
+    )
+    assert out.status_code == 202
+    assert _waiting(rig) == ['doctor_merge', 'doctor_broken']
+
+
+def test_a_queued_doctor_repair_checks_again_when_its_turn_comes(
+    client, rig, monkeypatch, tmp_path
+):
+    _slot_held()
+    monkeypatch.setattr(doctor_routes, '_state', {'leftovers': {'x.part'}})
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        app_state.state,
+        'downloader',
+        SimpleNamespace(download_dir=str(tmp_path)),
+    )
+    out = client.post(
+        '/api/doctor/broken/leftovers/clean', json={'files': ['x.part']}
+    )
+    assert out.status_code == 202
+    # A new scan found nothing meanwhile: the run fails with the reason.
+    doctor_routes._state['leftovers'] = set()
+    app_state.state.upgrade_runner = FakeRunner()
+    rig.coord.tick()
+    (failed,) = rig.coord.view()['history']
+    assert failed['kind'] == 'doctor_leftovers_clean'
+    assert failed['state'] == 'failed'
+    assert 'rescan_first' in failed['error']
+
+
+def _youtube_ready(monkeypatch, tmp_path):
+    from downtify.upgrade.youtube_store import (  # noqa: PLC0415
+        YoutubeUpgradeStore,
+    )
+
+    store = YoutubeUpgradeStore(tmp_path / 'yt.db')
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', store)
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: True)
+    return store
+
+
+def test_youtube_upgrade_queues_while_another_job_runs(
+    client, rig, monkeypatch, tmp_path
+):
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+
+    _youtube_ready(monkeypatch, tmp_path)
+    _doctor_held(monkeypatch)
+    started = []
+    runner = SimpleNamespace(
+        running=False,
+        start=lambda user_id, limit=None, nightly=False: (
+            started.append((user_id, limit, nightly)) or True
+        ),
+    )
+    monkeypatch.setattr(yu, 'runner', lambda: runner)
+    out = client.post('/api/library/youtube-upgrade/start')
+    _assert_waits(out, rig, 'youtube_upgrade')
+    assert started == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert len(started) == 1
+    assert started[0][1:] == (None, False)
+
+
+def test_youtube_upgrade_build_refuses_a_second_run(monkeypatch, tmp_path):
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+    from downtify.web.routes import youtube_upgrade  # noqa: F401, PLC0415
+
+    _youtube_ready(monkeypatch, tmp_path)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    runner = SimpleNamespace(running=True, start=lambda *a, **k: True)
+    monkeypatch.setattr(yu, 'runner', lambda: runner)
+    with pytest.raises(Exception, match='already running'):
+        jobs.get('youtube_upgrade').build({'user_id': 1})
+
+
+def test_nightly_youtube_joins_queue(rig, monkeypatch, tmp_path):
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+    from downtify.web.routes import youtube_upgrade  # noqa: F401, PLC0415
+
+    store = _youtube_ready(monkeypatch, tmp_path)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    store.set_state(nightly=1, user_id=7)
+    started = []
+    runner = SimpleNamespace(
+        running=False,
+        _store=lambda: store,
+        start=lambda *a, **k: started.append(a) or True,
+    )
+    monkeypatch.setattr(yu, 'runner', lambda: runner)
+    assert yu.start_nightly() is True
+    assert started == []
+    (run,) = rig.coord.view()['waiting']
+    assert run['kind'] == 'youtube_upgrade'
+    assert run['options'] == {
+        'user_id': 7,
+        'limit': yu.NIGHTLY_BATCH,
+        'nightly': True,
+    }
+
+
+def _ratings_ready(monkeypatch):
+    from downtify.web.routes import navidrome_ratings  # noqa: PLC0415
+
+    monkeypatch.setattr(navidrome_ratings, '_job', {})
+    monkeypatch.setattr(navidrome_ratings, '_navidrome_ready', lambda: {})
+    return navidrome_ratings
+
+
+def test_ratings_queues_while_another_job_runs(client, rig, monkeypatch):
+    ratings = _ratings_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    started = []
+    monkeypatch.setattr(
+        ratings,
+        'start_run',
+        lambda **kw: started.append(kw) or {'state': 'running'},
+    )
+    out = client.post('/api/navidrome/ratings/run', json={'preview': True})
+    _assert_waits(out, rig, 'ratings')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (call,) = started
+    assert call['preview'] is True
+    assert call['trigger'] == 'manual'
+
+
+def test_ratings_busy_stays_a_409(client, rig, monkeypatch):
+    ratings = _ratings_ready(monkeypatch)
+    ratings._job['state'] = 'running'
+    out = client.post('/api/navidrome/ratings/run', json={})
+    assert out.status_code == 409
+    assert out.json()['detail'] == {'code': 'ratings_busy'}
+    assert _waiting(rig) == []
+
+
+def test_ratings_repeat_joins_queue(rig, monkeypatch):
+    ratings = _ratings_ready(monkeypatch)
+    monkeypatch.setattr(
+        ratings,
+        '_saved_options',
+        lambda: {'repeat': 'daily', 'skip_rated': False},
+    )
+    monkeypatch.setattr(ratings, '_read_state', lambda: {})
+    monkeypatch.setattr(ratings, 'next_run_at', lambda o, last: NOW_UTC)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    started = []
+    monkeypatch.setattr(
+        ratings, 'start_run', lambda **kw: started.append(kw) or {}
+    )
+    assert ratings.maybe_start_scheduled(datetime.now(timezone.utc)) is True
+    assert started == []
+    (run,) = rig.coord.view()['waiting']
+    assert run['kind'] == 'ratings'
+    assert run['options']['trigger'] == 'schedule'
+    assert run['options']['preview'] is False
+    # Due again an hour later: still one run in line.
+    ratings.maybe_start_scheduled(datetime.now(timezone.utc))
+    assert _waiting(rig) == ['ratings']
+
+
+def test_low_bitrate_replace_queues_while_another_job_runs(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    monkeypatch.setattr(app_state.state, 'downloader', SimpleNamespace())
+    monkeypatch.setattr(low_bitrate_routes, '_replacements', {})
+    monkeypatch.setattr(low_bitrate_routes, '_pending_replace', {})
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_entries',
+        lambda: {'a.mp3': {'file': 'a.mp3'}, 'b.mp3': {'file': 'b.mp3'}},
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes, '_trash_preview', lambda file, user: 'ok'
+    )
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    searched = {
+        'state': 'done',
+        'searched_at': time.time(),
+        'rows': {'c1': {'id': 'c1'}},
+    }
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_searches',
+        {'a.mp3': dict(searched), 'b.mp3': dict(searched)},
+    )
+    started = []
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_start_job',
+        lambda file, entry, candidate, row, user: (
+            started.append(file) or f'job-{file}'
+        ),
+    )
+    for name in ('a.mp3', 'b.mp3'):
+        out = client.post(
+            '/api/library/low-bitrate/replace',
+            json={'items': [{'file': name, 'candidate': 'c1'}]},
+        )
+        _assert_waits(out, rig, 'low_bitrate_replace')
+        assert out.json()['refused'] == []
+    # One run in line takes both requests' files.
+    assert _waiting(rig) == ['low_bitrate_replace']
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert sorted(started) == ['a.mp3', 'b.mp3']
+
+
+def test_replace_audio_queues_while_another_job_runs(
+    client, rig, monkeypatch, tmp_path
+):
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    _doctor_held(monkeypatch)
+    monkeypatch.setattr(app_state.state, 'downloader', SimpleNamespace())
+    monkeypatch.setattr(
+        library_tools,
+        '_replaceable_track',
+        lambda file: (tmp_path / file, {'title': 'T', 'artist': 'A'}),
+    )
+    started = []
+    monkeypatch.setattr(
+        library_tools,
+        '_start_video_replacement',
+        lambda file, video_id: (
+            started.append((file, video_id)) or {'job_id': 'j', 'file': file}
+        ),
+    )
+    out = client.post(
+        '/api/library/replace',
+        json={'file': 'a.mp3', 'video_id': 'abcdefghijk'},
+    )
+    _assert_waits(out, rig, 'replace_audio')
+    assert out.json()['file'] == 'a.mp3'
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == [('a.mp3', 'abcdefghijk')]
+
+
+def test_replace_audio_upload_waits_and_cannot_restart_without_its_file(
+    client, rig, monkeypatch, tmp_path
+):
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    _doctor_held(monkeypatch)
+    target = tmp_path / 'a.mp3'
+    target.write_bytes(b'old')
+    monkeypatch.setattr(
+        library_tools,
+        '_replaceable_track',
+        lambda file: (target, {'title': 'T', 'artist': 'A'}),
+    )
+    out = client.post(
+        '/api/library/replace/upload?file=a.mp3&name=new.mp3', content=b'new'
+    )
+    _assert_waits(out, rig, 'replace_audio')
+    (run,) = rig.coord.view()['waiting']
+    staged = run['options']['staged']
+    assert open(staged, 'rb').read() == b'new'
+    jobs.get('replace_audio').build(dict(run['options']))
+    import os  # noqa: PLC0415
+
+    os.remove(staged)
+    with pytest.raises(jobs.CannotRebuild):
+        jobs.get('replace_audio').build(dict(run['options']))
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert [r['kind'] for r in rig.coord.view()['interrupted']] == [
+        'replace_audio'
+    ]
+
+
+def test_sharpen_due_joins_queue(rig, monkeypatch, tmp_path):
+    from downtify.discovery import artist_art_sharpen  # noqa: PLC0415
+    from downtify.web.routes import artists  # noqa: F401, PLC0415
+
+    ran = []
+    monkeypatch.setattr(artist_art_sharpen, 'FIRST_RUN_DELAY', 0)
+    monkeypatch.setattr(
+        artist_art_sharpen, 'sharpen_all', lambda *a, **k: ran.append(a)
+    )
+
+    async def one_round():
+        task = asyncio.create_task(
+            artist_art_sharpen.sharpen_loop(
+                lambda: tmp_path, {}, lambda settings: ('photo',)
+            )
+        )
+        await asyncio.sleep(0.05)
+        task.cancel()
+
+    asyncio.run(one_round())
+    assert ran == []
+    assert _waiting(rig) == ['artist_art_sharpen']
+
+
+def test_sharpen_build_refuses_a_second_pass(monkeypatch):
+    from downtify.discovery import artist_art_sharpen  # noqa: PLC0415
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.web.routes import artists  # noqa: F401, PLC0415
+
+    monkeypatch.setattr(
+        artist_art_sharpen, '_run', {'id': 'r', 'active': True}
+    )
+    with pytest.raises(Exception, match='already'):
+        jobs.get('artist_art_sharpen').build({})
+
+
+def test_upgrade_builds_refuse_while_an_upgrade_runs(monkeypatch):
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.web.routes import library_tools  # noqa: F401, PLC0415
+
+    monkeypatch.setattr(
+        app_state.state, 'upgrade_runner', FakeRunner('running')
+    )
+    for kind in ('upgrade_scan', 'upgrade_run'):
+        with pytest.raises(Exception, match='already running'):
+            jobs.get(kind).build({'categories': ['artwork']})
+
+
+def test_loudness_start_refuses_while_one_runs(monkeypatch):
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.web.routes import library_tools  # noqa: F401, PLC0415
+
+    runner = SimpleNamespace(
+        status=lambda: {'active': True},
+        start=Mock(side_effect=AssertionError('must not start')),
+    )
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+    start = jobs.get('loudness').build({})
+    with pytest.raises(Exception, match='already running'):
+        start()
+
+
+def test_a_queued_upgrade_scan_keeps_its_options(client, rig, monkeypatch):
+    _doctor_held(monkeypatch)
+    out = client.post(
+        '/api/library/upgrade/scan',
+        json={'categories': ['artwork'], 'replace_audio_deemix': False},
+    )
+    assert out.status_code == 202
+    (run,) = rig.coord.view()['waiting']
+    assert run['options']['categories'] == ['artwork']
+    assert run['options']['options']['categories'] == ['artwork']
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (options,) = app_state.state.upgrade_runner.scans
+    assert tuple(options.categories) == ('artwork',)
+
+
+def test_low_bitrate_replacements_are_a_task_while_they_run(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_replace_run', None)
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_replacements',
+        {'a.mp3': {'state': 'downloading'}, 'b.mp3': {'state': 'queued'}},
+    )
+    assert notification_routes.low_bitrate_replace_tasks() == []
+    low_bitrate_routes._join_replace_run(['a.mp3', 'b.mp3'])
+    (task,) = notification_routes.low_bitrate_replace_tasks()
+    assert (task.kind, task.state, task.total) == ('low_bitrate', 'running', 2)
+    assert task.title.startswith('Low bitrate: replacing')
+    low_bitrate_routes._replacements['a.mp3']['state'] = 'done'
+    low_bitrate_routes._replacements['b.mp3']['state'] = 'error'
+    (done,) = notification_routes.low_bitrate_replace_tasks()
+    assert (done.key, done.state, done.done) == (task.key, 'done', 2)
+
+
+def test_replace_audio_is_a_task_while_it_runs(monkeypatch):
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    monkeypatch.setattr(library_tools, '_replace_runs', [])
+    run = library_tools._replace_run('a.mp3')
+    (task,) = notification_routes.replace_audio_tasks()
+    assert (task.kind, task.state) == ('replace_audio', 'running')
+    assert task.title.startswith('Replace audio')
+    library_tools._end_run(run, 'failed', 'no audio')
+    (task,) = notification_routes.replace_audio_tasks()
+    assert (task.state, task.error) == ('failed', 'no audio')
+
+
+# -- Task 5 fix round 1 ---------------------------------------------------
+
+
+def _low_bitrate_replace_rig(monkeypatch, names):
+    monkeypatch.setattr(app_state.state, 'downloader', SimpleNamespace())
+    monkeypatch.setattr(low_bitrate_routes, '_replacements', {})
+    monkeypatch.setattr(low_bitrate_routes, '_pending_replace', {})
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_entries',
+        lambda: {n: {'file': n} for n in names},
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes, '_trash_preview', lambda file, user: 'ok'
+    )
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    searched = {
+        'state': 'done',
+        'searched_at': time.time(),
+        'rows': {'c1': {'id': 'c1'}},
+    }
+    monkeypatch.setattr(
+        low_bitrate_routes, '_searches', {n: dict(searched) for n in names}
+    )
+    started = []
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_start_job',
+        lambda file, entry, candidate, row, user: (
+            started.append(file) or f'job-{file}'
+        ),
+    )
+    return started
+
+
+def _replace(client, name):
+    return client.post(
+        '/api/library/low-bitrate/replace',
+        json={'items': [{'file': name, 'candidate': 'c1'}]},
+    )
+
+
+def test_a_removed_low_bitrate_replace_never_happens_later(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    started = _low_bitrate_replace_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    first = _replace(client, 'a.mp3')
+    _assert_waits(first, rig, 'low_bitrate_replace')
+    client.delete(f'/api/maintenance/runs/{first.json()["run_id"]}')
+    assert low_bitrate_routes._pending_replace == {}
+    _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == ['b.mp3']
+
+
+def test_a_low_bitrate_replace_that_fails_at_its_turn_is_let_go(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    started = _low_bitrate_replace_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    _assert_waits(_replace(client, 'a.mp3'), rig, 'low_bitrate_replace')
+    # The trash is switched off while it waits: the run fails at its turn.
+    monkeypatch.setattr(app_state.state, 'library_trash', None)
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (failed,) = rig.coord.view()['history']
+    assert failed['state'] == 'failed'
+    assert low_bitrate_routes._pending_replace == {}
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    doctor_routes._job['state'] = 'running'
+    _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == ['b.mp3']
+
+
+def _low_bitrate_search_rig(monkeypatch, names):
+    monkeypatch.setattr(low_bitrate_routes, '_pending', {})
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: True)
+    monkeypatch.setattr(
+        low_bitrate_routes, '_entries', lambda: {n: {'file': n} for n in names}
+    )
+    searched = []
+    monkeypatch.setattr(
+        low_bitrate_routes.app_state,
+        'spawn_task',
+        lambda coro, name=None: (
+            searched.extend(coro.cr_frame.f_locals['files']),
+            coro.close(),
+        ),
+    )
+    return searched
+
+
+def _search(client, files):
+    return client.post(
+        '/api/library/low-bitrate/search', json={'files': files}
+    )
+
+
+def test_a_removed_low_bitrate_search_never_happens_later(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    searched = _low_bitrate_search_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    first = _search(client, ['a.mp3'])
+    _assert_waits(first, rig, 'low_bitrate_find')
+    client.delete(f'/api/maintenance/runs/{first.json()["run_id"]}')
+    assert low_bitrate_routes._pending == {}
+    _assert_waits(_search(client, ['b.mp3']), rig, 'low_bitrate_find')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert searched == ['b.mp3']
+
+
+def test_a_second_low_bitrate_search_is_saved_with_the_waiting_run(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    _low_bitrate_search_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    _assert_waits(_search(client, ['a.mp3']), rig, 'low_bitrate_find')
+    _assert_waits(_search(client, ['b.mp3']), rig, 'low_bitrate_find')
+    (run,) = rig.coord.view()['waiting']
+    assert run['options']['files'] == ['a.mp3', 'b.mp3']
+
+
+def test_a_second_low_bitrate_replace_is_saved_with_the_waiting_run(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    _low_bitrate_replace_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    _assert_waits(_replace(client, 'a.mp3'), rig, 'low_bitrate_replace')
+    _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
+    (run,) = rig.coord.view()['waiting']
+    assert [i['file'] for i in run['options']['items']] == ['a.mp3', 'b.mp3']
+
+
+def _upload_rig(monkeypatch, tmp_path):
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    target = tmp_path / 'a.mp3'
+    target.write_bytes(b'old')
+    monkeypatch.setattr(
+        library_tools,
+        '_replaceable_track',
+        lambda file: (target, {'title': 'T', 'artist': 'A'}),
+    )
+    monkeypatch.setattr(library_tools, '_replacing', set())
+    return library_tools, target
+
+
+def _upload(client, body=b'new'):
+    return client.post(
+        '/api/library/replace/upload?file=a.mp3&name=new.mp3', content=body
+    )
+
+
+def test_a_removed_queued_upload_takes_its_file_away(
+    client, rig, monkeypatch, tmp_path
+):
+    import os  # noqa: PLC0415
+
+    _doctor_held(monkeypatch)
+    _upload_rig(monkeypatch, tmp_path)
+    out = _upload(client)
+    _assert_waits(out, rig, 'replace_audio')
+    (run,) = rig.coord.view()['waiting']
+    staged = run['options']['staged']
+    assert os.path.isfile(staged)
+    client.delete(f'/api/maintenance/runs/{out.json()["run_id"]}')
+    assert not os.path.exists(staged)
+
+
+def test_each_upload_is_kept_under_its_own_name(
+    client, rig, monkeypatch, tmp_path
+):
+    from downtify.upgrade import audio_replace  # noqa: PLC0415
+
+    library_tools, target = _upload_rig(monkeypatch, tmp_path)
+    one = audio_replace.upload_staging_path(target, 'mp3', unique=True)
+    two = audio_replace.upload_staging_path(target, 'mp3', unique=True)
+    assert one != two
+    # The library scan still skips them, and the format is kept.
+    assert audio_replace.staging_basename(target) in one.name
+    assert one.suffix == '.mp3'
+
+
+def test_an_upload_holds_its_file_until_it_has_its_turn(
+    client, rig, monkeypatch, tmp_path
+):
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    library_tools, _target = _upload_rig(monkeypatch, tmp_path)
+    held = []
+
+    async def run(kind, start=None, **kwargs):
+        # A second upload of the same song arriving now is refused, so it
+        # cannot be kept under (or written over) this one's file.
+        try:
+            library_tools._refuse_if_replacing('a.mp3')
+        except HTTPException as exc:
+            held.append(exc.status_code)
+        return {'file': 'a.mp3'}
+
+    monkeypatch.setattr(library_tools.maintenance_gate, 'run', run)
+    out = _upload(client)
+    assert out.status_code == 200, out.text
+    assert held == [409]
+    library_tools._refuse_if_replacing('a.mp3')  # free again
+
+
+def test_an_upload_whose_start_fails_takes_its_file_away(
+    client, rig, monkeypatch, tmp_path
+):
+    import os  # noqa: PLC0415
+
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    library_tools, target = _upload_rig(monkeypatch, tmp_path)
+    _doctor_held(monkeypatch)
+    out = _upload(client)
+    _assert_waits(out, rig, 'replace_audio')
+    (run,) = rig.coord.view()['waiting']
+    staged = run['options']['staged']
+
+    def gone(file):
+        raise HTTPException(status_code=404, detail='File not found')
+
+    monkeypatch.setattr(library_tools, '_replaceable_track', gone)
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert rig.coord.view()['history'][0]['state'] == 'failed'
+    assert not os.path.exists(staged)
+
+
+def test_a_queued_scheduled_ratings_run_uses_the_options_saved_now(
+    rig, monkeypatch
+):
+    ratings = _ratings_ready(monkeypatch)
+    saved = {'repeat': 'daily', 'skip_rated': False}
+    monkeypatch.setattr(ratings, '_saved_options', lambda: dict(saved))
+    monkeypatch.setattr(ratings, '_read_state', lambda: {})
+    monkeypatch.setattr(ratings, 'next_run_at', lambda o, last: NOW_UTC)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    _doctor_held(monkeypatch)
+    started = []
+    monkeypatch.setattr(
+        ratings, 'start_run', lambda **kw: started.append(kw) or {}
+    )
+    assert ratings.maybe_start_scheduled(datetime.now(timezone.utc)) is True
+    # The options are changed on the page while the run waits.
+    saved['skip_rated'] = True
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (run,) = started
+    assert run['options']['skip_rated'] is True
+    assert run['trigger'] == 'schedule'
+
+
+# -- The Doctor's AI helper takes its turn too ----------------------------
+
+
+@pytest.fixture
+def doctor_ready(client, monkeypatch, tmp_path):
+    """A Doctor with fresh findings for every section; ``_start`` only
+    records the job (and makes it the Doctor's running job)."""
+
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        doctor_routes,
+        '_state',
+        {
+            'copies': {
+                'slskd/a.mp3': SimpleNamespace(
+                    file='slskd/a.mp3', status='verified'
+                )
+            },
+            'flagged': {'p1'},
+            'duplicates': {'a.mp3': 0, 'b.mp3': 0},
+        },
+    )
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(doctor_routes, '_m3u_infos', lambda ctx: [])
+    monkeypatch.setattr(
+        doctor_routes, '_group_for', lambda paths, infos=None: _group(paths)
+    )
+    monkeypatch.setattr(
+        doctor_routes,
+        '_kept_apart',
+        lambda: SimpleNamespace(keep=lambda names: 1),
+    )
+    monkeypatch.setattr(doctor_ai, 'POLL_SECONDS', 0.01)
+    started = []
+
+    def start(kind, work):
+        started.append(kind)
+        job = {'id': f'job-{kind}', 'kind': kind, 'state': 'running'}
+        doctor_routes._job.clear()
+        doctor_routes._job.update(job)
+        return dict(job)
+
+    monkeypatch.setattr(doctor_routes, '_start', start)
+    fresh = doctor_ai.Helper()
+    fresh.user_id = 7
+    monkeypatch.setattr(doctor_ai, 'helper', fresh)
+    from downtify.doctor import ai_sections  # noqa: PLC0415
+
+    monkeypatch.setattr(ai_sections, 'helper', fresh)
+    return started
+
+
+def _ai_steps(kind, suggestion):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+    from downtify.doctor import ai_sections  # noqa: F401, PLC0415
+
+    return doctor_ai.APPLIERS[kind]([{'id': 's1', **suggestion}], 7)
+
+
+@pytest.mark.parametrize(
+    ('section', 'suggestion', 'kind', 'saved'),
+    [
+        (
+            'songs',
+            {
+                'decision': 'keep',
+                'keep': 'a.mp3',
+                'remove': ['b.mp3'],
+                'grouped': False,
+                'paths': ['a.mp3', 'b.mp3'],
+            },
+            'doctor_dedupe',
+            {'grouped': False, 'many': False},
+        ),
+        (
+            'playlists',
+            {'decision': 'merge', 'paths': ['a.m3u', 'b.m3u']},
+            'doctor_playlists',
+            {'merge': [['a.m3u', 'b.m3u']]},
+        ),
+        (
+            'slskd',
+            {'files': ['slskd/a.mp3']},
+            'doctor_slskd_clean',
+            {'files': ['slskd/a.mp3']},
+        ),
+        (
+            'navidrome',
+            {'delete': ['p1'], 'enable_m3u_import': False},
+            'doctor_navidrome',
+            {'delete': ['p1']},
+        ),
+    ],
+)
+def test_an_ai_repair_waits_its_turn_while_an_upgrade_runs(
+    client, rig, doctor_ready, section, suggestion, kind, saved
+):
+    _slot_held()
+    ((_ids, start),) = _ai_steps(section, suggestion)
+    out = asyncio.run(start())
+    assert out.status_code == 202
+    assert json.loads(out.body)['waiting'] is True
+    assert _waiting(rig) == [kind]
+    (run,) = rig.coord.view()['waiting']
+    for key, value in saved.items():
+        assert run['options'][key] == value
+    # No Doctor job started beside the upgrade.
+    assert doctor_ready == []
+    assert doctor_routes._job == {}
+
+
+def test_the_ai_slskd_check_waits_its_turn(client, rig, doctor_ready):
+    from downtify.doctor import ai_sections  # noqa: PLC0415
+
+    _slot_held()
+    out = asyncio.run(ai_sections.tool_run_slskd_check({}))
+    assert out['state'] == 'waiting'
+    assert _waiting(rig) == ['doctor_slskd']
+    assert doctor_ready == []
+
+
+def test_the_ai_health_check_waits_while_the_doctor_is_busy(
+    client, rig, doctor_ready, monkeypatch
+):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = asyncio.run(doctor_ai.tool_run_health_check({}))
+    assert out['state'] == 'waiting'
+    assert _waiting(rig) == ['doctor_health']
+
+
+def test_an_ai_apply_waits_then_follows_its_run(client, rig, doctor_ready):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    _slot_held()
+    entry = doctor_ai.helper.add({
+        'kind': 'songs',
+        'decision': 'keep',
+        'keep': 'a.mp3',
+        'remove': ['b.mp3'],
+        'grouped': True,
+        'paths': ['a.mp3', 'b.mp3'],
+        'reason': 'Same song.',
+    })
+
+    def state():
+        (s,) = doctor_ai.helper.status()['suggestions']
+        return s
+
+    async def go():
+        out = await doctor_ai.apply([entry['id']], by='page')
+        assert out['job'] is None
+        assert out['waiting'] is True
+        assert state()['state'] == 'queued'
+        assert _waiting(rig) == ['doctor_dedupe']
+        assert doctor_ready == []
+        # The upgrade ends: the merge gets its turn.
+        app_state.state.upgrade_runner = FakeRunner()
+        await asyncio.to_thread(rig.coord.tick)
+        for _ in range(200):
+            if state()['state'] == 'applying':
+                break
+            await asyncio.sleep(0.01)
+        assert state()['state'] == 'applying'
+        assert state()['job'] == 'job-dedupe'
+        doctor_routes._job['state'] = 'done'
+        for _ in range(200):
+            if state()['state'] == 'applied':
+                break
+            await asyncio.sleep(0.01)
+        assert state()['state'] == 'applied'
+
+    asyncio.run(go())
+    assert doctor_ready == ['dedupe']
+
+
+def test_an_ai_apply_removed_from_the_line_fails(client, rig, doctor_ready):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    _slot_held()
+    entry = doctor_ai.helper.add({
+        'kind': 'songs',
+        'decision': 'keep',
+        'keep': 'a.mp3',
+        'remove': ['b.mp3'],
+        'grouped': True,
+        'paths': ['a.mp3', 'b.mp3'],
+        'reason': 'Same song.',
+    })
+
+    def state():
+        (s,) = doctor_ai.helper.status()['suggestions']
+        return s
+
+    async def go():
+        await doctor_ai.apply([entry['id']], by='page')
+        (run,) = rig.coord.view()['waiting']
+        rig.coord.remove(run['run_id'])
+        for _ in range(200):
+            if state()['state'] == 'failed':
+                break
+            await asyncio.sleep(0.01)
+        assert state()['state'] == 'failed'
+
+    asyncio.run(go())
+    assert doctor_ready == []
+
+
+# -- Queued runs start again after a restart, from their saved options ----
+
+
+def _restart(rig, monkeypatch, path):
+    """A new coordinator reads the saved line, as after a restart."""
+
+    again = Rig(rig.reading)
+    again.coord.configure(path)
+    monkeypatch.setattr(coordinator_module, 'coordinator', again.coord)
+    return again
+
+
+def test_a_queued_upgrade_run_starts_after_a_restart(
+    client, rig, monkeypatch, tmp_path
+):
+    path = tmp_path / 'maintenance.json'
+    rig.coord.configure(path)
+    _doctor_held(monkeypatch)
+    out = client.post(
+        '/api/library/upgrade/start', json={'categories': ['lyrics']}
+    )
+    _assert_waits(out, rig, 'upgrade_run')
+    again = _restart(rig, monkeypatch, path)
+    assert [r['kind'] for r in again.coord.view()['waiting']] == [
+        'upgrade_run'
+    ]
+    doctor_routes._job['state'] = 'done'
+    again.coord.tick()
+    assert [list(c) for c in app_state.state.upgrade_runner.scans] == [
+        ['lyrics']
+    ]
+
+
+def test_a_queued_merge_many_starts_after_a_restart(
+    client, rig, monkeypatch, tmp_path, doctor_ready
+):
+    path = tmp_path / 'maintenance.json'
+    rig.coord.configure(path)
+    _slot_held()
+    merges = [
+        {'keep': 'a.mp3', 'remove': ['b.mp3']},
+    ]
+    monkeypatch.setattr(doctor_routes, '_check_merges', lambda merges: None)
+    out = client.post(
+        '/api/doctor/duplicates/merge-many', json={'merges': merges}
+    )
+    _assert_waits(out, rig, 'doctor_dedupe')
+    again = _restart(rig, monkeypatch, path)
+    (run,) = again.coord.view()['waiting']
+    assert run['options']['many'] is True
+    built = []
+    real = doctor_routes._dedupe_start
+
+    def spy(merges, user_id, *, many, grouped=True):
+        built.append(([m.keep for m in merges], many, grouped))
+        return real(merges, user_id, many=many, grouped=grouped)
+
+    monkeypatch.setattr(doctor_routes, '_dedupe_start', spy)
+    app_state.state.upgrade_runner = FakeRunner()
+    again.coord.tick()
+    assert built == [(['a.mp3'], True, True)]
+    assert doctor_ready == ['dedupe']
+
+
+def test_a_queued_playlist_repair_starts_after_a_restart(
+    client, rig, monkeypatch, tmp_path, doctor_ready
+):
+    path = tmp_path / 'maintenance.json'
+    rig.coord.configure(path)
+    _slot_held()
+    out = client.post(
+        '/api/doctor/playlists/apply',
+        json={'merge': [['a.m3u', 'b.m3u']], 'apart': []},
+    )
+    _assert_waits(out, rig, 'doctor_playlists')
+    again = _restart(rig, monkeypatch, path)
+    (run,) = again.coord.view()['waiting']
+    assert run['options']['merge'] == [['a.m3u', 'b.m3u']]
+    assert run.get('hand_fix') is True
+    app_state.state.upgrade_runner = FakeRunner()
+    again.coord.tick()
+    assert doctor_ready == ['playlists']
+
+
+def test_an_upload_after_a_restart_lets_go_of_that_songs_old_upload(
+    client, monkeypatch, tmp_path
+):
+    import os  # noqa: PLC0415
+
+    library_tools, target = _upload_rig(monkeypatch, tmp_path)
+    other = tmp_path / 'b.mp3'
+    other.write_bytes(b'old')
+    monkeypatch.setattr(
+        library_tools,
+        '_replaceable_track',
+        lambda file: (tmp_path / file, {'title': 'T', 'artist': 'A'}),
+    )
+    old = tmp_path / 'a.downtify-upgrade.upload.0000.mp3'
+    old.write_bytes(b'kept by a run a restart stopped')
+    path = tmp_path / 'maintenance.json'
+    path.write_text(
+        json.dumps({
+            'interrupted': [
+                {
+                    'run_id': 'old',
+                    'kind': 'replace_audio',
+                    'options': {'file': 'a.mp3', 'staged': str(old)},
+                }
+            ]
+        }),
+        encoding='utf-8',
+    )
+    rig = Rig(MemoryReading(int(0.5 * GB), None, None, 'cgroup2'))
+    rig.coord.configure(path)
+    monkeypatch.setattr(coordinator_module, 'coordinator', rig.coord)
+    _doctor_held(monkeypatch)
+    # Song B's upload leaves song A's row (and its file) alone.
+    out = client.post(
+        '/api/library/replace/upload?file=b.mp3&name=new.mp3', content=b'b'
+    )
+    _assert_waits(out, rig, 'replace_audio')
+    assert [r['run_id'] for r in rig.coord.view()['interrupted']] == ['old']
+    assert os.path.exists(old)
+    # Song A uploaded again replaces the row: its old upload goes.
+    out = _upload(client, b'a')
+    _assert_waits(out, rig, 'replace_audio')
+    assert rig.coord.view()['interrupted'] == []
+    assert not os.path.exists(old)
+
+
+# -- Resume buttons and repeat requests take their turn too --------------
+
+
+class LoudnessRunner:
+    """Stands in for the loudness analyzer."""
+
+    def __init__(self, active=False):
+        self.active = active
+        self.calls: list = []
+
+    def status(self):
+        return {'active': self.active, 'paused': not self.active}
+
+    def start(self, files):
+        self.calls.append(('start', list(files)))
+        self.active = True
+
+    def resume(self):
+        self.calls.append(('resume',))
+        self.active = True
+
+    def pause(self):
+        self.calls.append(('pause',))
+
+
+def _loudness_ready(monkeypatch, active=False):
+    runner = LoudnessRunner(active)
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+    monkeypatch.setattr(
+        access, 'listing_for_request', lambda ctx: [{'file': 'a.mp3'}]
+    )
+    return runner
+
+
+def test_loudness_from_its_own_page_waits_while_another_job_runs(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/loudness/start')
+    _assert_waits(out, rig, 'loudness')
+    assert runner.calls == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert runner.calls == [('start', ['a.mp3'])]
+
+
+def test_loudness_resume_waits_its_turn_and_starts_nothing(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/loudness/resume')
+    _assert_waits(out, rig, 'loudness')
+    assert runner.calls == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    # Its turn: it carries on where it stopped, it does not start over.
+    assert runner.calls == [('resume',)]
+
+
+def test_loudness_resume_with_nothing_else_running_resumes_at_once(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch)
+    out = client.post('/api/library/loudness/resume')
+    assert out.status_code == 200
+    assert out.json()['active'] is True
+    assert runner.calls == [('resume',)]
+
+
+def test_loudness_resume_is_refused_while_a_scan_runs(
+    client, rig, monkeypatch
+):
+    runner = _loudness_ready(monkeypatch, active=True)
+    out = client.post('/api/library/loudness/resume')
+    assert out.status_code == 409
+    assert runner.calls == []
+    assert _waiting(rig) == []
+
+
+def test_loudness_pause_is_not_queued(client, rig, monkeypatch):
+    runner = _loudness_ready(monkeypatch, active=True)
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/loudness/pause')
+    assert out.status_code == 200
+    assert runner.calls == [('pause',)]
+
+
+def test_a_newer_loudness_choice_wins_in_line(client, rig, monkeypatch):
+    runner = _loudness_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    first = client.post('/api/library/loudness/resume')
+    second = client.post('/api/library/loudness/start')
+    assert second.status_code == 202
+    assert second.json()['run_id'] == first.json()['run_id']
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert runner.calls == [('start', ['a.mp3'])]
+
+
+def test_upgrade_resume_after_a_finalization_error_waits_its_turn(
+    client, rig, monkeypatch
+):
+    runner = FakeRunner('paused')
+    runner.finalization_error = 'Deemix import failed'
+    app_state.state.upgrade_runner = runner
+    _doctor_held(monkeypatch)
+    out = client.post('/api/library/upgrade/resume')
+    _assert_waits(out, rig, 'upgrade_run')
+    assert runner.scans == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert runner.scans == ['resume']
+
+
+def test_a_paused_upgrade_resumes_at_once_it_holds_the_turn(
+    client, rig, monkeypatch
+):
+    # Paused by hand: the upgrade still counts as running, so it is its
+    # own turn and must not wait behind itself.
+    runner = FakeRunner('paused')
+    app_state.state.upgrade_runner = runner
+    out = client.post('/api/library/upgrade/resume')
+    assert out.status_code == 200
+    assert runner.scans == ['resume']
+    assert _waiting(rig) == []
+
+
+def test_a_manual_ratings_run_joining_a_waiting_preview_wins(
+    client, rig, monkeypatch
+):
+    ratings = _ratings_ready(monkeypatch)
+    _doctor_held(monkeypatch)
+    started = []
+    monkeypatch.setattr(
+        ratings,
+        'start_run',
+        lambda **kw: started.append(kw) or {'state': 'running'},
+    )
+    first = client.post('/api/navidrome/ratings/run', json={'preview': True})
+    second = client.post(
+        '/api/navidrome/ratings/run', json={'preview': False}
+    )
+    assert second.status_code == 202
+    assert second.json()['run_id'] == first.json()['run_id']
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (call,) = started
+    assert call['preview'] is False
+    assert call['trigger'] == 'manual'

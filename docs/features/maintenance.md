@@ -12,30 +12,38 @@ Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It 
 
 - **Memory**: how much memory Downtify is using, the **budget** it tries to stay under, and the container's limit when there is one. A message appears when memory is getting full.
 - **Recommended container limit**: how much memory to give the container. **Why?** shows what each part of that number is for.
-- **Running now**: every big job that is running, with its progress and, once there is enough to go on, about how long it will take. **Details** opens the job's own screen, where you can pause or stop it.
-- **Waiting in line**: jobs that are ready to start but are waiting for a turn, in order. **Remove** takes one out of the line.
-- **Stopped by a restart**: jobs that were running or waiting when Downtify was restarted. Where the page can start the job itself, **Start again** does it, from the beginning. Otherwise **Open** takes you to the job's screen.
-- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, and the loudness scan). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
-- **Recent**: the last jobs that finished, stopped or failed.
+- **Queue**: the big jobs, one at a time.
+  - **Running now**: every big job that is running, with its progress and, once there is enough to go on, about how long it will take. **Details** opens the job's own screen, where you can pause or stop it.
+  - **Next**, then the numbered jobs: the jobs waiting their turn, in order. **↑** and **↓** move a job up or down, and **✕** takes it out. The order is saved, so it survives a restart.
+  - **Pause queue**: the running job finishes, then nothing new starts until you press **Resume queue**. This is separate from pausing downloads.
+  - **Held: low memory**: memory is too full for the next job to start. The queue goes on by itself when memory allows.
+- **Stopped by a restart**: jobs that could not carry on by themselves after Downtify restarted. Where the page can start the job itself, **Start again** does it, from the beginning. Otherwise **Open** takes you to the job's screen.
+- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, the loudness scan, star ratings from Deezer with the saved options, and sharpening artist pictures). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead. A job that is already running or waiting shows **Running** or **Waiting** instead of a button.
+- **Ratings from Deezer**: gives your songs in Navidrome stars from how popular they are on Deezer, with its options and its **Run now** button. It used to be in **Settings → Navidrome**; see [Ratings from Deezer](navidrome-ratings.md).
+- **Recent**: the last jobs that finished, stopped, failed, were skipped or were stopped by a restart. A job is **skipped** when a job it needed failed or was stopped first, for example **Convert to MP3** after **Find formats to convert**. Its line says why.
 
 The page refreshes by itself every few seconds, so it is right after you reload it or open it on another device. The screens of these jobs stay where they are; they now say when a job is waiting its turn.
 
 ## Which jobs wait in line
 
-These jobs go through the line, wherever you start them from:
+Every job that checks or changes your whole library goes through the queue, wherever you start it from:
 
 - the [library upgrade](library-upgrade.md), its scan and its run (lyrics, artwork, tags and so on);
-- the [Doctor's](doctor.md) health check, finding broken songs, finding formats to convert, and converting to MP3;
-- the [low-bitrate](low-bitrate-report.md) search;
-- the loudness scan ([Volume normalization](playback-normalization.md)).
+- [Upgrade YouTube downloads](youtube-upgrade.md);
+- every [Doctor](doctor.md) job, such as the health check, finding broken songs, converting to MP3, the slskd and Navidrome checks, and merging duplicates;
+- the [low-bitrate](low-bitrate-report.md) search, and replacing songs with better copies;
+- the loudness scan ([Volume normalization](playback-normalization.md));
+- [Ratings from Deezer](navidrome-ratings.md);
+- sharpening [artist pictures](artist-images.md).
 
-When you start one while another is busy, the screen tells you where you are in line, and the job starts by itself when it is its turn. Nothing is lost: the line is saved, so after a restart the jobs that were waiting show up under **Stopped by a restart**. The Doctor runs one check at a time: while a Doctor check is running, starting another one is refused with a "Doctor is busy" message instead of waiting in line, so start it again once the current one finishes.
+Only one runs at a time. When you start one while another runs, it joins the end of the queue, and the screen says **Queued: runs after** and the job ahead of it. It starts by itself when its turn comes. A fix to one song, such as [Replace audio](replace-audio.md), is short, so it goes to the front of the queue instead. Scheduled runs (the nightly YouTube upgrade, repeated star ratings and the daily sharpening of artist pictures) join the end of the queue when they are due, even while it is paused. They are never added twice. Carrying on a paused job is a start too: resuming the loudness scan, or a library upgrade whose last step failed, waits its turn the same way. Asking for the loudness scan or star ratings again while one waits changes the waiting one: your newest choice is used.
+
+Nothing is lost: the queue is saved. After a restart it carries on by itself, in the same order, and a job that was running starts again first. When a job fails or is stopped, the queue moves on. Only the jobs that needed it are skipped.
 
 These do **not** wait, and are never held back:
 
-- **Downloads and watch checks.** A job waiting for memory never slows or stops a download.
-- **Backups, star ratings and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. Star ratings and the Wanted check show under **Running now** while they run.
-- **Doctor jobs that pause the download queue** (the slskd scan and clean-up). They are short, and holding one would leave your downloads paused.
+- **Downloads and watch checks.** A job waiting its turn never slows or stops a download, and **Pause queue** doesn't pause downloads.
+- **Backups and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. While they run, the Queue panel lists them apart, under **Also running, outside the queue**.
 
 ## The memory budget
 
@@ -48,15 +56,17 @@ The number shown as "used" is the memory the container really needs, which is wh
 
 Downtify looks at memory every few seconds and sorts it into three levels:
 
-| Level   | Memory used             | What happens                                                                                 |
-| ------- | ----------------------- | -------------------------------------------------------------------------------------------- |
-| Normal  | Under 70% of the budget | Two big jobs may run at the same time while use is under 40% of the budget; above that, one. |
-| Careful | 70% to 85%              | One big job at a time.                                                                       |
-| Hold    | Above 85%               | No big job starts. They wait in line.                                                        |
+| Level   | Memory used             | What happens                          |
+| ------- | ----------------------- | ------------------------------------- |
+| Normal  | Under 70% of the budget | Big jobs run, one after another.      |
+| Careful | 70% to 85%              | One big job at a time.                |
+| Hold    | Above 85%               | No big job starts. They wait in line. |
 
 The levels have a gap, so jobs do not start and stop every few seconds near a limit. Careful is left only below 65%. Hold is left only below 60%, and never sooner than 30 seconds after it began.
 
 The first time a hold starts with jobs waiting, one **Memory** message goes to your [notification](notifications.md) channels. It does not repeat while the hold lasts.
+
+Every job on this page also tells those channels when it starts, how far it got, and when it finishes or fails: the Doctor jobs, the Library upgrade, the loudness scan, the low-bitrate search and star ratings (you pick the moments for each task). The line of jobs has a **Maintenance** message of its own: a job waits its turn, a waiting job could not start, or a restart stopped jobs (sent a minute after startup, leaving out any that came back by themselves).
 
 ::: info Not yet in the middle of a job
 For now the budget decides when jobs **start**. A job that is already running is not paused part-way; each job learns to do that when it is changed to work in small batches. Until then, set the container limit with some room (see below).
@@ -73,7 +83,7 @@ The page adds up four parts and rounds the total up to a whole GB:
 | Downloads at the same time | About 60 MB for each [parallel download](download-settings.md#parallel-downloads) |
 | Room for one big job       | About 840 MB                                                                      |
 
-The sizes come from measuring Downtify on a library of 70,000 songs; the download size is an estimate, since no downloads were run in that test. For example, 70,000 songs and 8 parallel downloads give 340 + 840 + 480 + 840 = 2,500 MB, so the page recommends **3 GB**. Treat it as a good starting point, not a promise: real libraries have longer tags, bigger covers and more duplicates than the test library.
+The sizes come from measuring Downtify on a library of 70,000 songs; the download size is an estimate, since no downloads were run in that test. For example, 70,000 songs and 8 parallel downloads give 340 + 840 + 480 + 840 = 2,500 MB, so the page recommends **3 GB**. Slots for maintenance downloads (Settings → Downloads) count as parallel downloads here. Treat it as a good starting point, not a promise: real libraries have longer tags, bigger covers and more duplicates than the test library.
 
 ## Setting a container memory limit
 

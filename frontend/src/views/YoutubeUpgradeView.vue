@@ -295,6 +295,7 @@ import PageHeader from '/src/components/library/PageHeader.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
+import { startedBody } from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'
 import {
   analysingNow,
@@ -434,7 +435,10 @@ async function start() {
   })
   if (!ok) return
   await act(async () => {
-    const { data } = await API.youtubeUpgradeStart()
+    // Waiting its turn behind other library jobs: said once, and the
+    // page keeps showing the status it has.
+    const data = startedBody(await API.youtubeUpgradeStart())
+    if (!data) return
     status.value = data
     stopAsked.value = false
     wasRunning = data.running

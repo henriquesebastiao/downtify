@@ -12,30 +12,38 @@ Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.m
 
 - **Bellek**: Downtify'ın şu an ne kadar bellek kullandığı, altında kalmaya çalıştığı **bütçe** ve varsa kapsayıcının sınırı. Bellek dolmaya başlayınca bir uyarı çıkar.
 - **Önerilen kapsayıcı sınırı**: kapsayıcıya ne kadar bellek verilmesi gerektiği. **Neden?** bu sayının her bir parçasının ne için olduğunu gösterir.
-- **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin.
-- **Sırada bekleyenler**: başlamaya hazır ama sırasını bekleyen işler, sırayla. **Kaldır** birini sıradan çıkarır.
-- **Yeniden başlatmayla durdurulanlar**: Downtify yeniden başlatıldığında çalışan veya bekleyen işler. Sayfanın işi kendisinin başlatabildiği yerde **Yeniden başlat** onu baştan başlatır. Aksi halde **Aç** seni işin ekranına götürür.
-- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve ses seviyesi taraması). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar.
-- **Son işler**: biten, durdurulan veya başarısız olan son işler.
+- **Sıra**: büyük işler, birer birer.
+  - **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin.
+  - **Sıradaki**, sonra numaralı işler: sırasını bekleyen işler, sırasıyla. **↑** ve **↓** bir işi yukarı ya da aşağı taşır, **✕** onu çıkarır. Sıra kaydedilir, yeniden başlatmadan sonra da aynı kalır.
+  - **Sırayı duraklat**: çalışan iş biter, sonra **Sırayı sürdür**e basana kadar yeni bir iş başlamaz. Bu, indirmeleri duraklatmaktan ayrıdır.
+  - **Bekletiliyor: bellek az**: bellek, sıradaki işin başlaması için fazla dolu. Bellek yettiğinde sıra kendiliğinden devam eder.
+- **Yeniden başlatma yüzünden durdu**: Downtify yeniden başladıktan sonra kendiliğinden devam edemeyen işler. Sayfanın kendisi başlatabildiği işlerde **Yeniden başlat** işi baştan başlatır. Aksi halde **Aç** seni işin ekranına götürür.
+- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma, ses seviyesi taraması, kayıtlı seçeneklerle Deezer'dan puanlar ve sanatçı resimlerini netleştirme). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar. Zaten çalışan ya da bekleyen bir iş, düğme yerine **Çalışıyor** ya da **Sırada** gösterir.
+- **Deezer’dan puanlar**: Navidrome’daki şarkılarına Deezer’daki popülerliğine göre yıldız verir; seçenekleri ve **Şimdi çalıştır** düğmesi buradadır. Eskiden **Ayarlar → Navidrome** altındaydı; bkz. [Deezer’dan puanlar](navidrome-ratings.md).
+- **Son işler**: biten, durdurulan, başarısız olan, atlanan ya da yeniden başlatma yüzünden duran son işler. Bir işin ihtiyaç duyduğu iş önce başarısız olursa ya da durdurulursa o iş **atlanır**; örneğin **Dönüştürülecek biçimleri bul**dan sonraki **MP3'e dönüştür**. Satırı nedenini söyler.
 
 Sayfa birkaç saniyede bir kendiliğinden yenilenir; bu yüzden yeniden yükledikten sonra veya başka bir cihazda doğrudur. Bu işlerin ekranları olduğu yerde kalır; artık bir iş sırasını beklerken bunu da söylerler.
 
 ## Hangi işler sırada bekler
 
-Bu işler, nereden başlatırsan başlat sıradan geçer:
+Tüm kitaplığını kontrol eden ya da değiştiren her iş, nereden başlatırsan başlat, sıradan geçer:
 
-- [kütüphane yükseltme](library-upgrade.md), taraması ve çalıştırması (sözler, kapaklar, etiketler vb.);
-- [Doktor](doctor.md)'dan sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve MP3'e dönüştürme;
-- [düşük bit hızı](low-bitrate-report.md) araması;
-- ses seviyesi taraması ([Ses seviyesi normalleştirme](playback-normalization.md)).
+- [kitaplık yükseltmesi](library-upgrade.md), taraması ve çalıştırması (şarkı sözleri, kapaklar, etiketler vb.);
+- [YouTube indirmelerini yükselt](youtube-upgrade.md);
+- sağlık kontrolü, bozuk şarkıları bulma, MP3'e dönüştürme, slskd ve Navidrome kontrolleri ve kopyaları birleştirme gibi her [Doctor](doctor.md) işi;
+- [düşük bit hızlı](low-bitrate-report.md) şarkı araması ve şarkıları daha iyi kopyalarla değiştirme;
+- ses yüksekliği taraması ([Ses normalleştirme](playback-normalization.md));
+- [Deezer'dan puanlar](navidrome-ratings.md);
+- [sanatçı resimlerini](artist-images.md) netleştirme.
 
-Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş sırası gelince kendiliğinden başlar. Hiçbir şey kaybolmaz: sıra kaydedilir ve yeniden başlatmadan sonra bekleyen işler **Yeniden başlatmayla durdurulanlar** altında görünür. Doktor aynı anda tek bir kontrol çalıştırır: bir Doktor kontrolü çalışırken başka birini başlatmak sıraya girmek yerine «Doktor meşgul» mesajıyla reddedilir; mevcut kontrol bitince yeniden başlat.
+Aynı anda yalnızca biri çalışır. Başka bir iş çalışırken bir iş başlatırsan, sıranın sonuna geçer ve ekran **Sırada: … bittikten sonra çalışır** diyerek öndeki işi söyler. Sırası gelince kendiliğinden başlar. [Sesi değiştir](replace-audio.md) gibi tek bir şarkıya yapılan düzeltme kısadır, bu yüzden sıranın başına geçer. Zamanlanmış çalıştırmalar (gece YouTube yükseltmesi, tekrarlanan puanlar ve sanatçı resimlerinin günlük netleştirilmesi) zamanı gelince, sıra duraklatılmış olsa bile sıranın sonuna geçer. Asla iki kez eklenmezler. Duraklatılmış bir işi sürdürmek de bir başlatmadır: ses yüksekliği analizini ya da son adımı başarısız olan bir kütüphane yükseltmesini sürdürmek de aynı şekilde sırasını bekler. Biri beklerken ses yüksekliği analizini ya da yıldız puanlarını yeniden istersen bekleyen değişir: en son seçimin kullanılır.
 
-Şunlar **beklemez** ve asla tutulmaz:
+Hiçbir şey kaybolmaz: sıra kaydedilir. Yeniden başlatmadan sonra aynı sırayla kendiliğinden devam eder ve çalışmakta olan iş ilk olarak yeniden başlar. Bir iş başarısız olur ya da durdurulursa sıra devam eder. Yalnızca ona ihtiyaç duyan işler atlanır.
 
-- **İndirmeler ve izleme kontrolleri.** Bellek bekleyen bir iş bir indirmeyi asla yavaşlatmaz veya durdurmaz.
-- **Yedeklemeler, yıldız puanları ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedekleme uzun bir taramanın arkasında beklememelidir. Yıldız puanları ve Wanted kontrolü çalıştıkları sürece **Şimdi çalışanlar** altında görünür.
-- **İndirme kuyruğunu duraklatan Doktor işleri** (slskd taraması ve temizlik). Kısadırlar ve tutmak indirmelerini duraklatılmış bırakırdı.
+Bunlar **beklemez** ve asla geri tutulmaz:
+
+- **İndirmeler ve izleme kontrolleri.** Sırasını bekleyen bir iş bir indirmeyi asla yavaşlatmaz ya da durdurmaz, **Sırayı duraklat** da indirmeleri duraklatmaz.
+- **Yedekler ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedek asla uzun bir taramanın arkasında beklememelidir. Çalıştıkları sürece Sıra panelinde ayrı olarak, **Sıranın dışında da çalışıyor** altında görünürler.
 
 ## Bellek bütçesi
 
@@ -48,15 +56,17 @@ Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş s�
 
 Downtify belleğe birkaç saniyede bir bakar ve üç seviyeden birine ayırır:
 
-| Seviye   | Kullanılan bellek      | Ne olur                                                                                 |
-| -------- | ---------------------- | --------------------------------------------------------------------------------------- |
-| Normal   | Bütçenin %70'inin altı | Kullanım bütçenin %40'ının altındayken iki büyük iş aynı anda çalışabilir; üstünde bir. |
-| Dikkatli | %70 ile %85 arası      | Aynı anda bir büyük iş.                                                                 |
-| Tutma    | %85'in üstü            | Hiçbir büyük iş başlamaz. Sırada beklerler.                                             |
+| Seviye   | Kullanılan bellek      | Ne olur                                     |
+| -------- | ---------------------- | ------------------------------------------- |
+| Normal   | Bütçenin %70'inin altı | Büyük işler birbiri ardına çalışır.         |
+| Dikkatli | %70 ile %85 arası      | Aynı anda bir büyük iş.                     |
+| Tutma    | %85'in üstü            | Hiçbir büyük iş başlamaz. Sırada beklerler. |
 
 Seviyeler arasında bir aralık vardır; böylece işler bir sınırın yakınında birkaç saniyede bir başlayıp durmaz. «Dikkatli»den yalnızca %65'in altında çıkılır. «Tutma»dan yalnızca %60'ın altında ve başladıktan en az 30 saniye sonra çıkılır.
 
 İşler beklerken bir tutma ilk kez başladığında [bildirim](notifications.md) kanallarına bir **Bellek** mesajı gider. Tutma sürdükçe tekrarlanmaz.
+
+Bu sayfadaki her iş, ne zaman başladığını, ne kadar ilerlediğini ve ne zaman bittiğini ya da başarısız olduğunu da bu kanallara bildirir: Doctor işleri, kütüphane iyileştirme, ses yüksekliği ölçümü, düşük bit hızı araması ve yıldız puanları (anları her görev için sen seçersin). İş sırasının kendine ait bir **Bakım** mesajı vardır: bir iş sırasını bekliyor, bekleyen bir iş başlayamadı ya da bir yeniden başlatma işleri durdurdu (açılıştan bir dakika sonra gönderilir, kendiliğinden devam edenler hariç).
 
 ::: info Henüz bir işin ortasında değil
 Şimdilik bütçe, işlerin ne zaman **başlayacağına** karar verir. Zaten çalışan bir iş yarıda duraklatılmaz; her iş, küçük gruplar halinde çalışacak şekilde değiştirildiğinde bunu öğrenecek. O zamana kadar kapsayıcı sınırını biraz payla belirle (aşağıya bak).
@@ -73,7 +83,7 @@ Sayfa dört parçayı toplar ve toplamı tam GB'a yukarı yuvarlar:
 | Aynı anda indirmeler  | Her [paralel indirme](download-settings.md#parallel-downloads) için yaklaşık 60 MB |
 | Bir büyük iş için pay | Yaklaşık 840 MB                                                                    |
 
-Boyutlar, Downtify'ın 70.000 şarkılık bir kütüphanede ölçülmesinden gelir; indirme boyutu bir tahmindir, çünkü o testte indirme yapılmadı. Örneğin 70.000 şarkı ve 8 paralel indirme 340 + 840 + 480 + 840 = 2.500 MB eder, yani sayfa **3 GB** önerir. Bunu söz olarak değil, iyi bir başlangıç noktası olarak gör: gerçek kütüphanelerde etiketler daha uzun, kapaklar daha büyük ve kopyalar test kütüphanesinden daha fazladır.
+Bakım indirmeleri için yuvalar (Ayarlar → İndirmeler) burada eşzamanlı indirme sayılır. Boyutlar, Downtify'ın 70.000 şarkılık bir kütüphanede ölçülmesinden gelir; indirme boyutu bir tahmindir, çünkü o testte indirme yapılmadı. Örneğin 70.000 şarkı ve 8 paralel indirme 340 + 840 + 480 + 840 = 2.500 MB eder, yani sayfa **3 GB** önerir. Bunu söz olarak değil, iyi bir başlangıç noktası olarak gör: gerçek kütüphanelerde etiketler daha uzun, kapaklar daha büyük ve kopyalar test kütüphanesinden daha fazladır.
 
 ## Kapsayıcıya bellek sınırı koymak
 

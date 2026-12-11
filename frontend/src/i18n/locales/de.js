@@ -345,12 +345,9 @@ export default {
     part_downloads: 'Etwa {gb} GB für gleichzeitige Downloads',
     part_headroom: 'Etwa {gb} GB Platz für eine große Aufgabe',
     runningTitle: 'Läuft gerade',
-    nothingRunning: 'Es läuft nichts.',
     details: 'Details',
     pauseStop: 'Pausieren oder stoppen',
     waitingTitle: 'In der Warteschlange',
-    startsAfter: 'Startet nach „{title}“',
-    startsWhen: 'Startet, wenn die Aufgaben davor fertig sind',
     remove: 'Entfernen',
     removeFailed: 'Konnte nicht entfernt werden',
     interruptedTitle: 'Durch Neustart gestoppt',
@@ -358,6 +355,12 @@ export default {
       'Diese liefen oder warteten, als Downtify neu gestartet wurde.',
     startAgain: 'Neu starten',
     startTitle: 'Aufgabe starten',
+    ratingsHint:
+      'Gibt deinen Songs in Navidrome 0–5 Sterne nach ihrer Beliebtheit bei Deezer, wie dztnr. Die Sterne gehören dem Navidrome-Konto aus den Einstellungen.',
+    ratingsNeedNavidrome:
+      'Schalte Navidrome in den Einstellungen ein, um deinen Songs Sterne zu geben.',
+    ratingsSaveFailed:
+      'Die Bewertungsoptionen konnten nicht gespeichert werden',
     start: 'Starten',
     started: 'Gestartet',
     startFailed: 'Die Aufgabe konnte nicht gestartet werden',
@@ -367,6 +370,28 @@ export default {
     stateDone: 'Fertig',
     stateFailed: 'Fehlgeschlagen',
     stateStopped: 'Gestoppt',
+    boardTitle: 'Warteschlange',
+    pauseQueue: 'Warteschlange pausieren',
+    resumeQueue: 'Warteschlange fortsetzen',
+    pausedHint:
+      'Warteschlange pausiert. Die laufende Aufgabe wird fertig, danach startet nichts Neues, bis du fortsetzt.',
+    heldLowMemory:
+      'Angehalten: wenig Speicher. Die Warteschlange geht weiter, sobald der Speicher reicht.',
+    nothingQueued: 'Es läuft und wartet nichts.',
+    next: 'Als Nächstes',
+    moveUp: 'Nach oben',
+    moveDown: 'Nach unten',
+    moveFailed: 'Konnte nicht verschoben werden. Vielleicht läuft es schon.',
+    pauseFailed: 'Die Warteschlange konnte nicht geändert werden',
+    queuedAfter: 'In der Warteschlange: läuft nach {title}',
+    skippedBecause: 'Nicht gelaufen: {reason}',
+    stateSkipped: 'Übersprungen',
+    stateInterrupted: 'Durch Neustart gestoppt',
+    alsoRunning: 'Läuft außerdem, außerhalb der Warteschlange',
+    causeFailed: '„{title}“ ist fehlgeschlagen',
+    causeStopped: '„{title}“ wurde gestoppt',
+    startRunning: 'Läuft',
+    startWaiting: 'Wartet',
   },
   nav: {
     main: 'Hauptmenü',
@@ -2449,6 +2474,10 @@ export default {
     parallel: 'Parallele Downloads',
     parallelHint:
       'Wie viele Titel gleichzeitig heruntergeladen oder synchronisiert werden.',
+    maintenanceSlots: 'Plätze für die Wartung',
+    maintenanceSlotsHint:
+      'Zusätzliche Download-Plätze nur für Wartungsaufgaben: Ersetzen bei niedriger Bitrate und YouTube-Downloads verbessern. Normale Downloads nutzen sie nie, und die Wartung nutzt nie deren Plätze. Aus: Sie teilen sich Parallele Downloads.',
+    maintenanceSlotsOff: 'Aus (geteilt)',
     delay: 'Pause zwischen Downloads',
     delayHint:
       'Warte zwischen Titeln, damit große Playlists weniger automatisiert wirken.',
@@ -2534,8 +2563,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Songtexte ohne Zeitstempel werden übersprungen, stattdessen wird der nächste Anbieter gefragt. „Bibliothek verbessern“ zählt dann Titel mit nur einfachem Text als fehlend. Synchronisierte Texte ersetzen sie dann, auch in den Tags der Datei selbst.',
     ratingsGroup: 'Bewertungen von Deezer',
-    ratingsHint:
-      'Vergibt an deine Songs in Navidrome 0–5 Sterne danach, wie beliebt sie auf Deezer sind – wie dztnr. Die Sterne gehören zum oben eingetragenen Navidrome-Konto.',
+    ratingsMoved: 'In die Wartung verschoben',
+    ratingsMovedHint:
+      'Das Bewerten deiner Songs über Deezer hat jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
+    ratingsOpenMaintenance: 'Wartung öffnen',
     ratingsRepeat: 'Wiederholen',
     ratingsRepeatOff: 'Aus',
     ratingsRepeatDaily: 'Jeden Tag',
@@ -3244,6 +3275,10 @@ export default {
     task_ratings: 'Sternebewertungen',
     task_wanted: 'Gesucht-Abgleich',
     task_backup: 'Sicherungen',
+    task_loudness: 'Lautheitsmessung',
+    task_low_bitrate:
+      'Bericht zu niedriger Bitrate: Suche nach besseren Kopien',
+    task_youtube_upgrade: 'YouTube-Downloads verbessern',
     phase_start: 'Gestartet',
     phase_progress: 'Fortschritt',
     phase_finish: 'Fertig',
@@ -3276,6 +3311,8 @@ export default {
     event_disk_space:
       'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
     event_memory: 'Speicher ist knapp: große Aufgaben warten',
+    event_maintenance:
+      'Wartung: eine Aufgabe wartet, kann nicht starten oder wurde durch einen Neustart beendet',
     event_spotify:
       'Spotify hat seinen Player geändert: selbst repariert oder kaputt',
   },

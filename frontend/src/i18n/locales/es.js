@@ -342,12 +342,9 @@ export default {
     part_downloads: 'Unos {gb} GB para descargas simultáneas',
     part_headroom: 'Unos {gb} GB de margen para un trabajo grande',
     runningTitle: 'En marcha',
-    nothingRunning: 'No hay nada en marcha.',
     details: 'Detalles',
     pauseStop: 'Pausar o detener',
     waitingTitle: 'En espera',
-    startsAfter: 'Empieza después de «{title}»',
-    startsWhen: 'Empieza cuando terminen los trabajos de delante',
     remove: 'Quitar',
     removeFailed: 'No se pudo quitar',
     interruptedTitle: 'Detenidos por un reinicio',
@@ -355,6 +352,11 @@ export default {
       'Estaban en marcha o en espera cuando Downtify se reinició.',
     startAgain: 'Empezar de nuevo',
     startTitle: 'Empezar un trabajo',
+    ratingsHint:
+      'Da a tus canciones en Navidrome de 0 a 5 estrellas según su popularidad en Deezer, como dztnr. Las estrellas son de la cuenta de Navidrome de Ajustes.',
+    ratingsNeedNavidrome:
+      'Activa Navidrome en Ajustes para dar estrellas a tus canciones.',
+    ratingsSaveFailed: 'No se pudieron guardar las opciones de valoración',
     start: 'Empezar',
     started: 'Iniciado',
     startFailed: 'No se pudo iniciar el trabajo',
@@ -364,6 +366,28 @@ export default {
     stateDone: 'Terminado',
     stateFailed: 'Falló',
     stateStopped: 'Detenido',
+    boardTitle: 'Cola',
+    pauseQueue: 'Pausar la cola',
+    resumeQueue: 'Reanudar la cola',
+    pausedHint:
+      'Cola en pausa. El trabajo en marcha termina y después no empieza nada nuevo hasta que la reanudes.',
+    heldLowMemory:
+      'Retenida: poca memoria. La cola sigue cuando la memoria lo permita.',
+    nothingQueued: 'No hay nada en marcha ni en espera.',
+    next: 'Siguiente',
+    moveUp: 'Subir',
+    moveDown: 'Bajar',
+    moveFailed: 'No se pudo mover. Puede que ya haya empezado.',
+    pauseFailed: 'No se pudo cambiar la cola',
+    queuedAfter: 'En cola: se ejecuta después de {title}',
+    skippedBecause: 'No se ejecutó: {reason}',
+    stateSkipped: 'Omitido',
+    stateInterrupted: 'Detenido por un reinicio',
+    alsoRunning: 'También en marcha, fuera de la cola',
+    causeFailed: '«{title}» falló',
+    causeStopped: '«{title}» se detuvo',
+    startRunning: 'En curso',
+    startWaiting: 'En espera',
   },
   nav: {
     main: 'Principal',
@@ -2416,6 +2440,10 @@ export default {
     pacingGroup: 'Ritmo',
     parallel: 'Descargas simultáneas',
     parallelHint: 'Cuántas canciones se descargan o sincronizan a la vez.',
+    maintenanceSlots: 'Espacios para mantenimiento',
+    maintenanceSlotsHint:
+      'Espacios de descarga extra que solo usan las tareas de mantenimiento: Reemplazar por bajo bitrate y Mejorar descargas de YouTube. Las descargas normales nunca los usan, y el mantenimiento nunca usa los suyos. Desactivado: comparten Descargas simultáneas.',
+    maintenanceSlotsOff: 'Desactivado (compartidos)',
     delay: 'Pausa entre descargas',
     delayHint:
       'Espera entre canciones para parecer menos un bot en playlists grandes.',
@@ -2499,8 +2527,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Omite las letras sin marcas de tiempo y pregunta al siguiente proveedor. Mejorar biblioteca cuenta entonces como faltantes las pistas con solo letra simple. La letra sincronizada la reemplaza, también en las etiquetas del propio archivo.',
     ratingsGroup: 'Valoraciones de Deezer',
-    ratingsHint:
-      'Da a tus canciones de Navidrome de 0 a 5 estrellas según su popularidad en Deezer, como dztnr. Las estrellas pertenecen a la cuenta de Navidrome indicada arriba.',
+    ratingsMoved: 'Movido a Mantenimiento',
+    ratingsMovedHint:
+      'Valorar tus canciones con Deezer ahora tiene su propio panel en la página Mantenimiento, junto a las demás tareas de la biblioteca.',
+    ratingsOpenMaintenance: 'Abrir Mantenimiento',
     ratingsRepeat: 'Repetir',
     ratingsRepeatOff: 'Desactivado',
     ratingsRepeatDaily: 'Cada día',
@@ -3200,6 +3230,9 @@ export default {
     task_ratings: 'Valoraciones con estrellas',
     task_wanted: 'Recuperar lo buscado',
     task_backup: 'Copias de seguridad',
+    task_loudness: 'Medición de sonoridad',
+    task_low_bitrate: 'Informe de bitrate bajo: búsqueda de mejores copias',
+    task_youtube_upgrade: 'Mejorar descargas de YouTube',
     phase_start: 'Iniciada',
     phase_progress: 'Progreso',
     phase_finish: 'Terminada',
@@ -3234,6 +3267,8 @@ export default {
       'Un seguimiento no se puede leer, o vuelve a funcionar',
     event_disk_space: 'Disco casi lleno: descargas pausadas o reanudadas',
     event_memory: 'Memoria alta: los trabajos pesados esperan',
+    event_maintenance:
+      'Mantenimiento: un trabajo espera su turno, no puede empezar o lo detuvo un reinicio',
     event_spotify: 'Spotify cambió su reproductor: arreglado solo, o roto',
   },
   port: {

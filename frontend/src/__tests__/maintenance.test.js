@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   getLibraryUpgrade: vi.fn(),
   getLibraryUpgradeJobs: vi.fn(),
   scanLibraryUpgrade: vi.fn(),
+  resumeLibraryUpgrade: vi.fn(),
   onMessage: vi.fn(),
 }))
 const admin = vi.hoisted(() => ({ value: true }))
@@ -28,6 +29,7 @@ import {
   memoryPercent,
   notifyWaiting,
   sendInChunks,
+  startedBody,
   timeLeft,
   useMaintenance,
 } from '/src/model/maintenance'
@@ -90,7 +92,10 @@ describe('waiting answers', () => {
   })
 
   it('notifyWaiting shows one toast with the position', () => {
+    api.maintenance.mockClear()
     expect(notifyWaiting(waiting(3))).toBe(true)
+    // The Maintenance view is read again (the badge counts the run).
+    expect(api.maintenance).toHaveBeenCalledTimes(1)
     expect(ui.toasts.value).toHaveLength(1)
     expect(ui.toasts.value[0].text).toContain('#3')
     expect(ui.toasts.value[0].action).toBeTruthy()
@@ -125,11 +130,47 @@ describe('waiting answers', () => {
     expect(api.getLibraryUpgradeJobs).not.toHaveBeenCalled()
   })
 
+  it('Upgrade Resume kept in line does not take the waiting body', async () => {
+    const upgrade = useUpgrade()
+    const before = upgrade.status.value
+    api.resumeLibraryUpgrade.mockResolvedValue(waiting())
+    await upgrade.resume()
+    expect(upgrade.status.value).toBe(before)
+    expect(ui.toasts.value).toHaveLength(1)
+  })
+
   it('Low bitrate: three waiting chunks give one toast', async () => {
     const files = Array.from({ length: 120 }, (_, i) => `f${i}.mp3`)
     const send = vi.fn().mockResolvedValue(waiting())
     await sendInChunks(files, 50, send)
     expect(send).toHaveBeenCalledTimes(3)
+    expect(ui.toasts.value).toHaveLength(1)
+  })
+
+  it('Low bitrate: every chunk answer is given back', async () => {
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(waiting())
+      .mockResolvedValueOnce({ status: 202, data: { refused: [] } })
+    const answers = await sendInChunks(['a', 'b', 'c'], 2, send)
+    expect(answers).toHaveLength(2)
+    expect(answers[0].data.waiting).toBe(true)
+  })
+
+  it('startedBody (YouTube start, Doctor playlists, ratings) never takes a waiting body', () => {
+    expect(startedBody(waiting())).toBeNull()
+    expect(ui.toasts.value).toHaveLength(1)
+    const body = { running: true }
+    expect(startedBody({ status: 200, data: body })).toBe(body)
+    expect(ui.toasts.value).toHaveLength(1)
+  })
+
+  it('Doctor playlists apply: a waiting answer (job null) is not "applied"', () => {
+    const res = {
+      status: 202,
+      data: { waiting: true, position: 1, job: null, apart: 2 },
+    }
+    expect(startedBody(res)).toBeNull()
     expect(ui.toasts.value).toHaveLength(1)
   })
 

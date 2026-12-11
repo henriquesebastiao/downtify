@@ -12,30 +12,38 @@ Só administradores veem a página (veja [Usuários e login](users.md#admins-and
 
 - **Memória**: quanta memória o Downtify está usando, o **orçamento** abaixo do qual ele tenta ficar e o limite do contêiner, quando há um. Aparece um aviso quando a memória está enchendo.
 - **Limite de contêiner recomendado**: quanta memória dar ao contêiner. **Por quê?** mostra para que serve cada parte desse número.
-- **Em andamento agora**: cada trabalho grande que está rodando, com o progresso e, quando já há dados suficientes, mais ou menos quanto falta. **Detalhes** abre a tela própria do trabalho, onde você pode pausá-lo ou pará-lo.
-- **Esperando na fila**: trabalhos prontos para começar que esperam a vez, em ordem. **Remover** tira um da fila.
-- **Parados por uma reinicialização**: trabalhos que estavam rodando ou esperando quando o Downtify foi reiniciado. Onde a página pode iniciar o trabalho sozinha, **Começar de novo** faz isso, desde o início. Caso contrário, **Abrir** leva você à tela do trabalho.
-- **Iniciar um trabalho**: os trabalhos que não precisam de escolhas (a verificação de saúde do Doutor, procurar músicas quebradas, procurar formatos para converter e a análise de volume). Trabalhos que precisam de escolhas, como a [melhoria da biblioteca](library-upgrade.md) e o [relatório de baixa taxa de bits](low-bitrate-report.md), abrem a própria tela.
-- **Recentes**: os últimos trabalhos que terminaram, pararam ou falharam.
+- **Fila**: as tarefas grandes, uma de cada vez.
+  - **Em andamento agora**: cada trabalho grande que está rodando, com o progresso e, quando já há dados suficientes, mais ou menos quanto falta. **Detalhes** abre a tela própria do trabalho, onde você pode pausá-lo ou pará-lo.
+  - **Próxima**, depois as tarefas numeradas: as que esperam a vez, em ordem. **↑** e **↓** sobem ou descem uma tarefa, e **✕** a tira da fila. A ordem é salva, então continua igual depois de uma reinicialização.
+  - **Pausar a fila**: a tarefa em andamento termina e depois nada novo começa até você tocar em **Retomar a fila**. Isso é separado de pausar os downloads.
+  - **Retida: pouca memória**: a memória está cheia demais para a próxima tarefa começar. A fila continua sozinha quando a memória permitir.
+- **Paradas por uma reinicialização**: tarefas que não conseguiram continuar sozinhas depois que o Downtify reiniciou. Onde a página consegue iniciar a tarefa sozinha, **Começar de novo** faz isso, do início. Senão, **Abrir** leva você à tela da tarefa.
+- **Iniciar um trabalho**: os trabalhos que não precisam de escolhas (a verificação de saúde do Doutor, procurar músicas quebradas, procurar formatos para converter, a análise de volume, as avaliações do Deezer com as opções salvas e a melhoria de nitidez das imagens de artistas). Trabalhos que precisam de escolhas, como a [melhoria da biblioteca](library-upgrade.md) e o [relatório de baixa taxa de bits](low-bitrate-report.md), abrem a própria tela. Um trabalho que já está em execução ou esperando mostra **Em execução** ou **Na fila** em vez de um botão.
+- **Avaliações do Deezer**: dá estrelas às suas músicas no Navidrome conforme a popularidade no Deezer, com suas opções e o botão **Executar agora**. Antes ficava em **Configurações → Navidrome**; veja [Avaliações do Deezer](navidrome-ratings.md).
+- **Recentes**: as últimas tarefas que terminaram, foram paradas, falharam, foram puladas ou foram paradas por uma reinicialização. Uma tarefa é **pulada** quando uma tarefa de que ela precisava falhou ou foi parada antes, por exemplo **Converter para MP3** depois de **Procurar formatos para converter**. A linha dela diz por quê.
 
 A página se atualiza sozinha a cada poucos segundos, então está certa depois de recarregar ou em outro dispositivo. As telas desses trabalhos continuam onde estavam; agora elas avisam quando um trabalho espera a vez.
 
 ## Quais trabalhos esperam na fila
 
-Estes trabalhos passam pela fila, de onde quer que você os inicie:
+Toda tarefa que verifica ou muda sua biblioteca inteira passa pela fila, de onde quer que você a inicie:
 
-- a [melhoria da biblioteca](library-upgrade.md), sua análise e sua execução (letras, capas, tags etc.);
-- do [Doutor](doctor.md): a verificação de saúde, procurar músicas quebradas, procurar formatos para converter e converter para MP3;
-- a busca de [baixa taxa de bits](low-bitrate-report.md);
-- a análise de volume ([Normalização de volume](playback-normalization.md)).
+- a [atualização da biblioteca](library-upgrade.md), a varredura e a execução (letras, capas, tags e assim por diante);
+- [Melhorar downloads do YouTube](youtube-upgrade.md);
+- toda tarefa do [Doctor](doctor.md), como a verificação de saúde, a busca por músicas quebradas, a conversão para MP3, as verificações do slskd e do Navidrome e a junção de duplicadas;
+- a busca por [bitrate baixo](low-bitrate-report.md) e a troca de músicas por cópias melhores;
+- a varredura de volume ([Normalização de volume](playback-normalization.md));
+- [Avaliações do Deezer](navidrome-ratings.md);
+- a melhoria de nitidez das [imagens de artistas](artist-images.md).
 
-Se você iniciar um enquanto outro está ocupado, a tela mostra sua posição na fila e o trabalho começa sozinho quando chegar a vez. Nada se perde: a fila é salva e, depois de uma reinicialização, os trabalhos que esperavam aparecem em **Parados por uma reinicialização**. O Doutor faz uma verificação por vez: enquanto uma verificação do Doutor está rodando, iniciar outra é recusado com a mensagem «O Doutor está ocupado» em vez de esperar na fila; inicie de novo quando a atual terminar.
+Só uma roda por vez. Se você iniciar uma enquanto outra roda, ela vai para o fim da fila, e a tela diz **Na fila: roda depois de** e a tarefa da frente. Ela começa sozinha quando chega a vez. Uma correção de uma só música, como [Substituir áudio](replace-audio.md), é curta, então vai para o começo da fila. As execuções agendadas (a atualização noturna do YouTube, as avaliações repetidas e a melhoria diária das imagens de artistas) vão para o fim da fila na hora certa, mesmo com a fila pausada. Nunca entram duas vezes. Retomar um trabalho pausado também é iniciá-lo: retomar a análise de volume, ou uma atualização da biblioteca cuja última etapa falhou, espera a vez do mesmo jeito. Pedir de novo a análise de volume ou as classificações por estrelas enquanto uma espera altera a que está esperando: vale a sua escolha mais recente.
 
-Estes **não** esperam e nunca são seguros:
+Nada se perde: a fila é salva. Depois de uma reinicialização, ela continua sozinha, na mesma ordem, e a tarefa que estava rodando começa de novo primeiro. Quando uma tarefa falha ou é parada, a fila segue. Só as tarefas que precisavam dela são puladas.
 
-- **Downloads e verificações de monitoramentos.** Um trabalho esperando memória nunca atrasa nem para um download.
-- **Backups, avaliações por estrelas e a verificação do Wanted.** Eles usam mais a rede do que a memória, e um backup nunca deve esperar atrás de uma análise longa. As avaliações por estrelas e a verificação do Wanted aparecem em **Em andamento agora** enquanto rodam.
-- **Trabalhos do Doutor que pausam a fila de downloads** (a análise do slskd e a limpeza). São curtos, e segurá-los deixaria seus downloads pausados.
+Estas **não** esperam e nunca são seguradas:
+
+- **Downloads e verificações de acompanhamento.** Uma tarefa esperando a vez nunca deixa um download mais lento nem o para, e **Pausar a fila** não pausa os downloads.
+- **Backups e a verificação do Wanted.** Usam mais a rede do que a memória, e um backup nunca deveria esperar atrás de uma varredura longa. Enquanto rodam, o painel Fila mostra eles à parte, em **Também em andamento, fora da fila**.
 
 ## O orçamento de memória
 
@@ -48,15 +56,17 @@ O número mostrado como «usada» é a memória de que o contêiner realmente pr
 
 O Downtify olha a memória a cada poucos segundos e a classifica em três níveis:
 
-| Nível    | Memória usada             | O que acontece                                                                                                        |
-| -------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Normal   | Menos de 70% do orçamento | Dois trabalhos grandes podem rodar ao mesmo tempo enquanto o uso estiver abaixo de 40% do orçamento; acima disso, um. |
-| Cuidado  | De 70% a 85%              | Um trabalho grande por vez.                                                                                           |
-| Retenção | Mais de 85%               | Nenhum trabalho grande começa. Eles esperam na fila.                                                                  |
+| Nível    | Memória usada             | O que acontece                                       |
+| -------- | ------------------------- | ---------------------------------------------------- |
+| Normal   | Menos de 70% do orçamento | As tarefas grandes rodam uma depois da outra.        |
+| Cuidado  | De 70% a 85%              | Um trabalho grande por vez.                          |
+| Retenção | Mais de 85%               | Nenhum trabalho grande começa. Eles esperam na fila. |
 
 Os níveis têm uma folga, para que os trabalhos não comecem e parem a cada poucos segundos perto de um limite. «Cuidado» só termina abaixo de 65%. «Retenção» só termina abaixo de 60% e nunca antes de 30 segundos depois de começar.
 
 Na primeira vez que uma retenção começa com trabalhos esperando, uma mensagem de **Memória** vai para os seus canais de [notificações](notifications.md). Ela não se repete enquanto a retenção durar.
+
+Cada trabalho desta página também avisa esses canais quando começa, quanto já andou e quando termina ou falha: os trabalhos do Doctor, a melhoria da biblioteca, a medição de volume, a busca de bitrate baixo e as notas em estrelas (você escolhe os momentos de cada tarefa). A fila de trabalhos tem sua própria mensagem de **Manutenção**: um trabalho espera a vez, um trabalho na fila não conseguiu começar ou um reinício parou trabalhos (enviada um minuto depois de iniciar, sem os que voltaram sozinhos).
 
 ::: info Ainda não no meio de um trabalho
 Por enquanto o orçamento decide quando os trabalhos **começam**. Um trabalho que já está rodando não é pausado no meio; cada trabalho aprenderá a fazer isso quando for mudado para trabalhar em lotes pequenos. Até lá, deixe folga ao definir o limite do contêiner (veja abaixo).
@@ -73,7 +83,7 @@ A página soma quatro partes e arredonda o total para cima, em GB inteiros:
 | Downloads ao mesmo tempo       | Cerca de 60 MB por [download em paralelo](download-settings.md#parallel-downloads) |
 | Espaço para um trabalho grande | Cerca de 840 MB                                                                    |
 
-Os tamanhos vêm de medições do Downtify em uma biblioteca de 70.000 músicas; o tamanho dos downloads é uma estimativa, porque esse teste não fez downloads. Por exemplo, 70.000 músicas e 8 downloads em paralelo dão 340 + 840 + 480 + 840 = 2.500 MB, então a página recomenda **3 GB**. Use como um bom ponto de partida, não como uma promessa: bibliotecas reais têm tags mais longas, capas maiores e mais duplicatas do que a biblioteca de teste.
+As vagas para downloads de manutenção (Configurações → Downloads) contam aqui como downloads simultâneos. Os tamanhos vêm de medições do Downtify em uma biblioteca de 70.000 músicas; o tamanho dos downloads é uma estimativa, porque esse teste não fez downloads. Por exemplo, 70.000 músicas e 8 downloads em paralelo dão 340 + 840 + 480 + 840 = 2.500 MB, então a página recomenda **3 GB**. Use como um bom ponto de partida, não como uma promessa: bibliotecas reais têm tags mais longas, capas maiores e mais duplicatas do que a biblioteca de teste.
 
 ## Definir um limite de memória para o contêiner
 

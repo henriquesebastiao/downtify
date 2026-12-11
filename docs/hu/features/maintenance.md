@@ -12,30 +12,38 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
 
 - **Memória**: mennyi memóriát használ a Downtify, a **keret**, amely alatt igyekszik maradni, és a konténer korlátja, ha van. Üzenet jelenik meg, amikor a memória kezd megtelni.
 - **Javasolt konténerkorlát**: mennyi memóriát adj a konténernek. A **Miért?** megmutatja, mire való a szám egyes részei.
-- **Most fut**: minden futó nagy feladat az előrehaladásával és, ha van elég adat, a hátralévő idő becslésével. A **Részletek** megnyitja a feladat saját képernyőjét, ahol szüneteltetheted vagy leállíthatod.
-- **Sorban áll**: indulásra kész, de a sorára váró feladatok sorrendben. Az **Eltávolítás** kivesz egyet a sorból.
-- **Újraindítás miatt leállt**: feladatok, amelyek futottak vagy vártak, amikor a Downtify újraindult. Ahol az oldal maga el tudja indítani a feladatot, az **Indítás újra** az elejétől indítja. Egyébként a **Megnyitás** a feladat képernyőjére visz.
-- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése és a hangerő-vizsgálat). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
-- **Legutóbbiak**: az utolsó befejezett, leállított vagy sikertelen feladatok.
+- **Sor**: a nagy feladatok, egyszerre egy.
+  - **Most fut**: minden futó nagy feladat az előrehaladásával és, ha van elég adat, a hátralévő idő becslésével. A **Részletek** megnyitja a feladat saját képernyőjét, ahol szüneteltetheted vagy leállíthatod.
+  - **Következő**, utána a számozott feladatok: a sorukra váró feladatok, sorrendben. A **↑** és a **↓** feljebb vagy lejjebb viszi a feladatot, az **✕** kiveszi. A sorrend mentődik, így újraindítás után is megmarad.
+  - **Sor szüneteltetése**: a futó feladat befejeződik, utána semmi új nem indul, amíg meg nem nyomod a **Sor folytatása** gombot. Ez külön van a letöltések szüneteltetésétől.
+  - **Visszatartva: kevés a memória**: a memória túl tele van ahhoz, hogy a következő feladat elinduljon. A sor magától folytatódik, amint a memória engedi.
+- **Újraindítás miatt leállt**: feladatok, amelyek a Downtify újraindítása után nem tudták maguktól folytatni. Ahol az oldal maga is el tudja indítani a feladatot, az **Újraindítás** az elejéről indítja. Különben a **Megnyitás** a feladat saját képernyőjére visz.
+- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése, a hangerő-vizsgálat, a Deezer-értékelések a mentett beállításokkal és az előadóképek élesítése). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg. A már futó vagy várakozó feladatnál gomb helyett **Fut** vagy **Várakozik** látszik.
+- **Értékelések a Deezerről**: csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, a beállításaival és a **Futtatás most** gombbal. Korábban a **Beállítások → Navidrome** alatt volt; lásd: [Értékelések a Deezerről](navidrome-ratings.md).
+- **Legutóbbiak**: az utolsó feladatok, amelyek befejeződtek, leálltak, hibára futottak, kimaradtak vagy újraindítás miatt álltak le. Egy feladat **kimarad**, ha egy feladat, amelyre szüksége volt, előtte hibára futott vagy leállt, például a **Konvertálás MP3-ba** a **Konvertálandó formátumok keresése** után. A sora megmondja, miért.
 
 Az oldal néhány másodpercenként magától frissül, így újratöltés után vagy másik eszközön is pontos. E feladatok képernyői a helyükön maradnak; mostantól azt is jelzik, ha egy feladat a sorára vár.
 
 ## Mely feladatok állnak sorba
 
-Ezek a feladatok a soron mennek át, bárhonnan indítod őket:
+Minden feladat, amely az egész könyvtáradat ellenőrzi vagy módosítja, a soron keresztül fut, bárhonnan indítod:
 
-- a [könyvtárfrissítés](library-upgrade.md), annak vizsgálata és futtatása (dalszövegek, borítók, címkék stb.);
-- a [Doktorból](doctor.md) az állapotellenőrzés, a hibás dalok keresése, az átalakítandó formátumok keresése és az MP3-má alakítás;
-- az [alacsony bitráta](low-bitrate-report.md) keresése;
-- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md)).
+- a [könyvtárfrissítés](library-upgrade.md), a vizsgálata és a futása (dalszövegek, borítók, címkék stb.);
+- a [YouTube-letöltések javítása](youtube-upgrade.md);
+- a [Doctor](doctor.md) minden feladata, például az állapotfelmérés, a sérült dalok keresése, a konvertálás MP3-ba, az slskd- és Navidrome-ellenőrzések és a duplikátumok összevonása;
+- az [alacsony bitrátájú](low-bitrate-report.md) dalok keresése és jobb példányokra cserélése;
+- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md));
+- a [Deezer-értékelések](navidrome-ratings.md);
+- az [előadóképek](artist-images.md) élesítése.
 
-Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik vagy a sorban, és a feladat magától elindul, amikor sorra kerül. Semmi nem vész el: a sor mentődik, és újraindítás után a várakozó feladatok az **Újraindítás miatt leállt** alatt jelennek meg. A Doktor egyszerre egy ellenőrzést futtat: amíg egy Doktor-ellenőrzés fut, egy másik indítását a „A Doktor elfoglalt” üzenettel elutasítja ahelyett, hogy sorba állítaná, ezért indítsd újra, amikor a jelenlegi befejeződött.
+Egyszerre csak egy fut. Ha elindítasz egyet, miközben egy másik fut, a sor végére kerül, és a képernyő azt írja: **Sorban: … után fut**, az előtte lévő feladat nevével. Magától indul, amikor sorra kerül. Egyetlen dal javítása, például az [Audio cseréje](replace-audio.md), rövid, ezért a sor elejére kerül. Az ütemezett futások (az éjszakai YouTube-javítás, az ismétlődő értékelések és az előadóképek napi élesítése) a sor végére kerülnek, amikor esedékesek, akkor is, ha a sor szünetel. Soha nem kerülnek be kétszer. Egy szüneteltetett feladat folytatása is indításnak számít: a hangerőelemzés, illetve az olyan könyvtárfrissítés folytatása, amelynek az utolsó lépése nem sikerült, ugyanúgy kivárja a sorát. Ha újra kéred a hangerőelemzést vagy a csillagos értékelést, miközben egy már várakozik, az a várakozót módosítja: a legújabb választásod érvényes.
 
-Ezek **nem** várnak, és soha nem tartjuk vissza őket:
+Semmi sem vész el: a sor mentődik. Újraindítás után magától folytatódik ugyanabban a sorrendben, és a futó feladat indul újra elsőként. Ha egy feladat hibára fut vagy leáll, a sor továbbmegy. Csak azok a feladatok maradnak ki, amelyeknek szükségük volt rá.
 
-- **Letöltések és figyelés-ellenőrzések.** A memóriára váró feladat soha nem lassít vagy állít le letöltést.
-- **Biztonsági mentések, csillagos értékelések és a Wanted ellenőrzése.** Inkább a hálózatot használják, mint a memóriát, és a mentés soha ne várjon egy hosszú vizsgálat mögött. A csillagos értékelések és a Wanted ellenőrzése futás közben a **Most fut** alatt látszanak.
-- **A Doktor azon feladatai, amelyek szüneteltetik a letöltési sort** (a slskd-vizsgálat és a takarítás). Rövidek, és visszatartásuk szüneteltetve hagyná a letöltéseidet.
+Ezek **nem** várnak, és soha nem tartja vissza őket semmi:
+
+- **Letöltések és figyelési ellenőrzések.** Egy sorára váró feladat soha nem lassít vagy állít le letöltést, és a **Sor szüneteltetése** nem szünetelteti a letöltéseket.
+- **Biztonsági mentések és a Wanted-ellenőrzés.** Ezek inkább a hálózatot használják, mint a memóriát, és egy biztonsági mentés soha ne várjon egy hosszú vizsgálat mögött. Amíg futnak, a Sor panel külön mutatja őket, a **Szintén fut, a soron kívül** alatt.
 
 ## A memóriakeret
 
@@ -48,15 +56,17 @@ A „használt” néven mutatott szám az a memória, amelyre a konténernek va
 
 A Downtify néhány másodpercenként megnézi a memóriát, és három szint egyikébe sorolja:
 
-| Szint        | Használt memória    | Mi történik                                                                               |
-| ------------ | ------------------- | ----------------------------------------------------------------------------------------- |
-| Normál       | A keret 70%-a alatt | Két nagy feladat futhat egyszerre, amíg a használat a keret 40%-a alatt van; fölötte egy. |
-| Óvatos       | 70% és 85% között   | Egyszerre egy nagy feladat.                                                               |
-| Visszatartás | 85% fölött          | Egy nagy feladat sem indul. A sorban várnak.                                              |
+| Szint        | Használt memória    | Mi történik                                  |
+| ------------ | ------------------- | -------------------------------------------- |
+| Normál       | A keret 70%-a alatt | A nagy feladatok egymás után futnak.         |
+| Óvatos       | 70% és 85% között   | Egyszerre egy nagy feladat.                  |
+| Visszatartás | 85% fölött          | Egy nagy feladat sem indul. A sorban várnak. |
 
 A szintek között van hézag, hogy a feladatok ne induljanak és álljanak le néhány másodpercenként egy határ közelében. Az „Óvatos” szintből csak 65% alatt lépünk ki. A „Visszatartás” szintből csak 60% alatt, és legkorábban 30 másodperccel a kezdete után.
 
 Amikor egy visszatartás először indul várakozó feladatokkal, egy **Memória** üzenet megy az [értesítési](notifications.md) csatornáidra. Nem ismétlődik, amíg a visszatartás tart.
+
+Az oldal minden feladata ezekre a csatornákra is jelzi, mikor indul, hol tart, és mikor ér véget vagy hiúsul meg: a Doktor feladatai, a könyvtár feljavítása, a hangosság mérése, az alacsony bitráta keresése és a csillagos értékelések (az időpontokat feladatonként választod). A feladatsornak saját **Karbantartás** üzenete van: egy feladat a sorára vár, egy várakozó feladat nem tudott elindulni, vagy egy újraindítás leállított feladatokat (egy perccel az indulás után megy ki, a maguktól folytatódók nélkül).
 
 ::: info Még nem egy feladat közepén
 Egyelőre a keret azt dönti el, mikor **indulnak** a feladatok. Egy már futó feladat nem szünetel menet közben; minden feladat akkor tanulja meg, amikor kis kötegekben dolgozóra alakítják. Addig hagyj mozgásteret a konténerkorlát megadásakor (lásd lent).
@@ -73,7 +83,7 @@ Az oldal négy részt összead, és az összeget egész GB-ra kerekíti felfelé
 | Egyidejű letöltések      | Körülbelül 60 MB minden [párhuzamos letöltéshez](download-settings.md#parallel-downloads) |
 | Hely egy nagy feladatnak | Körülbelül 840 MB                                                                         |
 
-A méretek a Downtify 70 000 dalos könyvtáron végzett méréséből származnak; a letöltések mérete becslés, mert abban a tesztben nem volt letöltés. Például 70 000 dal és 8 párhuzamos letöltés 340 + 840 + 480 + 840 = 2500 MB, ezért az oldal **3 GB**-ot javasol. Tekintsd jó kiindulópontnak, nem ígéretnek: a valódi könyvtárakban hosszabbak a címkék, nagyobbak a borítók és több a duplikátum, mint a tesztkönyvtárban.
+A karbantartási letöltések helyei (Beállítások → Letöltések) itt párhuzamos letöltésnek számítanak. A méretek a Downtify 70 000 dalos könyvtáron végzett méréséből származnak; a letöltések mérete becslés, mert abban a tesztben nem volt letöltés. Például 70 000 dal és 8 párhuzamos letöltés 340 + 840 + 480 + 840 = 2500 MB, ezért az oldal **3 GB**-ot javasol. Tekintsd jó kiindulópontnak, nem ígéretnek: a valódi könyvtárakban hosszabbak a címkék, nagyobbak a borítók és több a duplikátum, mint a tesztkönyvtárban.
 
 ## Memóriakorlát beállítása a konténernek
 

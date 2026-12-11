@@ -21,11 +21,15 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Optional
+import json
+from typing import Any, Callable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import jobs
 from downtify.services import activity as activity_service
 from downtify.services import state as app_state
 from downtify.upgrade import youtube_upgrade as yu
@@ -90,11 +94,9 @@ async def youtube_upgrade_files(
     return {'status': status, 'files': rows}
 
 
-@router.post('/start')
-async def youtube_upgrade_start(request: Request) -> dict[str, Any]:
-    """Start upgrading in the background (one file at a time)."""
+def _refuse_now() -> None:
+    """What a start needs: slskd, the music trash, music sources."""
 
-    user_id = admin_user(request)
     _store()
     if not low_bitrate_routes._slskd_ready():
         raise HTTPException(409, detail={'code': 'slskd_off'})
@@ -102,7 +104,26 @@ async def youtube_upgrade_start(request: Request) -> dict[str, Any]:
         raise HTTPException(409, detail={'code': 'trash_off'})
     if not yu._music_policy_allows():
         raise HTTPException(409, detail={'code': 'library_only'})
-    started = yu.runner().start(user_id)
+
+
+@router.post('/start')
+async def youtube_upgrade_start(request: Request) -> Any:
+    """Start upgrading in the background (one file at a time). When
+    other library jobs run it waits its turn: a 202 with ``waiting``."""
+
+    user_id = admin_user(request)
+    _refuse_now()
+    if yu.runner().running:
+        return {'started': False, **await asyncio.to_thread(_status)}
+    out = await maintenance_gate.run(
+        'youtube_upgrade', options={'user_id': user_id}
+    )
+    if isinstance(out, JSONResponse):
+        body = json.loads(out.body)
+        return JSONResponse(
+            status_code=202, content={**body, 'started': False}
+        )
+    started = bool(out)
     if started:
         await activity_service.log_activity(
             request, 'youtube_upgrade_start', 'Upgrade YouTube downloads'
@@ -149,3 +170,40 @@ async def youtube_upgrade_nightly(
         'on' if payload.on else 'off',
     )
     return await asyncio.to_thread(_status)
+
+
+def _build_youtube_upgrade(options: dict[str, Any]) -> Callable[[], Any]:
+    """A run for the admin in *options* (``user_id``, and for the nightly
+    run ``limit`` and ``nightly``); refused while one is going, or when
+    slskd, the trash or music sources went away meanwhile."""
+
+    _refuse_now()
+    if yu.runner().running:
+        raise HTTPException(
+            409,
+            detail={
+                'code': 'youtube_upgrade_busy',
+                'message': 'An upgrade of YouTube downloads is already '
+                'running',
+            },
+        )
+    user_id = int(options.get('user_id') or 0)
+    if not user_id:
+        raise jobs.CannotRebuild('The saved run names no admin')
+    limit = options.get('limit')
+    nightly = bool(options.get('nightly'))
+    return lambda: yu.runner().start(
+        user_id, limit=int(limit) if limit else None, nightly=nightly
+    )
+
+
+jobs.register(
+    jobs.JobSpec(
+        'youtube_upgrade',
+        'Upgrade YouTube downloads',
+        'YoutubeUpgrade',
+        'youtube_upgrade',
+        'Upgrade YouTube downloads',
+        build=_build_youtube_upgrade,
+    )
+)

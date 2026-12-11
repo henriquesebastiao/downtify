@@ -338,12 +338,9 @@ export default {
     part_downloads: 'Kb. {gb} GB az egyidejű letöltésekhez',
     part_headroom: 'Kb. {gb} GB tartalék egy nagy feladathoz',
     runningTitle: 'Most fut',
-    nothingRunning: 'Nem fut semmi.',
     details: 'Részletek',
     pauseStop: 'Szüneteltetés vagy leállítás',
     waitingTitle: 'Sorban áll',
-    startsAfter: '„{title}” után indul',
-    startsWhen: 'Akkor indul, ha az előtte lévők végeztek',
     remove: 'Eltávolítás',
     removeFailed: 'Nem sikerült eltávolítani',
     interruptedTitle: 'Újraindítás miatt leállt',
@@ -351,6 +348,11 @@ export default {
       'Ezek futottak vagy várakoztak, amikor a Downtify újraindult.',
     startAgain: 'Indítás újra',
     startTitle: 'Feladat indítása',
+    ratingsHint:
+      '0–5 csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, mint a dztnr. A csillagok a Beállításokban megadott Navidrome-fiókhoz tartoznak.',
+    ratingsNeedNavidrome:
+      'Kapcsold be a Navidrome-ot a Beállításokban, hogy csillagot adhass a dalaidnak.',
+    ratingsSaveFailed: 'Nem sikerült menteni az értékelési beállításokat',
     start: 'Indítás',
     started: 'Elindítva',
     startFailed: 'A feladatot nem sikerült elindítani',
@@ -360,6 +362,28 @@ export default {
     stateDone: 'Kész',
     stateFailed: 'Sikertelen',
     stateStopped: 'Leállítva',
+    boardTitle: 'Sor',
+    pauseQueue: 'Sor szüneteltetése',
+    resumeQueue: 'Sor folytatása',
+    pausedHint:
+      'A sor szünetel. A futó feladat befejeződik, utána semmi új nem indul, amíg nem folytatod.',
+    heldLowMemory:
+      'Visszatartva: kevés a memória. A sor folytatódik, amint a memória engedi.',
+    nothingQueued: 'Nem fut és nem vár semmi.',
+    next: 'Következő',
+    moveUp: 'Fel',
+    moveDown: 'Le',
+    moveFailed: 'Nem sikerült áthelyezni. Lehet, hogy már elindult.',
+    pauseFailed: 'Nem sikerült módosítani a sort',
+    queuedAfter: 'Sorban: {title} után fut',
+    skippedBecause: 'Nem futott le: {reason}',
+    stateSkipped: 'Kihagyva',
+    stateInterrupted: 'Újraindítás miatt leállt',
+    alsoRunning: 'Szintén fut, a soron kívül',
+    causeFailed: '„{title}” hibára futott',
+    causeStopped: '„{title}” leállt',
+    startRunning: 'Fut',
+    startWaiting: 'Várakozik',
   },
   nav: {
     main: 'Fő',
@@ -2400,6 +2424,10 @@ export default {
     pacingGroup: 'Ütemezés',
     parallel: 'Párhuzamos letöltések',
     parallelHint: 'Hány dal töltődik le vagy szinkronizálódik egyszerre.',
+    maintenanceSlots: 'Helyek a karbantartásnak',
+    maintenanceSlotsHint:
+      'Extra letöltési helyek, amelyeket csak a karbantartási feladatok használnak: Alacsony bitráta cseréje és YouTube-letöltések javítása. A normál letöltések soha nem veszik el őket, és a karbantartás sem az övéiket. Ki: a Párhuzamos letöltéseken osztoznak.',
+    maintenanceSlotsOff: 'Ki (közös)',
     delay: 'Szünet a letöltések között',
     delayHint:
       'Várakozik a dalok között, hogy nagy listáknál kevésbé tűnjön botnak.',
@@ -2482,8 +2510,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Az időbélyeg nélküli dalszövegeket kihagyja, és a következő szolgáltatót kérdezi. A Könyvtár feljavítása ekkor a csak sima szöveggel rendelkező számokat hiányzónak veszi. A szinkronizált szöveg ezután lecseréli, a fájl saját címkéiben is.',
     ratingsGroup: 'Értékelések a Deezerről',
-    ratingsHint:
-      'A Navidrome-ban lévő daloknak 0–5 csillagot ad aszerint, mennyire népszerűek a Deezeren, mint a dztnr. A csillagok a fenti Navidrome-fiókhoz tartoznak.',
+    ratingsMoved: 'Átkerült a Karbantartásba',
+    ratingsMovedHint:
+      'A dalok Deezer alapú értékelésének most saját panelje van a Karbantartás oldalon, a többi könyvtári feladat mellett.',
+    ratingsOpenMaintenance: 'Karbantartás megnyitása',
     ratingsRepeat: 'Ismétlés',
     ratingsRepeatOff: 'Ki',
     ratingsRepeatDaily: 'Naponta',
@@ -3185,6 +3215,9 @@ export default {
     task_ratings: 'Csillagos értékelések',
     task_wanted: 'Hiányzók pótlása',
     task_backup: 'Biztonsági mentések',
+    task_loudness: 'Hangosság mérése',
+    task_low_bitrate: 'Alacsony bitráta jelentés: jobb példányok keresése',
+    task_youtube_upgrade: 'YouTube-letöltések feljavítása',
     phase_start: 'Elindult',
     phase_progress: 'Haladás',
     phase_finish: 'Kész',
@@ -3219,6 +3252,8 @@ export default {
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_memory: 'Tele a memória: a nehéz feladatok várnak',
+    event_maintenance:
+      'Karbantartás: egy feladat a sorára vár, nem tud elindulni, vagy egy újraindítás leállította',
     event_spotify:
       'A Spotify megváltoztatta a lejátszóját: magától javítva, vagy elromlott',
   },
