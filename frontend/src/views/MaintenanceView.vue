@@ -156,8 +156,13 @@
 </template>
 
 <script setup>
-import { nextTick, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { nextTick, onUnmounted, ref, watch } from 'vue'
+import {
+  isNavigationFailure,
+  NavigationFailureType,
+  useRoute,
+  useRouter,
+} from 'vue-router'
 import PageHeader from '/src/components/library/PageHeader.vue'
 import MaintenanceSection from '/src/components/maintenance/MaintenanceSection.vue'
 import LowBitrateSection from '/src/components/maintenance/sections/LowBitrateSection.vue'
@@ -193,6 +198,7 @@ const { t } = useI18n()
 const auth = useAuth()
 const ui = useUi()
 const route = useRoute()
+const router = useRouter()
 // Reads every 3 s while this page is open, and stops when it closes.
 const { view, loading, failed, load, start, remove, moveRun, setPaused } =
   useMaintenance({ fast: true })
@@ -272,6 +278,18 @@ watch(
   { immediate: true }
 )
 watch(() => route.hash, openHashSection)
+// A link to the hash the page is already on (the board's Details, an Open
+// button) is a duplicated navigation: the hash doesn't change, so open and
+// scroll from here.
+const stopDuplicates = router.afterEach((to, _from, failure) => {
+  if (
+    to.name === 'Maintenance' &&
+    isNavigationFailure(failure, NavigationFailureType.duplicated)
+  ) {
+    openHashSection()
+  }
+})
+onUnmounted(stopDuplicates)
 
 const saving = ref(false)
 const starting = ref('')

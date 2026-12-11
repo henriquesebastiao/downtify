@@ -254,6 +254,17 @@ describe('old Maintenance addresses', () => {
     expect(r.scrollIntoView).toHaveBeenCalledTimes(1)
   })
 
+  it('a link to the hash the page is already on opens and scrolls again', async () => {
+    const r = await mountPage('/maintenance#low-bitrate')
+    expect(r.scrollIntoView).toHaveBeenCalledTimes(1)
+    r.model.setOpen('low-bitrate', false)
+    await r.router.push('/maintenance#low-bitrate')
+    await Vue.nextTick()
+    await Vue.nextTick()
+    expect(r.model.isOpen('low-bitrate')).toBe(true)
+    expect(r.scrollIntoView).toHaveBeenCalledTimes(2)
+  })
+
   it('the queue hash scrolls but is not stored', async () => {
     const r = await mountPage('/maintenance#queue')
     expect(r.scrollIntoView).toHaveBeenCalledTimes(1)
