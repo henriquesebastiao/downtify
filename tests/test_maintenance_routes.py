@@ -130,6 +130,30 @@ def test_view_without_memory_reading(client, rig):
     }
 
 
+def test_view_gives_the_cause_of_a_skipped_run(client, rig):
+    """A skipped run says which job it needed and how that ended, so the
+    page can say it in the reader's language; older rows have neither."""
+
+    rig.coord._history = [
+        {
+            'run_id': 's1',
+            'kind': 'doctor_convert',
+            'state': 'skipped',
+            'error': 'Find formats to convert stopped',
+            'cause_kind': 'doctor_formats',
+            'cause_state': 'stopped',
+        },
+        {'run_id': 'd1', 'kind': 'loudness', 'state': 'done'},
+    ]
+    skipped, done = client.get('/api/maintenance').json()['history']
+    assert skipped['cause_kind'] == 'doctor_formats'
+    assert skipped['cause_title'] == 'Find formats to convert'
+    assert skipped['cause_state'] == 'stopped'
+    assert done['cause_kind'] is None
+    assert done['cause_title'] is None
+    assert done['cause_state'] is None
+
+
 def test_view_lists_running_waiting_and_other_sources(
     client, rig, monkeypatch
 ):

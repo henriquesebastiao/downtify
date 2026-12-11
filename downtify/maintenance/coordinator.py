@@ -396,6 +396,11 @@ class Coordinator:
             ):
                 continue
             self._waiting.remove(other)
+            # The page says the reason in its own language from these;
+            # `error` keeps the English text for notifications and old
+            # pages.
+            other['cause_kind'] = run['kind']
+            other['cause_state'] = state
             self._finish(other, 'skipped', f'{title} {state}')
             self._drops.append(other)
             self._notes.append(

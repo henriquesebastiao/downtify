@@ -758,6 +758,9 @@ def test_failed_prereq_skips_dependents_only(registry):
     assert by_kind['doctor_convert']['error'] == (
         'Find formats to convert failed'
     )
+    # The page builds the reason in its own language from these.
+    assert by_kind['doctor_convert']['cause_kind'] == 'doctor_formats'
+    assert by_kind['doctor_convert']['cause_state'] == 'failed'
     assert started == ['loudness']
     assert _waiting_kinds(rig) == []
     titles = [t for t, _x in _maintenance(rig)]
@@ -776,6 +779,8 @@ def test_stopped_prereq_also_skips(registry):
     assert by_kind['doctor_convert']['error'] == (
         'Find formats to convert stopped'
     )
+    assert by_kind['doctor_convert']['cause_kind'] == 'doctor_formats'
+    assert by_kind['doctor_convert']['cause_state'] == 'stopped'
     assert started == ['loudness']
 
 

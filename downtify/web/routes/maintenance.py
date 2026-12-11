@@ -235,6 +235,12 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'started_at': r.get('started_at'),
                 'finished_at': r.get('finished_at'),
                 'error': r.get('error'),
+                # A skipped run: the job it needed and how that ended.
+                'cause_kind': r.get('cause_kind'),
+                'cause_title': _kind_info(r['cause_kind'])['title']
+                if r.get('cause_kind')
+                else None,
+                'cause_state': r.get('cause_state'),
             }
             for r in raw['history']
         ],
