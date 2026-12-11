@@ -18,7 +18,7 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
   - **Sor szüneteltetése**: a futó feladat befejeződik, utána semmi új nem indul, amíg meg nem nyomod a **Sor folytatása** gombot. Ez külön van a letöltések szüneteltetésétől.
   - **Visszatartva: kevés a memória**: a memória túl tele van ahhoz, hogy a következő feladat elinduljon. A sor magától folytatódik, amint a memória engedi.
 - **Újraindítás miatt leállt**: feladatok, amelyek a Downtify újraindítása után nem tudták maguktól folytatni. Ahol az oldal maga is el tudja indítani a feladatot, az **Újraindítás** az elejéről indítja. Különben a **Megnyitás** a feladat saját képernyőjére visz.
-- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése és a hangerő-vizsgálat). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
+- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése, a hangerő-vizsgálat, a Deezer-értékelések a mentett beállításokkal és az előadóképek élesítése). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
 - **Értékelések a Deezerről**: csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, a beállításaival és a **Futtatás most** gombbal. Korábban a **Beállítások → Navidrome** alatt volt; lásd: [Értékelések a Deezerről](navidrome-ratings.md).
 - **Legutóbbiak**: az utolsó feladatok, amelyek befejeződtek, leálltak, hibára futottak, kimaradtak vagy újraindítás miatt álltak le. Egy feladat **kimarad**, ha egy feladat, amelyre szüksége volt, előtte hibára futott vagy leállt, például a **Konvertálás MP3-ba** a **Konvertálandó formátumok keresése** után. A sora megmondja, miért.
 
@@ -43,7 +43,7 @@ Semmi sem vész el: a sor mentődik. Újraindítás után magától folytatódik
 Ezek **nem** várnak, és soha nem tartja vissza őket semmi:
 
 - **Letöltések és figyelési ellenőrzések.** Egy sorára váró feladat soha nem lassít vagy állít le letöltést, és a **Sor szüneteltetése** nem szünetelteti a letöltéseket.
-- **Biztonsági mentések és a Wanted-ellenőrzés.** Ezek inkább a hálózatot használják, mint a memóriát, és egy biztonsági mentés soha ne várjon egy hosszú vizsgálat mögött.
+- **Biztonsági mentések és a Wanted-ellenőrzés.** Ezek inkább a hálózatot használják, mint a memóriát, és egy biztonsági mentés soha ne várjon egy hosszú vizsgálat mögött. Amíg futnak, a Sor panel külön mutatja őket, a **Szintén fut, a soron kívül** alatt.
 
 ## A memóriakeret
 

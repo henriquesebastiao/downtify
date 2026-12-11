@@ -18,7 +18,7 @@ Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-use
   - **Warteschlange pausieren**: Die laufende Aufgabe wird fertig, danach startet nichts Neues, bis du **Warteschlange fortsetzen** drückst. Das ist etwas anderes als das Pausieren der Downloads.
   - **Angehalten: wenig Speicher**: Der Speicher ist zu voll, um die nächste Aufgabe zu starten. Die Warteschlange geht von selbst weiter, sobald der Speicher reicht.
 - **Durch einen Neustart gestoppt**: Aufgaben, die nach einem Neustart von Downtify nicht von selbst weitermachen konnten. Wo die Seite die Aufgabe selbst starten kann, startet **Erneut starten** sie von vorn. Sonst bringt dich **Öffnen** zur Ansicht der Aufgabe.
-- **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und der Lautheits-Scan). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht.
+- **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln, der Lautheits-Scan, die Bewertungen von Deezer mit den gespeicherten Optionen und das Schärfen der Künstlerbilder). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht.
 - **Bewertungen von Deezer**: Gibt deinen Songs in Navidrome Sterne nach ihrer Beliebtheit bei Deezer, mit seinen Optionen und dem Knopf **Jetzt ausführen**. Früher war es unter **Einstellungen → Navidrome**; siehe [Bewertungen von Deezer](navidrome-ratings.md).
 - **Zuletzt**: die letzten Aufgaben, die fertig wurden, gestoppt wurden, fehlschlugen, übersprungen oder durch einen Neustart gestoppt wurden. Eine Aufgabe wird **übersprungen**, wenn eine Aufgabe, die sie braucht, vorher fehlschlug oder gestoppt wurde, zum Beispiel **Umwandeln in MP3** nach **Formate zum Umwandeln suchen**. Ihre Zeile sagt, warum.
 
@@ -43,7 +43,7 @@ Nichts geht verloren: Die Warteschlange wird gespeichert. Nach einem Neustart ge
 Diese warten **nicht** und werden nie aufgehalten:
 
 - **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf ihren Zug wartet, bremst oder stoppt nie einen Download, und **Warteschlange pausieren** pausiert keine Downloads.
-- **Sicherungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten.
+- **Sicherungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten. Solange sie laufen, zeigt das Feld Warteschlange sie getrennt unter **Läuft außerdem, außerhalb der Warteschlange**.
 
 ## Das Speicherbudget
 

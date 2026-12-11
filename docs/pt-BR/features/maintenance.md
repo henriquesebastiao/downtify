@@ -18,7 +18,7 @@ Só administradores veem a página (veja [Usuários e login](users.md#admins-and
   - **Pausar a fila**: a tarefa em andamento termina e depois nada novo começa até você tocar em **Retomar a fila**. Isso é separado de pausar os downloads.
   - **Retida: pouca memória**: a memória está cheia demais para a próxima tarefa começar. A fila continua sozinha quando a memória permitir.
 - **Paradas por uma reinicialização**: tarefas que não conseguiram continuar sozinhas depois que o Downtify reiniciou. Onde a página consegue iniciar a tarefa sozinha, **Começar de novo** faz isso, do início. Senão, **Abrir** leva você à tela da tarefa.
-- **Iniciar um trabalho**: os trabalhos que não precisam de escolhas (a verificação de saúde do Doutor, procurar músicas quebradas, procurar formatos para converter e a análise de volume). Trabalhos que precisam de escolhas, como a [melhoria da biblioteca](library-upgrade.md) e o [relatório de baixa taxa de bits](low-bitrate-report.md), abrem a própria tela.
+- **Iniciar um trabalho**: os trabalhos que não precisam de escolhas (a verificação de saúde do Doutor, procurar músicas quebradas, procurar formatos para converter, a análise de volume, as avaliações do Deezer com as opções salvas e a melhoria de nitidez das imagens de artistas). Trabalhos que precisam de escolhas, como a [melhoria da biblioteca](library-upgrade.md) e o [relatório de baixa taxa de bits](low-bitrate-report.md), abrem a própria tela.
 - **Avaliações do Deezer**: dá estrelas às suas músicas no Navidrome conforme a popularidade no Deezer, com suas opções e o botão **Executar agora**. Antes ficava em **Configurações → Navidrome**; veja [Avaliações do Deezer](navidrome-ratings.md).
 - **Recentes**: as últimas tarefas que terminaram, foram paradas, falharam, foram puladas ou foram paradas por uma reinicialização. Uma tarefa é **pulada** quando uma tarefa de que ela precisava falhou ou foi parada antes, por exemplo **Converter para MP3** depois de **Procurar formatos para converter**. A linha dela diz por quê.
 
@@ -43,7 +43,7 @@ Nada se perde: a fila é salva. Depois de uma reinicialização, ela continua so
 Estas **não** esperam e nunca são seguradas:
 
 - **Downloads e verificações de acompanhamento.** Uma tarefa esperando a vez nunca deixa um download mais lento nem o para, e **Pausar a fila** não pausa os downloads.
-- **Backups e a verificação do Wanted.** Usam mais a rede do que a memória, e um backup nunca deveria esperar atrás de uma varredura longa.
+- **Backups e a verificação do Wanted.** Usam mais a rede do que a memória, e um backup nunca deveria esperar atrás de uma varredura longa. Enquanto rodam, o painel Fila mostra eles à parte, em **Também em andamento, fora da fila**.
 
 ## O orçamento de memória
 

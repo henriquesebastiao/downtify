@@ -18,7 +18,7 @@ Solo los administradores ven la página (consulta [Usuarios e inicio de sesión]
   - **Pausar la cola**: el trabajo en marcha termina y después no empieza nada nuevo hasta que pulses **Reanudar la cola**. Es aparte de pausar las descargas.
   - **Retenida: poca memoria**: la memoria está demasiado llena para empezar el siguiente trabajo. La cola sigue sola cuando la memoria lo permita.
 - **Detenidos por un reinicio**: trabajos que no pudieron seguir solos después de reiniciar Downtify. Donde la página puede iniciar el trabajo por sí misma, **Empezar de nuevo** lo hace, desde el principio. Si no, **Abrir** te lleva a la pantalla del trabajo.
-- **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir y el análisis de volumen). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), abren su propia pantalla.
+- **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir, el análisis de volumen, las valoraciones de Deezer con las opciones guardadas y la mejora de nitidez de las imágenes de artistas). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), abren su propia pantalla.
 - **Valoraciones de Deezer**: da a tus canciones en Navidrome estrellas según su popularidad en Deezer, con sus opciones y su botón **Ejecutar ahora**. Antes estaba en **Ajustes → Navidrome**; consulta [Valoraciones de Deezer](navidrome-ratings.md).
 - **Recientes**: los últimos trabajos que terminaron, se detuvieron, fallaron, se omitieron o se detuvieron por un reinicio. Un trabajo se **omite** cuando otro que necesitaba falló o se detuvo antes, por ejemplo **Convertir a MP3** después de **Buscar formatos para convertir**. Su línea dice por qué.
 
@@ -43,7 +43,7 @@ No se pierde nada: la cola se guarda. Tras un reinicio sigue sola, en el mismo o
 Estos **no** esperan y nunca se retienen:
 
 - **Las descargas y las revisiones de seguimiento.** Un trabajo que espera su turno nunca frena ni detiene una descarga, y **Pausar la cola** no pausa las descargas.
-- **Las copias de seguridad y la revisión de Wanted.** Usan más la red que la memoria, y una copia de seguridad nunca debería esperar detrás de un análisis largo.
+- **Las copias de seguridad y la revisión de Wanted.** Usan más la red que la memoria, y una copia de seguridad nunca debería esperar detrás de un análisis largo. Mientras están en marcha, el panel Cola los muestra aparte, en **También en marcha, fuera de la cola**.
 
 ## El presupuesto de memoria
 

@@ -18,7 +18,7 @@ Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.m
   - **Sırayı duraklat**: çalışan iş biter, sonra **Sırayı sürdür**e basana kadar yeni bir iş başlamaz. Bu, indirmeleri duraklatmaktan ayrıdır.
   - **Bekletiliyor: bellek az**: bellek, sıradaki işin başlaması için fazla dolu. Bellek yettiğinde sıra kendiliğinden devam eder.
 - **Yeniden başlatma yüzünden durdu**: Downtify yeniden başladıktan sonra kendiliğinden devam edemeyen işler. Sayfanın kendisi başlatabildiği işlerde **Yeniden başlat** işi baştan başlatır. Aksi halde **Aç** seni işin ekranına götürür.
-- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve ses seviyesi taraması). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar.
+- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma, ses seviyesi taraması, kayıtlı seçeneklerle Deezer'dan puanlar ve sanatçı resimlerini netleştirme). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar.
 - **Deezer’dan puanlar**: Navidrome’daki şarkılarına Deezer’daki popülerliğine göre yıldız verir; seçenekleri ve **Şimdi çalıştır** düğmesi buradadır. Eskiden **Ayarlar → Navidrome** altındaydı; bkz. [Deezer’dan puanlar](navidrome-ratings.md).
 - **Son işler**: biten, durdurulan, başarısız olan, atlanan ya da yeniden başlatma yüzünden duran son işler. Bir işin ihtiyaç duyduğu iş önce başarısız olursa ya da durdurulursa o iş **atlanır**; örneğin **Dönüştürülecek biçimleri bul**dan sonraki **MP3'e dönüştür**. Satırı nedenini söyler.
 
@@ -43,7 +43,7 @@ Hiçbir şey kaybolmaz: sıra kaydedilir. Yeniden başlatmadan sonra aynı sıra
 Bunlar **beklemez** ve asla geri tutulmaz:
 
 - **İndirmeler ve izleme kontrolleri.** Sırasını bekleyen bir iş bir indirmeyi asla yavaşlatmaz ya da durdurmaz, **Sırayı duraklat** da indirmeleri duraklatmaz.
-- **Yedekler ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedek asla uzun bir taramanın arkasında beklememelidir.
+- **Yedekler ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedek asla uzun bir taramanın arkasında beklememelidir. Çalıştıkları sürece Sıra panelinde ayrı olarak, **Sıranın dışında da çalışıyor** altında görünürler.
 
 ## Bellek bütçesi
 

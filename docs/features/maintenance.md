@@ -18,7 +18,7 @@ Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It 
   - **Pause queue**: the running job finishes, then nothing new starts until you press **Resume queue**. This is separate from pausing downloads.
   - **Held: low memory**: memory is too full for the next job to start. The queue goes on by itself when memory allows.
 - **Stopped by a restart**: jobs that could not carry on by themselves after Downtify restarted. Where the page can start the job itself, **Start again** does it, from the beginning. Otherwise **Open** takes you to the job's screen.
-- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, and the loudness scan). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
+- **Start a job**: the jobs that need no choices (the Doctor's health check, finding broken songs, finding formats to convert, the loudness scan, star ratings from Deezer with the saved options, and sharpening artist pictures). Jobs that need choices, such as the [library upgrade](library-upgrade.md) and the [low-bitrate report](low-bitrate-report.md), open their own screen instead.
 - **Ratings from Deezer**: gives your songs in Navidrome stars from how popular they are on Deezer, with its options and its **Run now** button. It used to be in **Settings → Navidrome**; see [Ratings from Deezer](navidrome-ratings.md).
 - **Recent**: the last jobs that finished, stopped, failed, were skipped or were stopped by a restart. A job is **skipped** when a job it needed failed or was stopped first, for example **Convert to MP3** after **Find formats to convert**. Its line says why.
 
@@ -43,7 +43,7 @@ Nothing is lost: the queue is saved. After a restart it carries on by itself, in
 These do **not** wait, and are never held back:
 
 - **Downloads and watch checks.** A job waiting its turn never slows or stops a download, and **Pause queue** doesn't pause downloads.
-- **Backups and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan.
+- **Backups and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. While they run, the Queue panel lists them apart, under **Also running, outside the queue**.
 
 ## The memory budget
 
