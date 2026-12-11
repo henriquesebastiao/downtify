@@ -5,6 +5,8 @@ import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 
 const stubs = vi.hoisted(() => ({
   element: (tag) => ({
+    // A real module to defineAsyncComponent, which takes its default.
+    __esModule: true,
     default: {
       inheritAttrs: true,
       render() {
@@ -164,6 +166,13 @@ const Body = {
   },
 }
 
+// The section bodies load on first open (async components): let their
+// imports resolve and the page render them.
+async function settle() {
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  await Vue.nextTick()
+}
+
 function fakeStorage() {
   const data = new Map()
   return {
@@ -288,6 +297,7 @@ async function mountPage(view) {
   page.view = view
   const { default: component } = await import('../views/MaintenanceView.vue')
   const r = renderRoot(() => h(forClient(component, viewSource)))
+  await settle()
   const section = (id) =>
     findAll(r.root, (n) => n.tag === 'section' && n.props.id === id)[0]
   return { ...r, section }
@@ -326,7 +336,7 @@ describe('Maintenance page sections', () => {
         ],
       })
     )
-    await Vue.nextTick()
+    await settle()
     const section = r.section('youtube-upgrade')
     expect(textOf(section)).toContain('Running 50%')
     const header = findAll(section, (n) => n.tag === 'button')[0]
@@ -334,6 +344,22 @@ describe('Maintenance page sections', () => {
     expect(findAll(section, (n) => n.tag === 'youtube-body')).toHaveLength(1)
     // The others stay closed: their pages don't load or poll.
     expect(findAll(r.root, (n) => n.tag === 'low-body')).toHaveLength(0)
+  })
+
+  it("a closed section's code loads the first time it opens", async () => {
+    const loaded = vi.fn()
+    vi.doMock('/src/components/maintenance/sections/UpgradeSection.vue', () => {
+      loaded()
+      return stubs.element('upgrade-body')
+    })
+    const r = await mountPage(pageView())
+    expect(loaded).not.toHaveBeenCalled()
+    const model = await import('../model/maintenanceSections')
+    model.setOpen('library-upgrade', true)
+    await Vue.nextTick()
+    await settle()
+    expect(loaded).toHaveBeenCalledTimes(1)
+    expect(findAll(r.root, (n) => n.tag === 'upgrade-body')).toHaveLength(1)
   })
 
   it('closed section shows its count', async () => {

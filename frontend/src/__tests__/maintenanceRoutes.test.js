@@ -14,6 +14,8 @@ vi.mock('/src/views/LibraryView.vue', () => ({ default: {} }))
 
 const stubs = vi.hoisted(() => ({
   element: (tag) => ({
+    // A real module to defineAsyncComponent, which takes its default.
+    __esModule: true,
     default: {
       inheritAttrs: true,
       render() {
@@ -144,6 +146,13 @@ function renderRoot(render, router) {
   return root
 }
 
+// The section bodies load on first open (async components): let their
+// imports resolve and the page render them.
+async function settle() {
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  await Vue.nextTick()
+}
+
 function fakeStorage() {
   const data = new Map()
   return {
@@ -197,6 +206,7 @@ async function mountPage(path) {
   root = renderRoot(() => h(forClient(component, viewSource)), router)
   await Vue.nextTick()
   await Vue.nextTick()
+  await settle()
   const model = await import('../model/maintenanceSections')
   return { root, router, scrollIntoView, model }
 }

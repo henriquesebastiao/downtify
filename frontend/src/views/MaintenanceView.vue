@@ -157,7 +157,7 @@
 </template>
 
 <script setup>
-import { nextTick, onUnmounted, ref, watch } from 'vue'
+import { defineAsyncComponent, nextTick, onUnmounted, ref, watch } from 'vue'
 import {
   isNavigationFailure,
   NavigationFailureType,
@@ -166,9 +166,6 @@ import {
 } from 'vue-router'
 import PageHeader from '/src/components/library/PageHeader.vue'
 import MaintenanceSection from '/src/components/maintenance/MaintenanceSection.vue'
-import LowBitrateSection from '/src/components/maintenance/sections/LowBitrateSection.vue'
-import UpgradeSection from '/src/components/maintenance/sections/UpgradeSection.vue'
-import YoutubeUpgradeSection from '/src/components/maintenance/sections/YoutubeUpgradeSection.vue'
 import SlskdSettingsLine from '/src/components/maintenance/SlskdSettingsLine.vue'
 import MemoryPanel from '/src/components/maintenance/MemoryPanel.vue'
 import QueueBoard from '/src/components/maintenance/QueueBoard.vue'
@@ -204,7 +201,18 @@ const router = useRouter()
 const { view, loading, failed, load, start, remove, moveRun, setPaused } =
   useMaintenance({ fast: true })
 
-// The moved pages, folded: each body mounts (and polls) only while open.
+// The moved pages, folded: each body mounts (and polls) only while open,
+// and its code (with its model and WebSocket handler) loads the first
+// time it opens.
+const UpgradeSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/UpgradeSection.vue')
+)
+const YoutubeUpgradeSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/YoutubeUpgradeSection.vue')
+)
+const LowBitrateSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/LowBitrateSection.vue')
+)
 const sections = [
   {
     id: 'library-upgrade',
