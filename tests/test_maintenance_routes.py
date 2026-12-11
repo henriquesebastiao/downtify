@@ -2633,22 +2633,70 @@ def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):
     assert calls == ['failed']
 
 
-def test_library_upgrade_count_is_the_last_scans_tracks(
-    tmp_path, monkeypatch
-):
+def _upgrade_db(tmp_path, monkeypatch):
     db = upgrade_store.LibraryUpgradeDB(tmp_path / 'lib.db')
     monkeypatch.setattr(
         app_state.state, 'upgrade_runner', SimpleNamespace(db=db)
     )
-    assert maintenance_routes._library_upgrade_count() is None
+    return db
+
+
+def _scanned_run(db, files=('a.mp3', 'b.mp3', 'c.mp3')):
     run_id = db.create_run(['art'], {})
+    db.add_jobs(
+        run_id,
+        [{'file': f, 'categories': ['art', 'lyrics']} for f in files],
+    )
+    db.set_summary(run_id, {'tracks': len(files), 'categories': {'art': 3}})
+    db.set_state(run_id, upgrade_store.STATE_READY)
+    return run_id
+
+
+def test_library_upgrade_count_without_a_finished_scan(tmp_path, monkeypatch):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    assert maintenance_routes._library_upgrade_count() is None
+    db.create_run(['art'], {})
     # Still scanning: nothing found yet.
     assert maintenance_routes._library_upgrade_count() is None
-    db.set_summary(run_id, {'tracks': 12, 'categories': {'art': 12}})
-    db.set_state(run_id, upgrade_store.STATE_READY)
-    assert maintenance_routes._library_upgrade_count() == 12
     # A runner without a store (as in the other tests): not known.
     monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner())
+    assert maintenance_routes._library_upgrade_count() is None
+
+
+def test_library_upgrade_count_ready_is_what_the_scan_found(
+    tmp_path, monkeypatch
+):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    _scanned_run(db)
+    assert maintenance_routes._library_upgrade_count() == 3
+
+
+@pytest.mark.parametrize(
+    'state', [upgrade_store.STATE_RUNNING, upgrade_store.STATE_PAUSED]
+)
+def test_library_upgrade_count_running_or_paused_is_what_is_left(
+    tmp_path, monkeypatch, state
+):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    run_id = _scanned_run(db)
+    db.set_state(run_id, upgrade_store.STATE_RUNNING)
+    db.take_next(run_id)  # one running
+    job = db.take_next(run_id)
+    db.finish_job(run_id, job['file'], upgrade_store.JOB_DONE)
+    db.set_state(run_id, state)
+    # One finished; one running and one queued are still left.
+    assert maintenance_routes._library_upgrade_count() == 2
+
+
+@pytest.mark.parametrize(
+    'state', [upgrade_store.STATE_DONE, upgrade_store.STATE_CANCELLED]
+)
+def test_library_upgrade_count_done_or_cancelled_is_not_shown(
+    tmp_path, monkeypatch, state
+):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    run_id = _scanned_run(db)
+    db.set_state(run_id, state)
     assert maintenance_routes._library_upgrade_count() is None
 
 
@@ -2677,3 +2725,83 @@ def test_low_bitrate_count_is_the_last_report(monkeypatch):
     monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: False)
     low_bitrate_routes._report(192)
     assert low_bitrate_routes.report_total() == 1
+
+
+def test_low_bitrate_count_drops_as_replacements_finish(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', 2)
+    low_bitrate_routes._replaced_one()
+    assert low_bitrate_routes.report_total() == 1
+    low_bitrate_routes._replaced_one()
+    low_bitrate_routes._replaced_one()
+    assert low_bitrate_routes.report_total() == 0
+    # Before any report: still not known.
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    low_bitrate_routes._replaced_one()
+    assert low_bitrate_routes.report_total() is None
+
+
+@pytest.mark.parametrize('succeeds', [True, False])
+def test_a_finished_replacement_lowers_the_low_bitrate_count(
+    monkeypatch, tmp_path, succeeds
+):
+    from contextlib import asynccontextmanager  # noqa: PLC0415
+
+    file = 'Artist/Album/a.mp3'
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', 3)
+    monkeypatch.setattr(
+        low_bitrate_routes, '_replacements', {file: {'state': 'queued'}}
+    )
+    monkeypatch.setattr(low_bitrate_routes, '_searches', {})
+    job = {}
+    monkeypatch.setattr(app_state.state, 'download_jobs', {'j1': job})
+    monkeypatch.setattr(app_state.state, 'loop', None)
+
+    async def no_broadcast(*args, **kwargs):
+        return None
+
+    async def turn(*args):
+        return True
+
+    @asynccontextmanager
+    async def running():
+        yield
+
+    async def publish(file, new, downloaded, user_id):
+        return {'new_file': 'Artist/Album/a.flac'}
+
+    def fetch(*args, **kwargs):
+        if not succeeds:
+            raise low_bitrate_routes.lb.UpgradeError('transfer_failed')
+        return tmp_path / 'download.flac'
+
+    monkeypatch.setattr(low_bitrate_routes, '_broadcast', no_broadcast)
+    monkeypatch.setattr(
+        low_bitrate_routes.download_service, 'queue_turn', turn
+    )
+    monkeypatch.setattr(low_bitrate_routes.queue_pause, 'running', running)
+    monkeypatch.setattr(
+        low_bitrate_routes.maintenance_slots, 'semaphore', lambda: None
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        'resolve_library_file',
+        lambda f, ctx: tmp_path / 'a.mp3',
+    )
+    monkeypatch.setattr(low_bitrate_routes.lb, 'song_for_entry', lambda e: {})
+    monkeypatch.setattr(low_bitrate_routes.lb, 'fetch_candidate', fetch)
+    monkeypatch.setattr(
+        low_bitrate_routes.lb,
+        'place_upgrade',
+        lambda old, downloaded: (tmp_path / 'a.flac', {}),
+    )
+    monkeypatch.setattr(low_bitrate_routes, 'publish_replacement', publish)
+    monkeypatch.setattr(
+        low_bitrate_routes.library_events,
+        'announce_library_changed',
+        lambda: None,
+    )
+    asyncio.run(low_bitrate_routes._run('j1', {}, file, {}, {}, 1))
+    assert low_bitrate_routes._replacements[file]['state'] == (
+        'done' if succeeds else 'error'
+    )
+    assert low_bitrate_routes.report_total() == (2 if succeeds else 3)

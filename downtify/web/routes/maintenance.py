@@ -39,6 +39,7 @@ from downtify.maintenance.coordinator import (
 from downtify.maintenance.memory import MemoryReading, recommend_limit
 from downtify.discovery import artist_art_sharpen
 from downtify.services import state as app_state
+from downtify.upgrade import store as upgrade_store
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import artists as _artists_routes  # noqa: F401
@@ -171,9 +172,15 @@ def song_count() -> Optional[int]:
 
 
 def _library_upgrade_count() -> Optional[int]:
-    """Songs the last Library upgrade scan found something to improve
-    on: the ``tracks`` of its stored summary (one row read). None before
-    a scan has finished, or without the runner's store."""
+    """Songs the Library upgrade still has to do, by its latest run:
+
+    - ready (scanned, not started): the songs the scan found something
+      to improve on, the ``tracks`` of its stored summary;
+    - running or paused: the songs still left, queued or being worked on
+      (``library_upgrade_jobs`` has one row per song of a run, so this
+      is one count grouped by status, on its ``(run_id, status)`` index);
+    - scanning, done or cancelled, no run, or no runner store: None.
+    """
 
     runner = getattr(app_state.state, 'upgrade_runner', None)
     db = getattr(runner, 'db', None)
@@ -182,11 +189,16 @@ def _library_upgrade_count() -> Optional[int]:
     run = db.latest_run()
     if run is None:
         return None
-    summary = run.get('summary') or {}
-    # Empty while the scan runs, and for a scan that was cancelled.
-    if 'tracks' not in summary:
-        return None
-    return int(summary['tracks'] or 0)
+    state = run.get('state')
+    if state == upgrade_store.STATE_READY:
+        summary = run.get('summary') or {}
+        if 'tracks' not in summary:
+            return None
+        return int(summary['tracks'] or 0)
+    if state in {upgrade_store.STATE_RUNNING, upgrade_store.STATE_PAUSED}:
+        counts = db.counts(int(run['id']))
+        return int(counts['queued']) + int(counts['running'])
+    return None
 
 
 def _youtube_upgrade_count() -> Optional[int]:
