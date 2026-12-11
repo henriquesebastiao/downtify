@@ -1017,7 +1017,11 @@ def test_no_two_kinds_claim_the_same_task():
     [
         ('/api/doctor/slskd/scan', None, 'doctor_slskd'),
         ('/api/doctor/slskd/clean', {'files': []}, 'doctor_slskd_clean'),
-        ('/api/doctor/navidrome/repair', {'delete': ['p1']}, 'doctor_navidrome'),
+        (
+            '/api/doctor/navidrome/repair',
+            {'delete': ['p1']},
+            'doctor_navidrome',
+        ),
         (
             '/api/doctor/duplicates/merge',
             {'keep': 'a.mp3', 'remove': ['b.mp3']},
@@ -1028,14 +1032,22 @@ def test_no_two_kinds_claim_the_same_task():
             {'merges': [{'keep': 'a.mp3', 'remove': ['b.mp3']}]},
             'doctor_dedupe',
         ),
-        ('/api/doctor/broken/redownload', {'files': ['x.mp3']}, 'doctor_redownload'),
+        (
+            '/api/doctor/broken/redownload',
+            {'files': ['x.mp3']},
+            'doctor_redownload',
+        ),
         (
             '/api/doctor/broken/leftovers/clean',
             {'files': ['x.mp3.part']},
             'doctor_leftovers_clean',
         ),
         ('/api/doctor/albums/scan', {}, 'doctor_albums'),
-        ('/api/doctor/playlists/merge', {'paths': ['a.m3u', 'b.m3u']}, 'doctor_merge'),
+        (
+            '/api/doctor/playlists/merge',
+            {'paths': ['a.m3u', 'b.m3u']},
+            'doctor_merge',
+        ),
         (
             '/api/doctor/playlists/apply',
             {'merge': [['a.m3u', 'b.m3u']]},
@@ -1352,7 +1364,8 @@ def test_replace_audio_queues_while_another_job_runs(
         ),
     )
     out = client.post(
-        '/api/library/replace', json={'file': 'a.mp3', 'video_id': 'abcdefghijk'}
+        '/api/library/replace',
+        json={'file': 'a.mp3', 'video_id': 'abcdefghijk'},
     )
     _assert_waits(out, rig, 'replace_audio')
     assert out.json()['file'] == 'a.mp3'
@@ -1435,7 +1448,9 @@ def test_upgrade_builds_refuse_while_an_upgrade_runs(monkeypatch):
     from downtify.maintenance import jobs  # noqa: PLC0415
     from downtify.web.routes import library_tools  # noqa: F401, PLC0415
 
-    monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner('running'))
+    monkeypatch.setattr(
+        app_state.state, 'upgrade_runner', FakeRunner('running')
+    )
     for kind in ('upgrade_scan', 'upgrade_run'):
         with pytest.raises(Exception, match='already running'):
             jobs.get(kind).build({'categories': ['artwork']})
