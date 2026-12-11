@@ -256,10 +256,10 @@ def _report(threshold: int) -> dict[str, Any]:
                 row['hand_replaced'] = hand.protected(row['file'])
             except Exception:
                 row['hand_replaced'] = False
-    # Files replaced since are no longer in the listing; their result
-    # stays on the page until it is reloaded.
     global _last_report_total
     _last_report_total = len(rows)
+    # Files replaced since are no longer in the listing; their result
+    # stays on the page until it is reloaded.
     listed = {row['file'] for row in rows}
     done = [
         {'file': file, **result}
