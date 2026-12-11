@@ -373,6 +373,8 @@ export default {
     startRunning: 'Running',
     startWaiting: 'Waiting',
     sectionRunning: 'Running {percent}%',
+    sectionPaused: 'Paused {percent}%',
+    sectionPausedShort: 'Paused',
     sectionQueued: 'Queued, #{position}',
     sectionUpgradeCount: {
       one: '{count} song can be improved',

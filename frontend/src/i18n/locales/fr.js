@@ -393,6 +393,8 @@ export default {
     startRunning: 'En cours',
     startWaiting: 'En attente',
     sectionRunning: 'En cours {percent} %',
+    sectionPaused: 'En pause {percent} %',
+    sectionPausedShort: 'En pause',
     sectionQueued: 'En attente, nº {position}',
     sectionUpgradeCount: {
       one: '{count} titre peut être amélioré',

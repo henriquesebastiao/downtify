@@ -356,6 +356,8 @@ export default {
     startRunning: '執行中',
     startWaiting: '等待中',
     sectionRunning: '執行中 {percent}%',
+    sectionPaused: '已暫停 {percent}%',
+    sectionPausedShort: '已暫停',
     sectionQueued: '排隊中，第 {position} 位',
     sectionUpgradeCount: {
       one: '{count} 首歌曲可改善',

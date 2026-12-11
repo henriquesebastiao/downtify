@@ -379,6 +379,8 @@ export default {
     startRunning: 'Çalışıyor',
     startWaiting: 'Sırada',
     sectionRunning: 'Çalışıyor %{percent}',
+    sectionPaused: 'Duraklatıldı %{percent}',
+    sectionPausedShort: 'Duraklatıldı',
     sectionQueued: 'Sırada, #{position}',
     sectionUpgradeCount: {
       one: '{count} şarkı iyileştirilebilir',

@@ -239,6 +239,31 @@ describe('maintenanceSections model', () => {
     model.autoOpen([{ ...run, key: 'youtube_upgrade:2' }])
     expect(model.isOpen('youtube-upgrade')).toBe(true)
   })
+
+  it('one run opens its section once, under either of its keys', async () => {
+    const model = await import('../model/maintenanceSections')
+    // Started, its task not seen yet; then under the task's own key.
+    model.autoOpen([{ section: 'low-bitrate', key: 'run:r1', run_id: 'r1' }])
+    expect(model.isOpen('low-bitrate')).toBe(true)
+    model.setOpen('low-bitrate', false)
+    model.autoOpen([
+      { section: 'low-bitrate', key: 'low_bitrate:9', run_id: 'r1' },
+    ])
+    expect(model.isOpen('low-bitrate')).toBe(false)
+  })
+
+  it('a paused run says paused, not running', async () => {
+    const model = await import('../model/maintenanceSections')
+    const view = {
+      running: [
+        { section: 'library-upgrade', done: 3, total: 20, paused: true },
+      ],
+    }
+    expect(model.sectionStatus(view, 'library-upgrade')).toEqual({
+      state: 'paused',
+      percent: 15,
+    })
+  })
 })
 
 function pageView(over = {}) {
@@ -327,6 +352,33 @@ describe('Maintenance page sections', () => {
     expect(textOf(r.section('youtube-upgrade'))).toContain(
       '0 without a slskd copy'
     )
+  })
+
+  it("a paused job's section says Paused and doesn't spin", async () => {
+    const r = await mountPage(
+      pageView({
+        running: [
+          {
+            section: 'library-upgrade',
+            key: 'upgrade:7:run',
+            run_id: 'u1',
+            done: 3,
+            total: 20,
+            paused: true,
+            heavy: true,
+          },
+        ],
+      })
+    )
+    await Vue.nextTick()
+    const section = r.section('library-upgrade')
+    expect(textOf(section)).toContain('Paused 15%')
+    expect(textOf(section)).not.toContain('Running')
+    const spinners = findAll(
+      section,
+      (n) => n.tag === 'icon' && n.props.name === 'refresh'
+    )
+    expect(spinners).toHaveLength(0)
   })
 
   it('a waiting job says its place in line', async () => {

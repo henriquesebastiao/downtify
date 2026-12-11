@@ -393,6 +393,8 @@ export default {
     startRunning: 'Εκτελείται',
     startWaiting: 'Σε αναμονή',
     sectionRunning: 'Εκτελείται {percent}%',
+    sectionPaused: 'Σε παύση {percent}%',
+    sectionPausedShort: 'Σε παύση',
     sectionQueued: 'Σε αναμονή, #{position}',
     sectionUpgradeCount: {
       one: '{count} τραγούδι μπορεί να βελτιωθεί',

@@ -378,6 +378,8 @@ export default {
     startRunning: 'Изпълнява се',
     startWaiting: 'Чака',
     sectionRunning: 'Изпълнява се {percent}%',
+    sectionPaused: 'На пауза {percent}%',
+    sectionPausedShort: 'На пауза',
     sectionQueued: 'На опашката, №{position}',
     sectionUpgradeCount: {
       one: '{count} песен може да се подобри',

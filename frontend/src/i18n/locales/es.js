@@ -389,6 +389,8 @@ export default {
     startRunning: 'En curso',
     startWaiting: 'En espera',
     sectionRunning: 'En curso {percent}%',
+    sectionPaused: 'En pausa {percent}%',
+    sectionPausedShort: 'En pausa',
     sectionQueued: 'En cola, n.º {position}',
     sectionUpgradeCount: {
       one: '{count} canción se puede mejorar',

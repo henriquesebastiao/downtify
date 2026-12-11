@@ -384,6 +384,8 @@ export default {
     startRunning: 'Em execução',
     startWaiting: 'Na fila',
     sectionRunning: 'Em execução {percent}%',
+    sectionPaused: 'Pausado {percent}%',
+    sectionPausedShort: 'Pausado',
     sectionQueued: 'Na fila, nº {position}',
     sectionUpgradeCount: {
       one: '{count} música pode ser melhorada',

@@ -421,6 +421,8 @@ export default {
     startRunning: 'Выполняется',
     startWaiting: 'В очереди',
     sectionRunning: 'Выполняется: {percent}%',
+    sectionPaused: 'На паузе: {percent}%',
+    sectionPausedShort: 'На паузе',
     sectionQueued: 'В очереди, №{position}',
     sectionUpgradeCount: {
       one: '{count} песню можно улучшить',

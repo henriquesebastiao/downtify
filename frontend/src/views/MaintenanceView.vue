@@ -237,6 +237,11 @@ function summaryOf(id) {
       ? t('maintenance.startRunning')
       : t('maintenance.sectionRunning', { percent: status.percent })
   }
+  if (status?.state === 'paused') {
+    return status.percent === null
+      ? t('maintenance.sectionPausedShort')
+      : t('maintenance.sectionPaused', { percent: status.percent })
+  }
   if (status?.state === 'waiting') {
     return t('maintenance.sectionQueued', { position: status.position })
   }
@@ -247,8 +252,8 @@ function summaryOf(id) {
   return ''
 }
 
-const toneOf = (id) =>
-  statusOf(id)?.state === 'running' ? 'accent' : 'neutral'
+const TONES = { running: 'accent', paused: 'warn' }
+const toneOf = (id) => TONES[statusOf(id)?.state] || 'neutral'
 
 // A job that starts running opens its section, once per run.
 watch(

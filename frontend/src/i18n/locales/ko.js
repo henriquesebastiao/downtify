@@ -375,6 +375,8 @@ export default {
     startRunning: '실행 중',
     startWaiting: '대기 중',
     sectionRunning: '실행 중 {percent}%',
+    sectionPaused: '일시 중지됨 {percent}%',
+    sectionPausedShort: '일시 중지됨',
     sectionQueued: '대기 중, {position}번째',
     sectionUpgradeCount: {
       one: '개선할 수 있는 노래 {count}곡',

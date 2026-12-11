@@ -385,6 +385,8 @@ export default {
     startRunning: 'Fut',
     startWaiting: 'Várakozik',
     sectionRunning: 'Fut, {percent}%',
+    sectionPaused: 'Szünetel, {percent}%',
+    sectionPausedShort: 'Szünetel',
     sectionQueued: 'Sorban, {position}.',
     sectionUpgradeCount: {
       one: '{count} dal javítható',

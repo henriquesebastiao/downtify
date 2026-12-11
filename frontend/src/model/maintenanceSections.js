@@ -27,9 +27,12 @@ for (const [id, value] of Object.entries(read())) {
   if (SECTION_IDS.includes(id)) state[id] = Boolean(value)
 }
 
-// Run keys that already opened a section this page load (not saved), so a
-// section the user closed stays closed while the same run goes on.
+// Runs that already opened a section this page load (not saved), so a
+// section the user closed stays closed while the same run goes on. A
+// queue run shows first as `run:<id>` and then under its task's key, so
+// it is known by its run id when it has one.
 const opened = new Set()
+const runKey = (run) => (run.run_id ? `run:${run.run_id}` : run.key)
 
 export function isOpen(id) {
   if (id === 'queue') return true
@@ -58,15 +61,17 @@ export function openFromHash(hash) {
 
 export function autoOpen(runs) {
   for (const run of runs || []) {
-    if (!run || !run.key || opened.has(run.key)) continue
-    opened.add(run.key)
+    const key = run && runKey(run)
+    if (!key || opened.has(key)) continue
+    opened.add(key)
     if (SECTION_IDS.includes(run.section)) setOpen(run.section, true)
   }
 }
 
 /**
  * What a section's header says, from GET /api/maintenance: its running
- * job ({state:'running', percent|null}), else its first waiting job
+ * job ({state:'running', percent|null}, or state 'paused' when it is
+ * paused by hand and only holds its turn), else its first waiting job
  * ({state:'waiting', position}), else its count ({state:'count', count}).
  * Null when there's nothing to say (an unknown count is never "0").
  */
@@ -76,7 +81,7 @@ export function sectionStatus(view, id) {
     const percent = running.total
       ? Math.min(100, Math.round((100 * running.done) / running.total))
       : null
-    return { state: 'running', percent }
+    return { state: running.paused ? 'paused' : 'running', percent }
   }
   const waiting = (view?.waiting || [])
     .filter((run) => run.section === id)
