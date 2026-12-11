@@ -12,7 +12,7 @@ Seuls les administrateurs peuvent l’utiliser (voir [Utilisateurs et connexion]
 
 ## L’ouvrir
 
-Dans la **Bibliothèque**, ouvrez **Améliorer la bibliothèque** et appuyez sur **Ouvrir** sous **Améliorer les téléchargements YouTube**.
+Ouvrez-la depuis **Maintenance → Améliorer les téléchargements YouTube**.
 
 Ouvrir la page ne lit et n’écrit rien. Rien n’est remplacé avant que vous appuyiez sur **Démarrer** (ou activiez **Continuer chaque nuit**).
 

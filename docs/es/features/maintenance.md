@@ -6,7 +6,7 @@ icon: lucide/activity
 
 Algunos trabajos recorren todas las canciones de tu biblioteca: buscar letras que faltan, buscar archivos dañados, medir el volumen. En una biblioteca grande pueden usar mucha memoria, y en un servidor pequeño varios a la vez pueden usarla toda. La página **Mantenimiento** reúne estos trabajos en un solo lugar y hace que **esperen su turno**, para que Downtify se mantenga dentro de la memoria que le das.
 
-Solo los administradores ven la página (consulta [Usuarios e inicio de sesión](users.md#admins-and-users)). Está en la barra lateral, justo después de **Cola**. La entrada muestra un número mientras haya trabajos en marcha o esperando.
+Solo los administradores ven la página (consulta [Usuarios e inicio de sesión](users.md#admins-and-users)). Está en la barra lateral, justo después de **Cola**. La entrada muestra un número mientras haya trabajos en marcha o esperando. El botón **Mejorar biblioteca** de la **Biblioteca** abre la página directamente en la sección **Mejorar biblioteca**.
 
 ## Qué muestra la página
 
@@ -18,11 +18,11 @@ Solo los administradores ven la página (consulta [Usuarios e inicio de sesión]
   - **Pausar la cola**: el trabajo en marcha termina y después no empieza nada nuevo hasta que pulses **Reanudar la cola**. Es aparte de pausar las descargas.
   - **Retenida: poca memoria**: la memoria está demasiado llena para empezar el siguiente trabajo. La cola sigue sola cuando la memoria lo permita.
 - **Detenidos por un reinicio**: trabajos que no pudieron seguir solos después de reiniciar Downtify. Donde la página puede iniciar el trabajo por sí misma, **Empezar de nuevo** lo hace, desde el principio. Si no, **Abrir** te lleva a la pantalla del trabajo.
-- **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir, el análisis de volumen, las valoraciones de Deezer con las opciones guardadas y la mejora de nitidez de las imágenes de artistas). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), abren su propia pantalla. Un trabajo que ya está en curso o esperando muestra **En curso** o **En espera** en lugar de un botón.
+- **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir, el análisis de volumen, las valoraciones de Deezer con las opciones guardadas y la mejora de nitidez de las imágenes de artistas). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), tienen en cambio sus propias secciones en esta página: **Mejorar biblioteca**, **Mejorar descargas de YouTube** e **Informe de bitrate bajo**. Un trabajo que ya está en curso o esperando muestra **En curso** o **En espera** en lugar de un botón.
 - **Valoraciones de Deezer**: da a tus canciones en Navidrome estrellas según su popularidad en Deezer, con sus opciones y su botón **Ejecutar ahora**. Antes estaba en **Ajustes → Navidrome**; consulta [Valoraciones de Deezer](navidrome-ratings.md).
 - **Recientes**: los últimos trabajos que terminaron, se detuvieron, fallaron, se omitieron o se detuvieron por un reinicio. Un trabajo se **omite** cuando otro que necesitaba falló o se detuvo antes, por ejemplo **Convertir a MP3** después de **Buscar formatos para convertir**. Su línea dice por qué.
 
-La página se actualiza sola cada pocos segundos, así que es correcta al recargarla o al abrirla en otro dispositivo. Las pantallas de estos trabajos siguen donde estaban; ahora indican cuándo un trabajo espera su turno.
+La página se actualiza sola cada pocos segundos, así que es correcta al recargarla o al abrirla en otro dispositivo. **Memoria** y estas tres secciones se pliegan: pulsa el título de una sección para abrirla o cerrarla, y la página recuerda cuáles están abiertas. Una sección cerrada sigue mostrando cuánto avanzó su trabajo o cuántas canciones encontró. Las pantallas de los demás trabajos siguen donde estaban; ahora indican cuándo un trabajo espera su turno.
 
 ## Qué trabajos esperan en la fila
 

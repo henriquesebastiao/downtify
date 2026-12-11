@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 Az idők során felépült könyvtár azt hordozza, amit a Downtify adott verziója egy szám letöltésekor tudott: a legkisebb borítót, amelyet egy forrás kínált, dalszöveg nélkül, album vagy év nélküli címkékkel. A **Könyvtár feljavítása** megnézi, mi van már a lemezen, és csak azt javítja, ami le van maradva — újbóli letöltés nélkül, és kézzel rendezendő semmivel.
 
-Nyisd meg a **Könyvtár → Könyvtár feljavítása** oldalról.
+Itt nyisd meg: **Karbantartás → Könyvtár feljavítása**.
 
 ::: info Az alapértelmezett feljavítások csak címkéket írnak újra
 Az alapértelmezett mód **borítókat, dalszövegeket és címkéket** ír újra. Az opcionális [Deemix-csere](#deemix-recording-replacement) külön beolvasási mód, alapértelmezetten kikapcsolva. A [Hang cseréje](replace-audio.md) használatával kézzel választhatsz másik verziót.

@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 A library built up over time carries whatever each Downtify version could do when a track was downloaded: the smallest cover a source offered, no lyrics, tags without an album or a year. **Upgrade library** looks at what is already on disk and repairs only what is behind — no re-downloading, and nothing to sort out by hand.
 
-Open it from **Library → Upgrade library**.
+Open it from **Maintenance → Upgrade library**.
 
 ::: info Default upgrades only rewrite tags
 The default mode rewrites **artwork, lyrics and tags**. Optional [Deemix replacement](#deemix-recording-replacement) is a separate scan mode, disabled by default. Use [Replace audio](replace-audio.md) to choose a different version manually.

@@ -6,7 +6,7 @@ icon: lucide/activity
 
 Egyes feladatok a könyvtárad minden dalán végigmennek: hiányzó dalszövegek keresése, hibás fájlok keresése, hangerő mérése. Nagy könyvtárnál sok memóriát használhatnak, kis szerveren pedig több egyszerre az összeset elhasználhatja. A **Karbantartás** oldal egy helyre gyűjti ezeket a feladatokat, és **sorban futtatja** őket, hogy a Downtify a neki adott memórián belül maradjon.
 
-Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelentkezés](users.md#admins-and-users)). Az oldalsávban van, közvetlenül a **Várólista** után. A bejegyzés számot mutat, amíg feladatok futnak vagy várnak.
+Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelentkezés](users.md#admins-and-users)). Az oldalsávban van, közvetlenül a **Várólista** után. A bejegyzés számot mutat, amíg feladatok futnak vagy várnak. A **Könyvtár** **Könyvtár feljavítása** gombja egyenesen a **Könyvtár feljavítása** szakasznál nyitja meg az oldalt.
 
 ## Mit mutat az oldal
 
@@ -18,11 +18,11 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
   - **Sor szüneteltetése**: a futó feladat befejeződik, utána semmi új nem indul, amíg meg nem nyomod a **Sor folytatása** gombot. Ez külön van a letöltések szüneteltetésétől.
   - **Visszatartva: kevés a memória**: a memória túl tele van ahhoz, hogy a következő feladat elinduljon. A sor magától folytatódik, amint a memória engedi.
 - **Újraindítás miatt leállt**: feladatok, amelyek a Downtify újraindítása után nem tudták maguktól folytatni. Ahol az oldal maga is el tudja indítani a feladatot, az **Újraindítás** az elejéről indítja. Különben a **Megnyitás** a feladat saját képernyőjére visz.
-- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése, a hangerő-vizsgálat, a Deezer-értékelések a mentett beállításokkal és az előadóképek élesítése). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg. A már futó vagy várakozó feladatnál gomb helyett **Fut** vagy **Várakozik** látszik.
+- **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése, a hangerő-vizsgálat, a Deezer-értékelések a mentett beállításokkal és az előadóképek élesítése). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), ehelyett saját szakaszt kaptak ezen az oldalon: **Könyvtár feljavítása**, **YouTube-letöltések feljavítása** és **Alacsony bitráta jelentés**. A már futó vagy várakozó feladatnál gomb helyett **Fut** vagy **Várakozik** látszik.
 - **Értékelések a Deezerről**: csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, a beállításaival és a **Futtatás most** gombbal. Korábban a **Beállítások → Navidrome** alatt volt; lásd: [Értékelések a Deezerről](navidrome-ratings.md).
 - **Legutóbbiak**: az utolsó feladatok, amelyek befejeződtek, leálltak, hibára futottak, kimaradtak vagy újraindítás miatt álltak le. Egy feladat **kimarad**, ha egy feladat, amelyre szüksége volt, előtte hibára futott vagy leállt, például a **Konvertálás MP3-ba** a **Konvertálandó formátumok keresése** után. A sora megmondja, miért.
 
-Az oldal néhány másodpercenként magától frissül, így újratöltés után vagy másik eszközön is pontos. E feladatok képernyői a helyükön maradnak; mostantól azt is jelzik, ha egy feladat a sorára vár.
+Az oldal néhány másodpercenként magától frissül, így újratöltés után vagy másik eszközön is pontos. A **Memória** és ez a három szakasz összecsukható: egy szakasz címére nyomva kinyitod vagy becsukod, és az oldal megjegyzi, melyik van nyitva. A becsukott szakasz is mutatja, hol tart a feladata, vagy hány dalt talált. A többi feladat képernyője a helyén marad; mostantól azt is jelzik, ha egy feladat a sorára vár.
 
 ## Mely feladatok állnak sorba
 

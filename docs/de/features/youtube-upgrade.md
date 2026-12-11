@@ -12,7 +12,7 @@ Nur Admins können es nutzen (siehe [Benutzer & Anmeldung](users.md#admins-and-u
 
 ## Öffnen
 
-Öffne in der **Bibliothek** **Bibliothek verbessern** und drücke **Öffnen** unter **YouTube-Downloads verbessern**.
+Öffne es über **Wartung → YouTube-Downloads verbessern**.
 
 Das Öffnen der Seite liest und schreibt nichts. Nichts wird ersetzt, bevor du **Starten** drückst (oder **Jede Nacht weitermachen** einschaltest).
 

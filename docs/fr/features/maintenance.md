@@ -6,7 +6,7 @@ icon: lucide/activity
 
 Certains travaux passent sur chaque morceau de votre bibliothèque : chercher les paroles manquantes, chercher les fichiers abîmés, mesurer le volume. Sur une grande bibliothèque, ils peuvent utiliser beaucoup de mémoire, et sur un petit serveur, plusieurs à la fois peuvent la remplir entièrement. La page **Maintenance** réunit ces travaux au même endroit et les fait **passer chacun leur tour**, pour que Downtify reste dans la mémoire que vous lui donnez.
 
-Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users.md#admins-and-users)). Elle se trouve dans la barre latérale, juste après **File d'attente**. L'entrée affiche un nombre tant que des travaux tournent ou attendent.
+Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users.md#admins-and-users)). Elle se trouve dans la barre latérale, juste après **File d'attente**. L'entrée affiche un nombre tant que des travaux tournent ou attendent. Le bouton **Améliorer la bibliothèque** de la **Bibliothèque** ouvre la page directement sur la section **Améliorer la bibliothèque**.
 
 ## Ce que montre la page
 
@@ -18,11 +18,11 @@ Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users
   - **Mettre la file en pause** : le travail en cours se termine, puis rien de nouveau ne démarre tant que vous n’appuyez pas sur **Reprendre la file**. C’est distinct de la pause des téléchargements.
   - **Retenue : peu de mémoire** : la mémoire est trop pleine pour lancer le travail suivant. La file reprend d’elle-même quand la mémoire le permet.
 - **Arrêtés par un redémarrage** : les travaux qui n’ont pas pu reprendre d’eux-mêmes après un redémarrage de Downtify. Là où la page peut lancer le travail elle-même, **Recommencer** le relance depuis le début. Sinon, **Ouvrir** vous emmène à l’écran du travail.
-- **Lancer un travail** : les travaux qui ne demandent aucun choix (le contrôle de santé du Docteur, la recherche de morceaux abîmés, la recherche de formats à convertir, l'analyse du volume, les notes de Deezer avec les options enregistrées et l'amélioration de la netteté des images d'artistes). Les travaux qui demandent des choix, comme l'[amélioration de la bibliothèque](library-upgrade.md) et le [rapport des bas débits](low-bitrate-report.md), ouvrent leur propre écran. Un travail déjà en cours ou en attente affiche **En cours** ou **En attente** au lieu d’un bouton.
+- **Lancer un travail** : les travaux qui ne demandent aucun choix (le contrôle de santé du Docteur, la recherche de morceaux abîmés, la recherche de formats à convertir, l'analyse du volume, les notes de Deezer avec les options enregistrées et l'amélioration de la netteté des images d'artistes). Les travaux qui demandent des choix, comme l'[amélioration de la bibliothèque](library-upgrade.md) et le [rapport des bas débits](low-bitrate-report.md), ont plutôt leurs propres sections sur cette page : **Améliorer la bibliothèque**, **Améliorer les téléchargements YouTube** et **Rapport de faible débit**. Un travail déjà en cours ou en attente affiche **En cours** ou **En attente** au lieu d’un bouton.
 - **Notes depuis Deezer** : donne des étoiles à vos morceaux dans Navidrome selon leur popularité sur Deezer, avec ses options et son bouton **Lancer maintenant**. C’était avant dans **Réglages → Navidrome** ; voir [Notes depuis Deezer](navidrome-ratings.md).
 - **Récents** : les derniers travaux terminés, arrêtés, échoués, ignorés ou arrêtés par un redémarrage. Un travail est **ignoré** quand un travail dont il avait besoin a échoué ou a été arrêté avant lui, par exemple **Convertir en MP3** après **Chercher les formats à convertir**. Sa ligne dit pourquoi.
 
-La page se met à jour toute seule toutes les quelques secondes ; elle est donc juste après un rechargement ou sur un autre appareil. Les écrans de ces travaux restent où ils sont ; ils indiquent maintenant quand un travail attend son tour.
+La page se met à jour toute seule toutes les quelques secondes ; elle est donc juste après un rechargement ou sur un autre appareil. **Mémoire** et ces trois sections se replient : appuyez sur le titre d'une section pour l'ouvrir ou la fermer, et la page retient celles qui sont ouvertes. Une section fermée montre quand même où en est son travail ou combien de morceaux il a trouvés. Les écrans des autres travaux restent où ils sont ; ils indiquent maintenant quand un travail attend son tour.
 
 ## Quels travaux attendent dans la file
 

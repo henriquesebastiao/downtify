@@ -33,6 +33,7 @@
 
       <template v-if="view">
         <QueueBoard
+          id="queue"
           :view="view"
           :busy="busy"
           @move="move"
@@ -155,7 +156,8 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import PageHeader from '/src/components/library/PageHeader.vue'
 import MaintenanceSection from '/src/components/maintenance/MaintenanceSection.vue'
 import LowBitrateSection from '/src/components/maintenance/sections/LowBitrateSection.vue'
@@ -180,12 +182,17 @@ import {
   queueState,
   useMaintenance,
 } from '/src/model/maintenance'
-import { autoOpen, sectionStatus } from '/src/model/maintenanceSections'
+import {
+  autoOpen,
+  openFromHash,
+  sectionStatus,
+} from '/src/model/maintenanceSections'
 import { useUi } from '/src/model/ui'
 
 const { t } = useI18n()
 const auth = useAuth()
 const ui = useUi()
+const route = useRoute()
 // Reads every 3 s while this page is open, and stops when it closes.
 const { view, loading, failed, load, start, remove, moveRun, setPaused } =
   useMaintenance({ fast: true })
@@ -242,6 +249,29 @@ watch(
   (current) => autoOpen((current?.running || []).filter((run) => run.section)),
   { immediate: true }
 )
+
+// A link to a section (#low-bitrate, or an old page's address) opens it
+// and scrolls to it, once the page has loaded and the section is there.
+async function openHashSection() {
+  if (!auth.isAdmin.value || !view.value) return
+  const id = openFromHash(route.hash)
+  if (!id) return
+  await nextTick()
+  document
+    .getElementById(id)
+    ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+}
+let firstLoad = true
+watch(
+  view,
+  (current) => {
+    if (!current || !firstLoad) return
+    firstLoad = false
+    openHashSection()
+  },
+  { immediate: true }
+)
+watch(() => route.hash, openHashSection)
 
 const saving = ref(false)
 const starting = ref('')

@@ -6,7 +6,7 @@ icon: lucide/activity
 
 Manche Aufgaben gehen jeden Titel deiner Bibliothek durch: die Suche nach fehlenden Songtexten, nach defekten Dateien, die Messung der Lautheit. Bei einer großen Bibliothek brauchen sie viel Arbeitsspeicher, und auf einem kleinen Server können mehrere gleichzeitig den ganzen Speicher füllen. Die Seite **Wartung** zeigt diese Aufgaben an einem Ort und lässt sie **nacheinander** laufen, damit Downtify in dem Speicher bleibt, den du ihm gibst.
 
-Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-users)). Sie steht in der Seitenleiste direkt nach **Warteschlange**. Der Eintrag zeigt eine Zahl, solange Aufgaben laufen oder warten.
+Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-users)). Sie steht in der Seitenleiste direkt nach **Warteschlange**. Der Eintrag zeigt eine Zahl, solange Aufgaben laufen oder warten. Die Schaltfläche **Bibliothek verbessern** in der **Bibliothek** öffnet die Seite gleich beim Abschnitt **Bibliothek verbessern**.
 
 ## Was die Seite zeigt
 
@@ -18,11 +18,11 @@ Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-use
   - **Warteschlange pausieren**: Die laufende Aufgabe wird fertig, danach startet nichts Neues, bis du **Warteschlange fortsetzen** drückst. Das ist etwas anderes als das Pausieren der Downloads.
   - **Angehalten: wenig Speicher**: Der Speicher ist zu voll, um die nächste Aufgabe zu starten. Die Warteschlange geht von selbst weiter, sobald der Speicher reicht.
 - **Durch einen Neustart gestoppt**: Aufgaben, die nach einem Neustart von Downtify nicht von selbst weitermachen konnten. Wo die Seite die Aufgabe selbst starten kann, startet **Erneut starten** sie von vorn. Sonst bringt dich **Öffnen** zur Ansicht der Aufgabe.
-- **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln, der Lautheits-Scan, die Bewertungen von Deezer mit den gespeicherten Optionen und das Schärfen der Künstlerbilder). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht. Eine Aufgabe, die schon läuft oder wartet, zeigt **Läuft** oder **Wartet** statt einer Schaltfläche.
+- **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln, der Lautheits-Scan, die Bewertungen von Deezer mit den gespeicherten Optionen und das Schärfen der Künstlerbilder). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), haben stattdessen eigene Abschnitte auf dieser Seite: **Bibliothek verbessern**, **YouTube-Downloads verbessern** und **Bericht zu niedriger Bitrate**. Eine Aufgabe, die schon läuft oder wartet, zeigt **Läuft** oder **Wartet** statt einer Schaltfläche.
 - **Bewertungen von Deezer**: Gibt deinen Songs in Navidrome Sterne nach ihrer Beliebtheit bei Deezer, mit seinen Optionen und dem Knopf **Jetzt ausführen**. Früher war es unter **Einstellungen → Navidrome**; siehe [Bewertungen von Deezer](navidrome-ratings.md).
 - **Zuletzt**: die letzten Aufgaben, die fertig wurden, gestoppt wurden, fehlschlugen, übersprungen oder durch einen Neustart gestoppt wurden. Eine Aufgabe wird **übersprungen**, wenn eine Aufgabe, die sie braucht, vorher fehlschlug oder gestoppt wurde, zum Beispiel **Umwandeln in MP3** nach **Formate zum Umwandeln suchen**. Ihre Zeile sagt, warum.
 
-Die Seite aktualisiert sich alle paar Sekunden von selbst und stimmt daher auch nach dem Neuladen oder auf einem anderen Gerät. Die Ansichten dieser Aufgaben bleiben, wo sie sind; sie zeigen jetzt an, wenn eine Aufgabe auf ihren Zug wartet.
+Die Seite aktualisiert sich alle paar Sekunden von selbst und stimmt daher auch nach dem Neuladen oder auf einem anderen Gerät. **Speicher** und diese drei Abschnitte lassen sich einklappen: Drücke auf den Titel eines Abschnitts, um ihn zu öffnen oder zu schließen; die Seite merkt sich, welche offen sind. Ein geschlossener Abschnitt zeigt trotzdem, wie weit seine Aufgabe ist oder wie viele Songs sie gefunden hat. Die Ansichten der anderen Aufgaben bleiben, wo sie sind; sie zeigen jetzt an, wenn eine Aufgabe auf ihren Zug wartet.
 
 ## Welche Aufgaben warten
 

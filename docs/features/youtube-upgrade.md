@@ -12,7 +12,7 @@ Only admins can use it (see [Users & Sign-in](users.md#admins-and-users)). It ne
 
 ## Opening it
 
-In the **Library**, open **Upgrade library** and press **Open** under **Upgrade YouTube downloads**.
+Open it from **Maintenance → Upgrade YouTube downloads**.
 
 Opening the page reads and writes nothing. Nothing is replaced until you press **Start** (or turn on **Keep going each night**).
 

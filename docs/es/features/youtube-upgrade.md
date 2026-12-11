@@ -12,7 +12,7 @@ Solo los administradores pueden usarlo (consulta [Usuarios e inicio de sesión](
 
 ## Abrirlo
 
-En la **Biblioteca**, abre **Mejorar biblioteca** y pulsa **Abrir** en **Mejorar descargas de YouTube**.
+Ábrelo desde **Mantenimiento → Mejorar descargas de YouTube**.
 
 Abrir la página no lee ni escribe nada. No se reemplaza nada hasta que pulses **Iniciar** (o actives **Seguir cada noche**).
 

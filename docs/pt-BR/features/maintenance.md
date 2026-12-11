@@ -6,7 +6,7 @@ icon: lucide/activity
 
 Alguns trabalhos passam por todas as músicas da sua biblioteca: procurar letras que faltam, procurar arquivos quebrados, medir o volume. Em uma biblioteca grande eles podem usar muita memória, e em um servidor pequeno vários ao mesmo tempo podem usá-la toda. A página **Manutenção** reúne esses trabalhos em um só lugar e faz com que **esperem a vez**, para que o Downtify fique dentro da memória que você der a ele.
 
-Só administradores veem a página (veja [Usuários e login](users.md#admins-and-users)). Ela fica na barra lateral, logo depois de **Fila**. A entrada mostra um número enquanto há trabalhos em andamento ou esperando.
+Só administradores veem a página (veja [Usuários e login](users.md#admins-and-users)). Ela fica na barra lateral, logo depois de **Fila**. A entrada mostra um número enquanto há trabalhos em andamento ou esperando. O botão **Melhorar biblioteca** da **Biblioteca** abre a página direto na seção **Melhorar biblioteca**.
 
 ## O que a página mostra
 
@@ -18,11 +18,11 @@ Só administradores veem a página (veja [Usuários e login](users.md#admins-and
   - **Pausar a fila**: a tarefa em andamento termina e depois nada novo começa até você tocar em **Retomar a fila**. Isso é separado de pausar os downloads.
   - **Retida: pouca memória**: a memória está cheia demais para a próxima tarefa começar. A fila continua sozinha quando a memória permitir.
 - **Paradas por uma reinicialização**: tarefas que não conseguiram continuar sozinhas depois que o Downtify reiniciou. Onde a página consegue iniciar a tarefa sozinha, **Começar de novo** faz isso, do início. Senão, **Abrir** leva você à tela da tarefa.
-- **Iniciar um trabalho**: os trabalhos que não precisam de escolhas (a verificação de saúde do Doutor, procurar músicas quebradas, procurar formatos para converter, a análise de volume, as avaliações do Deezer com as opções salvas e a melhoria de nitidez das imagens de artistas). Trabalhos que precisam de escolhas, como a [melhoria da biblioteca](library-upgrade.md) e o [relatório de baixa taxa de bits](low-bitrate-report.md), abrem a própria tela. Um trabalho que já está em execução ou esperando mostra **Em execução** ou **Na fila** em vez de um botão.
+- **Iniciar um trabalho**: os trabalhos que não precisam de escolhas (a verificação de saúde do Doutor, procurar músicas quebradas, procurar formatos para converter, a análise de volume, as avaliações do Deezer com as opções salvas e a melhoria de nitidez das imagens de artistas). Trabalhos que precisam de escolhas, como a [melhoria da biblioteca](library-upgrade.md) e o [relatório de baixa taxa de bits](low-bitrate-report.md), têm, em vez disso, suas próprias seções nesta página: **Melhorar biblioteca**, **Melhorar downloads do YouTube** e **Relatório de bitrate baixo**. Um trabalho que já está em execução ou esperando mostra **Em execução** ou **Na fila** em vez de um botão.
 - **Avaliações do Deezer**: dá estrelas às suas músicas no Navidrome conforme a popularidade no Deezer, com suas opções e o botão **Executar agora**. Antes ficava em **Configurações → Navidrome**; veja [Avaliações do Deezer](navidrome-ratings.md).
 - **Recentes**: as últimas tarefas que terminaram, foram paradas, falharam, foram puladas ou foram paradas por uma reinicialização. Uma tarefa é **pulada** quando uma tarefa de que ela precisava falhou ou foi parada antes, por exemplo **Converter para MP3** depois de **Procurar formatos para converter**. A linha dela diz por quê.
 
-A página se atualiza sozinha a cada poucos segundos, então está certa depois de recarregar ou em outro dispositivo. As telas desses trabalhos continuam onde estavam; agora elas avisam quando um trabalho espera a vez.
+A página se atualiza sozinha a cada poucos segundos, então está certa depois de recarregar ou em outro dispositivo. **Memória** e essas três seções se recolhem: clique no título de uma seção para abri-la ou fechá-la, e a página lembra quais estão abertas. Uma seção fechada ainda mostra até onde o trabalho dela chegou ou quantas músicas encontrou. As telas dos outros trabalhos continuam onde estavam; agora elas avisam quando um trabalho espera a vez.
 
 ## Quais trabalhos esperam na fila
 

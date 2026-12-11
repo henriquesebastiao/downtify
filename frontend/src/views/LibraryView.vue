@@ -8,7 +8,7 @@
         v-if="library.trackCount.value"
         variant="ghost"
         icon="wand"
-        :to="{ name: 'Upgrade' }"
+        :to="{ name: 'Maintenance', hash: '#library-upgrade' }"
       >
         <span class="max-sm:sr-only">{{ t('library.upgrade') }}</span>
       </UiButton>

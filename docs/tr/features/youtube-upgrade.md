@@ -12,7 +12,7 @@ Yalnızca yöneticiler kullanabilir (bkz. [Kullanıcılar ve oturum açma](users
 
 ## Açmak
 
-**Kitaplık** içinde **Kitaplığı iyileştir** sayfasını aç ve **YouTube indirmelerini iyileştir** altındaki **Aç** düğmesine bas.
+**Bakım → YouTube indirmelerini iyileştir** üzerinden aç.
 
 Sayfayı açmak hiçbir şey okumaz ve yazmaz. Sen **Başlat**’a basana (ya da **Her gece devam et**’i açana) kadar hiçbir şey değiştirilmez.
 

@@ -69,6 +69,7 @@ vi.mock('/src/model/auth', async () => {
 })
 vi.mock('/src/model/ui', () => ({ useUi: () => ({ toast: () => {} }) }))
 vi.mock('/src/model/api', () => ({ default: {} }))
+vi.mock('vue-router', () => ({ useRoute: () => ({ hash: '' }) }))
 
 import MaintenanceSection from '../components/maintenance/MaintenanceSection.vue'
 import sectionSource from '../components/maintenance/MaintenanceSection.vue?raw'
@@ -312,6 +313,15 @@ describe('Maintenance page sections', () => {
     expect(textOf(r.section('low-bitrate'))).toContain('12 low-bitrate songs')
     // An unknown count says nothing, never "0".
     expect(textOf(r.section('library-upgrade'))).not.toMatch(/\d/)
+  })
+
+  it('a zero count is said, not hidden', async () => {
+    const view = pageView()
+    view.sections['youtube-upgrade'].count = 0
+    const r = await mountPage(view)
+    expect(textOf(r.section('youtube-upgrade'))).toContain(
+      '0 without a slskd copy'
+    )
   })
 
   it('a waiting job says its place in line', async () => {
