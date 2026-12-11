@@ -70,6 +70,7 @@ const api = vi.hoisted(() => ({
   maintenance: vi.fn(),
   moveMaintenanceRun: vi.fn(),
   pauseMaintenance: vi.fn(),
+  removeMaintenanceRun: vi.fn(),
 }))
 vi.mock('/src/model/api', () => ({ default: api }))
 vi.mock('/src/model/auth', async () => {
@@ -219,6 +220,17 @@ describe('queue board', () => {
     b.unmount()
   })
 
+  it('the arrows and ✕ name the job they act on', () => {
+    const b = mount(board, { view: view() })
+    const labels = b.buttons(b.rows()[1]).map((btn) => btn.props.label)
+    expect(labels).toEqual([
+      'Move up: Job 2',
+      'Move down: Job 2',
+      'Remove: Job 2',
+    ])
+    b.unmount()
+  })
+
   it('names the first waiting job Next and numbers the rest', () => {
     const b = mount(board, { view: view() })
     const [first, second] = b.rows()
@@ -266,6 +278,35 @@ describe('queue board', () => {
     expect(empty.text()).toContain('Nothing is running or waiting.')
     empty.unmount()
   })
+
+  it('jobs outside the queue are not shown as running now', () => {
+    const heavy = { key: 't1', title: 'Doctor', heavy: true }
+    const other = { key: 't2', title: 'Backup', heavy: false }
+    const b = mount(board, {
+      view: view({ running: [heavy, other], waiting: [] }),
+    })
+    const section = (name) =>
+      findAll(b.root, (n) => n.props?.['data-running'] === name)
+    expect(
+      findAll(section('queue')[0], (n) => n.tag === 'job-row').map(
+        (n) => n.props.job.title
+      )
+    ).toEqual(['Doctor'])
+    const others = section('other')[0]
+    expect(textOf(others)).toContain('Also running, outside the queue')
+    expect(
+      findAll(others, (n) => n.tag === 'job-row').map((n) => n.props.job.title)
+    ).toEqual(['Backup'])
+    b.unmount()
+  })
+
+  it('only a job outside the queue: the queue itself is empty', () => {
+    const other = { key: 't2', title: 'Backup', heavy: false }
+    const b = mount(board, { view: view({ running: [other], waiting: [] }) })
+    expect(b.text()).toContain('Nothing is running or waiting.')
+    expect(b.text()).toContain('Also running, outside the queue')
+    b.unmount()
+  })
 })
 
 describe('recent list', () => {
@@ -282,6 +323,26 @@ describe('recent list', () => {
     })
     expect(r.text()).toContain('Skipped')
     expect(r.text()).toContain('Find low-bitrate songs failed')
+    r.unmount()
+  })
+
+  it('a skipped run says its reason from the job it needed', () => {
+    const r = mount(recent, {
+      history: [
+        {
+          run_id: 'r1',
+          title: 'Convert to MP3',
+          state: 'skipped',
+          error: 'Find formats to convert stopped',
+          cause_kind: 'doctor_formats',
+          cause_title: 'Find formats to convert',
+          cause_state: 'stopped',
+        },
+      ],
+    })
+    expect(r.text()).toContain(
+      "Didn't run because Find formats to convert was stopped"
+    )
     r.unmount()
   })
 
@@ -319,6 +380,20 @@ describe('board actions', () => {
     await moveRun('r2', 1)
     expect(api.moveMaintenanceRun).toHaveBeenCalledWith('r2', 1)
     // The board is read again, so the new order shows at once.
+    expect(api.maintenance).toHaveBeenCalledTimes(1)
+  })
+
+  it('a move refused (404) still reads the queue again', async () => {
+    api.moveMaintenanceRun.mockRejectedValue({ response: { status: 404 } })
+    const { moveRun } = useMaintenance()
+    await expect(moveRun('r2', 1)).rejects.toBeTruthy()
+    expect(api.maintenance).toHaveBeenCalledTimes(1)
+  })
+
+  it('a removal refused still reads the queue again', async () => {
+    api.removeMaintenanceRun.mockRejectedValue({ response: { status: 404 } })
+    const { remove } = useMaintenance()
+    await expect(remove('r2')).rejects.toBeTruthy()
     expect(api.maintenance).toHaveBeenCalledTimes(1)
   })
 

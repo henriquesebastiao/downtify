@@ -367,6 +367,9 @@ export default {
     skippedBecause: "Didn't run because {reason}",
     stateSkipped: 'Skipped',
     stateInterrupted: 'Stopped by a restart',
+    alsoRunning: 'Also running, outside the queue',
+    causeFailed: '{title} failed',
+    causeStopped: '{title} was stopped',
   },
   nav: {
     main: 'Main',

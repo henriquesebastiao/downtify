@@ -369,6 +369,9 @@ export default {
     skippedBecause: '실행되지 않음: {reason}',
     stateSkipped: '건너뜀',
     stateInterrupted: '재시작으로 멈춤',
+    alsoRunning: '대기열 밖에서도 실행 중',
+    causeFailed: '"{title}" 작업이 실패했어요',
+    causeStopped: '"{title}" 작업이 중지됐어요',
   },
   nav: {
     main: '메인',

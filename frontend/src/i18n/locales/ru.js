@@ -415,6 +415,9 @@ export default {
     skippedBecause: 'Не выполнено: {reason}',
     stateSkipped: 'Пропущено',
     stateInterrupted: 'Остановлено перезапуском',
+    alsoRunning: 'Также выполняется, вне очереди',
+    causeFailed: '«{title}» завершилась ошибкой',
+    causeStopped: '«{title}» была остановлена',
   },
   nav: {
     main: 'Основное',

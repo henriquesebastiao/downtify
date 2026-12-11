@@ -383,6 +383,9 @@ export default {
     skippedBecause: 'No se ejecutó: {reason}',
     stateSkipped: 'Omitido',
     stateInterrupted: 'Detenido por un reinicio',
+    alsoRunning: 'También en marcha, fuera de la cola',
+    causeFailed: '«{title}» falló',
+    causeStopped: '«{title}» se detuvo',
   },
   nav: {
     main: 'Principal',

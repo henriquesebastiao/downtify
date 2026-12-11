@@ -372,6 +372,9 @@ export default {
     skippedBecause: 'Не е изпълнена: {reason}',
     stateSkipped: 'Пропусната',
     stateInterrupted: 'Спряна от рестарт',
+    alsoRunning: 'Работят и извън опашката',
+    causeFailed: '„{title}“ се провали',
+    causeStopped: '„{title}“ беше спряна',
   },
   nav: {
     main: 'Основно',

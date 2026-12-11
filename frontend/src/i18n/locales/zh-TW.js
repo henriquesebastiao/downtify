@@ -350,6 +350,9 @@ export default {
     skippedBecause: '未執行：{reason}',
     stateSkipped: '已略過',
     stateInterrupted: '因重新啟動而停止',
+    alsoRunning: '佇列之外也在執行',
+    causeFailed: '「{title}」失敗了',
+    causeStopped: '「{title}」已被停止',
   },
   nav: {
     main: '主選單',

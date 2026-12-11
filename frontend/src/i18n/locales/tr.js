@@ -373,6 +373,9 @@ export default {
     skippedBecause: 'Çalışmadı: {reason}',
     stateSkipped: 'Atlandı',
     stateInterrupted: 'Yeniden başlatma yüzünden durdu',
+    alsoRunning: 'Sıranın dışında da çalışıyor',
+    causeFailed: '"{title}" başarısız oldu',
+    causeStopped: '"{title}" durduruldu',
   },
   nav: {
     main: 'Ana',

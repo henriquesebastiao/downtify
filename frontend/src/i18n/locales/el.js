@@ -387,6 +387,9 @@ export default {
     skippedBecause: 'Δεν εκτελέστηκε: {reason}',
     stateSkipped: 'Παραλείφθηκε',
     stateInterrupted: 'Σταμάτησε από επανεκκίνηση',
+    alsoRunning: 'Εκτελούνται επίσης, εκτός ουράς',
+    causeFailed: 'Το «{title}» απέτυχε',
+    causeStopped: 'Το «{title}» σταμάτησε',
   },
   nav: {
     main: 'Κύριο',

@@ -387,6 +387,9 @@ export default {
     skippedBecause: 'Nicht gelaufen: {reason}',
     stateSkipped: 'Übersprungen',
     stateInterrupted: 'Durch Neustart gestoppt',
+    alsoRunning: 'Läuft außerdem, außerhalb der Warteschlange',
+    causeFailed: '„{title}“ ist fehlgeschlagen',
+    causeStopped: '„{title}“ wurde gestoppt',
   },
   nav: {
     main: 'Hauptmenü',

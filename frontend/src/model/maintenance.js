@@ -93,8 +93,13 @@ async function start(kind) {
 }
 
 async function remove(runId) {
-  await API.removeMaintenanceRun(runId)
-  await load()
+  try {
+    await API.removeMaintenanceRun(runId)
+  } finally {
+    // Also when it was refused (it started meanwhile): show the line as
+    // it is now.
+    await load()
+  }
 }
 
 /** Put a waiting run at `position` in line (1 = next), then read again. */

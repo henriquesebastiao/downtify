@@ -343,6 +343,9 @@ export default {
     skippedBecause: '未运行：{reason}',
     stateSkipped: '已跳过',
     stateInterrupted: '因重启而停止',
+    alsoRunning: '队列之外也在运行',
+    causeFailed: '“{title}”失败了',
+    causeStopped: '“{title}”已被停止',
   },
   nav: {
     main: '主菜单',

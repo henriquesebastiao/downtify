@@ -12,13 +12,13 @@
             {{ when(job.finished_at) }}
           </p>
           <p
-            v-if="job.error"
+            v-if="job.error || job.cause_title"
             class="text-[12px]"
             :class="job.state === 'skipped' ? 'text-muted' : 'text-danger'"
           >
             {{
               job.state === 'skipped'
-                ? t('maintenance.skippedBecause', { reason: job.error })
+                ? t('maintenance.skippedBecause', { reason: reason(job) })
                 : job.error
             }}
           </p>
@@ -52,6 +52,15 @@ const STATES = {
   failed: { label: 'maintenance.stateFailed', tone: 'danger' },
   skipped: { label: 'maintenance.stateSkipped', tone: 'neutral' },
   interrupted: { label: 'maintenance.stateInterrupted', tone: 'warn' },
+}
+
+// Why a run was skipped, in the reader's language: the job it needed and
+// how that ended. Older rows only have the server's English text.
+function reason(job) {
+  if (!job.cause_title || !job.cause_state) return job.error
+  return job.cause_state === 'stopped'
+    ? t('maintenance.causeStopped', { title: job.cause_title })
+    : t('maintenance.causeFailed', { title: job.cause_title })
 }
 
 function when(iso) {

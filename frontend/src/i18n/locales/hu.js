@@ -379,6 +379,9 @@ export default {
     skippedBecause: 'Nem futott le: {reason}',
     stateSkipped: 'Kihagyva',
     stateInterrupted: 'Újraindítás miatt leállt',
+    alsoRunning: 'Szintén fut, a soron kívül',
+    causeFailed: '„{title}” hibára futott',
+    causeStopped: '„{title}” leállt',
   },
   nav: {
     main: 'Fő',

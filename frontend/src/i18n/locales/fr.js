@@ -387,6 +387,9 @@ export default {
     skippedBecause: 'Pas lancé : {reason}',
     stateSkipped: 'Ignoré',
     stateInterrupted: 'Arrêté par un redémarrage',
+    alsoRunning: 'Tourne aussi, hors de la file',
+    causeFailed: '« {title} » a échoué',
+    causeStopped: '« {title} » a été arrêté',
   },
   nav: {
     main: 'Principal',

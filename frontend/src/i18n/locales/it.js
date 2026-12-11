@@ -388,6 +388,9 @@ export default {
     skippedBecause: 'Non eseguito: {reason}',
     stateSkipped: 'Saltato',
     stateInterrupted: 'Fermato da un riavvio',
+    alsoRunning: 'In corso anche, fuori dalla coda',
+    causeFailed: '«{title}» non è riuscito',
+    causeStopped: '«{title}» è stato fermato',
   },
   nav: {
     main: 'Principale',

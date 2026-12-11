@@ -24,21 +24,18 @@
       {{ t('maintenance.heldLowMemory') }}
     </p>
 
-    <p
-      v-if="!view.running.length && !view.waiting.length"
-      class="text-sm text-muted"
-    >
+    <p v-if="!queued.length && !view.waiting.length" class="text-sm text-muted">
       {{ t('maintenance.nothingQueued') }}
     </p>
 
     <div v-else class="flex flex-col divide-y divide-line">
-      <div v-for="job in view.running" :key="job.key">
+      <div v-if="queued.length" data-running="queue">
         <p
           class="pt-3 text-[11px] font-semibold tracking-wide text-accent uppercase"
         >
           {{ t('maintenance.runningTitle') }}
         </p>
-        <JobRow :job="job" />
+        <JobRow v-for="job in queued" :key="job.key" :job="job" />
       </div>
 
       <ol class="flex flex-col divide-y divide-line">
@@ -64,7 +61,7 @@
               v-if="index > 0"
               data-move="up"
               icon="chevron-up"
-              :label="t('maintenance.moveUp')"
+              :label="`${t('maintenance.moveUp')}: ${job.title}`"
               size="sm"
               :disabled="busy === job.run_id"
               @click="emit('move', job, job.position - 1)"
@@ -74,7 +71,7 @@
               v-if="index < view.waiting.length - 1"
               data-move="down"
               icon="chevron-down"
-              :label="t('maintenance.moveDown')"
+              :label="`${t('maintenance.moveDown')}: ${job.title}`"
               size="sm"
               :disabled="busy === job.run_id"
               @click="emit('move', job, job.position + 1)"
@@ -83,7 +80,7 @@
             <UiIconButton
               data-move="remove"
               icon="x"
-              :label="t('maintenance.remove')"
+              :label="`${t('maintenance.remove')}: ${job.title}`"
               size="sm"
               :disabled="busy === job.run_id"
               @click="emit('remove', job)"
@@ -92,6 +89,19 @@
         </li>
       </ol>
     </div>
+
+    <div
+      v-if="others.length"
+      data-running="other"
+      class="mt-4 border-t border-line pt-3"
+    >
+      <p class="text-[13px] text-muted">
+        {{ t('maintenance.alsoRunning') }}
+      </p>
+      <div class="flex flex-col divide-y divide-line">
+        <JobRow v-for="job in others" :key="job.key" :job="job" />
+      </div>
+    </div>
   </UiPanel>
 </template>
 
@@ -99,13 +109,14 @@
 // The queue board: the job running now, then the ones waiting in line
 // (Next first) with ↑/↓ to move them and ✕ to take them out, and a
 // switch that pauses the whole queue.
+import { computed } from 'vue'
 import JobRow from '/src/components/maintenance/JobRow.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiIconButton from '/src/components/ui/UiIconButton.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
 import { useI18n } from '/src/i18n'
 
-defineProps({
+const props = defineProps({
   // GET /api/maintenance: running, waiting (with position), paused, held.
   view: { type: Object, required: true },
   // 'pause' while the switch is saving, or the run_id being changed.
@@ -113,4 +124,9 @@ defineProps({
 })
 const emit = defineEmits(['move', 'remove', 'pause'])
 const { t } = useI18n()
+
+// Jobs on the queue run one at a time; other library tasks (a backup,
+// the Wanted check) run beside them and are listed apart.
+const queued = computed(() => props.view.running.filter((job) => job.heavy))
+const others = computed(() => props.view.running.filter((job) => !job.heavy))
 </script>

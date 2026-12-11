@@ -378,6 +378,9 @@ export default {
     skippedBecause: 'Não rodou: {reason}',
     stateSkipped: 'Pulada',
     stateInterrupted: 'Parada por uma reinicialização',
+    alsoRunning: 'Também em andamento, fora da fila',
+    causeFailed: '“{title}” falhou',
+    causeStopped: '“{title}” foi parada',
   },
   nav: {
     main: 'Principal',
