@@ -14,7 +14,7 @@ Csak adminok használhatják (lásd [Felhasználók és bejelentkezés](users.md
 
 Itt nyisd meg: **Karbantartás → YouTube-letöltések feljavítása**.
 
-Az oldal megnyitása semmit sem olvas és nem ír. Semmi sem cserélődik, amíg meg nem nyomod az **Indítás** gombot (vagy be nem kapcsolod a **Folytatás minden éjjel** kapcsolót).
+A szakasz megnyitása semmit sem olvas és nem ír. Semmi sem cserélődik, amíg meg nem nyomod az **Indítás** gombot (vagy be nem kapcsolod a **Folytatás minden éjjel** kapcsolót).
 
 ## Mit talál meg
 

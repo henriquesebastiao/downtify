@@ -14,7 +14,7 @@ Só administradores podem usar (veja [Usuários e login](users.md#admins-and-use
 
 Abra em **Manutenção → Melhorar downloads do YouTube**.
 
-Abrir a página não lê nem grava nada. Nada é substituído até você clicar em **Iniciar** (ou ligar **Continuar toda noite**).
+Abrir a seção não lê nem grava nada. Nada é substituído até você clicar em **Iniciar** (ou ligar **Continuar toda noite**).
 
 ## O que ele encontra
 

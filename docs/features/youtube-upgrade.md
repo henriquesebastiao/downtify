@@ -14,7 +14,7 @@ Only admins can use it (see [Users & Sign-in](users.md#admins-and-users)). It ne
 
 Open it from **Maintenance → Upgrade YouTube downloads**.
 
-Opening the page reads and writes nothing. Nothing is replaced until you press **Start** (or turn on **Keep going each night**).
+Opening the section reads and writes nothing. Nothing is replaced until you press **Start** (or turn on **Keep going each night**).
 
 ## What it finds
 

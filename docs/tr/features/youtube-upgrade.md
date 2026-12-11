@@ -14,7 +14,7 @@ Yalnızca yöneticiler kullanabilir (bkz. [Kullanıcılar ve oturum açma](users
 
 **Bakım → YouTube indirmelerini iyileştir** üzerinden aç.
 
-Sayfayı açmak hiçbir şey okumaz ve yazmaz. Sen **Başlat**’a basana (ya da **Her gece devam et**’i açana) kadar hiçbir şey değiştirilmez.
+Bölümü açmak hiçbir şey okumaz ve yazmaz. Sen **Başlat**’a basana (ya da **Her gece devam et**’i açana) kadar hiçbir şey değiştirilmez.
 
 ## Neleri bulur
 

@@ -14,7 +14,7 @@ Solo los administradores pueden usarlo (consulta [Usuarios e inicio de sesión](
 
 Ábrelo desde **Mantenimiento → Mejorar descargas de YouTube**.
 
-Abrir la página no lee ni escribe nada. No se reemplaza nada hasta que pulses **Iniciar** (o actives **Seguir cada noche**).
+Abrir la sección no lee ni escribe nada. No se reemplaza nada hasta que pulses **Iniciar** (o actives **Seguir cada noche**).
 
 ## Qué encuentra
 
