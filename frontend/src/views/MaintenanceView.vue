@@ -34,6 +34,7 @@
       <template v-if="view">
         <QueueBoard
           id="queue"
+          class="scroll-mt-20 md:scroll-mt-24"
           :view="view"
           :busy="busy"
           @move="move"

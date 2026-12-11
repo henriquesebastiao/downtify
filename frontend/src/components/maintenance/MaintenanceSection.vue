@@ -1,7 +1,7 @@
 <template>
   <section
     :id="id"
-    class="flex flex-col rounded-panel border border-line-2 bg-surface"
+    class="flex scroll-mt-20 flex-col rounded-panel border border-line-2 bg-surface md:scroll-mt-24"
   >
     <div class="flex items-center gap-2 pr-4">
       <button
