@@ -270,10 +270,11 @@ def when_free(start: Callable[[], dict[str, Any]]) -> Callable[[], Any]:
 
 def refuse_if_running(kind: str) -> None:
     """409 ``doctor_busy`` only when this same job (a ``unique`` kind)
-    already runs or waits its turn, or when a busy Doctor has no
-    maintenance line to wait in. Any other request takes its turn, even
-    while the Doctor runs another job: only one library job runs at a
-    time, and the others wait."""
+    already runs, or when a busy Doctor has no maintenance line to wait
+    in. Any other request takes its turn, even while the Doctor runs
+    another job: only one library job runs at a time, and the others
+    wait. A request for a unique job that already waits joins that run
+    (its 202; the kind's ``merge`` keeps what both asked for)."""
 
     busy = _busy()
     coord = coordinator_module.coordinator
@@ -285,8 +286,6 @@ def refuse_if_running(kind: str) -> None:
     if spec is None or not spec.unique:
         return
     if busy and _job.get('kind') == kind.removeprefix('doctor_'):
-        raise HTTPException(409, detail={'code': 'doctor_busy'})
-    if any(run['kind'] == kind for run in coord.view()['waiting']):
         raise HTTPException(409, detail={'code': 'doctor_busy'})
 
 
@@ -2839,6 +2838,44 @@ def _build_doctor_playlists(options: dict[str, Any]) -> Callable[[], Any]:
     )
 
 
+# A request for a unique Doctor scan that already waits joins it: what
+# both asked for is kept (see ``JobSpec.merge``).
+
+
+def _merge_formats(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """Both scans' formats (a run with none scans the saved ones)."""
+
+    saved = list(_state_settings().get('avoid_formats') or [])
+    formats = [
+        *(old.get('formats') or saved),
+        *(new.get('formats') or saved),
+    ]
+    return {'formats': normalize_formats(list(dict.fromkeys(formats)))}
+
+
+def _merge_broken(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """A thorough scan also finds what a quick one does."""
+
+    return {'thorough': bool(old.get('thorough') or new.get('thorough'))}
+
+
+def _merge_convert(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """Both choices' files, in the order chosen."""
+
+    files = [*(old.get('files') or []), *(new.get('files') or [])]
+    return {
+        'files': list(dict.fromkeys(files)),
+        'user_id': new.get('user_id', old.get('user_id')),
+    }
+
+
+def _merge_albums(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """The newer scope wins (the page's latest choice); a request with
+    none keeps the waiting one's."""
+
+    return dict(new) if new else dict(old)
+
+
 def _when_free(
     build: Callable[[dict[str, Any]], Callable[[], Any]],
 ) -> Callable[[dict[str, Any]], Callable[[], Any]]:
@@ -2885,7 +2922,12 @@ _NEW_KINDS = (
         _build_doctor_leftovers_clean,
         {'after': ('doctor_broken',), 'unique': False},
     ),
-    ('doctor_albums', 'Doctor album scan', _build_doctor_albums, {}),
+    (
+        'doctor_albums',
+        'Doctor album scan',
+        _build_doctor_albums,
+        {'merge': _merge_albums},
+    ),
     (
         'doctor_merge',
         'Doctor duplicate merge',
@@ -2907,13 +2949,13 @@ def _register_kinds() -> None:
 
     for kind, build, extra in (
         ('doctor_health', _build_doctor_health, {}),
-        ('doctor_formats', _build_doctor_formats, {}),
+        ('doctor_formats', _build_doctor_formats, {'merge': _merge_formats}),
         (
             'doctor_convert',
             _build_doctor_convert,
-            {'after': ('doctor_formats',)},
+            {'after': ('doctor_formats',), 'merge': _merge_convert},
         ),
-        ('doctor_broken', _build_doctor_broken, {}),
+        ('doctor_broken', _build_doctor_broken, {'merge': _merge_broken}),
     ):
         spec = jobs.get(kind)
         if spec is None:  # pragma: no cover - jobs.py registers them

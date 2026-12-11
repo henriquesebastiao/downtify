@@ -289,14 +289,69 @@ def test_the_same_doctor_job_running_is_still_a_409(
     assert _waiting(rig) == []
 
 
-def test_the_same_doctor_job_waiting_is_a_409(client, rig, monkeypatch):
+def test_the_same_doctor_job_waiting_answers_with_its_waiting_run(
+    client, rig, monkeypatch
+):
     _slot_held()
     first = client.post('/api/doctor/scan')
     _assert_waits(first, rig, 'doctor_health')
     again = client.post('/api/doctor/scan')
-    assert again.status_code == 409
-    assert again.json()['detail'] == {'code': 'doctor_busy'}
+    _assert_waits(again, rig, 'doctor_health')
+    assert again.json()['run_id'] == first.json()['run_id']
     assert _waiting(rig) == ['doctor_health']
+
+
+def test_a_second_thorough_broken_scan_joins_the_waiting_one(
+    client, rig, monkeypatch
+):
+    _slot_held()
+    first = client.post('/api/doctor/broken/scan', json={'thorough': False})
+    _assert_waits(first, rig, 'doctor_broken')
+    again = client.post('/api/doctor/broken/scan', json={'thorough': True})
+    assert again.json()['run_id'] == first.json()['run_id']
+    (run,) = rig.coord.view()['waiting']
+    assert run['options'] == {'thorough': True}
+
+
+def test_a_second_formats_scan_joins_the_waiting_one(
+    client, rig, monkeypatch
+):
+    _slot_held()
+    first = client.post('/api/doctor/formats/scan', json={'formats': ['wav']})
+    _assert_waits(first, rig, 'doctor_formats')
+    again = client.post(
+        '/api/doctor/formats/scan', json={'formats': ['flac', 'wav']}
+    )
+    assert again.json()['run_id'] == first.json()['run_id']
+    (run,) = rig.coord.view()['waiting']
+    assert sorted(run['options']['formats']) == ['flac', 'wav']
+
+
+def test_a_second_convert_joins_the_waiting_one(client, rig, monkeypatch):
+    _slot_held()
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        doctor_routes, '_state', {'formats': {'a.wav', 'b.wav'}}
+    )
+    monkeypatch.setattr(doctor_routes, 'format_ffmpeg', lambda: 'ffmpeg')
+    for name in ('a.wav', 'b.wav'):
+        out = client.post(
+            '/api/doctor/formats/convert', json={'files': [name]}
+        )
+        _assert_waits(out, rig, 'doctor_convert')
+    (run,) = rig.coord.view()['waiting']
+    assert run['options']['files'] == ['a.wav', 'b.wav']
+
+
+def test_a_second_album_scan_takes_the_newer_scope(client, rig, monkeypatch):
+    _slot_held()
+    first = client.post('/api/doctor/albums/scan', json={'min_songs': 1})
+    _assert_waits(first, rig, 'doctor_albums')
+    client.post(
+        '/api/doctor/albums/scan', json={'min_songs': 2, 'compilations': True}
+    )
+    (run,) = rig.coord.view()['waiting']
+    assert run['options'] == {'min_songs': 2, 'compilations': True}
 
 
 def test_a_doctor_repair_waits_while_another_doctor_job_runs(
