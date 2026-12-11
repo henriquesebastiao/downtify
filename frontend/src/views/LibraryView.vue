@@ -5,7 +5,7 @@
     <PageHeader :title="t('library.title')" :subtitle="summary">
       <ExternalPlaylistImport v-if="tab === 'playlists'" />
       <UiButton
-        v-if="library.trackCount.value"
+        v-if="auth.isAdmin.value && library.trackCount.value"
         variant="ghost"
         icon="wand"
         :to="{ name: 'Maintenance', hash: '#library-upgrade' }"
