@@ -1753,3 +1753,26 @@ def test_an_upload_whose_start_fails_takes_its_file_away(
     assert rig.coord.view()['history'][0]['state'] == 'failed'
     assert not os.path.exists(staged)
 
+
+def test_a_queued_scheduled_ratings_run_uses_the_options_saved_now(
+    rig, monkeypatch
+):
+    ratings = _ratings_ready(monkeypatch)
+    saved = {'repeat': 'daily', 'skip_rated': False}
+    monkeypatch.setattr(ratings, '_saved_options', lambda: dict(saved))
+    monkeypatch.setattr(ratings, '_read_state', lambda: {})
+    monkeypatch.setattr(ratings, 'next_run_at', lambda o, last: NOW_UTC)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    _doctor_held(monkeypatch)
+    started = []
+    monkeypatch.setattr(
+        ratings, 'start_run', lambda **kw: started.append(kw) or {}
+    )
+    assert ratings.maybe_start_scheduled(datetime.now(timezone.utc)) is True
+    # The options are changed on the page while the run waits.
+    saved['skip_rated'] = True
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (run,) = started
+    assert run['options']['skip_rated'] is True
+    assert run['trigger'] == 'schedule'

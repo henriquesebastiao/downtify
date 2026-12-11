@@ -383,15 +383,20 @@ async def ratings_cancel() -> dict[str, Any]:
 
 def _build_ratings(options: dict[str, Any]) -> Callable[[], Any]:
     """A run from *options* (``preview``, ``options``, ``trigger``); the
-    saved options when it has none (the Maintenance page's start).
-    Refused while a run is going."""
+    saved options when it has none (the Maintenance page's start) or
+    when the timetable asked for it. Refused while a run is going."""
 
     if _job.get('state') == 'running':
         raise HTTPException(409, detail={'code': 'ratings_busy'})
     saved = options.get('options')
-    chosen = dict(saved) if isinstance(saved, dict) else _saved_options()
-    preview = bool(options.get('preview'))
     trigger = str(options.get('trigger') or 'manual')
+    # A scheduled run uses the options saved when its turn comes: they
+    # may have been changed on the page while it waited.
+    if trigger == 'schedule' or not isinstance(saved, dict):
+        chosen = _saved_options()
+    else:
+        chosen = dict(saved)
+    preview = bool(options.get('preview'))
     return lambda: start_run(preview=preview, options=chosen, trigger=trigger)
 
 

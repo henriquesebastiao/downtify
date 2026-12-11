@@ -1226,3 +1226,37 @@ def test_a_scheduled_request_merges_nothing(registry):
         'merged', None, options={'files': ['b']}, scheduled=True
     )
     assert calls == []
+
+
+def test_scheduled_start_without_coordinator_keeps_off_the_loop(
+    monkeypatch, registry
+):
+    import asyncio  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+
+    threads = []
+    registry.register(
+        _spec(
+            'blocking',
+            lambda options: lambda: threads.append(threading.get_ident()),
+            on_loop=False,
+        )
+    )
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
+
+    async def due():
+        out = gate.queue_scheduled_or_start('blocking', {})
+        await out
+        return threading.get_ident()
+
+    loop_thread = asyncio.run(due())
+    assert len(threads) == 1
+    assert threads[0] != loop_thread
+
+
+def test_scheduled_start_without_coordinator_on_the_loop_kind(
+    monkeypatch, registry
+):
+    registry.register(_spec('onloop', lambda options: lambda: 'started'))
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
+    assert gate.queue_scheduled_or_start('onloop', {}) == 'started'

@@ -152,12 +152,21 @@ def queue_scheduled_or_start(kind: str, options: Optional[dict] = None) -> Any:
     or a test that never built one) nothing would ever start it, so it
     starts at once, as before the line existed, and its start's own
     answer is returned. Call it on the event loop; that start's errors
-    are raised."""
+    are raised. A kind whose start may block (``on_loop`` false) is
+    started in a worker thread instead: the answer is then the future of
+    its result (its errors are in the future)."""
 
     if coordinator_module.coordinator is None:
         spec = jobs.get(kind)
         if spec is None:
             raise ValueError(f'unknown heavy job: {kind}')
-        return spec.build(dict(options or {}))()
+        start = spec.build(dict(options or {}))
+        if spec.on_loop:
+            return start()
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return start()  # already off the loop: it may block here
+        return loop.run_in_executor(None, start)
     queue_scheduled(kind, options)
     return None
