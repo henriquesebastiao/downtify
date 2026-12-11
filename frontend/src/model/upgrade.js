@@ -1,6 +1,13 @@
 // Reactive state for the library upgrade: the scan, the queue and the
 // progress the backend pushes over the WebSocket.
-import { computed, ref, shallowRef } from 'vue'
+import {
+  computed,
+  getCurrentInstance,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+} from 'vue'
 
 import {
   byteProgress,
@@ -111,6 +118,10 @@ function toggle(name, on) {
 
 let jobTimer = null
 let wasBusy = false
+// Mounted Upgrade sections. The handler below stays once this module has
+// loaded, so the job rows are only read while one is on screen (a folded
+// section or another page reads nothing).
+let users = 0
 
 API.onMessage((data) => {
   if (data?.type !== 'library_upgrade') return
@@ -122,9 +133,9 @@ API.onMessage((data) => {
     // library, whose covers and tags just changed on disk.
     clearTimeout(jobTimer)
     jobTimer = null
-    refreshJobs()
+    if (users) refreshJobs()
     useLibrary().refreshSoon(500)
-  } else if (!jobTimer) {
+  } else if (users && !jobTimer) {
     // Rows change far faster than anyone can read them; while a run is
     // going, poll them at a human pace instead of once per track.
     jobTimer = setTimeout(() => {
@@ -136,6 +147,20 @@ API.onMessage((data) => {
 })
 
 export function useUpgrade() {
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      users += 1
+      // Back on screen: the rows may have changed while nobody looked.
+      if (loaded.value) refreshJobs()
+    })
+    onUnmounted(() => {
+      users -= 1
+      if (!users) {
+        clearTimeout(jobTimer)
+        jobTimer = null
+      }
+    })
+  }
   return {
     status,
     state,
