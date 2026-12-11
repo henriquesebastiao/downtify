@@ -99,6 +99,9 @@ _VIDEO_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
 # Files whose audio is being replaced right now.
 _replacing: set[str] = set()
+#: Files an upload is arriving for, or being handed to the maintenance
+#: line for: a second upload of the same song is refused meanwhile.
+_uploading: set[str] = set()
 #: Replacements started (by hand or from the maintenance line), newest
 #: last, for the Maintenance page: ``{id, file, state, error}``.
 _replace_runs: list[dict[str, Any]] = []
@@ -141,7 +144,7 @@ def _replace_waiting(file: str) -> bool:
 
 
 def _refuse_if_replacing(file: str) -> None:
-    if file in _replacing or _replace_waiting(file):
+    if file in _replacing or file in _uploading or _replace_waiting(file):
         raise HTTPException(
             status_code=409, detail='This track is already being replaced'
         )
@@ -307,36 +310,49 @@ async def replace_track_audio_from_file(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     full, entry = await asyncio.to_thread(_replaceable_track, file)
     _refuse_if_replacing(file)
-    _replacing.add(file)
-    staged = audio_replace.upload_staging_path(full, fmt)
+    # Held until the line has the run (or started it), so a second upload
+    # of this song can't slip in between.
+    _uploading.add(file)
     try:
-        size = 0
-        with staged.open('wb') as handle:
-            async for chunk in request.stream():
-                size += len(chunk)
-                if size > audio_replace.MAX_UPLOAD_BYTES:
-                    raise HTTPException(
-                        status_code=413, detail='The file is too large'
-                    )
-                handle.write(chunk)
-        if not size:
-            raise HTTPException(status_code=400, detail='The file is empty')
-    except BaseException:
-        staged.unlink(missing_ok=True)
-        raise
+        # A name of its own: an upload kept until its turn is never
+        # written over by another.
+        staged = audio_replace.upload_staging_path(full, fmt, unique=True)
+        try:
+            size = 0
+            with staged.open('wb') as handle:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > audio_replace.MAX_UPLOAD_BYTES:
+                        raise HTTPException(
+                            status_code=413, detail='The file is too large'
+                        )
+                    handle.write(chunk)
+            if not size:
+                raise HTTPException(
+                    status_code=400, detail='The file is empty'
+                )
+        except BaseException:
+            staged.unlink(missing_ok=True)
+            raise
+        summary = track_summary(file, entry)
+        await activity_service.log_activity(
+            request,
+            'audio_replaced',
+            f'{summary["artist"]} - {summary["title"]}'.strip(' -'),
+            {'file': file, 'upload': Path(name).name},
+        )
+        # A run that fails to start, or is removed from the line, takes
+        # the upload away (_drop_replace_audio).
+        out = await maintenance_gate.run(
+            'replace_audio',
+            options={
+                'file': file,
+                'staged': str(staged),
+                'name': Path(name).name,
+            },
+        )
     finally:
-        _replacing.discard(file)
-    summary = track_summary(file, entry)
-    await activity_service.log_activity(
-        request,
-        'audio_replaced',
-        f'{summary["artist"]} - {summary["title"]}'.strip(' -'),
-        {'file': file, 'upload': Path(name).name},
-    )
-    out = await maintenance_gate.run(
-        'replace_audio',
-        options={'file': file, 'staged': str(staged), 'name': Path(name).name},
-    )
+        _uploading.discard(file)
     if isinstance(out, asyncio.Future):
         return await out
     return _with_file(out, file)
@@ -346,11 +362,16 @@ def _start_upload_replacement(file: str, staged: Path) -> asyncio.Task:
     """Replace *file*'s audio with the upload kept at *staged*, as a task
     (the route waits for it, so the answer is the replacement's)."""
 
-    full, entry = _replaceable_track(file)
-    if file in _replacing:
-        raise HTTPException(
-            status_code=409, detail='This track is already being replaced'
-        )
+    try:
+        full, entry = _replaceable_track(file)
+        if file in _replacing:
+            raise HTTPException(
+                status_code=409, detail='This track is already being replaced'
+            )
+    except BaseException:
+        # It never began: the upload kept for it goes.
+        staged.unlink(missing_ok=True)
+        raise
     _replacing.add(file)
     run = _replace_run(file)
     task = app_state.spawn_task(
@@ -1039,6 +1060,20 @@ def _build_replace_audio(options: dict[str, Any]) -> Callable[[], Any]:
     return lambda: _start_video_replacement(file, video_id)
 
 
+def _drop_replace_audio(options: dict[str, Any]) -> None:
+    """An upload replacement that never began: its upload goes. Only a
+    file this route kept (beside the track, under the staging marker)
+    is removed."""
+
+    staged = options.get('staged')
+    if not staged:
+        return
+    path = Path(str(staged))
+    if audio_replace.UPGRADE_STAGING_MARKER not in path.name:
+        return
+    path.unlink(missing_ok=True)
+
+
 def _register_kinds() -> None:
     for kind, build, extra in (
         ('upgrade_scan', _build_upgrade_scan, {}),
@@ -1059,6 +1094,7 @@ def _register_kinds() -> None:
             'replace_audio',
             'Replace audio',
             build=_build_replace_audio,
+            on_drop=_drop_replace_audio,
             hand_fix=True,
             unique=False,
         )

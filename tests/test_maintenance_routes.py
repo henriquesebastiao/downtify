@@ -1654,3 +1654,102 @@ def test_a_second_low_bitrate_replace_is_saved_with_the_waiting_run(
     _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
     (run,) = rig.coord.view()['waiting']
     assert [i['file'] for i in run['options']['items']] == ['a.mp3', 'b.mp3']
+
+
+def _upload_rig(monkeypatch, tmp_path):
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    target = tmp_path / 'a.mp3'
+    target.write_bytes(b'old')
+    monkeypatch.setattr(
+        library_tools,
+        '_replaceable_track',
+        lambda file: (target, {'title': 'T', 'artist': 'A'}),
+    )
+    monkeypatch.setattr(library_tools, '_replacing', set())
+    return library_tools, target
+
+
+def _upload(client, body=b'new'):
+    return client.post(
+        '/api/library/replace/upload?file=a.mp3&name=new.mp3', content=body
+    )
+
+
+def test_a_removed_queued_upload_takes_its_file_away(
+    client, rig, monkeypatch, tmp_path
+):
+    import os  # noqa: PLC0415
+
+    _doctor_held(monkeypatch)
+    _upload_rig(monkeypatch, tmp_path)
+    out = _upload(client)
+    _assert_waits(out, rig, 'replace_audio')
+    (run,) = rig.coord.view()['waiting']
+    staged = run['options']['staged']
+    assert os.path.isfile(staged)
+    client.delete(f'/api/maintenance/runs/{out.json()["run_id"]}')
+    assert not os.path.exists(staged)
+
+
+def test_each_upload_is_kept_under_its_own_name(
+    client, rig, monkeypatch, tmp_path
+):
+    from downtify.upgrade import audio_replace  # noqa: PLC0415
+
+    library_tools, target = _upload_rig(monkeypatch, tmp_path)
+    one = audio_replace.upload_staging_path(target, 'mp3', unique=True)
+    two = audio_replace.upload_staging_path(target, 'mp3', unique=True)
+    assert one != two
+    # The library scan still skips them, and the format is kept.
+    assert audio_replace.staging_basename(target) in one.name
+    assert one.suffix == '.mp3'
+
+
+def test_an_upload_holds_its_file_until_it_has_its_turn(
+    client, rig, monkeypatch, tmp_path
+):
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    library_tools, _target = _upload_rig(monkeypatch, tmp_path)
+    held = []
+
+    async def run(kind, start=None, **kwargs):
+        # A second upload of the same song arriving now is refused, so it
+        # cannot be kept under (or written over) this one's file.
+        try:
+            library_tools._refuse_if_replacing('a.mp3')
+        except HTTPException as exc:
+            held.append(exc.status_code)
+        return {'file': 'a.mp3'}
+
+    monkeypatch.setattr(library_tools.maintenance_gate, 'run', run)
+    out = _upload(client)
+    assert out.status_code == 200, out.text
+    assert held == [409]
+    library_tools._refuse_if_replacing('a.mp3')  # free again
+
+
+def test_an_upload_whose_start_fails_takes_its_file_away(
+    client, rig, monkeypatch, tmp_path
+):
+    import os  # noqa: PLC0415
+
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    library_tools, target = _upload_rig(monkeypatch, tmp_path)
+    _doctor_held(monkeypatch)
+    out = _upload(client)
+    _assert_waits(out, rig, 'replace_audio')
+    (run,) = rig.coord.view()['waiting']
+    staged = run['options']['staged']
+
+    def gone(file):
+        raise HTTPException(status_code=404, detail='File not found')
+
+    monkeypatch.setattr(library_tools, '_replaceable_track', gone)
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert rig.coord.view()['history'][0]['state'] == 'failed'
+    assert not os.path.exists(staged)
+
