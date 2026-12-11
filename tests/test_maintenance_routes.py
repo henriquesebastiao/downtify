@@ -2609,20 +2609,27 @@ def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
     body = client.get('/api/maintenance').json()
     assert body['sections']['youtube-upgrade'] == {'count': 2}
 
-    # An empty store says 0, not "not known".
-    _youtube_ready(monkeypatch, tmp_path / 'empty')
+    # A store that has looked at files and found none failed says 0.
+    store.finish('a.mp3', 'upgraded')
+    store.finish('b.mp3', 'upgraded')
     maintenance_routes.forget_section_counts()
     body = client.get('/api/maintenance').json()
     assert body['sections']['youtube-upgrade'] == {'count': 0}
+
+    # An empty store has looked at nothing yet: not known, never "0".
+    _youtube_ready(monkeypatch, tmp_path / 'empty')
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['youtube-upgrade'] == {'count': None}
 
 
 def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):
     calls = []
 
     class Store:
-        def count(self, status):
-            calls.append(status)
-            return 5
+        def counts(self):
+            calls.append('counts')
+            return {'failed': 5, 'upgraded': 1}
 
     monkeypatch.setattr(app_state.state, 'youtube_upgrade', Store())
     maintenance_routes.forget_section_counts()
@@ -2630,7 +2637,7 @@ def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):
     second = client.get('/api/maintenance').json()['sections']
     assert first == second
     assert first['youtube-upgrade'] == {'count': 5}
-    assert calls == ['failed']
+    assert calls == ['counts']
 
 
 def _upgrade_db(tmp_path, monkeypatch):

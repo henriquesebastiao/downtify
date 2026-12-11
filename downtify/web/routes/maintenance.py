@@ -202,12 +202,18 @@ def _library_upgrade_count() -> Optional[int]:
 
 
 def _youtube_upgrade_count() -> Optional[int]:
-    """Files the YouTube upgrade found no slskd copy for (``failed``)."""
+    """Files the YouTube upgrade found no slskd copy for (``failed``).
+
+    None until it has looked at any file (no rows at all), so a fresh
+    server doesn't say "0 without a slskd copy"."""
 
     store = getattr(app_state.state, 'youtube_upgrade', None)
     if store is None:
         return None
-    return int(store.count('failed'))
+    counts = store.counts()
+    if not counts:
+        return None
+    return int(counts.get('failed') or 0)
 
 
 def _low_bitrate_count() -> Optional[int]:
