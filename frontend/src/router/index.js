@@ -41,22 +41,20 @@ export const routes = [
   },
   {
     // The old maintenance pages, now sections of Maintenance: each opens
-    // its own section. Kept above the Library route, names unchanged.
-    // Library maintenance: scan what's on disk and repair it.
+    // its own section (here the Library upgrade). Kept above the Library
+    // route, names unchanged.
     path: '/library/upgrade',
     name: 'Upgrade',
     redirect: { name: 'Maintenance', hash: '#library-upgrade' },
   },
   {
-    // Library files under a bitrate (admins), and better copies from
-    // Soulseek to replace them with, one approval at a time.
+    // The Low-bitrate report's section.
     path: '/library/low-bitrate',
     name: 'LowBitrate',
     redirect: { name: 'Maintenance', hash: '#low-bitrate' },
   },
   {
-    // Songs that really came from YouTube (about 128–160 kbps whatever
-    // their label says), replaced by real Soulseek copies (admins).
+    // The YouTube upgrade's section.
     path: '/library/youtube-upgrade',
     name: 'YoutubeUpgrade',
     redirect: { name: 'Maintenance', hash: '#youtube-upgrade' },
