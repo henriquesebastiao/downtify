@@ -156,6 +156,11 @@ describe('maintenanceSections model', () => {
     expect(model.openFromHash('#low-bitrate')).toBe('low-bitrate')
     expect(model.isOpen('low-bitrate')).toBe(true)
     expect(model.openFromHash('#queue')).toBe('queue')
+    model.setOpen('queue', false)
+    expect(model.isOpen('queue')).toBe(true)
+    expect(localStorage.getItem('downtify.maintenance.open')).toBe(
+      '{"low-bitrate":true}'
+    )
   })
 
   it('auto-open happens once per run key', async () => {

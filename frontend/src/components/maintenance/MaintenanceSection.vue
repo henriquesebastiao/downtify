@@ -53,7 +53,11 @@ const props = defineProps({
   title: { type: String, default: '' },
   /** Header line shown open or closed, e.g. "3 to merge". */
   summary: { type: String, default: '' },
-  tone: { type: String, default: 'neutral' },
+  tone: {
+    type: String,
+    default: 'neutral',
+    validator: (v) => ['neutral', 'accent', 'warn', 'danger'].includes(v),
+  },
   busy: { type: Boolean, default: false },
 })
 

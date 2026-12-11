@@ -37,7 +37,7 @@ export function isOpen(id) {
 }
 
 export function setOpen(id, open) {
-  if (!SECTION_IDS.includes(id)) return
+  if (id === 'queue' || !SECTION_IDS.includes(id)) return
   state[id] = Boolean(open)
   try {
     localStorage.setItem(
