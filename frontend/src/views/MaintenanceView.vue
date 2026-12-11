@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="pageRoot"
     class="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-10 sm:px-6 md:pt-8 lg:px-10"
   >
     <PageHeader
@@ -197,6 +198,7 @@ const auth = useAuth()
 const ui = useUi()
 const route = useRoute()
 const router = useRouter()
+const pageRoot = ref(null)
 // Reads every 3 s while this page is open, and stops when it closes.
 const { view, loading, failed, load, start, remove, moveRun, setPaused } =
   useMaintenance({ fast: true })
@@ -277,10 +279,45 @@ async function openHashSection() {
   const id = openFromHash(route.hash)
   if (!id) return
   await nextTick()
-  document
-    .getElementById(id)
-    ?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  const target = document.getElementById(id)
+  if (!target) return
+  target.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  keepInPlace(target)
 }
+
+// Open sections above the target may still be loading and growing after
+// that scroll (a cold load of an old page's address): keep the target in
+// place while the page settles, for up to 3 s, or until the reader
+// scrolls, touches or types.
+const SETTLE_MS = 3000
+const READER_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+let stopSettling = () => {}
+function keepInPlace(target) {
+  stopSettling()
+  if (typeof ResizeObserver === 'undefined' || typeof window === 'undefined') {
+    return
+  }
+  // The first report comes on observe, before anything moved: let the
+  // smooth scroll run.
+  let first = true
+  const observer = new ResizeObserver(() => {
+    if (first) first = false
+    else target.scrollIntoView({ block: 'start' })
+  })
+  const timer = setTimeout(stop, SETTLE_MS)
+  function stop() {
+    observer.disconnect()
+    clearTimeout(timer)
+    for (const type of READER_EVENTS) window.removeEventListener(type, stop)
+    stopSettling = () => {}
+  }
+  for (const type of READER_EVENTS) {
+    window.addEventListener(type, stop, { passive: true })
+  }
+  observer.observe(pageRoot.value || document.body)
+  stopSettling = stop
+}
+onUnmounted(() => stopSettling())
 let firstLoad = true
 watch(
   view,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Vue from 'vue'
 import { createRenderer, h, markRaw } from 'vue'
 import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
@@ -287,5 +287,67 @@ describe('old Maintenance addresses', () => {
     expect(findAll(r.root, (n) => n.tag === 'empty')).toHaveLength(1)
     expect(r.model.isOpen('low-bitrate')).toBe(false)
     expect(r.scrollIntoView).not.toHaveBeenCalled()
+  })
+})
+
+describe('scroll while the page settles', () => {
+  // A ResizeObserver and window listeners the test can drive.
+  function fakeLayout() {
+    const observers = []
+    class FakeObserver {
+      constructor(report) {
+        // Like the browser's: nothing is reported once disconnected.
+        this.report = () => this.disconnected || report()
+        this.disconnected = false
+        observers.push(this)
+      }
+      observe() {}
+      disconnect() {
+        this.disconnected = true
+      }
+    }
+    const listeners = new Map()
+    vi.stubGlobal('ResizeObserver', FakeObserver)
+    vi.stubGlobal('window', {
+      addEventListener: (type, fn) => listeners.set(type, fn),
+      removeEventListener: (type, fn) => {
+        if (listeners.get(type) === fn) listeners.delete(type)
+      },
+    })
+    return { observers, listeners }
+  }
+
+  afterEach(() => vi.useRealTimers())
+
+  it('keeps the section in place while the sections above grow', async () => {
+    const layout = fakeLayout()
+    const r = await mountPage('/maintenance#youtube-upgrade')
+    expect(r.scrollIntoView).toHaveBeenCalledTimes(1)
+    const [observer] = layout.observers
+    observer.report() // the first report, on observe: nothing moved yet
+    expect(r.scrollIntoView).toHaveBeenCalledTimes(1)
+    observer.report() // a section above grew
+    expect(r.scrollIntoView).toHaveBeenCalledTimes(2)
+    expect(r.scrollIntoView).toHaveBeenLastCalledWith({ block: 'start' })
+    // The reader scrolls: the page is theirs again.
+    layout.listeners.get('wheel')()
+    expect(observer.disconnected).toBe(true)
+    expect(layout.listeners.size).toBe(0)
+    observer.report()
+    expect(r.scrollIntoView).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops after about 3 s', async () => {
+    const layout = fakeLayout()
+    const r = await mountPage('/maintenance')
+    vi.useFakeTimers()
+    await r.router.push('/maintenance#low-bitrate')
+    await Vue.nextTick()
+    await Vue.nextTick()
+    const [observer] = layout.observers
+    expect(observer.disconnected).toBe(false)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(observer.disconnected).toBe(true)
+    expect(layout.listeners.size).toBe(0)
   })
 })
