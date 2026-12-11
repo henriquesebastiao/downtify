@@ -69,7 +69,12 @@ vi.mock('/src/model/auth', async () => {
 })
 vi.mock('/src/model/ui', () => ({ useUi: () => ({ toast: () => {} }) }))
 vi.mock('/src/model/api', () => ({ default: {} }))
-vi.mock('vue-router', () => ({ useRoute: () => ({ hash: '' }) }))
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ hash: '' }),
+  useRouter: () => ({ afterEach: () => () => {} }),
+  isNavigationFailure: () => false,
+  NavigationFailureType: { duplicated: 16 },
+}))
 
 import MaintenanceSection from '../components/maintenance/MaintenanceSection.vue'
 import sectionSource from '../components/maintenance/MaintenanceSection.vue?raw'
