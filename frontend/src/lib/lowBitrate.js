@@ -122,3 +122,11 @@ export function anyWorking(report) {
       searching(track) || replacementPhase(track.replacement) === 'working'
   )
 }
+
+/**
+ * The choices the server refused, from every answer to a Replace click
+ * (one per chunk; a chunk that waits its turn still lists its refusals).
+ */
+export function refusedOf(answers) {
+  return (answers || []).flatMap((res) => res?.data?.refused || [])
+}

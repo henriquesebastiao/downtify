@@ -15,7 +15,7 @@ import {
 import { t } from '/src/i18n'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
-import { useUi } from '/src/model/ui'
+import { onWaiting } from '/src/model/waiting'
 
 const PAGE_MS = 3000
 const BADGE_MS = 30000
@@ -60,53 +60,17 @@ export function formatBytes(bytes) {
   return `${Math.round(bytes / 1024 ** 2)} MB`
 }
 
-/** A 202 `{waiting: true, ...}` from a job's start route. */
-export function isWaiting(res) {
-  return res?.status === 202 && Boolean(res?.data?.waiting)
-}
-
-/**
- * When a start route answered "waiting in line", say so once and return
- * true: the body is not the job's state, so the caller must not use it.
- */
-export function notifyWaiting(res) {
-  if (!isWaiting(res)) return false
-  const position = res.data.position
-  useUi().toast(t('maintenance.waitingToast', { n: position }), {
-    action: {
-      label: t('maintenance.open'),
-      run: () =>
-        import('/src/router').then((m) => m.default.push('/maintenance')),
-    },
-    timeout: 8000,
-  })
-  load()
-  return true
-}
-
-/**
- * Use a start route's answer as the job's state, unless it says the job
- * is waiting in line (then: one toast, `apply` is not called).
- * Returns true when the answer was applied.
- */
-export function applyUnlessWaiting(res, apply) {
-  if (notifyWaiting(res)) return false
-  apply(res.data)
-  return true
-}
-
-/**
- * Send `files` in chunks; if any chunk was kept in line, say so once
- * for the whole click rather than once per chunk.
- */
-export async function sendInChunks(files, size, send) {
-  let waiting = null
-  for (let i = 0; i < files.length; i += size) {
-    const res = await send(files.slice(i, i + size))
-    if (isWaiting(res)) waiting = res
-  }
-  if (waiting) notifyWaiting(waiting)
-}
+// The answers of start routes that wait in line live in waiting.js (no
+// sign-in state there, so download and settings models can use them);
+// they are re-exported here, and a waiting answer refreshes this view.
+export {
+  applyUnlessWaiting,
+  isWaiting,
+  notifyWaiting,
+  sendInChunks,
+  startedBody,
+} from '/src/model/waiting'
+onWaiting(() => load())
 
 async function load() {
   loading.value = true

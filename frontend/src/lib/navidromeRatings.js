@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 
 import API from '/src/model/api'
+import { startedBody } from '/src/model/waiting'
 import { currentLocale, t } from '/src/i18n'
 
 const FAST_MS = 1500
@@ -144,10 +145,14 @@ export function useNavidromeRatings(getOptions) {
     starting.value = true
     runError.value = ''
     try {
-      const { data } = await API.navidromeRatingsRun({
-        preview,
-        ...getOptions(),
-      })
+      // A run that waits its turn behind other library jobs (202) is
+      // said once; its body is not the job.
+      const data = startedBody(
+        await API.navidromeRatingsRun({
+          preview,
+          ...getOptions(),
+        })
+      )
       if (data?.state) job.value = data
     } catch (err) {
       runError.value = runErrorText(err)
