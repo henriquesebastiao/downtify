@@ -695,18 +695,11 @@ def _slskd_scan_start() -> Callable[[], dict[str, Any]]:
     return lambda: _start('slskd', work)
 
 
-async def slskd_scan() -> dict[str, Any]:
-    """The slskd check, started at once (the Doctor's AI helper, which
-    waits for the Doctor itself)."""
-
-    return _slskd_scan_start()()
-
-
 @router.post('/slskd/scan')
 async def slskd_scan_route() -> Any:
     """Pause the queue, wait for running downloads, then check every
     slskd leftover against the library. Deletes nothing. Takes its turn
-    with the other library jobs."""
+    with the other library jobs (also for the Doctor's AI helper)."""
 
     return await _heavy('doctor_slskd')
 
@@ -820,16 +813,11 @@ def _slskd_clean_start(files: list[str]) -> Callable[[], dict[str, Any]]:
     return lambda: _start('slskd_clean', work)
 
 
-async def slskd_clean(payload: Cleanup) -> dict[str, Any]:
-    """The cleanup, started at once (the Doctor's AI helper)."""
-
-    return _slskd_clean_start(payload.files)()
-
-
 @router.post('/slskd/clean')
 async def slskd_clean_route(payload: Cleanup) -> Any:
     """Delete verified leftovers from the last scan (all of them, or the
-    listed ones), resume the queue, and have Navidrome rescan."""
+    listed ones), resume the queue, and have Navidrome rescan. Takes its
+    turn (also for the Doctor's AI helper)."""
 
     _slskd_clean_start(payload.files)  # refuses now, as it always did
     return await _heavy('doctor_slskd_clean', {'files': list(payload.files)})
@@ -1097,17 +1085,6 @@ def _group_paths(groups: list[PlaylistGroup]) -> list[list[str]]:
     return [[m.path for m in g.members] for g in groups]
 
 
-async def playlists_apply(payload: PlaylistDecisions) -> dict[str, Any]:
-    """The decisions, merged at once (the Doctor's AI helper, which waits
-    for the Doctor itself)."""
-
-    groups, apart, kept = await _decide_playlists(payload)
-    if not groups:
-        return {'job': None, 'apart': apart, 'pairs': kept}
-    start = _playlists_start(_group_paths(groups), apart)
-    return {'job': start(), 'apart': apart}
-
-
 @router.post('/playlists/apply')
 async def playlists_apply_route(payload: PlaylistDecisions) -> Any:
     """Keep the *apart* groups apart (they stop being listed), and merge
@@ -1341,16 +1318,11 @@ def _navidrome_start(
     return lambda: _start('navidrome', work)
 
 
-async def navidrome_repair(payload: NavidromeRepair) -> dict[str, Any]:
-    """The repair, started at once (the Doctor's AI helper)."""
-
-    return _navidrome_start(payload)()
-
-
 @router.post('/navidrome/repair')
 async def navidrome_repair_route(payload: NavidromeRepair) -> Any:
     """Delete playlists the last health check flagged (duplicates and
-    orphans only), optionally switch on M3U import, rescan, re-check."""
+    orphans only), optionally switch on M3U import, rescan, re-check.
+    Takes its turn (also for the Doctor's AI helper)."""
 
     _navidrome_start(payload)  # refuses now, as it always did
     return await _heavy('doctor_navidrome', payload.model_dump())
@@ -1499,12 +1471,7 @@ async def duplicates_merge(payload: DuplicateMerge, request: Request) -> Any:
     """Keep *keep*, move every reference to the copies in *remove* onto
     it, then remove them - to the music trash when it is on."""
 
-    user_id = admin_user(request)
-    _dedupe_start([payload], user_id, many=False)  # refuses now
-    return await _heavy(
-        'doctor_dedupe',
-        {'merges': [payload.model_dump()], 'user_id': user_id, 'many': False},
-    )
+    return await dedupe_one(payload, admin_user(request))
 
 
 def _dedupe_start(
@@ -1531,11 +1498,12 @@ def _dedupe_start(
     return lambda: _start('dedupe', work)
 
 
-def start_dedupe(
+async def dedupe_one(
     payload: DuplicateMerge, user_id: int, *, grouped: bool = True
-) -> dict[str, Any]:
-    """Start the merge of *payload* as the Doctor's job, at once (the
-    Doctor's AI helper, which waits for the Doctor itself).
+) -> Any:
+    """The merge of *payload* as a Doctor job: started when it is its
+    turn, else queued (202). It is checked now (a refusal answers at
+    once) and again when it starts.
 
     *grouped* (the page): only copies the last health check put in one
     group. The AI helper passes ``False`` for copies it found itself (a
@@ -1543,7 +1511,16 @@ def start_dedupe(
     user approved; the merge's own checks still apply.
     """
 
-    return _dedupe_start([payload], user_id, many=False, grouped=grouped)()
+    _dedupe_start([payload], user_id, many=False, grouped=grouped)
+    return await _heavy(
+        'doctor_dedupe',
+        {
+            'merges': [payload.model_dump()],
+            'user_id': user_id,
+            'many': False,
+            'grouped': grouped,
+        },
+    )
 
 
 @router.post('/duplicates/merge-many')
@@ -2827,7 +2804,11 @@ def _build_doctor_dedupe(options: dict[str, Any]) -> Callable[[], Any]:
     if not merges:
         raise jobs.CannotRebuild('The saved run has no merges')
     return _dedupe_start(
-        merges, _user(options), many=bool(options.get('many'))
+        merges,
+        _user(options),
+        many=bool(options.get('many')),
+        # Runs saved before it was kept were the page's (grouped) merges.
+        grouped=options.get('grouped', True) is not False,
     )
 
 

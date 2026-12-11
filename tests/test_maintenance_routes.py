@@ -1856,3 +1856,218 @@ def test_a_queued_scheduled_ratings_run_uses_the_options_saved_now(
     (run,) = started
     assert run['options']['skip_rated'] is True
     assert run['trigger'] == 'schedule'
+
+
+# -- The Doctor's AI helper takes its turn too ----------------------------
+
+
+@pytest.fixture
+def doctor_ready(client, monkeypatch, tmp_path):
+    """A Doctor with fresh findings for every section; ``_start`` only
+    records the job (and makes it the Doctor's running job)."""
+
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        doctor_routes,
+        '_state',
+        {
+            'copies': {
+                'slskd/a.mp3': SimpleNamespace(
+                    file='slskd/a.mp3', status='verified'
+                )
+            },
+            'flagged': {'p1'},
+            'duplicates': {'a.mp3': 0, 'b.mp3': 0},
+        },
+    )
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(doctor_routes, '_m3u_infos', lambda ctx: [])
+    monkeypatch.setattr(
+        doctor_routes, '_group_for', lambda paths, infos=None: _group(paths)
+    )
+    monkeypatch.setattr(
+        doctor_routes,
+        '_kept_apart',
+        lambda: SimpleNamespace(keep=lambda names: 1),
+    )
+    monkeypatch.setattr(doctor_ai, 'POLL_SECONDS', 0.01)
+    started = []
+
+    def start(kind, work):
+        started.append(kind)
+        job = {'id': f'job-{kind}', 'kind': kind, 'state': 'running'}
+        doctor_routes._job.clear()
+        doctor_routes._job.update(job)
+        return dict(job)
+
+    monkeypatch.setattr(doctor_routes, '_start', start)
+    fresh = doctor_ai.Helper()
+    fresh.user_id = 7
+    monkeypatch.setattr(doctor_ai, 'helper', fresh)
+    from downtify.doctor import ai_sections  # noqa: PLC0415
+
+    monkeypatch.setattr(ai_sections, 'helper', fresh)
+    return started
+
+
+def _ai_steps(kind, suggestion):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+    from downtify.doctor import ai_sections  # noqa: F401, PLC0415
+
+    return doctor_ai.APPLIERS[kind]([{'id': 's1', **suggestion}], 7)
+
+
+@pytest.mark.parametrize(
+    ('section', 'suggestion', 'kind', 'saved'),
+    [
+        (
+            'songs',
+            {
+                'decision': 'keep',
+                'keep': 'a.mp3',
+                'remove': ['b.mp3'],
+                'grouped': False,
+                'paths': ['a.mp3', 'b.mp3'],
+            },
+            'doctor_dedupe',
+            {'grouped': False, 'many': False},
+        ),
+        (
+            'playlists',
+            {'decision': 'merge', 'paths': ['a.m3u', 'b.m3u']},
+            'doctor_playlists',
+            {'merge': [['a.m3u', 'b.m3u']]},
+        ),
+        (
+            'slskd',
+            {'files': ['slskd/a.mp3']},
+            'doctor_slskd_clean',
+            {'files': ['slskd/a.mp3']},
+        ),
+        (
+            'navidrome',
+            {'delete': ['p1'], 'enable_m3u_import': False},
+            'doctor_navidrome',
+            {'delete': ['p1']},
+        ),
+    ],
+)
+def test_an_ai_repair_waits_its_turn_while_an_upgrade_runs(
+    client, rig, doctor_ready, section, suggestion, kind, saved
+):
+    _slot_held()
+    ((_ids, start),) = _ai_steps(section, suggestion)
+    out = asyncio.run(start())
+    assert out.status_code == 202
+    assert json.loads(out.body)['waiting'] is True
+    assert _waiting(rig) == [kind]
+    (run,) = rig.coord.view()['waiting']
+    for key, value in saved.items():
+        assert run['options'][key] == value
+    # No Doctor job started beside the upgrade.
+    assert doctor_ready == []
+    assert doctor_routes._job == {}
+
+
+def test_the_ai_slskd_check_waits_its_turn(client, rig, doctor_ready):
+    from downtify.doctor import ai_sections  # noqa: PLC0415
+
+    _slot_held()
+    out = asyncio.run(ai_sections.tool_run_slskd_check({}))
+    assert out['state'] == 'waiting'
+    assert _waiting(rig) == ['doctor_slskd']
+    assert doctor_ready == []
+
+
+def test_the_ai_health_check_waits_while_the_doctor_is_busy(
+    client, rig, doctor_ready, monkeypatch
+):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = asyncio.run(doctor_ai.tool_run_health_check({}))
+    assert out['state'] == 'waiting'
+    assert _waiting(rig) == ['doctor_health']
+
+
+def test_an_ai_apply_waits_then_follows_its_run(client, rig, doctor_ready):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    _slot_held()
+    entry = doctor_ai.helper.add({
+        'kind': 'songs',
+        'decision': 'keep',
+        'keep': 'a.mp3',
+        'remove': ['b.mp3'],
+        'grouped': True,
+        'paths': ['a.mp3', 'b.mp3'],
+        'reason': 'Same song.',
+    })
+
+    def state():
+        (s,) = doctor_ai.helper.status()['suggestions']
+        return s
+
+    async def go():
+        out = await doctor_ai.apply([entry['id']], by='page')
+        assert out['job'] is None
+        assert out['waiting'] is True
+        assert state()['state'] == 'queued'
+        assert _waiting(rig) == ['doctor_dedupe']
+        assert doctor_ready == []
+        # The upgrade ends: the merge gets its turn.
+        app_state.state.upgrade_runner = FakeRunner()
+        await asyncio.to_thread(rig.coord.tick)
+        for _ in range(200):
+            if state()['state'] == 'applying':
+                break
+            await asyncio.sleep(0.01)
+        assert state()['state'] == 'applying'
+        assert state()['job'] == 'job-dedupe'
+        doctor_routes._job['state'] = 'done'
+        for _ in range(200):
+            if state()['state'] == 'applied':
+                break
+            await asyncio.sleep(0.01)
+        assert state()['state'] == 'applied'
+
+    asyncio.run(go())
+    assert doctor_ready == ['dedupe']
+
+
+def test_an_ai_apply_removed_from_the_line_fails(client, rig, doctor_ready):
+    from downtify.doctor import ai as doctor_ai  # noqa: PLC0415
+
+    _slot_held()
+    entry = doctor_ai.helper.add({
+        'kind': 'songs',
+        'decision': 'keep',
+        'keep': 'a.mp3',
+        'remove': ['b.mp3'],
+        'grouped': True,
+        'paths': ['a.mp3', 'b.mp3'],
+        'reason': 'Same song.',
+    })
+
+    def state():
+        (s,) = doctor_ai.helper.status()['suggestions']
+        return s
+
+    async def go():
+        await doctor_ai.apply([entry['id']], by='page')
+        (run,) = rig.coord.view()['waiting']
+        rig.coord.remove(run['run_id'])
+        for _ in range(200):
+            if state()['state'] == 'failed':
+                break
+            await asyncio.sleep(0.01)
+        assert state()['state'] == 'failed'
+
+    asyncio.run(go())
+    assert doctor_ready == []
+
