@@ -2071,3 +2071,86 @@ def test_an_ai_apply_removed_from_the_line_fails(client, rig, doctor_ready):
     asyncio.run(go())
     assert doctor_ready == []
 
+
+# -- Queued runs start again after a restart, from their saved options ----
+
+
+def _restart(rig, monkeypatch, path):
+    """A new coordinator reads the saved line, as after a restart."""
+
+    again = Rig(rig.reading)
+    again.coord.configure(path)
+    monkeypatch.setattr(coordinator_module, 'coordinator', again.coord)
+    return again
+
+
+def test_a_queued_upgrade_run_starts_after_a_restart(
+    client, rig, monkeypatch, tmp_path
+):
+    path = tmp_path / 'maintenance.json'
+    rig.coord.configure(path)
+    _doctor_held(monkeypatch)
+    out = client.post(
+        '/api/library/upgrade/start', json={'categories': ['lyrics']}
+    )
+    _assert_waits(out, rig, 'upgrade_run')
+    again = _restart(rig, monkeypatch, path)
+    assert [r['kind'] for r in again.coord.view()['waiting']] == [
+        'upgrade_run'
+    ]
+    doctor_routes._job['state'] = 'done'
+    again.coord.tick()
+    assert [list(c) for c in app_state.state.upgrade_runner.scans] == [
+        ['lyrics']
+    ]
+
+
+def test_a_queued_merge_many_starts_after_a_restart(
+    client, rig, monkeypatch, tmp_path, doctor_ready
+):
+    path = tmp_path / 'maintenance.json'
+    rig.coord.configure(path)
+    _slot_held()
+    merges = [
+        {'keep': 'a.mp3', 'remove': ['b.mp3']},
+    ]
+    monkeypatch.setattr(doctor_routes, '_check_merges', lambda merges: None)
+    out = client.post(
+        '/api/doctor/duplicates/merge-many', json={'merges': merges}
+    )
+    _assert_waits(out, rig, 'doctor_dedupe')
+    again = _restart(rig, monkeypatch, path)
+    (run,) = again.coord.view()['waiting']
+    assert run['options']['many'] is True
+    built = []
+    real = doctor_routes._dedupe_start
+
+    def spy(merges, user_id, *, many, grouped=True):
+        built.append(([m.keep for m in merges], many, grouped))
+        return real(merges, user_id, many=many, grouped=grouped)
+
+    monkeypatch.setattr(doctor_routes, '_dedupe_start', spy)
+    app_state.state.upgrade_runner = FakeRunner()
+    again.coord.tick()
+    assert built == [(['a.mp3'], True, True)]
+    assert doctor_ready == ['dedupe']
+
+
+def test_a_queued_playlist_repair_starts_after_a_restart(
+    client, rig, monkeypatch, tmp_path, doctor_ready
+):
+    path = tmp_path / 'maintenance.json'
+    rig.coord.configure(path)
+    _slot_held()
+    out = client.post(
+        '/api/doctor/playlists/apply',
+        json={'merge': [['a.m3u', 'b.m3u']], 'apart': []},
+    )
+    _assert_waits(out, rig, 'doctor_playlists')
+    again = _restart(rig, monkeypatch, path)
+    (run,) = again.coord.view()['waiting']
+    assert run['options']['merge'] == [['a.m3u', 'b.m3u']]
+    assert run.get('hand_fix') is True
+    app_state.state.upgrade_runner = FakeRunner()
+    again.coord.tick()
+    assert doctor_ready == ['playlists']
