@@ -24,9 +24,9 @@ export function waitingJob(res, translate) {
   return {
     status: 'queued',
     progress: 0,
-    message: translate('maintenance.waitingToast', {
-      n: res?.data?.position,
-    }),
+    message: res?.data?.ahead_title
+      ? translate('maintenance.queuedAfter', { title: res.data.ahead_title })
+      : translate('maintenance.waitingToast', { n: res?.data?.position }),
   }
 }
 

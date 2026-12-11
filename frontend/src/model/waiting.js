@@ -19,13 +19,22 @@ export function isWaiting(res) {
 }
 
 /**
+ * What a waiting answer says: "Queued: runs after <title>", or its place
+ * in line when the answer doesn't name the job ahead.
+ */
+export function waitingText(data, translate = t) {
+  return data?.ahead_title
+    ? translate('maintenance.queuedAfter', { title: data.ahead_title })
+    : translate('maintenance.waitingToast', { n: data?.position })
+}
+
+/**
  * When a start route answered "waiting in line", say so once and return
  * true: the body is not the job's state, so the caller must not use it.
  */
 export function notifyWaiting(res) {
   if (!isWaiting(res)) return false
-  const position = res.data.position
-  useUi().toast(t('maintenance.waitingToast', { n: position }), {
+  useUi().toast(waitingText(res.data), {
     action: {
       label: t('maintenance.open'),
       run: () =>

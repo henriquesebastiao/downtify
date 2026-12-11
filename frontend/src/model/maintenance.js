@@ -69,6 +69,7 @@ export {
   notifyWaiting,
   sendInChunks,
   startedBody,
+  waitingText,
 } from '/src/model/waiting'
 onWaiting(() => load())
 
@@ -93,6 +94,23 @@ async function start(kind) {
 
 async function remove(runId) {
   await API.removeMaintenanceRun(runId)
+  await load()
+}
+
+/** Put a waiting run at `position` in line (1 = next), then read again. */
+async function moveRun(runId, position) {
+  try {
+    await API.moveMaintenanceRun(runId, position)
+  } finally {
+    // Also after a 404 (it started or was removed meanwhile): show the
+    // line as it is now.
+    await load()
+  }
+}
+
+/** Pause or resume the queue, then read again. */
+async function setPaused(paused) {
+  await API.pauseMaintenance(paused)
   await load()
 }
 
@@ -149,5 +167,15 @@ export function useMaintenance({ fast = false } = {}) {
       else schedule()
     })
   }
-  return { view, loading, failed, load, start, remove, badge }
+  return {
+    view,
+    loading,
+    failed,
+    load,
+    start,
+    remove,
+    moveRun,
+    setPaused,
+    badge,
+  }
 }

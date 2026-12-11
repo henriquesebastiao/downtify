@@ -1,0 +1,116 @@
+<template>
+  <UiPanel :title="t('maintenance.boardTitle')">
+    <template #actions>
+      <UiButton
+        data-pause="toggle"
+        :variant="view.paused ? 'primary' : 'secondary'"
+        size="sm"
+        :icon="view.paused ? 'play' : 'pause'"
+        :loading="busy === 'pause'"
+        @click="emit('pause', !view.paused)"
+      >
+        {{
+          view.paused
+            ? t('maintenance.resumeQueue')
+            : t('maintenance.pauseQueue')
+        }}
+      </UiButton>
+    </template>
+
+    <p v-if="view.paused" class="mb-3 text-[13px] text-warn" role="status">
+      {{ t('maintenance.pausedHint') }}
+    </p>
+    <p v-else-if="view.held" class="mb-3 text-[13px] text-warn" role="status">
+      {{ t('maintenance.heldLowMemory') }}
+    </p>
+
+    <p
+      v-if="!view.running.length && !view.waiting.length"
+      class="text-sm text-muted"
+    >
+      {{ t('maintenance.nothingQueued') }}
+    </p>
+
+    <div v-else class="flex flex-col divide-y divide-line">
+      <div v-for="job in view.running" :key="job.key">
+        <p
+          class="pt-3 text-[11px] font-semibold tracking-wide text-accent uppercase"
+        >
+          {{ t('maintenance.runningTitle') }}
+        </p>
+        <JobRow :job="job" />
+      </div>
+
+      <ol class="flex flex-col divide-y divide-line">
+        <li
+          v-for="(job, index) in view.waiting"
+          :key="job.run_id"
+          :data-run="job.run_id"
+          class="flex items-center justify-between gap-3 py-3"
+        >
+          <div class="flex min-w-0 items-center gap-3">
+            <span
+              class="tabular w-12 shrink-0 text-[11px] font-semibold tracking-wide uppercase"
+              :class="index === 0 ? 'text-accent' : 'text-faint'"
+            >
+              {{ index === 0 ? t('maintenance.next') : job.position }}
+            </span>
+            <p class="min-w-0 truncate text-sm font-semibold text-fg">
+              {{ job.title }}
+            </p>
+          </div>
+          <div class="flex shrink-0 items-center">
+            <UiIconButton
+              v-if="index > 0"
+              data-move="up"
+              icon="chevron-up"
+              :label="t('maintenance.moveUp')"
+              size="sm"
+              :disabled="busy === job.run_id"
+              @click="emit('move', job, job.position - 1)"
+            />
+            <span v-else class="size-8" aria-hidden="true" />
+            <UiIconButton
+              v-if="index < view.waiting.length - 1"
+              data-move="down"
+              icon="chevron-down"
+              :label="t('maintenance.moveDown')"
+              size="sm"
+              :disabled="busy === job.run_id"
+              @click="emit('move', job, job.position + 1)"
+            />
+            <span v-else class="size-8" aria-hidden="true" />
+            <UiIconButton
+              data-move="remove"
+              icon="x"
+              :label="t('maintenance.remove')"
+              size="sm"
+              :disabled="busy === job.run_id"
+              @click="emit('remove', job)"
+            />
+          </div>
+        </li>
+      </ol>
+    </div>
+  </UiPanel>
+</template>
+
+<script setup>
+// The queue board: the job running now, then the ones waiting in line
+// (Next first) with ↑/↓ to move them and ✕ to take them out, and a
+// switch that pauses the whole queue.
+import JobRow from '/src/components/maintenance/JobRow.vue'
+import UiButton from '/src/components/ui/UiButton.vue'
+import UiIconButton from '/src/components/ui/UiIconButton.vue'
+import UiPanel from '/src/components/ui/UiPanel.vue'
+import { useI18n } from '/src/i18n'
+
+defineProps({
+  // GET /api/maintenance: running, waiting (with position), paused, held.
+  view: { type: Object, required: true },
+  // 'pause' while the switch is saving, or the run_id being changed.
+  busy: { type: String, default: '' },
+})
+const emit = defineEmits(['move', 'remove', 'pause'])
+const { t } = useI18n()
+</script>
