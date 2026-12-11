@@ -2414,6 +2414,12 @@ Stop after the track being worked on. The queue is kept, and `POST /api/library/
 
 ---
 
+### `POST /api/library/upgrade/resume`
+
+Continue a paused run with its own categories. Paused by hand, the run still holds the maintenance turn and continues at once. Paused because its last step (the Deemix imports) failed, it takes its turn again: `202 { "waiting": true, "position", "run_id", "ahead_title" }` while another big job runs. `409` when there is nothing to resume or a run is going.
+
+---
+
 ### `POST /api/library/upgrade/cancel`
 
 Drop the rest of the queue. Tracks already upgraded stay upgraded.
@@ -2478,7 +2484,7 @@ Admin. Finish the files being measured, then stop; the rest of the queue is kept
 
 ### `POST /api/library/loudness/resume`
 
-Admin. Continue a paused (or interrupted) queue. `409` while a run is going.
+Admin. Continue a paused (or interrupted) queue where it stopped. Pausing ended the scan's turn, so this takes a new one: `202 { "waiting": true, "position", "run_id", "ahead_title" }` while another big job runs, and the scan continues by itself at its turn. `409` while a run is going. A start or resume asked for while a loudness run waits changes that run: the newest choice is used.
 
 ---
 
@@ -2514,7 +2520,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "title": "Library upgrade",
       "done": 120,
       "total": 900,
-      "step": "lyrics",
+      "step": "",
+      "step_key": "",
       "eta_seconds": 1800,
       "heavy": true,
       "screen": "Upgrade"
@@ -2547,6 +2554,7 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "started_at": "…",
       "finished_at": "…",
       "error": null,
+      "error_code": null,
       "cause_kind": null,
       "cause_title": null,
       "cause_state": null
@@ -2563,7 +2571,7 @@ The whole picture in one reading, as the tick last saw it (the request never wai
 }
 ```
 
-`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which). `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). `503` while Downtify is starting.
+`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which), with the board title of its job. A queue job that started but whose task is not seen yet is listed too, with `key` `"run:<run_id>"` and no progress. `step_key` is the Doctor's own step key (the page says it in the reader's language), else empty. `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). When a waiting run's start was refused, `error` is the refusal in plain words and `error_code` its code (for example `formats_none`), else `null`. `503` while Downtify is starting.
 
 ---
 
