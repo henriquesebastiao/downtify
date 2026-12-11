@@ -148,6 +148,9 @@ class Coordinator:
         self._seq = 0
         #: Notifications decided under the lock, sent once it is released.
         self._notes: list[tuple[str, str]] = []
+        #: Runs ended before their job began, decided under the lock:
+        #: their kind's ``on_drop`` is called once it is released.
+        self._drops: list[dict] = []
 
     def _notify(self, title: str, text: str) -> None:
         """Send a ``maintenance`` notification; never raises (no lock)."""
@@ -164,6 +167,24 @@ class Coordinator:
             notes, self._notes = self._notes, []
         for title, text in notes:
             self._notify(title, text)
+        self._send_drops()
+
+    def _send_drops(self) -> None:
+        """Call ``on_drop`` for the runs collected under the lock (no
+        lock: it may touch the disk). Never raises."""
+
+        with self._lock:
+            drops, self._drops = self._drops, []
+        for run in drops:
+            spec = jobs.get(run['kind'])
+            if spec is None or spec.on_drop is None:
+                continue
+            try:
+                spec.on_drop(dict(run.get('options') or {}))
+            except Exception:
+                logger.opt(exception=True).warning(
+                    'maintenance: could not let go of {}', run['kind']
+                )
 
     def touch(self) -> None:
         """The page was just served: read the sources on every tick for a
@@ -355,6 +376,7 @@ class Coordinator:
                 continue
             self._waiting.remove(other)
             self._finish(other, 'skipped', f'{title} {state}')
+            self._drops.append(other)
             self._notes.append(
                 (
                     f'Skipped: {other_spec.title}',
@@ -375,6 +397,27 @@ class Coordinator:
             return None
         spec = HEAVY_KINDS.get(ahead['kind'])
         return spec.title if spec is not None else ahead['kind']
+
+    def _join(
+        self,
+        run: dict,
+        spec: jobs.JobSpec,
+        options: Optional[dict],
+        start: Optional[Callable[[], Any]],
+    ) -> None:
+        """A request joins *run*, a waiting run of its unique kind: what
+        it asked for is kept with the run's own (``spec.merge``)."""
+
+        if spec.merge is None or options is None:
+            return
+        run['options'] = dict(
+            spec.merge(dict(run.get('options') or {}), dict(options))
+        )
+        # A start built from the old options (kept by a "not ready") is
+        # made again at its turn.
+        if start is None:
+            self._starts.pop(run['run_id'], None)
+        self._save()
 
     def _waiting_answer(self, run: dict) -> dict:
         return {
@@ -512,6 +555,8 @@ class Coordinator:
             if scheduled or spec.unique:
                 for run in self._waiting:
                     if run['kind'] == kind:
+                        if not scheduled:
+                            self._join(run, spec, options, start)
                         return self._waiting_answer(run)
             # Starting again replaces the "stopped by a restart" row.
             self._interrupted = [
@@ -578,7 +623,9 @@ class Coordinator:
                 if run in self._running:
                     self._running.remove(run)
                 self._live.pop(run['run_id'], None)
+                self._drops.append(run)
                 self._save()
+            self._send_drops()
             raise
         return {
             'run_id': run['run_id'],
@@ -588,15 +635,21 @@ class Coordinator:
         }
 
     def remove(self, run_id: str) -> bool:
+        found = False
         with self._lock:
             for group in (self._waiting, self._interrupted):
                 for run in group:
                     if run['run_id'] == run_id:
                         group.remove(run)
                         self._starts.pop(run_id, None)
+                        self._drops.append(run)
                         self._save()
-                        return True
-        return False
+                        found = True
+                        break
+                if found:
+                    break
+        self._send_drops()
+        return found
 
     def move(self, run_id: str, position: int) -> bool:
         """Put a waiting run at *position* (1 is first; clamped to the
@@ -885,7 +938,9 @@ class Coordinator:
                 logger.opt(exception=True).debug('maintenance: cannot build')
                 with self._lock:
                     restarted = self._interrupt(run, str(exc)[:200])
+                    self._drops.append(run)
                     self._save()
+                self._send_drops()
                 if not restarted:
                     self._notify(
                         f'Could not start: {self._title(run["kind"])}',
@@ -897,6 +952,7 @@ class Coordinator:
                 logger.opt(exception=True).debug('maintenance: start failed')
                 with self._lock:
                     self._finish(run, 'failed', str(exc)[:200])
+                    self._drops.append(run)
                     self._save()
                 self._notify(
                     f'Could not start: {HEAVY_KINDS[run["kind"]].title}',

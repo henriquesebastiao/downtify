@@ -46,6 +46,18 @@ class JobSpec:
     hand_fix: bool = False
     #: Only one waiting run of this kind at a time.
     unique: bool = True
+    #: Called with a run's options when the run ends without its job
+    #: having started: removed from the line, failed or skipped before
+    #: it began, or unable to be built. Lets the kind let go of what it
+    #: kept for the run (files waiting to be searched, an upload kept on
+    #: disk). Never called with the coordinator's lock held; may be
+    #: called more than once for one run, so it must not mind.
+    on_drop: Optional[Callable[[dict], None]] = None
+    #: For a ``unique`` kind: a request made while a run of it already
+    #: waits joins that run, and ``merge(waiting_options, new_options)``
+    #: gives the run's options from then on (saved, so a restart keeps
+    #: what both asked for). None: the new request's options are dropped.
+    merge: Optional[Callable[[dict, dict], dict]] = None
 
 
 _specs: dict[str, JobSpec] = {}

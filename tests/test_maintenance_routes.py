@@ -1515,3 +1515,142 @@ def test_replace_audio_is_a_task_while_it_runs(monkeypatch):
     library_tools._end_run(run, 'failed', 'no audio')
     (task,) = notification_routes.replace_audio_tasks()
     assert (task.state, task.error) == ('failed', 'no audio')
+
+
+# -- Task 5 fix round 1 ---------------------------------------------------
+
+
+def _low_bitrate_replace_rig(monkeypatch, names):
+    monkeypatch.setattr(app_state.state, 'downloader', SimpleNamespace())
+    monkeypatch.setattr(low_bitrate_routes, '_replacements', {})
+    monkeypatch.setattr(low_bitrate_routes, '_pending_replace', {})
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_entries',
+        lambda: {n: {'file': n} for n in names},
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes, '_trash_preview', lambda file, user: 'ok'
+    )
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    searched = {
+        'state': 'done',
+        'searched_at': time.time(),
+        'rows': {'c1': {'id': 'c1'}},
+    }
+    monkeypatch.setattr(
+        low_bitrate_routes, '_searches', {n: dict(searched) for n in names}
+    )
+    started = []
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_start_job',
+        lambda file, entry, candidate, row, user: (
+            started.append(file) or f'job-{file}'
+        ),
+    )
+    return started
+
+
+def _replace(client, name):
+    return client.post(
+        '/api/library/low-bitrate/replace',
+        json={'items': [{'file': name, 'candidate': 'c1'}]},
+    )
+
+
+def test_a_removed_low_bitrate_replace_never_happens_later(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    started = _low_bitrate_replace_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    first = _replace(client, 'a.mp3')
+    _assert_waits(first, rig, 'low_bitrate_replace')
+    client.delete(f'/api/maintenance/runs/{first.json()["run_id"]}')
+    assert low_bitrate_routes._pending_replace == {}
+    _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == ['b.mp3']
+
+
+def test_a_low_bitrate_replace_that_fails_at_its_turn_is_let_go(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    started = _low_bitrate_replace_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    _assert_waits(_replace(client, 'a.mp3'), rig, 'low_bitrate_replace')
+    # The trash is switched off while it waits: the run fails at its turn.
+    monkeypatch.setattr(app_state.state, 'library_trash', None)
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (failed,) = rig.coord.view()['history']
+    assert failed['state'] == 'failed'
+    assert low_bitrate_routes._pending_replace == {}
+    monkeypatch.setattr(app_state.state, 'library_trash', object())
+    doctor_routes._job['state'] = 'running'
+    _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert started == ['b.mp3']
+
+
+def _low_bitrate_search_rig(monkeypatch, names):
+    monkeypatch.setattr(low_bitrate_routes, '_pending', {})
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: True)
+    monkeypatch.setattr(
+        low_bitrate_routes, '_entries', lambda: {n: {'file': n} for n in names}
+    )
+    searched = []
+    monkeypatch.setattr(
+        low_bitrate_routes.app_state,
+        'spawn_task',
+        lambda coro, name=None: (
+            searched.extend(coro.cr_frame.f_locals['files']),
+            coro.close(),
+        ),
+    )
+    return searched
+
+
+def _search(client, files):
+    return client.post(
+        '/api/library/low-bitrate/search', json={'files': files}
+    )
+
+
+def test_a_removed_low_bitrate_search_never_happens_later(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    searched = _low_bitrate_search_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    first = _search(client, ['a.mp3'])
+    _assert_waits(first, rig, 'low_bitrate_find')
+    client.delete(f'/api/maintenance/runs/{first.json()["run_id"]}')
+    assert low_bitrate_routes._pending == {}
+    _assert_waits(_search(client, ['b.mp3']), rig, 'low_bitrate_find')
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert searched == ['b.mp3']
+
+
+def test_a_second_low_bitrate_search_is_saved_with_the_waiting_run(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    _low_bitrate_search_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    _assert_waits(_search(client, ['a.mp3']), rig, 'low_bitrate_find')
+    _assert_waits(_search(client, ['b.mp3']), rig, 'low_bitrate_find')
+    (run,) = rig.coord.view()['waiting']
+    assert run['options']['files'] == ['a.mp3', 'b.mp3']
+
+
+def test_a_second_low_bitrate_replace_is_saved_with_the_waiting_run(
+    client, rig, monkeypatch
+):
+    _doctor_held(monkeypatch)
+    _low_bitrate_replace_rig(monkeypatch, ['a.mp3', 'b.mp3'])
+    _assert_waits(_replace(client, 'a.mp3'), rig, 'low_bitrate_replace')
+    _assert_waits(_replace(client, 'b.mp3'), rig, 'low_bitrate_replace')
+    (run,) = rig.coord.view()['waiting']
+    assert [i['file'] for i in run['options']['items']] == ['a.mp3', 'b.mp3']

@@ -362,23 +362,29 @@ async def low_bitrate_search(payload: Files) -> Any:
         return {'queued': 0}
     lossless = payload.include_lossless
     # Every request adds its files here. The coordinator keeps one run per
-    # kind in line, so a later request's own start may never be called:
-    # whichever start does run takes everything pending.
+    # kind in line: a later request joins the waiting run (its files are
+    # added to the run's options, see _merge_search), and that run's
+    # start takes them all.
     for file in files:
         _pending[file] = (entries[file], lossless)
     return await maintenance_gate.run(
         'low_bitrate_find',
-        options={'files': files, 'include_lossless': lossless},
+        options={
+            'files': files,
+            'include_lossless': lossless,
+            'lossless_files': files if lossless else [],
+        },
     )
 
 
-def _search_start() -> dict[str, Any]:
-    """Search for everything pending: ``{queued}``."""
+def _search_start(files: Optional[list[str]] = None) -> dict[str, Any]:
+    """Search for the pending *files* (every pending file when None):
+    ``{queued}``."""
 
     if not _slskd_ready():
         raise HTTPException(409, detail={'code': 'slskd_off'})
-    taken = dict(_pending)
-    _pending.clear()
+    wanted = list(_pending) if files is None else files
+    taken = {f: _pending.pop(f) for f in wanted if f in _pending}
     # Marked queued only now, so a search that waits its turn is not
     # taken for one that is running.
     chosen: dict[bool, dict[str, Any]] = {}
@@ -405,7 +411,8 @@ def _build_low_bitrate_find(options: dict[str, Any]) -> Any:
     if not isinstance(files, list):
         # Saved before the files were (only their number).
         raise jobs.CannotRebuild('The saved search has no files')
-    lossless = bool(options.get('include_lossless'))
+    default = bool(options.get('include_lossless'))
+    lossless_files = options.get('lossless_files')
     # After a restart the files asked for are no longer pending: read
     # them from the library again (in the coordinator's thread).
     lost = [
@@ -418,8 +425,40 @@ def _build_low_bitrate_find(options: dict[str, Any]) -> Any:
         entries = _entries()
         for file in lost:
             if file in entries:
+                lossless = (
+                    file in lossless_files
+                    if isinstance(lossless_files, list)
+                    else default
+                )
                 _pending[file] = (entries[file], lossless)
-    return _search_start
+    # Only this run's own files: one removed from the line, or one that
+    # failed at its turn, left nothing behind (see _drop_search).
+    return lambda: _search_start(list(files))
+
+
+def _merge_search(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """A search asked for while one waits joins it (saved, for a
+    restart)."""
+
+    files = list(old.get('files') or [])
+    files += [f for f in new.get('files') or [] if f not in files]
+    lossless = [
+        *(old.get('lossless_files') or []),
+        *(new.get('lossless_files') or []),
+    ]
+    return {
+        'files': files,
+        'include_lossless': bool(old.get('include_lossless'))
+        or bool(new.get('include_lossless')),
+        'lossless_files': list(dict.fromkeys(lossless)),
+    }
+
+
+def _drop_search(options: dict[str, Any]) -> None:
+    """A search that never began lets go of its pending files."""
+
+    for file in options.get('files') or []:
+        _pending.pop(file, None)
 
 
 # ── Replace ─────────────────────────────────────────────────────────────
@@ -549,17 +588,20 @@ async def low_bitrate_replace(payload: Choices, request: Request) -> Any:
     }
 
 
-def _replace_start() -> dict[str, Any]:
-    """Start every pending replacement that still can be:
-    ``{started, refused}``. One refused now is shown on the page as
-    failed (nobody may be waiting for this answer)."""
+def _replace_start(files: Optional[list[str]] = None) -> dict[str, Any]:
+    """Start the pending replacements of *files* (every pending one when
+    None) that still can be: ``{started, refused}``. One refused now is
+    shown on the page as failed (nobody may be waiting for this
+    answer)."""
 
     if app_state.state.downloader is None:
         raise HTTPException(503, detail={'code': 'not_ready'})
     if app_state.state.library_trash is None:
         raise HTTPException(409, detail={'code': 'trash_off'})
-    taken = dict(_pending_replace)
-    _pending_replace.clear()
+    wanted = list(_pending_replace) if files is None else files
+    taken = {
+        f: _pending_replace.pop(f) for f in wanted if f in _pending_replace
+    }
     started: list[dict[str, str]] = []
     refused: list[dict[str, Any]] = []
     for file, (candidate, entry, user_id) in taken.items():
@@ -597,12 +639,37 @@ def _build_low_bitrate_replace(options: dict[str, Any]) -> Any:
     items = options.get('items')
     if not isinstance(items, list) or not items:
         raise jobs.CannotRebuild('The saved run has no files')
-    if not _pending_replace:
+    files = [str(i.get('file')) for i in items if isinstance(i, dict)]
+    if not any(f in _pending_replace for f in files):
         # A restart lost the searches the choices came from.
         raise jobs.CannotRebuild(
             'The search results are gone after a restart: search again'
         )
-    return _replace_start
+    # Only this run's own choices (see _drop_replace).
+    return lambda: _replace_start(files)
+
+
+def _merge_replace(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """Choices made while a replacement waits join it; a newer choice
+    for the same file wins (as in _pending_replace)."""
+
+    items = {
+        i['file']: i
+        for i in [*(old.get('items') or []), *(new.get('items') or [])]
+        if isinstance(i, dict) and i.get('file')
+    }
+    return {
+        'items': list(items.values()),
+        'user_id': new.get('user_id', old.get('user_id')),
+    }
+
+
+def _drop_replace(options: dict[str, Any]) -> None:
+    """Replacements that never began let go of their pending choices."""
+
+    for item in options.get('items') or []:
+        if isinstance(item, dict):
+            _pending_replace.pop(str(item.get('file')), None)
 
 
 def _job_song(file: str, entry: dict[str, Any], candidate: str) -> dict:
@@ -858,6 +925,8 @@ def _register_kinds() -> None:
                 # Not the replacements' task ("Low bitrate: replacing").
                 task_title_prefix='Low bitrate: searching',
                 build=_build_low_bitrate_find,
+                on_drop=_drop_search,
+                merge=_merge_search,
             )
         )
     jobs.register(
@@ -869,6 +938,8 @@ def _register_kinds() -> None:
             'Low bitrate: replacing',
             build=_build_low_bitrate_replace,
             after=('low_bitrate_find',),
+            on_drop=_drop_replace,
+            merge=_merge_replace,
         )
     )
 

@@ -1075,3 +1075,154 @@ def test_resumed_run_starts_once_when_its_job_does_not_come_back(
     again.coord.tick()
     assert built == [1]
     assert _waiting_kinds(again) == ['loudness']
+
+
+# -- on_drop and merge (Task 5 fix round 1) -------------------------------
+
+
+def _dropping(registry, kind, dropped, build=None, **kwargs):
+    registry.register(
+        _spec(
+            kind,
+            build=build or (lambda options: lambda: None),
+            on_drop=lambda options: dropped.append(dict(options)),
+            **kwargs,
+        )
+    )
+
+
+def test_a_removed_run_is_dropped(registry):
+    dropped = []
+    _dropping(registry, 'dropme', dropped)
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    out = rig.coord.request('dropme', None, options={'files': ['a']})
+    assert out['state'] == 'waiting'
+    assert rig.coord.remove(out['run_id'])
+    assert dropped == [{'files': ['a']}]
+
+
+def test_a_run_that_fails_at_its_turn_is_dropped(registry):
+    dropped = []
+
+    def build(options):
+        def start():
+            raise RuntimeError('slskd_off')
+
+        return start
+
+    _dropping(registry, 'dropme', dropped, build=build)
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    rig.coord.request('dropme', None, options={'files': ['a']})
+    rig.tasks = []
+    rig.coord.tick()
+    assert dropped == [{'files': ['a']}]
+
+
+def test_a_run_that_cannot_be_built_is_dropped(registry):
+    dropped = []
+
+    def build(options):
+        raise CannotRebuild('gone')
+
+    _dropping(registry, 'dropme', dropped, build=build)
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    rig.coord.request('dropme', None, options={'files': ['a']})
+    rig.tasks = []
+    rig.coord.tick()
+    assert dropped == [{'files': ['a']}]
+
+
+def test_a_skipped_dependent_is_dropped(registry):
+    dropped = []
+    _dropping(registry, 'dropme', dropped, after=('doctor_formats',))
+    rig = Rig()
+    out = rig.coord.request('doctor_formats', lambda: None)
+    assert out['state'] == 'running'
+    rig.coord.request('dropme', None, options={'files': ['a']})
+    rig.tasks = [formats_task()]
+    rig.coord.tick()
+    rig.tasks = [formats_task('failed')]
+    rig.coord.tick()
+    assert dropped == [{'files': ['a']}]
+
+
+def test_an_immediate_start_that_fails_is_dropped(registry):
+    dropped = []
+
+    def build(options):
+        def start():
+            raise RuntimeError('refused')
+
+        return start
+
+    _dropping(registry, 'dropme', dropped, build=build)
+    rig = Rig()
+    with pytest.raises(RuntimeError):
+        rig.coord.request('dropme', None, options={'files': ['a']})
+    assert dropped == [{'files': ['a']}]
+
+
+def test_a_run_that_starts_is_not_dropped(registry):
+    dropped = []
+    _dropping(registry, 'dropme', dropped)
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    rig.coord.request('dropme', None, options={'files': ['a']})
+    rig.tasks = []
+    rig.coord.tick()
+    assert dropped == []
+
+
+def test_a_failing_on_drop_is_only_logged(registry):
+    def boom(options):
+        raise OSError('disk')
+
+    registry.register(
+        _spec('dropme', build=lambda o: lambda: None, on_drop=boom)
+    )
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    out = rig.coord.request('dropme', None)
+    assert rig.coord.remove(out['run_id'])
+
+
+def test_a_second_request_merges_its_options_into_the_waiting_run(
+    registry, tmp_path
+):
+    def merge(old, new):
+        return {'files': old['files'] + new['files']}
+
+    registry.register(
+        _spec('merged', build=lambda o: lambda: None, merge=merge)
+    )
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path)
+    rig.tasks = [doctor_task()]
+    first = rig.coord.request('merged', None, options={'files': ['a']})
+    second = rig.coord.request('merged', None, options={'files': ['b']})
+    assert first['run_id'] == second['run_id']
+    (run,) = rig.coord.view()['waiting']
+    assert run['options'] == {'files': ['a', 'b']}
+    saved = json.loads(path.read_text(encoding='utf-8'))
+    assert saved['waiting'][0]['options'] == {'files': ['a', 'b']}
+
+
+def test_a_scheduled_request_merges_nothing(registry):
+    calls = []
+    registry.register(
+        _spec(
+            'merged',
+            build=lambda o: lambda: None,
+            merge=lambda old, new: calls.append(1) or old,
+        )
+    )
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    rig.coord.request('merged', None, options={'files': ['a']})
+    rig.coord.request(
+        'merged', None, options={'files': ['b']}, scheduled=True
+    )
+    assert calls == []
