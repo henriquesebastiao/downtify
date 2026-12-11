@@ -393,6 +393,21 @@ export default {
     causeStopped: '«{title}» è stato fermato',
     startRunning: 'In corso',
     startWaiting: 'In attesa',
+    sectionRunning: 'In corso {percent}%',
+    sectionQueued: 'In coda, n. {position}',
+    sectionUpgradeCount: {
+      one: '{count} brano può essere migliorato',
+      other: '{count} brani possono essere migliorati',
+    },
+    sectionYoutubeCount: {
+      one: '{count} senza copia da slskd',
+      other: '{count} senza copia da slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} brano a basso bitrate',
+      other: '{count} brani a basso bitrate',
+    },
+    editInSettings: 'Modifica nelle Impostazioni',
   },
   nav: {
     main: 'Principale',
@@ -4244,7 +4259,6 @@ export default {
     title: 'Rapporto sui bitrate bassi',
     subtitle:
       'File sotto un certo bitrate e copie migliori da Soulseek con cui sostituirli.',
-    backToUpgrade: 'Miglioramento della libreria',
     adminOnly: 'Solo gli amministratori possono vederlo',
     howItWorks:
       'Non cambia nulla finché non approvi una copia. Trova cerca su Soulseek (slskd) e non scrive nulla. Sostituisci scarica la copia che hai scelto, le dà tag, copertina e testo del vecchio file, ci sposta ogni playlist, Mi piace e valutazione, e mette il vecchio file nel cestino, da dove puoi ripristinarlo.',
@@ -4360,7 +4374,6 @@ export default {
     title: 'Migliora i download da YouTube',
     subtitle:
       'Sostituisci i brani arrivati da YouTube con copie di qualità reale da Soulseek.',
-    backToUpgrade: 'Miglioramento della libreria',
     adminOnly: 'Solo gli amministratori possono vederlo',
     trueQualityTitle: 'Cosa dà davvero YouTube',
     trueQuality:

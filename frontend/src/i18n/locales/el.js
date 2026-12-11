@@ -392,6 +392,21 @@ export default {
     causeStopped: 'Το «{title}» σταμάτησε',
     startRunning: 'Εκτελείται',
     startWaiting: 'Σε αναμονή',
+    sectionRunning: 'Εκτελείται {percent}%',
+    sectionQueued: 'Σε αναμονή, #{position}',
+    sectionUpgradeCount: {
+      one: '{count} τραγούδι μπορεί να βελτιωθεί',
+      other: '{count} τραγούδια μπορούν να βελτιωθούν',
+    },
+    sectionYoutubeCount: {
+      one: '{count} χωρίς αντίγραφο από το slskd',
+      other: '{count} χωρίς αντίγραφο από το slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} τραγούδι χαμηλού bitrate',
+      other: '{count} τραγούδια χαμηλού bitrate',
+    },
+    editInSettings: 'Αλλαγή στις Ρυθμίσεις',
   },
   nav: {
     main: 'Κύριο',
@@ -4271,7 +4286,6 @@ export default {
     title: 'Αναφορά χαμηλού bitrate',
     subtitle:
       'Αρχεία κάτω από ένα bitrate και καλύτερα αντίγραφα από το Soulseek για να τα αντικαταστήσουν.',
-    backToUpgrade: 'Αναβάθμιση βιβλιοθήκης',
     adminOnly: 'Μόνο οι διαχειριστές μπορούν να το δουν',
     howItWorks:
       'Τίποτα δεν αλλάζει μέχρι να εγκρίνετε ένα αντίγραφο. Η Εύρεση ψάχνει στο Soulseek (slskd) και δεν γράφει τίποτα. Η Αντικατάσταση κατεβάζει το αντίγραφο που διαλέξατε, του δίνει τις ετικέτες, το εξώφυλλο και τους στίχους του παλιού αρχείου, μεταφέρει σε αυτό κάθε λίστα, like και βαθμολογία και βάζει το παλιό αρχείο στον κάδο μουσικής, από όπου μπορείτε να το επαναφέρετε.',
@@ -4388,7 +4402,6 @@ export default {
     title: 'Αναβάθμιση λήψεων από το YouTube',
     subtitle:
       'Αντικαταστήστε τα τραγούδια που ήρθαν από το YouTube με αντίγραφα πραγματικής ποιότητας από το Soulseek.',
-    backToUpgrade: 'Αναβάθμιση βιβλιοθήκης',
     adminOnly: 'Μόνο οι διαχειριστές μπορούν να το δουν',
     trueQualityTitle: 'Τι δίνει πραγματικά το YouTube',
     trueQuality:

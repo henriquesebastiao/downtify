@@ -377,6 +377,21 @@ export default {
     causeStopped: '„{title}“ беше спряна',
     startRunning: 'Изпълнява се',
     startWaiting: 'Чака',
+    sectionRunning: 'Изпълнява се {percent}%',
+    sectionQueued: 'На опашката, №{position}',
+    sectionUpgradeCount: {
+      one: '{count} песен може да се подобри',
+      other: '{count} песни могат да се подобрят',
+    },
+    sectionYoutubeCount: {
+      one: '{count} без копие от slskd',
+      other: '{count} без копие от slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} песен с нисък битрейт',
+      other: '{count} песни с нисък битрейт',
+    },
+    editInSettings: 'Промяна в Настройки',
   },
   nav: {
     main: 'Основно',
@@ -4194,7 +4209,6 @@ export default {
     title: 'Отчет за нисък битрейт',
     subtitle:
       'Файлове под даден битрейт и по-добри копия от Soulseek, с които да ги замените.',
-    backToUpgrade: 'Подобри библиотеката',
     adminOnly: 'Само администратори могат да виждат това',
     howItWorks:
       'Нищо не се променя, докато не одобрите копие. Намери търси в Soulseek (slskd) и не записва нищо. Замени изтегля избраното копие, дава му таговете, обложката и текста на стария файл, прехвърля върху него всички плейлисти, харесвания и оценки и слага стария файл в музикалното кошче, откъдето можете да го възстановите.',
@@ -4309,7 +4323,6 @@ export default {
     title: 'Подобри изтеглянията от YouTube',
     subtitle:
       'Замени песните, дошли от YouTube, с копия с истинско качество от Soulseek.',
-    backToUpgrade: 'Подобри библиотеката',
     adminOnly: 'Само администратори могат да виждат това',
     trueQualityTitle: 'Какво всъщност дава YouTube',
     trueQuality:

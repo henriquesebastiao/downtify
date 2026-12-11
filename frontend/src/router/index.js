@@ -47,21 +47,21 @@ const routes = [
     // Library maintenance: scan what's on disk and repair it.
     path: '/library/upgrade',
     name: 'Upgrade',
-    component: () => import('/src/views/UpgradeView.vue'),
+    redirect: { name: 'Maintenance' },
   },
   {
     // Library files under a bitrate (admins), and better copies from
     // Soulseek to replace them with, one approval at a time.
     path: '/library/low-bitrate',
     name: 'LowBitrate',
-    component: () => import('/src/views/LowBitrateView.vue'),
+    redirect: { name: 'Maintenance' },
   },
   {
     // Songs that really came from YouTube (about 128–160 kbps whatever
     // their label says), replaced by real Soulseek copies (admins).
     path: '/library/youtube-upgrade',
     name: 'YoutubeUpgrade',
-    component: () => import('/src/views/YoutubeUpgradeView.vue'),
+    redirect: { name: 'Maintenance' },
   },
   {
     // Library storage and usage (admins): size, growth, downloads and

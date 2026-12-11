@@ -374,6 +374,21 @@ export default {
     causeStopped: '"{title}" 작업이 중지됐어요',
     startRunning: '실행 중',
     startWaiting: '대기 중',
+    sectionRunning: '실행 중 {percent}%',
+    sectionQueued: '대기 중, {position}번째',
+    sectionUpgradeCount: {
+      one: '개선할 수 있는 노래 {count}곡',
+      other: '개선할 수 있는 노래 {count}곡',
+    },
+    sectionYoutubeCount: {
+      one: 'slskd 사본 없음 {count}곡',
+      other: 'slskd 사본 없음 {count}곡',
+    },
+    sectionLowBitrateCount: {
+      one: '저비트레이트 노래 {count}곡',
+      other: '저비트레이트 노래 {count}곡',
+    },
+    editInSettings: '설정에서 편집',
   },
   nav: {
     main: '메인',
@@ -4171,7 +4186,6 @@ export default {
     title: '낮은 비트레이트 보고서',
     subtitle:
       '특정 비트레이트 미만인 파일과, 이를 대체할 Soulseek의 더 나은 사본.',
-    backToUpgrade: '라이브러리 업그레이드',
     adminOnly: '관리자만 볼 수 있습니다',
     howItWorks:
       '사본을 승인하기 전에는 아무것도 바뀌지 않습니다. 찾기는 Soulseek(slskd)에서 검색만 하고 아무것도 쓰지 않습니다. 교체는 고른 사본을 내려받아 이전 파일의 태그, 커버, 가사를 입히고, 모든 플레이리스트·좋아요·평점을 옮긴 뒤, 이전 파일을 음악 휴지통에 넣습니다. 휴지통에서 복원할 수 있습니다.',
@@ -4285,7 +4299,6 @@ export default {
   youtubeUpgrade: {
     title: 'YouTube 다운로드 업그레이드',
     subtitle: 'YouTube에서 받은 곡을 Soulseek의 진짜 고음질 사본으로 바꿉니다.',
-    backToUpgrade: '라이브러리 업그레이드',
     adminOnly: '관리자만 볼 수 있습니다',
     trueQualityTitle: 'YouTube가 실제로 주는 음질',
     trueQuality:

@@ -372,6 +372,21 @@ export default {
     causeStopped: '{title} was stopped',
     startRunning: 'Running',
     startWaiting: 'Waiting',
+    sectionRunning: 'Running {percent}%',
+    sectionQueued: 'Queued, #{position}',
+    sectionUpgradeCount: {
+      one: '{count} song can be improved',
+      other: '{count} songs can be improved',
+    },
+    sectionYoutubeCount: {
+      one: '{count} without a slskd copy',
+      other: '{count} without a slskd copy',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} low-bitrate song',
+      other: '{count} low-bitrate songs',
+    },
+    editInSettings: 'Edit in Settings',
   },
   nav: {
     main: 'Main',
@@ -4137,7 +4152,6 @@ export default {
     title: 'Low-bitrate report',
     subtitle:
       'Files under a bitrate, and better copies from Soulseek to replace them with.',
-    backToUpgrade: 'Library upgrade',
     adminOnly: 'Only admins can see this',
     howItWorks:
       'Nothing changes until you approve a copy. Find looks on Soulseek (slskd) and writes nothing. Replace downloads the copy you picked, gives it the old file’s tags, cover and lyrics, moves every playlist, like and rating onto it, and puts the old file in the music trash, where you can restore it.',
@@ -4252,7 +4266,6 @@ export default {
     title: 'Upgrade YouTube downloads',
     subtitle:
       'Swap songs that came from YouTube for real-quality copies from Soulseek.',
-    backToUpgrade: 'Library upgrade',
     adminOnly: 'Only admins can see this',
     trueQualityTitle: 'What YouTube really gives',
     trueQuality:

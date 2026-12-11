@@ -355,6 +355,21 @@ export default {
     causeStopped: '「{title}」已被停止',
     startRunning: '執行中',
     startWaiting: '等待中',
+    sectionRunning: '執行中 {percent}%',
+    sectionQueued: '排隊中，第 {position} 位',
+    sectionUpgradeCount: {
+      one: '{count} 首歌曲可改善',
+      other: '{count} 首歌曲可改善',
+    },
+    sectionYoutubeCount: {
+      one: '{count} 首沒有 slskd 副本',
+      other: '{count} 首沒有 slskd 副本',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} 首低位元率歌曲',
+      other: '{count} 首低位元率歌曲',
+    },
+    editInSettings: '在設定中編輯',
   },
   nav: {
     main: '主選單',
@@ -3976,7 +3991,6 @@ export default {
   lowBitrate: {
     title: '低位元率報告',
     subtitle: '低於某個位元率的檔案，以及可用來取代它們的 Soulseek 更佳副本。',
-    backToUpgrade: '升級媒體庫',
     adminOnly: '僅管理員可見',
     howItWorks:
       '在你核准某個副本之前，什麼都不會改變。「尋找」在 Soulseek（slskd）上搜尋，不會寫入任何內容。「取代」會下載你選的副本，賦予它舊檔案的標籤、封面和歌詞，把所有播放清單、喜歡和評分轉到它上面，並把舊檔案放進音樂垃圾桶，你可以從那裡還原。',
@@ -4088,7 +4102,6 @@ export default {
   youtubeUpgrade: {
     title: '升級 YouTube 下載',
     subtitle: '把來自 YouTube 的歌曲換成 Soulseek 上真正高音質的副本。',
-    backToUpgrade: '升級媒體庫',
     adminOnly: '僅管理員可見',
     trueQualityTitle: 'YouTube 實際給的音質',
     trueQuality:

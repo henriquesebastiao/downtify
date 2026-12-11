@@ -63,3 +63,26 @@ export function autoOpen(runs) {
     if (SECTION_IDS.includes(run.section)) setOpen(run.section, true)
   }
 }
+
+/**
+ * What a section's header says, from GET /api/maintenance: its running
+ * job ({state:'running', percent|null}), else its first waiting job
+ * ({state:'waiting', position}), else its count ({state:'count', count}).
+ * Null when there's nothing to say (an unknown count is never "0").
+ */
+export function sectionStatus(view, id) {
+  const running = (view?.running || []).find((run) => run.section === id)
+  if (running) {
+    const percent = running.total
+      ? Math.min(100, Math.round((100 * running.done) / running.total))
+      : null
+    return { state: 'running', percent }
+  }
+  const waiting = (view?.waiting || [])
+    .filter((run) => run.section === id)
+    .sort((a, b) => a.position - b.position)[0]
+  if (waiting) return { state: 'waiting', position: waiting.position }
+  const count = view?.sections?.[id]?.count
+  if (typeof count === 'number') return { state: 'count', count }
+  return null
+}

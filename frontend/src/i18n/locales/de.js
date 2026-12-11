@@ -392,6 +392,21 @@ export default {
     causeStopped: '„{title}“ wurde gestoppt',
     startRunning: 'Läuft',
     startWaiting: 'Wartet',
+    sectionRunning: 'Läuft, {percent} %',
+    sectionQueued: 'Wartet, Nr. {position}',
+    sectionUpgradeCount: {
+      one: '{count} Song lässt sich verbessern',
+      other: '{count} Songs lassen sich verbessern',
+    },
+    sectionYoutubeCount: {
+      one: '{count} ohne slskd-Kopie',
+      other: '{count} ohne slskd-Kopie',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} Song mit niedriger Bitrate',
+      other: '{count} Songs mit niedriger Bitrate',
+    },
+    editInSettings: 'In den Einstellungen ändern',
   },
   nav: {
     main: 'Hauptmenü',
@@ -4295,7 +4310,6 @@ export default {
     title: 'Bericht zu niedriger Bitrate',
     subtitle:
       'Dateien unter einer Bitrate und bessere Kopien aus Soulseek, um sie zu ersetzen.',
-    backToUpgrade: 'Bibliothek verbessern',
     adminOnly: 'Nur Admins können das sehen',
     howItWorks:
       'Nichts ändert sich, bis du eine Kopie freigibst. Suchen schaut in Soulseek (slskd) nach und schreibt nichts. Ersetzen lädt die gewählte Kopie herunter, gibt ihr Tags, Cover und Songtext der alten Datei, überträgt jede Playlist, jedes Like und jede Bewertung darauf und legt die alte Datei in den Musik-Papierkorb, wo du sie wiederherstellen kannst.',
@@ -4411,7 +4425,6 @@ export default {
     title: 'YouTube-Downloads verbessern',
     subtitle:
       'Ersetze Songs von YouTube durch Kopien in echter Qualität von Soulseek.',
-    backToUpgrade: 'Bibliothek verbessern',
     adminOnly: 'Nur Admins können das sehen',
     trueQualityTitle: 'Was YouTube wirklich liefert',
     trueQuality:

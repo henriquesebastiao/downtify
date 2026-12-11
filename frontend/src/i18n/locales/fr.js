@@ -392,6 +392,21 @@ export default {
     causeStopped: '« {title} » a été arrêté',
     startRunning: 'En cours',
     startWaiting: 'En attente',
+    sectionRunning: 'En cours {percent} %',
+    sectionQueued: 'En attente, nº {position}',
+    sectionUpgradeCount: {
+      one: '{count} titre peut être amélioré',
+      other: '{count} titres peuvent être améliorés',
+    },
+    sectionYoutubeCount: {
+      one: '{count} sans copie slskd',
+      other: '{count} sans copie slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} titre à faible débit',
+      other: '{count} titres à faible débit',
+    },
+    editInSettings: 'Modifier dans les Paramètres',
   },
   nav: {
     main: 'Principal',
@@ -4277,7 +4292,6 @@ export default {
     title: 'Rapport de faible débit',
     subtitle:
       'Les fichiers sous un débit donné, et de meilleures copies sur Soulseek pour les remplacer.',
-    backToUpgrade: 'Améliorer la bibliothèque',
     adminOnly: 'Seuls les administrateurs peuvent voir ceci',
     howItWorks:
       'Rien ne change tant que vous n’approuvez pas une copie. Rechercher interroge Soulseek (slskd) sans rien écrire. Remplacer télécharge la copie choisie, lui donne les tags, la pochette et les paroles de l’ancien fichier, y reporte chaque playlist, j’aime et note, et place l’ancien fichier dans la corbeille musicale, d’où vous pouvez le restaurer.',
@@ -4393,7 +4407,6 @@ export default {
     title: 'Améliorer les téléchargements YouTube',
     subtitle:
       'Remplacez les morceaux venus de YouTube par des copies de vraie qualité depuis Soulseek.',
-    backToUpgrade: 'Améliorer la bibliothèque',
     adminOnly: 'Seuls les administrateurs peuvent voir ceci',
     trueQualityTitle: 'Ce que YouTube donne vraiment',
     trueQuality:

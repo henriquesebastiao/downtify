@@ -348,6 +348,21 @@ export default {
     causeStopped: '“{title}”已被停止',
     startRunning: '运行中',
     startWaiting: '等待中',
+    sectionRunning: '运行中 {percent}%',
+    sectionQueued: '排队中，第 {position} 位',
+    sectionUpgradeCount: {
+      one: '{count} 首歌曲可改进',
+      other: '{count} 首歌曲可改进',
+    },
+    sectionYoutubeCount: {
+      one: '{count} 首没有 slskd 副本',
+      other: '{count} 首没有 slskd 副本',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} 首低码率歌曲',
+      other: '{count} 首低码率歌曲',
+    },
+    editInSettings: '在设置中编辑',
   },
   nav: {
     main: '主菜单',
@@ -3921,7 +3936,6 @@ export default {
   lowBitrate: {
     title: '低码率报告',
     subtitle: '低于某个码率的文件，以及可用来替换它们的 Soulseek 更佳副本。',
-    backToUpgrade: '升级音乐库',
     adminOnly: '仅管理员可见',
     howItWorks:
       '在你批准某个副本之前，什么都不会改变。“查找”在 Soulseek（slskd）上搜索，不写入任何内容。“替换”会下载你选的副本，赋予它旧文件的标签、封面和歌词，把所有播放列表、喜欢和评分转到它上面，并把旧文件放进音乐回收站，你可以从那里恢复。',
@@ -4033,7 +4047,6 @@ export default {
   youtubeUpgrade: {
     title: '升级 YouTube 下载',
     subtitle: '把来自 YouTube 的歌曲换成 Soulseek 上真正高音质的副本。',
-    backToUpgrade: '升级音乐库',
     adminOnly: '仅管理员可见',
     trueQualityTitle: 'YouTube 实际给出的音质',
     trueQuality:

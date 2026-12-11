@@ -19,8 +19,60 @@ globalThis.__vueH = h
 vi.mock('/src/components/ui/UiBadge.vue', () => stubs.element('badge'))
 vi.mock('/src/components/ui/AppIcon.vue', () => stubs.element('icon'))
 
+// The Maintenance page, with everything but its sections stubbed.
+for (const [path, tag] of Object.entries({
+  '/src/components/library/PageHeader.vue': 'page-header',
+  '/src/components/maintenance/MemoryPanel.vue': 'memory-panel',
+  '/src/components/maintenance/QueueBoard.vue': 'queue-board',
+  '/src/components/maintenance/RatingsPanel.vue': 'ratings-panel',
+  '/src/components/maintenance/RecentList.vue': 'recent-list',
+  '/src/components/maintenance/SlskdSettingsLine.vue': 'slskd-line',
+  '/src/components/maintenance/sections/UpgradeSection.vue': 'upgrade-body',
+  '/src/components/maintenance/sections/YoutubeUpgradeSection.vue':
+    'youtube-body',
+  '/src/components/maintenance/sections/LowBitrateSection.vue': 'low-body',
+  '/src/components/ui/UiButton.vue': 'button-stub',
+  '/src/components/ui/UiEmpty.vue': 'empty',
+  '/src/components/ui/UiPanel.vue': 'panel',
+  '/src/components/ui/UiPanelSkeleton.vue': 'skeleton',
+})) {
+  vi.doMock(path, () => stubs.element(tag))
+}
+// Built for the browser, like the section mounted on its own below.
+async function clientSection() {
+  const { default: actual } = await vi.importActual(
+    '/src/components/maintenance/MaintenanceSection.vue'
+  )
+  const { default: source } =
+    await import('/src/components/maintenance/MaintenanceSection.vue?raw')
+  return { default: forClient(actual, source) }
+}
+vi.mock('/src/components/maintenance/MaintenanceSection.vue', clientSection)
+const page = vi.hoisted(() => ({ view: null }))
+vi.mock('/src/model/maintenance', async () => {
+  const { ref } = await import('vue')
+  return {
+    useMaintenance: () => ({
+      view: ref(page.view),
+      loading: ref(false),
+      failed: ref(false),
+      load: () => {},
+    }),
+    isWaiting: () => false,
+    notifyWaiting: () => {},
+    queueState: () => '',
+  }
+})
+vi.mock('/src/model/auth', async () => {
+  const { ref } = await import('vue')
+  return { useAuth: () => ({ isAdmin: ref(true) }) }
+})
+vi.mock('/src/model/ui', () => ({ useUi: () => ({ toast: () => {} }) }))
+vi.mock('/src/model/api', () => ({ default: {} }))
+
 import MaintenanceSection from '../components/maintenance/MaintenanceSection.vue'
 import sectionSource from '../components/maintenance/MaintenanceSection.vue?raw'
+import viewSource from '../views/MaintenanceView.vue?raw'
 
 // Vitest builds the component for the server here (Node, no DOM): give it
 // back its template as a browser render function.
@@ -58,6 +110,10 @@ function textOf(node) {
 }
 
 function mount(props, body) {
+  return renderRoot(() => h(client, props, { default: () => h(body) }))
+}
+
+function renderRoot(render) {
   const nodeOps = {
     createElement: element,
     createText: (text) => ({ text, parent: null }),
@@ -86,7 +142,7 @@ function mount(props, body) {
   }
   const root = element('root')
   const app = createRenderer({ ...nodeOps, patchProp }).createApp({
-    render: () => h(client, props, { default: () => h(body) }),
+    render,
   })
   app.provide(Vue.ssrContextKey, {})
   app.mount(root)
@@ -115,6 +171,9 @@ function fakeStorage() {
 beforeEach(() => {
   vi.stubGlobal('localStorage', fakeStorage())
   vi.resetModules()
+  // Again after the reset, so the page's section reads the same fresh
+  // open state as the page.
+  vi.doMock('/src/components/maintenance/MaintenanceSection.vue', clientSection)
   mounted = vi.fn()
 })
 
@@ -173,5 +232,96 @@ describe('maintenanceSections model', () => {
     expect(model.isOpen('youtube-upgrade')).toBe(false)
     model.autoOpen([{ ...run, key: 'youtube_upgrade:2' }])
     expect(model.isOpen('youtube-upgrade')).toBe(true)
+  })
+})
+
+function pageView(over = {}) {
+  return {
+    running: [],
+    waiting: [],
+    interrupted: [],
+    startable: [],
+    history: [],
+    memory: {},
+    recommendation: null,
+    sections: {
+      'library-upgrade': { count: null },
+      'youtube-upgrade': { count: null },
+      'low-bitrate': { count: null },
+    },
+    ...over,
+  }
+}
+
+async function mountPage(view) {
+  page.view = view
+  const { default: component } = await import('../views/MaintenanceView.vue')
+  const r = renderRoot(() => h(forClient(component, viewSource)))
+  const section = (id) =>
+    findAll(r.root, (n) => n.tag === 'section' && n.props.id === id)[0]
+  return { ...r, section }
+}
+
+describe('Maintenance page sections', () => {
+  it('page has the three moved sections in order', async () => {
+    const r = await mountPage(pageView())
+    const ids = findAll(r.root, (n) => n.tag === 'section').map(
+      (n) => n.props.id
+    )
+    expect(ids).toEqual([
+      'memory',
+      'library-upgrade',
+      'youtube-upgrade',
+      'low-bitrate',
+    ])
+    // The queue board comes first, and stays unfolded.
+    const tags = findAll(r.root, (n) =>
+      ['queue-board', 'section'].includes(n.tag)
+    ).map((n) => n.tag)
+    expect(tags[0]).toBe('queue-board')
+  })
+
+  it("running job's section shows Running and opens", async () => {
+    const r = await mountPage(
+      pageView({
+        running: [
+          {
+            section: 'youtube-upgrade',
+            key: 'youtube_upgrade:1',
+            done: 5,
+            total: 10,
+            heavy: true,
+          },
+        ],
+      })
+    )
+    await Vue.nextTick()
+    const section = r.section('youtube-upgrade')
+    expect(textOf(section)).toContain('Running 50%')
+    const header = findAll(section, (n) => n.tag === 'button')[0]
+    expect(header.props['aria-expanded']).toBe(true)
+    expect(findAll(section, (n) => n.tag === 'youtube-body')).toHaveLength(1)
+    // The others stay closed: their pages don't load or poll.
+    expect(findAll(r.root, (n) => n.tag === 'low-body')).toHaveLength(0)
+  })
+
+  it('closed section shows its count', async () => {
+    const view = pageView()
+    view.sections['low-bitrate'].count = 12
+    const r = await mountPage(view)
+    expect(textOf(r.section('low-bitrate'))).toContain('12 low-bitrate songs')
+    // An unknown count says nothing, never "0".
+    expect(textOf(r.section('library-upgrade'))).not.toMatch(/\d/)
+  })
+
+  it('a waiting job says its place in line', async () => {
+    const r = await mountPage(
+      pageView({
+        waiting: [
+          { section: 'library-upgrade', key: 'upgrade:2', position: 3 },
+        ],
+      })
+    )
+    expect(textOf(r.section('library-upgrade'))).toContain('Queued, #3')
   })
 })

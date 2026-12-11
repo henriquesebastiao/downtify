@@ -1,6 +1,6 @@
 <template>
   <div
-    class="mx-auto flex max-w-[960px] flex-col gap-6 px-4 pt-6 pb-10 sm:px-6 md:pt-8 lg:px-10"
+    class="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-10 sm:px-6 md:pt-8 lg:px-10"
   >
     <PageHeader
       :title="t('maintenance.title')"
@@ -32,13 +32,6 @@
       <UiPanelSkeleton v-if="!view && !failed" />
 
       <template v-if="view">
-        <MemoryPanel
-          :memory="view.memory"
-          :recommendation="view.recommendation"
-          :saving="saving"
-          @save="saveBudget"
-        />
-
         <QueueBoard
           :view="view"
           :busy="busy"
@@ -46,6 +39,15 @@
           @remove="drop"
           @pause="pause"
         />
+
+        <MaintenanceSection id="memory" :title="t('maintenance.memoryTitle')">
+          <MemoryPanel
+            :memory="view.memory"
+            :recommendation="view.recommendation"
+            :saving="saving"
+            @save="saveBudget"
+          />
+        </MaintenanceSection>
 
         <UiPanel
           v-if="view.interrupted.length"
@@ -131,6 +133,19 @@
           </ul>
         </UiPanel>
 
+        <MaintenanceSection
+          v-for="section in sections"
+          :id="section.id"
+          :key="section.id"
+          :title="t(section.title)"
+          :summary="summaryOf(section.id)"
+          :tone="toneOf(section.id)"
+          :busy="statusOf(section.id)?.state === 'running'"
+        >
+          <SlskdSettingsLine v-if="section.slskd" />
+          <component :is="section.component" />
+        </MaintenanceSection>
+
         <RatingsPanel />
 
         <RecentList :history="view.history" />
@@ -140,8 +155,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
+import MaintenanceSection from '/src/components/maintenance/MaintenanceSection.vue'
+import LowBitrateSection from '/src/components/maintenance/sections/LowBitrateSection.vue'
+import UpgradeSection from '/src/components/maintenance/sections/UpgradeSection.vue'
+import YoutubeUpgradeSection from '/src/components/maintenance/sections/YoutubeUpgradeSection.vue'
+import SlskdSettingsLine from '/src/components/maintenance/SlskdSettingsLine.vue'
 import MemoryPanel from '/src/components/maintenance/MemoryPanel.vue'
 import QueueBoard from '/src/components/maintenance/QueueBoard.vue'
 import RatingsPanel from '/src/components/maintenance/RatingsPanel.vue'
@@ -160,6 +180,7 @@ import {
   queueState,
   useMaintenance,
 } from '/src/model/maintenance'
+import { autoOpen, sectionStatus } from '/src/model/maintenanceSections'
 import { useUi } from '/src/model/ui'
 
 const { t } = useI18n()
@@ -168,6 +189,59 @@ const ui = useUi()
 // Reads every 3 s while this page is open, and stops when it closes.
 const { view, loading, failed, load, start, remove, moveRun, setPaused } =
   useMaintenance({ fast: true })
+
+// The moved pages, folded: each body mounts (and polls) only while open.
+const sections = [
+  {
+    id: 'library-upgrade',
+    title: 'upgrade.title',
+    component: UpgradeSection,
+    count: 'maintenance.sectionUpgradeCount',
+  },
+  {
+    id: 'youtube-upgrade',
+    title: 'youtubeUpgrade.title',
+    component: YoutubeUpgradeSection,
+    count: 'maintenance.sectionYoutubeCount',
+    slskd: true,
+  },
+  {
+    id: 'low-bitrate',
+    title: 'lowBitrate.title',
+    component: LowBitrateSection,
+    count: 'maintenance.sectionLowBitrateCount',
+    slskd: true,
+  },
+]
+
+const statusOf = (id) => sectionStatus(view.value, id)
+
+function summaryOf(id) {
+  const status = statusOf(id)
+  if (status?.state === 'running') {
+    return status.percent === null
+      ? t('maintenance.startRunning')
+      : t('maintenance.sectionRunning', { percent: status.percent })
+  }
+  if (status?.state === 'waiting') {
+    return t('maintenance.sectionQueued', { position: status.position })
+  }
+  if (status?.state === 'count') {
+    const key = sections.find((section) => section.id === id).count
+    return t(key, { count: status.count })
+  }
+  return ''
+}
+
+const toneOf = (id) =>
+  statusOf(id)?.state === 'running' ? 'accent' : 'neutral'
+
+// A job that starts running opens its section, once per run.
+watch(
+  view,
+  (current) => autoOpen((current?.running || []).filter((run) => run.section)),
+  { immediate: true }
+)
 
 const saving = ref(false)
 const starting = ref('')

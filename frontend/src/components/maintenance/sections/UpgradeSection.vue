@@ -1,30 +1,40 @@
 <template>
-  <div
-    class="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
-  >
-    <PageHeader :title="t('upgrade.title')" :subtitle="t('upgrade.subtitle')">
-      <UiButton variant="ghost" icon="library" :to="{ name: 'Library' }">
-        {{ t('library.backToLibrary') }}
-      </UiButton>
-      <UiButton v-if="canPause" variant="secondary" icon="pause" @click="pause">
-        {{ t('upgrade.pause') }}
-      </UiButton>
-      <UiButton v-if="canResume" variant="primary" icon="play" @click="resume">
-        {{ t('upgrade.resume') }}
-      </UiButton>
-      <UiButton v-if="canCancel" variant="danger" icon="x" @click="cancel">
-        {{ t('upgrade.cancel') }}
-      </UiButton>
-      <UiButton
-        v-if="canScan"
-        variant="primary"
-        icon="refresh"
-        :loading="loading"
-        @click="runScan"
-      >
-        {{ hasRun ? t('upgrade.rescan') : t('upgrade.scan') }}
-      </UiButton>
-    </PageHeader>
+  <div class="flex flex-col gap-6 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="min-w-0 flex-1 basis-60 text-sm text-pretty text-muted">
+        {{ t('upgrade.subtitle') }}
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <UiButton
+          v-if="canPause"
+          variant="secondary"
+          icon="pause"
+          @click="pause"
+        >
+          {{ t('upgrade.pause') }}
+        </UiButton>
+        <UiButton
+          v-if="canResume"
+          variant="primary"
+          icon="play"
+          @click="resume"
+        >
+          {{ t('upgrade.resume') }}
+        </UiButton>
+        <UiButton v-if="canCancel" variant="danger" icon="x" @click="cancel">
+          {{ t('upgrade.cancel') }}
+        </UiButton>
+        <UiButton
+          v-if="canScan"
+          variant="primary"
+          icon="refresh"
+          :loading="loading"
+          @click="runScan"
+        >
+          {{ hasRun ? t('upgrade.rescan') : t('upgrade.scan') }}
+        </UiButton>
+      </div>
+    </div>
 
     <p v-if="error" class="text-[13px] text-danger" role="alert">
       {{ error }}
@@ -138,7 +148,11 @@
       :title="t('lowBitrate.panelTitle')"
       :description="t('lowBitrate.panelHint')"
     >
-      <UiButton variant="secondary" icon="gauge" :to="{ name: 'LowBitrate' }">
+      <UiButton
+        variant="secondary"
+        icon="gauge"
+        :to="{ name: 'Maintenance', hash: '#low-bitrate' }"
+      >
         {{ t('lowBitrate.open') }}
       </UiButton>
     </UiPanel>
@@ -150,7 +164,7 @@
       <UiButton
         variant="secondary"
         icon="youtube"
-        :to="{ name: 'YoutubeUpgrade' }"
+        :to="{ name: 'Maintenance', hash: '#youtube-upgrade' }"
       >
         {{ t('youtubeUpgrade.open') }}
       </UiButton>
@@ -475,7 +489,6 @@ import UiProgress from '/src/components/ui/UiProgress.vue'
 import UiSelect from '/src/components/ui/UiSelect.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
-import PageHeader from '/src/components/library/PageHeader.vue'
 import DeemixRecordingDialog from '/src/components/library/DeemixRecordingDialog.vue'
 import { formatBytes } from '/src/lib/format'
 import { ARTWORK_SIZES } from '/src/lib/upgrade'

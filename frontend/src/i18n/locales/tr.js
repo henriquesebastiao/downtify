@@ -378,6 +378,21 @@ export default {
     causeStopped: '"{title}" durduruldu',
     startRunning: 'Çalışıyor',
     startWaiting: 'Sırada',
+    sectionRunning: 'Çalışıyor %{percent}',
+    sectionQueued: 'Sırada, #{position}',
+    sectionUpgradeCount: {
+      one: '{count} şarkı iyileştirilebilir',
+      other: '{count} şarkı iyileştirilebilir',
+    },
+    sectionYoutubeCount: {
+      one: '{count} şarkının slskd kopyası yok',
+      other: '{count} şarkının slskd kopyası yok',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} düşük bit hızlı şarkı',
+      other: '{count} düşük bit hızlı şarkı',
+    },
+    editInSettings: 'Ayarlar’da düzenle',
   },
   nav: {
     main: 'Ana',
@@ -4203,7 +4218,6 @@ export default {
     title: 'Düşük bit hızı raporu',
     subtitle:
       'Bir bit hızının altındaki dosyalar ve onların yerine geçecek daha iyi Soulseek kopyaları.',
-    backToUpgrade: 'Kitaplığı iyileştir',
     adminOnly: 'Bunu yalnızca yöneticiler görebilir',
     howItWorks:
       'Bir kopyayı onaylayana kadar hiçbir şey değişmez. Bul, Soulseek’te (slskd) arar ve hiçbir şey yazmaz. Değiştir, seçtiğin kopyayı indirir, ona eski dosyanın etiketlerini, kapağını ve şarkı sözlerini verir, tüm çalma listelerini, beğenileri ve puanları ona taşır ve eski dosyayı geri yükleyebileceğin müzik çöp kutusuna koyar.',
@@ -4318,7 +4332,6 @@ export default {
     title: 'YouTube indirmelerini iyileştir',
     subtitle:
       'YouTube’dan gelen şarkıları Soulseek’ten gerçek kaliteli kopyalarla değiştir.',
-    backToUpgrade: 'Kitaplığı iyileştir',
     adminOnly: 'Bunu yalnızca yöneticiler görebilir',
     trueQualityTitle: 'YouTube’un gerçekte verdiği',
     trueQuality:
