@@ -2484,7 +2484,7 @@ Admin. Continue a paused (or interrupted) queue. `409` while a run is going.
 
 ## Maintenance
 
-Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). A start route that has to wait answers `202 { "waiting": true, "position", "run_id" }`, where `position` is the place in line (1 is next) and `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes.
+Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). Only one runs at a time. A start route that has to wait answers `202 { "waiting": true, "position", "run_id", "ahead_title" }`, where `position` is the place in line (1 is next), `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes and [`POST /api/maintenance/runs/{run_id}/move`](#post-apimaintenancerunsrun_idmove) moves, and `ahead_title` is the title of the job just ahead (the running one when it is next), or `null`.
 
 ### `GET /api/maintenance`
 
@@ -2505,6 +2505,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
     "setting_gb": 0
   },
   "recommendation": { "gb": 3, "parts": [{ "key": "base", "mib": 340 }] },
+  "paused": false,
+  "held": false,
   "running": [
     {
       "key": "upgrade:7",
@@ -2558,19 +2560,47 @@ The whole picture in one reading, as the tick last saw it (the request never wai
 }
 ```
 
-`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which). `history` keeps the last 30 finished runs with their `state` (`done`, `stopped` or `failed`). `503` while Downtify is starting.
+`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which). `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"`) or `interrupted` (stopped by a restart and could not start again). `503` while Downtify is starting.
 
 ---
 
 ### `POST /api/maintenance/start/{kind}`
 
-Start a job that needs no choices, or put it in line. `kind` is one of `doctor_health`, `doctor_broken`, `doctor_formats` or `loudness`; any other name is `404` (the other jobs are started from their own screens). Answers what the job's own start route answers, or `202 { "waiting": true, "position", "run_id" }` when it has to wait. `409` with `{ "detail": { "code": "doctor_busy" } }` while the Doctor is running something, and `409` while a loudness scan is running.
+Start a job that needs no choices, or put it in line. `kind` is one of `doctor_health`, `doctor_broken`, `doctor_formats`, `loudness`, `ratings` or `artist_art_sharpen`; any other name is `404` (the other jobs are started from their own screens). Answers what the job's own start route answers, or `202 { "waiting": true, "position", "run_id", "ahead_title" }` when it has to wait. `409` when the same job is already running (`{ "detail": { "code": "doctor_busy" } }` for a Doctor job).
 
 ---
 
 ### `DELETE /api/maintenance/runs/{run_id}`
 
 Take a waiting or interrupted run off the lists. Answers `{ "removed": "<run_id>" }`; `404` when there is no such run. A run that is already running is stopped from its own screen instead.
+
+---
+
+### `POST /api/maintenance/runs/{run_id}/move`
+
+Move a waiting run to another place in the queue.
+
+**Body:**
+
+```json
+{ "position": 1 }
+```
+
+`position` counts from 1 (next); a number past the end puts the run last. Answers `{ "moved": "<run_id>" }`. The new order is saved and kept after a restart. `404` when the run is not waiting (it is unknown, was removed, or has already started); the queue is then left as it was.
+
+---
+
+### `POST /api/maintenance/pause`
+
+Pause or resume the queue. While it is paused, the running job finishes and no waiting job starts. Downloads are not paused. Scheduled runs still join the end of the queue.
+
+**Body:**
+
+```json
+{ "paused": true }
+```
+
+Answers `{ "paused": true }` (or `false`). The choice is saved and kept after a restart.
 
 ---
 

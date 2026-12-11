@@ -12,31 +12,38 @@ Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-use
 
 - **Speicher**: wie viel Arbeitsspeicher Downtify gerade nutzt, das **Budget**, unter dem es bleiben will, und das Limit des Containers, falls es eins gibt. Wird der Speicher knapp, erscheint ein Hinweis.
 - **Empfohlenes Container-Limit**: wie viel Speicher du dem Container geben solltest. **Warum?** zeigt, wofür jeder Teil dieser Zahl da ist.
-- **Läuft gerade**: jede große Aufgabe, die läuft, mit Fortschritt und, sobald genug Daten da sind, der ungefähren Restdauer. **Details** öffnet die eigene Ansicht der Aufgabe, wo du sie pausieren oder stoppen kannst.
-- **In der Warteschlange**: Aufgaben, die bereit sind, aber auf ihren Zug warten, in der Reihenfolge. **Entfernen** nimmt eine aus der Schlange.
-- **Durch einen Neustart gestoppt**: Aufgaben, die liefen oder warteten, als Downtify neu gestartet wurde. Wo die Seite die Aufgabe selbst starten kann, startet **Erneut starten** sie von vorn. Sonst bringt dich **Öffnen** zur Ansicht der Aufgabe.
+- **Warteschlange**: die großen Aufgaben, eine nach der anderen.
+  - **Läuft gerade**: jede große Aufgabe, die läuft, mit Fortschritt und, sobald genug Daten da sind, der ungefähren Restdauer. **Details** öffnet die eigene Ansicht der Aufgabe, wo du sie pausieren oder stoppen kannst.
+  - **Als Nächstes**, dann die nummerierten Aufgaben: die Aufgaben, die auf ihren Zug warten, in der Reihenfolge. **↑** und **↓** schieben eine Aufgabe nach oben oder unten, **✕** nimmt sie heraus. Die Reihenfolge wird gespeichert und übersteht einen Neustart.
+  - **Warteschlange pausieren**: Die laufende Aufgabe wird fertig, danach startet nichts Neues, bis du **Warteschlange fortsetzen** drückst. Das ist etwas anderes als das Pausieren der Downloads.
+  - **Angehalten: wenig Speicher**: Der Speicher ist zu voll, um die nächste Aufgabe zu starten. Die Warteschlange geht von selbst weiter, sobald der Speicher reicht.
+- **Durch einen Neustart gestoppt**: Aufgaben, die nach einem Neustart von Downtify nicht von selbst weitermachen konnten. Wo die Seite die Aufgabe selbst starten kann, startet **Erneut starten** sie von vorn. Sonst bringt dich **Öffnen** zur Ansicht der Aufgabe.
 - **Aufgabe starten**: die Aufgaben ohne Auswahl (die Doctor-Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und der Lautheits-Scan). Aufgaben mit Auswahl, etwa das [Bibliotheks-Upgrade](library-upgrade.md) und der [Bericht über niedrige Bitraten](low-bitrate-report.md), öffnen stattdessen ihre eigene Ansicht.
 - **Bewertungen von Deezer**: Gibt deinen Songs in Navidrome Sterne nach ihrer Beliebtheit bei Deezer, mit seinen Optionen und dem Knopf **Jetzt ausführen**. Früher war es unter **Einstellungen → Navidrome**; siehe [Bewertungen von Deezer](navidrome-ratings.md).
-- **Zuletzt**: die letzten Aufgaben, die fertig wurden, gestoppt wurden oder fehlschlugen.
+- **Zuletzt**: die letzten Aufgaben, die fertig wurden, gestoppt wurden, fehlschlugen, übersprungen oder durch einen Neustart gestoppt wurden. Eine Aufgabe wird **übersprungen**, wenn eine Aufgabe, die sie braucht, vorher fehlschlug oder gestoppt wurde, zum Beispiel **Umwandeln in MP3** nach **Formate zum Umwandeln suchen**. Ihre Zeile sagt, warum.
 
 Die Seite aktualisiert sich alle paar Sekunden von selbst und stimmt daher auch nach dem Neuladen oder auf einem anderen Gerät. Die Ansichten dieser Aufgaben bleiben, wo sie sind; sie zeigen jetzt an, wenn eine Aufgabe auf ihren Zug wartet.
 
 ## Welche Aufgaben warten
 
-Diese Aufgaben laufen durch die Schlange, egal von wo du sie startest:
+Jede Aufgabe, die deine ganze Bibliothek prüft oder ändert, läuft durch die Warteschlange, egal von wo du sie startest:
 
 - das [Bibliotheks-Upgrade](library-upgrade.md), Scan und Lauf (Songtexte, Cover, Tags und so weiter);
-- beim [Doctor](doctor.md) die Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und die Umwandlung in MP3;
-- die Suche nach [niedrigen Bitraten](low-bitrate-report.md);
-- der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md)).
+- [YouTube-Downloads verbessern](youtube-upgrade.md);
+- jede Aufgabe des [Doctor](doctor.md), etwa die Gesundheitsprüfung, die Suche nach defekten Songs, die Umwandlung in MP3, die Prüfungen von slskd und Navidrome und das Zusammenführen von Duplikaten;
+- die Suche nach [niedrigen Bitraten](low-bitrate-report.md) und das Ersetzen von Songs durch bessere Kopien;
+- der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md));
+- [Bewertungen von Deezer](navidrome-ratings.md);
+- das Schärfen der [Künstlerbilder](artist-images.md).
 
-Startest du eine, während eine andere beschäftigt ist, sagt dir die Ansicht, an welcher Stelle du stehst, und die Aufgabe startet von selbst, wenn sie dran ist. Nichts geht verloren: Die Schlange wird gespeichert, und nach einem Neustart erscheinen die wartenden Aufgaben unter **Durch einen Neustart gestoppt**. Der Doctor führt jeweils nur eine Prüfung aus: Läuft eine Doctor-Prüfung, wird das Starten einer weiteren mit der Meldung „Doctor ist beschäftigt“ abgelehnt, statt sie in die Schlange zu stellen. Starte sie einfach erneut, wenn die laufende fertig ist.
+Es läuft immer nur eine. Startest du eine, während eine andere läuft, kommt sie ans Ende der Warteschlange, und die Ansicht sagt **In der Warteschlange: läuft nach** und nennt die Aufgabe davor. Sie startet von selbst, wenn sie dran ist. Eine Korrektur an einem einzelnen Song, etwa [Audio ersetzen](replace-audio.md), ist kurz und kommt deshalb an den Anfang der Warteschlange. Geplante Läufe (das nächtliche YouTube-Upgrade, wiederholte Sternebewertungen und das tägliche Schärfen der Künstlerbilder) kommen ans Ende der Warteschlange, wenn sie fällig sind, auch wenn sie pausiert ist. Sie werden nie doppelt eingereiht.
+
+Nichts geht verloren: Die Warteschlange wird gespeichert. Nach einem Neustart geht sie von selbst in derselben Reihenfolge weiter, und eine Aufgabe, die lief, startet zuerst wieder. Schlägt eine Aufgabe fehl oder wird sie gestoppt, geht die Warteschlange weiter. Nur die Aufgaben, die sie brauchten, werden übersprungen.
 
 Diese warten **nicht** und werden nie aufgehalten:
 
-- **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf Speicher wartet, bremst oder stoppt nie einen Download.
-- **Sicherungen, Sternebewertungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten. Sternebewertungen und die Wanted-Prüfung erscheinen unter **Läuft gerade**, solange sie laufen.
-- **Doctor-Aufgaben, die die Download-Warteschlange anhalten** (der slskd-Scan und die Bereinigung). Sie sind kurz, und sie aufzuhalten würde deine Downloads pausiert lassen.
+- **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf ihren Zug wartet, bremst oder stoppt nie einen Download, und **Warteschlange pausieren** pausiert keine Downloads.
+- **Sicherungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten.
 
 ## Das Speicherbudget
 
@@ -49,11 +56,11 @@ Der als „genutzt“ angezeigte Wert ist der Speicher, den der Container wirkli
 
 Downtify prüft den Speicher alle paar Sekunden und ordnet ihn drei Stufen zu:
 
-| Stufe      | Genutzter Speicher     | Was passiert                                                                                                    |
-| ---------- | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Normal     | Unter 70 % des Budgets | Zwei große Aufgaben dürfen gleichzeitig laufen, solange die Nutzung unter 40 % des Budgets liegt; darüber eine. |
-| Vorsichtig | 70 % bis 85 %          | Eine große Aufgabe zur Zeit.                                                                                    |
-| Halten     | Über 85 %              | Keine große Aufgabe startet. Sie warten in der Schlange.                                                        |
+| Stufe      | Genutzter Speicher     | Was passiert                                             |
+| ---------- | ---------------------- | -------------------------------------------------------- |
+| Normal     | Unter 70 % des Budgets | Große Aufgaben laufen nacheinander.                      |
+| Vorsichtig | 70 % bis 85 %          | Eine große Aufgabe zur Zeit.                             |
+| Halten     | Über 85 %              | Keine große Aufgabe startet. Sie warten in der Schlange. |
 
 Die Stufen haben einen Abstand, damit Aufgaben nahe einer Grenze nicht alle paar Sekunden starten und stoppen. „Vorsichtig“ endet erst unter 65 %. „Halten“ endet erst unter 60 % und frühestens 30 Sekunden nach dem Beginn.
 

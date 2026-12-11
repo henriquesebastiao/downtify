@@ -12,31 +12,38 @@ Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users
 
 - **Mémoire** : la mémoire que Downtify utilise, le **budget** sous lequel il essaie de rester et la limite du conteneur quand il y en a une. Un message apparaît quand la mémoire se remplit.
 - **Limite de conteneur recommandée** : la mémoire à donner au conteneur. **Pourquoi ?** montre à quoi sert chaque part de ce nombre.
-- **En cours** : chaque gros travail en cours, avec sa progression et, quand on a assez de données, le temps restant approximatif. **Détails** ouvre l'écran propre au travail, où vous pouvez le mettre en pause ou l'arrêter.
-- **En attente** : les travaux prêts à démarrer qui attendent leur tour, dans l'ordre. **Retirer** en enlève un de la file.
-- **Arrêtés par un redémarrage** : les travaux qui tournaient ou attendaient quand Downtify a redémarré. Là où la page peut lancer le travail elle-même, **Recommencer** le relance depuis le début. Sinon, **Ouvrir** vous mène à l'écran du travail.
+- **File d’attente** : les gros travaux, un à la fois.
+  - **En cours** : chaque gros travail en cours, avec sa progression et, quand on a assez de données, le temps restant approximatif. **Détails** ouvre l'écran propre au travail, où vous pouvez le mettre en pause ou l'arrêter.
+  - **Suivant**, puis les travaux numérotés : ceux qui attendent leur tour, dans l’ordre. **↑** et **↓** montent ou descendent un travail, et **✕** le retire. L’ordre est enregistré et survit à un redémarrage.
+  - **Mettre la file en pause** : le travail en cours se termine, puis rien de nouveau ne démarre tant que vous n’appuyez pas sur **Reprendre la file**. C’est distinct de la pause des téléchargements.
+  - **Retenue : peu de mémoire** : la mémoire est trop pleine pour lancer le travail suivant. La file reprend d’elle-même quand la mémoire le permet.
+- **Arrêtés par un redémarrage** : les travaux qui n’ont pas pu reprendre d’eux-mêmes après un redémarrage de Downtify. Là où la page peut lancer le travail elle-même, **Recommencer** le relance depuis le début. Sinon, **Ouvrir** vous emmène à l’écran du travail.
 - **Lancer un travail** : les travaux qui ne demandent aucun choix (le contrôle de santé du Docteur, la recherche de morceaux abîmés, la recherche de formats à convertir et l'analyse du volume). Les travaux qui demandent des choix, comme l'[amélioration de la bibliothèque](library-upgrade.md) et le [rapport des bas débits](low-bitrate-report.md), ouvrent leur propre écran.
 - **Notes depuis Deezer** : donne des étoiles à vos morceaux dans Navidrome selon leur popularité sur Deezer, avec ses options et son bouton **Lancer maintenant**. C’était avant dans **Réglages → Navidrome** ; voir [Notes depuis Deezer](navidrome-ratings.md).
-- **Récents** : les derniers travaux terminés, arrêtés ou échoués.
+- **Récents** : les derniers travaux terminés, arrêtés, échoués, ignorés ou arrêtés par un redémarrage. Un travail est **ignoré** quand un travail dont il avait besoin a échoué ou a été arrêté avant lui, par exemple **Convertir en MP3** après **Chercher les formats à convertir**. Sa ligne dit pourquoi.
 
 La page se met à jour toute seule toutes les quelques secondes ; elle est donc juste après un rechargement ou sur un autre appareil. Les écrans de ces travaux restent où ils sont ; ils indiquent maintenant quand un travail attend son tour.
 
 ## Quels travaux attendent dans la file
 
-Ces travaux passent par la file, d'où que vous les lanciez :
+Tout travail qui vérifie ou modifie toute votre bibliothèque passe par la file, d’où que vous le lanciez :
 
-- l'[amélioration de la bibliothèque](library-upgrade.md), son analyse et son exécution (paroles, pochettes, tags, etc.) ;
-- pour le [Docteur](doctor.md) : le contrôle de santé, la recherche de morceaux abîmés, la recherche de formats à convertir et la conversion en MP3 ;
-- la recherche des [bas débits](low-bitrate-report.md) ;
-- l'analyse du volume ([Normalisation du volume](playback-normalization.md)).
+- la [mise à niveau de la bibliothèque](library-upgrade.md), son analyse et son exécution (paroles, pochettes, tags, etc.) ;
+- [Améliorer les téléchargements YouTube](youtube-upgrade.md) ;
+- chaque travail du [Doctor](doctor.md), comme le bilan de santé, la recherche de morceaux abîmés, la conversion en MP3, les vérifications de slskd et de Navidrome et la fusion des doublons ;
+- la recherche de [bas débit](low-bitrate-report.md) et le remplacement de morceaux par de meilleures copies ;
+- l’analyse du volume ([Normalisation du volume](playback-normalization.md)) ;
+- les [Notes de Deezer](navidrome-ratings.md) ;
+- l’amélioration de la netteté des [images d’artistes](artist-images.md).
 
-Si vous en lancez un pendant qu'un autre est occupé, l'écran vous donne votre place dans la file et le travail démarre tout seul à son tour. Rien n'est perdu : la file est enregistrée, et après un redémarrage les travaux qui attendaient apparaissent sous **Arrêtés par un redémarrage**. Le Docteur fait une vérification à la fois : tant qu'une vérification du Docteur est en cours, en lancer une autre est refusé avec le message « Le Docteur est occupé » au lieu d'attendre dans la file ; relancez-la quand la vérification en cours est terminée.
+Un seul tourne à la fois. Si vous en lancez un pendant qu’un autre tourne, il se place à la fin de la file, et l’écran affiche **En file : démarre après** suivi du travail qui le précède. Il démarre de lui-même quand son tour arrive. Une correction d’un seul morceau, comme [Remplacer l’audio](replace-audio.md), est courte, donc elle passe en tête de file. Les exécutions planifiées (la mise à niveau YouTube de la nuit, les notes répétées et l’amélioration quotidienne des images d’artistes) se placent à la fin de la file quand elles sont dues, même quand elle est en pause. Elles ne sont jamais ajoutées deux fois.
 
-Ceux-ci **n'attendent pas** et ne sont jamais retenus :
+Rien ne se perd : la file est enregistrée. Après un redémarrage, elle reprend d’elle-même, dans le même ordre, et un travail qui tournait redémarre en premier. Quand un travail échoue ou est arrêté, la file continue. Seuls les travaux qui en avaient besoin sont ignorés.
 
-- **Les téléchargements et les vérifications de suivis.** Un travail qui attend de la mémoire ne ralentit ni n'arrête jamais un téléchargement.
-- **Les sauvegardes, les notes en étoiles et la vérification Wanted.** Ils utilisent plus le réseau que la mémoire, et une sauvegarde ne doit jamais attendre derrière une longue analyse. Les notes en étoiles et la vérification Wanted apparaissent sous **En cours** pendant qu'elles tournent.
-- **Les travaux du Docteur qui mettent la file de téléchargement en pause** (l'analyse slskd et le nettoyage). Ils sont courts, et les retenir laisserait vos téléchargements en pause.
+Ceux-ci n’attendent **pas** et ne sont jamais retenus :
+
+- **Les téléchargements et les vérifications de suivi.** Un travail qui attend son tour ne ralentit ni n’arrête jamais un téléchargement, et **Mettre la file en pause** ne met pas les téléchargements en pause.
+- **Les sauvegardes et la vérification Wanted.** Elles utilisent plus le réseau que la mémoire, et une sauvegarde ne doit jamais attendre derrière une longue analyse.
 
 ## Le budget de mémoire
 
@@ -49,11 +56,11 @@ Le nombre affiché comme « utilisée » est la mémoire dont le conteneur a ré
 
 Downtify regarde la mémoire toutes les quelques secondes et la range dans trois niveaux :
 
-| Niveau  | Mémoire utilisée        | Ce qui se passe                                                                                                      |
-| ------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Normal  | Moins de 70 % du budget | Deux gros travaux peuvent tourner en même temps tant que l'utilisation est sous 40 % du budget ; au-dessus, un seul. |
-| Prudent | De 70 % à 85 %          | Un gros travail à la fois.                                                                                           |
-| Retenue | Plus de 85 %            | Aucun gros travail ne démarre. Ils attendent dans la file.                                                           |
+| Niveau  | Mémoire utilisée        | Ce qui se passe                                            |
+| ------- | ----------------------- | ---------------------------------------------------------- |
+| Normal  | Moins de 70 % du budget | Les gros travaux tournent l’un après l’autre.              |
+| Prudent | De 70 % à 85 %          | Un gros travail à la fois.                                 |
+| Retenue | Plus de 85 %            | Aucun gros travail ne démarre. Ils attendent dans la file. |
 
 Les niveaux ont un écart, pour que les travaux ne démarrent pas et ne s'arrêtent pas toutes les quelques secondes près d'une limite. On ne quitte « Prudent » que sous 65 %. On ne quitte « Retenue » que sous 60 % et jamais moins de 30 secondes après son début.
 
