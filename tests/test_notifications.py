@@ -945,3 +945,22 @@ def test_failed_backup_is_reported(monkeypatch):
     assert calls == [
         (('backup', 'Backup'), {'failed': True, 'error': 'disk full'})
     ]
+
+
+def test_maintenance_tasks_says_which_sources_failed(monkeypatch):
+    def broken():
+        raise RuntimeError('boom')
+
+    monkeypatch.setattr(
+        notification_routes,
+        'MAINTENANCE_SOURCES',
+        {
+            'doctor': broken,
+            'low_bitrate_replace': broken,
+            'loudness': lambda: [],
+        },
+    )
+    tasks = notification_routes.maintenance_tasks()
+    assert list(tasks) == []
+    # By task kind: the replacements are Low bitrate tasks.
+    assert tasks.failed_kinds == {'doctor', 'low_bitrate'}

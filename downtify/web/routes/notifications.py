@@ -29,6 +29,7 @@ from downtify.integrations.discord_bot import DiscordBot
 from downtify.integrations.notifications import (
     Message,
     Task,
+    TaskList,
     dispatcher,
     progress_bar,
 )
@@ -649,12 +650,23 @@ MAINTENANCE_SOURCES = {
 }
 
 
-def maintenance_tasks() -> list[Task]:
-    tasks: list[Task] = []
+#: The ``Task.kind`` of a source's tasks, where it is not the source's
+#: own name.
+_SOURCE_KINDS = {'low_bitrate_replace': 'low_bitrate'}
+
+
+def maintenance_tasks() -> TaskList:
+    """Every source's tasks. A source that fails is left out, and its
+    task kind is listed in ``failed_kinds``: its tasks are missing from
+    this reading, not gone (the coordinator must not take an old one
+    for new when the source answers again)."""
+
+    tasks = TaskList()
     for name, source in MAINTENANCE_SOURCES.items():
         try:
             tasks.extend(source())
         except Exception:
+            tasks.failed_kinds.add(_SOURCE_KINDS.get(name, name))
             logger.opt(exception=True).debug(
                 'maintenance: reading {} failed', name
             )
