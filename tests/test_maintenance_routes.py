@@ -2209,3 +2209,49 @@ def test_a_queued_playlist_repair_starts_after_a_restart(
     app_state.state.upgrade_runner = FakeRunner()
     again.coord.tick()
     assert doctor_ready == ['playlists']
+
+
+def test_an_upload_after_a_restart_lets_go_of_that_songs_old_upload(
+    client, monkeypatch, tmp_path
+):
+    import os  # noqa: PLC0415
+
+    library_tools, target = _upload_rig(monkeypatch, tmp_path)
+    other = tmp_path / 'b.mp3'
+    other.write_bytes(b'old')
+    monkeypatch.setattr(
+        library_tools,
+        '_replaceable_track',
+        lambda file: (tmp_path / file, {'title': 'T', 'artist': 'A'}),
+    )
+    old = tmp_path / 'a.downtify-upgrade.upload.0000.mp3'
+    old.write_bytes(b'kept by a run a restart stopped')
+    path = tmp_path / 'maintenance.json'
+    path.write_text(
+        json.dumps({
+            'interrupted': [
+                {
+                    'run_id': 'old',
+                    'kind': 'replace_audio',
+                    'options': {'file': 'a.mp3', 'staged': str(old)},
+                }
+            ]
+        }),
+        encoding='utf-8',
+    )
+    rig = Rig(MemoryReading(int(0.5 * GB), None, None, 'cgroup2'))
+    rig.coord.configure(path)
+    monkeypatch.setattr(coordinator_module, 'coordinator', rig.coord)
+    _doctor_held(monkeypatch)
+    # Song B's upload leaves song A's row (and its file) alone.
+    out = client.post(
+        '/api/library/replace/upload?file=b.mp3&name=new.mp3', content=b'b'
+    )
+    _assert_waits(out, rig, 'replace_audio')
+    assert [r['run_id'] for r in rig.coord.view()['interrupted']] == ['old']
+    assert os.path.exists(old)
+    # Song A uploaded again replaces the row: its old upload goes.
+    out = _upload(client, b'a')
+    _assert_waits(out, rig, 'replace_audio')
+    assert rig.coord.view()['interrupted'] == []
+    assert not os.path.exists(old)

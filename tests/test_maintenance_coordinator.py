@@ -1260,3 +1260,81 @@ def test_scheduled_start_without_coordinator_on_the_loop_kind(
     registry.register(_spec('onloop', lambda options: lambda: 'started'))
     monkeypatch.setattr(coordinator_module, 'coordinator', None)
     assert gate.queue_scheduled_or_start('onloop', {}) == 'started'
+
+
+# -- Round 2: "stopped by a restart" rows let go too ---------------------
+
+
+def test_a_new_request_lets_go_of_the_interrupted_row_it_replaces(
+    registry, tmp_path
+):
+    dropped = []
+    _dropping(registry, 'dropme', dropped)
+    path = tmp_path / 'maintenance.json'
+    path.write_text(
+        json.dumps({
+            'interrupted': [
+                {
+                    'run_id': 'old',
+                    'kind': 'dropme',
+                    'options': {'files': ['a']},
+                }
+            ]
+        }),
+        encoding='utf-8',
+    )
+    rig = Rig(path)
+    rig.tasks = [doctor_task()]
+    rig.coord.request('dropme', None, options={'files': ['b']})
+    assert rig.coord.view()['interrupted'] == []
+    assert dropped == [{'files': ['a']}]
+
+
+def test_an_interrupted_row_replaced_by_a_newer_one_is_let_go(registry):
+    dropped = []
+
+    def build(options):
+        raise CannotRebuild('gone')
+
+    _dropping(registry, 'dropme', dropped, build=build, unique=False)
+    rig = Rig()
+    rig.tasks = [doctor_task()]
+    first = rig.coord.request('dropme', None, options={'files': ['a']})
+    rig.coord.request('dropme', None, options={'files': ['a']})
+    rig.tasks = []
+    rig.coord.tick()  # neither can be built: the second takes the row
+    (row,) = rig.coord.view()['interrupted']
+    assert row['run_id'] != first['run_id']
+    # Each was let go when it could not be built; the first again when
+    # the second took its row (on_drop must not mind).
+    assert dropped == [{'files': ['a']}] * 3
+
+
+def test_rows_of_a_kind_that_is_not_unique_are_kept_per_run(registry):
+    dropped = []
+
+    def build(options):
+        raise CannotRebuild('gone')
+
+    _dropping(
+        registry,
+        'many',
+        dropped,
+        build=build,
+        unique=False,
+        slot=lambda options: options.get('file'),
+    )
+    rig = Rig()
+    for name in ('a', 'b'):
+        rig.tasks = [doctor_task()]
+        rig.coord.request('many', None, options={'file': name})
+        rig.tasks = []
+        rig.coord.tick()
+    rows = rig.coord.view()['interrupted']
+    assert sorted(r['options']['file'] for r in rows) == ['a', 'b']
+    dropped.clear()
+    rig.tasks = [doctor_task()]
+    rig.coord.request('many', None, options={'file': 'a'})
+    rows = rig.coord.view()['interrupted']
+    assert [r['options']['file'] for r in rows] == ['b']
+    assert dropped == [{'file': 'a'}]

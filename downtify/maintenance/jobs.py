@@ -8,6 +8,7 @@ imports it).
 
 from __future__ import annotations
 
+import json
 import threading
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
@@ -58,6 +59,23 @@ class JobSpec:
     #: gives the run's options from then on (saved, so a restart keeps
     #: what both asked for). None: the new request's options are dropped.
     merge: Optional[Callable[[dict, dict], dict]] = None
+    #: Which "stopped by a restart" row a run of this kind stands for: a
+    #: newer run (or request) with the same slot replaces it. None: one
+    #: row per kind for a ``unique`` kind, one per set of options for any
+    #: other (Replace audio gives its song, so each song keeps its row).
+    slot: Optional[Callable[[dict], Any]] = None
+
+
+def slot_of(kind: str, options: Optional[dict]) -> Any:
+    """The slot (see ``JobSpec.slot``) of a run of *kind*."""
+
+    spec = get(kind)
+    options = dict(options or {})
+    if spec is None or (spec.slot is None and spec.unique):
+        return None
+    if spec.slot is not None:
+        return spec.slot(options)
+    return json.dumps(options, sort_keys=True, default=str)
 
 
 _specs: dict[str, JobSpec] = {}

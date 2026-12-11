@@ -239,15 +239,20 @@ class Coordinator:
                 if not isinstance(run.get('seq'), int):
                     self._seq += 1
                     run['seq'] = self._seq
-            # One interrupted run per kind: the newest wins (a run just
-            # stopped is newer than one already interrupted).
-            old: dict[str, dict] = {}
+            # One interrupted run per kind (per slot, see JobSpec.slot):
+            # the newest wins (a run just stopped is newer than one
+            # already interrupted). An older one lets go of what it kept.
+            old: dict[tuple, dict] = {}
             for run in (
                 stopped
                 + self._valid_runs(data.get('interrupted'))
                 + list(self._interrupted)
             ):
-                old.setdefault(run['kind'], run)
+                key = (run['kind'], self._slot(run))
+                if key in old:
+                    self._drops.append(run)
+                else:
+                    old[key] = run
             self._interrupted = list(old.values())
             self._to_announce = [r['run_id'] for r in stopped]
             self._configured_clock = self._clock()
@@ -349,14 +354,30 @@ class Coordinator:
         run['state'] = 'interrupted'
         run['started_at'] = None
         run['error'] = error or None
-        self._interrupted = [
-            r for r in self._interrupted if r['kind'] != run['kind']
-        ]
+        self._clear_interrupted(run['kind'], run.get('options'))
         self._interrupted.append(run)
         restarted = run['run_id'] in self._loaded
         if restarted:
             self._to_announce.append(run['run_id'])
         return restarted
+
+    @staticmethod
+    def _slot(run: dict) -> Any:
+        return jobs.slot_of(run['kind'], run.get('options'))
+
+    def _clear_interrupted(self, kind: str, options: Optional[dict]) -> None:
+        """Take away the "stopped by a restart" rows a run of *kind* with
+        *options* replaces (same kind and slot); each lets go of what it
+        kept (``on_drop``, sent once the lock is released)."""
+
+        slot = jobs.slot_of(kind, options)
+        keep = []
+        for row in self._interrupted:
+            if row['kind'] == kind and self._slot(row) == slot:
+                self._drops.append(row)
+            else:
+                keep.append(row)
+        self._interrupted = keep
 
     def _skip_dependents(self, run: dict, state: str) -> None:
         """A step failed or was stopped: the waiting runs asked for after
@@ -559,9 +580,7 @@ class Coordinator:
                             self._join(run, spec, options, start)
                         return self._waiting_answer(run)
             # Starting again replaces the "stopped by a restart" row.
-            self._interrupted = [
-                r for r in self._interrupted if r['kind'] != kind
-            ]
+            self._clear_interrupted(kind, options)
             self._measure(reading)
             self._level.update(
                 self._last_used, self._last_budget, self._clock()
@@ -591,6 +610,8 @@ class Coordinator:
                 self._save()
                 immediate = False
                 answer = self._waiting_answer(run)
+        # The interrupted rows this run replaced let go of what they kept.
+        self._send_drops()
         if not immediate:
             if not scheduled:
                 self._notify(

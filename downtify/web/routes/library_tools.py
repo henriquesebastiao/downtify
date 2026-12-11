@@ -1095,6 +1095,8 @@ def _register_kinds() -> None:
             'Replace audio',
             build=_build_replace_audio,
             on_drop=_drop_replace_audio,
+            # Each song keeps its own "stopped by a restart" row.
+            slot=lambda options: str(options.get('file') or ''),
             hand_fix=True,
             unique=False,
         )
