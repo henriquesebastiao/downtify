@@ -117,6 +117,7 @@ from downtify.library.paths import SLSKD_LIBRARY_PREFIX, locate_library_file
 from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.library.trash import TrashError
 from downtify.library.usage import duplicates
+from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import jobs
 from downtify.maintenance.coordinator import NotReady
@@ -267,16 +268,37 @@ def when_free(start: Callable[[], dict[str, Any]]) -> Callable[[], Any]:
     return go
 
 
+def refuse_if_running(kind: str) -> None:
+    """409 ``doctor_busy`` only when this same job (a ``unique`` kind)
+    already runs or waits its turn, or when a busy Doctor has no
+    maintenance line to wait in. Any other request takes its turn, even
+    while the Doctor runs another job: only one library job runs at a
+    time, and the others wait."""
+
+    busy = _busy()
+    coord = coordinator_module.coordinator
+    if coord is None:
+        if busy:
+            raise HTTPException(409, detail={'code': 'doctor_busy'})
+        return
+    spec = jobs.get(kind)
+    if spec is None or not spec.unique:
+        return
+    if busy and _job.get('kind') == kind.removeprefix('doctor_'):
+        raise HTTPException(409, detail={'code': 'doctor_busy'})
+    if any(run['kind'] == kind for run in coord.view()['waiting']):
+        raise HTTPException(409, detail={'code': 'doctor_busy'})
+
+
 async def _heavy(kind: str, options: Optional[dict[str, Any]] = None) -> Any:
     """Start a Doctor job when the coordinator has a turn free, else queue
     it (202). The start is made from *options* by the kind's ``build``
     (registered at the end of this module), now or when its turn comes,
-    so a queued run starts the same way and checks again first. The
-    Doctor's own one-job rule stays: a busy Doctor refuses at once, as it
-    always did."""
+    so a queued run starts the same way and checks again first. A busy
+    Doctor no longer refuses: the job waits its turn
+    (:func:`refuse_if_running` says when it still does)."""
 
-    if _busy():
-        raise HTTPException(409, detail={'code': 'doctor_busy'})
+    refuse_if_running(kind)
     return await maintenance_gate.run(kind, options=dict(options or {}))
 
 

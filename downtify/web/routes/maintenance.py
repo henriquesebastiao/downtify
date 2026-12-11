@@ -261,15 +261,14 @@ async def maintenance_view() -> dict[str, Any]:
 async def maintenance_start(kind: str) -> Any:
     """Start (or queue) a job with no options: the kind's own ``build``
     makes it, with what the job's page would choose by default. The
-    refusals its own page gives (a busy Doctor, a running scan) still
-    answer at once."""
+    refusals its own page gives (the same Doctor job already running or
+    waiting, a running scan) still answer at once."""
 
     if kind not in STARTABLE_NOW:
         raise HTTPException(status_code=404, detail='Unknown job')
     _require()
     if kind.startswith('doctor_'):
-        if doctor_routes._busy():
-            raise HTTPException(409, detail={'code': 'doctor_busy'})
+        doctor_routes.refuse_if_running(kind)
         if kind == 'doctor_formats':
             doctor_routes.formats_starter()  # no saved formats: 400
     elif kind == 'loudness':

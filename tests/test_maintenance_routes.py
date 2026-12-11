@@ -261,7 +261,87 @@ def test_immediate_start_error_reaches_the_client(client, rig):
     assert out.json()['detail'] == 'A scan is already running'
 
 
-def test_doctor_busy_stays_a_409(client, rig, monkeypatch):
+def test_a_busy_doctor_makes_another_doctor_job_wait(
+    client, rig, monkeypatch
+):
+    # Since Task 5 every job takes its turn: a busy Doctor no longer
+    # refuses another of its jobs, it waits in line (202).
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = client.post('/api/doctor/scan')
+    _assert_waits(out, rig, 'doctor_health')
+
+
+def test_the_same_doctor_job_running_is_still_a_409(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+    out = client.post('/api/doctor/scan')
+    assert out.status_code == 409
+    assert out.json()['detail'] == {'code': 'doctor_busy'}
+    assert _waiting(rig) == []
+
+
+def test_the_same_doctor_job_waiting_is_a_409(client, rig, monkeypatch):
+    _slot_held()
+    first = client.post('/api/doctor/scan')
+    _assert_waits(first, rig, 'doctor_health')
+    again = client.post('/api/doctor/scan')
+    assert again.status_code == 409
+    assert again.json()['detail'] == {'code': 'doctor_busy'}
+    assert _waiting(rig) == ['doctor_health']
+
+
+def test_a_doctor_repair_waits_while_another_doctor_job_runs(
+    client, rig, monkeypatch
+):
+    # Not unique: a second choice made while one waits queues too.
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'broken', 'state': 'running'},
+    )
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    monkeypatch.setattr(
+        doctor_routes, '_known_only', lambda section, files: files
+    )
+    for _ in range(2):
+        out = client.post(
+            '/api/doctor/broken/leftovers/clean', json={'files': ['a.mp3']}
+        )
+        _assert_waits(out, rig, 'doctor_leftovers_clean')
+    assert _waiting(rig) == [
+        'doctor_leftovers_clean',
+        'doctor_leftovers_clean',
+    ]
+
+
+def test_maintenance_start_waits_while_the_doctor_is_busy(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'slskd', 'state': 'running'},
+    )
+    out = client.post('/api/maintenance/start/doctor_health')
+    _assert_waits(out, rig, 'doctor_health')
+    doctor_routes._job['kind'] = 'health'
+    rig.coord.remove(out.json()['run_id'])
+    same = client.post('/api/maintenance/start/doctor_health')
+    assert same.status_code == 409
+    assert same.json()['detail'] == {'code': 'doctor_busy'}
+
+
+def test_a_busy_doctor_without_a_line_is_a_409(client, monkeypatch):
+    monkeypatch.setattr(coordinator_module, 'coordinator', None)
     monkeypatch.setattr(
         doctor_routes,
         '_job',
