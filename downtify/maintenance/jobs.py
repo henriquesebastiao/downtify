@@ -64,6 +64,10 @@ class JobSpec:
     #: row per kind for a ``unique`` kind, one per set of options for any
     #: other (Replace audio gives its song, so each song keeps its row).
     slot: Optional[Callable[[dict], Any]] = None
+    #: The end of ``Task.key`` of its task records, when the title prefix
+    #: is shared with another kind (the Library upgrade's ``:scan`` and
+    #: ``:run``). Empty: any key.
+    task_key_suffix: str = ''
 
 
 def slot_of(kind: str, options: Optional[dict]) -> Any:
@@ -119,7 +123,8 @@ specs_view: Mapping[str, JobSpec] = _Specs()
 
 # The titles come from downtify/web/routes/notifications.py (upgrade_title,
 # DOCTOR_TITLES). The Upgrade's scan and run are both Task kind 'upgrade'
-# titled 'Library upgrade ...', so either kind matches any running upgrade.
+# titled 'Library upgrade ...': the task key suffix (':scan', ':run') tells
+# them apart.
 # Loudness and the low-bitrate search have task records too
 # (maintenance_tasks in the same file), titled 'Loudness ...' and
 # 'Low bitrate ...'; the prefixes below match those titles.
@@ -130,6 +135,7 @@ for _spec in (
         'Upgrade',
         'upgrade',
         'Library upgrade',
+        task_key_suffix=':scan',
     ),
     JobSpec(
         'upgrade_run',
@@ -137,6 +143,7 @@ for _spec in (
         'Upgrade',
         'upgrade',
         'Library upgrade',
+        task_key_suffix=':run',
     ),
     JobSpec(
         'doctor_health',

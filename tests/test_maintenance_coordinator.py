@@ -1539,3 +1539,93 @@ def test_a_refused_start_keeps_a_readable_reason_and_its_code(registry):
     assert by_kind['coded']['error_code'] == 'formats_none'
     assert by_kind['worded']['error'] == 'An analysis is already running'
     assert 'error_code' not in by_kind['worded']
+
+
+# -- Round 2: matching only what is surely the run's own task --------------
+
+
+def test_a_source_that_failed_at_the_start_does_not_make_an_old_task_match():
+    from downtify.integrations.notifications import TaskList  # noqa: PLC0415
+
+    old = doctor_task('failed', key='doctor:old')
+    reads = {'broken': True}
+
+    def sources():
+        if reads['broken']:
+            # The Doctor's source raised: its old task is not in the list.
+            return TaskList([], failed_kinds={'doctor'})
+        return TaskList([old])
+
+    now = [1000.0]
+    coord = Coordinator(
+        sources=sources,
+        settings=lambda: {'memory_budget_gb': 1},
+        read=lambda: MemoryReading(int(0.5 * GB), None, None, 'x'),
+        clock=lambda: now[0],
+        emit=lambda e, t, x: None,
+    )
+    out = coord.request('doctor_health', lambda: None)
+    assert out['state'] == 'running'
+    reads['broken'] = False
+    now[0] += 3
+    coord.tick()
+    # The old failed check is not taken for this run: it waits the grace.
+    assert coord.view()['history'] == []
+    now[0] += 30
+    coord.tick()
+    assert coord.view()['history'][0]['state'] == 'done'
+
+
+def test_the_failed_sources_survive_the_cached_reading():
+    from downtify.integrations.notifications import TaskList  # noqa: PLC0415
+
+    coord = Coordinator(
+        sources=lambda: TaskList([], failed_kinds={'doctor'}),
+        settings=lambda: {'memory_budget_gb': 1},
+        read=lambda: MemoryReading(int(0.5 * GB), None, None, 'x'),
+        clock=lambda: 1000.0,
+        emit=lambda e, t, x: None,
+    )
+    coord.refresh()
+    coord.request('doctor_health', lambda: None, use_cache=True)
+    (live,) = coord._live.values()
+    assert live.blind is True
+
+
+def test_a_quick_upgrade_run_never_takes_the_scans_task():
+    rig = Rig(used=0.5)
+
+    def quick():
+        # A scan's task turns up (finished) before the run's own does.
+        rig.tasks = [
+            Task(
+                key='upgrade:8:scan',
+                kind='upgrade',
+                title='Library upgrade scan',
+                state='done',
+            )
+        ]
+
+    rig.coord.request('upgrade_run', quick)
+    rig.now += 3
+    rig.coord.tick()
+    view = rig.coord.view()
+    assert view['history'] == []
+    (running,) = view['running']
+    assert running['task_key'] is None
+    rig.tasks.append(upgrade_task('failed'))  # upgrade:7:run
+    rig.now += 3
+    rig.coord.tick()
+    assert rig.coord.view()['history'][0]['state'] == 'failed'
+
+
+def test_an_upgrade_scan_never_takes_the_runs_task():
+    rig = Rig(used=0.5)
+
+    def quick():
+        rig.tasks = [upgrade_task('done')]  # upgrade:7:run
+
+    rig.coord.request('upgrade_scan', quick)
+    rig.now += 3
+    rig.coord.tick()
+    assert rig.coord.view()['history'] == []

@@ -157,18 +157,6 @@ def song_count() -> Optional[int]:
     return None if _songs_at is None else _songs_count
 
 
-def _task_kind(task: Any) -> Any:
-    """The heavy kind of a running task no queue run is joined to. The
-    Library upgrade's scan and run share a title prefix: the task key
-    (``upgrade:<id>:scan`` / ``:run``) tells them apart."""
-
-    if task.kind == 'upgrade':
-        return HEAVY_KINDS.get(
-            'upgrade_scan' if task.key.endswith(':scan') else 'upgrade_run'
-        )
-    return _matching_kind(task)
-
-
 def _view(coord: Coordinator) -> dict[str, Any]:
     raw = coord.view()
     reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
@@ -190,7 +178,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
     for task in tasks:
         if task.state != 'running':
             continue
-        kind = owners.get(task.key) or _task_kind(task)
+        kind = owners.get(task.key) or _matching_kind(task)
         running.append({
             'key': task.key,
             'kind': kind.kind if kind else task.kind,

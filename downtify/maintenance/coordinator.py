@@ -23,7 +23,11 @@ from typing import Any, Callable, Optional
 from loguru import logger
 
 from downtify.integrations import notifications
-from downtify.integrations.notifications import Task
+from downtify.integrations.notifications import (
+    Task,
+    TaskList,
+    failed_kinds,
+)
 from downtify.maintenance import jobs
 from downtify.maintenance.memory import (
     MemoryLevel,
@@ -102,9 +106,21 @@ def _now_iso() -> str:
 
 
 def _matches(kind: HeavyKind, task: Task) -> bool:
-    return task.kind == kind.task_kind and task.title.startswith(
-        kind.task_title_prefix
+    """Whether *task* is a task of *kind*: its task kind, title prefix
+    and, where the kind has one, task key suffix (the Library upgrade's
+    scan and run share a title prefix, not a key suffix)."""
+
+    return (
+        task.kind == kind.task_kind
+        and task.title.startswith(kind.task_title_prefix)
+        and task.key.endswith(kind.task_key_suffix)
     )
+
+
+def _copy(tasks: list[Task]) -> TaskList:
+    """A copy of a reading that keeps which sources failed."""
+
+    return TaskList(tasks, failed_kinds(tasks))
 
 
 def _matching_kind(task: Task) -> Optional[HeavyKind]:
@@ -122,6 +138,7 @@ class _Live:
         started_clock: float,
         ignore: set[str],
         seen: Optional[dict[str, str]] = None,
+        blind: bool = False,
     ) -> None:
         self.started_clock = started_clock
         #: Tasks that were already running before this run started.
@@ -130,6 +147,10 @@ class _Live:
         #: finished task is this run's only if it is new, or its state
         #: changed since (a job that began and ended between two ticks).
         self.seen = dict(seen or {})
+        #: Its kind's source failed when it started: ``seen`` lacks that
+        #: kind's old tasks, so a finished one is never taken as its own
+        #: (it waits for a running task, or the grace period).
+        self.blind = blind
         self.task_key: Optional[str] = None
 
 
@@ -504,7 +525,9 @@ class Coordinator:
         self._loaded.discard(run['run_id'])
         ignore = {t.key for t in tasks if t.state == 'running'}
         seen = {t.key: t.state for t in tasks}
-        self._live[run['run_id']] = _Live(self._clock(), ignore, seen)
+        spec = jobs.get(run['kind'])
+        blind = spec is not None and spec.task_kind in failed_kinds(tasks)
+        self._live[run['run_id']] = _Live(self._clock(), ignore, seen, blind)
 
     def _heavy_running(self, tasks: list[Task]) -> int:
         """Running heavy tasks, plus started runs whose task isn't there
@@ -606,7 +629,7 @@ class Coordinator:
             # and nothing else runs: normal level, one slot, and this
             # coordinator's own running jobs.
             with self._lock:
-                tasks = list(self._tasks)
+                tasks = _copy(self._tasks)
                 reading = self._reading or MemoryReading(
                     None, None, None, 'unknown'
                 )
@@ -765,14 +788,14 @@ class Coordinator:
         reading = self._read()
         with self._lock:
             if tasks is not None:
-                self._tasks = list(tasks)
+                self._tasks = _copy(tasks)
                 self._sources_clock = self._clock()
                 self._saw_heavy = any(
                     t.state == 'running' and _matching_kind(t) is not None
                     for t in tasks
                 )
             else:
-                tasks = list(self._tasks)
+                tasks = _copy(self._tasks)
             self._reading = reading
             self._checked_at = _now_iso()
         return tasks
@@ -935,6 +958,8 @@ class Coordinator:
         for task in free:
             if task.state == 'running':
                 return task
+        if live.blind:
+            return None
         for task in free:
             if live.seen.get(task.key) != task.state:
                 return task
