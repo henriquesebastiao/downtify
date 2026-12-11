@@ -1343,3 +1343,199 @@ def test_rows_of_a_kind_that_is_not_unique_are_kept_per_run(registry):
     rows = rig.coord.view()['interrupted']
     assert [r['options']['file'] for r in rows] == ['b']
     assert dropped == [{'file': 'a'}]
+
+
+# -- Final fixes: quick jobs, build errors, saved file ---------------------
+
+
+def test_a_quick_job_that_ends_between_ticks_is_finished_at_once():
+    rig = Rig(used=0.5)  # one slot
+    # An older health check is still reported: it is not this run's.
+    rig.tasks = [doctor_task('failed', key='doctor:old')]
+
+    def quick():
+        # The job begins and ends before the next tick reads the sources.
+        rig.tasks = [doctor_task('done', key='doctor:new')]
+
+    started = []
+    rig.coord.request('doctor_health', quick)
+    rig.coord.request('loudness', lambda: started.append('loudness'))
+    rig.now += 3  # one tick later, well inside the grace period
+    rig.coord.tick()
+    (health,) = [
+        h for h in rig.coord.view()['history'] if h['kind'] == 'doctor_health'
+    ]
+    assert health['state'] == 'done'
+    assert started == ['loudness']
+
+
+def test_a_quick_job_keeps_its_real_end_state():
+    rig = Rig(used=0.5)
+
+    def quick():
+        task = doctor_task('failed', key='doctor:new')
+        task.error = 'boom'
+        rig.tasks = [task]
+
+    rig.coord.request('doctor_health', quick)
+    rig.now += 3
+    rig.coord.tick()
+    (health,) = rig.coord.view()['history']
+    assert health['state'] == 'failed'
+    assert health['error'] == 'boom'
+
+
+def test_an_older_finished_task_is_not_taken_for_the_run():
+    rig = Rig(used=0.5)
+    rig.tasks = [doctor_task('failed', key='doctor:old')]
+    rig.coord.request('doctor_health', lambda: None)
+    rig.now += 3
+    rig.coord.tick()
+    view = rig.coord.view()
+    assert view['history'] == []
+    assert [r['kind'] for r in view['running']] == ['doctor_health']
+    rig.now += 30
+    rig.coord.tick()
+    assert rig.coord.view()['history'][0]['state'] == 'done'
+
+
+def test_a_quick_failed_prereq_still_skips_its_dependent(registry):
+    registry.register(_with_after('doctor_convert', ('doctor_formats',)))
+    rig = Rig(used=0.5)
+    started = []
+
+    def quick():
+        rig.tasks = [formats_task('failed')]
+
+    out = rig.coord.request('doctor_formats', quick)
+    assert out['state'] == 'running'
+    rig.coord.request(
+        'doctor_convert', lambda: started.append('doctor_convert')
+    )
+    rig.now += 3
+    rig.coord.tick()
+    by_kind = {h['kind']: h for h in rig.coord.view()['history']}
+    assert by_kind['doctor_formats']['state'] == 'failed'
+    assert by_kind['doctor_convert']['state'] == 'skipped'
+    assert started == []
+
+
+def test_view_lists_a_started_run_before_its_task_is_seen():
+    rig = Rig(used=0.5)
+    rig.coord.request('doctor_health', lambda: None)
+    (running,) = rig.coord.view()['running']
+    assert running['kind'] == 'doctor_health'
+    assert running['task_key'] is None
+    rig.tasks = [doctor_task()]
+    rig.coord.tick()
+    (running,) = rig.coord.view()['running']
+    assert running['task_key'] == 'doctor:1'
+
+
+def test_a_key_error_inside_a_start_is_a_failure_not_a_stop(registry):
+    def build(options):
+        def start():
+            raise KeyError('inside the job')
+
+        return start
+
+    registry.register(_spec('boom', build=build))
+    rig = Rig(used=0.5)
+    rig.tasks = [doctor_task()]
+    rig.coord.request('boom', None)
+    rig.tasks = []
+    rig.coord.tick()
+    view = rig.coord.view()
+    assert view['interrupted'] == []
+    assert view['history'][0]['kind'] == 'boom'
+    assert view['history'][0]['state'] == 'failed'
+
+
+def test_a_loaded_run_that_started_once_is_not_called_stopped_by_restart(
+    tmp_path, registry
+):
+    path = tmp_path / 'maintenance.json'
+    tries = []
+
+    def build(options):
+        tries.append(1)
+        if len(tries) == 1:
+            def not_ready():
+                raise NotReady
+
+            return not_ready
+        raise CannotRebuild('gone now')
+
+    registry.register(_spec('late', build=build))
+    first = Rig(path=path, used=0.9)
+    first.coord.request('late', None)
+    rig = Rig(path=path)
+    rig.now += 31  # past the resume grace
+    rig.coord.tick()  # built, not ready: back in line
+    assert _waiting_kinds(rig) == ['late']
+    # A second request joins it and drops its kept start: rebuilt later.
+    rig.coord._starts.clear()
+    rig.now += 3
+    rig.coord.tick()
+    (row,) = rig.coord.view()['interrupted']
+    assert row['kind'] == 'late'
+    rig.now += 200
+    rig.coord.tick()
+    titles = [t for t, _x in _maintenance(rig)]
+    assert 'Could not start: Late' in titles
+    assert not any(t.startswith('Stopped by a restart') for t in titles)
+
+
+def test_a_saved_run_with_bad_options_still_loads(tmp_path, registry):
+    # Like Replace audio: its slot reads the options.
+    registry.register(
+        _spec(
+            'replace_audio',
+            unique=False,
+            slot=lambda options: options.get('file'),
+        )
+    )
+    path = tmp_path / 'maintenance.json'
+    path.write_text(
+        json.dumps({
+            'waiting': [
+                {'run_id': 'a', 'kind': 'replace_audio', 'options': 'x'},
+                {'run_id': 'b', 'kind': 'doctor_health', 'options': [1]},
+                {'run_id': 'c', 'kind': 'loudness'},
+            ],
+            'interrupted': [
+                {'run_id': 'd', 'kind': 'replace_audio', 'options': 5}
+            ],
+        })
+    )
+    rig = Rig(path=path)
+    view = rig.coord.view()
+    assert [r['run_id'] for r in view['waiting']] == ['a', 'b', 'c']
+    assert all(r['options'] == {} for r in view['waiting'])
+    assert [r['run_id'] for r in view['interrupted']] == ['d']
+    assert rig.coord._path == path  # the queue is there
+
+
+def test_a_refused_start_keeps_a_readable_reason_and_its_code(registry):
+    from fastapi import HTTPException  # noqa: PLC0415
+
+    def coded(options):
+        raise HTTPException(400, detail={'code': 'formats_none'})
+
+    def worded(options):
+        raise HTTPException(409, detail='An analysis is already running')
+
+    registry.register(_spec('coded', build=coded))
+    registry.register(_spec('worded', build=worded))
+    rig = Rig(used=0.5)
+    rig.tasks = [doctor_task()]
+    rig.coord.request('coded', None)
+    rig.coord.request('worded', None)
+    rig.tasks = []
+    rig.coord.tick()
+    by_kind = {h['kind']: h for h in rig.coord.view()['history']}
+    assert by_kind['coded']['state'] == 'failed'
+    assert by_kind['coded']['error'] == 'formats_none'
+    assert by_kind['coded']['error_code'] == 'formats_none'
+    assert by_kind['worded']['error'] == 'An analysis is already running'
+    assert 'error_code' not in by_kind['worded']

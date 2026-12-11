@@ -59,6 +59,30 @@ RESUME_GRACE_SECONDS = 30.0
 EVENT = 'maintenance'
 
 
+class _Unbuildable(Exception):
+    """A run's start could not be made from its saved options (a
+    ``CannotRebuild`` or ``KeyError`` from the build, not from the start
+    itself)."""
+
+
+def refusal(exc: BaseException) -> tuple[str, Optional[str]]:
+    """Why a start failed, as plain text, and the refusal's code when it
+    has one. An ``HTTPException`` (a route's start refusing) gives its
+    ``detail``: a sentence, or ``{"code": ..., "message": ...}``, rather
+    than its ``str()`` (``400: {'code': ...}``)."""
+
+    detail = getattr(exc, 'detail', None)
+    code: Optional[str] = None
+    if isinstance(detail, dict):
+        code = str(detail.get('code') or '') or None
+        text = str(detail.get('message') or detail.get('detail') or code or '')
+    elif isinstance(detail, str) and detail:
+        text = detail
+    else:
+        text = str(exc)
+    return text[:200], code
+
+
 class NotReady(Exception):
     """Raised by a ``start`` that cannot begin yet (for example the Doctor
     is busy with another job). The run stays first in line and is tried
@@ -93,10 +117,19 @@ def _matching_kind(task: Task) -> Optional[HeavyKind]:
 class _Live:
     """Memory-only facts about a run that was started."""
 
-    def __init__(self, started_clock: float, ignore: set[str]) -> None:
+    def __init__(
+        self,
+        started_clock: float,
+        ignore: set[str],
+        seen: Optional[dict[str, str]] = None,
+    ) -> None:
         self.started_clock = started_clock
         #: Tasks that were already running before this run started.
         self.ignore = ignore
+        #: Every task there was when this run started, and its state: a
+        #: finished task is this run's only if it is new, or its state
+        #: changed since (a job that began and ended between two ticks).
+        self.seen = dict(seen or {})
         self.task_key: Optional[str] = None
 
 
@@ -262,17 +295,23 @@ class Coordinator:
     @staticmethod
     def _valid_runs(value: Any) -> list[dict]:
         """The entries of a saved list that can be used: dicts with a
-        string ``run_id`` and ``kind``. Anything else is left out."""
+        string ``run_id`` and ``kind``. Anything else is left out. Options
+        that are not a dict become empty ones (a kind that needs them then
+        cannot be built again, and is shown as stopped)."""
 
         if not isinstance(value, list):
             return []
-        return [
+        runs = [
             r
             for r in value
             if isinstance(r, dict)
             and isinstance(r.get('run_id'), str)
             and isinstance(r.get('kind'), str)
         ]
+        for run in runs:
+            if not isinstance(run.get('options'), dict):
+                run['options'] = {}
+        return runs
 
     def _save(self) -> None:
         if self._path is None:
@@ -342,10 +381,13 @@ class Coordinator:
             return False
         return any(r.get('resumed') for r in self._waiting)
 
-    def _interrupt(self, run: dict, error: Optional[str]) -> bool:
+    def _interrupt(
+        self, run: dict, error: Optional[str], restarted: bool
+    ) -> bool:
         """Move a run that cannot start again to the interrupted list
-        (one row per kind). True when it came from the saved file: then
-        the "Stopped by a restart" notice names it."""
+        (one row per kind). *restarted*: it came from the saved file and
+        never started since: then the "Stopped by a restart" notice names
+        it. Returns *restarted*."""
 
         if run in self._running:
             self._running.remove(run)
@@ -356,7 +398,6 @@ class Coordinator:
         run['error'] = error or None
         self._clear_interrupted(run['kind'], run.get('options'))
         self._interrupted.append(run)
-        restarted = run['run_id'] in self._loaded
         if restarted:
             self._to_announce.append(run['run_id'])
         return restarted
@@ -458,8 +499,12 @@ class Coordinator:
         run['state'] = 'running'
         run['started_at'] = _now_iso()
         self._running.append(run)
+        # It began after the restart: from now on it is not a run the
+        # restart stopped.
+        self._loaded.discard(run['run_id'])
         ignore = {t.key for t in tasks if t.state == 'running'}
-        self._live[run['run_id']] = _Live(self._clock(), ignore)
+        seen = {t.key: t.state for t in tasks}
+        self._live[run['run_id']] = _Live(self._clock(), ignore, seen)
 
     def _heavy_running(self, tasks: list[Task]) -> int:
         """Running heavy tasks, plus started runs whose task isn't there
@@ -843,16 +888,10 @@ class Coordinator:
             live = self._live[run['run_id']]
             kind = HEAVY_KINDS[run['kind']]
             if live.task_key is None:
-                for task in tasks:
-                    if (
-                        task.state == 'running'
-                        and task.key not in live.ignore
-                        and task.key not in claimed
-                        and _matches(kind, task)
-                    ):
-                        live.task_key = task.key
-                        claimed.add(task.key)
-                        break
+                task = self._task_of(live, kind, tasks, claimed)
+                if task is not None:
+                    live.task_key = task.key
+                    claimed.add(task.key)
             if live.task_key is not None:
                 task = by_key.get(live.task_key)
                 if task is None or task.state == 'running':
@@ -876,6 +915,30 @@ class Coordinator:
         if ended or adopted:
             self._save()
         return ended
+
+    @staticmethod
+    def _task_of(
+        live: _Live, kind: HeavyKind, tasks: list[Task], claimed: set
+    ) -> Optional[Task]:
+        """The task of a started run not yet joined to one: a running task
+        of its kind it did not see running when it started; else a
+        finished one that appeared (or changed state) since it started,
+        for a job that began and ended between two ticks."""
+
+        free = [
+            t
+            for t in tasks
+            if t.key not in live.ignore
+            and t.key not in claimed
+            and _matches(kind, t)
+        ]
+        for task in free:
+            if task.state == 'running':
+                return task
+        for task in free:
+            if live.seen.get(task.key) != task.state:
+                return task
+        return None
 
     def _adopt_resumed(self, tasks: list[Task], claimed: set) -> bool:
         """A heavy task that runs without a run of its own (the Library
@@ -940,12 +1003,16 @@ class Coordinator:
                 index = self._waiting.index(run)
                 self._waiting.remove(run)
                 start = self._starts.pop(run['run_id'], None)
+                loaded = run['run_id'] in self._loaded
                 self._mark_started(run, tasks)
                 self._save()
             try:
                 if start is None:
                     # Queued without a start: made from the registry now.
-                    start = self._build(run['kind'], run['options'])
+                    try:
+                        start = self._build(run['kind'], run['options'])
+                    except (jobs.CannotRebuild, KeyError) as exc:
+                        raise _Unbuildable(str(exc)) from exc
                 start()
             except NotReady:
                 with self._lock:
@@ -958,12 +1025,12 @@ class Coordinator:
                     self._starts[run['run_id']] = start
                     self._save()
                 skipped.add(run['run_id'])
-            except (jobs.CannotRebuild, KeyError) as exc:
+            except _Unbuildable as exc:
                 # It cannot be made again from its saved options: it is
                 # stopped, not failed, and the next run goes.
                 logger.opt(exception=True).debug('maintenance: cannot build')
                 with self._lock:
-                    restarted = self._interrupt(run, str(exc)[:200])
+                    restarted = self._interrupt(run, str(exc)[:200], loaded)
                     self._drops.append(run)
                     self._save()
                 self._send_drops()
@@ -976,14 +1043,18 @@ class Coordinator:
                     )
             except Exception as exc:
                 logger.opt(exception=True).debug('maintenance: start failed')
+                text, code = refusal(exc)
                 with self._lock:
-                    self._finish(run, 'failed', str(exc)[:200])
+                    self._finish(run, 'failed', text)
+                    if code:
+                        # The page says it in the reader's language.
+                        run['error_code'] = code
                     self._drops.append(run)
                     self._save()
                 self._notify(
                     f'Could not start: {HEAVY_KINDS[run["kind"]].title}',
                     f'It waited its turn, then failed to start: '
-                    f'{str(exc)[:200] or type(exc).__name__}',
+                    f'{text or type(exc).__name__}',
                 )
                 self._send_notes()
 
@@ -995,6 +1066,7 @@ class Coordinator:
             for run in self._running:
                 info = dict(run)
                 key = self._live[run['run_id']].task_key
+                info['task_key'] = key
                 done, total = self._progress.get(key or '', (0, 0))
                 info['progress'] = {'done': done, 'total': total}
                 info['eta_seconds'] = (
