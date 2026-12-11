@@ -654,7 +654,7 @@ def test_doctor_source_reads_the_job(monkeypatch):
         'id': 'abc',
         'kind': 'health',
         'state': 'running',
-        'progress': {'done': 3, 'total': 9, 'step': 'files'},
+        'progress': {'done': 3, 'total': 9, 'step': 'library'},
     }
     monkeypatch.setattr(notification_routes.doctor_routes, '_job', job)
     (task,) = notification_routes.doctor_tasks()
@@ -664,8 +664,9 @@ def test_doctor_source_reads_the_job(monkeypatch):
         'running',
         3,
         9,
-        'files',
+        'Reading the library',
     )
+    assert task.step_key == 'library'
     job.update(state='failed', error={'code': 'x', 'message': 'boom'})
     (task,) = notification_routes.doctor_tasks()
     assert (task.state, task.error) == ('failed', 'boom')

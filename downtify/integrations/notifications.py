@@ -382,6 +382,9 @@ class Task:
     step: str = ''
     summary: list[tuple[str, str]] = field(default_factory=list)
     error: str = ''
+    #: The job's own key for ``step`` (the Doctor's), when it has one:
+    #: a page can say the step in the reader's language.
+    step_key: str = ''
 
 
 _STATE_TEXT = {

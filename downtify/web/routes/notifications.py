@@ -64,7 +64,7 @@ DOCTOR_TITLES = {
 }
 
 #: The Doctor's progress steps (``doctor_routes._step``) in words, as
-#: the page shows them; an unknown step is shown as it is.
+#: the page shows them; an unknown step is not shown (never its raw key).
 DOCTOR_STEPS = {
     'starting': 'Starting',
     'library': 'Reading the library',
@@ -85,6 +85,11 @@ DOCTOR_STEPS = {
     'convert_publish': 'Updating the library',
     'broken_list': 'Listing the library’s files',
     'broken_read': 'Checking each song',
+    'broken_decode': 'Decoding each song',
+    'albums_list': 'Reading the library',
+    'albums_check': 'Looking albums up',
+    'dedupe_group': 'Merging duplicate songs',
+    'dedupe_publish': 'Updating the library',
     'redownload': 'Downloading songs again',
     'leftovers_clean': 'Removing leftovers',
 }
@@ -275,7 +280,8 @@ def doctor_tasks() -> list[Task]:
     )
     if task is None:
         return []
-    task.step = DOCTOR_STEPS.get(task.step, task.step)
+    task.step_key = task.step
+    task.step = DOCTOR_STEPS.get(task.step, '')
     summary = _DOCTOR_SUMMARIES.get(kind)
     if summary is not None:
         task.summary = summary(job.get('result'))

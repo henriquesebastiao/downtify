@@ -215,6 +215,83 @@ def test_view_lists_running_waiting_and_other_sources(
     assert body['recommendation']['parts'][0] == {'key': 'base', 'mib': 340}
 
 
+def test_view_lists_a_started_run_whose_task_is_not_seen_yet(client, rig):
+    """A job that began between two readings (or ended before one) is
+    still on the board as running, with its board title."""
+
+    rig.coord.request('doctor_formats', lambda: None)
+    (running,) = client.get('/api/maintenance').json()['running']
+    assert running['kind'] == 'doctor_formats'
+    assert running['title'] == 'Find formats to convert'
+    assert running['heavy'] is True
+    assert running['screen'] == 'Settings'
+    assert running['done'] == 0 and running['total'] == 0
+
+
+def test_running_row_has_the_board_title_and_a_step_key(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'b1',
+            'kind': 'broken',
+            'state': 'running',
+            'progress': {'done': 3, 'total': 9, 'step': 'broken_decode'},
+        },
+    )
+    rig.coord.refresh()
+    (running,) = client.get('/api/maintenance').json()['running']
+    # One title for the job: the same as in line and in Recent.
+    assert running['title'] == 'Find broken songs'
+    # The page says the step in the reader's language from its key.
+    assert running['step_key'] == 'broken_decode'
+    assert running['step'] == 'Decoding each song'
+
+
+def test_an_unknown_doctor_step_is_not_shown_as_a_raw_key(monkeypatch):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'b1',
+            'kind': 'broken',
+            'state': 'running',
+            'progress': {'step': 'some_new_step'},
+        },
+    )
+    (task,) = notification_routes.doctor_tasks()
+    assert task.step == ''
+    assert task.step_key == 'some_new_step'
+
+
+def test_an_upgrade_run_task_is_shown_as_the_upgrade_not_its_scan(
+    client, rig
+):
+    app_state.state.upgrade_runner = FakeRunner('running')
+    rig.coord.refresh()
+    by_key = {
+        r['key']: r for r in client.get('/api/maintenance').json()['running']
+    }
+    assert by_key['upgrade:7:run']['kind'] == 'upgrade_run'
+    assert by_key['upgrade:7:run']['title'] == 'Library upgrade'
+
+
+def test_view_gives_the_code_of_a_refused_start(client, rig):
+    rig.coord._history = [
+        {
+            'run_id': 'f1',
+            'kind': 'doctor_formats',
+            'state': 'failed',
+            'error': 'formats_none',
+            'error_code': 'formats_none',
+        }
+    ]
+    (row,) = client.get('/api/maintenance').json()['history']
+    assert row['error_code'] == 'formats_none'
+
+
 def test_start_unknown_kind_404(client, rig):
     assert client.post('/api/maintenance/start/nope').status_code == 404
     # A kind that needs options is not started from here.

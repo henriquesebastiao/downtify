@@ -157,6 +157,18 @@ def song_count() -> Optional[int]:
     return None if _songs_at is None else _songs_count
 
 
+def _task_kind(task: Any) -> Any:
+    """The heavy kind of a running task no queue run is joined to. The
+    Library upgrade's scan and run share a title prefix: the task key
+    (``upgrade:<id>:scan`` / ``:run``) tells them apart."""
+
+    if task.kind == 'upgrade':
+        return HEAVY_KINDS.get(
+            'upgrade_scan' if task.key.endswith(':scan') else 'upgrade_run'
+        )
+    return _matching_kind(task)
+
+
 def _view(coord: Coordinator) -> dict[str, Any]:
     raw = coord.view()
     reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
@@ -168,18 +180,26 @@ def _view(coord: Coordinator) -> dict[str, Any]:
     ) + maintenance_slots.dedicated(app_state.state.settings)
     rec = recommend_limit(_songs(), parallel)
     tasks = raw['tasks']
+    # The queue's own runs, by the task each is joined to.
+    owners = {
+        r['task_key']: HEAVY_KINDS.get(r['kind'])
+        for r in raw['running']
+        if r.get('task_key')
+    }
     running = []
     for task in tasks:
         if task.state != 'running':
             continue
-        kind = _matching_kind(task)
+        kind = owners.get(task.key) or _task_kind(task)
         running.append({
             'key': task.key,
             'kind': kind.kind if kind else task.kind,
-            'title': task.title,
+            # One title per job: the board's, as in line and in Recent.
+            'title': kind.title if kind else task.title,
             'done': task.done,
             'total': task.total,
             'step': task.step,
+            'step_key': task.step_key,
             'eta_seconds': coord.eta_seconds(task.key, task.done, task.total)
             if kind
             else None,
@@ -187,6 +207,25 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             'screen': kind.screen
             if kind
             else _SCREENS.get(task.kind, 'Settings'),
+        })
+    shown = {row['key'] for row in running}
+    for run in raw['running']:
+        # Started, but its task is not seen running (yet, or any more:
+        # the next reading ends it). It still holds the queue's turn.
+        if run.get('task_key') in shown:
+            continue
+        info = _kind_info(run['kind'])
+        running.append({
+            'key': f'run:{run["run_id"]}',
+            'kind': run['kind'],
+            'title': info['title'],
+            'done': 0,
+            'total': 0,
+            'step': '',
+            'step_key': '',
+            'eta_seconds': None,
+            'heavy': True,
+            'screen': info['screen'],
         })
     return {
         'checked_at': raw['checked_at'],
@@ -235,6 +274,9 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'started_at': r.get('started_at'),
                 'finished_at': r.get('finished_at'),
                 'error': r.get('error'),
+                # A refused start's code: the page says it in the
+                # reader's language.
+                'error_code': r.get('error_code'),
                 # A skipped run: the job it needed and how that ended.
                 'cause_kind': r.get('cause_kind'),
                 'cause_title': _kind_info(r['cause_kind'])['title']
