@@ -405,6 +405,8 @@ def upgrade_tasks() -> list[Task]:
             done=int(counts.get('finished') or 0),
             total=int(counts.get('total') or 0),
             step='Paused' if run_state == 'paused' else '',
+            # The page tells a paused run from a running one by this.
+            step_key='paused' if run_state == 'paused' else '',
             summary=summary,
             error=finalization_error if state == 'failed' else '',
         ),

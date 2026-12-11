@@ -285,6 +285,9 @@ def _view(
         for r in raw['running']
         if r.get('task_key')
     }
+    run_ids = {
+        r['task_key']: r['run_id'] for r in raw['running'] if r.get('task_key')
+    }
     running = []
     for task in tasks:
         if task.state != 'running':
@@ -292,6 +295,9 @@ def _view(
         kind = owners.get(task.key) or _matching_kind(task)
         running.append({
             'key': task.key,
+            # The queue run behind it (None for jobs outside the queue):
+            # the same run first shows as ``run:<id>``, then as its task.
+            'run_id': run_ids.get(task.key),
             'kind': kind.kind if kind else task.kind,
             # One title per job: the board's, as in line and in Recent.
             'title': kind.title if kind else task.title,
@@ -299,6 +305,8 @@ def _view(
             'total': task.total,
             'step': task.step,
             'step_key': task.step_key,
+            # Paused by hand: still holds the queue's turn, not working.
+            'paused': task.step_key == 'paused',
             'eta_seconds': coord.eta_seconds(task.key, task.done, task.total)
             if kind
             else None,
@@ -319,12 +327,14 @@ def _view(
         info = _kind_info(run['kind'])
         running.append({
             'key': f'run:{run["run_id"]}',
+            'run_id': run['run_id'],
             'kind': run['kind'],
             'title': info['title'],
             'done': 0,
             'total': 0,
             'step': '',
             'step_key': '',
+            'paused': False,
             'eta_seconds': None,
             'heavy': True,
             'screen': info['screen'],

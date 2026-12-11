@@ -238,6 +238,64 @@ def test_view_lists_a_started_run_whose_task_is_not_seen_yet(client, rig):
     assert running['done'] == 0 and running['total'] == 0
 
 
+def test_running_rows_carry_their_queue_run_id(client, rig, monkeypatch):
+    """One run shows first as ``run:<id>`` and then under its task's key:
+    both rows carry the same ``run_id``, so the page can tell it is one
+    run (a section opens for it once)."""
+
+    started = rig.coord.request('doctor_formats', lambda: None)
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['key'] == f'run:{started["run_id"]}'
+    assert row['run_id'] == started['run_id']
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'f1',
+            'kind': 'formats',
+            'state': 'running',
+            'progress': {'done': 1, 'total': 4},
+        },
+    )
+    rig.coord.tick()  # sees the formats task running, and joins it
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['key'] == 'doctor:f1'
+    assert row['run_id'] == started['run_id']
+
+
+def test_a_running_row_not_from_the_queue_has_no_run_id(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        notification_routes.wanted_routes,
+        '_job',
+        {'id': 'w1', 'running': True, 'kind': 'check', 'done': 1, 'total': 4},
+    )
+    rig.coord.refresh()
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['key'] == 'wanted:w1'
+    assert row['run_id'] is None
+
+
+def test_a_paused_upgrade_row_says_it_is_paused(client, rig):
+    """Paused by hand, the upgrade still holds the queue's turn (it stays
+    in ``running``), and says so, so its section doesn't spin."""
+
+    app_state.state.upgrade_runner = FakeRunner('paused')
+    rig.coord.refresh()
+    by_key = {
+        r['key']: r for r in client.get('/api/maintenance').json()['running']
+    }
+    assert by_key['upgrade:7:run']['paused'] is True
+
+    app_state.state.upgrade_runner = FakeRunner('running')
+    rig.coord.refresh()
+    by_key = {
+        r['key']: r for r in client.get('/api/maintenance').json()['running']
+    }
+    assert by_key['upgrade:7:run']['paused'] is False
+
+
 def test_running_row_has_the_board_title_and_a_step_key(
     client, rig, monkeypatch
 ):
