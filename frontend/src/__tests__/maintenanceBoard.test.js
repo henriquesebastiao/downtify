@@ -91,6 +91,9 @@ import {
   useMaintenance,
 } from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'
+import { jobLink } from '/src/lib/jobLink'
+import viewSource from '../views/MaintenanceView.vue?raw'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 // Vitest builds the component for the server here (Node, no DOM): give it
 // back its template as a browser render function, so it can be mounted
@@ -483,5 +486,59 @@ describe('final fixes', () => {
   it('the running row wraps its title and says its step in words', () => {
     expect(JobRowReal).toContain('max-sm:line-clamp-2')
     expect(JobRowReal).toContain('stepText(props.job')
+  })
+})
+
+describe('job links', () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/maintenance', name: 'Maintenance', component: {} },
+      { path: '/settings', name: 'Settings', component: {} },
+    ],
+  })
+
+  it("Open goes to the job's section", async () => {
+    const { default: actual } = await vi.importActual(
+      '/src/components/maintenance/JobRow.vue'
+    )
+    const row = forClient(actual, JobRowReal)
+    const r = mount(row, {
+      job: {
+        key: 'k',
+        kind: 'low_bitrate_find',
+        title: 'Find low-bitrate songs',
+        done: 1,
+        total: 2,
+        screen: 'Maintenance',
+        section: 'low-bitrate',
+      },
+    })
+    const links = r
+      .buttons()
+      .map((b) => b.props.to)
+      .filter(Boolean)
+    expect(links.length).toBeGreaterThan(0)
+    for (const to of links) {
+      expect(router.resolve(to).fullPath).toBe('/maintenance#low-bitrate')
+    }
+    r.unmount()
+  })
+
+  it('a job without a section goes to its screen', () => {
+    expect(jobLink({ screen: 'Settings', section: '' })).toEqual({
+      name: 'Settings',
+    })
+    expect(router.resolve(jobLink({ screen: 'Settings' })).fullPath).toBe(
+      '/settings'
+    )
+    expect(
+      jobLink({ screen: 'Maintenance', section: 'youtube-upgrade' })
+    ).toEqual({ name: 'Maintenance', hash: '#youtube-upgrade' })
+  })
+
+  it('the Maintenance page opens jobs by their section', () => {
+    expect(viewSource).not.toContain(':to="{ name: job.screen }"')
+    expect(viewSource.match(/:to="jobLink\(job\)"/g)).toHaveLength(2)
   })
 })

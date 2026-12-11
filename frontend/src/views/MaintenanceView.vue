@@ -75,7 +75,7 @@
                   v-else
                   variant="secondary"
                   size="sm"
-                  :to="{ name: job.screen }"
+                  :to="jobLink(job)"
                   icon-right="arrow-up-right"
                 >
                   {{ t('maintenance.open') }}
@@ -122,7 +122,7 @@
                 v-else
                 variant="ghost"
                 size="sm"
-                :to="{ name: job.screen }"
+                :to="jobLink(job)"
                 icon-right="arrow-up-right"
               >
                 {{ t('maintenance.open') }}
@@ -151,6 +151,7 @@ import UiEmpty from '/src/components/ui/UiEmpty.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
 import UiPanelSkeleton from '/src/components/ui/UiPanelSkeleton.vue'
 import { useI18n } from '/src/i18n'
+import { jobLink } from '/src/lib/jobLink'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import {

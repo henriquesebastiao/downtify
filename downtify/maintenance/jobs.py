@@ -68,6 +68,9 @@ class JobSpec:
     #: is shared with another kind (the Library upgrade's ``:scan`` and
     #: ``:run``). Empty: any key.
     task_key_suffix: str = ''
+    #: The Maintenance page's section that shows this job (its id, the
+    #: page's ``#hash``). Empty: the job has none; ``screen`` shows it.
+    section: str = ''
 
 
 def slot_of(kind: str, options: Optional[dict]) -> Any:
@@ -132,18 +135,20 @@ for _spec in (
     JobSpec(
         'upgrade_scan',
         'Library upgrade scan',
-        'Upgrade',
+        'Maintenance',
         'upgrade',
         'Library upgrade',
         task_key_suffix=':scan',
+        section='library-upgrade',
     ),
     JobSpec(
         'upgrade_run',
         'Library upgrade',
-        'Upgrade',
+        'Maintenance',
         'upgrade',
         'Library upgrade',
         task_key_suffix=':run',
+        section='library-upgrade',
     ),
     JobSpec(
         'doctor_health',
@@ -177,9 +182,10 @@ for _spec in (
     JobSpec(
         'low_bitrate_find',
         'Find low-bitrate songs',
-        'LowBitrate',
+        'Maintenance',
         'low_bitrate',
         'Low bitrate',
+        section='low-bitrate',
     ),
 ):
     register(_spec)

@@ -15,12 +15,12 @@
         <UiButton
           variant="ghost"
           size="sm"
-          :to="{ name: job.screen }"
+          :to="jobLink(job)"
           icon-right="arrow-up-right"
         >
           {{ t('maintenance.details') }}
         </UiButton>
-        <UiButton variant="plain" size="sm" :to="{ name: job.screen }">
+        <UiButton variant="plain" size="sm" :to="jobLink(job)">
           {{ t('maintenance.pauseStop') }}
         </UiButton>
       </div>
@@ -45,6 +45,7 @@ import { computed } from 'vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'
 import { useI18n } from '/src/i18n'
+import { jobLink } from '/src/lib/jobLink'
 import { stepText, timeLeft } from '/src/model/maintenance'
 
 const props = defineProps({

@@ -70,8 +70,20 @@ _SCREENS = {
     'ratings': 'Maintenance',
     'wanted': 'Monitor',
     'backup': 'Settings',
-    'youtube_upgrade': 'YoutubeUpgrade',
+    'youtube_upgrade': 'Maintenance',
 }
+
+#: The Maintenance section of a running task that is not a heavy kind.
+_SECTIONS = {
+    'youtube_upgrade': 'youtube-upgrade',
+}
+
+#: The Maintenance page's sections that show a count in their header.
+SECTION_IDS = ('library-upgrade', 'youtube-upgrade', 'low-bitrate')
+#: How long the section counts are kept: the page asks every few seconds.
+SECTION_COUNT_SECONDS = 5.0
+_section_counts: Optional[dict[str, dict[str, Optional[int]]]] = None
+_section_counts_at: Optional[float] = None
 
 
 def configure() -> Coordinator:
@@ -123,6 +135,7 @@ def _kind_info(kind: str) -> dict[str, Any]:
     return {
         'title': info.title if info else kind,
         'screen': info.screen if info else 'Settings',
+        'section': info.section if info else '',
     }
 
 
@@ -157,7 +170,87 @@ def song_count() -> Optional[int]:
     return None if _songs_at is None else _songs_count
 
 
-def _view(coord: Coordinator) -> dict[str, Any]:
+def _library_upgrade_count() -> Optional[int]:
+    """Songs the last Library upgrade scan found something to improve
+    on: the ``tracks`` of its stored summary (one row read). None before
+    a scan has finished, or without the runner's store."""
+
+    runner = getattr(app_state.state, 'upgrade_runner', None)
+    db = getattr(runner, 'db', None)
+    if db is None:
+        return None
+    run = db.latest_run()
+    if run is None:
+        return None
+    summary = run.get('summary') or {}
+    # Empty while the scan runs, and for a scan that was cancelled.
+    if 'tracks' not in summary:
+        return None
+    return int(summary['tracks'] or 0)
+
+
+def _youtube_upgrade_count() -> Optional[int]:
+    """Files the YouTube upgrade found no slskd copy for (``failed``)."""
+
+    store = getattr(app_state.state, 'youtube_upgrade', None)
+    if store is None:
+        return None
+    return int(store.count('failed'))
+
+
+def _low_bitrate_count() -> Optional[int]:
+    """Songs in the last low-bitrate report (kept in memory)."""
+
+    from downtify.web.routes import low_bitrate  # noqa: PLC0415
+
+    return low_bitrate.report_total()
+
+
+def _safe_count(read: Any) -> Optional[int]:
+    try:
+        return read()
+    except Exception:
+        logger.opt(exception=True).debug('maintenance: section count failed')
+        return None
+
+
+def forget_section_counts() -> None:
+    """Read the section counts again at the next request."""
+
+    global _section_counts, _section_counts_at
+    _section_counts = None
+    _section_counts_at = None
+
+
+def section_counts(
+    now: Optional[float] = None,
+) -> dict[str, dict[str, Optional[int]]]:
+    """``{section: {count}}`` for the sections that show one; None is
+    "not scanned yet" or "not known". Kept a few seconds: each count is
+    one stored value (a database count or a memory read), never a walk of
+    the library."""
+
+    global _section_counts, _section_counts_at
+    now = time.monotonic() if now is None else now
+    if (
+        _section_counts is not None
+        and _section_counts_at is not None
+        and now - _section_counts_at < SECTION_COUNT_SECONDS
+    ):
+        return _section_counts
+    counts = {
+        'library-upgrade': {'count': _safe_count(_library_upgrade_count)},
+        'youtube-upgrade': {'count': _safe_count(_youtube_upgrade_count)},
+        'low-bitrate': {'count': _safe_count(_low_bitrate_count)},
+    }
+    _section_counts, _section_counts_at = counts, now
+    return counts
+
+
+def _view(
+    coord: Coordinator,
+    sections: Optional[dict[str, dict[str, Optional[int]]]] = None,
+) -> dict[str, Any]:
     raw = coord.view()
     reading = raw['reading'] or MemoryReading(None, None, None, 'unknown')
     setting = app_state.state.settings.get('memory_budget_gb') or 0
@@ -195,6 +288,9 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             'screen': kind.screen
             if kind
             else _SCREENS.get(task.kind, 'Settings'),
+            'section': kind.section
+            if kind
+            else _SECTIONS.get(task.kind, ''),
         })
     shown = {row['key'] for row in running}
     for run in raw['running']:
@@ -214,6 +310,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             'eta_seconds': None,
             'heavy': True,
             'screen': info['screen'],
+            'section': info['section'],
         })
     return {
         'checked_at': raw['checked_at'],
@@ -240,6 +337,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'title': _kind_info(r['kind'])['title'],
                 'position': r['position'],
                 'screen': _kind_info(r['kind'])['screen'],
+                'section': _kind_info(r['kind'])['section'],
             }
             for r in raw['waiting']
         ],
@@ -249,6 +347,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'kind': r['kind'],
                 'title': _kind_info(r['kind'])['title'],
                 'screen': _kind_info(r['kind'])['screen'],
+                'section': _kind_info(r['kind'])['section'],
                 'can_start': r['kind'] in STARTABLE_NOW,
             }
             for r in raw['interrupted']
@@ -258,6 +357,7 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'run_id': r['run_id'],
                 'kind': r['kind'],
                 'title': _kind_info(r['kind'])['title'],
+                'section': _kind_info(r['kind'])['section'],
                 'state': r['state'],
                 'started_at': r.get('started_at'),
                 'finished_at': r.get('finished_at'),
@@ -279,10 +379,12 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'kind': kind,
                 'title': info.title,
                 'screen': info.screen,
+                'section': info.section,
                 'can_start': kind in STARTABLE_NOW,
             }
             for kind, info in HEAVY_KINDS.items()
         ],
+        'sections': section_counts() if sections is None else sections,
     }
 
 
@@ -290,7 +392,9 @@ def _view(coord: Coordinator) -> dict[str, Any]:
 async def maintenance_view() -> dict[str, Any]:
     coord = _require()
     coord.touch()
-    return _view(coord)
+    # Database reads: off the event loop.
+    sections = await asyncio.to_thread(section_counts)
+    return _view(coord, sections)
 
 
 @router.post('/start/{kind}')

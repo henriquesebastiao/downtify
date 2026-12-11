@@ -108,6 +108,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner())
     monkeypatch.setattr(app_state.state, 'loudness_analyzer', None)
     monkeypatch.setattr(low_bitrate_routes, '_searches', {})
+    maintenance_routes.forget_section_counts()
     client = TestClient(web_app.build_app(), base_url='http://testserver')
     response = client.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
@@ -194,6 +195,7 @@ def test_view_lists_running_waiting_and_other_sources(
         'interrupted',
         'history',
         'startable',
+        'sections',
     }
     assert set(body['memory']) == {
         'used',
@@ -215,7 +217,8 @@ def test_view_lists_running_waiting_and_other_sources(
             'kind': 'upgrade_scan',
             'title': 'Library upgrade scan',
             'position': 1,
-            'screen': 'Upgrade',
+            'screen': 'Maintenance',
+            'section': 'library-upgrade',
         }
     ]
     assert body['recommendation']['gb'] >= 1
@@ -2516,3 +2519,161 @@ def test_a_manual_ratings_run_joining_a_waiting_preview_wins(
     (call,) = started
     assert call['preview'] is False
     assert call['trigger'] == 'manual'
+
+
+SECTIONS = {
+    'upgrade_scan': 'library-upgrade',
+    'upgrade_run': 'library-upgrade',
+    'low_bitrate_find': 'low-bitrate',
+    'low_bitrate_replace': 'low-bitrate',
+    'youtube_upgrade': 'youtube-upgrade',
+}
+
+
+def test_moved_jobs_point_to_their_section(client, rig):
+    from downtify.web import routers  # noqa: F401, PLC0415
+
+    kinds = rig.coord.view()['kinds']
+    for kind, section in SECTIONS.items():
+        assert kinds[kind] == {
+            'title': kinds[kind]['title'],
+            'screen': 'Maintenance',
+            'section': section,
+        }, kind
+    # The others have no section.
+    assert kinds['doctor_health']['section'] == ''
+    startable = {
+        r['kind']: r
+        for r in client.get('/api/maintenance').json()['startable']
+    }
+    for kind, section in SECTIONS.items():
+        assert startable[kind]['screen'] == 'Maintenance', kind
+        assert startable[kind]['section'] == section, kind
+    assert startable['loudness']['section'] == ''
+    assert maintenance_routes._SCREENS['youtube_upgrade'] == 'Maintenance'
+
+
+def test_every_view_row_has_a_section(client, rig, monkeypatch):
+    monkeypatch.setattr(
+        notification_routes.wanted_routes,
+        '_job',
+        {'id': 'w1', 'running': True, 'kind': 'check', 'done': 1, 'total': 4},
+    )
+    rig.coord.request('doctor_formats', lambda: None)
+    waited = client.post('/api/library/upgrade/scan', json={})
+    assert waited.status_code == 202
+    rig.coord.refresh()
+    body = client.get('/api/maintenance').json()
+    by_kind = {r['kind']: r for r in body['running']}
+    # Not a board job: no section.
+    assert by_kind['wanted']['section'] == ''
+    assert by_kind['doctor_formats']['section'] == ''
+    (wait,) = body['waiting']
+    assert wait['section'] == 'library-upgrade'
+
+
+def test_interrupted_and_history_rows_have_a_section(client, rig):
+    rig.coord._interrupted = [
+        {'run_id': 'i1', 'kind': 'low_bitrate_find', 'state': 'interrupted'}
+    ]
+    rig.coord._history = [
+        {'run_id': 'h1', 'kind': 'youtube_upgrade', 'state': 'done'}
+    ]
+    body = client.get('/api/maintenance').json()
+    (interrupted,) = body['interrupted']
+    assert interrupted['section'] == 'low-bitrate'
+    (history,) = body['history']
+    assert history['section'] == 'youtube-upgrade'
+
+
+def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', None)
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    # Nothing scanned or stored yet.
+    assert body['sections'] == {
+        'library-upgrade': {'count': None},
+        'youtube-upgrade': {'count': None},
+        'low-bitrate': {'count': None},
+    }
+
+    store = _youtube_ready(monkeypatch, tmp_path)
+    store.upsert_found([
+        {'file': 'a.mp3', 'status': 'failed'},
+        {'file': 'b.mp3', 'status': 'failed'},
+        {'file': 'c.mp3'},
+        {'file': 'd.mp3', 'status': 'upgraded'},
+    ])
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['youtube-upgrade'] == {'count': 2}
+
+    # An empty store says 0, not "not known".
+    _youtube_ready(monkeypatch, tmp_path / 'empty')
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['youtube-upgrade'] == {'count': 0}
+
+
+def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):
+    calls = []
+
+    class Store:
+        def count(self, status):
+            calls.append(status)
+            return 5
+
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', Store())
+    maintenance_routes.forget_section_counts()
+    first = client.get('/api/maintenance').json()['sections']
+    second = client.get('/api/maintenance').json()['sections']
+    assert first == second
+    assert first['youtube-upgrade'] == {'count': 5}
+    assert calls == ['failed']
+
+
+def test_library_upgrade_count_is_the_last_scans_tracks(
+    tmp_path, monkeypatch
+):
+    db = upgrade_store.LibraryUpgradeDB(tmp_path / 'lib.db')
+    monkeypatch.setattr(
+        app_state.state, 'upgrade_runner', SimpleNamespace(db=db)
+    )
+    assert maintenance_routes._library_upgrade_count() is None
+    run_id = db.create_run(['art'], {})
+    # Still scanning: nothing found yet.
+    assert maintenance_routes._library_upgrade_count() is None
+    db.set_summary(run_id, {'tracks': 12, 'categories': {'art': 12}})
+    db.set_state(run_id, upgrade_store.STATE_READY)
+    assert maintenance_routes._library_upgrade_count() == 12
+    # A runner without a store (as in the other tests): not known.
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner())
+    assert maintenance_routes._library_upgrade_count() is None
+
+
+def test_low_bitrate_count_is_the_last_report(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_replacements', {})
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    assert low_bitrate_routes.report_total() is None
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_entries',
+        lambda: {
+            'a.mp3': {'file': 'a.mp3', 'bitrate': 96, 'size': 10},
+            'b.mp3': {'file': 'b.mp3', 'bitrate': 320, 'size': 10},
+        },
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes.lb,
+        'report_rows',
+        lambda entries, threshold: [
+            {'file': e['file'], 'size': e['size']}
+            for e in entries
+            if e['bitrate'] < threshold
+        ],
+    )
+    monkeypatch.setattr(low_bitrate_routes, '_sources', lambda rows, e: None)
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: False)
+    low_bitrate_routes._report(192)
+    assert low_bitrate_routes.report_total() == 1
