@@ -386,6 +386,8 @@ export default {
     alsoRunning: 'También en marcha, fuera de la cola',
     causeFailed: '«{title}» falló',
     causeStopped: '«{title}» se detuvo',
+    startRunning: 'En curso',
+    startWaiting: 'En espera',
   },
   nav: {
     main: 'Principal',

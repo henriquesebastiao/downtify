@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   getLibraryUpgrade: vi.fn(),
   getLibraryUpgradeJobs: vi.fn(),
   scanLibraryUpgrade: vi.fn(),
+  resumeLibraryUpgrade: vi.fn(),
   onMessage: vi.fn(),
 }))
 const admin = vi.hoisted(() => ({ value: true }))
@@ -127,6 +128,15 @@ describe('waiting answers', () => {
     expect(upgrade.status.value).toBe(before)
     expect(ui.toasts.value).toHaveLength(1)
     expect(api.getLibraryUpgradeJobs).not.toHaveBeenCalled()
+  })
+
+  it('Upgrade Resume kept in line does not take the waiting body', async () => {
+    const upgrade = useUpgrade()
+    const before = upgrade.status.value
+    api.resumeLibraryUpgrade.mockResolvedValue(waiting())
+    await upgrade.resume()
+    expect(upgrade.status.value).toBe(before)
+    expect(ui.toasts.value).toHaveLength(1)
   })
 
   it('Low bitrate: three waiting chunks give one toast', async () => {

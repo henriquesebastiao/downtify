@@ -97,7 +97,20 @@
             >
               <p class="min-w-0 text-sm font-medium text-fg">{{ job.title }}</p>
               <UiButton
-                v-if="job.can_start"
+                v-if="job.can_start && queueState(view, job.kind)"
+                data-start="busy"
+                variant="secondary"
+                size="sm"
+                disabled
+              >
+                {{
+                  queueState(view, job.kind) === 'running'
+                    ? t('maintenance.startRunning')
+                    : t('maintenance.startWaiting')
+                }}
+              </UiButton>
+              <UiButton
+                v-else-if="job.can_start"
                 variant="secondary"
                 size="sm"
                 :loading="starting === job.kind"
@@ -143,6 +156,7 @@ import { useAuth } from '/src/model/auth'
 import {
   isWaiting,
   notifyWaiting,
+  queueState,
   useMaintenance,
 } from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'

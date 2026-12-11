@@ -82,7 +82,14 @@ import QueueBoard from '../components/maintenance/QueueBoard.vue'
 import boardSource from '../components/maintenance/QueueBoard.vue?raw'
 import RecentList from '../components/maintenance/RecentList.vue'
 import recentSource from '../components/maintenance/RecentList.vue?raw'
-import { notifyWaiting, useMaintenance } from '/src/model/maintenance'
+import JobRowReal from '../components/maintenance/JobRow.vue?raw'
+import {
+  errorText,
+  notifyWaiting,
+  queueState,
+  stepText,
+  useMaintenance,
+} from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'
 
 // Vitest builds the component for the server here (Node, no DOM): give it
@@ -411,5 +418,70 @@ describe('board actions', () => {
       data: { waiting: true, position: 2, ahead_title: 'Doctor scan' },
     })
     expect(useUi().toasts.value[0].text).toBe('Queued: runs after Doctor scan')
+  })
+})
+
+describe('final fixes', () => {
+  it('a failed start says its refusal in words, not its code', () => {
+    const r = mount(recent, {
+      history: [
+        {
+          run_id: 'r1',
+          title: 'Find formats to convert',
+          state: 'failed',
+          error: 'formats_none',
+          error_code: 'formats_none',
+        },
+      ],
+    })
+    expect(r.text()).toContain('Pick at least one format.')
+    expect(r.text()).not.toContain('formats_none')
+    r.unmount()
+  })
+
+  it('an unknown refusal code falls back to the server text', () => {
+    expect(
+      errorText({ error: 'Something broke', error_code: 'no_such_code' })
+    ).toBe('Something broke')
+    expect(errorText({ error: 'Plain' })).toBe('Plain')
+  })
+
+  it('a Doctor step key is said in words; an unknown one is not shown', () => {
+    expect(stepText({ step_key: 'broken_decode', step: '' })).toBe(
+      'Decoding each song…'
+    )
+    expect(stepText({ step_key: 'brand_new', step: '' })).toBe('')
+    expect(stepText({ step: 'Measuring loudness' })).toBe('Measuring loudness')
+  })
+
+  it('knows when a kind already runs or waits', () => {
+    const data = {
+      running: [
+        { kind: 'loudness', heavy: true },
+        { kind: 'wanted', heavy: false },
+      ],
+      waiting: [{ kind: 'doctor_health' }],
+    }
+    expect(queueState(data, 'loudness')).toBe('running')
+    expect(queueState(data, 'doctor_health')).toBe('waiting')
+    expect(queueState(data, 'wanted')).toBe('')
+    expect(queueState(data, 'ratings')).toBe('')
+    expect(queueState(null, 'ratings')).toBe('')
+  })
+
+  it('waiting titles wrap to two lines on narrow screens', () => {
+    const b = mount(board, { view: view() })
+    const title = findAll(
+      b.rows()[0],
+      (n) => n.tag === 'p' && textOf(n) === 'Job 1'
+    )[0]
+    expect(title.props.class).toContain('max-sm:line-clamp-2')
+    expect(title.props.class).not.toMatch(/(^| )truncate( |$)/)
+    b.unmount()
+  })
+
+  it('the running row wraps its title and says its step in words', () => {
+    expect(JobRowReal).toContain('max-sm:line-clamp-2')
+    expect(JobRowReal).toContain('stepText(props.job')
   })
 })

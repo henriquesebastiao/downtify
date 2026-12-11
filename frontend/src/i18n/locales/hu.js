@@ -382,6 +382,8 @@ export default {
     alsoRunning: 'Szintén fut, a soron kívül',
     causeFailed: '„{title}” hibára futott',
     causeStopped: '„{title}” leállt',
+    startRunning: 'Fut',
+    startWaiting: 'Várakozik',
   },
   nav: {
     main: 'Fő',

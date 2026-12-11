@@ -346,6 +346,8 @@ export default {
     alsoRunning: '队列之外也在运行',
     causeFailed: '“{title}”失败了',
     causeStopped: '“{title}”已被停止',
+    startRunning: '运行中',
+    startWaiting: '等待中',
   },
   nav: {
     main: '主菜单',

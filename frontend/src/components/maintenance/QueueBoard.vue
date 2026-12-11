@@ -52,7 +52,9 @@
             >
               {{ index === 0 ? t('maintenance.next') : job.position }}
             </span>
-            <p class="min-w-0 truncate text-sm font-semibold text-fg">
+            <p
+              class="min-w-0 text-sm font-semibold break-words text-fg max-sm:line-clamp-2 sm:truncate"
+            >
               {{ job.title }}
             </p>
           </div>

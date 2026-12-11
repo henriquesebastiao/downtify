@@ -391,6 +391,8 @@ export default {
     alsoRunning: 'In corso anche, fuori dalla coda',
     causeFailed: '«{title}» non è riuscito',
     causeStopped: '«{title}» è stato fermato',
+    startRunning: 'In corso',
+    startWaiting: 'In attesa',
   },
   nav: {
     main: 'Principale',

@@ -19,7 +19,7 @@
             {{
               job.state === 'skipped'
                 ? t('maintenance.skippedBecause', { reason: reason(job) })
-                : job.error
+                : errorText(job, t)
             }}
           </p>
         </div>
@@ -40,6 +40,7 @@
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
 import { useI18n } from '/src/i18n'
+import { errorText } from '/src/model/maintenance'
 
 defineProps({
   history: { type: Array, required: true },

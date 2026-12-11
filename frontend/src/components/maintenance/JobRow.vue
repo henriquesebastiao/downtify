@@ -2,9 +2,13 @@
   <div class="flex flex-col gap-2 py-3">
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div class="min-w-0">
-        <p class="truncate text-sm font-semibold text-fg">{{ job.title }}</p>
-        <p v-if="job.step" class="truncate text-[13px] text-muted">
-          {{ job.step }}
+        <p
+          class="text-sm font-semibold break-words text-fg max-sm:line-clamp-2 sm:truncate"
+        >
+          {{ job.title }}
+        </p>
+        <p v-if="step" class="truncate text-[13px] text-muted">
+          {{ step }}
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -41,7 +45,7 @@ import { computed } from 'vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'
 import { useI18n } from '/src/i18n'
-import { timeLeft } from '/src/model/maintenance'
+import { stepText, timeLeft } from '/src/model/maintenance'
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -53,6 +57,8 @@ const percent = computed(() => {
   if (!total) return null
   return Math.min(100, Math.round((done / total) * 100))
 })
+// The Doctor's steps come as keys: said in the reader's language.
+const step = computed(() => stepText(props.job, t))
 const left = computed(() =>
   props.job.eta_seconds == null ? '' : timeLeft(props.job.eta_seconds, t)
 )

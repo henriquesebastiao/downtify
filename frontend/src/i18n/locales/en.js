@@ -370,6 +370,8 @@ export default {
     alsoRunning: 'Also running, outside the queue',
     causeFailed: '{title} failed',
     causeStopped: '{title} was stopped',
+    startRunning: 'Running',
+    startWaiting: 'Waiting',
   },
   nav: {
     main: 'Main',

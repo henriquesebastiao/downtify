@@ -381,6 +381,8 @@ export default {
     alsoRunning: 'Também em andamento, fora da fila',
     causeFailed: '“{title}” falhou',
     causeStopped: '“{title}” foi parada',
+    startRunning: 'Em execução',
+    startWaiting: 'Na fila',
   },
   nav: {
     main: 'Principal',

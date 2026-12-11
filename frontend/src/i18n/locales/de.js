@@ -390,6 +390,8 @@ export default {
     alsoRunning: 'Läuft außerdem, außerhalb der Warteschlange',
     causeFailed: '„{title}“ ist fehlgeschlagen',
     causeStopped: '„{title}“ wurde gestoppt',
+    startRunning: 'Läuft',
+    startWaiting: 'Wartet',
   },
   nav: {
     main: 'Hauptmenü',

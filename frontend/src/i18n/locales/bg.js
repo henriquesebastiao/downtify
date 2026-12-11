@@ -375,6 +375,8 @@ export default {
     alsoRunning: 'Работят и извън опашката',
     causeFailed: '„{title}“ се провали',
     causeStopped: '„{title}“ беше спряна',
+    startRunning: 'Изпълнява се',
+    startWaiting: 'Чака',
   },
   nav: {
     main: 'Основно',

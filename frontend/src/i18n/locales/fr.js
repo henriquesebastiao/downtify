@@ -390,6 +390,8 @@ export default {
     alsoRunning: 'Tourne aussi, hors de la file',
     causeFailed: '« {title} » a échoué',
     causeStopped: '« {title} » a été arrêté',
+    startRunning: 'En cours',
+    startWaiting: 'En attente',
   },
   nav: {
     main: 'Principal',

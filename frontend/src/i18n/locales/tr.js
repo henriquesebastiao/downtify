@@ -376,6 +376,8 @@ export default {
     alsoRunning: 'Sıranın dışında da çalışıyor',
     causeFailed: '"{title}" başarısız oldu',
     causeStopped: '"{title}" durduruldu',
+    startRunning: 'Çalışıyor',
+    startWaiting: 'Sırada',
   },
   nav: {
     main: 'Ana',

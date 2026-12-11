@@ -33,6 +33,49 @@ export function badgeCount(data) {
 
 const badge = computed(() => badgeCount(view.value))
 
+/**
+ * Whether a job kind already runs or waits on the queue: 'running',
+ * 'waiting', or '' (then the page may offer to start it).
+ */
+export function queueState(data, kind) {
+  if (!data || !kind) return ''
+  if ((data.running || []).some((job) => job.heavy && job.kind === kind)) {
+    return 'running'
+  }
+  if ((data.waiting || []).some((job) => job.kind === kind)) return 'waiting'
+  return ''
+}
+
+/** A message, or '' when the language has no text for that key. */
+function known(translate, key) {
+  const text = translate(key)
+  return text === key ? '' : text
+}
+
+/**
+ * The step a running job is at, in the reader's language when the server
+ * gave its key (the Doctor's steps), else its own words; a key with
+ * no text anywhere shows nothing.
+ */
+export function stepText(job, translate = t) {
+  const said = job?.step_key
+    ? known(translate, `doctor.step.${job.step_key}`)
+    : ''
+  return said || job?.step || ''
+}
+
+/**
+ * Why a job failed: a refused start's code in the reader's language,
+ * else the server's own text.
+ */
+export function errorText(job, translate = t) {
+  if (job?.error_code) {
+    const text = known(translate, `doctor.error.${job.error_code}`)
+    if (text) return text
+  }
+  return job?.error || ''
+}
+
 /** How full the memory budget is, in whole percent; null if unknown. */
 export function memoryPercent(memory) {
   if (!memory || !memory.budget || memory.used == null) return null

@@ -372,6 +372,8 @@ export default {
     alsoRunning: '대기열 밖에서도 실행 중',
     causeFailed: '"{title}" 작업이 실패했어요',
     causeStopped: '"{title}" 작업이 중지됐어요',
+    startRunning: '실행 중',
+    startWaiting: '대기 중',
   },
   nav: {
     main: '메인',

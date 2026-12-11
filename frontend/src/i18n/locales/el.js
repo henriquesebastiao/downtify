@@ -390,6 +390,8 @@ export default {
     alsoRunning: 'Εκτελούνται επίσης, εκτός ουράς',
     causeFailed: 'Το «{title}» απέτυχε',
     causeStopped: 'Το «{title}» σταμάτησε',
+    startRunning: 'Εκτελείται',
+    startWaiting: 'Σε αναμονή',
   },
   nav: {
     main: 'Κύριο',

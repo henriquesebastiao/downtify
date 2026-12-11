@@ -353,6 +353,8 @@ export default {
     alsoRunning: '佇列之外也在執行',
     causeFailed: '「{title}」失敗了',
     causeStopped: '「{title}」已被停止',
+    startRunning: '執行中',
+    startWaiting: '等待中',
   },
   nav: {
     main: '主選單',

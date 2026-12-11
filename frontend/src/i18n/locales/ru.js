@@ -418,6 +418,8 @@ export default {
     alsoRunning: 'Также выполняется, вне очереди',
     causeFailed: '«{title}» завершилась ошибкой',
     causeStopped: '«{title}» была остановлена',
+    startRunning: 'Выполняется',
+    startWaiting: 'В очереди',
   },
   nav: {
     main: 'Основное',
