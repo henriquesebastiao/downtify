@@ -540,10 +540,8 @@ async def maintenance_pause(body: PauseBody) -> dict[str, Any]:
     if body.paused:
         # Downloads would wait for as long as the line is paused.
         await focus_module.focus.turn_off('queue_paused')
-        if not coord.paused:
-            # Focus was just being turned on, which resumes the line.
-            coord.set_paused(True)
-    return {'paused': body.paused}
+    # As it is now: a later click may have changed it meanwhile.
+    return {'paused': coord.paused}
 
 
 class FocusBody(BaseModel):

@@ -116,6 +116,9 @@ class Focus:
         #: the next tick. Likewise the ordinary pause.
         self._unsaved = False
         self._pause_unsaved = False
+        self._write_log = download_service.FailureLog(
+            'Focus mode: could not save its state'
+        )
         self._idle_since: Optional[float] = None
         self._job_paused_since: Optional[float] = None
 
@@ -141,8 +144,7 @@ class Focus:
             queue_pause.pause()
             self._pause_unsaved = True
 
-    @staticmethod
-    async def _write(state: _State) -> bool:
+    async def _write(self, state: _State) -> bool:
         store = app_state.state.pending_downloads
         if store is None:
             return True
@@ -150,9 +152,10 @@ class Focus:
             await asyncio.to_thread(
                 store.set_state_value, KEY, json.dumps(asdict(state))
             )
-        except Exception:
-            logger.exception('Focus mode: could not save its state')
+        except Exception as exc:
+            self._write_log.failed(exc)
             return False
+        self._write_log.worked()
         return True
 
     async def _save(self) -> None:
@@ -180,6 +183,8 @@ class Focus:
         """Hold normal downloads; :class:`NotSaved` when that can't be
         saved. Already on, nothing changes."""
 
+        coord = coordinator_module.coordinator
+        line_changes = coord.pause_changes if coord is not None else 0
         async with self._lock:
             if self._state.on:
                 return self.view()
@@ -201,17 +206,21 @@ class Focus:
             self._unsaved = False
             self._idle_since = self._job_paused_since = None
             queue_pause.focus_on()
-            coord = coordinator_module.coordinator
             if coord is not None:
                 coord.take_ended()  # these ended before Focus
             if taking:
-                await download_service.set_queue_paused(False)
+                queue_pause.resume()
                 self._pause_unsaved = not await download_service.save_pause()
             slots.refresh()
-            if coord is not None and coord.paused:
-                await asyncio.to_thread(coord.set_paused, False)
+            if (
+                coord is not None
+                and coord.paused
+                # Paused since this was asked for: that click wins.
+                and coord.pause_changes == line_changes
+            ):
+                coord.set_paused(False)
             logger.info('Focus mode is on')
-            await download_service._broadcast_queue_state()
+            self._tell()
             self._notify(
                 'Focus mode is on',
                 'Normal downloads and watch checks wait until the queue is '
@@ -242,7 +251,8 @@ class Focus:
             # First, so that no download slips through. It is the user's
             # from here: no feature may lift it later.
             download_service.admin_took_over()
-            await download_service.set_queue_paused(True, pause_upgrade=False)
+            # Only the flag: the running Library upgrade goes on.
+            queue_pause.pause()
             self._pause_unsaved = not await download_service.save_pause()
             # Not when the user resumed meanwhile.
             owed = self._pause_unsaved and queue_pause.paused
@@ -252,11 +262,13 @@ class Focus:
         await self._save()
         slots.refresh()
         logger.info('Focus mode is off ({})', reason)
-        await download_service._broadcast_queue_state()
+        self._tell()
         paused = queue_pause.paused
         if reason == 'done':
-            jobs = 'job' if state.done == 1 else 'jobs'
-            title = f'Focus finished: {state.done} {jobs} done'
+            title = 'Focus finished'
+            if state.done or state.failed:
+                jobs = 'job' if state.done == 1 else 'jobs'
+                title += f': {state.done} {jobs} done'
             if state.failed:
                 title += f', {state.failed} failed'
             self._notify(
@@ -340,6 +352,15 @@ class Focus:
             'waiting_for_job': state.on and not state.ran,
             'downloads_stay_paused': state.restore_pause or queue_pause.paused,
         }
+
+    @staticmethod
+    def _tell() -> None:
+        """Send everyone the new queue state, without waiting: one slow
+        client must not hold up the lock or the tick."""
+
+        app_state.spawn_task(
+            download_service._broadcast_queue_state(), name='focus-queue-state'
+        )
 
     @staticmethod
     def _notify(title: str, text: str) -> None:

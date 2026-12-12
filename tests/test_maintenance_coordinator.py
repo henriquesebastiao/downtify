@@ -1746,3 +1746,4 @@ def test_paused_says_whether_the_line_is_paused():
     assert rig.coord.paused is False
     rig.coord.set_paused(True)
     assert rig.coord.paused is True
+    assert rig.coord.pause_changes == 1

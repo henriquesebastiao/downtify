@@ -12,6 +12,7 @@ from unittest.mock import Mock
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from loguru import logger
 
 from downtify.auth.core import ADMIN, rule_for
 from downtify.downloads import disk_guard
@@ -43,6 +44,7 @@ class FakeCoordinator:
         self.paused_title: str | None = None
         self.ended: list[str] = []
         self.touched = 0
+        self.pause_changes = 0
 
     def idle(self) -> bool:
         return not self.waiting and not self.running
@@ -62,6 +64,7 @@ class FakeCoordinator:
 
     def set_paused(self, paused: bool) -> None:
         self.paused = paused
+        self.pause_changes += 1
 
     def finish(self, *states: str) -> None:
         self.running = False
@@ -190,6 +193,7 @@ async def test_on_holds_downloads_tells_everyone_and_is_saved(
     assert queue_pause.focused
     assert not queue_pause.paused
     assert rig.store.row()['on'] is True
+    await asyncio.sleep(0)
     assert rig.frames[-1]['type'] == 'queue_state'
     assert rig.frames[-1]['focus'] is True
     assert rig.sent == [
@@ -217,6 +221,7 @@ async def test_on_holds_downloads_tells_everyone_and_is_saved(
     }
     assert not queue_pause.blocked
     assert rig.store.row()['on'] is False
+    await asyncio.sleep(0)
     assert rig.frames[-1]['focus'] is False
     assert len(rig.sent) == 1  # nothing by hand
     assert refreshed == [True, False]
@@ -283,6 +288,58 @@ async def test_clicks_and_the_tick_never_cross(rig):
     assert rig.store.row()['on'] is False
 
 
+@pytest.mark.asyncio
+async def test_a_stalled_client_holds_nobody_up(rig, monkeypatch):
+    async def stalled(_message):
+        await asyncio.Event().wait()
+
+    await download_service.set_queue_paused(True)
+    monkeypatch.setattr(app_state.state.connections, 'broadcast', stalled)
+    async with asyncio.timeout(5):
+        await rig.focus.turn_on()
+        await rig.focus.turn_off('admin')
+        await rig.focus.turn_on()
+        await rig.run_one_job()
+        await rig.at(15)
+    assert not rig.focus.view()['on']
+    assert queue_pause.paused
+
+
+@pytest.mark.parametrize('what', ['fail_focus', 'fail_pause'])
+@pytest.mark.asyncio
+async def test_a_save_that_keeps_failing_is_logged_once(rig, what):
+    await download_service.set_queue_paused(True)
+    await rig.focus.turn_on()
+    levels = []
+    sink = logger.add(
+        lambda m: (
+            levels.append((
+                m.record['level'].name,
+                m.record['exception'] is not None,
+            ))
+            if 'could not' in m.record['message'].lower()
+            else None
+        ),
+        level='DEBUG',
+    )
+    try:
+        for _ in range(2):
+            levels.clear()
+            setattr(rig.store, what, True)
+            await rig.focus.turn_off('admin')
+            for _ in range(3):
+                await rig.at(3)
+            assert levels[0] == ('ERROR', True)
+            assert len(levels) >= 4
+            assert set(levels[1:]) == {('DEBUG', False)}
+            # A save that works starts it over.
+            setattr(rig.store, what, False)
+            await rig.at(3)
+            await rig.focus.turn_on()
+    finally:
+        logger.remove(sink)
+
+
 # ── The end ─────────────────────────────────────────────────────────────
 
 
@@ -321,6 +378,23 @@ async def test_the_title_counts_done_and_failed_apart(rig):
     assert (rig.focus.view()['done'], rig.focus.view()['failed']) == (2, 1)
     await rig.at(15)
     assert rig.sent[-1][1] == 'Focus finished: 2 jobs done, 1 failed'
+
+
+@pytest.mark.parametrize(
+    ('ended', 'title'),
+    [
+        (['stopped'], 'Focus finished'),
+        (['skipped', 'stopped'], 'Focus finished'),
+        (['failed'], 'Focus finished: 0 jobs done, 1 failed'),
+    ],
+)
+@pytest.mark.asyncio
+async def test_the_title_with_no_job_done(rig, ended, title):
+    await rig.focus.turn_on()
+    rig.coord.finish(*ended)
+    await rig.at(3)
+    await rig.at(15)
+    assert rig.sent[-1][1] == title
 
 
 @pytest.mark.asyncio
@@ -455,6 +529,43 @@ async def test_a_pause_pressed_while_focus_turns_on_is_not_lost(rig):
     )
     assert rig.coord.paused
     assert not queue_pause.blocked
+
+
+@pytest.mark.parametrize('last', [True, False])
+@pytest.mark.asyncio
+async def test_the_last_click_on_the_job_queue_wins(rig, monkeypatch, last):
+    async with _tick_held(rig, monkeypatch, 'counts') as go:
+        answers = await _clicks(
+            go,
+            *(
+                maintenance_routes.maintenance_pause(
+                    maintenance_routes.PauseBody(paused=paused)
+                )
+                for paused in (not last, last)
+            ),
+        )
+    assert rig.coord.paused is last
+    assert answers[-1] == {'paused': last}
+    assert not rig.focus.view()['on']
+
+
+@pytest.mark.asyncio
+async def test_focus_resumes_only_a_pause_from_before_its_click(
+    rig, monkeypatch
+):
+    """Paused, Focus on, resumed and paused again while it was saving."""
+
+    rig.coord.set_paused(True)
+    write = rig.store.set_state_value
+
+    def clicks(key, value):
+        rig.coord.set_paused(False)
+        rig.coord.set_paused(True)
+        write(key, value)
+
+    monkeypatch.setattr(rig.store, 'set_state_value', clicks)
+    await rig.focus.turn_on()
+    assert rig.coord.paused
 
 
 @pytest.mark.asyncio
@@ -644,6 +755,48 @@ async def test_a_feature_owns_its_pause_before_it_is_saved(rig, monkeypatch):
     )
     await download_service._pause_for_slskd_outage()
     assert seen == [True, True]
+
+
+@pytest.mark.parametrize('focused', [False, True])
+@pytest.mark.parametrize('guard', ['disk', 'slskd'])
+@pytest.mark.asyncio
+async def test_a_guard_says_downloads_wait_for_focus(
+    rig, monkeypatch, guard, focused
+):
+    monkeypatch.setattr(slskd_outage, 'CHECK_SECONDS', 0)
+    monkeypatch.setattr(download_service, '_slskd_is_back', lambda _s: True)
+    app_state.state.settings['slskd'] = {'enabled': True}
+    if focused:
+        await rig.focus.turn_on()
+    if guard == 'disk':
+        for free in (1, 50):
+            monkeypatch.setattr(
+                disk_guard, 'lowest', lambda _p, gb=free: Low('/d', gb * GB)
+            )
+            await usage_service.disk_guard_tick()
+    else:
+        monkeypatch.setattr(
+            app_state, 'spawn_task', lambda coro, name='': coro.close()
+        )
+        await download_service._pause_for_slskd_outage()
+        await download_service.watch_slskd_outage()
+    assert not queue_pause.paused
+    waits = ' Downloads resume when Focus mode ends, unless you paused them.'
+    assert rig.sent[-1] == (
+        (
+            'disk_space',
+            'room again',
+            '50.0 GB free in /d.'
+            + (waits if focused else ' Downloads resumed.'),
+        )
+        if guard == 'disk'
+        else (
+            'slskd_outage',
+            'downloads resumed',
+            'slskd is logged in to Soulseek again.'
+            + (waits if focused else ''),
+        )
+    )
 
 
 # ── The last click wins ─────────────────────────────────────────────────

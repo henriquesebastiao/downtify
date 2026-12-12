@@ -305,15 +305,14 @@ async def disk_guard_tick() -> str:
         else:
             await download_service.set_queue_paused(False)
             logger.info('{} free in {}; download queue resumed', left, where)
+        if slskd_outage.watch.paused_by_outage:
+            then = 'Downloads wait for slskd, which is still away.'
+        elif queue_pause.focused:
+            then = download_service.FOCUS_HOLDS
+        else:
+            then = 'Downloads resumed.'
         notifications.emit(
-            'disk_space',
-            'room again',
-            f'{left} free in {where}.'
-            + (
-                ' Downloads wait for slskd, which is still away.'
-                if slskd_outage.watch.paused_by_outage
-                else ' Downloads resumed.'
-            ),
+            'disk_space', 'room again', f'{left} free in {where}. {then}'
         )
     return action
 

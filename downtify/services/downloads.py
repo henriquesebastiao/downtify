@@ -260,7 +260,8 @@ async def watch_slskd_outage() -> None:
         notifications.emit(
             'slskd_outage',
             'downloads resumed',
-            'slskd is logged in to Soulseek again.',
+            'slskd is logged in to Soulseek again.'
+            + (f' {FOCUS_HOLDS}' if queue_pause.focused else ''),
         )
         return
 
@@ -1310,7 +1311,32 @@ register_pause_owner(
     _slskd_outage_lets_go,
 )
 
+#: Added to what a guard says when it lets go of the queue while Focus
+#: mode (downtify/maintenance/focus.py) still holds normal downloads.
+FOCUS_HOLDS = 'Downloads resume when Focus mode ends, unless you paused them.'
+
+
+class FailureLog:
+    """A save that is tried again and again: the first failure is logged
+    in full, the next ones at debug level, until one works."""
+
+    def __init__(self, message: str) -> None:
+        self._message = message
+        self._failing = False
+
+    def failed(self, exc: Exception) -> None:
+        if self._failing:
+            logger.debug('{}, still: {}', self._message, exc)
+            return
+        self._failing = True
+        logger.opt(exception=exc).error(self._message)
+
+    def worked(self) -> None:
+        self._failing = False
+
+
 _pause_save_lock = threading.Lock()
+_pause_save_log = FailureLog('Could not save the queue pause')
 
 
 def _save_pause(store: PendingDownloads) -> None:
@@ -1328,22 +1354,21 @@ async def save_pause() -> bool:
         return True
     try:
         await asyncio.to_thread(_save_pause, store)
-    except Exception:
-        logger.exception('Could not save the queue pause')
+    except Exception as exc:
+        _pause_save_log.failed(exc)
         return False
+    _pause_save_log.worked()
     return True
 
 
-async def set_queue_paused(
-    paused: bool, *, pause_upgrade: bool = True
-) -> dict[str, Any]:
+async def set_queue_paused(paused: bool) -> dict[str, Any]:
     """Set the ordinary pause, save it and tell everyone. Pausing also
-    pauses a running Library upgrade, unless *pause_upgrade* is false."""
+    pauses a running Library upgrade."""
 
     if paused:
         queue_pause.pause()
         runner = state.upgrade_runner
-        if pause_upgrade and runner is not None and runner.busy():
+        if runner is not None and runner.busy():
             runner.pause()
     else:
         queue_pause.resume()

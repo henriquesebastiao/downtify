@@ -182,6 +182,9 @@ class Coordinator:
         self._hold_notified = False
         #: While paused, nothing waiting starts (running jobs go on).
         self._paused = False
+        #: How often the pause was set or lifted (for Focus: was it
+        #: clicked since?).
+        self.pause_changes = 0
         self._last_used: Optional[int] = None
         self._last_budget: Optional[int] = None
         #: What the last tick/refresh read, for the page and for requests
@@ -769,6 +772,7 @@ class Coordinator:
 
         with self._lock:
             self._paused = bool(paused)
+            self.pause_changes += 1
             self._save()
 
     # -- for Focus (downtify/maintenance/focus.py) ------------------------
