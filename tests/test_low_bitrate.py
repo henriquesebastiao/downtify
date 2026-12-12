@@ -9,9 +9,11 @@ Audio files are made with ffmpeg (skipped without it); slskd is faked.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,6 +26,7 @@ from downtify.library.metadata import read_audio_metadata
 from downtify.services import downloads as download_service
 from downtify.services import playlist_sync
 from downtify.services import state as app_state
+from downtify.sources import slskd
 from downtify.upgrade import low_bitrate as lb
 from downtify.web.routes import low_bitrate as routes
 from downtify.web.routes import playlists as playlists_routes
@@ -242,6 +245,88 @@ def test_search_uses_slskd_matching_and_writes_nothing():
     assert names == ['Beyonce\\I Am\\03 - Beyonce - Halo.mp3']
     assert client.deleted  # the search is cleaned up
     assert client.enqueued == []
+
+
+SLSKD = {
+    'enabled': True,
+    'base_url': 'x',
+    'api_key': 'y',
+    'max_parallel_downloads': 2,
+}
+HALO = {'name': 'Halo', 'artists': ['Beyonce'], 'duration': 261}
+
+
+@contextlib.contextmanager
+def _slskd_all_busy():
+    """Every one of slskd's slots is taken."""
+
+    sem = slskd._slskd_semaphore(SLSKD, maintenance=True)
+    for _ in range(2):
+        assert sem.acquire(timeout=5)
+    try:
+        yield sem
+    finally:
+        for _ in range(2):
+            sem.release()
+
+
+def test_the_search_time_starts_once_slskd_is_free(monkeypatch):
+    """Waiting in line must not use it up: the song would count as
+    failed without ever being searched."""
+
+    sem = slskd._slskd_semaphore(SLSKD, maintenance=True)
+    free = []
+    deadline = slskd._slskd_deadline
+
+    def start(settings):
+        free.append(sem._value)
+        return deadline(settings)
+
+    monkeypatch.setattr(slskd, '_slskd_deadline', start)
+    lb.search_candidates(HALO, SLSKD, 128, client=FakeClient([]))
+
+    assert free == [1]  # its own slot is held by then
+
+
+@pytest.mark.parametrize('what', ['search', 'transfer'])
+def test_stop_ends_the_wait_for_a_slskd_slot(monkeypatch, what):
+    class Stopped(Exception):
+        pass
+
+    monkeypatch.setattr(slskd, '_SLOT_CHECK_SECONDS', 0.01, raising=False)
+    client = FakeClient([])
+    waiting, stopped, ended = (threading.Event() for _ in range(3))
+
+    def check():
+        waiting.set()
+        if stopped.is_set():
+            raise Stopped
+
+    def wait_for_a_slot():
+        if what == 'search':
+            lb.search_candidates(
+                HALO, SLSKD, 128, client=client, cancel_check=check
+            )
+        else:
+            lb.fetch_candidate(
+                HALO, SLSKD, _row('a.mp3'), client=client, cancel_check=check
+            )
+
+    def work():
+        with pytest.raises(Stopped):
+            wait_for_a_slot()
+        ended.set()
+
+    thread = threading.Thread(target=work, daemon=True)
+    with _slskd_all_busy():
+        thread.start()
+        assert waiting.wait(5)
+        assert not ended.is_set()
+        stopped.set()
+        assert ended.wait(5)
+    assert client.enqueued == []
+    # The wait it gave up took no slot with it.
+    assert slskd._slskd_semaphore(SLSKD, maintenance=True)._value == 2
 
 
 def test_search_refuses_without_slskd():

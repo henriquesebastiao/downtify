@@ -44,6 +44,7 @@ import functools
 import re
 import time
 import uuid
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -766,12 +767,12 @@ def _default_library_busy() -> bool:
 def _default_dedicated() -> int:
     """Slots maintenance downloads have to themselves: the ones kept for
     them ("Slots for maintenance"), every slot while Focus is on, 0 when
-    they share "Parallel downloads"."""
+    they share "Parallel downloads". Every song goes through slskd, so
+    never more than it takes at once."""
 
-    from downtify.maintenance import slots  # noqa: PLC0415
     from downtify.services import state as app_state  # noqa: PLC0415
 
-    return slots.current(app_state.state.settings)
+    return slskd._maintenance_limit(app_state.state.settings)
 
 
 def _default_turn() -> AsyncContextManager[None]:
@@ -1021,6 +1022,12 @@ class Runner:
         with contextlib.suppress(asyncio.TimeoutError):
             await asyncio.wait_for(self._wake.wait(), seconds)
 
+    async def _stop_asked(self) -> None:
+        """Return once :meth:`stop` is called."""
+
+        if self._wake is not None:
+            await self._wake.wait()
+
     async def _downloads_done(self, dedicated: bool = False) -> None:
         """Wait while Downtify's own downloads run or wait, or the
         download queue is paused (or until :meth:`stop`). *dedicated*:
@@ -1193,6 +1200,10 @@ class Runner:
         taken: set[str] = set()
         picking = asyncio.Lock()
         workers: dict[int, asyncio.Task[None]] = {}
+        # The workers waiting for a slot (or out a pause), with no file
+        # yet, and the tasks of those told to stop waiting.
+        waiting: set[int] = set()
+        let_go: set[asyncio.Task[None]] = set()
         # Nothing left to take (or the limit reached): no new workers.
         dry = False
         finished = False
@@ -1216,20 +1227,33 @@ class Runner:
                     tally.tried += 1
                 return row
 
+        def leaves(number: int) -> bool:
+            return self._stopping or finished or number >= self._width()
+
+        @contextlib.asynccontextmanager
+        async def slot(number: int) -> AsyncIterator[None]:
+            waiting.add(number)
+            try:
+                async with self._turn():
+                    waiting.discard(number)
+                    yield
+            finally:
+                waiting.discard(number)
+
         async def worker(number: int) -> None:
             nonlocal dry, finished
-
-            def leaves() -> bool:
-                return self._stopping or finished or number >= self._width()
-
-            while not leaves():
-                await self._downloads_done(dedicated=True)
-                if leaves():
+            while not leaves(number):
+                waiting.add(number)
+                try:
+                    await self._downloads_done(dedicated=True)
+                finally:
+                    waiting.discard(number)
+                if leaves(number):
                     return
                 # Looked at once it has its slot: the wait may have been
                 # long, and a file taken is always tried.
-                async with self._turn():
-                    if leaves():
+                async with slot(number):
+                    if leaves(number):
                         return
                     analysed = analysis.done()
                     row = await pick()
@@ -1261,19 +1285,37 @@ class Runner:
                 if number not in workers:
                     workers[number] = asyncio.ensure_future(worker(number))
 
+        def drop_waiting() -> None:
+            """The workers no longer wanted give up their wait: for a
+            slot it may be behind every normal download."""
+
+            for number in waiting:
+                task = workers[number]
+                if leaves(number) and task not in let_go:
+                    let_go.add(task)
+                    task.cancel()
+
+        # Stop is seen at once, not at the next look.
+        stopped = asyncio.ensure_future(self._stop_asked())
         try:
             while True:
                 add_workers()
+                drop_waiting()
                 if not workers:
                     break
+                ends = set(workers.values())
+                if not stopped.done():
+                    ends.add(stopped)
                 await asyncio.wait(
-                    workers.values(),
+                    ends,
                     timeout=self._poll,
                     return_when=asyncio.FIRST_COMPLETED,
                 )
                 for number, task in list(workers.items()):
                     if task.done():
                         del workers[number]
+                        if task.cancelled() and task in let_go:
+                            continue
                         # One worker failing ends them all.
                         task.result()
             if not (self._stopping or finished or dry):
@@ -1284,9 +1326,11 @@ class Runner:
             return False
         finally:
             finished = True
-            for task in workers.values():
+            for task in (stopped, *workers.values()):
                 task.cancel()
-            await asyncio.gather(*workers.values(), return_exceptions=True)
+            await asyncio.gather(
+                stopped, *workers.values(), return_exceptions=True
+            )
             if not self._stopping:
                 # Out of files to try (the limit): the analysis left is
                 # for the next run.

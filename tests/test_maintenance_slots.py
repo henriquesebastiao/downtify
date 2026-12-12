@@ -18,7 +18,11 @@ import pytest
 from downtify.downloads.queue import queue_pause
 from downtify.maintenance import slots
 from downtify.services import state as app_state
-from downtify.services.settings import DEFAULT_SETTINGS, load_settings
+from downtify.services.settings import (
+    DEFAULT_SETTINGS,
+    effective_slskd_settings,
+    load_settings,
+)
 from downtify.sources import slskd
 from downtify.upgrade import youtube_upgrade as yu
 from downtify.upgrade.youtube_store import YoutubeUpgradeStore
@@ -677,6 +681,7 @@ class Gated(FakeUpgrade):
         super().__init__()
         self.leave = asyncio.Semaphore(0)
         self.started: list[str] = []
+        self.outcome = None
 
     async def __call__(self, row, **_kwargs):
         self.started.append(row['file'])
@@ -685,7 +690,9 @@ class Gated(FakeUpgrade):
         try:
             await self.leave.acquire()
             self.files.append(row['file'])
-            return yu.Outcome('upgraded', new_file='new/' + row['file'])
+            return self.outcome or yu.Outcome(
+                'upgraded', new_file='new/' + row['file']
+            )
         finally:
             self.active -= 1
 
@@ -902,6 +909,149 @@ def test_a_shutdown_ends_the_workers_focus_added(
         assert upgrade.active == 0
         assert await _free() == 4
         assert asyncio.all_tasks() == {asyncio.current_task()}
+
+    _run(go())
+
+
+@contextlib.asynccontextmanager
+async def _worker_waiting_for_a_slot(make_runner, make_pools, focus):
+    """A run in Focus with one worker still waiting for a slot ("Replace
+    audio" has it), while downloads Focus holds have every shared one."""
+
+    state = make_pools(3, 0)
+    upgrade = Gated()
+
+    async def download():
+        async with state.download_semaphore:
+            await asyncio.Event().wait()
+
+    downloads = [asyncio.ensure_future(download()) for _ in range(6)]
+    focus.focus_on()
+    slots.refresh()
+    fix, entered, _leave = _hold(hand_fix=True)
+    await entered.wait()
+    runner, store, files = _focus_runner(make_runner, 12, upgrade)
+    runner.start(ADMIN)
+    await upgrade.reaches(2)
+    await _settle()
+    try:
+        yield runner, store, upgrade
+    finally:
+        for task in (*downloads, fix):
+            task.cancel()
+        await asyncio.gather(*downloads, fix, return_exceptions=True)
+
+
+def test_focus_off_lets_go_of_a_worker_waiting_for_a_slot(
+    make_runner, make_pools, focus
+):
+    """It would wait behind every normal download, and the run with it."""
+
+    async def go():
+        async with _worker_waiting_for_a_slot(
+            make_runner, make_pools, focus
+        ) as (runner, store, upgrade):
+            _switch(focus, False)
+            upgrade.leave.release()
+            upgrade.leave.release()
+            # One at a time again, on no slot at all.
+            for done in range(2, 12):
+                await upgrade.reaches(1, files=done)
+                upgrade.leave.release()
+            await asyncio.wait_for(runner.task, 5)
+            assert runner.run_report()['state'] == 'done'
+            assert store.counts() == {'upgraded': 12}
+
+    _run(go())
+
+
+@pytest.mark.parametrize('focus_ends', [False, True])
+def test_stop_lets_go_of_a_worker_waiting_for_a_slot(
+    make_runner, make_pools, focus, focus_ends
+):
+    async def go():
+        async with _worker_waiting_for_a_slot(
+            make_runner, make_pools, focus
+        ) as (runner, store, upgrade):
+            runner._poll = 60  # Stop doesn't wait for the next look
+            if focus_ends:
+                _switch(focus, False)
+            runner.stop()
+            upgrade.leave.release()
+            upgrade.leave.release()
+            await asyncio.wait_for(runner.task, 5)
+            assert runner.run_report()['state'] == 'stopped'
+            assert store.counts() == {'upgraded': 2, 'waiting': 10}
+
+    _run(go())
+
+
+def test_slskd_going_away_lets_go_of_a_worker_waiting_for_a_slot(
+    make_runner, make_pools, focus
+):
+    async def go():
+        async with _worker_waiting_for_a_slot(
+            make_runner, make_pools, focus
+        ) as (runner, _store, upgrade):
+            runner._poll = 60
+            upgrade.outcome = yu.Outcome('stopped', 'slskd_unreachable')
+            upgrade.leave.release()
+            upgrade.leave.release()
+            await asyncio.wait_for(runner.task, 5)
+            assert runner.run_report()['state'] == 'failed'
+            assert runner.last_stop['reason'] == 'slskd_unreachable'
+
+    _run(go())
+
+
+def test_slskd_going_away_ends_a_run_with_workers_waiting_out_a_pause(
+    make_runner, make_pools, focus
+):
+    async def go():
+        make_pools(1, 1)
+        upgrade = Gated()
+        runner, _store, _files = _focus_runner(make_runner, 4, upgrade)
+        runner.start(ADMIN)
+        await upgrade.reaches(1)
+        focus.pause()
+        _switch(focus, True)  # one more worker, held by the pause
+        while not runner.waiting_for_downloads:
+            await asyncio.sleep(0.005)
+        upgrade.outcome = yu.Outcome('stopped', 'slskd_unreachable')
+        upgrade.leave.release()
+        await asyncio.wait_for(runner.task, 5)
+        assert runner.run_report()['state'] == 'failed'
+        assert not runner.waiting_for_downloads
+
+    _run(go())
+
+
+@pytest.mark.parametrize('maintenance', [0, 2])
+def test_the_width_is_never_more_than_slskd_takes(
+    make_runner, make_pools, focus, maintenance
+):
+    """slskd takes 8 downloads of each kind at once. More workers would
+    only wait for it."""
+
+    async def go():
+        state = make_pools(30, maintenance)
+        _switch(focus, True)
+        assert slots.current(state.settings) == 30 + maintenance
+        assert yu._default_dedicated() == 8 + maintenance
+        # The settings slskd itself is given.
+        own = slskd._slskd_semaphore(
+            effective_slskd_settings(state.settings), maintenance=True
+        )
+        assert own._value == 8 + maintenance
+        upgrade = Gated()
+        runner, store, files = _focus_runner(make_runner, 25, upgrade)
+        runner.start(ADMIN)
+        await upgrade.reaches(8 + maintenance)
+        for _ in files:
+            upgrade.leave.release()
+        await asyncio.wait_for(runner.task, 5)
+        assert upgrade.most == 8 + maintenance
+        assert store.counts() == {'upgraded': 25}
 
     _run(go())
 

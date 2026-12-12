@@ -9,6 +9,8 @@ import threading
 import time
 import unicodedata
 from collections import OrderedDict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.parse import quote
@@ -16,6 +18,7 @@ from urllib.parse import quote
 import httpx
 from loguru import logger
 
+from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.maintenance import slots as maintenance_slots
 from downtify.tagging.track_tag_match import (
@@ -64,15 +67,22 @@ _MAINTENANCE_SEM: Optional[threading.Semaphore] = None
 _MAINTENANCE_SEM_LIMIT = 0
 
 
-#: slskd's own ceiling for each kind of download.
-_MAX_PARALLEL = 8
+#: A maintenance download waiting for a slot looks this often whether it
+#: was stopped, and which slots are the right ones by now.
+_SLOT_CHECK_SECONDS = 0.5
 
 
 def _maintenance_limit(settings: dict[str, Any]) -> int:
-    """slskd's limit for maintenance: its own slots, every slot while
-    Focus is on, 0 when it shares the normal ones."""
+    """How many maintenance downloads slskd takes at once: the slots kept
+    for them, those and the normal ones while Focus is on, 0 when they
+    share the normal ones. Never more than slskd's own ceiling of 8 for
+    each kind, so it can be less than ``slots.current``. The YouTube
+    upgrade works on this many songs at once."""
 
-    return min(maintenance_slots.current(settings), 2 * _MAX_PARALLEL)
+    own = maintenance_slots.dedicated(settings)
+    if not queue_pause.focused:
+        return own
+    return own + _slskd_parallel_limit(settings)
 
 
 def _slskd_semaphore(
@@ -97,6 +107,28 @@ def _slskd_semaphore(
     if _SLSKD_SEM is None or _SLSKD_SEM_LIMIT != limit:
         reset_slskd_parallelism(settings)
     return _SLSKD_SEM
+
+
+@contextmanager
+def maintenance_slot(
+    settings: dict[str, Any],
+    cancel_check: Optional[Callable[[], None]] = None,
+) -> Iterator[None]:
+    """Hold one of slskd's slots for a maintenance search or download.
+    *cancel_check* raising ends the wait for it; without one it keeps its
+    place in line (each look goes to the back of it)."""
+
+    wait = None if cancel_check is None else _SLOT_CHECK_SECONDS
+    while True:
+        sem = _slskd_semaphore(settings, maintenance=True)
+        if sem.acquire(timeout=wait):
+            break
+        if cancel_check is not None:
+            cancel_check()
+    try:
+        yield
+    finally:
+        sem.release()
 
 
 _DEFAULT_DOWNLOAD_TIMEOUT_SECONDS = 600
