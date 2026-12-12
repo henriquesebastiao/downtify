@@ -5,7 +5,9 @@
 waiting job stays where it is, holding its slot if it has one - and the
 downloads already running finish normally. The queue reads as
 ``pausing`` until the last of them ends, then ``paused``. Playlist
-Monitor sweeps wait at the same switch before every track.
+Monitor sweeps wait at the same switch before every track. Focus is a
+second hold beside the pause: only normal downloads wait for it, not the
+maintenance ones.
 
 :class:`PendingDownloads` is the database copy of the jobs that haven't
 finished yet, plus the switch itself, so a restart (or an update) picks
@@ -21,6 +23,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Collection
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -48,71 +51,159 @@ def _release(waiter: asyncio.Future[None]) -> None:
 
 
 class QueuePause:
-    """Hold new downloads while paused; count the ones still running."""
+    """Hold new downloads while paused; count the ones still running.
+
+    Two separate flags hold downloads: the ordinary pause (a user, the
+    disk guard, the slskd outage guard, the Doctor) holds every
+    download, Focus only the normal ones, so maintenance downloads go
+    on. Neither flag touches the other. All four switches are safe from
+    any thread.
+    """
 
     def __init__(self) -> None:
         self._paused = False
-        self._active = 0
+        self._focused = False
+        self._normal = 0
+        self._maintenance = 0
         self._waiters: list[asyncio.Future[None]] = []
+        # Guards the flags, the counts and the waiter list together: a
+        # flag released from another thread can't slip in between a
+        # coroutine seeing it set and its waiter joining the list.
+        self._lock = threading.Lock()
         #: Awaited when the last running download of a paused queue ends
         #: (the API broadcasts the new state from it).
         self.on_drained: Optional[Callable[[], Awaitable[Any]]] = None
 
     @property
     def paused(self) -> bool:
+        """The ordinary pause only; Focus doesn't count."""
+
         return self._paused
 
     @property
+    def focused(self) -> bool:
+        return self._focused
+
+    @property
+    def blocked(self) -> bool:
+        """Whether normal downloads wait, for either reason."""
+
+        return self._paused or self._focused
+
+    @property
     def active(self) -> int:
-        return self._active
+        """Running downloads; while only Focus holds the queue, the
+        maintenance ones are left out (it doesn't wait for them)."""
+
+        if self._focused and not self._paused:
+            return self._normal
+        return self._normal + self._maintenance
 
     @property
     def state(self) -> str:
-        if not self._paused:
+        if not self.blocked:
             return STATE_RUNNING
-        return STATE_PAUSING if self._active else STATE_PAUSED
+        return STATE_PAUSING if self.active else STATE_PAUSED
 
     def status(self) -> dict[str, Any]:
-        return {
-            'paused': self._paused,
-            'state': self.state,
-            'active': self._active,
-        }
+        with self._lock:
+            return {
+                'paused': self.blocked,
+                'focus': self._focused,
+                'state': self.state,
+                'active': self.active,
+            }
 
     def pause(self) -> None:
-        self._paused = True
+        with self._lock:
+            self._paused = True
 
     def resume(self) -> None:
-        self._paused = False
+        with self._lock:
+            self._paused = False
+            self._wake()
+
+    def focus_on(self) -> None:
+        with self._lock:
+            self._focused = True
+
+    def focus_off(self) -> None:
+        with self._lock:
+            self._focused = False
+            self._wake()
+
+    def _wake(self) -> None:
+        """Wake every waiter (lock held); each checks again whether what
+        it waits for is gone, and goes back to waiting when it isn't."""
+
         waiters, self._waiters = self._waiters, []
         for waiter in waiters:
             # A waiter may belong to a loop that already closed (tests).
             with contextlib.suppress(RuntimeError):
                 waiter.get_loop().call_soon_threadsafe(_release, waiter)
 
-    async def wait(self) -> None:
-        """Return once the queue runs - at once when it isn't paused."""
+    async def _wait_while(
+        self,
+        held: Callable[[], bool],
+        then: Optional[Callable[[], None]] = None,
+    ) -> None:
+        """Return once *held* says no, having called *then* in the same
+        step: no pause can come in between."""
 
-        while self._paused:
-            waiter = asyncio.get_running_loop().create_future()
-            self._waiters.append(waiter)
+        while True:
+            with self._lock:
+                if not held():
+                    if then is not None:
+                        then()
+                    return
+                waiter = asyncio.get_running_loop().create_future()
+                self._waiters.append(waiter)
             try:
                 await waiter
             finally:
-                with contextlib.suppress(ValueError):
+                with self._lock, contextlib.suppress(ValueError):
                     self._waiters.remove(waiter)
 
-    @contextlib.asynccontextmanager
-    async def running(self) -> AsyncIterator[None]:
-        """Count one download as running for as long as the block lasts."""
+    def _held(self, maintenance: bool) -> Callable[[], bool]:
+        return lambda: self._paused if maintenance else self.blocked
 
-        await self.wait()
-        self._active += 1
+    async def wait(self, *, maintenance: bool = False) -> None:
+        """Return once the queue runs - at once when nothing holds it.
+        A *maintenance* download waits only for the ordinary pause."""
+
+        await self._wait_while(self._held(maintenance))
+
+    async def wait_focus(self) -> None:
+        """Wait only for Focus to end, whatever the ordinary pause says."""
+
+        await self._wait_while(lambda: self._focused)
+
+    def _count(self, maintenance: bool, change: int) -> None:
+        if maintenance:
+            self._maintenance += change
+        else:
+            self._normal += change
+
+    @contextlib.asynccontextmanager
+    async def running(
+        self, *, maintenance: bool = False
+    ) -> AsyncIterator[None]:
+        """Count one download as running for as long as the block lasts,
+        once :meth:`wait` lets it start."""
+
+        await self._wait_while(
+            self._held(maintenance), lambda: self._count(maintenance, 1)
+        )
         try:
             yield
         finally:
-            self._active -= 1
-            if self._paused and not self._active and self.on_drained:
+            with self._lock:
+                self._count(maintenance, -1)
+                # Focus alone never waited for a maintenance download.
+                drained = (
+                    self._paused if maintenance else self.blocked
+                ) and not self.active
+            if drained and self.on_drained:
                 try:
                     await self.on_drained()
                 except Exception:

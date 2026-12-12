@@ -2956,11 +2956,11 @@ def test_a_finished_replacement_lowers_the_low_bitrate_count(
     async def no_broadcast(*args, **kwargs):
         return None
 
-    async def turn(*args):
+    async def turn(*args, **kwargs):
         return True
 
     @asynccontextmanager
-    async def running():
+    async def running(**kwargs):
         yield
 
     async def publish(file, new, downloaded, user_id):

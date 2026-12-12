@@ -45,6 +45,7 @@ from typing import Any, Callable, Optional
 
 from loguru import logger
 
+from downtify.downloads.queue import queue_pause
 from downtify.library.paths import (
     locate_library_file,
     slskd_dir_from_downloader,
@@ -442,7 +443,8 @@ async def run_job(
     semaphore: Optional[asyncio.Semaphore],
 ) -> None:
     """Download *songs* for *job*, one at a time, each taking one of the
-    shared download slots (Settings > Downloads > Parallel downloads)."""
+    shared download slots (Settings > Downloads > Parallel downloads).
+    Each song waits for Focus to end, but not for a paused queue."""
 
     loop = asyncio.get_running_loop()
     errors: list[str] = []
@@ -450,8 +452,11 @@ async def run_job(
     for song in songs:
         if job.cancelled:
             return
+        await queue_pause.wait_focus()
         slot = semaphore if semaphore is not None else contextlib.nullcontext()
         async with slot:
+            # Focus may have started while it waited for the slot.
+            await queue_pause.wait_focus()
             if job.cancelled:
                 return
             job.status = DOWNLOADING

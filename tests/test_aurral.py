@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, CLIENT, Principal, classify
+from downtify.downloads.queue import queue_pause
 from downtify.integrations import aurral
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
@@ -328,6 +329,69 @@ def test_another_user_cannot_see_a_job(setup):
         kind='session', scope=ADMIN, user_id=1, role='admin'
     )
     assert setup.get(f'/api/aurral/jobs/{job["id"]}').status_code == 200
+
+
+def _run_handover(tmp_path, during):
+    """Run a one-song job; *during* gets its task and its downloader."""
+
+    library = tmp_path / 'music'
+    library.mkdir()
+    downloader = FakeDownloader(library)
+    job = aurral.Jobs(tmp_path / 'handover').new('track', 'Song', 1)
+    slots = asyncio.Semaphore(1)
+
+    async def scenario():
+        with ThreadPoolExecutor(1) as executor:
+            task = asyncio.create_task(
+                aurral.run_job(
+                    job,
+                    [SONG],
+                    downloader=downloader,
+                    track_index=None,
+                    executor=executor,
+                    semaphore=slots,
+                )
+            )
+            await during(task, slots, job)
+            await asyncio.wait_for(task, 5)
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        queue_pause.resume()
+        queue_pause.focus_off()
+    assert job.status == aurral.DONE
+
+
+def test_aurral_waits_for_focus_not_for_a_pause(tmp_path):
+    async def during(task, slots, job):
+        await asyncio.sleep(0.05)
+        assert not task.done()
+        assert job.finished == 0
+        # It waits without a slot.
+        assert not slots.locked()
+        queue_pause.focus_off()
+
+    queue_pause.pause()
+    queue_pause.focus_on()
+    _run_handover(tmp_path, during)
+
+
+def test_aurral_waits_when_focus_starts_while_it_waits_for_a_slot(tmp_path):
+    async def during(task, slots, job):
+        queue_pause.focus_on()
+        slots.release()
+        await asyncio.sleep(0.05)
+        assert not task.done()
+        assert job.finished == 0
+        queue_pause.focus_off()
+
+    async def busy(task, slots, job):
+        await slots.acquire()
+        await asyncio.sleep(0.05)
+        await during(task, slots, job)
+
+    _run_handover(tmp_path, busy)
 
 
 def test_bad_requests_are_refused(setup):

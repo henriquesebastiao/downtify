@@ -679,9 +679,16 @@ queue_pause.on_drained = _broadcast_queue_state
 
 
 async def queue_turn(
-    song_id: str, job: dict[str, Any], song: dict[str, Any]
+    song_id: str,
+    job: dict[str, Any],
+    song: dict[str, Any],
+    *,
+    maintenance: bool = False,
 ) -> bool:
     """Wait while the queue is paused; whether the job should still run.
+
+    Focus holds a job like a pause does, except a *maintenance* one,
+    which waits only for the ordinary pause.
 
     The paused job keeps its concurrency slot and shows as waiting again
     (every job waits as ``queued`` until it has a slot). A job taken off
@@ -689,7 +696,7 @@ async def queue_turn(
     instead of started.
     """
 
-    if queue_pause.paused:
+    if queue_pause.paused if maintenance else queue_pause.blocked:
         if job.get('status') != 'queued':
             job['status'] = 'queued'
             await state.connections.broadcast_job(
@@ -701,7 +708,7 @@ async def queue_turn(
                     'status': 'queued',
                 },
             )
-        await queue_pause.wait()
+        await queue_pause.wait(maintenance=maintenance)
     if state.download_jobs.get(song_id) is job:
         return True
     logger.info('Skipping download (removed from the queue): {}', song_id)
@@ -1240,9 +1247,13 @@ async def save_chosen_music_video(
 
 
 def global_queue_status() -> dict[str, Any]:
+    """The pause switch's status, with a library upgrade still finishing
+    its track counted as running. Only an ordinary pause stops that one:
+    Focus lets it go on, so there it isn't waited for."""
+
     status = queue_pause.status()
     runner = state.upgrade_runner
-    if status['paused'] and runner is not None and runner.busy():
+    if queue_pause.paused and runner is not None and runner.busy():
         status['active'] += 1
         status['state'] = 'pausing'
     return status

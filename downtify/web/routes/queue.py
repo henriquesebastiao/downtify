@@ -187,7 +187,11 @@ def remove_queue_item(request: Request, song_id: str = Query(...)) -> dict:
 
 @router.get('/api/queue/state')
 def get_queue_state(request: Request) -> dict[str, Any]:
-    """Whether the queue is paused: ``{paused, state, active}``.
+    """Whether the queue is paused: ``{paused, focus, state, active}``.
+
+    ``paused`` is true while normal downloads wait for any reason;
+    ``focus`` says Focus holds them (maintenance downloads go on and,
+    unless the queue is really paused too, aren't in ``active``).
 
     ``state`` is ``running``, ``pausing`` (paused, ``active`` downloads
     still finishing) or ``paused``; ``active`` counts the downloads
@@ -197,7 +201,7 @@ def get_queue_state(request: Request) -> dict[str, Any]:
 
     return {
         **download_service.global_queue_status(),
-        'monitors_paused': queue_pause.paused,
+        'monitors_paused': queue_pause.blocked,
         'global_pause_supported': True,
         'can_control': deps.request_is_admin(request)
         and getattr(getattr(request.state, 'principal', None), 'kind', '')

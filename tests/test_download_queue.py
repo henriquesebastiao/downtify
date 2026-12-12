@@ -28,6 +28,8 @@ from downtify.services import playlist_sync
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.web.routes import downloads as downloads_routes
+from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import low_bitrate as low_bitrate_routes
 from downtify.web.routes import queue as queue_routes
 
 
@@ -63,9 +65,11 @@ def queue(monkeypatch, tmp_path):
     )
     app_state.state.download_jobs.clear()
     queue_pause.resume()
+    queue_pause.focus_off()
     yield downloader, connections, store
     downloader.release.set()
     queue_pause.resume()
+    queue_pause.focus_off()
     app_state.state.download_jobs.clear()
 
 
@@ -141,6 +145,7 @@ def test_state_drains_from_pausing_to_paused():
     drained.assert_awaited_once()
     assert pause.status() == {
         'paused': True,
+        'focus': False,
         'state': STATE_PAUSED,
         'active': 0,
     }
@@ -254,6 +259,102 @@ def test_running_download_finishes_then_queue_reads_paused(queue):
     assert app_state.state.download_jobs['s1']['status'] == 'done'
     # Pausing, then the frame the last finished download sends.
     assert _states(connections) == [STATE_PAUSING, STATE_PAUSED]
+
+
+def test_focus_holds_a_queued_download(queue):
+    downloader, _connections, _store = queue
+
+    async def scenario() -> None:
+        queue_pause.focus_on()
+        song_id = download_service.register_job(_song('s1'))
+        task = asyncio.create_task(
+            download_service.run_download(_song('s1'), song_id)
+        )
+        await asyncio.sleep(0.05)
+        assert downloader.started == []
+        assert app_state.state.download_jobs[song_id]['status'] == 'queued'
+        downloader.release.set()
+        queue_pause.focus_off()
+        await asyncio.wait_for(task, 5)
+
+    asyncio.run(scenario())
+
+    assert downloader.started == ['s1']
+
+
+def test_queue_turn_of_a_maintenance_download(queue):
+    """Focus lets it through as it is; an ordinary pause holds it."""
+
+    async def scenario() -> None:
+        song_id = download_service.register_job(_song('s1'))
+        job = app_state.state.download_jobs[song_id]
+        job['status'] = 'downloading'
+        queue_pause.focus_on()
+        assert await asyncio.wait_for(
+            download_service.queue_turn(
+                song_id, job, _song('s1'), maintenance=True
+            ),
+            1,
+        )
+        assert job['status'] == 'downloading'
+        queue_pause.pause()
+        held = asyncio.create_task(
+            download_service.queue_turn(
+                song_id, job, _song('s1'), maintenance=True
+            )
+        )
+        await asyncio.sleep(0.05)
+        assert not held.done()
+        assert job['status'] == 'queued'
+        queue_pause.resume()
+        assert await asyncio.wait_for(held, 1)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    'kind', ['low_bitrate', 'audio_replace'], ids=lambda kind: kind
+)
+def test_maintenance_downloads_run_in_focus(queue, monkeypatch, kind):
+    """A Low-bitrate Replace and Replace audio go on in Focus, and are
+    counted apart from the normal downloads."""
+
+    seen: list[dict[str, Any]] = []
+
+    def fetch(*_args, **_kwargs):
+        seen.append(queue_pause.status())
+        queue_pause.pause()
+        seen.append(queue_pause.status())
+        queue_pause.resume()
+        raise RuntimeError('seen enough')
+
+    async def scenario() -> None:
+        queue_pause.focus_on()
+        song_id = download_service.register_job(_song('s1'))
+        if kind == 'low_bitrate':
+            monkeypatch.setattr(app_state, 'library_context', lambda: None)
+            monkeypatch.setattr(
+                low_bitrate_routes, 'resolve_library_file', fetch
+            )
+            monkeypatch.setitem(low_bitrate_routes._replacements, 'a.mp3', {})
+            run = low_bitrate_routes._run(
+                song_id, _song('s1'), 'a.mp3', {}, {}, 0
+            )
+        else:
+            monkeypatch.setattr(
+                library_tools_routes.audio_replace, 'replace_audio', fetch
+            )
+            run = library_tools_routes._run_replacement(
+                song_id, _song('s1'), 'a.mp3', Path('a.mp3'), 'video'
+            )
+        await asyncio.wait_for(run, 5)
+
+    asyncio.run(scenario())
+
+    assert [(s['state'], s['active']) for s in seen] == [
+        (STATE_PAUSED, 0),
+        (STATE_PAUSING, 1),
+    ]
 
 
 def test_job_removed_while_paused_never_starts(queue):

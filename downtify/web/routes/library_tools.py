@@ -543,11 +543,13 @@ async def _run_replacement(
             'status': 'downloading',
         })
         async with sem if sem is not None else contextlib.nullcontext():
-            if not await download_service.queue_turn(job_id, job, song):
+            if not await download_service.queue_turn(
+                job_id, job, song, maintenance=True
+            ):
                 _replacing.discard(file)
                 _end_run(run, 'stopped')
                 return
-            async with queue_pause.running():
+            async with queue_pause.running(maintenance=True):
                 await loop.run_in_executor(
                     DOWNLOAD_EXECUTOR,
                     lambda: audio_replace.replace_audio(

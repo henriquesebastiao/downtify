@@ -761,17 +761,20 @@ Whether the download queue is paused. Anyone signed in can read it. See [Downloa
 **Response:**
 
 ```json
-{ "paused": true, "state": "pausing", "active": 2 }
+{ "paused": true, "focus": false, "state": "pausing", "active": 2 }
 ```
 
 | Field                    | Type    | Description                                                                                          |
 | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------- |
-| `paused`                 | boolean | Whether the queue is paused                                                                          |
+| `paused`                 | boolean | Whether normal downloads wait, because the queue is paused or Focus mode holds them                  |
+| `focus`                  | boolean | Whether Focus mode holds them: maintenance downloads go on. Absent on older servers                  |
 | `state`                  | string  | `running`, `pausing` (paused, with `active` downloads still finishing) or `paused` (nothing running) |
 | `active`                 | integer | Downloads running right now, everyone's (Playlist Monitor sweeps included)                           |
 | `global_pause_supported` | boolean | Whether pause also gates watch checks and podcasts; absent on older servers                          |
 | `monitors_paused`        | boolean | Whether new automatic checks wait at the global gate                                                 |
 | `can_control`            | boolean | Whether this request can use the web administrator control; false for paired devices                 |
+
+While only Focus mode holds the queue, `active` counts the normal downloads still finishing and leaves the maintenance ones (a Low-bitrate Replace, Replace audio) out, so `state` turns `paused` while those go on. Once the queue is really paused, `active` counts both.
 
 A native library improvement finishing its current track also counts as active while paused. Pausing requests its native pause; global resume leaves it paused until explicitly resumed in its own screen. Starting or recovering an improvement run respects the global pause.
 
@@ -783,7 +786,7 @@ Every change is also broadcast as a `queue_state` [WebSocket](#websocket) frame.
 
 Admin. Pause the queue: no download starts until it is resumed, and the ones already running finish normally. Waiting jobs keep their place (`status: "queued"`, including a `POST /api/download/url` that hasn't started — that request waits until the queue is resumed), and Playlist Monitor sweeps wait before each track. The switch is saved, so the queue is still paused after a restart.
 
-**Response:** the `paused`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
+**Response:** the `paused`, `focus`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
 
 ---
 
@@ -791,7 +794,7 @@ Admin. Pause the queue: no download starts until it is resumed, and the ones alr
 
 Admin. Carry on with the waiting jobs, with the current settings and audio provider order.
 
-**Response:** the `paused`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
+**Response:** the `paused`, `focus`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
 
 Unfinished jobs (waiting, or interrupted mid-download) are saved in `/data` and queued again when Downtify starts, paused or not; finished and failed ones are not.
 
@@ -5369,7 +5372,7 @@ Queuing a playlist batch or a CSV import registers every job, then broadcasts on
 Pausing or resuming the queue, and the moment a paused queue's last running download ends, broadcast its state (the [`GET /api/queue/state`](#get-apiqueuestate) object):
 
 ```json
-{ "type": "queue_state", "paused": true, "state": "paused", "active": 0 }
+{ "type": "queue_state", "paused": true, "focus": false, "state": "paused", "active": 0 }
 ```
 
 A job held by a paused queue after it was announced as `downloading` (a single download) is sent again with `status: "queued"`.
