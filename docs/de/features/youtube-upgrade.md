@@ -12,9 +12,9 @@ Nur Admins können es nutzen (siehe [Benutzer & Anmeldung](users.md#admins-and-u
 
 ## Öffnen
 
-Öffne in der **Bibliothek** **Bibliothek verbessern** und drücke **Öffnen** unter **YouTube-Downloads verbessern**.
+Öffne es über **Wartung → YouTube-Downloads verbessern**.
 
-Das Öffnen der Seite liest und schreibt nichts. Nichts wird ersetzt, bevor du **Starten** drückst (oder **Jede Nacht weitermachen** einschaltest).
+Das Öffnen des Abschnitts liest und schreibt nichts. Nichts wird ersetzt, bevor du **Starten** drückst (oder **Jede Nacht weitermachen** einschaltest).
 
 ## Was gefunden wird
 
@@ -31,7 +31,7 @@ Ist die Übereinstimmung eindeutig, lädt Downtify die Kopie herunter und prüft
 
 Eine Kopie, deren Klang sich weder in die eine noch in die andere Richtung beurteilen lässt, wird ebenfalls genommen: Sie hat alle anderen Prüfungen schon bestanden. Gibt es nur ungenaue Treffer (zum Beispiel einen Dateinamen ohne Interpret, der eine andere Version sein könnte), wird nichts heruntergeladen und der Song bleibt die YouTube-Kopie, unter **Nur schwache Treffer**.
 
-Downtify schont slskd: ein Song nach dem anderen, eine halbe Minute zwischen zwei Songs und keine Verbesserung, solange deine eigenen Downloads laufen oder in der [Download-Warteschlange](download-queue.md) warten. Auch eine pausierte Download-Warteschlange hält es an, selbst wenn sie leer ist: Die Seite sagt dann **Wartet: Deine Download-Warteschlange ist pausiert**, mit einer Schaltfläche zur Warteschlange.
+Downtify schont slskd: ein Song nach dem anderen, eine halbe Minute zwischen zwei Songs und keine Verbesserung, solange deine eigenen Downloads laufen oder in der [Download-Warteschlange](download-queue.md) warten. Auch eine pausierte Download-Warteschlange hält es an, selbst wenn sie leer ist: Die Seite sagt dann **Wartet: Deine Download-Warteschlange ist pausiert**, mit einer Schaltfläche zur Warteschlange. Mit eingeschalteten [Plätzen für die Wartung](download-settings.md#slots-for-maintenance) arbeitet es an so vielen Songs gleichzeitig in eigenen Plätzen und wartet nicht mehr auf deine Downloads (eine pausierte Warteschlange hält es weiter an).
 
 ## Ausführen
 

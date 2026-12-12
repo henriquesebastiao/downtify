@@ -12,9 +12,9 @@ Csak adminok használhatják (lásd [Felhasználók és bejelentkezés](users.md
 
 ## Megnyitás
 
-A **Könyvtárban** nyisd meg a **Könyvtár feljavítása** oldalt, és nyomd meg a **Megnyitás** gombot a **YouTube-letöltések feljavítása** alatt.
+Itt nyisd meg: **Karbantartás → YouTube-letöltések feljavítása**.
 
-Az oldal megnyitása semmit sem olvas és nem ír. Semmi sem cserélődik, amíg meg nem nyomod az **Indítás** gombot (vagy be nem kapcsolod a **Folytatás minden éjjel** kapcsolót).
+A szakasz megnyitása semmit sem olvas és nem ír. Semmi sem cserélődik, amíg meg nem nyomod az **Indítás** gombot (vagy be nem kapcsolod a **Folytatás minden éjjel** kapcsolót).
 
 ## Mit talál meg
 
@@ -31,7 +31,7 @@ Ha az egyezés egyértelmű, a Downtify letölti a másolatot, és ellenőrzi: o
 
 Az a másolat is felhasználásra kerül, amelynek hangját sem egyik, sem másik irányba nem lehet megítélni: minden más ellenőrzésen már átment. Ha csak pontatlan egyezések vannak (például előadó nélküli fájlnév, ami más változat is lehet), semmi sem töltődik le, és a dal YouTube-másolat marad, a **Csak gyenge egyezések** alatt.
 
-A Downtify kíméli az slskd-t: egyszerre egy dal, fél perc két dal között, és nincs feljavítás, amíg a saját letöltéseid futnak vagy várnak a [letöltési sorban](download-queue.md). A szüneteltetett letöltési sor is visszatartja, akkor is, ha üres: az oldal ilyenkor ezt írja: **Várakozik: a letöltési sorod szüneteltetve van**, egy gombbal a sorhoz.
+A Downtify kíméli az slskd-t: egyszerre egy dal, fél perc két dal között, és nincs feljavítás, amíg a saját letöltéseid futnak vagy várnak a [letöltési sorban](download-queue.md). A szüneteltetett letöltési sor is visszatartja, akkor is, ha üres: az oldal ilyenkor ezt írja: **Várakozik: a letöltési sorod szüneteltetve van**, egy gombbal a sorhoz. Ha a [Helyek a karbantartásnak](download-settings.md#slots-for-maintenance) be van kapcsolva, ennyi dalon dolgozik egyszerre saját helyeken, és nem vár tovább a letöltéseidre (a szüneteltetett sor továbbra is megállítja).
 
 ## Futtatás
 

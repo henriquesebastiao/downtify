@@ -1,14 +1,9 @@
 <template>
-  <div
-    class="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 pt-6 pb-10 sm:px-6 md:pt-8 lg:px-10"
-  >
-    <PageHeader
-      :title="t('lowBitrate.title')"
-      :subtitle="t('lowBitrate.subtitle')"
-    >
-      <UiButton variant="ghost" icon="wand" :to="{ name: 'Upgrade' }">
-        <span class="max-sm:sr-only">{{ t('lowBitrate.backToUpgrade') }}</span>
-      </UiButton>
+  <div class="flex flex-col gap-6 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="min-w-0 flex-1 basis-60 text-sm text-pretty text-muted">
+        {{ t('lowBitrate.subtitle') }}
+      </p>
       <UiButton
         v-if="auth.isAdmin.value"
         variant="ghost"
@@ -18,7 +13,7 @@
       >
         <span class="max-sm:sr-only">{{ t('common.refresh') }}</span>
       </UiButton>
-    </PageHeader>
+    </div>
 
     <UiEmpty
       v-if="!auth.isAdmin.value"
@@ -334,7 +329,6 @@ import UiEmpty from '/src/components/ui/UiEmpty.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
 import UiSelect from '/src/components/ui/UiSelect.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
-import PageHeader from '/src/components/library/PageHeader.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
@@ -352,6 +346,7 @@ import {
   choiceFor,
   errorKey,
   qualityLabel,
+  refusedOf,
   replaceItems,
   replacementPhase,
   searching,
@@ -466,15 +461,17 @@ async function replace(files) {
   busy.value = true
   error.value = ''
   try {
-    for (let i = 0; i < items.length; i += 50) {
-      const { data } = await API.lowBitrateReplace(items.slice(i, i + 50))
-      if (data.refused?.length) {
-        const first = data.refused[0]
-        error.value = t('lowBitrate.refused', {
-          count: data.refused.length,
-          reason: t(errorKey(first.code)),
-        })
-      }
+    // Chunks that wait their turn behind other library jobs are said
+    // once for the whole click.
+    const answers = await sendInChunks(items, 50, (chunk) =>
+      API.lowBitrateReplace(chunk)
+    )
+    const refused = refusedOf(answers)
+    if (refused.length) {
+      error.value = t('lowBitrate.refused', {
+        count: refused.length,
+        reason: t(errorKey(refused[0].code)),
+      })
     }
     selected.value = selected.value.filter((file) => !files.includes(file))
     await load()

@@ -5,7 +5,8 @@ import HomeView from '/src/views/HomeView.vue'
 const LIBRARY_TABS = 'tracks|albums|artists|playlists|videos'
 const CHARTS_TABS = 'tracks|albums|artists|playlists'
 
-const routes = [
+// Exported for tests; the app uses the router below.
+export const routes = [
   { path: '/', name: 'Home', component: HomeView },
   {
     path: '/search/:query?',
@@ -39,29 +40,29 @@ const routes = [
     component: () => import('/src/views/MaintenanceView.vue'),
   },
   {
+    // The old maintenance pages, now sections of Maintenance: each opens
+    // its own section (here the Library upgrade). Kept above the Library
+    // route, names unchanged.
+    path: '/library/upgrade',
+    name: 'Upgrade',
+    redirect: { name: 'Maintenance', hash: '#library-upgrade' },
+  },
+  {
+    // The Low-bitrate report's section.
+    path: '/library/low-bitrate',
+    name: 'LowBitrate',
+    redirect: { name: 'Maintenance', hash: '#low-bitrate' },
+  },
+  {
+    // The YouTube upgrade's section.
+    path: '/library/youtube-upgrade',
+    name: 'YoutubeUpgrade',
+    redirect: { name: 'Maintenance', hash: '#youtube-upgrade' },
+  },
+  {
     path: `/library/:tab(${LIBRARY_TABS})?`,
     name: 'Library',
     component: () => import('/src/views/LibraryView.vue'),
-  },
-  {
-    // Library maintenance: scan what's on disk and repair it.
-    path: '/library/upgrade',
-    name: 'Upgrade',
-    component: () => import('/src/views/UpgradeView.vue'),
-  },
-  {
-    // Library files under a bitrate (admins), and better copies from
-    // Soulseek to replace them with, one approval at a time.
-    path: '/library/low-bitrate',
-    name: 'LowBitrate',
-    component: () => import('/src/views/LowBitrateView.vue'),
-  },
-  {
-    // Songs that really came from YouTube (about 128–160 kbps whatever
-    // their label says), replaced by real Soulseek copies (admins).
-    path: '/library/youtube-upgrade',
-    name: 'YoutubeUpgrade',
-    component: () => import('/src/views/YoutubeUpgradeView.vue'),
   },
   {
     // Library storage and usage (admins): size, growth, downloads and

@@ -332,12 +332,9 @@ export default {
     part_downloads: 'Aynı anda indirmeler için yaklaşık {gb} GB',
     part_headroom: 'Bir büyük iş için yaklaşık {gb} GB pay',
     runningTitle: 'Şu anda çalışıyor',
-    nothingRunning: 'Çalışan bir şey yok.',
     details: 'Ayrıntılar',
     pauseStop: 'Duraklat veya durdur',
     waitingTitle: 'Sırada bekliyor',
-    startsAfter: '"{title}" bittikten sonra başlar',
-    startsWhen: 'Öndeki işler bitince başlar',
     remove: 'Kaldır',
     removeFailed: 'Kaldırılamadı',
     interruptedTitle: 'Yeniden başlatma yüzünden durdu',
@@ -345,6 +342,11 @@ export default {
       'Downtify yeniden başladığında bunlar çalışıyordu ya da sırada bekliyordu.',
     startAgain: 'Yeniden başlat',
     startTitle: 'İş başlat',
+    ratingsHint:
+      'Navidrome’daki şarkılarına Deezer’daki popülerliğine göre 0–5 yıldız verir, tıpkı dztnr gibi. Yıldızlar Ayarlar’daki Navidrome hesabına aittir.',
+    ratingsNeedNavidrome:
+      'Şarkılarına yıldız vermek için Ayarlar’da Navidrome’u aç.',
+    ratingsSaveFailed: 'Puanlama seçenekleri kaydedilemedi',
     start: 'Başlat',
     started: 'Başlatıldı',
     startFailed: 'İş başlatılamadı',
@@ -354,6 +356,45 @@ export default {
     stateDone: 'Bitti',
     stateFailed: 'Başarısız',
     stateStopped: 'Durduruldu',
+    boardTitle: 'Sıra',
+    pauseQueue: 'Sırayı duraklat',
+    resumeQueue: 'Sırayı sürdür',
+    pausedHint:
+      'Sıra duraklatıldı. Çalışan iş biter, sonra sen sürdürene kadar yeni bir iş başlamaz.',
+    heldLowMemory:
+      'Bekletiliyor: bellek az. Bellek yettiğinde sıra devam eder.',
+    nothingQueued: 'Çalışan ya da bekleyen bir şey yok.',
+    next: 'Sıradaki',
+    moveUp: 'Yukarı taşı',
+    moveDown: 'Aşağı taşı',
+    moveFailed: 'Taşınamadı. Belki çoktan başladı.',
+    pauseFailed: 'Sıra değiştirilemedi',
+    queuedAfter: 'Sırada: {title} bittikten sonra çalışır',
+    skippedBecause: 'Çalışmadı: {reason}',
+    stateSkipped: 'Atlandı',
+    stateInterrupted: 'Yeniden başlatma yüzünden durdu',
+    alsoRunning: 'Sıranın dışında da çalışıyor',
+    causeFailed: '"{title}" başarısız oldu',
+    causeStopped: '"{title}" durduruldu',
+    startRunning: 'Çalışıyor',
+    startWaiting: 'Sırada',
+    sectionRunning: 'Çalışıyor %{percent}',
+    sectionPaused: 'Duraklatıldı %{percent}',
+    sectionPausedShort: 'Duraklatıldı',
+    sectionQueued: 'Sırada, #{position}',
+    sectionUpgradeCount: {
+      one: '{count} şarkı iyileştirilebilir',
+      other: '{count} şarkı iyileştirilebilir',
+    },
+    sectionYoutubeCount: {
+      one: '{count} şarkının slskd kopyası yok',
+      other: '{count} şarkının slskd kopyası yok',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} düşük bit hızlı şarkı',
+      other: '{count} düşük bit hızlı şarkı',
+    },
+    editInSettings: 'Ayarlar’da düzenle',
   },
   nav: {
     main: 'Ana',
@@ -2373,6 +2414,10 @@ export default {
     pacingGroup: 'Hız',
     parallel: 'Eşzamanlı indirmeler',
     parallelHint: 'Aynı anda kaç şarkı indirileceği veya eşitleneceği.',
+    maintenanceSlots: 'Bakım için yuvalar',
+    maintenanceSlotsHint:
+      'Yalnızca bakım işlerinin kullandığı ek indirme yuvaları: Düşük bit hızını değiştir ve YouTube indirmelerini yükselt. Normal indirmeler bunları asla kullanmaz, bakım da onlarınkini asla kullanmaz. Kapalı: Eşzamanlı indirmeleri paylaşırlar.',
+    maintenanceSlotsOff: 'Kapalı (ortak)',
     delay: 'İndirmeler arası bekleme',
     delayHint:
       'Büyük çalma listelerinde bot gibi görünmemek için şarkılar arasında bekle.',
@@ -2457,8 +2502,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Zaman damgası olmayan sözleri atlar ve sonraki sağlayıcıya sorar. Kitaplığı yükselt de yalnızca düz sözü olan parçaları sözsüz sayar. Senkronize sözler bunların yerini alır, dosyanın kendi etiketlerinde de.',
     ratingsGroup: "Deezer'dan puanlar",
-    ratingsHint:
-      'Navidrome’daki şarkılarına Deezer’daki popülerliğine göre 0–5 yıldız verir, tıpkı dztnr gibi. Yıldızlar yukarıdaki Navidrome hesabına aittir.',
+    ratingsMoved: 'Bakım’a taşındı',
+    ratingsMovedHint:
+      'Şarkılarını Deezer ile puanlama artık Bakım sayfasında, diğer kitaplık işlerinin yanında kendi panelinde.',
+    ratingsOpenMaintenance: 'Bakım’ı aç',
     ratingsRepeat: 'Tekrarla',
     ratingsRepeatOff: 'Kapalı',
     ratingsRepeatDaily: 'Her gün',
@@ -3155,6 +3202,9 @@ export default {
     task_ratings: 'Yıldız puanları',
     task_wanted: 'Eksikleri tamamlama',
     task_backup: 'Yedekler',
+    task_loudness: 'Ses yüksekliği ölçümü',
+    task_low_bitrate: 'Düşük bit hızı raporu: daha iyi kopyaları arama',
+    task_youtube_upgrade: 'YouTube indirmelerini iyileştir',
     phase_start: 'Başladı',
     phase_progress: 'İlerleme',
     phase_finish: 'Bitti',
@@ -3189,6 +3239,8 @@ export default {
     event_disk_space:
       'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
     event_memory: 'Bellek dolu: ağır işler bekliyor',
+    event_maintenance:
+      'Bakım: bir iş sırasını bekliyor, başlayamıyor ya da yeniden başlatma onu durdurdu',
     event_spotify:
       'Spotify oynatıcısını değiştirdi: kendiliğinden düzeltildi ya da bozuldu',
   },
@@ -4168,7 +4220,6 @@ export default {
     title: 'Düşük bit hızı raporu',
     subtitle:
       'Bir bit hızının altındaki dosyalar ve onların yerine geçecek daha iyi Soulseek kopyaları.',
-    backToUpgrade: 'Kitaplığı iyileştir',
     adminOnly: 'Bunu yalnızca yöneticiler görebilir',
     howItWorks:
       'Bir kopyayı onaylayana kadar hiçbir şey değişmez. Bul, Soulseek’te (slskd) arar ve hiçbir şey yazmaz. Değiştir, seçtiğin kopyayı indirir, ona eski dosyanın etiketlerini, kapağını ve şarkı sözlerini verir, tüm çalma listelerini, beğenileri ve puanları ona taşır ve eski dosyayı geri yükleyebileceğin müzik çöp kutusuna koyar.',
@@ -4283,7 +4334,6 @@ export default {
     title: 'YouTube indirmelerini iyileştir',
     subtitle:
       'YouTube’dan gelen şarkıları Soulseek’ten gerçek kaliteli kopyalarla değiştir.',
-    backToUpgrade: 'Kitaplığı iyileştir',
     adminOnly: 'Bunu yalnızca yöneticiler görebilir',
     trueQualityTitle: 'YouTube’un gerçekte verdiği',
     trueQuality:

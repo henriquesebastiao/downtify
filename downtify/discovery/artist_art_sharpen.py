@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional
@@ -230,13 +231,78 @@ def sharpen_all(
     return counts
 
 
+#: The latest pass, for the Maintenance page: ``{id, active, replaced,
+#: kept, skipped, error}``.
+_run: Optional[dict[str, Any]] = None
+
+
+def run_report() -> Optional[dict[str, Any]]:
+    """The latest pass (a copy); ``None`` before the first."""
+
+    return dict(_run) if _run is not None else None
+
+
+def running() -> bool:
+    return bool(_run is not None and _run.get('active'))
+
+
+def start_pass(
+    download_dir: Path, kinds: tuple[str, ...], spawn: Callable[..., Any]
+) -> dict[str, Any]:
+    """Start one pass in the background (*spawn* makes the task on the
+    event loop); it is :func:`running` from now until it ends."""
+
+    global _run
+    run: dict[str, Any] = {
+        'id': uuid.uuid4().hex[:12],
+        'active': True,
+        REPLACED: 0,
+        KEPT: 0,
+        SKIPPED: 0,
+        'error': '',
+    }
+    _run = run
+    spawn(
+        _pass(run, Path(download_dir), kinds),
+        name='artist-art-sharpen-pass',
+    )
+    return {'started': True}
+
+
+async def _pass(
+    run: dict[str, Any], download_dir: Path, kinds: tuple[str, ...]
+) -> None:
+    try:
+        counts = await asyncio.to_thread(sharpen_all, download_dir, kinds)
+        run.update(counts)
+        if counts[REPLACED] or counts[KEPT]:
+            logger.info(
+                'Artist pictures: {} made sharper, {} already the '
+                'sharpest found',
+                counts[REPLACED],
+                counts[KEPT],
+            )
+    except Exception as exc:
+        logger.opt(exception=True).warning(
+            'Artist pictures: the sharpness check failed'
+        )
+        run['error'] = str(exc)[:200] or type(exc).__name__
+    finally:
+        run['active'] = False
+
+
 async def sharpen_loop(
     get_download_dir: Callable[[], Optional[Path]],
     settings: dict[str, Any],
     kinds_for: Callable[[dict[str, Any]], tuple[str, ...]],
 ) -> None:
-    """Run :func:`sharpen_all` :data:`FIRST_RUN_DELAY` after start-up and
-    then every :data:`RUN_EVERY`, for the kinds the settings allow."""
+    """Ask for a pass :data:`FIRST_RUN_DELAY` after start-up and then
+    every :data:`RUN_EVERY`, for the kinds the settings allow. The pass
+    takes its turn with the other library jobs: it joins the end of the
+    maintenance line, which starts it."""
+
+    # The line's gate imports much of the app: imported when first due.
+    from downtify.maintenance import gate  # noqa: PLC0415
 
     await asyncio.sleep(FIRST_RUN_DELAY)
     while True:
@@ -244,18 +310,9 @@ async def sharpen_loop(
         download_dir = get_download_dir()
         if kinds and download_dir and not settings.get('library_only'):
             try:
-                counts = await asyncio.to_thread(
-                    sharpen_all, Path(download_dir), kinds
-                )
-                if counts[REPLACED] or counts[KEPT]:
-                    logger.info(
-                        'Artist pictures: {} made sharper, {} already the '
-                        'sharpest found',
-                        counts[REPLACED],
-                        counts[KEPT],
-                    )
+                gate.queue_scheduled_or_start('artist_art_sharpen', {})
             except Exception:
                 logger.opt(exception=True).warning(
-                    'Artist pictures: the sharpness check failed'
+                    'Artist pictures: the sharpness check did not start'
                 )
         await asyncio.sleep(RUN_EVERY)

@@ -329,12 +329,9 @@ export default {
     part_downloads: '동시 다운로드에 약 {gb}GB',
     part_headroom: '큰 작업 하나를 위한 여유 약 {gb}GB',
     runningTitle: '지금 실행 중',
-    nothingRunning: '실행 중인 작업이 없어요.',
     details: '자세히',
     pauseStop: '일시 중지 또는 중지',
     waitingTitle: '대기 중',
-    startsAfter: '"{title}" 다음에 시작해요',
-    startsWhen: '앞의 작업이 끝나면 시작해요',
     remove: '제거',
     removeFailed: '제거하지 못했어요',
     interruptedTitle: '재시작으로 멈춘 작업',
@@ -342,6 +339,10 @@ export default {
       'Downtify가 재시작될 때 실행 중이거나 대기 중이던 작업이에요.',
     startAgain: '다시 시작',
     startTitle: '작업 시작',
+    ratingsHint:
+      'dztnr처럼 Deezer 인기도에 따라 Navidrome의 노래에 별 0–5개를 줍니다. 별점은 설정의 Navidrome 계정에 저장됩니다.',
+    ratingsNeedNavidrome: '노래에 별점을 주려면 설정에서 Navidrome을 켜세요.',
+    ratingsSaveFailed: '별점 옵션을 저장하지 못했습니다',
     start: '시작',
     started: '시작했어요',
     startFailed: '작업을 시작하지 못했어요',
@@ -351,6 +352,45 @@ export default {
     stateDone: '완료',
     stateFailed: '실패',
     stateStopped: '중지됨',
+    boardTitle: '대기열',
+    pauseQueue: '대기열 일시 중지',
+    resumeQueue: '대기열 다시 시작',
+    pausedHint:
+      '대기열이 일시 중지됐어요. 실행 중인 작업은 끝나고, 다시 시작할 때까지 새 작업은 시작하지 않아요.',
+    heldLowMemory:
+      '보류: 메모리 부족. 메모리에 여유가 생기면 대기열이 이어져요.',
+    nothingQueued: '실행 중이거나 대기 중인 작업이 없어요.',
+    next: '다음',
+    moveUp: '위로 이동',
+    moveDown: '아래로 이동',
+    moveFailed: '옮기지 못했어요. 이미 시작됐을 수 있어요.',
+    pauseFailed: '대기열을 바꾸지 못했어요',
+    queuedAfter: '대기 중: {title} 다음에 실행돼요',
+    skippedBecause: '실행되지 않음: {reason}',
+    stateSkipped: '건너뜀',
+    stateInterrupted: '재시작으로 멈춤',
+    alsoRunning: '대기열 밖에서도 실행 중',
+    causeFailed: '"{title}" 작업이 실패했어요',
+    causeStopped: '"{title}" 작업이 중지됐어요',
+    startRunning: '실행 중',
+    startWaiting: '대기 중',
+    sectionRunning: '실행 중 {percent}%',
+    sectionPaused: '일시 중지됨 {percent}%',
+    sectionPausedShort: '일시 중지됨',
+    sectionQueued: '대기 중, {position}번째',
+    sectionUpgradeCount: {
+      one: '개선할 수 있는 노래 {count}곡',
+      other: '개선할 수 있는 노래 {count}곡',
+    },
+    sectionYoutubeCount: {
+      one: 'slskd 사본 없음 {count}곡',
+      other: 'slskd 사본 없음 {count}곡',
+    },
+    sectionLowBitrateCount: {
+      one: '저비트레이트 노래 {count}곡',
+      other: '저비트레이트 노래 {count}곡',
+    },
+    editInSettings: '설정에서 편집',
   },
   nav: {
     main: '메인',
@@ -2366,6 +2406,10 @@ export default {
     pacingGroup: '다운로드 속도 조절',
     parallel: '동시 다운로드 수',
     parallelHint: '동시에 다운로드하거나 동기화할 곡의 수입니다.',
+    maintenanceSlots: '유지 관리 전용 슬롯',
+    maintenanceSlotsHint:
+      '유지 관리 작업만 쓰는 추가 다운로드 슬롯: 낮은 비트레이트 교체와 YouTube 다운로드 업그레이드. 일반 다운로드는 이 슬롯을 쓰지 않고, 유지 관리도 일반 슬롯을 쓰지 않습니다. 끄기: 동시 다운로드 수를 함께 씁니다.',
+    maintenanceSlotsOff: '끄기 (공유)',
     delay: '다운로드 간격',
     delayHint:
       '대규모 재생목록 처리 시 봇 감지를 방지하기 위해 각 곡 다운로드 사이에 대기할 시간입니다.',
@@ -2450,8 +2494,10 @@ export default {
     lyricsSyncedOnlyHint:
       '타임스탬프가 없는 가사는 건너뛰고 다음 제공자에게 묻습니다. 라이브러리 업그레이드도 일반 가사만 있는 곡을 가사 없음으로 셉니다. 그런 곡은 동기화 가사로 바뀌며, 파일 자체의 태그에도 들어갑니다.',
     ratingsGroup: 'Deezer 기반 별점',
-    ratingsHint:
-      'Deezer에서의 인기도에 따라 Navidrome의 곡에 0~5개의 별을 매깁니다. dztnr과 같은 방식입니다. 별점은 위의 Navidrome 계정에 저장됩니다.',
+    ratingsMoved: '유지 관리로 옮겨짐',
+    ratingsMovedHint:
+      'Deezer로 노래에 별점 주기는 이제 다른 라이브러리 작업과 함께 유지 관리 페이지에 자체 패널이 있습니다.',
+    ratingsOpenMaintenance: '유지 관리 열기',
     ratingsRepeat: '반복',
     ratingsRepeatOff: '끔',
     ratingsRepeatDaily: '매일',
@@ -3142,6 +3188,9 @@ export default {
     task_ratings: '별점',
     task_wanted: '원하는 항목 따라잡기',
     task_backup: '백업',
+    task_loudness: '라우드니스 측정',
+    task_low_bitrate: '낮은 비트레이트 보고서: 더 좋은 사본 찾기',
+    task_youtube_upgrade: 'YouTube 다운로드 업그레이드',
     phase_start: '시작됨',
     phase_progress: '진행 상황',
     phase_finish: '완료됨',
@@ -3173,6 +3222,8 @@ export default {
     event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_memory: '메모리가 부족해요: 무거운 작업은 대기해요',
+    event_maintenance:
+      '유지 관리: 작업이 차례를 기다리거나, 시작하지 못하거나, 재시작으로 멈췄어요',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },
   port: {
@@ -4137,7 +4188,6 @@ export default {
     title: '낮은 비트레이트 보고서',
     subtitle:
       '특정 비트레이트 미만인 파일과, 이를 대체할 Soulseek의 더 나은 사본.',
-    backToUpgrade: '라이브러리 업그레이드',
     adminOnly: '관리자만 볼 수 있습니다',
     howItWorks:
       '사본을 승인하기 전에는 아무것도 바뀌지 않습니다. 찾기는 Soulseek(slskd)에서 검색만 하고 아무것도 쓰지 않습니다. 교체는 고른 사본을 내려받아 이전 파일의 태그, 커버, 가사를 입히고, 모든 플레이리스트·좋아요·평점을 옮긴 뒤, 이전 파일을 음악 휴지통에 넣습니다. 휴지통에서 복원할 수 있습니다.',
@@ -4251,7 +4301,6 @@ export default {
   youtubeUpgrade: {
     title: 'YouTube 다운로드 업그레이드',
     subtitle: 'YouTube에서 받은 곡을 Soulseek의 진짜 고음질 사본으로 바꿉니다.',
-    backToUpgrade: '라이브러리 업그레이드',
     adminOnly: '관리자만 볼 수 있습니다',
     trueQualityTitle: 'YouTube가 실제로 주는 음질',
     trueQuality:

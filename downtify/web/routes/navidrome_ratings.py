@@ -17,7 +17,7 @@ import secrets
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -36,6 +36,8 @@ from downtify.integrations.navidrome_ratings import (
     next_run_at,
 )
 from downtify.library import library_only
+from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import jobs
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
 
@@ -289,8 +291,13 @@ def maybe_start_scheduled(now: datetime) -> bool:
     due = next_run_at(options, _read_state().get('last_rating_run'))
     if due is None or due > now:
         return False
+    # It takes its turn with the other library jobs: the end of the line
+    # (once; a run already waiting is enough).
     try:
-        start_run(preview=False, options=options, trigger='schedule')
+        maintenance_gate.queue_scheduled_or_start(
+            'ratings',
+            {'preview': False, 'options': options, 'trigger': 'schedule'},
+        )
     except HTTPException as exc:
         logger.info('ratings: scheduled run not started: {}', exc.detail)
         return False
@@ -332,15 +339,39 @@ async def ratings_status() -> dict[str, Any]:
     }
 
 
+def refuse_now() -> None:
+    """What :func:`start_run` refuses, answered at request time: a run is
+    going, Navidrome is not set up, library-only mode."""
+
+    if _job.get('state') == 'running':
+        raise HTTPException(409, detail={'code': 'ratings_busy'})
+    if _navidrome_ready() is None:
+        raise HTTPException(400, detail={'code': 'navidrome_not_configured'})
+    if library_only.enabled(app_state.state.settings):
+        raise HTTPException(409, detail=library_only.DETAIL)
+
+
 @router.post('/run')
-async def ratings_run(body: RunRequest) -> dict[str, Any]:
+async def ratings_run(body: RunRequest) -> Any:
+    """Start a run (or a preview) with these options over the saved
+    ones. When other library jobs run it waits its turn: a 202 with
+    ``waiting``."""
+
     given = {
         k: v
         for k, v in body.model_dump().items()
         if v is not None and k != 'preview'
     }
     options = effective_settings({**_saved_options(), **given})
-    return start_run(preview=body.preview, options=options, trigger='manual')
+    refuse_now()
+    return await maintenance_gate.run(
+        'ratings',
+        options={
+            'preview': body.preview,
+            'options': options,
+            'trigger': 'manual',
+        },
+    )
 
 
 @router.post('/cancel')
@@ -348,3 +379,38 @@ async def ratings_cancel() -> dict[str, Any]:
     if _job:
         _job['cancel'] = True
     return _public_job()
+
+
+def _build_ratings(options: dict[str, Any]) -> Callable[[], Any]:
+    """A run from *options* (``preview``, ``options``, ``trigger``); the
+    saved options when it has none (the Maintenance page's start) or
+    when the timetable asked for it. Refused while a run is going."""
+
+    if _job.get('state') == 'running':
+        raise HTTPException(409, detail={'code': 'ratings_busy'})
+    saved = options.get('options')
+    trigger = str(options.get('trigger') or 'manual')
+    # A scheduled run uses the options saved when its turn comes: they
+    # may have been changed on the page while it waited.
+    if trigger == 'schedule' or not isinstance(saved, dict):
+        chosen = _saved_options()
+    else:
+        chosen = dict(saved)
+    preview = bool(options.get('preview'))
+    return lambda: start_run(preview=preview, options=chosen, trigger=trigger)
+
+
+jobs.register(
+    jobs.JobSpec(
+        'ratings',
+        'Star ratings',
+        'Maintenance',
+        'ratings',
+        # A preview's task is "Star ratings preview": a turn too.
+        'Star ratings',
+        build=_build_ratings,
+        # A run asked for while one waits joins it: the newest choice
+        # (a run over a preview, other options) wins.
+        merge=lambda waiting, new: dict(new),
+    )
+)

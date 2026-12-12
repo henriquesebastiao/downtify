@@ -880,6 +880,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
   "download_cover_art_artist": true,
   "download_cover_art_artist_banner": false,
   "max_parallel_downloads": 3,
+  "maintenance_download_slots": 0,
   "download_delay_seconds": 0,
   "external_sync_delay_seconds": 0,
   "cover_resolution": 600,
@@ -930,6 +931,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
 | Field                              | Type    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `max_parallel_downloads`           | integer | Concurrent download **and extra-folder Sync** limit. Clamped to `1–30`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `maintenance_download_slots` | integer | Download slots kept for maintenance downloads (Low-bitrate report Replace, Upgrade YouTube downloads). `0` (default): they share `max_parallel_downloads`. `1–8`: that many slots of their own, which normal downloads never use. Clamped to `0–8`. |
 | `download_delay_seconds`           | number  | Seconds to wait after each download in a batch before starting the next. Clamped to `0–300`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `external_sync_delay_seconds`      | number  | Seconds to wait after each extra-folder **batch** (batch size = `max_parallel_downloads`) before looking up lyrics, covers and genre. Clamped to `0–300`. `0` keeps those lookups concurrent, still capped by `max_parallel_downloads`. See [Existing music folders](features/external-library.md).                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `mini_player_enabled`              | boolean | Legacy UI preference, kept so older clients keep working. The web UI no longer reads it — the player bar always appears while a track is loaded. The backend never reads it either.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -2412,6 +2414,12 @@ Stop after the track being worked on. The queue is kept, and `POST /api/library/
 
 ---
 
+### `POST /api/library/upgrade/resume`
+
+Continue a paused run with its own categories. Paused by hand, the run still holds the maintenance turn and continues at once. Paused because its last step (the Deemix imports) failed, it takes its turn again: `202 { "waiting": true, "position", "run_id", "ahead_title" }` while another big job runs. `409` when there is nothing to resume or a run is going.
+
+---
+
 ### `POST /api/library/upgrade/cancel`
 
 Drop the rest of the queue. Tracks already upgraded stay upgraded.
@@ -2476,13 +2484,13 @@ Admin. Finish the files being measured, then stop; the rest of the queue is kept
 
 ### `POST /api/library/loudness/resume`
 
-Admin. Continue a paused (or interrupted) queue. `409` while a run is going.
+Admin. Continue a paused (or interrupted) queue where it stopped. Pausing ended the scan's turn, so this takes a new one: `202 { "waiting": true, "position", "run_id", "ahead_title" }` while another big job runs, and the scan continues by itself at its turn. `409` while a run is going. A start or resume asked for while a loudness run waits changes that run: the newest choice is used.
 
 ---
 
 ## Maintenance
 
-Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). A start route that has to wait answers `202 { "waiting": true, "position", "run_id" }`, where `position` is the place in line (1 is next) and `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes.
+Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). Only one runs at a time. A start route that has to wait answers `202 { "waiting": true, "position", "run_id", "ahead_title" }`, where `position` is the place in line (1 is next), `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes and [`POST /api/maintenance/runs/{run_id}/move`](#post-apimaintenancerunsrun_idmove) moves, and `ahead_title` is the title of the job just ahead (the running one when it is next), or `null`.
 
 ### `GET /api/maintenance`
 
@@ -2503,6 +2511,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
     "setting_gb": 0
   },
   "recommendation": { "gb": 3, "parts": [{ "key": "base", "mib": 340 }] },
+  "paused": false,
+  "held": false,
   "running": [
     {
       "key": "upgrade:7",
@@ -2510,7 +2520,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "title": "Library upgrade",
       "done": 120,
       "total": 900,
-      "step": "lyrics",
+      "step": "",
+      "step_key": "",
       "eta_seconds": 1800,
       "heavy": true,
       "screen": "Upgrade"
@@ -2542,7 +2553,11 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "state": "done",
       "started_at": "…",
       "finished_at": "…",
-      "error": null
+      "error": null,
+      "error_code": null,
+      "cause_kind": null,
+      "cause_title": null,
+      "cause_state": null
     }
   ],
   "startable": [
@@ -2556,19 +2571,47 @@ The whole picture in one reading, as the tick last saw it (the request never wai
 }
 ```
 
-`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which). `history` keeps the last 30 finished runs with their `state` (`done`, `stopped` or `failed`). `503` while Downtify is starting.
+`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which), with the board title of its job. A queue job that started but whose task is not seen yet is listed too, with `key` `"run:<run_id>"` and no progress. `step_key` is the Doctor's own step key (the page says it in the reader's language), else empty. `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). When a waiting run's start was refused, `error` is the refusal in plain words and `error_code` its code (for example `formats_none`), else `null`. `503` while Downtify is starting.
 
 ---
 
 ### `POST /api/maintenance/start/{kind}`
 
-Start a job that needs no choices, or put it in line. `kind` is one of `doctor_health`, `doctor_broken`, `doctor_formats` or `loudness`; any other name is `404` (the other jobs are started from their own screens). Answers what the job's own start route answers, or `202 { "waiting": true, "position", "run_id" }` when it has to wait. `409` with `{ "detail": { "code": "doctor_busy" } }` while the Doctor is running something, and `409` while a loudness scan is running.
+Start a job that needs no choices, or put it in line. `kind` is one of `doctor_health`, `doctor_broken`, `doctor_formats`, `loudness`, `ratings` or `artist_art_sharpen`; any other name is `404` (the other jobs are started from their own screens). Answers what the job's own start route answers, or `202 { "waiting": true, "position", "run_id", "ahead_title" }` when it has to wait. `409` when the same job is already running (`{ "detail": { "code": "doctor_busy" } }` for a Doctor job).
 
 ---
 
 ### `DELETE /api/maintenance/runs/{run_id}`
 
 Take a waiting or interrupted run off the lists. Answers `{ "removed": "<run_id>" }`; `404` when there is no such run. A run that is already running is stopped from its own screen instead.
+
+---
+
+### `POST /api/maintenance/runs/{run_id}/move`
+
+Move a waiting run to another place in the queue.
+
+**Body:**
+
+```json
+{ "position": 1 }
+```
+
+`position` counts from 1 (next); a number past the end puts the run last. Answers `{ "moved": "<run_id>" }`. The new order is saved and kept after a restart. `404` when the run is not waiting (it is unknown, was removed, or has already started); the queue is then left as it was.
+
+---
+
+### `POST /api/maintenance/pause`
+
+Pause or resume the queue. While it is paused, the running job finishes and no waiting job starts. Downloads are not paused. Scheduled runs still join the end of the queue.
+
+**Body:**
+
+```json
+{ "paused": true }
+```
+
+Answers `{ "paused": true }` (or `false`). The choice is saved and kept after a restart.
 
 ---
 

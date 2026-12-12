@@ -42,6 +42,7 @@ import asyncio
 import contextlib
 import re
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, NamedTuple, Optional
@@ -675,6 +676,9 @@ ANALYSE_BATCH = 20
 NIGHTLY_HOUR = 3
 #: ...and upgrades at most this many files.
 NIGHTLY_BATCH = 200
+#: While a run goes, the files left are counted at most this often (for
+#: the notifications' progress).
+WAITING_READ_SECONDS = 30.0
 
 
 def _default_store() -> Optional[YoutubeUpgradeStore]:
@@ -729,6 +733,32 @@ def _default_downloads_busy() -> bool:
     )
 
 
+def _default_library_busy() -> bool:
+    """Whether the Library upgrade runs (it rewrites tags in files: no
+    swapping files under it)."""
+
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    runner = getattr(app_state.state, 'upgrade_runner', None)
+    return runner is not None and bool(runner.busy())
+
+
+def _default_dedicated() -> int:
+    """Slots kept for maintenance downloads ("Slots for maintenance");
+    0 when they share "Parallel downloads"."""
+
+    from downtify.maintenance import slots  # noqa: PLC0415
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    return slots.dedicated(app_state.state.settings)
+
+
+def _default_slot() -> Optional[asyncio.Semaphore]:
+    from downtify.maintenance import slots  # noqa: PLC0415
+
+    return slots.semaphore()
+
+
 def _default_downloads_paused() -> bool:
     """Whether the download queue is paused (by hand, by the slskd
     outage guard, or restored paused after a restart)."""
@@ -767,6 +797,12 @@ class Runner:
     :attr:`downloads_paused`) say so meanwhile. :meth:`stop` ends either
     wait at once.
 
+    With slots kept for maintenance (*dedicated* above 0, "Slots for
+    maintenance") it works on that many files at once, each holding one
+    of those slots (*slot*), and no longer waits for Downtify's own
+    downloads: they have slots of their own. It still waits while the
+    queue is paused or the Library upgrade runs (*library_busy*).
+
     The store's ``running`` flag is kept up to date, so a restart in the
     middle of a run picks it back up (:func:`resume_after_restart`)."""
 
@@ -787,6 +823,9 @@ class Runner:
         spawn: Callable[[Any, str], asyncio.Task[Any]] = _default_spawn,
         downloads_busy: Callable[[], bool] = _default_downloads_busy,
         downloads_paused: Callable[[], bool] = _default_downloads_paused,
+        library_busy: Callable[[], bool] = _default_library_busy,
+        dedicated: Callable[[], int] = _default_dedicated,
+        slot: Callable[[], Optional[asyncio.Semaphore]] = _default_slot,
         pause: float = PAUSE_SECONDS,
         poll: float = DOWNLOADS_POLL_SECONDS,
     ) -> None:
@@ -802,10 +841,15 @@ class Runner:
         self._spawn = spawn
         self._downloads_busy = downloads_busy
         self._downloads_paused_now = downloads_paused
+        self._library_busy = library_busy
+        self._dedicated = dedicated
+        self._slot = slot
         self._pause = pause
         self._poll = poll
         self.task: Optional[asyncio.Task[Any]] = None
         self.current: Optional[str] = None
+        #: Files being upgraded now (several with dedicated slots).
+        self.working: list[str] = []
         self.last_stop: Optional[dict[str, Any]] = None
         self.analysing = {'done': 0, 'total': 0}
         self.analysis_off = False
@@ -813,12 +857,23 @@ class Runner:
         self.downloads_paused = False
         self._stopping = False
         self._wake: Optional[asyncio.Event] = None
+        #: The latest run since the app started, for the notifications
+        #: (:meth:`run_report`).
+        self._run_info: Optional[dict[str, Any]] = None
+        #: ``(monotonic, count)``: the files waiting, read now and then.
+        self._waiting_count: Optional[tuple[float, int]] = None
 
     @property
     def running(self) -> bool:
         return self.task is not None and not self.task.done()
 
-    def start(self, user_id: int, *, limit: Optional[int] = None) -> bool:
+    def start(
+        self,
+        user_id: int,
+        *,
+        limit: Optional[int] = None,
+        nightly: bool = False,
+    ) -> bool:
         """Start a run for *user_id* (whose music trash takes the old
         files); ``False`` when one is already going. Needs the event
         loop."""
@@ -829,6 +884,18 @@ class Runner:
         store.set_state(running=1, user_id=user_id, started_at=_now_iso())
         self._stopping = False
         self.last_stop = None
+        self._run_info = {
+            'id': uuid.uuid4().hex[:12],
+            'nightly': nightly,
+            'limit': limit,
+            'state': 'running',
+            'upgraded': 0,
+            'failed': 0,
+            'missing': 0,
+            'stop': None,
+            'error': '',
+        }
+        self._waiting_count = None
         self.task = self._spawn(
             self._run(store, user_id, limit), 'youtube-upgrade'
         )
@@ -849,17 +916,66 @@ class Runner:
         self, store: YoutubeUpgradeStore, user_id: int, limit: Optional[int]
     ) -> None:
         self._wake = asyncio.Event()
+        error = ''
         try:
             await self._run_files(store, user_id, limit)
         except asyncio.CancelledError:
             # Shut down: ``running`` stays set, so a restart resumes.
             raise
-        except Exception:
+        except Exception as exc:
             logger.exception('YouTube upgrade: the run failed')
+            error = str(exc)[:200] or type(exc).__name__
+        self._end_run(error)
         store.set_state(running=0)
         self.current = None
+        self.working = []
         self.waiting_for_downloads = False
         self.downloads_paused = False
+
+    def _end_run(self, error: str) -> None:
+        info = self._run_info
+        if info is None:
+            return
+        if error:
+            info.update(state='failed', error=error)
+        elif self.last_stop is not None:
+            # slskd went away: the files left wait for the next run.
+            info.update(state='failed', stop=dict(self.last_stop))
+        elif self._stopping:
+            info['state'] = 'stopped'
+        else:
+            info['state'] = 'done'
+
+    def run_report(self) -> Optional[dict[str, Any]]:
+        """The latest run: ``None`` before the first, else its counts and
+        ``state`` (``running``, ``done``, ``stopped`` or ``failed``); while
+        it runs, ``waiting`` is how many files are left to try (read at
+        most every :data:`WAITING_READ_SECONDS`)."""
+
+        info = self._run_info
+        if info is None:
+            return None
+        report = dict(info)
+        if report['state'] == 'running':
+            report['waiting'] = self._waiting_now()
+        return report
+
+    def _waiting_now(self) -> int:
+        now = time.monotonic()
+        cached = self._waiting_count
+        if cached is not None and now - cached[0] < WAITING_READ_SECONDS:
+            return cached[1]
+        count = cached[1] if cached else 0
+        try:
+            store = self._store()
+            if store is not None:
+                count = int(store.counts().get('waiting') or 0)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'YouTube upgrade: waiting files not counted'
+            )
+        self._waiting_count = (now, count)
+        return count
 
     async def _rest(self, seconds: float) -> None:
         """Sleep *seconds*, or less when :meth:`stop` is called."""
@@ -869,14 +985,20 @@ class Runner:
         with contextlib.suppress(asyncio.TimeoutError):
             await asyncio.wait_for(self._wake.wait(), seconds)
 
-    async def _downloads_done(self) -> None:
+    async def _downloads_done(self, dedicated: bool = False) -> None:
         """Wait while Downtify's own downloads run or wait, or the
-        download queue is paused (or until :meth:`stop`)."""
+        download queue is paused (or until :meth:`stop`). *dedicated*:
+        the run has slots of its own, so it waits only while the queue
+        is paused or the Library upgrade runs."""
 
         while not self._stopping:
             try:
                 paused = bool(self._downloads_paused_now())
-                busy = paused or bool(self._downloads_busy())
+                busy = paused or bool(
+                    self._library_busy()
+                    if dedicated
+                    else self._downloads_busy()
+                )
             except Exception:
                 logger.opt(exception=True).debug(
                     'YouTube upgrade: download queue not readable'
@@ -937,6 +1059,12 @@ class Runner:
         )
         todo = [] if self.analysis_off else list(untracked)
         self.analysing = {'done': 0, 'total': len(todo)}
+        width = self._width()
+        if width:
+            await self._run_side_by_side(
+                store, entries, user_id, limit, todo, width
+            )
+            return
         tried = 0
         while not self._stopping:
             if todo:
@@ -973,6 +1101,110 @@ class Runner:
                 break
             await self._rest(self._pause)
 
+    def _width(self) -> int:
+        """Files at once: the slots kept for maintenance, or 0 for the
+        usual one at a time on the shared slots."""
+
+        try:
+            return max(0, int(self._dedicated() or 0))
+        except Exception:
+            logger.opt(exception=True).debug(
+                'YouTube upgrade: maintenance slots not readable'
+            )
+            return 0
+
+    async def _run_side_by_side(
+        self,
+        store: YoutubeUpgradeStore,
+        entries: dict[str, dict[str, Any]],
+        user_id: int,
+        limit: Optional[int],
+        todo: list[dict[str, Any]],
+        width: int,
+    ) -> None:
+        """*width* files at once, each in one of the maintenance slots.
+        The untracked files are analysed meanwhile, so the line grows as
+        it runs; a worker with nothing to take waits for the analysis."""
+
+        taken: set[str] = set()
+        picking = asyncio.Lock()
+        tried = 0
+        finished = False
+
+        async def analyse_all() -> None:
+            while todo and not self._stopping and not finished:
+                await self._analyse_some(store, todo)
+
+        analysis = asyncio.ensure_future(analyse_all())
+
+        def stopped_for_good(outcome: Outcome) -> bool:
+            if outcome.status != 'stopped':
+                return False
+            if outcome.reason != STOP_ASKED and self.last_stop is None:
+                self.last_stop = {
+                    'reason': outcome.reason,
+                    'detail': outcome.detail,
+                    'at': _now_iso(),
+                }
+                logger.info(
+                    'YouTube upgrade: stopped, slskd {}', outcome.reason
+                )
+            return True
+
+        async def worker() -> None:
+            nonlocal tried, finished
+            while not self._stopping and not finished:
+                if limit is not None and tried >= limit:
+                    return
+                await self._downloads_done(dedicated=True)
+                if self._stopping or finished:
+                    return
+                # One worker picks at a time, so two never take one file.
+                async with picking:
+                    if limit is not None and tried >= limit:
+                        return
+                    row = await asyncio.to_thread(store.next_waiting, taken)
+                    if row is not None:
+                        taken.add(str(row['file']))
+                        tried += 1
+                if row is None:
+                    if analysis.done():
+                        return
+                    await self._rest(self._poll)
+                    continue
+                file = str(row['file'])
+                try:
+                    sem = self._slot()
+                    async with (
+                        sem if sem is not None else contextlib.nullcontext()
+                    ):
+                        if self._stopping or finished:
+                            return
+                        outcome = await self._one(store, row, entries, user_id)
+                finally:
+                    taken.discard(file)
+                if stopped_for_good(outcome):
+                    finished = True
+                    return
+                await self._rest(self._pause)
+
+        workers = [asyncio.ensure_future(worker()) for _ in range(width)]
+        try:
+            await asyncio.gather(*workers)
+        finally:
+            finished = True
+            # One worker failing (or the run being cancelled) ends them all.
+            for task in workers:
+                task.cancel()
+            await asyncio.gather(*workers, return_exceptions=True)
+            if self._stopping or analysis.done():
+                await asyncio.gather(analysis, return_exceptions=True)
+            else:
+                # Out of files to try (the limit): the analysis left is
+                # for the next run.
+                analysis.cancel()
+                await asyncio.gather(analysis, return_exceptions=True)
+
     async def _one(
         self,
         store: YoutubeUpgradeStore,
@@ -985,6 +1217,7 @@ class Runner:
         if entry is None:
             outcome = Outcome('missing', 'missing', 'not in the library')
         else:
+            self.working.append(file)
             self.current = file
             try:
                 outcome = await self._upgrade(
@@ -1001,9 +1234,18 @@ class Runner:
                 )
                 outcome = Outcome('failed', 'failed', str(exc))
             finally:
-                self.current = None
+                if file in self.working:
+                    self.working.remove(file)
+                self.current = self.working[-1] if self.working else None
         if outcome.status != 'stopped':
             _record(store, file, outcome)
+            info = self._run_info
+            if info is not None and outcome.status in {
+                'upgraded',
+                'failed',
+                'missing',
+            }:
+                info[outcome.status] += 1
         if outcome.status == 'upgraded':
             logger.info('YouTube upgrade: {} upgraded', file)
             try:
@@ -1018,6 +1260,7 @@ class Runner:
         return {
             'running': self.running,
             'current': self.current,
+            'working': list(self.working),
             'analysing': dict(self.analysing),
             'analysis_off': self.analysis_off,
             'waiting_for_downloads': self.waiting_for_downloads,
@@ -1072,10 +1315,18 @@ def seconds_until_hour(now: datetime, hour: int = NIGHTLY_HOUR) -> float:
 def start_nightly() -> bool:
     """The nightly run, when it is on: up to :data:`NIGHTLY_BATCH` files
     for the admin who turned it on. Not when slskd or the music trash is
-    off, or a run is already going."""
+    off, or a run is already going. It takes its turn with the other
+    library jobs: it joins the end of the maintenance line, which starts
+    it when the jobs before it are done."""
 
+    from downtify.maintenance import gate  # noqa: PLC0415
     from downtify.services import state as app_state  # noqa: PLC0415
     from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
+
+    # Registers the kind the line starts it as.
+    from downtify.web.routes import (  # noqa: F401, PLC0415
+        youtube_upgrade as _youtube_routes,
+    )
 
     run = runner()
     store = run._store()
@@ -1089,7 +1340,16 @@ def start_nightly() -> bool:
     if not routes._slskd_ready() or app_state.state.library_trash is None:
         logger.info('YouTube upgrade: nightly run skipped, slskd or trash off')
         return False
-    return run.start(int(state['user_id']), limit=NIGHTLY_BATCH)
+    started = gate.queue_scheduled_or_start(
+        'youtube_upgrade',
+        {
+            'user_id': int(state['user_id']),
+            'limit': NIGHTLY_BATCH,
+            'nightly': True,
+        },
+    )
+    # None: it waits its turn on the line.
+    return True if started is None else bool(started)
 
 
 async def youtube_upgrade_nightly_loop(

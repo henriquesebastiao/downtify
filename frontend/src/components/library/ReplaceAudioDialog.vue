@@ -59,11 +59,13 @@
             {{
               job.status === 'done'
                 ? t('replace.done')
-                : job.status === 'error'
-                  ? t('replace.failed')
-                  : job.status === 'uploading'
-                    ? t('replace.uploading')
-                    : t('replace.running')
+                : job.status === 'queued'
+                  ? t('maintenance.waitingTitle')
+                  : job.status === 'error'
+                    ? t('replace.failed')
+                    : job.status === 'uploading'
+                      ? t('replace.uploading')
+                      : t('replace.running')
             }}
           </p>
           <UiProgress
@@ -278,7 +280,8 @@ import { useLibrary } from '/src/model/library'
 import { useReplaceAudio } from '/src/model/replaceAudio'
 import { useUi } from '/src/model/ui'
 import { formatBytes, formatDuration } from '/src/lib/format'
-import { lengthDiff, sameLength } from '/src/lib/replaceAudio'
+import { lengthDiff, sameLength, waitingJob } from '/src/lib/replaceAudio'
+import { startedBody } from '/src/model/maintenance'
 import { useI18n } from '/src/i18n'
 
 const { t } = useI18n()
@@ -394,13 +397,19 @@ async function replaceFromFile() {
   error.value = ''
   job.value = { status: 'uploading', progress: 0, message: '' }
   try {
-    const { data } = await API.replaceAudioFromFile(
+    const res = await API.replaceAudioFromFile(
       track.value.file,
       upload.value,
       (share) => {
         if (job.value) job.value = { ...job.value, progress: share * 100 }
       }
     )
+    // Waiting its turn behind other library jobs (said once): not done.
+    const data = startedBody(res)
+    if (!data) {
+      job.value = waitingJob(res, t)
+      return
+    }
     job.value = {
       status: 'done',
       progress: 100,
@@ -423,7 +432,13 @@ async function replace() {
   starting.value = true
   error.value = ''
   try {
-    const { data } = await API.replaceAudio(track.value.file, chosen.value)
+    const res = await API.replaceAudio(track.value.file, chosen.value)
+    // Waiting its turn: there is no queue job to follow yet.
+    const data = startedBody(res)
+    if (!data) {
+      job.value = waitingJob(res, t)
+      return
+    }
     job.value = {
       id: data.job_id,
       status: 'downloading',

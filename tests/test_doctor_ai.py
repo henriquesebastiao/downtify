@@ -68,7 +68,7 @@ def doctor(monkeypatch):
         applied.append(payload)
         return {'job': {'id': 'job1'} if payload.merge else None}
 
-    monkeypatch.setattr(doctor_routes, 'playlists_apply', fake_apply)
+    monkeypatch.setattr(doctor_routes, 'playlists_apply_route', fake_apply)
     fresh = doctor_ai.Helper()
     monkeypatch.setattr(doctor_ai, 'helper', fresh)
     monkeypatch.setattr('downtify.web.routes.doctor_ai.helper', fresh)
@@ -440,7 +440,7 @@ def test_a_refused_apply_marks_the_suggestion_failed(doctor, monkeypatch):
     async def stale(_payload):
         raise HTTPException(409, detail={'code': 'rescan_first'})
 
-    monkeypatch.setattr(doctor_routes, 'playlists_apply', stale)
+    monkeypatch.setattr(doctor_routes, 'playlists_apply_route', stale)
     doctor_ai.helper.can_apply = True
     merge = _data(
         _call('suggest_merge', paths=[OLD.path, NEW.path], reason='same')

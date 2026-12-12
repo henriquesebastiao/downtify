@@ -312,6 +312,10 @@ class AppState:
     monitor_db: Optional[PlaylistMonitorDB] = None
     download_jobs: dict[str, dict[str, Any]] = {}
     download_semaphore: Optional[asyncio.Semaphore] = None
+    # Slots only maintenance downloads use (Settings > Downloads > "Slots
+    # for maintenance"); None while they share download_semaphore
+    # (downtify/maintenance/slots.py).
+    maintenance_semaphore: Optional[asyncio.Semaphore] = None
     # The unfinished jobs and the pause switch, for the next start
     # (downtify/downloads/queue.py).
     pending_downloads: Optional[PendingDownloads] = None

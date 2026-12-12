@@ -8,6 +8,7 @@ import {
 } from '/src/model/url'
 
 import API from '/src/model/api'
+import { notifyWaiting } from '/src/model/waiting'
 import { useSettingsManager } from '/src/model/settings'
 
 const STATUS = {
@@ -437,7 +438,9 @@ export function useDownloadManager() {
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
-      await API.replaceAudio(song.replace.file, videoId)
+      // Waiting its turn behind other library jobs: said once; the item
+      // follows the job when it starts.
+      notifyWaiting(await API.replaceAudio(song.replace.file, videoId))
     } catch (err) {
       if (item) {
         item.message = err?.response?.data?.detail || item.message
@@ -452,8 +455,9 @@ export function useDownloadManager() {
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
-      const { data } = await API.lowBitrateReplace([song.low_bitrate])
-      const refused = data?.refused?.[0]
+      const res = await API.lowBitrateReplace([song.low_bitrate])
+      notifyWaiting(res)
+      const refused = res?.data?.refused?.[0]
       if (refused && item) {
         item.message = refused.code
         item.setError()

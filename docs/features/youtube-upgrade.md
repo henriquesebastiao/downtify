@@ -12,9 +12,9 @@ Only admins can use it (see [Users & Sign-in](users.md#admins-and-users)). It ne
 
 ## Opening it
 
-In the **Library**, open **Upgrade library** and press **Open** under **Upgrade YouTube downloads**.
+Open it from **Maintenance → Upgrade YouTube downloads**.
 
-Opening the page reads and writes nothing. Nothing is replaced until you press **Start** (or turn on **Keep going each night**).
+Opening the section reads and writes nothing. Nothing is replaced until you press **Start** (or turn on **Keep going each night**).
 
 ## What it finds
 
@@ -31,7 +31,7 @@ When the match is clear, Downtify downloads the copy and checks it: readable aud
 
 A copy whose sound can't be judged either way is taken too: it already passed every other check. When the only matches are loose (for example a file name with no artist, which could be another version), nothing is downloaded and the song is left as the YouTube copy, under **Only weak matches**.
 
-Downtify goes easy on slskd: one song at a time, half a minute between two songs, and no upgrading while your own downloads are running or waiting in the [download queue](download-queue.md). A paused download queue holds it too, even when it's empty: the page then says **Waiting: your download queue is paused**, with a button to the queue.
+Downtify goes easy on slskd: one song at a time, half a minute between two songs, and no upgrading while your own downloads are running or waiting in the [download queue](download-queue.md). A paused download queue holds it too, even when it's empty: the page then says **Waiting: your download queue is paused**, with a button to the queue. With [Slots for maintenance](download-settings.md#slots-for-maintenance) on, it works on that many songs at once in slots of its own, and stops waiting for your downloads (a paused queue still holds it).
 
 ## Running it
 

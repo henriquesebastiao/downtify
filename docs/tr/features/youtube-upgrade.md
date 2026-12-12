@@ -12,9 +12,9 @@ Yalnızca yöneticiler kullanabilir (bkz. [Kullanıcılar ve oturum açma](users
 
 ## Açmak
 
-**Kitaplık** içinde **Kitaplığı iyileştir** sayfasını aç ve **YouTube indirmelerini iyileştir** altındaki **Aç** düğmesine bas.
+**Bakım → YouTube indirmelerini iyileştir** üzerinden aç.
 
-Sayfayı açmak hiçbir şey okumaz ve yazmaz. Sen **Başlat**’a basana (ya da **Her gece devam et**’i açana) kadar hiçbir şey değiştirilmez.
+Bölümü açmak hiçbir şey okumaz ve yazmaz. Sen **Başlat**’a basana (ya da **Her gece devam et**’i açana) kadar hiçbir şey değiştirilmez.
 
 ## Neleri bulur
 
@@ -31,7 +31,7 @@ Eşleşme net olduğunda Downtify kopyayı indirir ve kontrol eder: okunabilir s
 
 Sesi ne bir yönde ne de diğer yönde değerlendirilemeyen bir kopya da alınır: diğer tüm kontrollerden zaten geçmiştir. Yalnızca belirsiz eşleşmeler varsa (örneğin sanatçı içermeyen ve başka bir sürüm olabilecek bir dosya adı), hiçbir şey indirilmez ve şarkı **Yalnızca zayıf eşleşmeler** altında YouTube kopyası olarak kalır.
 
-Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yarım dakika ve kendi indirmelerin sürerken ya da [indirme kuyruğunda](download-queue.md) beklerken hiç iyileştirme yok. Duraklatılmış bir indirme kuyruğu, boş olsa bile onu bekletir: sayfa o zaman **Bekliyor: indirme kuyruğun duraklatıldı** der ve kuyruğa giden bir düğme gösterir.
+Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yarım dakika ve kendi indirmelerin sürerken ya da [indirme kuyruğunda](download-queue.md) beklerken hiç iyileştirme yok. Duraklatılmış bir indirme kuyruğu, boş olsa bile onu bekletir: sayfa o zaman **Bekliyor: indirme kuyruğun duraklatıldı** der ve kuyruğa giden bir düğme gösterir. [Bakım için yuvalar](download-settings.md#slots-for-maintenance) açıkken o kadar şarkı üzerinde kendi yuvalarında aynı anda çalışır ve indirmelerini beklemeyi bırakır (duraklatılmış bir kuyruk onu yine durdurur).
 
 ## Çalıştırmak
 

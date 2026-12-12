@@ -1552,6 +1552,18 @@ function removeMaintenanceRun(runId) {
   return API.delete(`/api/maintenance/runs/${encodeURIComponent(runId)}`)
 }
 
+/** Put a waiting run at `position` in line (1 = next). */
+function moveMaintenanceRun(runId, position) {
+  return API.post(`/api/maintenance/runs/${encodeURIComponent(runId)}/move`, {
+    position,
+  })
+}
+
+/** Pause (true) or resume (false) the queue: nothing new starts. */
+function pauseMaintenance(paused) {
+  return API.post('/api/maintenance/pause', { paused })
+}
+
 // ── Queue ────────────────────────────────────────────────────────────
 function getQueue() {
   return API.get('/api/queue')
@@ -1729,6 +1741,8 @@ export default {
   maintenance,
   startMaintenance,
   removeMaintenanceRun,
+  moveMaintenanceRun,
+  pauseMaintenance,
   controlLoudness,
   editLibraryPlaylistTracks,
   reorderLibraryPlaylist,

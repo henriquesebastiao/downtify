@@ -337,12 +337,9 @@ export default {
     part_downloads: 'Cerca de {gb} GB para downloads ao mesmo tempo',
     part_headroom: 'Cerca de {gb} GB de folga para uma tarefa grande',
     runningTitle: 'Em andamento',
-    nothingRunning: 'Nada em andamento.',
     details: 'Detalhes',
     pauseStop: 'Pausar ou parar',
     waitingTitle: 'Na fila',
-    startsAfter: 'Começa depois de “{title}”',
-    startsWhen: 'Começa quando as tarefas da frente terminarem',
     remove: 'Remover',
     removeFailed: 'Não foi possível remover',
     interruptedTitle: 'Paradas por uma reinicialização',
@@ -350,6 +347,11 @@ export default {
       'Estavam em andamento ou em espera quando o Downtify reiniciou.',
     startAgain: 'Começar de novo',
     startTitle: 'Iniciar uma tarefa',
+    ratingsHint:
+      'Dá às suas músicas no Navidrome de 0 a 5 estrelas conforme a popularidade no Deezer, como o dztnr. As estrelas pertencem à conta do Navidrome das Configurações.',
+    ratingsNeedNavidrome:
+      'Ative o Navidrome nas Configurações para dar estrelas às suas músicas.',
+    ratingsSaveFailed: 'Não foi possível salvar as opções de avaliação',
     start: 'Iniciar',
     started: 'Iniciada',
     startFailed: 'Não foi possível iniciar a tarefa',
@@ -359,6 +361,45 @@ export default {
     stateDone: 'Concluída',
     stateFailed: 'Falhou',
     stateStopped: 'Parada',
+    boardTitle: 'Fila',
+    pauseQueue: 'Pausar a fila',
+    resumeQueue: 'Retomar a fila',
+    pausedHint:
+      'Fila pausada. A tarefa em andamento termina e depois nada novo começa até você retomar.',
+    heldLowMemory:
+      'Retida: pouca memória. A fila continua quando a memória permitir.',
+    nothingQueued: 'Nada em andamento nem na fila.',
+    next: 'Próxima',
+    moveUp: 'Subir',
+    moveDown: 'Descer',
+    moveFailed: 'Não deu para mover. Talvez já tenha começado.',
+    pauseFailed: 'Não deu para mudar a fila',
+    queuedAfter: 'Na fila: roda depois de {title}',
+    skippedBecause: 'Não rodou: {reason}',
+    stateSkipped: 'Pulada',
+    stateInterrupted: 'Parada por uma reinicialização',
+    alsoRunning: 'Também em andamento, fora da fila',
+    causeFailed: '“{title}” falhou',
+    causeStopped: '“{title}” foi parada',
+    startRunning: 'Em execução',
+    startWaiting: 'Na fila',
+    sectionRunning: 'Em execução {percent}%',
+    sectionPaused: 'Pausado {percent}%',
+    sectionPausedShort: 'Pausado',
+    sectionQueued: 'Na fila, nº {position}',
+    sectionUpgradeCount: {
+      one: '{count} música pode ser melhorada',
+      other: '{count} músicas podem ser melhoradas',
+    },
+    sectionYoutubeCount: {
+      one: '{count} sem cópia no slskd',
+      other: '{count} sem cópia no slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} música de baixa taxa de bits',
+      other: '{count} músicas de baixa taxa de bits',
+    },
+    editInSettings: 'Editar em Configurações',
   },
   nav: {
     main: 'Principal',
@@ -2396,6 +2437,10 @@ export default {
     parallel: 'Downloads simultâneos',
     parallelHint:
       'Quantas músicas são baixadas ou sincronizadas ao mesmo tempo.',
+    maintenanceSlots: 'Vagas para manutenção',
+    maintenanceSlotsHint:
+      'Vagas de download extras usadas só pelas tarefas de manutenção: Substituir bitrate baixo e Melhorar downloads do YouTube. Os downloads normais nunca as usam, e a manutenção nunca usa as deles. Desligado: compartilham os Downloads simultâneos.',
+    maintenanceSlotsOff: 'Desligado (compartilhadas)',
     delay: 'Pausa entre downloads',
     delayHint:
       'Aguarda entre músicas para parecer menos um robô em playlists grandes.',
@@ -2479,8 +2524,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Ignora letras sem marcação de tempo e pergunta ao próximo provedor. Melhorar biblioteca passa a contar faixas só com letra simples como sem letra. A letra sincronizada então a substitui, também nas tags do próprio arquivo.',
     ratingsGroup: 'Avaliações do Deezer',
-    ratingsHint:
-      'Dá às suas músicas no Navidrome de 0 a 5 estrelas conforme a popularidade no Deezer, como o dztnr. As estrelas pertencem à conta do Navidrome acima.',
+    ratingsMoved: 'Movido para Manutenção',
+    ratingsMovedHint:
+      'Avaliar suas músicas pelo Deezer agora tem um painel próprio na página Manutenção, ao lado das outras tarefas da biblioteca.',
+    ratingsOpenMaintenance: 'Abrir Manutenção',
     ratingsRepeat: 'Repetir',
     ratingsRepeatOff: 'Desligado',
     ratingsRepeatDaily: 'Todo dia',
@@ -3178,6 +3225,9 @@ export default {
     task_ratings: 'Avaliações em estrelas',
     task_wanted: 'Recuperar o que falta',
     task_backup: 'Backups',
+    task_loudness: 'Medição de volume',
+    task_low_bitrate: 'Relatório de bitrate baixo: busca de cópias melhores',
+    task_youtube_upgrade: 'Melhorar downloads do YouTube',
     phase_start: 'Iniciada',
     phase_progress: 'Progresso',
     phase_finish: 'Concluída',
@@ -3211,6 +3261,8 @@ export default {
       'Um monitoramento não pode ser lido, ou voltou a funcionar',
     event_disk_space: 'Disco quase cheio: downloads pausados ou retomados',
     event_memory: 'Memória alta: tarefas pesadas esperam',
+    event_maintenance:
+      'Manutenção: uma tarefa espera a vez, não consegue começar ou foi parada por um reinício',
     event_spotify: 'O Spotify mudou o player: consertado sozinho, ou quebrado',
   },
   port: {
@@ -4187,7 +4239,6 @@ export default {
     title: 'Relatório de bitrate baixo',
     subtitle:
       'Arquivos abaixo de um bitrate e cópias melhores do Soulseek para substituí-los.',
-    backToUpgrade: 'Melhorar biblioteca',
     adminOnly: 'Só administradores podem ver isto',
     howItWorks:
       'Nada muda até você aprovar uma cópia. Buscar procura no Soulseek (slskd) e não grava nada. Substituir baixa a cópia escolhida, dá a ela as tags, a capa e a letra do arquivo antigo, passa para ela todas as playlists, curtidas e notas, e coloca o arquivo antigo na lixeira de músicas, de onde dá para restaurá-lo.',
@@ -4303,7 +4354,6 @@ export default {
     title: 'Melhorar downloads do YouTube',
     subtitle:
       'Troque as músicas que vieram do YouTube por cópias de qualidade real do Soulseek.',
-    backToUpgrade: 'Melhorar biblioteca',
     adminOnly: 'Só administradores podem ver isto',
     trueQualityTitle: 'O que o YouTube entrega de verdade',
     trueQuality:

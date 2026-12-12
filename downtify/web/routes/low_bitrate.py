@@ -22,12 +22,16 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import time
+import uuid
+from dataclasses import replace as replace_spec
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from loguru import logger
 from pydantic import BaseModel, Field
 
@@ -51,6 +55,8 @@ from downtify.library.catalog import (
 from downtify.library.paths import library_stored_path
 from downtify.library.trash import TrashError
 from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import jobs
+from downtify.maintenance import slots as maintenance_slots
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import library_events, playlist_sync
@@ -82,6 +88,105 @@ _search_slots: Optional[asyncio.Semaphore] = None
 #: Files asked for and not yet taken by a search run, with their entry and
 #: whether lossless copies count.
 _pending: dict[str, tuple[dict[str, Any], bool]] = {}
+#: The latest search run, for the notifications: ``{id, files, results,
+#: error}``. Files asked for while one runs join it; ``results`` says how
+#: each file's search ended (``found``, ``nothing`` or ``failed``).
+_search_run: Optional[dict[str, Any]] = None
+#: Replacements asked for and not yet started, as for :data:`_pending`:
+#: ``{file: (candidate, entry, user_id)}``. The entry is ``None`` for one
+#: known only from a run saved before a restart.
+_pending_replace: dict[str, tuple[str, Optional[dict[str, Any]], int]] = {}
+#: The latest replace run, for the Maintenance page: ``{id, files}``.
+#: Files replaced while one runs join it.
+_replace_run: Optional[dict[str, Any]] = None
+#: Songs in the last report built (any threshold), less those replaced
+#: since; None before the first since the server started. The
+#: Maintenance page shows it without reading the library again.
+_last_report_total: Optional[int] = None
+
+
+def _search_outcome(file: str) -> str:
+    found = _searches.get(file) or {}
+    if found.get('state') == 'error':
+        return 'failed'
+    return 'found' if found.get('candidates') else 'nothing'
+
+
+def _join_search_run(files: list[str]) -> None:
+    global _search_run
+    run = _search_run
+    report = search_report()
+    if run is None or report is None or not report['active']:
+        run = _search_run = {
+            'id': uuid.uuid4().hex[:12],
+            'files': set(),
+            'results': {},
+            'error': '',
+        }
+    run['files'].update(files)
+
+
+def _searched(file: str, outcome: Optional[str]) -> None:
+    """*file*'s search ended (*outcome*), or was not run (``None``)."""
+
+    run = _search_run
+    if run is None or file not in run['files']:
+        return
+    if outcome is None:
+        run['files'].discard(file)
+        run['results'].pop(file, None)
+        return
+    run['results'][file] = outcome
+    if outcome == 'failed':
+        run['error'] = str((_searches.get(file) or {}).get('code') or '')
+
+
+def search_report() -> Optional[dict[str, Any]]:
+    """The latest search run in counts; ``None`` before the first."""
+
+    run = _search_run
+    if run is None or not run['files']:
+        return None
+    # Copies first: the notifications read this from a worker thread.
+    files, results = list(run['files']), dict(run['results'])
+    # A file with no recorded end that is no longer queued or searching
+    # (its search task never ran to the end) counts by what it shows.
+    outcomes = [
+        results.get(file)
+        or (
+            'searching'
+            if (_searches.get(file) or {}).get('state')
+            in {'queued', 'searching'}
+            else _search_outcome(file)
+        )
+        for file in files
+    ]
+    searching = outcomes.count('searching')
+    return {
+        'id': run['id'],
+        'active': searching > 0,
+        'total': len(outcomes),
+        'searching': searching,
+        'found': outcomes.count('found'),
+        'nothing': outcomes.count('nothing'),
+        'failed': outcomes.count('failed'),
+        'error': run['error'],
+    }
+
+
+def report_total() -> Optional[int]:
+    """Songs in the last report built, less those replaced since; None
+    before the first."""
+
+    return _last_report_total
+
+
+def _replaced_one() -> None:
+    """A song of the report was replaced: one fewer left (never < 0)."""
+
+    global _last_report_total
+    if _last_report_total is not None:
+        _last_report_total = max(0, _last_report_total - 1)
 
 
 class Files(BaseModel):
@@ -160,6 +265,8 @@ def _report(threshold: int) -> dict[str, Any]:
                 row['hand_replaced'] = hand.protected(row['file'])
             except Exception:
                 row['hand_replaced'] = False
+    global _last_report_total
+    _last_report_total = len(rows)
     # Files replaced since are no longer in the listing; their result
     # stays on the page until it is reloaded.
     listed = {row['file'] for row in rows}
@@ -240,9 +347,15 @@ async def _search_task(
     async def one(file: str) -> None:
         async with _search_slots:
             if _searches.get(file, {}).get('state') != 'queued':
+                _searched(file, None)
                 return
             _searches[file]['state'] = 'searching'
-            await asyncio.to_thread(_search_one, file, entries[file], lossless)
+            try:
+                await asyncio.to_thread(
+                    _search_one, file, entries[file], lossless
+                )
+            finally:
+                _searched(file, _search_outcome(file))
 
     await asyncio.gather(*(one(file) for file in files))
 
@@ -270,39 +383,103 @@ async def low_bitrate_search(payload: Files) -> Any:
         return {'queued': 0}
     lossless = payload.include_lossless
     # Every request adds its files here. The coordinator keeps one run per
-    # kind in line, so a later request's own start may never be called:
-    # whichever start does run takes everything pending.
+    # kind in line: a later request joins the waiting run (its files are
+    # added to the run's options, see _merge_search), and that run's
+    # start takes them all.
     for file in files:
         _pending[file] = (entries[file], lossless)
-
-    def start() -> dict[str, Any]:
-        taken = dict(_pending)
-        _pending.clear()
-        # Marked queued only now, so a search that waits its turn is not
-        # taken for one that is running.
-        chosen: dict[bool, dict[str, Any]] = {}
-        for file, (entry, include_lossless) in taken.items():
-            if _searches.get(file, {}).get('state') in {
-                'queued',
-                'searching',
-            }:
-                continue
-            _searches[file] = {
-                'state': 'queued',
-                'candidates': [],
-                'lossless': include_lossless,
-            }
-            chosen.setdefault(include_lossless, {})[file] = entry
-        for include_lossless, group in chosen.items():
-            app_state.spawn_task(
-                _search_task(list(group), group, include_lossless),
-                name='low-bitrate-search',
-            )
-        return {'queued': sum(len(g) for g in chosen.values())}
-
     return await maintenance_gate.run(
-        'low_bitrate_find', start, options={'files': len(files)}
+        'low_bitrate_find',
+        options={
+            'files': files,
+            'include_lossless': lossless,
+            'lossless_files': files if lossless else [],
+        },
     )
+
+
+def _search_start(files: Optional[list[str]] = None) -> dict[str, Any]:
+    """Search for the pending *files* (every pending file when None):
+    ``{queued}``."""
+
+    if not _slskd_ready():
+        raise HTTPException(409, detail={'code': 'slskd_off'})
+    wanted = list(_pending) if files is None else files
+    taken = {f: _pending.pop(f) for f in wanted if f in _pending}
+    # Marked queued only now, so a search that waits its turn is not
+    # taken for one that is running.
+    chosen: dict[bool, dict[str, Any]] = {}
+    for file, (entry, include_lossless) in taken.items():
+        if _searches.get(file, {}).get('state') in {'queued', 'searching'}:
+            continue
+        _searches[file] = {
+            'state': 'queued',
+            'candidates': [],
+            'lossless': include_lossless,
+        }
+        chosen.setdefault(include_lossless, {})[file] = entry
+    _join_search_run([f for group in chosen.values() for f in group])
+    for include_lossless, group in chosen.items():
+        app_state.spawn_task(
+            _search_task(list(group), group, include_lossless),
+            name='low-bitrate-search',
+        )
+    return {'queued': sum(len(g) for g in chosen.values())}
+
+
+def _build_low_bitrate_find(options: dict[str, Any]) -> Any:
+    files = options.get('files')
+    if not isinstance(files, list):
+        # Saved before the files were (only their number).
+        raise jobs.CannotRebuild('The saved search has no files')
+    default = bool(options.get('include_lossless'))
+    lossless_files = options.get('lossless_files')
+    # After a restart the files asked for are no longer pending: read
+    # them from the library again (in the coordinator's thread).
+    lost = [
+        file
+        for file in files
+        if file not in _pending
+        and _searches.get(file, {}).get('state') not in {'queued', 'searching'}
+    ]
+    if lost:
+        entries = _entries()
+        for file in lost:
+            if file in entries:
+                lossless = (
+                    file in lossless_files
+                    if isinstance(lossless_files, list)
+                    else default
+                )
+                _pending[file] = (entries[file], lossless)
+    # Only this run's own files: one removed from the line, or one that
+    # failed at its turn, left nothing behind (see _drop_search).
+    return lambda: _search_start(list(files))
+
+
+def _merge_search(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """A search asked for while one waits joins it (saved, for a
+    restart)."""
+
+    files = list(old.get('files') or [])
+    files += [f for f in new.get('files') or [] if f not in files]
+    lossless = [
+        *(old.get('lossless_files') or []),
+        *(new.get('lossless_files') or []),
+    ]
+    return {
+        'files': files,
+        'include_lossless': bool(old.get('include_lossless'))
+        or bool(new.get('include_lossless')),
+        'lossless_files': list(dict.fromkeys(lossless)),
+    }
+
+
+def _drop_search(options: dict[str, Any]) -> None:
+    """A search that never began lets go of its pending files."""
+
+    for file in options.get('files') or []:
+        _pending.pop(file, None)
 
 
 # ── Replace ─────────────────────────────────────────────────────────────
@@ -336,26 +513,58 @@ def _trash_preview(file: str, user_id: int) -> str:
         raise lb.UpgradeError('trash_refused', str(exc)) from None
 
 
+def _join_replace_run(files: list[str]) -> None:
+    global _replace_run
+    run = _replace_run
+    report = replace_report()
+    if run is None or report is None or not report['active']:
+        run = _replace_run = {'id': uuid.uuid4().hex[:12], 'files': set()}
+    run['files'].update(files)
+
+
+def replace_report() -> Optional[dict[str, Any]]:
+    """The latest replace run in counts; ``None`` before the first."""
+
+    run = _replace_run
+    if run is None or not run['files']:
+        return None
+    states = [
+        str((_replacements.get(file) or {}).get('state') or 'error')
+        for file in list(run['files'])
+    ]
+    active = sum(1 for state in states if state in _ACTIVE)
+    return {
+        'id': run['id'],
+        'active': active > 0,
+        'total': len(states),
+        'working': active,
+        'done': states.count('done'),
+        'failed': states.count('error'),
+    }
+
+
 @router.post('/replace', status_code=202)
-async def low_bitrate_replace(
-    payload: Choices, request: Request
-) -> dict[str, Any]:
+async def low_bitrate_replace(payload: Choices, request: Request) -> Any:
     """Replace each file with the candidate chosen for it:
-    ``{started: [{file, job_id}], refused: [{file, code, detail}]}``."""
+    ``{started: [{file, job_id}], refused: [{file, code, detail}]}``.
+    When other library jobs run the replacements wait their turn:
+    ``{waiting, position, run_id, queued: [file], refused}``."""
 
     user_id = admin_user(request)
     if app_state.state.downloader is None:
         raise HTTPException(503, detail={'code': 'not_ready'})
     entries = await asyncio.to_thread(_entries)
-    started, refused = [], []
+    chosen: list[dict[str, str]] = []
+    refused: list[dict[str, Any]] = []
     for choice in payload.items:
         file = _norm(choice.file)
         try:
             if file not in entries:
                 raise lb.UpgradeError('missing')
+            # A file already waiting takes the newer choice.
             if _replacements.get(file, {}).get('state') in _ACTIVE:
                 raise lb.UpgradeError('already_running')
-            row = _chosen_row(file, choice.candidate)
+            _chosen_row(file, choice.candidate)
             await asyncio.to_thread(_trash_preview, file, user_id)
         except lb.UpgradeError as exc:
             refused.append({
@@ -364,18 +573,124 @@ async def low_bitrate_replace(
                 'detail': exc.detail,
             })
             continue
-        job_id = _start_job(
-            file, entries[file], choice.candidate, row, user_id
+        chosen.append({'file': file, 'candidate': choice.candidate})
+    if not chosen:
+        return {'started': [], 'refused': refused}
+    # As for searches: whichever start runs takes every pending choice.
+    for item in chosen:
+        _pending_replace[item['file']] = (
+            item['candidate'],
+            entries[item['file']],
+            user_id,
         )
+    await activity_service.log_activity(
+        request,
+        'low_bitrate_replace',
+        f'{len(chosen)} file(s)',
+        {'files': [item['file'] for item in chosen]},
+    )
+    out = await maintenance_gate.run(
+        'low_bitrate_replace', options={'items': chosen, 'user_id': user_id}
+    )
+    if isinstance(out, JSONResponse):
+        body = json.loads(out.body)
+        return JSONResponse(
+            status_code=202,
+            content={
+                **body,
+                'started': [],
+                'queued': [item['file'] for item in chosen],
+                'refused': refused,
+            },
+        )
+    return {
+        'started': out['started'],
+        'refused': refused + out['refused'],
+    }
+
+
+def _replace_start(files: Optional[list[str]] = None) -> dict[str, Any]:
+    """Start the pending replacements of *files* (every pending one when
+    None) that still can be: ``{started, refused}``. One refused now is
+    shown on the page as failed (nobody may be waiting for this
+    answer)."""
+
+    if app_state.state.downloader is None:
+        raise HTTPException(503, detail={'code': 'not_ready'})
+    if app_state.state.library_trash is None:
+        raise HTTPException(409, detail={'code': 'trash_off'})
+    wanted = list(_pending_replace) if files is None else files
+    taken = {
+        f: _pending_replace.pop(f) for f in wanted if f in _pending_replace
+    }
+    started: list[dict[str, str]] = []
+    refused: list[dict[str, Any]] = []
+    for file, (candidate, entry, user_id) in taken.items():
+        try:
+            if entry is None:
+                raise lb.UpgradeError('search_again')
+            if _replacements.get(file, {}).get('state') in _ACTIVE:
+                raise lb.UpgradeError('already_running')
+            row = _chosen_row(file, candidate)
+        except lb.UpgradeError as exc:
+            refused.append({
+                'file': file,
+                'code': exc.code,
+                'detail': exc.detail,
+            })
+            if exc.code != 'already_running':
+                _replacements[file] = {
+                    'state': 'error',
+                    'candidate': candidate,
+                    'code': exc.code,
+                    'message': exc.detail,
+                }
+            continue
+        job_id = _start_job(file, entry, candidate, row, user_id)
         started.append({'file': file, 'job_id': job_id})
-    if started:
-        await activity_service.log_activity(
-            request,
-            'low_bitrate_replace',
-            f'{len(started)} file(s)',
-            {'files': [item['file'] for item in started]},
+    if not started and refused:
+        raise HTTPException(
+            409, detail={'code': refused[0]['code'], 'refused': refused}
         )
+    _join_replace_run([item['file'] for item in started])
     return {'started': started, 'refused': refused}
+
+
+def _build_low_bitrate_replace(options: dict[str, Any]) -> Any:
+    items = options.get('items')
+    if not isinstance(items, list) or not items:
+        raise jobs.CannotRebuild('The saved run has no files')
+    files = [str(i.get('file')) for i in items if isinstance(i, dict)]
+    if not any(f in _pending_replace for f in files):
+        # A restart lost the searches the choices came from.
+        raise jobs.CannotRebuild(
+            'The search results are gone after a restart: search again'
+        )
+    # Only this run's own choices (see _drop_replace).
+    return lambda: _replace_start(files)
+
+
+def _merge_replace(old: dict[str, Any], new: dict[str, Any]) -> dict:
+    """Choices made while a replacement waits join it; a newer choice
+    for the same file wins (as in _pending_replace)."""
+
+    items = {
+        i['file']: i
+        for i in [*(old.get('items') or []), *(new.get('items') or [])]
+        if isinstance(i, dict) and i.get('file')
+    }
+    return {
+        'items': list(items.values()),
+        'user_id': new.get('user_id', old.get('user_id')),
+    }
+
+
+def _drop_replace(options: dict[str, Any]) -> None:
+    """Replacements that never began let go of their pending choices."""
+
+    for item in options.get('items') or []:
+        if isinstance(item, dict):
+            _pending_replace.pop(str(item.get('file')), None)
 
 
 def _job_song(file: str, entry: dict[str, Any], candidate: str) -> dict:
@@ -478,7 +793,8 @@ async def _run(
             raise
         return downloaded, new, figures
 
-    sem = app_state.state.download_semaphore
+    # Its own slots when "Slots for maintenance" is on.
+    sem = maintenance_slots.semaphore()
     try:
         async with sem if sem is not None else contextlib.nullcontext():
             if not await download_service.queue_turn(job_id, job, song):
@@ -504,6 +820,7 @@ async def _run(
         await _broadcast(job, song, 'error', 0, f'Error: {exc}')
         return
     _replacements[file].update(state='done', **figures, **result)
+    _replaced_one()
     _searches.pop(file, None)
     job.update(filename=result['new_file'])
     await _broadcast(job, song, 'done', 100, 'Replaced')
@@ -619,3 +936,35 @@ async def low_bitrate_forget(payload: Files) -> dict[str, Any]:
         if _replacements.get(file, {}).get('state') not in _ACTIVE:
             count += _replacements.pop(file, None) is not None
     return {'forgotten': count}
+
+
+def _register_kinds() -> None:
+    spec = jobs.get('low_bitrate_find')
+    if spec is not None:
+        jobs.register(
+            replace_spec(
+                spec,
+                # Not the replacements' task ("Low bitrate: replacing").
+                task_title_prefix='Low bitrate: searching',
+                build=_build_low_bitrate_find,
+                on_drop=_drop_search,
+                merge=_merge_search,
+            )
+        )
+    jobs.register(
+        jobs.JobSpec(
+            'low_bitrate_replace',
+            'Low bitrate: replacing with better copies',
+            'Maintenance',
+            'low_bitrate',
+            'Low bitrate: replacing',
+            build=_build_low_bitrate_replace,
+            after=('low_bitrate_find',),
+            on_drop=_drop_replace,
+            merge=_merge_replace,
+            section='low-bitrate',
+        )
+    )
+
+
+_register_kinds()

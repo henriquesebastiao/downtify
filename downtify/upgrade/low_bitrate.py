@@ -426,8 +426,9 @@ def search_candidates(
     avoid = frozenset(extensions_of(settings.get('avoid_formats') or ()))
     label = f'{song.get("name")} - {", ".join(song.get("artists") or [])}'
     deadline = slskd._slskd_deadline(settings)
-    # A search holds one of slskd's parallel slots, as a download does.
-    with slskd._slskd_semaphore(settings):
+    # A search holds one of slskd's parallel slots, as a download does
+    # (one kept for maintenance when "Slots for maintenance" is on).
+    with slskd._slskd_semaphore(settings, maintenance=True):
         for query in queries:
             if cancel_check:
                 cancel_check()
@@ -539,7 +540,7 @@ def fetch_candidate(
     except (TypeError, ValueError):
         expected = 0
     roots = slskd._search_roots(settings, client)
-    with slskd._slskd_semaphore(settings):
+    with slskd._slskd_semaphore(settings, maintenance=True):
         if not client.enqueue_download(row):
             # slskd may have queued it anyway: it must not arrive later.
             cancel_transfer(client, username, filename)

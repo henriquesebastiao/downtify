@@ -27,7 +27,11 @@
         {{ t('youtubeUpgrade.current', { file: banner.current }) }}
       </p>
     </div>
-    <UiButton size="sm" variant="ghost" :to="{ name: 'YoutubeUpgrade' }">
+    <UiButton
+      size="sm"
+      variant="ghost"
+      :to="{ name: 'Maintenance', hash: '#youtube-upgrade' }"
+    >
       {{ t('youtubeUpgrade.open') }}
     </UiButton>
   </div>
@@ -38,7 +42,7 @@
     <AppIcon name="youtube" :size="16" />
     <span>{{ t('youtubeUpgrade.queueNightly') }}</span>
     <RouterLink
-      :to="{ name: 'YoutubeUpgrade' }"
+      :to="{ name: 'Maintenance', hash: '#youtube-upgrade' }"
       class="hover:text-fg hover:underline"
     >
       {{ t('youtubeUpgrade.open') }}

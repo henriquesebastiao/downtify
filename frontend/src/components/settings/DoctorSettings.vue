@@ -838,7 +838,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import API from '/src/model/api'
-import { applyUnlessWaiting } from '/src/model/maintenance'
+import { applyUnlessWaiting, startedBody } from '/src/model/maintenance'
 import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'
@@ -1067,11 +1067,18 @@ async function applyDecisions() {
   if (!ok) return
   jobError.value = ''
   try {
-    const { data } = await API.doctorPlaylistsApply({
+    const res = await API.doctorPlaylistsApply({
       merge: merge.map(memberPaths),
       apart: apart.map(memberPaths),
     })
     clearDecisions()
+    const data = startedBody(res)
+    if (!data) {
+      // The merges wait their turn behind other library jobs (said
+      // once); the groups kept apart are already settled.
+      applied.value = res.data.apart ? { apart: res.data.apart } : null
+      return
+    }
     if (data.job) {
       applied.value = null
       applyJob(data.job)

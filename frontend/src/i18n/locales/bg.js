@@ -332,18 +332,20 @@ export default {
     part_downloads: 'Около {gb} GB за едновременни изтегляния',
     part_headroom: 'Около {gb} GB резерв за една голяма задача',
     runningTitle: 'Работи сега',
-    nothingRunning: 'Нищо не работи.',
     details: 'Подробности',
     pauseStop: 'Пауза или спиране',
     waitingTitle: 'На опашка',
-    startsAfter: 'Започва след „{title}“',
-    startsWhen: 'Започва, когато задачите отпред приключат',
     remove: 'Премахни',
     removeFailed: 'Не можа да се премахне',
     interruptedTitle: 'Спрени от рестарт',
     interruptedHint: 'Те работеха или чакаха, когато Downtify се рестартира.',
     startAgain: 'Старт отново',
     startTitle: 'Стартирай задача',
+    ratingsHint:
+      'Дава на песните ви в Navidrome от 0 до 5 звезди според популярността им в Deezer, като dztnr. Звездите принадлежат на акаунта в Navidrome от Настройки.',
+    ratingsNeedNavidrome:
+      'Включете Navidrome в Настройки, за да давате звезди на песните си.',
+    ratingsSaveFailed: 'Опциите за оценки не можаха да се запазят',
     start: 'Старт',
     started: 'Стартирано',
     startFailed: 'Задачата не можа да се стартира',
@@ -353,6 +355,45 @@ export default {
     stateDone: 'Готово',
     stateFailed: 'Неуспешно',
     stateStopped: 'Спряно',
+    boardTitle: 'Опашка',
+    pauseQueue: 'Пауза на опашката',
+    resumeQueue: 'Продължи опашката',
+    pausedHint:
+      'Опашката е на пауза. Текущата задача приключва, после нищо ново не започва, докато не продължите.',
+    heldLowMemory:
+      'Задържано: малко памет. Опашката продължава, когато паметта позволи.',
+    nothingQueued: 'Нищо не работи и нищо не чака.',
+    next: 'Следваща',
+    moveUp: 'Премести нагоре',
+    moveDown: 'Премести надолу',
+    moveFailed: 'Не можа да се премести. Може вече да е започнала.',
+    pauseFailed: 'Опашката не можа да се промени',
+    queuedAfter: 'На опашка: започва след {title}',
+    skippedBecause: 'Не е изпълнена: {reason}',
+    stateSkipped: 'Пропусната',
+    stateInterrupted: 'Спряна от рестарт',
+    alsoRunning: 'Работят и извън опашката',
+    causeFailed: '„{title}“ се провали',
+    causeStopped: '„{title}“ беше спряна',
+    startRunning: 'Изпълнява се',
+    startWaiting: 'Чака',
+    sectionRunning: 'Изпълнява се {percent}%',
+    sectionPaused: 'На пауза {percent}%',
+    sectionPausedShort: 'На пауза',
+    sectionQueued: 'На опашката, №{position}',
+    sectionUpgradeCount: {
+      one: '{count} песен може да се подобри',
+      other: '{count} песни могат да се подобрят',
+    },
+    sectionYoutubeCount: {
+      one: '{count} без копие от slskd',
+      other: '{count} без копие от slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} песен с нисък битрейт',
+      other: '{count} песни с нисък битрейт',
+    },
+    editInSettings: 'Промяна в Настройки',
   },
   nav: {
     main: 'Основно',
@@ -2372,6 +2413,10 @@ export default {
     pacingGroup: 'Темпо',
     parallel: 'Едновременни изтегляния',
     parallelHint: 'Колко песни се изтеглят или синхронизират едновременно.',
+    maintenanceSlots: 'Слотове за поддръжка',
+    maintenanceSlotsHint:
+      'Допълнителни слотове за изтегляне само за задачите по поддръжка: Замяна при нисък битрейт и Надграждане на изтеглянията от YouTube. Обикновените изтегляния никога не ги ползват, а поддръжката никога не ползва техните. Изкл.: споделят Едновременни изтегляния.',
+    maintenanceSlotsOff: 'Изкл. (споделени)',
     delay: 'Пауза между изтеглянията',
     delayHint:
       'Изчаква между песните, за да прилича по-малко на бот при големи плейлисти.',
@@ -2454,8 +2499,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Пропуска текстове без времеви маркери и пита следващия доставчик. Тогава „Подобряване на библиотеката“ брои песни само с обикновен текст като липсващи. Синхронизираният текст ги заменя, и в таговете на самия файл.',
     ratingsGroup: 'Оценки от Deezer',
-    ratingsHint:
-      'Дава на песните ти в Navidrome от 0 до 5 звезди според популярността им в Deezer, като dztnr. Звездите принадлежат на акаунта в Navidrome по-горе.',
+    ratingsMoved: 'Преместено в Поддръжка',
+    ratingsMovedHint:
+      'Оценяването на песните от Deezer вече има собствен панел на страницата Поддръжка, до другите задачи с библиотеката.',
+    ratingsOpenMaintenance: 'Отвори Поддръжка',
     ratingsRepeat: 'Повтаряне',
     ratingsRepeatOff: 'Изключено',
     ratingsRepeatDaily: 'Всеки ден',
@@ -3156,6 +3203,9 @@ export default {
     task_ratings: 'Звездни оценки',
     task_wanted: 'Наваксване на търсените',
     task_backup: 'Резервни копия',
+    task_loudness: 'Измерване на силата на звука',
+    task_low_bitrate: 'Отчет за нисък битрейт: търсене на по-добри копия',
+    task_youtube_upgrade: 'Подобри изтеглянията от YouTube',
     phase_start: 'Започната',
     phase_progress: 'Напредък',
     phase_finish: 'Завършена',
@@ -3189,6 +3239,8 @@ export default {
     event_disk_space:
       'Дискът е почти пълен: изтеглянията на пауза или продължени',
     event_memory: 'Паметта е почти пълна: тежките задачи чакат',
+    event_maintenance:
+      'Поддръжка: задача чака реда си, не може да започне или е спряна от рестарт',
     event_spotify: 'Spotify промени плейъра си: поправено само или счупено',
   },
   port: {
@@ -4159,7 +4211,6 @@ export default {
     title: 'Отчет за нисък битрейт',
     subtitle:
       'Файлове под даден битрейт и по-добри копия от Soulseek, с които да ги замените.',
-    backToUpgrade: 'Подобри библиотеката',
     adminOnly: 'Само администратори могат да виждат това',
     howItWorks:
       'Нищо не се променя, докато не одобрите копие. Намери търси в Soulseek (slskd) и не записва нищо. Замени изтегля избраното копие, дава му таговете, обложката и текста на стария файл, прехвърля върху него всички плейлисти, харесвания и оценки и слага стария файл в музикалното кошче, откъдето можете да го възстановите.',
@@ -4274,7 +4325,6 @@ export default {
     title: 'Подобри изтеглянията от YouTube',
     subtitle:
       'Замени песните, дошли от YouTube, с копия с истинско качество от Soulseek.',
-    backToUpgrade: 'Подобри библиотеката',
     adminOnly: 'Само администратори могат да виждат това',
     trueQualityTitle: 'Какво всъщност дава YouTube',
     trueQuality:
