@@ -709,7 +709,15 @@ def queue_answer() -> Message:
     for job in jobs:
         status = str(job.get('status') or '')
         counts[status] = counts.get(status, 0) + 1
-    paused = download_service.global_queue_status().get('paused')
+    status = download_service.global_queue_status()
+    # "paused" is true during Focus too.
+    held = (
+        ' (Focus mode)'
+        if status.get('focus')
+        else ' (paused)'
+        if status.get('paused')
+        else ''
+    )
     lines = []
     for job in jobs:
         if job.get('status') == 'downloading':
@@ -720,7 +728,7 @@ def queue_answer() -> Message:
         if len(lines) >= 10:
             break
     return Message(
-        title='Download queue' + (' (paused)' if paused else ''),
+        title='Download queue' + held,
         text='\n'.join(lines) or 'Nothing is downloading.',
         fields=[
             ('Downloading', f'{counts.get("downloading", 0):,}'),

@@ -221,15 +221,6 @@ def _hold(**kwargs):
     return asyncio.ensure_future(hold()), entered, leave
 
 
-def test_current_is_all_slots_in_focus(focus):
-    settings = {'max_parallel_downloads': 8, 'maintenance_download_slots': 2}
-    assert slots.total(settings) == 10
-    assert slots.current(settings) == 2
-    focus.focus_on()
-    assert slots.current(settings) == 10
-    assert slots.current({'max_parallel_downloads': 3}) == 3
-
-
 def test_a_turn_uses_the_slots_it_always_did(make_pools):
     async def go():
         state = make_pools(2, 0)
@@ -1127,7 +1118,7 @@ def test_the_width_is_never_more_than_slskd_takes(
     async def go():
         state = make_pools(30, maintenance)
         _switch(focus, True)
-        assert slots.current(state.settings) == 30 + maintenance
+        assert slots.total(state.settings) == 30 + maintenance
         assert yu._default_dedicated() == 8 + maintenance
         # The settings slskd itself is given.
         own = slskd._slskd_semaphore(

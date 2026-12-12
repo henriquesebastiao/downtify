@@ -311,10 +311,14 @@ def _spotify_id_for_library_file(stored_path: str) -> str:
 
 
 def _downloads_using_disk() -> bool:
-    """True while a queue job is writing audio (yt-dlp / ffmpeg)."""
+    """True while a queue job is writing audio (yt-dlp / ffmpeg), or may
+    start any moment. A held queue's waiting songs may wait for hours."""
 
+    busy = (
+        {'downloading'} if queue_pause.blocked else {'queued', 'downloading'}
+    )
     return any(
-        str(job.get('status') or '') in {'queued', 'downloading'}
+        str(job.get('status') or '') in busy
         for job in app_state.state.download_jobs.values()
     )
 

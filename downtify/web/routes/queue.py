@@ -3,11 +3,13 @@
 * ``GET  /api/queue``, ``DELETE /api/queue``, ``DELETE /api/queue/item``
   and ``DELETE /api/queue/completed`` (drop finished jobs only)
 * ``GET  /api/queue/state``, ``POST /api/queue/pause`` and ``POST
-  /api/queue/resume`` (``{paused, state, active}``: a paused queue starts
-  nothing new and lets running downloads finish - ``state`` is
+  /api/queue/resume`` (``{paused, focus, state, active}``: a paused queue
+  starts nothing new and lets running downloads finish - ``state`` is
   ``running``, ``pausing`` while some still run, then ``paused``; the
   switch and the unfinished jobs survive a restart, see
-  :mod:`downtify.downloads.queue`)
+  :mod:`downtify.downloads.queue`. ``focus``: Focus mode holds normal
+  downloads, ``paused`` is true then too; resuming turns it off, see
+  :mod:`downtify.maintenance.focus`)
 """
 
 from __future__ import annotations

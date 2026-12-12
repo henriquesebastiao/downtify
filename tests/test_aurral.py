@@ -491,6 +491,32 @@ def test_focus_time_in_line_for_a_slot_does_not_age_a_job(
     assert jobs.prune() == [job.id]
 
 
+def test_a_wait_that_ends_during_a_reading_counts_once(tmp_path, monkeypatch):
+    """The routes read a job in a worker thread while the loop changes it."""
+
+    job = aurral.Jobs(tmp_path / 'handover').new('track', 'Song', 1)
+
+    class Pause:
+        focused = False
+        meanwhile = staticmethod(lambda: None)
+        seconds = 0.0
+
+        @property
+        def focus_seconds(self):
+            meanwhile, self.meanwhile = self.meanwhile, lambda: None
+            meanwhile()
+            return self.seconds
+
+    pause = Pause()
+    monkeypatch.setattr(aurral, 'queue_pause', pause)
+    job.wait_begins()
+    pause.seconds = 10.0
+    pause.meanwhile = job.wait_ends
+
+    assert job.held_seconds == 10.0
+    assert job.held_seconds == 10.0
+
+
 def test_an_album_held_between_songs_reads_as_queued(tmp_path):
     async def during(task, slots, job):
         while not job.finished:

@@ -58,13 +58,6 @@ def total(settings: Optional[dict[str, Any]]) -> int:
     return clamp_parallel_downloads(parallel) + dedicated(settings)
 
 
-def current(settings: Optional[dict[str, Any]]) -> int:
-    """The slots maintenance downloads have to themselves now: every one
-    while Focus is on, else :func:`dedicated`."""
-
-    return total(settings) if queue_pause.focused else dedicated(settings)
-
-
 def build(settings: Optional[dict[str, Any]]) -> Optional[asyncio.Semaphore]:
     """The maintenance pool for *settings*; ``None`` when it is off."""
 

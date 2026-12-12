@@ -792,7 +792,7 @@ async def test_a_guard_says_downloads_wait_for_focus(
         if guard == 'disk'
         else (
             'slskd_outage',
-            'downloads resumed',
+            'slskd is back' if focused else 'downloads resumed',
             'slskd is logged in to Soulseek again.'
             + (waits if focused else ''),
         )
@@ -915,6 +915,40 @@ async def test_a_pause_after_resume_wins_while_focus_turns_on(
     assert not rig.focus.view()['on']
     assert queue_pause.paused
     assert rig.store.paused()
+
+
+@pytest.mark.asyncio
+async def test_a_resume_while_focus_turns_on_forgets_an_owed_pause(
+    rig, monkeypatch
+):
+    """A put-back pause that could not be saved is still owed, and the
+    disk guard holds downloads too: the user's pause doesn't show."""
+
+    await download_service.set_queue_paused(True)
+    await rig.focus.turn_on()
+    rig.store.fail_pause = True
+    await rig.focus.turn_off('admin')
+    assert rig.store.row()['restore_pause'] is True
+    monkeypatch.setattr(disk_guard, 'lowest', lambda _p: Low('/d', GB))
+    await usage_service.disk_guard_tick()
+    assert download_service.paused_by_feature()
+
+    write = rig.store.set_state_value
+    entered, go = threading.Event(), threading.Event()
+
+    def slow(*args):
+        entered.set()
+        assert go.wait(5)
+        write(*args)
+
+    monkeypatch.setattr(rig.store, 'set_state_value', slow)
+    on = asyncio.create_task(rig.focus.turn_on())
+    assert await asyncio.to_thread(entered.wait, 5)
+    await _clicks(go, queue_routes.resume_queue())
+    await on
+    assert not rig.focus.view()['on']
+    assert not queue_pause.blocked
+    assert rig.store.row()['restore_pause'] is False
 
 
 @pytest.mark.asyncio

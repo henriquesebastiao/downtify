@@ -199,9 +199,12 @@ class Focus:
                     # An earlier round may have saved "on".
                     self._unsaved = True
                     raise NotSaved
-                if taking == _users_pause():
+                now = _users_pause()
+                owed = now or self._state.restore_pause
+                if (taking, state.restore_pause) == (now, owed):
                     break
                 # Paused or resumed during the save: the row must say so.
+                # Resuming may only have cleared a pause still owed.
             self._state = state
             self._unsaved = False
             self._idle_since = self._job_paused_since = None

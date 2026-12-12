@@ -80,7 +80,7 @@ def _maintenance_limit(settings: dict[str, Any]) -> int:
     """How many maintenance downloads slskd takes at once: the slots kept
     for them, those and the normal ones while Focus is on, 0 when they
     share the normal ones. Never more than slskd's own ceiling of 8 for
-    each kind, so it can be less than ``slots.current``. The YouTube
+    each kind, so in Focus it can be less than ``slots.total``. The YouTube
     upgrade works on this many songs at once."""
 
     own = maintenance_slots.dedicated(settings)

@@ -14,6 +14,7 @@ from downtify.player import podcasts
 from downtify.services import downloads as download_service
 from downtify.services import state as app_state
 from downtify.upgrade import runner as library_upgrade
+from downtify.web import app as web_app
 from downtify.web import deps
 from downtify.web.routes import queue as queue_routes
 
@@ -432,6 +433,27 @@ def test_upgrade_is_not_counted_as_active_in_focus(monkeypatch):
     queue_pause.pause()
     status = download_service.global_queue_status()
     assert (status['state'], status['active']) == ('pausing', 1)
+
+
+def test_waiting_songs_hold_the_library_refresh_only_while_they_may_start(
+    monkeypatch,
+):
+    """Held songs may wait for hours: the library list is read anyway."""
+
+    jobs = {'a': {'status': 'queued'}}
+    monkeypatch.setattr(app_state.state, 'download_jobs', jobs)
+    assert web_app._downloads_using_disk()
+    for hold, release in (
+        (queue_pause.focus_on, queue_pause.focus_off),
+        (queue_pause.pause, queue_pause.resume),
+    ):
+        hold()
+        assert not web_app._downloads_using_disk()
+        jobs['b'] = {'status': 'downloading'}
+        assert web_app._downloads_using_disk()
+        del jobs['b']
+        release()
+    assert web_app._downloads_using_disk()
 
 
 def test_queue_state_says_focus_holds_the_monitors(monkeypatch):

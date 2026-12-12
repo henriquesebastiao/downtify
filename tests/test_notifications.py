@@ -9,8 +9,10 @@ import json
 import httpx
 import pytest
 
+from downtify.downloads.queue import QueuePause
 from downtify.integrations import discord_bot, notifications
 from downtify.integrations.notifications import Dispatcher, Message, Task
+from downtify.services import downloads as download_service
 from downtify.services import state as app_state
 from downtify.web.routes import backups as backup_routes
 from downtify.web.routes import notifications as notification_routes
@@ -781,6 +783,29 @@ def test_queue_answer(monkeypatch):
     assert fields['Waiting'] == '1'
     assert fields['Failed'] == '1'
     assert '40%' in msg.text
+
+
+@pytest.mark.parametrize(
+    ('paused', 'focus', 'title'),
+    [
+        (False, False, 'Download queue'),
+        (True, False, 'Download queue (paused)'),
+        (False, True, 'Download queue (Focus mode)'),
+        (True, True, 'Download queue (Focus mode)'),
+    ],
+)
+def test_queue_answer_says_what_holds_the_queue(
+    monkeypatch, paused, focus, title
+):
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', None)
+    pause = QueuePause()
+    if paused:
+        pause.pause()
+    if focus:
+        pause.focus_on()
+    monkeypatch.setattr(download_service, 'queue_pause', pause)
+    assert notification_routes.answer('queue', {}).title == title
 
 
 # ── the routes ──────────────────────────────────────────────────────────

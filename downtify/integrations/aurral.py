@@ -217,27 +217,26 @@ class Job:
     task: Optional[asyncio.Task] = None
     #: A song is being fetched now (not waiting for a slot or for Focus).
     fetching: bool = False
-    _held_before: float = 0.0
-    #: ``queue_pause.focus_seconds`` when the wait going on began.
-    _waits_since: Optional[float] = None
+    #: Focus seconds of the earlier waits, and
+    #: ``queue_pause.focus_seconds`` when the wait going on began. One
+    #: value, because routes read it in threads while the loop sets it.
+    _held: tuple[float, Optional[float]] = (0.0, None)
 
     @property
     def held_seconds(self) -> float:
         """Focus time that passed while a song waited to start, also in
         line for a slot: it doesn't age the job."""
 
-        if self._waits_since is None:
-            return self._held_before
-        waited = queue_pause.focus_seconds - self._waits_since
-        return self._held_before + waited
+        before, since = self._held
+        if since is None:
+            return before
+        return before + queue_pause.focus_seconds - since
 
     def wait_begins(self) -> None:
-        self._held_before = self.held_seconds
-        self._waits_since = queue_pause.focus_seconds
+        self._held = (self.held_seconds, queue_pause.focus_seconds)
 
     def wait_ends(self) -> None:
-        self._held_before = self.held_seconds
-        self._waits_since = None
+        self._held = (self.held_seconds, None)
 
     @property
     def held(self) -> bool:

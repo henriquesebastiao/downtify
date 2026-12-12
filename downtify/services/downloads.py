@@ -257,11 +257,12 @@ async def watch_slskd_outage() -> None:
         watch.reset()
         await set_queue_paused(False)
         logger.info('slskd: back on the Soulseek network; queue resumed')
+        focused = queue_pause.focused
         notifications.emit(
             'slskd_outage',
-            'downloads resumed',
+            'slskd is back' if focused else 'downloads resumed',
             'slskd is logged in to Soulseek again.'
-            + (f' {FOCUS_HOLDS}' if queue_pause.focused else ''),
+            + (f' {FOCUS_HOLDS}' if focused else ''),
         )
         return
 
