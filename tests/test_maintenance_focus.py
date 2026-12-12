@@ -4,7 +4,9 @@ the maintenance queue works, and it ends by itself."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
+import threading
 from unittest.mock import Mock
 
 import pytest
@@ -642,6 +644,138 @@ async def test_a_feature_owns_its_pause_before_it_is_saved(rig, monkeypatch):
     )
     await download_service._pause_for_slskd_outage()
     assert seen == [True, True]
+
+
+# ── The last click wins ─────────────────────────────────────────────────
+
+
+@contextlib.asynccontextmanager
+async def _tick_held(rig, monkeypatch, where):
+    """A tick that holds the Focus lock while it saves, after the user's
+    pause was taken over. *where*: it ``counts`` a job, or ``ends`` Focus
+    and is putting the pause back."""
+
+    await download_service.set_queue_paused(True)
+    await rig.focus.turn_on()
+    name = 'set_state_value'
+    if where == 'ends':
+        await rig.run_one_job()
+        rig.now += 15
+        name = 'set_paused'
+    else:
+        rig.coord.running = True
+    write = getattr(rig.store, name)
+    entered, go = threading.Event(), threading.Event()
+
+    def slow(*args):
+        entered.set()
+        assert go.wait(5)
+        write(*args)
+
+    monkeypatch.setattr(rig.store, name, slow)
+    tick = asyncio.create_task(rig.focus.tick(rig.coord))
+    try:
+        assert await asyncio.to_thread(entered.wait, 5)
+        yield go
+    finally:
+        go.set()
+        await tick
+
+
+async def _clicks(go, *clicks):
+    """Start each click in turn, all while the lock is held."""
+
+    tasks = []
+    for click in clicks:
+        tasks.append(asyncio.create_task(click))
+        for _ in range(5):
+            await asyncio.sleep(0)
+    go.set()
+    return await asyncio.gather(*tasks)
+
+
+@pytest.mark.parametrize('where', ['counts', 'ends'])
+@pytest.mark.asyncio
+async def test_a_pause_pressed_right_after_resume_wins(
+    rig, monkeypatch, where
+):
+    async with _tick_held(rig, monkeypatch, where) as go:
+        answers = await _clicks(
+            go, queue_routes.resume_queue(), queue_routes.pause_queue()
+        )
+    assert not rig.focus.view()['on']
+    assert queue_pause.paused
+    assert rig.store.paused()
+    assert rig.store.row()['restore_pause'] is False
+    assert answers[0]['paused'] is True  # what is true by then
+
+
+@pytest.mark.parametrize('where', ['counts', 'ends'])
+@pytest.mark.asyncio
+async def test_a_resume_pressed_right_after_pause_wins(
+    rig, monkeypatch, where
+):
+    async with _tick_held(rig, monkeypatch, where) as go:
+        await _clicks(
+            go, queue_routes.pause_queue(), queue_routes.resume_queue()
+        )
+    assert not rig.focus.view()['on']
+    assert not queue_pause.blocked
+    assert not rig.store.paused()
+    assert rig.store.row()['restore_pause'] is False
+
+
+@pytest.mark.parametrize('where', ['counts', 'ends'])
+@pytest.mark.asyncio
+async def test_resume_takes_effect_before_it_waits(rig, monkeypatch, where):
+    """Focus ending by itself in between must not pause downloads again."""
+
+    async with _tick_held(rig, monkeypatch, where) as go:
+        resume = asyncio.create_task(queue_routes.resume_queue())
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert not queue_pause.paused
+        assert queue_pause.focused  # nothing starts yet
+        go.set()
+        assert (await resume)['paused'] is False
+    assert not queue_pause.blocked
+
+
+@pytest.mark.asyncio
+async def test_a_pause_after_resume_wins_while_focus_turns_on(
+    rig, monkeypatch
+):
+    await download_service.set_queue_paused(True)
+    write = rig.store.set_state_value
+    entered, go = threading.Event(), threading.Event()
+
+    def slow(*args):
+        entered.set()
+        assert go.wait(5)
+        write(*args)
+
+    monkeypatch.setattr(rig.store, 'set_state_value', slow)
+    on = asyncio.create_task(rig.focus.turn_on())
+    assert await asyncio.to_thread(entered.wait, 5)
+    await _clicks(go, queue_routes.resume_queue(), queue_routes.pause_queue())
+    await on
+    assert not rig.focus.view()['on']
+    assert queue_pause.paused
+    assert rig.store.paused()
+
+
+@pytest.mark.asyncio
+async def test_a_resume_whose_save_fails_is_not_undone_by_a_restart(
+    rig, monkeypatch
+):
+    """The put-back fails to save and the user resumes meanwhile: the row
+    must not owe a pause."""
+
+    async with _tick_held(rig, monkeypatch, 'ends') as go:
+        monkeypatch.setattr(rig.store, 'fail_pause', True)
+        await _clicks(go, queue_routes.resume_queue())
+    assert not queue_pause.paused
+    assert rig.store.row()['restore_pause'] is False
 
 
 # ── Restarts ────────────────────────────────────────────────────────────

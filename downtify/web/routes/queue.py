@@ -224,5 +224,7 @@ async def resume_queue() -> dict[str, Any]:
     holds them too, so this also turns it off."""
 
     download_service.admin_took_over()
+    # At once: a pause pressed while this waits for Focus must win.
+    focus_module.focus.resume_downloads()
     await focus_module.focus.turn_off('downloads_resumed')
-    return await download_service.set_queue_paused(False)
+    return await download_service.queue_pause_changed()

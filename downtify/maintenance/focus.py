@@ -101,8 +101,9 @@ def _users_pause() -> bool:
 
 class Focus:
     """The switch. Every change takes one lock, so a click and the tick
-    never cross (:meth:`keep_paused_after` only sets a flag). Event loop
-    only, except :meth:`restore`."""
+    never cross. :meth:`keep_paused_after` and :meth:`resume_downloads`
+    don't wait for it: they note the user's last word on downloads at
+    once. Event loop only, except :meth:`restore`."""
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
@@ -230,21 +231,21 @@ class Focus:
 
     async def _end(self, reason: str, job: str = '') -> None:
         state = self._state
-        resumed = reason == 'downloads_resumed'
         if not state.on:
-            if resumed and state.restore_pause:
-                # Resumed by hand: the pause still to be saved is over.
-                self._state = _State()
+            if self._unsaved:
                 await self._save()
             return
         owed = False
-        if state.restore_pause and not resumed:
+        # Also after a resume by hand, which cleared it: set again, the
+        # user paused downloads since.
+        if state.restore_pause:
             # First, so that no download slips through. It is the user's
             # from here: no feature may lift it later.
             download_service.admin_took_over()
             await download_service.set_queue_paused(True, pause_upgrade=False)
-            owed = not await download_service.save_pause()
-            self._pause_unsaved = owed
+            self._pause_unsaved = not await download_service.save_pause()
+            # Not when the user resumed meanwhile.
+            owed = self._pause_unsaved and queue_pause.paused
         self._state = _State(restore_pause=owed)
         self._idle_since = self._job_paused_since = None
         queue_pause.focus_off()
@@ -277,6 +278,15 @@ class Focus:
         if self._state.on and not self._state.restore_pause:
             self._state.restore_pause = True
             self._unsaved = True
+
+    def resume_downloads(self) -> None:
+        """The user resumed downloads: no pause comes back. Focus itself
+        still holds them until :meth:`turn_off`."""
+
+        if self._state.restore_pause:
+            self._state.restore_pause = False
+            self._unsaved = True
+        queue_pause.resume()
 
     # -- the loop --------------------------------------------------------
 

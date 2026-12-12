@@ -1347,8 +1347,16 @@ async def set_queue_paused(
             runner.pause()
     else:
         queue_pause.resume()
+    return await queue_pause_changed()
+
+
+async def queue_pause_changed() -> dict[str, Any]:
+    """Save the ordinary pause as it is now and tell everyone."""
+
     await save_pause()
-    logger.info('Download queue {}', 'paused' if paused else 'resumed')
+    logger.info(
+        'Download queue {}', 'paused' if queue_pause.paused else 'resumed'
+    )
     await _broadcast_queue_state()
     return global_queue_status()
 
