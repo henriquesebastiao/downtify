@@ -40,6 +40,7 @@
           class="scroll-mt-20 md:scroll-mt-24"
           :view="view"
           :busy="busy"
+          :focus-busy="focusBusy"
           @move="move"
           @remove="drop"
           @pause="pause"
@@ -405,8 +406,11 @@ onUnmounted(stopDuplicates)
 
 const saving = ref(false)
 const starting = ref('')
-// What the board is changing: 'pause', 'focus', or the run being moved/removed.
+// What the board is changing: 'pause', or the run being moved/removed.
 const busy = ref('')
+// Focus mode is being saved. On its own: a move that ends meanwhile must
+// not unlock the switch.
+const focusBusy = ref(false)
 
 async function saveBudget(gb) {
   saving.value = true
@@ -480,13 +484,13 @@ async function pause(paused) {
 }
 
 async function switchFocus(on) {
-  busy.value = 'focus'
+  focusBusy.value = true
   try {
     await setFocus(on)
   } catch {
     ui.toast(t('maintenance.focusFailed'), { kind: 'error' })
   } finally {
-    busy.value = ''
+    focusBusy.value = false
   }
 }
 </script>

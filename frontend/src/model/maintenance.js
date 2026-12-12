@@ -174,6 +174,8 @@ async function setPaused(paused) {
 async function setFocus(on) {
   try {
     const res = await API.setMaintenanceFocus(on)
+    // A reading asked for before this answer may still say the old state.
+    shown = ++asked
     if (view.value) view.value = { ...view.value, focus: res.data }
   } finally {
     await load()

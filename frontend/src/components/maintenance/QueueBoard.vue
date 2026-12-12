@@ -7,7 +7,7 @@
         size="sm"
         :icon="view.paused ? 'play' : 'pause'"
         :loading="busy === 'pause'"
-        :disabled="busy === 'focus'"
+        :disabled="focusBusy"
         @click="emit('pause', !view.paused)"
       >
         {{
@@ -22,7 +22,7 @@
       v-if="view.focus"
       :focus="view.focus"
       :idle="!queued.length && !view.waiting.length"
-      :busy="busy === 'focus' || busy === 'pause'"
+      :busy="focusBusy || busy === 'pause'"
       @change="(on) => emit('focus', on)"
     />
 
@@ -132,8 +132,10 @@ const props = defineProps({
   // GET /api/maintenance: running, waiting (with position), paused, held,
   // focus.
   view: { type: Object, required: true },
-  // 'pause' or 'focus' while that is saved, or the run_id being changed.
+  // 'pause' while that is saved, or the run_id being changed.
   busy: { type: String, default: '' },
+  // Focus mode is being saved.
+  focusBusy: { type: Boolean, default: false },
 })
 const emit = defineEmits(['move', 'remove', 'pause', 'focus'])
 const { t } = useI18n()

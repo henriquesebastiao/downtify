@@ -9,6 +9,7 @@ import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 const api = vi.hoisted(() => ({
   maintenance: vi.fn(),
   setMaintenanceFocus: vi.fn(),
+  moveMaintenanceRun: vi.fn(),
   getQueueState: vi.fn(),
   resumeQueue: vi.fn(),
   onMessage: vi.fn(),
@@ -16,6 +17,7 @@ const api = vi.hoisted(() => ({
 const admin = vi.hoisted(() => ({ value: true }))
 const toast = vi.hoisted(() => vi.fn())
 const control = vi.hoisted(() => ({ status: null }))
+const queue = vi.hoisted(() => ({ items: [] }))
 
 // Vitest builds components for the server here (Node, no DOM): give one
 // back its template as a browser render function. The server renderer
@@ -126,7 +128,7 @@ vi.mock('/src/model/download', async () => {
     useDownloadManager: () => ({}),
     useProgressTracker: () => ({
       queueVersion: ref(0),
-      downloadQueue: ref([]),
+      downloadQueue: ref(queue.items),
     }),
   }
 })
@@ -290,6 +292,7 @@ beforeEach(() => {
   toast.mockReset()
   admin.value = true
   control.status = null
+  queue.items = []
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} })
 })
 
@@ -429,6 +432,51 @@ describe('switching Focus on the page', () => {
     await settle()
     expect(r.input().props.checked).toBe(true)
   })
+
+  it('nor does one that comes before the view is read again', async () => {
+    const r = await page(view())
+    const { useMaintenance } = await import('/src/model/maintenance')
+    let late, next
+    api.maintenance.mockReturnValueOnce(
+      new Promise((resolve) => (late = resolve))
+    )
+    const poll = useMaintenance().load()
+    api.setMaintenanceFocus.mockResolvedValue({ data: ON })
+    api.maintenance.mockReturnValueOnce(
+      new Promise((resolve) => (next = resolve))
+    )
+    r.click()
+    await settle()
+    expect(r.text()).toContain(WORKING)
+    late({ data: view() })
+    await poll
+    await settle()
+    expect(r.text()).toContain(WORKING)
+    next({ data: view({ focus: ON, running: [doctor] }) })
+    await settle()
+    expect(r.text()).toContain(WORKING)
+    expect(r.input().props.checked).toBe(true)
+  })
+
+  it('stays locked when a moved job is done first', async () => {
+    const second = { ...waiting, run_id: 'r2', position: 2 }
+    const r = await page(view({ waiting: [waiting, second] }))
+    let answer
+    api.setMaintenanceFocus.mockReturnValue(
+      new Promise((resolve) => (answer = resolve))
+    )
+    api.moveMaintenanceRun.mockResolvedValue({})
+    r.click()
+    await settle()
+    expect(r.input().props.disabled).toBe(true)
+    findAll(r.root, (n) => n.props?.['data-move'] === 'up')[0].props.onClick()
+    await settle()
+    expect(api.moveMaintenanceRun).toHaveBeenCalledWith('r2', 1)
+    expect(r.input().props.disabled).toBe(true)
+    answer({ data: ON })
+    await settle()
+    expect(r.input().props.disabled).toBe(false)
+  })
 })
 
 async function queuePage(state) {
@@ -472,6 +520,30 @@ describe('the Queue page during Focus', () => {
     // No second button that would say something else.
     expect(html).not.toContain('Resume downloads')
     expect(html).not.toContain('Pause downloads')
+  })
+
+  it('the empty In progress tab says why nothing runs', async () => {
+    queue.items = [{ key: 'a', state: 'queued', song: {} }]
+    expect(await queuePage(FOCUS)).toContain(`body="${QUEUE_BODY}"`)
+    const paused = await queuePage({ ...FOCUS, focus: false })
+    expect(paused).not.toContain(QUEUE_BODY)
+  })
+
+  it('a held song reads Waiting, not Paused', async () => {
+    const { refreshQueueState } = await import('/src/model/queuePause')
+    const { default: component } = await vi.importActual(
+      '/src/components/queue/QueueItem.vue'
+    )
+    const row = async (state) => {
+      api.getQueueState.mockResolvedValue({ data: state })
+      await refreshQueueState()
+      const item = { key: 'a', state: 'queued', song: { name: 'Song' } }
+      return renderToString(createSSRApp(component, { item }))
+    }
+    const held = await row(FOCUS)
+    expect(held).toContain('Waiting')
+    expect(held).not.toContain('Paused')
+    expect(await row({ ...FOCUS, focus: false })).toContain('Paused')
   })
 
   it('only admins see the button', async () => {
