@@ -13,6 +13,7 @@ Nur Admins sehen die Seite (siehe [Benutzer & Anmeldung](users.md#admins-and-use
 - **Speicher**: wie viel Arbeitsspeicher Downtify gerade nutzt, das **Budget**, unter dem es bleiben will, und das Limit des Containers, falls es eins gibt. Wird der Speicher knapp, erscheint ein Hinweis.
 - **Empfohlenes Container-Limit**: wie viel Speicher du dem Container geben solltest. **Warum?** zeigt, wofür jeder Teil dieser Zahl da ist.
 - **Warteschlange**: die großen Aufgaben, eine nach der anderen.
+  - **Fokusmodus**: lässt normale Downloads warten, während die Aufgaben arbeiten. Siehe [Fokusmodus](#focus-mode).
   - **Läuft gerade**: jede große Aufgabe, die läuft, mit Fortschritt und, sobald genug Daten da sind, der ungefähren Restdauer. **Details** öffnet die eigene Ansicht der Aufgabe, wo du sie pausieren oder stoppen kannst. Bei den Aufgaben mit einem eigenen Abschnitt auf dieser Seite (**Bibliothek verbessern**, **YouTube-Downloads verbessern**, **Bericht zu niedriger Bitrate**, **Doktor**, **Lautstärke**, **Bewertungen von Deezer** und **Künstlerbilder**) ist das ihr Abschnitt weiter unten.
   - **Als Nächstes**, dann die nummerierten Aufgaben: die Aufgaben, die auf ihren Zug warten, in der Reihenfolge. **↑** und **↓** schieben eine Aufgabe nach oben oder unten, **✕** nimmt sie heraus. Die Reihenfolge wird gespeichert und übersteht einen Neustart.
   - **Warteschlange pausieren**: Die laufende Aufgabe wird fertig, danach startet nichts Neues, bis du **Warteschlange fortsetzen** drückst. Das ist etwas anderes als das Pausieren der Downloads.
@@ -46,8 +47,30 @@ Nichts geht verloren: Die Warteschlange wird gespeichert. Nach einem Neustart ge
 
 Diese warten **nicht** und werden nie aufgehalten:
 
-- **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf ihren Zug wartet, bremst oder stoppt nie einen Download, und **Warteschlange pausieren** pausiert keine Downloads.
+- **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf ihren Zug wartet, bremst oder stoppt nie einen Download, und **Warteschlange pausieren** pausiert keine Downloads. Sollen die Downloads warten, schalte den [Fokusmodus](#focus-mode) ein.
 - **Sicherungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten. Solange sie laufen, zeigt das Feld Warteschlange sie getrennt unter **Läuft außerdem, außerhalb der Warteschlange**.
+
+## Fokusmodus
+
+Der **Fokusmodus**, oben im Feld **Warteschlange**, gibt den Wartungsaufgaben Vorfahrt: Normale Downloads warten, bis die Warteschlange leer ist. Nutze ihn, wenn eine große Aufgabe schneller fertig werden soll. Er ist aus, bis du ihn einschaltest, und bleibt nach einem Neustart an. Er startet nie von selbst eine Aufgabe, aber beim Einschalten wird eine pausierte Warteschlange fortgesetzt.
+
+Solange er an ist:
+
+- **Was wartet:** normale Downloads, Watch-Prüfungen, Podcast-Folgen und Songs, die über [Aurral](aurral.md) angefragt werden. Bereits laufende Downloads werden erst fertig. Nichts geht verloren: Wartende Songs bleiben in derselben Reihenfolge in der [Download-Warteschlange](download-queue.md).
+- **Was weitergeht:** die Aufgaben in der Warteschlange, wie immer eine nach der anderen.
+- **Wer die zusätzlichen Plätze bekommt:** nur Aufgaben, die herunterladen. Das sind [YouTube-Downloads verbessern](youtube-upgrade.md), **Ersetzen** im [Bericht zu niedriger Bitrate](low-bitrate-report.md) und [Audio ersetzen](replace-audio.md). Sie können alle Download-Plätze nutzen, [Parallele Downloads](download-settings.md#parallel-downloads) und [Plätze für die Wartung](download-settings.md#slots-for-maintenance) zusammen. Andere Aufgaben laufen mit normalem Tempo, ohne Konkurrenz durch Downloads.
+
+Der Fokus schaltet sich etwa 15 Sekunden nach der letzten Aufgabe von selbst aus. Dann starten die Downloads wieder, und eine [Benachrichtigung](notifications.md) sagt es dir. Schaltest du ihn bei leerer Warteschlange ein, wartet er auf deine erste Aufgabe. Er endet auch, wenn:
+
+- du den Schalter ausschaltest oder **Warteschlange pausieren** drückst;
+- ein Admin auf der Seite **Warteschlange** der Downloads **Fokus ausschalten und fortsetzen** drückt. Dann starten die Downloads wieder, auch wenn du sie vorher pausiert hattest;
+- eine Aufgabe 10 Minuten lang pausiert ist, damit die Downloads nicht ewig auf sie warten.
+
+Waren die Downloads beim Einschalten schon pausiert:
+
+- **Du hast sie pausiert:** Die Aufgaben können trotzdem herunterladen, solange der Fokus an ist. Danach bleiben die Downloads pausiert, wie zuvor.
+- **Downtify hat sie pausiert** (der Datenträger ist fast voll, slskd ist nicht im Soulseek-Netzwerk oder der Doctor prüft slskd): Diese Pause gilt weiter, also warten auch die Aufgaben, die herunterladen.
+- **Ein Bibliotheks-Upgrade lief gerade:** Das Pausieren der Downloads hat es mitpausiert, und der Fokus setzt es nicht fort. Drücke dort selbst **Fortsetzen**, sonst endet der Fokus nach 10 Minuten.
 
 ## Das Speicherbudget
 

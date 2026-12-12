@@ -22,6 +22,14 @@ Everyone sees whether the queue is paused; only an admin can pause or resume it,
 
 The same global control is available at the top of Settings → Downloads & files (`/settings/files`) and in Playlist Monitor (`/monitor`), next to Check all. Both read the confirmed server state. They require an administrator's web session; a paired phone token does not grant server administration. On a lost confirmation, use Check status before sending another change.
 
+## While Focus mode is on
+
+An admin can turn on [Focus mode](maintenance.md#focus-mode) on the Maintenance page, to let big library jobs go first. The Queue page then reads **Focus mode is on** instead of **Downloads paused**. Downloads already running finish, and everything else waits in the queue, in the same order.
+
+Downloads start again by themselves when the maintenance queue is empty. An admin who doesn't want to wait can press **Turn off Focus and resume**. Downloads that were paused before Focus stay paused afterwards, unless that button is pressed.
+
+A pause because [the disk is almost full](#when-the-disk-is-almost-full) or [slskd is away](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network) stays in force during Focus mode.
+
 ## When the disk is almost full
 
 Downtify pauses the queue by itself before the disk runs out, instead of letting every download fail with "No space left on device" (and leave half-written files behind).

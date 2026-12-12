@@ -375,6 +375,16 @@ export default {
     moveDown: 'Le',
     moveFailed: 'Nem sikerült áthelyezni. Lehet, hogy már elindult.',
     pauseFailed: 'Nem sikerült módosítani a sort',
+    focusTitle: 'Fókusz mód',
+    focusHint:
+      'Szünetelteti a normál letöltéseket és a figyelések ellenőrzését, és minden letöltési helyet a futó feladatnak ad. Magától kikapcsol, amikor a sor kiürül.',
+    focusOn:
+      'A normál letöltések és a figyelések ellenőrzése várnak. A Fókusz kikapcsol, amikor a sor kiürül.',
+    focusNoJob:
+      'A letöltések várnak. A kezdéshez tegyél egy feladatot a sorba, vagy kapcsold ki a Fókuszt.',
+    focusStaysPaused:
+      'Utána a letöltések szüneteltetve maradnak, ahogy voltak.',
+    focusFailed: 'Nem sikerült módosítani a Fókusz módot',
     queuedAfter: 'Sorban: {title} után fut',
     skippedBecause: 'Nem futott le: {reason}',
     stateSkipped: 'Kihagyva',
@@ -795,6 +805,10 @@ export default {
     pausedBody: 'A folytatásig nem indul új letöltés.',
     pausedKept:
       'A várakozó dalok a sorban maradnak, akkor is, ha a Downtify újraindul vagy frissül.',
+    focusTitle: 'A Fókusz mód be van kapcsolva',
+    focusBody:
+      'A letöltések és a figyelések ellenőrzése addig várnak, amíg a karbantartási sor ki nem ürül. Semmi sem vész el.',
+    focusResume: 'Fókusz kikapcsolása és folytatás',
     emptyTitle: 'A sor üres',
     emptyBody:
       'Keress zenét vagy illessz be egy linket — a letöltések itt jelennek meg.',

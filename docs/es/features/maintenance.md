@@ -13,6 +13,7 @@ Solo los administradores ven la página (consulta [Usuarios e inicio de sesión]
 - **Memoria**: cuánta memoria usa Downtify, el **presupuesto** por debajo del cual intenta mantenerse y el límite del contenedor cuando existe. Aparece un aviso cuando la memoria se está llenando.
 - **Límite de contenedor recomendado**: cuánta memoria darle al contenedor. **¿Por qué?** muestra para qué sirve cada parte de ese número.
 - **Cola**: los trabajos grandes, de uno en uno.
+  - **Modo de enfoque**: hace que las descargas normales esperen mientras los trabajos avanzan. Consulta [Modo de enfoque](#focus-mode).
   - **En marcha ahora**: cada trabajo grande que se está ejecutando, con su progreso y, cuando hay datos suficientes, cuánto falta aproximadamente. **Detalles** abre la pantalla propia del trabajo, donde puedes pausarlo o detenerlo. Para los trabajos que tienen una sección en esta página (**Mejorar biblioteca**, **Mejorar descargas de YouTube**, **Informe de bitrate bajo**, **Doctor**, **Volumen**, **Valoraciones de Deezer** e **Imágenes de artistas**), es su sección más abajo.
   - **Siguiente**, y luego los trabajos numerados: los que esperan su turno, en orden. **↑** y **↓** suben o bajan un trabajo, y **✕** lo quita. El orden se guarda, así que sigue igual tras un reinicio.
   - **Pausar la cola**: el trabajo en marcha termina y después no empieza nada nuevo hasta que pulses **Reanudar la cola**. Es aparte de pausar las descargas.
@@ -46,8 +47,30 @@ No se pierde nada: la cola se guarda. Tras un reinicio sigue sola, en el mismo o
 
 Estos **no** esperan y nunca se retienen:
 
-- **Las descargas y las revisiones de seguimiento.** Un trabajo que espera su turno nunca frena ni detiene una descarga, y **Pausar la cola** no pausa las descargas.
+- **Las descargas y las revisiones de seguimiento.** Un trabajo que espera su turno nunca frena ni detiene una descarga, y **Pausar la cola** no pausa las descargas. Para que las descargas esperen, activa el [Modo de enfoque](#focus-mode).
 - **Las copias de seguridad y la revisión de Wanted.** Usan más la red que la memoria, y una copia de seguridad nunca debería esperar detrás de un análisis largo. Mientras están en marcha, el panel Cola los muestra aparte, en **También en marcha, fuera de la cola**.
+
+## Modo de enfoque
+
+El **Modo de enfoque**, en la parte de arriba del panel **Cola**, da prioridad a los trabajos de mantenimiento: las descargas normales esperan hasta que la cola quede vacía. Úsalo cuando quieras terminar antes un trabajo grande. Está desactivado hasta que lo actives y sigue activo después de un reinicio. Nunca empieza un trabajo por su cuenta, pero al activarlo se reanuda una cola en pausa.
+
+Mientras está activado:
+
+- **Qué espera:** las descargas normales, las revisiones de seguimiento, los episodios de pódcast y las canciones pedidas desde [Aurral](aurral.md). Las descargas que ya están en marcha terminan primero. No se pierde nada: las canciones en espera siguen en la [cola de descargas](download-queue.md), en el mismo orden.
+- **Qué continúa:** los trabajos de la cola, de uno en uno como siempre.
+- **Quién recibe los espacios extra:** solo los trabajos que descargan. Son [Mejorar descargas de YouTube](youtube-upgrade.md), **Reemplazar** en el [Informe de bitrate bajo](low-bitrate-report.md) y [Reemplazar audio](replace-audio.md). Pueden usar todos los espacios de descarga, [Descargas simultáneas](download-settings.md#parallel-downloads) y [Espacios para mantenimiento](download-settings.md#slots-for-maintenance) juntos. Los demás trabajos van a su velocidad normal, sin descargas que compitan con ellos.
+
+El enfoque se desactiva solo unos 15 segundos después de que termine el último trabajo. Entonces las descargas empiezan de nuevo y te lo dice una [notificación](notifications.md). Si lo activas con la cola vacía, espera tu primer trabajo. También termina cuando:
+
+- desactivas el interruptor o pulsas **Pausar la cola**;
+- un administrador pulsa **Desactivar el enfoque y reanudar** en la página **Cola** de las descargas. Entonces las descargas empiezan de nuevo, aunque las hubieras pausado antes;
+- un trabajo lleva 10 minutos en pausa, para que las descargas no lo esperen para siempre.
+
+Si las descargas ya estaban en pausa al activar el enfoque:
+
+- **Las pausaste tú:** los trabajos pueden descargar igualmente mientras el enfoque está activado. Después, las descargas siguen en pausa, como estaban.
+- **Las pausó Downtify** (el disco está casi lleno, slskd está fuera de la red Soulseek o el Doctor está revisando slskd): esa pausa sigue en vigor, así que los trabajos que descargan también esperan.
+- **Había una mejora de la biblioteca en marcha:** al pausar las descargas también se pausó, y el enfoque no la reanuda. Pulsa tú **Continuar** en ella; si no, el enfoque termina a los 10 minutos.
 
 ## El presupuesto de memoria
 

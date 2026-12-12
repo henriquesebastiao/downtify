@@ -1564,6 +1564,11 @@ function pauseMaintenance(paused) {
   return API.post('/api/maintenance/pause', { paused })
 }
 
+/** Focus mode: normal downloads wait while the maintenance queue works. */
+function setMaintenanceFocus(on) {
+  return API.post('/api/maintenance/focus', { on })
+}
+
 // ── Queue ────────────────────────────────────────────────────────────
 function getQueue() {
   return API.get('/api/queue')
@@ -1743,6 +1748,7 @@ export default {
   removeMaintenanceRun,
   moveMaintenanceRun,
   pauseMaintenance,
+  setMaintenanceFocus,
   controlLoudness,
   editLibraryPlaylistTracks,
   reorderLibraryPlaylist,

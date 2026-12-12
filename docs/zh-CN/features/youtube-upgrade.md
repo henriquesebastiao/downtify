@@ -33,6 +33,8 @@ YouTube 和 YouTube Music 提供的音频约为 **128–160 kbps**。Downtify �
 
 Downtify 会尽量不给 slskd 添负担：一次只处理一首，两首之间间隔半分钟，并且在你自己的下载正在进行或在[下载队列](download-queue.md)中等待时不做升级。下载队列暂停时，即使队列是空的，它也会等待：页面会显示**等待中：你的下载队列已暂停**，并提供前往队列的按钮。 开启[维护专用下载位](download-settings.md#slots-for-maintenance)后，它会在自己的下载位中同时处理这么多首歌，不再等你的下载（暂停的队列仍会让它停下）。
 
+在[专注模式](maintenance.md#focus-mode)下，你自己的下载会等待，升级会得到全部下载位。它会先完成正在处理的歌曲。同时处理的歌曲数从不超过 slskd 接受的数量：每种下载位（[并行下载](download-settings.md#parallel-downloads)和[维护专用下载位](download-settings.md#slots-for-maintenance)）8 首，所以最多 16 首。
+
 ## 运行
 
 - **开始**在后台启动一次运行。你可以离开页面；运行会继续，服务器重启后也会自动接着运行。

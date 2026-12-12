@@ -384,6 +384,15 @@ export default {
     moveDown: 'Sposta giù',
     moveFailed: 'Impossibile spostarlo. Forse è già partito.',
     pauseFailed: 'Impossibile cambiare la coda',
+    focusTitle: 'Modalità Focus',
+    focusHint:
+      'Mette in pausa i download normali e i controlli dei monitoraggi e dà tutti i posti di download al lavoro in corso. Si disattiva da sola quando la coda è vuota.',
+    focusOn:
+      'I download normali e i controlli dei monitoraggi sono in attesa. Focus si disattiva quando la coda è vuota.',
+    focusNoJob:
+      'I download sono in attesa. Metti in coda un lavoro per iniziare, oppure disattiva Focus.',
+    focusStaysPaused: 'Dopo, i download restano in pausa, com’erano.',
+    focusFailed: 'Impossibile cambiare la modalità Focus',
     queuedAfter: 'In coda: parte dopo {title}',
     skippedBecause: 'Non eseguito: {reason}',
     stateSkipped: 'Saltato',
@@ -809,6 +818,10 @@ export default {
     pausedBody: 'Nessun nuovo download partirà finché non li riprendi.',
     pausedKept:
       'I brani in attesa restano in coda, anche se Downtify viene riavviato o aggiornato.',
+    focusTitle: 'La modalità Focus è attiva',
+    focusBody:
+      'I download e i controlli dei monitoraggi aspettano che la coda di manutenzione sia vuota. Non si perde nulla.',
+    focusResume: 'Disattiva Focus e riprendi',
     emptyTitle: 'La coda è vuota',
     emptyBody: 'Cerca musica o incolla un link: i download compaiono qui.',
     emptyAction: 'Trova musica',

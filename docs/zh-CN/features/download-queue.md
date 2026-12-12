@@ -22,6 +22,14 @@ Queue 页面顶部的 **Pause downloads** 会阻止队列启动新任务。在�
 
 同一全局控制也位于 Settings → Downloads & files（`/settings/files`）页面顶部，以及 Playlist Monitor（`/monitor`）的 Check all 旁边。两处都会读取服务器已确认的状态。操作需要管理员 Web 会话；配对手机令牌不具备服务器管理权限。如果未收到确认，请先使用 Check status 检查状态，再发送下一次更改。
 
+## 专注模式开启期间
+
+管理员可以在“维护”页面开启[专注模式](maintenance.md#focus-mode)，让音乐库的大任务优先进行。这时队列页面会显示**专注模式已开启**，而不是**下载已暂停**。已经在进行的下载会完成，其他下载按原来的顺序在队列中等待。
+
+维护队列清空后，下载会自动重新开始。管理员不想等的话，可以点**关闭专注模式并恢复**。在专注模式之前就已暂停的下载，之后仍保持暂停，除非点了这个按钮。
+
+因为[磁盘快满](#when-the-disk-is-almost-full)或 [slskd 不可用](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network)而产生的暂停，在专注模式期间仍然有效。
+
 ## 磁盘快满时
 
 Downtify 会在磁盘空间用完之前自动暂停队列，而不是让每次下载都因"No space left on device"失败（并留下写了一半的文件）。

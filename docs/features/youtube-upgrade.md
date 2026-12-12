@@ -33,6 +33,8 @@ A copy whose sound can't be judged either way is taken too: it already passed ev
 
 Downtify goes easy on slskd: one song at a time, half a minute between two songs, and no upgrading while your own downloads are running or waiting in the [download queue](download-queue.md). A paused download queue holds it too, even when it's empty: the page then says **Waiting: your download queue is paused**, with a button to the queue. With [Slots for maintenance](download-settings.md#slots-for-maintenance) on, it works on that many songs at once in slots of its own, and stops waiting for your downloads (a paused queue still holds it).
 
+In [Focus mode](maintenance.md#focus-mode) your own downloads wait, and the upgrade gets every download slot. It finishes the song it is on first. It never works on more songs at once than slskd accepts: 8 for each kind of slot ([Parallel downloads](download-settings.md#parallel-downloads) and [Slots for maintenance](download-settings.md#slots-for-maintenance)), so 16 at most.
+
 ## Running it
 
 - **Start** begins a run in the background. You can leave the page; the run carries on, and it picks up again by itself after a restart.

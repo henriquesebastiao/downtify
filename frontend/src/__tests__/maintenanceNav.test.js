@@ -7,6 +7,8 @@ const state = vi.hoisted(() => ({
   collapsed: false,
   open: false,
   view: null,
+  pending: 0,
+  queue: { paused: false, focus: false },
 }))
 
 vi.mock('/src/config', () => ({ default: { BASEURL: '' } }))
@@ -34,13 +36,20 @@ vi.mock('/src/model/maintenance', () => ({
   useMaintenance: () => ({ view: ref(state.view), badge: ref(0) }),
 }))
 vi.mock('/src/model/queuePause', () => ({
-  useQueuePause: () => ({ paused: ref(false) }),
+  useQueuePause: () => ({
+    paused: ref(state.queue.paused),
+    focus: ref(state.queue.focus),
+  }),
 }))
 vi.mock('/src/model/updateCheck', () => ({
   useUpdateCheck: () => ({ status: ref(null) }),
 }))
+vi.mock('/src/model/theme', () => ({
+  useTheme: () => ({ isLight: ref(false) }),
+}))
+vi.mock('/src/lib/motion', () => ({ useMotionDuration: () => ref(0) }))
 vi.mock('/src/components/shell/navState', () => ({
-  usePendingCount: () => ref(0),
+  usePendingCount: () => ref(state.pending),
 }))
 vi.mock('/src/model/trackDrag', () => ({
   openOnHold: () => ({}),
@@ -50,6 +59,7 @@ vi.mock('/src/model/trackDrag', () => ({
 import { SECTIONS } from '../model/maintenanceSections'
 import { setLocale } from '../i18n'
 import SectionChips from '../components/maintenance/SectionChips.vue'
+import BottomNav from '../components/shell/BottomNav.vue'
 import SideNav from '../components/shell/SideNav.vue'
 
 const SUB_IDS = SECTIONS.filter((s) => s.subEntry).map((s) => s.id)
@@ -94,6 +104,8 @@ beforeEach(() => {
   state.collapsed = false
   state.open = false
   state.view = null
+  state.pending = 0
+  state.queue = { paused: false, focus: false }
 })
 
 describe('Maintenance sub-entries in the sidebar', () => {
@@ -182,5 +194,21 @@ describe('Maintenance section chips', () => {
     expect(marked(await render(SectionChips, '/maintenance#doctor'))).toEqual([
       ['doctor', 'location'],
     ])
+  })
+})
+
+describe('the Queue badge says why downloads wait', () => {
+  it.each([
+    ['sidebar', SideNav],
+    ['bottom bar', BottomNav],
+  ])('%s: Focus, not Paused', async (_, nav) => {
+    state.pending = 3
+    state.queue = { paused: true, focus: true }
+    const focus = await render(nav, '/')
+    expect(focus).toContain('title="Focus mode is on"')
+    expect(focus).not.toContain('Downloads paused')
+
+    state.queue = { paused: true, focus: false }
+    expect(await render(nav, '/')).toContain('title="Downloads paused"')
   })
 })

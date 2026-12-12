@@ -13,6 +13,7 @@ Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users
 - **Mémoire** : la mémoire que Downtify utilise, le **budget** sous lequel il essaie de rester et la limite du conteneur quand il y en a une. Un message apparaît quand la mémoire se remplit.
 - **Limite de conteneur recommandée** : la mémoire à donner au conteneur. **Pourquoi ?** montre à quoi sert chaque part de ce nombre.
 - **File d’attente** : les gros travaux, un à la fois.
+  - **Mode Focus** : fait attendre les téléchargements normaux pendant que les travaux avancent. Voir [Mode Focus](#focus-mode).
   - **En cours** : chaque gros travail en cours, avec sa progression et, quand on a assez de données, le temps restant approximatif. **Détails** ouvre l'écran propre au travail, où vous pouvez le mettre en pause ou l'arrêter. Pour les travaux qui ont une section sur cette page (**Améliorer la bibliothèque**, **Améliorer les téléchargements YouTube**, **Rapport de faible débit**, **Docteur**, **Volume sonore**, **Notes de Deezer** et **Images d'artistes**), c'est leur section plus bas.
   - **Suivant**, puis les travaux numérotés : ceux qui attendent leur tour, dans l’ordre. **↑** et **↓** montent ou descendent un travail, et **✕** le retire. L’ordre est enregistré et survit à un redémarrage.
   - **Mettre la file en pause** : le travail en cours se termine, puis rien de nouveau ne démarre tant que vous n’appuyez pas sur **Reprendre la file**. C’est distinct de la pause des téléchargements.
@@ -46,8 +47,30 @@ Rien ne se perd : la file est enregistrée. Après un redémarrage, elle reprend
 
 Ceux-ci n’attendent **pas** et ne sont jamais retenus :
 
-- **Les téléchargements et les vérifications de suivi.** Un travail qui attend son tour ne ralentit ni n’arrête jamais un téléchargement, et **Mettre la file en pause** ne met pas les téléchargements en pause.
+- **Les téléchargements et les vérifications de suivi.** Un travail qui attend son tour ne ralentit ni n’arrête jamais un téléchargement, et **Mettre la file en pause** ne met pas les téléchargements en pause. Pour faire attendre les téléchargements, activez le [Mode Focus](#focus-mode).
 - **Les sauvegardes et la vérification Wanted.** Elles utilisent plus le réseau que la mémoire, et une sauvegarde ne doit jamais attendre derrière une longue analyse. Pendant qu’elles tournent, le panneau File d’attente les montre à part, sous **Tourne aussi, hors de la file**.
+
+## Mode Focus
+
+Le **Mode Focus**, en haut du panneau **File d’attente**, donne la priorité aux travaux de maintenance : les téléchargements normaux attendent que la file soit vide. Utilisez-le pour finir plus vite un gros travail. Il est désactivé tant que vous ne l’activez pas, et reste activé après un redémarrage. Il ne lance jamais de travail de lui-même, mais l’activer reprend une file en pause.
+
+Tant qu’il est activé :
+
+- **Ce qui attend :** les téléchargements normaux, les vérifications de suivi, les épisodes de podcast et les morceaux demandés par [Aurral](aurral.md). Les téléchargements déjà en cours se terminent d’abord. Rien n’est perdu : les morceaux en attente restent dans la [file de téléchargement](download-queue.md), dans le même ordre.
+- **Ce qui continue :** les travaux de la file, un à la fois comme toujours.
+- **Qui reçoit les emplacements en plus :** seulement les travaux qui téléchargent. Ce sont [Améliorer les téléchargements YouTube](youtube-upgrade.md), **Remplacer** dans le [Rapport de faible débit](low-bitrate-report.md) et [Remplacer l’audio](replace-audio.md). Ils peuvent utiliser tous les emplacements de téléchargement, [Téléchargements simultanés](download-settings.md#parallel-downloads) et [Emplacements pour la maintenance](download-settings.md#slots-for-maintenance) réunis. Les autres travaux tournent à leur vitesse normale, sans téléchargements en concurrence.
+
+Le mode Focus se désactive tout seul environ 15 secondes après la fin du dernier travail. Les téléchargements redémarrent alors, et une [notification](notifications.md) vous prévient. Si vous l’activez avec une file vide, il attend votre premier travail. Il prend fin aussi quand :
+
+- vous désactivez l’interrupteur ou appuyez sur **Mettre la file en pause** ;
+- un admin appuie sur **Désactiver Focus et reprendre** sur la page **File** des téléchargements. Les téléchargements redémarrent alors, même si vous les aviez mis en pause avant ;
+- un travail est resté en pause 10 minutes, pour que les téléchargements ne l’attendent pas indéfiniment.
+
+Si les téléchargements étaient déjà en pause quand vous avez activé Focus :
+
+- **Vous les aviez mis en pause :** les travaux peuvent quand même télécharger tant que Focus est activé. Ensuite, les téléchargements restent en pause, comme avant.
+- **Downtify les avait mis en pause** (le disque est presque plein, slskd est hors du réseau Soulseek ou le Doctor vérifie slskd) : cette pause reste en vigueur, donc les travaux qui téléchargent attendent aussi.
+- **Une amélioration de la bibliothèque était en cours :** la pause des téléchargements l’a mise en pause aussi, et Focus ne la reprend pas. Appuyez vous-même sur **Reprendre** pour elle, sinon Focus prend fin au bout de 10 minutes.
 
 ## Le budget de mémoire
 

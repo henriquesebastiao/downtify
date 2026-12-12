@@ -374,6 +374,15 @@ export default {
     moveDown: 'Descer',
     moveFailed: 'Não deu para mover. Talvez já tenha começado.',
     pauseFailed: 'Não deu para mudar a fila',
+    focusTitle: 'Modo foco',
+    focusHint:
+      'Pausa os downloads normais e as verificações dos monitoramentos e dá todas as vagas de download à tarefa em andamento. Desliga sozinho quando a fila fica vazia.',
+    focusOn:
+      'Os downloads normais e as verificações dos monitoramentos estão esperando. O foco desliga quando a fila fica vazia.',
+    focusNoJob:
+      'Os downloads estão esperando. Coloque uma tarefa na fila para começar ou desligue o foco.',
+    focusStaysPaused: 'Depois, os downloads continuam pausados, como estavam.',
+    focusFailed: 'Não deu para mudar o modo foco',
     queuedAfter: 'Na fila: roda depois de {title}',
     skippedBecause: 'Não rodou: {reason}',
     stateSkipped: 'Pulada',
@@ -794,6 +803,10 @@ export default {
     pausedBody: 'Nenhum download novo será iniciado até você retomar.',
     pausedKept:
       'As músicas em espera continuam na fila, mesmo se o Downtify for reiniciado ou atualizado.',
+    focusTitle: 'O modo foco está ligado',
+    focusBody:
+      'Os downloads e as verificações dos monitoramentos esperam até a fila de manutenção ficar vazia. Nada se perde.',
+    focusResume: 'Desligar o foco e retomar',
     emptyTitle: 'Nada na fila',
     emptyBody: 'Busque músicas ou cole um link — os downloads aparecem aqui.',
     emptyAction: 'Encontrar músicas',

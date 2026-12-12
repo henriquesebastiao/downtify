@@ -383,6 +383,15 @@ export default {
     moveDown: 'Nach unten',
     moveFailed: 'Konnte nicht verschoben werden. Vielleicht läuft es schon.',
     pauseFailed: 'Die Warteschlange konnte nicht geändert werden',
+    focusTitle: 'Fokusmodus',
+    focusHint:
+      'Pausiert normale Downloads und die Prüfungen der Überwachung und gibt der laufenden Aufgabe alle Download-Plätze. Schaltet sich von selbst aus, wenn die Warteschlange leer ist.',
+    focusOn:
+      'Normale Downloads und die Prüfungen der Überwachung warten. Der Fokus schaltet sich aus, wenn die Warteschlange leer ist.',
+    focusNoJob:
+      'Downloads warten. Reihe eine Aufgabe ein, um zu beginnen, oder schalte den Fokus aus.',
+    focusStaysPaused: 'Danach bleiben die Downloads pausiert, wie zuvor.',
+    focusFailed: 'Der Fokusmodus konnte nicht geändert werden',
     queuedAfter: 'In der Warteschlange: läuft nach {title}',
     skippedBecause: 'Nicht gelaufen: {reason}',
     stateSkipped: 'Übersprungen',
@@ -819,6 +828,10 @@ export default {
     pausedBody: 'Bis zum Fortsetzen startet kein neuer Download.',
     pausedKept:
       'Wartende Titel bleiben in der Warteschlange, auch wenn Downtify neu startet oder aktualisiert wird.',
+    focusTitle: 'Fokusmodus ist an',
+    focusBody:
+      'Downloads und die Prüfungen der Überwachung warten, bis die Wartungs-Warteschlange leer ist. Nichts geht verloren.',
+    focusResume: 'Fokus ausschalten und fortsetzen',
     emptyTitle: 'Die Warteschlange ist leer',
     emptyBody:
       'Suche nach Musik oder füge einen Link ein - Downloads erscheinen hier.',

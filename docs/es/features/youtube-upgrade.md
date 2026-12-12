@@ -33,6 +33,8 @@ Una copia cuyo sonido no se puede juzgar ni en un sentido ni en otro también se
 
 Downtify trata a slskd con cuidado: una canción a la vez, medio minuto entre dos canciones y ninguna mejora mientras tus propias descargas están en curso o esperando en la [cola de descargas](download-queue.md). Una cola de descargas en pausa también lo detiene, aunque esté vacía: la página dice entonces **En espera: tu cola de descargas está en pausa**, con un botón a la cola. Con los [Espacios para mantenimiento](download-settings.md#slots-for-maintenance) activados, trabaja en esa cantidad de canciones a la vez en espacios propios y deja de esperar a tus descargas (una cola en pausa la sigue deteniendo).
 
+En el [Modo de enfoque](maintenance.md#focus-mode) tus propias descargas esperan y la mejora recibe todos los espacios de descarga. Primero termina la canción en la que está. Nunca trabaja en más canciones a la vez de las que slskd acepta: 8 por cada tipo de espacio ([Descargas simultáneas](download-settings.md#parallel-downloads) y [Espacios para mantenimiento](download-settings.md#slots-for-maintenance)), es decir, 16 como máximo.
+
 ## Ejecutarlo
 
 - **Iniciar** empieza una ejecución en segundo plano. Puedes salir de la página; la ejecución sigue y se retoma sola tras un reinicio.

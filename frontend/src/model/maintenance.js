@@ -116,14 +116,22 @@ export {
 } from '/src/model/waiting'
 onWaiting(() => load())
 
+// Readings can overlap (the timer's and one after a change): an older
+// one that answers late must not replace a newer one.
+let asked = 0
+let shown = 0
+
 async function load() {
+  const turn = ++asked
   loading.value = true
   try {
     const res = await API.maintenance()
+    if (turn < shown) return
+    shown = turn
     view.value = res.data
     failed.value = false
   } catch {
-    failed.value = true
+    if (turn > shown) failed.value = true
   } finally {
     loading.value = false
   }
@@ -160,6 +168,16 @@ async function moveRun(runId, position) {
 async function setPaused(paused) {
   await API.pauseMaintenance(paused)
   await load()
+}
+
+/** Turn Focus mode on or off, then read again, also when refused. */
+async function setFocus(on) {
+  try {
+    const res = await API.setMaintenanceFocus(on)
+    if (view.value) view.value = { ...view.value, focus: res.data }
+  } finally {
+    await load()
+  }
 }
 
 let users = 0
@@ -224,6 +242,7 @@ export function useMaintenance({ fast = false } = {}) {
     remove,
     moveRun,
     setPaused,
+    setFocus,
     badge,
   }
 }

@@ -43,6 +43,7 @@
           @move="move"
           @remove="drop"
           @pause="pause"
+          @focus="switchFocus"
         />
 
         <MaintenanceSection id="memory" :title="t('maintenance.memoryTitle')">
@@ -200,8 +201,17 @@ const route = useRoute()
 const router = useRouter()
 const pageRoot = ref(null)
 // Reads every 3 s while this page is open, and stops when it closes.
-const { view, loading, failed, load, start, remove, moveRun, setPaused } =
-  useMaintenance({ fast: true })
+const {
+  view,
+  loading,
+  failed,
+  load,
+  start,
+  remove,
+  moveRun,
+  setPaused,
+  setFocus,
+} = useMaintenance({ fast: true })
 
 // The moved pages, folded: each body mounts (and polls) only while open,
 // and its code (with its model and WebSocket handler) loads the first
@@ -395,7 +405,7 @@ onUnmounted(stopDuplicates)
 
 const saving = ref(false)
 const starting = ref('')
-// What the board is changing: 'pause', or the run being moved/removed.
+// What the board is changing: 'pause', 'focus', or the run being moved/removed.
 const busy = ref('')
 
 async function saveBudget(gb) {
@@ -464,6 +474,17 @@ async function pause(paused) {
     await setPaused(paused)
   } catch {
     ui.toast(t('maintenance.pauseFailed'), { kind: 'error' })
+  } finally {
+    busy.value = ''
+  }
+}
+
+async function switchFocus(on) {
+  busy.value = 'focus'
+  try {
+    await setFocus(on)
+  } catch {
+    ui.toast(t('maintenance.focusFailed'), { kind: 'error' })
   } finally {
     busy.value = ''
   }
