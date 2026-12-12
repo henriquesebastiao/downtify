@@ -19,7 +19,9 @@ import pytest
 from mutagen.easyid3 import EasyID3
 from mutagen.id3 import APIC, ID3
 
+from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
+from downtify.services import downloads as download_service
 from downtify.services import playlist_sync
 from downtify.services import state as app_state
 from downtify.upgrade import low_bitrate as lb
@@ -404,6 +406,74 @@ def test_replacing_needs_the_music_trash(state):
     with pytest.raises(lb.UpgradeError) as caught:
         routes._trash_preview('b.mp3', 1)
     assert caught.value.code == 'trash_off'
+
+
+def test_a_replacement_runs_while_held_downloads_hold_every_slot(
+    state, monkeypatch
+):
+    """The downloads Focus holds keep their slots while they wait."""
+
+    state.settings = {
+        'max_parallel_downloads': 2,
+        'maintenance_download_slots': 0,
+    }
+    state.maintenance_semaphore = None
+    state.loop = None
+    state.download_jobs = {'j': {'status': 'queued'}}
+
+    async def nothing(*_a, **_k):
+        return None
+
+    async def publish(*_a):
+        return {'new_file': 'b.flac'}
+
+    state.connections = SimpleNamespace(
+        broadcast=nothing, broadcast_job=nothing
+    )
+    monkeypatch.setattr(download_service, 'state', state)
+    monkeypatch.setattr(
+        routes, 'resolve_library_file', lambda *_a: Path('old.mp3')
+    )
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
+    monkeypatch.setattr(
+        lb, 'fetch_candidate', lambda *_a, **_k: Path('new.mp3')
+    )
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda *_a: (Path('lib/new.mp3'), {})
+    )
+    monkeypatch.setattr(routes, 'publish_replacement', publish)
+    monkeypatch.setattr(routes, '_replaced_one', lambda: None)
+    monkeypatch.setattr(
+        routes.library_events, 'announce_library_changed', lambda: None
+    )
+    routes._replacements['b.mp3'] = {'state': 'queued'}
+
+    async def go():
+        state.download_semaphore = asyncio.Semaphore(2)
+
+        async def held_download():
+            async with state.download_semaphore:
+                await queue_pause.wait()
+
+        held = [asyncio.ensure_future(held_download()) for _ in range(2)]
+        await asyncio.sleep(0)
+        assert state.download_semaphore.locked()
+        await asyncio.wait_for(
+            routes._run(
+                'j', {}, 'b.mp3', _entry('b.mp3', 128), _row('b.mp3'), 1
+            ),
+            5,
+        )
+        assert not any(task.done() for task in held)
+        queue_pause.focus_off()
+        await asyncio.gather(*held)
+
+    queue_pause.focus_on()
+    try:
+        asyncio.run(go())
+    finally:
+        queue_pause.focus_off()
+    assert routes._replacements['b.mp3']['state'] == 'done'
 
 
 def test_a_refused_merge_takes_the_new_copy_back_out(

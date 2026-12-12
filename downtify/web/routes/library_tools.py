@@ -36,7 +36,6 @@
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import json
 import re
 import uuid
@@ -78,6 +77,7 @@ from downtify.library.paths_cache import (
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import jobs
+from downtify.maintenance import slots as maintenance_slots
 from downtify.playlists.likes import (
     content_key_for,
 )
@@ -530,7 +530,6 @@ async def _run_replacement(
             loop,
         )
 
-    sem = state.download_semaphore
     try:
         old_key = content_key_for(full) or ''
     except Exception:
@@ -542,7 +541,8 @@ async def _run_replacement(
             'message': 'Replacing audio',
             'status': 'downloading',
         })
-        async with sem if sem is not None else contextlib.nullcontext():
+        # A fix by hand: the normal slots, or every slot during Focus.
+        async with maintenance_slots.turn(hand_fix=True):
             if not await download_service.queue_turn(
                 job_id, job, song, maintenance=True
             ):

@@ -40,15 +40,25 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import re
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Awaitable, Callable, NamedTuple, Optional
+from typing import (
+    Any,
+    AsyncContextManager,
+    Awaitable,
+    Callable,
+    NamedTuple,
+    Optional,
+)
 
 from loguru import logger
 
+from downtify.downloads.downloader import DOWNLOAD_EXECUTOR
 from downtify.downloads.file_providers import guess_provider
 from downtify.library.catalog import entry_content_key
 from downtify.sources import slskd
@@ -481,6 +491,16 @@ async def _judge_and_place_or_raise(
     return Outcome('upgraded', new_file=str(result.get('new_file') or ''))
 
 
+async def _in_download_thread(fn: Callable[..., Any], *args, **kwargs) -> Any:
+    """*fn* in one of the download threads: a slskd search or transfer
+    holds its thread for minutes, and several at once would use up the
+    few that :func:`asyncio.to_thread` shares with the whole app."""
+
+    return await asyncio.get_running_loop().run_in_executor(
+        DOWNLOAD_EXECUTOR, functools.partial(fn, *args, **kwargs)
+    )
+
+
 async def upgrade_one(
     row: dict[str, Any],
     *,
@@ -514,7 +534,7 @@ async def upgrade_one(
     song = low_bitrate.song_for_entry(entry)
     why: dict[str, Any] = {}
     try:
-        picked = await asyncio.to_thread(
+        picked = await _in_download_thread(
             low_bitrate.search_candidates,
             song,
             settings,
@@ -591,7 +611,7 @@ async def _try_candidate(
     """Download one candidate, then judge, place and publish it."""
 
     try:
-        downloaded = await asyncio.to_thread(
+        downloaded = await _in_download_thread(
             low_bitrate.fetch_candidate,
             song,
             settings,
@@ -744,19 +764,20 @@ def _default_library_busy() -> bool:
 
 
 def _default_dedicated() -> int:
-    """Slots kept for maintenance downloads ("Slots for maintenance");
-    0 when they share "Parallel downloads"."""
+    """Slots maintenance downloads have to themselves: the ones kept for
+    them ("Slots for maintenance"), every slot while Focus is on, 0 when
+    they share "Parallel downloads"."""
 
     from downtify.maintenance import slots  # noqa: PLC0415
     from downtify.services import state as app_state  # noqa: PLC0415
 
-    return slots.dedicated(app_state.state.settings)
+    return slots.current(app_state.state.settings)
 
 
-def _default_slot() -> Optional[asyncio.Semaphore]:
+def _default_turn() -> AsyncContextManager[None]:
     from downtify.maintenance import slots  # noqa: PLC0415
 
-    return slots.semaphore()
+    return slots.turn()
 
 
 def _default_downloads_paused() -> bool:
@@ -776,6 +797,18 @@ def _default_spawn(coro: Any, name: str) -> asyncio.Task[Any]:
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+@dataclass
+class _Tally:
+    """Files tried in one run, however many at once."""
+
+    limit: Optional[int]
+    tried: int = 0
+
+    @property
+    def full(self) -> bool:
+        return self.limit is not None and self.tried >= self.limit
 
 
 class Runner:
@@ -798,10 +831,13 @@ class Runner:
     wait at once.
 
     With slots kept for maintenance (*dedicated* above 0, "Slots for
-    maintenance") it works on that many files at once, each holding one
-    of those slots (*slot*), and no longer waits for Downtify's own
-    downloads: they have slots of their own. It still waits while the
-    queue is paused or the Library upgrade runs (*library_busy*).
+    maintenance", or every slot while Focus is on) it works on that many
+    files at once, each holding one of those slots (*turn*), and no
+    longer waits for Downtify's own downloads: they have slots of their
+    own, or wait for Focus to end. It still waits while the queue is
+    paused or the Library upgrade runs (*library_busy*). *dedicated* may
+    change during a run: it is looked at after each file and every *poll*
+    seconds, and a file being worked on is always finished.
 
     The store's ``running`` flag is kept up to date, so a restart in the
     middle of a run picks it back up (:func:`resume_after_restart`)."""
@@ -825,7 +861,7 @@ class Runner:
         downloads_paused: Callable[[], bool] = _default_downloads_paused,
         library_busy: Callable[[], bool] = _default_library_busy,
         dedicated: Callable[[], int] = _default_dedicated,
-        slot: Callable[[], Optional[asyncio.Semaphore]] = _default_slot,
+        turn: Callable[[], AsyncContextManager[None]] = _default_turn,
         pause: float = PAUSE_SECONDS,
         poll: float = DOWNLOADS_POLL_SECONDS,
     ) -> None:
@@ -843,7 +879,7 @@ class Runner:
         self._downloads_paused_now = downloads_paused
         self._library_busy = library_busy
         self._dedicated = dedicated
-        self._slot = slot
+        self._turn = turn
         self._pause = pause
         self._poll = poll
         self.task: Optional[asyncio.Task[Any]] = None
@@ -989,9 +1025,10 @@ class Runner:
         """Wait while Downtify's own downloads run or wait, or the
         download queue is paused (or until :meth:`stop`). *dedicated*:
         the run has slots of its own, so it waits only while the queue
-        is paused or the Library upgrade runs."""
+        is paused or the Library upgrade runs. Returns early once that
+        is no longer so (see :meth:`_width`): the caller looks again."""
 
-        while not self._stopping:
+        while not self._stopping and dedicated == (self._width() > 0):
             try:
                 paused = bool(self._downloads_paused_now())
                 busy = paused or bool(
@@ -1059,19 +1096,36 @@ class Runner:
         )
         todo = [] if self.analysis_off else list(untracked)
         self.analysing = {'done': 0, 'total': len(todo)}
-        width = self._width()
-        if width:
-            await self._run_side_by_side(
-                store, entries, user_id, limit, todo, width
-            )
-            return
-        tried = 0
+        tally = _Tally(limit)
+        # Slots may come and go while it runs: each way of working hands
+        # over to the other.
+        while await (
+            self._run_side_by_side(store, entries, user_id, todo, tally)
+            if self._width()
+            else self._run_one_by_one(store, entries, user_id, todo, tally)
+        ):
+            pass
+
+    async def _run_one_by_one(
+        self,
+        store: YoutubeUpgradeStore,
+        entries: dict[str, dict[str, Any]],
+        user_id: int,
+        todo: list[dict[str, Any]],
+        tally: _Tally,
+    ) -> bool:
+        """One file at a time, on no slot at all, between Downtify's own
+        downloads. ``True`` once there are slots to work in, ``False``
+        when the run is over."""
+
         while not self._stopping:
+            if self._width():
+                return True
             if todo:
                 await self._analyse_some(store, todo)
                 if self._stopping:
                     break
-            if limit is not None and tried >= limit:
+            if tally.full:
                 break
             row = store.next_waiting()
             if row is None:
@@ -1081,29 +1135,37 @@ class Runner:
             await self._downloads_done()
             if self._stopping:
                 break
+            if self._width():
+                continue
             # Read again: the waiting may have been long.
             row = store.next_waiting()
             if row is None:
                 continue
+            tally.tried += 1
             outcome = await self._one(store, row, entries, user_id)
-            tried += 1
-            if outcome.status == 'stopped' and outcome.reason == STOP_ASKED:
-                break
-            if outcome.status == 'stopped':
-                self.last_stop = {
-                    'reason': outcome.reason,
-                    'detail': outcome.detail,
-                    'at': _now_iso(),
-                }
-                logger.info(
-                    'YouTube upgrade: stopped, slskd {}', outcome.reason
-                )
+            if self._ends_run(outcome):
                 break
             await self._rest(self._pause)
+        return False
+
+    def _ends_run(self, outcome: Outcome) -> bool:
+        """Whether *outcome* ends the run: Stop was pressed, or slskd
+        can't be used (:attr:`last_stop` keeps the first reason)."""
+
+        if outcome.status != 'stopped':
+            return False
+        if outcome.reason != STOP_ASKED and self.last_stop is None:
+            self.last_stop = {
+                'reason': outcome.reason,
+                'detail': outcome.detail,
+                'at': _now_iso(),
+            }
+            logger.info('YouTube upgrade: stopped, slskd {}', outcome.reason)
+        return True
 
     def _width(self) -> int:
-        """Files at once: the slots kept for maintenance, or 0 for the
-        usual one at a time on the shared slots."""
+        """Files at once now: the slots maintenance has to itself, or 0
+        for the usual one at a time on the shared slots."""
 
         try:
             return max(0, int(self._dedicated() or 0))
@@ -1118,92 +1180,118 @@ class Runner:
         store: YoutubeUpgradeStore,
         entries: dict[str, dict[str, Any]],
         user_id: int,
-        limit: Optional[int],
         todo: list[dict[str, Any]],
-        width: int,
-    ) -> None:
-        """*width* files at once, each in one of the maintenance slots.
-        The untracked files are analysed meanwhile, so the line grows as
-        it runs; a worker with nothing to take waits for the analysis."""
+        tally: _Tally,
+    ) -> bool:
+        """As many files at once as :meth:`_width` says, each in one of
+        the maintenance slots. The untracked files are analysed
+        meanwhile, so the line grows as it runs; a worker with nothing to
+        take waits for the analysis. ``True`` once no slots are left to
+        work in (every file begun is finished), ``False`` when the run is
+        over."""
 
         taken: set[str] = set()
         picking = asyncio.Lock()
-        tried = 0
+        workers: dict[int, asyncio.Task[None]] = {}
+        # Nothing left to take (or the limit reached): no new workers.
+        dry = False
         finished = False
+        # Every worker is gone: the analysis ends with them.
+        leaving = False
 
         async def analyse_all() -> None:
-            while todo and not self._stopping and not finished:
+            while todo and not (self._stopping or finished or leaving):
                 await self._analyse_some(store, todo)
 
         analysis = asyncio.ensure_future(analyse_all())
 
-        def stopped_for_good(outcome: Outcome) -> bool:
-            if outcome.status != 'stopped':
-                return False
-            if outcome.reason != STOP_ASKED and self.last_stop is None:
-                self.last_stop = {
-                    'reason': outcome.reason,
-                    'detail': outcome.detail,
-                    'at': _now_iso(),
-                }
-                logger.info(
-                    'YouTube upgrade: stopped, slskd {}', outcome.reason
-                )
-            return True
+        async def pick() -> Optional[dict[str, Any]]:
+            # One worker picks at a time, so two never take one file.
+            async with picking:
+                if tally.full:
+                    return None
+                row = await asyncio.to_thread(store.next_waiting, taken)
+                if row is not None:
+                    taken.add(str(row['file']))
+                    tally.tried += 1
+                return row
 
-        async def worker() -> None:
-            nonlocal tried, finished
-            while not self._stopping and not finished:
-                if limit is not None and tried >= limit:
-                    return
+        async def worker(number: int) -> None:
+            nonlocal dry, finished
+
+            def leaves() -> bool:
+                return self._stopping or finished or number >= self._width()
+
+            while not leaves():
                 await self._downloads_done(dedicated=True)
-                if self._stopping or finished:
+                if leaves():
                     return
-                # One worker picks at a time, so two never take one file.
-                async with picking:
-                    if limit is not None and tried >= limit:
+                # Looked at once it has its slot: the wait may have been
+                # long, and a file taken is always tried.
+                async with self._turn():
+                    if leaves():
                         return
-                    row = await asyncio.to_thread(store.next_waiting, taken)
+                    analysed = analysis.done()
+                    row = await pick()
                     if row is not None:
-                        taken.add(str(row['file']))
-                        tried += 1
+                        if self._stopping or finished:
+                            return  # ended while it picked: still waiting
+                        try:
+                            outcome = await self._one(
+                                store, row, entries, user_id
+                            )
+                        finally:
+                            taken.discard(str(row['file']))
                 if row is None:
-                    if analysis.done():
+                    if tally.full or analysed:
+                        dry = True
                         return
                     await self._rest(self._poll)
                     continue
-                file = str(row['file'])
-                try:
-                    sem = self._slot()
-                    async with (
-                        sem if sem is not None else contextlib.nullcontext()
-                    ):
-                        if self._stopping or finished:
-                            return
-                        outcome = await self._one(store, row, entries, user_id)
-                finally:
-                    taken.discard(file)
-                if stopped_for_good(outcome):
+                if self._ends_run(outcome):
                     finished = True
                     return
+                add_workers()
                 await self._rest(self._pause)
 
-        workers = [asyncio.ensure_future(worker()) for _ in range(width)]
+        def add_workers() -> None:
+            if self._stopping or finished or dry:
+                return
+            for number in range(self._width()):
+                if number not in workers:
+                    workers[number] = asyncio.ensure_future(worker(number))
+
         try:
-            await asyncio.gather(*workers)
+            while True:
+                add_workers()
+                if not workers:
+                    break
+                await asyncio.wait(
+                    workers.values(),
+                    timeout=self._poll,
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                for number, task in list(workers.items()):
+                    if task.done():
+                        del workers[number]
+                        # One worker failing ends them all.
+                        task.result()
+            if not (self._stopping or finished or dry):
+                # Back to one at a time, after the files being analysed.
+                leaving = True
+                await analysis
+                return True
+            return False
         finally:
             finished = True
-            # One worker failing (or the run being cancelled) ends them all.
-            for task in workers:
+            for task in workers.values():
                 task.cancel()
-            await asyncio.gather(*workers, return_exceptions=True)
-            if self._stopping or analysis.done():
-                await asyncio.gather(analysis, return_exceptions=True)
-            else:
+            await asyncio.gather(*workers.values(), return_exceptions=True)
+            if not self._stopping:
                 # Out of files to try (the limit): the analysis left is
                 # for the next run.
                 analysis.cancel()
-                await asyncio.gather(analysis, return_exceptions=True)
+            await asyncio.gather(analysis, return_exceptions=True)
 
     async def _one(
         self,

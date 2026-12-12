@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -829,6 +830,35 @@ def test_an_outcome_follows_a_row_moved_to_the_new_copy(tmp_path):
 
     assert store.get('Halo (HQ).mp3')['status'] == 'upgraded'
     assert store.next_waiting() is None
+
+
+def test_the_long_slskd_waits_use_the_download_threads(tmp_path, monkeypatch):
+    """Every slot can hold one for minutes: on asyncio's own few threads
+    they would stall the rest of the app."""
+
+    old = tmp_path / 'Halo.mp3'
+    old.write_bytes(b'old')
+    new = _slskd_copy(tmp_path)
+    threads = []
+
+    def note(result):
+        def call(*_a, **_k):
+            threads.append(threading.current_thread().name)
+            return result
+
+        return call
+
+    monkeypatch.setattr(lb, 'search_candidates', note([_peer_file()]))
+    monkeypatch.setattr(yu, '_sure_candidates', lambda picked, *_a: picked)
+    monkeypatch.setattr(lb, 'fetch_candidate', note(new))
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda o, n, *, old_kbps=None: (new, {})
+    )
+
+    _upgrade(tmp_path, FakeClient([_peer_file()]), old=old)
+
+    assert len(threads) == 2
+    assert all(name.startswith('downtify-download') for name in threads)
 
 
 # ── slskd's copy, never the library's (ruling 10) ───────────────────────

@@ -17,6 +17,7 @@ import httpx
 from loguru import logger
 
 from downtify.library.metadata import read_audio_metadata
+from downtify.maintenance import slots as maintenance_slots
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -63,10 +64,15 @@ _MAINTENANCE_SEM: Optional[threading.Semaphore] = None
 _MAINTENANCE_SEM_LIMIT = 0
 
 
+#: slskd's own ceiling for each kind of download.
+_MAX_PARALLEL = 8
+
+
 def _maintenance_limit(settings: dict[str, Any]) -> int:
-    return _int_setting(
-        settings, 'maintenance_download_slots', 0, minimum=0, maximum=8
-    )
+    """slskd's limit for maintenance: its own slots, every slot while
+    Focus is on, 0 when it shares the normal ones."""
+
+    return min(maintenance_slots.current(settings), 2 * _MAX_PARALLEL)
 
 
 def _slskd_semaphore(
@@ -75,8 +81,9 @@ def _slskd_semaphore(
     """Match Downtify parallel download setting; do not serialize all slskd work.
 
     *maintenance*: a maintenance search or download (Low-bitrate report,
-    Upgrade YouTube downloads). With "Slots for maintenance" on it waits
-    only for those slots, never for the ones normal downloads hold.
+    Upgrade YouTube downloads). With "Slots for maintenance" or Focus on
+    it waits only for those slots, never for the ones normal downloads
+    hold.
     """
     global _MAINTENANCE_SEM, _MAINTENANCE_SEM_LIMIT
     if maintenance:
