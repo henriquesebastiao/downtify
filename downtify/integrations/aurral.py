@@ -215,13 +215,28 @@ class Job:
     files: list[HandoverFile] = field(default_factory=list)
     cancelled: bool = False
     task: Optional[asyncio.Task] = None
+    #: A song is being fetched now (not waiting for a slot or for Focus).
+    fetching: bool = False
+    #: Seconds spent waiting for Focus to end: they don't age the job.
+    held_seconds: float = 0.0
+
+    @property
+    def held(self) -> bool:
+        """Whether Focus keeps the job waiting, between two songs of an
+        album too."""
+
+        return (
+            queue_pause.focused
+            and self.status in {QUEUED, DOWNLOADING}
+            and not self.fetching
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'kind': self.kind,
             'label': self.label,
-            'status': self.status,
+            'status': QUEUED if self.held else self.status,
             'message': self.message,
             'total': self.total,
             'finished': self.finished,
@@ -290,11 +305,15 @@ class Jobs:
         return job
 
     def prune(self, now: Optional[float] = None) -> list[str]:
-        """Drop jobs older than :data:`JOB_TTL_SECONDS`."""
+        """Drop jobs older than :data:`JOB_TTL_SECONDS`, not counting the
+        time Focus held them; never one it holds now."""
 
         now = time.time() if now is None else now
         stale = [
-            job.id for job in self.all() if now - job.created > JOB_TTL_SECONDS
+            job.id
+            for job in self.all()
+            if not job.held
+            and now - job.created - job.held_seconds > JOB_TTL_SECONDS
         ]
         for job_id in stale:
             self.drop(job_id)
@@ -433,6 +452,14 @@ def fetch_song(
     return HandoverFile(path=path, name=unique_name(job.files, path.name))
 
 
+async def _wait_focus(job: Job) -> None:
+    if not queue_pause.focused:
+        return
+    since = time.time()
+    await queue_pause.wait_focus()
+    job.held_seconds += max(0.0, time.time() - since)
+
+
 async def run_job(
     job: Job,
     songs: list[dict[str, Any]],
@@ -452,14 +479,15 @@ async def run_job(
     for song in songs:
         if job.cancelled:
             return
-        await queue_pause.wait_focus()
+        await _wait_focus(job)
         slot = semaphore if semaphore is not None else contextlib.nullcontext()
         async with slot:
             # Focus may have started while it waited for the slot.
-            await queue_pause.wait_focus()
+            await _wait_focus(job)
             if job.cancelled:
                 return
             job.status = DOWNLOADING
+            job.fetching = True
             try:
                 found = await loop.run_in_executor(
                     executor,
@@ -477,6 +505,8 @@ async def run_job(
                 )
             else:
                 job.files.append(found)
+            finally:
+                job.fetching = False
             job.finished += 1
     if job.cancelled:
         return
