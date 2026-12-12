@@ -11,6 +11,8 @@ import asyncio
 import contextlib
 import json
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
@@ -399,6 +401,60 @@ def test_slskd_maintenance_limit_follows_focus(focus):
     focus.focus_off()
     assert slskd._maintenance_limit(settings) == 2
     assert slskd._maintenance_limit({'max_parallel_downloads': 3}) == 0
+
+
+def test_slskd_threads_share_one_new_limit(monkeypatch):
+    """Two that find the limit changed must not each make their own."""
+
+    real = threading.Semaphore
+
+    def slow(value):
+        time.sleep(0.05)
+        return real(value)
+
+    monkeypatch.setattr(slskd, '_MAINTENANCE_SEM', None)
+    monkeypatch.setattr(slskd, '_SLSKD_SEM', None)
+    settings = {'max_parallel_downloads': 3, 'maintenance_download_slots': 2}
+    with ThreadPoolExecutor(6) as pool:
+        pool.submit(int).result()
+        monkeypatch.setattr(slskd.threading, 'Semaphore', slow)
+        for maintenance in (True, False):
+            start = threading.Barrier(6)
+
+            def get(which=maintenance, start=start):
+                start.wait(5)
+                return slskd._slskd_semaphore(settings, maintenance=which)
+
+            got = [f.result() for f in [pool.submit(get) for _ in range(6)]]
+            assert len({id(sem) for sem in got}) == 1
+        monkeypatch.undo()
+
+
+def test_saving_the_same_parallel_limit_keeps_the_slots(monkeypatch):
+    """A new pool would let downloads start beside the ones running."""
+
+    state = app_state.state
+    monkeypatch.setattr(state, 'settings_path', None)
+    monkeypatch.setattr(
+        state, 'settings', {**state.settings, 'max_parallel_downloads': 2}
+    )
+
+    async def save(value):
+        await settings_routes.update_settings_endpoint(
+            _Request({'max_parallel_downloads': value})
+        )
+
+    async def go():
+        shared = asyncio.Semaphore(2)
+        monkeypatch.setattr(state, 'download_semaphore', shared)
+        await shared.acquire()
+        await save(2)
+        assert state.download_semaphore is shared
+        await save(4)
+        assert state.download_semaphore is not shared
+        assert state.download_semaphore._value == 4
+
+    _run(go())
 
 
 @pytest.mark.parametrize(
@@ -811,6 +867,41 @@ def test_focus_still_waits_for_a_pause_and_the_library_upgrade(
         await upgrade.reaches(2)
         for _ in range(2):
             upgrade.leave.release()
+        await asyncio.wait_for(runner.task, 5)
+
+    _run(go())
+
+
+@pytest.mark.parametrize('why', ['paused', 'library'])
+def test_a_pause_while_it_waits_for_a_slot_is_seen(
+    make_runner, make_pools, focus, why
+):
+    async def go():
+        state = make_pools(2, 1)
+        fix, entered, leave = _hold()
+        await entered.wait()
+        upgrade = Gated()
+        library = [False]
+        runner, _store, _files = _focus_runner(
+            make_runner, 1, upgrade, library_busy=lambda: library[0]
+        )
+        runner.start(ADMIN)
+        while not slots._waiting:
+            await asyncio.sleep(0.005)
+        if why == 'paused':
+            focus.pause()
+        library[0] = why == 'library'
+        leave.set()
+        await fix
+        while not (runner.waiting_for_downloads or upgrade.started):
+            await asyncio.sleep(0.005)
+        assert upgrade.started == []
+        # It waits without the slot.
+        assert state.maintenance_semaphore._value == 1
+        library[0] = False
+        focus.resume()
+        await upgrade.reaches(1)
+        upgrade.leave.release()
         await asyncio.wait_for(runner.task, 5)
 
     _run(go())

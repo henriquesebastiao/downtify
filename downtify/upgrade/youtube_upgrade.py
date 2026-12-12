@@ -1028,6 +1028,22 @@ class Runner:
         if self._wake is not None:
             await self._wake.wait()
 
+    def _must_wait(self, dedicated: bool) -> tuple[bool, bool]:
+        """``(paused, busy)`` now: whether the download queue is paused,
+        and whether that or anything else :meth:`_downloads_done` waits
+        for holds the run."""
+
+        try:
+            paused = bool(self._downloads_paused_now())
+            return paused, paused or bool(
+                self._library_busy() if dedicated else self._downloads_busy()
+            )
+        except Exception:
+            logger.opt(exception=True).debug(
+                'YouTube upgrade: download queue not readable'
+            )
+            return False, False
+
     async def _downloads_done(self, dedicated: bool = False) -> None:
         """Wait while Downtify's own downloads run or wait, or the
         download queue is paused (or until :meth:`stop`). *dedicated*:
@@ -1036,18 +1052,7 @@ class Runner:
         is no longer so (see :meth:`_width`): the caller looks again."""
 
         while not self._stopping and dedicated == (self._width() > 0):
-            try:
-                paused = bool(self._downloads_paused_now())
-                busy = paused or bool(
-                    self._library_busy()
-                    if dedicated
-                    else self._downloads_busy()
-                )
-            except Exception:
-                logger.opt(exception=True).debug(
-                    'YouTube upgrade: download queue not readable'
-                )
-                paused = busy = False
+            paused, busy = self._must_wait(dedicated)
             if not busy:
                 break
             if not self.waiting_for_downloads or (
@@ -1255,6 +1260,8 @@ class Runner:
                 async with slot(number):
                     if leaves(number):
                         return
+                    if self._must_wait(dedicated=True)[1]:
+                        continue  # wait it out without the slot
                     analysed = analysis.done()
                     row = await pick()
                     if row is not None:

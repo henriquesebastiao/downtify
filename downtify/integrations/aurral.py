@@ -217,8 +217,27 @@ class Job:
     task: Optional[asyncio.Task] = None
     #: A song is being fetched now (not waiting for a slot or for Focus).
     fetching: bool = False
-    #: Seconds spent waiting for Focus to end: they don't age the job.
-    held_seconds: float = 0.0
+    _held_before: float = 0.0
+    #: ``queue_pause.focus_seconds`` when the wait going on began.
+    _waits_since: Optional[float] = None
+
+    @property
+    def held_seconds(self) -> float:
+        """Focus time that passed while a song waited to start, also in
+        line for a slot: it doesn't age the job."""
+
+        if self._waits_since is None:
+            return self._held_before
+        waited = queue_pause.focus_seconds - self._waits_since
+        return self._held_before + waited
+
+    def wait_begins(self) -> None:
+        self._held_before = self.held_seconds
+        self._waits_since = queue_pause.focus_seconds
+
+    def wait_ends(self) -> None:
+        self._held_before = self.held_seconds
+        self._waits_since = None
 
     @property
     def held(self) -> bool:
@@ -452,14 +471,6 @@ def fetch_song(
     return HandoverFile(path=path, name=unique_name(job.files, path.name))
 
 
-async def _wait_focus(job: Job) -> None:
-    if not queue_pause.focused:
-        return
-    since = time.time()
-    await queue_pause.wait_focus()
-    job.held_seconds += max(0.0, time.time() - since)
-
-
 async def run_job(
     job: Job,
     songs: list[dict[str, Any]],
@@ -479,11 +490,13 @@ async def run_job(
     for song in songs:
         if job.cancelled:
             return
-        await _wait_focus(job)
+        job.wait_begins()
+        await queue_pause.wait_focus()
         slot = semaphore if semaphore is not None else contextlib.nullcontext()
         async with slot:
             # Focus may have started while it waited for the slot.
-            await _wait_focus(job)
+            await queue_pause.wait_focus()
+            job.wait_ends()
             if job.cancelled:
                 return
             job.status = DOWNLOADING

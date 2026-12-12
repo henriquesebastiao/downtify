@@ -462,6 +462,35 @@ def test_time_held_by_focus_does_not_age_a_job(tmp_path, monkeypatch):
     assert jobs.prune() == [job.id]
 
 
+def test_focus_time_in_line_for_a_slot_does_not_age_a_job(
+    tmp_path, monkeypatch
+):
+    now = [aurral.time.time() + 1]
+    monkeypatch.setattr(aurral.time, 'time', lambda: now[0])
+    jobs = aurral.Jobs(tmp_path / 'handover')
+    monkeypatch.setattr(aurral, 'Jobs', lambda _root: jobs)
+
+    async def during(task, slots, job):
+        await slots.acquire()
+        await asyncio.sleep(0)
+        # Focus comes and goes while the job stays in line.
+        queue_pause.focus_on()
+        now[0] += aurral.JOB_TTL_SECONDS + 10
+        queue_pause.focus_off()
+        await asyncio.sleep(0)
+        assert jobs.prune() == []
+        assert job.held_seconds == pytest.approx(aurral.JOB_TTL_SECONDS + 10)
+        slots.release()
+
+    _jobs, job = _run_handover(tmp_path, during)
+
+    assert job.held_seconds == pytest.approx(aurral.JOB_TTL_SECONDS + 10)
+    assert jobs.prune() == []
+    # Only Focus is left out, not the rest of the wait.
+    now[0] += aurral.JOB_TTL_SECONDS + 10
+    assert jobs.prune() == [job.id]
+
+
 def test_an_album_held_between_songs_reads_as_queued(tmp_path):
     async def during(task, slots, job):
         while not job.finished:

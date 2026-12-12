@@ -24,6 +24,7 @@ import asyncio
 import contextlib
 import json
 import threading
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Collection
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -32,8 +33,8 @@ from typing import Any, Optional
 
 from loguru import logger
 
-from downtify.core.db.config import (Dialect)
-from downtify.core.db.core import (Connection, Database, as_database)
+from downtify.core.db.config import Dialect
+from downtify.core.db.core import Connection, Database, as_database
 
 STATE_RUNNING = 'running'
 STATE_PAUSING = 'pausing'
@@ -63,6 +64,9 @@ class QueuePause:
     def __init__(self) -> None:
         self._paused = False
         self._focused = False
+        #: Seconds Focus was on, up to its last end, and since when it is.
+        self._focus_total = 0.0
+        self._focus_since = 0.0
         self._normal = 0
         self._maintenance = 0
         self._waiters: list[asyncio.Future[None]] = []
@@ -83,6 +87,22 @@ class QueuePause:
     @property
     def focused(self) -> bool:
         return self._focused
+
+    @property
+    def focus_seconds(self) -> float:
+        """How long Focus has been on since the app started, all its
+        turns together: the difference between two readings is the Focus
+        time in between."""
+
+        with self._lock:
+            return self._focus_total + self._focus_turn()
+
+    def _focus_turn(self) -> float:
+        """Seconds of the Focus that is on now (lock held)."""
+
+        if not self._focused:
+            return 0.0
+        return max(0.0, time.time() - self._focus_since)
 
     @property
     def blocked(self) -> bool:
@@ -125,10 +145,13 @@ class QueuePause:
 
     def focus_on(self) -> None:
         with self._lock:
+            if not self._focused:
+                self._focus_since = time.time()
             self._focused = True
 
     def focus_off(self) -> None:
         with self._lock:
+            self._focus_total += self._focus_turn()
             self._focused = False
             self._wake()
 

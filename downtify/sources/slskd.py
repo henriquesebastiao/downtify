@@ -43,6 +43,9 @@ ProgressCallback = Callable[[float, str], None]
 
 _SLSKD_SEM: Optional[threading.Semaphore] = None
 _SLSKD_SEM_LIMIT = 0
+#: Held to look at and replace the semaphores here, never while waiting
+#: for one.
+_SEM_LOCK = threading.Lock()
 
 
 def _slskd_parallel_limit(settings: dict[str, Any]) -> int:
@@ -59,8 +62,9 @@ def reset_slskd_parallelism(settings: dict[str, Any]) -> None:
     """Apply a new parallel limit after settings change (call on save)."""
     global _SLSKD_SEM, _SLSKD_SEM_LIMIT
     limit = _slskd_parallel_limit(settings)
-    _SLSKD_SEM = threading.Semaphore(limit)
-    _SLSKD_SEM_LIMIT = limit
+    with _SEM_LOCK:
+        _SLSKD_SEM = threading.Semaphore(limit)
+        _SLSKD_SEM_LIMIT = limit
 
 
 _MAINTENANCE_SEM: Optional[threading.Semaphore] = None
@@ -96,17 +100,19 @@ def _slskd_semaphore(
     hold.
     """
     global _MAINTENANCE_SEM, _MAINTENANCE_SEM_LIMIT
-    if maintenance:
-        own = _maintenance_limit(settings)
+    global _SLSKD_SEM, _SLSKD_SEM_LIMIT
+    own = _maintenance_limit(settings) if maintenance else 0
+    limit = _slskd_parallel_limit(settings)
+    with _SEM_LOCK:
         if own:
             if _MAINTENANCE_SEM is None or _MAINTENANCE_SEM_LIMIT != own:
                 _MAINTENANCE_SEM = threading.Semaphore(own)
                 _MAINTENANCE_SEM_LIMIT = own
             return _MAINTENANCE_SEM
-    limit = _slskd_parallel_limit(settings)
-    if _SLSKD_SEM is None or _SLSKD_SEM_LIMIT != limit:
-        reset_slskd_parallelism(settings)
-    return _SLSKD_SEM
+        if _SLSKD_SEM is None or _SLSKD_SEM_LIMIT != limit:
+            _SLSKD_SEM = threading.Semaphore(limit)
+            _SLSKD_SEM_LIMIT = limit
+        return _SLSKD_SEM
 
 
 @contextmanager

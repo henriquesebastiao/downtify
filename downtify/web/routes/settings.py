@@ -483,7 +483,14 @@ async def update_settings_endpoint(
                 state.downloader.max_track_duration_seconds = state.settings[
                     'max_track_duration_seconds'
                 ]
-        if 'max_parallel_downloads' in payload:
+        if 'max_parallel_downloads' in payload and (
+            state.settings['max_parallel_downloads']
+            != app_settings.clamp_parallel_downloads(
+                previous.get('max_parallel_downloads')
+            )
+        ):
+            # A new pool: downloads already running keep the slot they
+            # hold in the old one.
             state.download_semaphore = asyncio.Semaphore(
                 state.settings['max_parallel_downloads']
             )
