@@ -105,6 +105,8 @@ Download slots kept only for maintenance jobs: replacing songs from the [low-bit
 
 **Upgrade YouTube downloads** then works on as many songs at once as there are slots, and no longer waits for your own downloads to finish (a paused download queue still holds it). The slskd searches and transfers of these jobs use the same slots. The recommended container limit on the [Maintenance](maintenance.md) page counts these slots as downloads. A change takes effect without a restart.
 
+While [Focus mode](maintenance.md#focus-mode) is on, these jobs and **Replace audio** use every slot together.
+
 ## Delay between downloads
 
 Makes Downtify wait a configurable number of seconds after finishing one song before starting the next one, instead of firing requests back-to-back.

@@ -105,6 +105,8 @@ Csak a karbantartási feladatok által használt letöltési helyek: dalok cser�
 
 A **YouTube-letöltések javítása** ilyenkor annyi dalon dolgozik egyszerre, ahány hely van, és nem várja meg, hogy a saját letöltéseid befejeződjenek (a szüneteltetett letöltési sor továbbra is megállítja). Ezeknek a feladatoknak az slskd-keresései és -átvitelei ugyanezeket a helyeket használják. A [Karbantartás](maintenance.md) oldal ajánlott konténerkorlátja letöltésként számolja ezeket a helyeket. A változás újraindítás nélkül érvényes.
 
+Amíg a [Fókusz mód](maintenance.md#focus-mode) be van kapcsolva, ezek a feladatok és a **Hang cseréje** az összes helyet együtt használják.
+
 ## Szünet a letöltések között
 
 Azt éri el, hogy a Downtify egy dal befejezése után beállítható számú másodpercet várjon a következő megkezdése előtt, ahelyett hogy egymás után sorozatban lőné ki a kéréseket.

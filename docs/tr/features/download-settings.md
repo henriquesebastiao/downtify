@@ -105,6 +105,8 @@ Yalnızca bakım işlerinin kullandığı indirme yuvaları: [düşük bit hız�
 
 **YouTube indirmelerini yükselt** o zaman yuva sayısı kadar şarkı üzerinde aynı anda çalışır ve kendi indirmelerinin bitmesini artık beklemez (duraklatılmış bir indirme kuyruğu onu yine durdurur). Bu işlerin slskd aramaları ve aktarımları aynı yuvaları kullanır. [Bakım](maintenance.md) sayfasındaki önerilen konteyner sınırı bu yuvaları indirme olarak sayar. Değişiklik yeniden başlatmadan geçerli olur.
 
+[Odak modu](maintenance.md#focus-mode) açıkken bu işler ve **Sesi değiştir** tüm yuvaları birlikte kullanır.
+
 ## İndirmeler arası bekleme
 
 Downtify’ın, istekleri arka arkaya ateşlemek yerine bir şarkıyı bitirdikten sonra sonrakine başlamadan önce yapılandırılabilir sayıda saniye beklemesini sağlar.

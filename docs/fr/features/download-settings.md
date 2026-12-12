@@ -105,6 +105,8 @@ Des emplacements de téléchargement réservés aux tâches de maintenance : rem
 
 **Améliorer les téléchargements YouTube** travaille alors sur autant de morceaux à la fois qu’il y a d’emplacements, et n’attend plus la fin de vos propres téléchargements (une file en pause le retient toujours). Les recherches et transferts slskd de ces tâches utilisent les mêmes emplacements. La limite de conteneur recommandée sur la page [Maintenance](maintenance.md) compte ces emplacements comme des téléchargements. Un changement s’applique sans redémarrage.
 
+Tant que le [Mode Focus](maintenance.md#focus-mode) est activé, ces tâches et **Remplacer l’audio** utilisent tous les emplacements réunis.
+
 ## Pause entre téléchargements
 
 Fait attendre Downtify un nombre de secondes configurable après avoir terminé un morceau avant de commencer le suivant, au lieu d’enchaîner les requêtes.

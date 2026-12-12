@@ -28,7 +28,7 @@ An admin can turn on [Focus mode](maintenance.md#focus-mode) on the Maintenance 
 
 Downloads start again by themselves when the maintenance queue is empty. An admin who doesn't want to wait can press **Turn off Focus and resume**. Downloads that were paused before Focus stay paused afterwards, unless that button is pressed.
 
-A pause because [the disk is almost full](#when-the-disk-is-almost-full) or [slskd is away](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network) stays in force during Focus mode.
+A pause because [the disk is almost full](#when-the-disk-is-almost-full) or [slskd is away](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network) stays in force during Focus mode. **Turn off Focus and resume** lifts that pause too.
 
 ## When the disk is almost full
 

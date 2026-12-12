@@ -105,6 +105,8 @@ Espacios de descarga solo para las tareas de mantenimiento: reemplazar canciones
 
 **Mejorar descargas de YouTube** trabaja entonces en tantas canciones a la vez como espacios haya, y ya no espera a que terminen tus descargas (una cola en pausa la sigue deteniendo). Las búsquedas y transferencias de slskd de estas tareas usan los mismos espacios. El límite de contenedor recomendado en la página [Mantenimiento](maintenance.md) cuenta estos espacios como descargas. Un cambio se aplica sin reiniciar.
 
+Mientras el [Modo de enfoque](maintenance.md#focus-mode) está activado, estas tareas y **Reemplazar audio** usan todos los espacios juntos.
+
 ## Pausa entre descargas
 
 Hace que Downtify espere un número configurable de segundos al terminar una canción antes de empezar la siguiente, en lugar de lanzar las peticiones seguidas.

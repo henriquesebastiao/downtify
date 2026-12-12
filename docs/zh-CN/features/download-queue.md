@@ -28,7 +28,7 @@ Queue 页面顶部的 **Pause downloads** 会阻止队列启动新任务。在�
 
 维护队列清空后，下载会自动重新开始。管理员不想等的话，可以点**关闭专注模式并恢复**。在专注模式之前就已暂停的下载，之后仍保持暂停，除非点了这个按钮。
 
-因为[磁盘快满](#when-the-disk-is-almost-full)或 [slskd 不可用](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network)而产生的暂停，在专注模式期间仍然有效。
+因为[磁盘快满](#when-the-disk-is-almost-full)或 [slskd 不可用](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network)而产生的暂停，在专注模式期间仍然有效。**关闭专注模式并恢复**也会解除这种暂停。
 
 ## 磁盘快满时
 
