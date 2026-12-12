@@ -25,17 +25,16 @@ from fastapi import (
 )
 from loguru import logger
 
-from downtify.downloads import disk_guard
 from downtify.downloads.queue import (
     queue_pause,
 )
 from downtify.downloads.still_missing import still_missing
+from downtify.maintenance import focus as focus_module
 from downtify.monitor.core import (
     KIND_PODCAST,
 )
 from downtify.services import downloads as download_service
 from downtify.services.state import state
-from downtify.sources import slskd_outage
 from downtify.web import deps
 
 router = APIRouter(dependencies=[Depends(deps.library_only_guard)])
@@ -211,17 +210,19 @@ def get_queue_state(request: Request) -> dict[str, Any]:
 
 @router.post('/api/queue/pause')
 async def pause_queue() -> dict[str, Any]:
-    """Start no new download until resumed; running ones finish."""
+    """Start no new download until resumed; running ones finish. Focus
+    stays on, and downloads stay paused after it."""
 
-    slskd_outage.watch.admin_took_over()
-    disk_guard.guard.admin_took_over()
+    download_service.admin_took_over()
+    focus_module.focus.keep_paused_after()
     return await download_service.set_queue_paused(True)
 
 
 @router.post('/api/queue/resume')
 async def resume_queue() -> dict[str, Any]:
-    """Carry on with the waiting jobs, with the current settings."""
+    """Carry on with the waiting jobs, with the current settings. Focus
+    holds them too, so this also turns it off."""
 
-    slskd_outage.watch.admin_took_over()
-    disk_guard.guard.admin_took_over()
+    download_service.admin_took_over()
+    await focus_module.focus.turn_off('downloads_resumed')
     return await download_service.set_queue_paused(False)

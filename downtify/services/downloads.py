@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import threading
 from pathlib import Path
 from typing import (
     Any,
+    Callable,
     Collection,
+    NamedTuple,
     Optional,
 )
 
@@ -20,7 +23,7 @@ from downtify.auth.storage_quota import (
     QuotaExceededError,
 )
 from downtify.discovery import artist_profile
-from downtify.downloads import music_video
+from downtify.downloads import disk_guard, music_video
 from downtify.downloads.downloader import (
     DOWNLOAD_EXECUTOR,
     NoAudioMatchError,
@@ -201,8 +204,9 @@ async def _pause_for_slskd_outage() -> None:
     watch = slskd_outage.watch
     count = watch.streak
     why = slskd_outage.reason_text(watch.last_reason)
-    await set_queue_paused(True)
+    # Before the pause: nobody may take it for the user's own.
     watch.paused_by_outage = True
+    await set_queue_paused(True)
     logger.warning(
         'slskd: {} downloads in a row could not use slskd ({}); '
         'download queue paused until slskd is back',
@@ -1259,19 +1263,91 @@ def global_queue_status() -> dict[str, Any]:
     return status
 
 
-async def set_queue_paused(paused: bool) -> dict[str, Any]:
+class _PauseOwner(NamedTuple):
+    holding: Callable[[], bool]
+    let_go: Callable[[], None]
+
+
+_pause_owners: dict[str, _PauseOwner] = {}
+
+
+def register_pause_owner(
+    name: str, holding: Callable[[], bool], let_go: Callable[[], None]
+) -> None:
+    """A feature that pauses the queue by itself. *holding*: the pause is
+    its own. *let_go*: it will not resume the queue any more."""
+
+    _pause_owners[name] = _PauseOwner(holding, let_go)
+
+
+def paused_by_feature() -> bool:
+    """Whether a feature, not the user, holds the queue's pause."""
+
+    return any(owner.holding() for owner in _pause_owners.values())
+
+
+def admin_took_over() -> None:
+    """The pause is the user's from now on: no feature lifts it."""
+
+    for owner in _pause_owners.values():
+        owner.let_go()
+
+
+def _disk_guard_lets_go() -> None:
+    disk_guard.guard.admin_took_over()
+
+
+def _slskd_outage_lets_go() -> None:
+    slskd_outage.watch.admin_took_over()
+
+
+register_pause_owner(
+    'disk_guard', lambda: disk_guard.guard.holding, _disk_guard_lets_go
+)
+register_pause_owner(
+    'slskd_outage',
+    lambda: slskd_outage.watch.paused_by_outage,
+    _slskd_outage_lets_go,
+)
+
+_pause_save_lock = threading.Lock()
+
+
+def _save_pause(store: PendingDownloads) -> None:
+    # The switch as it is now, one write at a time: two quick changes
+    # never leave the older one in the database.
+    with _pause_save_lock:
+        store.set_paused(queue_pause.paused)
+
+
+async def save_pause() -> bool:
+    """Save the ordinary pause as it is now; whether that worked."""
+
+    store = state.pending_downloads
+    if store is None:
+        return True
+    try:
+        await asyncio.to_thread(_save_pause, store)
+    except Exception:
+        logger.exception('Could not save the queue pause')
+        return False
+    return True
+
+
+async def set_queue_paused(
+    paused: bool, *, pause_upgrade: bool = True
+) -> dict[str, Any]:
+    """Set the ordinary pause, save it and tell everyone. Pausing also
+    pauses a running Library upgrade, unless *pause_upgrade* is false."""
+
     if paused:
         queue_pause.pause()
-        if state.upgrade_runner is not None and state.upgrade_runner.busy():
-            state.upgrade_runner.pause()
+        runner = state.upgrade_runner
+        if pause_upgrade and runner is not None and runner.busy():
+            runner.pause()
     else:
         queue_pause.resume()
-    store = state.pending_downloads
-    if store is not None:
-        try:
-            await asyncio.to_thread(store.set_paused, paused)
-        except Exception:
-            logger.exception('Could not save the queue pause')
+    await save_pause()
     logger.info('Download queue {}', 'paused' if paused else 'resumed')
     await _broadcast_queue_state()
     return global_queue_status()

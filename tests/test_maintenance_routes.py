@@ -191,6 +191,7 @@ def test_view_lists_running_waiting_and_other_sources(
         'recommendation',
         'paused',
         'held',
+        'focus',
         'running',
         'waiting',
         'interrupted',
@@ -1214,6 +1215,18 @@ def test_pause_route_and_view(client, rig):
     resp = client.post('/api/maintenance/pause', json={'paused': False})
     assert resp.json() == {'paused': False}
     assert client.get('/api/maintenance').json()['paused'] is False
+
+
+def test_view_has_focus(client, rig):
+    body = client.get('/api/maintenance').json()
+    assert body['focus'] == {
+        'on': False,
+        'since': None,
+        'done': 0,
+        'failed': 0,
+        'waiting_for_job': False,
+        'downloads_stay_paused': False,
+    }
 
 
 def test_move_and_pause_are_admin_only():

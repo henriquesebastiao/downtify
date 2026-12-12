@@ -205,6 +205,8 @@ class Coordinator:
         #: Runs ended before their job began, decided under the lock:
         #: their kind's ``on_drop`` is called once it is released.
         self._drops: list[dict] = []
+        #: How the runs since the last :meth:`take_ended` ended.
+        self._ended: list[str] = []
 
     def _notify(self, title: str, text: str) -> None:
         """Send a ``maintenance`` notification; never raises (no lock)."""
@@ -384,6 +386,7 @@ class Coordinator:
         run['error'] = error or None
         self._history.insert(0, run)
         del self._history[HISTORY_MAX:]
+        self._ended.append(state)
         if state in {'failed', 'stopped'}:
             self._skip_dependents(run, state)
 
@@ -767,6 +770,65 @@ class Coordinator:
         with self._lock:
             self._paused = bool(paused)
             self._save()
+
+    # -- for Focus (downtify/maintenance/focus.py) ------------------------
+
+    @property
+    def paused(self) -> bool:
+        """Whether the line is paused by hand."""
+
+        return self._paused
+
+    def _heavy_tasks(self) -> list[Task]:
+        """The heavy tasks running at the last reading (lock held)."""
+
+        return [
+            t
+            for t in self._tasks
+            if t.state == 'running' and _matching_kind(t) is not None
+        ]
+
+    def working(self) -> bool:
+        """Whether a job runs (or holds the turn, paused)."""
+
+        with self._lock:
+            return bool(self._running or self._heavy_tasks())
+
+    def idle(self) -> bool:
+        """Whether nothing waits and nothing runs. Not before the first
+        reading, nor while a job from before a restart has yet to show up
+        (it still waits then)."""
+
+        with self._lock:
+            return self._checked_at is not None and not (
+                self._waiting or self._running or self._heavy_tasks()
+            )
+
+    def paused_job(self) -> Optional[str]:
+        """The title of the job that holds the turn while it is paused by
+        hand; None while any job works."""
+
+        with self._lock:
+            tasks = self._heavy_tasks()
+            if not tasks or any(t.step_key != 'paused' for t in tasks):
+                return None
+            keys = {t.key for t in tasks}
+            if any(
+                self._live[run['run_id']].task_key not in keys
+                for run in self._running
+            ):
+                return None  # started, its task not seen yet
+            kind = _matching_kind(tasks[0])
+            return kind.title if kind is not None else tasks[0].title
+
+    def take_ended(self) -> list[str]:
+        """The states (``done``, ``failed``, ``stopped``, ``skipped``) of
+        the runs that ended since the last call. A run a restart
+        interrupted has not ended."""
+
+        with self._lock:
+            ended, self._ended = self._ended, []
+            return ended
 
     def _measure(self, reading: MemoryReading) -> None:
         setting = self._settings().get('memory_budget_gb') or 0

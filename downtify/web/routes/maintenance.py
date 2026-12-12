@@ -12,7 +12,11 @@ start the ones that need no options. The turn-taking itself is in
 ``POST /api/maintenance/runs/{run_id}/move``
     Put a waiting run at a place in the line (body ``{"position": n}``).
 ``POST /api/maintenance/pause``
-    Pause or resume the line (body ``{"paused": bool}``).
+    Pause or resume the line (body ``{"paused": bool}``). Pausing it
+    turns Focus off.
+``POST /api/maintenance/focus``
+    Turn Focus on or off (body ``{"on": bool}``), see
+    :mod:`downtify.maintenance.focus`.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ from downtify.doctor import ai as doctor_ai
 from downtify.integrations import notifications
 from downtify.library.catalog import list_library_entries
 from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import focus as focus_module
 from downtify.maintenance import gate
 from downtify.maintenance import jobs as maintenance_jobs
 from downtify.maintenance import slots as maintenance_slots
@@ -123,6 +128,10 @@ async def maintenance_loop() -> None:
                 await asyncio.to_thread(coord.tick)
             except Exception:
                 logger.opt(exception=True).warning('maintenance: tick failed')
+            try:
+                await focus_module.focus.tick(coord)
+            except Exception:
+                logger.opt(exception=True).warning('focus: tick failed')
         await asyncio.sleep(LOOP_SECONDS)
 
 
@@ -396,6 +405,7 @@ def _view(
         },
         'paused': raw['paused'],
         'held': raw['held'],
+        'focus': focus_module.focus.view(),
         'running': running,
         'waiting': [
             {
@@ -525,5 +535,27 @@ async def maintenance_move(run_id: str, body: MoveBody) -> dict[str, Any]:
 
 @router.post('/pause')
 async def maintenance_pause(body: PauseBody) -> dict[str, Any]:
-    _require().set_paused(body.paused)
+    coord = _require()
+    coord.set_paused(body.paused)
+    if body.paused:
+        # Downloads would wait for as long as the line is paused.
+        await focus_module.focus.turn_off('queue_paused')
+        if not coord.paused:
+            # Focus was just being turned on, which resumes the line.
+            coord.set_paused(True)
     return {'paused': body.paused}
+
+
+class FocusBody(BaseModel):
+    on: bool
+
+
+@router.post('/focus')
+async def maintenance_focus(body: FocusBody) -> dict[str, Any]:
+    if not body.on:
+        return await focus_module.focus.turn_off('admin')
+    _require()
+    try:
+        return await focus_module.focus.turn_on()
+    except focus_module.NotSaved as exc:
+        raise HTTPException(500, detail='Could not save Focus mode') from exc
