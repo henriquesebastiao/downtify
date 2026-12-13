@@ -2493,6 +2493,62 @@ Admin. Continue a paused (or interrupted) queue where it stopped. Pausing ended 
 
 ---
 
+## Upgrade YouTube downloads
+
+Admin only. Swaps songs downloaded from YouTube for real slskd copies. See [Upgrade YouTube downloads](features/youtube-upgrade.md). The routes below cover remembering, and rechecking, the songs for which no acceptable slskd copy was found.
+
+### `GET /api/library/youtube-upgrade`
+
+Where things stand: `counts` per state, the `reasons` failed songs failed for, whether a run goes (`running`, `current`, `working`, `waiting_for_downloads`, `downloads_paused`, `analysing`, `analysis_off`, `last_stop`), `nightly`, `slskd` and `trash`. It also has:
+
+```json
+{
+  "no_copy": { "total": 120, "different": 30, "unknown": 75 },
+  "settings": {
+    "formats": ["mp3", "m4a", "ogg", "opus"],
+    "length_percent": 15,
+    "length_seconds": 10,
+    "min_kbps": 256,
+    "min_match": 8,
+    "mix_percent": 50
+  },
+  "recheck": false
+}
+```
+
+`no_copy` counts the failed songs with no acceptable slskd copy (reasons `no_results`, `no_match`, `weak_match`, `low_confidence`, `quality_filtered`, `not_better`, `copy_is_transcode`, `tag_mismatch`, `length_mismatch` and `unreadable`): `different` were judged by rules other than today's, and `unknown` were tried before the rules were remembered. `settings` are today's rules for accepting a copy (the example shows the defaults): the formats allowed, the job's fixed 256 kbps floor, its match score and the three length tolerances. `recheck` is true while the run going is a Recheck.
+
+### `GET /api/library/youtube-upgrade/files`
+
+| Param    | Type    | Required | Description                                                    |
+| -------- | ------- | -------- | -------------------------------------------------------------- |
+| `status` | string  | no       | `waiting` (default), `upgraded`, `failed`, `fine` or `missing` |
+| `reason` | string  | no       | Only the songs that failed for this reason                     |
+| `limit`  | integer | no       | `1–1000`, default `200`                                        |
+
+**Response:** `{ "status", "files": [...] }`. Each file has `file`, `content_key`, `source`, `status`, `reason`, `detail`, `real_kbps`, `tried_at`, `new_file`, `settings` (the rules it was judged by, shaped as above, or `null` when not remembered) and `differs` (whether those rules differ from today's; `null` when not remembered). `400 bad_status` for another status.
+
+### `GET /api/library/youtube-upgrade/recheck`
+
+| Param    | Type   | Required     | Description                                                          |
+| -------- | ------ | ------------ | -------------------------------------------------------------------- |
+| `which`  | string | no           | `all` (default), `before` or `different`                             |
+| `before` | string | for `before` | An ISO date and time with its offset (the start of a day where the user is) |
+
+**Response:** `{ "count" }`: how many songs a Recheck would try now. `all`: every song with no acceptable slskd copy; `before`: those last tried before `before`; `different`: those judged by rules different from today's (songs with no remembered rules are left out). `400 bad_date` when `which` is `before` and the date is missing or unreadable, `400 bad_which` for another `which`.
+
+### `POST /api/library/youtube-upgrade/recheck`
+
+**Request body:** `{ "which": "all" | "before" | "different", "before"?: "2026-12-10T00:00:00+01:00" }`
+
+Starts a Recheck of the songs `which` picks, the way `POST /api/library/youtube-upgrade/start` starts a run: `{ "started": true, ... }` with the status above, or `202 { "waiting": true, "position", "run_id", "ahead_title", "started": false }` while another big job runs (see [Maintenance](#maintenance)). Its kind on the maintenance line is `youtube_recheck`. Only one Recheck waits at a time: a new request replaces the waiting one's choice.
+
+The list is fixed when it is asked for: only songs last tried before that moment (or before `before`, when that is earlier). Each song tried gets a new date and leaves the list, so a stopped Recheck, or one cut off by a restart, carries on with the songs left when it runs again. It never takes waiting songs, never looks for new ones, and leaves the songs it has not tried as they were. Nothing else rechecks them: not a settings change, not the nightly run.
+
+`400 bad_date` as above, `409 nothing_to_recheck` when no song matches, and the refusals of `/start`: `409 slskd_off`, `trash_off` or `library_only`.
+
+---
+
 ## Maintenance
 
 Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). Only one runs at a time. A start route that has to wait answers `202 { "waiting": true, "position", "run_id", "ahead_title" }`, where `position` is the place in line (1 is next), `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes and [`POST /api/maintenance/runs/{run_id}/move`](#post-apimaintenancerunsrun_idmove) moves, and `ahead_title` is the title of the job just ahead (the running one when it is next), or `null`.
