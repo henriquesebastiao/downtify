@@ -4310,6 +4310,7 @@ export default {
       not_ready: 'Downtify 仍在啟動。請稍後再試。',
       bad_date: '請先選擇日期。',
       nothing_to_recheck: '沒有歌曲符合此選擇，因此未啟動任何工作。',
+      recheck_running: '已有重新檢查正在執行。',
       failed: '發生了問題。',
     },
   },

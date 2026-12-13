@@ -4483,6 +4483,7 @@ export default {
       bad_date: 'Pick a date first.',
       nothing_to_recheck:
         'No song matches this choice, so nothing was started.',
+      recheck_running: 'A recheck is already running.',
       failed: 'Something went wrong.',
     },
   },

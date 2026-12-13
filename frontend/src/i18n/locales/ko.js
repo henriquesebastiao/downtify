@@ -4518,6 +4518,7 @@ export default {
       bad_date: '먼저 날짜를 선택하세요.',
       nothing_to_recheck:
         '이 선택에 맞는 곡이 없어 아무것도 시작하지 않았습니다.',
+      recheck_running: '재확인이 이미 실행 중입니다.',
       failed: '문제가 발생했습니다.',
     },
   },

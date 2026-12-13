@@ -4648,6 +4648,7 @@ export default {
       bad_date: 'Wähle zuerst ein Datum.',
       nothing_to_recheck:
         'Kein Song passt zu dieser Auswahl, deshalb wurde nichts gestartet.',
+      recheck_running: 'Eine erneute Prüfung läuft bereits.',
       failed: 'Etwas ist schiefgelaufen.',
     },
   },

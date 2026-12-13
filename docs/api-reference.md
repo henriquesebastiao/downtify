@@ -2545,7 +2545,7 @@ Starts a Recheck of the songs `which` picks, the way `POST /api/library/youtube-
 
 The list is fixed when it is asked for: only songs last tried before that moment (or before `before`, when that is earlier). Each song tried gets a new date and leaves the list, so a stopped Recheck, or one cut off by a restart, carries on with the songs left when it runs again. It never takes waiting songs, never looks for new ones, and leaves the songs it has not tried as they were. Nothing else rechecks them: not a settings change, not the nightly run.
 
-`400 bad_which` and `400 bad_date` as above, `409 nothing_to_recheck` when no song matches, and the refusals of `/start`: `409 slskd_off`, `trash_off` or `library_only`.
+`400 bad_which` and `400 bad_date` as above, `409 nothing_to_recheck` when no song matches, `409 recheck_running` while another recheck runs (an ordinary run does not refuse it: the recheck waits its turn), and the refusals of `/start`: `409 slskd_off`, `trash_off` or `library_only`.
 
 ---
 

@@ -4555,6 +4555,7 @@ export default {
       bad_date: 'Önce bir tarih seç.',
       nothing_to_recheck:
         'Bu seçime uyan şarkı yok, bu yüzden hiçbir şey başlatılmadı.',
+      recheck_running: 'Bir yeniden kontrol zaten çalışıyor.',
       failed: 'Bir şeyler ters gitti.',
     },
   },

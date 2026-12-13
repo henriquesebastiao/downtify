@@ -4597,6 +4597,7 @@ export default {
       bad_date: 'Scegli prima una data.',
       nothing_to_recheck:
         'Nessun brano corrisponde a questa scelta, quindi non è stato avviato nulla.',
+      recheck_running: 'Un ricontrollo è già in corso.',
       failed: 'Qualcosa è andato storto.',
     },
   },

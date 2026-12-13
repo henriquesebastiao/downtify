@@ -4607,6 +4607,7 @@ export default {
       bad_date: 'Elige primero una fecha.',
       nothing_to_recheck:
         'Ninguna canción coincide con esta opción, así que no se inició nada.',
+      recheck_running: 'Ya hay una nueva comprobación en marcha.',
       failed: 'Algo salió mal.',
     },
   },

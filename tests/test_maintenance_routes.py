@@ -1577,6 +1577,7 @@ def test_recheck_waits_its_turn(client, rig, monkeypatch, tmp_path):
     started = []
     runner = SimpleNamespace(
         running=False,
+        status=lambda: {'recheck': False},
         copy_rules_now=lambda: '{}',
         start=lambda user_id, **kwargs: started.append(kwargs) or True,
     )
@@ -1662,6 +1663,7 @@ def test_a_different_recheck_compares_with_the_rules_at_its_start(
     started = []
     runner = SimpleNamespace(
         running=False,
+        status=lambda: {'recheck': False},
         copy_rules_now=lambda: copy_rules.dump(copy_rules.snapshot(slskd[0])),
         start=lambda user_id, **kwargs: started.append(kwargs) or True,
     )

@@ -20,6 +20,8 @@ const api = vi.hoisted(() => ({
   youtubeRecheckStart: vi.fn(),
 }))
 const toast = vi.hoisted(() => vi.fn())
+// What the Maintenance queue says of the recheck job: '', waiting, running.
+const queue = vi.hoisted(() => ({}))
 
 function forClient(component, source) {
   const filename = component.__file
@@ -102,9 +104,10 @@ vi.mock('/src/model/library', () => ({ useLibrary: () => ({ load: vi.fn() }) }))
 vi.mock('/src/model/maintenance', async () => {
   const { ref } = await import('vue')
   const waiting = await vi.importActual('/src/model/waiting')
+  queue.state = ref('')
   return {
     startedBody: waiting.startedBody,
-    queueState: () => '',
+    queueState: () => queue.state.value,
     useMaintenance: () => ({ view: ref(null) }),
   }
 })
@@ -241,7 +244,7 @@ describe('beforeInstant', () => {
 
 describe('errors and reasons', () => {
   it('has texts for the new refusals', () => {
-    for (const code of ['bad_date', 'nothing_to_recheck']) {
+    for (const code of ['bad_date', 'nothing_to_recheck', 'recheck_running']) {
       const key = errorKey(code)
       expect(key).toBe(`youtubeUpgrade.errors.${code}`)
       expect(key.split('.').reduce((cur, k) => cur?.[k], en)).toBeTruthy()
@@ -298,6 +301,13 @@ describe('the Recheck panel', () => {
     await pick(view, 'different')
     expect(api.youtubeRecheckCount).toHaveBeenLastCalledWith('different', null)
     expect(view.text()).toContain('Recheck 2 songs')
+  })
+
+  it('does not ask for counts while hidden', async () => {
+    const view = mount(RecheckPanel, { noCopy: { total: 0 } })
+    await settle()
+    expect(view.text()).not.toContain('Recheck')
+    expect(api.youtubeRecheckCount).not.toHaveBeenCalled()
   })
 
   it('is off at 0 songs, and while the date is missing', async () => {
@@ -400,6 +410,7 @@ describe('the YouTube upgrade section', () => {
   })
   beforeEach(async () => {
     vi.resetAllMocks()
+    queue.state.value = ''
     api.youtubeRecheckCount.mockResolvedValue({ data: { count: 5 } })
     api.youtubeUpgradeFiles.mockImplementation(async (state) => ({
       data: {
@@ -452,5 +463,45 @@ describe('the YouTube upgrade section', () => {
     view.button(en.youtubeUpgrade.stop).props.onClick()
     await settle()
     expect(api.youtubeUpgradeStop).toHaveBeenCalledTimes(1)
+  })
+
+  it('forgets the songs of a closed group after a load', async () => {
+    api.youtubeUpgradeStatus.mockResolvedValue({ data: status() })
+    const view = mount(Section, {})
+    await settle()
+    const filesOf = () =>
+      api.youtubeUpgradeFiles.mock.calls.filter((c) => c[0] === 'failed')
+    view.button(en.youtubeUpgrade.showSongs).props.onClick()
+    await settle()
+    expect(filesOf()).toHaveLength(1)
+    view.button(en.youtubeUpgrade.hideSongs).props.onClick()
+    await settle()
+    // A run ends: the status is read again while the group is closed.
+    api.youtubeUpgradeStatus.mockResolvedValue({
+      data: status({ running: true }),
+    })
+    queue.state.value = 'running'
+    await settle()
+    api.youtubeUpgradeStatus.mockResolvedValue({ data: status() })
+    queue.state.value = ''
+    await settle()
+    view.button(en.youtubeUpgrade.showSongs).props.onClick()
+    await settle()
+    expect(filesOf()).toHaveLength(2)
+  })
+
+  it('keeps Recheck off when a queued recheck starts', async () => {
+    api.youtubeUpgradeStatus.mockResolvedValue({ data: status() })
+    queue.state.value = 'waiting'
+    const view = mount(Section, {})
+    await settle()
+    expect(view.button('Recheck').props.disabled).toBe(true)
+    const reads = api.youtubeUpgradeStatus.mock.calls.length
+    // It starts: the page's old status still says idle.
+    queue.state.value = 'running'
+    await settle()
+    expect(api.youtubeUpgradeStatus.mock.calls.length).toBe(reads + 1)
+    expect(view.button('Recheck').props.disabled).toBe(true)
+    expect(view.text()).toContain('A recheck is running.')
   })
 })

@@ -4255,6 +4255,7 @@ export default {
       not_ready: 'Downtify 仍在启动。请稍后再试。',
       bad_date: '请先选择日期。',
       nothing_to_recheck: '没有歌曲符合此选择，因此未启动任何任务。',
+      recheck_running: '已有重新检查正在运行。',
       failed: '出了点问题。',
     },
   },

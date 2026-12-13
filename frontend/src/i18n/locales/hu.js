@@ -4586,6 +4586,7 @@ export default {
       bad_date: 'Előbb válassz egy dátumot.',
       nothing_to_recheck:
         'Egy dal sem felel meg ennek a választásnak, ezért semmi nem indult el.',
+      recheck_running: 'Már fut egy újraellenőrzés.',
       failed: 'Valami hiba történt.',
     },
   },

@@ -36,6 +36,8 @@
       </div>
     </div>
 
+    <!-- The remembered rules (copy_rules.snapshot) also hold min_match, from
+         match_min_score. It has no setting, so the text below omits it. -->
     <p class="mt-3 text-[13px] text-pretty text-muted">
       {{ t('youtubeUpgrade.recheck.whatCounts') }}
     </p>
@@ -126,6 +128,11 @@ function message(e) {
 // counts change (a stale answer is dropped).
 async function recount() {
   const turn = ++asked
+  // Hidden panel (no song lacks a copy): nothing to count, nothing to ask.
+  if (total.value === 0) {
+    count.value = 0
+    return
+  }
   if (which.value === 'before' && !before.value) {
     count.value = 0
     return

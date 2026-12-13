@@ -83,6 +83,7 @@ const ERRORS = new Set([
   'not_ready',
   'bad_date',
   'nothing_to_recheck',
+  'recheck_running',
   'failed',
 ])
 

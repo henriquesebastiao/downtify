@@ -1159,6 +1159,30 @@ def test_recheck_route_starts_with_the_queue_moment(setup):
     assert caught.value.detail == {'code': 'nothing_to_recheck'}
 
 
+def test_a_second_recheck_is_refused_while_one_runs(setup):
+    _no_copy(setup.store, ['a.mp3'], when='2026-12-01T10:00:00+00:00')
+    started = []
+    setup.runner.start = lambda user_id, **kwargs: started.append(1) or True
+
+    def post():
+        return asyncio.run(
+            routes.youtube_upgrade_recheck(routes.Recheck(which='all'), _REQUEST)
+        )
+
+    # An ordinary run going is no reason to refuse: it waits its turn.
+    setup.runner.status = lambda: {'running': True, 'recheck': False}
+    assert post()['started'] is True
+    assert started == [1]
+    setup.runner.status = lambda: {'running': True, 'recheck': True}
+    with pytest.raises(HTTPException) as caught:
+        post()
+    assert (caught.value.status_code, caught.value.detail) == (
+        409,
+        {'code': 'recheck_running'},
+    )
+    assert started == [1]
+
+
 def test_a_missing_song_reads_no_settings(setup):
     setup.store.upsert_found([{'file': 'gone.mp3', 'source': 'youtube'}])
     reads = []

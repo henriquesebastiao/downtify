@@ -303,11 +303,15 @@ async def youtube_upgrade_recheck(payload: Recheck, request: Request) -> Any:
     picks, as ``/start`` starts a run (a 202 with ``waiting`` while other
     library jobs run). The list is fixed now: only songs last tried
     before this moment (or the chosen date). ``409 nothing_to_recheck``
-    when no song matches."""
+    when no song matches, ``409 recheck_running`` while a recheck runs."""
 
     user_id = admin_user(request)
     _check_which(payload.which)
     _refuse_now()
+    if yu.runner().status().get('recheck'):
+        # Only another recheck is refused: queueing behind an ordinary
+        # run is fine. A second one would redo the first one's songs.
+        raise HTTPException(409, detail={'code': 'recheck_running'})
     store = _store()
     before = _recheck_before(payload.which, payload.before)
 

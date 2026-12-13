@@ -4575,6 +4575,7 @@ export default {
       bad_date: 'Escolha uma data primeiro.',
       nothing_to_recheck:
         'Nenhuma música corresponde a esta escolha, então nada foi iniciado.',
+      recheck_running: 'Uma nova verificação já está em andamento.',
       failed: 'Algo deu errado.',
     },
   },

@@ -4633,6 +4633,7 @@ export default {
       bad_date: 'Choisissez d’abord une date.',
       nothing_to_recheck:
         'Aucun morceau ne correspond à ce choix, rien n’a donc été lancé.',
+      recheck_running: 'Une revérification est déjà en cours.',
       failed: 'Un problème est survenu.',
     },
   },

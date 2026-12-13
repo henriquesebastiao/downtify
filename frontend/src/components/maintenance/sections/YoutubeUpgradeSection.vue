@@ -164,7 +164,7 @@
 
       <RecheckPanel
         :no-copy="status?.no_copy"
-        :rechecking="Boolean(status?.recheck)"
+        :rechecking="recheckNow"
         :queued="recheckQueued"
         @started="started"
       />
@@ -305,7 +305,7 @@
 // with nobody to review them: a song with no sure copy stays as its
 // YouTube copy. Start runs it; every replaced file goes to the music
 // trash.
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
@@ -363,6 +363,14 @@ let wasRunning = false
 const recheckQueued = computed(
   () => queueState(queueView.value, 'youtube_recheck') === 'waiting'
 )
+// A recheck that left the queue and began: the status here is older than
+// that, so the queue alone says it runs until the status is read again.
+const recheckStarted = computed(
+  () => queueState(queueView.value, 'youtube_recheck') === 'running'
+)
+const recheckNow = computed(
+  () => Boolean(status.value?.recheck) || recheckStarted.value
+)
 const found = computed(() => foundCount(status.value?.counts))
 const reasonGroups = computed(() => sortReasons(status.value?.reasons))
 const tiles = computed(() => {
@@ -409,6 +417,10 @@ async function loadLists() {
   if (disposed) return
   upgraded.value = done.data.files
   // Opened groups list their songs again; closed ones load when opened.
+  // A closed group may hold old dates and settings: forget its list.
+  for (const reason of Object.keys(failed)) {
+    if (!open[reason]) delete failed[reason]
+  }
   await Promise.all(
     Object.keys(open)
       .filter((reason) => open[reason])
@@ -524,6 +536,11 @@ async function toggleGroup(reason) {
     }
   }
 }
+
+// The recheck began from the queue: read the status (title, progress, Stop).
+watch(recheckStarted, (now) => {
+  if (now) load()
+})
 
 onMounted(() => {
   load()
