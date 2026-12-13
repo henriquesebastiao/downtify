@@ -1166,7 +1166,9 @@ def test_a_second_recheck_is_refused_while_one_runs(setup):
 
     def post():
         return asyncio.run(
-            routes.youtube_upgrade_recheck(routes.Recheck(which='all'), _REQUEST)
+            routes.youtube_upgrade_recheck(
+                routes.Recheck(which='all'), _REQUEST
+            )
         )
 
     # An ordinary run going is no reason to refuse: it waits its turn.
