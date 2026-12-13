@@ -4483,6 +4483,31 @@ export default {
       failed:
         '예상치 못한 문제가 발생했습니다. 다시 시도를 누르세요. 자세한 내용은 서버 로그에 있습니다.',
     },
+    rechecking: '다시 확인하는 중…',
+    tried:
+      'slskd 사본 없음, {date}에 시도함. 조건: {formats}, {kbps} kbps 이상, 길이 오차 {seconds}초 또는 {percent}% 이내(믹스 {mix}%)',
+    triedNoSettings:
+      'slskd 사본 없음, {date}에 시도함. 당시에는 설정이 저장되지 않았습니다.',
+    otherSettings: '지금과 다른 설정',
+    listCut: '처음 {count}곡만 표시됩니다.',
+    recheck: {
+      title: 'slskd 사본이 없는 곡 다시 확인',
+      hint: '충분히 좋은 사본이 없던 곡을 현재 설정으로 Soulseek에서 다시 찾아봅니다. 버튼을 누르기 전에는 아무것도 다시 확인하지 않습니다.',
+      all: '전체',
+      before: '특정 날짜 이전에 시도한 곡',
+      different: '지금과 다른 설정으로 시도한 곡',
+      unknown: {
+        one: '{count}곡은 Downtify가 설정을 저장하기 전에 시도했으므로 이 선택에 포함되지 않습니다.',
+        other:
+          '{count}곡은 Downtify가 설정을 저장하기 전에 시도했으므로 이 선택에 포함되지 않습니다.',
+      },
+      whatCounts:
+        '여기서 반영되는 것: 피할 형식과 길이 허용 오차. 이 작업은 slskd 최소 비트레이트와 관계없이 항상 256 kbps 이상이 필요합니다.',
+      button: { one: '{count}곡 다시 확인', other: '{count}곡 다시 확인' },
+      dateLabel: '이 날짜 이전에 시도',
+      running: '다시 확인이 진행 중입니다.',
+      queued: '다시 확인이 차례를 기다리고 있습니다.',
+    },
     errors: {
       slskd_off:
         'Soulseek(slskd)이 꺼져 있거나 설정되지 않았습니다. 설정 → 음원 출처에서 켜세요.',
@@ -4490,6 +4515,9 @@ export default {
       library_only:
         '라이브러리 전용 모드가 켜져 있어 아무것도 다운로드할 수 없습니다.',
       not_ready: 'Downtify가 아직 시작하는 중입니다. 잠시 후 다시 시도하세요.',
+      bad_date: '먼저 날짜를 선택하세요.',
+      nothing_to_recheck:
+        '이 선택에 맞는 곡이 없어 아무것도 시작하지 않았습니다.',
       failed: '문제가 발생했습니다.',
     },
   },

@@ -35,6 +35,7 @@ icon: lucide/activity
 
 - [라이브러리 업그레이드](library-upgrade.md)의 스캔과 실행(가사, 아트워크, 태그 등)
 - [YouTube 다운로드 업그레이드](youtube-upgrade.md)
+- [slskd 사본이 없는 곡 다시 확인](youtube-upgrade.md#rechecking)
 - 상태 검사, 손상된 곡 찾기, MP3로 변환, slskd와 Navidrome 검사, 중복 병합 같은 모든 [Doctor](doctor.md) 작업
 - [저비트레이트](low-bitrate-report.md) 곡 찾기와 더 좋은 사본으로 바꾸기
 - 음량 스캔([음량 정규화](playback-normalization.md))

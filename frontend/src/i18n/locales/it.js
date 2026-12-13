@@ -4559,6 +4559,34 @@ export default {
       failed:
         'Qualcosa di inatteso è andato storto. Premi Riprova; il log del server ha i dettagli.',
     },
+    rechecking: 'Ricontrollo in corso…',
+    tried:
+      'Nessuna copia su slskd, provato il {date} con: {formats} da {kbps} kbps, durata entro {seconds} s o {percent}% (mix {mix}%)',
+    triedNoSettings:
+      'Nessuna copia su slskd, provato il {date}. Allora le impostazioni non venivano salvate.',
+    otherSettings: 'Impostazioni diverse da quelle attuali',
+    listCut: 'Sono elencati solo i primi {count} brani.',
+    recheck: {
+      title: 'Ricontrolla i brani senza copia su slskd',
+      hint: 'Cerca di nuovo su Soulseek i brani che non avevano una copia abbastanza buona, con le tue impostazioni attuali. Non viene ricontrollato nulla finché non premi il pulsante.',
+      all: 'Tutti',
+      before: 'Provati prima di una data',
+      different: 'Provati con impostazioni diverse da quelle attuali',
+      unknown: {
+        one: '{count} brano è stato provato prima che Downtify salvasse le impostazioni, quindi non rientra in questa scelta.',
+        other:
+          '{count} brani sono stati provati prima che Downtify salvasse le impostazioni, quindi non rientrano in questa scelta.',
+      },
+      whatCounts:
+        'Cosa conta qui: i formati da evitare e le tolleranze di durata. Questa attività richiede sempre almeno 256 kbps, qualunque sia il bitrate minimo del tuo slskd.',
+      button: {
+        one: 'Ricontrolla {count} brano',
+        other: 'Ricontrolla {count} brani',
+      },
+      dateLabel: 'Provati prima del',
+      running: 'Un ricontrollo è in corso.',
+      queued: 'Un ricontrollo attende il suo turno.',
+    },
     errors: {
       slskd_off:
         'Soulseek (slskd) è spento o non configurato. Attivalo in Impostazioni → Fonti audio.',
@@ -4566,6 +4594,9 @@ export default {
       library_only:
         'La modalità solo libreria è attiva, quindi non si può scaricare nulla.',
       not_ready: 'Downtify si sta ancora avviando. Riprova tra un momento.',
+      bad_date: 'Scegli prima una data.',
+      nothing_to_recheck:
+        'Nessun brano corrisponde a questa scelta, quindi non è stato avviato nulla.',
       failed: 'Qualcosa è andato storto.',
     },
   },

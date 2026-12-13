@@ -35,6 +35,7 @@ Tüm kitaplığını kontrol eden ya da değiştiren her iş, nereden başlatır
 
 - [kitaplık yükseltmesi](library-upgrade.md), taraması ve çalıştırması (şarkı sözleri, kapaklar, etiketler vb.);
 - [YouTube indirmelerini yükselt](youtube-upgrade.md);
+- [slskd kopyası olmayan şarkıları yeniden denetle](youtube-upgrade.md#rechecking);
 - sağlık kontrolü, bozuk şarkıları bulma, MP3'e dönüştürme, slskd ve Navidrome kontrolleri ve kopyaları birleştirme gibi her [Doctor](doctor.md) işi;
 - [düşük bit hızlı](low-bitrate-report.md) şarkı araması ve şarkıları daha iyi kopyalarla değiştirme;
 - ses yüksekliği taraması ([Ses normalleştirme](playback-normalization.md));

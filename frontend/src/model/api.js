@@ -1037,8 +1037,11 @@ function youtubeUpgradeStatus() {
 }
 
 // `status`: waiting | upgraded | failed | fine | missing.
-function youtubeUpgradeFiles(status, limit = 200) {
-  return API.get(`${YOUTUBE_UPGRADE}/files`, { params: { status, limit } })
+// `reason`: only the failed files with that reason.
+function youtubeUpgradeFiles(status, limit = 200, reason = null) {
+  return API.get(`${YOUTUBE_UPGRADE}/files`, {
+    params: reason ? { status, limit, reason } : { status, limit },
+  })
 }
 
 function youtubeUpgradeStart() {
@@ -1056,6 +1059,21 @@ function youtubeUpgradeRetry(reasons = null) {
 
 function youtubeUpgradeNightly(on) {
   return API.put(`${YOUTUBE_UPGRADE}/nightly`, { on })
+}
+
+// Recheck songs with no slskd copy. `which`: all | before | different;
+// `before`: an ISO instant, for `before`.
+function youtubeRecheckCount(which, before = null) {
+  return API.get(`${YOUTUBE_UPGRADE}/recheck`, {
+    params: before ? { which, before } : { which },
+  })
+}
+
+function youtubeRecheckStart(which, before = null) {
+  return API.post(
+    `${YOUTUBE_UPGRADE}/recheck`,
+    before ? { which, before } : { which }
+  )
 }
 
 // ── Replacing a track's audio ─────────────────────────────────────
@@ -1849,6 +1867,8 @@ export default {
   youtubeUpgradeStop,
   youtubeUpgradeRetry,
   youtubeUpgradeNightly,
+  youtubeRecheckCount,
+  youtubeRecheckStart,
   getReplaceCandidates,
   replaceAudio,
   replaceAudioFromFile,

@@ -4537,6 +4537,34 @@ export default {
       failed:
         'Algo inesperado deu errado. Clique em Tentar de novo; o log do servidor tem os detalhes.',
     },
+    rechecking: 'Verificando de novo…',
+    tried:
+      'Sem cópia no slskd, tentada em {date} com: {formats} a partir de {kbps} kbps, duração dentro de {seconds} s ou {percent}% (mixes {mix}%)',
+    triedNoSettings:
+      'Sem cópia no slskd, tentada em {date}. As configurações não eram salvas naquela época.',
+    otherSettings: 'Configurações diferentes das atuais',
+    listCut: 'Apenas as primeiras {count} músicas estão listadas.',
+    recheck: {
+      title: 'Verificar de novo músicas sem cópia no slskd',
+      hint: 'Procura de novo no Soulseek as músicas que não tinham uma cópia boa o bastante, com as suas configurações atuais. Nada é verificado de novo até você apertar o botão.',
+      all: 'Todas',
+      before: 'Tentadas antes de uma data',
+      different: 'Tentadas com configurações diferentes das atuais',
+      unknown: {
+        one: '{count} música foi tentada antes de o Downtify salvar as configurações, por isso não entra nesta escolha.',
+        other:
+          '{count} músicas foram tentadas antes de o Downtify salvar as configurações, por isso não entram nesta escolha.',
+      },
+      whatCounts:
+        'O que conta aqui: Formatos a evitar e as tolerâncias de duração. Esta tarefa sempre exige pelo menos 256 kbps, seja qual for o bitrate mínimo do seu slskd.',
+      button: {
+        one: 'Verificar {count} música de novo',
+        other: 'Verificar {count} músicas de novo',
+      },
+      dateLabel: 'Tentadas antes de',
+      running: 'Uma nova verificação está em andamento.',
+      queued: 'Uma nova verificação aguarda a sua vez.',
+    },
     errors: {
       slskd_off:
         'O Soulseek (slskd) está desligado ou não configurado. Ative-o em Configurações → Fontes de áudio.',
@@ -4544,6 +4572,9 @@ export default {
       library_only:
         'O modo só biblioteca está ligado, então nada pode ser baixado.',
       not_ready: 'O Downtify ainda está iniciando. Tente de novo em instantes.',
+      bad_date: 'Escolha uma data primeiro.',
+      nothing_to_recheck:
+        'Nenhuma música corresponde a esta escolha, então nada foi iniciado.',
       failed: 'Algo deu errado.',
     },
   },

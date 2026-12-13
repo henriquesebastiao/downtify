@@ -35,6 +35,7 @@ Todo trabajo que revisa o cambia toda tu biblioteca pasa por la cola, la inicies
 
 - la [mejora de la biblioteca](library-upgrade.md), su análisis y su ejecución (letras, carátulas, etiquetas, etc.);
 - [Mejorar descargas de YouTube](youtube-upgrade.md);
+- [Volver a comprobar canciones sin copia en slskd](youtube-upgrade.md#rechecking);
 - todos los trabajos del [Doctor](doctor.md), como la revisión de salud, buscar canciones dañadas, convertir a MP3, las revisiones de slskd y Navidrome y unir duplicados;
 - la búsqueda de [bitrate bajo](low-bitrate-report.md) y el reemplazo de canciones por copias mejores;
 - el análisis de volumen ([Normalización de volumen](playback-normalization.md));

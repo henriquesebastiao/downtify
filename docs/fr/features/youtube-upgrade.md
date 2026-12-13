@@ -49,7 +49,7 @@ Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et
 
 ## Morceaux laissés en copie YouTube
 
-**Laissés en copie YouTube** regroupe par raison les morceaux pour lesquels Soulseek n’avait aucune copie bonne ou sûre. Ils restent exactement comme ils étaient. Chaque raison dit ce qui peut aider, et **Afficher les morceaux** les liste. Ces morceaux ne sont jamais retentés d’eux-mêmes, ni au prochain passage, ni la nuit, ni quand les paramètres changent : appuyez sur **Réessayer** sur un groupe, ou sur **Tout réessayer**, quand vous voulez chercher à nouveau.
+**Laissés en copie YouTube** regroupe par raison les morceaux pour lesquels Soulseek n’avait aucune copie bonne ou sûre. Ils restent exactement comme ils étaient. Chaque raison dit ce qui peut aider, et **Afficher les morceaux** les liste (les 1 000 premiers d’une raison). Pour les raisons qui signifient qu’aucune copie n’a été trouvée ou acceptée, la ligne de chaque morceau dit quand il a été essayé et avec quels paramètres, et **Autres réglages qu’actuellement** marque les morceaux essayés avec des paramètres qui ont changé depuis. Ces morceaux ne sont jamais retentés d’eux-mêmes, ni au prochain passage, ni la nuit, ni quand les paramètres changent : appuyez sur **Réessayer** sur un groupe, sur **Tout réessayer**, ou lancez une [revérification](#rechecking), quand vous voulez chercher à nouveau.
 
 | Raison                                     | Ce qui peut aider                                                                                                                                                                                 |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,17 +66,31 @@ Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et
 
 **Délai total** et **Délai en file** se trouvent dans **Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance** ; **Formats à éviter** dans **Paramètres → Téléchargements et fichiers**. Pour les autres raisons (mauvais morceau ou mauvaise durée dans la copie, corbeille musicale qui refuse le morceau, fichier impossible à écrire), la page dit quoi faire.
 
+## Revérifier
+
+Quand Soulseek n’avait pas de copie assez bonne, Downtify retient **quand** il a cherché et **selon quels paramètres** il a jugé : les formats autorisés (MP3, M4A, OGG et Opus, moins les **Formats à éviter**), les tolérances de durée et le minimum fixe de 256 kbps de ce travail. **Afficher les morceaux** l’indique sur la ligne de chaque morceau. Les morceaux essayés avant que Downtify n’enregistre les paramètres n’affichent que la date.
+
+**Revérifier les morceaux sans copie slskd** cherche de nouveau ces morceaux sur Soulseek, avec vos paramètres actuels. Cela couvre les raisons qui signifient qu’aucune copie n’a été trouvée ou acceptée : **Personne ne le partageait**, **Aucune copie ne correspondait**, **Correspondances faibles seulement**, **Correspondance pas assez proche**, **Aucune copie assez bonne**, **Aucune copie meilleure que la vôtre**, **La copie était aussi de faible qualité**, **Mauvais morceau dans la copie**, **Durée différente** et **Audio illisible**. Les recherches et téléchargements échoués, les tags manquants et les erreurs d’écriture restent avec **Réessayer**.
+
+- Choisissez **Tous**, **Essayés avant une date** (le début de ce jour, là où vous êtes) ou **Essayés avec d’autres réglages qu’actuellement**. Le bouton indique combien de morceaux cela représente, par exemple **Revérifier 12 morceaux**. Les morceaux essayés avant que Downtify n’enregistre les paramètres ne sont pas dans le troisième choix ; la page dit combien il y en a.
+- Rien n’est revérifié tant que vous n’appuyez pas sur le bouton : ni après un changement de paramètres, ni la nuit, ni après une mise à jour.
+- Une revérification est un travail de la file de [Maintenance](maintenance.md) : elle attend son tour comme les autres, et une seule revérification attend à la fois (un nouveau choix remplace celle qui attend). Elle a besoin de slskd et de la corbeille musicale, comme **Démarrer**. **Arrêter** fonctionne comme pour un passage.
+- Elle n’essaie que les morceaux que votre choix a retenus au moment où vous avez appuyé sur le bouton. Elle ne prend jamais les morceaux en attente et ne cherche jamais de nouveaux morceaux. Après un redémarrage, elle continue avec les morceaux restants ; après **Arrêter**, les autres restent comme ils étaient jusqu’à une nouvelle revérification.
+- Une meilleure copie remplace le morceau comme lors d’un passage normal : l’ancien fichier va dans la [corbeille musicale](music-trash.md). Ce qui compte ici : les **Formats à éviter** et les tolérances de durée. Ce travail exige toujours au moins 256 kbps, quel que soit le débit minimal de votre slskd.
+
 ## Annuler une amélioration
 
 **Améliorés récemment** liste les derniers morceaux remplacés. Ouvrez la **Corbeille** (**Ouvrir la corbeille**) et restaurez l’ancien fichier ; il revient à côté de la nouvelle copie. Supprimez la nouvelle copie de la Bibliothèque si vous n’en voulez pas.
 
 ## API
 
-| Méthode | Chemin                                 | Description                                                                  |
-| ------- | -------------------------------------- | ---------------------------------------------------------------------------- |
-| `GET`   | `/api/library/youtube-upgrade`         | Compteurs, raisons, passage en cours ou non, interrupteur de nuit            |
-| `GET`   | `/api/library/youtube-upgrade/files`   | Les morceaux dans un état (`?status=failed`, `upgraded`, …)                  |
-| `POST`  | `/api/library/youtube-upgrade/start`   | Lancer un passage (`409` quand slskd ou la corbeille musicale est désactivé) |
-| `POST`  | `/api/library/youtube-upgrade/stop`    | S’arrêter tout de suite (un morceau en téléchargement attend)                |
-| `POST`  | `/api/library/youtube-upgrade/retry`   | Retenter les morceaux en échec (`{"reasons": [...]}` pour certaines raisons) |
-| `PUT`   | `/api/library/youtube-upgrade/nightly` | Activer ou désactiver **Continuer chaque nuit** (`{"on": true}`)             |
+| Méthode | Chemin                                 | Description                                                                               |
+| ------- | -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET`   | `/api/library/youtube-upgrade`         | Compteurs, raisons, passage en cours ou non, interrupteur de nuit                         |
+| `GET`   | `/api/library/youtube-upgrade/files`   | Les morceaux dans un état (`?status=failed`, `upgraded`, … et `&reason=`)                 |
+| `POST`  | `/api/library/youtube-upgrade/start`   | Lancer un passage (`409` quand slskd ou la corbeille musicale est désactivé)              |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | S’arrêter tout de suite (un morceau en téléchargement attend)                             |
+| `POST`  | `/api/library/youtube-upgrade/retry`   | Retenter les morceaux en échec (`{"reasons": [...]}` pour certaines raisons)              |
+| `GET`   | `/api/library/youtube-upgrade/recheck` | Combien de morceaux une revérification essaierait (`?which=all`, `before` ou `different`) |
+| `POST`  | `/api/library/youtube-upgrade/recheck` | Lancer une revérification (`{"which": "all"}` ; `409` si aucun morceau ne correspond)     |
+| `PUT`   | `/api/library/youtube-upgrade/nightly` | Activer ou désactiver **Continuer chaque nuit** (`{"on": true}`)                          |

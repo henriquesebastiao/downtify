@@ -4548,6 +4548,34 @@ export default {
       failed:
         'Valami váratlan hiba történt. Nyomd meg az Újra gombot; a szervernapló tartalmazza a részleteket.',
     },
+    rechecking: 'Újraellenőrzés…',
+    tried:
+      'Nincs slskd-másolat, kipróbálva: {date}, ezekkel: {formats}, {kbps} kbps-től, hossz {seconds} s vagy {percent}% eltéréssel (mixek: {mix}%)',
+    triedNoSettings:
+      'Nincs slskd-másolat, kipróbálva: {date}. A beállításokat akkor még nem mentette el a program.',
+    otherSettings: 'A mostanitól eltérő beállítások',
+    listCut: 'Csak az első {count} dal látható a listán.',
+    recheck: {
+      title: 'slskd-másolat nélküli dalok újraellenőrzése',
+      hint: 'Újra keres a Soulseeken azokra a dalokra, amelyekhez nem volt elég jó másolat, a jelenlegi beállításaiddal. Semmit nem ellenőriz újra, amíg meg nem nyomod a gombot.',
+      all: 'Mind',
+      before: 'Egy dátum előtt kipróbáltak',
+      different: 'A mostanitól eltérő beállításokkal kipróbáltak',
+      unknown: {
+        one: '{count} dalt azelőtt próbált ki a Downtify, hogy a beállításokat mentette volna, ezért nem része ennek a választásnak.',
+        other:
+          '{count} dalt azelőtt próbált ki a Downtify, hogy a beállításokat mentette volna, ezért nem részei ennek a választásnak.',
+      },
+      whatCounts:
+        'Itt ennyi számít: a Kerülendő formátumok és a hossz-tűrések. Ez a feladat mindig legalább 256 kbps-t kíván, bármit mond az slskd minimális bitrátája.',
+      button: {
+        one: '{count} dal újraellenőrzése',
+        other: '{count} dal újraellenőrzése',
+      },
+      dateLabel: 'Ennél korábban kipróbáltak',
+      running: 'Újraellenőrzés folyik.',
+      queued: 'Egy újraellenőrzés a sorára vár.',
+    },
     errors: {
       slskd_off:
         'A Soulseek (slskd) ki van kapcsolva vagy nincs beállítva. Kapcsold be a Beállítások → Hangforrások alatt.',
@@ -4555,6 +4583,9 @@ export default {
       library_only:
         'A csak könyvtár mód be van kapcsolva, így semmit sem lehet letölteni.',
       not_ready: 'A Downtify még indul. Próbáld újra egy pillanat múlva.',
+      bad_date: 'Előbb válassz egy dátumot.',
+      nothing_to_recheck:
+        'Egy dal sem felel meg ennek a választásnak, ezért semmi nem indult el.',
       failed: 'Valami hiba történt.',
     },
   },

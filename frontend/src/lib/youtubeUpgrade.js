@@ -81,12 +81,91 @@ const ERRORS = new Set([
   'trash_off',
   'library_only',
   'not_ready',
+  'bad_date',
+  'nothing_to_recheck',
   'failed',
 ])
 
 /** The i18n key for a refused request (Start, Stop…). */
 export function errorKey(code) {
   return `youtubeUpgrade.errors.${ERRORS.has(code) ? code : 'failed'}`
+}
+
+/** The reasons that mean "no slskd copy was good enough": the ones a
+ * Recheck looks at again (youtube_store.NO_COPY_REASONS). */
+export const NO_COPY_REASONS = new Set([
+  'no_results',
+  'no_match',
+  'weak_match',
+  'low_confidence',
+  'quality_filtered',
+  'not_better',
+  'copy_is_transcode',
+  'tag_mismatch',
+  'length_mismatch',
+  'unreadable',
+])
+
+const FORMAT_NAMES = { mp3: 'MP3', m4a: 'M4A', ogg: 'OGG', opus: 'Opus' }
+const UNKNOWN = '—'
+
+function when(text, locale) {
+  const date = new Date(text)
+  if (!text || Number.isNaN(date.getTime())) return UNKNOWN
+  try {
+    return new Intl.DateTimeFormat(locale || undefined, {
+      dateStyle: 'medium',
+    }).format(date)
+  } catch {
+    return date.toLocaleDateString()
+  }
+}
+
+const part = (value) =>
+  value === undefined || value === null || value === '' ? UNKNOWN : value
+
+/** What a song's row says about its last try with no slskd copy: when,
+ * and the rules it was judged by (`row.settings`, an object or null);
+ * a value the rules don't have reads as "—". `t` is the translate
+ * function, `locale` the date's language. */
+export function triedWith(row, t, locale) {
+  const date = when(row?.tried_at, locale)
+  const rules = row?.settings
+  if (!rules || typeof rules !== 'object') {
+    return t('youtubeUpgrade.triedNoSettings', { date })
+  }
+  const formats = Array.isArray(rules.formats)
+    ? rules.formats.map((f) => FORMAT_NAMES[f] || String(f).toUpperCase())
+    : []
+  return t('youtubeUpgrade.tried', {
+    date,
+    formats: formats.length ? formats.join(', ') : UNKNOWN,
+    kbps: part(rules.min_kbps),
+    seconds: part(rules.length_seconds),
+    percent: part(rules.length_percent),
+    mix: part(rules.mix_percent),
+  })
+}
+
+/** The UTC instant (ISO text) of local midnight at the start of a date
+ * field's `YYYY-MM-DD`: "before 10 December" is where the user is.
+ * '' when the text isn't a real date. */
+export function beforeInstant(dateText) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateText || ''))
+  if (!match) return ''
+  const [year, month, day] = match.slice(1).map(Number)
+  const local = new Date(year, month - 1, day)
+  // A date that rolled over (31 February) isn't one.
+  if (
+    local.getFullYear() !== year ||
+    local.getMonth() !== month - 1 ||
+    local.getDate() !== day
+  ) {
+    return ''
+  }
+  // Years under 100 are mapped to 19xx by the constructor.
+  local.setFullYear(year)
+  return Number.isNaN(local.getTime()) ? '' : local.toISOString()
 }
 
 /** Files found to upgrade: every state but "fine" (checked, real quality). */
