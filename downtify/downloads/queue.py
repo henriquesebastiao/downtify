@@ -21,16 +21,23 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
-from collections.abc import AsyncIterator, Awaitable, Callable, Collection
+from collections.abc import (
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Collection,
+    Iterable,
+)
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic
 from typing import Any, Optional
 
 from loguru import logger
 
-from downtify.core.db.config import (Dialect)
-from downtify.core.db.core import (Connection, Database, as_database)
+from downtify.core.db.config import Dialect
+from downtify.core.db.core import Connection, Database, as_database
 
 STATE_RUNNING = 'running'
 STATE_PAUSING = 'pausing'
@@ -40,6 +47,10 @@ STATE_PAUSED = 'paused'
 _CHUNK = 500
 #: Failed jobs kept across restarts; the oldest go first past this.
 FAILED_LIMIT = 2000
+
+# Spread out the first wave of searches even at the 30-slot maximum.
+_MIN_RAMP_SECONDS = 8.0
+_START_INTERVAL = 1.0
 
 
 def _release(waiter: asyncio.Future[None]) -> None:
@@ -52,6 +63,10 @@ class QueuePause:
 
     def __init__(self) -> None:
         self._paused = False
+        self._resumed_at: Optional[float] = None
+        self._ramp_until = 0.0
+        self._start_lock = asyncio.Lock()
+        self._next_start = 0.0
         self._active = 0
         self._waiters: list[asyncio.Future[None]] = []
         #: Awaited when the last running download of a paused queue ends
@@ -82,7 +97,17 @@ class QueuePause:
     def pause(self) -> None:
         self._paused = True
 
-    def resume(self) -> None:
+    def resume(self, *, slots: int = 0) -> None:
+        """Stagger a live queue's slots. Startup just restores the switch."""
+        if slots and not self._paused:
+            return
+        self._resumed_at = monotonic() if slots else None
+        self._ramp_until = (
+            self._resumed_at + max(_MIN_RAMP_SECONDS, slots * _START_INTERVAL)
+            if self._resumed_at is not None
+            else 0.0
+        )
+        self._next_start = 0.0
         self._paused = False
         waiters, self._waiters = self._waiters, []
         for waiter in waiters:
@@ -90,10 +115,18 @@ class QueuePause:
             with contextlib.suppress(RuntimeError):
                 waiter.get_loop().call_soon_threadsafe(_release, waiter)
 
-    async def wait(self) -> None:
-        """Return once the queue runs - at once when it isn't paused."""
+    async def wait(self, *, after_resume: float = 0) -> None:
+        """Wait for the gate and any head start given to other work."""
 
-        while self._paused:
+        while True:
+            if not self._paused:
+                if not after_resume or self._resumed_at is None:
+                    return
+                delay = self._resumed_at + after_resume - monotonic()
+                if delay <= 0:
+                    return
+                await asyncio.sleep(delay)
+                continue  # May have paused or resumed again.
             waiter = asyncio.get_running_loop().create_future()
             self._waiters.append(waiter)
             try:
@@ -101,6 +134,22 @@ class QueuePause:
             finally:
                 with contextlib.suppress(ValueError):
                     self._waiters.remove(waiter)
+
+    async def wait_for_start(self) -> None:
+        """Space out starts after Resume, across all download slots."""
+
+        # A fair lock keeps later rows from overtaking an earlier one
+        # and leaves only one timer running, even with many free slots.
+        async with self._start_lock:
+            while True:
+                await self.wait()
+                now = monotonic()
+                if now >= self._ramp_until:
+                    return
+                if now >= self._next_start:
+                    self._next_start = now + _START_INTERVAL
+                    return
+                await asyncio.sleep(self._next_start - now)
 
     @contextlib.asynccontextmanager
     async def running(self) -> AsyncIterator[None]:
@@ -255,7 +304,11 @@ class PendingDownloads:
             found = conn.execute(
                 'SELECT song_id, song, options, user_ids '
                 'FROM pending_downloads ORDER BY seq'
-            ).fetchall()
+            )
+            return self._decode_rows(found)
+
+    @staticmethod
+    def _decode_rows(found: Iterable[Any]) -> list[PendingDownload]:
         rows: list[PendingDownload] = []
         for raw in found:
             song_id, song, options, user_ids = tuple(raw)

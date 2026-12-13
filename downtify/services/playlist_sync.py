@@ -209,6 +209,8 @@ def register_download_playlists_on_disk(
 
 async def schedule_playlist_refresh_after_download(
     playlist_names: set[str],
+    *,
+    wait: bool = False,
 ) -> None:
     if not playlist_names or state.downloader is None:
         return
@@ -241,7 +243,12 @@ async def schedule_playlist_refresh_after_download(
                 ', '.join(sorted(playlist_names)[:5]),
             )
 
-    app_state.spawn_task(_run(), name='playlist-refresh-after-download')
+    if wait:
+        # Restored playlists share the queue workers. Don't accumulate a
+        # separate backlog of refresh tasks when many playlists finish.
+        await _run()
+    else:
+        app_state.spawn_task(_run(), name='playlist-refresh-after-download')
 
 
 async def schedule_playlist_refresh_after_delete(

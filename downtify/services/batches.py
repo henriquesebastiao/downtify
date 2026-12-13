@@ -248,6 +248,9 @@ async def process_batch(
     user_id: int = 0,
     as_album: bool = False,
 ) -> None:
+    # Keep the original jobs so removing and re-adding an id cannot
+    # make a deferred worker start the replacement with stale options.
+    jobs = [state.download_jobs.get(sid) for sid in job_ids]
     # Resolve the playlist name up-front so all tracks land in a single,
     # per-playlist sub-folder. Loose batches (e.g. albums or unrelated
     # tracks) keep the legacy flat layout under download_dir. A caller
@@ -331,9 +334,14 @@ async def process_batch(
             track_order=_order(index, song),
         )
         for index, (song, song_id) in enumerate(zip(songs, job_ids))
+        if jobs[index] is not None
+        and state.download_jobs.get(song_id) is jobs[index]
     ])
 
-    async def _bounded(index: int, song: dict[str, Any], song_id: str) -> None:
+    async def _bounded(index: int) -> None:
+        song, song_id = songs[index], job_ids[index]
+        if state.download_jobs.get(song_id) is not jobs[index]:
+            return
         try:
             filename = await download_service.run_download(
                 song,
@@ -359,13 +367,7 @@ async def process_batch(
                 songs, resolved, playlist_name, playlist_subdir
             )
 
-    await asyncio.gather(
-        *[
-            _bounded(i, s, sid)
-            for i, (s, sid) in enumerate(zip(songs, job_ids))
-        ],
-        return_exceptions=False,
-    )
+    await download_service.run_queue_workers(len(job_ids), _bounded)
 
     if wants_m3u:
         await _write_batch_m3u(songs, resolved, playlist_name, playlist_subdir)
