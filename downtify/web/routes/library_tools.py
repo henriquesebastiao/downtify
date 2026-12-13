@@ -401,6 +401,15 @@ async def _run_replacement(
                 _replacing.discard(file)
                 return
             async with queue_pause.running():
+                if job.get('status') != 'downloading':
+                    # It waited out a pause, shown as queued.
+                    job['status'] = 'downloading'
+                    await state.connections.broadcast({
+                        'song': song,
+                        'progress': 0,
+                        'message': 'Replacing audio',
+                        'status': 'downloading',
+                    })
                 await loop.run_in_executor(
                     DOWNLOAD_EXECUTOR,
                     lambda: audio_replace.replace_audio(
