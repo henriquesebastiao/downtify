@@ -1450,6 +1450,12 @@ class Runner:
                 )
         return outcome
 
+    def copy_rules_now(self) -> str:
+        """Today's rules for accepting a copy, as the store remembers
+        them (:mod:`downtify.upgrade.copy_rules`)."""
+
+        return copy_rules.dump(copy_rules.snapshot(self._settings()))
+
     def status(self) -> dict[str, Any]:
         return {
             'running': self.running,

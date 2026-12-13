@@ -28,10 +28,11 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import datetime, timezone
-from typing import Any, Callable, Literal, Optional
+from typing import Any, Callable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from loguru import logger
 from pydantic import BaseModel, Field
 
 from downtify.maintenance import gate as maintenance_gate
@@ -47,6 +48,7 @@ from downtify.upgrade.youtube_store import (
 )
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import low_bitrate as low_bitrate_routes
+from downtify.web.routes.library_tools import _newest
 
 router = APIRouter(
     prefix='/api/library/youtube-upgrade', dependencies=[Depends(admin_user)]
@@ -67,7 +69,8 @@ RECHECK_WHICH = ('all', 'before', 'different')
 
 
 class Recheck(BaseModel):
-    which: Literal['all', 'before', 'different']
+    #: One of :data:`RECHECK_WHICH` (else ``400 bad_which``, as on GET).
+    which: str = Field(max_length=20)
     #: For ``before``: an ISO date and time (the start of the chosen day
     #: where the user is, with its offset).
     before: Optional[str] = Field(default=None, max_length=64)
@@ -84,21 +87,31 @@ def _trash_on() -> bool:
     return app_state.state.library_trash is not None
 
 
-def _today() -> str:
-    """Today's rules for accepting a copy, as the store keeps them."""
+def _today() -> Optional[str]:
+    """Today's rules for accepting a copy, as the store keeps them;
+    ``None`` when the settings can't be read (the page still loads)."""
 
-    return copy_rules.dump(copy_rules.snapshot(yu.runner()._settings()))
+    try:
+        return yu.runner().copy_rules_now()
+    except Exception:
+        logger.opt(exception=True).debug(
+            'YouTube upgrade: copy rules not readable'
+        )
+        return None
 
 
 def _status() -> dict[str, Any]:
     store = _store()
     state = store.get_state()
     today = _today()
+    no_copy: dict[str, Any] = store.no_copy_counts(today or '')
+    if today is None:
+        no_copy['different'] = None
     return {
         'counts': store.counts(),
         'reasons': store.reasons(),
-        'no_copy': store.no_copy_counts(today),
-        'settings': copy_rules.load(today),
+        'no_copy': no_copy,
+        'settings': copy_rules.load(today or ''),
         'nightly': bool(state.get('nightly')),
         'slskd': low_bitrate_routes._slskd_ready(),
         'trash': _trash_on(),
@@ -117,15 +130,17 @@ async def youtube_upgrade_status() -> dict[str, Any]:
     return await asyncio.to_thread(_status)
 
 
-def _with_rules(rows: list[dict[str, Any]], today: str) -> None:
+def _with_rules(rows: list[dict[str, Any]], today: Optional[str]) -> None:
     """Each row's ``settings`` as an object (``None``: not remembered)
     and ``differs``: whether they differ from *today*'s (``None`` when
-    not remembered)."""
+    not remembered, or today's can't be read)."""
 
     for row in rows:
         text = str(row.get('settings') or '')
         row['settings'] = copy_rules.load(text)
-        row['differs'] = None if row['settings'] is None else text != today
+        row['differs'] = (
+            None if row['settings'] is None or today is None else text != today
+        )
 
 
 @router.get('/files')
@@ -189,10 +204,15 @@ async def youtube_upgrade_stop(request: Request) -> dict[str, Any]:
 
     _store()
     was_running = yu.runner().running
+    rechecking = bool(yu.runner().status().get('recheck'))
     yu.runner().stop()
     if was_running:
         await activity_service.log_activity(
-            request, 'youtube_upgrade_stop', 'Upgrade YouTube downloads'
+            request,
+            'youtube_upgrade_stop',
+            'Recheck songs with no slskd copy'
+            if rechecking
+            else 'Upgrade YouTube downloads',
         )
     return await asyncio.to_thread(_status)
 
@@ -235,11 +255,13 @@ def _recheck_before(which: str, before: Optional[str]) -> str:
         return now
     try:
         when = datetime.fromisoformat(str(before or '').strip())
-    except ValueError:
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        # Readable but out of range in UTC (year 1 with an offset).
+        moment = when.astimezone(timezone.utc).isoformat()
+    except (ValueError, OverflowError):
         raise HTTPException(400, detail={'code': 'bad_date'}) from None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    return min(now, when.astimezone(timezone.utc).isoformat())
+    return min(now, moment)
 
 
 def _recheck_filter(which: str, before: str) -> RecheckFilter:
@@ -247,8 +269,15 @@ def _recheck_filter(which: str, before: str) -> RecheckFilter:
 
     return RecheckFilter(
         before=before,
-        differs_from=_today() if which == 'different' else None,
+        differs_from=yu.runner().copy_rules_now()
+        if which == 'different'
+        else None,
     )
+
+
+def _check_which(which: str) -> None:
+    if which not in RECHECK_WHICH:
+        raise HTTPException(400, detail={'code': 'bad_which'})
 
 
 @router.get('/recheck')
@@ -258,8 +287,7 @@ async def youtube_upgrade_recheck_count(
 ) -> dict[str, Any]:
     """How many songs a Recheck would try now: ``{count}``."""
 
-    if which not in RECHECK_WHICH:
-        raise HTTPException(400, detail={'code': 'bad_which'})
+    _check_which(which)
     store = _store()
     moment = _recheck_before(which, before)
 
@@ -278,6 +306,7 @@ async def youtube_upgrade_recheck(payload: Recheck, request: Request) -> Any:
     when no song matches."""
 
     user_id = admin_user(request)
+    _check_which(payload.which)
     _refuse_now()
     store = _store()
     before = _recheck_before(payload.which, payload.before)
@@ -357,13 +386,6 @@ def _build_youtube_recheck(options: dict[str, Any]) -> Callable[[], Any]:
     return lambda: yu.runner().start(user_id, recheck=recheck)
 
 
-def _newest(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
-    """A Recheck asked for while one waits: its filter replaces the
-    waiting one's."""
-
-    return dict(new)
-
-
 jobs.register(
     jobs.JobSpec(
         'youtube_upgrade',
@@ -384,6 +406,8 @@ jobs.register(
         'Recheck songs',
         build=_build_youtube_recheck,
         unique=True,
+        # A Recheck asked for while one waits: its filter replaces the
+        # waiting one's.
         merge=_newest,
         section='youtube-upgrade',
     )

@@ -1557,10 +1557,10 @@ def test_nightly_youtube_joins_queue(rig, monkeypatch, tmp_path):
     }
 
 
-def _no_copy_songs(store, files, reason='no_results'):
+def _no_copy_songs(store, files, reason='no_results', settings=''):
     store.upsert_found([{'file': f, 'source': 'youtube'} for f in files])
     for file in files:
-        store.finish(file, 'failed', reason)
+        store.finish(file, 'failed', reason, settings=settings)
     with store.db.connect() as conn:
         conn.execute(
             "UPDATE youtube_upgrade_files SET tried_at = '2026-12-01'"
@@ -1577,7 +1577,7 @@ def test_recheck_waits_its_turn(client, rig, monkeypatch, tmp_path):
     started = []
     runner = SimpleNamespace(
         running=False,
-        _settings=lambda: {},
+        copy_rules_now=lambda: '{}',
         start=lambda user_id, **kwargs: started.append(kwargs) or True,
     )
     monkeypatch.setattr(yu, 'runner', lambda: runner)
@@ -1617,6 +1617,7 @@ def test_recheck_refusals(client, monkeypatch, tmp_path):
         return out.status_code, out.json()['detail']['code']
 
     assert code(recheck({'which': 'all'})) == (409, 'nothing_to_recheck')
+    assert code(recheck({'which': 'some'})) == (400, 'bad_which')
     _no_copy_songs(store, ['a.mp3'])
     assert code(recheck({'which': 'before'})) == (400, 'bad_date')
     assert code(recheck({'which': 'before', 'before': 'soon'})) == (
@@ -1645,6 +1646,38 @@ def test_recheck_refusals(client, monkeypatch, tmp_path):
         == 403
     )
     assert store.get('a.mp3')['status'] == 'failed'
+
+
+def test_a_different_recheck_compares_with_the_rules_at_its_start(
+    client, rig, monkeypatch, tmp_path
+):
+    from downtify.upgrade import copy_rules  # noqa: PLC0415
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+
+    store = _youtube_ready(monkeypatch, tmp_path)
+    monkeypatch.setitem(app_state.state.settings, 'library_only', False)
+    _no_copy_songs(store, ['a.mp3'], settings='{"old":1}')
+    _doctor_held(monkeypatch)
+    slskd = [{}]
+    started = []
+    runner = SimpleNamespace(
+        running=False,
+        copy_rules_now=lambda: copy_rules.dump(copy_rules.snapshot(slskd[0])),
+        start=lambda user_id, **kwargs: started.append(kwargs) or True,
+    )
+    monkeypatch.setattr(yu, 'runner', lambda: runner)
+    queued_rules = runner.copy_rules_now()
+    out = client.post(
+        '/api/library/youtube-upgrade/recheck', json={'which': 'different'}
+    )
+    _assert_waits(out, rig, 'youtube_recheck')
+    # The rules change while it waits.
+    slskd[0] = {'avoid_formats': ['ogg']}
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (kwargs,) = started
+    assert kwargs['recheck'].differs_from == runner.copy_rules_now()
+    assert kwargs['recheck'].differs_from != queued_rules
 
 
 def _ratings_ready(monkeypatch):

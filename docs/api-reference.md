@@ -2516,7 +2516,7 @@ Where things stand: `counts` per state, the `reasons` failed songs failed for, w
 }
 ```
 
-`no_copy` counts the failed songs with no acceptable slskd copy (reasons `no_results`, `no_match`, `weak_match`, `low_confidence`, `quality_filtered`, `not_better`, `copy_is_transcode`, `tag_mismatch`, `length_mismatch` and `unreadable`): `different` were judged by rules other than today's, and `unknown` were tried before the rules were remembered. `settings` are today's rules for accepting a copy (the example shows the defaults): the formats allowed, the job's fixed 256 kbps floor, its match score and the three length tolerances. `recheck` is true while the run going is a Recheck.
+`no_copy` counts the failed songs with no acceptable slskd copy (reasons `no_results`, `no_match`, `weak_match`, `low_confidence`, `quality_filtered`, `not_better`, `copy_is_transcode`, `tag_mismatch`, `length_mismatch` and `unreadable`): `different` were judged by rules other than today's, and `unknown` were tried before the rules were remembered. `settings` are today's rules for accepting a copy (the example shows the defaults): the formats allowed, the job's fixed 256 kbps floor, its match score and the three length tolerances. `settings` is `null`, and so is `no_copy.different`, when the settings can't be read. `recheck` is true while the run going is a Recheck.
 
 ### `GET /api/library/youtube-upgrade/files`
 
@@ -2526,7 +2526,7 @@ Where things stand: `counts` per state, the `reasons` failed songs failed for, w
 | `reason` | string  | no       | Only the songs that failed for this reason                     |
 | `limit`  | integer | no       | `1–1000`, default `200`                                        |
 
-**Response:** `{ "status", "files": [...] }`. Each file has `file`, `content_key`, `source`, `status`, `reason`, `detail`, `real_kbps`, `tried_at`, `new_file`, `settings` (the rules it was judged by, shaped as above, or `null` when not remembered) and `differs` (whether those rules differ from today's; `null` when not remembered). `400 bad_status` for another status.
+**Response:** `{ "status", "files": [...] }`. Each file has `file`, `content_key`, `source`, `status`, `reason`, `detail`, `real_kbps`, `tried_at`, `new_file`, `settings` (the rules it was judged by, shaped as above, or `null` when not remembered) and `differs` (whether those rules differ from today's; `null` when not remembered or today's can't be read). `400 bad_status` for another status.
 
 ### `GET /api/library/youtube-upgrade/recheck`
 
@@ -2545,7 +2545,7 @@ Starts a Recheck of the songs `which` picks, the way `POST /api/library/youtube-
 
 The list is fixed when it is asked for: only songs last tried before that moment (or before `before`, when that is earlier). Each song tried gets a new date and leaves the list, so a stopped Recheck, or one cut off by a restart, carries on with the songs left when it runs again. It never takes waiting songs, never looks for new ones, and leaves the songs it has not tried as they were. Nothing else rechecks them: not a settings change, not the nightly run.
 
-`400 bad_date` as above, `409 nothing_to_recheck` when no song matches, and the refusals of `/start`: `409 slskd_off`, `trash_off` or `library_only`.
+`400 bad_which` and `400 bad_date` as above, `409 nothing_to_recheck` when no song matches, and the refusals of `/start`: `409 slskd_off`, `trash_off` or `library_only`.
 
 ---
 

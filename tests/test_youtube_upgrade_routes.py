@@ -813,9 +813,7 @@ def _no_copy(store, files, *, reason='no_results', settings='', when=OLD):
 
 
 def _today(setup) -> str:
-    from downtify.upgrade import copy_rules  # noqa: PLC0415
-
-    return copy_rules.dump(copy_rules.snapshot(setup.runner._settings()))
+    return setup.runner.copy_rules_now()
 
 
 def _recheck(before=None, differs_from=None):
@@ -1095,7 +1093,8 @@ def test_the_page_counts_what_a_recheck_would_take(setup):
     # The user's midnight, written with their offset.
     assert count('before', '2026-12-11T00:00:00+01:00') == {'count': 2}
     assert count('before', '2026-12-10T23:00:00Z') == {'count': 2}
-    for bad in (None, '', 'tomorrow'):
+    # Year 1 with an offset reads, but is out of range in UTC.
+    for bad in (None, '', 'tomorrow', '0001-01-01T00:00:00+05:00'):
         with pytest.raises(HTTPException) as caught:
             count('before', bad)
         assert (caught.value.status_code, caught.value.detail) == (
@@ -1181,3 +1180,64 @@ def test_a_missing_song_reads_no_settings(setup):
     asyncio.run(go())
     row = setup.store.get('d.mp3')
     assert (row['status'], row['detail']) == ('failed', 'settings unreadable')
+
+
+def test_unreadable_settings_never_fail_the_status(setup):
+    _no_copy(setup.store, ['a.mp3'], settings='{"old":1}')
+
+    def broken():
+        raise RuntimeError('settings unreadable')
+
+    setup.runner._settings = broken
+    status = asyncio.run(routes.youtube_upgrade_status())
+    assert status['settings'] is None
+    assert status['no_copy'] == {'total': 1, 'different': None, 'unknown': 0}
+    (row,) = asyncio.run(
+        routes.youtube_upgrade_files(status='failed', limit=10, reason=None)
+    )['files']
+    assert (row['settings'], row['differs']) == ({'old': 1}, None)
+
+
+def test_a_bad_which_is_400_on_get_and_post(setup):
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(routes.youtube_upgrade_recheck_count(which='x'))
+    assert (caught.value.status_code, caught.value.detail) == (
+        400,
+        {'code': 'bad_which'},
+    )
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(
+            routes.youtube_upgrade_recheck(routes.Recheck(which='x'), _REQUEST)
+        )
+    assert (caught.value.status_code, caught.value.detail) == (
+        400,
+        {'code': 'bad_which'},
+    )
+
+
+def test_stopping_a_recheck_is_logged_as_a_recheck(setup, monkeypatch):
+    logged = []
+
+    async def log(request, action, detail):
+        logged.append((action, detail))
+
+    monkeypatch.setattr(routes.activity_service, 'log_activity', log)
+    _no_copy(setup.store, ['a.mp3', 'b.mp3'])
+    setup.library['new.mp3'] = _entry('new.mp3')
+
+    async def go(**kwargs):
+        setup.upgrade.started.clear()
+        setup.runner.start(ADMIN, **kwargs)
+        await setup.upgrade.started.wait()
+        await routes.youtube_upgrade_stop(_REQUEST)
+        await _finish(setup.runner)
+
+    async def both():
+        await go(recheck=_recheck())
+        await go()
+
+    asyncio.run(both())
+    assert logged == [
+        ('youtube_upgrade_stop', 'Recheck songs with no slskd copy'),
+        ('youtube_upgrade_stop', 'Upgrade YouTube downloads'),
+    ]
