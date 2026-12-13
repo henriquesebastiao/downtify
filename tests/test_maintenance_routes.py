@@ -1289,6 +1289,7 @@ def test_every_kind_is_registered_by_the_routers():
         'loudness': ((), False),
         'low_bitrate_find': ((), False),
         'youtube_upgrade': ((), False),
+        'youtube_recheck': ((), False),
         'low_bitrate_replace': (('low_bitrate_find',), False),
         'ratings': ((), False),
         'doctor_slskd': ((), False),
@@ -1554,6 +1555,96 @@ def test_nightly_youtube_joins_queue(rig, monkeypatch, tmp_path):
         'limit': yu.NIGHTLY_BATCH,
         'nightly': True,
     }
+
+
+def _no_copy_songs(store, files, reason='no_results'):
+    store.upsert_found([{'file': f, 'source': 'youtube'} for f in files])
+    for file in files:
+        store.finish(file, 'failed', reason)
+    with store.db.connect() as conn:
+        conn.execute(
+            "UPDATE youtube_upgrade_files SET tried_at = '2026-12-01'"
+        )
+
+
+def test_recheck_waits_its_turn(client, rig, monkeypatch, tmp_path):
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+
+    store = _youtube_ready(monkeypatch, tmp_path)
+    monkeypatch.setitem(app_state.state.settings, 'library_only', False)
+    _no_copy_songs(store, ['a.mp3', 'b.mp3'])
+    _doctor_held(monkeypatch)
+    started = []
+    runner = SimpleNamespace(
+        running=False,
+        _settings=lambda: {},
+        start=lambda user_id, **kwargs: started.append(kwargs) or True,
+    )
+    monkeypatch.setattr(yu, 'runner', lambda: runner)
+    out = client.post(
+        '/api/library/youtube-upgrade/recheck', json={'which': 'all'}
+    )
+    _assert_waits(out, rig, 'youtube_recheck')
+    assert out.json()['started'] is False
+    (first,) = rig.coord.view()['waiting']
+    assert first['options']['which'] == 'all'
+    # A second request replaces the waiting filter: still one recheck.
+    out = client.post(
+        '/api/library/youtube-upgrade/recheck',
+        json={'which': 'before', 'before': '2026-12-05T00:00:00Z'},
+    )
+    assert out.status_code == 202, out.text
+    (run,) = rig.coord.view()['waiting']
+    assert run['run_id'] == first['run_id']
+    assert run['options']['which'] == 'before'
+    assert run['options']['before'] == '2026-12-05T00:00:00+00:00'
+    assert started == []
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    (kwargs,) = started
+    assert kwargs['recheck'].before == '2026-12-05T00:00:00+00:00'
+    assert kwargs['recheck'].differs_from is None
+
+
+def test_recheck_refusals(client, monkeypatch, tmp_path):
+    store = _youtube_ready(monkeypatch, tmp_path)
+    monkeypatch.setitem(app_state.state.settings, 'library_only', False)
+
+    def recheck(body):
+        return client.post('/api/library/youtube-upgrade/recheck', json=body)
+
+    def code(out):
+        return out.status_code, out.json()['detail']['code']
+
+    assert code(recheck({'which': 'all'})) == (409, 'nothing_to_recheck')
+    _no_copy_songs(store, ['a.mp3'])
+    assert code(recheck({'which': 'before'})) == (400, 'bad_date')
+    assert code(recheck({'which': 'before', 'before': 'soon'})) == (
+        400,
+        'bad_date',
+    )
+    assert code(recheck({'which': 'different'})) == (409, 'nothing_to_recheck')
+    monkeypatch.setitem(app_state.state.settings, 'library_only', True)
+    assert code(recheck({'which': 'all'})) == (409, 'library_only')
+    monkeypatch.setattr(app_state.state, 'library_trash', None)
+    assert code(recheck({'which': 'all'})) == (409, 'trash_off')
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: False)
+    assert code(recheck({'which': 'all'})) == (409, 'slskd_off')
+
+    app_state.state.auth.users.create('maria', 'correct horse battery')
+    client.cookies.clear()
+    client.post(
+        '/api/auth/login',
+        json={'username': 'maria', 'password': 'correct horse battery'},
+    )
+    assert recheck({'which': 'all'}).status_code == 403
+    assert (
+        client.get(
+            '/api/library/youtube-upgrade/recheck', params={'which': 'all'}
+        ).status_code
+        == 403
+    )
+    assert store.get('a.mp3')['status'] == 'failed'
 
 
 def _ratings_ready(monkeypatch):
@@ -2602,6 +2693,7 @@ SECTIONS = {
     'low_bitrate_find': 'low-bitrate',
     'low_bitrate_replace': 'low-bitrate',
     'youtube_upgrade': 'youtube-upgrade',
+    'youtube_recheck': 'youtube-upgrade',
 }
 
 DOCTOR_KINDS = (

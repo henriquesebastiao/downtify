@@ -1189,3 +1189,33 @@ def test_without_own_slots_it_stays_one_at_a_time(make_runner):
     _run(go())
     assert upgrade.files == ['a.mp3', 'b.mp3', 'c.mp3']
     assert upgrade.most == 1
+
+
+def test_a_recheck_side_by_side_takes_only_its_songs(make_runner):
+    from downtify.upgrade.youtube_store import RecheckFilter  # noqa: PLC0415
+
+    files = [f'{n}.mp3' for n in 'abcde']
+    pool: list[asyncio.Semaphore] = []
+
+    def slot():
+        if not pool:
+            pool.append(asyncio.Semaphore(2))
+        return pool[0]
+
+    runner, store, upgrade = make_runner(files, dedicated=lambda: 2, turn=slot)
+    store.upsert_found([
+        {'file': f, 'content_key': f, 'source': 'youtube'} for f in files
+    ])
+    for file in files[:3]:
+        store.finish(file, 'failed', 'no_results')
+    recheck = RecheckFilter(before='9999')
+
+    async def go():
+        assert runner.start(ADMIN, recheck=recheck)
+        await asyncio.wait_for(runner.task, 5)
+
+    _run(go())
+    # Two at a time, each picked song once; the waiting ones stay.
+    assert sorted(upgrade.files) == files[:3]
+    assert upgrade.most == 2
+    assert store.counts() == {'upgraded': 3, 'waiting': 2}

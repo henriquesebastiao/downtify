@@ -16,6 +16,7 @@ found by quality analysis (``analysed``).
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -52,6 +53,22 @@ _COLUMNS = (
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+@dataclass(frozen=True)
+class RecheckFilter:
+    """Which "no acceptable slskd copy" songs a Recheck tries.
+
+    *before*: only songs last tried before this UTC instant, written as
+    :func:`_now` writes ``tried_at`` (so the text compares as the time
+    does). A song tried by the recheck gets a fresh date and drops out,
+    so a stopped or restarted recheck carries on with the songs left.
+    *differs_from*: only songs judged by remembered rules (see
+    :mod:`downtify.upgrade.copy_rules`) other than these; songs with no
+    remembered rules are left out then."""
+
+    before: str
+    differs_from: Optional[str] = None
 
 
 def _row(raw: Any) -> dict[str, Any]:
@@ -204,6 +221,83 @@ class YoutubeUpgradeStore:
             ).fetchone()
         return _row(raw) if raw is not None else None
 
+    def _recheck_where(self, flt: RecheckFilter) -> tuple[str, list[Any]]:
+        """The ``WHERE`` of :meth:`next_recheck` and :meth:`count_recheck`
+        and its parameters."""
+
+        reasons = ', '.join('?' for _ in NO_COPY_REASONS)
+        # ``tried_at`` is ISO text: compared byte by byte, not by the
+        # PostgreSQL collation's rules.
+        collate = ' COLLATE "C"' if self.db.dialect is Dialect.POSTGRES else ''
+        where = (
+            f"status = 'failed' AND reason IN ({reasons}) "
+            f'AND tried_at{collate} < ?'
+        )
+        params: list[Any] = [*NO_COPY_REASONS, flt.before]
+        if flt.differs_from is not None:
+            where += " AND settings <> '' AND settings <> ?"
+            params.append(flt.differs_from)
+        return where, params
+
+    def next_recheck(
+        self, flt: RecheckFilter, exclude: Iterable[str] = ()
+    ) -> Optional[dict[str, Any]]:
+        """The next song a Recheck with *flt* tries: ``failed`` with no
+        acceptable slskd copy (:data:`NO_COPY_REASONS`), as *flt* picks;
+        in the order of :meth:`next_waiting`. *exclude*: files being
+        worked on already."""
+
+        where, params = self._recheck_where(flt)
+        skip = sorted(set(exclude))
+        if skip:
+            where += f' AND file NOT IN ({", ".join("?" for _ in skip)})'
+            params.extend(skip)
+        with self.db.connect() as conn:
+            raw = conn.execute(
+                f'SELECT {_COLUMNS} FROM youtube_upgrade_files '
+                f'WHERE {where} '
+                "ORDER BY CASE WHEN source = 'analysed' THEN 1 ELSE 0 END, "
+                'file LIMIT 1',
+                params,
+            ).fetchone()
+        return _row(raw) if raw is not None else None
+
+    def count_recheck(self, flt: RecheckFilter) -> int:
+        """How many songs a Recheck with *flt* would try (still)."""
+
+        where, params = self._recheck_where(flt)
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT COUNT(*) AS n FROM youtube_upgrade_files '
+                f'WHERE {where}',
+                params,
+            ).fetchone()
+        return int(row['n'] or 0)
+
+    def no_copy_counts(self, current: str) -> dict[str, int]:
+        """The songs with no acceptable slskd copy: ``total``, how many
+        were judged by rules other than *current* (``different``) and how
+        many have no remembered rules (``unknown``: tried before the
+        rules were remembered)."""
+
+        reasons = ', '.join('?' for _ in NO_COPY_REASONS)
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT COUNT(*) AS total, '
+                "COALESCE(SUM(CASE WHEN settings = '' THEN 1 ELSE 0 END), 0) "
+                'AS unknown, '
+                "COALESCE(SUM(CASE WHEN settings <> '' AND settings <> ? "
+                'THEN 1 ELSE 0 END), 0) AS different '
+                'FROM youtube_upgrade_files '
+                f"WHERE status = 'failed' AND reason IN ({reasons})",
+                (current, *NO_COPY_REASONS),
+            ).fetchone()
+        return {
+            'total': int(row['total'] or 0),
+            'different': int(row['different'] or 0),
+            'unknown': int(row['unknown'] or 0),
+        }
+
     def finish(
         self,
         file: str,
@@ -281,18 +375,26 @@ class YoutubeUpgradeStore:
             ).fetchone()
         return _row(raw) if raw is not None else None
 
-    def rows(self, status: str, limit: int = 200) -> list[dict[str, Any]]:
-        """Files with *status*, by name; ``upgraded`` ones newest first
-        (the page's "Recently upgraded")."""
+    def rows(
+        self, status: str, limit: int = 200, reason: Optional[str] = None
+    ) -> list[dict[str, Any]]:
+        """Files with *status* (and *reason*, when given), by name;
+        ``upgraded`` ones newest first (the page's "Recently upgraded")."""
 
         order = 'tried_at DESC, file' if status == 'upgraded' else 'file'
+        where = 'status = ?'
+        params: list[Any] = [status]
+        if reason is not None:
+            where += ' AND reason = ?'
+            params.append(reason)
+        params.append(int(limit))
         with self.db.connect() as conn:
             return [
                 _row(r)
                 for r in conn.execute(
                     f'SELECT {_COLUMNS} FROM youtube_upgrade_files '
-                    f'WHERE status = ? ORDER BY {order} LIMIT ?',
-                    (status, int(limit)),
+                    f'WHERE {where} ORDER BY {order} LIMIT ?',
+                    params,
                 )
             ]
 
