@@ -63,7 +63,8 @@ from downtify.downloads.downloader import DOWNLOAD_EXECUTOR
 from downtify.downloads.file_providers import guess_provider
 from downtify.library.catalog import entry_content_key
 from downtify.sources import slskd
-from downtify.upgrade import low_bitrate, true_quality
+from downtify.upgrade import copy_rules, low_bitrate, true_quality
+from downtify.upgrade.copy_rules import AUTO_SCORE_MARGIN
 from downtify.upgrade.low_bitrate import (
     LOSSLESS_CODECS,
     LOSSLESS_EXTENSIONS,
@@ -75,11 +76,6 @@ from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 YOUTUBE_SOURCES = ('youtube-music', 'youtube')
 #: What such a file really is worth (kbps).
 YOUTUBE_REAL_KBPS = 128
-#: A candidate scoring under slskd's match minimum plus this is not
-#: taken (``weak_match``): the file stays as it is. With slskd's default
-#: minimum (5) that is 8: clean, correct matches score about 9-13.
-AUTO_SCORE_MARGIN = 3
-
 #: slskd's error codes that stop the run (the file stays waiting).
 _STOP_CODES = {
     'slskd_unreachable': 'unreachable',
@@ -639,16 +635,31 @@ async def _try_candidate(
     )
 
 
-def _record(store: YoutubeUpgradeStore, file: str, outcome: Outcome) -> None:
-    """Store *file*'s outcome. If its row moved to the new copy meanwhile
-    (a merge or rename followed the file), the outcome goes there, so the
-    new copy is never left ``waiting``."""
+def _record(
+    store: YoutubeUpgradeStore,
+    file: str,
+    outcome: Outcome,
+    settings: Optional[dict[str, Any]] = None,
+) -> None:
+    """Store *file*'s outcome. A "no acceptable slskd copy" one keeps the
+    rules it was judged by (*settings*, the dict the job used). If the
+    row moved to the new copy meanwhile (a merge or rename followed the
+    file), the outcome goes there, so the new copy is never left
+    ``waiting``."""
 
+    judged = ''
+    if (
+        settings is not None
+        and outcome.status == 'failed'
+        and outcome.reason in copy_rules.NO_COPY_REASONS
+    ):
+        judged = copy_rules.dump(copy_rules.snapshot(settings))
     fields = (
         outcome.status,
         outcome.reason,
         outcome.detail,
         outcome.new_file,
+        judged,
     )
     if store.finish(file, *fields):
         return
@@ -1353,6 +1364,8 @@ class Runner:
     ) -> Outcome:
         file = str(row['file'])
         entry = entries.get(file)
+        # Read once: the search and the stored snapshot use the same rules.
+        settings = self._settings()
         if entry is None:
             outcome = Outcome('missing', 'missing', 'not in the library')
         else:
@@ -1362,7 +1375,7 @@ class Runner:
                 outcome = await self._upgrade(
                     row,
                     entry=entry,
-                    settings=self._settings(),
+                    settings=settings,
                     user_id=user_id,
                     resolve=self._resolve,
                     stop=lambda: self._stopping,
@@ -1377,7 +1390,7 @@ class Runner:
                     self.working.remove(file)
                 self.current = self.working[-1] if self.working else None
         if outcome.status != 'stopped':
-            _record(store, file, outcome)
+            _record(store, file, outcome, settings)
             info = self._run_info
             if info is not None and outcome.status in {
                 'upgraded',

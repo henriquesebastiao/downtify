@@ -27,10 +27,26 @@ from downtify.core.db.core import Database, as_database
 STATUSES = ('waiting', 'upgraded', 'failed', 'fine', 'missing')
 #: Reasons trying again can't fix, so "Try again all" skips them.
 NO_RETRY_REASONS = ('no_tags', 'not_better')
+#: Reasons that mean "no acceptable slskd copy" (a verdict on what slskd
+#: offered, under the rules of the day). Only these keep the ``settings``
+#: the file was judged by; a failed search or transfer says nothing about
+#: the copies.
+NO_COPY_REASONS = (
+    'no_results',
+    'no_match',
+    'weak_match',
+    'low_confidence',
+    'quality_filtered',
+    'not_better',
+    'copy_is_transcode',
+    'tag_mismatch',
+    'length_mismatch',
+    'unreadable',
+)
 
 _COLUMNS = (
     'file, content_key, source, status, reason, detail, real_kbps, '
-    'tried_at, new_file'
+    'tried_at, new_file, settings'
 )
 
 
@@ -62,7 +78,7 @@ class YoutubeUpgradeStore:
             self._init_db()
 
     def _init_db(self) -> None:
-        # On PostgreSQL migration 0010 created them.
+        # On PostgreSQL migrations 0010 and 0016 made them.
         with self.db.connect() as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS youtube_upgrade_files (
@@ -74,9 +90,22 @@ class YoutubeUpgradeStore:
                     detail TEXT NOT NULL DEFAULT '',
                     real_kbps INTEGER,
                     tried_at TEXT,
-                    new_file TEXT NOT NULL DEFAULT ''
+                    new_file TEXT NOT NULL DEFAULT '',
+                    settings TEXT NOT NULL DEFAULT ''
                 )
             """)
+            columns = {
+                r['name']
+                for r in conn.execute(
+                    'PRAGMA table_info(youtube_upgrade_files)'
+                )
+            }
+            if 'settings' not in columns:
+                # A table from before the rules were remembered.
+                conn.execute(
+                    'ALTER TABLE youtube_upgrade_files ADD COLUMN '
+                    "settings TEXT NOT NULL DEFAULT ''"
+                )
             conn.execute(
                 'CREATE INDEX IF NOT EXISTS idx_youtube_upgrade_status '
                 'ON youtube_upgrade_files (status)'
@@ -131,7 +160,7 @@ class YoutubeUpgradeStore:
                     conn.execute(
                         'UPDATE youtube_upgrade_files SET content_key = ?, '
                         'source = ?, real_kbps = ?, status = ?, reason = ?, '
-                        "detail = ?, new_file = '' "
+                        "detail = ?, new_file = '', settings = '' "
                         'WHERE file = ?',
                         (
                             key,
@@ -182,19 +211,24 @@ class YoutubeUpgradeStore:
         reason: str = '',
         detail: str = '',
         new_file: str = '',
+        settings: str = '',
     ) -> int:
         """Record *file*'s outcome; how many rows were updated (0 when
-        the file isn't known)."""
+        the file isn't known). *settings* (see
+        :mod:`downtify.upgrade.copy_rules`) is always written, so any
+        outcome without it clears what an earlier try left."""
 
         with self.db.connect() as conn:
             return conn.execute(
                 'UPDATE youtube_upgrade_files SET status = ?, reason = ?, '
-                'detail = ?, new_file = ?, tried_at = ? WHERE file = ?',
+                'detail = ?, new_file = ?, settings = ?, tried_at = ? '
+                'WHERE file = ?',
                 (
                     status,
                     str(reason or '')[:60],
                     str(detail or '')[:300],
                     str(new_file or ''),
+                    str(settings or ''),
                     _now(),
                     file,
                 ),
@@ -270,7 +304,8 @@ class YoutubeUpgradeStore:
 
         again = (
             "UPDATE youtube_upgrade_files SET status = 'waiting', "
-            "reason = '', detail = '' WHERE status = 'failed' AND reason "
+            "reason = '', detail = '', settings = '' "
+            "WHERE status = 'failed' AND reason "
         )
         with self.db.connect() as conn:
             if reasons is None:
