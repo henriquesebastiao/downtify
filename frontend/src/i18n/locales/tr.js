@@ -363,6 +363,11 @@ export default {
       'Downtify yeniden başladığında bunlar çalışıyordu ya da sırada bekliyordu.',
     startAgain: 'Yeniden başlat',
     startTitle: 'İş başlat',
+    ratingsHint:
+      'Navidrome’daki şarkılarına Deezer’daki popülerliğine göre 0–5 yıldız verir, tıpkı dztnr gibi. Yıldızlar Ayarlar’daki Navidrome hesabına aittir.',
+    ratingsNeedNavidrome:
+      'Şarkılarına yıldız vermek için Ayarlar’da Navidrome’u aç.',
+    ratingsSaveFailed: 'Puanlama seçenekleri kaydedilemedi',
     start: 'Başlat',
     started: 'Başlatıldı',
     startFailed: 'İş başlatılamadı',
@@ -2391,6 +2396,10 @@ export default {
     pacingGroup: 'Hız',
     parallel: 'Eşzamanlı indirmeler',
     parallelHint: 'Aynı anda kaç şarkı indirileceği veya eşitleneceği.',
+    maintenanceSlots: 'Bakım için yuvalar',
+    maintenanceSlotsHint:
+      'Yalnızca bakım işlerinin kullandığı ek indirme yuvaları: Düşük bit hızını değiştir ve YouTube indirmelerini yükselt. Normal indirmeler bunları asla kullanmaz, bakım da onlarınkini asla kullanmaz. Kapalı: Eşzamanlı indirmeleri paylaşırlar.',
+    maintenanceSlotsOff: 'Kapalı (ortak)',
     delay: 'İndirmeler arası bekleme',
     delayHint:
       'Büyük çalma listelerinde bot gibi görünmemek için şarkılar arasında bekle.',
@@ -2475,8 +2484,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Zaman damgası olmayan sözleri atlar ve sonraki sağlayıcıya sorar. Kitaplığı yükselt de yalnızca düz sözü olan parçaları sözsüz sayar. Senkronize sözler bunların yerini alır, dosyanın kendi etiketlerinde de.',
     ratingsGroup: "Deezer'dan puanlar",
-    ratingsHint:
-      'Navidrome’daki şarkılarına Deezer’daki popülerliğine göre 0–5 yıldız verir, tıpkı dztnr gibi. Yıldızlar yukarıdaki Navidrome hesabına aittir.',
+    ratingsMoved: 'Bakım’a taşındı',
+    ratingsMovedHint:
+      'Şarkılarını Deezer ile puanlama artık Bakım sayfasında, diğer kitaplık işlerinin yanında kendi panelinde.',
+    ratingsOpenMaintenance: 'Bakım’ı aç',
     ratingsRepeat: 'Tekrarla',
     ratingsRepeatOff: 'Kapalı',
     ratingsRepeatDaily: 'Her gün',

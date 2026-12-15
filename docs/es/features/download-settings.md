@@ -96,6 +96,15 @@ Controla cuántas canciones se descargan a la vez. Elige un valor predefinido (1
 
 El límite se aplica a toda descarga por lotes — descargas de playlists/álbumes, el endpoint de la cola por lotes y las [importaciones de biblioteca](library-import.md) por CSV — y a las consultas de la sincronización de **[Carpetas de música existentes](external-library.md)** (letras, portadas, género). También se aplica a las comprobaciones del [Monitor de playlists](playlist-monitor.md): las descargas de un seguimiento esperan un hueco libre como cualquier otra y aparecen en espera en la cola, así que añadir muchos seguimientos a la vez, **Comprobar ahora** o **Descargar todo lo que falta** nunca lanzan más descargas que este límite. Cambiar este valor en Ajustes surte efecto de inmediato sin reiniciar; el servidor limita cualquier valor fuera de `1–30`.
 
+## Espacios para mantenimiento
+
+Espacios de descarga solo para las tareas de mantenimiento: reemplazar canciones del [informe de bitrate bajo](low-bitrate-report.md) y [Mejorar descargas de YouTube](youtube-upgrade.md). **Reemplazar audio** en la Biblioteca es un arreglo a mano, así que sigue usando los espacios normales. Elige **Desactivado (compartidos)**, el valor por defecto, o **de 1 a 8**.
+
+- **Desactivado**: estas tareas comparten los espacios de **Descargas simultáneas** con todas las demás descargas, como antes.
+- **De 1 a 8**: reciben ese número de espacios propios, además de **Descargas simultáneas**. Las descargas normales nunca los usan, y las tareas de mantenimiento nunca usan los normales, así que una mejora larga no espera a tus descargas y tus descargas nunca la esperan. Con 8 descargas simultáneas y 2 espacios para mantenimiento, se descargan hasta 10 canciones a la vez.
+
+**Mejorar descargas de YouTube** trabaja entonces en tantas canciones a la vez como espacios haya, y ya no espera a que terminen tus descargas (una cola en pausa la sigue deteniendo). Las búsquedas y transferencias de slskd de estas tareas usan los mismos espacios. El límite de contenedor recomendado en la página [Mantenimiento](maintenance.md) cuenta estos espacios como descargas. Un cambio se aplica sin reiniciar.
+
 ## Pausa entre descargas
 
 Hace que Downtify espere un número configurable de segundos al terminar una canción antes de empezar la siguiente, en lugar de lanzar las peticiones seguidas.

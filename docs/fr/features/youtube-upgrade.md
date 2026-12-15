@@ -31,7 +31,7 @@ Quand la correspondance est nette, Downtify télécharge la copie et la vérifie
 
 Une copie dont le son ne peut être jugé ni dans un sens ni dans l’autre est prise aussi : elle a déjà passé toutes les autres vérifications. Quand il n’y a que des correspondances approximatives (par exemple un nom de fichier sans artiste, qui pourrait être une autre version), rien n’est téléchargé et le morceau reste la copie YouTube, sous **Correspondances faibles seulement**.
 
-Downtify ménage slskd : un morceau à la fois, une demi-minute entre deux morceaux, et aucune amélioration tant que vos propres téléchargements sont en cours ou attendent dans la [file de téléchargement](download-queue.md). Une file de téléchargement en pause le retient aussi, même vide : la page indique alors **En attente : votre file de téléchargement est en pause**, avec un bouton vers la file.
+Downtify ménage slskd : un morceau à la fois, une demi-minute entre deux morceaux, et aucune amélioration tant que vos propres téléchargements sont en cours ou attendent dans la [file de téléchargement](download-queue.md). Une file de téléchargement en pause le retient aussi, même vide : la page indique alors **En attente : votre file de téléchargement est en pause**, avec un bouton vers la file. Avec les [Emplacements pour la maintenance](download-settings.md#slots-for-maintenance) activés, il travaille sur autant de morceaux à la fois dans ses propres emplacements, et n’attend plus vos téléchargements (une file en pause le retient toujours).
 
 ## Le lancer
 

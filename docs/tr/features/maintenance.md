@@ -16,6 +16,7 @@ Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.m
 - **Sırada bekleyenler**: başlamaya hazır ama sırasını bekleyen işler, sırayla. **Kaldır** birini sıradan çıkarır.
 - **Yeniden başlatmayla durdurulanlar**: Downtify yeniden başlatıldığında çalışan veya bekleyen işler. Sayfanın işi kendisinin başlatabildiği yerde **Yeniden başlat** onu baştan başlatır. Aksi halde **Aç** seni işin ekranına götürür.
 - **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve ses seviyesi taraması). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar.
+- **Deezer’dan puanlar**: Navidrome’daki şarkılarına Deezer’daki popülerliğine göre yıldız verir; seçenekleri ve **Şimdi çalıştır** düğmesi buradadır. Eskiden **Ayarlar → Navidrome** altındaydı; bkz. [Deezer’dan puanlar](navidrome-ratings.md).
 - **Son işler**: biten, durdurulan veya başarısız olan son işler.
 
 Sayfa birkaç saniyede bir kendiliğinden yenilenir; bu yüzden yeniden yükledikten sonra veya başka bir cihazda doğrudur. Bu işlerin ekranları olduğu yerde kalır; artık bir iş sırasını beklerken bunu da söylerler.
@@ -73,7 +74,7 @@ Sayfa dört parçayı toplar ve toplamı tam GB'a yukarı yuvarlar:
 | Aynı anda indirmeler  | Her [paralel indirme](download-settings.md#parallel-downloads) için yaklaşık 60 MB |
 | Bir büyük iş için pay | Yaklaşık 840 MB                                                                    |
 
-Boyutlar, Downtify'ın 70.000 şarkılık bir kütüphanede ölçülmesinden gelir; indirme boyutu bir tahmindir, çünkü o testte indirme yapılmadı. Örneğin 70.000 şarkı ve 8 paralel indirme 340 + 840 + 480 + 840 = 2.500 MB eder, yani sayfa **3 GB** önerir. Bunu söz olarak değil, iyi bir başlangıç noktası olarak gör: gerçek kütüphanelerde etiketler daha uzun, kapaklar daha büyük ve kopyalar test kütüphanesinden daha fazladır.
+Bakım indirmeleri için yuvalar (Ayarlar → İndirmeler) burada eşzamanlı indirme sayılır. Boyutlar, Downtify'ın 70.000 şarkılık bir kütüphanede ölçülmesinden gelir; indirme boyutu bir tahmindir, çünkü o testte indirme yapılmadı. Örneğin 70.000 şarkı ve 8 paralel indirme 340 + 840 + 480 + 840 = 2.500 MB eder, yani sayfa **3 GB** önerir. Bunu söz olarak değil, iyi bir başlangıç noktası olarak gör: gerçek kütüphanelerde etiketler daha uzun, kapaklar daha büyük ve kopyalar test kütüphanesinden daha fazladır.
 
 ## Kapsayıcıya bellek sınırı koymak
 

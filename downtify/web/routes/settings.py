@@ -56,6 +56,7 @@ from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
 )
 from downtify.maintenance import memory
+from downtify.maintenance import slots as maintenance_slots
 from downtify.metadata import musicbrainz
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
@@ -276,6 +277,8 @@ async def update_settings_endpoint(
                 state.settings[key] = app_settings.clamp_parallel_downloads(
                     raw_value
                 )
+            elif key == 'maintenance_download_slots':
+                state.settings[key] = maintenance_slots.clamp(raw_value)
             elif key == 'min_free_space_gb':
                 state.settings[key] = disk_guard.min_free_gb({key: raw_value})
             elif key == 'memory_budget_gb':
@@ -398,6 +401,7 @@ async def update_settings_endpoint(
                 'slskd',
                 'deemix',
                 'max_parallel_downloads',
+                'maintenance_download_slots',
                 'avoid_formats',
                 'format',
             } & set(payload):
@@ -482,6 +486,18 @@ async def update_settings_endpoint(
         if 'max_parallel_downloads' in payload:
             state.download_semaphore = asyncio.Semaphore(
                 state.settings['max_parallel_downloads']
+            )
+            reset_slskd_parallelism(
+                app_settings.effective_slskd_settings(state.settings)
+            )
+        if 'maintenance_download_slots' in payload and (
+            maintenance_slots.dedicated(state.settings)
+            != maintenance_slots.dedicated(previous)
+        ):
+            # A new pool: maintenance downloads already running keep the
+            # slot they hold in the old one.
+            state.maintenance_semaphore = maintenance_slots.build(
+                state.settings
             )
             reset_slskd_parallelism(
                 app_settings.effective_slskd_settings(state.settings)

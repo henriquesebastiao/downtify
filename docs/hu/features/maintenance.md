@@ -16,6 +16,7 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
 - **Sorban áll**: indulásra kész, de a sorára váró feladatok sorrendben. Az **Eltávolítás** kivesz egyet a sorból.
 - **Újraindítás miatt leállt**: feladatok, amelyek futottak vagy vártak, amikor a Downtify újraindult. Ahol az oldal maga el tudja indítani a feladatot, az **Indítás újra** az elejétől indítja. Egyébként a **Megnyitás** a feladat képernyőjére visz.
 - **Feladat indítása**: a választást nem igénylő feladatok (a Doktor állapotellenőrzése, hibás dalok keresése, átalakítandó formátumok keresése és a hangerő-vizsgálat). A választást igénylő feladatok, például a [könyvtárfrissítés](library-upgrade.md) és az [alacsony bitráta jelentés](low-bitrate-report.md), inkább a saját képernyőjüket nyitják meg.
+- **Értékelések a Deezerről**: csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, a beállításaival és a **Futtatás most** gombbal. Korábban a **Beállítások → Navidrome** alatt volt; lásd: [Értékelések a Deezerről](navidrome-ratings.md).
 - **Legutóbbiak**: az utolsó befejezett, leállított vagy sikertelen feladatok.
 
 Az oldal néhány másodpercenként magától frissül, így újratöltés után vagy másik eszközön is pontos. E feladatok képernyői a helyükön maradnak; mostantól azt is jelzik, ha egy feladat a sorára vár.
@@ -73,7 +74,7 @@ Az oldal négy részt összead, és az összeget egész GB-ra kerekíti felfelé
 | Egyidejű letöltések      | Körülbelül 60 MB minden [párhuzamos letöltéshez](download-settings.md#parallel-downloads) |
 | Hely egy nagy feladatnak | Körülbelül 840 MB                                                                         |
 
-A méretek a Downtify 70 000 dalos könyvtáron végzett méréséből származnak; a letöltések mérete becslés, mert abban a tesztben nem volt letöltés. Például 70 000 dal és 8 párhuzamos letöltés 340 + 840 + 480 + 840 = 2500 MB, ezért az oldal **3 GB**-ot javasol. Tekintsd jó kiindulópontnak, nem ígéretnek: a valódi könyvtárakban hosszabbak a címkék, nagyobbak a borítók és több a duplikátum, mint a tesztkönyvtárban.
+A karbantartási letöltések helyei (Beállítások → Letöltések) itt párhuzamos letöltésnek számítanak. A méretek a Downtify 70 000 dalos könyvtáron végzett méréséből származnak; a letöltések mérete becslés, mert abban a tesztben nem volt letöltés. Például 70 000 dal és 8 párhuzamos letöltés 340 + 840 + 480 + 840 = 2500 MB, ezért az oldal **3 GB**-ot javasol. Tekintsd jó kiindulópontnak, nem ígéretnek: a valódi könyvtárakban hosszabbak a címkék, nagyobbak a borítók és több a duplikátum, mint a tesztkönyvtárban.
 
 ## Memóriakorlát beállítása a konténernek
 

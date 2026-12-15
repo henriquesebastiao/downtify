@@ -1208,6 +1208,9 @@ class Downloader:
             'max_parallel_downloads': _int(
                 raw.get('max_parallel_downloads'), 3, 1, 8
             ),
+            'maintenance_download_slots': _int(
+                raw.get('maintenance_download_slots'), 0, 0, 8
+            ),
         }
 
     def _resolve_source(

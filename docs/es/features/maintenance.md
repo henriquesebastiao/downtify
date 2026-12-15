@@ -16,6 +16,7 @@ Solo los administradores ven la página (consulta [Usuarios e inicio de sesión]
 - **En espera**: trabajos listos para empezar que esperan su turno, en orden. **Quitar** saca uno de la fila.
 - **Detenidos por un reinicio**: trabajos que estaban en marcha o esperando cuando se reinició Downtify. Donde la página puede iniciar el trabajo por sí misma, **Empezar de nuevo** lo hace, desde el principio. Si no, **Abrir** te lleva a la pantalla del trabajo.
 - **Iniciar un trabajo**: los trabajos que no necesitan elegir nada (la revisión de salud del Doctor, buscar canciones dañadas, buscar formatos para convertir y el análisis de volumen). Los trabajos que necesitan elecciones, como la [mejora de la biblioteca](library-upgrade.md) y el [informe de baja tasa de bits](low-bitrate-report.md), abren su propia pantalla.
+- **Valoraciones de Deezer**: da a tus canciones en Navidrome estrellas según su popularidad en Deezer, con sus opciones y su botón **Ejecutar ahora**. Antes estaba en **Ajustes → Navidrome**; consulta [Valoraciones de Deezer](navidrome-ratings.md).
 - **Recientes**: los últimos trabajos que terminaron, se detuvieron o fallaron.
 
 La página se actualiza sola cada pocos segundos, así que es correcta al recargarla o al abrirla en otro dispositivo. Las pantallas de estos trabajos siguen donde estaban; ahora indican cuándo un trabajo espera su turno.
@@ -73,7 +74,7 @@ La página suma cuatro partes y redondea el total hacia arriba a GB enteros:
 | Descargas a la vez            | Unos 60 MB por cada [descarga en paralelo](download-settings.md#parallel-downloads) |
 | Margen para un trabajo grande | Unos 840 MB                                                                         |
 
-Los tamaños salen de medir Downtify con una biblioteca de 70.000 canciones; el tamaño de las descargas es una estimación, porque en esa prueba no se hicieron descargas. Por ejemplo, 70.000 canciones y 8 descargas en paralelo dan 340 + 840 + 480 + 840 = 2.500 MB, así que la página recomienda **3 GB**. Tómalo como un buen punto de partida, no como una promesa: las bibliotecas reales tienen etiquetas más largas, carátulas más grandes y más duplicados que la de la prueba.
+Los espacios para descargas de mantenimiento (Ajustes → Descargas) cuentan aquí como descargas simultáneas. Los tamaños salen de medir Downtify con una biblioteca de 70.000 canciones; el tamaño de las descargas es una estimación, porque en esa prueba no se hicieron descargas. Por ejemplo, 70.000 canciones y 8 descargas en paralelo dan 340 + 840 + 480 + 840 = 2.500 MB, así que la página recomienda **3 GB**. Tómalo como un buen punto de partida, no como una promesa: las bibliotecas reales tienen etiquetas más largas, carátulas más grandes y más duplicados que la de la prueba.
 
 ## Poner un límite de memoria al contenedor
 
