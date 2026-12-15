@@ -343,6 +343,7 @@ async def replace_track_audio(request: Request) -> dict[str, Any]:
         # replaces again instead of downloading a new track.
         'replace': {'file': file, 'video_id': video_id},
     }
+    download_service.mark_queued_by(song, 'replace')
     job_id = download_service.register_job(song, status='downloading')
     _replacing.add(file)
     await activity_service.log_activity(
