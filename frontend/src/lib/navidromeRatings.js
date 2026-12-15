@@ -173,3 +173,19 @@ export function useNavidromeRatings(getOptions) {
 
   return { view, runError, starting, refresh, start, stop, dispose }
 }
+
+// The choices of the "Repeat" (`repeat`) or "Stars from" (`grading`)
+// option, labelled in the page's language.
+const RATING_CHOICES = {
+  repeat: ['off', 'daily', 'weekly', 'monthly'],
+  grading: ['absolute', 'artist', 'album'],
+}
+export function ratingChoices(option, t) {
+  const prefix = option === 'repeat' ? 'Repeat' : 'Grading'
+  return (RATING_CHOICES[option] || []).map((value) => ({
+    value,
+    label: t(
+      `settings.ratings${prefix}${value[0].toUpperCase()}${value.slice(1)}`
+    ),
+  }))
+}

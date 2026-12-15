@@ -91,6 +91,7 @@ from downtify.library.video_posters import VideoPosters
 from downtify.library.visibility import LibraryVisibility
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import slots as maintenance_slots
 from downtify.metadata import spotify_hashes
 from downtify.monitor import watch_reads
 from downtify.monitor.core import (
@@ -641,6 +642,9 @@ def build_app() -> FastAPI:
                 app_state.state.settings.get('max_parallel_downloads', 3)
             )
         )
+        app_state.state.maintenance_semaphore = maintenance_slots.build(
+            app_state.state.settings
+        )
         db_path = db_runtime.db_target('monitor', paths.DATABASE_DIR)
         with timings.step('opening the watch database'):
             app_state.state.monitor_db = PlaylistMonitorDB(db_path)
@@ -1045,6 +1049,9 @@ def build_app() -> FastAPI:
             )
         )
     )
+    from downtify.radio_routes import router as radio_router  # noqa: PLC0415
+
+    app.include_router(radio_router)
     for api_router in routers.ROUTERS:
         app.include_router(api_router)
 

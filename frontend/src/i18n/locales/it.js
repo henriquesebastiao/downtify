@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: 'Radio',
+    description: 'Collega Downtify a una stazione SUB/WAVE.',
+    connection: 'Indirizzo API SUB/WAVE',
+    noEndpoint: 'Imposta DOWNTIFY_SUBWAVE_URL sul server Downtify.',
+    check: 'Verifica connessione',
+    enable: 'Abilita la radio',
+    enableHint: 'Consenti di ascoltare la radio e scegliere il programma in Downtify.',
+    transition: 'Profilo di transizione',
+    transitionHint: 'Si applica prima della riproduzione quando non ci sono ascoltatori.',
+    station: 'Impostazioni della stazione',
+    short: 'Dissolvenza breve · 4 s',
+    steady: 'Dissolvenza bilanciata · 10 s',
+    long: 'Dissolvenza lunga · 16 s',
+    pending: 'Profilo di transizione in attesa.',
+    connected: 'API e credenziali SUB/WAVE verificate.',
+    failed: 'Impossibile verificare o salvare le impostazioni SUB/WAVE.',
+  },
   artistSuggestions: {
     title: 'Artisti da seguire',
     listening: 'In base ai tuoi ascolti',
@@ -406,6 +424,11 @@ export default {
       'Erano in corso o in attesa quando Downtify si è riavviato.',
     startAgain: 'Riavvia',
     startTitle: 'Avvia un lavoro',
+    ratingsHint:
+      'Dà ai tuoi brani in Navidrome da 0 a 5 stelle in base alla popolarità su Deezer, come dztnr. Le stelle appartengono all’account Navidrome delle Impostazioni.',
+    ratingsNeedNavidrome:
+      'Attiva Navidrome nelle Impostazioni per dare stelle ai tuoi brani.',
+    ratingsSaveFailed: 'Impossibile salvare le opzioni delle valutazioni',
     start: 'Avvia',
     started: 'Avviato',
     startFailed: 'Impossibile avviare il lavoro',
@@ -2527,6 +2550,10 @@ export default {
     parallel: 'Download in parallelo',
     parallelHint:
       'Quanti brani vengono scaricati o sincronizzati contemporaneamente.',
+    maintenanceSlots: 'Posti per la manutenzione',
+    maintenanceSlotsHint:
+      'Posti di download in più usati solo dalle operazioni di manutenzione: Sostituisci bitrate basso e Migliora download da YouTube. I download normali non li usano mai, e la manutenzione non usa mai i loro. Disattivato: condividono Download in parallelo.',
+    maintenanceSlotsOff: 'Disattivato (condivisi)',
     delay: 'Pausa tra i download',
     delayHint:
       'Attendi tra un brano e l’altro per sembrare meno un bot sulle playlist grandi.',
@@ -2612,8 +2639,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Salta i testi senza tempi e chiedi invece alla fonte successiva. Migliora la libreria conterà allora come mancanti i brani con solo testi semplici, e i testi sincronizzati che trova li sostituiranno, anche nei tag del file.',
     ratingsGroup: 'Valutazioni da Deezer',
-    ratingsHint:
-      'Assegna ai tuoi brani in Navidrome da 0 a 5 stelle in base alla loro popolarità su Deezer, come dztnr. Le stelle appartengono all’account Navidrome indicato sopra.',
+    ratingsMoved: 'Spostato in Manutenzione',
+    ratingsMovedHint:
+      'La valutazione dei brani con Deezer ora ha un suo pannello nella pagina Manutenzione, accanto alle altre operazioni sulla libreria.',
+    ratingsOpenMaintenance: 'Apri Manutenzione',
     ratingsRepeat: 'Ripeti',
     ratingsRepeatOff: 'Mai',
     ratingsRepeatDaily: 'Ogni giorno',

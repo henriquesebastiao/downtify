@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Radio",
+    description: "Downtify mit einem SUB/WAVE-Sender verbinden.",
+    connection: "SUB/WAVE-API-Adresse",
+    noEndpoint: "DOWNTIFY_SUBWAVE_URL auf dem Downtify-Server setzen.",
+    check: "Verbindung prüfen",
+    enable: "Radio aktivieren",
+    enableHint: "Wiedergabe und Programmauswahl in Downtify erlauben.",
+    transition: "Übergangsstil",
+    transitionHint: "Wird vor dem Abspielen übernommen, sobald niemand zuhört.",
+    station: "Sendereinstellungen",
+    short: "Kurze Überblendung · 4 s",
+    steady: "Gleichmäßige Überblendung · 10 s",
+    long: "Lange Überblendung · 16 s",
+    pending: "Der Übergangsstil wird noch angewendet.",
+    connected: "SUB/WAVE-API und Zugangsdaten geprüft.",
+    failed: "SUB/WAVE-Einstellungen konnten nicht geprüft oder gespeichert werden.",
+  },
   artistSuggestions: {
     title: 'Künstler zum Folgen',
     listening: 'Nach deinem Hörverlauf',
@@ -404,6 +422,12 @@ export default {
       'Diese liefen oder warteten, als Downtify neu gestartet wurde.',
     startAgain: 'Neu starten',
     startTitle: 'Aufgabe starten',
+    ratingsHint:
+      'Gibt deinen Songs in Navidrome 0–5 Sterne nach ihrer Beliebtheit bei Deezer, wie dztnr. Die Sterne gehören dem Navidrome-Konto aus den Einstellungen.',
+    ratingsNeedNavidrome:
+      'Schalte Navidrome in den Einstellungen ein, um deinen Songs Sterne zu geben.',
+    ratingsSaveFailed:
+      'Die Bewertungsoptionen konnten nicht gespeichert werden',
     start: 'Starten',
     started: 'Gestartet',
     startFailed: 'Die Aufgabe konnte nicht gestartet werden',
@@ -2495,6 +2519,10 @@ export default {
     parallel: 'Parallele Downloads',
     parallelHint:
       'Wie viele Titel gleichzeitig heruntergeladen oder synchronisiert werden.',
+    maintenanceSlots: 'Plätze für die Wartung',
+    maintenanceSlotsHint:
+      'Zusätzliche Download-Plätze nur für Wartungsaufgaben: Ersetzen bei niedriger Bitrate und YouTube-Downloads verbessern. Normale Downloads nutzen sie nie, und die Wartung nutzt nie deren Plätze. Aus: Sie teilen sich Parallele Downloads.',
+    maintenanceSlotsOff: 'Aus (geteilt)',
     delay: 'Pause zwischen Downloads',
     delayHint:
       'Warte zwischen Titeln, damit große Playlists weniger automatisiert wirken.',
@@ -2580,8 +2608,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Songtexte ohne Zeitstempel werden übersprungen, stattdessen wird der nächste Anbieter gefragt. „Bibliothek verbessern“ zählt dann Titel mit nur einfachem Text als fehlend. Synchronisierte Texte ersetzen sie dann, auch in den Tags der Datei selbst.',
     ratingsGroup: 'Bewertungen von Deezer',
-    ratingsHint:
-      'Vergibt an deine Songs in Navidrome 0–5 Sterne danach, wie beliebt sie auf Deezer sind – wie dztnr. Die Sterne gehören zum oben eingetragenen Navidrome-Konto.',
+    ratingsMoved: 'In die Wartung verschoben',
+    ratingsMovedHint:
+      'Das Bewerten deiner Songs über Deezer hat jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
+    ratingsOpenMaintenance: 'Wartung öffnen',
     ratingsRepeat: 'Wiederholen',
     ratingsRepeatOff: 'Aus',
     ratingsRepeatDaily: 'Jeden Tag',

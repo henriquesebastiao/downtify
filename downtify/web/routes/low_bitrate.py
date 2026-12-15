@@ -51,6 +51,7 @@ from downtify.library.catalog import (
 from downtify.library.paths import library_stored_path
 from downtify.library.trash import TrashError
 from downtify.maintenance import gate as maintenance_gate
+from downtify.maintenance import slots as maintenance_slots
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import library_events, playlist_sync
@@ -478,7 +479,8 @@ async def _run(
             raise
         return downloaded, new, figures
 
-    sem = app_state.state.download_semaphore
+    # Its own slots when "Slots for maintenance" is on.
+    sem = maintenance_slots.semaphore()
     try:
         async with sem if sem is not None else contextlib.nullcontext():
             if not await download_service.queue_turn(job_id, job, song):

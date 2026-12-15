@@ -145,6 +145,8 @@
           </ul>
         </UiPanel>
 
+        <RatingsPanel />
+
         <UiPanel :title="t('maintenance.recentTitle')">
           <ul
             v-if="view.history.length"
@@ -183,6 +185,7 @@ import { ref } from 'vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
 import JobRow from '/src/components/maintenance/JobRow.vue'
 import MemoryPanel from '/src/components/maintenance/MemoryPanel.vue'
+import RatingsPanel from '/src/components/maintenance/RatingsPanel.vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'

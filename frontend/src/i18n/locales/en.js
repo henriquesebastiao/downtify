@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: 'Radio',
+    description: 'Connect Downtify to a SUB/WAVE station.',
+    connection: 'SUB/WAVE API address',
+    noEndpoint: 'Set DOWNTIFY_SUBWAVE_URL on the Downtify server.',
+    check: 'Check connection',
+    enable: 'Enable radio',
+    enableHint: 'Allow listening and programme selection in Downtify.',
+    transition: 'Transition profile',
+    transitionHint: 'Applies before listening once the station has no listeners.',
+    station: 'Station settings',
+    short: 'Short fade · 4 s',
+    steady: 'Even fade · 10 s',
+    long: 'Long fade · 16 s',
+    pending: 'Transition profile waiting to apply.',
+    connected: 'SUB/WAVE API and credentials verified.',
+    failed: 'SUB/WAVE settings could not be verified or saved.',
+  },
   artistSuggestions: {
     title: 'Artists to follow',
     listening: 'Based on your listening',
@@ -386,6 +404,11 @@ export default {
     interruptedHint: 'These were running or waiting when Downtify restarted.',
     startAgain: 'Start again',
     startTitle: 'Start a job',
+    ratingsHint:
+      'Gives your songs in Navidrome 0–5 stars from how popular they are on Deezer, like dztnr. The stars belong to the Navidrome account in Settings.',
+    ratingsNeedNavidrome:
+      'Turn on Navidrome in Settings to give your songs stars.',
+    ratingsSaveFailed: "Couldn't save the ratings options",
     start: 'Start',
     started: 'Started',
     startFailed: "Couldn't start the job",
@@ -2450,6 +2473,10 @@ export default {
     pacingGroup: 'Pacing',
     parallel: 'Parallel downloads',
     parallelHint: 'How many songs download or sync at the same time.',
+    maintenanceSlots: 'Slots for maintenance',
+    maintenanceSlotsHint:
+      'Extra download slots only maintenance jobs use: Low-bitrate Replace and Upgrade YouTube downloads. Normal downloads never take them, and maintenance never takes theirs. Off: they share Parallel downloads.',
+    maintenanceSlotsOff: 'Off (shared)',
     delay: 'Pause between downloads',
     delayHint: 'Wait between songs to look less like a bot on big playlists.',
     maxDuration: 'Longest track taken',
@@ -2531,8 +2558,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Skip lyrics without timestamps and ask the next provider instead. Upgrade library then counts tracks with only plain lyrics as missing, and synced lyrics it finds replace them, in the file’s own tags too.',
     ratingsGroup: 'Ratings from Deezer',
-    ratingsHint:
-      'Gives your songs in Navidrome 0–5 stars from how popular they are on Deezer, like dztnr. The stars belong to the Navidrome account above.',
+    ratingsMoved: 'Moved to Maintenance',
+    ratingsMovedHint:
+      'Rating your songs from Deezer now has its own panel on the Maintenance page, beside the other library jobs.',
+    ratingsOpenMaintenance: 'Open Maintenance',
     ratingsRepeat: 'Repeat',
     ratingsRepeatOff: 'Off',
     ratingsRepeatDaily: 'Every day',

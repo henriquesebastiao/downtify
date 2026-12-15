@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: 'Radio',
+    description: 'Rattachez Downtify à une antenne SUB/WAVE.',
+    connection: 'Adresse de l’API SUB/WAVE',
+    noEndpoint: 'Renseignez DOWNTIFY_SUBWAVE_URL sur le serveur Downtify.',
+    check: 'Vérifier la connexion',
+    enable: 'Activer la radio',
+    enableHint: 'Autoriser l’écoute et le choix des programmes dans Downtify.',
+    transition: 'Style de transition',
+    transitionHint: 'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
+    station: 'Réglages de l’antenne',
+    short: 'Fondu court · 4 s',
+    steady: 'Fondu équilibré · 10 s',
+    long: 'Fondu long · 16 s',
+    pending: 'Le style de transition est en attente d’application.',
+    connected: 'API SUB/WAVE et accès vérifiés.',
+    failed: 'Impossible de vérifier ou d’enregistrer les réglages SUB/WAVE.',
+  },
   artistSuggestions: {
     title: 'Artistes à suivre',
     listening: 'D’après vos écoutes',
@@ -405,6 +423,11 @@ export default {
       'Ils tournaient ou attendaient quand Downtify a redémarré.',
     startAgain: 'Relancer',
     startTitle: 'Lancer un travail',
+    ratingsHint:
+      'Donne à vos morceaux dans Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer, comme dztnr. Les étoiles appartiennent au compte Navidrome des Réglages.',
+    ratingsNeedNavidrome:
+      'Activez Navidrome dans les Réglages pour donner des étoiles à vos morceaux.',
+    ratingsSaveFailed: 'Impossible d’enregistrer les options de notes',
     start: 'Lancer',
     started: 'Lancé',
     startFailed: 'Impossible de lancer le travail',
@@ -2484,6 +2507,10 @@ export default {
     pacingGroup: 'Cadence',
     parallel: 'Téléchargements simultanés',
     parallelHint: 'Nombre de titres téléchargés ou synchronisés en même temps.',
+    maintenanceSlots: 'Emplacements pour la maintenance',
+    maintenanceSlotsHint:
+      'Emplacements de téléchargement en plus, réservés aux tâches de maintenance : Remplacer les débits faibles et Améliorer les téléchargements YouTube. Les téléchargements normaux ne les prennent jamais, et la maintenance ne prend jamais les leurs. Désactivé : ils partagent les Téléchargements simultanés.',
+    maintenanceSlotsOff: 'Désactivé (partagés)',
     delay: 'Pause entre téléchargements',
     delayHint:
       'Attendre entre les titres pour ressembler moins à un robot sur les grandes playlists.',
@@ -2568,8 +2595,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Ignore les paroles sans horodatage et interroge le fournisseur suivant. Améliorer la bibliothèque compte alors les titres n’ayant que des paroles simples comme sans paroles. Les paroles synchronisées les remplacent, y compris dans les tags du fichier.',
     ratingsGroup: 'Notes depuis Deezer',
-    ratingsHint:
-      'Attribue à tes morceaux dans Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer, comme dztnr. Les étoiles appartiennent au compte Navidrome ci-dessus.',
+    ratingsMoved: 'Déplacé dans Maintenance',
+    ratingsMovedHint:
+      'Noter vos morceaux avec Deezer a maintenant son propre panneau sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
+    ratingsOpenMaintenance: 'Ouvrir Maintenance',
     ratingsRepeat: 'Répéter',
     ratingsRepeatOff: 'Désactivé',
     ratingsRepeatDaily: 'Tous les jours',

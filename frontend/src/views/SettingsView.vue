@@ -137,6 +137,7 @@
                 />
               </SettingRow>
             </SettingGroup>
+            <RadioSettings v-if="auth.isAdmin.value" />
             <NormalizationSettings />
             <SettingGroup :title="t('settings.playlistsGroup')">
               <SettingRow
@@ -881,6 +882,16 @@
                 />
               </SettingRow>
               <SettingRow
+                :label="t('settings.maintenanceSlots')"
+                :description="t('settings.maintenanceSlotsHint')"
+              >
+                <UiSelect
+                  v-model="s.maintenance_download_slots"
+                  :options="maintenanceSlotOptions"
+                  :label="t('settings.maintenanceSlots')"
+                />
+              </SettingRow>
+              <SettingRow
                 :label="t('settings.delay')"
                 :description="t('settings.delayHint')"
                 stacked
@@ -1203,41 +1214,20 @@
             <SettingGroup
               v-if="s.navidrome.enabled"
               :title="t('settings.ratingsGroup')"
-              :description="t('settings.ratingsHint')"
             >
-              <SettingRow :label="t('settings.ratingsRepeat')">
-                <UiSelect
-                  v-model="s.navidrome_ratings.repeat"
-                  :options="ratingsRepeatOptions"
-                  :label="t('settings.ratingsRepeat')"
-                />
-              </SettingRow>
               <SettingRow
-                :label="t('settings.ratingsSkipRated')"
-                :description="t('settings.ratingsSkipRatedHint')"
+                :label="t('settings.ratingsMoved')"
+                :description="t('settings.ratingsMovedHint')"
               >
-                <UiSwitch
-                  v-model="s.navidrome_ratings.skip_rated"
-                  :aria-label="t('settings.ratingsSkipRated')"
-                />
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  :to="{ name: 'Maintenance' }"
+                  icon-right="arrow-up-right"
+                >
+                  {{ t('settings.ratingsOpenMaintenance') }}
+                </UiButton>
               </SettingRow>
-              <SettingRow :label="t('settings.ratingsSkipStarred')">
-                <UiSwitch
-                  v-model="s.navidrome_ratings.skip_starred"
-                  :aria-label="t('settings.ratingsSkipStarred')"
-                />
-              </SettingRow>
-              <SettingRow
-                :label="t('settings.ratingsGrading')"
-                :description="t('settings.ratingsGradingHint')"
-              >
-                <UiSelect
-                  v-model="s.navidrome_ratings.grading"
-                  :options="ratingsGradingOptions"
-                  :label="t('settings.ratingsGrading')"
-                />
-              </SettingRow>
-              <NavidromeRatings :options="s.navidrome_ratings" />
             </SettingGroup>
           </template>
 
@@ -1508,6 +1498,7 @@ import PathSuggestInput from '/src/components/settings/PathSuggestInput.vue'
 import PresetPicker from '/src/components/settings/PresetPicker.vue'
 import AccountSettings from '/src/components/settings/AccountSettings.vue'
 import NormalizationSettings from '/src/components/settings/NormalizationSettings.vue'
+import RadioSettings from '/src/components/settings/RadioSettings.vue'
 import NavidromeRatings from '/src/components/settings/NavidromeRatings.vue'
 import ServerPortSetting from '/src/components/settings/ServerPortSetting.vue'
 import { lazyComponent } from '/src/components/ui/lazy'
@@ -1613,22 +1604,15 @@ const coverSizeHint = computed(() =>
     ? `${t('settings.coverSizeHint')} ${t('settings.coverSizeRaised', { px: coverFloor.value })}`
     : t('settings.coverSizeHint')
 )
-const ratingsRepeatOptions = computed(() =>
-  ['off', 'daily', 'weekly', 'monthly'].map((value) => ({
-    value,
-    label: t(
-      `settings.ratingsRepeat${value[0].toUpperCase()}${value.slice(1)}`
-    ),
-  }))
-)
-const ratingsGradingOptions = computed(() =>
-  ['absolute', 'artist', 'album'].map((value) => ({
-    value,
-    label: t(
-      `settings.ratingsGrading${value[0].toUpperCase()}${value.slice(1)}`
-    ),
-  }))
-)
+// "Slots for maintenance": off (they share Parallel downloads), or 1-8
+// slots of their own.
+const maintenanceSlotOptions = computed(() => [
+  { value: 0, label: t('settings.maintenanceSlotsOff') },
+  ...Array.from({ length: 8 }, (_, i) => ({
+    value: i + 1,
+    label: String(i + 1),
+  })),
+])
 const slskdFormatsText = computed({
   get: () => (s.value.slskd.extensions || []).join(', '),
   set: (value) => {

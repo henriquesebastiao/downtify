@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Rádio",
+    description: "Conecte o Downtify a uma estação SUB/WAVE.",
+    connection: "Endereço da API SUB/WAVE",
+    noEndpoint: "Configure DOWNTIFY_SUBWAVE_URL no servidor Downtify.",
+    check: "Verificar conexão",
+    enable: "Ativar rádio",
+    enableHint: "Permite ouvir e escolher programas no Downtify.",
+    transition: "Estilo de transição",
+    transitionHint: "Aplica antes da reprodução quando não há ouvintes.",
+    station: "Configurações da estação",
+    short: "Transição curta · 4 s",
+    steady: "Transição equilibrada · 10 s",
+    long: "Transição longa · 16 s",
+    pending: "Aguardando aplicação do estilo.",
+    connected: "API SUB/WAVE e credenciais verificadas.",
+    failed: "Não foi possível verificar ou salvar as configurações SUB/WAVE.",
+  },
   artistSuggestions: {
     title: 'Artistas para seguir',
     listening: 'Com base no que você ouve',
@@ -396,6 +414,11 @@ export default {
       'Estavam em andamento ou em espera quando o Downtify reiniciou.',
     startAgain: 'Começar de novo',
     startTitle: 'Iniciar uma tarefa',
+    ratingsHint:
+      'Dá às suas músicas no Navidrome de 0 a 5 estrelas conforme a popularidade no Deezer, como o dztnr. As estrelas pertencem à conta do Navidrome das Configurações.',
+    ratingsNeedNavidrome:
+      'Ative o Navidrome nas Configurações para dar estrelas às suas músicas.',
+    ratingsSaveFailed: 'Não foi possível salvar as opções de avaliação',
     start: 'Iniciar',
     started: 'Iniciada',
     startFailed: 'Não foi possível iniciar a tarefa',
@@ -2442,6 +2465,10 @@ export default {
     parallel: 'Downloads simultâneos',
     parallelHint:
       'Quantas músicas são baixadas ou sincronizadas ao mesmo tempo.',
+    maintenanceSlots: 'Vagas para manutenção',
+    maintenanceSlotsHint:
+      'Vagas de download extras usadas só pelas tarefas de manutenção: Substituir bitrate baixo e Melhorar downloads do YouTube. Os downloads normais nunca as usam, e a manutenção nunca usa as deles. Desligado: compartilham os Downloads simultâneos.',
+    maintenanceSlotsOff: 'Desligado (compartilhadas)',
     delay: 'Pausa entre downloads',
     delayHint:
       'Aguarda entre músicas para parecer menos um robô em playlists grandes.',
@@ -2525,8 +2552,10 @@ export default {
     lyricsSyncedOnlyHint:
       'Ignora letras sem marcação de tempo e pergunta ao próximo provedor. Melhorar biblioteca passa a contar faixas só com letra simples como sem letra. A letra sincronizada então a substitui, também nas tags do próprio arquivo.',
     ratingsGroup: 'Avaliações do Deezer',
-    ratingsHint:
-      'Dá às suas músicas no Navidrome de 0 a 5 estrelas conforme a popularidade no Deezer, como o dztnr. As estrelas pertencem à conta do Navidrome acima.',
+    ratingsMoved: 'Movido para Manutenção',
+    ratingsMovedHint:
+      'Avaliar suas músicas pelo Deezer agora tem um painel próprio na página Manutenção, ao lado das outras tarefas da biblioteca.',
+    ratingsOpenMaintenance: 'Abrir Manutenção',
     ratingsRepeat: 'Repetir',
     ratingsRepeatOff: 'Desligado',
     ratingsRepeatDaily: 'Todo dia',
