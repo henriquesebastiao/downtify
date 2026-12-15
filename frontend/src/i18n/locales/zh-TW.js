@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "電台",
+    description: "將 Downtify 連線至 SUB/WAVE 電台。",
+    connection: "SUB/WAVE API 位址",
+    noEndpoint: "在 Downtify 伺服器上設定 DOWNTIFY_SUBWAVE_URL。",
+    check: "檢查連線",
+    enable: "啟用電台",
+    enableHint: "允許在 Downtify 收聽並選擇節目。",
+    transition: "轉場風格",
+    transitionHint: "無聽眾時，在播放前套用。",
+    station: "電台設定",
+    short: "短淡入淡出 · 4 秒",
+    steady: "均衡淡入淡出 · 10 秒",
+    long: "長淡入淡出 · 16 秒",
+    pending: "正在等待套用轉場風格。",
+    connected: "已驗證 SUB/WAVE API 和憑證。",
+    failed: "無法驗證或儲存 SUB/WAVE 設定。",
+  },
   artistSuggestions: {
     title: '值得追蹤的藝人',
     listening: '根據你的收聽記錄',
