@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Radio",
+    description: "Conecta Downtify a una estación SUB/WAVE.",
+    connection: "Dirección de la API SUB/WAVE",
+    noEndpoint: "Configura DOWNTIFY_SUBWAVE_URL en el servidor Downtify.",
+    check: "Comprobar conexión",
+    enable: "Activar radio",
+    enableHint: "Permite escuchar y elegir programas en Downtify.",
+    transition: "Estilo de transición",
+    transitionHint: "Se aplica antes de escuchar, cuando no hay oyentes.",
+    station: "Ajustes de la estación",
+    short: "Fundido corto · 4 s",
+    steady: "Fundido equilibrado · 10 s",
+    long: "Fundido largo · 16 s",
+    pending: "Estilo pendiente de aplicar.",
+    connected: "API SUB/WAVE y credenciales verificadas.",
+    failed: "No se pudieron comprobar o guardar los ajustes SUB/WAVE.",
+  },
   artistSuggestions: {
     title: 'Artistas para seguir',
     listening: 'Según lo que escuchas',
@@ -306,6 +324,53 @@ export default {
     artists: { one: '{count} artista', other: '{count} artistas' },
     lengthMinutes: '{minutes} min',
     lengthHours: '{hours} h {minutes} min',
+  },
+  covers: {
+    hint: 'Las imágenes de listas guardadas y las portadas de álbum (cover.jpg) pueden ser más pequeñas que las que tiene ahora su fuente. Las comprobaciones de seguimiento mejoran solas las imágenes de las listas, y el cover.jpg de un álbum sigue a una portada de canción más grande. Esto las revisa todas a la vez.',
+    settingsLabel: 'Mejorar portadas de listas y álbumes',
+    doctorTitle: 'Portadas pequeñas de listas y álbumes',
+    check: 'Revisar portadas',
+    upgrade: 'Mejorar portadas',
+    upgradeThese: {
+      one: 'Mejorar {count} portada',
+      other: 'Mejorar {count} portadas',
+    },
+    listing: 'Listando listas y carpetas de álbumes…',
+    progress: '{done} de {total} · {phase}',
+    phasePlaylists: 'Listas seguidas',
+    phaseAlbums: 'Carpetas de álbumes',
+    stop: 'Detener',
+    canUpgrade: {
+      one: '{count} portada puede ser más grande.',
+      other: '{count} portadas pueden ser más grandes.',
+    },
+    allBest: 'Todas las portadas ya son las más grandes que hay.',
+    upgraded: {
+      one: '{count} portada mejorada.',
+      other: '{count} portadas mejoradas.',
+    },
+    nothingUpgraded: 'Ninguna portada necesitaba mejora.',
+    otherCounts:
+      '{best} ya en su tamaño máximo, {none} sin nada con qué comparar.',
+    failedCount: {
+      one: '{count} no se pudo descargar.',
+      other: '{count} no se pudieron descargar.',
+    },
+    stoppedNote: 'Detenido antes de terminar.',
+    failed: 'La revisión se detuvo con un error. Mira el registro.',
+    startFailed: 'No se pudo iniciar la revisión de portadas.',
+    listLabel: 'Portadas que pueden ser más grandes',
+    kindPlaylist: 'Lista',
+    kindAlbum: 'Álbum',
+    size: '{before} → {after} px',
+    itemFailed: 'No se pudo descargar',
+    showMore: 'Mostrar más',
+    badgeRunning: 'Revisando…',
+    badgeCanUpgrade: {
+      one: '{count} puede ser más grande',
+      other: '{count} pueden ser más grandes',
+    },
+    badgeFine: 'Al día',
   },
   maintenance: {
     title: 'Mantenimiento',
@@ -771,6 +836,21 @@ export default {
     sources: 'Descargado desde',
     fromWatch: 'De {name}',
     fromWatchTitle: 'El Monitor lo descarga para {name}. Abre el seguimiento.',
+    queuedBy: {
+      title: 'Qué puso esta canción en la cola',
+      song: 'Canción suelta',
+      playlist: 'Lista: {name}',
+      playlistAny: 'Descarga de lista',
+      album: 'Álbum: {name}',
+      albumAny: 'Descarga de álbum',
+      csv: 'Importación CSV: {name}',
+      csvAny: 'Importación CSV',
+      doctor: 'Doctor: completar álbumes',
+      backup: 'Restauración de copia de seguridad',
+      replace: 'Reemplazar audio',
+      low_bitrate: 'Informe de bitrate bajo',
+      app: 'Pedida por una app de música',
+    },
     watches: 'Descargas de seguimientos',
     watchesHint:
       'Los seguimientos del Monitor de los que vienen las canciones de esta cola. Abre uno para pausarlo o dejar de seguirlo.',
@@ -1962,6 +2042,23 @@ export default {
       not_own: 'Colaboración o bootleg',
     },
   },
+  reconcile: {
+    heldTitle:
+      'Faltan {count} canciones descargadas en las carpetas de la biblioteca',
+    heldBody:
+      'Es una gran parte de las {checked} canciones que han descargado los seguimientos, así que Downtify no las ha olvidado: puede que una carpeta de música no esté montada o accesible. No se vuelve a descargar nada hasta que decidas. Si la carpeta vuelve, esto desaparece en la próxima comprobación horaria.',
+    heldSample: 'Mostrar las primeras {count}',
+    forget: 'Olvidarlas',
+    forgetTitle: '¿Olvidar {count} canciones que faltan?',
+    forgetBody:
+      'Sus seguimientos las volverán a descargar en la próxima comprobación. Hazlo solo si los archivos de verdad ya no están, no si una carpeta solo está desconectada.',
+    forgotten: 'Olvidadas: {count}. Sus seguimientos las volverán a descargar.',
+    failed: 'No ha funcionado. ¿Sigue accesible Downtify?',
+    removedTitle: 'Canciones olvidadas porque falta su archivo ({count})',
+    removedBody:
+      'Una vez por hora Downtify revisa las canciones que han descargado los seguimientos. Una canción cuyo archivo ya no está en ninguna carpeta de la biblioteca se olvida, y su seguimiento la vuelve a descargar en la próxima comprobación.',
+    clear: 'Vaciar lista',
+  },
   watchProgress: {
     title: 'Progreso de descarga',
     titleArtists: 'Artistas vigilados: progreso de descarga',
@@ -2094,6 +2191,87 @@ export default {
       'Aparecen aquí cuando una comprobación las descarga o las encuentra en tu biblioteca.',
     nextTry: 'próximo intento {when}',
     nextTryNextCheck: 'se reintenta en la próxima comprobación',
+  },
+  songDetails: {
+    menu: 'Detalles de la canción',
+    title: 'Detalles de la canción',
+    body: 'Lo que Downtify guardó sobre este archivo y cómo coincide en Navidrome.',
+    failed: 'No se pudieron cargar los detalles. ¿Downtify sigue accesible?',
+    fileTitle: 'Archivo',
+    stored: 'Guardado como',
+    onDisk: 'En el servidor',
+    missing: 'Falta el archivo',
+    size: 'Tamaño',
+    modified: 'Modificado',
+    tagsTitle: 'Etiquetas del archivo',
+    tag: {
+      title: 'Título',
+      artists: 'Artistas',
+      album: 'Álbum',
+      album_artist: 'Artista del álbum',
+      track_number: 'Pista',
+      year: 'Año',
+      duration: 'Duración',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Guardado por Downtify',
+    spotify: 'Canción de Spotify',
+    provider: 'Descargado de',
+    watches: 'Seguimientos',
+    watchCount: {
+      one: 'En {count} seguimiento',
+      other: 'En {count} seguimientos',
+    },
+    contentKey: 'Clave de contenido',
+    none: 'Ninguno',
+    unknown: 'Desconocido',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'Navidrome no está configurado o la sincronización de listas con él está desactivada.',
+    savedId: 'ID de canción guardado:',
+    noSavedId:
+      'Todavía no hay un ID de canción de Navidrome guardado para este archivo.',
+    savedBy: {
+      content_key: 'encontrado por el contenido del archivo',
+      filename: 'encontrado por el nombre del archivo',
+      spotify_id: 'encontrado por el ID de Spotify',
+      earlier: 'encontrado antes',
+    },
+    check: 'Comprobar en Navidrome ahora',
+    unreachable:
+      'No se pudo conectar con Navidrome. Revisa su dirección y el inicio de sesión en Ajustes.',
+    savedFound:
+      'El ID guardado sigue siendo una canción en Navidrome: {title}.',
+    savedGone:
+      'El ID guardado ya no está en Navidrome (un nuevo escaneo o un archivo movido cambia los ID).',
+    verdict: {
+      matched:
+        'Navidrome tiene esta canción, así que las listas pueden incluirla.',
+      moved: 'Navidrome tiene esta canción, con un ID distinto del guardado.',
+      savedGone:
+        'Navidrome no tiene ninguna canción que coincida con este archivo.',
+      noMatch:
+        'Navidrome encontró canciones, pero ninguna pasó las comprobaciones de abajo.',
+      noResults:
+        'La búsqueda de Navidrome no encontró nada para esta canción. ¿Navidrome ha escaneado su carpeta?',
+    },
+    method: {
+      path: 'coincide por la ruta del archivo',
+      tags: 'coincide por etiquetas y duración',
+      title_artist: 'coincide por título, artista y duración',
+      title: 'coincide por título y duración',
+      any: 'coincide',
+    },
+    searches: 'Búsquedas que hizo Downtify',
+    found: { one: '{count} encontrada', other: '{count} encontradas' },
+    fallback: 'alternativa',
+    offered: 'Canciones que ofreció Navidrome',
+    checks: {
+      path: 'ruta',
+      title: 'título',
+      artist: 'artista',
+      length: 'duración',
+    },
   },
   origin: {
     menu: 'De dónde viene',
@@ -2603,6 +2781,10 @@ export default {
         'Esta cuenta no puede iniciar escaneos de la biblioteca: Navidrome solo lo permite a los administradores. Rellena el usuario y la contraseña de administrador para que las canciones nuevas aparezcan antes.',
       scan_not_admin_separate:
         'La cuenta de administrador indicada no es administradora, así que no puede iniciar escaneos de la biblioteca.',
+      paths_real:
+        'Navidrome le dice a Downtify dónde están sus archivos, así que las canciones se emparejan por archivo.',
+      paths_generated:
+        'Navidrome oculta dónde están sus archivos, así que puede que falten algunas canciones en las listas. En Navidrome, abre Players, edita «{detail}» y activa Report Real Path.',
       scan_bad_admin:
         'Navidrome rechazó el usuario o la contraseña del administrador.',
     },

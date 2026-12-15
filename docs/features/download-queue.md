@@ -55,7 +55,7 @@ Click a reason to see what to change and the latest songs it happened to, with d
 
 A song the [Playlist Monitor](playlist-monitor.md) downloads says which watch it is for: under its title, **From …** with the playlist's cover or the artist's photo. Click it to open that watch's page, where you can pause it or stop watching. The **Downloading for watches** panel next to the queue lists every watch with songs in the queue — how many, and how many are still to go — with a link to the original playlist or artist. It's the quickest way to find the generated mix or playlist that keeps bringing in songs you don't listen to.
 
-Songs you download yourself show no watch.
+Other songs say what else put them in the queue, in the same place: **Playlist: …** or **Album: …** (click it to open the playlist or album), **CSV import**, **Single song**, **Doctor: complete albums**, **Backup restore**, **Replace audio**, **Low-bitrate report**, or **Asked for by a music app** (a Subsonic app such as Symfonium). A song you retry keeps what first queued it.
 
 ## Still missing
 

@@ -28,7 +28,8 @@ These jobs go through the line, wherever you start them from:
 - the [library upgrade](library-upgrade.md), its scan and its run (lyrics, artwork, tags and so on);
 - the [Doctor's](doctor.md) health check, finding broken songs, finding formats to convert, and converting to MP3;
 - the [low-bitrate](low-bitrate-report.md) search;
-- the loudness scan ([Volume normalization](playback-normalization.md)).
+- the loudness scan ([Volume normalization](playback-normalization.md));
+- the playlist and album cover check.
 
 When you start one while another is busy, the screen tells you where you are in line, and the job starts by itself when it is its turn. Nothing is lost: the line is saved, so after a restart the jobs that were waiting show up under **Stopped by a restart**. The Doctor runs one check at a time: while a Doctor check is running, starting another one is refused with a "Doctor is busy" message instead of waiting in line, so start it again once the current one finishes.
 

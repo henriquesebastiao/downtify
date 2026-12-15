@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: 'Radio',
+    description: 'Rattachez Downtify à une antenne SUB/WAVE.',
+    connection: 'Adresse de l’API SUB/WAVE',
+    noEndpoint: 'Renseignez DOWNTIFY_SUBWAVE_URL sur le serveur Downtify.',
+    check: 'Vérifier la connexion',
+    enable: 'Activer la radio',
+    enableHint: 'Autoriser l’écoute et le choix des programmes dans Downtify.',
+    transition: 'Style de transition',
+    transitionHint: 'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
+    station: 'Réglages de l’antenne',
+    short: 'Fondu court · 4 s',
+    steady: 'Fondu équilibré · 10 s',
+    long: 'Fondu long · 16 s',
+    pending: 'Le style de transition est en attente d’application.',
+    connected: 'API SUB/WAVE et accès vérifiés.',
+    failed: 'Impossible de vérifier ou d’enregistrer les réglages SUB/WAVE.',
+  },
   artistSuggestions: {
     title: 'Artistes à suivre',
     listening: 'D’après vos écoutes',
@@ -310,6 +328,52 @@ export default {
     artists: { one: '{count} artiste', other: '{count} artistes' },
     lengthMinutes: '{minutes} min',
     lengthHours: '{hours} h {minutes} min',
+  },
+  covers: {
+    hint: "Les images de playlists enregistrées et les pochettes d'album (cover.jpg) peuvent être plus petites que ce que leur source propose aujourd'hui. Les vérifications des suivis améliorent d'elles-mêmes les images des playlists, et le cover.jpg d'un album suit une pochette de titre plus grande. Ceci les vérifie toutes d'un coup.",
+    settingsLabel: "Améliorer les pochettes de playlists et d'albums",
+    doctorTitle: "Petites pochettes de playlists et d'albums",
+    check: 'Vérifier les pochettes',
+    upgrade: 'Améliorer les pochettes',
+    upgradeThese: {
+      one: 'Améliorer {count} pochette',
+      other: 'Améliorer {count} pochettes',
+    },
+    listing: "Liste des playlists et des dossiers d'albums…",
+    progress: '{done} sur {total} · {phase}',
+    phasePlaylists: 'Playlists suivies',
+    phaseAlbums: "Dossiers d'albums",
+    stop: 'Arrêter',
+    canUpgrade: {
+      one: '{count} pochette peut être plus grande.',
+      other: '{count} pochettes peuvent être plus grandes.',
+    },
+    allBest: 'Chaque pochette est déjà la plus grande qui existe.',
+    upgraded: {
+      one: '{count} pochette améliorée.',
+      other: '{count} pochettes améliorées.',
+    },
+    nothingUpgraded: "Aucune pochette n'avait besoin d'être améliorée.",
+    otherCounts: '{best} déjà au maximum, {none} sans rien à comparer.',
+    failedCount: {
+      one: "{count} n'a pas pu être récupérée.",
+      other: "{count} n'ont pas pu être récupérées.",
+    },
+    stoppedNote: 'Arrêté avant la fin.',
+    failed: "La vérification s'est arrêtée sur une erreur. Voir le journal.",
+    startFailed: 'Impossible de lancer la vérification des pochettes.',
+    listLabel: 'Pochettes qui peuvent être plus grandes',
+    kindPlaylist: 'Playlist',
+    kindAlbum: 'Album',
+    size: '{before} → {after} px',
+    itemFailed: 'Non récupérée',
+    showMore: 'Afficher plus',
+    badgeRunning: 'Vérification…',
+    badgeCanUpgrade: {
+      one: '{count} peut être plus grande',
+      other: '{count} peuvent être plus grandes',
+    },
+    badgeFine: 'À jour',
   },
   maintenance: {
     title: 'Maintenance',
@@ -785,6 +849,21 @@ export default {
     sources: 'Téléchargé depuis',
     fromWatch: 'De {name}',
     fromWatchTitle: 'Le Monitor le télécharge pour {name}. Ouvre le suivi.',
+    queuedBy: {
+      title: 'Ce qui a mis ce titre dans la file',
+      song: 'Titre seul',
+      playlist: 'Playlist : {name}',
+      playlistAny: 'Téléchargement de playlist',
+      album: 'Album : {name}',
+      albumAny: 'Téléchargement d’album',
+      csv: 'Import CSV : {name}',
+      csvAny: 'Import CSV',
+      doctor: 'Doctor : compléter les albums',
+      backup: 'Restauration d’une sauvegarde',
+      replace: 'Remplacer l’audio',
+      low_bitrate: 'Rapport de débit faible',
+      app: 'Demandé par une app musicale',
+    },
     watches: 'Téléchargements des suivis',
     watchesHint:
       'Les suivis du Monitor d’où viennent les chansons de cette file. Ouvrez-en un pour le mettre en pause ou l’arrêter.',
@@ -1981,6 +2060,23 @@ export default {
       not_own: 'Featuring ou bootleg',
     },
   },
+  reconcile: {
+    heldTitle:
+      '{count} titres téléchargés manquent dans les dossiers de la bibliothèque',
+    heldBody:
+      'C’est une grande part des {checked} titres téléchargés par les suivis : Downtify ne les a donc pas oubliés, un dossier de musique n’est peut-être pas monté ou accessible. Rien n’est retéléchargé tant que vous n’avez pas décidé. Si le dossier revient, ce message disparaît à la prochaine vérification horaire.',
+    heldSample: 'Afficher les {count} premiers',
+    forget: 'Les oublier',
+    forgetTitle: 'Oublier {count} titres manquants ?',
+    forgetBody:
+      'Leurs suivis les retéléchargeront à la prochaine vérification. Ne le faites que si les fichiers ont vraiment disparu, pas si un dossier est simplement hors ligne.',
+    forgotten: 'Oubliés : {count}. Leurs suivis vont les retélécharger.',
+    failed: 'Cela n’a pas fonctionné. Downtify est-il toujours joignable ?',
+    removedTitle: 'Titres oubliés car leur fichier a disparu ({count})',
+    removedBody:
+      'Une fois par heure, Downtify vérifie les titres téléchargés par les suivis. Un titre dont le fichier n’est plus dans aucun dossier de la bibliothèque est oublié, et son suivi le retélécharge à la prochaine vérification.',
+    clear: 'Vider la liste',
+  },
   watchProgress: {
     title: 'Progression des téléchargements',
     titleArtists: 'Artistes suivis : progression',
@@ -2115,6 +2211,86 @@ export default {
       'Ils apparaissent ici dès qu’une vérification les télécharge ou les trouve dans votre bibliothèque.',
     nextTry: 'prochain essai {when}',
     nextTryNextCheck: 'réessayé à la prochaine vérification',
+  },
+  songDetails: {
+    menu: 'Détails du morceau',
+    title: 'Détails du morceau',
+    body: 'Ce que Downtify a enregistré sur ce fichier, et comment il correspond dans Navidrome.',
+    failed:
+      'Impossible de charger les détails. Downtify est-il toujours accessible ?',
+    fileTitle: 'Fichier',
+    stored: 'Enregistré sous',
+    onDisk: 'Sur le serveur',
+    missing: 'Fichier manquant',
+    size: 'Taille',
+    modified: 'Modifié',
+    tagsTitle: 'Tags du fichier',
+    tag: {
+      title: 'Titre',
+      artists: 'Artistes',
+      album: 'Album',
+      album_artist: "Artiste de l'album",
+      track_number: 'Piste',
+      year: 'Année',
+      duration: 'Durée',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Enregistré par Downtify',
+    spotify: 'Titre Spotify',
+    provider: 'Téléchargé depuis',
+    watches: 'Surveillances',
+    watchCount: {
+      one: 'Dans {count} surveillance',
+      other: 'Dans {count} surveillances',
+    },
+    contentKey: 'Clé de contenu',
+    none: 'Aucun',
+    unknown: 'Inconnu',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      "Navidrome n'est pas configuré, ou la synchronisation des playlists vers lui est désactivée.",
+    savedId: 'ID de morceau enregistré :',
+    noSavedId:
+      "Aucun ID de morceau Navidrome n'est encore enregistré pour ce fichier.",
+    savedBy: {
+      content_key: 'trouvé par le contenu du fichier',
+      filename: 'trouvé par le nom du fichier',
+      spotify_id: "trouvé par l'ID Spotify",
+      earlier: 'trouvé auparavant',
+    },
+    check: 'Vérifier dans Navidrome maintenant',
+    unreachable:
+      'Impossible de joindre Navidrome. Vérifiez son adresse et la connexion dans les Paramètres.',
+    savedFound:
+      "L'ID enregistré est toujours un morceau dans Navidrome : {title}.",
+    savedGone:
+      "L'ID enregistré n'existe plus dans Navidrome (un nouveau scan ou un fichier déplacé change les ID).",
+    verdict: {
+      matched: "Navidrome a ce morceau, les playlists peuvent donc l'inclure.",
+      moved: 'Navidrome a ce morceau, sous un autre ID que celui enregistré.',
+      savedGone: "Navidrome n'a aucun morceau correspondant à ce fichier.",
+      noMatch:
+        "Navidrome a trouvé des morceaux, mais aucun n'a passé les vérifications ci-dessous.",
+      noResults:
+        "La recherche de Navidrome n'a rien trouvé pour ce morceau. Navidrome a-t-il scanné son dossier ?",
+    },
+    method: {
+      path: 'correspondance par chemin du fichier',
+      tags: 'correspondance par tags et durée',
+      title_artist: 'correspondance par titre, artiste et durée',
+      title: 'correspondance par titre et durée',
+      any: 'correspondance',
+    },
+    searches: 'Recherches faites par Downtify',
+    found: { one: '{count} trouvé', other: '{count} trouvés' },
+    fallback: 'repli',
+    offered: 'Morceaux proposés par Navidrome',
+    checks: {
+      path: 'chemin',
+      title: 'titre',
+      artist: 'artiste',
+      length: 'durée',
+    },
   },
   origin: {
     menu: 'D’où il vient',
@@ -2627,6 +2803,10 @@ export default {
         'Ce compte ne peut pas lancer d’analyse de la bibliothèque : Navidrome la réserve aux administrateurs. Renseignez l’identifiant et le mot de passe administrateur pour que les nouveaux morceaux apparaissent plus vite.',
       scan_not_admin_separate:
         'Le compte administrateur indiqué n’est pas administrateur, il ne peut donc pas lancer d’analyses de la bibliothèque.',
+      paths_real:
+        'Navidrome indique à Downtify où se trouvent ses fichiers : les titres sont donc associés par fichier.',
+      paths_generated:
+        'Navidrome cache l’emplacement de ses fichiers : certains titres peuvent manquer dans les playlists. Dans Navidrome, ouvrez Players, modifiez « {detail} » et activez Report Real Path.',
       scan_bad_admin:
         'Navidrome a refusé le nom d’utilisateur ou le mot de passe de l’administrateur.',
     },

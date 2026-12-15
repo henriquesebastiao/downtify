@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Rádió",
+    description: "Csatlakoztassa a Downtifyt egy SUB/WAVE állomáshoz.",
+    connection: "SUB/WAVE API-cím",
+    noEndpoint: "Állítsa be a DOWNTIFY_SUBWAVE_URL értékét a Downtify szerveren.",
+    check: "Kapcsolat ellenőrzése",
+    enable: "Rádió engedélyezése",
+    enableHint: "A Downtifyban lehetővé teszi a hallgatást és a műsorválasztást.",
+    transition: "Átmenet típusa",
+    transitionHint: "Lejátszás előtt lép életbe, ha nincs hallgató.",
+    station: "Állomásbeállítások",
+    short: "Rövid átkeverés · 4 mp",
+    steady: "Kiegyensúlyozott átkeverés · 10 mp",
+    long: "Hosszú átkeverés · 16 mp",
+    pending: "Az átmenet alkalmazásra vár.",
+    connected: "A SUB/WAVE API és a hitelesítés ellenőrizve.",
+    failed: "A SUB/WAVE beállításait nem sikerült ellenőrizni vagy menteni.",
+  },
   artistSuggestions: {
     title: 'Követhető előadók',
     listening: 'A hallgatásaid alapján',
@@ -302,6 +320,52 @@ export default {
     artists: { one: '{count} előadó', other: '{count} előadó' },
     lengthMinutes: '{minutes} perc',
     lengthHours: '{hours} óra {minutes} perc',
+  },
+  covers: {
+    hint: 'A mentett lejátszásilista-képek és albumborítók (cover.jpg) kisebbek lehetnek annál, amit a forrásuk most kínál. A figyelt listák ellenőrzése magától javítja a lista képét, és az album cover.jpg-je követi a nagyobb dalborítót. Ez egyszerre ellenőrzi mindet.',
+    settingsLabel: 'Lejátszási listák és albumok borítóinak javítása',
+    doctorTitle: 'Kis lejátszásilista- és albumborítók',
+    check: 'Borítók ellenőrzése',
+    upgrade: 'Borítók javítása',
+    upgradeThese: {
+      one: '{count} borító javítása',
+      other: '{count} borító javítása',
+    },
+    listing: 'Lejátszási listák és albummappák listázása…',
+    progress: '{done} / {total} · {phase}',
+    phasePlaylists: 'Figyelt lejátszási listák',
+    phaseAlbums: 'Albummappák',
+    stop: 'Leállítás',
+    canUpgrade: {
+      one: '{count} borító lehet nagyobb.',
+      other: '{count} borító lehet nagyobb.',
+    },
+    allBest: 'Minden borító már a lehető legnagyobb.',
+    upgraded: {
+      one: '{count} borító javítva.',
+      other: '{count} borító javítva.',
+    },
+    nothingUpgraded: 'Egyik borítót sem kellett javítani.',
+    otherCounts: '{best} már a legnagyobb, {none} nincs mihez hasonlítani.',
+    failedCount: {
+      one: '{count} nem tölthető le.',
+      other: '{count} nem tölthető le.',
+    },
+    stoppedNote: 'A vége előtt leállítva.',
+    failed: 'Az ellenőrzés hibával leállt. Lásd a naplót.',
+    startFailed: 'Nem sikerült elindítani a borítók ellenőrzését.',
+    listLabel: 'Nagyobb lehetséges borítók',
+    kindPlaylist: 'Lista',
+    kindAlbum: 'Album',
+    size: '{before} → {after} px',
+    itemFailed: 'Nem tölthető le',
+    showMore: 'Több',
+    badgeRunning: 'Ellenőrzés…',
+    badgeCanUpgrade: {
+      one: '{count} lehet nagyobb',
+      other: '{count} lehet nagyobb',
+    },
+    badgeFine: 'Naprakész',
   },
   maintenance: {
     title: 'Karbantartás',
@@ -769,6 +833,21 @@ export default {
     fromWatch: 'Innen: {name}',
     fromWatchTitle:
       'A Figyelő ezt a(z) {name} miatt tölti le. Megnyitja a figyelést.',
+    queuedBy: {
+      title: 'Mi tette ezt a dalt a sorba',
+      song: 'Egyetlen dal',
+      playlist: 'Lejátszási lista: {name}',
+      playlistAny: 'Lejátszási lista letöltése',
+      album: 'Album: {name}',
+      albumAny: 'Album letöltése',
+      csv: 'CSV-import: {name}',
+      csvAny: 'CSV-import',
+      doctor: 'Doctor: albumok kiegészítése',
+      backup: 'Visszaállítás mentésből',
+      replace: 'Hang cseréje',
+      low_bitrate: 'Alacsony bitráta jelentés',
+      app: 'Egy zenei alkalmazás kérte',
+    },
     watches: 'Letöltések figyelésekhez',
     watchesHint:
       'A Figyelő figyelései, amelyekből a sorban lévő dalok jönnek. Nyiss meg egyet a szüneteltetéshez vagy leállításhoz.',
@@ -1950,6 +2029,22 @@ export default {
       not_own: 'Vendégszereplés vagy bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} letöltött dal hiányzik a könyvtár mappáiból',
+    heldBody:
+      'Ez nagy része annak a(z) {checked} dalnak, amelyet a figyelések letöltöttek, ezért a Downtify nem felejtette el őket: lehet, hogy egy zenei mappa nincs csatolva vagy nem érhető el. Semmi sem töltődik le újra, amíg nem döntesz. Ha a mappa visszatér, ez a következő óránkénti ellenőrzéskor eltűnik.',
+    heldSample: 'Az első {count} megjelenítése',
+    forget: 'Elfelejtés',
+    forgetTitle: 'Elfelejted a(z) {count} hiányzó dalt?',
+    forgetBody:
+      'A figyeléseik a következő ellenőrzéskor újra letöltik őket. Csak akkor tedd, ha a fájlok tényleg eltűntek, nem pedig ha egy mappa csak offline.',
+    forgotten: 'Elfelejtve: {count}. A figyeléseik újra letöltik őket.',
+    failed: 'Nem sikerült. Elérhető még a Downtify?',
+    removedTitle: 'Elfelejtett dalok, mert hiányzik a fájljuk ({count})',
+    removedBody:
+      'Óránként egyszer a Downtify ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti.',
+    clear: 'Lista ürítése',
+  },
   watchProgress: {
     title: 'Letöltési állapot',
     titleArtists: 'Figyelt előadók: letöltési állapot',
@@ -2079,6 +2174,83 @@ export default {
       'Akkor jelennek meg itt, amikor egy ellenőrzés letölti vagy megtalálja őket a könyvtáradban.',
     nextTry: 'következő próba {when}',
     nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
+  },
+  songDetails: {
+    menu: 'Dal részletei',
+    title: 'Dal részletei',
+    body: 'Mit mentett a Downtify erről a fájlról, és hogyan párosul a Navidrome-ban.',
+    failed: 'Nem sikerült betölteni a részleteket. Elérhető még a Downtify?',
+    fileTitle: 'Fájl',
+    stored: 'Mentve mint',
+    onDisk: 'A szerveren',
+    missing: 'A fájl hiányzik',
+    size: 'Méret',
+    modified: 'Módosítva',
+    tagsTitle: 'Címkék a fájlban',
+    tag: {
+      title: 'Cím',
+      artists: 'Előadók',
+      album: 'Album',
+      album_artist: 'Album előadója',
+      track_number: 'Sorszám',
+      year: 'Év',
+      duration: 'Hossz',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'A Downtify mentette',
+    spotify: 'Spotify-dal',
+    provider: 'Letöltve innen',
+    watches: 'Figyelések',
+    watchCount: { one: '{count} figyelésben', other: '{count} figyelésben' },
+    contentKey: 'Tartalomkulcs',
+    none: 'Nincs',
+    unknown: 'Ismeretlen',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'A Navidrome nincs beállítva, vagy a lejátszási listák szinkronizálása ki van kapcsolva.',
+    savedId: 'Mentett dalazonosító:',
+    noSavedId: 'Ehhez a fájlhoz még nincs mentett Navidrome-dalazonosító.',
+    savedBy: {
+      content_key: 'a fájl tartalma alapján',
+      filename: 'a fájlnév alapján',
+      spotify_id: 'a Spotify-azonosító alapján',
+      earlier: 'korábban találva',
+    },
+    check: 'Ellenőrzés a Navidrome-ban most',
+    unreachable:
+      'A Navidrome nem érhető el. Ellenőrizd a címét és a bejelentkezést a Beállításokban.',
+    savedFound:
+      'A mentett azonosító még mindig egy dal a Navidrome-ban: {title}.',
+    savedGone:
+      'A mentett azonosító már nincs a Navidrome-ban (egy újraolvasás vagy áthelyezett fájl megváltoztatja az azonosítókat).',
+    verdict: {
+      matched:
+        'A Navidrome-ban megvan ez a dal, így a lejátszási listák tartalmazhatják.',
+      moved:
+        'A Navidrome-ban megvan ez a dal, de más azonosítóval, mint a mentett.',
+      savedGone: 'A Navidrome-ban nincs ehhez a fájlhoz illő dal.',
+      noMatch:
+        'A Navidrome talált dalokat, de egyik sem ment át a lenti ellenőrzéseken.',
+      noResults:
+        'A Navidrome keresése semmit sem talált ehhez a dalhoz. Beolvasta már a Navidrome a mappáját?',
+    },
+    method: {
+      path: 'fájlútvonal alapján párosítva',
+      tags: 'címkék és hossz alapján párosítva',
+      title_artist: 'cím, előadó és hossz alapján párosítva',
+      title: 'cím és hossz alapján párosítva',
+      any: 'párosítva',
+    },
+    searches: 'A Downtify keresései',
+    found: { one: '{count} találat', other: '{count} találat' },
+    fallback: 'tartalék',
+    offered: 'A Navidrome által kínált dalok',
+    checks: {
+      path: 'útvonal',
+      title: 'cím',
+      artist: 'előadó',
+      length: 'hossz',
+    },
   },
   origin: {
     menu: 'Honnan jött',
@@ -2585,6 +2757,10 @@ export default {
         'Ez a fiók nem indíthat könyvtárvizsgálatot — a Navidrome ezt csak adminisztrátoroknak engedi. Add meg az admin felhasználónevet és jelszót, hogy az új számok előbb megjelenjenek.',
       scan_not_admin_separate:
         'A megadott admin fiók nem adminisztrátor, ezért nem indíthat könyvtárvizsgálatot.',
+      paths_real:
+        'A Navidrome megmondja a Downtifynak, hol vannak a fájljai, így a dalok fájl alapján párosulnak.',
+      paths_generated:
+        'A Navidrome elrejti, hol vannak a fájljai, ezért néhány dal kimaradhat a lejátszási listákból. A Navidrome-ban nyisd meg a Players oldalt, szerkeszd a(z) „{detail}” lejátszót, és kapcsold be a Report Real Path beállítást.',
       scan_bad_admin:
         'A Navidrome elutasította az admin felhasználónevet vagy jelszót.',
     },

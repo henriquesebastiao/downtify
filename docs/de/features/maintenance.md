@@ -28,7 +28,8 @@ Diese Aufgaben laufen durch die Schlange, egal von wo du sie startest:
 - das [Bibliotheks-Upgrade](library-upgrade.md), Scan und Lauf (Songtexte, Cover, Tags und so weiter);
 - beim [Doctor](doctor.md) die Gesundheitsprüfung, die Suche nach defekten Songs, die Suche nach Formaten zum Umwandeln und die Umwandlung in MP3;
 - die Suche nach [niedrigen Bitraten](low-bitrate-report.md);
-- der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md)).
+- der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md));
+- die Prüfung der Playlist- und Album-Cover.
 
 Startest du eine, während eine andere beschäftigt ist, sagt dir die Ansicht, an welcher Stelle du stehst, und die Aufgabe startet von selbst, wenn sie dran ist. Nichts geht verloren: Die Schlange wird gespeichert, und nach einem Neustart erscheinen die wartenden Aufgaben unter **Durch einen Neustart gestoppt**. Der Doctor führt jeweils nur eine Prüfung aus: Läuft eine Doctor-Prüfung, wird das Starten einer weiteren mit der Meldung „Doctor ist beschäftigt“ abgelehnt, statt sie in die Schlange zu stellen. Starte sie einfach erneut, wenn die laufende fertig ist.
 

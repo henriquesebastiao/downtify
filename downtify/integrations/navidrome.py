@@ -336,6 +336,71 @@ def _pick_song_id_from_candidates(
     path_keys: list[str],
     target_duration: int,
 ) -> Optional[str]:
+    return _pick_candidate(songs, song, path_keys, target_duration)[0]
+
+
+def _candidate_row(candidate: dict[str, Any]) -> dict[str, Any]:
+    """A Navidrome ``search3`` song as song details show it (``_raw``
+    keeps the row for the checks; it is dropped before answering)."""
+
+    try:
+        duration = int(candidate.get('duration') or 0)
+    except (TypeError, ValueError):
+        duration = 0
+    return {
+        'id': str(candidate.get('id') or ''),
+        'title': str(candidate.get('title') or ''),
+        'artist': str(candidate.get('artist') or ''),
+        'album': str(candidate.get('album') or ''),
+        'path': str(candidate.get('path') or ''),
+        'duration': duration,
+        '_raw': candidate,
+    }
+
+
+#: How :func:`_pick_candidate` matched: by path, by the file's own tags,
+#: by title and artist, or by title alone (only when no path is known).
+MATCH_PATH = 'path'
+MATCH_TAGS = 'tags'
+MATCH_TITLE_ARTIST = 'title_artist'
+MATCH_TITLE = 'title'
+
+
+def _candidate_checks(
+    candidate: dict[str, Any],
+    song: dict[str, Any],
+    path_keys: list[str],
+    target_duration: int,
+) -> dict[str, bool]:
+    """Which of :func:`_pick_candidate`'s tests *candidate* passes - for
+    explaining a match that failed (see ``explain_song_match``)."""
+
+    title, artists = _library_tags(song)
+    search_title = _search_title(title)
+    artist = artists[0] if artists else ''
+    c_title = str(candidate.get('title') or '')
+    return {
+        'path': bool(path_keys)
+        and _path_matches(path_keys, str(candidate.get('path') or '')),
+        'title': _title_matches_with_navidrome_suffix(search_title, c_title)
+        or _title_matches_with_navidrome_suffix(title, c_title),
+        'artist': bool(artist)
+        and artist.casefold() in str(candidate.get('artist') or '').casefold(),
+        'length': _duration_close(
+            target_duration, int(candidate.get('duration') or 0), slack=10
+        ),
+    }
+
+
+def _pick_candidate(
+    songs: list[dict[str, Any]],
+    song: dict[str, Any],
+    path_keys: list[str],
+    target_duration: int,
+) -> tuple[Optional[str], str]:
+    """The Navidrome song id in *songs* that is *song*, and how it
+    matched (``MATCH_*``); ``(None, '')`` when none is."""
+
     title, artists = _library_tags(song)
     search_title = _search_title(title)
     artist = artists[0] if artists else ''
@@ -350,7 +415,7 @@ def _pick_song_id_from_candidates(
             continue
         c_path = str(candidate.get('path') or '')
         if path_keys and _path_matches(path_keys, c_path):
-            return cid
+            return cid, MATCH_PATH
 
     if use_exact_tags:
         for candidate in songs:
@@ -358,7 +423,7 @@ def _pick_song_id_from_candidates(
                 continue
             cid = str(candidate.get('id') or '').strip()
             if cid and _exact_tag_match(song, candidate, target_duration):
-                return cid
+                return cid, MATCH_TAGS
 
     for candidate in songs:
         if not isinstance(candidate, dict):
@@ -377,10 +442,10 @@ def _pick_song_id_from_candidates(
         duration_match = _duration_close(target_duration, c_duration, slack=10)
 
         if artist_match and title_match and duration_match:
-            return cid
+            return cid, MATCH_TITLE_ARTIST
         if not require_artist and title_match and duration_match:
-            return cid
-    return None
+            return cid, MATCH_TITLE
+    return None, ''
 
 
 def _effective_navidrome_settings(settings: dict[str, Any]) -> dict[str, Any]:
@@ -614,6 +679,66 @@ class NavidromeClient:  # noqa: PLR0904
             if picked:
                 return picked
         return None
+
+    def explain_song_match(
+        self, song: dict[str, Any], *, shown: int = 12
+    ) -> dict[str, Any]:
+        """:meth:`search_song_id`, saying how it went: every query with
+        how many songs it found, the match and how it matched, and the
+        first *shown* songs Navidrome offered with which tests each
+        passed (``path``, ``title``, ``artist``, ``length``) - the
+        answer to "why isn't this song in my Navidrome playlist?"
+        (#394, item 3). Stops at the first match, like the real one."""
+
+        path_keys = _path_match_keys(str(song.get('filename') or ''))
+        primary, fallback = _search_query_phases(song, path_keys)
+        target_duration = song_duration_seconds(song)
+        title, artists = _library_tags(song)
+        queries: list[dict[str, Any]] = []
+        seen: dict[str, dict[str, Any]] = {}
+        matched: Optional[dict[str, Any]] = None
+        phases = [('primary', q, _PRIMARY_SEARCH_COUNT) for q in primary] + [
+            ('fallback', q, _FALLBACK_SEARCH_COUNT) for q in fallback
+        ]
+        for phase, query, count in phases:
+            batch = self._search3_songs(query, song_count=count)
+            queries.append({
+                'query': query,
+                'phase': phase,
+                'found': len(batch),
+            })
+            for candidate in batch:
+                cid = str(candidate.get('id') or '').strip()
+                if cid and cid not in seen and len(seen) < shown:
+                    seen[cid] = _candidate_row(candidate)
+            picked, method = _pick_candidate(
+                batch, song, path_keys, target_duration
+            )
+            if picked:
+                hit = next(
+                    (c for c in batch if str(c.get('id') or '') == picked), {}
+                )
+                matched = {**_candidate_row(hit), 'method': method}
+                break
+        for row in seen.values():
+            row['checks'] = _candidate_checks(
+                row['_raw'], song, path_keys, target_duration
+            )
+            row.pop('_raw')
+        if matched is not None:
+            matched.pop('_raw', None)
+        return {
+            'looked_for': {
+                'title': title,
+                'artists': artists,
+                'duration': target_duration,
+                'from_tags': bool(song.get('library_from_tags')),
+                'path_keys': path_keys[:3],
+            },
+            'queries': queries,
+            'matched': matched,
+            'candidates': list(seen.values()),
+        }
 
     def find_playlist_ids_by_name(self, name: str) -> list[str]:
         """Return all playlist IDs with an exact *name* match (newest API order)."""
