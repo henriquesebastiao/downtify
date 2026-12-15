@@ -42,6 +42,7 @@
     <ReplaceAudioDialog v-if="auth.isAdmin.value" />
     <BuyLinksDialog />
     <TrackOriginDialog />
+    <SongDetailsDialog v-if="auth.isAdmin.value" />
   </div>
 </template>
 
@@ -72,6 +73,7 @@ import WhatsNewDialog from './WhatsNewDialog.vue'
 import ReplaceAudioDialog from '../library/ReplaceAudioDialog.vue'
 import BuyLinksDialog from '../library/BuyLinksDialog.vue'
 import TrackOriginDialog from '../monitor/TrackOriginDialog.vue'
+import SongDetailsDialog from '../library/SongDetailsDialog.vue'
 import API from '/src/model/api'
 import { useAccount } from '/src/model/account'
 import { useHandoff } from '/src/model/handoff'
