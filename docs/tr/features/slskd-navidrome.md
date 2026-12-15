@@ -99,6 +99,7 @@ Kaydetmeden önce alanları denetlemek için alanların altındaki **Bağlantıy
 | **Bu hesap kitaplık taraması başlatamaz.** | Navidrome yalnızca yöneticilerin tarama başlatmasına izin verir ve Downtify denediğinde bunu söylemez — yeni şarkılar yalnızca geç görünür. Bir yönetici kullanıcı adı ve parolası doldurun |
 | **Yönetici hesabı yönetici değil.** | Girdiğiniz yönetici girişi çalışıyor ama normal bir kullanıcıya ait |
 | **Navidrome yönetici kullanıcı adını veya parolasını reddetti.** | Tarama hesabının girişi yanlış; ana giriş ayrıca bildirilir |
+| **Navidrome dosyalarının yerini gizliyor.** | Downtify'ın oynatıcısında *Report Real Path* açık değilse Navidrome uydurma bir yol (albüm sanatçısı / albüm / numara - başlık) döndürür; şarkılar yalnızca başlığa göre eşleşir ve bazıları sessizce çalma listelerinin dışında kalır. Navidrome'da **Players**'ı açın, Downtify'ın istemci adını taşıyanı (varsayılan `Downtify`) düzenleyin ve **Report Real Path**'i açın. Kontrol kütüphanenin ilk şarkılarına bakar; boş kütüphanede atlanır |
 | **Navidrome kullanıcı adını veya parolayı reddetti.** | Sunucu yanıtladı, ama bu girişe değil |
 | **… erişilemiyor / zamanında yanıt vermedi.** | Yanlış adres veya bağlantı noktası, sunucu kapalı ya da Downtify kapsayıcısından erişilemiyor |
 | **Navidrome’a benzemiyor.** | Bir şey yanıtladı ama Subsonic API değil — çoğu zaman yanlış bir bağlantı noktası ya da adreste eksik bir temel URL |
