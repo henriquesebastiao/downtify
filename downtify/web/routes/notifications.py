@@ -31,6 +31,7 @@ from downtify.integrations.notifications import (
     dispatcher,
     progress_bar,
 )
+from downtify.playlists import cover_upgrade
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import state as app_state
@@ -440,12 +441,40 @@ def low_bitrate_tasks() -> list[Task]:
     ]
 
 
+def cover_tasks() -> list[Task]:
+    """The playlist and album cover check while it runs; same use as
+    :func:`loudness_tasks`."""
+
+    status = cover_upgrade.check.status()
+    if status.get('state') != 'running':
+        return []
+    return [
+        Task(
+            key='covers:check',
+            kind='covers',
+            title='Covers: '
+            + (
+                'checking playlist and album pictures'
+                if status.get('look_only')
+                else 'upgrading playlist and album pictures'
+            ),
+            state='running',
+            done=int(status.get('done') or 0),
+            total=int(status.get('total') or 0),
+            step='Album folders'
+            if status.get('phase') == 'albums'
+            else 'Watched playlists',
+        )
+    ]
+
+
 #: What the Maintenance page and the coordinator see: every source the
-#: notifications have, and the two that only they read.
+#: notifications have, and the ones that only they read.
 MAINTENANCE_SOURCES = {
     **SOURCES,
     'loudness': loudness_tasks,
     'low_bitrate': low_bitrate_tasks,
+    'covers': cover_tasks,
 }
 
 

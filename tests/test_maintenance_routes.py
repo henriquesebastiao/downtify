@@ -18,6 +18,7 @@ from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
 from downtify.maintenance.coordinator import Coordinator
 from downtify.maintenance.memory import MemoryReading
+from downtify.playlists import cover_upgrade
 from downtify.services import access
 from downtify.services import state as app_state
 from downtify.upgrade import store as upgrade_store
@@ -119,6 +120,7 @@ def test_view_without_memory_reading(client, rig):
         'doctor_formats',
         'doctor_broken',
         'loudness',
+        'cover_upgrade',
     ]
 
 
@@ -780,3 +782,25 @@ def test_shutdown_resets_the_coordinator_and_loop(monkeypatch, tmp_path):
         assert coordinator_module.coordinator is not None
     assert coordinator_module.coordinator is None
     assert gate._loop is None
+
+
+def test_cover_task_while_it_runs(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check,
+        'status',
+        lambda: {
+            'state': 'running',
+            'look_only': False,
+            'phase': 'albums',
+            'done': 5,
+            'total': 9,
+        },
+    )
+    (task,) = notification_routes.cover_tasks()
+    assert (task.kind, task.done, task.total, task.step) == (
+        'covers',
+        5,
+        9,
+        'Album folders',
+    )
+    assert task.title.startswith('Covers')

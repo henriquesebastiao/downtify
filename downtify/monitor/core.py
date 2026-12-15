@@ -82,7 +82,7 @@ from downtify.monitor.watch_history import (
     WatchHistoryStore,
 )
 from downtify.player.podcasts import PodcastStore, sync_show
-from downtify.playlists import m3u
+from downtify.playlists import cover_upgrade, m3u
 from downtify.playlists import names as playlist_names
 from downtify.playlists.catalog import PlaylistCatalog
 from downtify.playlists.hidden import HiddenSongs, PlaylistHiddenSongs
@@ -3519,22 +3519,34 @@ def _download_cover_for_watch(
     key = str(cover_path)
     if _saved_watch_covers.get(key) == url and cover_path.is_file():
         return False
-    before = _file_stamp(cover_path)
-    if save_playlist_cover(url, m3u_path) is None:
+    # The biggest size the service has, and never a smaller copy of the
+    # picture already saved (see cover_upgrade.decide).
+    saved = cover_upgrade.save_watch_cover(url, m3u_path)
+    if saved.path is None:
         return False
-    _saved_watch_covers[key] = url
+    if not saved.kept_bigger:
+        # A bigger saved picture kept over a smaller answer is asked
+        # for again next time; otherwise this picture is done.
+        _saved_watch_covers[key] = url
     _watch_cover_urls[(playlist.source, playlist.spotify_id)] = (
         monotonic(),
         url,
     )
-    changed = _file_stamp(cover_path) != before
-    if changed and before is not None:
-        logger.info(
-            'Playlist "{}" has a new picture on {}; saved it',
-            playlist.name,
-            playlist.source,
-        )
-    return changed
+    if saved.changed and saved.before:
+        if saved.after > saved.before:
+            logger.info(
+                'Playlist "{}" picture upgraded from {}px to {}px',
+                playlist.name,
+                saved.before,
+                saved.after,
+            )
+        else:
+            logger.info(
+                'Playlist "{}" has a new picture on {}; saved it',
+                playlist.name,
+                playlist.source,
+            )
+    return saved.changed
 
 
 #: The cover address last saved beside each watched playlist's M3U (by
@@ -3542,14 +3554,6 @@ def _download_cover_for_watch(
 #: the download. Empty after a restart: the first check then downloads
 #: the picture once and leaves the file alone when it is the same.
 _saved_watch_covers: dict[str, str] = {}
-
-
-def _file_stamp(path: Path) -> Optional[tuple[int, int]]:
-    try:
-        stat = path.stat()
-    except OSError:
-        return None
-    return stat.st_mtime_ns, stat.st_size
 
 
 # Ids of watches with a check running right now. Adding a watch starts its

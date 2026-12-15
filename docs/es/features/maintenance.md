@@ -28,7 +28,8 @@ Estos trabajos pasan por la fila, desde donde los inicies:
 - la [mejora de la biblioteca](library-upgrade.md), su análisis y su ejecución (letras, carátulas, etiquetas, etc.);
 - del [Doctor](doctor.md): la revisión de salud, buscar canciones dañadas, buscar formatos para convertir y convertir a MP3;
 - la búsqueda de [baja tasa de bits](low-bitrate-report.md);
-- el análisis de volumen ([Normalización de volumen](playback-normalization.md)).
+- el análisis de volumen ([Normalización de volumen](playback-normalization.md));
+- la revisión de portadas de listas y álbumes.
 
 Si inicias uno mientras otro está ocupado, la pantalla te dice en qué lugar de la fila estás y el trabajo empieza solo cuando le toca. No se pierde nada: la fila se guarda y, tras un reinicio, los trabajos que esperaban aparecen en **Detenidos por un reinicio**. El Doctor hace una revisión a la vez: mientras una revisión del Doctor está en marcha, iniciar otra se rechaza con el mensaje «El Doctor está ocupado» en lugar de ponerse en la fila; vuelve a iniciarla cuando termine la actual.
 

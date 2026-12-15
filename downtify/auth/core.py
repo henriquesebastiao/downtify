@@ -1203,6 +1203,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST', 'PATCH', 'DELETE'), r'^/api/monitor/', ADMIN),
         (_ALL, r'^/api/(users|activity)(/|$)', ADMIN),
         (_ALL, r'^/api/maintenance(/|$)', ADMIN),
+        # Check and upgrade playlist and album pictures.
+        (_ALL, r'^/api/covers(/|$)', ADMIN),
         # Export diagnostics: server settings and logs, cleaned.
         (_ALL, r'^/api/diagnostics(/|$)', ADMIN),
     ]

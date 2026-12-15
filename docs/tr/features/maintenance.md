@@ -28,7 +28,8 @@ Bu işler, nereden başlatırsan başlat sıradan geçer:
 - [kütüphane yükseltme](library-upgrade.md), taraması ve çalıştırması (sözler, kapaklar, etiketler vb.);
 - [Doktor](doctor.md)'dan sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma ve MP3'e dönüştürme;
 - [düşük bit hızı](low-bitrate-report.md) araması;
-- ses seviyesi taraması ([Ses seviyesi normalleştirme](playback-normalization.md)).
+- ses seviyesi taraması ([Ses seviyesi normalleştirme](playback-normalization.md));
+- çalma listesi ve albüm kapağı kontrolü.
 
 Diğeri meşgulken birini başlatırsan ekran sıradaki yerini söyler ve iş sırası gelince kendiliğinden başlar. Hiçbir şey kaybolmaz: sıra kaydedilir ve yeniden başlatmadan sonra bekleyen işler **Yeniden başlatmayla durdurulanlar** altında görünür. Doktor aynı anda tek bir kontrol çalıştırır: bir Doktor kontrolü çalışırken başka birini başlatmak sıraya girmek yerine «Doktor meşgul» mesajıyla reddedilir; mevcut kontrol bitince yeniden başlat.
 

@@ -28,7 +28,8 @@ Ezek a feladatok a soron mennek át, bárhonnan indítod őket:
 - a [könyvtárfrissítés](library-upgrade.md), annak vizsgálata és futtatása (dalszövegek, borítók, címkék stb.);
 - a [Doktorból](doctor.md) az állapotellenőrzés, a hibás dalok keresése, az átalakítandó formátumok keresése és az MP3-má alakítás;
 - az [alacsony bitráta](low-bitrate-report.md) keresése;
-- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md)).
+- a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md));
+- a lejátszási listák és albumok borítóinak ellenőrzése.
 
 Ha elindítasz egyet, amíg másik foglalt, a képernyő megmondja, hányadik vagy a sorban, és a feladat magától elindul, amikor sorra kerül. Semmi nem vész el: a sor mentődik, és újraindítás után a várakozó feladatok az **Újraindítás miatt leállt** alatt jelennek meg. A Doktor egyszerre egy ellenőrzést futtat: amíg egy Doktor-ellenőrzés fut, egy másik indítását a „A Doktor elfoglalt” üzenettel elutasítja ahelyett, hogy sorba állítaná, ezért indítsd újra, amikor a jelenlegi befejeződött.
 
