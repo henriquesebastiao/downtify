@@ -8,7 +8,8 @@ export default {
     enable: 'Enable radio',
     enableHint: 'Allow listening and programme selection in Downtify.',
     transition: 'Transition profile',
-    transitionHint: 'Applies before listening once the station has no listeners.',
+    transitionHint:
+      'Applies before listening once the station has no listeners.',
     station: 'Station settings',
     short: 'Short fade · 4 s',
     steady: 'Even fade · 10 s',

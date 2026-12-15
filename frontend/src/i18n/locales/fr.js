@@ -8,7 +8,8 @@ export default {
     enable: 'Activer la radio',
     enableHint: 'Autoriser l’écoute et le choix des programmes dans Downtify.',
     transition: 'Style de transition',
-    transitionHint: 'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
+    transitionHint:
+      'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
     station: 'Réglages de l’antenne',
     short: 'Fondu court · 4 s',
     steady: 'Fondu équilibré · 10 s',

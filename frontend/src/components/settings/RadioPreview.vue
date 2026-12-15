@@ -1,8 +1,20 @@
 <template>
-  <SettingRow :label="metadata?.title || t('radioSettings.title')" :description="metadata?.artist">
-    <img v-if="metadata?.cover_id" :src="base + '/cover/' + metadata.cover_id" alt=""
-      class="mr-2 size-10 rounded-control object-cover" />
-    <audio ref="audio" preload="none" @timeupdate="advance" @error="onAudioError" />
+  <SettingRow
+    :label="metadata?.title || t('radioSettings.title')"
+    :description="metadata?.artist"
+  >
+    <img
+      v-if="metadata?.cover_id"
+      :src="base + '/cover/' + metadata.cover_id"
+      alt=""
+      class="mr-2 size-10 rounded-control object-cover"
+    />
+    <audio
+      ref="audio"
+      preload="none"
+      @timeupdate="advance"
+      @error="onAudioError"
+    />
     <UiButton :disabled="starting" variant="ghost" @click="toggle">
       {{ t(listening ? 'player.pause' : 'common.play') }}
     </UiButton>
@@ -44,7 +56,12 @@ async function refresh(run) {
   try {
     const { data } = await API.getRadioStatus()
     if (run !== generation || !data.title) return
-    const key = JSON.stringify([data.track_id, data.title, data.artist, data.track_started_at])
+    const key = JSON.stringify([
+      data.track_id,
+      data.title,
+      data.artist,
+      data.track_started_at,
+    ])
     if (key === observed) return
     observed = key
     const wait = data.transition_wait_ms
@@ -52,11 +69,16 @@ async function refresh(run) {
       pending.length = 0
       metadata.value = data
     } else {
-      pending.push({ position: audio.value.currentTime + wait / 1000, track: data })
+      pending.push({
+        position: audio.value.currentTime + wait / 1000,
+        track: data,
+      })
     }
   } finally {
     if (run === generation) {
-      timer = setTimeout(() => { void refresh(run).catch(() => {}) }, 5000)
+      timer = setTimeout(() => {
+        void refresh(run).catch(() => {})
+      }, 5000)
     }
   }
 }
@@ -109,8 +131,11 @@ async function toggle() {
   }
 }
 
-watch(() => player.isPlaying.value, (playing) => {
-  if (playing && (listening.value || starting.value)) stop()
-})
+watch(
+  () => player.isPlaying.value,
+  (playing) => {
+    if (playing && (listening.value || starting.value)) stop()
+  }
+)
 onBeforeUnmount(stop)
 </script>

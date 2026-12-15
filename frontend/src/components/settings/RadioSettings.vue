@@ -1,30 +1,64 @@
 <template>
-  <SettingGroup :title="t('radioSettings.title')" :description="t('radioSettings.description')">
-    <SettingRow v-if="state" :label="t('radioSettings.connection')" :description="state.endpoint || t('radioSettings.noEndpoint')">
-      <UiButton v-if="state.endpoint" variant="ghost" :disabled="busy" @click="check">
+  <SettingGroup
+    :title="t('radioSettings.title')"
+    :description="t('radioSettings.description')"
+  >
+    <SettingRow
+      v-if="state"
+      :label="t('radioSettings.connection')"
+      :description="state.endpoint || t('radioSettings.noEndpoint')"
+    >
+      <UiButton
+        v-if="state.endpoint"
+        variant="ghost"
+        :disabled="busy"
+        @click="check"
+      >
         {{ t('radioSettings.check') }}
       </UiButton>
     </SettingRow>
     <template v-if="state?.endpoint">
-      <SettingRow :label="t('radioSettings.enable')" :description="t('radioSettings.enableHint')">
-        <UiSwitch :model-value="state.enabled" :disabled="busy" :aria-label="t('radioSettings.enable')"
-          @update:model-value="enabled => save({ enabled })" />
+      <SettingRow
+        :label="t('radioSettings.enable')"
+        :description="t('radioSettings.enableHint')"
+      >
+        <UiSwitch
+          :model-value="state.enabled"
+          :disabled="busy"
+          :aria-label="t('radioSettings.enable')"
+          @update:model-value="(enabled) => save({ enabled })"
+        />
       </SettingRow>
-      <SettingRow :label="t('radioSettings.transition')" :description="t('radioSettings.transitionHint')">
-        <select :aria-label="t('radioSettings.transition')" :value="state.transition ?? ''" :disabled="busy"
+      <SettingRow
+        :label="t('radioSettings.transition')"
+        :description="t('radioSettings.transitionHint')"
+      >
+        <select
+          :aria-label="t('radioSettings.transition')"
+          :value="state.transition ?? ''"
+          :disabled="busy"
           class="rounded-control border border-line-2 bg-surface px-3 py-2"
-          @change="event => save({ transition: event.target.value })">
+          @change="(event) => save({ transition: event.target.value })"
+        >
           <option value="" disabled>{{ t('radioSettings.station') }}</option>
-          <option v-for="name in profiles" :key="name" :value="name">{{ t('radioSettings.' + name) }}</option>
+          <option v-for="name in profiles" :key="name" :value="name">
+            {{ t('radioSettings.' + name) }}
+          </option>
         </select>
       </SettingRow>
       <RadioPreview v-if="state.enabled" />
-      <p v-if="notice || state.pending" class="px-4 pb-3 text-sm text-muted" role="status">
+      <p
+        v-if="notice || state.pending"
+        class="px-4 pb-3 text-sm text-muted"
+        role="status"
+      >
         {{ t('radioSettings.' + (notice || 'pending')) }}
       </p>
     </template>
     <SettingRow v-if="!state && notice" :label="t('radioSettings.failed')">
-      <UiButton variant="ghost" :disabled="busy" @click="load">{{ t('common.retry') }}</UiButton>
+      <UiButton variant="ghost" :disabled="busy" @click="load">{{
+        t('common.retry')
+      }}</UiButton>
     </SettingRow>
   </SettingGroup>
 </template>
@@ -58,7 +92,9 @@ async function run(action) {
 }
 
 function save(change) {
-  return run(async () => { state.value = (await API.saveRadioSettings(change)).data })
+  return run(async () => {
+    state.value = (await API.saveRadioSettings(change)).data
+  })
 }
 
 function check() {
@@ -69,7 +105,9 @@ function check() {
 }
 
 function load() {
-  return run(async () => { state.value = (await API.getRadioSettings()).data })
+  return run(async () => {
+    state.value = (await API.getRadioSettings()).data
+  })
 }
 
 onMounted(load)

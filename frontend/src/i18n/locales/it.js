@@ -6,9 +6,11 @@ export default {
     noEndpoint: 'Imposta DOWNTIFY_SUBWAVE_URL sul server Downtify.',
     check: 'Verifica connessione',
     enable: 'Abilita la radio',
-    enableHint: 'Consenti di ascoltare la radio e scegliere il programma in Downtify.',
+    enableHint:
+      'Consenti di ascoltare la radio e scegliere il programma in Downtify.',
     transition: 'Profilo di transizione',
-    transitionHint: 'Si applica prima della riproduzione quando non ci sono ascoltatori.',
+    transitionHint:
+      'Si applica prima della riproduzione quando non ci sono ascoltatori.',
     station: 'Impostazioni della stazione',
     short: 'Dissolvenza breve · 4 s',
     steady: 'Dissolvenza bilanciata · 10 s',

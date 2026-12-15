@@ -552,6 +552,7 @@ SOURCES = {
     'loudness': loudness_tasks,
     'low_bitrate': low_bitrate_tasks,
     'youtube_upgrade': youtube_upgrade_tasks,
+}
 
 
 def cover_tasks() -> list[Task]:
@@ -579,7 +580,6 @@ def cover_tasks() -> list[Task]:
             else 'Watched playlists',
         )
     ]
-}
 
 
 #: What the Maintenance page and the coordinator see: every source the
