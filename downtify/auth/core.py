@@ -1077,6 +1077,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
             r'^/api/monitor/wanted/(check-all|download-all|stop)$',
             USER,
         ),
+        # Everyone's watches: admins only.
+        (_READ, r'^/api/monitor/reconcile$', ADMIN),
+        (_m('POST'), r'^/api/monitor/reconcile/(forget|clear)$', ADMIN),
         # Admin: signing everyone out, settings and credentials.
         (_ALL, r'^/api/auth/', ADMIN),
         (_ALL, r'^/api/server(/port)?$', ADMIN),
