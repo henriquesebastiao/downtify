@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Radio",
+    description: "Downtify mit einem SUB/WAVE-Sender verbinden.",
+    connection: "SUB/WAVE-API-Adresse",
+    noEndpoint: "DOWNTIFY_SUBWAVE_URL auf dem Downtify-Server setzen.",
+    check: "Verbindung prüfen",
+    enable: "Radio aktivieren",
+    enableHint: "Wiedergabe und Programmauswahl in Downtify erlauben.",
+    transition: "Übergangsstil",
+    transitionHint: "Wird vor dem Abspielen übernommen, sobald niemand zuhört.",
+    station: "Sendereinstellungen",
+    short: "Kurze Überblendung · 4 s",
+    steady: "Gleichmäßige Überblendung · 10 s",
+    long: "Lange Überblendung · 16 s",
+    pending: "Der Übergangsstil wird noch angewendet.",
+    connected: "SUB/WAVE-API und Zugangsdaten geprüft.",
+    failed: "SUB/WAVE-Einstellungen konnten nicht geprüft oder gespeichert werden.",
+  },
   artistSuggestions: {
     title: 'Künstler zum Folgen',
     listening: 'Nach deinem Hörverlauf',

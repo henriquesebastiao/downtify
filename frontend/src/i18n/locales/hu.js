@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Rádió",
+    description: "Csatlakoztassa a Downtifyt egy SUB/WAVE állomáshoz.",
+    connection: "SUB/WAVE API-cím",
+    noEndpoint: "Állítsa be a DOWNTIFY_SUBWAVE_URL értékét a Downtify szerveren.",
+    check: "Kapcsolat ellenőrzése",
+    enable: "Rádió engedélyezése",
+    enableHint: "A Downtifyban lehetővé teszi a hallgatást és a műsorválasztást.",
+    transition: "Átmenet típusa",
+    transitionHint: "Lejátszás előtt lép életbe, ha nincs hallgató.",
+    station: "Állomásbeállítások",
+    short: "Rövid átkeverés · 4 mp",
+    steady: "Kiegyensúlyozott átkeverés · 10 mp",
+    long: "Hosszú átkeverés · 16 mp",
+    pending: "Az átmenet alkalmazásra vár.",
+    connected: "A SUB/WAVE API és a hitelesítés ellenőrizve.",
+    failed: "A SUB/WAVE beállításait nem sikerült ellenőrizni vagy menteni.",
+  },
   artistSuggestions: {
     title: 'Követhető előadók',
     listening: 'A hallgatásaid alapján',

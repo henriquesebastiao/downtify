@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: "Radyo",
+    description: "Downtify’ı bir SUB/WAVE istasyonuna bağlayın.",
+    connection: "SUB/WAVE API adresi",
+    noEndpoint: "Downtify sunucusunda DOWNTIFY_SUBWAVE_URL ayarlayın.",
+    check: "Bağlantıyı denetle",
+    enable: "Radyoyu etkinleştir",
+    enableHint: "Downtify’da dinlemeye ve program seçmeye izin verir.",
+    transition: "Geçiş tarzı",
+    transitionHint: "Dinleyici yokken, oynatma başlamadan uygulanır.",
+    station: "İstasyon ayarları",
+    short: "Kısa geçiş · 4 sn",
+    steady: "Dengeli geçiş · 10 sn",
+    long: "Uzun geçiş · 16 sn",
+    pending: "Geçiş tarzı uygulanmayı bekliyor.",
+    connected: "SUB/WAVE API ve erişim bilgileri doğrulandı.",
+    failed: "SUB/WAVE ayarları doğrulanamadı veya kaydedilemedi.",
+  },
   artistSuggestions: {
     title: 'Takip edilecek sanatçılar',
     listening: 'Dinlediklerine göre',

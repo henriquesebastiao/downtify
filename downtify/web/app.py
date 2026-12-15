@@ -1040,6 +1040,9 @@ def build_app() -> FastAPI:
             )
         )
     )
+    from downtify.radio_routes import router as radio_router  # noqa: PLC0415
+
+    app.include_router(radio_router)
     for api_router in routers.ROUTERS:
         app.include_router(api_router)
 
