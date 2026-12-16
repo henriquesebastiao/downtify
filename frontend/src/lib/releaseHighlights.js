@@ -9,6 +9,106 @@
 // Keep each line one sentence, about what the user can now do.
 
 export default {
+  '3.16.0': {
+    en: [
+      'Play on your other devices: move a song to another browser or the app, control what plays there, or play in sync on several at once, from Devices in the top bar.',
+      'Maintenance: the Doctor, Library upgrade, loudness, ratings and the new Upgrade YouTube downloads now live on one Maintenance page, where they take turns instead of slowing your downloads.',
+      'Play your library in Subsonic apps such as Symfonium or Feishin, and send what you play to ListenBrainz (Settings → Apps).',
+      'Your year in music sums up your year with a card to share (Stats), and a new Videos tab in Library lets you browse and watch your music videos.',
+      'Complete album downloads the songs an album is missing, you can drag songs onto a playlist to add them, and Search settings finds any setting in a few keystrokes.',
+    ],
+    'pt-BR': [
+      'Toque nos seus outros dispositivos: passe uma música para outro navegador ou para o app, controle o que toca lá ou toque em sincronia em vários ao mesmo tempo, em Dispositivos na barra superior.',
+      'Manutenção: o Doctor, a atualização da biblioteca, a loudness, as avaliações e o novo Melhorar downloads do YouTube agora ficam numa só página Manutenção, onde se revezam em vez de deixar seus downloads lentos.',
+      'Ouça sua biblioteca em apps Subsonic como Symfonium ou Feishin e envie o que você ouve para o ListenBrainz (Configurações → Apps).',
+      'Seu ano em música resume seu ano com um cartão para compartilhar (Estatísticas), e a nova aba Vídeos da Biblioteca permite navegar e assistir aos seus videoclipes.',
+      'Completar álbum baixa as músicas que faltam num álbum, você pode arrastar músicas para uma playlist para adicioná-las, e Buscar nas configurações encontra qualquer ajuste em poucas teclas.',
+    ],
+    es: [
+      'Reproduce en tus otros dispositivos: pasa una canción a otro navegador o a la app, controla lo que suena allí o reproduce sincronizado en varios a la vez, desde Dispositivos en la barra superior.',
+      'Mantenimiento: el Doctor, la mejora de la biblioteca, la sonoridad, las valoraciones y el nuevo Mejorar descargas de YouTube ahora están en una sola página Mantenimiento, donde se turnan en lugar de ralentizar tus descargas.',
+      'Escucha tu biblioteca en apps Subsonic como Symfonium o Feishin y envía lo que escuchas a ListenBrainz (Ajustes → Apps).',
+      'Tu año en música resume tu año con una tarjeta para compartir (Estadísticas), y la nueva pestaña Vídeos de la Biblioteca te deja explorar y ver tus videoclips.',
+      'Completar álbum descarga las canciones que le faltan a un álbum, puedes arrastrar canciones a una playlist para añadirlas, y Buscar en ajustes encuentra cualquier ajuste en pocas teclas.',
+    ],
+    fr: [
+      'Écoutez sur vos autres appareils : passez un titre à un autre navigateur ou à l’app, contrôlez ce qui y joue, ou lisez en synchronisé sur plusieurs à la fois, depuis Appareils dans la barre du haut.',
+      'Maintenance : le Doctor, la mise à niveau de la bibliothèque, le volume sonore, les notes et le nouveau Améliorer les téléchargements YouTube sont réunis sur une seule page Maintenance, où ils passent chacun leur tour au lieu de ralentir vos téléchargements.',
+      'Écoutez votre bibliothèque dans des apps Subsonic comme Symfonium ou Feishin, et envoyez ce que vous écoutez à ListenBrainz (Paramètres → Apps).',
+      'Votre année en musique résume votre année avec une carte à partager (Statistiques), et le nouvel onglet Vidéos de la Bibliothèque permet de parcourir et regarder vos clips.',
+      'Compléter l’album télécharge les titres qui manquent à un album, vous pouvez glisser des titres sur une playlist pour les y ajouter, et Rechercher dans les paramètres trouve n’importe quel réglage en quelques touches.',
+    ],
+    de: [
+      'Auf deinen anderen Geräten hören: Gib einen Song an einen anderen Browser oder die App weiter, steuere, was dort läuft, oder spiele auf mehreren gleichzeitig synchron ab, über Geräte in der oberen Leiste.',
+      'Wartung: Der Doctor, das Bibliotheks-Upgrade, die Lautheit, die Bewertungen und das neue YouTube-Downloads verbessern liegen jetzt auf einer Seite Wartung, wo sie sich abwechseln, statt deine Downloads auszubremsen.',
+      'Hör deine Bibliothek in Subsonic-Apps wie Symfonium oder Feishin und sende, was du hörst, an ListenBrainz (Einstellungen → Apps).',
+      'Dein Jahr in Musik fasst dein Jahr mit einer Karte zum Teilen zusammen (Statistik), und im neuen Tab Videos der Bibliothek kannst du deine Musikvideos durchstöbern und ansehen.',
+      'Album vervollständigen lädt die Songs, die einem Album fehlen, du kannst Songs auf eine Playlist ziehen, um sie hinzuzufügen, und Einstellungen durchsuchen findet jede Einstellung mit wenigen Tastendrücken.',
+    ],
+    el: [
+      'Ακούστε στις άλλες σας συσκευές: μεταφέρετε ένα τραγούδι σε άλλο πρόγραμμα περιήγησης ή στην εφαρμογή, ελέγξτε τι παίζει εκεί ή παίξτε σε συγχρονισμό σε πολλές μαζί, από τις Συσκευές στην επάνω γραμμή.',
+      'Συντήρηση: ο Doctor, η αναβάθμιση βιβλιοθήκης, η ένταση, οι βαθμολογίες και η νέα Αναβάθμιση λήψεων από το YouTube βρίσκονται πλέον σε μία σελίδα Συντήρηση, όπου περιμένουν τη σειρά τους αντί να καθυστερούν τις λήψεις σας.',
+      'Ακούστε τη βιβλιοθήκη σας σε εφαρμογές Subsonic όπως το Symfonium ή το Feishin και στείλτε ό,τι ακούτε στο ListenBrainz (Ρυθμίσεις → Εφαρμογές).',
+      'Η χρονιά σας στη μουσική συνοψίζει τη χρονιά σας με μια κάρτα για κοινοποίηση (Στατιστικά), και η νέα καρτέλα Βίντεο της Βιβλιοθήκης σάς αφήνει να περιηγηθείτε και να δείτε τα μουσικά σας βίντεο.',
+      'Η Ολοκλήρωση άλμπουμ κατεβάζει τα τραγούδια που λείπουν από ένα άλμπουμ, μπορείτε να σύρετε τραγούδια σε μια λίστα για να τα προσθέσετε, και η Αναζήτηση ρυθμίσεων βρίσκει κάθε ρύθμιση με λίγα πλήκτρα.',
+    ],
+    tr: [
+      'Diğer cihazlarınızda çalın: bir şarkıyı başka bir tarayıcıya veya uygulamaya aktarın, orada çalanı yönetin ya da birkaç cihazda aynı anda eşzamanlı çalın; hepsi üst çubuktaki Cihazlar’dan.',
+      'Bakım: Doctor, kitaplık yükseltmesi, ses yüksekliği, puanlar ve yeni YouTube indirmelerini iyileştir artık tek bir Bakım sayfasında; indirmelerinizi yavaşlatmak yerine sırayla çalışıyorlar.',
+      'Kitaplığınızı Symfonium veya Feishin gibi Subsonic uygulamalarında dinleyin ve dinlediklerinizi ListenBrainz’e gönderin (Ayarlar → Uygulamalar).',
+      'Müzikle geçen yılınız, yılınızı paylaşılabilir bir kartla özetliyor (İstatistikler), ve Kitaplık’taki yeni Videolar sekmesiyle müzik videolarınıza göz atıp izleyebilirsiniz.',
+      'Albümü tamamla bir albümün eksik şarkılarını indirir, şarkıları bir çalma listesine sürükleyerek ekleyebilirsiniz ve Ayarlarda ara her ayarı birkaç tuşla bulur.',
+    ],
+    hu: [
+      'Lejátszás a többi eszközödön: adj át egy dalt egy másik böngészőnek vagy az alkalmazásnak, irányítsd, mi szól ott, vagy játszd le szinkronban egyszerre többön, a felső sáv Eszközök gombjával.',
+      'Karbantartás: a Doctor, a könyvtárfrissítés, a hangerősség, az értékelések és az új YouTube-letöltések feljavítása mostantól egyetlen Karbantartás oldalon van, ahol sorra kerülnek ahelyett, hogy lelassítanák a letöltéseidet.',
+      'Hallgasd a könyvtáradat Subsonic-alkalmazásokban, például a Symfoniumban vagy a Feishinben, és küldd el, amit hallgatsz, a ListenBrainznek (Beállítások → Alkalmazások).',
+      'A Zenei éved egy megosztható kártyával foglalja össze az évedet (Statisztika), a Könyvtár új Videók lapján pedig böngészheted és megnézheted a zenei videóidat.',
+      'Az Album kiegészítése letölti az albumról hiányzó dalokat, dalokat húzhatsz egy lejátszási listára, hogy hozzáadd őket, és a Keresés a beállításokban néhány billentyűvel megtalál bármilyen beállítást.',
+    ],
+    bg: [
+      'Слушайте на другите си устройства: прехвърлете песен към друг браузър или приложението, управлявайте какво свири там или пускайте синхронно на няколко наведнъж, от Устройства в горната лента.',
+      'Поддръжка: Doctor, надграждането на библиотеката, силата на звука, оценките и новото Подобри изтеглянията от YouTube вече са на една страница Поддръжка, където се редуват, вместо да забавят изтеглянията ви.',
+      'Слушайте библиотеката си в приложения Subsonic като Symfonium или Feishin и изпращайте това, което слушате, към ListenBrainz (Настройки → Приложения).',
+      'Вашата година в музика обобщава годината ви с карта за споделяне (Статистика), а новият раздел Видео в Библиотека ви позволява да разглеждате и гледате музикалните си видеоклипове.',
+      'Допълни албума изтегля песните, които липсват от албум, можете да плъзгате песни върху плейлист, за да ги добавите, а Търсене в настройките намира всяка настройка с няколко натискания.',
+    ],
+    ko: [
+      '다른 기기에서 재생: 곡을 다른 브라우저나 앱으로 넘기고, 그곳에서 재생 중인 곡을 제어하거나, 여러 기기에서 동시에 동기화 재생할 수 있습니다. 상단 바의 기기에서 시작하세요.',
+      '유지 관리: Doctor, 라이브러리 업그레이드, 음량, 평점, 새로운 YouTube 다운로드 업그레이드가 이제 하나의 유지 관리 페이지에 모여, 다운로드를 느리게 하는 대신 차례대로 실행됩니다.',
+      'Symfonium이나 Feishin 같은 Subsonic 앱에서 라이브러리를 재생하고, 듣는 곡을 ListenBrainz로 보낼 수 있습니다(설정 → 앱 연동).',
+      '나의 한 해 음악이 공유할 수 있는 카드로 한 해를 정리해 주고(통계), 라이브러리의 새 동영상 탭에서 뮤직비디오를 둘러보고 볼 수 있습니다.',
+      '앨범 완성하기로 앨범에서 빠진 곡을 다운로드하고, 곡을 플레이리스트로 끌어다 놓아 추가할 수 있으며, 설정 검색으로 몇 번의 입력만에 원하는 설정을 찾을 수 있습니다.',
+    ],
+    ru: [
+      'Слушайте на других устройствах: передайте песню в другой браузер или приложение, управляйте тем, что там играет, или играйте синхронно сразу на нескольких — через Устройства в верхней панели.',
+      'Обслуживание: Doctor, обновление библиотеки, громкость, оценки и новое Улучшить загрузки с YouTube теперь собраны на одной странице Обслуживание, где они ждут своей очереди, а не замедляют ваши загрузки.',
+      'Слушайте библиотеку в приложениях Subsonic, таких как Symfonium или Feishin, и отправляйте то, что слушаете, в ListenBrainz (Настройки → Приложения).',
+      'Ваш год в музыке подводит итоги года карточкой, которой можно поделиться (Статистика), а новая вкладка Видео в Библиотеке позволяет просматривать и смотреть ваши клипы.',
+      'Дополнить альбом скачивает недостающие песни альбома, песни можно перетаскивать на плейлист, чтобы добавить их, а Поиск по настройкам находит любую настройку за пару нажатий.',
+    ],
+    'zh-CN': [
+      '在其他设备上播放：把歌曲转到另一个浏览器或应用，控制那里正在播放的内容，或在多台设备上同步播放，入口在顶部栏的 设备。',
+      '维护：Doctor、音乐库升级、响度、评分以及新的 升级 YouTube 下载现在都集中在一个 维护 页面，它们轮流运行，不再拖慢你的下载。',
+      '在 Symfonium、Feishin 等 Subsonic 应用中播放你的音乐库，并把你听的歌发送到 ListenBrainz（设置 → 应用）。',
+      '你的年度音乐 用一张可分享的卡片总结你的一年（统计），音乐库 中新的 视频 标签页让你浏览和观看音乐视频。',
+      '补全专辑 会下载专辑中缺少的歌曲，你可以把歌曲拖到播放列表上来添加，搜索设置 只需几次按键就能找到任何设置。',
+    ],
+    'zh-TW': [
+      '在其他裝置上播放：把歌曲轉到另一個瀏覽器或應用程式，控制那裡正在播放的內容，或在多台裝置上同步播放，入口在頂端列的 裝置。',
+      '維護：Doctor、媒體庫升級、響度、評分以及新的 升級 YouTube 下載現在都集中在一個 維護 頁面，它們輪流執行，不再拖慢你的下載。',
+      '在 Symfonium、Feishin 等 Subsonic 應用程式中播放你的媒體庫，並把你聽的歌傳送到 ListenBrainz（設定 → 應用程式）。',
+      '你的年度音樂 用一張可分享的卡片總結你的一年（統計），媒體庫 中新的 影片 分頁讓你瀏覽和觀看音樂影片。',
+      '補齊專輯 會下載專輯中缺少的歌曲，你可以把歌曲拖到播放清單上來加入，搜尋設定 只需幾次按鍵就能找到任何設定。',
+    ],
+    it: [
+      'Ascolta sugli altri dispositivi: passa un brano a un altro browser o all’app, controlla cosa suona lì o riproduci in sincronia su più dispositivi insieme, da Dispositivi nella barra in alto.',
+      'Manutenzione: il Doctor, l’aggiornamento della libreria, il volume percepito, le valutazioni e il nuovo Migliora i download da YouTube ora stanno in un’unica pagina Manutenzione, dove fanno a turno invece di rallentare i tuoi download.',
+      'Ascolta la tua libreria nelle app Subsonic come Symfonium o Feishin e invia ciò che ascolti a ListenBrainz (Impostazioni → App).',
+      'Il tuo anno in musica riassume il tuo anno con una scheda da condividere (Statistiche), e la nuova scheda Video della Libreria ti permette di sfogliare e guardare i tuoi videoclip.',
+      'Completa album scarica i brani che mancano a un album, puoi trascinare i brani su una playlist per aggiungerli, e Cerca nelle impostazioni trova qualsiasi impostazione in pochi tasti.',
+    ],
+  },
   '3.15.0': {
     en: [
       'Music videos: Downtify can save each song’s music video beside it (Settings → Downloads & files → Download music videos) and show it, muted, behind Now playing (Settings → General → Play music videos).',
