@@ -703,11 +703,29 @@ async def slskd_scan_route() -> Any:
     return await _heavy('doctor_slskd')
 
 
+def _pauses_queue() -> bool:
+    hold = _state.get('hold')
+    return isinstance(hold, dict) and bool(hold.get('paused_by_doctor'))
+
+
+def _let_go_of_queue() -> None:
+    """The pause is the user's now: the hold ends without resuming."""
+
+    if _pauses_queue():
+        _state['hold']['paused_by_doctor'] = False
+
+
+download_service.register_pause_owner(
+    'doctor', _pauses_queue, _let_go_of_queue
+)
+
+
 async def _hold_queue(job: dict[str, Any]) -> None:
     paused_before = queue_pause.paused
+    # Before the pause: nobody may take it for the user's own.
+    _state['hold'] = {'paused_by_doctor': not paused_before}
     if not paused_before:
         await download_service.set_queue_paused(True)
-    _state['hold'] = {'paused_by_doctor': not paused_before}
     deadline = time.monotonic() + DRAIN_TIMEOUT
     while True:
         status = download_service.global_queue_status()

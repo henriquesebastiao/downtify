@@ -33,6 +33,8 @@ Eine Kopie, deren Klang sich weder in die eine noch in die andere Richtung beurt
 
 Downtify schont slskd: ein Song nach dem anderen, eine halbe Minute zwischen zwei Songs und keine Verbesserung, solange deine eigenen Downloads laufen oder in der [Download-Warteschlange](download-queue.md) warten. Auch eine pausierte Download-Warteschlange hält es an, selbst wenn sie leer ist: Die Seite sagt dann **Wartet: Deine Download-Warteschlange ist pausiert**, mit einer Schaltfläche zur Warteschlange. Mit eingeschalteten [Plätzen für die Wartung](download-settings.md#slots-for-maintenance) arbeitet es an so vielen Songs gleichzeitig in eigenen Plätzen und wartet nicht mehr auf deine Downloads (eine pausierte Warteschlange hält es weiter an).
 
+Im [Fokusmodus](maintenance.md#focus-mode) warten deine eigenen Downloads, und die Verbesserung bekommt alle Download-Plätze. Sie macht erst den aktuellen Song fertig. Sie bearbeitet nie mehr Songs gleichzeitig, als slskd annimmt: 8 je Art von Platz ([Parallele Downloads](download-settings.md#parallel-downloads) und [Plätze für die Wartung](download-settings.md#slots-for-maintenance)), also höchstens 16.
+
 ## Ausführen
 
 - **Starten** beginnt einen Lauf im Hintergrund. Du kannst die Seite verlassen; der Lauf geht weiter und setzt nach einem Neustart von selbst wieder ein.

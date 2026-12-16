@@ -33,6 +33,8 @@ Sesi ne bir yönde ne de diğer yönde değerlendirilemeyen bir kopya da alını
 
 Downtify slskd’yi yormaz: her seferinde bir şarkı, iki şarkı arasında yarım dakika ve kendi indirmelerin sürerken ya da [indirme kuyruğunda](download-queue.md) beklerken hiç iyileştirme yok. Duraklatılmış bir indirme kuyruğu, boş olsa bile onu bekletir: sayfa o zaman **Bekliyor: indirme kuyruğun duraklatıldı** der ve kuyruğa giden bir düğme gösterir. [Bakım için yuvalar](download-settings.md#slots-for-maintenance) açıkken o kadar şarkı üzerinde kendi yuvalarında aynı anda çalışır ve indirmelerini beklemeyi bırakır (duraklatılmış bir kuyruk onu yine durdurur).
 
+[Odak modunda](maintenance.md#focus-mode) kendi indirmelerin bekler ve yükseltme tüm indirme yuvalarını alır. Önce üzerinde çalıştığı şarkıyı bitirir. Aynı anda asla slskd'nin kabul ettiğinden fazla şarkı üzerinde çalışmaz: her yuva türü için 8 ([Eşzamanlı indirmeler](download-settings.md#parallel-downloads) ve [Bakım için yuvalar](download-settings.md#slots-for-maintenance)), yani en fazla 16.
+
 ## Çalıştırmak
 
 - **Başlat** arka planda bir çalışma başlatır. Sayfadan ayrılabilirsin; çalışma sürer ve yeniden başlatmadan sonra kendiliğinden devam eder.

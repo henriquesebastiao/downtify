@@ -21,7 +21,6 @@ can't be sent in from outside.
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import json
 import time
 import uuid
@@ -794,16 +793,18 @@ async def _run(
             raise
         return downloaded, new, figures
 
-    # Its own slots when "Slots for maintenance" is on.
-    sem = maintenance_slots.semaphore()
     try:
-        async with sem if sem is not None else contextlib.nullcontext():
-            if not await download_service.queue_turn(job_id, job, song):
+        # Its own slots when "Slots for maintenance" is on, every slot
+        # while Focus is.
+        async with maintenance_slots.turn():
+            if not await download_service.queue_turn(
+                job_id, job, song, maintenance=True
+            ):
                 _fail(file, 'cancelled')
                 return
             _replacements[file]['state'] = 'downloading'
             await _broadcast(job, song, 'downloading', 2, 'slskd · queued')
-            async with queue_pause.running():
+            async with queue_pause.running(maintenance=True):
                 downloaded, new, figures = await loop.run_in_executor(
                     DOWNLOAD_EXECUTOR, fetch_and_place
                 )

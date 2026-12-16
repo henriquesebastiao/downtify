@@ -13,6 +13,7 @@ Só administradores veem a página (veja [Usuários e login](users.md#admins-and
 - **Memória**: quanta memória o Downtify está usando, o **orçamento** abaixo do qual ele tenta ficar e o limite do contêiner, quando há um. Aparece um aviso quando a memória está enchendo.
 - **Limite de contêiner recomendado**: quanta memória dar ao contêiner. **Por quê?** mostra para que serve cada parte desse número.
 - **Fila**: as tarefas grandes, uma de cada vez.
+  - **Modo foco**: faz os downloads normais esperarem enquanto as tarefas trabalham. Veja [Modo foco](#focus-mode).
   - **Em andamento agora**: cada trabalho grande que está rodando, com o progresso e, quando já há dados suficientes, mais ou menos quanto falta. **Detalhes** abre a tela própria do trabalho, onde você pode pausá-lo ou pará-lo. Para os trabalhos que têm uma seção nesta página (**Melhorar biblioteca**, **Melhorar downloads do YouTube**, **Relatório de bitrate baixo**, **Doutor**, **Volume**, **Avaliações do Deezer** e **Imagens de artistas**), é a seção deles mais abaixo.
   - **Próxima**, depois as tarefas numeradas: as que esperam a vez, em ordem. **↑** e **↓** sobem ou descem uma tarefa, e **✕** a tira da fila. A ordem é salva, então continua igual depois de uma reinicialização.
   - **Pausar a fila**: a tarefa em andamento termina e depois nada novo começa até você tocar em **Retomar a fila**. Isso é separado de pausar os downloads.
@@ -46,8 +47,30 @@ Nada se perde: a fila é salva. Depois de uma reinicialização, ela continua so
 
 Estas **não** esperam e nunca são seguradas:
 
-- **Downloads e verificações de acompanhamento.** Uma tarefa esperando a vez nunca deixa um download mais lento nem o para, e **Pausar a fila** não pausa os downloads.
+- **Downloads e verificações de acompanhamento.** Uma tarefa esperando a vez nunca deixa um download mais lento nem o para, e **Pausar a fila** não pausa os downloads. Para fazer os downloads esperarem, ligue o [Modo foco](#focus-mode).
 - **Backups e a verificação do Wanted.** Usam mais a rede do que a memória, e um backup nunca deveria esperar atrás de uma varredura longa. Enquanto rodam, o painel Fila mostra eles à parte, em **Também em andamento, fora da fila**.
+
+## Modo foco
+
+O **Modo foco**, no topo do painel **Fila**, dá preferência às tarefas de manutenção: os downloads normais esperam até a fila ficar vazia. Use quando quiser terminar uma tarefa grande mais cedo. Ele fica desligado até você ligar e continua ligado depois de um reinício. Nunca começa uma tarefa sozinho, mas ligar o modo retoma uma fila pausada.
+
+Enquanto está ligado:
+
+- **O que espera:** os downloads normais, as verificações de acompanhamento, os episódios de podcast e as músicas pedidas pelo [Aurral](aurral.md). Os downloads já em andamento terminam primeiro. Nada se perde: as músicas em espera continuam na [fila de downloads](download-queue.md), na mesma ordem.
+- **O que continua:** as tarefas da fila, uma de cada vez, como sempre.
+- **Quem recebe as vagas extras:** só as tarefas que baixam músicas. São elas [Melhorar downloads do YouTube](youtube-upgrade.md), **Substituir** no [Relatório de bitrate baixo](low-bitrate-report.md) e [Substituir áudio](replace-audio.md). Elas podem usar todas as vagas de download, [Downloads simultâneos](download-settings.md#parallel-downloads) e [Vagas para manutenção](download-settings.md#slots-for-maintenance) juntos. As outras tarefas rodam na velocidade normal, sem downloads competindo.
+
+O foco desliga sozinho cerca de 15 segundos depois que a última tarefa termina. Os downloads então recomeçam, e uma [notificação](notifications.md) avisa você. Se você ligar com a fila vazia, ele espera a sua primeira tarefa. Ele também termina quando:
+
+- você desliga o botão ou toca em **Pausar a fila**;
+- um administrador toca em **Desligar o foco e retomar** na página **Fila** dos downloads. Os downloads então recomeçam, mesmo que você os tivesse pausado antes;
+- uma tarefa fica pausada por 10 minutos, para os downloads não esperarem por ela para sempre.
+
+Se os downloads já estavam pausados quando você ligou o foco:
+
+- **Você os pausou:** as tarefas ainda podem baixar enquanto o foco está ligado. Depois, os downloads continuam pausados, como estavam.
+- **O Downtify os pausou** (o disco está quase cheio, o slskd está fora da rede Soulseek ou o Doctor está verificando o slskd): essa pausa continua valendo, então as tarefas que baixam também esperam.
+- **Havia uma melhoria da biblioteca em andamento:** pausar os downloads também a pausou, e o foco não a retoma. Toque você mesmo em **Continuar** nela; senão, o foco termina depois de 10 minutos.
 
 ## O orçamento de memória
 

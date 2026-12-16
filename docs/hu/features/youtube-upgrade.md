@@ -33,6 +33,8 @@ Az a másolat is felhasználásra kerül, amelynek hangját sem egyik, sem mási
 
 A Downtify kíméli az slskd-t: egyszerre egy dal, fél perc két dal között, és nincs feljavítás, amíg a saját letöltéseid futnak vagy várnak a [letöltési sorban](download-queue.md). A szüneteltetett letöltési sor is visszatartja, akkor is, ha üres: az oldal ilyenkor ezt írja: **Várakozik: a letöltési sorod szüneteltetve van**, egy gombbal a sorhoz. Ha a [Helyek a karbantartásnak](download-settings.md#slots-for-maintenance) be van kapcsolva, ennyi dalon dolgozik egyszerre saját helyeken, és nem vár tovább a letöltéseidre (a szüneteltetett sor továbbra is megállítja).
 
+[Fókusz módban](maintenance.md#focus-mode) a saját letöltéseid várnak, és a feljavítás minden letöltési helyet megkap. Előbb befejezi az éppen soron lévő dalt. Soha nem dolgozik egyszerre több dalon, mint amennyit az slskd elfogad: helytípusonként 8 ([Párhuzamos letöltések](download-settings.md#parallel-downloads) és [Helyek a karbantartásnak](download-settings.md#slots-for-maintenance)), tehát legfeljebb 16.
+
 ## Futtatás
 
 - Az **Indítás** a háttérben elindít egy futást. Elhagyhatod az oldalt; a futás folytatódik, és újraindítás után magától újra elindul.

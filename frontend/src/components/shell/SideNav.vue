@@ -46,7 +46,13 @@
                 ? 'bg-surface-2 text-muted'
                 : 'bg-accent text-on-accent',
             ]"
-            :title="queuePaused ? t('queue.pausedTitle') : undefined"
+            :title="
+              queueFocus
+                ? t('queue.focusTitle')
+                : queuePaused
+                  ? t('queue.pausedTitle')
+                  : undefined
+            "
             >{{ pending }}</span
           >
           <span
@@ -304,7 +310,7 @@ const pending = usePendingCount()
 // The one shared copy of the page's state: it polls only while an admin is
 // signed in, so reading it for the dots starts nothing new.
 const { badge: maintenanceBadge, view: maintenanceView } = useMaintenance()
-const queuePaused = useQueuePause().paused
+const { paused: queuePaused, focus: queueFocus } = useQueuePause()
 const update = useUpdateCheck().status
 // Songs dragged from a track list are dropped on these playlists, or
 // held over See all to reach the rest.

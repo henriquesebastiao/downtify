@@ -90,6 +90,7 @@ from downtify.library.user_folders import UserFolders
 from downtify.library.video_posters import VideoPosters
 from downtify.library.visibility import LibraryVisibility
 from downtify.maintenance import coordinator as coordinator_module
+from downtify.maintenance import focus as maintenance_focus
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import slots as maintenance_slots
 from downtify.metadata import spotify_hashes
@@ -311,10 +312,14 @@ def _spotify_id_for_library_file(stored_path: str) -> str:
 
 
 def _downloads_using_disk() -> bool:
-    """True while a queue job is writing audio (yt-dlp / ffmpeg)."""
+    """True while a queue job is writing audio (yt-dlp / ffmpeg), or may
+    start any moment. A held queue's waiting songs may wait for hours."""
 
+    busy = (
+        {'downloading'} if queue_pause.blocked else {'queued', 'downloading'}
+    )
     return any(
-        str(job.get('status') or '') in {'queued', 'downloading'}
+        str(job.get('status') or '') in busy
         for job in app_state.state.download_jobs.values()
     )
 
@@ -404,6 +409,7 @@ def _open_library_stores(
         queue_pause.pause()
     else:
         queue_pause.resume()
+    maintenance_focus.focus.restore()
     # Before any watch check: how long failing songs still wait, and
     # whether an update starts those waits over (downtify/monitor/retry_backoff.py).
     download_service.load_retry_waits()
@@ -775,6 +781,8 @@ def build_app() -> FastAPI:
             maintenance_routes.configure()
         except Exception:
             logger.exception('Maintenance: could not start the coordinator')
+            # No job can run, so downloads must not wait for one.
+            await maintenance_focus.focus.turn_off('unavailable')
         app_state.spawn_task(
             maintenance_routes.maintenance_loop(), name='maintenance-loop'
         )

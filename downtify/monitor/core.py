@@ -3638,7 +3638,7 @@ async def check_podcast_watch(
                 show,
                 download_dir,
                 progress=_progress,
-                should_continue=lambda: not queue_pause.paused,
+                should_continue=lambda: not queue_pause.blocked,
             )
     except Exception:
         logger.exception('Podcast sync failed for "{}"', playlist.name)
@@ -3833,6 +3833,8 @@ async def _check_watch_online(
         # CHECKS_AT_ONCE); still "being checked" while it waits, so
         # asking again does not line it up twice.
         async with _check_turn():
+            # The queue may have been held while this one was lined up.
+            await queue_pause.wait()
             budget = _check_budget.get()
             if budget is not None:
                 budget.start()
@@ -4095,7 +4097,8 @@ async def reconcile_loop(
     """
     while True:
         try:
-            await queue_pause.wait()
+            # It only looks at files, so Focus doesn't hold it.
+            await queue_pause.wait(maintenance=True)
             downloader = get_downloader()
             if downloader is not None:
                 removed = await reconcile_downloaded_tracks(

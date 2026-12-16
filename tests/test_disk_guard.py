@@ -159,3 +159,18 @@ def test_disk_space_event_reaches_channels_saved_before_it():
     saved = {'channels': {'discord': {'events': ['download_failed']}}}
     events = notifications.effective(saved)['channels']['discord']['events']
     assert 'disk_space' in events
+
+
+def test_holding_while_space_is_low():
+    """Focus doesn't take over a pause then (services/downloads.py)."""
+
+    g = DiskGuard()
+    assert not g.holding
+    g.decide(_low(1), LIMIT, queue_paused=False)
+    assert g.holding
+    g.admin_took_over()
+    assert g.holding  # still low
+    g.decide(_low(20), LIMIT, queue_paused=True)
+    assert not g.holding
+    g.decide(_low(1), LIMIT, queue_paused=True)  # only warned
+    assert g.holding

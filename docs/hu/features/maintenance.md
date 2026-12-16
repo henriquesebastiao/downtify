@@ -13,6 +13,7 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
 - **Memória**: mennyi memóriát használ a Downtify, a **keret**, amely alatt igyekszik maradni, és a konténer korlátja, ha van. Üzenet jelenik meg, amikor a memória kezd megtelni.
 - **Javasolt konténerkorlát**: mennyi memóriát adj a konténernek. A **Miért?** megmutatja, mire való a szám egyes részei.
 - **Sor**: a nagy feladatok, egyszerre egy.
+  - **Fókusz mód**: megvárakoztatja a normál letöltéseket, amíg a feladatok dolgoznak. Lásd: [Fókusz mód](#focus-mode).
   - **Most fut**: minden futó nagy feladat az előrehaladásával és, ha van elég adat, a hátralévő idő becslésével. A **Részletek** megnyitja a feladat saját képernyőjét, ahol szüneteltetheted vagy leállíthatod. Azoknál a feladatoknál, amelyeknek van szakasza ezen az oldalon (**Könyvtár feljavítása**, **YouTube-letöltések feljavítása**, **Alacsony bitráta jelentés**, **Doktor**, **Hangerő**, **Értékelések a Deezerből** és **Előadói képek**), ez a szakaszuk lejjebb.
   - **Következő**, utána a számozott feladatok: a sorukra váró feladatok, sorrendben. A **↑** és a **↓** feljebb vagy lejjebb viszi a feladatot, az **✕** kiveszi. A sorrend mentődik, így újraindítás után is megmarad.
   - **Sor szüneteltetése**: a futó feladat befejeződik, utána semmi új nem indul, amíg meg nem nyomod a **Sor folytatása** gombot. Ez külön van a letöltések szüneteltetésétől.
@@ -46,8 +47,30 @@ Semmi sem vész el: a sor mentődik. Újraindítás után magától folytatódik
 
 Ezek **nem** várnak, és soha nem tartja vissza őket semmi:
 
-- **Letöltések és figyelési ellenőrzések.** Egy sorára váró feladat soha nem lassít vagy állít le letöltést, és a **Sor szüneteltetése** nem szünetelteti a letöltéseket.
+- **Letöltések és figyelési ellenőrzések.** Egy sorára váró feladat soha nem lassít vagy állít le letöltést, és a **Sor szüneteltetése** nem szünetelteti a letöltéseket. Ha azt szeretnéd, hogy a letöltések várjanak, kapcsold be a [Fókusz módot](#focus-mode).
 - **Biztonsági mentések és a Wanted-ellenőrzés.** Ezek inkább a hálózatot használják, mint a memóriát, és egy biztonsági mentés soha ne várjon egy hosszú vizsgálat mögött. Amíg futnak, a Sor panel külön mutatja őket, a **Szintén fut, a soron kívül** alatt.
+
+## Fókusz mód
+
+A **Fókusz mód** a **Sor** panel tetején elsőbbséget ad a karbantartási feladatoknak: a normál letöltések várnak, amíg a sor ki nem ürül. Akkor használd, ha egy nagy feladatot hamarabb szeretnél befejezni. Ki van kapcsolva, amíg be nem kapcsolod, és újraindítás után is bekapcsolva marad. Soha nem indít el magától feladatot, de a bekapcsolása folytatja a szüneteltetett sort.
+
+Amíg be van kapcsolva:
+
+- **Ami vár:** a normál letöltések, a figyelési ellenőrzések, a podcastepizódok és az [Aurral](aurral.md) által kért dalok. A már futó letöltések előbb befejeződnek. Semmi sem vész el: a várakozó dalok a [letöltési sorban](download-queue.md) maradnak, ugyanabban a sorrendben.
+- **Ami folytatódik:** a sorban lévő feladatok, mint mindig, egyszerre egy.
+- **Aki az extra helyeket kapja:** csak a letöltő feladatok. Ezek a [YouTube-letöltések javítása](youtube-upgrade.md), a **Csere** az [Alacsony bitráta jelentésben](low-bitrate-report.md) és az [Audio cseréje](replace-audio.md). Minden letöltési helyet használhatnak, a [Párhuzamos letöltéseket](download-settings.md#parallel-downloads) és a [Helyek a karbantartásnak](download-settings.md#slots-for-maintenance) beállítást együtt. A többi feladat a szokásos sebességgel fut, versengő letöltések nélkül.
+
+A Fókusz magától kikapcsol, körülbelül 15 másodperccel az utolsó feladat után. Ekkor a letöltések újra elindulnak, és egy [értesítés](notifications.md) szól róla. Ha üres sornál kapcsolod be, megvárja az első feladatot. Akkor is véget ér, ha:
+
+- kikapcsolod a kapcsolót, vagy megnyomod a **Sor szüneteltetése** gombot;
+- egy admin megnyomja a **Fókusz kikapcsolása és folytatás** gombot a letöltések **Sor** oldalán. Ekkor a letöltések újra elindulnak, akkor is, ha korábban szüneteltetted őket;
+- egy feladat 10 percig szünetel, hogy a letöltések ne várjanak rá örökké.
+
+Ha a letöltések már szüneteltek, amikor bekapcsoltad a Fókuszt:
+
+- **Te szüneteltetted őket:** a feladatok ettől még letölthetnek, amíg a Fókusz be van kapcsolva. Utána a letöltések szüneteltetve maradnak, ahogy voltak.
+- **A Downtify szüneteltette őket** (a lemez majdnem megtelt, az slskd nincs a Soulseek-hálózaton, vagy a Doctor az slskd-t ellenőrzi): ez a szünet érvényben marad, így a letöltő feladatok is várnak.
+- **Könyvtárfrissítés futott:** a letöltések szüneteltetése azt is szüneteltette, és a Fókusz nem folytatja. Nyomd meg nála te a **Folytatás** gombot, különben a Fókusz 10 perc után véget ér.
 
 ## A memóriakeret
 

@@ -1,23 +1,28 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import Mock
 
+import pytest
 from fastapi.testclient import TestClient
 
 from downtify.core import paths as core_paths
 from downtify.downloads.queue import PendingDownloads, queue_pause
 from downtify.library import catalog_worker
+from downtify.maintenance.focus import KEY
+from downtify.services import downloads as download_service
 from downtify.services import state as app_state
 from downtify.web import app as web_app
 
 
-def test_pause_is_restored_before_the_first_startup_monitor(
-    monkeypatch, tmp_path
-):
+def _prepare(monkeypatch, tmp_path) -> Path:
+    """A startup without the network or the catalog worker; its data
+    folder."""
+
     data = tmp_path / 'data'
     downloads = tmp_path / 'downloads'
     data.mkdir()
@@ -26,10 +31,11 @@ def test_pause_is_restored_before_the_first_startup_monitor(
     web.mkdir()
     (web / 'index.html').write_text('<html></html>')
     monkeypatch.setattr(core_paths, 'WEB_GUI_LOCATION', str(web))
-    PendingDownloads(data / 'downtify_library.db').set_paused(True)
     monkeypatch.setattr(core_paths, 'DATABASE_DIR', data)
     monkeypatch.setattr(core_paths, 'DOWNLOAD_DIR', downloads)
     monkeypatch.setattr(app_state, 'state', type(app_state.state)())
+    # It imported the state by name.
+    monkeypatch.setattr(download_service, 'state', app_state.state)
     # Real release clears Python's process-wide thread-pool exit hooks.
     # Replacing DOWNLOAD_EXECUTOR alone leaves earlier tests' workers alive
     # without the hook that wakes and joins them at interpreter shutdown.
@@ -41,6 +47,22 @@ def test_pause_is_restored_before_the_first_startup_monitor(
     monkeypatch.setattr(web_app, 'discovery_enabled', lambda: False)
     monkeypatch.setattr(app_state, '_shutdown_done', False)
     monkeypatch.setenv('DOWNTIFY_DISABLE_AUTH', '1')
+
+    async def idle_loop(*args, **kwargs):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(web_app, 'update_check_loop', idle_loop)
+    monkeypatch.setattr(web_app, 'monitor_loop', idle_loop)
+    monkeypatch.setattr(web_app, 'reconcile_loop', idle_loop)
+    return data
+
+
+def test_pause_is_restored_before_the_first_startup_monitor(
+    monkeypatch, tmp_path
+):
+    data = _prepare(monkeypatch, tmp_path)
+    release = app_state.release_thread_pools
+    PendingDownloads(data / 'downtify_library.db').set_paused(True)
     observed = []
     reconcile_settings = []
 
@@ -48,14 +70,10 @@ def test_pause_is_restored_before_the_first_startup_monitor(
         observed.append(queue_pause.paused)
         await asyncio.sleep(3600)
 
-    async def idle_update_loop(*args, **kwargs):
-        await asyncio.Event().wait()
-
     async def reconcile_probe(*args, **kwargs):
         reconcile_settings.append(kwargs.get('settings'))
         await asyncio.Event().wait()
 
-    monkeypatch.setattr(web_app, 'update_check_loop', idle_update_loop)
     monkeypatch.setattr(web_app, 'monitor_loop', monitor_probe)
     monkeypatch.setattr(web_app, 'reconcile_loop', reconcile_probe)
     try:
@@ -71,6 +89,58 @@ def test_pause_is_restored_before_the_first_startup_monitor(
             assert reconcile_settings[0] is app_state.state.settings
         release.assert_called_once_with()
     finally:
+        queue_pause.resume()
+
+
+def _save_focus(data: Path, **row) -> PendingDownloads:
+    store = PendingDownloads(data / 'downtify_library.db')
+    store.set_state_value(KEY, json.dumps({'on': True, **row}))
+    return store
+
+
+def test_startup_holds_downloads_before_the_monitor_starts(
+    monkeypatch, tmp_path
+):
+    data = _prepare(monkeypatch, tmp_path)
+    _save_focus(data, done=2)
+    observed = []
+
+    async def monitor_probe(*args, **kwargs):
+        observed.append((queue_pause.blocked, queue_pause.paused))
+        await asyncio.sleep(3600)
+
+    monkeypatch.setattr(web_app, 'monitor_loop', monitor_probe)
+    try:
+        with TestClient(web_app.build_app()) as client:
+            state = client.get('/api/queue/state').json()
+            assert (state['paused'], state['focus']) == (True, True)
+            assert observed == [(True, False)]
+            view = client.get('/api/maintenance').json()['focus']
+            assert (view['on'], view['done']) == (True, 2)
+    finally:
+        queue_pause.focus_off()
+        queue_pause.resume()
+
+
+@pytest.mark.parametrize('user_paused', [False, True])
+def test_no_coordinator_turns_focus_off(monkeypatch, tmp_path, user_paused):
+    data = _prepare(monkeypatch, tmp_path)
+    store = _save_focus(data, restore_pause=user_paused)
+
+    def broken():
+        raise RuntimeError('no')
+
+    monkeypatch.setattr(web_app.maintenance_routes, 'configure', broken)
+    try:
+        with TestClient(web_app.build_app()) as client:
+            state = client.get('/api/queue/state').json()
+            assert state['focus'] is False
+            # Only a pause of the user's own stays.
+            assert state['paused'] is user_paused
+            assert json.loads(store.state_value(KEY))['on'] is False
+            assert store.paused() is user_paused
+    finally:
+        queue_pause.focus_off()
         queue_pause.resume()
 
 

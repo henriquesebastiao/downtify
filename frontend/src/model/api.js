@@ -1605,6 +1605,10 @@ function pauseMaintenance(paused) {
   return API.post('/api/maintenance/pause', { paused })
 }
 
+/** Focus mode: normal downloads wait while the maintenance queue works. */
+function setMaintenanceFocus(on) {
+  return API.post('/api/maintenance/focus', { on })
+
 // ── Playlist and album covers ───────────────────────────────────────
 function coverCheck() {
   return API.get('/api/covers/check', { quiet: true })
@@ -1803,6 +1807,7 @@ export default {
   removeMaintenanceRun,
   moveMaintenanceRun,
   pauseMaintenance,
+  setMaintenanceFocus,
   coverCheck,
   startCoverCheck,
   stopCoverCheck,

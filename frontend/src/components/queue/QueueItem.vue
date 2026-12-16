@@ -154,7 +154,7 @@
           class="text-xs text-faint max-sm:hidden"
         >
           {{
-            queuePause.paused.value
+            queuePause.paused.value && !queuePause.focus.value
               ? t('queue.statusPaused')
               : t('queue.statusQueued')
           }}

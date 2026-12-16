@@ -433,6 +433,16 @@ export default {
     moveDown: 'Aşağı taşı',
     moveFailed: 'Taşınamadı. Belki çoktan başladı.',
     pauseFailed: 'Sıra değiştirilemedi',
+    focusTitle: 'Odak modu',
+    focusHint:
+      'Normal indirmeleri ve izleme kontrollerini duraklatır, tüm indirme yuvalarını çalışan işe verir. Sıra boşalınca kendiliğinden kapanır.',
+    focusOn:
+      'Normal indirmeler ve izleme kontrolleri bekliyor. Sıra boşalınca Odak kapanır.',
+    focusNoJob:
+      'İndirmeler bekliyor. Başlamak için sıraya bir iş ekle ya da Odak modunu kapat.',
+    focusStaysPaused:
+      'Sonrasında indirmeler, önceden olduğu gibi duraklatılmış kalır.',
+    focusFailed: 'Odak modu değiştirilemedi',
     queuedAfter: 'Sırada: {title} bittikten sonra çalışır',
     skippedBecause: 'Çalışmadı: {reason}',
     stateSkipped: 'Atlandı',
@@ -855,6 +865,10 @@ export default {
     pausedBody: 'Sürdürülene kadar yeni indirme başlamayacak.',
     pausedKept:
       'Bekleyen şarkılar, Downtify yeniden başlasa veya güncellense bile kuyrukta kalır.',
+    focusTitle: 'Odak modu açık',
+    focusBody:
+      'İndirmeler ve izleme kontrolleri, bakım sırası boşalana kadar bekler. Hiçbir şey kaybolmaz.',
+    focusResume: 'Odak modunu kapat ve sürdür',
     emptyTitle: 'Kuyrukta bir şey yok',
     emptyBody:
       'Müzik ara ya da bir bağlantı yapıştır — indirmeler burada görünür.',

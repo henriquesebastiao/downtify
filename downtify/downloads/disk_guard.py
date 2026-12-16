@@ -107,6 +107,14 @@ class DiskGuard:
         self._warned = False
         self.last: Optional[Low] = None
 
+    @property
+    def holding(self) -> bool:
+        """Space is low: this paused the queue, only warned because it was
+        paused already, or stands back because an admin decided."""
+
+        with self._lock:
+            return self.paused_by_disk or self._warned or self._held_off
+
     def admin_took_over(self) -> None:
         with self._lock:
             if self.last is not None and (self.paused_by_disk or self._warned):

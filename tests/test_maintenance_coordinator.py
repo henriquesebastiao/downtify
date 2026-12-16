@@ -1631,3 +1631,119 @@ def test_an_upgrade_scan_never_takes_the_runs_task():
     rig.now += 3
     rig.coord.tick()
     assert rig.coord.view()['history'] == []
+
+
+# ── What Focus asks ─────────────────────────────────────────────────────
+
+
+def test_idle_counts_waiting_running_and_heavy_tasks():
+    rig = Rig(used=0.9)  # held: nothing starts
+    assert not rig.coord.idle()  # nothing read yet
+    rig.coord.tick()
+    assert rig.coord.idle()
+    out = rig.coord.request('loudness', lambda: None)
+    assert not rig.coord.idle()
+    assert not rig.coord.working()
+    rig.coord.remove(out['run_id'])
+    assert rig.coord.idle()
+    # A heavy job without a run of its own counts too.
+    rig.tasks = [doctor_task()]
+    rig.now += 100
+    rig.coord.tick()
+    assert not rig.coord.idle()
+    assert rig.coord.working()
+
+
+def test_a_started_job_is_working_before_its_task_is_seen():
+    rig = Rig()
+    rig.coord.tick()
+    rig.coord.request('loudness', lambda: None)
+    assert rig.coord.working()
+    assert not rig.coord.idle()
+
+
+def test_not_idle_while_a_resumed_run_waits_for_its_task(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path)
+    rig.coord.request('loudness', lambda: None)
+    again = Rig(path=path)
+    for _ in range(10):  # up to 30 s after the restart
+        again.coord.tick()
+        assert not again.coord.idle()
+        again.now += 2.9
+
+
+def test_take_ended_gives_each_end_once():
+    rig = Rig()
+    rig.coord.request('doctor_health', lambda: None)
+    rig.tasks = [doctor_task()]
+    rig.coord.tick()
+    assert rig.coord.take_ended() == []
+
+    # The job ends, and in the same tick the next one fails to start.
+    def bad():
+        raise RuntimeError('nothing scanned')
+
+    rig.coord.request('loudness', bad)
+    rig.tasks = [doctor_task('done')]
+    rig.coord.tick()
+    assert rig.coord.take_ended() == ['done', 'failed']
+    assert rig.coord.take_ended() == []
+
+
+def test_take_ended_counts_skipped_but_not_interrupted(tmp_path, monkeypatch):
+    rig = Rig(used=0.9)
+
+    def bad():
+        raise RuntimeError('no')
+
+    rig.coord.request('doctor_formats', bad)
+    rig.coord.request('doctor_convert', lambda: None, options={})
+    rig.used = 0.1
+    rig.now += 100
+    rig.coord.tick()
+    assert rig.coord.take_ended() == ['failed', 'skipped']
+
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('loudness', lambda: None)
+    rig = Rig(path=path)
+
+    def gone(*_args):
+        raise CannotRebuild('no options')
+
+    monkeypatch.setattr(rig.coord, '_build', gone)
+    rig.coord.tick()
+    assert rig.coord.view()['interrupted']
+    assert rig.coord.take_ended() == []
+    assert rig.coord.idle()
+
+
+def test_paused_job_is_the_one_holding_the_turn():
+    rig = Rig()
+    paused = Task(
+        key='upgrade:1:run',
+        kind='upgrade',
+        title='Library upgrade',
+        state='running',
+        step_key='paused',
+    )
+    assert rig.coord.paused_job() is None
+    rig.tasks = [paused]
+    rig.coord.tick()
+    assert rig.coord.paused_job() == HEAVY_KINDS['upgrade_run'].title
+    # Another job at work: the turn is not held for nothing.
+    rig.tasks = [paused, doctor_task()]
+    rig.coord.tick()
+    assert rig.coord.paused_job() is None
+    rig.tasks = [dataclasses.replace(paused, step_key='')]
+    rig.coord.tick()
+    assert rig.coord.paused_job() is None
+
+
+def test_paused_says_whether_the_line_is_paused():
+    rig = Rig()
+    assert rig.coord.paused is False
+    rig.coord.set_paused(True)
+    assert rig.coord.paused is True
+    assert rig.coord.pause_changes == 1

@@ -13,6 +13,7 @@ Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.m
 - **Bellek**: Downtify'ın şu an ne kadar bellek kullandığı, altında kalmaya çalıştığı **bütçe** ve varsa kapsayıcının sınırı. Bellek dolmaya başlayınca bir uyarı çıkar.
 - **Önerilen kapsayıcı sınırı**: kapsayıcıya ne kadar bellek verilmesi gerektiği. **Neden?** bu sayının her bir parçasının ne için olduğunu gösterir.
 - **Sıra**: büyük işler, birer birer.
+  - **Odak modu**: işler çalışırken normal indirmeleri bekletir. Bkz. [Odak modu](#focus-mode).
   - **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin. Bu sayfada bölümü olan işler için (**Kitaplığı iyileştir**, **YouTube indirmelerini iyileştir**, **Düşük bit hızı raporu**, **Doktor**, **Ses düzeyi**, **Deezer puanları** ve **Sanatçı görselleri**) bu, aşağıdaki kendi bölümleridir.
   - **Sıradaki**, sonra numaralı işler: sırasını bekleyen işler, sırasıyla. **↑** ve **↓** bir işi yukarı ya da aşağı taşır, **✕** onu çıkarır. Sıra kaydedilir, yeniden başlatmadan sonra da aynı kalır.
   - **Sırayı duraklat**: çalışan iş biter, sonra **Sırayı sürdür**e basana kadar yeni bir iş başlamaz. Bu, indirmeleri duraklatmaktan ayrıdır.
@@ -46,8 +47,30 @@ Hiçbir şey kaybolmaz: sıra kaydedilir. Yeniden başlatmadan sonra aynı sıra
 
 Bunlar **beklemez** ve asla geri tutulmaz:
 
-- **İndirmeler ve izleme kontrolleri.** Sırasını bekleyen bir iş bir indirmeyi asla yavaşlatmaz ya da durdurmaz, **Sırayı duraklat** da indirmeleri duraklatmaz.
+- **İndirmeler ve izleme kontrolleri.** Sırasını bekleyen bir iş bir indirmeyi asla yavaşlatmaz ya da durdurmaz, **Sırayı duraklat** da indirmeleri duraklatmaz. İndirmelerin beklemesini istiyorsan [Odak modunu](#focus-mode) aç.
 - **Yedekler ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedek asla uzun bir taramanın arkasında beklememelidir. Çalıştıkları sürece Sıra panelinde ayrı olarak, **Sıranın dışında da çalışıyor** altında görünürler.
+
+## Odak modu
+
+**Sıra** panelinin en üstündeki **Odak modu**, bakım işlerine öncelik verir: normal indirmeler sıra boşalana kadar bekler. Büyük bir işin daha çabuk bitmesini istediğinde kullan. Sen açana kadar kapalıdır ve yeniden başlatmadan sonra açık kalır. Kendiliğinden hiçbir iş başlatmaz, ama açtığında duraklatılmış bir sıra yeniden çalışır.
+
+Açıkken:
+
+- **Bekleyenler:** normal indirmeler, izleme kontrolleri, podcast bölümleri ve [Aurral](aurral.md) üzerinden istenen şarkılar. Zaten süren indirmeler önce biter. Hiçbir şey kaybolmaz: bekleyen şarkılar [indirme kuyruğunda](download-queue.md) aynı sırayla kalır.
+- **Devam edenler:** sıradaki işler, her zamanki gibi birer birer.
+- **Ek yuvaları alanlar:** yalnızca indirme yapan işler. Bunlar [YouTube indirmelerini yükselt](youtube-upgrade.md), [Düşük bit hızı raporundaki](low-bitrate-report.md) **Değiştir** ve [Sesi değiştir](replace-audio.md) işleridir. [Eşzamanlı indirmeler](download-settings.md#parallel-downloads) ile [Bakım için yuvalar](download-settings.md#slots-for-maintenance) birlikte olmak üzere tüm indirme yuvalarını kullanabilirler. Diğer işler normal hızında, indirmelerle yarışmadan çalışır.
+
+Odak, son iş bittikten yaklaşık 15 saniye sonra kendiliğinden kapanır. O zaman indirmeler yeniden başlar ve bir [bildirim](notifications.md) sana haber verir. Sıra boşken açarsan ilk işini bekler. Şu durumlarda da biter:
+
+- anahtarı kapattığında ya da **Sırayı duraklat** düğmesine bastığında;
+- bir yönetici, indirmelerin **Kuyruk** sayfasında **Odak modunu kapat ve sürdür** düğmesine bastığında. Daha önce duraklatmış olsan bile indirmeler yeniden başlar;
+- bir iş 10 dakika duraklatılmış kaldığında; böylece indirmeler onu sonsuza kadar beklemez.
+
+Odak modunu açtığında indirmeler zaten duraklatılmışsa:
+
+- **Sen duraklattıysan:** Odak açıkken işler yine de indirebilir. Sonrasında indirmeler, önceden olduğu gibi duraklatılmış kalır.
+- **Downtify duraklattıysa** (disk neredeyse dolu, slskd Soulseek ağının dışında ya da Doctor slskd'yi kontrol ediyor): bu duraklatma geçerli kalır, bu yüzden indirme yapan işler de bekler.
+- **Bir kütüphane yükseltmesi çalışıyorduysa:** indirmeleri duraklatmak onu da duraklatmıştır ve Odak onu sürdürmez. Onun **Sürdür** düğmesine kendin bas; yoksa Odak 10 dakika sonra biter.
 
 ## Bellek bütçesi
 

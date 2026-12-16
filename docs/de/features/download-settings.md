@@ -105,6 +105,8 @@ Download-Plätze nur für Wartungsaufgaben: Songs aus dem [Bericht zu niedriger 
 
 **YouTube-Downloads verbessern** arbeitet dann an so vielen Songs gleichzeitig, wie es Plätze gibt, und wartet nicht mehr, bis deine eigenen Downloads fertig sind (eine pausierte Download-Warteschlange hält es weiter an). Die slskd-Suchen und -Übertragungen dieser Aufgaben nutzen dieselben Plätze. Die empfohlene Container-Grenze auf der Seite [Wartung](maintenance.md) zählt diese Plätze als Downloads. Eine Änderung gilt ohne Neustart.
 
+Solange der [Fokusmodus](maintenance.md#focus-mode) an ist, nutzen diese Aufgaben und **Audio ersetzen** alle Plätze zusammen.
+
 ## Pause zwischen Downloads
 
 Lässt Downtify nach dem Abschluss eines Songs eine konfigurierbare Anzahl Sekunden warten, bevor der nächste beginnt, statt die Anfragen direkt hintereinander abzufeuern.

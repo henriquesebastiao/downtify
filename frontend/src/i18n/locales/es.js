@@ -444,6 +444,15 @@ export default {
     moveDown: 'Bajar',
     moveFailed: 'No se pudo mover. Puede que ya haya empezado.',
     pauseFailed: 'No se pudo cambiar la cola',
+    focusTitle: 'Modo de enfoque',
+    focusHint:
+      'Pausa las descargas normales y las comprobaciones de los seguimientos, y da todos los espacios de descarga al trabajo en marcha. Se desactiva solo cuando la cola queda vacía.',
+    focusOn:
+      'Las descargas normales y las comprobaciones de los seguimientos están en espera. El enfoque se desactiva cuando la cola queda vacía.',
+    focusNoJob:
+      'Las descargas están en espera. Pon un trabajo en la cola para empezar o desactiva el enfoque.',
+    focusStaysPaused: 'Después, las descargas siguen en pausa, como estaban.',
+    focusFailed: 'No se pudo cambiar el modo de enfoque',
     queuedAfter: 'En cola: se ejecuta después de {title}',
     skippedBecause: 'No se ejecutó: {reason}',
     stateSkipped: 'Omitido',
@@ -864,6 +873,10 @@ export default {
     pausedBody: 'No se iniciará ninguna descarga nueva hasta que la reanudes.',
     pausedKept:
       'Las canciones en espera siguen en la cola, aunque Downtify se reinicie o se actualice.',
+    focusTitle: 'El modo de enfoque está activado',
+    focusBody:
+      'Las descargas y las comprobaciones de los seguimientos esperan hasta que la cola de mantenimiento quede vacía. No se pierde nada.',
+    focusResume: 'Desactivar el enfoque y reanudar',
     emptyTitle: 'La cola está vacía',
     emptyBody: 'Busca música o pega un enlace — las descargas aparecen aquí.',
     emptyAction: 'Buscar música',

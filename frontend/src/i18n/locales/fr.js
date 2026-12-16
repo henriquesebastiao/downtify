@@ -448,6 +448,16 @@ export default {
     moveDown: 'Descendre',
     moveFailed: 'Impossible de le déplacer. Il a peut-être déjà démarré.',
     pauseFailed: 'Impossible de modifier la file',
+    focusTitle: 'Mode Focus',
+    focusHint:
+      'Met en pause les téléchargements normaux et les contrôles des surveillances, et donne tous les emplacements de téléchargement au travail en cours. Se désactive tout seul quand la file est vide.',
+    focusOn:
+      'Les téléchargements normaux et les contrôles des surveillances attendent. Le mode Focus se désactive quand la file est vide.',
+    focusNoJob:
+      'Les téléchargements attendent. Ajoutez un travail à la file pour commencer, ou désactivez le mode Focus.',
+    focusStaysPaused:
+      'Ensuite, les téléchargements restent en pause, comme avant.',
+    focusFailed: 'Impossible de modifier le mode Focus',
     queuedAfter: 'En file : démarre après {title}',
     skippedBecause: 'Pas lancé : {reason}',
     stateSkipped: 'Ignoré',
@@ -877,6 +887,10 @@ export default {
     pausedBody: 'Aucun nouveau téléchargement ne démarrera avant la reprise.',
     pausedKept:
       'Les morceaux en attente restent dans la file, même si Downtify redémarre ou est mis à jour.',
+    focusTitle: 'Le mode Focus est activé',
+    focusBody:
+      'Les téléchargements et les contrôles des surveillances attendent que la file de maintenance soit vide. Rien n’est perdu.',
+    focusResume: 'Désactiver Focus et reprendre',
     emptyTitle: 'La file est vide',
     emptyBody:
       'Cherchez de la musique ou collez un lien — les téléchargements apparaissent ici.',

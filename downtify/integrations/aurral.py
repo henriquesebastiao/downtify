@@ -45,6 +45,7 @@ from typing import Any, Callable, Optional
 
 from loguru import logger
 
+from downtify.downloads.queue import queue_pause
 from downtify.library.paths import (
     locate_library_file,
     slskd_dir_from_downloader,
@@ -214,13 +215,46 @@ class Job:
     files: list[HandoverFile] = field(default_factory=list)
     cancelled: bool = False
     task: Optional[asyncio.Task] = None
+    #: A song is being fetched now (not waiting for a slot or for Focus).
+    fetching: bool = False
+    #: Focus seconds of the earlier waits, and
+    #: ``queue_pause.focus_seconds`` when the wait going on began. One
+    #: value, because routes read it in threads while the loop sets it.
+    _held: tuple[float, Optional[float]] = (0.0, None)
+
+    @property
+    def held_seconds(self) -> float:
+        """Focus time that passed while a song waited to start, also in
+        line for a slot: it doesn't age the job."""
+
+        before, since = self._held
+        if since is None:
+            return before
+        return before + queue_pause.focus_seconds - since
+
+    def wait_begins(self) -> None:
+        self._held = (self.held_seconds, queue_pause.focus_seconds)
+
+    def wait_ends(self) -> None:
+        self._held = (self.held_seconds, None)
+
+    @property
+    def held(self) -> bool:
+        """Whether Focus keeps the job waiting, between two songs of an
+        album too."""
+
+        return (
+            queue_pause.focused
+            and self.status in {QUEUED, DOWNLOADING}
+            and not self.fetching
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
             'id': self.id,
             'kind': self.kind,
             'label': self.label,
-            'status': self.status,
+            'status': QUEUED if self.held else self.status,
             'message': self.message,
             'total': self.total,
             'finished': self.finished,
@@ -289,11 +323,15 @@ class Jobs:
         return job
 
     def prune(self, now: Optional[float] = None) -> list[str]:
-        """Drop jobs older than :data:`JOB_TTL_SECONDS`."""
+        """Drop jobs older than :data:`JOB_TTL_SECONDS`, not counting the
+        time Focus held them; never one it holds now."""
 
         now = time.time() if now is None else now
         stale = [
-            job.id for job in self.all() if now - job.created > JOB_TTL_SECONDS
+            job.id
+            for job in self.all()
+            if not job.held
+            and now - job.created - job.held_seconds > JOB_TTL_SECONDS
         ]
         for job_id in stale:
             self.drop(job_id)
@@ -442,7 +480,8 @@ async def run_job(
     semaphore: Optional[asyncio.Semaphore],
 ) -> None:
     """Download *songs* for *job*, one at a time, each taking one of the
-    shared download slots (Settings > Downloads > Parallel downloads)."""
+    shared download slots (Settings > Downloads > Parallel downloads).
+    Each song waits for Focus to end, but not for a paused queue."""
 
     loop = asyncio.get_running_loop()
     errors: list[str] = []
@@ -450,11 +489,17 @@ async def run_job(
     for song in songs:
         if job.cancelled:
             return
+        job.wait_begins()
+        await queue_pause.wait_focus()
         slot = semaphore if semaphore is not None else contextlib.nullcontext()
         async with slot:
+            # Focus may have started while it waited for the slot.
+            await queue_pause.wait_focus()
+            job.wait_ends()
             if job.cancelled:
                 return
             job.status = DOWNLOADING
+            job.fetching = True
             try:
                 found = await loop.run_in_executor(
                     executor,
@@ -472,6 +517,8 @@ async def run_job(
                 )
             else:
                 job.files.append(found)
+            finally:
+                job.fetching = False
             job.finished += 1
     if job.cancelled:
         return

@@ -105,6 +105,8 @@ Vagas de download só para as tarefas de manutenção: substituir músicas do [r
 
 **Melhorar downloads do YouTube** passa a trabalhar em tantas músicas ao mesmo tempo quantas forem as vagas, e não espera mais seus próprios downloads terminarem (uma fila pausada continua segurando). As buscas e transferências do slskd dessas tarefas usam as mesmas vagas. O limite de contêiner recomendado na página [Manutenção](maintenance.md) conta essas vagas como downloads. Uma mudança vale sem reiniciar.
 
+Enquanto o [Modo foco](maintenance.md#focus-mode) está ligado, essas tarefas e **Substituir áudio** usam todas as vagas juntas.
+
 ## Pausa entre downloads
 
 Faz o Downtify esperar um número configurável de segundos ao terminar uma música antes de começar a próxima, em vez de disparar as requisições em sequência.

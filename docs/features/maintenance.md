@@ -13,6 +13,7 @@ Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It 
 - **Memory**: how much memory Downtify is using, the **budget** it tries to stay under, and the container's limit when there is one. A message appears when memory is getting full.
 - **Recommended container limit**: how much memory to give the container. **Why?** shows what each part of that number is for.
 - **Queue**: the big jobs, one at a time.
+  - **Focus mode**: makes normal downloads wait while the jobs work. See [Focus mode](#focus-mode).
   - **Running now**: every big job that is running, with its progress and, once there is enough to go on, about how long it will take. **Details** opens the job's own screen, where you can pause or stop it. For the jobs that have a section on this page (**Upgrade library**, **Upgrade YouTube downloads**, **Low-bitrate report**, **Doctor**, **Loudness**, **Ratings from Deezer** and **Artist pictures**), that is their section further down.
   - **Next**, then the numbered jobs: the jobs waiting their turn, in order. **↑** and **↓** move a job up or down, and **✕** takes it out. The order is saved, so it survives a restart.
   - **Pause queue**: the running job finishes, then nothing new starts until you press **Resume queue**. This is separate from pausing downloads.
@@ -46,8 +47,30 @@ Nothing is lost: the queue is saved. After a restart it carries on by itself, in
 
 These do **not** wait, and are never held back:
 
-- **Downloads and watch checks.** A job waiting its turn never slows or stops a download, and **Pause queue** doesn't pause downloads.
+- **Downloads and watch checks.** A job waiting its turn never slows or stops a download, and **Pause queue** doesn't pause downloads. To make downloads wait, turn on [Focus mode](#focus-mode).
 - **Backups and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. While they run, the Queue panel lists them apart, under **Also running, outside the queue**.
+
+## Focus mode
+
+**Focus mode**, at the top of the **Queue** panel, gives the maintenance jobs the right of way: normal downloads wait until the queue is empty. Use it when you want a big job done sooner. It is off until you turn it on, and it stays on after a restart. It never starts a job by itself, but turning it on does resume a paused queue.
+
+While it is on:
+
+- **What waits:** normal downloads, watch checks, podcast episodes and songs asked for through [Aurral](aurral.md). Downloads already running finish first. Nothing is lost: waiting songs stay in the [download queue](download-queue.md), in the same order.
+- **What goes on:** the jobs in the queue, one at a time as always.
+- **Who gets the extra slots:** only jobs that download. These are [Upgrade YouTube downloads](youtube-upgrade.md), **Replace** in the [Low-bitrate report](low-bitrate-report.md) and [Replace audio](replace-audio.md). They can use every download slot, [Parallel downloads](download-settings.md#parallel-downloads) and [Slots for maintenance](download-settings.md#slots-for-maintenance) together. Other jobs run at their normal speed, without downloads competing.
+
+Focus turns itself off about 15 seconds after the last job is done. Downloads then start again, and a [notification](notifications.md) tells you. If you turn it on with an empty queue, it waits for your first job. It also ends when:
+
+- you turn the switch off, or press **Pause queue**;
+- an admin presses **Turn off Focus and resume** on the **Queue** page. Downloads then start again, even if you had paused them before;
+- a job has been left paused for 10 minutes, so that downloads don't wait for it forever.
+
+If downloads were already paused when you turned Focus on:
+
+- **You paused them:** the jobs can still download while Focus is on. Downloads stay paused afterwards, as they were.
+- **Downtify paused them** (the disk is almost full, slskd is off the Soulseek network, or the Doctor is checking slskd): that pause stays in force, so the jobs that download wait too.
+- **A Library upgrade was running:** pausing downloads paused it too, and Focus does not resume it. Press **Resume** on it yourself, or Focus ends after 10 minutes.
 
 ## The memory budget
 

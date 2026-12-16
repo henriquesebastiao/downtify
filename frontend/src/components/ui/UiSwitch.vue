@@ -15,6 +15,7 @@
       role="switch"
       class="peer sr-only"
       :aria-label="ariaLabel || undefined"
+      :aria-describedby="describedBy || undefined"
       :checked="modelValue"
       :disabled="disabled"
       @change="$emit('update:modelValue', $event.target.checked)"
@@ -41,6 +42,8 @@ defineProps({
   disabled: { type: Boolean, default: false },
   // Names the control when there is no visible `label`.
   ariaLabel: { type: String, default: '' },
+  // The id of a text elsewhere that explains the control.
+  describedBy: { type: String, default: '' },
 })
 defineEmits(['update:modelValue'])
 </script>

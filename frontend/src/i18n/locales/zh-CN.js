@@ -403,6 +403,13 @@ export default {
     moveDown: '下移',
     moveFailed: '无法移动，它可能已经开始了。',
     pauseFailed: '无法更改队列',
+    focusTitle: '专注模式',
+    focusHint:
+      '暂停普通下载和监控检查，把所有下载位都给正在运行的任务。队列清空后会自动关闭。',
+    focusOn: '普通下载和监控检查正在等待。队列清空后，专注模式会关闭。',
+    focusNoJob: '下载正在等待。把一个任务加入队列即可开始，或关闭专注模式。',
+    focusStaysPaused: '之后下载仍保持暂停，和之前一样。',
+    focusFailed: '无法更改专注模式',
     queuedAfter: '已排队：在“{title}”之后运行',
     skippedBecause: '未运行：{reason}',
     stateSkipped: '已跳过',
@@ -805,6 +812,9 @@ export default {
     pausedBody: '恢复之前不会开始新的下载。',
     pausedKept:
       '等待中的歌曲会保留在队列中，重启或更新 Downtify 后也不会丢失。',
+    focusTitle: '专注模式已开启',
+    focusBody: '下载和监控检查会等到维护队列清空。不会丢失任何内容。',
+    focusResume: '关闭专注模式并恢复',
     emptyTitle: '队列为空',
     emptyBody: '搜索音乐或粘贴链接，下载任务会显示在这里。',
     emptyAction: '查找音乐',

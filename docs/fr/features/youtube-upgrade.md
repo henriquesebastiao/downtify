@@ -33,6 +33,8 @@ Une copie dont le son ne peut être jugé ni dans un sens ni dans l’autre est 
 
 Downtify ménage slskd : un morceau à la fois, une demi-minute entre deux morceaux, et aucune amélioration tant que vos propres téléchargements sont en cours ou attendent dans la [file de téléchargement](download-queue.md). Une file de téléchargement en pause le retient aussi, même vide : la page indique alors **En attente : votre file de téléchargement est en pause**, avec un bouton vers la file. Avec les [Emplacements pour la maintenance](download-settings.md#slots-for-maintenance) activés, il travaille sur autant de morceaux à la fois dans ses propres emplacements, et n’attend plus vos téléchargements (une file en pause le retient toujours).
 
+En [Mode Focus](maintenance.md#focus-mode), vos propres téléchargements attendent et l’amélioration reçoit tous les emplacements de téléchargement. Elle termine d’abord le morceau en cours. Elle ne traite jamais plus de morceaux à la fois que slskd n’en accepte : 8 par type d’emplacement ([Téléchargements simultanés](download-settings.md#parallel-downloads) et [Emplacements pour la maintenance](download-settings.md#slots-for-maintenance)), donc 16 au maximum.
+
 ## Le lancer
 
 - **Démarrer** lance un passage en arrière-plan. Vous pouvez quitter la page ; le passage continue et reprend tout seul après un redémarrage.

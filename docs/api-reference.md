@@ -761,17 +761,20 @@ Whether the download queue is paused. Anyone signed in can read it. See [Downloa
 **Response:**
 
 ```json
-{ "paused": true, "state": "pausing", "active": 2 }
+{ "paused": true, "focus": false, "state": "pausing", "active": 2 }
 ```
 
 | Field                    | Type    | Description                                                                                          |
 | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------- |
-| `paused`                 | boolean | Whether the queue is paused                                                                          |
+| `paused`                 | boolean | Whether normal downloads wait, because the queue is paused or Focus mode holds them                  |
+| `focus`                  | boolean | Whether Focus mode holds them: maintenance downloads go on. Absent on older servers                  |
 | `state`                  | string  | `running`, `pausing` (paused, with `active` downloads still finishing) or `paused` (nothing running) |
 | `active`                 | integer | Downloads running right now, everyone's (Playlist Monitor sweeps included)                           |
 | `global_pause_supported` | boolean | Whether pause also gates watch checks and podcasts; absent on older servers                          |
 | `monitors_paused`        | boolean | Whether new automatic checks wait at the global gate                                                 |
 | `can_control`            | boolean | Whether this request can use the web administrator control; false for paired devices                 |
+
+While only Focus mode holds the queue, `active` counts the normal downloads still finishing and leaves the maintenance ones (a Low-bitrate Replace, Replace audio) out, so `state` turns `paused` while those go on. Once the queue is really paused, `active` counts both.
 
 A native library improvement finishing its current track also counts as active while paused. Pausing requests its native pause; global resume leaves it paused until explicitly resumed in its own screen. Starting or recovering an improvement run respects the global pause.
 
@@ -783,15 +786,17 @@ Every change is also broadcast as a `queue_state` [WebSocket](#websocket) frame.
 
 Admin. Pause the queue: no download starts until it is resumed, and the ones already running finish normally. Waiting jobs keep their place (`status: "queued"`, including a `POST /api/download/url` that hasn't started — that request waits until the queue is resumed), and Playlist Monitor sweeps wait before each track. The switch is saved, so the queue is still paused after a restart.
 
-**Response:** the `paused`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
+While [Focus mode](#post-apimaintenancefocus) is on, it stays on. The maintenance downloads now wait too, and downloads stay paused when Focus ends.
+
+**Response:** the `paused`, `focus`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
 
 ---
 
 ### `POST /api/queue/resume`
 
-Admin. Carry on with the waiting jobs, with the current settings and audio provider order.
+Admin. Carry on with the waiting jobs, with the current settings and audio provider order. While [Focus mode](#post-apimaintenancefocus) is on, this also turns it off, because Focus holds the normal downloads too.
 
-**Response:** the `paused`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
+**Response:** the `paused`, `focus`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
 
 Unfinished jobs (waiting, or interrupted mid-download) are saved in `/data` and queued again when Downtify starts, paused or not; finished and failed ones are not.
 
@@ -2513,6 +2518,14 @@ The whole picture in one reading, as the tick last saw it (the request never wai
   "recommendation": { "gb": 3, "parts": [{ "key": "base", "mib": 340 }] },
   "paused": false,
   "held": false,
+  "focus": {
+    "on": true,
+    "since": "2026-12-05T10:02:00+00:00",
+    "done": 2,
+    "failed": 0,
+    "waiting_for_job": false,
+    "downloads_stay_paused": false
+  },
   "running": [
     {
       "key": "upgrade:7",
@@ -2590,6 +2603,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
 
 `memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which), with the board title of its job. A queue job that started but whose task is not seen yet is listed too, with `key` `"run:<run_id>"` and no progress. `step_key` is the Doctor's own step key (the page says it in the reader's language), else empty. `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). When a waiting run's start was refused, `error` is the refusal in plain words and `error_code` its code (for example `formats_none`), else `null`. `503` while Downtify is starting.
 
+`focus` is Focus mode (see [`POST /api/maintenance/focus`](#post-apimaintenancefocus)). `since` is when it was turned on, or `null` while it is off. `done` and `failed` count the jobs that ended that way since then. `waiting_for_job` is true while it is on and no job has run yet. `downloads_stay_paused` is true when normal downloads stay paused after Focus, because the user or Downtify paused them.
+
 `section` is the id of the section of the Maintenance page a job belongs to (`library-upgrade`, `youtube-upgrade`, `low-bitrate`, `doctor`, `loudness`, `ratings` or `artist-pictures`), or empty for a job without one; `screen` is `"Maintenance"` for those. `hand_fix` is true on running rows of a fix asked for by hand, one song or group at a time (a Doctor merge, Replace audio): the page doesn't open their section by itself. `sections` holds what the sections' headers say. `count` is the number the header shows: songs that can be improved, failed YouTube downloads, songs in the last low-bitrate report, or problems the Doctor's last health check found (its own badges added up). It is `null` when nothing was scanned yet or it is not known. The counts are kept a few seconds. `ai-helper` is read fresh every time: `running` says whether the Doctor's AI helper is on, `waiting` how many of its suggestions wait for **Apply**, `doctor_busy` whether a Doctor job runs, and `stale` which Doctor sections are out of date after a repair (their repairs wait for a new health check).
 
 ---
@@ -2622,7 +2637,7 @@ Move a waiting run to another place in the queue.
 
 ### `POST /api/maintenance/pause`
 
-Pause or resume the queue. While it is paused, the running job finishes and no waiting job starts. Downloads are not paused. Scheduled runs still join the end of the queue.
+Pause or resume the queue. While it is paused, the running job finishes and no waiting job starts. Downloads are not paused. Scheduled runs still join the end of the queue. Pausing the queue also turns [Focus mode](#post-apimaintenancefocus) off, so downloads don't wait for a queue that stands still.
 
 **Body:**
 
@@ -2631,6 +2646,24 @@ Pause or resume the queue. While it is paused, the running job finishes and no w
 ```
 
 Answers `{ "paused": true }` (or `false`). The choice is saved and kept after a restart.
+
+---
+
+### `POST /api/maintenance/focus`
+
+Turn Focus mode on or off. While it is on, normal downloads and watch checks wait, and the running job gets every download slot. It starts no job by itself.
+
+**Body:**
+
+```json
+{ "on": true }
+```
+
+Answers the `focus` object of [`GET /api/maintenance`](#get-apimaintenance). Asking for what it already is changes nothing.
+
+Turning it on resumes a paused maintenance queue. If the user had paused downloads, that pause is lifted while Focus is on, so the jobs can download, and it comes back afterwards. A pause Downtify made itself (low disk space, slskd offline, the Doctor's slskd scan) is left alone, and the jobs that download wait for it as usual.
+
+Focus ends by itself 15 seconds after the last job, once at least one job has run. It also ends when the maintenance queue is paused, when downloads are resumed with [`POST /api/queue/resume`](#post-apiqueueresume), and when the running job has been paused for 10 minutes. It is kept after a restart. `500` when it can't be saved (it then stays off); `503` while Downtify is starting.
 
 ---
 
@@ -5369,7 +5402,7 @@ Queuing a playlist batch or a CSV import registers every job, then broadcasts on
 Pausing or resuming the queue, and the moment a paused queue's last running download ends, broadcast its state (the [`GET /api/queue/state`](#get-apiqueuestate) object):
 
 ```json
-{ "type": "queue_state", "paused": true, "state": "paused", "active": 0 }
+{ "type": "queue_state", "paused": true, "focus": false, "state": "paused", "active": 0 }
 ```
 
 A job held by a paused queue after it was announced as `downloading` (a single download) is sent again with `status: "queued"`.

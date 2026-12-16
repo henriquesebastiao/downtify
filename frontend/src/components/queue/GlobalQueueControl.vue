@@ -12,15 +12,17 @@
       :variant="state.status.paused ? 'primary' : 'secondary'"
       :icon="state.error ? 'retry' : state.status.paused ? 'play' : 'pause'"
       :loading="state.busy"
-      :title="t('queue.globalHint')"
+      :title="state.status.focus ? undefined : t('queue.globalHint')"
       @click="change"
     >
       {{
         state.error
           ? t('queue.globalRetry')
-          : state.status.paused
-            ? t('queue.globalResume')
-            : t('queue.globalPause')
+          : state.status.focus
+            ? t('queue.focusResume')
+            : state.status.paused
+              ? t('queue.globalResume')
+              : t('queue.globalPause')
       }}
     </UiButton>
     <p v-if="state.error" role="alert" class="mt-2 text-[13px] text-danger">
@@ -34,6 +36,15 @@
         )
       }}
     </p>
+    <div
+      v-else-if="state.status.focus"
+      role="status"
+      class="mt-2 text-[13px] text-muted"
+    >
+      <p class="font-semibold">{{ t('queue.focusTitle') }}</p>
+      <p v-if="state.status.active">{{ t('queue.globalDraining') }}</p>
+      <p v-if="!compact">{{ t('queue.focusBody') }}</p>
+    </div>
     <p
       v-else-if="state.status.paused"
       role="status"

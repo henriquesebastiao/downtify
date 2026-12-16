@@ -483,7 +483,14 @@ async def update_settings_endpoint(
                 state.downloader.max_track_duration_seconds = state.settings[
                     'max_track_duration_seconds'
                 ]
-        if 'max_parallel_downloads' in payload:
+        if 'max_parallel_downloads' in payload and (
+            state.settings['max_parallel_downloads']
+            != app_settings.clamp_parallel_downloads(
+                previous.get('max_parallel_downloads')
+            )
+        ):
+            # A new pool: downloads already running keep the slot they
+            # hold in the old one.
             state.download_semaphore = asyncio.Semaphore(
                 state.settings['max_parallel_downloads']
             )
@@ -502,6 +509,13 @@ async def update_settings_endpoint(
             reset_slskd_parallelism(
                 app_settings.effective_slskd_settings(state.settings)
             )
+        if (
+            'max_parallel_downloads' in payload
+            or 'maintenance_download_slots' in payload
+        ):
+            # The maintenance downloads still waiting move to the new
+            # slots, and Focus gets its new number of them.
+            maintenance_slots.refresh()
         if 'cover_resolution' in payload:
             providers.set_cover_resolution(state.settings['cover_resolution'])
         if 'cover_min_resolution' in payload:

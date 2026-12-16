@@ -7,6 +7,7 @@
         size="sm"
         :icon="view.paused ? 'play' : 'pause'"
         :loading="busy === 'pause'"
+        :disabled="focusBusy"
         @click="emit('pause', !view.paused)"
       >
         {{
@@ -16,6 +17,14 @@
         }}
       </UiButton>
     </template>
+
+    <FocusSwitch
+      v-if="view.focus"
+      :focus="view.focus"
+      :idle="!queued.length && !view.waiting.length"
+      :busy="focusBusy || busy === 'pause'"
+      @change="(on) => emit('focus', on)"
+    />
 
     <p v-if="view.paused" class="mb-3 text-[13px] text-warn" role="status">
       {{ t('maintenance.pausedHint') }}
@@ -108,10 +117,11 @@
 </template>
 
 <script setup>
-// The queue board: the job running now, then the ones waiting in line
-// (Next first) with ↑/↓ to move them and ✕ to take them out, and a
-// switch that pauses the whole queue.
+// The queue board: the Focus switch, the job running now, then the ones
+// waiting in line (Next first) with ↑/↓ to move them and ✕ to take them
+// out, and a button that pauses the whole queue.
 import { computed } from 'vue'
+import FocusSwitch from '/src/components/maintenance/FocusSwitch.vue'
 import JobRow from '/src/components/maintenance/JobRow.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiIconButton from '/src/components/ui/UiIconButton.vue'
@@ -119,12 +129,15 @@ import UiPanel from '/src/components/ui/UiPanel.vue'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
-  // GET /api/maintenance: running, waiting (with position), paused, held.
+  // GET /api/maintenance: running, waiting (with position), paused, held,
+  // focus.
   view: { type: Object, required: true },
-  // 'pause' while the switch is saving, or the run_id being changed.
+  // 'pause' while that is saved, or the run_id being changed.
   busy: { type: String, default: '' },
+  // Focus mode is being saved.
+  focusBusy: { type: Boolean, default: false },
 })
-const emit = defineEmits(['move', 'remove', 'pause'])
+const emit = defineEmits(['move', 'remove', 'pause', 'focus'])
 const { t } = useI18n()
 
 // Jobs on the queue run one at a time; other library tasks (a backup,

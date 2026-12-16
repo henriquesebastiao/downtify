@@ -428,6 +428,15 @@ export default {
     moveDown: 'Move down',
     moveFailed: "Couldn't move it. It may have started already.",
     pauseFailed: "Couldn't change the queue",
+    focusTitle: 'Focus mode',
+    focusHint:
+      'Pauses normal downloads and watch checks and gives every download slot to the running job. Switches off by itself when the queue is empty.',
+    focusOn:
+      'Normal downloads and watch checks are waiting. Focus switches off when the queue is empty.',
+    focusNoJob:
+      'Downloads are waiting. Queue a job to begin, or turn Focus off.',
+    focusStaysPaused: 'Downloads stay paused afterwards, as they were.',
+    focusFailed: "Couldn't change Focus mode",
     queuedAfter: 'Queued: runs after {title}',
     skippedBecause: "Didn't run because {reason}",
     stateSkipped: 'Skipped',
@@ -845,6 +854,10 @@ export default {
     pausedBody: 'No new downloads will start until resumed.',
     pausedKept:
       'Waiting songs stay in the queue, even if Downtify restarts or is updated.',
+    focusTitle: 'Focus mode is on',
+    focusBody:
+      'Downloads and watch checks wait until the maintenance queue is empty. Nothing is lost.',
+    focusResume: 'Turn off Focus and resume',
     emptyTitle: 'Nothing in the queue',
     emptyBody: 'Search for music or paste a link — downloads show up here.',
     emptyAction: 'Find music',

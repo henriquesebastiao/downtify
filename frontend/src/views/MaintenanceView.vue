@@ -40,9 +40,11 @@
           class="scroll-mt-20 md:scroll-mt-24"
           :view="view"
           :busy="busy"
+          :focus-busy="focusBusy"
           @move="move"
           @remove="drop"
           @pause="pause"
+          @focus="switchFocus"
         />
 
         <MaintenanceSection id="memory" :title="t('maintenance.memoryTitle')">
@@ -200,8 +202,17 @@ const route = useRoute()
 const router = useRouter()
 const pageRoot = ref(null)
 // Reads every 3 s while this page is open, and stops when it closes.
-const { view, loading, failed, load, start, remove, moveRun, setPaused } =
-  useMaintenance({ fast: true })
+const {
+  view,
+  loading,
+  failed,
+  load,
+  start,
+  remove,
+  moveRun,
+  setPaused,
+  setFocus,
+} = useMaintenance({ fast: true })
 
 // The moved pages, folded: each body mounts (and polls) only while open,
 // and its code (with its model and WebSocket handler) loads the first
@@ -397,6 +408,9 @@ const saving = ref(false)
 const starting = ref('')
 // What the board is changing: 'pause', or the run being moved/removed.
 const busy = ref('')
+// Focus mode is being saved. On its own: a move that ends meanwhile must
+// not unlock the switch.
+const focusBusy = ref(false)
 
 async function saveBudget(gb) {
   saving.value = true
@@ -466,6 +480,17 @@ async function pause(paused) {
     ui.toast(t('maintenance.pauseFailed'), { kind: 'error' })
   } finally {
     busy.value = ''
+  }
+}
+
+async function switchFocus(on) {
+  focusBusy.value = true
+  try {
+    await setFocus(on)
+  } catch {
+    ui.toast(t('maintenance.focusFailed'), { kind: 'error' })
+  } finally {
+    focusBusy.value = false
   }
 }
 </script>

@@ -429,6 +429,15 @@ export default {
     moveDown: '아래로 이동',
     moveFailed: '옮기지 못했어요. 이미 시작됐을 수 있어요.',
     pauseFailed: '대기열을 바꾸지 못했어요',
+    focusTitle: '집중 모드',
+    focusHint:
+      '일반 다운로드와 모니터링 확인을 일시 중지하고 모든 다운로드 슬롯을 실행 중인 작업에 줘요. 대기열이 비면 저절로 꺼져요.',
+    focusOn:
+      '일반 다운로드와 모니터링 확인이 기다리고 있어요. 대기열이 비면 집중 모드가 꺼져요.',
+    focusNoJob:
+      '다운로드가 기다리고 있어요. 대기열에 작업을 추가해 시작하거나 집중 모드를 끄세요.',
+    focusStaysPaused: '그 뒤에도 다운로드는 전처럼 일시 중지된 상태로 남아요.',
+    focusFailed: '집중 모드를 바꾸지 못했어요',
     queuedAfter: '대기 중: {title} 다음에 실행돼요',
     skippedBecause: '실행되지 않음: {reason}',
     stateSkipped: '건너뜀',
@@ -852,6 +861,10 @@ export default {
     pausedBody: '재개할 때까지 새 다운로드가 시작되지 않습니다.',
     pausedKept:
       'Downtify를 다시 시작하거나 업데이트해도 대기 중인 곡은 대기열에 남아 있습니다.',
+    focusTitle: '집중 모드가 켜져 있습니다',
+    focusBody:
+      '유지 관리 대기열이 빌 때까지 다운로드와 모니터링 확인이 기다립니다. 사라지는 것은 없습니다.',
+    focusResume: '집중 모드 끄고 재개',
     emptyTitle: '대기열이 비어 있습니다',
     emptyBody:
       '음악을 검색하거나 링크를 붙여넣으면 다운로드 항목이 여기에 표시됩니다.',

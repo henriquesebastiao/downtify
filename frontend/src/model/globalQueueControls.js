@@ -20,7 +20,11 @@ export function createQueueControl(fetcher, base) {
   function apply(data) {
     if (!data || typeof data.paused !== 'boolean')
       throw new Error('Invalid queue state')
-    state.status = { ...data, active: Math.max(0, Number(data.active) || 0) }
+    state.status = {
+      ...data,
+      focus: Boolean(data.focus),
+      active: Math.max(0, Number(data.active) || 0),
+    }
     state.error = null
     emit()
   }
