@@ -88,7 +88,11 @@
         v-if="status"
         :title="
           status.running
-            ? t('youtubeUpgrade.running')
+            ? t(
+                status.recheck
+                  ? 'youtubeUpgrade.rechecking'
+                  : 'youtubeUpgrade.running'
+              )
             : t('youtubeUpgrade.idle')
         "
       >
@@ -158,6 +162,13 @@
         :body="t('youtubeUpgrade.emptyHint')"
       />
 
+      <RecheckPanel
+        :no-copy="status?.no_copy"
+        :rechecking="recheckNow"
+        :queued="recheckQueued"
+        @started="started"
+      />
+
       <UiPanel
         v-if="reasonGroups.length"
         :title="t('youtubeUpgrade.failedTitle')"
@@ -218,17 +229,34 @@
             </p>
             <ul
               v-if="open[group.reason]"
-              class="flex flex-col gap-0.5 text-[12px] text-faint"
+              class="flex flex-col gap-1 text-[12px] text-faint"
             >
               <li
                 v-for="row in failedFor(group.reason)"
                 :key="row.file"
-                class="truncate"
+                class="flex flex-col"
               >
-                {{ row.file }}
-                <template v-if="row.detail"> · {{ row.detail }}</template>
+                <span class="truncate">
+                  {{ row.file }}
+                  <template v-if="row.detail"> · {{ row.detail }}</template>
+                </span>
+                <span
+                  v-if="NO_COPY_REASONS.has(group.reason)"
+                  class="flex flex-wrap items-center gap-x-2 gap-y-0.5"
+                >
+                  <span>{{ triedWith(row, t, locale) }}</span>
+                  <UiBadge v-if="row.differs === true" tone="warn">
+                    {{ t('youtubeUpgrade.otherSettings') }}
+                  </UiBadge>
+                </span>
               </li>
             </ul>
+            <p
+              v-if="open[group.reason] && listCut(group)"
+              class="text-[12px] text-muted"
+            >
+              {{ t('youtubeUpgrade.listCut', { count: LIST_LIMIT }) }}
+            </p>
           </li>
         </ul>
       </UiPanel>
@@ -277,19 +305,21 @@
 // with nobody to review them: a song with no sure copy stays as its
 // YouTube copy. Start runs it; every replaced file goes to the music
 // trash.
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
+import RecheckPanel from '/src/components/maintenance/RecheckPanel.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
-import { startedBody } from '/src/model/maintenance'
+import { queueState, startedBody, useMaintenance } from '/src/model/maintenance'
 import { useUi } from '/src/model/ui'
 import {
+  NO_COPY_REASONS,
   analysingNow,
   canRetry,
   errorKey,
@@ -298,21 +328,28 @@ import {
   reasonLabel,
   sortReasons,
   stopKey,
+  triedWith,
   waitKey,
 } from '/src/lib/youtubeUpgrade'
 import { useI18n } from '/src/i18n'
 
 const POLL_MS = 3000
 const RECENT = 20
+// The most songs one reason lists (the server's own limit).
+const LIST_LIMIT = 1000
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const auth = useAuth()
 const ui = useUi()
 const library = useLibrary()
+// The Maintenance page already reads the queue every few seconds: a
+// Recheck waiting its turn shows there (kind youtube_recheck).
+const { view: queueView } = useMaintenance()
 
 const status = ref(null)
 const upgraded = ref([])
-const failed = ref(null)
+// The songs of each opened reason, loaded when it is opened.
+const failed = reactive({})
 const open = reactive({})
 const loading = ref(false)
 const busy = ref(false)
@@ -323,6 +360,17 @@ let timer = null
 let disposed = false
 let wasRunning = false
 
+const recheckQueued = computed(
+  () => queueState(queueView.value, 'youtube_recheck') === 'waiting'
+)
+// A recheck that left the queue and began: the status here is older than
+// that, so the queue alone says it runs until the status is read again.
+const recheckStarted = computed(
+  () => queueState(queueView.value, 'youtube_recheck') === 'running'
+)
+const recheckNow = computed(
+  () => Boolean(status.value?.recheck) || recheckStarted.value
+)
 const found = computed(() => foundCount(status.value?.counts))
 const reasonGroups = computed(() => sortReasons(status.value?.reasons))
 const tiles = computed(() => {
@@ -353,7 +401,14 @@ function message(e) {
 }
 
 function failedFor(reason) {
-  return (failed.value || []).filter((row) => (row.reason || '') === reason)
+  return failed[reason] || []
+}
+
+/** Whether a reason has more songs than its list shows. */
+function listCut(group) {
+  return (
+    failedFor(group.reason).length >= LIST_LIMIT && group.count > LIST_LIMIT
+  )
 }
 
 async function loadLists() {
@@ -362,13 +417,20 @@ async function loadLists() {
   if (disposed) return
   upgraded.value = done.data.files
   // Opened groups list their songs again; closed ones load when opened.
-  failed.value = null
-  if (Object.values(open).some(Boolean)) await loadFailed()
+  // A closed group may hold old dates and settings: forget its list.
+  for (const reason of Object.keys(failed)) {
+    if (!open[reason]) delete failed[reason]
+  }
+  await Promise.all(
+    Object.keys(open)
+      .filter((reason) => open[reason])
+      .map(loadFailed)
+  )
 }
 
-async function loadFailed() {
-  const { data } = await API.youtubeUpgradeFiles('failed', 1000)
-  if (!disposed) failed.value = data.files
+async function loadFailed(reason) {
+  const { data } = await API.youtubeUpgradeFiles('failed', LIST_LIMIT, reason)
+  if (!disposed) failed[reason] = data.files
 }
 
 async function load() {
@@ -431,10 +493,15 @@ async function start() {
     // page keeps showing the status it has.
     const data = startedBody(await API.youtubeUpgradeStart())
     if (!data) return
-    status.value = data
-    stopAsked.value = false
-    wasRunning = data.running
+    started(data)
   })
+}
+
+/** A Recheck was started: its status is the page's. */
+function started(data) {
+  status.value = data
+  stopAsked.value = false
+  wasRunning = data.running
 }
 
 async function stop() {
@@ -461,14 +528,19 @@ async function retry(reasons) {
 
 async function toggleGroup(reason) {
   open[reason] = !open[reason]
-  if (open[reason] && failed.value === null) {
+  if (open[reason] && !failed[reason]) {
     try {
-      await loadFailed()
+      await loadFailed(reason)
     } catch (e) {
       error.value = message(e)
     }
   }
 }
+
+// The recheck began from the queue: read the status (title, progress, Stop).
+watch(recheckStarted, (now) => {
+  if (now) load()
+})
 
 onMounted(() => {
   load()

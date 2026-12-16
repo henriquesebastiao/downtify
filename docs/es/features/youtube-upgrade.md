@@ -49,7 +49,7 @@ Si slskd deja de responder o se desconecta de la red de Soulseek, la ejecución 
 
 ## Canciones que se quedan como copia de YouTube
 
-**Se quedan como copia de YouTube** agrupa por motivo las canciones para las que Soulseek no tenía una copia buena o segura. Se quedan exactamente como estaban. Cada motivo dice qué puede ayudar y **Mostrar canciones** las lista. Estas canciones nunca se reintentan solas, ni en la siguiente ejecución, ni por la noche, ni cuando cambian los ajustes: pulsa **Reintentar** en un grupo, o **Reintentar todo**, cuando quieras buscar otra vez.
+**Se quedan como copia de YouTube** agrupa por motivo las canciones para las que Soulseek no tenía una copia buena o segura. Se quedan exactamente como estaban. Cada motivo dice qué puede ayudar y **Mostrar canciones** las lista (las primeras 1000 de cada motivo). En los motivos que significan que no se encontró o no se aceptó ninguna copia, la línea de cada canción dice cuándo se probó y con qué ajustes, y **Ajustes distintos a los actuales** marca las canciones probadas con ajustes que han cambiado desde entonces. Estas canciones nunca se reintentan solas, ni en la siguiente ejecución, ni por la noche, ni cuando cambian los ajustes: pulsa **Reintentar** en un grupo, o **Reintentar todo**, o inicia una [nueva comprobación](#rechecking), cuando quieras buscar otra vez.
 
 | Motivo                                   | Qué puede ayudar                                                                                                                                                                                   |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,17 +66,31 @@ Si slskd deja de responder o se desconecta de la red de Soulseek, la ejecución 
 
 **Tiempo de espera total** y **Tiempo de espera en cola** están en **Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia**; **Formatos a evitar**, en **Ajustes → Descargas y archivos**. Para los demás motivos (canción o duración equivocada en la copia, la papelera de música rechaza la canción, un archivo que no se pudo escribir) la página dice qué hacer.
 
+## Volver a comprobar
+
+Cuando Soulseek no tenía una copia lo bastante buena, Downtify recuerda **cuándo** buscó y **con qué ajustes** juzgó: los formatos permitidos (MP3, M4A, OGG y Opus, menos **Formatos a evitar**), las tolerancias de duración y el mínimo fijo de 256 kbps de esta tarea. **Mostrar canciones** lo indica en la línea de cada canción. Las canciones probadas antes de que Downtify guardara los ajustes solo muestran la fecha.
+
+**Volver a comprobar canciones sin copia en slskd** vuelve a buscar en Soulseek estas canciones, con tus ajustes actuales. Cubre los motivos que significan que no se encontró o no se aceptó ninguna copia: **Nadie la compartía**, **Ninguna copia coincidía**, **Solo coincidencias débiles**, **Coincidencia no suficiente**, **Ninguna copia lo bastante buena**, **Ninguna copia mejor que la tuya**, **La copia también era de baja calidad**, **Canción equivocada en la copia**, **Duración distinta** y **Audio ilegible**. Las búsquedas y descargas fallidas, las etiquetas que faltan y los errores de escritura se quedan con **Reintentar**.
+
+- Elige **Todas**, **Probadas antes de una fecha** (el inicio de ese día, donde estés) o **Probadas con ajustes distintos a los actuales**. El botón dice cuántas canciones son, por ejemplo **Volver a comprobar 12 canciones**. Las canciones probadas antes de que Downtify guardara los ajustes no están en la tercera opción; la página dice cuántas son.
+- No se vuelve a comprobar nada hasta que pulses el botón: ni tras cambiar los ajustes, ni por la noche, ni tras una actualización.
+- Una nueva comprobación es un trabajo de la cola de [Mantenimiento](maintenance.md): espera su turno como los demás, y solo espera una a la vez (una nueva elección sustituye a la que espera). Necesita slskd y la papelera de música, como **Iniciar**. **Detener** funciona igual que en una ejecución.
+- Solo prueba las canciones que tu elección escogió al pulsar el botón. Nunca toma canciones en espera ni busca canciones nuevas. Tras un reinicio sigue con las canciones que quedan; tras **Detener**, el resto se queda como estaba hasta que vuelvas a comprobar.
+- Una copia mejor reemplaza la canción como en una ejecución normal: el archivo antiguo va a la [papelera de música](music-trash.md). Lo que cuenta aquí: **Formatos a evitar** y las tolerancias de duración. Esta tarea siempre exige al menos 256 kbps, diga lo que diga la tasa de bits mínima de tu slskd.
+
 ## Deshacer una mejora
 
 **Mejoradas recientemente** lista las últimas canciones reemplazadas. Abre la **Papelera** (**Abrir la papelera**) y restaura el archivo antiguo; vuelve junto a la copia nueva. Borra la copia nueva de la Biblioteca si no la quieres.
 
 ## API
 
-| Método | Ruta                                   | Descripción                                                                       |
-| ------ | -------------------------------------- | --------------------------------------------------------------------------------- |
-| `GET`  | `/api/library/youtube-upgrade`         | Contadores, motivos, si hay una ejecución, el interruptor nocturno                |
-| `GET`  | `/api/library/youtube-upgrade/files`   | Las canciones en un estado (`?status=failed`, `upgraded`, …)                      |
-| `POST` | `/api/library/youtube-upgrade/start`   | Iniciar una ejecución (`409` si slskd o la papelera de música están desactivados) |
-| `POST` | `/api/library/youtube-upgrade/stop`    | Detenerse ya (la canción en descarga espera)                                      |
-| `POST` | `/api/library/youtube-upgrade/retry`   | Reintentar canciones fallidas (`{"reasons": [...]}` para algunos motivos)         |
-| `PUT`  | `/api/library/youtube-upgrade/nightly` | Activar o desactivar **Seguir cada noche** (`{"on": true}`)                       |
+| Método | Ruta                                   | Descripción                                                                              |
+| ------ | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `GET`  | `/api/library/youtube-upgrade`         | Contadores, motivos, si hay una ejecución, el interruptor nocturno                       |
+| `GET`  | `/api/library/youtube-upgrade/files`   | Las canciones en un estado (`?status=failed`, `upgraded`, … y `&reason=`)                |
+| `POST` | `/api/library/youtube-upgrade/start`   | Iniciar una ejecución (`409` si slskd o la papelera de música están desactivados)        |
+| `POST` | `/api/library/youtube-upgrade/stop`    | Detenerse ya (la canción en descarga espera)                                             |
+| `POST` | `/api/library/youtube-upgrade/retry`   | Reintentar canciones fallidas (`{"reasons": [...]}` para algunos motivos)                |
+| `GET`  | `/api/library/youtube-upgrade/recheck` | Cuántas canciones probaría una nueva comprobación (`?which=all`, `before` o `different`) |
+| `POST` | `/api/library/youtube-upgrade/recheck` | Iniciar una nueva comprobación (`{"which": "all"}`; `409` si ninguna canción coincide)   |
+| `PUT`  | `/api/library/youtube-upgrade/nightly` | Activar o desactivar **Seguir cada noche** (`{"on": true}`)                              |

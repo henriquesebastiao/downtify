@@ -4797,6 +4797,34 @@ export default {
       failed:
         'Un problème inattendu est survenu. Appuyez sur Réessayer ; le journal du serveur donne les détails.',
     },
+    rechecking: 'Nouvelle vérification…',
+    tried:
+      'Aucune copie slskd, essayé le {date} avec : {formats} à partir de {kbps} kbps, durée à {seconds} s ou {percent} % près (mixes {mix} %)',
+    triedNoSettings:
+      'Aucune copie slskd, essayé le {date}. Les réglages n’étaient pas enregistrés à l’époque.',
+    otherSettings: 'Autres réglages qu’actuellement',
+    listCut: 'Seuls les {count} premiers morceaux sont listés.',
+    recheck: {
+      title: 'Revérifier les morceaux sans copie slskd',
+      hint: 'Cherche de nouveau sur Soulseek les morceaux qui n’avaient pas de copie assez bonne, avec vos réglages actuels. Rien n’est revérifié tant que vous n’appuyez pas sur le bouton.',
+      all: 'Tous',
+      before: 'Essayés avant une date',
+      different: 'Essayés avec d’autres réglages qu’actuellement',
+      unknown: {
+        one: '{count} morceau a été essayé avant que Downtify n’enregistre les réglages ; il ne fait donc pas partie de ce choix.',
+        other:
+          '{count} morceaux ont été essayés avant que Downtify n’enregistre les réglages ; ils ne font donc pas partie de ce choix.',
+      },
+      whatCounts:
+        'Ce qui compte ici : les formats à éviter et les tolérances de durée. Cette tâche exige toujours au moins 256 kbps, quel que soit le débit minimal de votre slskd.',
+      button: {
+        one: 'Revérifier {count} morceau',
+        other: 'Revérifier {count} morceaux',
+      },
+      dateLabel: 'Essayés avant le',
+      running: 'Une revérification est en cours.',
+      queued: 'Une revérification attend son tour.',
+    },
     errors: {
       slskd_off:
         'Soulseek (slskd) est désactivé ou non configuré. Activez-le dans Paramètres → Sources audio.',
@@ -4804,6 +4832,10 @@ export default {
       library_only:
         'Le mode bibliothèque seule est actif, rien ne peut donc être téléchargé.',
       not_ready: 'Downtify démarre encore. Réessayez dans un instant.',
+      bad_date: 'Choisissez d’abord une date.',
+      nothing_to_recheck:
+        'Aucun morceau ne correspond à ce choix, rien n’a donc été lancé.',
+      recheck_running: 'Une revérification est déjà en cours.',
       failed: 'Un problème est survenu.',
     },
   },

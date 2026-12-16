@@ -4813,6 +4813,34 @@ export default {
       failed:
         'Etwas Unerwartetes ist schiefgelaufen. Drücke Erneut versuchen; das Server-Log enthält die Einzelheiten.',
     },
+    rechecking: 'Wird erneut geprüft…',
+    tried:
+      'Keine slskd-Kopie, versucht am {date} mit: {formats} ab {kbps} kbps, Länge innerhalb von {seconds} s oder {percent} % (Mixe {mix} %)',
+    triedNoSettings:
+      'Keine slskd-Kopie, versucht am {date}. Die Einstellungen wurden damals nicht gespeichert.',
+    otherSettings: 'Andere Einstellungen als jetzt',
+    listCut: 'Es werden nur die ersten {count} Songs aufgelistet.',
+    recheck: {
+      title: 'Songs ohne slskd-Kopie erneut prüfen',
+      hint: 'Sucht bei Soulseek erneut nach Songs, für die es keine gute genug Kopie gab, mit deinen aktuellen Einstellungen. Nichts wird erneut geprüft, bis du den Button drückst.',
+      all: 'Alle',
+      before: 'Vor einem Datum versucht',
+      different: 'Mit anderen Einstellungen als jetzt versucht',
+      unknown: {
+        one: '{count} Song wurde versucht, bevor Downtify Einstellungen gespeichert hat, und gehört deshalb nicht zu dieser Auswahl.',
+        other:
+          '{count} Songs wurden versucht, bevor Downtify Einstellungen gespeichert hat, und gehören deshalb nicht zu dieser Auswahl.',
+      },
+      whatCounts:
+        'Was hier zählt: Zu meidende Formate und die Längentoleranzen. Diese Aufgabe braucht immer mindestens 256 kbps, egal was deine slskd-Mindestbitrate sagt.',
+      button: {
+        one: '{count} Song erneut prüfen',
+        other: '{count} Songs erneut prüfen',
+      },
+      dateLabel: 'Versucht vor',
+      running: 'Eine erneute Prüfung läuft.',
+      queued: 'Eine erneute Prüfung wartet, bis sie dran ist.',
+    },
     errors: {
       slskd_off:
         'Soulseek (slskd) ist aus oder nicht eingerichtet. Schalte es unter Einstellungen → Audioquellen ein.',
@@ -4820,6 +4848,10 @@ export default {
       library_only:
         'Der Modus „Nur Bibliothek“ ist an, daher lässt sich nichts herunterladen.',
       not_ready: 'Downtify startet noch. Versuche es gleich noch einmal.',
+      bad_date: 'Wähle zuerst ein Datum.',
+      nothing_to_recheck:
+        'Kein Song passt zu dieser Auswahl, deshalb wurde nichts gestartet.',
+      recheck_running: 'Eine erneute Prüfung läuft bereits.',
       failed: 'Etwas ist schiefgelaufen.',
     },
   },

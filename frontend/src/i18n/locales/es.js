@@ -4772,6 +4772,34 @@ export default {
       failed:
         'Algo inesperado salió mal. Pulsa Reintentar; el registro del servidor tiene los detalles.',
     },
+    rechecking: 'Volviendo a comprobar…',
+    tried:
+      'Sin copia en slskd, probada el {date} con: {formats} desde {kbps} kbps, duración dentro de {seconds} s o {percent} % (mezclas {mix} %)',
+    triedNoSettings:
+      'Sin copia en slskd, probada el {date}. Entonces los ajustes no se guardaban.',
+    otherSettings: 'Ajustes distintos a los actuales',
+    listCut: 'Solo se muestran las primeras {count} canciones.',
+    recheck: {
+      title: 'Volver a comprobar canciones sin copia en slskd',
+      hint: 'Vuelve a buscar en Soulseek las canciones que no tenían una copia lo bastante buena, con tus ajustes actuales. No se vuelve a comprobar nada hasta que pulses el botón.',
+      all: 'Todas',
+      before: 'Probadas antes de una fecha',
+      different: 'Probadas con ajustes distintos a los actuales',
+      unknown: {
+        one: '{count} canción se probó antes de que Downtify guardara los ajustes, así que no entra en esta opción.',
+        other:
+          '{count} canciones se probaron antes de que Downtify guardara los ajustes, así que no entran en esta opción.',
+      },
+      whatCounts:
+        'Lo que cuenta aquí: Formatos a evitar y las tolerancias de duración. Esta tarea siempre exige al menos 256 kbps, diga lo que diga la tasa de bits mínima de tu slskd.',
+      button: {
+        one: 'Volver a comprobar {count} canción',
+        other: 'Volver a comprobar {count} canciones',
+      },
+      dateLabel: 'Probadas antes del',
+      running: 'Hay una nueva comprobación en curso.',
+      queued: 'Una nueva comprobación espera su turno.',
+    },
     errors: {
       slskd_off:
         'Soulseek (slskd) está desactivado o no configurado. Actívalo en Ajustes → Fuentes de audio.',
@@ -4780,6 +4808,10 @@ export default {
         'El modo solo biblioteca está activado, así que no se puede descargar nada.',
       not_ready:
         'Downtify todavía está arrancando. Inténtalo de nuevo en un momento.',
+      bad_date: 'Elige primero una fecha.',
+      nothing_to_recheck:
+        'Ninguna canción coincide con esta opción, así que no se inició nada.',
+      recheck_running: 'Ya hay una nueva comprobación en marcha.',
       failed: 'Algo salió mal.',
     },
   },

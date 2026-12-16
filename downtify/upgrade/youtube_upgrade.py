@@ -44,7 +44,7 @@ import functools
 import re
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -63,23 +63,19 @@ from downtify.downloads.downloader import DOWNLOAD_EXECUTOR
 from downtify.downloads.file_providers import guess_provider
 from downtify.library.catalog import entry_content_key
 from downtify.sources import slskd
-from downtify.upgrade import low_bitrate, true_quality
+from downtify.upgrade import copy_rules, low_bitrate, true_quality
+from downtify.upgrade.copy_rules import AUTO_SCORE_MARGIN
 from downtify.upgrade.low_bitrate import (
     LOSSLESS_CODECS,
     LOSSLESS_EXTENSIONS,
     UpgradeError,
 )
-from downtify.upgrade.youtube_store import YoutubeUpgradeStore
+from downtify.upgrade.youtube_store import RecheckFilter, YoutubeUpgradeStore
 
 #: Providers whose files are YouTube audio.
 YOUTUBE_SOURCES = ('youtube-music', 'youtube')
 #: What such a file really is worth (kbps).
 YOUTUBE_REAL_KBPS = 128
-#: A candidate scoring under slskd's match minimum plus this is not
-#: taken (``weak_match``): the file stays as it is. With slskd's default
-#: minimum (5) that is 8: clean, correct matches score about 9-13.
-AUTO_SCORE_MARGIN = 3
-
 #: slskd's error codes that stop the run (the file stays waiting).
 _STOP_CODES = {
     'slskd_unreachable': 'unreachable',
@@ -639,16 +635,31 @@ async def _try_candidate(
     )
 
 
-def _record(store: YoutubeUpgradeStore, file: str, outcome: Outcome) -> None:
-    """Store *file*'s outcome. If its row moved to the new copy meanwhile
-    (a merge or rename followed the file), the outcome goes there, so the
-    new copy is never left ``waiting``."""
+def _record(
+    store: YoutubeUpgradeStore,
+    file: str,
+    outcome: Outcome,
+    settings: Optional[dict[str, Any]] = None,
+) -> None:
+    """Store *file*'s outcome. A "no acceptable slskd copy" one keeps the
+    rules it was judged by (*settings*, the dict the job used). If the
+    row moved to the new copy meanwhile (a merge or rename followed the
+    file), the outcome goes there, so the new copy is never left
+    ``waiting``."""
 
+    judged = ''
+    if (
+        settings is not None
+        and outcome.status == 'failed'
+        and outcome.reason in copy_rules.NO_COPY_REASONS
+    ):
+        judged = copy_rules.dump(copy_rules.snapshot(settings))
     fields = (
         outcome.status,
         outcome.reason,
         outcome.detail,
         outcome.new_file,
+        judged,
     )
     if store.finish(file, *fields):
         return
@@ -841,7 +852,15 @@ class Runner:
     seconds, and a file being worked on is always finished.
 
     The store's ``running`` flag is kept up to date, so a restart in the
-    middle of a run picks it back up (:func:`resume_after_restart`)."""
+    middle of a run picks it back up (:func:`resume_after_restart`).
+
+    A Recheck (*recheck*, a :class:`RecheckFilter`) is a run that tries
+    only the songs with no acceptable slskd copy its filter picks
+    (:meth:`YoutubeUpgradeStore.next_recheck`): no waiting song, no
+    search of the library for new ones, no analysis. It leaves the
+    store's run state alone: after a restart the maintenance line starts
+    it again from its saved options, and each song tried has a fresh
+    date, so only the songs left are tried."""
 
     def __init__(
         self,
@@ -899,6 +918,8 @@ class Runner:
         self._run_info: Optional[dict[str, Any]] = None
         #: ``(monotonic, count)``: the files waiting, read now and then.
         self._waiting_count: Optional[tuple[float, int]] = None
+        #: The filter of the latest run when it was a Recheck.
+        self._recheck: Optional[RecheckFilter] = None
 
     @property
     def running(self) -> bool:
@@ -910,20 +931,24 @@ class Runner:
         *,
         limit: Optional[int] = None,
         nightly: bool = False,
+        recheck: Optional[RecheckFilter] = None,
     ) -> bool:
         """Start a run for *user_id* (whose music trash takes the old
-        files); ``False`` when one is already going. Needs the event
-        loop."""
+        files); ``False`` when one is already going. *recheck*: a Recheck
+        of the songs it picks (see the class). Needs the event loop."""
 
         store = self._store()
         if store is None or self.running:
             return False
-        store.set_state(running=1, user_id=user_id, started_at=_now_iso())
+        if recheck is None:
+            store.set_state(running=1, user_id=user_id, started_at=_now_iso())
+        self._recheck = recheck
         self._stopping = False
         self.last_stop = None
         self._run_info = {
             'id': uuid.uuid4().hex[:12],
             'nightly': nightly,
+            'recheck': recheck is not None,
             'limit': limit,
             'state': 'running',
             'upgraded': 0,
@@ -945,9 +970,15 @@ class Runner:
         self._stopping = True
         if self._wake is not None:
             self._wake.set()
+        if self._rechecking:
+            return  # a Recheck never set it
         store = self._store()
         if store is not None:
             store.set_state(running=0)
+
+    @property
+    def _rechecking(self) -> bool:
+        return self.running and self._recheck is not None
 
     async def _run(
         self, store: YoutubeUpgradeStore, user_id: int, limit: Optional[int]
@@ -963,7 +994,8 @@ class Runner:
             logger.exception('YouTube upgrade: the run failed')
             error = str(exc)[:200] or type(exc).__name__
         self._end_run(error)
-        store.set_state(running=0)
+        if self._recheck is None:
+            store.set_state(running=0)
         self.current = None
         self.working = []
         self.waiting_for_downloads = False
@@ -987,7 +1019,8 @@ class Runner:
         """The latest run: ``None`` before the first, else its counts and
         ``state`` (``running``, ``done``, ``stopped`` or ``failed``); while
         it runs, ``waiting`` is how many files are left to try (read at
-        most every :data:`WAITING_READ_SECONDS`)."""
+        most every :data:`WAITING_READ_SECONDS`; for a Recheck, the songs
+        its filter still picks). ``recheck``: whether it is a Recheck."""
 
         info = self._run_info
         if info is None:
@@ -1005,7 +1038,9 @@ class Runner:
         count = cached[1] if cached else 0
         try:
             store = self._store()
-            if store is not None:
+            if store is not None and self._recheck is not None:
+                count = store.count_recheck(self._recheck)
+            elif store is not None:
                 count = int(store.counts().get('waiting') or 0)
         except Exception:
             logger.opt(exception=True).debug(
@@ -1099,13 +1134,29 @@ class Runner:
             )
         self.analysing['done'] += len(batch)
 
+    def _next(
+        self, store: YoutubeUpgradeStore, exclude: Iterable[str] = ()
+    ) -> Optional[dict[str, Any]]:
+        """The next file to try, for either way of working: the next one
+        the Recheck's filter picks, else the next waiting one."""
+
+        if self._recheck is not None:
+            return store.next_recheck(self._recheck, exclude)
+        return store.next_waiting(exclude)
+
     async def _run_files(
         self, store: YoutubeUpgradeStore, user_id: int, limit: Optional[int]
     ) -> None:
-        entries, untracked = await asyncio.to_thread(self._find, store)
-        self.analysis_off = bool(untracked) and not await asyncio.to_thread(
-            self._can_analyse
-        )
+        if self._recheck is not None:
+            # Only the songs its filter picks: no new ones looked for.
+            entries = await asyncio.to_thread(self._entries)
+            untracked: list[dict[str, Any]] = []
+            self.analysis_off = False
+        else:
+            entries, untracked = await asyncio.to_thread(self._find, store)
+            self.analysis_off = bool(
+                untracked
+            ) and not await asyncio.to_thread(self._can_analyse)
         todo = [] if self.analysis_off else list(untracked)
         self.analysing = {'done': 0, 'total': len(todo)}
         tally = _Tally(limit)
@@ -1139,7 +1190,7 @@ class Runner:
                     break
             if tally.full:
                 break
-            row = store.next_waiting()
+            row = self._next(store)
             if row is None:
                 if todo:
                     continue
@@ -1150,7 +1201,7 @@ class Runner:
             if self._width():
                 continue
             # Read again: the waiting may have been long.
-            row = store.next_waiting()
+            row = self._next(store)
             if row is None:
                 continue
             tally.tried += 1
@@ -1226,7 +1277,7 @@ class Runner:
             async with picking:
                 if tally.full:
                     return None
-                row = await asyncio.to_thread(store.next_waiting, taken)
+                row = await asyncio.to_thread(self._next, store, taken)
                 if row is not None:
                     taken.add(str(row['file']))
                     tally.tried += 1
@@ -1353,16 +1404,20 @@ class Runner:
     ) -> Outcome:
         file = str(row['file'])
         entry = entries.get(file)
+        settings: Optional[dict[str, Any]] = None
         if entry is None:
             outcome = Outcome('missing', 'missing', 'not in the library')
         else:
             self.working.append(file)
             self.current = file
             try:
+                # Read once: the search and the stored snapshot use the
+                # same rules.
+                settings = self._settings()
                 outcome = await self._upgrade(
                     row,
                     entry=entry,
-                    settings=self._settings(),
+                    settings=settings,
                     user_id=user_id,
                     resolve=self._resolve,
                     stop=lambda: self._stopping,
@@ -1377,7 +1432,7 @@ class Runner:
                     self.working.remove(file)
                 self.current = self.working[-1] if self.working else None
         if outcome.status != 'stopped':
-            _record(store, file, outcome)
+            _record(store, file, outcome, settings)
             info = self._run_info
             if info is not None and outcome.status in {
                 'upgraded',
@@ -1395,6 +1450,12 @@ class Runner:
                 )
         return outcome
 
+    def copy_rules_now(self) -> str:
+        """Today's rules for accepting a copy, as the store remembers
+        them (:mod:`downtify.upgrade.copy_rules`)."""
+
+        return copy_rules.dump(copy_rules.snapshot(self._settings()))
+
     def status(self) -> dict[str, Any]:
         return {
             'running': self.running,
@@ -1405,6 +1466,8 @@ class Runner:
             'waiting_for_downloads': self.waiting_for_downloads,
             'downloads_paused': self.downloads_paused,
             'last_stop': self.last_stop,
+            # A Recheck is going (not an ordinary run).
+            'recheck': self._rechecking,
         }
 
 

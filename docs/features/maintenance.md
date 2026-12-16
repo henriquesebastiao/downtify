@@ -35,6 +35,7 @@ Every job that checks or changes your whole library goes through the queue, wher
 
 - the [library upgrade](library-upgrade.md), its scan and its run (lyrics, artwork, tags and so on);
 - [Upgrade YouTube downloads](youtube-upgrade.md);
+- [Recheck songs with no slskd copy](youtube-upgrade.md#rechecking);
 - every [Doctor](doctor.md) job, such as the health check, finding broken songs, converting to MP3, the slskd and Navidrome checks, and merging duplicates;
 - the [low-bitrate](low-bitrate-report.md) search, and replacing songs with better copies;
 - the loudness scan ([Volume normalization](playback-normalization.md));

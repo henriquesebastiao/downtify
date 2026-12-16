@@ -4708,6 +4708,34 @@ export default {
       failed:
         'Beklenmedik bir şey ters gitti. Yeniden dene’ye bas; ayrıntılar sunucu günlüğünde.',
     },
+    rechecking: 'Yeniden denetleniyor…',
+    tried:
+      'slskd kopyası yok, {date} tarihinde denendi, ayarlar: {formats}, {kbps} kbps ve üstü, süre {seconds} sn veya %{percent} içinde (miksler %{mix})',
+    triedNoSettings:
+      'slskd kopyası yok, {date} tarihinde denendi. O zaman ayarlar kaydedilmiyordu.',
+    otherSettings: 'Şimdikinden farklı ayarlar',
+    listCut: 'Yalnızca ilk {count} şarkı listeleniyor.',
+    recheck: {
+      title: 'slskd kopyası olmayan şarkıları yeniden denetle',
+      hint: 'Yeterince iyi kopyası olmayan şarkıları, şu anki ayarlarınla Soulseek’te yeniden arar. Düğmeye basmadıkça hiçbir şey yeniden denetlenmez.',
+      all: 'Hepsi',
+      before: 'Bir tarihten önce denenenler',
+      different: 'Şimdikinden farklı ayarlarla denenenler',
+      unknown: {
+        one: '{count} şarkı, Downtify ayarları kaydetmeye başlamadan önce denendi; bu yüzden bu seçime girmiyor.',
+        other:
+          '{count} şarkı, Downtify ayarları kaydetmeye başlamadan önce denendi; bu yüzden bu seçime girmiyor.',
+      },
+      whatCounts:
+        'Burada sayılanlar: Kaçınılacak biçimler ve süre toleransları. Bu görev, slskd en düşük bit hızın ne olursa olsun her zaman en az 256 kbps ister.',
+      button: {
+        one: '{count} şarkıyı yeniden denetle',
+        other: '{count} şarkıyı yeniden denetle',
+      },
+      dateLabel: 'Şu tarihten önce denenenler',
+      running: 'Bir yeniden denetim sürüyor.',
+      queued: 'Bir yeniden denetim sırasını bekliyor.',
+    },
     errors: {
       slskd_off:
         'Soulseek (slskd) kapalı veya kurulu değil. Ayarlar → Ses kaynakları’ndan aç.',
@@ -4715,6 +4743,10 @@ export default {
       library_only:
         'Yalnızca kitaplık modu açık, bu yüzden hiçbir şey indirilemez.',
       not_ready: 'Downtify hâlâ başlıyor. Birazdan yeniden dene.',
+      bad_date: 'Önce bir tarih seç.',
+      nothing_to_recheck:
+        'Bu seçime uyan şarkı yok, bu yüzden hiçbir şey başlatılmadı.',
+      recheck_running: 'Bir yeniden kontrol zaten çalışıyor.',
       failed: 'Bir şeyler ters gitti.',
     },
   },

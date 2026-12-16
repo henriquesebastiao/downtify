@@ -4460,12 +4460,42 @@ export default {
         '這首歌的另一個取代還沒完成。完成後請按「重試」。',
       failed: '發生了意外問題。請按「重試」；詳細資訊在伺服器記錄中。',
     },
+    rechecking: '正在重新檢查…',
+    tried:
+      '沒有 slskd 副本，於 {date} 嘗試，條件：{formats}，不低於 {kbps} kbps，時長誤差在 {seconds} 秒或 {percent}% 以內（混音 {mix}%）',
+    triedNoSettings: '沒有 slskd 副本，於 {date} 嘗試。當時沒有儲存設定。',
+    otherSettings: '與目前不同的設定',
+    listCut: '只列出前 {count} 首歌曲。',
+    recheck: {
+      title: '重新檢查沒有 slskd 副本的歌曲',
+      hint: '依照你目前的設定，再次在 Soulseek 上尋找先前沒有足夠好副本的歌曲。在你按下按鈕之前，不會重新檢查任何內容。',
+      all: '全部',
+      before: '在某個日期之前嘗試過',
+      different: '用與目前不同的設定嘗試過',
+      unknown: {
+        one: '{count} 首歌曲是在 Downtify 儲存設定之前嘗試的，因此不在此選項中。',
+        other:
+          '{count} 首歌曲是在 Downtify 儲存設定之前嘗試的，因此不在此選項中。',
+      },
+      whatCounts:
+        '這裡計入的是：避免的格式和時長容差。無論 slskd 的最低位元率如何設定，此工作一律要求至少 256 kbps。',
+      button: {
+        one: '重新檢查 {count} 首歌曲',
+        other: '重新檢查 {count} 首歌曲',
+      },
+      dateLabel: '嘗試日期早於',
+      running: '正在進行重新檢查。',
+      queued: '一次重新檢查正在排隊等候。',
+    },
     errors: {
       slskd_off:
         'Soulseek（slskd）已關閉或尚未設定。請在 設定 → 音訊來源 中開啟。',
       trash_off: '此伺服器上的音樂垃圾桶已關閉。',
       library_only: '僅限媒體庫模式已開啟，因此無法下載任何內容。',
       not_ready: 'Downtify 仍在啟動。請稍後再試。',
+      bad_date: '請先選擇日期。',
+      nothing_to_recheck: '沒有歌曲符合此選擇，因此未啟動任何工作。',
+      recheck_running: '已有重新檢查正在執行。',
       failed: '發生了問題。',
     },
   },

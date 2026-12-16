@@ -35,6 +35,7 @@ Tout travail qui vérifie ou modifie toute votre bibliothèque passe par la file
 
 - la [mise à niveau de la bibliothèque](library-upgrade.md), son analyse et son exécution (paroles, pochettes, tags, etc.) ;
 - [Améliorer les téléchargements YouTube](youtube-upgrade.md) ;
+- [Revérifier les morceaux sans copie slskd](youtube-upgrade.md#rechecking) ;
 - chaque travail du [Doctor](doctor.md), comme le bilan de santé, la recherche de morceaux abîmés, la conversion en MP3, les vérifications de slskd et de Navidrome et la fusion des doublons ;
 - la recherche de [bas débit](low-bitrate-report.md) et le remplacement de morceaux par de meilleures copies ;
 - l’analyse du volume ([Normalisation du volume](playback-normalization.md)) ;

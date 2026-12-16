@@ -4646,12 +4646,41 @@ export default {
       failed:
         'Something unexpected went wrong. Press Try again; the server log has the details.',
     },
+    rechecking: 'Rechecking…',
+    tried:
+      'No slskd copy, tried {date} with: {formats} from {kbps} kbps, length within {seconds} s or {percent}% (mixes {mix}%)',
+    triedNoSettings:
+      'No slskd copy, tried {date}. Settings weren’t saved back then.',
+    otherSettings: 'Other settings than now',
+    listCut: 'Only the first {count} songs are listed.',
+    recheck: {
+      title: 'Recheck songs with no slskd copy',
+      hint: 'Looks on Soulseek again for songs that had no good enough copy, with your settings as they are now. Nothing is rechecked until you press the button.',
+      all: 'All',
+      before: 'Tried before a date',
+      different: 'Tried with other settings than now',
+      unknown: {
+        one: '{count} song was tried before Downtify saved settings, so it isn’t in this choice.',
+        other:
+          '{count} songs were tried before Downtify saved settings, so they aren’t in this choice.',
+      },
+      whatCounts:
+        'What counts here: Formats to avoid and the length tolerances. This job always needs at least 256 kbps, whatever your slskd minimum bitrate says.',
+      button: { one: 'Recheck {count} song', other: 'Recheck {count} songs' },
+      dateLabel: 'Tried before',
+      running: 'A recheck is running.',
+      queued: 'A recheck is waiting its turn.',
+    },
     errors: {
       slskd_off:
         'Soulseek (slskd) is off or not set up. Turn it on in Settings → Audio sources.',
       trash_off: 'The music trash is off on this server.',
       library_only: 'Library-only mode is on, so nothing can be downloaded.',
       not_ready: 'Downtify is still starting. Try again in a moment.',
+      bad_date: 'Pick a date first.',
+      nothing_to_recheck:
+        'No song matches this choice, so nothing was started.',
+      recheck_running: 'A recheck is already running.',
       failed: 'Something went wrong.',
     },
   },

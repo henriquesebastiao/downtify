@@ -49,7 +49,7 @@ Antwortet slskd nicht mehr oder verliert es das Soulseek-Netzwerk, hält der Lau
 
 ## Als YouTube-Kopie belassene Songs
 
-**Als YouTube-Kopie belassen** gruppiert nach Grund die Songs, für die Soulseek keine gute oder sichere Kopie hatte. Sie bleiben genau, wie sie waren. Jeder Grund sagt, was helfen kann, und **Songs zeigen** listet sie auf. Diese Songs werden nie von selbst erneut versucht, weder beim nächsten Lauf noch nachts noch wenn sich Einstellungen ändern: Drücke **Erneut versuchen** bei einer Gruppe oder **Alle erneut versuchen**, wenn du noch einmal suchen willst.
+**Als YouTube-Kopie belassen** gruppiert nach Grund die Songs, für die Soulseek keine gute oder sichere Kopie hatte. Sie bleiben genau, wie sie waren. Jeder Grund sagt, was helfen kann, und **Songs zeigen** listet sie auf (die ersten 1.000 eines Grundes). Bei den Gründen, die bedeuten, dass keine Kopie gefunden oder akzeptiert wurde, sagt die Zeile jedes Songs, wann er versucht wurde und mit welchen Einstellungen; **Andere Einstellungen als jetzt** markiert Songs, die mit inzwischen geänderten Einstellungen versucht wurden. Diese Songs werden nie von selbst erneut versucht, weder beim nächsten Lauf noch nachts noch wenn sich Einstellungen ändern: Drücke **Erneut versuchen** bei einer Gruppe oder **Alle erneut versuchen** oder starte eine [erneute Prüfung](#rechecking), wenn du noch einmal suchen willst.
 
 | Grund                                        | Was helfen kann                                                                                                                                                                         |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,17 +66,31 @@ Antwortet slskd nicht mehr oder verliert es das Soulseek-Netzwerk, hält der Lau
 
 **Gesamtzeitlimit** und **Zeitlimit in Warteschlange** stehen unter **Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen**; **Zu meidende Formate** unter **Einstellungen → Downloads und Dateien**. Bei den übrigen Gründen (falscher Song oder falsche Länge in der Kopie, der Musik-Papierkorb lehnt den Song ab, eine Datei ließ sich nicht schreiben) steht auf der Seite, was zu tun ist.
 
+## Erneut prüfen
+
+Hatte Soulseek keine gute genug Kopie, merkt sich Downtify, **wann** es gesucht hat und **nach welchen Einstellungen** es urteilte: die erlaubten Formate (MP3, M4A, OGG und Opus, abzüglich **Zu meidende Formate**), die Längentoleranzen und das feste Minimum dieser Aufgabe von 256 kbps. **Songs zeigen** zeigt das in der Zeile jedes Songs. Songs, die vor dem Speichern der Einstellungen versucht wurden, zeigen nur das Datum.
+
+**Songs ohne slskd-Kopie erneut prüfen** sucht diese Songs bei Soulseek erneut, mit deinen Einstellungen, wie sie jetzt sind. Es umfasst die Gründe, die bedeuten, dass keine Kopie gefunden oder akzeptiert wurde: **Niemand hat ihn geteilt**, **Keine Kopie passte zum Song**, **Nur schwache Treffer**, **Übereinstimmung nicht nah genug**, **Keine Kopie gut genug**, **Keine Kopie besser als deine**, **Auch die Kopie war von geringer Qualität**, **Falscher Song in der Kopie**, **Andere Länge** und **Kein lesbares Audio**. Fehlgeschlagene Suchen und Downloads, fehlende Tags und Schreibfehler bleiben bei **Erneut versuchen**.
+
+- Wähle **Alle**, **Vor einem Datum versucht** (der Beginn dieses Tages, dort wo du bist) oder **Mit anderen Einstellungen als jetzt versucht**. Der Button zeigt, wie viele Songs das sind, zum Beispiel **12 Songs erneut prüfen**. Songs, die vor dem Speichern der Einstellungen versucht wurden, gehören nicht zur dritten Auswahl; die Seite sagt, wie viele es sind.
+- Nichts wird erneut geprüft, bis du den Button drückst: nicht nach einer Änderung der Einstellungen, nicht nachts und nicht nach einem Update.
+- Eine erneute Prüfung ist eine Aufgabe in der [Wartung](maintenance.md)-Warteschlange: Sie wartet wie die anderen, bis sie dran ist, und es wartet immer nur eine erneute Prüfung (eine neue Auswahl ersetzt die wartende). Sie braucht slskd und den Musik-Papierkorb, wie **Starten**. **Stoppen** funktioniert wie bei einem Lauf.
+- Sie versucht nur die Songs, die deine Auswahl beim Drücken des Buttons getroffen hat. Sie nimmt nie wartende Songs und sucht nie nach neuen. Nach einem Neustart macht sie mit den übrigen Songs weiter; nach **Stoppen** bleiben die übrigen, wie sie waren, bis du erneut prüfst.
+- Eine bessere Kopie ersetzt den Song wie bei einem normalen Lauf: Die alte Datei kommt in den [Musik-Papierkorb](music-trash.md). Was hier zählt: **Zu meidende Formate** und die Längentoleranzen. Diese Aufgabe braucht immer mindestens 256 kbps, egal was deine slskd-Mindestbitrate sagt.
+
 ## Eine Verbesserung rückgängig machen
 
 **Zuletzt verbessert** listet die zuletzt ersetzten Songs. Öffne den **Papierkorb** (**Papierkorb öffnen**) und stelle die alte Datei wieder her; sie kommt neben der neuen Kopie zurück. Lösche die neue Kopie aus der Bibliothek, wenn du sie nicht willst.
 
 ## API
 
-| Methode | Pfad                                   | Beschreibung                                                                    |
-| ------- | -------------------------------------- | ------------------------------------------------------------------------------- |
-| `GET`   | `/api/library/youtube-upgrade`         | Zähler, Gründe, ob ein Lauf geht, der nächtliche Schalter                       |
-| `GET`   | `/api/library/youtube-upgrade/files`   | Die Songs in einem Zustand (`?status=failed`, `upgraded`, …)                    |
-| `POST`  | `/api/library/youtube-upgrade/start`   | Einen Lauf starten (`409`, wenn slskd oder der Musik-Papierkorb aus ist)        |
-| `POST`  | `/api/library/youtube-upgrade/stop`    | Sofort anhalten (ein ladender Song wartet)                                      |
-| `POST`  | `/api/library/youtube-upgrade/retry`   | Gescheiterte Songs erneut versuchen (`{"reasons": [...]}` für bestimmte Gründe) |
-| `PUT`   | `/api/library/youtube-upgrade/nightly` | **Jede Nacht weitermachen** ein- oder ausschalten (`{"on": true}`)              |
+| Methode | Pfad                                   | Beschreibung                                                                                   |
+| ------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `GET`   | `/api/library/youtube-upgrade`         | Zähler, Gründe, ob ein Lauf geht, der nächtliche Schalter                                      |
+| `GET`   | `/api/library/youtube-upgrade/files`   | Die Songs in einem Zustand (`?status=failed`, `upgraded`, … und `&reason=`)                    |
+| `POST`  | `/api/library/youtube-upgrade/start`   | Einen Lauf starten (`409`, wenn slskd oder der Musik-Papierkorb aus ist)                       |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | Sofort anhalten (ein ladender Song wartet)                                                     |
+| `POST`  | `/api/library/youtube-upgrade/retry`   | Gescheiterte Songs erneut versuchen (`{"reasons": [...]}` für bestimmte Gründe)                |
+| `GET`   | `/api/library/youtube-upgrade/recheck` | Wie viele Songs eine erneute Prüfung versuchen würde (`?which=all`, `before` oder `different`) |
+| `POST`  | `/api/library/youtube-upgrade/recheck` | Eine erneute Prüfung starten (`{"which": "all"}`; `409`, wenn kein Song passt)                 |
+| `PUT`   | `/api/library/youtube-upgrade/nightly` | **Jede Nacht weitermachen** ein- oder ausschalten (`{"on": true}`)                             |

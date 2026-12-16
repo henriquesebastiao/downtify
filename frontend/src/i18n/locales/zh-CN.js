@@ -4405,12 +4405,42 @@ export default {
         '这首歌的另一个替换还没完成。完成后请点击“重试”。',
       failed: '发生了意外问题。请点击“重试”；详细信息在服务器日志中。',
     },
+    rechecking: '正在重新检查…',
+    tried:
+      '没有 slskd 副本，于 {date} 尝试，条件：{formats}，不低于 {kbps} kbps，时长误差在 {seconds} 秒或 {percent}% 以内（混音 {mix}%）',
+    triedNoSettings: '没有 slskd 副本，于 {date} 尝试。当时没有保存设置。',
+    otherSettings: '与当前不同的设置',
+    listCut: '只列出前 {count} 首歌曲。',
+    recheck: {
+      title: '重新检查没有 slskd 副本的歌曲',
+      hint: '按你当前的设置，再次在 Soulseek 上查找之前没有足够好副本的歌曲。在你按下按钮之前，不会重新检查任何内容。',
+      all: '全部',
+      before: '在某个日期之前尝试过',
+      different: '用与当前不同的设置尝试过',
+      unknown: {
+        one: '{count} 首歌曲是在 Downtify 保存设置之前尝试的，因此不在此选项中。',
+        other:
+          '{count} 首歌曲是在 Downtify 保存设置之前尝试的，因此不在此选项中。',
+      },
+      whatCounts:
+        '这里计入的是：避免的格式和时长容差。无论 slskd 的最低比特率如何设置，此任务始终要求至少 256 kbps。',
+      button: {
+        one: '重新检查 {count} 首歌曲',
+        other: '重新检查 {count} 首歌曲',
+      },
+      dateLabel: '尝试日期早于',
+      running: '正在进行重新检查。',
+      queued: '一次重新检查正在排队等待。',
+    },
     errors: {
       slskd_off:
         'Soulseek（slskd）已关闭或尚未设置。请在 设置 → 音频来源 中开启。',
       trash_off: '此服务器上的音乐回收站已关闭。',
       library_only: '仅音乐库模式已开启，因此无法下载任何内容。',
       not_ready: 'Downtify 仍在启动。请稍后再试。',
+      bad_date: '请先选择日期。',
+      nothing_to_recheck: '没有歌曲符合此选择，因此未启动任何任务。',
+      recheck_running: '已有重新检查正在运行。',
       failed: '出了点问题。',
     },
   },

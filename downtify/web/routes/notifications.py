@@ -555,7 +555,8 @@ YOUTUBE_STOPS = {
 
 
 def youtube_upgrade_tasks() -> list[Task]:
-    """Upgrade YouTube downloads: the latest run (by hand or nightly)."""
+    """Upgrade YouTube downloads: the latest run (by hand, nightly or a
+    Recheck of songs with no slskd copy)."""
 
     runner = yu.runner()
     run = runner.run_report()
@@ -592,9 +593,13 @@ def youtube_upgrade_tasks() -> list[Task]:
         error = YOUTUBE_STOPS.get(
             str(stop.get('reason') or ''), str(stop.get('reason') or '')
         ) or str(run.get('error') or 'The run failed')
-    title = 'Upgrade YouTube downloads' + (
-        ' (nightly)' if run.get('nightly') else ''
-    )
+    if run.get('recheck'):
+        # Its own kind on the maintenance line (``youtube_recheck``).
+        title = 'Recheck songs with no slskd copy'
+    else:
+        title = 'Upgrade YouTube downloads' + (
+            ' (nightly)' if run.get('nightly') else ''
+        )
     return [
         Task(
             key=f'youtube_upgrade:{run["id"]}',
