@@ -91,6 +91,11 @@ from downtify.sources import providers
 from downtify.tagging.cover_cache import CoverArtCache
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
+# Let queued downloads get going before watches list releases, then
+# bring the hourly filesystem scan back last.
+_WATCH_RESUME_DELAY = 8
+_RECONCILE_RESUME_DELAY = 15
+_RECONCILE_PAGE = 500
 #: How long the scheduler spends downloading for one watch before it
 #: moves on to the next. The scheduler checks watches one at a time, so a
 #: big backfill or a slow source would otherwise hold up every other
@@ -1081,10 +1086,8 @@ class PlaylistMonitorDB:
         """Every ``downloaded_tracks`` row that has a filename, across
         every watch.
 
-        Used by the hourly reconciliation sweep (see
-        :func:`reconcile_downloaded_tracks`), which checks all of them
-        against the filesystem in one pass instead of one watch at a
-        time, and by the per-watch statistics.
+        For reports that need the full list. The hourly sweep reads
+        bounded pages instead.
         """
         with self._connect() as conn:
             rows = conn.execute(
@@ -1094,13 +1097,39 @@ class PlaylistMonitorDB:
             ).fetchall()
             return [dict(r) for r in rows]
 
+    def _downloaded_track_page(self, after: int, through: int) -> list[Any]:
+        """Read one page without holding a transaction across file I/O."""
+        with self._connect() as conn:
+            return conn.execute(
+                """SELECT id, playlist_id, track_spotify_id, filename,
+                          downloaded_at
+                   FROM downloaded_tracks
+                   WHERE id > ? AND id <= ? AND filename IS NOT NULL
+                   ORDER BY id LIMIT ?""",
+                (after, through, _RECONCILE_PAGE),
+            ).fetchall()
+
+    def _last_downloaded_track_id(self) -> int:
+        with self._connect() as conn:
+            return conn.execute(
+                'SELECT COALESCE(MAX(id), 0) FROM downloaded_tracks'
+            ).fetchone()[0]
+
+    def _forget_missing_files(
+        self, missing: list[tuple[int, str, str]]
+    ) -> int:
+        """Keep a track that was replaced or moved during the check."""
+        with self._connect() as conn:
+            return conn.executemany(
+                """DELETE FROM downloaded_tracks
+                   WHERE id = ? AND filename = ? AND downloaded_at = ?""",
+                missing,
+            ).rowcount
+
     def remove_downloaded_tracks(self, pairs: list[tuple[int, str]]) -> int:
         """Delete the given ``(playlist_id, track_spotify_id)`` rows.
 
-        Called when the hourly reconciliation sweep finds a downloaded
-        track's file is no longer under the downloads directory — the
-        track goes back to being "not downloaded" and is re-fetched on
-        the watch's next check.
+        The track becomes eligible for the watch's next check.
         """
         if not pairs:
             return 0
@@ -2294,6 +2323,7 @@ async def _download_slot(
             'playlist_name': label,
         })
     async with sem:
+        await queue_pause.wait_for_start()
         # It has a slot: In progress, not waiting, from now on - the
         # lookups before its first progress report take a slot too.
         await broadcast({
@@ -3834,7 +3864,7 @@ async def _check_watch_online(
         # asking again does not line it up twice.
         async with _check_turn():
             # The queue may have been held while this one was lined up.
-            await queue_pause.wait()
+            await queue_pause.wait(after_resume=_WATCH_RESUME_DELAY)
             budget = _check_budget.get()
             if budget is not None:
                 budget.start()
@@ -3899,10 +3929,10 @@ async def monitor_loop(
     """Background task: sweep all enabled playlists that are due for checking."""
     while True:
         try:
-            await queue_pause.wait()
+            await queue_pause.wait(after_resume=_WATCH_RESUME_DELAY)
             playlists = await asyncio.to_thread(db.list_playlists)
             for pl in playlists:
-                await queue_pause.wait()
+                await queue_pause.wait(after_resume=_WATCH_RESUME_DELAY)
                 if not pl.enabled:
                     continue
                 if (
@@ -4010,7 +4040,17 @@ async def _reconcile_downloaded_tracks(
     settings: Optional[dict[str, Any]],
     allow_many: bool,
 ) -> int:
-    rows = await asyncio.to_thread(db.list_all_downloaded_tracks)
+    async def queue_turn() -> None:
+        # The hourly sweep only looks at files, so Focus doesn't hold
+        # it, and it comes back last after a Resume. One an admin asked
+        # for runs at once.
+        if not allow_many:
+            await queue_pause.wait(
+                maintenance=True, after_resume=_RECONCILE_RESUME_DELAY
+            )
+
+    await queue_turn()
+    through = await asyncio.to_thread(db._last_downloaded_track_id)
     slskd_dir = slskd_dir_from_downloader(downloader)
     extra_dirs = await asyncio.to_thread(
         extra_dirs_from_settings,
@@ -4018,11 +4058,14 @@ async def _reconcile_downloaded_tracks(
         Path(downloader.download_dir),
         slskd_dir,
     )
+
     # One stat() per downloaded track — thousands of them on a slow disk
-    # or network mount — so off the event loop.
-    gone = await asyncio.to_thread(
-        lambda: [
-            row
+    # or network mount — so off the event loop, a page at a time and
+    # without holding a database connection over the file checks.
+    def check_page(after: int) -> tuple[int, int, list[dict[str, Any]]]:
+        rows = db._downloaded_track_page(after, through)
+        missing = [
+            dict(row)
             for row in rows
             if locate_library_file(
                 row['filename'],
@@ -4032,12 +4075,20 @@ async def _reconcile_downloaded_tracks(
             )
             is None
         ]
-    )
+        return (rows[-1]['id'] if rows else through), len(rows), missing
+
+    gone: list[dict[str, Any]] = []
+    after = checked = 0
+    while after < through:
+        await queue_turn()
+        after, count, missing = await asyncio.to_thread(check_page, after)
+        checked += count
+        gone.extend(missing)
     listed = await asyncio.to_thread(_forgotten_rows, db, gone)
     if (
         gone
         and not allow_many
-        and reconcile_log.should_hold(len(gone), len(rows))
+        and reconcile_log.should_hold(len(gone), checked)
     ):
         logger.warning(
             '{} of {} downloaded songs are missing from the library '
@@ -4045,17 +4096,21 @@ async def _reconcile_downloaded_tracks(
             'mounted). Monitor page: Forget them, once the folder is back '
             'or they really are gone.',
             len(gone),
-            len(rows),
+            checked,
         )
-        await asyncio.to_thread(reconcile_log.log.held, len(rows), listed)
+        await asyncio.to_thread(reconcile_log.log.held, checked, listed)
         return 0
+    removed = 0
     if gone:
-        await asyncio.to_thread(
-            db.remove_downloaded_tracks,
-            [(row['playlist_id'], row['track_spotify_id']) for row in gone],
+        removed = await asyncio.to_thread(
+            db._forget_missing_files,
+            [
+                (row['id'], row['filename'], row['downloaded_at'])
+                for row in gone
+            ],
         )
-    await asyncio.to_thread(reconcile_log.log.swept, len(rows), listed)
-    return len(gone)
+    await asyncio.to_thread(reconcile_log.log.swept, checked, listed)
+    return removed
 
 
 def _forgotten_rows(

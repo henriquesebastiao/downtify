@@ -1104,6 +1104,7 @@ function youtubeRecheckStart(which, before = null) {
     `${YOUTUBE_UPGRADE}/recheck`,
     before ? { which, before } : { which }
   )
+}
 
 // ── Song details (admins) ─────────────────────────────────────────
 // What Downtify saved about one library file.
@@ -1625,6 +1626,7 @@ function pauseMaintenance(paused) {
 /** Focus mode: normal downloads wait while the maintenance queue works. */
 function setMaintenanceFocus(on) {
   return API.post('/api/maintenance/focus', { on })
+}
 
 // ── Playlist and album covers ───────────────────────────────────────
 function coverCheck() {

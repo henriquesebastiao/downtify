@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import threading
+from collections import Counter
+from collections.abc import Awaitable
 from pathlib import Path
 from typing import (
     Any,
@@ -72,6 +74,7 @@ from downtify.services import artists as artist_service
 from downtify.services import ownership, playlist_sync, quota
 from downtify.services import state as app_state
 from downtify.services import user_folders as user_folder_service
+from downtify.services.settings import clamp_parallel_downloads
 from downtify.services.state import state
 from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
@@ -750,7 +753,7 @@ async def queue_turn(
                     'status': 'queued',
                 },
             )
-        await queue_pause.wait(maintenance=maintenance)
+    await queue_pause.wait_for_start(maintenance=maintenance)
     if state.download_jobs.get(song_id) is job:
         return True
     logger.info('Skipping download (removed from the queue): {}', song_id)
@@ -773,8 +776,7 @@ async def run_download(
     """Run a single download to completion, updating jobs state and broadcasting WS events.
 
     The concurrency slot is acquired before the existing-file check and
-    before the ``downloading`` broadcast, so a batch that starts every
-    row at once cannot announce or look up all of them together. When
+    before the ``downloading`` broadcast, including for batch rows. When
     *delay_seconds* is positive, that same slot stays held for that long
     after a successful download, so the next row can't start until the
     delay has elapsed. This is only meant for multi-song orchestration
@@ -803,12 +805,15 @@ async def run_download(
         raise HTTPException(status_code=409, detail=library_only.DETAIL)
     if state.downloader is None:
         raise RuntimeError('Downloader not ready')
-    # With a folder of their own for each account, the song is saved in
-    # the requester's (issue #695).
-    song = await asyncio.to_thread(user_folder_service.for_user, song, user_id)
-
     loop = state.loop or asyncio.get_running_loop()
     job = state.download_jobs.get(song_id)
+    if pending_saved and job is None:
+        # A deferred batch row was removed before a worker reached it.
+        return None
+    # Resolve the folder only after capturing the job that was queued.
+    song = await asyncio.to_thread(user_folder_service.for_user, song, user_id)
+    if pending_saved and state.download_jobs.get(song_id) is not job:
+        return None
     if job is None:
         song_id = register_job(song, status='downloading', user_id=user_id)
         job = state.download_jobs[song_id]
@@ -877,7 +882,9 @@ async def run_download(
     finally:
         if not lock.locked():
             _download_locks.pop(song_id, None)
-        if not keep_pending:
+        # Clear completed can hide a finished job during its delay.
+        # Only a replacement job still needs the saved row.
+        if not keep_pending and state.download_jobs.get(song_id, job) is job:
             await _forget_pending([song_id])
 
 
@@ -1408,7 +1415,11 @@ async def set_queue_paused(paused: bool) -> dict[str, Any]:
         if runner is not None and runner.busy():
             runner.pause()
     else:
-        queue_pause.resume()
+        queue_pause.resume(
+            slots=clamp_parallel_downloads(
+                state.settings.get('max_parallel_downloads')
+            )
+        )
     return await queue_pause_changed()
 
 
@@ -1520,7 +1531,8 @@ async def restore_download_queue() -> int:
         len(rows),
         ' (paused)' if queue_pause.paused else '',
     )
-    app_state.spawn_task(_run_restored_queue(rows), name='queue-restore')
+    jobs = [state.download_jobs.get(row.song_id) for row in rows]
+    app_state.spawn_task(_run_restored_queue(rows, jobs), name='queue-restore')
     return len(rows)
 
 
@@ -1561,23 +1573,48 @@ async def _restore_failed_jobs(
     return restored
 
 
-async def _run_restored_queue(rows: list[PendingDownload]) -> None:
-    groups: dict[str, list[PendingDownload]] = {}
-    for row in rows:
-        name = str(row.options.get('playlist_name') or '')
-        groups.setdefault(name, []).append(row)
-    await asyncio.gather(
-        *(_run_restored_group(name, group) for name, group in groups.items())
-    )
-
-
-async def _run_restored_group(
-    playlist_name: str, rows: list[PendingDownload]
+async def run_queue_workers(
+    count: int, work: Callable[[int], Awaitable[None]]
 ) -> None:
-    async def _one(row: PendingDownload) -> Optional[str]:
+    """Take rows in order without creating a task and a lock per song.
+
+    The shared download semaphore still limits simultaneous batches,
+    watches and single downloads together.
+    """
+    await queue_pause.wait()
+    limit = clamp_parallel_downloads(
+        state.settings.get('max_parallel_downloads')
+    )
+    indices = iter(range(count))
+
+    async def worker() -> None:
+        for index in indices:
+            await queue_pause.wait()
+            await work(index)
+
+    async with asyncio.TaskGroup() as group:
+        for _ in range(min(count, limit)):
+            group.create_task(worker())
+
+
+async def _run_restored_queue(
+    rows: list[PendingDownload], jobs: list[Optional[dict[str, Any]]]
+) -> None:
+    # One pool for the entire saved queue, even with thousands of playlists.
+    def name(row: PendingDownload) -> str:
+        return str(row.options.get('playlist_name') or '')
+
+    remaining = Counter(map(name, rows))
+    changed: set[str] = set()
+
+    async def _one(index: int) -> None:
+        row = rows[index]
+        playlist_name = name(row)
         options = row.options
         try:
-            return await run_download(
+            if state.download_jobs.get(row.song_id) is not jobs[index]:
+                return
+            filename = await run_download(
                 row.song,
                 row.song_id,
                 subdir=options.get('subdir') or None,
@@ -1589,12 +1626,16 @@ async def _run_restored_group(
                 user_id=row.user_ids[0] if row.user_ids else 0,
                 pending_saved=True,
             )
+            if filename and playlist_name:
+                changed.add(playlist_name)
         except Exception:
             # Already marked failed on the queue (and logged).
-            return None
+            pass
+        finally:
+            remaining[playlist_name] -= 1
+            if not remaining[playlist_name] and playlist_name in changed:
+                await playlist_sync.schedule_playlist_refresh_after_download(
+                    {playlist_name}, wait=True
+                )
 
-    results = await asyncio.gather(*(_one(row) for row in rows))
-    if playlist_name and any(results):
-        await playlist_sync.schedule_playlist_refresh_after_download({
-            playlist_name
-        })
+    await run_queue_workers(len(rows), _one)

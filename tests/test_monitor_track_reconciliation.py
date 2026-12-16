@@ -369,6 +369,88 @@ def test_reconcile_resolves_external_roots_off_the_event_loop(
 # ── reconcile_loop ────────────────────────────────────────────────────────────
 
 
+def test_reconcile_pages_pause_and_protect_changed_rows(monkeypatch, tmp_path):
+    db, pl = _playlist(tmp_path)
+    for sid in 'abcde':
+        db.mark_track_downloaded(pl.id, sid, f'{sid}.mp3')
+    monkeypatch.setattr(monitor, '_RECONCILE_PAGE', 2)
+    monkeypatch.setattr(db, 'list_all_downloaded_tracks', pytest.fail)
+    pause = monitor.queue_pause
+    seen = []
+    first_page = asyncio.Event()
+
+    async def scenario():
+        loop = asyncio.get_running_loop()
+
+        def locate(name, *_args):
+            seen.append(name)
+            if name == 'b.mp3':
+                db.mark_track_downloaded(pl.id, 'a', 'moved.mp3')
+                db.mark_track_downloaded(pl.id, 'new', 'new.mp3')
+                loop.call_soon_threadsafe(pause.pause)
+                loop.call_soon_threadsafe(first_page.set)
+
+        monkeypatch.setattr(monitor, 'locate_library_file', locate)
+        task = asyncio.create_task(
+            monitor.reconcile_downloaded_tracks(db, _FakeDownloader(tmp_path))
+        )
+        try:
+            await asyncio.wait_for(first_page.wait(), 2)
+            await asyncio.sleep(0.05)
+            assert not task.done()
+            assert seen == ['a.mp3', 'b.mp3']
+        finally:
+            pause.resume()
+        assert await asyncio.wait_for(task, 2) == 4
+
+    asyncio.run(scenario())
+    assert seen == [f'{sid}.mp3' for sid in 'abcde']
+    assert db.get_track_filenames(pl.id) == {
+        'a': 'moved.mp3',
+        'new': 'new.mp3',
+    }
+
+
+def test_reconcile_asked_by_an_admin_or_in_focus_does_not_wait(tmp_path):
+    """Forget them (``allow_many``) runs while the queue is paused, and
+    Focus never holds the hourly sweep: it only looks at files."""
+
+    db, pl = _playlist(tmp_path)
+    db.mark_track_downloaded(pl.id, 'a', 'a.mp3')
+    db.mark_track_downloaded(pl.id, 'b', 'b.mp3')
+    pause = monitor.queue_pause
+
+    async def scenario():
+        pause.focus_on()
+        try:
+            assert (
+                await asyncio.wait_for(
+                    monitor.reconcile_downloaded_tracks(
+                        db, _FakeDownloader(tmp_path)
+                    ),
+                    2,
+                )
+                == 2
+            )
+            db.mark_track_downloaded(pl.id, 'c', 'c.mp3')
+            pause.pause()
+            assert (
+                await asyncio.wait_for(
+                    monitor.reconcile_downloaded_tracks(
+                        db, _FakeDownloader(tmp_path), allow_many=True
+                    ),
+                    2,
+                )
+                == 1
+            )
+        finally:
+            pause.resume()
+            pause.focus_off()
+
+    asyncio.run(scenario())
+    assert db.get_track_filenames(pl.id) == {}
+
+
 class _Stop(Exception):
     pass
 

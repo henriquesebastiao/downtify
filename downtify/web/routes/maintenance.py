@@ -260,7 +260,9 @@ def _doctor_count() -> Optional[int]:
     if not health:
         return None
     slskd = health.get('slskd') or {}
-    leftovers = 0 if slskd.get('in_place') else int(slskd.get('leftovers') or 0)
+    leftovers = (
+        0 if slskd.get('in_place') else int(slskd.get('leftovers') or 0)
+    )
     nd = health.get('navidrome') or {}
     return (
         leftovers
@@ -362,9 +364,7 @@ def _view(
             'screen': kind.screen
             if kind
             else _SCREENS.get(task.kind, 'Settings'),
-            'section': kind.section
-            if kind
-            else _SECTIONS.get(task.kind, ''),
+            'section': kind.section if kind else _SECTIONS.get(task.kind, ''),
             'hand_fix': _hand_fix(kind.kind if kind else task.kind),
         })
     shown = {row['key'] for row in running}

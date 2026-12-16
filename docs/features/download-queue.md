@@ -13,6 +13,7 @@ Everything you download goes through the **Queue** page: what is downloading (**
 - Downloads already running finish normally; nothing is cancelled. Until the last of them is done, the page reads **Pausing downloads…** with how many are left.
 - Then it reads **Downloads paused**: no new downloads will start until resumed. The waiting songs stay queued, in the same order, they read **Paused**, and the Queue badge in the sidebar turns grey.
 - **Resume downloads** carries on with the waiting songs, with the settings and the [audio source order](download-settings.md#audio-provider) as they are by then.
+- After Resume, the first queued song can start immediately. Downtify starts at most one song per second for eight seconds, or longer if you allow more than eight parallel downloads (one second per slot). Your parallel download limit still applies. New watch checks wait until eight seconds after Resume. The hourly file check waits until 15 seconds after Resume and checks at most 500 records at a time, stopping between groups if you pause again (**Forget them** on the Monitor page runs at once).
 - Songs added while the queue is paused join it and wait too. A waiting song you remove (or **Clear queue**) never starts.
 - [Playlist Monitor](playlist-monitor.md) sweeps wait as well, before each track, and so do [Replace Audio](replace-audio.md) jobs.
 - New watch checks and reconciliation sweeps wait before starting. Podcast monitoring stops between episodes; manual episode downloads wait too. Active work finishes normally.

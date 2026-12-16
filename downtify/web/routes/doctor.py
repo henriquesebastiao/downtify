@@ -1941,9 +1941,7 @@ async def formats_convert(payload: FormatConvert, request: Request) -> Any:
 
     files = _convertible(payload.files)
     user_id = admin_user(request)
-    return await _heavy(
-        'doctor_convert', {'files': files, 'user_id': user_id}
-    )
+    return await _heavy('doctor_convert', {'files': files, 'user_id': user_id})
 
 
 def _convertible(chosen: list[str]) -> list[str]:

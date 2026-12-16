@@ -555,7 +555,7 @@ async def _run_replacement(
                 _replacing.discard(file)
                 _end_run(run, 'stopped')
                 return
-            async with queue_pause.running():
+            async with queue_pause.running(maintenance=True):
                 if job.get('status') != 'downloading':
                     # It waited out a pause, shown as queued.
                     job['status'] = 'downloading'

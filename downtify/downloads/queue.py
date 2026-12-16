@@ -25,10 +25,17 @@ import contextlib
 import json
 import threading
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable, Collection
+from collections.abc import (
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Collection,
+    Iterable,
+)
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic
 from typing import Any, Optional
 
 from loguru import logger
@@ -45,6 +52,10 @@ _CHUNK = 500
 #: Failed jobs kept across restarts; the oldest go first past this.
 FAILED_LIMIT = 2000
 
+# Spread out the first wave of searches even at the 30-slot maximum.
+_MIN_RAMP_SECONDS = 8.0
+_START_INTERVAL = 1.0
+
 
 def _release(waiter: asyncio.Future[None]) -> None:
     if not waiter.done():
@@ -59,6 +70,10 @@ class QueuePause:
     download, Focus only the normal ones, so maintenance downloads go
     on. Neither flag touches the other. All four switches are safe from
     any thread.
+
+    A user's Resume of a live queue also staggers the starts that
+    follow (:meth:`wait_for_start`), and gives the downloads a head
+    start over other work that waits with *after_resume*.
     """
 
     def __init__(self) -> None:
@@ -69,6 +84,10 @@ class QueuePause:
         self._focus_since = 0.0
         self._normal = 0
         self._maintenance = 0
+        self._resumed_at: Optional[float] = None
+        self._ramp_until = 0.0
+        self._start_lock = asyncio.Lock()
+        self._next_start = 0.0
         self._waiters: list[asyncio.Future[None]] = []
         # Guards the flags, the counts and the waiter list together: a
         # flag released from another thread can't slip in between a
@@ -138,8 +157,22 @@ class QueuePause:
         with self._lock:
             self._paused = True
 
-    def resume(self) -> None:
+    def resume(self, *, slots: int = 0) -> None:
+        """Lift the ordinary pause. With *slots* (a user's Resume of a
+        paused queue) the next starts are staggered; startup just
+        restores the switch."""
+
         with self._lock:
+            if slots and not self._paused:
+                return
+            self._resumed_at = monotonic() if slots else None
+            self._ramp_until = (
+                self._resumed_at
+                + max(_MIN_RAMP_SECONDS, slots * _START_INTERVAL)
+                if self._resumed_at is not None
+                else 0.0
+            )
+            self._next_start = 0.0
             self._paused = False
             self._wake()
 
@@ -190,16 +223,45 @@ class QueuePause:
     def _held(self, maintenance: bool) -> Callable[[], bool]:
         return lambda: self._paused if maintenance else self.blocked
 
-    async def wait(self, *, maintenance: bool = False) -> None:
+    async def wait(
+        self, *, maintenance: bool = False, after_resume: float = 0
+    ) -> None:
         """Return once the queue runs - at once when nothing holds it.
-        A *maintenance* download waits only for the ordinary pause."""
+        A *maintenance* download waits only for the ordinary pause.
+        *after_resume* also waits for that head start given to the
+        downloads after a user's Resume."""
 
-        await self._wait_while(self._held(maintenance))
+        while True:
+            await self._wait_while(self._held(maintenance))
+            resumed_at = self._resumed_at
+            if not after_resume or resumed_at is None:
+                return
+            delay = resumed_at + after_resume - monotonic()
+            if delay <= 0:
+                return
+            await asyncio.sleep(delay)
+            # May have paused or resumed again meanwhile.
 
     async def wait_focus(self) -> None:
         """Wait only for Focus to end, whatever the ordinary pause says."""
 
         await self._wait_while(lambda: self._focused)
+
+    async def wait_for_start(self, *, maintenance: bool = False) -> None:
+        """Space out starts after Resume, across all download slots."""
+
+        # A fair lock keeps later rows from overtaking an earlier one
+        # and leaves only one timer running, even with many free slots.
+        async with self._start_lock:
+            while True:
+                await self.wait(maintenance=maintenance)
+                now = monotonic()
+                if now >= self._ramp_until:
+                    return
+                if now >= self._next_start:
+                    self._next_start = now + _START_INTERVAL
+                    return
+                await asyncio.sleep(self._next_start - now)
 
     def _count(self, maintenance: bool, change: int) -> None:
         if maintenance:
@@ -369,7 +431,11 @@ class PendingDownloads:
             found = conn.execute(
                 'SELECT song_id, song, options, user_ids '
                 'FROM pending_downloads ORDER BY seq'
-            ).fetchall()
+            )
+            return self._decode_rows(found)
+
+    @staticmethod
+    def _decode_rows(found: Iterable[Any]) -> list[PendingDownload]:
         rows: list[PendingDownload] = []
         for raw in found:
             song_id, song, options, user_ids = tuple(raw)

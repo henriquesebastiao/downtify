@@ -268,19 +268,15 @@ def test_start_again_drops_the_interrupted_row(tmp_path, registry):
     again = Rig(path=path)
     again.coord.tick()  # neither can be built: both are interrupted
     assert len(again.coord.view()['interrupted']) == 2
-    registry.register(_spec('nope', lambda options: (lambda: 'ok')))
+    registry.register(_spec('nope', lambda options: lambda: 'ok'))
     again.coord.request('nope', None)
-    assert [r['kind'] for r in again.coord.view()['interrupted']] == [
-        'other'
-    ]
+    assert [r['kind'] for r in again.coord.view()['interrupted']] == ['other']
 
 
 def test_a_job_that_resumes_by_itself_is_no_longer_interrupted(tmp_path):
     path = tmp_path / 'maintenance.json'
     path.write_text(
-        json.dumps(
-            {'interrupted': [{'run_id': 'a', 'kind': 'doctor_health'}]}
-        )
+        json.dumps({'interrupted': [{'run_id': 'a', 'kind': 'doctor_health'}]})
     )
     again = Rig(path=path)
     assert len(again.coord.view()['interrupted']) == 1
@@ -459,15 +455,31 @@ def _waiting_kinds(rig):
 
 def test_move_up_and_down():
     rig = Rig(used=0.9)  # on hold: everything waits
-    assert _three_waiting(rig) == ['doctor_health', 'doctor_broken', 'loudness']
+    assert _three_waiting(rig) == [
+        'doctor_health',
+        'doctor_broken',
+        'loudness',
+    ]
     ids = {r['kind']: r['run_id'] for r in rig.coord.view()['waiting']}
     assert rig.coord.move(ids['loudness'], 1) is True
-    assert _waiting_kinds(rig) == ['loudness', 'doctor_health', 'doctor_broken']
+    assert _waiting_kinds(rig) == [
+        'loudness',
+        'doctor_health',
+        'doctor_broken',
+    ]
     assert rig.coord.move(ids['loudness'], 3) is True
-    assert _waiting_kinds(rig) == ['doctor_health', 'doctor_broken', 'loudness']
+    assert _waiting_kinds(rig) == [
+        'doctor_health',
+        'doctor_broken',
+        'loudness',
+    ]
     # Positions are clamped to the line.
     assert rig.coord.move(ids['doctor_health'], 99) is True
-    assert _waiting_kinds(rig) == ['doctor_broken', 'loudness', 'doctor_health']
+    assert _waiting_kinds(rig) == [
+        'doctor_broken',
+        'loudness',
+        'doctor_health',
+    ]
     assert rig.coord.move(ids['doctor_health'], -4) is True
     assert _waiting_kinds(rig)[0] == 'doctor_health'
     assert [r['position'] for r in rig.coord.view()['waiting']] == [1, 2, 3]
@@ -653,7 +665,7 @@ def test_scheduled_run_not_duplicated(registry):
 
 
 def test_scheduled_run_not_added_while_one_runs(registry):
-    registry.register(_spec('sched', lambda options: (lambda: None)))
+    registry.register(_spec('sched', lambda options: lambda: None))
     rig = Rig()
     out = rig.coord.request('sched', lambda: None)
     assert out['state'] == 'running'
@@ -681,9 +693,7 @@ def test_queued_run_is_built_from_the_registry_when_its_turn_comes(
 
 
 def test_immediate_start_builds_from_the_registry(registry):
-    registry.register(
-        _spec('lazy', lambda options: (lambda: options['n'] * 2))
-    )
+    registry.register(_spec('lazy', lambda options: lambda: options['n'] * 2))
     rig = Rig()
     out = rig.coord.request('lazy', None, options={'n': 4})
     assert out['state'] == 'running'
@@ -876,9 +886,7 @@ def upgrade_task(state='running'):
     )
 
 
-def test_queue_order_survives_restart_and_starts_by_itself(
-    tmp_path, registry
-):
+def test_queue_order_survives_restart_and_starts_by_itself(tmp_path, registry):
     built, started = [], []
     _recording_specs(registry, ('a', 'b', 'c'), built, started)
     path = tmp_path / 'm.json'
@@ -992,17 +1000,15 @@ def test_old_file_loads(tmp_path):
         }
 
     path.write_text(
-        json.dumps(
-            {
-                'running': [run('r1', 'doctor_health', 'running')],
-                'waiting': [
-                    run('w1', 'loudness', 'waiting'),
-                    run('w2', 'gone_kind', 'waiting'),
-                ],
-                'interrupted': [],
-                'history': [],
-            }
-        )
+        json.dumps({
+            'running': [run('r1', 'doctor_health', 'running')],
+            'waiting': [
+                run('w1', 'loudness', 'waiting'),
+                run('w2', 'gone_kind', 'waiting'),
+            ],
+            'interrupted': [],
+            'history': [],
+        })
     )
     rig = Rig(path=path, used=0.9)
     view = rig.coord.view()
@@ -1229,9 +1235,7 @@ def test_a_scheduled_request_merges_nothing(registry):
     rig = Rig()
     rig.tasks = [doctor_task()]
     rig.coord.request('merged', None, options={'files': ['a']})
-    rig.coord.request(
-        'merged', None, options={'files': ['b']}, scheduled=True
-    )
+    rig.coord.request('merged', None, options={'files': ['b']}, scheduled=True)
     assert calls == []
 
 
@@ -1462,6 +1466,7 @@ def test_a_loaded_run_that_started_once_is_not_called_stopped_by_restart(
     def build(options):
         tries.append(1)
         if len(tries) == 1:
+
             def not_ready():
                 raise NotReady
 
