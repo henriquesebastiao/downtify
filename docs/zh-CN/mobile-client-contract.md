@@ -330,3 +330,9 @@ Web 播放器的 **在此继续** 会接续同一账户另一台设备正在播�
 曲目数据中的 `revision` 可用于检测过期编辑：单曲请求直接提供该值，批量请求通过以曲目 ID 为键的 `revisions` 对象提供；不匹配时返回 409。版本字段可省略。批量请求最多接受 500 个不同的 ID，返回 `results` 数组，逐项包含 `id`、`ok`，失败时还包含 `status` 和 `error`。批量操作尽力执行，部分失败不会回滚成功的编辑。单曲编辑返回结果或 HTTP 错误；未知或不可访问的曲目返回 404，无效请求返回 422。
 
 可编辑字段为 `title`、`artist`、`album`、`album_artist`、`track_number`（1–9999 的整数）、`release_date`、`genre`、`explicit` 和 `compilation`（后两项为布尔值）。省略字段保持不变，`null` 清除标签。不支持的格式或文件系统错误会逐曲目报告。成功编辑后服务器会更新媒体库变更流；客户端应重新同步并根据返回的曲目重新分组专辑。编辑标签不会重命名文件，并保留内嵌封面及其他无关标签。
+
+### 可选的直播电台
+
+管理员会话及其已配对设备可以调用 `GET /api/v1/radio`。未启用电台的服务器返回 404。响应包含 `online`、`title`、`artist`、`cover_id`、`track_id`、`track_started_at`（Unix 秒）和 `transition_wait_ms`（距离该曲目到达不间断收听者的剩余时间）。请使用本地播放时钟，以免播放卡顿时元数据跑在音频之前。缺少计时字段时可立即显示。
+
+`POST /api/v1/radio/wake`（请求头 `X-Downtify-Radio: 1`）会在播放前准备好已启用的电台。`GET /api/v1/radio/stream` 提供 MP3 直播流，`GET /api/v1/radio/cover/{cover_id}` 在有封面时返回需要认证的封面图片。

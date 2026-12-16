@@ -1144,3 +1144,22 @@ def test_options_are_clamped() -> None:
     assert options.artwork_min_px == 3000
     assert options.artwork_source == cover_sources.PREFERENCE_HIGHEST
     assert options.recheck_days == 0
+
+
+def test_a_crashed_scan_says_why_for_the_notifications(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx = _context(tmp_path)
+    runner = _runner(tmp_path, ctx)
+
+    def broken(*_args: Any, **_kwargs: Any) -> Any:
+        raise OSError('library folder unreadable')
+
+    monkeypatch.setattr(library_upgrade, 'list_library_entries', broken)
+
+    runner.start_scan(UpgradeOptions(artwork_min_px=600))
+    _wait(runner)
+
+    status = runner.status()
+    assert status['state'] == 'cancelled'
+    assert status['scan_error'] == 'library folder unreadable'

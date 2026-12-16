@@ -8,7 +8,8 @@ export default {
     enable: 'Activer la radio',
     enableHint: 'Autoriser l’écoute et le choix des programmes dans Downtify.',
     transition: 'Style de transition',
-    transitionHint: 'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
+    transitionHint:
+      'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
     station: 'Réglages de l’antenne',
     short: 'Fondu court · 4 s',
     steady: 'Fondu équilibré · 10 s',
@@ -3420,6 +3421,11 @@ export default {
     task_ratings: 'Notes en étoiles',
     task_wanted: 'Rattrapage des manquants',
     task_backup: 'Sauvegardes',
+    task_loudness: 'Mesure du volume sonore',
+    task_low_bitrate:
+      'Rapport de faible débit : recherche de meilleures copies',
+    task_youtube_upgrade: 'Améliorer les téléchargements YouTube',
+    task_covers: "Améliorer les pochettes de playlists et d'albums",
     phase_start: 'Démarrée',
     phase_progress: 'Progression',
     phase_finish: 'Terminée',
@@ -3452,6 +3458,8 @@ export default {
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_memory: 'Mémoire presque pleine : les gros travaux attendent',
+    event_maintenance:
+      'Maintenance : un travail attend son tour, ne peut pas démarrer ou a été arrêté par un redémarrage',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
   },
   port: {

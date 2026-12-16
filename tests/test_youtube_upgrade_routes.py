@@ -648,7 +648,9 @@ def test_the_nightly_loop_runs_a_batch_at_the_hour(setup, monkeypatch):
     monkeypatch.setattr(
         setup.runner,
         'start',
-        lambda user_id, limit=None: started.append((user_id, limit)) or True,
+        lambda user_id, limit=None, nightly=False: (
+            started.append((user_id, limit, nightly)) or True
+        ),
     )
     clock = [datetime(2026, 1, 1, 2, 0)]
     waits = []
@@ -666,8 +668,8 @@ def test_the_nightly_loop_runs_a_batch_at_the_hour(setup, monkeypatch):
     assert waits[0] == 3600
     assert waits[1] == 86400
     assert started == [
-        (ADMIN, yu.NIGHTLY_BATCH),
-        (ADMIN, yu.NIGHTLY_BATCH),
+        (ADMIN, yu.NIGHTLY_BATCH, True),
+        (ADMIN, yu.NIGHTLY_BATCH, True),
     ]
 
 
@@ -699,3 +701,91 @@ def test_the_nightly_run_waits_for_slskd_and_its_switch(setup):
     setup.state.downloader.slskd_settings = {'enabled': False}
     assert asyncio.run(go()) is False
     assert setup.runner.task is None
+
+
+# ── Notifications: each run is a task ───────────────────────────────────
+
+
+def _youtube_task():
+    from downtify.web.routes import notifications as notification_routes  # noqa: PLC0415
+
+    return notification_routes.youtube_upgrade_tasks()
+
+
+def test_no_task_before_the_first_run(setup):
+    assert _youtube_task() == []
+
+
+def test_a_run_is_a_task_that_finishes_with_its_counts(setup):
+    setup.upgrade.outcomes['b.mp3'] = yu.Outcome('failed', 'no_results')
+    seen = []
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await setup.upgrade.started.wait()
+        seen.extend(_youtube_task())
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    (running,) = seen
+    assert (running.kind, running.state) == ('youtube_upgrade', 'running')
+    assert running.title == 'Upgrade YouTube downloads'
+    assert running.total == 3
+    (task,) = _youtube_task()
+    assert (task.key, task.state, task.done) == (running.key, 'done', 3)
+    assert dict(task.summary)['Upgraded'] == '2'
+    assert dict(task.summary)['Nothing better'] == '1'
+
+
+def test_slskd_going_away_fails_the_task_with_why(setup):
+    setup.upgrade.outcomes['b.mp3'] = yu.Outcome('stopped', 'offline')
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    (task,) = _youtube_task()
+    assert task.state == 'failed'
+    assert 'Soulseek' in task.error
+    assert task.done == 1
+
+
+def test_stop_makes_a_stopped_task(setup):
+    async def go():
+        setup.runner.start(ADMIN)
+        await setup.upgrade.started.wait()
+        setup.runner.stop()
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    (task,) = _youtube_task()
+    assert task.state == 'stopped'
+
+
+def test_a_crashed_run_fails_the_task(setup, monkeypatch):
+    def broken(store):
+        raise RuntimeError('library unreadable')
+
+    monkeypatch.setattr(setup.runner, '_find', broken)
+
+    async def go():
+        setup.runner.start(ADMIN)
+        await _finish(setup.runner)
+
+    asyncio.run(go())
+    (task,) = _youtube_task()
+    assert (task.state, task.error) == ('failed', 'library unreadable')
+
+
+def test_the_nightly_run_says_so_and_counts_to_its_batch(setup):
+    async def go():
+        setup.runner.start(ADMIN, limit=2, nightly=True)
+        await setup.upgrade.started.wait()
+        (task,) = _youtube_task()
+        await _finish(setup.runner)
+        return task
+
+    task = asyncio.run(go())
+    assert task.title == 'Upgrade YouTube downloads (nightly)'
+    assert task.total == 2

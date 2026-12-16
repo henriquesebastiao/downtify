@@ -617,7 +617,10 @@ function getTrackLoudness(file) {
 }
 
 const radioSettingsPath = '/api/v1/radio/settings'
-const radioSettingsRequest = { timeout: 6000, headers: { 'X-Downtify-Radio': '1' } }
+const radioSettingsRequest = {
+  timeout: 6000,
+  headers: { 'X-Downtify-Radio': '1' },
+}
 
 function getRadioSettings() {
   return API.get(radioSettingsPath, radioSettingsRequest)
@@ -636,7 +639,11 @@ function getRadioStatus() {
 }
 
 function prepareRadio() {
-  return API.post('/api/v1/radio/wake', {}, { ...radioSettingsRequest, timeout: 26000 })
+  return API.post(
+    '/api/v1/radio/wake',
+    {},
+    { ...radioSettingsRequest, timeout: 26000 }
+  )
 }
 
 function getLoudnessStatus() {

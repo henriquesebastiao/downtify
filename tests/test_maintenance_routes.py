@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, rule_for
 from downtify.core import paths as core_paths
+from downtify.integrations import notifications
 from downtify.library import catalog_worker
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
@@ -279,20 +280,28 @@ def test_slskd_scan_never_waits(client, rig, monkeypatch):
     assert rig.coord.view()['waiting'] == []
 
 
-def test_loudness_and_low_bitrate_are_task_sources_not_notifications():
-    names = set(notification_routes.SOURCES)
-    assert 'loudness' not in names
-    assert 'low_bitrate' not in names
-    assert {'loudness', 'low_bitrate'} <= set(
-        notification_routes.MAINTENANCE_SOURCES
+def test_every_maintenance_source_also_notifies():
+    assert set(notification_routes.MAINTENANCE_SOURCES) == set(
+        notification_routes.SOURCES
+    )
+    assert {'loudness', 'low_bitrate', 'youtube_upgrade'} <= set(
+        notification_routes.SOURCES
+    )
+    assert {'loudness', 'low_bitrate', 'youtube_upgrade'} <= set(
+        notifications.TASKS
     )
 
 
-def test_loudness_task_while_it_runs(monkeypatch):
-    runner = SimpleNamespace(
-        status=lambda: {'active': True, 'total': 10, 'done': 3, 'failed': 1}
-    )
+def _loudness(monkeypatch, report):
+    runner = SimpleNamespace(run_report=lambda: report)
     monkeypatch.setattr(app_state.state, 'loudness_analyzer', runner)
+
+
+def test_loudness_task_runs_then_finishes(monkeypatch):
+    _loudness(monkeypatch, None)
+    assert notification_routes.loudness_tasks() == []
+    run = {'id': 'r1', 'active': True, 'total': 10, 'done': 3, 'failed': 1}
+    _loudness(monkeypatch, run)
     (task,) = notification_routes.loudness_tasks()
     assert (task.kind, task.state, task.done, task.total) == (
         'loudness',
@@ -301,23 +310,88 @@ def test_loudness_task_while_it_runs(monkeypatch):
         10,
     )
     assert task.title.startswith('Loudness')
-    runner.status = lambda: {'active': False, 'total': 10, 'done': 10}
-    assert notification_routes.loudness_tasks() == []
+    _loudness(
+        monkeypatch,
+        {**run, 'active': False, 'done': 9, 'failed': 1, 'pending': 0},
+    )
+    (done,) = notification_routes.loudness_tasks()
+    assert (done.key, done.state) == (task.key, 'done')
+    assert dict(done.summary) == {'Measured': '9', 'Failed': '1'}
 
 
-def test_low_bitrate_task_while_searching(monkeypatch):
-    monkeypatch.setattr(
-        low_bitrate_routes,
-        '_searches',
-        {'a.mp3': {'state': 'searching'}, 'b.mp3': {'state': 'done'}},
+def test_a_paused_loudness_scan_is_stopped(monkeypatch):
+    _loudness(
+        monkeypatch,
+        {
+            'id': 'r1',
+            'active': False,
+            'total': 10,
+            'done': 4,
+            'failed': 0,
+            'pending': 6,
+            'stop_asked': True,
+        },
     )
-    (task,) = notification_routes.low_bitrate_tasks()
-    assert task.kind == 'low_bitrate'
-    assert task.title.startswith('Low bitrate')
-    monkeypatch.setattr(
-        low_bitrate_routes, '_searches', {'b.mp3': {'state': 'done'}}
-    )
+    (task,) = notification_routes.loudness_tasks()
+    assert task.state == 'stopped'
+    assert dict(task.summary)['Left'] == '6'
+
+
+def _search_run(monkeypatch, searches, files):
+    monkeypatch.setattr(low_bitrate_routes, '_searches', searches)
+    monkeypatch.setattr(low_bitrate_routes, '_search_run', None)
+    low_bitrate_routes._join_search_run(files)
+
+
+def test_low_bitrate_search_runs_then_says_what_it_found(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_search_run', None)
     assert notification_routes.low_bitrate_tasks() == []
+    searches = {
+        'a.mp3': {'state': 'searching'},
+        'b.mp3': {'state': 'queued'},
+    }
+    _search_run(monkeypatch, searches, ['a.mp3', 'b.mp3'])
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert (task.kind, task.state, task.done, task.total) == (
+        'low_bitrate',
+        'running',
+        0,
+        2,
+    )
+    assert task.title.startswith('Low bitrate')
+    searches['a.mp3'] = {'state': 'done', 'candidates': [{'id': 'x'}]}
+    low_bitrate_routes._searched('a.mp3', 'found')
+    # Files asked for while a search runs join it.
+    searches['c.mp3'] = {'state': 'queued'}
+    low_bitrate_routes._join_search_run(['c.mp3'])
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert (task.state, task.done, task.total) == ('running', 1, 3)
+    searches['b.mp3'] = {'state': 'done', 'candidates': []}
+    low_bitrate_routes._searched('b.mp3', 'nothing')
+    # c.mp3's search task never reported back: it counts by its state.
+    searches['c.mp3'] = {'state': 'error', 'code': 'search_failed'}
+    (done,) = notification_routes.low_bitrate_tasks()
+    assert (done.key, done.state, done.done) == (task.key, 'done', 3)
+    assert dict(done.summary) == {
+        'Better copies found': '1',
+        'Nothing better': '1',
+        'Search failed': '1',
+    }
+    # The next request starts a new run.
+    searches['d.mp3'] = {'state': 'queued'}
+    low_bitrate_routes._join_search_run(['d.mp3'])
+    (later,) = notification_routes.low_bitrate_tasks()
+    assert later.key != task.key
+    assert later.total == 1
+
+
+def test_a_low_bitrate_search_where_everything_failed_fails(monkeypatch):
+    searches = {'a.mp3': {'state': 'queued'}}
+    _search_run(monkeypatch, searches, ['a.mp3'])
+    searches['a.mp3'] = {'state': 'error', 'code': 'slskd_unreachable'}
+    low_bitrate_routes._searched('a.mp3', 'failed')
+    (task,) = notification_routes.low_bitrate_tasks()
+    assert (task.state, task.error) == ('failed', 'slskd_unreachable')
 
 
 def test_interrupted_runs_say_which_can_start(client, rig):
@@ -804,3 +878,40 @@ def test_cover_task_while_it_runs(monkeypatch):
         'Album folders',
     )
     assert task.title.startswith('Covers')
+
+
+def test_cover_task_reports_its_finish(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check,
+        'status',
+        lambda: {
+            'state': 'done',
+            'look_only': True,
+            'done': 9,
+            'total': 9,
+            'started_at': '2026-12-15T10:00:00+00:00',
+            'counts': {'can_upgrade': 3, 'best': 5, 'none': 1, 'failed': 0},
+        },
+    )
+    (task,) = notification_routes.cover_tasks()
+    assert task.key == 'covers:2026-12-15T10:00:00+00:00'
+    assert (task.state, task.step) == ('done', '')
+    assert task.summary[0] == ('Could be bigger', '3')
+    assert 'covers' in notification_routes.SOURCES
+
+
+def test_cover_task_failure_says_why(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check,
+        'status',
+        lambda: {'state': 'failed', 'error': 'disk gone', 'counts': {}},
+    )
+    (task,) = notification_routes.cover_tasks()
+    assert (task.state, task.error) == ('failed', 'disk gone')
+
+
+def test_no_cover_task_before_a_check(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check, 'status', lambda: {'state': 'idle'}
+    )
+    assert notification_routes.cover_tasks() == []

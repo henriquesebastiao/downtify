@@ -61,6 +61,7 @@ _SCREENS = {
     'ratings': 'Maintenance',
     'wanted': 'Monitor',
     'backup': 'Settings',
+    'youtube_upgrade': 'YoutubeUpgrade',
 }
 
 

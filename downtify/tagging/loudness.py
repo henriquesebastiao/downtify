@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import threading
+import uuid
 from pathlib import Path
 from typing import Any, Callable
 
@@ -255,6 +256,10 @@ class LoudnessAnalyzer:
         self._closed = threading.Event()
         self._thread: threading.Thread | None = None
         self._processes: set[subprocess.Popen] = set()
+        #: The latest run since the app started (None before the first):
+        #: ``{id, active, done, failed, pending, total, stop_asked}``; the
+        #: counts are filled in when it ends. For the notifications.
+        self._run_info: dict[str, Any] | None = None
         self._workers = max(
             1, min(2, workers if workers is not None else analysis_workers())
         )
@@ -331,6 +336,11 @@ class LoudnessAnalyzer:
         with self._lock:
             self._check_idle()
             self._pause.clear()
+            self._run_info = {
+                'id': uuid.uuid4().hex[:12],
+                'active': True,
+                'stop_asked': False,
+            }
             self._thread = threading.Thread(
                 target=self._run, name='loudness-analysis', daemon=True
             )
@@ -368,7 +378,56 @@ class LoudnessAnalyzer:
         with self._lock:
             self._processes.discard(process)
 
+    def run_report(self) -> dict[str, Any] | None:
+        """The latest run: ``None`` before the first; while it runs, the
+        live counts (:meth:`status`); once it ended, the counts it ended
+        with, without reading the database again."""
+
+        with self._lock:
+            info = dict(self._run_info) if self._run_info else None
+        if info is None:
+            return None
+        if info['active']:
+            status = self.status()
+            info.update(
+                active=status['active'],
+                done=status['done'],
+                failed=status['failed'],
+                pending=status['pending'],
+                total=status['total'],
+                stop_asked=status['pause_requested'],
+            )
+        return info
+
     def _run(self) -> None:
+        try:
+            self._run_workers()
+        finally:
+            self._end_run()
+
+    def _end_run(self) -> None:
+        try:
+            with self.db.connect() as conn:
+                counts = dict(
+                    conn.execute(
+                        'SELECT status, COUNT(*) FROM loudness_jobs GROUP BY status'
+                    )
+                )
+        except DatabaseError:
+            counts = {}
+        with self._lock:
+            if self._run_info is None:
+                return
+            self._run_info.update(
+                active=False,
+                done=counts.get('done', 0),
+                failed=counts.get('failed', 0),
+                pending=counts.get('pending', 0) + counts.get('running', 0),
+                total=sum(counts.values()),
+                stop_asked=self._pause.is_set(),
+            )
+
+    def _run_workers(self) -> None:
         if self._workers == 1:
             self._drain()
             return

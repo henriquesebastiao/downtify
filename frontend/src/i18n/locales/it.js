@@ -6,9 +6,11 @@ export default {
     noEndpoint: 'Imposta DOWNTIFY_SUBWAVE_URL sul server Downtify.',
     check: 'Verifica connessione',
     enable: 'Abilita la radio',
-    enableHint: 'Consenti di ascoltare la radio e scegliere il programma in Downtify.',
+    enableHint:
+      'Consenti di ascoltare la radio e scegliere il programma in Downtify.',
     transition: 'Profilo di transizione',
-    transitionHint: 'Si applica prima della riproduzione quando non ci sono ascoltatori.',
+    transitionHint:
+      'Si applica prima della riproduzione quando non ci sono ascoltatori.',
     station: 'Impostazioni della stazione',
     short: 'Dissolvenza breve · 4 s',
     steady: 'Dissolvenza bilanciata · 10 s',
@@ -3393,6 +3395,10 @@ export default {
     task_ratings: 'Valutazioni a stelle',
     task_wanted: 'Recupero dei mancanti',
     task_backup: 'Backup',
+    task_loudness: 'Misura del volume',
+    task_low_bitrate: 'Rapporto sui bitrate bassi: ricerca di copie migliori',
+    task_youtube_upgrade: 'Migliora i download da YouTube',
+    task_covers: 'Migliora le copertine di playlist e album',
     phase_start: 'Avvio',
     phase_progress: 'Avanzamento',
     phase_finish: 'Completamento',
@@ -3410,6 +3416,8 @@ export default {
     event_watch_failing: 'Un monitoraggio non è leggibile o torna a funzionare',
     event_disk_space: 'Disco quasi pieno: download sospesi o ripresi',
     event_memory: 'Memoria alta: i lavori pesanti aspettano',
+    event_maintenance:
+      'Manutenzione: un lavoro aspetta il suo turno, non riesce a partire o è stato fermato da un riavvio',
     event_spotify:
       'Spotify ha cambiato il suo lettore: sistemato da solo o non funzionante',
     test: 'Prova',

@@ -329,3 +329,82 @@ def test_tick_reads_sources_while_runs_wait_or_heavy_task_seen():
     other.now += 3
     other.coord.tick()
     assert len(reads2) == 2
+
+
+# ── maintenance notifications ───────────────────────────────────────────
+
+
+def _maintenance(rig):
+    return [(t, x) for e, t, x in rig.events if e == 'maintenance']
+
+
+def test_a_run_that_waits_its_turn_says_so():
+    rig = Rig(used=0.5)  # one slot only
+    rig.tasks = [doctor_task()]
+    rig.coord.request('loudness', lambda: None)
+    rig.coord.request('loudness', lambda: None)  # already in line: no news
+    (notice,) = _maintenance(rig)
+    assert notice[0] == 'Waiting its turn: Loudness scan'
+    assert 'Number 1 in line' in notice[1]
+
+
+def test_a_run_that_starts_at_once_sends_no_waiting_notice():
+    rig = Rig()
+    rig.coord.request('doctor_health', lambda: None)
+    assert _maintenance(rig) == []
+
+
+def test_a_queued_run_that_fails_to_start_says_why():
+    rig = Rig(used=0.9)
+
+    def bad():
+        raise RuntimeError('nothing scanned')
+
+    rig.coord.request('upgrade_run', bad)
+    rig.used = 0.1
+    rig.now += 100
+    rig.coord.tick()
+    titles = [t for t, _x in _maintenance(rig)]
+    assert titles[-1] == 'Could not start: Library upgrade'
+    assert 'nothing scanned' in _maintenance(rig)[-1][1]
+
+
+def test_runs_a_restart_stopped_are_announced_once_after_a_while(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('doctor_health', lambda: None)
+    rig.coord.request('loudness', lambda: None)
+    again = Rig(path=path)
+    again.coord.tick()
+    assert _maintenance(again) == []  # too soon after startup
+    again.now += 61
+    again.coord.tick()
+    again.now += 61
+    again.coord.tick()
+    (notice,) = _maintenance(again)
+    assert notice[0] == (
+        'Stopped by a restart: Doctor health check, Loudness scan'
+    )
+    # Reloaded again: they were already interrupted, nothing new to say.
+    third = Rig(path=path)
+    third.now += 200
+    third.coord.tick()
+    assert _maintenance(third) == []
+
+
+def test_a_run_that_resumed_by_itself_is_not_announced(tmp_path):
+    path = tmp_path / 'maintenance.json'
+    rig = Rig(path=path, used=0.9)
+    rig.coord.request('upgrade_run', lambda: None)
+    again = Rig(path=path)
+    again.tasks = [
+        Task(
+            key='upgrade:7:run',
+            kind='upgrade',
+            title='Library upgrade',
+            state='running',
+        )
+    ]
+    again.now += 61
+    again.coord.tick()
+    assert _maintenance(again) == []
