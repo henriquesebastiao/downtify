@@ -186,6 +186,8 @@ const SECTIONS = [
   ['songs', 'duplicates'],
   ['slskd', 'slskd'],
   ['navidrome', 'navidrome'],
+  // Library tasks act on no Doctor section: never locked.
+  ['actions', ''],
 ]
 
 const sections = computed(() =>

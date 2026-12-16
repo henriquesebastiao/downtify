@@ -21,6 +21,7 @@ from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
 from downtify.maintenance.coordinator import Coordinator
 from downtify.maintenance.memory import MemoryReading
+from downtify.playlists import cover_upgrade
 from downtify.services import access
 from downtify.services import state as app_state
 from downtify.upgrade import store as upgrade_store

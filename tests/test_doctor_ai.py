@@ -116,7 +116,7 @@ def test_initialize_names_the_server_and_tells_the_assistant_how():
     result = answer['result']
     assert result['protocolVersion'] == '2025-06-18'
     assert result['capabilities'] == {'tools': {'listChanged': False}}
-    assert result['serverInfo']['name'] == 'downtify-doctor'
+    assert result['serverInfo']['name'] == 'downtify'
     assert 'DUPLICATE PLAYLISTS' in result['instructions']
 
 

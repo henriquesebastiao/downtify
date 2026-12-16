@@ -1,5 +1,5 @@
 /**
- * Connection setups for the Doctor's AI helper (Settings > Doctor > AI
+ * Connection setups for the AI helper (Settings > Doctor > AI
  * helper): what to paste into each assistant app, with the helper's
  * address and key filled in.
  */
@@ -21,7 +21,7 @@ export function helperUrl(origin, mcpPath) {
 export function connectionSnippet(client, url, key) {
   if (client === 'code') {
     return (
-      `claude mcp add --transport http downtify-doctor ${url} ` +
+      `claude mcp add --transport http downtify ${url} ` +
       `--header "Authorization: Bearer ${key}"`
     )
   }
@@ -31,7 +31,7 @@ export function connectionSnippet(client, url, key) {
     return JSON.stringify(
       {
         mcpServers: {
-          'downtify-doctor': {
+          downtify: {
             command: 'npx',
             args,
             env: { AUTH: `Bearer ${key}` },

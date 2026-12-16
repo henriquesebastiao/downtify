@@ -137,6 +137,7 @@
                 />
               </SettingRow>
             </SettingGroup>
+            <RadioSettings v-if="auth.isAdmin.value" />
             <NormalizationSettings />
             <SettingGroup :title="t('settings.playlistsGroup')">
               <SettingRow
@@ -762,6 +763,14 @@
                   v-model="s.download_cover_art_playlists"
                   :aria-label="t('settings.playlistCover')"
                 />
+              </SettingRow>
+              <!-- Same check as the Doctor's and the Maintenance page's. -->
+              <SettingRow
+                stacked
+                :label="t('covers.settingsLabel')"
+                :description="t('covers.hint')"
+              >
+                <CoverUpgradePanel compact />
               </SettingRow>
               <!-- Saved once, the first time an artist's page is opened;
                    the artist edit modal can always pick either by hand. -->
@@ -1489,9 +1498,12 @@ import PathSuggestInput from '/src/components/settings/PathSuggestInput.vue'
 import PresetPicker from '/src/components/settings/PresetPicker.vue'
 import AccountSettings from '/src/components/settings/AccountSettings.vue'
 import NormalizationSettings from '/src/components/settings/NormalizationSettings.vue'
+import RadioSettings from '/src/components/settings/RadioSettings.vue'
+import NavidromeRatings from '/src/components/settings/NavidromeRatings.vue'
 import ServerPortSetting from '/src/components/settings/ServerPortSetting.vue'
 import { lazyComponent } from '/src/components/ui/lazy'
 import SettingGroup from '/src/components/settings/SettingGroup.vue'
+import CoverUpgradePanel from '/src/components/covers/CoverUpgradePanel.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
 import SourceOrder from '/src/components/settings/SourceOrder.vue'
 import { onlyOwnServers as onlyOwnServersEnabled } from '/src/lib/providerOrder'
