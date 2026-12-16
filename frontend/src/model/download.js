@@ -8,6 +8,8 @@ import {
 } from '/src/model/url'
 
 import API from '/src/model/api'
+import { notifyWaiting } from '/src/model/waiting'
+import { originOf } from '/src/lib/queueOrigin'
 import { useSettingsManager } from '/src/model/settings'
 
 const STATUS = {
@@ -73,6 +75,8 @@ class DownloadItem {
     this.position = null
     // The Monitor watch downloading this song (see lib/queueWatches.js).
     this.watch = null
+    // What else put it in the queue (see lib/queueOrigin.js).
+    this.origin = originOf(song)
     // A failure's error text, and what each audio source did
     // (see lib/sourceAttempts.js).
     this.detail = ''
@@ -157,6 +161,8 @@ class DownloadItem {
     if (message.provider) values.provider = message.provider
     if (message.reused) values.provider = ''
     if (message.watch) values.watch = message.watch
+    const origin = originOf(message.song)
+    if (origin && !sameOrigin(origin, this.origin)) values.origin = origin
     if (message.status === 'error') {
       values.detail = message.detail || ''
       values.sources = Array.isArray(message.sources) ? message.sources : []
@@ -165,8 +171,14 @@ class DownloadItem {
   }
 }
 
+function sameOrigin(a, b) {
+  return JSON.stringify(a || null) === JSON.stringify(b || null)
+}
+
 function applyServerJob(item, job) {
+  const origin = originOf(job)
   item.patch({
+    ...(origin && !sameOrigin(origin, item.origin) ? { origin } : {}),
     ...(job.provider ? { provider: job.provider } : {}),
     // Only a changed list: the poll re-reads every failed job.
     ...(job.status === 'error' &&
@@ -437,7 +449,9 @@ export function useDownloadManager() {
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
-      await API.replaceAudio(song.replace.file, videoId)
+      // Waiting its turn behind other library jobs: said once; the item
+      // follows the job when it starts.
+      notifyWaiting(await API.replaceAudio(song.replace.file, videoId))
     } catch (err) {
       if (item) {
         item.message = err?.response?.data?.detail || item.message
@@ -452,8 +466,9 @@ export function useDownloadManager() {
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
-      const { data } = await API.lowBitrateReplace([song.low_bitrate])
-      const refused = data?.refused?.[0]
+      const res = await API.lowBitrateReplace([song.low_bitrate])
+      notifyWaiting(res)
+      const refused = res?.data?.refused?.[0]
       if (refused && item) {
         item.message = refused.code
         item.setError()
@@ -466,22 +481,45 @@ export function useDownloadManager() {
     }
   }
 
+  // Puts a song the URL endpoint can't take, as it has no URL, back in the
+  // provider search queue. `sent` is the song as the server gets it.
+  async function requeueWithoutUrl(song, sent) {
+    const queuedItem = upsertSong(song)
+    ensureQueuePoll()
+    try {
+      await API.downloadBatch({ songs: [sent], generate_m3u: false })
+      await syncQueueFromServer().catch(() => {})
+    } catch (err) {
+      queuedItem.patch({
+        message: err?.response?.data?.detail || err?.message || '',
+      })
+      queuedItem.setError()
+    }
+  }
+
   // `audio` is a YouTube video id, or a SoundCloud track URL when `source`
   // is 'soundcloud'. Setting one clears the other, so a link pasted on an
   // earlier retry can't win over this one.
   function retryWithAudio(song, audio, source = 'youtube') {
     if (song.replace) return replaceAgain(song, audio)
     if (song.low_bitrate) return replaceLowBitrateAgain(song)
-    const audioOverride =
-      source === 'soundcloud'
-        ? { soundcloud_url: audio, youtube_id: undefined }
-        : { youtube_id: audio, soundcloud_url: undefined }
+    const audioOverride = {
+      youtube_id: source === 'soundcloud' ? undefined : audio,
+      soundcloud_url: source === 'soundcloud' ? audio : undefined,
+      // The link says which audio to take. A song still marked to be
+      // matched by its metadata is searched for again instead, and the
+      // server drops the video it was given.
+      _match_by_metadata: undefined,
+      download_by_metadata: undefined,
+    }
+    const chosen = { ...song, ...audioOverride }
+    if (!song.url?.trim()) return requeueWithoutUrl(chosen, chosen)
     const item = findItem(song)
     if (item) {
       item.song = { ...item.song, ...audioOverride }
       item.resetForRetry()
     }
-    return download({ ...song, ...audioOverride })
+    return download(chosen)
   }
 
   function remove(song) {
@@ -511,22 +549,11 @@ export function useDownloadManager() {
 
     // CSV imports can have metadata but no URL. Submit them to the same
     // provider search queue as the import instead of the URL endpoint.
-    const queuedItem = upsertSong(song)
-    ensureQueuePoll()
-    try {
-      await API.downloadBatch({
-        songs: [
-          { ...song, _match_by_metadata: true, soundcloud_url: undefined },
-        ],
-        generate_m3u: false,
-      })
-      await syncQueueFromServer().catch(() => {})
-    } catch (err) {
-      queuedItem.patch({
-        message: err?.response?.data?.detail || err?.message || '',
-      })
-      queuedItem.setError()
-    }
+    return requeueWithoutUrl(song, {
+      ...song,
+      _match_by_metadata: true,
+      soundcloud_url: undefined,
+    })
   }
 
   function retryAllFailed() {

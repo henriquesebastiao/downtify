@@ -135,6 +135,7 @@ Press **Test connection** under the fields to check them before you save — it 
 | **This account can't start library scans.** | Navidrome only lets admins start a scan, and it doesn't say so when Downtify tries — new songs simply show up late. Fill in an admin username and password |
 | **The admin account isn't an admin.** | The admin login you entered works but belongs to a normal user |
 | **Navidrome rejected the admin username or password.** | The scan account's login is wrong; the main login is reported separately |
+| **Navidrome hides where its files are.** | Navidrome answers with a made-up path (album artist / album / track - title) unless *Report Real Path* is on for Downtify's player, so songs can only be matched by title and some quietly stay out of playlists. In Navidrome open **Players**, edit the one named after Downtify's client name (`Downtify` by default) and turn on **Report Real Path**. The check looks at the first songs of the library, so an empty library skips it |
 | **Navidrome rejected the username or password.** | The server answered, but not to this login |
 | **Can't reach … / didn't answer in time.** | Wrong address or port, the server is down, or it isn't reachable from the Downtify container |
 | **Doesn't look like Navidrome.** | Something answered, but not the Subsonic API — often a wrong port, or a base URL that is missing from the address |
@@ -158,15 +159,19 @@ With **Create playlists in Navidrome** on, Downtify creates (or updates) a Navid
 
 Tracks are matched to Navidrome songs by path first, then by tags. **Make Navidrome playlists public** controls the playlist's visibility in Navidrome.
 
-Navidrome also imports every M3U file in its music folder as a playlist of its own (with the cover beside it), so with both on, each playlist appears twice. Turn on **Let Navidrome import the M3U playlists** to keep only Navidrome's import: Downtify then has Navidrome rescan instead of creating a playlist, and removes the copy it created earlier. **Settings → Doctor** finds and removes the existing duplicates.
+Navidrome also imports every M3U file in its music folder as a playlist of its own (with the cover beside it), so with both on, each playlist appears twice. Turn on **Let Navidrome import the M3U playlists** to keep only Navidrome's import: Downtify then has Navidrome rescan instead of creating a playlist, and removes the copy it created earlier. **Maintenance → Doctor** finds and removes the existing duplicates.
 
 **Use Navidrome plays in Discover** lets the plays and starred songs of this Navidrome account shape admins' Discover suggestions (see *What counts as a listen* on the Discover page).
 
-A library scan can make playback stutter or stop on some setups. **Wait for scans until nobody is listening** (off by default) holds the scan Downtify starts after downloads while any Navidrome app is playing (Navidrome's *now playing* list, for every user). It checks every minute and starts one scan once nothing is playing; scans asked for meanwhile become that one scan. The download and playlist sync don't wait for it, so new songs show up in Navidrome once playback stops. A Navidrome that can't be asked counts as nobody listening, so scans are never held by an error. Scans you start yourself in **Settings → Doctor** aren't held.
+A library scan can make playback stutter or stop on some setups. **Wait for scans until nobody is listening** (off by default) holds the scan Downtify starts after downloads while any Navidrome app is playing (Navidrome's *now playing* list, for every user). It checks every minute and starts one scan once nothing is playing; scans asked for meanwhile become that one scan. The download and playlist sync don't wait for it, so new songs show up in Navidrome once playback stops. A Navidrome that can't be asked counts as nobody listening, so scans are never held by an error. Scans you start yourself in **Maintenance → Doctor** aren't held.
 
 ::: warning Files whose tags don't match the playlist are deleted
 When a playlist is refreshed (after deletes, **Fix library paths**, or **Download missing** on an already complete playlist), a library file registered for a Spotify track is **deleted from disk** if its embedded title/artist clearly don't match that track — Downtify treats it as a wrong download. Keep this in mind if you edit tags by hand.
 :::
+
+### When a song is missing from a Navidrome playlist
+
+Admins can open **Song details** from a song's menu in the Library. It shows what Downtify saved about the file: where it is on the server, its tags, its Spotify track, which source downloaded it, how many watches hold it and the Navidrome song id saved for it. **Check in Navidrome now** makes the same searches playlist sync makes and lists the songs Navidrome offered, with the checks each passed (path, title, artist, length) and how the match was made, or why none was. If Navidrome found nothing, it may not have scanned the folder yet; if every song fails the path check, see *Navidrome hides where its files are* above.
 
 ### Playlist cover art
 

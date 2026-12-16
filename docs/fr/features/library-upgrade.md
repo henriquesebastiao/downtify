@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 Une bibliothèque constituée au fil du temps porte ce que chaque version de Downtify savait faire quand un morceau a été téléchargé : la plus petite pochette qu’une source proposait, pas de paroles, des tags sans album ni année. **Améliorer la bibliothèque** regarde ce qui est déjà sur le disque et ne répare que ce qui est en retard — sans retélécharger, et sans rien à régler à la main.
 
-Ouvrez-la depuis **Bibliothèque → Améliorer la bibliothèque**.
+Ouvrez-la depuis **Maintenance → Améliorer la bibliothèque**.
 
 ::: info Les améliorations par défaut ne réécrivent que les tags
 Le mode par défaut réécrit les **pochettes, paroles et tags**. Le [remplacement par Deemix](#deemix-recording-replacement) facultatif est un mode d’analyse distinct, désactivé par défaut. Utilisez [Remplacer l’audio](replace-audio.md) pour choisir manuellement une autre version.

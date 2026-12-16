@@ -80,6 +80,7 @@ from downtify.library.catalog import (
 from downtify.metadata import musicbrainz, spotify
 from downtify.monitor import (
     artist_catalogue,
+    reconcile_log,
     retry_backoff,
     watch_progress,
     watch_reads,
@@ -103,6 +104,7 @@ from downtify.monitor.core import (
     normalize_release_types,
     parse_playlist_url,
     playlist_watch_key,
+    reconcile_downloaded_tracks,
     take_inventory,
 )
 from downtify.monitor.core import (
@@ -1395,3 +1397,39 @@ def _monitor_watch_tracks(
         'missing': len(order) - len(on_disk),
         'failures': _failures_with_next_try(db.history.failures(watch.id)),
     }
+
+
+# ── The hourly sweep of downloaded songs (#394, item 6) ────────────────
+
+
+@router.get('/api/monitor/reconcile')
+def monitor_reconcile_status() -> dict[str, Any]:
+    """What the hourly sweep forgot lately, and a sweep it held back
+    (see :mod:`downtify.monitor.reconcile_log`). Admins: it covers
+    everyone's watches."""
+
+    return reconcile_log.log.status()
+
+
+@router.post('/api/monitor/reconcile/forget')
+async def monitor_reconcile_forget() -> dict[str, Any]:
+    """Sweep now and forget every missing song, however many: what an
+    admin asks for once a held sweep's songs really are gone. Their
+    watches download them again."""
+
+    db = state.monitor_db
+    downloader = state.downloader
+    if db is None or downloader is None:
+        raise HTTPException(503, detail='Monitor not ready')
+    removed = await reconcile_downloaded_tracks(
+        db, downloader, settings=state.settings, allow_many=True
+    )
+    return {**reconcile_log.log.status(), 'forgotten': removed}
+
+
+@router.post('/api/monitor/reconcile/clear')
+def monitor_reconcile_clear() -> dict[str, Any]:
+    """Empty the list of forgotten songs (a held sweep stays)."""
+
+    reconcile_log.log.clear()
+    return reconcile_log.log.status()

@@ -12,9 +12,9 @@ Csak adminok használhatják (lásd [Felhasználók és bejelentkezés](users.md
 
 ## Megnyitás
 
-A **Könyvtárban** nyisd meg a **Könyvtár feljavítása** oldalt, és nyomd meg a **Megnyitás** gombot a **YouTube-letöltések feljavítása** alatt.
+Itt nyisd meg: **Karbantartás → YouTube-letöltések feljavítása**.
 
-Az oldal megnyitása semmit sem olvas és nem ír. Semmi sem cserélődik, amíg meg nem nyomod az **Indítás** gombot (vagy be nem kapcsolod a **Folytatás minden éjjel** kapcsolót).
+A szakasz megnyitása semmit sem olvas és nem ír. Semmi sem cserélődik, amíg meg nem nyomod az **Indítás** gombot (vagy be nem kapcsolod a **Folytatás minden éjjel** kapcsolót).
 
 ## Mit talál meg
 
@@ -31,7 +31,9 @@ Ha az egyezés egyértelmű, a Downtify letölti a másolatot, és ellenőrzi: o
 
 Az a másolat is felhasználásra kerül, amelynek hangját sem egyik, sem másik irányba nem lehet megítélni: minden más ellenőrzésen már átment. Ha csak pontatlan egyezések vannak (például előadó nélküli fájlnév, ami más változat is lehet), semmi sem töltődik le, és a dal YouTube-másolat marad, a **Csak gyenge egyezések** alatt.
 
-A Downtify kíméli az slskd-t: egyszerre egy dal, fél perc két dal között, és nincs feljavítás, amíg a saját letöltéseid futnak vagy várnak a [letöltési sorban](download-queue.md). A szüneteltetett letöltési sor is visszatartja, akkor is, ha üres: az oldal ilyenkor ezt írja: **Várakozik: a letöltési sorod szüneteltetve van**, egy gombbal a sorhoz.
+A Downtify kíméli az slskd-t: egyszerre egy dal, fél perc két dal között, és nincs feljavítás, amíg a saját letöltéseid futnak vagy várnak a [letöltési sorban](download-queue.md). A szüneteltetett letöltési sor is visszatartja, akkor is, ha üres: az oldal ilyenkor ezt írja: **Várakozik: a letöltési sorod szüneteltetve van**, egy gombbal a sorhoz. Ha a [Helyek a karbantartásnak](download-settings.md#slots-for-maintenance) be van kapcsolva, ennyi dalon dolgozik egyszerre saját helyeken, és nem vár tovább a letöltéseidre (a szüneteltetett sor továbbra is megállítja).
+
+[Fókusz módban](maintenance.md#focus-mode) a saját letöltéseid várnak, és a feljavítás minden letöltési helyet megkap. Előbb befejezi az éppen soron lévő dalt. Soha nem dolgozik egyszerre több dalon, mint amennyit az slskd elfogad: helytípusonként 8 ([Párhuzamos letöltések](download-settings.md#parallel-downloads) és [Helyek a karbantartásnak](download-settings.md#slots-for-maintenance)), tehát legfeljebb 16.
 
 ## Futtatás
 
@@ -47,7 +49,7 @@ Ha az slskd nem válaszol, vagy kiesik a Soulseek-hálózatból, a futás leáll
 
 ## YouTube-másolatként maradt dalok
 
-A **YouTube-másolat maradt** ok szerint csoportosítja azokat a dalokat, amelyekhez a Soulseeken nem volt jó vagy biztos másolat. Pontosan olyanok maradnak, amilyenek voltak. Minden ok megmondja, mi segíthet, a **Dalok mutatása** pedig felsorolja őket. Ezeket a dalokat soha nem próbálja újra magától, sem a következő futáskor, sem éjjel, sem a beállítások változásakor: nyomd meg az **Újra** gombot egy csoportnál vagy a **Mind újra** gombot, ha újra keresnél.
+A **YouTube-másolat maradt** ok szerint csoportosítja azokat a dalokat, amelyekhez a Soulseeken nem volt jó vagy biztos másolat. Pontosan olyanok maradnak, amilyenek voltak. Minden ok megmondja, mi segíthet, a **Dalok mutatása** pedig felsorolja őket (okonként az első 1000-et). Azoknál az okoknál, amelyek azt jelentik, hogy nem találtak vagy nem fogadtak el másolatot, minden dal sora megmondja, mikor próbálták és milyen beállításokkal, az **A mostanitól eltérő beállítások** jelzés pedig azokat a dalokat jelöli, amelyeket azóta megváltozott beállításokkal próbáltak. Ezeket a dalokat soha nem próbálja újra magától, sem a következő futáskor, sem éjjel, sem a beállítások változásakor: nyomd meg az **Újra** gombot egy csoportnál, a **Mind újra** gombot, vagy indíts egy [újraellenőrzést](#rechecking), ha újra keresnél.
 
 | Ok                                    | Mi segíthet                                                                                                                                                                         |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,17 +66,31 @@ A **YouTube-másolat maradt** ok szerint csoportosítja azokat a dalokat, amelye
 
 A **Teljes időkorlát** és a **Sorban állási időkorlát** a **Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása** alatt van, a **Kerülendő formátumok** a **Beállítások → Letöltések és fájlok** alatt. A többi oknál (rossz dal vagy hossz a másolatban, a zenekuka nem fogadja be a dalt, egy fájlt nem sikerült kiírni) az oldal megmondja, mit tegyél.
 
+## Újraellenőrzés
+
+Ha a Soulseeken nem volt elég jó másolat, a Downtify megjegyzi, **mikor** nézte, és **milyen beállításokkal** ítélt: az engedélyezett formátumokat (MP3, M4A, OGG és Opus, a **Kerülendő formátumok** nélkül), a hossz-tűréseket és a feladat fix, 256 kbps-os minimumát. A **Dalok mutatása** ezt minden dal során mutatja. Azok a dalok, amelyeket azelőtt próbált ki, hogy a Downtify elmentette volna a beállításokat, csak a dátumot mutatják.
+
+A **slskd-másolat nélküli dalok újraellenőrzése** újra keresi ezeket a dalokat a Soulseeken, a jelenlegi beállításaiddal. Azokat az okokat fedi le, amelyek azt jelentik, hogy nem találtak vagy nem fogadtak el másolatot: **Senki sem osztotta meg**, **Egy másolat sem egyezett**, **Csak gyenge egyezések**, **Az egyezés nem elég közeli**, **Nincs elég jó másolat**, **Nincs a tiédnél jobb másolat**, **A másolat is gyenge minőségű volt**, **Rossz dal a másolatban**, **Eltérő hossz** és **Olvashatatlan hang**. A sikertelen keresések és letöltések, a hiányzó címkék és az írási hibák az **Újra** gombnál maradnak.
+
+- Válaszd a **Mind**, a **Egy dátum előtt kipróbáltak** (az adott nap eleje, ahol vagy) vagy a **A mostanitól eltérő beállításokkal kipróbáltak** lehetőséget. A gomb megmondja, hány dalról van szó, például **12 dal újraellenőrzése**. Azok a dalok, amelyeket azelőtt próbált ki, hogy a Downtify elmentette volna a beállításokat, nincsenek a harmadik választásban; az oldal megmondja, hányan vannak.
+- Semmit nem ellenőriz újra, amíg meg nem nyomod a gombot: sem a beállítások módosítása után, sem éjjel, sem frissítés után.
+- Az újraellenőrzés a [Karbantartás](maintenance.md) sorának feladata: megvárja a sorát, mint a többi, és egyszerre csak egy vár (az új választás felülírja a várakozót). Szüksége van az slskd-re és a zenekukára, akárcsak a **Indítás** gombnak. A **Leállítás** úgy működik, mint egy futásnál.
+- Csak azokat a dalokat próbálja, amelyeket a választásod a gomb megnyomásakor kijelölt. Soha nem veszi el a várakozó dalokat, és soha nem keres újakat. Újraindítás után a megmaradt dalokkal folytatja; a **Leállítás** után a többi úgy marad, ahogy volt, amíg újra nem ellenőrzöd.
+- A jobb másolat úgy váltja le a dalt, mint egy szokásos futásnál: a régi fájl a [zenekuka](music-trash.md)ba kerül. Itt ennyi számít: a **Kerülendő formátumok** és a hossz-tűrések. Ez a feladat mindig legalább 256 kbps-t kíván, bármit mond az slskd minimális bitrátája.
+
 ## Feljavítás visszavonása
 
 A **Nemrég feljavítva** az utoljára lecserélt dalokat sorolja fel. Nyisd meg a **Kukát** (**Kuka megnyitása**), és állítsd vissza a régi fájlt; az új másolat mellé kerül vissza. Ha nem kell, töröld az új másolatot a Könyvtárból.
 
 ## API
 
-| Metódus | Útvonal                                | Leírás                                                                |
-| ------- | -------------------------------------- | --------------------------------------------------------------------- |
-| `GET`   | `/api/library/youtube-upgrade`         | Számlálók, okok, fut-e futás, az éjszakai kapcsoló                    |
-| `GET`   | `/api/library/youtube-upgrade/files`   | Az egy állapotban lévő dalok (`?status=failed`, `upgraded`, …)        |
-| `POST`  | `/api/library/youtube-upgrade/start`   | Futás indítása (`409`, ha az slskd vagy a zenekuka ki van kapcsolva)  |
-| `POST`  | `/api/library/youtube-upgrade/stop`    | Azonnali leállás (a töltődő dal vár)                                  |
-| `POST`  | `/api/library/youtube-upgrade/retry`   | Sikertelen dalok újrapróbálása (`{"reasons": [...]}` bizonyos okokra) |
-| `PUT`   | `/api/library/youtube-upgrade/nightly` | A **Folytatás minden éjjel** be- vagy kikapcsolása (`{"on": true}`)   |
+| Metódus | Útvonal                                | Leírás                                                                          |
+| ------- | -------------------------------------- | ------------------------------------------------------------------------------- |
+| `GET`   | `/api/library/youtube-upgrade`         | Számlálók, okok, fut-e futás, az éjszakai kapcsoló                              |
+| `GET`   | `/api/library/youtube-upgrade/files`   | Az egy állapotban lévő dalok (`?status=failed`, `upgraded`, … és `&reason=`)    |
+| `POST`  | `/api/library/youtube-upgrade/start`   | Futás indítása (`409`, ha az slskd vagy a zenekuka ki van kapcsolva)            |
+| `POST`  | `/api/library/youtube-upgrade/stop`    | Azonnali leállás (a töltődő dal vár)                                            |
+| `POST`  | `/api/library/youtube-upgrade/retry`   | Sikertelen dalok újrapróbálása (`{"reasons": [...]}` bizonyos okokra)           |
+| `GET`   | `/api/library/youtube-upgrade/recheck` | Hány dalt próbálna egy újraellenőrzés (`?which=all`, `before` vagy `different`) |
+| `POST`  | `/api/library/youtube-upgrade/recheck` | Újraellenőrzés indítása (`{"which": "all"}`; `409`, ha egy dal sem felel meg)   |
+| `PUT`   | `/api/library/youtube-upgrade/nightly` | A **Folytatás minden éjjel** be- vagy kikapcsolása (`{"on": true}`)             |

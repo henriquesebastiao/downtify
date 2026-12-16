@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 Zamanla oluşmuş bir kitaplık, bir parça indirildiğinde her Downtify sürümünün yapabildiğini taşır: bir kaynağın sunduğu en küçük kapak, söz yok, albümü ya da yılı olmayan etiketler. **Kitaplığı iyileştir** diskte zaten olana bakar ve yalnızca geride kalanı onarır — yeniden indirme yok, elle halledilecek bir şey yok.
 
-**Kitaplık → Kitaplığı iyileştir** üzerinden açın.
+**Bakım → Kitaplığı iyileştir** üzerinden açın.
 
 ::: info Varsayılan iyileştirmeler yalnızca etiketleri yeniden yazar
 Varsayılan mod **kapakları, sözleri ve etiketleri** yeniden yazar. İsteğe bağlı [Deemix değiştirme](#deemix-recording-replacement) ayrı bir tarama modudur ve varsayılan olarak kapalıdır. Farklı bir sürümü elle seçmek için [Sesi değiştir](replace-audio.md) sayfasını kullanın.

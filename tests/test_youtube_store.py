@@ -187,3 +187,76 @@ def test_upgraded_files_are_listed_newest_first(store, monkeypatch):
         store.finish(name, 'upgraded')
     assert [r['file'] for r in store.rows('upgraded')] == ['a', 'c', 'b']
     assert [r['file'] for r in store.rows('upgraded', 1)] == ['a']
+
+
+def test_filter_all_before_different(store, monkeypatch):
+    from downtify.upgrade import youtube_store  # noqa: PLC0415
+    from downtify.upgrade.youtube_store import (  # noqa: PLC0415
+        NO_COPY_REASONS,
+        RecheckFilter,
+    )
+
+    old = '2026-12-01T10:00:00+00:00'
+    new = '2026-12-09T10:00:00+00:00'
+    now = '2026-12-12T10:00:00+00:00'
+    rows = {}
+    # Every "no slskd copy" reason, tried on two dates, judged by today's
+    # rules, other rules or none remembered.
+    for n, reason in enumerate(NO_COPY_REASONS):
+        for when, label in ((old, 'old'), (new, 'new')):
+            for settings in ('same', 'other', ''):
+                rows[f'{reason}-{label}-{settings or "none"}'] = (
+                    'failed',
+                    reason,
+                    when,
+                    settings,
+                )
+    # Not a verdict on slskd's copies, or not failed: never picked.
+    rows['search_failed'] = ('failed', 'search_failed', old, '')
+    rows['no_tags'] = ('failed', 'no_tags', old, '')
+    rows['upgraded'] = ('upgraded', '', old, '')
+    rows['waiting'] = ('waiting', '', None, '')
+    store.upsert_found([_row(f) for f in rows])
+    for file, (status, reason, when, settings) in rows.items():
+        if when is None:
+            continue
+        monkeypatch.setattr(youtube_store, '_now', lambda when=when: when)
+        store.finish(file, status, reason, settings=settings)
+
+    def picked(flt):
+        found = []
+        while (row := store.next_recheck(flt, exclude=found)) is not None:
+            found.append(row['file'])
+        assert store.count_recheck(flt) == len(found)
+        return set(found)
+
+    no_copy = {f for f, v in rows.items() if v[1] in NO_COPY_REASONS}
+    assert picked(RecheckFilter(before=now)) == no_copy
+    assert picked(RecheckFilter(before='2026-12-05T00:00:00+00:00')) == {
+        f for f in no_copy if '-old-' in f
+    }
+    assert picked(RecheckFilter(before=now, differs_from='same')) == {
+        f for f in no_copy if f.endswith('-other')
+    }
+    assert picked(
+        RecheckFilter(before='2026-12-05T00:00:00+00:00', differs_from='same')
+    ) == {f for f in no_copy if '-old-' in f and f.endswith('-other')}
+    # A song tried exactly at the moment is not "before" it.
+    assert picked(RecheckFilter(before=old)) == set()
+    # In the order of the waiting songs (all from YouTube: by name).
+    assert store.next_recheck(RecheckFilter(before=now))['file'] == min(
+        no_copy
+    )
+
+    per_date = len(NO_COPY_REASONS) * 2
+    assert store.no_copy_counts('same') == {
+        'total': len(no_copy),
+        'different': per_date,
+        'unknown': per_date,
+    }
+    # The list of one reason, with what each song was judged by.
+    listed = store.rows('failed', reason='no_match')
+    assert {r['file'] for r in listed} == {
+        f for f in no_copy if f.startswith('no_match-')
+    }
+    assert {r['settings'] for r in listed} == {'same', 'other', ''}

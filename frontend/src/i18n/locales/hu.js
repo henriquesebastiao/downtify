@@ -1,4 +1,24 @@
 export default {
+  radioSettings: {
+    title: 'Rádió',
+    description: 'Csatlakoztassa a Downtifyt egy SUB/WAVE állomáshoz.',
+    connection: 'SUB/WAVE API-cím',
+    noEndpoint:
+      'Állítsa be a DOWNTIFY_SUBWAVE_URL értékét a Downtify szerveren.',
+    check: 'Kapcsolat ellenőrzése',
+    enable: 'Rádió engedélyezése',
+    enableHint:
+      'A Downtifyban lehetővé teszi a hallgatást és a műsorválasztást.',
+    transition: 'Átmenet típusa',
+    transitionHint: 'Lejátszás előtt lép életbe, ha nincs hallgató.',
+    station: 'Állomásbeállítások',
+    short: 'Rövid átkeverés · 4 mp',
+    steady: 'Kiegyensúlyozott átkeverés · 10 mp',
+    long: 'Hosszú átkeverés · 16 mp',
+    pending: 'Az átmenet alkalmazásra vár.',
+    connected: 'A SUB/WAVE API és a hitelesítés ellenőrizve.',
+    failed: 'A SUB/WAVE beállításait nem sikerült ellenőrizni vagy menteni.',
+  },
   artistSuggestions: {
     title: 'Követhető előadók',
     listening: 'A hallgatásaid alapján',
@@ -303,6 +323,52 @@ export default {
     lengthMinutes: '{minutes} perc',
     lengthHours: '{hours} óra {minutes} perc',
   },
+  covers: {
+    hint: 'A mentett lejátszásilista-képek és albumborítók (cover.jpg) kisebbek lehetnek annál, amit a forrásuk most kínál. A figyelt listák ellenőrzése magától javítja a lista képét, és az album cover.jpg-je követi a nagyobb dalborítót. Ez egyszerre ellenőrzi mindet.',
+    settingsLabel: 'Lejátszási listák és albumok borítóinak javítása',
+    doctorTitle: 'Kis lejátszásilista- és albumborítók',
+    check: 'Borítók ellenőrzése',
+    upgrade: 'Borítók javítása',
+    upgradeThese: {
+      one: '{count} borító javítása',
+      other: '{count} borító javítása',
+    },
+    listing: 'Lejátszási listák és albummappák listázása…',
+    progress: '{done} / {total} · {phase}',
+    phasePlaylists: 'Figyelt lejátszási listák',
+    phaseAlbums: 'Albummappák',
+    stop: 'Leállítás',
+    canUpgrade: {
+      one: '{count} borító lehet nagyobb.',
+      other: '{count} borító lehet nagyobb.',
+    },
+    allBest: 'Minden borító már a lehető legnagyobb.',
+    upgraded: {
+      one: '{count} borító javítva.',
+      other: '{count} borító javítva.',
+    },
+    nothingUpgraded: 'Egyik borítót sem kellett javítani.',
+    otherCounts: '{best} már a legnagyobb, {none} nincs mihez hasonlítani.',
+    failedCount: {
+      one: '{count} nem tölthető le.',
+      other: '{count} nem tölthető le.',
+    },
+    stoppedNote: 'A vége előtt leállítva.',
+    failed: 'Az ellenőrzés hibával leállt. Lásd a naplót.',
+    startFailed: 'Nem sikerült elindítani a borítók ellenőrzését.',
+    listLabel: 'Nagyobb lehetséges borítók',
+    kindPlaylist: 'Lista',
+    kindAlbum: 'Album',
+    size: '{before} → {after} px',
+    itemFailed: 'Nem tölthető le',
+    showMore: 'Több',
+    badgeRunning: 'Ellenőrzés…',
+    badgeCanUpgrade: {
+      one: '{count} lehet nagyobb',
+      other: '{count} lehet nagyobb',
+    },
+    badgeFine: 'Naprakész',
+  },
   maintenance: {
     title: 'Karbantartás',
     subtitle: 'Nagy könyvtári feladatok és a közös memóriájuk.',
@@ -338,12 +404,9 @@ export default {
     part_downloads: 'Kb. {gb} GB az egyidejű letöltésekhez',
     part_headroom: 'Kb. {gb} GB tartalék egy nagy feladathoz',
     runningTitle: 'Most fut',
-    nothingRunning: 'Nem fut semmi.',
     details: 'Részletek',
     pauseStop: 'Szüneteltetés vagy leállítás',
     waitingTitle: 'Sorban áll',
-    startsAfter: '„{title}” után indul',
-    startsWhen: 'Akkor indul, ha az előtte lévők végeztek',
     remove: 'Eltávolítás',
     removeFailed: 'Nem sikerült eltávolítani',
     interruptedTitle: 'Újraindítás miatt leállt',
@@ -351,6 +414,11 @@ export default {
       'Ezek futottak vagy várakoztak, amikor a Downtify újraindult.',
     startAgain: 'Indítás újra',
     startTitle: 'Feladat indítása',
+    ratingsHint:
+      '0–5 csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, mint a dztnr. A csillagok a Beállításokban megadott Navidrome-fiókhoz tartoznak.',
+    ratingsNeedNavidrome:
+      'Kapcsold be a Navidrome-ot a Beállításokban, hogy csillagot adhass a dalaidnak.',
+    ratingsSaveFailed: 'Nem sikerült menteni az értékelési beállításokat',
     start: 'Indítás',
     started: 'Elindítva',
     startFailed: 'A feladatot nem sikerült elindítani',
@@ -360,6 +428,77 @@ export default {
     stateDone: 'Kész',
     stateFailed: 'Sikertelen',
     stateStopped: 'Leállítva',
+    boardTitle: 'Sor',
+    pauseQueue: 'Sor szüneteltetése',
+    resumeQueue: 'Sor folytatása',
+    pausedHint:
+      'A sor szünetel. A futó feladat befejeződik, utána semmi új nem indul, amíg nem folytatod.',
+    heldLowMemory:
+      'Visszatartva: kevés a memória. A sor folytatódik, amint a memória engedi.',
+    nothingQueued: 'Nem fut és nem vár semmi.',
+    next: 'Következő',
+    moveUp: 'Fel',
+    moveDown: 'Le',
+    moveFailed: 'Nem sikerült áthelyezni. Lehet, hogy már elindult.',
+    pauseFailed: 'Nem sikerült módosítani a sort',
+    focusTitle: 'Fókusz mód',
+    focusHint:
+      'Szünetelteti a normál letöltéseket és a figyelések ellenőrzését, és minden letöltési helyet a futó feladatnak ad. Magától kikapcsol, amikor a sor kiürül.',
+    focusOn:
+      'A normál letöltések és a figyelések ellenőrzése várnak. A Fókusz kikapcsol, amikor a sor kiürül.',
+    focusNoJob:
+      'A letöltések várnak. A kezdéshez tegyél egy feladatot a sorba, vagy kapcsold ki a Fókuszt.',
+    focusStaysPaused:
+      'Utána a letöltések szüneteltetve maradnak, ahogy voltak.',
+    focusFailed: 'Nem sikerült módosítani a Fókusz módot',
+    queuedAfter: 'Sorban: {title} után fut',
+    skippedBecause: 'Nem futott le: {reason}',
+    stateSkipped: 'Kihagyva',
+    stateInterrupted: 'Újraindítás miatt leállt',
+    alsoRunning: 'Szintén fut, a soron kívül',
+    causeFailed: '„{title}” hibára futott',
+    causeStopped: '„{title}” leállt',
+    startRunning: 'Fut',
+    startWaiting: 'Várakozik',
+    sectionRunning: 'Fut, {percent}%',
+    sectionPaused: 'Szünetel, {percent}%',
+    sectionPausedShort: 'Szünetel',
+    sectionQueued: 'Sorban, {position}.',
+    sectionLoudness: 'Hangerő',
+    sectionRatings: 'Értékelések a Deezerből',
+    sectionArtistPictures: 'Előadói képek',
+    sharpenHint:
+      'Lecseréli a kicsi, üres vagy rossz alakú előadófotókat és -bannereket egyértelműen élesebbre, ha az előadó valamelyik szolgáltatásánál van ilyen. A saját magad által választott vagy feltöltött képekhez soha nem nyúl.',
+    sharpenLast: 'Utolsó futás: {when} · {state}',
+    sharpenNever: 'Nincs futás a legutóbbiak listájában.',
+    sharpenNow: 'Élesítés most',
+    sharpenDaily: 'Naponta egyszer magától fut.',
+    settingOn: 'Be',
+    settingOff: 'Ki',
+    sectionAiHelper: 'MI-segéd',
+    sectionsNav: 'Karbantartási részek',
+    sectionBusy: 'Fut vagy várakozik',
+    sectionUpgradeCount: {
+      one: '{count} dal javítható',
+      other: '{count} dal javítható',
+    },
+    sectionYoutubeCount: {
+      one: '{count} slskd-másolat nélkül',
+      other: '{count} slskd-másolat nélkül',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} alacsony bitrátájú dal',
+      other: '{count} alacsony bitrátájú dal',
+    },
+    sectionDoctorCount: {
+      one: '{count} probléma található',
+      other: '{count} probléma található',
+    },
+    doctorAiWaiting: {
+      one: 'A MI-segédnek {count} javaslata van',
+      other: 'A MI-segédnek {count} javaslata van',
+    },
+    editInSettings: 'Szerkesztés a Beállításokban',
   },
   nav: {
     main: 'Fő',
@@ -732,6 +871,10 @@ export default {
     pausedBody: 'A folytatásig nem indul új letöltés.',
     pausedKept:
       'A várakozó dalok a sorban maradnak, akkor is, ha a Downtify újraindul vagy frissül.',
+    focusTitle: 'A Fókusz mód be van kapcsolva',
+    focusBody:
+      'A letöltések és a figyelések ellenőrzése addig várnak, amíg a karbantartási sor ki nem ürül. Semmi sem vész el.',
+    focusResume: 'Fókusz kikapcsolása és folytatás',
     emptyTitle: 'A sor üres',
     emptyBody:
       'Keress zenét vagy illessz be egy linket — a letöltések itt jelennek meg.',
@@ -764,6 +907,21 @@ export default {
     fromWatch: 'Innen: {name}',
     fromWatchTitle:
       'A Figyelő ezt a(z) {name} miatt tölti le. Megnyitja a figyelést.',
+    queuedBy: {
+      title: 'Mi tette ezt a dalt a sorba',
+      song: 'Egyetlen dal',
+      playlist: 'Lejátszási lista: {name}',
+      playlistAny: 'Lejátszási lista letöltése',
+      album: 'Album: {name}',
+      albumAny: 'Album letöltése',
+      csv: 'CSV-import: {name}',
+      csvAny: 'CSV-import',
+      doctor: 'Doctor: albumok kiegészítése',
+      backup: 'Visszaállítás mentésből',
+      replace: 'Hang cseréje',
+      low_bitrate: 'Alacsony bitráta jelentés',
+      app: 'Egy zenei alkalmazás kérte',
+    },
     watches: 'Letöltések figyelésekhez',
     watchesHint:
       'A Figyelő figyelései, amelyekből a sorban lévő dalok jönnek. Nyiss meg egyet a szüneteltetéshez vagy leállításhoz.',
@@ -1945,6 +2103,22 @@ export default {
       not_own: 'Vendégszereplés vagy bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} letöltött dal hiányzik a könyvtár mappáiból',
+    heldBody:
+      'Ez nagy része annak a(z) {checked} dalnak, amelyet a figyelések letöltöttek, ezért a Downtify nem felejtette el őket: lehet, hogy egy zenei mappa nincs csatolva vagy nem érhető el. Semmi sem töltődik le újra, amíg nem döntesz. Ha a mappa visszatér, ez a következő óránkénti ellenőrzéskor eltűnik.',
+    heldSample: 'Az első {count} megjelenítése',
+    forget: 'Elfelejtés',
+    forgetTitle: 'Elfelejted a(z) {count} hiányzó dalt?',
+    forgetBody:
+      'A figyeléseik a következő ellenőrzéskor újra letöltik őket. Csak akkor tedd, ha a fájlok tényleg eltűntek, nem pedig ha egy mappa csak offline.',
+    forgotten: 'Elfelejtve: {count}. A figyeléseik újra letöltik őket.',
+    failed: 'Nem sikerült. Elérhető még a Downtify?',
+    removedTitle: 'Elfelejtett dalok, mert hiányzik a fájljuk ({count})',
+    removedBody:
+      'Óránként egyszer a Downtify ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti.',
+    clear: 'Lista ürítése',
+  },
   watchProgress: {
     title: 'Letöltési állapot',
     titleArtists: 'Figyelt előadók: letöltési állapot',
@@ -2074,6 +2248,83 @@ export default {
       'Akkor jelennek meg itt, amikor egy ellenőrzés letölti vagy megtalálja őket a könyvtáradban.',
     nextTry: 'következő próba {when}',
     nextTryNextCheck: 'újrapróbálva a következő ellenőrzéskor',
+  },
+  songDetails: {
+    menu: 'Dal részletei',
+    title: 'Dal részletei',
+    body: 'Mit mentett a Downtify erről a fájlról, és hogyan párosul a Navidrome-ban.',
+    failed: 'Nem sikerült betölteni a részleteket. Elérhető még a Downtify?',
+    fileTitle: 'Fájl',
+    stored: 'Mentve mint',
+    onDisk: 'A szerveren',
+    missing: 'A fájl hiányzik',
+    size: 'Méret',
+    modified: 'Módosítva',
+    tagsTitle: 'Címkék a fájlban',
+    tag: {
+      title: 'Cím',
+      artists: 'Előadók',
+      album: 'Album',
+      album_artist: 'Album előadója',
+      track_number: 'Sorszám',
+      year: 'Év',
+      duration: 'Hossz',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'A Downtify mentette',
+    spotify: 'Spotify-dal',
+    provider: 'Letöltve innen',
+    watches: 'Figyelések',
+    watchCount: { one: '{count} figyelésben', other: '{count} figyelésben' },
+    contentKey: 'Tartalomkulcs',
+    none: 'Nincs',
+    unknown: 'Ismeretlen',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'A Navidrome nincs beállítva, vagy a lejátszási listák szinkronizálása ki van kapcsolva.',
+    savedId: 'Mentett dalazonosító:',
+    noSavedId: 'Ehhez a fájlhoz még nincs mentett Navidrome-dalazonosító.',
+    savedBy: {
+      content_key: 'a fájl tartalma alapján',
+      filename: 'a fájlnév alapján',
+      spotify_id: 'a Spotify-azonosító alapján',
+      earlier: 'korábban találva',
+    },
+    check: 'Ellenőrzés a Navidrome-ban most',
+    unreachable:
+      'A Navidrome nem érhető el. Ellenőrizd a címét és a bejelentkezést a Beállításokban.',
+    savedFound:
+      'A mentett azonosító még mindig egy dal a Navidrome-ban: {title}.',
+    savedGone:
+      'A mentett azonosító már nincs a Navidrome-ban (egy újraolvasás vagy áthelyezett fájl megváltoztatja az azonosítókat).',
+    verdict: {
+      matched:
+        'A Navidrome-ban megvan ez a dal, így a lejátszási listák tartalmazhatják.',
+      moved:
+        'A Navidrome-ban megvan ez a dal, de más azonosítóval, mint a mentett.',
+      savedGone: 'A Navidrome-ban nincs ehhez a fájlhoz illő dal.',
+      noMatch:
+        'A Navidrome talált dalokat, de egyik sem ment át a lenti ellenőrzéseken.',
+      noResults:
+        'A Navidrome keresése semmit sem talált ehhez a dalhoz. Beolvasta már a Navidrome a mappáját?',
+    },
+    method: {
+      path: 'fájlútvonal alapján párosítva',
+      tags: 'címkék és hossz alapján párosítva',
+      title_artist: 'cím, előadó és hossz alapján párosítva',
+      title: 'cím és hossz alapján párosítva',
+      any: 'párosítva',
+    },
+    searches: 'A Downtify keresései',
+    found: { one: '{count} találat', other: '{count} találat' },
+    fallback: 'tartalék',
+    offered: 'A Navidrome által kínált dalok',
+    checks: {
+      path: 'útvonal',
+      title: 'cím',
+      artist: 'előadó',
+      length: 'hossz',
+    },
   },
   origin: {
     menu: 'Honnan jött',
@@ -2400,6 +2651,10 @@ export default {
     pacingGroup: 'Ütemezés',
     parallel: 'Párhuzamos letöltések',
     parallelHint: 'Hány dal töltődik le vagy szinkronizálódik egyszerre.',
+    maintenanceSlots: 'Helyek a karbantartásnak',
+    maintenanceSlotsHint:
+      'Extra letöltési helyek, amelyeket csak a karbantartási feladatok használnak: Alacsony bitráta cseréje és YouTube-letöltések javítása. A normál letöltések soha nem veszik el őket, és a karbantartás sem az övéiket. Ki: a Párhuzamos letöltéseken osztoznak.',
+    maintenanceSlotsOff: 'Ki (közös)',
     delay: 'Szünet a letöltések között',
     delayHint:
       'Várakozik a dalok között, hogy nagy listáknál kevésbé tűnjön botnak.',
@@ -2482,8 +2737,16 @@ export default {
     lyricsSyncedOnlyHint:
       'Az időbélyeg nélküli dalszövegeket kihagyja, és a következő szolgáltatót kérdezi. A Könyvtár feljavítása ekkor a csak sima szöveggel rendelkező számokat hiányzónak veszi. A szinkronizált szöveg ezután lecseréli, a fájl saját címkéiben is.',
     ratingsGroup: 'Értékelések a Deezerről',
-    ratingsHint:
-      'A Navidrome-ban lévő daloknak 0–5 csillagot ad aszerint, mennyire népszerűek a Deezeren, mint a dztnr. A csillagok a fenti Navidrome-fiókhoz tartoznak.',
+    ratingsMoved: 'Átkerült a Karbantartásba',
+    ratingsMovedHint:
+      'A dalok Deezer alapú értékelésének most saját panelje van a Karbantartás oldalon, a többi könyvtári feladat mellett.',
+    ratingsOpenMaintenance: 'Karbantartás megnyitása',
+    loudnessMoved: 'Átkerült a Karbantartásba',
+    loudnessMovedHint:
+      'A könyvtár hangerejének mérése mostantól külön szakaszt kapott a Karbantartás oldalon, a többi könyvtári feladat mellett.',
+    doctorMoved: 'Átkerült a Karbantartásba',
+    doctorMovedHint:
+      'A könyvtár hibáinak keresése (duplikátumok, maradványok, sérült dalok) mostantól a Doktor szakasz a Karbantartás oldalon, a többi könyvtári feladat mellett.',
     ratingsRepeat: 'Ismétlés',
     ratingsRepeatOff: 'Ki',
     ratingsRepeatDaily: 'Naponta',
@@ -2574,13 +2837,16 @@ export default {
         'Ez a fiók nem indíthat könyvtárvizsgálatot — a Navidrome ezt csak adminisztrátoroknak engedi. Add meg az admin felhasználónevet és jelszót, hogy az új számok előbb megjelenjenek.',
       scan_not_admin_separate:
         'A megadott admin fiók nem adminisztrátor, ezért nem indíthat könyvtárvizsgálatot.',
+      paths_real:
+        'A Navidrome megmondja a Downtifynak, hol vannak a fájljai, így a dalok fájl alapján párosulnak.',
+      paths_generated:
+        'A Navidrome elrejti, hol vannak a fájljai, ezért néhány dal kimaradhat a lejátszási listákból. A Navidrome-ban nyisd meg a Players oldalt, szerkeszd a(z) „{detail}” lejátszót, és kapcsold be a Report Real Path beállítást.',
       scan_bad_admin:
         'A Navidrome elutasította az admin felhasználónevet vagy jelszót.',
     },
     navidromeSync: 'Listák létrehozása a Navidrome-ban',
     navidromeSyncHint:
       'Listaletöltések és figyelő-ellenőrzések után azonos nevű listát tart fenn a Navidrome-ban.',
-    doctor: 'Doktor',
     navidromeM3uImport: 'A Navidrome importálja az M3U lejátszási listákat',
     navidromeM3uImportHint:
       'A Navidrome minden M3U-ból, amit a Downtify ír, borítóval ellátott listát készít. Bekapcsolva a Downtify nem hoz létre másodikat az API-n keresztül.',
@@ -3185,6 +3451,10 @@ export default {
     task_ratings: 'Csillagos értékelések',
     task_wanted: 'Hiányzók pótlása',
     task_backup: 'Biztonsági mentések',
+    task_loudness: 'Hangosság mérése',
+    task_low_bitrate: 'Alacsony bitráta jelentés: jobb példányok keresése',
+    task_youtube_upgrade: 'YouTube-letöltések feljavítása',
+    task_covers: 'Lejátszási listák és albumok borítóinak javítása',
     phase_start: 'Elindult',
     phase_progress: 'Haladás',
     phase_finish: 'Kész',
@@ -3219,6 +3489,8 @@ export default {
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_memory: 'Tele a memória: a nehéz feladatok várnak',
+    event_maintenance:
+      'Karbantartás: egy feladat a sorára vár, nem tud elindulni, vagy egy újraindítás leállította',
     event_spotify:
       'A Spotify megváltoztatta a lejátszóját: magától javítva, vagy elromlott',
   },
@@ -3861,9 +4133,8 @@ export default {
     hasCover: 'Van borítója',
     keeps: 'Megmarad',
     ai: {
-      title: 'MI-segéd',
-      hint: 'Egy MI-asszisztens, például Claude, átnézheti veled, amit a Doctor talált. Mondd el egyszerűen, mit szeretnél: elmagyarázza az egyes csoportokat és javasol, a döntés a tiéd.',
-      helper: 'MI-segéd',
+      hint: 'Engedd, hogy egy MI-asszisztens, például Claude vagy ChatGPT veled együtt gondozza a könyvtáradat: a Doctor találatait, a letöltéseket, a figyeléseket, az átalakításokat és a fejlesztéseket. Mondd el egyszerűen, mit szeretnél: elmagyarázza, javasolja, mit tegyetek, és te döntesz.',
+      status: 'Állapot',
       offHint:
         'Kikapcsolva. Indítsd el, ha segítség kell. Magától leáll 2 óra használaton kívüli idő után, és amikor a Downtify újraindul.',
       connected:
@@ -3872,8 +4143,6 @@ export default {
         'Bekapcsolva · asszisztens csatlakozására vár · {minutes} perc használaton kívüli idő után leáll',
       start: 'MI-segéd indítása',
       stop: 'Leállítás',
-      on: 'Bekapcsolva',
-      waitingBadge: '{count} átnézendő',
       whoTitle: 'Mely MI-alkalmazások csatlakozhatnak',
       whoCode:
         'A Claude Code (terminálban vagy a Claude asztali alkalmazásban) olyan gépen, amely eléri ezt a szervert, az otthoni hálózaton vagy Tailscale-en.',
@@ -3884,7 +4153,7 @@ export default {
       whoChatgpt:
         'A ChatGPT: a fejlesztői mód kell hozzá (nem minden csomagban), és ugyanilyen internetes elérés.',
       scope:
-        'A Doctor minden részén segít: duplikált listák, duplikált dalok (a remixek és más változatok is, amelyeket az ellenőrzés nem csoportosít), új Spotify-azonosítóval újra letöltött dalok, slskd-maradékok és Navidrome. Megnéz és javasol; semmi sem változik, amíg egy javaslatot nem alkalmaznak.',
+        'A Doctor minden részével dolgozik (ismétlődő lejátszási listák és dalok, új Spotify-azonosítóval ismételt letöltések, slskd-maradékok, Navidrome), és a könyvtár többi részével is: a letöltési sorral és a sikertelen dalokkal, a figyelésekkel és azzal, ami hiányzik belőlük, átalakítandó, újra letöltendő, kiegészítendő vagy fejlesztendő dalok keresésével, a lejátszási listákkal és a zenei lomtárral. Bármikor körülnézhet és ellenőrzéseket indíthat; semmi sem változik, amíg nem alkalmazol egy javaslatot.',
       connectTitle: 'Asszisztens csatlakoztatása',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3896,7 +4165,7 @@ export default {
       otherHint:
         'Bármely alkalmazás, amely HTTP-n beszél MCP-t: add meg neki ezt a címet és fejlécet.',
       keyHint:
-        'A kulcs a segéd minden indításakor megváltozik, és leállításkor érvényét veszti. Tartsd meg magadnak: amíg a segéd fut, akinél megvan, módosíthatja a listáidat.',
+        'A kulcs a segítő minden indításakor megváltozik, és leállításkor érvényét veszti. Tartsd meg magadnak: amíg a segítő fut, bárki, akinél ott van, adminként használhatja a könyvtáradat.',
       copy: 'Másolás',
       copied: 'Kimásolva',
       copyFailed:
@@ -3905,10 +4174,11 @@ export default {
       firstHint:
         'Kezdésnek illeszd be ezt, aztán mondd el a saját szavaiddal, mit szeretnél.',
       firstMessage:
-        'Használd a downtify-doctor eszközöket, hogy segíts rendet rakni a Downtify-könyvtáramban. Kezdd a get_overview hívással (futtass ellenőrzést, ha régi), aztán mondd el egyszerűen, mit talált a Doctor az egyes részekben. Egyszerre egy részt nézz át: minden találatnál magyarázd el, mi van benne, mi a különbség, és mit javasolsz. Ne alkalmazz semmit: tegyél javaslatokat, hogy átnézhessem őket a Downtifyban.',
-      canApply: 'Az asszisztens alkalmazhatja, amit a csevegésben jóváhagysz',
+        'Használd a downtify eszközöket, hogy segíts gondozni a Downtify-könyvtáramat. Kezdd a get_overview és a get_tasks hívással (futtass ellenőrzést, ha régi), aztán mondd el egyszerűen, mit talált a Doctor, és mi igényel még figyelmet: sikertelen letöltések, átalakítandó dalok, hibás dalok, hiányos albumok. Egyszerre egy dolgot nézz át: magyarázd el, mit találtál, és mit javasolsz. Ne alkalmazz semmit: tegyél javaslatokat, hogy átnézhessem őket a Downtifyban.',
+      canApply:
+        'Az asszisztens elvégezheti a csevegésben jóváhagyott változtatásokat',
       canApplyHint:
-        'Ki: itt nyomod meg az Alkalmazás gombot. Be: ha a csevegésben igent mondasz, az asszisztens maga alkalmazhatja ezeket a javaslatokat. A segéd minden indításakor újra kikapcsol.',
+        'Ki: itt nyomod meg az Alkalmaz gombot. Be: amint a csevegésben igent mondasz, az asszisztens maga végezheti el ezeket a változtatásokat (letöltések, átalakítások, fejlesztések, javítások). A segítő minden indításakor újra kikapcsol.',
       suggestionsTitle: 'Az asszisztens javaslatai',
       none: 'Még nincs javaslat.',
       decisionMerge: 'Összevonás',
@@ -3946,6 +4216,26 @@ export default {
         songs: 'Duplikált dalok',
         slskd: 'slskd-maradékok',
         navidrome: 'Navidrome',
+        actions: 'Könyvtári feladatok',
+      },
+      action: {
+        download: 'Dalok letöltése ({count})',
+        playlist_missing: 'Egy lejátszási lista hiányzó dalainak letöltése',
+        wanted: 'A figyelt előadóktól hiányzók letöltése',
+        watch: 'Lejátszási lista vagy előadó figyelése',
+        check_watch: 'Figyelések ellenőrzése most ({count})',
+        convert: 'Átalakítás MP3-ba ({count})',
+        redownload: 'Hibás dalok újbóli letöltése ({count})',
+        complete_albums: 'Albumok kiegészítése ({count})',
+        library_upgrade: 'Borítók, dalszövegek és címkék fejlesztése',
+        youtube_upgrade: 'YouTube-letöltések fejlesztése',
+        low_bitrate: 'Alacsony bitrátájú fájlok cseréje ({count})',
+        loudness: 'Hangerő mérése',
+        ratings: 'Értékelések írása a Navidrome-ba',
+        restore: 'Visszaállítás a zenei lomtárból ({count})',
+        create_playlist: 'Lejátszási lista létrehozása',
+        edit_playlist: 'Lejátszási lista módosítása ({count})',
+        rename_playlist: 'Lejátszási lista átnevezése',
       },
       ndKind: {
         import: 'M3U-ból importálva',
@@ -4198,7 +4488,6 @@ export default {
     title: 'Alacsony bitráta jelentés',
     subtitle:
       'Egy bitráta alatti fájlok, és jobb másolatok a Soulseekről a cseréjükhöz.',
-    backToUpgrade: 'Könyvtár feljavítása',
     adminOnly: 'Ezt csak adminok láthatják',
     howItWorks:
       'Semmi sem változik, amíg jóvá nem hagysz egy másolatot. A Keresés a Soulseeken (slskd) néz körül, és semmit sem ír. A Csere letölti a választott másolatot, átadja neki a régi fájl címkéit, borítóját és dalszövegét, átviszi rá az összes lejátszási listát, kedvelést és értékelést, a régi fájlt pedig a zenei kukába teszi, ahonnan visszaállíthatod.',
@@ -4314,7 +4603,6 @@ export default {
     title: 'YouTube-letöltések feljavítása',
     subtitle:
       'Cseréld a YouTube-ról jött dalokat valódi minőségű Soulseek-másolatokra.',
-    backToUpgrade: 'Könyvtár feljavítása',
     adminOnly: 'Ezt csak adminok láthatják',
     trueQualityTitle: 'Amit a YouTube valójában ad',
     trueQuality:
@@ -4460,6 +4748,34 @@ export default {
       failed:
         'Valami váratlan hiba történt. Nyomd meg az Újra gombot; a szervernapló tartalmazza a részleteket.',
     },
+    rechecking: 'Újraellenőrzés…',
+    tried:
+      'Nincs slskd-másolat, kipróbálva: {date}, ezekkel: {formats}, {kbps} kbps-től, hossz {seconds} s vagy {percent}% eltéréssel (mixek: {mix}%)',
+    triedNoSettings:
+      'Nincs slskd-másolat, kipróbálva: {date}. A beállításokat akkor még nem mentette el a program.',
+    otherSettings: 'A mostanitól eltérő beállítások',
+    listCut: 'Csak az első {count} dal látható a listán.',
+    recheck: {
+      title: 'slskd-másolat nélküli dalok újraellenőrzése',
+      hint: 'Újra keres a Soulseeken azokra a dalokra, amelyekhez nem volt elég jó másolat, a jelenlegi beállításaiddal. Semmit nem ellenőriz újra, amíg meg nem nyomod a gombot.',
+      all: 'Mind',
+      before: 'Egy dátum előtt kipróbáltak',
+      different: 'A mostanitól eltérő beállításokkal kipróbáltak',
+      unknown: {
+        one: '{count} dalt azelőtt próbált ki a Downtify, hogy a beállításokat mentette volna, ezért nem része ennek a választásnak.',
+        other:
+          '{count} dalt azelőtt próbált ki a Downtify, hogy a beállításokat mentette volna, ezért nem részei ennek a választásnak.',
+      },
+      whatCounts:
+        'Itt ennyi számít: a Kerülendő formátumok és a hossz-tűrések. Ez a feladat mindig legalább 256 kbps-t kíván, bármit mond az slskd minimális bitrátája.',
+      button: {
+        one: '{count} dal újraellenőrzése',
+        other: '{count} dal újraellenőrzése',
+      },
+      dateLabel: 'Ennél korábban kipróbáltak',
+      running: 'Újraellenőrzés folyik.',
+      queued: 'Egy újraellenőrzés a sorára vár.',
+    },
     errors: {
       slskd_off:
         'A Soulseek (slskd) ki van kapcsolva vagy nincs beállítva. Kapcsold be a Beállítások → Hangforrások alatt.',
@@ -4467,6 +4783,10 @@ export default {
       library_only:
         'A csak könyvtár mód be van kapcsolva, így semmit sem lehet letölteni.',
       not_ready: 'A Downtify még indul. Próbáld újra egy pillanat múlva.',
+      bad_date: 'Előbb válassz egy dátumot.',
+      nothing_to_recheck:
+        'Egy dal sem felel meg ennek a választásnak, ezért semmi nem indult el.',
+      recheck_running: 'Már fut egy újraellenőrzés.',
       failed: 'Valami hiba történt.',
     },
   },

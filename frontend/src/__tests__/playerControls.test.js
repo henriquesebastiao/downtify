@@ -73,6 +73,6 @@ describe('planControls (issue #552)', () => {
 
   it('a roomy phone still keeps Now playing and the lyrics in the menu', () => {
     const plan = planControls(1000, ALL, { phone: true })
-    expect(plan.overflow).toEqual(['nowPlaying', 'lyrics'])
+    expect(plan.overflow).toEqual(['sleepTimer', 'nowPlaying', 'lyrics'])
   })
 })

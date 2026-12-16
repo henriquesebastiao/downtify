@@ -262,6 +262,7 @@ async def _restore_songs(
         '',
         generate_m3u=False,
         user_id=deps.request_user_id(request),
+        queued_by='backup',
     )
     queued = len(result.get('job_ids') or []) or len(missing)
     return len(missing), queued

@@ -448,12 +448,18 @@ function menuItems(row) {
     const at = queueAt >= 0 ? queueAt + 1 : 3
     items.splice(at, 0, { divider: true }, ...addItems)
   }
+  if (props.context?.manual || props.context?.imported) {
+    // Playlist editing is scoped to this collection. File deletion remains
+    // available from the library.
+    const fileDelete = items.find((item) => item.icon === 'trash')
+    if (fileDelete) fileDelete.hidden = true
+  }
   if (props.context?.manual && props.context?.playlistName) {
     const playlist = playlistActions
       .manuals()
       .find((item) => item.name === props.context.playlistName)
     if (playlist) {
-      const trashAt = items.findIndex((item) => item.danger)
+      const trashAt = items.findIndex((item) => item.icon === 'trash')
       items.splice(trashAt >= 0 ? trashAt : items.length, 0, {
         label: t('playlists.removeTrack'),
         icon: 'x',

@@ -325,7 +325,8 @@ describe('queue index lifecycle', () => {
   })
 
   it('retries the same reactive item with an explicitly selected source', async () => {
-    const item = tracker.appendSong({ song_id: 'a' })
+    const url = 'https://open.spotify.com/track/a'
+    const item = tracker.appendSong({ song_id: 'a', url })
     item.setError()
     const result = await manager.retryWithAudio(item.song, 'generated-video')
     expect(tracker.downloadQueue.value).toHaveLength(1)
@@ -333,6 +334,7 @@ describe('queue index lifecycle', () => {
     expect(item.song.youtube_id).toBe('generated-video')
     expect(fixture.api.download).toHaveBeenCalledWith({
       song_id: 'a',
+      url,
       youtube_id: 'generated-video',
     })
     expect(result.filename).toBe('generated.mp3')
@@ -447,7 +449,11 @@ describe('queue index lifecycle', () => {
   })
 
   it('retries with a SoundCloud track instead of an earlier video', async () => {
-    const item = tracker.appendSong({ song_id: 'a', youtube_id: 'old-video' })
+    const item = tracker.appendSong({
+      song_id: 'a',
+      url: 'https://open.spotify.com/track/a',
+      youtube_id: 'old-video',
+    })
     item.setError()
     const url = 'https://soundcloud.com/artist/track'
     await manager.retryWithAudio(item.song, url, 'soundcloud')
@@ -456,6 +462,49 @@ describe('queue index lifecycle', () => {
     const sent = fixture.api.download.mock.calls.at(-1)[0]
     expect(sent.soundcloud_url).toBe(url)
     expect(sent.youtube_id).toBeUndefined()
+  })
+
+  it.each([
+    ['a row queued to match by metadata', { _match_by_metadata: true }],
+    ['a search result', { download_by_metadata: true }],
+  ])('downloads the pasted video for %s', async (_row, mark) => {
+    const item = tracker.appendSong({
+      song_id: 'deezer-1',
+      url: 'https://www.deezer.com/track/1',
+      source: 'deezer',
+      ...mark,
+    })
+    item.setError()
+    await manager.retryWithAudio(item.song, 'pasted-video')
+    // Either mark has the server search again and drop the video it is given.
+    const sent = fixture.api.download.mock.calls.at(-1)[0]
+    expect(sent.youtube_id).toBe('pasted-video')
+    expect(sent._match_by_metadata).toBeUndefined()
+    expect(sent.download_by_metadata).toBeUndefined()
+    expect(item.song._match_by_metadata).toBeUndefined()
+    expect(item.song.download_by_metadata).toBeUndefined()
+  })
+
+  it('sends the pasted link of a URL-less import to the search queue', async () => {
+    // What an import's song looks like once "Retry" has marked it.
+    const failed = job('csv:import:0', { status: 'error' })
+    failed.song._match_by_metadata = true
+    send(failed)
+    const item = tracker.getBySong(failed.song)
+    await manager.retryWithAudio(item.song, 'pasted-video')
+
+    // The URL endpoint has no URL to take such a song by.
+    expect(fixture.api.download).not.toHaveBeenCalled()
+    const { songs, generate_m3u } =
+      fixture.api.downloadBatch.mock.calls.at(-1)[0]
+    expect(generate_m3u).toBe(false)
+    expect(songs).toHaveLength(1)
+    expect(songs[0].song_id).toBe('csv:import:0')
+    expect(songs[0].youtube_id).toBe('pasted-video')
+    expect(songs[0]._match_by_metadata).toBeUndefined()
+    expect(tracker.downloadQueue.value).toHaveLength(1)
+    expect(tracker.getBySong(failed.song)).toBe(item)
+    expect(item.state).toBe('queued')
   })
 
   it('batches resubmitted songs without replacing their items', async () => {
@@ -467,6 +516,44 @@ describe('queue index lifecycle', () => {
     expect(tracker.downloadQueue.value).toHaveLength(2)
     expect(tracker.queueVersion.value).toBe(before + 1)
     expect(fixture.api.downloadBatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('says when a retried audio replacement waits its turn', async () => {
+    const { useUi } = await import('../model/ui')
+    const ui = useUi()
+    ui.toasts.value = []
+    fixture.api.replaceAudio.mockResolvedValueOnce({
+      status: 202,
+      data: { waiting: true, position: 1, run_id: 'r1', file: 'a.mp3' },
+    })
+    const song = {
+      song_id: 'replace:a',
+      replace: { file: 'a.mp3', video_id: 'old' },
+    }
+    const item = tracker.appendSong(song)
+    item.setError()
+    await manager.retryWithAudio(song, 'new')
+    expect(item.state).not.toBe('error')
+    expect(ui.toasts.value).toHaveLength(1)
+  })
+
+  it('says when a retried low-bitrate replacement waits its turn', async () => {
+    const { useUi } = await import('../model/ui')
+    const ui = useUi()
+    ui.toasts.value = []
+    fixture.api.lowBitrateReplace = vi.fn().mockResolvedValueOnce({
+      status: 202,
+      data: { waiting: true, position: 1, queued: ['a.mp3'], refused: [] },
+    })
+    const song = {
+      song_id: 'low-bitrate:a.mp3',
+      low_bitrate: { file: 'a.mp3', candidate: 'c1' },
+    }
+    const item = tracker.appendSong(song)
+    item.setError()
+    await manager.retry(song)
+    expect(item.state).not.toBe('error')
+    expect(ui.toasts.value).toHaveLength(1)
   })
 
   it('continues retrying audio replacement through its original route', async () => {

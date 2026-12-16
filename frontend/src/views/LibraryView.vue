@@ -5,10 +5,10 @@
     <PageHeader :title="t('library.title')" :subtitle="summary">
       <ExternalPlaylistImport v-if="tab === 'playlists'" />
       <UiButton
-        v-if="library.trackCount.value"
+        v-if="auth.isAdmin.value && library.trackCount.value"
         variant="ghost"
         icon="wand"
-        :to="{ name: 'Upgrade' }"
+        :to="{ name: 'Maintenance', hash: '#library-upgrade' }"
       >
         <span class="max-sm:sr-only">{{ t('library.upgrade') }}</span>
       </UiButton>

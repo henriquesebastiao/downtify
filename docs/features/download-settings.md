@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Open **Settings** from the sidebar (on phones: **More → Settings**). The page is split into sections — General, Audio sources, Downloads & files, Tags & lyrics, Navidrome, Library and About. Changes are held until you press **Save changes** in the bar that appears at the bottom; leaving the page with unsaved changes asks first. Settings are saved to disk and survive container restarts.
 
-To find one setting, type a few words of its name — or of what it does — into **Search settings** at the top of the page, for example *cover*, *Discord* or *broken songs*. Results list settings, buttons such as a Doctor check, and whole sections, each with the section it lives in. Pick one (or press **Enter** for the first) and the page opens that section, scrolls to it and lights it up for a moment. Only the sections you can open are searched.
+To find one setting, type a few words of its name — or of what it does — into **Search settings** at the top of the page, for example *cover*, *Discord* or *diagnostics*. Results list settings, buttons such as **Export diagnostics**, and whole sections, each with the section it lives in. Pick one (or press **Enter** for the first) and the page opens that section, scrolls to it and lights it up for a moment. Only the sections you can open are searched.
 
 ## Format
 
@@ -95,6 +95,17 @@ Controls how many songs are downloaded simultaneously. Pick a preset (1, 2, 3, 5
 | **up to 30** | Best for very fast connections; uses more CPU and bandwidth, and increases the chance of YouTube rate-limiting you. |
 
 The limit applies to every batch download — playlist/album downloads, the batch queue endpoint, and CSV [library imports](library-import.md) — and to **[Existing music folders](external-library.md)** Sync lookups (lyrics, covers, genre). It applies to [Playlist Monitor](playlist-monitor.md) checks too: a watch's downloads wait for a free slot like any other, showing as waiting in the queue, so adding many watches at once, **Check now** or **Download all missing** never runs more downloads than this. Each watch also uses every free slot: an artist or playlist watch downloads as many of its songs at once as this allows, rather than one after another. Changing this value in Settings takes effect immediately without a restart; the server clamps any value outside `1–30`.
+
+## Slots for maintenance
+
+Download slots kept only for maintenance jobs: replacing songs from the [low-bitrate report](low-bitrate-report.md) and [Upgrade YouTube downloads](youtube-upgrade.md). **Replace audio** in the Library is a fix you make by hand, so it keeps using the normal slots. Choose **Off (shared)**, the default, or **1 to 8**.
+
+- **Off**: these jobs share the **Parallel downloads** slots with every other download, as before.
+- **1 to 8**: they get that many slots of their own, on top of **Parallel downloads**. Normal downloads never use them, and maintenance jobs never use the normal ones, so a long upgrade doesn't wait for your downloads and your downloads never wait for it. With 8 parallel downloads and 2 slots for maintenance, up to 10 songs download at once.
+
+**Upgrade YouTube downloads** then works on as many songs at once as there are slots, and no longer waits for your own downloads to finish (a paused download queue still holds it). The slskd searches and transfers of these jobs use the same slots. The recommended container limit on the [Maintenance](maintenance.md) page counts these slots as downloads. A change takes effect without a restart.
+
+While [Focus mode](maintenance.md#focus-mode) is on, these jobs and **Replace audio** use every slot together.
 
 ## Delay between downloads
 

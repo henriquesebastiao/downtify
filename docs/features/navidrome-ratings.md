@@ -8,7 +8,7 @@ Give the songs in your [Navidrome](https://www.navidrome.org/) library 0–5 sta
 
 It is a port of [dztnr](https://github.com/scatolo/dztnr) (MIT licence), itself a fork of [sptnr](https://github.com/krestaino/sptnr) by Kevin Restaino. The search, the star scale and the options work the way they do there.
 
-It lives in **Settings → Navidrome**, in the **Ratings from Deezer** group below the login. Only admins see it, and only while **Use Navidrome** is on (see [slskd & Navidrome](slskd-navidrome.md)). It uses the Navidrome login saved there.
+It lives on the [Maintenance](maintenance.md) page, in the **Ratings from Deezer** section, beside the other library jobs (it used to be in **Settings → Navidrome**, which now links to it). Only admins see it. It needs **Use Navidrome** on (see [slskd & Navidrome](slskd-navidrome.md)) and uses the Navidrome login saved there; while Navidrome is off, the section has a button to that setting.
 
 ::: info Where the stars live
 The stars belong to that Navidrome account and are kept in Navidrome's database, not in your music files. Other Navidrome accounts don't see them.
@@ -58,7 +58,7 @@ The top song is the highest popularity among the artist's top 100 songs on Deeze
 | **Skip favourites** | Off | Leaves the songs you have marked as favourites alone. |
 | **Grading** | **Worldwide popularity** | How popularity becomes stars, as above. |
 
-The options are saved with the page's **Save** button. **Run now** and **Preview** use the options currently on the page, saved or not.
+Each option is saved as soon as you change it. **Run now** and **Preview** use the options on the panel.
 
 ## Running it
 
@@ -66,7 +66,11 @@ The options are saved with the page's **Save** button. **Run now** and **Preview
 - **Preview** looks everything up and lists the stars each song would get, changing nothing in Navidrome. It takes as long as a real run.
 - **Stop** ends a run that is going. Stars already given are kept.
 
-While it runs the page shows **{done} of {total} songs**. After a run it shows how many songs were rated, skipped and not found on Deezer. A finished preview lists the songs with their Deezer popularity and the stars they would get, and the songs **Not found on Deezer**.
+While it runs the page shows **{done} of {total} songs**. After a run it shows how many songs were rated, skipped and not found on Deezer.
+
+The finish notification (Discord and the other channels) splits the library further, each count with its share of the library: **Rated**, **Already had stars** (skipped by **Skip songs that have stars**: after the first run this is usually most of the library), **Starred (left alone)** (with **Skip favourites**), **Done before a restart** (albums an earlier run had finished before it was cut off, so the resumed run does not redo them), **Left the library**, **Not found on Deezer**, and the **Library** size. Reasons with no songs are left out.
+
+A finished preview lists the songs with their Deezer popularity and the stars they would get, and the songs **Not found on Deezer**.
 
 ::: tip Try a Preview first
 A Preview shows what a real run would do, so you can try the **Grading** and **Skip** options before any star changes.

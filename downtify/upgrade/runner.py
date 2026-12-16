@@ -53,6 +53,7 @@ from mutagen import File as MutagenFile
 
 from downtify.downloads.downloader import embed_lyrics, embed_metadata
 from downtify.downloads.queue import queue_pause
+from downtify.library import album_covers
 from downtify.library.cache_keys import file_content_key
 from downtify.library.catalog import (
     UPGRADE_STAGING_MARKER,
@@ -694,6 +695,9 @@ def _write_upgrade(
     if not _commit(stage):
         staged_lrc.unlink(missing_ok=True)
         return 'The rewritten file did not verify; kept the original'
+    if artwork.data:
+        # The album folder's cover.jpg follows the bigger cover.
+        album_covers.follow_song_cover(full.parent, artwork.data)
     if new_lyrics is not None and staged_lrc.exists():
         dest_lrc = lyrics_mod.lrc_path_for(full)
         dest_lrc.parent.mkdir(parents=True, exist_ok=True)
@@ -1157,6 +1161,9 @@ class LibraryUpgradeRunner:
         self._scan_total = 0
         self._last_publish = 0.0
         self._finalization_error = ''
+        #: ``(run id, why)`` when that run's scan crashed (it is then
+        #: cancelled): the notifications say "failed", not "stopped".
+        self._scan_error: Optional[tuple[int, str]] = None
 
     # -- helpers --
     def _publish(
@@ -1202,6 +1209,8 @@ class LibraryUpgradeRunner:
             payload.update(extra)
         if self._finalization_error:
             payload['finalization_error'] = self._finalization_error
+        if self._scan_error and self._scan_error[0] == int(run['id']):
+            payload['scan_error'] = self._scan_error[1]
         if self.deps.audio_replacement is not None:
             payload['replacements'] = (
                 self.deps.audio_replacement.store.summary(int(run['id']))
@@ -1357,8 +1366,9 @@ class LibraryUpgradeRunner:
                 self.db.set_categories(run_id, list(options.categories))
                 self._begin(run_id, options)
                 return
-        except Exception:
+        except Exception as exc:
             logger.opt(exception=True).error('Library upgrade scan failed')
+            self._scan_error = (run_id, str(exc)[:200] or type(exc).__name__)
             self.db.set_state(run_id, STATE_CANCELLED)
         self._publish()
 

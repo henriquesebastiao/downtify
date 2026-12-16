@@ -205,7 +205,7 @@ def doctor(monkeypatch, tmp_path):
         doctor_routes._job.update(job)
         return dict(job)
 
-    def start_dedupe(payload, user_id, *, grouped=True):
+    async def dedupe_one(payload, user_id, *, grouped=True):
         calls['dedupe'].append((
             payload.keep,
             payload.remove,
@@ -226,7 +226,7 @@ def doctor(monkeypatch, tmp_path):
         calls['nd'].append((payload.delete, payload.enable_m3u_import))
         return start_job('navidrome')
 
-    monkeypatch.setattr(doctor_routes, 'start_dedupe', start_dedupe)
+    monkeypatch.setattr(doctor_routes, 'dedupe_one', dedupe_one)
     # The music trash knows every file (by its ISRC) unless a test says
     # otherwise.
     monkeypatch.setattr(
@@ -238,8 +238,10 @@ def doctor(monkeypatch, tmp_path):
         ],
     )
     monkeypatch.setattr(doctor_routes, 'duplicates_keep', duplicates_keep)
-    monkeypatch.setattr(doctor_routes, 'slskd_clean', slskd_clean)
-    monkeypatch.setattr(doctor_routes, 'navidrome_repair', navidrome_repair)
+    monkeypatch.setattr(doctor_routes, 'slskd_clean_route', slskd_clean)
+    monkeypatch.setattr(
+        doctor_routes, 'navidrome_repair_route', navidrome_repair
+    )
     fresh = doctor_ai.Helper()
     fresh.user_id = 7
     monkeypatch.setattr(doctor_ai, 'helper', fresh)

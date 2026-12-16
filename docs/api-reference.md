@@ -761,17 +761,20 @@ Whether the download queue is paused. Anyone signed in can read it. See [Downloa
 **Response:**
 
 ```json
-{ "paused": true, "state": "pausing", "active": 2 }
+{ "paused": true, "focus": false, "state": "pausing", "active": 2 }
 ```
 
 | Field                    | Type    | Description                                                                                          |
 | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------- |
-| `paused`                 | boolean | Whether the queue is paused                                                                          |
+| `paused`                 | boolean | Whether normal downloads wait, because the queue is paused or Focus mode holds them                  |
+| `focus`                  | boolean | Whether Focus mode holds them: maintenance downloads go on. Absent on older servers                  |
 | `state`                  | string  | `running`, `pausing` (paused, with `active` downloads still finishing) or `paused` (nothing running) |
 | `active`                 | integer | Downloads running right now, everyone's (Playlist Monitor sweeps included)                           |
 | `global_pause_supported` | boolean | Whether pause also gates watch checks and podcasts; absent on older servers                          |
 | `monitors_paused`        | boolean | Whether new automatic checks wait at the global gate                                                 |
 | `can_control`            | boolean | Whether this request can use the web administrator control; false for paired devices                 |
+
+While only Focus mode holds the queue, `active` counts the normal downloads still finishing and leaves the maintenance ones (a Low-bitrate Replace, Replace audio) out, so `state` turns `paused` while those go on. Once the queue is really paused, `active` counts both.
 
 A native library improvement finishing its current track also counts as active while paused. Pausing requests its native pause; global resume leaves it paused until explicitly resumed in its own screen. Starting or recovering an improvement run respects the global pause.
 
@@ -783,15 +786,17 @@ Every change is also broadcast as a `queue_state` [WebSocket](#websocket) frame.
 
 Admin. Pause the queue: no download starts until it is resumed, and the ones already running finish normally. Waiting jobs keep their place (`status: "queued"`, including a `POST /api/download/url` that hasn't started — that request waits until the queue is resumed), and Playlist Monitor sweeps wait before each track. The switch is saved, so the queue is still paused after a restart.
 
-**Response:** the `paused`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
+While [Focus mode](#post-apimaintenancefocus) is on, it stays on. The maintenance downloads now wait too, and downloads stay paused when Focus ends.
+
+**Response:** the `paused`, `focus`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
 
 ---
 
 ### `POST /api/queue/resume`
 
-Admin. Carry on with the waiting jobs, with the current settings and audio provider order.
+Admin. Carry on with the waiting jobs, with the current settings and audio provider order. While [Focus mode](#post-apimaintenancefocus) is on, this also turns it off, because Focus holds the normal downloads too.
 
-**Response:** the `paused`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
+**Response:** the `paused`, `focus`, `state` and `active` fields of [`GET /api/queue/state`](#get-apiqueuestate). Read GET for request-specific control capability.
 
 Unfinished jobs (waiting, or interrupted mid-download) are saved in `/data` and queued again when Downtify starts, paused or not; finished and failed ones are not.
 
@@ -880,6 +885,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
   "download_cover_art_artist": true,
   "download_cover_art_artist_banner": false,
   "max_parallel_downloads": 3,
+  "maintenance_download_slots": 0,
   "download_delay_seconds": 0,
   "external_sync_delay_seconds": 0,
   "cover_resolution": 600,
@@ -930,6 +936,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
 | Field                              | Type    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `max_parallel_downloads`           | integer | Concurrent download **and extra-folder Sync** limit. Clamped to `1–30`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `maintenance_download_slots` | integer | Download slots kept for maintenance downloads (Low-bitrate report Replace, Upgrade YouTube downloads). `0` (default): they share `max_parallel_downloads`. `1–8`: that many slots of their own, which normal downloads never use. Clamped to `0–8`. |
 | `download_delay_seconds`           | number  | Seconds to wait after each download in a batch before starting the next. Clamped to `0–300`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `external_sync_delay_seconds`      | number  | Seconds to wait after each extra-folder **batch** (batch size = `max_parallel_downloads`) before looking up lyrics, covers and genre. Clamped to `0–300`. `0` keeps those lookups concurrent, still capped by `max_parallel_downloads`. See [Existing music folders](features/external-library.md).                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `mini_player_enabled`              | boolean | Legacy UI preference, kept so older clients keep working. The web UI no longer reads it — the player bar always appears while a track is loaded. The backend never reads it either.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -2412,6 +2419,12 @@ Stop after the track being worked on. The queue is kept, and `POST /api/library/
 
 ---
 
+### `POST /api/library/upgrade/resume`
+
+Continue a paused run with its own categories. Paused by hand, the run still holds the maintenance turn and continues at once. Paused because its last step (the Deemix imports) failed, it takes its turn again: `202 { "waiting": true, "position", "run_id", "ahead_title" }` while another big job runs. `409` when there is nothing to resume or a run is going.
+
+---
+
 ### `POST /api/library/upgrade/cancel`
 
 Drop the rest of the queue. Tracks already upgraded stay upgraded.
@@ -2476,13 +2489,69 @@ Admin. Finish the files being measured, then stop; the rest of the queue is kept
 
 ### `POST /api/library/loudness/resume`
 
-Admin. Continue a paused (or interrupted) queue. `409` while a run is going.
+Admin. Continue a paused (or interrupted) queue where it stopped. Pausing ended the scan's turn, so this takes a new one: `202 { "waiting": true, "position", "run_id", "ahead_title" }` while another big job runs, and the scan continues by itself at its turn. `409` while a run is going. A start or resume asked for while a loudness run waits changes that run: the newest choice is used.
+
+---
+
+## Upgrade YouTube downloads
+
+Admin only. Swaps songs downloaded from YouTube for real slskd copies. See [Upgrade YouTube downloads](features/youtube-upgrade.md). The routes below cover remembering, and rechecking, the songs for which no acceptable slskd copy was found.
+
+### `GET /api/library/youtube-upgrade`
+
+Where things stand: `counts` per state, the `reasons` failed songs failed for, whether a run goes (`running`, `current`, `working`, `waiting_for_downloads`, `downloads_paused`, `analysing`, `analysis_off`, `last_stop`), `nightly`, `slskd` and `trash`. It also has:
+
+```json
+{
+  "no_copy": { "total": 120, "different": 30, "unknown": 75 },
+  "settings": {
+    "formats": ["mp3", "m4a", "ogg", "opus"],
+    "length_percent": 15,
+    "length_seconds": 10,
+    "min_kbps": 256,
+    "min_match": 8,
+    "mix_percent": 50
+  },
+  "recheck": false
+}
+```
+
+`no_copy` counts the failed songs with no acceptable slskd copy (reasons `no_results`, `no_match`, `weak_match`, `low_confidence`, `quality_filtered`, `not_better`, `copy_is_transcode`, `tag_mismatch`, `length_mismatch` and `unreadable`): `different` were judged by rules other than today's, and `unknown` were tried before the rules were remembered. `settings` are today's rules for accepting a copy (the example shows the defaults): the formats allowed, the job's fixed 256 kbps floor, its match score and the three length tolerances. `settings` is `null`, and so is `no_copy.different`, when the settings can't be read. `recheck` is true while the run going is a Recheck.
+
+### `GET /api/library/youtube-upgrade/files`
+
+| Param    | Type    | Required | Description                                                    |
+| -------- | ------- | -------- | -------------------------------------------------------------- |
+| `status` | string  | no       | `waiting` (default), `upgraded`, `failed`, `fine` or `missing` |
+| `reason` | string  | no       | Only the songs that failed for this reason                     |
+| `limit`  | integer | no       | `1–1000`, default `200`                                        |
+
+**Response:** `{ "status", "files": [...] }`. Each file has `file`, `content_key`, `source`, `status`, `reason`, `detail`, `real_kbps`, `tried_at`, `new_file`, `settings` (the rules it was judged by, shaped as above, or `null` when not remembered) and `differs` (whether those rules differ from today's; `null` when not remembered or today's can't be read). `400 bad_status` for another status.
+
+### `GET /api/library/youtube-upgrade/recheck`
+
+| Param    | Type   | Required     | Description                                                          |
+| -------- | ------ | ------------ | -------------------------------------------------------------------- |
+| `which`  | string | no           | `all` (default), `before` or `different`                             |
+| `before` | string | for `before` | An ISO date and time with its offset (the start of a day where the user is) |
+
+**Response:** `{ "count" }`: how many songs a Recheck would try now. `all`: every song with no acceptable slskd copy; `before`: those last tried before `before`; `different`: those judged by rules different from today's (songs with no remembered rules are left out). `400 bad_date` when `which` is `before` and the date is missing or unreadable, `400 bad_which` for another `which`.
+
+### `POST /api/library/youtube-upgrade/recheck`
+
+**Request body:** `{ "which": "all" | "before" | "different", "before"?: "2026-12-10T00:00:00+01:00" }`
+
+Starts a Recheck of the songs `which` picks, the way `POST /api/library/youtube-upgrade/start` starts a run: `{ "started": true, ... }` with the status above, or `202 { "waiting": true, "position", "run_id", "ahead_title", "started": false }` while another big job runs (see [Maintenance](#maintenance)). Its kind on the maintenance line is `youtube_recheck`. Only one Recheck waits at a time: a new request replaces the waiting one's choice.
+
+The list is fixed when it is asked for: only songs last tried before that moment (or before `before`, when that is earlier). Each song tried gets a new date and leaves the list, so a stopped Recheck, or one cut off by a restart, carries on with the songs left when it runs again. It never takes waiting songs, never looks for new ones, and leaves the songs it has not tried as they were. Nothing else rechecks them: not a settings change, not the nightly run.
+
+`400 bad_which` and `400 bad_date` as above, `409 nothing_to_recheck` when no song matches, `409 recheck_running` while another recheck runs (an ordinary run does not refuse it: the recheck waits its turn), and the refusals of `/start`: `409 slskd_off`, `trash_off` or `library_only`.
 
 ---
 
 ## Maintenance
 
-Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). A start route that has to wait answers `202 { "waiting": true, "position", "run_id" }`, where `position` is the place in line (1 is next) and `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes.
+Admin only. The big library jobs (the Library upgrade, the Doctor's health check, finding broken songs and formats, converting to MP3, the loudness scan and the low-bitrate search) take turns under a memory budget. See [Maintenance](features/maintenance.md). Only one runs at a time. A start route that has to wait answers `202 { "waiting": true, "position", "run_id", "ahead_title" }`, where `position` is the place in line (1 is next), `run_id` is what `DELETE /api/maintenance/runs/{run_id}` removes and [`POST /api/maintenance/runs/{run_id}/move`](#post-apimaintenancerunsrun_idmove) moves, and `ahead_title` is the title of the job just ahead (the running one when it is next), or `null`.
 
 ### `GET /api/maintenance`
 
@@ -2503,6 +2572,16 @@ The whole picture in one reading, as the tick last saw it (the request never wai
     "setting_gb": 0
   },
   "recommendation": { "gb": 3, "parts": [{ "key": "base", "mib": 340 }] },
+  "paused": false,
+  "held": false,
+  "focus": {
+    "on": true,
+    "since": "2026-12-05T10:02:00+00:00",
+    "done": 2,
+    "failed": 0,
+    "waiting_for_job": false,
+    "downloads_stay_paused": false
+  },
   "running": [
     {
       "key": "upgrade:7",
@@ -2510,10 +2589,13 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "title": "Library upgrade",
       "done": 120,
       "total": 900,
-      "step": "lyrics",
+      "step": "",
+      "step_key": "",
       "eta_seconds": 1800,
       "heavy": true,
-      "screen": "Upgrade"
+      "screen": "Upgrade",
+      "section": "library-upgrade",
+      "hand_fix": false
     }
   ],
   "waiting": [
@@ -2522,7 +2604,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "kind": "loudness",
       "title": "Loudness scan",
       "position": 1,
-      "screen": "Settings"
+      "screen": "Maintenance",
+      "section": "loudness"
     }
   ],
   "interrupted": [
@@ -2530,7 +2613,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "run_id": "0f9e8d7c6b5a",
       "kind": "doctor_health",
       "title": "Doctor health check",
-      "screen": "Settings",
+      "screen": "Maintenance",
+      "section": "doctor",
       "can_start": true
     }
   ],
@@ -2542,33 +2626,100 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "state": "done",
       "started_at": "…",
       "finished_at": "…",
-      "error": null
+      "error": null,
+      "error_code": null,
+      "cause_kind": null,
+      "cause_title": null,
+      "cause_state": null
     }
   ],
   "startable": [
     {
       "kind": "loudness",
       "title": "Loudness scan",
-      "screen": "Settings",
+      "screen": "Maintenance",
+      "section": "loudness",
       "can_start": true
     }
-  ]
+  ],
+  "sections": {
+    "library-upgrade": { "count": 12 },
+    "youtube-upgrade": { "count": null },
+    "low-bitrate": { "count": 3 },
+    "doctor": { "count": 2 },
+    "ai-helper": {
+      "running": false,
+      "waiting": 0,
+      "doctor_busy": false,
+      "stale": []
+    }
+  }
 }
 ```
 
-`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which). `history` keeps the last 30 finished runs with their `state` (`done`, `stopped` or `failed`). `503` while Downtify is starting.
+`memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which), with the board title of its job. A queue job that started but whose task is not seen yet is listed too, with `key` `"run:<run_id>"` and no progress. `step_key` is the Doctor's own step key (the page says it in the reader's language), else empty. `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). When a waiting run's start was refused, `error` is the refusal in plain words and `error_code` its code (for example `formats_none`), else `null`. `503` while Downtify is starting.
+
+`focus` is Focus mode (see [`POST /api/maintenance/focus`](#post-apimaintenancefocus)). `since` is when it was turned on, or `null` while it is off. `done` and `failed` count the jobs that ended that way since then. `waiting_for_job` is true while it is on and no job has run yet. `downloads_stay_paused` is true when normal downloads stay paused after Focus, because the user or Downtify paused them.
+
+`section` is the id of the section of the Maintenance page a job belongs to (`library-upgrade`, `youtube-upgrade`, `low-bitrate`, `doctor`, `loudness`, `ratings` or `artist-pictures`), or empty for a job without one; `screen` is `"Maintenance"` for those. `hand_fix` is true on running rows of a fix asked for by hand, one song or group at a time (a Doctor merge, Replace audio): the page doesn't open their section by itself. `sections` holds what the sections' headers say. `count` is the number the header shows: songs that can be improved, failed YouTube downloads, songs in the last low-bitrate report, or problems the Doctor's last health check found (its own badges added up). It is `null` when nothing was scanned yet or it is not known. The counts are kept a few seconds. `ai-helper` is read fresh every time: `running` says whether the Doctor's AI helper is on, `waiting` how many of its suggestions wait for **Apply**, `doctor_busy` whether a Doctor job runs, and `stale` which Doctor sections are out of date after a repair (their repairs wait for a new health check).
 
 ---
 
 ### `POST /api/maintenance/start/{kind}`
 
-Start a job that needs no choices, or put it in line. `kind` is one of `doctor_health`, `doctor_broken`, `doctor_formats` or `loudness`; any other name is `404` (the other jobs are started from their own screens). Answers what the job's own start route answers, or `202 { "waiting": true, "position", "run_id" }` when it has to wait. `409` with `{ "detail": { "code": "doctor_busy" } }` while the Doctor is running something, and `409` while a loudness scan is running.
+Start a job that needs no choices, or put it in line. `kind` is one of `doctor_health`, `doctor_broken`, `doctor_formats`, `loudness`, `ratings` or `artist_art_sharpen`; any other name is `404` (the other jobs are started from their own screens). Answers what the job's own start route answers, or `202 { "waiting": true, "position", "run_id", "ahead_title" }` when it has to wait. `409` when the same job is already running (`{ "detail": { "code": "doctor_busy" } }` for a Doctor job).
 
 ---
 
 ### `DELETE /api/maintenance/runs/{run_id}`
 
 Take a waiting or interrupted run off the lists. Answers `{ "removed": "<run_id>" }`; `404` when there is no such run. A run that is already running is stopped from its own screen instead.
+
+---
+
+### `POST /api/maintenance/runs/{run_id}/move`
+
+Move a waiting run to another place in the queue.
+
+**Body:**
+
+```json
+{ "position": 1 }
+```
+
+`position` counts from 1 (next); a number past the end puts the run last. Answers `{ "moved": "<run_id>" }`. The new order is saved and kept after a restart. `404` when the run is not waiting (it is unknown, was removed, or has already started); the queue is then left as it was.
+
+---
+
+### `POST /api/maintenance/pause`
+
+Pause or resume the queue. While it is paused, the running job finishes and no waiting job starts. Downloads are not paused. Scheduled runs still join the end of the queue. Pausing the queue also turns [Focus mode](#post-apimaintenancefocus) off, so downloads don't wait for a queue that stands still.
+
+**Body:**
+
+```json
+{ "paused": true }
+```
+
+Answers `{ "paused": true }` (or `false`). The choice is saved and kept after a restart.
+
+---
+
+### `POST /api/maintenance/focus`
+
+Turn Focus mode on or off. While it is on, normal downloads and watch checks wait, and the running job gets every download slot. It starts no job by itself.
+
+**Body:**
+
+```json
+{ "on": true }
+```
+
+Answers the `focus` object of [`GET /api/maintenance`](#get-apimaintenance). Asking for what it already is changes nothing.
+
+Turning it on resumes a paused maintenance queue. If the user had paused downloads, that pause is lifted while Focus is on, so the jobs can download, and it comes back afterwards. A pause Downtify made itself (low disk space, slskd offline, the Doctor's slskd scan) is left alone, and the jobs that download wait for it as usual.
+
+Focus ends by itself 15 seconds after the last job, once at least one job has run. It also ends when the maintenance queue is paused, when downloads are resumed with [`POST /api/queue/resume`](#post-apiqueueresume), and when the running job has been paused for 10 minutes. It is kept after a restart. `500` when it can't be saved (it then stays off); `503` while Downtify is starting.
 
 ---
 
@@ -5307,7 +5458,7 @@ Queuing a playlist batch or a CSV import registers every job, then broadcasts on
 Pausing or resuming the queue, and the moment a paused queue's last running download ends, broadcast its state (the [`GET /api/queue/state`](#get-apiqueuestate) object):
 
 ```json
-{ "type": "queue_state", "paused": true, "state": "paused", "active": 0 }
+{ "type": "queue_state", "paused": true, "focus": false, "state": "paused", "active": 0 }
 ```
 
 A job held by a paused queue after it was announced as `downloading` (a single download) is sent again with `status: "queued"`.

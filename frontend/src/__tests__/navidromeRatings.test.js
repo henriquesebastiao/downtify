@@ -11,8 +11,10 @@ vi.mock('/src/model/api', () => ({ default: api }))
 
 import NavidromeRatings from '../components/settings/NavidromeRatings.vue'
 import { setLocale } from '../i18n'
+import { useUi } from '../model/ui'
 import {
   describeRatings,
+  ratingChoices,
   useNavidromeRatings,
 } from '../lib/navidromeRatings.js'
 
@@ -158,6 +160,19 @@ describe('useNavidromeRatings', () => {
     await vi.waitFor(() => expect(ratings.view.value.running).toBe(true))
     answer({ data: { job: job(), last: null, next_run_at: null } })
     await started
+  })
+
+  it('a run that waits its turn says so and is not taken for the job', async () => {
+    await open()
+    api.navidromeRatingsRun.mockResolvedValueOnce({
+      status: 202,
+      data: { waiting: true, position: 1, run_id: 'r1' },
+    })
+    const ui = useUi()
+    ui.toasts.value = []
+    await ratings.start(false)
+    expect(ratings.view.value.running).toBe(false)
+    expect(ui.toasts.value).toHaveLength(1)
   })
 
   it('looks again right after a start and a stop', async () => {
@@ -324,5 +339,22 @@ describe('NavidromeRatings', () => {
     expect(html).toContain('Preview')
     expect(html).toContain('Not run yet')
     expect(html).not.toContain('Stop')
+  })
+})
+
+describe('ratingChoices', () => {
+  it('lists the Repeat and Grading choices with their labels', () => {
+    const t = (key) => key
+    expect(ratingChoices('repeat', t)).toEqual([
+      { value: 'off', label: 'settings.ratingsRepeatOff' },
+      { value: 'daily', label: 'settings.ratingsRepeatDaily' },
+      { value: 'weekly', label: 'settings.ratingsRepeatWeekly' },
+      { value: 'monthly', label: 'settings.ratingsRepeatMonthly' },
+    ])
+    expect(ratingChoices('grading', t).map((c) => c.value)).toEqual([
+      'absolute',
+      'artist',
+      'album',
+    ])
   })
 })

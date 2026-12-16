@@ -11,6 +11,7 @@ from downtify.core.db.core import Database
 from downtify.core.db.migrations.runner import run_migrations
 from downtify.downloads import downloader as downloader_mod
 from downtify.library import name_index as library_name_index
+from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
 from downtify.sources import slskd as slskd_provider
 from downtify.sources.ytdlp import cookie_refresh
@@ -68,6 +69,17 @@ def _no_remembered_playlist_names():
     playlist_names.forget_all()
     yield
     playlist_names.forget_all()
+
+
+@pytest.fixture(autouse=True)
+def _no_remembered_playlist_pictures():
+    """Saved playlist pictures are remembered by path
+    (``cover_upgrade.records``): each test starts with none, kept in
+    memory only."""
+
+    cover_upgrade.records.configure(None)
+    yield
+    cover_upgrade.records.configure(None)
 
 
 @pytest.fixture(autouse=True)

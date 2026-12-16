@@ -6,6 +6,7 @@ import {
   choiceFor,
   errorKey,
   qualityLabel,
+  refusedOf,
   replaceItems,
   replacementPhase,
   sourceKey,
@@ -78,5 +79,17 @@ describe('low-bitrate report', () => {
     expect(sourceKey('')).toBe('')
     expect(errorKey('not_better')).toBe('lowBitrate.errors.not_better')
     expect(errorKey('weird')).toBe('lowBitrate.errors.failed')
+  })
+
+  it('collects the refusals of started and waiting answers', () => {
+    const refused = refusedOf([
+      { status: 202, data: { waiting: true, queued: ['a'], refused: [] } },
+      { status: 202, data: { refused: [{ file: 'b', code: 'missing' }] } },
+      {
+        status: 202,
+        data: { waiting: true, refused: [{ file: 'c', code: 'trash_off' }] },
+      },
+    ])
+    expect(refused.map((r) => r.file)).toEqual(['b', 'c'])
   })
 })

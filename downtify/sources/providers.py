@@ -2456,6 +2456,23 @@ def _albums_match(target: Any, candidate: Any) -> bool:
     return _names_match(target, candidate)
 
 
+# A guest credit written into a title: "(feat. X)" or "[ft. X]" anywhere in
+# it, or a bare "feat. X" running to the next bracket or the end. Outside
+# brackets only the dotted abbreviation counts, so "Six Ft Under" keeps
+# its words.
+_TITLE_FEATURING_CREDIT_RE = re.compile(
+    r'[(\[]\s*(?:feat\.?|ft\.?|featuring)\s[^)\]]*[)\]]'
+    r'|(?<=\s)(?:feat|ft)\.\s[^()\[\]]*',
+    re.IGNORECASE,
+)
+
+
+def _without_featuring_credits(title: Any) -> str:
+    return _norm_compact_title(
+        _TITLE_FEATURING_CREDIT_RE.sub(' ', str(title or ''))
+    )
+
+
 def _titles_match(target: Any, candidate: Any) -> bool:
     """True when two song titles refer to the same recording. See :func:`_names_match`.
 
@@ -2466,8 +2483,23 @@ def _titles_match(target: Any, candidate: Any) -> bool:
     segment must start with the whole title (so "Smash Hit" never matches
     "Smash Hit Theme"), and the remaining segments must not name a
     different recording ("Yellow - Live" is still not "Yellow").
+
+    Titles that differ as written are compared once more without their
+    guest credits. Who is featured is not part of what the recording is
+    called, and the catalogs write it differently: before or after a
+    version tag ("(feat. X) (Metal Cover)" / "(Metal Cover) (feat. X)"),
+    in brackets or not, not always naming the same guests.
     """
 
+    if _written_titles_match(target, candidate):
+        return True
+    return _written_titles_match(
+        _without_featuring_credits(target),
+        _without_featuring_credits(candidate),
+    )
+
+
+def _written_titles_match(target: Any, candidate: Any) -> bool:
     if _names_match(target, candidate):
         return True
     for whole, segmented in ((target, candidate), (candidate, target)):

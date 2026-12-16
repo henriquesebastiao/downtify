@@ -18,6 +18,7 @@ from starlette.testclient import TestClient
 
 from downtify.core import paths as core_paths
 from downtify.downloads.downloader import embed_lyrics, embed_metadata
+from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.services import state as app_state
 from downtify.sources import providers
@@ -609,6 +610,67 @@ def test_replace_route_runs_a_queue_job(client, monkeypatch):
     assert 'audio_replaced' in kinds
 
 
+def test_a_replacement_runs_while_held_downloads_hold_every_slot(
+    monkeypatch,
+):
+    """The downloads Focus holds keep their slots while they wait."""
+
+    state = app_state.state
+    job: dict[str, Any] = {'status': 'downloading'}
+    monkeypatch.setattr(state, 'download_jobs', {'j': job})
+    monkeypatch.setattr(state, 'loop', None)
+    monkeypatch.setattr(
+        state,
+        'settings',
+        {
+            **state.settings,
+            'max_parallel_downloads': 2,
+            'maintenance_download_slots': 0,
+        },
+    )
+    replaced = []
+    monkeypatch.setattr(
+        audio_replace,
+        'replace_audio',
+        lambda _dl, full, *_a, **_k: replaced.append(full),
+    )
+    for name in (
+        'after_replacement',
+        '_remember_replacement',
+        '_mark_hand_replaced',
+    ):
+        monkeypatch.setattr(library_tools_routes, name, lambda *_a: None)
+
+    async def go():
+        shared = asyncio.Semaphore(2)
+        monkeypatch.setattr(state, 'download_semaphore', shared)
+
+        async def held_download():
+            async with shared:
+                await queue_pause.wait()
+
+        held = [asyncio.ensure_future(held_download()) for _ in range(2)]
+        await asyncio.sleep(0)
+        assert shared.locked()
+        await asyncio.wait_for(
+            library_tools_routes._run_replacement(
+                'j', {}, 'Roads.mp3', Path('Roads.mp3'), 'bbbbbbbbbbb'
+            ),
+            5,
+        )
+        assert not any(task.done() for task in held)
+        queue_pause.focus_off()
+        await asyncio.gather(*held)
+
+    queue_pause.focus_on()
+    try:
+        asyncio.run(go())
+    finally:
+        queue_pause.focus_off()
+    assert replaced == [Path('Roads.mp3')]
+    assert job['status'] == 'done'
+
+
 def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
     client.downloads.mkdir(parents=True, exist_ok=True)
     (client.downloads / 'Roads.mp3').write_bytes(b'')
@@ -648,6 +710,65 @@ def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
     assert replaced == [track_url]
     assert job['song']['url'] == track_url
     assert job['song']['replace']['video_id'] == track_url
+
+
+def test_a_replacement_that_waited_out_a_pause_counts_as_running(
+    client, monkeypatch
+):
+    client.downloads.mkdir(parents=True, exist_ok=True)
+    (client.downloads / 'Roads.mp3').write_bytes(b'')
+    for module in (library_tools_routes, likes_routes):
+        monkeypatch.setattr(
+            module,
+            'read_audio_metadata',
+            lambda path: {'title': 'Roads', 'artist': 'Portishead'},
+        )
+    spawned = []
+    monkeypatch.setattr(
+        app_state, 'spawn_task', lambda coro, name=None: spawned.append(coro)
+    )
+    job_id = client.post(
+        '/api/library/replace',
+        json={'file': 'Roads.mp3', 'video_id': 'bbbbbbbbbbb'},
+    ).json()['job_id']
+    job = app_state.state.download_jobs[job_id]
+    while_replacing = []
+    monkeypatch.setattr(
+        audio_replace,
+        'replace_audio',
+        lambda *a, **kw: while_replacing.append(job['status']),
+    )
+    sent = []
+
+    async def broadcast(message):
+        sent.append(message['status'])
+
+    async def broadcast_job(users, message):
+        sent.append(message['status'])
+
+    connections = app_state.state.connections
+    monkeypatch.setattr(connections, 'broadcast', broadcast)
+    monkeypatch.setattr(connections, 'broadcast_job', broadcast_job)
+    monkeypatch.setattr(app_state.state, 'loop', None)
+
+    async def replace_during_a_pause() -> None:
+        queue_pause.pause()
+        task = asyncio.create_task(spawned[0])
+        try:
+            while job['status'] != 'queued':
+                assert not task.done()
+                await asyncio.sleep(0.01)
+            assert while_replacing == []
+        finally:
+            queue_pause.resume()
+        await task
+
+    asyncio.run(asyncio.wait_for(replace_during_a_pause(), 10))
+
+    assert while_replacing == ['downloading']
+    # The open queue pages hear it too.
+    assert sent == ['downloading', 'queued', 'downloading', 'done']
+    assert job['status'] == 'done'
 
 
 def test_only_admins_replace_audio(client):

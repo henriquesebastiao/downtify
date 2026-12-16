@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Kenar çubuğundan **Ayarlar**’ı açın (telefonda: **Daha fazla → Ayarlar**). Sayfa bölümlere ayrılmıştır — Genel, Ses kaynakları, İndirmeler ve dosyalar, Etiketler ve sözler, Navidrome, Kitaplık ve Hakkında. Değişiklikler, altta beliren çubukta **Değişiklikleri kaydet**’e basana kadar bekletilir; kaydedilmemiş değişiklikler varken sayfadan ayrılmak önce sorar. Ayarlar diske kaydedilir ve kapsayıcı yeniden başlatmalarından etkilenmez.
 
-Bir ayarı bulmak için sayfanın üstündeki **Ayarlarda ara** kutusuna adından — ya da ne yaptığından — birkaç kelime yazın; örneğin *kapak*, *Discord* veya *bozuk şarkılar*. Sonuçlarda ayarlar, Doctor denetimi gibi düğmeler ve bütün bölümler, her biri bulunduğu bölümle birlikte listelenir. Birini seçin (ya da ilki için **Enter**’a basın); sayfa o bölümü açar, oraya kayar ve kısa bir süre vurgular. Yalnızca açabildiğiniz bölümlerde aranır.
+Bir ayarı bulmak için sayfanın üstündeki **Ayarlarda ara** kutusuna adından — ya da ne yaptığından — birkaç kelime yazın; örneğin *kapak*, *Discord* veya *tanılama*. Sonuçlarda ayarlar, **Tanılamayı dışa aktar** gibi düğmeler ve bütün bölümler, her biri bulunduğu bölümle birlikte listelenir. Birini seçin (ya da ilki için **Enter**’a basın); sayfa o bölümü açar, oraya kayar ve kısa bir süre vurgular. Yalnızca açabildiğiniz bölümlerde aranır.
 
 ## Biçim
 
@@ -95,6 +95,17 @@ Aynı anda kaç şarkının indirileceğini belirler. Bir hazır değer (1, 2, 3
 | **30’a kadar** | Çok hızlı bağlantılar için en iyisi; daha çok CPU ve bant genişliği kullanır, YouTube’un sizi hız sınırına takma olasılığını artırır. |
 
 Sınır her toplu indirmeye — çalma listesi/albüm indirmeleri, toplu kuyruk uç noktası ve CSV [kitaplık içe aktarmaları](library-import.md) — ve **[Mevcut müzik klasörleri](external-library.md)** eşitleme aramalarına (sözler, kapaklar, tür) uygulanır. [Çalma Listesi İzleyici](playlist-monitor.md) kontrollerine de uygulanır: bir izlemenin indirmeleri de diğerleri gibi boş bir yer bekler ve o sırada kuyrukta bekliyor olarak görünür; böylece çok sayıda izlemeyi aynı anda eklemek, **Şimdi kontrol et** veya **Eksiklerin hepsini indir** asla bu sınırdan fazla indirme başlatmaz. Bu değeri Ayarlar’da değiştirmek yeniden başlatmadan hemen etkili olur; sunucu `1–30` dışındaki her değeri bu aralığa çeker.
+
+## Bakım için yuvalar
+
+Yalnızca bakım işlerinin kullandığı indirme yuvaları: [düşük bit hızı raporundan](low-bitrate-report.md) şarkı değiştirme ve [YouTube indirmelerini yükseltme](youtube-upgrade.md). Kitaplıktaki **Sesi değiştir** elle yapılan bir düzeltmedir, bu yüzden normal yuvaları kullanmaya devam eder. Varsayılan **Kapalı (ortak)** ya da **1–8** arasında seç.
+
+- **Kapalı**: bu işler, eskisi gibi, **Eşzamanlı indirmeler** yuvalarını diğer tüm indirmelerle paylaşır.
+- **1–8**: **Eşzamanlı indirmeler**e ek olarak o kadar kendi yuvasını alır. Normal indirmeler bunları asla kullanmaz, bakım işleri de normal yuvaları asla kullanmaz; böylece uzun bir yükseltme indirmelerini beklemez, indirmelerin de onu asla beklemez. 8 eşzamanlı indirme ve 2 bakım yuvasıyla aynı anda en fazla 10 şarkı iner.
+
+**YouTube indirmelerini yükselt** o zaman yuva sayısı kadar şarkı üzerinde aynı anda çalışır ve kendi indirmelerinin bitmesini artık beklemez (duraklatılmış bir indirme kuyruğu onu yine durdurur). Bu işlerin slskd aramaları ve aktarımları aynı yuvaları kullanır. [Bakım](maintenance.md) sayfasındaki önerilen konteyner sınırı bu yuvaları indirme olarak sayar. Değişiklik yeniden başlatmadan geçerli olur.
+
+[Odak modu](maintenance.md#focus-mode) açıkken bu işler ve **Sesi değiştir** tüm yuvaları birlikte kullanır.
 
 ## İndirmeler arası bekleme
 

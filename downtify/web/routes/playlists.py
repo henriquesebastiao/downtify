@@ -143,6 +143,7 @@ from downtify.playlists.shares import (
 )
 from downtify.services import access, ownership, playlist_sync
 from downtify.services import batches as batch_jobs
+from downtify.services import downloads as download_service
 from downtify.services import likes as like_service
 from downtify.services import state as app_state
 from downtify.services.state import state
@@ -1703,6 +1704,10 @@ async def download_missing_playlist_tracks_endpoint(
         song = dict(track)
         song['downtify_playlist_url'] = resolved_url
         song['downtify_track_order'] = index
+        # Named here: the batch works the name out itself, later.
+        download_service.mark_queued_by(
+            song, 'playlist', playlist_name or '', resolved_url
+        )
         songs.append(song)
 
     result = await batch_jobs.submit_playlist_batch(

@@ -535,7 +535,7 @@ async def tool_suggest_keep_song(args: dict[str, Any]) -> dict[str, Any]:
         'removed_copies_go_to': 'the music trash (30 days)'
         if trash
         else 'nowhere: deleted for good (the music trash is off)',
-        'note': 'Waiting for the user in Settings > Doctor > AI helper.',
+        'note': 'Waiting for the user in Maintenance > AI helper.',
     }
 
 
@@ -600,7 +600,7 @@ def _song_steps(chosen: list[dict[str, Any]], user_id: int):
             payload = dr.DuplicateMerge(keep=s['keep'], remove=s['remove'])
 
             async def start(payload=payload, grouped=s['grouped']):
-                return dr.start_dedupe(payload, user_id, grouped=grouped)
+                return await dr.dedupe_one(payload, user_id, grouped=grouped)
 
         else:
             files = dr.DuplicateFiles(files=s['paths'])
@@ -649,12 +649,13 @@ async def tool_get_slskd_leftovers(args: dict[str, Any]) -> dict[str, Any]:
 async def tool_run_slskd_check(args: dict[str, Any]) -> dict[str, Any]:
     dr = _doctor()
     wait = _int_arg(args, 'wait_seconds', 120, 600)
-    if dr._busy():
-        raise ToolError('The Doctor is busy: call get_job and try later.')
     try:
-        job = await dr.slskd_scan()
+        job = await dr.slskd_scan_route()
     except HTTPException as exc:
         raise _http_error(exc) from None
+    if doctor_ai.queued_run(job) is not None:
+        # Another library job runs: the check waits its turn.
+        return doctor_ai.waiting_note()
     loop = asyncio.get_running_loop()
     deadline = loop.time() + wait
     while loop.time() < deadline:
@@ -728,7 +729,7 @@ def _slskd_steps(chosen: list[dict[str, Any]], _user_id: int):
     files = [] if everything else [f for s in chosen for f in s['files']]
 
     async def start():
-        return await dr.slskd_clean(dr.Cleanup(files=files))
+        return await dr.slskd_clean_route(dr.Cleanup(files=files))
 
     return [([s['id'] for s in chosen], start)]
 
@@ -739,7 +740,7 @@ def _slskd_steps(chosen: list[dict[str, Any]], _user_id: int):
 
 
 def navidrome_plan(nd: dict[str, Any]) -> dict[str, Any]:
-    """The page's own plan (DoctorSettings.vue ``navidromePlan``)."""
+    """The page's own plan (DoctorChecks.vue ``navidromePlan``)."""
 
     remove: list[str] = []
     blocked: list[str] = []
@@ -855,7 +856,7 @@ def _navidrome_steps(chosen: list[dict[str, Any]], _user_id: int):
     )
 
     async def start():
-        return await dr.navidrome_repair(payload)
+        return await dr.navidrome_repair_route(payload)
 
     return [([s['id'] for s in chosen], start)]
 

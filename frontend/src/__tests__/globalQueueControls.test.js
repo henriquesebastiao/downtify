@@ -118,3 +118,22 @@ test('network failure and malformed state preserve the last known state', async 
   assert.equal(client.state.status.paused, false)
   assert.equal(client.state.error, 'network')
 })
+
+test('Focus is read as a yes or no, and resuming turns it off', async () => {
+  const calls = []
+  const replies = [
+    response({ ...status(true), focus: true }),
+    response(status()),
+    response(status()),
+  ]
+  const client = createQueueControl(async (url, options) => {
+    calls.push([url.pathname, options.method])
+    return replies.shift()
+  }, base)
+  await client.refresh()
+  assert.equal(client.state.status.focus, true)
+  await client.change(false)
+  assert.deepEqual(calls[1], ['/api/queue/resume', 'POST'])
+  // An older server says nothing about Focus.
+  assert.equal(client.state.status.focus, false)
+})

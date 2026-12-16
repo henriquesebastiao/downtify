@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, CLIENT, Principal, classify
+from downtify.downloads.queue import queue_pause
 from downtify.integrations import aurral
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
@@ -330,6 +331,74 @@ def test_another_user_cannot_see_a_job(setup):
     assert setup.get(f'/api/aurral/jobs/{job["id"]}').status_code == 200
 
 
+def _run_handover(
+    tmp_path, during, songs=(SONG,), downloader_type=FakeDownloader
+):
+    """Run a job; *during* gets its task, the slots and the job. Returns
+    the jobs and the job."""
+
+    library = tmp_path / 'music'
+    library.mkdir()
+    downloader = downloader_type(library)
+    jobs = aurral.Jobs(tmp_path / 'handover')
+    job = jobs.new('track', 'Song', 1)
+    slots = asyncio.Semaphore(1)
+
+    async def scenario():
+        with ThreadPoolExecutor(1) as executor:
+            task = asyncio.create_task(
+                aurral.run_job(
+                    job,
+                    list(songs),
+                    downloader=downloader,
+                    track_index=None,
+                    executor=executor,
+                    semaphore=slots,
+                )
+            )
+            await during(task, slots, job)
+            await asyncio.wait_for(task, 5)
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        queue_pause.resume()
+        queue_pause.focus_off()
+    assert job.status == aurral.DONE
+    return jobs, job
+
+
+def test_aurral_waits_for_focus_not_for_a_pause(tmp_path):
+    async def during(task, slots, job):
+        await asyncio.sleep(0.05)
+        assert not task.done()
+        assert job.finished == 0
+        # It waits without a slot.
+        assert not slots.locked()
+        queue_pause.focus_off()
+
+    queue_pause.pause()
+    queue_pause.focus_on()
+    _run_handover(tmp_path, during)
+
+
+def test_aurral_waits_when_focus_starts_while_it_waits_for_a_slot(tmp_path):
+    async def during(task, slots, job):
+        queue_pause.focus_on()
+        slots.release()
+        await asyncio.sleep(0.05)
+        assert not task.done()
+        assert job.finished == 0
+        queue_pause.focus_off()
+
+    async def busy(task, slots, job):
+        await slots.acquire()
+        await asyncio.sleep(0.05)
+        await during(task, slots, job)
+
+    _run_handover(tmp_path, busy)
+
+
 def test_bad_requests_are_refused(setup):
     assert setup.post('/api/aurral/jobs', json={}).status_code == 400
     assert (
@@ -348,6 +417,129 @@ def test_old_jobs_are_dropped(tmp_path):
 
     assert jobs.prune() == [job.id]
     assert not job.folder.exists()
+
+
+def test_a_job_held_by_focus_is_not_dropped(tmp_path):
+    jobs = aurral.Jobs(tmp_path / 'handover')
+    held = jobs.new('track', 'Held', 1)
+    album = jobs.new('album', 'Between two songs', 1, total=2)
+    album.status = aurral.DOWNLOADING
+    fetching = jobs.new('track', 'Fetching', 1)
+    fetching.status = aurral.DOWNLOADING
+    fetching.fetching = True
+    done = jobs.new('track', 'Done', 1)
+    done.status = aurral.DONE
+    for job in (held, album, fetching, done):
+        job.created -= aurral.JOB_TTL_SECONDS + 1
+
+    queue_pause.focus_on()
+    try:
+        dropped = jobs.prune()
+    finally:
+        queue_pause.focus_off()
+
+    assert sorted(dropped) == sorted([fetching.id, done.id])
+    assert held.folder.exists()
+    assert not held.cancelled
+
+
+def test_time_held_by_focus_does_not_age_a_job(tmp_path, monkeypatch):
+    """Otherwise the first look after a long Focus drops the job."""
+
+    now = [aurral.time.time() + 1]
+    monkeypatch.setattr(aurral.time, 'time', lambda: now[0])
+
+    async def during(task, slots, job):
+        await asyncio.sleep(0)
+        now[0] += aurral.JOB_TTL_SECONDS + 10
+        queue_pause.focus_off()
+
+    queue_pause.focus_on()
+    jobs, job = _run_handover(tmp_path, during)
+
+    assert jobs.prune() == []
+    now[0] += aurral.JOB_TTL_SECONDS + 10
+    assert jobs.prune() == [job.id]
+
+
+def test_focus_time_in_line_for_a_slot_does_not_age_a_job(
+    tmp_path, monkeypatch
+):
+    now = [aurral.time.time() + 1]
+    monkeypatch.setattr(aurral.time, 'time', lambda: now[0])
+    jobs = aurral.Jobs(tmp_path / 'handover')
+    monkeypatch.setattr(aurral, 'Jobs', lambda _root: jobs)
+
+    async def during(task, slots, job):
+        await slots.acquire()
+        await asyncio.sleep(0)
+        # Focus comes and goes while the job stays in line.
+        queue_pause.focus_on()
+        now[0] += aurral.JOB_TTL_SECONDS + 10
+        queue_pause.focus_off()
+        await asyncio.sleep(0)
+        assert jobs.prune() == []
+        assert job.held_seconds == pytest.approx(aurral.JOB_TTL_SECONDS + 10)
+        slots.release()
+
+    _jobs, job = _run_handover(tmp_path, during)
+
+    assert job.held_seconds == pytest.approx(aurral.JOB_TTL_SECONDS + 10)
+    assert jobs.prune() == []
+    # Only Focus is left out, not the rest of the wait.
+    now[0] += aurral.JOB_TTL_SECONDS + 10
+    assert jobs.prune() == [job.id]
+
+
+def test_a_wait_that_ends_during_a_reading_counts_once(tmp_path, monkeypatch):
+    """The routes read a job in a worker thread while the loop changes it."""
+
+    job = aurral.Jobs(tmp_path / 'handover').new('track', 'Song', 1)
+
+    class Pause:
+        focused = False
+        meanwhile = staticmethod(lambda: None)
+        seconds = 0.0
+
+        @property
+        def focus_seconds(self):
+            meanwhile, self.meanwhile = self.meanwhile, lambda: None
+            meanwhile()
+            return self.seconds
+
+    pause = Pause()
+    monkeypatch.setattr(aurral, 'queue_pause', pause)
+    job.wait_begins()
+    pause.seconds = 10.0
+    pause.meanwhile = job.wait_ends
+
+    assert job.held_seconds == 10.0
+    assert job.held_seconds == 10.0
+
+
+def test_an_album_held_between_songs_reads_as_queued(tmp_path):
+    async def during(task, slots, job):
+        while not job.finished:
+            await asyncio.sleep(0.005)
+        # The second song stays held, also once it has a slot.
+        for _ in range(20):
+            await asyncio.sleep(0.005)
+            assert job.finished == 1
+            assert job.to_dict()['status'] == aurral.QUEUED
+        queue_pause.focus_off()
+
+    class FocusStarts(FakeDownloader):
+        def download(self, *args, **kwargs):
+            if not self.calls:
+                queue_pause.focus_on()
+            return super().download(*args, **kwargs)
+
+    _run_handover(
+        tmp_path,
+        during,
+        songs=[SONG, {**SONG, 'song_id': 'second'}],
+        downloader_type=FocusStarts,
+    )
 
 
 def test_the_folder_is_cleared_on_start(tmp_path):

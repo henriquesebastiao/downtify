@@ -28,7 +28,13 @@
           :class="
             queuePaused ? 'bg-surface-2 text-muted' : 'bg-accent text-on-accent'
           "
-          :title="queuePaused ? t('queue.pausedTitle') : undefined"
+          :title="
+            queueFocus
+              ? t('queue.focusTitle')
+              : queuePaused
+                ? t('queue.pausedTitle')
+                : undefined
+          "
           >{{ pending }}</span
         >
       </RouterLink>
@@ -168,7 +174,7 @@ const theme = useTheme()
 const auth = useAuth()
 const pending = usePendingCount()
 const maintenanceBadge = useMaintenance().badge
-const queuePaused = useQueuePause().paused
+const { paused: queuePaused, focus: queueFocus } = useQueuePause()
 const sheet = ref(false)
 const sheetDuration = useMotionDuration(420, 300)
 const update = useUpdateCheck().status

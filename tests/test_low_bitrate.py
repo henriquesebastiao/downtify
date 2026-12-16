@@ -9,9 +9,11 @@ Audio files are made with ffmpeg (skipped without it); slskd is faked.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -19,9 +21,12 @@ import pytest
 from mutagen.easyid3 import EasyID3
 from mutagen.id3 import APIC, ID3
 
+from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
+from downtify.services import downloads as download_service
 from downtify.services import playlist_sync
 from downtify.services import state as app_state
+from downtify.sources import slskd
 from downtify.upgrade import low_bitrate as lb
 from downtify.web.routes import low_bitrate as routes
 from downtify.web.routes import playlists as playlists_routes
@@ -242,6 +247,88 @@ def test_search_uses_slskd_matching_and_writes_nothing():
     assert client.enqueued == []
 
 
+SLSKD = {
+    'enabled': True,
+    'base_url': 'x',
+    'api_key': 'y',
+    'max_parallel_downloads': 2,
+}
+HALO = {'name': 'Halo', 'artists': ['Beyonce'], 'duration': 261}
+
+
+@contextlib.contextmanager
+def _slskd_all_busy():
+    """Every one of slskd's slots is taken."""
+
+    sem = slskd._slskd_semaphore(SLSKD, maintenance=True)
+    for _ in range(2):
+        assert sem.acquire(timeout=5)
+    try:
+        yield sem
+    finally:
+        for _ in range(2):
+            sem.release()
+
+
+def test_the_search_time_starts_once_slskd_is_free(monkeypatch):
+    """Waiting in line must not use it up: the song would count as
+    failed without ever being searched."""
+
+    sem = slskd._slskd_semaphore(SLSKD, maintenance=True)
+    free = []
+    deadline = slskd._slskd_deadline
+
+    def start(settings):
+        free.append(sem._value)
+        return deadline(settings)
+
+    monkeypatch.setattr(slskd, '_slskd_deadline', start)
+    lb.search_candidates(HALO, SLSKD, 128, client=FakeClient([]))
+
+    assert free == [1]  # its own slot is held by then
+
+
+@pytest.mark.parametrize('what', ['search', 'transfer'])
+def test_stop_ends_the_wait_for_a_slskd_slot(monkeypatch, what):
+    class Stopped(Exception):
+        pass
+
+    monkeypatch.setattr(slskd, '_SLOT_CHECK_SECONDS', 0.01, raising=False)
+    client = FakeClient([])
+    waiting, stopped, ended = (threading.Event() for _ in range(3))
+
+    def check():
+        waiting.set()
+        if stopped.is_set():
+            raise Stopped
+
+    def wait_for_a_slot():
+        if what == 'search':
+            lb.search_candidates(
+                HALO, SLSKD, 128, client=client, cancel_check=check
+            )
+        else:
+            lb.fetch_candidate(
+                HALO, SLSKD, _row('a.mp3'), client=client, cancel_check=check
+            )
+
+    def work():
+        with pytest.raises(Stopped):
+            wait_for_a_slot()
+        ended.set()
+
+    thread = threading.Thread(target=work, daemon=True)
+    with _slskd_all_busy():
+        thread.start()
+        assert waiting.wait(5)
+        assert not ended.is_set()
+        stopped.set()
+        assert ended.wait(5)
+    assert client.enqueued == []
+    # The wait it gave up took no slot with it.
+    assert slskd._slskd_semaphore(SLSKD, maintenance=True)._value == 2
+
+
 def test_search_refuses_without_slskd():
     with pytest.raises(lb.UpgradeError) as caught:
         lb.search_candidates({'name': 'x'}, {'enabled': False}, 128)
@@ -404,6 +491,74 @@ def test_replacing_needs_the_music_trash(state):
     with pytest.raises(lb.UpgradeError) as caught:
         routes._trash_preview('b.mp3', 1)
     assert caught.value.code == 'trash_off'
+
+
+def test_a_replacement_runs_while_held_downloads_hold_every_slot(
+    state, monkeypatch
+):
+    """The downloads Focus holds keep their slots while they wait."""
+
+    state.settings = {
+        'max_parallel_downloads': 2,
+        'maintenance_download_slots': 0,
+    }
+    state.maintenance_semaphore = None
+    state.loop = None
+    state.download_jobs = {'j': {'status': 'queued'}}
+
+    async def nothing(*_a, **_k):
+        return None
+
+    async def publish(*_a):
+        return {'new_file': 'b.flac'}
+
+    state.connections = SimpleNamespace(
+        broadcast=nothing, broadcast_job=nothing
+    )
+    monkeypatch.setattr(download_service, 'state', state)
+    monkeypatch.setattr(
+        routes, 'resolve_library_file', lambda *_a: Path('old.mp3')
+    )
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
+    monkeypatch.setattr(
+        lb, 'fetch_candidate', lambda *_a, **_k: Path('new.mp3')
+    )
+    monkeypatch.setattr(
+        lb, 'place_upgrade', lambda *_a: (Path('lib/new.mp3'), {})
+    )
+    monkeypatch.setattr(routes, 'publish_replacement', publish)
+    monkeypatch.setattr(routes, '_replaced_one', lambda: None)
+    monkeypatch.setattr(
+        routes.library_events, 'announce_library_changed', lambda: None
+    )
+    routes._replacements['b.mp3'] = {'state': 'queued'}
+
+    async def go():
+        state.download_semaphore = asyncio.Semaphore(2)
+
+        async def held_download():
+            async with state.download_semaphore:
+                await queue_pause.wait()
+
+        held = [asyncio.ensure_future(held_download()) for _ in range(2)]
+        await asyncio.sleep(0)
+        assert state.download_semaphore.locked()
+        await asyncio.wait_for(
+            routes._run(
+                'j', {}, 'b.mp3', _entry('b.mp3', 128), _row('b.mp3'), 1
+            ),
+            5,
+        )
+        assert not any(task.done() for task in held)
+        queue_pause.focus_off()
+        await asyncio.gather(*held)
+
+    queue_pause.focus_on()
+    try:
+        asyncio.run(go())
+    finally:
+        queue_pause.focus_off()
+    assert routes._replacements['b.mp3']['state'] == 'done'
 
 
 def test_a_refused_merge_takes_the_new_copy_back_out(

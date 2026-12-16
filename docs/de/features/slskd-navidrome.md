@@ -99,6 +99,7 @@ Drücke unter den Feldern auf **Verbindung testen**, um sie vor dem Speichern zu
 | **Dieses Konto kann keine Bibliotheksscans starten.** | Navidrome lässt nur Admins einen Scan starten und sagt das nicht, wenn Downtify es versucht — neue Songs erscheinen einfach verspätet. Gib einen Admin-Benutzernamen und ein Passwort ein |
 | **Das Admin-Konto ist kein Admin.** | Die eingegebene Admin-Anmeldung funktioniert, gehört aber zu einem normalen Benutzer |
 | **Navidrome hat den Admin-Benutzernamen oder das Passwort abgelehnt.** | Die Anmeldung des Scan-Kontos ist falsch; die Hauptanmeldung wird separat gemeldet |
+| **Navidrome verbirgt, wo seine Dateien liegen.** | Navidrome antwortet mit einem erfundenen Pfad (Albuminterpret / Album / Nummer - Titel), solange *Report Real Path* für den Player von Downtify aus ist. Songs lassen sich dann nur über den Titel zuordnen, und manche fehlen unbemerkt in Playlists. Öffne in Navidrome **Players**, bearbeite den Player mit dem Client-Namen von Downtify (standardmäßig `Downtify`) und schalte **Report Real Path** ein. Die Prüfung sieht sich die ersten Songs der Bibliothek an; bei einer leeren Bibliothek entfällt sie |
 | **Navidrome hat den Benutzernamen oder das Passwort abgelehnt.** | Der Server hat geantwortet, aber nicht auf diese Anmeldung |
 | **… nicht erreichbar / hat nicht rechtzeitig geantwortet.** | Falsche Adresse oder falscher Port, der Server ist aus oder vom Downtify-Container nicht erreichbar |
 | **Sieht nicht nach Navidrome aus.** | Etwas hat geantwortet, aber nicht die Subsonic-API — oft ein falscher Port oder eine in der Adresse fehlende Basis-URL |
@@ -125,6 +126,10 @@ Titel werden Navidrome-Songs zuerst über den Pfad, dann über die Tags zugeordn
 ::: warning Dateien, deren Tags nicht zur Playlist passen, werden gelöscht
 Wird eine Playlist aktualisiert (nach Löschungen, **Bibliothekspfade korrigieren** oder **Fehlende herunterladen** bei einer bereits vollständigen Playlist), wird eine für einen Spotify-Titel registrierte Bibliotheksdatei **von der Festplatte gelöscht**, wenn ihr eingebetteter Titel/Künstler erkennbar nicht zu diesem Titel passt — Downtify behandelt sie als falschen Download. Denk daran, wenn du Tags von Hand bearbeitest.
 :::
+
+### Wenn ein Song in einer Navidrome-Playlist fehlt
+
+Admins öffnen **Songdetails** über das Menü eines Songs in der Bibliothek. Dort steht, was Downtify über die Datei gespeichert hat: wo sie auf dem Server liegt, ihre Tags, der Spotify-Titel, welche Quelle sie heruntergeladen hat, in wie vielen Überwachungen sie ist und die gespeicherte Navidrome-Song-ID. **Jetzt in Navidrome prüfen** macht dieselben Suchen wie die Playlist-Synchronisierung und listet die Songs, die Navidrome angeboten hat, mit den Prüfungen, die jeder bestanden hat (Pfad, Titel, Künstler, Länge), und wie zugeordnet wurde oder warum nicht. Hat Navidrome nichts gefunden, hat es den Ordner vielleicht noch nicht gescannt; fällt jeder Song bei der Pfadprüfung durch, siehe *Navidrome verbirgt, wo seine Dateien liegen* oben.
 
 ### Playlist-Cover
 

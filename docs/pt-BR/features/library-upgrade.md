@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 Uma biblioteca formada ao longo do tempo carrega o que cada versão do Downtify conseguia fazer quando uma faixa foi baixada: a menor capa que uma fonte oferecia, nenhuma letra, tags sem álbum ou ano. **Melhorar biblioteca** olha o que já está no disco e repara só o que está atrasado — sem baixar de novo e sem nada para resolver à mão.
 
-Abra em **Biblioteca → Melhorar biblioteca**.
+Abra em **Manutenção → Melhorar biblioteca**.
 
 ::: info Os upgrades padrão só reescrevem tags
 O modo padrão reescreve **capas, letras e tags**. A [substituição por Deemix](#deemix-recording-replacement) opcional é um modo de varredura separado, desligado por padrão. Use [Substituir áudio](replace-audio.md) para escolher manualmente outra versão.

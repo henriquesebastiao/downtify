@@ -3,7 +3,8 @@
     class="mx-auto flex max-w-[1680px] flex-col gap-6 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
   >
     <PageHeader :title="t('queue.title')" :subtitle="subtitle">
-      <template v-if="auth.isAdmin.value">
+      <!-- During Focus the message below has the button. -->
+      <template v-if="auth.isAdmin.value && !queuePause.focus.value">
         <UiButton
           v-if="queuePause.paused.value"
           variant="primary"
@@ -50,7 +51,37 @@
     </PageHeader>
 
     <div
-      v-if="queuePause.paused.value"
+      v-if="queuePause.focus.value"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
+    >
+      <div role="status" class="flex min-w-0 flex-1 basis-60 items-start gap-3">
+        <AppIcon
+          :name="queuePause.draining.value ? 'clock' : 'gauge'"
+          :size="20"
+          class="mt-0.5 text-accent"
+        />
+        <div class="min-w-0">
+          <p class="text-sm font-semibold">{{ t('queue.focusTitle') }}</p>
+          <p class="mt-0.5 text-[13px] text-muted">
+            <template v-if="queuePause.draining.value">
+              {{ t('queue.pausingBody', { count: queuePause.status.active }) }}
+            </template>
+            {{ t('queue.focusBody') }}
+          </p>
+        </div>
+      </div>
+      <UiButton
+        v-if="auth.isAdmin.value"
+        variant="primary"
+        icon="play"
+        :loading="queuePause.busy.value"
+        @click="toggleQueue(queuePause.resume)"
+      >
+        {{ t('queue.focusResume') }}
+      </UiButton>
+    </div>
+    <div
+      v-else-if="queuePause.paused.value"
       role="status"
       class="flex items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
     >
@@ -86,7 +117,8 @@
 
     <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div class="flex min-w-0 flex-col gap-3">
-        <StillMissing v-if="tab === 'missing'" />
+        <!-- Above the list, with a v-if of its own: placed inside the
+             chain below, it took the list's place on the Failed tab. -->
         <div
           v-if="tab === 'failed' && items.length"
           ref="failedTools"
@@ -99,6 +131,7 @@
           />
           <FailedBySource v-if="bySource" :items="items" />
         </div>
+        <StillMissing v-if="tab === 'missing'" />
         <!-- The server's queue isn't read yet: not "nothing queued". -->
         <UiSkeletonRows
           v-else-if="!queue.length && !queueSynced"
@@ -124,9 +157,11 @@
           :title="t(`queue.emptyTab.${tab}`)"
           :body="
             tab === 'active' && counts.queued
-              ? queuePause.paused.value
-                ? t('queue.pausedBody')
-                : t('queue.waitingHint', { count: counts.queued })
+              ? queuePause.focus.value
+                ? t('queue.focusBody')
+                : queuePause.paused.value
+                  ? t('queue.pausedBody')
+                  : t('queue.waitingHint', { count: counts.queued })
               : ''
           "
         />

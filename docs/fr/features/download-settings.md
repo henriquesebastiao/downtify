@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Ouvrez **Paramètres** dans la barre latérale (sur téléphone : **Plus → Paramètres**). La page est divisée en sections — Général, Sources audio, Téléchargements et fichiers, Tags et paroles, Navidrome, Bibliothèque et À propos. Les modifications sont conservées jusqu’à ce que vous appuyiez sur **Enregistrer** dans la barre qui apparaît en bas ; quitter la page avec des modifications non enregistrées demande d’abord confirmation. Les paramètres sont enregistrés sur disque et survivent aux redémarrages du conteneur.
 
-Pour trouver un réglage, tapez quelques mots de son nom — ou de ce qu’il fait — dans **Rechercher dans les paramètres**, en haut de la page, par exemple *pochette*, *Discord* ou *morceaux abîmés*. Les résultats listent des réglages, des boutons comme une vérification du Doctor et des sections entières, chacun avec la section où il se trouve. Choisissez-en un (ou appuyez sur **Entrée** pour le premier) : la page ouvre cette section, y défile et le met en lumière un instant. Seules les sections que vous pouvez ouvrir sont parcourues.
+Pour trouver un réglage, tapez quelques mots de son nom — ou de ce qu’il fait — dans **Rechercher dans les paramètres**, en haut de la page, par exemple *pochette*, *Discord* ou *diagnostic*. Les résultats listent des réglages, des boutons comme **Exporter le diagnostic** et des sections entières, chacun avec la section où il se trouve. Choisissez-en un (ou appuyez sur **Entrée** pour le premier) : la page ouvre cette section, y défile et le met en lumière un instant. Seules les sections que vous pouvez ouvrir sont parcourues.
 
 ## Format
 
@@ -95,6 +95,17 @@ Contrôle combien de morceaux sont téléchargés en même temps. Choisissez une
 | **jusqu’à 30** | Idéal pour les connexions très rapides ; utilise plus de CPU et de bande passante, et augmente le risque que YouTube vous limite. |
 
 La limite s’applique à tout téléchargement par lot — téléchargements de playlists/albums, endpoint de file par lot et [imports de bibliothèque](library-import.md) CSV — et aux recherches de la synchronisation des **[Dossiers de musique existants](external-library.md)** (paroles, pochettes, genre). Elle s’applique aussi aux vérifications du [Suivi de playlists](playlist-monitor.md) : les téléchargements d’un suivi attendent une place libre comme les autres et apparaissent en attente dans la file. Ajouter beaucoup de suivis d’un coup, **Vérifier maintenant** ou **Télécharger tout ce qui manque** ne lancent donc jamais plus de téléchargements que cette limite. Modifier cette valeur dans les Paramètres prend effet immédiatement sans redémarrage ; le serveur ramène toute valeur hors de `1–30` dans cet intervalle.
+
+## Emplacements pour la maintenance
+
+Des emplacements de téléchargement réservés aux tâches de maintenance : remplacer des morceaux depuis le [rapport des débits faibles](low-bitrate-report.md) et [Améliorer les téléchargements YouTube](youtube-upgrade.md). **Remplacer l’audio** dans la Bibliothèque est une correction faite à la main, il garde donc les emplacements normaux. Choisissez **Désactivé (partagés)**, la valeur par défaut, ou **de 1 à 8**.
+
+- **Désactivé** : ces tâches partagent les emplacements des **Téléchargements simultanés** avec tous les autres téléchargements, comme avant.
+- **De 1 à 8** : elles reçoivent autant d’emplacements à elles, en plus des **Téléchargements simultanés**. Les téléchargements normaux ne les utilisent jamais, et les tâches de maintenance n’utilisent jamais les normaux : une longue amélioration n’attend pas vos téléchargements, et vos téléchargements ne l’attendent jamais. Avec 8 téléchargements simultanés et 2 emplacements pour la maintenance, jusqu’à 10 morceaux se téléchargent en même temps.
+
+**Améliorer les téléchargements YouTube** travaille alors sur autant de morceaux à la fois qu’il y a d’emplacements, et n’attend plus la fin de vos propres téléchargements (une file en pause le retient toujours). Les recherches et transferts slskd de ces tâches utilisent les mêmes emplacements. La limite de conteneur recommandée sur la page [Maintenance](maintenance.md) compte ces emplacements comme des téléchargements. Un changement s’applique sans redémarrage.
+
+Tant que le [Mode Focus](maintenance.md#focus-mode) est activé, ces tâches et **Remplacer l’audio** utilisent tous les emplacements réunis.
 
 ## Pause entre téléchargements
 
