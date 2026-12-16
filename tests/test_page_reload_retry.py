@@ -6,6 +6,8 @@ fine a few seconds later, so the download is retried with fresh options.
 
 from __future__ import annotations
 
+import threading
+
 import pytest
 from yt_dlp.utils import DownloadError
 
@@ -18,8 +20,24 @@ URL = 'https://music.youtube.com/watch?v=abcdefghijk'
 
 @pytest.fixture
 def sleeps(monkeypatch):
+    """The waits of the download under test, which runs on this thread.
+
+    ``downloader_mod.time`` is the ``time`` module itself, so the patch
+    reaches every thread. A wait made on another one (the library
+    listing refresh's debounce, 5 s like the first backoff here) is not
+    the download's: it is passed on, not counted."""
+
     waited: list[float] = []
-    monkeypatch.setattr(downloader_mod.time, 'sleep', waited.append)
+    caller = threading.current_thread()
+    real_sleep = downloader_mod.time.sleep
+
+    def sleep(seconds: float) -> None:
+        if threading.current_thread() is caller:
+            waited.append(seconds)
+        else:
+            real_sleep(seconds)
+
+    monkeypatch.setattr(downloader_mod.time, 'sleep', sleep)
     return waited
 
 
@@ -102,4 +120,14 @@ def test_other_download_errors_are_not_retried(tmp_path, monkeypatch, sleeps):
     with pytest.raises(DownloadError, match='Video unavailable'):
         _run(loader, tmp_path)
     assert len(runs) == 1
+    assert sleeps == []
+
+
+def test_a_wait_on_another_thread_is_not_counted(sleeps):
+    # Such as the library listing refresh's debounce, which is 5 s too
+    # and runs on its own thread while other tests' work settles.
+    other = threading.Thread(target=downloader_mod.time.sleep, args=(0,))
+    other.start()
+    other.join()
+
     assert sleeps == []
