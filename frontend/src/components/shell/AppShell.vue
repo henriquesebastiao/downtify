@@ -37,11 +37,13 @@
     <RenamePlaylistModal />
     <PlaylistShareModal />
     <AddTracksToPlaylistModal />
+    <PlaylistDestinationModal />
     <DefaultPasswordPrompt />
     <WhatsNewDialog />
     <ReplaceAudioDialog v-if="auth.isAdmin.value" />
     <BuyLinksDialog />
     <TrackOriginDialog />
+    <SongDetailsDialog v-if="auth.isAdmin.value" />
   </div>
 </template>
 
@@ -65,6 +67,7 @@ import UiDialog from '../ui/UiDialog.vue'
 import CreatePlaylistModal from '../library/CreatePlaylistModal.vue'
 import PlaylistShareModal from '../library/PlaylistShareModal.vue'
 import RenamePlaylistModal from '../library/RenamePlaylistModal.vue'
+import PlaylistDestinationModal from '../library/PlaylistDestinationModal.vue'
 import AddTracksToPlaylistModal from '../library/AddTracksToPlaylistModal.vue'
 import SignIn from './SignIn.vue'
 import DefaultPasswordPrompt from './DefaultPasswordPrompt.vue'
@@ -72,6 +75,7 @@ import WhatsNewDialog from './WhatsNewDialog.vue'
 import ReplaceAudioDialog from '../library/ReplaceAudioDialog.vue'
 import BuyLinksDialog from '../library/BuyLinksDialog.vue'
 import TrackOriginDialog from '../monitor/TrackOriginDialog.vue'
+import SongDetailsDialog from '../library/SongDetailsDialog.vue'
 import API from '/src/model/api'
 import { useAccount } from '/src/model/account'
 import { useHandoff } from '/src/model/handoff'

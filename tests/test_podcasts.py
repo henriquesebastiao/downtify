@@ -406,6 +406,76 @@ def test_sync_show_downloads_selected_audio_not_the_attachment(
     assert len(requests) == 1
 
 
+# ── User-Agent on every podcast request ──────────────────────────────
+def _sent_user_agent(kwargs: dict[str, Any]) -> str:
+    return (kwargs.get('headers') or {}).get('User-Agent', '')
+
+
+def test_fetch_feed_identifies_itself_as_downtify(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[dict[str, Any]] = []
+    content = _feed_with_enclosures(
+        'rss', [('https://example.com/episode.mp3', 'audio/mpeg')]
+    )
+
+    def _get(_url: str, **kwargs: Any) -> SimpleNamespace:
+        seen.append(kwargs)
+        return SimpleNamespace(content=content, raise_for_status=lambda: None)
+
+    monkeypatch.setattr(podcasts.httpx, 'get', _get)
+    podcasts.fetch_feed('https://example.com/feed')
+    assert _sent_user_agent(seen[0]).startswith('Downtify/')
+
+
+def test_artwork_fetch_identifies_itself_as_downtify(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def _get(_url: str, **kwargs: Any) -> SimpleNamespace:
+        seen.append(kwargs)
+        return SimpleNamespace(content=b'img', raise_for_status=lambda: None)
+
+    monkeypatch.setattr(podcasts.httpx, 'get', _get)
+    assert podcasts._fetch_image_bytes('https://example.com/a.jpg') == b'img'
+    assert _sent_user_agent(seen[0]).startswith('Downtify/')
+
+
+def test_episode_download_identifies_itself_as_downtify(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Hosts that answer ``python-httpx`` with 403 still serve the audio."""
+
+    content = _feed_with_enclosures(
+        'rss', [('https://example.com/episode.mp3', 'audio/mpeg')]
+    )
+    feed = parse_feed_bytes(content, 'https://example.com/feed')
+    monkeypatch.setattr(podcasts, 'fetch_feed', lambda _url: feed)
+    monkeypatch.setattr(podcasts, 'best_cover_bytes', lambda _url: None)
+    monkeypatch.setattr(
+        podcasts, 'embed_podcast_tags', lambda _path, **_kwargs: None
+    )
+    seen: list[dict[str, Any]] = []
+
+    @contextmanager
+    def _stream(
+        _method: str, _url: str, **kwargs: Any
+    ) -> Iterator[SimpleNamespace]:
+        seen.append(kwargs)
+        yield SimpleNamespace(
+            headers={'content-length': '5'},
+            raise_for_status=lambda: None,
+            iter_bytes=lambda _size: iter([b'audio']),
+        )
+
+    monkeypatch.setattr(podcasts.httpx, 'stream', _stream)
+    store = _store(tmp_path)
+    show = store.add_show(feed.feed_url, feed.name)
+    assert podcasts.sync_show(store, show, tmp_path / 'downloads') == 1
+    assert _sent_user_agent(seen[0]).startswith('Downtify/')
+
+
 # ── match_episode ────────────────────────────────────────────────────
 def test_match_episode_finds_an_exact_title():
     feed = parse_feed_bytes(SAMPLE_FEED, 'https://example.com/feed.xml')

@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Öffne **Einstellungen** in der Seitenleiste (am Handy: **Mehr → Einstellungen**). Die Seite ist in Bereiche gegliedert — Allgemein, Audioquellen, Downloads und Dateien, Tags und Songtexte, Navidrome, Bibliothek und Über. Änderungen werden zurückgehalten, bis du in der unten erscheinenden Leiste auf **Änderungen speichern** drückst; wer die Seite mit ungespeicherten Änderungen verlässt, wird vorher gefragt. Einstellungen werden auf die Festplatte geschrieben und überstehen Container-Neustarts.
 
-Um eine bestimmte Einstellung zu finden, tippe ein paar Wörter ihres Namens — oder dessen, was sie tut — oben auf der Seite in **Einstellungen durchsuchen**, zum Beispiel *Cover*, *Discord* oder *defekte Songs*. Die Treffer zeigen Einstellungen, Schaltflächen wie eine Doctor-Prüfung und ganze Bereiche, jeweils mit dem Bereich, in dem sie stehen. Wähle einen aus (oder drücke **Enter** für den ersten), und die Seite öffnet diesen Bereich, scrollt dorthin und hebt ihn kurz hervor. Durchsucht werden nur die Bereiche, die du öffnen darfst.
+Um eine bestimmte Einstellung zu finden, tippe ein paar Wörter ihres Namens — oder dessen, was sie tut — oben auf der Seite in **Einstellungen durchsuchen**, zum Beispiel *Cover*, *Discord* oder *Diagnose*. Die Treffer zeigen Einstellungen, Schaltflächen wie **Diagnose exportieren** und ganze Bereiche, jeweils mit dem Bereich, in dem sie stehen. Wähle einen aus (oder drücke **Enter** für den ersten), und die Seite öffnet diesen Bereich, scrollt dorthin und hebt ihn kurz hervor. Durchsucht werden nur die Bereiche, die du öffnen darfst.
 
 ## Format
 
@@ -95,6 +95,17 @@ Steuert, wie viele Songs gleichzeitig heruntergeladen werden. Wähle eine Vorein
 | **bis 30** | Am besten für sehr schnelle Verbindungen; braucht mehr CPU und Bandbreite und erhöht die Chance, von YouTube gedrosselt zu werden. |
 
 Das Limit gilt für jeden Batch-Download — Playlist-/Album-Downloads, den Batch-Queue-Endpunkt und CSV-[Bibliotheksimporte](library-import.md) — sowie für die Abfragen der Synchronisierung der **[Vorhandenen Musikordner](external-library.md)** (Songtexte, Cover, Genre). Es gilt auch für die Prüfungen der [Playlist-Überwachung](playlist-monitor.md): Die Downloads einer Überwachung warten wie alle anderen auf einen freien Platz und stehen solange als wartend in der Warteschlange. Viele Überwachungen auf einmal hinzuzufügen, **Jetzt prüfen** oder **Alle fehlenden herunterladen** starten so nie mehr Downloads als hier eingestellt. Eine Änderung dieses Werts in den Einstellungen wirkt sofort ohne Neustart; der Server begrenzt jeden Wert außerhalb von `1–30`.
+
+## Plätze für die Wartung
+
+Download-Plätze nur für Wartungsaufgaben: Songs aus dem [Bericht zu niedriger Bitrate](low-bitrate-report.md) ersetzen und [YouTube-Downloads verbessern](youtube-upgrade.md). **Audio ersetzen** in der Bibliothek ist eine Korrektur von Hand und nutzt deshalb weiter die normalen Plätze. Wähle **Aus (geteilt)**, die Voreinstellung, oder **1 bis 8**.
+
+- **Aus**: Diese Aufgaben teilen sich die Plätze von **Parallele Downloads** mit allen anderen Downloads, wie bisher.
+- **1 bis 8**: Sie bekommen so viele eigene Plätze, zusätzlich zu **Parallele Downloads**. Normale Downloads nutzen sie nie, und Wartungsaufgaben nutzen nie die normalen. Eine lange Verbesserung wartet also nicht auf deine Downloads, und deine Downloads warten nie auf sie. Mit 8 parallelen Downloads und 2 Plätzen für die Wartung laden bis zu 10 Songs gleichzeitig.
+
+**YouTube-Downloads verbessern** arbeitet dann an so vielen Songs gleichzeitig, wie es Plätze gibt, und wartet nicht mehr, bis deine eigenen Downloads fertig sind (eine pausierte Download-Warteschlange hält es weiter an). Die slskd-Suchen und -Übertragungen dieser Aufgaben nutzen dieselben Plätze. Die empfohlene Container-Grenze auf der Seite [Wartung](maintenance.md) zählt diese Plätze als Downloads. Eine Änderung gilt ohne Neustart.
+
+Solange der [Fokusmodus](maintenance.md#focus-mode) an ist, nutzen diese Aufgaben und **Audio ersetzen** alle Plätze zusammen.
 
 ## Pause zwischen Downloads
 

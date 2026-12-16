@@ -15,6 +15,21 @@ export function sameLength(seconds) {
   return seconds !== null && seconds !== undefined && Math.abs(seconds) <= 3
 }
 
+/**
+ * The dialog's state for a replacement that waits its turn behind other
+ * library jobs (a 202 `{waiting, position}`): not done, and no queue job
+ * to follow yet.
+ */
+export function waitingJob(res, translate) {
+  return {
+    status: 'queued',
+    progress: 0,
+    message: res?.data?.ahead_title
+      ? translate('maintenance.queuedAfter', { title: res.data.ahead_title })
+      : translate('maintenance.waitingToast', { n: res?.data?.position }),
+  }
+}
+
 /** Whether `track` (a library track) can have its audio replaced. */
 export function canReplace(track) {
   if (!track?.file || track.isPodcast) return false

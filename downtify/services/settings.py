@@ -26,6 +26,7 @@ from downtify.integrations import (
 from downtify.library.external import (
     effective_external_library,
 )
+from downtify.maintenance import slots as maintenance_slots
 from downtify.sources import providers, slskd_outage
 from downtify.sources.deemix import DEFAULT_SETTINGS as DEEMIX_DEFAULTS
 from downtify.sources.deemix import (
@@ -119,6 +120,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # the copy the library already has (issue #546).
     'artist_watch_complete_albums': False,
     'max_parallel_downloads': 3,
+    # Download slots kept for maintenance downloads (Low-bitrate Replace,
+    # Upgrade YouTube downloads); 0 = they share the
+    # "Parallel downloads" slots (downtify/maintenance/slots.py).
+    'maintenance_download_slots': 0,
     # Pause downloads while a folder Downtify writes to has less free
     # space than this, in GB (downtify/downloads/disk_guard.py); 0 = never.
     'min_free_space_gb': 5,
@@ -470,6 +475,9 @@ def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'max_parallel_downloads': _setting_int(
             settings, 'max_parallel_downloads', 3, minimum=1, maximum=8
         ),
+        'maintenance_download_slots': _setting_int(
+            settings, 'maintenance_download_slots', 0, minimum=0, maximum=8
+        ),
         'avoid_formats': normalize_formats(
             settings.get('avoid_formats'),
             exclude=[settings.get('format') or 'mp3'],
@@ -568,6 +576,9 @@ def load_settings(path: Path) -> dict[str, Any]:
                     merged[k] = v
             merged['max_parallel_downloads'] = clamp_parallel_downloads(
                 merged['max_parallel_downloads']
+            )
+            merged['maintenance_download_slots'] = maintenance_slots.clamp(
+                merged['maintenance_download_slots']
             )
             merged['download_delay_seconds'] = clamp_download_delay(
                 merged['download_delay_seconds']

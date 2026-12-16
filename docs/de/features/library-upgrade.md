@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 Eine über die Zeit gewachsene Bibliothek trägt das, was die jeweilige Downtify-Version beim Herunterladen eines Titels konnte: das kleinste Cover, das eine Quelle bot, keine Songtexte, Tags ohne Album oder Jahr. **Bibliothek verbessern** sieht sich an, was schon auf der Festplatte liegt, und repariert nur, was zurückliegt — ohne erneutes Herunterladen und ohne etwas von Hand zu ordnen.
 
-Öffne es über **Bibliothek → Bibliothek verbessern**.
+Öffne es über **Wartung → Bibliothek verbessern**.
 
 ::: info Die Standardverbesserungen schreiben nur Tags neu
 Der Standardmodus schreibt **Cover, Songtexte und Tags** neu. Der optionale [Deemix-Ersatz](#deemix-recording-replacement) ist ein separater Scan-Modus, standardmäßig aus. Nutze [Audio ersetzen](replace-audio.md), um manuell eine andere Version zu wählen.

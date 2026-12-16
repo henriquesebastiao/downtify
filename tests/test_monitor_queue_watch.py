@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from types import SimpleNamespace
 
+import pytest
+
+from downtify.downloads.queue import queue_pause
 from downtify.monitor import core as monitor
 from downtify.monitor.core import MonitoredPlaylist, queue_watch, with_watch
 
@@ -65,3 +69,71 @@ def test_cover_file_is_where_the_playlist_cover_is_saved(tmp_path):
     assert '/' in flat['cover_file']  # inside the playlist's own folder
     assert organized['cover_file'].endswith('2010s Mix.jpg')
     assert not artist['cover_file']
+
+
+@pytest.fixture
+def focus():
+    queue_pause.resume()
+    queue_pause.focus_on()
+    yield
+    queue_pause.focus_off()
+
+
+def _spy_check(monkeypatch):
+    fetched = []
+
+    async def check_playlist(playlist, *_args, **_kwargs):
+        fetched.append(playlist.id)
+        return 1
+
+    monkeypatch.setattr(monitor, 'check_playlist', check_playlist)
+    return fetched
+
+
+def test_watch_check_waits_for_focus(monkeypatch, tmp_path, focus):
+    fetched = _spy_check(monkeypatch)
+
+    async def run():
+        check = asyncio.create_task(
+            monitor.check_watch(
+                _watch(), None, _downloader(tmp_path), None, None
+            )
+        )
+        await asyncio.sleep(0.05)
+        assert fetched == []
+        queue_pause.focus_off()
+        assert await asyncio.wait_for(check, 5) == 1
+
+    asyncio.run(run())
+
+    assert fetched == [7]
+
+
+def test_a_check_waiting_its_turn_waits_for_focus(
+    monkeypatch, tmp_path, focus
+):
+    """Asked for before Focus, lined up behind other checks: it must not
+    start once its turn comes during Focus."""
+
+    fetched = _spy_check(monkeypatch)
+
+    async def run():
+        queue_pause.focus_off()
+        async with contextlib.AsyncExitStack() as turns:
+            for _ in range(monitor.CHECKS_AT_ONCE):
+                await turns.enter_async_context(monitor._check_turn())
+            check = asyncio.create_task(
+                monitor.check_watch(
+                    _watch(), None, _downloader(tmp_path), None, None
+                )
+            )
+            await asyncio.sleep(0.05)
+            queue_pause.focus_on()
+        await asyncio.sleep(0.05)
+        assert fetched == []
+        queue_pause.focus_off()
+        await asyncio.wait_for(check, 5)
+
+    asyncio.run(run())
+
+    assert fetched == [7]

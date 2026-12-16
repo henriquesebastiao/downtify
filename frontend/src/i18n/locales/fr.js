@@ -1,4 +1,23 @@
 export default {
+  radioSettings: {
+    title: 'Radio',
+    description: 'Rattachez Downtify à une antenne SUB/WAVE.',
+    connection: 'Adresse de l’API SUB/WAVE',
+    noEndpoint: 'Renseignez DOWNTIFY_SUBWAVE_URL sur le serveur Downtify.',
+    check: 'Vérifier la connexion',
+    enable: 'Activer la radio',
+    enableHint: 'Autoriser l’écoute et le choix des programmes dans Downtify.',
+    transition: 'Style de transition',
+    transitionHint:
+      'Appliqué avant l’écoute quand l’antenne n’a aucun auditeur.',
+    station: 'Réglages de l’antenne',
+    short: 'Fondu court · 4 s',
+    steady: 'Fondu équilibré · 10 s',
+    long: 'Fondu long · 16 s',
+    pending: 'Le style de transition est en attente d’application.',
+    connected: 'API SUB/WAVE et accès vérifiés.',
+    failed: 'Impossible de vérifier ou d’enregistrer les réglages SUB/WAVE.',
+  },
   artistSuggestions: {
     title: 'Artistes à suivre',
     listening: 'D’après vos écoutes',
@@ -311,6 +330,52 @@ export default {
     lengthMinutes: '{minutes} min',
     lengthHours: '{hours} h {minutes} min',
   },
+  covers: {
+    hint: "Les images de playlists enregistrées et les pochettes d'album (cover.jpg) peuvent être plus petites que ce que leur source propose aujourd'hui. Les vérifications des suivis améliorent d'elles-mêmes les images des playlists, et le cover.jpg d'un album suit une pochette de titre plus grande. Ceci les vérifie toutes d'un coup.",
+    settingsLabel: "Améliorer les pochettes de playlists et d'albums",
+    doctorTitle: "Petites pochettes de playlists et d'albums",
+    check: 'Vérifier les pochettes',
+    upgrade: 'Améliorer les pochettes',
+    upgradeThese: {
+      one: 'Améliorer {count} pochette',
+      other: 'Améliorer {count} pochettes',
+    },
+    listing: "Liste des playlists et des dossiers d'albums…",
+    progress: '{done} sur {total} · {phase}',
+    phasePlaylists: 'Playlists suivies',
+    phaseAlbums: "Dossiers d'albums",
+    stop: 'Arrêter',
+    canUpgrade: {
+      one: '{count} pochette peut être plus grande.',
+      other: '{count} pochettes peuvent être plus grandes.',
+    },
+    allBest: 'Chaque pochette est déjà la plus grande qui existe.',
+    upgraded: {
+      one: '{count} pochette améliorée.',
+      other: '{count} pochettes améliorées.',
+    },
+    nothingUpgraded: "Aucune pochette n'avait besoin d'être améliorée.",
+    otherCounts: '{best} déjà au maximum, {none} sans rien à comparer.',
+    failedCount: {
+      one: "{count} n'a pas pu être récupérée.",
+      other: "{count} n'ont pas pu être récupérées.",
+    },
+    stoppedNote: 'Arrêté avant la fin.',
+    failed: "La vérification s'est arrêtée sur une erreur. Voir le journal.",
+    startFailed: 'Impossible de lancer la vérification des pochettes.',
+    listLabel: 'Pochettes qui peuvent être plus grandes',
+    kindPlaylist: 'Playlist',
+    kindAlbum: 'Album',
+    size: '{before} → {after} px',
+    itemFailed: 'Non récupérée',
+    showMore: 'Afficher plus',
+    badgeRunning: 'Vérification…',
+    badgeCanUpgrade: {
+      one: '{count} peut être plus grande',
+      other: '{count} peuvent être plus grandes',
+    },
+    badgeFine: 'À jour',
+  },
   maintenance: {
     title: 'Maintenance',
     subtitle:
@@ -346,12 +411,9 @@ export default {
     part_downloads: 'Environ {gb} Go pour les téléchargements simultanés',
     part_headroom: 'Environ {gb} Go de marge pour un gros travail',
     runningTitle: 'En cours',
-    nothingRunning: 'Rien n’est en cours.',
     details: 'Détails',
     pauseStop: 'Mettre en pause ou arrêter',
     waitingTitle: 'En attente',
-    startsAfter: 'Démarre après « {title} »',
-    startsWhen: 'Démarre quand les travaux devant sont finis',
     remove: 'Retirer',
     removeFailed: 'Impossible de le retirer',
     interruptedTitle: 'Arrêtés par un redémarrage',
@@ -359,6 +421,11 @@ export default {
       'Ils tournaient ou attendaient quand Downtify a redémarré.',
     startAgain: 'Relancer',
     startTitle: 'Lancer un travail',
+    ratingsHint:
+      'Donne à vos morceaux dans Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer, comme dztnr. Les étoiles appartiennent au compte Navidrome des Réglages.',
+    ratingsNeedNavidrome:
+      'Activez Navidrome dans les Réglages pour donner des étoiles à vos morceaux.',
+    ratingsSaveFailed: 'Impossible d’enregistrer les options de notes',
     start: 'Lancer',
     started: 'Lancé',
     startFailed: 'Impossible de lancer le travail',
@@ -368,6 +435,77 @@ export default {
     stateDone: 'Terminé',
     stateFailed: 'Échec',
     stateStopped: 'Arrêté',
+    boardTitle: 'File d’attente',
+    pauseQueue: 'Mettre la file en pause',
+    resumeQueue: 'Reprendre la file',
+    pausedHint:
+      'File en pause. Le travail en cours se termine, puis rien de nouveau ne démarre tant que vous ne reprenez pas.',
+    heldLowMemory:
+      'Retenue : peu de mémoire. La file reprend quand la mémoire le permet.',
+    nothingQueued: 'Rien n’est en cours ni en attente.',
+    next: 'Suivant',
+    moveUp: 'Monter',
+    moveDown: 'Descendre',
+    moveFailed: 'Impossible de le déplacer. Il a peut-être déjà démarré.',
+    pauseFailed: 'Impossible de modifier la file',
+    focusTitle: 'Mode Focus',
+    focusHint:
+      'Met en pause les téléchargements normaux et les contrôles des surveillances, et donne tous les emplacements de téléchargement au travail en cours. Se désactive tout seul quand la file est vide.',
+    focusOn:
+      'Les téléchargements normaux et les contrôles des surveillances attendent. Le mode Focus se désactive quand la file est vide.',
+    focusNoJob:
+      'Les téléchargements attendent. Ajoutez un travail à la file pour commencer, ou désactivez le mode Focus.',
+    focusStaysPaused:
+      'Ensuite, les téléchargements restent en pause, comme avant.',
+    focusFailed: 'Impossible de modifier le mode Focus',
+    queuedAfter: 'En file : démarre après {title}',
+    skippedBecause: 'Pas lancé : {reason}',
+    stateSkipped: 'Ignoré',
+    stateInterrupted: 'Arrêté par un redémarrage',
+    alsoRunning: 'Tourne aussi, hors de la file',
+    causeFailed: '« {title} » a échoué',
+    causeStopped: '« {title} » a été arrêté',
+    startRunning: 'En cours',
+    startWaiting: 'En attente',
+    sectionRunning: 'En cours {percent} %',
+    sectionPaused: 'En pause {percent} %',
+    sectionPausedShort: 'En pause',
+    sectionQueued: 'En attente, nº {position}',
+    sectionLoudness: 'Volume sonore',
+    sectionRatings: 'Notes de Deezer',
+    sectionArtistPictures: "Images d'artistes",
+    sharpenHint:
+      "Remplace les photos et bannières d'artiste petites, vides ou de mauvaise forme par d'autres nettement plus nettes quand l'un des services de l'artiste en a. Les images que vous avez choisies ou envoyées vous-même ne sont jamais touchées.",
+    sharpenLast: 'Dernière exécution : {when} · {state}',
+    sharpenNever: 'Aucune exécution dans la liste récente.',
+    sharpenNow: 'Affiner maintenant',
+    sharpenDaily: "S'exécute seule une fois par jour.",
+    settingOn: 'Activé',
+    settingOff: 'Désactivé',
+    sectionAiHelper: 'Assistant IA',
+    sectionsNav: 'Sections de maintenance',
+    sectionBusy: 'En cours ou en attente',
+    sectionUpgradeCount: {
+      one: '{count} titre peut être amélioré',
+      other: '{count} titres peuvent être améliorés',
+    },
+    sectionYoutubeCount: {
+      one: '{count} sans copie slskd',
+      other: '{count} sans copie slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} titre à faible débit',
+      other: '{count} titres à faible débit',
+    },
+    sectionDoctorCount: {
+      one: '{count} problème trouvé',
+      other: '{count} problèmes trouvés',
+    },
+    doctorAiWaiting: {
+      one: 'L’assistant IA a {count} suggestion',
+      other: 'L’assistant IA a {count} suggestions',
+    },
+    editInSettings: 'Modifier dans les Paramètres',
   },
   nav: {
     main: 'Principal',
@@ -749,6 +887,10 @@ export default {
     pausedBody: 'Aucun nouveau téléchargement ne démarrera avant la reprise.',
     pausedKept:
       'Les morceaux en attente restent dans la file, même si Downtify redémarre ou est mis à jour.',
+    focusTitle: 'Le mode Focus est activé',
+    focusBody:
+      'Les téléchargements et les contrôles des surveillances attendent que la file de maintenance soit vide. Rien n’est perdu.',
+    focusResume: 'Désactiver Focus et reprendre',
     emptyTitle: 'La file est vide',
     emptyBody:
       'Cherchez de la musique ou collez un lien — les téléchargements apparaissent ici.',
@@ -780,6 +922,21 @@ export default {
     sources: 'Téléchargé depuis',
     fromWatch: 'De {name}',
     fromWatchTitle: 'Le Monitor le télécharge pour {name}. Ouvre le suivi.',
+    queuedBy: {
+      title: 'Ce qui a mis ce titre dans la file',
+      song: 'Titre seul',
+      playlist: 'Playlist : {name}',
+      playlistAny: 'Téléchargement de playlist',
+      album: 'Album : {name}',
+      albumAny: 'Téléchargement d’album',
+      csv: 'Import CSV : {name}',
+      csvAny: 'Import CSV',
+      doctor: 'Doctor : compléter les albums',
+      backup: 'Restauration d’une sauvegarde',
+      replace: 'Remplacer l’audio',
+      low_bitrate: 'Rapport de débit faible',
+      app: 'Demandé par une app musicale',
+    },
     watches: 'Téléchargements des suivis',
     watchesHint:
       'Les suivis du Monitor d’où viennent les chansons de cette file. Ouvrez-en un pour le mettre en pause ou l’arrêter.',
@@ -1976,6 +2133,23 @@ export default {
       not_own: 'Featuring ou bootleg',
     },
   },
+  reconcile: {
+    heldTitle:
+      '{count} titres téléchargés manquent dans les dossiers de la bibliothèque',
+    heldBody:
+      'C’est une grande part des {checked} titres téléchargés par les suivis : Downtify ne les a donc pas oubliés, un dossier de musique n’est peut-être pas monté ou accessible. Rien n’est retéléchargé tant que vous n’avez pas décidé. Si le dossier revient, ce message disparaît à la prochaine vérification horaire.',
+    heldSample: 'Afficher les {count} premiers',
+    forget: 'Les oublier',
+    forgetTitle: 'Oublier {count} titres manquants ?',
+    forgetBody:
+      'Leurs suivis les retéléchargeront à la prochaine vérification. Ne le faites que si les fichiers ont vraiment disparu, pas si un dossier est simplement hors ligne.',
+    forgotten: 'Oubliés : {count}. Leurs suivis vont les retélécharger.',
+    failed: 'Cela n’a pas fonctionné. Downtify est-il toujours joignable ?',
+    removedTitle: 'Titres oubliés car leur fichier a disparu ({count})',
+    removedBody:
+      'Une fois par heure, Downtify vérifie les titres téléchargés par les suivis. Un titre dont le fichier n’est plus dans aucun dossier de la bibliothèque est oublié, et son suivi le retélécharge à la prochaine vérification.',
+    clear: 'Vider la liste',
+  },
   watchProgress: {
     title: 'Progression des téléchargements',
     titleArtists: 'Artistes suivis : progression',
@@ -2110,6 +2284,86 @@ export default {
       'Ils apparaissent ici dès qu’une vérification les télécharge ou les trouve dans votre bibliothèque.',
     nextTry: 'prochain essai {when}',
     nextTryNextCheck: 'réessayé à la prochaine vérification',
+  },
+  songDetails: {
+    menu: 'Détails du morceau',
+    title: 'Détails du morceau',
+    body: 'Ce que Downtify a enregistré sur ce fichier, et comment il correspond dans Navidrome.',
+    failed:
+      'Impossible de charger les détails. Downtify est-il toujours accessible ?',
+    fileTitle: 'Fichier',
+    stored: 'Enregistré sous',
+    onDisk: 'Sur le serveur',
+    missing: 'Fichier manquant',
+    size: 'Taille',
+    modified: 'Modifié',
+    tagsTitle: 'Tags du fichier',
+    tag: {
+      title: 'Titre',
+      artists: 'Artistes',
+      album: 'Album',
+      album_artist: "Artiste de l'album",
+      track_number: 'Piste',
+      year: 'Année',
+      duration: 'Durée',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Enregistré par Downtify',
+    spotify: 'Titre Spotify',
+    provider: 'Téléchargé depuis',
+    watches: 'Surveillances',
+    watchCount: {
+      one: 'Dans {count} surveillance',
+      other: 'Dans {count} surveillances',
+    },
+    contentKey: 'Clé de contenu',
+    none: 'Aucun',
+    unknown: 'Inconnu',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      "Navidrome n'est pas configuré, ou la synchronisation des playlists vers lui est désactivée.",
+    savedId: 'ID de morceau enregistré :',
+    noSavedId:
+      "Aucun ID de morceau Navidrome n'est encore enregistré pour ce fichier.",
+    savedBy: {
+      content_key: 'trouvé par le contenu du fichier',
+      filename: 'trouvé par le nom du fichier',
+      spotify_id: "trouvé par l'ID Spotify",
+      earlier: 'trouvé auparavant',
+    },
+    check: 'Vérifier dans Navidrome maintenant',
+    unreachable:
+      'Impossible de joindre Navidrome. Vérifiez son adresse et la connexion dans les Paramètres.',
+    savedFound:
+      "L'ID enregistré est toujours un morceau dans Navidrome : {title}.",
+    savedGone:
+      "L'ID enregistré n'existe plus dans Navidrome (un nouveau scan ou un fichier déplacé change les ID).",
+    verdict: {
+      matched: "Navidrome a ce morceau, les playlists peuvent donc l'inclure.",
+      moved: 'Navidrome a ce morceau, sous un autre ID que celui enregistré.',
+      savedGone: "Navidrome n'a aucun morceau correspondant à ce fichier.",
+      noMatch:
+        "Navidrome a trouvé des morceaux, mais aucun n'a passé les vérifications ci-dessous.",
+      noResults:
+        "La recherche de Navidrome n'a rien trouvé pour ce morceau. Navidrome a-t-il scanné son dossier ?",
+    },
+    method: {
+      path: 'correspondance par chemin du fichier',
+      tags: 'correspondance par tags et durée',
+      title_artist: 'correspondance par titre, artiste et durée',
+      title: 'correspondance par titre et durée',
+      any: 'correspondance',
+    },
+    searches: 'Recherches faites par Downtify',
+    found: { one: '{count} trouvé', other: '{count} trouvés' },
+    fallback: 'repli',
+    offered: 'Morceaux proposés par Navidrome',
+    checks: {
+      path: 'chemin',
+      title: 'titre',
+      artist: 'artiste',
+      length: 'durée',
+    },
   },
   origin: {
     menu: 'D’où il vient',
@@ -2438,6 +2692,10 @@ export default {
     pacingGroup: 'Cadence',
     parallel: 'Téléchargements simultanés',
     parallelHint: 'Nombre de titres téléchargés ou synchronisés en même temps.',
+    maintenanceSlots: 'Emplacements pour la maintenance',
+    maintenanceSlotsHint:
+      'Emplacements de téléchargement en plus, réservés aux tâches de maintenance : Remplacer les débits faibles et Améliorer les téléchargements YouTube. Les téléchargements normaux ne les prennent jamais, et la maintenance ne prend jamais les leurs. Désactivé : ils partagent les Téléchargements simultanés.',
+    maintenanceSlotsOff: 'Désactivé (partagés)',
     delay: 'Pause entre téléchargements',
     delayHint:
       'Attendre entre les titres pour ressembler moins à un robot sur les grandes playlists.',
@@ -2522,8 +2780,16 @@ export default {
     lyricsSyncedOnlyHint:
       'Ignore les paroles sans horodatage et interroge le fournisseur suivant. Améliorer la bibliothèque compte alors les titres n’ayant que des paroles simples comme sans paroles. Les paroles synchronisées les remplacent, y compris dans les tags du fichier.',
     ratingsGroup: 'Notes depuis Deezer',
-    ratingsHint:
-      'Attribue à tes morceaux dans Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer, comme dztnr. Les étoiles appartiennent au compte Navidrome ci-dessus.',
+    ratingsMoved: 'Déplacé dans Maintenance',
+    ratingsMovedHint:
+      'Noter vos morceaux avec Deezer a maintenant son propre panneau sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
+    ratingsOpenMaintenance: 'Ouvrir Maintenance',
+    loudnessMoved: 'Déplacé dans Maintenance',
+    loudnessMovedHint:
+      'La mesure du volume sonore de votre bibliothèque a maintenant sa propre section sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
+    doctorMoved: 'Déplacé dans Maintenance',
+    doctorMovedHint:
+      'La recherche de problèmes dans votre bibliothèque (doublons, restes, morceaux abîmés) est maintenant la section Docteur de la page Maintenance, à côté des autres tâches de la bibliothèque.',
     ratingsRepeat: 'Répéter',
     ratingsRepeatOff: 'Désactivé',
     ratingsRepeatDaily: 'Tous les jours',
@@ -2616,13 +2882,16 @@ export default {
         'Ce compte ne peut pas lancer d’analyse de la bibliothèque : Navidrome la réserve aux administrateurs. Renseignez l’identifiant et le mot de passe administrateur pour que les nouveaux morceaux apparaissent plus vite.',
       scan_not_admin_separate:
         'Le compte administrateur indiqué n’est pas administrateur, il ne peut donc pas lancer d’analyses de la bibliothèque.',
+      paths_real:
+        'Navidrome indique à Downtify où se trouvent ses fichiers : les titres sont donc associés par fichier.',
+      paths_generated:
+        'Navidrome cache l’emplacement de ses fichiers : certains titres peuvent manquer dans les playlists. Dans Navidrome, ouvrez Players, modifiez « {detail} » et activez Report Real Path.',
       scan_bad_admin:
         'Navidrome a refusé le nom d’utilisateur ou le mot de passe de l’administrateur.',
     },
     navidromeSync: 'Créer les playlists dans Navidrome',
     navidromeSyncHint:
       'Après les téléchargements de playlists et les vérifications, maintient une playlist du même nom dans Navidrome.',
-    doctor: 'Docteur',
     navidromeM3uImport: 'Laisser Navidrome importer les playlists M3U',
     navidromeM3uImportHint:
       'Navidrome transforme chaque M3U écrit par Downtify en playlist avec sa pochette. Activé, Downtify n’en crée pas une deuxième via l’API.',
@@ -3229,6 +3498,11 @@ export default {
     task_ratings: 'Notes en étoiles',
     task_wanted: 'Rattrapage des manquants',
     task_backup: 'Sauvegardes',
+    task_loudness: 'Mesure du volume sonore',
+    task_low_bitrate:
+      'Rapport de faible débit : recherche de meilleures copies',
+    task_youtube_upgrade: 'Améliorer les téléchargements YouTube',
+    task_covers: "Améliorer les pochettes de playlists et d'albums",
     phase_start: 'Démarrée',
     phase_progress: 'Progression',
     phase_finish: 'Terminée',
@@ -3261,6 +3535,8 @@ export default {
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_memory: 'Mémoire presque pleine : les gros travaux attendent',
+    event_maintenance:
+      'Maintenance : un travail attend son tour, ne peut pas démarrer ou a été arrêté par un redémarrage',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
   },
   port: {
@@ -3898,9 +4174,8 @@ export default {
     hasCover: 'A une pochette',
     keeps: 'Gardé',
     ai: {
-      title: 'Assistant IA',
-      hint: 'Laissez un assistant IA comme Claude passer en revue avec vous ce que le Docteur a trouvé. Dites-lui simplement ce que vous voulez : il explique chaque groupe et propose quoi faire, et c’est vous qui décidez.',
-      helper: 'Assistant IA',
+      hint: 'Laisse un assistant IA comme Claude ou ChatGPT s’occuper de ta bibliothèque avec toi : les résultats du Docteur, les téléchargements, les surveillances, les conversions et les améliorations. Dis-lui simplement ce que tu veux : il explique, suggère quoi faire, et c’est toi qui décides.',
+      status: 'État',
       offHint:
         'Désactivé. Lancez-le quand vous voulez de l’aide. Il s’arrête tout seul après 2 heures sans utilisation et au redémarrage de Downtify.',
       connected:
@@ -3909,8 +4184,6 @@ export default {
         'Activé · en attente d’un assistant · s’arrête après {minutes} min sans utilisation',
       start: 'Lancer l’assistant IA',
       stop: 'Arrêter',
-      on: 'Activé',
-      waitingBadge: '{count} à examiner',
       whoTitle: 'Quelles applis IA peuvent se connecter',
       whoCode:
         'Claude Code (dans un terminal ou l’appli de bureau Claude) sur un ordinateur qui atteint ce serveur, sur votre réseau local ou via Tailscale.',
@@ -3921,7 +4194,7 @@ export default {
       whoChatgpt:
         'ChatGPT : nécessite son mode développeur (pas dans toutes les offres) et le même accès Internet.',
       scope:
-        'Il couvre toutes les sections du Docteur : playlists en double, morceaux en double (y compris les remix et autres versions que la vérification ne regroupe pas), morceaux retéléchargés sous un nouvel identifiant Spotify, restes slskd et Navidrome. Il regarde et propose ; rien ne change tant qu’une suggestion n’est pas appliquée.',
+        'Il travaille sur chaque section du Docteur (playlists et morceaux en double, répétitions sous un nouvel ID Spotify, restes de slskd, Navidrome) et sur le reste de la bibliothèque : la file de téléchargement et les morceaux en échec, les surveillances et ce qui leur manque, les morceaux à convertir, retélécharger, compléter ou améliorer, les playlists et la corbeille musicale. Il peut regarder et lancer des vérifications à tout moment ; rien ne change avant que tu appliques une suggestion.',
       connectTitle: 'Connecter votre assistant',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3933,7 +4206,7 @@ export default {
       otherHint:
         'Toute appli qui parle MCP en HTTP : donnez-lui cette adresse et cet en-tête.',
       keyHint:
-        'La clé change à chaque lancement de l’assistant et ne marche plus quand vous l’arrêtez. Gardez-la pour vous : tant que l’assistant tourne, quiconque l’a peut modifier vos playlists.',
+        'La clé change à chaque démarrage de l’assistant et ne fonctionne plus quand tu l’arrêtes. Garde-la pour toi : tant que l’assistant tourne, quiconque l’a peut utiliser ta bibliothèque comme un admin.',
       copy: 'Copier',
       copied: 'Copié',
       copyFailed:
@@ -3942,11 +4215,11 @@ export default {
       firstHint:
         'Collez ceci pour commencer, puis dites ce que vous voulez avec vos mots.',
       firstMessage:
-        'Utilise les outils downtify-doctor pour m’aider à ranger ma bibliothèque Downtify. Commence par get_overview (lance une vérification si elle est ancienne), puis dis-moi simplement ce que le Docteur a trouvé dans chaque section. Avance une section à la fois : pour chaque résultat, explique ce qu’il contient, ce qui diffère et ce que tu recommandes. N’applique rien : fais des suggestions pour que je les examine dans Downtify.',
+        'Utilise les outils downtify pour m’aider à m’occuper de ma bibliothèque Downtify. Commence par get_overview et get_tasks (lance une vérification si elle est ancienne), puis dis-moi simplement ce que le Docteur a trouvé et ce qui demande encore de l’attention : téléchargements en échec, morceaux à convertir, morceaux cassés, albums incomplets. Avance une chose à la fois : explique ce que tu as trouvé et ce que tu recommandes. N’applique rien : fais des suggestions pour que je les examine dans Downtify.',
       canApply:
-        'Laisser l’assistant appliquer ce que vous acceptez dans le chat',
+        'Laisser l’assistant faire les changements que tu acceptes dans le chat',
       canApplyHint:
-        'Désactivé : vous appuyez sur Appliquer ici. Activé : une fois que vous dites oui dans le chat, l’assistant peut appliquer lui-même ces suggestions. Se désactive à chaque lancement de l’assistant.',
+        'Désactivé : tu appuies sur Appliquer ici. Activé : dès que tu dis oui dans le chat, l’assistant peut faire ces changements lui-même (téléchargements, conversions, améliorations, réparations). Se désactive à chaque démarrage de l’assistant.',
       suggestionsTitle: 'Suggestions de l’assistant',
       none: 'Pas encore de suggestion.',
       decisionMerge: 'Fusionner',
@@ -3984,6 +4257,26 @@ export default {
         songs: 'Morceaux en double',
         slskd: 'Restes slskd',
         navidrome: 'Navidrome',
+        actions: 'Tâches de la bibliothèque',
+      },
+      action: {
+        download: 'Télécharger des morceaux ({count})',
+        playlist_missing: 'Télécharger ce qui manque à une playlist',
+        wanted: 'Télécharger ce qui manque aux artistes surveillés',
+        watch: 'Surveiller une playlist ou un artiste',
+        check_watch: 'Vérifier des surveillances maintenant ({count})',
+        convert: 'Convertir en MP3 ({count})',
+        redownload: 'Retélécharger des morceaux cassés ({count})',
+        complete_albums: 'Compléter des albums ({count})',
+        library_upgrade: 'Améliorer pochettes, paroles et tags',
+        youtube_upgrade: 'Améliorer les téléchargements YouTube',
+        low_bitrate: 'Remplacer des fichiers à faible débit ({count})',
+        loudness: 'Mesurer le volume sonore',
+        ratings: 'Écrire les notes dans Navidrome',
+        restore: 'Restaurer depuis la corbeille musicale ({count})',
+        create_playlist: 'Créer une playlist',
+        edit_playlist: 'Modifier une playlist ({count})',
+        rename_playlist: 'Renommer une playlist',
       },
       ndKind: {
         import: 'Importée d’un M3U',
@@ -4241,7 +4534,6 @@ export default {
     title: 'Rapport de faible débit',
     subtitle:
       'Les fichiers sous un débit donné, et de meilleures copies sur Soulseek pour les remplacer.',
-    backToUpgrade: 'Améliorer la bibliothèque',
     adminOnly: 'Seuls les administrateurs peuvent voir ceci',
     howItWorks:
       'Rien ne change tant que vous n’approuvez pas une copie. Rechercher interroge Soulseek (slskd) sans rien écrire. Remplacer télécharge la copie choisie, lui donne les tags, la pochette et les paroles de l’ancien fichier, y reporte chaque playlist, j’aime et note, et place l’ancien fichier dans la corbeille musicale, d’où vous pouvez le restaurer.',
@@ -4357,7 +4649,6 @@ export default {
     title: 'Améliorer les téléchargements YouTube',
     subtitle:
       'Remplacez les morceaux venus de YouTube par des copies de vraie qualité depuis Soulseek.',
-    backToUpgrade: 'Améliorer la bibliothèque',
     adminOnly: 'Seuls les administrateurs peuvent voir ceci',
     trueQualityTitle: 'Ce que YouTube donne vraiment',
     trueQuality:

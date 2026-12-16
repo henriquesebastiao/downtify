@@ -1,5 +1,5 @@
 // Duplicate songs in the Doctor: which copy each group keeps, and what
-// merging the selected groups sends (DoctorSettings, DuplicateGroupCard).
+// merging the selected groups sends (DoctorChecks, DuplicateGroupCard).
 
 /** A group's identity on the page: its copies, as the check listed them. */
 export function groupKey(group) {

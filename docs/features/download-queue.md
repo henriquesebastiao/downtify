@@ -22,6 +22,14 @@ Everyone sees whether the queue is paused; only an admin can pause or resume it,
 
 The same global control is available at the top of Settings → Downloads & files (`/settings/files`) and in Playlist Monitor (`/monitor`), next to Check all. Both read the confirmed server state. They require an administrator's web session; a paired phone token does not grant server administration. On a lost confirmation, use Check status before sending another change.
 
+## While Focus mode is on
+
+An admin can turn on [Focus mode](maintenance.md#focus-mode) on the Maintenance page, to let big library jobs go first. The Queue page then reads **Focus mode is on** instead of **Downloads paused**. Downloads already running finish, and everything else waits in the queue, in the same order.
+
+Downloads start again by themselves when the maintenance queue is empty. An admin who doesn't want to wait can press **Turn off Focus and resume**. Downloads that were paused before Focus stay paused afterwards, unless that button is pressed.
+
+A pause because [the disk is almost full](#when-the-disk-is-almost-full) or [slskd is away](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network) stays in force during Focus mode. **Turn off Focus and resume** lifts that pause too.
+
 ## When the disk is almost full
 
 Downtify pauses the queue by itself before the disk runs out, instead of letting every download fail with "No space left on device" (and leave half-written files behind).
@@ -55,7 +63,7 @@ Click a reason to see what to change and the latest songs it happened to, with d
 
 A song the [Playlist Monitor](playlist-monitor.md) downloads says which watch it is for: under its title, **From …** with the playlist's cover or the artist's photo. Click it to open that watch's page, where you can pause it or stop watching. The **Downloading for watches** panel next to the queue lists every watch with songs in the queue — how many, and how many are still to go — with a link to the original playlist or artist. It's the quickest way to find the generated mix or playlist that keeps bringing in songs you don't listen to.
 
-Songs you download yourself show no watch.
+Other songs say what else put them in the queue, in the same place: **Playlist: …** or **Album: …** (click it to open the playlist or album), **CSV import**, **Single song**, **Doctor: complete albums**, **Backup restore**, **Replace audio**, **Low-bitrate report**, or **Asked for by a music app** (a Subsonic app such as Symfonium). A song you retry keeps what first queued it.
 
 ## Still missing
 

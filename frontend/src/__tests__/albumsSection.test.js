@@ -40,21 +40,21 @@ vi.mock('/src/components/ui/UiSelect.vue', () => stubs.element('select'))
 vi.mock('/src/components/settings/SettingRow.vue', () =>
   stubs.element('setting-row')
 )
-vi.mock('/src/components/settings/doctor/CheckLine.vue', () =>
+vi.mock('/src/components/maintenance/doctor/CheckLine.vue', () =>
   stubs.element('check-line')
 )
-vi.mock('/src/components/settings/doctor/DoctorSection.vue', () =>
+vi.mock('/src/components/maintenance/doctor/DoctorSection.vue', () =>
   stubs.element('section')
 )
-vi.mock('/src/components/settings/doctor/IncompleteAlbumRow.vue', () =>
+vi.mock('/src/components/maintenance/doctor/IncompleteAlbumRow.vue', () =>
   stubs.element('album-row')
 )
 vi.mock('/src/components/library/CompleteAlbumDialog.vue', () =>
   stubs.element('complete-album')
 )
 
-import AlbumsSection from '../components/settings/doctor/AlbumsSection.vue'
-import sectionSource from '../components/settings/doctor/AlbumsSection.vue?raw'
+import AlbumsSection from '../components/maintenance/doctor/AlbumsSection.vue'
+import sectionSource from '../components/maintenance/doctor/AlbumsSection.vue?raw'
 
 // Vitest builds the component for the server here (Node, no DOM): give it
 // back its template as a browser render function.

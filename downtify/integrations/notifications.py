@@ -9,8 +9,10 @@ never carry them, and the page only learns whether each one is set.
 Two kinds of news reach the channels:
 
 * **Tasks** - the long jobs (Doctor, Library upgrade, star ratings, the
-  Wanted catch-up, backups). Their routes already keep a live job
-  record for the page; :func:`register_source` hands the dispatcher a
+  Wanted catch-up, backups, the loudness scan, the low-bitrate search,
+  the YouTube downloads upgrade and the cover check). Their routes
+  already keep a live job record for the page; :func:`register_source`
+  hands the dispatcher a
   function that reads it, and :class:`Dispatcher` compares each reading
   with the last one to say when a task started, moved on, finished or
   failed. So the jobs need no notification calls of their own.
@@ -46,7 +48,21 @@ from loguru import logger
 FILE_NAME = 'notifications.json'
 
 #: The long jobs a channel can follow.
-TASKS = ('doctor', 'upgrade', 'ratings', 'wanted', 'backup')
+TASKS = (
+    'doctor',
+    'upgrade',
+    'ratings',
+    'wanted',
+    'backup',
+    'loudness',
+    'low_bitrate',
+    'youtube_upgrade',
+    'covers',
+)
+#: Tasks added after channels were first saved (2026-12). A saved channel
+#: that never saw one (``known_tasks`` lacks it) follows it, like the
+#: tasks it was saved with.
+_ADDED_TASKS = ('loudness', 'low_bitrate', 'youtube_upgrade', 'covers')
 #: What a channel hears about a task.
 PHASES = ('start', 'progress', 'finish', 'fail')
 #: One-off events.
@@ -63,6 +79,7 @@ EVENTS = (
     'disk_space',
     'spotify',
     'memory',
+    'maintenance',
 )
 #: Events added after channels were first saved, with the date. A saved
 #: channel that never saw one (``known_events`` lacks it) gets its
@@ -75,7 +92,8 @@ _ADDED_EVENTS = (
     'disk_space',
     'spotify',
     'memory',
-)  # 2026-11 and 2026-12 (memory)
+    'maintenance',
+)  # 2026-11 and 2026-12 (memory, maintenance)
 CHANNELS = ('discord', 'ntfy', 'gotify', 'webhook')
 
 #: Settings that are secrets: never sent back to the page.
@@ -108,6 +126,7 @@ _DEFAULT_EVENTS = [
     'disk_space',
     'spotify',
     'memory',
+    'maintenance',
 ]
 _DEFAULT_PHASES = ['start', 'finish', 'fail']
 
@@ -123,6 +142,7 @@ def _channel_defaults(name: str) -> dict[str, Any]:
         ],
         'events': list(_DEFAULT_EVENTS),
         'known_events': list(EVENTS),
+        'known_tasks': list(TASKS),
     }
     if name == 'discord':
         base.update(
@@ -182,6 +202,19 @@ def _events(given: dict[str, Any], default: list[str]) -> list[str]:
     return [e for e in EVENTS if e in events or e in unseen]
 
 
+def _tasks(given: dict[str, Any], default: list[str]) -> list[str]:
+    """A saved channel's tasks, plus the tasks added since it was saved."""
+
+    tasks = _pick(given.get('tasks'), TASKS, default)
+    if not isinstance(given.get('tasks'), list):
+        return tasks
+    known = given.get('known_tasks')
+    if not isinstance(known, list):
+        known = [t for t in TASKS if t not in _ADDED_TASKS]
+    unseen = {t for t in default if t not in known}
+    return [t for t in TASKS if t in tasks or t in unseen]
+
+
 def effective(raw: Any) -> dict[str, Any]:
     """A fresh, complete settings dict; unknown or bad values fall back
     to their defaults."""
@@ -203,10 +236,11 @@ def effective(raw: Any) -> dict[str, Any]:
         base = _channel_defaults(name)
         ch: dict[str, Any] = {
             'enabled': given.get('enabled') is True,
-            'tasks': _pick(given.get('tasks'), TASKS, base['tasks']),
+            'tasks': _tasks(given, base['tasks']),
             'phases': _pick(given.get('phases'), PHASES, base['phases']),
             'events': _events(given, base['events']),
             'known_events': list(EVENTS),
+            'known_tasks': list(TASKS),
         }
         if name == 'discord':
             mode = given.get('mode')
@@ -350,6 +384,26 @@ class Task:
     step: str = ''
     summary: list[tuple[str, str]] = field(default_factory=list)
     error: str = ''
+    #: The job's own key for ``step`` (the Doctor's), when it has one:
+    #: a page can say the step in the reader's language.
+    step_key: str = ''
+
+
+class TaskList(list):
+    """A reading of the task sources: the tasks, and the task kinds whose
+    source failed to answer (their tasks are missing, not gone)."""
+
+    def __init__(
+        self, tasks: Any = (), failed_kinds: Optional[set[str]] = None
+    ) -> None:
+        super().__init__(tasks)
+        self.failed_kinds: set[str] = set(failed_kinds or ())
+
+
+def failed_kinds(tasks: Any) -> set[str]:
+    """The task kinds a reading could not see (empty for a plain list)."""
+
+    return set(getattr(tasks, 'failed_kinds', ()) or ())
 
 
 _STATE_TEXT = {

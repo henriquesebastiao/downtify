@@ -68,7 +68,7 @@ def doctor(monkeypatch):
         applied.append(payload)
         return {'job': {'id': 'job1'} if payload.merge else None}
 
-    monkeypatch.setattr(doctor_routes, 'playlists_apply', fake_apply)
+    monkeypatch.setattr(doctor_routes, 'playlists_apply_route', fake_apply)
     fresh = doctor_ai.Helper()
     monkeypatch.setattr(doctor_ai, 'helper', fresh)
     monkeypatch.setattr('downtify.web.routes.doctor_ai.helper', fresh)
@@ -116,7 +116,7 @@ def test_initialize_names_the_server_and_tells_the_assistant_how():
     result = answer['result']
     assert result['protocolVersion'] == '2025-06-18'
     assert result['capabilities'] == {'tools': {'listChanged': False}}
-    assert result['serverInfo']['name'] == 'downtify-doctor'
+    assert result['serverInfo']['name'] == 'downtify'
     assert 'DUPLICATE PLAYLISTS' in result['instructions']
 
 
@@ -243,7 +243,7 @@ def test_mcp_endpoint_is_closed_while_off_and_needs_the_key(client, doctor):
     hello = {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}
     off = client.post(MCP, json=hello)
     assert off.status_code == 503
-    assert 'Settings > Doctor > AI helper' in off.json()['error']
+    assert 'Maintenance > AI helper' in off.json()['error']
 
     key = _admin(client).post('/api/doctor/ai/start').json()['key']
     assert key.startswith('dtai_')
@@ -440,7 +440,7 @@ def test_a_refused_apply_marks_the_suggestion_failed(doctor, monkeypatch):
     async def stale(_payload):
         raise HTTPException(409, detail={'code': 'rescan_first'})
 
-    monkeypatch.setattr(doctor_routes, 'playlists_apply', stale)
+    monkeypatch.setattr(doctor_routes, 'playlists_apply_route', stale)
     doctor_ai.helper.can_apply = True
     merge = _data(
         _call('suggest_merge', paths=[OLD.path, NEW.path], reason='same')
@@ -477,3 +477,17 @@ def test_a_failed_job_leaves_its_code_for_the_page(client, doctor):
     assert entry['state'] == 'failed'
     assert entry['error_code'] == 'dedupe_trash'
     assert 'identity_uncertain' in entry['error']
+
+
+def test_ai_helper_text_says_maintenance():
+    import inspect  # noqa: PLC0415
+
+    from downtify.doctor import ai, ai_library, ai_sections  # noqa: PLC0415
+    from downtify.web.routes import doctor_ai  # noqa: PLC0415
+
+    for module in (ai, ai_library, ai_sections, doctor_ai):
+        source = inspect.getsource(module)
+        assert 'Settings > Doctor' not in source, module.__name__
+        assert 'Settings >\n' not in source, module.__name__
+    assert 'Maintenance > AI helper' in inspect.getsource(ai)
+    assert 'Maintenance > AI helper' in inspect.getsource(ai_sections)

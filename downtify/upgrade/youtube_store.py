@@ -15,6 +15,7 @@ found by quality analysis (``analysed``).
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -150,17 +151,27 @@ class YoutubeUpgradeStore:
                     )
         return added
 
-    def next_waiting(self) -> Optional[dict[str, Any]]:
+    def next_waiting(
+        self, exclude: Iterable[str] = ()
+    ) -> Optional[dict[str, Any]]:
         """The next ``waiting`` file (a failed one waits again only after
         :meth:`mark_retry`). Files that came from YouTube go before
-        analysed ones."""
+        analysed ones. *exclude*: files being worked on already (several
+        at once with "Slots for maintenance")."""
 
+        skip = sorted(set(exclude))
+        not_in = (
+            f' AND file NOT IN ({", ".join("?" for _ in skip)})'
+            if skip
+            else ''
+        )
         with self.db.connect() as conn:
             raw = conn.execute(
                 f'SELECT {_COLUMNS} FROM youtube_upgrade_files '
-                "WHERE status = 'waiting' "
+                f"WHERE status = 'waiting'{not_in} "
                 "ORDER BY CASE WHEN source = 'analysed' THEN 1 ELSE 0 END, "
-                'file LIMIT 1'
+                'file LIMIT 1',
+                skip,
             ).fetchone()
         return _row(raw) if raw is not None else None
 
@@ -201,6 +212,17 @@ class YoutubeUpgradeStore:
                 )
                 if r['status'] in STATUSES
             }
+
+    def count(self, status: str) -> int:
+        """How many files have *status* (one indexed count)."""
+
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT COUNT(*) AS n FROM youtube_upgrade_files '
+                'WHERE status = ?',
+                (status,),
+            ).fetchone()
+        return int(row['n'] or 0)
 
     def reasons(self) -> list[dict[str, Any]]:
         """Why files failed, most frequent first."""

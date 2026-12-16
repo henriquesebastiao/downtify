@@ -151,7 +151,7 @@ import { useUi } from '/src/model/ui'
 import { formatBytes } from '/src/lib/format'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
-import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
+import DoctorSection from '/src/components/maintenance/doctor/DoctorSection.vue'
 
 const props = defineProps({
   // The last broken-song scan (doctor_routes._broken_found), or null.

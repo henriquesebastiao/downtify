@@ -1,4 +1,23 @@
 export default {
+  radioSettings: {
+    title: 'Radio',
+    description: 'Connect Downtify to a SUB/WAVE station.',
+    connection: 'SUB/WAVE API address',
+    noEndpoint: 'Set DOWNTIFY_SUBWAVE_URL on the Downtify server.',
+    check: 'Check connection',
+    enable: 'Enable radio',
+    enableHint: 'Allow listening and programme selection in Downtify.',
+    transition: 'Transition profile',
+    transitionHint:
+      'Applies before listening once the station has no listeners.',
+    station: 'Station settings',
+    short: 'Short fade · 4 s',
+    steady: 'Even fade · 10 s',
+    long: 'Long fade · 16 s',
+    pending: 'Transition profile waiting to apply.',
+    connected: 'SUB/WAVE API and credentials verified.',
+    failed: 'SUB/WAVE settings could not be verified or saved.',
+  },
   artistSuggestions: {
     title: 'Artists to follow',
     listening: 'Based on your listening',
@@ -295,6 +314,52 @@ export default {
     lengthMinutes: '{minutes} min',
     lengthHours: '{hours} h {minutes} min',
   },
+  covers: {
+    hint: "Saved playlist pictures and album covers (cover.jpg) can be smaller than what their source has now. Watch checks upgrade playlist pictures by themselves, and an album's cover.jpg follows a bigger song cover. This checks them all at once.",
+    settingsLabel: 'Upgrade playlist and album covers',
+    doctorTitle: 'Small playlist and album covers',
+    check: 'Check covers',
+    upgrade: 'Upgrade covers',
+    upgradeThese: {
+      one: 'Upgrade {count} cover',
+      other: 'Upgrade {count} covers',
+    },
+    listing: 'Listing playlists and album folders…',
+    progress: '{done} of {total} · {phase}',
+    phasePlaylists: 'Watched playlists',
+    phaseAlbums: 'Album folders',
+    stop: 'Stop',
+    canUpgrade: {
+      one: '{count} cover can be bigger.',
+      other: '{count} covers can be bigger.',
+    },
+    allBest: 'Every cover is already the biggest there is.',
+    upgraded: {
+      one: '{count} cover upgraded.',
+      other: '{count} covers upgraded.',
+    },
+    nothingUpgraded: 'No cover needed upgrading.',
+    otherCounts: '{best} already the biggest, {none} with nothing to compare.',
+    failedCount: {
+      one: "{count} couldn't be fetched.",
+      other: "{count} couldn't be fetched.",
+    },
+    stoppedNote: 'Stopped before the end.',
+    failed: 'The check stopped with an error. See the log.',
+    startFailed: "Couldn't start the cover check.",
+    listLabel: 'Covers that can be bigger',
+    kindPlaylist: 'Playlist',
+    kindAlbum: 'Album',
+    size: '{before} → {after} px',
+    itemFailed: "Couldn't fetch",
+    showMore: 'Show more',
+    badgeRunning: 'Checking…',
+    badgeCanUpgrade: {
+      one: '{count} can be bigger',
+      other: '{count} can be bigger',
+    },
+    badgeFine: 'Up to date',
+  },
   maintenance: {
     title: 'Maintenance',
     subtitle: 'Big library jobs, and the memory they share.',
@@ -328,18 +393,20 @@ export default {
     part_downloads: 'About {gb} GB for downloads at the same time',
     part_headroom: 'About {gb} GB of room for one big job',
     runningTitle: 'Running now',
-    nothingRunning: 'Nothing is running.',
     details: 'Details',
     pauseStop: 'Pause or stop',
     waitingTitle: 'Waiting in line',
-    startsAfter: 'Starts after "{title}"',
-    startsWhen: 'Starts when the jobs ahead are done',
     remove: 'Remove',
     removeFailed: "Couldn't remove it",
     interruptedTitle: 'Stopped by a restart',
     interruptedHint: 'These were running or waiting when Downtify restarted.',
     startAgain: 'Start again',
     startTitle: 'Start a job',
+    ratingsHint:
+      'Gives your songs in Navidrome 0–5 stars from how popular they are on Deezer, like dztnr. The stars belong to the Navidrome account in Settings.',
+    ratingsNeedNavidrome:
+      'Turn on Navidrome in Settings to give your songs stars.',
+    ratingsSaveFailed: "Couldn't save the ratings options",
     start: 'Start',
     started: 'Started',
     startFailed: "Couldn't start the job",
@@ -349,6 +416,75 @@ export default {
     stateDone: 'Finished',
     stateFailed: 'Failed',
     stateStopped: 'Stopped',
+    boardTitle: 'Queue',
+    pauseQueue: 'Pause queue',
+    resumeQueue: 'Resume queue',
+    pausedHint:
+      'Queue paused. The running job finishes, then nothing new starts until you resume.',
+    heldLowMemory: 'Held: low memory. The queue goes on when memory allows.',
+    nothingQueued: 'Nothing is running or waiting.',
+    next: 'Next',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    moveFailed: "Couldn't move it. It may have started already.",
+    pauseFailed: "Couldn't change the queue",
+    focusTitle: 'Focus mode',
+    focusHint:
+      'Pauses normal downloads and watch checks and gives every download slot to the running job. Switches off by itself when the queue is empty.',
+    focusOn:
+      'Normal downloads and watch checks are waiting. Focus switches off when the queue is empty.',
+    focusNoJob:
+      'Downloads are waiting. Queue a job to begin, or turn Focus off.',
+    focusStaysPaused: 'Downloads stay paused afterwards, as they were.',
+    focusFailed: "Couldn't change Focus mode",
+    queuedAfter: 'Queued: runs after {title}',
+    skippedBecause: "Didn't run because {reason}",
+    stateSkipped: 'Skipped',
+    stateInterrupted: 'Stopped by a restart',
+    alsoRunning: 'Also running, outside the queue',
+    causeFailed: '{title} failed',
+    causeStopped: '{title} was stopped',
+    startRunning: 'Running',
+    startWaiting: 'Waiting',
+    sectionRunning: 'Running {percent}%',
+    sectionPaused: 'Paused {percent}%',
+    sectionPausedShort: 'Paused',
+    sectionQueued: 'Queued, #{position}',
+    sectionLoudness: 'Loudness',
+    sectionRatings: 'Ratings from Deezer',
+    sectionArtistPictures: 'Artist pictures',
+    sharpenHint:
+      'Swaps small, blank or wrongly shaped artist photos and banners for a clearly sharper one when one of the artist’s services has it. Pictures you picked or uploaded yourself are never touched.',
+    sharpenLast: 'Last run: {when} · {state}',
+    sharpenNever: 'No run in the recent list.',
+    sharpenNow: 'Sharpen now',
+    sharpenDaily: 'Runs by itself once a day.',
+    settingOn: 'On',
+    settingOff: 'Off',
+    sectionAiHelper: 'AI helper',
+    sectionsNav: 'Maintenance sections',
+    sectionBusy: 'Running or waiting',
+    sectionUpgradeCount: {
+      one: '{count} song can be improved',
+      other: '{count} songs can be improved',
+    },
+    sectionYoutubeCount: {
+      one: '{count} without a slskd copy',
+      other: '{count} without a slskd copy',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} low-bitrate song',
+      other: '{count} low-bitrate songs',
+    },
+    sectionDoctorCount: {
+      one: '{count} problem found',
+      other: '{count} problems found',
+    },
+    doctorAiWaiting: {
+      one: 'The AI helper has {count} suggestion',
+      other: 'The AI helper has {count} suggestions',
+    },
+    editInSettings: 'Edit in Settings',
   },
   nav: {
     main: 'Main',
@@ -718,6 +854,10 @@ export default {
     pausedBody: 'No new downloads will start until resumed.',
     pausedKept:
       'Waiting songs stay in the queue, even if Downtify restarts or is updated.',
+    focusTitle: 'Focus mode is on',
+    focusBody:
+      'Downloads and watch checks wait until the maintenance queue is empty. Nothing is lost.',
+    focusResume: 'Turn off Focus and resume',
     emptyTitle: 'Nothing in the queue',
     emptyBody: 'Search for music or paste a link — downloads show up here.',
     emptyAction: 'Find music',
@@ -764,6 +904,21 @@ export default {
     sources: 'Downloaded from',
     fromWatch: 'From {name}',
     fromWatchTitle: 'Monitor is downloading this for {name}. Open the watch.',
+    queuedBy: {
+      title: 'What put this song in the queue',
+      song: 'Single song',
+      playlist: 'Playlist: {name}',
+      playlistAny: 'Playlist download',
+      album: 'Album: {name}',
+      albumAny: 'Album download',
+      csv: 'CSV import: {name}',
+      csvAny: 'CSV import',
+      doctor: 'Doctor: complete albums',
+      backup: 'Backup restore',
+      replace: 'Replace audio',
+      low_bitrate: 'Low-bitrate report',
+      app: 'Asked for by a music app',
+    },
     watches: 'Downloading for watches',
     watchesHint:
       'The Monitor watches the songs in this queue come from. Open one to pause it or stop watching.',
@@ -1906,6 +2061,22 @@ export default {
       not_own: 'Guest spot or bootleg',
     },
   },
+  reconcile: {
+    heldTitle: '{count} downloaded songs are missing from the library folders',
+    heldBody:
+      "That's a large share of the {checked} songs watches have downloaded, so Downtify hasn't forgotten them: a music folder may not be mounted or reachable. Nothing downloads again until you decide. If the folder comes back, this goes away at the next hourly check.",
+    heldSample: 'Show the first {count}',
+    forget: 'Forget them',
+    forgetTitle: 'Forget {count} missing songs?',
+    forgetBody:
+      'Their watches download them again at their next check. Only do this if the files really are gone, not if a folder is just offline.',
+    forgotten: 'Forgotten: {count}. Their watches download them again.',
+    failed: "That didn't work. Is Downtify still reachable?",
+    removedTitle: 'Songs forgotten because their file is gone ({count})',
+    removedBody:
+      'Once an hour Downtify checks the songs watches downloaded. A song whose file is gone from every library folder is forgotten, and its watch downloads it again at its next check.',
+    clear: 'Clear list',
+  },
   watchProgress: {
     title: 'Download progress',
     titleArtists: 'Artist watches: download progress',
@@ -2030,6 +2201,82 @@ export default {
     noSongs: 'No songs from this watch on disk',
     noSongsHint:
       'They show up here once a check downloads them or finds them in your library.',
+  },
+  songDetails: {
+    menu: 'Song details',
+    title: 'Song details',
+    body: 'What Downtify saved about this file, and how it matches in Navidrome.',
+    failed: "Couldn't load the details. Is Downtify still reachable?",
+    fileTitle: 'File',
+    stored: 'Saved as',
+    onDisk: 'On the server',
+    missing: 'File missing',
+    size: 'Size',
+    modified: 'Changed',
+    tagsTitle: 'Tags in the file',
+    tag: {
+      title: 'Title',
+      artists: 'Artists',
+      album: 'Album',
+      album_artist: 'Album artist',
+      track_number: 'Track',
+      year: 'Year',
+      duration: 'Length',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Saved by Downtify',
+    spotify: 'Spotify track',
+    provider: 'Downloaded from',
+    watches: 'Watches',
+    watchCount: {
+      one: 'Held by {count} watch',
+      other: 'Held by {count} watches',
+    },
+    contentKey: 'Content key',
+    none: 'None',
+    unknown: 'Unknown',
+    navidromeTitle: 'Navidrome',
+    navidromeOff: "Navidrome isn't set up, or syncing playlists to it is off.",
+    savedId: 'Saved song id:',
+    noSavedId: 'No Navidrome song id is saved for this file yet.',
+    savedBy: {
+      content_key: "found by the file's content",
+      filename: 'found by file name',
+      spotify_id: 'found by Spotify id',
+      earlier: 'found earlier',
+    },
+    check: 'Check in Navidrome now',
+    unreachable:
+      "Couldn't reach Navidrome. Check its address and login in Settings.",
+    savedFound: 'The saved id is still a song in Navidrome: {title}.',
+    savedGone:
+      "The saved id isn't in Navidrome any more (a rescan or a moved file changes ids).",
+    verdict: {
+      matched: 'Navidrome has this song, so playlists can include it.',
+      moved:
+        'Navidrome has this song, under a different id than the saved one.',
+      savedGone: 'Navidrome has no song matching this file.',
+      noMatch: 'Navidrome found songs, but none passed the checks below.',
+      noResults:
+        "Navidrome's search found nothing for this song. Has Navidrome scanned its folder?",
+    },
+    method: {
+      path: 'matched by file path',
+      tags: 'matched by tags and length',
+      title_artist: 'matched by title, artist and length',
+      title: 'matched by title and length',
+      any: 'matched',
+    },
+    searches: 'Searches Downtify made',
+    found: { one: '{count} found', other: '{count} found' },
+    fallback: 'fallback',
+    offered: 'Songs Navidrome offered',
+    checks: {
+      path: 'path',
+      title: 'title',
+      artist: 'artist',
+      length: 'length',
+    },
   },
   origin: {
     menu: 'Where it came from',
@@ -2404,6 +2651,10 @@ export default {
     pacingGroup: 'Pacing',
     parallel: 'Parallel downloads',
     parallelHint: 'How many songs download or sync at the same time.',
+    maintenanceSlots: 'Slots for maintenance',
+    maintenanceSlotsHint:
+      'Extra download slots only maintenance jobs use: Low-bitrate Replace and Upgrade YouTube downloads. Normal downloads never take them, and maintenance never takes theirs. Off: they share Parallel downloads.',
+    maintenanceSlotsOff: 'Off (shared)',
     delay: 'Pause between downloads',
     delayHint: 'Wait between songs to look less like a bot on big playlists.',
     maxDuration: 'Longest track taken',
@@ -2485,8 +2736,16 @@ export default {
     lyricsSyncedOnlyHint:
       'Skip lyrics without timestamps and ask the next provider instead. Upgrade library then counts tracks with only plain lyrics as missing, and synced lyrics it finds replace them, in the file’s own tags too.',
     ratingsGroup: 'Ratings from Deezer',
-    ratingsHint:
-      'Gives your songs in Navidrome 0–5 stars from how popular they are on Deezer, like dztnr. The stars belong to the Navidrome account above.',
+    ratingsMoved: 'Moved to Maintenance',
+    ratingsMovedHint:
+      'Rating your songs from Deezer now has its own panel on the Maintenance page, beside the other library jobs.',
+    ratingsOpenMaintenance: 'Open Maintenance',
+    loudnessMoved: 'Moved to Maintenance',
+    loudnessMovedHint:
+      'Measuring the loudness of your library now has its own section on the Maintenance page, beside the other library jobs.',
+    doctorMoved: 'Moved to Maintenance',
+    doctorMovedHint:
+      'Checking your library for problems (duplicates, leftovers, broken songs) is now the Doctor section on the Maintenance page, beside the other library jobs.',
     ratingsRepeat: 'Repeat',
     ratingsRepeatOff: 'Off',
     ratingsRepeatDaily: 'Every day',
@@ -2575,12 +2834,15 @@ export default {
         "This account can't start library scans — Navidrome only lets admins. Fill in the admin username and password so new songs show up sooner.",
       scan_not_admin_separate:
         "The admin account isn't an admin, so it can't start library scans.",
+      paths_real:
+        'Navidrome tells Downtify where its files are, so songs are matched by file.',
+      paths_generated:
+        'Navidrome hides where its files are, so some songs may be left out of playlists. In Navidrome, open Players, edit “{detail}” and turn on Report Real Path.',
       scan_bad_admin: 'Navidrome rejected the admin username or password.',
     },
     navidromeSync: 'Create playlists in Navidrome',
     navidromeSyncHint:
       'After playlist downloads and monitor checks, keep a Navidrome playlist with the same name.',
-    doctor: 'Doctor',
     navidromeM3uImport: 'Let Navidrome import the M3U playlists',
     navidromeM3uImportHint:
       'Navidrome turns each M3U Downtify writes into a playlist with its cover. With this on, Downtify doesn’t create a second one through the API.',
@@ -3116,6 +3378,10 @@ export default {
     task_ratings: 'Star ratings',
     task_wanted: 'Wanted catch-up',
     task_backup: 'Backups',
+    task_loudness: 'Loudness scan',
+    task_low_bitrate: 'Low-bitrate report: searching for better copies',
+    task_youtube_upgrade: 'Upgrade YouTube downloads',
+    task_covers: 'Upgrade playlist and album covers',
     phase_start: 'Started',
     phase_progress: 'Progress',
     phase_finish: 'Finished',
@@ -3134,6 +3400,8 @@ export default {
     event_disk_space: 'Disk almost full: downloads paused or resumed',
     event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     event_memory: 'Memory is high: heavy jobs wait',
+    event_maintenance:
+      'Maintenance: a job waits its turn, can’t start, or was stopped by a restart',
     test: 'Test',
     testHint:
       'Sends one message now with what is filled in above, saved or not.',
@@ -3773,9 +4041,8 @@ export default {
     hasCover: 'Has a cover',
     keeps: 'Kept',
     ai: {
-      title: 'AI helper',
-      hint: 'Let an AI assistant such as Claude go through the Doctor’s findings with you. Tell it in plain words what you want: it explains each group and suggests what to do, and you decide.',
-      helper: 'AI helper',
+      hint: 'Let an AI assistant such as Claude or ChatGPT look after your library with you: the Doctor’s findings, downloads, watches, conversions and upgrades. Tell it in plain words what you want: it explains, suggests what to do, and you decide.',
+      status: 'Status',
       offHint:
         'Off. Start it when you want help. It stops by itself after 2 hours without use, and when Downtify restarts.',
       connected:
@@ -3784,8 +4051,6 @@ export default {
         'On · waiting for an assistant to connect · stops after {minutes} min without use',
       start: 'Start AI helper',
       stop: 'Stop',
-      on: 'On',
-      waitingBadge: '{count} to review',
       whoTitle: 'Which AI apps can connect',
       whoCode:
         'Claude Code (in a terminal or the Claude desktop app) on a computer that can reach this server, on your home network or Tailscale.',
@@ -3796,7 +4061,7 @@ export default {
       whoChatgpt:
         'ChatGPT: needs its developer mode (not on every plan) and the same internet access.',
       scope:
-        'It works on every Doctor section: duplicate playlists, duplicate songs (also remixes and other versions the check doesn’t group), songs downloaded again under a new Spotify ID, slskd leftovers and Navidrome. It looks and suggests; nothing changes until a suggestion is applied.',
+        'It works on every Doctor section (duplicate playlists and songs, new Spotify ID repeats, slskd leftovers, Navidrome) and on the rest of the library: the download queue and failed songs, watches and what they miss, finding songs to convert, download again, complete or upgrade, playlists and the music trash. It can look and run checks at any time; nothing changes until you apply a suggestion.',
       connectTitle: 'Connect your assistant',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3808,7 +4073,7 @@ export default {
       otherHint:
         'Any app that speaks MCP over HTTP: give it this address and header.',
       keyHint:
-        'The key changes every time you start the helper and stops working when you stop it. Keep it to yourself: while the helper runs, whoever has it can change your playlists.',
+        'The key changes every time you start the helper and stops working when you stop it. Keep it to yourself: while the helper runs, whoever has it can use your library like an admin.',
       copy: 'Copy',
       copied: 'Copied',
       copyFailed: 'Couldn’t copy. Select the text and copy it by hand.',
@@ -3816,10 +4081,10 @@ export default {
       firstHint:
         'Paste this to get started, then say what you want in your own words.',
       firstMessage:
-        'Use the downtify-doctor tools to help me clean up my Downtify library. Start with get_overview (run a health check if it is old), then tell me in plain words what the Doctor found in each section. Go through one section at a time: for each finding, explain what is in it, what differs, and what you recommend. Do not apply anything: make suggestions so I can review them in Downtify.',
-      canApply: 'Let the assistant apply what you agree to in the chat',
+        'Use the downtify tools to help me look after my Downtify library. Start with get_overview and get_tasks (run a health check if it is old), then tell me in plain words what the Doctor found and what else needs attention: failed downloads, songs to convert, broken songs, incomplete albums. Go through one thing at a time: explain what you found and what you recommend. Do not apply anything: make suggestions so I can review them in Downtify.',
+      canApply: 'Let the assistant make the changes you agree to in the chat',
       canApplyHint:
-        'Off: you press Apply here. On: once you say yes in the chat, the assistant may apply those suggestions itself. Turns off again whenever the helper starts.',
+        'Off: you press Apply here. On: once you say yes in the chat, the assistant may make those changes itself (downloads, conversions, upgrades, repairs). Turns off again whenever the helper starts.',
       suggestionsTitle: 'The assistant’s suggestions',
       none: 'No suggestions yet.',
       decisionMerge: 'Merge',
@@ -3857,6 +4122,26 @@ export default {
         songs: 'Duplicate songs',
         slskd: 'slskd leftovers',
         navidrome: 'Navidrome',
+        actions: 'Library tasks',
+      },
+      action: {
+        download: 'Download songs ({count})',
+        playlist_missing: 'Download what a playlist misses',
+        wanted: 'Download what watched artists miss',
+        watch: 'Watch a playlist or artist',
+        check_watch: 'Check watches now ({count})',
+        convert: 'Convert to MP3 ({count})',
+        redownload: 'Download broken songs again ({count})',
+        complete_albums: 'Complete albums ({count})',
+        library_upgrade: 'Upgrade artwork, lyrics and tags',
+        youtube_upgrade: 'Upgrade YouTube downloads',
+        low_bitrate: 'Replace low-bitrate files ({count})',
+        loudness: 'Measure loudness',
+        ratings: 'Write ratings to Navidrome',
+        restore: 'Restore from the music trash ({count})',
+        create_playlist: 'Create a playlist',
+        edit_playlist: 'Change a playlist ({count})',
+        rename_playlist: 'Rename a playlist',
       },
       ndKind: {
         import: 'Imported from an M3U',
@@ -4103,7 +4388,6 @@ export default {
     title: 'Low-bitrate report',
     subtitle:
       'Files under a bitrate, and better copies from Soulseek to replace them with.',
-    backToUpgrade: 'Library upgrade',
     adminOnly: 'Only admins can see this',
     howItWorks:
       'Nothing changes until you approve a copy. Find looks on Soulseek (slskd) and writes nothing. Replace downloads the copy you picked, gives it the old file’s tags, cover and lyrics, moves every playlist, like and rating onto it, and puts the old file in the music trash, where you can restore it.',
@@ -4218,7 +4502,6 @@ export default {
     title: 'Upgrade YouTube downloads',
     subtitle:
       'Swap songs that came from YouTube for real-quality copies from Soulseek.',
-    backToUpgrade: 'Library upgrade',
     adminOnly: 'Only admins can see this',
     trueQualityTitle: 'What YouTube really gives',
     trueQuality:

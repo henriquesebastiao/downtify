@@ -10,6 +10,8 @@ import threading
 import time
 import unicodedata
 from collections import OrderedDict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional
 from urllib.parse import quote
@@ -17,7 +19,9 @@ from urllib.parse import quote
 import httpx
 from loguru import logger
 
+from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
+from downtify.maintenance import slots as maintenance_slots
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -40,6 +44,9 @@ ProgressCallback = Callable[[float, str], None]
 
 _SLSKD_SEM: Optional[threading.Semaphore] = None
 _SLSKD_SEM_LIMIT = 0
+#: Held to look at and replace the semaphores here, never while waiting
+#: for one.
+_SEM_LOCK = threading.Lock()
 
 
 def _slskd_parallel_limit(settings: dict[str, Any]) -> int:
@@ -56,16 +63,79 @@ def reset_slskd_parallelism(settings: dict[str, Any]) -> None:
     """Apply a new parallel limit after settings change (call on save)."""
     global _SLSKD_SEM, _SLSKD_SEM_LIMIT
     limit = _slskd_parallel_limit(settings)
-    _SLSKD_SEM = threading.Semaphore(limit)
-    _SLSKD_SEM_LIMIT = limit
+    with _SEM_LOCK:
+        _SLSKD_SEM = threading.Semaphore(limit)
+        _SLSKD_SEM_LIMIT = limit
 
 
-def _slskd_semaphore(settings: dict[str, Any]) -> threading.Semaphore:
-    """Match Downtify parallel download setting; do not serialize all slskd work."""
+_MAINTENANCE_SEM: Optional[threading.Semaphore] = None
+_MAINTENANCE_SEM_LIMIT = 0
+
+
+#: A maintenance download waiting for a slot looks this often whether it
+#: was stopped, and which slots are the right ones by now.
+_SLOT_CHECK_SECONDS = 0.5
+
+
+def _maintenance_limit(settings: dict[str, Any]) -> int:
+    """How many maintenance downloads slskd takes at once: the slots kept
+    for them, those and the normal ones while Focus is on, 0 when they
+    share the normal ones. Never more than slskd's own ceiling of 8 for
+    each kind, so in Focus it can be less than ``slots.total``. The YouTube
+    upgrade works on this many songs at once."""
+
+    own = maintenance_slots.dedicated(settings)
+    if not queue_pause.focused:
+        return own
+    return own + _slskd_parallel_limit(settings)
+
+
+def _slskd_semaphore(
+    settings: dict[str, Any], *, maintenance: bool = False
+) -> threading.Semaphore:
+    """Match Downtify parallel download setting; do not serialize all slskd work.
+
+    *maintenance*: a maintenance search or download (Low-bitrate report,
+    Upgrade YouTube downloads). With "Slots for maintenance" or Focus on
+    it waits only for those slots, never for the ones normal downloads
+    hold.
+    """
+    global _MAINTENANCE_SEM, _MAINTENANCE_SEM_LIMIT
+    global _SLSKD_SEM, _SLSKD_SEM_LIMIT
+    own = _maintenance_limit(settings) if maintenance else 0
     limit = _slskd_parallel_limit(settings)
-    if _SLSKD_SEM is None or _SLSKD_SEM_LIMIT != limit:
-        reset_slskd_parallelism(settings)
-    return _SLSKD_SEM
+    with _SEM_LOCK:
+        if own:
+            if _MAINTENANCE_SEM is None or _MAINTENANCE_SEM_LIMIT != own:
+                _MAINTENANCE_SEM = threading.Semaphore(own)
+                _MAINTENANCE_SEM_LIMIT = own
+            return _MAINTENANCE_SEM
+        if _SLSKD_SEM is None or _SLSKD_SEM_LIMIT != limit:
+            _SLSKD_SEM = threading.Semaphore(limit)
+            _SLSKD_SEM_LIMIT = limit
+        return _SLSKD_SEM
+
+
+@contextmanager
+def maintenance_slot(
+    settings: dict[str, Any],
+    cancel_check: Optional[Callable[[], None]] = None,
+) -> Iterator[None]:
+    """Hold one of slskd's slots for a maintenance search or download.
+    *cancel_check* raising ends the wait for it; without one it keeps its
+    place in line (each look goes to the back of it)."""
+
+    wait = None if cancel_check is None else _SLOT_CHECK_SECONDS
+    while True:
+        sem = _slskd_semaphore(settings, maintenance=True)
+        if sem.acquire(timeout=wait):
+            break
+        if cancel_check is not None:
+            cancel_check()
+    try:
+        yield
+    finally:
+        sem.release()
 
 
 _DEFAULT_DOWNLOAD_TIMEOUT_SECONDS = 600

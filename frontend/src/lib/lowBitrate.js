@@ -1,6 +1,7 @@
 // The low-bitrate report (downtify/upgrade/low_bitrate.py): files under a
 // bitrate and the Soulseek copies offered for them. Pure, so it's
-// unit-testable; the page is views/LowBitrateView.vue.
+// unit-testable; the page is components/maintenance/sections/
+// LowBitrateSection.vue.
 
 /** The bitrates the report can list files under (kbps). */
 export const THRESHOLDS = [128, 160, 192, 256, 320]
@@ -121,4 +122,12 @@ export function anyWorking(report) {
     (track) =>
       searching(track) || replacementPhase(track.replacement) === 'working'
   )
+}
+
+/**
+ * The choices the server refused, from every answer to a Replace click
+ * (one per chunk; a chunk that waits its turn still lists its refusals).
+ */
+export function refusedOf(answers) {
+  return (answers || []).flatMap((res) => res?.data?.refused || [])
 }

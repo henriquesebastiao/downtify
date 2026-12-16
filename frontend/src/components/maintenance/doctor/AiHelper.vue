@@ -1,12 +1,10 @@
 <template>
-  <DoctorSection
-    id="ai"
-    :title="t('doctor.ai.title')"
-    :description="t('doctor.ai.hint')"
-    :status="badge.text"
-    :status-tone="badge.tone"
-  >
-    <SettingRow :label="t('doctor.ai.helper')" :description="runningText">
+  <!-- The Maintenance section's header says "AI helper" and Running -->
+  <div class="flex flex-col divide-y divide-line">
+    <p class="px-5 py-4 text-[13px] text-pretty text-muted">
+      {{ t('doctor.ai.hint') }}
+    </p>
+    <SettingRow :label="t('doctor.ai.status')" :description="runningText">
       <UiButton
         :variant="status.running ? 'secondary' : 'primary'"
         :icon="status.running ? 'x' : 'sparkle'"
@@ -42,8 +40,7 @@
         <div class="flex flex-col gap-1">
           <pre
             class="max-h-60 overflow-auto rounded-control bg-surface-2 px-3 py-2 font-mono text-[12px] break-all whitespace-pre-wrap text-fg"
-            >{{ snippet }}</pre
-          >
+            >{{ snippet }}</pre>
           <div>
             <UiButton size="sm" icon="copy" @click="copy(snippet)">
               {{ t('doctor.ai.copy') }}
@@ -58,8 +55,7 @@
         <p class="text-fg-3">{{ t('doctor.ai.firstHint') }}</p>
         <pre
           class="rounded-control bg-surface-2 px-3 py-2 font-sans text-[13px] whitespace-pre-wrap text-fg"
-          >{{ t('doctor.ai.firstMessage') }}</pre
-        >
+          >{{ t('doctor.ai.firstMessage') }}</pre>
         <div>
           <UiButton
             size="sm"
@@ -140,7 +136,7 @@
         {{ t('doctor.ai.clear') }}
       </UiButton>
     </div>
-  </DoctorSection>
+  </div>
 </template>
 
 <script setup>
@@ -150,12 +146,10 @@ import API from '/src/model/api'
 import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { connectionSnippet, helperUrl } from '/src/lib/doctorAi'
-import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiSegmented from '/src/components/ui/UiSegmented.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
-import DoctorSection from './DoctorSection.vue'
 import AiSuggestionCard from './AiSuggestionCard.vue'
 
 const props = defineProps({
@@ -174,11 +168,10 @@ const switching = ref(false)
 const applying = ref(false)
 const client = ref('code')
 let timer = 0
+// Closed (the section folded): a read still on its way arms no new timer.
+let unmounted = false
 
 const suggestions = computed(() => status.value.suggestions || [])
-const waiting = computed(() =>
-  suggestions.value.filter((s) => s.state === 'waiting')
-)
 // Each kind of suggestion and the Doctor section whose findings it
 // acts on (a repair elsewhere can put that section out of date).
 const SECTIONS = [
@@ -186,6 +179,8 @@ const SECTIONS = [
   ['songs', 'duplicates'],
   ['slskd', 'slskd'],
   ['navidrome', 'navidrome'],
+  // Library tasks act on no Doctor section: never locked.
+  ['actions', ''],
 ]
 
 const sections = computed(() =>
@@ -203,16 +198,6 @@ const sections = computed(() =>
 const finished = computed(() =>
   suggestions.value.filter((s) => ['applied', 'failed'].includes(s.state))
 )
-
-const badge = computed(() => {
-  if (waiting.value.length)
-    return {
-      text: t('doctor.ai.waitingBadge', { count: waiting.value.length }),
-      tone: 'accent',
-    }
-  if (status.value.running) return { text: t('doctor.ai.on'), tone: 'accent' }
-  return { text: '', tone: 'neutral' }
-})
 
 const runningText = computed(() => {
   const s = status.value
@@ -247,12 +232,6 @@ const clientHint = computed(() =>
 const snippet = computed(() =>
   connectionSnippet(client.value, url.value, status.value.key)
 )
-
-function stateTone(state) {
-  if (state === 'applied') return 'accent'
-  if (state === 'failed') return 'danger'
-  return 'neutral'
-}
 
 function errorOf(err) {
   const detail = err?.response?.data?.detail
@@ -294,7 +273,7 @@ async function refresh() {
         s.state === 'applied' &&
         before.find((b) => b.id === s.id && b.state !== 'applied')
     )
-    if (done) emit('applied')
+    if (done && !unmounted) emit('applied')
   } catch {
     // The next poll tries again.
   }
@@ -302,6 +281,7 @@ async function refresh() {
 
 function schedule() {
   clearTimeout(timer)
+  if (unmounted) return
   // Quick while the helper runs (suggestions arrive from the chat).
   timer = setTimeout(
     async () => {
@@ -372,5 +352,8 @@ onMounted(async () => {
   await refresh()
   schedule()
 })
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  unmounted = true
+  clearTimeout(timer)
+})
 </script>

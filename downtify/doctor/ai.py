@@ -1,6 +1,6 @@
-"""The Doctor's AI helper: an MCP server an AI assistant connects to.
+"""The AI helper: an MCP server an AI assistant connects to.
 
-An admin starts it in Settings > Doctor > AI helper when they want an
+An admin starts it in Maintenance > AI helper when they want an
 assistant (Claude Code, Claude Desktop, any MCP client) to help clean up
 the library, and stops it when they are done. While it runs, the
 assistant can read what the Doctor found, run a health check, compare
@@ -38,9 +38,11 @@ from pathlib import PurePosixPath
 from typing import Any, Optional
 
 from fastapi import HTTPException
+from fastapi.responses import JSONResponse
 from loguru import logger
 
 from downtify import __version__
+from downtify.maintenance import coordinator as coordinator_module
 from downtify.web.routes import doctor as doctor_routes
 
 #: The helper stops by itself after this long without an AI request.
@@ -233,11 +235,13 @@ helper = Helper()
 # ---------------------------------------------------------------------------
 
 INSTRUCTIONS = """\
-You are connected to the Doctor of a Downtify server: a self-hosted
-music library (Spotify playlists downloaded as files, with M3U playlist
-files that Navidrome and other players read). The Doctor finds leftover
-problems; this helper lets you look at them, reason about them, and
-suggest repairs that the user approves. Its sections:
+You are connected to a Downtify server: a self-hosted music library
+(Spotify playlists downloaded as files, with M3U playlist files that
+Navidrome and other players read). You can look after the whole
+library with the user: what is running, the download queue and what
+failed, watches, scans that find songs to convert, download again,
+complete or upgrade, and the jobs that fix them. Its Doctor finds
+leftover problems and has these sections:
 
 - DUPLICATE PLAYLISTS: M3U files that hold one playlist. A merge keeps
   the file Downtify writes today ("keeper"), puts every song of all of
@@ -267,6 +271,25 @@ suggest repairs that the user approves. Its sections:
   Downtify's API copy), imports whose M3U is gone, and more. Only
   playlists the health check flagged can be deleted.
 
+The rest of the library (tools below the Doctor's):
+- See: get_tasks (heavy jobs running or waiting), get_download_queue,
+  get_failed_downloads, get_library_summary, get_storage,
+  list_watches, get_wanted, list_incomplete_playlists, get_low_bitrate,
+  get_task_status, list_trash; search_online and look_up_link find
+  music to download.
+- Checks change nothing and run at once: find_formats_to_convert,
+  find_broken_songs, find_incomplete_albums, scan_library_upgrade,
+  find_better_copies, check_wanted. They run in the background: read
+  their findings with get_scan_results or get_task_status. Heavy jobs
+  take turns; a waiting one starts by itself (get_tasks). stop_task
+  and resume_download_queue pause and carry on.
+- Changes (download, watch, convert_to_mp3, redownload_broken,
+  complete_albums, upgrade_library, replace_low_bitrate, playlists...)
+  need a "reason". They wait as cards under Maintenance > AI helper
+  for the user's Apply, unless ai_can_apply is on and you pass
+  user_agreed: true after the user agreed in this chat to exactly that
+  change: then they run now.
+
 Work like this:
 1. Call get_overview. If there is no health check, it is old, or a
    section you need is out of date, call run_health_check.
@@ -275,8 +298,8 @@ Work like this:
    recommend and why. Ask when the user's wishes are unclear: what
    "official" or "the one to keep" means can depend on them.
 3. Record each decision with a suggest_* tool and a short reason
-   written for the user. Suggestions show in Downtify under Settings >
-   Doctor > AI helper as the Doctor's usual cards (covers, players,
+   written for the user. Suggestions show in Downtify under
+   Maintenance > AI helper as the Doctor's usual cards (covers, players,
    counts), where the user presses Apply.
 4. Only call apply_suggestions when get_overview says you may
    (ai_can_apply) AND the user clearly agreed in this chat to exactly
@@ -351,8 +374,8 @@ def _http_error(exc: HTTPException) -> ToolError:
             'run_health_check first.'
         ),
         'doctor_busy': (
-            'The Doctor is busy with another job: call get_job and try '
-            'again when it is done.'
+            'This Doctor job already runs or waits its turn: call get_job '
+            'and try again when it is done.'
         ),
         'm3u_not_found': f'No playlist file {detail.get("path")!r}.',
         'm3u_manual': (
@@ -422,15 +445,14 @@ async def tool_get_overview(_args: dict[str, Any]) -> dict[str, Any]:
 async def tool_run_health_check(args: dict[str, Any]) -> dict[str, Any]:
     dr = _doctor()
     wait = _int_arg(args, 'wait_seconds', 60, 300)
-    if dr._busy():
-        raise ToolError(
-            'The Doctor is busy with another job; call get_job and try '
-            'again when it is done.'
-        )
     try:
         job = await dr.doctor_scan()
     except HTTPException as exc:
         raise _http_error(exc) from None
+    if not isinstance(job, dict):
+        # Another library job runs (or the Doctor is busy): the check
+        # waits its turn (a 202).
+        return waiting_note()
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if dr._job.get('id') != job['id'] or dr._job.get('state') != 'running':
@@ -446,6 +468,25 @@ async def tool_run_health_check(args: dict[str, Any]) -> dict[str, Any]:
     overview = await tool_get_overview({})
     overview['state'] = view.get('state')
     return overview
+
+
+def waiting_note() -> dict[str, Any]:
+    """What a tool answers when its Doctor job waits its turn."""
+
+    return {
+        'state': 'waiting',
+        'note': 'Waiting its turn behind other library jobs (the '
+        'Maintenance page); call get_job later.',
+    }
+
+
+def queued_run(out: Any) -> Optional[str]:
+    """The run id when a start answer is a 202 (the job waits its turn
+    on the maintenance line), else None."""
+
+    if isinstance(out, JSONResponse) and out.status_code == 202:
+        return str(json.loads(out.body).get('run_id') or '')
+    return None
 
 
 async def tool_get_job(_args: dict[str, Any]) -> dict[str, Any]:
@@ -627,7 +668,7 @@ async def _suggest(args: dict[str, Any], decision: str) -> dict[str, Any]:
         'decision': decision,
         'keeper': data['keeper'] if decision == 'merge' else None,
         'note': (
-            'Shown in Downtify under Settings > Doctor > AI helper, '
+            'Shown in Downtify under Maintenance > AI helper, '
             'waiting for Apply.'
         ),
     }
@@ -676,7 +717,7 @@ async def tool_apply_suggestions(args: dict[str, Any]) -> dict[str, Any]:
     if not helper.can_apply:
         raise ToolError(
             'Applying from the chat is switched off in Downtify. Ask the '
-            'user to press Apply under Settings > Doctor > AI helper (or '
+            'user to press Apply under Maintenance > AI helper (or '
             'to switch on "Let the assistant apply what you agree to in '
             'the chat").'
         )
@@ -942,6 +983,12 @@ APPLIERS: dict[str, Callable[[list[dict[str, Any]], int], list[Step]]] = {}
 
 #: How long a queued step waits for another Doctor job to end.
 WAIT_IDLE = 30 * 60
+#: How often a waiting step looks again.
+POLL_SECONDS = 1.0
+#: A step whose job waits its turn on the maintenance line is returned
+#: by :func:`_start_step` as this prefix and the run's id (a Doctor job
+#: id never has a colon).
+_RUN = 'run:'
 
 _runs: set[asyncio.Task[Any]] = set()
 
@@ -953,8 +1000,9 @@ def _playlist_steps(chosen: list[dict[str, Any]], _user_id: int) -> list[Step]:
         apart=[s['paths'] for s in chosen if s['decision'] == 'apart'],
     )
 
-    async def start() -> Optional[dict[str, Any]]:
-        return (await dr.playlists_apply(payload)).get('job')
+    async def start() -> Any:
+        out = await dr.playlists_apply_route(payload)
+        return out if queued_run(out) is not None else out.get('job')
 
     return [([s['id'] for s in chosen], start)]
 
@@ -966,13 +1014,79 @@ async def _wait_idle() -> None:
     dr = _doctor()
     deadline = time.monotonic() + WAIT_IDLE
     while dr._busy() and time.monotonic() < deadline:
-        await asyncio.sleep(1)
+        await asyncio.sleep(POLL_SECONDS)
 
 
 async def _wait_job(job_id: str) -> None:
     dr = _doctor()
     while dr._job.get('id') == job_id and dr._job.get('state') == 'running':
-        await asyncio.sleep(1)
+        await asyncio.sleep(POLL_SECONDS)
+
+
+def _run_state(run_id: str) -> tuple[str, Optional[str]]:
+    """Where run *run_id* is on the maintenance line: ``('waiting' |
+    'running' | <a finished state> | 'gone', error)``."""
+
+    coord = coordinator_module.coordinator
+    if coord is None:
+        return 'gone', None
+    view = coord.view()
+    for key in ('waiting', 'running'):
+        if any(r['run_id'] == run_id for r in view[key]):
+            return key, None
+    for key in ('history', 'interrupted'):
+        for run in view[key]:
+            if run['run_id'] == run_id:
+                return str(run.get('state') or key), run.get('error')
+    return 'gone', None
+
+
+async def _wait_run(run_id: str) -> Optional[str]:
+    """Wait until the queued run *run_id* has started its Doctor job:
+    that job's id. None when it ended without one being seen. Raises
+    :class:`ToolError` when it failed, was skipped or stopped, or was
+    taken off the line."""
+
+    dr = _doctor()
+    # The Doctor's last job while the run still waited: the next new one
+    # once it has started is its own (one library job runs at a time).
+    seen = dr._job.get('id')
+    while True:
+        state, error = _run_state(run_id)
+        job_id = dr._job.get('id')
+        if state == 'waiting':
+            seen = job_id
+        elif job_id and job_id != seen:
+            return job_id
+        elif state == 'gone':
+            raise ToolError('It was taken off the maintenance line.')
+        elif state in {'failed', 'skipped', 'stopped', 'interrupted'}:
+            raise ToolError(error or f'It {state} before it began.')
+        elif state != 'running':
+            return None
+        await asyncio.sleep(POLL_SECONDS)
+
+
+async def _follow(ids: list[str], token: Optional[str], by: str) -> None:
+    """Wait for a started step's job (or, for one that waits its turn,
+    for its run to start it, then for the job), and mark its
+    suggestions."""
+
+    if not token:
+        return
+    if token.startswith(_RUN):
+        try:
+            job_id = await _wait_run(token[len(_RUN) :])
+        except ToolError as exc:
+            helper.update(ids, state='failed', error=str(exc))
+            return
+        if job_id is None:
+            helper.update(ids, state='applied', applied_by=by)
+            return
+        helper.update(ids, state='applying', job=job_id, applied_by=by)
+        token = job_id
+    await _wait_job(token)
+    refresh_states()
 
 
 async def _start_step(step: Step, by: str) -> Optional[str]:
@@ -987,6 +1101,12 @@ async def _start_step(step: Step, by: str) -> Optional[str]:
             ids, state='failed', error=str(error), error_code=_code(exc.detail)
         )
         raise error from None
+    run_id = queued_run(job)
+    if run_id is not None:
+        # Another library job runs: this one waits its turn on the
+        # maintenance line (_follow sees it start).
+        helper.update(ids, state='queued', run=run_id, applied_by=by)
+        return f'{_RUN}{run_id}'
     if not job:
         helper.update(ids, state='applied', applied_by=by)
         return None
@@ -994,21 +1114,22 @@ async def _start_step(step: Step, by: str) -> Optional[str]:
     return job.get('id')
 
 
-async def _run_rest(steps: list[Step], first_job: Optional[str], by: str):
+async def _run_rest(
+    steps: list[Step],
+    first_ids: list[str],
+    first_job: Optional[str],
+    by: str,
+):
     """The steps after the first, one Doctor job after the other."""
 
-    if first_job:
-        await _wait_job(first_job)
-        refresh_states()
+    await _follow(first_ids, first_job, by)
     for step in steps:
         await _wait_idle()
         try:
-            job_id = await _start_step(step, by)
+            token = await _start_step(step, by)
         except ToolError:
             continue
-        if job_id:
-            await _wait_job(job_id)
-            refresh_states()
+        await _follow(step[0], token, by)
 
 
 async def apply(
@@ -1042,10 +1163,11 @@ async def apply(
         raise
     if len(steps) > 1 or first_job:
         task = asyncio.get_running_loop().create_task(
-            _run_rest(steps[1:], first_job, by)
+            _run_rest(steps[1:], steps[0][0], first_job, by)
         )
         _runs.add(task)
         task.add_done_callback(_runs.discard)
+    waiting = bool(first_job and first_job.startswith(_RUN))
     logger.info(
         'doctor ai: {} applied {} {} suggestion(s) in {} job(s)',
         by,
@@ -1061,11 +1183,16 @@ async def apply(
         ),
         'kept_apart': sum(1 for s in chosen if s['decision'] == 'apart'),
         'jobs': len(steps),
-        'job': first_job,
+        'job': None if waiting else first_job,
+        'waiting': waiting,
         'note': (
-            'Running as Doctor job(s): see list_suggestions or get_job. '
-            'Afterwards the sections this changed need a new health '
-            'check before more repairs there.'
+            'Waiting its turn behind other library jobs (the Maintenance '
+            'page), then running as Doctor job(s): see list_suggestions '
+            'or get_job.'
+            if waiting
+            else 'Running as Doctor job(s): see list_suggestions or '
+            'get_job. Afterwards the sections this changed need a new '
+            'health check before more repairs there.'
             if first_job or len(steps) > 1
             else 'Done.'
         ),
@@ -1189,8 +1316,8 @@ async def handle(message: Any) -> Optional[dict[str, Any]]:
                 'protocolVersion': version,
                 'capabilities': {'tools': {'listChanged': False}},
                 'serverInfo': {
-                    'name': 'downtify-doctor',
-                    'title': 'Downtify Doctor',
+                    'name': 'downtify',
+                    'title': 'Downtify',
                     'version': __version__,
                 },
                 'instructions': INSTRUCTIONS,

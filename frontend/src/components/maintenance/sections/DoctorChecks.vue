@@ -1,6 +1,23 @@
 <template>
-  <div class="flex flex-col gap-8">
-    <SettingGroup :title="t('doctor.title')" :description="t('doctor.intro')">
+  <div class="flex flex-col gap-8 p-5">
+    <!-- The AI helper (its own section, further down) has suggestions -->
+    <p
+      v-if="aiWaiting"
+      data-ai-waiting
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted"
+    >
+      <span>{{ t('maintenance.doctorAiWaiting', { count: aiWaiting }) }}</span>
+      <RouterLink
+        :to="{ name: 'Maintenance', hash: '#ai-helper' }"
+        class="text-accent underline"
+        >{{ t('maintenance.sectionAiHelper') }}</RouterLink
+      >
+    </p>
+
+    <!-- The section's header says "Doctor": no second title here -->
+    <p class="text-[13px] text-pretty text-muted">{{ t('doctor.intro') }}</p>
+
+    <SettingGroup>
       <SettingRow
         :label="t('doctor.checkup')"
         :description="
@@ -42,9 +59,6 @@
     </SettingGroup>
 
     <div class="flex flex-col gap-3">
-      <!-- An AI assistant that looks at the findings with you -->
-      <AiHelper :busy="busy" :stale="stale" @applied="refresh" />
-
       <!-- slskd leftovers -->
       <DoctorSection
         id="slskd"
@@ -207,6 +221,10 @@
         :stale="isStale('albums')"
         @scan="runAlbumsScan"
       />
+
+      <!-- Playlist and album pictures smaller than their source has
+           (the same check as in Settings > Downloads). -->
+      <CoversSection />
 
       <template v-if="health">
         <!-- Playlists -->
@@ -838,7 +856,12 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import API from '/src/model/api'
-import { applyUnlessWaiting } from '/src/model/maintenance'
+import {
+  applyUnlessWaiting,
+  startedBody,
+  useMaintenance,
+} from '/src/model/maintenance'
+import { onDoctorChanged } from '/src/model/doctorEvents'
 import { useI18n } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'
@@ -851,17 +874,17 @@ import UiProgress from '/src/components/ui/UiProgress.vue'
 import UiSegmented from '/src/components/ui/UiSegmented.vue'
 import SettingGroup from '/src/components/settings/SettingGroup.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
-import CheckLine from '/src/components/settings/doctor/CheckLine.vue'
-import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
-import DoctorCover from '/src/components/settings/doctor/DoctorCover.vue'
-import AiHelper from '/src/components/settings/doctor/AiHelper.vue'
-import FormatsSection from '/src/components/settings/doctor/FormatsSection.vue'
-import BrokenSection from '/src/components/settings/doctor/BrokenSection.vue'
-import AlbumsSection from '/src/components/settings/doctor/AlbumsSection.vue'
-import SlskdFolderBreakdown from '/src/components/settings/doctor/SlskdFolderBreakdown.vue'
-import { playlistCoverOf } from '/src/components/settings/doctor/covers'
-import PlaylistGroupCard from '/src/components/settings/doctor/PlaylistGroupCard.vue'
-import DuplicateGroupCard from '/src/components/settings/doctor/DuplicateGroupCard.vue'
+import CheckLine from '/src/components/maintenance/doctor/CheckLine.vue'
+import DoctorSection from '/src/components/maintenance/doctor/DoctorSection.vue'
+import DoctorCover from '/src/components/maintenance/doctor/DoctorCover.vue'
+import FormatsSection from '/src/components/maintenance/doctor/FormatsSection.vue'
+import BrokenSection from '/src/components/maintenance/doctor/BrokenSection.vue'
+import AlbumsSection from '/src/components/maintenance/doctor/AlbumsSection.vue'
+import CoversSection from '/src/components/maintenance/doctor/CoversSection.vue'
+import SlskdFolderBreakdown from '/src/components/maintenance/doctor/SlskdFolderBreakdown.vue'
+import { playlistCoverOf } from '/src/components/maintenance/doctor/covers'
+import PlaylistGroupCard from '/src/components/maintenance/doctor/PlaylistGroupCard.vue'
+import DuplicateGroupCard from '/src/components/maintenance/doctor/DuplicateGroupCard.vue'
 import {
   groupKey,
   mergeCounts,
@@ -911,6 +934,9 @@ const decisions = reactive({})
 const playlistKind = ref('all')
 const applied = ref(null)
 let timer = null
+// Closed (the section folded): a read still on its way arms no new timer
+// and starts no follow-up check.
+let unmounted = false
 
 const busy = computed(() => job.value?.state === 'running')
 const runningKind = computed(() => (busy.value ? job.value.kind : ''))
@@ -1067,11 +1093,18 @@ async function applyDecisions() {
   if (!ok) return
   jobError.value = ''
   try {
-    const { data } = await API.doctorPlaylistsApply({
+    const res = await API.doctorPlaylistsApply({
       merge: merge.map(memberPaths),
       apart: apart.map(memberPaths),
     })
     clearDecisions()
+    const data = startedBody(res)
+    if (!data) {
+      // The merges wait their turn behind other library jobs (said
+      // once); the groups kept apart are already settled.
+      applied.value = res.data.apart ? { apart: res.data.apart } : null
+      return
+    }
     if (data.job) {
       applied.value = null
       applyJob(data.job)
@@ -1280,7 +1313,11 @@ function applyJob(current) {
   }
   // A repair changes what the health check found: look again, once the
   // repair's own result is on screen.
-  if (fresh && ['merge', 'playlists', 'navidrome'].includes(current.kind)) {
+  if (
+    fresh &&
+    !unmounted &&
+    ['merge', 'playlists', 'navidrome'].includes(current.kind)
+  ) {
     setTimeout(runHealth, 0)
   }
 }
@@ -1315,6 +1352,7 @@ async function refresh() {
 
 function schedule() {
   clearTimeout(timer)
+  if (unmounted) return
   timer = setTimeout(refresh, busy.value ? 1500 : 10000)
 }
 
@@ -1533,6 +1571,21 @@ async function repairNavidrome() {
   )
 }
 
+// The AI helper's suggestions still waiting for Apply or Dismiss (it has
+// its own section): counted in the page's view, which the page reads
+// every 3 s, so never read from here.
+const { view: maintenanceView } = useMaintenance()
+const aiWaiting = computed(
+  () => maintenanceView.value?.sections?.['ai-helper']?.waiting || 0
+)
+
+// The AI helper applied a suggestion: what the Doctor found changed.
+const stopListening = onDoctorChanged(refresh)
+
 onMounted(refresh)
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  unmounted = true
+  clearTimeout(timer)
+  stopListening()
+})
 </script>

@@ -37,7 +37,7 @@ Android 应用也有自己的开关：**Settings → Playback → Normalize volu
 
 ## 分析媒体库
 
-测量时需要完整读取每首歌曲，因此只有管理员主动要求时才会执行。管理员可在 **Volume normalization** 分组中看到分析控制：
+测量时需要完整读取每首歌曲，因此只有管理员主动要求时才会执行。管理员在[维护](maintenance.md)页面的**响度**部分运行分析（以前在**设置 → 常规**的 **Volume normalization** 分组中，现在那里有链接指向它）。其控件的作用如下：
 
 - **Analyze library**：将媒体库中的所有歌曲加入队列。有效测量结果会跳过，因此之后（例如新增下载后）再次运行时，只会测量新增、移动、替换或更改过的歌曲，以及之前失败的歌曲。
 - **Pause analysis**：等待当前测量完成后暂停。**Resume analysis** 会从中断处继续。

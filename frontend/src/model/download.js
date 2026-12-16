@@ -8,6 +8,8 @@ import {
 } from '/src/model/url'
 
 import API from '/src/model/api'
+import { notifyWaiting } from '/src/model/waiting'
+import { originOf } from '/src/lib/queueOrigin'
 import { useSettingsManager } from '/src/model/settings'
 
 const STATUS = {
@@ -73,6 +75,8 @@ class DownloadItem {
     this.position = null
     // The Monitor watch downloading this song (see lib/queueWatches.js).
     this.watch = null
+    // What else put it in the queue (see lib/queueOrigin.js).
+    this.origin = originOf(song)
     // A failure's error text, and what each audio source did
     // (see lib/sourceAttempts.js).
     this.detail = ''
@@ -157,6 +161,8 @@ class DownloadItem {
     if (message.provider) values.provider = message.provider
     if (message.reused) values.provider = ''
     if (message.watch) values.watch = message.watch
+    const origin = originOf(message.song)
+    if (origin && !sameOrigin(origin, this.origin)) values.origin = origin
     if (message.status === 'error') {
       values.detail = message.detail || ''
       values.sources = Array.isArray(message.sources) ? message.sources : []
@@ -165,8 +171,14 @@ class DownloadItem {
   }
 }
 
+function sameOrigin(a, b) {
+  return JSON.stringify(a || null) === JSON.stringify(b || null)
+}
+
 function applyServerJob(item, job) {
+  const origin = originOf(job)
   item.patch({
+    ...(origin && !sameOrigin(origin, item.origin) ? { origin } : {}),
     ...(job.provider ? { provider: job.provider } : {}),
     // Only a changed list: the poll re-reads every failed job.
     ...(job.status === 'error' &&
@@ -437,7 +449,9 @@ export function useDownloadManager() {
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
-      await API.replaceAudio(song.replace.file, videoId)
+      // Waiting its turn behind other library jobs: said once; the item
+      // follows the job when it starts.
+      notifyWaiting(await API.replaceAudio(song.replace.file, videoId))
     } catch (err) {
       if (item) {
         item.message = err?.response?.data?.detail || item.message
@@ -452,8 +466,9 @@ export function useDownloadManager() {
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
-      const { data } = await API.lowBitrateReplace([song.low_bitrate])
-      const refused = data?.refused?.[0]
+      const res = await API.lowBitrateReplace([song.low_bitrate])
+      notifyWaiting(res)
+      const refused = res?.data?.refused?.[0]
       if (refused && item) {
         item.message = refused.code
         item.setError()

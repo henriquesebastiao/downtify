@@ -3,11 +3,13 @@
 * ``GET  /api/queue``, ``DELETE /api/queue``, ``DELETE /api/queue/item``
   and ``DELETE /api/queue/completed`` (drop finished jobs only)
 * ``GET  /api/queue/state``, ``POST /api/queue/pause`` and ``POST
-  /api/queue/resume`` (``{paused, state, active}``: a paused queue starts
-  nothing new and lets running downloads finish - ``state`` is
+  /api/queue/resume`` (``{paused, focus, state, active}``: a paused queue
+  starts nothing new and lets running downloads finish - ``state`` is
   ``running``, ``pausing`` while some still run, then ``paused``; the
   switch and the unfinished jobs survive a restart, see
-  :mod:`downtify.downloads.queue`)
+  :mod:`downtify.downloads.queue`. ``focus``: Focus mode holds normal
+  downloads, ``paused`` is true then too; resuming turns it off, see
+  :mod:`downtify.maintenance.focus`)
 """
 
 from __future__ import annotations
@@ -25,17 +27,16 @@ from fastapi import (
 )
 from loguru import logger
 
-from downtify.downloads import disk_guard
 from downtify.downloads.queue import (
     queue_pause,
 )
 from downtify.downloads.still_missing import still_missing
+from downtify.maintenance import focus as focus_module
 from downtify.monitor.core import (
     KIND_PODCAST,
 )
 from downtify.services import downloads as download_service
 from downtify.services.state import state
-from downtify.sources import slskd_outage
 from downtify.web import deps
 
 router = APIRouter(dependencies=[Depends(deps.library_only_guard)])
@@ -187,7 +188,11 @@ def remove_queue_item(request: Request, song_id: str = Query(...)) -> dict:
 
 @router.get('/api/queue/state')
 def get_queue_state(request: Request) -> dict[str, Any]:
-    """Whether the queue is paused: ``{paused, state, active}``.
+    """Whether the queue is paused: ``{paused, focus, state, active}``.
+
+    ``paused`` is true while normal downloads wait for any reason;
+    ``focus`` says Focus holds them (maintenance downloads go on and,
+    unless the queue is really paused too, aren't in ``active``).
 
     ``state`` is ``running``, ``pausing`` (paused, ``active`` downloads
     still finishing) or ``paused``; ``active`` counts the downloads
@@ -197,7 +202,7 @@ def get_queue_state(request: Request) -> dict[str, Any]:
 
     return {
         **download_service.global_queue_status(),
-        'monitors_paused': queue_pause.paused,
+        'monitors_paused': queue_pause.blocked,
         'global_pause_supported': True,
         'can_control': deps.request_is_admin(request)
         and getattr(getattr(request.state, 'principal', None), 'kind', '')
@@ -207,17 +212,21 @@ def get_queue_state(request: Request) -> dict[str, Any]:
 
 @router.post('/api/queue/pause')
 async def pause_queue() -> dict[str, Any]:
-    """Start no new download until resumed; running ones finish."""
+    """Start no new download until resumed; running ones finish. Focus
+    stays on, and downloads stay paused after it."""
 
-    slskd_outage.watch.admin_took_over()
-    disk_guard.guard.admin_took_over()
+    download_service.admin_took_over()
+    focus_module.focus.keep_paused_after()
     return await download_service.set_queue_paused(True)
 
 
 @router.post('/api/queue/resume')
 async def resume_queue() -> dict[str, Any]:
-    """Carry on with the waiting jobs, with the current settings."""
+    """Carry on with the waiting jobs, with the current settings. Focus
+    holds them too, so this also turns it off."""
 
-    slskd_outage.watch.admin_took_over()
-    disk_guard.guard.admin_took_over()
-    return await download_service.set_queue_paused(False)
+    download_service.admin_took_over()
+    # At once: a pause pressed while this waits for Focus must win.
+    focus_module.focus.resume_downloads()
+    await focus_module.focus.turn_off('downloads_resumed')
+    return await download_service.queue_pause_changed()

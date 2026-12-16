@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import threading
 from pathlib import Path
 from typing import (
     Any,
+    Callable,
     Collection,
+    NamedTuple,
     Optional,
 )
 
@@ -20,7 +23,7 @@ from downtify.auth.storage_quota import (
     QuotaExceededError,
 )
 from downtify.discovery import artist_profile
-from downtify.downloads import music_video
+from downtify.downloads import disk_guard, music_video
 from downtify.downloads.downloader import (
     DOWNLOAD_EXECUTOR,
     NoAudioMatchError,
@@ -201,8 +204,9 @@ async def _pause_for_slskd_outage() -> None:
     watch = slskd_outage.watch
     count = watch.streak
     why = slskd_outage.reason_text(watch.last_reason)
-    await set_queue_paused(True)
+    # Before the pause: nobody may take it for the user's own.
     watch.paused_by_outage = True
+    await set_queue_paused(True)
     logger.warning(
         'slskd: {} downloads in a row could not use slskd ({}); '
         'download queue paused until slskd is back',
@@ -253,10 +257,12 @@ async def watch_slskd_outage() -> None:
         watch.reset()
         await set_queue_paused(False)
         logger.info('slskd: back on the Soulseek network; queue resumed')
+        focused = queue_pause.focused
         notifications.emit(
             'slskd_outage',
-            'downloads resumed',
-            'slskd is logged in to Soulseek again.',
+            'slskd is back' if focused else 'downloads resumed',
+            'slskd is logged in to Soulseek again.'
+            + (f' {FOCUS_HOLDS}' if focused else ''),
         )
         return
 
@@ -454,6 +460,42 @@ def _song_for_download(url: str) -> dict[str, Any]:
 #: One lock per song id, so two accounts asking for the same track at
 #: once share one download instead of writing one file twice.
 _download_locks: dict[str, asyncio.Lock] = {}
+
+#: Song key saying what put a job in the queue (#394, item 8):
+#: ``{kind, name?, url?}``. Kept on the song itself, so every job event,
+#: ``GET /api/queue``, the saved pending and failed copies and a
+#: restart all carry it without a field of their own. Monitor's songs
+#: say it with ``watch`` instead (see ``monitor.with_watch``).
+QUEUED_BY = 'queued_by'
+
+#: The kinds the queue knows how to name.
+QUEUED_BY_KINDS = frozenset({
+    'song',  # one song (a link, search, Discover, Retry)
+    'playlist',  # a playlist download
+    'album',  # an album download
+    'csv',  # a CSV import
+    'doctor',  # Doctor → Complete albums
+    'backup',  # songs missing after a backup restore
+    'replace',  # Replace audio
+    'low_bitrate',  # Low-bitrate report → Replace
+    'app',  # a music app, through the Subsonic API
+})
+
+
+def mark_queued_by(
+    song: dict[str, Any], kind: str, name: str = '', url: str = ''
+) -> dict[str, Any]:
+    """Say on *song* what queued it, unless it already says: a retried
+    song keeps what first queued it. Returns *song*."""
+
+    if kind in QUEUED_BY_KINDS and not isinstance(song.get(QUEUED_BY), dict):
+        origin: dict[str, str] = {'kind': kind}
+        if str(name or '').strip():
+            origin['name'] = str(name).strip()[:200]
+        if str(url or '').startswith('https://'):
+            origin['url'] = str(url)[:500]
+        song[QUEUED_BY] = origin
+    return song
 
 
 def register_job(
@@ -679,9 +721,16 @@ queue_pause.on_drained = _broadcast_queue_state
 
 
 async def queue_turn(
-    song_id: str, job: dict[str, Any], song: dict[str, Any]
+    song_id: str,
+    job: dict[str, Any],
+    song: dict[str, Any],
+    *,
+    maintenance: bool = False,
 ) -> bool:
     """Wait while the queue is paused; whether the job should still run.
+
+    Focus holds a job like a pause does, except a *maintenance* one,
+    which waits only for the ordinary pause.
 
     The paused job keeps its concurrency slot and shows as waiting again
     (every job waits as ``queued`` until it has a slot). A job taken off
@@ -689,7 +738,7 @@ async def queue_turn(
     instead of started.
     """
 
-    if queue_pause.paused:
+    if queue_pause.paused if maintenance else queue_pause.blocked:
         if job.get('status') != 'queued':
             job['status'] = 'queued'
             await state.connections.broadcast_job(
@@ -701,7 +750,7 @@ async def queue_turn(
                     'status': 'queued',
                 },
             )
-        await queue_pause.wait()
+        await queue_pause.wait(maintenance=maintenance)
     if state.download_jobs.get(song_id) is job:
         return True
     logger.info('Skipping download (removed from the queue): {}', song_id)
@@ -1240,28 +1289,136 @@ async def save_chosen_music_video(
 
 
 def global_queue_status() -> dict[str, Any]:
+    """The pause switch's status, with a library upgrade still finishing
+    its track counted as running. Only an ordinary pause stops that one:
+    Focus lets it go on, so there it isn't waited for."""
+
     status = queue_pause.status()
     runner = state.upgrade_runner
-    if status['paused'] and runner is not None and runner.busy():
+    if queue_pause.paused and runner is not None and runner.busy():
         status['active'] += 1
         status['state'] = 'pausing'
     return status
 
 
+class _PauseOwner(NamedTuple):
+    holding: Callable[[], bool]
+    let_go: Callable[[], None]
+
+
+_pause_owners: dict[str, _PauseOwner] = {}
+
+
+def register_pause_owner(
+    name: str, holding: Callable[[], bool], let_go: Callable[[], None]
+) -> None:
+    """A feature that pauses the queue by itself. *holding*: the pause is
+    its own. *let_go*: it will not resume the queue any more."""
+
+    _pause_owners[name] = _PauseOwner(holding, let_go)
+
+
+def paused_by_feature() -> bool:
+    """Whether a feature, not the user, holds the queue's pause."""
+
+    return any(owner.holding() for owner in _pause_owners.values())
+
+
+def admin_took_over() -> None:
+    """The pause is the user's from now on: no feature lifts it."""
+
+    for owner in _pause_owners.values():
+        owner.let_go()
+
+
+def _disk_guard_lets_go() -> None:
+    disk_guard.guard.admin_took_over()
+
+
+def _slskd_outage_lets_go() -> None:
+    slskd_outage.watch.admin_took_over()
+
+
+register_pause_owner(
+    'disk_guard', lambda: disk_guard.guard.holding, _disk_guard_lets_go
+)
+register_pause_owner(
+    'slskd_outage',
+    lambda: slskd_outage.watch.paused_by_outage,
+    _slskd_outage_lets_go,
+)
+
+#: Added to what a guard says when it lets go of the queue while Focus
+#: mode (downtify/maintenance/focus.py) still holds normal downloads.
+FOCUS_HOLDS = 'Downloads resume when Focus mode ends, unless you paused them.'
+
+
+class FailureLog:
+    """A save that is tried again and again: the first failure is logged
+    in full, the next ones at debug level, until one works."""
+
+    def __init__(self, message: str) -> None:
+        self._message = message
+        self._failing = False
+
+    def failed(self, exc: Exception) -> None:
+        if self._failing:
+            logger.debug('{}, still: {}', self._message, exc)
+            return
+        self._failing = True
+        logger.opt(exception=exc).error(self._message)
+
+    def worked(self) -> None:
+        self._failing = False
+
+
+_pause_save_lock = threading.Lock()
+_pause_save_log = FailureLog('Could not save the queue pause')
+
+
+def _save_pause(store: PendingDownloads) -> None:
+    # The switch as it is now, one write at a time: two quick changes
+    # never leave the older one in the database.
+    with _pause_save_lock:
+        store.set_paused(queue_pause.paused)
+
+
+async def save_pause() -> bool:
+    """Save the ordinary pause as it is now; whether that worked."""
+
+    store = state.pending_downloads
+    if store is None:
+        return True
+    try:
+        await asyncio.to_thread(_save_pause, store)
+    except Exception as exc:
+        _pause_save_log.failed(exc)
+        return False
+    _pause_save_log.worked()
+    return True
+
+
 async def set_queue_paused(paused: bool) -> dict[str, Any]:
+    """Set the ordinary pause, save it and tell everyone. Pausing also
+    pauses a running Library upgrade."""
+
     if paused:
         queue_pause.pause()
-        if state.upgrade_runner is not None and state.upgrade_runner.busy():
-            state.upgrade_runner.pause()
+        runner = state.upgrade_runner
+        if runner is not None and runner.busy():
+            runner.pause()
     else:
         queue_pause.resume()
-    store = state.pending_downloads
-    if store is not None:
-        try:
-            await asyncio.to_thread(store.set_paused, paused)
-        except Exception:
-            logger.exception('Could not save the queue pause')
-    logger.info('Download queue {}', 'paused' if paused else 'resumed')
+    return await queue_pause_changed()
+
+
+async def queue_pause_changed() -> dict[str, Any]:
+    """Save the ordinary pause as it is now and tell everyone."""
+
+    await save_pause()
+    logger.info(
+        'Download queue {}', 'paused' if queue_pause.paused else 'resumed'
+    )
     await _broadcast_queue_state()
     return global_queue_status()
 

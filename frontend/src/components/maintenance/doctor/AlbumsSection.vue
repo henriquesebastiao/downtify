@@ -212,9 +212,9 @@ import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiSelect from '/src/components/ui/UiSelect.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
-import CheckLine from '/src/components/settings/doctor/CheckLine.vue'
-import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
-import IncompleteAlbumRow from '/src/components/settings/doctor/IncompleteAlbumRow.vue'
+import CheckLine from '/src/components/maintenance/doctor/CheckLine.vue'
+import DoctorSection from '/src/components/maintenance/doctor/DoctorSection.vue'
+import IncompleteAlbumRow from '/src/components/maintenance/doctor/IncompleteAlbumRow.vue'
 import CompleteAlbumDialog from '/src/components/library/CompleteAlbumDialog.vue'
 
 const props = defineProps({

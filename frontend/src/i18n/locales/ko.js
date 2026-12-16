@@ -1,4 +1,22 @@
 export default {
+  radioSettings: {
+    title: '라디오',
+    description: 'Downtify를 SUB/WAVE 방송국에 연결합니다.',
+    connection: 'SUB/WAVE API 주소',
+    noEndpoint: 'Downtify 서버에 DOWNTIFY_SUBWAVE_URL을 설정하세요.',
+    check: '연결 확인',
+    enable: '라디오 사용',
+    enableHint: 'Downtify에서 라디오를 듣고 프로그램을 선택할 수 있습니다.',
+    transition: '전환 방식',
+    transitionHint: '청취자가 없을 때 재생 전에 적용됩니다.',
+    station: '방송국 설정',
+    short: '짧은 페이드 · 4초',
+    steady: '균형 페이드 · 10초',
+    long: '긴 페이드 · 16초',
+    pending: '전환 설정 적용을 기다리는 중입니다.',
+    connected: 'SUB/WAVE API와 인증을 확인했습니다.',
+    failed: 'SUB/WAVE 설정을 확인하거나 저장할 수 없습니다.',
+  },
   artistSuggestions: {
     title: '팔로우할 아티스트',
     listening: '감상 기록 기반',
@@ -295,6 +313,52 @@ export default {
     lengthMinutes: '{minutes}분',
     lengthHours: '{hours}시간 {minutes}분',
   },
+  covers: {
+    hint: '저장된 재생목록 이미지와 앨범 커버(cover.jpg)는 지금 소스에 있는 것보다 작을 수 있습니다. 감시 확인은 재생목록 이미지를 스스로 개선하고, 앨범의 cover.jpg는 더 큰 곡 커버를 따라갑니다. 여기서 한 번에 모두 확인합니다.',
+    settingsLabel: '재생목록 및 앨범 커버 개선',
+    doctorTitle: '작은 재생목록 및 앨범 커버',
+    check: '커버 확인',
+    upgrade: '커버 개선',
+    upgradeThese: {
+      one: '커버 {count}개 개선',
+      other: '커버 {count}개 개선',
+    },
+    listing: '재생목록와 앨범 폴더 목록을 만드는 중…',
+    progress: '{total}개 중 {done}개 · {phase}',
+    phasePlaylists: '감시 중인 재생목록',
+    phaseAlbums: '앨범 폴더',
+    stop: '중지',
+    canUpgrade: {
+      one: '커버 {count}개를 더 크게 할 수 있습니다.',
+      other: '커버 {count}개를 더 크게 할 수 있습니다.',
+    },
+    allBest: '모든 커버가 이미 가장 큰 크기입니다.',
+    upgraded: {
+      one: '커버 {count}개를 개선했습니다.',
+      other: '커버 {count}개를 개선했습니다.',
+    },
+    nothingUpgraded: '개선할 커버가 없었습니다.',
+    otherCounts: '이미 최대 크기 {best}개, 비교할 대상 없음 {none}개.',
+    failedCount: {
+      one: '{count}개를 가져오지 못했습니다.',
+      other: '{count}개를 가져오지 못했습니다.',
+    },
+    stoppedNote: '끝나기 전에 중지했습니다.',
+    failed: '확인이 오류로 중지되었습니다. 로그를 확인하세요.',
+    startFailed: '커버 확인을 시작할 수 없습니다.',
+    listLabel: '더 크게 할 수 있는 커버',
+    kindPlaylist: '재생목록',
+    kindAlbum: '앨범',
+    size: '{before} → {after} px',
+    itemFailed: '가져오지 못함',
+    showMore: '더 보기',
+    badgeRunning: '확인 중…',
+    badgeCanUpgrade: {
+      one: '{count}개 개선 가능',
+      other: '{count}개 개선 가능',
+    },
+    badgeFine: '최신',
+  },
   maintenance: {
     title: '유지 관리',
     subtitle: '라이브러리의 큰 작업과 그 작업들이 함께 쓰는 메모리예요.',
@@ -329,12 +393,9 @@ export default {
     part_downloads: '동시 다운로드에 약 {gb}GB',
     part_headroom: '큰 작업 하나를 위한 여유 약 {gb}GB',
     runningTitle: '지금 실행 중',
-    nothingRunning: '실행 중인 작업이 없어요.',
     details: '자세히',
     pauseStop: '일시 중지 또는 중지',
     waitingTitle: '대기 중',
-    startsAfter: '"{title}" 다음에 시작해요',
-    startsWhen: '앞의 작업이 끝나면 시작해요',
     remove: '제거',
     removeFailed: '제거하지 못했어요',
     interruptedTitle: '재시작으로 멈춘 작업',
@@ -342,6 +403,10 @@ export default {
       'Downtify가 재시작될 때 실행 중이거나 대기 중이던 작업이에요.',
     startAgain: '다시 시작',
     startTitle: '작업 시작',
+    ratingsHint:
+      'dztnr처럼 Deezer 인기도에 따라 Navidrome의 노래에 별 0–5개를 줍니다. 별점은 설정의 Navidrome 계정에 저장됩니다.',
+    ratingsNeedNavidrome: '노래에 별점을 주려면 설정에서 Navidrome을 켜세요.',
+    ratingsSaveFailed: '별점 옵션을 저장하지 못했습니다',
     start: '시작',
     started: '시작했어요',
     startFailed: '작업을 시작하지 못했어요',
@@ -351,6 +416,76 @@ export default {
     stateDone: '완료',
     stateFailed: '실패',
     stateStopped: '중지됨',
+    boardTitle: '대기열',
+    pauseQueue: '대기열 일시 중지',
+    resumeQueue: '대기열 다시 시작',
+    pausedHint:
+      '대기열이 일시 중지됐어요. 실행 중인 작업은 끝나고, 다시 시작할 때까지 새 작업은 시작하지 않아요.',
+    heldLowMemory:
+      '보류: 메모리 부족. 메모리에 여유가 생기면 대기열이 이어져요.',
+    nothingQueued: '실행 중이거나 대기 중인 작업이 없어요.',
+    next: '다음',
+    moveUp: '위로 이동',
+    moveDown: '아래로 이동',
+    moveFailed: '옮기지 못했어요. 이미 시작됐을 수 있어요.',
+    pauseFailed: '대기열을 바꾸지 못했어요',
+    focusTitle: '집중 모드',
+    focusHint:
+      '일반 다운로드와 모니터링 확인을 일시 중지하고 모든 다운로드 슬롯을 실행 중인 작업에 줘요. 대기열이 비면 저절로 꺼져요.',
+    focusOn:
+      '일반 다운로드와 모니터링 확인이 기다리고 있어요. 대기열이 비면 집중 모드가 꺼져요.',
+    focusNoJob:
+      '다운로드가 기다리고 있어요. 대기열에 작업을 추가해 시작하거나 집중 모드를 끄세요.',
+    focusStaysPaused: '그 뒤에도 다운로드는 전처럼 일시 중지된 상태로 남아요.',
+    focusFailed: '집중 모드를 바꾸지 못했어요',
+    queuedAfter: '대기 중: {title} 다음에 실행돼요',
+    skippedBecause: '실행되지 않음: {reason}',
+    stateSkipped: '건너뜀',
+    stateInterrupted: '재시작으로 멈춤',
+    alsoRunning: '대기열 밖에서도 실행 중',
+    causeFailed: '"{title}" 작업이 실패했어요',
+    causeStopped: '"{title}" 작업이 중지됐어요',
+    startRunning: '실행 중',
+    startWaiting: '대기 중',
+    sectionRunning: '실행 중 {percent}%',
+    sectionPaused: '일시 중지됨 {percent}%',
+    sectionPausedShort: '일시 중지됨',
+    sectionQueued: '대기 중, {position}번째',
+    sectionLoudness: '음량',
+    sectionRatings: 'Deezer 별점',
+    sectionArtistPictures: '아티스트 사진',
+    sharpenHint:
+      '아티스트의 서비스에 훨씬 선명한 사진이 있으면, 작거나 비어 있거나 모양이 맞지 않는 아티스트 사진과 배너를 그것으로 바꿉니다. 직접 고르거나 올린 이미지는 건드리지 않습니다.',
+    sharpenLast: '마지막 실행: {when} · {state}',
+    sharpenNever: '최근 목록에 실행 기록이 없습니다.',
+    sharpenNow: '지금 선명하게',
+    sharpenDaily: '하루에 한 번 자동으로 실행됩니다.',
+    settingOn: '켬',
+    settingOff: '끔',
+    sectionAiHelper: 'AI 도우미',
+    sectionsNav: '유지 관리 섹션',
+    sectionBusy: '실행 중 또는 대기 중',
+    sectionUpgradeCount: {
+      one: '개선할 수 있는 노래 {count}곡',
+      other: '개선할 수 있는 노래 {count}곡',
+    },
+    sectionYoutubeCount: {
+      one: 'slskd 사본 없음 {count}곡',
+      other: 'slskd 사본 없음 {count}곡',
+    },
+    sectionLowBitrateCount: {
+      one: '저비트레이트 노래 {count}곡',
+      other: '저비트레이트 노래 {count}곡',
+    },
+    sectionDoctorCount: {
+      one: '문제 {count}개 발견',
+      other: '문제 {count}개 발견',
+    },
+    doctorAiWaiting: {
+      one: 'AI 도우미의 제안 {count}개',
+      other: 'AI 도우미의 제안 {count}개',
+    },
+    editInSettings: '설정에서 편집',
   },
   nav: {
     main: '메인',
@@ -726,6 +861,10 @@ export default {
     pausedBody: '재개할 때까지 새 다운로드가 시작되지 않습니다.',
     pausedKept:
       'Downtify를 다시 시작하거나 업데이트해도 대기 중인 곡은 대기열에 남아 있습니다.',
+    focusTitle: '집중 모드가 켜져 있습니다',
+    focusBody:
+      '유지 관리 대기열이 빌 때까지 다운로드와 모니터링 확인이 기다립니다. 사라지는 것은 없습니다.',
+    focusResume: '집중 모드 끄고 재개',
     emptyTitle: '대기열이 비어 있습니다',
     emptyBody:
       '음악을 검색하거나 링크를 붙여넣으면 다운로드 항목이 여기에 표시됩니다.',
@@ -757,6 +896,21 @@ export default {
     sources: '다운로드 출처',
     fromWatch: '{name}에서',
     fromWatchTitle: '모니터가 {name} 때문에 내려받고 있습니다. 감시를 엽니다.',
+    queuedBy: {
+      title: '이 곡을 대기열에 넣은 것',
+      song: '단일 곡',
+      playlist: '재생목록: {name}',
+      playlistAny: '재생목록 다운로드',
+      album: '앨범: {name}',
+      albumAny: '앨범 다운로드',
+      csv: 'CSV 가져오기: {name}',
+      csvAny: 'CSV 가져오기',
+      doctor: 'Doctor: 앨범 채우기',
+      backup: '백업 복원',
+      replace: '오디오 교체',
+      low_bitrate: '낮은 비트레이트 보고서',
+      app: '음악 앱이 요청함',
+    },
     watches: '감시별 다운로드',
     watchesHint:
       '이 대기열의 노래가 어느 모니터 감시에서 왔는지 보여 줍니다. 열어서 일시 중지하거나 감시를 멈추세요.',
@@ -1921,6 +2075,22 @@ export default {
       not_own: '피처링 또는 부틀렉',
     },
   },
+  reconcile: {
+    heldTitle: '다운로드한 곡 {count}개가 라이브러리 폴더에 없습니다',
+    heldBody:
+      '감시가 다운로드한 곡 {checked}개 중 상당 부분이라 Downtify는 잊지 않았습니다. 음악 폴더가 마운트되지 않았거나 연결되지 않았을 수 있습니다. 결정하기 전까지 아무것도 다시 다운로드하지 않습니다. 폴더가 돌아오면 다음 매시간 검사에서 사라집니다.',
+    heldSample: '처음 {count}개 보기',
+    forget: '잊기',
+    forgetTitle: '없는 곡 {count}개를 잊을까요?',
+    forgetBody:
+      '각 감시가 다음 검사 때 다시 다운로드합니다. 폴더가 잠시 오프라인인 경우가 아니라 파일이 정말 사라진 경우에만 하세요.',
+    forgotten: '잊음: {count}개. 감시가 다시 다운로드합니다.',
+    failed: '실패했습니다. Downtify에 아직 연결할 수 있나요?',
+    removedTitle: '파일이 사라져 잊은 곡 ({count})',
+    removedBody:
+      'Downtify는 한 시간마다 감시가 다운로드한 곡을 확인합니다. 어떤 라이브러리 폴더에도 파일이 없는 곡은 잊히고, 해당 감시가 다음 검사 때 다시 다운로드합니다.',
+    clear: '목록 비우기',
+  },
   watchProgress: {
     title: '다운로드 진행 상황',
     titleArtists: '지켜보는 아티스트: 다운로드 진행 상황',
@@ -2043,6 +2213,78 @@ export default {
       '확인 과정에서 곡을 다운로드하거나 라이브러리에서 찾으면 여기에 표시됩니다.',
     nextTry: '다음 시도 {when}',
     nextTryNextCheck: '다음 확인 때 다시 시도',
+  },
+  songDetails: {
+    menu: '곡 세부 정보',
+    title: '곡 세부 정보',
+    body: 'Downtify가 이 파일에 대해 저장한 내용과 Navidrome에서 어떻게 일치하는지 보여 줍니다.',
+    failed:
+      '세부 정보를 불러오지 못했습니다. Downtify에 아직 연결할 수 있나요?',
+    fileTitle: '파일',
+    stored: '저장된 이름',
+    onDisk: '서버 위치',
+    missing: '파일 없음',
+    size: '크기',
+    modified: '변경됨',
+    tagsTitle: '파일의 태그',
+    tag: {
+      title: '제목',
+      artists: '아티스트',
+      album: '앨범',
+      album_artist: '앨범 아티스트',
+      track_number: '트랙',
+      year: '연도',
+      duration: '길이',
+      isrc: 'ISRC',
+    },
+    savedTitle: 'Downtify가 저장한 정보',
+    spotify: 'Spotify 트랙',
+    provider: '다운로드 출처',
+    watches: '모니터링',
+    watchCount: {
+      one: '모니터링 {count}개에 있음',
+      other: '모니터링 {count}개에 있음',
+    },
+    contentKey: '콘텐츠 키',
+    none: '없음',
+    unknown: '알 수 없음',
+    navidromeTitle: 'Navidrome',
+    navidromeOff:
+      'Navidrome이 설정되지 않았거나 재생목록 동기화가 꺼져 있습니다.',
+    savedId: '저장된 곡 ID:',
+    noSavedId: '이 파일에 저장된 Navidrome 곡 ID가 아직 없습니다.',
+    savedBy: {
+      content_key: '파일 내용으로 찾음',
+      filename: '파일 이름으로 찾음',
+      spotify_id: 'Spotify ID로 찾음',
+      earlier: '이전에 찾음',
+    },
+    check: '지금 Navidrome에서 확인',
+    unreachable:
+      'Navidrome에 연결할 수 없습니다. 설정에서 주소와 로그인을 확인하세요.',
+    savedFound: '저장된 ID는 여전히 Navidrome의 곡입니다: {title}.',
+    savedGone:
+      '저장된 ID가 더 이상 Navidrome에 없습니다(다시 스캔하거나 파일을 옮기면 ID가 바뀝니다).',
+    verdict: {
+      matched: 'Navidrome에 이 곡이 있어 재생목록에 넣을 수 있습니다.',
+      moved: 'Navidrome에 이 곡이 있지만 저장된 것과 다른 ID입니다.',
+      savedGone: 'Navidrome에 이 파일과 일치하는 곡이 없습니다.',
+      noMatch: 'Navidrome이 곡을 찾았지만 아래 검사를 통과한 곡이 없습니다.',
+      noResults:
+        'Navidrome 검색에서 이 곡에 대한 결과가 없습니다. Navidrome이 폴더를 스캔했나요?',
+    },
+    method: {
+      path: '파일 경로로 일치',
+      tags: '태그와 길이로 일치',
+      title_artist: '제목, 아티스트, 길이로 일치',
+      title: '제목과 길이로 일치',
+      any: '일치',
+    },
+    searches: 'Downtify가 한 검색',
+    found: { one: '{count}개 찾음', other: '{count}개 찾음' },
+    fallback: '대체 검색',
+    offered: 'Navidrome이 제시한 곡',
+    checks: { path: '경로', title: '제목', artist: '아티스트', length: '길이' },
   },
   origin: {
     menu: '출처 보기',
@@ -2366,6 +2608,10 @@ export default {
     pacingGroup: '다운로드 속도 조절',
     parallel: '동시 다운로드 수',
     parallelHint: '동시에 다운로드하거나 동기화할 곡의 수입니다.',
+    maintenanceSlots: '유지 관리 전용 슬롯',
+    maintenanceSlotsHint:
+      '유지 관리 작업만 쓰는 추가 다운로드 슬롯: 낮은 비트레이트 교체와 YouTube 다운로드 업그레이드. 일반 다운로드는 이 슬롯을 쓰지 않고, 유지 관리도 일반 슬롯을 쓰지 않습니다. 끄기: 동시 다운로드 수를 함께 씁니다.',
+    maintenanceSlotsOff: '끄기 (공유)',
     delay: '다운로드 간격',
     delayHint:
       '대규모 재생목록 처리 시 봇 감지를 방지하기 위해 각 곡 다운로드 사이에 대기할 시간입니다.',
@@ -2450,8 +2696,16 @@ export default {
     lyricsSyncedOnlyHint:
       '타임스탬프가 없는 가사는 건너뛰고 다음 제공자에게 묻습니다. 라이브러리 업그레이드도 일반 가사만 있는 곡을 가사 없음으로 셉니다. 그런 곡은 동기화 가사로 바뀌며, 파일 자체의 태그에도 들어갑니다.',
     ratingsGroup: 'Deezer 기반 별점',
-    ratingsHint:
-      'Deezer에서의 인기도에 따라 Navidrome의 곡에 0~5개의 별을 매깁니다. dztnr과 같은 방식입니다. 별점은 위의 Navidrome 계정에 저장됩니다.',
+    ratingsMoved: '유지 관리로 옮겨짐',
+    ratingsMovedHint:
+      'Deezer로 노래에 별점 주기는 이제 다른 라이브러리 작업과 함께 유지 관리 페이지에 자체 패널이 있습니다.',
+    ratingsOpenMaintenance: '유지 관리 열기',
+    loudnessMoved: '유지 관리로 옮겨짐',
+    loudnessMovedHint:
+      '라이브러리 음량 측정은 이제 유지 관리 페이지에서 다른 라이브러리 작업 옆에 자체 섹션이 있습니다.',
+    doctorMoved: '유지 관리로 옮겨짐',
+    doctorMovedHint:
+      '라이브러리 문제 점검(중복, 남은 파일, 손상된 곡)은 이제 유지 관리 페이지의 닥터 섹션에서 다른 라이브러리 작업 옆에 있습니다.',
     ratingsRepeat: '반복',
     ratingsRepeatOff: '끔',
     ratingsRepeatDaily: '매일',
@@ -2543,13 +2797,16 @@ export default {
         '이 계정으로는 라이브러리 검사를 시작할 수 없습니다. Navidrome은 관리자 계정만 검사를 허용합니다. 새 곡이 빠르게 반영되도록 관리자 정보를 입력하세요.',
       scan_not_admin_separate:
         '입력한 관리자 계정에 관리자 권한이 없어 라이브러리 검사를 시작할 수 없습니다.',
+      paths_real:
+        'Navidrome이 파일 위치를 Downtify에 알려 주므로 곡을 파일로 맞춥니다.',
+      paths_generated:
+        'Navidrome이 파일 위치를 숨기고 있어 일부 곡이 재생목록에서 빠질 수 있습니다. Navidrome에서 Players를 열고 “{detail}”을(를) 편집해 Report Real Path를 켜세요.',
       scan_bad_admin:
         'Navidrome에서 관리자 사용자 이름 또는 비밀번호를 거부했습니다.',
     },
     navidromeSync: 'Navidrome에 재생목록 생성',
     navidromeSyncHint:
       '재생목록 다운로드 및 모니터링 확인 후, Navidrome에 동일한 이름의 재생목록을 동기화합니다.',
-    doctor: '닥터',
     navidromeM3uImport: 'Navidrome이 M3U 재생목록을 가져오게 하기',
     navidromeM3uImportHint:
       'Navidrome은 Downtify가 쓰는 각 M3U를 커버가 있는 재생목록으로 만듭니다. 켜면 Downtify가 API로 두 번째 재생목록을 만들지 않습니다.',
@@ -3142,6 +3399,10 @@ export default {
     task_ratings: '별점',
     task_wanted: '원하는 항목 따라잡기',
     task_backup: '백업',
+    task_loudness: '라우드니스 측정',
+    task_low_bitrate: '낮은 비트레이트 보고서: 더 좋은 사본 찾기',
+    task_youtube_upgrade: 'YouTube 다운로드 업그레이드',
+    task_covers: '재생목록 및 앨범 커버 개선',
     phase_start: '시작됨',
     phase_progress: '진행 상황',
     phase_finish: '완료됨',
@@ -3173,6 +3434,8 @@ export default {
     event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_memory: '메모리가 부족해요: 무거운 작업은 대기해요',
+    event_maintenance:
+      '유지 관리: 작업이 차례를 기다리거나, 시작하지 못하거나, 재시작으로 멈췄어요',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
   },
   port: {
@@ -3805,9 +4068,8 @@ export default {
     hasCover: '커버 있음',
     keeps: '유지',
     ai: {
-      title: 'AI 도우미',
-      hint: 'Claude 같은 AI 어시스턴트가 Doctor가 찾은 내용을 함께 살펴보게 하세요. 원하는 것을 쉬운 말로 알려 주면 각 그룹을 설명하고 할 일을 제안하며, 결정은 직접 합니다.',
-      helper: 'AI 도우미',
+      hint: 'Claude나 ChatGPT 같은 AI 어시스턴트가 라이브러리 관리를 함께하게 하세요: Doctor가 찾은 것, 다운로드, 감시, 변환, 업그레이드까지. 원하는 것을 쉬운 말로 말하면 설명하고 할 일을 제안하며, 결정은 직접 내립니다.',
+      status: '상태',
       offHint:
         '꺼짐. 도움이 필요할 때 시작하세요. 2시간 동안 사용하지 않거나 Downtify가 다시 시작되면 저절로 멈춥니다.',
       connected:
@@ -3816,8 +4078,6 @@ export default {
         '켜짐 · 어시스턴트 연결을 기다리는 중 · {minutes}분 동안 사용하지 않으면 멈춤',
       start: 'AI 도우미 시작',
       stop: '멈추기',
-      on: '켜짐',
-      waitingBadge: '검토할 항목 {count}개',
       whoTitle: '연결할 수 있는 AI 앱',
       whoCode:
         '이 서버에 접근할 수 있는 컴퓨터(홈 네트워크 또는 Tailscale)의 Claude Code(터미널 또는 Claude 데스크톱 앱).',
@@ -3828,7 +4088,7 @@ export default {
       whoChatgpt:
         'ChatGPT: 개발자 모드(모든 요금제에 있지는 않음)와 같은 인터넷 접근이 필요합니다.',
       scope:
-        'Doctor의 모든 항목에서 도와줍니다: 중복 재생목록, 중복 노래(검사가 묶지 않는 리믹스와 다른 버전 포함), 새 Spotify ID로 다시 받은 노래, slskd 잔여 파일, Navidrome. 살펴보고 제안만 하며, 제안을 적용하기 전에는 아무것도 바뀌지 않습니다.',
+        'Doctor의 모든 항목(중복 플레이리스트와 노래, 새 Spotify ID로 다시 받은 노래, slskd 남은 파일, Navidrome)과 라이브러리의 나머지도 다룹니다: 다운로드 대기열과 실패한 노래, 감시 중인 항목과 빠진 노래, 변환·다시 다운로드·채우기·업그레이드할 노래 찾기, 플레이리스트와 음악 휴지통. 언제든 살펴보고 검사를 실행할 수 있으며, 제안을 적용하기 전에는 아무것도 바뀌지 않습니다.',
       connectTitle: '어시스턴트 연결',
       clientCode: 'Claude Code',
       clientDesktop: 'Claude Desktop',
@@ -3839,7 +4099,7 @@ export default {
         'claude_desktop_config.json(Settings › Developer › Edit Config)에 추가하고 저장한 뒤 Claude Desktop을 다시 시작하세요.',
       otherHint: 'HTTP로 MCP를 지원하는 앱이라면 이 주소와 헤더를 알려 주세요.',
       keyHint:
-        '키는 도우미를 시작할 때마다 바뀌고, 멈추면 더 이상 쓸 수 없습니다. 다른 사람과 공유하지 마세요. 도우미가 켜져 있는 동안 키를 가진 사람은 재생목록을 바꿀 수 있습니다.',
+        '키는 도우미를 시작할 때마다 바뀌고 멈추면 더 이상 작동하지 않습니다. 다른 사람과 공유하지 마세요. 도우미가 실행 중인 동안 키를 가진 사람은 누구나 관리자처럼 라이브러리를 사용할 수 있습니다.',
       copy: '복사',
       copied: '복사됨',
       copyFailed: '복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.',
@@ -3847,10 +4107,10 @@ export default {
       firstHint:
         '시작할 때 이것을 붙여 넣고, 원하는 것을 자신의 말로 알려 주세요.',
       firstMessage:
-        'downtify-doctor 도구를 사용해서 내 Downtify 라이브러리 정리를 도와줘. get_overview부터 시작하고(검사가 오래됐으면 다시 실행), Doctor가 각 항목에서 무엇을 찾았는지 쉬운 말로 알려 줘. 한 번에 한 항목씩 살펴보면서, 찾은 것마다 무엇이 들어 있는지, 무엇이 다른지, 무엇을 추천하는지 설명해 줘. 아무것도 적용하지 말고 제안만 해 줘. Downtify에서 검토할게.',
-      canApply: '채팅에서 동의한 내용을 어시스턴트가 적용하도록 허용',
+        'downtify 도구를 사용해서 내 Downtify 라이브러리 관리를 도와줘. get_overview와 get_tasks부터 시작하고(검사가 오래됐으면 다시 실행), Doctor가 찾은 것과 그 밖에 신경 써야 할 것(실패한 다운로드, 변환할 노래, 망가진 노래, 빠진 곡이 있는 앨범)을 쉬운 말로 알려 줘. 한 번에 하나씩 살펴보면서 찾은 것과 추천하는 것을 설명해 줘. 아무것도 적용하지 말고 제안만 해 줘. Downtify에서 검토할게.',
+      canApply: '채팅에서 동의한 변경을 어시스턴트가 직접 하도록 허용',
       canApplyHint:
-        '꺼짐: 여기서 적용을 누릅니다. 켜짐: 채팅에서 동의하면 어시스턴트가 그 제안을 직접 적용할 수 있습니다. 도우미를 시작할 때마다 다시 꺼집니다.',
+        '끔: 여기서 직접 적용을 누릅니다. 켬: 채팅에서 동의하면 어시스턴트가 그 변경(다운로드, 변환, 업그레이드, 복구)을 직접 할 수 있습니다. 도우미를 시작할 때마다 다시 꺼집니다.',
       suggestionsTitle: '어시스턴트의 제안',
       none: '아직 제안이 없습니다.',
       decisionMerge: '합치기',
@@ -3888,6 +4148,26 @@ export default {
         songs: '중복 노래',
         slskd: 'slskd 잔여 파일',
         navidrome: 'Navidrome',
+        actions: '라이브러리 작업',
+      },
+      action: {
+        download: '노래 다운로드 ({count})',
+        playlist_missing: '플레이리스트에 빠진 노래 다운로드',
+        wanted: '감시 중인 아티스트의 빠진 노래 다운로드',
+        watch: '플레이리스트나 아티스트 감시',
+        check_watch: '지금 감시 항목 확인 ({count})',
+        convert: 'MP3로 변환 ({count})',
+        redownload: '망가진 노래 다시 다운로드 ({count})',
+        complete_albums: '앨범 채우기 ({count})',
+        library_upgrade: '커버, 가사, 태그 업그레이드',
+        youtube_upgrade: 'YouTube 다운로드 업그레이드',
+        low_bitrate: '낮은 비트레이트 파일 교체 ({count})',
+        loudness: '음량 측정',
+        ratings: 'Navidrome에 평점 기록',
+        restore: '음악 휴지통에서 복원 ({count})',
+        create_playlist: '플레이리스트 만들기',
+        edit_playlist: '플레이리스트 변경 ({count})',
+        rename_playlist: '플레이리스트 이름 바꾸기',
       },
       ndKind: {
         import: 'M3U에서 가져옴',
@@ -4137,7 +4417,6 @@ export default {
     title: '낮은 비트레이트 보고서',
     subtitle:
       '특정 비트레이트 미만인 파일과, 이를 대체할 Soulseek의 더 나은 사본.',
-    backToUpgrade: '라이브러리 업그레이드',
     adminOnly: '관리자만 볼 수 있습니다',
     howItWorks:
       '사본을 승인하기 전에는 아무것도 바뀌지 않습니다. 찾기는 Soulseek(slskd)에서 검색만 하고 아무것도 쓰지 않습니다. 교체는 고른 사본을 내려받아 이전 파일의 태그, 커버, 가사를 입히고, 모든 플레이리스트·좋아요·평점을 옮긴 뒤, 이전 파일을 음악 휴지통에 넣습니다. 휴지통에서 복원할 수 있습니다.',
@@ -4251,7 +4530,6 @@ export default {
   youtubeUpgrade: {
     title: 'YouTube 다운로드 업그레이드',
     subtitle: 'YouTube에서 받은 곡을 Soulseek의 진짜 고음질 사본으로 바꿉니다.',
-    backToUpgrade: '라이브러리 업그레이드',
     adminOnly: '관리자만 볼 수 있습니다',
     trueQualityTitle: 'YouTube가 실제로 주는 음질',
     trueQuality:

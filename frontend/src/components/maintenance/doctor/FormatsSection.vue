@@ -167,7 +167,7 @@ import { formatLabel, savedBytes } from '/src/lib/audioFormats'
 import UiButton from '/src/components/ui/UiButton.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
 import FormatPicker from '/src/components/settings/FormatPicker.vue'
-import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
+import DoctorSection from '/src/components/maintenance/doctor/DoctorSection.vue'
 
 const props = defineProps({
   // The last format scan (doctor_routes._formats_found), or null.

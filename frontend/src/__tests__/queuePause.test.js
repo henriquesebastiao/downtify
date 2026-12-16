@@ -64,6 +64,17 @@ describe('queue pause switch', () => {
     expect(queuePause.paused.value).toBe(false)
   })
 
+  it('follows Focus, and forgets it when a frame says nothing of it', () => {
+    expect(queuePause.focus.value).toBe(false)
+
+    fixture.listeners[0]({ type: 'queue_state', paused: true, focus: true })
+    expect(queuePause.focus.value).toBe(true)
+    expect(queuePause.paused.value).toBe(true)
+
+    fixture.listeners[0]({ type: 'queue_state', paused: true })
+    expect(queuePause.focus.value).toBe(false)
+  })
+
   it('resumes', async () => {
     fixture.api.resumeQueue.mockResolvedValue({ data: RUNNING })
     fixture.listeners[0]({ type: 'queue_state', paused: true })

@@ -12,9 +12,9 @@ Só administradores podem usar (veja [Usuários e login](users.md#admins-and-use
 
 ## Como abrir
 
-Na **Biblioteca**, abra **Melhorar biblioteca** e clique em **Abrir** em **Melhorar downloads do YouTube**.
+Abra em **Manutenção → Melhorar downloads do YouTube**.
 
-Abrir a página não lê nem grava nada. Nada é substituído até você clicar em **Iniciar** (ou ligar **Continuar toda noite**).
+Abrir a seção não lê nem grava nada. Nada é substituído até você clicar em **Iniciar** (ou ligar **Continuar toda noite**).
 
 ## O que ele encontra
 
@@ -31,7 +31,9 @@ Quando a correspondência é clara, o Downtify baixa a cópia e a verifica: áud
 
 Uma cópia cujo som não pode ser julgado nem para um lado nem para o outro também é usada: ela já passou em todas as outras verificações. Quando só há correspondências imprecisas (por exemplo, um nome de arquivo sem artista, que poderia ser outra versão), nada é baixado e a música fica como a cópia do YouTube, em **Só correspondências fracas**.
 
-O Downtify pega leve com o slskd: uma música por vez, meio minuto entre duas músicas e nenhuma melhoria enquanto seus próprios downloads estão em andamento ou esperando na [fila de downloads](download-queue.md). Uma fila de downloads pausada também o segura, mesmo vazia: a página então diz **Aguardando: sua fila de downloads está pausada**, com um botão para a fila.
+O Downtify pega leve com o slskd: uma música por vez, meio minuto entre duas músicas e nenhuma melhoria enquanto seus próprios downloads estão em andamento ou esperando na [fila de downloads](download-queue.md). Uma fila de downloads pausada também o segura, mesmo vazia: a página então diz **Aguardando: sua fila de downloads está pausada**, com um botão para a fila. Com as [Vagas para manutenção](download-settings.md#slots-for-maintenance) ligadas, trabalha nessa quantidade de músicas ao mesmo tempo em vagas próprias e para de esperar seus downloads (uma fila pausada continua segurando).
+
+No [Modo foco](maintenance.md#focus-mode), seus próprios downloads esperam e a melhoria recebe todas as vagas de download. Primeiro ela termina a música em que está. Ela nunca trabalha em mais músicas ao mesmo tempo do que o slskd aceita: 8 para cada tipo de vaga ([Downloads simultâneos](download-settings.md#parallel-downloads) e [Vagas para manutenção](download-settings.md#slots-for-maintenance)), ou seja, 16 no máximo.
 
 ## Como executar
 

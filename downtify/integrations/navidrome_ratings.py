@@ -199,6 +199,12 @@ class DeezerUnavailable(RuntimeError):
     """Deezer failed twice in a row; the run cannot go on."""
 
 
+#: Why a song was skipped: it already had stars (with "skip rated"),
+#: it is starred (with "skip starred"), an earlier run that was cut off
+#: had already done its album, or it left the library during the run.
+SKIP_REASONS = ('already_rated', 'starred', 'resumed', 'removed')
+
+
 def _never() -> bool:
     return False
 
@@ -244,6 +250,9 @@ class RatingRun:
         self._done = 0
         self._rated = 0
         self._skipped = 0
+        # Why songs were skipped, so a big "Skipped" can be explained:
+        # most are usually songs that already had stars.
+        self._skip_reasons = {reason: 0 for reason in SKIP_REASONS}
         self._not_found = 0
         self._changes: list[dict[str, Any]] = []
         self._unmatched: list[str] = []
@@ -258,7 +267,7 @@ class RatingRun:
             if self._stopped:
                 break
             if album_id in self._done_albums:
-                self._skipped += song_count
+                self._skip('resumed', song_count)
                 self._done += song_count
                 self._progress(
                     self._done, max(self._total, self._done), 'rating'
@@ -270,7 +279,7 @@ class RatingRun:
                 if exc.code != SUBSONIC_NOT_FOUND:
                     raise
                 # Removed since the library pass: skip its songs.
-                self._skipped += song_count
+                self._skip('removed', song_count)
                 self._done += song_count
                 self._progress(
                     self._done, max(self._total, self._done), 'rating'
@@ -314,16 +323,23 @@ class RatingRun:
             self._done += 1
             self._progress(self._done, max(self._total, self._done), 'rating')
 
-    def _wants_skip(self, song: dict[str, Any]) -> bool:
+    def _skip(self, reason: str, count: int = 1) -> None:
+        self._skipped += count
+        self._skip_reasons[reason] += count
+
+    def _skip_reason(self, song: dict[str, Any]) -> Optional[str]:
         if self._options['skip_starred'] and song['starred']:
-            return True
-        return bool(self._options['skip_rated'] and song['rating'] > 0)
+            return 'starred'
+        if self._options['skip_rated'] and song['rating'] > 0:
+            return 'already_rated'
+        return None
 
     def _rate_song(
         self, artist_name: str, album: dict[str, Any], song: dict[str, Any]
     ) -> None:
-        if self._wants_skip(song):
-            self._skipped += 1
+        reason = self._skip_reason(song)
+        if reason is not None:
+            self._skip(reason)
             return
         top = self._reference(artist_name, album)
         rank = self._song_rank(f'{album["artist"]} {song["title"]}')
@@ -346,7 +362,7 @@ class RatingRun:
                 if exc.code != SUBSONIC_NOT_FOUND:
                     raise
                 # Removed since the album was read.
-                self._skipped += 1
+                self._skip('removed')
                 return
         self._rated += 1
         if len(self._changes) < EXAMPLES:
@@ -513,6 +529,8 @@ class RatingRun:
             'total': self._total,
             'rated': self._rated,
             'skipped': self._skipped,
+            # The skipped songs by reason; they add up to ``skipped``.
+            'skipped_by': dict(self._skip_reasons),
             'not_found': self._not_found,
             'changes': self._changes,
             'unmatched': self._unmatched,

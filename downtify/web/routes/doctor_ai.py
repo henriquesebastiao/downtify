@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from downtify.doctor import ai as doctor_ai  # noqa: F401  # registers tools
+from downtify.doctor import ai_library  # registers tools
 from downtify.doctor import ai_sections as doctor_ai_sections  # noqa: F401  # registers tools
 from downtify.doctor.ai import ToolError, helper
 from downtify.web.admin_access import admin_user
@@ -118,14 +119,14 @@ def _guard(request: Request) -> Response | None:
     if not helper.running:
         return _plain(
             503,
-            'The Downtify AI helper is off. Start it in Settings > '
-            'Doctor > AI helper.',
+            'The Downtify AI helper is off. Start it in '
+            'Maintenance > AI helper.',
         )
     if not helper.check(request.headers.get('authorization', '')):
         return _plain(
             401,
-            'Wrong or old key: copy the current one from Settings > '
-            'Doctor > AI helper.',
+            'Wrong or old key: copy the current one from '
+            'Maintenance > AI helper.',
             **{'WWW-Authenticate': 'Bearer'},
         )
     return None
@@ -136,6 +137,8 @@ async def mcp_post(request: Request) -> Response:
     refused = _guard(request)
     if refused is not None:
         return refused
+    # The library tools call the app's own routes (as the helper's admin).
+    ai_library.bind_app(request.app)
     body = await request.body()
     try:
         message = doctor_ai.parse(body)

@@ -9,8 +9,10 @@ import json
 import httpx
 import pytest
 
+from downtify.downloads.queue import QueuePause
 from downtify.integrations import discord_bot, notifications
 from downtify.integrations.notifications import Dispatcher, Message, Task
+from downtify.services import downloads as download_service
 from downtify.services import state as app_state
 from downtify.web.routes import backups as backup_routes
 from downtify.web.routes import notifications as notification_routes
@@ -93,8 +95,55 @@ def test_bad_values_fall_back():
     discord = cfg['channels']['discord']
     assert discord['mode'] == 'webhook'
     assert not discord['channel_id']
-    assert discord['tasks'] == ['doctor']
+    # Saved before the newer tasks existed: it follows them too.
+    assert discord['tasks'] == ['doctor', *notifications._ADDED_TASKS]
     assert discord['allowed_users'] == '1 2 3'
+
+
+def test_new_tasks_reach_old_channels_once_then_stay_as_saved():
+    old = notifications.effective({
+        'channels': {'ntfy': {'tasks': ['doctor', 'upgrade']}}
+    })
+    assert old['channels']['ntfy']['tasks'] == [
+        'doctor',
+        'upgrade',
+        'loudness',
+        'low_bitrate',
+        'youtube_upgrade',
+        'covers',
+    ]
+    assert old['channels']['ntfy']['known_tasks'] == list(notifications.TASKS)
+    # Saved once the first new tasks existed: it gets only the later one.
+    known = [t for t in notifications.TASKS if t != 'covers']
+    later = notifications.effective({
+        'channels': {'ntfy': {'tasks': ['doctor'], 'known_tasks': known}}
+    })
+    assert later['channels']['ntfy']['tasks'] == ['doctor', 'covers']
+    # Unticked after that: it stays off.
+    saved = notifications.effective({
+        'channels': {
+            'ntfy': {
+                'tasks': ['doctor'],
+                'known_tasks': list(notifications.TASKS),
+            }
+        }
+    })
+    assert saved['channels']['ntfy']['tasks'] == ['doctor']
+
+
+def test_the_maintenance_event_is_on_by_default_also_for_old_channels():
+    assert (
+        'maintenance' in notifications._channel_defaults('discord')['events']
+    )
+    old = notifications.effective({
+        'channels': {
+            'discord': {
+                'events': ['download_failed'],
+                'known_events': ['download_failed', 'memory'],
+            }
+        }
+    })
+    assert 'maintenance' in old['channels']['discord']['events']
 
 
 def test_public_hides_secrets_and_blank_keeps_them():
@@ -614,7 +663,7 @@ def test_doctor_source_reads_the_job(monkeypatch):
         'id': 'abc',
         'kind': 'health',
         'state': 'running',
-        'progress': {'done': 3, 'total': 9, 'step': 'files'},
+        'progress': {'done': 3, 'total': 9, 'step': 'library'},
     }
     monkeypatch.setattr(notification_routes.doctor_routes, '_job', job)
     (task,) = notification_routes.doctor_tasks()
@@ -624,8 +673,9 @@ def test_doctor_source_reads_the_job(monkeypatch):
         'running',
         3,
         9,
-        'files',
+        'Reading the library',
     )
+    assert task.step_key == 'library'
     job.update(state='failed', error={'code': 'x', 'message': 'boom'})
     (task,) = notification_routes.doctor_tasks()
     assert (task.state, task.error) == ('failed', 'boom')
@@ -642,6 +692,66 @@ def test_summary_fields():
     assert ('Rated', '12') in fields
     assert ('Problems', '3') in fields
     assert all(label != 'Preview' for label, _v in fields)
+
+
+def test_ratings_summary_is_a_library_breakdown():
+    fields = notification_routes.ratings_summary({
+        'total': 70_067,
+        'rated': 20_096,
+        'skipped': 45_112,
+        'skipped_by': {
+            'already_rated': 40_000,
+            'starred': 0,
+            'resumed': 5_100,
+            'removed': 12,
+        },
+        'not_found': 4_859,
+    })
+    assert fields == [
+        ('Rated', '20,096 (28.7%)'),
+        ('Already had stars', '40,000 (57.1%)'),
+        ('Done before a restart', '5,100 (7.3%)'),
+        ('Left the library', '12 (<0.1%)'),
+        ('Not found on Deezer', '4,859 (6.9%)'),
+        ('Library', '70,067 songs'),
+    ]
+
+
+def test_ratings_summary_without_reasons_and_in_preview():
+    fields = notification_routes.ratings_summary(
+        {'total': 0, 'rated': 2, 'skipped': 3, 'not_found': 0},
+        preview=True,
+    )
+    assert fields == [
+        ('Would rate', '2'),
+        ('Skipped', '3'),
+        ('Library', '0 songs'),
+    ]
+
+
+def test_ratings_source_shows_the_breakdown(monkeypatch):
+    job = {
+        'id': 'r1',
+        'state': 'done',
+        'preview': False,
+        'progress': {'done': 4, 'total': 4, 'step': 'rating'},
+        'result': {
+            'total': 4,
+            'rated': 1,
+            'skipped': 3,
+            'skipped_by': {'already_rated': 3},
+            'not_found': 0,
+        },
+    }
+    monkeypatch.setattr(
+        notification_routes.navidrome_ratings_routes, '_job', job
+    )
+    (task,) = notification_routes.ratings_tasks()
+    assert task.summary == [
+        ('Rated', '1 (25.0%)'),
+        ('Already had stars', '3 (75.0%)'),
+        ('Library', '4 songs'),
+    ]
 
 
 def test_upgrade_source_splits_scan_and_run(monkeypatch):
@@ -671,6 +781,55 @@ def test_upgrade_source_splits_scan_and_run(monkeypatch):
     assert ('Lyrics added', '2') in work.summary
 
 
+def _upgrade_runner(monkeypatch, status):
+    runner = type('R', (), {'status': lambda self: status})()
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', runner)
+
+
+def test_a_crashed_upgrade_scan_fails_instead_of_stopping(monkeypatch):
+    run = {'id': 4, 'categories': ['artwork']}
+    _upgrade_runner(
+        monkeypatch,
+        {
+            'state': 'cancelled',
+            'run': run,
+            'counts': {},
+            'scan_error': 'database is locked',
+        },
+    )
+    (scan,) = notification_routes.upgrade_tasks()
+    assert (scan.state, scan.error) == ('failed', 'database is locked')
+    _upgrade_runner(
+        monkeypatch, {'state': 'cancelled', 'run': run, 'counts': {}}
+    )
+    scan, work = notification_routes.upgrade_tasks()
+    assert (scan.state, work.state) == ('stopped', 'stopped')
+
+
+def test_an_upgrade_whose_last_step_failed_is_reported_failed(monkeypatch):
+    run = {'id': 4, 'categories': ['audio']}
+    _upgrade_runner(
+        monkeypatch,
+        {
+            'state': 'paused',
+            'run': run,
+            'counts': {'total': 3, 'finished': 3},
+            'finalization_error': 'Deemix import failed',
+        },
+    )
+    _scan, work = notification_routes.upgrade_tasks()
+    assert (work.state, work.error) == ('failed', 'Deemix import failed')
+
+
+def test_the_new_tasks_have_discord_progress_answers(monkeypatch):
+    monkeypatch.setattr(app_state.state, 'loudness_analyzer', None)
+    msg = notification_routes.answer('progress', {'task': 'loudness'})
+    assert msg.title == 'No loudness scan yet.'
+    for task in ('low_bitrate', 'youtube_upgrade'):
+        msg = notification_routes.answer('progress', {'task': task})
+        assert not msg.title.startswith('Pick a task')
+
+
 def test_help_and_unknown_progress():
     assert '/status' in notification_routes.answer('help', {}).text
     assert notification_routes.answer(
@@ -691,6 +850,29 @@ def test_queue_answer(monkeypatch):
     assert fields['Waiting'] == '1'
     assert fields['Failed'] == '1'
     assert '40%' in msg.text
+
+
+@pytest.mark.parametrize(
+    ('paused', 'focus', 'title'),
+    [
+        (False, False, 'Download queue'),
+        (True, False, 'Download queue (paused)'),
+        (False, True, 'Download queue (Focus mode)'),
+        (True, True, 'Download queue (Focus mode)'),
+    ],
+)
+def test_queue_answer_says_what_holds_the_queue(
+    monkeypatch, paused, focus, title
+):
+    monkeypatch.setattr(app_state.state, 'download_jobs', {})
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', None)
+    pause = QueuePause()
+    if paused:
+        pause.pause()
+    if focus:
+        pause.focus_on()
+    monkeypatch.setattr(download_service, 'queue_pause', pause)
+    assert notification_routes.answer('queue', {}).title == title
 
 
 # ── the routes ──────────────────────────────────────────────────────────
@@ -855,3 +1037,22 @@ def test_failed_backup_is_reported(monkeypatch):
     assert calls == [
         (('backup', 'Backup'), {'failed': True, 'error': 'disk full'})
     ]
+
+
+def test_maintenance_tasks_says_which_sources_failed(monkeypatch):
+    def broken():
+        raise RuntimeError('boom')
+
+    monkeypatch.setattr(
+        notification_routes,
+        'MAINTENANCE_SOURCES',
+        {
+            'doctor': broken,
+            'low_bitrate_replace': broken,
+            'loudness': lambda: [],
+        },
+    )
+    tasks = notification_routes.maintenance_tasks()
+    assert list(tasks) == []
+    # By task kind: the replacements are Low bitrate tasks.
+    assert tasks.failed_kinds == {'doctor', 'low_bitrate'}

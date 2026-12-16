@@ -99,6 +99,7 @@ Appuyez sur **Tester la connexion** sous les champs pour les vérifier avant d�
 | **Ce compte ne peut pas lancer d’analyses de la bibliothèque.** | Navidrome ne laisse que les admins lancer une analyse, et ne le dit pas quand Downtify essaie — les nouveaux morceaux apparaissent simplement en retard. Renseignez un nom d’utilisateur et un mot de passe d’admin |
 | **Le compte admin n’est pas admin.** | L’identifiant admin saisi fonctionne mais appartient à un utilisateur normal |
 | **Navidrome a rejeté le nom d’utilisateur ou le mot de passe admin.** | L’identifiant du compte d’analyse est faux ; l’identifiant principal est signalé séparément |
+| **Navidrome cache l’emplacement de ses fichiers.** | Navidrome répond avec un chemin inventé (artiste de l’album / album / numéro - titre) tant que *Report Real Path* n’est pas activé pour le lecteur de Downtify : les titres ne peuvent alors être associés que par leur nom et certains manquent discrètement dans les playlists. Dans Navidrome, ouvrez **Players**, modifiez celui qui porte le nom de client de Downtify (`Downtify` par défaut) et activez **Report Real Path**. La vérification regarde les premiers titres de la bibliothèque ; une bibliothèque vide la fait sauter |
 | **Navidrome a rejeté le nom d’utilisateur ou le mot de passe.** | Le serveur a répondu, mais pas à cet identifiant |
 | **Impossible de joindre … / n’a pas répondu à temps.** | Mauvaise adresse ou mauvais port, le serveur est arrêté, ou il n’est pas joignable depuis le conteneur Downtify |
 | **Ne ressemble pas à Navidrome.** | Quelque chose a répondu, mais pas l’API Subsonic — souvent un mauvais port, ou une URL de base manquante dans l’adresse |
@@ -125,6 +126,10 @@ Les morceaux sont appariés aux titres de Navidrome d’abord par chemin, puis p
 ::: warning Les fichiers dont les tags ne correspondent pas à la playlist sont supprimés
 Quand une playlist est actualisée (après des suppressions, **Réparer les chemins** ou **Télécharger les manquants** sur une playlist déjà complète), un fichier de la bibliothèque enregistré pour un morceau Spotify est **supprimé du disque** si son titre/artiste intégré ne correspond clairement pas à ce morceau — Downtify le traite comme un mauvais téléchargement. Gardez-le à l’esprit si vous modifiez les tags à la main.
 :::
+
+### Quand un morceau manque dans une playlist Navidrome
+
+Les administrateurs ouvrent **Détails du morceau** depuis le menu d’un morceau dans la Bibliothèque. On y voit ce que Downtify a enregistré sur le fichier : où il se trouve sur le serveur, ses tags, son titre Spotify, la source qui l’a téléchargé, le nombre de surveillances qui le contiennent et l’ID de morceau Navidrome enregistré. **Vérifier dans Navidrome maintenant** fait les mêmes recherches que la synchronisation des playlists et liste les morceaux proposés par Navidrome, avec les vérifications passées par chacun (chemin, titre, artiste, durée) et la façon dont la correspondance a été faite, ou pourquoi il n’y en a pas. Si Navidrome n’a rien trouvé, il n’a peut-être pas encore scanné le dossier ; si tous les morceaux échouent à la vérification du chemin, voir *Navidrome cache l’emplacement de ses fichiers* plus haut.
 
 ### Pochette de playlist
 
