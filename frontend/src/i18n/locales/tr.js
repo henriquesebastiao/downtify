@@ -2908,6 +2908,28 @@ export default {
     docs: 'Belgeler',
     docsHint: 'Kurulum, ayarlar ve API başvurusu.',
     openDocs: 'Belgeleri aç',
+    supportTitle: 'Downtify’ı destekleyin',
+    supportHint:
+      'Downtify ücretsizdir; reklam ve ücretli plan yoktur, topluluğun yardımıyla boş zamanlarda geliştirilir. Sunucunuzda yer edindiyse, karşılık vermenin birkaç yolu şunlardır.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Geliştirmeyi aylık ya da tek seferlik destekleyin. Her sürüme harcanan zamanın karşılanmasına yardımcı olur.',
+    supportSponsorButton: 'Sponsor ol',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'GitHub hesabı gerektirmeyen tek seferlik bir teşekkür.',
+    supportCoffeeButton: 'Bir kahve ısmarla',
+    supportStar: 'Depoya yıldız verin',
+    supportStarHint:
+      'Ücretsizdir ve başkalarının Downtify’ı bulmasına yardımcı olur.',
+    supportStarButton: 'GitHub’da yıldız ver',
+    supportFeedback: 'Bir sorun bildirin veya fikir önerin',
+    supportFeedbackHint:
+      'Hata bildirimleri ve özellik istekleri sırada ne olacağını belirler.',
+    supportFeedbackButton: 'Issue aç',
+    supportTranslate: 'Çeviriye yardım edin',
+    supportTranslateHint:
+      'Downtify’ı kendi dilinize taşıyın veya mevcut bir çeviriyi iyileştirin.',
+    supportTranslateButton: 'Nasıl çevrilir',
     diagnostics: 'Tanılamayı dışa aktar',
     diagnosticsHint:
       'Hata bildirimi veya yapay zekâ sohbeti için son günlükleri (logs) ve ayarlarınızı içeren bir metin dosyası. Parolalar, anahtarlar, tokenlar ve e-posta adresleri kaldırılır; herkese açık paylaşmadan önce kontrol edin.',

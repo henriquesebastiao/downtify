@@ -2941,6 +2941,27 @@ export default {
     docs: 'Dokumentáció',
     docsHint: 'Telepítés, beállítások és API-referencia.',
     openDocs: 'Dokumentáció megnyitása',
+    supportTitle: 'Támogasd a Downtify-t',
+    supportHint:
+      'A Downtify ingyenes, reklámok és fizetős csomag nélkül, és szabadidőben, a közösség segítségével készül. Ha kiérdemelte a helyét a szervereden, így viszonozhatod.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Támogasd a fejlesztést havonta vagy egyszer. Ez segít megfizetni az egyes kiadásokba fektetett időt.',
+    supportSponsorButton: 'Támogatás',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'Egyszeri köszönet, GitHub-fiók nélkül.',
+    supportCoffeeButton: 'Meghívás egy kávéra',
+    supportStar: 'Adj csillagot a tárolónak',
+    supportStarHint: 'Ingyenes, és segít másoknak megtalálni a Downtify-t.',
+    supportStarButton: 'Csillag a GitHubon',
+    supportFeedback: 'Jelents hibát vagy javasolj ötletet',
+    supportFeedbackHint:
+      'A hibajelentések és funkciókérések alakítják, mi jön ezután.',
+    supportFeedbackButton: 'Issue nyitása',
+    supportTranslate: 'Segíts a fordításban',
+    supportTranslateHint:
+      'Hozd el a Downtify-t a saját nyelvedre, vagy javíts egy meglévő fordítást.',
+    supportTranslateButton: 'Hogyan fordíts',
     diagnostics: 'Diagnosztika exportálása',
     diagnosticsHint:
       'Szövegfájl a legutóbbi naplókkal (logs) és a beállításaiddal, hibajelentéshez vagy AI-csevegéshez. A jelszavak, kulcsok, tokenek és e-mail-címek kikerülnek belőle; közzététel előtt nézd át.',

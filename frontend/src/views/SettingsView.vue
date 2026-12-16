@@ -1440,7 +1440,7 @@
                 <UiButton
                   variant="ghost"
                   icon="arrow-up-right"
-                  href="https://henriquesebastiao.github.io/downtify/"
+                  href="https://downtify.henriquesebastiao.com/"
                 >
                   {{ t('settings.openDocs') }}
                 </UiButton>
@@ -1456,6 +1456,69 @@
                   :href="API.diagnosticsExportURL()"
                 >
                   {{ t('settings.diagnosticsDownload') }}
+                </UiButton>
+              </SettingRow>
+            </SettingGroup>
+            <SettingGroup
+              :title="t('settings.supportTitle')"
+              :description="t('settings.supportHint')"
+            >
+              <SettingRow
+                :label="t('settings.supportSponsor')"
+                :description="t('settings.supportSponsorHint')"
+              >
+                <UiButton
+                  icon="heart"
+                  href="https://github.com/sponsors/henriquesebastiao"
+                >
+                  {{ t('settings.supportSponsorButton') }}
+                </UiButton>
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.supportCoffee')"
+                :description="t('settings.supportCoffeeHint')"
+              >
+                <UiButton
+                  icon="coffee"
+                  href="https://www.buymeacoffee.com/henriquesebastiao"
+                >
+                  {{ t('settings.supportCoffeeButton') }}
+                </UiButton>
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.supportStar')"
+                :description="t('settings.supportStarHint')"
+              >
+                <UiButton
+                  variant="ghost"
+                  icon="star"
+                  href="https://github.com/henriquesebastiao/downtify"
+                >
+                  {{ t('settings.supportStarButton') }}
+                </UiButton>
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.supportFeedback')"
+                :description="t('settings.supportFeedbackHint')"
+              >
+                <UiButton
+                  variant="ghost"
+                  icon="message"
+                  href="https://github.com/henriquesebastiao/downtify/issues/new/choose"
+                >
+                  {{ t('settings.supportFeedbackButton') }}
+                </UiButton>
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.supportTranslate')"
+                :description="t('settings.supportTranslateHint')"
+              >
+                <UiButton
+                  variant="ghost"
+                  icon="globe"
+                  href="https://downtify.henriquesebastiao.com/features/internationalization/#contributing-a-translation"
+                >
+                  {{ t('settings.supportTranslateButton') }}
                 </UiButton>
               </SettingRow>
             </SettingGroup>

@@ -2939,6 +2939,29 @@ export default {
     docs: 'Documentação',
     docsHint: 'Instalação, configurações e referência da API.',
     openDocs: 'Abrir documentação',
+    supportTitle: 'Apoie o Downtify',
+    supportHint:
+      'O Downtify é gratuito, sem anúncios e sem plano pago, e é mantido no tempo livre com a ajuda da comunidade. Se ele conquistou um lugar no seu servidor, veja algumas formas de retribuir.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Apoie o desenvolvimento todo mês ou uma única vez. Isso ajuda a pagar o tempo dedicado a cada versão.',
+    supportSponsorButton: 'Patrocinar',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint:
+      'Um agradecimento único, sem precisar de conta no GitHub.',
+    supportCoffeeButton: 'Pagar um café',
+    supportStar: 'Dê uma estrela no repositório',
+    supportStarHint:
+      'É de graça e ajuda outras pessoas a encontrarem o Downtify.',
+    supportStarButton: 'Estrela no GitHub',
+    supportFeedback: 'Relate um problema ou sugira uma ideia',
+    supportFeedbackHint:
+      'Relatos de bugs e pedidos de recursos definem o que vem a seguir.',
+    supportFeedbackButton: 'Abrir uma issue',
+    supportTranslate: 'Ajude a traduzir',
+    supportTranslateHint:
+      'Leve o Downtify para o seu idioma ou melhore uma tradução que já existe.',
+    supportTranslateButton: 'Como traduzir',
     diagnostics: 'Exportar diagnóstico',
     diagnosticsHint:
       'Um arquivo de texto com os logs recentes e suas configurações, para relatar um bug ou usar num chat com IA. Senhas, chaves, tokens e e-mails são removidos; confira antes de publicar.',

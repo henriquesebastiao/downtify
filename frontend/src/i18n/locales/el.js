@@ -2983,6 +2983,27 @@ export default {
     docs: 'Τεκμηρίωση',
     docsHint: 'Εγκατάσταση, ρυθμίσεις και αναφορά API.',
     openDocs: 'Άνοιγμα τεκμηρίωσης',
+    supportTitle: 'Στηρίξτε το Downtify',
+    supportHint:
+      'Το Downtify είναι δωρεάν, χωρίς διαφημίσεις και χωρίς συνδρομή, και συντηρείται στον ελεύθερο χρόνο με τη βοήθεια της κοινότητας. Αν έχει κερδίσει μια θέση στον διακομιστή σας, να μερικοί τρόποι να το ανταποδώσετε.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Στηρίξτε την ανάπτυξη μηνιαία ή μία φορά. Βοηθά να καλυφθεί ο χρόνος που αφιερώνεται σε κάθε έκδοση.',
+    supportSponsorButton: 'Χορηγία',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'Ένα εφάπαξ ευχαριστώ, χωρίς λογαριασμό GitHub.',
+    supportCoffeeButton: 'Κεράστε έναν καφέ',
+    supportStar: 'Δώστε ένα αστέρι στο αποθετήριο',
+    supportStarHint: 'Είναι δωρεάν και βοηθά άλλους να βρουν το Downtify.',
+    supportStarButton: 'Αστέρι στο GitHub',
+    supportFeedback: 'Αναφέρετε ένα πρόβλημα ή προτείνετε μια ιδέα',
+    supportFeedbackHint:
+      'Οι αναφορές σφαλμάτων και τα αιτήματα λειτουργιών καθορίζουν τι θα ακολουθήσει.',
+    supportFeedbackButton: 'Άνοιγμα issue',
+    supportTranslate: 'Βοηθήστε στη μετάφραση',
+    supportTranslateHint:
+      'Φέρτε το Downtify στη γλώσσα σας ή βελτιώστε μια υπάρχουσα μετάφραση.',
+    supportTranslateButton: 'Πώς να μεταφράσετε',
     diagnostics: 'Εξαγωγή διαγνωστικών',
     diagnosticsHint:
       'Ένα αρχείο κειμένου με τα πρόσφατα logs και τις ρυθμίσεις σας, για αναφορά σφάλματος ή συνομιλία με AI. Οι κωδικοί, τα κλειδιά, τα tokens και οι διευθύνσεις email αφαιρούνται· ελέγξτε το πριν το δημοσιεύσετε.',

@@ -2912,6 +2912,27 @@ export default {
     docs: 'Документация',
     docsHint: 'Инсталация, настройки и справка за API.',
     openDocs: 'Отвори документацията',
+    supportTitle: 'Подкрепете Downtify',
+    supportHint:
+      'Downtify е безплатен, без реклами и без платен план, и се поддържа в свободното време с помощта на общността. Ако си е спечелил място на вашия сървър, ето няколко начина да се отблагодарите.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Подкрепете разработката ежемесечно или еднократно. Това помага да се плати времето, вложено във всяка версия.',
+    supportSponsorButton: 'Спонсорирайте',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'Еднократна благодарност, без акаунт в GitHub.',
+    supportCoffeeButton: 'Почерпете кафе',
+    supportStar: 'Дайте звезда на хранилището',
+    supportStarHint: 'Безплатно е и помага на други хора да открият Downtify.',
+    supportStarButton: 'Звезда в GitHub',
+    supportFeedback: 'Съобщете за проблем или предложете идея',
+    supportFeedbackHint:
+      'Докладите за грешки и предложенията за функции определят какво следва.',
+    supportFeedbackButton: 'Отворете issue',
+    supportTranslate: 'Помогнете с превода',
+    supportTranslateHint:
+      'Пренесете Downtify на вашия език или подобрете съществуващ превод.',
+    supportTranslateButton: 'Как да превеждате',
     diagnostics: 'Експорт на диагностика',
     diagnosticsHint:
       'Текстов файл с последните логове и настройките ви – за доклад за грешка или за AI чат. Паролите, ключовете, токените и имейл адресите се премахват; прегледайте го, преди да го публикувате.',

@@ -279,6 +279,8 @@ Downtify is free, with no ads and no paid tier, and is maintained by [Henrique S
 - **Tell someone about it**: a friend who self-hosts, your homelab forum, a blog post.
 - **Sponsor its development** on [GitHub Sponsors](https://github.com/sponsors/henriquesebastiao) or [Buy Me a Coffee](https://www.buymeacoffee.com/henriquesebastiao). It helps pay for the time that goes into every release.
 
+The same links live in the app under **Settings → About → Support Downtify**, along with where to report a problem or help translate.
+
 <a href="https://star-history.com/#henriquesebastiao/downtify&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=henriquesebastiao/downtify&type=Date&theme=dark">

@@ -3298,6 +3298,27 @@ export default {
     docs: 'Документация',
     docsHint: 'Установка, настройки и справочник API.',
     openDocs: 'Открыть документацию',
+    supportTitle: 'Поддержать Downtify',
+    supportHint:
+      'Downtify бесплатен, без рекламы и платных тарифов, и развивается в свободное время при поддержке сообщества. Если он занял место на вашем сервере, вот несколько способов отблагодарить.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Поддерживайте разработку ежемесячно или разово. Это помогает оплачивать время, которое уходит на каждый релиз.',
+    supportSponsorButton: 'Спонсировать',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'Разовая благодарность, без аккаунта GitHub.',
+    supportCoffeeButton: 'Угостить кофе',
+    supportStar: 'Поставьте звезду репозиторию',
+    supportStarHint: 'Это бесплатно и помогает другим найти Downtify.',
+    supportStarButton: 'Звезда на GitHub',
+    supportFeedback: 'Сообщите о проблеме или предложите идею',
+    supportFeedbackHint:
+      'Отчёты об ошибках и запросы функций определяют, что будет дальше.',
+    supportFeedbackButton: 'Создать issue',
+    supportTranslate: 'Помогите с переводом',
+    supportTranslateHint:
+      'Переведите Downtify на свой язык или улучшите существующий перевод.',
+    supportTranslateButton: 'Как переводить',
     diagnostics: 'Экспорт диагностики',
     diagnosticsHint:
       'Текстовый файл с последними логами и вашими настройками — для отчёта об ошибке или чата с ИИ. Пароли, ключи, токены и адреса почты удаляются; проверьте файл перед публикацией.',

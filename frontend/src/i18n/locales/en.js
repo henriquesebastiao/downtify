@@ -2937,6 +2937,27 @@ export default {
     docs: 'Documentation',
     docsHint: 'Setup, settings and the API reference.',
     openDocs: 'Open docs',
+    supportTitle: 'Support Downtify',
+    supportHint:
+      'Downtify is free, with no ads and no paid tier, and is maintained in spare time with help from the community. If it has earned a place on your server, here are a few ways to give back.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      'Back its development monthly or once. It helps pay for the time that goes into every release.',
+    supportSponsorButton: 'Sponsor',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'A one-time thank-you, no GitHub account needed.',
+    supportCoffeeButton: 'Buy a coffee',
+    supportStar: 'Star the repository',
+    supportStarHint: 'Free, and it helps other people find Downtify.',
+    supportStarButton: 'Star on GitHub',
+    supportFeedback: 'Report a problem or suggest an idea',
+    supportFeedbackHint:
+      'Bug reports and feature requests shape what comes next.',
+    supportFeedbackButton: 'Open an issue',
+    supportTranslate: 'Help translate',
+    supportTranslateHint:
+      'Bring Downtify to your language, or improve a translation that is already there.',
+    supportTranslateButton: 'How to translate',
     diagnostics: 'Export diagnostics',
     diagnosticsHint:
       'A text file with recent logs and your settings, for a bug report or an AI chat. Passwords, keys, tokens and email addresses are removed; check it before posting it publicly.',

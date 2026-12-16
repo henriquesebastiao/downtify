@@ -2901,6 +2901,26 @@ export default {
     docs: '문서',
     docsHint: '설치 가이드, 설정 안내 및 API 레퍼런스.',
     openDocs: '문서 열기',
+    supportTitle: 'Downtify 후원하기',
+    supportHint:
+      'Downtify는 광고도 유료 요금제도 없는 무료 프로그램이며, 커뮤니티의 도움을 받아 여가 시간에 관리되고 있습니다. 서버에서 유용하게 쓰고 있다면 다음과 같은 방법으로 보답할 수 있습니다.',
+    supportSponsor: 'GitHub Sponsors',
+    supportSponsorHint:
+      '매월 또는 한 번 개발을 후원하세요. 각 릴리스에 들어가는 시간을 충당하는 데 도움이 됩니다.',
+    supportSponsorButton: '후원하기',
+    supportCoffee: 'Buy Me a Coffee',
+    supportCoffeeHint: 'GitHub 계정 없이 한 번 감사를 전하세요.',
+    supportCoffeeButton: '커피 한 잔 사주기',
+    supportStar: '저장소에 별 주기',
+    supportStarHint: '무료이며 다른 사람들이 Downtify를 찾는 데 도움이 됩니다.',
+    supportStarButton: 'GitHub에서 별 주기',
+    supportFeedback: '문제 신고 또는 아이디어 제안',
+    supportFeedbackHint: '버그 신고와 기능 요청이 다음 업데이트를 결정합니다.',
+    supportFeedbackButton: '이슈 열기',
+    supportTranslate: '번역 돕기',
+    supportTranslateHint:
+      'Downtify를 여러분의 언어로 옮기거나 기존 번역을 개선하세요.',
+    supportTranslateButton: '번역 방법',
     diagnostics: '진단 정보 내보내기',
     diagnosticsHint:
       '최근 로그(logs)와 설정이 담긴 텍스트 파일로, 버그 신고나 AI 채팅에 씁니다. 비밀번호, 키, 토큰, 이메일 주소는 제거됩니다. 공개하기 전에 확인하세요.',
