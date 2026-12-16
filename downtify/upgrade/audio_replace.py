@@ -431,9 +431,7 @@ def upload_staging_path(
     written over by another one for the same song)."""
 
     token = f'.{uuid.uuid4().hex[:8]}' if unique else ''
-    return target.with_name(
-        f'{staging_basename(target)}.upload{token}.{fmt}'
-    )
+    return target.with_name(f'{staging_basename(target)}.upload{token}.{fmt}')
 
 
 def _ffmpeg() -> Optional[str]:

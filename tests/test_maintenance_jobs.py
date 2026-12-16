@@ -7,7 +7,7 @@ from downtify.maintenance.jobs import CannotRebuild, JobSpec
 
 def test_register_and_get():
     spec = JobSpec(
-        'x_job', 'X', 'Maintenance', 'x', 'X', build=lambda o: (lambda: 1)
+        'x_job', 'X', 'Maintenance', 'x', 'X', build=lambda o: lambda: 1
     )
     jobs.register(spec)
     try:

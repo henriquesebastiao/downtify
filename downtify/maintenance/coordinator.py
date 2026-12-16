@@ -471,12 +471,10 @@ class Coordinator:
             other['cause_state'] = state
             self._finish(other, 'skipped', f'{title} {state}')
             self._drops.append(other)
-            self._notes.append(
-                (
-                    f'Skipped: {other_spec.title}',
-                    f'It needs {title}, which {state}.',
-                )
-            )
+            self._notes.append((
+                f'Skipped: {other_spec.title}',
+                f'It needs {title}, which {state}.',
+            ))
 
     def _ahead_title(self, run: dict) -> Optional[str]:
         """The title of the run just ahead of a waiting *run*: the one

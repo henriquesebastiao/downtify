@@ -337,9 +337,7 @@ def test_an_unknown_doctor_step_is_not_shown_as_a_raw_key(monkeypatch):
     assert task.step_key == 'some_new_step'
 
 
-def test_an_upgrade_run_task_is_shown_as_the_upgrade_not_its_scan(
-    client, rig
-):
+def test_an_upgrade_run_task_is_shown_as_the_upgrade_not_its_scan(client, rig):
     app_state.state.upgrade_runner = FakeRunner('running')
     rig.coord.refresh()
     by_key = {
@@ -433,9 +431,7 @@ def test_immediate_start_error_reaches_the_client(client, rig):
     assert out.json()['detail'] == 'A scan is already running'
 
 
-def test_a_busy_doctor_makes_another_doctor_job_wait(
-    client, rig, monkeypatch
-):
+def test_a_busy_doctor_makes_another_doctor_job_wait(client, rig, monkeypatch):
     # Since Task 5 every job takes its turn: a busy Doctor no longer
     # refuses another of its jobs, it waits in line (202).
     monkeypatch.setattr(
@@ -447,9 +443,7 @@ def test_a_busy_doctor_makes_another_doctor_job_wait(
     _assert_waits(out, rig, 'doctor_health')
 
 
-def test_the_same_doctor_job_running_is_still_a_409(
-    client, rig, monkeypatch
-):
+def test_the_same_doctor_job_running_is_still_a_409(client, rig, monkeypatch):
     monkeypatch.setattr(
         doctor_routes,
         '_job',
@@ -477,7 +471,9 @@ def test_a_second_thorough_broken_scan_joins_the_waiting_one(
     client, rig, monkeypatch
 ):
     # A thorough scan needs ffmpeg, which a test machine may not have.
-    monkeypatch.setattr(doctor_routes.downloader, 'can_decode_check', lambda: True)
+    monkeypatch.setattr(
+        doctor_routes.downloader, 'can_decode_check', lambda: True
+    )
     _slot_held()
     first = client.post('/api/doctor/broken/scan', json={'thorough': False})
     _assert_waits(first, rig, 'doctor_broken')
@@ -487,9 +483,7 @@ def test_a_second_thorough_broken_scan_joins_the_waiting_one(
     assert run['options'] == {'thorough': True}
 
 
-def test_a_second_formats_scan_joins_the_waiting_one(
-    client, rig, monkeypatch
-):
+def test_a_second_formats_scan_joins_the_waiting_one(client, rig, monkeypatch):
     _slot_held()
     first = client.post('/api/doctor/formats/scan', json={'formats': ['wav']})
     _assert_waits(first, rig, 'doctor_formats')
@@ -597,9 +591,7 @@ def test_slskd_scan_takes_its_turn_like_every_doctor_job(
     assert out.status_code == 202
     assert out.json()['waiting'] is True
     assert started == []
-    assert [r['kind'] for r in rig.coord.view()['waiting']] == [
-        'doctor_slskd'
-    ]
+    assert [r['kind'] for r in rig.coord.view()['waiting']] == ['doctor_slskd']
     app_state.state.upgrade_runner = FakeRunner()
     rig.coord.tick()
     assert started == ['slskd']
@@ -1189,9 +1181,7 @@ def test_shutdown_resets_the_coordinator_and_loop(monkeypatch, tmp_path):
 
 
 def test_move_route_404_then_ok(client, rig):
-    resp = client.post(
-        '/api/maintenance/runs/nope/move', json={'position': 1}
-    )
+    resp = client.post('/api/maintenance/runs/nope/move', json={'position': 1})
     assert resp.status_code == 404
     rig.coord._waiting = [
         {'run_id': 'a', 'kind': 'doctor_health', 'state': 'waiting'},
@@ -2710,9 +2700,7 @@ def test_a_manual_ratings_run_joining_a_waiting_preview_wins(
         lambda **kw: started.append(kw) or {'state': 'running'},
     )
     first = client.post('/api/navidrome/ratings/run', json={'preview': True})
-    second = client.post(
-        '/api/navidrome/ratings/run', json={'preview': False}
-    )
+    second = client.post('/api/navidrome/ratings/run', json={'preview': False})
     assert second.status_code == 202
     assert second.json()['run_id'] == first.json()['run_id']
     doctor_routes._job['state'] = 'done'
@@ -2788,7 +2776,11 @@ def test_view_has_doctor_count(client, rig, monkeypatch):
         'duplicates': {'groups': [{}, {}]},
         'playlists': {'groups': [{}]},
         'relinked': {'songs': 9},
-        'navidrome': {'enabled': True, 'duplicates': [{}], 'orphans': [{}, {}]},
+        'navidrome': {
+            'enabled': True,
+            'duplicates': [{}],
+            'orphans': [{}, {}],
+        },
     }
     monkeypatch.setattr(
         doctor_routes, '_last', {'health': {'at': 'x', 'result': health}}

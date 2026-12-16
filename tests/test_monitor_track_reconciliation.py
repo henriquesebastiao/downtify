@@ -411,6 +411,46 @@ def test_reconcile_pages_pause_and_protect_changed_rows(monkeypatch, tmp_path):
     }
 
 
+def test_reconcile_asked_by_an_admin_or_in_focus_does_not_wait(tmp_path):
+    """Forget them (``allow_many``) runs while the queue is paused, and
+    Focus never holds the hourly sweep: it only looks at files."""
+
+    db, pl = _playlist(tmp_path)
+    db.mark_track_downloaded(pl.id, 'a', 'a.mp3')
+    db.mark_track_downloaded(pl.id, 'b', 'b.mp3')
+    pause = monitor.queue_pause
+
+    async def scenario():
+        pause.focus_on()
+        try:
+            assert (
+                await asyncio.wait_for(
+                    monitor.reconcile_downloaded_tracks(
+                        db, _FakeDownloader(tmp_path)
+                    ),
+                    2,
+                )
+                == 2
+            )
+            db.mark_track_downloaded(pl.id, 'c', 'c.mp3')
+            pause.pause()
+            assert (
+                await asyncio.wait_for(
+                    monitor.reconcile_downloaded_tracks(
+                        db, _FakeDownloader(tmp_path), allow_many=True
+                    ),
+                    2,
+                )
+                == 1
+            )
+        finally:
+            pause.resume()
+            pause.focus_off()
+
+    asyncio.run(scenario())
+    assert db.get_track_filenames(pl.id) == {}
+
+
 class _Stop(Exception):
     pass
 
