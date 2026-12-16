@@ -6,6 +6,7 @@
 // the last in this list is the first to go.
 export const CONTROL_PRIORITY = [
   'clock',
+  'sleepTimer',
   'repeat',
   'shuffle',
   'like',
@@ -30,6 +31,7 @@ const DESKTOP = {
   volume: { inline: 124, compact: 36 },
   costs: {
     clock: 112,
+    sleepTimer: 36,
     repeat: 52,
     shuffle: 52,
     like: 36,
@@ -46,6 +48,7 @@ const PHONE = {
   more: 36,
   volume: null,
   costs: {
+    sleepTimer: 0,
     repeat: 44,
     shuffle: 44,
     like: 36,
@@ -94,4 +97,26 @@ export function planControls(width, available, { phone = false } = {}) {
   }
   if (volume === 'inline' && needed() > width) volume = 'compact'
   return { shown: new Set(shown), overflow, volume }
+}
+
+export function sleepTimerMenuItems(player, t) {
+  return [
+    { heading: t('player.sleepTimer') },
+    ...[15, 30, 45, 60, 90].map((minutes) => ({
+      label: t('player.sleepMinutes', { count: minutes }),
+      action: () => player.setSleepTimer(minutes),
+    })),
+    {
+      label: t('player.sleepEndOfTrack'),
+      checked: player.sleepAt.value === 'track',
+      action: () => player.setSleepTimer('track'),
+    },
+    { divider: true, hidden: !player.sleepAt.value },
+    {
+      label: t('player.sleepOff'),
+      icon: 'x',
+      hidden: !player.sleepAt.value,
+      action: () => player.setSleepTimer(null),
+    },
+  ]
 }
