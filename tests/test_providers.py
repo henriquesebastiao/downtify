@@ -709,6 +709,49 @@ def test_titles_match_title_with_dash_and_feat_suffix(
     assert _titles_match(target, candidate) is expected
 
 
+@pytest.mark.parametrize(
+    ('target', 'candidate', 'expected'),
+    [
+        # One catalog credits the guests before the version tag, the other
+        # after it, and they don't always name the same ones.
+        (
+            'Lantern Road (feat. Ines Baur, Tom Okoye & Vale) (Metal Cover)',
+            'Lantern Road (Metal Cover) (feat. Ines Baur & Tom Okoye)',
+            True,
+        ),
+        # A guest written into the title, and once more in brackets.
+        (
+            'Paper Doll (Metal Version)',
+            'Paper Doll feat. Ines Baur (feat. Ines Baur & Tom Okoye)',
+            True,
+        ),
+        ('Paper Doll [ft. Ines Baur] (Live)', 'Paper Doll (Live)', True),
+        # What is left still has to name the same recording.
+        (
+            'Paper Doll (feat. Ines Baur)',
+            'Paper Doll (Live) (feat. Ines Baur)',
+            False,
+        ),
+        (
+            'Paper Doll (feat. Ines Baur) (Live)',
+            'Paper Doll (feat. Tom Okoye)',
+            False,
+        ),
+        (
+            'Paper Doll (feat. Ines Baur)',
+            'Glass Doll (feat. Ines Baur)',
+            False,
+        ),
+        # A title that is nothing but a credit matches no other one.
+        ('(feat. Ines Baur)', '(feat. Tom Okoye)', False),
+        # Outside brackets only the dotted abbreviation is a credit.
+        ('Six Ft Under (Demo)', 'Six (Demo)', False),
+    ],
+)
+def test_titles_match_ignores_featuring_credits(target, candidate, expected):
+    assert _titles_match(target, candidate) is expected
+
+
 def test_titles_match_studio_target_rejects_live_candidate():
     # The mirror case: a plain studio target must not accept a live take.
     assert not _titles_match('Wait It Out', 'Wait It Out (Live)')
@@ -778,6 +821,28 @@ def test_pick_best_accepts_featured_artist_not_in_candidate_list():
         target_title='Fallen Wires',
         target_artists=['Solenne', 'Mica Ferreira'],
     )
+    assert best['videoId'] == 'right'
+
+
+def test_pick_best_accepts_guests_credited_after_the_version_tag():
+    # The source names the guests before "(Metal Cover)"; YouTube Music
+    # names them after it, in the title only, and lists the main act alone.
+    candidate = _song_row(
+        'Lantern Road (Metal Cover) (feat. Ines Baur & Tom Okoye)',
+        'Solenne',
+        '',
+        639,
+        'right',
+    )
+    best = _pick_best(
+        [candidate],
+        target_duration=638,
+        target_title=(
+            'Lantern Road (feat. Ines Baur, Tom Okoye & Vale) (Metal Cover)'
+        ),
+        target_artists=['Solenne', 'Ines Baur', 'Tom Okoye', 'Vale'],
+    )
+    assert best is not None
     assert best['videoId'] == 'right'
 
 
