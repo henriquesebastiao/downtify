@@ -222,6 +222,10 @@
         @scan="runAlbumsScan"
       />
 
+      <!-- Playlist and album pictures smaller than their source has
+           (the same check as in Settings > Downloads). -->
+      <CoversSection />
+
       <template v-if="health">
         <!-- Playlists -->
         <DoctorSection
@@ -876,6 +880,7 @@ import DoctorCover from '/src/components/maintenance/doctor/DoctorCover.vue'
 import FormatsSection from '/src/components/maintenance/doctor/FormatsSection.vue'
 import BrokenSection from '/src/components/maintenance/doctor/BrokenSection.vue'
 import AlbumsSection from '/src/components/maintenance/doctor/AlbumsSection.vue'
+import CoversSection from '/src/components/maintenance/doctor/CoversSection.vue'
 import SlskdFolderBreakdown from '/src/components/maintenance/doctor/SlskdFolderBreakdown.vue'
 import { playlistCoverOf } from '/src/components/maintenance/doctor/covers'
 import PlaylistGroupCard from '/src/components/maintenance/doctor/PlaylistGroupCard.vue'

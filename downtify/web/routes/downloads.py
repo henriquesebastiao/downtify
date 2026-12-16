@@ -470,6 +470,12 @@ async def download_endpoint(
     user_id = deps.request_user_id(request)
     # Waiting until it has a download slot, like a batch's rows: a retry
     # lands in Waiting, not In progress (issue #678).
+    if pl_ctx.get('playlist_name'):
+        download_service.mark_queued_by(
+            song, 'playlist', str(pl_ctx.get('playlist_name') or '')
+        )
+    else:
+        download_service.mark_queued_by(song, 'song')
     song_id = download_service.register_job(
         song, status='queued', user_id=user_id
     )
@@ -640,6 +646,8 @@ async def download_csv_endpoint(request: Request) -> dict[str, Any]:
     # song_id, so a second import would replace the first import's jobs
     # and the badge /queue tabs would count the longer file only.
     _scope_csv_song_ids(songs)
+    for song in songs:
+        download_service.mark_queued_by(song, 'csv', playlist_name)
 
     user_id = deps.request_user_id(request)
     job_ids: list[str] = []
@@ -730,6 +738,10 @@ async def download_album_endpoint(
 
     songs = await asyncio.to_thread(_songs_for_album_download, url)
     first_song = songs[0] if songs else {}
+    for song in songs:
+        download_service.mark_queued_by(
+            song, 'album', str(song.get('album_name') or ''), url
+        )
     await activity_service.log_activity(
         request,
         'download',

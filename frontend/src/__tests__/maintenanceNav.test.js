@@ -6,6 +6,8 @@ const state = vi.hoisted(() => ({
   admin: true,
   collapsed: false,
   open: false,
+  narrowOpen: false,
+  wide: true,
   view: null,
   pending: 0,
   queue: { paused: false, focus: false },
@@ -13,10 +15,12 @@ const state = vi.hoisted(() => ({
 
 vi.mock('/src/config', () => ({ default: { BASEURL: '' } }))
 vi.mock('@vueuse/core', () => ({
-  useLocalStorage: (key) =>
-    key === 'downtify-sidebar-collapsed'
-      ? ref(state.collapsed)
-      : ref(state.open),
+  useLocalStorage: (key) => {
+    if (key === 'downtify-sidebar-collapsed') return ref(state.collapsed)
+    if (key === 'downtify-sidebar-open-narrow') return ref(state.narrowOpen)
+    return ref(state.open)
+  },
+  useMediaQuery: () => ref(state.wide),
 }))
 vi.mock('/src/model/auth', () => ({
   useAuth: () => ({
@@ -61,6 +65,7 @@ import { setLocale } from '../i18n'
 import SectionChips from '../components/maintenance/SectionChips.vue'
 import BottomNav from '../components/shell/BottomNav.vue'
 import SideNav from '../components/shell/SideNav.vue'
+import en from '../i18n/locales/en.js'
 
 const SUB_IDS = SECTIONS.filter((s) => s.subEntry).map((s) => s.id)
 
@@ -91,6 +96,13 @@ async function render(component, path) {
   return renderToString(app)
 }
 
+// The chevron that folds the sub-entries (the sidebar's own open/close
+// button carries aria-expanded too, so look for the chevron's label).
+const hasChevron = (html) =>
+  new RegExp(`<button[^>]*aria-label="${en.maintenance.sectionsNav}"`).test(
+    html
+  )
+
 const subLinks = (html) =>
   [...html.matchAll(/<a[^>]*data-subentry="([^"]+)"[^>]*>/g)].map((m) => ({
     id: m[1],
@@ -103,6 +115,8 @@ beforeEach(() => {
   state.admin = true
   state.collapsed = false
   state.open = false
+  state.narrowOpen = false
+  state.wide = true
   state.view = null
   state.pending = 0
   state.queue = { paused: false, focus: false }
@@ -141,17 +155,24 @@ describe('Maintenance sub-entries in the sidebar', () => {
 
   it('chevron is absent on Maintenance and present elsewhere', async () => {
     const on = await render(SideNav, '/maintenance')
-    expect(on).not.toContain('aria-expanded')
-    expect(on).not.toContain('xl:pr-10')
+    expect(hasChevron(on)).toBe(false)
+    expect(on).not.toContain('pr-10')
     const off = await render(SideNav, '/')
-    expect(off).toContain('aria-expanded')
-    expect(off).toContain('xl:pr-10')
+    expect(hasChevron(off)).toBe(true)
+    expect(off).toContain('pr-10')
   })
 
   it('collapsed sidebar hides sub-entries', async () => {
     state.collapsed = true
     const html = await render(SideNav, '/maintenance')
     expect(subLinks(html)).toHaveLength(0)
+  })
+
+  it('narrow window: sub-entries only once its sidebar is opened', async () => {
+    state.wide = false
+    expect(subLinks(await render(SideNav, '/maintenance'))).toHaveLength(0)
+    state.narrowOpen = true
+    expect(subLinks(await render(SideNav, '/maintenance'))).toHaveLength(9)
   })
 
   it('running section gets a dot', async () => {

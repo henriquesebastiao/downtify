@@ -616,6 +616,36 @@ function getTrackLoudness(file) {
   })
 }
 
+const radioSettingsPath = '/api/v1/radio/settings'
+const radioSettingsRequest = {
+  timeout: 6000,
+  headers: { 'X-Downtify-Radio': '1' },
+}
+
+function getRadioSettings() {
+  return API.get(radioSettingsPath, radioSettingsRequest)
+}
+
+function saveRadioSettings(change) {
+  return API.post(radioSettingsPath, change, radioSettingsRequest)
+}
+
+function checkRadioConnection() {
+  return API.post(radioSettingsPath + '/check', {}, radioSettingsRequest)
+}
+
+function getRadioStatus() {
+  return API.get('/api/v1/radio', radioSettingsRequest)
+}
+
+function prepareRadio() {
+  return API.post(
+    '/api/v1/radio/wake',
+    {},
+    { ...radioSettingsRequest, timeout: 26000 }
+  )
+}
+
 function getLoudnessStatus() {
   return API.get('/api/library/loudness/status', { quiet: true })
 }
@@ -1074,6 +1104,16 @@ function youtubeRecheckStart(which, before = null) {
     `${YOUTUBE_UPGRADE}/recheck`,
     before ? { which, before } : { which }
   )
+
+// ── Song details (admins) ─────────────────────────────────────────
+// What Downtify saved about one library file.
+function getSongDetails(file) {
+  return API.get('/api/library/song-details', { params: { file } })
+}
+
+// Ask Navidrome now how that file matches (a few searches).
+function checkSongInNavidrome(file) {
+  return API.get('/api/library/song-details/navidrome', { params: { file } })
 }
 
 // ── Replacing a track's audio ─────────────────────────────────────
@@ -1585,6 +1625,19 @@ function pauseMaintenance(paused) {
 /** Focus mode: normal downloads wait while the maintenance queue works. */
 function setMaintenanceFocus(on) {
   return API.post('/api/maintenance/focus', { on })
+
+// ── Playlist and album covers ───────────────────────────────────────
+function coverCheck() {
+  return API.get('/api/covers/check', { quiet: true })
+}
+
+/** lookOnly: list what could be bigger and write nothing. */
+function startCoverCheck(lookOnly) {
+  return API.post('/api/covers/check', { look_only: Boolean(lookOnly) })
+}
+
+function stopCoverCheck() {
+  return API.post('/api/covers/check/stop')
 }
 
 // ── Queue ────────────────────────────────────────────────────────────
@@ -1760,6 +1813,11 @@ export default {
   discoverExternalPlaylists,
   importExternalPlaylists,
   getTrackLoudness,
+  getRadioSettings,
+  getRadioStatus,
+  prepareRadio,
+  saveRadioSettings,
+  checkRadioConnection,
   getLoudnessStatus,
   maintenance,
   startMaintenance,
@@ -1767,6 +1825,9 @@ export default {
   moveMaintenanceRun,
   pauseMaintenance,
   setMaintenanceFocus,
+  coverCheck,
+  startCoverCheck,
+  stopCoverCheck,
   controlLoudness,
   editLibraryPlaylistTracks,
   reorderLibraryPlaylist,
@@ -1869,6 +1930,8 @@ export default {
   youtubeUpgradeNightly,
   youtubeRecheckCount,
   youtubeRecheckStart,
+  getSongDetails,
+  checkSongInNavidrome,
   getReplaceCandidates,
   replaceAudio,
   replaceAudioFromFile,

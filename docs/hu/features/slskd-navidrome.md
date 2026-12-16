@@ -99,6 +99,7 @@ Nyomd meg a mezők alatti **Kapcsolat tesztelése** gombot, hogy mentés előtt 
 | **Ez a fiók nem indíthat könyvtárvizsgálatot.** | A Navidrome csak adminoknak engedi a vizsgálat indítását, és nem mondja meg, amikor a Downtify megpróbálja — az új dalok egyszerűen későn jelennek meg. Add meg egy admin felhasználónevét és jelszavát |
 | **Az admin fiók nem admin.** | A megadott admin bejelentkezés működik, de egy normál felhasználóé |
 | **A Navidrome elutasította az admin felhasználónevet vagy jelszót.** | A vizsgálati fiók bejelentkezése hibás; a fő bejelentkezés külön jelződik |
+| **A Navidrome elrejti, hol vannak a fájljai.** | A Navidrome kitalált útvonalat ad vissza (albumelőadó / album / sorszám - cím), hacsak a *Report Real Path* nincs bekapcsolva a Downtify lejátszójánál, így a dalok csak cím alapján párosíthatók, és néhány csendben kimarad a lejátszási listákból. A Navidrome-ban nyisd meg a **Players** oldalt, szerkeszd a Downtify kliensnevét viselő lejátszót (alapértelmezés: `Downtify`), és kapcsold be a **Report Real Path** beállítást. Az ellenőrzés a könyvtár első dalait nézi, így üres könyvtárnál kimarad |
 | **A Navidrome elutasította a felhasználónevet vagy jelszót.** | A szerver válaszolt, de nem erre a bejelentkezésre |
 | **Nem érhető el … / nem válaszolt időben.** | Rossz cím vagy port, a szerver le van állva, vagy a Downtify konténerből nem érhető el |
 | **Nem úgy néz ki, mint a Navidrome.** | Valami válaszolt, de nem a Subsonic API — gyakran rossz port, vagy a címből hiányzó alap-URL |
@@ -125,6 +126,10 @@ A számokat előbb útvonal, majd címkék alapján egyezteti a Navidrome-dalokk
 ::: warning A lejátszási listához nem illő címkéjű fájlok törlődnek
 Amikor egy lejátszási lista frissül (törlések, **Könyvtárútvonalak javítása** vagy egy már teljes listán a **Hiányzók letöltése** után), egy Spotify-számhoz regisztrált könyvtárfájl **törlődik a lemezről**, ha a beágyazott címe/előadója nyilvánvalóan nem egyezik azzal a számmal — a Downtify rossz letöltésnek tekinti. Tartsd észben, ha kézzel szerkeszted a címkéket.
 :::
+
+### Ha egy dal hiányzik egy Navidrome lejátszási listából
+
+Az adminisztrátorok a Könyvtárban a dal menüjéből nyithatják meg a **Dal részletei** ablakot. Megmutatja, mit mentett a Downtify a fájlról: hol van a szerveren, a címkéit, a Spotify-dalt, melyik forrás töltötte le, hány figyelésben van, és a mentett Navidrome-dalazonosítót. Az **Ellenőrzés a Navidrome-ban most** ugyanazokat a kereséseket végzi, mint a lejátszási listák szinkronizálása, és felsorolja a Navidrome által kínált dalokat azzal, hogy melyik ellenőrzésen ment át mindegyik (útvonal, cím, előadó, hossz), és hogyan történt a párosítás, vagy miért nem. Ha a Navidrome semmit sem talált, lehet, hogy még nem olvasta be a mappát; ha minden dal elbukik az útvonal-ellenőrzésen, lásd fent: *A Navidrome elrejti, hol vannak a fájljai*.
 
 ### Lejátszási lista borítója
 

@@ -712,6 +712,65 @@ def test_replace_route_takes_a_soundcloud_track(client, monkeypatch):
     assert job['song']['replace']['video_id'] == track_url
 
 
+def test_a_replacement_that_waited_out_a_pause_counts_as_running(
+    client, monkeypatch
+):
+    client.downloads.mkdir(parents=True, exist_ok=True)
+    (client.downloads / 'Roads.mp3').write_bytes(b'')
+    for module in (library_tools_routes, likes_routes):
+        monkeypatch.setattr(
+            module,
+            'read_audio_metadata',
+            lambda path: {'title': 'Roads', 'artist': 'Portishead'},
+        )
+    spawned = []
+    monkeypatch.setattr(
+        app_state, 'spawn_task', lambda coro, name=None: spawned.append(coro)
+    )
+    job_id = client.post(
+        '/api/library/replace',
+        json={'file': 'Roads.mp3', 'video_id': 'bbbbbbbbbbb'},
+    ).json()['job_id']
+    job = app_state.state.download_jobs[job_id]
+    while_replacing = []
+    monkeypatch.setattr(
+        audio_replace,
+        'replace_audio',
+        lambda *a, **kw: while_replacing.append(job['status']),
+    )
+    sent = []
+
+    async def broadcast(message):
+        sent.append(message['status'])
+
+    async def broadcast_job(users, message):
+        sent.append(message['status'])
+
+    connections = app_state.state.connections
+    monkeypatch.setattr(connections, 'broadcast', broadcast)
+    monkeypatch.setattr(connections, 'broadcast_job', broadcast_job)
+    monkeypatch.setattr(app_state.state, 'loop', None)
+
+    async def replace_during_a_pause() -> None:
+        queue_pause.pause()
+        task = asyncio.create_task(spawned[0])
+        try:
+            while job['status'] != 'queued':
+                assert not task.done()
+                await asyncio.sleep(0.01)
+            assert while_replacing == []
+        finally:
+            queue_pause.resume()
+        await task
+
+    asyncio.run(asyncio.wait_for(replace_during_a_pause(), 10))
+
+    assert while_replacing == ['downloading']
+    # The open queue pages hear it too.
+    assert sent == ['downloading', 'queued', 'downloading', 'done']
+    assert job['status'] == 'done'
+
+
 def test_only_admins_replace_audio(client):
     app_state.state.auth.users.create('maria', 'correct horse battery')
     client.cookies.clear()

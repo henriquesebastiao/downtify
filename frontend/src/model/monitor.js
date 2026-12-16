@@ -62,6 +62,22 @@ function getMonitorProgress() {
   return API.get('/api/monitor/progress')
 }
 
+// The hourly sweep of downloaded songs (admins): what it forgot lately,
+// and a sweep it held back because a library folder looked away.
+function getReconcile() {
+  return API.get('/api/monitor/reconcile')
+}
+
+// Forget every missing song now, however many (a held sweep).
+function forgetMissing() {
+  return API.post('/api/monitor/reconcile/forget')
+}
+
+// Empty the list of forgotten songs.
+function clearReconcile() {
+  return API.post('/api/monitor/reconcile/clear')
+}
+
 // Which watch first downloaded a library file, and which hold it now.
 function getTrackProvenance(file) {
   return API.get('/api/monitor/provenance', { params: { file } })
@@ -148,6 +164,9 @@ export default {
   resolveArtistSuggestion,
   getMonitorStats,
   getMonitorProgress,
+  getReconcile,
+  forgetMissing,
+  clearReconcile,
   getTrackProvenance,
   getWatchTracks,
   clearWatchFailures,

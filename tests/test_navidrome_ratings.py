@@ -273,14 +273,24 @@ def test_skips_rated_and_starred_by_option(monkeypatch):
         (SEARCH, 'Drake Plain'): hit(900_000),
     }
     run, fake, _ = make_run(monkeypatch, FakeClient(one_album(*songs)), routes)
-    assert run.run()['skipped'] == 1
+    summary = run.run()
+    assert summary['skipped'] == 1
+    assert summary['skipped_by'] == {
+        'already_rated': 1,
+        'starred': 0,
+        'resumed': 0,
+        'removed': 0,
+    }
     assert queries(fake) == ['Drake Starred', 'Drake Plain']
 
     client = FakeClient(one_album(*songs))
     run, fake, _ = make_run(
         monkeypatch, client, routes, options={'skip_starred': True}
     )
-    assert run.run()['skipped'] == 2
+    summary = run.run()
+    assert summary['skipped'] == 2
+    assert summary['skipped_by']['already_rated'] == 1
+    assert summary['skipped_by']['starred'] == 1
     assert queries(fake) == ['Drake Plain']
     assert client.set_calls == [('s3', 5)]
 
@@ -717,6 +727,7 @@ def test_albums_a_previous_run_finished_are_skipped(monkeypatch):
     assert queries(fake) == ['Future B']
     assert client.set_calls == [('s2', 5)]
     assert summary['skipped'] == 1
+    assert summary['skipped_by']['resumed'] == 1
     assert finished == ['al2']
 
 
@@ -761,6 +772,7 @@ def test_album_removed_during_the_run_is_skipped(monkeypatch):
     assert summary['state'] == 'done'
     assert summary['total'] == 3
     assert summary['skipped'] == 2
+    assert summary['skipped_by']['removed'] == 2
     assert summary['rated'] == 1
     assert client.set_calls == [('s3', 5)]
     assert calls[-1] == (3, 3, 'rating')
@@ -789,6 +801,7 @@ def test_song_removed_during_the_run_counts_as_skipped(monkeypatch):
     summary = run.run()
     assert summary['state'] == 'done'
     assert summary['skipped'] == 1
+    assert summary['skipped_by']['removed'] == 1
     assert summary['rated'] == 1
     assert [c['title'] for c in summary['changes']] == ['B']
     assert client.set_calls == [('s2', 5)]

@@ -87,6 +87,20 @@ def test_a_flac_becomes_an_mp3_with_its_tags_cover_and_lyrics(tmp_path):
 
 
 @needs_ffmpeg
+def test_a_flac_without_lyrics_converts_too(tmp_path):
+    source = _flac(tmp_path / 'Quiet.flac')
+    audio = FLAC(str(source))
+    del audio['lyrics']
+    audio.save()
+
+    target = fc.convert_to_mp3(source, 320)
+
+    tags = ID3(str(target))
+    assert str(tags['TIT2']) == 'Thriller (2003 Edit)'
+    assert not tags.getall('USLT')
+
+
+@needs_ffmpeg
 def test_the_downloads_bitrate_is_used(tmp_path):
     target = fc.convert_to_mp3(_flac(tmp_path / 'a.flac'), 256)
 

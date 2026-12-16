@@ -1077,6 +1077,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
             r'^/api/monitor/wanted/(check-all|download-all|stop)$',
             USER,
         ),
+        # Everyone's watches: admins only.
+        (_READ, r'^/api/monitor/reconcile$', ADMIN),
+        (_m('POST'), r'^/api/monitor/reconcile/(forget|clear)$', ADMIN),
         # Admin: signing everyone out, settings and credentials.
         (_ALL, r'^/api/auth/', ADMIN),
         (_ALL, r'^/api/server(/port)?$', ADMIN),
@@ -1105,7 +1108,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (
             _ALL,
             r'^/api/library/(upgrade|low-bitrate|reconcile|archive|replace|external'
-            r'|visibility|usage|compilation|youtube-upgrade)',
+            r'|visibility|usage|compilation|youtube-upgrade|song-details)',
             ADMIN,
         ),
         (_ALL, r'^/api/library/playlist', ADMIN),
@@ -1203,6 +1206,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST', 'PATCH', 'DELETE'), r'^/api/monitor/', ADMIN),
         (_ALL, r'^/api/(users|activity)(/|$)', ADMIN),
         (_ALL, r'^/api/maintenance(/|$)', ADMIN),
+        # Check and upgrade playlist and album pictures.
+        (_ALL, r'^/api/covers(/|$)', ADMIN),
         # Export diagnostics: server settings and logs, cleaned.
         (_ALL, r'^/api/diagnostics(/|$)', ADMIN),
     ]

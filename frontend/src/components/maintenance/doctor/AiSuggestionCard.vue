@@ -107,6 +107,25 @@
       </p>
     </div>
 
+    <!-- Library tasks: what the change touches (files, songs, names). -->
+    <div
+      v-else-if="item.kind === 'actions' && item.details?.length"
+      class="flex flex-col gap-2 px-5 py-4 text-[13px]"
+    >
+      <ul class="flex flex-col gap-1.5">
+        <li
+          v-for="(line, index) in item.details"
+          :key="index"
+          class="rounded-control bg-surface-2 px-3 py-2 text-fg [overflow-wrap:anywhere]"
+        >
+          {{ line }}
+        </li>
+      </ul>
+      <p v-if="item.more" class="text-muted">
+        {{ t('doctor.ai.andMore', { count: item.more }) }}
+      </p>
+    </div>
+
     <div class="flex flex-col gap-2 px-5 pb-4 text-[13px]">
       <p class="rounded-control bg-accent/6 px-3 py-2 text-fg">
         <span class="font-semibold">{{ t('doctor.ai.why') }}</span>
@@ -166,6 +185,10 @@ const decisionLabel = computed(() => {
       : t('doctor.ai.decisionSongsApart')
   if (kind === 'slskd') return t('doctor.ai.decisionClean')
   if (kind === 'navidrome') return t('doctor.ai.decisionNavidrome')
+  if (kind === 'actions')
+    return t(`doctor.ai.action.${props.item.action}`, {
+      count: props.item.count || 0,
+    })
   return decision === 'merge'
     ? t('doctor.ai.decisionMerge')
     : t('doctor.ai.decisionApart')
