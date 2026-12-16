@@ -516,6 +516,8 @@ export default {
     forward: 'Avançar',
     collapse: 'Recolher barra lateral',
     expand: 'Expandir barra lateral',
+    resize: 'Redimensionar barra lateral',
+    resizeHint: 'Arraste para redimensionar · clique duas vezes para restaurar',
     updateAvailable: 'Atualização {version} disponível',
     signOut: 'Sair',
     signOutAs: 'Sair ({name})',

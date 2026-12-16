@@ -528,6 +528,8 @@ export default {
     forward: 'Avanti',
     collapse: 'Riduci barra laterale',
     expand: 'Espandi barra laterale',
+    resize: 'Ridimensiona barra laterale',
+    resizeHint: 'Trascina per ridimensionare · doppio clic per ripristinare',
     updateAvailable: 'Aggiornamento {version} disponibile',
     signOut: 'Esci',
     signOutAs: 'Esci ({name})',

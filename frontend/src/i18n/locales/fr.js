@@ -527,6 +527,9 @@ export default {
     forward: 'Suivant',
     collapse: 'Réduire la barre latérale',
     expand: 'Déployer la barre latérale',
+    resize: 'Redimensionner la barre latérale',
+    resizeHint:
+      'Faites glisser pour redimensionner · double-clic pour réinitialiser',
     updateAvailable: 'Mise à jour {version} disponible',
     signOut: 'Se déconnecter',
     signOutAs: 'Se déconnecter ({name})',

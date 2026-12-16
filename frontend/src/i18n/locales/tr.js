@@ -512,6 +512,9 @@ export default {
     forward: 'İleri',
     collapse: 'Kenar çubuğunu daralt',
     expand: 'Kenar çubuğunu genişlet',
+    resize: 'Kenar çubuğunu yeniden boyutlandır',
+    resizeHint:
+      'Boyutlandırmak için sürükleyin · sıfırlamak için çift tıklayın',
     updateAvailable: '{version} güncellemesi mevcut',
     signOut: 'Çıkış yap',
     signOutAs: 'Çıkış yap ({name})',

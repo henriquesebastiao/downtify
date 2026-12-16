@@ -507,6 +507,8 @@ export default {
     forward: '앞으로',
     collapse: '사이드바 접기',
     expand: '사이드바 펼치기',
+    resize: '사이드바 크기 조절',
+    resizeHint: '드래그하여 크기 조절 · 더블클릭하여 초기화',
     updateAvailable: '{version} 업데이트 사용 가능',
     signOut: '로그아웃',
     signOutAs: '로그아웃 ({name})',

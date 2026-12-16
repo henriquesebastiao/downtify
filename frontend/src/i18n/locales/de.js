@@ -526,6 +526,8 @@ export default {
     forward: 'Vorwärts',
     collapse: 'Seitenleiste einklappen',
     expand: 'Seitenleiste ausklappen',
+    resize: 'Seitenleiste in der Größe ändern',
+    resizeHint: 'Ziehen zum Ändern der Breite · Doppelklick zum Zurücksetzen',
     updateAvailable: 'Update {version} verfügbar',
     signOut: 'Abmelden',
     signOutAs: 'Als {name} abmelden',

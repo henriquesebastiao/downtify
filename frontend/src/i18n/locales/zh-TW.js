@@ -486,6 +486,8 @@ export default {
     forward: '前進',
     collapse: '收合側邊欄',
     expand: '展開側邊欄',
+    resize: '調整側邊欄寬度',
+    resizeHint: '拖曳以調整大小 · 按兩下恢復預設',
     updateAvailable: '有新版本 {version} 可更新',
     signOut: '登出',
     signOutAs: '登出（{name}）',

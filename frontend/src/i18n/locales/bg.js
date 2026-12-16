@@ -510,6 +510,8 @@ export default {
     forward: 'Напред',
     collapse: 'Свий страничната лента',
     expand: 'Разгъни страничната лента',
+    resize: 'Преоразмери страничната лента',
+    resizeHint: 'Плъзнете, за да преоразмерите · двоен клик за нулиране',
     updateAvailable: 'Налична е версия {version}',
     signOut: 'Изход',
     signOutAs: 'Изход ({name})',

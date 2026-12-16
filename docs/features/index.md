@@ -6,6 +6,8 @@ icon: lucide/sparkles
 
 Everything Downtify does, grouped by area as in the sidebar. Every feature has its own page, with every option explained.
 
+On a computer, the sidebar keeps the Downtify logo at the top and **Settings**, **Sign out**, **Collapse sidebar** and the version at the bottom; only the pages and playlists between them scroll. Drag its right edge to make it wider or narrower (or focus the edge and use the arrow keys); a double-click puts the default width back, and dragging it almost all the way in collapses it to icons. The width is remembered in this browser.
+
 ## Find music
 
 | Feature                                  | What it does                                                                                                                     |
