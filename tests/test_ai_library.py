@@ -185,7 +185,7 @@ def test_a_refusal_is_told_to_the_assistant(calls):
         409, detail={'code': 'doctor_busy'}
     )
     text = _text(_call('find_broken_songs'))
-    assert 'Doctor is busy' in text
+    assert 'already runs or waits its turn' in text
 
 
 # -- changes ------------------------------------------------------------

@@ -1603,6 +1603,7 @@ function moveMaintenanceRun(runId, position) {
 /** Pause (true) or resume (false) the queue: nothing new starts. */
 function pauseMaintenance(paused) {
   return API.post('/api/maintenance/pause', { paused })
+}
 
 // ── Playlist and album covers ───────────────────────────────────────
 function coverCheck() {
