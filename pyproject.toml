@@ -5,31 +5,31 @@ description = "Download your Spotify playlists and songs along with album art an
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
-    "fastapi>=0.165.2",
+    "fastapi>=0.168.1",
     "feedparser>=6.0.14",
     "httpx[socks]>=0.29.0",
     "joserfc>=1.8.0",
     "load-dotenv>=0.1.0",
     "loguru>=0.8.0",
     "mutagen>=1.48.1",
-    "psycopg[binary,pool]>=3.3.9",
+    "psycopg[binary,pool]>=3.3.10",
     "requests[socks]>=2.34.2",
-    "uvicorn>=0.55.0",
+    "uvicorn>=0.58.0",
     "websockets>=17.4",
-    "yt-dlp>=2026.11.23",
+    "yt-dlp>=2026.12.12",
     "ytmusicapi>=1.12.4",
-    "zeroconf>=0.154.0",
+    "zeroconf>=0.154.1",
 ]
 
 [dependency-groups]
 dev = [
     "codeflash>=0.20.6",
     "gevent>=26.9.0",
-    "httpx2>=2.18.0",
+    "httpx2>=2.18.1",
     "pytest>=9.2.0",
-    "pytest-codspeed>=5.0.4",
+    "pytest-codspeed>=5.1.0",
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 
 [tool.pytest.ini_options]

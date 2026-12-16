@@ -24,7 +24,7 @@ colorama==0.4.6 ; sys_platform == 'win32'
     # via loguru
 cryptography==51.0.1
     # via joserfc
-fastapi==0.165.2
+fastapi==0.168.1
     # via downtify
 feedparser==6.0.14
     # via downtify
@@ -38,7 +38,7 @@ httpcore==1.0.9
     # via httpx
 httpx==0.29.0
     # via downtify
-idna==3.21
+idna==3.22
     # via
     #   anyio
     #   httpx
@@ -55,11 +55,11 @@ mutagen==1.48.1
     # via downtify
 opentelemetry-api==1.46.1
     # via fastapi
-psycopg==3.3.9
+psycopg==3.3.10
     # via downtify
-psycopg-binary==3.3.9 ; implementation_name != 'pypy'
+psycopg-binary==3.3.10 ; implementation_name != 'pypy'
     # via psycopg
-psycopg-pool==3.3.3
+psycopg-pool==3.3.4
     # via psycopg
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
@@ -96,17 +96,17 @@ typing-inspection==0.4.5
     #   pydantic
 tzdata==2026.6 ; sys_platform == 'win32'
     # via psycopg
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
-uvicorn==0.55.0
+uvicorn==0.58.0
     # via downtify
 websockets==17.4
     # via downtify
 win32-setctime==1.2.1 ; sys_platform == 'win32'
     # via loguru
-yt-dlp==2026.11.23
+yt-dlp==2026.12.12
     # via downtify
 ytmusicapi==1.12.4
     # via downtify
-zeroconf==0.154.0
+zeroconf==0.154.1
     # via downtify
