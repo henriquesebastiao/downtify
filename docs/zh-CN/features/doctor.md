@@ -18,7 +18,7 @@ icon: lucide/stethoscope
 
 ## AI 助手 {#ai-helper}
 
-逐个查看每一项发现需要读很多内容，而下面的检查都是非此即彼的严格规则。**AI 助手**可以让 Claude 等 AI 助手和你一起阅读。用平常的话告诉它你想要什么（“这些都是同一个自驾游歌单，留一个就行”“这些歌保留专辑版，不要混音版”）。它会比较、解释每一项发现，并给出建议。决定权始终在你手里。它覆盖每个部分：[重复的播放列表](#duplicate-playlists)、[重复歌曲](#duplicate-songs)、[以新的 Spotify ID 再次下载的歌曲](#downloaded-again-under-a-new-spotify-id)、[slskd 遗留文件](#slskd-leftovers)和 [Navidrome](#navidrome)。
+逐个查看每一项发现需要读很多内容，而下面的检查都是非此即彼的严格规则。**AI 助手**可以让 Claude 等 AI 助手和你一起阅读。用平常的话告诉它你想要什么（“这些都是同一个自驾游歌单，留一个就行”“这些歌保留专辑版，不要混音版”）。它会比较、解释每一项发现，并给出建议。决定权始终在你手里。它覆盖每个部分：[重复的播放列表](#duplicate-playlists)、[重复歌曲](#duplicate-songs)、[以新的 Spotify ID 再次下载的歌曲](#downloaded-again-under-a-new-spotify-id)、[slskd 遗留文件](#slskd-leftovers)和 [Navidrome](#navidrome)。它还能打理[音乐库的其他部分](#the-rest-of-the-library)：下载队列、关注项，以及转换、重新下载、补全或升级歌曲的扫描和任务。
 
 AI 助手在[维护](maintenance.md)页面底部有自己的部分 **AI 助手**；开启期间，它的标题会显示**运行中**。当它有待处理的建议时，医生部分会在顶部说明，并附上指向它的链接。
 
@@ -50,7 +50,20 @@ AI 助手是一个 [MCP](https://modelcontextprotocol.io) 服务器，地址为 
 
 每条建议都附有写给你的理由。它们显示在**助手的建议**下，按部分分组，使用与医生其他部分相同的卡片：播放列表带封面和歌曲数量，歌曲的每个副本都带播放器并标明保留哪一份，slskd 文件附上它匹配的音乐库文件，Navidrome 列出将删除的播放列表。**应用**执行一条。某个部分的**全部应用**会一起执行该部分的建议，歌曲合并逐个进行。**忽略**移除一条。应用的效果与你在页面上自己决定完全相同：同样的检查、备份和音乐回收站。之后被改变的部分会标为**已过期**，直到重新检查，这些部分中等待的建议也要等到那时，所以一次处理一个部分。
 
-**允许助手应用你在聊天中同意的内容**让助手在你于聊天中同意后替你点击应用。每次启动助手时它都是关闭的。关闭时，助手只能提出建议。
+**允许助手执行你在聊天中同意的更改**让助手在你于聊天中同意后替你点击应用。每次启动助手时它都是关闭的。关闭时，助手只能提出建议。
+
+### 音乐库的其他部分
+
+除了医生的各个部分，助手还能像你在页面上一样使用 Downtify 的大部分功能。它以启动助手的管理员身份调用相同的接口，因此同样的检查依然有效（繁重任务轮流执行、存储配额、音乐回收站）。
+
+| 类型 | 助手能做什么 |
+|---|---|
+| 查看 | [维护](maintenance.md)页面上正在运行或等待的任务、下载队列和下载失败的歌曲、音乐库大小、关注项及其仍缺少的内容、缺少歌曲的 Spotify 播放列表、低码率文件、长时间任务的进度、音乐回收站。它还能搜索 Spotify 和 YouTube Music，以及查询链接。 |
+| 检查（不做任何更改） | 查找[要转换的格式](#formats-to-convert)、[损坏的歌曲](#broken-songs)和[不完整的专辑](#incomplete-albums)；扫描落后的封面、歌词和标签；在 Soulseek 上为低码率文件寻找更好的副本；读取关注艺人的曲目列表。这些会立即在后台运行。 |
+| 停止 | 暂停下载队列（以及继续），或停止音乐库升级、YouTube 升级、响度扫描、评分同步、**想要**任务或正在运行的医生任务。这些会立即执行。 |
+| 更改 | 下载链接（音乐库中已有的歌曲会跳过）、下载播放列表或关注艺人缺少的歌曲、关注播放列表或艺人、立即检查关注项、转换为 MP3、重新下载损坏的歌曲、补全专辑、升级封面、歌词和标签、升级 YouTube 下载、替换低码率文件、测量响度、将评分写入 Navidrome、从音乐回收站恢复歌曲，以及创建、修改或重命名音乐库播放列表。 |
+
+更改与医生的建议一样：它会带着理由和涉及的内容（文件、歌曲或名称）在**音乐库任务**下等待，直到你点击**应用**。**全部应用**中的更改会逐个执行。开启**允许助手执行你在聊天中同意的更改**后，助手可以自己执行更改，但只限你在聊天中同意的那些。这里没有任何操作会删除歌曲或播放列表。
 
 ## slskd 遗留文件
 
@@ -136,6 +149,10 @@ Navidrome 会将音乐文件夹中的每个 M3U 导入为自己的播放列表�
 
 勾选专辑或**全选**，然后点击**下载缺少的 N 首歌曲**。确认框会说明来自多少张专辑的多少首歌，确认后服务器会把每张专辑仍缺少的歌曲加入队列，并像**补全专辑**一样写入该专辑自己的标题、专辑艺人和年份以及该版本的曲目编号，让它们加入这张专辑及其文件夹。服务器会先重新计算已拥有的歌曲，所以检查之后已经下载的歌曲不会重复下载。这些歌曲像其他下载一样经过下载队列（按你的顺序使用你的来源，遵守存储配额，跳过已下载的歌曲），并显示在**队列**中。在[仅资料库模式](library-only.md)下不会显示这个部分，因为该模式不进行任何查找。
 
+## 较小的播放列表和专辑封面
+
+旧版本保存的播放列表图片和专辑 `cover.jpg` 文件，可能比来源现在提供的要小。**检查封面**会列出可以更大的封面及其现在和升级后的尺寸，不做任何更改；**升级封面**会替换它们。请参阅[升级旧图片](playlist-cover-art.md#upgrading-older-pictures)。
+
 ## 以新的 Spotify ID 再次下载
 
 Spotify 有时会将播放列表中的曲目替换为同一首歌的新 ID，例如重新发行、重制或地区版本。Downtify 按 ID 记录受监控播放列表的曲目，因此即使没人修改列表，替换后的曲目也会被视为新歌曲并再次下载。检查会列出同一受监控列表中以多个 ID 存在于多个文件的歌曲。
@@ -144,4 +161,4 @@ Spotify 有时会将播放列表中的曲目替换为同一首歌的新 ID，例
 
 接口均仅限管理员，位于 `/api/doctor` 下：`GET /api/doctor`（运行中或最近一次任务，以及每类检查的最近结果）、`POST /scan`、`POST /cancel`、`POST /slskd/scan`、`GET /slskd/files`、`POST /slskd/clean`、`POST /slskd/release`、`POST /playlists/preview`、`POST /playlists/merge`、`POST /navidrome/repair`、`POST /broken/scan`（`thorough`，可选）、`POST /broken/redownload`（`files`）、`POST /broken/leftovers/clean`（`files`）、`POST /albums/scan`（`min_songs`：1、2 或 3，以及 `compilations`）、`POST /albums/download`（`albums`：上次检查列出的 `[{artist, album, edition: {source, id}}]`）、`POST /albums/ignore`（`albums`：`[{artist, album}]`）和 `POST /albums/ignore/reset`。专辑检查和下载在仅资料库模式下返回 `409`。同一时间只运行一个医生任务。`GET /api/doctor` 还会列出已过期的部分（`stale`）；在重新检查之前，这些部分的修复会返回 `409` 和 `rescan_first`。
 
-[AI 助手](#ai-helper)的接口同样仅限管理员：`GET /api/doctor/ai`（是否在运行、密钥和建议）、`POST /ai/start`、`POST /ai/stop`、`PUT /ai/settings`（`can_apply`）、`POST /ai/apply` 和 `POST /ai/dismiss`（`ids`），以及 `POST /ai/clear`。助手本身连接 `/api/doctor/ai/mcp`（基于 HTTP 的 MCP，每个 `POST` 返回一个 JSON 应答），它用助手的密钥（`Authorization: Bearer`）代替登录。
+[AI 助手](#ai-helper)的接口同样仅限管理员：`GET /api/doctor/ai`（是否在运行、密钥和建议）、`POST /ai/start`、`POST /ai/stop`、`PUT /ai/settings`（`can_apply`）、`POST /ai/apply` 和 `POST /ai/dismiss`（`ids`），以及 `POST /ai/clear`。助手本身连接 `/api/doctor/ai/mcp`（基于 HTTP 的 MCP，每个 `POST` 返回一个 JSON 应答），它用助手的密钥（`Authorization: Bearer`）代替登录。它的音乐库工具以启动助手的管理员身份，在同一进程中调用 API 的接口；等待**应用**的更改是类型为 `actions` 的建议，带有 `action`、`count`、`details` 以及它将发出的调用。

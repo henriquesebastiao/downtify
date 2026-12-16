@@ -65,6 +65,7 @@ TASK_CHOICES = (
     ('Loudness scan', 'loudness'),
     ('Low bitrate search', 'low_bitrate'),
     ('Upgrade YouTube downloads', 'youtube_upgrade'),
+    ('Playlist and album covers', 'covers'),
     ('Download queue', 'queue'),
 )
 

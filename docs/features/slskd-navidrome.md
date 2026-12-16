@@ -135,6 +135,7 @@ Press **Test connection** under the fields to check them before you save — it 
 | **This account can't start library scans.** | Navidrome only lets admins start a scan, and it doesn't say so when Downtify tries — new songs simply show up late. Fill in an admin username and password |
 | **The admin account isn't an admin.** | The admin login you entered works but belongs to a normal user |
 | **Navidrome rejected the admin username or password.** | The scan account's login is wrong; the main login is reported separately |
+| **Navidrome hides where its files are.** | Navidrome answers with a made-up path (album artist / album / track - title) unless *Report Real Path* is on for Downtify's player, so songs can only be matched by title and some quietly stay out of playlists. In Navidrome open **Players**, edit the one named after Downtify's client name (`Downtify` by default) and turn on **Report Real Path**. The check looks at the first songs of the library, so an empty library skips it |
 | **Navidrome rejected the username or password.** | The server answered, but not to this login |
 | **Can't reach … / didn't answer in time.** | Wrong address or port, the server is down, or it isn't reachable from the Downtify container |
 | **Doesn't look like Navidrome.** | Something answered, but not the Subsonic API — often a wrong port, or a base URL that is missing from the address |
@@ -167,6 +168,10 @@ A library scan can make playback stutter or stop on some setups. **Wait for scan
 ::: warning Files whose tags don't match the playlist are deleted
 When a playlist is refreshed (after deletes, **Fix library paths**, or **Download missing** on an already complete playlist), a library file registered for a Spotify track is **deleted from disk** if its embedded title/artist clearly don't match that track — Downtify treats it as a wrong download. Keep this in mind if you edit tags by hand.
 :::
+
+### When a song is missing from a Navidrome playlist
+
+Admins can open **Song details** from a song's menu in the Library. It shows what Downtify saved about the file: where it is on the server, its tags, its Spotify track, which source downloaded it, how many watches hold it and the Navidrome song id saved for it. **Check in Navidrome now** makes the same searches playlist sync makes and lists the songs Navidrome offered, with the checks each passed (path, title, artist, length) and how the match was made, or why none was. If Navidrome found nothing, it may not have scanned the folder yet; if every song fails the path check, see *Navidrome hides where its files are* above.
 
 ### Playlist cover art
 

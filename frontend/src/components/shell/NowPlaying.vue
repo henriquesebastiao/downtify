@@ -561,6 +561,7 @@
 </template>
 
 <script setup>
+import { sleepTimerMenuItems } from './playerControls'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMediaQuery, useNow } from '@vueuse/core'
@@ -748,25 +749,7 @@ const speedMenu = computed(() =>
   }))
 )
 
-const sleepMenu = computed(() => [
-  { heading: t('player.sleepTimer') },
-  ...[15, 30, 45, 60, 90].map((minutes) => ({
-    label: t('player.sleepMinutes', { count: minutes }),
-    action: () => player.setSleepTimer(minutes),
-  })),
-  {
-    label: t('player.sleepEndOfTrack'),
-    checked: player.sleepAt.value === 'track',
-    action: () => player.setSleepTimer('track'),
-  },
-  { divider: true, hidden: !player.sleepAt.value },
-  {
-    label: t('player.sleepOff'),
-    icon: 'x',
-    hidden: !player.sleepAt.value,
-    action: () => player.setSleepTimer(null),
-  },
-])
+const sleepMenu = computed(() => sleepTimerMenuItems(player, t))
 
 const trackMenu = computed(() => {
   const tr = track.value

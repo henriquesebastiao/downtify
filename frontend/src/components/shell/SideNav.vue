@@ -1,7 +1,7 @@
 <template>
   <aside
     class="sticky top-0 h-dvh shrink-0 flex-col gap-7 overflow-y-auto border-r border-line bg-side px-3 py-6 transition-[width] duration-300 ease-out-soft"
-    :class="collapsed ? 'w-[72px]' : 'w-[72px] xl:w-[248px] xl:px-4'"
+    :class="expanded ? 'w-[248px] px-4' : 'w-[72px]'"
   >
     <div class="flex items-center gap-2.5 px-2.5">
       <RouterLink
@@ -25,7 +25,7 @@
             isActive(item)
               ? 'bg-surface-2 font-semibold text-fg'
               : 'font-medium text-muted hover:bg-surface-2/60 hover:text-fg',
-            showChevron(item) ? 'xl:pr-10' : '',
+            showChevron(item) ? 'pr-10' : '',
           ]"
           :title="t(item.label)"
         >
@@ -39,9 +39,9 @@
             v-if="item.name === 'Queue' && pending"
             class="tabular flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
             :class="[
-              collapsed
-                ? 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]'
-                : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px] xl:static xl:ml-auto xl:h-5 xl:min-w-5 xl:px-1.5 xl:text-[11px]',
+              expanded
+                ? 'static ml-auto'
+                : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]',
               queuePaused
                 ? 'bg-surface-2 text-muted'
                 : 'bg-accent text-on-accent',
@@ -53,9 +53,9 @@
             v-if="item.name === 'Maintenance' && maintenanceBadge"
             class="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
             :class="
-              collapsed
-                ? 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]'
-                : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px] xl:static xl:ml-auto xl:h-5 xl:min-w-5 xl:px-1.5 xl:text-[11px]'
+              expanded
+                ? 'static ml-auto'
+                : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]'
             "
             >{{ maintenanceBadge }}</span
           >
@@ -63,7 +63,7 @@
         <button
           v-if="showChevron(item)"
           type="button"
-          class="absolute top-1/2 right-2 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-fg xl:flex"
+          class="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-fg"
           :aria-label="t('maintenance.sectionsNav')"
           :aria-expanded="showSubEntries"
           @click="maintenanceOpen = !maintenanceOpen"
@@ -75,7 +75,7 @@
         </button>
         <ul
           v-if="item.name === 'Maintenance' && showSubEntries"
-          class="mt-0.5 ml-5 hidden flex-col gap-0.5 border-l border-line pl-2 xl:flex"
+          class="mt-0.5 ml-5 flex flex-col gap-0.5 border-l border-line pl-2"
           :aria-label="t('maintenance.sectionsNav')"
         >
           <li v-for="section in subEntries" :key="section.id">
@@ -213,6 +213,17 @@
           t('nav.updateAvailable', { version: update.latest_version })
         }}</span>
       </a>
+      <button
+        v-if="!wide"
+        type="button"
+        class="flex h-10 items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-faint transition-colors hover:bg-surface-2/60 hover:text-fg"
+        :title="expanded ? t('nav.collapse') : t('nav.expand')"
+        :aria-expanded="expanded"
+        @click="toggle"
+      >
+        <AppIcon name="panel-left" :size="18" />
+        <span :class="labelClass">{{ t('nav.collapse') }}</span>
+      </button>
       <RouterLink
         :to="{ name: 'Settings' }"
         class="flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors"
@@ -241,15 +252,17 @@
         <span :class="labelClass">{{ t('nav.signOut') }}</span>
         <span
           class="truncate text-[12px] text-faint"
-          :class="collapsed ? 'hidden' : 'hidden xl:inline'"
+          :class="expanded ? 'inline' : 'hidden'"
           >{{ auth.user.value.username }}</span
         >
       </button>
       <button
+        v-if="wide"
         type="button"
-        class="hidden h-10 items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-faint transition-colors hover:bg-surface-2/60 hover:text-fg xl:flex"
-        :title="collapsed ? t('nav.expand') : t('nav.collapse')"
-        @click="collapsed = !collapsed"
+        class="flex h-10 items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-faint transition-colors hover:bg-surface-2/60 hover:text-fg"
+        :title="expanded ? t('nav.collapse') : t('nav.expand')"
+        :aria-expanded="expanded"
+        @click="toggle"
       >
         <AppIcon name="panel-left" :size="18" />
         <span :class="labelClass">{{ t('nav.collapse') }}</span>
@@ -268,7 +281,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useLocalStorage } from '@vueuse/core'
+import { useLocalStorage, useMediaQuery } from '@vueuse/core'
 import AppIcon from '../ui/AppIcon.vue'
 import AppLogo from '../ui/AppLogo.vue'
 import CoverArt from '../ui/CoverArt.vue'
@@ -305,6 +318,17 @@ const maintenanceOpen = useLocalStorage(
   'downtify-sidebar-maintenance-open',
   false
 )
+// Below 1280px the sidebar starts as icons only. Its own button there
+// opens it, and that choice is kept apart from the wide-window one.
+const wide = useMediaQuery('(min-width: 1280px)')
+const openNarrow = useLocalStorage('downtify-sidebar-open-narrow', false)
+const expanded = computed(() =>
+  wide.value ? !collapsed.value : openNarrow.value
+)
+function toggle() {
+  if (wide.value) collapsed.value = !collapsed.value
+  else openNarrow.value = !openNarrow.value
+}
 const version = computed(() => {
   const v = localStorage.getItem('version')
   return v && v !== '0.0.0' ? v : ''
@@ -369,20 +393,18 @@ const subEntries = SECTIONS.filter((section) => section.subEntry)
 const showSubEntries = computed(
   () =>
     auth.isAdmin.value &&
-    !collapsed.value &&
+    expanded.value &&
     (route.name === 'Maintenance' || maintenanceOpen.value)
 )
 // The chevron only matters elsewhere: on the page the list is always open.
 const showChevron = (item) =>
-  item.name === 'Maintenance' &&
-  !collapsed.value &&
-  route.name !== 'Maintenance'
+  item.name === 'Maintenance' && expanded.value && route.name !== 'Maintenance'
 const busySections = computed(() => busySectionIds(maintenanceView.value))
 const isSubActive = (id) =>
   route.name === 'Maintenance' && route.hash === '#' + id
 
 const labelClass = computed(() =>
-  collapsed.value ? 'hidden' : 'hidden xl:inline xl:flex-1 xl:truncate'
+  expanded.value ? 'inline flex-1 truncate' : 'hidden'
 )
 
 const recentPlaylists = computed(() =>
