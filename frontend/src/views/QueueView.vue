@@ -117,7 +117,8 @@
 
     <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div class="flex min-w-0 flex-col gap-3">
-        <StillMissing v-if="tab === 'missing'" />
+        <!-- Above the list, with a v-if of its own: placed inside the
+             chain below, it took the list's place on the Failed tab. -->
         <div
           v-if="tab === 'failed' && items.length"
           ref="failedTools"
@@ -130,6 +131,7 @@
           />
           <FailedBySource v-if="bySource" :items="items" />
         </div>
+        <StillMissing v-if="tab === 'missing'" />
         <!-- The server's queue isn't read yet: not "nothing queued". -->
         <UiSkeletonRows
           v-else-if="!queue.length && !queueSynced"

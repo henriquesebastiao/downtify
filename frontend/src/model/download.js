@@ -481,22 +481,45 @@ export function useDownloadManager() {
     }
   }
 
+  // Puts a song the URL endpoint can't take, as it has no URL, back in the
+  // provider search queue. `sent` is the song as the server gets it.
+  async function requeueWithoutUrl(song, sent) {
+    const queuedItem = upsertSong(song)
+    ensureQueuePoll()
+    try {
+      await API.downloadBatch({ songs: [sent], generate_m3u: false })
+      await syncQueueFromServer().catch(() => {})
+    } catch (err) {
+      queuedItem.patch({
+        message: err?.response?.data?.detail || err?.message || '',
+      })
+      queuedItem.setError()
+    }
+  }
+
   // `audio` is a YouTube video id, or a SoundCloud track URL when `source`
   // is 'soundcloud'. Setting one clears the other, so a link pasted on an
   // earlier retry can't win over this one.
   function retryWithAudio(song, audio, source = 'youtube') {
     if (song.replace) return replaceAgain(song, audio)
     if (song.low_bitrate) return replaceLowBitrateAgain(song)
-    const audioOverride =
-      source === 'soundcloud'
-        ? { soundcloud_url: audio, youtube_id: undefined }
-        : { youtube_id: audio, soundcloud_url: undefined }
+    const audioOverride = {
+      youtube_id: source === 'soundcloud' ? undefined : audio,
+      soundcloud_url: source === 'soundcloud' ? audio : undefined,
+      // The link says which audio to take. A song still marked to be
+      // matched by its metadata is searched for again instead, and the
+      // server drops the video it was given.
+      _match_by_metadata: undefined,
+      download_by_metadata: undefined,
+    }
+    const chosen = { ...song, ...audioOverride }
+    if (!song.url?.trim()) return requeueWithoutUrl(chosen, chosen)
     const item = findItem(song)
     if (item) {
       item.song = { ...item.song, ...audioOverride }
       item.resetForRetry()
     }
-    return download({ ...song, ...audioOverride })
+    return download(chosen)
   }
 
   function remove(song) {
@@ -526,22 +549,11 @@ export function useDownloadManager() {
 
     // CSV imports can have metadata but no URL. Submit them to the same
     // provider search queue as the import instead of the URL endpoint.
-    const queuedItem = upsertSong(song)
-    ensureQueuePoll()
-    try {
-      await API.downloadBatch({
-        songs: [
-          { ...song, _match_by_metadata: true, soundcloud_url: undefined },
-        ],
-        generate_m3u: false,
-      })
-      await syncQueueFromServer().catch(() => {})
-    } catch (err) {
-      queuedItem.patch({
-        message: err?.response?.data?.detail || err?.message || '',
-      })
-      queuedItem.setError()
-    }
+    return requeueWithoutUrl(song, {
+      ...song,
+      _match_by_metadata: true,
+      soundcloud_url: undefined,
+    })
   }
 
   function retryAllFailed() {
