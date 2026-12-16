@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 import re
@@ -12,7 +13,7 @@ from collections import OrderedDict
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterator, Optional
 from urllib.parse import quote
 
 import httpx
@@ -2231,6 +2232,31 @@ def _give_up_on(client: SlskdClient, username: str, filename: str) -> None:
     )
 
 
+#: A download that can be cancelled looks this often, while it waits for
+#: a slot, whether it was.
+_SLOT_CHECK_SECONDS = 0.5
+
+
+@contextlib.contextmanager
+def _download_slot(
+    settings: dict[str, Any], cancel_check: Optional[Callable[[], None]]
+) -> Iterator[None]:
+    """Hold one of slskd's parallel slots. *cancel_check* raising ends the
+    wait for it."""
+
+    wait = None if cancel_check is None else _SLOT_CHECK_SECONDS
+    while True:
+        slots = _slskd_semaphore(settings)
+        if slots.acquire(timeout=wait):
+            break
+        if cancel_check is not None:
+            cancel_check()
+    try:
+        yield
+    finally:
+        slots.release()
+
+
 def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finalize
     song: dict[str, Any],
     settings: dict[str, Any],
@@ -2300,13 +2326,14 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                     'slskd progress callback error'
                 )
 
-    deadline = _slskd_deadline(settings)
     report(2.0, 'searching')
 
     search_id = ''
 
     # Hold the parallel slot for search, enqueue, and transfer.
-    with _slskd_semaphore(settings):
+    with _download_slot(settings, cancel_check):
+        # From here: waiting for the slot is not the download's own time.
+        deadline = _slskd_deadline(settings)
         used_query = ''
         candidates: list[dict[str, Any]] = []
         files: list[dict[str, Any]] = []
