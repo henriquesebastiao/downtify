@@ -1,8 +1,22 @@
 name: Labeler
 
+# Labels pull requests by the files they change (.github/labeler.yml).
+#
+# Since 2026-12-02 GitHub blocks pull_request_target in public
+# repositories by default: such runs end in startup_failure without a
+# single job. So the pull request event is caught by "Labeler trigger"
+# (labeler-trigger.yml, plain pull_request) and this workflow runs when
+# it completes, from the default branch and with this repository's
+# token - which fork pull requests never get under pull_request.
+#
+# Nothing from the pull request is checked out or run, and nothing the
+# trigger run produced is trusted: the pull request is looked up by its
+# head (owner + branch) and must still point at the commit the trigger
+# ran on. The label rules are read from the default branch.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [Labeler trigger]
+    types: [completed]
 
 permissions:
   contents: read
@@ -10,8 +24,30 @@ permissions:
 
 jobs:
   label:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number=$(gh api -X GET "repos/$REPO/pulls" \
+            -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq "map(select(.head.sha == \"$HEAD_SHA\")) | .[0].number // empty")
+          if [ -z "$number" ]; then
+            echo "::notice::No open pull request at $HEAD_SHA (pushed again or closed); nothing to label."
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
       - uses: actions/labeler@v7
+        if: steps.pr.outputs.number != ''
         with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          repo-token: ${{ github.token }}
+          pr-number: ${{ steps.pr.outputs.number }}

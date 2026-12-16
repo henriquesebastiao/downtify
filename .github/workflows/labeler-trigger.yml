@@ -1,0 +1,18 @@
+name: Labeler trigger
+
+# Only exists so "Labeler" (labeler.yml) can start when a pull request
+# opens or changes. It runs under pull_request, so for fork PRs it has
+# a read-only token and no secrets; it reads nothing and checks out
+# nothing. Labeler finds the pull request itself from this run's head.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  trigger:
+    name: Hand the pull request to Labeler
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Labeler will label this pull request."
