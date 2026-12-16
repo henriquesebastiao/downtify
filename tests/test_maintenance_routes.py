@@ -1354,6 +1354,7 @@ def test_every_kind_is_registered_by_the_routers():
         'doctor_playlists': ((), True),
         'replace_audio': ((), True),
         'artist_art_sharpen': ((), False),
+        'cover_upgrade': ((), False),
     }
     for kind, (after, hand_fix) in expected.items():
         spec = specs[kind]
