@@ -1,7 +1,8 @@
 // "Upgrade YouTube downloads" (downtify/upgrade/youtube_upgrade.py):
 // files that really came from YouTube (about 128–160 kbps whatever their
 // label says), replaced by real Soulseek copies, automatically. Pure, so
-// it's unit-testable; the page is views/YoutubeUpgradeView.vue and the
+// it's unit-testable; the page is its Maintenance section
+// (components/maintenance/sections/YoutubeUpgradeSection.vue) and the
 // Queue page's banner components/queue/YoutubeUpgradeBanner.vue.
 
 /** Why a file couldn't be upgraded (it stays as its YouTube copy): each

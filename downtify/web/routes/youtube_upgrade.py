@@ -201,9 +201,10 @@ jobs.register(
     jobs.JobSpec(
         'youtube_upgrade',
         'Upgrade YouTube downloads',
-        'YoutubeUpgrade',
+        'Maintenance',
         'youtube_upgrade',
         'Upgrade YouTube downloads',
         build=_build_youtube_upgrade,
+        section='youtube-upgrade',
     )
 )

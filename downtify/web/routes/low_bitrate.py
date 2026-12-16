@@ -99,6 +99,10 @@ _pending_replace: dict[str, tuple[str, Optional[dict[str, Any]], int]] = {}
 #: The latest replace run, for the Maintenance page: ``{id, files}``.
 #: Files replaced while one runs join it.
 _replace_run: Optional[dict[str, Any]] = None
+#: Songs in the last report built (any threshold), less those replaced
+#: since; None before the first since the server started. The
+#: Maintenance page shows it without reading the library again.
+_last_report_total: Optional[int] = None
 
 
 def _search_outcome(file: str) -> str:
@@ -168,6 +172,21 @@ def search_report() -> Optional[dict[str, Any]]:
         'failed': outcomes.count('failed'),
         'error': run['error'],
     }
+
+
+def report_total() -> Optional[int]:
+    """Songs in the last report built, less those replaced since; None
+    before the first."""
+
+    return _last_report_total
+
+
+def _replaced_one() -> None:
+    """A song of the report was replaced: one fewer left (never < 0)."""
+
+    global _last_report_total
+    if _last_report_total is not None:
+        _last_report_total = max(0, _last_report_total - 1)
 
 
 class Files(BaseModel):
@@ -246,6 +265,8 @@ def _report(threshold: int) -> dict[str, Any]:
                 row['hand_replaced'] = hand.protected(row['file'])
             except Exception:
                 row['hand_replaced'] = False
+    global _last_report_total
+    _last_report_total = len(rows)
     # Files replaced since are no longer in the listing; their result
     # stays on the page until it is reloaded.
     listed = {row['file'] for row in rows}
@@ -800,6 +821,7 @@ async def _run(
         await _broadcast(job, song, 'error', 0, f'Error: {exc}')
         return
     _replacements[file].update(state='done', **figures, **result)
+    _replaced_one()
     _searches.pop(file, None)
     job.update(filename=result['new_file'])
     await _broadcast(job, song, 'done', 100, 'Replaced')
@@ -934,13 +956,14 @@ def _register_kinds() -> None:
         jobs.JobSpec(
             'low_bitrate_replace',
             'Low bitrate: replacing with better copies',
-            'LowBitrate',
+            'Maintenance',
             'low_bitrate',
             'Low bitrate: replacing',
             build=_build_low_bitrate_replace,
             after=('low_bitrate_find',),
             on_drop=_drop_replace,
             merge=_merge_replace,
+            section='low-bitrate',
         )
     )
 

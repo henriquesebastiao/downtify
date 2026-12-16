@@ -6,7 +6,7 @@ icon: lucide/wand-sparkles
 
 Una biblioteca formada con el tiempo arrastra lo que cada versión de Downtify podía hacer cuando se descargó una canción: la portada más pequeña que ofrecía una fuente, sin letra, etiquetas sin álbum ni año. **Mejorar biblioteca** mira lo que ya está en disco y repara solo lo que va atrasado — sin volver a descargar y sin nada que arreglar a mano.
 
-Ábrelo desde **Biblioteca → Mejorar biblioteca**.
+Ábrelo desde **Mantenimiento → Mejorar biblioteca**.
 
 ::: info Las mejoras predeterminadas solo reescriben etiquetas
 El modo predeterminado reescribe **portadas, letras y etiquetas**. La [sustitución por Deemix](#deemix-recording-replacement) opcional es un modo de escaneo aparte, desactivado por defecto. Usa [Reemplazar audio](replace-audio.md) para elegir manualmente otra versión.

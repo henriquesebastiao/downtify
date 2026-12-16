@@ -450,6 +450,23 @@ export default {
     causeStopped: '„{title}” leállt',
     startRunning: 'Fut',
     startWaiting: 'Várakozik',
+    sectionRunning: 'Fut, {percent}%',
+    sectionPaused: 'Szünetel, {percent}%',
+    sectionPausedShort: 'Szünetel',
+    sectionQueued: 'Sorban, {position}.',
+    sectionUpgradeCount: {
+      one: '{count} dal javítható',
+      other: '{count} dal javítható',
+    },
+    sectionYoutubeCount: {
+      one: '{count} slskd-másolat nélkül',
+      other: '{count} slskd-másolat nélkül',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} alacsony bitrátájú dal',
+      other: '{count} alacsony bitrátájú dal',
+    },
+    editInSettings: 'Szerkesztés a Beállításokban',
   },
   nav: {
     main: 'Fő',
@@ -4433,7 +4450,6 @@ export default {
     title: 'Alacsony bitráta jelentés',
     subtitle:
       'Egy bitráta alatti fájlok, és jobb másolatok a Soulseekről a cseréjükhöz.',
-    backToUpgrade: 'Könyvtár feljavítása',
     adminOnly: 'Ezt csak adminok láthatják',
     howItWorks:
       'Semmi sem változik, amíg jóvá nem hagysz egy másolatot. A Keresés a Soulseeken (slskd) néz körül, és semmit sem ír. A Csere letölti a választott másolatot, átadja neki a régi fájl címkéit, borítóját és dalszövegét, átviszi rá az összes lejátszási listát, kedvelést és értékelést, a régi fájlt pedig a zenei kukába teszi, ahonnan visszaállíthatod.',
@@ -4549,7 +4565,6 @@ export default {
     title: 'YouTube-letöltések feljavítása',
     subtitle:
       'Cseréld a YouTube-ról jött dalokat valódi minőségű Soulseek-másolatokra.',
-    backToUpgrade: 'Könyvtár feljavítása',
     adminOnly: 'Ezt csak adminok láthatják',
     trueQualityTitle: 'Amit a YouTube valójában ad',
     trueQuality:

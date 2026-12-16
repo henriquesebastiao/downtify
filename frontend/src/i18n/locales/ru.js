@@ -496,6 +496,29 @@ export default {
     causeStopped: '«{title}» была остановлена',
     startRunning: 'Выполняется',
     startWaiting: 'В очереди',
+    sectionRunning: 'Выполняется: {percent}%',
+    sectionPaused: 'На паузе: {percent}%',
+    sectionPausedShort: 'На паузе',
+    sectionQueued: 'В очереди, №{position}',
+    sectionUpgradeCount: {
+      one: '{count} песню можно улучшить',
+      few: '{count} песни можно улучшить',
+      many: '{count} песен можно улучшить',
+      other: '{count} песни можно улучшить',
+    },
+    sectionYoutubeCount: {
+      one: '{count} без копии из slskd',
+      few: '{count} без копии из slskd',
+      many: '{count} без копии из slskd',
+      other: '{count} без копии из slskd',
+    },
+    sectionLowBitrateCount: {
+      one: '{count} песня с низким битрейтом',
+      few: '{count} песни с низким битрейтом',
+      many: '{count} песен с низким битрейтом',
+      other: '{count} песни с низким битрейтом',
+    },
+    editInSettings: 'Изменить в настройках',
   },
   nav: {
     main: 'Основное',
@@ -4838,7 +4861,6 @@ export default {
     title: 'Отчёт о низком битрейте',
     subtitle:
       'Файлы ниже заданного битрейта и копии получше из Soulseek на замену.',
-    backToUpgrade: 'Обновление библиотеки',
     adminOnly: 'Это видят только администраторы',
     howItWorks:
       'Ничего не меняется, пока вы не одобрите копию. «Найти» ищет в Soulseek (slskd) и ничего не записывает. «Заменить» скачивает выбранную копию, переносит на неё теги, обложку и текст старого файла, а также все плейлисты, лайки и оценки, а старый файл кладёт в музыкальную корзину, откуда его можно восстановить.',
@@ -4966,7 +4988,6 @@ export default {
     title: 'Улучшить загрузки с YouTube',
     subtitle:
       'Замените песни, пришедшие с YouTube, копиями настоящего качества из Soulseek.',
-    backToUpgrade: 'Обновление библиотеки',
     adminOnly: 'Это видят только администраторы',
     trueQualityTitle: 'Что на самом деле даёт YouTube',
     trueQuality:

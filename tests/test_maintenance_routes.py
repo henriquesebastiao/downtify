@@ -109,6 +109,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner())
     monkeypatch.setattr(app_state.state, 'loudness_analyzer', None)
     monkeypatch.setattr(low_bitrate_routes, '_searches', {})
+    maintenance_routes.forget_section_counts()
     client = TestClient(web_app.build_app(), base_url='http://testserver')
     response = client.post(
         '/api/auth/login', json={'username': 'admin', 'password': 'downtify'}
@@ -195,6 +196,7 @@ def test_view_lists_running_waiting_and_other_sources(
         'interrupted',
         'history',
         'startable',
+        'sections',
     }
     assert set(body['memory']) == {
         'used',
@@ -216,7 +218,8 @@ def test_view_lists_running_waiting_and_other_sources(
             'kind': 'upgrade_scan',
             'title': 'Library upgrade scan',
             'position': 1,
-            'screen': 'Upgrade',
+            'screen': 'Maintenance',
+            'section': 'library-upgrade',
         }
     ]
     assert body['recommendation']['gb'] >= 1
@@ -235,6 +238,64 @@ def test_view_lists_a_started_run_whose_task_is_not_seen_yet(client, rig):
     assert running['screen'] == 'Settings'
     assert running['done'] == 0
     assert running['total'] == 0
+
+
+def test_running_rows_carry_their_queue_run_id(client, rig, monkeypatch):
+    """One run shows first as ``run:<id>`` and then under its task's key:
+    both rows carry the same ``run_id``, so the page can tell it is one
+    run (a section opens for it once)."""
+
+    started = rig.coord.request('doctor_formats', lambda: None)
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['key'] == f'run:{started["run_id"]}'
+    assert row['run_id'] == started['run_id']
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'f1',
+            'kind': 'formats',
+            'state': 'running',
+            'progress': {'done': 1, 'total': 4},
+        },
+    )
+    rig.coord.tick()  # sees the formats task running, and joins it
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['key'] == 'doctor:f1'
+    assert row['run_id'] == started['run_id']
+
+
+def test_a_running_row_not_from_the_queue_has_no_run_id(
+    client, rig, monkeypatch
+):
+    monkeypatch.setattr(
+        notification_routes.wanted_routes,
+        '_job',
+        {'id': 'w1', 'running': True, 'kind': 'check', 'done': 1, 'total': 4},
+    )
+    rig.coord.refresh()
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['key'] == 'wanted:w1'
+    assert row['run_id'] is None
+
+
+def test_a_paused_upgrade_row_says_it_is_paused(client, rig):
+    """Paused by hand, the upgrade still holds the queue's turn (it stays
+    in ``running``), and says so, so its section doesn't spin."""
+
+    app_state.state.upgrade_runner = FakeRunner('paused')
+    rig.coord.refresh()
+    by_key = {
+        r['key']: r for r in client.get('/api/maintenance').json()['running']
+    }
+    assert by_key['upgrade:7:run']['paused'] is True
+
+    app_state.state.upgrade_runner = FakeRunner('running')
+    rig.coord.refresh()
+    by_key = {
+        r['key']: r for r in client.get('/api/maintenance').json()['running']
+    }
+    assert by_key['upgrade:7:run']['paused'] is False
 
 
 def test_running_row_has_the_board_title_and_a_step_key(
@@ -2520,3 +2581,296 @@ def test_a_manual_ratings_run_joining_a_waiting_preview_wins(
     (call,) = started
     assert call['preview'] is False
     assert call['trigger'] == 'manual'
+
+
+SECTIONS = {
+    'upgrade_scan': 'library-upgrade',
+    'upgrade_run': 'library-upgrade',
+    'low_bitrate_find': 'low-bitrate',
+    'low_bitrate_replace': 'low-bitrate',
+    'youtube_upgrade': 'youtube-upgrade',
+}
+
+
+def test_moved_jobs_point_to_their_section(client, rig):
+    from downtify.web import routers  # noqa: F401, PLC0415
+
+    kinds = rig.coord.view()['kinds']
+    for kind, section in SECTIONS.items():
+        assert kinds[kind] == {
+            'title': kinds[kind]['title'],
+            'screen': 'Maintenance',
+            'section': section,
+        }, kind
+    # The others have no section.
+    assert not kinds['doctor_health']['section']
+    startable = {
+        r['kind']: r
+        for r in client.get('/api/maintenance').json()['startable']
+    }
+    for kind, section in SECTIONS.items():
+        assert startable[kind]['screen'] == 'Maintenance', kind
+        assert startable[kind]['section'] == section, kind
+    assert not startable['loudness']['section']
+    assert maintenance_routes._SCREENS['youtube_upgrade'] == 'Maintenance'
+
+
+def test_every_view_row_has_a_section(client, rig, monkeypatch):
+    monkeypatch.setattr(
+        notification_routes.wanted_routes,
+        '_job',
+        {'id': 'w1', 'running': True, 'kind': 'check', 'done': 1, 'total': 4},
+    )
+    rig.coord.request('doctor_formats', lambda: None)
+    waited = client.post('/api/library/upgrade/scan', json={})
+    assert waited.status_code == 202
+    rig.coord.refresh()
+    body = client.get('/api/maintenance').json()
+    by_kind = {r['kind']: r for r in body['running']}
+    # Not a board job: no section.
+    assert not by_kind['wanted']['section']
+    assert not by_kind['doctor_formats']['section']
+    (wait,) = body['waiting']
+    assert wait['section'] == 'library-upgrade'
+
+
+def test_interrupted_and_history_rows_have_a_section(client, rig):
+    rig.coord._interrupted = [
+        {'run_id': 'i1', 'kind': 'low_bitrate_find', 'state': 'interrupted'}
+    ]
+    rig.coord._history = [
+        {'run_id': 'h1', 'kind': 'youtube_upgrade', 'state': 'done'}
+    ]
+    body = client.get('/api/maintenance').json()
+    (interrupted,) = body['interrupted']
+    assert interrupted['section'] == 'low-bitrate'
+    (history,) = body['history']
+    assert history['section'] == 'youtube-upgrade'
+
+
+def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', None)
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    # Nothing scanned or stored yet.
+    assert body['sections'] == {
+        'library-upgrade': {'count': None},
+        'youtube-upgrade': {'count': None},
+        'low-bitrate': {'count': None},
+    }
+
+    store = _youtube_ready(monkeypatch, tmp_path)
+    store.upsert_found([
+        {'file': 'a.mp3', 'status': 'failed'},
+        {'file': 'b.mp3', 'status': 'failed'},
+        {'file': 'c.mp3'},
+        {'file': 'd.mp3', 'status': 'upgraded'},
+    ])
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['youtube-upgrade'] == {'count': 2}
+
+    # A store that has looked at files and found none failed says 0.
+    store.finish('a.mp3', 'upgraded')
+    store.finish('b.mp3', 'upgraded')
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['youtube-upgrade'] == {'count': 0}
+
+    # An empty store has looked at nothing yet: not known, never "0".
+    _youtube_ready(monkeypatch, tmp_path / 'empty')
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['youtube-upgrade'] == {'count': None}
+
+
+def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):
+    calls = []
+
+    class Store:
+        def counts(self):  # noqa: PLR6301
+            calls.append('counts')
+            return {'failed': 5, 'upgraded': 1}
+
+    monkeypatch.setattr(app_state.state, 'youtube_upgrade', Store())
+    maintenance_routes.forget_section_counts()
+    first = client.get('/api/maintenance').json()['sections']
+    second = client.get('/api/maintenance').json()['sections']
+    assert first == second
+    assert first['youtube-upgrade'] == {'count': 5}
+    assert calls == ['counts']
+
+
+def _upgrade_db(tmp_path, monkeypatch):
+    db = upgrade_store.LibraryUpgradeDB(tmp_path / 'lib.db')
+    monkeypatch.setattr(
+        app_state.state, 'upgrade_runner', SimpleNamespace(db=db)
+    )
+    return db
+
+
+def _scanned_run(db, files=('a.mp3', 'b.mp3', 'c.mp3')):
+    run_id = db.create_run(['art'], {})
+    db.add_jobs(
+        run_id,
+        [{'file': f, 'categories': ['art', 'lyrics']} for f in files],
+    )
+    db.set_summary(run_id, {'tracks': len(files), 'categories': {'art': 3}})
+    db.set_state(run_id, upgrade_store.STATE_READY)
+    return run_id
+
+
+def test_library_upgrade_count_without_a_finished_scan(tmp_path, monkeypatch):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    assert maintenance_routes._library_upgrade_count() is None
+    db.create_run(['art'], {})
+    # Still scanning: nothing found yet.
+    assert maintenance_routes._library_upgrade_count() is None
+    # A runner without a store (as in the other tests): not known.
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', FakeRunner())
+    assert maintenance_routes._library_upgrade_count() is None
+
+
+def test_library_upgrade_count_ready_is_what_the_scan_found(
+    tmp_path, monkeypatch
+):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    _scanned_run(db)
+    assert maintenance_routes._library_upgrade_count() == 3
+
+
+@pytest.mark.parametrize(
+    'state', [upgrade_store.STATE_RUNNING, upgrade_store.STATE_PAUSED]
+)
+def test_library_upgrade_count_running_or_paused_is_what_is_left(
+    tmp_path, monkeypatch, state
+):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    run_id = _scanned_run(db)
+    db.set_state(run_id, upgrade_store.STATE_RUNNING)
+    db.take_next(run_id)  # one running
+    job = db.take_next(run_id)
+    db.finish_job(run_id, job['file'], upgrade_store.JOB_DONE)
+    db.set_state(run_id, state)
+    # One finished; one running and one queued are still left.
+    assert maintenance_routes._library_upgrade_count() == 2
+
+
+@pytest.mark.parametrize(
+    'state', [upgrade_store.STATE_DONE, upgrade_store.STATE_CANCELLED]
+)
+def test_library_upgrade_count_done_or_cancelled_is_not_shown(
+    tmp_path, monkeypatch, state
+):
+    db = _upgrade_db(tmp_path, monkeypatch)
+    run_id = _scanned_run(db)
+    db.set_state(run_id, state)
+    assert maintenance_routes._library_upgrade_count() is None
+
+
+def test_low_bitrate_count_is_the_last_report(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_replacements', {})
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    assert low_bitrate_routes.report_total() is None
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        '_entries',
+        lambda: {
+            'a.mp3': {'file': 'a.mp3', 'bitrate': 96, 'size': 10},
+            'b.mp3': {'file': 'b.mp3', 'bitrate': 320, 'size': 10},
+        },
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes.lb,
+        'report_rows',
+        lambda entries, threshold: [
+            {'file': e['file'], 'size': e['size']}
+            for e in entries
+            if e['bitrate'] < threshold
+        ],
+    )
+    monkeypatch.setattr(low_bitrate_routes, '_sources', lambda rows, e: None)
+    monkeypatch.setattr(low_bitrate_routes, '_slskd_ready', lambda: False)
+    low_bitrate_routes._report(192)
+    assert low_bitrate_routes.report_total() == 1
+
+
+def test_low_bitrate_count_drops_as_replacements_finish(monkeypatch):
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', 2)
+    low_bitrate_routes._replaced_one()
+    assert low_bitrate_routes.report_total() == 1
+    low_bitrate_routes._replaced_one()
+    low_bitrate_routes._replaced_one()
+    assert low_bitrate_routes.report_total() == 0
+    # Before any report: still not known.
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    low_bitrate_routes._replaced_one()
+    assert low_bitrate_routes.report_total() is None
+
+
+@pytest.mark.parametrize('succeeds', [True, False])
+def test_a_finished_replacement_lowers_the_low_bitrate_count(
+    monkeypatch, tmp_path, succeeds
+):
+    from contextlib import asynccontextmanager  # noqa: PLC0415
+
+    file = 'Artist/Album/a.mp3'
+    monkeypatch.setattr(low_bitrate_routes, '_last_report_total', 3)
+    monkeypatch.setattr(
+        low_bitrate_routes, '_replacements', {file: {'state': 'queued'}}
+    )
+    monkeypatch.setattr(low_bitrate_routes, '_searches', {})
+    job = {}
+    monkeypatch.setattr(app_state.state, 'download_jobs', {'j1': job})
+    monkeypatch.setattr(app_state.state, 'loop', None)
+
+    async def no_broadcast(*args, **kwargs):
+        return None
+
+    async def turn(*args):
+        return True
+
+    @asynccontextmanager
+    async def running():
+        yield
+
+    async def publish(file, new, downloaded, user_id):
+        return {'new_file': 'Artist/Album/a.flac'}
+
+    def fetch(*args, **kwargs):
+        if not succeeds:
+            raise low_bitrate_routes.lb.UpgradeError('transfer_failed')
+        return tmp_path / 'download.flac'
+
+    monkeypatch.setattr(low_bitrate_routes, '_broadcast', no_broadcast)
+    monkeypatch.setattr(
+        low_bitrate_routes.download_service, 'queue_turn', turn
+    )
+    monkeypatch.setattr(low_bitrate_routes.queue_pause, 'running', running)
+    monkeypatch.setattr(
+        low_bitrate_routes.maintenance_slots, 'semaphore', lambda: None
+    )
+    monkeypatch.setattr(
+        low_bitrate_routes,
+        'resolve_library_file',
+        lambda f, ctx: tmp_path / 'a.mp3',
+    )
+    monkeypatch.setattr(low_bitrate_routes.lb, 'song_for_entry', lambda e: {})
+    monkeypatch.setattr(low_bitrate_routes.lb, 'fetch_candidate', fetch)
+    monkeypatch.setattr(
+        low_bitrate_routes.lb,
+        'place_upgrade',
+        lambda old, downloaded: (tmp_path / 'a.flac', {}),
+    )
+    monkeypatch.setattr(low_bitrate_routes, 'publish_replacement', publish)
+    monkeypatch.setattr(
+        low_bitrate_routes.library_events,
+        'announce_library_changed',
+        lambda: None,
+    )
+    asyncio.run(low_bitrate_routes._run('j1', {}, file, {}, {}, 1))
+    assert low_bitrate_routes._replacements[file]['state'] == (
+        'done' if succeeds else 'error'
+    )
+    assert low_bitrate_routes.report_total() == (2 if succeeds else 3)

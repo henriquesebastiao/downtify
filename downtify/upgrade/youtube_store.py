@@ -213,6 +213,17 @@ class YoutubeUpgradeStore:
                 if r['status'] in STATUSES
             }
 
+    def count(self, status: str) -> int:
+        """How many files have *status* (one indexed count)."""
+
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT COUNT(*) AS n FROM youtube_upgrade_files '
+                'WHERE status = ?',
+                (status,),
+            ).fetchone()
+        return int(row['n'] or 0)
+
     def reasons(self) -> list[dict[str, Any]]:
         """Why files failed, most frequent first."""
 

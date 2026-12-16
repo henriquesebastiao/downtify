@@ -12,7 +12,7 @@ Songs from YouTube saved as MP3 320 say 320 kbps but are really about 128–160 
 
 ## Opening the report
 
-In the **Library**, open **Upgrade library** and press **Open the report** under **Low-bitrate report**.
+Open it from **Maintenance → Low-bitrate report**.
 
 The report lists every lossy file under **256 kbps** (change it with **List files**: under 128, 160, 192, 256 or 320 kbps), lowest bitrate first. Each row shows the bitrate, format, size and, when Downtify knows, where the file came from (YouTube, SoundCloud, Soulseek…). Lossless files (FLAC) are never listed, and neither are files whose bitrate can't be read.
 

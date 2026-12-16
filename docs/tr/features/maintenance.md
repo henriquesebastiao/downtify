@@ -6,23 +6,23 @@ icon: lucide/activity
 
 Bazı işler kütüphanendeki her şarkıya dokunur: eksik şarkı sözlerini aramak, bozuk dosyaları aramak, ses seviyesini ölçmek. Büyük bir kütüphanede çok bellek kullanabilirler, küçük bir sunucuda ise birkaçı aynı anda belleğin tamamını doldurabilir. **Bakım** sayfası bu işleri tek yerde toplar ve **sırayla çalışmalarını** sağlar, böylece Downtify verdiğin bellekte kalır.
 
-Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.md#admins-and-users)). Kenar çubuğunda **Kuyruk**'tan hemen sonra yer alır. İşler çalışırken veya beklerken bu girişte bir sayı görünür.
+Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.md#admins-and-users)). Kenar çubuğunda **Kuyruk**'tan hemen sonra yer alır. İşler çalışırken veya beklerken bu girişte bir sayı görünür. **Kitaplık** içindeki **Kitaplığı iyileştir** düğmesi sayfayı doğrudan **Kitaplığı iyileştir** bölümünde açar.
 
 ## Sayfa neyi gösterir
 
 - **Bellek**: Downtify'ın şu an ne kadar bellek kullandığı, altında kalmaya çalıştığı **bütçe** ve varsa kapsayıcının sınırı. Bellek dolmaya başlayınca bir uyarı çıkar.
 - **Önerilen kapsayıcı sınırı**: kapsayıcıya ne kadar bellek verilmesi gerektiği. **Neden?** bu sayının her bir parçasının ne için olduğunu gösterir.
 - **Sıra**: büyük işler, birer birer.
-  - **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin.
+  - **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin. **Kitaplığı iyileştir**, **YouTube indirmelerini iyileştir** ve **Düşük bit hızı raporu** için bu, bu sayfanın aşağısındaki kendi bölümleridir.
   - **Sıradaki**, sonra numaralı işler: sırasını bekleyen işler, sırasıyla. **↑** ve **↓** bir işi yukarı ya da aşağı taşır, **✕** onu çıkarır. Sıra kaydedilir, yeniden başlatmadan sonra da aynı kalır.
   - **Sırayı duraklat**: çalışan iş biter, sonra **Sırayı sürdür**e basana kadar yeni bir iş başlamaz. Bu, indirmeleri duraklatmaktan ayrıdır.
   - **Bekletiliyor: bellek az**: bellek, sıradaki işin başlaması için fazla dolu. Bellek yettiğinde sıra kendiliğinden devam eder.
-- **Yeniden başlatma yüzünden durdu**: Downtify yeniden başladıktan sonra kendiliğinden devam edemeyen işler. Sayfanın kendisi başlatabildiği işlerde **Yeniden başlat** işi baştan başlatır. Aksi halde **Aç** seni işin ekranına götürür.
-- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma, ses seviyesi taraması, kayıtlı seçeneklerle Deezer'dan puanlar ve sanatçı resimlerini netleştirme). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine kendi ekranını açar. Zaten çalışan ya da bekleyen bir iş, düğme yerine **Çalışıyor** ya da **Sırada** gösterir.
+- **Yeniden başlatma yüzünden durdu**: Downtify yeniden başladıktan sonra kendiliğinden devam edemeyen işler. Sayfanın kendisi başlatabildiği işlerde **Yeniden başlat** işi baştan başlatır. Aksi halde **Aç** seni işin ekranına ya da bölümü varsa bu sayfadaki bölümüne götürür.
+- **Bir iş başlat**: seçim gerektirmeyen işler (Doktor'un sağlık kontrolü, bozuk şarkıları bulma, dönüştürülecek biçimleri bulma, ses seviyesi taraması, kayıtlı seçeneklerle Deezer'dan puanlar ve sanatçı resimlerini netleştirme). Seçim gerektiren işler, örneğin [kütüphane yükseltme](library-upgrade.md) ve [düşük bit hızı raporu](low-bitrate-report.md), bunun yerine bu sayfada kendi bölümlerine sahiptir: **Kitaplığı iyileştir**, **YouTube indirmelerini iyileştir** ve **Düşük bit hızı raporu**. Zaten çalışan ya da bekleyen bir iş, düğme yerine **Çalışıyor** ya da **Sırada** gösterir.
 - **Deezer’dan puanlar**: Navidrome’daki şarkılarına Deezer’daki popülerliğine göre yıldız verir; seçenekleri ve **Şimdi çalıştır** düğmesi buradadır. Eskiden **Ayarlar → Navidrome** altındaydı; bkz. [Deezer’dan puanlar](navidrome-ratings.md).
 - **Son işler**: biten, durdurulan, başarısız olan, atlanan ya da yeniden başlatma yüzünden duran son işler. Bir işin ihtiyaç duyduğu iş önce başarısız olursa ya da durdurulursa o iş **atlanır**; örneğin **Dönüştürülecek biçimleri bul**dan sonraki **MP3'e dönüştür**. Satırı nedenini söyler.
 
-Sayfa birkaç saniyede bir kendiliğinden yenilenir; bu yüzden yeniden yükledikten sonra veya başka bir cihazda doğrudur. Bu işlerin ekranları olduğu yerde kalır; artık bir iş sırasını beklerken bunu da söylerler.
+Sayfa birkaç saniyede bir kendiliğinden yenilenir; bu yüzden yeniden yükledikten sonra veya başka bir cihazda doğrudur. **Bellek** ve bu üç bölüm katlanır: bir bölümü açmak veya kapatmak için başlığına bas; sayfa hangilerinin açık olduğunu hatırlar. Kapalı bir bölüm de işinin ne kadar ilerlediğini ya da kaç şarkı bulduğunu gösterir. Diğer işlerin ekranları olduğu yerde kalır; artık bir iş sırasını beklerken bunu da söylerler.
 
 ## Hangi işler sırada bekler
 

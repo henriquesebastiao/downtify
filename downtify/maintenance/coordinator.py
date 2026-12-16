@@ -1119,7 +1119,11 @@ class Coordinator:
                 'interrupted': [dict(r) for r in self._interrupted],
                 'history': [dict(r) for r in self._history],
                 'kinds': {
-                    k: {'title': v.title, 'screen': v.screen}
+                    k: {
+                        'title': v.title,
+                        'screen': v.screen,
+                        'section': v.section,
+                    }
                     for k, v in HEAVY_KINDS.items()
                 },
             }

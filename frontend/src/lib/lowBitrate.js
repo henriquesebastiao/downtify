@@ -1,6 +1,7 @@
 // The low-bitrate report (downtify/upgrade/low_bitrate.py): files under a
 // bitrate and the Soulseek copies offered for them. Pure, so it's
-// unit-testable; the page is views/LowBitrateView.vue.
+// unit-testable; the page is components/maintenance/sections/
+// LowBitrateSection.vue.
 
 /** The bitrates the report can list files under (kbps). */
 export const THRESHOLDS = [128, 160, 192, 256, 320]
