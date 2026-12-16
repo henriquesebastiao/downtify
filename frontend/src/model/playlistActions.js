@@ -26,6 +26,7 @@ const createDescription = ref('')
 const createSourceUrl = ref('')
 const addOpen = ref(false)
 const addPlaylist = ref(null)
+const destinationFiles = ref([])
 const renameOpen = ref(false)
 const renamePlaylist = ref(null)
 const shareOpen = ref(false)
@@ -394,20 +395,16 @@ export function usePlaylistActions() {
 
   function addMenuItems(files) {
     const list = Array.isArray(files) ? files : [files]
-    const items = [
-      { heading: t('playlists.addTo') },
-      ...manuals().map((playlist) => ({
-        label: playlist.title,
-        icon: 'playlist',
-        action: () => addFiles(playlist, list),
-      })),
+    if (!list.length) return []
+    return [
       {
-        label: t('playlists.new'),
-        icon: 'plus',
-        action: () => openCreate(list),
+        label: t('actions.addToPlaylist'),
+        icon: 'playlist',
+        action: () => {
+          destinationFiles.value = list
+        },
       },
     ]
-    return items
   }
 
   async function downloadMissing(playlist) {
@@ -707,6 +704,7 @@ export function usePlaylistActions() {
     hideFiles,
     showHidden,
     addMenuItems,
+    destinationFiles,
     createOpen,
     createFiles,
     createName,
