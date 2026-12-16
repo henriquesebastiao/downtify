@@ -3326,6 +3326,7 @@ export default {
     task_loudness: '라우드니스 측정',
     task_low_bitrate: '낮은 비트레이트 보고서: 더 좋은 사본 찾기',
     task_youtube_upgrade: 'YouTube 다운로드 업그레이드',
+    task_covers: '재생목록 및 앨범 커버 개선',
     phase_start: '시작됨',
     phase_progress: '진행 상황',
     phase_finish: '완료됨',

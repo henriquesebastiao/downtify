@@ -3422,6 +3422,7 @@ export default {
     task_loudness: 'Μέτρηση ακουστότητας',
     task_low_bitrate: 'Αναφορά χαμηλού bitrate: αναζήτηση καλύτερων αντιγράφων',
     task_youtube_upgrade: 'Αναβάθμιση λήψεων από το YouTube',
+    task_covers: 'Βελτίωση εξωφύλλων λιστών και άλμπουμ',
     phase_start: 'Ξεκίνησε',
     phase_progress: 'Πρόοδος',
     phase_finish: 'Ολοκληρώθηκε',

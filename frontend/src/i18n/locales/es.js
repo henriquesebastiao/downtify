@@ -3396,6 +3396,7 @@ export default {
     task_loudness: 'Medición de sonoridad',
     task_low_bitrate: 'Informe de bitrate bajo: búsqueda de mejores copias',
     task_youtube_upgrade: 'Mejorar descargas de YouTube',
+    task_covers: 'Mejorar portadas de listas y álbumes',
     phase_start: 'Iniciada',
     phase_progress: 'Progreso',
     phase_finish: 'Terminada',

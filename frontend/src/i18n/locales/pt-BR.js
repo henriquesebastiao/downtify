@@ -3372,6 +3372,7 @@ export default {
     task_loudness: 'Medição de volume',
     task_low_bitrate: 'Relatório de bitrate baixo: busca de cópias melhores',
     task_youtube_upgrade: 'Melhorar downloads do YouTube',
+    task_covers: 'Melhorar capas de playlists e álbuns',
     phase_start: 'Iniciada',
     phase_progress: 'Progresso',
     phase_finish: 'Concluída',

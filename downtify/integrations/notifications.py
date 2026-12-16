@@ -9,9 +9,10 @@ never carry them, and the page only learns whether each one is set.
 Two kinds of news reach the channels:
 
 * **Tasks** - the long jobs (Doctor, Library upgrade, star ratings, the
-  Wanted catch-up, backups, the loudness scan, the low-bitrate search
-  and the YouTube downloads upgrade). Their routes already keep a live job
-  record for the page; :func:`register_source` hands the dispatcher a
+  Wanted catch-up, backups, the loudness scan, the low-bitrate search,
+  the YouTube downloads upgrade and the cover check). Their routes
+  already keep a live job record for the page; :func:`register_source`
+  hands the dispatcher a
   function that reads it, and :class:`Dispatcher` compares each reading
   with the last one to say when a task started, moved on, finished or
   failed. So the jobs need no notification calls of their own.
@@ -56,11 +57,12 @@ TASKS = (
     'loudness',
     'low_bitrate',
     'youtube_upgrade',
+    'covers',
 )
 #: Tasks added after channels were first saved (2026-12). A saved channel
 #: that never saw one (``known_tasks`` lacks it) follows it, like the
 #: tasks it was saved with.
-_ADDED_TASKS = ('loudness', 'low_bitrate', 'youtube_upgrade')
+_ADDED_TASKS = ('loudness', 'low_bitrate', 'youtube_upgrade', 'covers')
 #: What a channel hears about a task.
 PHASES = ('start', 'progress', 'finish', 'fail')
 #: One-off events.

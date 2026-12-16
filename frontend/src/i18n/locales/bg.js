@@ -3347,6 +3347,7 @@ export default {
     task_loudness: 'Измерване на силата на звука',
     task_low_bitrate: 'Отчет за нисък битрейт: търсене на по-добри копия',
     task_youtube_upgrade: 'Подобри изтеглянията от YouTube',
+    task_covers: 'Подобряване на обложките на плейлисти и албуми',
     phase_start: 'Започната',
     phase_progress: 'Напредък',
     phase_finish: 'Завършена',

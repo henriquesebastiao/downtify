@@ -3149,6 +3149,7 @@ export default {
     task_loudness: '响度测量',
     task_low_bitrate: '低码率报告：查找更好的版本',
     task_youtube_upgrade: '升级 YouTube 下载',
+    task_covers: '升级播放列表和专辑封面',
     phase_start: '已开始',
     phase_progress: '进度',
     phase_finish: '已完成',

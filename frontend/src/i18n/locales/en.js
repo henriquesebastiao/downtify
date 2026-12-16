@@ -3306,6 +3306,7 @@ export default {
     task_loudness: 'Loudness scan',
     task_low_bitrate: 'Low-bitrate report: searching for better copies',
     task_youtube_upgrade: 'Upgrade YouTube downloads',
+    task_covers: 'Upgrade playlist and album covers',
     phase_start: 'Started',
     phase_progress: 'Progress',
     phase_finish: 'Finished',

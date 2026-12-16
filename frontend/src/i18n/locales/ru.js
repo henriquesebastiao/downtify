@@ -3730,6 +3730,7 @@ export default {
     task_loudness: 'Измерение громкости',
     task_low_bitrate: 'Отчёт о низком битрейте: поиск лучших копий',
     task_youtube_upgrade: 'Улучшить загрузки с YouTube',
+    task_covers: 'Улучшить обложки плейлистов и альбомов',
     phase_start: 'Начата',
     phase_progress: 'Ход выполнения',
     phase_finish: 'Завершена',

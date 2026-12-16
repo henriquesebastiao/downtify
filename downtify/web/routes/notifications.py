@@ -544,6 +544,61 @@ def youtube_upgrade_tasks() -> list[Task]:
     ]
 
 
+def cover_tasks() -> list[Task]:
+    """The latest check of the playlist and album covers (Maintenance or
+    Settings > Library): running, then finished, stopped or failed with
+    what it found."""
+
+    status = cover_upgrade.check.status()
+    state = status.get('state')
+    if state not in {'running', 'done', 'stopped', 'failed'}:
+        return []
+    look_only = bool(status.get('look_only'))
+    counts = status.get('counts') or {}
+    if state == 'running':
+        step = (
+            'Album folders'
+            if status.get('phase') == 'albums'
+            else 'Watched playlists'
+        )
+    else:
+        step = ''
+    first = (
+        ('Could be bigger', 'can_upgrade')
+        if look_only
+        else ('Upgraded', 'upgraded')
+    )
+    summary = [
+        (label, f'{int(counts.get(key) or 0):,}')
+        for label, key in (
+            first,
+            ('Already the best', 'best'),
+            ('Without a picture', 'none'),
+            ('Failed', 'failed'),
+        )
+    ]
+    return [
+        Task(
+            key=f'covers:{status.get("started_at") or "check"}',
+            kind='covers',
+            title='Covers: '
+            + (
+                'checking playlist and album pictures'
+                if look_only
+                else 'upgrading playlist and album pictures'
+            ),
+            state=state,
+            done=int(status.get('done') or 0),
+            total=int(status.get('total') or 0),
+            step=step,
+            summary=summary,
+            error=str(status.get('error') or 'The check failed')
+            if state == 'failed'
+            else '',
+        )
+    ]
+
+
 SOURCES = {
     'doctor': doctor_tasks,
     'ratings': ratings_tasks,
@@ -552,44 +607,12 @@ SOURCES = {
     'loudness': loudness_tasks,
     'low_bitrate': low_bitrate_tasks,
     'youtube_upgrade': youtube_upgrade_tasks,
-}
-
-
-def cover_tasks() -> list[Task]:
-    """The playlist and album cover check while it runs; same use as
-    :func:`loudness_tasks`."""
-
-    status = cover_upgrade.check.status()
-    if status.get('state') != 'running':
-        return []
-    return [
-        Task(
-            key='covers:check',
-            kind='covers',
-            title='Covers: '
-            + (
-                'checking playlist and album pictures'
-                if status.get('look_only')
-                else 'upgrading playlist and album pictures'
-            ),
-            state='running',
-            done=int(status.get('done') or 0),
-            total=int(status.get('total') or 0),
-            step='Album folders'
-            if status.get('phase') == 'albums'
-            else 'Watched playlists',
-        )
-    ]
-
-
-#: What the Maintenance page and the coordinator see: every source the
-#: notifications have, and the ones that only they read.
-MAINTENANCE_SOURCES = {
-    **SOURCES,
-    'loudness': loudness_tasks,
-    'low_bitrate': low_bitrate_tasks,
     'covers': cover_tasks,
 }
+
+#: What the Maintenance page and the coordinator see: every job that
+#: notifies (each Maintenance job is a notification task).
+MAINTENANCE_SOURCES = SOURCES
 
 
 def maintenance_tasks() -> list[Task]:
@@ -730,6 +753,7 @@ def answer(name: str, options: dict[str, Any]) -> Message:
             'loudness',
             'low_bitrate',
             'youtube_upgrade',
+            'covers',
             'queue',
         }:
             return Message(title='Pick a task: doctor, upgrade, ratings…')
@@ -755,6 +779,8 @@ def answer(name: str, options: dict[str, Any]) -> Message:
         return _task_answer(
             youtube_upgrade_tasks(), 'No YouTube downloads upgrade yet.'
         )
+    if name == 'covers':
+        return _task_answer(cover_tasks(), 'No cover check yet.')
     return Message(
         title='Downtify commands',
         text='\n'.join(f'`{cmd}` {what}' for cmd, what in HELP_LINES),

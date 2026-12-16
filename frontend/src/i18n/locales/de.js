@@ -3441,6 +3441,7 @@ export default {
     task_low_bitrate:
       'Bericht zu niedriger Bitrate: Suche nach besseren Kopien',
     task_youtube_upgrade: 'YouTube-Downloads verbessern',
+    task_covers: 'Playlist- und Album-Cover verbessern',
     phase_start: 'Gestartet',
     phase_progress: 'Fortschritt',
     phase_finish: 'Fertig',

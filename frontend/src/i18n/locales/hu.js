@@ -3377,6 +3377,7 @@ export default {
     task_loudness: 'Hangosság mérése',
     task_low_bitrate: 'Alacsony bitráta jelentés: jobb példányok keresése',
     task_youtube_upgrade: 'YouTube-letöltések feljavítása',
+    task_covers: 'Lejátszási listák és albumok borítóinak javítása',
     phase_start: 'Elindult',
     phase_progress: 'Haladás',
     phase_finish: 'Kész',

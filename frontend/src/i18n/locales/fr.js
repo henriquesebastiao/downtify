@@ -3425,6 +3425,7 @@ export default {
     task_low_bitrate:
       'Rapport de faible débit : recherche de meilleures copies',
     task_youtube_upgrade: 'Améliorer les téléchargements YouTube',
+    task_covers: "Améliorer les pochettes de playlists et d'albums",
     phase_start: 'Démarrée',
     phase_progress: 'Progression',
     phase_finish: 'Terminée',

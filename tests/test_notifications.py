@@ -108,8 +108,15 @@ def test_new_tasks_reach_old_channels_once_then_stay_as_saved():
         'loudness',
         'low_bitrate',
         'youtube_upgrade',
+        'covers',
     ]
     assert old['channels']['ntfy']['known_tasks'] == list(notifications.TASKS)
+    # Saved once the first new tasks existed: it gets only the later one.
+    known = [t for t in notifications.TASKS if t != 'covers']
+    later = notifications.effective({
+        'channels': {'ntfy': {'tasks': ['doctor'], 'known_tasks': known}}
+    })
+    assert later['channels']['ntfy']['tasks'] == ['doctor', 'covers']
     # Unticked after that: it stays off.
     saved = notifications.effective({
         'channels': {

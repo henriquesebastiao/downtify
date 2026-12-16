@@ -878,3 +878,40 @@ def test_cover_task_while_it_runs(monkeypatch):
         'Album folders',
     )
     assert task.title.startswith('Covers')
+
+
+def test_cover_task_reports_its_finish(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check,
+        'status',
+        lambda: {
+            'state': 'done',
+            'look_only': True,
+            'done': 9,
+            'total': 9,
+            'started_at': '2026-12-15T10:00:00+00:00',
+            'counts': {'can_upgrade': 3, 'best': 5, 'none': 1, 'failed': 0},
+        },
+    )
+    (task,) = notification_routes.cover_tasks()
+    assert task.key == 'covers:2026-12-15T10:00:00+00:00'
+    assert (task.state, task.step) == ('done', '')
+    assert task.summary[0] == ('Could be bigger', '3')
+    assert 'covers' in notification_routes.SOURCES
+
+
+def test_cover_task_failure_says_why(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check,
+        'status',
+        lambda: {'state': 'failed', 'error': 'disk gone', 'counts': {}},
+    )
+    (task,) = notification_routes.cover_tasks()
+    assert (task.state, task.error) == ('failed', 'disk gone')
+
+
+def test_no_cover_task_before_a_check(monkeypatch):
+    monkeypatch.setattr(
+        cover_upgrade.check, 'status', lambda: {'state': 'idle'}
+    )
+    assert notification_routes.cover_tasks() == []

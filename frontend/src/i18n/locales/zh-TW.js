@@ -3183,6 +3183,7 @@ export default {
     task_loudness: '響度測量',
     task_low_bitrate: '低位元率報告：尋找更好的版本',
     task_youtube_upgrade: '升級 YouTube 下載',
+    task_covers: '升級播放清單和專輯封面',
     phase_start: '已開始',
     phase_progress: '進度',
     phase_finish: '已完成',
