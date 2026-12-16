@@ -352,6 +352,7 @@ import {
   choiceFor,
   errorKey,
   qualityLabel,
+  refusedOf,
   replaceItems,
   replacementPhase,
   searching,
@@ -466,15 +467,17 @@ async function replace(files) {
   busy.value = true
   error.value = ''
   try {
-    for (let i = 0; i < items.length; i += 50) {
-      const { data } = await API.lowBitrateReplace(items.slice(i, i + 50))
-      if (data.refused?.length) {
-        const first = data.refused[0]
-        error.value = t('lowBitrate.refused', {
-          count: data.refused.length,
-          reason: t(errorKey(first.code)),
-        })
-      }
+    // Chunks that wait their turn behind other library jobs are said
+    // once for the whole click.
+    const answers = await sendInChunks(items, 50, (chunk) =>
+      API.lowBitrateReplace(chunk)
+    )
+    const refused = refusedOf(answers)
+    if (refused.length) {
+      error.value = t('lowBitrate.refused', {
+        count: refused.length,
+        reason: t(errorKey(refused[0].code)),
+      })
     }
     selected.value = selected.value.filter((file) => !files.includes(file))
     await load()

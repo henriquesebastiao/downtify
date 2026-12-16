@@ -1315,10 +1315,18 @@ def seconds_until_hour(now: datetime, hour: int = NIGHTLY_HOUR) -> float:
 def start_nightly() -> bool:
     """The nightly run, when it is on: up to :data:`NIGHTLY_BATCH` files
     for the admin who turned it on. Not when slskd or the music trash is
-    off, or a run is already going."""
+    off, or a run is already going. It takes its turn with the other
+    library jobs: it joins the end of the maintenance line, which starts
+    it when the jobs before it are done."""
 
+    from downtify.maintenance import gate  # noqa: PLC0415
     from downtify.services import state as app_state  # noqa: PLC0415
     from downtify.web.routes import low_bitrate as routes  # noqa: PLC0415
+
+    # Registers the kind the line starts it as.
+    from downtify.web.routes import (  # noqa: F401, PLC0415
+        youtube_upgrade as _youtube_routes,
+    )
 
     run = runner()
     store = run._store()
@@ -1332,7 +1340,16 @@ def start_nightly() -> bool:
     if not routes._slskd_ready() or app_state.state.library_trash is None:
         logger.info('YouTube upgrade: nightly run skipped, slskd or trash off')
         return False
-    return run.start(int(state['user_id']), limit=NIGHTLY_BATCH, nightly=True)
+    started = gate.queue_scheduled_or_start(
+        'youtube_upgrade',
+        {
+            'user_id': int(state['user_id']),
+            'limit': NIGHTLY_BATCH,
+            'nightly': True,
+        },
+    )
+    # None: it waits its turn on the line.
+    return True if started is None else bool(started)
 
 
 async def youtube_upgrade_nightly_loop(

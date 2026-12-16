@@ -23,11 +23,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
 from pydantic import BaseModel
 
+from downtify.discovery import artist_art_sharpen
 from downtify.integrations import notifications
 from downtify.integrations.discord_bot import DiscordBot
 from downtify.integrations.notifications import (
     Message,
     Task,
+    TaskList,
     dispatcher,
     progress_bar,
 )
@@ -38,6 +40,7 @@ from downtify.services import state as app_state
 from downtify.upgrade import youtube_upgrade as yu
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
+from downtify.web.routes import library_tools as library_tools_routes
 from downtify.web.routes import low_bitrate as low_bitrate_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import wanted as wanted_routes
@@ -59,10 +62,11 @@ DOCTOR_TITLES = {
     'broken': 'Doctor: find broken songs',
     'redownload': 'Doctor: download broken songs again',
     'leftovers_clean': 'Doctor: remove broken-song leftovers',
+    'albums': 'Doctor album scan',
 }
 
 #: The Doctor's progress steps (``doctor_routes._step``) in words, as
-#: the page shows them; an unknown step is shown as it is.
+#: the page shows them; an unknown step is not shown (never its raw key).
 DOCTOR_STEPS = {
     'starting': 'Starting',
     'library': 'Reading the library',
@@ -83,6 +87,11 @@ DOCTOR_STEPS = {
     'convert_publish': 'Updating the library',
     'broken_list': 'Listing the library’s files',
     'broken_read': 'Checking each song',
+    'broken_decode': 'Decoding each song',
+    'albums_list': 'Reading the library',
+    'albums_check': 'Looking albums up',
+    'dedupe_group': 'Merging duplicate songs',
+    'dedupe_publish': 'Updating the library',
     'redownload': 'Downloading songs again',
     'leftovers_clean': 'Removing leftovers',
 }
@@ -273,7 +282,8 @@ def doctor_tasks() -> list[Task]:
     )
     if task is None:
         return []
-    task.step = DOCTOR_STEPS.get(task.step, task.step)
+    task.step_key = task.step
+    task.step = DOCTOR_STEPS.get(task.step, '')
     summary = _DOCTOR_SUMMARIES.get(kind)
     if summary is not None:
         task.summary = summary(job.get('result'))
@@ -673,12 +683,109 @@ SOURCES = {
 MAINTENANCE_SOURCES = SOURCES
 
 
-def maintenance_tasks() -> list[Task]:
-    tasks: list[Task] = []
+def low_bitrate_replace_tasks() -> list[Task]:
+    """The Low bitrate page's latest replacements: running while any of
+    its files is queued, downloading or being placed."""
+
+    run = low_bitrate_routes.replace_report()
+    if not run:
+        return []
+    total = int(run['total'])
+    if run['active']:
+        state = 'running'
+    elif total and int(run['failed']) == total:
+        state = 'failed'
+    else:
+        state = 'done'
+    return [
+        Task(
+            key=f'low_bitrate_replace:{run["id"]}',
+            kind='low_bitrate',
+            title='Low bitrate: replacing with better copies',
+            state=state,
+            done=int(run['done']) + int(run['failed']),
+            total=total,
+            summary=[
+                ('Replaced', f'{int(run["done"]):,}'),
+                ('Failed', f'{int(run["failed"]):,}'),
+            ],
+            error='Every replacement failed' if state == 'failed' else '',
+        )
+    ]
+
+
+def replace_audio_tasks() -> list[Task]:
+    """Replace audio (a video or an uploaded file): the latest few, so the
+    maintenance line sees the one it started running until it ends."""
+
+    return [
+        Task(
+            key=f'replace_audio:{run["id"]}',
+            kind='replace_audio',
+            title=f'Replace audio: {run["file"]}',
+            state=run['state'],
+            error=run['error'] if run['state'] == 'failed' else '',
+        )
+        for run in library_tools_routes.replace_runs()
+    ]
+
+
+def artist_art_sharpen_tasks() -> list[Task]:
+    """The daily pass that swaps saved artist pictures for sharper ones:
+    the latest, running until it ends."""
+
+    run = artist_art_sharpen.run_report()
+    if not run:
+        return []
+    if run['active']:
+        state = 'running'
+    elif run['error']:
+        state = 'failed'
+    else:
+        state = 'done'
+    return [
+        Task(
+            key=f'artist_art:{run["id"]}',
+            kind='artist_art',
+            title='Sharpen artist pictures',
+            state=state,
+            summary=[
+                ('Made sharper', f'{int(run["replaced"]):,}'),
+                ('Already the sharpest', f'{int(run["kept"]):,}'),
+            ],
+            error=run['error'],
+        )
+    ]
+
+
+#: What the Maintenance page and the coordinator see: the sources the
+#: notifications read, and the library jobs that send no notifications
+#: of their own (they have no notification setting yet).
+MAINTENANCE_SOURCES = {
+    **SOURCES,
+    'low_bitrate_replace': low_bitrate_replace_tasks,
+    'replace_audio': replace_audio_tasks,
+    'artist_art': artist_art_sharpen_tasks,
+}
+
+
+#: The ``Task.kind`` of a source's tasks, where it is not the source's
+#: own name.
+_SOURCE_KINDS = {'low_bitrate_replace': 'low_bitrate'}
+
+
+def maintenance_tasks() -> TaskList:
+    """Every source's tasks. A source that fails is left out, and its
+    task kind is listed in ``failed_kinds``: its tasks are missing from
+    this reading, not gone (the coordinator must not take an old one
+    for new when the source answers again)."""
+
+    tasks = TaskList()
     for name, source in MAINTENANCE_SOURCES.items():
         try:
             tasks.extend(source())
         except Exception:
+            tasks.failed_kinds.add(_SOURCE_KINDS.get(name, name))
             logger.opt(exception=True).debug(
                 'maintenance: reading {} failed', name
             )

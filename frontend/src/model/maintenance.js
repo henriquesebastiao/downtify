@@ -15,7 +15,7 @@ import {
 import { t } from '/src/i18n'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
-import { useUi } from '/src/model/ui'
+import { onWaiting } from '/src/model/waiting'
 
 const PAGE_MS = 3000
 const BADGE_MS = 30000
@@ -32,6 +32,49 @@ export function badgeCount(data) {
 }
 
 const badge = computed(() => badgeCount(view.value))
+
+/**
+ * Whether a job kind already runs or waits on the queue: 'running',
+ * 'waiting', or '' (then the page may offer to start it).
+ */
+export function queueState(data, kind) {
+  if (!data || !kind) return ''
+  if ((data.running || []).some((job) => job.heavy && job.kind === kind)) {
+    return 'running'
+  }
+  if ((data.waiting || []).some((job) => job.kind === kind)) return 'waiting'
+  return ''
+}
+
+/** A message, or '' when the language has no text for that key. */
+function known(translate, key) {
+  const text = translate(key)
+  return text === key ? '' : text
+}
+
+/**
+ * The step a running job is at, in the reader's language when the server
+ * gave its key (the Doctor's steps), else its own words; a key with
+ * no text anywhere shows nothing.
+ */
+export function stepText(job, translate = t) {
+  const said = job?.step_key
+    ? known(translate, `doctor.step.${job.step_key}`)
+    : ''
+  return said || job?.step || ''
+}
+
+/**
+ * Why a job failed: a refused start's code in the reader's language,
+ * else the server's own text.
+ */
+export function errorText(job, translate = t) {
+  if (job?.error_code) {
+    const text = known(translate, `doctor.error.${job.error_code}`)
+    if (text) return text
+  }
+  return job?.error || ''
+}
 
 /** How full the memory budget is, in whole percent; null if unknown. */
 export function memoryPercent(memory) {
@@ -60,53 +103,18 @@ export function formatBytes(bytes) {
   return `${Math.round(bytes / 1024 ** 2)} MB`
 }
 
-/** A 202 `{waiting: true, ...}` from a job's start route. */
-export function isWaiting(res) {
-  return res?.status === 202 && Boolean(res?.data?.waiting)
-}
-
-/**
- * When a start route answered "waiting in line", say so once and return
- * true: the body is not the job's state, so the caller must not use it.
- */
-export function notifyWaiting(res) {
-  if (!isWaiting(res)) return false
-  const position = res.data.position
-  useUi().toast(t('maintenance.waitingToast', { n: position }), {
-    action: {
-      label: t('maintenance.open'),
-      run: () =>
-        import('/src/router').then((m) => m.default.push('/maintenance')),
-    },
-    timeout: 8000,
-  })
-  load()
-  return true
-}
-
-/**
- * Use a start route's answer as the job's state, unless it says the job
- * is waiting in line (then: one toast, `apply` is not called).
- * Returns true when the answer was applied.
- */
-export function applyUnlessWaiting(res, apply) {
-  if (notifyWaiting(res)) return false
-  apply(res.data)
-  return true
-}
-
-/**
- * Send `files` in chunks; if any chunk was kept in line, say so once
- * for the whole click rather than once per chunk.
- */
-export async function sendInChunks(files, size, send) {
-  let waiting = null
-  for (let i = 0; i < files.length; i += size) {
-    const res = await send(files.slice(i, i + size))
-    if (isWaiting(res)) waiting = res
-  }
-  if (waiting) notifyWaiting(waiting)
-}
+// The answers of start routes that wait in line live in waiting.js (no
+// sign-in state there, so download and settings models can use them);
+// they are re-exported here, and a waiting answer refreshes this view.
+export {
+  applyUnlessWaiting,
+  isWaiting,
+  notifyWaiting,
+  sendInChunks,
+  startedBody,
+  waitingText,
+} from '/src/model/waiting'
+onWaiting(() => load())
 
 async function load() {
   loading.value = true
@@ -128,7 +136,29 @@ async function start(kind) {
 }
 
 async function remove(runId) {
-  await API.removeMaintenanceRun(runId)
+  try {
+    await API.removeMaintenanceRun(runId)
+  } finally {
+    // Also when it was refused (it started meanwhile): show the line as
+    // it is now.
+    await load()
+  }
+}
+
+/** Put a waiting run at `position` in line (1 = next), then read again. */
+async function moveRun(runId, position) {
+  try {
+    await API.moveMaintenanceRun(runId, position)
+  } finally {
+    // Also after a 404 (it started or was removed meanwhile): show the
+    // line as it is now.
+    await load()
+  }
+}
+
+/** Pause or resume the queue, then read again. */
+async function setPaused(paused) {
+  await API.pauseMaintenance(paused)
   await load()
 }
 
@@ -185,5 +215,15 @@ export function useMaintenance({ fast = false } = {}) {
       else schedule()
     })
   }
-  return { view, loading, failed, load, start, remove, badge }
+  return {
+    view,
+    loading,
+    failed,
+    load,
+    start,
+    remove,
+    moveRun,
+    setPaused,
+    badge,
+  }
 }

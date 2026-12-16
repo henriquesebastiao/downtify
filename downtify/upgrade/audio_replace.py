@@ -43,6 +43,7 @@ import contextlib
 import os
 import shutil
 import subprocess
+import uuid
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -421,11 +422,18 @@ def upload_format(name: str) -> str:
     return fmt
 
 
-def upload_staging_path(target: Path, fmt: str) -> Path:
+def upload_staging_path(
+    target: Path, fmt: str, *, unique: bool = False
+) -> Path:
     """Where an upload for *target* is written while it arrives: beside
-    it, under a name the library scan skips."""
+    it, under a name the library scan skips. *unique*: a name of its own
+    (an upload that waits its turn is kept there, and must never be
+    written over by another one for the same song)."""
 
-    return target.with_name(f'{staging_basename(target)}.upload.{fmt}')
+    token = f'.{uuid.uuid4().hex[:8]}' if unique else ''
+    return target.with_name(
+        f'{staging_basename(target)}.upload{token}.{fmt}'
+    )
 
 
 def _ffmpeg() -> Optional[str]:

@@ -384,6 +384,26 @@ class Task:
     step: str = ''
     summary: list[tuple[str, str]] = field(default_factory=list)
     error: str = ''
+    #: The job's own key for ``step`` (the Doctor's), when it has one:
+    #: a page can say the step in the reader's language.
+    step_key: str = ''
+
+
+class TaskList(list):
+    """A reading of the task sources: the tasks, and the task kinds whose
+    source failed to answer (their tasks are missing, not gone)."""
+
+    def __init__(
+        self, tasks: Any = (), failed_kinds: Optional[set[str]] = None
+    ) -> None:
+        super().__init__(tasks)
+        self.failed_kinds: set[str] = set(failed_kinds or ())
+
+
+def failed_kinds(tasks: Any) -> set[str]:
+    """The task kinds a reading could not see (empty for a plain list)."""
+
+    return set(getattr(tasks, 'failed_kinds', ()) or ())
 
 
 _STATE_TEXT = {

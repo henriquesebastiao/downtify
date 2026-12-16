@@ -9,18 +9,24 @@ start the ones that need no options. The turn-taking itself is in
     Start (or queue) a job that needs no options.
 ``DELETE /api/maintenance/runs/{run_id}``
     Drop a waiting or interrupted run from the lists.
+``POST /api/maintenance/runs/{run_id}/move``
+    Put a waiting run at a place in the line (body ``{"position": n}``).
+``POST /api/maintenance/pause``
+    Pause or resume the line (body ``{"paused": bool}``).
 """
 
 from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
+from pydantic import BaseModel
 
 from downtify.core import paths
+from downtify.discovery import artist_art_sharpen
 from downtify.integrations import notifications
 from downtify.library.catalog import list_library_entries
 from downtify.maintenance import coordinator as coordinator_module
@@ -34,9 +40,11 @@ from downtify.maintenance.coordinator import (
 from downtify.maintenance.memory import MemoryReading, recommend_limit
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
+from downtify.web.routes import artists as _artists_routes  # noqa: F401
 from downtify.web.routes import covers as covers_routes
 from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import library_tools as library_tools_routes
+from downtify.web.routes import navidrome_ratings as ratings_routes
 from downtify.web.routes import notifications as notifications_routes
 
 router = APIRouter(
@@ -53,6 +61,9 @@ STARTABLE_NOW = (
     'doctor_broken',
     'doctor_formats',
     'loudness',
+    # With the saved options, as the repeat schedule runs them.
+    'ratings',
+    'artist_art_sharpen',
     'cover_upgrade',
 )
 
@@ -159,18 +170,26 @@ def _view(coord: Coordinator) -> dict[str, Any]:
     ) + maintenance_slots.dedicated(app_state.state.settings)
     rec = recommend_limit(_songs(), parallel)
     tasks = raw['tasks']
+    # The queue's own runs, by the task each is joined to.
+    owners = {
+        r['task_key']: HEAVY_KINDS.get(r['kind'])
+        for r in raw['running']
+        if r.get('task_key')
+    }
     running = []
     for task in tasks:
         if task.state != 'running':
             continue
-        kind = _matching_kind(task)
+        kind = owners.get(task.key) or _matching_kind(task)
         running.append({
             'key': task.key,
             'kind': kind.kind if kind else task.kind,
-            'title': task.title,
+            # One title per job: the board's, as in line and in Recent.
+            'title': kind.title if kind else task.title,
             'done': task.done,
             'total': task.total,
             'step': task.step,
+            'step_key': task.step_key,
             'eta_seconds': coord.eta_seconds(task.key, task.done, task.total)
             if kind
             else None,
@@ -178,6 +197,25 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             'screen': kind.screen
             if kind
             else _SCREENS.get(task.kind, 'Settings'),
+        })
+    shown = {row['key'] for row in running}
+    for run in raw['running']:
+        # Started, but its task is not seen running (yet, or any more:
+        # the next reading ends it). It still holds the queue's turn.
+        if run.get('task_key') in shown:
+            continue
+        info = _kind_info(run['kind'])
+        running.append({
+            'key': f'run:{run["run_id"]}',
+            'kind': run['kind'],
+            'title': info['title'],
+            'done': 0,
+            'total': 0,
+            'step': '',
+            'step_key': '',
+            'eta_seconds': None,
+            'heavy': True,
+            'screen': info['screen'],
         })
     return {
         'checked_at': raw['checked_at'],
@@ -194,6 +232,8 @@ def _view(coord: Coordinator) -> dict[str, Any]:
             'gb': rec.gb,
             'parts': [{'key': k, 'mib': mib} for k, mib in rec.parts],
         },
+        'paused': raw['paused'],
+        'held': raw['held'],
         'running': running,
         'waiting': [
             {
@@ -224,6 +264,15 @@ def _view(coord: Coordinator) -> dict[str, Any]:
                 'started_at': r.get('started_at'),
                 'finished_at': r.get('finished_at'),
                 'error': r.get('error'),
+                # A refused start's code: the page says it in the
+                # reader's language.
+                'error_code': r.get('error_code'),
+                # A skipped run: the job it needed and how that ended.
+                'cause_kind': r.get('cause_kind'),
+                'cause_title': _kind_info(r['cause_kind'])['title']
+                if r.get('cause_kind')
+                else None,
+                'cause_state': r.get('cause_state'),
             }
             for r in raw['history']
         ],
@@ -264,19 +313,27 @@ def _starter(kind: str) -> tuple[Callable[[], Any], bool]:
 
 @router.post('/start/{kind}')
 async def maintenance_start(kind: str) -> Any:
+    """Start (or queue) a job with no options: the kind's own ``build``
+    makes it, with what the job's page would choose by default. The
+    refusals its own page gives (the same Doctor job already running or
+    waiting, a running scan) still answer at once."""
+
     if kind not in STARTABLE_NOW:
         raise HTTPException(status_code=404, detail='Unknown job')
     _require()
-    start, on_loop = _starter(kind)
     if kind.startswith('doctor_'):
-        if doctor_routes._busy():
-            raise HTTPException(409, detail={'code': 'doctor_busy'})
-        start = doctor_routes.when_free(start)
+        doctor_routes.refuse_if_running(kind)
+        if kind == 'doctor_formats':
+            doctor_routes.formats_starter()  # no saved formats: 400
     elif kind == 'loudness':
         await library_tools_routes.refuse_if_loudness_active()
+    elif kind == 'ratings':
+        ratings_routes.refuse_now()
+    elif kind == 'artist_art_sharpen' and artist_art_sharpen.running():
+        raise HTTPException(409, detail={'code': 'already_running'})
     elif kind == 'cover_upgrade':
         covers_routes.refuse_if_running()
-    return await gate.run(kind, start, on_loop=on_loop)
+    return await gate.run(kind, options={})
 
 
 @router.delete('/runs/{run_id}')
@@ -285,3 +342,25 @@ async def maintenance_remove(run_id: str) -> dict[str, Any]:
     if not coord.remove(run_id):
         raise HTTPException(status_code=404, detail='No such run')
     return {'removed': run_id}
+
+
+class MoveBody(BaseModel):
+    position: int
+
+
+class PauseBody(BaseModel):
+    paused: bool
+
+
+@router.post('/runs/{run_id}/move')
+async def maintenance_move(run_id: str, body: MoveBody) -> dict[str, Any]:
+    coord = _require()
+    if not coord.move(run_id, body.position):
+        raise HTTPException(status_code=404, detail='No such waiting run')
+    return {'moved': run_id}
+
+
+@router.post('/pause')
+async def maintenance_pause(body: PauseBody) -> dict[str, Any]:
+    _require().set_paused(body.paused)
+    return {'paused': body.paused}

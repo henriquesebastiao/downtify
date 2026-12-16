@@ -661,7 +661,7 @@ def test_doctor_source_reads_the_job(monkeypatch):
         'id': 'abc',
         'kind': 'health',
         'state': 'running',
-        'progress': {'done': 3, 'total': 9, 'step': 'files'},
+        'progress': {'done': 3, 'total': 9, 'step': 'library'},
     }
     monkeypatch.setattr(notification_routes.doctor_routes, '_job', job)
     (task,) = notification_routes.doctor_tasks()
@@ -671,8 +671,9 @@ def test_doctor_source_reads_the_job(monkeypatch):
         'running',
         3,
         9,
-        'files',
+        'Reading the library',
     )
+    assert task.step_key == 'library'
     job.update(state='failed', error={'code': 'x', 'message': 'boom'})
     (task,) = notification_routes.doctor_tasks()
     assert (task.state, task.error) == ('failed', 'boom')
@@ -1011,3 +1012,22 @@ def test_failed_backup_is_reported(monkeypatch):
     assert calls == [
         (('backup', 'Backup'), {'failed': True, 'error': 'disk full'})
     ]
+
+
+def test_maintenance_tasks_says_which_sources_failed(monkeypatch):
+    def broken():
+        raise RuntimeError('boom')
+
+    monkeypatch.setattr(
+        notification_routes,
+        'MAINTENANCE_SOURCES',
+        {
+            'doctor': broken,
+            'low_bitrate_replace': broken,
+            'loudness': lambda: [],
+        },
+    )
+    tasks = notification_routes.maintenance_tasks()
+    assert list(tasks) == []
+    # By task kind: the replacements are Low bitrate tasks.
+    assert tasks.failed_kinds == {'doctor', 'low_bitrate'}
