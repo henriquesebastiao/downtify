@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Ouvrez **Paramètres** dans la barre latérale (sur téléphone : **Plus → Paramètres**). La page est divisée en sections — Général, Sources audio, Téléchargements et fichiers, Tags et paroles, Navidrome, Bibliothèque et À propos. Les modifications sont conservées jusqu’à ce que vous appuyiez sur **Enregistrer** dans la barre qui apparaît en bas ; quitter la page avec des modifications non enregistrées demande d’abord confirmation. Les paramètres sont enregistrés sur disque et survivent aux redémarrages du conteneur.
 
-Pour trouver un réglage, tapez quelques mots de son nom — ou de ce qu’il fait — dans **Rechercher dans les paramètres**, en haut de la page, par exemple *pochette*, *Discord* ou *morceaux abîmés*. Les résultats listent des réglages, des boutons comme une vérification du Doctor et des sections entières, chacun avec la section où il se trouve. Choisissez-en un (ou appuyez sur **Entrée** pour le premier) : la page ouvre cette section, y défile et le met en lumière un instant. Seules les sections que vous pouvez ouvrir sont parcourues.
+Pour trouver un réglage, tapez quelques mots de son nom — ou de ce qu’il fait — dans **Rechercher dans les paramètres**, en haut de la page, par exemple *pochette*, *Discord* ou *diagnostic*. Les résultats listent des réglages, des boutons comme **Exporter le diagnostic** et des sections entières, chacun avec la section où il se trouve. Choisissez-en un (ou appuyez sur **Entrée** pour le premier) : la page ouvre cette section, y défile et le met en lumière un instant. Seules les sections que vous pouvez ouvrir sont parcourues.
 
 ## Format
 

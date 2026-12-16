@@ -18,6 +18,8 @@
       </UiButton>
     </PageHeader>
 
+    <SectionChips v-if="auth.isAdmin.value" />
+
     <UiEmpty
       v-if="!auth.isAdmin.value"
       icon="lock"
@@ -143,13 +145,11 @@
           :title="t(section.title)"
           :summary="summaryOf(section.id)"
           :tone="toneOf(section.id)"
-          :busy="statusOf(section.id)?.state === 'running'"
+          :busy="busyOf(section.id)"
         >
           <SlskdSettingsLine v-if="section.slskd" />
           <component :is="section.component" />
         </MaintenanceSection>
-
-        <RatingsPanel />
 
         <RecentList :history="view.history" />
       </template>
@@ -170,8 +170,8 @@ import MaintenanceSection from '/src/components/maintenance/MaintenanceSection.v
 import SlskdSettingsLine from '/src/components/maintenance/SlskdSettingsLine.vue'
 import MemoryPanel from '/src/components/maintenance/MemoryPanel.vue'
 import QueueBoard from '/src/components/maintenance/QueueBoard.vue'
-import RatingsPanel from '/src/components/maintenance/RatingsPanel.vue'
 import RecentList from '/src/components/maintenance/RecentList.vue'
+import SectionChips from '/src/components/maintenance/SectionChips.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
 import UiPanel from '/src/components/ui/UiPanel.vue'
@@ -215,6 +215,21 @@ const YoutubeUpgradeSection = defineAsyncComponent(
 const LowBitrateSection = defineAsyncComponent(
   () => import('/src/components/maintenance/sections/LowBitrateSection.vue')
 )
+const DoctorChecks = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/DoctorChecks.vue')
+)
+const LoudnessSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/LoudnessSection.vue')
+)
+const RatingsPanel = defineAsyncComponent(
+  () => import('/src/components/maintenance/RatingsPanel.vue')
+)
+const ArtistPicturesSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/ArtistPicturesSection.vue')
+)
+const AiHelperSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/AiHelperSection.vue')
+)
 const sections = [
   {
     id: 'library-upgrade',
@@ -236,9 +251,45 @@ const sections = [
     count: 'maintenance.sectionLowBitrateCount',
     slskd: true,
   },
+  {
+    id: 'doctor',
+    title: 'doctor.title',
+    component: DoctorChecks,
+    count: 'maintenance.sectionDoctorCount',
+  },
+  {
+    id: 'loudness',
+    title: 'maintenance.sectionLoudness',
+    component: LoudnessSection,
+  },
+  {
+    id: 'ratings',
+    title: 'maintenance.sectionRatings',
+    component: RatingsPanel,
+  },
+  {
+    id: 'artist-pictures',
+    title: 'maintenance.sectionArtistPictures',
+    component: ArtistPicturesSection,
+  },
+  // Always the last section: not a job, a helper that is on or off.
+  {
+    id: 'ai-helper',
+    title: 'maintenance.sectionAiHelper',
+    component: AiHelperSection,
+  },
 ]
 
-const statusOf = (id) => sectionStatus(view.value, id)
+// The AI helper runs no job: its header says Running while it is on.
+const helperOn = () => Boolean(view.value?.sections?.['ai-helper']?.running)
+const statusOf = (id) =>
+  id === 'ai-helper'
+    ? helperOn()
+      ? { state: 'running', percent: null }
+      : null
+    : sectionStatus(view.value, id)
+// Only a running job spins; the helper just being on doesn't.
+const busyOf = (id) => id !== 'ai-helper' && statusOf(id)?.state === 'running'
 
 function summaryOf(id) {
   const status = statusOf(id)

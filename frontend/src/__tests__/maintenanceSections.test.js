@@ -28,11 +28,14 @@ for (const [path, tag] of Object.entries({
   '/src/components/maintenance/QueueBoard.vue': 'queue-board',
   '/src/components/maintenance/RatingsPanel.vue': 'ratings-panel',
   '/src/components/maintenance/RecentList.vue': 'recent-list',
+  '/src/components/maintenance/SectionChips.vue': 'section-chips',
   '/src/components/maintenance/SlskdSettingsLine.vue': 'slskd-line',
   '/src/components/maintenance/sections/UpgradeSection.vue': 'upgrade-body',
   '/src/components/maintenance/sections/YoutubeUpgradeSection.vue':
     'youtube-body',
   '/src/components/maintenance/sections/LowBitrateSection.vue': 'low-body',
+  '/src/components/maintenance/sections/DoctorChecks.vue': 'doctor-body',
+  '/src/components/maintenance/sections/AiHelperSection.vue': 'ai-helper-body',
   '/src/components/ui/UiButton.vue': 'button-stub',
   '/src/components/ui/UiEmpty.vue': 'empty',
   '/src/components/ui/UiPanel.vue': 'panel',
@@ -223,10 +226,43 @@ describe('maintenanceSections model', () => {
     )
   })
 
+  it('SECTIONS lists every section in page order', async () => {
+    const model = await import('../model/maintenanceSections')
+    const ids = [
+      'queue',
+      'memory',
+      'library-upgrade',
+      'youtube-upgrade',
+      'low-bitrate',
+      'doctor',
+      'loudness',
+      'ratings',
+      'artist-pictures',
+      'ai-helper',
+    ]
+    expect(model.SECTION_IDS).toEqual(ids)
+    expect(model.SECTIONS.map((s) => s.id)).toEqual(ids)
+    expect(model.SECTIONS.filter((s) => !s.subEntry).map((s) => s.id)).toEqual([
+      'memory',
+    ])
+    expect(model.SECTIONS.find((s) => s.id === 'queue').labelKey).toBe(
+      'maintenance.boardTitle'
+    )
+    expect(model.SECTIONS.find((s) => s.id === 'doctor').labelKey).toBe(
+      'doctor.title'
+    )
+  })
+
+  it('#doctor opens the doctor section', async () => {
+    const model = await import('../model/maintenanceSections')
+    expect(model.openFromHash('#doctor')).toBe('doctor')
+    expect(model.isOpen('doctor')).toBe(true)
+  })
+
   it('unknown id is ignored', async () => {
     const model = await import('../model/maintenanceSections')
-    expect(model.openFromHash('#doctor')).toBeNull()
-    expect(model.isOpen('doctor')).toBe(false)
+    expect(model.openFromHash('#nothing')).toBeNull()
+    expect(model.isOpen('nothing')).toBe(false)
     expect(model.openFromHash('#low-bitrate')).toBe('low-bitrate')
     expect(model.isOpen('low-bitrate')).toBe(true)
     expect(model.openFromHash('#queue')).toBe('queue')
@@ -247,6 +283,17 @@ describe('maintenanceSections model', () => {
     expect(model.isOpen('youtube-upgrade')).toBe(false)
     model.autoOpen([{ ...run, key: 'youtube_upgrade:2' }])
     expect(model.isOpen('youtube-upgrade')).toBe(true)
+  })
+
+  it('hand fixes do not open their section', async () => {
+    const model = await import('../model/maintenanceSections')
+    model.autoOpen([
+      { section: 'doctor', key: 'run:m1', run_id: 'm1', hand_fix: true },
+      { section: 'doctor', key: 'run:m2', run_id: 'm2', hand_fix: true },
+    ])
+    expect(model.isOpen('doctor')).toBe(false)
+    model.autoOpen([{ section: 'doctor', key: 'run:h1', run_id: 'h1' }])
+    expect(model.isOpen('doctor')).toBe(true)
   })
 
   it('one run opens its section once, under either of its keys', async () => {
@@ -304,7 +351,7 @@ async function mountPage(view) {
 }
 
 describe('Maintenance page sections', () => {
-  it('page has the three moved sections in order', async () => {
+  it('page has the moved sections in order', async () => {
     const r = await mountPage(pageView())
     const ids = findAll(r.root, (n) => n.tag === 'section').map(
       (n) => n.props.id
@@ -314,6 +361,11 @@ describe('Maintenance page sections', () => {
       'library-upgrade',
       'youtube-upgrade',
       'low-bitrate',
+      'doctor',
+      'loudness',
+      'ratings',
+      'artist-pictures',
+      'ai-helper',
     ])
     // The queue board comes first, and stays unfolded.
     const tags = findAll(r.root, (n) =>

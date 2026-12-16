@@ -15,13 +15,13 @@ from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, rule_for
 from downtify.core import paths as core_paths
+from downtify.doctor import ai as doctor_ai
 from downtify.integrations import notifications
 from downtify.library import catalog_worker
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
 from downtify.maintenance.coordinator import Coordinator
 from downtify.maintenance.memory import MemoryReading
-from downtify.playlists import cover_upgrade
 from downtify.services import access
 from downtify.services import state as app_state
 from downtify.upgrade import store as upgrade_store
@@ -210,7 +210,7 @@ def test_view_lists_running_waiting_and_other_sources(
     by_key = {r['key']: r for r in body['running']}
     assert by_key['doctor:abc']['heavy'] is True
     assert by_key['doctor:abc']['kind'] == 'doctor_health'
-    assert by_key['doctor:abc']['screen'] == 'Settings'
+    assert by_key['doctor:abc']['screen'] == 'Maintenance'
     assert by_key['wanted:w1']['heavy'] is False
     assert body['waiting'] == [
         {
@@ -235,7 +235,7 @@ def test_view_lists_a_started_run_whose_task_is_not_seen_yet(client, rig):
     assert running['kind'] == 'doctor_formats'
     assert running['title'] == 'Find formats to convert'
     assert running['heavy'] is True
-    assert running['screen'] == 'Settings'
+    assert running['screen'] == 'Maintenance'
     assert running['done'] == 0
     assert running['total'] == 0
 
@@ -2591,6 +2591,79 @@ SECTIONS = {
     'youtube_upgrade': 'youtube-upgrade',
 }
 
+DOCTOR_KINDS = (
+    'doctor_health',
+    'doctor_formats',
+    'doctor_convert',
+    'doctor_broken',
+    'doctor_slskd',
+    'doctor_slskd_clean',
+    'doctor_navidrome',
+    'doctor_dedupe',
+    'doctor_redownload',
+    'doctor_leftovers_clean',
+    'doctor_albums',
+    'doctor_merge',
+    'doctor_playlists',
+)
+
+
+def test_doctor_and_tools_point_to_their_sections(client, rig):
+    from downtify.web import routers  # noqa: F401, PLC0415
+
+    kinds = rig.coord.view()['kinds']
+    expected = {kind: 'doctor' for kind in DOCTOR_KINDS}
+    expected.update(
+        loudness='loudness',
+        ratings='ratings',
+        artist_art_sharpen='artist-pictures',
+    )
+    for kind, section in expected.items():
+        assert kinds[kind]['screen'] == 'Maintenance', kind
+        assert kinds[kind]['section'] == section, kind
+    # A single-song fix stays in the library.
+    assert kinds['replace_audio']['screen'] == 'Library'
+    assert not kinds['replace_audio']['section']
+
+
+def test_running_rows_say_which_are_hand_fixes(client, rig):
+    # The page opens a section for a run that starts, but not for each
+    # fix asked for by hand (an AI helper apply queues one per song).
+    from downtify.web import routers  # noqa: F401, PLC0415
+
+    assert maintenance_routes._hand_fix('doctor_merge') is True
+    assert maintenance_routes._hand_fix('doctor_playlists') is True
+    assert maintenance_routes._hand_fix('replace_audio') is True
+    assert maintenance_routes._hand_fix('doctor_health') is False
+    assert maintenance_routes._hand_fix('no_such_kind') is False
+
+
+def test_view_has_doctor_count(client, rig, monkeypatch):
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['doctor'] == {'count': None}
+
+    health = {
+        'slskd': {'in_place': False, 'leftovers': 4},
+        'duplicates': {'groups': [{}, {}]},
+        'playlists': {'groups': [{}]},
+        'relinked': {'songs': 9},
+        'navidrome': {'enabled': True, 'duplicates': [{}], 'orphans': [{}, {}]},
+    }
+    monkeypatch.setattr(
+        doctor_routes, '_last', {'health': {'at': 'x', 'result': health}}
+    )
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    # 4 slskd leftovers + 2 duplicate groups + 1 playlist group + 3 Navidrome
+    assert body['sections']['doctor'] == {'count': 10}
+
+    health['slskd']['in_place'] = True
+    health['navidrome'] = {'enabled': False}
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['doctor'] == {'count': 3}
+
 
 def test_moved_jobs_point_to_their_section(client, rig):
     from downtify.web import routers  # noqa: F401, PLC0415
@@ -2602,8 +2675,6 @@ def test_moved_jobs_point_to_their_section(client, rig):
             'screen': 'Maintenance',
             'section': section,
         }, kind
-    # The others have no section.
-    assert not kinds['doctor_health']['section']
     startable = {
         r['kind']: r
         for r in client.get('/api/maintenance').json()['startable']
@@ -2611,7 +2682,6 @@ def test_moved_jobs_point_to_their_section(client, rig):
     for kind, section in SECTIONS.items():
         assert startable[kind]['screen'] == 'Maintenance', kind
         assert startable[kind]['section'] == section, kind
-    assert not startable['loudness']['section']
     assert maintenance_routes._SCREENS['youtube_upgrade'] == 'Maintenance'
 
 
@@ -2629,7 +2699,7 @@ def test_every_view_row_has_a_section(client, rig, monkeypatch):
     by_kind = {r['kind']: r for r in body['running']}
     # Not a board job: no section.
     assert not by_kind['wanted']['section']
-    assert not by_kind['doctor_formats']['section']
+    assert by_kind['doctor_formats']['section'] == 'doctor'
     (wait,) = body['waiting']
     assert wait['section'] == 'library-upgrade'
 
@@ -2658,6 +2728,13 @@ def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
         'library-upgrade': {'count': None},
         'youtube-upgrade': {'count': None},
         'low-bitrate': {'count': None},
+        'doctor': {'count': None},
+        'ai-helper': {
+            'running': False,
+            'waiting': 0,
+            'doctor_busy': False,
+            'stale': [],
+        },
     }
 
     store = _youtube_ready(monkeypatch, tmp_path)
@@ -2683,6 +2760,57 @@ def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
     maintenance_routes.forget_section_counts()
     body = client.get('/api/maintenance').json()
     assert body['sections']['youtube-upgrade'] == {'count': None}
+
+
+def test_view_says_whether_the_ai_helper_is_on(client, rig, monkeypatch):
+    fresh = doctor_ai.Helper()
+    monkeypatch.setattr(doctor_ai, 'helper', fresh)
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['ai-helper']['running'] is False
+    # On: read fresh, not from the cached counts.
+    fresh.start()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['ai-helper']['running'] is True
+    fresh.stop()
+    body = client.get('/api/maintenance').json()
+    assert body['sections']['ai-helper']['running'] is False
+
+
+def test_view_has_the_doctor_state_the_ai_helper_needs(
+    client, rig, monkeypatch
+):
+    # The AI helper section follows the Doctor through this view: its
+    # job running, the sections out of date, and the suggestions
+    # waiting. All read fresh, never from the cached counts.
+    fresh = doctor_ai.Helper()
+    monkeypatch.setattr(doctor_ai, 'helper', fresh)
+    monkeypatch.setattr(doctor_routes, '_job', {})
+    monkeypatch.setattr(doctor_routes, '_stale', set())
+    maintenance_routes.forget_section_counts()
+    body = client.get('/api/maintenance').json()
+    helper = body['sections']['ai-helper']
+    assert helper['doctor_busy'] is False
+    assert helper['stale'] == []
+    assert helper['waiting'] == 0
+
+    doctor_routes._job['state'] = 'running'
+    doctor_routes._stale.update({'playlists', 'duplicates'})
+    fresh.suggestions.append({'id': 'a', 'state': 'waiting', 'paths': []})
+    fresh.suggestions.append({'id': 'b', 'state': 'applied', 'paths': []})
+    body = client.get('/api/maintenance').json()
+    helper = body['sections']['ai-helper']
+    assert helper['doctor_busy'] is True
+    assert helper['stale'] == ['duplicates', 'playlists']
+    assert helper['waiting'] == 1
+
+    # A re-check cleared them: the next read says so.
+    doctor_routes._job['state'] = 'done'
+    doctor_routes._stale.clear()
+    body = client.get('/api/maintenance').json()
+    helper = body['sections']['ai-helper']
+    assert helper['doctor_busy'] is False
+    assert helper['stale'] == []
 
 
 def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):

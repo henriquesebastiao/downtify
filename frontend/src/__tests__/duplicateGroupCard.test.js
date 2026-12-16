@@ -6,13 +6,13 @@ import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 const stub = vi.hoisted(() => ({ default: { render: () => null } }))
 vi.mock('/src/components/ui/UiBadge.vue', () => stub)
 vi.mock('/src/components/ui/UiButton.vue', () => stub)
-vi.mock('../components/settings/doctor/DoctorCover.vue', () => stub)
+vi.mock('../components/maintenance/doctor/DoctorCover.vue', () => stub)
 vi.mock('/src/model/player', () => ({
   usePlayer: () => ({ isPlaying: { value: false }, pause: vi.fn() }),
 }))
 
-import DuplicateGroupCard from '../components/settings/doctor/DuplicateGroupCard.vue'
-import cardSource from '../components/settings/doctor/DuplicateGroupCard.vue?raw'
+import DuplicateGroupCard from '../components/maintenance/doctor/DuplicateGroupCard.vue'
+import cardSource from '../components/maintenance/doctor/DuplicateGroupCard.vue?raw'
 
 // Vitest builds the component for the server here (Node, no DOM): give it
 // back its template as a browser render function, so it can be mounted

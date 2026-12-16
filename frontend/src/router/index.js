@@ -160,6 +160,11 @@ export const routes = [
     component: () => import('/src/views/SimilarView.vue'),
   },
   {
+    // The Doctor moved from Settings to its Maintenance section.
+    path: '/settings/doctor',
+    redirect: { name: 'Maintenance', hash: '#doctor' },
+  },
+  {
     path: '/settings/:section?',
     name: 'Settings',
     component: () => import('/src/views/SettingsView.vue'),

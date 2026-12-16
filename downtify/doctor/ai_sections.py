@@ -535,7 +535,7 @@ async def tool_suggest_keep_song(args: dict[str, Any]) -> dict[str, Any]:
         'removed_copies_go_to': 'the music trash (30 days)'
         if trash
         else 'nowhere: deleted for good (the music trash is off)',
-        'note': 'Waiting for the user in Settings > Doctor > AI helper.',
+        'note': 'Waiting for the user in Maintenance > AI helper.',
     }
 
 
@@ -740,7 +740,7 @@ def _slskd_steps(chosen: list[dict[str, Any]], _user_id: int):
 
 
 def navidrome_plan(nd: dict[str, Any]) -> dict[str, Any]:
-    """The page's own plan (DoctorSettings.vue ``navidromePlan``)."""
+    """The page's own plan (DoctorChecks.vue ``navidromePlan``)."""
 
     remove: list[str] = []
     blocked: list[str] = []

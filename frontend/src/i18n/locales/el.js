@@ -461,6 +461,20 @@ export default {
     sectionPaused: 'Σε παύση {percent}%',
     sectionPausedShort: 'Σε παύση',
     sectionQueued: 'Σε αναμονή, #{position}',
+    sectionLoudness: 'Ένταση ήχου',
+    sectionRatings: 'Βαθμολογίες από το Deezer',
+    sectionArtistPictures: 'Εικόνες καλλιτεχνών',
+    sharpenHint:
+      'Αντικαθιστά μικρές, κενές ή λάθος σχήματος φωτογραφίες και banner καλλιτεχνών με σαφώς πιο ευκρινείς, όταν κάποια από τις υπηρεσίες του καλλιτέχνη έχει. Εικόνες που επιλέξατε ή ανεβάσατε εσείς δεν πειράζονται ποτέ.',
+    sharpenLast: 'Τελευταία εκτέλεση: {when} · {state}',
+    sharpenNever: 'Καμία εκτέλεση στη λίστα με τις πρόσφατες.',
+    sharpenNow: 'Όξυνση τώρα',
+    sharpenDaily: 'Εκτελείται αυτόματα μία φορά την ημέρα.',
+    settingOn: 'Ενεργό',
+    settingOff: 'Ανενεργό',
+    sectionAiHelper: 'Βοηθός AI',
+    sectionsNav: 'Ενότητες συντήρησης',
+    sectionBusy: 'Εκτελείται ή περιμένει',
     sectionUpgradeCount: {
       one: '{count} τραγούδι μπορεί να βελτιωθεί',
       other: '{count} τραγούδια μπορούν να βελτιωθούν',
@@ -472,6 +486,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} τραγούδι χαμηλού bitrate',
       other: '{count} τραγούδια χαμηλού bitrate',
+    },
+    sectionDoctorCount: {
+      one: '{count} πρόβλημα βρέθηκε',
+      other: '{count} προβλήματα βρέθηκαν',
+    },
+    doctorAiWaiting: {
+      one: 'Ο βοηθός AI έχει {count} πρόταση',
+      other: 'Ο βοηθός AI έχει {count} προτάσεις',
     },
     editInSettings: 'Αλλαγή στις Ρυθμίσεις',
   },
@@ -2745,6 +2767,12 @@ export default {
     ratingsMovedHint:
       'Η βαθμολόγηση των τραγουδιών σου από το Deezer έχει πλέον δικό της πλαίσιο στη σελίδα Συντήρηση, δίπλα στις άλλες εργασίες βιβλιοθήκης.',
     ratingsOpenMaintenance: 'Άνοιγμα Συντήρησης',
+    loudnessMoved: 'Μεταφέρθηκε στη Συντήρηση',
+    loudnessMovedHint:
+      'Η μέτρηση της έντασης της βιβλιοθήκης σας έχει πλέον δική της ενότητα στη σελίδα Συντήρηση, δίπλα στις άλλες εργασίες βιβλιοθήκης.',
+    doctorMoved: 'Μεταφέρθηκε στη Συντήρηση',
+    doctorMovedHint:
+      'Ο έλεγχος της βιβλιοθήκης σας για προβλήματα (διπλότυπα, υπολείμματα, χαλασμένα τραγούδια) είναι πλέον η ενότητα Γιατρός στη σελίδα Συντήρηση, δίπλα στις άλλες εργασίες βιβλιοθήκης.',
     ratingsRepeat: 'Επανάληψη',
     ratingsRepeatOff: 'Ανενεργό',
     ratingsRepeatDaily: 'Κάθε μέρα',
@@ -2847,7 +2875,6 @@ export default {
     navidromeSync: 'Δημιουργία λιστών στο Navidrome',
     navidromeSyncHint:
       'Μετά από λήψεις λιστών και ελέγχους, διατηρεί λίστα με το ίδιο όνομα στο Navidrome.',
-    doctor: 'Γιατρός',
     navidromeM3uImport: 'Να εισάγει το Navidrome τις λίστες M3U',
     navidromeM3uImportHint:
       'Το Navidrome κάνει κάθε M3U που γράφει το Downtify λίστα με εξώφυλλο. Όταν είναι ενεργό, το Downtify δεν δημιουργεί δεύτερη μέσω API.',
@@ -4136,9 +4163,8 @@ export default {
     hasCover: 'Έχει εξώφυλλο',
     keeps: 'Μένει',
     ai: {
-      title: 'Βοηθός AI',
       hint: 'Άφησε έναν βοηθό AI όπως το Claude ή το ChatGPT να φροντίζει τη βιβλιοθήκη μαζί σου: τα ευρήματα του Doctor, λήψεις, παρακολουθήσεις, μετατροπές και αναβαθμίσεις. Πες του απλά τι θέλεις: εξηγεί, προτείνει τι να γίνει και αποφασίζεις εσύ.',
-      helper: 'Βοηθός AI',
+      status: 'Κατάσταση',
       offHint:
         'Ανενεργός. Ξεκινήστε τον όταν θέλετε βοήθεια. Σταματά μόνος του μετά από 2 ώρες χωρίς χρήση και όταν το Downtify επανεκκινεί.',
       connected:
@@ -4147,8 +4173,6 @@ export default {
         'Ενεργός · περιμένει να συνδεθεί βοηθός · σταματά μετά από {minutes} λεπτά χωρίς χρήση',
       start: 'Έναρξη βοηθού AI',
       stop: 'Διακοπή',
-      on: 'Ενεργός',
-      waitingBadge: '{count} για έλεγχο',
       whoTitle: 'Ποιες εφαρμογές AI μπορούν να συνδεθούν',
       whoCode:
         'Το Claude Code (σε τερματικό ή στην εφαρμογή Claude για υπολογιστή) σε υπολογιστή που φτάνει σε αυτόν τον διακομιστή, στο οικιακό δίκτυο ή μέσω Tailscale.',

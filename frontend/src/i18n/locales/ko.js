@@ -442,6 +442,20 @@ export default {
     sectionPaused: '일시 중지됨 {percent}%',
     sectionPausedShort: '일시 중지됨',
     sectionQueued: '대기 중, {position}번째',
+    sectionLoudness: '음량',
+    sectionRatings: 'Deezer 별점',
+    sectionArtistPictures: '아티스트 사진',
+    sharpenHint:
+      '아티스트의 서비스에 훨씬 선명한 사진이 있으면, 작거나 비어 있거나 모양이 맞지 않는 아티스트 사진과 배너를 그것으로 바꿉니다. 직접 고르거나 올린 이미지는 건드리지 않습니다.',
+    sharpenLast: '마지막 실행: {when} · {state}',
+    sharpenNever: '최근 목록에 실행 기록이 없습니다.',
+    sharpenNow: '지금 선명하게',
+    sharpenDaily: '하루에 한 번 자동으로 실행됩니다.',
+    settingOn: '켬',
+    settingOff: '끔',
+    sectionAiHelper: 'AI 도우미',
+    sectionsNav: '유지 관리 섹션',
+    sectionBusy: '실행 중 또는 대기 중',
     sectionUpgradeCount: {
       one: '개선할 수 있는 노래 {count}곡',
       other: '개선할 수 있는 노래 {count}곡',
@@ -453,6 +467,14 @@ export default {
     sectionLowBitrateCount: {
       one: '저비트레이트 노래 {count}곡',
       other: '저비트레이트 노래 {count}곡',
+    },
+    sectionDoctorCount: {
+      one: '문제 {count}개 발견',
+      other: '문제 {count}개 발견',
+    },
+    doctorAiWaiting: {
+      one: 'AI 도우미의 제안 {count}개',
+      other: 'AI 도우미의 제안 {count}개',
     },
     editInSettings: '설정에서 편집',
   },
@@ -2665,6 +2687,12 @@ export default {
     ratingsMovedHint:
       'Deezer로 노래에 별점 주기는 이제 다른 라이브러리 작업과 함께 유지 관리 페이지에 자체 패널이 있습니다.',
     ratingsOpenMaintenance: '유지 관리 열기',
+    loudnessMoved: '유지 관리로 옮겨짐',
+    loudnessMovedHint:
+      '라이브러리 음량 측정은 이제 유지 관리 페이지에서 다른 라이브러리 작업 옆에 자체 섹션이 있습니다.',
+    doctorMoved: '유지 관리로 옮겨짐',
+    doctorMovedHint:
+      '라이브러리 문제 점검(중복, 남은 파일, 손상된 곡)은 이제 유지 관리 페이지의 닥터 섹션에서 다른 라이브러리 작업 옆에 있습니다.',
     ratingsRepeat: '반복',
     ratingsRepeatOff: '끔',
     ratingsRepeatDaily: '매일',
@@ -2766,7 +2794,6 @@ export default {
     navidromeSync: 'Navidrome에 재생목록 생성',
     navidromeSyncHint:
       '재생목록 다운로드 및 모니터링 확인 후, Navidrome에 동일한 이름의 재생목록을 동기화합니다.',
-    doctor: '닥터',
     navidromeM3uImport: 'Navidrome이 M3U 재생목록을 가져오게 하기',
     navidromeM3uImportHint:
       'Navidrome은 Downtify가 쓰는 각 M3U를 커버가 있는 재생목록으로 만듭니다. 켜면 Downtify가 API로 두 번째 재생목록을 만들지 않습니다.',
@@ -4028,9 +4055,8 @@ export default {
     hasCover: '커버 있음',
     keeps: '유지',
     ai: {
-      title: 'AI 도우미',
       hint: 'Claude나 ChatGPT 같은 AI 어시스턴트가 라이브러리 관리를 함께하게 하세요: Doctor가 찾은 것, 다운로드, 감시, 변환, 업그레이드까지. 원하는 것을 쉬운 말로 말하면 설명하고 할 일을 제안하며, 결정은 직접 내립니다.',
-      helper: 'AI 도우미',
+      status: '상태',
       offHint:
         '꺼짐. 도움이 필요할 때 시작하세요. 2시간 동안 사용하지 않거나 Downtify가 다시 시작되면 저절로 멈춥니다.',
       connected:
@@ -4039,8 +4065,6 @@ export default {
         '켜짐 · 어시스턴트 연결을 기다리는 중 · {minutes}분 동안 사용하지 않으면 멈춤',
       start: 'AI 도우미 시작',
       stop: '멈추기',
-      on: '켜짐',
-      waitingBadge: '검토할 항목 {count}개',
       whoTitle: '연결할 수 있는 AI 앱',
       whoCode:
         '이 서버에 접근할 수 있는 컴퓨터(홈 네트워크 또는 Tailscale)의 Claude Code(터미널 또는 Claude 데스크톱 앱).',

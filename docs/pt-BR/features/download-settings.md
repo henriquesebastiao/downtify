@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Abra **Configurações** na barra lateral (no celular: **Mais → Configurações**). A página é dividida em seções — Geral, Fontes de áudio, Downloads e arquivos, Tags e letras, Navidrome, Biblioteca e Sobre. As alterações ficam pendentes até você pressionar **Salvar alterações** na barra que aparece na parte de baixo; sair da página com alterações não salvas pergunta antes. As configurações são gravadas em disco e sobrevivem a reinícios do contêiner.
 
-Para encontrar uma configuração, digite algumas palavras do nome dela — ou do que ela faz — em **Buscar nas configurações**, no topo da página, por exemplo *capa*, *Discord* ou *músicas com defeito*. Os resultados mostram configurações, botões como uma verificação do Doctor e seções inteiras, cada um com a seção onde fica. Escolha um (ou pressione **Enter** para o primeiro) e a página abre essa seção, rola até ele e o destaca por um instante. Só são pesquisadas as seções que você pode abrir.
+Para encontrar uma configuração, digite algumas palavras do nome dela — ou do que ela faz — em **Buscar nas configurações**, no topo da página, por exemplo *capa*, *Discord* ou *diagnóstico*. Os resultados mostram configurações, botões como **Exportar diagnóstico** e seções inteiras, cada um com a seção onde fica. Escolha um (ou pressione **Enter** para o primeiro) e a página abre essa seção, rola até ele e o destaca por um instante. Só são pesquisadas as seções que você pode abrir.
 
 ## Formato
 

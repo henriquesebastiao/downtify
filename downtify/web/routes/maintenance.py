@@ -27,10 +27,12 @@ from pydantic import BaseModel
 
 from downtify.core import paths
 from downtify.discovery import artist_art_sharpen
+from downtify.doctor import ai as doctor_ai
 from downtify.integrations import notifications
 from downtify.library.catalog import list_library_entries
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
+from downtify.maintenance import jobs as maintenance_jobs
 from downtify.maintenance import slots as maintenance_slots
 from downtify.maintenance.coordinator import (
     HEAVY_KINDS,
@@ -82,7 +84,7 @@ _SECTIONS = {
 }
 
 #: The Maintenance page's sections that show a count in their header.
-SECTION_IDS = ('library-upgrade', 'youtube-upgrade', 'low-bitrate')
+SECTION_IDS = ('library-upgrade', 'youtube-upgrade', 'low-bitrate', 'doctor')
 #: How long the section counts are kept: the page asks every few seconds.
 SECTION_COUNT_SECONDS = 5.0
 _section_counts: Optional[dict[str, dict[str, Optional[int]]]] = None
@@ -131,6 +133,14 @@ def _require() -> Coordinator:
     if coord is None:
         raise HTTPException(status_code=503, detail='Starting up')
     return coord
+
+
+def _hand_fix(kind: str) -> bool:
+    """A fix asked for by hand (one per song or group, e.g. an AI helper
+    merge): the page doesn't open its section for each of them."""
+
+    spec = maintenance_jobs.get(kind)
+    return bool(spec and spec.hand_fix)
 
 
 def _kind_info(kind: str) -> dict[str, Any]:
@@ -226,6 +236,32 @@ def _low_bitrate_count() -> Optional[int]:
     return low_bitrate.report_total()
 
 
+def _doctor_count() -> Optional[int]:
+    """Problems the Doctor's last health check found, from its stored
+    result (kept in memory: None until a check has run since the server
+    started). It is what the Doctor's own badges add up: slskd leftover
+    files (unless slskd works in place), duplicate-song groups, playlist
+    groups to merge, and Navidrome duplicate and orphan playlists. Songs
+    that were relinked are good news, not problems, so they aren't
+    counted. No new scan."""
+
+    from downtify.web.routes import doctor  # noqa: PLC0415
+
+    health = (doctor._last.get('health') or {}).get('result')
+    if not health:
+        return None
+    slskd = health.get('slskd') or {}
+    leftovers = 0 if slskd.get('in_place') else int(slskd.get('leftovers') or 0)
+    nd = health.get('navidrome') or {}
+    return (
+        leftovers
+        + len((health.get('duplicates') or {}).get('groups') or [])
+        + len((health.get('playlists') or {}).get('groups') or [])
+        + len(nd.get('duplicates') or [])
+        + len(nd.get('orphans') or [])
+    )
+
+
 def _safe_count(read: Any) -> Optional[int]:
     try:
         return read()
@@ -262,6 +298,7 @@ def section_counts(
         'library-upgrade': {'count': _safe_count(_library_upgrade_count)},
         'youtube-upgrade': {'count': _safe_count(_youtube_upgrade_count)},
         'low-bitrate': {'count': _safe_count(_low_bitrate_count)},
+        'doctor': {'count': _safe_count(_doctor_count)},
     }
     _section_counts, _section_counts_at = counts, now
     return counts
@@ -319,6 +356,7 @@ def _view(
             'section': kind.section
             if kind
             else _SECTIONS.get(task.kind, ''),
+            'hand_fix': _hand_fix(kind.kind if kind else task.kind),
         })
     shown = {row['key'] for row in running}
     for run in raw['running']:
@@ -341,6 +379,7 @@ def _view(
             'heavy': True,
             'screen': info['screen'],
             'section': info['section'],
+            'hand_fix': _hand_fix(run['kind']),
         })
     return {
         'checked_at': raw['checked_at'],
@@ -414,7 +453,19 @@ def _view(
             }
             for kind, info in HEAVY_KINDS.items()
         ],
-        'sections': section_counts() if sections is None else sections,
+        'sections': {
+            **(section_counts() if sections is None else sections),
+            # The AI helper runs no job: its header says whether it is on,
+            # and its body follows the Doctor (a job running, sections out
+            # of date after a repair) and counts the suggestions waiting.
+            # In-memory reads, never cached.
+            'ai-helper': {
+                'running': doctor_ai.helper.running,
+                'waiting': len(doctor_ai.helper.waiting()),
+                'doctor_busy': doctor_routes._busy(),
+                'stale': sorted(doctor_routes._stale),
+            },
+        },
     }
 
 
@@ -425,22 +476,6 @@ async def maintenance_view() -> dict[str, Any]:
     # Database reads: off the event loop.
     sections = await asyncio.to_thread(section_counts)
     return _view(coord, sections)
-
-
-def _starter(kind: str) -> tuple[Callable[[], Any], bool]:
-    """``(start, on_loop)`` for a kind that needs no options."""
-
-    if kind == 'doctor_health':
-        return doctor_routes.health_starter(), True
-    if kind == 'doctor_broken':
-        return doctor_routes.broken_starter(), True
-    if kind == 'doctor_formats':
-        return doctor_routes.formats_starter()[0], True
-    if kind == 'loudness':
-        return library_tools_routes.loudness_starter(None), False
-    if kind == 'cover_upgrade':
-        return covers_routes.starter(look_only=False), False
-    raise HTTPException(status_code=404, detail='Unknown job')
 
 
 @router.post('/start/{kind}')

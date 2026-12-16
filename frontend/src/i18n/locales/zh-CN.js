@@ -416,6 +416,20 @@ export default {
     sectionPaused: '已暂停 {percent}%',
     sectionPausedShort: '已暂停',
     sectionQueued: '排队中，第 {position} 位',
+    sectionLoudness: '响度',
+    sectionRatings: '来自 Deezer 的评分',
+    sectionArtistPictures: '艺术家图片',
+    sharpenHint:
+      '当艺人的某个服务有明显更清晰的图片时，用它替换过小、空白或形状不对的艺人照片和横幅。你自己选择或上传的图片绝不会被改动。',
+    sharpenLast: '上次运行：{when} · {state}',
+    sharpenNever: '最近列表中没有运行记录。',
+    sharpenNow: '立即优化',
+    sharpenDaily: '每天自动运行一次。',
+    settingOn: '开',
+    settingOff: '关',
+    sectionAiHelper: 'AI 助手',
+    sectionsNav: '维护分区',
+    sectionBusy: '运行中或等待中',
     sectionUpgradeCount: {
       one: '{count} 首歌曲可改进',
       other: '{count} 首歌曲可改进',
@@ -427,6 +441,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} 首低码率歌曲',
       other: '{count} 首低码率歌曲',
+    },
+    sectionDoctorCount: {
+      one: '发现 {count} 个问题',
+      other: '发现 {count} 个问题',
+    },
+    doctorAiWaiting: {
+      one: 'AI 助手有 {count} 条建议',
+      other: 'AI 助手有 {count} 条建议',
     },
     editInSettings: '在设置中编辑',
   },
@@ -2514,6 +2536,12 @@ export default {
     ratingsMovedHint:
       '用 Deezer 给歌曲评分现在在维护页面有自己的面板，与其他资料库任务放在一起。',
     ratingsOpenMaintenance: '打开维护',
+    loudnessMoved: '已移到维护',
+    loudnessMovedHint:
+      '测量音乐库响度现在在维护页面有了自己的部分，位于其他音乐库任务旁边。',
+    doctorMoved: '已移到维护',
+    doctorMovedHint:
+      '检查音乐库中的问题（重复、残留文件、损坏的歌曲）现在是维护页面上的“医生”部分，位于其他音乐库任务旁边。',
     ratingsRepeat: '重复',
     ratingsRepeatOff: '关闭',
     ratingsRepeatDaily: '每天',
@@ -2607,7 +2635,6 @@ export default {
     navidromeSync: '在 Navidrome 中创建播放列表',
     navidromeSyncHint:
       '下载播放列表和监控检查后，同步维护同名的 Navidrome 播放列表。',
-    doctor: '医生',
     navidromeM3uImport: '让 Navidrome 导入 M3U 播放列表',
     navidromeM3uImportHint:
       'Navidrome 会把 Downtify 写入的每个 M3U 变成带封面的播放列表。开启后，Downtify 不再通过 API 再创建一个。',
@@ -3796,17 +3823,14 @@ export default {
     hasCover: '有封面',
     keeps: '保留',
     ai: {
-      title: 'AI 助手',
       hint: '让 Claude 或 ChatGPT 等 AI 助手和你一起打理音乐库：Doctor 的发现、下载、关注、转换和升级。用平常的话告诉它你想要什么：它会说明并建议怎么做，由你决定。',
-      helper: 'AI 助手',
+      status: '状态',
       offHint:
         '已关闭。需要帮助时再启动。2 小时无人使用或 Downtify 重启时会自动停止。',
       connected: '已开启 · {client} 已连接 · {minutes} 分钟无人使用后停止',
       waitingForAi: '已开启 · 正在等待助手连接 · {minutes} 分钟无人使用后停止',
       start: '启动 AI 助手',
       stop: '停止',
-      on: '已开启',
-      waitingBadge: '{count} 项待查看',
       whoTitle: '哪些 AI 应用可以连接',
       whoCode:
         'Claude Code（终端或 Claude 桌面应用中），所在电脑能访问本服务器，比如在家庭网络或 Tailscale 中。',

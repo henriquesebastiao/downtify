@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Open **Settings** from the sidebar (on phones: **More → Settings**). The page is split into sections — General, Audio sources, Downloads & files, Tags & lyrics, Navidrome, Library and About. Changes are held until you press **Save changes** in the bar that appears at the bottom; leaving the page with unsaved changes asks first. Settings are saved to disk and survive container restarts.
 
-To find one setting, type a few words of its name — or of what it does — into **Search settings** at the top of the page, for example *cover*, *Discord* or *broken songs*. Results list settings, buttons such as a Doctor check, and whole sections, each with the section it lives in. Pick one (or press **Enter** for the first) and the page opens that section, scrolls to it and lights it up for a moment. Only the sections you can open are searched.
+To find one setting, type a few words of its name — or of what it does — into **Search settings** at the top of the page, for example *cover*, *Discord* or *diagnostics*. Results list settings, buttons such as **Export diagnostics**, and whole sections, each with the section it lives in. Pick one (or press **Enter** for the first) and the page opens that section, scrolls to it and lights it up for a moment. Only the sections you can open are searched.
 
 ## Format
 

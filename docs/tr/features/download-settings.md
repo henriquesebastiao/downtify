@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Kenar çubuğundan **Ayarlar**’ı açın (telefonda: **Daha fazla → Ayarlar**). Sayfa bölümlere ayrılmıştır — Genel, Ses kaynakları, İndirmeler ve dosyalar, Etiketler ve sözler, Navidrome, Kitaplık ve Hakkında. Değişiklikler, altta beliren çubukta **Değişiklikleri kaydet**’e basana kadar bekletilir; kaydedilmemiş değişiklikler varken sayfadan ayrılmak önce sorar. Ayarlar diske kaydedilir ve kapsayıcı yeniden başlatmalarından etkilenmez.
 
-Bir ayarı bulmak için sayfanın üstündeki **Ayarlarda ara** kutusuna adından — ya da ne yaptığından — birkaç kelime yazın; örneğin *kapak*, *Discord* veya *bozuk şarkılar*. Sonuçlarda ayarlar, Doctor denetimi gibi düğmeler ve bütün bölümler, her biri bulunduğu bölümle birlikte listelenir. Birini seçin (ya da ilki için **Enter**’a basın); sayfa o bölümü açar, oraya kayar ve kısa bir süre vurgular. Yalnızca açabildiğiniz bölümlerde aranır.
+Bir ayarı bulmak için sayfanın üstündeki **Ayarlarda ara** kutusuna adından — ya da ne yaptığından — birkaç kelime yazın; örneğin *kapak*, *Discord* veya *tanılama*. Sonuçlarda ayarlar, **Tanılamayı dışa aktar** gibi düğmeler ve bütün bölümler, her biri bulunduğu bölümle birlikte listelenir. Birini seçin (ya da ilki için **Enter**’a basın); sayfa o bölümü açar, oraya kayar ve kısa bir süre vurgular. Yalnızca açabildiğiniz bölümlerde aranır.
 
 ## Biçim
 

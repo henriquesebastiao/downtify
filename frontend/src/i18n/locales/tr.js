@@ -446,6 +446,20 @@ export default {
     sectionPaused: 'Duraklatıldı %{percent}',
     sectionPausedShort: 'Duraklatıldı',
     sectionQueued: 'Sırada, #{position}',
+    sectionLoudness: 'Ses düzeyi',
+    sectionRatings: 'Deezer puanları',
+    sectionArtistPictures: 'Sanatçı görselleri',
+    sharpenHint:
+      'Küçük, boş veya yanlış biçimli sanatçı fotoğraflarını ve afişlerini, sanatçının hizmetlerinden birinde belirgin biçimde daha keskin biri varsa onunla değiştirir. Kendi seçtiğin veya yüklediğin görsellere asla dokunulmaz.',
+    sharpenLast: 'Son çalışma: {when} · {state}',
+    sharpenNever: 'Son çalışmalar listesinde yok.',
+    sharpenNow: 'Şimdi keskinleştir',
+    sharpenDaily: 'Günde bir kez kendiliğinden çalışır.',
+    settingOn: 'Açık',
+    settingOff: 'Kapalı',
+    sectionAiHelper: 'Yapay zekâ yardımcısı',
+    sectionsNav: 'Bakım bölümleri',
+    sectionBusy: 'Çalışıyor veya bekliyor',
     sectionUpgradeCount: {
       one: '{count} şarkı iyileştirilebilir',
       other: '{count} şarkı iyileştirilebilir',
@@ -457,6 +471,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} düşük bit hızlı şarkı',
       other: '{count} düşük bit hızlı şarkı',
+    },
+    sectionDoctorCount: {
+      one: '{count} sorun bulundu',
+      other: '{count} sorun bulundu',
+    },
+    doctorAiWaiting: {
+      one: 'Yapay zekâ yardımcısının {count} önerisi var',
+      other: 'Yapay zekâ yardımcısının {count} önerisi var',
     },
     editInSettings: 'Ayarlar’da düzenle',
   },
@@ -2672,6 +2694,12 @@ export default {
     ratingsMovedHint:
       'Şarkılarını Deezer ile puanlama artık Bakım sayfasında, diğer kitaplık işlerinin yanında kendi panelinde.',
     ratingsOpenMaintenance: 'Bakım’ı aç',
+    loudnessMoved: 'Bakım’a taşındı',
+    loudnessMovedHint:
+      'Kitaplığının ses düzeyi ölçümü artık Bakım sayfasında, diğer kitaplık işlerinin yanında kendi bölümüne sahip.',
+    doctorMoved: 'Bakım’a taşındı',
+    doctorMovedHint:
+      'Kitaplığındaki sorunların denetimi (kopyalar, artıklar, bozuk şarkılar) artık Bakım sayfasında, diğer kitaplık işlerinin yanında Doktor bölümünde.',
     ratingsRepeat: 'Tekrarla',
     ratingsRepeatOff: 'Kapalı',
     ratingsRepeatDaily: 'Her gün',
@@ -2771,7 +2799,6 @@ export default {
     navidromeSync: 'Navidrome’da çalma listesi oluştur',
     navidromeSyncHint:
       'Çalma listesi indirmeleri ve izleyici kontrollerinden sonra Navidrome’da aynı adlı bir liste tut.',
-    doctor: 'Doktor',
     navidromeM3uImport: 'M3U çalma listelerini Navidrome içe aktarsın',
     navidromeM3uImportHint:
       'Navidrome, Downtify’ın yazdığı her M3U’dan kapaklı bir çalma listesi yapar. Bu açıkken Downtify API üzerinden ikinci bir liste oluşturmaz.',
@@ -4052,9 +4079,8 @@ export default {
     hasCover: 'Kapağı var',
     keeps: 'Korunur',
     ai: {
-      title: 'Yapay zekâ yardımcısı',
       hint: 'Claude veya ChatGPT gibi bir yapay zekâ asistanının kitaplığınla seninle birlikte ilgilenmesine izin ver: Doctor’ın bulguları, indirmeler, takipler, dönüştürmeler ve iyileştirmeler. Ne istediğini sade bir dille söyle: açıklar, ne yapılacağını önerir, kararı sen verirsin.',
-      helper: 'Yapay zekâ yardımcısı',
+      status: 'Durum',
       offHint:
         'Kapalı. Yardım istediğinde başlat. 2 saat kullanılmazsa ve Downtify yeniden başladığında kendiliğinden durur.',
       connected: 'Açık · {client} bağlı · {minutes} dk kullanılmazsa durur',
@@ -4062,8 +4088,6 @@ export default {
         'Açık · bir asistanın bağlanması bekleniyor · {minutes} dk kullanılmazsa durur',
       start: 'Yapay zekâ yardımcısını başlat',
       stop: 'Durdur',
-      on: 'Açık',
-      waitingBadge: 'İncelenecek {count}',
       whoTitle: 'Hangi yapay zekâ uygulamaları bağlanabilir',
       whoCode:
         'Bu sunucuya ulaşabilen bir bilgisayardaki Claude Code (terminalde veya Claude masaüstü uygulamasında): ev ağında ya da Tailscale ile.',

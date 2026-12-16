@@ -8,7 +8,7 @@ Give the songs in your [Navidrome](https://www.navidrome.org/) library 0–5 sta
 
 It is a port of [dztnr](https://github.com/scatolo/dztnr) (MIT licence), itself a fork of [sptnr](https://github.com/krestaino/sptnr) by Kevin Restaino. The search, the star scale and the options work the way they do there.
 
-It lives on the [Maintenance](maintenance.md) page, in the **Ratings from Deezer** panel, beside the other library jobs (it used to be in **Settings → Navidrome**). Only admins see it. It needs **Use Navidrome** on (see [slskd & Navidrome](slskd-navidrome.md)) and uses the Navidrome login saved there; while Navidrome is off, the panel has a button to that setting.
+It lives on the [Maintenance](maintenance.md) page, in the **Ratings from Deezer** section, beside the other library jobs (it used to be in **Settings → Navidrome**, which now links to it). Only admins see it. It needs **Use Navidrome** on (see [slskd & Navidrome](slskd-navidrome.md)) and uses the Navidrome login saved there; while Navidrome is off, the section has a button to that setting.
 
 ::: info Where the stars live
 The stars belong to that Navidrome account and are kept in Navidrome's database, not in your music files. Other Navidrome accounts don't see them.

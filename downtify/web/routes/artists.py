@@ -715,6 +715,7 @@ jobs.register(
         'Maintenance',
         'artist_art',
         'Sharpen artist pictures',
+        section='artist-pictures',
         build=_build_artist_art_sharpen,
     )
 )

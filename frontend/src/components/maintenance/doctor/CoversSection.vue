@@ -16,7 +16,7 @@
 import { computed, ref } from 'vue'
 
 import CoverUpgradePanel from '/src/components/covers/CoverUpgradePanel.vue'
-import DoctorSection from '/src/components/settings/doctor/DoctorSection.vue'
+import DoctorSection from '/src/components/maintenance/doctor/DoctorSection.vue'
 import { useI18n } from '/src/i18n'
 
 const { t } = useI18n()

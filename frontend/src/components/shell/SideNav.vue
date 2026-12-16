@@ -17,49 +17,94 @@
     </div>
 
     <nav class="flex flex-col gap-0.5" :aria-label="t('nav.main')">
-      <RouterLink
-        v-for="item in visibleItems"
-        :key="item.name"
-        :to="{ name: item.name }"
-        class="group relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors"
-        :class="
-          isActive(item)
-            ? 'bg-surface-2 font-semibold text-fg'
-            : 'font-medium text-muted hover:bg-surface-2/60 hover:text-fg'
-        "
-        :title="t(item.label)"
-      >
-        <AppIcon
-          :name="item.icon"
-          :size="18"
-          :class="isActive(item) ? 'text-accent' : ''"
-        />
-        <span :class="labelClass">{{ t(item.label) }}</span>
-        <span
-          v-if="item.name === 'Queue' && pending"
-          class="tabular flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+      <div v-for="item in visibleItems" :key="item.name" class="relative">
+        <RouterLink
+          :to="{ name: item.name }"
+          class="group relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors"
           :class="[
-            expanded
-              ? 'static ml-auto'
-              : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]',
-            queuePaused
-              ? 'bg-surface-2 text-muted'
-              : 'bg-accent text-on-accent',
+            isActive(item)
+              ? 'bg-surface-2 font-semibold text-fg'
+              : 'font-medium text-muted hover:bg-surface-2/60 hover:text-fg',
+            showChevron(item) ? 'pr-10' : '',
           ]"
-          :title="queuePaused ? t('queue.pausedTitle') : undefined"
-          >{{ pending }}</span
+          :title="t(item.label)"
         >
-        <span
-          v-if="item.name === 'Maintenance' && maintenanceBadge"
-          class="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
-          :class="
-            expanded
-              ? 'static ml-auto'
-              : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]'
-          "
-          >{{ maintenanceBadge }}</span
+          <AppIcon
+            :name="item.icon"
+            :size="18"
+            :class="isActive(item) ? 'text-accent' : ''"
+          />
+          <span :class="labelClass">{{ t(item.label) }}</span>
+          <span
+            v-if="item.name === 'Queue' && pending"
+            class="tabular flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+            :class="[
+              expanded
+                ? 'static ml-auto'
+                : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]',
+              queuePaused
+                ? 'bg-surface-2 text-muted'
+                : 'bg-accent text-on-accent',
+            ]"
+            :title="queuePaused ? t('queue.pausedTitle') : undefined"
+            >{{ pending }}</span
+          >
+          <span
+            v-if="item.name === 'Maintenance' && maintenanceBadge"
+            class="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
+            :class="
+              expanded
+                ? 'static ml-auto'
+                : 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1 text-[10px]'
+            "
+            >{{ maintenanceBadge }}</span
+          >
+        </RouterLink>
+        <button
+          v-if="showChevron(item)"
+          type="button"
+          class="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-fg"
+          :aria-label="t('maintenance.sectionsNav')"
+          :aria-expanded="showSubEntries"
+          @click="maintenanceOpen = !maintenanceOpen"
         >
-      </RouterLink>
+          <AppIcon
+            :name="showSubEntries ? 'chevron-up' : 'chevron-down'"
+            :size="14"
+          />
+        </button>
+        <ul
+          v-if="item.name === 'Maintenance' && showSubEntries"
+          class="mt-0.5 ml-5 flex flex-col gap-0.5 border-l border-line pl-2"
+          :aria-label="t('maintenance.sectionsNav')"
+        >
+          <li v-for="section in subEntries" :key="section.id">
+            <RouterLink
+              :to="{ name: 'Maintenance', hash: '#' + section.id }"
+              :data-subentry="section.id"
+              :aria-current="isSubActive(section.id) ? 'location' : undefined"
+              class="flex h-8 items-center gap-2 rounded-control px-3 text-[13px] transition-colors"
+              :class="
+                isSubActive(section.id)
+                  ? 'bg-surface-2 font-semibold text-fg'
+                  : 'font-medium text-muted hover:bg-surface-2/60 hover:text-fg'
+              "
+            >
+              <span class="min-w-0 flex-1 truncate">{{
+                t(section.labelKey)
+              }}</span>
+              <span
+                v-if="busySections.has(section.id)"
+                data-dot
+                class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                role="img"
+                :aria-label="t('maintenance.sectionBusy')"
+                :title="t('maintenance.sectionBusy')"
+              ></span>
+            </RouterLink>
+          </li>
+        </ul>
+      </div>
     </nav>
 
     <div
@@ -245,6 +290,7 @@ import { itemTrackCount } from '/src/lib/library'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
 import { useMaintenance } from '/src/model/maintenance'
+import { SECTIONS, busySectionIds } from '/src/model/maintenanceSections'
 import { useQueuePause } from '/src/model/queuePause'
 import { openOnHold, useTrackDropTarget } from '/src/model/trackDrag'
 import { useUpdateCheck } from '/src/model/updateCheck'
@@ -255,7 +301,9 @@ const route = useRoute()
 const library = useLibrary()
 const auth = useAuth()
 const pending = usePendingCount()
-const maintenanceBadge = useMaintenance().badge
+// The one shared copy of the page's state: it polls only while an admin is
+// signed in, so reading it for the dots starts nothing new.
+const { badge: maintenanceBadge, view: maintenanceView } = useMaintenance()
 const queuePaused = useQueuePause().paused
 const update = useUpdateCheck().status
 // Songs dragged from a track list are dropped on these playlists, or
@@ -266,6 +314,10 @@ const openPlaylists = openOnHold(() =>
   router.push({ name: 'Library', params: { tab: 'playlists' } })
 )
 const collapsed = useLocalStorage('downtify-sidebar-collapsed', false)
+const maintenanceOpen = useLocalStorage(
+  'downtify-sidebar-maintenance-open',
+  false
+)
 // Below 1280px the sidebar starts as icons only. Its own button there
 // opens it, and that choice is kept apart from the wide-window one.
 const wide = useMediaQuery('(min-width: 1280px)')
@@ -334,6 +386,22 @@ const visibleItems = computed(() =>
 function isActive(item) {
   return route.name === item.name || (item.match || []).includes(route.name)
 }
+
+// The Maintenance sections, folder-style under its item: for admins, where
+// labels show, and on the page itself or once the user unfolds them.
+const subEntries = SECTIONS.filter((section) => section.subEntry)
+const showSubEntries = computed(
+  () =>
+    auth.isAdmin.value &&
+    expanded.value &&
+    (route.name === 'Maintenance' || maintenanceOpen.value)
+)
+// The chevron only matters elsewhere: on the page the list is always open.
+const showChevron = (item) =>
+  item.name === 'Maintenance' && expanded.value && route.name !== 'Maintenance'
+const busySections = computed(() => busySectionIds(maintenanceView.value))
+const isSubActive = (id) =>
+  route.name === 'Maintenance' && route.hash === '#' + id
 
 const labelClass = computed(() =>
   expanded.value ? 'inline flex-1 truncate' : 'hidden'

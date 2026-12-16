@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Öffne **Einstellungen** in der Seitenleiste (am Handy: **Mehr → Einstellungen**). Die Seite ist in Bereiche gegliedert — Allgemein, Audioquellen, Downloads und Dateien, Tags und Songtexte, Navidrome, Bibliothek und Über. Änderungen werden zurückgehalten, bis du in der unten erscheinenden Leiste auf **Änderungen speichern** drückst; wer die Seite mit ungespeicherten Änderungen verlässt, wird vorher gefragt. Einstellungen werden auf die Festplatte geschrieben und überstehen Container-Neustarts.
 
-Um eine bestimmte Einstellung zu finden, tippe ein paar Wörter ihres Namens — oder dessen, was sie tut — oben auf der Seite in **Einstellungen durchsuchen**, zum Beispiel *Cover*, *Discord* oder *defekte Songs*. Die Treffer zeigen Einstellungen, Schaltflächen wie eine Doctor-Prüfung und ganze Bereiche, jeweils mit dem Bereich, in dem sie stehen. Wähle einen aus (oder drücke **Enter** für den ersten), und die Seite öffnet diesen Bereich, scrollt dorthin und hebt ihn kurz hervor. Durchsucht werden nur die Bereiche, die du öffnen darfst.
+Um eine bestimmte Einstellung zu finden, tippe ein paar Wörter ihres Namens — oder dessen, was sie tut — oben auf der Seite in **Einstellungen durchsuchen**, zum Beispiel *Cover*, *Discord* oder *Diagnose*. Die Treffer zeigen Einstellungen, Schaltflächen wie **Diagnose exportieren** und ganze Bereiche, jeweils mit dem Bereich, in dem sie stehen. Wähle einen aus (oder drücke **Enter** für den ersten), und die Seite öffnet diesen Bereich, scrollt dorthin und hebt ihn kurz hervor. Durchsucht werden nur die Bereiche, die du öffnen darfst.
 
 ## Format
 

@@ -39,7 +39,7 @@ So a very quiet or very dynamic song can stay below the target. The web player a
 
 ## Analyzing the library
 
-Measuring takes reading every song once, so it only happens when an admin asks for it. Admins see the analysis controls in the same **Volume normalization** group:
+Measuring takes reading every song once, so it only happens when an admin asks for it. Admins run it from the **Loudness** section of the [Maintenance](maintenance.md) page (it used to be in the **Volume normalization** group in **Settings → General**, which now links there). Its **Analyze library** and the other controls work like this:
 
 - **Analyze library** queues every song in the library. A song whose measurement is still valid is skipped, so running it again later (after new downloads, say) only measures songs that are new, moved, replaced or changed, and those that failed before.
 - **Pause analysis** lets the songs being measured finish, then stops. **Resume analysis** continues where it left off.

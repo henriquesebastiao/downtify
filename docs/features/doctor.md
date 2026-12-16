@@ -4,9 +4,9 @@ icon: lucide/stethoscope
 
 # Doctor
 
-New Downtify versions fix problems **from then on**: slskd transfers are now removed after they are imported, a playlist's cover sits next to its M3U, Navidrome playlists are synced. Files and playlists an older version wrote keep the old shape, though — the second copy of every Soulseek download, the M3U left at its old location, the Navidrome playlist that shows up twice. **Settings → Doctor** finds that leftover state and repairs what it can *prove* is safe, so a library started on an old version catches up with the new one.
+New Downtify versions fix problems **from then on**: slskd transfers are now removed after they are imported, a playlist's cover sits next to its M3U, Navidrome playlists are synced. Files and playlists an older version wrote keep the old shape, though — the second copy of every Soulseek download, the M3U left at its old location, the Navidrome playlist that shows up twice. **Maintenance → Doctor** finds that leftover state and repairs what it can *prove* is safe, so a library started on an old version catches up with the new one.
 
-Only admins see it.
+Only admins see it. The Doctor is a section of the [Maintenance](maintenance.md) page; the old address, `/settings/doctor`, opens it there.
 
 ## Health check
 
@@ -14,11 +14,13 @@ Only admins see it.
 
 Each section below folds open on its own; its header says what it found (**All good**, **3 to merge**, …) so you can see at a glance where there is work. The page remembers which sections you left open.
 
-A repair can change what another section found: merging duplicate songs rewrites playlists and may remove the library file a slskd leftover was matched to, deleting slskd leftovers changes the song counts, merging playlists changes Navidrome's. After a repair, every section it may have changed is marked **Out of date** and its repairs are locked until you **Check again**, so nothing acts on findings that are no longer true. The server refuses those repairs too, not only the page.
+A repair can change what another section found: merging duplicate songs rewrites playlists and may remove the library file a slskd leftover was matched to, deleting slskd leftovers changes the song counts, merging playlists changes Navidrome's. After a repair, every section it may have changed is marked **Out of date** and its repairs are locked until you **Check again**, so nothing acts on findings that are no longer true. The server refuses those repairs too, not only the page. After merging playlists or songs, or fixing Navidrome, the Doctor checks again by itself, but only while its section stays open on the page. If you close it while the repair runs, press **Check again** yourself afterwards.
 
 ## AI helper
 
 Going through every finding by hand is a lot of reading, and the checks below are strict yes-or-no rules. The **AI helper** lets an AI assistant such as Claude do that reading with you. Tell it in plain words what you want ("these are all the same road-trip mix, keep one", "keep the album version of these songs, not the remixes"). It compares, explains each finding, and suggests what to do. The decisions stay yours. It covers every section: [duplicate playlists](#duplicate-playlists), [duplicate songs](#duplicate-songs), [songs downloaded again under a new Spotify ID](#downloaded-again-under-a-new-spotify-id), [slskd leftovers](#slskd-leftovers) and [Navidrome](#navidrome). It also looks after [the rest of the library](#the-rest-of-the-library): the download queue, watches, and the scans and jobs that convert, download again, complete or upgrade songs.
+
+The helper has a section of its own, **AI helper**, at the bottom of the [Maintenance](maintenance.md) page; its header says **Running** while it is on. When it has suggestions waiting, the Doctor's section says so at the top, with a link to it.
 
 It is meant for the occasional clean-up, not to run all the time:
 

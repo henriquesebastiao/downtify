@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Abre **Ajustes** en la barra lateral (en el móvil: **Más → Ajustes**). La página se divide en secciones — General, Fuentes de audio, Descargas y archivos, Etiquetas y letras, Navidrome, Biblioteca y Acerca de. Los cambios quedan pendientes hasta que pulses **Guardar cambios** en la barra que aparece abajo; salir de la página con cambios sin guardar pregunta antes. Los ajustes se guardan en disco y sobreviven a los reinicios del contenedor.
 
-Para encontrar un ajuste, escribe unas palabras de su nombre —o de lo que hace— en **Buscar en ajustes**, arriba de la página; por ejemplo *portada*, *Discord* o *canciones dañadas*. Los resultados muestran ajustes, botones como una comprobación del Doctor y secciones enteras, cada uno con la sección donde está. Elige uno (o pulsa **Enter** para el primero) y la página abre esa sección, se desplaza hasta él y lo resalta un momento. Solo se buscan las secciones que puedes abrir.
+Para encontrar un ajuste, escribe unas palabras de su nombre —o de lo que hace— en **Buscar en ajustes**, arriba de la página; por ejemplo *portada*, *Discord* o *diagnóstico*. Los resultados muestran ajustes, botones como **Exportar diagnóstico** y secciones enteras, cada uno con la sección donde está. Elige uno (o pulsa **Enter** para el primero) y la página abre esa sección, se desplaza hasta él y lo resalta un momento. Solo se buscan las secciones que puedes abrir.
 
 ## Formato
 

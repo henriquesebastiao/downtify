@@ -457,6 +457,20 @@ export default {
     sectionPaused: 'En pausa {percent}%',
     sectionPausedShort: 'En pausa',
     sectionQueued: 'En cola, n.º {position}',
+    sectionLoudness: 'Volumen',
+    sectionRatings: 'Valoraciones de Deezer',
+    sectionArtistPictures: 'Imágenes de artistas',
+    sharpenHint:
+      'Cambia las fotos y los banners de artista pequeños, en blanco o con una forma incorrecta por otros claramente más nítidos cuando uno de los servicios del artista los tiene. Las imágenes que elegiste o subiste tú nunca se tocan.',
+    sharpenLast: 'Última ejecución: {when} · {state}',
+    sharpenNever: 'Ninguna ejecución en la lista de recientes.',
+    sharpenNow: 'Mejorar ahora',
+    sharpenDaily: 'Se ejecuta solo una vez al día.',
+    settingOn: 'Activado',
+    settingOff: 'Desactivado',
+    sectionAiHelper: 'Asistente de IA',
+    sectionsNav: 'Secciones de mantenimiento',
+    sectionBusy: 'En curso o en espera',
     sectionUpgradeCount: {
       one: '{count} canción se puede mejorar',
       other: '{count} canciones se pueden mejorar',
@@ -468,6 +482,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} canción de baja tasa de bits',
       other: '{count} canciones de baja tasa de bits',
+    },
+    sectionDoctorCount: {
+      one: '{count} problema encontrado',
+      other: '{count} problemas encontrados',
+    },
+    doctorAiWaiting: {
+      one: 'El asistente de IA tiene {count} sugerencia',
+      other: 'El asistente de IA tiene {count} sugerencias',
     },
     editInSettings: 'Editar en Ajustes',
   },
@@ -2726,6 +2748,12 @@ export default {
     ratingsMovedHint:
       'Valorar tus canciones con Deezer ahora tiene su propio panel en la página Mantenimiento, junto a las demás tareas de la biblioteca.',
     ratingsOpenMaintenance: 'Abrir Mantenimiento',
+    loudnessMoved: 'Movido a Mantenimiento',
+    loudnessMovedHint:
+      'La medición del volumen de tu biblioteca ahora tiene su propia sección en la página Mantenimiento, junto a las otras tareas de la biblioteca.',
+    doctorMoved: 'Movido a Mantenimiento',
+    doctorMovedHint:
+      'La revisión de problemas de tu biblioteca (duplicados, restos, canciones dañadas) ahora es la sección Doctor de la página Mantenimiento, junto a las otras tareas de la biblioteca.',
     ratingsRepeat: 'Repetir',
     ratingsRepeatOff: 'Desactivado',
     ratingsRepeatDaily: 'Cada día',
@@ -2827,7 +2855,6 @@ export default {
     navidromeSync: 'Crear playlists en Navidrome',
     navidromeSyncHint:
       'Tras descargar playlists y comprobaciones del monitor, mantiene una playlist con el mismo nombre en Navidrome.',
-    doctor: 'Doctor',
     navidromeM3uImport: 'Dejar que Navidrome importe las listas M3U',
     navidromeM3uImportHint:
       'Navidrome convierte cada M3U que escribe Downtify en una lista con su portada. Con esto activado, Downtify no crea una segunda por la API.',
@@ -4114,9 +4141,8 @@ export default {
     hasCover: 'Tiene portada',
     keeps: 'Se conserva',
     ai: {
-      title: 'Asistente de IA',
       hint: 'Deja que un asistente de IA como Claude o ChatGPT cuide tu biblioteca contigo: lo que encuentra el Doctor, descargas, seguimientos, conversiones y mejoras. Dile con palabras sencillas lo que quieres: explica, sugiere qué hacer y tú decides.',
-      helper: 'Asistente de IA',
+      status: 'Estado',
       offHint:
         'Apagado. Inícialo cuando quieras ayuda. Se detiene solo tras 2 horas sin uso y cuando Downtify se reinicia.',
       connected:
@@ -4125,8 +4151,6 @@ export default {
         'Encendido · esperando a que se conecte un asistente · se detiene tras {minutes} min sin uso',
       start: 'Iniciar asistente de IA',
       stop: 'Detener',
-      on: 'Encendido',
-      waitingBadge: '{count} por revisar',
       whoTitle: 'Qué apps de IA pueden conectarse',
       whoCode:
         'Claude Code (en una terminal o en la app de escritorio de Claude) en un ordenador que llegue a este servidor, en tu red de casa o por Tailscale.',

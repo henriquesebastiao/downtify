@@ -445,6 +445,20 @@ export default {
     sectionPaused: 'На пауза {percent}%',
     sectionPausedShort: 'На пауза',
     sectionQueued: 'На опашката, №{position}',
+    sectionLoudness: 'Сила на звука',
+    sectionRatings: 'Оценки от Deezer',
+    sectionArtistPictures: 'Снимки на изпълнители',
+    sharpenHint:
+      'Заменя малки, празни или с грешна форма снимки и банери на изпълнители с ясно по-рязки, когато някоя от услугите на изпълнителя има такива. Снимки, които сте избрали или качили сами, никога не се пипат.',
+    sharpenLast: 'Последно изпълнение: {when} · {state}',
+    sharpenNever: 'Няма изпълнение в списъка с последните.',
+    sharpenNow: 'Изостри сега',
+    sharpenDaily: 'Изпълнява се само веднъж на ден.',
+    settingOn: 'Включено',
+    settingOff: 'Изключено',
+    sectionAiHelper: 'AI помощник',
+    sectionsNav: 'Секции за поддръжка',
+    sectionBusy: 'Работи или чака',
     sectionUpgradeCount: {
       one: '{count} песен може да се подобри',
       other: '{count} песни могат да се подобрят',
@@ -456,6 +470,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} песен с нисък битрейт',
       other: '{count} песни с нисък битрейт',
+    },
+    sectionDoctorCount: {
+      one: '{count} открит проблем',
+      other: '{count} открити проблема',
+    },
+    doctorAiWaiting: {
+      one: 'AI помощникът има {count} предложение',
+      other: 'AI помощникът има {count} предложения',
     },
     editInSettings: 'Промяна в Настройки',
   },
@@ -2676,6 +2698,12 @@ export default {
     ratingsMovedHint:
       'Оценяването на песните от Deezer вече има собствен панел на страницата Поддръжка, до другите задачи с библиотеката.',
     ratingsOpenMaintenance: 'Отвори Поддръжка',
+    loudnessMoved: 'Преместено в Поддръжка',
+    loudnessMovedHint:
+      'Измерването на силата на звука в библиотеката ви вече има собствена секция на страницата Поддръжка, до другите задачи за библиотеката.',
+    doctorMoved: 'Преместено в Поддръжка',
+    doctorMovedHint:
+      'Проверката на библиотеката за проблеми (дубликати, остатъци, повредени песни) вече е в секцията Доктор на страницата Поддръжка, до другите задачи за библиотеката.',
     ratingsRepeat: 'Повтаряне',
     ratingsRepeatOff: 'Изключено',
     ratingsRepeatDaily: 'Всеки ден',
@@ -2777,7 +2805,6 @@ export default {
     navidromeSync: 'Създавай плейлисти в Navidrome',
     navidromeSyncHint:
       'След изтегляния на плейлисти и проверки поддържа плейлист със същото име в Navidrome.',
-    doctor: 'Доктор',
     navidromeM3uImport: 'Navidrome да импортира M3U плейлистите',
     navidromeM3uImportHint:
       'Navidrome превръща всеки M3U, записан от Downtify, в плейлист с обложка. Когато е включено, Downtify не създава втори през API.',
@@ -4056,9 +4083,8 @@ export default {
     hasCover: 'Има обложка',
     keeps: 'Запазва се',
     ai: {
-      title: 'AI помощник',
       hint: 'Нека AI асистент като Claude или ChatGPT се грижи за библиотеката заедно с теб: находките на Doctor, изтеглянията, наблюденията, преобразуванията и подобренията. Кажи му с прости думи какво искаш: той обяснява, предлага какво да се направи, а ти решаваш.',
-      helper: 'AI помощник',
+      status: 'Състояние',
       offHint:
         'Изключен. Пуснете го, когато искате помощ. Спира сам след 2 часа без използване и при рестарт на Downtify.',
       connected:
@@ -4067,8 +4093,6 @@ export default {
         'Включен · чака асистент да се свърже · спира след {minutes} мин без използване',
       start: 'Пусни AI помощника',
       stop: 'Спри',
-      on: 'Включен',
-      waitingBadge: '{count} за преглед',
       whoTitle: 'Кои AI приложения могат да се свържат',
       whoCode:
         'Claude Code (в терминал или в настолното приложение Claude) на компютър, който достига този сървър — в домашната мрежа или през Tailscale.',

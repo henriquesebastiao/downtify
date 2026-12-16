@@ -104,7 +104,7 @@ def test_change_tools_need_a_reason_and_say_how_they_run():
         schema = tool['inputSchema']
         assert 'reason' in schema['required']
         assert 'user_agreed' in schema['properties']
-        assert 'Settings > Doctor > AI helper' in tool['description']
+        assert 'Maintenance > AI helper' in tool['description']
 
 
 def test_the_instructions_cover_the_whole_library():

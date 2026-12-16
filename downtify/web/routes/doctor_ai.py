@@ -119,14 +119,14 @@ def _guard(request: Request) -> Response | None:
     if not helper.running:
         return _plain(
             503,
-            'The Downtify AI helper is off. Start it in Settings > '
-            'Doctor > AI helper.',
+            'The Downtify AI helper is off. Start it in '
+            'Maintenance > AI helper.',
         )
     if not helper.check(request.headers.get('authorization', '')):
         return _plain(
             401,
-            'Wrong or old key: copy the current one from Settings > '
-            'Doctor > AI helper.',
+            'Wrong or old key: copy the current one from '
+            'Maintenance > AI helper.',
             **{'WWW-Authenticate': 'Bearer'},
         )
     return None

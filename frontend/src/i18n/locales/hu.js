@@ -454,6 +454,20 @@ export default {
     sectionPaused: 'Szünetel, {percent}%',
     sectionPausedShort: 'Szünetel',
     sectionQueued: 'Sorban, {position}.',
+    sectionLoudness: 'Hangerő',
+    sectionRatings: 'Értékelések a Deezerből',
+    sectionArtistPictures: 'Előadói képek',
+    sharpenHint:
+      'Lecseréli a kicsi, üres vagy rossz alakú előadófotókat és -bannereket egyértelműen élesebbre, ha az előadó valamelyik szolgáltatásánál van ilyen. A saját magad által választott vagy feltöltött képekhez soha nem nyúl.',
+    sharpenLast: 'Utolsó futás: {when} · {state}',
+    sharpenNever: 'Nincs futás a legutóbbiak listájában.',
+    sharpenNow: 'Élesítés most',
+    sharpenDaily: 'Naponta egyszer magától fut.',
+    settingOn: 'Be',
+    settingOff: 'Ki',
+    sectionAiHelper: 'MI-segéd',
+    sectionsNav: 'Karbantartási részek',
+    sectionBusy: 'Fut vagy várakozik',
     sectionUpgradeCount: {
       one: '{count} dal javítható',
       other: '{count} dal javítható',
@@ -465,6 +479,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} alacsony bitrátájú dal',
       other: '{count} alacsony bitrátájú dal',
+    },
+    sectionDoctorCount: {
+      one: '{count} probléma található',
+      other: '{count} probléma található',
+    },
+    doctorAiWaiting: {
+      one: 'A MI-segédnek {count} javaslata van',
+      other: 'A MI-segédnek {count} javaslata van',
     },
     editInSettings: 'Szerkesztés a Beállításokban',
   },
@@ -2705,6 +2727,12 @@ export default {
     ratingsMovedHint:
       'A dalok Deezer alapú értékelésének most saját panelje van a Karbantartás oldalon, a többi könyvtári feladat mellett.',
     ratingsOpenMaintenance: 'Karbantartás megnyitása',
+    loudnessMoved: 'Átkerült a Karbantartásba',
+    loudnessMovedHint:
+      'A könyvtár hangerejének mérése mostantól külön szakaszt kapott a Karbantartás oldalon, a többi könyvtári feladat mellett.',
+    doctorMoved: 'Átkerült a Karbantartásba',
+    doctorMovedHint:
+      'A könyvtár hibáinak keresése (duplikátumok, maradványok, sérült dalok) mostantól a Doktor szakasz a Karbantartás oldalon, a többi könyvtári feladat mellett.',
     ratingsRepeat: 'Ismétlés',
     ratingsRepeatOff: 'Ki',
     ratingsRepeatDaily: 'Naponta',
@@ -2805,7 +2833,6 @@ export default {
     navidromeSync: 'Listák létrehozása a Navidrome-ban',
     navidromeSyncHint:
       'Listaletöltések és figyelő-ellenőrzések után azonos nevű listát tart fenn a Navidrome-ban.',
-    doctor: 'Doktor',
     navidromeM3uImport: 'A Navidrome importálja az M3U lejátszási listákat',
     navidromeM3uImportHint:
       'A Navidrome minden M3U-ból, amit a Downtify ír, borítóval ellátott listát készít. Bekapcsolva a Downtify nem hoz létre másodikat az API-n keresztül.',
@@ -4092,9 +4119,8 @@ export default {
     hasCover: 'Van borítója',
     keeps: 'Megmarad',
     ai: {
-      title: 'MI-segéd',
       hint: 'Engedd, hogy egy MI-asszisztens, például Claude vagy ChatGPT veled együtt gondozza a könyvtáradat: a Doctor találatait, a letöltéseket, a figyeléseket, az átalakításokat és a fejlesztéseket. Mondd el egyszerűen, mit szeretnél: elmagyarázza, javasolja, mit tegyetek, és te döntesz.',
-      helper: 'MI-segéd',
+      status: 'Állapot',
       offHint:
         'Kikapcsolva. Indítsd el, ha segítség kell. Magától leáll 2 óra használaton kívüli idő után, és amikor a Downtify újraindul.',
       connected:
@@ -4103,8 +4129,6 @@ export default {
         'Bekapcsolva · asszisztens csatlakozására vár · {minutes} perc használaton kívüli idő után leáll',
       start: 'MI-segéd indítása',
       stop: 'Leállítás',
-      on: 'Bekapcsolva',
-      waitingBadge: '{count} átnézendő',
       whoTitle: 'Mely MI-alkalmazások csatlakozhatnak',
       whoCode:
         'A Claude Code (terminálban vagy a Claude asztali alkalmazásban) olyan gépen, amely eléri ezt a szervert, az otthoni hálózaton vagy Tailscale-en.',

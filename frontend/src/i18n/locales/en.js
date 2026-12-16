@@ -441,6 +441,20 @@ export default {
     sectionPaused: 'Paused {percent}%',
     sectionPausedShort: 'Paused',
     sectionQueued: 'Queued, #{position}',
+    sectionLoudness: 'Loudness',
+    sectionRatings: 'Ratings from Deezer',
+    sectionArtistPictures: 'Artist pictures',
+    sharpenHint:
+      'Swaps small, blank or wrongly shaped artist photos and banners for a clearly sharper one when one of the artist’s services has it. Pictures you picked or uploaded yourself are never touched.',
+    sharpenLast: 'Last run: {when} · {state}',
+    sharpenNever: 'No run in the recent list.',
+    sharpenNow: 'Sharpen now',
+    sharpenDaily: 'Runs by itself once a day.',
+    settingOn: 'On',
+    settingOff: 'Off',
+    sectionAiHelper: 'AI helper',
+    sectionsNav: 'Maintenance sections',
+    sectionBusy: 'Running or waiting',
     sectionUpgradeCount: {
       one: '{count} song can be improved',
       other: '{count} songs can be improved',
@@ -452,6 +466,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} low-bitrate song',
       other: '{count} low-bitrate songs',
+    },
+    sectionDoctorCount: {
+      one: '{count} problem found',
+      other: '{count} problems found',
+    },
+    doctorAiWaiting: {
+      one: 'The AI helper has {count} suggestion',
+      other: 'The AI helper has {count} suggestions',
     },
     editInSettings: 'Edit in Settings',
   },
@@ -2705,6 +2727,12 @@ export default {
     ratingsMovedHint:
       'Rating your songs from Deezer now has its own panel on the Maintenance page, beside the other library jobs.',
     ratingsOpenMaintenance: 'Open Maintenance',
+    loudnessMoved: 'Moved to Maintenance',
+    loudnessMovedHint:
+      'Measuring the loudness of your library now has its own section on the Maintenance page, beside the other library jobs.',
+    doctorMoved: 'Moved to Maintenance',
+    doctorMovedHint:
+      'Checking your library for problems (duplicates, leftovers, broken songs) is now the Doctor section on the Maintenance page, beside the other library jobs.',
     ratingsRepeat: 'Repeat',
     ratingsRepeatOff: 'Off',
     ratingsRepeatDaily: 'Every day',
@@ -2802,7 +2830,6 @@ export default {
     navidromeSync: 'Create playlists in Navidrome',
     navidromeSyncHint:
       'After playlist downloads and monitor checks, keep a Navidrome playlist with the same name.',
-    doctor: 'Doctor',
     navidromeM3uImport: 'Let Navidrome import the M3U playlists',
     navidromeM3uImportHint:
       'Navidrome turns each M3U Downtify writes into a playlist with its cover. With this on, Downtify doesn’t create a second one through the API.',
@@ -4001,9 +4028,8 @@ export default {
     hasCover: 'Has a cover',
     keeps: 'Kept',
     ai: {
-      title: 'AI helper',
       hint: 'Let an AI assistant such as Claude or ChatGPT look after your library with you: the Doctor’s findings, downloads, watches, conversions and upgrades. Tell it in plain words what you want: it explains, suggests what to do, and you decide.',
-      helper: 'AI helper',
+      status: 'Status',
       offHint:
         'Off. Start it when you want help. It stops by itself after 2 hours without use, and when Downtify restarts.',
       connected:
@@ -4012,8 +4038,6 @@ export default {
         'On · waiting for an assistant to connect · stops after {minutes} min without use',
       start: 'Start AI helper',
       stop: 'Stop',
-      on: 'On',
-      waitingBadge: '{count} to review',
       whoTitle: 'Which AI apps can connect',
       whoCode:
         'Claude Code (in a terminal or the Claude desktop app) on a computer that can reach this server, on your home network or Tailscale.',

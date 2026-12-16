@@ -243,7 +243,7 @@ def test_mcp_endpoint_is_closed_while_off_and_needs_the_key(client, doctor):
     hello = {'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}
     off = client.post(MCP, json=hello)
     assert off.status_code == 503
-    assert 'Settings > Doctor > AI helper' in off.json()['error']
+    assert 'Maintenance > AI helper' in off.json()['error']
 
     key = _admin(client).post('/api/doctor/ai/start').json()['key']
     assert key.startswith('dtai_')
@@ -477,3 +477,17 @@ def test_a_failed_job_leaves_its_code_for_the_page(client, doctor):
     assert entry['state'] == 'failed'
     assert entry['error_code'] == 'dedupe_trash'
     assert 'identity_uncertain' in entry['error']
+
+
+def test_ai_helper_text_says_maintenance():
+    import inspect  # noqa: PLC0415
+
+    from downtify.doctor import ai, ai_library, ai_sections  # noqa: PLC0415
+    from downtify.web.routes import doctor_ai  # noqa: PLC0415
+
+    for module in (ai, ai_library, ai_sections, doctor_ai):
+        source = inspect.getsource(module)
+        assert 'Settings > Doctor' not in source, module.__name__
+        assert 'Settings >\n' not in source, module.__name__
+    assert 'Maintenance > AI helper' in inspect.getsource(ai)
+    assert 'Maintenance > AI helper' in inspect.getsource(ai_sections)

@@ -461,6 +461,20 @@ export default {
     sectionPaused: 'Pausiert, {percent} %',
     sectionPausedShort: 'Pausiert',
     sectionQueued: 'Wartet, Nr. {position}',
+    sectionLoudness: 'Lautstärke',
+    sectionRatings: 'Bewertungen von Deezer',
+    sectionArtistPictures: 'Künstlerbilder',
+    sharpenHint:
+      'Ersetzt kleine, leere oder falsch geformte Künstlerfotos und -banner durch deutlich schärfere, wenn einer der Dienste des Künstlers eines hat. Bilder, die du selbst gewählt oder hochgeladen hast, bleiben unberührt.',
+    sharpenLast: 'Letzter Lauf: {when} · {state}',
+    sharpenNever: 'Kein Lauf in der Liste der letzten Läufe.',
+    sharpenNow: 'Jetzt schärfen',
+    sharpenDaily: 'Läuft von selbst einmal am Tag.',
+    settingOn: 'An',
+    settingOff: 'Aus',
+    sectionAiHelper: 'KI-Helfer',
+    sectionsNav: 'Wartungsbereiche',
+    sectionBusy: 'Läuft oder wartet',
     sectionUpgradeCount: {
       one: '{count} Song lässt sich verbessern',
       other: '{count} Songs lassen sich verbessern',
@@ -472,6 +486,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} Song mit niedriger Bitrate',
       other: '{count} Songs mit niedriger Bitrate',
+    },
+    sectionDoctorCount: {
+      one: '{count} Problem gefunden',
+      other: '{count} Probleme gefunden',
+    },
+    doctorAiWaiting: {
+      one: 'Der KI-Helfer hat {count} Vorschlag',
+      other: 'Der KI-Helfer hat {count} Vorschläge',
     },
     editInSettings: 'In den Einstellungen ändern',
   },
@@ -2761,6 +2783,12 @@ export default {
     ratingsMovedHint:
       'Das Bewerten deiner Songs über Deezer hat jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
     ratingsOpenMaintenance: 'Wartung öffnen',
+    loudnessMoved: 'In die Wartung verschoben',
+    loudnessMovedHint:
+      'Die Lautheitsmessung deiner Bibliothek hat jetzt einen eigenen Abschnitt auf der Wartungsseite, neben den anderen Bibliotheksaufgaben.',
+    doctorMoved: 'In die Wartung verschoben',
+    doctorMovedHint:
+      'Die Prüfung deiner Bibliothek auf Probleme (Duplikate, Reste, kaputte Songs) ist jetzt der Abschnitt Doktor auf der Wartungsseite, neben den anderen Bibliotheksaufgaben.',
     ratingsRepeat: 'Wiederholen',
     ratingsRepeatOff: 'Aus',
     ratingsRepeatDaily: 'Jeden Tag',
@@ -2864,7 +2892,6 @@ export default {
     navidromeSync: 'Playlists in Navidrome erstellen',
     navidromeSyncHint:
       'Halte nach Playlist-Downloads und Überwachungsprüfungen eine gleichnamige Playlist in Navidrome aktuell.',
-    doctor: 'Doktor',
     navidromeM3uImport: 'Navidrome die M3U-Playlists importieren lassen',
     navidromeM3uImportHint:
       'Navidrome macht aus jeder M3U, die Downtify schreibt, eine Playlist mit Cover. Ist das an, legt Downtify keine zweite über die API an.',
@@ -4154,9 +4181,8 @@ export default {
     hasCover: 'Hat ein Cover',
     keeps: 'Bleibt',
     ai: {
-      title: 'KI-Helfer',
       hint: 'Lass einen KI-Assistenten wie Claude oder ChatGPT deine Bibliothek mit dir pflegen: die Funde des Doctors, Downloads, Beobachtungen, Umwandlungen und Upgrades. Sag ihm in einfachen Worten, was du willst: Er erklärt, schlägt vor, was zu tun ist, und du entscheidest.',
-      helper: 'KI-Helfer',
+      status: 'Status',
       offHint:
         'Aus. Starte ihn, wenn du Hilfe möchtest. Er stoppt von selbst nach 2 Stunden ohne Nutzung und wenn Downtify neu startet.',
       connected:
@@ -4165,8 +4191,6 @@ export default {
         'An · wartet auf einen Assistenten · stoppt nach {minutes} Min. ohne Nutzung',
       start: 'KI-Helfer starten',
       stop: 'Stoppen',
-      on: 'An',
-      waitingBadge: '{count} zu prüfen',
       whoTitle: 'Welche KI-Apps sich verbinden können',
       whoCode:
         'Claude Code (im Terminal oder in der Claude-Desktop-App) auf einem Computer, der diesen Server erreicht, im Heimnetz oder über Tailscale.',

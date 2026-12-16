@@ -2524,7 +2524,9 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "step_key": "",
       "eta_seconds": 1800,
       "heavy": true,
-      "screen": "Upgrade"
+      "screen": "Upgrade",
+      "section": "library-upgrade",
+      "hand_fix": false
     }
   ],
   "waiting": [
@@ -2533,7 +2535,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "kind": "loudness",
       "title": "Loudness scan",
       "position": 1,
-      "screen": "Settings"
+      "screen": "Maintenance",
+      "section": "loudness"
     }
   ],
   "interrupted": [
@@ -2541,7 +2544,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
       "run_id": "0f9e8d7c6b5a",
       "kind": "doctor_health",
       "title": "Doctor health check",
-      "screen": "Settings",
+      "screen": "Maintenance",
+      "section": "doctor",
       "can_start": true
     }
   ],
@@ -2564,14 +2568,29 @@ The whole picture in one reading, as the tick last saw it (the request never wai
     {
       "kind": "loudness",
       "title": "Loudness scan",
-      "screen": "Settings",
+      "screen": "Maintenance",
+      "section": "loudness",
       "can_start": true
     }
-  ]
+  ],
+  "sections": {
+    "library-upgrade": { "count": 12 },
+    "youtube-upgrade": { "count": null },
+    "low-bitrate": { "count": 3 },
+    "doctor": { "count": 2 },
+    "ai-helper": {
+      "running": false,
+      "waiting": 0,
+      "doctor_busy": false,
+      "stale": []
+    }
+  }
 }
 ```
 
 `memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which), with the board title of its job. A queue job that started but whose task is not seen yet is listed too, with `key` `"run:<run_id>"` and no progress. `step_key` is the Doctor's own step key (the page says it in the reader's language), else empty. `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). When a waiting run's start was refused, `error` is the refusal in plain words and `error_code` its code (for example `formats_none`), else `null`. `503` while Downtify is starting.
+
+`section` is the id of the section of the Maintenance page a job belongs to (`library-upgrade`, `youtube-upgrade`, `low-bitrate`, `doctor`, `loudness`, `ratings` or `artist-pictures`), or empty for a job without one; `screen` is `"Maintenance"` for those. `hand_fix` is true on running rows of a fix asked for by hand, one song or group at a time (a Doctor merge, Replace audio): the page doesn't open their section by itself. `sections` holds what the sections' headers say. `count` is the number the header shows: songs that can be improved, failed YouTube downloads, songs in the last low-bitrate report, or problems the Doctor's last health check found (its own badges added up). It is `null` when nothing was scanned yet or it is not known. The counts are kept a few seconds. `ai-helper` is read fresh every time: `running` says whether the Doctor's AI helper is on, `waiting` how many of its suggestions wait for **Apply**, `doctor_busy` whether a Doctor job runs, and `stale` which Doctor sections are out of date after a repair (their repairs wait for a new health check).
 
 ---
 

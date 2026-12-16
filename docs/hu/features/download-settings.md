@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 Nyisd meg a **Beállítások** oldalt az oldalsávról (telefonon: **Továbbiak → Beállítások**). Az oldal szakaszokra oszlik — Általános, Hangforrások, Letöltések és fájlok, Címkék és dalszövegek, Navidrome, Könyvtár és Névjegy. A módosítások addig függőben maradnak, amíg meg nem nyomod a lent megjelenő sávban a **Változások mentése** gombot; mentetlen módosításokkal az oldalt elhagyva előbb rákérdez. A beállítások lemezre mentődnek, és túlélik a konténer újraindításait.
 
-Egy beállítás megtalálásához írj be néhány szót a nevéből — vagy abból, amit csinál — az oldal tetején lévő **Keresés a beállításokban** mezőbe, például *borító*, *Discord* vagy *hibás dalok*. A találatok beállításokat, gombokat (például egy Doctor-ellenőrzést) és teljes szakaszokat mutatnak, mindegyiknél azzal a szakasszal, ahol található. Válassz egyet (vagy nyomj **Enter**-t az elsőhöz), és az oldal megnyitja azt a szakaszt, odagörget, és egy pillanatra kiemeli. Csak azokban a szakaszokban keres, amelyeket megnyithatsz.
+Egy beállítás megtalálásához írj be néhány szót a nevéből — vagy abból, amit csinál — az oldal tetején lévő **Keresés a beállításokban** mezőbe, például *borító*, *Discord* vagy *diagnosztika*. A találatok beállításokat, gombokat (például a **Diagnosztika exportálása** gombot) és teljes szakaszokat mutatnak, mindegyiknél azzal a szakasszal, ahol található. Válassz egyet (vagy nyomj **Enter**-t az elsőhöz), és az oldal megnyitja azt a szakaszt, odagörget, és egy pillanatra kiemeli. Csak azokban a szakaszokban keres, amelyeket megnyithatsz.
 
 ## Formátum
 

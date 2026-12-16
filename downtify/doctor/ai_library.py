@@ -16,8 +16,8 @@ Tools come in three kinds:
 * **read** tools and **checks** (scans that change nothing) run at once;
 * **stop** tools pause or stop a running task, also at once;
 * **change** tools (downloads, conversions, upgrades, playlist edits,
-  restores...) become a suggestion card in Settings > Doctor > AI
-  helper that the admin applies, unless the admin switched on "Let the
+  restores...) become a suggestion card in Maintenance > AI helper
+  that the admin applies, unless the admin switched on "Let the
   assistant make the changes you agree to in the chat" *and* the
   assistant says the user agreed: then they run now.
 """
@@ -367,8 +367,8 @@ async def _change(
         'suggestion': entry['id'],
         'action': action,
         'note': (
-            f'Not run yet ({why}): it waits in Downtify under Settings > '
-            'Doctor > AI helper for the user to press Apply.'
+            f'Not run yet ({why}): it waits in Downtify under Maintenance '
+            '> AI helper for the user to press Apply.'
         ),
     }
 
@@ -1048,8 +1048,8 @@ _AGREE = {
 }
 
 _CHANGE_NOTE = (
-    ' A change: it waits as a card in Settings > Doctor > AI helper for '
-    'the user to apply, unless they allowed changes from the chat and '
+    ' A change: it waits as a card in Maintenance > AI helper for the '
+    'user to apply, unless they allowed changes from the chat and '
     'user_agreed is true.'
 )
 

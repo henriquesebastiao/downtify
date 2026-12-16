@@ -80,7 +80,7 @@ import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiIconButton from '/src/components/ui/UiIconButton.vue'
-import DoctorCover from '/src/components/settings/doctor/DoctorCover.vue'
+import DoctorCover from '/src/components/maintenance/doctor/DoctorCover.vue'
 
 const props = defineProps({
   // One of the check's `albums` (doctor_routes._albums_found).

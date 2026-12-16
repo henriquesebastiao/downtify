@@ -461,6 +461,20 @@ export default {
     sectionPaused: 'En pause {percent} %',
     sectionPausedShort: 'En pause',
     sectionQueued: 'En attente, nº {position}',
+    sectionLoudness: 'Volume sonore',
+    sectionRatings: 'Notes de Deezer',
+    sectionArtistPictures: "Images d'artistes",
+    sharpenHint:
+      "Remplace les photos et bannières d'artiste petites, vides ou de mauvaise forme par d'autres nettement plus nettes quand l'un des services de l'artiste en a. Les images que vous avez choisies ou envoyées vous-même ne sont jamais touchées.",
+    sharpenLast: 'Dernière exécution : {when} · {state}',
+    sharpenNever: 'Aucune exécution dans la liste récente.',
+    sharpenNow: 'Affiner maintenant',
+    sharpenDaily: "S'exécute seule une fois par jour.",
+    settingOn: 'Activé',
+    settingOff: 'Désactivé',
+    sectionAiHelper: 'Assistant IA',
+    sectionsNav: 'Sections de maintenance',
+    sectionBusy: 'En cours ou en attente',
     sectionUpgradeCount: {
       one: '{count} titre peut être amélioré',
       other: '{count} titres peuvent être améliorés',
@@ -472,6 +486,14 @@ export default {
     sectionLowBitrateCount: {
       one: '{count} titre à faible débit',
       other: '{count} titres à faible débit',
+    },
+    sectionDoctorCount: {
+      one: '{count} problème trouvé',
+      other: '{count} problèmes trouvés',
+    },
+    doctorAiWaiting: {
+      one: 'L’assistant IA a {count} suggestion',
+      other: 'L’assistant IA a {count} suggestions',
     },
     editInSettings: 'Modifier dans les Paramètres',
   },
@@ -2748,6 +2770,12 @@ export default {
     ratingsMovedHint:
       'Noter vos morceaux avec Deezer a maintenant son propre panneau sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
     ratingsOpenMaintenance: 'Ouvrir Maintenance',
+    loudnessMoved: 'Déplacé dans Maintenance',
+    loudnessMovedHint:
+      'La mesure du volume sonore de votre bibliothèque a maintenant sa propre section sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
+    doctorMoved: 'Déplacé dans Maintenance',
+    doctorMovedHint:
+      'La recherche de problèmes dans votre bibliothèque (doublons, restes, morceaux abîmés) est maintenant la section Docteur de la page Maintenance, à côté des autres tâches de la bibliothèque.',
     ratingsRepeat: 'Répéter',
     ratingsRepeatOff: 'Désactivé',
     ratingsRepeatDaily: 'Tous les jours',
@@ -2850,7 +2878,6 @@ export default {
     navidromeSync: 'Créer les playlists dans Navidrome',
     navidromeSyncHint:
       'Après les téléchargements de playlists et les vérifications, maintient une playlist du même nom dans Navidrome.',
-    doctor: 'Docteur',
     navidromeM3uImport: 'Laisser Navidrome importer les playlists M3U',
     navidromeM3uImportHint:
       'Navidrome transforme chaque M3U écrit par Downtify en playlist avec sa pochette. Activé, Downtify n’en crée pas une deuxième via l’API.',
@@ -4133,9 +4160,8 @@ export default {
     hasCover: 'A une pochette',
     keeps: 'Gardé',
     ai: {
-      title: 'Assistant IA',
       hint: 'Laisse un assistant IA comme Claude ou ChatGPT s’occuper de ta bibliothèque avec toi : les résultats du Docteur, les téléchargements, les surveillances, les conversions et les améliorations. Dis-lui simplement ce que tu veux : il explique, suggère quoi faire, et c’est toi qui décides.',
-      helper: 'Assistant IA',
+      status: 'État',
       offHint:
         'Désactivé. Lancez-le quand vous voulez de l’aide. Il s’arrête tout seul après 2 heures sans utilisation et au redémarrage de Downtify.',
       connected:
@@ -4144,8 +4170,6 @@ export default {
         'Activé · en attente d’un assistant · s’arrête après {minutes} min sans utilisation',
       start: 'Lancer l’assistant IA',
       stop: 'Arrêter',
-      on: 'Activé',
-      waitingBadge: '{count} à examiner',
       whoTitle: 'Quelles applis IA peuvent se connecter',
       whoCode:
         'Claude Code (dans un terminal ou l’appli de bureau Claude) sur un ordinateur qui atteint ce serveur, sur votre réseau local ou via Tailscale.',

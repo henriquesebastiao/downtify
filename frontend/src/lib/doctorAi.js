@@ -1,5 +1,5 @@
 /**
- * Connection setups for the AI helper (Settings > Doctor > AI
+ * Connection setups for the AI helper (Maintenance > AI
  * helper): what to paste into each assistant app, with the helper's
  * address and key filled in.
  */
