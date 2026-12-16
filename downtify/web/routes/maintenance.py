@@ -478,22 +478,6 @@ async def maintenance_view() -> dict[str, Any]:
     return _view(coord, sections)
 
 
-def _starter(kind: str) -> tuple[Callable[[], Any], bool]:
-    """``(start, on_loop)`` for a kind that needs no options."""
-
-    if kind == 'doctor_health':
-        return doctor_routes.health_starter(), True
-    if kind == 'doctor_broken':
-        return doctor_routes.broken_starter(), True
-    if kind == 'doctor_formats':
-        return doctor_routes.formats_starter()[0], True
-    if kind == 'loudness':
-        return library_tools_routes.loudness_starter(None), False
-    if kind == 'cover_upgrade':
-        return covers_routes.starter(look_only=False), False
-    raise HTTPException(status_code=404, detail='Unknown job')
-
-
 @router.post('/start/{kind}')
 async def maintenance_start(kind: str) -> Any:
     """Start (or queue) a job with no options: the kind's own ``build``

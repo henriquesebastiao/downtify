@@ -482,10 +482,10 @@ def test_a_failed_job_leaves_its_code_for_the_page(client, doctor):
 def test_ai_helper_text_says_maintenance():
     import inspect  # noqa: PLC0415
 
-    from downtify.doctor import ai, ai_sections  # noqa: PLC0415
+    from downtify.doctor import ai, ai_library, ai_sections  # noqa: PLC0415
     from downtify.web.routes import doctor_ai  # noqa: PLC0415
 
-    for module in (ai, ai_sections, doctor_ai):
+    for module in (ai, ai_library, ai_sections, doctor_ai):
         source = inspect.getsource(module)
         assert 'Settings > Doctor' not in source, module.__name__
         assert 'Settings >\n' not in source, module.__name__

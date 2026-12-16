@@ -285,8 +285,8 @@ The rest of the library (tools below the Doctor's):
   and resume_download_queue pause and carry on.
 - Changes (download, watch, convert_to_mp3, redownload_broken,
   complete_albums, upgrade_library, replace_low_bitrate, playlists...)
-  need a "reason". They wait as cards under Settings > Doctor > AI
-  helper for the user's Apply, unless ai_can_apply is on and you pass
+  need a "reason". They wait as cards under Maintenance > AI helper
+  for the user's Apply, unless ai_can_apply is on and you pass
   user_agreed: true after the user agreed in this chat to exactly that
   change: then they run now.
 
