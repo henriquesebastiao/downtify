@@ -22,6 +22,7 @@ from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate
 from downtify.maintenance.coordinator import Coordinator
 from downtify.maintenance.memory import MemoryReading
+from downtify.playlists import cover_upgrade
 from downtify.services import access
 from downtify.services import state as app_state
 from downtify.upgrade import store as upgrade_store
@@ -136,6 +137,7 @@ def test_view_without_memory_reading(client, rig):
         'loudness',
         'ratings',
         'artist_art_sharpen',
+        'cover_upgrade',
     }
 
 
@@ -385,6 +387,65 @@ def test_start_known_kind_goes_through_the_coordinator(
     assert [r['kind'] for r in rig.coord.view()['running']] == [
         'doctor_health'
     ]
+
+
+@pytest.fixture
+def cover_starts(monkeypatch):
+    """What each started cover check was asked for (its ``look_only``)."""
+
+    started: list[bool] = []
+
+    def start(prepare, *, look_only):
+        started.append(look_only)
+        return {'state': 'running', 'look_only': look_only}
+
+    monkeypatch.setattr(cover_upgrade.check, 'start', start)
+    return started
+
+
+def test_cover_check_goes_through_the_coordinator(client, rig, cover_starts):
+    out = client.post('/api/covers/check', json={'look_only': True})
+    assert out.status_code == 200
+    assert out.json() == {'state': 'running', 'look_only': True}
+    assert cover_starts == [True]
+    assert [r['kind'] for r in rig.coord.view()['running']] == [
+        'cover_upgrade'
+    ]
+
+
+def test_page_cover_start_upgrades_the_covers(client, rig, cover_starts):
+    out = client.post('/api/maintenance/start/cover_upgrade')
+    assert out.status_code == 200
+    assert out.json() == {'state': 'running', 'look_only': False}
+    assert cover_starts == [False]
+
+
+def test_cover_check_waits_while_the_doctor_runs(
+    client, rig, monkeypatch, cover_starts
+):
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {'id': 'j1', 'kind': 'health', 'state': 'running'},
+    )
+    out = client.post('/api/covers/check', json={'look_only': True})
+    assert out.status_code == 202
+    assert out.json()['waiting'] is True
+    assert cover_starts == []
+    # The Doctor ends: the next tick gives the check its turn, as asked.
+    doctor_routes._job['state'] = 'done'
+    rig.coord.tick()
+    assert cover_starts == [True]
+
+
+def test_a_cover_check_is_rebuilt_from_its_saved_options(cover_starts):
+    from downtify.maintenance import jobs  # noqa: PLC0415
+
+    spec = jobs.get('cover_upgrade')
+    assert spec.on_loop is False  # listing the library may block
+    spec.build({'look_only': True})()
+    spec.build({})()  # the Maintenance page: upgrade, as its button says
+    assert cover_starts == [True, False]
 
 
 def test_upgrade_scan_waits_while_doctor_health_runs(client, rig, monkeypatch):
