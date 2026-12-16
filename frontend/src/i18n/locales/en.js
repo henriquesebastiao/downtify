@@ -506,6 +506,8 @@ export default {
     forward: 'Forward',
     collapse: 'Collapse sidebar',
     expand: 'Expand sidebar',
+    resize: 'Resize sidebar',
+    resizeHint: 'Drag to resize · double-click to reset',
     updateAvailable: 'Update {version} available',
     signOut: 'Sign out',
     signOutAs: 'Sign out ({name})',

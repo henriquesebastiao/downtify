@@ -520,6 +520,8 @@ export default {
     forward: 'Előre',
     collapse: 'Oldalsáv összecsukása',
     expand: 'Oldalsáv kinyitása',
+    resize: 'Oldalsáv átméretezése',
+    resizeHint: 'Húzza az átméretezéshez · dupla kattintás a visszaállításhoz',
     updateAvailable: '{version} frissítés elérhető',
     signOut: 'Kijelentkezés',
     signOutAs: 'Kijelentkezés ({name})',

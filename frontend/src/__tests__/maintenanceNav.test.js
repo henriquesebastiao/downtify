@@ -8,6 +8,8 @@ const state = vi.hoisted(() => ({
   open: false,
   narrowOpen: false,
   wide: true,
+  width: 248,
+  viewport: 1600,
   view: null,
   pending: 0,
   queue: { paused: false, focus: false },
@@ -18,9 +20,12 @@ vi.mock('@vueuse/core', () => ({
   useLocalStorage: (key) => {
     if (key === 'downtify-sidebar-collapsed') return ref(state.collapsed)
     if (key === 'downtify-sidebar-open-narrow') return ref(state.narrowOpen)
+    if (key === 'downtify-sidebar-width') return ref(state.width)
     return ref(state.open)
   },
   useMediaQuery: () => ref(state.wide),
+  useWindowSize: () => ({ width: ref(state.viewport) }),
+  useResizeObserver: () => {},
 }))
 vi.mock('/src/model/auth', () => ({
   useAuth: () => ({
@@ -117,6 +122,8 @@ beforeEach(() => {
   state.open = false
   state.narrowOpen = false
   state.wide = true
+  state.width = 248
+  state.viewport = 1600
   state.view = null
   state.pending = 0
   state.queue = { paused: false, focus: false }
@@ -231,5 +238,52 @@ describe('the Queue badge says why downloads wait', () => {
 
     state.queue = { paused: true, focus: false }
     expect(await render(nav, '/')).toContain('title="Downloads paused"')
+  })
+})
+
+describe('sidebar layout', () => {
+  it('keeps the logo and the bottom block out of the scrolling part', async () => {
+    const html = await render(SideNav, '/')
+    const logo = html.indexOf(`title="${en.nav.home}"`)
+    const scroll = html.indexOf('data-sidebar-scroll')
+    const nav = html.indexOf(`aria-label="${en.nav.main}"`)
+    const footer = html.indexOf('data-sidebar-footer')
+    const settings = html.indexOf('href="/settings"')
+    expect(logo).toBeGreaterThan(-1)
+    expect(logo).toBeLessThan(scroll)
+    expect(scroll).toBeLessThan(nav)
+    expect(nav).toBeLessThan(footer)
+    expect(footer).toBeLessThan(settings)
+    // Only the middle scrolls: the sidebar itself no longer does.
+    const aside = /<aside[^>]*>/.exec(html)[0]
+    expect(aside).not.toContain('overflow-y-auto')
+    const middle = /<div[^>]*data-sidebar-scroll[^>]*>/.exec(html)[0]
+    expect(middle).toContain('overflow-y-auto')
+  })
+
+  it('open: takes the saved width and has a grip to resize it', async () => {
+    state.width = 320
+    const html = await render(SideNav, '/')
+    expect(/<aside[^>]*>/.exec(html)[0]).toContain('width:320px')
+    const grip = /<div[^>]*data-sidebar-grip[^>]*>/.exec(html)[0]
+    expect(grip).toContain('role="separator"')
+    expect(grip).toContain('aria-valuenow="320"')
+    expect(grip).toContain(`aria-label="${en.nav.resize}"`)
+  })
+
+  it('a saved width out of bounds is clamped to the window', async () => {
+    state.width = 900
+    state.viewport = 800
+    const html = await render(SideNav, '/')
+    expect(/<aside[^>]*>/.exec(html)[0]).toContain('width:320px')
+  })
+
+  it('collapsed: icons only, no grip', async () => {
+    state.collapsed = true
+    const html = await render(SideNav, '/')
+    const aside = /<aside[^>]*>/.exec(html)[0]
+    expect(aside).toContain('w-[72px]')
+    expect(aside).not.toContain('width:')
+    expect(html).not.toContain('data-sidebar-grip')
   })
 })

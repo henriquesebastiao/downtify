@@ -522,6 +522,8 @@ export default {
     forward: 'Adelante',
     collapse: 'Contraer barra lateral',
     expand: 'Expandir barra lateral',
+    resize: 'Cambiar el tamaño de la barra lateral',
+    resizeHint: 'Arrastra para cambiar el tamaño · doble clic para restablecer',
     updateAvailable: 'Actualización {version} disponible',
     signOut: 'Cerrar sesión',
     signOutAs: 'Cerrar sesión ({name})',

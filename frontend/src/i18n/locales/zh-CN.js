@@ -479,6 +479,8 @@ export default {
     forward: '前进',
     collapse: '收起侧边栏',
     expand: '展开侧边栏',
+    resize: '调整侧边栏宽度',
+    resizeHint: '拖动以调整大小 · 双击恢复默认',
     updateAvailable: '有可用更新 {version}',
     signOut: '退出登录',
     signOutAs: '退出登录（{name}）',
