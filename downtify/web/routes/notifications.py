@@ -33,6 +33,7 @@ from downtify.integrations.notifications import (
     dispatcher,
     progress_bar,
 )
+from downtify.playlists import cover_upgrade
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import state as app_state
@@ -289,12 +290,70 @@ def doctor_tasks() -> list[Task]:
     return [task]
 
 
+#: Why songs were skipped, as the ratings breakdown names them.
+_RATINGS_SKIPS = (
+    ('already_rated', 'Already had stars'),
+    ('starred', 'Starred (left alone)'),
+    ('resumed', 'Done before a restart'),
+    ('removed', 'Left the library'),
+)
+
+
+def _share(count: int, total: int) -> str:
+    """``20,096 (28.7%)``: *count* and its share of *total*."""
+
+    if total <= 0:
+        return f'{count:,}'
+    share = count / total * 100
+    text = '<0.1' if 0 < share < 0.1 else f'{share:.1f}'
+    return f'{count:,} ({text}%)'
+
+
+def ratings_summary(
+    result: Any, *, preview: bool = False
+) -> list[tuple[str, str]]:
+    """A star ratings run as a library breakdown: each count with its
+    share of the library, and the skipped songs split by why."""
+
+    if not isinstance(result, dict):
+        return []
+
+    def count(value: Any) -> int:
+        return int(value) if isinstance(value, (int, float)) else 0
+
+    total = count(result.get('total'))
+    fields = [
+        (
+            'Would rate' if preview else 'Rated',
+            _share(count(result.get('rated')), total),
+        )
+    ]
+    by = result.get('skipped_by')
+    if isinstance(by, dict):
+        for key, label in _RATINGS_SKIPS:
+            n = count(by.get(key))
+            if n:
+                fields.append((label, _share(n, total)))
+    elif count(result.get('skipped')):
+        # A run from before the reasons were counted.
+        fields.append(('Skipped', _share(count(result['skipped']), total)))
+    if count(result.get('not_found')):
+        fields.append((
+            'Not found on Deezer',
+            _share(count(result['not_found']), total),
+        ))
+    fields.append(('Library', f'{total:,} songs'))
+    return fields
+
+
 def ratings_tasks() -> list[Task]:
     job = dict(navidrome_ratings_routes._job)
     title = 'Star ratings preview' if job.get('preview') else 'Star ratings'
     task = _job_task('ratings', 'ratings', title, job)
     if task is not None and isinstance(job.get('result'), dict):
-        task.summary = summary_fields(job['result'])
+        task.summary = ratings_summary(
+            job['result'], preview=bool(job.get('preview'))
+        )
     return [task] if task else []
 
 
@@ -555,6 +614,61 @@ def youtube_upgrade_tasks() -> list[Task]:
     ]
 
 
+def cover_tasks() -> list[Task]:
+    """The latest check of the playlist and album covers (Maintenance or
+    Settings > Library): running, then finished, stopped or failed with
+    what it found."""
+
+    status = cover_upgrade.check.status()
+    state = status.get('state')
+    if state not in {'running', 'done', 'stopped', 'failed'}:
+        return []
+    look_only = bool(status.get('look_only'))
+    counts = status.get('counts') or {}
+    if state == 'running':
+        step = (
+            'Album folders'
+            if status.get('phase') == 'albums'
+            else 'Watched playlists'
+        )
+    else:
+        step = ''
+    first = (
+        ('Could be bigger', 'can_upgrade')
+        if look_only
+        else ('Upgraded', 'upgraded')
+    )
+    summary = [
+        (label, f'{int(counts.get(key) or 0):,}')
+        for label, key in (
+            first,
+            ('Already the best', 'best'),
+            ('Without a picture', 'none'),
+            ('Failed', 'failed'),
+        )
+    ]
+    return [
+        Task(
+            key=f'covers:{status.get("started_at") or "check"}',
+            kind='covers',
+            title='Covers: '
+            + (
+                'checking playlist and album pictures'
+                if look_only
+                else 'upgrading playlist and album pictures'
+            ),
+            state=state,
+            done=int(status.get('done') or 0),
+            total=int(status.get('total') or 0),
+            step=step,
+            summary=summary,
+            error=str(status.get('error') or 'The check failed')
+            if state == 'failed'
+            else '',
+        )
+    ]
+
+
 SOURCES = {
     'doctor': doctor_tasks,
     'ratings': ratings_tasks,
@@ -563,7 +677,12 @@ SOURCES = {
     'loudness': loudness_tasks,
     'low_bitrate': low_bitrate_tasks,
     'youtube_upgrade': youtube_upgrade_tasks,
+    'covers': cover_tasks,
 }
+
+#: What the Maintenance page and the coordinator see: every job that
+#: notifies (each Maintenance job is a notification task).
+MAINTENANCE_SOURCES = SOURCES
 
 
 def low_bitrate_replace_tasks() -> list[Task]:
@@ -809,6 +928,7 @@ def answer(name: str, options: dict[str, Any]) -> Message:
             'loudness',
             'low_bitrate',
             'youtube_upgrade',
+            'covers',
             'queue',
         }:
             return Message(title='Pick a task: doctor, upgrade, ratings…')
@@ -834,6 +954,8 @@ def answer(name: str, options: dict[str, Any]) -> Message:
         return _task_answer(
             youtube_upgrade_tasks(), 'No YouTube downloads upgrade yet.'
         )
+    if name == 'covers':
+        return _task_answer(cover_tasks(), 'No cover check yet.')
     return Message(
         title='Downtify commands',
         text='\n'.join(f'`{cmd}` {what}' for cmd, what in HELP_LINES),

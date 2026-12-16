@@ -64,6 +64,23 @@
             t('queue.fromWatch', { name: item.watch.name })
           }}</span>
         </RouterLink>
+        <component
+          :is="origin.url ? 'a' : 'p'"
+          v-else-if="origin"
+          v-bind="
+            origin.url
+              ? { href: origin.url, target: '_blank', rel: 'noopener' }
+              : {}
+          "
+          class="mt-1 flex w-fit max-w-full items-center gap-1.5 text-xs text-muted"
+          :class="origin.url ? 'hover:text-fg hover:underline' : ''"
+          :title="t('queue.queuedBy.title')"
+        >
+          <AppIcon :name="originIcon" class="size-3.5 shrink-0" />
+          <span class="truncate">{{
+            t(`queue.queuedBy.${origin.key}`, origin.params)
+          }}</span>
+        </component>
         <template v-if="item.state === 'active'">
           <div class="mt-2 flex items-center gap-3">
             <UiProgress
@@ -236,6 +253,7 @@ import { deezerImage } from '/src/lib/deezerImage'
 import { normalizeTrack } from '/src/lib/library'
 import { saveName } from '/src/lib/paths'
 import { watchCover } from '/src/lib/queueWatches'
+import { describeOrigin } from '/src/lib/queueOrigin'
 import { attemptReason, attemptsOf, shortError } from '/src/lib/sourceAttempts'
 import { watchRouteFor } from '/src/lib/watchStats'
 import { classifyInput } from '/src/lib/input'
@@ -248,6 +266,23 @@ const props = defineProps({
   showSources: { type: Boolean, default: false },
 })
 const attempts = computed(() => attemptsOf(props.item))
+// What put the song here, when no Monitor watch did (#394).
+const origin = computed(() => describeOrigin(props.item.origin))
+const ORIGIN_ICONS = {
+  song: 'music',
+  playlist: 'playlist',
+  playlistAny: 'playlist',
+  album: 'disc',
+  albumAny: 'disc',
+  csv: 'upload',
+  csvAny: 'upload',
+  doctor: 'stethoscope',
+  backup: 'refresh',
+  replace: 'retry',
+  low_bitrate: 'gauge',
+  app: 'smartphone',
+}
+const originIcon = computed(() => ORIGIN_ICONS[origin.value?.key] || 'info')
 
 const { t } = useI18n()
 // Codes the server sends for songs it won't download (download policy,

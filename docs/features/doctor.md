@@ -18,7 +18,7 @@ A repair can change what another section found: merging duplicate songs rewrites
 
 ## AI helper
 
-Going through every finding by hand is a lot of reading, and the checks below are strict yes-or-no rules. The **AI helper** lets an AI assistant such as Claude do that reading with you. Tell it in plain words what you want ("these are all the same road-trip mix, keep one", "keep the album version of these songs, not the remixes"). It compares, explains each finding, and suggests what to do. The decisions stay yours. It covers every section: [duplicate playlists](#duplicate-playlists), [duplicate songs](#duplicate-songs), [songs downloaded again under a new Spotify ID](#downloaded-again-under-a-new-spotify-id), [slskd leftovers](#slskd-leftovers) and [Navidrome](#navidrome).
+Going through every finding by hand is a lot of reading, and the checks below are strict yes-or-no rules. The **AI helper** lets an AI assistant such as Claude do that reading with you. Tell it in plain words what you want ("these are all the same road-trip mix, keep one", "keep the album version of these songs, not the remixes"). It compares, explains each finding, and suggests what to do. The decisions stay yours. It covers every section: [duplicate playlists](#duplicate-playlists), [duplicate songs](#duplicate-songs), [songs downloaded again under a new Spotify ID](#downloaded-again-under-a-new-spotify-id), [slskd leftovers](#slskd-leftovers) and [Navidrome](#navidrome). It also looks after [the rest of the library](#the-rest-of-the-library): the download queue, watches, and the scans and jobs that convert, download again, complete or upgrade songs.
 
 The helper has a section of its own, **AI helper**, at the bottom of the [Maintenance](maintenance.md) page; its header says **Running** while it is on. When it has suggestions waiting, the Doctor's section says so at the top, with a link to it.
 
@@ -50,7 +50,20 @@ Below that is a first message to paste into the chat to get started. Keep the ke
 
 Every suggestion comes with a reason written for you. They appear under **The assistant's suggestions**, one group per section, as the same cards as the rest of the Doctor: playlists with their covers and song counts, songs with a player for each copy and the one that is kept, the slskd files with the library file each matches, the Navidrome playlists that go. **Apply** runs one. A section's **Apply all** runs its suggestions together, merging songs one after the other. **Dismiss** drops one. Applying works exactly like deciding on the page yourself: the same checks, backups and music trash. Afterwards the sections it changed are **Out of date** until they are checked again, and their waiting suggestions wait for that, so it's one section at a time.
 
-**Let the assistant apply what you agree to in the chat** lets the assistant press Apply for you, once you said yes in the chat. It is off every time the helper starts. While it is off, the assistant can only suggest.
+**Let the assistant make the changes you agree to in the chat** lets the assistant press Apply for you, once you said yes in the chat. It is off every time the helper starts. While it is off, the assistant can only suggest.
+
+### The rest of the library
+
+Beyond the Doctor's sections, the assistant can use most of Downtify the way you do on its pages. It calls the same routes, as the admin who started the helper, so the same checks apply (heavy jobs take turns, storage quotas, the music trash).
+
+| Kind | What the assistant can do |
+|---|---|
+| Look | What is running or waiting on the [Maintenance](maintenance.md) page, the download queue and the songs that failed, the library's size, watches and what they still miss, Spotify playlists that miss songs, low-bitrate files, the progress of long tasks, the music trash. It can also search Spotify and YouTube Music and look up a link. |
+| Check (changes nothing) | Find [formats to convert](#formats-to-convert), [broken songs](#broken-songs) and [incomplete albums](#incomplete-albums); scan for artwork, lyrics and tags that are behind; search Soulseek for better copies of low-bitrate files; read the tracklists of watched artists. These run at once, in the background. |
+| Stop | Pause the download queue (and carry on), or stop a library upgrade, the YouTube upgrade, the loudness scan, the ratings sync, a **Wanted** job or the running Doctor job. These run at once. |
+| Change | Download a link (songs already in the library are skipped), download what a playlist or the watched artists miss, watch a playlist or artist, check watches now, convert to MP3, download broken songs again, complete albums, upgrade artwork, lyrics and tags, upgrade YouTube downloads, replace low-bitrate files, measure loudness, write ratings to Navidrome, restore songs from the music trash, and create, change or rename Library playlists. |
+
+A change works like the Doctor's suggestions: it waits under **Library tasks**, with its reason and what it touches (the files, songs or names), until you press **Apply**. Changes in **Apply all** run one after the other. With **Let the assistant make the changes you agree to in the chat** on, the assistant can run a change itself, but only one you agreed to in the chat. Nothing here deletes songs or playlists.
 
 ## slskd leftovers
 
@@ -138,6 +151,10 @@ The result lists the incomplete albums closest to complete first (fewest songs m
 
 Tick albums, or **Select all**, and press **Download N missing songs**. After a confirmation saying how many songs from how many albums, the server queues the songs each album still lacks, tagged with the album's own title, album artist and year and with the edition's track numbers, as **Complete album** does, so they join the album and its folder. What you have is worked out again first, so a song downloaded since the check isn't downloaded twice. The songs go through the download queue like any other (your sources in your order, storage quotas, songs already downloaded skipped) and show in **Queue**. The section isn't shown in [library-only mode](library-only.md), which looks nothing up.
 
+## Small playlist and album covers
+
+Playlist pictures and album `cover.jpg` files saved by an older version can be smaller than what their source has now. **Check covers** lists the ones that can be bigger, with their size now and after, and changes nothing; **Upgrade covers** replaces them. See [Upgrading older pictures](playlist-cover-art.md#upgrading-older-pictures).
+
 ## Downloaded again under a new Spotify ID
 
 Spotify sometimes replaces a playlist's track with the same song under a new ID — a re-release, a remaster, a regional version. Downtify remembers a monitored playlist's tracks by ID, so the replacement looks new and is downloaded again, though nobody changed the playlist. The check lists songs a monitored playlist holds under several IDs in several files.
@@ -146,4 +163,4 @@ Spotify sometimes replaces a playlist's track with the same song under a new ID 
 
 All admin-only, under `/api/doctor`: `GET /api/doctor` (the running or last job and the last result of each kind), `POST /scan`, `POST /cancel`, `POST /slskd/scan`, `GET /slskd/files`, `POST /slskd/clean`, `POST /slskd/release`, `POST /playlists/preview`, `POST /playlists/merge`, `POST /navidrome/repair`, `POST /duplicates/merge` (`keep`, `remove`), `POST /duplicates/keep` (`files`), `POST /duplicates/keep/reset`, `POST /broken/scan` (`thorough`, optional), `POST /broken/redownload` (`files`), `POST /broken/leftovers/clean` (`files`), `POST /albums/scan` (`min_songs`: 1, 2 or 3, and `compilations`; its result, under `last.albums`, lists the incomplete albums with `owned`, `total`, `missing` and the `edition` checked against), `POST /albums/download` (`albums`: `[{artist, album, edition: {source, id}}]` from the last check's list; answers `queued`, `skipped_owned`, `albums`, `album_songs` and `failed`), `POST /albums/ignore` (`albums`: `[{artist, album}]`) and `POST /albums/ignore/reset`. The album check and download answer `409` in library-only mode. One Doctor job runs at a time. `GET /api/doctor` also lists the sections that are out of date (`stale`); their repairs answer `409` with `rescan_first` until they are checked again.
 
-The [AI helper](#ai-helper), also admin-only: `GET /api/doctor/ai` (whether it runs, its key and its suggestions), `POST /ai/start`, `POST /ai/stop`, `PUT /ai/settings` (`can_apply`), `POST /ai/apply` and `POST /ai/dismiss` (`ids`), and `POST /ai/clear`. The assistant itself talks to `/api/doctor/ai/mcp` (MCP over HTTP, one JSON answer per `POST`), which takes the helper's key as `Authorization: Bearer` instead of a sign-in.
+The [AI helper](#ai-helper), also admin-only: `GET /api/doctor/ai` (whether it runs, its key and its suggestions), `POST /ai/start`, `POST /ai/stop`, `PUT /ai/settings` (`can_apply`), `POST /ai/apply` and `POST /ai/dismiss` (`ids`), and `POST /ai/clear`. The assistant itself talks to `/api/doctor/ai/mcp` (MCP over HTTP, one JSON answer per `POST`), which takes the helper's key as `Authorization: Bearer` instead of a sign-in. Its library tools call the routes of the API in the same process, as the admin who started the helper; a change waiting for **Apply** is a suggestion of kind `actions`, with `action`, `count`, `details` and the calls it will make.

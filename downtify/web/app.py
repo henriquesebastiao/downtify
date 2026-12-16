@@ -94,7 +94,7 @@ from downtify.maintenance import focus as maintenance_focus
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import slots as maintenance_slots
 from downtify.metadata import spotify_hashes
-from downtify.monitor import watch_reads
+from downtify.monitor import reconcile_log, watch_reads
 from downtify.monitor.core import (
     PlaylistMonitorDB,
     monitor_loop,
@@ -108,6 +108,7 @@ from downtify.player.stream import (
     video_preview_cache_from_env,
 )
 from downtify.player.transcode import transcoder_from_env
+from downtify.playlists import cover_upgrade
 from downtify.playlists.batches import PlaylistBatchStore, ensure_batch_records
 from downtify.playlists.catalog import (
     ManualPlaylistOwners,
@@ -653,6 +654,10 @@ def build_app() -> FastAPI:
         db_path = db_runtime.db_target('monitor', paths.DATABASE_DIR)
         with timings.step('opening the watch database'):
             app_state.state.monitor_db = PlaylistMonitorDB(db_path)
+        # What the hourly sweep of downloaded songs forgot, or held
+        # back (downtify/monitor/reconcile_log.py), kept across
+        # restarts. Before the sweep starts, or its first result is lost.
+        reconcile_log.configure(paths.DATABASE_DIR / reconcile_log.FILE_NAME)
         app_state.state.downloader.download_policy = (
             app_state.state.monitor_db.download_policy
         )
@@ -963,6 +968,10 @@ def build_app() -> FastAPI:
     # Spotify query codes learnt from its player after it changed them
     # (downtify/metadata/spotify_hashes.py), kept across restarts.
     spotify_hashes.configure(paths.DATABASE_DIR / spotify_hashes.FILE_NAME)
+    # Which picture and size each saved playlist picture is
+    # (downtify/playlists/cover_upgrade.py), so a smaller copy of the
+    # same picture never replaces it.
+    cover_upgrade.configure(paths.DATABASE_DIR)
 
     cookies_store = CookiesStore(paths.DATABASE_DIR / 'cookies.txt')
     app_state.state.cookies_store = cookies_store
@@ -1052,6 +1061,9 @@ def build_app() -> FastAPI:
             )
         )
     )
+    from downtify.radio_routes import router as radio_router  # noqa: PLC0415
+
+    app.include_router(radio_router)
     for api_router in routers.ROUTERS:
         app.include_router(api_router)
 
