@@ -300,13 +300,22 @@ def order_for_step(
 
 
 def best_band_seen(
-    ranked: list[dict[str, Any]], ladder: dict[str, Any]
+    ranked: list[dict[str, Any]],
+    ladder: dict[str, Any],
+    avoid: frozenset[str] = frozenset(),
 ) -> str | None:
-    """The best band among *ranked* (ticked or not), or ``None``."""
+    """The best band among *ranked* (ticked or not), or ``None``. Rows in
+    a globally avoided format don't count, so the answer never names a
+    file that could not be downloaded anyway."""
 
     seen = [
         BANDS.index(band)
-        for band in (classify(row, ladder) for row in ranked)
+        for band in (
+            classify(row, ladder)
+            for row in ranked
+            if _extension(row.get('filename')) not in avoid
+            and _format_of(row) not in avoid
+        )
         if band is not None
     ]
     return BANDS[min(seen)] if seen else None
