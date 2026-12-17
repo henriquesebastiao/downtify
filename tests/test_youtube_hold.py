@@ -6,8 +6,8 @@ from __future__ import annotations
 from downtify.services.settings import DEFAULT_SETTINGS
 from downtify.sources.ytdlp.youtube_hold import (
     HELD_STATES,
-    YouTubeHold,
     YouTubeHeldError,
+    YouTubeHold,
     is_held,
 )
 
