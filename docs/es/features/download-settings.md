@@ -36,6 +36,19 @@ El audio descargado se codifica al bitrate que elijas, en todos los formatos con
 El audio de YouTube llega como mucho a **128–160 kbps** (AAC u Opus), y Downtify siempre descarga el mejor flujo disponible. Codificarlo a 256 o 320 kbps da archivos más grandes que conservan fielmente esa fuente, pero no pueden recuperar detalle que la fuente nunca tuvo. Elige un bitrate más bajo si el tamaño de los archivos te importa más.
 :::
 
+## Calidad de YouTube y conservar el original
+
+Lo que YouTube te da de verdad y qué significa conservar el original:
+
+- **Qué descarga YouTube.** Con una cuenta gratuita (con cookies o sin ellas), Opus a unos 130–160 kbps o AAC a 128 kbps. YouTube nunca sirve MP3. Premium añade AAC 256.
+- **Después de que Downtify lo convierta a «MP3 320».** El archivo dice 320, pero sigue sonando como el Opus del que viene (más o menos Mid o Low en las franjas de slskd) o un poco peor, porque convertir un formato con pérdida en otro pierde algo más. El archivo pesa unas 2,5 veces más que el original (una canción de 4 minutos: unos 3,9 MB en Opus frente a unos 9,6 MB en MP3 320).
+- **Conclusión.** Elegir una tasa de bits de MP3 más alta para las descargas de YouTube hace los archivos más grandes, no mejores.
+- **Conservar en cambio el original (Opus).** Comprueba que todas las apps, reproductores y altavoces que usas pueden reproducir Opus. Los altavoces Sonos no pueden reproducir archivos Opus en absoluto. Navidrome y las apps de reproducción pueden convertir al vuelo al transmitir, pero es otra conversión con pérdida y puede causar fallos de reproducción.
+
+**Conservar el audio original de YouTube** (Ajustes → Descargas y archivos → Audio, desactivado por defecto) lo activa: las canciones de YouTube conservan su propio Opus (o M4A cuando Opus está en [Formatos a evitar](#formats-to-avoid)) sin conversión. El **Formato** de arriba solo se aplica entonces a otras fuentes, y la **Tasa de bits** no se aplica a las canciones de YouTube.
+
+Activar «conservar el original» (o cambiar el **Formato**) y volver a descargar con **Descargar de nuevo si el archivo existe** activado y **Reemplazar solo con audio igual o mejor** desactivado puede dejar `Song.mp3` junto a `Song.opus`. Consulta [Un formato distinto deja atrás el archivo antiguo](#overwrite-existing-files).
+
 ## Formatos a evitar
 
 Las descargas nunca traen a tu biblioteca un archivo en estos formatos, sea cual sea la fuente. slskd deja fuera esos archivos al elegir uno, diga lo que diga su [escalera de calidad](slskd-navidrome.md#the-quality-ladder), y una fuente que entregue uno igualmente (Deemix, o un archivo que slskd ya tenía) cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Las descargas de YouTube y SoundCloud se convierten al **Formato** de arriba, así que nunca producen uno. El formato de descarga no se puede evitar. Los archivos que ya están en la biblioteca se convierten con **Formatos a convertir** del Doctor.
