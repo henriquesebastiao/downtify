@@ -1226,6 +1226,7 @@ def _fetch_music_video(song: dict[str, Any], stored: str) -> Optional[str]:
             stored_of=lambda path: library_stored_path(
                 path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
             ),
+            resolve_video=lambda video: resolve_library_video(video, ctx),
         )
     except Exception as exc:
         logger.warning('Could not save the music video of {}: {}', stored, exc)
@@ -1258,16 +1259,27 @@ def schedule_music_video(song: dict[str, Any], stored: str) -> bool:
     """Queue the music video of the song just saved at *stored* (one at
     a time, apart from the download queue): the video picked on the
     search page when the song row names one (``music_video_id``), else
-    the one looked up with *Download music videos* on. Whether one was
-    queued."""
+    the one looked up with *Download music videos* on - for every
+    artist, or the ones the setting names. Whether one was queued."""
 
     if not stored or state.music_videos is None or 'replace' in song:
         return False
     chosen = music_video.valid_video_id(song.get('music_video_id'))
-    if not chosen and not state.settings.get('download_music_videos'):
+    if not chosen and not _looks_up_video_for(song):
         return False
     music_video.executor().submit(_fetch_music_video, dict(song), stored)
     return True
+
+
+def _looks_up_video_for(song: dict[str, Any]) -> bool:
+    """Whether a new download of *song* has its music video looked up:
+    with *Download music videos* on, and when the setting names artists
+    (``music_video_artists``), for one of theirs."""
+
+    settings = state.settings
+    return bool(settings.get('download_music_videos')) and (
+        music_video.artist_wanted(settings.get('music_video_artists'), song)
+    )
 
 
 async def save_chosen_music_video(

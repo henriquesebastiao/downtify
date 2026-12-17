@@ -1186,6 +1186,55 @@ export default {
     stageWriting: 'Dosya yazılıyor',
     stageFingerprint: 'Parmak izi çıkarılıyor',
     stageMeasuring: 'Ses yüksekliği ölçülüyor',
+    music_video_lookup: 'Müzik videolarını ara',
+    music_video_lookupHint:
+      'Müzik videosu olmayan her şarkı için YouTube Music’te bir video arar ve bulduklarını listeler. Hiçbir şey indirilmez.',
+    music_video: 'Müzik videolarını indir',
+    music_videoHint:
+      'Bulunan müzik videolarını, her birini kendi şarkısının yanına kaydeder.',
+    videoQuickTitle: 'Eski şarkılar için müzik videoları',
+    videoQuickHint:
+      '“Müzik videolarını indir” açıldığında zaten kitaplıkta olan şarkıların videosu yoktur. Bu, iki adımda tamamlanır. Önce videosu olmayan her şarkı için YouTube Music’te bir müzik videosu aranır ve bulunanlar listelenir: hiçbir şey indirilmez. Sonra hangilerinin kaydedileceğini seçersiniz ya da hepsini kaydedersiniz. Bir video bir şarkıdan çok daha fazla yer kaplar; bu yüzden boş alan Ayarlar → İndirmeler ve dosyalar bölümündeki sınırın altına düştüğünde veya YouTube reddettiğinde indirme kendiliğinden duraklar; sorun çözülünce devam ettirin.',
+    videoLookupButton: 'Müzik videolarını ara (hiçbir şey indirmez)',
+    videoReviewButton: 'Videoları seç',
+    videoDownloadAll: 'Tümünü indir ({count})',
+    videoFound: 'Bulundu, henüz indirilmedi: {count}',
+    videoDialogTitle: 'Bulunan müzik videoları',
+    videoDialogHint:
+      'Bunların hiçbiri henüz indirilmedi. Videosunu istediğiniz şarkıları işaretleyin; her biri kendi şarkısının yanına kaydedilir. Birden çok şarkı için bulunan bir video yalnızca bir kez indirilir.',
+    videoFilter: 'Şarkıya, sanatçıya veya videoya göre filtrele',
+    videoSelectAll: 'Tümünü seç ({count})',
+    videoSelected: 'Seçilen: {count}',
+    videoDownloads: {
+      one: '{count} indirme',
+      other: '{count} indirme',
+    },
+    videoForSongs: {
+      one: '{count} şarkı için',
+      other: '{count} şarkı için',
+    },
+    videoPickGroup: '“{name}” içeren tüm şarkılar',
+    videoNoMatches: 'Listede eşleşen video yok.',
+    videoNone: 'Liste boş.',
+    videoWatch: '“{name}” videosunu YouTube’da aç',
+    videoShowMore: '{count} tane daha göster',
+    videoTooMany:
+      'Bir seferde en fazla {max} şarkı. Bazılarının işaretini kaldırın veya “Tümünü indir”i kullanın.',
+    videoDiscard: 'Listeden kaldır',
+    videoDownloadSelected: 'Seçilenleri indir ({count})',
+    videoLookupWorking: 'Müzik videoları aranıyor',
+    videoLookupPaused: 'Arama duraklatıldı',
+    videoLookupDone: 'Arama bitti',
+    videoLookupCancelled: 'Arama durduruldu',
+    videoLookupFound: 'Bulundu',
+    videoLookupNone: 'Video yok',
+    videoLookupNote:
+      'Burada hiçbir şey indirilmez veya değiştirilmez: arama yalnızca bulduğu videoları listeler. Hangilerinin indirileceğini sonra siz seçersiniz.',
+    videoLyric: 'Şarkı sözü videosu',
+    videoArtistsNote:
+      'Yalnızca Ayarlar → İndirmeler ve dosyalar → Müzik videoları altında belirtilen sanatçıların şarkıları aranır.',
+    stageVideoLookup: 'Müzik videosu aranıyor',
+    stageVideoDownload: 'Müzik videosu indiriliyor',
     loadFailed: 'Kitaplık iyileştirmesi yüklenemedi',
   },
   stats: {
@@ -2438,13 +2487,27 @@ export default {
     musicVideosGroup: 'Müzik videoları',
     musicVideos: 'Müzik videolarını indir',
     musicVideosHint:
-      'İndirilen her şarkının resmi müzik videosunu aynı klasöre kaydeder; Plex, Jellyfin ve oynatıcı için. Videolar şarkıdan sonra tek tek, en fazla 1080p alınır.',
+      'İndirilen her şarkının resmi müzik videosunu aynı klasöre kaydeder; Plex, Jellyfin ve oynatıcı için. Videolar şarkıdan sonra tek tek alınır.',
     musicVideoName: 'Video dosya adı',
     musicVideoNameHint:
       'Uzantı olmadan. Değişkenler: {variables}. Varsayılan, şarkının dosya adı artı “-video”: Plex bir videoyu parçasına böyle bağlar.',
     musicVideoFormat: 'Video biçimi',
     musicVideoFormatHint:
       'MP4 her yerde oynar. Medya sunucun MP4 videoları şarkı olarak listeliyorsa MKV seç.',
+    musicVideoQuality: 'Video kalitesi',
+    musicVideoQualityHint:
+      'Kaydedilen bir videonun görüntüsü en fazla ne kadar yüksek olabilir. 1080p’ye kadar her oynatıcının gösterdiği H.264 kullanılır. Daha yüksek görüntüler VP9 veya AV1’dir; her oynatıcı bunları göstermez ve dosyalar birkaç kat büyüktür. Daha önce kaydedilen videolar olduğu gibi kalır.',
+    musicVideoQualityBest: 'Mevcut en iyi',
+    musicVideoLyric: 'Şarkı sözü videoları da',
+    musicVideoLyricHint:
+      'Bir şarkının müzik videosu yoksa onun yerine şarkı sözü videosu kaydedilir. Kapalı: yalnızca müzik videoları. Şarkıya yalnızca bir görsel gösteren yüklemeler (“Official Audio”, görselleştirici) hiçbir zaman kaydedilmez.',
+    musicVideoArtists: 'Yalnızca bu sanatçılar için',
+    musicVideoArtistsHint:
+      'Boş: tüm sanatçılar. İzleyici listenizden sanatçı seçin veya bir ad yazıp Enter tuşuna basın. Bu, Bakım sayfasında eski şarkılar için müzik videosu aramasını da sınırlar.',
+    musicVideoArtistsAdd: 'Sanatçı ekle',
+    musicVideoArtistsRemove: '{name} adlı sanatçıyı kaldır',
+    musicVideoArtistsWatched: 'İzleyici listenizden',
+    musicVideoArtistsTyped: '“{name}” ekle',
     searchGroup: 'Arama',
     searchPlaceholder: 'Ayarlarda ara',
     searchLabel: 'Ayarlarda ara',

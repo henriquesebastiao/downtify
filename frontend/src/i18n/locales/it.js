@@ -1206,6 +1206,54 @@ export default {
     stageWriting: 'Scrittura del file',
     stageFingerprint: 'Impronta audio',
     stageMeasuring: 'Misurazione del volume',
+    music_video_lookup: 'Cerca i videoclip',
+    music_video_lookupHint:
+      'Cerca su YouTube Music un videoclip per ogni brano che non ne ha ed elenca ciò che trova. Non viene scaricato nulla.',
+    music_video: 'Scarica i videoclip',
+    music_videoHint: 'Salva i videoclip trovati, ognuno accanto al suo brano.',
+    videoQuickTitle: 'Videoclip per i brani più vecchi',
+    videoQuickHint:
+      'I brani che erano già nella libreria quando è stato attivato «Scarica i videoclip» non hanno un videoclip. Si recupera in due passaggi. Prima viene cercato su YouTube Music un videoclip per ogni brano che non ne ha, e ciò che viene trovato è elencato: non viene scaricato nulla. Poi scegli quali salvare, oppure li salvi tutti. Un videoclip occupa molto più spazio di un brano, quindi il download si mette in pausa da solo quando lo spazio libero scende sotto il limite in Impostazioni → Download e file o quando YouTube rifiuta; riprendilo quando è risolto.',
+    videoLookupButton: 'Cerca i videoclip (non scarica nulla)',
+    videoReviewButton: 'Scegli i videoclip',
+    videoDownloadAll: 'Scarica tutti ({count})',
+    videoFound: 'Trovati, non ancora scaricati: {count}',
+    videoDialogTitle: 'Videoclip trovati',
+    videoDialogHint:
+      'Nulla di tutto questo è stato ancora scaricato. Spunta i brani di cui vuoi il videoclip; ognuno viene salvato accanto al suo brano. Un videoclip trovato per più brani viene scaricato una volta sola.',
+    videoFilter: 'Filtra per brano, artista o videoclip',
+    videoSelectAll: 'Seleziona tutti ({count})',
+    videoSelected: 'Selezionati: {count}',
+    videoDownloads: {
+      one: '{count} download',
+      other: '{count} download',
+    },
+    videoForSongs: {
+      one: 'per {count} brano',
+      other: 'per {count} brani',
+    },
+    videoPickGroup: 'Tutti i brani con «{name}»',
+    videoNoMatches: 'Nessun videoclip dell’elenco corrisponde.',
+    videoNone: 'L’elenco è vuoto.',
+    videoWatch: 'Apri «{name}» su YouTube',
+    videoShowMore: 'Mostra altri {count}',
+    videoTooMany:
+      'Al massimo {max} brani alla volta. Togli la spunta ad alcuni o usa «Scarica tutti».',
+    videoDiscard: 'Rimuovi dall’elenco',
+    videoDownloadSelected: 'Scarica i selezionati ({count})',
+    videoLookupWorking: 'Ricerca dei videoclip in corso',
+    videoLookupPaused: 'Ricerca in pausa',
+    videoLookupDone: 'Ricerca completata',
+    videoLookupCancelled: 'Ricerca interrotta',
+    videoLookupFound: 'Trovati',
+    videoLookupNone: 'Nessun videoclip',
+    videoLookupNote:
+      'Qui non viene scaricato né modificato nulla: la ricerca elenca soltanto i videoclip trovati. Dopo scegli quali scaricare.',
+    videoLyric: 'Video con testo',
+    videoArtistsNote:
+      'Vengono cercati solo i brani degli artisti indicati in Impostazioni → Download e file → Videoclip.',
+    stageVideoLookup: 'Ricerca del videoclip',
+    stageVideoDownload: 'Download del videoclip',
     loadFailed: 'Impossibile caricare il miglioramento della libreria',
   },
   stats: {
@@ -2491,13 +2539,27 @@ export default {
     musicVideosGroup: 'Videoclip',
     musicVideos: 'Scarica i videoclip',
     musicVideosHint:
-      'Salva il videoclip ufficiale di ogni brano scaricato nella stessa cartella, per Plex, Jellyfin e il lettore. I video vengono scaricati uno alla volta dopo il brano, fino a 1080p.',
+      'Salva il videoclip ufficiale di ogni brano scaricato nella stessa cartella, per Plex, Jellyfin e il lettore. I video vengono scaricati uno alla volta dopo il brano.',
     musicVideoName: 'Nome del file video',
     musicVideoNameHint:
       'Senza estensione. Variabili: {variables}. Il valore predefinito, il nome del file del brano più “-video”, è quello con cui Plex collega un video al suo brano.',
     musicVideoFormat: 'Formato video',
     musicVideoFormatHint:
       'MP4 si riproduce ovunque. Scegli MKV se il tuo media server elenca i video MP4 come brani.',
+    musicVideoQuality: 'Qualità video',
+    musicVideoQualityHint:
+      'L’altezza massima dell’immagine di un video salvato. Fino a 1080p è H.264, che ogni lettore mostra. Le immagini più alte sono VP9 o AV1, che non tutti i lettori mostrano, in file diverse volte più grandi. I video già salvati restano come sono.',
+    musicVideoQualityBest: 'La migliore disponibile',
+    musicVideoLyric: 'Anche i video con testo',
+    musicVideoLyricHint:
+      'Quando un brano non ha un videoclip, al suo posto viene salvato il suo video con testo. Disattivato: solo videoclip. I caricamenti che mostrano solo un’immagine sul brano («Official Audio», visualizer) non vengono mai salvati.',
+    musicVideoArtists: 'Solo per questi artisti',
+    musicVideoArtistsHint:
+      'Vuoto: tutti gli artisti. Scegli gli artisti dal tuo elenco di Monitoraggio oppure digita un nome e premi Invio. Limita anche la ricerca dei videoclip per i brani meno recenti nella pagina Manutenzione.',
+    musicVideoArtistsAdd: 'Aggiungi un artista',
+    musicVideoArtistsRemove: 'Rimuovi {name}',
+    musicVideoArtistsWatched: 'Dal tuo elenco di Monitoraggio',
+    musicVideoArtistsTyped: 'Aggiungi «{name}»',
     searchGroup: 'Ricerca',
     searchPlaceholder: 'Cerca nelle impostazioni',
     searchLabel: 'Cerca nelle impostazioni',

@@ -5,14 +5,142 @@
 export const CATEGORIES = ['artwork', 'lyrics', 'metadata']
 // Opt-in kinds a scan only looks for when asked: ISRCs for older
 // files (from Deezer, or by their sound with AcoustID), ReplayGain tags,
-// and Deemix's replacement audio.
+// music videos for songs without one (looked up, then downloaded), and
+// Deemix's replacement audio.
 const SUPPORTED_CATEGORIES = [
   ...CATEGORIES,
   'isrc',
   'acoustid',
   'replaygain',
+  'music_video_lookup',
+  'music_video',
   'audio',
 ]
+
+/** Songs one "download the picked videos" request may name. */
+export const MAX_PICKED_VIDEOS = 1000
+
+/**
+ * Step 1 for songs without a music video: look each one up and list
+ * what was found. Nothing is downloaded.
+ */
+export function videoLookupScan(recheckDays) {
+  return {
+    recheck_days: recheckDays,
+    categories: ['music_video_lookup'],
+    start_after_scan: true,
+  }
+}
+
+/**
+ * True for a run that only looked music videos up. It saved and changed
+ * nothing, so the page must not word it as an upgrade.
+ */
+export function isVideoLookup(status) {
+  const categories = status?.options?.categories
+  return (
+    Array.isArray(categories) &&
+    categories.length === 1 &&
+    categories[0] === 'music_video_lookup'
+  )
+}
+
+const RUN_LABELS = {
+  working: 'upgrade.working',
+  paused: 'upgrade.paused',
+  done: 'upgrade.done',
+  cancelled: 'upgrade.cancelled',
+  completed: 'upgrade.completed',
+  skipped: 'upgrade.skipped',
+  failed: 'upgrade.failed',
+  queued: 'upgrade.queued',
+}
+
+const LOOKUP_LABELS = {
+  ...RUN_LABELS,
+  working: 'upgrade.videoLookupWorking',
+  paused: 'upgrade.videoLookupPaused',
+  done: 'upgrade.videoLookupDone',
+  cancelled: 'upgrade.videoLookupCancelled',
+  completed: 'upgrade.videoLookupFound',
+  skipped: 'upgrade.videoLookupNone',
+}
+
+/**
+ * The message keys of a run's titles, tallies and job badges: a lookup
+ * "found" videos where an upgrade "upgraded" tracks.
+ */
+export function runLabels(status) {
+  return isVideoLookup(status) ? LOOKUP_LABELS : RUN_LABELS
+}
+
+/**
+ * Step 2: download the found videos, all of them or only those of the
+ * songs in `files`.
+ */
+export function videoDownloadScan(files) {
+  return {
+    categories: ['music_video'],
+    start_after_scan: true,
+    ...(files?.length ? { files: [...files] } : {}),
+  }
+}
+
+/** The found videos whose song, artist, album or video matches `query`. */
+export function filterVideoFinds(finds, query) {
+  const needle = String(query || '')
+    .trim()
+    .toLowerCase()
+  if (!needle) return finds
+  return finds.filter((find) =>
+    [
+      find.song_title,
+      find.song_artist,
+      find.album,
+      find.video_title,
+      find.video_artist,
+    ]
+      .join('\n')
+      .toLowerCase()
+      .includes(needle)
+  )
+}
+
+/**
+ * The found videos by video: `{ videoId, video, files, finds }` for each,
+ * where its first song comes. `video` is that song's row (the video's
+ * title, length and badges); a video found for an album's song and the
+ * single's is one group of two, downloaded once.
+ */
+export function groupVideoFinds(finds) {
+  const groups = new Map()
+  for (const find of finds) {
+    const key = find.video_id || `file:${find.file}`
+    let group = groups.get(key)
+    if (!group) {
+      group = { videoId: find.video_id, video: find, files: [], finds: [] }
+      groups.set(key, group)
+    }
+    group.files.push(find.file)
+    group.finds.push(find)
+  }
+  return [...groups.values()]
+}
+
+/** Whether `picked` holds `'all'`, `'some'` or `'none'` of `files`. */
+export function pickedState(picked, files) {
+  const set = new Set(picked)
+  const ticked = files.filter((file) => set.has(file)).length
+  if (!ticked) return 'none'
+  return ticked === files.length ? 'all' : 'some'
+}
+
+/** `picked` with `files` all ticked (`on`) or all unticked. */
+export function pickFiles(picked, files, on) {
+  const these = new Set(files)
+  const kept = picked.filter((file) => !these.has(file))
+  return on ? [...kept, ...files] : kept
+}
 
 /** Only explicit catalog tracks can override an old album label. */
 export function deezerRecordingId(value) {
@@ -61,6 +189,12 @@ export function normalizeStatus(payload) {
     state: String(data.state || 'idle'),
     deemixAvailable: Boolean(data.deemix_available),
     finalizationError: String(data.finalization_error || ''),
+    // Why the run paused itself (disk at its limit, YouTube said no).
+    pauseReason: String(data.pause_reason || ''),
+    // Music videos looked up and waiting to be picked.
+    musicVideosFound: Number(data.music_videos_found) || 0,
+    // How many artists the lookup is limited to (0 = every artist).
+    musicVideoArtists: Number(data.music_video_artists) || 0,
     replacements: data.replacements || {},
     run,
     counts: { ...EMPTY_COUNTS, ...(data.counts || {}) },

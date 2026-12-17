@@ -1213,6 +1213,55 @@ export default {
     stageWriting: 'Écriture du fichier',
     stageFingerprint: 'Empreinte',
     stageMeasuring: 'Mesure du volume sonore',
+    music_video_lookup: 'Rechercher les clips',
+    music_video_lookupHint:
+      'Cherche sur YouTube Music un clip pour chaque morceau qui n’en a pas et liste ce qui est trouvé. Rien n’est téléchargé.',
+    music_video: 'Télécharger les clips',
+    music_videoHint:
+      'Enregistre les clips trouvés, chacun à côté de son morceau.',
+    videoQuickTitle: 'Clips pour les anciens morceaux',
+    videoQuickHint:
+      'Les morceaux déjà présents dans la bibliothèque quand « Télécharger les clips » a été activé n’ont pas de clip. Le rattrapage se fait en deux étapes. D’abord, un clip est cherché sur YouTube Music pour chaque morceau qui n’en a pas, et ce qui est trouvé est listé : rien n’est téléchargé. Ensuite, vous choisissez lesquels enregistrer, ou vous les enregistrez tous. Un clip prend bien plus de place qu’un morceau : le téléchargement se met donc en pause de lui-même quand l’espace libre passe sous la limite de Paramètres → Téléchargements et fichiers, ou quand YouTube refuse ; reprenez-le une fois le problème réglé.',
+    videoLookupButton: 'Rechercher les clips (ne télécharge rien)',
+    videoReviewButton: 'Choisir les clips',
+    videoDownloadAll: 'Tout télécharger ({count})',
+    videoFound: 'Trouvés, pas encore téléchargés : {count}',
+    videoDialogTitle: 'Clips trouvés',
+    videoDialogHint:
+      'Rien de tout cela n’a encore été téléchargé. Cochez les morceaux dont vous voulez le clip ; chacun est enregistré à côté de son morceau. Un clip trouvé pour plusieurs morceaux n’est téléchargé qu’une fois.',
+    videoFilter: 'Filtrer par morceau, artiste ou clip',
+    videoSelectAll: 'Tout sélectionner ({count})',
+    videoSelected: 'Sélectionnés : {count}',
+    videoDownloads: {
+      one: '{count} téléchargement',
+      other: '{count} téléchargements',
+    },
+    videoForSongs: {
+      one: 'pour {count} morceau',
+      other: 'pour {count} morceaux',
+    },
+    videoPickGroup: 'Tous les morceaux avec « {name} »',
+    videoNoMatches: 'Aucun clip de la liste ne correspond.',
+    videoNone: 'La liste est vide.',
+    videoWatch: 'Ouvrir « {name} » sur YouTube',
+    videoShowMore: 'Afficher {count} de plus',
+    videoTooMany:
+      'Au plus {max} morceaux à la fois. Décochez-en quelques-uns ou utilisez « Tout télécharger ».',
+    videoDiscard: 'Retirer de la liste',
+    videoDownloadSelected: 'Télécharger la sélection ({count})',
+    videoLookupWorking: 'Recherche des clips',
+    videoLookupPaused: 'Recherche en pause',
+    videoLookupDone: 'Recherche terminée',
+    videoLookupCancelled: 'Recherche arrêtée',
+    videoLookupFound: 'Trouvés',
+    videoLookupNone: 'Aucun clip',
+    videoLookupNote:
+      'Rien n’est téléchargé ni modifié ici : la recherche se contente de lister les clips trouvés. Vous choisissez ensuite lesquels télécharger.',
+    videoLyric: 'Vidéo avec paroles',
+    videoArtistsNote:
+      'Seuls les titres des artistes indiqués dans Paramètres → Téléchargements et fichiers → Clips vidéo sont recherchés.',
+    stageVideoLookup: 'Recherche d’un clip',
+    stageVideoDownload: 'Téléchargement du clip',
     loadFailed: 'Impossible de charger l’amélioration de la bibliothèque',
   },
   stats: {
@@ -2510,13 +2559,27 @@ export default {
     musicVideosGroup: 'Clips vidéo',
     musicVideos: 'Télécharger les clips',
     musicVideosHint:
-      'Enregistre le clip officiel de chaque titre téléchargé dans le même dossier, pour Plex, Jellyfin et le lecteur. Les vidéos sont récupérées une à une après le titre, jusqu’en 1080p.',
+      'Enregistre le clip officiel de chaque titre téléchargé dans le même dossier, pour Plex, Jellyfin et le lecteur. Les vidéos sont récupérées une à une après le titre.',
     musicVideoName: 'Nom du fichier vidéo',
     musicVideoNameHint:
       'Sans l’extension. Variables : {variables}. Par défaut, le nom du fichier du titre suivi de « -video » : c’est ainsi que Plex lie une vidéo à sa piste.',
     musicVideoFormat: 'Format vidéo',
     musicVideoFormatHint:
       'Le MP4 se lit partout. Choisissez MKV si votre serveur multimédia affiche les vidéos MP4 comme des titres.',
+    musicVideoQuality: 'Qualité vidéo',
+    musicVideoQualityHint:
+      'La hauteur maximale de l’image d’une vidéo enregistrée. Jusqu’en 1080p, c’est du H.264, que tous les lecteurs affichent. Au-delà, c’est du VP9 ou de l’AV1, que tous les lecteurs n’affichent pas, dans des fichiers plusieurs fois plus gros. Les vidéos déjà enregistrées restent telles quelles.',
+    musicVideoQualityBest: 'La meilleure disponible',
+    musicVideoLyric: 'Aussi les vidéos avec paroles',
+    musicVideoLyricHint:
+      'Quand un titre n’a pas de clip, sa vidéo avec paroles est enregistrée à la place. Désactivé : uniquement les clips. Les vidéos qui ne montrent qu’une image sur le titre (« Official Audio », visualiseur) ne sont jamais enregistrées.',
+    musicVideoArtists: 'Uniquement pour ces artistes',
+    musicVideoArtistsHint:
+      'Vide : tous les artistes. Choisissez des artistes dans votre liste de Surveillance, ou saisissez un nom et appuyez sur Entrée. Cela limite aussi la recherche de clips pour les titres plus anciens sur la page Maintenance.',
+    musicVideoArtistsAdd: 'Ajouter un artiste',
+    musicVideoArtistsRemove: 'Retirer {name}',
+    musicVideoArtistsWatched: 'Dans votre liste de Surveillance',
+    musicVideoArtistsTyped: 'Ajouter « {name} »',
     searchGroup: 'Recherche',
     searchPlaceholder: 'Rechercher dans les paramètres',
     searchLabel: 'Rechercher dans les paramètres',

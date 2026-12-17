@@ -144,6 +144,52 @@
       </UiButton>
     </UiPanel>
     <UiPanel
+      v-if="canScan"
+      :title="t('upgrade.videoQuickTitle')"
+      :description="t('upgrade.videoQuickHint')"
+    >
+      <div class="flex flex-wrap gap-2">
+        <UiButton
+          variant="secondary"
+          icon="search"
+          :loading="loading"
+          @click="lookUpVideos"
+        >
+          {{ t('upgrade.videoLookupButton') }}
+        </UiButton>
+        <template v-if="status.musicVideosFound">
+          <UiButton variant="secondary" icon="list" @click="videosOpen = true">
+            {{ t('upgrade.videoReviewButton') }}
+          </UiButton>
+          <UiButton
+            variant="secondary"
+            icon="download"
+            :loading="loading"
+            @click="downloadVideos()"
+          >
+            {{
+              t('upgrade.videoDownloadAll', {
+                count: status.musicVideosFound,
+              })
+            }}
+          </UiButton>
+        </template>
+      </div>
+      <p
+        v-if="status.musicVideoArtists"
+        class="mt-3 text-[13px] text-pretty text-muted"
+      >
+        {{ t('upgrade.videoArtistsNote') }}
+      </p>
+      <p
+        v-if="status.musicVideosFound"
+        class="mt-3 text-[13px] text-muted"
+        role="status"
+      >
+        {{ t('upgrade.videoFound', { count: status.musicVideosFound }) }}
+      </p>
+    </UiPanel>
+    <UiPanel
       v-if="auth.isAdmin.value"
       :title="t('lowBitrate.panelTitle')"
       :description="t('lowBitrate.panelHint')"
@@ -171,6 +217,10 @@
     </UiPanel>
     <p v-if="status.finalizationError" role="alert" class="text-sm text-danger">
       {{ status.finalizationError }}
+    </p>
+    <!-- The run paused itself: the disk is at its limit, YouTube said no. -->
+    <p v-if="status.pauseReason" role="alert" class="text-sm text-danger">
+      {{ status.pauseReason }}
     </p>
     <p
       v-if="
@@ -214,7 +264,7 @@
     <!-- Running / paused / finished -->
     <UiPanel
       v-else-if="hasQueue"
-      :title="isRunning ? t('upgrade.working') : stateTitle"
+      :title="isRunning ? t(labels.working) : stateTitle"
     >
       <UiProgress :value="tracks.pct" :height="6" />
       <div
@@ -225,7 +275,9 @@
             t('upgrade.ofTracks', { done: tracks.done, total: tracks.total })
           }}
         </span>
-        <span v-if="bytes.total">
+        <!-- A lookup moves no data: the songs' sizes would read as a
+             download. -->
+        <span v-if="bytes.total && !videoLookup">
           {{
             t('upgrade.ofBytes', {
               done: formatBytes(bytes.done),
@@ -261,8 +313,16 @@
         {{ t('upgrade.lyricsPlainOnly', { count: summary.plainLyricsOnly }) }}
       </p>
       <p
-        v-if="isRunning"
+        v-if="videoLookup"
         class="mt-4 flex items-start gap-2 text-[13px] text-muted"
+      >
+        <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />
+        {{ t('upgrade.videoLookupNote') }}
+      </p>
+      <p
+        v-if="isRunning"
+        class="flex items-start gap-2 text-[13px] text-muted"
+        :class="videoLookup ? 'mt-2' : 'mt-4'"
       >
         <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />
         {{ t('upgrade.longJob') }}
@@ -452,6 +512,19 @@
           <span v-if="job.detail" class="text-[13px] text-muted">
             {{ job.detail }}
           </span>
+          <a
+            v-if="job.video_url"
+            :href="job.video_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press transition-press grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+            :aria-label="
+              t('upgrade.videoWatch', { name: job.title || job.file })
+            "
+            :title="t('upgrade.videoWatch', { name: job.title || job.file })"
+          >
+            <AppIcon name="youtube" :size="18" />
+          </a>
           <UiBadge :tone="toneFor(job)" :icon="iconFor(job)">
             {{ labelFor(job) }}
           </UiBadge>
@@ -474,6 +547,12 @@
       @close="reviewJob = null"
       @choose="analyzeRecording"
     />
+    <MusicVideoFindsDialog
+      :open="videosOpen"
+      @close="videosOpen = false"
+      @download="downloadVideos"
+      @changed="load({ force: true })"
+    />
   </div>
 </template>
 
@@ -490,8 +569,15 @@ import UiSelect from '/src/components/ui/UiSelect.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
 import DeemixRecordingDialog from '/src/components/library/DeemixRecordingDialog.vue'
+import MusicVideoFindsDialog from '/src/components/maintenance/MusicVideoFindsDialog.vue'
 import { formatBytes } from '/src/lib/format'
-import { ARTWORK_SIZES } from '/src/lib/upgrade'
+import {
+  ARTWORK_SIZES,
+  isVideoLookup,
+  runLabels,
+  videoDownloadScan,
+  videoLookupScan,
+} from '/src/lib/upgrade'
 import { acoustidBlocker, normalizeAcoustid } from '/src/lib/acoustid'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
@@ -605,6 +691,16 @@ const scanForReplayGain = () =>
     start_after_scan: true,
   })
 
+// Music videos for older songs, in two steps. The first looks each
+// song's video up and lists it: nothing is downloaded. The second saves
+// the found videos: all of them, or the songs ticked in the dialog.
+const videosOpen = ref(false)
+const lookUpVideos = () => startScan(videoLookupScan(recheckDays.value))
+function downloadVideos(files) {
+  videosOpen.value = false
+  return startScan(videoDownloadScan(files))
+}
+
 async function loadAcoustid() {
   try {
     acoustid.value = normalizeAcoustid((await API.getAcoustid()).data)
@@ -658,13 +754,17 @@ const hasQueue = computed(
     ['running', 'paused', 'done', 'cancelled'].includes(state.value)
 )
 
-const stateTitle = computed(
-  () =>
-    ({
-      paused: t('upgrade.paused'),
-      done: t('upgrade.done'),
-      cancelled: t('upgrade.cancelled'),
-    })[state.value] || t('upgrade.working')
+// A run that only looked music videos up is worded as a lookup: it
+// "found" videos, it didn't "upgrade" anything.
+const videoLookup = computed(() => isVideoLookup(status.value))
+const labels = computed(() => runLabels(status.value))
+
+const stateTitle = computed(() =>
+  t(
+    ['paused', 'done', 'cancelled'].includes(state.value)
+      ? labels.value[state.value]
+      : labels.value.working
+  )
 )
 
 const tallies = computed(() =>
@@ -673,7 +773,7 @@ const tallies = computed(() =>
     { key: 'skipped', value: counts.value.skipped },
     { key: 'failed', value: counts.value.failed },
     { key: 'queued', value: counts.value.queued },
-  ].map((item) => ({ ...item, label: t(`upgrade.${item.key}`) }))
+  ].map((item) => ({ ...item, label: t(labels.value[item.key]) }))
 )
 
 const sizeOptions = computed(() =>
@@ -716,6 +816,8 @@ const STAGE_KEYS = {
   writing: 'upgrade.stageWriting',
   fingerprint: 'upgrade.stageFingerprint',
   measuring: 'upgrade.stageMeasuring',
+  video_lookup: 'upgrade.stageVideoLookup',
+  video_download: 'upgrade.stageVideoDownload',
 }
 
 const toneFor = (job) => JOB_TONES[job.status] || 'neutral'
@@ -725,6 +827,7 @@ function labelFor(job) {
   if (job.status === 'running' && STAGE_KEYS[job.stage]) {
     return t(STAGE_KEYS[job.stage])
   }
-  return t(`upgrade.${job.status === 'done' ? 'completed' : job.status}`)
+  const key = job.status === 'done' ? 'completed' : job.status
+  return t(labels.value[key] || `upgrade.${key}`)
 }
 </script>

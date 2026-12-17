@@ -108,6 +108,13 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     'download_music_videos': False,
     'music_video_name': music_video.DEFAULT_NAME,
     'music_video_format': music_video.DEFAULT_FORMAT,
+    # How tall a video is saved: 720, 1080, 1440, 2160 or 'best'.
+    'music_video_quality': music_video.DEFAULT_QUALITY,
+    # A lyric video may stand in for a song that has no music video.
+    'music_video_lyric_videos': False,
+    # Artists music videos are limited to, for new downloads and for the
+    # library upgrade's lookup; empty = every artist.
+    'music_video_artists': [],
     'download_cover_art_playlists': True,
     # Whether Downtify may save an artist's photo/banner on its own: when
     # their Library page is first opened and when one of their tracks

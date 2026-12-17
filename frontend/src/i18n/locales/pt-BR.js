@@ -1190,6 +1190,55 @@ export default {
     stageWriting: 'Gravando o arquivo',
     stageFingerprint: 'Criando impressão digital',
     stageMeasuring: 'Medindo o volume',
+    music_video_lookup: 'Pesquisar videoclipes',
+    music_video_lookupHint:
+      'Procura no YouTube Music um videoclipe para cada música que não tem e lista o que encontra. Nada é baixado.',
+    music_video: 'Baixar videoclipes',
+    music_videoHint:
+      'Salva os videoclipes encontrados, cada um ao lado da sua música.',
+    videoQuickTitle: 'Videoclipes para músicas antigas',
+    videoQuickHint:
+      'As músicas que já estavam na biblioteca quando “Baixar videoclipes” foi ativado não têm videoclipe. Isso é recuperado em duas etapas. Primeiro, um videoclipe é procurado no YouTube Music para cada música que não tem, e o que for encontrado é listado: nada é baixado. Depois você escolhe quais salvar, ou salva todos. Um videoclipe ocupa muito mais espaço do que uma música, então o download pausa sozinho quando o espaço livre cai abaixo do limite em Configurações → Downloads e arquivos ou quando o YouTube recusa; retome quando isso estiver resolvido.',
+    videoLookupButton: 'Pesquisar videoclipes (não baixa nada)',
+    videoReviewButton: 'Escolher videoclipes',
+    videoDownloadAll: 'Baixar todos ({count})',
+    videoFound: 'Encontrados, ainda não baixados: {count}',
+    videoDialogTitle: 'Videoclipes encontrados',
+    videoDialogHint:
+      'Nada disso foi baixado ainda. Marque as músicas cujo videoclipe você quer; cada um é salvo ao lado da sua música. Um videoclipe encontrado para várias músicas é baixado uma vez só.',
+    videoFilter: 'Filtrar por música, artista ou videoclipe',
+    videoSelectAll: 'Selecionar todos ({count})',
+    videoSelected: 'Selecionados: {count}',
+    videoDownloads: {
+      one: '{count} download',
+      other: '{count} downloads',
+    },
+    videoForSongs: {
+      one: 'para {count} música',
+      other: 'para {count} músicas',
+    },
+    videoPickGroup: 'Todas as músicas com “{name}”',
+    videoNoMatches: 'Nenhum videoclipe da lista corresponde.',
+    videoNone: 'A lista está vazia.',
+    videoWatch: 'Abrir “{name}” no YouTube',
+    videoShowMore: 'Mostrar mais {count}',
+    videoTooMany:
+      'No máximo {max} músicas por vez. Desmarque algumas ou use “Baixar todos”.',
+    videoDiscard: 'Remover da lista',
+    videoDownloadSelected: 'Baixar selecionados ({count})',
+    videoLookupWorking: 'Pesquisando videoclipes',
+    videoLookupPaused: 'Pesquisa pausada',
+    videoLookupDone: 'Pesquisa concluída',
+    videoLookupCancelled: 'Pesquisa interrompida',
+    videoLookupFound: 'Encontrados',
+    videoLookupNone: 'Sem videoclipe',
+    videoLookupNote:
+      'Aqui nada é baixado nem alterado: a pesquisa só lista os videoclipes encontrados. Depois você escolhe quais baixar.',
+    videoLyric: 'Vídeo com letra',
+    videoArtistsNote:
+      'Só são pesquisadas músicas dos artistas indicados em Configurações → Downloads e arquivos → Videoclipes.',
+    stageVideoLookup: 'Procurando videoclipe',
+    stageVideoDownload: 'Baixando o videoclipe',
     loadFailed: 'Não foi possível carregar a melhoria da biblioteca',
   },
   stats: {
@@ -2465,13 +2514,27 @@ export default {
     musicVideosGroup: 'Videoclipes',
     musicVideos: 'Baixar videoclipes',
     musicVideosHint:
-      'Salva o videoclipe oficial de cada música baixada na mesma pasta, para Plex, Jellyfin e o player. Os vídeos são buscados um por vez depois da música, até 1080p.',
+      'Salva o videoclipe oficial de cada música baixada na mesma pasta, para Plex, Jellyfin e o player. Os vídeos são buscados um por vez depois da música.',
     musicVideoName: 'Nome do arquivo do vídeo',
     musicVideoNameHint:
       'Sem a extensão. Variáveis: {variables}. O padrão, o nome do arquivo da música mais “-video”, é como o Plex liga um vídeo à faixa.',
     musicVideoFormat: 'Formato do vídeo',
     musicVideoFormatHint:
       'MP4 toca em qualquer lugar. Escolha MKV se o seu servidor de mídia listar vídeos MP4 como músicas.',
+    musicVideoQuality: 'Qualidade do vídeo',
+    musicVideoQualityHint:
+      'A altura máxima da imagem de um vídeo salvo. Até 1080p é H.264, que todo player mostra. Imagens mais altas são VP9 ou AV1, que nem todo player mostra, em arquivos várias vezes maiores. Os vídeos já salvos ficam como estão.',
+    musicVideoQualityBest: 'A melhor disponível',
+    musicVideoLyric: 'Também vídeos com letra',
+    musicVideoLyricHint:
+      'Quando uma música não tem videoclipe, o vídeo com letra dela é salvo no lugar. Desativado: só videoclipes. Envios que mostram apenas uma imagem com a música (“Official Audio”, visualizador) nunca são salvos.',
+    musicVideoArtists: 'Só para estes artistas',
+    musicVideoArtistsHint:
+      'Vazio: todos os artistas. Escolha artistas da sua lista do Monitor ou digite um nome e pressione Enter. Isso também limita a pesquisa de videoclipes para músicas mais antigas na página Manutenção.',
+    musicVideoArtistsAdd: 'Adicionar um artista',
+    musicVideoArtistsRemove: 'Remover {name}',
+    musicVideoArtistsWatched: 'Da sua lista do Monitor',
+    musicVideoArtistsTyped: 'Adicionar “{name}”',
     searchGroup: 'Busca',
     searchPlaceholder: 'Buscar nas configurações',
     searchLabel: 'Buscar nas configurações',

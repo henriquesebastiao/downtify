@@ -3773,12 +3773,18 @@ def playlist_cover_url_from_id(playlist_id: str) -> str:
 # ── Music videos (downtify/downloads/music_video.py) ──────────────────────────────
 
 
-def search_music_videos(query: str, limit: int = 20) -> list[dict[str, Any]]:
-    """YouTube Music's video results for *query* (empty on failure)."""
+def search_music_videos(
+    query: str, limit: int = 20, *, strict: bool = False
+) -> list[dict[str, Any]]:
+    """YouTube Music's video results for *query* (empty on failure).
+    With *strict* a failed search raises instead, for a caller that
+    remembers "no video" and must not take an outage for one."""
 
     try:
         rows = _ytm().search(query, filter='videos', limit=limit)
     except Exception:
+        if strict:
+            raise
         logger.opt(exception=True).warning('Music video search failed')
         return []
     return [row for row in rows or [] if isinstance(row, dict)]

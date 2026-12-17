@@ -1172,6 +1172,55 @@ export default {
     stageWriting: 'Writing the file',
     stageFingerprint: 'Fingerprinting',
     stageMeasuring: 'Measuring loudness',
+    music_video_lookup: 'Look up music videos',
+    music_video_lookupHint:
+      'Looks on YouTube Music for a music video for each song that has none and lists what it finds. Nothing is downloaded.',
+    music_video: 'Download music videos',
+    music_videoHint:
+      'Saves the music videos a lookup found, each next to its song.',
+    videoQuickTitle: 'Music videos for older songs',
+    videoQuickHint:
+      'Songs that were already in the library when “Download music videos” was turned on have no video. This catches up in two steps. First it looks on YouTube Music for a video for every song without one and lists what it finds: nothing is downloaded. Then you choose which of them to save, or save them all. A video takes far more room than a song, so the download pauses by itself when free space falls below the limit in Settings → Downloads & files, or when YouTube refuses; resume it once that is sorted.',
+    videoLookupButton: 'Look up music videos (downloads nothing)',
+    videoReviewButton: 'Choose videos',
+    videoDownloadAll: 'Download all ({count})',
+    videoFound: 'Found, not downloaded yet: {count}',
+    videoDialogTitle: 'Music videos found',
+    videoDialogHint:
+      'None of these has been downloaded yet. Tick the songs whose video you want; each is saved next to its song. A video found for several songs is downloaded once.',
+    videoFilter: 'Filter by song, artist or video',
+    videoSelectAll: 'Select all ({count})',
+    videoSelected: 'Selected: {count}',
+    videoDownloads: {
+      one: '{count} download',
+      other: '{count} downloads',
+    },
+    videoForSongs: {
+      one: 'for {count} song',
+      other: 'for {count} songs',
+    },
+    videoPickGroup: 'All songs with “{name}”',
+    videoNoMatches: 'No video on the list matches.',
+    videoNone: 'The list is empty.',
+    videoWatch: 'Open “{name}” on YouTube',
+    videoShowMore: 'Show {count} more',
+    videoTooMany:
+      'At most {max} songs at a time. Untick some, or use “Download all”.',
+    videoDiscard: 'Remove from list',
+    videoDownloadSelected: 'Download selected ({count})',
+    videoLookupWorking: 'Looking up music videos',
+    videoLookupPaused: 'Lookup paused',
+    videoLookupDone: 'Lookup finished',
+    videoLookupCancelled: 'Lookup stopped',
+    videoLookupFound: 'Found',
+    videoLookupNone: 'No video',
+    videoLookupNote:
+      'Nothing is downloaded or changed here: the lookup only lists the videos it finds. You choose afterwards which to download.',
+    videoLyric: 'Lyric video',
+    videoArtistsNote:
+      'Only songs by the artists named under Settings → Downloads & files → Music videos are looked up.',
+    stageVideoLookup: 'Looking for a music video',
+    stageVideoDownload: 'Downloading the music video',
     loadFailed: "Couldn't load the library upgrade",
   },
   stats: {
@@ -2419,13 +2468,27 @@ export default {
     musicVideosGroup: 'Music videos',
     musicVideos: 'Download music videos',
     musicVideosHint:
-      "Save each downloaded song's official music video in the same folder, for Plex, Jellyfin and the player. Videos are fetched one at a time after the song, up to 1080p.",
+      "Save each downloaded song's official music video in the same folder, for Plex, Jellyfin and the player. Videos are fetched one at a time after the song.",
     musicVideoName: 'Video file name',
     musicVideoNameHint:
       'Without the extension. Variables: {variables}. The default, the song’s file name plus “-video”, is how Plex links a video to its track.',
     musicVideoFormat: 'Video format',
     musicVideoFormatHint:
       'MP4 plays everywhere. Pick MKV if your media server lists MP4 videos as songs.',
+    musicVideoQuality: 'Video quality',
+    musicVideoQualityHint:
+      'How tall the picture of a saved video may be. Up to 1080p it is H.264, which every player shows. Taller pictures are VP9 or AV1, which not every player shows, in files several times larger. Videos already saved stay as they are.',
+    musicVideoQualityBest: 'Best available',
+    musicVideoLyric: 'Lyric videos too',
+    musicVideoLyricHint:
+      'When a song has no music video, save its lyric video instead. Off: music videos only. An upload that only shows a picture to the song (“Official Audio”, a visualizer) is never saved.',
+    musicVideoArtists: 'Only for these artists',
+    musicVideoArtistsHint:
+      'Empty: every artist. Pick artists from your Monitor list, or type a name and press Enter. This also limits the lookup of music videos for older songs on the Maintenance page.',
+    musicVideoArtistsAdd: 'Add an artist',
+    musicVideoArtistsRemove: 'Remove {name}',
+    musicVideoArtistsWatched: 'From your Monitor list',
+    musicVideoArtistsTyped: 'Add “{name}”',
     searchGroup: 'Search',
     searchPlaceholder: 'Search settings',
     searchLabel: 'Search settings',
