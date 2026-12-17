@@ -486,6 +486,11 @@ export default {
       other: 'AI 도우미의 제안 {count}개',
     },
     editInSettings: '설정에서 편집',
+    slskdNeeds:
+      '최소 {kbps} kbps 필요 (여기서는 slskd 최소 비트레이트를 쓰지 않음)',
+    slskdAvoid: '피할 형식: {formats}',
+    slskdAvoidNone: '없음',
+    slskdLength: '길이 차이 {seconds}초 또는 {percent}% 이내',
   },
   nav: {
     main: '메인',

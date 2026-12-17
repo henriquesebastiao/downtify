@@ -489,6 +489,11 @@ export default {
       other: 'AI помощникът има {count} предложения',
     },
     editInSettings: 'Промяна в Настройки',
+    slskdNeeds:
+      'Нужни са поне {kbps} kbps (минималният битрейт на slskd не се използва тук)',
+    slskdAvoid: 'Формати за избягване: {formats}',
+    slskdAvoidNone: 'няма',
+    slskdLength: 'Дължина в рамките на {seconds} s или {percent}%',
   },
   nav: {
     main: 'Основно',

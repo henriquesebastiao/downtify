@@ -341,6 +341,20 @@ class YoutubeUpgradeStore:
                 if r['status'] in STATUSES
             }
 
+    def count_no_copy(self) -> int:
+        """How many songs had no acceptable slskd copy (``failed`` for one
+        of :data:`NO_COPY_REASONS`): what the section header counts. A
+        failed search or download is left out, as Recheck leaves it."""
+
+        reasons = ', '.join('?' for _ in NO_COPY_REASONS)
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT COUNT(*) AS n FROM youtube_upgrade_files '
+                f"WHERE status = 'failed' AND reason IN ({reasons})",
+                NO_COPY_REASONS,
+            ).fetchone()
+        return int(row['n'] or 0)
+
     def count(self, status: str) -> int:
         """How many files have *status* (one indexed count)."""
 

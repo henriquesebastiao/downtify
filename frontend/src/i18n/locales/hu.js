@@ -499,6 +499,11 @@ export default {
       other: 'A MI-segédnek {count} javaslata van',
     },
     editInSettings: 'Szerkesztés a Beállításokban',
+    slskdNeeds:
+      'Legalább {kbps} kbps kell (az slskd minimális bitrátája itt nem számít)',
+    slskdAvoid: 'Kerülendő formátumok: {formats}',
+    slskdAvoidNone: 'nincs',
+    slskdLength: 'Hossz {seconds} mp-en vagy {percent}%-on belül',
   },
   nav: {
     main: 'Fő',

@@ -458,6 +458,10 @@ export default {
       other: 'AI 助手有 {count} 条建议',
     },
     editInSettings: '在设置中编辑',
+    slskdNeeds: '至少需要 {kbps} kbps（此处不使用 slskd 最低比特率）',
+    slskdAvoid: '避免的格式：{formats}',
+    slskdAvoidNone: '无',
+    slskdLength: '时长相差 {seconds} 秒或 {percent}% 以内',
   },
   nav: {
     main: '主菜单',

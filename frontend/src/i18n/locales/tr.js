@@ -491,6 +491,11 @@ export default {
       other: 'Yapay zekâ yardımcısının {count} önerisi var',
     },
     editInSettings: 'Ayarlar’da düzenle',
+    slskdNeeds:
+      'En az {kbps} kbps gerekir (slskd en düşük bit hızınız burada kullanılmaz)',
+    slskdAvoid: 'Kaçınılacak biçimler: {formats}',
+    slskdAvoidNone: 'yok',
+    slskdLength: 'Süre {seconds} sn veya %{percent} içinde',
   },
   nav: {
     main: 'Ana',

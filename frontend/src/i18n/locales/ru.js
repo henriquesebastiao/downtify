@@ -554,6 +554,11 @@ export default {
       other: 'У ИИ-помощника {count} предложения',
     },
     editInSettings: 'Изменить в настройках',
+    slskdNeeds:
+      'Нужно не меньше {kbps} кбит/с (минимальный битрейт slskd здесь не используется)',
+    slskdAvoid: 'Форматы, которых избегать: {formats}',
+    slskdAvoidNone: 'нет',
+    slskdLength: 'Длительность в пределах {seconds} с или {percent}%',
   },
   nav: {
     main: 'Основное',

@@ -501,6 +501,11 @@ export default {
       other: 'El asistente de IA tiene {count} sugerencias',
     },
     editInSettings: 'Editar en Ajustes',
+    slskdNeeds:
+      'Necesita al menos {kbps} kbps (aquí no se usa tu bitrate mínimo de slskd)',
+    slskdAvoid: 'Formatos que evitar: {formats}',
+    slskdAvoidNone: 'ninguno',
+    slskdLength: 'Duración dentro de {seconds} s o {percent} %',
   },
   nav: {
     main: 'Principal',
