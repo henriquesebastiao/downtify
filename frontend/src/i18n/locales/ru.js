@@ -576,6 +576,7 @@ export default {
     slskdAvoid: 'Форматы, которых избегать: {formats}',
     slskdAvoidNone: 'нет',
     slskdLength: 'Длительность в пределах {seconds} с или {percent}%',
+    slskdQualitySettings: 'Настройки качества slskd',
   },
   nav: {
     main: 'Основное',
@@ -2987,6 +2988,10 @@ export default {
     slskdLadderFormats: 'Форматы',
     slskdLadderFormatsHint:
       'Внутри каждого уровня отмеченные форматы пробуются в этом порядке. Неотмеченные форматы никогда не выбираются.',
+    slskdFormatUp: 'Переместить {format} вверх',
+    slskdFormatDown: 'Переместить {format} вниз',
+    slskdLadderAllAvoided:
+      'Все отмеченные форматы есть в «Нежелательных форматах», поэтому slskd никогда не выберет файл. Отметьте другой формат или измените «Нежелательные форматы».',
     slskdLadderKeepOne: 'Хотя бы один должен оставаться отмеченным.',
     slskdLadderAvoidedWarning:
       'В списке «Нежелательные форматы» — slskd его пропустит',

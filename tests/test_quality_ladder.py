@@ -324,3 +324,14 @@ def test_effective_ladder_warns_once_per_bad_value():
     finally:
         logger.remove(handle)
     assert len(seen) == 1
+
+
+def test_effective_ladder_fresh_install_is_the_default():
+    assert ql.effective_ladder({}) == ql.DEFAULT_LADDER
+    # A saved block with no old quality key never had quality settings.
+    assert (
+        ql.effective_ladder({'enabled': True, 'base_url': 'http://x'})
+        == ql.DEFAULT_LADDER
+    )
+    # Any old quality key still means "migrate".
+    assert ql.effective_ladder({'min_bitrate': 320}) != ql.DEFAULT_LADDER

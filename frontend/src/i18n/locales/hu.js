@@ -522,6 +522,7 @@ export default {
     slskdAvoid: 'Kerülendő formátumok: {formats}',
     slskdAvoidNone: 'nincs',
     slskdLength: 'Hossz {seconds} mp-en vagy {percent}%-on belül',
+    slskdQualitySettings: 'slskd minőségi beállítások',
   },
   nav: {
     main: 'Fő',
@@ -2644,6 +2645,10 @@ export default {
     slskdLadderFormats: 'Formátumok',
     slskdLadderFormatsHint:
       'Minden szinten belül a bejelölt formátumok ebben a sorrendben kerülnek sorra. A jelöletlen formátumokat soha nem választja.',
+    slskdFormatUp: '{format} mozgatása fel',
+    slskdFormatDown: '{format} mozgatása le',
+    slskdLadderAllAvoided:
+      'Minden bejelölt formátum a Kerülendő formátumok között van, így az slskd soha nem választ fájlt. Jelölj be egy másik formátumot, vagy módosítsd a Kerülendő formátumokat.',
     slskdLadderKeepOne: 'Legalább egynek bejelölve kell maradnia.',
     slskdLadderAvoidedWarning:
       'A Kerülendő formátumok között – az slskd kihagyja',

@@ -46,8 +46,10 @@ const FORMAT_LABELS = {
   wv: 'WavPack',
 }
 
-// Separate settings shown next to the ladder, not part of a preset.
+// Separate switches and timers shown next to the ladder, not part of a
+// preset.
 const OWN_SETTINGS = [
+  'prefer_bitrate',
   'search_harder',
   'harder_timeout_seconds',
   'backup_timeout_seconds',

@@ -442,11 +442,27 @@ def ladder_from_legacy(  # noqa: PLR0914
 _WARNED: set[str] = set()
 
 
+#: The quality settings of versions before the ladder. A saved slskd
+#: block with none of them never had quality settings to migrate.
+LEGACY_QUALITY_KEYS = frozenset({
+    'extensions',
+    'extensions_whitelist',
+    'strict_format_priority',
+    'min_bitrate',
+    'advanced',
+    'unknown_bitrate',
+    'format_min_bitrate',
+    'max_bitrate',
+    'prefer_bitrate',
+})
+
+
 def effective_ladder(raw_slskd: dict[str, Any]) -> dict[str, Any]:
     """The saved ladder of the slskd settings, or one migrated from the
     old quality settings when there is none or it is unusable (not an
     object, or nothing could be downloaded with it). The fallback is
-    logged once per distinct bad value."""
+    logged once per distinct bad value. Settings with neither a ladder
+    nor any old quality key (a new install) get :data:`DEFAULT_LADDER`."""
 
     raw = raw_slskd if isinstance(raw_slskd, dict) else {}
     saved = raw.get('ladder')
@@ -466,4 +482,6 @@ def effective_ladder(raw_slskd: dict[str, Any]) -> dict[str, Any]:
                 'quality settings instead',
                 reason,
             )
+    if not LEGACY_QUALITY_KEYS & raw.keys():
+        return copy.deepcopy(DEFAULT_LADDER)
     return ladder_from_legacy(raw)

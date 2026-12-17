@@ -528,6 +528,7 @@ export default {
     slskdAvoid: 'Zu vermeidende Formate: {formats}',
     slskdAvoidNone: 'keine',
     slskdLength: 'Länge innerhalb von {seconds} s oder {percent} %',
+    slskdQualitySettings: 'slskd-Qualitätseinstellungen',
   },
   nav: {
     main: 'Hauptmenü',
@@ -2693,6 +2694,10 @@ export default {
     slskdLadderFormats: 'Formate',
     slskdLadderFormatsHint:
       'Innerhalb jeder Stufe werden die angehakten Formate in dieser Reihenfolge versucht. Nicht angehakte Formate werden nie genommen.',
+    slskdFormatUp: '{format} nach oben verschieben',
+    slskdFormatDown: '{format} nach unten verschieben',
+    slskdLadderAllAvoided:
+      'Jedes angehakte Format steht in „Zu meidende Formate“, daher nimmt slskd nie eine Datei. Hake ein weiteres Format an oder ändere „Zu meidende Formate“.',
     slskdLadderKeepOne: 'Mindestens eines muss angehakt bleiben.',
     slskdLadderAvoidedWarning:
       'In „Zu meidende Formate“ gelistet – slskd überspringt es',

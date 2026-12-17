@@ -512,6 +512,7 @@ export default {
     slskdAvoid: 'Формати за избягване: {formats}',
     slskdAvoidNone: 'няма',
     slskdLength: 'Дължина в рамките на {seconds} s или {percent}%',
+    slskdQualitySettings: 'Настройки за качество на slskd',
   },
   nav: {
     main: 'Основно',
@@ -2614,6 +2615,10 @@ export default {
     slskdLadderFormats: 'Формати',
     slskdLadderFormatsHint:
       'Във всяко ниво отметнатите формати се пробват в този ред. Неотметнатите формати никога не се избират.',
+    slskdFormatUp: 'Премести {format} нагоре',
+    slskdFormatDown: 'Премести {format} надолу',
+    slskdLadderAllAvoided:
+      'Всички отметнати формати са във „Формати за избягване“, така че slskd никога няма да избере файл. Отметнете друг формат или променете „Формати за избягване“.',
     slskdLadderKeepOne: 'Поне един трябва да остане отметнат.',
     slskdLadderAvoidedWarning:
       'Във „Формати за избягване“ — slskd ще го пропусне',

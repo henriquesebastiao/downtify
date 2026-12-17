@@ -1036,3 +1036,25 @@ def test_load_settings_falls_back_from_a_corrupt_ladder(tmp_path, bad):
     ladder = app_settings.load_settings(path)['slskd']['ladder']
     assert ladder['band_floors']['high'] == 320
     assert ladder['formats'][0] == 'mp3'
+
+
+def test_fresh_install_uses_the_default_ladder(tmp_path):
+    DEFAULT_LADDER = app_settings.DEFAULT_LADDER  # noqa: N806
+    missing = app_settings.load_settings(tmp_path / 'none.json')
+    assert app_settings.effective_slskd_settings(missing)['ladder'] == (
+        DEFAULT_LADDER
+    )
+    path = tmp_path / 'settings.json'
+    path.write_text(
+        json.dumps({'format': 'mp3', 'slskd': {'enabled': True}}),
+        encoding='utf-8',
+    )
+    loaded = app_settings.load_settings(path)
+    assert loaded['slskd']['ladder'] == DEFAULT_LADDER
+    assert app_settings.effective_slskd_settings(loaded)['ladder'] == (
+        DEFAULT_LADDER
+    )
+    path.write_text(json.dumps({'format': 'mp3'}), encoding='utf-8')
+    assert app_settings.load_settings(path)['slskd']['ladder'] == (
+        DEFAULT_LADDER
+    )

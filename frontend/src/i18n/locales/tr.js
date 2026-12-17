@@ -513,6 +513,7 @@ export default {
     slskdAvoid: 'Kaçınılacak biçimler: {formats}',
     slskdAvoidNone: 'yok',
     slskdLength: 'Süre {seconds} sn veya %{percent} içinde',
+    slskdQualitySettings: 'slskd kalite ayarları',
   },
   nav: {
     main: 'Ana',
@@ -2611,6 +2612,10 @@ export default {
     slskdLadderFormats: 'Biçimler',
     slskdLadderFormatsHint:
       'Her seviyede işaretli biçimler bu sırayla denenir. İşaretsiz biçimler asla seçilmez.',
+    slskdFormatUp: '{format} yukarı taşı',
+    slskdFormatDown: '{format} aşağı taşı',
+    slskdLadderAllAvoided:
+      "İşaretli tüm biçimler Kaçınılacak biçimler'de, bu yüzden slskd hiçbir dosya seçmeyecek. Başka bir biçim işaretleyin veya Kaçınılacak biçimler'i değiştirin.",
     slskdLadderKeepOne: 'En az biri işaretli kalmalı.',
     slskdLadderAvoidedWarning: "Kaçınılacak biçimler'de — slskd bunu atlayacak",
     slskdLadderOpusNote: 'Sonos hoparlörler Opus dosyalarını hiç çalamaz.',

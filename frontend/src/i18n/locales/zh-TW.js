@@ -486,6 +486,7 @@ export default {
     slskdAvoid: '避免的格式：{formats}',
     slskdAvoidNone: '無',
     slskdLength: '長度相差 {seconds} 秒或 {percent}% 以內',
+    slskdQualitySettings: 'slskd 音質設定',
   },
   nav: {
     main: '主選單',
@@ -2482,6 +2483,10 @@ export default {
     slskdLadderFormats: '格式',
     slskdLadderFormatsHint:
       '在每個等級內，按這個順序嘗試勾選的格式。不勾選的格式從不選用。',
+    slskdFormatUp: '上移 {format}',
+    slskdFormatDown: '下移 {format}',
+    slskdLadderAllAvoided:
+      '勾選的格式全都在「避免的格式」中，slskd 永遠不會選用任何檔案。請再勾選一種格式，或修改「避免的格式」。',
     slskdLadderKeepOne: '至少要保留一個勾選。',
     slskdLadderAvoidedWarning: '已列入「避免的格式」——slskd 會略過它',
     slskdLadderOpusNote: 'Sonos 喇叭完全無法播放 Opus 檔案。',

@@ -529,6 +529,7 @@ export default {
     slskdAvoid: 'Formats à éviter : {formats}',
     slskdAvoidNone: 'aucun',
     slskdLength: 'Durée à {seconds} s ou {percent} % près',
+    slskdQualitySettings: 'Réglages de qualité slskd',
   },
   nav: {
     main: 'Principal',
@@ -2684,6 +2685,10 @@ export default {
     slskdLadderFormats: 'Formats',
     slskdLadderFormatsHint:
       'Dans chaque niveau, les formats cochés sont essayés dans cet ordre. Les formats décochés ne sont jamais choisis.',
+    slskdFormatUp: 'Monter {format}',
+    slskdFormatDown: 'Descendre {format}',
+    slskdLadderAllAvoided:
+      'Tous les formats cochés sont dans Formats à éviter : slskd ne choisira jamais de fichier. Cochez un autre format ou modifiez Formats à éviter.',
     slskdLadderKeepOne: 'Au moins un doit rester coché.',
     slskdLadderAvoidedWarning: 'Dans Formats à éviter — slskd l’ignorera',
     slskdLadderOpusNote:

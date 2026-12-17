@@ -1,5 +1,14 @@
 <template>
   <div class="flex flex-col divide-y divide-line">
+    <p
+      v-if="allAvoided"
+      data-all-avoided
+      class="flex items-start gap-2 px-5 py-3 text-[13px] text-pretty text-warn"
+      role="alert"
+    >
+      <AppIcon name="alert" :size="15" class="mt-0.5 shrink-0" />
+      {{ t('settings.slskdLadderAllAvoided') }}
+    </p>
     <SettingRow
       :label="t('settings.slskdLadderPreset')"
       :description="t('settings.slskdLadderPresetHint')"
@@ -107,9 +116,7 @@
                   })
                 "
                 class="tabular h-8 w-16 rounded-control border border-line-3 bg-bg px-2 text-[13px] text-fg outline-none focus:border-accent"
-                @change="
-                  update(setFloor(modelValue, band, $event.target.value))
-                "
+                @change="onFloorChange(band, $event)"
               />
               <span class="tabular">
                 {{
@@ -247,8 +254,16 @@
               type="button"
               data-move="up"
               class="inline-flex size-8 items-center justify-center rounded-control text-muted transition-colors duration-(--dur-fast) ease-out-soft hover:bg-surface-2 hover:text-fg disabled:opacity-40"
-              :aria-label="t('settings.moveUp')"
-              :title="t('settings.moveUp')"
+              :aria-label="
+                t('settings.slskdFormatUp', {
+                  format: ladderFormatLabel(row.format),
+                })
+              "
+              :title="
+                t('settings.slskdFormatUp', {
+                  format: ladderFormatLabel(row.format),
+                })
+              "
               :disabled="!row.on || i === 0"
               @click="update(moveFormat(modelValue, row.format, -1))"
             >
@@ -258,8 +273,16 @@
               type="button"
               data-move="down"
               class="inline-flex size-8 items-center justify-center rounded-control text-muted transition-colors duration-(--dur-fast) ease-out-soft hover:bg-surface-2 hover:text-fg disabled:opacity-40"
-              :aria-label="t('settings.moveDown')"
-              :title="t('settings.moveDown')"
+              :aria-label="
+                t('settings.slskdFormatDown', {
+                  format: ladderFormatLabel(row.format),
+                })
+              "
+              :title="
+                t('settings.slskdFormatDown', {
+                  format: ladderFormatLabel(row.format),
+                })
+              "
               :disabled="!row.on || i === modelValue.formats.length - 1"
               @click="update(moveFormat(modelValue, row.format, 1))"
             >
@@ -424,6 +447,20 @@ const avoided = computed(() =>
 
 function update(next) {
   emit('update:modelValue', next)
+}
+
+// Every ticked format is globally avoided: slskd can never pick a file.
+const allAvoided = computed(
+  () =>
+    props.modelValue.formats.length > 0 &&
+    avoided.value.length === props.modelValue.formats.length
+)
+
+// A cleared, unreadable or clamped value shows what was kept.
+function onFloorChange(band, event) {
+  const next = setFloor(props.modelValue, band, event.target.value)
+  event.target.value = next.band_floors[band]
+  update(next)
 }
 
 function applyPreset(id) {

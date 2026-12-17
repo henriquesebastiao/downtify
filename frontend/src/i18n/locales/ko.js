@@ -508,6 +508,7 @@ export default {
     slskdAvoid: '피할 형식: {formats}',
     slskdAvoidNone: '없음',
     slskdLength: '길이 차이 {seconds}초 또는 {percent}% 이내',
+    slskdQualitySettings: 'slskd 품질 설정',
   },
   nav: {
     main: '메인',
@@ -2601,6 +2602,10 @@ export default {
     slskdLadderFormats: '형식',
     slskdLadderFormatsHint:
       '각 단계 안에서 체크한 형식을 이 순서로 시도합니다. 체크하지 않은 형식은 절대 고르지 않습니다.',
+    slskdFormatUp: '{format} 위로 이동',
+    slskdFormatDown: '{format} 아래로 이동',
+    slskdLadderAllAvoided:
+      '체크한 모든 형식이 피할 형식에 있어 slskd가 어떤 파일도 고르지 않습니다. 다른 형식을 체크하거나 피할 형식을 바꾸세요.',
     slskdLadderKeepOne: '적어도 하나는 체크된 상태여야 합니다.',
     slskdLadderAvoidedWarning: '피할 형식에 있음 — slskd가 건너뜁니다',
     slskdLadderOpusNote: 'Sonos 스피커는 Opus 파일을 전혀 재생하지 못합니다.',

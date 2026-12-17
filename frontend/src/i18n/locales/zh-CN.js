@@ -479,6 +479,7 @@ export default {
     slskdAvoid: '避免的格式：{formats}',
     slskdAvoidNone: '无',
     slskdLength: '时长相差 {seconds} 秒或 {percent}% 以内',
+    slskdQualitySettings: 'slskd 音质设置',
   },
   nav: {
     main: '主菜单',
@@ -2453,6 +2454,10 @@ export default {
     slskdLadderFormats: '格式',
     slskdLadderFormatsHint:
       '在每个档位内，按这个顺序尝试勾选的格式。不勾选的格式从不选用。',
+    slskdFormatUp: '上移 {format}',
+    slskdFormatDown: '下移 {format}',
+    slskdLadderAllAvoided:
+      '勾选的格式全都在“避免的格式”中，slskd 永远不会选用任何文件。请再勾选一种格式，或修改“避免的格式”。',
     slskdLadderKeepOne: '至少要保留一个勾选。',
     slskdLadderAvoidedWarning: '已列入“避免的格式”——slskd 会跳过它',
     slskdLadderOpusNote: 'Sonos 音箱完全无法播放 Opus 文件。',

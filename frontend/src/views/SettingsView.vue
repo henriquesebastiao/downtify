@@ -455,6 +455,7 @@
                  settings search can reach it; it only applies with slskd
                  on. -->
             <SettingGroup
+              id="slskd-quality"
               :title="t('settings.slskdLadderGroup')"
               :description="t('settings.slskdLadderGroupHint')"
             >

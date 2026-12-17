@@ -528,6 +528,7 @@ export default {
     slskdAvoid: 'Μορφές προς αποφυγή: {formats}',
     slskdAvoidNone: 'καμία',
     slskdLength: 'Διάρκεια εντός {seconds} s ή {percent}%',
+    slskdQualitySettings: 'Ρυθμίσεις ποιότητας slskd',
   },
   nav: {
     main: 'Κύριο',
@@ -2680,6 +2681,10 @@ export default {
     slskdLadderFormats: 'Μορφές',
     slskdLadderFormatsHint:
       'Μέσα σε κάθε επίπεδο, οι επιλεγμένες μορφές δοκιμάζονται με αυτή τη σειρά. Οι μη επιλεγμένες μορφές δεν επιλέγονται ποτέ.',
+    slskdFormatUp: 'Μετακίνηση {format} πάνω',
+    slskdFormatDown: 'Μετακίνηση {format} κάτω',
+    slskdLadderAllAvoided:
+      'Όλες οι επιλεγμένες μορφές είναι στις Μορφές προς αποφυγή, οπότε το slskd δεν θα επιλέξει ποτέ αρχείο. Επίλεξε άλλη μορφή ή άλλαξε τις Μορφές προς αποφυγή.',
     slskdLadderKeepOne: 'Τουλάχιστον ένα πρέπει να μείνει επιλεγμένο.',
     slskdLadderAvoidedWarning:
       'Στις Μορφές προς αποφυγή — το slskd θα το παραλείψει',

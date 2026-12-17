@@ -351,3 +351,72 @@ describe('settings search', () => {
     expect(where('settings.slskdStrictPriority')).toEqual([])
   })
 })
+
+describe('SlskdQualityLadder polish', () => {
+  it('the bitrate switch is not part of a preset', async () => {
+    const view = mount({
+      ladder: { ...clone(DEFAULT_SLSKD_LADDER), prefer_bitrate: true },
+    })
+    expect(view.one('data-preset', 'lossy').props['aria-pressed']).toBe(true)
+    view.one('data-preset', 'lossless').props.onClick()
+    await nextTick()
+    expect(view.state.ladder.prefer_bitrate).toBe(true)
+    view.unmount()
+  })
+
+  it('format move buttons name the format', () => {
+    const view = mount()
+    const button = findAll(
+      view.one('data-format', 'ogg'),
+      (n) => n.props?.['data-move'] === 'up'
+    )[0]
+    expect(button.props['aria-label']).toBe(
+      t('settings.slskdFormatUp', { format: 'OGG (Vorbis)' })
+    )
+    view.unmount()
+  })
+
+  it('a cleared or clamped floor shows the kept value again', async () => {
+    const view = mount()
+    const input = () =>
+      findAll(
+        view.one('data-band', 'mid'),
+        (n) => n.tag === 'input' && n.props.type === 'number'
+      )[0]
+    const cleared = { target: { value: '' } }
+    input().props.onChange(cleared)
+    expect(cleared.target.value).toBe(240)
+    const tooHigh = { target: { value: '99999' } }
+    input().props.onChange(tooHigh)
+    // Mid never asks for more than High (300).
+    expect(tooHigh.target.value).toBe(300)
+    await nextTick()
+    expect(view.state.ladder.band_floors.mid).toBe(300)
+    view.unmount()
+  })
+
+  it('warns when every ticked format is avoided', () => {
+    const some = mount({ avoid: ['opus'] })
+    expect(some.one('data-all-avoided')).toBeUndefined()
+    some.unmount()
+    const all = mount({ avoid: ['mp3', 'm4a', 'ogg', 'opus'] })
+    expect(textOf(all.one('data-all-avoided'))).toContain(
+      t('settings.slskdLadderAllAvoided')
+    )
+    all.unmount()
+  })
+})
+
+describe('Maintenance slskd line', () => {
+  it('links to the slskd quality group, without the old settings', async () => {
+    const line = (
+      await import('../components/maintenance/SlskdSettingsLine.vue?raw')
+    ).default
+    const view = (await import('../views/SettingsView.vue?raw')).default
+    expect(line).not.toContain('slskdFormats')
+    expect(line).not.toContain('slskdMinBitrate')
+    expect(line).toContain("section: 'files'")
+    expect(line).toContain("hash: '#slskd-quality'")
+    expect(view).toContain('id="slskd-quality"')
+  })
+})
