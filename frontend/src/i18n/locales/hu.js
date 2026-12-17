@@ -895,6 +895,11 @@ export default {
     },
     pausedTitle: 'Letöltések szüneteltetve',
     pausedBody: 'A folytatásig nem indul új letöltés.',
+    youtubeHoldTitle:
+      'YouTube-letöltések szüneteltetve: a sütik kijelentkeztek',
+    youtubeHoldBody:
+      'A YouTube-ot igénylő dalok várnak, ahelyett hogy tisztított változat töltődne le. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt. | 1 dal vár a YouTube-ra. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt. | {count} dal vár a YouTube-ra. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt.',
+    youtubeHoldOpen: 'YouTube-sütik megnyitása',
     memoryHoldTitle: 'Memóriára vár',
     memoryHoldBody:
       'A memória majdnem megtelt, ezért nem indul új letöltés. A futó letöltések befejeződnek, és a sor magától folytatódik, amint a memória csökken.',
@@ -2753,6 +2758,9 @@ export default {
     youtubeInfoKeepLabel: 'Inkább az eredeti (Opus) megtartása',
     youtubeInfoKeep:
       'Ellenőrizd, hogy minden használt alkalmazás, lejátszó és hangszóró le tud-e játszani Opust. A Sonos hangszórók egyáltalán nem tudnak Opus fájlokat lejátszani. A Navidrome és a lejátszó alkalmazások tudnak menet közben átalakítani, de az újabb veszteséges átalakítás, és lejátszási hibákat okozhat.',
+    youtubePauseSignedOut: 'YouTube-letöltések szüneteltetése kijelentkezéskor',
+    youtubePauseSignedOutHint:
+      'Amíg a YouTube-sütik ki vannak jelentkezve, a YouTube-ot igénylő dalok várnak, ahelyett hogy a kivágott káromkodásokkal tisztított változat töltődne le. Az slskd és a többi forrás tovább tölt, a várakozó dalok pedig maguktól letöltődnek, amint a sütik újra működnek.',
     keepYoutubeOriginal: 'A YouTube eredeti hangjának megtartása',
     keepYoutubeOriginalHint:
       'Be: a YouTube-dalok megtartják a saját Opusukat (vagy M4A-t, ha az Opus az Kerülendő formátumok között van) átalakítás nélkül, a fenti letöltési formátum pedig csak a többi forrásra vonatkozik. Ki: a YouTube-dalok a letöltési formátumba lesznek átalakítva.',

@@ -77,3 +77,14 @@ A „Sign in to confirm you're not a bot” az IP-címtől függ, nem a hiányz�
 ::: warning Kezeld a fájlt jelszóként
 A `cookies.txt` a Google-fiókod élő munkamenet-tokenjeit tartalmazza. Aki el tudja olvasni, a YouTube-on a nevedben cselekedhet. A Downtify ott, ahol a fájlrendszer támogatja, csak a tulajdonos számára hozzáférhető jogosultságokkal tárolja, és a tartalmát soha nem teszi közzé az API-n — csak azt, hogy be van-e állítva, a méretét és a módosítás idejét. Használj eldobható Google-fiókot, ha nem kockáztatnád a fő fiókodat.
 :::
+
+## Amíg ki vannak jelentkezve
+
+Működő munkamenet nélkül a YouTube egy trágár dalnak csak a tisztított változatát adja, sípolással vagy elnémítással a káromkodások helyén. Ezért amíg a sütiellenőrzés *Signed out* (vagy *No account*) állapotot mutat, a Downtify visszatartja a YouTube-letöltéseket, ahelyett hogy ilyen változatokat mentene:
+
+- A YouTube Musicot vagy YouTube-ot igénylő dalok **várnak** a sorban. Átadják a letöltési helyüket, így az slskd, a Deemix és a SoundCloud tovább tölti a többit.
+- A várakozó dal nem hiba: nem jelenik meg a Failed lapon és a Still missing listában, egy figyelés pedig egyszerűen a következő ellenőrzéskor próbálja újra.
+- A Queue oldal mutatja, hány dal vár, a **YouTube cookies** értesítés pedig jelzi, mikor áll le és mikor folytatódik a YouTube-letöltés.
+- Amint a sütik újra működnek (új feltöltés, vagy az ellenőrzés bejelentkezett munkamenetet lát), a várakozó dalok maguktól letöltődnek.
+
+A sikertelen ellenőrzés (nincs hálózat) semmit sem tart vissza, sütifájl nélkül pedig a YouTube a korábbiak szerint működik. Kikapcsolás: **Settings → Audio sources → Pause YouTube downloads while signed out**.

@@ -917,6 +917,10 @@ export default {
     },
     pausedTitle: 'Downloads pausiert',
     pausedBody: 'Bis zum Fortsetzen startet kein neuer Download.',
+    youtubeHoldTitle: 'YouTube-Downloads pausiert: Cookies abgemeldet',
+    youtubeHoldBody:
+      'Songs, die YouTube brauchen, warten, statt eine bereinigte Version zu laden. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren. | 1 Song wartet auf YouTube. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren. | {count} Songs warten auf YouTube. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren.',
+    youtubeHoldOpen: 'YouTube-Cookies öffnen',
     memoryHoldTitle: 'Wartet auf Speicher',
     memoryHoldBody:
       'Der Arbeitsspeicher ist fast voll, daher starten keine neuen Downloads. Laufende Downloads werden fertig, und die Warteschlange läuft von selbst weiter, sobald der Speicher sinkt.',
@@ -2803,6 +2807,9 @@ export default {
     youtubeInfoKeepLabel: 'Stattdessen das Original (Opus) behalten',
     youtubeInfoKeep:
       'Prüfe, ob jede App, jeder Player und jeder Lautsprecher, die du nutzt, Opus abspielen kann. Sonos-Lautsprecher können Opus-Dateien überhaupt nicht abspielen. Navidrome und Player-Apps können beim Streamen unterwegs umwandeln, aber das ist eine weitere verlustbehaftete Umwandlung und kann zu Wiedergabeaussetzern führen.',
+    youtubePauseSignedOut: 'YouTube-Downloads pausieren, wenn abgemeldet',
+    youtubePauseSignedOutHint:
+      'Solange die YouTube-Cookies abgemeldet sind, warten Songs, die YouTube brauchen, statt die bereinigte Version mit herausgeschnittenen Schimpfwörtern zu laden. slskd und andere Quellen laden weiter, und die wartenden Songs werden von selbst geladen, sobald die Cookies wieder funktionieren.',
     keepYoutubeOriginal: 'Originalton von YouTube behalten',
     keepYoutubeOriginalHint:
       'An: YouTube-Songs behalten ihr eigenes Opus (oder M4A, wenn Opus unter „Zu vermeidende Formate“ steht) ohne Umwandlung, und das Download-Format oben gilt dann nur für andere Quellen. Aus: YouTube-Songs werden ins Download-Format umgewandelt.',

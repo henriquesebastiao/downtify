@@ -889,6 +889,11 @@ export default {
     },
     pausedTitle: 'İndirmeler duraklatıldı',
     pausedBody: 'Sürdürülene kadar yeni indirme başlamayacak.',
+    youtubeHoldTitle:
+      'YouTube indirmeleri duraklatıldı: çerezlerin oturumu kapalı',
+    youtubeHoldBody:
+      'YouTube gerektiren şarkılar temiz sürümü indirmek yerine bekler. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin. | 1 şarkı YouTube’u bekliyor. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin. | {count} şarkı YouTube’u bekliyor. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin.',
+    youtubeHoldOpen: 'YouTube çerezlerini aç',
     memoryHoldTitle: 'Bellek bekleniyor',
     memoryHoldBody:
       'Bellek neredeyse dolu, bu yüzden yeni indirme başlamıyor. Süren indirmeler biter ve bellek düşünce kuyruk kendiliğinden devam eder.',
@@ -2717,6 +2722,9 @@ export default {
     youtubeInfoKeepLabel: 'Bunun yerine orijinali (Opus) saklamak',
     youtubeInfoKeep:
       'Kullandığınız her uygulamanın, oynatıcının ve hoparlörün Opus çalabildiğinden emin olun. Sonos hoparlörler Opus dosyalarını hiç çalamaz. Navidrome ve oynatıcı uygulamaları yayın sırasında anında dönüştürebilir, ancak bu bir kayıplı dönüştürme daha demektir ve oynatma aksamalarına yol açabilir.',
+    youtubePauseSignedOut: 'Oturum kapalıyken YouTube indirmelerini duraklat',
+    youtubePauseSignedOutHint:
+      'YouTube çerezlerinin oturumu kapalıyken, YouTube gerektiren şarkılar küfürleri kesilmiş temiz sürümü indirmek yerine bekler. slskd ve diğer kaynaklar indirmeye devam eder; bekleyen şarkılar çerezler yeniden çalışınca kendiliğinden iner.',
     keepYoutubeOriginal: 'YouTube’un orijinal sesini sakla',
     keepYoutubeOriginalHint:
       'Açık: YouTube şarkıları kendi Opus’unu (Opus, Kaçınılacak biçimler içindeyse M4A) dönüştürmeden saklar ve yukarıdaki indirme biçimi yalnızca diğer kaynaklar için geçerli olur. Kapalı: YouTube şarkıları indirme biçimine dönüştürülür.',

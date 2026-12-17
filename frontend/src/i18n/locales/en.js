@@ -877,6 +877,10 @@ export default {
     },
     pausedTitle: 'Downloads paused',
     pausedBody: 'No new downloads will start until resumed.',
+    youtubeHoldTitle: 'YouTube downloads paused: cookies signed out',
+    youtubeHoldBody:
+      'Songs that need YouTube wait instead of downloading a clean version. Other sources keep downloading. Upload a fresh cookies.txt to go on. | 1 song is waiting for YouTube. Other sources keep downloading. Upload a fresh cookies.txt to go on. | {count} songs are waiting for YouTube. Other sources keep downloading. Upload a fresh cookies.txt to go on.',
+    youtubeHoldOpen: 'Open YouTube cookies',
     memoryHoldTitle: 'Waiting for memory',
     memoryHoldBody:
       'Memory is nearly full, so no new downloads start. Downloads already running finish, and the queue goes on by itself once memory drops.',
@@ -2753,6 +2757,9 @@ export default {
     youtubeInfoKeepLabel: 'Keeping the original (Opus) instead',
     youtubeInfoKeep:
       "Check that every app, player and speaker you use can play Opus. Sonos speakers can't play Opus files at all. Navidrome and player apps can convert on the fly when casting, but that is another lossy conversion and can cause playback glitches.",
+    youtubePauseSignedOut: 'Pause YouTube downloads while signed out',
+    youtubePauseSignedOutHint:
+      'While the YouTube cookies are signed out, songs that need YouTube wait instead of downloading the clean version with the swear words cut. slskd and other sources keep downloading, and the waiting songs download by themselves once the cookies work again.',
     keepYoutubeOriginal: 'Keep YouTube’s original audio',
     keepYoutubeOriginalHint:
       'On: YouTube songs keep their own Opus (or M4A when Opus is in Formats to avoid) with no conversion, and the download format above then applies only to other sources. Off: YouTube songs are converted to the download format.',

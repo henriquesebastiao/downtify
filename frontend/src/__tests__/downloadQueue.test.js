@@ -622,3 +622,12 @@ it('shows a reused file as completed library content without a stale audio-provi
   expect(item.provider).toBe('')
   expect(item.message).toBe('Already downloaded')
 })
+
+describe('waiting job statuses', () => {
+  it('counts a song parked for YouTube cookies as waiting', () => {
+    expect(model.isWaitingStatus('waiting_youtube')).toBe(true)
+    expect(model.isWaitingStatus('queued')).toBe(true)
+    expect(model.isWaitingStatus('downloading')).toBe(false)
+    expect(model.isWaitingStatus('error')).toBe(false)
+  })
+})
