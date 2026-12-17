@@ -171,6 +171,42 @@ describe('queue reconciliation', () => {
     expect(tracker.queueVersion.value).toBe(before)
   })
 
+  it('drops a downloading row the server no longer lists, as a reload does', async () => {
+    const url = 'https://music.youtube.com/watch?v=generated'
+    send({ song: { url }, progress: 0, status: 'downloading' })
+    send({
+      song: { url },
+      progress: 100,
+      message: 'Done',
+      status: 'downloading',
+    })
+    // The finished job now carries an id, so it no longer matches the row.
+    fixture.jobs = [
+      {
+        ...job('generated'),
+        song: { url, song_id: 'generated' },
+        status: 'done',
+      },
+    ]
+    vi.advanceTimersByTime(1)
+    await model.syncQueueFromServer()
+    const states = tracker.downloadQueue.value.map((item) => item.state)
+    expect(states).toEqual(['done'])
+  })
+
+  it('keeps a row that started while the poll was in flight', async () => {
+    let answer
+    fixture.api.getQueue.mockImplementationOnce(
+      () => new Promise((resolve) => (answer = resolve))
+    )
+    const poll = model.syncQueueFromServer()
+    vi.advanceTimersByTime(1)
+    send({ song: { song_id: 'late' }, progress: 0, status: 'downloading' })
+    answer({ data: [] })
+    await poll
+    expect(tracker.getBySong({ song_id: 'late' }).state).toBe('active')
+  })
+
   it('ignores rows without songs and preserves unindexable public rows', async () => {
     fixture.jobs = [{ status: 'done' }]
     await model.syncQueueFromServer()

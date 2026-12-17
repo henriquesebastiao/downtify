@@ -272,6 +272,7 @@ function ensureQueuePoll() {
 export const queueSynced = ref(false)
 
 export async function syncQueueFromServer() {
+  const asked = Date.now()
   let res
   try {
     res = await API.getQueue()
@@ -279,11 +280,23 @@ export async function syncQueueFromServer() {
     queueSynced.value = true
   }
   batchQueueChanges(() => {
+    const listed = new Set()
     for (const job of res.data || []) {
       if (!job.song) continue
       const item = findItem(job.song) || appendSong(job.song)
+      listed.add(item.key)
       applyServerJob(item, job)
     }
+    // A downloading row the server has no job for (its song's id changed
+    // on the way, or the job was dropped) would never finish here; a
+    // reload drops it, so do the same. Rows that started while this poll
+    // was in flight stay.
+    removeItems(
+      (item) =>
+        item.isDownloading() &&
+        item.updatedAt < asked &&
+        !(listed.has(item.key) && itemsByKey.get(item.key) === item)
+    )
   })
   if (queueHasActiveItems()) ensureQueuePoll()
   else stopQueuePoll()
