@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from pathlib import Path
@@ -31,6 +32,10 @@ from downtify.sources import providers, slskd_outage
 from downtify.sources.deemix import DEFAULT_SETTINGS as DEEMIX_DEFAULTS
 from downtify.sources.deemix import (
     normalize_settings as normalize_deemix_settings,
+)
+from downtify.sources.quality_ladder import (
+    DEFAULT_LADDER,
+    effective_ladder,
 )
 from downtify.sources.slskd import (
     normalize_slskd_quality,
@@ -215,6 +220,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         'format_min_bitrate': {},
         'max_bitrate': 0,
         'prefer_bitrate': False,
+        # The quality ladder (downtify/sources/quality_ladder.py). A
+        # settings file saved by an older version is migrated on load.
+        'ladder': copy.deepcopy(DEFAULT_LADDER),
     },
     # Navidrome (Subsonic API) playlist sync after playlist downloads.
     'sync_navidrome': True,
@@ -472,6 +480,7 @@ def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'extensions_whitelist': bool(raw.get('extensions_whitelist', False)),
         'min_bitrate': min_bitrate,
         **normalize_slskd_quality(raw),
+        'ladder': effective_ladder(raw),
         'max_parallel_downloads': _setting_int(
             settings, 'max_parallel_downloads', 3, minimum=1, maximum=8
         ),
@@ -598,6 +607,16 @@ def load_settings(path: Path) -> dict[str, Any]:
             merged['cover_resolution'] = clamp_cover_resolution(
                 merged['cover_resolution']
             )
+            # From the saved block alone: the defaults merged in above
+            # carry the old quality keys and would look like settings
+            # to migrate.
+            saved_slskd = saved.get('slskd')
+            merged['slskd'] = {
+                **merged['slskd'],
+                'ladder': effective_ladder(
+                    saved_slskd if isinstance(saved_slskd, dict) else {}
+                ),
+            }
             merged['library_only'] = merged.get('library_only') is True
             merged['ui_language'] = clean_ui_language(merged['ui_language'])
             merged['external_library'] = effective_external_library(merged)

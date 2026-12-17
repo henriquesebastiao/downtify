@@ -53,18 +53,18 @@ slskd yanıt vermezse ya da Soulseek ağından düşerse çalışma durur ve bun
 
 | Neden                             | Ne yardımcı olabilir                                                                                                                                                           |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Kimse paylaşmıyordu**           | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** aramalara daha çok zaman verir                                                                                   |
+| **Kimse paylaşmıyordu**           | Daha sonra yeniden dene; **Normal arama** için daha uzun bir zaman sınırı aramalara daha çok zaman verir                                                                                   |
 | **Hiçbir kopya eşleşmedi**        | Şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez; başka sürümler (mix, edit, live, remix…) bilerek atlanır, böylece yanlış bir sürüm asla şarkının yerine geçmez |
 | **Yalnızca zayıf eşleşmeler**     | Daha sonra yeniden dene: daha iyi adlandırılmış bir kopya çıkabilir                                                                                                            |
 | **Eşleşme yeterince yakın değil** | Daha sonra yeniden dene; hiçbir ayar bunu değiştirmez                                                                                                                          |
 | **Yeterince iyi kopya yok**       | Daha az **Kaçınılacak biçim**                                                                                                                                                  |
 | **Seninkinden iyi kopya yok**     | Hiçbir şey: **Tümünü yeniden dene** bunu atlar                                                                                                                                 |
-| **Arama çalışmadı**               | Yeniden dene; daha uzun bir **Toplam zaman aşımı**                                                                                                                             |
+| **Arama çalışmadı**               | Yeniden dene; **Normal arama** için daha uzun bir zaman sınırı                                                                                                                             |
 | **Başlık veya sanatçı yok**       | Dosyaya ekle; **Tümünü yeniden dene** bunu atlar                                                                                                                               |
-| **İndirme bitmedi**               | Daha sonra yeniden dene; daha uzun bir **Toplam zaman aşımı** veya **Kuyruk zaman aşımı**                                                                                      |
+| **İndirme bitmedi**               | Daha sonra yeniden dene; **Normal arama** için daha uzun bir zaman sınırı veya **Kuyruk zaman aşımı**                                                                                      |
 | **Kopya da düşük kaliteliydi**    | Yeniden dene: başka bir kopya gerçek olabilir                                                                                                                                  |
 
-**Toplam zaman aşımı** ve **Kuyruk zaman aşımı**, **Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla** altındadır; **Kaçınılacak biçimler** ise **Ayarlar → İndirmeler ve dosyalar** altında. Diğer nedenlerde (kopyada yanlış şarkı ya da süre, müzik çöp kutusunun şarkıyı reddetmesi, yazılamayan bir dosya) ne yapılacağını sayfa söyler.
+**Normal arama** zaman sınırı ve **Kuyruk zaman aşımı**, **Ayarlar → İndirmeler ve dosyalar → slskd kalitesi** altındadır; **Kaçınılacak biçimler** ise **Ayarlar → İndirmeler ve dosyalar** altında. Diğer nedenlerde (kopyada yanlış şarkı ya da süre, müzik çöp kutusunun şarkıyı reddetmesi, yazılamayan bir dosya) ne yapılacağını sayfa söyler.
 
 ## Yeniden denetleme
 

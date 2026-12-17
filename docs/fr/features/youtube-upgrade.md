@@ -53,18 +53,18 @@ Si slskd ne répond plus, ou perd le réseau Soulseek, le passage s’arrête et
 
 | Raison                                     | Ce qui peut aider                                                                                                                                                                                 |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Personne ne le partageait**              | Réessayer plus tard ; un **Délai total** plus long laisse plus de temps aux recherches                                                                                                            |
+| **Personne ne le partageait**              | Réessayer plus tard ; un délai plus long pour la **Recherche normale** laisse plus de temps aux recherches                                                                                                            |
 | **Aucune copie ne correspondait**          | Vérifier les tags du morceau ; aucun paramètre ne change cela ; les autres versions (mix, edit, live, remix…) sont écartées exprès, pour qu’une mauvaise version ne remplace jamais votre morceau |
 | **Correspondances faibles seulement**      | Réessayer plus tard : une copie mieux nommée peut apparaître                                                                                                                                      |
 | **Correspondance pas assez proche**        | Réessayer plus tard ; aucun paramètre ne change cela                                                                                                                                              |
 | **Aucune copie assez bonne**               | Moins de **Formats à éviter**                                                                                                                                                                     |
 | **Aucune copie meilleure que la vôtre**    | Rien : **Tout réessayer** l’ignore                                                                                                                                                                |
-| **La recherche n’a pas marché**            | Réessayer ; un **Délai total** plus long                                                                                                                                                          |
+| **La recherche n’a pas marché**            | Réessayer ; un délai plus long pour la **Recherche normale**                                                                                                                                                          |
 | **Pas de titre ni d’artiste**              | Les ajouter au fichier ; **Tout réessayer** l’ignore                                                                                                                                              |
-| **Le téléchargement n’a pas abouti**       | Réessayer plus tard ; un **Délai total** ou un **Délai en file** plus long                                                                                                                        |
+| **Le téléchargement n’a pas abouti**       | Réessayer plus tard ; un délai plus long pour la **Recherche normale** ou **Délai en file**                                                                                                                        |
 | **La copie était aussi de faible qualité** | Réessayer : une autre copie sera peut-être vraie                                                                                                                                                  |
 
-**Délai total** et **Délai en file** se trouvent dans **Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance** ; **Formats à éviter** dans **Paramètres → Téléchargements et fichiers**. Pour les autres raisons (mauvais morceau ou mauvaise durée dans la copie, corbeille musicale qui refuse le morceau, fichier impossible à écrire), la page dit quoi faire.
+Le délai de la **Recherche normale** et **Délai en file** se trouvent dans **Paramètres → Téléchargements et fichiers → Qualité slskd** ; **Formats à éviter** dans **Paramètres → Téléchargements et fichiers**. Pour les autres raisons (mauvais morceau ou mauvaise durée dans la copie, corbeille musicale qui refuse le morceau, fichier impossible à écrire), la page dit quoi faire.
 
 ## Revérifier
 

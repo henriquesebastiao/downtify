@@ -28,9 +28,13 @@
       }}
     </span>
     <RouterLink
-      :to="{ name: 'Settings', params: { section: 'sources' } }"
+      :to="{
+        name: 'Settings',
+        params: { section: 'files' },
+        hash: '#slskd-quality',
+      }"
       class="text-accent underline"
-      >{{ t('maintenance.editInSettings') }}</RouterLink
+      >{{ t('maintenance.slskdQualitySettings') }}</RouterLink
     >
   </p>
 </template>
@@ -39,7 +43,9 @@
 // The rules the YouTube upgrade and Low-bitrate jobs pick slskd copies
 // by (see slskdLine.js), read from the server settings, and where to
 // change them: Formats to avoid under Downloads & files, the length
-// tolerances under Audio sources.
+// tolerances under Audio sources. These jobs keep their own rules; the
+// link goes to the everyday slskd quality ladder (Downloads & files >
+// slskd quality), which they don't use.
 import { computed, onMounted, ref } from 'vue'
 import API from '/src/model/api'
 import { useI18n } from '/src/i18n'

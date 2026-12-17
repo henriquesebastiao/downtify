@@ -503,11 +503,11 @@ export default {
       other: 'AI 도우미의 제안 {count}개',
     },
     editInSettings: '설정에서 편집',
-    slskdNeeds:
-      '최소 {kbps} kbps 필요 (여기서는 slskd 최소 비트레이트를 쓰지 않음)',
+    slskdNeeds: '최소 {kbps} kbps 필요 (여기서는 slskd 음질 단계를 쓰지 않음)',
     slskdAvoid: '피할 형식: {formats}',
     slskdAvoidNone: '없음',
     slskdLength: '길이 차이 {seconds}초 또는 {percent}% 이내',
+    slskdQualitySettings: 'slskd 품질 설정',
   },
   nav: {
     main: '메인',
@@ -824,7 +824,7 @@ export default {
       search_failed:
         'slskd가 검색을 거부했습니다. Soulseek 네트워크에 아직 연결하는 중일 때가 많습니다.',
       search_timeout:
-        '검색이 제한 시간을 넘었습니다. 설정 → 오디오 소스에서 전체 제한 시간을 늘리세요.',
+        '검색이 제한 시간을 넘었습니다. 설정 → 다운로드 및 파일 → slskd 품질에서 일반 검색 제한 시간을 늘리세요.',
       no_results:
         '업로드 슬롯이 빈 사용자 중 이 곡을 가진 사람이 없었습니다. 드문 곡은 Soulseek에 없을 때가 많고, 나중에 다시 시도하면 찾을 수 있습니다.',
       no_match:
@@ -832,9 +832,9 @@ export default {
       low_confidence:
         '비슷한 파일이 있었지만 잘못된 곡(리믹스, 라이브)을 막는 기준 점수에 못 미쳤습니다.',
       quality_filtered:
-        '맞는 파일은 있었지만 형식과 비트레이트 규칙을 통과한 파일이 없었습니다. 형식을 더 허용하거나, 최소 비트레이트를 낮추거나, 비트레이트 표시가 없는 파일을 허용하면 통과합니다.',
+        '맞는 파일은 있었지만 형식과 비트레이트 규칙을 통과한 파일이 없었습니다. 다운로드 및 파일 → slskd 품질에서 더 낮은 단계나 다른 형식을 체크하면 통과합니다.',
       timeout:
-        '파일을 골랐지만 제때 도착하지 않았습니다. 전체 또는 대기열 제한 시간을 늘리세요.',
+        '파일을 골랐지만 제때 도착하지 않았습니다. 다운로드 및 파일 → slskd 품질에서 일반 검색 제한 시간이나 대기 타임아웃을 늘리세요.',
       transfer_failed:
         '고른 파일이 모두 거부되었거나 끝까지 받지 못했습니다(상대가 오프라인, 긴 대기열). 후보 시도 횟수를 늘리면 더 많은 파일을 시도합니다.',
       tag_mismatch:
@@ -2497,20 +2497,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: '형식 우선순위',
-    slskdFormatsHint:
-      '쉼표로 구분한 확장자를 우선순위가 높은 순서로 입력하세요(예: flac, mp3).',
-    slskdMinBitrate: '손실 형식의 최소 비트레이트',
-    slskdMinBitrateHint:
-      '보고된 비트레이트가 더 낮은 손실 파일은 건너뜁니다. 비트레이트를 보고하지 않은 파일은 엄격한 형식 우선순위가 켜져 있지 않으면 허용됩니다. 엄격 모드에서 FLAC은 제외됩니다.',
     slskdAttempts: '후보 시도 횟수',
     slskdAttemptsHint:
       '엄격 모드에서는 형식별로 이 수만큼 시도하며, 그 외에는 전체 횟수입니다.',
-    slskdStrictPriority: '엄격한 형식 우선순위',
-    slskdStrictPriorityHint:
-      '나열된 형식을 순서대로 시도하고 각 형식 안에서 일치도를 기준으로 정렬합니다.',
-    slskdWhitelist: '나열된 형식만 허용',
-    slskdWhitelistHint: '목록에 없는 확장자의 결과를 거부합니다.',
     slskdHint:
       'slskd 서버를 통해 Soulseek에서 음원을 다운로드합니다. 찾지 못한 트랙은 다음 음원 출처로 넘어갑니다.',
     slskdEnabled: 'slskd 사용',
@@ -2520,42 +2509,95 @@ export default {
     slskdFolder: 'slskd 다운로드 폴더',
     slskdFolderHint:
       '호스트 경로가 아닌 Downtify 컨테이너 내부 경로를 입력해야 합니다.',
-    slskdTimeout: '전체 타임아웃',
     slskdQueuedTimeout: '대기 타임아웃',
-    slskdTimeoutHint:
-      '다음 후보로 넘어가기 전에 다운로드 하나에 허용되는 시간입니다.',
     slskdQueuedTimeoutHint:
       '다른 사용자의 업로드 대기열에서 기다리는 시간입니다. 지나면 다음으로 넘어갑니다.',
-    slskdProfile: '품질 프로필',
-    slskdProfileHint:
-      '형식 목록의 시작점입니다. 아래 항목을 자유롭게 바꿔 맞추세요.',
-    slskdProfileDefault: '기본값',
-    slskdProfileLossless: '무손실 우선',
-    slskdProfileLossy: '손실 형식만',
-    slskdAdvanced: '품질 및 매칭 세부 조정',
-    slskdAdvancedHint:
-      '추가 비트레이트 규칙, 후보 시도 횟수, 타임아웃입니다. 꺼져 있으면 추가 비트레이트 규칙은 사용되지 않습니다.',
-    slskdUnknownBitrate: '비트레이트가 없는 파일',
-    slskdUnknownBitrateHint:
-      '일부 Soulseek 사용자는 비트레이트를 공유하지 않습니다. 기본값은 최소 비트레이트가 있는 엄격 모드에서만 거부합니다.',
-    slskdUnknownAuto: '기본값',
-    slskdUnknownAllow: '허용',
-    slskdUnknownReject: '거부',
     slskdPreferBitrate: '가장 높은 비트레이트부터 시도',
     slskdPreferBitrateHint:
       '충분히 일치하는 파일 중에서 가장 비슷한 파일 이름 대신 가장 좋은 품질부터 시도합니다.',
-    slskdFormatFloors: '형식별 최소 비트레이트',
-    slskdFormatFloorsHint:
-      '비워 두면 위의 최소값을 사용합니다. AAC(m4a)와 Opus 같은 효율적인 형식은 MP3보다 낮은 비트레이트에서도 좋은 음질을 냅니다.',
-    slskdMaxBitrate: '최대 비트레이트',
-    slskdMaxBitrateHint:
-      '0은 모두 허용합니다. 약 400으로 설정하면 .m4a 파일 안의 무손실 오디오(ALAC)를 건너뛰고 파일 크기를 작게 유지합니다.',
     slskdInPlace: 'slskd 폴더에 파일 그대로 유지',
     slskdInPlaceHint:
       '켜짐: 원래 위치에서 태그를 작성하고 파일을 유지합니다. 꺼짐: 다운로드 폴더로 복사하고 태그를 작성한 뒤 가져오기가 성공해야 원본을 삭제합니다. 실패하면 원본을 유지합니다.',
     slskdKeepCover: '파일 자체 커버가 더 크면 유지',
     slskdKeepCoverHint:
       '공유 파일에는 앨범의 원본 크기 커버가 들어 있는 경우가 많습니다. 켜면: slskd 파일의 자체 커버가 Downtify가 가져온 커버(Spotify, YouTube Music)보다 크면 그대로 둡니다. 끄면: 가져온 커버로 항상 바꿉니다.',
+    slskdLadderGroup: 'slskd 품질',
+    slskdLadderGroupHint:
+      'slskd가 고를 수 있는 Soulseek 파일, 가장 좋은 것부터. 모든 숫자는 ‘이 비트레이트의 MP3처럼 들림’을 뜻하며, 다른 형식은 내장 표로 환산됩니다.',
+    slskdLadderOffHint:
+      'slskd가 꺼져 있습니다. 음원 출처에서 켜면 이 설정이 적용됩니다.',
+    slskdLadderPreset: '시작점',
+    slskdLadderPresetHint: '하나를 고른 뒤 아래에서 원하는 대로 바꿔 보세요.',
+    slskdLadderPresetLossy: '손실 압축 (권장)',
+    slskdLadderPresetLossless: '무손실 먼저',
+    slskdLadderPresetCustom: '사용자 지정',
+    slskdLadderBands: '품질 단계',
+    slskdLadderBandsHint:
+      '체크 = 허용, 체크 해제 = 사용 안 함. 첫 번째 선 위: 일반 검색. 두 선 사이: 최후의 수단으로, 더 꼼꼼히 검색한 뒤에만 시도합니다. YouTube 선에서 곡은 다음 출처로 넘어가며, 그 아래 단계는 예비로 이후 출처들도 곡을 찾지 못할 때만 사용됩니다.',
+    slskdBandLossless: '무손실',
+    slskdBandHigh: '높음',
+    slskdBandMid: '중간',
+    slskdBandLow: '낮음',
+    slskdBandPoor: '나쁨',
+    slskdBandTrash: '쓰레기',
+    slskdBandUnknown: '알 수 없음',
+    slskdBandRangeLossless: 'FLAC, ALAC 및 기타 무손실 파일',
+    slskdBandRangeUnknown: '비트레이트 정보 없음',
+    slskdBandAndUp: 'kbps 이상',
+    slskdBandUpTo: '~ {kbps} kbps',
+    slskdBandBelow: '{kbps} kbps 미만 MP3',
+    slskdBandFromLabel: '{band}: 최저 MP3 비트레이트 (kbps)',
+    slskdStepNormal: '일반 검색',
+    slskdStepLastResort: '최후의 수단',
+    slskdStepBackup: '예비',
+    slskdLineHarder: '이 선 아래로 내려가기 전에 더 꼼꼼히 검색',
+    slskdLineYoutube: 'YouTube (다음 출처)',
+    slskdLineUp: '‘{line}’ 위로 이동',
+    slskdLineDown: '‘{line}’ 아래로 이동',
+    slskdYoutubeMarker: 'YouTube 최고 품질 ≈ 여기',
+    slskdYoutubeWhat:
+      'YouTube가 받는 것: 약 130–160 kbps Opus로, 대략 중간과 낮음 사이로 들립니다.',
+    slskdYoutubeAfter:
+      '‘MP3 320’으로 변환한 뒤: 여전히 중간/낮음 또는 약간 더 나쁘게 들리고, 공간은 더 차지합니다.',
+    slskdYoutubeSo:
+      '그러니: 낮음 이하의 Soulseek 파일은 YouTube보다 낫게 들리지 않습니다. 그래도 받는 이유는 올바른 곡일 가능성이 훨씬 높기 때문입니다. 이 교환이 더는 가치 없다고 느끼는 곳에 YouTube 선을 두세요.',
+    slskdLadderFormatFirst:
+      '예전 ‘엄격한 형식 우선순위’ 설정에서 유지됨: 첫 번째 형식의 모든 단계를 다음 형식보다 먼저 시도합니다. 대신 가장 좋은 단계부터 시도하려면 위에서 시작점을 고르세요.',
+    slskdLadderFormats: '형식',
+    slskdLadderFormatsHint:
+      '각 단계 안에서 체크한 형식을 이 순서로 시도합니다. 체크하지 않은 형식은 절대 고르지 않습니다.',
+    slskdFormatUp: '{format} 위로 이동',
+    slskdFormatDown: '{format} 아래로 이동',
+    slskdLadderAllAvoided:
+      '체크한 모든 형식이 피할 형식에 있어 slskd가 어떤 파일도 고르지 않습니다. 다른 형식을 체크하거나 피할 형식을 바꾸세요.',
+    slskdLadderKeepOne: '적어도 하나는 체크된 상태여야 합니다.',
+    slskdLadderAvoidedWarning: '피할 형식에 있음 — slskd가 건너뜁니다',
+    slskdLadderOpusNote: 'Sonos 스피커는 Opus 파일을 전혀 재생하지 못합니다.',
+    slskdLadderAvoidNote:
+      '‘피할 형식’은 이 목록과 별개로 slskd를 포함한 모든 다운로드에 적용됩니다. 여기서 체크했지만 거기에 있는 형식은 절대 선택되지 않습니다.',
+    slskdLadderAvoidLink: '피할 형식으로 이동',
+    slskdLadderPerFormat: '형식별 편집',
+    slskdLadderPerFormatHide: '형식별 표 숨기기',
+    slskdLadderPerFormatHint:
+      '각 형식 고유의 kbps로 나타낸 단계별 최저 비트레이트입니다. 빈 칸은 단계 목록을 따릅니다 (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: '형식',
+    slskdLadderCellLabel: '{format}, {band}: 최저 비트레이트 (kbps)',
+    slskdLadderSearchHarder: '더 꼼꼼히 검색',
+    slskdLadderSearchHarderHint:
+      '일반 검색이 첫 번째 선 위에서 허용할 만한 것을 찾지 못하면, 최후의 수단 단계로 가기 전에 더 많은 검색어로 다시 검색합니다. 검색마다 더 오래 찾고 더 많은 응답을 받습니다.',
+    slskdLadderTimers: '시간 제한',
+    slskdLadderTimersHint:
+      '각 단계마다 시간 제한이 따로 있어, 느린 일반 검색이 최후의 수단 단계의 시간을 다 써 버리지 않습니다.',
+    slskdLadderNormalTimeout: '일반 검색',
+    slskdLadderNormalTimeoutHint:
+      '첫 번째 선 위의 단계. slskd 다운로드 시간 제한(기본 10분)이며, 곡이 다운로드 슬롯을 받을 때 시작됩니다.',
+    slskdLadderHarderTimeout: '꼼꼼한 검색 + 최후의 수단',
+    slskdLadderHarderTimeoutHint: '기본 5분.',
+    slskdLadderBackupTimeout: '예비 단계',
+    slskdLadderBackupTimeoutHint:
+      '이후 출처들이 곡을 찾지 못했을 때. 이미 찾은 결과를 쓰며 새로 검색하지 않습니다. 기본 3분.',
+    slskdLadderAttemptsHint:
+      '각 단계(일반, 최후의 수단, 예비)에서 시도할 파일 수.',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube 쿠키',
     cookiesHint:
@@ -4682,7 +4724,7 @@ export default {
     },
     hints: {
       no_results:
-        '검색할 때 Soulseek에서 이 곡을 공유한 사람이 없었습니다. 희귀한 곡은 없는 경우가 많고, 나중에 다시 시도하면 찾을 수도 있습니다. 전체 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 검색에 시간을 더 줍니다.',
+        '검색할 때 Soulseek에서 이 곡을 공유한 사람이 없었습니다. 희귀한 곡은 없는 경우가 많고, 나중에 다시 시도하면 찾을 수도 있습니다. 일반 검색 제한 시간을 늘리면(설정 → 다운로드 및 파일 → slskd 품질) 검색에 시간을 더 줍니다.',
       no_match:
         '사본은 찾았지만 제목, 아티스트, 길이가 충분히 맞는 것이 없었습니다. 라이브러리에서 곡의 태그를 확인하세요. 이 부분은 설정으로 바뀌지 않습니다. 다른 버전인 사본(mix, edit, live, remix…)은 잘못된 버전이 곡을 대신하지 않도록 일부러 건너뜁니다.',
       weak_match:
@@ -4694,11 +4736,11 @@ export default {
       not_better:
         '찾은 사본 중 곡의 실제 음질보다 나은 것이 없었습니다. 설정을 바꿔도 도움이 되지 않습니다.',
       search_failed:
-        'slskd가 검색을 실행하지 않았거나 시간이 다 됐습니다. slskd가 아직 Soulseek에 연결하는 중일 때 자주 일어납니다. 다시 시도하세요. 전체 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 도움이 될 수 있습니다.',
+        'slskd가 검색을 실행하지 않았거나 시간이 다 됐습니다. slskd가 아직 Soulseek에 연결하는 중일 때 자주 일어납니다. 다시 시도하세요. 일반 검색 제한 시간을 늘리면(설정 → 다운로드 및 파일 → slskd 품질) 도움이 될 수 있습니다.',
       no_tags:
         '곡에 검색할 제목이나 아티스트가 없습니다. 파일에 추가한 뒤 이 그룹에서 다시 시도를 누르세요. 설정을 바꿔도 도움이 되지 않습니다.',
       transfer_failed:
-        '상대방이 다운로드를 거절했거나 다 받지 못했습니다(상대가 오프라인이 되거나 대기열이 깁니다). 나중에 다시 시도하세요. 전체 타임아웃이나 대기 타임아웃을 늘리면(설정 → 음원 출처 → 품질 및 매칭 세부 조정) 도움이 될 수 있습니다.',
+        '상대방이 다운로드를 거절했거나 다 받지 못했습니다(상대가 오프라인이 되거나 대기열이 깁니다). 나중에 다시 시도하세요. 일반 검색 제한 시간이나 대기 타임아웃을 늘리면(설정 → 다운로드 및 파일 → slskd 품질) 도움이 될 수 있습니다.',
       tag_mismatch:
         '받은 사본의 태그가 다른 곡을 가리켜서 쓰지 않았습니다. 다시 시도하면 다른 사본을 고를 수 있습니다.',
       length_mismatch:

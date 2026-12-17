@@ -38,7 +38,7 @@ YouTube’un sesi en fazla yaklaşık **128–160 kbps**’e (AAC veya Opus) ç�
 
 ## Kaçınılacak biçimler
 
-İndirmeler, kaynak ne olursa olsun, bu biçimlerdeki bir dosyayı kütüphaneye asla getirmez. slskd, kendi biçim listesi ve **Yalnızca listelenen biçimlere izin ver** ne derse desin, seçerken bu dosyaları dışarıda bırakır; yine de böyle bir dosya veren kaynak (Deemix ya da slskd’de zaten olan bir dosya) hiçbir şey bulamamış sayılır ve sıradaki kaynak denenir. YouTube ve SoundCloud indirmeleri yukarıdaki **Biçim**e dönüştürülür, bu yüzden asla böyle dosya çıkarmaz. İndirme biçiminin kendisinden kaçınılamaz. Kütüphanede zaten olan dosyalar, Doctor’daki **Dönüştürülecek biçimler** ile dönüştürülür.
+İndirmeler, kaynak ne olursa olsun, bu biçimlerdeki bir dosyayı kütüphaneye asla getirmez. slskd, kendi [kalite merdiveni](slskd-navidrome.md#the-quality-ladder) ne derse desin, seçerken bu dosyaları dışarıda bırakır; yine de böyle bir dosya veren kaynak (Deemix ya da slskd’de zaten olan bir dosya) hiçbir şey bulamamış sayılır ve sıradaki kaynak denenir. YouTube ve SoundCloud indirmeleri yukarıdaki **Biçim**e dönüştürülür, bu yüzden asla böyle dosya çıkarmaz. İndirme biçiminin kendisinden kaçınılamaz. Kütüphanede zaten olan dosyalar, Doctor’daki **Dönüştürülecek biçimler** ile dönüştürülür.
 
 ## İndirilen sesi denetle
 

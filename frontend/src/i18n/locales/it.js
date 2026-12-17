@@ -525,10 +525,11 @@ export default {
     },
     editInSettings: 'Modifica nelle Impostazioni',
     slskdNeeds:
-      'Servono almeno {kbps} kbps (il bitrate minimo di slskd qui non si usa)',
+      'Servono almeno {kbps} kbps (la scala di qualità di slskd qui non si usa)',
     slskdAvoid: 'Formati da evitare: {formats}',
     slskdAvoidNone: 'nessuno',
     slskdLength: 'Durata entro {seconds} s o {percent}%',
+    slskdQualitySettings: 'Impostazioni di qualità slskd',
   },
   nav: {
     main: 'Principale',
@@ -852,7 +853,7 @@ export default {
       search_failed:
         'slskd ha rifiutato la ricerca, spesso perché si stava ancora connettendo alla rete Soulseek.',
       search_timeout:
-        'Le ricerche hanno superato il timeout. Aumenta il timeout totale in Impostazioni → Fonti audio.',
+        'Le ricerche hanno superato il timeout. Aumenta il limite di tempo Ricerca normale in Impostazioni → Download e file → Qualità slskd.',
       no_results:
         'Nessun utente aveva il brano con uno slot di upload libero. I brani rari spesso non sono su Soulseek; un nuovo tentativo più tardi può trovarli.',
       no_match:
@@ -860,9 +861,9 @@ export default {
       low_confidence:
         'È saltato fuori un file simile, ma con un punteggio sotto la soglia di corrispondenza che protegge dai brani sbagliati (remix, versioni live).',
       quality_filtered:
-        'Sono stati trovati file corrispondenti, ma nessuno ha superato le regole su formato e bitrate. Per lasciarli passare, consenti più formati, abbassa il bitrate minimo o accetta i file senza bitrate indicato.',
+        'Sono stati trovati file corrispondenti, ma nessuno ha superato le regole su formato e bitrate. Per lasciarli passare, spunta un livello più basso o un altro formato in Download e file → Qualità slskd.',
       timeout:
-        'Un file è stato scelto ma non è arrivato in tempo. Aumenta il timeout totale o quello in coda.',
+        'Un file è stato scelto ma non è arrivato in tempo. Aumenta il limite di tempo Ricerca normale o il Timeout in coda in Download e file → Qualità slskd.',
       transfer_failed:
         'Ogni file scelto è stato rifiutato o non è mai arrivato completo (peer andati offline, code lunghe). Aumentando Tentativi sui candidati si provano più file.',
       tag_mismatch:
@@ -2560,21 +2561,9 @@ export default {
     deemixLocal: 'Stessa cartella in Downtify (supporta la sola lettura)',
     deemixQuality: 'Qualità audio',
     slskdTitle: 'slskd',
-    slskdFormats: 'Priorità dei formati',
-    slskdFormatsHint:
-      'Estensioni separate da virgole, dalla priorità più alta (per esempio, flac, mp3).',
-    slskdMinBitrate: 'Bitrate minimo (con perdita)',
-    slskdMinBitrateHint:
-      'I file con perdita che dichiarano un bitrate più basso vengono saltati. Quelli che non ne dichiarano nessuno sono comunque ammessi, a meno che non sia attiva la priorità rigorosa dei formati. In modalità rigorosa FLAC è esente.',
     slskdAttempts: 'Tentativi sui candidati',
     slskdAttemptsHint:
       'In modalità rigorosa, è il numero di candidati provati per ogni formato; altrimenti è il totale.',
-    slskdStrictPriority: 'Priorità rigorosa dei formati',
-    slskdStrictPriorityHint:
-      'Prova ogni formato elencato in ordine, classificando le corrispondenze all’interno di ciascun formato.',
-    slskdWhitelist: 'Consenti solo i formati elencati',
-    slskdWhitelistHint:
-      'Rifiuta i risultati la cui estensione non è nell’elenco dei formati.',
     slskdHint:
       'Scarica da Soulseek tramite il tuo server slskd. I brani che non trova passano alla fonte successiva.',
     slskdEnabled: 'Usa slskd',
@@ -2584,45 +2573,100 @@ export default {
     slskdFolder: 'Cartella di download di slskd',
     slskdFolderHint:
       'Il percorso all’interno del container di Downtify, non sull’host.',
-    slskdTimeout: 'Timeout totale',
     slskdQueuedTimeout: 'Timeout in coda',
-    slskdTimeoutHint:
-      'Quanto può durare un download prima di provare il candidato successivo.',
     slskdOutagePause: 'Sospendi i download quando slskd non funziona',
     slskdOutagePauseHint:
       'Dopo questo numero di brani di fila che slskd non è riuscito a cercare (offline o scollegato dalla rete Soulseek), la coda va in pausa invece di scaricarli da YouTube, e i canali di notifica vengono avvisati. Riprende da sola quando slskd torna disponibile. 0 disattiva questa funzione.',
     slskdQueuedTimeoutHint:
       'Quanto attendere nella coda di upload di un altro utente prima di passare oltre.',
-    slskdProfile: 'Profilo di qualità',
-    slskdProfileHint:
-      'Un punto di partenza per l’elenco dei formati. Modifica un campo qui sotto per personalizzarlo.',
-    slskdProfileDefault: 'Predefinito',
-    slskdProfileLossless: 'Prima i lossless',
-    slskdProfileLossy: 'Solo con perdita',
-    slskdAdvanced: 'Regola qualità e corrispondenza nel dettaglio',
-    slskdAdvancedHint:
-      'Regole di bitrate aggiuntive, tentativi sui candidati e timeout. Se disattivato, le regole di bitrate aggiuntive non vengono usate.',
-    slskdUnknownBitrate: 'File senza bitrate indicato',
-    slskdUnknownBitrateHint:
-      'Alcuni utenti di Soulseek non condividono il bitrate. Predefinito li rifiuta solo in modalità rigorosa con un bitrate minimo.',
-    slskdUnknownAuto: 'Predefinito',
-    slskdUnknownAllow: 'Consenti',
-    slskdUnknownReject: 'Rifiuta',
     slskdPreferBitrate: 'Prova prima il bitrate più alto',
     slskdPreferBitrateHint:
       'Tra i file che corrispondono abbastanza, parti dalla qualità migliore invece che dal nome file più simile.',
-    slskdFormatFloors: 'Bitrate minimo per formato',
-    slskdFormatFloorsHint:
-      'Lascia vuoto per usare il minimo indicato sopra. Formati efficienti come AAC (m4a) e Opus suonano bene a bitrate più bassi di MP3.',
-    slskdMaxBitrate: 'Bitrate massimo',
-    slskdMaxBitrateHint:
-      '0 consente qualsiasi valore. Circa 400 salta l’audio lossless dentro i file .m4a (ALAC) e mantiene i file piccoli.',
     slskdInPlace: 'Lascia i file nella cartella di slskd',
     slskdInPlaceHint:
       'Attivo: tagga i file dove sono e li mantiene. Disattivo: li copia e li tagga nella cartella dei download, poi rimuove l’originale dopo un’importazione riuscita. Se la copia, il tagging o la verifica non riescono, l’originale viene mantenuto.',
     slskdKeepCover: 'Mantieni la copertina del file quando è più grande',
     slskdKeepCoverHint:
       'I file condivisi spesso contengono la copertina dell’album a grandezza piena. Attivo: un file di slskd mantiene la propria copertina quando è più grande di quella che Downtify recupera (Spotify, YouTube Music). Disattivo: la copertina recuperata la sostituisce sempre.',
+    slskdLadderGroup: 'Qualità slskd',
+    slskdLadderGroupHint:
+      'Quali file di Soulseek può scegliere slskd, il migliore per primo. Ogni numero significa «suona come un MP3 a questo bitrate»; gli altri formati vengono convertiti con una tabella integrata.',
+    slskdLadderOffHint:
+      'slskd è disattivato. Queste impostazioni valgono quando viene attivato in Fonti audio.',
+    slskdLadderPreset: 'Punto di partenza',
+    slskdLadderPresetHint:
+      'Scegline uno, poi modifica quello che vuoi qui sotto per renderlo tuo.',
+    slskdLadderPresetLossy: 'Con perdita (consigliato)',
+    slskdLadderPresetLossless: 'Prima senza perdita',
+    slskdLadderPresetCustom: 'Personalizzato',
+    slskdLadderBands: 'Livelli di qualità',
+    slskdLadderBandsHint:
+      'Spuntato = accettabile, non spuntato = mai usato. Sopra la prima linea: la ricerca normale. Tra le linee: ultima risorsa, provata solo dopo una ricerca più approfondita. Alla linea di YouTube il brano passa alla fonte successiva; i livelli sotto sono una riserva, usata solo se le fonti successive non trovano il brano.',
+    slskdBandLossless: 'Senza perdita',
+    slskdBandHigh: 'Alta',
+    slskdBandMid: 'Media',
+    slskdBandLow: 'Bassa',
+    slskdBandPoor: 'Scarsa',
+    slskdBandTrash: 'Pessima',
+    slskdBandUnknown: 'Sconosciuta',
+    slskdBandRangeLossless: 'FLAC, ALAC e altri file senza perdita',
+    slskdBandRangeUnknown: 'Nessun bitrate indicato',
+    slskdBandAndUp: 'kbps e oltre',
+    slskdBandUpTo: 'a {kbps} kbps',
+    slskdBandBelow: 'MP3 sotto {kbps} kbps',
+    slskdBandFromLabel: '{band}: bitrate MP3 minimo (kbps)',
+    slskdStepNormal: 'Ricerca normale',
+    slskdStepLastResort: 'Ultima risorsa',
+    slskdStepBackup: 'Riserva',
+    slskdLineHarder: 'Cerca più a fondo prima di scendere sotto questa linea',
+    slskdLineYoutube: 'YouTube (fonte successiva)',
+    slskdLineUp: 'Sposta «{line}» in alto',
+    slskdLineDown: 'Sposta «{line}» in basso',
+    slskdYoutubeMarker: 'Il meglio di YouTube ≈ qui',
+    slskdYoutubeWhat:
+      'Cosa scarica YouTube: Opus a circa 130–160 kbps, che suona più o meno tra Media e Bassa.',
+    slskdYoutubeAfter:
+      'Dopo la conversione in «MP3 320»: suona ancora Media/Bassa o un po’ peggio, e occupa più spazio.',
+    slskdYoutubeSo:
+      'Quindi: un file Soulseek di livello Bassa o inferiore non suona meglio di quello di YouTube. Il motivo per accettarlo è che è molto più probabile che sia il brano giusto. Metti la linea di YouTube dove questo scambio smette di valerne la pena per te.',
+    slskdLadderFormatFirst:
+      'Ripreso dalla tua vecchia «Priorità rigorosa dei formati»: tutti i livelli del primo formato vengono provati prima del formato successivo. Scegli un punto di partenza qui sopra per provare invece prima il livello migliore.',
+    slskdLadderFormats: 'Formati',
+    slskdLadderFormatsHint:
+      'In ogni livello, i formati spuntati vengono provati in quest’ordine. I formati non spuntati non vengono mai scelti.',
+    slskdFormatUp: 'Sposta {format} in alto',
+    slskdFormatDown: 'Sposta {format} in basso',
+    slskdLadderAllAvoided:
+      'Tutti i formati spuntati sono in Formati da evitare, quindi slskd non sceglierà mai un file. Spunta un altro formato o modifica Formati da evitare.',
+    slskdLadderKeepOne: 'Almeno uno deve restare spuntato.',
+    slskdLadderAvoidedWarning: 'In Formati da evitare: slskd lo salterà',
+    slskdLadderOpusNote:
+      'Gli altoparlanti Sonos non riescono proprio a riprodurre i file Opus.',
+    slskdLadderAvoidNote:
+      '«Formati da evitare» vale per ogni download, slskd compreso, oltre a questo elenco. Un formato spuntato qui ma elencato lì non viene mai scelto.',
+    slskdLadderAvoidLink: 'Vai a Formati da evitare',
+    slskdLadderPerFormat: 'Modifica per formato',
+    slskdLadderPerFormatHide: 'Nascondi la tabella per formato',
+    slskdLadderPerFormatHint:
+      'Il bitrate minimo di ogni livello nei kbps propri di ciascun formato. Le celle vuote seguono l’elenco dei livelli (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Formato',
+    slskdLadderCellLabel: '{format}, {band}: bitrate minimo (kbps)',
+    slskdLadderSearchHarder: 'Cerca più a fondo',
+    slskdLadderSearchHarderHint:
+      'Quando la ricerca normale non trova nulla di accettabile sopra la prima linea, cerca di nuovo con altre formulazioni, ognuna più lunga e con più risposte accettate, prima di usare i livelli di ultima risorsa.',
+    slskdLadderTimers: 'Limiti di tempo',
+    slskdLadderTimersHint:
+      'Ogni passaggio ha il proprio limite di tempo, così una ricerca normale lenta non consuma mai il tempo dei livelli di ultima risorsa.',
+    slskdLadderNormalTimeout: 'Ricerca normale',
+    slskdLadderNormalTimeoutHint:
+      'Livelli sopra la prima linea. È il limite di tempo di download di slskd (predefinito 10 minuti); parte quando il brano ottiene uno slot di download.',
+    slskdLadderHarderTimeout: 'Cerca più a fondo + ultima risorsa',
+    slskdLadderHarderTimeoutHint: 'Predefinito 5 minuti.',
+    slskdLadderBackupTimeout: 'Livelli di riserva',
+    slskdLadderBackupTimeoutHint:
+      'Quando le fonti successive non trovano il brano. Usa i risultati già trovati, senza nuova ricerca. Predefinito 3 minuti.',
+    slskdLadderAttemptsHint:
+      'Quanti file provare in ogni passaggio (normale, ultima risorsa, riserva).',
     youtubeTitle: 'YouTube',
     cookies: 'Cookie di YouTube',
     cookiesHint:
@@ -4768,7 +4812,7 @@ export default {
     },
     hints: {
       no_results:
-        'Nessuno su Soulseek condivideva questo brano al momento della ricerca. I brani rari spesso non ci sono, e un nuovo tentativo più tardi può trovarli. Un Timeout totale più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) dà più tempo alle ricerche.',
+        'Nessuno su Soulseek condivideva questo brano al momento della ricerca. I brani rari spesso non ci sono, e un nuovo tentativo più tardi può trovarli. Un limite di tempo Ricerca normale più lungo (Impostazioni → Download e file → Qualità slskd) dà più tempo alle ricerche.',
       no_match:
         'Sono arrivate copie, ma nessuna corrispondeva abbastanza a titolo, artista e durata. Controlla i tag del brano nella libreria; nessuna impostazione cambia questo. Le copie che sono un’altra versione (mix, edit, live, remix…) vengono saltate di proposito, così una versione sbagliata non sostituisce mai il tuo brano.',
       weak_match:
@@ -4780,11 +4824,11 @@ export default {
       not_better:
         'Nessuna copia trovata era migliore della qualità reale del tuo brano. Cambiare le impostazioni non aiuta.',
       search_failed:
-        'slskd non ha eseguito la ricerca, o il tempo è scaduto, spesso mentre slskd si sta ancora collegando a Soulseek. Riprova; un Timeout totale più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) può aiutare.',
+        'slskd non ha eseguito la ricerca, o il tempo è scaduto, spesso mentre slskd si sta ancora collegando a Soulseek. Riprova; un limite di tempo Ricerca normale più lungo (Impostazioni → Download e file → Qualità slskd) può aiutare.',
       no_tags:
         'Il brano non ha titolo o artista da cercare. Aggiungili al file, poi premi Riprova su questo gruppo. Cambiare le impostazioni non aiuta.',
       transfer_failed:
-        'L’altro utente ha rifiutato il download, o non è arrivato completo (le persone vanno offline, le code sono lunghe). Riprova più tardi; un Timeout totale o un Timeout in coda più lungo (Impostazioni → Fonti audio → Regola qualità e corrispondenza nel dettaglio) può aiutare.',
+        'L’altro utente ha rifiutato il download, o non è arrivato completo (le persone vanno offline, le code sono lunghe). Riprova più tardi; un limite di tempo Ricerca normale o un Timeout in coda più lungo (Impostazioni → Download e file → Qualità slskd) può aiutare.',
       tag_mismatch:
         'I tag della copia scaricata indicavano un altro brano, quindi non è stata usata. Riprovare può scegliere un’altra copia.',
       length_mismatch:

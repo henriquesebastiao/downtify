@@ -53,18 +53,18 @@ A **YouTube-másolat maradt** ok szerint csoportosítja azokat a dalokat, amelye
 
 | Ok                                    | Mi segíthet                                                                                                                                                                         |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Senki sem osztotta meg**            | Később újra; a hosszabb **Teljes időkorlát** több időt ad a keresésnek                                                                                                              |
+| **Senki sem osztotta meg**            | Később újra; a hosszabb **Normál keresés** időkorlát több időt ad a keresésnek                                                                                                              |
 | **Egy másolat sem egyezett**          | A dal címkéinek ellenőrzése; ezen egy beállítás sem változtat; a más változatokat (mix, edit, live, remix…) szándékosan kihagyja, hogy rossz változat soha ne cserélje le a dalodat |
 | **Csak gyenge egyezések**             | Később újra: talán jobban elnevezett másolat kerül elő                                                                                                                              |
 | **Az egyezés nem elég közeli**        | Később újra; ezen egy beállítás sem változtat                                                                                                                                       |
 | **Nincs elég jó másolat**             | Kevesebb **Kerülendő formátum**                                                                                                                                                     |
 | **Nincs a tiédnél jobb másolat**      | Semmi: a **Mind újra** kihagyja                                                                                                                                                     |
-| **A keresés nem működött**            | Újra; hosszabb **Teljes időkorlát**                                                                                                                                                 |
+| **A keresés nem működött**            | Újra; hosszabb **Normál keresés** időkorlát                                                                                                                                                 |
 | **Nincs cím vagy előadó**             | Add hozzá a fájlhoz; a **Mind újra** kihagyja                                                                                                                                       |
-| **A letöltés nem fejeződött be**      | Később újra; hosszabb **Teljes időkorlát** vagy **Sorban állási időkorlát**                                                                                                         |
+| **A letöltés nem fejeződött be**      | Később újra; hosszabb **Normál keresés** időkorlát vagy **Sorban állási időkorlát**                                                                                                         |
 | **A másolat is gyenge minőségű volt** | Újra: egy másik másolat lehet valódi                                                                                                                                                |
 
-A **Teljes időkorlát** és a **Sorban állási időkorlát** a **Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása** alatt van, a **Kerülendő formátumok** a **Beállítások → Letöltések és fájlok** alatt. A többi oknál (rossz dal vagy hossz a másolatban, a zenekuka nem fogadja be a dalt, egy fájlt nem sikerült kiírni) az oldal megmondja, mit tegyél.
+A **Normál keresés** időkorlátja és a **Sorban állási időkorlát** a **Beállítások → Letöltések és fájlok → slskd minőség** alatt van, a **Kerülendő formátumok** a **Beállítások → Letöltések és fájlok** alatt. A többi oknál (rossz dal vagy hossz a másolatban, a zenekuka nem fogadja be a dalt, egy fájlt nem sikerült kiírni) az oldal megmondja, mit tegyél.
 
 ## Újraellenőrzés
 

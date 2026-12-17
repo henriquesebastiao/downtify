@@ -995,3 +995,66 @@ def test_update_settings_saves_slskd_as_the_only_source(monkeypatch, tmp_path):
     )
     assert out['audio_providers'] == ['slskd']
     assert downloader.audio_providers == ['slskd']
+
+
+def test_settings_load_adds_ladder_from_legacy(tmp_path):
+    path = tmp_path / 'settings.json'
+    path.write_text(
+        json.dumps({'slskd': {'extensions': ['mp3'], 'min_bitrate': 320}}),
+        encoding='utf-8',
+    )
+    settings = app_settings.load_settings(path)
+    ladder = app_settings.effective_slskd_settings(settings)['ladder']
+    assert ladder['band_floors']['high'] == 320
+    assert ladder['bands']['high'] is True
+
+
+def test_settings_save_rejects_empty_ladder(monkeypatch):
+    ladder = {'bands': {b: False for b in ('lossless', 'high', 'mid', 'low')}}
+    ladder['bands'].update({'poor': False, 'trash': False, 'unknown': False})
+    with pytest.raises(HTTPException) as exc_info:
+        _update(monkeypatch, {'slskd': {'ladder': ladder}})
+    assert exc_info.value.status_code == 400
+    assert 'band' in exc_info.value.detail
+
+
+def test_settings_save_rejects_non_object_ladder(monkeypatch):
+    with pytest.raises(HTTPException) as exc_info:
+        _update(monkeypatch, {'slskd': {'ladder': 'x'}})
+    assert exc_info.value.status_code == 400
+
+
+@pytest.mark.parametrize('bad', ['x', {'formats': ['wma']}])
+def test_load_settings_falls_back_from_a_corrupt_ladder(tmp_path, bad):
+    path = tmp_path / 'settings.json'
+    path.write_text(
+        json.dumps({
+            'slskd': {'extensions': ['mp3'], 'min_bitrate': 320, 'ladder': bad}
+        }),
+        encoding='utf-8',
+    )
+    ladder = app_settings.load_settings(path)['slskd']['ladder']
+    assert ladder['band_floors']['high'] == 320
+    assert ladder['formats'][0] == 'mp3'
+
+
+def test_fresh_install_uses_the_default_ladder(tmp_path):
+    DEFAULT_LADDER = app_settings.DEFAULT_LADDER  # noqa: N806
+    missing = app_settings.load_settings(tmp_path / 'none.json')
+    assert app_settings.effective_slskd_settings(missing)['ladder'] == (
+        DEFAULT_LADDER
+    )
+    path = tmp_path / 'settings.json'
+    path.write_text(
+        json.dumps({'format': 'mp3', 'slskd': {'enabled': True}}),
+        encoding='utf-8',
+    )
+    loaded = app_settings.load_settings(path)
+    assert loaded['slskd']['ladder'] == DEFAULT_LADDER
+    assert app_settings.effective_slskd_settings(loaded)['ladder'] == (
+        DEFAULT_LADDER
+    )
+    path.write_text(json.dumps({'format': 'mp3'}), encoding='utf-8')
+    assert app_settings.load_settings(path)['slskd']['ladder'] == (
+        DEFAULT_LADDER
+    )

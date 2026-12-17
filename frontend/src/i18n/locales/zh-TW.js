@@ -482,10 +482,11 @@ export default {
       other: 'AI 助手有 {count} 則建議',
     },
     editInSettings: '在設定中編輯',
-    slskdNeeds: '至少需要 {kbps} kbps（此處不使用 slskd 最低位元率）',
+    slskdNeeds: '至少需要 {kbps} kbps（此處不使用 slskd 音質階梯）',
     slskdAvoid: '避免的格式：{formats}',
     slskdAvoidNone: '無',
     slskdLength: '長度相差 {seconds} 秒或 {percent}% 以內',
+    slskdQualitySettings: 'slskd 音質設定',
   },
   nav: {
     main: '主選單',
@@ -789,15 +790,17 @@ export default {
       unreachable:
         '當時 slskd 未執行或無法連線。請檢查它是否在執行、網址是否正確。',
       search_failed: 'slskd 拒絕了搜尋，常見於它仍在連線 Soulseek 網路時。',
-      search_timeout: '搜尋超過了時限。請在「設定 → 音訊來源」中調高總逾時。',
+      search_timeout:
+        '搜尋超過了時限。請在「設定 → 下載與檔案 → slskd 音質」中調高「一般搜尋」時限。',
       no_results:
         '沒有空閒上傳位的使用者擁有這首歌。冷門歌曲常常不在 Soulseek 上，稍後再試可能找到。',
       no_match: '有檔案回傳，但沒有一個在標題、藝人和長度上足夠相符。',
       low_confidence:
         '找到了相近的檔案，但低於防止錯歌（混音、現場版）的門檻。',
       quality_filtered:
-        '找到了相符的檔案，但都沒通過格式和位元率規則。允許更多格式、降低最低位元率或允許未標位元率的檔案即可放行。',
-      timeout: '已選中檔案，但沒有按時到達。請調高總逾時或排隊逾時。',
+        '找到了相符的檔案，但都沒通過格式和位元率規則。在 下載與檔案 → slskd 音質 中勾選更低的等級或其他格式即可放行。',
+      timeout:
+        '已選中檔案，但沒有按時到達。請在 下載與檔案 → slskd 音質 中調高「一般搜尋」時限或「排隊逾時時間」。',
       transfer_failed:
         '選中的檔案都被拒絕或沒能完整到達（對方離線、排隊太長）。增加候選嘗試次數可嘗試更多檔案。',
       tag_mismatch:
@@ -2381,20 +2384,9 @@ export default {
     deemixLocal: 'Downtify 內的同一資料夾（支援唯讀）',
     deemixQuality: '音質',
     slskdTitle: 'slskd',
-    slskdFormats: '格式優先順序',
-    slskdFormatsHint:
-      '以逗號分隔副檔名，優先順序最高的放最前面（例如 flac, mp3）。',
-    slskdMinBitrate: '失真格式最低位元率',
-    slskdMinBitrateHint:
-      '回報位元率較低的失真檔案會被略過。未回報位元率的檔案仍會被接受，除非開啟了嚴格格式優先順序。嚴格模式下 FLAC 不受此限制。',
     slskdAttempts: '候選嘗試次數',
     slskdAttemptsHint:
       '在嚴格模式下，每種格式會嘗試這麼多個候選項目；否則這是總數。',
-    slskdStrictPriority: '嚴格格式優先順序',
-    slskdStrictPriorityHint:
-      '依序嘗試列出的每種格式，並在各格式內排序比對結果。',
-    slskdWhitelist: '只允許列出的格式',
-    slskdWhitelistHint: '拒絕副檔名不在格式清單內的結果。',
     slskdHint:
       '透過你的 slskd 伺服器從 Soulseek 下載。找不到的歌曲會改用下一個來源。',
     slskdEnabled: '使用 slskd',
@@ -2403,40 +2395,94 @@ export default {
     slskdKey: 'API 金鑰',
     slskdFolder: 'slskd 下載資料夾',
     slskdFolderHint: 'Downtify 容器內的路徑，不是主機上的路徑。',
-    slskdTimeout: '總逾時時間',
     slskdQueuedTimeout: '排隊逾時時間',
-    slskdTimeoutHint: '單次下載允許的最長時間，逾時後嘗試下一個候選。',
     slskdQueuedTimeoutHint:
       '在其他使用者的上傳佇列中等待的最長時間，逾時後換下一個。',
-    slskdProfile: '品質設定檔',
-    slskdProfileHint: '格式清單的起點。可隨意修改下方任何欄位。',
-    slskdProfileDefault: '預設',
-    slskdProfileLossless: '無損優先',
-    slskdProfileLossy: '僅失真格式',
-    slskdAdvanced: '微調品質與比對',
-    slskdAdvancedHint:
-      '額外的位元率規則、候選嘗試次數和逾時設定。關閉時不使用額外的位元率規則。',
-    slskdUnknownBitrate: '未標示位元率的檔案',
-    slskdUnknownBitrateHint:
-      '部分 Soulseek 使用者不分享位元率。預設僅在設定了最低位元率的嚴格模式下拒絕這些檔案。',
-    slskdUnknownAuto: '預設',
-    slskdUnknownAllow: '允許',
-    slskdUnknownReject: '拒絕',
     slskdPreferBitrate: '優先嘗試最高位元率',
     slskdPreferBitrateHint:
       '在比對度足夠的檔案中，優先選擇音質最好的，而不是檔名最接近的。',
-    slskdFormatFloors: '各格式最低位元率',
-    slskdFormatFloorsHint:
-      '留空則使用上方的最低值。AAC (m4a) 和 Opus 等高效格式在比 MP3 更低的位元率下也有好音質。',
-    slskdMaxBitrate: '最高位元率',
-    slskdMaxBitrateHint:
-      '0 表示不限制。設為約 400 可略過 .m4a 檔案中的無損音訊 (ALAC)，並讓檔案保持較小。',
     slskdInPlace: '將檔案留在 slskd 資料夾',
     slskdInPlaceHint:
       '開啟：直接在原處寫入標籤並保留檔案。關閉：複製到下載資料夾並寫入標籤，成功匯入後移除來源檔案。複製、寫入標籤或驗證失敗時會保留來源檔案。',
     slskdKeepCover: '檔案自帶封面較大時保留',
     slskdKeepCoverHint:
       '分享的檔案常帶有專輯的完整尺寸封面。開啟：slskd 檔案自帶的封面比 Downtify 取得的（Spotify、YouTube Music）更大時予以保留。關閉：總是以取得的封面取代。',
+    slskdLadderGroup: 'slskd 音質',
+    slskdLadderGroupHint:
+      'slskd 可以挑選哪些 Soulseek 檔案，最好的優先。每個數字都表示「聽起來像這個位元率的 MP3」；其他格式用內建換算表換算。',
+    slskdLadderOffHint:
+      'slskd 已關閉。在「音訊來源」中開啟後，這些設定才會生效。',
+    slskdLadderPreset: '起點',
+    slskdLadderPresetHint: '選一個，然後在下面隨意修改，變成你自己的。',
+    slskdLadderPresetLossy: '有損（建議）',
+    slskdLadderPresetLossless: '無損優先',
+    slskdLadderPresetCustom: '自訂',
+    slskdLadderBands: '音質等級',
+    slskdLadderBandsHint:
+      '勾選 = 可接受，不勾選 = 從不使用。第一條線以上：一般搜尋。兩條線之間：最後手段，只在更仔細地搜尋之後才嘗試。到 YouTube 線時歌曲交給下一個來源；線以下的等級是備用，只在後面的來源也找不到這首歌時使用。',
+    slskdBandLossless: '無損',
+    slskdBandHigh: '高',
+    slskdBandMid: '中',
+    slskdBandLow: '低',
+    slskdBandPoor: '差',
+    slskdBandTrash: '極差',
+    slskdBandUnknown: '未知',
+    slskdBandRangeLossless: 'FLAC、ALAC 及其他無損檔案',
+    slskdBandRangeUnknown: '未標明位元率',
+    slskdBandAndUp: 'kbps 以上',
+    slskdBandUpTo: '至 {kbps} kbps',
+    slskdBandBelow: '低於 {kbps} kbps 的 MP3',
+    slskdBandFromLabel: '{band}：最低 MP3 位元率（kbps）',
+    slskdStepNormal: '一般搜尋',
+    slskdStepLastResort: '最後手段',
+    slskdStepBackup: '備用',
+    slskdLineHarder: '降到這條線以下之前先更仔細地搜尋',
+    slskdLineYoutube: 'YouTube（下一個來源）',
+    slskdLineUp: '上移「{line}」',
+    slskdLineDown: '下移「{line}」',
+    slskdYoutubeMarker: 'YouTube 的最佳音質 ≈ 這裡',
+    slskdYoutubeWhat:
+      'YouTube 下載的是：約 130–160 kbps 的 Opus，聽起來大約在「中」和「低」之間。',
+    slskdYoutubeAfter:
+      '轉成「MP3 320」之後：聽起來仍是「中／低」甚至略差，而且佔用更多空間。',
+    slskdYoutubeSo:
+      '所以：「低」或更低等級的 Soulseek 檔案聽起來並不比 YouTube 的好。接受它的理由是它更有可能是正確的那首歌。把 YouTube 線放在你覺得這種取捨不再值得的地方。',
+    slskdLadderFormatFirst:
+      '沿用你舊的「嚴格格式優先順序」：先嘗試第一種格式的所有等級，再換下一種格式。想改為先嘗試最好的等級，請在上方選一個起點。',
+    slskdLadderFormats: '格式',
+    slskdLadderFormatsHint:
+      '在每個等級內，按這個順序嘗試勾選的格式。不勾選的格式從不選用。',
+    slskdFormatUp: '上移 {format}',
+    slskdFormatDown: '下移 {format}',
+    slskdLadderAllAvoided:
+      '勾選的格式全都在「避免的格式」中，slskd 永遠不會選用任何檔案。請再勾選一種格式，或修改「避免的格式」。',
+    slskdLadderKeepOne: '至少要保留一個勾選。',
+    slskdLadderAvoidedWarning: '已列入「避免的格式」——slskd 會略過它',
+    slskdLadderOpusNote: 'Sonos 喇叭完全無法播放 Opus 檔案。',
+    slskdLadderAvoidNote:
+      '「避免的格式」在這份清單之外適用於所有下載，包括 slskd。這裡勾選但列在那裡的格式永遠不會被選用。',
+    slskdLadderAvoidLink: '前往「避免的格式」',
+    slskdLadderPerFormat: '按格式編輯',
+    slskdLadderPerFormatHide: '隱藏按格式的表格',
+    slskdLadderPerFormatHint:
+      '每個等級的最低位元率，以各格式自己的 kbps 表示。留空的格子沿用等級清單（Opus 160 ≈ MP3 256）。',
+    slskdLadderFormatCol: '格式',
+    slskdLadderCellLabel: '{format}，{band}：最低位元率（kbps）',
+    slskdLadderSearchHarder: '更仔細地搜尋',
+    slskdLadderSearchHarderHint:
+      '當一般搜尋在第一條線以上找不到可接受的檔案時，先用更多搜尋寫法重新搜尋，每次搜尋時間更長、接受更多回應，再使用最後手段的等級。',
+    slskdLadderTimers: '時間限制',
+    slskdLadderTimersHint:
+      '每一步都有自己的時間限制，緩慢的一般搜尋不會用光最後手段等級的時間。',
+    slskdLadderNormalTimeout: '一般搜尋',
+    slskdLadderNormalTimeoutHint:
+      '第一條線以上的等級。這就是 slskd 的下載時間限制（預設 10 分鐘）；從歌曲取得下載名額時開始計時。',
+    slskdLadderHarderTimeout: '仔細搜尋 + 最後手段',
+    slskdLadderHarderTimeoutHint: '預設 5 分鐘。',
+    slskdLadderBackupTimeout: '備用等級',
+    slskdLadderBackupTimeoutHint:
+      '在後面的來源都找不到這首歌之後。使用已經找到的結果，不再重新搜尋。預設 3 分鐘。',
+    slskdLadderAttemptsHint: '每一步（一般、最後手段、備用）嘗試多少個檔案。',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube Cookie',
     cookiesHint:
@@ -4468,7 +4514,7 @@ export default {
     },
     hints: {
       no_results:
-        '搜尋時 Soulseek 上沒有人分享這首歌。冷門歌曲常常不在那裡，稍後重試可能會找到。在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」，可以給搜尋更多時間。',
+        '搜尋時 Soulseek 上沒有人分享這首歌。冷門歌曲常常不在那裡，稍後重試可能會找到。在 設定 → 下載與檔案 → slskd 音質 中加長「一般搜尋」時限，可以給搜尋更多時間。',
       no_match:
         '有找到副本，但沒有一個與標題、演出者和長度夠相符。請檢查媒體庫中這首歌的標籤；任何設定都改變不了這點。屬於其他版本的副本（mix、edit、live、remix…）會被刻意略過，以免錯誤的版本取代你的歌曲。',
       weak_match:
@@ -4480,11 +4526,11 @@ export default {
       not_better:
         '找到的副本都不比你這首歌的真實音質更好。更改設定也沒有幫助。',
       search_failed:
-        'slskd 沒有執行搜尋，或是逾時了，常發生在 slskd 仍在連線 Soulseek 的時候。請重試；在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」可能有幫助。',
+        'slskd 沒有執行搜尋，或是逾時了，常發生在 slskd 仍在連線 Soulseek 的時候。請重試；在 設定 → 下載與檔案 → slskd 音質 中加長「一般搜尋」時限可能有幫助。',
       no_tags:
         '這首歌沒有可供搜尋的標題或演出者。請先替檔案補上，再按這一組的「重試」。更改設定也沒有幫助。',
       transfer_failed:
-        '對方拒絕了下載，或檔案沒有完整傳來（有人離線、排隊太長）。請稍後重試；在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」或「排隊逾時時間」可能有幫助。',
+        '對方拒絕了下載，或檔案沒有完整傳來（有人離線、排隊太長）。請稍後重試；在 設定 → 下載與檔案 → slskd 音質 中加長「一般搜尋」時限或「排隊逾時時間」可能有幫助。',
       tag_mismatch:
         '下載的副本標籤寫的是另一首歌，所以沒有使用。重試可能會選到另一個副本。',
       length_mismatch:

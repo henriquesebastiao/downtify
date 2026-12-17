@@ -6,6 +6,48 @@ import { useAuth } from '/src/model/auth'
 import { currentLocale } from '/src/i18n'
 import { needsLanguageSync, splitUiLanguage } from '/src/lib/uiLanguage'
 
+// The slskd quality ladder of a new install. Keep it equal, key for key,
+// to DEFAULT_LADDER in downtify/sources/quality_ladder.py.
+export const DEFAULT_SLSKD_LADDER = Object.freeze({
+  bands: Object.freeze({
+    lossless: false,
+    high: true,
+    mid: true,
+    low: true,
+    poor: true,
+    trash: false,
+    unknown: false,
+  }),
+  harder_after: 'mid',
+  youtube_after: 'low',
+  formats: Object.freeze(['mp3', 'm4a', 'ogg', 'opus']),
+  band_floors: Object.freeze({
+    high: 300,
+    mid: 240,
+    low: 180,
+    poor: 96,
+    trash: 0,
+  }),
+  format_overrides: Object.freeze({}),
+  order: 'quality',
+  prefer_bitrate: false,
+  search_harder: true,
+  harder_timeout_seconds: 300,
+  backup_timeout_seconds: 180,
+})
+
+/** A copy of the default ladder that can be edited. */
+export function defaultSlskdLadder() {
+  return JSON.parse(JSON.stringify(DEFAULT_SLSKD_LADDER))
+}
+
+// Settings saved before slskd existed come back without a ladder (null).
+function withLadder(slskd) {
+  return slskd.ladder && typeof slskd.ladder === 'object'
+    ? slskd
+    : { ...slskd, ladder: defaultSlskdLadder() }
+}
+
 const settings = ref({
   library_only: false,
   audio_providers: ['youtube-music'],
@@ -45,6 +87,7 @@ const settings = ref({
     format_min_bitrate: {},
     max_bitrate: 0,
     prefer_bitrate: false,
+    ladder: defaultSlskdLadder(),
   },
   external_library: {
     primary_folder: '',
@@ -255,7 +298,7 @@ function loadServerSettings() {
       settings.value = {
         ...settings.value,
         ...rest,
-        slskd: { ...settings.value.slskd, ...(rest.slskd || {}) },
+        slskd: withLadder({ ...settings.value.slskd, ...(rest.slskd || {}) }),
         deemix: { ...settings.value.deemix, ...(rest.deemix || {}) },
         navidrome: { ...settings.value.navidrome, ...(rest.navidrome || {}) },
         navidrome_ratings: {
@@ -344,7 +387,7 @@ async function saveSettings() {
     settings.value = {
       ...settings.value,
       ...rest,
-      slskd: { ...settings.value.slskd, ...(rest.slskd || {}) },
+      slskd: withLadder({ ...settings.value.slskd, ...(rest.slskd || {}) }),
       deemix: { ...settings.value.deemix, ...(rest.deemix || {}) },
       navidrome: { ...settings.value.navidrome, ...(rest.navidrome || {}) },
       navidrome_ratings: {

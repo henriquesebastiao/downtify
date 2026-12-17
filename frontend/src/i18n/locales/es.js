@@ -519,10 +519,11 @@ export default {
     },
     editInSettings: 'Editar en Ajustes',
     slskdNeeds:
-      'Necesita al menos {kbps} kbps (aquí no se usa tu bitrate mínimo de slskd)',
+      'Necesita al menos {kbps} kbps (aquí no se usa tu escala de calidad de slskd)',
     slskdAvoid: 'Formatos que evitar: {formats}',
     slskdAvoidNone: 'ninguno',
     slskdLength: 'Duración dentro de {seconds} s o {percent} %',
+    slskdQualitySettings: 'Ajustes de calidad de slskd',
   },
   nav: {
     main: 'Principal',
@@ -839,7 +840,7 @@ export default {
       search_failed:
         'slskd rechazó la búsqueda, a menudo mientras aún se conecta a la red Soulseek.',
       search_timeout:
-        'Las búsquedas tardaron más que el límite. Sube el tiempo límite total en Ajustes → Fuentes de audio.',
+        'Las búsquedas tardaron más que el límite. Sube el tiempo límite de Búsqueda normal en Ajustes → Descargas y archivos → Calidad de slskd.',
       no_results:
         'Nadie tenía la canción con un hueco de subida libre. Las canciones raras a menudo no están en Soulseek; otro intento más tarde puede encontrarlas.',
       no_match:
@@ -847,9 +848,9 @@ export default {
       low_confidence:
         'Apareció un archivo parecido, pero por debajo del umbral que evita canciones equivocadas (remixes, versiones en directo).',
       quality_filtered:
-        'Se encontraron archivos que coincidían, pero ninguno pasó las reglas de formato y bitrate. Permitir más formatos, un bitrate mínimo más bajo o archivos sin bitrate indicado los deja pasar.',
+        'Se encontraron archivos que coincidían, pero ninguno pasó las reglas de formato y bitrate. Marca un nivel más bajo u otro formato en Descargas y archivos → Calidad de slskd para dejarlos pasar.',
       timeout:
-        'Se eligió un archivo, pero no llegó a tiempo. Sube el tiempo límite total o en cola.',
+        'Se eligió un archivo, pero no llegó a tiempo. Sube el tiempo límite de Búsqueda normal o el Tiempo de espera en cola en Descargas y archivos → Calidad de slskd.',
       transfer_failed:
         'Cada archivo elegido fue rechazado o nunca llegó completo (usuarios desconectados, colas largas). Más intentos de candidatos prueban más archivos.',
       tag_mismatch:
@@ -2556,21 +2557,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: 'Prioridad de formatos',
-    slskdFormatsHint:
-      'Extensiones separadas por comas, primero la de mayor prioridad (por ejemplo, flac, mp3).',
-    slskdMinBitrate: 'Bitrate mínimo para formatos con pérdida',
-    slskdMinBitrateHint:
-      'Se omiten los archivos con pérdida que informan un bitrate menor. Los que no informan ninguno se siguen permitiendo, salvo con la prioridad estricta de formato activada. En modo estricto, FLAC está exento.',
     slskdAttempts: 'Intentos de candidatos',
     slskdAttemptsHint:
       'En modo estricto, se prueban tantos candidatos por formato; de lo contrario, es el total.',
-    slskdStrictPriority: 'Prioridad estricta de formatos',
-    slskdStrictPriorityHint:
-      'Prueba cada formato en orden y clasifica las coincidencias dentro de cada uno.',
-    slskdWhitelist: 'Permitir solo los formatos indicados',
-    slskdWhitelistHint:
-      'Rechaza resultados con extensiones que no estén en la lista.',
     slskdHint:
       'Descarga de Soulseek a través de tu servidor slskd. Lo que no encuentre pasa a la siguiente fuente.',
     slskdEnabled: 'Usar slskd',
@@ -2580,42 +2569,97 @@ export default {
     slskdFolder: 'Carpeta de descargas de slskd',
     slskdFolderHint:
       'La ruta dentro del contenedor de Downtify, no en el host.',
-    slskdTimeout: 'Tiempo de espera total',
     slskdQueuedTimeout: 'Tiempo de espera en cola',
-    slskdTimeoutHint:
-      'Cuánto puede tardar una descarga antes de probar el siguiente candidato.',
     slskdQueuedTimeoutHint:
       'Cuánto esperar en la cola de subida de otro usuario antes de pasar al siguiente.',
-    slskdProfile: 'Perfil de calidad',
-    slskdProfileHint:
-      'Un punto de partida para la lista de formatos. Cambia cualquier campo de abajo para personalizarlo.',
-    slskdProfileDefault: 'Predeterminado',
-    slskdProfileLossless: 'Primero sin pérdida',
-    slskdProfileLossy: 'Solo con pérdida',
-    slskdAdvanced: 'Ajuste fino de calidad y coincidencia',
-    slskdAdvancedHint:
-      'Reglas extra de bitrate, intentos de candidatos y tiempos de espera. Desactivado, las reglas extra de bitrate no se usan.',
-    slskdUnknownBitrate: 'Archivos sin bitrate indicado',
-    slskdUnknownBitrateHint:
-      'Algunos usuarios de Soulseek no comparten el bitrate. Por defecto se rechazan solo en modo estricto con un bitrate mínimo.',
-    slskdUnknownAuto: 'Predeterminado',
-    slskdUnknownAllow: 'Permitir',
-    slskdUnknownReject: 'Rechazar',
     slskdPreferBitrate: 'Probar primero el bitrate más alto',
     slskdPreferBitrateHint:
       'Entre los archivos que coinciden lo suficiente, empezar por la mejor calidad en lugar del nombre de archivo más parecido.',
-    slskdFormatFloors: 'Bitrate mínimo por formato',
-    slskdFormatFloorsHint:
-      'Déjalo en blanco para usar el mínimo de arriba. Formatos eficientes como AAC (m4a) y Opus suenan bien con bitrates menores que MP3.',
-    slskdMaxBitrate: 'Bitrate máximo',
-    slskdMaxBitrateHint:
-      '0 permite cualquiera. Unos 400 omiten el audio sin pérdida dentro de archivos .m4a (ALAC) y mantienen los archivos pequeños.',
     slskdInPlace: 'Dejar los archivos en la carpeta de slskd',
     slskdInPlaceHint:
       'Activado: etiqueta los archivos en su ubicación y consérvalos. Desactivado: cópialos y etiquétalos en Descargas; elimina el origen solo tras una importación correcta. Si falla, conserva el origen.',
     slskdKeepCover: 'Conservar la portada del archivo si es más grande',
     slskdKeepCoverHint:
       'Los archivos compartidos suelen traer la portada del álbum a tamaño completo. Activado: un archivo de slskd conserva su portada si es más grande que la que obtiene Downtify (Spotify, YouTube Music). Desactivado: la portada obtenida siempre la reemplaza.',
+    slskdLadderGroup: 'Calidad de slskd',
+    slskdLadderGroupHint:
+      'Qué archivos de Soulseek puede elegir slskd, el mejor primero. Cada número significa «suena como un MP3 a esta tasa de bits»; los demás formatos se convierten con una tabla incorporada.',
+    slskdLadderOffHint:
+      'slskd está desactivado. Estos ajustes se aplican cuando se active en Fuentes de audio.',
+    slskdLadderPreset: 'Punto de partida',
+    slskdLadderPresetHint:
+      'Elige uno y luego cambia lo que quieras abajo para hacerlo tuyo.',
+    slskdLadderPresetLossy: 'Con pérdida (recomendado)',
+    slskdLadderPresetLossless: 'Sin pérdida primero',
+    slskdLadderPresetCustom: 'Personalizado',
+    slskdLadderBands: 'Niveles de calidad',
+    slskdLadderBandsHint:
+      'Marcado = aceptable, sin marcar = nunca se usa. Por encima de la primera línea: la búsqueda normal. Entre las líneas: último recurso, solo después de buscar más a fondo. En la línea de YouTube la canción pasa a la siguiente fuente; los niveles por debajo son una reserva, solo si las fuentes siguientes no encuentran la canción.',
+    slskdBandLossless: 'Sin pérdida',
+    slskdBandHigh: 'Alta',
+    slskdBandMid: 'Media',
+    slskdBandLow: 'Baja',
+    slskdBandPoor: 'Pobre',
+    slskdBandTrash: 'Basura',
+    slskdBandUnknown: 'Desconocida',
+    slskdBandRangeLossless: 'FLAC, ALAC y otros archivos sin pérdida',
+    slskdBandRangeUnknown: 'Sin tasa de bits indicada',
+    slskdBandAndUp: 'kbps o más',
+    slskdBandUpTo: 'a {kbps} kbps',
+    slskdBandBelow: 'MP3 por debajo de {kbps} kbps',
+    slskdBandFromLabel: '{band}: tasa de bits MP3 mínima (kbps)',
+    slskdStepNormal: 'Búsqueda normal',
+    slskdStepLastResort: 'Último recurso',
+    slskdStepBackup: 'Reserva',
+    slskdLineHarder: 'Buscar más a fondo antes de bajar de esta línea',
+    slskdLineYoutube: 'YouTube (siguiente fuente)',
+    slskdLineUp: 'Subir «{line}»',
+    slskdLineDown: 'Bajar «{line}»',
+    slskdYoutubeMarker: 'Lo mejor de YouTube ≈ aquí',
+    slskdYoutubeWhat:
+      'Lo que descarga YouTube: Opus a unos 130–160 kbps, que suena más o menos entre Media y Baja.',
+    slskdYoutubeAfter:
+      'Tras convertirlo a «MP3 320»: sigue sonando a Media/Baja o un poco peor, y ocupa más espacio.',
+    slskdYoutubeSo:
+      'Así que: un archivo de Soulseek de nivel Bajo o inferior no suena mejor que el de YouTube. La razón para aceptarlo es que es mucho más probable que sea la canción correcta. Pon la línea de YouTube donde ese intercambio deje de compensarte.',
+    slskdLadderFormatFirst:
+      'Heredado de tu antigua «Prioridad estricta de formatos»: se prueban todos los niveles del primer formato antes del siguiente formato. Elige un punto de partida arriba para probar primero el mejor nivel.',
+    slskdLadderFormats: 'Formatos',
+    slskdLadderFormatsHint:
+      'Dentro de cada nivel, los formatos marcados se prueban en este orden. Los formatos sin marcar nunca se eligen.',
+    slskdFormatUp: 'Subir {format}',
+    slskdFormatDown: 'Bajar {format}',
+    slskdLadderAllAvoided:
+      'Todos los formatos marcados están en Formatos a evitar, así que slskd nunca elegirá un archivo. Marca otro formato o cambia Formatos a evitar.',
+    slskdLadderKeepOne: 'Al menos uno debe seguir marcado.',
+    slskdLadderAvoidedWarning: 'Está en Formatos a evitar: slskd lo omitirá',
+    slskdLadderOpusNote:
+      'Los altavoces Sonos no pueden reproducir archivos Opus en absoluto.',
+    slskdLadderAvoidNote:
+      '«Formatos a evitar» se aplica a todas las descargas, slskd incluido, además de esta lista. Un formato marcado aquí pero incluido allí nunca se elige.',
+    slskdLadderAvoidLink: 'Ir a Formatos a evitar',
+    slskdLadderPerFormat: 'Editar por formato',
+    slskdLadderPerFormatHide: 'Ocultar la tabla por formato',
+    slskdLadderPerFormatHint:
+      'La tasa de bits mínima de cada nivel en los kbps propios de cada formato. Las celdas vacías siguen la lista de niveles (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Formato',
+    slskdLadderCellLabel: '{format}, {band}: tasa de bits mínima (kbps)',
+    slskdLadderSearchHarder: 'Buscar más a fondo',
+    slskdLadderSearchHarderHint:
+      'Cuando la búsqueda normal no encuentra nada aceptable por encima de la primera línea, vuelve a buscar con más formas de búsqueda, cada una más larga y aceptando más respuestas, antes de usar los niveles de último recurso.',
+    slskdLadderTimers: 'Límites de tiempo',
+    slskdLadderTimersHint:
+      'Cada paso tiene su propio límite de tiempo, así una búsqueda normal lenta nunca agota el tiempo de los niveles de último recurso.',
+    slskdLadderNormalTimeout: 'Búsqueda normal',
+    slskdLadderNormalTimeoutHint:
+      'Niveles por encima de la primera línea. Es el límite de tiempo de descarga de slskd (10 minutos por defecto); empieza cuando la canción obtiene un hueco de descarga.',
+    slskdLadderHarderTimeout: 'Buscar más a fondo + último recurso',
+    slskdLadderHarderTimeoutHint: '5 minutos por defecto.',
+    slskdLadderBackupTimeout: 'Niveles de reserva',
+    slskdLadderBackupTimeoutHint:
+      'Cuando las fuentes siguientes no encuentran la canción. Usa los resultados ya encontrados, sin nueva búsqueda. 3 minutos por defecto.',
+    slskdLadderAttemptsHint:
+      'Cuántos archivos se prueban en cada paso (normal, último recurso, reserva).',
     youtubeTitle: 'YouTube',
     cookies: 'Cookies de YouTube',
     cookiesHint:
@@ -4781,7 +4825,7 @@ export default {
     },
     hints: {
       no_results:
-        'Nadie en Soulseek compartía esta canción cuando se buscó. Las canciones raras a menudo no están allí, y otro intento más tarde puede encontrarlas. Un Tiempo de espera total más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) da más tiempo a las búsquedas.',
+        'Nadie en Soulseek compartía esta canción cuando se buscó. Las canciones raras a menudo no están allí, y otro intento más tarde puede encontrarlas. Un tiempo límite de Búsqueda normal más largo (Ajustes → Descargas y archivos → Calidad de slskd) da más tiempo a las búsquedas.',
       no_match:
         'Llegaron copias, pero ninguna coincidía lo bastante con el título, el artista y la duración. Revisa las etiquetas de la canción en la biblioteca; ningún ajuste cambia esto. Las copias que son otra versión (mix, edit, en vivo, remix…) se omiten a propósito, para que una versión equivocada nunca reemplace tu canción.',
       weak_match:
@@ -4793,11 +4837,11 @@ export default {
       not_better:
         'Ninguna copia encontrada era mejor que la calidad real de tu canción. Cambiar los ajustes no ayudará.',
       search_failed:
-        'slskd no hizo la búsqueda o se le acabó el tiempo, a menudo mientras slskd aún se conecta a Soulseek. Reintenta; un Tiempo de espera total más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) puede ayudar.',
+        'slskd no hizo la búsqueda o se le acabó el tiempo, a menudo mientras slskd aún se conecta a Soulseek. Reintenta; un tiempo límite de Búsqueda normal más largo (Ajustes → Descargas y archivos → Calidad de slskd) puede ayudar.',
       no_tags:
         'La canción no tiene título ni artista para buscar. Añádelos al archivo y luego pulsa Reintentar en este grupo. Cambiar los ajustes no ayudará.',
       transfer_failed:
-        'El otro usuario rechazó la descarga o no llegó completa (la gente se desconecta, las colas son largas). Reintenta más tarde; un Tiempo de espera total o un Tiempo de espera en cola más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) puede ayudar.',
+        'El otro usuario rechazó la descarga o no llegó completa (la gente se desconecta, las colas son largas). Reintenta más tarde; un tiempo límite de Búsqueda normal o un Tiempo de espera en cola más largo (Ajustes → Descargas y archivos → Calidad de slskd) puede ayudar.',
       tag_mismatch:
         'Las etiquetas de la copia descargada nombraban otra canción, así que no se usó. Reintentar puede elegir otra copia.',
       length_mismatch:

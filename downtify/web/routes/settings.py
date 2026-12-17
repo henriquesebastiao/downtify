@@ -72,6 +72,7 @@ from downtify.sources.deemix import (
 from downtify.sources.deemix import (
     validate_settings as validate_deemix_settings,
 )
+from downtify.sources.quality_ladder import normalize_ladder
 from downtify.sources.slskd import (
     reset_slskd_parallelism,
 )
@@ -245,6 +246,14 @@ async def update_settings_endpoint(
         if 'memory_budget_gb' in payload:
             try:
                 memory.parse_budget_gb(payload['memory_budget_gb'])
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from None
+        slskd_payload = payload.get('slskd')
+        if isinstance(slskd_payload, dict) and slskd_payload.get('ladder'):
+            try:
+                if not isinstance(slskd_payload['ladder'], dict):
+                    raise ValueError('The quality ladder must be an object.')
+                normalize_ladder(slskd_payload['ladder'])
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from None
         slskd_cfg = app_settings.effective_slskd_settings(pending)

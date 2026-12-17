@@ -79,7 +79,14 @@ from downtify.sources.providers import (
     parse_soundcloud_url,
     soundcloud_track_url,
 )
-from downtify.sources.slskd import download_from_slskd, normalize_slskd_quality
+from downtify.sources.quality_ladder import (
+    effective_ladder,
+)
+from downtify.sources.slskd import (
+    SlskdPool,
+    download_from_slskd,
+    normalize_slskd_quality,
+)
 from downtify.sources.slskd import take_miss as take_slskd_miss
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.sources.ytdlp import runtime as ytdlp_runtime
@@ -98,7 +105,11 @@ from downtify.tagging.content_advisory import (
 )
 from downtify.tagging.cover_art import extract_embedded_cover
 from downtify.tagging.image_size import image_short_side
-from downtify.upgrade.audio_formats import avoided, normalize_formats
+from downtify.upgrade.audio_formats import (
+    avoided,
+    extensions_of,
+    normalize_formats,
+)
 from downtify.upgrade.audio_quality import (
     at_least_as_good,
     describe_quality,
@@ -1203,6 +1214,7 @@ class Downloader:
             ),
             'min_bitrate': _int(raw.get('min_bitrate'), 256, 0, 10000),
             **normalize_slskd_quality(raw),
+            'ladder': effective_ladder(raw),
             'leave_in_place': bool(raw.get('leave_in_place', True)),
             'keep_file_cover': bool(raw.get('keep_file_cover', False)),
             'avoid_formats': normalize_formats(raw.get('avoid_formats')),
@@ -1244,7 +1256,14 @@ class Downloader:
             known_soundcloud_url = None
 
         youtube_searched = False
-        for provider in self.audio_providers:
+        # One pool per song: slskd's main step fills it, and the backup
+        # step after the loop picks from it when every later source found
+        # nothing.
+        slskd_pool = SlskdPool()
+        slskd_tried = False
+        slskd_later = False
+        providers = list(self.audio_providers)
+        for provider in providers:
             if cancel_check:
                 cancel_check()
             if provider == 'deemix':
@@ -1271,10 +1290,17 @@ class Downloader:
             elif provider == 'slskd':
                 if not self.slskd_settings.get('enabled'):
                     continue
+                slskd_tried = True
+                later = slskd_later = any(
+                    p != 'deemix' or self.deemix_settings.get('enabled')
+                    for p in providers[providers.index('slskd') + 1 :]
+                )
                 local = download_from_slskd(
                     song,
                     self.slskd_settings,
                     progress_cb=progress_cb,
+                    pool=slskd_pool,
+                    later_sources=later,
                     **({'cancel_check': cancel_check} if cancel_check else {}),
                 )
                 if local is not None and self._avoided(local, 'slskd'):
@@ -1343,7 +1369,69 @@ class Downloader:
                     song.get('name'),
                 )
                 _report(progress_cb, 0.0, 'Trying next source', 'soundcloud')
+        # Without later sources the main call already ran the backup bands.
+        if (
+            slskd_tried
+            and slskd_later
+            and self._slskd_backup_ready(slskd_pool)
+        ):
+            backup = self._slskd_backup(
+                song, slskd_pool, progress_cb, cancel_check
+            )
+            if backup is not None:
+                return None, None, 'slskd', backup
         return None, None, None, None
+
+    def _slskd_backup_ready(self, pool: SlskdPool) -> bool:
+        """Whether slskd's backup step has a file to try: one of the
+        backup bands in *pool*, not tried yet and not from a slow peer.
+        Without one (a migrated ladder has no backup bands) the backup
+        step is skipped: no slskd call, no download slot, no attempt."""
+
+        ladder = self.slskd_settings.get('ladder')
+        if not isinstance(ladder, dict) or not pool.rows:
+            return False
+        avoid = extensions_of(self.slskd_settings.get('avoid_formats') or ())
+        return bool(pool.candidates(ladder, 'backup', avoid))
+
+    def _slskd_backup(
+        self,
+        song: dict[str, Any],
+        pool: SlskdPool,
+        progress_cb: Optional[ProgressCallback],
+        cancel_check=None,
+    ) -> Optional[Path]:
+        """slskd's backup bands, from the files its main step already
+        found, once every later source came up empty. Leaves the main
+        step's miss reason in place unless this finds something."""
+
+        _report(progress_cb, 0.0, 'Trying slskd backup', 'slskd')
+        local = download_from_slskd(
+            song,
+            self.slskd_settings,
+            progress_cb=progress_cb,
+            step='backup',
+            pool=pool,
+            **({'cancel_check': cancel_check} if cancel_check else {}),
+        )
+        miss = take_slskd_miss()
+        if local is None:
+            _note_attempt(
+                'slskd',
+                ATTEMPT_NOTHING,
+                str((miss or {}).get('reason') or 'unknown'),
+                str((miss or {}).get('detail') or ''),
+            )
+            return None
+        if self._avoided(local, 'slskd'):
+            _note_attempt(
+                'slskd',
+                ATTEMPT_SKIPPED,
+                'quality_filtered',
+                f'{local.name} is in a format to avoid',
+            )
+            return None
+        return local
 
     def _avoided(self, local: Any, provider: str) -> bool:
         """Whether *local*, a file *provider* delivered, is in one of the

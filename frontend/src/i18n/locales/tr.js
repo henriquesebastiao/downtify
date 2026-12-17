@@ -509,10 +509,11 @@ export default {
     },
     editInSettings: 'Ayarlar’da düzenle',
     slskdNeeds:
-      'En az {kbps} kbps gerekir (slskd en düşük bit hızınız burada kullanılmaz)',
+      'En az {kbps} kbps gerekir (slskd kalite basamaklarınız burada kullanılmaz)',
     slskdAvoid: 'Kaçınılacak biçimler: {formats}',
     slskdAvoidNone: 'yok',
     slskdLength: 'Süre {seconds} sn veya %{percent} içinde',
+    slskdQualitySettings: 'slskd kalite ayarları',
   },
   nav: {
     main: 'Ana',
@@ -832,7 +833,7 @@ export default {
       search_failed:
         'slskd aramayı reddetti; genellikle hâlâ Soulseek ağına bağlanırken olur.',
       search_timeout:
-        'Aramalar süre sınırını aştı. Ayarlar → Ses kaynakları’nda toplam süre sınırını artır.',
+        'Aramalar süre sınırını aştı. Ayarlar → İndirmeler ve dosyalar → slskd kalitesi bölümünde Normal arama süre sınırını artır.',
       no_results:
         'Şarkıya boş yükleme yeri olan kimse sahip değildi. Nadir şarkılar çoğu zaman Soulseek’te yoktur; sonra tekrar denemek bulabilir.',
       no_match:
@@ -840,9 +841,9 @@ export default {
       low_confidence:
         'Yakın bir dosya çıktı ama yanlış şarkılara (remix, canlı) karşı koruyan eşiğin altında kaldı.',
       quality_filtered:
-        'Eşleşen dosyalar bulundu ama hiçbiri biçim ve bit hızı kurallarını geçmedi. Daha fazla biçime, daha düşük en düşük bit hızına veya bit hızı belirtilmemiş dosyalara izin vermek onları geçirir.',
+        'Eşleşen dosyalar bulundu ama hiçbiri biçim ve bit hızı kurallarını geçmedi. Geçmeleri için İndirmeler ve dosyalar → slskd kalitesi bölümünde daha düşük bir seviyeyi veya başka bir biçimi işaretle.',
       timeout:
-        'Bir dosya seçildi ama zamanında gelmedi. Toplam veya kuyruk süre sınırını artır.',
+        'Bir dosya seçildi ama zamanında gelmedi. İndirmeler ve dosyalar → slskd kalitesi bölümünde Normal arama süre sınırını veya Kuyruk zaman aşımını artır.',
       transfer_failed:
         'Seçilen her dosya reddedildi ya da hiç tamamlanmadı (çevrimdışı kullanıcılar, uzun kuyruklar). Daha fazla aday denemesi daha çok dosya dener.',
       tag_mismatch:
@@ -2507,20 +2508,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: 'Biçim önceliği',
-    slskdFormatsHint:
-      'Virgülle ayrılmış uzantıları en yüksek öncelikliden başlayarak yazın (ör. flac, mp3).',
-    slskdMinBitrate: 'Kayıplı biçimler için minimum bit hızı',
-    slskdMinBitrateHint:
-      'Daha düşük bit hızı bildiren kayıplı dosyalar atlanır. Bit hızı bildirmeyen dosyalara, katı biçim önceliği açık değilse izin verilir. Katı modda FLAC etkilenmez.',
     slskdAttempts: 'Aday denemeleri',
     slskdAttemptsHint:
       'Katı modda her biçim için bu kadar aday denenir; diğer durumda toplam sayıdır.',
-    slskdStrictPriority: 'Katı biçim önceliği',
-    slskdStrictPriorityHint:
-      'Listelenen biçimleri sırayla dene ve her biçimdeki eşleşmeleri puanla.',
-    slskdWhitelist: 'Yalnızca listelenen biçimlere izin ver',
-    slskdWhitelistHint: 'Uzantısı listede olmayan sonuçları reddet.',
     slskdHint:
       'Soulseek’ten slskd sunucun üzerinden indir. Bulunamayan parçalar sonraki kaynağa geçer.',
     slskdEnabled: 'slskd kullan',
@@ -2529,42 +2519,96 @@ export default {
     slskdKey: 'API anahtarı',
     slskdFolder: 'slskd indirme klasörü',
     slskdFolderHint: 'Ana makinedeki değil, Downtify kapsayıcısındaki yol.',
-    slskdTimeout: 'Toplam zaman aşımı',
     slskdQueuedTimeout: 'Kuyruk zaman aşımı',
-    slskdTimeoutHint:
-      'Bir indirmenin, sonraki adaya geçmeden önce ne kadar sürebileceği.',
     slskdQueuedTimeoutHint:
       'Başka bir kullanıcının yükleme kuyruğunda, vazgeçmeden önce ne kadar bekleneceği.',
-    slskdProfile: 'Kalite profili',
-    slskdProfileHint:
-      'Biçim listesi için bir başlangıç noktası. Aşağıdaki alanları dilediğin gibi değiştir.',
-    slskdProfileDefault: 'Varsayılan',
-    slskdProfileLossless: 'Önce kayıpsız',
-    slskdProfileLossy: 'Yalnızca kayıplı',
-    slskdAdvanced: 'Kalite ve eşleşmeyi ince ayarla',
-    slskdAdvancedHint:
-      'Ek bit hızı kuralları, aday denemeleri ve zaman aşımları. Kapalıyken ek bit hızı kuralları kullanılmaz.',
-    slskdUnknownBitrate: 'Bit hızı belirtilmeyen dosyalar',
-    slskdUnknownBitrateHint:
-      'Bazı Soulseek kullanıcıları bit hızı paylaşmaz. Varsayılan, bunları yalnızca minimum bit hızlı katı modda reddeder.',
-    slskdUnknownAuto: 'Varsayılan',
-    slskdUnknownAllow: 'İzin ver',
-    slskdUnknownReject: 'Reddet',
     slskdPreferBitrate: 'Önce en yüksek bit hızını dene',
     slskdPreferBitrateHint:
       'Yeterince eşleşen dosyalar arasında en yakın dosya adı yerine en iyi kaliteyle başla.',
-    slskdFormatFloors: 'Biçime göre minimum bit hızı',
-    slskdFormatFloorsHint:
-      'Yukarıdaki minimumu kullanmak için boş bırak. AAC (m4a) ve Opus gibi verimli biçimler MP3’ten daha düşük bit hızlarında iyi ses verir.',
-    slskdMaxBitrate: 'Maksimum bit hızı',
-    slskdMaxBitrateHint:
-      '0 her şeye izin verir. Yaklaşık 400, .m4a dosyalarındaki kayıpsız sesi (ALAC) atlar ve dosyaları küçük tutar.',
     slskdInPlace: 'Dosyaları slskd klasöründe bırak',
     slskdInPlaceHint:
       'Açık: dosyaları yerinde etiketle ve koru. Kapalı: İndirilenler klasörüne kopyalayıp etiketle; kaynak yalnızca içe aktarma başarılı olursa silinir. Hata olursa kaynak korunur.',
     slskdKeepCover: 'Daha büyükse dosyanın kendi kapağını koru',
     slskdKeepCoverHint:
       'Paylaşılan dosyalar çoğu zaman albümün tam boyutlu kapağını taşır. Açık: bir slskd dosyası, kendi kapağı Downtify’ın getirdiğinden (Spotify, YouTube Music) büyükse onu korur. Kapalı: getirilen kapak her zaman onun yerine geçer.',
+    slskdLadderGroup: 'slskd kalitesi',
+    slskdLadderGroupHint:
+      "slskd'nin hangi Soulseek dosyalarını seçebileceği, en iyisi önce. Her sayı “bu bit hızındaki bir MP3 gibi duyulur” demektir; diğer biçimler yerleşik bir tabloyla dönüştürülür.",
+    slskdLadderOffHint:
+      "slskd kapalı. Bu ayarlar, Ses kaynakları'nda açıldığında geçerli olur.",
+    slskdLadderPreset: 'Başlangıç noktası',
+    slskdLadderPresetHint:
+      'Birini seçin, sonra aşağıda istediğinizi değiştirerek kendinize göre ayarlayın.',
+    slskdLadderPresetLossy: 'Kayıplı (önerilen)',
+    slskdLadderPresetLossless: 'Önce kayıpsız',
+    slskdLadderPresetCustom: 'Özel',
+    slskdLadderBands: 'Kalite seviyeleri',
+    slskdLadderBandsHint:
+      'İşaretli = kabul edilir, işaretsiz = asla kullanılmaz. İlk çizginin üstü: normal arama. Çizgilerin arası: son çare, yalnızca daha kapsamlı aramadan sonra denenir. YouTube çizgisinde şarkı sıradaki kaynağa geçer; altındaki seviyeler yedektir, yalnızca sonraki kaynaklar şarkıyı bulamazsa kullanılır.',
+    slskdBandLossless: 'Kayıpsız',
+    slskdBandHigh: 'Yüksek',
+    slskdBandMid: 'Orta',
+    slskdBandLow: 'Düşük',
+    slskdBandPoor: 'Zayıf',
+    slskdBandTrash: 'Çöp',
+    slskdBandUnknown: 'Bilinmiyor',
+    slskdBandRangeLossless: 'FLAC, ALAC ve diğer kayıpsız dosyalar',
+    slskdBandRangeUnknown: 'Bit hızı bildirilmemiş',
+    slskdBandAndUp: 'kbps ve üstü',
+    slskdBandUpTo: '– {kbps} kbps',
+    slskdBandBelow: '{kbps} kbps altı MP3',
+    slskdBandFromLabel: '{band}: en düşük MP3 bit hızı (kbps)',
+    slskdStepNormal: 'Normal arama',
+    slskdStepLastResort: 'Son çare',
+    slskdStepBackup: 'Yedek',
+    slskdLineHarder: 'Bu çizginin altına inmeden önce daha kapsamlı ara',
+    slskdLineYoutube: 'YouTube (sıradaki kaynak)',
+    slskdLineUp: '“{line}” yukarı taşı',
+    slskdLineDown: '“{line}” aşağı taşı',
+    slskdYoutubeMarker: "YouTube'un en iyisi ≈ burada",
+    slskdYoutubeWhat:
+      "YouTube'un indirdiği: yaklaşık 130–160 kbps Opus; kabaca Orta ile Düşük arası duyulur.",
+    slskdYoutubeAfter:
+      '“MP3 320”ye dönüştürüldükten sonra: yine Orta/Düşük ya da biraz daha kötü duyulur ve daha fazla yer kaplar.',
+    slskdYoutubeSo:
+      "Yani: Düşük veya altındaki bir Soulseek dosyası YouTube'unkinden daha iyi duyulmaz. Onu kabul etmenin nedeni, doğru şarkı olma ihtimalinin çok daha yüksek olmasıdır. YouTube çizgisini, bu takasın sizin için değmediği yere koyun.",
+    slskdLadderFormatFirst:
+      'Eski “Katı biçim önceliği” ayarınızdan korundu: ilk biçimin tüm seviyeleri sıradaki biçimden önce denenir. Bunun yerine en iyi seviyeyi önce denemek için yukarıdan bir başlangıç noktası seçin.',
+    slskdLadderFormats: 'Biçimler',
+    slskdLadderFormatsHint:
+      'Her seviyede işaretli biçimler bu sırayla denenir. İşaretsiz biçimler asla seçilmez.',
+    slskdFormatUp: '{format} yukarı taşı',
+    slskdFormatDown: '{format} aşağı taşı',
+    slskdLadderAllAvoided:
+      "İşaretli tüm biçimler Kaçınılacak biçimler'de, bu yüzden slskd hiçbir dosya seçmeyecek. Başka bir biçim işaretleyin veya Kaçınılacak biçimler'i değiştirin.",
+    slskdLadderKeepOne: 'En az biri işaretli kalmalı.',
+    slskdLadderAvoidedWarning: "Kaçınılacak biçimler'de — slskd bunu atlayacak",
+    slskdLadderOpusNote: 'Sonos hoparlörler Opus dosyalarını hiç çalamaz.',
+    slskdLadderAvoidNote:
+      '“Kaçınılacak biçimler” bu listeye ek olarak slskd dahil her indirmeye uygulanır. Burada işaretli ama orada listelenen bir biçim asla seçilmez.',
+    slskdLadderAvoidLink: "Kaçınılacak biçimler'e git",
+    slskdLadderPerFormat: 'Biçime göre düzenle',
+    slskdLadderPerFormatHide: 'Biçim tablosunu gizle',
+    slskdLadderPerFormatHint:
+      'Her seviyenin en düşük bit hızı, her biçimin kendi kbps değeriyle. Boş hücreler seviye listesini izler (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Biçim',
+    slskdLadderCellLabel: '{format}, {band}: en düşük bit hızı (kbps)',
+    slskdLadderSearchHarder: 'Daha kapsamlı ara',
+    slskdLadderSearchHarderHint:
+      'Normal arama ilk çizginin üstünde kabul edilebilir bir şey bulamazsa, son çare seviyelerine geçmeden önce başka arama ifadeleriyle yeniden arar; her arama daha uzun sürer ve daha fazla yanıt kabul eder.',
+    slskdLadderTimers: 'Süre sınırları',
+    slskdLadderTimersHint:
+      'Her adımın kendi süre sınırı vardır; böylece yavaş bir normal arama, son çare seviyelerinin süresini asla tüketmez.',
+    slskdLadderNormalTimeout: 'Normal arama',
+    slskdLadderNormalTimeoutHint:
+      'İlk çizginin üstündeki seviyeler. Bu, slskd indirme süre sınırıdır (varsayılan 10 dakika); şarkı bir indirme yuvası aldığında başlar.',
+    slskdLadderHarderTimeout: 'Daha kapsamlı ara + son çare',
+    slskdLadderHarderTimeoutHint: 'Varsayılan 5 dakika.',
+    slskdLadderBackupTimeout: 'Yedek seviyeler',
+    slskdLadderBackupTimeoutHint:
+      'Sonraki kaynaklar şarkıyı bulamadığında. Zaten bulunmuş sonuçları kullanır, yeni arama yapmaz. Varsayılan 3 dakika.',
+    slskdLadderAttemptsHint:
+      'Her adımda kaç dosya denenecek (normal, son çare, yedek).',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube çerezleri',
     cookiesHint:
@@ -4718,7 +4762,7 @@ export default {
     },
     hints: {
       no_results:
-        'Arandığında Soulseek’te kimse bu şarkıyı paylaşmıyordu. Nadir şarkılar çoğu zaman orada yoktur; daha sonra yeniden denemek onları bulabilir. Daha uzun bir Toplam zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) aramalara daha çok zaman verir.',
+        'Arandığında Soulseek’te kimse bu şarkıyı paylaşmıyordu. Nadir şarkılar çoğu zaman orada yoktur; daha sonra yeniden denemek onları bulabilir. Daha uzun bir Normal arama süre sınırı (Ayarlar → İndirmeler ve dosyalar → slskd kalitesi) aramalara daha çok zaman verir.',
       no_match:
         'Kopyalar geldi, ama hiçbiri başlık, sanatçı ve süreyle yeterince eşleşmedi. Kitaplıkta şarkının etiketlerini kontrol et; hiçbir ayar bunu değiştirmez. Başka bir sürüm olan kopyalar (mix, edit, live, remix…) bilerek atlanır; böylece yanlış bir sürüm asla şarkının yerine geçmez.',
       weak_match:
@@ -4730,11 +4774,11 @@ export default {
       not_better:
         'Bulunan hiçbir kopya şarkının gerçek kalitesinden iyi değildi. Ayarları değiştirmek yardımcı olmaz.',
       search_failed:
-        'slskd aramayı çalıştırmadı ya da süre doldu; çoğu zaman slskd hâlâ Soulseek’e bağlanırken olur. Yeniden dene; daha uzun bir Toplam zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) yardımcı olabilir.',
+        'slskd aramayı çalıştırmadı ya da süre doldu; çoğu zaman slskd hâlâ Soulseek’e bağlanırken olur. Yeniden dene; daha uzun bir Normal arama süre sınırı (Ayarlar → İndirmeler ve dosyalar → slskd kalitesi) yardımcı olabilir.',
       no_tags:
         'Şarkının aranacak başlığı veya sanatçısı yok. Bunları dosyaya ekle, sonra bu grupta Yeniden dene’ye bas. Ayarları değiştirmek yardımcı olmaz.',
       transfer_failed:
-        'Diğer kullanıcı indirmeyi reddetti ya da indirme eksiksiz gelmedi (insanlar çevrimdışı olur, kuyruklar uzundur). Daha sonra yeniden dene; daha uzun bir Toplam zaman aşımı veya Kuyruk zaman aşımı (Ayarlar → Ses kaynakları → Kalite ve eşleşmeyi ince ayarla) yardımcı olabilir.',
+        'Diğer kullanıcı indirmeyi reddetti ya da indirme eksiksiz gelmedi (insanlar çevrimdışı olur, kuyruklar uzundur). Daha sonra yeniden dene; daha uzun bir Normal arama süre sınırı veya Kuyruk zaman aşımı (Ayarlar → İndirmeler ve dosyalar → slskd kalitesi) yardımcı olabilir.',
       tag_mismatch:
         'İndirilen kopyanın etiketleri başka bir şarkıyı gösteriyordu, bu yüzden kullanılmadı. Yeniden denemek başka bir kopya seçebilir.',
       length_mismatch:

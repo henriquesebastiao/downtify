@@ -55,9 +55,63 @@ Herhangi bir alanı düzenlemek son sonucu temizler, çünkü artık formdakini 
 
 ### Bir parça nasıl eşleştirilir
 
-Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçları dosya adı ve süresinin parçayla ne kadar uyuştuğuna göre sıralar. Eşit derecede iyi eşleşmeler arasında önce MP3’ü, sonra FLAC’i tercih eder ve 256 kbps’in altında bit hızı bildiren dosyaları atlar. Arka arkaya en fazla beş adayı dener. Bir aktarım bitince Downtify dosyayı tutmadan önce etiketlerini ve süresini parçayla karşılaştırır. Adı veya klasörü şarkının başka bir sürümünü belirten bir dosya — `(Josh Harris Mix)` ya da `(Radio Edit)` gibi bir mix, edit, dub, VIP, mashup, demo, session veya akustik sürüm — parçanın kendi başlığında, albümünde ya da sanatçısında o kelime yoksa atlanır; `(Original Mix)`, `(Album Version)`, remaster’lar ve `Hot Fuss (Deluxe Version)` gibi baskı klasörleri korunur.
+Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçları dosya adı ve süresinin parçayla ne kadar uyuştuğuna göre sıralar. Eşleşen dosyalardan hangilerini ve hangi sırayla seçebileceğini [kalite merdiveni](#the-quality-ladder) belirler. Her adımda **Aday denemeleri** kadar dosyayı (varsayılan 5) sırayla dener. Bir aktarım bitince Downtify dosyayı tutmadan önce etiketlerini ve süresini parçayla karşılaştırır. Adı veya klasörü şarkının başka bir sürümünü belirten bir dosya — `(Josh Harris Mix)` ya da `(Radio Edit)` gibi bir mix, edit, dub, VIP, mashup, demo, session veya akustik sürüm — parçanın kendi başlığında, albümünde ya da sanatçısında o kelime yoksa atlanır; `(Original Mix)`, `(Album Version)`, remaster’lar ve `Hot Fuss (Deluxe Version)` gibi baskı klasörleri korunur.
 
-Kabul edilebilir bir şey çıkmazsa, aktarım **Toplam zaman aşımı** içinde bitmezse veya uzak eşte **Kuyruk zaman aşımı**’ndan uzun süre ilerlemeden kuyrukta beklerse, Downtify sonraki ses kaynağına geçer.
+Kabul edilebilir bir şey bulunmazsa, aktarım kendi adımının zaman sınırı içinde bitmezse ya da uzak kullanıcının kuyruğunda ilerlemeden **Kuyruk zaman aşımı** süresinden uzun beklerse Downtify sıradaki ses kaynağına geçer.
+
+### Kalite merdiveni
+
+**Ayarlar → İndirmeler ve dosyalar → slskd kalitesi**, slskd'nin hangi Soulseek dosyalarını seçebileceğini belirler. Dosyalar nasıl duyulduklarına göre seviyelere ayrılır. Her sayı “bu bit hızında bir MP3 gibi duyulur” demektir; diğer biçimler yerleşik bir tabloyla çevrilir, yani her şeyi MP3 cinsinden düzenlersiniz. Grup her zaman görünür ve slskd açıldığında geçerli olur.
+
+| Seviye | MP3 gibi duyulur | Örnekler |
+|--------|------------------|----------|
+| **Kayıpsız** | — | FLAC, WAV, AIFF, APE, WavPack ve ALAC (500 kbps üzeri bir `.m4a`) |
+| **Yüksek** | 300 kbps ve üzeri | MP3 320, AAC 320 |
+| **Orta** | 240–299 kbps | MP3 256, AAC 256, MP3 V0 (ortalama yaklaşık 245) |
+| **Düşük** | 180–239 kbps | MP3 192–224, AAC 192 |
+| **Zayıf** | 96–179 kbps | MP3 96–160 |
+| **Çöp** | 96 kbps altı | Daha düşük her şey |
+| **Bilinmiyor** | bit hızı bildirilmemiş | Paylaşanın bit hızını paylaşmadığı dosyalar |
+
+Değişken bit hızlı (VBR) bir dosya, seviyenin en düşük bit hızını onun %85'inde geçer; bu yüzden MP3 V0 Orta sayılır. MP3, M4A/AAC ve OGG Vorbis 1:1 sayılır; Opus 1,6 kat sayılır (Opus 160, MP3 256 gibi duyulur). **Biçime göre düzenle** ile her seviyenin en düşük bit hızını biçimin kendi kbps değerinde görüp değiştirebilirsiniz; boş hücre seviye listesini izler.
+
+Liste en iyi seviyeden en kötüye doğru gider:
+
+- Bir seviyeyi kabul etmek için işaretleyin. İşaretlenmemiş seviye hiç kullanılmaz. **Kayıpsız**, **Çöp** ve **Bilinmiyor** varsayılan olarak kapalıdır.
+- İki çizgi listeyi böler ve her birini oklarla taşıyabilirsiniz. **Bu çizginin altına inmeden önce daha kapsamlı ara** çizgisinin üstü **Normal arama**dır: işaretli en yüksek seviye hedeftir, çizginin üstündeki en düşük seviye asgaridir.
+- İki çizginin arası **Son çare**dir. Yalnızca normal arama hiçbir şey bulamadıktan sonra ve **Daha kapsamlı ara** açıksa daha kapsamlı aradıktan sonra denenir: arama daha fazla ifadeyle yeniden yapılır ve bu aramaların her biri daha uzun sürer ve daha fazla yanıt kabul eder.
+- **YouTube (sıradaki kaynak)** çizgisinde şarkı, [kaynak sırasındaki](#audio-sources-and-fallback-order) sonraki kaynağa gider. Bu çizginin altındaki seviyeler **Yedek**tir: yalnızca sonraki kaynaklar da şarkıyı bulamazsa çalışır. Eşleşmeden sonra bozulan bir YouTube indirmesi slskd'ye geri dönmez.
+- slskd tek kaynaksa yedek seviyeler doğrudan son çareden sonra gelir.
+
+**Biçimler** listesinde MP3, M4A, OGG, Opus ve kayıpsız biçimler bulunur. Kabul ettiklerinizi işaretleyin ve sıralarını oklarla ayarlayın (en az biri işaretli kalır): her seviyenin içinde biçimler bu sırayla denenir. Varsayılan olarak seviye önce gelir; yani en iyi seviyenin tüm biçimleri sonraki seviyeden önce denenir. **Başlangıç noktası** merdivenin tamamını doldurur: **Kayıplı (önerilen)** ya da **Önce kayıpsız** (Kayıpsız işaretli, önce FLAC); bir şeyi değiştirdiğiniz anda **Özel** yazar. **Önce en yüksek bit hızını dene**, bir seviye ve biçim içinde en yakın dosya adı yerine daha yüksek bit hızını seçer.
+
+Varsayılan merdiven şöyledir: Yüksek ve Orta, sonra **Daha kapsamlı ara** çizgisi, sonra Düşük, sonra **YouTube** çizgisi, sonra Zayıf; biçimler sırayla MP3, M4A, OGG ve Opus. Şarkı Yüksek ve Orta'da aranır. Bulunamazsa slskd daha kapsamlı arar ve Düşük'ü kabul eder. Sonra şarkı YouTube'a gider; Zayıf yalnızca YouTube da bulamazsa kullanılır.
+
+Her adımın kendi zaman sınırı vardır, böylece yavaş bir normal arama sonraki adımların süresini tüketmez:
+
+| Adım | Zaman sınırı |
+|------|--------------|
+| **Normal arama** | Varsayılan 10 dakika, şarkı bir indirme yuvası aldığı andan başlar |
+| **Daha kapsamlı ara + son çare** | Varsayılan 5 dakika |
+| **Yedek seviyeler** | Varsayılan 3 dakika; yeni arama yapmadan, bulunmuş sonuçları kullanır |
+
+**Kuyruk zaman aşımı** ve **Aday denemeleri** aynı grupta yer alır. Şarkıyı önceki bir adımda kuyruğunda tutmuş bir kullanıcı sonraki adımlarda atlanır.
+
+::: info YouTube seviyelerde nerede
+Seviye listesi, Orta ile Düşük arasında **YouTube'un en iyisi ≈ burada** işaretini gösterir.
+
+- **YouTube'un indirdiği:** yaklaşık 130–160 kbps Opus; kabaca Orta ile Düşük arası duyulur.
+- **“MP3 320”ye dönüştürüldükten sonra:** yine Orta/Düşük ya da biraz daha kötü duyulur ve daha fazla yer kaplar.
+- **Yani:** Düşük veya altındaki bir Soulseek dosyası YouTube'unkinden daha iyi duyulmaz. Onu kabul etmenin nedeni, doğru şarkı olma ihtimalinin çok daha yüksek olmasıdır. YouTube çizgisini, bu takasın sizin için değmediği yere koyun.
+:::
+
+::: warning “Kaçınılacak biçimler” ayrıca geçerlidir
+**Ayarlar → İndirmeler ve dosyalar** altındaki [Kaçınılacak biçimler](download-settings.md#formats-to-avoid), biçim listesinin üstüne, slskd dahil her indirme için geçerlidir. Merdivende işaretli ama orada listelenen bir biçim asla seçilmez ve satırında **Kaçınılacak biçimler'de — slskd bunu atlayacak** yazar. İşaretli her biçim kaçınılan bir biçimse slskd hiçbir dosya seçemez. Soulseek'te olması gereken bir şarkı bulunamıyorsa önce oraya bakın. Sonos hoparlörler Opus dosyalarını hiç çalamaz; kullanıyorsanız Opus'tan orada kaçının. Opus içerdiği anlaşılan bir `.ogg` dosyası da Opus'tan kaçınıldığında elenir.
+:::
+
+slskd şarkıyı buldu ama yalnızca işaretlemediğiniz seviyelerde bulduysa [slskd neden kullanılmadı](download-queue.md#why-slskd-wasnt-used) paneli gördüğü seviyeyi söyler (örneğin `found only Poor`); böylece hangi işareti değiştireceğinizi bilirsiniz.
+
+**Yükseltme.** Eski ayarlarınız (biçim önceliği, asgari bit hızları, katı biçim önceliği, **Yalnızca listelenen biçimlere izin ver** ve bit hızı olmayan dosyalar kuralı) güncellemede dönüştürülür; böylece slskd öncekiyle aynı dosyaları kabul eder. Ayarladığınız bir azami bit hızı, **Kayıpsız** seviyesinin kapalı kalıp kalmayacağını belirler. Değişen şey deneme sırasıdır: önce en iyi kalite seviyesi gelir. **Katı biçim önceliği** açıksa, bir **Başlangıç noktası** seçene kadar ilk biçimin tüm seviyeleri sonraki biçimden önce denenmeye devam eder (listede bir not görünür). Yeni kurulum varsayılan merdivenle başlar.
 
 ### slskd, Soulseek ağının dışındayken
 

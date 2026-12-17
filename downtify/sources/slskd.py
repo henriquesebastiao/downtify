@@ -22,6 +22,11 @@ from loguru import logger
 from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.maintenance import slots as maintenance_slots
+from downtify.sources.quality_ladder import (
+    best_band_seen,
+    order_for_step,
+    steps,
+)
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -38,9 +43,19 @@ from downtify.tagging.track_tag_match import (
 )
 from downtify.tagging.track_tag_match import fold_accents as _fold_accents
 from downtify.tagging.track_tag_match import plain_name as _plain_name
+from downtify.upgrade import audio_quality
 from downtify.upgrade.audio_formats import extensions_of
 
 ProgressCallback = Callable[[float, str], None]
+
+#: What a "search harder" search asks slskd for: twice its default
+#: search time (15 s) and twice its default number of answering users
+#: (100), so slower and rarer peers get in. slskd's file cap (10000)
+#: stays.
+HARDER_SEARCH: dict[str, int] = {
+    'searchTimeout': 30_000,
+    'responseLimit': 200,
+}
 
 _SLSKD_SEM: Optional[threading.Semaphore] = None
 _SLSKD_SEM_LIMIT = 0
@@ -522,13 +537,21 @@ class SlskdClient:
             return {}
         return resp.json()
 
-    def start_search(self, query: str) -> Optional[str]:
-        body = {
+    def start_search(
+        self, query: str, *, harder: bool = False
+    ) -> Optional[str]:
+        """Start a search for *query*; its id, or ``None``. A *harder*
+        search runs longer and accepts more answers than slskd's
+        defaults (see :data:`HARDER_SEARCH`)."""
+
+        body: dict[str, Any] = {
             'searchText': query,
             'filterResponses': True,
             'minimumResponseFileCount': 1,
             'minimumPeerUploadSpeed': 1,
         }
+        if harder:
+            body.update(HARDER_SEARCH)
         try:
             data = self._request('POST', '/api/v0/searches', json_body=body)
         except Exception as exc:
@@ -551,13 +574,18 @@ class SlskdClient:
         on_poll: Optional[Callable[[float], None]] = None,
         deadline: Optional[float] = None,
         cancel_check: Optional[Callable[[], None]] = None,
+        poll_seconds: Optional[int] = None,
+        retries: Optional[int] = None,
     ) -> bool:
         """Whether the search finished with free files. False also on a
         timeout or error; :attr:`last_search_empty` then tells the two
-        apart (True: slskd finished and nobody had a free copy)."""
+        apart (True: slskd finished and nobody had a free copy).
+        *poll_seconds* waits that long between looks instead of
+        :attr:`search_poll_seconds`, and *retries* looks that many times
+        instead of :attr:`search_retries` (a longer search needs more)."""
 
         self.last_search_empty = False
-        max_attempts = max(1, self.search_retries)
+        max_attempts = max(1, retries or self.search_retries)
         for attempt in range(max_attempts):
             if cancel_check:
                 cancel_check()
@@ -593,12 +621,15 @@ class SlskdClient:
                 )
                 self.last_search_empty = True
                 return False
-            if attempt + 1 < self.search_retries:
-                time.sleep(max(1, self.search_poll_seconds))
+            if attempt + 1 < max_attempts:
+                pause = float(max(1, poll_seconds or self.search_poll_seconds))
+                if deadline is not None:
+                    pause = min(pause, max(0.0, deadline - time.monotonic()))
+                _poll_sleep(pause, cancel_check)
         logger.info(
             'slskd: search timed out label={!r} retries={}',
             label[:120],
-            self.search_retries,
+            max_attempts,
         )
         return False
 
@@ -2054,9 +2085,12 @@ def _wait_for_slskd_file(
     deadline: Optional[float] = None,
     cancel_check: Optional[Callable[[], None]] = None,
     skip: Optional[Callable[[Path], bool]] = None,
+    on_slow_peer: Optional[Callable[[], None]] = None,
 ) -> Optional[Path]:
     """Wait for slskd to finish, then return the file path on disk (if found).
-    A file *skip* says yes to is never taken for the transfer."""
+    A file *skip* says yes to is never taken for the transfer.
+    *on_slow_peer* is called when the peer kept the transfer queued or
+    stalled for ``queued_timeout_seconds``."""
     poll = _PollSchedule(settings)
     queued_timeout = _int_setting(
         settings,
@@ -2126,6 +2160,8 @@ def _wait_for_slskd_file(
                     transferred,
                     transfer.get('state'),
                 )
+                if on_slow_peer is not None:
+                    on_slow_peer()
                 return None
         elif time.monotonic() - poll.started > queued_timeout:
             logger.info(
@@ -2135,6 +2171,8 @@ def _wait_for_slskd_file(
                 username,
                 _file_basename(filename)[:120],
             )
+            if on_slow_peer is not None:
+                on_slow_peer()
             return None
 
         if progress_cb is not None:
@@ -2257,17 +2295,224 @@ def _download_slot(
         slots.release()
 
 
-def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finalize
+class SlskdPool:
+    """Every qualified search row of one song, kept across the steps of
+    the quality ladder so a later step can pick from it without new
+    searches. ``slow_peers`` are peers that kept this song queued or
+    stalled in an earlier step; later steps skip them. ``tried`` holds
+    the files (user, file name) already tried for this song."""
+
+    def __init__(self) -> None:
+        self.rows: list[dict[str, Any]] = []
+        self.slow_peers: set[str] = set()
+        self.tried: set[tuple[str, str]] = set()
+        self._keys: set[tuple[Any, Any]] = set()
+
+    def add(self, rows: list[dict[str, Any]]) -> None:
+        """Add *rows*, skipping any already in (same user and file)."""
+
+        for row in rows:
+            key = (row.get('username'), row.get('filename'))
+            if key not in self._keys:
+                self._keys.add(key)
+                self.rows.append(row)
+
+    def usable(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """*rows* without files already tried and without slow peers."""
+
+        return [
+            row
+            for row in rows
+            if (str(row.get('username') or ''), str(row.get('filename') or ''))
+            not in self.tried
+            and str(row.get('username') or '') not in self.slow_peers
+        ]
+
+    def candidates(
+        self, ladder: dict[str, Any], step: str, avoid: frozenset[str]
+    ) -> list[dict[str, Any]]:
+        """Files of *step* still worth trying, in ladder order: not tried
+        yet for this song and not from a slow peer."""
+
+        return self.usable(order_for_step(self.rows, ladder, step, avoid))
+
+
+def _qualified_rows(
+    song: dict[str, Any],
+    query: str,
+    raw_responses: list[dict[str, Any]],
+    settings: dict[str, Any],
+    min_score: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The ranked files of one search's answers and those that match well
+    enough (``match_score`` >= *min_score*). Both are empty when nothing
+    matched; the reason is remembered with :func:`_missed`."""
+
+    responses = _filter_slskd_responses(raw_responses)
+    if not responses and not _busy_responses(raw_responses):
+        _missed(
+            'no_results',
+            f'{len(raw_responses)} users answered, none with a free '
+            'slot and an unlocked file'
+            if raw_responses
+            else 'nobody had it',
+        )
+        return [], []
+
+    ranked = _rank_slskd_candidates(song, responses, settings)
+    if not ranked and (busy := _busy_responses(raw_responses)):
+        ranked = _rank_slskd_candidates(
+            song, busy, settings, include_busy=True
+        )
+        if ranked:
+            logger.info(
+                'slskd: only busy peers have {!r}; queueing',
+                song.get('name'),
+            )
+    if not ranked:
+        ranked = _rank_slskd_candidates(
+            song,
+            responses,
+            settings,
+            allow_mix_variants=True,
+        )
+        if ranked:
+            logger.info(
+                'slskd: using extended-mix last resort for query={!r} '
+                'title={!r}',
+                query[:120],
+                song.get('name'),
+            )
+    if not ranked:
+        logger.info(
+            'slskd: no matching audio for query={!r} title={!r} responses={}',
+            query[:120],
+            song.get('name'),
+            len(responses),
+        )
+        _missed('no_match', f'{len(raw_responses)} users answered')
+        return [], []
+
+    qualified = [
+        row for row in ranked if int(row.get('match_score') or 0) >= min_score
+    ]
+    if not qualified:
+        top = ranked[0]
+        logger.info(
+            'slskd: low confidence for query={!r} title={!r} '
+            'top_score={} top_file={!r} min_score={}',
+            query[:120],
+            song.get('name'),
+            top.get('match_score'),
+            _file_basename(str(top.get('filename') or '')),
+            min_score,
+        )
+        _missed(
+            'low_confidence',
+            f'best match {top.get("match_score")}, needs {min_score}: '
+            f'{_file_basename(str(top.get("filename") or ""))}',
+        )
+    return ranked, qualified
+
+
+def _plain_query(queries: list[str]) -> list[str]:
+    """One query without accents or punctuation that *queries* lacks, as
+    a one-item list (empty when every such spelling is already there)."""
+
+    seen = {q.casefold() for q in queries}
+    for query in queries:
+        plain = _soulseek_words(_fold_accents(query))
+        if plain and plain.casefold() not in seen:
+            return [plain]
+    return []
+
+
+#: Extensions of files that may hold Vorbis or Opus audio.
+_OGG_EXTENSIONS = frozenset({'.ogg', '.oga'})
+
+
+def _opus_in_ogg_unwanted(
+    path: Path, ladder: dict[str, Any], avoid: frozenset[str]
+) -> bool:
+    """Whether *path* is an ``.ogg`` that holds Opus audio while Opus is
+    avoided or not one of the ladder's formats."""
+
+    if path.suffix.lower() not in _OGG_EXTENSIONS:
+        return False
+    if 'opus' not in avoid and 'opus' in ladder['formats']:
+        return False
+    quality = audio_quality.probe_quality(path)
+    return quality is not None and str(quality.codec).lower() == 'opus'
+
+
+#: Seconds of file-time slack when telling whether a file was written
+#: after its transfer was queued (coarse file-system clocks).
+_MTIME_SLACK_SECONDS = 2.0
+
+
+def _safe_to_delete(path: Path, library: Path, queued_at: float) -> bool:
+    """Whether *path* is surely this transfer's own file: outside the
+    *library* folder and written since *queued_at* (``time.time()``). The
+    disk scan may hand back an older file, or a library copy, with the
+    same title; those must never be deleted."""
+
+    try:
+        resolved = path.resolve()
+        if resolved.is_relative_to(library.resolve()):
+            return False
+        return path.stat().st_mtime >= queued_at - _MTIME_SLACK_SECONDS
+    except OSError:
+        return False
+
+
+def _ladder_miss(
+    pool: SlskdPool, ladder: dict[str, Any], avoid: frozenset[str]
+) -> None:
+    """Remember that slskd only found files below the ticked bands."""
+
+    best = best_band_seen(pool.rows, ladder, avoid)
+    _missed(
+        'quality_filtered',
+        f'found only {best.capitalize()}'
+        if best
+        else f'{len(pool.rows)} matching files, none passed the format '
+        'and bitrate rules',
+    )
+
+
+def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, finalize
     song: dict[str, Any],
     settings: dict[str, Any],
     progress_cb: Optional[ProgressCallback] = None,
     *,
     cancel_check=None,
+    step: str = 'main',
+    pool: SlskdPool | None = None,
+    later_sources: bool = True,
 ) -> Optional[Path]:
+    """Download *song* from slskd.
+
+    With a quality ladder in *settings* (``settings['ladder']``) the main
+    step walks the normal bands, then searches harder (when on) and tries
+    the last-resort bands, each step with its own time limit; with
+    ``later_sources=False`` (slskd is the last source) it then also tries
+    the backup bands. ``step='backup'`` starts no search: it tries the
+    backup bands of *pool*, which a main step filled. Without a ladder
+    the old picker and its rules apply."""
+
     _miss.value = None
     if cancel_check:
         cancel_check()
     if not bool(settings.get('enabled')):
+        return None
+    # The ladder picks the files when the settings carry one; without it
+    # (old callers) the old picker and its rules apply.
+    ladder = (
+        settings['ladder']
+        if isinstance(settings.get('ladder'), dict)
+        else None
+    )
+    if step == 'backup' and (ladder is None or pool is None):
         return None
     client = SlskdClient(settings)
     if not client.configured():
@@ -2306,11 +2551,18 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
         )
     )
     spotify_row = snapshot_spotify_metadata(song)
-    queries = _slskd_search_queries(spotify_row)
-    if not queries:
+    queries = _slskd_search_queries(spotify_row) if step != 'backup' else []
+    if step != 'backup' and not queries:
         return _missed('no_match', 'no title or artist to search for')
 
     label = f'{song.get("name")} - {", ".join(song.get("artists") or [])}'
+    attempts = int(settings.get('download_attempts') or 5)
+    avoid = extensions_of(settings.get('avoid_formats') or ())
+    pool = pool if pool is not None else SlskdPool()
+    # Files tried for this song: a later step never tries one again.
+    tried = pool.tried
+    # Whether any step had a file of its bands to try.
+    offered = False
 
     def report(pct: float, message: str) -> None:
         if progress_cb is not None:
@@ -2326,194 +2578,19 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                     'slskd progress callback error'
                 )
 
-    report(2.0, 'searching')
+    def pick(which: str) -> list[dict[str, Any]]:
+        """Untried files of *which* step from the pool, in ladder order,
+        without slow peers, at most ``download_attempts``."""
 
-    search_id = ''
+        assert ladder is not None
+        return pool.candidates(ladder, which, avoid)[:attempts]
 
-    # Hold the parallel slot for search, enqueue, and transfer.
-    with _download_slot(settings, cancel_check):
-        # From here: waiting for the slot is not the download's own time.
-        deadline = _slskd_deadline(settings)
-        used_query = ''
-        candidates: list[dict[str, Any]] = []
-        files: list[dict[str, Any]] = []
-        min_score = _match_min_score(settings)
+    roots_cache: list[Path] = []
 
-        # Nobody answering any search may mean the server blocks one of
-        # its word combinations: then a few looser searches are added.
-        answered = False
-        loosened_from: Optional[int] = None
-        for index, query in enumerate(queries):
-            if (
-                loosened_from is not None
-                and index >= loosened_from
-                and answered
-            ):
-                break
-            if (
-                loosened_from is None
-                and index == len(queries) - 1
-                and not answered
-            ):
-                loosened_from = len(queries)
-                queries.extend(_blocked_phrase_queries(spotify_row, queries))
-            if cancel_check:
-                cancel_check()
-            if _past_deadline(deadline):
-                logger.info(
-                    'slskd: download timeout during search title={!r}',
-                    song.get('name'),
-                )
-                return _missed('search_timeout')
-            report(8.0, 'searching')
-            search_id = client.start_search(query) or ''
-            if not search_id:
-                _missed('search_failed')
-                continue
-            if not client.wait_search_complete(
-                search_id,
-                label,
-                on_poll=lambda pct: report(pct, 'searching'),
-                deadline=deadline,
-                **({'cancel_check': cancel_check} if cancel_check else {}),
-            ):
-                _missed('search_timeout')
-                client.delete_search(search_id)
-                search_id = ''
-                continue
-            raw_responses = client.search_responses(search_id)
-            if raw_responses:
-                answered = True
-            responses = _filter_slskd_responses(raw_responses)
-            if not responses and not _busy_responses(raw_responses):
-                _missed(
-                    'no_results',
-                    f'{len(raw_responses)} users answered, none with a free '
-                    'slot and an unlocked file'
-                    if raw_responses
-                    else 'nobody had it',
-                )
-                client.delete_search(search_id)
-                search_id = ''
-                continue
-
-            ranked = _rank_slskd_candidates(song, responses, settings)
-            if not ranked and (busy := _busy_responses(raw_responses)):
-                ranked = _rank_slskd_candidates(
-                    song, busy, settings, include_busy=True
-                )
-                if ranked:
-                    logger.info(
-                        'slskd: only busy peers have {!r}; queueing',
-                        song.get('name'),
-                    )
-            if not ranked:
-                ranked = _rank_slskd_candidates(
-                    song,
-                    responses,
-                    settings,
-                    allow_mix_variants=True,
-                )
-                if ranked:
-                    logger.info(
-                        'slskd: using extended-mix last resort for query={!r} '
-                        'title={!r}',
-                        query[:120],
-                        song.get('name'),
-                    )
-            if not ranked:
-                logger.info(
-                    'slskd: no matching audio for query={!r} title={!r} '
-                    'responses={}',
-                    query[:120],
-                    song.get('name'),
-                    len(responses),
-                )
-                _missed('no_match', f'{len(raw_responses)} users answered')
-                client.delete_search(search_id)
-                search_id = ''
-                continue
-
-            qualified = [
-                row
-                for row in ranked
-                if int(row.get('match_score') or 0) >= min_score
-            ]
-            if not qualified:
-                top = ranked[0]
-                logger.info(
-                    'slskd: low confidence for query={!r} title={!r} '
-                    'top_score={} top_file={!r} min_score={}',
-                    query[:120],
-                    song.get('name'),
-                    top.get('match_score'),
-                    _file_basename(str(top.get('filename') or '')),
-                    min_score,
-                )
-                _missed(
-                    'low_confidence',
-                    f'best match {top.get("match_score")}, needs {min_score}: '
-                    f'{_file_basename(str(top.get("filename") or ""))}',
-                )
-                client.delete_search(search_id)
-                search_id = ''
-                continue
-
-            selected = _select_download_candidates(qualified, settings)
-            if not selected:
-                _missed(
-                    'quality_filtered',
-                    f'{len(qualified)} matching files, none passed the '
-                    'format and bitrate rules',
-                )
-                logger.info(
-                    'slskd: no files passed quality filters for query={!r} '
-                    'title={!r}',
-                    query[:120],
-                    song.get('name'),
-                )
-                client.delete_search(search_id)
-                search_id = ''
-                continue
-
-            used_query = query
-            candidates = ranked
-            files = selected
-            break
-
-        if not files:
-            logger.info(
-                'slskd: no matching audio files title={!r} queries={}',
-                song.get('name'),
-                queries[:6],
-            )
-            if search_id:
-                client.delete_search(search_id)
-            return None
-
-        pick = files[0]
-        logger.info(
-            'slskd: picked score={} reasons={} file={!r} user={!r} '
-            'query={!r} ranked={} selected={} (download_attempts={})',
-            pick.get('match_score'),
-            ','.join(pick.get('match_reasons') or []),
-            _file_basename(str(pick.get('filename') or '')),
-            pick.get('username'),
-            used_query[:120],
-            len(candidates),
-            len(files),
-            int(settings.get('download_attempts') or 5),
-        )
-
-        if _past_deadline(deadline):
-            client.delete_search(search_id)
-            logger.info(
-                'slskd: download timeout before transfer title={!r}',
-                song.get('name'),
-            )
-            return _missed('timeout')
-
-        roots = _search_roots(settings, client)
+    def roots() -> list[Path]:
+        if roots_cache:
+            return roots_cache
+        found_roots = _search_roots(settings, client)
 
         def _root_key(path: Path) -> str:
             try:
@@ -2521,12 +2598,23 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
             except OSError:
                 return str(path)
 
-        root_keys = {_root_key(r) for r in roots}
+        root_keys = {_root_key(r) for r in found_roots}
         if _root_key(source_dir) not in root_keys:
-            roots.insert(0, source_dir)
+            found_roots.insert(0, source_dir)
         if _root_key(output_dir) not in root_keys:
-            roots.append(output_dir)
+            found_roots.append(output_dir)
+        roots_cache.extend(found_roots)
+        return roots_cache
 
+    def try_files(
+        files: list[dict[str, Any]], deadline: float
+    ) -> Optional[Path]:
+        """Download the first of *files* that arrives complete and checks
+        out, within *deadline*; ``None`` (with the miss remembered) when
+        none does."""
+
+        nonlocal offered
+        offered = offered or bool(files)
         before = len(files)
         files = order_by_past_failures(files)
         if len(files) < before:
@@ -2540,7 +2628,8 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                 cancel_check()
             if _past_deadline(deadline):
                 logger.info(
-                    'slskd: download timeout before trying candidate {} title={!r}',
+                    'slskd: download timeout before trying candidate {} '
+                    'title={!r}',
                     attempt_idx,
                     song.get('name'),
                 )
@@ -2548,9 +2637,12 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
 
             username = str(file_row.get('username') or '')
             filename = str(file_row.get('filename') or '')
+            tried.add((username, filename))
+            queued_at = time.time()
             if not client.enqueue_download(file_row):
                 logger.info(
-                    'slskd: enqueue failed candidate={}/{} title={!r} user={!r} file={!r}',
+                    'slskd: enqueue failed candidate={}/{} title={!r} '
+                    'user={!r} file={!r}',
                     attempt_idx,
                     len(files),
                     song.get('name'),
@@ -2572,20 +2664,42 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                 username,
                 filename,
                 settings,
-                roots,
+                roots(),
                 expected_size=queued_size,
                 progress_cb=progress_cb,
                 **({'cancel_check': cancel_check} if cancel_check else {}),
                 deadline=deadline,
+                on_slow_peer=lambda name=username: pool.slow_peers.add(name),
             )
             if found is None:
                 found = _resolve_downloaded_file(
-                    roots,
+                    roots(),
                     song,
                     filename,
                     username=username,
                     expected_size=queued_size,
                 )
+
+            if (
+                found is not None
+                and ladder is not None
+                and _opus_in_ogg_unwanted(found, ladder, avoid)
+            ):
+                delete = _safe_to_delete(found, output_dir, queued_at)
+                logger.info(
+                    'slskd: .ogg holds Opus audio, which is avoided; {} it '
+                    'and trying the next candidate file={!r}',
+                    'deleting' if delete else 'skipping (not deleting)',
+                    _file_basename(filename)[:120],
+                )
+                _missed(
+                    'quality_filtered',
+                    f'Opus inside .ogg: {_file_basename(filename)}',
+                )
+                if delete:
+                    with contextlib.suppress(OSError):
+                        found.unlink()
+                found = None
 
             if found is not None:
                 if not verify_downloaded_file_matches_spotify(
@@ -2615,13 +2729,12 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                     found = None
 
             if found is not None:
-                if search_id:
-                    client.delete_search(search_id)
                 return _finalize_slskd_path(found)
 
             _give_up_on(client, username, filename)
             logger.info(
-                'slskd: candidate failed candidate={}/{} title={!r} user={!r} file={!r}',
+                'slskd: candidate failed candidate={}/{} title={!r} '
+                'user={!r} file={!r}',
                 attempt_idx,
                 len(files),
                 song.get('name'),
@@ -2629,17 +2742,322 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                 _file_basename(filename)[:120],
             )
 
-        if search_id:
-            client.delete_search(search_id)
-
         logger.info(
             'slskd: all candidates failed title={!r} tried={}',
             song.get('name'),
             len(files),
         )
         if _past_deadline(deadline):
-            return _missed('timeout', f'{len(files)} files tried')
-        return _missed(
-            'transfer_failed',
-            f'{len(files)} files tried: none arrived complete',
-        )
+            _missed('timeout', f'{len(files)} files tried')
+        else:
+            _missed(
+                'transfer_failed',
+                f'{len(files)} files tried: none arrived complete',
+            )
+        return None
+
+    def harder_steps(files: list[dict[str, Any]]) -> Optional[Path]:
+        """Search harder (when on), then the last-resort bands, with
+        their own time limit so slow peers in the normal step can't use
+        up the time the lower bands need. *files* are the normal step's
+        picks."""
+
+        assert ladder is not None
+        budget = ladder['harder_timeout_seconds']
+        deadline = time.monotonic() + budget
+        # Normal-band files the normal step's time ran out on come
+        # first: a lower band never wins over an untried better file.
+        left = pool.usable(files)
+        if left:
+            found = try_files(left, deadline)
+            if found is not None:
+                return found
+        if not files and ladder['search_harder']:
+            # Searching may use half the step: the rest is for the
+            # downloads it finds.
+            _search_harder(
+                client,
+                song,
+                settings,
+                pool,
+                queries=queries,
+                silent=[q for q in ran if q not in responded],
+                label=label,
+                min_score=min_score,
+                deadline=deadline - budget / 2,
+                report=report,
+                has_normal=lambda: bool(pick('normal')),
+                cancel_check=cancel_check,
+            )
+            files = pick('normal')
+            if files:
+                found = try_files(files, deadline)
+                if found is not None:
+                    return found
+        files = pick('last_resort')
+        if files:
+            report(30.0, 'trying lower quality')
+            return try_files(files, deadline)
+        return None
+
+    if step == 'backup':
+        assert ladder is not None
+        with _download_slot(settings, cancel_check):
+            deadline = time.monotonic() + ladder['backup_timeout_seconds']
+            files = pick('backup')
+            if not files:
+                if pool.rows:
+                    _ladder_miss(pool, ladder, avoid)
+                else:
+                    _missed('no_results', 'the earlier search found nothing')
+                return None
+            report(30.0, 'trying lower quality')
+            return try_files(files, deadline)
+
+    report(2.0, 'searching')
+
+    search_id = ''
+
+    # Hold the parallel slot for search, enqueue, and transfer.
+    with _download_slot(settings, cancel_check):
+        try:
+            # From here: waiting for the slot is not the download's own time.
+            deadline = _slskd_deadline(settings)
+            used_query = ''
+            candidates: list[dict[str, Any]] = []
+            files: list[dict[str, Any]] = []
+            min_score = _match_min_score(settings)
+            # Queries that were searched, and those someone answered.
+            ran: list[str] = []
+            responded: set[str] = set()
+
+            # Nobody answering any search may mean the server blocks one
+            # of its word combinations: then a few looser searches are
+            # added.
+            answered = False
+            loosened_from: Optional[int] = None
+            for index, query in enumerate(queries):
+                if (
+                    loosened_from is not None
+                    and index >= loosened_from
+                    and answered
+                ):
+                    break
+                if (
+                    loosened_from is None
+                    and index == len(queries) - 1
+                    and not answered
+                ):
+                    loosened_from = len(queries)
+                    queries.extend(
+                        _blocked_phrase_queries(spotify_row, queries)
+                    )
+                if cancel_check:
+                    cancel_check()
+                if _past_deadline(deadline):
+                    logger.info(
+                        'slskd: download timeout during search title={!r}',
+                        song.get('name'),
+                    )
+                    if ladder is None:
+                        return _missed('search_timeout')
+                    # The ladder's later steps have their own time.
+                    _missed('search_timeout')
+                    break
+                report(8.0, 'searching')
+                ran.append(query)
+                search_id = client.start_search(query) or ''
+                if not search_id:
+                    _missed('search_failed')
+                    continue
+                if not client.wait_search_complete(
+                    search_id,
+                    label,
+                    on_poll=lambda pct: report(pct, 'searching'),
+                    deadline=deadline,
+                    **({'cancel_check': cancel_check} if cancel_check else {}),
+                ):
+                    _missed('search_timeout')
+                    client.delete_search(search_id)
+                    search_id = ''
+                    continue
+                raw_responses = client.search_responses(search_id)
+                if raw_responses:
+                    answered = True
+                    responded.add(query)
+                ranked, qualified = _qualified_rows(
+                    song, query, raw_responses, settings, min_score
+                )
+                if not qualified:
+                    client.delete_search(search_id)
+                    search_id = ''
+                    continue
+
+                if ladder is None:
+                    selected = _select_download_candidates(qualified, settings)
+                else:
+                    # The pool keeps every qualified row of every query
+                    # so a later step can pick from it without new
+                    # searches.
+                    pool.add(qualified)
+                    selected = pick('normal')
+                if not selected:
+                    if ladder is not None:
+                        _ladder_miss(pool, ladder, avoid)
+                    else:
+                        _missed(
+                            'quality_filtered',
+                            f'{len(qualified)} matching files, none passed '
+                            'the format and bitrate rules',
+                        )
+                    logger.info(
+                        'slskd: no files passed quality filters for '
+                        'query={!r} title={!r}',
+                        query[:120],
+                        song.get('name'),
+                    )
+                    client.delete_search(search_id)
+                    search_id = ''
+                    continue
+
+                used_query = query
+                candidates = ranked
+                files = selected
+                break
+
+            if not files:
+                logger.info(
+                    'slskd: no matching audio files title={!r} queries={}',
+                    song.get('name'),
+                    queries[:6],
+                )
+                if ladder is None:
+                    return None
+            else:
+                pick_row = files[0]
+                logger.info(
+                    'slskd: picked score={} reasons={} file={!r} user={!r} '
+                    'query={!r} ranked={} selected={} '
+                    '(download_attempts={})',
+                    pick_row.get('match_score'),
+                    ','.join(pick_row.get('match_reasons') or []),
+                    _file_basename(str(pick_row.get('filename') or '')),
+                    pick_row.get('username'),
+                    used_query[:120],
+                    len(candidates),
+                    len(files),
+                    attempts,
+                )
+
+                if _past_deadline(deadline):
+                    logger.info(
+                        'slskd: download timeout before transfer title={!r}',
+                        song.get('name'),
+                    )
+                    if ladder is None:
+                        return _missed('timeout')
+                    _missed('timeout')
+                    offered = True
+                else:
+                    found = try_files(files, deadline)
+                    if found is not None or ladder is None:
+                        return found
+
+            # ── Search harder, then the last-resort bands ──────────
+            # Only when the ladder has either: otherwise (a migrated
+            # ladder) the song moves on as it did before the ladder.
+            assert ladder is not None
+            if steps(ladder)['last_resort'] or ladder['search_harder']:
+                found = harder_steps(files)
+                if found is not None:
+                    return found
+
+            # ── Backup bands, when no later source follows ─────────
+            if not later_sources:
+                deadline = time.monotonic() + ladder['backup_timeout_seconds']
+                files = pick('backup')
+                if files:
+                    report(30.0, 'trying lower quality')
+                    found = try_files(files, deadline)
+                    if found is not None:
+                        return found
+
+            if not offered and pool.rows:
+                # Only files below the ticked bands (an earlier, lesser
+                # reason such as nobody answering is kept otherwise).
+                _ladder_miss(pool, ladder, avoid)
+            return None
+        finally:
+            if search_id:
+                client.delete_search(search_id)
+
+
+def _search_harder(  # noqa: PLR0913  # one call site, all keyword
+    client: SlskdClient,
+    song: dict[str, Any],
+    settings: dict[str, Any],
+    pool: SlskdPool,
+    *,
+    queries: list[str],
+    silent: list[str],
+    label: str,
+    min_score: int,
+    deadline: float,
+    report: Callable[[float, str], None],
+    has_normal: Callable[[], bool],
+    cancel_check: Optional[Callable[[], None]] = None,
+) -> None:
+    """More searches for a song the normal step found nothing good for:
+    the two most likely *queries* again, once more each query nobody
+    answered (*silent*), and one spelling without accents or punctuation
+    that *queries* lacks. Each search runs longer and accepts more
+    answering users than a normal one (:data:`HARDER_SEARCH`), so it is
+    looked at more times at the normal interval. Their files join
+    *pool*. Stops at *deadline*, or as soon as *has_normal* says the
+    pool holds a file of the normal bands. Every search started is
+    deleted, also when *cancel_check* raises."""
+
+    retries = max(1, int(getattr(client, 'search_retries', 5) or 5)) * 2
+    plans = list(queries[:2])
+    plans += [q for q in silent if q not in plans]
+    plans += _plain_query(queries)
+    logger.info(
+        'slskd: searching harder title={!r} searches={}',
+        song.get('name'),
+        len(plans),
+    )
+    for query in plans:
+        if cancel_check:
+            cancel_check()
+        if _past_deadline(deadline):
+            logger.info(
+                'slskd: search harder ran out of time title={!r}',
+                song.get('name'),
+            )
+            _missed('search_timeout')
+            return
+        report(8.0, 'searching harder')
+        search_id = client.start_search(query, harder=True) or ''
+        if not search_id:
+            _missed('search_failed')
+            continue
+        try:
+            if client.wait_search_complete(
+                search_id,
+                label,
+                on_poll=lambda pct: report(pct, 'searching harder'),
+                deadline=deadline,
+                retries=retries,
+                **({'cancel_check': cancel_check} if cancel_check else {}),
+            ):
+                raw_responses = client.search_responses(search_id)
+                _, qualified = _qualified_rows(
+                    song, query, raw_responses, settings, min_score
+                )
+                pool.add(qualified)
+            else:
+                _missed('search_timeout')
+        finally:
+            client.delete_search(search_id)
+        if has_normal():
+            return
