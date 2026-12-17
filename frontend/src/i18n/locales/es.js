@@ -399,7 +399,7 @@ export default {
     usagePeak: 'Pico habitual',
     usageHighest: 'Máximo',
     usageRuns: 'Veces',
-    usageNow: 'ahora {now}',
+    usageNow: 'en curso, hasta {now}',
     usageExtra: '+{gb} sobre reposo',
     usageHint:
       'Toda la memoria de Downtify mientras iba cada tarea, incluidos los programas que inicia, en sus últimas 20 veces. Dale a Downtify al menos el máximo, con margen.',

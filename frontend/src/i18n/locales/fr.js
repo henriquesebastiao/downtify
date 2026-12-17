@@ -405,7 +405,7 @@ export default {
     usagePeak: 'Pic habituel',
     usageHighest: 'Maximum',
     usageRuns: 'Fois',
-    usageNow: 'maintenant {now}',
+    usageNow: "en cours, jusqu'à {now}",
     usageExtra: '+{gb} au-dessus du repos',
     usageHint:
       "Toute la mémoire de Downtify pendant chaque tâche, programmes qu'il lance compris, sur ses 20 dernières fois. Donnez à Downtify au moins le maximum, avec de la marge.",

@@ -386,7 +386,7 @@ export default {
     usagePeak: '보통 최고',
     usageHighest: '최고',
     usageRuns: '횟수',
-    usageNow: '지금 {now}',
+    usageNow: '진행 중, 최고 {now}',
     usageExtra: '쉴 때보다 +{gb}',
     usageHint:
       '각 작업이 실행되는 동안 Downtify가 쓴 전체 메모리(시작한 프로그램 포함)로, 최근 20번 기준이에요. Downtify에 최소한 최고값만큼, 여유를 두고 주세요.',

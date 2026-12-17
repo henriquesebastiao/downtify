@@ -443,7 +443,7 @@ export default {
     usagePeak: 'Обычный пик',
     usageHighest: 'Максимум',
     usageRuns: 'Раз',
-    usageNow: 'сейчас {now}',
+    usageNow: 'идёт, до {now}',
     usageExtra: '+{gb} к простою',
     usageHint:
       'Вся память Downtify во время каждой задачи, вместе с программами, которые он запускает, за последние 20 раз. Дайте Downtify хотя бы максимум, с запасом.',

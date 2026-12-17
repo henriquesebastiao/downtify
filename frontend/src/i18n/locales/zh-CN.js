@@ -362,7 +362,7 @@ export default {
     usagePeak: '通常峰值',
     usageHighest: '最高',
     usageRuns: '次数',
-    usageNow: '当前 {now}',
+    usageNow: '进行中，最高 {now}',
     usageExtra: '比空闲多 {gb}',
     usageHint:
       '每个任务运行期间 Downtify 的全部内存（包括它启动的程序），取最近 20 次。给 Downtify 至少最高值，并留出余量。',

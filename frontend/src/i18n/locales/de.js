@@ -403,7 +403,7 @@ export default {
     usagePeak: 'Üblicher Höchstwert',
     usageHighest: 'Höchster',
     usageRuns: 'Läufe',
-    usageNow: 'jetzt {now}',
+    usageNow: 'läuft, bis {now}',
     usageExtra: '+{gb} über Leerlauf',
     usageHint:
       'Der gesamte Speicher von Downtify während jeder Aufgabe, gestartete Programme eingeschlossen, über die letzten 20 Läufe. Gib Downtify mindestens den höchsten Wert, mit Reserve.',

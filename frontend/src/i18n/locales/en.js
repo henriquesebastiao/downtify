@@ -386,7 +386,7 @@ export default {
     usagePeak: 'Usual peak',
     usageHighest: 'Highest',
     usageRuns: 'Runs',
-    usageNow: 'now {now}',
+    usageNow: 'running, up to {now}',
     usageExtra: '+{gb} over idle',
     usageHint:
       "All of Downtify's memory while each task ran, programs it starts included, over its last 20 runs. Give Downtify at least the highest, with room to spare.",

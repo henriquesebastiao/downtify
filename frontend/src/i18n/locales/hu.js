@@ -398,7 +398,7 @@ export default {
     usagePeak: 'Szokásos csúcs',
     usageHighest: 'Legnagyobb',
     usageRuns: 'Futások',
-    usageNow: 'most {now}',
+    usageNow: 'fut, legfeljebb {now}',
     usageExtra: '+{gb} a tétlenhez képest',
     usageHint:
       'A Downtify teljes memóriája az egyes feladatok alatt, az általa indított programokkal együtt, az utolsó 20 futásban. Adj a Downtifynak legalább a legnagyobbat, tartalékkal.',

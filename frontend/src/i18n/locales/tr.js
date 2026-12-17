@@ -389,7 +389,7 @@ export default {
     usagePeak: 'Olağan tepe',
     usageHighest: 'En yüksek',
     usageRuns: 'Kez',
-    usageNow: 'şimdi {now}',
+    usageNow: 'sürüyor, en fazla {now}',
     usageExtra: 'boşa göre +{gb}',
     usageHint:
       "Her görev sürerken Downtify'ın tüm belleği, başlattığı programlar dahil, son 20 kez üzerinden. Downtify'a en az en yüksek değeri, pay bırakarak verin.",

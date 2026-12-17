@@ -390,7 +390,7 @@ export default {
     usagePeak: 'Обичаен връх',
     usageHighest: 'Най-високо',
     usageRuns: 'Пъти',
-    usageNow: 'сега {now}',
+    usageNow: 'върви, до {now}',
     usageExtra: '+{gb} над покоя',
     usageHint:
       'Цялата памет на Downtify, докато върви всяка задача, включително програмите, които стартира, за последните 20 пъти. Дайте на Downtify поне най-високото, с резерв.',
