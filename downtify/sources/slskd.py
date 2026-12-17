@@ -602,7 +602,10 @@ class SlskdClient:
                 self.last_search_empty = True
                 return False
             if attempt + 1 < self.search_retries:
-                time.sleep(max(1, poll_seconds or self.search_poll_seconds))
+                pause = float(max(1, poll_seconds or self.search_poll_seconds))
+                if deadline is not None:
+                    pause = min(pause, max(0.0, deadline - time.monotonic()))
+                _poll_sleep(pause, cancel_check)
         logger.info(
             'slskd: search timed out label={!r} retries={}',
             label[:120],
@@ -2401,6 +2404,26 @@ def _opus_in_ogg_unwanted(
     return quality is not None and str(quality.codec).lower() == 'opus'
 
 
+#: Seconds of file-time slack when telling whether a file was written
+#: after its transfer was queued (coarse file-system clocks).
+_MTIME_SLACK_SECONDS = 2.0
+
+
+def _safe_to_delete(path: Path, library: Path, queued_at: float) -> bool:
+    """Whether *path* is surely this transfer's own file: outside the
+    *library* folder and written since *queued_at* (``time.time()``). The
+    disk scan may hand back an older file, or a library copy, with the
+    same title; those must never be deleted."""
+
+    try:
+        resolved = path.resolve()
+        if resolved.is_relative_to(library.resolve()):
+            return False
+        return path.stat().st_mtime >= queued_at - _MTIME_SLACK_SECONDS
+    except OSError:
+        return False
+
+
 def _ladder_miss(
     pool: SlskdPool, ladder: dict[str, Any], avoid: frozenset[str]
 ) -> None:
@@ -2576,6 +2599,7 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
             username = str(file_row.get('username') or '')
             filename = str(file_row.get('filename') or '')
             tried.add((username, filename))
+            queued_at = time.time()
             if not client.enqueue_download(file_row):
                 logger.info(
                     'slskd: enqueue failed candidate={}/{} title={!r} '
@@ -2622,17 +2646,20 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                 and ladder is not None
                 and _opus_in_ogg_unwanted(found, ladder, avoid)
             ):
+                delete = _safe_to_delete(found, output_dir, queued_at)
                 logger.info(
-                    'slskd: .ogg holds Opus audio, which is avoided; '
-                    'deleting it and trying the next candidate file={!r}',
+                    'slskd: .ogg holds Opus audio, which is avoided; {} it '
+                    'and trying the next candidate file={!r}',
+                    'deleting' if delete else 'skipping (not deleting)',
                     _file_basename(filename)[:120],
                 )
                 _missed(
                     'quality_filtered',
                     f'Opus inside .ogg: {_file_basename(filename)}',
                 )
-                with contextlib.suppress(OSError):
-                    found.unlink()
+                if delete:
+                    with contextlib.suppress(OSError):
+                        found.unlink()
                 found = None
 
             if found is not None:
@@ -2856,8 +2883,27 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
             # Their own time limit, so slow peers in the normal step
             # can't use up the time the lower bands need.
             assert ladder is not None
-            deadline = time.monotonic() + ladder['harder_timeout_seconds']
+            budget = ladder['harder_timeout_seconds']
+            deadline = time.monotonic() + budget
+            # Normal-band files the normal step's time ran out on come
+            # first: a lower band never wins over an untried better file.
+            left = [
+                row
+                for row in files
+                if (
+                    str(row.get('username') or ''),
+                    str(row.get('filename') or ''),
+                )
+                not in tried
+                and str(row.get('username') or '') not in pool.slow_peers
+            ]
+            if left:
+                found = try_files(left, deadline)
+                if found is not None:
+                    return found
             if not files and ladder['search_harder']:
+                # Searching may use half the step: the rest is for the
+                # downloads it finds.
                 _search_harder(
                     client,
                     song,
@@ -2867,7 +2913,7 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     silent=[q for q in ran if q not in responded],
                     label=label,
                     min_score=min_score,
-                    deadline=deadline,
+                    deadline=deadline - budget / 2,
                     report=report,
                     has_normal=lambda: bool(pick('normal')),
                     cancel_check=cancel_check,

@@ -1,5 +1,6 @@
 """``download_from_slskd`` picks files with the quality ladder."""
 
+import os
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -353,11 +354,14 @@ def test_ogg_containing_opus_dropped_when_opus_avoided(
         return AudioQuality(codec, False, 320000.0)
 
     monkeypatch.setattr(audio_quality, 'probe_quality', probe)
+    library = tmp_path / 'library'
+    library.mkdir()
     result, enqueued, _ = run(
         [[ogg, mp3]],
         {
             'ladder': _ladder(formats=case['formats']),
             'avoid_formats': case['avoid'],
+            'output_dir': str(library),
         },
         wait_file=_arrives(tmp_path),
     )
@@ -447,3 +451,151 @@ def test_nobody_answering_keeps_no_results_miss(run):
     assert result is None
     assert enqueued == []
     assert slskd.take_miss()['reason'] == 'no_results'
+
+
+def _opus_probe(path):
+    codec = 'opus' if Path(path).suffix == '.ogg' else 'mp3'
+    return AudioQuality(codec, False, 320000.0)
+
+
+@pytest.mark.parametrize('where', ['library', 'older'])
+def test_opus_drop_never_deletes_library_or_older_files(
+    run, monkeypatch, tmp_path, where
+):
+    """The disk scan may hand back a file that isn't this transfer's: a
+    library .ogg, or one older than the enqueue. Those are skipped but
+    never deleted."""
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    if where == 'library':
+        ogg_file = library / 'a.ogg'
+    else:
+        ogg_file = tmp_path / 'a.ogg'
+    ogg_file.write_bytes(b'old audio')
+    if where == 'older':
+        old = time.time() - 3600
+        os.utime(ogg_file, (old, old))
+
+    def wait_file(client, song, username, filename, *args, **kwargs):
+        if filename == 'a.ogg':
+            return None
+        return _arrives(tmp_path)(client, song, username, filename)
+
+    monkeypatch.setattr(audio_quality, 'probe_quality', _opus_probe)
+    monkeypatch.setattr(
+        slskd,
+        '_resolve_downloaded_file',
+        lambda roots, song, filename, **k: (
+            ogg_file if filename == 'a.ogg' else None
+        ),
+    )
+    result, enqueued, _ = run(
+        [[_row('a', 320, 'ogg', 'u1'), _row('b', 320, 'mp3', 'u2')]],
+        {
+            'ladder': _ladder(formats=['ogg', 'mp3']),
+            'avoid_formats': ['opus'],
+            'output_dir': str(library),
+        },
+        wait_file=wait_file,
+    )
+    assert result == tmp_path / 'b.mp3'
+    assert _names(enqueued) == ['a.ogg', 'b.mp3']
+    assert ogg_file.exists()
+
+
+def test_untried_normal_rows_go_before_lower_bands(run, clock):
+    """The normal step's time runs out with a High file still untried:
+    that file is tried before any Low one."""
+
+    rows = [
+        _row('h1', 320, user='u1'),
+        _row('h2', 320, user='u2'),
+        _row('l', 200, user='u3'),
+    ]
+
+    def wait_file(client, song, username, filename, *args, **kwargs):
+        if username == 'u1':
+            clock.now += 600
+
+    _, enqueued, searches = run(
+        [rows],
+        {'ladder': _ladder(), 'download_timeout_seconds': 600},
+        wait_file=wait_file,
+    )
+    assert _names(enqueued) == ['h1.mp3', 'h2.mp3', 'l.mp3']
+    assert len(searches) == 1  # the normal step had files: no harder
+
+
+def test_harder_searches_leave_half_the_budget_for_downloads(run, clock):
+    song = {'name': 'Café', 'artists': ['Beyoncé'], 'album_name': 'X'}
+    queries = slskd._slskd_search_queries(song)
+    harder_deadlines: list[float] = []
+    start: list[float] = []
+    budgets: list[float] = []
+
+    def wait_search(query, kwargs):
+        if len(run.searches) > len(queries):
+            if not start:
+                start.append(clock.now)
+            harder_deadlines.append(kwargs['deadline'])
+            clock.now += 100
+        return True
+
+    def wait_file(client, song, username, filename, *args, **kwargs):
+        budgets.append(kwargs['deadline'] - clock.now)
+
+    _, enqueued, searches = run(
+        [[_row('l', 200)]],
+        {'ladder': _ladder()},
+        song=song,
+        wait_search=wait_search,
+        wait_file=wait_file,
+    )
+    # Three harder searches were planned; the third would start with
+    # less than half of the 300 s left.
+    assert len(searches) == len(queries) + 2
+    assert harder_deadlines == [start[0] + 150] * 2
+    assert _names(enqueued) == ['l.mp3']
+    assert budgets == [100]
+
+
+def _stuck_client(monkeypatch):
+    client = slskd.SlskdClient({
+        'base_url': 'https://slskd.example',
+        'api_key': 'key',
+        'search_retries': 5,
+        'search_poll_seconds': 15,
+    })
+    monkeypatch.setattr(
+        client, '_request', lambda *a, **k: {'isComplete': False}
+    )
+    return client
+
+
+def test_search_wait_never_sleeps_past_its_deadline(monkeypatch, clock):
+    client = _stuck_client(monkeypatch)
+    began = clock.now
+    assert not client.wait_search_complete(
+        'id', 'label', deadline=began + 10, poll_seconds=30
+    )
+    assert clock.now - began <= 11
+
+
+def test_cancel_during_search_wait_reacts_promptly(monkeypatch, clock):
+    client = _stuck_client(monkeypatch)
+    began = clock.now
+
+    def cancel_check():
+        if clock.now - began >= 5:
+            raise _Cancelled
+
+    with pytest.raises(_Cancelled):
+        client.wait_search_complete(
+            'id',
+            'label',
+            deadline=began + 300,
+            poll_seconds=30,
+            cancel_check=cancel_check,
+        )
+    assert clock.now - began <= 6
