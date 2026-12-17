@@ -427,6 +427,16 @@
                 />
               </SettingRow>
               <SettingRow
+                :label="t('settings.keepYoutubeOriginal')"
+                :description="t('settings.keepYoutubeOriginalHint')"
+              >
+                <UiSwitch
+                  v-model="s.keep_youtube_original"
+                  :aria-label="t('settings.keepYoutubeOriginal')"
+                />
+              </SettingRow>
+              <YoutubeQualityInfo />
+              <SettingRow
                 id="avoid-formats"
                 :label="t('settings.avoidFormats')"
                 :description="t('settings.avoidFormatsHint')"
@@ -1533,6 +1543,7 @@ import SettingGroup from '/src/components/settings/SettingGroup.vue'
 import CoverUpgradePanel from '/src/components/covers/CoverUpgradePanel.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
 import SlskdQualityLadder from '/src/components/settings/SlskdQualityLadder.vue'
+import YoutubeQualityInfo from '/src/components/settings/YoutubeQualityInfo.vue'
 import SourceOrder from '/src/components/settings/SourceOrder.vue'
 import { onlyOwnServers as onlyOwnServersEnabled } from '/src/lib/providerOrder'
 import LyricsOrder from '/src/components/settings/LyricsOrder.vue'

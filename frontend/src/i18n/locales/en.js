@@ -2677,6 +2677,22 @@ export default {
       'Keep the best audio stream available without re-encoding it. The file extension depends on the source.',
     bitrate: 'Quality',
     bitrateHint: 'Bitrate for lossy formats.',
+    youtubeInfoTitle: 'What YouTube really gives you',
+    youtubeInfoWhatLabel: 'What YouTube downloads',
+    youtubeInfoWhat:
+      'With a free account (cookies or not), Opus at about 130–160 kbps, or AAC at 128 kbps. YouTube never serves MP3. Premium adds AAC 256.',
+    youtubeInfoAfterLabel: 'After Downtify converts it to “MP3 320”',
+    youtubeInfoAfter:
+      'The file says 320, but it still sounds like the Opus it came from (about Mid or Low on the slskd bands) or a touch worse, because converting one lossy format into another loses a little more. The file is about 2.5× bigger than the original (a 4-minute song: about 3.9 MB as Opus vs about 9.6 MB as MP3 320).',
+    youtubeInfoSoLabel: 'So',
+    youtubeInfoSo:
+      'Choosing a higher MP3 bitrate for YouTube downloads makes files bigger, not better.',
+    youtubeInfoKeepLabel: 'Keeping the original (Opus) instead',
+    youtubeInfoKeep:
+      "Check that every app, player and speaker you use can play Opus. Sonos speakers can't play Opus files at all. Navidrome and player apps can convert on the fly when casting, but that is another lossy conversion and can cause playback glitches.",
+    keepYoutubeOriginal: 'Keep YouTube’s original audio',
+    keepYoutubeOriginalHint:
+      'On: YouTube songs keep their own Opus (or M4A when Opus is in Formats to avoid) with no conversion, and the download format above then applies only to other sources. Off: YouTube songs are converted to the download format.',
     bitrateLossless: 'Not used for FLAC, which is lossless.',
     bitrateOriginal: 'Not used when keeping the original audio format.',
     avoidFormats: 'Formats to avoid',

@@ -2727,6 +2727,22 @@ export default {
       'Den besten verfügbaren Audiostream ohne erneute Kodierung beibehalten. Die Dateiendung hängt von der Quelle ab.',
     bitrate: 'Qualität',
     bitrateHint: 'Bitrate für verlustbehaftete Formate.',
+    youtubeInfoTitle: 'Was YouTube wirklich liefert',
+    youtubeInfoWhatLabel: 'Was YouTube herunterlädt',
+    youtubeInfoWhat:
+      'Mit einem kostenlosen Konto (mit oder ohne Cookies) Opus mit etwa 130–160 kbit/s oder AAC mit 128 kbit/s. YouTube liefert nie MP3. Premium bringt zusätzlich AAC 256.',
+    youtubeInfoAfterLabel: 'Nachdem Downtify es in „MP3 320“ umgewandelt hat',
+    youtubeInfoAfter:
+      'Die Datei sagt 320, klingt aber weiter wie das Opus, aus dem sie stammt (etwa Mid oder Low auf den slskd-Stufen) oder einen Hauch schlechter, weil die Umwandlung eines verlustbehafteten Formats in ein anderes noch etwas mehr verliert. Die Datei ist etwa 2,5-mal so groß wie das Original (ein Song von 4 Minuten: etwa 3,9 MB als Opus gegenüber etwa 9,6 MB als MP3 320).',
+    youtubeInfoSoLabel: 'Fazit',
+    youtubeInfoSo:
+      'Eine höhere MP3-Bitrate für YouTube-Downloads macht die Dateien größer, nicht besser.',
+    youtubeInfoKeepLabel: 'Stattdessen das Original (Opus) behalten',
+    youtubeInfoKeep:
+      'Prüfe, ob jede App, jeder Player und jeder Lautsprecher, die du nutzt, Opus abspielen kann. Sonos-Lautsprecher können Opus-Dateien überhaupt nicht abspielen. Navidrome und Player-Apps können beim Streamen unterwegs umwandeln, aber das ist eine weitere verlustbehaftete Umwandlung und kann zu Wiedergabeaussetzern führen.',
+    keepYoutubeOriginal: 'Originalton von YouTube behalten',
+    keepYoutubeOriginalHint:
+      'An: YouTube-Songs behalten ihr eigenes Opus (oder M4A, wenn Opus unter „Zu vermeidende Formate“ steht) ohne Umwandlung, und das Download-Format oben gilt dann nur für andere Quellen. Aus: YouTube-Songs werden ins Download-Format umgewandelt.',
     bitrateLossless: 'Wird für verlustfreies FLAC nicht verwendet.',
     bitrateOriginal:
       'Wird beim Beibehalten des Originalformats nicht verwendet.',

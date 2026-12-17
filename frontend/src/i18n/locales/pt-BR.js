@@ -2672,6 +2672,22 @@ export default {
       'Mantém o melhor fluxo de áudio disponível sem recodificá-lo. A extensão do arquivo depende da fonte.',
     bitrate: 'Qualidade',
     bitrateHint: 'Taxa de bits para formatos com perdas.',
+    youtubeInfoTitle: 'O que o YouTube realmente entrega',
+    youtubeInfoWhatLabel: 'O que o YouTube baixa',
+    youtubeInfoWhat:
+      'Com uma conta gratuita (com cookies ou sem), Opus a cerca de 130–160 kbps ou AAC a 128 kbps. O YouTube nunca serve MP3. O Premium acrescenta AAC 256.',
+    youtubeInfoAfterLabel: 'Depois que o Downtify converte para “MP3 320”',
+    youtubeInfoAfter:
+      'O arquivo diz 320, mas continua soando como o Opus de onde veio (algo como Mid ou Low nas faixas do slskd) ou um pouco pior, porque converter um formato com perdas em outro perde um pouco mais. O arquivo fica cerca de 2,5 vezes maior que o original (uma música de 4 minutos: cerca de 3,9 MB em Opus contra cerca de 9,6 MB em MP3 320).',
+    youtubeInfoSoLabel: 'Então',
+    youtubeInfoSo:
+      'Escolher uma taxa de bits de MP3 maior para downloads do YouTube deixa os arquivos maiores, não melhores.',
+    youtubeInfoKeepLabel: 'Manter o original (Opus) em vez disso',
+    youtubeInfoKeep:
+      'Confira se todos os apps, players e caixas de som que você usa tocam Opus. As caixas Sonos não tocam arquivos Opus de jeito nenhum. O Navidrome e os apps de player podem converter na hora ao transmitir, mas é outra conversão com perdas e pode causar falhas na reprodução.',
+    keepYoutubeOriginal: 'Manter o áudio original do YouTube',
+    keepYoutubeOriginalHint:
+      'Ligado: as músicas do YouTube mantêm o próprio Opus (ou M4A quando o Opus está em Formatos a evitar) sem conversão, e o formato de download acima passa a valer só para as outras fontes. Desligado: as músicas do YouTube são convertidas para o formato de download.',
     bitrateLossless: 'Não usado para FLAC, que é sem perdas.',
     bitrateOriginal: 'Não usado ao manter o formato de áudio original.',
     avoidFormats: 'Formatos a evitar',

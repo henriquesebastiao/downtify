@@ -2641,6 +2641,22 @@ export default {
       'Yeniden kodlamadan kullanılabilen en iyi ses akışını korur. Dosya uzantısı kaynağa bağlıdır.',
     bitrate: 'Kalite',
     bitrateHint: 'Kayıplı biçimler için bit hızı.',
+    youtubeInfoTitle: 'YouTube size gerçekte ne veriyor',
+    youtubeInfoWhatLabel: 'YouTube ne indiriyor',
+    youtubeInfoWhat:
+      'Ücretsiz bir hesapla (çerezli ya da çerezsiz) yaklaşık 130–160 kbps Opus veya 128 kbps AAC. YouTube hiçbir zaman MP3 sunmaz. Premium AAC 256 ekler.',
+    youtubeInfoAfterLabel: 'Downtify onu “MP3 320”ye dönüştürdükten sonra',
+    youtubeInfoAfter:
+      'Dosya 320 diyor ama yine de geldiği Opus gibi (slskd bantlarında yaklaşık Mid veya Low) ya da biraz daha kötü ses veriyor; çünkü kayıplı bir biçimi başka bir kayıplı biçime çevirmek biraz daha kayıp yaratır. Dosya orijinalden yaklaşık 2,5 kat büyük (4 dakikalık bir şarkı: Opus olarak yaklaşık 3,9 MB, MP3 320 olarak yaklaşık 9,6 MB).',
+    youtubeInfoSoLabel: 'Sonuç',
+    youtubeInfoSo:
+      'YouTube indirmeleri için daha yüksek bir MP3 bit hızı seçmek dosyaları daha büyük yapar, daha iyi değil.',
+    youtubeInfoKeepLabel: 'Bunun yerine orijinali (Opus) saklamak',
+    youtubeInfoKeep:
+      'Kullandığınız her uygulamanın, oynatıcının ve hoparlörün Opus çalabildiğinden emin olun. Sonos hoparlörler Opus dosyalarını hiç çalamaz. Navidrome ve oynatıcı uygulamaları yayın sırasında anında dönüştürebilir, ancak bu bir kayıplı dönüştürme daha demektir ve oynatma aksamalarına yol açabilir.',
+    keepYoutubeOriginal: 'YouTube’un orijinal sesini sakla',
+    keepYoutubeOriginalHint:
+      'Açık: YouTube şarkıları kendi Opus’unu (Opus, Kaçınılacak biçimler içindeyse M4A) dönüştürmeden saklar ve yukarıdaki indirme biçimi yalnızca diğer kaynaklar için geçerli olur. Kapalı: YouTube şarkıları indirme biçimine dönüştürülür.',
     bitrateLossless: 'Kayıpsız olan FLAC için kullanılmaz.',
     bitrateOriginal: 'Orijinal ses biçimi korunurken kullanılmaz.',
     avoidFormats: 'Kaçınılacak biçimler',

@@ -2677,6 +2677,22 @@ export default {
       'A legjobb elérhető hangfolyamot újrakódolás nélkül tartja meg. A fájlkiterjesztés a forrástól függ.',
     bitrate: 'Minőség',
     bitrateHint: 'Bitráta veszteséges formátumokhoz.',
+    youtubeInfoTitle: 'Mit ad valójában a YouTube',
+    youtubeInfoWhatLabel: 'Mit tölt le a YouTube',
+    youtubeInfoWhat:
+      'Ingyenes fiókkal (sütikkel vagy anélkül) nagyjából 130–160 kbps-es Opust vagy 128 kbps-es AAC-t. A YouTube soha nem szolgál ki MP3-at. A Premium hozzáadja az AAC 256-ot.',
+    youtubeInfoAfterLabel: 'Miután a Downtify „MP3 320”-ra alakította',
+    youtubeInfoAfter:
+      'A fájl azt mondja, 320, de úgy szól, mint az Opus, amiből készült (nagyjából Mid vagy Low a slskd sávjain), vagy egy hajszállal rosszabbul, mert az egyik veszteséges formátum másikra alakítása még egy kicsit többet veszít. A fájl nagyjából 2,5-szer nagyobb az eredetinél (egy 4 perces dal: kb. 3,9 MB Opusként, kb. 9,6 MB MP3 320-ként).',
+    youtubeInfoSoLabel: 'Tehát',
+    youtubeInfoSo:
+      'Magasabb MP3-bitráta választása a YouTube-letöltésekhez nagyobb fájlokat ad, nem jobbakat.',
+    youtubeInfoKeepLabel: 'Inkább az eredeti (Opus) megtartása',
+    youtubeInfoKeep:
+      'Ellenőrizd, hogy minden használt alkalmazás, lejátszó és hangszóró le tud-e játszani Opust. A Sonos hangszórók egyáltalán nem tudnak Opus fájlokat lejátszani. A Navidrome és a lejátszó alkalmazások tudnak menet közben átalakítani, de az újabb veszteséges átalakítás, és lejátszási hibákat okozhat.',
+    keepYoutubeOriginal: 'A YouTube eredeti hangjának megtartása',
+    keepYoutubeOriginalHint:
+      'Be: a YouTube-dalok megtartják a saját Opusukat (vagy M4A-t, ha az Opus az Kerülendő formátumok között van) átalakítás nélkül, a fenti letöltési formátum pedig csak a többi forrásra vonatkozik. Ki: a YouTube-dalok a letöltési formátumba lesznek átalakítva.',
     bitrateLossless: 'FLAC-nál nem használt, mert veszteségmentes.',
     bitrateOriginal: 'Az eredeti hangformátum megtartásakor nem használatos.',
     avoidFormats: 'Kerülendő formátumok',

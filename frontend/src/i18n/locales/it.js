@@ -2755,6 +2755,22 @@ export default {
       'Mantiene il miglior flusso audio disponibile senza ricodificarlo. L’estensione del file dipende dalla fonte.',
     bitrate: 'Qualità',
     bitrateHint: 'Bitrate per i formati con perdita.',
+    youtubeInfoTitle: 'Cosa ti dà davvero YouTube',
+    youtubeInfoWhatLabel: 'Cosa scarica YouTube',
+    youtubeInfoWhat:
+      'Con un account gratuito (con o senza cookie), Opus a circa 130–160 kbps oppure AAC a 128 kbps. YouTube non serve mai MP3. Premium aggiunge AAC 256.',
+    youtubeInfoAfterLabel: 'Dopo che Downtify lo converte in «MP3 320»',
+    youtubeInfoAfter:
+      'Il file dice 320, ma suona ancora come l’Opus da cui viene (circa Mid o Low sulle fasce di slskd) o appena peggio, perché convertire un formato con perdita in un altro perde ancora un po’. Il file è circa 2,5 volte più grande dell’originale (un brano di 4 minuti: circa 3,9 MB in Opus contro circa 9,6 MB in MP3 320).',
+    youtubeInfoSoLabel: 'Quindi',
+    youtubeInfoSo:
+      'Scegliere un bitrate MP3 più alto per i download da YouTube rende i file più grandi, non migliori.',
+    youtubeInfoKeepLabel: 'Tenere invece l’originale (Opus)',
+    youtubeInfoKeep:
+      'Controlla che ogni app, lettore e altoparlante che usi sappia riprodurre Opus. Gli altoparlanti Sonos non possono riprodurre affatto i file Opus. Navidrome e le app di riproduzione possono convertire al volo durante il casting, ma è un’altra conversione con perdita e può causare problemi di riproduzione.',
+    keepYoutubeOriginal: 'Mantieni l’audio originale di YouTube',
+    keepYoutubeOriginalHint:
+      'Attivo: i brani di YouTube mantengono il proprio Opus (o M4A quando Opus è in Formati da evitare) senza conversione, e il formato di download qui sopra vale solo per le altre fonti. Disattivo: i brani di YouTube vengono convertiti nel formato di download.',
     bitrateLossless: 'Non usato per FLAC, che è lossless.',
     bitrateOriginal: 'Non usato quando si mantiene il formato audio originale.',
     avoidFormats: 'Formati da evitare',

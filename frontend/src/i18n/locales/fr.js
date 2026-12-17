@@ -2717,6 +2717,22 @@ export default {
       'Conserver le meilleur flux audio disponible sans le réencoder. L’extension du fichier dépend de la source.',
     bitrate: 'Qualité',
     bitrateHint: 'Débit pour les formats avec perte.',
+    youtubeInfoTitle: 'Ce que YouTube vous donne vraiment',
+    youtubeInfoWhatLabel: 'Ce que YouTube télécharge',
+    youtubeInfoWhat:
+      'Avec un compte gratuit (avec ou sans cookies), de l’Opus à environ 130–160 kbit/s, ou de l’AAC à 128 kbit/s. YouTube ne sert jamais de MP3. Premium ajoute l’AAC 256.',
+    youtubeInfoAfterLabel: 'Après la conversion par Downtify en « MP3 320 »',
+    youtubeInfoAfter:
+      'Le fichier affiche 320, mais il sonne toujours comme l’Opus dont il vient (environ Mid ou Low sur les paliers slskd) ou un peu moins bien, car convertir un format avec perte en un autre perd encore un peu. Le fichier est environ 2,5 fois plus gros que l’original (un morceau de 4 minutes : environ 3,9 Mo en Opus contre environ 9,6 Mo en MP3 320).',
+    youtubeInfoSoLabel: 'Donc',
+    youtubeInfoSo:
+      'Choisir un débit MP3 plus élevé pour les téléchargements YouTube rend les fichiers plus gros, pas meilleurs.',
+    youtubeInfoKeepLabel: 'Garder plutôt l’original (Opus)',
+    youtubeInfoKeep:
+      'Vérifiez que chaque application, lecteur et enceinte que vous utilisez sait lire l’Opus. Les enceintes Sonos ne peuvent pas lire du tout les fichiers Opus. Navidrome et les applications de lecture peuvent convertir à la volée lors de la diffusion, mais c’est une autre conversion avec perte qui peut causer des saccades.',
+    keepYoutubeOriginal: 'Garder l’audio d’origine de YouTube',
+    keepYoutubeOriginalHint:
+      'Activé : les morceaux YouTube gardent leur Opus d’origine (ou le M4A quand l’Opus est dans Formats à éviter) sans conversion, et le format de téléchargement ci-dessus ne s’applique plus qu’aux autres sources. Désactivé : les morceaux YouTube sont convertis dans le format de téléchargement.',
     bitrateLossless: 'Non utilisé pour le FLAC, qui est sans perte.',
     bitrateOriginal:
       'Non utilisé lorsque le format audio original est conservé.',
