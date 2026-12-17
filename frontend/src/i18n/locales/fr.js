@@ -861,9 +861,9 @@ export default {
       low_confidence:
         'Un fichier proche est apparu, mais sous le seuil qui protège des mauvaises chansons (remix, versions live).',
       quality_filtered:
-        'Des fichiers correspondants ont été trouvés, mais aucun n’a passé les règles de format et de débit. Autoriser plus de formats, un débit minimal plus bas ou les fichiers sans débit indiqué les laisse passer.',
+        'Des fichiers correspondants ont été trouvés, mais aucun n’a passé les règles de format et de débit. Cochez un niveau plus bas ou un autre format dans Téléchargements et fichiers → Qualité slskd pour les laisser passer.',
       timeout:
-        'Un fichier a été choisi mais n’est pas arrivé à temps. Augmentez le délai total ou d’attente.',
+        'Un fichier a été choisi mais n’est pas arrivé à temps. Augmentez le délai Recherche normale ou le Délai en file dans Téléchargements et fichiers → Qualité slskd.',
       transfer_failed:
         'Chaque fichier choisi a été refusé ou n’est jamais arrivé complet (pairs hors ligne, longues files). Plus de tentatives de candidats essaient plus de fichiers.',
       tag_mismatch:
@@ -2580,21 +2580,9 @@ export default {
     deemixLocal: 'Même dossier dans Downtify (lecture seule acceptée)',
     deemixQuality: 'Qualité audio',
     slskdTitle: 'slskd',
-    slskdFormats: 'Priorité des formats',
-    slskdFormatsHint:
-      'Extensions séparées par des virgules, de la plus prioritaire à la moins prioritaire (ex. flac, mp3).',
-    slskdMinBitrate: 'Débit minimum des formats avec perte',
-    slskdMinBitrateHint:
-      'Les fichiers avec perte qui indiquent un débit inférieur sont ignorés. Ceux qui n’en indiquent aucun restent acceptés, sauf avec la priorité stricte des formats. En mode strict, FLAC est exempté.',
     slskdAttempts: 'Tentatives de candidats',
     slskdAttemptsHint:
       'En mode strict, ce nombre de candidats est essayé par format ; sinon, il s’applique au total.',
-    slskdStrictPriority: 'Priorité stricte des formats',
-    slskdStrictPriorityHint:
-      'Essaie chaque format dans l’ordre et classe les correspondances dans chaque format.',
-    slskdWhitelist: 'Autoriser uniquement les formats listés',
-    slskdWhitelistHint:
-      'Refuse les résultats dont l’extension ne figure pas dans la liste.',
     slskdHint:
       'Téléchargez depuis Soulseek via votre serveur slskd. Les titres introuvables passent à la source suivante.',
     slskdEnabled: 'Utiliser slskd',
@@ -2603,36 +2591,12 @@ export default {
     slskdKey: 'Clé d’API',
     slskdFolder: 'Dossier de téléchargement slskd',
     slskdFolderHint: 'Le chemin dans le conteneur Downtify, pas sur l’hôte.',
-    slskdTimeout: 'Délai total',
     slskdQueuedTimeout: 'Délai en file',
-    slskdTimeoutHint:
-      'Durée maximale d’un téléchargement avant de passer au candidat suivant.',
     slskdQueuedTimeoutHint:
       'Durée d’attente dans la file d’envoi d’un autre utilisateur avant de passer à autre chose.',
-    slskdProfile: 'Profil de qualité',
-    slskdProfileHint:
-      'Un point de départ pour la liste des formats. Modifiez n’importe quel champ ci-dessous pour l’adapter.',
-    slskdProfileDefault: 'Par défaut',
-    slskdProfileLossless: 'Sans perte d’abord',
-    slskdProfileLossy: 'Avec perte uniquement',
-    slskdAdvanced: 'Réglage fin de la qualité et de la correspondance',
-    slskdAdvancedHint:
-      'Règles de débit supplémentaires, tentatives et délais. Désactivé, les règles de débit supplémentaires ne sont pas utilisées.',
-    slskdUnknownBitrate: 'Fichiers sans débit indiqué',
-    slskdUnknownBitrateHint:
-      'Certains utilisateurs de Soulseek ne partagent pas le débit. Par défaut, ces fichiers ne sont refusés qu’en mode strict avec un débit minimum.',
-    slskdUnknownAuto: 'Par défaut',
-    slskdUnknownAllow: 'Autoriser',
-    slskdUnknownReject: 'Refuser',
     slskdPreferBitrate: 'Essayer d’abord le débit le plus élevé',
     slskdPreferBitrateHint:
       'Parmi les fichiers suffisamment proches, commencer par la meilleure qualité plutôt que par le nom de fichier le plus proche.',
-    slskdFormatFloors: 'Débit minimum par format',
-    slskdFormatFloorsHint:
-      'Laissez vide pour utiliser le minimum ci-dessus. Les formats efficaces comme AAC (m4a) et Opus sonnent bien à des débits plus faibles que le MP3.',
-    slskdMaxBitrate: 'Débit maximum',
-    slskdMaxBitrateHint:
-      '0 accepte tout. Environ 400 ignore l’audio sans perte dans les fichiers .m4a (ALAC) et garde des fichiers légers.',
     slskdInPlace: 'Laisser les fichiers dans le dossier slskd',
     slskdInPlaceHint:
       'Activé : tague les fichiers sur place et conserve-les. Désactivé : copie et tague dans Téléchargements ; la source est supprimée uniquement après un import réussi. En cas d’échec, la source est conservée.',
@@ -2704,7 +2668,7 @@ export default {
     slskdLadderCellLabel: '{format}, {band} : débit minimal (kbps)',
     slskdLadderSearchHarder: 'Chercher plus à fond',
     slskdLadderSearchHarderHint:
-      'Quand la recherche normale ne trouve rien d’acceptable au-dessus de la première ligne, essaie d’autres formulations et attend plus longtemps les réponses avant d’utiliser les niveaux de dernier recours.',
+      'Quand la recherche normale ne trouve rien d’acceptable au-dessus de la première ligne, relance la recherche avec d’autres formulations, chaque recherche durant plus longtemps et acceptant plus de réponses, avant d’utiliser les niveaux de dernier recours.',
     slskdLadderTimers: 'Délais',
     slskdLadderTimersHint:
       'Chaque étape a son propre délai, pour qu’une recherche normale lente n’épuise jamais le temps des niveaux de dernier recours.',
@@ -4887,7 +4851,7 @@ export default {
     },
     hints: {
       no_results:
-        'Personne sur Soulseek ne partageait ce morceau lors de la recherche. Les morceaux rares n’y sont souvent pas, et un nouvel essai plus tard peut les trouver. Un Délai total plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) laisse plus de temps aux recherches.',
+        'Personne sur Soulseek ne partageait ce morceau lors de la recherche. Les morceaux rares n’y sont souvent pas, et un nouvel essai plus tard peut les trouver. Un délai Recherche normale plus long (Paramètres → Téléchargements et fichiers → Qualité slskd) laisse plus de temps aux recherches.',
       no_match:
         'Des copies sont revenues, mais aucune ne correspondait d’assez près au titre, à l’artiste et à la durée. Vérifiez les tags du morceau dans la bibliothèque ; aucun paramètre ne change cela. Les copies qui sont une autre version (mix, edit, live, remix…) sont écartées exprès, pour qu’une mauvaise version ne remplace jamais votre morceau.',
       weak_match:
@@ -4899,11 +4863,11 @@ export default {
       not_better:
         'Aucune copie trouvée n’était meilleure que la vraie qualité de votre morceau. Changer les paramètres n’aidera pas.',
       search_failed:
-        'slskd n’a pas lancé la recherche, ou elle a manqué de temps, souvent pendant que slskd se connecte encore à Soulseek. Réessayez ; un Délai total plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) peut aider.',
+        'slskd n’a pas lancé la recherche, ou elle a manqué de temps, souvent pendant que slskd se connecte encore à Soulseek. Réessayez ; un délai Recherche normale plus long (Paramètres → Téléchargements et fichiers → Qualité slskd) peut aider.',
       no_tags:
         'Le morceau n’a ni titre ni artiste à chercher. Ajoutez-les au fichier, puis appuyez sur Réessayer pour ce groupe. Changer les paramètres n’aidera pas.',
       transfer_failed:
-        'L’autre utilisateur a refusé le téléchargement, ou il n’est pas arrivé complet (les gens se déconnectent, les files sont longues). Réessayez plus tard ; un Délai total ou un Délai en file plus long (Paramètres → Sources audio → Réglage fin de la qualité et de la correspondance) peut aider.',
+        'L’autre utilisateur a refusé le téléchargement, ou il n’est pas arrivé complet (les gens se déconnectent, les files sont longues). Réessayez plus tard ; un délai Recherche normale ou un Délai en file plus long (Paramètres → Téléchargements et fichiers → Qualité slskd) peut aider.',
       tag_mismatch:
         'Les tags de la copie téléchargée nommaient un autre morceau, elle n’a donc pas été utilisée. Réessayer choisira peut-être une autre copie.',
       length_mismatch:

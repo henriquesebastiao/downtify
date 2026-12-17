@@ -79,7 +79,7 @@ A lista a legjobb szinttől a legrosszabbig megy:
 
 - Pipáld be a szintet az elfogadásához. A be nem pipált szint soha nem kerül használatra. A **Veszteségmentes**, a **Szemét** és az **Ismeretlen** alapból ki van kapcsolva.
 - Két vonal osztja a listát, mindkettőt a nyilakkal mozgathatod. Az **Alaposabb keresés, mielőtt e vonal alá menne** felett van a **Normál keresés**: a legmagasabb bepipált szint a cél, a vonal feletti legalacsonyabb a minimum.
-- A két vonal között van a **Végső megoldás**. Csak akkor jön, ha a normál keresés nem talált semmit, és bekapcsolt **Alaposabb keresés** esetén az alaposabb keresés után: több keresési megfogalmazás és hosszabb várakozás a válaszokra.
+- A két vonal között van a **Végső megoldás**. Csak akkor jön, ha a normál keresés nem talált semmit, és bekapcsolt **Alaposabb keresés** esetén az alaposabb keresés után: a keresés újra lefut több megfogalmazással, és mindegyik ilyen keresés tovább tart és több választ fogad el.
 - A **YouTube (következő forrás)** vonalnál a dal a [forrássorrend](#audio-sources-and-fallback-order) következő forrására megy. A vonal alatti szintek a **Tartalék**: csak akkor futnak, ha a későbbi források sem találják meg a dalt. A találat után elromló YouTube-letöltés nem tér vissza az slskd-hez.
 - Ha az slskd az egyetlen forrás, a tartalék szintek egyszerűen a végső megoldás után jönnek.
 
@@ -111,7 +111,7 @@ A **Beállítások → Letöltések és fájlok** alatti [Kerülendő formátumo
 
 Ha az slskd megtalálta a dalt, de csak olyan szinteken, amelyeket nem pipáltál be, a [Miért nem az slskd töltötte le](download-queue.md#why-slskd-wasnt-used) panel megmondja, melyik szintet látta (például `found only Poor`), így tudod, melyik pipát kell módosítani.
 
-**Frissítéskor.** A régi beállításaid (formátumprioritás, minimális bitrátek, szigorú formátumprioritás, **Csak a felsorolt formátumok**, a bitráta nélküli fájlokra vonatkozó szabály és a maximális bitráta) a frissítéskor átalakulnak, így az slskd ugyanazokat a fájlokat fogadja el, mint korábban. A próbálkozás sorrendje változik: a legjobb minőségi szint jön előbb. Ha a **Szigorú formátumprioritás** be volt kapcsolva, az első formátum minden szintjét továbbra is a következő formátum előtt próbálja (a lista megjegyzést mutat), amíg ki nem választasz egy **Kiindulópontot**. Az új telepítés az alapértelmezett létrával indul.
+**Frissítéskor.** A régi beállításaid (formátumprioritás, minimális bitrátek, szigorú formátumprioritás, **Csak a felsorolt formátumok** és a bitráta nélküli fájlokra vonatkozó szabály) a frissítéskor átalakulnak, így az slskd ugyanazokat a fájlokat fogadja el, mint korábban. Egy beállított maximális bitráta dönti el, hogy a **Veszteségmentes** kikapcsolva marad-e. A próbálkozás sorrendje változik: a legjobb minőségi szint jön előbb. Ha a **Szigorú formátumprioritás** be volt kapcsolva, az első formátum minden szintjét továbbra is a következő formátum előtt próbálja (a lista megjegyzést mutat), amíg ki nem választasz egy **Kiindulópontot**. Az új telepítés az alapértelmezett létrával indul.
 
 ### Ha az slskd nincs a Soulseek hálózaton
 

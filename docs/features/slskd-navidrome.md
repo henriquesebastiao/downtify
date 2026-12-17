@@ -96,7 +96,7 @@ The list runs from the best band to the worst:
 
 - Tick a band to accept it. An unticked band is never used. **Lossless**, **Trash** and **Unknown** are off by default.
 - Two lines split the list, and you can move each of them with the arrows. Above **Search harder before going below this line** is the **Normal search**: the highest ticked band is the aim and the lowest one above the line is the minimum.
-- Between the two lines is the **Last resort**. It is tried only after the normal search found nothing and, if **Search harder** is on, after searching harder: more search wordings and a longer wait for answers.
+- Between the two lines is the **Last resort**. It is tried only after the normal search found nothing and, if **Search harder** is on, after searching harder: the search runs again with more wordings, and each of those searches runs longer and accepts more answers.
 - At **YouTube (next source)** the song goes to the next source in the [source order](#audio-sources-and-fallback-order). The bands below this line are the **Backup**: they run only when the later sources can't find the song either. A YouTube download that breaks after a match does not come back to slskd.
 - If slskd is the only source, the Backup bands simply follow the Last resort.
 
@@ -128,7 +128,7 @@ The bands list marks **YouTube's best ≈ here**, between Mid and Low.
 
 When slskd found the song but only in bands you didn't tick, the [Why slskd wasn't used](download-queue.md#why-slskd-wasnt-used) panel says which band it saw (for example **found only Poor**), so you know which tick to change.
 
-**Upgrading.** Your old settings (format priority, minimum bitrates, strict format priority, **Only allow listed formats**, the rule for files with no bitrate and the maximum bitrate) are converted when you update, so slskd accepts the same files as before. What changes is the order of trying: the best quality band comes first. If you had **Strict format priority** on, every band of the first format is still tried before the next format (the list shows a note) until you pick a **Starting point**. A new install starts with the default ladder.
+**Upgrading.** Your old settings (format priority, minimum bitrates, strict format priority, **Only allow listed formats** and the rule for files with no bitrate) are converted when you update, so slskd accepts the same files as before. A maximum bitrate you had set decides whether **Lossless** stays off. What changes is the order of trying: the best quality band comes first. If you had **Strict format priority** on, every band of the first format is still tried before the next format (the list shows a note) until you pick a **Starting point**. A new install starts with the default ladder.
 
 ### When slskd is off the Soulseek network
 

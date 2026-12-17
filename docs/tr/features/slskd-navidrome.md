@@ -79,7 +79,7 @@ Liste en iyi seviyeden en kötüye doğru gider:
 
 - Bir seviyeyi kabul etmek için işaretleyin. İşaretlenmemiş seviye hiç kullanılmaz. **Kayıpsız**, **Çöp** ve **Bilinmiyor** varsayılan olarak kapalıdır.
 - İki çizgi listeyi böler ve her birini oklarla taşıyabilirsiniz. **Bu çizginin altına inmeden önce daha kapsamlı ara** çizgisinin üstü **Normal arama**dır: işaretli en yüksek seviye hedeftir, çizginin üstündeki en düşük seviye asgaridir.
-- İki çizginin arası **Son çare**dir. Yalnızca normal arama hiçbir şey bulamadıktan sonra ve **Daha kapsamlı ara** açıksa daha kapsamlı aradıktan sonra denenir: daha fazla arama ifadesi ve yanıtlar için daha uzun bekleme.
+- İki çizginin arası **Son çare**dir. Yalnızca normal arama hiçbir şey bulamadıktan sonra ve **Daha kapsamlı ara** açıksa daha kapsamlı aradıktan sonra denenir: arama daha fazla ifadeyle yeniden yapılır ve bu aramaların her biri daha uzun sürer ve daha fazla yanıt kabul eder.
 - **YouTube (sıradaki kaynak)** çizgisinde şarkı, [kaynak sırasındaki](#audio-sources-and-fallback-order) sonraki kaynağa gider. Bu çizginin altındaki seviyeler **Yedek**tir: yalnızca sonraki kaynaklar da şarkıyı bulamazsa çalışır. Eşleşmeden sonra bozulan bir YouTube indirmesi slskd'ye geri dönmez.
 - slskd tek kaynaksa yedek seviyeler doğrudan son çareden sonra gelir.
 
@@ -111,7 +111,7 @@ Seviye listesi, Orta ile Düşük arasında **YouTube'un en iyisi ≈ burada** i
 
 slskd şarkıyı buldu ama yalnızca işaretlemediğiniz seviyelerde bulduysa [slskd neden kullanılmadı](download-queue.md#why-slskd-wasnt-used) paneli gördüğü seviyeyi söyler (örneğin `found only Poor`); böylece hangi işareti değiştireceğinizi bilirsiniz.
 
-**Yükseltme.** Eski ayarlarınız (biçim önceliği, asgari bit hızları, katı biçim önceliği, **Yalnızca listelenen biçimlere izin ver**, bit hızı olmayan dosyalar kuralı ve azami bit hızı) güncellemede dönüştürülür; böylece slskd öncekiyle aynı dosyaları kabul eder. Değişen şey deneme sırasıdır: önce en iyi kalite seviyesi gelir. **Katı biçim önceliği** açıksa, bir **Başlangıç noktası** seçene kadar ilk biçimin tüm seviyeleri sonraki biçimden önce denenmeye devam eder (listede bir not görünür). Yeni kurulum varsayılan merdivenle başlar.
+**Yükseltme.** Eski ayarlarınız (biçim önceliği, asgari bit hızları, katı biçim önceliği, **Yalnızca listelenen biçimlere izin ver** ve bit hızı olmayan dosyalar kuralı) güncellemede dönüştürülür; böylece slskd öncekiyle aynı dosyaları kabul eder. Ayarladığınız bir azami bit hızı, **Kayıpsız** seviyesinin kapalı kalıp kalmayacağını belirler. Değişen şey deneme sırasıdır: önce en iyi kalite seviyesi gelir. **Katı biçim önceliği** açıksa, bir **Başlangıç noktası** seçene kadar ilk biçimin tüm seviyeleri sonraki biçimden önce denenmeye devam eder (listede bir not görünür). Yeni kurulum varsayılan merdivenle başlar.
 
 ### slskd, Soulseek ağının dışındayken
 

@@ -789,8 +789,9 @@ export default {
       low_confidence:
         '找到了相近的文件，但低于防止错歌（混音、现场版）的阈值。',
       quality_filtered:
-        '找到了匹配的文件，但都没通过格式和码率规则。允许更多格式、降低最低码率或允许未标码率的文件即可放行。',
-      timeout: '已选中文件，但没有按时到达。请调高总超时或排队超时。',
+        '找到了匹配的文件，但都没通过格式和码率规则。在 下载与文件 → slskd 音质 中勾选更低的档位或其他格式即可放行。',
+      timeout:
+        '已选中文件，但没有按时到达。请在 下载与文件 → slskd 音质 中调高“普通搜索”时限或“排队超时”。',
       transfer_failed:
         '选中的文件都被拒绝或没能完整到达（对方离线、排队太长）。增加候选尝试次数可尝试更多文件。',
       tag_mismatch:
@@ -2354,19 +2355,8 @@ export default {
     deemixLocal: 'Downtify 中对应的同一文件夹（支持只读）',
     deemixQuality: '音频质量',
     slskdTitle: 'slskd',
-    slskdFormats: '格式优先级',
-    slskdFormatsHint:
-      '用逗号分隔扩展名，并按优先级从高到低排列（例如 flac, mp3）。',
-    slskdMinBitrate: '有损格式的最低比特率',
-    slskdMinBitrateHint:
-      '报告的比特率较低的有损文件会被跳过。未报告比特率的文件仍会被接受，除非开启了严格格式优先级。严格模式下 FLAC 不受此限制。',
     slskdAttempts: '候选尝试次数',
     slskdAttemptsHint: '严格模式下每种格式尝试此数量的候选；否则为总数。',
-    slskdStrictPriority: '严格格式优先级',
-    slskdStrictPriorityHint:
-      '按顺序尝试列出的格式，并在每种格式内按匹配度排序。',
-    slskdWhitelist: '仅允许列出的格式',
-    slskdWhitelistHint: '拒绝扩展名不在格式列表中的结果。',
     slskdHint:
       '通过你的 slskd 服务器从 Soulseek 下载。找不到的歌曲会尝试下一个来源。',
     slskdEnabled: '使用 slskd',
@@ -2375,34 +2365,12 @@ export default {
     slskdKey: 'API 密钥',
     slskdFolder: 'slskd 下载文件夹',
     slskdFolderHint: '填写 Downtify 容器内的路径，而非宿主机路径。',
-    slskdTimeout: '总超时',
     slskdQueuedTimeout: '排队超时',
-    slskdTimeoutHint: '单次下载允许的最长时间，超时后尝试下一个候选。',
     slskdQueuedTimeoutHint:
       '在其他用户的上传队列中等待的最长时间，超时后换下一个。',
-    slskdProfile: '质量方案',
-    slskdProfileHint: '格式列表的起点。可随意修改下方任何字段。',
-    slskdProfileDefault: '默认',
-    slskdProfileLossless: '无损优先',
-    slskdProfileLossy: '仅有损',
-    slskdAdvanced: '微调质量与匹配',
-    slskdAdvancedHint:
-      '额外的比特率规则、候选尝试次数和超时设置。关闭时不使用额外的比特率规则。',
-    slskdUnknownBitrate: '未标明比特率的文件',
-    slskdUnknownBitrateHint:
-      '部分 Soulseek 用户不共享比特率。默认仅在设置了最低比特率的严格模式下拒绝这些文件。',
-    slskdUnknownAuto: '默认',
-    slskdUnknownAllow: '允许',
-    slskdUnknownReject: '拒绝',
     slskdPreferBitrate: '优先尝试最高比特率',
     slskdPreferBitrateHint:
       '在匹配度足够的文件中，优先选择音质最好的，而不是文件名最接近的。',
-    slskdFormatFloors: '各格式最低比特率',
-    slskdFormatFloorsHint:
-      '留空则使用上方的最低值。AAC (m4a) 和 Opus 等高效格式在比 MP3 更低的比特率下也有好音质。',
-    slskdMaxBitrate: '最高比特率',
-    slskdMaxBitrateHint:
-      '0 表示不限制。设为约 400 可跳过 .m4a 文件中的无损音频 (ALAC)，并让文件保持较小。',
     slskdInPlace: '将文件保留在 slskd 文件夹中',
     slskdInPlaceHint:
       '开启：在原位置写入标签并保留文件。关闭：复制并标记到下载文件夹；仅在成功导入后删除源文件。复制、标记或验证失败时会保留源文件。',
@@ -2472,7 +2440,7 @@ export default {
     slskdLadderCellLabel: '{format}，{band}：最低码率（kbps）',
     slskdLadderSearchHarder: '更仔细地搜索',
     slskdLadderSearchHarderHint:
-      '当普通搜索在第一条线以上找不到可接受的文件时，先尝试更多搜索写法并更久地等待回应，再使用最后手段的档位。',
+      '当普通搜索在第一条线以上找不到可接受的文件时，先用更多搜索写法重新搜索，每次搜索时间更长、接受更多回应，再使用最后手段的档位。',
     slskdLadderTimers: '时间限制',
     slskdLadderTimersHint:
       '每一步都有自己的时间限制，慢吞吞的普通搜索不会用光最后手段档位的时间。',
@@ -4490,7 +4458,7 @@ export default {
     },
     hints: {
       no_results:
-        '搜索时 Soulseek 上没有人分享这首歌。冷门歌曲常常不在那里，稍后重试可能会找到。在 设置 → 音频来源 → 微调质量与匹配 中加长“总超时”，可以给搜索更多时间。',
+        '搜索时 Soulseek 上没有人分享这首歌。冷门歌曲常常不在那里，稍后重试可能会找到。在 设置 → 下载与文件 → slskd 音质 中加长“普通搜索”时限，可以给搜索更多时间。',
       no_match:
         '找到了副本，但没有一个与标题、艺人和时长足够吻合。请检查音乐库中这首歌的标签；任何设置都改变不了这一点。属于其他版本的副本（mix、edit、live、remix…）会被有意跳过，以免错误的版本替换你的歌曲。',
       weak_match:
@@ -4502,11 +4470,11 @@ export default {
       not_better:
         '找到的副本都不比你这首歌的真实音质更好。更改设置也无济于事。',
       search_failed:
-        'slskd 没有执行搜索，或者超时了，常见于 slskd 仍在连接 Soulseek 的时候。请重试；在 设置 → 音频来源 → 微调质量与匹配 中加长“总超时”可能有帮助。',
+        'slskd 没有执行搜索，或者超时了，常见于 slskd 仍在连接 Soulseek 的时候。请重试；在 设置 → 下载与文件 → slskd 音质 中加长“普通搜索”时限可能有帮助。',
       no_tags:
         '这首歌没有可供搜索的标题或艺人。请先给文件补上，再点击这一组的“重试”。更改设置也无济于事。',
       transfer_failed:
-        '对方拒绝了下载，或者文件没有完整传来（有人下线，排队太长）。请稍后重试；在 设置 → 音频来源 → 微调质量与匹配 中加长“总超时”或“排队超时”可能有帮助。',
+        '对方拒绝了下载，或者文件没有完整传来（有人下线，排队太长）。请稍后重试；在 设置 → 下载与文件 → slskd 音质 中加长“普通搜索”时限或“排队超时”可能有帮助。',
       tag_mismatch:
         '下载的副本标签写的是另一首歌，所以没有使用。重试可能会选中另一个副本。',
       length_mismatch:

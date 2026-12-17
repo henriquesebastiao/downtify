@@ -797,8 +797,9 @@ export default {
       low_confidence:
         '找到了相近的檔案，但低於防止錯歌（混音、現場版）的門檻。',
       quality_filtered:
-        '找到了相符的檔案，但都沒通過格式和位元率規則。允許更多格式、降低最低位元率或允許未標位元率的檔案即可放行。',
-      timeout: '已選中檔案，但沒有按時到達。請調高總逾時或排隊逾時。',
+        '找到了相符的檔案，但都沒通過格式和位元率規則。在 下載與檔案 → slskd 音質 中勾選更低的等級或其他格式即可放行。',
+      timeout:
+        '已選中檔案，但沒有按時到達。請在 下載與檔案 → slskd 音質 中調高「一般搜尋」時限或「排隊逾時時間」。',
       transfer_failed:
         '選中的檔案都被拒絕或沒能完整到達（對方離線、排隊太長）。增加候選嘗試次數可嘗試更多檔案。',
       tag_mismatch:
@@ -2382,20 +2383,9 @@ export default {
     deemixLocal: 'Downtify 內的同一資料夾（支援唯讀）',
     deemixQuality: '音質',
     slskdTitle: 'slskd',
-    slskdFormats: '格式優先順序',
-    slskdFormatsHint:
-      '以逗號分隔副檔名，優先順序最高的放最前面（例如 flac, mp3）。',
-    slskdMinBitrate: '失真格式最低位元率',
-    slskdMinBitrateHint:
-      '回報位元率較低的失真檔案會被略過。未回報位元率的檔案仍會被接受，除非開啟了嚴格格式優先順序。嚴格模式下 FLAC 不受此限制。',
     slskdAttempts: '候選嘗試次數',
     slskdAttemptsHint:
       '在嚴格模式下，每種格式會嘗試這麼多個候選項目；否則這是總數。',
-    slskdStrictPriority: '嚴格格式優先順序',
-    slskdStrictPriorityHint:
-      '依序嘗試列出的每種格式，並在各格式內排序比對結果。',
-    slskdWhitelist: '只允許列出的格式',
-    slskdWhitelistHint: '拒絕副檔名不在格式清單內的結果。',
     slskdHint:
       '透過你的 slskd 伺服器從 Soulseek 下載。找不到的歌曲會改用下一個來源。',
     slskdEnabled: '使用 slskd',
@@ -2404,34 +2394,12 @@ export default {
     slskdKey: 'API 金鑰',
     slskdFolder: 'slskd 下載資料夾',
     slskdFolderHint: 'Downtify 容器內的路徑，不是主機上的路徑。',
-    slskdTimeout: '總逾時時間',
     slskdQueuedTimeout: '排隊逾時時間',
-    slskdTimeoutHint: '單次下載允許的最長時間，逾時後嘗試下一個候選。',
     slskdQueuedTimeoutHint:
       '在其他使用者的上傳佇列中等待的最長時間，逾時後換下一個。',
-    slskdProfile: '品質設定檔',
-    slskdProfileHint: '格式清單的起點。可隨意修改下方任何欄位。',
-    slskdProfileDefault: '預設',
-    slskdProfileLossless: '無損優先',
-    slskdProfileLossy: '僅失真格式',
-    slskdAdvanced: '微調品質與比對',
-    slskdAdvancedHint:
-      '額外的位元率規則、候選嘗試次數和逾時設定。關閉時不使用額外的位元率規則。',
-    slskdUnknownBitrate: '未標示位元率的檔案',
-    slskdUnknownBitrateHint:
-      '部分 Soulseek 使用者不分享位元率。預設僅在設定了最低位元率的嚴格模式下拒絕這些檔案。',
-    slskdUnknownAuto: '預設',
-    slskdUnknownAllow: '允許',
-    slskdUnknownReject: '拒絕',
     slskdPreferBitrate: '優先嘗試最高位元率',
     slskdPreferBitrateHint:
       '在比對度足夠的檔案中，優先選擇音質最好的，而不是檔名最接近的。',
-    slskdFormatFloors: '各格式最低位元率',
-    slskdFormatFloorsHint:
-      '留空則使用上方的最低值。AAC (m4a) 和 Opus 等高效格式在比 MP3 更低的位元率下也有好音質。',
-    slskdMaxBitrate: '最高位元率',
-    slskdMaxBitrateHint:
-      '0 表示不限制。設為約 400 可略過 .m4a 檔案中的無損音訊 (ALAC)，並讓檔案保持較小。',
     slskdInPlace: '將檔案留在 slskd 資料夾',
     slskdInPlaceHint:
       '開啟：直接在原處寫入標籤並保留檔案。關閉：複製到下載資料夾並寫入標籤，成功匯入後移除來源檔案。複製、寫入標籤或驗證失敗時會保留來源檔案。',
@@ -2501,7 +2469,7 @@ export default {
     slskdLadderCellLabel: '{format}，{band}：最低位元率（kbps）',
     slskdLadderSearchHarder: '更仔細地搜尋',
     slskdLadderSearchHarderHint:
-      '當一般搜尋在第一條線以上找不到可接受的檔案時，先嘗試更多搜尋寫法並更久地等待回應，再使用最後手段的等級。',
+      '當一般搜尋在第一條線以上找不到可接受的檔案時，先用更多搜尋寫法重新搜尋，每次搜尋時間更長、接受更多回應，再使用最後手段的等級。',
     slskdLadderTimers: '時間限制',
     slskdLadderTimersHint:
       '每一步都有自己的時間限制，緩慢的一般搜尋不會用光最後手段等級的時間。',
@@ -4545,7 +4513,7 @@ export default {
     },
     hints: {
       no_results:
-        '搜尋時 Soulseek 上沒有人分享這首歌。冷門歌曲常常不在那裡，稍後重試可能會找到。在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」，可以給搜尋更多時間。',
+        '搜尋時 Soulseek 上沒有人分享這首歌。冷門歌曲常常不在那裡，稍後重試可能會找到。在 設定 → 下載與檔案 → slskd 音質 中加長「一般搜尋」時限，可以給搜尋更多時間。',
       no_match:
         '有找到副本，但沒有一個與標題、演出者和長度夠相符。請檢查媒體庫中這首歌的標籤；任何設定都改變不了這點。屬於其他版本的副本（mix、edit、live、remix…）會被刻意略過，以免錯誤的版本取代你的歌曲。',
       weak_match:
@@ -4557,11 +4525,11 @@ export default {
       not_better:
         '找到的副本都不比你這首歌的真實音質更好。更改設定也沒有幫助。',
       search_failed:
-        'slskd 沒有執行搜尋，或是逾時了，常發生在 slskd 仍在連線 Soulseek 的時候。請重試；在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」可能有幫助。',
+        'slskd 沒有執行搜尋，或是逾時了，常發生在 slskd 仍在連線 Soulseek 的時候。請重試；在 設定 → 下載與檔案 → slskd 音質 中加長「一般搜尋」時限可能有幫助。',
       no_tags:
         '這首歌沒有可供搜尋的標題或演出者。請先替檔案補上，再按這一組的「重試」。更改設定也沒有幫助。',
       transfer_failed:
-        '對方拒絕了下載，或檔案沒有完整傳來（有人離線、排隊太長）。請稍後重試；在 設定 → 音訊來源 → 微調品質與比對 中加長「總逾時時間」或「排隊逾時時間」可能有幫助。',
+        '對方拒絕了下載，或檔案沒有完整傳來（有人離線、排隊太長）。請稍後重試；在 設定 → 下載與檔案 → slskd 音質 中加長「一般搜尋」時限或「排隊逾時時間」可能有幫助。',
       tag_mismatch:
         '下載的副本標籤寫的是另一首歌，所以沒有使用。重試可能會選到另一個副本。',
       length_mismatch:

@@ -848,9 +848,9 @@ export default {
       low_confidence:
         'Apareció un archivo parecido, pero por debajo del umbral que evita canciones equivocadas (remixes, versiones en directo).',
       quality_filtered:
-        'Se encontraron archivos que coincidían, pero ninguno pasó las reglas de formato y bitrate. Permitir más formatos, un bitrate mínimo más bajo o archivos sin bitrate indicado los deja pasar.',
+        'Se encontraron archivos que coincidían, pero ninguno pasó las reglas de formato y bitrate. Marca un nivel más bajo u otro formato en Descargas y archivos → Calidad de slskd para dejarlos pasar.',
       timeout:
-        'Se eligió un archivo, pero no llegó a tiempo. Sube el tiempo límite total o en cola.',
+        'Se eligió un archivo, pero no llegó a tiempo. Sube el tiempo límite de Búsqueda normal o el Tiempo de espera en cola en Descargas y archivos → Calidad de slskd.',
       transfer_failed:
         'Cada archivo elegido fue rechazado o nunca llegó completo (usuarios desconectados, colas largas). Más intentos de candidatos prueban más archivos.',
       tag_mismatch:
@@ -2557,21 +2557,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: 'Prioridad de formatos',
-    slskdFormatsHint:
-      'Extensiones separadas por comas, primero la de mayor prioridad (por ejemplo, flac, mp3).',
-    slskdMinBitrate: 'Bitrate mínimo para formatos con pérdida',
-    slskdMinBitrateHint:
-      'Se omiten los archivos con pérdida que informan un bitrate menor. Los que no informan ninguno se siguen permitiendo, salvo con la prioridad estricta de formato activada. En modo estricto, FLAC está exento.',
     slskdAttempts: 'Intentos de candidatos',
     slskdAttemptsHint:
       'En modo estricto, se prueban tantos candidatos por formato; de lo contrario, es el total.',
-    slskdStrictPriority: 'Prioridad estricta de formatos',
-    slskdStrictPriorityHint:
-      'Prueba cada formato en orden y clasifica las coincidencias dentro de cada uno.',
-    slskdWhitelist: 'Permitir solo los formatos indicados',
-    slskdWhitelistHint:
-      'Rechaza resultados con extensiones que no estén en la lista.',
     slskdHint:
       'Descarga de Soulseek a través de tu servidor slskd. Lo que no encuentre pasa a la siguiente fuente.',
     slskdEnabled: 'Usar slskd',
@@ -2581,36 +2569,12 @@ export default {
     slskdFolder: 'Carpeta de descargas de slskd',
     slskdFolderHint:
       'La ruta dentro del contenedor de Downtify, no en el host.',
-    slskdTimeout: 'Tiempo de espera total',
     slskdQueuedTimeout: 'Tiempo de espera en cola',
-    slskdTimeoutHint:
-      'Cuánto puede tardar una descarga antes de probar el siguiente candidato.',
     slskdQueuedTimeoutHint:
       'Cuánto esperar en la cola de subida de otro usuario antes de pasar al siguiente.',
-    slskdProfile: 'Perfil de calidad',
-    slskdProfileHint:
-      'Un punto de partida para la lista de formatos. Cambia cualquier campo de abajo para personalizarlo.',
-    slskdProfileDefault: 'Predeterminado',
-    slskdProfileLossless: 'Primero sin pérdida',
-    slskdProfileLossy: 'Solo con pérdida',
-    slskdAdvanced: 'Ajuste fino de calidad y coincidencia',
-    slskdAdvancedHint:
-      'Reglas extra de bitrate, intentos de candidatos y tiempos de espera. Desactivado, las reglas extra de bitrate no se usan.',
-    slskdUnknownBitrate: 'Archivos sin bitrate indicado',
-    slskdUnknownBitrateHint:
-      'Algunos usuarios de Soulseek no comparten el bitrate. Por defecto se rechazan solo en modo estricto con un bitrate mínimo.',
-    slskdUnknownAuto: 'Predeterminado',
-    slskdUnknownAllow: 'Permitir',
-    slskdUnknownReject: 'Rechazar',
     slskdPreferBitrate: 'Probar primero el bitrate más alto',
     slskdPreferBitrateHint:
       'Entre los archivos que coinciden lo suficiente, empezar por la mejor calidad en lugar del nombre de archivo más parecido.',
-    slskdFormatFloors: 'Bitrate mínimo por formato',
-    slskdFormatFloorsHint:
-      'Déjalo en blanco para usar el mínimo de arriba. Formatos eficientes como AAC (m4a) y Opus suenan bien con bitrates menores que MP3.',
-    slskdMaxBitrate: 'Bitrate máximo',
-    slskdMaxBitrateHint:
-      '0 permite cualquiera. Unos 400 omiten el audio sin pérdida dentro de archivos .m4a (ALAC) y mantienen los archivos pequeños.',
     slskdInPlace: 'Dejar los archivos en la carpeta de slskd',
     slskdInPlaceHint:
       'Activado: etiqueta los archivos en su ubicación y consérvalos. Desactivado: cópialos y etiquétalos en Descargas; elimina el origen solo tras una importación correcta. Si falla, conserva el origen.',
@@ -2682,7 +2646,7 @@ export default {
     slskdLadderCellLabel: '{format}, {band}: tasa de bits mínima (kbps)',
     slskdLadderSearchHarder: 'Buscar más a fondo',
     slskdLadderSearchHarderHint:
-      'Cuando la búsqueda normal no encuentra nada aceptable por encima de la primera línea, prueba más formas de buscar y espera más respuestas antes de usar los niveles de último recurso.',
+      'Cuando la búsqueda normal no encuentra nada aceptable por encima de la primera línea, vuelve a buscar con más formas de búsqueda, cada una más larga y aceptando más respuestas, antes de usar los niveles de último recurso.',
     slskdLadderTimers: 'Límites de tiempo',
     slskdLadderTimersHint:
       'Cada paso tiene su propio límite de tiempo, así una búsqueda normal lenta nunca agota el tiempo de los niveles de último recurso.',
@@ -4861,7 +4825,7 @@ export default {
     },
     hints: {
       no_results:
-        'Nadie en Soulseek compartía esta canción cuando se buscó. Las canciones raras a menudo no están allí, y otro intento más tarde puede encontrarlas. Un Tiempo de espera total más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) da más tiempo a las búsquedas.',
+        'Nadie en Soulseek compartía esta canción cuando se buscó. Las canciones raras a menudo no están allí, y otro intento más tarde puede encontrarlas. Un tiempo límite de Búsqueda normal más largo (Ajustes → Descargas y archivos → Calidad de slskd) da más tiempo a las búsquedas.',
       no_match:
         'Llegaron copias, pero ninguna coincidía lo bastante con el título, el artista y la duración. Revisa las etiquetas de la canción en la biblioteca; ningún ajuste cambia esto. Las copias que son otra versión (mix, edit, en vivo, remix…) se omiten a propósito, para que una versión equivocada nunca reemplace tu canción.',
       weak_match:
@@ -4873,11 +4837,11 @@ export default {
       not_better:
         'Ninguna copia encontrada era mejor que la calidad real de tu canción. Cambiar los ajustes no ayudará.',
       search_failed:
-        'slskd no hizo la búsqueda o se le acabó el tiempo, a menudo mientras slskd aún se conecta a Soulseek. Reintenta; un Tiempo de espera total más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) puede ayudar.',
+        'slskd no hizo la búsqueda o se le acabó el tiempo, a menudo mientras slskd aún se conecta a Soulseek. Reintenta; un tiempo límite de Búsqueda normal más largo (Ajustes → Descargas y archivos → Calidad de slskd) puede ayudar.',
       no_tags:
         'La canción no tiene título ni artista para buscar. Añádelos al archivo y luego pulsa Reintentar en este grupo. Cambiar los ajustes no ayudará.',
       transfer_failed:
-        'El otro usuario rechazó la descarga o no llegó completa (la gente se desconecta, las colas son largas). Reintenta más tarde; un Tiempo de espera total o un Tiempo de espera en cola más largo (Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia) puede ayudar.',
+        'El otro usuario rechazó la descarga o no llegó completa (la gente se desconecta, las colas son largas). Reintenta más tarde; un tiempo límite de Búsqueda normal o un Tiempo de espera en cola más largo (Ajustes → Descargas y archivos → Calidad de slskd) puede ayudar.',
       tag_mismatch:
         'Las etiquetas de la copia descargada nombraban otra canción, así que no se usó. Reintentar puede elegir otra copia.',
       length_mismatch:

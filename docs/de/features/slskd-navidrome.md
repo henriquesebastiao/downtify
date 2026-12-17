@@ -79,7 +79,7 @@ Die Liste läuft von der besten zur schlechtesten Stufe:
 
 - Hake eine Stufe an, um sie zu akzeptieren. Eine nicht angehakte Stufe wird nie verwendet. **Verlustfrei**, **Schrott** und **Unbekannt** sind standardmäßig aus.
 - Zwei Linien teilen die Liste, und du kannst jede mit den Pfeilen verschieben. Über **Gründlicher suchen, bevor es unter diese Linie geht** liegt die **Normale Suche**: Die höchste angehakte Stufe ist das Ziel, die niedrigste über der Linie das Minimum.
-- Zwischen den beiden Linien liegt der **Letzte Ausweg**. Er kommt erst dran, wenn die normale Suche nichts gefunden hat und, bei eingeschaltetem **Gründlicher suchen**, nach gründlicherer Suche: mehr Suchformulierungen und längeres Warten auf Antworten.
+- Zwischen den beiden Linien liegt der **Letzte Ausweg**. Er kommt erst dran, wenn die normale Suche nichts gefunden hat und, bei eingeschaltetem **Gründlicher suchen**, nach gründlicherer Suche: Es wird mit mehr Suchformulierungen erneut gesucht, und jede dieser Suchen läuft länger und nimmt mehr Antworten an.
 - Bei **YouTube (nächste Quelle)** geht der Song an die nächste Quelle der [Quellenreihenfolge](#audio-sources-and-fallback-order). Die Stufen unter dieser Linie sind die **Reserve**: Sie laufen nur, wenn auch die späteren Quellen den Song nicht finden. Ein YouTube-Download, der nach einem Treffer scheitert, kommt nicht zu slskd zurück.
 - Ist slskd die einzige Quelle, folgen die Reserve-Stufen einfach auf den letzten Ausweg.
 
@@ -111,7 +111,7 @@ Die Stufenliste markiert **YouTubes Bestes ≈ hier**, zwischen Mittel und Niedr
 
 Hat slskd den Song gefunden, aber nur in Stufen, die du nicht angehakt hast, nennt das Feld [Warum slskd nicht genutzt wurde](download-queue.md#why-slskd-wasnt-used) die beste gesehene Stufe (zum Beispiel `found only Poor`), damit du weißt, welchen Haken du ändern musst.
 
-**Beim Update.** Deine alten Einstellungen (Formatpriorität, Mindestbitraten, strikte Formatpriorität, **Nur gelistete Formate erlauben**, die Regel für Dateien ohne Bitrate und die Höchstbitrate) werden beim Update umgewandelt, sodass slskd dieselben Dateien akzeptiert wie vorher. Geändert hat sich die Reihenfolge des Versuchens: Die beste Qualitätsstufe kommt zuerst. Hattest du **Strikte Formatpriorität** an, werden weiterhin alle Stufen des ersten Formats vor dem nächsten Format versucht (die Liste zeigt einen Hinweis), bis du einen **Ausgangspunkt** wählst. Eine Neuinstallation startet mit der Standardleiter.
+**Beim Update.** Deine alten Einstellungen (Formatpriorität, Mindestbitraten, strikte Formatpriorität, **Nur gelistete Formate erlauben** und die Regel für Dateien ohne Bitrate) werden beim Update umgewandelt, sodass slskd dieselben Dateien akzeptiert wie vorher. Eine gesetzte Höchstbitrate entscheidet, ob **Verlustfrei** aus bleibt. Geändert hat sich die Reihenfolge des Versuchens: Die beste Qualitätsstufe kommt zuerst. Hattest du **Strikte Formatpriorität** an, werden weiterhin alle Stufen des ersten Formats vor dem nächsten Format versucht (die Liste zeigt einen Hinweis), bis du einen **Ausgangspunkt** wählst. Eine Neuinstallation startet mit der Standardleiter.
 
 ### Wenn slskd nicht im Soulseek-Netzwerk ist
 

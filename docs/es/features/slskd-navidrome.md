@@ -79,7 +79,7 @@ La lista va del mejor nivel al peor:
 
 - Marca un nivel para aceptarlo. Un nivel sin marcar no se usa nunca. **Sin pérdida**, **Basura** y **Desconocida** están desactivados por defecto.
 - Dos líneas dividen la lista y puedes mover cada una con las flechas. Encima de **Buscar más a fondo antes de bajar de esta línea** está la **Búsqueda normal**: el nivel marcado más alto es el objetivo y el más bajo por encima de la línea es el mínimo.
-- Entre las dos líneas está el **Último recurso**. Solo se prueba cuando la búsqueda normal no encontró nada y, si **Buscar más a fondo** está activado, tras buscar más a fondo: más formas de formular la búsqueda y más espera por las respuestas.
+- Entre las dos líneas está el **Último recurso**. Solo se prueba cuando la búsqueda normal no encontró nada y, si **Buscar más a fondo** está activado, tras buscar más a fondo: se vuelve a buscar con más formas de formular la búsqueda, y cada una de esas búsquedas dura más y acepta más respuestas.
 - En **YouTube (siguiente fuente)** la canción pasa a la siguiente fuente del [orden de fuentes](#audio-sources-and-fallback-order). Los niveles por debajo de esta línea son la **Reserva**: se usan solo cuando las fuentes posteriores tampoco encuentran la canción. Una descarga de YouTube que falla tras encontrar coincidencia no vuelve a slskd.
 - Si slskd es la única fuente, los niveles de reserva simplemente siguen al último recurso.
 
@@ -111,7 +111,7 @@ La lista de niveles marca **Lo mejor de YouTube ≈ aquí**, entre Media y Baja.
 
 Cuando slskd encontró la canción pero solo en niveles que no marcaste, el panel [Por qué no se usó slskd](download-queue.md#why-slskd-wasnt-used) indica el nivel que vio (por ejemplo `found only Poor`), para que sepas qué casilla cambiar.
 
-**Al actualizar.** Tus ajustes anteriores (prioridad de formatos, bitrates mínimos, prioridad estricta de formatos, **Permitir solo los formatos de la lista**, la regla de archivos sin bitrate y el bitrate máximo) se convierten al actualizar, de modo que slskd acepta los mismos archivos que antes. Lo que cambia es el orden de prueba: primero el mejor nivel de calidad. Si tenías la **Prioridad estricta de formatos** activada, todos los niveles del primer formato se siguen probando antes del siguiente formato (la lista muestra una nota) hasta que elijas un **Punto de partida**. Una instalación nueva empieza con la escalera por defecto.
+**Al actualizar.** Tus ajustes anteriores (prioridad de formatos, bitrates mínimos, prioridad estricta de formatos, **Permitir solo los formatos de la lista** y la regla de archivos sin bitrate) se convierten al actualizar, de modo que slskd acepta los mismos archivos que antes. Un bitrate máximo que tuvieras puesto decide si **Sin pérdida** queda desactivado. Lo que cambia es el orden de prueba: primero el mejor nivel de calidad. Si tenías la **Prioridad estricta de formatos** activada, todos los niveles del primer formato se siguen probando antes del siguiente formato (la lista muestra una nota) hasta que elijas un **Punto de partida**. Una instalación nueva empieza con la escalera por defecto.
 
 ### Cuando slskd está fuera de la red Soulseek
 

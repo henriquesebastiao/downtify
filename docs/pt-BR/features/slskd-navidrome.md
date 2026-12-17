@@ -79,7 +79,7 @@ A lista vai da melhor faixa para a pior:
 
 - Marque uma faixa para aceitá-la. Uma faixa desmarcada nunca é usada. **Sem perda**, **Lixo** e **Desconhecida** vêm desligadas por padrão.
 - Duas linhas dividem a lista, e você move cada uma com as setas. Acima de **Buscar mais a fundo antes de descer desta linha** fica a **Busca normal**: a faixa marcada mais alta é o alvo e a mais baixa acima da linha é o mínimo.
-- Entre as duas linhas fica o **Último recurso**. Ele só é tentado depois que a busca normal não achou nada e, se **Buscar mais a fundo** estiver ligado, depois de buscar mais a fundo: mais formas de escrever a busca e uma espera maior pelas respostas.
+- Entre as duas linhas fica o **Último recurso**. Ele só é tentado depois que a busca normal não achou nada e, se **Buscar mais a fundo** estiver ligado, depois de buscar mais a fundo: a busca roda de novo com mais formas de escrever, e cada uma dessas buscas dura mais e aceita mais respostas.
 - Em **YouTube (próxima fonte)** a música passa para a próxima fonte da [ordem das fontes](#audio-sources-and-fallback-order). As faixas abaixo desta linha são a **Reserva**: só rodam quando as fontes seguintes também não encontram a música. Um download do YouTube que falha depois de uma correspondência não volta ao slskd.
 - Se o slskd for a única fonte, as faixas de reserva simplesmente vêm depois do último recurso.
 
@@ -111,7 +111,7 @@ A lista de faixas marca **O melhor do YouTube ≈ aqui**, entre Média e Baixa.
 
 Quando o slskd achou a música, mas só em faixas que você não marcou, o painel [Por que o slskd não foi usado](download-queue.md#why-slskd-wasnt-used) diz qual faixa ele viu (por exemplo `found only Poor`), para você saber qual marca mudar.
 
-**Ao atualizar.** Suas configurações antigas (prioridade de formatos, bitrates mínimos, prioridade estrita de formatos, **Permitir só os formatos listados**, a regra para arquivos sem bitrate e o bitrate máximo) são convertidas na atualização, então o slskd aceita os mesmos arquivos de antes. O que muda é a ordem de tentativa: a melhor faixa de qualidade vem primeiro. Se você tinha a **Prioridade estrita de formatos** ligada, todas as faixas do primeiro formato continuam sendo tentadas antes do formato seguinte (a lista mostra um aviso) até você escolher um **Ponto de partida**. Uma instalação nova começa com a escada padrão.
+**Ao atualizar.** Suas configurações antigas (prioridade de formatos, bitrates mínimos, prioridade estrita de formatos, **Permitir só os formatos listados** e a regra para arquivos sem bitrate) são convertidas na atualização, então o slskd aceita os mesmos arquivos de antes. Um bitrate máximo que você tinha definido decide se **Sem perda** fica desligado. O que muda é a ordem de tentativa: a melhor faixa de qualidade vem primeiro. Se você tinha a **Prioridade estrita de formatos** ligada, todas as faixas do primeiro formato continuam sendo tentadas antes do formato seguinte (a lista mostra um aviso) até você escolher um **Ponto de partida**. Uma instalação nova começa com a escada padrão.
 
 ### Quando o slskd está fora da rede Soulseek
 

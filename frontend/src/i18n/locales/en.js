@@ -831,9 +831,9 @@ export default {
       low_confidence:
         'A close file turned up, but scored below the match threshold that protects against wrong songs (remixes, live versions).',
       quality_filtered:
-        'Matching files were found, but none passed the format and bitrate rules. Allowing more formats, a lower minimum bitrate, or files with no listed bitrate lets them through.',
+        'Matching files were found, but none passed the format and bitrate rules. Tick a lower band or another format in Downloads & files → slskd quality to let them through.',
       timeout:
-        "A file was picked but didn't arrive in time. Raise the total or queued timeout.",
+        "A file was picked but didn't arrive in time. Raise the Normal search time limit or the Queued timeout in Downloads & files → slskd quality.",
       transfer_failed:
         'Every file picked was refused or never arrived complete (peers going offline, long queues). Raising Candidate attempts tries more files.',
       tag_mismatch:
@@ -2489,21 +2489,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: 'Format priority',
-    slskdFormatsHint:
-      'Comma-separated extensions, highest priority first (for example, flac, mp3).',
-    slskdMinBitrate: 'Minimum lossy bitrate',
-    slskdMinBitrateHint:
-      'Lossy files that report a lower bitrate are skipped. Files that report none are still allowed unless strict format priority is on. FLAC is exempt in strict mode.',
     slskdAttempts: 'Candidate attempts',
     slskdAttemptsHint:
       'In strict mode, this many candidates are tried per format; otherwise this is the total.',
-    slskdStrictPriority: 'Strict format priority',
-    slskdStrictPriorityHint:
-      'Try each listed format in order, ranking matches within each format.',
-    slskdWhitelist: 'Only allow listed formats',
-    slskdWhitelistHint:
-      'Reject results whose extension is not in the format list.',
     slskdHint:
       'Download from Soulseek through your slskd server. Tracks it can’t find fall through to the next source.',
     slskdEnabled: 'Use slskd',
@@ -2512,39 +2500,15 @@ export default {
     slskdKey: 'API key',
     slskdFolder: 'slskd download folder',
     slskdFolderHint: 'The path inside the Downtify container, not on the host.',
-    slskdTimeout: 'Total timeout',
     slskdQueuedTimeout: 'Queued timeout',
-    slskdTimeoutHint:
-      'How long one download may take before the next candidate is tried.',
     slskdOutagePause: 'Pause downloads when slskd is down',
     slskdOutagePauseHint:
       'After this many songs in a row that slskd could not search for (offline, or cut off from the Soulseek network), the queue pauses instead of fetching them from YouTube, and the notification channels hear about it. It resumes by itself once slskd is back. 0 turns this off.',
     slskdQueuedTimeoutHint:
       'How long to wait in another user’s upload queue before moving on.',
-    slskdProfile: 'Quality profile',
-    slskdProfileHint:
-      'A starting point for the format list. Change any field below to make it your own.',
-    slskdProfileDefault: 'Default',
-    slskdProfileLossless: 'Lossless first',
-    slskdProfileLossy: 'Lossy only',
-    slskdAdvanced: 'Fine-tune quality and matching',
-    slskdAdvancedHint:
-      'Extra bitrate rules, candidate attempts and timeouts. While off, the extra bitrate rules are not used.',
-    slskdUnknownBitrate: 'Files with no listed bitrate',
-    slskdUnknownBitrateHint:
-      'Some Soulseek users don’t share a bitrate. Default rejects these only in strict mode with a minimum bitrate.',
-    slskdUnknownAuto: 'Default',
-    slskdUnknownAllow: 'Allow',
-    slskdUnknownReject: 'Reject',
     slskdPreferBitrate: 'Try the highest bitrate first',
     slskdPreferBitrateHint:
       'Among files that match well enough, start with the best quality instead of the closest file name.',
-    slskdFormatFloors: 'Minimum bitrate per format',
-    slskdFormatFloorsHint:
-      'Leave blank to use the minimum above. Efficient formats such as AAC (m4a) and Opus sound good at lower bitrates than MP3.',
-    slskdMaxBitrate: 'Maximum bitrate',
-    slskdMaxBitrateHint:
-      '0 allows any. Around 400 skips lossless audio inside .m4a files (ALAC) and keeps files small.',
     slskdInPlace: 'Leave files in the slskd folder',
     slskdInPlaceHint:
       'On: tag files in place and keep them. Off: copy and tag in Downloads, then remove the source after a successful import. Copy, tagging or verification failures keep the source.',
@@ -2616,7 +2580,7 @@ export default {
     slskdLadderCellLabel: '{format}, {band}: lowest bitrate (kbps)',
     slskdLadderSearchHarder: 'Search harder',
     slskdLadderSearchHarderHint:
-      'When the normal search finds nothing acceptable above the first line, try more search wordings and wait longer for answers before using the last-resort bands.',
+      'When the normal search finds nothing acceptable above the first line, search again with more wordings, each search running longer and accepting more answers, before using the last-resort bands.',
     slskdLadderTimers: 'Time limits',
     slskdLadderTimersHint:
       'Each step has its own time limit, so a slow normal search never uses up the time for the last-resort bands.',
@@ -4734,7 +4698,7 @@ export default {
     },
     hints: {
       no_results:
-        'Nobody on Soulseek shared this song when it was searched. Rare songs often aren’t there, and Try again later can find them. A longer Total timeout (Settings → Audio sources → Fine-tune quality and matching) gives searches more time.',
+        'Nobody on Soulseek shared this song when it was searched. Rare songs often aren’t there, and Try again later can find them. A longer Normal search time limit (Settings → Downloads & files → slskd quality) gives searches more time.',
       no_match:
         'Copies came back, but none matched the title, artist and length closely enough. Check the song’s tags in the library; no setting changes this. Copies that are another version (mix, edit, live, remix…) are skipped on purpose, so a wrong version never replaces your song.',
       weak_match:
@@ -4746,11 +4710,11 @@ export default {
       not_better:
         'Every copy found was no better than the real quality of your song. Changing settings won’t help.',
       search_failed:
-        'slskd didn’t run the search, or it ran out of time, often while slskd is still connecting to Soulseek. Try again; a longer Total timeout (Settings → Audio sources → Fine-tune quality and matching) can help.',
+        'slskd didn’t run the search, or it ran out of time, often while slskd is still connecting to Soulseek. Try again; a longer Normal search time limit (Settings → Downloads & files → slskd quality) can help.',
       no_tags:
         'The song has no title or artist to search for. Add them to the file, then press Try again on this group. Changing settings won’t help.',
       transfer_failed:
-        'The other user refused the download, or it didn’t arrive complete (people go offline, queues are long). Try again later; a longer Total timeout or Queued timeout (Settings → Audio sources → Fine-tune quality and matching) can help.',
+        'The other user refused the download, or it didn’t arrive complete (people go offline, queues are long). Try again later; a longer Normal search time limit or Queued timeout (Settings → Downloads & files → slskd quality) can help.',
       tag_mismatch:
         'The downloaded copy’s tags named another song, so it wasn’t used. Try again may pick another copy.',
       length_mismatch:

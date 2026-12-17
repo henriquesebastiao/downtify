@@ -845,9 +845,9 @@ export default {
       low_confidence:
         'Előkerült egy hasonló fájl, de a rossz dalok (remixek, élő felvételek) ellen védő küszöb alatt.',
       quality_filtered:
-        'Találtak egyező fájlokat, de egyik sem felelt meg a formátum- és bitrátaszabályoknak. Több formátum, alacsonyabb minimális bitráta vagy a bitráta nélküli fájlok engedése átengedi őket.',
+        'Találtak egyező fájlokat, de egyik sem felelt meg a formátum- és bitrátaszabályoknak. Jelölj be egy alacsonyabb szintet vagy egy másik formátumot itt: Letöltések és fájlok → slskd minőség, hogy átengedje őket.',
       timeout:
-        'Kiválasztottak egy fájlt, de nem érkezett meg időben. Növeld a teljes vagy a sorban állási időkorlátot.',
+        'Kiválasztottak egy fájlt, de nem érkezett meg időben. Növeld a Normál keresés időkorlátját vagy a Sorban állási időkorlátot itt: Letöltések és fájlok → slskd minőség.',
       transfer_failed:
         'Minden kiválasztott fájlt elutasítottak, vagy sosem érkezett meg teljesen (offline felhasználók, hosszú sorok). Több jelöltpróbálkozás több fájlt próbál.',
       tag_mismatch:
@@ -2539,21 +2539,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: 'Formátumok prioritása',
-    slskdFormatsHint:
-      'Vesszővel elválasztott kiterjesztések, prioritás szerint (például flac, mp3).',
-    slskdMinBitrate: 'Minimális bitráta veszteséges formátumoknál',
-    slskdMinBitrateHint:
-      'A kisebb bitrátát jelző veszteséges fájlok kimaradnak. A bitrátát nem jelző fájlok engedélyezettek, kivéve szigorú formátumsorrendnél. Szigorú módban a FLAC kivétel.',
     slskdAttempts: 'Jelöltek próbálkozásai',
     slskdAttemptsHint:
       'Szigorú módban formátumonként ennyi jelöltet próbál; egyébként ez az összesített szám.',
-    slskdStrictPriority: 'Szigorú formátumprioritás',
-    slskdStrictPriorityHint:
-      'Próbálja sorban a formátumokat, és az egyes formátumokon belül rangsorolja a találatokat.',
-    slskdWhitelist: 'Csak a felsorolt formátumok engedélyezése',
-    slskdWhitelistHint:
-      'Elutasítja a listában nem szereplő kiterjesztésű találatokat.',
     slskdHint:
       'Letöltés a Soulseekről a slskd szervereden át. A nem talált számok a következő forráshoz kerülnek.',
     slskdEnabled: 'slskd használata',
@@ -2563,36 +2551,12 @@ export default {
     slskdFolder: 'slskd letöltési mappa',
     slskdFolderHint:
       'Az útvonal a Downtify konténeren belül, nem a gazdagépen.',
-    slskdTimeout: 'Teljes időkorlát',
     slskdQueuedTimeout: 'Sorban állási időkorlát',
-    slskdTimeoutHint:
-      'Mennyi ideig tarthat egy letöltés, mielőtt a következő jelölt jön.',
     slskdQueuedTimeoutHint:
       'Mennyit várjon egy másik felhasználó feltöltési sorában, mielőtt továbblép.',
-    slskdProfile: 'Minőségi profil',
-    slskdProfileHint:
-      'Kiindulópont a formátumlistához. Módosíts bármely mezőt lent.',
-    slskdProfileDefault: 'Alapértelmezett',
-    slskdProfileLossless: 'Veszteségmentes először',
-    slskdProfileLossy: 'Csak veszteséges',
-    slskdAdvanced: 'Minőség és egyeztetés finomhangolása',
-    slskdAdvancedHint:
-      'További bitrátaszabályok, próbálkozások és időkorlátok. Kikapcsolva a további bitrátaszabályok nem érvényesek.',
-    slskdUnknownBitrate: 'Bitrátát nem jelző fájlok',
-    slskdUnknownBitrateHint:
-      'Néhány Soulseek-felhasználó nem osztja meg a bitrátát. Alapértelmezetten ezek csak szigorú módban, minimális bitrátával kerülnek elutasításra.',
-    slskdUnknownAuto: 'Alapértelmezett',
-    slskdUnknownAllow: 'Engedélyez',
-    slskdUnknownReject: 'Elutasít',
     slskdPreferBitrate: 'Először a legnagyobb bitráta',
     slskdPreferBitrateHint:
       'Az elég jól egyező fájlok közül a legjobb minőséggel kezd a leghasonlóbb fájlnév helyett.',
-    slskdFormatFloors: 'Minimális bitráta formátumonként',
-    slskdFormatFloorsHint:
-      'Hagyd üresen a fenti minimum használatához. A hatékony formátumok, mint az AAC (m4a) és az Opus, kisebb bitrátán is jól szólnak, mint az MP3.',
-    slskdMaxBitrate: 'Maximális bitráta',
-    slskdMaxBitrateHint:
-      'A 0 bármit enged. Kb. 400 kihagyja a .m4a fájlokban lévő veszteségmentes hangot (ALAC), és kicsin tartja a fájlokat.',
     slskdInPlace: 'Fájlok hagyása az slskd mappában',
     slskdInPlaceHint:
       'Bekapcsolva: címkézés a helyükön, a fájlok megtartásával. Kikapcsolva: másolás és címkézés a Letöltések mappába; a forrás csak sikeres import után törlődik. Hiba esetén megmarad.',
@@ -2665,7 +2629,7 @@ export default {
     slskdLadderCellLabel: '{format}, {band}: legalacsonyabb bitráta (kbps)',
     slskdLadderSearchHarder: 'Alaposabb keresés',
     slskdLadderSearchHarderHint:
-      'Ha a normál keresés az első vonal felett nem talál semmi elfogadhatót, további keresési megfogalmazásokat próbál és tovább vár a válaszokra, mielőtt a végső megoldás szintjeire lépne.',
+      'Ha a normál keresés az első vonal felett nem talál semmi elfogadhatót, újra keres további megfogalmazásokkal, és minden keresés tovább tart és több választ fogad el, mielőtt a végső megoldás szintjeire lépne.',
     slskdLadderTimers: 'Időkorlátok',
     slskdLadderTimersHint:
       'Minden lépésnek saját időkorlátja van, így egy lassú normál keresés soha nem éli fel a végső megoldás szintjeinek idejét.',
@@ -4838,7 +4802,7 @@ export default {
     },
     hints: {
       no_results:
-        'A keresés idején senki sem osztotta meg ezt a dalt a Soulseeken. Ritka dalok gyakran nincsenek ott, egy későbbi próbálkozás megtalálhatja őket. A hosszabb Teljes időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) több időt ad a keresésnek.',
+        'A keresés idején senki sem osztotta meg ezt a dalt a Soulseeken. Ritka dalok gyakran nincsenek ott, egy későbbi próbálkozás megtalálhatja őket. A Normál keresés hosszabb időkorlátja (Beállítások → Letöltések és fájlok → slskd minőség) több időt ad a keresésnek.',
       no_match:
         'Jöttek másolatok, de egyik sem egyezett elég pontosan a címmel, az előadóval és a hosszal. Nézd meg a dal címkéit a könyvtárban; ezen egy beállítás sem változtat. A más változatnak számító másolatokat (mix, edit, live, remix…) szándékosan kihagyja, hogy rossz változat soha ne cserélje le a dalodat.',
       weak_match:
@@ -4850,11 +4814,11 @@ export default {
       not_better:
         'Egyik talált másolat sem volt jobb a dalod valódi minőségénél. A beállítások módosítása nem segít.',
       search_failed:
-        'Az slskd nem futtatta le a keresést, vagy kifutott az időből, gyakran amíg még a Soulseekhez kapcsolódik. Próbáld újra; a hosszabb Teljes időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) segíthet.',
+        'Az slskd nem futtatta le a keresést, vagy kifutott az időből, gyakran amíg még a Soulseekhez kapcsolódik. Próbáld újra; a Normál keresés hosszabb időkorlátja (Beállítások → Letöltések és fájlok → slskd minőség) segíthet.',
       no_tags:
         'A dalnak nincs címe vagy előadója, amire keresni lehetne. Add hozzá ezeket a fájlhoz, majd nyomd meg az Újra gombot ennél a csoportnál. A beállítások módosítása nem segít.',
       transfer_failed:
-        'A másik felhasználó elutasította a letöltést, vagy az nem érkezett meg teljesen (emberek kilépnek, hosszúak a sorok). Próbáld később; a hosszabb Teljes időkorlát vagy Sorban állási időkorlát (Beállítások → Hangforrások → Minőség és egyeztetés finomhangolása) segíthet.',
+        'A másik felhasználó elutasította a letöltést, vagy az nem érkezett meg teljesen (emberek kilépnek, hosszúak a sorok). Próbáld később; a Normál keresés hosszabb időkorlátja vagy hosszabb Sorban állási időkorlát (Beállítások → Letöltések és fájlok → slskd minőség) segíthet.',
       tag_mismatch:
         'A letöltött másolat címkéi egy másik dalt neveztek meg, ezért nem használtuk. Egy újabb próba választhat másik másolatot.',
       length_mismatch:

@@ -862,9 +862,9 @@ export default {
       low_confidence:
         'Eine ähnliche Datei wurde gefunden, lag aber unter der Schwelle, die vor falschen Songs (Remixe, Live-Versionen) schützt.',
       quality_filtered:
-        'Passende Dateien wurden gefunden, aber keine bestand die Format- und Bitraten-Regeln. Mehr Formate, eine niedrigere Mindestbitrate oder Dateien ohne angegebene Bitrate lassen sie durch.',
+        'Passende Dateien wurden gefunden, aber keine bestand die Format- und Bitraten-Regeln. Hake unter Downloads und Dateien → slskd-Qualität eine niedrigere Stufe oder ein weiteres Format an, um sie durchzulassen.',
       timeout:
-        'Eine Datei wurde gewählt, kam aber nicht rechtzeitig an. Erhöhe das Gesamt- oder Warteschlangen-Zeitlimit.',
+        'Eine Datei wurde gewählt, kam aber nicht rechtzeitig an. Erhöhe unter Downloads und Dateien → slskd-Qualität das Zeitlimit für die Normale Suche oder das Zeitlimit in Warteschlange.',
       transfer_failed:
         'Jede gewählte Datei wurde abgelehnt oder kam nie vollständig an (Nutzer offline, lange Warteschlangen). Mehr Kandidaten-Versuche probieren mehr Dateien.',
       tag_mismatch:
@@ -2587,21 +2587,9 @@ export default {
     deemixLocal: 'Same folder inside Downtify (read-only is supported)',
     deemixQuality: 'Audio quality',
     slskdTitle: 'slskd',
-    slskdFormats: 'Formatpriorität',
-    slskdFormatsHint:
-      'Kommagetrennte Dateiendungen, zuerst die höchste Priorität (z. B. flac, mp3).',
-    slskdMinBitrate: 'Minimale Bitrate für verlustbehaftete Formate',
-    slskdMinBitrateHint:
-      'Verlustbehaftete Dateien mit niedrigerer gemeldeter Bitrate werden übersprungen. Dateien ohne Angabe bleiben erlaubt, außer die strikte Formatpriorität ist an. Im strikten Modus ist FLAC ausgenommen.',
     slskdAttempts: 'Kandidatenversuche',
     slskdAttemptsHint:
       'Im strikten Modus wird diese Anzahl je Format versucht, sonst insgesamt.',
-    slskdStrictPriority: 'Strikte Formatpriorität',
-    slskdStrictPriorityHint:
-      'Formate der Reihe nach versuchen und Treffer innerhalb jedes Formats bewerten.',
-    slskdWhitelist: 'Nur aufgeführte Formate zulassen',
-    slskdWhitelistHint:
-      'Ergebnisse mit einer nicht aufgeführten Dateiendung ablehnen.',
     slskdHint:
       'Lade Musik über deinen slskd-Server von Soulseek herunter. Nicht gefundene Titel werden bei der nächsten Quelle gesucht.',
     slskdEnabled: 'slskd verwenden',
@@ -2612,36 +2600,12 @@ export default {
     slskdFolder: 'slskd-Downloadordner',
     slskdFolderHint:
       'Der Pfad innerhalb des Downtify-Containers, nicht auf dem Host.',
-    slskdTimeout: 'Gesamtzeitlimit',
     slskdQueuedTimeout: 'Zeitlimit in Warteschlange',
-    slskdTimeoutHint:
-      'Wie lange ein Download dauern darf, bevor der nächste Kandidat versucht wird.',
     slskdQueuedTimeoutHint:
       'Wie lange in der Upload-Warteschlange eines anderen Nutzers gewartet wird, bevor es weitergeht.',
-    slskdProfile: 'Qualitätsprofil',
-    slskdProfileHint:
-      'Ein Ausgangspunkt für die Formatliste. Passe beliebige Felder unten an.',
-    slskdProfileDefault: 'Standard',
-    slskdProfileLossless: 'Verlustfrei zuerst',
-    slskdProfileLossy: 'Nur verlustbehaftet',
-    slskdAdvanced: 'Qualität und Abgleich feinabstimmen',
-    slskdAdvancedHint:
-      'Zusätzliche Bitrate-Regeln, Kandidatenversuche und Zeitlimits. Ausgeschaltet werden die zusätzlichen Bitrate-Regeln nicht verwendet.',
-    slskdUnknownBitrate: 'Dateien ohne angegebene Bitrate',
-    slskdUnknownBitrateHint:
-      'Manche Soulseek-Nutzer geben keine Bitrate an. Standard lehnt diese nur im strikten Modus mit Mindestbitrate ab.',
-    slskdUnknownAuto: 'Standard',
-    slskdUnknownAllow: 'Erlauben',
-    slskdUnknownReject: 'Ablehnen',
     slskdPreferBitrate: 'Höchste Bitrate zuerst versuchen',
     slskdPreferBitrateHint:
       'Unter ausreichend passenden Dateien mit der besten Qualität beginnen statt mit dem ähnlichsten Dateinamen.',
-    slskdFormatFloors: 'Mindestbitrate pro Format',
-    slskdFormatFloorsHint:
-      'Leer lassen, um das Minimum oben zu verwenden. Effiziente Formate wie AAC (m4a) und Opus klingen schon bei niedrigeren Bitraten gut als MP3.',
-    slskdMaxBitrate: 'Maximale Bitrate',
-    slskdMaxBitrateHint:
-      '0 erlaubt alles. Etwa 400 überspringt verlustfreies Audio in .m4a-Dateien (ALAC) und hält Dateien klein.',
     slskdInPlace: 'Dateien im slskd-Ordner belassen',
     slskdInPlaceHint:
       'Ein: Dateien am Speicherort taggen und behalten. Aus: in Downloads kopieren und taggen; die Quelle wird erst nach erfolgreichem Import entfernt. Bei Fehlern bleibt sie erhalten.',
@@ -2714,7 +2678,7 @@ export default {
     slskdLadderCellLabel: '{format}, {band}: niedrigste Bitrate (kbps)',
     slskdLadderSearchHarder: 'Gründlicher suchen',
     slskdLadderSearchHarderHint:
-      'Findet die normale Suche über der ersten Linie nichts Passendes, werden weitere Suchbegriffe versucht und länger auf Antworten gewartet, bevor die Stufen für den letzten Ausweg drankommen.',
+      'Findet die normale Suche über der ersten Linie nichts Passendes, wird mit weiteren Suchbegriffen erneut gesucht, wobei jede Suche länger läuft und mehr Antworten annimmt, bevor die Stufen für den letzten Ausweg drankommen.',
     slskdLadderTimers: 'Zeitlimits',
     slskdLadderTimersHint:
       'Jeder Schritt hat sein eigenes Zeitlimit, damit eine langsame normale Suche nie die Zeit für die Stufen des letzten Auswegs aufbraucht.',
@@ -4903,7 +4867,7 @@ export default {
     },
     hints: {
       no_results:
-        'Niemand auf Soulseek hat diesen Song bei der Suche geteilt. Seltene Songs gibt es dort oft nicht, und ein späterer Versuch kann sie finden. Ein längeres Gesamtzeitlimit (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) gibt Suchen mehr Zeit.',
+        'Niemand auf Soulseek hat diesen Song bei der Suche geteilt. Seltene Songs gibt es dort oft nicht, und ein späterer Versuch kann sie finden. Ein längeres Zeitlimit für die Normale Suche (Einstellungen → Downloads und Dateien → slskd-Qualität) gibt Suchen mehr Zeit.',
       no_match:
         'Es kamen Kopien zurück, aber keine passte nah genug zu Titel, Interpret und Länge. Prüfe die Tags des Songs in der Bibliothek; keine Einstellung ändert das. Kopien, die eine andere Version sind (Mix, Edit, Live, Remix…), werden absichtlich übersprungen, damit nie eine falsche Version deinen Song ersetzt.',
       weak_match:
@@ -4915,11 +4879,11 @@ export default {
       not_better:
         'Keine gefundene Kopie war besser als die echte Qualität deines Songs. Andere Einstellungen helfen nicht.',
       search_failed:
-        'slskd hat die Suche nicht ausgeführt oder die Zeit lief ab, oft während slskd sich noch mit Soulseek verbindet. Versuche es erneut; ein längeres Gesamtzeitlimit (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) kann helfen.',
+        'slskd hat die Suche nicht ausgeführt oder die Zeit lief ab, oft während slskd sich noch mit Soulseek verbindet. Versuche es erneut; ein längeres Zeitlimit für die Normale Suche (Einstellungen → Downloads und Dateien → slskd-Qualität) kann helfen.',
       no_tags:
         'Der Song hat keinen Titel oder Interpreten, nach dem gesucht werden kann. Ergänze sie in der Datei und drücke dann Erneut versuchen bei dieser Gruppe. Andere Einstellungen helfen nicht.',
       transfer_failed:
-        'Die andere Person hat den Download abgelehnt, oder er kam nicht vollständig an (Leute gehen offline, Warteschlangen sind lang). Versuche es später erneut; ein längeres Gesamtzeitlimit oder Zeitlimit in Warteschlange (Einstellungen → Audioquellen → Qualität und Abgleich feinabstimmen) kann helfen.',
+        'Die andere Person hat den Download abgelehnt, oder er kam nicht vollständig an (Leute gehen offline, Warteschlangen sind lang). Versuche es später erneut; ein längeres Zeitlimit für die Normale Suche oder ein längeres Zeitlimit in Warteschlange (Einstellungen → Downloads und Dateien → slskd-Qualität) kann helfen.',
       tag_mismatch:
         'Die Tags der heruntergeladenen Kopie nannten einen anderen Song, deshalb wurde sie nicht verwendet. Ein neuer Versuch wählt vielleicht eine andere Kopie.',
       length_mismatch:

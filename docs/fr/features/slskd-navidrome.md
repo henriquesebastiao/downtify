@@ -79,7 +79,7 @@ La liste va du meilleur niveau au moins bon :
 
 - Cochez un niveau pour l’accepter. Un niveau décoché n’est jamais utilisé. **Sans perte**, **Médiocre** et **Inconnue** sont désactivés par défaut.
 - Deux lignes séparent la liste, et chacune se déplace avec les flèches. Au-dessus de **Chercher plus à fond avant de descendre sous cette ligne** se trouve la **Recherche normale** : le niveau coché le plus haut est la cible et le plus bas au-dessus de la ligne est le minimum.
-- Entre les deux lignes se trouve le **Dernier recours**. Il n’est tenté qu’après une recherche normale infructueuse et, si **Chercher plus à fond** est activé, après avoir cherché plus à fond : plus de formulations de recherche et une attente plus longue des réponses.
+- Entre les deux lignes se trouve le **Dernier recours**. Il n’est tenté qu’après une recherche normale infructueuse et, si **Chercher plus à fond** est activé, après avoir cherché plus à fond : la recherche est relancée avec plus de formulations, et chacune de ces recherches dure plus longtemps et accepte plus de réponses.
 - À **YouTube (source suivante)**, le morceau passe à la source suivante de l’[ordre des sources](#audio-sources-and-fallback-order). Les niveaux sous cette ligne forment la **Réserve** : ils ne servent que si les sources suivantes ne trouvent pas non plus le morceau. Un téléchargement YouTube qui échoue après une correspondance ne revient pas à slskd.
 - Si slskd est la seule source, les niveaux de réserve suivent simplement le dernier recours.
 
@@ -111,7 +111,7 @@ La liste des niveaux marque **Le mieux de YouTube ≈ ici**, entre Moyenne et Ba
 
 Quand slskd a trouvé le morceau mais seulement dans des niveaux que vous n’avez pas cochés, le panneau [Pourquoi slskd n'a pas servi](download-queue.md#why-slskd-wasnt-used) indique le niveau vu (par exemple `found only Poor`), pour savoir quelle case changer.
 
-**Mise à jour.** Vos anciens réglages (priorité des formats, débits minimaux, priorité stricte des formats, **N’autoriser que les formats listés**, la règle pour les fichiers sans débit et le débit maximal) sont convertis à la mise à jour, de sorte que slskd accepte les mêmes fichiers qu’avant. Ce qui change, c’est l’ordre d’essai : le meilleur niveau de qualité passe d’abord. Si la **Priorité stricte des formats** était activée, tous les niveaux du premier format sont toujours essayés avant le format suivant (la liste affiche une note) jusqu’à ce que vous choisissiez un **Point de départ**. Une nouvelle installation démarre avec l’échelle par défaut.
+**Mise à jour.** Vos anciens réglages (priorité des formats, débits minimaux, priorité stricte des formats, **N’autoriser que les formats listés** et la règle pour les fichiers sans débit) sont convertis à la mise à jour, de sorte que slskd accepte les mêmes fichiers qu’avant. Un débit maximal que vous aviez défini décide si **Sans perte** reste désactivé. Ce qui change, c’est l’ordre d’essai : le meilleur niveau de qualité passe d’abord. Si la **Priorité stricte des formats** était activée, tous les niveaux du premier format sont toujours essayés avant le format suivant (la liste affiche une note) jusqu’à ce que vous choisissiez un **Point de départ**. Une nouvelle installation démarre avec l’échelle par défaut.
 
 ### Quand slskd est hors du réseau Soulseek
 
