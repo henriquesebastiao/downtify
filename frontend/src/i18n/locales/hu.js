@@ -837,7 +837,7 @@ export default {
       search_failed:
         'Az slskd elutasította a keresést, gyakran amíg még a Soulseek hálózathoz csatlakozik.',
       search_timeout:
-        'A keresések túllépték az időkorlátot. Növeld a teljes időkorlátot a Beállítások → Hangforrások alatt.',
+        'A keresések túllépték az időkorlátot. Növeld a Normál keresés időkorlátját a Beállítások → Letöltések és fájlok → slskd minőség alatt.',
       no_results:
         'Senkinek sem volt meg a dal szabad feltöltési hellyel. A ritka dalok gyakran hiányoznak a Soulseekről; egy későbbi próbálkozás megtalálhatja.',
       no_match:

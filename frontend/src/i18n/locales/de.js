@@ -854,7 +854,7 @@ export default {
       search_failed:
         'slskd hat die Suche abgelehnt, oft während es sich noch mit dem Soulseek-Netz verbindet.',
       search_timeout:
-        'Suchen dauerten länger als das Zeitlimit. Erhöhe das Gesamt-Zeitlimit unter Einstellungen → Audioquellen.',
+        'Suchen dauerten länger als das Zeitlimit. Erhöhe das Zeitlimit für die Normale Suche unter Einstellungen → Downloads und Dateien → slskd-Qualität.',
       no_results:
         'Niemand hatte den Song mit einem freien Upload-Platz. Seltene Songs fehlen oft auf Soulseek; ein späterer Versuch kann sie finden.',
       no_match:

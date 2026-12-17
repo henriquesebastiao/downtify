@@ -853,7 +853,7 @@ export default {
       search_failed:
         'slskd a refusé la recherche, souvent pendant qu’il se connecte encore au réseau Soulseek.',
       search_timeout:
-        'Les recherches ont dépassé le délai. Augmentez le délai total dans Réglages → Sources audio.',
+        'Les recherches ont dépassé le délai. Augmentez le délai Recherche normale dans Paramètres → Téléchargements et fichiers → Qualité slskd.',
       no_results:
         'Personne n’avait la chanson avec une place d’envoi libre. Les chansons rares manquent souvent sur Soulseek ; un nouvel essai plus tard peut les trouver.',
       no_match:

@@ -823,7 +823,7 @@ export default {
       search_failed:
         'slskd refused the search, often while it is still connecting to the Soulseek network.',
       search_timeout:
-        'Searches took longer than the timeout. Raise the total timeout in Settings → Audio sources.',
+        'Searches took longer than the timeout. Raise the Normal search time limit in Settings → Downloads & files → slskd quality.',
       no_results:
         "No user had the song with a free upload slot. Rare songs often aren't on Soulseek; another try later can find them.",
       no_match:

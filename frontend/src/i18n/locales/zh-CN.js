@@ -782,7 +782,8 @@ export default {
       unreachable:
         '当时 slskd 未运行或无法连接。请检查它是否在运行、地址是否正确。',
       search_failed: 'slskd 拒绝了搜索，常见于它仍在连接 Soulseek 网络时。',
-      search_timeout: '搜索超过了时限。请在“设置 → 音频来源”中调高总超时。',
+      search_timeout:
+        '搜索超过了时限。请在“设置 → 下载与文件 → slskd 音质”中调高“普通搜索”时限。',
       no_results:
         '没有空闲上传位的用户拥有这首歌。冷门歌曲常常不在 Soulseek 上，稍后再试可能找到。',
       no_match: '有文件返回，但没有一个在标题、艺人和时长上足够匹配。',

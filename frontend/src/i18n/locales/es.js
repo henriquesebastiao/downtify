@@ -840,7 +840,7 @@ export default {
       search_failed:
         'slskd rechazó la búsqueda, a menudo mientras aún se conecta a la red Soulseek.',
       search_timeout:
-        'Las búsquedas tardaron más que el límite. Sube el tiempo límite total en Ajustes → Fuentes de audio.',
+        'Las búsquedas tardaron más que el límite. Sube el tiempo límite de Búsqueda normal en Ajustes → Descargas y archivos → Calidad de slskd.',
       no_results:
         'Nadie tenía la canción con un hueco de subida libre. Las canciones raras a menudo no están en Soulseek; otro intento más tarde puede encontrarlas.',
       no_match:

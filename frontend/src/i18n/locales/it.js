@@ -853,7 +853,7 @@ export default {
       search_failed:
         'slskd ha rifiutato la ricerca, spesso perché si stava ancora connettendo alla rete Soulseek.',
       search_timeout:
-        'Le ricerche hanno superato il timeout. Aumenta il timeout totale in Impostazioni → Fonti audio.',
+        'Le ricerche hanno superato il timeout. Aumenta il limite di tempo Ricerca normale in Impostazioni → Download e file → Qualità slskd.',
       no_results:
         'Nessun utente aveva il brano con uno slot di upload libero. I brani rari spesso non sono su Soulseek; un nuovo tentativo più tardi può trovarli.',
       no_match:

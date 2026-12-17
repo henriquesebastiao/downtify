@@ -833,7 +833,7 @@ export default {
       search_failed:
         'slskd aramayı reddetti; genellikle hâlâ Soulseek ağına bağlanırken olur.',
       search_timeout:
-        'Aramalar süre sınırını aştı. Ayarlar → Ses kaynakları’nda toplam süre sınırını artır.',
+        'Aramalar süre sınırını aştı. Ayarlar → İndirmeler ve dosyalar → slskd kalitesi bölümünde Normal arama süre sınırını artır.',
       no_results:
         'Şarkıya boş yükleme yeri olan kimse sahip değildi. Nadir şarkılar çoğu zaman Soulseek’te yoktur; sonra tekrar denemek bulabilir.',
       no_match:
