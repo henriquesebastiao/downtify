@@ -51,6 +51,8 @@ def emitted(monkeypatch, tmp_path):
         lambda *args, **kwargs: sent.append(args),
     )
     app_state.state.download_jobs.clear()
+    # Songs only park while YouTube is held.
+    youtube_hold.hold.update(True, True, 'signed_out')
     yield sent
     app_state.state.download_jobs.clear()
     youtube_hold.hold.reset()
@@ -150,3 +152,14 @@ def test_watch_sweep_catches_the_held_error_before_failures():
     text = inspect.getsource(monitor)
     # Both watch download loops pass a held song over quietly.
     assert text.count('except YouTubeHeldError') == 2
+
+
+def test_parked_playlist_row_refreshes_its_playlist_later(emitted):
+    asyncio.run(
+        download_service.run_download(
+            dict(_SONG), 'sp1', refresh_playlists=False
+        )
+    )
+    ((_, rerun),) = youtube_hold.hold.take_parked()
+    # The batch closed long ago: the re-run must refresh the playlist.
+    assert rerun['refresh_playlists'] is True

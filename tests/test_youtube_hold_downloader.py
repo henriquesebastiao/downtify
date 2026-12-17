@@ -115,3 +115,17 @@ def test_held_skip_is_noted_as_an_attempt(tmp_path, calls):
             'detail': '',
         }
     ]
+
+
+def test_parked_song_is_not_reported_as_failed(tmp_path, calls, monkeypatch):
+    dl = _downloader(tmp_path, ['youtube-music'])
+    outcomes: list[str] = []
+    dl.on_outcome = lambda song, outcome, filename='': outcomes.append(outcome)
+    monkeypatch.setattr(dl, '_download', _raise_held)
+    with pytest.raises(YouTubeHeldError):
+        dl.download(dict(SONG), None)
+    assert outcomes == []
+
+
+def _raise_held(*_args, **_kwargs):
+    raise YouTubeHeldError()

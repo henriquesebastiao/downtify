@@ -785,6 +785,15 @@ def check_youtube_hold() -> None:
         )
 
 
+def park_youtube_job(song_id: str, rerun: dict[str, Any]) -> None:
+    """Park *song_id* until YouTube is no longer held - or download it
+    again at once when the hold lifted while it was on its way here."""
+
+    youtube_hold.hold.park(song_id, rerun)
+    if not youtube_hold.hold.held:
+        _schedule(resume_youtube_parked(), 'youtube-hold-late')
+
+
 async def resume_youtube_parked() -> int:
     """Download every parked song again (each takes its own turn in the
     queue); how many."""
@@ -986,7 +995,7 @@ async def run_download(
                 # Parked: the saved row stays for a restart, and the song
                 # is downloaded again once YouTube is no longer held.
                 keep_pending = True
-                youtube_hold.hold.park(
+                park_youtube_job(
                     song_id,
                     {
                         'song': song,
@@ -995,7 +1004,9 @@ async def run_download(
                         'playlist_name': playlist_name,
                         'spotify_playlist_id': spotify_playlist_id,
                         'track_order': track_order,
-                        'refresh_playlists': refresh_playlists,
+                        # Its batch has long closed by then: the re-run
+                        # refreshes the song's playlist itself.
+                        'refresh_playlists': True,
                         'user_id': user_id,
                         'pending_saved': True,
                     },

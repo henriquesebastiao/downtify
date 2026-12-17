@@ -205,3 +205,30 @@ def test_signed_out_after_unchecked_is_announced(world):
     cookie_refresh._set_health(world.store, state='signed_out')
     assert youtube_hold.hold.held
     assert len(_paused(world.sent)) == 1
+
+
+def test_failed_check_keeps_the_hold(world):
+    # A network blip is no sign-in: the parked songs stay parked.
+    cookie_refresh._set_health(world.store, state='signed_out')
+    youtube_hold.hold.park('a', {'song': {}, 'song_id': 'a'})
+    cookie_refresh._set_health(world.store, state='error')
+    assert youtube_hold.hold.held
+    assert youtube_hold.hold.parked_count == 1
+    assert _resumed(world.sent) == []
+
+
+def test_song_parked_after_release_runs_at_once(world):
+    async def run():
+        download_service.check_youtube_hold()
+        assert not youtube_hold.hold.held
+        # The hold lifted between the check and the park: no waiting.
+        download_service.park_youtube_job(
+            'late', {'song': {}, 'song_id': 'late'}
+        )
+        for _ in range(20):
+            await asyncio.sleep(0)
+
+    world.store.health = {'state': 'valid'}
+    asyncio.run(run())
+    assert world.reruns == ['late']
+    assert youtube_hold.hold.parked_count == 0

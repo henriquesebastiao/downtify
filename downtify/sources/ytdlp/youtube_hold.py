@@ -90,6 +90,10 @@ class YouTubeHold:
         """Work the hold out again; :data:`HELD` or :data:`RELEASED` when
         it changed, else ``None``."""
 
+        if enabled and has_cookies and cookie_state == 'error':
+            # A failed check (a network blip) says nothing about the
+            # sign-in: the hold stays as it is.
+            return None
         now = is_held(
             enabled,
             has_cookies,

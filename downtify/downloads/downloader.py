@@ -2161,6 +2161,11 @@ class Downloader:
             return self._download(song, progress_cb, subdir)
         except DownloadPolicyBlocked:
             raise
+        except YouTubeHeldError:
+            # Parked, not failed: nothing for the download log, the slskd
+            # miss list or the outage count.
+            _SLSKD_MISS.value = None
+            raise
         except Exception as exc:
             chosen = getattr(_ATTEMPTS, 'chosen', None)
             if chosen:
