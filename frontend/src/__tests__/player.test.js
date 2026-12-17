@@ -208,6 +208,27 @@ describe('usePlayer queue', () => {
     expect(player.currentTrack.value.title).toBe('Two')
   })
 
+  it('keeps the shuffled order when an upcoming track is removed', () => {
+    const files = Array.from({ length: 12 }, (_, i) => `A - T${i}.mp3`)
+    player.setPlaylist(files, { startIndex: 0, context: null })
+    player.toggleShuffle()
+    const before = upcoming()
+    const gone = player.upcoming.value[3]
+    player.removeAt(gone.index)
+    expect(upcoming()).toEqual(before.filter((t) => t !== gone.track.title))
+    expect(player.currentTrack.value.title).toBe('T0')
+  })
+
+  it('plays the next shuffled track when the playing one is removed', () => {
+    const files = Array.from({ length: 12 }, (_, i) => `A - T${i}.mp3`)
+    player.setPlaylist(files, { startIndex: 0, context: null })
+    player.toggleShuffle()
+    const [next, ...rest] = upcoming()
+    player.removeAt(player.currentIndex.value)
+    expect(player.currentTrack.value.title).toBe(next)
+    expect(upcoming()).toEqual(rest)
+  })
+
   it('drops deleted files from the queue', () => {
     player.forgetFiles(['A - Two.mp3'])
     expect(titles()).toEqual(['One', 'Three'])

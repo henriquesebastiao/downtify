@@ -361,10 +361,24 @@ function removeAt(index) {
   const wasCurrent = index === currentIndex.value
   playlist.value = list
   if (index < currentIndex.value) currentIndex.value -= 1
-  if (shuffle.value) buildShuffleOrder()
+  if (shuffle.value) {
+    if (shuffleOrder.length === list.length + 1) {
+      // Keep the shuffled path: drop the track, shift the indices above it.
+      const pos = shuffleOrder.indexOf(index)
+      shuffleOrder.splice(pos, 1)
+      if (pos < shufflePos) shufflePos -= 1
+      shuffleOrder = shuffleOrder.map((i) => (i > index ? i - 1 : i))
+      shuffleVersion.value += 1
+    } else {
+      buildShuffleOrder()
+    }
+  }
   if (wasCurrent) {
     if (!list.length) {
       stop()
+    } else if (shuffle.value) {
+      // The removed track's slot now holds the next shuffled one.
+      playAt(shuffleOrder[shufflePos] ?? shuffleOrder[0])
     } else {
       playAt(Math.min(index, list.length - 1))
     }
