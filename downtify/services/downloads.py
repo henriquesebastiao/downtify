@@ -717,6 +717,84 @@ async def _forget_pending(song_ids: Collection[str]) -> None:
         await asyncio.to_thread(drop_pending, song_ids)
 
 
+#: Told when YouTube downloads start waiting for the cookies.
+YOUTUBE_PAUSED_TEXT = (
+    'The YouTube cookies are signed out, so songs that need YouTube wait '
+    'instead of downloading a clean version. slskd keeps downloading. '
+    'Upload a fresh cookies.txt in Settings > Audio sources > YouTube '
+    'cookies.'
+)
+
+
+def _schedule(coro: Any, name: str) -> None:
+    """Run *coro* on the app's loop, from any thread."""
+
+    try:
+        running = asyncio.get_running_loop()
+    except RuntimeError:
+        running = None
+    if running is not None:
+        app_state.spawn_task(coro, name=name)
+        return
+    loop = state.loop
+    if loop is None or loop.is_closed():
+        coro.close()
+        return
+    asyncio.run_coroutine_threadsafe(coro, loop)
+
+
+def check_youtube_hold() -> None:
+    """Work the YouTube hold out again (sources/ytdlp/youtube_hold.py)
+    from the cookie health and the setting; any thread. Held: one
+    notification. Released: the parked songs are downloaded again."""
+
+    store = state.cookies_store
+    has_cookies = store is not None and store.active_path() is not None
+    cookie_state = (store.health or {}).get('state') if store else None
+    enabled = (
+        state.settings.get('youtube_pause_when_signed_out', True) is not False
+    )
+    change = youtube_hold.hold.update(enabled, has_cookies, cookie_state)
+    if change == youtube_hold.HELD:
+        logger.warning(
+            'YouTube downloads are paused: the YouTube cookies are {}',
+            cookie_state,
+        )
+        notifications.emit(
+            'youtube_cookies', 'YouTube downloads paused', YOUTUBE_PAUSED_TEXT
+        )
+        _schedule(_broadcast_queue_state(), 'youtube-hold-state')
+    elif change == youtube_hold.RELEASED:
+        _schedule(_release_youtube_parked(), 'youtube-hold-release')
+
+
+async def resume_youtube_parked() -> int:
+    """Download every parked song again (each takes its own turn in the
+    queue); how many."""
+
+    parked = youtube_hold.hold.take_parked()
+    for song_id, rerun in parked:
+        job = state.download_jobs.get(song_id)
+        if job is not None and job.get('status') == WAITING_YOUTUBE:
+            job['status'] = 'queued'
+            job['message'] = ''
+        app_state.spawn_task(
+            run_download(**rerun), name=f'youtube-hold-rerun-{song_id}'
+        )
+    return len(parked)
+
+
+async def _release_youtube_parked() -> None:
+    count = await resume_youtube_parked()
+    logger.info('YouTube downloads resumed; {} waiting song(s)', count)
+    notifications.emit(
+        'youtube_cookies',
+        'YouTube downloads resumed',
+        f'{count} waiting song(s) are downloading again.',
+    )
+    await _broadcast_queue_state()
+
+
 async def broadcast_queue_state() -> None:
     """Tell open pages the queue's state (the memory guard's level
     changed, for one)."""
