@@ -80,6 +80,8 @@ from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
     SlskdClient,
 )
+from downtify.sources.ytdlp import youtube_hold
+from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
 
 
@@ -674,6 +676,9 @@ def drop_failed(song_ids: Optional[Collection[str]] = None) -> None:
         logger.exception('Could not update the saved failed downloads')
 
 
+#: The status of a job parked while YouTube downloads are held.
+WAITING_YOUTUBE = 'waiting_youtube'
+
 #: Marks a job whose failure is saved (:meth:`PendingDownloads.save_failed`)
 #: so retrying it forgets the saved copy - and only then.
 SAVED_FAILED = 'saved_failed'
@@ -868,7 +873,7 @@ async def run_download(
                         subdir,
                     )
                 return placed.get(user_id) or job['filename']
-            return await _run_download_locked(
+            result = await _run_download_locked(
                 song,
                 song_id,
                 job,
@@ -881,6 +886,25 @@ async def run_download(
                 refresh_playlists=refresh_playlists,
                 user_id=user_id,
             )
+            if job.get('status') == WAITING_YOUTUBE:
+                # Parked: the saved row stays for a restart, and the song
+                # is downloaded again once YouTube is no longer held.
+                keep_pending = True
+                youtube_hold.hold.park(
+                    song_id,
+                    {
+                        'song': song,
+                        'song_id': song_id,
+                        'subdir': subdir,
+                        'playlist_name': playlist_name,
+                        'spotify_playlist_id': spotify_playlist_id,
+                        'track_order': track_order,
+                        'refresh_playlists': refresh_playlists,
+                        'user_id': user_id,
+                        'pending_saved': True,
+                    },
+                )
+            return result
     except asyncio.CancelledError:
         # Shutting down mid-queue: the saved job stays, so the next
         # start downloads it again.
@@ -1082,6 +1106,23 @@ async def _run_download_locked(
                 )
             if delay_seconds > 0:
                 await asyncio.sleep(delay_seconds)
+    except YouTubeHeldError as exc:
+        # Not a failure: the song waits for the YouTube cookies, without
+        # its download slot (sources/ytdlp/youtube_hold.py).
+        logger.info('{} ({})', exc, song_id)
+        message = str(exc)
+        job['status'] = WAITING_YOUTUBE
+        job['message'] = message
+        await state.connections.broadcast_job(
+            job_users(job),
+            {
+                'song': song,
+                'progress': 0,
+                'message': message,
+                'status': WAITING_YOUTUBE,
+            },
+        )
+        return None
     except Exception as exc:
         if isinstance(
             exc, (NoAudioMatchError, TrackTooLongError, QuotaExceededError)
@@ -1324,6 +1365,10 @@ def global_queue_status() -> dict[str, Any]:
     if queue_pause.paused and runner is not None and runner.busy():
         status['active'] += 1
         status['state'] = 'pausing'
+    status['youtube_hold'] = {
+        'held': youtube_hold.hold.held,
+        'parked': youtube_hold.hold.parked_count,
+    }
     return status
 
 

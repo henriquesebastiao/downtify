@@ -136,6 +136,7 @@ from downtify.sources import providers
 from downtify.sources.slskd_misses import SlskdMisses
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.sources.ytdlp import runtime as ytdlp_runtime
+from downtify.sources.ytdlp import youtube_hold
 from downtify.sources.ytdlp.cookie_refresh import (
     bind_store as bind_cookie_store,
 )
@@ -1046,6 +1047,9 @@ def build_app() -> FastAPI:
     # which provider fetched it and seeds its artist's profile; every
     # download, finished or not, is logged for the library usage page.
     app_state.state.downloader.on_downloaded = download_service.after_download
+    # Songs that need YouTube wait while the cookies are signed out
+    # (downtify/sources/ytdlp/youtube_hold.py).
+    app_state.state.downloader.youtube_held = lambda: youtube_hold.hold.held
     app_state.state.downloader.on_outcome = (
         download_service.record_download_outcome
     )
