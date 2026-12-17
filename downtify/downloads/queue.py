@@ -84,6 +84,9 @@ class QueuePause:
     def __init__(self) -> None:
         self._paused = False
         self._focused = False
+        #: Named holds beside Focus (the Spotify companion being down,
+        #: for one): like Focus, they stop normal downloads only.
+        self._holds: set[str] = set()
         #: Seconds Focus was on, up to its last end, and since when it is.
         self._focus_total = 0.0
         self._focus_since = 0.0
@@ -167,14 +170,18 @@ class QueuePause:
     def blocked(self) -> bool:
         """Whether normal downloads wait, for either reason."""
 
-        return self._paused or self._focused
+        return self._paused or self._focused or bool(self._holds)
+
+    @property
+    def holds(self) -> frozenset[str]:
+        return frozenset(self._holds)
 
     @property
     def active(self) -> int:
         """Running downloads; while only Focus holds the queue, the
         maintenance ones are left out (it doesn't wait for them)."""
 
-        if self._focused and not self._paused:
+        if (self._focused or self._holds) and not self._paused:
             return self._normal
         return self._normal + self._maintenance
 
@@ -189,6 +196,7 @@ class QueuePause:
             return {
                 'paused': self.blocked,
                 'focus': self._focused,
+                'holds': sorted(self._holds),
                 'state': self.state,
                 'active': self.active,
                 'memory': self._memory,
@@ -237,6 +245,20 @@ class QueuePause:
         with self._lock:
             self._focus_total += self._focus_turn()
             self._focused = False
+            self._wake()
+
+    def hold(self, name: str) -> None:
+        """Hold normal downloads for *name* until :meth:`release`; neither
+        Resume nor Focus ending lifts it."""
+
+        with self._lock:
+            self._holds.add(name)
+
+    def release(self, name: str) -> None:
+        with self._lock:
+            if name not in self._holds:
+                return
+            self._holds.discard(name)
             self._wake()
 
     def _wake(self) -> None:
