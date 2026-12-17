@@ -1397,6 +1397,13 @@ export default {
     complete: '已經完整：你擁有此版本的所有歌曲。',
     partial: '部分版本無法讀取。請稍後再試以查看全部版本。',
     inLibrary: '已在媒體庫中',
+    otherVersion: '{have}，而非 {listed}：媒體庫中是其他版本',
+    otherVersionCount: {
+      one: '{count} 首為其他版本',
+      other: '{count} 首為其他版本',
+    },
+    otherVersionHint:
+      '其他版本：這首歌曲已在此專輯的對應曲目位置上，但長度不同（通常是音樂影片的音訊）。它未被勾選，因為下載後會出現在該檔案旁邊。管理員可以改為取代該檔案的音訊。',
     download: { one: '下載 {count} 首歌曲', other: '下載 {count} 首歌曲' },
     notFound: 'Downtify 找不到這張專輯',
     notFoundBody:

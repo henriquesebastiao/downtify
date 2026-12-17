@@ -6,7 +6,9 @@
   the Library groups it: ``{album, candidates, partial}`` - the editions
   Deezer, else YouTube Music, lists for it, best pick first, each with
   ``owned_count`` and its ``tracks`` marked ``owned`` when the library
-  has them on this album; tracks carry the album's own album, album
+  has them on this album, or with ``other_version`` (``{library_file,
+  duration}``) when it has them there in another version; tracks carry
+  the album's own album, album
   artist and year so they can be queued as they are. ``404`` when the
   album isn't in the caller's library, ``502`` when no catalogue could be
   asked - see ``downtify/library/album_completion.py``)

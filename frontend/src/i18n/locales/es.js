@@ -1493,6 +1493,13 @@ export default {
     partial:
       'No se pudieron leer algunas ediciones. Vuelve a intentarlo más tarde para verlas todas.',
     inLibrary: 'En tu biblioteca',
+    otherVersion: '{have} en lugar de {listed}: otra versión en tu biblioteca',
+    otherVersionCount: {
+      one: '{count} en otra versión',
+      other: '{count} en otra versión',
+    },
+    otherVersionHint:
+      'Otra versión: la canción está en este álbum en su número de pista, con otra duración (a menudo el audio del videoclip). No está marcada porque una descarga quedaría junto a ese archivo. Un administrador puede reemplazar el audio del archivo en su lugar.',
     download: {
       one: 'Descargar {count} canción',
       other: 'Descargar {count} canciones',
