@@ -1526,6 +1526,13 @@ export default {
     partial:
       'Bazı sürümler okunamadı. Hepsini görmek için daha sonra yeniden dene.',
     inLibrary: 'Kitaplığında',
+    otherVersion: '{listed} yerine {have}: kitaplığında başka bir sürümü var',
+    otherVersionCount: {
+      one: '{count} parça başka sürümde',
+      other: '{count} parça başka sürümde',
+    },
+    otherVersionHint:
+      'Başka sürüm: parça bu albümde kendi sırasında, ama farklı bir uzunlukta duruyor (çoğu zaman müzik videosunun sesi). İşaretli değil, çünkü indirilirse bu dosyanın yanına eklenir. Bunun yerine bir yönetici dosyanın sesini değiştirebilir.',
     download: { one: '{count} parçayı indir', other: '{count} parçayı indir' },
     notFound: 'Downtify bu albümü bulamadı',
     notFoundBody:

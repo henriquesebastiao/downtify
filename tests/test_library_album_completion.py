@@ -368,6 +368,84 @@ def test_a_file_is_not_borrowed_from_another_song_of_the_edition(library):
     assert candidate['owned_count'] == 1
 
 
+# ── another version ─────────────────────────────────────────────────────
+
+
+def _other(candidate) -> dict[str, dict[str, Any]]:
+    return {
+        t['name']: t['other_version']
+        for t in candidate['tracks']
+        if t.get('other_version')
+    }
+
+
+def test_a_song_the_album_has_in_another_length_is_another_version(library):
+    # The audio of the official video where the album track belongs: the
+    # song's title at the song's track number, 13 s longer.
+    library.extend([
+        _row('Angel', 379, track_number=1),
+        _row('Risingson', 311.5, track_number=2),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['Angel']
+    assert candidate['owned_count'] == 1
+    assert _other(candidate) == {
+        'Risingson': {
+            'library_file': f'{ARTIST}/{ALBUM}/{ARTIST} - Risingson.mp3',
+            'duration': 311.5,
+        }
+    }
+    assert 'library_file' not in candidate['tracks'][1]
+
+
+def test_another_version_may_spell_its_title_another_way(library):
+    library.append(
+        _row(
+            'The Comeback (feat. Band & Guest of Band)', 268.5, track_number=1
+        )
+    )
+    edition = _edition(
+        '1', ALBUM, [('The Comeback (feat. Guest of Band)', 255)]
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert list(_other(candidate)) == ['The Comeback (feat. Guest of Band)']
+
+
+def test_the_same_title_elsewhere_on_the_album_is_not_its_version(library):
+    library.extend([
+        # At another track number: a reprise, a bonus take.
+        _row('Risingson', 340, track_number=7),
+        # No track number in the tag.
+        _row('Teardrop', 400),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+    assert _other(candidate) == {}
+
+
+def test_another_title_at_the_songs_place_is_not_its_version(library):
+    library.append(_row('Risingson (Live)', 340, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _other(candidate) == {}
+
+
+def test_another_song_of_the_edition_is_not_a_songs_other_version(library):
+    # Two bands on one album, each with an "Intro"; the file is the
+    # second one's, tagged as track 1.
+    library.append(
+        _row('Intro', 92, artist='Band B', artists=['Band B'], track_number=1)
+    )
+    edition = _edition('1', ALBUM, [('Intro', 60), ('Intro', 92)])
+    edition['tracks'][0]['artists'] = ['Band A']
+    edition['tracks'][1]['artists'] = ['Band B']
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert [t['owned'] for t in candidate['tracks']] == [False, True]
+    assert _other(candidate) == {}
+
+
 def _request(user_id: int, role: str = 'user') -> Request:
     principal = Principal('device', 'client', '', user_id, f'u{user_id}', role)
     return Request({

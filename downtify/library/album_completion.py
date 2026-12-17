@@ -31,6 +31,13 @@ on an album's page looks the album up and offers the rest of it:
    (``Live``, ``Remix``) still makes it another recording. Only the files
    the caller may see count (``allowed_keys``), like every library
    listing.
+
+   A song not found, whose title the album does have at the song's own
+   track number, is there **in another version**
+   (:meth:`_AlbumSongs.other_version`): the audio of its video, a single
+   edit, a download cut short. Its track stays not ``owned`` and says so
+   in ``other_version`` (the file and its length), so that the file can
+   be replaced instead of the song being downloaded next to it.
 3. **The pick.** The edition holding most of the album's songs comes
    first; on a tie, the one whose length is closest to the album's (so
    the standard edition beats the deluxe one), then the catalogue's own
@@ -444,6 +451,15 @@ def _spelling_key(title: Any) -> str:
     return ' '.join(sorted(words)) or text.casefold()
 
 
+def _place(value: Any) -> int:
+    """A track number as a place on the album; ``0`` for none."""
+
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def _closest(
     files: Iterable[tuple[str, float]],
     length: float,
@@ -473,6 +489,7 @@ class _AlbumSongs:
         self._songs = LibrarySongs(rows)
         self._by_key: dict[str, list[tuple[str, float]]] = {}
         self._by_spelling: dict[str, list[tuple[str, float]]] = {}
+        self._at_place: dict[tuple[int, str], list[tuple[str, float]]] = {}
         for row in rows:
             file = str(row.get('file') or '').replace('\\', '/')
             if not file:
@@ -487,6 +504,9 @@ class _AlbumSongs:
             spelling = _spelling_key(row.get('title'))
             if spelling:
                 self._by_spelling.setdefault(spelling, []).append(held)
+                self._at_place.setdefault(
+                    (_place(row.get('track_number')), spelling), []
+                ).append(held)
 
     def file_for(self, song: dict[str, Any]) -> Optional[str]:
         """The album's file holding *song*, else ``None``."""
@@ -500,6 +520,31 @@ class _AlbumSongs:
             self._by_key.get(song_identity(song), ()),
             _length(song.get('duration')),
         )
+
+    def other_version(
+        self, song: dict[str, Any], taken: Collection[str]
+    ) -> Optional[tuple[str, float]]:
+        """The album's file - with its length - that sits at *song*'s own
+        track number under *song*'s title (:func:`_spelling_key`) and is
+        none of *taken*, else ``None``. Asked for a song no file was
+        found for, so its length is further off than
+        :data:`ALBUM_SONG_SECONDS`: the song in another version (the
+        audio of its video, a single edit, a cut-off download), not a
+        song the album lacks. The closest in length when there are
+        two."""
+
+        place = _place(song.get('track_number'))
+        if not place:
+            return None
+        length = _length(song.get('duration'))
+        held = [
+            (abs(other - length), file, other)
+            for file, other in self._at_place.get(
+                (place, _spelling_key(song.get('name'))), ()
+            )
+            if file not in taken
+        ]
+        return min(held)[1:] if held else None
 
     def spelled_alike(
         self, song: dict[str, Any], taken: Collection[str]
@@ -540,8 +585,10 @@ def rank_editions(
 ) -> list[dict[str, Any]]:
     """*editions*, each with ``owned_count`` and its tracks marked
     ``owned`` (with the ``library_file`` holding them), best pick first
-    (see the module docstring, 3.). The tracks carry the fields that make
-    them the album's (4.)."""
+    (see the module docstring, 3.). A track the album has in another
+    version carries ``other_version`` (``{library_file, duration}``)
+    instead. The tracks carry the fields that make them the album's
+    (4.)."""
 
     songs = _AlbumSongs(rows)
     joining = _joining_fields(album)
@@ -557,10 +604,20 @@ def rank_editions(
                 if found[index]:
                     files.add(found[index])
         tracks: list[dict[str, Any]] = []
+        # Files that are a missing song in another version: one each.
+        others: set[str] = set()
         for song, file in zip(edition['tracks'], found):
             track = {**song, **joining, 'owned': bool(file)}
             if file:
                 track['library_file'] = file
+            else:
+                other = songs.other_version(song, files | others)
+                if other:
+                    others.add(other[0])
+                    track['other_version'] = {
+                        'library_file': other[0],
+                        'duration': other[1],
+                    }
             tracks.append(track)
         ranked.append({
             **edition,

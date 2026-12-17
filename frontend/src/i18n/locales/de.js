@@ -1563,6 +1563,13 @@ export default {
     partial:
       'Einige Ausgaben konnten nicht gelesen werden. Versuche es später erneut, um alle zu sehen.',
     inLibrary: 'In deiner Bibliothek',
+    otherVersion: '{have} statt {listed}: andere Version in deiner Bibliothek',
+    otherVersionCount: {
+      one: '{count} in anderer Version',
+      other: '{count} in anderer Version',
+    },
+    otherVersionHint:
+      'Andere Version: Der Titel ist auf diesem Album an seiner Titelnummer, aber mit anderer Länge (oft der Ton des Musikvideos). Er ist nicht angehakt, weil ein Download neben dieser Datei landen würde. Ein Admin kann stattdessen das Audio der Datei ersetzen.',
     download: {
       one: '{count} Titel herunterladen',
       other: '{count} Titel herunterladen',

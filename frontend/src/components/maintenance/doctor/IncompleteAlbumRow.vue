@@ -1,14 +1,14 @@
 <template>
   <div
     class="flex items-center gap-3 px-5 py-3 text-[13px] transition-colors duration-(--dur-fast) ease-out-soft"
-    :class="{ 'bg-accent/6': selected && !album.queued }"
+    :class="{ 'bg-accent/6': picked }"
   >
     <!-- Picked for "Download N missing songs". -->
     <input
       type="checkbox"
       class="size-4 shrink-0 accent-[var(--color-accent)]"
-      :checked="selected && !album.queued"
-      :disabled="busy || Boolean(album.queued)"
+      :checked="picked"
+      :disabled="busy || Boolean(album.queued) || nothingToDownload"
       :aria-label="
         t('doctor.albums.selectAlbum', {
           title: `${album.artist} — ${album.title}`,
@@ -30,6 +30,15 @@
             t('doctor.albums.owned', { owned: album.owned, total: album.total })
           }}
         </span>
+        <!-- There at their place, in another length: not missing. -->
+        <template v-if="album.other_version">
+          ·
+          {{
+            t('completeAlbum.otherVersionCount', {
+              count: album.other_version,
+            })
+          }}
+        </template>
         <template v-if="edition"> · {{ edition }}</template>
       </p>
       <p
@@ -42,7 +51,10 @@
       </p>
     </div>
     <!-- On a phone the row keeps its width for the title. -->
-    <span v-if="!album.queued" class="hidden shrink-0 sm:inline-flex">
+    <span
+      v-if="!album.queued && !nothingToDownload"
+      class="hidden shrink-0 sm:inline-flex"
+    >
       <UiBadge tone="warn">
         {{ t('doctor.albums.missing', { count: album.missing }) }}
       </UiBadge>
@@ -71,11 +83,12 @@
 <script setup>
 // One incomplete album in the Doctor's list (lib/incompleteAlbums.js):
 // how much of it the library has, the edition it was checked against,
-// and what can be done with it.
+// and what can be done with it. An album that only has songs in another
+// version has nothing to download: it can be reviewed, not picked.
 import { computed } from 'vue'
 
 import { useI18n } from '/src/i18n'
-import { editionLabel } from '/src/lib/incompleteAlbums'
+import { editionLabel, onlyOtherVersions } from '/src/lib/incompleteAlbums'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
@@ -92,4 +105,8 @@ defineEmits(['select', 'review', 'ignore'])
 
 const { t } = useI18n()
 const edition = computed(() => editionLabel(props.album))
+const nothingToDownload = computed(() => onlyOtherVersions(props.album))
+const picked = computed(
+  () => props.selected && !props.album.queued && !nothingToDownload.value
+)
 </script>
