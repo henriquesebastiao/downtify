@@ -81,7 +81,7 @@ DEFAULT_LADDER: dict[str, Any] = {
 def _int(value: Any, default: int, *, minimum: int = 0) -> int:
     try:
         number = int(float(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
     return max(minimum, number)
 
@@ -133,6 +133,11 @@ def normalize_ladder(raw: Any) -> dict[str, Any]:
         b: _int(raw_floors.get(b), default['band_floors'][b])
         for b in _FLOOR_BANDS
     }
+
+    # Floors only ever go down the list: a lower band never asks for more
+    # than the one above it.
+    for above, below in zip(_FLOOR_BANDS, _FLOOR_BANDS[1:]):
+        floors[below] = min(floors[below], floors[above])
 
     overrides: dict[str, dict[str, int]] = {}
     raw_over = src.get('format_overrides')
@@ -303,3 +308,120 @@ def best_band_seen(
         if band is not None
     ]
     return BANDS[min(seen)] if seen else None
+
+
+def _legacy_formats(raw: dict[str, Any], whitelist: bool) -> list[str]:
+    value = raw.get('extensions')
+    if isinstance(value, str):
+        value = value.split(',')
+    items = value if isinstance(value, (list, tuple)) else []
+    if not any(str(e).strip() for e in items):
+        items = ['mp3', 'flac']  # what the old picker assumed
+    listed: list[str] = []
+    for item in items:
+        fmt = _clean_format(item)
+        if fmt in LADDER_FORMATS and fmt not in listed:
+            listed.append(fmt)
+    if whitelist:
+        return listed or ['mp3']
+    return listed + [f for f in LADDER_FORMATS if f not in listed]
+
+
+def ladder_from_legacy(  # noqa: PLR0914
+    raw_slskd: dict[str, Any],
+) -> dict[str, Any]:
+    """A ladder that accepts the same files as the old quality settings
+    (``extensions``, ``min_bitrate``, the fine-tune fields), so a user who
+    never touches the ladder sees no change.
+
+    The band holding the lowest legacy floor gets that floor; the bands
+    above it are ticked and the ones below are not. A format whose own
+    floor differs from what its factor would give is pinned in
+    ``format_overrides`` (in that format's own kbps). The "search harder"
+    and "YouTube" lines sit right after the lowest ticked band, so no new
+    step runs. Files the ladder cannot name (``wma`` and the like) are
+    dropped; legacy ``max_bitrate`` is not carried over except that it
+    stops the ALAC-in-m4a (lossless) band from being ticked."""
+
+    raw = raw_slskd if isinstance(raw_slskd, dict) else {}
+    strict = _bool(raw.get('strict_format_priority'), False)
+    whitelist = _bool(raw.get('extensions_whitelist'), False)
+    advanced = _bool(raw.get('advanced'), False)
+    general = _int(raw.get('min_bitrate'), 256)
+    formats = _legacy_formats(raw, whitelist)
+
+    per_format: dict[str, int] = {}
+    explicit: set[str] = set()
+    raw_floors = raw.get('format_min_bitrate')
+    if advanced and isinstance(raw_floors, dict):
+        for ext, value in raw_floors.items():
+            fmt = _clean_format(ext)
+            if (
+                fmt in formats
+                and str(value if value is not None else '').strip()
+            ):
+                per_format[fmt] = _int(value, general)
+                explicit.add(fmt)
+
+    lossy = [f for f in formats if f not in LOSSLESS_FORMATS]
+    legacy_floor = {f: per_format.get(f, general) for f in lossy}
+    base = min(legacy_floor.values()) if lossy else None
+
+    bands = {b: False for b in BANDS}
+    floors = dict(DEFAULT_LADDER['band_floors'])
+    if base is not None:
+        if base == 0:
+            lowest = 'trash'
+        else:
+            lowest = 'poor'
+            for band in _FLOOR_BANDS[:-1]:
+                if DEFAULT_LADDER['band_floors'][band] <= base:
+                    lowest = band
+                    break
+        floors[lowest] = base
+        for band in _FLOOR_BANDS:
+            bands[band] = True
+            if band == lowest:
+                break
+    ticked_floor_bands = [b for b in _FLOOR_BANDS if bands[b]]
+
+    overrides: dict[str, dict[str, int]] = {}
+    for fmt in lossy:
+        natural = base is not None and (
+            abs(legacy_floor[fmt] * FORMAT_FACTORS.get(fmt, 1.0) - base) < 1e-9
+        )
+        if fmt in explicit or not natural:
+            overrides[fmt] = {b: legacy_floor[fmt] for b in ticked_floor_bands}
+
+    max_bitrate = _int(raw.get('max_bitrate'), 0) if advanced else 0
+    bands['lossless'] = any(f in LOSSLESS_FORMATS for f in formats) or (
+        'm4a' in formats and max_bitrate == 0
+    )
+
+    mode = str(raw.get('unknown_bitrate') or 'auto').strip().lower()
+    if not advanced or mode not in {'auto', 'allow', 'reject'}:
+        mode = 'auto'
+    bands['unknown'] = mode == 'allow' or (
+        mode == 'auto' and not (strict and general > 0)
+    )
+
+    if bands['unknown']:
+        line = 'unknown'
+    else:
+        line = (
+            next(b for b in reversed(BANDS) if bands[b])
+            if any(bands.values())
+            else 'lossless'
+        )
+
+    return normalize_ladder({
+        'bands': bands,
+        'harder_after': line,
+        'youtube_after': line,
+        'formats': formats,
+        'band_floors': floors,
+        'format_overrides': overrides,
+        'order': 'format' if strict else 'quality',
+        'prefer_bitrate': advanced and _bool(raw.get('prefer_bitrate'), False),
+        'search_harder': False,
+    })

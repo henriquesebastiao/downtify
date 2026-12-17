@@ -995,3 +995,24 @@ def test_update_settings_saves_slskd_as_the_only_source(monkeypatch, tmp_path):
     )
     assert out['audio_providers'] == ['slskd']
     assert downloader.audio_providers == ['slskd']
+
+
+def test_settings_load_adds_ladder_from_legacy(tmp_path):
+    path = tmp_path / 'settings.json'
+    path.write_text(
+        json.dumps({'slskd': {'extensions': ['mp3'], 'min_bitrate': 320}}),
+        encoding='utf-8',
+    )
+    settings = app_settings.load_settings(path)
+    ladder = app_settings.effective_slskd_settings(settings)['ladder']
+    assert ladder['band_floors']['high'] == 320
+    assert ladder['bands']['high'] is True
+
+
+def test_settings_save_rejects_empty_ladder(monkeypatch):
+    ladder = {'bands': {b: False for b in ('lossless', 'high', 'mid', 'low')}}
+    ladder['bands'].update({'poor': False, 'trash': False, 'unknown': False})
+    with pytest.raises(HTTPException) as exc_info:
+        _update(monkeypatch, {'slskd': {'ladder': ladder}})
+    assert exc_info.value.status_code == 400
+    assert 'band' in exc_info.value.detail
