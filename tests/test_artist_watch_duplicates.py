@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 
+import pytest
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TRCK
 
 from downtify.downloads.downloader import Downloader
@@ -101,11 +102,7 @@ def _patch(monkeypatch, albums, tracks):
     )
 
 
-def _run(tmp_path, downloader, rows, settings=None):
-    db = monitor.PlaylistMonitorDB(tmp_path / 'monitor.db')
-    watch = db.add_playlist(
-        CHANNEL_ID, 'Drake', 'url', 60, monitor.KIND_ARTIST
-    )
+def _sweep(db, watch, downloader, rows, settings=None, **options):
     library = (
         None if rows is None else monitor.LibraryStores(listing=lambda: rows)
     )
@@ -122,9 +119,18 @@ def _run(tmp_path, downloader, rows, settings=None):
             asyncio.get_running_loop(),
             settings=settings or {},
             library=library,
+            **options,
         )
 
-    downloaded = asyncio.run(scenario())
+    return asyncio.run(scenario())
+
+
+def _run(tmp_path, downloader, rows, settings=None):
+    db = monitor.PlaylistMonitorDB(tmp_path / 'monitor.db')
+    watch = db.add_playlist(
+        CHANNEL_ID, 'Drake', 'url', 60, monitor.KIND_ARTIST
+    )
+    downloaded = _sweep(db, watch, downloader, rows, settings)
     return downloaded, db, watch
 
 
@@ -482,3 +488,138 @@ def test_complete_albums_keeps_both_when_the_name_is_taken(
         db.get_track_filenames(watch.id)['hb']
         == 'Drake/hb (Greatest Hits).mp3'
     )
+
+
+def _way_2_sexy(song_id: str) -> dict:
+    return _track(
+        song_id, 'Way 2 Sexy', 'Certified Lover Boy', 5, duration=258
+    )
+
+
+def _listed_as(monkeypatch, song_id: str) -> None:
+    """YouTube Music's *Certified Lover Boy*, its song under *song_id*:
+    a track with a music video is listed under the video's id at one
+    check and under its official audio's at another."""
+
+    _patch(
+        monkeypatch,
+        [_album('CLB', 'Certified Lover Boy')],
+        {'CLB': [_way_2_sexy(song_id)]},
+    )
+
+
+def _in_library(file: str) -> list[dict]:
+    return [
+        {
+            'file': file,
+            'artist': 'Drake',
+            'title': 'Way 2 Sexy',
+            'duration': 258,
+        }
+    ]
+
+
+@pytest.mark.parametrize('fill_missing', [False, True])
+def test_complete_albums_keeps_a_song_listed_under_another_id(
+    monkeypatch, tmp_path, fill_missing
+):
+    """A release gone through again - the oldest each sweep, all of them
+    for "Download missing" - keeps the file it has of a song the
+    catalogue now lists under another id, instead of downloading the
+    song over it."""
+
+    _listed_as(monkeypatch, 'video')
+    dl = _FakeDownloader(tmp_path)
+    _downloaded, db, watch = _run(tmp_path, dl, [], COMPLETE_ALBUMS)
+    assert dl.calls == ['video']
+
+    _listed_as(monkeypatch, 'audio')
+    downloaded = _sweep(
+        db,
+        db.get_playlist(watch.id),
+        dl,
+        _in_library('Drake/video.mp3'),
+        COMPLETE_ALBUMS,
+        fill_missing=fill_missing,
+    )
+
+    assert dl.calls == ['video']
+    assert downloaded == 0
+    assert db.releases.tracks(watch.id, 'CLB') == {
+        (1, 'audio'): 'Drake/video.mp3'
+    }
+    assert db.get_track_filenames(watch.id)['audio'] == 'Drake/video.mp3'
+    assert db.get_seen_album_ids(watch.id) == {'CLB'}
+
+
+def test_a_release_keeps_its_file_when_the_new_id_is_another_releases(
+    monkeypatch, tmp_path
+):
+    """The id the album's song is now listed under is the one the watch
+    downloaded the single with: the album still has its own file."""
+
+    single = _track('audio', 'Way 2 Sexy', 'Way 2 Sexy', 1, duration=258)
+    albums = [
+        _album('CLB', 'Certified Lover Boy'),
+        _album('W2S', 'Way 2 Sexy'),
+    ]
+    _patch(
+        monkeypatch, albums, {'CLB': [_way_2_sexy('video')], 'W2S': [single]}
+    )
+    dl = _FakeDownloader(tmp_path)
+    _downloaded, db, watch = _run(tmp_path, dl, [], COMPLETE_ALBUMS)
+    assert dl.calls == ['video', 'audio']
+
+    _patch(
+        monkeypatch, albums, {'CLB': [_way_2_sexy('audio')], 'W2S': [single]}
+    )
+    downloaded = _sweep(
+        db,
+        db.get_playlist(watch.id),
+        dl,
+        _in_library('Drake/video.mp3') + _in_library('Drake/audio.mp3'),
+        COMPLETE_ALBUMS,
+        fill_missing=True,
+    )
+
+    assert dl.calls == ['video', 'audio']
+    assert downloaded == 0
+    assert db.releases.tracks(watch.id, 'CLB') == {
+        (1, 'audio'): 'Drake/video.mp3'
+    }
+    assert db.releases.tracks(watch.id, 'W2S') == {
+        (1, 'audio'): 'Drake/audio.mp3'
+    }
+
+
+def test_another_song_at_the_same_position_is_still_downloaded(
+    monkeypatch, tmp_path
+):
+    """Only the song itself is kept: when the catalogue lists another
+    one where the release had this file, that one is downloaded."""
+
+    _listed_as(monkeypatch, 'video')
+    dl = _FakeDownloader(tmp_path)
+    _downloaded, db, watch = _run(tmp_path, dl, [], COMPLETE_ALBUMS)
+
+    _patch(
+        monkeypatch,
+        [_album('CLB', 'Certified Lover Boy')],
+        {
+            'CLB': [
+                _track('tsu', 'TSU', 'Certified Lover Boy', 5, duration=308)
+            ]
+        },
+    )
+    downloaded = _sweep(
+        db,
+        db.get_playlist(watch.id),
+        dl,
+        _in_library('Drake/video.mp3'),
+        COMPLETE_ALBUMS,
+        fill_missing=True,
+    )
+
+    assert dl.calls == ['video', 'tsu']
+    assert downloaded == 1
+    assert db.releases.tracks(watch.id, 'CLB') == {(1, 'tsu'): 'Drake/tsu.mp3'}

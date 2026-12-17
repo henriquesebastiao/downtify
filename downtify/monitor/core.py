@@ -2884,6 +2884,18 @@ def _same_release_files(
     return files
 
 
+def _file_at(
+    release_tracks: dict[tuple[int, str], str], position: int
+) -> Optional[str]:
+    """The file a release has recorded at *position*, under whatever id
+    the catalogue listed the song with then."""
+
+    return next(
+        (name for (at, _id), name in release_tracks.items() if at == position),
+        None,
+    )
+
+
 def _download_release_track(
     downloader: Downloader,
     song: dict[str, Any],
@@ -3233,11 +3245,24 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                 filename,
             )
             return ok
+        # A catalogue doesn't always list a song under the id it did
+        # when the release got its file: YouTube Music gives a track with
+        # a music video that video's id at one check and its official
+        # audio's at another. The file is still this release's own song,
+        # linked under the new id rather than downloaded over itself.
+        own = _file_at(release_tracks, position)
+        if own == filename or not (
+            own
+            and await asyncio.to_thread(
+                _release_file_present, own, song, downloader, settings or {}
+            )
+        ):
+            own = None
         # "Keep every album complete": each release gets its own copy
         # of a song it shares with another (a greatest hits, a deluxe
         # edition, a single) instead of linking the one already there -
         # but not a second copy for another listing of the same one.
-        same = songs.find(song) if songs is not None else None
+        same = own or (songs.find(song) if songs is not None else None)
         # "Keep every album complete" is about different releases: the
         # files another catalogue's listing of this very release brought
         # in are still linked (issue #669). Read now, not when the release
@@ -3245,6 +3270,7 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         if (
             complete_albums
             and same
+            and same != own
             and same
             not in await asyncio.to_thread(
                 _same_release_files, db, playlist.id, album, albums
