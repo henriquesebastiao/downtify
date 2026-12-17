@@ -180,6 +180,11 @@ class LibraryStores:
     # The folder a watch owner's downloads go into (issue #695); ``None``
     # (or answering ``None``): the music folder itself.
     user_folder: Optional[Callable[[int], Optional[str]]] = None
+    # Queues the music video of a song a watch just downloaded, given the
+    # song and its library path (with **Download music videos** on, see
+    # downtify.downloads.music_video). It only queues: videos are saved
+    # one at a time on their own thread, so the sweep never waits.
+    music_video: Optional[Callable[[dict[str, Any], str], Any]] = None
 
 
 def _for_owner(
@@ -199,6 +204,27 @@ def _for_owner(
         )
         return song
     return user_folders.with_folder(song, folder)
+
+
+def _queue_music_video(
+    library: Optional[LibraryStores],
+    song: dict[str, Any],
+    filename: str,
+    observed: dict[str, Any],
+) -> None:
+    """Hand a song a watch just downloaded to ``library.music_video``
+    (best effort). Only a download gets its video: a song the downloader
+    found already there (*observed* has ``reused``) is left as it is."""
+
+    hook = library.music_video if library is not None else None
+    if hook is None or not filename or observed.get('reused'):
+        return
+    try:
+        hook(song, filename)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not queue the music video of {}', filename
+        )
 
 
 def _now_iso() -> str:
@@ -1450,6 +1476,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
                 loop,
                 subdir=pl_subdir,
                 initial=initial,
+                library=library,
             )
             invalidate_library_paths_cache()
             downloaded += 1
@@ -1901,9 +1928,11 @@ async def _fetch_watch_track(
     *,
     subdir: str,
     initial: bool,
+    library: Optional[LibraryStores] = None,
 ) -> str:
     """Download one new track of a playlist watch and record it, with
-    how it went (see :func:`_outcome_of`). Raises when it failed."""
+    how it went (see :func:`_outcome_of`), then queue its music video
+    (see :func:`_queue_music_video`). Raises when it failed."""
 
     observed: dict[str, Any] = {}
     progress = _progress_cb(song, playlist.name, broadcast, loop, observed)
@@ -1926,6 +1955,7 @@ async def _fetch_watch_track(
             initial=initial,
         )
     )
+    _queue_music_video(library, song, filename, observed)
     return filename
 
 
@@ -3379,6 +3409,7 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                     downloader,
                     playlist.user_id,
                 )
+            _queue_music_video(library, song, filename, observed)
             await broadcast({
                 'song': song,
                 'progress': 100,

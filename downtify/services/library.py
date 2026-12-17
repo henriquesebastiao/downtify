@@ -30,6 +30,7 @@ from downtify.library.paths import (
 )
 from downtify.monitor.core import LibraryStores
 from downtify.services import access, ownership
+from downtify.services import downloads as download_service
 from downtify.services import state as app_state
 from downtify.services import user_folders as user_folder_service
 from downtify.services.state import state
@@ -131,4 +132,5 @@ def library_stores() -> LibraryStores:
         manual_playlist_owners=state.manual_playlist_owners,
         named_by_user=ownership.named_by_user,
         user_folder=user_folder_service.folder_for,
+        music_video=download_service.schedule_music_video,
     )
