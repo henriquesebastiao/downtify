@@ -4,6 +4,113 @@ icon: lucide/history
 
 # Changelog
 
+## [3.16.1](https://github.com/henriquesebastiao/downtify/tree/3.16.1) (2026-12-17)
+
+[Full Changelog](https://github.com/henriquesebastiao/downtify/compare/3.16.0...3.16.1)
+
+**Merged pull requests:**
+
+- fix\(monitor\): keep a release's own file when its track id changes [\#864](https://github.com/henriquesebastiao/downtify/pull/864) ([luftwurzel](https://github.com/luftwurzel))
+- fix\(library\): count an album's song whose title is spelled another way [\#863](https://github.com/henriquesebastiao/downtify/pull/863) ([luftwurzel](https://github.com/luftwurzel))
+- test\(downloader\): keep other threads' waits out of the page reload tests [\#862](https://github.com/henriquesebastiao/downtify/pull/862) ([luftwurzel](https://github.com/luftwurzel))
+- fix\(covers\): register the cover check as a maintenance job kind [\#861](https://github.com/henriquesebastiao/downtify/pull/861) ([luftwurzel](https://github.com/luftwurzel))
+
+## [3.16.0](https://github.com/henriquesebastiao/downtify/tree/3.16.0) (2026-12-16)
+
+[Full Changelog](https://github.com/henriquesebastiao/downtify/compare/3.15.0...3.16.0)
+
+**Implemented enhancements:**
+
+- feat: :sparkles: subsonic API [\#792](https://github.com/henriquesebastiao/downtify/issues/792)
+- Feature request: yearly "Wrapped"-style recap [\#769](https://github.com/henriquesebastiao/downtify/issues/769)
+- Add the ability to download private playlist in spotify [\#740](https://github.com/henriquesebastiao/downtify/issues/740)
+- Bulk Remove Duplicates in Doctor [\#739](https://github.com/henriquesebastiao/downtify/issues/739)
+- Complete Albums [\#724](https://github.com/henriquesebastiao/downtify/issues/724)
+- For each User a Download Folder Path - Part 2 [\#695](https://github.com/henriquesebastiao/downtify/issues/695)
+- Official MCP Server for AI Agents and External Music Control [\#694](https://github.com/henriquesebastiao/downtify/issues/694)
+- Connecting to PostgreSQL without connection string \(DATABASE\_URL\). [\#693](https://github.com/henriquesebastiao/downtify/issues/693)
+- Deleting a playlist \(batch card\) deletes audio files that belong to other playlists [\#692](https://github.com/henriquesebastiao/downtify/issues/692)
+- Music Video Support [\#680](https://github.com/henriquesebastiao/downtify/issues/680)
+- feat\(subsonic\): Subsonic API for Subsonic and OpenSubsonic apps \(\#792\) [\#808](https://github.com/henriquesebastiao/downtify/pull/808) ([henriquesebastiao](https://github.com/henriquesebastiao))
+- feat\(library\): separate download folder for each user \(\#695\) [\#806](https://github.com/henriquesebastiao/downtify/pull/806) ([henriquesebastiao](https://github.com/henriquesebastiao))
+
+**Fixed bugs:**
+
+- Podcast episode downloads fail with 403 on some hosts \(httpx default User-Agent\) [\#851](https://github.com/henriquesebastiao/downtify/issues/851)
+- "New releases" notification repeats at every check for a release that never completes [\#795](https://github.com/henriquesebastiao/downtify/issues/795)
+- Unliked songs do not get removed from the liked songs playlist when it is the only song in liked songs [\#777](https://github.com/henriquesebastiao/downtify/issues/777)
+- Library shows a second, empty card for every downloaded playlist since 3.14.0 \(M3U generation on\) [\#691](https://github.com/henriquesebastiao/downtify/issues/691)
+- bug: Track context menu overflows the viewport, hiding playlists and actions [\#688](https://github.com/henriquesebastiao/downtify/issues/688)
+
+**Closed issues:**
+
+- feat\(playlists\): drag and drop tracks into a playlist [\#781](https://github.com/henriquesebastiao/downtify/issues/781)
+
+**Merged pull requests:**
+
+- feat\(web\): resizable sidebar with fixed header and footer [\#860](https://github.com/henriquesebastiao/downtify/pull/860) ([henriquesebastiao](https://github.com/henriquesebastiao))
+- fix\(queue\): stagger downloads on resume and limit memory use on large queues [\#853](https://github.com/henriquesebastiao/downtify/pull/853) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(providers\): compare titles without their guest credits [\#850](https://github.com/henriquesebastiao/downtify/pull/850) ([luftwurzel](https://github.com/luftwurzel))
+- fix\(queue\): list the failed songs and use their pasted link [\#849](https://github.com/henriquesebastiao/downtify/pull/849) ([luftwurzel](https://github.com/luftwurzel))
+- feat\(maintenance\): remember why songs had no slskd copy, and recheck them by hand [\#848](https://github.com/henriquesebastiao/downtify/pull/848) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(downloads\): start slskd's time limit with its slot, show a resumed replacement as running [\#847](https://github.com/henriquesebastiao/downtify/pull/847) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(maintenance\): Focus mode gives the running job every download slot [\#846](https://github.com/henriquesebastiao/downtify/pull/846) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(maintenance\): Doctor, AI helper, Loudness, Ratings and Artist pictures move onto Maintenance; sidebar sub-entries [\#844](https://github.com/henriquesebastiao/downtify/pull/844) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(maintenance\): folding sections; Library upgrade, YouTube upgrade and Low-bitrate move onto Maintenance [\#843](https://github.com/henriquesebastiao/downtify/pull/843) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(maintenance\): one queue for every library job, with a queue board [\#842](https://github.com/henriquesebastiao/downtify/pull/842) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(player\): add sleep timer to the mini player [\#840](https://github.com/henriquesebastiao/downtify/pull/840) ([QuietForge7294](https://github.com/QuietForge7294))
+- feat\(frontend\): open the sidebar on narrower windows [\#839](https://github.com/henriquesebastiao/downtify/pull/839) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(playlists\): open a separate track destination picker [\#838](https://github.com/henriquesebastiao/downtify/pull/838) ([QuietForge7294](https://github.com/QuietForge7294))
+- feat\(ratings\): finish notification shows why songs were skipped [\#837](https://github.com/henriquesebastiao/downtify/pull/837) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(ai-helper\): an MCP server for the whole library, not only the Doctor [\#836](https://github.com/henriquesebastiao/downtify/pull/836) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(doctor\): convert a FLAC that has no lyrics tag [\#835](https://github.com/henriquesebastiao/downtify/pull/835) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(notifications\): every Maintenance job reports start, progress, finish and failure [\#834](https://github.com/henriquesebastiao/downtify/pull/834) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(podcasts\): send a User-Agent on episode and artwork downloads [\#833](https://github.com/henriquesebastiao/downtify/pull/833) ([valentinbayard](https://github.com/valentinbayard))
+- feat: Song details for a library song, with its Navidrome match \(\#394\) [\#826](https://github.com/henriquesebastiao/downtify/pull/826) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(monitor\): show what the hourly sweep forgot, hold it when a folder looks away [\#825](https://github.com/henriquesebastiao/downtify/pull/825) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(queue\): say what put each song in the queue [\#824](https://github.com/henriquesebastiao/downtify/pull/824) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(navidrome\): connection test warns when Report Real Path is off [\#823](https://github.com/henriquesebastiao/downtify/pull/823) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(covers\): playlist and album pictures at the best size there is [\#822](https://github.com/henriquesebastiao/downtify/pull/822) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(maintenance\): Deezer ratings on the Maintenance page; download slots kept for maintenance [\#820](https://github.com/henriquesebastiao/downtify/pull/820) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(listenbrainz\): watch the weekly playlists ListenBrainz makes for you [\#819](https://github.com/henriquesebastiao/downtify/pull/819) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(listenbrainz\): send each account's plays to its ListenBrainz profile [\#818](https://github.com/henriquesebastiao/downtify/pull/818) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(queue\): rows no longer overlap after a song moves [\#817](https://github.com/henriquesebastiao/downtify/pull/817) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat: Export diagnostics — logs and settings for a bug report, secrets removed [\#816](https://github.com/henriquesebastiao/downtify/pull/816) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(player\): play in sync across devices \(\#747, step 3\) [\#815](https://github.com/henriquesebastiao/downtify/pull/815) ([nagoz](https://github.com/nagoz))
+- feat\(player\): drive another device's playback \(\#747, step 2\) [\#814](https://github.com/henriquesebastiao/downtify/pull/814) ([nagoz](https://github.com/nagoz))
+- chore: remove a stray Git Bash crash dump [\#813](https://github.com/henriquesebastiao/downtify/pull/813) ([nagoz](https://github.com/nagoz))
+- feat\(ytdlp\): repair YouTube downloads by itself \(nightly, player clients, Deno\); updating on by default [\#812](https://github.com/henriquesebastiao/downtify/pull/812) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(ytdlp\): don't turn down a release that calls itself 2026.12.06 [\#811](https://github.com/henriquesebastiao/downtify/pull/811) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(spotify\): private playlists, read by the Spotify companion \(\#740\) [\#810](https://github.com/henriquesebastiao/downtify/pull/810) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(youtube-music\): read albums and searches with the YouTube cookies [\#809](https://github.com/henriquesebastiao/downtify/pull/809) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(videos\): music videos in search results, with a preview \(\#680\) [\#807](https://github.com/henriquesebastiao/downtify/pull/807) ([henriquesebastiao](https://github.com/henriquesebastiao))
+- feat\(player\): continue playback on another device \(\#747, step 1\) [\#805](https://github.com/henriquesebastiao/downtify/pull/805) ([nagoz](https://github.com/nagoz))
+- feat: Maintenance page; heavy jobs take turns within a memory budget [\#804](https://github.com/henriquesebastiao/downtify/pull/804) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(db\): connect to PostgreSQL with Docker/Podman secrets \(\#693\) [\#803](https://github.com/henriquesebastiao/downtify/pull/803) ([henriquesebastiao](https://github.com/henriquesebastiao))
+- feat\(monitor\): progress rings for every watch [\#802](https://github.com/henriquesebastiao/downtify/pull/802) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(library\): list a downloaded playlist once when its name was sanitized [\#801](https://github.com/henriquesebastiao/downtify/pull/801) ([henriquesebastiao](https://github.com/henriquesebastiao))
+- feat\(settings\): search box to find any setting, scan or button [\#800](https://github.com/henriquesebastiao/downtify/pull/800) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- slskd: never take another version of a song \("\(X Mix\)", "\(Radio Edit\)"\) [\#799](https://github.com/henriquesebastiao/downtify/pull/799) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(notifications\): only tell about backups that fail [\#798](https://github.com/henriquesebastiao/downtify/pull/798) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix: resolve 5 edge-case bugs in slskd scoring, auth cookies, BOM CSVs, backup restore, and M3U output [\#797](https://github.com/henriquesebastiao/downtify/pull/797) ([2422725977](https://github.com/2422725977))
+- fix\(monitor\): announce an unfinished release only once [\#796](https://github.com/henriquesebastiao/downtify/pull/796) ([luftwurzel](https://github.com/luftwurzel))
+- feat\(doctor\): find incomplete albums and download what they're missing [\#794](https://github.com/henriquesebastiao/downtify/pull/794) ([RickyWanga](https://github.com/RickyWanga))
+- feat\(upgrade\): Upgrade YouTube downloads with real slskd copies [\#793](https://github.com/henriquesebastiao/downtify/pull/793) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(stats\): your year in music, with a share card [\#791](https://github.com/henriquesebastiao/downtify/pull/791) ([RickyWanga](https://github.com/RickyWanga))
+- feat: sharpest artist photos and banners, and sharpen saved ones [\#790](https://github.com/henriquesebastiao/downtify/pull/790) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(youtube\): ask tv\_samsung and visionos first [\#789](https://github.com/henriquesebastiao/downtify/pull/789) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(doctor\): optional thorough check that decodes every song once [\#788](https://github.com/henriquesebastiao/downtify/pull/788) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(monitor\): watch checks take turns so "Try all again" doesn't stall downloads [\#787](https://github.com/henriquesebastiao/downtify/pull/787) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(doctor\): a conversion goes on past a bad file; clearer convert messages; ratings resume after a restart [\#786](https://github.com/henriquesebastiao/downtify/pull/786) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- fix\(acoustid\): say which key to use when AcoustID refuses one [\#785](https://github.com/henriquesebastiao/downtify/pull/785) ([BigBrownMF69](https://github.com/BigBrownMF69))
+- feat\(doctor\): merge many duplicate groups in one go [\#784](https://github.com/henriquesebastiao/downtify/pull/784) ([RickyWanga](https://github.com/RickyWanga))
+- fix\(ui\): keep long menus on screen and scrollable [\#783](https://github.com/henriquesebastiao/downtify/pull/783) ([RickyWanga](https://github.com/RickyWanga))
+- feat\(playlists\): drag songs onto a playlist to add them [\#782](https://github.com/henriquesebastiao/downtify/pull/782) ([RickyWanga](https://github.com/RickyWanga))
+- feat\(library\): complete an album with the songs it's missing [\#779](https://github.com/henriquesebastiao/downtify/pull/779) ([RickyWanga](https://github.com/RickyWanga))
+- fix\(likes\): take the liked playlist off the Library with the last like [\#778](https://github.com/henriquesebastiao/downtify/pull/778) ([RickyWanga](https://github.com/RickyWanga))
+- feat: add an opt-in SUB/WAVE radio connector [\#766](https://github.com/henriquesebastiao/downtify/pull/766) ([QuietForge7294](https://github.com/QuietForge7294))
+- Keep shared audio when deleting an imported playlist [\#716](https://github.com/henriquesebastiao/downtify/pull/716) ([sundaysebasidian-byte](https://github.com/sundaysebasidian-byte))
+
 ## [3.15.0](https://github.com/henriquesebastiao/downtify/tree/3.15.0) (2026-12-02)
 
 [Full Changelog](https://github.com/henriquesebastiao/downtify/compare/3.14.0...3.15.0)
