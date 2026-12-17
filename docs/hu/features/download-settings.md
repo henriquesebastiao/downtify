@@ -36,9 +36,22 @@ A letöltött hang minden veszteséges formátumnál a választott bitrátán k�
 A YouTube hangja legfeljebb nagyjából **128–160 kbps**-ig terjed (AAC vagy Opus), a Downtify pedig mindig a legjobb elérhető adatfolyamot tölti le. 256 vagy 320 kbps-en kódolva nagyobb fájlokat kapsz, amelyek hűen megőrzik azt a forrást, de nem tudnak olyan részletet visszahozni, ami a forrásban sosem volt. Válassz alacsonyabb bitrátát, ha a fájlméret fontosabb.
 :::
 
+## YouTube-minőség és az eredeti megtartása
+
+Mit ad valójában a YouTube, és mit jelent az eredeti megtartása:
+
+- **Mit tölt le a YouTube.** Ingyenes fiókkal (sütikkel vagy anélkül) nagyjából 130–160 kbps-es Opust vagy 128 kbps-es AAC-t. A YouTube soha nem szolgál ki MP3-at. A Premium hozzáadja az AAC 256-ot.
+- **Miután a Downtify „MP3 320”-ra alakította.** A fájl azt mondja, 320, de úgy szól, mint az Opus, amiből készült (nagyjából Mid vagy Low a slskd sávjain), vagy egy hajszállal rosszabbul, mert az egyik veszteséges formátum másikra alakítása még egy kicsit többet veszít. A fájl nagyjából 2,5-szer nagyobb az eredetinél (egy 4 perces dal: kb. 3,9 MB Opusként, kb. 9,6 MB MP3 320-ként).
+- **Tehát.** Magasabb MP3-bitráta választása a YouTube-letöltésekhez nagyobb fájlokat ad, nem jobbakat.
+- **Inkább az eredeti (Opus) megtartása.** Ellenőrizd, hogy minden használt alkalmazás, lejátszó és hangszóró le tud-e játszani Opust. A Sonos hangszórók egyáltalán nem tudnak Opus fájlokat lejátszani. A Navidrome és a lejátszó alkalmazások tudnak menet közben átalakítani, de az újabb veszteséges átalakítás, és lejátszási hibákat okozhat.
+
+**A YouTube eredeti hangjának megtartása** (Beállítások → Letöltések és fájlok → Hang, alapból ki van kapcsolva) bekapcsolja ezt: a YouTube-dalok megtartják a saját Opusukat (vagy M4A-t, ha az Opus a [Kerülendő formátumok](#formats-to-avoid) között van) átalakítás nélkül. A fenti **Formátum** ekkor csak a többi forrásra vonatkozik, a **Bitráta** pedig nem vonatkozik a YouTube-dalokra.
+
+Ha bekapcsolod az eredeti megtartását (vagy megváltoztatod a **Formátum**ot), majd bekapcsolt **Újratöltés, ha a fájl létezik** és kikapcsolt **Csak azonos vagy jobb hangra cserélje** mellett újra letöltesz, a `Song.mp3` a `Song.opus` mellett maradhat. Lásd: [Eltérő formátum esetén a régi fájl ott marad](#overwrite-existing-files).
+
 ## Kerülendő formátumok
 
-A letöltések soha nem hoznak a könyvtárba ilyen formátumú fájlt, bármelyik forrásból. Az slskd kihagyja ezeket a választáskor, bármit mond a saját [minőségi létrája](slskd-navidrome.md#the-quality-ladder), és ha egy forrás mégis ilyet ad (a Deemix, vagy egy fájl, amely már megvolt az slskd-nél), az úgy számít, mintha semmit sem talált volna, és a következő forrás jön. A YouTube- és SoundCloud-letöltések a fenti **Formátum**ra alakulnak, így sosem adnak ilyet. Maga a letöltési formátum nem kerülhető el. A könyvtárban már meglévő fájlokat a Doctor **Átalakítandó formátumok** része alakítja át.
+A letöltések soha nem hoznak a könyvtárba ilyen formátumú fájlt, bármelyik forrásból. Az slskd kihagyja ezeket a választáskor, bármit mond a saját [minőségi létrája](slskd-navidrome.md#the-quality-ladder), és ha egy forrás mégis ilyet ad (a Deemix, vagy egy fájl, amely már megvolt az slskd-nél), az úgy számít, mintha semmit sem talált volna, és a következő forrás jön. A YouTube- és SoundCloud-letöltések a fenti **Formátum**ra alakulnak, így sosem adnak ilyet. Maga a letöltési formátum nem kerülhető el. A könyvtárban már meglévő fájlokat a Doctor **Átalakítandó formátumok** része alakítja át. A kivétel a **A YouTube eredeti hangjának megtartása**: bekapcsolva a YouTube-dalok nem lesznek átalakítva, de kerülendő formátumot soha nem tart meg.
 
 ## Letöltött hang ellenőrzése
 

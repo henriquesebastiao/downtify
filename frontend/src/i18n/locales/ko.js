@@ -2631,6 +2631,28 @@ export default {
       '재인코딩 없이 사용 가능한 최고 품질의 오디오 스트림을 유지합니다. 파일 확장자는 소스에 따라 달라집니다.',
     bitrate: '품질',
     bitrateHint: '손실 압축 포맷의 비트레이트입니다.',
+    youtubeInfoTitle: 'YouTube가 실제로 주는 것',
+    youtubeInfoWhatLabel: 'YouTube가 내려받는 것',
+    youtubeInfoWhat:
+      '무료 계정(쿠키 유무와 관계없이)에서는 약 130–160 kbps의 Opus 또는 128 kbps의 AAC입니다. YouTube는 MP3를 제공하지 않습니다. Premium은 AAC 256을 더해 줍니다.',
+    youtubeInfoAfterLabel: 'Downtify가 “MP3 320”으로 변환한 뒤',
+    youtubeInfoAfter:
+      '파일에는 320이라고 적혀 있지만 소리는 원본 Opus(slskd 등급으로 대략 Mid 또는 Low)와 같거나 조금 더 나쁩니다. 손실 포맷을 다른 손실 포맷으로 바꾸면 조금 더 손실되기 때문입니다. 파일 크기는 원본의 약 2.5배입니다(4분짜리 곡: Opus 약 3.9 MB, MP3 320 약 9.6 MB).',
+    youtubeInfoSoLabel: '정리',
+    youtubeInfoSo:
+      'YouTube 다운로드에 더 높은 MP3 비트레이트를 고르면 파일만 커지고 음질은 좋아지지 않습니다.',
+    youtubeInfoKeepLabel: '대신 원본(Opus) 유지하기',
+    youtubeInfoKeep:
+      '사용하는 모든 앱, 플레이어, 스피커가 Opus를 재생할 수 있는지 확인하세요. Sonos 스피커는 Opus 파일을 전혀 재생할 수 없습니다. Navidrome과 플레이어 앱은 캐스팅 시 즉석에서 변환할 수 있지만, 이는 또 한 번의 손실 변환이며 재생 끊김을 일으킬 수 있습니다.',
+    keepYoutubeOriginal: 'YouTube 원본 오디오 유지',
+    keepYoutubeOriginalHint:
+      '켜면: YouTube 곡은 변환 없이 고유의 Opus(Opus가 피할 포맷에 있으면 M4A)를 유지하며, 위의 다운로드 포맷은 다른 소스에만 적용됩니다. 끄면: YouTube 곡이 다운로드 포맷으로 변환됩니다.',
+    formatKeepYoutubeHint:
+      '다른 소스에 사용됩니다. YouTube 곡은 원본 오디오를 유지합니다.',
+    bitrateKeepYoutubeHint:
+      '원본 오디오를 유지하는 동안 YouTube 곡에는 사용되지 않습니다.',
+    keepYoutubeOriginalCovered:
+      '이미 적용 중: 원본 형식은 모든 소스의 고유 오디오를 유지합니다.',
     bitrateLossless: '무손실 포맷인 FLAC에는 적용되지 않습니다.',
     bitrateOriginal: '원본 오디오 포맷을 유지할 때는 적용되지 않습니다.',
     avoidFormats: '피할 형식',

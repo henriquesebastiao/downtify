@@ -1014,6 +1014,10 @@ def build_app() -> FastAPI:
         verify_downloaded_audio=bool(
             app_state.state.settings.get('verify_downloaded_audio', True)
         ),
+        keep_youtube_original=app_state.state.settings.get(
+            'keep_youtube_original'
+        )
+        is True,
         overwrite_existing_files=bool(
             app_state.state.settings.get('overwrite_existing_files', True)
         ),

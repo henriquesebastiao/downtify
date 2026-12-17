@@ -160,6 +160,7 @@ const settings = ref({
   subsonic_enabled: true,
   subsonic_online_search: true,
   avoid_formats: [],
+  keep_youtube_original: false,
   verify_downloaded_audio: true,
   search_albums: true,
   mini_player_enabled: true,

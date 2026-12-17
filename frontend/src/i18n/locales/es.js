@@ -2694,6 +2694,28 @@ export default {
       'Conserva el mejor flujo de audio disponible sin volver a codificarlo. La extensión del archivo depende de la fuente.',
     bitrate: 'Calidad',
     bitrateHint: 'Tasa de bits para formatos con pérdida.',
+    youtubeInfoTitle: 'Lo que YouTube te da de verdad',
+    youtubeInfoWhatLabel: 'Qué descarga YouTube',
+    youtubeInfoWhat:
+      'Con una cuenta gratuita (con cookies o sin ellas), Opus a unos 130–160 kbps o AAC a 128 kbps. YouTube nunca sirve MP3. Premium añade AAC 256.',
+    youtubeInfoAfterLabel: 'Después de que Downtify lo convierta a «MP3 320»',
+    youtubeInfoAfter:
+      'El archivo dice 320, pero sigue sonando como el Opus del que viene (más o menos Mid o Low en las franjas de slskd) o un poco peor, porque convertir un formato con pérdida en otro pierde algo más. El archivo pesa unas 2,5 veces más que el original (una canción de 4 minutos: unos 3,9 MB en Opus frente a unos 9,6 MB en MP3 320).',
+    youtubeInfoSoLabel: 'Conclusión',
+    youtubeInfoSo:
+      'Elegir una tasa de bits de MP3 más alta para las descargas de YouTube hace los archivos más grandes, no mejores.',
+    youtubeInfoKeepLabel: 'Conservar en cambio el original (Opus)',
+    youtubeInfoKeep:
+      'Comprueba que todas las apps, reproductores y altavoces que usas pueden reproducir Opus. Los altavoces Sonos no pueden reproducir archivos Opus en absoluto. Navidrome y las apps de reproducción pueden convertir al vuelo al transmitir, pero es otra conversión con pérdida y puede causar fallos de reproducción.',
+    keepYoutubeOriginal: 'Conservar el audio original de YouTube',
+    keepYoutubeOriginalHint:
+      'Activado: las canciones de YouTube conservan su propio Opus (o M4A si Opus está en Formatos a evitar) sin conversión, y el formato de descarga de arriba solo se aplica a otras fuentes. Desactivado: las canciones de YouTube se convierten al formato de descarga.',
+    formatKeepYoutubeHint:
+      'Se usa para otras fuentes; las canciones de YouTube conservan su audio original.',
+    bitrateKeepYoutubeHint:
+      'No se usa para canciones de YouTube mientras se conserve su audio original.',
+    keepYoutubeOriginalCovered:
+      'Ya cubierto: el formato Original conserva el audio propio de cada fuente.',
     bitrateLossless: 'No se usa para FLAC, que es sin pérdida.',
     bitrateOriginal: 'No se usa al conservar el formato de audio original.',
     avoidFormats: 'Formatos a evitar',

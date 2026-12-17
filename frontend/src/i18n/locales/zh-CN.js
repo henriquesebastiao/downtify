@@ -2486,6 +2486,25 @@ export default {
       '保留可用的最佳音频流，不进行重新编码。文件扩展名取决于来源。',
     bitrate: '音质',
     bitrateHint: '有损格式的比特率。',
+    youtubeInfoTitle: 'YouTube 实际提供的音质',
+    youtubeInfoWhatLabel: 'YouTube 下载的是什么',
+    youtubeInfoWhat:
+      '免费账号（无论是否使用 Cookie）得到的是约 130–160 kbps 的 Opus，或 128 kbps 的 AAC。YouTube 从不提供 MP3。Premium 会增加 AAC 256。',
+    youtubeInfoAfterLabel: 'Downtify 转换为“MP3 320”之后',
+    youtubeInfoAfter:
+      '文件上写着 320，但听起来仍和它来源的 Opus 一样（在 slskd 档位中约为 Mid 或 Low），甚至略差，因为把一种有损格式转成另一种有损格式会再损失一点。文件大小约为原文件的 2.5 倍（一首 4 分钟的歌：Opus 约 3.9 MB，MP3 320 约 9.6 MB）。',
+    youtubeInfoSoLabel: '结论',
+    youtubeInfoSo:
+      '为 YouTube 下载选择更高的 MP3 比特率，只会让文件更大，不会更好。',
+    youtubeInfoKeepLabel: '改为保留原始音频（Opus）',
+    youtubeInfoKeep:
+      '请确认你使用的每个应用、播放器和音箱都能播放 Opus。Sonos 音箱完全无法播放 Opus 文件。Navidrome 和播放器应用在投放时可以即时转换，但那是又一次有损转换，并可能造成播放卡顿。',
+    keepYoutubeOriginal: '保留 YouTube 的原始音频',
+    keepYoutubeOriginalHint:
+      '开启：YouTube 歌曲保留自己的 Opus（若 Opus 在“要避免的格式”中则保留 M4A），不做转换，上方的下载格式只适用于其他来源。关闭：YouTube 歌曲会转换为下载格式。',
+    formatKeepYoutubeHint: '用于其他来源；YouTube 歌曲保留原始音频。',
+    bitrateKeepYoutubeHint: '保留原始音频期间，YouTube 歌曲不使用此项。',
+    keepYoutubeOriginalCovered: '已涵盖：“原始”格式会保留每个来源自己的音频。',
     bitrateLossless: 'FLAC 为无损格式，不使用此选项。',
     bitrateOriginal: '保留原始音频格式时不使用。',
     avoidFormats: '避免的格式',

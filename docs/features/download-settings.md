@@ -36,9 +36,22 @@ The downloaded audio is encoded at the bitrate you pick, for every lossy format.
 YouTube's audio tops out at roughly **128–160 kbps** (AAC or Opus), and Downtify always downloads the best stream available. Encoding it at 256 or 320 kbps gives larger files that preserve that source faithfully, but can't restore detail the source never had. Pick a lower bitrate if file size matters more to you.
 :::
 
+## YouTube quality and keeping the original
+
+What YouTube really gives you, and what keeping the original means:
+
+- **What YouTube downloads.** With a free account (cookies or not), Opus at about 130–160 kbps, or AAC at 128 kbps. YouTube never serves MP3. Premium adds AAC 256.
+- **After Downtify converts it to “MP3 320”.** The file says 320, but it still sounds like the Opus it came from (about Mid or Low on the slskd bands) or a touch worse, because converting one lossy format into another loses a little more. The file is about 2.5× bigger than the original (a 4-minute song: about 3.9 MB as Opus vs about 9.6 MB as MP3 320).
+- **So.** Choosing a higher MP3 bitrate for YouTube downloads makes files bigger, not better.
+- **Keeping the original (Opus) instead.** Check that every app, player and speaker you use can play Opus. Sonos speakers can't play Opus files at all. Navidrome and player apps can convert on the fly when casting, but that is another lossy conversion and can cause playback glitches.
+
+**Keep YouTube’s original audio** (Settings → Downloads & files → Audio, off by default) turns this on: YouTube songs keep their own Opus (or M4A when Opus is in [Formats to avoid](#formats-to-avoid)) with no conversion. The **Format** above then applies only to other sources, and **Bitrate** doesn't apply to YouTube songs.
+
+Turning keep-original on (or changing the **Format**) and then re-downloading with **Download again if the file exists** on and **Only replace with equal or better audio** off can leave `Song.mp3` next to `Song.opus`. See [A different format leaves the old file behind](#overwrite-existing-files).
+
 ## Formats to avoid
 
-Downloads never bring a file in these formats into your library, whatever the source. slskd leaves out files in them when it picks one, whatever its [quality ladder](slskd-navidrome.md#the-quality-ladder) says, and a source that hands one over anyway (Deemix, or a file slskd already had) counts as having found nothing, so the next source is tried. YouTube and SoundCloud downloads are converted to the **Format** above, so they never produce one. The Downloads format itself can't be avoided. Files already in the library are converted by the Doctor's **Formats to convert**.
+Downloads never bring a file in these formats into your library, whatever the source. slskd leaves out files in them when it picks one, whatever its [quality ladder](slskd-navidrome.md#the-quality-ladder) says, and a source that hands one over anyway (Deemix, or a file slskd already had) counts as having found nothing, so the next source is tried. YouTube and SoundCloud downloads are converted to the **Format** above, so they never produce one. The Downloads format itself can't be avoided. Files already in the library are converted by the Doctor's **Formats to convert**. The exception is **Keep YouTube’s original audio**: with it on, YouTube songs aren't converted, but it never keeps an avoided format.
 
 ## Check downloaded audio
 

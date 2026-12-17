@@ -383,7 +383,9 @@
                 :description="
                   s.format === 'original'
                     ? t('settings.formatOriginalHint')
-                    : t('settings.formatHint')
+                    : s.keep_youtube_original
+                      ? t('settings.formatKeepYoutubeHint')
+                      : t('settings.formatHint')
                 "
               >
                 <UiSegmented
@@ -407,7 +409,9 @@
                     ? t('settings.bitrateOriginal')
                     : s.format === 'flac'
                       ? t('settings.bitrateLossless')
-                      : t('settings.bitrateHint')
+                      : s.keep_youtube_original
+                        ? t('settings.bitrateKeepYoutubeHint')
+                        : t('settings.bitrateHint')
                 "
               >
                 <UiSegmented
@@ -426,6 +430,25 @@
                   "
                 />
               </SettingRow>
+              <SettingRow
+                :label="t('settings.keepYoutubeOriginal')"
+                :description="
+                  s.format === 'original'
+                    ? t('settings.keepYoutubeOriginalCovered')
+                    : t('settings.keepYoutubeOriginalHint')
+                "
+              >
+                <UiSwitch
+                  v-model="s.keep_youtube_original"
+                  :class="
+                    s.format === 'original'
+                      ? 'pointer-events-none opacity-40'
+                      : ''
+                  "
+                  :aria-label="t('settings.keepYoutubeOriginal')"
+                />
+              </SettingRow>
+              <YoutubeQualityInfo />
               <SettingRow
                 id="avoid-formats"
                 :label="t('settings.avoidFormats')"
@@ -1533,6 +1556,7 @@ import SettingGroup from '/src/components/settings/SettingGroup.vue'
 import CoverUpgradePanel from '/src/components/covers/CoverUpgradePanel.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
 import SlskdQualityLadder from '/src/components/settings/SlskdQualityLadder.vue'
+import YoutubeQualityInfo from '/src/components/settings/YoutubeQualityInfo.vue'
 import SourceOrder from '/src/components/settings/SourceOrder.vue'
 import { onlyOwnServers as onlyOwnServersEnabled } from '/src/lib/providerOrder'
 import LyricsOrder from '/src/components/settings/LyricsOrder.vue'

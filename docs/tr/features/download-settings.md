@@ -36,9 +36,22 @@ Kayıplı biçimler (MP3, M4A, OGG, OPUS) için kullanılabilir. FLAC bu ayarı 
 YouTube’un sesi en fazla yaklaşık **128–160 kbps**’e (AAC veya Opus) çıkar ve Downtify her zaman mevcut en iyi akışı indirir. Bunu 256 veya 320 kbps ile kodlamak, o kaynağı sadakatle koruyan daha büyük dosyalar verir ama kaynağın hiç sahip olmadığı ayrıntıyı geri getiremez. Dosya boyutu sizin için daha önemliyse daha düşük bir bit hızı seçin.
 :::
 
+## YouTube kalitesi ve orijinali saklamak
+
+YouTube’un size gerçekte ne verdiği ve orijinali saklamanın ne anlama geldiği:
+
+- **YouTube ne indiriyor.** Ücretsiz bir hesapla (çerezli ya da çerezsiz) yaklaşık 130–160 kbps Opus veya 128 kbps AAC. YouTube hiçbir zaman MP3 sunmaz. Premium AAC 256 ekler.
+- **Downtify onu “MP3 320”ye dönüştürdükten sonra.** Dosya 320 diyor ama yine de geldiği Opus gibi (slskd bantlarında yaklaşık Mid veya Low) ya da biraz daha kötü ses veriyor; çünkü kayıplı bir biçimi başka bir kayıplı biçime çevirmek biraz daha kayıp yaratır. Dosya orijinalden yaklaşık 2,5 kat büyük (4 dakikalık bir şarkı: Opus olarak yaklaşık 3,9 MB, MP3 320 olarak yaklaşık 9,6 MB).
+- **Sonuç.** YouTube indirmeleri için daha yüksek bir MP3 bit hızı seçmek dosyaları daha büyük yapar, daha iyi değil.
+- **Bunun yerine orijinali (Opus) saklamak.** Kullandığınız her uygulamanın, oynatıcının ve hoparlörün Opus çalabildiğinden emin olun. Sonos hoparlörler Opus dosyalarını hiç çalamaz. Navidrome ve oynatıcı uygulamaları yayın sırasında anında dönüştürebilir, ancak bu bir kayıplı dönüştürme daha demektir ve oynatma aksamalarına yol açabilir.
+
+**YouTube’un orijinal sesini sakla** (Ayarlar → İndirmeler ve dosyalar → Ses, varsayılan olarak kapalı) bunu açar: YouTube şarkıları kendi Opus’unu (Opus [Kaçınılacak biçimler](#formats-to-avoid) içindeyse M4A) dönüştürmeden saklar. Yukarıdaki **Biçim** o zaman yalnızca diğer kaynaklar için geçerli olur, **Bit hızı** ise YouTube şarkıları için geçerli değildir.
+
+Orijinali saklamayı açıp (veya **Biçim**’i değiştirip) sonra **Dosya varsa yeniden indir** açık ve **Yalnızca eşit veya daha iyi sesle değiştir** kapalıyken yeniden indirmek `Song.mp3` dosyasını `Song.opus` yanında bırakabilir. Bkz. [Farklı bir biçim eski dosyayı geride bırakır](#overwrite-existing-files).
+
 ## Kaçınılacak biçimler
 
-İndirmeler, kaynak ne olursa olsun, bu biçimlerdeki bir dosyayı kütüphaneye asla getirmez. slskd, kendi [kalite merdiveni](slskd-navidrome.md#the-quality-ladder) ne derse desin, seçerken bu dosyaları dışarıda bırakır; yine de böyle bir dosya veren kaynak (Deemix ya da slskd’de zaten olan bir dosya) hiçbir şey bulamamış sayılır ve sıradaki kaynak denenir. YouTube ve SoundCloud indirmeleri yukarıdaki **Biçim**e dönüştürülür, bu yüzden asla böyle dosya çıkarmaz. İndirme biçiminin kendisinden kaçınılamaz. Kütüphanede zaten olan dosyalar, Doctor’daki **Dönüştürülecek biçimler** ile dönüştürülür.
+İndirmeler, kaynak ne olursa olsun, bu biçimlerdeki bir dosyayı kütüphaneye asla getirmez. slskd, kendi [kalite merdiveni](slskd-navidrome.md#the-quality-ladder) ne derse desin, seçerken bu dosyaları dışarıda bırakır; yine de böyle bir dosya veren kaynak (Deemix ya da slskd’de zaten olan bir dosya) hiçbir şey bulamamış sayılır ve sıradaki kaynak denenir. YouTube ve SoundCloud indirmeleri yukarıdaki **Biçim**e dönüştürülür, bu yüzden asla böyle dosya çıkarmaz. İndirme biçiminin kendisinden kaçınılamaz. Kütüphanede zaten olan dosyalar, Doctor’daki **Dönüştürülecek biçimler** ile dönüştürülür. İstisna **YouTube’un orijinal sesini sakla** seçeneğidir: açıkken YouTube şarkıları dönüştürülmez, ancak kaçınılacak bir biçimi asla saklamaz.
 
 ## İndirilen sesi denetle
 
