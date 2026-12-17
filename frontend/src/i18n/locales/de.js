@@ -1216,6 +1216,55 @@ export default {
     stageWriting: 'Datei wird geschrieben',
     stageFingerprint: 'Fingerabdruck',
     stageMeasuring: 'Lautheit wird gemessen',
+    music_video_lookup: 'Musikvideos nachschlagen',
+    music_video_lookupHint:
+      'Sucht auf YouTube Music zu jedem Song ohne Musikvideo eines und listet die Treffer auf. Es wird nichts heruntergeladen.',
+    music_video: 'Musikvideos herunterladen',
+    music_videoHint:
+      'Speichert die gefundenen Musikvideos, jedes neben seinem Song.',
+    videoQuickTitle: 'Musikvideos für ältere Songs',
+    videoQuickHint:
+      'Songs, die schon in der Bibliothek waren, als „Musikvideos herunterladen“ eingeschaltet wurde, haben kein Video. Das wird in zwei Schritten nachgeholt. Zuerst wird auf YouTube Music zu jedem Song ohne Video eines gesucht und aufgelistet: heruntergeladen wird dabei nichts. Danach wählst du aus, welche davon gespeichert werden, oder speicherst alle. Ein Video braucht viel mehr Platz als ein Song. Deshalb pausiert der Download von selbst, wenn der freie Speicher unter das Limit in Einstellungen → Downloads und Dateien fällt oder YouTube ablehnt; setze ihn fort, sobald das geklärt ist.',
+    videoLookupButton: 'Musikvideos nachschlagen (lädt nichts herunter)',
+    videoReviewButton: 'Videos auswählen',
+    videoDownloadAll: 'Alle herunterladen ({count})',
+    videoFound: 'Gefunden, noch nicht heruntergeladen: {count}',
+    videoDialogTitle: 'Gefundene Musikvideos',
+    videoDialogHint:
+      'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird nur einmal geladen.',
+    videoFilter: 'Nach Song, Künstler oder Video filtern',
+    videoSelectAll: 'Alle auswählen ({count})',
+    videoSelected: 'Ausgewählt: {count}',
+    videoDownloads: {
+      one: '{count} Download',
+      other: '{count} Downloads',
+    },
+    videoForSongs: {
+      one: 'für {count} Song',
+      other: 'für {count} Songs',
+    },
+    videoPickGroup: 'Alle Songs mit „{name}“',
+    videoNoMatches: 'Kein Video auf der Liste passt.',
+    videoNone: 'Die Liste ist leer.',
+    videoWatch: '„{name}“ auf YouTube öffnen',
+    videoShowMore: '{count} weitere anzeigen',
+    videoTooMany:
+      'Höchstens {max} Songs auf einmal. Wähle einige ab oder nutze „Alle herunterladen“.',
+    videoDiscard: 'Von der Liste nehmen',
+    videoDownloadSelected: 'Auswahl herunterladen ({count})',
+    videoLookupWorking: 'Musikvideos werden nachgeschlagen',
+    videoLookupPaused: 'Nachschlagen pausiert',
+    videoLookupDone: 'Nachschlagen abgeschlossen',
+    videoLookupCancelled: 'Nachschlagen angehalten',
+    videoLookupFound: 'Gefunden',
+    videoLookupNone: 'Kein Video',
+    videoLookupNote:
+      'Hier wird nichts heruntergeladen oder geändert: Das Nachschlagen listet nur die gefundenen Videos auf. Welche heruntergeladen werden, wählst du danach aus.',
+    videoLyric: 'Lyric-Video',
+    videoArtistsNote:
+      'Gesucht wird nur für Songs der Künstler, die unter Einstellungen → Downloads und Dateien → Musikvideos stehen.',
+    stageVideoLookup: 'Musikvideo wird gesucht',
+    stageVideoDownload: 'Musikvideo wird heruntergeladen',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
   },
   stats: {
@@ -2517,13 +2566,27 @@ export default {
     musicVideosGroup: 'Musikvideos',
     musicVideos: 'Musikvideos herunterladen',
     musicVideosHint:
-      'Speichert das offizielle Musikvideo jedes heruntergeladenen Songs im selben Ordner, für Plex, Jellyfin und den Player. Videos werden nacheinander nach dem Song geholt, bis 1080p.',
+      'Speichert das offizielle Musikvideo jedes heruntergeladenen Songs im selben Ordner, für Plex, Jellyfin und den Player. Videos werden nacheinander nach dem Song geholt.',
     musicVideoName: 'Dateiname des Videos',
     musicVideoNameHint:
       'Ohne Endung. Variablen: {variables}. Standard ist der Dateiname des Songs plus „-video“ – so verknüpft Plex ein Video mit seinem Titel.',
     musicVideoFormat: 'Videoformat',
     musicVideoFormatHint:
       'MP4 läuft überall. Wähle MKV, wenn dein Medienserver MP4-Videos als Songs auflistet.',
+    musicVideoQuality: 'Videoqualität',
+    musicVideoQualityHint:
+      'Wie hoch das Bild eines gespeicherten Videos sein darf. Bis 1080p ist es H.264, das jeder Player zeigt. Höhere Bilder sind VP9 oder AV1, die nicht jeder Player zeigt, in mehrfach größeren Dateien. Schon gespeicherte Videos bleiben, wie sie sind.',
+    musicVideoQualityBest: 'Beste verfügbare',
+    musicVideoLyric: 'Auch Lyric-Videos',
+    musicVideoLyricHint:
+      'Hat ein Song kein Musikvideo, wird stattdessen sein Lyric-Video gespeichert. Aus: nur Musikvideos. Uploads, die nur ein Bild zum Song zeigen („Official Audio“, Visualizer), werden nie gespeichert.',
+    musicVideoArtists: 'Nur für diese Künstler',
+    musicVideoArtistsHint:
+      'Leer: alle Künstler. Künstler aus deiner Überwachung auswählen oder einen Namen eintippen und Enter drücken. Das begrenzt auch die Suche nach Musikvideos für ältere Songs auf der Seite „Wartung“.',
+    musicVideoArtistsAdd: 'Künstler hinzufügen',
+    musicVideoArtistsRemove: '{name} entfernen',
+    musicVideoArtistsWatched: 'Aus deiner Überwachung',
+    musicVideoArtistsTyped: '„{name}“ hinzufügen',
     searchGroup: 'Suche',
     searchPlaceholder: 'Einstellungen durchsuchen',
     searchLabel: 'Einstellungen durchsuchen',

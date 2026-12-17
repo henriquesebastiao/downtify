@@ -1193,6 +1193,55 @@ export default {
     stageWriting: 'Fájl írása',
     stageFingerprint: 'Ujjlenyomat készítése',
     stageMeasuring: 'Hangosság mérése',
+    music_video_lookup: 'Videoklipek kikeresése',
+    music_video_lookupHint:
+      'A YouTube Music-on videoklipet keres minden dalhoz, amelyiknek nincs, és felsorolja a találatokat. Semmit sem tölt le.',
+    music_video: 'Videoklipek letöltése',
+    music_videoHint:
+      'Elmenti a megtalált videoklipeket, mindegyiket a dala mellé.',
+    videoQuickTitle: 'Videoklipek régebbi dalokhoz',
+    videoQuickHint:
+      'Azoknak a daloknak, amelyek már a könyvtárban voltak, amikor a „Videoklipek letöltése” be lett kapcsolva, nincs videoklipjük. Ez két lépésben pótolható. Először a YouTube Music-on videoklipet keres minden dalhoz, amelyiknek nincs, és felsorolja a találatokat: semmit sem tölt le. Utána kiválasztod, melyeket mentse el, vagy elmented mindet. Egy videoklip sokkal több helyet foglal, mint egy dal, ezért a letöltés magától szünetel, ha a szabad hely a Beállítások → Letöltések és fájlok alatti korlát alá esik, vagy ha a YouTube elutasítja; folytasd, amikor ez rendeződött.',
+    videoLookupButton: 'Videoklipek kikeresése (semmit sem tölt le)',
+    videoReviewButton: 'Videoklipek kiválasztása',
+    videoDownloadAll: 'Összes letöltése ({count})',
+    videoFound: 'Megtalálva, még nincs letöltve: {count}',
+    videoDialogTitle: 'Megtalált videoklipek',
+    videoDialogHint:
+      'Ezek közül még semmi sincs letöltve. Jelöld be azokat a dalokat, amelyek videoklipjét szeretnéd; mindegyik a dala mellé kerül. A több dalhoz talált videoklip csak egyszer töltődik le.',
+    videoFilter: 'Szűrés dal, előadó vagy videoklip szerint',
+    videoSelectAll: 'Összes kijelölése ({count})',
+    videoSelected: 'Kijelölve: {count}',
+    videoDownloads: {
+      one: '{count} letöltés',
+      other: '{count} letöltés',
+    },
+    videoForSongs: {
+      one: '{count} dalhoz',
+      other: '{count} dalhoz',
+    },
+    videoPickGroup: 'Minden dal ezzel: „{name}”',
+    videoNoMatches: 'A listán egyetlen videoklip sem egyezik.',
+    videoNone: 'A lista üres.',
+    videoWatch: '„{name}” megnyitása a YouTube-on',
+    videoShowMore: 'További {count} megjelenítése',
+    videoTooMany:
+      'Egyszerre legfeljebb {max} dal. Vedd ki néhány jelölését, vagy használd az „Összes letöltése” gombot.',
+    videoDiscard: 'Eltávolítás a listáról',
+    videoDownloadSelected: 'Kijelöltek letöltése ({count})',
+    videoLookupWorking: 'Videoklipek kikeresése folyamatban',
+    videoLookupPaused: 'A kikeresés szünetel',
+    videoLookupDone: 'A kikeresés befejeződött',
+    videoLookupCancelled: 'A kikeresés leállt',
+    videoLookupFound: 'Megtalálva',
+    videoLookupNone: 'Nincs videoklip',
+    videoLookupNote:
+      'Itt semmi sem töltődik le és semmi sem változik: a kikeresés csak felsorolja a megtalált videoklipeket. Utána kiválasztható, melyek töltődjenek le.',
+    videoLyric: 'Dalszöveges videó',
+    videoArtistsNote:
+      'Csak a Beállítások → Letöltések és fájlok → Videoklipek alatt megadott előadók dalaira keres.',
+    stageVideoLookup: 'Videoklip keresése',
+    stageVideoDownload: 'Videoklip letöltése',
     loadFailed: 'A könyvtár feljavítása nem tölthető be',
   },
   stats: {
@@ -2469,13 +2518,27 @@ export default {
     musicVideosGroup: 'Videoklipek',
     musicVideos: 'Videoklipek letöltése',
     musicVideosHint:
-      'Minden letöltött dal hivatalos videoklipjét ugyanabba a mappába menti, a Plex, a Jellyfin és a lejátszó számára. A videók egyenként, a dal után töltődnek le, legfeljebb 1080p-ben.',
+      'Minden letöltött dal hivatalos videoklipjét ugyanabba a mappába menti, a Plex, a Jellyfin és a lejátszó számára. A videók egyenként, a dal után töltődnek le.',
     musicVideoName: 'A videó fájlneve',
     musicVideoNameHint:
       'Kiterjesztés nélkül. Változók: {variables}. Az alapértelmezett – a dal fájlneve és „-video” – így kapcsolja a Plex a videót a számhoz.',
     musicVideoFormat: 'Videóformátum',
     musicVideoFormatHint:
       'Az MP4 mindenhol lejátszható. Válaszd az MKV-t, ha a médiaszervered dalként listázza az MP4 videókat.',
+    musicVideoQuality: 'Videó minősége',
+    musicVideoQualityHint:
+      'Milyen magas lehet egy mentett videó képe. 1080p-ig H.264, amelyet minden lejátszó megjelenít. A magasabb kép VP9 vagy AV1, amelyet nem minden lejátszó jelenít meg, és a fájl többszörös méretű. A már mentett videók változatlanok maradnak.',
+    musicVideoQualityBest: 'Elérhető legjobb',
+    musicVideoLyric: 'Dalszöveges videók is',
+    musicVideoLyricHint:
+      'Ha egy dalnak nincs videoklipje, helyette a dalszöveges videója kerül mentésre. Kikapcsolva: csak videoklipek. Azok a feltöltések, amelyek csak egy képet mutatnak a dalhoz („Official Audio”, vizualizáció), soha nem kerülnek mentésre.',
+    musicVideoArtists: 'Csak ezeknél az előadóknál',
+    musicVideoArtistsHint:
+      'Üresen: minden előadó. Válassz előadókat a Figyelő listájáról, vagy írj be egy nevet, és nyomd meg az Entert. Ez a régebbi dalok videoklipjeinek kikeresését is korlátozza a Karbantartás oldalon.',
+    musicVideoArtistsAdd: 'Előadó hozzáadása',
+    musicVideoArtistsRemove: '{name} eltávolítása',
+    musicVideoArtistsWatched: 'A Figyelő listájáról',
+    musicVideoArtistsTyped: '„{name}” hozzáadása',
     searchGroup: 'Keresés',
     searchPlaceholder: 'Keresés a beállításokban',
     searchLabel: 'Keresés a beállításokban',

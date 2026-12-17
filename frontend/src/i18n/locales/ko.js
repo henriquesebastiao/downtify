@@ -1179,6 +1179,54 @@ export default {
     stageWriting: '파일 기록 중',
     stageFingerprint: '지문 생성 중',
     stageMeasuring: '라우드니스 측정 중',
+    music_video_lookup: '뮤직비디오 조회',
+    music_video_lookupHint:
+      '뮤직비디오가 없는 노래마다 YouTube Music에서 뮤직비디오를 찾아 목록으로 보여 줍니다. 아무것도 다운로드하지 않습니다.',
+    music_video: '뮤직비디오 다운로드',
+    music_videoHint: '찾은 뮤직비디오를 각 노래 옆에 저장합니다.',
+    videoQuickTitle: '오래된 노래의 뮤직비디오',
+    videoQuickHint:
+      '“뮤직비디오 다운로드”를 켰을 때 이미 라이브러리에 있던 노래에는 뮤직비디오가 없습니다. 두 단계로 채울 수 있습니다. 먼저 뮤직비디오가 없는 노래마다 YouTube Music에서 뮤직비디오를 찾아 목록으로 보여 줍니다. 이때는 아무것도 다운로드하지 않습니다. 그다음 저장할 것을 고르거나 모두 저장합니다. 뮤직비디오는 노래보다 훨씬 많은 공간을 차지하므로, 여유 공간이 설정 → 다운로드 및 파일의 한도 아래로 떨어지거나 YouTube가 거부하면 다운로드가 스스로 일시 중지됩니다. 해결되면 다시 시작하세요.',
+    videoLookupButton: '뮤직비디오 조회 (아무것도 다운로드하지 않음)',
+    videoReviewButton: '뮤직비디오 선택',
+    videoDownloadAll: '모두 다운로드 ({count})',
+    videoFound: '찾았지만 아직 다운로드하지 않음: {count}',
+    videoDialogTitle: '찾은 뮤직비디오',
+    videoDialogHint:
+      '아직 아무것도 다운로드하지 않았습니다. 뮤직비디오를 받을 노래를 선택하세요. 각 뮤직비디오는 해당 노래 옆에 저장됩니다. 여러 노래에서 찾은 뮤직비디오는 한 번만 다운로드됩니다.',
+    videoFilter: '노래, 아티스트 또는 뮤직비디오로 필터',
+    videoSelectAll: '모두 선택 ({count})',
+    videoSelected: '선택됨: {count}',
+    videoDownloads: {
+      one: '다운로드 {count}개',
+      other: '다운로드 {count}개',
+    },
+    videoForSongs: {
+      one: '노래 {count}곡',
+      other: '노래 {count}곡',
+    },
+    videoPickGroup: '“{name}”의 모든 노래',
+    videoNoMatches: '목록에 일치하는 뮤직비디오가 없습니다.',
+    videoNone: '목록이 비어 있습니다.',
+    videoWatch: 'YouTube에서 “{name}” 열기',
+    videoShowMore: '{count}개 더 보기',
+    videoTooMany:
+      '한 번에 최대 {max}곡까지 선택할 수 있습니다. 일부를 선택 해제하거나 “모두 다운로드”를 사용하세요.',
+    videoDiscard: '목록에서 제거',
+    videoDownloadSelected: '선택 항목 다운로드 ({count})',
+    videoLookupWorking: '뮤직비디오 조회 중',
+    videoLookupPaused: '조회 일시정지됨',
+    videoLookupDone: '조회 종료',
+    videoLookupCancelled: '조회 중지됨',
+    videoLookupFound: '찾음',
+    videoLookupNone: '뮤직비디오 없음',
+    videoLookupNote:
+      '여기서는 아무것도 다운로드하거나 변경하지 않습니다. 조회는 찾은 뮤직비디오를 목록으로 보여 줄 뿐이며, 다운로드할 항목은 그다음에 선택합니다.',
+    videoLyric: '가사 비디오',
+    videoArtistsNote:
+      '설정 → 다운로드 및 파일 → 뮤직비디오에 지정한 아티스트의 곡만 조회합니다.',
+    stageVideoLookup: '뮤직비디오 검색 중',
+    stageVideoDownload: '뮤직비디오 다운로드 중',
     loadFailed: '라이브러리 업그레이드 정보를 불러오지 못했습니다',
   },
   stats: {
@@ -2427,13 +2475,27 @@ export default {
     musicVideosGroup: '뮤직비디오',
     musicVideos: '뮤직비디오 다운로드',
     musicVideosHint:
-      '다운로드한 각 곡의 공식 뮤직비디오를 같은 폴더에 저장합니다. Plex, Jellyfin, 플레이어용입니다. 비디오는 곡 다음에 하나씩, 최대 1080p로 받습니다.',
+      '다운로드한 각 곡의 공식 뮤직비디오를 같은 폴더에 저장합니다. Plex, Jellyfin, 플레이어용입니다. 비디오는 곡 다음에 하나씩 받습니다.',
     musicVideoName: '비디오 파일 이름',
     musicVideoNameHint:
       '확장자 제외. 변수: {variables}. 기본값은 곡 파일 이름 뒤에 “-video”를 붙인 것으로, Plex가 비디오를 트랙에 연결하는 방식입니다.',
     musicVideoFormat: '비디오 형식',
     musicVideoFormatHint:
       'MP4는 어디서나 재생됩니다. 미디어 서버가 MP4 비디오를 곡으로 표시하면 MKV를 고르세요.',
+    musicVideoQuality: '비디오 화질',
+    musicVideoQualityHint:
+      '저장되는 비디오 화면의 최대 높이입니다. 1080p까지는 모든 플레이어가 재생하는 H.264입니다. 그보다 높은 화면은 VP9 또는 AV1이며, 일부 플레이어에서는 재생되지 않고 파일도 몇 배 더 큽니다. 이미 저장된 비디오는 그대로 둡니다.',
+    musicVideoQualityBest: '가능한 최고 화질',
+    musicVideoLyric: '가사 비디오도 포함',
+    musicVideoLyricHint:
+      '곡에 뮤직비디오가 없으면 대신 가사 비디오를 저장합니다. 끔: 뮤직비디오만. 곡에 이미지 하나만 보여 주는 업로드(“Official Audio”, 비주얼라이저)는 저장하지 않습니다.',
+    musicVideoArtists: '이 아티스트만',
+    musicVideoArtistsHint:
+      '비워 두면 모든 아티스트. 모니터링 목록에서 아티스트를 고르거나 이름을 입력하고 Enter 키를 누르세요. 유지 관리 페이지에서 이전 곡의 뮤직비디오를 조회할 때도 이 목록으로 제한됩니다.',
+    musicVideoArtistsAdd: '아티스트 추가',
+    musicVideoArtistsRemove: '{name} 제거',
+    musicVideoArtistsWatched: '모니터링 목록에서',
+    musicVideoArtistsTyped: '“{name}” 추가',
     searchGroup: '검색',
     searchPlaceholder: '설정 검색',
     searchLabel: '설정 검색',

@@ -1122,6 +1122,53 @@ export default {
     stageWriting: '寫入檔案中',
     stageFingerprint: '正在產生指紋',
     stageMeasuring: '正在測量響度',
+    music_video_lookup: '查詢音樂影片',
+    music_video_lookupHint:
+      '在 YouTube Music 上為每首沒有音樂影片的歌曲尋找一個，並列出找到的結果。不會下載任何內容。',
+    music_video: '下載音樂影片',
+    music_videoHint: '儲存找到的音樂影片，每個都放在對應歌曲旁邊。',
+    videoQuickTitle: '舊歌曲的音樂影片',
+    videoQuickHint:
+      '開啟「下載音樂影片」時已在媒體庫中的歌曲沒有音樂影片。這裡分兩步補上。先在 YouTube Music 上為每首沒有音樂影片的歌曲尋找一個，並列出找到的結果：不會下載任何內容。接著由你選擇要儲存哪些，或全部儲存。音樂影片占用的空間比歌曲大得多，因此當可用空間低於「設定 → 下載與檔案」中的限制，或 YouTube 拒絕時，下載會自行暫停；問題解決後再繼續。',
+    videoLookupButton: '查詢音樂影片（不下載任何內容）',
+    videoReviewButton: '選擇音樂影片',
+    videoDownloadAll: '全部下載（{count}）',
+    videoFound: '已找到，尚未下載：{count}',
+    videoDialogTitle: '找到的音樂影片',
+    videoDialogHint:
+      '這些都還沒有下載。勾選想要音樂影片的歌曲；每個都會儲存在對應歌曲旁邊。為多首歌曲找到的同一音樂影片只下載一次。',
+    videoFilter: '依歌曲、藝人或影片篩選',
+    videoSelectAll: '全選（{count}）',
+    videoSelected: '已選：{count}',
+    videoDownloads: {
+      one: '{count} 次下載',
+      other: '{count} 次下載',
+    },
+    videoForSongs: {
+      one: '用於 {count} 首歌曲',
+      other: '用於 {count} 首歌曲',
+    },
+    videoPickGroup: '含「{name}」的所有歌曲',
+    videoNoMatches: '清單中沒有相符的音樂影片。',
+    videoNone: '清單是空的。',
+    videoWatch: '在 YouTube 上開啟「{name}」',
+    videoShowMore: '再顯示 {count} 個',
+    videoTooMany:
+      '一次最多 {max} 首歌曲。請取消勾選一部分，或使用「全部下載」。',
+    videoDiscard: '從清單中移除',
+    videoDownloadSelected: '下載所選（{count}）',
+    videoLookupWorking: '正在查詢音樂影片',
+    videoLookupPaused: '查詢已暫停',
+    videoLookupDone: '查詢完成',
+    videoLookupCancelled: '查詢已停止',
+    videoLookupFound: '已找到',
+    videoLookupNone: '沒有音樂影片',
+    videoLookupNote:
+      '這裡不會下載或變更任何內容：查詢只列出找到的音樂影片。之後由你選擇要下載哪些。',
+    videoLyric: '歌詞影片',
+    videoArtistsNote: '只查詢 設定 → 下載與檔案 → 音樂影片 中指定藝人的歌曲。',
+    stageVideoLookup: '正在尋找音樂影片',
+    stageVideoDownload: '正在下載音樂影片',
     loadFailed: '無法載入媒體庫升級',
   },
   stats: {
@@ -2316,13 +2363,27 @@ export default {
     musicVideosGroup: '音樂影片',
     musicVideos: '下載音樂影片',
     musicVideosHint:
-      '將每首已下載歌曲的官方音樂影片儲存在同一資料夾，供 Plex、Jellyfin 和播放器使用。影片在歌曲之後逐一下載，最高 1080p。',
+      '將每首已下載歌曲的官方音樂影片儲存在同一資料夾，供 Plex、Jellyfin 和播放器使用。影片在歌曲之後逐一下載。',
     musicVideoName: '影片檔名',
     musicVideoNameHint:
       '不含副檔名。變數：{variables}。預設是歌曲檔名加「-video」，這是 Plex 將影片連結到曲目的方式。',
     musicVideoFormat: '影片格式',
     musicVideoFormatHint:
       'MP4 處處可播放。如果你的媒體伺服器把 MP4 影片列為歌曲，請選 MKV。',
+    musicVideoQuality: '影片畫質',
+    musicVideoQualityHint:
+      '已儲存影片的畫面最高可以多高。1080p 及以下為 H.264，所有播放器都能播放。更高的畫面為 VP9 或 AV1，並非所有播放器都能播放，檔案也會大上好幾倍。已儲存的影片維持不變。',
+    musicVideoQualityBest: '最佳可用',
+    musicVideoLyric: '也包含歌詞影片',
+    musicVideoLyricHint:
+      '歌曲沒有音樂影片時，改為儲存它的歌詞影片。關閉：只儲存音樂影片。只為歌曲配上一張圖片的上傳（「Official Audio」、視覺化影片）一律不儲存。',
+    musicVideoArtists: '僅限這些藝人',
+    musicVideoArtistsHint:
+      '留空：所有藝人。從「監控」清單中選擇藝人，或輸入名稱後按 Enter。這也會限制「維護」頁面上為較舊歌曲查詢音樂影片的範圍。',
+    musicVideoArtistsAdd: '新增藝人',
+    musicVideoArtistsRemove: '移除 {name}',
+    musicVideoArtistsWatched: '來自「監控」清單',
+    musicVideoArtistsTyped: '新增「{name}」',
     searchGroup: '搜尋',
     searchPlaceholder: '搜尋設定',
     searchLabel: '搜尋設定',

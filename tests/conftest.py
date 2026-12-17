@@ -10,6 +10,7 @@ import requests
 from downtify.core.db.core import Database
 from downtify.core.db.migrations.runner import run_migrations
 from downtify.downloads import downloader as downloader_mod
+from downtify.downloads import music_video as music_video_mod
 from downtify.library import name_index as library_name_index
 from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
@@ -34,6 +35,26 @@ def _offline_metadata_lookups(monkeypatch):
     monkeypatch.setattr(
         downloader_mod.cover_sources, '_source_url', lambda *a, **k: ''
     )
+
+
+@pytest.fixture(autouse=True)
+def _no_preview_frames(monkeypatch):
+    """Keep tests off YouTube's image host: whether a music video is
+    only a still image (``music_video.is_still_image``) is read from
+    three preview frames fetched there. None to be had means "not a
+    still image". Tests of the check install their own frames."""
+
+    monkeypatch.setattr(music_video_mod, 'preview_frames', lambda video_id: [])
+
+
+@pytest.fixture(autouse=True)
+def _no_youtube_titles(monkeypatch):
+    """Keep tests off YouTube: whether a search hit is a lyric video or
+    an "official audio" upload is read from the video's own title
+    (``music_video.youtube_title``). None to be had means "says nothing
+    either way". Tests of the check install their own titles."""
+
+    monkeypatch.setattr(music_video_mod, 'youtube_title', lambda video_id: '')
 
 
 @pytest.fixture(autouse=True)

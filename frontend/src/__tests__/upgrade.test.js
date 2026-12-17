@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ARTWORK_SIZES,
   CATEGORIES,
+  MAX_PICKED_VIDEOS,
   artworkSizeFromDetail,
   byteProgress,
   canCancel,
@@ -11,16 +12,24 @@ import {
   canScan,
   defaultSelection,
   deezerRecordingId,
+  filterVideoFinds,
   foundCategories,
   groupJobs,
+  groupVideoFinds,
   isBusy,
+  isVideoLookup,
   isWaitingToStart,
   normalizeStatus,
+  pickFiles,
+  pickedState,
   queuedBytes,
+  runLabels,
   scanProgress,
   selectedTrackCount,
   toggleCategory,
   trackProgress,
+  videoDownloadScan,
+  videoLookupScan,
 } from '/src/lib/upgrade'
 
 const counts = (over = {}) => normalizeStatus({ counts: over }).counts
@@ -278,5 +287,169 @@ describe('offered choices', () => {
     expect(ARTWORK_SIZES).toContain(300)
     expect(ARTWORK_SIZES).toContain(600)
     expect(ARTWORK_SIZES).toContain(1200)
+  })
+})
+
+describe('music videos for older songs', () => {
+  const finds = [
+    {
+      file: 'Nora Vale/Harbor Nights/03 - Night Drive.mp3',
+      song_title: 'Night Drive',
+      song_artist: 'Nora Vale',
+      album: 'Harbor Nights',
+      video_title: 'Night Drive (Official Video)',
+      video_artist: 'Nora Vale',
+    },
+    {
+      file: 'Tessa Quill/Paper Boats.mp3',
+      song_title: 'Paper Boats',
+      song_artist: 'Tessa Quill',
+      video_title: 'Tessa Quill - Paper Boats',
+      video_artist: 'Lighthouse Sessions',
+    },
+  ]
+
+  it('lists the lookup and the download like any other opt-in run', () => {
+    const looked = normalizeStatus({
+      summary: { categories: { music_video_lookup: 3 } },
+    }).summary
+    expect(foundCategories(looked)).toEqual(['music_video_lookup'])
+    const picked = normalizeStatus({
+      summary: { categories: { music_video: 2 } },
+    }).summary
+    expect(defaultSelection(picked)).toEqual(['music_video'])
+  })
+
+  it('reads how many found videos wait, and why a run paused itself', () => {
+    const status = normalizeStatus({
+      music_videos_found: 4,
+      pause_reason: 'Only 2.0 GB free',
+    })
+    expect(status.musicVideosFound).toBe(4)
+    expect(status.pauseReason).toBe('Only 2.0 GB free')
+    expect(normalizeStatus({}).musicVideosFound).toBe(0)
+    expect(normalizeStatus({}).pauseReason).toBe('')
+  })
+
+  it('reads how many artists the video lookup is limited to', () => {
+    expect(normalizeStatus({ music_video_artists: 3 }).musicVideoArtists).toBe(
+      3
+    )
+    expect(normalizeStatus({}).musicVideoArtists).toBe(0)
+  })
+
+  it('words a lookup as a lookup: it upgraded nothing', () => {
+    const lookup = normalizeStatus({
+      state: 'running',
+      run: { options: { categories: ['music_video_lookup'] } },
+    })
+    expect(isVideoLookup(lookup)).toBe(true)
+    expect(runLabels(lookup)).toEqual({
+      working: 'upgrade.videoLookupWorking',
+      paused: 'upgrade.videoLookupPaused',
+      done: 'upgrade.videoLookupDone',
+      cancelled: 'upgrade.videoLookupCancelled',
+      completed: 'upgrade.videoLookupFound',
+      skipped: 'upgrade.videoLookupNone',
+      failed: 'upgrade.failed',
+      queued: 'upgrade.queued',
+    })
+  })
+
+  it('keeps the upgrade wording for every other run', () => {
+    for (const categories of [['music_video'], ['artwork', 'lyrics'], []]) {
+      const status = normalizeStatus({ run: { options: { categories } } })
+      expect(isVideoLookup(status)).toBe(false)
+      expect(runLabels(status)).toMatchObject({
+        working: 'upgrade.working',
+        paused: 'upgrade.paused',
+        done: 'upgrade.done',
+        cancelled: 'upgrade.cancelled',
+        completed: 'upgrade.completed',
+        skipped: 'upgrade.skipped',
+      })
+    }
+    expect(isVideoLookup(normalizeStatus(null))).toBe(false)
+    expect(runLabels(normalizeStatus(null)).working).toBe('upgrade.working')
+  })
+
+  it('looks up first: that scan downloads nothing', () => {
+    expect(videoLookupScan(30)).toEqual({
+      recheck_days: 30,
+      categories: ['music_video_lookup'],
+      start_after_scan: true,
+    })
+  })
+
+  it('downloads every found video, or only the songs picked', () => {
+    expect(videoDownloadScan()).toEqual({
+      categories: ['music_video'],
+      start_after_scan: true,
+    })
+    expect(videoDownloadScan([])).toEqual(videoDownloadScan())
+    expect(videoDownloadScan(['a.mp3'])).toEqual({
+      categories: ['music_video'],
+      start_after_scan: true,
+      files: ['a.mp3'],
+    })
+    // The server reads at most this many picked songs from one request.
+    expect(MAX_PICKED_VIDEOS).toBe(1000)
+  })
+
+  it('filters the found videos by song, artist or video', () => {
+    const files = (query) => filterVideoFinds(finds, query).map((f) => f.file)
+    expect(files('')).toHaveLength(2)
+    expect(files('  ')).toHaveLength(2)
+    expect(files('paper')).toEqual(['Tessa Quill/Paper Boats.mp3'])
+    expect(files('NORA')).toEqual([
+      'Nora Vale/Harbor Nights/03 - Night Drive.mp3',
+    ])
+    // The uploader of the video counts too, and the song's album.
+    expect(files('lighthouse')).toEqual(['Tessa Quill/Paper Boats.mp3'])
+    expect(files('harbor')).toEqual([
+      'Nora Vale/Harbor Nights/03 - Night Drive.mp3',
+    ])
+    expect(files('nothing like it')).toEqual([])
+  })
+
+  it('groups the songs one video was found for', () => {
+    const album = { file: 'A/1.mp3', album: 'Zeit', video_id: 'zeitzeitzei' }
+    const other = { file: 'B/2.mp3', album: 'Mutter', video_id: 'muttermutte' }
+    const single = {
+      file: 'C/3.mp3',
+      album: 'Zeit (Single)',
+      video_id: 'zeitzeitzei',
+    }
+    const groups = groupVideoFinds([album, other, single])
+    // Where its first song comes; the video's details are that row's.
+    expect(groups).toEqual([
+      {
+        videoId: 'zeitzeitzei',
+        video: album,
+        files: ['A/1.mp3', 'C/3.mp3'],
+        finds: [album, single],
+      },
+      {
+        videoId: 'muttermutte',
+        video: other,
+        files: ['B/2.mp3'],
+        finds: [other],
+      },
+    ])
+    expect(groupVideoFinds([])).toEqual([])
+  })
+
+  it('says whether all, some or none of a group is ticked', () => {
+    const files = ['A/1.mp3', 'C/3.mp3']
+    expect(pickedState(['x', 'A/1.mp3', 'C/3.mp3'], files)).toBe('all')
+    expect(pickedState(['C/3.mp3'], files)).toBe('some')
+    expect(pickedState(['x'], files)).toBe('none')
+    expect(pickedState(['x'], [])).toBe('none')
+  })
+
+  it('ticks and unticks many songs at once, keeping the others', () => {
+    expect(pickFiles(['x'], ['a', 'b'], true)).toEqual(['x', 'a', 'b'])
+    expect(pickFiles(['a'], ['a', 'b'], true)).toEqual(['a', 'b'])
+    expect(pickFiles(['x', 'a', 'b'], ['a', 'b'], false)).toEqual(['x'])
   })
 })

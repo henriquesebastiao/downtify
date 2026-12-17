@@ -808,6 +808,38 @@
                   ]"
                 />
               </SettingRow>
+              <SettingRow
+                v-if="s.download_music_videos"
+                :label="t('settings.musicVideoQuality')"
+                :description="t('settings.musicVideoQualityHint')"
+              >
+                <UiSelect
+                  v-model="s.music_video_quality"
+                  :options="musicVideoQualityOptions"
+                  :label="t('settings.musicVideoQuality')"
+                />
+              </SettingRow>
+              <!-- These two also steer the lookup for older songs
+                   (Maintenance), so they show with the switch off too. -->
+              <SettingRow
+                :label="t('settings.musicVideoLyric')"
+                :description="t('settings.musicVideoLyricHint')"
+              >
+                <UiSwitch
+                  v-model="s.music_video_lyric_videos"
+                  :aria-label="t('settings.musicVideoLyric')"
+                />
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.musicVideoArtists')"
+                :description="t('settings.musicVideoArtistsHint')"
+                stacked
+              >
+                <ArtistPicker
+                  v-model="s.music_video_artists"
+                  :label="t('settings.musicVideoArtists')"
+                />
+              </SettingRow>
             </SettingGroup>
 
             <SettingGroup :title="t('settings.pacingGroup')">
@@ -1541,6 +1573,7 @@ import PageHeader from '/src/components/library/PageHeader.vue'
 import CookiesCard from '/src/components/settings/CookiesCard.vue'
 import YtdlpCard from '/src/components/settings/YtdlpCard.vue'
 import AcoustidSettings from '/src/components/settings/AcoustidSettings.vue'
+import ArtistPicker from '/src/components/settings/ArtistPicker.vue'
 import FormatPicker from '/src/components/settings/FormatPicker.vue'
 import { downloadsFormat } from '/src/lib/audioFormats'
 import ConnectionTest from '/src/components/settings/ConnectionTest.vue'
@@ -1661,6 +1694,14 @@ const maintenanceSlotOptions = computed(() => [
     value: i + 1,
     label: String(i + 1),
   })),
+])
+// "Video quality": how tall a music video may be saved.
+const musicVideoQualityOptions = computed(() => [
+  { value: '720', label: '720p' },
+  { value: '1080', label: '1080p' },
+  { value: '1440', label: '1440p' },
+  { value: '2160', label: '4K' },
+  { value: 'best', label: t('settings.musicVideoQualityBest') },
 ])
 // slskd / Deemix alone: a song they don't have fails (issue #471).
 const onlyOwnServers = computed(() =>

@@ -2344,13 +2344,15 @@ The state of the library upgrade: the current (or last) run, its queue counts an
 
 `state` is one of `idle`, `scanning`, `ready`, `running`, `paused`, `done` or `cancelled`.
 
+A run that paused itself adds `pause_reason`, a sentence saying why (a music video run does when free space is below [the download queue's limit](features/download-queue.md#when-the-disk-is-almost-full), when YouTube refuses the downloads, or after three failures in a row). `music_videos_found` is how many videos a `music_video_lookup` run found that are waiting to be saved or discarded, whatever the latest run was (see [`GET /api/library/upgrade/music-videos`](#get-apilibraryupgrademusic-videos)). `music_video_artists` is how many artists that lookup is limited to (the `music_video_artists` setting; `0` = every artist).
+
 `summary.tracks` is what the scan queued; `summary.recently_checked` is how many tracks it skipped without reading them, because every category had been looked at inside the `recheck_days` window.
 
 ---
 
 ### `GET /api/library/upgrade/jobs`
 
-The tracks in the current run, most recently touched first.
+The tracks in the current run, most recently touched first. In a music video run (`music_video_lookup`, `music_video`) a row also has `video_url`, where the video found or saved for that song plays on YouTube; a song that has neither any more has none.
 
 **Query parameters:**
 
@@ -2378,7 +2380,7 @@ The tracks in the current run, most recently touched first.
 ]
 ```
 
-While a track is running, `stage` is `matching`, `artwork`, `lyrics`, `measuring` (a ReplayGain run) or `writing`.
+While a track is running, `stage` is `matching`, `artwork`, `lyrics`, `measuring` (a ReplayGain run), `video_lookup` or `video_download` (a music video run) or `writing`.
 
 ---
 
@@ -2397,6 +2399,8 @@ Look at every library track and queue the ones that are behind. Writes nothing t
 ```
 
 `categories` narrows what the scan looks for; without it, artwork, lyrics and tags. The opt-in kinds are scans of their own, whatever else the list holds: `["isrc"]` (with `"isrc_lookup"` it only looks the codes up), `["acoustid"]` (with `"acoustid_lookup"`), and `["replaygain"]`. A ReplayGain scan only reads tags: it queues the MP3, FLAC, Ogg, Opus and M4A files that have no track gain yet (`summary.categories.replaygain`), and its run measures each one with FFmpeg and writes the same tags as [`write_replaygain`](#get-apisettings), reusing the player's loudness measurement when the file hasn't changed since. `"start_after_scan": true` starts the run as soon as the scan ends. See [Upgrade library](features/library-upgrade.md).
+
+Music videos for songs that have none are two more scans of their own (see [Music Videos](features/music-videos.md#for-songs-already-in-the-library)). `["music_video_lookup"]` queues every song without a video that isn't on the list of found videos yet and wasn't asked about inside `recheck_days`; its run looks each one up on YouTube Music and puts what it finds on that list (the job's `detail` reads `Found, not downloaded: "…" by … (3:25, official)`, with `lyric video` added for one), downloading nothing. A hit that is only a still image, or by its own YouTube title an "official audio" upload or a lyric video, is passed over; a lyric video is taken with the `music_video_lyric_videos` setting on when the song has no music video, and with names in the `music_video_artists` setting only songs by those artists are queued (see [Music Videos](features/music-videos.md)). `["music_video"]` queues the songs on that list, and its run downloads each one's video next to the song: a video another song already has is given to it as the same file (a hard link, or a copy), not downloaded again (the job's `detail` reads `Music video saved (the file … has, not downloaded again)`), and one the matching rules in force reject (another version of the song, or a length that doesn't fit) is taken off the list without asking YouTube (`The video is another version of the song; taken off the list`). `"files": ["Artist/Album/01 - Song.mp3", …]` (library paths, at most 1000) narrows either scan to those songs.
 
 Returns the same shape as `GET /api/library/upgrade`. `409` when a scan or run is already going. When another big job holds the turn (see [Maintenance](features/maintenance.md)), the answer is `202` with `{ "waiting": true, "position": 1, "run_id": "…" }` instead, and the scan starts by itself when its turn comes.
 
@@ -2431,6 +2435,55 @@ Continue a paused run with its own categories. Paused by hand, the run still hol
 ### `POST /api/library/upgrade/cancel`
 
 Drop the rest of the queue. Tracks already upgraded stay upgraded.
+
+---
+
+### `GET /api/library/upgrade/music-videos`
+
+The music videos a `music_video_lookup` run found for songs without one, ordered by song path. None of them has been downloaded: a `music_video` scan saves them, all or the songs named in its `files`. Admins only.
+
+**Response:**
+
+```json
+{
+  "total": 1,
+  "found": [
+    {
+      "file": "Nora Vale/Harbor Nights/03 - Night Drive.mp3",
+      "song_title": "Night Drive",
+      "song_artist": "Nora Vale",
+      "album": "Harbor Nights",
+      "video_id": "abcdefghijk",
+      "video_title": "Night Drive (Official Video)",
+      "video_artist": "Nora Vale",
+      "seconds": 205,
+      "official": true,
+      "kind": "video",
+      "found_at": "…"
+    }
+  ]
+}
+```
+
+`kind` is `video` for a music video and `lyric` for a lyric video. `album` is the song's album, by its tags (`""` when its file is gone): what tells apart the songs one video was found for, which share its `video_id`. A song leaves the list when its video is saved (by this run or from the search results), when it is deleted, and when YouTube no longer gives the video.
+
+---
+
+### `POST /api/library/upgrade/music-videos/discard`
+
+Take found videos off that list without saving them. Their songs count as looked at, so the next lookup skips them until `recheck_days` has passed. Admins only.
+
+**Body:** the songs' library paths, or everything on the list:
+
+```json
+{ "files": ["Nora Vale/Harbor Nights/03 - Night Drive.mp3"] }
+```
+
+```json
+{ "all": true }
+```
+
+**Response:** `{ "removed": 1, "total": 0 }` — how many were taken off, and how many are left. Paths that aren't on the list are ignored. `400` without `files` or `all`.
 
 ---
 

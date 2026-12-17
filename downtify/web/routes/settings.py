@@ -376,12 +376,16 @@ async def update_settings_endpoint(
                 })
             elif key == 'lyrics_lrc_beside':
                 state.settings[key] = lyrics.coerce_bool(raw_value, True)
-            elif key == 'download_music_videos':
+            elif key in {'download_music_videos', 'music_video_lyric_videos'}:
                 state.settings[key] = raw_value is True
+            elif key == 'music_video_artists':
+                state.settings[key] = music_video.clean_artists(raw_value)
             elif key == 'music_video_name':
                 state.settings[key] = music_video.clean_template(raw_value)
             elif key == 'music_video_format':
                 state.settings[key] = music_video.clean_format(raw_value)
+            elif key == 'music_video_quality':
+                state.settings[key] = music_video.clean_quality(raw_value)
             elif key == 'lyrics_lrc_dir':
                 state.settings[key] = str(raw_value or '').strip()
             else:

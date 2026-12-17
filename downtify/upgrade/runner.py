@@ -23,7 +23,10 @@ Three categories are handled, all of them writes to tags:
 Opt-in categories, each a run of its own: ``isrc`` and ``acoustid``
 (the recording's ISRC, from Deezer or by the file's sound) and
 ``replaygain`` (a ReplayGain track gain for players that level songs
-from tags, measured with FFmpeg).
+from tags, measured with FFmpeg). Music videos for songs that have none
+come in two such runs: ``music_video_lookup`` looks each one up and
+lists it (nothing is downloaded), ``music_video`` saves the ones picked
+from that list.
 
 Audio replacement is a separate, explicitly selected Deemix mode. It
 prepares verified recordings, publishes playlist/catalog references,
@@ -51,6 +54,7 @@ from typing import Any, Callable, Optional
 from loguru import logger
 from mutagen import File as MutagenFile
 
+from downtify.downloads import disk_guard, music_video
 from downtify.downloads.downloader import embed_lyrics, embed_metadata
 from downtify.downloads.queue import queue_pause
 from downtify.library import album_covers
@@ -59,12 +63,14 @@ from downtify.library.catalog import (
     UPGRADE_STAGING_MARKER,
     LibraryContext,
     list_library_entries,
+    resolve_library_video,
 )
-from downtify.library.paths import locate_library_file
+from downtify.library.paths import library_stored_path, locate_library_file
 from downtify.metadata import acoustid as acoustid_mod
 from downtify.metadata import isrc as isrc_mod
 from downtify.metadata import spotify
 from downtify.sources import providers
+from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.tagging import cover_sources
 from downtify.tagging import loudness as loudness_mod
 from downtify.tagging import lyrics as lyrics_mod
@@ -115,6 +121,27 @@ _LOOKUP_ONLY = (ISRC_LOOKUP_ONLY, ACOUSTID_LOOKUP_ONLY)
 #: ``isrc``: every file it queues is measured with FFmpeg, which reads
 #: the whole file.
 CATEGORY_REPLAYGAIN = 'replaygain'
+#: Music videos for songs that have none, in two runs of their own
+#: (:mod:`downtify.downloads.music_video`). The first looks each song's
+#: video up on YouTube Music and remembers what it found
+#: (``MusicVideos.remember_find``): nothing is downloaded...
+CATEGORY_VIDEO_LOOKUP = 'music_video_lookup'
+#: ...the second saves the found videos, all of them or the songs picked
+#: by hand (the scan's ``files``), without searching again.
+CATEGORY_VIDEO = 'music_video'
+_VIDEO_CATEGORIES = (CATEGORY_VIDEO_LOOKUP, CATEGORY_VIDEO)
+#: Both steps share one memory: "this song was looked at for a video".
+CHECK_VIDEO = 'music_video'
+#: Video lookups or downloads failing in a row that pause the run: an
+#: outage or a broken yt-dlp, not that many odd songs, and every further
+#: try is one more request YouTube may hold against the account.
+VIDEO_MAX_STRIKES = 3
+
+#: Seconds a music video lookup waits after each search. A library has
+#: thousands of songs, and YouTube Music is asked from the address (and
+#: with the cookies) every download depends on: a steady one a second is
+#: a small price for not being taken for a bot.
+VIDEO_LOOKUP_GAP = 1.0
 
 #: Every category a scan reports on, in the order the UI shows them.
 CATEGORIES = (CATEGORY_ARTWORK, CATEGORY_LYRICS, CATEGORY_METADATA)
@@ -128,6 +155,8 @@ def check_key(category: str, synced_only: bool = False) -> str:
 
     if synced_only and category == CATEGORY_LYRICS:
         return CHECK_LYRICS_SYNCED
+    if category in _VIDEO_CATEGORIES:
+        return CHECK_VIDEO
     return category
 
 
@@ -138,6 +167,8 @@ SUPPORTED_CATEGORIES = (
     CATEGORY_ACOUSTID,
     ACOUSTID_LOOKUP_ONLY,
     CATEGORY_REPLAYGAIN,
+    CATEGORY_VIDEO_LOOKUP,
+    CATEGORY_VIDEO,
     'audio',
 )
 
@@ -214,6 +245,11 @@ def normalize_categories(raw: Any) -> tuple[str, ...]:
     if CATEGORY_REPLAYGAIN in wanted:
         # Measuring is slow: a run of its own too.
         return (CATEGORY_REPLAYGAIN,)
+    if CATEGORY_VIDEO_LOOKUP in wanted:
+        # Before the step that downloads: asked for both, only look.
+        return (CATEGORY_VIDEO_LOOKUP,)
+    if CATEGORY_VIDEO in wanted:
+        return (CATEGORY_VIDEO,)
     picked = tuple(name for name in SUPPORTED_CATEGORIES if name in wanted)
     return picked or CATEGORIES
 
@@ -289,6 +325,8 @@ def _summarize(
         CATEGORY_ISRC,
         CATEGORY_ACOUSTID,
         CATEGORY_REPLAYGAIN,
+        CATEGORY_VIDEO_LOOKUP,
+        CATEGORY_VIDEO,
     ):
         if any(extra in job.get('categories', []) for job in jobs):
             counts[extra] = 0
@@ -494,6 +532,19 @@ class UpgradeOutcome:
     artwork_px: int = 0
     artwork_source: str = ''
     checked: bool = True
+    #: A failure that says something is wrong beyond this one track (the
+    #: search is down, yt-dlp can't download): :data:`VIDEO_MAX_STRIKES`
+    #: of them in a row pause the run.
+    strike: bool = False
+    #: YouTube Music was asked for this track: the run waits
+    #: :data:`VIDEO_LOOKUP_GAP` before the next one.
+    asked: bool = False
+
+
+class PauseUpgrade(Exception):
+    """Raised while a track is worked on: stop the run here, keep this
+    track queued, and show the message as the reason. For what no later
+    track would get past either (YouTube's bot check, a full disk)."""
 
 
 def _read_only_filesystem(path: Path) -> bool:
@@ -538,6 +589,12 @@ class UpgradeDeps:
     loudness_info: Optional[
         Callable[[str, Path], Optional[dict[str, Any]]]
     ] = None
+    # Which video belongs to which song, and the videos looked up but
+    # not saved yet (downtify/downloads/music_video.py:MusicVideos).
+    music_videos: Any = None
+    # The downloader a music video is fetched with (its yt-dlp options
+    # and cookies); a callable, as it is built after the runner.
+    downloader: Optional[Callable[[], Any]] = None
 
 
 def resolve_track(stored_path: str, ctx: LibraryContext) -> Optional[Path]:
@@ -928,6 +985,254 @@ def _add_replaygain(
     )
 
 
+def _video_length(seconds: int) -> str:
+    return f'{seconds // 60}:{seconds % 60:02d}' if seconds > 0 else ''
+
+
+def _found_note(find: dict[str, Any]) -> str:
+    """``Found, not downloaded: "Title" by Artist (3:25, official)``:
+    what a lookup says of a song, worded so that nobody takes the run
+    for one that saved something. A lyric video is named as one."""
+
+    text = 'Found, not downloaded: "{}"'.format(find['video_title'])
+    if find['video_artist']:
+        text += ' by {}'.format(find['video_artist'])
+    notes = [
+        note
+        for note in (
+            _video_length(int(find['seconds'])),
+            'official' if find['official'] else '',
+            'lyric video'
+            if find.get('kind') == music_video.KIND_LYRIC
+            else '',
+        )
+        if note
+    ]
+    return f'{text} ({", ".join(notes)})' if notes else text
+
+
+def _look_up_video(
+    stored_path: str,
+    song: dict[str, Any],
+    *,
+    deps: 'UpgradeDeps',
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """Step one for a song without a music video: look it up, by the
+    rules a new download's video is picked with, and remember the answer
+    for an admin to pick from. Nothing is downloaded.
+
+    A song YouTube Music has no video for is remembered as checked; a
+    search that failed is not, so the next lookup asks again."""
+
+    store = deps.music_videos
+    if store is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Music videos are not available', checked=False
+        )
+    if store.get(stored_path):
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Already has a music video', checked=False
+        )
+    stage_now('video_lookup')
+    try:
+        row = music_video.find_video(
+            song,
+            strict=True,
+            lyric_videos=music_video.lyric_videos_on(deps.settings()),
+        )
+    except Exception as exc:
+        logger.opt(exception=True).debug(
+            'Library upgrade: music video search failed for {}', stored_path
+        )
+        return UpgradeOutcome(
+            JOB_FAILED,
+            f'The music video search failed: {exc}'[:200],
+            checked=False,
+            strike=True,
+            asked=True,
+        )
+    find = music_video.found_video(row, song) if row else None
+    if find is None:
+        return UpgradeOutcome(JOB_SKIPPED, 'No music video found', asked=True)
+    store.remember_find(stored_path, find)
+    return UpgradeOutcome(
+        JOB_DONE, _found_note(find), checked=False, asked=True
+    )
+
+
+def _room_for_a_video(folder: Path, deps: 'UpgradeDeps') -> None:
+    """Stop the run when *folder* has less free space than the limit
+    downloads pause at (``min_free_space_gb``, Settings > Downloads &
+    files; 0 = no limit). The guard of the download queue only looks at
+    the download folder every half a minute; a video goes wherever its
+    song is."""
+
+    limit = disk_guard.min_free_gb(deps.settings())
+    if limit <= 0:
+        return
+    low = disk_guard.lowest([folder])
+    if low is not None and low.free < limit * disk_guard.GB:
+        raise PauseUpgrade(
+            f'Only {disk_guard.human(low.free)} free in {low.path}, below '
+            f'the {limit} GB limit (Settings > Downloads & files)'
+        )
+
+
+def _ytdlp_reason(error: BaseException) -> str:
+    """yt-dlp's message without its ``ERROR: [youtube] <id>:`` lead."""
+
+    text = re.sub(r'^ERROR:\s*', '', str(error).strip())
+    text = re.sub(r'^\[[^\]]+\]\s*[\w-]{11}:\s*', '', text)
+    return text[:160] or type(error).__name__
+
+
+def _not_a_music_video(
+    find: dict[str, Any], song: dict[str, Any], deps: 'UpgradeDeps'
+) -> str:
+    """Why the found video *find* is not saved after all, ``''`` when it
+    is: by its own YouTube title it is the song's audio with a picture,
+    or a lyric video while those are not wanted
+    (``music_video_lyric_videos``), or its frames show one picture."""
+
+    kind = music_video.video_kind(
+        find['video_id'],
+        song.get('name') or find.get('song_title'),
+        find.get('video_title'),
+    )
+    if kind == music_video.KIND_AUDIO:
+        return 'Only the audio with a picture on YouTube, not a music video'
+    if kind == music_video.KIND_LYRIC and not music_video.lyric_videos_on(
+        deps.settings()
+    ):
+        return 'A lyric video on YouTube, not a music video'
+    if music_video.is_still_image(find['video_id']):
+        return 'Only a still image on YouTube, not a video'
+    return ''
+
+
+def _save_video(
+    stored_path: str,
+    full: Path,
+    song: dict[str, Any],
+    *,
+    deps: 'UpgradeDeps',
+    ctx: LibraryContext,
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """Step two: save the video step one found for this song, next to
+    it, named and formatted like a new download's video.
+
+    YouTube's bot check and a disk at its limit stop the run with the
+    song still queued (:class:`PauseUpgrade`). A video YouTube doesn't
+    give any more leaves the list; any other failure keeps it there for
+    another try."""
+
+    store = deps.music_videos
+    downloader = deps.downloader() if deps.downloader is not None else None
+    if store is None or downloader is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Music videos are not available', checked=False
+        )
+    if store.get(stored_path):
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Already has a music video', checked=False
+        )
+    find = store.find(stored_path)
+    if find is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            'No music video was looked up for this song',
+            checked=False,
+        )
+
+    def resolve_video(video: str) -> Optional[Path]:
+        return resolve_library_video(video, ctx)
+
+    # Another song has this video saved: its file is linked, checked
+    # when it was downloaded.
+    copy = music_video.saved_copy(
+        store, find['video_id'], resolve_video, other_than=stored_path
+    )
+    # The rules in force first (offline): the list may be older.
+    not_a_video = music_video.find_mismatch(find, song) or (
+        '' if copy else _not_a_music_video(find, song, deps)
+    )
+    if not_a_video:
+        # Listed before these were told apart, or changed since. Not
+        # remembered as checked: the next lookup takes the next hit.
+        store.forget_finds([stored_path])
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            f'{not_a_video}; taken off the list',
+            checked=False,
+        )
+    if copy is None:
+        _room_for_a_video(full.parent, deps)
+        stage_now('video_download')
+    try:
+        video = music_video.save_found(
+            video_id=find['video_id'],
+            song=song,
+            stored=stored_path,
+            full=full,
+            downloader=downloader,
+            store=store,
+            settings=deps.settings(),
+            stored_of=lambda path: library_stored_path(
+                path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+            ),
+            resolve_video=resolve_video,
+        )
+    except Exception as exc:
+        reason = _ytdlp_reason(exc)
+        kind = ytdlp_health.classify(str(exc))
+        if kind == 'bot':
+            raise PauseUpgrade(
+                f'YouTube stopped the downloads: {reason}. Check the '
+                'YouTube cookies, then resume.'
+            ) from exc
+        logger.opt(exception=True).debug(
+            'Library upgrade: music video download failed for {}',
+            stored_path,
+        )
+        if kind == 'song':
+            # Removed, private, not for this country: asking again
+            # tomorrow gets the same answer.
+            store.forget_finds([stored_path])
+            return UpgradeOutcome(
+                JOB_SKIPPED,
+                f'Not available on YouTube ({reason}); taken off the list',
+            )
+        return UpgradeOutcome(JOB_FAILED, reason, checked=False, strike=True)
+    if video is None:
+        return UpgradeOutcome(
+            JOB_FAILED,
+            'YouTube gave no video file',
+            checked=False,
+            strike=True,
+        )
+    if copy is not None:
+        return UpgradeOutcome(
+            JOB_DONE,
+            f'Music video saved (the file {copy[0]} has, not downloaded '
+            'again)',
+            changed=[CATEGORY_VIDEO],
+            checked=False,
+        )
+    saved = resolve_track(video, ctx)
+    try:
+        size = saved.stat().st_size if saved is not None else 0
+    except OSError:
+        size = 0
+    return UpgradeOutcome(
+        JOB_DONE,
+        f'Music video saved ({disk_guard.human(size)})',
+        changed=[CATEGORY_VIDEO],
+        checked=False,
+    )
+
+
 def _acoustid_ready(deps: 'UpgradeDeps') -> tuple[str, str]:
     """``(key, '')`` when AcoustID may be asked, else ``('', why not)``."""
 
@@ -1046,6 +1351,23 @@ def upgrade_track(
         return _add_replaygain(
             stored_path, full, deps=deps, ctx=ctx, stage_now=stage_now
         )
+    if CATEGORY_VIDEO in options.categories:
+        return _save_video(
+            stored_path,
+            full,
+            _song_from_tags(entry),
+            deps=deps,
+            ctx=ctx,
+            stage_now=stage_now,
+        )
+    if CATEGORY_VIDEO_LOOKUP in options.categories:
+        # By the file's own tags, like a new download's video.
+        return _look_up_video(
+            stored_path,
+            _song_from_tags(entry),
+            deps=deps,
+            stage_now=stage_now,
+        )
 
     spotify_id = (
         deps.spotify_id_for(stored_path) or ''
@@ -1146,6 +1468,18 @@ def upgrade_track(
     )
 
 
+def _only_files(
+    entries: list[dict[str, Any]], files: tuple[str, ...]
+) -> list[dict[str, Any]]:
+    """*entries* narrowed to *files* (a scan's ``files``); all of them
+    when none are named."""
+
+    if not files:
+        return entries
+    wanted = set(files)
+    return [entry for entry in entries if entry['file'] in wanted]
+
+
 # ── Scan + queue runner ───────────────────────────────────────────────
 class LibraryUpgradeRunner:
     """Owns the scan and the worker thread that drains the queue."""
@@ -1164,6 +1498,13 @@ class LibraryUpgradeRunner:
         #: ``(run id, why)`` when that run's scan crashed (it is then
         #: cancelled): the notifications say "failed", not "stopped".
         self._scan_error: Optional[tuple[int, str]] = None
+        #: Why the run paused itself (:meth:`_pause_with`), until it is
+        #: started again.
+        self._pause_reason = ''
+        #: Music video failures in a row (``UpgradeOutcome.strike``).
+        self._strikes = 0
+        #: Seconds between two music video searches.
+        self.video_lookup_gap = VIDEO_LOOKUP_GAP
 
     # -- helpers --
     def _publish(
@@ -1188,7 +1529,12 @@ class LibraryUpgradeRunner:
     def status(self, extra: Optional[dict[str, Any]] = None) -> dict[str, Any]:
         run = self.db.latest_run()
         if run is None:
-            return {'state': 'idle', 'run': None, 'counts': {}, 'scan': {}}
+            return self._with_found_videos({
+                'state': 'idle',
+                'run': None,
+                'counts': {},
+                'scan': {},
+            })
         counts = self.db.counts(int(run['id']))
         payload: dict[str, Any] = {
             'state': run['state'],
@@ -1209,11 +1555,31 @@ class LibraryUpgradeRunner:
             payload.update(extra)
         if self._finalization_error:
             payload['finalization_error'] = self._finalization_error
+        if self._pause_reason and run['state'] == STATE_PAUSED:
+            payload['pause_reason'] = self._pause_reason
         if self._scan_error and self._scan_error[0] == int(run['id']):
             payload['scan_error'] = self._scan_error[1]
         if self.deps.audio_replacement is not None:
             payload['replacements'] = (
                 self.deps.audio_replacement.store.summary(int(run['id']))
+            )
+        return self._with_found_videos(payload)
+
+    def _with_found_videos(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """*payload* with ``music_videos_found``: the videos looked up
+        and waiting to be picked. That list is kept apart from the runs,
+        so it is there whatever the latest run was. And with
+        ``music_video_artists``: how many artists a lookup is limited to
+        (``music_video_artists`` in the settings; 0 = every artist)."""
+
+        if self.deps.music_videos is not None:
+            payload['music_videos_found'] = (
+                self.deps.music_videos.count_finds()
+            )
+            payload['music_video_artists'] = len(
+                music_video.clean_artists(
+                    self.deps.settings().get('music_video_artists')
+                )
             )
         return payload
 
@@ -1259,9 +1625,10 @@ class LibraryUpgradeRunner:
                     for e in entries
                     if not str(e['file']).startswith(('ext/', 'slskd/'))
                 ]
-            if options.files:
-                wanted_files = set(options.files)
-                entries = [e for e in entries if e['file'] in wanted_files]
+            # Before the songs picked by hand narrow the list: a lookup
+            # tidies the found videos against the whole library.
+            videos = self._video_state(entries, options)
+            entries = _only_files(entries, options.files)
             self._scan_total = len(entries)
             synced_only = bool(self.deps.settings().get('lyrics_synced_only'))
             checks = self.db.checks_for([str(e['file']) for e in entries])
@@ -1308,6 +1675,11 @@ class LibraryUpgradeRunner:
                         self._replaygain_jobs(
                             entry, ctx, checks, options, tally, checked
                         )
+                    )
+                    continue
+                if videos is not None:
+                    jobs.extend(
+                        self._video_jobs(entry, checks, options, tally, videos)
                     )
                     continue
                 due = self._categories_due(
@@ -1444,6 +1816,77 @@ class LibraryUpgradeRunner:
             }
         ]
 
+    def _video_state(
+        self, entries: list[dict[str, Any]], options: UpgradeOptions
+    ) -> Optional[tuple[set[str], set[str], list[str]]]:
+        """For a music video scan: the songs that have a video, the
+        songs one was found for, and the artists a lookup is limited to
+        (``music_video_artists``; none = every artist). ``None`` for any
+        other scan. Read once, not per track. A lookup also drops the
+        found videos of songs that left the library, so the list it
+        fills is of songs that are there."""
+
+        if not set(options.categories) & set(_VIDEO_CATEGORIES):
+            return None
+        store = self.deps.music_videos
+        if store is None:
+            raise RuntimeError('Music videos are not available')
+        if CATEGORY_VIDEO_LOOKUP in options.categories:
+            store.prune_finds({str(entry['file']) for entry in entries})
+        have = {row['file'] for row in store.all()}
+        found = {row['file'] for row in store.finds()}
+        only = music_video.clean_artists(
+            self.deps.settings().get('music_video_artists')
+        )
+        return have, found, only
+
+    def _video_jobs(
+        self,
+        entry: dict[str, Any],
+        checks: dict[str, Any],
+        options: UpgradeOptions,
+        tally: dict[str, int],
+        videos: tuple[set[str], set[str], list[str]],
+    ) -> list[dict[str, Any]]:
+        """A music video scan's job for *entry* (none or one). The lookup
+        takes a song with no video, none found yet, by one of the artists
+        it is limited to, and not asked about recently; the download
+        takes a song a video was found for. No file is opened and nobody
+        is asked: that waits for the run."""
+
+        stored = str(entry['file'])
+        have, found, only = videos
+        if stored in have:
+            return []
+        if CATEGORY_VIDEO_LOOKUP in options.categories:
+            if stored in found:
+                # On the list already, waiting to be picked.
+                return []
+            if not music_video.artist_wanted(only, entry):
+                return []
+            if check_is_fresh(
+                (checks.get(stored) or {}).get(CHECK_VIDEO),
+                app_version=self.deps.version,
+                max_age_days=options.recheck_days,
+            ):
+                # Asked recently: no video, or one YouTube won't give.
+                tally['skipped'] += 1
+                return []
+            category = CATEGORY_VIDEO_LOOKUP
+        elif stored in found:
+            category = CATEGORY_VIDEO
+        else:
+            return []
+        return [
+            {
+                'file': stored,
+                'categories': [category],
+                'size': int(entry.get('size') or 0),
+                'title': str(entry.get('title') or ''),
+                'artist': str(entry.get('artist') or ''),
+            }
+        ]
+
     def _categories_due(
         self,
         track_checks: dict[str, Any],
@@ -1526,6 +1969,8 @@ class LibraryUpgradeRunner:
     def _begin(self, run_id: int, options: UpgradeOptions) -> None:
         self._cancelled = False
         self._finalization_error = ''
+        self._pause_reason = ''
+        self._strikes = 0
         self._stop.clear()
         self.db.requeue_running(run_id)
         self.db.set_state(run_id, STATE_RUNNING)
@@ -1664,6 +2109,11 @@ class LibraryUpgradeRunner:
                     ),
                     on_stage=on_stage,
                 )
+        except PauseUpgrade as pause:
+            # The track stays "running": the run's exit puts it back in
+            # the queue, for when the run is resumed.
+            self._pause_with(str(pause))
+            return
         except Exception as exc:
             logger.opt(exception=True).warning(
                 'Library upgrade: {} failed', stored
@@ -1677,6 +2127,12 @@ class LibraryUpgradeRunner:
             detail=outcome.detail,
             changed=outcome.changed,
         )
+        self._strikes = self._strikes + 1 if outcome.strike else 0
+        if self._strikes >= VIDEO_MAX_STRIKES:
+            self._pause_with(
+                f'Paused after {self._strikes} failures in a row: '
+                f'{outcome.detail}'
+            )
         if outcome.status != JOB_FAILED and outcome.checked:
             # Only the categories this run actually looked at: the rest
             # stay due, so a later run for them still considers the
@@ -1689,6 +2145,17 @@ class LibraryUpgradeRunner:
                 artwork_px=outcome.artwork_px,
                 artwork_source=outcome.artwork_source,
             )
+        if outcome.asked and self.video_lookup_gap > 0:
+            # Cut short by a pause or a stop.
+            self._stop.wait(self.video_lookup_gap)
+
+    def _pause_with(self, reason: str) -> None:
+        """Pause the run from the inside, and say why."""
+
+        logger.warning('Library upgrade paused: {}', reason)
+        self._pause_reason = reason[:300]
+        self._cancelled = False
+        self._stop.set()
 
     def pause(self) -> dict[str, Any]:
         self._cancelled = False

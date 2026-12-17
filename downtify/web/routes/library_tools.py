@@ -24,6 +24,10 @@
   artwork, no lyrics or incomplete tags; writes nothing),
   ``POST /api/library/upgrade/start`` (body ``{categories}``) and
   ``POST /api/library/upgrade/{pause,resume,cancel}``
+* ``GET  /api/library/upgrade/music-videos`` (the music videos a
+  ``music_video_lookup`` run found for songs without one, not downloaded
+  yet) and ``POST /api/library/upgrade/music-videos/discard`` (body
+  ``{files}`` or ``{all: true}``: take them off that list)
 * ``GET  /api/library/loudness`` (``?file=``: a visible track's playback
   loudness profile ``{state, gain_db, ...}``; ``unanalysed`` with a
   zero gain when it has no valid measurement - see
@@ -59,7 +63,7 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 from loguru import logger
 
-from downtify.downloads import download_sources
+from downtify.downloads import download_sources, music_video
 from downtify.downloads.downloader import (
     DOWNLOAD_EXECUTOR,
 )
@@ -76,6 +80,7 @@ from downtify.library.catalog import (
     resolve_library_file,
 )
 from downtify.library.metadata import read_audio_metadata
+from downtify.library.paths import locate_library_file
 from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
 )
@@ -853,7 +858,38 @@ def library_upgrade_jobs(
     run = runner.db.latest_run()
     if run is None:
         return []
-    return runner.db.jobs(int(run['id']), status=status, limit=limit)
+    return _with_video_links(
+        runner.db.jobs(int(run['id']), status=status, limit=limit)
+    )
+
+
+#: The library upgrade's two music video runs.
+_VIDEO_RUNS = frozenset({
+    library_upgrade.CATEGORY_VIDEO_LOOKUP,
+    library_upgrade.CATEGORY_VIDEO,
+})
+
+
+def _with_video_links(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """*jobs* of a music video run, each with ``video_url``: where the
+    video it found or saved plays on YouTube, to look at before picking.
+    Left out for a song that has neither any more, and in other runs."""
+
+    store = state.music_videos
+    about_videos = [
+        job for job in jobs if set(job.get('categories') or ()) & _VIDEO_RUNS
+    ]
+    if store is None or not about_videos:
+        return jobs
+    video_ids = {row['file']: row['video_id'] for row in store.finds()}
+    for job in about_videos:
+        file = str(job.get('file') or '')
+        url = music_video.watch_url(
+            video_ids.get(file) or store.video_id(file)
+        )
+        if url:
+            job['video_url'] = url
+    return jobs
 
 
 def _refuse_if_upgrade_busy(runner: Any) -> None:
@@ -940,6 +976,83 @@ async def library_upgrade_cancel() -> dict[str, Any]:
     """Drop the rest of the queue. Finished tracks stay upgraded."""
 
     return _require_upgrade_runner().cancel()
+
+
+def _require_music_videos() -> Any:
+    if state.music_videos is None:
+        raise HTTPException(
+            status_code=500, detail='Music videos are not ready'
+        )
+    return state.music_videos
+
+
+def _albums_of(files: list[str]) -> dict[str, str]:
+    """The album each of the library songs *files* is on, by its tags
+    (the metadata cache); a song whose file is gone has none."""
+
+    runner = state.upgrade_runner
+    ctx = runner.deps.context() if runner is not None else None
+    if ctx is None or ctx.metadata_cache is None:
+        return {}
+    items = []
+    for file in files:
+        full = locate_library_file(
+            file, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+        )
+        if full is not None:
+            items.append((file, full))
+    return {
+        str(entry.get('file') or ''): str(entry.get('album') or '')
+        for entry in ctx.metadata_cache.get_entries_batch(items)
+    }
+
+
+@router.get('/api/library/upgrade/music-videos')
+def library_upgrade_music_videos() -> dict[str, Any]:
+    """The music videos a lookup found for songs that have none, waiting
+    to be picked: ``{total, found: [{file, song_title, song_artist,
+    album, video_id, video_title, video_artist, seconds, official, kind,
+    found_at}]}``, by song path. ``album`` is the song's, by its tags:
+    what tells apart the songs one video was found for. Nothing in it
+    has been downloaded."""
+
+    found = _require_music_videos().finds()
+    albums = _albums_of([row['file'] for row in found])
+    for row in found:
+        row['album'] = albums.get(row['file'], '')
+    return {'total': len(found), 'found': found}
+
+
+@router.post('/api/library/upgrade/music-videos/discard')
+def library_upgrade_discard_music_videos(
+    payload: dict[str, Any] = Body(default={}),
+) -> dict[str, int]:
+    """Take found videos off the list without saving them: the songs in
+    ``files``, or every one with ``all: true``. Their songs count as
+    looked at, so the next lookup doesn't bring the same videos back
+    before "Don't check a track again for" has passed."""
+
+    store = _require_music_videos()
+    runner = _require_upgrade_runner()
+    body = payload or {}
+    if body.get('all') is True:
+        files = [row['file'] for row in store.finds()]
+    else:
+        raw = body.get('files')
+        if not isinstance(raw, list) or not raw:
+            raise HTTPException(
+                status_code=400,
+                detail='Name the songs in "files", or send "all": true',
+            )
+        files = [str(item) for item in raw]
+    listed = {row['file'] for row in store.finds()}
+    dropped = [file for file in files if file in listed]
+    removed = store.forget_finds(dropped)
+    runner.db.record_checks(
+        [(file, [library_upgrade.CHECK_VIDEO]) for file in dropped],
+        app_version=runner.deps.version,
+    )
+    return {'removed': removed, 'total': store.count_finds()}
 
 
 @router.get('/api/library/loudness')

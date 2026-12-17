@@ -1301,6 +1301,16 @@ function cancelLibraryUpgrade() {
   return API.post('/api/library/upgrade/cancel')
 }
 
+// Music videos a lookup found for songs without one, not downloaded yet.
+function getUpgradeMusicVideos() {
+  return API.get('/api/library/upgrade/music-videos')
+}
+
+// `{ files }` or `{ all: true }`: take them off that list.
+function discardUpgradeMusicVideos(body) {
+  return API.post('/api/library/upgrade/music-videos/discard', body)
+}
+
 // ── AcoustID (admins): identify songs by their sound ─────────────────
 // The key is saved apart from the settings and never sent back.
 function getAcoustid() {
@@ -1969,6 +1979,8 @@ export default {
   pauseLibraryUpgrade,
   resumeLibraryUpgrade,
   cancelLibraryUpgrade,
+  getUpgradeMusicVideos,
+  discardUpgradeMusicVideos,
   getLibraryUsage,
   getStats,
   getYearStats,
