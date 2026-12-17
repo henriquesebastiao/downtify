@@ -5,9 +5,9 @@ album up on Deezer or YouTube Music
 (:func:`downtify.library.album_completion.find_editions`); one-song
 albums from imported playlists can make that thousands of lookups. What a
 lookup found - each edition with its track list - is kept here per album
-(:func:`downtify.discovery.discover.album_key` of its album artist and
-title), so the next check only looks up albums that are new or whose
-answer has expired:
+(by its album artist and title, see ``_kept_key`` in
+:mod:`downtify.library.album_completion`), so the next check only looks
+up albums that are new or whose answer has expired:
 
 * an album a catalogue lists for :data:`FOUND_DAYS`, since a released
   album's track list rarely changes;

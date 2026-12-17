@@ -22,7 +22,9 @@ from downtify.library.album_completion import (
     LookupFailed,
     complete_album,
     find_editions,
+    kept_editions,
 )
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     LibraryContext,
     _filter_entries,
@@ -125,6 +127,8 @@ class FakeCatalogues:
         self.searches = 0
         self.reads: list[str] = []
         self.failing_reads: set[str] = set()
+        # Title searched for -> the only album ids Deezer lists for it.
+        self.listed: dict[str, list[str]] = {}
 
     def search_deezer(self, artist, title):
         self.searches += 1
@@ -133,6 +137,7 @@ class FakeCatalogues:
         rows = [
             {'album_id': e['album_id'], 'name': e['name'], 'artist': ARTIST}
             for e in self.editions.values()
+            if e['album_id'] in self.listed.get(title, self.editions)
         ]
         # Another artist's album of the same name never counts.
         return [*rows, {'album_id': '999', 'name': ALBUM, 'artist': 'Other'}]
@@ -618,6 +623,48 @@ def test_editions_are_kept_for_a_while(library):
     # What the library has is worked out again every time.
     assert _owned(first['candidates'][0]) == ['Angel']
     assert _owned(second['candidates'][0]) == ['Angel', 'Teardrop']
+
+
+LIVE_ALBUM = 'Mezzanine (Live)'
+
+
+def _studio_and_live():
+    """Deezer with an album and its live album - one album by
+    ``album_key`` - listing the live one alone under its own title."""
+
+    catalogues = FakeCatalogues([
+        _edition('1', ALBUM, STANDARD),
+        _edition('2', LIVE_ALBUM, [('Angel (Live)', 421), ('Karmacoma', 300)]),
+    ])
+    catalogues.listed[LIVE_ALBUM] = ['2']
+    return catalogues
+
+
+def test_an_album_is_not_judged_by_another_albums_editions(library):
+    library.extend([
+        _row('Angel', 379),
+        _row('Angel (Live)', 420, album=LIVE_ALBUM),
+    ])
+    catalogues = _studio_and_live()
+
+    live = _complete(catalogues, title=LIVE_ALBUM)
+    studio = _complete(catalogues)
+
+    assert [c['id'] for c in live['candidates']] == ['2']
+    assert studio['candidates'][0]['id'] == '1'
+    assert _owned(studio['candidates'][0]) == ['Angel']
+
+
+def test_kept_editions_are_the_albums_own(library, tmp_path):
+    store = AlbumEditions(tmp_path / 'library.db')
+    catalogues = _studio_and_live()
+    find_editions(ARTIST, LIVE_ALBUM, catalogues.lookup(), store=store)
+    album_completion.clear_cache()
+
+    assert kept_editions(ARTIST, ALBUM, store) is None
+    assert [e['id'] for e in kept_editions(ARTIST, LIVE_ALBUM, store)] == ['2']
+    # The Library groups albums whatever the case: so are they kept.
+    assert kept_editions(ARTIST, ' mezzanine (LIVE)', store) is not None
 
 
 def test_a_partial_answer_is_not_kept(library):

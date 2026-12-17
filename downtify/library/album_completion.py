@@ -44,7 +44,8 @@ The editions found are kept for :data:`CACHE_SECONDS` per album, so
 opening the dialog again doesn't ask Deezer again, and for weeks in
 :class:`downtify.library.album_editions.AlbumEditions` when the caller
 passes it (``store``); what the library has is worked out on every
-request.
+request. An album here is the Library's (:func:`_kept_key`): ``Schock``
+and ``Schock (Live)`` each keep their own answer.
 
 The Doctor's **Incomplete albums** check
 (:mod:`downtify.doctor.incomplete_albums`) runs the same steps for every
@@ -331,6 +332,17 @@ def _distinct(editions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return kept
 
 
+def _kept_key(artist: str, title: str) -> str:
+    """What the editions found for the album *artist* - *title* are kept
+    by: the album as the Library groups it (:func:`album_rows`), not
+    :func:`album_key` alone. ``Schock`` and ``Schock (Live)`` are one
+    album by that key - which is what lets a deluxe edition be found -
+    but each is searched for under its own title, and the catalogue's
+    answer for one is not the other's."""
+
+    return f'{album_key(artist, title)}|{str(title or "").strip().casefold()}'
+
+
 def find_editions(
     artist: str,
     title: str,
@@ -350,7 +362,7 @@ def find_editions(
     Music has nothing either."""
 
     lookup = lookup or Lookup()
-    key = album_key(artist, title)
+    key = _kept_key(artist, title)
     now = time.monotonic()
     with _cache_lock:
         hit = _cache.get(key)
@@ -406,7 +418,7 @@ def kept_editions(
     memory, else in *store*), without asking a catalogue; ``None`` when
     there are none."""
 
-    key = album_key(artist, title)
+    key = _kept_key(artist, title)
     with _cache_lock:
         hit = _cache.get(key)
         if hit is not None and time.monotonic() - hit[0] < CACHE_SECONDS:
