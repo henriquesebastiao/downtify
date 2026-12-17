@@ -396,6 +396,23 @@ export default {
     sourceContainer: 'Letta dalla memoria del container.',
     sourceProcess:
       'Letta dalla memoria di Downtify. Nessun limite del container trovato.',
+    measured: "Misurato: {gb} GB, dall'uso più alto visto ({highest}).",
+    usageTitle: 'Memoria per attività',
+    usageEmpty:
+      'Ancora niente di misurato. Downtify annota la sua memoria a riposo, durante i download e durante ogni attività, e la mostra qui.',
+    usageTask: 'Attività',
+    usageAverage: 'Media',
+    usagePeak: 'Picco abituale',
+    usageHighest: 'Massimo',
+    usageRuns: 'Volte',
+    usageNow: 'in corso, fino a {now}',
+    usageExtra: '+{gb} sopra il riposo',
+    usageHint:
+      'Tutta la memoria di Downtify durante ogni attività, programmi che avvia compresi, nelle ultime 20 volte. Dai a Downtify almeno il massimo, con margine.',
+    usage_idle: 'A riposo (niente in corso)',
+    usage_downloads: 'Download',
+    usage_downloads_full: 'Tutti i posti di download occupati',
+    usage_watch_checks: 'Controlli dei monitoraggi',
     levelCareful:
       'La memoria si sta riempiendo. Un solo lavoro pesante alla volta.',
     levelHold: 'La memoria è alta. I lavori pesanti aspettano.',
@@ -889,6 +906,12 @@ export default {
     },
     pausedTitle: 'Download in pausa',
     pausedBody: 'Nessun nuovo download partirà finché non li riprendi.',
+    memoryHoldTitle: 'In attesa di memoria',
+    memoryHoldBody:
+      'La memoria è quasi piena, quindi non partono nuovi download. Quelli in corso finiscono, e la coda riprende da sola appena la memoria scende.',
+    memoryCarefulTitle: 'Download più lenti',
+    memoryCarefulBody:
+      'La memoria si sta riempiendo, quindi meno download vanno insieme e i monitoraggi vengono controllati uno alla volta. Torna normale da solo appena la memoria scende.',
     pausedKept:
       'I brani in attesa restano in coda, anche se Downtify viene riavviato o aggiornato.',
     focusTitle: 'La modalità Focus è attiva',

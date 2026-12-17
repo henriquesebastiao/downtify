@@ -764,19 +764,22 @@ Whether the download queue is paused. Anyone signed in can read it. See [Downloa
 { "paused": true, "focus": false, "state": "pausing", "active": 2 }
 ```
 
-| Field                    | Type    | Description                                                                                          |
-| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------- |
-| `paused`                 | boolean | Whether normal downloads wait, because the queue is paused or Focus mode holds them                  |
-| `focus`                  | boolean | Whether Focus mode holds them: maintenance downloads go on. Absent on older servers                  |
-| `state`                  | string  | `running`, `pausing` (paused, with `active` downloads still finishing) or `paused` (nothing running) |
-| `active`                 | integer | Downloads running right now, everyone's (Playlist Monitor sweeps included)                           |
-| `global_pause_supported` | boolean | Whether pause also gates watch checks and podcasts; absent on older servers                          |
-| `monitors_paused`        | boolean | Whether new automatic checks wait at the global gate                                                 |
-| `can_control`            | boolean | Whether this request can use the web administrator control; false for paired devices                 |
+| Field                    | Type    | Description                                                                                                                  |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `paused`                 | boolean | Whether normal downloads wait, because the queue is paused or Focus mode holds them                                          |
+| `focus`                  | boolean | Whether Focus mode holds them: maintenance downloads go on. Absent on older servers                                          |
+| `state`                  | string  | `running`, `pausing` (paused, with `active` downloads still finishing) or `paused` (nothing running)                         |
+| `active`                 | integer | Downloads running right now, everyone's (Playlist Monitor sweeps included)                                                   |
+| `memory`                 | string  | The memory guard: `normal`, `careful` (fewer downloads at once) or `hold` (none start). Not a pause; absent on older servers |
+| `global_pause_supported` | boolean | Whether pause also gates watch checks and podcasts; absent on older servers                                                  |
+| `monitors_paused`        | boolean | Whether new automatic checks wait at the global gate                                                                         |
+| `can_control`            | boolean | Whether this request can use the web administrator control; false for paired devices                                         |
 
 While only Focus mode holds the queue, `active` counts the normal downloads still finishing and leaves the maintenance ones (a Low-bitrate Replace, Replace audio) out, so `state` turns `paused` while those go on. Once the queue is really paused, `active` counts both.
 
 A native library improvement finishing its current track also counts as active while paused. Pausing requests its native pause; global resume leaves it paused until explicitly resumed in its own screen. Starting or recovering an improvement run respects the global pause.
+
+While `memory` is `careful`, at most half the parallel downloads run and watch checks go one at a time; on `hold` no new download, watch check or file check starts. Both lift by themselves as memory drops; `paused` and `state` don't change. See [the memory levels](features/maintenance.md#the-memory-budget).
 
 Every change is also broadcast as a `queue_state` [WebSocket](#websocket) frame.
 
@@ -936,7 +939,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
 | Field                              | Type    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `max_parallel_downloads`           | integer | Concurrent download **and extra-folder Sync** limit. Clamped to `1–30`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `maintenance_download_slots` | integer | Download slots kept for maintenance downloads (Low-bitrate report Replace, Upgrade YouTube downloads). `0` (default): they share `max_parallel_downloads`. `1–8`: that many slots of their own, which normal downloads never use. Clamped to `0–8`. |
+| `maintenance_download_slots`       | integer | Download slots kept for maintenance downloads (Low-bitrate report Replace, Upgrade YouTube downloads). `0` (default): they share `max_parallel_downloads`. `1–8`: that many slots of their own, which normal downloads never use. Clamped to `0–8`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `download_delay_seconds`           | number  | Seconds to wait after each download in a batch before starting the next. Clamped to `0–300`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `external_sync_delay_seconds`      | number  | Seconds to wait after each extra-folder **batch** (batch size = `max_parallel_downloads`) before looking up lyrics, covers and genre. Clamped to `0–300`. `0` keeps those lookups concurrent, still capped by `max_parallel_downloads`. See [Existing music folders](features/external-library.md).                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `mini_player_enabled`              | boolean | Legacy UI preference, kept so older clients keep working. The web UI no longer reads it — the player bar always appears while a track is loaded. The backend never reads it either.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -2530,9 +2533,9 @@ Where things stand: `counts` per state, the `reasons` failed songs failed for, w
 
 ### `GET /api/library/youtube-upgrade/recheck`
 
-| Param    | Type   | Required     | Description                                                          |
-| -------- | ------ | ------------ | -------------------------------------------------------------------- |
-| `which`  | string | no           | `all` (default), `before` or `different`                             |
+| Param    | Type   | Required     | Description                                                                 |
+| -------- | ------ | ------------ | --------------------------------------------------------------------------- |
+| `which`  | string | no           | `all` (default), `before` or `different`                                    |
 | `before` | string | for `before` | An ISO date and time with its offset (the start of a day where the user is) |
 
 **Response:** `{ "count" }`: how many songs a Recheck would try now. `all`: every song with no acceptable slskd copy; `before`: those last tried before `before`; `different`: those judged by rules different from today's (songs with no remembered rules are left out). `400 bad_date` when `which` is `before` and the date is missing or unreadable, `400 bad_which` for another `which`.
@@ -2571,7 +2574,24 @@ The whole picture in one reading, as the tick last saw it (the request never wai
     "level": "normal",
     "setting_gb": 0
   },
-  "recommendation": { "gb": 3, "parts": [{ "key": "base", "mib": 340 }] },
+  "recommendation": {
+    "gb": 3,
+    "parts": [{ "key": "base", "mib": 340 }],
+    "measured_gb": 4,
+    "highest": 2147483648
+  },
+  "usage": [
+    {
+      "key": "idle",
+      "title": null,
+      "runs": 12,
+      "average": 524288000,
+      "peak": 576716800,
+      "highest": 629145600,
+      "running": false,
+      "now": null
+    }
+  ],
   "paused": false,
   "held": false,
   "focus": {
@@ -2658,6 +2678,8 @@ The whole picture in one reading, as the tick last saw it (the request never wai
 ```
 
 `memory.level` is `normal`, `careful` or `hold`; `memory.used`, `limit`, `machine` and `budget` are bytes, or `null` when unknown. `memory.setting_gb` is the saved budget (`0` is automatic; set it with [`POST /api/settings/update`](#post-apisettingsupdate), key `memory_budget_gb`, `0` to `1024`). `running` lists every running task, heavy or not (`heavy` says which), with the board title of its job. A queue job that started but whose task is not seen yet is listed too, with `key` `"run:<run_id>"` and no progress. `step_key` is the Doctor's own step key (the page says it in the reader's language), else empty. `waiting` is the queue in order. `paused` is true while the queue is paused by hand (see [`POST /api/maintenance/pause`](#post-apimaintenancepause)); `held` is true while memory is too full for the next job to start and jobs are waiting. `history` keeps the last 30 finished runs with their `state`: `done`, `stopped`, `failed`, `skipped` (a job it needed failed or was stopped first; `error` says which, as `"<title> failed"` or `"<title> stopped"`, and `cause_kind`, `cause_title` and `cause_state` (`failed` or `stopped`) give the same in parts, or `null` on other rows and on rows saved before them) or `interrupted` (stopped by a restart and could not start again). When a waiting run's start was refused, `error` is the refusal in plain words and `error_code` its code (for example `formats_none`), else `null`. `503` while Downtify is starting.
+
+`recommendation.measured_gb` is a container limit worked out from `recommendation.highest`, the highest memory use seen (bytes), or both `null` before anything was measured. `usage` is the memory per kind of work: `key` is `idle`, `downloads`, `downloads_full` (every download slot busy), `watch_checks` or `job:<kind>` (a heavy job, with its board `title`; `null` on the others). Over the last 20 runs of each: `average` (of the runs' averages), `peak` (their usual highest), `highest`, all bytes, and `runs`; `average` and `peak` are `null` before a run has ended. `running` says whether a run is going on, with its peak so far in `now`.
 
 `focus` is Focus mode (see [`POST /api/maintenance/focus`](#post-apimaintenancefocus)). `since` is when it was turned on, or `null` while it is off. `done` and `failed` count the jobs that ended that way since then. `waiting_for_job` is true while it is on and no job has run yet. `downloads_stay_paused` is true when normal downloads stay paused after Focus, because the user or Downtify paused them.
 
@@ -4323,12 +4345,12 @@ Who this server is, signing in, and pairing apps — see [Users & Sign-in](featu
 
 **Who may call what.** Every request needs a signed-in user, except the public routes below — unless `DOWNTIFY_DISABLE_AUTH` is `true`: then a request without credentials is the first admin's, `POST /api/auth/login`, `/api/users…` and changing your username or password answer `409`, and device tokens and the same-site check work as usual. A request that sends a revoked device token gets `401` even on a public route, so an app learns it was unpaired.
 
-| Scope  | Credentials                                                                                                        | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public | none                                                                                                               | The web app's own files, `GET /api/health`, `GET /api/version`, `GET /api/server/info`, `GET /api/auth/status`, `GET /api/auth/oidc` and `/api/auth/oidc/callback` (when configured), `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/pair`, `POST /api/auth/token`                                                                                                                                                                                                          |
-| Client | a device token (`Authorization: Bearer dtfy_…`), a signed URL (reads only), a WebSocket ticket, or any web session | Library and media reads (`/tracks`, `/list`, `/playlists`, `/lyrics`, `/cover`, `/playlist-cover`, `/downloads/…`, `/media/…`), `/api/v1/…`, search and link resolving, previews, `POST /api/download/url\|batch\|album`, likes, Discover and listens, podcast reads, episode downloads and playback, the queue and monitor lists (read), `GET /api/me`, `POST /api/activity/playback`, `GET /api/playback/sessions`, `POST /api/playback/transfer`, `POST /api/playback/command`, `GET|POST|DELETE /api/playback/sync`, `POST /api/playback/sync/leave\|lead\|output`, `POST /api/auth/ws-ticket`, `WS /api/ws` |
-| User   | a web session of any user (the `downtify_session` cookie)                                                          | Client, plus your own account (`/api/me…`), your paired devices and pairing (`/api/auth/devices…`, `/api/auth/pairing…`)                                                                                                                                                                                                                                                                                                                                                                      |
-| Admin  | a web session of an **admin**                                                                                      | Everything else: settings, cookies, deleting files and playlists, library upgrade/reconcile/archive, hiding songs from users, queue changes, monitor and podcast subscription changes, artist photo/bio edits, CSV import, renaming the server, users, the activity log, signing everyone out                                                                                                                                                                                                 |
+| Scope  | Credentials                                                                                                        | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public | none                                                                                                               | The web app's own files, `GET /api/health`, `GET /api/version`, `GET /api/server/info`, `GET /api/auth/status`, `GET /api/auth/oidc` and `/api/auth/oidc/callback` (when configured), `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/pair`, `POST /api/auth/token`                                                                                                                                                                                                    |
+| Client | a device token (`Authorization: Bearer dtfy_…`), a signed URL (reads only), a WebSocket ticket, or any web session | Library and media reads (`/tracks`, `/list`, `/playlists`, `/lyrics`, `/cover`, `/playlist-cover`, `/downloads/…`, `/media/…`), `/api/v1/…`, search and link resolving, previews, `POST /api/download/url\|batch\|album`, likes, Discover and listens, podcast reads, episode downloads and playback, the queue and monitor lists (read), `GET /api/me`, `POST /api/activity/playback`, `GET /api/playback/sessions`, `POST /api/playback/transfer`, `POST /api/playback/command`, `GET | POST | DELETE /api/playback/sync`, `POST /api/playback/sync/leave\|lead\|output`, `POST /api/auth/ws-ticket`, `WS /api/ws` |
+| User   | a web session of any user (the `downtify_session` cookie)                                                          | Client, plus your own account (`/api/me…`), your paired devices and pairing (`/api/auth/devices…`, `/api/auth/pairing…`)                                                                                                                                                                                                                                                                                                                                                                |
+| Admin  | a web session of an **admin**                                                                                      | Everything else: settings, cookies, deleting files and playlists, library upgrade/reconcile/archive, hiding songs from users, queue changes, monitor and podcast subscription changes, artist photo/bio edits, CSV import, renaming the server, users, the activity log, signing everyone out                                                                                                                                                                                           |
 
 Without credentials: `401` (`WWW-Authenticate: Bearer`). A normal user's browser calling an admin route: `403` `{"detail": "This needs an admin"}`; a device calling a route that needs a browser: `403` `{"detail": "This needs a signed-in browser"}`. A cookie-authenticated change (`POST`/`PUT`/`PATCH`/`DELETE`, or the WebSocket) whose `Origin`/`Referer` is another site: `403`. CORS allows any origin **without** credentials, so a web session only works from Downtify's own page.
 
@@ -4790,13 +4812,13 @@ Client. Body `{ "id": "<a session id>" }`: this device took over that player's s
 
 Client. Drives one of the user's own players from another device (remote control). Body `{ "id": "<a session id>", "action": "pause" }`, where `id` is an `id` of [`GET /api/playback/sessions`](#get-apiplaybacksessions) and `action` is one of:
 
-| `action` | Needs | Effect |
-|----------|-------|--------|
-| `play`, `pause` | | Resume or pause the song |
-| `next`, `previous` | | Skip within the player's queue |
-| `seek` | `position` (seconds, a number `>= 0`) | Jump to that position |
-| `load` | `queue` (`{ "items": [track, …], "index": 0 }`), optional `position` (seconds, default `0`) | Replace the player's queue and play the song at `index` from `position` |
-| `volume` | `level` (a number from `0` to `1`) | Set the player's own volume, the same way its volume slider does (and keep it like that setting), then report it back. Nothing else moves: a synchronized group neither passes it on nor takes it from the leader |
+| `action`           | Needs                                                                                       | Effect                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `play`, `pause`    |                                                                                             | Resume or pause the song                                                                                                                                                                                          |
+| `next`, `previous` |                                                                                             | Skip within the player's queue                                                                                                                                                                                    |
+| `seek`             | `position` (seconds, a number `>= 0`)                                                       | Jump to that position                                                                                                                                                                                             |
+| `load`             | `queue` (`{ "items": [track, …], "index": 0 }`), optional `position` (seconds, default `0`) | Replace the player's queue and play the song at `index` from `position`                                                                                                                                           |
+| `volume`           | `level` (a number from `0` to `1`)                                                          | Set the player's own volume, the same way its volume slider does (and keep it like that setting), then report it back. Nothing else moves: a synchronized group neither passes it on nor takes it from the leader |
 
 The queue is cleaned like the one in a playback report, and each song gets both `file` and `track_id` when the library knows them. The user's sockets get a [`playback_command`](#ws-apiws) frame; the player whose id it is carries it out. `400` for an unknown action, a `seek` without `position`, a negative or non-numeric `position`, a `load` without a usable `queue`, or a `volume` without a `level` between `0` and `1`; `404` for an id that isn't one of the user's current players. A `volume` order also takes the `id` of a connected device that plays nothing (a `presence` entry's `id`, a silent group member for example), which has no session. **Response:** `{ "ok": true }`.
 
@@ -4816,7 +4838,7 @@ Client. Body `{ "id": "<a session id>" }`: that device leaves the group. When th
 
 ### `POST /api/playback/sync/lead`
 
-Client. Body `{ "id": "<a session id>", "take"?: true }`: a member asks to become the leader, for a leader that went silent without saying goodbye (a crash, a lost network). Granted (`200`, the group with that member leading and a `playback_sync` frame with `handover`) only when the leader relayed no `sync_state` for 4 seconds although its last one said it was playing, or when it is no longer one of the account's players. `409` while the leader is still there, `404` for an id that isn't in the account's group. With `"take": true` the lead is granted at once, whatever the leader does (the device the user touches leads, for example a follower that starts another song): no silence is needed, the frame carries a `handover` with `reason: "take"` (the queue as last read from the old leader, so the new one can carry on with it), and the old leader stays a member, right after the new one, and becomes a follower. Asking for the lead of a group you already lead changes nothing. With `"claim": true` (a device the user pressed play on, or started a song on, while the leader is a *forgotten* device) the lead is granted (the frame carries a `handover` with `reason: "claim"`), and the sound goes to that member alone, only when the leader has been paused for over 10 minutes or is no longer one of the account's players; `409` otherwise (the order then goes to the leader as a `POST /api/playback/command`). **Response:** the group.
+Client. Body `{ "id": "<a session id>", "take"?: true }`: a member asks to become the leader, for a leader that went silent without saying goodbye (a crash, a lost network). Granted (`200`, the group with that member leading and a `playback_sync` frame with `handover`) only when the leader relayed no `sync_state` for 4 seconds although its last one said it was playing, or when it is no longer one of the account's players. `409` while the leader is still there, `404` for an id that isn't in the account's group. With `"take": true` the lead is granted at once, whatever the leader does (the device the user touches leads, for example a follower that starts another song): no silence is needed, the frame carries a `handover` with `reason: "take"` (the queue as last read from the old leader, so the new one can carry on with it), and the old leader stays a member, right after the new one, and becomes a follower. Asking for the lead of a group you already lead changes nothing. With `"claim": true` (a device the user pressed play on, or started a song on, while the leader is a _forgotten_ device) the lead is granted (the frame carries a `handover` with `reason: "claim"`), and the sound goes to that member alone, only when the leader has been paused for over 10 minutes or is no longer one of the account's players; `409` otherwise (the order then goes to the leader as a `POST /api/playback/command`). **Response:** the group.
 
 ### `POST /api/playback/sync/output`
 
@@ -5455,10 +5477,16 @@ Queuing a playlist batch or a CSV import registers every job, then broadcasts on
 { "type": "queue_reload" }
 ```
 
-Pausing or resuming the queue, and the moment a paused queue's last running download ends, broadcast its state (the [`GET /api/queue/state`](#get-apiqueuestate) object):
+Pausing or resuming the queue, a change of its `memory` level, and the moment a paused queue's last running download ends, broadcast its state (the [`GET /api/queue/state`](#get-apiqueuestate) object):
 
 ```json
-{ "type": "queue_state", "paused": true, "focus": false, "state": "paused", "active": 0 }
+{
+  "type": "queue_state",
+  "paused": true,
+  "focus": false,
+  "state": "paused",
+  "active": 0
+}
 ```
 
 A job held by a paused queue after it was announced as `downloading` (a single download) is sent again with `status: "queued"`.
@@ -5579,7 +5607,14 @@ Synchronized playback ([`POST /api/playback/sync`](#post-apiplaybacksync)) uses 
 {
   "type": "sync_state",
   "group": "k3Xq9w",
-  "track": { "title": "Roads", "artist": "Portishead", "album": "Dummy", "duration": 305, "file": "…", "track_id": "…" },
+  "track": {
+    "title": "Roads",
+    "artist": "Portishead",
+    "album": "Dummy",
+    "duration": 305,
+    "file": "…",
+    "track_id": "…"
+  },
   "index": 0,
   "position": 54.2,
   "at": 1767225600190.2,
@@ -5591,7 +5626,13 @@ Synchronized playback ([`POST /api/playback/sync`](#post-apiplaybacksync)) uses 
 `presence` - sent by every socket that wants to take part in the **automatic group**: on opening, whenever its switch changes and every 30 seconds. The server keeps, per account, the sockets that announced themselves in the last 90 seconds (a closed socket is dropped at once), with their `auto_sync` and paired device. `auto_sync` (default `true`) is the device's _Sync automatically_ switch; `browser` (optional) is an id the tabs of one browser share, for a browser that has no paired device. `volume` (optional, `0` to `1`) is the device's own volume: send it with every announcement and again as soon as it changes, so the devices that play nothing, or sound nowhere, show their level too. A present device is a group member under the id `<device id>:<client_id>` (the same form as a session id) and may play nothing. Of the sockets of one device only one is a candidate: the one that plays, else the one that connected last:
 
 ```json
-{ "type": "presence", "auto_sync": true, "browser": "k3x9a1b2c3", "name": "Living room PC", "volume": 0.85 }
+{
+  "type": "presence",
+  "auto_sync": true,
+  "browser": "k3x9a1b2c3",
+  "name": "Living room PC",
+  "volume": 0.85
+}
 ```
 
 When a device plays (a `playing` [report](#post-apiactivityplayback)) while another device of the account is present with `auto_sync` on, the server makes a group with the playing device as leader and every present `auto_sync` device as a member, and only the one that played sounds (`output`). With a group already there, the playing device that isn't a member joins it and leads, and devices that become present (or have switched `auto_sync` on) are added silently. A device that announces `auto_sync: false` leaves the group and isn't added again. The account's sockets are told who is present with `{ "type": "presence", "devices": [{ "id": "…", "player": "…", "auto_sync": true, "label": "Living room PC", "volume": 0.85 }] }` whenever that set (or a device's volume) changes. `volume` is missing for a device that never said. `label` is the name the account's playback sessions give that device: the paired device's name; for a browser the `name` it sent (optional text, one line, 40 characters at most: the _Name of this device_ field of the Devices panel, which a new `presence` can change or empty); else the host name the network gives the client's address (reverse DNS, first label only, e.g. `GROSPC`; looked up once an hour per address and never while a frame is handled); else `Firefox on Linux` from the User-Agent (`Web` for an unknown client). It may be empty.
@@ -5601,8 +5642,17 @@ When a device plays (a `playing` [report](#post-apiactivityplayback)) while anot
 ```json
 {
   "type": "playback_sync",
-  "group": { "id": "k3Xq9w", "leader": { "id": "…", "player": "…", "output": true }, "members": [{ "id": "…", "player": "…", "output": true }] },
-  "handover": { "from": "…", "reason": "gone", "queue": { "items": [], "index": 0 }, "state": null }
+  "group": {
+    "id": "k3Xq9w",
+    "leader": { "id": "…", "player": "…", "output": true },
+    "members": [{ "id": "…", "player": "…", "output": true }]
+  },
+  "handover": {
+    "from": "…",
+    "reason": "gone",
+    "queue": { "items": [], "index": 0 },
+    "state": null
+  }
 }
 ```
 

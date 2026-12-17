@@ -11,7 +11,8 @@ Só administradores veem a página (veja [Usuários e login](users.md#admins-and
 ## O que a página mostra
 
 - **Memória**: quanta memória o Downtify está usando, o **orçamento** abaixo do qual ele tenta ficar e o limite do contêiner, quando há um. Aparece um aviso quando a memória está enchendo.
-- **Limite de contêiner recomendado**: quanta memória dar ao contêiner. **Por quê?** mostra para que serve cada parte desse número.
+- **Limite de contêiner recomendado**: quanta memória dar ao contêiner. **Por quê?** mostra para que serve cada parte desse número. Depois que o Downtify se mede, aparece um número **Medido**, calculado a partir do maior uso que ele já viu.
+- **Memória por tarefa**: quanta memória o Downtify usa parado, baixando, com todas as vagas de download ocupadas, durante verificações de monitoramentos e durante cada tarefa (veja [Memória por tarefa](#memory-by-task)).
 - **Fila**: as tarefas grandes, uma de cada vez.
   - **Modo foco**: faz os downloads normais esperarem enquanto as tarefas trabalham. Veja [Modo foco](#focus-mode).
   - **Em andamento agora**: cada trabalho grande que está rodando, com o progresso e, quando já há dados suficientes, mais ou menos quanto falta. **Detalhes** abre a tela própria do trabalho, onde você pode pausá-lo ou pará-lo. Para os trabalhos que têm uma seção nesta página (**Melhorar biblioteca**, **Melhorar downloads do YouTube**, **Relatório de bitrate baixo**, **Doutor**, **Volume**, **Avaliações do Deezer** e **Imagens de artistas**), é a seção deles mais abaixo.
@@ -80,25 +81,45 @@ O **orçamento** é a memória abaixo da qual o Downtify tenta ficar. Em **Memó
 - **Automático** (padrão): 85% do limite de memória do contêiner. Sem limite de contêiner, metade da memória da máquina; a página avisa que não achou limite e sugere definir um.
 - **Definido à mão**: um número de GB, de 0,1 a 1024. Use quando o número automático não servir para a sua instalação. O número 0 significa automático.
 
-O número mostrado como «usada» é a memória de que o contêiner realmente precisa, que é a que conta para ficar sem memória. Ele não inclui o cache que o seu sistema enche só de ler arquivos de música, e que é liberado quando a memória é necessária. Um painel que conta o cache, como o de um NAS, pode mostrar um número maior.
+O número mostrado como «usada» é a memória de que o contêiner realmente precisa, que é a que conta para ficar sem memória. Ele não inclui o cache que o seu sistema enche só de ler arquivos de música, e que é liberado quando a memória é necessária. Um painel que conta o cache, como o de um NAS, pode mostrar um número maior. Ele inclui os programas que o Downtify inicia (ffmpeg, yt-dlp, Deno), mesmo sem limite de contêiner.
 
-O Downtify olha a memória a cada poucos segundos e a classifica em três níveis:
+O Downtify olha a memória a cada poucos segundos e a classifica em três níveis. As tarefas grandes desta página, a [fila de downloads](download-queue.md) e as [verificações de monitoramentos](playlist-monitor.md) seguem todos esses níveis:
 
-| Nível    | Memória usada             | O que acontece                                       |
-| -------- | ------------------------- | ---------------------------------------------------- |
-| Normal   | Menos de 70% do orçamento | As tarefas grandes rodam uma depois da outra.        |
-| Cuidado  | De 70% a 85%              | Um trabalho grande por vez.                          |
-| Retenção | Mais de 85%               | Nenhum trabalho grande começa. Eles esperam na fila. |
+| Nível   | Memória usada              | Tarefas grandes               | Downloads e verificações de monitoramentos                                                                                                   |
+| ------- | -------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal  | Abaixo de 70% do orçamento | Rodam uma depois da outra.    | Como definido nas Configurações.                                                                                                             |
+| Cuidado | De 70% a 85%               | Uma por vez.                  | Metade dos [downloads paralelos](download-settings.md#parallel-downloads) ao mesmo tempo, e uma verificação de monitoramento em vez de duas. |
+| Espera  | Acima de 85%               | Nenhuma começa; elas esperam. | Nenhum download novo, verificação de monitoramento ou verificação de arquivos de hora em hora começa.                                        |
+
+Nada que já está rodando é parado: um nível só segura o que começaria em seguida, e tudo continua sozinho quando a memória baixa de novo. A página Fila avisa quando está esperando memória ou baixando mais devagar; nenhum dos dois conta como pausa.
+
+Um pico curto não é tomado por uma subida. Um nível só conta depois que a memória ficou na marca dele por uns 10 segundos (algumas leituras seguidas), então um pico de um ou dois segundos que uma leitura pega por acaso não muda nada. A exceção é 95% do orçamento: ali a espera começa na primeira leitura, porque esperar poderia ser tarde demais.
 
 Os níveis têm uma folga, para que os trabalhos não comecem e parem a cada poucos segundos perto de um limite. «Cuidado» só termina abaixo de 65%. «Retenção» só termina abaixo de 60% e nunca antes de 30 segundos depois de começar.
 
-Na primeira vez que uma retenção começa com trabalhos esperando, uma mensagem de **Memória** vai para os seus canais de [notificações](notifications.md). Ela não se repete enquanto a retenção durar.
+Quando uma espera começa, uma mensagem **Memory nearly full** vai para os seus canais de [notificação](notifications.md). Ela diz quanta memória o Downtify usou, o que estava rodando (por exemplo “downloading (all 6 slots busy) and running Doctor”) e quanta memória dar ao Downtify: um limite de contêiner de tantos GB, ou um orçamento maior se você definiu à mão. Se isso for mais do que o computador tem, sugere menos downloads paralelos. O mesmo conselho para o mesmo trabalho chega no máximo uma vez por dia. Na primeira vez que uma espera começa com tarefas grandes aguardando, outra mensagem **Memória** avisa que elas estão esperando.
 
 Cada trabalho desta página também avisa esses canais quando começa, quanto já andou e quando termina ou falha: os trabalhos do Doctor, a melhoria da biblioteca, a medição de volume, a busca de bitrate baixo e as notas em estrelas (você escolhe os momentos de cada tarefa). A fila de trabalhos tem sua própria mensagem de **Manutenção**: um trabalho espera a vez, um trabalho na fila não conseguiu começar ou um reinício parou trabalhos (enviada um minuto depois de iniciar, sem os que voltaram sozinhos).
 
 ::: info Ainda não no meio de um trabalho
 Por enquanto o orçamento decide quando os trabalhos **começam**. Um trabalho que já está rodando não é pausado no meio; cada trabalho aprenderá a fazer isso quando for mudado para trabalhar em lotes pequenos. Até lá, deixe folga ao definir o limite do contêiner (veja abaixo).
 :::
+
+## Memória por tarefa
+
+O Downtify anota a memória dele a cada poucos segundos e guarda por tipo de trabalho, nas últimas 20 vezes de cada um, mesmo depois de reiniciar:
+
+| Linha                               | Quando conta                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| Parado (nada rodando)               | Nenhum download, verificação de monitoramento ou tarefa grande rodando.  |
+| Baixando                            | Pelo menos um download rodando.                                          |
+| Todas as vagas de download ocupadas | Tantos downloads rodando quanto **Downloads paralelos** permite.         |
+| Verificações de monitoramentos      | Pelo menos um monitoramento sendo verificado.                            |
+| Cada tarefa grande                  | Enquanto essa tarefa roda (Doutor, melhoria da biblioteca, volume etc.). |
+
+Para cada linha, a tabela mostra a **média**, o **pico comum** (a média do maior valor de cada vez, e quanto fica acima do parado), o **maior** já visto e em quantas **vezes** se baseia. Uma linha que está acontecendo agora mostra também o pico atual. Cada número é toda a memória do Downtify enquanto aquele trabalho rodava, incluindo os programas que ele inicia, então o que rodava ao mesmo tempo também conta.
+
+Para dimensionar o contêiner, dê ao Downtify pelo menos o **maior** número, com folga. O número **Medido** abaixo do limite recomendado faz isso por você: o maior uso visto, mantido abaixo do nível Cuidado (70%) do orçamento automático (85% do limite), arredondado para cima em GB inteiros. Uma vez só conta se for vista em pelo menos duas leituras, então a tabela começa a encher alguns segundos depois que o Downtify inicia.
 
 ## O limite de contêiner recomendado
 
@@ -144,5 +165,5 @@ Depois da reinicialização, abra a página Manutenção: ela deve mostrar o lim
 
 - Um trabalho não roda mais rápido porque você deu mais memória a ele; o orçamento só decide quantos rodam ao mesmo tempo e quando um novo pode começar.
 - Uma melhoria da biblioteca pausada continua ocupando a vez dela até você retomá-la ou pará-la, então os outros trabalhos grandes esperam atrás.
-- A fila e os números de memória não atrasam downloads, busca nem o player.
+- A busca e o player nunca esperam memória. Downloads e verificações de monitoramentos só rodam em menor número, ou esperam, enquanto a memória está alta (veja os níveis acima).
 - Se a memória nunca puder ser lida no seu sistema (por exemplo, o Downtify roda fora de um contêiner no Windows), a página diz que não consegue ler o uso de memória e os trabalhos apenas se revezam, um de cada vez.

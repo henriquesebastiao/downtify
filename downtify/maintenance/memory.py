@@ -22,6 +22,10 @@ HEADROOM_MIB = 840  # measured
 
 _V1_NO_LIMIT = 2**60
 
+#: How long use must stay above a level's mark before the level counts
+#: (see :class:`MemoryLevel`): a few readings of the coordinator's loop.
+SUSTAIN_SECONDS = 10.0
+
 
 @dataclass
 class MemoryReading:
@@ -84,13 +88,18 @@ def read_memory(root: Path = Path('/')) -> MemoryReading:
     # cgroup v2
     cg2 = root / 'sys/fs/cgroup'
     raw = _read_text(cg2 / 'memory.max')
-    if raw is not None and raw != 'max':
-        try:
-            limit = int(raw)
-        except ValueError:
-            limit = None
-        current = _read_int(cg2 / 'memory.current')
-        if limit is not None and current is not None:
+    current = _read_int(cg2 / 'memory.current')
+    if raw is not None and current is not None:
+        # Without a limit (``max``) the container's own count still
+        # covers the programs Downtify starts (ffmpeg, yt-dlp, Deno),
+        # which the process's resident memory leaves out.
+        limit: Optional[int] = None
+        if raw != 'max':
+            try:
+                limit = int(raw)
+            except ValueError:
+                limit = None
+        if raw == 'max' or limit is not None:
             inactive = _stat_value(cg2 / 'memory.stat', ('inactive_file',))
             return MemoryReading(
                 max(current - inactive, 0), limit, machine, 'cgroup2'
@@ -100,12 +109,15 @@ def read_memory(root: Path = Path('/')) -> MemoryReading:
     cg1 = root / 'sys/fs/cgroup/memory'
     limit = _read_int(cg1 / 'memory.limit_in_bytes')
     usage = _read_int(cg1 / 'memory.usage_in_bytes')
-    if limit is not None and usage is not None and limit < _V1_NO_LIMIT:
+    if limit is not None and usage is not None:
         inactive = _stat_value(
             cg1 / 'memory.stat', ('total_inactive_file', 'inactive_file')
         )
         return MemoryReading(
-            max(usage - inactive, 0), limit, machine, 'cgroup1'
+            max(usage - inactive, 0),
+            limit if limit < _V1_NO_LIMIT else None,
+            machine,
+            'cgroup1',
         )
 
     # the process's own resident memory
@@ -150,6 +162,13 @@ class MemoryLevel:
 
     careful is left below 65%. hold is left only below 60% and at least
     30 s after it began, and always lands on careful for that tick.
+
+    With *sustain_seconds*, a level is only entered once the use has
+    stayed at or above its mark that long, so a spike of a second or two
+    that one reading happens to catch is not taken for a climb. At
+    :attr:`CRITICAL` (95%) hold comes at once: waiting there could be
+    too late. Getting it wrong costs little either way, since a level
+    only holds back what would start next.
     """
 
     CAREFUL_ON = 0.70
@@ -157,31 +176,50 @@ class MemoryLevel:
     HOLD_ON = 0.85
     HOLD_OFF = 0.60
     HOLD_MIN_SECONDS = 30.0
+    CRITICAL = 0.95
 
-    def __init__(self) -> None:
+    def __init__(self, sustain_seconds: float = 0.0) -> None:
         self.level = 'normal'
+        self.sustain_seconds = sustain_seconds
         self._hold_since = 0.0
+        #: Since when the use has been at or above each mark, unbroken.
+        self._careful_from: Optional[float] = None
+        self._hold_from: Optional[float] = None
+
+    def _lasted(self, since: Optional[float], now: float) -> bool:
+        return since is not None and now - since >= self.sustain_seconds
 
     def update(
         self, used: Optional[int], budget: Optional[int], now: float
     ) -> str:
         if used is None or not budget:
             self.level = 'normal'
+            self._careful_from = self._hold_from = None
             return self.level
         ratio = used / budget
+        if ratio >= self.CAREFUL_ON:
+            if self._careful_from is None:
+                self._careful_from = now
+        else:
+            self._careful_from = None
+        if ratio >= self.HOLD_ON:
+            if self._hold_from is None:
+                self._hold_from = now
+        else:
+            self._hold_from = None
         if self.level == 'hold':
             if (
                 ratio < self.HOLD_OFF
                 and now - self._hold_since >= self.HOLD_MIN_SECONDS
             ):
                 self.level = 'careful'
-        elif ratio >= self.HOLD_ON:
+        elif ratio >= self.CRITICAL or self._lasted(self._hold_from, now):
             self.level = 'hold'
             self._hold_since = now
         elif self.level == 'careful':
             if ratio < self.CAREFUL_OFF:
                 self.level = 'normal'
-        elif ratio >= self.CAREFUL_ON:
+        elif self._lasted(self._careful_from, now):
             self.level = 'careful'
         return self.level
 

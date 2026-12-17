@@ -111,6 +111,37 @@
       </div>
     </div>
 
+    <div
+      v-if="queuePause.memory.value !== 'normal' && !queuePause.paused.value"
+      role="status"
+      class="flex items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
+    >
+      <AppIcon
+        name="gauge"
+        :size="20"
+        class="mt-0.5"
+        :class="
+          queuePause.memory.value === 'hold' ? 'text-danger' : 'text-warn'
+        "
+      />
+      <div class="min-w-0">
+        <p class="text-sm font-semibold">
+          {{
+            queuePause.memory.value === 'hold'
+              ? t('queue.memoryHoldTitle')
+              : t('queue.memoryCarefulTitle')
+          }}
+        </p>
+        <p class="mt-0.5 text-[13px] text-muted">
+          {{
+            queuePause.memory.value === 'hold'
+              ? t('queue.memoryHoldBody')
+              : t('queue.memoryCarefulBody')
+          }}
+        </p>
+      </div>
+    </div>
+
     <YoutubeUpgradeBanner v-if="auth.isAdmin.value" />
 
     <UiTabs :items="tabs" :model-value="tab" />

@@ -11,7 +11,8 @@ Sayfayı yalnızca yöneticiler görür (bkz. [Kullanıcılar ve Giriş](users.m
 ## Sayfa neyi gösterir
 
 - **Bellek**: Downtify'ın şu an ne kadar bellek kullandığı, altında kalmaya çalıştığı **bütçe** ve varsa kapsayıcının sınırı. Bellek dolmaya başlayınca bir uyarı çıkar.
-- **Önerilen kapsayıcı sınırı**: kapsayıcıya ne kadar bellek verilmesi gerektiği. **Neden?** bu sayının her bir parçasının ne için olduğunu gösterir.
+- **Önerilen kapsayıcı sınırı**: kapsayıcıya ne kadar bellek verilmesi gerektiği. **Neden?** bu sayının her bir parçasının ne için olduğunu gösterir. Downtify kendini ölçtükten sonra, gördüğü en yüksek kullanıma göre hesaplanan bir **Ölçülen** değer gelir.
+- **Göreve göre bellek**: Downtify'ın boştayken, indirirken, tüm indirme yerleri doluyken, takip kontrolleri sırasında ve her iş sırasında ne kadar bellek kullandığı ([Göreve göre bellek](#memory-by-task) bölümüne bakın).
 - **Sıra**: büyük işler, birer birer.
   - **Odak modu**: işler çalışırken normal indirmeleri bekletir. Bkz. [Odak modu](#focus-mode).
   - **Şimdi çalışanlar**: çalışan her büyük iş, ilerlemesiyle ve yeterli veri olunca yaklaşık kalan süresiyle. **Ayrıntılar** işin kendi ekranını açar; orada duraklatabilir veya durdurabilirsin. Bu sayfada bölümü olan işler için (**Kitaplığı iyileştir**, **YouTube indirmelerini iyileştir**, **Düşük bit hızı raporu**, **Doktor**, **Ses düzeyi**, **Deezer puanları** ve **Sanatçı görselleri**) bu, aşağıdaki kendi bölümleridir.
@@ -80,25 +81,45 @@ Odak modunu açtığında indirmeler zaten duraklatılmışsa:
 - **Otomatik** (varsayılan): kapsayıcının bellek sınırının %85'i. Kapsayıcı sınırı yoksa makinenin belleğinin yarısı; sayfa bu durumda sınır bulunamadığını söyler ve bir sınır koymanı önerir.
 - **Elle ayarla**: GB cinsinden bir sayı, 0,1 ile 1024 arasında. Otomatik sayı kurulumuna uymuyorsa kullan. 0 sayısı otomatik demektir.
 
-«Kullanılan» olarak gösterilen sayı, kapsayıcının gerçekten ihtiyaç duyduğu bellektir; belleğin bitmesi bakımından önemli olan odur. Sistemin yalnızca müzik dosyalarını okuyarak doldurduğu ve bellek gerektiğinde boşaltılan önbelleği içermez. Bir NAS'ınki gibi önbelleği sayan bir pano daha büyük bir sayı gösterebilir.
+«Kullanılan» olarak gösterilen sayı, kapsayıcının gerçekten ihtiyaç duyduğu bellektir; belleğin bitmesi bakımından önemli olan odur. Sistemin yalnızca müzik dosyalarını okuyarak doldurduğu ve bellek gerektiğinde boşaltılan önbelleği içermez. Bir NAS'ınki gibi önbelleği sayan bir pano daha büyük bir sayı gösterebilir. Konteyner sınırı olmasa bile Downtify'ın başlattığı programları (ffmpeg, yt-dlp, Deno) da kapsar.
 
-Downtify belleğe birkaç saniyede bir bakar ve üç seviyeden birine ayırır:
+Downtify belleğe birkaç saniyede bir bakar ve üç seviyeden birine ayırır. Bu sayfadaki büyük işler, [indirme kuyruğu](download-queue.md) ve [takip kontrolleri](playlist-monitor.md) bu seviyelerin hepsine uyar:
 
-| Seviye   | Kullanılan bellek      | Ne olur                                     |
-| -------- | ---------------------- | ------------------------------------------- |
-| Normal   | Bütçenin %70'inin altı | Büyük işler birbiri ardına çalışır.         |
-| Dikkatli | %70 ile %85 arası      | Aynı anda bir büyük iş.                     |
-| Tutma    | %85'in üstü            | Hiçbir büyük iş başlamaz. Sırada beklerler. |
+| Seviye   | Kullanılan bellek         | Büyük işler                  | İndirmeler ve takip kontrolleri                                                                                     |
+| -------- | ------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Normal   | Bütçenin %70'inin altında | Birbiri ardına çalışır.      | Ayarlarda belirlendiği gibi.                                                                                        |
+| Dikkatli | %70 ile %85 arası         | Aynı anda bir tane.          | [Paralel indirmelerin](download-settings.md#parallel-downloads) yarısı aynı anda, ve iki yerine tek takip kontrolü. |
+| Bekletme | %85'in üstünde            | Hiçbiri başlamaz; beklerler. | Yeni indirme, takip kontrolü veya saatlik dosya kontrolü başlamaz.                                                  |
+
+Zaten çalışan hiçbir şey durdurulmaz: bir seviye yalnızca sıradaki başlayacak olanı tutar, bellek yeniden düşünce her şey kendiliğinden devam eder. Kuyruk sayfası bellek beklediğini veya daha yavaş indirdiğini söyler; ikisi de duraklatma sayılmaz.
+
+Kısa bir sıçrama yükseliş sanılmaz. Bir seviye ancak bellek eşiğinde yaklaşık 10 saniye (art arda birkaç ölçüm) kaldıktan sonra geçerli olur; bu yüzden bir ölçümün denk geldiği bir-iki saniyelik sıçrama hiçbir şeyi değiştirmez. İstisna bütçenin %95'idir: orada beklemek geç olabileceği için bekletme ilk ölçümde başlar.
 
 Seviyeler arasında bir aralık vardır; böylece işler bir sınırın yakınında birkaç saniyede bir başlayıp durmaz. «Dikkatli»den yalnızca %65'in altında çıkılır. «Tutma»dan yalnızca %60'ın altında ve başladıktan en az 30 saniye sonra çıkılır.
 
-İşler beklerken bir tutma ilk kez başladığında [bildirim](notifications.md) kanallarına bir **Bellek** mesajı gider. Tutma sürdükçe tekrarlanmaz.
+Bekletme başladığında [bildirim](notifications.md) kanallarınıza bir **Memory nearly full** mesajı gider. Downtify'ın ne kadar bellek kullandığını, ne çalıştığını (örneğin “downloading (all 6 slots busy) and running Doctor”) ve Downtify'a ne kadar bellek vermeniz gerektiğini söyler: şu kadar GB'lık bir konteyner sınırı ya da elle ayarladıysanız daha yüksek bir bütçe. Bu, bilgisayarın sahip olduğundan fazlaysa daha az paralel indirme önerir. Aynı iş için aynı öneri günde en fazla bir kez gelir. Büyük işler beklerken bekletme ilk kez başladığında, ayrı bir **Bellek** mesajı beklediklerini söyler.
 
 Bu sayfadaki her iş, ne zaman başladığını, ne kadar ilerlediğini ve ne zaman bittiğini ya da başarısız olduğunu da bu kanallara bildirir: Doctor işleri, kütüphane iyileştirme, ses yüksekliği ölçümü, düşük bit hızı araması ve yıldız puanları (anları her görev için sen seçersin). İş sırasının kendine ait bir **Bakım** mesajı vardır: bir iş sırasını bekliyor, bekleyen bir iş başlayamadı ya da bir yeniden başlatma işleri durdurdu (açılıştan bir dakika sonra gönderilir, kendiliğinden devam edenler hariç).
 
 ::: info Henüz bir işin ortasında değil
 Şimdilik bütçe, işlerin ne zaman **başlayacağına** karar verir. Zaten çalışan bir iş yarıda duraklatılmaz; her iş, küçük gruplar halinde çalışacak şekilde değiştirildiğinde bunu öğrenecek. O zamana kadar kapsayıcı sınırını biraz payla belirle (aşağıya bak).
 :::
+
+## Göreve göre bellek
+
+Downtify birkaç saniyede bir belleğini not eder ve iş türüne göre, her birinin son 20 çalışması için, yeniden başlatmadan sonra da saklar:
+
+| Satır                         | Ne zaman sayılır                                                     |
+| ----------------------------- | -------------------------------------------------------------------- |
+| Boşta (hiçbir şey çalışmıyor) | İndirme, takip kontrolü veya büyük iş çalışmıyor.                    |
+| İndiriliyor                   | En az bir indirme çalışıyor.                                         |
+| Tüm indirme yerleri dolu      | **Paralel indirmeler** izin verdiği kadar indirme çalışıyor.         |
+| Takip kontrolleri             | En az bir takip kontrol ediliyor.                                    |
+| Her büyük iş                  | O iş çalışırken (Doktor, kütüphane yükseltmesi, ses yüksekliği vb.). |
+
+Tablo her satır için **ortalamayı**, **olağan tepeyi** (her çalışmanın en yüksek değerinin ortalaması ve boşun ne kadar üstünde olduğu), görülen **en yüksek** değeri ve kaç **çalışmaya** dayandığını gösterir. Şu anda süren bir satır mevcut tepesini de gösterir. Her sayı, o iş çalışırken Downtify'ın tüm belleğidir; başlattığı programlar dahil, bu yüzden aynı anda çalışan işler de sayılır.
+
+Konteyneri boyutlandırmak için Downtify'a en az **en yüksek** sayıyı, pay bırakarak verin. Önerilen sınırın altındaki **Ölçülen** değer bunu sizin için yapar: görülen en yüksek kullanım, otomatik bütçenin (sınırın %85'i) Dikkatli seviyesinin (%70) altında tutulur ve tam GB'a yukarı yuvarlanır. Bir çalışma ancak en az iki ölçümde görülürse sayılır, bu yüzden tablo Downtify başladıktan birkaç saniye sonra dolmaya başlar.
 
 ## Önerilen kapsayıcı sınırı
 
@@ -144,5 +165,5 @@ Yeniden başlatmadan sonra Bakım sayfasını aç: sınırı bütçenin yanında
 
 - Bir iş daha fazla bellek verdiğin için daha hızlı çalışmaz; bütçe yalnızca aynı anda kaç işin çalışacağına ve yeni bir işin ne zaman başlayabileceğine karar verir.
 - Duraklatılmış bir kütüphane yükseltmesi, sen onu sürdürene veya durdurana kadar sırasını tutar; bu yüzden diğer büyük işler arkasında bekler.
-- Sıra ve bellek sayıları indirmeleri, aramayı veya oynatıcıyı yavaşlatmaz.
+- Arama ve oynatıcı asla bellek beklemez. Bellek yüksekken indirmeler ve takip kontrolleri yalnızca daha az sayıda çalışır ya da bekler (yukarıdaki seviyelere bakın).
 - Sisteminde bellek hiç okunamıyorsa (örneğin Downtify Windows'ta kapsayıcı dışında çalışıyorsa), sayfa bellek kullanımını okuyamadığını söyler ve işler yalnızca sırayla, birer birer çalışır.

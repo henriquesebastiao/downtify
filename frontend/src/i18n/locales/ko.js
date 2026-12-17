@@ -377,6 +377,23 @@ export default {
     sourceContainer: '컨테이너의 메모리에서 읽었어요.',
     sourceProcess:
       'Downtify 자체 메모리에서 읽었어요. 컨테이너 한도를 찾지 못했어요.',
+    measured: '측정값: {gb} GB, 지금까지 본 가장 높은 사용량({highest}) 기준.',
+    usageTitle: '작업별 메모리',
+    usageEmpty:
+      '아직 측정된 것이 없어요. Downtify는 쉬는 동안, 다운로드하는 동안, 각 작업 중에 메모리를 기록해서 여기에 보여 줘요.',
+    usageTask: '작업',
+    usageAverage: '평균',
+    usagePeak: '보통 최고',
+    usageHighest: '최고',
+    usageRuns: '횟수',
+    usageNow: '진행 중, 최고 {now}',
+    usageExtra: '쉴 때보다 +{gb}',
+    usageHint:
+      '각 작업이 실행되는 동안 Downtify가 쓴 전체 메모리(시작한 프로그램 포함)로, 최근 20번 기준이에요. Downtify에 최소한 최고값만큼, 여유를 두고 주세요.',
+    usage_idle: '쉬는 중(실행 중인 것 없음)',
+    usage_downloads: '다운로드 중',
+    usage_downloads_full: '모든 다운로드 자리 사용 중',
+    usage_watch_checks: '감시 확인',
     levelCareful: '메모리가 차고 있어요. 큰 작업은 한 번에 하나만 해요.',
     levelHold: '메모리가 거의 찼어요. 큰 작업은 대기해요.',
     modeAuto: '자동',
@@ -866,6 +883,12 @@ export default {
     },
     pausedTitle: '다운로드 일시 중지됨',
     pausedBody: '재개할 때까지 새 다운로드가 시작되지 않습니다.',
+    memoryHoldTitle: '메모리를 기다리는 중',
+    memoryHoldBody:
+      '메모리가 거의 찼기 때문에 새 다운로드를 시작하지 않아요. 진행 중인 다운로드는 끝까지 하고, 메모리가 줄면 대기열이 저절로 이어져요.',
+    memoryCarefulTitle: '더 천천히 다운로드 중',
+    memoryCarefulBody:
+      '메모리가 차고 있어서 동시에 받는 다운로드를 줄이고 감시는 하나씩 확인해요. 메모리가 줄면 저절로 원래대로 돌아가요.',
     pausedKept:
       'Downtify를 다시 시작하거나 업데이트해도 대기 중인 곡은 대기열에 남아 있습니다.',
     focusTitle: '집중 모드가 켜져 있습니다',

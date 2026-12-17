@@ -380,6 +380,23 @@ export default {
     sourceContainer: 'Kapsayıcının belleğinden okundu.',
     sourceProcess:
       "Downtify'ın kendi belleğinden okundu. Kapsayıcı sınırı bulunamadı.",
+    measured: 'Ölçülen: {gb} GB, görülen en yüksek kullanıma göre ({highest}).',
+    usageTitle: 'Göreve göre bellek',
+    usageEmpty:
+      'Henüz bir şey ölçülmedi. Downtify boştayken, indirirken ve her iş sırasında belleğini not eder ve burada gösterir.',
+    usageTask: 'Görev',
+    usageAverage: 'Ortalama',
+    usagePeak: 'Olağan tepe',
+    usageHighest: 'En yüksek',
+    usageRuns: 'Kez',
+    usageNow: 'sürüyor, en fazla {now}',
+    usageExtra: 'boşa göre +{gb}',
+    usageHint:
+      "Her görev sürerken Downtify'ın tüm belleği, başlattığı programlar dahil, son 20 kez üzerinden. Downtify'a en az en yüksek değeri, pay bırakarak verin.",
+    usage_idle: 'Boşta (hiçbir şey çalışmıyor)',
+    usage_downloads: 'İndiriliyor',
+    usage_downloads_full: 'Tüm indirme yerleri dolu',
+    usage_watch_checks: 'Takip kontrolleri',
     levelCareful: 'Bellek doluyor. Aynı anda yalnızca bir büyük iş.',
     levelHold: 'Bellek çok dolu. Büyük işler bekliyor.',
     modeAuto: 'Otomatik',
@@ -871,6 +888,12 @@ export default {
     },
     pausedTitle: 'İndirmeler duraklatıldı',
     pausedBody: 'Sürdürülene kadar yeni indirme başlamayacak.',
+    memoryHoldTitle: 'Bellek bekleniyor',
+    memoryHoldBody:
+      'Bellek neredeyse dolu, bu yüzden yeni indirme başlamıyor. Süren indirmeler biter ve bellek düşünce kuyruk kendiliğinden devam eder.',
+    memoryCarefulTitle: 'Daha yavaş indiriliyor',
+    memoryCarefulBody:
+      'Bellek doluyor, bu yüzden aynı anda daha az indirme yapılıyor ve takipler tek tek kontrol ediliyor. Bellek düşünce kendiliğinden normale döner.',
     pausedKept:
       'Bekleyen şarkılar, Downtify yeniden başlasa veya güncellense bile kuyrukta kalır.',
     focusTitle: 'Odak modu açık',

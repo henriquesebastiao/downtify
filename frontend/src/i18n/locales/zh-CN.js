@@ -353,6 +353,23 @@ export default {
     unreadable: '此处无法读取内存使用量。',
     sourceContainer: '读取自容器的内存。',
     sourceProcess: '读取自 Downtify 自身的内存，未找到容器上限。',
+    measured: '实测：{gb} GB，依据见过的最高用量（{highest}）。',
+    usageTitle: '各任务的内存',
+    usageEmpty:
+      '还没有测量结果。Downtify 会记录空闲时、下载时和每个任务期间的内存用量，并显示在这里。',
+    usageTask: '任务',
+    usageAverage: '平均',
+    usagePeak: '通常峰值',
+    usageHighest: '最高',
+    usageRuns: '次数',
+    usageNow: '进行中，最高 {now}',
+    usageExtra: '比空闲多 {gb}',
+    usageHint:
+      '每个任务运行期间 Downtify 的全部内存（包括它启动的程序），取最近 20 次。给 Downtify 至少最高值，并留出余量。',
+    usage_idle: '空闲（没有任务在运行）',
+    usage_downloads: '下载中',
+    usage_downloads_full: '所有下载位都在使用',
+    usage_watch_checks: '监控检查',
     levelCareful: '内存快满了，一次只运行一个大任务。',
     levelHold: '内存偏高，大任务先等待。',
     modeAuto: '自动',
@@ -816,6 +833,12 @@ export default {
     },
     pausedTitle: '下载已暂停',
     pausedBody: '恢复之前不会开始新的下载。',
+    memoryHoldTitle: '正在等待内存',
+    memoryHoldBody:
+      '内存快满了，所以不会开始新的下载。正在进行的下载会完成，内存降下来后队列会自动继续。',
+    memoryCarefulTitle: '下载放慢',
+    memoryCarefulBody:
+      '内存快满了，所以同时进行的下载减少，监控逐个检查。内存降下来后会自动恢复正常。',
     pausedKept:
       '等待中的歌曲会保留在队列中，重启或更新 Downtify 后也不会丢失。',
     focusTitle: '专注模式已开启',

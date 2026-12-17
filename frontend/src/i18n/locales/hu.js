@@ -388,6 +388,24 @@ export default {
     sourceContainer: 'A konténer memóriájából olvasva.',
     sourceProcess:
       'A Downtify saját memóriájából olvasva. Konténerhatár nem található.',
+    measured:
+      'Mért: {gb} GB, a legnagyobb látott használat alapján ({highest}).',
+    usageTitle: 'Memória feladatonként',
+    usageEmpty:
+      'Még nincs mérés. A Downtify feljegyzi a memóriáját tétlenül, letöltés közben és minden feladat alatt, és itt mutatja.',
+    usageTask: 'Feladat',
+    usageAverage: 'Átlag',
+    usagePeak: 'Szokásos csúcs',
+    usageHighest: 'Legnagyobb',
+    usageRuns: 'Futások',
+    usageNow: 'fut, legfeljebb {now}',
+    usageExtra: '+{gb} a tétlenhez képest',
+    usageHint:
+      'A Downtify teljes memóriája az egyes feladatok alatt, az általa indított programokkal együtt, az utolsó 20 futásban. Adj a Downtifynak legalább a legnagyobbat, tartalékkal.',
+    usage_idle: 'Tétlen (semmi sem fut)',
+    usage_downloads: 'Letöltés',
+    usage_downloads_full: 'Minden letöltési hely foglalt',
+    usage_watch_checks: 'Figyelések ellenőrzése',
     levelCareful: 'A memória telik. Egyszerre csak egy nagy feladat.',
     levelHold: 'Magas a memóriahasználat. A nagy feladatok várnak.',
     modeAuto: 'Automatikus',
@@ -876,6 +894,12 @@ export default {
     },
     pausedTitle: 'Letöltések szüneteltetve',
     pausedBody: 'A folytatásig nem indul új letöltés.',
+    memoryHoldTitle: 'Memóriára vár',
+    memoryHoldBody:
+      'A memória majdnem megtelt, ezért nem indul új letöltés. A futó letöltések befejeződnek, és a sor magától folytatódik, amint a memória csökken.',
+    memoryCarefulTitle: 'Lassabb letöltés',
+    memoryCarefulBody:
+      'A memória telik, ezért egyszerre kevesebb letöltés fut, és a figyeléseket egyenként ellenőrzi. Magától visszaáll, amint a memória csökken.',
     pausedKept:
       'A várakozó dalok a sorban maradnak, akkor is, ha a Downtify újraindul vagy frissül.',
     focusTitle: 'A Fókusz mód be van kapcsolva',

@@ -78,6 +78,79 @@
           {{ t(`maintenance.part_${part.key}`, { gb: part.gb }) }}
         </li>
       </ul>
+      <p
+        v-if="recommendation.measured_gb"
+        class="text-[13px] text-muted"
+        data-test="measured"
+      >
+        {{
+          t('maintenance.measured', {
+            gb: recommendation.measured_gb,
+            highest: formatBytes(recommendation.highest),
+          })
+        }}
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-line pt-4">
+      <p class="text-sm font-semibold text-fg">
+        {{ t('maintenance.usageTitle') }}
+      </p>
+      <p v-if="!rows.length" class="text-[13px] text-muted">
+        {{ t('maintenance.usageEmpty') }}
+      </p>
+      <div v-else class="overflow-x-auto">
+        <table class="w-full text-[13px]" data-test="usage">
+          <thead>
+            <tr class="text-left text-faint">
+              <th class="py-1 pr-3 font-medium">
+                {{ t('maintenance.usageTask') }}
+              </th>
+              <th class="py-1 pr-3 font-medium">
+                {{ t('maintenance.usageAverage') }}
+              </th>
+              <th class="py-1 pr-3 font-medium">
+                {{ t('maintenance.usagePeak') }}
+              </th>
+              <th class="py-1 pr-3 font-medium">
+                {{ t('maintenance.usageHighest') }}
+              </th>
+              <th class="py-1 font-medium">
+                {{ t('maintenance.usageRuns') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="tabular">
+            <tr
+              v-for="row in rows"
+              :key="row.key"
+              class="border-t border-line text-fg"
+            >
+              <td class="py-1.5 pr-3">
+                {{ row.job ? row.label : t(`maintenance.usage_${row.key}`) }}
+                <span v-if="row.running" class="text-accent">
+                  ·
+                  {{ t('maintenance.usageNow', { now: formatBytes(row.now) }) }}
+                </span>
+              </td>
+              <td class="py-1.5 pr-3">{{ formatBytes(row.average) }}</td>
+              <td class="py-1.5 pr-3">
+                {{ formatBytes(row.peak) }}
+                <span v-if="row.extra" class="text-muted">
+                  ({{
+                    t('maintenance.usageExtra', { gb: formatBytes(row.extra) })
+                  }})
+                </span>
+              </td>
+              <td class="py-1.5 pr-3">{{ formatBytes(row.highest) }}</td>
+              <td class="py-1.5">{{ row.runs }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-if="rows.length" class="text-[12px] text-faint">
+        {{ t('maintenance.usageHint') }}
+      </p>
     </div>
   </div>
 </template>
@@ -89,11 +162,16 @@ import UiInput from '/src/components/ui/UiInput.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'
 import UiSegmented from '/src/components/ui/UiSegmented.vue'
 import { useI18n } from '/src/i18n'
-import { formatBytes, memoryPercent } from '/src/model/maintenance'
+import {
+  formatBytes,
+  memoryPercent,
+  memoryUsageRows,
+} from '/src/model/maintenance'
 
 const props = defineProps({
   memory: { type: Object, required: true },
   recommendation: { type: Object, required: true },
+  usage: { type: Array, default: () => [] },
   saving: { type: Boolean, default: false },
 })
 const emit = defineEmits(['save'])
@@ -117,6 +195,7 @@ watch(mode, (value) => {
 })
 
 const percent = computed(() => memoryPercent(props.memory))
+const rows = computed(() => memoryUsageRows(props.usage))
 const barColor = computed(() => {
   if (percent.value >= 85) return 'bg-danger'
   if (percent.value >= 70) return 'bg-warn'

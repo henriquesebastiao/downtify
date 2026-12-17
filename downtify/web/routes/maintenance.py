@@ -36,7 +36,7 @@ from downtify.integrations import notifications
 from downtify.library.catalog import list_library_entries
 from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import focus as focus_module
-from downtify.maintenance import gate
+from downtify.maintenance import gate, memory_guard
 from downtify.maintenance import jobs as maintenance_jobs
 from downtify.maintenance import slots as maintenance_slots
 from downtify.maintenance.coordinator import (
@@ -44,7 +44,11 @@ from downtify.maintenance.coordinator import (
     Coordinator,
     _matching_kind,
 )
-from downtify.maintenance.memory import MemoryReading, recommend_limit
+from downtify.maintenance.memory import (
+    SUSTAIN_SECONDS,
+    MemoryReading,
+    recommend_limit,
+)
 from downtify.services import state as app_state
 from downtify.upgrade import store as upgrade_store
 from downtify.web.admin_access import admin_user
@@ -103,9 +107,12 @@ def configure() -> Coordinator:
         sources=notifications_routes.maintenance_tasks,
         settings=lambda: app_state.state.settings,
         emit=_emit,
+        sustain_seconds=SUSTAIN_SECONDS,
     )
     coord.configure(paths.DATABASE_DIR / FILE_NAME)
     coordinator_module.coordinator = coord
+    memory_guard.stats.configure(paths.DATABASE_DIR / memory_guard.FILE_NAME)
+    memory_guard.guard = memory_guard.MemoryGuard(memory_guard.stats, _emit)
     return coord
 
 
@@ -131,10 +138,52 @@ async def maintenance_loop() -> None:
             except Exception:
                 logger.opt(exception=True).warning('maintenance: tick failed')
             try:
+                await memory_guard_tick(coord)
+            except Exception:
+                logger.opt(exception=True).warning('memory guard: tick failed')
+            try:
                 await focus_module.focus.tick(coord)
             except Exception:
                 logger.opt(exception=True).warning('focus: tick failed')
         await asyncio.sleep(LOOP_SECONDS)
+
+
+async def memory_guard_tick(coord: Coordinator) -> None:
+    """Hand the memory level to the download queue and the watch
+    checks, and note what each kind of work uses
+    (:mod:`downtify.maintenance.memory_guard`)."""
+
+    # Imported here: the monitor and the download service import a lot.
+    from downtify.downloads.queue import queue_pause  # noqa: PLC0415
+    from downtify.monitor import core as monitor_core  # noqa: PLC0415
+    from downtify.services import downloads as download_service  # noqa: PLC0415
+    from downtify.services.settings import (  # noqa: PLC0415
+        clamp_parallel_downloads,
+    )
+
+    guard = memory_guard.guard
+    if guard is None:
+        return
+    settings = app_state.state.settings
+    activity = memory_guard.Activity(
+        downloads=queue_pause.running_total,
+        slots=clamp_parallel_downloads(settings.get('max_parallel_downloads')),
+        checks=monitor_core.checks_active(),
+        jobs=coord.running_kinds(),
+    )
+    level, cap, save = guard.step(
+        coord.memory_now(),
+        activity,
+        titles={kind: spec.title for kind, spec in HEAVY_KINDS.items()},
+        manual_budget=bool(settings.get('memory_budget_gb')),
+    )
+    before = queue_pause.memory_level
+    queue_pause.set_memory(level, cap)
+    if level != before:
+        logger.info('Memory guard: {} -> {}', before, level)
+        await download_service.broadcast_queue_state()
+    if save:
+        await asyncio.to_thread(memory_guard.stats.save)
 
 
 def _require() -> Coordinator:
@@ -329,6 +378,7 @@ def _view(
         app_state.state.settings.get('max_parallel_downloads') or 0
     ) + maintenance_slots.dedicated(app_state.state.settings)
     rec = recommend_limit(_songs(), parallel)
+    highest = memory_guard.stats.highest()
     tasks = raw['tasks']
     # The queue's own runs, by the task each is joined to.
     owners = {
@@ -405,7 +455,24 @@ def _view(
         'recommendation': {
             'gb': rec.gb,
             'parts': [{'key': k, 'mib': mib} for k, mib in rec.parts],
+            # From the highest use seen, once there is one.
+            'measured_gb': memory_guard.limit_for(highest)
+            if highest
+            else None,
+            'highest': highest,
         },
+        'usage': [
+            {
+                **row,
+                'title': HEAVY_KINDS[
+                    row['key'][len(memory_guard.JOB_PREFIX) :]
+                ].title
+                if row['key'].startswith(memory_guard.JOB_PREFIX)
+                and row['key'][len(memory_guard.JOB_PREFIX) :] in HEAVY_KINDS
+                else None,
+            }
+            for row in memory_guard.stats.summary()
+        ],
         'paused': raw['paused'],
         'held': raw['held'],
         'focus': focus_module.focus.view(),

@@ -74,6 +74,11 @@ class QueuePause:
     A user's Resume of a live queue also staggers the starts that
     follow (:meth:`wait_for_start`), and gives the downloads a head
     start over other work that waits with *after_resume*.
+
+    The memory guard (:mod:`downtify.maintenance.memory_guard`) sets a
+    third, separate switch (:meth:`set_memory`): on ``hold`` nothing new
+    starts, maintenance downloads included; on ``careful`` no more than
+    its cap of downloads run at once. Neither shows as a pause.
     """
 
     def __init__(self) -> None:
@@ -84,6 +89,10 @@ class QueuePause:
         self._focus_since = 0.0
         self._normal = 0
         self._maintenance = 0
+        #: The memory guard's level and, while ``careful``, how many
+        #: downloads may run together.
+        self._memory = 'normal'
+        self._memory_cap = 0
         self._resumed_at: Optional[float] = None
         self._ramp_until = 0.0
         self._start_lock = asyncio.Lock()
@@ -124,6 +133,37 @@ class QueuePause:
         return max(0.0, time.time() - self._focus_since)
 
     @property
+    def running_total(self) -> int:
+        """Every running download, normal and maintenance."""
+
+        return self._normal + self._maintenance
+
+    @property
+    def memory_level(self) -> str:
+        return self._memory
+
+    def set_memory(self, level: str, cap: int = 0) -> None:
+        """The memory guard's say: ``normal``, ``careful`` (at most
+        *cap* downloads running) or ``hold`` (nothing new starts).
+        Running downloads are never stopped."""
+
+        with self._lock:
+            if (level, cap) == (self._memory, self._memory_cap):
+                return
+            self._memory = level
+            self._memory_cap = max(0, cap)
+            self._wake()
+
+    def _over_cap(self) -> bool:
+        """Whether the memory guard's cap is reached (lock held)."""
+
+        return (
+            self._memory == 'careful'
+            and self._memory_cap > 0
+            and self._normal + self._maintenance >= self._memory_cap
+        )
+
+    @property
     def blocked(self) -> bool:
         """Whether normal downloads wait, for either reason."""
 
@@ -151,6 +191,7 @@ class QueuePause:
                 'focus': self._focused,
                 'state': self.state,
                 'active': self.active,
+                'memory': self._memory,
             }
 
     def pause(self) -> None:
@@ -231,7 +272,10 @@ class QueuePause:
                     self._waiters.remove(waiter)
 
     def _held(self, maintenance: bool) -> Callable[[], bool]:
-        return lambda: self._paused if maintenance else self.blocked
+        return lambda: (
+            self._memory == 'hold'
+            or (self._paused if maintenance else self.blocked)
+        )
 
     async def wait(
         self, *, maintenance: bool = False, after_resume: float = 0
@@ -293,14 +337,19 @@ class QueuePause:
         """Count one download as running for as long as the block lasts,
         once :meth:`wait` lets it start."""
 
+        held = self._held(maintenance)
         await self._wait_while(
-            self._held(maintenance), lambda: self._count(maintenance, 1)
+            lambda: held() or self._over_cap(),
+            lambda: self._count(maintenance, 1),
         )
         try:
             yield
         finally:
             with self._lock:
                 self._count(maintenance, -1)
+                if self._memory == 'careful':
+                    # A place under the memory guard's cap came free.
+                    self._wake()
                 # Focus alone never waited for a maintenance download.
                 drained = (
                     self._paused if maintenance else self.blocked
