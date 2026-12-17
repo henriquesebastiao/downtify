@@ -31,6 +31,7 @@ from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import Response
 from loguru import logger
 
+from downtify.downloads.queue import queue_pause
 from downtify.integrations import (
     notifications,
     spotify_companion,
@@ -44,6 +45,7 @@ from downtify.monitor.core import (
     MonitoredPlaylist,
     check_watch,
 )
+from downtify.services import downloads as download_service
 from downtify.services import library as library_service
 from downtify.services import state as app_state
 from downtify.web.routes import auth as auth_routes
@@ -112,6 +114,31 @@ def _send(notices: list[tuple[str, str]]) -> None:
         notifications.emit('spotify_companion', title, text)
 
 
+#: The queue hold the companion puts on normal and watch downloads.
+HOLD = 'companion'
+
+
+def _apply_hold(found: Store, now: datetime) -> None:
+    """Hold or release normal and watch downloads as the companion's
+    health and its "pause downloads" switch say; tell the pages when that
+    changed."""
+
+    want = found.wants_hold(now)
+    if want == (HOLD in queue_pause.holds):
+        return
+    if want:
+        queue_pause.hold(HOLD)
+        logger.warning('Downloads paused: the Spotify companion is down')
+    else:
+        queue_pause.release(HOLD)
+        logger.info('Downloads running again: the Spotify companion is back')
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return
+    loop.create_task(download_service.broadcast_queue_state())
+
+
 def _start_check(playlist: MonitoredPlaylist) -> None:
     """Check *playlist* now that the companion has read it: its songs
     come from the companion's copy (see spotify.playlist_tracks_from_id)."""
@@ -166,6 +193,7 @@ async def status() -> dict[str, Any]:
 async def save(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
     found = store()
     await asyncio.to_thread(found.set_config, body)
+    _apply_hold(found, _now())
     return await status()
 
 
@@ -174,6 +202,7 @@ async def accept_account() -> dict[str, Any]:
     found = store()
     await asyncio.to_thread(found.accept_account)
     _send(await asyncio.to_thread(found.tick, _now()))
+    _apply_hold(found, _now())
     return await status()
 
 
@@ -371,6 +400,7 @@ async def poll(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
     found = store()
     now = _now()
     _send(await asyncio.to_thread(found.report, now, body))
+    _apply_hold(found, now)
     pairs = await asyncio.to_thread(_watches)
     decision = await asyncio.to_thread(
         found.plan,
@@ -435,7 +465,9 @@ async def run() -> None:
     found = store()
     while True:
         try:
-            _send(await asyncio.to_thread(found.tick, _now()))
+            now = _now()
+            _send(await asyncio.to_thread(found.tick, now))
+            _apply_hold(found, now)
         except Exception:
             logger.opt(exception=True).warning('Spotify companion tick failed')
         await asyncio.sleep(TICK_SECONDS)
