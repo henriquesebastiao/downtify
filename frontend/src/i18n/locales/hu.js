@@ -589,6 +589,8 @@ export default {
     yourLibrary: 'Könyvtárad',
     openLibrary: 'Könyvtár megnyitása',
     size: 'Lemezen',
+    musicVideos: 'Videoklipek',
+    musicVideosSize: 'Videoklipek a lemezen',
     jumpBackIn: 'Folytasd',
     recentlyAdded: 'Nemrég hozzáadva',
     playlists: 'Lejátszási listáid',
@@ -1209,6 +1211,8 @@ export default {
     videoDialogTitle: 'Megtalált videoklipek',
     videoDialogHint:
       'Ezek közül még semmi sincs letöltve. Jelöld be azokat a dalokat, amelyek videoklipjét szeretnéd; mindegyik a dala mellé kerül. A több dalhoz talált videoklip csak egyszer töltődik le.',
+    videoDialogHintEach:
+      'Ezek közül még semmi sincs letöltve. Jelöld be azokat a dalokat, amelyek videoklipjét szeretnéd; mindegyik a dala mellé kerül. A több dalhoz talált videoklip a beállítások szerint minden dalhoz külön letöltődik.',
     videoFilter: 'Szűrés dal, előadó vagy videoklip szerint',
     videoSelectAll: 'Összes kijelölése ({count})',
     videoSelected: 'Kijelölve: {count}',
@@ -1353,6 +1357,7 @@ export default {
       'Kérd el a tárhelyadatokat a szerver egyik adminisztrátorától.',
     loadFailed: 'Nem sikerült betölteni a tárhelyadatokat.',
     tileLibrary: 'Könyvtár',
+    tileMusicVideos: 'Videoklipek',
     tileAdded: {
       one: 'Az utolsó napon hozzáadva',
       other: '{count} nap alatt hozzáadva',
@@ -1457,6 +1462,7 @@ export default {
     },
     kind: {
       audio: 'Dalok',
+      music_videos: 'Videoklipek',
       podcasts: 'Podcastok',
       lyrics: 'Dalszövegek',
       images: 'Képek',
@@ -2529,6 +2535,11 @@ export default {
     musicVideoQualityHint:
       'Milyen magas lehet egy mentett videó képe. 1080p-ig H.264, amelyet minden lejátszó megjelenít. A magasabb kép VP9 vagy AV1, amelyet nem minden lejátszó jelenít meg, és a fájl többszörös méretű. A már mentett videók változatlanok maradnak.',
     musicVideoQualityBest: 'Elérhető legjobb',
+    musicVideoShared: 'Ugyanaz a videoklip több dalhoz',
+    musicVideoSharedHint:
+      'Egy kislemez, az albuma és egy válogatás gyakran ugyanazt a videoklipet kapja. Hard linkek: egyszer töltődik le, a többi dal ugyanazt a fájlt kapja a saját nevén, további hely nélkül (ahol link nem lehetséges, másolat készül). Minden dalhoz: minden dal saját példányt tölt le.',
+    musicVideoSharedLink: 'Egyszeri letöltés, hard linkek a többihez',
+    musicVideoSharedDownload: 'Letöltés minden dalhoz',
     musicVideoLyric: 'Dalszöveges videók is',
     musicVideoLyricHint:
       'Ha egy dalnak nincs videoklipje, helyette a dalszöveges videója kerül mentésre. Kikapcsolva: csak videoklipek. Azok a feltöltések, amelyek csak egy képet mutatnak a dalhoz („Official Audio”, vizualizáció), soha nem kerülnek mentésre.',

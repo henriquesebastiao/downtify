@@ -14,6 +14,7 @@ import pytest
 from downtify.core.db.core import Database
 from downtify.downloads.file_providers import FileProviders
 from downtify.downloads.log import DownloadLog
+from downtify.downloads.music_video import MusicVideos
 from downtify.library.catalog import LibraryContext
 from downtify.library.storage_scan import LEFTOVER_MIN_AGE
 from downtify.library.usage import UsageSnapshots
@@ -183,6 +184,32 @@ def test_the_usage_report_keeps_the_transfer_apart_and_notes_the_day(usage):
     assert [
         (s['files'], s['bytes'], s['working_files']) for s in snapshot
     ] == [(1, 60, 2)]
+
+
+def test_the_usage_report_counts_each_music_video_file_once(
+    usage, monkeypatch, tmp_path
+):
+    video = _write(usage.downloads / 'Album' / 'Song-video.mp4', 40)
+    (usage.downloads / 'Single').mkdir()
+    os.link(video, usage.downloads / 'Single' / 'Song-video.mp4')
+    store = MusicVideos(tmp_path / 'videos.db')
+    store.set('Album/Song.mp3', 'Album/Song-video.mp4', 'abcdefghijk')
+    store.set('Single/Song.mp3', 'Single/Song-video.mp4', 'abcdefghijk')
+    monkeypatch.setattr(app_state.state, 'music_videos', store)
+
+    report = asyncio.run(library_routes.library_usage(days=30))
+
+    assert report['music_videos'] == {'files': 1, 'songs': 2, 'bytes': 40}
+
+
+def test_the_usage_report_has_no_music_videos_without_their_store(
+    usage, monkeypatch
+):
+    monkeypatch.setattr(app_state.state, 'music_videos', None)
+
+    report = asyncio.run(library_routes.library_usage(days=30))
+
+    assert report['music_videos'] == {'files': 0, 'songs': 0, 'bytes': 0}
 
 
 def test_the_hourly_reading_notes_the_size_and_prunes_the_log(usage):

@@ -2,7 +2,13 @@
   <UiModal
     :open="open"
     :title="t('upgrade.videoDialogTitle')"
-    :description="t('upgrade.videoDialogHint')"
+    :description="
+      t(
+        shared === 'download'
+          ? 'upgrade.videoDialogHintEach'
+          : 'upgrade.videoDialogHint'
+      )
+    "
     width="sm:max-w-2xl"
     @close="$emit('close')"
   >
@@ -213,6 +219,7 @@ import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import { formatDuration } from '/src/lib/format'
 import {
   MAX_PICKED_VIDEOS,
+  downloadsFor,
   filterVideoFinds,
   groupVideoFinds,
   pickFiles,
@@ -232,6 +239,8 @@ const { t } = useI18n()
 const PAGE = 100
 
 const finds = ref([])
+// How a video several songs share is saved (`music_video_shared`).
+const shared = ref('link')
 const loaded = ref(false)
 const error = ref('')
 const query = ref('')
@@ -260,15 +269,11 @@ const allPicked = computed(
 )
 const somePicked = computed(() => pickedShown.value > 0 && !allPicked.value)
 const tooMany = computed(() => picked.value.length > MAX_PICKED_VIDEOS)
-// What the ticked songs cost: a video several of them share is one.
-const pickedDownloads = computed(() => {
-  const ticked = new Set(picked.value)
-  return new Set(
-    finds.value
-      .filter((find) => ticked.has(find.file))
-      .map((find) => find.video_id || find.file)
-  ).size
-})
+// What the ticked songs cost: a video several of them share is one,
+// unless Settings give each song a download of its own.
+const pickedDownloads = computed(() =>
+  downloadsFor(finds.value, picked.value, shared.value)
+)
 
 function rowId(group) {
   return group.files.length > 1
@@ -324,6 +329,7 @@ async function load() {
     const { data } = await API.getUpgradeMusicVideos()
     if (request !== asked) return
     finds.value = data?.found || []
+    shared.value = data?.shared === 'download' ? 'download' : 'link'
     loaded.value = true
   } catch (err) {
     if (request === asked) error.value = failure(err)

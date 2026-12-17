@@ -590,6 +590,8 @@ export default {
     yourLibrary: 'Tu biblioteca',
     openLibrary: 'Abrir biblioteca',
     size: 'En disco',
+    musicVideos: 'Videoclips',
+    musicVideosSize: 'Videoclips en disco',
     jumpBackIn: 'Sigue escuchando',
     recentlyAdded: 'Añadido recientemente',
     playlists: 'Tus playlists',
@@ -1212,6 +1214,8 @@ export default {
     videoDialogTitle: 'Videoclips encontrados',
     videoDialogHint:
       'Nada de esto se ha descargado todavía. Marca las canciones cuyo videoclip quieres; cada uno se guarda junto a su canción. Un videoclip encontrado para varias canciones se descarga una sola vez.',
+    videoDialogHintEach:
+      'Nada de esto se ha descargado todavía. Marca las canciones cuyo videoclip quieres; cada uno se guarda junto a su canción. Un videoclip encontrado para varias canciones se descarga para cada una, según los ajustes.',
     videoFilter: 'Filtrar por canción, artista o videoclip',
     videoSelectAll: 'Seleccionar todos ({count})',
     videoSelected: 'Seleccionados: {count}',
@@ -1358,6 +1362,7 @@ export default {
       'Pide las cifras de almacenamiento a un administrador de este servidor.',
     loadFailed: 'No se pudieron cargar las cifras de almacenamiento.',
     tileLibrary: 'Biblioteca',
+    tileMusicVideos: 'Videoclips',
     tileAdded: {
       one: 'Añadido en el último día',
       other: 'Añadido en {count} días',
@@ -1463,6 +1468,7 @@ export default {
     },
     kind: {
       audio: 'Canciones',
+      music_videos: 'Videoclips',
       podcasts: 'Podcasts',
       lyrics: 'Letras',
       images: 'Imágenes',
@@ -2547,6 +2553,11 @@ export default {
     musicVideoQualityHint:
       'La altura máxima de la imagen de un vídeo guardado. Hasta 1080p es H.264, que todos los reproductores muestran. Las imágenes más altas son VP9 o AV1, que no todos los reproductores muestran, en archivos varias veces más grandes. Los vídeos ya guardados se quedan como están.',
     musicVideoQualityBest: 'La mejor disponible',
+    musicVideoShared: 'Mismo videoclip para varias canciones',
+    musicVideoSharedHint:
+      'Un sencillo, su álbum y un recopilatorio suelen compartir el mismo videoclip. Enlaces duros: se descarga una vez y las demás canciones reciben el mismo archivo con su propio nombre, sin ocupar más espacio (donde no se puede enlazar, se copia). Para cada canción: cada canción descarga su propia copia.',
+    musicVideoSharedLink: 'Descargar una vez, enlaces duros para las demás',
+    musicVideoSharedDownload: 'Descargar para cada canción',
     musicVideoLyric: 'También vídeos con letra',
     musicVideoLyricHint:
       'Si una canción no tiene videoclip, se guarda en su lugar su vídeo con letra. Desactivado: solo videoclips. Las subidas que solo muestran una imagen con la canción («Official Audio», un visualizador) no se guardan nunca.',

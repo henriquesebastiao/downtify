@@ -15,6 +15,7 @@ import {
   filterVideoFinds,
   foundCategories,
   groupJobs,
+  downloadsFor,
   groupVideoFinds,
   isBusy,
   isVideoLookup,
@@ -445,6 +446,19 @@ describe('music videos for older songs', () => {
     expect(pickedState(['C/3.mp3'], files)).toBe('some')
     expect(pickedState(['x'], files)).toBe('none')
     expect(pickedState(['x'], [])).toBe('none')
+  })
+
+  it('counts a video ticked songs share once, unless each downloads its own', () => {
+    const finds = [
+      { file: 'A/1.mp3', video_id: 'zeitzeitzei' },
+      { file: 'C/3.mp3', video_id: 'zeitzeitzei' },
+      { file: 'B/2.mp3', video_id: 'muttermutte' },
+    ]
+    const all = ['A/1.mp3', 'C/3.mp3', 'B/2.mp3']
+    expect(downloadsFor(finds, all, 'link')).toBe(2)
+    expect(downloadsFor(finds, all, 'download')).toBe(3)
+    expect(downloadsFor(finds, ['A/1.mp3', 'x'], 'link')).toBe(1)
+    expect(downloadsFor(finds, [], 'link')).toBe(0)
   })
 
   it('ticks and unticks many songs at once, keeping the others', () => {

@@ -1149,10 +1149,15 @@ def _save_video(
     def resolve_video(video: str) -> Optional[Path]:
         return resolve_library_video(video, ctx)
 
+    settings = deps.settings()
     # Another song has this video saved: its file is linked, checked
-    # when it was downloaded.
-    copy = music_video.saved_copy(
-        store, find['video_id'], resolve_video, other_than=stored_path
+    # when it was downloaded (unless each song is to download its own).
+    copy = (
+        music_video.saved_copy(
+            store, find['video_id'], resolve_video, other_than=stored_path
+        )
+        if music_video.links_shared(settings)
+        else None
     )
     # The rules in force first (offline): the list may be older.
     not_a_video = music_video.find_mismatch(find, song) or (
@@ -1178,7 +1183,7 @@ def _save_video(
             full=full,
             downloader=downloader,
             store=store,
-            settings=deps.settings(),
+            settings=settings,
             stored_of=lambda path: library_stored_path(
                 path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
             ),

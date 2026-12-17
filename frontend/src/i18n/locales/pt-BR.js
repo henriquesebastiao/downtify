@@ -587,6 +587,8 @@ export default {
     yourLibrary: 'Sua biblioteca',
     openLibrary: 'Abrir biblioteca',
     size: 'Em disco',
+    musicVideos: 'Videoclipes',
+    musicVideosSize: 'Videoclipes em disco',
     jumpBackIn: 'Continue ouvindo',
     recentlyAdded: 'Adicionados recentemente',
     playlists: 'Suas playlists',
@@ -1206,6 +1208,8 @@ export default {
     videoDialogTitle: 'Videoclipes encontrados',
     videoDialogHint:
       'Nada disso foi baixado ainda. Marque as músicas cujo videoclipe você quer; cada um é salvo ao lado da sua música. Um videoclipe encontrado para várias músicas é baixado uma vez só.',
+    videoDialogHintEach:
+      'Nada disso foi baixado ainda. Marque as músicas cujo videoclipe você quer; cada um é salvo ao lado da sua música. Um videoclipe encontrado para várias músicas é baixado para cada uma delas, conforme as configurações.',
     videoFilter: 'Filtrar por música, artista ou videoclipe',
     videoSelectAll: 'Selecionar todos ({count})',
     videoSelected: 'Selecionados: {count}',
@@ -1351,6 +1355,7 @@ export default {
       'Peça os números de armazenamento a um administrador deste servidor.',
     loadFailed: 'Não foi possível carregar os números de armazenamento.',
     tileLibrary: 'Biblioteca',
+    tileMusicVideos: 'Videoclipes',
     tileAdded: {
       one: 'Adicionado no último dia',
       other: 'Adicionado em {count} dias',
@@ -1455,6 +1460,7 @@ export default {
     },
     kind: {
       audio: 'Músicas',
+      music_videos: 'Videoclipes',
       podcasts: 'Podcasts',
       lyrics: 'Letras',
       images: 'Imagens',
@@ -2525,6 +2531,11 @@ export default {
     musicVideoQualityHint:
       'A altura máxima da imagem de um vídeo salvo. Até 1080p é H.264, que todo player mostra. Imagens mais altas são VP9 ou AV1, que nem todo player mostra, em arquivos várias vezes maiores. Os vídeos já salvos ficam como estão.',
     musicVideoQualityBest: 'A melhor disponível',
+    musicVideoShared: 'Mesmo videoclipe para várias músicas',
+    musicVideoSharedHint:
+      'Um single, seu álbum e uma coletânea costumam ter o mesmo videoclipe. Links físicos: ele é baixado uma vez e as outras músicas recebem o mesmo arquivo com o próprio nome, sem ocupar espaço extra (onde não dá para criar o link, ele é copiado). Para cada música: cada música baixa a própria cópia.',
+    musicVideoSharedLink: 'Baixar uma vez, links físicos para as outras',
+    musicVideoSharedDownload: 'Baixar para cada música',
     musicVideoLyric: 'Também vídeos com letra',
     musicVideoLyricHint:
       'Quando uma música não tem videoclipe, o vídeo com letra dela é salvo no lugar. Desativado: só videoclipes. Envios que mostram apenas uma imagem com a música (“Official Audio”, visualizador) nunca são salvos.',
