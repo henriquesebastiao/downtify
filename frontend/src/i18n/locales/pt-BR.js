@@ -385,6 +385,23 @@ export default {
     sourceContainer: 'Lida da memória do contêiner.',
     sourceProcess:
       'Lida da memória do próprio Downtify. Nenhum limite de contêiner encontrado.',
+    measured: 'Medido: {gb} GB, pelo maior uso visto ({highest}).',
+    usageTitle: 'Memória por tarefa',
+    usageEmpty:
+      'Nada medido ainda. O Downtify anota a memória dele parado, baixando e durante cada tarefa, e mostra aqui.',
+    usageTask: 'Tarefa',
+    usageAverage: 'Média',
+    usagePeak: 'Pico comum',
+    usageHighest: 'Maior',
+    usageRuns: 'Vezes',
+    usageNow: 'agora {now}',
+    usageExtra: '+{gb} acima do parado',
+    usageHint:
+      'Toda a memória do Downtify enquanto cada tarefa rodava, incluindo os programas que ele inicia, nas últimas 20 vezes. Dê ao Downtify pelo menos o maior valor, com folga.',
+    usage_idle: 'Parado (nada rodando)',
+    usage_downloads: 'Baixando',
+    usage_downloads_full: 'Todas as vagas de download ocupadas',
+    usage_watch_checks: 'Verificações de monitoramentos',
     levelCareful: 'A memória está enchendo. Só uma tarefa grande por vez.',
     levelHold: 'A memória está alta. As tarefas grandes esperam.',
     modeAuto: 'Automático',
@@ -867,6 +884,12 @@ export default {
     },
     pausedTitle: 'Downloads pausados',
     pausedBody: 'Nenhum download novo será iniciado até você retomar.',
+    memoryHoldTitle: 'Esperando memória',
+    memoryHoldBody:
+      'A memória está quase cheia, então nenhum download novo começa. Os que já estão rodando terminam, e a fila continua sozinha quando a memória baixar.',
+    memoryCarefulTitle: 'Baixando mais devagar',
+    memoryCarefulBody:
+      'A memória está enchendo, então menos downloads rodam ao mesmo tempo e os monitoramentos são verificados um por vez. Volta ao normal sozinho quando a memória baixar.',
     pausedKept:
       'As músicas em espera continuam na fila, mesmo se o Downtify for reiniciado ou atualizado.',
     focusTitle: 'O modo foco está ligado',

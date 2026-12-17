@@ -162,6 +162,7 @@ class Coordinator:
         read: Callable[[], MemoryReading] = read_memory,
         clock: Callable[[], float] = time.monotonic,
         emit: Callable[[str, str, str], None] = notifications.emit,
+        sustain_seconds: float = 0.0,
     ) -> None:
         self._sources = sources
         self._settings = settings
@@ -170,7 +171,7 @@ class Coordinator:
         self._emit = emit
         self._lock = threading.Lock()
         self._path: Optional[Path] = None
-        self._level = MemoryLevel()
+        self._level = MemoryLevel(sustain_seconds)
         self._running: list[dict] = []
         self._waiting: list[dict] = []
         self._interrupted: list[dict] = []
@@ -831,6 +832,35 @@ class Coordinator:
         with self._lock:
             ended, self._ended = self._ended, []
             return ended
+
+    def memory_now(self) -> dict[str, Any]:
+        """What the last tick read and decided: ``level``, ``used`` and
+        ``budget`` (bytes or None), and the ``limit`` and ``machine``
+        sizes. No source or reader is called."""
+
+        with self._lock:
+            reading = self._reading
+            return {
+                'level': self._level.level,
+                'used': self._last_used,
+                'budget': self._last_budget,
+                'limit': reading.limit if reading else None,
+                'machine': reading.machine if reading else None,
+            }
+
+    def running_kinds(self) -> list[str]:
+        """The heavy job kinds running now, as the last tick saw them:
+        the queue's own runs and heavy jobs started from their page."""
+
+        with self._lock:
+            kinds = {run['kind'] for run in self._running}
+            for task in self._tasks:
+                if task.state != 'running':
+                    continue
+                kind = _matching_kind(task)
+                if kind is not None:
+                    kinds.add(kind.kind)
+        return sorted(kinds)
 
     def _measure(self, reading: MemoryReading) -> None:
         setting = self._settings().get('memory_budget_gb') or 0

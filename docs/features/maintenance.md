@@ -11,7 +11,8 @@ Only admins see the page (see [Users & Sign-in](users.md#admins-and-users)). It 
 ## What the page shows
 
 - **Memory**: how much memory Downtify is using, the **budget** it tries to stay under, and the container's limit when there is one. A message appears when memory is getting full.
-- **Recommended container limit**: how much memory to give the container. **Why?** shows what each part of that number is for.
+- **Recommended container limit**: how much memory to give the container. **Why?** shows what each part of that number is for. Once Downtify has measured itself, a **Measured** figure follows, worked out from the highest use it has seen.
+- **Memory by task**: how much memory Downtify uses idle, while downloading, with every download slot busy, during watch checks and during each job (see [Memory by task](#memory-by-task)).
 - **Queue**: the big jobs, one at a time.
   - **Focus mode**: makes normal downloads wait while the jobs work. See [Focus mode](#focus-mode).
   - **Running now**: every big job that is running, with its progress and, once there is enough to go on, about how long it will take. **Details** opens the job's own screen, where you can pause or stop it. For the jobs that have a section on this page (**Upgrade library**, **Upgrade YouTube downloads**, **Low-bitrate report**, **Doctor**, **Loudness**, **Ratings from Deezer** and **Artist pictures**), that is their section further down.
@@ -80,25 +81,45 @@ The **budget** is the memory Downtify tries to stay under. Under **Memory** on t
 - **Automatic** (the default): 85% of the container's memory limit. With no container limit, half of the machine's memory, and the page says that no limit was found and suggests you set one.
 - **Set by hand**: a number of GB, from 0.1 to 1024. Use it when the automatic number is wrong for your setup. A number of 0 means automatic.
 
-The number shown as "used" is the memory the container really needs, which is what counts toward running out. It leaves out the cache your system fills just by reading music files, and that cache is freed when memory is needed. A dashboard that counts the cache, such as a NAS's, may show a larger number.
+The number shown as "used" is the memory the container really needs, which is what counts toward running out. It includes the programs Downtify starts (ffmpeg, yt-dlp, Deno), even with no container limit. It leaves out the cache your system fills just by reading music files, and that cache is freed when memory is needed. A dashboard that counts the cache, such as a NAS's, may show a larger number.
 
-Downtify looks at memory every few seconds and sorts it into three levels:
+Downtify looks at memory every few seconds and sorts it into three levels. The big jobs on this page, the [download queue](download-queue.md) and the [watch checks](playlist-monitor.md) all follow them:
 
-| Level   | Memory used             | What happens                          |
-| ------- | ----------------------- | ------------------------------------- |
-| Normal  | Under 70% of the budget | Big jobs run, one after another.      |
-| Careful | 70% to 85%              | One big job at a time.                |
-| Hold    | Above 85%               | No big job starts. They wait in line. |
+| Level   | Memory used             | Big jobs               | Downloads and watch checks                                                                                                    |
+| ------- | ----------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Normal  | Under 70% of the budget | Run one after another. | As set in Settings.                                                                                                           |
+| Careful | 70% to 85%              | One at a time.         | Half the [parallel downloads](download-settings.md#parallel-downloads) at once, and one watch check at a time instead of two. |
+| Hold    | Above 85%               | None start; they wait. | No new download, watch check or hourly file check starts.                                                                     |
+
+Nothing that is already running is stopped: a level only holds back what would start next, and everything goes on by itself when memory comes back down. The Queue page says when it is waiting for memory or downloading more slowly; neither counts as a pause.
+
+A short spike is not taken for a climb. A level counts only once memory has stayed at its mark for about 10 seconds (a few readings in a row), so a burst of a second or two that one reading happens to catch changes nothing. The exception is 95% of the budget: there, hold begins at the first reading, because waiting could be too late.
 
 The levels have a gap, so jobs do not start and stop every few seconds near a limit. Careful is left only below 65%. Hold is left only below 60%, and never sooner than 30 seconds after it began.
 
-The first time a hold starts with jobs waiting, one **Memory** message goes to your [notification](notifications.md) channels. It does not repeat while the hold lasts.
+When a hold begins, a **Memory nearly full** message goes to your [notification](notifications.md) channels. It says how much memory Downtify used, what was running (for example "downloading (all 6 slots busy) and running Doctor") and how much memory to give Downtify instead: a container limit of so many GB, or a higher budget if you set it by hand. If that would be more than the computer has, it suggests fewer parallel downloads instead. The same advice for the same work is sent at most once a day. The first time a hold starts with big jobs waiting, a separate **Memory is high** message says they wait.
 
 Every job on this page also tells those channels when it starts, how far it got, and when it finishes or fails: the Doctor jobs, the Library upgrade, the loudness scan, the low-bitrate search and star ratings (you pick the moments for each task). The line of jobs has a **Maintenance** message of its own: a job waits its turn, a waiting job could not start, or a restart stopped jobs (sent a minute after startup, leaving out any that came back by themselves).
 
 ::: info Not yet in the middle of a job
 For now the budget decides when jobs **start**. A job that is already running is not paused part-way; each job learns to do that when it is changed to work in small batches. Until then, set the container limit with some room (see below).
 :::
+
+## Memory by task
+
+Downtify notes its memory every few seconds and keeps it per kind of work, over the last 20 runs of each, across restarts:
+
+| Row                      | When it counts                                                     |
+| ------------------------ | ------------------------------------------------------------------ |
+| Idle (nothing running)   | No download, watch check or big job running.                       |
+| Downloading              | At least one download running.                                     |
+| Every download slot busy | As many downloads running as **Parallel downloads** allows.        |
+| Watch checks             | At least one watch being checked.                                  |
+| Each big job             | While that job runs (Doctor, Library upgrade, loudness and so on). |
+
+For each row the table shows the **average**, the **usual peak** (the average of each run's highest, with how far it is above idle), the **highest** ever seen and how many **runs** it is based on. A row that is happening now also shows its current peak. Each number is all of Downtify's memory while that work ran, programs it starts included, so work that ran at the same time counts in it too.
+
+To size the container, give Downtify at least the **highest** number with room to spare. The **Measured** figure under the recommended limit does that for you: the highest use seen, kept under the Careful level (70%) of the automatic budget (85% of the limit), rounded up to a whole GB. A run must be seen in at least two readings to count, so the table starts filling a few seconds after Downtify starts.
 
 ## The recommended container limit
 
@@ -144,5 +165,5 @@ After the restart, open the Maintenance page: it should show the limit next to t
 
 - A job does not run faster because you gave it more memory; the budget only decides how many run at once and when a new one may start.
 - A paused library upgrade still holds its turn until you resume or stop it, so other big jobs wait behind it.
-- The line and the memory numbers do not slow down downloads, search or the player.
+- Search and the player never wait for memory. Downloads and watch checks only run fewer at once, or wait, while memory is high (see the levels above).
 - If memory is never read on your system (for example Downtify runs outside a container on Windows), the page says it cannot read memory use, and jobs only take turns, one at a time.

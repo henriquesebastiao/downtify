@@ -103,6 +103,30 @@ export function formatBytes(bytes) {
   return `${Math.round(bytes / 1024 ** 2)} MB`
 }
 
+/**
+ * The "Memory by task" rows (GET /api/maintenance `usage`): each kind of
+ * work with its average, usual peak and highest, and how much its usual
+ * peak is above Downtify's idle average (`extra`, null when unknown).
+ */
+export function memoryUsageRows(usage) {
+  const rows = Array.isArray(usage) ? usage : []
+  const idle = rows.find((row) => row.key === 'idle')
+  const base = idle && idle.average != null ? idle.average : null
+  return rows.map((row) => {
+    const job = row.key.startsWith('job:')
+    const top = row.peak != null ? row.peak : row.highest
+    return {
+      ...row,
+      job,
+      label: job ? row.title || row.key.slice(4) : null,
+      extra:
+        base != null && row.key !== 'idle' && top != null
+          ? Math.max(0, top - base)
+          : null,
+    }
+  })
+}
+
 // The answers of start routes that wait in line live in waiting.js (no
 // sign-in state there, so download and settings models can use them);
 // they are re-exported here, and a waiting answer refreshes this view.

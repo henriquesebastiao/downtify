@@ -377,6 +377,23 @@ export default {
     unreadable: "Memory use can't be read here.",
     sourceContainer: "Read from the container's memory.",
     sourceProcess: "Read from Downtify's own memory. No container limit found.",
+    measured: 'Measured: {gb} GB, from the highest use seen ({highest}).',
+    usageTitle: 'Memory by task',
+    usageEmpty:
+      'Nothing measured yet. Downtify notes its memory use while idle, while downloading and during each job, and shows it here.',
+    usageTask: 'Task',
+    usageAverage: 'Average',
+    usagePeak: 'Usual peak',
+    usageHighest: 'Highest',
+    usageRuns: 'Runs',
+    usageNow: 'now {now}',
+    usageExtra: '+{gb} over idle',
+    usageHint:
+      "All of Downtify's memory while each task ran, programs it starts included, over its last 20 runs. Give Downtify at least the highest, with room to spare.",
+    usage_idle: 'Idle (nothing running)',
+    usage_downloads: 'Downloading',
+    usage_downloads_full: 'Every download slot busy',
+    usage_watch_checks: 'Watch checks',
     levelCareful: 'Memory is getting full. Only one big job at a time.',
     levelHold: 'Memory is high. Big jobs wait.',
     modeAuto: 'Automatic',
@@ -854,6 +871,12 @@ export default {
     },
     pausedTitle: 'Downloads paused',
     pausedBody: 'No new downloads will start until resumed.',
+    memoryHoldTitle: 'Waiting for memory',
+    memoryHoldBody:
+      'Memory is nearly full, so no new downloads start. Downloads already running finish, and the queue goes on by itself once memory drops.',
+    memoryCarefulTitle: 'Downloading more slowly',
+    memoryCarefulBody:
+      'Memory is getting full, so fewer downloads run at once and watches are checked one at a time. Back to normal by itself once memory drops.',
     pausedKept:
       'Waiting songs stay in the queue, even if Downtify restarts or is updated.',
     focusTitle: 'Focus mode is on',

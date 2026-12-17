@@ -11,7 +11,8 @@ Az oldalt csak az adminisztrátorok látják (lásd [Felhasználók és bejelent
 ## Mit mutat az oldal
 
 - **Memória**: mennyi memóriát használ a Downtify, a **keret**, amely alatt igyekszik maradni, és a konténer korlátja, ha van. Üzenet jelenik meg, amikor a memória kezd megtelni.
-- **Javasolt konténerkorlát**: mennyi memóriát adj a konténernek. A **Miért?** megmutatja, mire való a szám egyes részei.
+- **Javasolt konténerkorlát**: mennyi memóriát adj a konténernek. A **Miért?** megmutatja, mire való a szám egyes részei. Amint a Downtify megmérte magát, egy **Mért** szám következik, a legnagyobb látott használat alapján.
+- **Memória feladatonként**: mennyi memóriát használ a Downtify tétlenül, letöltés közben, ha minden letöltési hely foglalt, figyelések ellenőrzése közben és minden feladat alatt (lásd [Memória feladatonként](#memory-by-task)).
 - **Sor**: a nagy feladatok, egyszerre egy.
   - **Fókusz mód**: megvárakoztatja a normál letöltéseket, amíg a feladatok dolgoznak. Lásd: [Fókusz mód](#focus-mode).
   - **Most fut**: minden futó nagy feladat az előrehaladásával és, ha van elég adat, a hátralévő idő becslésével. A **Részletek** megnyitja a feladat saját képernyőjét, ahol szüneteltetheted vagy leállíthatod. Azoknál a feladatoknál, amelyeknek van szakasza ezen az oldalon (**Könyvtár feljavítása**, **YouTube-letöltések feljavítása**, **Alacsony bitráta jelentés**, **Doktor**, **Hangerő**, **Értékelések a Deezerből** és **Előadói képek**), ez a szakaszuk lejjebb.
@@ -80,25 +81,45 @@ A **keret** az a memória, amely alatt a Downtify igyekszik maradni. Az oldalon 
 - **Automatikus** (alapértelmezett): a konténer memóriakorlátjának 85%-a. Konténerkorlát nélkül a gép memóriájának fele; az oldal ilyenkor jelzi, hogy nem talált korlátot, és javasolja, hogy állíts be egyet.
 - **Kézzel**: GB-ban megadott szám, 0,1 és 1024 között. Akkor használd, ha az automatikus szám nem illik a telepítésedhez. A 0 azt jelenti: automatikus.
 
-A „használt” néven mutatott szám az a memória, amelyre a konténernek valóban szüksége van, és amely a memória elfogyásánál számít. Nem tartalmazza a gyorsítótárat, amelyet a rendszered már zenefájlok olvasásától is megtölt, és amely felszabadul, ha memória kell. A gyorsítótárat is számoló kijelző, például egy NAS-é, nagyobb számot mutathat.
+A „használt” néven mutatott szám az a memória, amelyre a konténernek valóban szüksége van, és amely a memória elfogyásánál számít. Nem tartalmazza a gyorsítótárat, amelyet a rendszered már zenefájlok olvasásától is megtölt, és amely felszabadul, ha memória kell. A gyorsítótárat is számoló kijelző, például egy NAS-é, nagyobb számot mutathat. Beleszámítanak a Downtify által indított programok (ffmpeg, yt-dlp, Deno) is, konténerkorlát nélkül is.
 
-A Downtify néhány másodpercenként megnézi a memóriát, és három szint egyikébe sorolja:
+A Downtify néhány másodpercenként megnézi a memóriát, és három szint egyikébe sorolja. Az oldal nagy feladatai, a [letöltési sor](download-queue.md) és a [figyelések ellenőrzése](playlist-monitor.md) mind ezeket követik:
 
-| Szint        | Használt memória    | Mi történik                                  |
-| ------------ | ------------------- | -------------------------------------------- |
-| Normál       | A keret 70%-a alatt | A nagy feladatok egymás után futnak.         |
-| Óvatos       | 70% és 85% között   | Egyszerre egy nagy feladat.                  |
-| Visszatartás | 85% fölött          | Egy nagy feladat sem indul. A sorban várnak. |
+| Szint        | Használt memória    | Nagy feladatok           | Letöltések és figyelések ellenőrzése                                                                                         |
+| ------------ | ------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Normál       | A keret 70%-a alatt | Egymás után futnak.      | A Beállítások szerint.                                                                                                       |
+| Óvatos       | 70% és 85% között   | Egyszerre egy.           | A [párhuzamos letöltések](download-settings.md#parallel-downloads) fele egyszerre, és kettő helyett egy figyelés-ellenőrzés. |
+| Visszatartás | 85% fölött          | Egyik sem indul; várnak. | Nem indul új letöltés, figyelés-ellenőrzés vagy óránkénti fájlellenőrzés.                                                    |
+
+Ami már fut, nem áll le: egy szint csak azt tartja vissza, ami ezután indulna, és minden magától folytatódik, amint a memória újra csökken. A Sor oldal kiírja, ha memóriára vár vagy lassabban tölt le; egyik sem számít szüneteltetésnek.
+
+Egy rövid kiugrást nem vesz emelkedésnek. Egy szint csak akkor számít, ha a memória körülbelül 10 másodpercig a küszöbén maradt (néhány mérés egymás után), így egy egy-két másodperces kiugrás, amit egy mérés véletlenül elkap, nem változtat semmin. A kivétel a keret 95%-a: ott a visszatartás már az első méréskor kezdődik, mert a várakozás túl késő lehet.
 
 A szintek között van hézag, hogy a feladatok ne induljanak és álljanak le néhány másodpercenként egy határ közelében. Az „Óvatos” szintből csak 65% alatt lépünk ki. A „Visszatartás” szintből csak 60% alatt, és legkorábban 30 másodperccel a kezdete után.
 
-Amikor egy visszatartás először indul várakozó feladatokkal, egy **Memória** üzenet megy az [értesítési](notifications.md) csatornáidra. Nem ismétlődik, amíg a visszatartás tart.
+Amikor visszatartás kezdődik, egy **Memory nearly full** üzenet megy az [értesítési](notifications.md) csatornáidra. Elmondja, mennyi memóriát használt a Downtify, mi futott (például „downloading (all 6 slots busy) and running Doctor”) és mennyi memóriát adj inkább a Downtifynak: ennyi GB-os konténerkorlátot, vagy nagyobb keretet, ha kézzel állítottad be. Ha ez több, mint amennyi a gépben van, kevesebb párhuzamos letöltést javasol. Ugyanaz a tanács ugyanarra a munkára legfeljebb naponta egyszer jön. Amikor egy visszatartás először indul várakozó nagy feladatokkal, egy külön **Memória** üzenet szól, hogy várnak.
 
 Az oldal minden feladata ezekre a csatornákra is jelzi, mikor indul, hol tart, és mikor ér véget vagy hiúsul meg: a Doktor feladatai, a könyvtár feljavítása, a hangosság mérése, az alacsony bitráta keresése és a csillagos értékelések (az időpontokat feladatonként választod). A feladatsornak saját **Karbantartás** üzenete van: egy feladat a sorára vár, egy várakozó feladat nem tudott elindulni, vagy egy újraindítás leállított feladatokat (egy perccel az indulás után megy ki, a maguktól folytatódók nélkül).
 
 ::: info Még nem egy feladat közepén
 Egyelőre a keret azt dönti el, mikor **indulnak** a feladatok. Egy már futó feladat nem szünetel menet közben; minden feladat akkor tanulja meg, amikor kis kötegekben dolgozóra alakítják. Addig hagyj mozgásteret a konténerkorlát megadásakor (lásd lent).
 :::
+
+## Memória feladatonként
+
+A Downtify néhány másodpercenként feljegyzi a memóriáját, és munkatípusonként megőrzi, mindegyik utolsó 20 futására, újraindítás után is:
+
+| Sor                           | Mikor számít                                                     |
+| ----------------------------- | ---------------------------------------------------------------- |
+| Tétlen (semmi sem fut)        | Nem fut letöltés, figyelés-ellenőrzés vagy nagy feladat.         |
+| Letöltés                      | Legalább egy letöltés fut.                                       |
+| Minden letöltési hely foglalt | Annyi letöltés fut, amennyit a **Párhuzamos letöltések** enged.  |
+| Figyelések ellenőrzése        | Legalább egy figyelést ellenőriz.                                |
+| Minden nagy feladat           | Amíg az a feladat fut (Doktor, könyvtárfrissítés, hangerő stb.). |
+
+A táblázat minden sorhoz mutatja az **átlagot**, a **szokásos csúcsot** (az egyes futások legnagyobb értékének átlaga, és hogy mennyivel van a tétlen fölött), a valaha látott **legnagyobbat** és hogy hány **futáson** alapul. Az éppen zajló sor a mostani csúcsát is mutatja. Minden szám a Downtify teljes memóriája, amíg az a munka futott, az általa indított programokkal együtt, így az egyszerre futó munka is beleszámít.
+
+A konténer méretezéséhez adj a Downtifynak legalább a **legnagyobb** számot, tartalékkal. A javasolt korlát alatti **Mért** szám ezt elvégzi helyetted: a legnagyobb látott használat, az automatikus keret (a korlát 85%-a) Óvatos szintje (70%) alatt tartva, egész GB-ra felfelé kerekítve. Egy futás csak akkor számít, ha legalább két mérésben látszik, ezért a táblázat a Downtify indulása után néhány másodperccel kezd megtelni.
 
 ## A javasolt konténerkorlát
 
@@ -144,5 +165,5 @@ Az újraindítás után nyisd meg a Karbantartás oldalt: a korlátnak a keret m
 
 - Egy feladat nem fut gyorsabban attól, hogy több memóriát adsz neki; a keret csak azt dönti el, hány fut egyszerre és mikor indulhat új.
 - A szüneteltetett könyvtárfrissítés megtartja a helyét, amíg újra nem indítod vagy le nem állítod, így a többi nagy feladat mögötte vár.
-- A sor és a memóriaszámok nem lassítják a letöltéseket, a keresést vagy a lejátszót.
+- A keresés és a lejátszó soha nem vár memóriára. A letöltések és a figyelések ellenőrzése csak kevesebben futnak egyszerre, vagy várnak, amíg a memória magas (lásd a fenti szinteket).
 - Ha a memória a rendszereden soha nem olvasható (például a Downtify konténeren kívül fut Windowson), az oldal jelzi, hogy nem tudja olvasni a memóriahasználatot, és a feladatok csak sorban, egyesével futnak.

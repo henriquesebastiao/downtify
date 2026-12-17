@@ -57,7 +57,9 @@ def test_cgroup1_huge_limit_means_no_limit(tmp_path):
     (cg / 'memory.usage_in_bytes').write_text('1500000000\n')
     _write_proc(tmp_path)
     r = read_memory(tmp_path)
-    assert r.source == 'process'
+    # No limit, but the container's count (child programs included).
+    assert r.source == 'cgroup1'
+    assert r.used == 1500000000
     assert r.limit is None
 
 

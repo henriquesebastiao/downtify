@@ -149,6 +149,7 @@ def test_state_drains_from_pausing_to_paused():
         'focus': False,
         'state': STATE_PAUSED,
         'active': 0,
+        'memory': 'normal',
     }
 
 

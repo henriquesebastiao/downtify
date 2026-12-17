@@ -200,6 +200,7 @@ def test_view_lists_running_waiting_and_other_sources(
         'history',
         'startable',
         'sections',
+        'usage',
     }
     assert set(body['memory']) == {
         'used',

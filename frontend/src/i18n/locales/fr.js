@@ -395,6 +395,24 @@ export default {
     sourceContainer: 'Lu depuis la mémoire du conteneur.',
     sourceProcess:
       'Lu depuis la mémoire propre de Downtify. Aucune limite de conteneur trouvée.',
+    measured:
+      "Mesuré : {gb} Go, d'après l'utilisation la plus haute vue ({highest}).",
+    usageTitle: 'Mémoire par tâche',
+    usageEmpty:
+      "Rien de mesuré pour l'instant. Downtify note sa mémoire au repos, pendant les téléchargements et pendant chaque tâche, et l'affiche ici.",
+    usageTask: 'Tâche',
+    usageAverage: 'Moyenne',
+    usagePeak: 'Pic habituel',
+    usageHighest: 'Maximum',
+    usageRuns: 'Fois',
+    usageNow: 'maintenant {now}',
+    usageExtra: '+{gb} au-dessus du repos',
+    usageHint:
+      "Toute la mémoire de Downtify pendant chaque tâche, programmes qu'il lance compris, sur ses 20 dernières fois. Donnez à Downtify au moins le maximum, avec de la marge.",
+    usage_idle: 'Au repos (rien en cours)',
+    usage_downloads: 'Téléchargement',
+    usage_downloads_full: 'Toutes les places de téléchargement occupées',
+    usage_watch_checks: 'Vérifications des suivis',
     levelCareful: 'La mémoire se remplit. Un seul gros travail à la fois.',
     levelHold: 'La mémoire est presque pleine. Les gros travaux attendent.',
     modeAuto: 'Automatique',
@@ -888,6 +906,12 @@ export default {
     },
     pausedTitle: 'Téléchargements en pause',
     pausedBody: 'Aucun nouveau téléchargement ne démarrera avant la reprise.',
+    memoryHoldTitle: 'En attente de mémoire',
+    memoryHoldBody:
+      "La mémoire est presque pleine, donc aucun nouveau téléchargement ne démarre. Ceux en cours se terminent, et la file reprend d'elle-même dès que la mémoire baisse.",
+    memoryCarefulTitle: 'Téléchargements ralentis',
+    memoryCarefulBody:
+      'La mémoire se remplit, donc moins de téléchargements tournent à la fois et les suivis sont vérifiés un par un. Retour à la normale de lui-même dès que la mémoire baisse.',
     pausedKept:
       'Les morceaux en attente restent dans la file, même si Downtify redémarre ou est mis à jour.',
     focusTitle: 'Le mode Focus est activé',

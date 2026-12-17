@@ -3640,6 +3640,33 @@ _check_turns: weakref.WeakKeyDictionary[
 ] = weakref.WeakKeyDictionary()
 
 
+#: Checks past their turn and working (not those still lined up).
+_checks_active = 0
+#: How often a check held back by the memory guard looks again.
+_MEMORY_CHECK_POLL = 2.0
+
+
+def checks_active() -> int:
+    """Watch checks working right now (for the memory figures)."""
+
+    return _checks_active
+
+
+@contextlib.asynccontextmanager
+async def _memory_check_room() -> AsyncIterator[None]:
+    """While memory is high (the guard's ``careful``), one check at a
+    time instead of :data:`CHECKS_AT_ONCE`."""
+
+    global _checks_active
+    while queue_pause.memory_level != 'normal' and _checks_active >= 1:
+        await asyncio.sleep(_MEMORY_CHECK_POLL)
+    _checks_active += 1
+    try:
+        yield
+    finally:
+        _checks_active -= 1
+
+
 def _check_turn() -> asyncio.Semaphore:
     """This event loop's share of :data:`CHECKS_AT_ONCE`."""
 
@@ -3891,30 +3918,8 @@ async def _check_watch_online(
         async with _check_turn():
             # The queue may have been held while this one was lined up.
             await queue_pause.wait(after_resume=_WATCH_RESUME_DELAY)
-            budget = _check_budget.get()
-            if budget is not None:
-                budget.start()
-            if playlist.kind != KIND_PODCAST:
-                broadcast = with_watch(
-                    broadcast, queue_watch(playlist, downloader)
-                )
-            if playlist.kind == KIND_PODCAST:
-                if podcasts is None:
-                    logger.warning(
-                        'Podcast watch "{}" but podcast store not ready',
-                        playlist.name,
-                    )
-                    return 0
-                return await check_podcast_watch(
-                    playlist,
-                    db,
-                    podcasts,
-                    Path(downloader.download_dir),
-                    broadcast,
-                    loop,
-                )
-            if playlist.kind == KIND_ARTIST:
-                return await check_artist(
+            async with _memory_check_room():
+                return await _run_watch_check(
                     playlist,
                     db,
                     downloader,
@@ -3922,13 +3927,61 @@ async def _check_watch_online(
                     loop,
                     settings,
                     library,
+                    podcasts,
                     fill_missing=fill_missing,
                 )
-            return await check_playlist(
-                playlist, db, downloader, broadcast, loop, settings, library
-            )
     finally:
         _checks_running.discard(playlist.id)
+
+
+async def _run_watch_check(
+    playlist: MonitoredPlaylist,
+    db: PlaylistMonitorDB,
+    downloader: Downloader,
+    broadcast: Callable[[dict[str, Any]], Any],
+    loop: asyncio.AbstractEventLoop,
+    settings: Optional[dict[str, Any]],
+    library: Optional[LibraryStores],
+    podcasts: Optional[PodcastStore],
+    *,
+    fill_missing: bool,
+) -> int:
+    """The check itself, once it has its turn."""
+
+    budget = _check_budget.get()
+    if budget is not None:
+        budget.start()
+    if playlist.kind != KIND_PODCAST:
+        broadcast = with_watch(broadcast, queue_watch(playlist, downloader))
+    if playlist.kind == KIND_PODCAST:
+        if podcasts is None:
+            logger.warning(
+                'Podcast watch "{}" but podcast store not ready',
+                playlist.name,
+            )
+            return 0
+        return await check_podcast_watch(
+            playlist,
+            db,
+            podcasts,
+            Path(downloader.download_dir),
+            broadcast,
+            loop,
+        )
+    if playlist.kind == KIND_ARTIST:
+        return await check_artist(
+            playlist,
+            db,
+            downloader,
+            broadcast,
+            loop,
+            settings,
+            library,
+            fill_missing=fill_missing,
+        )
+    return await check_playlist(
+        playlist, db, downloader, broadcast, loop, settings, library
+    )
 
 
 def companion_reads(playlist: MonitoredPlaylist) -> bool:

@@ -712,6 +712,13 @@ async def _forget_pending(song_ids: Collection[str]) -> None:
         await asyncio.to_thread(drop_pending, song_ids)
 
 
+async def broadcast_queue_state() -> None:
+    """Tell open pages the queue's state (the memory guard's level
+    changed, for one)."""
+
+    await _broadcast_queue_state()
+
+
 async def _broadcast_queue_state() -> None:
     await state.connections.broadcast({
         'type': 'queue_state',

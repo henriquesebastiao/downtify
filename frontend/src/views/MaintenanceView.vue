@@ -51,6 +51,7 @@
           <MemoryPanel
             :memory="view.memory"
             :recommendation="view.recommendation"
+            :usage="view.usage || []"
             :saving="saving"
             @save="saveBudget"
           />

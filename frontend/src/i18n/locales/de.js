@@ -393,6 +393,24 @@ export default {
     sourceContainer: 'Aus dem Speicher des Containers gelesen.',
     sourceProcess:
       'Aus dem eigenen Speicher von Downtify gelesen. Kein Container-Limit gefunden.',
+    measured:
+      'Gemessen: {gb} GB, nach der höchsten gesehenen Nutzung ({highest}).',
+    usageTitle: 'Speicher je Aufgabe',
+    usageEmpty:
+      'Noch nichts gemessen. Downtify notiert seinen Speicher im Leerlauf, beim Herunterladen und bei jeder Aufgabe und zeigt ihn hier.',
+    usageTask: 'Aufgabe',
+    usageAverage: 'Durchschnitt',
+    usagePeak: 'Üblicher Höchstwert',
+    usageHighest: 'Höchster',
+    usageRuns: 'Läufe',
+    usageNow: 'jetzt {now}',
+    usageExtra: '+{gb} über Leerlauf',
+    usageHint:
+      'Der gesamte Speicher von Downtify während jeder Aufgabe, gestartete Programme eingeschlossen, über die letzten 20 Läufe. Gib Downtify mindestens den höchsten Wert, mit Reserve.',
+    usage_idle: 'Leerlauf (nichts läuft)',
+    usage_downloads: 'Herunterladen',
+    usage_downloads_full: 'Alle Download-Plätze belegt',
+    usage_watch_checks: 'Beobachtungs-Prüfungen',
     levelCareful:
       'Der Speicher füllt sich. Nur eine große Aufgabe gleichzeitig.',
     levelHold: 'Der Speicher ist knapp. Große Aufgaben warten.',
@@ -893,6 +911,12 @@ export default {
     },
     pausedTitle: 'Downloads pausiert',
     pausedBody: 'Bis zum Fortsetzen startet kein neuer Download.',
+    memoryHoldTitle: 'Wartet auf Speicher',
+    memoryHoldBody:
+      'Der Arbeitsspeicher ist fast voll, daher starten keine neuen Downloads. Laufende Downloads werden fertig, und die Warteschlange läuft von selbst weiter, sobald der Speicher sinkt.',
+    memoryCarefulTitle: 'Lädt langsamer herunter',
+    memoryCarefulBody:
+      'Der Arbeitsspeicher wird voll, daher laufen weniger Downloads gleichzeitig und Beobachtungen werden einzeln geprüft. Wieder normal, sobald der Speicher sinkt.',
     pausedKept:
       'Wartende Titel bleiben in der Warteschlange, auch wenn Downtify neu startet oder aktualisiert wird.',
     focusTitle: 'Fokusmodus ist an',

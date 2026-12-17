@@ -390,6 +390,23 @@ export default {
     sourceContainer: 'Leído de la memoria del contenedor.',
     sourceProcess:
       'Leído de la memoria propia de Downtify. No hay límite de contenedor.',
+    measured: 'Medido: {gb} GB, según el mayor uso visto ({highest}).',
+    usageTitle: 'Memoria por tarea',
+    usageEmpty:
+      'Aún no hay nada medido. Downtify anota su memoria en reposo, al descargar y durante cada tarea, y la muestra aquí.',
+    usageTask: 'Tarea',
+    usageAverage: 'Media',
+    usagePeak: 'Pico habitual',
+    usageHighest: 'Máximo',
+    usageRuns: 'Veces',
+    usageNow: 'ahora {now}',
+    usageExtra: '+{gb} sobre reposo',
+    usageHint:
+      'Toda la memoria de Downtify mientras iba cada tarea, incluidos los programas que inicia, en sus últimas 20 veces. Dale a Downtify al menos el máximo, con margen.',
+    usage_idle: 'En reposo (nada en marcha)',
+    usage_downloads: 'Descargando',
+    usage_downloads_full: 'Todas las plazas de descarga ocupadas',
+    usage_watch_checks: 'Revisiones de vigilancias',
     levelCareful:
       'La memoria se está llenando. Solo un trabajo grande a la vez.',
     levelHold: 'La memoria está alta. Los trabajos grandes esperan.',
@@ -873,6 +890,12 @@ export default {
     },
     pausedTitle: 'Descargas en pausa',
     pausedBody: 'No se iniciará ninguna descarga nueva hasta que la reanudes.',
+    memoryHoldTitle: 'Esperando memoria',
+    memoryHoldBody:
+      'La memoria está casi llena, así que no empiezan descargas nuevas. Las que ya están en curso terminan, y la cola sigue sola cuando baja la memoria.',
+    memoryCarefulTitle: 'Descargando más despacio',
+    memoryCarefulBody:
+      'La memoria se está llenando, así que van menos descargas a la vez y las vigilancias se revisan de una en una. Vuelve a la normalidad sola cuando baja la memoria.',
     pausedKept:
       'Las canciones en espera siguen en la cola, aunque Downtify se reinicie o se actualice.',
     focusTitle: 'El modo de enfoque está activado',

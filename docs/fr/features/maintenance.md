@@ -11,7 +11,8 @@ Seuls les administrateurs voient la page (voir [Utilisateurs et connexion](users
 ## Ce que montre la page
 
 - **Mémoire** : la mémoire que Downtify utilise, le **budget** sous lequel il essaie de rester et la limite du conteneur quand il y en a une. Un message apparaît quand la mémoire se remplit.
-- **Limite de conteneur recommandée** : la mémoire à donner au conteneur. **Pourquoi ?** montre à quoi sert chaque part de ce nombre.
+- **Limite de conteneur recommandée** : la mémoire à donner au conteneur. **Pourquoi ?** montre à quoi sert chaque part de ce nombre. Une fois que Downtify s'est mesuré, un chiffre **Mesuré** suit, calculé d'après l'utilisation la plus haute qu'il a vue.
+- **Mémoire par tâche** : la mémoire que Downtify utilise au repos, pendant les téléchargements, quand toutes les places de téléchargement sont prises, pendant les vérifications des suivis et pendant chaque travail (voir [Mémoire par tâche](#memory-by-task)).
 - **File d’attente** : les gros travaux, un à la fois.
   - **Mode Focus** : fait attendre les téléchargements normaux pendant que les travaux avancent. Voir [Mode Focus](#focus-mode).
   - **En cours** : chaque gros travail en cours, avec sa progression et, quand on a assez de données, le temps restant approximatif. **Détails** ouvre l'écran propre au travail, où vous pouvez le mettre en pause ou l'arrêter. Pour les travaux qui ont une section sur cette page (**Améliorer la bibliothèque**, **Améliorer les téléchargements YouTube**, **Rapport de faible débit**, **Docteur**, **Volume sonore**, **Notes de Deezer** et **Images d'artistes**), c'est leur section plus bas.
@@ -80,25 +81,45 @@ Le **budget** est la mémoire sous laquelle Downtify essaie de rester. Sous **M�
 - **Automatique** (par défaut) : 85 % de la limite de mémoire du conteneur. Sans limite de conteneur, la moitié de la mémoire de la machine ; la page indique alors qu'aucune limite n'a été trouvée et vous suggère d'en fixer une.
 - **Réglé à la main** : un nombre de Go, de 0,1 à 1024. Utilisez-le quand le nombre automatique ne convient pas à votre installation. Un nombre 0 signifie automatique.
 
-Le nombre affiché comme « utilisée » est la mémoire dont le conteneur a réellement besoin, celle qui compte pour manquer de mémoire. Il ne compte pas le cache que votre système remplit rien qu'en lisant des fichiers de musique, et qui est libéré quand la mémoire est nécessaire. Un tableau de bord qui compte le cache, comme celui d'un NAS, peut afficher un nombre plus grand.
+Le nombre affiché comme « utilisée » est la mémoire dont le conteneur a réellement besoin, celle qui compte pour manquer de mémoire. Il ne compte pas le cache que votre système remplit rien qu'en lisant des fichiers de musique, et qui est libéré quand la mémoire est nécessaire. Un tableau de bord qui compte le cache, comme celui d'un NAS, peut afficher un nombre plus grand. Il comprend les programmes que Downtify lance (ffmpeg, yt-dlp, Deno), même sans limite de conteneur.
 
-Downtify regarde la mémoire toutes les quelques secondes et la range dans trois niveaux :
+Downtify regarde la mémoire toutes les quelques secondes et la range dans trois niveaux. Les gros travaux de cette page, la [file de téléchargement](download-queue.md) et les [vérifications des suivis](playlist-monitor.md) les suivent tous :
 
-| Niveau  | Mémoire utilisée        | Ce qui se passe                                            |
-| ------- | ----------------------- | ---------------------------------------------------------- |
-| Normal  | Moins de 70 % du budget | Les gros travaux tournent l’un après l’autre.              |
-| Prudent | De 70 % à 85 %          | Un gros travail à la fois.                                 |
-| Retenue | Plus de 85 %            | Aucun gros travail ne démarre. Ils attendent dans la file. |
+| Niveau  | Mémoire utilisée        | Gros travaux                      | Téléchargements et vérifications des suivis                                                                                                    |
+| ------- | ----------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal  | Moins de 70 % du budget | Tournent l'un après l'autre.      | Comme réglé dans les Paramètres.                                                                                                               |
+| Prudent | De 70 % à 85 %          | Un à la fois.                     | La moitié des [téléchargements en parallèle](download-settings.md#parallel-downloads) à la fois, et une vérification de suivi au lieu de deux. |
+| Retenue | Plus de 85 %            | Aucun ne démarre ; ils attendent. | Aucun nouveau téléchargement, aucune vérification de suivi ni vérification horaire des fichiers ne démarre.                                    |
+
+Rien de ce qui tourne déjà n'est arrêté : un niveau retient seulement ce qui démarrerait ensuite, et tout reprend de lui-même quand la mémoire redescend. La page File indique quand elle attend de la mémoire ou télécharge plus lentement ; ni l'un ni l'autre n'est une pause.
+
+Un pic bref n'est pas pris pour une montée. Un niveau ne compte qu'une fois que la mémoire est restée à son seuil environ 10 secondes (quelques relevés d'affilée), donc un pic d'une ou deux secondes qu'un relevé attrape par hasard ne change rien. L'exception est 95 % du budget : là, la retenue commence dès le premier relevé, car attendre pourrait être trop tard.
 
 Les niveaux ont un écart, pour que les travaux ne démarrent pas et ne s'arrêtent pas toutes les quelques secondes près d'une limite. On ne quitte « Prudent » que sous 65 %. On ne quitte « Retenue » que sous 60 % et jamais moins de 30 secondes après son début.
 
-La première fois qu'une retenue commence avec des travaux en attente, un message **Mémoire** est envoyé à vos canaux de [notifications](notifications.md). Il ne se répète pas tant que la retenue dure.
+Quand une retenue commence, un message **Memory nearly full** part vers vos canaux de [notification](notifications.md). Il indique la mémoire utilisée par Downtify, ce qui tournait (par exemple « downloading (all 6 slots busy) and running Doctor ») et la mémoire à donner à Downtify : une limite de conteneur de tant de Go, ou un budget plus haut si vous l'avez réglé à la main. Si c'est plus que ce que l'ordinateur possède, il propose moins de téléchargements en parallèle. Le même conseil pour le même travail arrive au plus une fois par jour. La première fois qu'une retenue commence avec de gros travaux en attente, un message **Mémoire** distinct indique qu'ils attendent.
 
 Chaque travail de cette page indique aussi à ces canaux quand il démarre, où il en est et quand il se termine ou échoue : les travaux du Doctor, la mise à niveau de la bibliothèque, la mesure du volume sonore, la recherche de faible débit et les notes en étoiles (vous choisissez les moments pour chaque tâche). La file des travaux a son propre message **Maintenance** : un travail attend son tour, un travail en attente n'a pas pu démarrer, ou un redémarrage a arrêté des travaux (envoyé une minute après le démarrage, sans ceux qui ont repris d'eux-mêmes).
 
 ::: info Pas encore au milieu d'un travail
 Pour l'instant, le budget décide du moment où les travaux **démarrent**. Un travail déjà en cours n'est pas mis en pause en route ; chaque travail apprendra à le faire quand il sera adapté pour travailler par petits lots. D'ici là, laissez de la marge pour la limite du conteneur (voir plus bas).
 :::
+
+## Mémoire par tâche
+
+Downtify note sa mémoire toutes les quelques secondes et la garde par type de travail, sur les 20 dernières fois de chacun, même après un redémarrage :
+
+| Ligne                                        | Quand elle compte                                                                       |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Au repos (rien en cours)                     | Aucun téléchargement, aucune vérification de suivi ni aucun gros travail en cours.      |
+| Téléchargement                               | Au moins un téléchargement en cours.                                                    |
+| Toutes les places de téléchargement occupées | Autant de téléchargements en cours que **Téléchargements en parallèle** le permet.      |
+| Vérifications des suivis                     | Au moins un suivi en cours de vérification.                                             |
+| Chaque gros travail                          | Pendant que ce travail tourne (Docteur, amélioration de la bibliothèque, volume, etc.). |
+
+Pour chaque ligne, le tableau montre la **moyenne**, le **pic habituel** (la moyenne du maximum de chaque fois, avec l'écart au repos), le **maximum** jamais vu et sur combien de **fois** il repose. Une ligne en cours montre aussi son pic actuel. Chaque chiffre est toute la mémoire de Downtify pendant ce travail, programmes qu'il lance compris : ce qui tournait en même temps compte donc aussi.
+
+Pour dimensionner le conteneur, donnez à Downtify au moins le **maximum**, avec de la marge. Le chiffre **Mesuré** sous la limite recommandée le fait pour vous : l'utilisation la plus haute vue, gardée sous le niveau Prudent (70 %) du budget automatique (85 % de la limite), arrondie au Go supérieur. Une fois ne compte que si elle est vue dans au moins deux relevés, donc le tableau commence à se remplir quelques secondes après le démarrage de Downtify.
 
 ## La limite de conteneur recommandée
 
@@ -144,5 +165,5 @@ Après le redémarrage, ouvrez la page Maintenance : elle devrait montrer la lim
 
 - Un travail ne va pas plus vite parce que vous lui avez donné plus de mémoire ; le budget décide seulement du nombre de travaux simultanés et du moment où un nouveau peut démarrer.
 - Une amélioration de la bibliothèque en pause garde sa place jusqu'à ce que vous la repreniez ou l'arrêtiez ; les autres gros travaux attendent donc derrière elle.
-- La file et les chiffres de mémoire ne ralentissent ni les téléchargements, ni la recherche, ni le lecteur.
+- La recherche et le lecteur n'attendent jamais la mémoire. Les téléchargements et les vérifications des suivis tournent seulement en plus petit nombre, ou attendent, tant que la mémoire est haute (voir les niveaux ci-dessus).
 - Si la mémoire ne peut jamais être lue sur votre système (par exemple Downtify tourne hors conteneur sous Windows), la page indique qu'elle ne peut pas lire l'utilisation de la mémoire et les travaux ne font que passer chacun leur tour, un seul à la fois.
