@@ -851,6 +851,10 @@ export default {
     memoryCarefulBody:
       '記憶體快滿了，所以同時進行的下載減少，監看逐一檢查。記憶體降下來後會自動恢復正常。',
     pausedKept: '等待中的歌曲會留在佇列裡，Downtify 重新啟動或更新後也一樣。',
+    companionHoldTitle: '下載正在等待 Spotify 助手',
+    companionHoldBody:
+      '助手已登出、登入了其他帳號或長時間沒有消息，因此一般下載和關注下載會等待。維護工作繼續進行。助手恢復後會自動重新開始。',
+    companionHoldOpen: '開啟 Spotify 助手',
     focusTitle: '專注模式已開啟',
     focusBody: '下載和監看檢查會等到維護佇列清空。不會遺失任何內容。',
     focusResume: '關閉專注模式並繼續',
@@ -3099,6 +3103,9 @@ export default {
     awayAlert: '安靜這麼久後提醒我',
     awayAlertHint:
       '小時。以「Spotify 夥伴擴充功能」通知傳送（設定 > 通知），登出、切換帳號和恢復時也會通知。',
+    pauseDownloads: '助手離線時暫停下載',
+    pauseDownloadsHint:
+      '只有私人播放清單和個人混音需要助手；此選項也會暫停其他下載。維護工作繼續進行。',
     save: '儲存',
     saved: '已儲存',
     download: '下載夥伴擴充功能',

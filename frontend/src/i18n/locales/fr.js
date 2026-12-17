@@ -920,6 +920,10 @@ export default {
       'La mémoire se remplit, donc moins de téléchargements tournent à la fois et les suivis sont vérifiés un par un. Retour à la normale de lui-même dès que la mémoire baisse.',
     pausedKept:
       'Les morceaux en attente restent dans la file, même si Downtify redémarre ou est mis à jour.',
+    companionHoldTitle: 'Les téléchargements attendent le compagnon Spotify',
+    companionHoldBody:
+      'Le compagnon est déconnecté, sur un autre compte ou ne donne plus de nouvelles : les téléchargements normaux et ceux des suivis attendent. Les tâches de maintenance continuent. Ils reprennent seuls dès son retour.',
+    companionHoldOpen: 'Ouvrir le compagnon Spotify',
     focusTitle: 'Le mode Focus est activé',
     focusBody:
       'Les téléchargements et les contrôles des surveillances attendent que la file de maintenance soit vide. Rien n’est perdu.',
@@ -3331,6 +3335,10 @@ export default {
     awayAlert: 'Me prévenir après ce silence',
     awayAlertHint:
       'Heures. Envoyé comme notification « Compagnon Spotify » (Réglages > Notifications), comme les déconnexions, les changements de compte et son retour.',
+    pauseDownloads:
+      'Mettre en pause les téléchargements quand le compagnon est hors service',
+    pauseDownloadsHint:
+      'Seuls les playlists privées et les mix personnels ont besoin du compagnon ; ceci arrête aussi les autres téléchargements. Les tâches de maintenance continuent.',
     save: 'Enregistrer',
     saved: 'Enregistré',
     download: 'Télécharger le compagnon',

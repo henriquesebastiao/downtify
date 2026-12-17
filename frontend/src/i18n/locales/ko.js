@@ -891,6 +891,10 @@ export default {
       '메모리가 차고 있어서 동시에 받는 다운로드를 줄이고 감시는 하나씩 확인해요. 메모리가 줄면 저절로 원래대로 돌아가요.',
     pausedKept:
       'Downtify를 다시 시작하거나 업데이트해도 대기 중인 곡은 대기열에 남아 있습니다.',
+    companionHoldTitle: '다운로드가 Spotify 컴패니언을 기다리는 중',
+    companionHoldBody:
+      '컴패니언이 로그아웃되었거나 다른 계정에 있거나 응답이 없어 일반 다운로드와 감시 다운로드가 대기합니다. 유지 관리 작업은 계속됩니다. 컴패니언이 돌아오면 자동으로 다시 시작됩니다.',
+    companionHoldOpen: 'Spotify 컴패니언 열기',
     focusTitle: '집중 모드가 켜져 있습니다',
     focusBody:
       '유지 관리 대기열이 빌 때까지 다운로드와 모니터링 확인이 기다립니다. 사라지는 것은 없습니다.',
@@ -3236,6 +3240,9 @@ export default {
     awayAlert: '이 시간 동안 연락이 없으면 알림',
     awayAlertHint:
       '시간. 로그아웃, 계정 변경, 복귀와 마찬가지로 "Spotify 동반 확장" 알림(설정 > 알림)으로 보냅니다.',
+    pauseDownloads: '컴패니언이 작동하지 않는 동안 다운로드 일시 중지',
+    pauseDownloadsHint:
+      '비공개 재생목록과 개인 믹스만 컴패니언이 필요하지만, 이 옵션은 다른 다운로드도 멈춥니다. 유지 관리 작업은 계속됩니다.',
     save: '저장',
     saved: '저장됨',
     download: '동반 확장 내려받기',

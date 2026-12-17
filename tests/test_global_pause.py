@@ -321,6 +321,8 @@ async def test_status_counts_only_normal_downloads_in_focus():
             assert pause.status() == {
                 'paused': False,
                 'focus': False,
+                'holds': [],
+                'user_paused': False,
                 'state': 'running',
                 'active': 2,
                 'memory': 'normal',
@@ -329,6 +331,8 @@ async def test_status_counts_only_normal_downloads_in_focus():
             assert pause.status() == {
                 'paused': True,
                 'focus': True,
+                'holds': [],
+                'user_paused': False,
                 'state': 'pausing',
                 'active': 1,
                 'memory': 'normal',

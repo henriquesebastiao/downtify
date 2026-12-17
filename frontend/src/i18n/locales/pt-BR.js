@@ -898,6 +898,10 @@ export default {
       'A memória está enchendo, então menos downloads rodam ao mesmo tempo e os monitoramentos são verificados um por vez. Volta ao normal sozinho quando a memória baixar.',
     pausedKept:
       'As músicas em espera continuam na fila, mesmo se o Downtify for reiniciado ou atualizado.',
+    companionHoldTitle: 'Os downloads aguardam o companheiro do Spotify',
+    companionHoldBody:
+      'O companheiro saiu da conta, está em outra conta ou não dá sinal, então os downloads normais e os de monitoramento aguardam. As tarefas de manutenção continuam. Eles voltam sozinhos quando ele retornar.',
+    companionHoldOpen: 'Abrir companheiro do Spotify',
     focusTitle: 'O modo foco está ligado',
     focusBody:
       'Os downloads e as verificações dos monitoramentos esperam até a fila de manutenção ficar vazia. Nada se perde.',
@@ -3283,6 +3287,9 @@ export default {
     awayAlert: 'Avisar depois deste tempo em silêncio',
     awayAlertHint:
       'Horas. Enviado como notificação "Companheiro do Spotify" (Configurações > Notificações), assim como desconexões, trocas de conta e quando ele volta.',
+    pauseDownloads: 'Pausar downloads enquanto o companheiro estiver fora',
+    pauseDownloadsHint:
+      'Só playlists privadas e mixes pessoais precisam do companheiro; isto também para os outros downloads. As tarefas de manutenção continuam.',
     save: 'Salvar',
     saved: 'Salvo',
     download: 'Baixar o companheiro',
