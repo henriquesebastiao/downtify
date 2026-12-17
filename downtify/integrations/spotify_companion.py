@@ -554,6 +554,13 @@ class Store:
             and now - at >= timedelta(hours=self.config['away_alert_hours'])
         ):
             return AWAY
+        if status == AWAY and self.state.get('incident') in {
+            SIGNED_OUT,
+            OTHER_ACCOUNT,
+        }:
+            # Signed out (or on another account), then gone quiet: still
+            # down, not back.
+            return self.state['incident']
         return None
 
     def wants_hold(self, now: datetime) -> bool:

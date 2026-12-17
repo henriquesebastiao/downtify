@@ -8,7 +8,7 @@
         v-if="
           auth.isAdmin.value &&
           !queuePause.focus.value &&
-          !queuePause.companion.value
+          (!queuePause.companion.value || queuePause.userPaused.value)
         "
       >
         <UiButton
@@ -87,7 +87,7 @@
       </UiButton>
     </div>
     <div
-      v-else-if="queuePause.companion.value"
+      v-if="queuePause.companion.value && !queuePause.focus.value"
       role="status"
       class="flex flex-wrap items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
     >
@@ -107,7 +107,11 @@
       </div>
     </div>
     <div
-      v-else-if="queuePause.paused.value"
+      v-if="
+        !queuePause.focus.value &&
+        queuePause.paused.value &&
+        (!queuePause.companion.value || queuePause.userPaused.value)
+      "
       role="status"
       class="flex items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
     >

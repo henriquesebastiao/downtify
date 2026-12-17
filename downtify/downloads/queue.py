@@ -197,6 +197,9 @@ class QueuePause:  # noqa: PLR0904
                 'paused': self.blocked,
                 'focus': self._focused,
                 'holds': sorted(self._holds),
+                # The ordinary pause alone (a user, the disk guard...):
+                # Resume lifts it, not a hold.
+                'user_paused': self._paused,
                 'state': self.state,
                 'active': self.active,
                 'memory': self._memory,

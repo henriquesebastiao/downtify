@@ -443,6 +443,7 @@ async def result(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
             status_code=409, detail='That read is not the one asked for'
         ) from None
     _send(notices)
+    _apply_hold(found, _now())
     if tracks is not None:
         db = app_state.state.monitor_db
         playlist = (

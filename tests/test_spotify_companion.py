@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import io
 import json
 import random
@@ -1037,3 +1038,28 @@ def test_notice_says_nothing_of_a_pause_when_off(tmp_path):
     _ready(store, EVENING)
     ((_, text),) = store.report(EVENING, {'status': SIGNED_OUT})
     assert 'paused' not in text
+
+
+def test_signed_out_then_quiet_keeps_the_hold(tmp_path):
+    # Signed out, then the browser closes: still down, not "back".
+    store = _store(tmp_path, pause_downloads=True, away_alert_hours=6)
+    _ready(store, EVENING)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    later = EVENING + timedelta(minutes=30)
+    assert store.tick(later) == []
+    assert store.wants_hold(later)
+    assert store.wants_hold(EVENING + timedelta(hours=7))
+
+
+def test_other_account_then_quiet_keeps_the_hold(tmp_path):
+    store = _store(tmp_path, pause_downloads=True)
+    _ready(store, EVENING)
+    _ready(store, EVENING, {'id': 'aidon', 'name': 'Aidon'})
+    later = EVENING + timedelta(minutes=30)
+    assert store.tick(later) == []
+    assert store.wants_hold(later)
+
+
+def test_result_route_applies_the_hold():
+    source = inspect.getsource(spotify_companion_routes.result)
+    assert '_apply_hold(' in source

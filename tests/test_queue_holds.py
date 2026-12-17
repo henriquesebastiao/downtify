@@ -86,3 +86,11 @@ async def test_active_leaves_maintenance_out_while_only_a_hold_waits():
     pause.hold('companion')
     async with pause.running(maintenance=True):
         assert pause.active == 0
+
+
+def test_status_tells_the_ordinary_pause_apart():
+    pause = QueuePause()
+    pause.hold('companion')
+    assert pause.status()['user_paused'] is False
+    pause.pause()
+    assert pause.status()['user_paused'] is True

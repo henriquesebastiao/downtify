@@ -18,6 +18,7 @@ const status = reactive({
   active: 0,
   memory: 'normal',
   holds: [],
+  userPaused: false,
 })
 const busy = ref(false)
 
@@ -37,6 +38,10 @@ function apply(data) {
     ? data.memory
     : 'normal'
   status.holds = holdsFrom(data)
+  // The ordinary pause alone (Resume lifts it); older servers don't
+  // tell it apart, and nothing but it paused there.
+  status.userPaused =
+    'user_paused' in data ? Boolean(data.user_paused) : status.paused
 }
 
 export async function refreshQueueState() {
@@ -74,6 +79,7 @@ export function useQueuePause() {
     holds: computed(() => status.holds),
     // The Spotify companion is down and holds normal downloads.
     companion: computed(() => status.holds.includes('companion')),
+    userPaused: computed(() => status.userPaused),
     pause: () => change(API.pauseQueue),
     resume: () => change(API.resumeQueue),
     refresh: refreshQueueState,

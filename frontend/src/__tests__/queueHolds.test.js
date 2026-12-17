@@ -42,6 +42,34 @@ describe('named holds in the queue state', () => {
     expect(queuePause.companion.value).toBe(true)
   })
 
+  it('tells the ordinary pause apart from a hold', () => {
+    for (const fn of fixture.listeners) {
+      fn({
+        type: 'queue_state',
+        paused: true,
+        holds: ['companion'],
+        user_paused: false,
+      })
+    }
+    expect(queuePause.userPaused.value).toBe(false)
+    for (const fn of fixture.listeners) {
+      fn({
+        type: 'queue_state',
+        paused: true,
+        holds: ['companion'],
+        user_paused: true,
+      })
+    }
+    expect(queuePause.userPaused.value).toBe(true)
+  })
+
+  it('takes an old server without user_paused as paused', () => {
+    for (const fn of fixture.listeners) {
+      fn({ type: 'queue_state', paused: true })
+    }
+    expect(queuePause.userPaused.value).toBe(true)
+  })
+
   it('reads holds safely', () => {
     expect(model.holdsFrom({ holds: ['companion', 3, ''] })).toEqual([
       'companion',
