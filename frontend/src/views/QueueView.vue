@@ -143,7 +143,10 @@
     </div>
 
     <div
-      v-if="queuePause.youtubeHold.value.held"
+      v-if="
+        queuePause.youtubeHold.value.held &&
+        !queuePause.youtubeHold.value.checking
+      "
       role="status"
       class="flex items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
     >
@@ -151,13 +154,14 @@
       <div class="min-w-0">
         <p class="text-sm font-semibold">{{ t('queue.youtubeHoldTitle') }}</p>
         <p class="mt-0.5 text-[13px] text-muted">
-          {{
-            t(
-              'queue.youtubeHoldBody',
-              { count: queuePause.youtubeHold.value.parked },
-              queuePause.youtubeHold.value.parked
-            )
-          }}
+          <template v-if="queuePause.youtubeHold.value.parked">
+            {{
+              t('queue.youtubeHoldCount', {
+                count: queuePause.youtubeHold.value.parked,
+              })
+            }}
+          </template>
+          {{ t('queue.youtubeHoldBody') }}
         </p>
         <RouterLink
           v-if="auth.isAdmin.value"

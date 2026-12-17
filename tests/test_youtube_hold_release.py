@@ -170,3 +170,38 @@ def test_hold_check_from_a_worker_thread_reaches_the_loop(world, monkeypatch):
 
     asyncio.run(run())
     assert world.reruns == ['a']
+
+
+def test_unchecked_cookies_hold_quietly_and_release_quietly(world):
+    async def run():
+        world.store.health = {'state': 'unknown'}
+        download_service.check_youtube_hold()
+        assert youtube_hold.hold.held
+        youtube_hold.hold.park('a', {'song': {}, 'song_id': 'a'})
+        cookie_refresh._set_health(world.store, state='valid')
+        for _ in range(20):
+            await asyncio.sleep(0)
+
+    asyncio.run(run())
+    assert not youtube_hold.hold.held
+    assert world.reruns == ['a']
+    # A restart is no news: neither "paused" nor "resumed" is sent.
+    assert _paused(world.sent) == []
+    assert _resumed(world.sent) == []
+
+
+def test_unchecked_cookies_do_not_hold_without_the_keep_alive(
+    world, monkeypatch
+):
+    monkeypatch.setattr(cookie_refresh, 'interval_minutes', lambda: 0)
+    world.store.health = {'state': 'unknown'}
+    download_service.check_youtube_hold()
+    assert not youtube_hold.hold.held
+
+
+def test_signed_out_after_unchecked_is_announced(world):
+    world.store.health = {'state': 'unknown'}
+    download_service.check_youtube_hold()
+    cookie_refresh._set_health(world.store, state='signed_out')
+    assert youtube_hold.hold.held
+    assert len(_paused(world.sent)) == 1

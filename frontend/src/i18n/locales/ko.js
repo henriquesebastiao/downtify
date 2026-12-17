@@ -885,7 +885,11 @@ export default {
     pausedBody: '재개할 때까지 새 다운로드가 시작되지 않습니다.',
     youtubeHoldTitle: 'YouTube 다운로드 일시 중지됨: 쿠키 로그아웃',
     youtubeHoldBody:
-      'YouTube가 필요한 곡은 클린 버전을 받는 대신 기다립니다. 다른 소스는 계속 다운로드합니다. 계속하려면 새 cookies.txt를 올리세요. | 1곡이 YouTube를 기다리고 있습니다. 다른 소스는 계속 다운로드합니다. 계속하려면 새 cookies.txt를 올리세요. | {count}곡이 YouTube를 기다리고 있습니다. 다른 소스는 계속 다운로드합니다. 계속하려면 새 cookies.txt를 올리세요.',
+      'YouTube가 필요한 곡은 클린 버전을 받는 대신 기다립니다. 다른 소스는 계속 다운로드합니다. 계속하려면 새 cookies.txt를 올리세요.',
+    youtubeHoldCount: {
+      one: '{count}곡이 YouTube를 기다리고 있습니다.',
+      other: '{count}곡이 YouTube를 기다리고 있습니다.',
+    },
     youtubeHoldOpen: 'YouTube 쿠키 열기',
     memoryHoldTitle: '메모리를 기다리는 중',
     memoryHoldBody:

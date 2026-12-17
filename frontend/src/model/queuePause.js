@@ -17,7 +17,7 @@ const status = reactive({
   state: 'running',
   active: 0,
   memory: 'normal',
-  youtubeHold: { held: false, parked: 0 },
+  youtubeHold: { held: false, checking: false, parked: 0 },
 })
 const busy = ref(false)
 
@@ -26,6 +26,8 @@ export function youtubeHoldFrom(data) {
   const raw = data?.youtube_hold
   return {
     held: Boolean(raw?.held),
+    // Held only until the cookies' first check: nothing to say yet.
+    checking: Boolean(raw?.checking),
     parked: Math.max(0, Number(raw?.parked) || 0),
   }
 }

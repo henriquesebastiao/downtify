@@ -919,7 +919,11 @@ export default {
     pausedBody: 'Bis zum Fortsetzen startet kein neuer Download.',
     youtubeHoldTitle: 'YouTube-Downloads pausiert: Cookies abgemeldet',
     youtubeHoldBody:
-      'Songs, die YouTube brauchen, warten, statt eine bereinigte Version zu laden. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren. | 1 Song wartet auf YouTube. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren. | {count} Songs warten auf YouTube. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren.',
+      'Songs, die YouTube brauchen, warten, statt eine bereinigte Version zu laden. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren.',
+    youtubeHoldCount: {
+      one: '{count} Song wartet auf YouTube.',
+      other: '{count} Songs warten auf YouTube.',
+    },
     youtubeHoldOpen: 'YouTube-Cookies öffnen',
     memoryHoldTitle: 'Wartet auf Speicher',
     memoryHoldBody:

@@ -846,7 +846,11 @@ export default {
     pausedBody: '繼續之前不會開始新的下載。',
     youtubeHoldTitle: 'YouTube 下載已暫停：Cookie 登入失效',
     youtubeHoldBody:
-      '需要 YouTube 的歌曲會等待，而不是下載乾淨版。其他來源繼續下載。上傳新的 cookies.txt 即可繼續。 | 1 首歌曲正在等待 YouTube。其他來源繼續下載。上傳新的 cookies.txt 即可繼續。 | {count} 首歌曲正在等待 YouTube。其他來源繼續下載。上傳新的 cookies.txt 即可繼續。',
+      '需要 YouTube 的歌曲會等待，而不是下載乾淨版。其他來源繼續下載。上傳新的 cookies.txt 即可繼續。',
+    youtubeHoldCount: {
+      one: '{count} 首歌曲正在等待 YouTube。',
+      other: '{count} 首歌曲正在等待 YouTube。',
+    },
     youtubeHoldOpen: '開啟 YouTube Cookie',
     memoryHoldTitle: '正在等待記憶體',
     memoryHoldBody:

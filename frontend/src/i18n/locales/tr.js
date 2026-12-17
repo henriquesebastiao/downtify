@@ -892,7 +892,11 @@ export default {
     youtubeHoldTitle:
       'YouTube indirmeleri duraklatıldı: çerezlerin oturumu kapalı',
     youtubeHoldBody:
-      'YouTube gerektiren şarkılar temiz sürümü indirmek yerine bekler. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin. | 1 şarkı YouTube’u bekliyor. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin. | {count} şarkı YouTube’u bekliyor. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin.',
+      'YouTube gerektiren şarkılar temiz sürümü indirmek yerine bekler. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin.',
+    youtubeHoldCount: {
+      one: '{count} şarkı YouTube’u bekliyor.',
+      other: '{count} şarkı YouTube’u bekliyor.',
+    },
     youtubeHoldOpen: 'YouTube çerezlerini aç',
     memoryHoldTitle: 'Bellek bekleniyor',
     memoryHoldBody:

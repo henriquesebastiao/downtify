@@ -63,3 +63,11 @@ def test_error_says_what_to_do():
 
 def test_setting_on_by_default():
     assert DEFAULT_SETTINGS['youtube_pause_when_signed_out'] is True
+
+
+def test_unchecked_cookies_hold_only_while_a_check_is_coming():
+    # After a restart (or an upload) the health is 'unknown' until the
+    # first check: YouTube waits for it instead of risking a clean edit.
+    assert is_held(True, True, 'unknown', waiting_first_check=True)
+    assert not is_held(True, True, 'unknown', waiting_first_check=False)
+    assert not is_held(True, False, 'unknown', waiting_first_check=True)

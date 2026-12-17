@@ -41,12 +41,22 @@ class YouTubeHeldError(RuntimeError):
 
 
 def is_held(
-    enabled: bool, has_cookies: bool, cookie_state: Optional[str]
+    enabled: bool,
+    has_cookies: bool,
+    cookie_state: Optional[str],
+    *,
+    waiting_first_check: bool = False,
 ) -> bool:
     """Whether YouTube downloads wait: the switch is on, a cookies file
-    is set up and its health says signed out (or no account)."""
+    is set up and its health says signed out (or no account) - or, with
+    *waiting_first_check*, nobody checked it yet (``unknown`` after a
+    restart or an upload, until the keep-alive's first look)."""
 
-    return bool(enabled and has_cookies and cookie_state in HELD_STATES)
+    if not (enabled and has_cookies):
+        return False
+    if cookie_state in HELD_STATES:
+        return True
+    return bool(waiting_first_check and cookie_state == 'unknown')
 
 
 class YouTubeHold:
@@ -56,6 +66,9 @@ class YouTubeHold:
         self._lock = threading.Lock()
         self._held = False
         self._parked: dict[str, dict[str, Any]] = {}
+        #: The pause was announced (signed out), so its end is too; a
+        #: quiet hold while the cookies wait for their first check isn't.
+        self.announced = False
 
     @property
     def held(self) -> bool:
@@ -67,12 +80,22 @@ class YouTubeHold:
             return len(self._parked)
 
     def update(
-        self, enabled: bool, has_cookies: bool, cookie_state: Optional[str]
+        self,
+        enabled: bool,
+        has_cookies: bool,
+        cookie_state: Optional[str],
+        *,
+        waiting_first_check: bool = False,
     ) -> Optional[str]:
         """Work the hold out again; :data:`HELD` or :data:`RELEASED` when
         it changed, else ``None``."""
 
-        now = is_held(enabled, has_cookies, cookie_state)
+        now = is_held(
+            enabled,
+            has_cookies,
+            cookie_state,
+            waiting_first_check=waiting_first_check,
+        )
         with self._lock:
             if now == self._held:
                 return None
@@ -104,6 +127,7 @@ class YouTubeHold:
         with self._lock:
             self._held = False
             self._parked.clear()
+            self.announced = False
 
 
 hold = YouTubeHold()

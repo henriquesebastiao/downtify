@@ -991,7 +991,13 @@ export default {
     youtubeHoldTitle:
       'Загрузки с YouTube приостановлены: cookie вышли из аккаунта',
     youtubeHoldBody:
-      'Песни, которым нужен YouTube, ждут, а не скачиваются в «чистой» версии. Другие источники продолжают. Загрузите новый cookies.txt, чтобы продолжить. | 1 песня ждёт YouTube. Другие источники продолжают. Загрузите новый cookies.txt, чтобы продолжить. | Песен, ждущих YouTube: {count}. Другие источники продолжают. Загрузите новый cookies.txt, чтобы продолжить.',
+      'Песни, которым нужен YouTube, ждут, а не скачиваются в «чистой» версии. Другие источники продолжают. Загрузите новый cookies.txt, чтобы продолжить.',
+    youtubeHoldCount: {
+      one: '{count} песня ждёт YouTube.',
+      few: '{count} песни ждут YouTube.',
+      many: '{count} песен ждут YouTube.',
+      other: '{count} песни ждут YouTube.',
+    },
     youtubeHoldOpen: 'Открыть cookie YouTube',
     memoryHoldTitle: 'Ждёт памяти',
     memoryHoldBody:

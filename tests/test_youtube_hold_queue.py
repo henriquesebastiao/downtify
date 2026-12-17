@@ -122,11 +122,20 @@ def test_parked_job_can_be_run_again(emitted):
 
 def test_queue_status_reports_hold(emitted):
     youtube_hold.hold.update(True, True, 'signed_out')
+    youtube_hold.hold.announced = True
     youtube_hold.hold.park('sp1', {})
     assert download_service.global_queue_status()['youtube_hold'] == {
         'held': True,
+        'checking': False,
         'parked': 1,
     }
+
+
+def test_queue_status_says_when_the_hold_only_waits_for_a_check(emitted):
+    youtube_hold.hold.update(True, True, 'unknown', waiting_first_check=True)
+    status = download_service.global_queue_status()['youtube_hold']
+    assert status['held'] is True
+    assert status['checking'] is True
 
 
 def test_watch_check_does_not_record_held_failure():

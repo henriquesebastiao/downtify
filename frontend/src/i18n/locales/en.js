@@ -879,7 +879,11 @@ export default {
     pausedBody: 'No new downloads will start until resumed.',
     youtubeHoldTitle: 'YouTube downloads paused: cookies signed out',
     youtubeHoldBody:
-      'Songs that need YouTube wait instead of downloading a clean version. Other sources keep downloading. Upload a fresh cookies.txt to go on. | 1 song is waiting for YouTube. Other sources keep downloading. Upload a fresh cookies.txt to go on. | {count} songs are waiting for YouTube. Other sources keep downloading. Upload a fresh cookies.txt to go on.',
+      'Songs that need YouTube wait instead of downloading a clean version. Other sources keep downloading. Upload a fresh cookies.txt to go on.',
+    youtubeHoldCount: {
+      one: '{count} song is waiting for YouTube.',
+      other: '{count} songs are waiting for YouTube.',
+    },
     youtubeHoldOpen: 'Open YouTube cookies',
     memoryHoldTitle: 'Waiting for memory',
     memoryHoldBody:

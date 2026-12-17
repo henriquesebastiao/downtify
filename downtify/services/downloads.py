@@ -80,7 +80,7 @@ from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
     SlskdClient,
 )
-from downtify.sources.ytdlp import youtube_hold
+from downtify.sources.ytdlp import cookie_refresh, youtube_hold
 from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
 
@@ -754,18 +754,35 @@ def check_youtube_hold() -> None:
     enabled = (
         state.settings.get('youtube_pause_when_signed_out', True) is not False
     )
-    change = youtube_hold.hold.update(enabled, has_cookies, cookie_state)
+    hold = youtube_hold.hold
+    change = hold.update(
+        enabled,
+        has_cookies,
+        cookie_state,
+        # Until the keep-alive's first look (30 s after a start, seconds
+        # after an upload) nobody knows: YouTube waits quietly for it.
+        waiting_first_check=cookie_refresh.interval_minutes() > 0,
+    )
+    if hold.held and cookie_state in youtube_hold.HELD_STATES:
+        if not hold.announced:
+            hold.announced = True
+            logger.warning(
+                'YouTube downloads are paused: the YouTube cookies are {}',
+                cookie_state,
+            )
+            notifications.emit(
+                'youtube_cookies',
+                'YouTube downloads paused',
+                YOUTUBE_PAUSED_TEXT,
+            )
     if change == youtube_hold.HELD:
-        logger.warning(
-            'YouTube downloads are paused: the YouTube cookies are {}',
-            cookie_state,
-        )
-        notifications.emit(
-            'youtube_cookies', 'YouTube downloads paused', YOUTUBE_PAUSED_TEXT
-        )
         _schedule(_broadcast_queue_state(), 'youtube-hold-state')
     elif change == youtube_hold.RELEASED:
-        _schedule(_release_youtube_parked(), 'youtube-hold-release')
+        announced, hold.announced = hold.announced, False
+        _schedule(
+            _release_youtube_parked(announce=announced),
+            'youtube-hold-release',
+        )
 
 
 async def resume_youtube_parked() -> int:
@@ -784,14 +801,15 @@ async def resume_youtube_parked() -> int:
     return len(parked)
 
 
-async def _release_youtube_parked() -> None:
+async def _release_youtube_parked(*, announce: bool = True) -> None:
     count = await resume_youtube_parked()
     logger.info('YouTube downloads resumed; {} waiting song(s)', count)
-    notifications.emit(
-        'youtube_cookies',
-        'YouTube downloads resumed',
-        f'{count} waiting song(s) are downloading again.',
-    )
+    if announce:
+        notifications.emit(
+            'youtube_cookies',
+            'YouTube downloads resumed',
+            f'{count} waiting song(s) are downloading again.',
+        )
     await _broadcast_queue_state()
 
 
@@ -1443,9 +1461,12 @@ def global_queue_status() -> dict[str, Any]:
     if queue_pause.paused and runner is not None and runner.busy():
         status['active'] += 1
         status['state'] = 'pausing'
+    hold = youtube_hold.hold
     status['youtube_hold'] = {
-        'held': youtube_hold.hold.held,
-        'parked': youtube_hold.hold.parked_count,
+        'held': hold.held,
+        # Held only until the cookies' first check (not signed out).
+        'checking': hold.held and not hold.announced,
+        'parked': hold.parked_count,
     }
     return status
 

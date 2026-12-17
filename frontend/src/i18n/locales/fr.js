@@ -914,7 +914,11 @@ export default {
     pausedBody: 'Aucun nouveau téléchargement ne démarrera avant la reprise.',
     youtubeHoldTitle: 'Téléchargements YouTube en pause : cookies déconnectés',
     youtubeHoldBody:
-      'Les morceaux qui ont besoin de YouTube attendent au lieu de télécharger une version censurée. Les autres sources continuent. Envoyez un nouveau cookies.txt pour reprendre. | 1 morceau attend YouTube. Les autres sources continuent. Envoyez un nouveau cookies.txt pour reprendre. | {count} morceaux attendent YouTube. Les autres sources continuent. Envoyez un nouveau cookies.txt pour reprendre.',
+      'Les morceaux qui ont besoin de YouTube attendent au lieu de télécharger une version censurée. Les autres sources continuent. Envoyez un nouveau cookies.txt pour reprendre.',
+    youtubeHoldCount: {
+      one: '{count} morceau attend YouTube.',
+      other: '{count} morceaux attendent YouTube.',
+    },
     youtubeHoldOpen: 'Ouvrir les cookies YouTube',
     memoryHoldTitle: 'En attente de mémoire',
     memoryHoldBody:

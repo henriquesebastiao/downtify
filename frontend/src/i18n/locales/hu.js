@@ -898,7 +898,11 @@ export default {
     youtubeHoldTitle:
       'YouTube-letöltések szüneteltetve: a sütik kijelentkeztek',
     youtubeHoldBody:
-      'A YouTube-ot igénylő dalok várnak, ahelyett hogy tisztított változat töltődne le. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt. | 1 dal vár a YouTube-ra. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt. | {count} dal vár a YouTube-ra. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt.',
+      'A YouTube-ot igénylő dalok várnak, ahelyett hogy tisztított változat töltődne le. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt.',
+    youtubeHoldCount: {
+      one: '{count} dal vár a YouTube-ra.',
+      other: '{count} dal vár a YouTube-ra.',
+    },
     youtubeHoldOpen: 'YouTube-sütik megnyitása',
     memoryHoldTitle: 'Memóriára vár',
     memoryHoldBody:

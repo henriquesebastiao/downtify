@@ -892,7 +892,11 @@ export default {
     pausedBody: 'Nenhum download novo será iniciado até você retomar.',
     youtubeHoldTitle: 'Downloads do YouTube pausados: cookies sem sessão',
     youtubeHoldBody:
-      'As músicas que precisam do YouTube esperam em vez de baixar uma versão limpa. As outras fontes continuam baixando. Envie um cookies.txt novo para continuar. | 1 música espera o YouTube. As outras fontes continuam baixando. Envie um cookies.txt novo para continuar. | {count} músicas esperam o YouTube. As outras fontes continuam baixando. Envie um cookies.txt novo para continuar.',
+      'As músicas que precisam do YouTube esperam em vez de baixar uma versão limpa. As outras fontes continuam baixando. Envie um cookies.txt novo para continuar.',
+    youtubeHoldCount: {
+      one: '{count} música espera o YouTube.',
+      other: '{count} músicas esperam o YouTube.',
+    },
     youtubeHoldOpen: 'Abrir cookies do YouTube',
     memoryHoldTitle: 'Esperando memória',
     memoryHoldBody:

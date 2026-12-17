@@ -910,7 +910,11 @@ export default {
     youtubeHoldTitle:
       'Download da YouTube in pausa: sessione dei cookie scaduta',
     youtubeHoldBody:
-      'I brani che richiedono YouTube aspettano invece di scaricare una versione censurata. Le altre fonti continuano. Carica un nuovo cookies.txt per riprendere. | 1 brano aspetta YouTube. Le altre fonti continuano. Carica un nuovo cookies.txt per riprendere. | {count} brani aspettano YouTube. Le altre fonti continuano. Carica un nuovo cookies.txt per riprendere.',
+      'I brani che richiedono YouTube aspettano invece di scaricare una versione censurata. Le altre fonti continuano. Carica un nuovo cookies.txt per riprendere.',
+    youtubeHoldCount: {
+      one: '{count} brano aspetta YouTube.',
+      other: '{count} brani aspettano YouTube.',
+    },
     youtubeHoldOpen: 'Apri i cookie di YouTube',
     memoryHoldTitle: 'In attesa di memoria',
     memoryHoldBody:
