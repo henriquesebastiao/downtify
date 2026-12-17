@@ -28,7 +28,11 @@ on an album's page looks the album up and offers the rest of it:
    (Live; 1998 Remaster)`` in a tag is the catalogue's ``Angel (Live;
    1998 Remaster)`` - whoever is credited first, and as written when the
    title has no letter or digit (``#``). A word on one side only
-   (``Live``, ``Remix``) still makes it another recording. Only the files
+   (``Live``, ``Remix``) still makes it another recording - except in
+   the file at the song's own track number
+   (:meth:`_AlbumSongs.version_at_its_place`): catalogues don't name a
+   version alike, so ``Bella Ciao`` at 15 is the tag's ``Bella Ciao
+   (Versione italiana)`` at 15 when the lengths agree. Only the files
    the caller may see count (``allowed_keys``), like every library
    listing.
 3. **The pick.** The edition holding most of the album's songs comes
@@ -437,11 +441,25 @@ def _spelling_key(title: Any) -> str:
     (``#``, ``...``) is compared as written. ``''`` for no title."""
 
     text = ' '.join(str(title or '').split())
-    spaced = ''.join(ch if ch.isalnum() else ' ' for ch in fold_text(text))
-    words = {
+    return ' '.join(sorted(_title_words(text))) or text.casefold()
+
+
+def _title_words(title: Any) -> frozenset[str]:
+    """The words of *title* as :func:`_spelling_key` compares them."""
+
+    spaced = ''.join(
+        ch if ch.isalnum() else ' ' for ch in fold_text(str(title or ''))
+    )
+    return frozenset(
         word for word in spaced.split() if not word.startswith('remaster')
-    }
-    return ' '.join(sorted(words)) or text.casefold()
+    )
+
+
+def _number(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
 
 
 def _closest(
@@ -473,11 +491,16 @@ class _AlbumSongs:
         self._songs = LibrarySongs(rows)
         self._by_key: dict[str, list[tuple[str, float]]] = {}
         self._by_spelling: dict[str, list[tuple[str, float]]] = {}
+        self._by_place: dict[int, list[tuple[str, float, frozenset[str]]]] = {}
         for row in rows:
             file = str(row.get('file') or '').replace('\\', '/')
             if not file:
                 continue
             held = (file, _length(row.get('duration')))
+            place = _number(row.get('track_number'))
+            words = _title_words(row.get('title'))
+            if place and words:
+                self._by_place.setdefault(place, []).append((*held, words))
             key = song_identity({
                 'artists': row.get('artist'),
                 'name': row.get('title'),
@@ -511,6 +534,30 @@ class _AlbumSongs:
 
         return _closest(
             self._by_spelling.get(_spelling_key(song.get('name')), ()),
+            _length(song.get('duration')),
+            taken,
+        )
+
+    def version_at_its_place(
+        self, song: dict[str, Any], taken: Collection[str]
+    ) -> Optional[str]:
+        """The album's file at *song*'s own track number whose title is
+        the song's with words added or left out, else ``None``: two
+        catalogues don't name a version alike (``Bella Ciao`` and ``Bella
+        Ciao (Versione italiana)``, ``Flag of Hate (EP Version)`` and
+        ``Flag of Hate``). Never one of *taken*."""
+
+        words = _title_words(song.get('name'))
+        if not words:
+            return None
+        return _closest(
+            (
+                (file, length)
+                for file, length, other in self._by_place.get(
+                    _number(song.get('track_number')), ()
+                )
+                if words <= other or other <= words
+            ),
             _length(song.get('duration')),
             taken,
         )
@@ -549,13 +596,14 @@ def rank_editions(
     for edition in editions:
         found = [songs.file_for(song) for song in edition['tracks']]
         files = {file for file in found if file}
-        for index, song in enumerate(edition['tracks']):
-            if not found[index]:
-                # Spelled differently in the tag; only a file that is
-                # none of the edition's other songs.
-                found[index] = songs.spelled_alike(song, files)
-                if found[index]:
-                    files.add(found[index])
+        # Spelled differently in the tag, then a version only one side
+        # names; only a file that is none of the edition's other songs.
+        for alike in (songs.spelled_alike, songs.version_at_its_place):
+            for index, song in enumerate(edition['tracks']):
+                if not found[index]:
+                    found[index] = alike(song, files)
+                    if found[index]:
+                        files.add(found[index])
         tracks: list[dict[str, Any]] = []
         for song, file in zip(edition['tracks'], found):
             track = {**song, **joining, 'owned': bool(file)}
