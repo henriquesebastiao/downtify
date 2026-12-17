@@ -26,7 +26,7 @@ from loguru import logger
 from downtify.library import album_covers
 from downtify.library.catalog import list_library_entries
 from downtify.library.paths import locate_library_file
-from downtify.maintenance import gate
+from downtify.maintenance import gate, jobs
 from downtify.monitor import core as monitor
 from downtify.playlists import cover_upgrade
 from downtify.services import state as app_state
@@ -132,6 +132,31 @@ def starter(look_only: bool) -> Callable[[], dict[str, Any]]:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     return start
+
+
+def _build_cover_upgrade(options: dict[str, Any]) -> Callable[[], Any]:
+    """The start of a run made from its saved options: one whose turn
+    comes after a restart, or one the Maintenance page asked for (it
+    sends none, and its button upgrades the covers)."""
+
+    return starter(bool(options.get('look_only', False)))
+
+
+# The coordinator only gives a turn to a kind it finds in the registry.
+jobs.register(
+    jobs.JobSpec(
+        'cover_upgrade',
+        'Upgrade playlist and album covers',
+        'Maintenance',
+        'covers',
+        'Covers',
+        # The Doctor shows the check (its "Covers" section).
+        section='doctor',
+        build=_build_cover_upgrade,
+        # Listing the library can take a while: a worker thread.
+        on_loop=False,
+    )
+)
 
 
 def refuse_if_running() -> None:
