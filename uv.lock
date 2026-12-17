@@ -1395,14 +1395,14 @@ wheels = [
 
 [[package]]
 name = "mdit-py-plugins"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "markdown-it-py" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ad/a4/77a4e1be19fd9b08993c76d5e54979ac836b327754f1f5fecfed1b56cc67/mdit_py_plugins-0.7.0.tar.gz", hash = "sha256:26d2179227aaf4d1dc7acffe7a738cbd15cade6b5a61cff0a2cbf9fed93efede", size = 51268, upload-time = "2026-11-10T16:29:31.081Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/89/fdbd5e6b47375564709eacb00d1c546e5f707d2a4e834e40ba8e7f77460d/mdit_py_plugins-0.8.0.tar.gz", hash = "sha256:7a6e8cfb7e01906ea60ac6d81b2375090a06e32484fcf2f6aa55dd56b00c3c26", size = 56997, upload-time = "2026-12-16T17:23:38.819Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/d3/d07e61326f150944ead0da9d0b39fb20d7fa367bbc951b10fca6bb1c7382/mdit_py_plugins-0.7.0-py3-none-any.whl", hash = "sha256:7f8e30403f3dd8bfe3afcdcbc6e61066d3f2e714167507b9c26eb385ec399353", size = 72937, upload-time = "2026-11-10T16:29:29.847Z" },
+    { url = "https://files.pythonhosted.org/packages/14/48/4e237c2bdf843b527a6f5ef23681974335ff92653b5729290d9d44539916/mdit_py_plugins-0.8.0-py3-none-any.whl", hash = "sha256:f8a0ef23a46fd7f647512f9df77b66aefeabd9909ac0fa384ccfa5619c06f31d", size = 78930, upload-time = "2026-12-16T17:23:37.525Z" },
 ]
 
 [[package]]
@@ -1539,7 +1539,7 @@ wheels = [
 
 [[package]]
 name = "posthog"
-version = "8.17.7"
+version = "8.17.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "distro" },
@@ -1547,9 +1547,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d3/3f/b921b7b168eecf1bfcb374975b67c87204c299c48777db032d993ac82203/posthog-8.17.7.tar.gz", hash = "sha256:9d7af7e46dd0f73c934d28c0d4f3055c3609a7a77f171ef63596cd90b2b79d58", size = 602624, upload-time = "2026-12-16T06:01:20.237Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/51/3f/d19a6a7e8f928a9cd482fd93d7b7b28f10b8a350f0689521aa0d7bac2102/posthog-8.17.8.tar.gz", hash = "sha256:f378c68ef1139f61c61c60ae41de97a87f99f80db6c100cca3aa387f98cee151", size = 602695, upload-time = "2026-12-16T20:01:59.548Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e3/6e/dd163c044b1b03d7d9b7d00c259e23ba78b63721f0da0d82a86b40d4d19f/posthog-8.17.7-py3-none-any.whl", hash = "sha256:fc47354be976a15981b4bca7e0e4bdaa21f72057368d098ba96c6e19ae093c91", size = 685433, upload-time = "2026-12-16T06:01:17.754Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/1a/f41f01102ff035269aa1ef04b8da0f2c2f834ba015da37c6c026255742f3/posthog-8.17.8-py3-none-any.whl", hash = "sha256:c85ed882c8f5cdd8c5b976f2155ffe633db9ede011ec63115988e0983782f394", size = 685480, upload-time = "2026-12-16T20:01:57.24Z" },
 ]
 
 [[package]]
