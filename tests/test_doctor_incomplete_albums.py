@@ -315,6 +315,43 @@ def test_the_check_decides_each_album_as_complete_album_does(monkeypatch):
     assert mezzanine['editions'] == 2
 
 
+def test_an_album_whose_songs_are_only_spelled_differently_is_complete():
+    entries = [
+        _row('J.B.O.', 'Nur die Besten werden alt', 'Ansage', 15.6),
+        # No letter or digit to compare.
+        _row('J.B.O.', 'Nur die Besten werden alt', '#', 14.3),
+        # Tagged with the version twice.
+        _row(
+            'Iron Maiden',
+            'Ed Hunter',
+            'Iron Maiden (Live at Long Beach Arena) [1998 Remaster] '
+            '(Live at Long Beach Arena; 1998 Remaster)',
+            260.4,
+        ),
+        _row('Iron Maiden', 'Ed Hunter', 'The Trooper (1998 Remaster)', 250.7),
+    ]
+    catalogue = Catalogue([
+        _edition(
+            '1',
+            'J.B.O.',
+            'Nur die Besten werden alt',
+            [('Ansage', 16), ('#', 14)],
+        ),
+        _edition(
+            '2',
+            'Iron Maiden',
+            'Ed Hunter',
+            [
+                ('Iron Maiden (Live at Long Beach Arena; 1998 Remaster)', 260),
+                ('The Trooper (1998 Remaster)', 250),
+            ],
+        ),
+    ])
+    result = _check(entries, catalogue)
+    assert result['albums'] == []
+    assert result['counts']['complete'] == 2
+
+
 def test_the_check_reads_fewer_editions_and_the_dialog_reads_them_all(
     store,
 ):

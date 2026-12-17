@@ -295,6 +295,79 @@ def test_a_length_a_few_seconds_off_still_counts(library):
     assert _owned(candidate) == ['Angel', 'Risingson', 'Teardrop']
 
 
+def test_a_title_without_letters_or_digits_still_counts(library):
+    # J.B.O.'s "#", Parkway Drive's "...": the song key has nothing of
+    # them to compare.
+    library.extend([_row('#', 14.3), _row('...', 72.9)])
+    catalogues = FakeCatalogues([
+        _edition('1', ALBUM, [('#', 14), ('...', 72), ('***', 15)]),
+    ])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['#', '...']
+
+
+def test_a_title_spelled_another_way_still_counts(library):
+    library.extend([
+        # Tagged with the version twice, in two catalogues' spellings.
+        _row(
+            'Angel (Live at Brixton) [2019 Remaster] '
+            '(Live at Brixton; 2019 Remaster)',
+            380,
+        ),
+        _row('Teardrop (Epic Version) (Epic Version)', 330),
+        # The catalogue says it is remastered, the tag only the year.
+        _row('Exchange (2016)', 251),
+    ])
+    catalogues = FakeCatalogues([
+        _edition(
+            '1',
+            ALBUM,
+            [
+                ('Angel (Live at Brixton; 2019 Remaster)', 379),
+                ('Teardrop (Epic Version)', 330),
+                ('Exchange (2016 Remastered)', 251),
+                ('Risingson', 298),
+            ],
+        ),
+    ])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == [
+        'Angel (Live at Brixton; 2019 Remaster)',
+        'Teardrop (Epic Version)',
+        'Exchange (2016 Remastered)',
+    ]
+    assert candidate['owned_count'] == 3
+
+
+def test_a_song_credited_to_someone_else_first_still_counts(library):
+    library.extend([
+        # The album's own song, its singer credited first in the tag.
+        _row(
+            'Teardrop',
+            331,
+            artist='Elizabeth Fraser',
+            artists=['Elizabeth Fraser', ARTIST],
+        ),
+        # Too far off: another recording, whoever is credited.
+        _row('Exchange', 270, artist='Horace Andy', artists=['Horace Andy']),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['Teardrop']
+
+
+def test_a_file_is_not_borrowed_from_another_song_of_the_edition(library):
+    # Two bands on one album, each with an "Intro" of about the same
+    # length; the library has the second one's.
+    library.append(_row('Intro', 62, artist='Band B', artists=['Band B']))
+    edition = _edition('1', ALBUM, [('Intro', 60), ('Intro', 62)])
+    edition['tracks'][0]['artists'] = ['Band A']
+    edition['tracks'][1]['artists'] = ['Band B']
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert [t['owned'] for t in candidate['tracks']] == [False, True]
+    assert candidate['owned_count'] == 1
+
+
 def _request(user_id: int, role: str = 'user') -> Request:
     principal = Principal('device', 'client', '', user_id, f'u{user_id}', role)
     return Request({
