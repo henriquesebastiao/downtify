@@ -2933,8 +2933,11 @@ def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
 
     store = _youtube_ready(monkeypatch, tmp_path)
     store.upsert_found([
-        {'file': 'a.mp3', 'status': 'failed'},
-        {'file': 'b.mp3', 'status': 'failed'},
+        {'file': 'a.mp3', 'status': 'failed', 'reason': 'no_results'},
+        {'file': 'b.mp3', 'status': 'failed', 'reason': 'weak_match'},
+        # Not a verdict on slskd's copies: Recheck leaves it, and so
+        # does the header.
+        {'file': 'e.mp3', 'status': 'failed', 'reason': 'search_failed'},
         {'file': 'c.mp3'},
         {'file': 'd.mp3', 'status': 'upgraded'},
     ])
@@ -2942,7 +2945,8 @@ def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
     body = client.get('/api/maintenance').json()
     assert body['sections']['youtube-upgrade'] == {'count': 2}
 
-    # A store that has looked at files and found none failed says 0.
+    # A store that has looked at files and found none without a copy
+    # says 0.
     store.finish('a.mp3', 'upgraded')
     store.finish('b.mp3', 'upgraded')
     maintenance_routes.forget_section_counts()
@@ -3015,13 +3019,17 @@ def test_section_counts_are_kept_a_few_seconds(client, rig, monkeypatch):
             calls.append('counts')
             return {'failed': 5, 'upgraded': 1}
 
+        def count_no_copy(self):  # noqa: PLR6301
+            calls.append('count_no_copy')
+            return 5
+
     monkeypatch.setattr(app_state.state, 'youtube_upgrade', Store())
     maintenance_routes.forget_section_counts()
     first = client.get('/api/maintenance').json()['sections']
     second = client.get('/api/maintenance').json()['sections']
     assert first == second
     assert first['youtube-upgrade'] == {'count': 5}
-    assert calls == ['counts']
+    assert calls == ['counts', 'count_no_copy']
 
 
 def _upgrade_db(tmp_path, monkeypatch):

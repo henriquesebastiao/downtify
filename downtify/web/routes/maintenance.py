@@ -223,7 +223,9 @@ def _library_upgrade_count() -> Optional[int]:
 
 
 def _youtube_upgrade_count() -> Optional[int]:
-    """Files the YouTube upgrade found no slskd copy for (``failed``).
+    """Files the YouTube upgrade found no acceptable slskd copy for,
+    the songs Recheck can look at again: a failed search or download is
+    not counted (it is no verdict on slskd's copies).
 
     None until it has looked at any file (no rows at all), so a fresh
     server doesn't say "0 without a slskd copy"."""
@@ -231,10 +233,9 @@ def _youtube_upgrade_count() -> Optional[int]:
     store = getattr(app_state.state, 'youtube_upgrade', None)
     if store is None:
         return None
-    counts = store.counts()
-    if not counts:
+    if not store.counts():
         return None
-    return int(counts.get('failed') or 0)
+    return store.count_no_copy()
 
 
 def _low_bitrate_count() -> Optional[int]:

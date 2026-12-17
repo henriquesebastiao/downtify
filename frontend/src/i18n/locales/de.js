@@ -505,6 +505,11 @@ export default {
       other: 'Der KI-Helfer hat {count} Vorschläge',
     },
     editInSettings: 'In den Einstellungen ändern',
+    slskdNeeds:
+      'Braucht mindestens {kbps} kbps (deine slskd-Mindestbitrate gilt hier nicht)',
+    slskdAvoid: 'Zu vermeidende Formate: {formats}',
+    slskdAvoidNone: 'keine',
+    slskdLength: 'Länge innerhalb von {seconds} s oder {percent} %',
   },
   nav: {
     main: 'Hauptmenü',
