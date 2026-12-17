@@ -14,6 +14,7 @@ vi.mock('/src/components/ui/AppIcon.vue', () => ({
 import YoutubeQualityInfo from '../components/settings/YoutubeQualityInfo.vue'
 import { useSettingsManager } from '../model/settings'
 import en from '../i18n/locales/en.js'
+import viewSource from '../views/SettingsView.vue?raw'
 
 const render = () => renderToString(createSSRApp(YoutubeQualityInfo))
 // The rendered HTML escapes apostrophes.
@@ -53,5 +54,37 @@ describe('keep YouTube original setting', () => {
       'Keep YouTube’s original audio'
     )
     expect(en.settings.keepYoutubeOriginalHint).toContain('Opus')
+  })
+})
+
+describe('hints next to the format, bitrate and keep-original rows', () => {
+  const view = viewSource.replace(/\r\n/g, '\n')
+
+  it('Format and Bitrate hints change while the original is kept', () => {
+    expect(view).toMatch(
+      /s\.keep_youtube_original\s*\?\s*t\('settings\.formatKeepYoutubeHint'\)/
+    )
+    expect(view).toMatch(
+      /s\.keep_youtube_original\s*\?\s*t\('settings\.bitrateKeepYoutubeHint'\)/
+    )
+    expect(en.settings.formatKeepYoutubeHint).toBe(
+      'Used for other sources; YouTube songs keep their original audio.'
+    )
+    expect(en.settings.bitrateKeepYoutubeHint).toBe(
+      'Not used for YouTube songs while their original audio is kept.'
+    )
+  })
+
+  it('the toggle is dimmed with a note when the format is Original', () => {
+    const row = view.slice(
+      view.indexOf("t('settings.keepYoutubeOriginal')"),
+      view.indexOf('<YoutubeQualityInfo')
+    )
+    expect(row).toContain("s.format === 'original'")
+    expect(row).toContain('keepYoutubeOriginalCovered')
+    expect(row).toContain('pointer-events-none opacity-40')
+    expect(en.settings.keepYoutubeOriginalCovered).toBe(
+      'Already covered: the Original format keeps every source’s own audio.'
+    )
   })
 })

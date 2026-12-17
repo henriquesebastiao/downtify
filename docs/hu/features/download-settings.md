@@ -51,7 +51,7 @@ Ha bekapcsolod az eredeti megtartását (vagy megváltoztatod a **Formátum**ot)
 
 ## Kerülendő formátumok
 
-A letöltések soha nem hoznak a könyvtárba ilyen formátumú fájlt, bármelyik forrásból. Az slskd kihagyja ezeket a választáskor, bármit mond a saját [minőségi létrája](slskd-navidrome.md#the-quality-ladder), és ha egy forrás mégis ilyet ad (a Deemix, vagy egy fájl, amely már megvolt az slskd-nél), az úgy számít, mintha semmit sem talált volna, és a következő forrás jön. A YouTube- és SoundCloud-letöltések a fenti **Formátum**ra alakulnak, így sosem adnak ilyet. Maga a letöltési formátum nem kerülhető el. A könyvtárban már meglévő fájlokat a Doctor **Átalakítandó formátumok** része alakítja át.
+A letöltések soha nem hoznak a könyvtárba ilyen formátumú fájlt, bármelyik forrásból. Az slskd kihagyja ezeket a választáskor, bármit mond a saját [minőségi létrája](slskd-navidrome.md#the-quality-ladder), és ha egy forrás mégis ilyet ad (a Deemix, vagy egy fájl, amely már megvolt az slskd-nél), az úgy számít, mintha semmit sem talált volna, és a következő forrás jön. A YouTube- és SoundCloud-letöltések a fenti **Formátum**ra alakulnak, így sosem adnak ilyet. Maga a letöltési formátum nem kerülhető el. A könyvtárban már meglévő fájlokat a Doctor **Átalakítandó formátumok** része alakítja át. A kivétel a **A YouTube eredeti hangjának megtartása**: bekapcsolva a YouTube-dalok nem lesznek átalakítva, de kerülendő formátumot soha nem tart meg.
 
 ## Letöltött hang ellenőrzése
 

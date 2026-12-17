@@ -256,7 +256,7 @@ def youtube_original_spec(avoid_formats: Iterable[str]) -> Optional[str]:
     choices = [spec for fmt, spec in _ORIGINAL_CHOICES if fmt not in avoid]
     if not choices:
         return None
-    return '/'.join([*choices, 'bestaudio'])
+    return '/'.join([*choices, 'bestaudio', 'best'])
 
 
 def _audio_bit_rate(metadata: dict[str, Any]) -> Optional[float]:

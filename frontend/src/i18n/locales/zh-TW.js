@@ -2530,6 +2530,10 @@ export default {
     keepYoutubeOriginal: '保留 YouTube 的原始音訊',
     keepYoutubeOriginalHint:
       '開啟：YouTube 歌曲保留自己的 Opus（若 Opus 在「要避免的格式」中則保留 M4A），不做轉換，上方的下載格式只適用於其他來源。關閉：YouTube 歌曲會轉換成下載格式。',
+    formatKeepYoutubeHint: '用於其他來源；YouTube 歌曲保留原始音訊。',
+    bitrateKeepYoutubeHint: '保留原始音訊期間，YouTube 歌曲不使用此項。',
+    keepYoutubeOriginalCovered:
+      '已涵蓋：「原始」格式會保留每個來源自己的音訊。',
     bitrateLossless: 'FLAC 為無損格式，不使用此設定。',
     bitrateOriginal: '保留原始音訊格式時不使用此設定。',
     avoidFormats: '避免的格式',

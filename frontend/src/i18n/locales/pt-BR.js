@@ -2688,6 +2688,12 @@ export default {
     keepYoutubeOriginal: 'Manter o áudio original do YouTube',
     keepYoutubeOriginalHint:
       'Ligado: as músicas do YouTube mantêm o próprio Opus (ou M4A quando o Opus está em Formatos a evitar) sem conversão, e o formato de download acima passa a valer só para as outras fontes. Desligado: as músicas do YouTube são convertidas para o formato de download.',
+    formatKeepYoutubeHint:
+      'Usado para as outras fontes; as músicas do YouTube mantêm o áudio original.',
+    bitrateKeepYoutubeHint:
+      'Não usado para músicas do YouTube enquanto o áudio original for mantido.',
+    keepYoutubeOriginalCovered:
+      'Já coberto: o formato Original mantém o áudio próprio de cada fonte.',
     bitrateLossless: 'Não usado para FLAC, que é sem perdas.',
     bitrateOriginal: 'Não usado ao manter o formato de áudio original.',
     avoidFormats: 'Formatos a evitar',

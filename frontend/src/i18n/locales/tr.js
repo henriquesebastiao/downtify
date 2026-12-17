@@ -2657,6 +2657,12 @@ export default {
     keepYoutubeOriginal: 'YouTube’un orijinal sesini sakla',
     keepYoutubeOriginalHint:
       'Açık: YouTube şarkıları kendi Opus’unu (Opus, Kaçınılacak biçimler içindeyse M4A) dönüştürmeden saklar ve yukarıdaki indirme biçimi yalnızca diğer kaynaklar için geçerli olur. Kapalı: YouTube şarkıları indirme biçimine dönüştürülür.',
+    formatKeepYoutubeHint:
+      'Diğer kaynaklar için kullanılır; YouTube şarkıları orijinal sesini korur.',
+    bitrateKeepYoutubeHint:
+      'Orijinal ses saklandığı sürece YouTube şarkıları için kullanılmaz.',
+    keepYoutubeOriginalCovered:
+      'Zaten kapsanıyor: Orijinal biçimi her kaynağın kendi sesini saklar.',
     bitrateLossless: 'Kayıpsız olan FLAC için kullanılmaz.',
     bitrateOriginal: 'Orijinal ses biçimi korunurken kullanılmaz.',
     avoidFormats: 'Kaçınılacak biçimler',

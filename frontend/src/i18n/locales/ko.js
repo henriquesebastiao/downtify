@@ -2647,6 +2647,12 @@ export default {
     keepYoutubeOriginal: 'YouTube 원본 오디오 유지',
     keepYoutubeOriginalHint:
       '켜면: YouTube 곡은 변환 없이 고유의 Opus(Opus가 피할 포맷에 있으면 M4A)를 유지하며, 위의 다운로드 포맷은 다른 소스에만 적용됩니다. 끄면: YouTube 곡이 다운로드 포맷으로 변환됩니다.',
+    formatKeepYoutubeHint:
+      '다른 소스에 사용됩니다. YouTube 곡은 원본 오디오를 유지합니다.',
+    bitrateKeepYoutubeHint:
+      '원본 오디오를 유지하는 동안 YouTube 곡에는 사용되지 않습니다.',
+    keepYoutubeOriginalCovered:
+      '이미 적용 중: 원본 형식은 모든 소스의 고유 오디오를 유지합니다.',
     bitrateLossless: '무손실 포맷인 FLAC에는 적용되지 않습니다.',
     bitrateOriginal: '원본 오디오 포맷을 유지할 때는 적용되지 않습니다.',
     avoidFormats: '피할 형식',

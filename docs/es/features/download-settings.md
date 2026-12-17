@@ -51,7 +51,7 @@ Activar «conservar el original» (o cambiar el **Formato**) y volver a descarga
 
 ## Formatos a evitar
 
-Las descargas nunca traen a tu biblioteca un archivo en estos formatos, sea cual sea la fuente. slskd deja fuera esos archivos al elegir uno, diga lo que diga su [escalera de calidad](slskd-navidrome.md#the-quality-ladder), y una fuente que entregue uno igualmente (Deemix, o un archivo que slskd ya tenía) cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Las descargas de YouTube y SoundCloud se convierten al **Formato** de arriba, así que nunca producen uno. El formato de descarga no se puede evitar. Los archivos que ya están en la biblioteca se convierten con **Formatos a convertir** del Doctor.
+Las descargas nunca traen a tu biblioteca un archivo en estos formatos, sea cual sea la fuente. slskd deja fuera esos archivos al elegir uno, diga lo que diga su [escalera de calidad](slskd-navidrome.md#the-quality-ladder), y una fuente que entregue uno igualmente (Deemix, o un archivo que slskd ya tenía) cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Las descargas de YouTube y SoundCloud se convierten al **Formato** de arriba, así que nunca producen uno. El formato de descarga no se puede evitar. Los archivos que ya están en la biblioteca se convierten con **Formatos a convertir** del Doctor. La excepción es **Conservar el audio original de YouTube**: con ella activada, las canciones de YouTube no se convierten, pero nunca conserva un formato a evitar.
 
 ## Comprobar el audio descargado
 

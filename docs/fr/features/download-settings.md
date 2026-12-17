@@ -51,7 +51,7 @@ Activer « garder l’original » (ou changer le **Format**) puis retélécharge
 
 ## Formats à éviter
 
-Les téléchargements n’ajoutent jamais à ta bibliothèque un fichier dans ces formats, quelle que soit la source. slskd écarte ces fichiers quand il en choisit un, quoi que dise son [échelle de qualité](slskd-navidrome.md#the-quality-ladder), et une source qui en fournit un quand même (Deemix, ou un fichier que slskd avait déjà) compte comme n’ayant rien trouvé, et la source suivante est essayée. Les téléchargements YouTube et SoundCloud sont convertis au **Format** ci-dessus, ils n’en produisent donc jamais. Le format de téléchargement lui-même ne peut pas être évité. Les fichiers déjà dans la bibliothèque se convertissent avec **Formats à convertir** du Docteur.
+Les téléchargements n’ajoutent jamais à ta bibliothèque un fichier dans ces formats, quelle que soit la source. slskd écarte ces fichiers quand il en choisit un, quoi que dise son [échelle de qualité](slskd-navidrome.md#the-quality-ladder), et une source qui en fournit un quand même (Deemix, ou un fichier que slskd avait déjà) compte comme n’ayant rien trouvé, et la source suivante est essayée. Les téléchargements YouTube et SoundCloud sont convertis au **Format** ci-dessus, ils n’en produisent donc jamais. Le format de téléchargement lui-même ne peut pas être évité. Les fichiers déjà dans la bibliothèque se convertissent avec **Formats à convertir** du Docteur. L’exception est **Garder l’audio d’origine de YouTube** : activée, les morceaux YouTube ne sont pas convertis, mais elle ne garde jamais un format à éviter.
 
 ## Vérifier l’audio téléchargé
 

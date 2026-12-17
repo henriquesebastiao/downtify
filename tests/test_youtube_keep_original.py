@@ -46,7 +46,7 @@ _SONG = {
     'cover_url': 'https://example.com/cover.jpg',
 }
 
-_OPUS_FIRST = 'bestaudio[acodec=opus]/bestaudio[ext=m4a]/bestaudio'
+_OPUS_FIRST = 'bestaudio[acodec=opus]/bestaudio[ext=m4a]/bestaudio/best'
 
 
 class _Captured(Exception):
@@ -180,7 +180,7 @@ def test_on_with_opus_avoided_takes_m4a(tmp_path, monkeypatch):
         tmp_path, monkeypatch, keep_youtube_original=True, slskd_settings=avoid
     )
 
-    assert opts['format'] == 'bestaudio[ext=m4a]/bestaudio'
+    assert opts['format'] == 'bestaudio[ext=m4a]/bestaudio/best'
     assert pp._copy_only is True
 
     found, calls = _fetch(
@@ -205,7 +205,7 @@ def test_on_with_m4a_avoided_keeps_opus_only(tmp_path, monkeypatch):
         slskd_settings={'avoid_formats': ['m4a']},
     )
 
-    assert opts['format'] == 'bestaudio[acodec=opus]/bestaudio'
+    assert opts['format'] == 'bestaudio[acodec=opus]/bestaudio/best'
 
 
 def test_on_with_both_avoided_converts(tmp_path, monkeypatch):

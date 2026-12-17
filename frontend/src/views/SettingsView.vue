@@ -383,7 +383,9 @@
                 :description="
                   s.format === 'original'
                     ? t('settings.formatOriginalHint')
-                    : t('settings.formatHint')
+                    : s.keep_youtube_original
+                      ? t('settings.formatKeepYoutubeHint')
+                      : t('settings.formatHint')
                 "
               >
                 <UiSegmented
@@ -407,7 +409,9 @@
                     ? t('settings.bitrateOriginal')
                     : s.format === 'flac'
                       ? t('settings.bitrateLossless')
-                      : t('settings.bitrateHint')
+                      : s.keep_youtube_original
+                        ? t('settings.bitrateKeepYoutubeHint')
+                        : t('settings.bitrateHint')
                 "
               >
                 <UiSegmented
@@ -428,10 +432,19 @@
               </SettingRow>
               <SettingRow
                 :label="t('settings.keepYoutubeOriginal')"
-                :description="t('settings.keepYoutubeOriginalHint')"
+                :description="
+                  s.format === 'original'
+                    ? t('settings.keepYoutubeOriginalCovered')
+                    : t('settings.keepYoutubeOriginalHint')
+                "
               >
                 <UiSwitch
                   v-model="s.keep_youtube_original"
+                  :class="
+                    s.format === 'original'
+                      ? 'pointer-events-none opacity-40'
+                      : ''
+                  "
                   :aria-label="t('settings.keepYoutubeOriginal')"
                 />
               </SettingRow>

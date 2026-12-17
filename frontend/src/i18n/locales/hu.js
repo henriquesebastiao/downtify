@@ -2693,6 +2693,12 @@ export default {
     keepYoutubeOriginal: 'A YouTube eredeti hangjának megtartása',
     keepYoutubeOriginalHint:
       'Be: a YouTube-dalok megtartják a saját Opusukat (vagy M4A-t, ha az Opus az Kerülendő formátumok között van) átalakítás nélkül, a fenti letöltési formátum pedig csak a többi forrásra vonatkozik. Ki: a YouTube-dalok a letöltési formátumba lesznek átalakítva.',
+    formatKeepYoutubeHint:
+      'Más forrásokra érvényes; a YouTube-dalok megtartják az eredeti hangjukat.',
+    bitrateKeepYoutubeHint:
+      'A YouTube-dalokra nem érvényes, amíg az eredeti hangjuk megmarad.',
+    keepYoutubeOriginalCovered:
+      'Már le van fedve: az Eredeti formátum minden forrás saját hangját megtartja.',
     bitrateLossless: 'FLAC-nál nem használt, mert veszteségmentes.',
     bitrateOriginal: 'Az eredeti hangformátum megtartásakor nem használatos.',
     avoidFormats: 'Kerülendő formátumok',
