@@ -1369,8 +1369,34 @@ export default {
     videoLyric: 'Видео с текстом',
     videoArtistsNote:
       'Поиск идёт только по песням артистов, указанных в разделе Настройки → Загрузки и файлы → Клипы.',
+    music_video_check: 'Проверить сохранённые клипы',
+    music_video_checkHint:
+      'Читает название каждого сохранённого клипа на YouTube и показывает те, что не являются клипом песни. Ничего не скачивается.',
+    videoCheckButton: 'Проверить сохранённые видео',
+    videoFlaggedButton: 'Сохранённые видео для просмотра ({count})',
+    videoCheckHint:
+      'Видео, сохранённое до того, как playthrough-ролики и загрузки «official audio» стали различаться, может оказаться таким. «Проверить сохранённые видео» читает название каждого сохранённого видео на YouTube, показывает такие и отмечает концертные. Ничего не скачивается.',
+    videoCheckNote:
+      'Здесь ничего не скачивается и не меняется: проверка только читает название каждого сохранённого видео на YouTube. Что делать с показанными, вы решаете потом.',
+    videoCheckWorking: 'Проверка сохранённых клипов',
+    videoCheckPaused: 'Проверка приостановлена',
+    videoCheckDone: 'Проверка завершена',
+    videoCheckCancelled: 'Проверка остановлена',
+    videoCheckChecked: 'Проверено',
+    videoCheckSkipped: 'Не проверено',
+    videoFlaggedTitle: 'Сохранённые видео для просмотра',
+    videoFlaggedHint:
+      'Судя по названию на YouTube, ни одно из них не является клипом песни. Удалите его, удалите и поищите другое или оставьте как есть.',
+    videoFlaggedOther: 'Playthrough и т. п.',
+    videoFlaggedAudio: 'Только звук',
+    videoFlaggedNone: 'Смотреть нечего.',
+    videoKeep: 'Оставить',
+    videoRemove: 'Удалить видео',
+    videoLookAgain: 'Искать другое ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Поиск клипа',
     stageVideoDownload: 'Скачивание клипа',
+    stageVideoCheck: 'Чтение названия видео',
     loadFailed: 'Не удалось загрузить обновление библиотеки',
   },
   stats: {
@@ -4378,6 +4404,7 @@ export default {
       'Убирается только сохранённый файл изображения — больше ничего не затронуто.',
   },
   videos: {
+    live: 'Live',
     watch: 'Смотреть {name}',
     watchedShare: 'Просмотрено',
     listen: 'Слушать песню',

@@ -1264,8 +1264,34 @@ export default {
     videoLyric: 'Vidéo avec paroles',
     videoArtistsNote:
       'Seuls les titres des artistes indiqués dans Paramètres → Téléchargements et fichiers → Clips vidéo sont recherchés.',
+    music_video_check: 'Vérifier les clips enregistrés',
+    music_video_checkHint:
+      'Lit le titre YouTube de chaque clip enregistré et liste ceux qui ne sont pas le clip du morceau. Rien n’est téléchargé.',
+    videoCheckButton: 'Vérifier les vidéos enregistrées',
+    videoFlaggedButton: 'Vidéos enregistrées à examiner ({count})',
+    videoCheckHint:
+      'Une vidéo enregistrée avant que les playthroughs et les « official audio » soient distingués peut en faire partie. « Vérifier les vidéos enregistrées » lit le titre YouTube de chaque vidéo enregistrée, liste celles-ci et signale les vidéos live. Rien n’est téléchargé.',
+    videoCheckNote:
+      'Rien n’est téléchargé ni modifié ici : la vérification lit seulement le titre YouTube de chaque vidéo enregistrée. Vous décidez ensuite du sort de celles qu’elle liste.',
+    videoCheckWorking: 'Vérification des clips enregistrés',
+    videoCheckPaused: 'Vérification en pause',
+    videoCheckDone: 'Vérification terminée',
+    videoCheckCancelled: 'Vérification arrêtée',
+    videoCheckChecked: 'Vérifié',
+    videoCheckSkipped: 'Non vérifié',
+    videoFlaggedTitle: 'Vidéos enregistrées à examiner',
+    videoFlaggedHint:
+      'D’après son titre sur YouTube, aucune de ces vidéos n’est le clip du morceau. Supprimez-la, supprimez-la et cherchez-en une autre, ou gardez-la telle quelle.',
+    videoFlaggedOther: 'Playthrough ou similaire',
+    videoFlaggedAudio: 'Audio seul',
+    videoFlaggedNone: 'Rien à examiner.',
+    videoKeep: 'Garder',
+    videoRemove: 'Supprimer la vidéo',
+    videoLookAgain: 'En chercher une autre ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Recherche d’un clip',
     stageVideoDownload: 'Téléchargement du clip',
+    stageVideoCheck: 'Lecture du titre de la vidéo',
     loadFailed: 'Impossible de charger l’amélioration de la bibliothèque',
   },
   stats: {
@@ -4043,6 +4069,7 @@ export default {
       "Cela ne supprime que le fichier image enregistré — rien d'autre n'est affecté.",
   },
   videos: {
+    live: 'Live',
     watch: 'Regarder {name}',
     watchedShare: 'Vu',
     listen: 'Écouter le titre',

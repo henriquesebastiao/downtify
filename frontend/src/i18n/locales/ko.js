@@ -1229,8 +1229,34 @@ export default {
     videoLyric: '가사 비디오',
     videoArtistsNote:
       '설정 → 다운로드 및 파일 → 뮤직비디오에 지정한 아티스트의 곡만 조회합니다.',
+    music_video_check: '저장된 뮤직비디오 확인',
+    music_video_checkHint:
+      '저장된 각 뮤직비디오의 YouTube 제목을 읽고 노래의 뮤직비디오가 아닌 것을 목록으로 보여 줍니다. 아무것도 다운로드하지 않습니다.',
+    videoCheckButton: '저장된 비디오 확인',
+    videoFlaggedButton: '확인할 저장된 비디오 ({count})',
+    videoCheckHint:
+      '플레이스루와 “official audio” 업로드를 구별하기 전에 저장된 비디오가 그런 것일 수 있습니다. “저장된 비디오 확인”은 저장된 각 비디오의 YouTube 제목을 읽어 해당 비디오를 목록으로 보여 주고 라이브 비디오를 표시합니다. 아무것도 다운로드하지 않습니다.',
+    videoCheckNote:
+      '여기서는 아무것도 다운로드하거나 변경하지 않습니다. 확인은 저장된 각 비디오의 YouTube 제목만 읽습니다. 목록에 나온 비디오를 어떻게 할지는 그 뒤에 정합니다.',
+    videoCheckWorking: '저장된 뮤직비디오 확인 중',
+    videoCheckPaused: '확인 일시 중지됨',
+    videoCheckDone: '확인 완료',
+    videoCheckCancelled: '확인 중지됨',
+    videoCheckChecked: '확인함',
+    videoCheckSkipped: '확인 안 함',
+    videoFlaggedTitle: '확인할 저장된 비디오',
+    videoFlaggedHint:
+      'YouTube 제목으로 보면 이 중 어느 것도 노래의 뮤직비디오가 아닙니다. 삭제하거나, 삭제하고 다른 비디오를 찾거나, 그대로 두세요.',
+    videoFlaggedOther: '플레이스루 등',
+    videoFlaggedAudio: '오디오만',
+    videoFlaggedNone: '확인할 항목이 없습니다.',
+    videoKeep: '유지',
+    videoRemove: '비디오 삭제',
+    videoLookAgain: '다른 비디오 찾기 ({count})',
+    videoLive: '라이브',
     stageVideoLookup: '뮤직비디오 검색 중',
     stageVideoDownload: '뮤직비디오 다운로드 중',
+    stageVideoCheck: '비디오 제목을 읽는 중',
     loadFailed: '라이브러리 업그레이드 정보를 불러오지 못했습니다',
   },
   stats: {
@@ -3931,6 +3957,7 @@ export default {
       '저장된 이미지 파일만 삭제되며 다른 데이터에는 영향을 주지 않습니다.',
   },
   videos: {
+    live: '라이브',
     watch: '{name} 보기',
     watchedShare: '시청함',
     listen: '노래 듣기',

@@ -1241,8 +1241,34 @@ export default {
     videoLyric: 'Vídeo com letra',
     videoArtistsNote:
       'Só são pesquisadas músicas dos artistas indicados em Configurações → Downloads e arquivos → Videoclipes.',
+    music_video_check: 'Verificar videoclipes salvos',
+    music_video_checkHint:
+      'Lê o título no YouTube de cada videoclipe salvo e lista os que não são o videoclipe da música. Nada é baixado.',
+    videoCheckButton: 'Verificar vídeos salvos',
+    videoFlaggedButton: 'Vídeos salvos para revisar ({count})',
+    videoCheckHint:
+      'Um vídeo salvo antes de playthroughs e uploads “official audio” serem diferenciados pode ser um deles. “Verificar vídeos salvos” lê o título no YouTube de cada vídeo salvo, lista esses e marca os ao vivo. Nada é baixado.',
+    videoCheckNote:
+      'Aqui nada é baixado nem alterado: a verificação só lê o título no YouTube de cada vídeo salvo. Depois você decide o que acontece com os listados.',
+    videoCheckWorking: 'Verificando videoclipes salvos',
+    videoCheckPaused: 'Verificação pausada',
+    videoCheckDone: 'Verificação concluída',
+    videoCheckCancelled: 'Verificação interrompida',
+    videoCheckChecked: 'Verificado',
+    videoCheckSkipped: 'Não verificado',
+    videoFlaggedTitle: 'Vídeos salvos para revisar',
+    videoFlaggedHint:
+      'Pelo título no YouTube, nenhum destes é o videoclipe da música. Remova, remova e procure outro, ou mantenha como está.',
+    videoFlaggedOther: 'Playthrough ou similar',
+    videoFlaggedAudio: 'Só áudio',
+    videoFlaggedNone: 'Nada para revisar.',
+    videoKeep: 'Manter',
+    videoRemove: 'Remover vídeo',
+    videoLookAgain: 'Procurar outro ({count})',
+    videoLive: 'Ao vivo',
     stageVideoLookup: 'Procurando videoclipe',
     stageVideoDownload: 'Baixando o videoclipe',
+    stageVideoCheck: 'Lendo o título do vídeo',
     loadFailed: 'Não foi possível carregar a melhoria da biblioteca',
   },
   stats: {
@@ -3988,6 +4014,7 @@ export default {
       'Isso só remove o arquivo de imagem salvo — nada mais é afetado.',
   },
   videos: {
+    live: 'Ao vivo',
     watch: 'Assistir {name}',
     watchedShare: 'Assistido',
     listen: 'Ouvir a música',

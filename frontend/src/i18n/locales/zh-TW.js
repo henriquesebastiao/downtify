@@ -1171,8 +1171,34 @@ export default {
       '這裡不會下載或變更任何內容：查詢只列出找到的音樂影片。之後由你選擇要下載哪些。',
     videoLyric: '歌詞影片',
     videoArtistsNote: '只查詢 設定 → 下載與檔案 → 音樂影片 中指定藝人的歌曲。',
+    music_video_check: '檢查已儲存的音樂影片',
+    music_video_checkHint:
+      '讀取每個已儲存音樂影片在 YouTube 上的標題，並列出不是該歌曲音樂影片的那些。不會下載任何內容。',
+    videoCheckButton: '檢查已儲存的影片',
+    videoFlaggedButton: '待查看的已儲存影片（{count}）',
+    videoCheckHint:
+      '在能區分演奏影片（playthrough）和「official audio」上傳之前儲存的影片，可能就是其中之一。「檢查已儲存的影片」會讀取每個已儲存影片在 YouTube 上的標題，列出這些影片，並標出現場影片。不會下載任何內容。',
+    videoCheckNote:
+      '這裡不會下載或變更任何內容：檢查只讀取每個已儲存影片在 YouTube 上的標題。之後由你決定如何處理列出的影片。',
+    videoCheckWorking: '正在檢查已儲存的音樂影片',
+    videoCheckPaused: '檢查已暫停',
+    videoCheckDone: '檢查完成',
+    videoCheckCancelled: '檢查已停止',
+    videoCheckChecked: '已檢查',
+    videoCheckSkipped: '未檢查',
+    videoFlaggedTitle: '待查看的已儲存影片',
+    videoFlaggedHint:
+      '根據 YouTube 上的標題，這些都不是該歌曲的音樂影片。可以刪除、刪除後另找一個，或保持原樣。',
+    videoFlaggedOther: '演奏影片等',
+    videoFlaggedAudio: '僅音訊',
+    videoFlaggedNone: '沒有需要查看的內容。',
+    videoKeep: '保留',
+    videoRemove: '刪除影片',
+    videoLookAgain: '另找一個（{count}）',
+    videoLive: '現場',
     stageVideoLookup: '正在尋找音樂影片',
     stageVideoDownload: '正在下載音樂影片',
+    stageVideoCheck: '正在讀取影片標題',
     loadFailed: '無法載入媒體庫升級',
   },
   stats: {
@@ -3760,6 +3786,7 @@ export default {
     removeArtistArtBody: '這只會移除已儲存的圖片檔案，不影響其他內容。',
   },
   videos: {
+    live: '現場',
     watch: '觀看 {name}',
     watchedShare: '已觀看',
     listen: '收聽歌曲',

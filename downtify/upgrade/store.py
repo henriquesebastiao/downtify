@@ -488,10 +488,30 @@ class LibraryUpgradeDB:
                     }
         return found
 
-    def forget_checks(self) -> int:
+    def forget_checks(
+        self,
+        paths: Optional[Iterable[str]] = None,
+        categories: Iterable[str] = (),
+    ) -> int:
+        """Drop every check, or the *categories* checks of the tracks
+        *paths*: the next run for them looks again. How many were
+        dropped."""
+
         with self._connect() as conn:
-            cur = conn.execute('DELETE FROM library_upgrade_checks')
-            return cur.rowcount
+            if paths is None:
+                return conn.execute(
+                    'DELETE FROM library_upgrade_checks'
+                ).rowcount
+            names = list(categories)
+            dropped = 0
+            for path in paths:
+                for name in names:
+                    dropped += conn.execute(
+                        'DELETE FROM library_upgrade_checks '
+                        'WHERE stored_path = ? AND category = ?',
+                        (path, name),
+                    ).rowcount
+            return dropped
 
 
 def check_is_fresh(

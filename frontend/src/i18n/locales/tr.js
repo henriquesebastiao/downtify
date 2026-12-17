@@ -1237,8 +1237,34 @@ export default {
     videoLyric: 'Şarkı sözü videosu',
     videoArtistsNote:
       'Yalnızca Ayarlar → İndirmeler ve dosyalar → Müzik videoları altında belirtilen sanatçıların şarkıları aranır.',
+    music_video_check: 'Kayıtlı müzik videolarını denetle',
+    music_video_checkHint:
+      'Kayıtlı her müzik videosunun YouTube başlığını okur ve şarkının müzik videosu olmayanları listeler. Hiçbir şey indirilmez.',
+    videoCheckButton: 'Kayıtlı videoları denetle',
+    videoFlaggedButton: 'İncelenecek kayıtlı videolar ({count})',
+    videoCheckHint:
+      'Playthrough’lar ve “official audio” yüklemeleri ayırt edilmeden önce kaydedilmiş bir video bunlardan biri olabilir. “Kayıtlı videoları denetle”, kayıtlı her videonun YouTube başlığını okur, bunları listeler ve canlı olanları belirtir. Hiçbir şey indirilmez.',
+    videoCheckNote:
+      'Burada hiçbir şey indirilmez veya değiştirilmez: denetim yalnızca kayıtlı her videonun YouTube başlığını okur. Listelenenlere ne olacağına sonra siz karar verirsiniz.',
+    videoCheckWorking: 'Kayıtlı müzik videoları denetleniyor',
+    videoCheckPaused: 'Denetim duraklatıldı',
+    videoCheckDone: 'Denetim bitti',
+    videoCheckCancelled: 'Denetim durduruldu',
+    videoCheckChecked: 'Denetlendi',
+    videoCheckSkipped: 'Denetlenmedi',
+    videoFlaggedTitle: 'İncelenecek kayıtlı videolar',
+    videoFlaggedHint:
+      'YouTube başlığına göre bunların hiçbiri şarkının müzik videosu değil. Kaldırın, kaldırıp başka birini arayın ya da olduğu gibi tutun.',
+    videoFlaggedOther: 'Playthrough vb.',
+    videoFlaggedAudio: 'Yalnızca ses',
+    videoFlaggedNone: 'İncelenecek bir şey yok.',
+    videoKeep: 'Tut',
+    videoRemove: 'Videoyu kaldır',
+    videoLookAgain: 'Başka birini ara ({count})',
+    videoLive: 'Canlı',
     stageVideoLookup: 'Müzik videosu aranıyor',
     stageVideoDownload: 'Müzik videosu indiriliyor',
+    stageVideoCheck: 'Videonun başlığı okunuyor',
     loadFailed: 'Kitaplık iyileştirmesi yüklenemedi',
   },
   stats: {
@@ -3960,6 +3986,7 @@ export default {
       'Bu yalnızca kaydedilen görsel dosyasını kaldırır — başka hiçbir şeyi etkilemez.',
   },
   videos: {
+    live: 'Canlı',
     watch: '{name} izle',
     watchedShare: 'İzlendi',
     listen: 'Şarkıyı dinle',

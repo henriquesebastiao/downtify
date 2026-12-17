@@ -141,7 +141,8 @@ def test_official_video_beats_a_closer_upload():
 
 def test_other_versions_and_other_songs_are_left_out():
     rows = [
-        _row('Night Drive (Live at Wembley)', vid='live'),
+        _row('Night Drive (Acoustic)', vid='acoustic'),
+        _row('Night Drive (Drum Playthrough)', vid='playthrough'),
         _row('Night Drive (Lyric Video)', vid='lyric'),
         _row('Night Drive (Official Audio)', vid='audio'),
         _row('Night Drive', vid='other', artist='Someone Else'),
@@ -1041,6 +1042,8 @@ def test_every_candidate_is_ranked_the_likeliest_first():
         'official_02',
         'official_01',
         'fan_upload1',
+        # Filmed on stage: after every music video.
+        'live_take01',
     ]
     assert _pick(rows)['videoId'] == 'official_02'
 
@@ -1318,8 +1321,68 @@ _youtube_title = music_video.youtube_title
         # The song's own words say nothing about the video.
         ('Audio (Official Video)', 'Audio', 'video'),
         ('Lyrics to Live By (Official Video)', 'Lyrics to Live By', 'video'),
-        # Only what the picture is counts here, not which take it is.
+        # A cover is another take, not another picture: not read here.
         ('Night Drive (Official Epic Cover)', 'Night Drive', 'video'),
+        # Someone playing along, a look behind the scenes, a talk: a
+        # video about the song, not its music video.
+        (
+            'Kanonenfieber - Meine Lieben Drum Playthrough',
+            'Meine Lieben',
+            'other',
+        ),
+        (
+            'Kanonenfieber - Heizer Tenner Playthrough',
+            'Heizer Tenner',
+            'other',
+        ),
+        (
+            'Let\'s jam "FLYING MONKEY" | Full band play-through',
+            'Flying Monkey',
+            'other',
+        ),
+        ('Night Drive (Guitar Cam)', 'Night Drive', 'other'),
+        ('Night Drive - Drumcam', 'Night Drive', 'other'),
+        ('Night Drive (Making-of)', 'Night Drive', 'other'),
+        ('The Making of Night Drive', 'Night Drive', 'other'),
+        ('Night Drive (Behind the Scenes)', 'Night Drive', 'other'),
+        ('Night Drive - Rehearsal', 'Night Drive', 'other'),
+        ('Nora Vale about Night Drive (Interview)', 'Night Drive', 'other'),
+        ('Studio Diary #3: Night Drive', 'Night Drive', 'other'),
+        ('Studio Report - Night Drive', 'Night Drive', 'other'),
+        ('Night Drive Guitar Lesson', 'Night Drive', 'other'),
+        ('Night Drive (Isolated Vocals)', 'Night Drive', 'other'),
+        ('Night Drive (Snippet)', 'Night Drive', 'other'),
+        ('Interview (Official Video)', 'Interview', 'video'),
+        # Filmed on stage: still the song, as a live video.
+        ('Night Drive (Live at Wembley)', 'Night Drive', 'live'),
+        (
+            'Kanonenfieber - Z-Vor! (Live at Summer Breeze 2025)',
+            'Z-Vor!',
+            'live',
+        ),
+        ('Der Maulwurf Live in Oberhausen', 'Der Maulwurf', 'live'),
+        (
+            'Kanonenfieber - Dicke Bertha (Live Musicvideo)',
+            'Dicke Bertha',
+            'live',
+        ),
+        (
+            'Kanonenfieber - Die Schlacht bei Tannenberg '
+            '(Live-Musicvideo at Rockharz)',
+            'Die Schlacht bei Tannenberg',
+            'live',
+        ),
+        (
+            'Electric Callboy - NEON live in STUTTGART - TANZNEID WORLD TOUR '
+            '(ON STAGE ONE SHOT)',
+            'NEON',
+            'live',
+        ),
+        # A live song's live video is a live video too...
+        ('Night Drive (Live at Wembley)', 'Night Drive (Live)', 'live'),
+        # ...but "Live" in the song's own name says nothing.
+        ('Live Forever (Official Video)', 'Live Forever', 'video'),
+        ('Live Forever (Live)', 'Live Forever', 'live'),
     ],
 )
 def test_a_title_says_what_a_video_shows(video_title, song_title, kind):
@@ -1500,6 +1563,302 @@ def test_a_lyric_video_named_so_in_the_search_is_ranked_last(monkeypatch):
     found = music_video.find_video(SONG, lyric_videos=True)
     assert found['videoId'] == 'lyric_00002'
     assert found['kind'] == 'lyric'
+
+
+# ── Playthroughs and live videos ─────────────────────────────────────
+
+
+def _ranked(rows: list[dict[str, Any]], **kw: Any) -> list[str]:
+    return [
+        row['videoId']
+        for row in music_video.rank_videos(
+            rows,
+            title=kw.pop('title', 'Night Drive'),
+            artists=['Nora Vale'],
+            duration=200,
+            titles_match=providers.titles_match,
+            artists_overlap=providers.artists_overlap,
+            **kw,
+        )
+    ]
+
+
+def test_a_live_video_comes_after_the_music_video():
+    rows = [
+        _row(
+            'Night Drive (Live at Wembley)',
+            vid='live_000001',
+            seconds=200,
+            videoType=OFFICIAL_TYPE,
+        ),
+        _row('Night Drive (Lyric Video)', vid='lyric_00003', seconds=200),
+        _row(
+            'Night Drive (Official Video)',
+            vid='filmed_0002',
+            seconds=230,
+            videoType=OFFICIAL_TYPE,
+        ),
+    ]
+
+    assert _ranked(rows) == ['filmed_0002', 'live_000001']
+    assert _ranked(rows, lyric_videos=True) == [
+        'filmed_0002',
+        'live_000001',
+        'lyric_00003',
+    ]
+    # Only a live one: that is the song's video then.
+    assert _pick(rows[:1])['videoId'] == 'live_000001'
+
+
+@pytest.mark.parametrize(
+    'title',
+    [
+        'Night Drive LIVE (Offenbach ON STAGE POV)',
+        'Night Drive live in STUTTGART - WORLD TOUR (ON STAGE ONE SHOT)',
+        'Night Drive (Live-Musicvideo at Rockharz)',
+        'Night Drive Live in Oberhausen 2024',
+    ],
+)
+def test_a_live_video_is_the_song_whatever_the_stage(title):
+    assert _ranked([_row(title, vid='live_000002', seconds=210)]) == [
+        'live_000002'
+    ]
+
+
+def test_a_live_song_takes_only_a_live_video():
+    rows = [
+        _row('Night Drive (Live)', vid='live_000003', seconds=200),
+        _row('Night Drive', vid='studio_0001', seconds=200),
+    ]
+
+    assert _ranked(rows, title='Night Drive (Live)') == ['live_000003']
+
+
+def test_another_take_filmed_live_is_still_another_version():
+    rows = [_row('Night Drive (Acoustic Live)', vid='acoustic_01')]
+
+    assert _ranked(rows) == []
+
+
+SONG_DE = {
+    'name': 'Meine Lieben',
+    'artists': ['Kanonenfieber'],
+    'duration': 270,
+}
+
+
+def test_a_playthrough_named_so_on_youtube_is_passed_over(monkeypatch):
+    # YouTube Music lists the drum playthrough under the song's plain
+    # name, as the artist's music video, nearer the song's length than
+    # the lyric video, which it lists likewise.
+    rows = [
+        _row(
+            'Meine Lieben',
+            vid='6KmlC4DGLMo',
+            seconds=272,
+            artist='Kanonenfieber',
+            videoType=OFFICIAL_TYPE,
+        ),
+        _row(
+            'Meine Lieben',
+            vid='Q8blCOFqdVo',
+            seconds=290,
+            artist='Kanonenfieber',
+            videoType=OFFICIAL_TYPE,
+        ),
+    ]
+    checked = _searched(monkeypatch, rows)
+    _titled(
+        monkeypatch,
+        {
+            '6KmlC4DGLMo': 'Kanonenfieber - Meine Lieben Drum Playthrough',
+            'Q8blCOFqdVo': 'Kanonenfieber - Meine Lieben (Lyric Video)',
+        },
+    )
+
+    assert music_video.find_video(SONG_DE) is None
+    found = music_video.find_video(SONG_DE, lyric_videos=True)
+    assert found['videoId'] == 'Q8blCOFqdVo'
+    assert found['kind'] == 'lyric'
+    # Its title settled it: no frames were fetched for the playthrough.
+    assert '6KmlC4DGLMo' not in checked
+
+
+def test_a_live_video_named_so_on_youtube_waits_for_the_music_video(
+    monkeypatch,
+):
+    live = _row(
+        'Night Drive', vid='live_000004', seconds=200, videoType=OFFICIAL_TYPE
+    )
+    _searched(monkeypatch, [live, FILMED_ROW])
+    _titled(monkeypatch, {'live_000004': 'Night Drive (Live at Wembley)'})
+
+    found = music_video.find_video(SONG)
+    assert found['videoId'] == 'filmed_0001'
+    assert found['kind'] == 'video'
+
+
+def test_a_live_video_is_taken_when_there_is_no_music_video(monkeypatch):
+    live = _row(
+        'Night Drive', vid='live_000004', seconds=200, videoType=OFFICIAL_TYPE
+    )
+    _searched(monkeypatch, [LYRIC_ROW, live])
+    _titled(
+        monkeypatch,
+        {
+            'lyric_00001': LYRIC_TITLE,
+            'live_000004': 'Nora Vale - Night Drive (Live Musicvideo)',
+        },
+    )
+
+    # Before a lyric video too, when those are wanted.
+    for lyric_videos in (False, True):
+        found = music_video.find_video(SONG, lyric_videos=lyric_videos)
+        assert found['videoId'] == 'live_000004'
+        assert found['kind'] == 'live'
+
+
+def test_a_live_songs_live_video_is_named_live(monkeypatch):
+    rows = [_row('Night Drive (Live)', vid='live_000003', seconds=200)]
+    _searched(monkeypatch, rows)
+    _titled(monkeypatch, {'live_000003': 'Night Drive (Live at Wembley)'})
+
+    found = music_video.find_video({**SONG, 'name': 'Night Drive (Live)'})
+    assert found['videoId'] == 'live_000003'
+    assert found['kind'] == 'live'
+
+
+def test_a_band_called_live_makes_no_live_video(monkeypatch):
+    rows = [
+        _row(
+            'Lightning Crashes',
+            vid='crashes_001',
+            seconds=200,
+            artist='Live',
+            videoType=OFFICIAL_TYPE,
+        )
+    ]
+    _searched(monkeypatch, rows)
+    _titled(
+        monkeypatch,
+        {'crashes_001': 'Live - Lightning Crashes (Official Music Video)'},
+    )
+
+    found = music_video.find_video({
+        'name': 'Lightning Crashes',
+        'artists': ['Live'],
+        'duration': 200,
+    })
+    assert found['kind'] == 'video'
+
+
+def test_a_found_live_video_stays_one(tmp_path):
+    found = music_video.found_video({**FILMED_ROW, 'kind': 'live'}, SONG)
+    assert found['kind'] == 'live'
+
+    store = MusicVideos(tmp_path / 'lib.db')
+    store.remember_find('a.mp3', found)
+    assert store.find('a.mp3')['kind'] == 'live'
+
+
+@pytest.mark.parametrize(
+    ('video_title', 'reason'),
+    [
+        (
+            'Kanonenfieber - Meine Lieben Drum Playthrough',
+            'The video is about the song, not its music video',
+        ),
+        (
+            'Meine Lieben (Official Audio)',
+            'The video is only the song with a picture',
+        ),
+        ('Meine Lieben (Live at Summer Breeze 2025)', ''),
+    ],
+)
+def test_a_list_made_under_older_rules_is_checked_again(video_title, reason):
+    find = {
+        'video_id': '6KmlC4DGLMo',
+        'video_title': video_title,
+        'video_artist': 'Kanonenfieber',
+        'seconds': 280,
+        'official': True,
+        'song_title': 'Meine Lieben',
+        'song_artist': 'Kanonenfieber',
+    }
+    song = {'name': 'Meine Lieben', 'artist': 'Kanonenfieber', 'duration': 270}
+
+    assert music_video.find_mismatch(find, song) == reason
+
+
+def test_what_a_saved_videos_title_says_is_kept_with_it(tmp_path):
+    store = MusicVideos(tmp_path / 'lib.db')
+    for name, video_id in (
+        ('a', 'aaaaaaaaaaa'),
+        ('b', 'bbbbbbbbbbb'),
+        ('c', 'ccccccccccc'),
+        ('d', 'ddddddddddd'),
+    ):
+        store.set(f'{name}.mp3', f'{name}-video.mp4', video_id)
+    store.review('a.mp3', 'other', 'Night Drive Drum Playthrough')
+    store.review('b.mp3', 'live', 'Night Drive (Live at Wembley)')
+    store.review('c.mp3', 'audio', 'Night Drive (Official Audio)')
+
+    # Not the song's video: listed for a look. A live one is named.
+    assert store.flagged() == [
+        {
+            'file': 'a.mp3',
+            'video': 'a-video.mp4',
+            'video_id': 'aaaaaaaaaaa',
+            'video_title': 'Night Drive Drum Playthrough',
+            'kind': 'other',
+        },
+        {
+            'file': 'c.mp3',
+            'video': 'c-video.mp4',
+            'video_id': 'ccccccccccc',
+            'video_title': 'Night Drive (Official Audio)',
+            'kind': 'audio',
+        },
+    ]
+    assert store.count_flagged() == 2
+    assert {row['file']: row['kind'] for row in store.all()} == {
+        'a.mp3': 'other',
+        'b.mp3': 'live',
+        'c.mp3': 'audio',
+        'd.mp3': '',
+    }
+
+    # Kept as it is: off the list, until another video takes its place.
+    assert store.keep(['c.mp3', 'b.mp3', 'gone.mp3']) == 1
+    assert [row['file'] for row in store.flagged()] == ['a.mp3']
+    store.set('a.mp3', 'a-video.mkv', 'eeeeeeeeeee')
+    assert store.count_flagged() == 0
+    assert not {row['file']: row['kind'] for row in store.all()}['a.mp3']
+
+
+def test_saved_videos_from_before_the_check_still_open(tmp_path):
+    path = tmp_path / 'lib.db'
+    with sqlite3.connect(path) as db:
+        db.execute("""
+            CREATE TABLE music_videos (
+                file TEXT PRIMARY KEY,
+                video TEXT NOT NULL,
+                video_id TEXT NOT NULL DEFAULT '',
+                added_at TEXT NOT NULL,
+                crop TEXT NOT NULL DEFAULT ''
+            )
+        """)
+        db.execute(
+            'INSERT INTO music_videos VALUES '
+            "('a.mp3', 'a-video.mp4', 'aaaaaaaaaaa', '2026-01-01', '')"
+        )
+
+    store = MusicVideos(path)
+
+    assert not store.all()[0]['kind']
+    assert store.count_flagged() == 0
+    store.review('a.mp3', 'audio', 'Night Drive (Official Audio)')
+    assert store.count_flagged() == 1
 
 
 def test_a_found_video_says_when_it_is_a_lyric_video(tmp_path):
