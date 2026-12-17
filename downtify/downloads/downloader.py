@@ -105,7 +105,11 @@ from downtify.tagging.content_advisory import (
 )
 from downtify.tagging.cover_art import extract_embedded_cover
 from downtify.tagging.image_size import image_short_side
-from downtify.upgrade.audio_formats import avoided, normalize_formats
+from downtify.upgrade.audio_formats import (
+    avoided,
+    extensions_of,
+    normalize_formats,
+)
 from downtify.upgrade.audio_quality import (
     at_least_as_good,
     describe_quality,
@@ -1369,8 +1373,7 @@ class Downloader:
         if (
             slskd_tried
             and slskd_later
-            and slskd_pool.rows
-            and self.slskd_settings.get('ladder')
+            and self._slskd_backup_ready(slskd_pool)
         ):
             backup = self._slskd_backup(
                 song, slskd_pool, progress_cb, cancel_check
@@ -1378,6 +1381,18 @@ class Downloader:
             if backup is not None:
                 return None, None, 'slskd', backup
         return None, None, None, None
+
+    def _slskd_backup_ready(self, pool: SlskdPool) -> bool:
+        """Whether slskd's backup step has a file to try: one of the
+        backup bands in *pool*, not tried yet and not from a slow peer.
+        Without one (a migrated ladder has no backup bands) the backup
+        step is skipped: no slskd call, no download slot, no attempt."""
+
+        ladder = self.slskd_settings.get('ladder')
+        if not isinstance(ladder, dict) or not pool.rows:
+            return False
+        avoid = extensions_of(self.slskd_settings.get('avoid_formats') or ())
+        return bool(pool.candidates(ladder, 'backup', avoid))
 
     def _slskd_backup(
         self,

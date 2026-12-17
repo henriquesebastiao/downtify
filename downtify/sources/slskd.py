@@ -25,6 +25,7 @@ from downtify.maintenance import slots as maintenance_slots
 from downtify.sources.quality_ladder import (
     best_band_seen,
     order_for_step,
+    steps,
 )
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
@@ -46,6 +47,15 @@ from downtify.upgrade import audio_quality
 from downtify.upgrade.audio_formats import extensions_of
 
 ProgressCallback = Callable[[float, str], None]
+
+#: What a "search harder" search asks slskd for: twice its default
+#: search time (15 s) and twice its default number of answering users
+#: (100), so slower and rarer peers get in. slskd's file cap (10000)
+#: stays.
+HARDER_SEARCH: dict[str, int] = {
+    'searchTimeout': 30_000,
+    'responseLimit': 200,
+}
 
 _SLSKD_SEM: Optional[threading.Semaphore] = None
 _SLSKD_SEM_LIMIT = 0
@@ -527,13 +537,21 @@ class SlskdClient:
             return {}
         return resp.json()
 
-    def start_search(self, query: str) -> Optional[str]:
-        body = {
+    def start_search(
+        self, query: str, *, harder: bool = False
+    ) -> Optional[str]:
+        """Start a search for *query*; its id, or ``None``. A *harder*
+        search runs longer and accepts more answers than slskd's
+        defaults (see :data:`HARDER_SEARCH`)."""
+
+        body: dict[str, Any] = {
             'searchText': query,
             'filterResponses': True,
             'minimumResponseFileCount': 1,
             'minimumPeerUploadSpeed': 1,
         }
+        if harder:
+            body.update(HARDER_SEARCH)
         try:
             data = self._request('POST', '/api/v0/searches', json_body=body)
         except Exception as exc:
@@ -557,15 +575,17 @@ class SlskdClient:
         deadline: Optional[float] = None,
         cancel_check: Optional[Callable[[], None]] = None,
         poll_seconds: Optional[int] = None,
+        retries: Optional[int] = None,
     ) -> bool:
         """Whether the search finished with free files. False also on a
         timeout or error; :attr:`last_search_empty` then tells the two
         apart (True: slskd finished and nobody had a free copy).
         *poll_seconds* waits that long between looks instead of
-        :attr:`search_poll_seconds` (a longer wait lets more peers answer)."""
+        :attr:`search_poll_seconds`, and *retries* looks that many times
+        instead of :attr:`search_retries` (a longer search needs more)."""
 
         self.last_search_empty = False
-        max_attempts = max(1, self.search_retries)
+        max_attempts = max(1, retries or self.search_retries)
         for attempt in range(max_attempts):
             if cancel_check:
                 cancel_check()
@@ -601,7 +621,7 @@ class SlskdClient:
                 )
                 self.last_search_empty = True
                 return False
-            if attempt + 1 < self.search_retries:
+            if attempt + 1 < max_attempts:
                 pause = float(max(1, poll_seconds or self.search_poll_seconds))
                 if deadline is not None:
                     pause = min(pause, max(0.0, deadline - time.monotonic()))
@@ -609,7 +629,7 @@ class SlskdClient:
         logger.info(
             'slskd: search timed out label={!r} retries={}',
             label[:120],
-            self.search_retries,
+            max_attempts,
         )
         return False
 
@@ -2279,11 +2299,13 @@ class SlskdPool:
     """Every qualified search row of one song, kept across the steps of
     the quality ladder so a later step can pick from it without new
     searches. ``slow_peers`` are peers that kept this song queued or
-    stalled in an earlier step; later steps skip them."""
+    stalled in an earlier step; later steps skip them. ``tried`` holds
+    the files (user, file name) already tried for this song."""
 
     def __init__(self) -> None:
         self.rows: list[dict[str, Any]] = []
         self.slow_peers: set[str] = set()
+        self.tried: set[tuple[str, str]] = set()
         self._keys: set[tuple[Any, Any]] = set()
 
     def add(self, rows: list[dict[str, Any]]) -> None:
@@ -2294,6 +2316,25 @@ class SlskdPool:
             if key not in self._keys:
                 self._keys.add(key)
                 self.rows.append(row)
+
+    def usable(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """*rows* without files already tried and without slow peers."""
+
+        return [
+            row
+            for row in rows
+            if (str(row.get('username') or ''), str(row.get('filename') or ''))
+            not in self.tried
+            and str(row.get('username') or '') not in self.slow_peers
+        ]
+
+    def candidates(
+        self, ladder: dict[str, Any], step: str, avoid: frozenset[str]
+    ) -> list[dict[str, Any]]:
+        """Files of *step* still worth trying, in ladder order: not tried
+        yet for this song and not from a slow peer."""
+
+        return self.usable(order_for_step(self.rows, ladder, step, avoid))
 
 
 def _qualified_rows(
@@ -2518,8 +2559,10 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
     attempts = int(settings.get('download_attempts') or 5)
     avoid = extensions_of(settings.get('avoid_formats') or ())
     pool = pool if pool is not None else SlskdPool()
-    # Files tried in this call: a later step never tries one again.
-    tried: set[tuple[str, str]] = set()
+    # Files tried for this song: a later step never tries one again.
+    tried = pool.tried
+    # Whether any step had a file of its bands to try.
+    offered = False
 
     def report(pct: float, message: str) -> None:
         if progress_cb is not None:
@@ -2540,13 +2583,7 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
         without slow peers, at most ``download_attempts``."""
 
         assert ladder is not None
-        return [
-            row
-            for row in order_for_step(pool.rows, ladder, which, avoid)
-            if (str(row.get('username') or ''), str(row.get('filename') or ''))
-            not in tried
-            and str(row.get('username') or '') not in pool.slow_peers
-        ][:attempts]
+        return pool.candidates(ladder, which, avoid)[:attempts]
 
     roots_cache: list[Path] = []
 
@@ -2576,6 +2613,8 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
         out, within *deadline*; ``None`` (with the miss remembered) when
         none does."""
 
+        nonlocal offered
+        offered = offered or bool(files)
         before = len(files)
         files = order_by_past_failures(files)
         if len(files) < before:
@@ -2715,6 +2754,50 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                 'transfer_failed',
                 f'{len(files)} files tried: none arrived complete',
             )
+        return None
+
+    def harder_steps(files: list[dict[str, Any]]) -> Optional[Path]:
+        """Search harder (when on), then the last-resort bands, with
+        their own time limit so slow peers in the normal step can't use
+        up the time the lower bands need. *files* are the normal step's
+        picks."""
+
+        assert ladder is not None
+        budget = ladder['harder_timeout_seconds']
+        deadline = time.monotonic() + budget
+        # Normal-band files the normal step's time ran out on come
+        # first: a lower band never wins over an untried better file.
+        left = pool.usable(files)
+        if left:
+            found = try_files(left, deadline)
+            if found is not None:
+                return found
+        if not files and ladder['search_harder']:
+            # Searching may use half the step: the rest is for the
+            # downloads it finds.
+            _search_harder(
+                client,
+                song,
+                settings,
+                pool,
+                queries=queries,
+                silent=[q for q in ran if q not in responded],
+                label=label,
+                min_score=min_score,
+                deadline=deadline - budget / 2,
+                report=report,
+                has_normal=lambda: bool(pick('normal')),
+                cancel_check=cancel_check,
+            )
+            files = pick('normal')
+            if files:
+                found = try_files(files, deadline)
+                if found is not None:
+                    return found
+        files = pick('last_resort')
+        if files:
+            report(30.0, 'trying lower quality')
+            return try_files(files, deadline)
         return None
 
     if step == 'backup':
@@ -2874,59 +2957,18 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     if ladder is None:
                         return _missed('timeout')
                     _missed('timeout')
+                    offered = True
                 else:
                     found = try_files(files, deadline)
                     if found is not None or ladder is None:
                         return found
 
             # ── Search harder, then the last-resort bands ──────────
-            # Their own time limit, so slow peers in the normal step
-            # can't use up the time the lower bands need.
+            # Only when the ladder has either: otherwise (a migrated
+            # ladder) the song moves on as it did before the ladder.
             assert ladder is not None
-            budget = ladder['harder_timeout_seconds']
-            deadline = time.monotonic() + budget
-            # Normal-band files the normal step's time ran out on come
-            # first: a lower band never wins over an untried better file.
-            left = [
-                row
-                for row in files
-                if (
-                    str(row.get('username') or ''),
-                    str(row.get('filename') or ''),
-                )
-                not in tried
-                and str(row.get('username') or '') not in pool.slow_peers
-            ]
-            if left:
-                found = try_files(left, deadline)
-                if found is not None:
-                    return found
-            if not files and ladder['search_harder']:
-                # Searching may use half the step: the rest is for the
-                # downloads it finds.
-                _search_harder(
-                    client,
-                    song,
-                    settings,
-                    pool,
-                    queries=queries,
-                    silent=[q for q in ran if q not in responded],
-                    label=label,
-                    min_score=min_score,
-                    deadline=deadline - budget / 2,
-                    report=report,
-                    has_normal=lambda: bool(pick('normal')),
-                    cancel_check=cancel_check,
-                )
-                files = pick('normal')
-                if files:
-                    found = try_files(files, deadline)
-                    if found is not None:
-                        return found
-            files = pick('last_resort')
-            if files:
-                report(30.0, 'trying lower quality')
-                found = try_files(files, deadline)
+            if steps(ladder)['last_resort'] or ladder['search_harder']:
+                found = harder_steps(files)
                 if found is not None:
                     return found
 
@@ -2940,7 +2982,7 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     if found is not None:
                         return found
 
-            if not tried and pool.rows:
+            if not offered and pool.rows:
                 # Only files below the ticked bands (an earlier, lesser
                 # reason such as nobody answering is kept otherwise).
                 _ladder_miss(pool, ladder, avoid)
@@ -2966,24 +3008,25 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
     cancel_check: Optional[Callable[[], None]] = None,
 ) -> None:
     """More searches for a song the normal step found nothing good for:
-    the two most likely *queries* again with twice the wait between
-    looks, once more each query nobody answered (*silent*), and one
-    spelling without accents or punctuation that *queries* lacks. Their
-    files join *pool*. Stops at *deadline*, or as soon as *has_normal*
-    says the pool holds a file of the normal bands. Every search started
-    is deleted, also when *cancel_check* raises."""
+    the two most likely *queries* again, once more each query nobody
+    answered (*silent*), and one spelling without accents or punctuation
+    that *queries* lacks. Each search runs longer and accepts more
+    answering users than a normal one (:data:`HARDER_SEARCH`), so it is
+    looked at more times at the normal interval. Their files join
+    *pool*. Stops at *deadline*, or as soon as *has_normal* says the
+    pool holds a file of the normal bands. Every search started is
+    deleted, also when *cancel_check* raises."""
 
-    poll = int(getattr(client, 'search_poll_seconds', 15) or 15) * 2
-    top = queries[:2]
-    plans: list[tuple[str, Optional[int]]] = [(q, poll) for q in top]
-    plans += [(q, None) for q in silent if q not in top]
-    plans += [(q, None) for q in _plain_query(queries)]
+    retries = max(1, int(getattr(client, 'search_retries', 5) or 5)) * 2
+    plans = list(queries[:2])
+    plans += [q for q in silent if q not in plans]
+    plans += _plain_query(queries)
     logger.info(
         'slskd: searching harder title={!r} searches={}',
         song.get('name'),
         len(plans),
     )
-    for query, poll_seconds in plans:
+    for query in plans:
         if cancel_check:
             cancel_check()
         if _past_deadline(deadline):
@@ -2994,7 +3037,7 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
             _missed('search_timeout')
             return
         report(8.0, 'searching harder')
-        search_id = client.start_search(query) or ''
+        search_id = client.start_search(query, harder=True) or ''
         if not search_id:
             _missed('search_failed')
             continue
@@ -3004,8 +3047,8 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
                 label,
                 on_poll=lambda pct: report(pct, 'searching harder'),
                 deadline=deadline,
+                retries=retries,
                 **({'cancel_check': cancel_check} if cancel_check else {}),
-                **({'poll_seconds': poll_seconds} if poll_seconds else {}),
             ):
                 raw_responses = client.search_responses(search_id)
                 _, qualified = _qualified_rows(

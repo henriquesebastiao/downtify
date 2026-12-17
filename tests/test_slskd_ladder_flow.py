@@ -11,7 +11,11 @@ import pytest
 from downtify.downloads import downloader as dl
 from downtify.downloads.downloader import Downloader
 from downtify.sources import slskd
-from downtify.sources.quality_ladder import DEFAULT_LADDER, normalize_ladder
+from downtify.sources.quality_ladder import (
+    DEFAULT_LADDER,
+    ladder_from_legacy,
+    normalize_ladder,
+)
 from downtify.sources.slskd import _select_download_candidates
 from downtify.upgrade import audio_quality
 from downtify.upgrade.audio_quality import AudioQuality
@@ -89,12 +93,14 @@ def run(monkeypatch, tmp_path):
 
         enqueued: list[dict[str, Any]] = []
         searches: list[str] = []
+        search_kwargs: list[dict[str, Any]] = []
         deleted: list[str] = []
         waits: list[dict[str, Any]] = []
         ranks = list(rank_per_query)
         runner.deleted = deleted
         runner.waits = waits
         runner.searches = searches
+        runner.search_kwargs = search_kwargs
 
         class FakeClient:
             base_url = 'https://slskd.example'
@@ -115,8 +121,9 @@ def run(monkeypatch, tmp_path):
                 return None
 
             @staticmethod
-            def start_search(query: str) -> str:
+            def start_search(query: str, **kwargs: Any) -> str:
                 searches.append(query)
+                search_kwargs.append(kwargs)
                 return f'search-{len(searches)}'
 
             @staticmethod
@@ -267,13 +274,87 @@ def test_harder_runs_only_when_normal_empty(run):
 
     _, enqueued, searches = run([[_row('l', 200)]], {'ladder': _ladder()})
     assert searches[: len(queries)] == queries
-    # Search harder: the two most likely queries again, waiting longer.
+    # Search harder: the two most likely queries again, each a longer
+    # search with more answers, looked at more often at the normal pace.
     assert searches[len(queries) :] == queries[:2]
-    assert [w.get('poll_seconds') for w in run.waits[len(queries) :]] == [
-        30,
-        30,
-    ]
+    assert run.search_kwargs[: len(queries)] == [{}] * len(queries)
+    assert run.search_kwargs[len(queries) :] == [{'harder': True}] * 2
+    harder_waits = run.waits[len(queries) :]
+    assert [w.get('retries') for w in harder_waits] == [10, 10]
+    assert all('poll_seconds' not in w for w in harder_waits)
+    assert all('retries' not in w for w in run.waits[: len(queries)])
     assert _names(enqueued) == ['l.mp3']
+
+
+def test_harder_search_asks_slskd_for_longer_search_and_more_answers(
+    monkeypatch,
+):
+    client = slskd.SlskdClient({
+        'base_url': 'https://slskd.example',
+        'api_key': 'key',
+    })
+    bodies: list[dict[str, Any]] = []
+
+    def request(method, path, *, json_body=None):
+        bodies.append(json_body)
+        return {'id': 'abc'}
+
+    monkeypatch.setattr(client, '_request', request)
+    assert client.start_search('a b') == 'abc'
+    assert client.start_search('a b', harder=True) == 'abc'
+    normal, harder = bodies
+    assert 'searchTimeout' not in normal
+    assert 'responseLimit' not in normal
+    assert harder == {**normal, 'searchTimeout': 30000, 'responseLimit': 200}
+
+
+def test_search_harder_finding_nothing_keeps_no_results_miss(run, clock):
+    """Nobody shares the song: searching harder runs out of time but the
+    more accurate reason stays."""
+
+    harder: list[str] = []
+
+    def wait_search(query, kwargs):
+        if kwargs.get('retries'):  # a harder search
+            harder.append(query)
+            clock.now += 200  # past half of the 300 s step
+        return True
+
+    result, enqueued, _ = run(
+        [[]],
+        {'ladder': _ladder()},
+        responses_for=lambda query: False,
+        wait_search=wait_search,
+    )
+    assert result is None
+    assert enqueued == []
+    assert len(harder) == 1  # the next one had no time left
+    assert slskd.take_miss()['reason'] == 'no_results'
+
+
+def test_migrated_ladder_adds_no_time_after_normal_deadline(run, clock):
+    """A ladder migrated from the old settings has no last-resort bands
+    and search harder off: when the normal time runs out the song moves
+    on, as before, without a second time window."""
+
+    ladder = ladder_from_legacy({'extensions': ['mp3'], 'min_bitrate': 256})
+    assert ladder['search_harder'] is False
+    rows = [_row('h1', 320, user='u1'), _row('h2', 320, user='u2')]
+
+    def wait_file(client, song, username, filename, *args, **kwargs):
+        clock.now += 600  # the first file uses the whole normal step
+
+    began = clock.now
+    result, enqueued, searches = run(
+        [rows],
+        {'ladder': ladder, 'download_timeout_seconds': 600},
+        wait_file=wait_file,
+    )
+    assert result is None
+    assert _names(enqueued) == ['h1.mp3']
+    assert len(searches) == 1
+    assert clock.now - began == 600
+    assert slskd.take_miss()['reason'] == 'timeout'
 
 
 def test_harder_reruns_silent_query_and_adds_plain_query(run):
@@ -382,7 +463,7 @@ class _Cancelled(Exception):
 
 def test_cancel_during_harder_step_deletes_search(run):
     def wait_search(query, kwargs):
-        if kwargs.get('poll_seconds'):  # the first harder search
+        if kwargs.get('retries'):  # the first harder search
             raise _Cancelled
         return True
 
@@ -615,14 +696,22 @@ def _backup_downloader(tmp_path, providers):
     )
 
 
-def _fake_slskd(tmp_path, calls, *, backup_file=None, fill=True):
+#: A Poor file: a backup band of the default ladder.
+_POOR_ROW = {'username': 'u', 'filename': 'a.mp3', 'bitRate': 128}
+
+
+def _fake_slskd(  # noqa: PLR0913
+    tmp_path, calls, *, backup_file=None, fill=True, backup_error=None
+):
     def fake(song, settings, progress_cb=None, **kwargs):
         calls.append(kwargs)
         pool = kwargs.get('pool')
         if kwargs.get('step') == 'backup':
+            if backup_error is not None:
+                raise backup_error
             return backup_file
         if fill and pool is not None:
-            pool.add([{'username': 'u', 'filename': 'a.mp3'}])
+            pool.add([fill if isinstance(fill, dict) else _POOR_ROW])
         return None
 
     return fake
@@ -715,3 +804,97 @@ def test_avoided_backup_file_is_skipped(monkeypatch, tmp_path):
     d.slskd_settings['avoid_formats'] = ['flac']
 
     assert d._resolve_source({'name': 'T', 'artists': ['A']}, None)[2] is None
+
+
+def test_migrated_ladder_skips_backup_after_youtube_finds_nothing(
+    monkeypatch, tmp_path
+):
+    """A migrated ladder has no backup bands: no second slskd call (so no
+    slot, no connection checks) and no second slskd attempt."""
+
+    calls: list = []
+    monkeypatch.setattr(
+        dl, 'download_from_slskd', _fake_slskd(tmp_path, calls)
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+    notes: list = []
+    monkeypatch.setattr(dl, '_note_attempt', lambda *a: notes.append(a))
+    d = _backup_downloader(tmp_path, ['slskd', 'youtube-music'])
+    d.slskd_settings['ladder'] = ladder_from_legacy({
+        'extensions': ['mp3'],
+        'min_bitrate': 128,
+    })
+
+    out = d._resolve_source({'name': 'Track', 'artists': ['A']}, None)
+
+    assert out == (None, None, None, None)
+    assert [c.get('step', 'main') for c in calls] == ['main']
+    assert [n[0] for n in notes] == ['slskd', 'youtube-music']
+
+
+def test_backup_skipped_without_backup_band_files(monkeypatch, tmp_path):
+    calls: list = []
+    high = {'username': 'u', 'filename': 'a.mp3', 'bitRate': 320}
+    monkeypatch.setattr(
+        dl, 'download_from_slskd', _fake_slskd(tmp_path, calls, fill=high)
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+
+    out = _backup_downloader(
+        tmp_path, ['slskd', 'youtube-music']
+    )._resolve_source({'name': 'Track', 'artists': ['A']}, None)
+
+    assert out == (None, None, None, None)
+    assert [c.get('step', 'main') for c in calls] == ['main']
+
+
+def test_backup_skipped_when_its_only_peer_was_slow(monkeypatch, tmp_path):
+    calls: list = []
+
+    def fake(song, settings, progress_cb=None, **kwargs):
+        calls.append(kwargs)
+        kwargs['pool'].add([_POOR_ROW])
+        kwargs['pool'].slow_peers.add('u')
+
+    monkeypatch.setattr(dl, 'download_from_slskd', fake)
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+
+    _backup_downloader(tmp_path, ['slskd', 'youtube-music'])._resolve_source(
+        {'name': 'Track', 'artists': ['A']}, None
+    )
+    assert len(calls) == 1
+
+
+def test_cancel_during_backup_propagates(monkeypatch, tmp_path):
+    calls: list = []
+    monkeypatch.setattr(
+        dl,
+        'download_from_slskd',
+        _fake_slskd(tmp_path, calls, backup_error=_Cancelled()),
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+
+    with pytest.raises(_Cancelled):
+        _backup_downloader(
+            tmp_path, ['slskd', 'youtube-music']
+        )._resolve_source(
+            {'name': 'Track', 'artists': ['A']},
+            None,
+            cancel_check=lambda: None,
+        )
+    assert [c.get('step', 'main') for c in calls] == ['main', 'backup']
+
+
+def test_disabled_deemix_after_slskd_runs_backup_inline(monkeypatch, tmp_path):
+    calls: list = []
+    monkeypatch.setattr(
+        dl, 'download_from_slskd', _fake_slskd(tmp_path, calls)
+    )
+    d = _backup_downloader(tmp_path, ['slskd', 'deemix'])
+    d.deemix_settings['enabled'] = False
+
+    out = d._resolve_source({'name': 'Track', 'artists': ['A']}, None)
+
+    assert out == (None, None, None, None)
+    assert [c.get('step', 'main') for c in calls] == ['main']
+    assert calls[0]['later_sources'] is False
