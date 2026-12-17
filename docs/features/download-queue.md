@@ -84,6 +84,8 @@ The queue outlives a restart, a crash or a container update. The songs that were
 
 When the songs of a playlist download finish after a restart, its [M3U](m3u-export.md) and Navidrome playlist are refreshed once, as at the end of the original download.
 
+A queue that comes back running (not paused) starts the same way as after **Resume downloads**: at most one song per second at first, with new watch checks and the hourly file check waiting their turn, so a restart with a long queue doesn't start everything in the same moment.
+
 ::: info What isn't kept
 
 - Finished songs: after a restart the queue lists what is still to do and what failed.

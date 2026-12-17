@@ -869,3 +869,94 @@ def test_anyone_reads_the_state_only_admins_switch_it():
     assert classify('GET', '/api/queue/state') == CLIENT
     assert classify('POST', '/api/queue/pause') == ADMIN
     assert classify('POST', '/api/queue/resume') == ADMIN
+
+
+def test_focus_waiting_download_does_not_hold_up_maintenance(queue):
+    """A normal download held by Focus must not keep the start gate
+    shut: the maintenance downloads Focus is for still start."""
+
+    downloader, _connections, _store = queue
+
+    async def scenario() -> None:
+        queue_pause.focus_on()
+        song_id = download_service.register_job(_song('s1'))
+        normal = asyncio.create_task(
+            download_service.run_download(_song('s1'), song_id)
+        )
+        await asyncio.sleep(0.05)
+        assert downloader.started == []
+
+        other = download_service.register_job(_song('m1'))
+        job = app_state.state.download_jobs[other]
+        assert await asyncio.wait_for(
+            download_service.queue_turn(
+                other, job, _song('m1'), maintenance=True
+            ),
+            1,
+        )
+
+        downloader.release.set()
+        queue_pause.focus_off()
+        await asyncio.wait_for(normal, 5)
+
+    asyncio.run(scenario())
+
+    assert downloader.started == ['s1']
+
+
+def test_ramp_lets_a_paused_waiter_step_aside(monkeypatch):
+    """A start held by a pause leaves the gate to one that may run."""
+
+    pause = QueuePause()
+
+    async def scenario() -> None:
+        pause.focus_on()
+        held = asyncio.create_task(pause.wait_for_start())
+        await asyncio.sleep(0)
+        await asyncio.wait_for(pause.wait_for_start(maintenance=True), 1)
+        assert not held.done()
+        pause.focus_off()
+        await asyncio.wait_for(held, 1)
+
+    asyncio.run(scenario())
+
+
+def test_restart_with_a_running_queue_staggers_its_starts(queue, monkeypatch):
+    """Coming back up with a saved, unpaused queue spreads the first
+    starts like a Resume, and gives watch checks the same head start."""
+
+    _, _, store = queue
+    store.add([PendingDownload(str(i), _song(str(i)), {}) for i in range(3)])
+    now = 100.0
+    monkeypatch.setattr(queue_module, 'monotonic', lambda: now)
+    monkeypatch.setattr(download_service, '_run_restored_queue', AsyncMock())
+
+    async def scenario() -> None:
+        nonlocal now
+        assert await download_service.restore_download_queue() == 3
+        await asyncio.wait_for(queue_pause.wait_for_start(), 1)
+        second = asyncio.create_task(queue_pause.wait_for_start())
+        watch = asyncio.create_task(
+            queue_pause.wait(after_resume=monitor._WATCH_RESUME_DELAY)
+        )
+        await asyncio.sleep(0.05)
+        assert not second.done()
+        assert not watch.done()
+        now += 1
+        await asyncio.wait_for(second, 2)
+        now += 7
+        await asyncio.wait_for(watch, 9)
+
+    asyncio.run(scenario())
+
+
+def test_restart_with_a_paused_queue_leaves_the_ramp_to_resume(queue):
+    _, _, store = queue
+    store.set_paused(True)
+    store.add([PendingDownload('s1', _song('s1'), {})])
+
+    async def scenario() -> None:
+        await download_service.restore_download_queue()
+        assert queue_pause._ramp_until == 0.0
+
+    asyncio.run(scenario())

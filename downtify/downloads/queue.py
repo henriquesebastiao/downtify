@@ -159,22 +159,32 @@ class QueuePause:
 
     def resume(self, *, slots: int = 0) -> None:
         """Lift the ordinary pause. With *slots* (a user's Resume of a
-        paused queue) the next starts are staggered; startup just
-        restores the switch."""
+        paused queue) the next starts are staggered (:meth:`stagger`);
+        without, it just restores the switch."""
 
         with self._lock:
             if slots and not self._paused:
                 return
-            self._resumed_at = monotonic() if slots else None
-            self._ramp_until = (
-                self._resumed_at
-                + max(_MIN_RAMP_SECONDS, slots * _START_INTERVAL)
-                if self._resumed_at is not None
-                else 0.0
-            )
-            self._next_start = 0.0
+            self._set_ramp(slots)
             self._paused = False
             self._wake()
+
+    def stagger(self, slots: int) -> None:
+        """Space out the starts that follow, as after a Resume: a
+        restart picking a saved queue back up starts every slot at once
+        otherwise, with the watch checks and file check alongside."""
+
+        with self._lock:
+            self._set_ramp(slots)
+
+    def _set_ramp(self, slots: int) -> None:
+        self._resumed_at = monotonic() if slots else None
+        self._ramp_until = (
+            self._resumed_at + max(_MIN_RAMP_SECONDS, slots * _START_INTERVAL)
+            if self._resumed_at is not None
+            else 0.0
+        )
+        self._next_start = 0.0
 
     def focus_on(self) -> None:
         with self._lock:
@@ -250,18 +260,25 @@ class QueuePause:
     async def wait_for_start(self, *, maintenance: bool = False) -> None:
         """Space out starts after Resume, across all download slots."""
 
-        # A fair lock keeps later rows from overtaking an earlier one
-        # and leaves only one timer running, even with many free slots.
-        async with self._start_lock:
-            while True:
-                await self.wait(maintenance=maintenance)
-                now = monotonic()
-                if now >= self._ramp_until:
-                    return
-                if now >= self._next_start:
-                    self._next_start = now + _START_INTERVAL
-                    return
-                await asyncio.sleep(self._next_start - now)
+        held = self._held(maintenance)
+        while True:
+            # Wait out a pause (or Focus) before taking the gate: a held
+            # normal download must not keep it from the maintenance
+            # downloads Focus lets through.
+            await self.wait(maintenance=maintenance)
+            # A fair lock keeps later rows from overtaking an earlier
+            # one and leaves only one timer running, even with many
+            # free slots.
+            async with self._start_lock:
+                while not held():
+                    now = monotonic()
+                    if now >= self._ramp_until:
+                        return
+                    if now >= self._next_start:
+                        self._next_start = now + _START_INTERVAL
+                        return
+                    await asyncio.sleep(self._next_start - now)
+            # Held again meanwhile: give the gate up while it waits.
 
     def _count(self, maintenance: bool, change: int) -> None:
         if maintenance:
