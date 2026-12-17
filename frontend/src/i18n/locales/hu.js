@@ -2598,6 +2598,82 @@ export default {
     slskdKeepCover: 'A fájl saját borítója marad, ha nagyobb',
     slskdKeepCoverHint:
       'A megosztott fájlokban gyakran benne van az album teljes méretű borítója. Be: az slskd-fájl megtartja a saját borítóját, ha nagyobb annál, amit a Downtify letölt (Spotify, YouTube Music). Ki: a letöltött borító mindig lecseréli.',
+    slskdLadderGroup: 'slskd minőség',
+    slskdLadderGroupHint:
+      'Mely Soulseek-fájlokat választhatja az slskd, a legjobbat előre. Minden szám azt jelenti: „úgy szól, mint egy ilyen bitrátájú MP3”; a többi formátumot egy beépített táblázat számolja át.',
+    slskdLadderOffHint:
+      'Az slskd ki van kapcsolva. Ezek a beállítások akkor érvényesek, ha a Hangforrásoknál bekapcsolod.',
+    slskdLadderPreset: 'Kiindulópont',
+    slskdLadderPresetHint:
+      'Válassz egyet, aztán lent bármit módosíthatsz a saját ízlésed szerint.',
+    slskdLadderPresetLossy: 'Veszteséges (ajánlott)',
+    slskdLadderPresetLossless: 'Előbb veszteségmentes',
+    slskdLadderPresetCustom: 'Egyéni',
+    slskdLadderBands: 'Minőségi szintek',
+    slskdLadderBandsHint:
+      'Bejelölve = elfogadható, jelöletlen = soha nem használt. Az első vonal felett: a normál keresés. A vonalak között: végső megoldás, csak alaposabb keresés után. A YouTube-vonalnál a dal a következő forráshoz kerül; az alatta lévő szintek tartalékok, csak ha a későbbi források sem találják a dalt.',
+    slskdBandLossless: 'Veszteségmentes',
+    slskdBandHigh: 'Magas',
+    slskdBandMid: 'Közepes',
+    slskdBandLow: 'Alacsony',
+    slskdBandPoor: 'Gyenge',
+    slskdBandTrash: 'Szemét',
+    slskdBandUnknown: 'Ismeretlen',
+    slskdBandRangeLossless: 'FLAC, ALAC és más veszteségmentes fájlok',
+    slskdBandRangeUnknown: 'Nincs megadott bitráta',
+    slskdBandAndUp: 'kbps és felette',
+    slskdBandUpTo: '– {kbps} kbps',
+    slskdBandBelow: '{kbps} kbps alatti MP3',
+    slskdBandFromLabel: '{band}: legalacsonyabb MP3-bitráta (kbps)',
+    slskdStepNormal: 'Normál keresés',
+    slskdStepLastResort: 'Végső megoldás',
+    slskdStepBackup: 'Tartalék',
+    slskdLineHarder: 'Alaposabb keresés, mielőtt e vonal alá menne',
+    slskdLineYoutube: 'YouTube (következő forrás)',
+    slskdLineUp: '„{line}” mozgatása fel',
+    slskdLineDown: '„{line}” mozgatása le',
+    slskdYoutubeMarker: 'A YouTube legjobbja ≈ itt',
+    slskdYoutubeWhat:
+      'Amit a YouTube letölt: kb. 130–160 kbps-os Opus, ami nagyjából a Közepes és az Alacsony között szól.',
+    slskdYoutubeAfter:
+      '„MP3 320”-ra alakítás után: továbbra is Közepes/Alacsony vagy kicsit rosszabb, és több helyet foglal.',
+    slskdYoutubeSo:
+      'Tehát: egy Alacsony vagy gyengébb Soulseek-fájl nem szól jobban, mint a YouTube-os. Azért érdemes mégis elfogadni, mert sokkal valószínűbb, hogy a helyes dal. Tedd a YouTube-vonalat oda, ahol ez a csere már nem éri meg neked.',
+    slskdLadderFormatFirst:
+      'A régi „Szigorú formátumprioritás” beállításodból megtartva: az első formátum minden szintje a következő formátum előtt kerül sorra. Válassz fent egy kiindulópontot, ha inkább a legjobb szintet szeretnéd előbb.',
+    slskdLadderFormats: 'Formátumok',
+    slskdLadderFormatsHint:
+      'Minden szinten belül a bejelölt formátumok ebben a sorrendben kerülnek sorra. A jelöletlen formátumokat soha nem választja.',
+    slskdLadderKeepOne: 'Legalább egynek bejelölve kell maradnia.',
+    slskdLadderAvoidedWarning:
+      'A Kerülendő formátumok között – az slskd kihagyja',
+    slskdLadderOpusNote:
+      'A Sonos hangszórók egyáltalán nem tudnak Opus-fájlokat lejátszani.',
+    slskdLadderAvoidNote:
+      'A „Kerülendő formátumok” e lista mellett minden letöltésre érvényes, az slskd-re is. Az itt bejelölt, de ott felsorolt formátumot soha nem választja.',
+    slskdLadderAvoidLink: 'Ugrás a Kerülendő formátumokhoz',
+    slskdLadderPerFormat: 'Szerkesztés formátumonként',
+    slskdLadderPerFormatHide: 'Formátumtáblázat elrejtése',
+    slskdLadderPerFormatHint:
+      'Minden szint legalacsonyabb bitrátája az adott formátum saját kbps-ében. Az üres cellák a szintlistát követik (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Formátum',
+    slskdLadderCellLabel: '{format}, {band}: legalacsonyabb bitráta (kbps)',
+    slskdLadderSearchHarder: 'Alaposabb keresés',
+    slskdLadderSearchHarderHint:
+      'Ha a normál keresés az első vonal felett nem talál semmi elfogadhatót, további keresési megfogalmazásokat próbál és tovább vár a válaszokra, mielőtt a végső megoldás szintjeire lépne.',
+    slskdLadderTimers: 'Időkorlátok',
+    slskdLadderTimersHint:
+      'Minden lépésnek saját időkorlátja van, így egy lassú normál keresés soha nem éli fel a végső megoldás szintjeinek idejét.',
+    slskdLadderNormalTimeout: 'Normál keresés',
+    slskdLadderNormalTimeoutHint:
+      'Az első vonal feletti szintek. Ez az slskd letöltési időkorlátja (alapértelmezés 10 perc); akkor indul, amikor a dal letöltési helyet kap.',
+    slskdLadderHarderTimeout: 'Alaposabb keresés + végső megoldás',
+    slskdLadderHarderTimeoutHint: 'Alapértelmezés 5 perc.',
+    slskdLadderBackupTimeout: 'Tartalék szintek',
+    slskdLadderBackupTimeoutHint:
+      'Ha a későbbi források nem találják a dalt. A már megtalált találatokat használja, új keresés nélkül. Alapértelmezés 3 perc.',
+    slskdLadderAttemptsHint:
+      'Hány fájlt próbáljon lépésenként (normál, végső megoldás, tartalék).',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube sütik',
     cookiesHint:

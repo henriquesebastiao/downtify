@@ -2556,6 +2556,79 @@ export default {
     slskdKeepCover: '파일 자체 커버가 더 크면 유지',
     slskdKeepCoverHint:
       '공유 파일에는 앨범의 원본 크기 커버가 들어 있는 경우가 많습니다. 켜면: slskd 파일의 자체 커버가 Downtify가 가져온 커버(Spotify, YouTube Music)보다 크면 그대로 둡니다. 끄면: 가져온 커버로 항상 바꿉니다.',
+    slskdLadderGroup: 'slskd 품질',
+    slskdLadderGroupHint:
+      'slskd가 고를 수 있는 Soulseek 파일, 가장 좋은 것부터. 모든 숫자는 ‘이 비트레이트의 MP3처럼 들림’을 뜻하며, 다른 형식은 내장 표로 환산됩니다.',
+    slskdLadderOffHint:
+      'slskd가 꺼져 있습니다. 음원 출처에서 켜면 이 설정이 적용됩니다.',
+    slskdLadderPreset: '시작점',
+    slskdLadderPresetHint: '하나를 고른 뒤 아래에서 원하는 대로 바꿔 보세요.',
+    slskdLadderPresetLossy: '손실 압축 (권장)',
+    slskdLadderPresetLossless: '무손실 먼저',
+    slskdLadderPresetCustom: '사용자 지정',
+    slskdLadderBands: '품질 단계',
+    slskdLadderBandsHint:
+      '체크 = 허용, 체크 해제 = 사용 안 함. 첫 번째 선 위: 일반 검색. 두 선 사이: 최후의 수단으로, 더 꼼꼼히 검색한 뒤에만 시도합니다. YouTube 선에서 곡은 다음 출처로 넘어가며, 그 아래 단계는 예비로 이후 출처들도 곡을 찾지 못할 때만 사용됩니다.',
+    slskdBandLossless: '무손실',
+    slskdBandHigh: '높음',
+    slskdBandMid: '중간',
+    slskdBandLow: '낮음',
+    slskdBandPoor: '나쁨',
+    slskdBandTrash: '쓰레기',
+    slskdBandUnknown: '알 수 없음',
+    slskdBandRangeLossless: 'FLAC, ALAC 및 기타 무손실 파일',
+    slskdBandRangeUnknown: '비트레이트 정보 없음',
+    slskdBandAndUp: 'kbps 이상',
+    slskdBandUpTo: '~ {kbps} kbps',
+    slskdBandBelow: '{kbps} kbps 미만 MP3',
+    slskdBandFromLabel: '{band}: 최저 MP3 비트레이트 (kbps)',
+    slskdStepNormal: '일반 검색',
+    slskdStepLastResort: '최후의 수단',
+    slskdStepBackup: '예비',
+    slskdLineHarder: '이 선 아래로 내려가기 전에 더 꼼꼼히 검색',
+    slskdLineYoutube: 'YouTube (다음 출처)',
+    slskdLineUp: '‘{line}’ 위로 이동',
+    slskdLineDown: '‘{line}’ 아래로 이동',
+    slskdYoutubeMarker: 'YouTube 최고 품질 ≈ 여기',
+    slskdYoutubeWhat:
+      'YouTube가 받는 것: 약 130–160 kbps Opus로, 대략 중간과 낮음 사이로 들립니다.',
+    slskdYoutubeAfter:
+      '‘MP3 320’으로 변환한 뒤: 여전히 중간/낮음 또는 약간 더 나쁘게 들리고, 공간은 더 차지합니다.',
+    slskdYoutubeSo:
+      '그러니: 낮음 이하의 Soulseek 파일은 YouTube보다 낫게 들리지 않습니다. 그래도 받는 이유는 올바른 곡일 가능성이 훨씬 높기 때문입니다. 이 교환이 더는 가치 없다고 느끼는 곳에 YouTube 선을 두세요.',
+    slskdLadderFormatFirst:
+      '예전 ‘엄격한 형식 우선순위’ 설정에서 유지됨: 첫 번째 형식의 모든 단계를 다음 형식보다 먼저 시도합니다. 대신 가장 좋은 단계부터 시도하려면 위에서 시작점을 고르세요.',
+    slskdLadderFormats: '형식',
+    slskdLadderFormatsHint:
+      '각 단계 안에서 체크한 형식을 이 순서로 시도합니다. 체크하지 않은 형식은 절대 고르지 않습니다.',
+    slskdLadderKeepOne: '적어도 하나는 체크된 상태여야 합니다.',
+    slskdLadderAvoidedWarning: '피할 형식에 있음 — slskd가 건너뜁니다',
+    slskdLadderOpusNote: 'Sonos 스피커는 Opus 파일을 전혀 재생하지 못합니다.',
+    slskdLadderAvoidNote:
+      '‘피할 형식’은 이 목록과 별개로 slskd를 포함한 모든 다운로드에 적용됩니다. 여기서 체크했지만 거기에 있는 형식은 절대 선택되지 않습니다.',
+    slskdLadderAvoidLink: '피할 형식으로 이동',
+    slskdLadderPerFormat: '형식별 편집',
+    slskdLadderPerFormatHide: '형식별 표 숨기기',
+    slskdLadderPerFormatHint:
+      '각 형식 고유의 kbps로 나타낸 단계별 최저 비트레이트입니다. 빈 칸은 단계 목록을 따릅니다 (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: '형식',
+    slskdLadderCellLabel: '{format}, {band}: 최저 비트레이트 (kbps)',
+    slskdLadderSearchHarder: '더 꼼꼼히 검색',
+    slskdLadderSearchHarderHint:
+      '일반 검색이 첫 번째 선 위에서 허용할 만한 것을 찾지 못하면, 최후의 수단 단계로 가기 전에 다른 검색어를 시도하고 응답을 더 오래 기다립니다.',
+    slskdLadderTimers: '시간 제한',
+    slskdLadderTimersHint:
+      '각 단계마다 시간 제한이 따로 있어, 느린 일반 검색이 최후의 수단 단계의 시간을 다 써 버리지 않습니다.',
+    slskdLadderNormalTimeout: '일반 검색',
+    slskdLadderNormalTimeoutHint:
+      '첫 번째 선 위의 단계. slskd 다운로드 시간 제한(기본 10분)이며, 곡이 다운로드 슬롯을 받을 때 시작됩니다.',
+    slskdLadderHarderTimeout: '꼼꼼한 검색 + 최후의 수단',
+    slskdLadderHarderTimeoutHint: '기본 5분.',
+    slskdLadderBackupTimeout: '예비 단계',
+    slskdLadderBackupTimeoutHint:
+      '이후 출처들이 곡을 찾지 못했을 때. 이미 찾은 결과를 쓰며 새로 검색하지 않습니다. 기본 3분.',
+    slskdLadderAttemptsHint:
+      '각 단계(일반, 최후의 수단, 예비)에서 시도할 파일 수.',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube 쿠키',
     cookiesHint:

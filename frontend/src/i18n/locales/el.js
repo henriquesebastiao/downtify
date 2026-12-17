@@ -2633,6 +2633,83 @@ export default {
     slskdKeepCover: 'Διατήρηση του εξωφύλλου του αρχείου όταν είναι μεγαλύτερο',
     slskdKeepCoverHint:
       'Τα κοινόχρηστα αρχεία συχνά έχουν το εξώφυλλο του άλμπουμ σε πλήρες μέγεθος. Ενεργό: ένα αρχείο slskd κρατά το δικό του εξώφυλλο όταν είναι μεγαλύτερο από αυτό που φέρνει το Downtify (Spotify, YouTube Music). Ανενεργό: το εξώφυλλο που φέρνει το αντικαθιστά πάντα.',
+    slskdLadderGroup: 'Ποιότητα slskd',
+    slskdLadderGroupHint:
+      'Ποια αρχεία του Soulseek μπορεί να επιλέξει το slskd, το καλύτερο πρώτα. Κάθε αριθμός σημαίνει «ακούγεται σαν MP3 σε αυτόν τον ρυθμό bit»· οι άλλες μορφές μετατρέπονται με έναν ενσωματωμένο πίνακα.',
+    slskdLadderOffHint:
+      'Το slskd είναι απενεργοποιημένο. Αυτές οι ρυθμίσεις ισχύουν μόλις ενεργοποιηθεί στις Πηγές ήχου.',
+    slskdLadderPreset: 'Σημείο εκκίνησης',
+    slskdLadderPresetHint:
+      'Διάλεξε ένα και μετά άλλαξε ό,τι θέλεις παρακάτω για να το κάνεις δικό σου.',
+    slskdLadderPresetLossy: 'Με απώλειες (προτείνεται)',
+    slskdLadderPresetLossless: 'Πρώτα χωρίς απώλειες',
+    slskdLadderPresetCustom: 'Προσαρμοσμένο',
+    slskdLadderBands: 'Επίπεδα ποιότητας',
+    slskdLadderBandsHint:
+      'Επιλεγμένο = αποδεκτό, μη επιλεγμένο = δεν χρησιμοποιείται ποτέ. Πάνω από την πρώτη γραμμή: η κανονική αναζήτηση. Ανάμεσα στις γραμμές: έσχατη λύση, μόνο μετά από πιο εξονυχιστική αναζήτηση. Στη γραμμή του YouTube το τραγούδι περνά στην επόμενη πηγή· τα επίπεδα από κάτω είναι εφεδρεία, μόνο αν οι επόμενες πηγές δεν βρουν το τραγούδι.',
+    slskdBandLossless: 'Χωρίς απώλειες',
+    slskdBandHigh: 'Υψηλή',
+    slskdBandMid: 'Μεσαία',
+    slskdBandLow: 'Χαμηλή',
+    slskdBandPoor: 'Φτωχή',
+    slskdBandTrash: 'Άχρηστη',
+    slskdBandUnknown: 'Άγνωστη',
+    slskdBandRangeLossless: 'FLAC, ALAC και άλλα αρχεία χωρίς απώλειες',
+    slskdBandRangeUnknown: 'Χωρίς δηλωμένο ρυθμό bit',
+    slskdBandAndUp: 'kbps και πάνω',
+    slskdBandUpTo: 'έως {kbps} kbps',
+    slskdBandBelow: 'MP3 κάτω από {kbps} kbps',
+    slskdBandFromLabel: '{band}: ελάχιστος ρυθμός bit MP3 (kbps)',
+    slskdStepNormal: 'Κανονική αναζήτηση',
+    slskdStepLastResort: 'Έσχατη λύση',
+    slskdStepBackup: 'Εφεδρεία',
+    slskdLineHarder:
+      'Πιο εξονυχιστική αναζήτηση πριν πάει κάτω από αυτή τη γραμμή',
+    slskdLineYoutube: 'YouTube (επόμενη πηγή)',
+    slskdLineUp: 'Μετακίνηση «{line}» πάνω',
+    slskdLineDown: 'Μετακίνηση «{line}» κάτω',
+    slskdYoutubeMarker: 'Το καλύτερο του YouTube ≈ εδώ',
+    slskdYoutubeWhat:
+      'Τι κατεβάζει το YouTube: Opus στα περίπου 130–160 kbps, που ακούγεται περίπου ανάμεσα σε Μεσαία και Χαμηλή.',
+    slskdYoutubeAfter:
+      'Μετά τη μετατροπή σε «MP3 320»: ακούγεται ακόμα Μεσαία/Χαμηλή ή λίγο χειρότερα και πιάνει περισσότερο χώρο.',
+    slskdYoutubeSo:
+      'Άρα: ένα αρχείο Soulseek σε Χαμηλή ή χαμηλότερα δεν ακούγεται καλύτερα από του YouTube. Ο λόγος να το δεχτείς είναι ότι είναι πολύ πιο πιθανό να είναι το σωστό τραγούδι. Βάλε τη γραμμή του YouTube εκεί όπου αυτή η ανταλλαγή παύει να σου αξίζει.',
+    slskdLadderFormatFirst:
+      'Διατηρήθηκε από την παλιά σου «Αυστηρή προτεραιότητα μορφών»: όλα τα επίπεδα της πρώτης μορφής δοκιμάζονται πριν από την επόμενη μορφή. Διάλεξε ένα σημείο εκκίνησης παραπάνω για να δοκιμάζεται πρώτα το καλύτερο επίπεδο.',
+    slskdLadderFormats: 'Μορφές',
+    slskdLadderFormatsHint:
+      'Μέσα σε κάθε επίπεδο, οι επιλεγμένες μορφές δοκιμάζονται με αυτή τη σειρά. Οι μη επιλεγμένες μορφές δεν επιλέγονται ποτέ.',
+    slskdLadderKeepOne: 'Τουλάχιστον ένα πρέπει να μείνει επιλεγμένο.',
+    slskdLadderAvoidedWarning:
+      'Στις Μορφές προς αποφυγή — το slskd θα το παραλείψει',
+    slskdLadderOpusNote:
+      'Τα ηχεία Sonos δεν μπορούν καθόλου να παίξουν αρχεία Opus.',
+    slskdLadderAvoidNote:
+      'Οι «Μορφές προς αποφυγή» ισχύουν για κάθε λήψη, και για το slskd, επιπλέον αυτής της λίστας. Μια μορφή επιλεγμένη εδώ αλλά καταχωρημένη εκεί δεν επιλέγεται ποτέ.',
+    slskdLadderAvoidLink: 'Μετάβαση στις Μορφές προς αποφυγή',
+    slskdLadderPerFormat: 'Επεξεργασία ανά μορφή',
+    slskdLadderPerFormatHide: 'Απόκρυψη πίνακα ανά μορφή',
+    slskdLadderPerFormatHint:
+      'Ο ελάχιστος ρυθμός bit κάθε επιπέδου στα kbps της κάθε μορφής. Τα κενά κελιά ακολουθούν τη λίστα επιπέδων (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Μορφή',
+    slskdLadderCellLabel: '{format}, {band}: ελάχιστος ρυθμός bit (kbps)',
+    slskdLadderSearchHarder: 'Πιο εξονυχιστική αναζήτηση',
+    slskdLadderSearchHarderHint:
+      'Όταν η κανονική αναζήτηση δεν βρίσκει τίποτα αποδεκτό πάνω από την πρώτη γραμμή, δοκιμάζει περισσότερες διατυπώσεις και περιμένει περισσότερο τις απαντήσεις πριν χρησιμοποιήσει τα επίπεδα έσχατης λύσης.',
+    slskdLadderTimers: 'Χρονικά όρια',
+    slskdLadderTimersHint:
+      'Κάθε βήμα έχει το δικό του χρονικό όριο, ώστε μια αργή κανονική αναζήτηση να μην εξαντλεί ποτέ τον χρόνο των επιπέδων έσχατης λύσης.',
+    slskdLadderNormalTimeout: 'Κανονική αναζήτηση',
+    slskdLadderNormalTimeoutHint:
+      'Επίπεδα πάνω από την πρώτη γραμμή. Είναι το χρονικό όριο λήψης του slskd (προεπιλογή 10 λεπτά)· ξεκινά όταν το τραγούδι πάρει θέση λήψης.',
+    slskdLadderHarderTimeout: 'Εξονυχιστική αναζήτηση + έσχατη λύση',
+    slskdLadderHarderTimeoutHint: 'Προεπιλογή 5 λεπτά.',
+    slskdLadderBackupTimeout: 'Εφεδρικά επίπεδα',
+    slskdLadderBackupTimeoutHint:
+      'Όταν οι επόμενες πηγές δεν βρίσκουν το τραγούδι. Χρησιμοποιεί τα αποτελέσματα που ήδη βρέθηκαν, χωρίς νέα αναζήτηση. Προεπιλογή 3 λεπτά.',
+    slskdLadderAttemptsHint:
+      'Πόσα αρχεία δοκιμάζονται σε κάθε βήμα (κανονικό, έσχατη λύση, εφεδρεία).',
     youtubeTitle: 'YouTube',
     cookies: 'Cookies YouTube',
     cookiesHint:

@@ -2550,6 +2550,81 @@ export default {
     slskdKeepCover: "Keep the file's own cover when it's bigger",
     slskdKeepCoverHint:
       "Shared files often carry the album's full-size artwork. On: an slskd file keeps its own cover when it's larger than the one Downtify fetches (Spotify, YouTube Music). Off: the fetched cover always replaces it.",
+    slskdLadderGroup: 'slskd quality',
+    slskdLadderGroupHint:
+      'Which Soulseek files slskd may pick, best first. Every number means “sounds like MP3 at this bitrate”; other formats are converted with a built-in table.',
+    slskdLadderOffHint:
+      'slskd is off. These settings apply once it is switched on in Audio sources.',
+    slskdLadderPreset: 'Starting point',
+    slskdLadderPresetHint:
+      'Pick one, then change anything below to make it your own.',
+    slskdLadderPresetLossy: 'Lossy (recommended)',
+    slskdLadderPresetLossless: 'Lossless first',
+    slskdLadderPresetCustom: 'Custom',
+    slskdLadderBands: 'Quality bands',
+    slskdLadderBandsHint:
+      'Ticked = acceptable, unticked = never used. Above the first line: the normal search. Between the lines: last resort, tried only after searching harder. At the YouTube line the song goes to the next source; bands below it are a backup, used only if the later sources can’t find the song.',
+    slskdBandLossless: 'Lossless',
+    slskdBandHigh: 'High',
+    slskdBandMid: 'Mid',
+    slskdBandLow: 'Low',
+    slskdBandPoor: 'Poor',
+    slskdBandTrash: 'Trash',
+    slskdBandUnknown: 'Unknown',
+    slskdBandRangeLossless: 'FLAC, ALAC and other lossless files',
+    slskdBandRangeUnknown: 'No bitrate reported',
+    slskdBandAndUp: 'kbps and up',
+    slskdBandUpTo: 'to {kbps} kbps',
+    slskdBandBelow: 'MP3 below {kbps} kbps',
+    slskdBandFromLabel: '{band}: lowest MP3 bitrate (kbps)',
+    slskdStepNormal: 'Normal search',
+    slskdStepLastResort: 'Last resort',
+    slskdStepBackup: 'Backup',
+    slskdLineHarder: 'Search harder before going below this line',
+    slskdLineYoutube: 'YouTube (next source)',
+    slskdLineUp: 'Move “{line}” up',
+    slskdLineDown: 'Move “{line}” down',
+    slskdYoutubeMarker: 'YouTube’s best ≈ here',
+    slskdYoutubeWhat:
+      'What YouTube downloads: Opus at about 130–160 kbps, which sounds roughly between Mid and Low.',
+    slskdYoutubeAfter:
+      'After converting to “MP3 320”: still sounds Mid/Low or slightly worse, and takes more space.',
+    slskdYoutubeSo:
+      'So: a Soulseek file at Low or below sounds no better than YouTube’s. The reason to accept one is that it is far more likely to be the right song. Put the YouTube line where that trade stops being worth it for you.',
+    slskdLadderFormatFirst:
+      'Kept from your old “Strict format priority”: every band of the first format is tried before the next format. Pick a starting point above to try the best band first instead.',
+    slskdLadderFormats: 'Formats',
+    slskdLadderFormatsHint:
+      'Within each band, ticked formats are tried in this order. Unticked formats are never picked.',
+    slskdLadderKeepOne: 'At least one must stay ticked.',
+    slskdLadderAvoidedWarning:
+      'Avoided in Formats to avoid — slskd will skip it',
+    slskdLadderOpusNote: 'Sonos speakers can’t play Opus files at all.',
+    slskdLadderAvoidNote:
+      '“Formats to avoid” applies to every download, slskd included, on top of this list. A format ticked here but listed there is never picked.',
+    slskdLadderAvoidLink: 'Go to Formats to avoid',
+    slskdLadderPerFormat: 'Edit per format',
+    slskdLadderPerFormatHide: 'Hide the per-format table',
+    slskdLadderPerFormatHint:
+      'The lowest bitrate of each band in each format’s own kbps. Blank cells follow the band list (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Format',
+    slskdLadderCellLabel: '{format}, {band}: lowest bitrate (kbps)',
+    slskdLadderSearchHarder: 'Search harder',
+    slskdLadderSearchHarderHint:
+      'When the normal search finds nothing acceptable above the first line, try more search wordings and wait longer for answers before using the last-resort bands.',
+    slskdLadderTimers: 'Time limits',
+    slskdLadderTimersHint:
+      'Each step has its own time limit, so a slow normal search never uses up the time for the last-resort bands.',
+    slskdLadderNormalTimeout: 'Normal search',
+    slskdLadderNormalTimeoutHint:
+      'Bands above the first line. This is the slskd download time limit (default 10 minutes); it starts when the song gets a download slot.',
+    slskdLadderHarderTimeout: 'Search harder + last resort',
+    slskdLadderHarderTimeoutHint: 'Default 5 minutes.',
+    slskdLadderBackupTimeout: 'Backup bands',
+    slskdLadderBackupTimeoutHint:
+      'After the later sources can’t find the song. Uses the results already found, no new search. Default 3 minutes.',
+    slskdLadderAttemptsHint:
+      'How many files to try in each step (normal, last resort, backup).',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube cookies',
     cookiesHint:

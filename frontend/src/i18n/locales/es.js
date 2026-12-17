@@ -2616,6 +2616,81 @@ export default {
     slskdKeepCover: 'Conservar la portada del archivo si es más grande',
     slskdKeepCoverHint:
       'Los archivos compartidos suelen traer la portada del álbum a tamaño completo. Activado: un archivo de slskd conserva su portada si es más grande que la que obtiene Downtify (Spotify, YouTube Music). Desactivado: la portada obtenida siempre la reemplaza.',
+    slskdLadderGroup: 'Calidad de slskd',
+    slskdLadderGroupHint:
+      'Qué archivos de Soulseek puede elegir slskd, el mejor primero. Cada número significa «suena como un MP3 a esta tasa de bits»; los demás formatos se convierten con una tabla incorporada.',
+    slskdLadderOffHint:
+      'slskd está desactivado. Estos ajustes se aplican cuando se active en Fuentes de audio.',
+    slskdLadderPreset: 'Punto de partida',
+    slskdLadderPresetHint:
+      'Elige uno y luego cambia lo que quieras abajo para hacerlo tuyo.',
+    slskdLadderPresetLossy: 'Con pérdida (recomendado)',
+    slskdLadderPresetLossless: 'Sin pérdida primero',
+    slskdLadderPresetCustom: 'Personalizado',
+    slskdLadderBands: 'Niveles de calidad',
+    slskdLadderBandsHint:
+      'Marcado = aceptable, sin marcar = nunca se usa. Por encima de la primera línea: la búsqueda normal. Entre las líneas: último recurso, solo después de buscar más a fondo. En la línea de YouTube la canción pasa a la siguiente fuente; los niveles por debajo son una reserva, solo si las fuentes siguientes no encuentran la canción.',
+    slskdBandLossless: 'Sin pérdida',
+    slskdBandHigh: 'Alta',
+    slskdBandMid: 'Media',
+    slskdBandLow: 'Baja',
+    slskdBandPoor: 'Pobre',
+    slskdBandTrash: 'Basura',
+    slskdBandUnknown: 'Desconocida',
+    slskdBandRangeLossless: 'FLAC, ALAC y otros archivos sin pérdida',
+    slskdBandRangeUnknown: 'Sin tasa de bits indicada',
+    slskdBandAndUp: 'kbps o más',
+    slskdBandUpTo: 'a {kbps} kbps',
+    slskdBandBelow: 'MP3 por debajo de {kbps} kbps',
+    slskdBandFromLabel: '{band}: tasa de bits MP3 mínima (kbps)',
+    slskdStepNormal: 'Búsqueda normal',
+    slskdStepLastResort: 'Último recurso',
+    slskdStepBackup: 'Reserva',
+    slskdLineHarder: 'Buscar más a fondo antes de bajar de esta línea',
+    slskdLineYoutube: 'YouTube (siguiente fuente)',
+    slskdLineUp: 'Subir «{line}»',
+    slskdLineDown: 'Bajar «{line}»',
+    slskdYoutubeMarker: 'Lo mejor de YouTube ≈ aquí',
+    slskdYoutubeWhat:
+      'Lo que descarga YouTube: Opus a unos 130–160 kbps, que suena más o menos entre Media y Baja.',
+    slskdYoutubeAfter:
+      'Tras convertirlo a «MP3 320»: sigue sonando a Media/Baja o un poco peor, y ocupa más espacio.',
+    slskdYoutubeSo:
+      'Así que: un archivo de Soulseek de nivel Bajo o inferior no suena mejor que el de YouTube. La razón para aceptarlo es que es mucho más probable que sea la canción correcta. Pon la línea de YouTube donde ese intercambio deje de compensarte.',
+    slskdLadderFormatFirst:
+      'Heredado de tu antigua «Prioridad estricta de formatos»: se prueban todos los niveles del primer formato antes del siguiente formato. Elige un punto de partida arriba para probar primero el mejor nivel.',
+    slskdLadderFormats: 'Formatos',
+    slskdLadderFormatsHint:
+      'Dentro de cada nivel, los formatos marcados se prueban en este orden. Los formatos sin marcar nunca se eligen.',
+    slskdLadderKeepOne: 'Al menos uno debe seguir marcado.',
+    slskdLadderAvoidedWarning: 'Está en Formatos a evitar: slskd lo omitirá',
+    slskdLadderOpusNote:
+      'Los altavoces Sonos no pueden reproducir archivos Opus en absoluto.',
+    slskdLadderAvoidNote:
+      '«Formatos a evitar» se aplica a todas las descargas, slskd incluido, además de esta lista. Un formato marcado aquí pero incluido allí nunca se elige.',
+    slskdLadderAvoidLink: 'Ir a Formatos a evitar',
+    slskdLadderPerFormat: 'Editar por formato',
+    slskdLadderPerFormatHide: 'Ocultar la tabla por formato',
+    slskdLadderPerFormatHint:
+      'La tasa de bits mínima de cada nivel en los kbps propios de cada formato. Las celdas vacías siguen la lista de niveles (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Formato',
+    slskdLadderCellLabel: '{format}, {band}: tasa de bits mínima (kbps)',
+    slskdLadderSearchHarder: 'Buscar más a fondo',
+    slskdLadderSearchHarderHint:
+      'Cuando la búsqueda normal no encuentra nada aceptable por encima de la primera línea, prueba más formas de buscar y espera más respuestas antes de usar los niveles de último recurso.',
+    slskdLadderTimers: 'Límites de tiempo',
+    slskdLadderTimersHint:
+      'Cada paso tiene su propio límite de tiempo, así una búsqueda normal lenta nunca agota el tiempo de los niveles de último recurso.',
+    slskdLadderNormalTimeout: 'Búsqueda normal',
+    slskdLadderNormalTimeoutHint:
+      'Niveles por encima de la primera línea. Es el límite de tiempo de descarga de slskd (10 minutos por defecto); empieza cuando la canción obtiene un hueco de descarga.',
+    slskdLadderHarderTimeout: 'Buscar más a fondo + último recurso',
+    slskdLadderHarderTimeoutHint: '5 minutos por defecto.',
+    slskdLadderBackupTimeout: 'Niveles de reserva',
+    slskdLadderBackupTimeoutHint:
+      'Cuando las fuentes siguientes no encuentran la canción. Usa los resultados ya encontrados, sin nueva búsqueda. 3 minutos por defecto.',
+    slskdLadderAttemptsHint:
+      'Cuántos archivos se prueban en cada paso (normal, último recurso, reserva).',
     youtubeTitle: 'YouTube',
     cookies: 'Cookies de YouTube',
     cookiesHint:

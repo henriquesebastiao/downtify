@@ -2565,6 +2565,80 @@ export default {
     slskdKeepCover: 'Daha büyükse dosyanın kendi kapağını koru',
     slskdKeepCoverHint:
       'Paylaşılan dosyalar çoğu zaman albümün tam boyutlu kapağını taşır. Açık: bir slskd dosyası, kendi kapağı Downtify’ın getirdiğinden (Spotify, YouTube Music) büyükse onu korur. Kapalı: getirilen kapak her zaman onun yerine geçer.',
+    slskdLadderGroup: 'slskd kalitesi',
+    slskdLadderGroupHint:
+      "slskd'nin hangi Soulseek dosyalarını seçebileceği, en iyisi önce. Her sayı “bu bit hızındaki bir MP3 gibi duyulur” demektir; diğer biçimler yerleşik bir tabloyla dönüştürülür.",
+    slskdLadderOffHint:
+      "slskd kapalı. Bu ayarlar, Ses kaynakları'nda açıldığında geçerli olur.",
+    slskdLadderPreset: 'Başlangıç noktası',
+    slskdLadderPresetHint:
+      'Birini seçin, sonra aşağıda istediğinizi değiştirerek kendinize göre ayarlayın.',
+    slskdLadderPresetLossy: 'Kayıplı (önerilen)',
+    slskdLadderPresetLossless: 'Önce kayıpsız',
+    slskdLadderPresetCustom: 'Özel',
+    slskdLadderBands: 'Kalite seviyeleri',
+    slskdLadderBandsHint:
+      'İşaretli = kabul edilir, işaretsiz = asla kullanılmaz. İlk çizginin üstü: normal arama. Çizgilerin arası: son çare, yalnızca daha kapsamlı aramadan sonra denenir. YouTube çizgisinde şarkı sıradaki kaynağa geçer; altındaki seviyeler yedektir, yalnızca sonraki kaynaklar şarkıyı bulamazsa kullanılır.',
+    slskdBandLossless: 'Kayıpsız',
+    slskdBandHigh: 'Yüksek',
+    slskdBandMid: 'Orta',
+    slskdBandLow: 'Düşük',
+    slskdBandPoor: 'Zayıf',
+    slskdBandTrash: 'Çöp',
+    slskdBandUnknown: 'Bilinmiyor',
+    slskdBandRangeLossless: 'FLAC, ALAC ve diğer kayıpsız dosyalar',
+    slskdBandRangeUnknown: 'Bit hızı bildirilmemiş',
+    slskdBandAndUp: 'kbps ve üstü',
+    slskdBandUpTo: '– {kbps} kbps',
+    slskdBandBelow: '{kbps} kbps altı MP3',
+    slskdBandFromLabel: '{band}: en düşük MP3 bit hızı (kbps)',
+    slskdStepNormal: 'Normal arama',
+    slskdStepLastResort: 'Son çare',
+    slskdStepBackup: 'Yedek',
+    slskdLineHarder: 'Bu çizginin altına inmeden önce daha kapsamlı ara',
+    slskdLineYoutube: 'YouTube (sıradaki kaynak)',
+    slskdLineUp: '“{line}” yukarı taşı',
+    slskdLineDown: '“{line}” aşağı taşı',
+    slskdYoutubeMarker: "YouTube'un en iyisi ≈ burada",
+    slskdYoutubeWhat:
+      "YouTube'un indirdiği: yaklaşık 130–160 kbps Opus; kabaca Orta ile Düşük arası duyulur.",
+    slskdYoutubeAfter:
+      '“MP3 320”ye dönüştürüldükten sonra: yine Orta/Düşük ya da biraz daha kötü duyulur ve daha fazla yer kaplar.',
+    slskdYoutubeSo:
+      "Yani: Düşük veya altındaki bir Soulseek dosyası YouTube'unkinden daha iyi duyulmaz. Onu kabul etmenin nedeni, doğru şarkı olma ihtimalinin çok daha yüksek olmasıdır. YouTube çizgisini, bu takasın sizin için değmediği yere koyun.",
+    slskdLadderFormatFirst:
+      'Eski “Katı biçim önceliği” ayarınızdan korundu: ilk biçimin tüm seviyeleri sıradaki biçimden önce denenir. Bunun yerine en iyi seviyeyi önce denemek için yukarıdan bir başlangıç noktası seçin.',
+    slskdLadderFormats: 'Biçimler',
+    slskdLadderFormatsHint:
+      'Her seviyede işaretli biçimler bu sırayla denenir. İşaretsiz biçimler asla seçilmez.',
+    slskdLadderKeepOne: 'En az biri işaretli kalmalı.',
+    slskdLadderAvoidedWarning: "Kaçınılacak biçimler'de — slskd bunu atlayacak",
+    slskdLadderOpusNote: 'Sonos hoparlörler Opus dosyalarını hiç çalamaz.',
+    slskdLadderAvoidNote:
+      '“Kaçınılacak biçimler” bu listeye ek olarak slskd dahil her indirmeye uygulanır. Burada işaretli ama orada listelenen bir biçim asla seçilmez.',
+    slskdLadderAvoidLink: "Kaçınılacak biçimler'e git",
+    slskdLadderPerFormat: 'Biçime göre düzenle',
+    slskdLadderPerFormatHide: 'Biçim tablosunu gizle',
+    slskdLadderPerFormatHint:
+      'Her seviyenin en düşük bit hızı, her biçimin kendi kbps değeriyle. Boş hücreler seviye listesini izler (Opus 160 ≈ MP3 256).',
+    slskdLadderFormatCol: 'Biçim',
+    slskdLadderCellLabel: '{format}, {band}: en düşük bit hızı (kbps)',
+    slskdLadderSearchHarder: 'Daha kapsamlı ara',
+    slskdLadderSearchHarderHint:
+      'Normal arama ilk çizginin üstünde kabul edilebilir bir şey bulamazsa, son çare seviyelerine geçmeden önce başka arama ifadeleri dener ve yanıtları daha uzun bekler.',
+    slskdLadderTimers: 'Süre sınırları',
+    slskdLadderTimersHint:
+      'Her adımın kendi süre sınırı vardır; böylece yavaş bir normal arama, son çare seviyelerinin süresini asla tüketmez.',
+    slskdLadderNormalTimeout: 'Normal arama',
+    slskdLadderNormalTimeoutHint:
+      'İlk çizginin üstündeki seviyeler. Bu, slskd indirme süre sınırıdır (varsayılan 10 dakika); şarkı bir indirme yuvası aldığında başlar.',
+    slskdLadderHarderTimeout: 'Daha kapsamlı ara + son çare',
+    slskdLadderHarderTimeoutHint: 'Varsayılan 5 dakika.',
+    slskdLadderBackupTimeout: 'Yedek seviyeler',
+    slskdLadderBackupTimeoutHint:
+      'Sonraki kaynaklar şarkıyı bulamadığında. Zaten bulunmuş sonuçları kullanır, yeni arama yapmaz. Varsayılan 3 dakika.',
+    slskdLadderAttemptsHint:
+      'Her adımda kaç dosya denenecek (normal, son çare, yedek).',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube çerezleri',
     cookiesHint:

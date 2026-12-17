@@ -2408,6 +2408,78 @@ export default {
     slskdKeepCover: '文件自带封面更大时保留',
     slskdKeepCoverHint:
       '分享的文件常带有专辑的完整尺寸封面。开启：slskd 文件自带的封面比 Downtify 获取的（Spotify、YouTube Music）更大时予以保留。关闭：总是用获取的封面替换。',
+    slskdLadderGroup: 'slskd 音质',
+    slskdLadderGroupHint:
+      'slskd 可以挑选哪些 Soulseek 文件，最好的优先。每个数字都表示“听起来像这个码率的 MP3”；其他格式用内置换算表换算。',
+    slskdLadderOffHint:
+      'slskd 已关闭。在“音频来源”中开启后，这些设置才会生效。',
+    slskdLadderPreset: '起点',
+    slskdLadderPresetHint: '选一个，然后在下面随意修改，变成你自己的。',
+    slskdLadderPresetLossy: '有损（推荐）',
+    slskdLadderPresetLossless: '无损优先',
+    slskdLadderPresetCustom: '自定义',
+    slskdLadderBands: '音质档位',
+    slskdLadderBandsHint:
+      '勾选 = 可接受，不勾选 = 从不使用。第一条线以上：普通搜索。两条线之间：最后手段，只在更仔细地搜索之后才尝试。到 YouTube 线时歌曲交给下一个来源；线以下的档位是备用，只在后面的来源也找不到这首歌时使用。',
+    slskdBandLossless: '无损',
+    slskdBandHigh: '高',
+    slskdBandMid: '中',
+    slskdBandLow: '低',
+    slskdBandPoor: '差',
+    slskdBandTrash: '极差',
+    slskdBandUnknown: '未知',
+    slskdBandRangeLossless: 'FLAC、ALAC 及其他无损文件',
+    slskdBandRangeUnknown: '未标明码率',
+    slskdBandAndUp: 'kbps 及以上',
+    slskdBandUpTo: '至 {kbps} kbps',
+    slskdBandBelow: '低于 {kbps} kbps 的 MP3',
+    slskdBandFromLabel: '{band}：最低 MP3 码率（kbps）',
+    slskdStepNormal: '普通搜索',
+    slskdStepLastResort: '最后手段',
+    slskdStepBackup: '备用',
+    slskdLineHarder: '降到这条线以下之前先更仔细地搜索',
+    slskdLineYoutube: 'YouTube（下一个来源）',
+    slskdLineUp: '上移“{line}”',
+    slskdLineDown: '下移“{line}”',
+    slskdYoutubeMarker: 'YouTube 的最佳音质 ≈ 这里',
+    slskdYoutubeWhat:
+      'YouTube 下载的是：约 130–160 kbps 的 Opus，听起来大约在“中”和“低”之间。',
+    slskdYoutubeAfter:
+      '转成“MP3 320”之后：听起来仍是“中/低”甚至略差，而且占用更多空间。',
+    slskdYoutubeSo:
+      '所以：“低”或更低档位的 Soulseek 文件听起来并不比 YouTube 的好。接受它的理由是它更有可能是正确的那首歌。把 YouTube 线放在你觉得这种取舍不再值得的地方。',
+    slskdLadderFormatFirst:
+      '沿用你旧的“严格格式优先级”：先尝试第一种格式的所有档位，再换下一种格式。想改为先尝试最好的档位，请在上方选一个起点。',
+    slskdLadderFormats: '格式',
+    slskdLadderFormatsHint:
+      '在每个档位内，按这个顺序尝试勾选的格式。不勾选的格式从不选用。',
+    slskdLadderKeepOne: '至少要保留一个勾选。',
+    slskdLadderAvoidedWarning: '已列入“避免的格式”——slskd 会跳过它',
+    slskdLadderOpusNote: 'Sonos 音箱完全无法播放 Opus 文件。',
+    slskdLadderAvoidNote:
+      '“避免的格式”在这份列表之外适用于所有下载，包括 slskd。这里勾选但列在那里的格式永远不会被选用。',
+    slskdLadderAvoidLink: '前往“避免的格式”',
+    slskdLadderPerFormat: '按格式编辑',
+    slskdLadderPerFormatHide: '隐藏按格式的表格',
+    slskdLadderPerFormatHint:
+      '每个档位的最低码率，以各格式自己的 kbps 表示。留空的格子沿用档位列表（Opus 160 ≈ MP3 256）。',
+    slskdLadderFormatCol: '格式',
+    slskdLadderCellLabel: '{format}，{band}：最低码率（kbps）',
+    slskdLadderSearchHarder: '更仔细地搜索',
+    slskdLadderSearchHarderHint:
+      '当普通搜索在第一条线以上找不到可接受的文件时，先尝试更多搜索写法并更久地等待回应，再使用最后手段的档位。',
+    slskdLadderTimers: '时间限制',
+    slskdLadderTimersHint:
+      '每一步都有自己的时间限制，慢吞吞的普通搜索不会用光最后手段档位的时间。',
+    slskdLadderNormalTimeout: '普通搜索',
+    slskdLadderNormalTimeoutHint:
+      '第一条线以上的档位。这就是 slskd 的下载时间限制（默认 10 分钟）；从歌曲获得下载名额时开始计时。',
+    slskdLadderHarderTimeout: '仔细搜索 + 最后手段',
+    slskdLadderHarderTimeoutHint: '默认 5 分钟。',
+    slskdLadderBackupTimeout: '备用档位',
+    slskdLadderBackupTimeoutHint:
+      '在后面的来源都找不到这首歌之后。使用已经找到的结果，不再重新搜索。默认 3 分钟。',
+    slskdLadderAttemptsHint: '每一步（普通、最后手段、备用）尝试多少个文件。',
     youtubeTitle: 'YouTube',
     cookies: 'YouTube Cookie',
     cookiesHint:
