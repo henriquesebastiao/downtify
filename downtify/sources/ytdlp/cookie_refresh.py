@@ -40,7 +40,7 @@ import os
 import re
 import threading
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import requests
 from loguru import logger
@@ -131,6 +131,24 @@ _UPLOAD_HINT = (
 )
 
 
+#: Called (no arguments) after every health change, on the thread
+#: that made it: the YouTube hold works itself out again from it
+#: (``downtify.services.downloads.check_youtube_hold``).
+on_change: Optional[Callable[[], None]] = None
+
+
+def _changed() -> None:
+    hook = on_change
+    if hook is None:
+        return
+    try:
+        hook()
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not act on the YouTube cookie health'
+        )
+
+
 def _set_health(store: CookiesStore, **changes: Any) -> None:
     """Update the health; log and notify when the session is signed
     out, and when it is signed in again without a new upload (an upload
@@ -156,6 +174,7 @@ def _set_health(store: CookiesStore, **changes: Any) -> None:
             'Signed in again',
             'YouTube accepts the cookies again.',
         )
+    _changed()
 
 
 def note_ytdlp_message(message: str) -> None:

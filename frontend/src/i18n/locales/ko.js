@@ -883,6 +883,14 @@ export default {
     },
     pausedTitle: '다운로드 일시 중지됨',
     pausedBody: '재개할 때까지 새 다운로드가 시작되지 않습니다.',
+    youtubeHoldTitle: 'YouTube 다운로드 일시 중지됨: 쿠키 로그아웃',
+    youtubeHoldBody:
+      'YouTube가 필요한 곡은 클린 버전을 받는 대신 기다립니다. 다른 소스는 계속 다운로드합니다. 계속하려면 새 cookies.txt를 올리세요.',
+    youtubeHoldCount: {
+      one: '{count}곡이 YouTube를 기다리고 있습니다.',
+      other: '{count}곡이 YouTube를 기다리고 있습니다.',
+    },
+    youtubeHoldOpen: 'YouTube 쿠키 열기',
     memoryHoldTitle: '메모리를 기다리는 중',
     memoryHoldBody:
       '메모리가 거의 찼기 때문에 새 다운로드를 시작하지 않아요. 진행 중인 다운로드는 끝까지 하고, 메모리가 줄면 대기열이 저절로 이어져요.',
@@ -2706,6 +2714,9 @@ export default {
     youtubeInfoKeepLabel: '대신 원본(Opus) 유지하기',
     youtubeInfoKeep:
       '사용하는 모든 앱, 플레이어, 스피커가 Opus를 재생할 수 있는지 확인하세요. Sonos 스피커는 Opus 파일을 전혀 재생할 수 없습니다. Navidrome과 플레이어 앱은 캐스팅 시 즉석에서 변환할 수 있지만, 이는 또 한 번의 손실 변환이며 재생 끊김을 일으킬 수 있습니다.',
+    youtubePauseSignedOut: '로그아웃 상태일 때 YouTube 다운로드 일시 중지',
+    youtubePauseSignedOutHint:
+      'YouTube 쿠키가 로그아웃된 동안에는 YouTube가 필요한 곡이 욕설이 잘린 클린 버전을 받는 대신 기다립니다. slskd와 다른 소스는 계속 다운로드하며, 쿠키가 다시 작동하면 기다리던 곡이 자동으로 다운로드됩니다.',
     keepYoutubeOriginal: 'YouTube 원본 오디오 유지',
     keepYoutubeOriginalHint:
       '켜면: YouTube 곡은 변환 없이 고유의 Opus(Opus가 피할 포맷에 있으면 M4A)를 유지하며, 위의 다운로드 포맷은 다른 소스에만 적용됩니다. 끄면: YouTube 곡이 다운로드 포맷으로 변환됩니다.',
