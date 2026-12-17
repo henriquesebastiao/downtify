@@ -1531,6 +1531,14 @@ async def restore_download_queue() -> int:
         len(rows),
         ' (paused)' if queue_pause.paused else '',
     )
+    if not queue_pause.paused:
+        # Coming back up is a Resume too: the first wave of searches is
+        # spread out, and watch checks and the file check wait for it.
+        queue_pause.stagger(
+            clamp_parallel_downloads(
+                state.settings.get('max_parallel_downloads')
+            )
+        )
     jobs = [state.download_jobs.get(row.song_id) for row in rows]
     app_state.spawn_task(_run_restored_queue(rows, jobs), name='queue-restore')
     return len(rows)
