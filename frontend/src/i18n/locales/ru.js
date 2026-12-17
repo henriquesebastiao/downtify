@@ -572,7 +572,7 @@ export default {
     },
     editInSettings: 'Изменить в настройках',
     slskdNeeds:
-      'Нужно не меньше {kbps} кбит/с (минимальный битрейт slskd здесь не используется)',
+      'Нужно не меньше {kbps} кбит/с (лестница качества slskd здесь не используется)',
     slskdAvoid: 'Форматы, которых избегать: {formats}',
     slskdAvoidNone: 'нет',
     slskdLength: 'Длительность в пределах {seconds} с или {percent}%',

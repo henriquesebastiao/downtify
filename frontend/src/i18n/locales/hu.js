@@ -518,7 +518,7 @@ export default {
     },
     editInSettings: 'Szerkesztés a Beállításokban',
     slskdNeeds:
-      'Legalább {kbps} kbps kell (az slskd minimális bitrátája itt nem számít)',
+      'Legalább {kbps} kbps kell (az slskd minőségi létrája itt nem számít)',
     slskdAvoid: 'Kerülendő formátumok: {formats}',
     slskdAvoidNone: 'nincs',
     slskdLength: 'Hossz {seconds} mp-en vagy {percent}%-on belül',

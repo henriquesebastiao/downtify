@@ -524,7 +524,7 @@ export default {
     },
     editInSettings: 'Αλλαγή στις Ρυθμίσεις',
     slskdNeeds:
-      'Χρειάζεται τουλάχιστον {kbps} kbps (το ελάχιστο bitrate του slskd δεν χρησιμοποιείται εδώ)',
+      'Χρειάζεται τουλάχιστον {kbps} kbps (οι βαθμίδες ποιότητας του slskd δεν χρησιμοποιούνται εδώ)',
     slskdAvoid: 'Μορφές προς αποφυγή: {formats}',
     slskdAvoidNone: 'καμία',
     slskdLength: 'Διάρκεια εντός {seconds} s ή {percent}%',

@@ -508,7 +508,7 @@ export default {
     },
     editInSettings: 'Промяна в Настройки',
     slskdNeeds:
-      'Нужни са поне {kbps} kbps (минималният битрейт на slskd не се използва тук)',
+      'Нужни са поне {kbps} kbps (качествените нива на slskd не се използват тук)',
     slskdAvoid: 'Формати за избягване: {formats}',
     slskdAvoidNone: 'няма',
     slskdLength: 'Дължина в рамките на {seconds} s или {percent}%',

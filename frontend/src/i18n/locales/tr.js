@@ -509,7 +509,7 @@ export default {
     },
     editInSettings: 'Ayarlar’da düzenle',
     slskdNeeds:
-      'En az {kbps} kbps gerekir (slskd en düşük bit hızınız burada kullanılmaz)',
+      'En az {kbps} kbps gerekir (slskd kalite basamaklarınız burada kullanılmaz)',
     slskdAvoid: 'Kaçınılacak biçimler: {formats}',
     slskdAvoidNone: 'yok',
     slskdLength: 'Süre {seconds} sn veya %{percent} içinde',

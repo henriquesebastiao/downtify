@@ -482,7 +482,7 @@ export default {
       other: 'AI 助手有 {count} 則建議',
     },
     editInSettings: '在設定中編輯',
-    slskdNeeds: '至少需要 {kbps} kbps（此處不使用 slskd 最低位元率）',
+    slskdNeeds: '至少需要 {kbps} kbps（此處不使用 slskd 音質階梯）',
     slskdAvoid: '避免的格式：{formats}',
     slskdAvoidNone: '無',
     slskdLength: '長度相差 {seconds} 秒或 {percent}% 以內',

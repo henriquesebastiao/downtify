@@ -503,7 +503,7 @@ export default {
     },
     editInSettings: 'Edit in Settings',
     slskdNeeds:
-      'Needs at least {kbps} kbps (your slskd minimum bitrate isn’t used here)',
+      'Needs at least {kbps} kbps (your slskd quality ladder isn’t used here)',
     slskdAvoid: 'Formats to avoid: {formats}',
     slskdAvoidNone: 'none',
     slskdLength: 'Length within {seconds} s or {percent}%',
