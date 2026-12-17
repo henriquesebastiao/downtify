@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from downtify.downloads import downloader as dl
+from downtify.downloads.downloader import Downloader
 from downtify.sources import slskd
 from downtify.sources.quality_ladder import DEFAULT_LADDER, normalize_ladder
 from downtify.sources.slskd import _select_download_candidates
@@ -599,3 +601,117 @@ def test_cancel_during_search_wait_reacts_promptly(monkeypatch, clock):
             cancel_check=cancel_check,
         )
     assert clock.now - began <= 6
+
+
+# --- backup step from Downloader._resolve_source (Task 5) ---
+
+
+def _backup_downloader(tmp_path, providers):
+    return Downloader(
+        tmp_path,
+        audio_format='mp3',
+        audio_providers=providers,
+        slskd_settings={'enabled': True, 'ladder': dict(DEFAULT_LADDER)},
+    )
+
+
+def _fake_slskd(tmp_path, calls, *, backup_file=None, fill=True):
+    def fake(song, settings, progress_cb=None, **kwargs):
+        calls.append(kwargs)
+        pool = kwargs.get('pool')
+        if kwargs.get('step') == 'backup':
+            return backup_file
+        if fill and pool is not None:
+            pool.add([{'username': 'u', 'filename': 'a.mp3'}])
+        return None
+
+    return fake
+
+
+def test_backup_after_youtube_finds_nothing(monkeypatch, tmp_path):
+    poor = tmp_path / 'Track.mp3'
+    poor.write_bytes(b'ID3')
+    calls: list = []
+    monkeypatch.setattr(
+        dl,
+        'download_from_slskd',
+        _fake_slskd(tmp_path, calls, backup_file=poor),
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+    notes: list = []
+    monkeypatch.setattr(dl, '_note_attempt', lambda *a: notes.append(a))
+
+    out = _backup_downloader(
+        tmp_path, ['slskd', 'youtube-music']
+    )._resolve_source({'name': 'Track', 'artists': ['A']}, None)
+
+    assert out == (None, None, 'slskd', poor)
+    assert [c.get('step', 'main') for c in calls] == ['main', 'backup']
+    assert calls[0]['later_sources'] is True
+    assert calls[0]['pool'] is calls[1]['pool']
+    assert any(n[0] == 'youtube-music' for n in notes)
+
+
+def test_failed_backup_is_recorded_and_keeps_main_miss(monkeypatch, tmp_path):
+    calls: list = []
+    monkeypatch.setattr(
+        dl, 'download_from_slskd', _fake_slskd(tmp_path, calls)
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+    notes: list = []
+    monkeypatch.setattr(dl, '_note_attempt', lambda *a: notes.append(a))
+    dl._SLSKD_MISS.value = None
+
+    out = _backup_downloader(
+        tmp_path, ['slskd', 'youtube-music']
+    )._resolve_source({'name': 'Track', 'artists': ['A']}, None)
+
+    assert out == (None, None, None, None)
+    assert [n[0] for n in notes].count('slskd') == 2
+    assert dl._SLSKD_MISS.value['reason'] == 'unknown'  # main miss kept
+
+
+def test_no_backup_when_youtube_matches(monkeypatch, tmp_path):
+    calls: list = []
+    monkeypatch.setattr(
+        dl, 'download_from_slskd', _fake_slskd(tmp_path, calls)
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: ('yt1', {'name': 'x'}))
+
+    out = _backup_downloader(
+        tmp_path, ['slskd', 'youtube-music']
+    )._resolve_source({'name': 'Track', 'artists': ['A']}, None)
+
+    assert out[0] == 'yt1'
+    assert [c.get('step', 'main') for c in calls] == ['main']
+
+
+def test_backup_runs_inline_when_slskd_only(monkeypatch, tmp_path):
+    calls: list = []
+    monkeypatch.setattr(
+        dl, 'download_from_slskd', _fake_slskd(tmp_path, calls)
+    )
+
+    out = _backup_downloader(tmp_path, ['slskd'])._resolve_source(
+        {'name': 'Track', 'artists': ['A']}, None
+    )
+
+    assert out == (None, None, None, None)
+    assert [c.get('step', 'main') for c in calls] == ['main']
+    assert calls[0]['later_sources'] is False
+
+
+def test_avoided_backup_file_is_skipped(monkeypatch, tmp_path):
+    flac = tmp_path / 'Track.flac'
+    flac.write_bytes(b'fLaC')
+    calls: list = []
+    monkeypatch.setattr(
+        dl,
+        'download_from_slskd',
+        _fake_slskd(tmp_path, calls, backup_file=flac),
+    )
+    monkeypatch.setattr(dl, 'find_match', lambda song: (None, None))
+    d = _backup_downloader(tmp_path, ['slskd', 'youtube-music'])
+    d.slskd_settings['avoid_formats'] = ['flac']
+
+    assert d._resolve_source({'name': 'T', 'artists': ['A']}, None)[2] is None
