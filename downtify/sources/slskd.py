@@ -22,6 +22,10 @@ from loguru import logger
 from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.maintenance import slots as maintenance_slots
+from downtify.sources.quality_ladder import (
+    best_band_seen,
+    order_for_step,
+)
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -2338,6 +2342,16 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
         candidates: list[dict[str, Any]] = []
         files: list[dict[str, Any]] = []
         min_score = _match_min_score(settings)
+        # The ladder picks the files when the settings carry one; without
+        # it (old callers) the old picker and its rules apply.
+        ladder = (
+            settings['ladder']
+            if isinstance(settings.get('ladder'), dict)
+            else None
+        )
+        avoid = extensions_of(settings.get('avoid_formats') or ())
+        pool: list[dict[str, Any]] = []
+        pool_keys: set[tuple[Any, Any]] = set()
 
         # Nobody answering any search may mean the server blocks one of
         # its word combinations: then a few looser searches are added.
@@ -2459,11 +2473,30 @@ def download_from_slskd(  # noqa: PLR0914  # search, rank, enqueue, poll, finali
                 search_id = ''
                 continue
 
-            selected = _select_download_candidates(qualified, settings)
+            if ladder is None:
+                selected = _select_download_candidates(qualified, settings)
+            else:
+                # The pool keeps every qualified row of every query so a
+                # later step can search it again without new searches.
+                for row in qualified:
+                    key = (row.get('username'), row.get('filename'))
+                    if key not in pool_keys:
+                        pool_keys.add(key)
+                        pool.append(row)
+                selected = order_for_step(pool, ladder, 'normal', avoid)[
+                    : int(settings.get('download_attempts') or 5)
+                ]
             if not selected:
+                best = (
+                    best_band_seen(pool, ladder)
+                    if ladder is not None
+                    else None
+                )
                 _missed(
                     'quality_filtered',
-                    f'{len(qualified)} matching files, none passed the '
+                    f'found only {best.capitalize()}'
+                    if best
+                    else f'{len(qualified)} matching files, none passed the '
                     'format and bitrate rules',
                 )
                 logger.info(
