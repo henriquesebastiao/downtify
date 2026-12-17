@@ -55,9 +55,63 @@ Modifier un champ efface le dernier résultat, puisqu’il ne décrit plus ce qu
 
 ### Comment un morceau est apparié
 
-Downtify cherche dans slskd avec le titre et l’artiste du morceau et classe les résultats selon la proximité du nom de fichier et de la durée avec le morceau. À correspondance égale, il préfère le MP3, puis le FLAC, et ignore les fichiers qui annoncent un débit inférieur à 256 kbps. Il essaie jusqu’à cinq candidats, l’un après l’autre. Quand un transfert se termine, Downtify vérifie les tags et la durée du fichier par rapport au morceau avant de le conserver. Un fichier dont le nom ou le dossier désigne une autre version du morceau — un mix, edit, dub, VIP, mashup, une démo, une session ou une version acoustique comme `(Josh Harris Mix)` ou `(Radio Edit)` — est ignoré, sauf si le titre, l’album ou l’artiste du morceau lui-même contient ce mot ; `(Original Mix)`, `(Album Version)`, les remasters et les dossiers d’édition comme `Hot Fuss (Deluxe Version)` sont conservés.
+Downtify cherche dans slskd avec le titre et l’artiste du morceau et classe les résultats selon la proximité du nom de fichier et de la durée avec le morceau. Les fichiers correspondants qu’il peut choisir, et dans quel ordre, sont définis par l’[échelle de qualité](#the-quality-ladder). À chaque étape, il essaie jusqu’à **Tentatives de candidats** fichiers (5 par défaut), l’un après l’autre. Quand un transfert se termine, Downtify vérifie les tags et la durée du fichier par rapport au morceau avant de le conserver. Un fichier dont le nom ou le dossier désigne une autre version du morceau — un mix, edit, dub, VIP, mashup, une démo, une session ou une version acoustique comme `(Josh Harris Mix)` ou `(Radio Edit)` — est ignoré, sauf si le titre, l’album ou l’artiste du morceau lui-même contient ce mot ; `(Original Mix)`, `(Album Version)`, les remasters et les dossiers d’édition comme `Hot Fuss (Deluxe Version)` sont conservés.
 
-Si rien d’acceptable ne se présente, que le transfert ne se termine pas dans le **Délai total**, ou qu’il reste en file chez le pair distant sans progresser plus longtemps que le **Délai en file**, Downtify passe à la source audio suivante.
+Si rien d’acceptable ne se présente, si le transfert ne se termine pas dans la limite de temps de son étape, ou s’il reste en file chez le pair distant sans progresser plus longtemps que le **Délai en file**, Downtify passe à la source audio suivante.
+
+### L’échelle de qualité
+
+**Paramètres → Téléchargements et fichiers → Qualité slskd** décide quels fichiers Soulseek slskd peut choisir. Les fichiers sont classés en niveaux selon leur rendu sonore. Chaque nombre signifie « sonne comme du MP3 à ce débit », et les autres formats sont convertis avec une table intégrée : tout se règle donc en équivalent MP3. Le groupe est toujours affiché et s’applique dès que slskd est activé.
+
+| Niveau | Sonne comme du MP3 | Exemples |
+|--------|--------------------|----------|
+| **Sans perte** | — | FLAC, WAV, AIFF, APE, WavPack et ALAC (un `.m4a` au-dessus de 500 kbps) |
+| **Haute** | 300 kbps et plus | MP3 320, AAC 320 |
+| **Moyenne** | 240–299 kbps | MP3 256, AAC 256, MP3 V0 (environ 245 en moyenne) |
+| **Basse** | 180–239 kbps | MP3 192–224, AAC 192 |
+| **Faible** | 96–179 kbps | MP3 96–160 |
+| **Médiocre** | moins de 96 kbps | Tout ce qui est plus bas |
+| **Inconnue** | aucun débit indiqué | Fichiers dont le pair ne partage pas le débit |
+
+Un fichier à débit variable (VBR) passe le débit minimal d’un niveau à 85 % de celui-ci, ce qui explique qu’un MP3 V0 compte comme Moyenne. MP3, M4A/AAC et OGG Vorbis comptent 1:1 ; l’Opus compte 1,6 fois (Opus 160 sonne comme du MP3 256). **Modifier par format** affiche et change le débit minimal de chaque niveau dans les kbps propres à chaque format ; une cellule vide suit la liste des niveaux.
+
+La liste va du meilleur niveau au moins bon :
+
+- Cochez un niveau pour l’accepter. Un niveau décoché n’est jamais utilisé. **Sans perte**, **Médiocre** et **Inconnue** sont désactivés par défaut.
+- Deux lignes séparent la liste, et chacune se déplace avec les flèches. Au-dessus de **Chercher plus à fond avant de descendre sous cette ligne** se trouve la **Recherche normale** : le niveau coché le plus haut est la cible et le plus bas au-dessus de la ligne est le minimum.
+- Entre les deux lignes se trouve le **Dernier recours**. Il n’est tenté qu’après une recherche normale infructueuse et, si **Chercher plus à fond** est activé, après avoir cherché plus à fond : plus de formulations de recherche et une attente plus longue des réponses.
+- À **YouTube (source suivante)**, le morceau passe à la source suivante de l’[ordre des sources](#audio-sources-and-fallback-order). Les niveaux sous cette ligne forment la **Réserve** : ils ne servent que si les sources suivantes ne trouvent pas non plus le morceau. Un téléchargement YouTube qui échoue après une correspondance ne revient pas à slskd.
+- Si slskd est la seule source, les niveaux de réserve suivent simplement le dernier recours.
+
+La liste **Formats** contient MP3, M4A, OGG, Opus et les formats sans perte. Cochez ceux que vous acceptez et réglez leur ordre avec les flèches (au moins un reste coché) : dans chaque niveau, les formats sont essayés dans cet ordre. Par défaut, le niveau passe d’abord : tous les formats du meilleur niveau sont essayés avant le niveau suivant. **Point de départ** remplit toute l’échelle : **Avec perte (recommandé)** ou **Sans perte d’abord** (Sans perte coché, FLAC en premier) ; il affiche **Personnalisé** dès que vous changez quelque chose. **Essayer d’abord le débit le plus élevé** prend le débit le plus haut au sein d’un niveau et d’un format, plutôt que le nom de fichier le plus proche.
+
+L’échelle par défaut est : Haute et Moyenne, puis la ligne **Chercher plus à fond**, puis Basse, puis la ligne **YouTube**, puis Faible, avec les formats MP3, M4A, OGG et Opus dans cet ordre. Le morceau est cherché en Haute et Moyenne. À défaut, slskd cherche plus à fond et accepte Basse. Ensuite le morceau passe à YouTube, et Faible n’est utilisé que si YouTube ne le trouve pas non plus.
+
+Chaque étape a sa propre limite de temps, pour qu’une recherche normale lente n’use pas le temps des étapes suivantes :
+
+| Étape | Limite de temps |
+|-------|-----------------|
+| **Recherche normale** | 10 minutes par défaut, à partir du moment où le morceau obtient un créneau de téléchargement |
+| **Chercher plus à fond + dernier recours** | 5 minutes par défaut |
+| **Niveaux de réserve** | 3 minutes par défaut ; utilise les résultats déjà trouvés, sans nouvelle recherche |
+
+**Délai en file** et **Tentatives de candidats** sont dans le même groupe. Un pair qui avait déjà gardé le morceau en file à une étape précédente est ignoré aux suivantes.
+
+::: info Où se situe YouTube dans les niveaux
+La liste des niveaux marque **Le mieux de YouTube ≈ ici**, entre Moyenne et Basse.
+
+- **Ce que YouTube télécharge :** de l’Opus à environ 130–160 kbps, qui sonne à peu près entre Moyenne et Basse.
+- **Après conversion en « MP3 320 » :** sonne toujours Moyenne ou Basse, ou un peu moins bien, et prend plus de place.
+- **Donc :** un fichier Soulseek de niveau Basse ou en dessous ne sonne pas mieux que celui de YouTube. La raison de l’accepter, c’est qu’il a bien plus de chances d’être le bon morceau. Placez la ligne YouTube là où cet échange ne vaut plus la peine pour vous.
+:::
+
+::: warning « Formats à éviter » s’applique en plus
+[Formats à éviter](download-settings.md#formats-to-avoid) dans **Paramètres → Téléchargements et fichiers** s’applique à tous les téléchargements, slskd compris, en plus de la liste de formats. Un format coché dans l’échelle mais listé là-bas n’est jamais choisi, et sa ligne affiche **Dans Formats à éviter — slskd l’ignorera**. Si tous les formats cochés sont évités, slskd ne peut jamais choisir de fichier. Regardez d’abord là-bas quand un morceau censé être sur Soulseek reste introuvable. Les enceintes Sonos ne peuvent pas lire du tout les fichiers Opus ; si vous en avez, évitez l’Opus là-bas. Un fichier `.ogg` qui se révèle contenir de l’Opus est lui aussi écarté quand l’Opus est évité.
+:::
+
+Quand slskd a trouvé le morceau mais seulement dans des niveaux que vous n’avez pas cochés, le panneau [Pourquoi slskd n'a pas servi](download-queue.md#why-slskd-wasnt-used) indique le niveau vu (par exemple `found only Poor`), pour savoir quelle case changer.
+
+**Mise à jour.** Vos anciens réglages (priorité des formats, débits minimaux, priorité stricte des formats, **N’autoriser que les formats listés**, la règle pour les fichiers sans débit et le débit maximal) sont convertis à la mise à jour, de sorte que slskd accepte les mêmes fichiers qu’avant. Ce qui change, c’est l’ordre d’essai : le meilleur niveau de qualité passe d’abord. Si la **Priorité stricte des formats** était activée, tous les niveaux du premier format sont toujours essayés avant le format suivant (la liste affiche une note) jusqu’à ce que vous choisissiez un **Point de départ**. Une nouvelle installation démarre avec l’échelle par défaut.
 
 ### Quand slskd est hors du réseau Soulseek
 

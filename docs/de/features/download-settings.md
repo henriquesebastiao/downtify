@@ -38,7 +38,7 @@ Das Audio von YouTube reicht höchstens bis etwa **128–160 kbps** (AAC oder Op
 
 ## Zu meidende Formate
 
-Downloads bringen nie eine Datei in diesen Formaten in deine Bibliothek, egal aus welcher Quelle. slskd lässt solche Dateien bei der Auswahl weg, was auch immer seine eigene Formatliste und **Nur gelistete Formate erlauben** sagen, und eine Quelle, die trotzdem eine liefert (Deemix oder eine Datei, die slskd schon hatte), gilt als hätte sie nichts gefunden, sodass die nächste Quelle versucht wird. YouTube- und SoundCloud-Downloads werden ins **Format** oben umgewandelt und ergeben nie eine. Das Download-Format selbst kann nicht gemieden werden. Dateien, die schon in der Bibliothek sind, wandelt der Doctor unter **Formate umwandeln** um.
+Downloads bringen nie eine Datei in diesen Formaten in deine Bibliothek, egal aus welcher Quelle. slskd lässt solche Dateien bei der Auswahl weg, was auch immer seine [Qualitätsleiter](slskd-navidrome.md#the-quality-ladder) sagt, und eine Quelle, die trotzdem eine liefert (Deemix oder eine Datei, die slskd schon hatte), gilt als hätte sie nichts gefunden, sodass die nächste Quelle versucht wird. YouTube- und SoundCloud-Downloads werden ins **Format** oben umgewandelt und ergeben nie eine. Das Download-Format selbst kann nicht gemieden werden. Dateien, die schon in der Bibliothek sind, wandelt der Doctor unter **Formate umwandeln** um.
 
 ## Heruntergeladenes Audio prüfen
 

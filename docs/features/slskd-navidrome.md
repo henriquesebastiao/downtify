@@ -59,28 +59,9 @@ Editing any field clears the last result, since it no longer describes what is i
 
 ### How a track is matched
 
-Downtify searches slskd with the track's title and artist and ranks the results by how well the file name and duration match the track. By default, match score comes first; the configured format order only breaks ties. The default order is MP3, then FLAC, and results reporting a bitrate below 256 kbps are skipped. It tries up to five candidates total, one after another. When a transfer finishes, Downtify checks the file's tags and duration against the track before keeping it. A file whose name or folder names another version of the song — a mix, edit, dub, VIP, mashup, demo, session or acoustic version such as `(Josh Harris Mix)` or `(Radio Edit)` — is skipped unless the track's own title, album or artist has that word; `(Original Mix)`, `(Album Version)`, remasters and edition folders such as `Hot Fuss (Deluxe Version)` are kept.
+Downtify searches slskd with the track's title and artist and ranks the results by how well the file name and duration match the track. Which of the matching files it may pick, and in what order, is set by the [quality ladder](#the-quality-ladder). It tries up to **Candidate attempts** files (5 by default) in each step, one after another. When a transfer finishes, Downtify checks the file's tags and duration against the track before keeping it. A file whose name or folder names another version of the song — a mix, edit, dub, VIP, mashup, demo, session or acoustic version such as `(Josh Harris Mix)` or `(Radio Edit)` — is skipped unless the track's own title, album or artist has that word; `(Original Mix)`, `(Album Version)`, remasters and edition folders such as `Hot Fuss (Deluxe Version)` are kept.
 
-In **Settings → Audio source → slskd**, set **Format priority** to a comma-separated list such as `flac, mp3`. Turn on **Strict format priority** to try each format as a separate tier in that order; matches are still ranked by score within a tier. **Candidate attempts** then applies per format, so `5` tries up to five FLAC files before moving on to up to five MP3 files. In strict mode, **Minimum lossy bitrate** rejects lossy files below the threshold and files that don't report a bitrate; FLAC is exempt.
-
-By default, formats not in the list remain eligible as a final catch-all tier. Turn on **Only allow listed formats** to reject those results instead. This whitelist also works with strict priority disabled, where the normal score-first selection remains unchanged. If all acceptable slskd candidates fail or are exhausted, Downtify continues to the next configured audio source.
-
-For example, `flac, mp3` with strict priority and the whitelist enabled, a minimum lossy bitrate of `320`, and five candidate attempts per format tries FLAC first, then MP3 at 320 kbps or higher. If neither tier succeeds, the next configured provider is tried.
-
-Without strict priority, **Minimum lossy bitrate** still skips files that report a lower bitrate, but files that don't report one are allowed.
-
-**Quality profile** fills in the format list for you: **Default** (`mp3, flac`), **Lossless first** (`flac, mp3`) or **Lossy only** (`mp3, m4a, ogg, opus` with **Only allow listed formats** on). Editing the list afterwards is fine; no profile is highlighted when the list matches none of them.
-
-Turn on **Fine-tune quality and matching** for extra rules. While it is off, the rules below are not used, but their values are kept:
-
-- **Files with no listed bitrate** — **Default** keeps the rule above (rejected only in strict mode with a minimum). **Allow** keeps them in strict mode too; **Reject** skips them everywhere.
-- **Try the highest bitrate first** — among files that pass the match score, tries the highest bitrate first instead of the closest file name.
-- **Minimum bitrate per format** — overrides the minimum for one lossy format, e.g. `192` for `m4a` while MP3 keeps `256`. Blank uses the main minimum.
-- **Maximum bitrate** — skips files above it. `0` turns it off; around `400` skips lossless ALAC hidden in `.m4a` files.
-
-**Candidate attempts**, **Total timeout** and **Queued timeout** also live in this section. They apply whether it is on or off.
-
-If nothing acceptable turns up, the transfer doesn't finish within **Total timeout**, or it sits queued on the remote peer without progress for longer than **Queued timeout**, Downtify moves on to the next audio source.
+If nothing acceptable turns up, the transfer doesn't finish within its step's time limit, or it sits queued on the remote peer without progress for longer than **Queued timeout**, Downtify moves on to the next audio source.
 
 **Polling and resource use.**
 
@@ -94,6 +75,60 @@ Downtify polls every 5 seconds while the requested transfer exists, and every 60
 Predictable file locations are probed every tick; throttling affects only recursive fallback searches, including renamed files. The final fallback scan, tag matching, rejected/failed transfer handling and provider fallback remain in place. Backoff does not multiply the existing attempt/time budget. Invalid environment values use the defaults and out-of-range values are bounded.
 
 `httpx` and `httpcore` request logs are restricted to WARNING. `uvicorn.access` is WARNING too, except with `--log-level DEBUG`. Downtify's own progress and failure logs remain available. Counting request log lines is not a reliable measure of HTTP traffic once INFO logs are suppressed: use the slskd-side access log or a counting test client when comparing request rates.
+
+### The quality ladder
+
+**Settings → Downloads & files → slskd quality** decides which Soulseek files slskd may pick. Files are sorted into bands by how they sound. Every number means "sounds like MP3 at this bitrate", and other formats are converted with a built-in table, so you edit everything in MP3 terms. The group is always shown and applies once slskd is switched on.
+
+| Band | Sounds like MP3 | Examples |
+|------|-----------------|----------|
+| **Lossless** | — | FLAC, WAV, AIFF, APE, WavPack and ALAC (an `.m4a` above 500 kbps) |
+| **High** | 300 kbps and up | MP3 320, AAC 320 |
+| **Mid** | 240–299 kbps | MP3 256, AAC 256, MP3 V0 (it averages about 245) |
+| **Low** | 180–239 kbps | MP3 192–224, AAC 192 |
+| **Poor** | 96–179 kbps | MP3 96–160 |
+| **Trash** | below 96 kbps | Anything lower |
+| **Unknown** | no bitrate reported | Files whose peer shares no bitrate |
+
+A variable-bitrate (VBR) file passes a band's lowest bitrate at 85 % of it, which is why MP3 V0 counts as Mid. MP3, M4A/AAC and OGG Vorbis count 1:1; Opus counts 1.6 times (Opus 160 sounds like MP3 256). Press **Edit per format** to see and change the lowest bitrate of every band in each format's own kbps; a blank cell follows the band list.
+
+The list runs from the best band to the worst:
+
+- Tick a band to accept it. An unticked band is never used. **Lossless**, **Trash** and **Unknown** are off by default.
+- Two lines split the list, and you can move each of them with the arrows. Above **Search harder before going below this line** is the **Normal search**: the highest ticked band is the aim and the lowest one above the line is the minimum.
+- Between the two lines is the **Last resort**. It is tried only after the normal search found nothing and, if **Search harder** is on, after searching harder: more search wordings and a longer wait for answers.
+- At **YouTube (next source)** the song goes to the next source in the [source order](#audio-sources-and-fallback-order). The bands below this line are the **Backup**: they run only when the later sources can't find the song either. A YouTube download that breaks after a match does not come back to slskd.
+- If slskd is the only source, the Backup bands simply follow the Last resort.
+
+The **Formats** list holds MP3, M4A, OGG, Opus and the lossless formats. Tick the ones you accept and set their order with the arrows (at least one stays ticked): inside each band, formats are tried in that order. By default the band comes first, so every format of the best band is tried before the next band. **Starting point** fills in the whole ladder: **Lossy (recommended)** or **Lossless first** (Lossless ticked, FLAC first); it reads **Custom** once you change anything. **Try the highest bitrate first** picks the higher bitrate within a band and format, instead of the closest file name.
+
+The default ladder is: High and Mid, then the **Search harder** line, then Low, then the **YouTube** line, then Poor, with the formats MP3, M4A, OGG and Opus in that order. A song is looked for at High and Mid. Failing that, slskd searches harder and accepts Low. Then the song goes to YouTube, and Poor is used only if YouTube can't find it either.
+
+Each step has its own time limit, so a slow normal search can't use up the time for the later steps:
+
+| Step | Time limit |
+|------|------------|
+| **Normal search** | 10 minutes by default, starting when the song gets a download slot |
+| **Search harder + last resort** | 5 minutes by default |
+| **Backup bands** | 3 minutes by default; uses the results already found, with no new search |
+
+**Queued timeout** and **Candidate attempts** are in the same group. A peer that already kept the song queued in an earlier step is skipped in the later ones.
+
+::: info Where YouTube sits on the bands
+The bands list marks **YouTube's best ≈ here**, between Mid and Low.
+
+- **What YouTube downloads:** Opus at about 130–160 kbps, which sounds roughly between Mid and Low.
+- **After converting to "MP3 320":** it still sounds Mid or Low, or slightly worse, and takes more space.
+- **So:** a Soulseek file at Low or below sounds no better than YouTube's. The reason to accept one is that it is far more likely to be the right song. Put the YouTube line where that trade stops being worth it for you.
+:::
+
+::: warning Formats to avoid applies on top
+[Formats to avoid](download-settings.md#formats-to-avoid) in **Settings → Downloads & files** applies to every download, slskd included, on top of the format list. A format ticked in the ladder but listed there is never picked, and its row shows **Avoided in Formats to avoid — slskd will skip it**. If every ticked format is avoided, slskd can never pick a file. Check there first when a song that should be on Soulseek isn't found. Sonos speakers can't play Opus files at all; if you use them, avoid Opus there. A `.ogg` file that turns out to hold Opus is dropped too when Opus is avoided.
+:::
+
+When slskd found the song but only in bands you didn't tick, the [Why slskd wasn't used](download-queue.md#why-slskd-wasnt-used) panel says which band it saw (for example **found only Poor**), so you know which tick to change.
+
+**Upgrading.** Your old settings (format priority, minimum bitrates, strict format priority, **Only allow listed formats**, the rule for files with no bitrate and the maximum bitrate) are converted when you update, so slskd accepts the same files as before. What changes is the order of trying: the best quality band comes first. If you had **Strict format priority** on, every band of the first format is still tried before the next format (the list shows a note) until you pick a **Starting point**. A new install starts with the default ladder.
 
 ### When slskd is off the Soulseek network
 

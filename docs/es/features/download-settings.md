@@ -38,7 +38,7 @@ El audio de YouTube llega como mucho a **128–160 kbps** (AAC u Opus), y Downti
 
 ## Formatos a evitar
 
-Las descargas nunca traen a tu biblioteca un archivo en estos formatos, sea cual sea la fuente. slskd deja fuera esos archivos al elegir uno, digan lo que digan su propia lista de formatos y **Permitir solo los formatos de la lista**, y una fuente que entregue uno igualmente (Deemix, o un archivo que slskd ya tenía) cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Las descargas de YouTube y SoundCloud se convierten al **Formato** de arriba, así que nunca producen uno. El formato de descarga no se puede evitar. Los archivos que ya están en la biblioteca se convierten con **Formatos a convertir** del Doctor.
+Las descargas nunca traen a tu biblioteca un archivo en estos formatos, sea cual sea la fuente. slskd deja fuera esos archivos al elegir uno, diga lo que diga su [escalera de calidad](slskd-navidrome.md#the-quality-ladder), y una fuente que entregue uno igualmente (Deemix, o un archivo que slskd ya tenía) cuenta como si no hubiera encontrado nada, y se prueba la siguiente. Las descargas de YouTube y SoundCloud se convierten al **Formato** de arriba, así que nunca producen uno. El formato de descarga no se puede evitar. Los archivos que ya están en la biblioteca se convierten con **Formatos a convertir** del Doctor.
 
 ## Comprobar el audio descargado
 

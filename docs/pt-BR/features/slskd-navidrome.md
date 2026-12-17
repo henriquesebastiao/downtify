@@ -55,9 +55,63 @@ Editar qualquer campo limpa o último resultado, já que ele não descreve mais 
 
 ### Como uma faixa é associada
 
-O Downtify pesquisa no slskd com o título e o artista da faixa e classifica os resultados pela proximidade do nome do arquivo e da duração com a faixa. Entre correspondências igualmente boas, prefere MP3 e depois FLAC, e ignora arquivos que informam bitrate abaixo de 256 kbps. Tenta até cinco candidatos, um após o outro. Quando uma transferência termina, o Downtify confere as tags e a duração do arquivo com a faixa antes de mantê-lo. Um arquivo cujo nome ou pasta indica outra versão da música — um mix, edit, dub, VIP, mashup, demo, session ou versão acústica como `(Josh Harris Mix)` ou `(Radio Edit)` — é ignorado, a menos que o próprio título, álbum ou artista da faixa tenha essa palavra; `(Original Mix)`, `(Album Version)`, remasterizações e pastas de edição como `Hot Fuss (Deluxe Version)` são mantidos.
+O Downtify pesquisa no slskd com o título e o artista da faixa e classifica os resultados pela proximidade do nome do arquivo e da duração com a faixa. Quais dos arquivos correspondentes ele pode escolher, e em que ordem, é definido pela [escada de qualidade](#the-quality-ladder). Em cada etapa ele tenta até **Tentativas de candidatos** arquivos (5 por padrão), um após o outro. Quando uma transferência termina, o Downtify confere as tags e a duração do arquivo com a faixa antes de mantê-lo. Um arquivo cujo nome ou pasta indica outra versão da música — um mix, edit, dub, VIP, mashup, demo, session ou versão acústica como `(Josh Harris Mix)` ou `(Radio Edit)` — é ignorado, a menos que o próprio título, álbum ou artista da faixa tenha essa palavra; `(Original Mix)`, `(Album Version)`, remasterizações e pastas de edição como `Hot Fuss (Deluxe Version)` são mantidos.
 
-Se nada aceitável aparecer, a transferência não terminar dentro do **Tempo limite total**, ou ficar na fila do par remoto sem progresso por mais que o **Tempo limite na fila**, o Downtify passa para a próxima fonte de áudio.
+Se nada aceitável aparecer, a transferência não terminar dentro do limite de tempo da sua etapa, ou ficar na fila do outro usuário sem avançar por mais que o **Tempo limite na fila**, o Downtify passa para a próxima fonte de áudio.
+
+### A escada de qualidade
+
+**Configurações → Downloads e arquivos → Qualidade do slskd** define quais arquivos do Soulseek o slskd pode escolher. Os arquivos são separados em faixas conforme o som. Cada número significa “soa como um MP3 com este bitrate”, e os outros formatos são convertidos por uma tabela embutida, então tudo é editado em termos de MP3. O grupo aparece sempre e vale assim que o slskd é ativado.
+
+| Faixa | Soa como MP3 | Exemplos |
+|-------|--------------|----------|
+| **Sem perda** | — | FLAC, WAV, AIFF, APE, WavPack e ALAC (um `.m4a` acima de 500 kbps) |
+| **Alta** | 300 kbps ou mais | MP3 320, AAC 320 |
+| **Média** | 240–299 kbps | MP3 256, AAC 256, MP3 V0 (média de cerca de 245) |
+| **Baixa** | 180–239 kbps | MP3 192–224, AAC 192 |
+| **Fraca** | 96–179 kbps | MP3 96–160 |
+| **Lixo** | abaixo de 96 kbps | Tudo que for menor |
+| **Desconhecida** | sem bitrate informado | Arquivos cujo usuário não compartilha o bitrate |
+
+Um arquivo de bitrate variável (VBR) passa o bitrate mínimo de uma faixa com 85 % dele, por isso o MP3 V0 conta como Média. MP3, M4A/AAC e OGG Vorbis contam 1:1; o Opus conta 1,6 vez (Opus 160 soa como MP3 256). Clique em **Editar por formato** para ver e alterar o bitrate mínimo de cada faixa nos kbps próprios de cada formato; uma célula em branco segue a lista de faixas.
+
+A lista vai da melhor faixa para a pior:
+
+- Marque uma faixa para aceitá-la. Uma faixa desmarcada nunca é usada. **Sem perda**, **Lixo** e **Desconhecida** vêm desligadas por padrão.
+- Duas linhas dividem a lista, e você move cada uma com as setas. Acima de **Buscar mais a fundo antes de descer desta linha** fica a **Busca normal**: a faixa marcada mais alta é o alvo e a mais baixa acima da linha é o mínimo.
+- Entre as duas linhas fica o **Último recurso**. Ele só é tentado depois que a busca normal não achou nada e, se **Buscar mais a fundo** estiver ligado, depois de buscar mais a fundo: mais formas de escrever a busca e uma espera maior pelas respostas.
+- Em **YouTube (próxima fonte)** a música passa para a próxima fonte da [ordem das fontes](#audio-sources-and-fallback-order). As faixas abaixo desta linha são a **Reserva**: só rodam quando as fontes seguintes também não encontram a música. Um download do YouTube que falha depois de uma correspondência não volta ao slskd.
+- Se o slskd for a única fonte, as faixas de reserva simplesmente vêm depois do último recurso.
+
+A lista **Formatos** tem MP3, M4A, OGG, Opus e os formatos sem perda. Marque os que você aceita e defina a ordem com as setas (pelo menos um fica marcado): dentro de cada faixa, os formatos são tentados nessa ordem. Por padrão a faixa vem primeiro, então todos os formatos da melhor faixa são tentados antes da faixa seguinte. **Ponto de partida** preenche a escada inteira: **Com perda (recomendado)** ou **Sem perda primeiro** (Sem perda marcada, FLAC primeiro); mostra **Personalizado** assim que você muda algo. **Tentar o maior bitrate primeiro** escolhe o maior bitrate dentro de uma faixa e formato, em vez do nome de arquivo mais próximo.
+
+A escada padrão é: Alta e Média, depois a linha **Buscar mais a fundo**, depois Baixa, depois a linha **YouTube**, depois Fraca, com os formatos MP3, M4A, OGG e Opus nessa ordem. A música é procurada em Alta e Média. Se não achar, o slskd busca mais a fundo e aceita Baixa. Depois a música vai para o YouTube, e Fraca só é usada se o YouTube também não a encontrar.
+
+Cada etapa tem seu próprio limite de tempo, para que uma busca normal lenta não gaste o tempo das etapas seguintes:
+
+| Etapa | Limite de tempo |
+|-------|-----------------|
+| **Busca normal** | 10 minutos por padrão, a partir do momento em que a música ganha uma vaga de download |
+| **Buscar mais a fundo + último recurso** | 5 minutos por padrão |
+| **Faixas de reserva** | 3 minutos por padrão; usa os resultados já encontrados, sem nova busca |
+
+**Tempo limite na fila** e **Tentativas de candidatos** ficam no mesmo grupo. Um usuário que já manteve a música na fila numa etapa anterior é ignorado nas seguintes.
+
+::: info Onde o YouTube fica nas faixas
+A lista de faixas marca **O melhor do YouTube ≈ aqui**, entre Média e Baixa.
+
+- **O que o YouTube baixa:** Opus a cerca de 130–160 kbps, que soa mais ou menos entre Média e Baixa.
+- **Depois de converter para “MP3 320”:** continua soando Média/Baixa ou um pouco pior, e ocupa mais espaço.
+- **Então:** um arquivo do Soulseek em Baixa ou abaixo não soa melhor que o do YouTube. O motivo para aceitá-lo é que é muito mais provável que seja a música certa. Coloque a linha do YouTube onde essa troca deixa de valer a pena para você.
+:::
+
+::: warning “Formatos a evitar” vale além disso
+[Formatos a evitar](download-settings.md#formats-to-avoid) em **Configurações → Downloads e arquivos** vale para todos os downloads, inclusive os do slskd, além da lista de formatos. Um formato marcado na escada mas listado lá nunca é escolhido, e a linha dele mostra **Está em Formatos a evitar — o slskd vai ignorá-lo**. Se todos os formatos marcados forem evitados, o slskd nunca consegue escolher um arquivo. Olhe lá primeiro quando uma música que deveria estar no Soulseek não for encontrada. Caixas de som Sonos não tocam arquivos Opus de jeito nenhum; se você usa, evite o Opus lá. Um arquivo `.ogg` que se revela conter Opus também é descartado quando o Opus é evitado.
+:::
+
+Quando o slskd achou a música, mas só em faixas que você não marcou, o painel [Por que o slskd não foi usado](download-queue.md#why-slskd-wasnt-used) diz qual faixa ele viu (por exemplo `found only Poor`), para você saber qual marca mudar.
+
+**Ao atualizar.** Suas configurações antigas (prioridade de formatos, bitrates mínimos, prioridade estrita de formatos, **Permitir só os formatos listados**, a regra para arquivos sem bitrate e o bitrate máximo) são convertidas na atualização, então o slskd aceita os mesmos arquivos de antes. O que muda é a ordem de tentativa: a melhor faixa de qualidade vem primeiro. Se você tinha a **Prioridade estrita de formatos** ligada, todas as faixas do primeiro formato continuam sendo tentadas antes do formato seguinte (a lista mostra um aviso) até você escolher um **Ponto de partida**. Uma instalação nova começa com a escada padrão.
 
 ### Quando o slskd está fora da rede Soulseek
 

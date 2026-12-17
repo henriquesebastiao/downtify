@@ -53,18 +53,18 @@ Se o slskd parar de responder, ou cair da rede Soulseek, a execução para e avi
 
 | Motivo                                     | O que pode ajudar                                                                                                                                                                         |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ninguém compartilhava**                  | Tentar de novo mais tarde; um **Tempo limite total** maior dá mais tempo às buscas                                                                                                        |
+| **Ninguém compartilhava**                  | Tentar de novo mais tarde; um tempo limite maior na **Busca normal** dá mais tempo às buscas                                                                                                        |
 | **Nenhuma cópia correspondia**             | Conferir as tags da música; nenhuma configuração muda isso; outras versões (mix, edit, ao vivo, remix…) são ignoradas de propósito, para que uma versão errada nunca substitua sua música |
 | **Só correspondências fracas**             | Tentar de novo mais tarde: pode aparecer uma cópia com nome melhor                                                                                                                        |
 | **Correspondência não próxima o bastante** | Tentar de novo mais tarde; nenhuma configuração muda isso                                                                                                                                 |
 | **Nenhuma cópia boa o bastante**           | Menos **Formatos a evitar**                                                                                                                                                               |
 | **Nenhuma cópia melhor que a sua**         | Nada: **Tentar todas de novo** pula este                                                                                                                                                  |
-| **A busca não funcionou**                  | Tentar de novo; um **Tempo limite total** maior                                                                                                                                           |
+| **A busca não funcionou**                  | Tentar de novo; um tempo limite maior na **Busca normal**                                                                                                                                           |
 | **Sem título ou artista**                  | Adicioná-los ao arquivo; **Tentar todas de novo** pula este                                                                                                                               |
-| **O download não terminou**                | Tentar de novo mais tarde; um **Tempo limite total** ou **Tempo limite na fila** maior                                                                                                    |
+| **O download não terminou**                | Tentar de novo mais tarde; um tempo limite maior na **Busca normal** ou **Tempo limite na fila**                                                                                                    |
 | **A cópia também era de baixa qualidade**  | Tentar de novo: outra cópia pode ser real                                                                                                                                                 |
 
-**Tempo limite total** e **Tempo limite na fila** ficam em **Configurações → Fontes de áudio → Ajuste fino de qualidade e correspondência**; **Formatos a evitar**, em **Configurações → Downloads e arquivos**. Nos outros motivos (música ou duração errada na cópia, a lixeira de músicas recusando a música, um arquivo que não pôde ser gravado), a página diz o que fazer.
+O tempo limite da **Busca normal** e o **Tempo limite na fila** ficam em **Configurações → Downloads e arquivos → Qualidade do slskd**; **Formatos a evitar**, em **Configurações → Downloads e arquivos**. Nos outros motivos (música ou duração errada na cópia, a lixeira de músicas recusando a música, um arquivo que não pôde ser gravado), a página diz o que fazer.
 
 ## Verificar de novo
 

@@ -55,9 +55,63 @@ Bármely mező szerkesztése törli az utolsó eredményt, mert az már nem azt 
 
 ### Hogyan egyezik meg egy szám
 
-A Downtify a szám címével és előadójával keres a slskd-ben, és a találatokat aszerint rangsorolja, mennyire illeszkedik a fájlnév és a hossz a számhoz. Egyformán jó találatok között az MP3-at, majd a FLAC-et részesíti előnyben, és kihagyja azokat a fájlokat, amelyek 256 kbps alatti bitrátát jeleznek. Legfeljebb öt jelöltet próbál ki egymás után. Amikor egy átvitel befejeződik, a Downtify a megtartás előtt ellenőrzi a fájl címkéit és hosszát a számhoz képest. Az a fájl, amelynek a neve vagy mappája a dal egy másik változatát nevezi meg — mixet, editet, dubot, VIP-et, mashupot, demót, sessiont vagy akusztikus változatot, például `(Josh Harris Mix)` vagy `(Radio Edit)` —, kimarad, hacsak a szám saját címében, albumában vagy előadójában nincs benne ez a szó; az `(Original Mix)`, az `(Album Version)`, a remasterek és az olyan kiadásmappák, mint a `Hot Fuss (Deluxe Version)`, megmaradnak.
+A Downtify a szám címével és előadójával keres a slskd-ben, és a találatokat aszerint rangsorolja, mennyire illeszkedik a fájlnév és a hossz a számhoz. Hogy a találatok közül melyiket választhatja, és milyen sorrendben, azt a [minőségi létra](#the-quality-ladder) szabja meg. Minden lépésben legfeljebb a **Jelöltek próbálkozásai** szerinti számú fájlt próbálja (alapból 5), egymás után. Amikor egy átvitel befejeződik, a Downtify a megtartás előtt ellenőrzi a fájl címkéit és hosszát a számhoz képest. Az a fájl, amelynek a neve vagy mappája a dal egy másik változatát nevezi meg — mixet, editet, dubot, VIP-et, mashupot, demót, sessiont vagy akusztikus változatot, például `(Josh Harris Mix)` vagy `(Radio Edit)` —, kimarad, hacsak a szám saját címében, albumában vagy előadójában nincs benne ez a szó; az `(Original Mix)`, az `(Album Version)`, a remasterek és az olyan kiadásmappák, mint a `Hot Fuss (Deluxe Version)`, megmaradnak.
 
-Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a **Teljes időkorlát** alatt, vagy a távoli félnél sorban állva haladás nélkül tovább áll, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
+Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a lépése időkorlátján belül, vagy a távoli peren előrehaladás nélkül tovább áll sorban, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
+
+### A minőségi létra
+
+A **Beállítások → Letöltések és fájlok → slskd minőség** dönti el, mely Soulseek-fájlokat választhatja az slskd. A fájlok szintekbe sorolódnak aszerint, hogyan szólnak. Minden szám azt jelenti: „úgy szól, mint az MP3 ezzel a bitrátával”; a többi formátumot beépített táblázat számolja át, így mindent MP3-ban szerkesztesz. A csoport mindig látszik, és az slskd bekapcsolásakor lép érvénybe.
+
+| Szint | Úgy szól, mint az MP3 | Példák |
+|-------|-----------------------|--------|
+| **Veszteségmentes** | — | FLAC, WAV, AIFF, APE, WavPack és ALAC (500 kbps feletti `.m4a`) |
+| **Magas** | 300 kbps-tól | MP3 320, AAC 320 |
+| **Közepes** | 240–299 kbps | MP3 256, AAC 256, MP3 V0 (átlagosan kb. 245) |
+| **Alacsony** | 180–239 kbps | MP3 192–224, AAC 192 |
+| **Gyenge** | 96–179 kbps | MP3 96–160 |
+| **Szemét** | 96 kbps alatt | Minden ennél kisebb |
+| **Ismeretlen** | nincs megadott bitráta | Fájlok, amelyek tulajdonosa nem oszt meg bitrátát |
+
+A változó bitrátájú (VBR) fájl a szint legkisebb bitrátáját annak 85 %-ánál teljesíti, ezért az MP3 V0 Közepesnek számít. Az MP3, az M4A/AAC és az OGG Vorbis 1:1 arányban számít; az Opus 1,6-szoros (az Opus 160 úgy szól, mint az MP3 256). A **Szerkesztés formátumonként** gombbal láthatod és módosíthatod minden szint legkisebb bitrátáját az adott formátum saját kbps-értékében; az üres cella a szintlistát követi.
+
+A lista a legjobb szinttől a legrosszabbig megy:
+
+- Pipáld be a szintet az elfogadásához. A be nem pipált szint soha nem kerül használatra. A **Veszteségmentes**, a **Szemét** és az **Ismeretlen** alapból ki van kapcsolva.
+- Két vonal osztja a listát, mindkettőt a nyilakkal mozgathatod. Az **Alaposabb keresés, mielőtt e vonal alá menne** felett van a **Normál keresés**: a legmagasabb bepipált szint a cél, a vonal feletti legalacsonyabb a minimum.
+- A két vonal között van a **Végső megoldás**. Csak akkor jön, ha a normál keresés nem talált semmit, és bekapcsolt **Alaposabb keresés** esetén az alaposabb keresés után: több keresési megfogalmazás és hosszabb várakozás a válaszokra.
+- A **YouTube (következő forrás)** vonalnál a dal a [forrássorrend](#audio-sources-and-fallback-order) következő forrására megy. A vonal alatti szintek a **Tartalék**: csak akkor futnak, ha a későbbi források sem találják meg a dalt. A találat után elromló YouTube-letöltés nem tér vissza az slskd-hez.
+- Ha az slskd az egyetlen forrás, a tartalék szintek egyszerűen a végső megoldás után jönnek.
+
+A **Formátumok** lista az MP3-at, M4A-t, OGG-t, Opust és a veszteségmentes formátumokat tartalmazza. Pipáld be az elfogadottakat, és a nyilakkal állítsd be a sorrendjüket (legalább egy bepipálva marad): minden szinten belül a formátumokat ebben a sorrendben próbálja. Alapértelmezetten a szint van elöl, így a legjobb szint minden formátumát kipróbálja, mielőtt a következő szintre lépne. A **Kiindulópont** az egész létrát kitölti: **Veszteséges (ajánlott)** vagy **Előbb veszteségmentes** (a Veszteségmentes bepipálva, a FLAC az első); amint bármit módosítasz, **Egyéni** lesz. Az **Először a legnagyobb bitráta** egy szinten és formátumon belül a nagyobb bitrátát választja a legközelebbi fájlnév helyett.
+
+Az alapértelmezett létra: Magas és Közepes, majd az **Alaposabb keresés** vonal, majd Alacsony, majd a **YouTube** vonal, majd Gyenge, a formátumok sorrendje MP3, M4A, OGG, Opus. A dalt Magas és Közepes szinten keresi. Ha nem jár sikerrel, az slskd alaposabban keres, és elfogadja az Alacsonyat. Ezután a dal a YouTube-hoz kerül, a Gyenge pedig csak akkor jön szóba, ha a YouTube sem találja meg.
+
+Minden lépésnek saját időkorlátja van, hogy egy lassú normál keresés ne használja fel a későbbi lépések idejét:
+
+| Lépés | Időkorlát |
+|-------|-----------|
+| **Normál keresés** | Alapból 10 perc, attól kezdve, hogy a dal letöltési helyet kap |
+| **Alaposabb keresés + végső megoldás** | Alapból 5 perc |
+| **Tartalék szintek** | Alapból 3 perc; a már megtalált eredményeket használja, új keresés nélkül |
+
+A **Sorban állási időkorlát** és a **Jelöltek próbálkozásai** ugyanebben a csoportban van. Az a felhasználó, aki egy korábbi lépésben már sorban tartotta a dalt, a későbbi lépésekben kimarad.
+
+::: info Hol van a YouTube a szinteken
+A szintlista megjelöli, hogy **A YouTube legjobbja ≈ itt**, a Közepes és az Alacsony között.
+
+- **Amit a YouTube letölt:** kb. 130–160 kbps-os Opus, ami nagyjából a Közepes és az Alacsony között szól.
+- **„MP3 320”-ra alakítás után:** továbbra is Közepes/Alacsony, vagy kicsit rosszabb, és több helyet foglal.
+- **Tehát:** egy Alacsony vagy gyengébb Soulseek-fájl nem szól jobban, mint a YouTube-os. Azért érdemes mégis elfogadni, mert sokkal valószínűbb, hogy a helyes dal. Tedd a YouTube-vonalat oda, ahol ez a csere már nem éri meg neked.
+:::
+
+::: warning A „Kerülendő formátumok” ráadásul érvényes
+A **Beállítások → Letöltések és fájlok** alatti [Kerülendő formátumok](download-settings.md#formats-to-avoid) minden letöltésre vonatkozik, az slskd-ére is, a formátumlistán felül. A létrán bepipált, de ott felsorolt formátumot soha nem választja, és a sora ezt mutatja: **A Kerülendő formátumok között – az slskd kihagyja**. Ha minden bepipált formátum kerülendő, az slskd soha nem tud fájlt választani. Ha egy dal, aminek a Soulseeken kellene lennie, nem található, először ott nézd meg. A Sonos hangszórók egyáltalán nem tudnak Opus-fájlokat lejátszani; ha használsz ilyet, ott kerüld az Opust. Az az `.ogg` fájl, amelyről kiderül, hogy Opust tartalmaz, szintén kiesik, ha az Opus kerülendő.
+:::
+
+Ha az slskd megtalálta a dalt, de csak olyan szinteken, amelyeket nem pipáltál be, a [Miért nem az slskd töltötte le](download-queue.md#why-slskd-wasnt-used) panel megmondja, melyik szintet látta (például `found only Poor`), így tudod, melyik pipát kell módosítani.
+
+**Frissítéskor.** A régi beállításaid (formátumprioritás, minimális bitrátek, szigorú formátumprioritás, **Csak a felsorolt formátumok**, a bitráta nélküli fájlokra vonatkozó szabály és a maximális bitráta) a frissítéskor átalakulnak, így az slskd ugyanazokat a fájlokat fogadja el, mint korábban. A próbálkozás sorrendje változik: a legjobb minőségi szint jön előbb. Ha a **Szigorú formátumprioritás** be volt kapcsolva, az első formátum minden szintjét továbbra is a következő formátum előtt próbálja (a lista megjegyzést mutat), amíg ki nem választasz egy **Kiindulópontot**. Az új telepítés az alapértelmezett létrával indul.
 
 ### Ha az slskd nincs a Soulseek hálózaton
 

@@ -53,18 +53,18 @@ Si slskd deja de responder o se desconecta de la red de Soulseek, la ejecución 
 
 | Motivo                                   | Qué puede ayudar                                                                                                                                                                                   |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Nadie la compartía**                   | Reintentar más tarde; un **Tiempo de espera total** más largo da más tiempo a las búsquedas                                                                                                        |
+| **Nadie la compartía**                   | Reintentar más tarde; un tiempo límite más largo en **Búsqueda normal** da más tiempo a las búsquedas                                                                                                        |
 | **Ninguna copia coincidía**              | Revisar las etiquetas de la canción; ningún ajuste cambia esto; las otras versiones (mix, edit, en vivo, remix…) se omiten a propósito, para que una versión equivocada nunca reemplace tu canción |
 | **Solo coincidencias débiles**           | Reintentar más tarde: puede aparecer una copia mejor nombrada                                                                                                                                      |
 | **Coincidencia no suficiente**           | Reintentar más tarde; ningún ajuste cambia esto                                                                                                                                                    |
 | **Ninguna copia lo bastante buena**      | Menos **Formatos a evitar**                                                                                                                                                                        |
 | **Ninguna copia mejor que la tuya**      | Nada: **Reintentar todo** lo omite                                                                                                                                                                 |
-| **La búsqueda no funcionó**              | Reintentar; un **Tiempo de espera total** más largo                                                                                                                                                |
+| **La búsqueda no funcionó**              | Reintentar; un tiempo límite más largo en **Búsqueda normal**                                                                                                                                                |
 | **Sin título ni artista**                | Añadirlos al archivo; **Reintentar todo** lo omite                                                                                                                                                 |
-| **La descarga no terminó**               | Reintentar más tarde; un **Tiempo de espera total** o **Tiempo de espera en cola** más largo                                                                                                       |
+| **La descarga no terminó**               | Reintentar más tarde; un tiempo límite más largo en **Búsqueda normal** o **Tiempo de espera en cola**                                                                                                       |
 | **La copia también era de baja calidad** | Reintentar: otra copia puede ser real                                                                                                                                                              |
 
-**Tiempo de espera total** y **Tiempo de espera en cola** están en **Ajustes → Fuentes de audio → Ajuste fino de calidad y coincidencia**; **Formatos a evitar**, en **Ajustes → Descargas y archivos**. Para los demás motivos (canción o duración equivocada en la copia, la papelera de música rechaza la canción, un archivo que no se pudo escribir) la página dice qué hacer.
+El tiempo límite de **Búsqueda normal** y **Tiempo de espera en cola** están en **Ajustes → Descargas y archivos → Calidad de slskd**; **Formatos a evitar**, en **Ajustes → Descargas y archivos**. Para los demás motivos (canción o duración equivocada en la copia, la papelera de música rechaza la canción, un archivo que no se pudo escribir) la página dice qué hacer.
 
 ## Volver a comprobar
 

@@ -53,18 +53,18 @@ If slskd stops answering, or drops off the Soulseek network, the run stops and s
 
 | Reason                           | What may help                                                                                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Nobody shared it**             | Try again later; a longer **Total timeout** gives searches more time                                                                                         |
+| **Nobody shared it**             | Try again later; a longer **Normal search** time limit gives searches more time                                                                                         |
 | **No copy matched the song**     | Check the song's tags; no setting changes this; other versions (mix, edit, live, remix…) are skipped on purpose, so a wrong version never replaces your song |
 | **Only weak matches**            | Try again later: a better-named copy may turn up                                                                                                             |
 | **Match not close enough**       | Try again later; no setting changes this                                                                                                                     |
 | **No copy good enough**          | Fewer **Formats to avoid**                                                                                                                                   |
 | **No copy better than yours**    | Nothing: **Try again all** skips it                                                                                                                          |
-| **The search didn't work**       | Try again; a longer **Total timeout**                                                                                                                        |
+| **The search didn't work**       | Try again; a longer **Normal search** time limit                                                                                                                      |
 | **No title or artist**           | Add them to the file; **Try again all** skips it                                                                                                             |
-| **The download didn't finish**   | Try again later; a longer **Total timeout** or **Queued timeout**                                                                                            |
+| **The download didn't finish**   | Try again later; a longer **Normal search** time limit or **Queued timeout**                                                                                            |
 | **The copy was low quality too** | Try again: another copy may be real                                                                                                                          |
 
-**Total timeout** and **Queued timeout** are in **Settings → Audio sources → Fine-tune quality and matching**; **Formats to avoid** is in **Settings → Downloads & files**. The other reasons (a wrong song or length in the copy, the music trash refusing the song, a file that couldn't be written) say on the page what to do.
+**Normal search** (the time limit) and **Queued timeout** are in **Settings → Downloads & files → slskd quality**; **Formats to avoid** is in **Settings → Downloads & files**. The other reasons (a wrong song or length in the copy, the music trash refusing the song, a file that couldn't be written) say on the page what to do.
 
 ## Rechecking
 

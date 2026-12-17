@@ -38,7 +38,7 @@ L’audio de YouTube plafonne à environ **128–160 kbps** (AAC ou Opus), et Do
 
 ## Formats à éviter
 
-Les téléchargements n’ajoutent jamais à ta bibliothèque un fichier dans ces formats, quelle que soit la source. slskd écarte ces fichiers quand il en choisit un, quoi que disent sa liste de formats et **N’autoriser que les formats listés**, et une source qui en fournit un quand même (Deemix, ou un fichier que slskd avait déjà) compte comme n’ayant rien trouvé, et la source suivante est essayée. Les téléchargements YouTube et SoundCloud sont convertis au **Format** ci-dessus, ils n’en produisent donc jamais. Le format de téléchargement lui-même ne peut pas être évité. Les fichiers déjà dans la bibliothèque se convertissent avec **Formats à convertir** du Docteur.
+Les téléchargements n’ajoutent jamais à ta bibliothèque un fichier dans ces formats, quelle que soit la source. slskd écarte ces fichiers quand il en choisit un, quoi que dise son [échelle de qualité](slskd-navidrome.md#the-quality-ladder), et une source qui en fournit un quand même (Deemix, ou un fichier que slskd avait déjà) compte comme n’ayant rien trouvé, et la source suivante est essayée. Les téléchargements YouTube et SoundCloud sont convertis au **Format** ci-dessus, ils n’en produisent donc jamais. Le format de téléchargement lui-même ne peut pas être évité. Les fichiers déjà dans la bibliothèque se convertissent avec **Formats à convertir** du Docteur.
 
 ## Vérifier l’audio téléchargé
 
