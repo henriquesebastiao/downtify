@@ -62,7 +62,7 @@ def _release(waiter: asyncio.Future[None]) -> None:
         waiter.set_result(None)
 
 
-class QueuePause:
+class QueuePause:  # noqa: PLR0904
     """Hold new downloads while paused; count the ones still running.
 
     Two separate flags hold downloads: the ordinary pause (a user, the
