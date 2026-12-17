@@ -132,6 +132,13 @@ CATEGORY_VIDEO = 'music_video'
 _VIDEO_CATEGORIES = (CATEGORY_VIDEO_LOOKUP, CATEGORY_VIDEO)
 #: Both steps share one memory: "this song was looked at for a video".
 CHECK_VIDEO = 'music_video'
+#: Check the videos songs have saved by their YouTube titles: a
+#: playthrough or an "official audio" saved before these were told
+#: apart is listed for an admin to remove, replace or keep
+#: (``MusicVideos.flagged``); a live video is named one. A run of its
+#: own, remembered apart: nothing is downloaded or searched.
+CATEGORY_VIDEO_CHECK = 'music_video_check'
+CHECK_VIDEO_TITLE = 'music_video_title'
 #: Video lookups or downloads failing in a row that pause the run: an
 #: outage or a broken yt-dlp, not that many odd songs, and every further
 #: try is one more request YouTube may hold against the account.
@@ -157,6 +164,8 @@ def check_key(category: str, synced_only: bool = False) -> str:
         return CHECK_LYRICS_SYNCED
     if category in _VIDEO_CATEGORIES:
         return CHECK_VIDEO
+    if category == CATEGORY_VIDEO_CHECK:
+        return CHECK_VIDEO_TITLE
     return category
 
 
@@ -169,6 +178,7 @@ SUPPORTED_CATEGORIES = (
     CATEGORY_REPLAYGAIN,
     CATEGORY_VIDEO_LOOKUP,
     CATEGORY_VIDEO,
+    CATEGORY_VIDEO_CHECK,
     'audio',
 )
 
@@ -245,6 +255,9 @@ def normalize_categories(raw: Any) -> tuple[str, ...]:
     if CATEGORY_REPLAYGAIN in wanted:
         # Measuring is slow: a run of its own too.
         return (CATEGORY_REPLAYGAIN,)
+    if CATEGORY_VIDEO_CHECK in wanted:
+        # Changes nothing: before the steps that list or download.
+        return (CATEGORY_VIDEO_CHECK,)
     if CATEGORY_VIDEO_LOOKUP in wanted:
         # Before the step that downloads: asked for both, only look.
         return (CATEGORY_VIDEO_LOOKUP,)
@@ -327,6 +340,7 @@ def _summarize(
         CATEGORY_REPLAYGAIN,
         CATEGORY_VIDEO_LOOKUP,
         CATEGORY_VIDEO,
+        CATEGORY_VIDEO_CHECK,
     ):
         if any(extra in job.get('categories', []) for job in jobs):
             counts[extra] = 0
@@ -992,7 +1006,8 @@ def _video_length(seconds: int) -> str:
 def _found_note(find: dict[str, Any]) -> str:
     """``Found, not downloaded: "Title" by Artist (3:25, official)``:
     what a lookup says of a song, worded so that nobody takes the run
-    for one that saved something. A lyric video is named as one."""
+    for one that saved something. A live or a lyric video is named as
+    one."""
 
     text = 'Found, not downloaded: "{}"'.format(find['video_title'])
     if find['video_artist']:
@@ -1002,13 +1017,18 @@ def _found_note(find: dict[str, Any]) -> str:
         for note in (
             _video_length(int(find['seconds'])),
             'official' if find['official'] else '',
-            'lyric video'
-            if find.get('kind') == music_video.KIND_LYRIC
-            else '',
+            _KIND_NOTES.get(str(find.get('kind') or ''), ''),
         )
         if note
     ]
     return f'{text} ({", ".join(notes)})' if notes else text
+
+
+#: How a found video that isn't a music video is named in its note.
+_KIND_NOTES = {
+    music_video.KIND_LIVE: 'live video',
+    music_video.KIND_LYRIC: 'lyric video',
+}
 
 
 def _look_up_video(
@@ -1061,6 +1081,71 @@ def _look_up_video(
     )
 
 
+#: What a check of a saved video says of it, by its kind; the two
+#: listed for a look say so.
+_CHECK_NOTES = {
+    music_video.KIND_VIDEO: 'A music video: "{}"',
+    music_video.KIND_LIVE: 'A live video: "{}"',
+    music_video.KIND_LYRIC: 'A lyric video: "{}"',
+    music_video.KIND_AUDIO: (
+        'Only the audio with a picture: "{}"; listed to look at'
+    ),
+    music_video.KIND_OTHER: (
+        'About the song, not its music video: "{}"; listed to look at'
+    ),
+}
+
+
+def _check_saved_video(
+    stored_path: str,
+    song: dict[str, Any],
+    *,
+    deps: 'UpgradeDeps',
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """Read the YouTube title of the video this song has saved and note
+    what it says the video is (:func:`music_video.title_kind`): a
+    playthrough or the song's audio with a picture is listed for an
+    admin to look at. Nothing is downloaded, searched or removed.
+
+    A title YouTube doesn't give is not remembered as checked: the next
+    check asks again."""
+
+    store = deps.music_videos
+    if store is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Music videos are not available', checked=False
+        )
+    video_id = store.video_id(stored_path)
+    if video_id is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Has no music video any more', checked=False
+        )
+    if not video_id:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Saved without its YouTube id: nothing to check'
+        )
+    stage_now('video_check')
+    title = music_video.youtube_title(video_id)
+    if not title:
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            "YouTube doesn't give this video's title (removed, private, "
+            'or not to be embedded)',
+            checked=False,
+            asked=True,
+        )
+    kind = music_video.title_kind(
+        title,
+        song.get('name'),
+        names=[song.get('artist'), *(song.get('artists') or ())],
+    )
+    store.review(stored_path, kind, title)
+    return UpgradeOutcome(
+        JOB_DONE, _CHECK_NOTES[kind].format(title), asked=True
+    )
+
+
 def _room_for_a_video(folder: Path, deps: 'UpgradeDeps') -> None:
     """Stop the run when *folder* has less free space than the limit
     downloads pause at (``min_free_space_gb``, Settings > Downloads &
@@ -1091,15 +1176,27 @@ def _not_a_music_video(
     find: dict[str, Any], song: dict[str, Any], deps: 'UpgradeDeps'
 ) -> str:
     """Why the found video *find* is not saved after all, ``''`` when it
-    is: by its own YouTube title it is the song's audio with a picture,
-    or a lyric video while those are not wanted
-    (``music_video_lyric_videos``), or its frames show one picture."""
+    is: by its own YouTube title it is about the song rather than of it
+    (a playthrough, a making-of), the song's audio with a picture, or a
+    lyric video while those are not wanted (``music_video_lyric_videos``),
+    or its frames show one picture."""
 
     kind = music_video.video_kind(
         find['video_id'],
         song.get('name') or find.get('song_title'),
         find.get('video_title'),
+        names=[
+            song.get('artist'),
+            *(song.get('artists') or ()),
+            find.get('song_artist'),
+            find.get('video_artist'),
+        ],
     )
+    if kind == music_video.KIND_OTHER:
+        return (
+            'A video about the song on YouTube (a playthrough or the '
+            'like), not a music video'
+        )
     if kind == music_video.KIND_AUDIO:
         return 'Only the audio with a picture on YouTube, not a music video'
     if kind == music_video.KIND_LYRIC and not music_video.lyric_videos_on(
@@ -1356,6 +1453,13 @@ def upgrade_track(
         return _add_replaygain(
             stored_path, full, deps=deps, ctx=ctx, stage_now=stage_now
         )
+    if CATEGORY_VIDEO_CHECK in options.categories:
+        return _check_saved_video(
+            stored_path,
+            _song_from_tags(entry),
+            deps=deps,
+            stage_now=stage_now,
+        )
     if CATEGORY_VIDEO in options.categories:
         return _save_video(
             stored_path,
@@ -1572,14 +1676,18 @@ class LibraryUpgradeRunner:
 
     def _with_found_videos(self, payload: dict[str, Any]) -> dict[str, Any]:
         """*payload* with ``music_videos_found``: the videos looked up
-        and waiting to be picked. That list is kept apart from the runs,
-        so it is there whatever the latest run was. And with
+        and waiting to be picked, and ``music_videos_flagged``: the saved
+        ones a check listed to look at. Those lists are kept apart from
+        the runs, so they are there whatever the latest run was. And with
         ``music_video_artists``: how many artists a lookup is limited to
         (``music_video_artists`` in the settings; 0 = every artist)."""
 
         if self.deps.music_videos is not None:
             payload['music_videos_found'] = (
                 self.deps.music_videos.count_finds()
+            )
+            payload['music_videos_flagged'] = (
+                self.deps.music_videos.count_flagged()
             )
             payload['music_video_artists'] = len(
                 music_video.clean_artists(
@@ -1825,24 +1933,33 @@ class LibraryUpgradeRunner:
         self, entries: list[dict[str, Any]], options: UpgradeOptions
     ) -> Optional[tuple[set[str], set[str], list[str]]]:
         """For a music video scan: the songs that have a video, the
-        songs one was found for, and the artists a lookup is limited to
-        (``music_video_artists``; none = every artist). ``None`` for any
-        other scan. Read once, not per track. A lookup also drops the
-        found videos of songs that left the library, so the list it
-        fills is of songs that are there."""
+        songs one was found for (none for a check of the saved ones),
+        and the artists a lookup is limited to (``music_video_artists``;
+        none = every artist). ``None`` for any other scan. Read once, not per track, from the whole library
+        (*entries*). The found videos of songs that left it, or that no
+        artist on the list has, are dropped first: neither step takes
+        them, and a later lookup asks again once their artist is listed."""
 
-        if not set(options.categories) & set(_VIDEO_CATEGORIES):
+        if not set(options.categories) & {
+            *_VIDEO_CATEGORIES,
+            CATEGORY_VIDEO_CHECK,
+        }:
             return None
         store = self.deps.music_videos
         if store is None:
             raise RuntimeError('Music videos are not available')
-        if CATEGORY_VIDEO_LOOKUP in options.categories:
-            store.prune_finds({str(entry['file']) for entry in entries})
-        have = {row['file'] for row in store.all()}
-        found = {row['file'] for row in store.finds()}
         only = music_video.clean_artists(
             self.deps.settings().get('music_video_artists')
         )
+        if CATEGORY_VIDEO_CHECK in options.categories:
+            return {row['file'] for row in store.all()}, set(), only
+        store.prune_finds({
+            str(entry['file'])
+            for entry in entries
+            if music_video.artist_wanted(only, entry)
+        })
+        have = {row['file'] for row in store.all()}
+        found = {row['file'] for row in store.finds()}
         return have, found, only
 
     def _video_jobs(
@@ -1856,14 +1973,26 @@ class LibraryUpgradeRunner:
         """A music video scan's job for *entry* (none or one). The lookup
         takes a song with no video, none found yet, by one of the artists
         it is limited to, and not asked about recently; the download
-        takes a song a video was found for. No file is opened and nobody
+        takes a song a video was found for; the check takes a song with
+        a saved video not checked recently. No file is opened and nobody
         is asked: that waits for the run."""
 
         stored = str(entry['file'])
         have, found, only = videos
-        if stored in have:
+        if CATEGORY_VIDEO_CHECK in options.categories:
+            if stored not in have:
+                return []
+            if check_is_fresh(
+                (checks.get(stored) or {}).get(CHECK_VIDEO_TITLE),
+                app_version=self.deps.version,
+                max_age_days=options.recheck_days,
+            ):
+                tally['skipped'] += 1
+                return []
+            category = CATEGORY_VIDEO_CHECK
+        elif stored in have:
             return []
-        if CATEGORY_VIDEO_LOOKUP in options.categories:
+        elif CATEGORY_VIDEO_LOOKUP in options.categories:
             if stored in found:
                 # On the list already, waiting to be picked.
                 return []

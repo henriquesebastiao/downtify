@@ -1247,8 +1247,34 @@ export default {
     videoLyric: 'Vídeo con letra',
     videoArtistsNote:
       'Solo se buscan canciones de los artistas indicados en Ajustes → Descargas y archivos → Videoclips.',
+    music_video_check: 'Revisar videoclips guardados',
+    music_video_checkHint:
+      'Lee el título en YouTube de cada videoclip guardado y enumera los que no son el videoclip de la canción. No se descarga nada.',
+    videoCheckButton: 'Revisar vídeos guardados',
+    videoFlaggedButton: 'Vídeos guardados por revisar ({count})',
+    videoCheckHint:
+      'Un vídeo guardado antes de que se distinguieran los playthroughs y los «official audio» puede ser uno de ellos. «Revisar vídeos guardados» lee el título de cada vídeo guardado en YouTube, los enumera y marca los que son en directo. No se descarga nada.',
+    videoCheckNote:
+      'Aquí no se descarga ni se cambia nada: la revisión solo lee el título de cada vídeo guardado en YouTube. Después decides qué pasa con los que enumera.',
+    videoCheckWorking: 'Revisando videoclips guardados',
+    videoCheckPaused: 'Revisión en pausa',
+    videoCheckDone: 'Revisión terminada',
+    videoCheckCancelled: 'Revisión detenida',
+    videoCheckChecked: 'Revisado',
+    videoCheckSkipped: 'Sin revisar',
+    videoFlaggedTitle: 'Vídeos guardados por revisar',
+    videoFlaggedHint:
+      'Según su título en YouTube, ninguno de estos es el videoclip de la canción. Quítalo, quítalo y busca otro, o consérvalo tal como está.',
+    videoFlaggedOther: 'Playthrough o similar',
+    videoFlaggedAudio: 'Solo audio',
+    videoFlaggedNone: 'Nada que revisar.',
+    videoKeep: 'Conservar',
+    videoRemove: 'Quitar vídeo',
+    videoLookAgain: 'Buscar otro ({count})',
+    videoLive: 'En directo',
     stageVideoLookup: 'Buscando videoclip',
     stageVideoDownload: 'Descargando el videoclip',
+    stageVideoCheck: 'Leyendo el título del vídeo',
     loadFailed: 'No se pudo cargar la mejora de la biblioteca',
   },
   stats: {
@@ -4013,6 +4039,7 @@ export default {
       'Esto solo elimina el archivo de imagen guardado — nada más se ve afectado.',
   },
   videos: {
+    live: 'En directo',
     watch: 'Ver {name}',
     watchedShare: 'Visto',
     listen: 'Escuchar la canción',

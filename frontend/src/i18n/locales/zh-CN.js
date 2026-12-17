@@ -1161,8 +1161,34 @@ export default {
       '这里不会下载或更改任何内容：查询只列出找到的音乐视频。之后由你选择下载哪些。',
     videoLyric: '歌词视频',
     videoArtistsNote: '只查询 设置 → 下载与文件 → 音乐视频 中指定艺人的歌曲。',
+    music_video_check: '检查已保存的音乐视频',
+    music_video_checkHint:
+      '读取每个已保存音乐视频在 YouTube 上的标题，并列出不是该歌曲音乐视频的那些。不会下载任何内容。',
+    videoCheckButton: '检查已保存的视频',
+    videoFlaggedButton: '待查看的已保存视频（{count}）',
+    videoCheckHint:
+      '在能区分演奏视频（playthrough）和“official audio”上传之前保存的视频，可能就是其中之一。“检查已保存的视频”会读取每个已保存视频在 YouTube 上的标题，列出这些视频，并标出现场视频。不会下载任何内容。',
+    videoCheckNote:
+      '这里不会下载或更改任何内容：检查只读取每个已保存视频在 YouTube 上的标题。之后由你决定如何处理列出的视频。',
+    videoCheckWorking: '正在检查已保存的音乐视频',
+    videoCheckPaused: '检查已暂停',
+    videoCheckDone: '检查完成',
+    videoCheckCancelled: '检查已停止',
+    videoCheckChecked: '已检查',
+    videoCheckSkipped: '未检查',
+    videoFlaggedTitle: '待查看的已保存视频',
+    videoFlaggedHint:
+      '根据 YouTube 上的标题，这些都不是该歌曲的音乐视频。可以删除、删除后另找一个，或保持原样。',
+    videoFlaggedOther: '演奏视频等',
+    videoFlaggedAudio: '仅音频',
+    videoFlaggedNone: '没有需要查看的内容。',
+    videoKeep: '保留',
+    videoRemove: '删除视频',
+    videoLookAgain: '另找一个（{count}）',
+    videoLive: '现场',
     stageVideoLookup: '正在查找音乐视频',
     stageVideoDownload: '正在下载音乐视频',
+    stageVideoCheck: '正在读取视频标题',
     loadFailed: '无法加载音乐库升级任务',
   },
   stats: {
@@ -3705,6 +3731,7 @@ export default {
     removeArtistArtBody: '仅移除已保存的图片文件，不影响其他内容。',
   },
   videos: {
+    live: '现场',
     watch: '观看 {name}',
     watchedShare: '已观看',
     listen: '收听歌曲',

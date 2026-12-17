@@ -17,6 +17,7 @@ from downtify.services import state as app_state
 from downtify.upgrade.runner import (
     CATEGORY_ISRC,
     CATEGORY_VIDEO,
+    CATEGORY_VIDEO_CHECK,
     CATEGORY_VIDEO_LOOKUP,
     VIDEO_LOOKUP_GAP,
     UpgradeOptions,
@@ -147,8 +148,14 @@ def test_music_videos_are_runs_of_their_own() -> None:
     )
     # The older runs keep their place first.
     assert normalize_categories(['isrc', 'music_video']) == (CATEGORY_ISRC,)
+    # Checking the saved ones first: it changes nothing.
+    assert normalize_categories([
+        'music_video_check',
+        'music_video_lookup',
+    ]) == (CATEGORY_VIDEO_CHECK,)
     # The default never includes them.
     assert CATEGORY_VIDEO not in normalize_categories(None)
+    assert CATEGORY_VIDEO_CHECK not in normalize_categories(None)
     assert CATEGORY_VIDEO_LOOKUP not in normalize_categories(['nonsense'])
 
 
@@ -868,6 +875,120 @@ def test_official_audio_on_the_list_is_not_downloaded(
     assert not (ctx.download_dir / 'a-video.mp4').exists()
 
 
+def test_a_playthrough_on_the_list_is_not_downloaded(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    # Listed under the song's plain name, before these were told apart.
+    store.remember_find('a.mp3', FIND)
+    _titled(monkeypatch, 'Nora Vale - Track Drum Playthrough')
+    monkeypatch.setattr(music_video.yt_dlp, 'YoutubeDL', pytest.fail)
+
+    job = _run(runner, CATEGORY_VIDEO)['a.mp3']
+
+    assert job['status'] == JOB_SKIPPED
+    assert job['detail'] == (
+        'A video about the song on YouTube (a playthrough or the like), '
+        'not a music video; taken off the list'
+    )
+    assert store.find('a.mp3') is None
+    assert not (ctx.download_dir / 'a-video.mp4').exists()
+
+
+def test_a_live_video_is_listed_as_one(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    _ctx, store, runner = _library(tmp_path, 'a.mp3')
+    _searching(monkeypatch, {**ROW, 'kind': 'live'})
+
+    job = _run(runner, CATEGORY_VIDEO_LOOKUP)['a.mp3']
+
+    assert job['detail'] == (
+        'Found, not downloaded: "Night Drive (Official Video)" '
+        'by Nora Vale (3:25, official, live video)'
+    )
+    assert store.find('a.mp3')['kind'] == 'live'
+
+
+def test_a_live_video_on_the_list_is_downloaded(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    store.remember_find('a.mp3', {**FIND, 'kind': 'live'})
+    _titled(monkeypatch, 'Nora Vale - Track (Live at Wembley)')
+    _downloading(monkeypatch)
+
+    job = _run(runner, CATEGORY_VIDEO)['a.mp3']
+
+    assert job['status'] == JOB_DONE
+    assert store.get('a.mp3') == 'a-video.mp4'
+
+
+def test_the_download_only_takes_the_listed_artists(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Videos found before the artist list was made, or for an artist
+    taken off it since, are not downloaded: they leave the list, and a
+    later lookup asks again once their artist is on it."""
+
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    _write_track(ctx.download_dir / 'nora.mp3', album_artist='Nora Vale')
+    for name in ('a.mp3', 'nora.mp3'):
+        store.remember_find(name, FIND)
+    runner.deps.settings = lambda: {
+        'min_free_space_gb': 0,
+        'music_video_artists': ['nora vale'],
+    }
+    _downloading(monkeypatch)
+
+    jobs = _run(runner, CATEGORY_VIDEO)
+
+    assert list(jobs) == ['nora.mp3']
+    assert store.get('nora.mp3') == 'nora-video.mp4'
+    assert store.find('a.mp3') is None
+    # Not remembered as looked at: once listed, the next lookup asks.
+    runner.deps.settings = lambda: {'music_video_artists': ['artist']}
+    asked = _searching(monkeypatch, None)
+    _run(runner, CATEGORY_VIDEO_LOOKUP)
+    assert asked == ['Track']
+
+
+def test_a_lookup_takes_the_unlisted_artists_off_the_list(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    _write_track(ctx.download_dir / 'nora.mp3', album_artist='Nora Vale')
+    for name in ('a.mp3', 'nora.mp3'):
+        store.remember_find(name, FIND)
+    runner.deps.settings = lambda: {'music_video_artists': ['Nora Vale']}
+    _searching(monkeypatch, None)
+
+    _run(runner, CATEGORY_VIDEO_LOOKUP)
+
+    assert [row['file'] for row in store.finds()] == ['nora.mp3']
+    assert runner.status()['music_videos_found'] == 1
+
+
+def test_the_list_shows_only_the_listed_artists(
+    served: Any, monkeypatch: Any
+) -> None:
+    ctx, store, _runner = served
+    # A song by two artists, one of them listed, stays.
+    _write_track(ctx.download_dir / 'b.mp3', album_artist='Nora Vale')
+    settings = {
+        **app_state.state.settings,
+        'music_video_artists': ['nora vale'],
+    }
+    monkeypatch.setattr(app_state.state, 'settings', settings)
+
+    listed = library_tools.library_upgrade_music_videos()
+
+    assert [row['file'] for row in listed['found']] == ['b.mp3']
+    assert listed['total'] == 1
+    # Only shown apart, not dropped: the list may be widened again.
+    assert store.count_finds() == 2
+
+
 def test_a_job_links_the_video_it_is_about(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
@@ -922,3 +1043,222 @@ def test_the_status_says_how_many_artists_the_lookup_is_limited_to(
         'music_video_artists': ['Nora Vale', 'nora vale', 'Kite & Co']
     }
     assert runner.status()['music_video_artists'] == 2  # noqa: PLR2004
+
+
+# ── Checking the saved ones ──────────────────────────────────────────
+
+SAVED_TITLES = {
+    'aaaaaaaaaaa': 'Nora Vale - Track Drum Playthrough',
+    'bbbbbbbbbbb': 'Nora Vale - Track (Live at Wembley)',
+    'ccccccccccc': 'Nora Vale - Track (Official Audio)',
+    'ddddddddddd': 'Nora Vale - Track (Official Video)',
+}
+
+
+def _saved(ctx: Any, store: MusicVideos, name: str, video_id: str) -> None:
+    video = f'{name}-video.mp4'
+    (ctx.download_dir / video).write_bytes(b'video')
+    store.set(f'{name}.mp3', video, video_id)
+
+
+def _youtube_titles(monkeypatch: Any, titles: dict[str, str]) -> list[str]:
+    asked: list[str] = []
+
+    def youtube_title(video_id: str) -> str:
+        asked.append(video_id)
+        return titles.get(video_id, '')
+
+    monkeypatch.setattr(music_video, 'youtube_title', youtube_title)
+    return asked
+
+
+@pytest.fixture
+def checked(tmp_path: Path, monkeypatch: Any):
+    """Four songs with a saved video and one without, checked once."""
+
+    ctx, store, runner = _library(
+        tmp_path, 'a.mp3', 'b.mp3', 'c.mp3', 'd.mp3', 'e.mp3'
+    )
+    for name, video_id in zip('abcd', SAVED_TITLES):
+        _saved(ctx, store, name, video_id)
+    asked = _youtube_titles(monkeypatch, SAVED_TITLES)
+    monkeypatch.setattr(music_video.yt_dlp, 'YoutubeDL', pytest.fail)
+    jobs = _run(runner, CATEGORY_VIDEO_CHECK)
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', runner)
+    monkeypatch.setattr(app_state.state, 'music_videos', store)
+    return ctx, store, runner, jobs, asked
+
+
+def test_the_check_reads_each_saved_videos_youtube_title(checked: Any) -> None:
+    _ctx, store, runner, jobs, asked = checked
+
+    # A song without a video is not checked; nothing is downloaded.
+    assert sorted(jobs) == ['a.mp3', 'b.mp3', 'c.mp3', 'd.mp3']
+    assert sorted(asked) == sorted(SAVED_TITLES)
+    assert {name: job['detail'] for name, job in jobs.items()} == {
+        'a.mp3': (
+            'About the song, not its music video: '
+            '"Nora Vale - Track Drum Playthrough"; listed to look at'
+        ),
+        'b.mp3': 'A live video: "Nora Vale - Track (Live at Wembley)"',
+        'c.mp3': (
+            'Only the audio with a picture: '
+            '"Nora Vale - Track (Official Audio)"; listed to look at'
+        ),
+        'd.mp3': 'A music video: "Nora Vale - Track (Official Video)"',
+    }
+    assert {job['status'] for job in jobs.values()} == {JOB_DONE}
+    assert {row['file']: row['kind'] for row in store.all()} == {
+        'a.mp3': 'other',
+        'b.mp3': 'live',
+        'c.mp3': 'audio',
+        'd.mp3': 'video',
+    }
+    assert runner.status()['music_videos_flagged'] == 2
+
+
+def test_a_checked_video_is_not_asked_about_again(
+    checked: Any, monkeypatch: Any
+) -> None:
+    _ctx, _store, runner, _jobs, _asked = checked
+    asked = _youtube_titles(monkeypatch, SAVED_TITLES)
+
+    assert _run(runner, CATEGORY_VIDEO_CHECK) == {}
+    assert asked == []
+    assert runner.scan_summary()['recently_checked'] == 4
+
+
+def test_a_title_youtube_doesnt_give_is_asked_for_next_time(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    _saved(ctx, store, 'a', 'aaaaaaaaaaa')
+    _youtube_titles(monkeypatch, {})
+
+    job = _run(runner, CATEGORY_VIDEO_CHECK)['a.mp3']
+
+    assert job['status'] == JOB_SKIPPED
+    assert job['detail'] == (
+        "YouTube doesn't give this video's title (removed, private, or "
+        'not to be embedded)'
+    )
+    asked = _youtube_titles(monkeypatch, SAVED_TITLES)
+    _run(runner, CATEGORY_VIDEO_CHECK)
+    assert asked == ['aaaaaaaaaaa']
+
+
+def test_the_check_waits_between_two_titles(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3', 'b.mp3')
+    _saved(ctx, store, 'a', 'aaaaaaaaaaa')
+    _saved(ctx, store, 'b', 'bbbbbbbbbbb')
+    _youtube_titles(monkeypatch, SAVED_TITLES)
+    waited = _waits(runner, 1.5)
+
+    _run(runner, CATEGORY_VIDEO_CHECK)
+
+    assert waited == [1.5, 1.5]
+
+
+def test_the_flagged_videos_are_listed(checked: Any) -> None:
+    listed = library_tools.library_upgrade_flagged_music_videos()
+
+    assert listed['total'] == 2
+    assert [row['file'] for row in listed['flagged']] == ['a.mp3', 'c.mp3']
+    first = listed['flagged'][0]
+    assert first['video_id'] == 'aaaaaaaaaaa'
+    assert first['video_title'] == 'Nora Vale - Track Drum Playthrough'
+    assert first['kind'] == 'other'
+    assert first['song_title'] == 'Track'
+    assert first['song_artist'] == 'Artist'
+    assert first['album'] == 'Album'
+
+
+def test_a_flagged_video_can_be_removed(
+    checked: Any, monkeypatch: Any
+) -> None:
+    ctx, store, runner, _jobs, _asked = checked
+    runner.db.record_checks(
+        [('a.mp3', ['music_video'])], app_version=runner.deps.version
+    )
+
+    answer = library_tools.library_upgrade_remove_music_videos({
+        'files': ['a.mp3', 'd.mp3', 'gone.mp3']
+    })
+
+    # Only what is listed: d.mp3's music video stays.
+    assert answer == {'removed': 1, 'flagged': 1}
+    assert store.get('a.mp3') is None
+    assert not (ctx.download_dir / 'a-video.mp4').exists()
+    assert store.get('d.mp3') == 'd-video.mp4'
+    # Its song is looked up again: "Look for another" starts a lookup
+    # for it, which an earlier answer doesn't hold back.
+    asked = _searching(monkeypatch, None)
+    _run(runner, CATEGORY_VIDEO_LOOKUP, files=('a.mp3',))
+    assert asked == ['Track']
+
+
+def test_a_video_saved_in_a_removed_ones_place_is_checked_again(
+    checked: Any, monkeypatch: Any
+) -> None:
+    ctx, store, runner, _jobs, _asked = checked
+    library_tools.library_upgrade_remove_music_videos({'files': ['a.mp3']})
+    _saved(ctx, store, 'a', 'ddddddddddd')
+    asked = _youtube_titles(monkeypatch, SAVED_TITLES)
+
+    jobs = _run(runner, CATEGORY_VIDEO_CHECK)
+
+    # What the check said was about the removed video, not this one.
+    assert asked == ['ddddddddddd']
+    assert jobs['a.mp3']['detail'] == (
+        'A music video: "Nora Vale - Track (Official Video)"'
+    )
+
+
+def test_a_flagged_video_can_be_kept(checked: Any) -> None:
+    _ctx, store, _runner, _jobs, _asked = checked
+
+    answer = library_tools.library_upgrade_keep_music_videos({
+        'files': ['c.mp3']
+    })
+
+    assert answer == {'kept': 1, 'flagged': 1}
+    assert store.get('c.mp3') == 'c-video.mp4'
+    listed = library_tools.library_upgrade_flagged_music_videos()
+    assert [row['file'] for row in listed['flagged']] == ['a.mp3']
+
+
+@pytest.mark.parametrize(
+    'route',
+    [
+        'library_upgrade_remove_music_videos',
+        'library_upgrade_keep_music_videos',
+    ],
+)
+def test_removing_or_keeping_needs_to_know_which(
+    checked: Any, route: str
+) -> None:
+    with pytest.raises(HTTPException) as caught:
+        getattr(library_tools, route)({})
+    assert caught.value.status_code == 400
+
+
+def test_the_flagged_list_is_for_admins() -> None:
+    for method, path in (
+        ('GET', '/api/library/upgrade/music-videos/flagged'),
+        ('POST', '/api/library/upgrade/music-videos/remove'),
+        ('POST', '/api/library/upgrade/music-videos/keep'),
+    ):
+        assert classify(method, path) == ADMIN
+
+
+def test_a_checked_video_is_linked_from_its_job(checked: Any) -> None:
+    jobs = {
+        job['file']: job
+        for job in library_tools.library_upgrade_jobs(status=None, limit=100)
+    }
+
+    assert jobs['a.mp3']['video_url'] == (
+        'https://www.youtube.com/watch?v=aaaaaaaaaaa'
+    )
