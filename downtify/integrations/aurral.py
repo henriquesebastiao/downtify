@@ -45,13 +45,17 @@ from typing import Any, Callable, Optional
 
 from loguru import logger
 
+from downtify.downloads.downloader import youtube_original_spec
 from downtify.downloads.queue import queue_pause
 from downtify.library.paths import (
     locate_library_file,
     slskd_dir_from_downloader,
 )
 from downtify.library.track_index import resolve_existing_download
-from downtify.services.settings import effective_audio_providers
+from downtify.services.settings import (
+    effective_audio_providers,
+    effective_slskd_settings,
+)
 
 #: The setting that turns hand-over on.
 SETTING = 'aurral_enabled'
@@ -121,12 +125,18 @@ def audio_quality(
 
     Only YouTube sources are converted to the chosen format; slskd,
     SoundCloud and deemix files keep their own, so with any of those on
-    the quality isn't known before the download.
+    the quality isn't known before the download. Neither is it when
+    YouTube's original audio is kept (``keep_youtube_original``, unless
+    every original is a format to avoid).
     """
 
     sources = set(effective_audio_providers(settings))
     fmt = str(settings.get('format') or '').strip().lower()
     if not sources <= {'youtube-music', 'youtube'} or fmt in {'', 'original'}:
+        return None, None
+    if settings.get('keep_youtube_original') is True and youtube_original_spec(
+        effective_slskd_settings(settings)['avoid_formats']
+    ):
         return None, None
     try:
         kbps = int(str(settings.get('bitrate') or '').strip())

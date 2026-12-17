@@ -97,6 +97,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # converted; a damaged one (too short, decoding errors) is replaced by
     # the next best format (downloader._damaged_source).
     'verify_downloaded_audio': True,
+    # Keep YouTube's own audio (Opus, else AAC in .m4a) as a stream copy
+    # instead of converting it to ``format``; formats to avoid still
+    # apply (downloader.youtube_original_spec).
+    'keep_youtube_original': False,
     'output': '{artists} - {title}.{output-ext}',
     'generate_m3u': True,
     # Save each downloaded song's music video next to it (issue #680,

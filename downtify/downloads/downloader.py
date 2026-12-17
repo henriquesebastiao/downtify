@@ -41,7 +41,7 @@ from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
 from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP
-from yt_dlp.utils import PostProcessingError
+from yt_dlp.utils import PostProcessingError, float_or_none
 
 from downtify.downloads.download_sources import track_keys
 from downtify.downloads.log import (
@@ -233,6 +233,31 @@ _COPYABLE_SOURCE_CODECS = {'m4a': 'aac', 'opus': 'opus', 'vorbis': 'vorbis'}
 # as a lossless stream copy rather than re-encoded to the same bitrate.
 _BITRATE_COPY_TOLERANCE = 0.1
 
+#: The yt-dlp format choice for each original YouTube audio a download
+#: can keep, in order of preference: Opus, then AAC (``.m4a``).
+_ORIGINAL_CHOICES = (
+    ('opus', 'bestaudio[acodec=opus]'),
+    ('m4a', 'bestaudio[ext=m4a]'),
+)
+
+#: ffprobe codec -> the format a kept original is filed as (for the
+#: formats to avoid).
+_ORIGINAL_CODEC_FORMATS = {'opus': 'opus', 'aac': 'm4a', 'vorbis': 'ogg'}
+
+
+def youtube_original_spec(avoid_formats: Iterable[str]) -> Optional[str]:
+    """The yt-dlp format spec that keeps YouTube's original audio (the
+    ``keep_youtube_original`` setting): Opus first, then AAC, then
+    whatever is best - leaving out the originals in *avoid_formats*.
+    ``None`` when both are avoided: the download then converts to the
+    chosen format, as with the setting off."""
+
+    avoid = {str(fmt).strip().lower() for fmt in avoid_formats or ()}
+    choices = [spec for fmt, spec in _ORIGINAL_CHOICES if fmt not in avoid]
+    if not choices:
+        return None
+    return '/'.join([*choices, 'bestaudio'])
+
 
 def _audio_bit_rate(metadata: dict[str, Any]) -> Optional[float]:
     """Audio bitrate (bits/s) from an ``ffprobe -show_streams -show_format``
@@ -339,6 +364,11 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
     Otherwise the source codec is reported under a non-matching name, which
     sends yt-dlp's ``run()`` down its regular encode path — same encoder
     choice, bitrate arguments and temp-file handling as any other format.
+
+    With *copy_only* (``keep_youtube_original``) the downloaded stream is
+    kept as it is - stream-copied into its codec's own container, Opus as
+    ``.opus``, AAC as ``.m4a`` - and *audio_format* at *bitrate_kbps* is
+    only what a stream in one of the formats to *avoid* is converted to.
     """
 
     def __init__(
@@ -348,21 +378,24 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
         bitrate_kbps: str,
         verify: bool = False,
         report: Optional[Callable[[float, str], None]] = None,
+        copy_only: bool = False,
+        avoid: Iterable[str] = (),
     ) -> None:
-        self._codec = _YTDLP_AUDIO_CODECS.get(audio_format, audio_format)
         # Decode the downloaded stream once before converting it
         # (``verify_downloaded_audio``); *report* tells the queue.
         self._verify = verify
         self._report = report
-        super().__init__(
-            downloader,
-            preferredcodec=self._codec,
-            preferredquality=bitrate_kbps,
+        self._copy_only = bool(copy_only)
+        self._avoid = frozenset(avoid)
+        self._fallback = (
+            _YTDLP_AUDIO_CODECS.get(audio_format, audio_format),
+            bitrate_kbps,
         )
-        try:
-            self._bitrate_bps = float(bitrate_kbps) * 1000
-        except (TypeError, ValueError):
-            self._bitrate_bps = None
+        codec, bitrate = ('best', '') if copy_only else self._fallback
+        super().__init__(
+            downloader, preferredcodec=codec, preferredquality=bitrate
+        )
+        self._set_target(codec, bitrate)
         # The file this step leaves behind, once it has run.
         self.written: Optional[Path] = None
         # The yt-dlp format it came from ('' when yt-dlp didn't say).
@@ -374,12 +407,46 @@ class _ExtractAudioPP(FFmpegExtractAudioPP):
         # decoded damaged (see :func:`_damaged_source`).
         self.damaged: Optional[tuple[str, Path, str]] = None
 
+    def _set_target(self, codec: str, bitrate_kbps: str) -> None:
+        """Convert to *codec* at *bitrate_kbps* (``'best'``, ``''``: keep
+        the stream)."""
+
+        self._codec = codec
+        self.mapping = codec
+        self._preferredquality = float_or_none(bitrate_kbps)
+        try:
+            self._bitrate_bps = float(bitrate_kbps) * 1000
+        except (TypeError, ValueError):
+            self._bitrate_bps = None
+
+    def _convert_if_avoided(self, information: dict[str, Any]) -> None:
+        """With *copy_only*: convert to the chosen format after all when
+        the downloaded stream is in a format to avoid (YouTube had none
+        of the preferred originals)."""
+
+        source = information.get('filepath')
+        if not (self._copy_only and self._avoid and source):
+            return
+        codec = self.get_audio_codec(source)
+        kept = _ORIGINAL_CODEC_FORMATS.get(str(codec or ''))
+        if kept not in self._avoid:
+            return
+        logger.info(
+            'The original YouTube audio is {}, a format to avoid; '
+            'converting it to {}',
+            kept,
+            self._fallback[0],
+        )
+        self._copy_only = False
+        self._set_target(*self._fallback)
+
     def run(self, information: dict[str, Any]) -> tuple[list, dict]:
         self.format_id = str(information.get('format_id') or '')
         if self._verify:
             # The downloaded stream, before any conversion: transcoding a
             # damaged one hides the damage in a clean-looking file.
             self._check_source(information)
+        self._convert_if_avoided(information)
         try:
             files, information = super().run(information)
             # yt-dlp keeps a file already in a common audio format (M4A,
@@ -1077,6 +1144,7 @@ class Downloader:
         write_isrc: bool = True,
         write_replaygain: bool = False,
         verify_downloaded_audio: bool = True,
+        keep_youtube_original: bool = False,
         overwrite_existing_files: bool = True,
         overwrite_keep_better: bool = False,
         match_folder_case: bool = True,
@@ -1106,6 +1174,9 @@ class Downloader:
         # converted, and download the next best format instead of a
         # damaged one (_ExtractAudioPP, _damaged_source).
         self.verify_downloaded_audio = bool(verify_downloaded_audio)
+        # Keep YouTube's own audio instead of converting it to the
+        # chosen format (see youtube_original_spec).
+        self.keep_youtube_original = bool(keep_youtube_original)
         self.deemix_settings = normalize_settings(deemix_settings)
         self.audio_providers = self._normalize_audio_providers(audio_providers)
         self.slskd_settings = self._normalize_slskd_settings(slskd_settings)
@@ -2614,6 +2685,25 @@ class Downloader:
 
         return hook
 
+    def _avoided_formats(self) -> frozenset[str]:
+        """The formats to avoid (the global setting)."""
+
+        return frozenset(
+            (self.slskd_settings or {}).get('avoid_formats') or ()
+        )
+
+    def _youtube_original_spec(self) -> Optional[str]:
+        """The yt-dlp format spec keeping YouTube's original audio when
+        ``keep_youtube_original`` is on and an original isn't avoided
+        (:func:`youtube_original_spec`), else ``None``: convert to the
+        chosen format. "Original" already keeps the source's audio."""
+
+        if not getattr(self, 'keep_youtube_original', False):
+            return None
+        if self.audio_format == 'original':
+            return None
+        return youtube_original_spec(self._avoided_formats())
+
     def _ydl_options(
         self, out_template: str, hook: Callable[[dict[str, Any]], None]
     ) -> tuple[dict[str, Any], bool]:
@@ -2712,6 +2802,20 @@ class Downloader:
         hook = self._progress_hook(progress_cb, provider)
         ydl_opts, has_cookies = self._ydl_options(out_template, hook)
         soundcloud = parse_soundcloud_url(video_id)
+        # A caller's own format (Replace audio) and SoundCloud keep their
+        # rules; everyday YouTube downloads may keep the original audio.
+        original = (
+            self._youtube_original_spec()
+            if audio_format is None and soundcloud is None
+            else None
+        )
+        copy = (
+            {'copy_only': True, 'avoid': self._avoided_formats()}
+            if original
+            else {}
+        )
+        if original:
+            ydl_opts['format'] = original
         if soundcloud is not None:
             url = soundcloud[1]
             # Without SoundCloud Go+ a Go+ track only streams a 30-second
@@ -2731,6 +2835,7 @@ class Downloader:
                 report=lambda percent, message: _report(
                     progress_cb, percent, message, provider
                 ),
+                **copy,
             )
         except _UnreadableFormat as bad:
             _discard_unreadable(bad.path, target_dir)
@@ -2762,10 +2867,12 @@ class Downloader:
         extraction: tuple[str, str],
         target_dir: Path,
         report: Optional[Callable[[float, str], None]] = None,
+        **copy: Any,
     ) -> _ExtractAudioPP:
-        """:meth:`_run_ytdlp` with *extraction* (format, bitrate), skipping
-        formats YouTube served as bytes no audio tool can read - or, with
-        :attr:`verify_downloaded_audio` on, as damaged audio (see
+        """:meth:`_run_ytdlp` with *extraction* (format, bitrate) and
+        *copy* (``copy_only``, ``avoid``: see :class:`_ExtractAudioPP`),
+        skipping formats YouTube served as bytes no audio tool can read -
+        or, with :attr:`verify_downloaded_audio` on, as damaged audio (see
         :func:`_damaged_source`; the check's progress goes to *report*) -
         up to :data:`_UNREADABLE_RETRIES`: each one is removed from
         *target_dir* and left out of the next try, made with *fresh_opts*.
@@ -2779,7 +2886,12 @@ class Downloader:
         while True:
             try:
                 return self._run_ytdlp(
-                    url, ydl_opts, *extraction, verify=verify, report=report
+                    url,
+                    ydl_opts,
+                    *extraction,
+                    verify=verify,
+                    report=report,
+                    **copy,
                 )
             except yt_dlp.utils.DownloadError as exc:
                 # YouTube intermittently answers "The page needs to be
@@ -2833,6 +2945,8 @@ class Downloader:
         extract_bitrate: str,
         verify: bool = False,
         report: Optional[Callable[[float, str], None]] = None,
+        copy_only: bool = False,
+        avoid: Iterable[str] = (),
     ) -> _ExtractAudioPP:
         """One yt-dlp download of *url* with the audio extraction (which,
         with *verify*, first decodes the download once); raises
@@ -2847,7 +2961,13 @@ class Downloader:
             # Registered directly: `ydl_opts['postprocessors']` only
             # accepts yt-dlp's built-in postprocessors by name.
             extraction = _ExtractAudioPP(
-                ydl, extract_format, extract_bitrate, verify, report
+                ydl,
+                extract_format,
+                extract_bitrate,
+                verify,
+                report,
+                copy_only=copy_only,
+                avoid=avoid,
             )
             ydl.add_post_processor(extraction, when='post_process')
             try:

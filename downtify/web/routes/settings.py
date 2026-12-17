@@ -328,6 +328,7 @@ async def update_settings_endpoint(
                 'match_folder_case',
                 'write_replaygain',
                 'verify_downloaded_audio',
+                'keep_youtube_original',
                 'artist_watch_deezer',
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
@@ -479,6 +480,10 @@ async def update_settings_endpoint(
             if 'verify_downloaded_audio' in payload:
                 state.downloader.verify_downloaded_audio = state.settings[
                     'verify_downloaded_audio'
+                ]
+            if 'keep_youtube_original' in payload:
+                state.downloader.keep_youtube_original = state.settings[
+                    'keep_youtube_original'
                 ]
             if 'overwrite_existing_files' in payload:
                 state.downloader.overwrite_existing_files = bool(
