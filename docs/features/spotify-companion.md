@@ -119,6 +119,12 @@ The companion keeps one pinned Spotify tab of its own and never opens a tab per 
 
 With [notifications](notifications.md) set up, the **Spotify companion** event tells you when it was signed out, switched account, or hasn't been heard from for **Tell me after it has been quiet for** hours (6 by default). It tells you again when everything is back. The event is on by default for channels you set up from now on. For an existing channel, tick it under **What to send**.
 
+### Pausing downloads while it is down
+
+Switch on **Pause downloads while the companion is down** to hold your other downloads too while it is signed out, on another account or not heard from (after the same **Tell me after it has been quiet for** hours). Normal and watch downloads wait, and the Queue page says **Downloads wait for the Spotify companion**. Maintenance jobs keep going. When the companion is back, the downloads start again by themselves, and the notification says so.
+
+It is off by default: only private playlists and personal mixes need the companion, so most libraries are better off downloading everything else meanwhile. Resume on the Queue page doesn't lift this pause; switch it off instead.
+
 ## Turning it off
 
 Switch **Read personal mixes with the companion** off and Downtify goes back to reading these mixes signed out, with the **Personal mix** warning. Watches of private playlists fail their checks again, with the reason. Revoke the key under **Paired apps** and remove the extension from the browser. Songs already downloaded stay in your library.

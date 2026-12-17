@@ -925,6 +925,10 @@ export default {
       'Der Arbeitsspeicher wird voll, daher laufen weniger Downloads gleichzeitig und Beobachtungen werden einzeln geprüft. Wieder normal, sobald der Speicher sinkt.',
     pausedKept:
       'Wartende Titel bleiben in der Warteschlange, auch wenn Downtify neu startet oder aktualisiert wird.',
+    companionHoldTitle: 'Downloads warten auf den Spotify-Begleiter',
+    companionHoldBody:
+      'Der Begleiter ist abgemeldet, in einem anderen Konto oder meldet sich nicht, darum warten normale Downloads und Watch-Downloads. Wartungsaufgaben laufen weiter. Sobald er zurück ist, starten sie von selbst.',
+    companionHoldOpen: 'Spotify-Begleiter öffnen',
     focusTitle: 'Fokusmodus ist an',
     focusBody:
       'Downloads und die Prüfungen der Überwachung warten, bis die Wartungs-Warteschlange leer ist. Nichts geht verloren.',
@@ -3347,6 +3351,9 @@ export default {
     awayAlert: 'Melde dich, wenn er so lange still war',
     awayAlertHint:
       'Stunden. Kommt als Benachrichtigung „Spotify-Begleiter“ (Einstellungen > Benachrichtigungen), wie Abmeldungen, Kontowechsel und wenn er wieder da ist.',
+    pauseDownloads: 'Downloads pausieren, solange der Begleiter ausfällt',
+    pauseDownloadsHint:
+      'Nur private Playlists und persönliche Mixe brauchen den Begleiter; dies stoppt auch andere Downloads. Wartungsaufgaben laufen weiter.',
     save: 'Speichern',
     saved: 'Gespeichert',
     download: 'Begleiter herunterladen',

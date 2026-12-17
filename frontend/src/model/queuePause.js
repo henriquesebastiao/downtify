@@ -4,7 +4,9 @@
 // are still finishing. `focus` means Focus mode holds normal downloads
 // (`paused` is true then too); resuming turns it off. `memory` is the
 // memory guard's say, apart from the pause: `careful` runs fewer
-// downloads at once, `hold` starts none until memory drops.
+// downloads at once, `hold` starts none until memory drops. `holds`
+// names what else holds normal downloads (`companion`: the Spotify
+// companion is down and set to pause them).
 import { computed, reactive, ref } from 'vue'
 
 import API from '/src/model/api'
@@ -15,8 +17,15 @@ const status = reactive({
   state: 'running',
   active: 0,
   memory: 'normal',
+  holds: [],
 })
 const busy = ref(false)
+
+export function holdsFrom(data) {
+  const raw = data?.holds
+  if (!Array.isArray(raw)) return []
+  return raw.filter((name) => typeof name === 'string' && name)
+}
 
 function apply(data) {
   if (!data || typeof data !== 'object') return
@@ -27,6 +36,7 @@ function apply(data) {
   status.memory = ['careful', 'hold'].includes(data.memory)
     ? data.memory
     : 'normal'
+  status.holds = holdsFrom(data)
 }
 
 export async function refreshQueueState() {
@@ -61,6 +71,9 @@ export function useQueuePause() {
     draining: computed(() => status.state === 'pausing'),
     // The memory guard holds or slows the queue (not a pause).
     memory: computed(() => status.memory),
+    holds: computed(() => status.holds),
+    // The Spotify companion is down and holds normal downloads.
+    companion: computed(() => status.holds.includes('companion')),
     pause: () => change(API.pauseQueue),
     resume: () => change(API.resumeQueue),
     refresh: refreshQueueState,

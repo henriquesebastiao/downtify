@@ -4,7 +4,13 @@
   >
     <PageHeader :title="t('queue.title')" :subtitle="subtitle">
       <!-- During Focus the message below has the button. -->
-      <template v-if="auth.isAdmin.value && !queuePause.focus.value">
+      <template
+        v-if="
+          auth.isAdmin.value &&
+          !queuePause.focus.value &&
+          !queuePause.companion.value
+        "
+      >
         <UiButton
           v-if="queuePause.paused.value"
           variant="primary"
@@ -79,6 +85,26 @@
       >
         {{ t('queue.focusResume') }}
       </UiButton>
+    </div>
+    <div
+      v-else-if="queuePause.companion.value"
+      role="status"
+      class="flex flex-wrap items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
+    >
+      <AppIcon name="spotify" :size="20" class="mt-0.5 text-warn" />
+      <div class="min-w-0 flex-1 basis-60">
+        <p class="text-sm font-semibold">{{ t('queue.companionHoldTitle') }}</p>
+        <p class="mt-0.5 text-[13px] text-muted">
+          {{ t('queue.companionHoldBody') }}
+        </p>
+        <RouterLink
+          v-if="auth.isAdmin.value"
+          to="/settings/apps"
+          class="mt-1 inline-block text-[13px] font-medium text-accent hover:underline"
+        >
+          {{ t('queue.companionHoldOpen') }}
+        </RouterLink>
+      </div>
     </div>
     <div
       v-else-if="queuePause.paused.value"
@@ -190,9 +216,11 @@
             tab === 'active' && counts.queued
               ? queuePause.focus.value
                 ? t('queue.focusBody')
-                : queuePause.paused.value
-                  ? t('queue.pausedBody')
-                  : t('queue.waitingHint', { count: counts.queued })
+                : queuePause.companion.value
+                  ? t('queue.companionHoldBody')
+                  : queuePause.paused.value
+                    ? t('queue.pausedBody')
+                    : t('queue.waitingHint', { count: counts.queued })
               : ''
           "
         />
