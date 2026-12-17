@@ -1,4 +1,5 @@
 import pytest
+from loguru import logger
 
 from downtify.sources import quality_ladder as ql
 
@@ -178,6 +179,12 @@ FINE_TUNE = {
     'advanced': True,
     'format_min_bitrate': {'m4a': 128, 'opus': 160},
 }
+MAX_CAP = {
+    'extensions': ['mp3', 'flac', 'm4a'],
+    'min_bitrate': 192,
+    'advanced': True,
+    'max_bitrate': 320,
+}
 ODD = [
     {'extensions': [], 'min_bitrate': 0},
     {'extensions': ['wma', 'mp3'], 'min_bitrate': 192},
@@ -269,7 +276,15 @@ POOL = [
 
 @pytest.mark.parametrize(
     'legacy',
-    [STRICT_320, OLD_DEFAULTS, UNKNOWN_REJECT, FINE_TUNE, ODD[0], ODD[1]],
+    [
+        STRICT_320,
+        OLD_DEFAULTS,
+        UNKNOWN_REJECT,
+        FINE_TUNE,
+        MAX_CAP,
+        ODD[0],
+        ODD[1],
+    ],
 )
 def test_migrated_ladder_accepts_same_files(legacy):
     old = {
@@ -282,3 +297,30 @@ def test_migrated_ladder_accepts_same_files(legacy):
     wanted = set(ql.steps(lad)['normal'] + ql.steps(lad)['last_resort'])
     new = {r['filename'] for r in POOL if ql.classify(r, lad) in wanted}
     assert new == old
+
+
+def test_migrate_max_bitrate_keeps_lossless_off():
+    lad = ql.ladder_from_legacy(MAX_CAP)
+    assert lad['bands']['lossless'] is False
+    assert ql.classify(row('x.flac', 900), lad) == 'lossless'
+    assert 'lossless' not in ql.steps(lad)['normal']
+
+
+def test_effective_ladder_ignores_a_non_dict_ladder():
+    legacy = {'extensions': ['mp3'], 'min_bitrate': 320}
+    expected = ql.ladder_from_legacy(legacy)
+    assert ql.effective_ladder({**legacy, 'ladder': 'x'}) == expected
+    assert ql.effective_ladder({**legacy, 'ladder': ['x']}) == expected
+    assert ql.effective_ladder({**legacy, 'ladder': None}) == expected
+
+
+def test_effective_ladder_warns_once_per_bad_value():
+    seen = []
+    handle = logger.add(seen.append, level='WARNING')
+    try:
+        bad = {'ladder': {'formats': ['wma-unique-test']}}
+        ql.effective_ladder(bad)
+        ql.effective_ladder(bad)
+    finally:
+        logger.remove(handle)
+    assert len(seen) == 1

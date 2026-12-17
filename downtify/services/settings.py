@@ -33,8 +33,7 @@ from downtify.sources.deemix import (
     normalize_settings as normalize_deemix_settings,
 )
 from downtify.sources.quality_ladder import (
-    ladder_from_legacy,
-    normalize_ladder,
+    effective_ladder,
 )
 from downtify.sources.slskd import (
     normalize_slskd_quality,
@@ -414,21 +413,6 @@ def _slskd_extensions(raw: dict[str, Any]) -> list[str]:
     return extensions or ['mp3', 'flac']
 
 
-def effective_slskd_ladder(raw: dict[str, Any]) -> dict[str, Any]:
-    """The saved ladder, or one migrated from the old quality settings.
-
-    A saved ladder that cannot be used (hand-edited into nothing) falls
-    back to the migrated one instead of breaking every download."""
-
-    saved = raw.get('ladder')
-    if isinstance(saved, dict) and saved:
-        try:
-            return normalize_ladder(saved)
-        except ValueError as exc:
-            logger.warning('Ignoring the saved slskd ladder: {}', exc)
-    return ladder_from_legacy(raw)
-
-
 def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
     """Normalized slskd settings (URLs trimmed, numbers clamped).
 
@@ -494,7 +478,7 @@ def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'extensions_whitelist': bool(raw.get('extensions_whitelist', False)),
         'min_bitrate': min_bitrate,
         **normalize_slskd_quality(raw),
-        'ladder': effective_slskd_ladder(raw),
+        'ladder': effective_ladder(raw),
         'max_parallel_downloads': _setting_int(
             settings, 'max_parallel_downloads', 3, minimum=1, maximum=8
         ),
@@ -624,7 +608,7 @@ def load_settings(path: Path) -> dict[str, Any]:
             if isinstance(saved.get('slskd'), dict):
                 merged['slskd'] = {
                     **merged['slskd'],
-                    'ladder': effective_slskd_ladder(merged['slskd']),
+                    'ladder': effective_ladder(merged['slskd']),
                 }
             merged['library_only'] = merged.get('library_only') is True
             merged['ui_language'] = clean_ui_language(merged['ui_language'])

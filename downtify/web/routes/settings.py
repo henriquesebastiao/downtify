@@ -251,6 +251,8 @@ async def update_settings_endpoint(
         slskd_payload = payload.get('slskd')
         if isinstance(slskd_payload, dict) and slskd_payload.get('ladder'):
             try:
+                if not isinstance(slskd_payload['ladder'], dict):
+                    raise ValueError('The quality ladder must be an object.')
                 normalize_ladder(slskd_payload['ladder'])
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from None

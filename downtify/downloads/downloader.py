@@ -80,8 +80,7 @@ from downtify.sources.providers import (
     soundcloud_track_url,
 )
 from downtify.sources.quality_ladder import (
-    ladder_from_legacy,
-    normalize_ladder,
+    effective_ladder,
 )
 from downtify.sources.slskd import download_from_slskd, normalize_slskd_quality
 from downtify.sources.slskd import take_miss as take_slskd_miss
@@ -1207,7 +1206,7 @@ class Downloader:
             ),
             'min_bitrate': _int(raw.get('min_bitrate'), 256, 0, 10000),
             **normalize_slskd_quality(raw),
-            'ladder': Downloader._slskd_ladder(raw),
+            'ladder': effective_ladder(raw),
             'leave_in_place': bool(raw.get('leave_in_place', True)),
             'keep_file_cover': bool(raw.get('keep_file_cover', False)),
             'avoid_formats': normalize_formats(raw.get('avoid_formats')),
@@ -1218,18 +1217,6 @@ class Downloader:
                 raw.get('maintenance_download_slots'), 0, 0, 8
             ),
         }
-
-    @staticmethod
-    def _slskd_ladder(raw: dict[str, Any]) -> dict[str, Any]:
-        """The saved ladder, or one migrated from the old settings (also
-        when the saved one is unusable)."""
-
-        if raw.get('ladder'):
-            try:
-                return normalize_ladder(raw['ladder'])
-            except ValueError:
-                pass
-        return ladder_from_legacy(raw)
 
     def _resolve_source(
         self,

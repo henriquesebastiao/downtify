@@ -1016,3 +1016,23 @@ def test_settings_save_rejects_empty_ladder(monkeypatch):
         _update(monkeypatch, {'slskd': {'ladder': ladder}})
     assert exc_info.value.status_code == 400
     assert 'band' in exc_info.value.detail
+
+
+def test_settings_save_rejects_non_object_ladder(monkeypatch):
+    with pytest.raises(HTTPException) as exc_info:
+        _update(monkeypatch, {'slskd': {'ladder': 'x'}})
+    assert exc_info.value.status_code == 400
+
+
+@pytest.mark.parametrize('bad', ['x', {'formats': ['wma']}])
+def test_load_settings_falls_back_from_a_corrupt_ladder(tmp_path, bad):
+    path = tmp_path / 'settings.json'
+    path.write_text(
+        json.dumps({
+            'slskd': {'extensions': ['mp3'], 'min_bitrate': 320, 'ladder': bad}
+        }),
+        encoding='utf-8',
+    )
+    ladder = app_settings.load_settings(path)['slskd']['ladder']
+    assert ladder['band_floors']['high'] == 320
+    assert ladder['formats'][0] == 'mp3'

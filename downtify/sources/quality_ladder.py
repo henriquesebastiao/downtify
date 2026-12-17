@@ -14,6 +14,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from loguru import logger
+
 from downtify.upgrade.audio_formats import format_of_extension
 
 #: Best to worst; ``unknown`` is a file with no usable bitrate.
@@ -394,8 +396,9 @@ def ladder_from_legacy(  # noqa: PLR0914
             overrides[fmt] = {b: legacy_floor[fmt] for b in ticked_floor_bands}
 
     max_bitrate = _int(raw.get('max_bitrate'), 0) if advanced else 0
-    bands['lossless'] = any(f in LOSSLESS_FORMATS for f in formats) or (
-        'm4a' in formats and max_bitrate == 0
+    # A cap on the bitrate exists to skip lossless audio: it stays off.
+    bands['lossless'] = max_bitrate == 0 and (
+        any(f in LOSSLESS_FORMATS for f in formats) or 'm4a' in formats
     )
 
     mode = str(raw.get('unknown_bitrate') or 'auto').strip().lower()
@@ -425,3 +428,33 @@ def ladder_from_legacy(  # noqa: PLR0914
         'prefer_bitrate': advanced and _bool(raw.get('prefer_bitrate'), False),
         'search_harder': False,
     })
+
+
+_WARNED: set[str] = set()
+
+
+def effective_ladder(raw_slskd: dict[str, Any]) -> dict[str, Any]:
+    """The saved ladder of the slskd settings, or one migrated from the
+    old quality settings when there is none or it is unusable (not an
+    object, or nothing could be downloaded with it). The fallback is
+    logged once per distinct bad value."""
+
+    raw = raw_slskd if isinstance(raw_slskd, dict) else {}
+    saved = raw.get('ladder')
+    if saved:
+        if isinstance(saved, dict):
+            try:
+                return normalize_ladder(saved)
+            except ValueError as exc:
+                reason = str(exc)
+        else:
+            reason = 'it is not an object'
+        key = repr(saved)
+        if key not in _WARNED:
+            _WARNED.add(key)
+            logger.warning(
+                'Ignoring the saved slskd ladder ({}); using the old '
+                'quality settings instead',
+                reason,
+            )
+    return ladder_from_legacy(raw)
