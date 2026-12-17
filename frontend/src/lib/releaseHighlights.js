@@ -9,7 +9,7 @@
 // Keep each line one sentence, about what the user can now do.
 
 export default {
-  '3.16.0': {
+  '3.16.1': {
     en: [
       'Play on your other devices: move a song to another browser or the app, control what plays there, or play in sync on several at once, from Devices in the top bar.',
       'Maintenance: the Doctor, Library upgrade, loudness, ratings and the new Upgrade YouTube downloads now live on one Maintenance page, where they take turns instead of slowing your downloads.',
