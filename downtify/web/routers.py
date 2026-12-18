@@ -48,6 +48,7 @@ from downtify.web.routes import (
     system,
     trash,
     wanted,
+    wrong_songs,
     youtube_upgrade,
     ytdlp,
 )
@@ -87,6 +88,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     doctor_ai.mcp_router,
     low_bitrate.router,
     youtube_upgrade.router,
+    wrong_songs.router,
     navidrome_ratings.router,
     acoustid.router,
     download_policy.router,
