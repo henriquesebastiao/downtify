@@ -504,6 +504,10 @@ export default {
       one: '{count} slskd-másolat nélkül',
       other: '{count} slskd-másolat nélkül',
     },
+    sectionWrongSongsCount: {
+      one: '{count} átnézendő',
+      other: '{count} átnézendő',
+    },
     sectionLowBitrateCount: {
       one: '{count} alacsony bitrátájú dal',
       other: '{count} alacsony bitrátájú dal',
@@ -895,6 +899,15 @@ export default {
     },
     pausedTitle: 'Letöltések szüneteltetve',
     pausedBody: 'A folytatásig nem indul új letöltés.',
+    youtubeHoldTitle:
+      'YouTube-letöltések szüneteltetve: a sütik kijelentkeztek',
+    youtubeHoldBody:
+      'A YouTube-ot igénylő dalok várnak, ahelyett hogy tisztított változat töltődne le. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt.',
+    youtubeHoldCount: {
+      one: '{count} dal vár a YouTube-ra.',
+      other: '{count} dal vár a YouTube-ra.',
+    },
+    youtubeHoldOpen: 'YouTube-sütik megnyitása',
     memoryHoldTitle: 'Memóriára vár',
     memoryHoldBody:
       'A memória majdnem megtelt, ezért nem indul új letöltés. A futó letöltések befejeződnek, és a sor magától folytatódik, amint a memória csökken.',
@@ -2753,6 +2766,9 @@ export default {
     youtubeInfoKeepLabel: 'Inkább az eredeti (Opus) megtartása',
     youtubeInfoKeep:
       'Ellenőrizd, hogy minden használt alkalmazás, lejátszó és hangszóró le tud-e játszani Opust. A Sonos hangszórók egyáltalán nem tudnak Opus fájlokat lejátszani. A Navidrome és a lejátszó alkalmazások tudnak menet közben átalakítani, de az újabb veszteséges átalakítás, és lejátszási hibákat okozhat.',
+    youtubePauseSignedOut: 'YouTube-letöltések szüneteltetése kijelentkezéskor',
+    youtubePauseSignedOutHint:
+      'Amíg a YouTube-sütik ki vannak jelentkezve, a YouTube-ot igénylő dalok várnak, ahelyett hogy a kivágott káromkodásokkal tisztított változat töltődne le. Az slskd és a többi forrás tovább tölt, a várakozó dalok pedig maguktól letöltődnek, amint a sütik újra működnek.',
     keepYoutubeOriginal: 'A YouTube eredeti hangjának megtartása',
     keepYoutubeOriginalHint:
       'Be: a YouTube-dalok megtartják a saját Opusukat (vagy M4A-t, ha az Opus az Kerülendő formátumok között van) átalakítás nélkül, a fenti letöltési formátum pedig csak a többi forrásra vonatkozik. Ki: a YouTube-dalok a letöltési formátumba lesznek átalakítva.',
@@ -4780,6 +4796,72 @@ export default {
       dedupe_invalid: 'A csere érvénytelen.',
       failed: 'Hiba történt.',
     },
+  },
+  wrongSongs: {
+    title: 'Rossz dalok',
+    hint: 'YouTube-letöltések, amelyek valószínűleg rossz hangot tartalmaznak: tiszta változat sípszóval eltakart káromkodással, videoklip, remix vagy élő felvétel. Hallgasd meg és dönts; semmi sem cserélődik, amíg meg nem nyomod a Csere most gombot.',
+    introTitle: 'Átnézed a YouTube-letöltéseket rossz dalok után?',
+    intro:
+      'Ez megnézi a YouTube-ról letöltött dalokat, és felsorolja azokat, amelyek rossznak tűnnek, hogy meghallgathasd őket. Semmi sem cserélődik a beleegyezésed nélkül. A választható Alaposabb hallgatás lépéshez AcoustID alkalmazáskulcs kell.',
+    introStart: 'Ellenőrzés indítása',
+    introDismiss: 'Most nem',
+    check: 'YouTube-letöltések ellenőrzése',
+    stopCheck: 'Ellenőrzés leállítása',
+    listen: 'Alaposabb hallgatás',
+    listenNoKey: 'Az Alaposabb hallgatáshoz AcoustID alkalmazáskulcs kell.',
+    openSongIds: 'Add meg a Beállításokban',
+    neverChecked: 'Még nincs ellenőrizve',
+    lastCheck: {
+      one: 'Utolsó ellenőrzés {when}: {count} átnézendő dal',
+      other: 'Utolsó ellenőrzés {when}: {count} átnézendő dal',
+    },
+    running: {
+      check: 'Ellenőrzés: {done} / {total}…',
+      listen: 'Hallgatás: {done} / {total}…',
+      replace: 'Csere: {done} / {total}…',
+    },
+    tabReview: 'Átnézendő',
+    tabReplace: 'Cserélendő',
+    tabCorrect: 'Helyes',
+    replaceNow: 'Csere most',
+    replaceLater: 'vagy hagyd itt őket későbbre',
+    empty: {
+      review: 'Nincs mit átnézni.',
+      replace: 'Nincs rossznak jelölt dal.',
+      correct: 'Még nincs helyesnek jelölt dal.',
+    },
+    reasons: {
+      clean: 'Tiszta változat',
+      other_recording: 'Másik felvételnek hangzik',
+      title_word: 'A videó címe másik változatot jelez',
+      length: 'Eltérő hossz',
+      maybe_clean: 'Talán tiszta (a sima YouTube nem jelzi)',
+    },
+    notes: {
+      acoustid_same: 'AcoustID: ugyanaz a dal',
+      replaced_still_suspect: 'Kicserélve, de az új példány is rossznak tűnik',
+    },
+    why: {
+      slskd_off: 'Az slskd vagy a zenei lomtár ki van kapcsolva',
+      no_slskd_copy: 'Nincs jó slskd-példány',
+      youtube_paused: 'A YouTube-letöltések szünetelnek (kijelentkezett sütik)',
+      no_youtube_match: 'Nem található másik YouTube-feltöltés',
+      same_audio_again:
+        'Az egyetlen talált feltöltés ugyanannak a hangnak tűnik',
+      replace_failed: 'A csere nem sikerült',
+      missing: 'A fájl már nincs a könyvtárban',
+      failed: 'Nem sikerült kicserélni',
+    },
+    youtubeTitle: 'YouTube: „{title}”',
+    lengths: 'Fájl {file} · dal {song}',
+    correct: 'Helyes',
+    wrong: 'Rossz',
+    undo: 'Visszavonás',
+    tryAgain: 'Újra',
+    more: 'Több mutatása',
+    started: 'Elindítva',
+    startFailed: 'Nem sikerült elindítani',
+    decideFailed: 'Nem sikerült menteni',
   },
   youtubeUpgrade: {
     title: 'YouTube-letöltések feljavítása',

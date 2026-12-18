@@ -495,6 +495,10 @@ export default {
       one: '{count} şarkının slskd kopyası yok',
       other: '{count} şarkının slskd kopyası yok',
     },
+    sectionWrongSongsCount: {
+      one: '{count} incelenecek',
+      other: '{count} incelenecek',
+    },
     sectionLowBitrateCount: {
       one: '{count} düşük bit hızlı şarkı',
       other: '{count} düşük bit hızlı şarkı',
@@ -889,6 +893,15 @@ export default {
     },
     pausedTitle: 'İndirmeler duraklatıldı',
     pausedBody: 'Sürdürülene kadar yeni indirme başlamayacak.',
+    youtubeHoldTitle:
+      'YouTube indirmeleri duraklatıldı: çerezlerin oturumu kapalı',
+    youtubeHoldBody:
+      'YouTube gerektiren şarkılar temiz sürümü indirmek yerine bekler. Diğer kaynaklar indirmeye devam eder. Devam etmek için yeni bir cookies.txt yükleyin.',
+    youtubeHoldCount: {
+      one: '{count} şarkı YouTube’u bekliyor.',
+      other: '{count} şarkı YouTube’u bekliyor.',
+    },
+    youtubeHoldOpen: 'YouTube çerezlerini aç',
     memoryHoldTitle: 'Bellek bekleniyor',
     memoryHoldBody:
       'Bellek neredeyse dolu, bu yüzden yeni indirme başlamıyor. Süren indirmeler biter ve bellek düşünce kuyruk kendiliğinden devam eder.',
@@ -2717,6 +2730,9 @@ export default {
     youtubeInfoKeepLabel: 'Bunun yerine orijinali (Opus) saklamak',
     youtubeInfoKeep:
       'Kullandığınız her uygulamanın, oynatıcının ve hoparlörün Opus çalabildiğinden emin olun. Sonos hoparlörler Opus dosyalarını hiç çalamaz. Navidrome ve oynatıcı uygulamaları yayın sırasında anında dönüştürebilir, ancak bu bir kayıplı dönüştürme daha demektir ve oynatma aksamalarına yol açabilir.',
+    youtubePauseSignedOut: 'Oturum kapalıyken YouTube indirmelerini duraklat',
+    youtubePauseSignedOutHint:
+      'YouTube çerezlerinin oturumu kapalıyken, YouTube gerektiren şarkılar küfürleri kesilmiş temiz sürümü indirmek yerine bekler. slskd ve diğer kaynaklar indirmeye devam eder; bekleyen şarkılar çerezler yeniden çalışınca kendiliğinden iner.',
     keepYoutubeOriginal: 'YouTube’un orijinal sesini sakla',
     keepYoutubeOriginalHint:
       'Açık: YouTube şarkıları kendi Opus’unu (Opus, Kaçınılacak biçimler içindeyse M4A) dönüştürmeden saklar ve yukarıdaki indirme biçimi yalnızca diğer kaynaklar için geçerli olur. Kapalı: YouTube şarkıları indirme biçimine dönüştürülür.',
@@ -4740,6 +4756,73 @@ export default {
       dedupe_invalid: 'Değiştirme geçerli değil.',
       failed: 'Bir şeyler ters gitti.',
     },
+  },
+  wrongSongs: {
+    title: 'Yanlış şarkılar',
+    hint: 'Büyük olasılıkla yanlış ses olan YouTube indirmeleri: küfürleri bip sesiyle kapatılmış temiz sürüm, müzik videosu, remix ya da canlı kayıt. Dinle ve karar ver; Şimdi değiştir’e basana kadar hiçbir şey değiştirilmez.',
+    introTitle: 'YouTube indirmelerin yanlış şarkılar için kontrol edilsin mi?',
+    intro:
+      'Bu, YouTube’dan indirilen şarkılara bakar ve yanlış görünenleri dinlemen için listeler. Sen söylemedikçe hiçbir şey değiştirilmez. İsteğe bağlı Daha dikkatli dinle adımı bir AcoustID uygulama anahtarı gerektirir.',
+    introStart: 'Kontrolü başlat',
+    introDismiss: 'Şimdi değil',
+    check: 'YouTube indirmelerini kontrol et',
+    stopCheck: 'Kontrolü durdur',
+    listen: 'Daha dikkatli dinle',
+    listenNoKey:
+      'Daha dikkatli dinle bir AcoustID uygulama anahtarı gerektirir.',
+    openSongIds: 'Ayarlar’da belirle',
+    neverChecked: 'Henüz kontrol edilmedi',
+    lastCheck: {
+      one: 'Son kontrol {when}: incelenecek {count} şarkı',
+      other: 'Son kontrol {when}: incelenecek {count} şarkı',
+    },
+    running: {
+      check: 'Kontrol ediliyor {done}/{total}…',
+      listen: 'Dinleniyor {done}/{total}…',
+      replace: 'Değiştiriliyor {done}/{total}…',
+    },
+    tabReview: 'İncelenecek',
+    tabReplace: 'Değiştirilecek',
+    tabCorrect: 'Doğru',
+    replaceNow: 'Şimdi değiştir',
+    replaceLater: 'ya da sonrası için burada bırak',
+    empty: {
+      review: 'İncelenecek bir şey yok.',
+      replace: 'Yanlış olarak işaretlenmiş şarkı yok.',
+      correct: 'Henüz doğru olarak işaretlenmiş şarkı yok.',
+    },
+    reasons: {
+      clean: 'Temiz sürüm',
+      other_recording: 'Başka bir kayıt gibi duyuluyor',
+      title_word: 'Video başlığı başka bir sürümü belirtiyor',
+      length: 'Farklı süre',
+      maybe_clean: 'Belki temiz (düz YouTube bunu söylemez)',
+    },
+    notes: {
+      acoustid_same: 'AcoustID: aynı şarkı',
+      replaced_still_suspect: 'Değiştirildi ama yeni kopya da yanlış görünüyor',
+    },
+    why: {
+      slskd_off: 'slskd ya da müzik çöp kutusu kapalı',
+      no_slskd_copy: 'İyi bir slskd kopyası yok',
+      youtube_paused:
+        'YouTube indirmeleri duraklatıldı (çerezlerin oturumu kapalı)',
+      no_youtube_match: 'Başka bir YouTube yüklemesi bulunamadı',
+      same_audio_again: 'Bulunan tek yükleme aynı ses gibi görünüyor',
+      replace_failed: 'Değiştirme başarısız oldu',
+      missing: 'Dosya artık kitaplıkta değil',
+      failed: 'Değiştirilemedi',
+    },
+    youtubeTitle: 'YouTube: “{title}”',
+    lengths: 'Dosya {file} · şarkı {song}',
+    correct: 'Doğru',
+    wrong: 'Yanlış',
+    undo: 'Geri al',
+    tryAgain: 'Tekrar dene',
+    more: 'Daha fazla göster',
+    started: 'Başlatıldı',
+    startFailed: 'Başlatılamadı',
+    decideFailed: 'Kaydedilemedi',
   },
   youtubeUpgrade: {
     title: 'YouTube indirmelerini iyileştir',

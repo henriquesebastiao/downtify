@@ -77,3 +77,14 @@ Downtify can't sign in to Google for you. Google blocks scripted and headless br
 ::: warning Treat the file like a password
 A `cookies.txt` contains live session tokens for your Google account. Anyone who can read it can act as you on YouTube. Downtify stores it with owner-only permissions where the filesystem supports it, and never exposes its contents through the API — only whether one is configured, its size, when it changed and whether YouTube still accepts it. Use a throwaway Google account if you'd rather not risk your main one.
 :::
+
+## While they are signed out
+
+Without a working session, YouTube only hands out the clean edit of an explicit song, with the swear words beeped or muted. So while the cookie check says *Signed out* (or *No account*), Downtify holds YouTube downloads instead of saving those versions:
+
+- Songs that need YouTube Music or YouTube **wait** in the queue. They give up their download slot, so slskd, Deemix and SoundCloud keep downloading the rest.
+- A waiting song is not a failure: it stays out of the Failed tab and the Still missing list, and a watch simply tries it on its next check.
+- The Queue page says how many songs are waiting, and the **YouTube cookies** notification says when YouTube downloads pause and when they resume.
+- Once the cookies work again (a new upload, or the check sees a signed-in session), the waiting songs download by themselves.
+
+A failed check (no network) does not hold anything, and without a cookies file YouTube is used as before. Turn it off with **Settings → Audio sources → Pause YouTube downloads while signed out**.

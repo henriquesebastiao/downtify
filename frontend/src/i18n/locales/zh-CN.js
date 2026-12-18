@@ -462,6 +462,10 @@ export default {
       one: '{count} 首没有 slskd 副本',
       other: '{count} 首没有 slskd 副本',
     },
+    sectionWrongSongsCount: {
+      one: '{count} 首待审核',
+      other: '{count} 首待审核',
+    },
     sectionLowBitrateCount: {
       one: '{count} 首低码率歌曲',
       other: '{count} 首低码率歌曲',
@@ -836,6 +840,14 @@ export default {
     },
     pausedTitle: '下载已暂停',
     pausedBody: '恢复之前不会开始新的下载。',
+    youtubeHoldTitle: 'YouTube 下载已暂停：Cookie 登录失效',
+    youtubeHoldBody:
+      '需要 YouTube 的歌曲会等待，而不是下载干净版。其他来源继续下载。上传新的 cookies.txt 即可继续。',
+    youtubeHoldCount: {
+      one: '{count} 首歌曲正在等待 YouTube。',
+      other: '{count} 首歌曲正在等待 YouTube。',
+    },
+    youtubeHoldOpen: '打开 YouTube Cookie',
     memoryHoldTitle: '正在等待内存',
     memoryHoldBody:
       '内存快满了，所以不会开始新的下载。正在进行的下载会完成，内存降下来后队列会自动继续。',
@@ -2559,6 +2571,9 @@ export default {
     youtubeInfoKeepLabel: '改为保留原始音频（Opus）',
     youtubeInfoKeep:
       '请确认你使用的每个应用、播放器和音箱都能播放 Opus。Sonos 音箱完全无法播放 Opus 文件。Navidrome 和播放器应用在投放时可以即时转换，但那是又一次有损转换，并可能造成播放卡顿。',
+    youtubePauseSignedOut: '登录失效时暂停 YouTube 下载',
+    youtubePauseSignedOutHint:
+      'YouTube Cookie 登录失效期间，需要 YouTube 的歌曲会等待，而不是下载脏话被删减的干净版。slskd 和其他来源继续下载，Cookie 恢复后，等待中的歌曲会自动下载。',
     keepYoutubeOriginal: '保留 YouTube 的原始音频',
     keepYoutubeOriginalHint:
       '开启：YouTube 歌曲保留自己的 Opus（若 Opus 在“要避免的格式”中则保留 M4A），不做转换，上方的下载格式只适用于其他来源。关闭：YouTube 歌曲会转换为下载格式。',
@@ -4436,6 +4451,71 @@ export default {
       dedupe_invalid: '替换无效。',
       failed: '出了点问题。',
     },
+  },
+  wrongSongs: {
+    title: '错误的歌曲',
+    hint: '很可能是错误音频的 YouTube 下载：脏话被哔声盖住的洁版、音乐视频、混音或现场录音。试听后再决定；在你点“立即替换”之前，什么都不会被替换。',
+    introTitle: '要检查 YouTube 下载中的错误歌曲吗？',
+    intro:
+      '这会查看从 YouTube 下载的歌曲，并列出看起来不对的歌曲供你试听。除非你同意，否则不会替换任何内容。可选的“深入试听”步骤需要 AcoustID 应用密钥。',
+    introStart: '开始检查',
+    introDismiss: '以后再说',
+    check: '检查 YouTube 下载',
+    stopCheck: '停止检查',
+    listen: '深入试听',
+    listenNoKey: '“深入试听”需要 AcoustID 应用密钥。',
+    openSongIds: '在设置中填写',
+    neverChecked: '尚未检查',
+    lastCheck: {
+      one: '上次检查 {when}：{count} 首待审核',
+      other: '上次检查 {when}：{count} 首待审核',
+    },
+    running: {
+      check: '正在检查 {done}/{total}…',
+      listen: '正在试听 {done}/{total}…',
+      replace: '正在替换 {done}/{total}…',
+    },
+    tabReview: '待审核',
+    tabReplace: '待替换',
+    tabCorrect: '正确',
+    replaceNow: '立即替换',
+    replaceLater: '或先留在这里以后再处理',
+    empty: {
+      review: '没有需要审核的歌曲。',
+      replace: '没有标记为错误的歌曲。',
+      correct: '还没有标记为正确的歌曲。',
+    },
+    reasons: {
+      clean: '洁版',
+      other_recording: '听起来像另一个录音',
+      title_word: '视频标题指向另一个版本',
+      length: '时长不同',
+      maybe_clean: '可能是洁版（普通 YouTube 无法判断）',
+    },
+    notes: {
+      acoustid_same: 'AcoustID：同一首歌',
+      replaced_still_suspect: '已替换，但新副本看起来也不对',
+    },
+    why: {
+      slskd_off: 'slskd 或音乐回收站已关闭',
+      no_slskd_copy: '没有合适的 slskd 副本',
+      youtube_paused: 'YouTube 下载已暂停（Cookie 已退出登录）',
+      no_youtube_match: '没有找到其他 YouTube 上传',
+      same_audio_again: '唯一找到的上传看起来是同一段音频',
+      replace_failed: '替换失败',
+      missing: '文件已不在音乐库中',
+      failed: '无法替换',
+    },
+    youtubeTitle: 'YouTube：“{title}”',
+    lengths: '文件 {file} · 歌曲 {song}',
+    correct: '是正确的',
+    wrong: '是错误的',
+    undo: '撤销',
+    tryAgain: '重试',
+    more: '显示更多',
+    started: '已开始',
+    startFailed: '无法开始',
+    decideFailed: '无法保存',
   },
   youtubeUpgrade: {
     title: '升级 YouTube 下载',

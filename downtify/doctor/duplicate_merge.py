@@ -184,6 +184,7 @@ class MergeStores:
     file_providers: Any = None
     playlist_catalog: Any = None
     youtube_upgrade: Any = None
+    wrong_songs: Any = None
 
 
 @dataclass
@@ -367,6 +368,15 @@ def finish_merge(
             except Exception:
                 logger.opt(exception=True).warning(
                     'Doctor: YouTube upgrade outcome of {} not moved',
+                    receipt['old_file'],
+                )
+        # So does what the Wrong songs checker decided about it.
+        if stores.wrong_songs is not None:
+            try:
+                stores.wrong_songs.rename(receipt['old_file'], plan.keep)
+            except Exception:
+                logger.opt(exception=True).warning(
+                    'Doctor: wrong-songs row of {} not moved',
                     receipt['old_file'],
                 )
 

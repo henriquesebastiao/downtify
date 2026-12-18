@@ -80,7 +80,10 @@ from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
     SlskdClient,
 )
+from downtify.sources.ytdlp import cookie_refresh, youtube_hold
+from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
+from downtify.upgrade import wrong_songs
 
 
 def after_download(song: dict[str, Any], filename: str) -> None:
@@ -89,7 +92,23 @@ def after_download(song: dict[str, Any], filename: str) -> None:
     the download's own thread; never raises."""
 
     record_download_provider(song, filename)
+    note_wrong_song(song, filename)
     enrich_artist_after_download(song, filename)
+
+
+def note_wrong_song(song: dict[str, Any], filename: str) -> None:
+    """Check a new YouTube download for the wrong audio right away
+    (:func:`downtify.upgrade.wrong_songs.note_download`) - best effort."""
+
+    if not song.get('youtube_facts') or state.downloader is None:
+        return
+    try:
+        full = Path(state.downloader.download_dir) / filename
+        wrong_songs.note_download(song, filename, full)
+    except Exception:
+        logger.opt(exception=True).debug(
+            'Could not check {} for the wrong audio', filename
+        )
 
 
 def record_download_provider(song: dict[str, Any], filename: str) -> None:
@@ -674,6 +693,9 @@ def drop_failed(song_ids: Optional[Collection[str]] = None) -> None:
         logger.exception('Could not update the saved failed downloads')
 
 
+#: The status of a job parked while YouTube downloads are held.
+WAITING_YOUTUBE = 'waiting_youtube'
+
 #: Marks a job whose failure is saved (:meth:`PendingDownloads.save_failed`)
 #: so retrying it forgets the saved copy - and only then.
 SAVED_FAILED = 'saved_failed'
@@ -710,6 +732,111 @@ async def remember_pending(rows: list[PendingDownload]) -> None:
 async def _forget_pending(song_ids: Collection[str]) -> None:
     if state.pending_downloads is not None:
         await asyncio.to_thread(drop_pending, song_ids)
+
+
+#: Told when YouTube downloads start waiting for the cookies.
+YOUTUBE_PAUSED_TEXT = (
+    'The YouTube cookies are signed out, so songs that need YouTube wait '
+    'instead of downloading a clean version. slskd keeps downloading. '
+    'Upload a fresh cookies.txt in Settings > Audio sources > YouTube '
+    'cookies.'
+)
+
+
+def _schedule(coro: Any, name: str) -> None:
+    """Run *coro* on the app's loop, from any thread."""
+
+    try:
+        running = asyncio.get_running_loop()
+    except RuntimeError:
+        running = None
+    if running is not None:
+        app_state.spawn_task(coro, name=name)
+        return
+    loop = state.loop
+    if loop is None or loop.is_closed():
+        coro.close()
+        return
+    asyncio.run_coroutine_threadsafe(coro, loop)
+
+
+def check_youtube_hold() -> None:
+    """Work the YouTube hold out again (sources/ytdlp/youtube_hold.py)
+    from the cookie health and the setting; any thread. Held: one
+    notification. Released: the parked songs are downloaded again."""
+
+    store = state.cookies_store
+    has_cookies = store is not None and store.active_path() is not None
+    cookie_state = (store.health or {}).get('state') if store else None
+    enabled = (
+        state.settings.get('youtube_pause_when_signed_out', True) is not False
+    )
+    hold = youtube_hold.hold
+    change = hold.update(
+        enabled,
+        has_cookies,
+        cookie_state,
+        # Until the keep-alive's first look (30 s after a start, seconds
+        # after an upload) nobody knows: YouTube waits quietly for it.
+        waiting_first_check=cookie_refresh.interval_minutes() > 0,
+    )
+    if hold.held and cookie_state in youtube_hold.HELD_STATES:
+        if not hold.announced:
+            hold.announced = True
+            logger.warning(
+                'YouTube downloads are paused: the YouTube cookies are {}',
+                cookie_state,
+            )
+            notifications.emit(
+                'youtube_cookies',
+                'YouTube downloads paused',
+                YOUTUBE_PAUSED_TEXT,
+            )
+    if change == youtube_hold.HELD:
+        _schedule(_broadcast_queue_state(), 'youtube-hold-state')
+    elif change == youtube_hold.RELEASED:
+        announced, hold.announced = hold.announced, False
+        _schedule(
+            _release_youtube_parked(announce=announced),
+            'youtube-hold-release',
+        )
+
+
+def park_youtube_job(song_id: str, rerun: dict[str, Any]) -> None:
+    """Park *song_id* until YouTube is no longer held - or download it
+    again at once when the hold lifted while it was on its way here."""
+
+    youtube_hold.hold.park(song_id, rerun)
+    if not youtube_hold.hold.held:
+        _schedule(resume_youtube_parked(), 'youtube-hold-late')
+
+
+async def resume_youtube_parked() -> int:
+    """Download every parked song again (each takes its own turn in the
+    queue); how many."""
+
+    parked = youtube_hold.hold.take_parked()
+    for song_id, rerun in parked:
+        job = state.download_jobs.get(song_id)
+        if job is not None and job.get('status') == WAITING_YOUTUBE:
+            job['status'] = 'queued'
+            job['message'] = ''
+        app_state.spawn_task(
+            run_download(**rerun), name=f'youtube-hold-rerun-{song_id}'
+        )
+    return len(parked)
+
+
+async def _release_youtube_parked(*, announce: bool = True) -> None:
+    count = await resume_youtube_parked()
+    logger.info('YouTube downloads resumed; {} waiting song(s)', count)
+    if announce:
+        notifications.emit(
+            'youtube_cookies',
+            'YouTube downloads resumed',
+            f'{count} waiting song(s) are downloading again.',
+        )
+    await _broadcast_queue_state()
 
 
 async def broadcast_queue_state() -> None:
@@ -868,7 +995,7 @@ async def run_download(
                         subdir,
                     )
                 return placed.get(user_id) or job['filename']
-            return await _run_download_locked(
+            result = await _run_download_locked(
                 song,
                 song_id,
                 job,
@@ -881,6 +1008,27 @@ async def run_download(
                 refresh_playlists=refresh_playlists,
                 user_id=user_id,
             )
+            if job.get('status') == WAITING_YOUTUBE:
+                # Parked: the saved row stays for a restart, and the song
+                # is downloaded again once YouTube is no longer held.
+                keep_pending = True
+                park_youtube_job(
+                    song_id,
+                    {
+                        'song': song,
+                        'song_id': song_id,
+                        'subdir': subdir,
+                        'playlist_name': playlist_name,
+                        'spotify_playlist_id': spotify_playlist_id,
+                        'track_order': track_order,
+                        # Its batch has long closed by then: the re-run
+                        # refreshes the song's playlist itself.
+                        'refresh_playlists': True,
+                        'user_id': user_id,
+                        'pending_saved': True,
+                    },
+                )
+            return result
     except asyncio.CancelledError:
         # Shutting down mid-queue: the saved job stays, so the next
         # start downloads it again.
@@ -1082,6 +1230,23 @@ async def _run_download_locked(
                 )
             if delay_seconds > 0:
                 await asyncio.sleep(delay_seconds)
+    except YouTubeHeldError as exc:
+        # Not a failure: the song waits for the YouTube cookies, without
+        # its download slot (sources/ytdlp/youtube_hold.py).
+        logger.info('{} ({})', exc, song_id)
+        message = str(exc)
+        job['status'] = WAITING_YOUTUBE
+        job['message'] = message
+        await state.connections.broadcast_job(
+            job_users(job),
+            {
+                'song': song,
+                'progress': 0,
+                'message': message,
+                'status': WAITING_YOUTUBE,
+            },
+        )
+        return None
     except Exception as exc:
         if isinstance(
             exc, (NoAudioMatchError, TrackTooLongError, QuotaExceededError)
@@ -1324,6 +1489,13 @@ def global_queue_status() -> dict[str, Any]:
     if queue_pause.paused and runner is not None and runner.busy():
         status['active'] += 1
         status['state'] = 'pausing'
+    hold = youtube_hold.hold
+    status['youtube_hold'] = {
+        'held': hold.held,
+        # Held only until the cookies' first check (not signed out).
+        'checking': hold.held and not hold.announced,
+        'parked': hold.parked_count,
+    }
     return status
 
 

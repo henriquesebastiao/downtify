@@ -209,6 +209,18 @@ def rekey_file_owners(
             logger.opt(exception=True).debug(
                 'Could not rekey the YouTube upgrade of {}', stored_path
             )
+    # And what the Wrong songs checker knows of it; a moved file's
+    # recorded video id moves with it.
+    if state.wrong_songs is not None:
+        try:
+            moved = state.wrong_songs.rekey(old_key, new_key, stored_path)
+            if state.download_sources is not None:
+                for old_file, new_file in moved:
+                    state.download_sources.rename(old_file, new_file)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Could not rekey the wrong-songs row of {}', stored_path
+            )
 
 
 def drop_file_owners(content_key: str) -> None:
@@ -237,6 +249,13 @@ def drop_file_owners(content_key: str) -> None:
         except Exception:
             logger.opt(exception=True).debug(
                 'Could not drop the provider of a deleted file'
+            )
+    if state.wrong_songs is not None:
+        try:
+            state.wrong_songs.drop(content_key)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Could not drop the wrong-songs row of a deleted file'
             )
 
 

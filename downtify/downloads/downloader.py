@@ -93,6 +93,7 @@ from downtify.sources.ytdlp import runtime as ytdlp_runtime
 from downtify.sources.ytdlp.cookie_refresh import note_ytdlp_message
 from downtify.sources.ytdlp.cookies import CookiesStore, private_cookiefile
 from downtify.sources.ytdlp.folder import YtdlpFolder
+from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.library import album_covers
 from downtify.tagging import cover_sources, cover_variants
 from downtify.tagging import lyrics as lyrics_mod
@@ -1087,6 +1088,40 @@ def source_attempts(exc: BaseException) -> list[dict[str, str]]:
     return [dict(a) for a in attempts] if isinstance(attempts, list) else []
 
 
+def _youtube_facts(
+    song: dict[str, Any],
+    video_id: Optional[str],
+    match: Optional[dict[str, Any]],
+    provider: Optional[str],
+) -> Optional[dict[str, Any]]:
+    """What the Wrong songs checker needs about a YouTube download
+    (:func:`downtify.upgrade.wrong_songs.note_download`): the upload's
+    title and explicit flag (from the YouTube Music *match*; none for a
+    plain YouTube video) and the song's own length and flag, read before
+    the match is merged in. ``None`` for anything else."""
+
+    if not video_id or provider not in {'youtube-music', 'youtube'}:
+        return None
+    if 'explicit' in song and song.get('explicit') is not None:
+        reference_explicit = 1 if song.get('explicit') else 0
+    else:
+        reference_explicit = -1
+    try:
+        reference_seconds = float(song.get('duration') or 0)
+    except (TypeError, ValueError):
+        reference_seconds = 0.0
+    return {
+        'video_id': str(video_id),
+        'plain_youtube': int(match is None),
+        'video_title': str((match or {}).get('title') or ''),
+        'video_explicit': (
+            int(bool(match.get('isExplicit'))) if match is not None else -1
+        ),
+        'reference_seconds': reference_seconds,
+        'reference_explicit': reference_explicit,
+    }
+
+
 class Downloader:
     """Wraps ``yt-dlp`` plus ``mutagen`` tagging."""
 
@@ -1177,6 +1212,9 @@ class Downloader:
         # Keep YouTube's own audio instead of converting it to the
         # chosen format (see youtube_original_spec).
         self.keep_youtube_original = bool(keep_youtube_original)
+        # Whether YouTube downloads are held (the YouTube cookies are signed
+        # out, sources/ytdlp/youtube_hold.py); the app replaces this.
+        self.youtube_held: Callable[[], bool] = lambda: False
         self.deemix_settings = normalize_settings(deemix_settings)
         self.audio_providers = self._normalize_audio_providers(audio_providers)
         self.slskd_settings = self._normalize_slskd_settings(slskd_settings)
@@ -1327,6 +1365,8 @@ class Downloader:
             known_soundcloud_url = None
 
         youtube_searched = False
+        # A YouTube source was passed over because YouTube is held.
+        youtube_skipped = False
         # One pool per song: slskd's main step fills it, and the backup
         # step after the loop picks from it when every later source found
         # nothing.
@@ -1405,6 +1445,16 @@ class Downloader:
                     'Audio provider slskd: no match for {!r}', song.get('name')
                 )
                 _report(progress_cb, 0.0, 'Trying next source', 'slskd')
+            elif (
+                provider in {'youtube-music', 'youtube'}
+                and self._youtube_is_held()
+            ):
+                # Signed-out cookies get the clean edit: wait instead.
+                if not youtube_skipped:
+                    _note_attempt(
+                        provider, ATTEMPT_SKIPPED, 'cookies_signed_out'
+                    )
+                youtube_skipped = True
             elif provider == 'youtube-music':
                 if known_video_id:
                     return known_video_id, None, provider, None
@@ -1451,7 +1501,17 @@ class Downloader:
             )
             if backup is not None:
                 return None, None, 'slskd', backup
+        if youtube_skipped:
+            raise YouTubeHeldError()
         return None, None, None, None
+
+    def _youtube_is_held(self) -> bool:
+        held = getattr(self, 'youtube_held', None)
+        try:
+            return bool(held()) if held is not None else False
+        except Exception:
+            logger.opt(exception=True).debug('YouTube hold check failed')
+            return False
 
     def _slskd_backup_ready(self, pool: SlskdPool) -> bool:
         """Whether slskd's backup step has a file to try: one of the
@@ -2135,6 +2195,11 @@ class Downloader:
             return self._download(song, progress_cb, subdir)
         except DownloadPolicyBlocked:
             raise
+        except YouTubeHeldError:
+            # Parked, not failed: nothing for the download log, the slskd
+            # miss list or the outage count.
+            _SLSKD_MISS.value = None
+            raise
         except Exception as exc:
             chosen = getattr(_ATTEMPTS, 'chosen', None)
             if chosen:
@@ -2170,7 +2235,7 @@ class Downloader:
         with self._target_lock(song):
             return self._download_impl(song, progress_cb, subdir, cancel_check)
 
-    def _download_impl(
+    def _download_impl(  # noqa: PLR0914
         self,
         song: dict[str, Any],
         progress_cb: Optional[ProgressCallback],
@@ -2267,6 +2332,9 @@ class Downloader:
                 f'Could not find {source} for {song.get("name")!r}{hint}'
             )
 
+        # What the song itself is, before the match's flags join in: the
+        # Wrong songs checker compares the upload with it.
+        youtube_facts = _youtube_facts(song, video_id, match, provider)
         song = self._with_album_override(enrich_from_match(song, match))
 
         # Sparse rows learn their duration from the per-track embed
@@ -2296,7 +2364,11 @@ class Downloader:
             except _KeptExisting as kept:
                 return self._reuse_existing(song, kept.existing, progress_cb)
             return self._downloaded(
-                song, filename, provider, source_id=video_id
+                song,
+                filename,
+                provider,
+                source_id=video_id,
+                youtube_facts=youtube_facts,
             )
 
         # Re-check after enrichment while the target lock is still held,
@@ -2309,6 +2381,7 @@ class Downloader:
             self._fetch_and_tag(song, video_id, progress_cb, subdir, provider),
             provider,
             source_id=video_id,
+            youtube_facts=youtube_facts,
         )
 
     def _with_album_override(self, song: dict[str, Any]) -> dict[str, Any]:
@@ -2333,6 +2406,7 @@ class Downloader:
         provider: Optional[str] = None,
         source: Optional[Path] = None,
         source_id: Optional[str] = None,
+        youtube_facts: Optional[dict[str, Any]] = None,
     ) -> str:
         """Tell :attr:`on_downloaded` that *filename* is new (which
         *provider* fetched it, the *source* file it was copied from, if
@@ -2345,6 +2419,8 @@ class Downloader:
             song['download_source'] = str(source)
         if source_id:
             song['download_source_id'] = str(source_id)
+        if youtube_facts:
+            song['youtube_facts'] = youtube_facts
         self._record_source(song, filename, source_id)
         library_name_index.note_saved(self.download_dir, filename)
         hook = self.on_downloaded
