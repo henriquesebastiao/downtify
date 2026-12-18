@@ -1611,16 +1611,25 @@ async def _merge_groups(
     done: list[_GroupMerged] = []
     failed_groups: list[dict[str, str]] = []
     handled = 0
-    for merge in merges:
+    for first in range(0, len(merges), MERGE_BATCH):
         if job.get('cancel'):
             break
-        _step(job, 'dedupe_group', handled, len(merges))
-        handled += 1
-        group, failure = await _try_group(merge, user_id)
-        if group is not None:
-            done.append(group)
-        if failure is not None:
-            failed_groups.append(failure)
+        checked: list[_Checked] = []
+        for merge in merges[first : first + MERGE_BATCH]:
+            if job.get('cancel'):
+                break
+            _step(job, 'dedupe_group', handled, len(merges))
+            handled += 1
+            try:
+                checked.append(await _checked_group(merge, user_id))
+            except Exception as exc:
+                failed_groups.append(_group_failure(norm(merge.keep), exc))
+        _step(job, 'dedupe_relink', handled, len(merges))
+        for group, failure in await _merge_checked(checked, user_id):
+            if group is not None:
+                done.append(group)
+            if failure is not None:
+                failed_groups.append(failure)
     _step(job, 'dedupe_publish', handled, len(merges))
     if any(group.trash and group.removed for group in done):
         await _publish_trash()
@@ -1645,32 +1654,88 @@ async def _merge_groups(
     }
 
 
-async def _try_group(
-    merge: DuplicateMerge, user_id: int
-) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
-    """Merge one group of a run of many: the group merged, and what went
-    wrong - refused, stopped by an error, or none of its other copies
-    removed. The run goes on either way."""
+#: A group checked for a merge: plan, stores, trash confirmation, library.
+_Checked = tuple[MergePlan, MergeStores, str, Any]
 
-    keep = norm(merge.keep)
+#: Groups whose references one "merge many" run moves together: every
+#: playlist file is walked and read once per batch, not once per group
+#: (on a big library that walk is most of a merge's time).
+MERGE_BATCH = 25
+
+
+async def _merge_checked(
+    checked: list[_Checked], user_id: int
+) -> list[tuple[Optional[_GroupMerged], Optional[dict[str, str]]]]:
+    """Merge a batch of checked groups of a run of many: their references
+    move in one pass, then each group's other copies go. A batch the pass
+    refuses is merged group by group, so one bad group only fails
+    itself. Each group's merge, and what went wrong: refused, stopped by
+    an error, or none of its other copies removed. The run goes on
+    either way."""
+
+    if not checked:
+        return []
     try:
-        group = await _merge_group(merge, user_id, _quiet, publish=False)
-    except HTTPException as exc:
-        detail = exc.detail if isinstance(exc.detail, dict) else {}
-        code = detail.get('code') or 'doctor_failed'
-        return None, _failure(
-            keep, code, detail.get('file'), detail.get('reason')
+        await asyncio.to_thread(
+            relink_many,
+            [plan for plan, *_rest in checked],
+            checked[0][1],
         )
     except Exception as exc:
-        logger.exception('doctor: merging into {} failed', keep)
-        return None, _failure(keep, 'doctor_failed', '', str(exc)[:200])
+        logger.info(
+            'doctor: merging {} groups together failed ({}); one by one',
+            len(checked),
+            exc,
+        )
+        return [await _relink_and_remove(item, user_id) for item in checked]
+    return [await _removed_with_failure(item, user_id) for item in checked]
+
+
+async def _relink_and_remove(
+    item: _Checked, user_id: int
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
+    plan, stores = item[0], item[1]
+    try:
+        await asyncio.to_thread(relink_duplicates, plan, stores)
+    except Exception as exc:
+        return None, _group_failure(plan.keep, exc)
+    return await _removed_with_failure(item, user_id)
+
+
+async def _removed_with_failure(
+    item: _Checked, user_id: int
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
+    plan = item[0]
+    try:
+        group = await _removed_group(*item, user_id, publish=False)
+    except Exception as exc:
+        return None, _group_failure(plan.keep, exc)
+    return _outcome(group)
+
+
+def _group_failure(keep: str, exc: Exception) -> dict[str, str]:
+    """What a refused or failed group says in a run of many."""
+
+    if isinstance(exc, MergeError):
+        return _failure(keep, exc.code, exc.file, None)
+    if isinstance(exc, HTTPException):
+        detail = exc.detail if isinstance(exc.detail, dict) else {}
+        code = detail.get('code') or 'doctor_failed'
+        return _failure(keep, code, detail.get('file'), detail.get('reason'))
+    logger.opt(exception=exc).error('doctor: merging into {} failed', keep)
+    return _failure(keep, 'doctor_failed', '', str(exc)[:200])
+
+
+def _outcome(
+    group: _GroupMerged,
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
     if group.removed:
         return group, None
     # Moved onto the copy kept, but every other copy is still there: the
     # group stays listed.
     first = group.failed[0] if group.failed else {}
     return group, _failure(
-        keep, 'dedupe_remove', first.get('file'), first.get('error')
+        group.plan.keep, 'dedupe_remove', first.get('file'), first.get('error')
     )
 
 
@@ -1735,9 +1800,28 @@ async def _merge_group(
     once per job however many groups it merges; a run of many publishes
     the music trash's change once too (*publish* ``False``)."""
 
+    step('dedupe_check')
+    plan, stores, batch, ctx = await _checked_group(payload, user_id)
+    step('dedupe_relink')
+    try:
+        await asyncio.to_thread(relink_duplicates, plan, stores)
+    except MergeError as exc:
+        raise HTTPException(
+            409, detail={'code': exc.code, 'file': exc.file}
+        ) from None
+    step('dedupe_remove')
+    return await _removed_group(
+        plan, stores, batch, ctx, user_id, publish=publish
+    )
+
+
+async def _checked_group(payload: DuplicateMerge, user_id: int) -> _Checked:
+    """The first half of a group's merge, changing nothing: its checked
+    plan, the stores, the music trash's confirmation and the library. Raises
+    :class:`HTTPException` (409) when the group can't be merged."""
+
     ctx = _ctx()
     stores = _merge_stores(ctx)
-    step('dedupe_check')
     try:
         plan = await asyncio.to_thread(
             plan_merge, payload.keep, payload.remove, ctx
@@ -1747,14 +1831,21 @@ async def _merge_group(
             409, detail={'code': exc.code, 'file': exc.file}
         ) from None
     batch = await _trash_batch(plan, user_id)
-    step('dedupe_relink')
-    try:
-        await asyncio.to_thread(relink_duplicates, plan, stores)
-    except MergeError as exc:
-        raise HTTPException(
-            409, detail={'code': exc.code, 'file': exc.file}
-        ) from None
-    step('dedupe_remove')
+    return plan, stores, batch, ctx
+
+
+async def _removed_group(
+    plan: MergePlan,
+    stores: MergeStores,
+    batch: str,
+    ctx,
+    user_id: int,
+    *,
+    publish: bool = True,
+) -> _GroupMerged:
+    """The last half, once every reference is on the copy kept: the other
+    copies go."""
+
     removed, failed = await _remove_copies(
         plan, ctx, user_id, batch, publish=publish
     )
@@ -1979,12 +2070,41 @@ def _convertible(chosen: list[str]) -> list[str]:
 def _convert_start(
     chosen: list[str], user_id: int
 ) -> Callable[[], dict[str, Any]]:
-    files = _convertible(chosen)
+    files = (
+        _convertible(chosen)
+        if 'formats' in _state
+        else _left_after_restart(chosen)
+    )
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await _convert_files(job, files, user_id)
 
     return lambda: _start('convert', work)
+
+
+def _left_after_restart(chosen: list[str]) -> list[str]:
+    """The files of a run saved before a restart that still need
+    converting. A page can only ask for a convert after a scan, so with no
+    scan since this start the run is one the line resumed: the scan's
+    list went with the restart, the run's own (checked when it was asked
+    for) stands. Files gone or already MP3 (converted before the restart)
+    are left out, so the count is what is left."""
+
+    if not format_ffmpeg():
+        raise HTTPException(503, detail={'code': 'convert_no_ffmpeg'})
+    ctx = _ctx()
+    files = []
+    for name in dict.fromkeys(norm(f) for f in chosen if norm(f)):
+        if name.lower().endswith('.mp3'):
+            continue
+        path = resolve_library_file(name, ctx)
+        if path is not None and path.is_file():
+            files.append(name)
+    if not files:
+        raise HTTPException(
+            409, detail={'code': 'rescan_first', 'section': 'formats'}
+        )
+    return files
 
 
 def _mp3_name(name: str) -> str:

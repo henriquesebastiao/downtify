@@ -492,3 +492,47 @@ def test_the_progress_says_converted_failed_and_the_file_it_is_on(
     last = seen[-1]
     assert last['step'] == 'convert_publish'
     assert (last['converted'], last['failed'], last['file']) == (2, 1, '')
+
+
+def test_a_run_resumed_after_a_restart_goes_on_with_what_is_left(
+    doctor, monkeypatch
+):
+    """The scan's list goes with a restart; the run the line resumes from
+    its saved options goes on with its files still to convert, instead of
+    failing with "check again first". One converted before the restart
+    (its MP3 is there, the FLAC gone) and one gone are left out."""
+
+    monkeypatch.setattr(format_convert, 'ffmpeg', lambda: 'ffmpeg')
+    left = 'Drake/Drake - Hotline Bling.flac'
+    (doctor.root / 'Drake').mkdir(parents=True, exist_ok=True)
+    _flac(doctor.root / left)
+    (doctor.root / MP3_NAME).write_bytes(b'converted before the restart')
+    assert 'formats' not in doctor_routes._state  # no scan since start
+    started = []
+
+    async def convert(job, files, user_id):
+        started.append(files)
+        return {}
+
+    monkeypatch.setattr(doctor_routes, '_convert_files', convert)
+    monkeypatch.setattr(
+        doctor_routes, '_start', lambda kind, work: asyncio.run(work({}))
+    )
+
+    start = doctor_routes._convert_start(
+        [FLAC_NAME, left, 'Gone/Gone - Song.flac'], 1
+    )
+    start()
+
+    assert started == [[left]]
+
+
+def test_a_resumed_run_with_nothing_left_asks_for_a_new_scan(
+    doctor, monkeypatch
+):
+    monkeypatch.setattr(format_convert, 'ffmpeg', lambda: 'ffmpeg')
+
+    with pytest.raises(HTTPException) as err:
+        doctor_routes._convert_start([FLAC_NAME], 1)
+
+    assert err.value.detail['code'] == 'rescan_first'
