@@ -1536,6 +1536,15 @@ export default {
     partial:
       'Néhány kiadást nem sikerült beolvasni. Próbáld újra később, hogy mindet lásd.',
     inLibrary: 'A könyvtáradban',
+    otherVersion: '{have}, nem {listed}: más változat van a könyvtáradban',
+    otherVersionCount: {
+      one: '{count} más változatban',
+      other: '{count} más változatban',
+    },
+    otherVersionHint:
+      'Más változat: a szám megvan ezen az albumon a saját sorszámán, de más hosszal (gyakran a videoklip hangjával). Nincs bejelölve, mert a letöltés e fájl mellé kerülne. Egy adminisztrátor ehelyett kicserélheti a fájl hangját.',
+    inLibraryElsewhere: 'Már a könyvtáradban: {place}',
+    placeTaken: 'Ezen a számon az albumodban: {file}',
     download: {
       one: '{count} szám letöltése',
       other: '{count} szám letöltése',
@@ -1544,6 +1553,47 @@ export default {
     notFoundBody:
       'Sem a Deezer, sem a YouTube Music nem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
     failed: 'Nem sikerült megkeresni ezt az albumot',
+    compare: {
+      open: 'Összevetés',
+      label: 'A(z) {title} két változatának összevetése',
+      mine: 'A könyvtáradban',
+      album: 'Az albumon ({source})',
+      titleLabel: 'Cím',
+      length: 'Hossz',
+      format: 'Formátum',
+      origin: 'Eredet',
+      notDownloaded: 'Nincs letöltve',
+      fromYoutube: 'YouTube-videó',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: 'Ismeretlen',
+      replaced: {
+        youtube: 'kézzel cserélve YouTube-ról',
+        soundcloud: 'kézzel cserélve SoundCloudról',
+        file: 'kézzel cserélve fájlra',
+        disk: 'kézzel cserélve a lemezen',
+      },
+      playMine: 'A tiéd',
+      playAlbum: 'Albumváltozat',
+      albumHint:
+        'Az albumváltozatot lejátszáskor keresi meg a YouTube Musicon, és teljesen betölti, így bárhová ugorhatsz.',
+      searching: 'Az albumváltozat keresése a YouTube Musicon…',
+      noAlbumVersion:
+        'A YouTube Musicon nincs ilyen hosszú albumváltozata ennek a számnak.',
+      albumFailed: 'Az albumváltozatot nem sikerült betölteni. Próbáld újra.',
+      mineFailed: 'A fájlodat nem sikerült lejátszani.',
+      libraryOnly: 'Csak könyvtár mód: az albumváltozat itt nem játszható le.',
+      position: 'Pozíció',
+      sameSecond: 'Váltáskor ugyanattól a másodperctől folytatja.',
+      longer: 'A tiéd {time} hosszabb: gyakran egy klip intrója vagy vége.',
+      shorter:
+        'A tiéd {time} rövidebb: gyakran rádiós vagy kislemezes változat.',
+      sameLength: 'Nagyjából egyforma hosszúak: hallgasd meg a különbséget.',
+      keep: 'Az enyém marad',
+      replace: 'Csere…',
+      keptToast: 'A(z) {title} általad választott változata marad.',
+      kept: 'A te változatod, megtartva',
+      compareAgain: 'Újra összevetés',
+    },
   },
   artist: {
     guest: 'Közreműködő',
@@ -4155,6 +4205,7 @@ export default {
       },
       count: {
         incomplete: 'Hiányos: {count}',
+        to_check: 'Ellenőrizendő: {count}',
         complete: 'Teljes: {count}',
         not_found: 'Nem található: {count}',
         failed: 'Nem ellenőrizhető: {count}',
@@ -4200,8 +4251,31 @@ export default {
       downloadConfirm: 'Letöltés',
       queuedToast: 'Sorba állított dalok: {count} (albumok: {albums}).',
       skippedOwned: 'Az ellenőrzés óta már a könyvtárban: {count}.',
+      skippedHeld: 'Kihagyva, kétszer lenne meg: {count}.',
+      held: {
+        one: '{count} már a könyvtáradban',
+        other: '{count} már a könyvtáradban',
+      },
+      taken: {
+        one: '{count} olyan számon, amelyet az album egy másik dala foglal',
+        other: '{count} olyan számokon, amelyeket az album más dalai foglalnak',
+      },
+      tracklistDiffers:
+        'Ennek a kiadásnak a számlistája nem illik a fájljaidhoz: nézd át, és válassz másikat.',
       failedAlbums: 'Nem került sorba: {names}.',
       badge: '{count} hiányos',
+      viewMissing: 'Hiányzó számok ({count})',
+      viewOther: 'Más változatok ({count})',
+      otherHint:
+        'Számok, amelyek ezeken az albumokon a helyükön vannak, de más hosszal (gyakran a klip hangja). Itt semmi sem töltődik le: vesd össze a két változatot, aztán tartsd meg a tiédet, vagy cseréld le.',
+      otherListLabel: 'Albumok más változatú számokkal',
+      compare: 'Összevetés',
+      kept: {
+        one: 'A te változatodban megtartva: {count} szám',
+        other: 'A te változatodban megtartva: {count} szám',
+      },
+      compareAgain: 'Összevetés újra',
+      badgeToCheck: '{count} ellenőrizendő',
       error: {
         albums_not_listed: 'nincs a legutóbbi ellenőrzésben',
         albums_not_in_library: 'már nincs a könyvtárban',

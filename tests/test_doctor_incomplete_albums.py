@@ -31,6 +31,7 @@ from downtify.doctor.incomplete_albums import (
 from downtify.library import album_completion, album_editions, library_only
 from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import LibraryContext, _filter_entries
+from downtify.library.kept_versions import KeptVersions
 from downtify.services import access
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
@@ -244,6 +245,9 @@ def test_the_scope_takes_albums_by_size_and_leaves_compilations_out():
         'albums': 5,
         'in_scope': 4,
         'incomplete': 2,
+        'to_check': 0,
+        'other_versions': 0,
+        'kept': 0,
         'complete': 1,
         'not_found': 1,
         'failed': 0,
@@ -350,6 +354,97 @@ def test_an_album_whose_songs_are_only_spelled_differently_is_complete():
     result = _check(entries, catalogue)
     assert result['albums'] == []
     assert result['counts']['complete'] == 2
+
+
+def test_a_song_in_another_version_is_told_apart_from_a_missing_one():
+    entries = [
+        _row('Portishead', 'Dummy', 'Mysterons', 302, track_number=1),
+        # Listed as 254 s: the album has the song, in another version.
+        _row('Portishead', 'Dummy', 'Sour Times', 280, track_number=2),
+        # Nothing missing, one song in another version (listed as 298 s).
+        _row('Air', 'Moon Safari', 'La Femme d’Argent', 430, track_number=1),
+        _row('Air', 'Moon Safari', 'Sexy Boy', 180, track_number=2),
+    ]
+    result = _check(entries, _catalogue())
+    albums = _verdicts(result)
+    dummy = albums['Portishead', 'Dummy']
+    assert (dummy['owned'], dummy['total']) == (1, 3)
+    assert (dummy['missing'], dummy['other_version']) == (1, 1)
+    assert dummy['missing_at'] == [2]
+    assert dummy['other_at'] == [1]
+    assert dummy['other_files'] == [
+        'Portishead/Dummy/Portishead - Sour Times.mp3'
+    ]
+    # Lacking nothing else, it is to check, not incomplete.
+    assert list(albums) == [('Portishead', 'Dummy')]
+    others = {a['title']: a for a in result['to_check']}
+    assert list(others) == ['Moon Safari', 'Dummy']
+    safari = others['Moon Safari']
+    assert safari['verdict'] == 'to_check'
+    assert (safari['owned'], safari['total']) == (1, 2)
+    assert (safari['missing'], safari['other_version']) == (0, 1)
+    assert safari['missing_at'] == []
+    assert others['Dummy']['verdict'] == 'incomplete'
+    counts = result['counts']
+    assert (counts['incomplete'], counts['to_check']) == (1, 1)
+    assert (counts['other_versions'], counts['complete']) == (2, 0)
+
+
+def _other_versions() -> list[dict[str, Any]]:
+    return [
+        _row('Portishead', 'Dummy', 'Mysterons', 302, track_number=1),
+        _row('Portishead', 'Dummy', 'Sour Times', 280, track_number=2),
+        _row('Air', 'Moon Safari', 'La Femme d’Argent', 430, track_number=1),
+        _row('Air', 'Moon Safari', 'Sexy Boy', 180, track_number=2),
+    ]
+
+
+SEXY_BOY = 'Air/Moon Safari/Air - Sexy Boy.mp3'
+SOUR_TIMES = 'Portishead/Dummy/Portishead - Sour Times.mp3'
+
+
+def test_a_song_kept_in_its_own_version_is_the_albums():
+    result = _check(_other_versions(), _catalogue(), kept_versions={SEXY_BOY})
+    assert result['to_check'][0]['title'] == 'Dummy'
+    assert len(result['to_check']) == 1
+    counts = result['counts']
+    assert (counts['to_check'], counts['complete'], counts['kept']) == (
+        0,
+        1,
+        1,
+    )
+
+
+def test_the_page_gets_a_settled_copy_of_the_check():
+    result = _check(_other_versions(), _catalogue())
+    assert incomplete_albums.settled_kept(result, {'elsewhere.mp3'}) is result
+    settled = incomplete_albums.settled_kept(result, {SEXY_BOY})
+    assert [a['title'] for a in settled['to_check']] == ['Dummy']
+    assert len(result['to_check']) == 2
+
+
+def test_songs_kept_since_the_check_settle_its_result():
+    result = _check(_other_versions(), _catalogue())
+    assert incomplete_albums.settle_kept(result, {'/' + SEXY_BOY}) == 1
+    # Moon Safari lacked nothing else: complete, off the list.
+    assert [a['title'] for a in result['to_check']] == ['Dummy']
+    counts = result['counts']
+    assert (counts['to_check'], counts['complete']) == (0, 1)
+    assert (counts['other_versions'], counts['kept']) == (1, 1)
+    # Dummy still lacks a song: it stays incomplete, on both lists until
+    # its other version is kept too.
+    assert incomplete_albums.settle_kept(result, {SEXY_BOY, SOUR_TIMES}) == 1
+    assert result['to_check'] == []
+    (dummy,) = result['albums']
+    assert (dummy['owned'], dummy['missing'], dummy['other_version']) == (
+        2,
+        1,
+        0,
+    )
+    assert (dummy['verdict'], dummy['kept']) == ('incomplete', 1)
+    assert result['counts']['other_versions'] == 0
+    # Nothing new: nothing changes.
+    assert incomplete_albums.settle_kept(result, {SEXY_BOY}) == 0
 
 
 def test_the_check_reads_fewer_editions_and_the_dialog_reads_them_all(
@@ -573,6 +668,8 @@ def doctor(tmp_path, monkeypatch, store):
         app_state, 'library_context', lambda: LibraryContext(tmp_path)
     )
     monkeypatch.setattr(app_state.state, 'album_editions', store)
+    kept = KeptVersions(tmp_path / 'kept.db')
+    monkeypatch.setattr(app_state.state, 'kept_versions', kept)
     monkeypatch.setattr(app_state.state, 'downloader', object())
     monkeypatch.setattr(app_state.state, 'storage_quotas', None)
     monkeypatch.setattr(app_state.state, 'settings', {})
@@ -600,7 +697,12 @@ def doctor(tmp_path, monkeypatch, store):
     monkeypatch.setattr(
         doctor_routes.batch_jobs, 'submit_playlist_batch', submit
     )
-    return {'entries': entries, 'catalogue': catalogue, 'queued': queued}
+    return {
+        'entries': entries,
+        'catalogue': catalogue,
+        'queued': queued,
+        'kept': kept,
+    }
 
 
 def _request() -> Request:
@@ -693,6 +795,7 @@ def test_download_queues_what_each_album_lacks_tagged_to_join_it(doctor):
     assert answer['queued'] == 6
     assert answer['albums'] == 2
     assert answer['skipped_owned'] == 0
+    assert answer['skipped_held'] == 0
     assert answer['failed'] == []
     (batch,) = doctor['queued']
     assert not batch['url']
@@ -741,6 +844,122 @@ def test_download_skips_songs_the_library_got_meanwhile(doctor):
     assert answer['skipped_owned'] == 1
     names = [s['name'] for s in doctor['queued'][0]['songs']]
     assert 'Risingson' not in names
+
+
+def test_download_leaves_a_song_in_another_version_alone(doctor):
+    # "Strangers" is listed as 238 s; a download next to the file would
+    # make it a second track 3.
+    doctor['entries'].append(
+        _row('Portishead', 'Dummy', 'Strangers', 270, track_number=3)
+    )
+    _scan()
+    answer = _download({'artist': 'Portishead', 'album': 'Dummy'})
+    assert answer['queued'] == 1
+    assert answer['failed'] == []
+    (song,) = doctor['queued'][0]['songs']
+    assert song['name'] == 'Mysterons'
+    assert 'other_version' not in song
+
+
+def _last_albums() -> dict[str, Any]:
+    status = asyncio.run(doctor_routes.doctor_status())
+    return status['last']['albums']['result']
+
+
+def test_a_song_kept_since_the_check_counts_when_the_page_reads_it(doctor):
+    doctor['entries'].append(
+        _row('Portishead', 'Dummy', 'Strangers', 270, track_number=3)
+    )
+    _scan()
+    assert [a['title'] for a in _last_albums()['to_check']] == ['Dummy']
+    doctor['kept'].keep('Portishead/Dummy/Portishead - Strangers.mp3')
+    result = _last_albums()
+    assert result['to_check'] == []
+    dummy = next(a for a in result['albums'] if a['title'] == 'Dummy')
+    assert (dummy['other_version'], dummy['kept']) == (0, 1)
+    assert result['counts']['kept'] == 1
+    # Offered for comparing again, it is back.
+    doctor['kept'].forget(['Portishead/Dummy/Portishead - Strangers.mp3'])
+    assert [a['title'] for a in _last_albums()['to_check']] == ['Dummy']
+    doctor['kept'].keep('Portishead/Dummy/Portishead - Strangers.mp3')
+    # And the next check counts it the same.
+    _scan()
+    assert _last_albums()['to_check'] == []
+    assert _last_albums()['counts']['kept'] == 1
+
+
+def test_not_interested_takes_an_album_off_both_lists(doctor):
+    doctor['entries'].append(
+        _row('Portishead', 'Dummy', 'Strangers', 270, track_number=3)
+    )
+    _scan()
+    payload = doctor_routes.AlbumsIgnore(
+        albums=[{'artist': 'Portishead', 'album': 'Dummy'}]
+    )
+    asyncio.run(doctor_routes.albums_ignore(payload))
+    result = _last_albums()
+    assert 'Dummy' not in [a['title'] for a in result['albums']]
+    assert result['to_check'] == []
+    assert result['counts']['other_versions'] == 0
+
+
+def test_download_leaves_out_what_it_would_only_duplicate(doctor):
+    doctor['entries'].extend([
+        # Risingson as a single.
+        _row('Massive Attack', 'Risingson', 'Risingson', 299),
+        # Mezzanine's track 4 holds a song of no edition.
+        _row('Massive Attack', 'Mezzanine', 'Interlude', 120, track_number=4),
+    ])
+    _scan()
+    row = _verdicts(doctor_routes._last_albums())[
+        ('Massive Attack', 'Mezzanine')
+    ]
+    assert (row['missing'], row['held'], row['taken']) == (4, 1, 1)
+    assert row['to_download'] == 2
+    answer = _download({'artist': 'Massive Attack', 'album': 'Mezzanine'})
+    assert answer['queued'] == 2
+    assert answer['skipped_held'] == 2
+    songs = doctor['queued'][0]['songs']
+    assert sorted(s['name'] for s in songs) == ['Dissolved Girl', 'Exchange']
+    assert not any('in_library' in s or 'place_taken' in s for s in songs)
+
+
+def test_a_song_two_picked_albums_lack_is_queued_once(doctor):
+    doctor['catalogue'].editions['6'] = _edition(
+        '6', 'Portishead', 'Roseland', [('Strangers', 238), ('Roads', 300)]
+    )
+    doctor['entries'].append(_row('Portishead', 'Roseland', 'Roads', 301))
+    _scan()
+    answer = _download(
+        {'artist': 'Portishead', 'album': 'Dummy'},
+        {'artist': 'Portishead', 'album': 'Roseland'},
+    )
+    assert answer['queued'] == 2
+    assert answer['skipped_held'] == 1
+    assert list(answer['album_songs'].values()) == [2]
+    names = sorted(s['name'] for s in doctor['queued'][0]['songs'])
+    assert names == ['Mysterons', 'Strangers']
+
+
+def test_an_edition_that_is_another_release_downloads_nothing():
+    entries = [
+        _row('Tommee Profitt', 'Cinematic Songs', 'Rise', 292, track_number=1),
+        _row(
+            'Tommee Profitt', 'Cinematic Songs', 'Godly', 245, track_number=2
+        ),
+    ]
+    catalogue = Catalogue([
+        _edition(
+            '5',
+            'Tommee Profitt',
+            'Cinematic Songs',
+            [('Hero', 231), ('Tomorrow We Fight', 200), ('We Runnin', 231)],
+        )
+    ])
+    (album,) = _check(entries, catalogue)['albums']
+    assert (album['owned'], album['missing'], album['taken']) == (0, 3, 2)
+    assert album['tracklist_differs'] is True
+    assert album['to_download'] == 0
 
 
 def test_download_takes_only_albums_and_editions_the_check_found(doctor):

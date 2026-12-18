@@ -3,7 +3,10 @@
 // downtify/doctor/incomplete_albums.py. The server sends the incomplete
 // albums closest to complete first, each with the edition it was checked
 // against; the songs to download are worked out again on the server
-// (`POST /api/doctor/albums/download`), from that edition.
+// (`POST /api/doctor/albums/download`), from that edition. Albums with songs
+// in another version come apart, in `to_check` (by artist and title): they
+// are compared, not downloaded, and an album lacking nothing else counts
+// as "to check", not incomplete.
 
 /** The "albums to check" choices: at least this many songs. */
 export const MIN_SONGS = [1, 2, 3]
@@ -41,9 +44,149 @@ export function editionLabel(album) {
     .join(' · ')
 }
 
-/** The albums that can still be picked: listed, and not queued since. */
+/**
+ * Whether there is nothing to download for a listed album: every song it
+ * lacks is there in another version (`other_version`, which `missing`
+ * leaves out).
+ */
+export function onlyOtherVersions(album) {
+  return !Number(album?.missing) && Number(album?.other_version) > 0
+}
+
+/**
+ * The albums missing songs. A check from before "to check" listed albums
+ * that only had songs in another version among them: they aren't.
+ */
+export function missingAlbums(result) {
+  return (result?.albums || []).filter((album) => !onlyOtherVersions(album))
+}
+
+/** The albums with songs in another version, to compare. */
+export function otherVersionAlbums(result) {
+  const listed = Array.isArray(result?.to_check)
+    ? result.to_check
+    : result?.albums || []
+  return listed.filter((album) => Number(album.other_version) > 0)
+}
+
+/** The list's two views: songs to download, versions to compare. */
+export function viewOptions(result, t) {
+  return [
+    {
+      value: 'missing',
+      label: t('doctor.albums.viewMissing', {
+        count: result?.counts?.incomplete ?? missingAlbums(result).length,
+      }),
+    },
+    {
+      value: 'other',
+      label: t('doctor.albums.viewOther', {
+        count:
+          result?.counts?.other_versions ?? otherVersionAlbums(result).length,
+      }),
+    },
+  ]
+}
+
+function pathKey(file) {
+  return String(file || '')
+    .replace(/\\/g, '/')
+    .trim()
+    .replace(/^\/+|\/+$/g, '')
+}
+
+/**
+ * The result with the `files` kept in their own version (Compare's Keep
+ * mine) counted as their albums' songs, as the server counts them when
+ * the Doctor page loads (`incomplete_albums.settled_kept`): an album with
+ * nothing else to compare leaves `to_check`, and one lacking nothing else
+ * is complete.
+ */
+export function settleKept(result, files) {
+  const wanted = new Set([...(files || [])].map(pathKey).filter(Boolean))
+  if (!result || !wanted.size) return result
+  const updates = new Map()
+  let changed = 0
+  let completed = 0
+  for (const row of [...(result.albums || []), ...(result.to_check || [])]) {
+    if (updates.has(row.key)) continue
+    const places = row.other_at || []
+    const pairs = (row.other_files || []).map((file, i) => [file, places[i]])
+    const left = pairs.filter(([file]) => !wanted.has(pathKey(file)))
+    const gone = pairs.length - left.length
+    if (!gone) continue
+    const update = {
+      other_files: left.map(([file]) => file),
+      other_at: left.map(([, at]) => at),
+      other_version: left.length,
+      owned: (Number(row.owned) || 0) + gone,
+      kept: (Number(row.kept) || 0) + gone,
+    }
+    if (row.verdict === 'to_check' && !left.length) {
+      update.verdict = 'complete'
+      completed += 1
+    }
+    updates.set(row.key, update)
+    changed += gone
+  }
+  if (!changed) return result
+  const settle = (row) =>
+    updates.has(row.key) ? { ...row, ...updates.get(row.key) } : row
+  const before = (result.to_check || []).map(settle)
+  const toCheck = before.filter((row) => Number(row.other_version) > 0)
+  const counts = { ...(result.counts || {}) }
+  counts.other_versions = Math.max(
+    0,
+    (counts.other_versions || 0) - (before.length - toCheck.length)
+  )
+  counts.to_check = Math.max(0, (counts.to_check || 0) - completed)
+  counts.complete = (counts.complete || 0) + completed
+  counts.kept = (counts.kept || 0) + changed
+  return {
+    ...result,
+    albums: (result.albums || []).map(settle),
+    to_check: toCheck,
+    counts,
+  }
+}
+
+/**
+ * What Download leaves out of an album, in words: "2 already in your
+ * library · 1 at a number another song holds", or that its edition is
+ * another release. `''` when nothing is left out.
+ */
+export function heldNote(album, t) {
+  if (album?.tracklist_differs) return t('doctor.albums.tracklistDiffers')
+  const parts = []
+  if (album?.held) {
+    parts.push(t('doctor.albums.held', { count: album.held }))
+  }
+  if (album?.taken) {
+    parts.push(t('doctor.albums.taken', { count: album.taken }))
+  }
+  return parts.join(' · ')
+}
+
+/**
+ * The songs Download fetches for an album: the missing ones but those the
+ * library holds elsewhere or at their number, none of an edition that is
+ * another release. A result from before the check counted them: missing.
+ */
+export function toDownload(album) {
+  const count = album?.to_download ?? album?.missing
+  return Number(count) || 0
+}
+
+/**
+ * The albums that can still be picked: listed, with songs to download
+ * (none only in another version or already in the library), and not
+ * queued since.
+ */
 export function pickable(albums) {
-  return (albums || []).filter((album) => !album.queued)
+  return (albums || []).filter(
+    (album) =>
+      !album.queued && !onlyOtherVersions(album) && toDownload(album) > 0
+  )
 }
 
 /** The picked keys still on the list (and not queued). */
@@ -59,7 +202,7 @@ export function selectionCounts(albums, selected) {
   for (const album of pickable(albums)) {
     if (!selected?.has(album.key)) continue
     count += 1
-    songs += Number(album.missing) || 0
+    songs += toDownload(album)
   }
   return { albums: count, songs }
 }
@@ -83,11 +226,36 @@ export function withoutAlbums(result, keys) {
   if (!result) return result
   const gone = new Set(keys)
   const albums = (result.albums || []).filter((a) => !gone.has(a.key))
-  const removed = (result.albums || []).length - albums.length
+  const others = result.to_check || []
+  const toCheck = others.filter((a) => !gone.has(a.key))
+  const removed = new Map(
+    [...(result.albums || []), ...others]
+      .filter((a) => gone.has(a.key))
+      .map((a) => [a.key, a])
+  )
   const counts = { ...(result.counts || {}) }
-  counts.incomplete = Math.max(0, (counts.incomplete || 0) - removed)
-  counts.ignored = (counts.ignored || 0) + removed
-  return { ...result, albums, counts }
+  counts.incomplete = Math.max(
+    0,
+    (counts.incomplete || 0) - ((result.albums || []).length - albums.length)
+  )
+  if (result.to_check) {
+    counts.other_versions = Math.max(
+      0,
+      (counts.other_versions || 0) - (others.length - toCheck.length)
+    )
+    counts.to_check = Math.max(
+      0,
+      (counts.to_check || 0) -
+        [...removed.values()].filter((a) => a.verdict === 'to_check').length
+    )
+  }
+  counts.ignored = (counts.ignored || 0) + removed.size
+  return {
+    ...result,
+    albums,
+    ...(result.to_check ? { to_check: toCheck } : {}),
+    counts,
+  }
 }
 
 /** The result with `queued` (songs) on the albums just queued: `{ key: n }`. */
@@ -104,7 +272,7 @@ export function markQueued(result, queued) {
 /** How many albums the check looked at (left out: those it never got to). */
 export function checkedCount(result) {
   const counts = result?.counts || {}
-  return ['incomplete', 'complete', 'not_found', 'failed'].reduce(
+  return ['incomplete', 'to_check', 'complete', 'not_found', 'failed'].reduce(
     (sum, key) => sum + (counts[key] || 0),
     0
   )
@@ -113,17 +281,32 @@ export function checkedCount(result) {
 /** The counts to show after a check, `[key, count]`, those above zero. */
 export function summaryCounts(result) {
   const counts = result?.counts || {}
-  return ['incomplete', 'complete', 'not_found', 'failed', 'ignored']
+  return [
+    'incomplete',
+    'to_check',
+    'complete',
+    'not_found',
+    'failed',
+    'ignored',
+  ]
     .map((key) => [key, counts[key] || 0])
     .filter(([, count]) => count > 0)
 }
 
-/** The section's badge: not checked, all good, or how many are incomplete. */
+/**
+ * The section's badge: not checked, how many are incomplete, else how
+ * many are to check (nothing to download: neutral), else all good.
+ */
 export function albumsBadge(result, t) {
   if (!result) return { text: t('doctor.badge.notChecked'), tone: 'neutral' }
   const count = result.counts?.incomplete || 0
-  return count
-    ? { text: t('doctor.albums.badge', { count }), tone: 'warn' }
+  if (count) return { text: t('doctor.albums.badge', { count }), tone: 'warn' }
+  const toCheck = result.counts?.to_check || 0
+  return toCheck
+    ? {
+        text: t('doctor.albums.badgeToCheck', { count: toCheck }),
+        tone: 'neutral',
+      }
     : { text: t('doctor.badge.allGood'), tone: 'accent' }
 }
 
@@ -148,6 +331,9 @@ export function downloadToast(data, t) {
   ]
   if (data?.skipped_owned) {
     parts.push(t('doctor.albums.skippedOwned', { count: data.skipped_owned }))
+  }
+  if (data?.skipped_held) {
+    parts.push(t('doctor.albums.skippedHeld', { count: data.skipped_held }))
   }
   const failed = data?.failed || []
   if (failed.length) {

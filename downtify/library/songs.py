@@ -123,6 +123,7 @@ class LibrarySongs:
     def __init__(self, rows: Iterable[dict[str, Any]] = ()) -> None:
         self._songs: dict[str, list[tuple[str, float]]] = defaultdict(list)
         self._isrcs: dict[str, list[tuple[str, float]]] = defaultdict(list)
+        self._codes: dict[str, str] = {}
         self._files: set[str] = set()
         for row in rows:
             self._put(
@@ -141,6 +142,7 @@ class LibrarySongs:
         code = normalize_isrc(isrc)
         if name and code:
             self._isrcs[code].append((name, length))
+            self._codes[name] = code
 
     def holds(self, filename: str) -> bool:
         """Whether the library lists *filename* (a library path)."""
@@ -156,6 +158,19 @@ class LibrarySongs:
             _length(song.get('duration')),
             song.get('isrc'),
         )
+
+    def holding(self, song: dict[str, Any]) -> Optional[str]:
+        """:meth:`find`, but never a file whose own ISRC names another
+        recording than *song*'s: two songs of one artist and title and
+        about one length (an ``Intro`` on two albums) that both carry a
+        code are told apart by it."""
+
+        found = self.find(song)
+        code = normalize_isrc(song.get('isrc'))
+        other = self._codes.get(found or '')
+        if found and code and other and other != code:
+            return None
+        return found
 
     def find(self, song: dict[str, Any]) -> Optional[str]:
         """The library file already holding *song*, else ``None``.

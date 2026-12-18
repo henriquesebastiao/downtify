@@ -28,9 +28,26 @@ on an album's page looks the album up and offers the rest of it:
    (Live; 1998 Remaster)`` in a tag is the catalogue's ``Angel (Live;
    1998 Remaster)`` - whoever is credited first, and as written when the
    title has no letter or digit (``#``). A word on one side only
-   (``Live``, ``Remix``) still makes it another recording. Only the files
-   the caller may see count (``allowed_keys``), like every library
-   listing.
+   (``Live``, ``Remix``) still makes it another recording. Last, a file
+   at the song's own track number whose length is within
+   :data:`SAME_PLACE_SECONDS` counts under a title that is the song's
+   before any brackets, a letter or two off (:func:`_near_titles`):
+   ``Reven Hill`` for ``Raven Hill``, or ``Gedenket der Toten (Bonus
+   Track)`` for the ``Gedenket Der Toten (Hellenische Version)`` the
+   catalogue names that bonus track by - its place and length already
+   say which recording it is. Only the files the caller may see count
+   (``allowed_keys``), like every library listing.
+
+   A song not found, whose title the album does have at the song's own
+   track number (spelled alike, or with guests credited on one side
+   only), is there **in another version**
+   (:meth:`_AlbumSongs.other_version`): the audio of its video, a single
+   edit, a download cut short. Its track stays not ``owned`` and says so
+   in ``other_version`` (the file and its length), so that the file can
+   be compared and replaced instead of the song being downloaded next to
+   it. A file an admin kept after comparing
+   (:class:`downtify.library.kept_versions.KeptVersions`, ``kept``) is
+   the album's song: ``owned``, marked ``kept_version``.
 3. **The pick.** The edition holding most of the album's songs comes
    first; on a tie, the one whose length is closest to the album's (so
    the standard edition beats the deluxe one), then the catalogue's own
@@ -39,6 +56,22 @@ on an album's page looks the album up and offers the rest of it:
    album artist and year are the library album's, the track numbers the
    edition's, so a download lands in the album (and its folder, with
    *Organize by artist/album*) instead of starting a second one.
+5. **What a download would only duplicate.** A song the album lacks may
+   still be in the library: on another album, a single, a greatest hits,
+   another folder of the same album, or twice on the edition. Such a
+   track carries ``in_library`` - the file holding it, found the way
+   an artist watch finds songs (:meth:`LibrarySongs.holding
+   <downtify.library.songs.LibrarySongs.holding>`) across every file the
+   caller may see - and is not ticked at first. So does a track whose
+   number is held by one of the album's files that is none of the
+   edition's songs (``place_taken``): the same song under a title too far
+   off to match (``04:00`` for ``4am``), or another edition's track; a
+   download would put a second song at that number. Not when the edition
+   repeats its numbers (several discs: the files carry no disc). When at
+   least :data:`TAKEN_PLACES_MIN` of an edition's missing songs, and at
+   least half of them, sit at taken places, the edition's track list is
+   another release's than the album's files (``tracklist_differs``) and
+   nothing of it is downloaded in bulk.
 
 The editions found are kept for :data:`CACHE_SECONDS` per album, so
 opening the dialog again doesn't ask Deezer again, and for weeks in
@@ -55,11 +88,13 @@ per album.
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from collections.abc import Callable, Collection, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Any, Optional
 
 from loguru import logger
@@ -78,6 +113,11 @@ from downtify.sources import providers
 
 #: Most editions offered for one album.
 CANDIDATES_MAX = 5
+
+#: At least this many of an edition's missing songs at numbers the
+#: album's other files hold (and at least half of them) make its track
+#: list another release's (see the module docstring, 5.).
+TAKEN_PLACES_MIN = 2
 
 #: Most editions read per album by the Doctor's library-wide check: the
 #: catalogue lists the best matches first, and each read is a request.
@@ -98,6 +138,22 @@ _CACHE_MAX = 256
 #: another recording under the same title - a live take or an extended
 #: mix tagged without saying so - is further off still.
 ALBUM_SONG_SECONDS = 10.0
+
+#: How far (seconds) a file at a song's own track number may be from its
+#: length to count under a title that only resembles the song's
+#: (:func:`_near_titles`): the length is what says it is the same
+#: recording, so it must agree as closely as across catalogues
+#: (:data:`~downtify.library.songs.SAME_SONG_SECONDS`).
+SAME_PLACE_SECONDS = 3.0
+
+#: How alike two titles before their brackets must be
+#: (:class:`difflib.SequenceMatcher` ratio) at the same place and length:
+#: a letter or two off in ten (``reven hill`` / ``raven hill`` is 0.9).
+NEAR_TITLE_RATIO = 0.85
+
+#: Shorter titles before their brackets must be the same: a letter is
+#: too much of ``Fire``.
+NEAR_TITLE_MIN = 6
 
 _cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 _cache_lock = threading.Lock()
@@ -444,6 +500,54 @@ def _spelling_key(title: Any) -> str:
     return ' '.join(sorted(words)) or text.casefold()
 
 
+def _key_of(file: Any) -> str:
+    """A library path as :class:`~downtify.library.kept_versions.KeptVersions`
+    keeps it."""
+
+    return str(file or '').replace('\\', '/').strip().strip('/')
+
+
+def _place(value: Any) -> int:
+    """A track number as a place on the album; ``0`` for none."""
+
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+_BRACKETED = re.compile(r'[(\[][^)\]]*[)\]]')
+
+
+def _base_title(title: Any) -> str:
+    """*title* before its brackets, folded and with only letters and
+    digits: ``Gedenket der Toten (Bonus Track)`` is ``gedenket der
+    toten``. ``''`` when nothing is left."""
+
+    text = _BRACKETED.sub(' ', fold_text(str(title or '')))
+    return ' '.join(
+        ''.join(ch if ch.isalnum() else ' ' for ch in text).split()
+    )
+
+
+def _near_titles(one: str, other: str) -> bool:
+    """Whether two titles before their brackets (:func:`_base_title`)
+    name one song at the same place and length: the same, or - both at
+    least :data:`NEAR_TITLE_MIN` long - with the same digits and a letter
+    or two off (:data:`NEAR_TITLE_RATIO`); ``Part 1`` is not ``Part 2``."""
+
+    if not one or not other:
+        return False
+    if one == other:
+        return True
+    if min(len(one), len(other)) < NEAR_TITLE_MIN:
+        return False
+    digits = [ch for ch in one if ch.isdigit()]
+    if digits != [ch for ch in other if ch.isdigit()]:
+        return False
+    return SequenceMatcher(None, one, other).ratio() >= NEAR_TITLE_RATIO
+
+
 def _closest(
     files: Iterable[tuple[str, float]],
     length: float,
@@ -473,20 +577,34 @@ class _AlbumSongs:
         self._songs = LibrarySongs(rows)
         self._by_key: dict[str, list[tuple[str, float]]] = {}
         self._by_spelling: dict[str, list[tuple[str, float]]] = {}
+        # A file at its track number, under its title's spelling and its
+        # song key (both, see other_version).
+        self._at_place: dict[tuple[int, str], list[tuple[str, float]]] = {}
+        # By track number: the file, its length and its title before any
+        # brackets (see same_at_its_place).
+        self._by_number: dict[int, list[tuple[str, float, str]]] = {}
         for row in rows:
             file = str(row.get('file') or '').replace('\\', '/')
             if not file:
                 continue
             held = (file, _length(row.get('duration')))
+            place = _place(row.get('track_number'))
+            if place:
+                self._by_number.setdefault(place, []).append((
+                    *held,
+                    _base_title(row.get('title')),
+                ))
             key = song_identity({
                 'artists': row.get('artist'),
                 'name': row.get('title'),
             })
             if key:
                 self._by_key.setdefault(key, []).append(held)
+                self._at_place.setdefault((place, key), []).append(held)
             spelling = _spelling_key(row.get('title'))
             if spelling:
                 self._by_spelling.setdefault(spelling, []).append(held)
+                self._at_place.setdefault((place, spelling), []).append(held)
 
     def file_for(self, song: dict[str, Any]) -> Optional[str]:
         """The album's file holding *song*, else ``None``."""
@@ -501,6 +619,34 @@ class _AlbumSongs:
             _length(song.get('duration')),
         )
 
+    def other_version(
+        self, song: dict[str, Any], taken: Collection[str]
+    ) -> Optional[tuple[str, float]]:
+        """The album's file - with its length - that sits at *song*'s own
+        track number under *song*'s title and is none of *taken*, else
+        ``None``. Asked for a song no file was found for, so its length
+        is further off than :data:`ALBUM_SONG_SECONDS`: the song in
+        another version (the audio of its video, a single edit, a cut-off
+        download), not a song the album lacks. The title is its spelling
+        (:func:`_spelling_key`) or the song key, which leaves out the
+        guests a tag credits and a catalogue doesn't (``Song (feat. A &
+        B)`` is ``Song``) but keeps ``Live``, ``Remix`` and the like:
+        those name another recording, which the album lacks. The closest
+        in length when there are two."""
+
+        place = _place(song.get('track_number'))
+        if not place:
+            return None
+        length = _length(song.get('duration'))
+        names = {_spelling_key(song.get('name')), song_identity(song)} - {''}
+        held = [
+            (abs(other - length), file, other)
+            for name in names
+            for file, other in self._at_place.get((place, name), ())
+            if file not in taken
+        ]
+        return min(held)[1:] if held else None
+
     def spelled_alike(
         self, song: dict[str, Any], taken: Collection[str]
     ) -> Optional[str]:
@@ -514,6 +660,30 @@ class _AlbumSongs:
             _length(song.get('duration')),
             taken,
         )
+
+    def same_at_its_place(
+        self, song: dict[str, Any], taken: Collection[str]
+    ) -> Optional[str]:
+        """The album's file at *song*'s own track number, within
+        :data:`SAME_PLACE_SECONDS` of its length, whose title resembles
+        the song's (:func:`_near_titles`), else ``None``: a typo in the
+        tag, or a bracket only one side has. Both lengths must be known.
+        Never one of *taken*."""
+
+        length = _length(song.get('duration'))
+        number = _place(song.get('track_number'))
+        if length <= 0 or not number:
+            return None
+        title = _base_title(song.get('name'))
+        close = [
+            (abs(other - length), file)
+            for file, other, name in self._by_number.get(number, ())
+            if file not in taken
+            and other > 0
+            and abs(other - length) <= SAME_PLACE_SECONDS
+            and _near_titles(title, name)
+        ]
+        return min(close)[1] if close else None
 
 
 def _joining_fields(album: dict[str, Any]) -> dict[str, Any]:
@@ -537,11 +707,15 @@ def rank_editions(
     editions: list[dict[str, Any]],
     rows: list[dict[str, Any]],
     album: dict[str, Any],
+    kept: Collection[str] = (),
 ) -> list[dict[str, Any]]:
     """*editions*, each with ``owned_count`` and its tracks marked
     ``owned`` (with the ``library_file`` holding them), best pick first
-    (see the module docstring, 3.). The tracks carry the fields that make
-    them the album's (4.)."""
+    (see the module docstring, 3.). A track the album has in another
+    version carries ``other_version`` (``{library_file, duration}``)
+    instead - unless its file is one of *kept*, the files an admin kept
+    as the album's song: then it is ``owned`` and ``kept_version``. The
+    tracks carry the fields that make them the album's (4.)."""
 
     songs = _AlbumSongs(rows)
     joining = _joining_fields(album)
@@ -549,22 +723,42 @@ def rank_editions(
     for edition in editions:
         found = [songs.file_for(song) for song in edition['tracks']]
         files = {file for file in found if file}
-        for index, song in enumerate(edition['tracks']):
-            if not found[index]:
-                # Spelled differently in the tag; only a file that is
-                # none of the edition's other songs.
-                found[index] = songs.spelled_alike(song, files)
-                if found[index]:
-                    files.add(found[index])
+        # Spelled differently in the tag, then a near title at the song's
+        # place and length; only a file that is none of the edition's
+        # other songs.
+        for alike in (songs.spelled_alike, songs.same_at_its_place):
+            for index, song in enumerate(edition['tracks']):
+                if not found[index]:
+                    found[index] = alike(song, files)
+                    if found[index]:
+                        files.add(found[index])
         tracks: list[dict[str, Any]] = []
+        # Files that are a missing song in another version: one each.
+        others: set[str] = set()
         for song, file in zip(edition['tracks'], found):
             track = {**song, **joining, 'owned': bool(file)}
             if file:
                 track['library_file'] = file
+            else:
+                other = songs.other_version(song, files | others)
+                if other:
+                    others.add(other[0])
+                    if _key_of(other[0]) in kept:
+                        # Compared and kept: the album's song.
+                        track['owned'] = True
+                        track['library_file'] = other[0]
+                        track['kept_version'] = True
+                    else:
+                        track['other_version'] = {
+                            'library_file': other[0],
+                            'duration': other[1],
+                        }
             tracks.append(track)
         ranked.append({
             **edition,
-            'owned_count': len(files),
+            'owned_count': len({
+                t['library_file'] for t in tracks if t.get('owned')
+            }),
             'tracks': tracks,
         })
     count = len(rows)
@@ -574,18 +768,102 @@ def rank_editions(
     )
 
 
+def mark_held(
+    candidates: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+    library: Optional[LibrarySongs] = None,
+) -> list[dict[str, Any]]:
+    """*candidates* (:func:`rank_editions` for the album *rows* make
+    up) with the songs a download would only duplicate marked
+    ``in_library`` or ``place_taken``, and ``tracklist_differs`` on an
+    edition that is another release (see the module docstring, 5.).
+    *library*: every file the caller may see; the album's own files when
+    not given."""
+
+    held = library if library is not None else LibrarySongs(rows)
+    return [_marked(edition, rows, held) for edition in candidates]
+
+
+def _marked(
+    edition: dict[str, Any],
+    rows: list[dict[str, Any]],
+    library: LibrarySongs,
+) -> dict[str, Any]:
+    tracks = edition['tracks']
+    places = [_position(track.get('track_number')) for track in tracks]
+    free = _free_places(tracks, rows, places)
+    marked: list[dict[str, Any]] = []
+    gaps = taken = 0
+    for track, place in zip(tracks, places):
+        # A song the album has in another version is not missing.
+        if track.get('owned') or track.get('other_version'):
+            marked.append(track)
+            continue
+        gaps += 1
+        holder = library.holding(track)
+        if holder:
+            marked.append({**track, 'in_library': holder})
+        elif place in free:
+            marked.append({**track, 'place_taken': free[place]})
+            taken += 1
+        else:
+            marked.append(track)
+    edition = {**edition, 'tracks': marked}
+    if taken >= TAKEN_PLACES_MIN and taken * 2 >= gaps:
+        edition['tracklist_differs'] = True
+    return edition
+
+
+def _free_places(
+    tracks: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+    places: list[int],
+) -> dict[int, str]:
+    """The album's files that are none of the edition's songs, by
+    track number; none when the edition repeats its numbers."""
+
+    numbered = [place for place in places if place]
+    if len(numbered) != len(set(numbered)):
+        return {}
+    used = {
+        track.get('library_file') for track in tracks if track.get('owned')
+    }
+    used |= {
+        track['other_version'].get('library_file')
+        for track in tracks
+        if track.get('other_version')
+    }
+    free: dict[int, str] = {}
+    for row in rows:
+        file = str(row.get('file') or '')
+        place = _position(row.get('track_number'))
+        if file and place and file not in used:
+            free.setdefault(place, file)
+    return free
+
+
+def _position(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def completion_for(
     rows: list[dict[str, Any]],
     *,
     lookup: Optional[Lookup] = None,
     store: Optional[AlbumEditions] = None,
     limit: int = CANDIDATES_MAX,
+    kept: Collection[str] = (),
+    library: Optional[LibrarySongs] = None,
 ) -> dict[str, Any]:
     """``{album, candidates, partial}`` for the library album *rows*
     make up (:func:`album_rows`): the album, then its editions best pick
-    first (``[]`` when no catalogue lists it). What
-    :func:`complete_album` answers, and what the Doctor's check decides
-    each album by.
+    first (``[]`` when no catalogue lists it), their tracks marked by
+    :func:`mark_held` against *library*. What :func:`complete_album`
+    answers, and what the Doctor's check decides each album by. *kept*:
+    the files kept in their own version (see :func:`rank_editions`).
 
     Raises :class:`LookupFailed` when no catalogue could be asked.
     """
@@ -599,9 +877,46 @@ def completion_for(
             key: album[key]
             for key in ('artist', 'title', 'year', 'track_count')
         },
-        'candidates': rank_editions(editions, rows, album),
+        'candidates': mark_held(
+            rank_editions(editions, rows, album, kept), rows, library
+        ),
         'partial': partial,
     }
+
+
+def describe_other_versions(
+    completion: dict[str, Any],
+    rows: list[dict[str, Any]],
+    source_of: Callable[[str], Optional[dict[str, Any]]] = lambda file: None,
+) -> dict[str, Any]:
+    """*completion* with what the Compare view shows of each library file
+    that holds a song in another version, added to its track's
+    ``other_version``: ``title``, ``codec``, ``bitrate`` and
+    ``sample_rate`` as the library reads them, and ``source`` - where Downtify got the audio,
+    from *source_of* (``{kind, id, url}``: ``kind`` ``youtube`` with the
+    video id, or ``link`` with the URL it came from), ``None`` when
+    unknown."""
+
+    by_file = {
+        _key_of(row.get('file')): row for row in rows if row.get('file')
+    }
+    for candidate in completion.get('candidates') or []:
+        for track in candidate.get('tracks') or []:
+            other = track.get('other_version')
+            if not other:
+                continue
+            row = by_file.get(_key_of(other.get('library_file'))) or {}
+            for field in ('title', 'codec', 'bitrate', 'sample_rate'):
+                other[field] = row.get(field) or None
+            try:
+                other['source'] = source_of(str(other['library_file']))
+            except Exception:
+                logger.opt(exception=True).debug(
+                    'Complete album: no source for {!r}',
+                    other.get('library_file'),
+                )
+                other['source'] = None
+    return completion
 
 
 def complete_album(
@@ -612,17 +927,30 @@ def complete_album(
     allowed_keys: Optional[Collection[str]] = None,
     lookup: Optional[Lookup] = None,
     store: Optional[AlbumEditions] = None,
+    kept: Collection[str] = (),
+    source_of: Callable[[str], Optional[dict[str, Any]]] = lambda file: None,
 ) -> dict[str, Any]:
     """``{album, candidates, partial}`` for ``GET
-    /api/library/albums/complete`` (see :func:`completion_for`).
+    /api/library/albums/complete`` (see :func:`completion_for`), each
+    song in another version described for comparing
+    (:func:`describe_other_versions`).
 
     Raises :class:`AlbumNotInLibrary` when the caller's library has no
     such album, :class:`LookupFailed` when no catalogue could be asked.
     """
 
-    rows = album_rows(
-        listing_for_request(ctx, allowed_keys=allowed_keys), artist, title
-    )
+    listing = listing_for_request(ctx, allowed_keys=allowed_keys)
+    rows = album_rows(listing, artist, title)
     if not rows:
         raise AlbumNotInLibrary(f'{artist} - {title}')
-    return completion_for(rows, lookup=lookup, store=store)
+    return describe_other_versions(
+        completion_for(
+            rows,
+            lookup=lookup,
+            store=store,
+            kept=kept,
+            library=LibrarySongs(listing),
+        ),
+        rows,
+        source_of,
+    )
