@@ -660,6 +660,20 @@ const tiles = computed(() => {
       value: formatBytes(r.library.bytes),
       hint: t('usage.songs', { count: r.library.files }),
     },
+  ]
+  // Saved music videos: each file once, however many songs share it.
+  const videos = r.music_videos
+  if (videos?.files) {
+    tiles.push({
+      key: 'music_videos',
+      label: t('usage.tileMusicVideos'),
+      value: formatBytes(videos.bytes),
+      hint: `${t('usage.files', { count: videos.files })} · ${t('usage.songs', {
+        count: videos.songs,
+      })}`,
+    })
+  }
+  tiles.push(
     {
       key: 'added',
       label: t('usage.tileAdded', { count: r.days }),
@@ -674,8 +688,8 @@ const tiles = computed(() => {
       hint: t('usage.perWeekRate', {
         size: signedBytes(r.growth.per_day_bytes * 7),
       }),
-    },
-  ]
+    }
+  )
   if (disk) {
     tiles.push({
       key: 'disk',

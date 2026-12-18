@@ -552,6 +552,8 @@ export default {
     yourLibrary: '你的媒體庫',
     openLibrary: '開啟媒體庫',
     size: '磁碟用量',
+    musicVideos: '音樂影片',
+    musicVideosSize: '音樂影片磁碟用量',
     jumpBackIn: '繼續收聽',
     recentlyAdded: '最近新增',
     playlists: '你的播放清單',
@@ -1137,6 +1139,8 @@ export default {
     videoDialogTitle: '找到的音樂影片',
     videoDialogHint:
       '這些都還沒有下載。勾選想要音樂影片的歌曲；每個都會儲存在對應歌曲旁邊。為多首歌曲找到的同一音樂影片只下載一次。',
+    videoDialogHintEach:
+      '這些都還沒有下載。勾選想要音樂影片的歌曲；每個都會儲存在對應歌曲旁邊。依照設定，為多首歌曲找到的同一音樂影片會為每首歌曲分別下載。',
     videoFilter: '依歌曲、藝人或影片篩選',
     videoSelectAll: '全選（{count}）',
     videoSelected: '已選：{count}',
@@ -1152,6 +1156,7 @@ export default {
     videoNoMatches: '清單中沒有相符的音樂影片。',
     videoNone: '清單是空的。',
     videoWatch: '在 YouTube 上開啟「{name}」',
+    videoChoose: '為 {name} 選擇影片',
     videoShowMore: '再顯示 {count} 個',
     videoTooMany:
       '一次最多 {max} 首歌曲。請取消勾選一部分，或使用「全部下載」。',
@@ -1167,8 +1172,34 @@ export default {
       '這裡不會下載或變更任何內容：查詢只列出找到的音樂影片。之後由你選擇要下載哪些。',
     videoLyric: '歌詞影片',
     videoArtistsNote: '只查詢 設定 → 下載與檔案 → 音樂影片 中指定藝人的歌曲。',
+    music_video_check: '檢查已儲存的音樂影片',
+    music_video_checkHint:
+      '讀取每個已儲存音樂影片在 YouTube 上的標題，並列出不是該歌曲音樂影片的那些。不會下載任何內容。',
+    videoCheckButton: '檢查已儲存的影片',
+    videoFlaggedButton: '待查看的已儲存影片（{count}）',
+    videoCheckHint:
+      '在能區分演奏影片（playthrough）和「official audio」上傳之前儲存的影片，可能就是其中之一。「檢查已儲存的影片」會讀取每個已儲存影片在 YouTube 上的標題，列出這些影片，並標出現場影片。不會下載任何內容。',
+    videoCheckNote:
+      '這裡不會下載或變更任何內容：檢查只讀取每個已儲存影片在 YouTube 上的標題。之後由你決定如何處理列出的影片。',
+    videoCheckWorking: '正在檢查已儲存的音樂影片',
+    videoCheckPaused: '檢查已暫停',
+    videoCheckDone: '檢查完成',
+    videoCheckCancelled: '檢查已停止',
+    videoCheckChecked: '已檢查',
+    videoCheckSkipped: '未檢查',
+    videoFlaggedTitle: '待查看的已儲存影片',
+    videoFlaggedHint:
+      '根據 YouTube 上的標題，這些都不是該歌曲的音樂影片。可以刪除、刪除後另找一個，或保持原樣。',
+    videoFlaggedOther: '演奏影片等',
+    videoFlaggedAudio: '僅音訊',
+    videoFlaggedNone: '沒有需要查看的內容。',
+    videoKeep: '保留',
+    videoRemove: '刪除影片',
+    videoLookAgain: '另找一個（{count}）',
+    videoLive: '現場',
     stageVideoLookup: '正在尋找音樂影片',
     stageVideoDownload: '正在下載音樂影片',
+    stageVideoCheck: '正在讀取影片標題',
     loadFailed: '無法載入媒體庫升級',
   },
   stats: {
@@ -1272,6 +1303,7 @@ export default {
     adminOnlyHint: '請洽這台伺服器的管理員取得儲存空間資料。',
     loadFailed: '無法載入儲存空間資料。',
     tileLibrary: '媒體庫',
+    tileMusicVideos: '音樂影片',
     tileAdded: {
       one: '過去一天新增',
       other: '過去 {count} 天新增',
@@ -1371,6 +1403,7 @@ export default {
     },
     kind: {
       audio: '歌曲',
+      music_videos: '音樂影片',
       podcasts: 'Podcast',
       lyrics: '歌詞',
       images: '圖片',
@@ -2374,6 +2407,11 @@ export default {
     musicVideoQualityHint:
       '已儲存影片的畫面最高可以多高。1080p 及以下為 H.264，所有播放器都能播放。更高的畫面為 VP9 或 AV1，並非所有播放器都能播放，檔案也會大上好幾倍。已儲存的影片維持不變。',
     musicVideoQualityBest: '最佳可用',
+    musicVideoShared: '多首歌曲共用同一音樂影片',
+    musicVideoSharedHint:
+      '單曲、所屬專輯和合輯常常共用同一音樂影片。硬連結：只下載一次，其餘歌曲以自己的檔名取得同一檔案，不佔額外空間（無法建立連結時會複製）。每首歌曲分別下載：每首歌曲下載各自的副本。',
+    musicVideoSharedLink: '下載一次，其餘使用硬連結',
+    musicVideoSharedDownload: '每首歌曲分別下載',
     musicVideoLyric: '也包含歌詞影片',
     musicVideoLyricHint:
       '歌曲沒有音樂影片時，改為儲存它的歌詞影片。關閉：只儲存音樂影片。只為歌曲配上一張圖片的上傳（「Official Audio」、視覺化影片）一律不儲存。',
@@ -3325,6 +3363,29 @@ export default {
       link: '連結',
     },
   },
+  chooseVideo: {
+    menu: '選擇音樂影片…',
+    menuAnother: '選擇其他影片…',
+    title: '選擇音樂影片',
+    body: '從 YouTube Music 的搜尋結果或貼上的連結中，為這首歌挑選影片。你選的影片會保持原樣：檢查與查找都不會動它。',
+    hasVideo: '已有影片',
+    noVideo: '還沒有影片',
+    search: '搜尋',
+    searchHint: '或貼上 YouTube 連結。',
+    searchButton: '搜尋',
+    results: '可選擇的影片',
+    none: '找不到結果。試試其他關鍵字，或貼上連結。',
+    untitled: '無標題影片',
+    open: '在 YouTube 開啟以確認',
+    preview: '先看看',
+    hidePreview: '停止觀看',
+    previewFailed: '這部影片無法播放',
+    official: '官方',
+    otherVersion: '其他版本',
+    otherLength: '影片 {video}，歌曲 {song}',
+    adminOnly: '這首歌已有影片：只有管理員可以取代。',
+    confirm: '使用這部影片',
+  },
   backup: {
     title: '備份',
     hint: '設定、每個監控及其選項，以及媒體庫中每首歌曲的清單（藝人、標題、專輯、來源）。不包含音樂檔案：如果檔案遺失，還原後的安裝知道曾有哪些歌曲，並會重新下載。',
@@ -3749,6 +3810,7 @@ export default {
     removeArtistArtBody: '這只會移除已儲存的圖片檔案，不影響其他內容。',
   },
   videos: {
+    live: '現場',
     watch: '觀看 {name}',
     watchedShare: '已觀看',
     listen: '收聽歌曲',

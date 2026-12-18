@@ -386,6 +386,8 @@ async def update_settings_endpoint(
                 state.settings[key] = music_video.clean_format(raw_value)
             elif key == 'music_video_quality':
                 state.settings[key] = music_video.clean_quality(raw_value)
+            elif key == 'music_video_shared':
+                state.settings[key] = music_video.clean_shared(raw_value)
             elif key == 'lyrics_lrc_dir':
                 state.settings[key] = str(raw_value or '').strip()
             else:

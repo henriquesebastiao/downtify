@@ -15,8 +15,10 @@ import {
   filterVideoFinds,
   foundCategories,
   groupJobs,
+  downloadsFor,
   groupVideoFinds,
   isBusy,
+  isVideoCheck,
   isVideoLookup,
   isWaitingToStart,
   normalizeStatus,
@@ -28,6 +30,8 @@ import {
   selectedTrackCount,
   toggleCategory,
   trackProgress,
+  flaggedReason,
+  videoCheckScan,
   videoDownloadScan,
   videoLookupScan,
 } from '/src/lib/upgrade'
@@ -381,6 +385,16 @@ describe('music videos for older songs', () => {
     })
   })
 
+  it('looks up again for the songs whose video was removed', () => {
+    expect(videoLookupScan(30, ['a.mp3'])).toEqual({
+      recheck_days: 30,
+      categories: ['music_video_lookup'],
+      start_after_scan: true,
+      files: ['a.mp3'],
+    })
+    expect(videoLookupScan(30, [])).toEqual(videoLookupScan(30))
+  })
+
   it('downloads every found video, or only the songs picked', () => {
     expect(videoDownloadScan()).toEqual({
       categories: ['music_video'],
@@ -447,9 +461,70 @@ describe('music videos for older songs', () => {
     expect(pickedState(['x'], [])).toBe('none')
   })
 
+  it('counts a video ticked songs share once, unless each downloads its own', () => {
+    const finds = [
+      { file: 'A/1.mp3', video_id: 'zeitzeitzei' },
+      { file: 'C/3.mp3', video_id: 'zeitzeitzei' },
+      { file: 'B/2.mp3', video_id: 'muttermutte' },
+    ]
+    const all = ['A/1.mp3', 'C/3.mp3', 'B/2.mp3']
+    expect(downloadsFor(finds, all, 'link')).toBe(2)
+    expect(downloadsFor(finds, all, 'download')).toBe(3)
+    expect(downloadsFor(finds, ['A/1.mp3', 'x'], 'link')).toBe(1)
+    expect(downloadsFor(finds, [], 'link')).toBe(0)
+  })
+
   it('ticks and unticks many songs at once, keeping the others', () => {
     expect(pickFiles(['x'], ['a', 'b'], true)).toEqual(['x', 'a', 'b'])
     expect(pickFiles(['a'], ['a', 'b'], true)).toEqual(['a', 'b'])
     expect(pickFiles(['x', 'a', 'b'], ['a', 'b'], false)).toEqual(['x'])
+  })
+})
+
+describe('checking the saved music videos', () => {
+  it('reads their YouTube titles: nothing is downloaded', () => {
+    expect(videoCheckScan(30)).toEqual({
+      recheck_days: 30,
+      categories: ['music_video_check'],
+      start_after_scan: true,
+    })
+    const found = normalizeStatus({
+      summary: { categories: { music_video_check: 5 } },
+    }).summary
+    expect(foundCategories(found)).toEqual(['music_video_check'])
+  })
+
+  it('reads how many saved videos wait for a look', () => {
+    expect(
+      normalizeStatus({ music_videos_flagged: 2 }).musicVideosFlagged
+    ).toBe(2)
+    expect(normalizeStatus({}).musicVideosFlagged).toBe(0)
+  })
+
+  it('words a check as a check', () => {
+    const check = normalizeStatus({
+      state: 'running',
+      run: { options: { categories: ['music_video_check'] } },
+    })
+    expect(isVideoCheck(check)).toBe(true)
+    expect(isVideoLookup(check)).toBe(false)
+    expect(runLabels(check)).toEqual({
+      working: 'upgrade.videoCheckWorking',
+      paused: 'upgrade.videoCheckPaused',
+      done: 'upgrade.videoCheckDone',
+      cancelled: 'upgrade.videoCheckCancelled',
+      completed: 'upgrade.videoCheckChecked',
+      skipped: 'upgrade.videoCheckSkipped',
+      failed: 'upgrade.failed',
+      queued: 'upgrade.queued',
+    })
+    expect(isVideoCheck(normalizeStatus(null))).toBe(false)
+  })
+
+  it('says why a saved video is listed', () => {
+    expect(flaggedReason('other')).toBe('upgrade.videoFlaggedOther')
+    expect(flaggedReason('audio')).toBe('upgrade.videoFlaggedAudio')
+    expect(flaggedReason('video')).toBe('')
+    expect(flaggedReason(undefined)).toBe('')
   })
 })

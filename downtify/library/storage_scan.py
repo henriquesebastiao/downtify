@@ -33,12 +33,14 @@ from downtify.library.catalog import (
     IMAGE_EXTENSIONS,
     PODCASTS_DIRNAME,
     UPGRADE_STAGING_MARKER,
+    VIDEO_EXTENSIONS,
 )
 from downtify.library.cleanup import ALBUM_COVER_FILENAME
 
 #: Every kind a file is sorted into.
 KINDS = (
     'audio',
+    'music_videos',
     'podcasts',
     'lyrics',
     'images',
@@ -85,6 +87,10 @@ class _File:
     name: str
     size: int
     mtime: float
+    #: ``(device, inode)``, and how many names the file has: a music
+    #: video several songs share is one file under several names.
+    same_file: tuple[int, int] = (0, 0)
+    links: int = 1
 
 
 @dataclass
@@ -94,12 +100,18 @@ class _Tally:
     kinds: dict[str, list[int]] = field(
         default_factory=lambda: {kind: [0, 0] for kind in KINDS}
     )
+    linked: set[tuple[int, int]] = field(default_factory=set)
 
-    def add(self, kind: str, size: int) -> None:
+    def add(self, kind: str, item: _File) -> None:
+        if item.links > 1 and item.same_file[1]:
+            # A hard link takes room once, whatever its names.
+            if item.same_file in self.linked:
+                return
+            self.linked.add(item.same_file)
         self.files += 1
-        self.bytes += size
+        self.bytes += item.size
         self.kinds[kind][0] += 1
-        self.kinds[kind][1] += size
+        self.kinds[kind][1] += item.size
 
 
 def _walk(
@@ -136,6 +148,8 @@ def _walk(
                     entry.name,
                     stat.st_size,
                     stat.st_mtime,
+                    (stat.st_dev, stat.st_ino),
+                    stat.st_nlink,
                 )
             )
         yield str(rel_dir).replace('\\', '/'), files
@@ -160,6 +174,9 @@ def _kind(folder_rel: str, item: _File, is_downloads: bool) -> str:
     suffix = _suffix(item.name)
     if suffix in AUDIO_EXTENSIONS:
         return 'audio'
+    if suffix in VIDEO_EXTENSIONS:
+        # The only videos Downtify saves are songs' music videos.
+        return 'music_videos'
     if suffix == '.lrc':
         return 'lyrics'
     if suffix in IMAGE_EXTENSIONS:
@@ -269,7 +286,7 @@ def scan_folders(
         for folder_rel, files in _walk(folder.path, folder.skip):
             for item in files:
                 kind = _kind(folder_rel, item, is_downloads)
-                tally.add(kind, item.size)
+                tally.add(kind, item)
                 if kind == 'temporary' and (
                     moment - item.mtime >= LEFTOVER_MIN_AGE
                 ):
