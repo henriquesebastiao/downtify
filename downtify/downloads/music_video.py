@@ -65,6 +65,13 @@ VIDEO_EXTENSIONS = ('.mp4', '.mkv', '.webm')
 QUALITIES = ('720', '1080', '1440', '2160', 'best')
 DEFAULT_QUALITY = '1080'
 QUALITY_BEST = 'best'
+#: How a video another song has saved reaches the next song that has it
+#: too (``music_video_shared``): the same file under its name (a hard
+#: link), or a download of its own.
+SHARED_LINK = 'link'
+SHARED_DOWNLOAD = 'download'
+SHARED_CHOICES = (SHARED_LINK, SHARED_DOWNLOAD)
+DEFAULT_SHARED = SHARED_LINK
 #: YouTube has H.264, which every browser and media server plays, up to
 #: this height; a taller picture is VP9 or AV1.
 _H264_HEIGHT = 1080
@@ -237,6 +244,22 @@ def clean_quality(value: Any) -> str:
     text = str(value if value is not None else '').strip().lower()
     text = text.removesuffix('p')
     return text if text in QUALITIES else DEFAULT_QUALITY
+
+
+def clean_shared(value: Any) -> str:
+    """*value* as how a video another song has saved is given to the next
+    song (``music_video_shared``): ``link`` or ``download``, else the
+    default."""
+
+    text = value.strip().lower() if isinstance(value, str) else ''
+    return text if text in SHARED_CHOICES else DEFAULT_SHARED
+
+
+def links_shared(settings: dict[str, Any]) -> bool:
+    """Whether a video another song has saved is linked rather than
+    downloaded again (``music_video_shared``)."""
+
+    return clean_shared(settings.get('music_video_shared')) == SHARED_LINK
 
 
 def clean_kind(value: Any) -> str:
@@ -1514,6 +1537,39 @@ def saved_copy(
     return None
 
 
+def disk_usage(
+    store: MusicVideos,
+    resolve_video: Callable[[str], Optional[Path]],
+    *,
+    files: Optional[Collection[str]] = None,
+) -> dict[str, int]:
+    """The saved music videos on disk: ``files`` (each file once, however
+    many songs share it), ``songs`` (the songs whose video is there) and
+    ``bytes`` (what they take, each file once). *files* keeps only those
+    songs: the ones a user may see. A video whose file is gone counts for
+    nothing."""
+
+    wanted = None if files is None else {MusicVideos._key(f) for f in files}
+    seen: set[tuple[int, int]] = set()
+    songs = size = 0
+    for row in store.all():
+        if wanted is not None and row['file'] not in wanted:
+            continue
+        path = resolve_video(row['video'])
+        try:
+            stat = path.stat() if path is not None else None
+        except OSError:
+            stat = None
+        if stat is None:
+            continue
+        songs += 1
+        same_file = (stat.st_dev, stat.st_ino)
+        if same_file not in seen:
+            seen.add(same_file)
+            size += stat.st_size
+    return {'files': len(seen), 'songs': songs, 'bytes': size}
+
+
 def _link_copy(source: Path, target: Path) -> Path:
     """*source* under the name *target* too: a hard link, which takes no
     room of its own, or a copy where the two can't share a file (another
@@ -1618,7 +1674,8 @@ def _save_for_track(
     has one: a row of its own, or a file under the video's name beside
     it, which is adopted. *video_id_for* is only asked when a download
     is needed (it may search). A video another song has already is
-    linked (:func:`saved_copy`), not downloaded again."""
+    linked (:func:`saved_copy`), not downloaded again - unless
+    ``music_video_shared`` gives each song a download of its own."""
 
     if store.get(stored):
         return None
@@ -1632,7 +1689,11 @@ def _save_for_track(
     if not video_id:
         logger.info('No music video found for {}', stored)
         return None
-    copy = saved_copy(store, video_id, resolve_video, other_than=stored)
+    copy = (
+        saved_copy(store, video_id, resolve_video, other_than=stored)
+        if links_shared(settings)
+        else None
+    )
     if copy is not None:
         _other, source, crop = copy
         linked = _link_copy(source, full.parent / f'{name}{source.suffix}')
@@ -1671,7 +1732,8 @@ def fetch_chosen(
     It downloads into a working copy first, so a failed download leaves
     the previous video as it was; *resolve_video* finds that one (by its
     library path) to delete it once the new one is in. A video another
-    song has saved is linked instead (:func:`saved_copy`)."""
+    song has saved is linked instead (:func:`saved_copy`), as long as
+    ``music_video_shared`` says so."""
 
     video_id = valid_video_id(video_id)
     if not video_id:
@@ -1688,7 +1750,11 @@ def fetch_chosen(
         leftover.unlink(missing_ok=True)
         leftover = saved_video(full.parent, working)
     crop = ''
-    copy = saved_copy(store, video_id, resolve_video, other_than=stored)
+    copy = (
+        saved_copy(store, video_id, resolve_video, other_than=stored)
+        if links_shared(settings)
+        else None
+    )
     if copy is not None:
         _other, source, crop = copy
         fresh = _link_copy(source, full.parent / f'{working}{source.suffix}')

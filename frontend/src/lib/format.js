@@ -51,15 +51,19 @@ export function widestClock(seconds) {
 
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB']
 
-/** `1536` -> `1.5 KB`, `62_400_000_000` -> `58.1 GB` (binary units). */
-export function formatBytes(bytes) {
+/**
+ * `1536` -> `1.5 KB`, `62_400_000_000` -> `58.1 GB` (binary units).
+ * With `whole`, always a whole number (`58 GB`), for totals shown
+ * side by side where a decimal adds nothing.
+ */
+export function formatBytes(bytes, { whole = false } = {}) {
   let value = Number(bytes) || 0
   let unit = 0
   while (value >= 1024 && unit < UNITS.length - 1) {
     value /= 1024
     unit += 1
   }
-  const digits = unit === 0 || value >= 100 ? 0 : 1
+  const digits = whole || unit === 0 || value >= 100 ? 0 : 1
   return `${value.toFixed(digits)} ${UNITS[unit]}`
 }
 

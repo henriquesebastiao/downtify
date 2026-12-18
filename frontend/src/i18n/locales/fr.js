@@ -600,6 +600,8 @@ export default {
     yourLibrary: 'Votre bibliothèque',
     openLibrary: 'Ouvrir la bibliothèque',
     size: 'Sur le disque',
+    musicVideos: 'Clips vidéo',
+    musicVideosSize: 'Clips vidéo sur le disque',
     jumpBackIn: 'Reprendre l’écoute',
     recentlyAdded: 'Ajouts récents',
     playlists: 'Vos playlists',
@@ -1229,6 +1231,8 @@ export default {
     videoDialogTitle: 'Clips trouvés',
     videoDialogHint:
       'Rien de tout cela n’a encore été téléchargé. Cochez les morceaux dont vous voulez le clip ; chacun est enregistré à côté de son morceau. Un clip trouvé pour plusieurs morceaux n’est téléchargé qu’une fois.',
+    videoDialogHintEach:
+      'Rien de tout cela n’a encore été téléchargé. Cochez les morceaux dont vous voulez le clip ; chacun est enregistré à côté de son morceau. Un clip trouvé pour plusieurs morceaux est téléchargé pour chacun d’eux, comme le veulent les réglages.',
     videoFilter: 'Filtrer par morceau, artiste ou clip',
     videoSelectAll: 'Tout sélectionner ({count})',
     videoSelected: 'Sélectionnés : {count}',
@@ -1374,6 +1378,7 @@ export default {
       'Demandez les chiffres de stockage à un administrateur de ce serveur.',
     loadFailed: 'Impossible de charger les chiffres de stockage.',
     tileLibrary: 'Bibliothèque',
+    tileMusicVideos: 'Clips vidéo',
     tileAdded: {
       one: 'Ajouté le dernier jour',
       other: 'Ajouté en {count} jours',
@@ -1480,6 +1485,7 @@ export default {
     },
     kind: {
       audio: 'Titres',
+      music_videos: 'Clips vidéo',
       podcasts: 'Podcasts',
       lyrics: 'Paroles',
       images: 'Images',
@@ -2570,6 +2576,12 @@ export default {
     musicVideoQualityHint:
       'La hauteur maximale de l’image d’une vidéo enregistrée. Jusqu’en 1080p, c’est du H.264, que tous les lecteurs affichent. Au-delà, c’est du VP9 ou de l’AV1, que tous les lecteurs n’affichent pas, dans des fichiers plusieurs fois plus gros. Les vidéos déjà enregistrées restent telles quelles.',
     musicVideoQualityBest: 'La meilleure disponible',
+    musicVideoShared: 'Même clip pour plusieurs morceaux',
+    musicVideoSharedHint:
+      'Un single, son album et une compilation partagent souvent le même clip. Liens physiques : il est téléchargé une fois et les autres morceaux reçoivent le même fichier sous leur propre nom, sans place en plus (là où un lien est impossible, il est copié). Pour chaque morceau : chaque morceau télécharge sa propre copie.',
+    musicVideoSharedLink:
+      'Télécharger une fois, liens physiques pour les autres',
+    musicVideoSharedDownload: 'Télécharger pour chaque morceau',
     musicVideoLyric: 'Aussi les vidéos avec paroles',
     musicVideoLyricHint:
       'Quand un titre n’a pas de clip, sa vidéo avec paroles est enregistrée à la place. Désactivé : uniquement les clips. Les vidéos qui ne montrent qu’une image sur le titre (« Official Audio », visualiseur) ne sont jamais enregistrées.',

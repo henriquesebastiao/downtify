@@ -573,6 +573,8 @@ export default {
     yourLibrary: '내 라이브러리',
     openLibrary: '라이브러리 열기',
     size: '디스크 사용량',
+    musicVideos: '뮤직비디오',
+    musicVideosSize: '뮤직비디오 디스크 사용량',
     jumpBackIn: '다시 이어서 듣기',
     recentlyAdded: '최근 추가된 항목',
     playlists: '내 재생목록',
@@ -1194,6 +1196,8 @@ export default {
     videoDialogTitle: '찾은 뮤직비디오',
     videoDialogHint:
       '아직 아무것도 다운로드하지 않았습니다. 뮤직비디오를 받을 노래를 선택하세요. 각 뮤직비디오는 해당 노래 옆에 저장됩니다. 여러 노래에서 찾은 뮤직비디오는 한 번만 다운로드됩니다.',
+    videoDialogHintEach:
+      '아직 아무것도 다운로드하지 않았습니다. 뮤직비디오를 받을 노래를 선택하세요. 각 뮤직비디오는 해당 노래 옆에 저장됩니다. 여러 노래에서 찾은 뮤직비디오는 설정에 따라 노래마다 따로 다운로드됩니다.',
     videoFilter: '노래, 아티스트 또는 뮤직비디오로 필터',
     videoSelectAll: '모두 선택 ({count})',
     videoSelected: '선택됨: {count}',
@@ -1336,6 +1340,7 @@ export default {
     adminOnlyHint: '이 서버의 관리자에게 저장 공간 수치를 요청하세요.',
     loadFailed: '저장 공간 수치를 불러오지 못했습니다.',
     tileLibrary: '라이브러리',
+    tileMusicVideos: '뮤직비디오',
     tileAdded: {
       one: '최근 하루 동안 추가됨',
       other: '{count}일 동안 추가됨',
@@ -1438,6 +1443,7 @@ export default {
     },
     kind: {
       audio: '곡',
+      music_videos: '뮤직비디오',
       podcasts: '팟캐스트',
       lyrics: '가사',
       images: '이미지',
@@ -2486,6 +2492,11 @@ export default {
     musicVideoQualityHint:
       '저장되는 비디오 화면의 최대 높이입니다. 1080p까지는 모든 플레이어가 재생하는 H.264입니다. 그보다 높은 화면은 VP9 또는 AV1이며, 일부 플레이어에서는 재생되지 않고 파일도 몇 배 더 큽니다. 이미 저장된 비디오는 그대로 둡니다.',
     musicVideoQualityBest: '가능한 최고 화질',
+    musicVideoShared: '여러 노래에 같은 뮤직비디오',
+    musicVideoSharedHint:
+      '싱글, 앨범, 컴필레이션은 같은 뮤직비디오를 공유하는 경우가 많습니다. 하드 링크: 한 번만 다운로드하고 나머지 노래는 같은 파일을 자기 이름으로 받으며 추가 공간을 쓰지 않습니다(링크할 수 없는 곳에서는 복사합니다). 노래마다: 각 노래가 자기 사본을 다운로드합니다.',
+    musicVideoSharedLink: '한 번 다운로드하고 나머지는 하드 링크',
+    musicVideoSharedDownload: '노래마다 다운로드',
     musicVideoLyric: '가사 비디오도 포함',
     musicVideoLyricHint:
       '곡에 뮤직비디오가 없으면 대신 가사 비디오를 저장합니다. 끔: 뮤직비디오만. 곡에 이미지 하나만 보여 주는 업로드(“Official Audio”, 비주얼라이저)는 저장하지 않습니다.',
