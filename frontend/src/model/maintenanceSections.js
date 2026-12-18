@@ -11,6 +11,7 @@ export const SECTIONS = [
   { id: 'memory', labelKey: 'maintenance.memoryTitle', subEntry: false },
   { id: 'library-upgrade', labelKey: 'upgrade.title', subEntry: true },
   { id: 'youtube-upgrade', labelKey: 'youtubeUpgrade.title', subEntry: true },
+  { id: 'wrong-songs', labelKey: 'wrongSongs.title', subEntry: true },
   { id: 'low-bitrate', labelKey: 'lowBitrate.title', subEntry: true },
   { id: 'doctor', labelKey: 'doctor.title', subEntry: true },
   { id: 'loudness', labelKey: 'maintenance.sectionLoudness', subEntry: true },

@@ -37,6 +37,7 @@ Toda tarefa que verifica ou muda sua biblioteca inteira passa pela fila, de onde
 - a [atualização da biblioteca](library-upgrade.md), a varredura e a execução (letras, capas, tags e assim por diante);
 - [Melhorar downloads do YouTube](youtube-upgrade.md);
 - [Verificar de novo músicas sem cópia no slskd](youtube-upgrade.md#rechecking);
+- [Músicas erradas](wrong-songs.md): a verificação, Ouvir mais a fundo e Substituir agora;
 - toda tarefa do [Doctor](doctor.md), como a verificação de saúde, a busca por músicas quebradas, a conversão para MP3, as verificações do slskd e do Navidrome e a junção de duplicadas;
 - a busca por [bitrate baixo](low-bitrate-report.md) e a troca de músicas por cópias melhores;
 - a varredura de volume ([Normalização de volume](playback-normalization.md));

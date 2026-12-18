@@ -125,6 +125,7 @@ export default {
       'features/replace-audio.md': '替换音频',
       'features/low-bitrate-report.md': '低码率报告',
       'features/youtube-upgrade.md': '升级 YouTube 下载',
+      'features/wrong-songs.md': '错误的歌曲',
       'features/external-playlists.md': '导入现有播放列表',
       'features/m3u-export.md': '导出 M3U',
       'features/playlist-cover-art.md': '播放列表封面',
