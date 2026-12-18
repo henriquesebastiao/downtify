@@ -909,6 +909,123 @@ def test_a_completed_song_lands_in_the_same_album_and_folder(disk_library):
 # ── looking it up ───────────────────────────────────────────────────────
 
 
+# ── what a download would only duplicate ───────────────────────────────
+
+
+def _unowned(candidate, key: str) -> dict[str, Any]:
+    return {
+        t['name']: t.get(key) for t in candidate['tracks'] if not t['owned']
+    }
+
+
+def test_a_song_the_library_has_on_another_album_is_marked(library):
+    library.extend([
+        _row('Angel', 379),
+        # On a greatest hits, and as a single.
+        _row('Teardrop', 330, album='Collected'),
+        _row('Risingson', 299, album='Risingson'),
+        # Another recording on a live album.
+        _row('Exchange (Live)', 251, album='Live'),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _unowned(candidate, 'in_library') == {
+        'Risingson': f'{ARTIST}/Risingson/{ARTIST} - Risingson.mp3',
+        'Teardrop': f'{ARTIST}/Collected/{ARTIST} - Teardrop.mp3',
+        'Inertia Creeps': None,
+        'Exchange': None,
+        'Dissolved Girl': None,
+    }
+    assert 'tracklist_differs' not in candidate
+
+
+def test_a_song_hidden_from_a_user_is_not_held_for_them(library, monkeypatch):
+    library.extend([
+        _row('Angel', 379),
+        _row('Risingson', 299, album='Risingson'),
+    ])
+    hidden = HiddenRules(track_paths=frozenset({library[1]['file']}))
+    monkeypatch.setattr(access, 'hidden_rules', lambda: hidden)
+    monkeypatch.setattr(app_state.state, 'settings', {})
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    monkeypatch.setattr(album_completion, 'Lookup', catalogues.lookup)
+
+    def held_for(request):
+        result = library_routes.library_album_completion(
+            request, artist=ARTIST, album=ALBUM
+        )
+        tracks = result['candidates'][0]['tracks']
+        return [t['name'] for t in tracks if t.get('in_library')]
+
+    assert held_for(_request(5)) == []
+    assert held_for(_request(1, 'admin')) == ['Risingson']
+
+
+@pytest.mark.parametrize(
+    ('their_code', 'held'),
+    [('GBAAA9800002', False), ('GBAAA9800001', True), ('', True)],
+)
+def test_two_codes_tell_recordings_of_one_title_apart(
+    library, their_code, held
+):
+    library.extend([
+        _row('Angel', 379),
+        _row('Intro', 60, album='Earlier', isrc='GBAAA9800001'),
+    ])
+    edition = _edition('1', ALBUM, [('Intro', 61), *STANDARD[:2]])
+    edition['tracks'][0]['isrc'] = their_code
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert bool(candidate['tracks'][0].get('in_library')) is held
+
+
+def test_a_song_at_a_number_another_file_holds_is_marked(library):
+    library.extend([
+        _row('Angel', 379, track_number=1),
+        # A song of no edition at Inertia Creeps' number: another
+        # edition's track, or the same song under a title too far off.
+        _row('Interlude', 120, track_number=4),
+        _row('Exchange', 251, track_number=5),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _unowned(candidate, 'place_taken') == {
+        'Risingson': None,
+        'Teardrop': None,
+        'Inertia Creeps': f'{ARTIST}/{ALBUM}/{ARTIST} - Interlude.mp3',
+        'Dissolved Girl': None,
+    }
+    assert 'tracklist_differs' not in candidate
+
+
+def test_an_edition_whose_numbers_other_songs_hold_is_another_release(
+    library,
+):
+    library.extend([
+        _row('Rise', 292, track_number=1),
+        _row('Godly', 245, track_number=2),
+        _row('Legends', 238, track_number=3),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert candidate['owned_count'] == 0
+    assert candidate['tracklist_differs'] is True
+    assert sum(1 for t in candidate['tracks'] if t.get('place_taken')) == 3
+
+
+def test_an_edition_repeating_its_numbers_takes_no_places(library):
+    # Two discs: the files carry no disc to tell them apart.
+    library.extend([
+        _row('Angel', 379, track_number=1),
+        _row('Bonus', 200, track_number=2),
+    ])
+    edition = _edition('1', ALBUM, STANDARD)
+    for track, number in zip(edition['tracks'], [1, 2, 3, 1, 2, 3]):
+        track['track_number'] = number
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == ['Angel']
+    assert not any(t.get('place_taken') for t in candidate['tracks'])
+
+
 def test_no_listing_answers_no_candidates(library):
     library.append(_row('Angel', 379))
     catalogues = FakeCatalogues()

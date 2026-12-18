@@ -1526,6 +1526,8 @@ export default {
     },
     otherVersionHint:
       'Another version: the song is on this album at its track number, with another length (often the audio of the music video). It isn’t ticked, because a download would land next to that file. Compare plays both; then keep yours or replace its audio.',
+    inLibraryElsewhere: 'Already in your library: {place}',
+    placeTaken: 'At this number in your album: {file}',
     download: { one: 'Download {count} song', other: 'Download {count} songs' },
     notFound: "Downtify couldn't find this album",
     notFoundBody:
@@ -4163,10 +4165,21 @@ export default {
       },
       downloadTitle: 'Download the missing songs?',
       downloadBody:
-        'Songs to download: {songs}, from albums: {count}. They download from your sources in your order and join their album (and its folder), as Complete album does. Songs the library got since the check are skipped.',
+        'Songs to download: {songs}, from albums: {count}. They download from your sources in your order and join their album (and its folder), as Complete album does. Songs the library got since the check are skipped, and so is a song it already has on another album or at that number, or that another of these albums brings.',
       downloadConfirm: 'Download',
       queuedToast: 'Songs queued: {count} (albums: {albums}).',
       skippedOwned: 'Already in the library since the check: {count}.',
+      skippedHeld: 'Left out, you’d have them twice: {count}.',
+      held: {
+        one: '{count} already in your library',
+        other: '{count} already in your library',
+      },
+      taken: {
+        one: '{count} at a number another song of the album holds',
+        other: '{count} at numbers other songs of the album hold',
+      },
+      tracklistDiffers:
+        'This edition’s track list doesn’t fit your files: review it to pick another.',
       failedAlbums: 'Not queued: {names}.',
       badge: '{count} incomplete',
       viewMissing: 'Missing songs ({count})',

@@ -1555,6 +1555,8 @@ export default {
     },
     otherVersionHint:
       'Otra versión: la canción está en este álbum en su número de pista, con otra duración (a menudo el audio del videoclip). No está marcada porque una descarga quedaría junto a ese archivo. Un administrador puede reemplazar el audio del archivo en su lugar.',
+    inLibraryElsewhere: 'Ya está en tu biblioteca: {place}',
+    placeTaken: 'En este número de tu álbum: {file}',
     download: {
       one: 'Descargar {count} canción',
       other: 'Descargar {count} canciones',
@@ -4283,6 +4285,17 @@ export default {
       downloadConfirm: 'Descargar',
       queuedToast: 'Canciones en cola: {count} (álbumes: {albums}).',
       skippedOwned: 'Ya en la biblioteca desde la comprobación: {count}.',
+      skippedHeld: 'Omitidas, las tendrías dos veces: {count}.',
+      held: {
+        one: '{count} ya en tu biblioteca',
+        other: '{count} ya en tu biblioteca',
+      },
+      taken: {
+        one: '{count} en un número que ocupa otra canción del álbum',
+        other: '{count} en números que ocupan otras canciones del álbum',
+      },
+      tracklistDiffers:
+        'La lista de canciones de esta edición no coincide con tus archivos: revísala para elegir otra.',
       failedAlbums: 'No puestos en cola: {names}.',
       badge: '{count} incompletos',
       viewMissing: 'Canciones que faltan ({count})',

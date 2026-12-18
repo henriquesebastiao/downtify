@@ -1432,6 +1432,8 @@ export default {
     },
     otherVersionHint:
       '其他版本：这首歌曲已在此专辑的对应曲目位置上，但时长不同（通常是音乐视频的音频）。它未被勾选，因为下载后会出现在该文件旁边。管理员可以改为替换该文件的音频。',
+    inLibraryElsewhere: '已在音乐库中：{place}',
+    placeTaken: '专辑中此编号已有：{file}',
     download: { one: '下载 {count} 首歌曲', other: '下载 {count} 首歌曲' },
     notFound: 'Downtify 找不到这张专辑',
     notFoundBody:
@@ -3954,6 +3956,17 @@ export default {
       downloadConfirm: '下载',
       queuedToast: '已加入队列的歌曲：{count}（专辑：{albums}）。',
       skippedOwned: '检查之后已在音乐库中：{count}。',
+      skippedHeld: '已略过，否则会重复：{count}。',
+      held: {
+        one: '{count} 首已在音乐库中',
+        other: '{count} 首已在音乐库中',
+      },
+      taken: {
+        one: '{count} 首的编号已被专辑中其他歌曲占用',
+        other: '{count} 首的编号已被专辑中其他歌曲占用',
+      },
+      tracklistDiffers:
+        '此版本的曲目列表与你的文件不符：请查看并选择其他版本。',
       failedAlbums: '未加入队列：{names}。',
       badge: '{count} 张不完整',
       viewMissing: '缺少的歌曲（{count}）',

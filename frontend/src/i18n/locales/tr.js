@@ -1539,6 +1539,8 @@ export default {
     },
     otherVersionHint:
       'Başka sürüm: parça bu albümde kendi sırasında, ama farklı bir uzunlukta duruyor (çoğu zaman müzik videosunun sesi). İşaretli değil, çünkü indirilirse bu dosyanın yanına eklenir. Bunun yerine bir yönetici dosyanın sesini değiştirebilir.',
+    inLibraryElsewhere: 'Zaten kitaplığında: {place}',
+    placeTaken: 'Albümünde bu numarada: {file}',
     download: { one: '{count} parçayı indir', other: '{count} parçayı indir' },
     notFound: 'Downtify bu albümü bulamadı',
     notFoundBody:
@@ -4222,6 +4224,17 @@ export default {
       downloadConfirm: 'İndir',
       queuedToast: 'Sıraya eklenen şarkılar: {count} (albümler: {albums}).',
       skippedOwned: 'Kontrolden beri zaten kitaplıkta: {count}.',
+      skippedHeld: 'Dışarıda bırakıldı, iki kez olurdu: {count}.',
+      held: {
+        one: '{count} zaten kitaplığında',
+        other: '{count} zaten kitaplığında',
+      },
+      taken: {
+        one: '{count} albümün başka bir şarkısının tuttuğu numarada',
+        other: '{count} albümün başka şarkılarının tuttuğu numaralarda',
+      },
+      tracklistDiffers:
+        'Bu sürümün parça listesi dosyalarına uymuyor: başka birini seçmek için incele.',
       failedAlbums: 'Sıraya eklenmedi: {names}.',
       badge: '{count} eksik',
       viewMissing: 'Eksik parçalar ({count})',

@@ -1568,6 +1568,8 @@ export default {
     },
     otherVersionHint:
       'Altra versione: il brano è in questo album al suo numero di traccia, con un’altra durata (spesso l’audio del video musicale). Non è spuntato perché un download finirebbe accanto a quel file. Un amministratore può invece sostituire l’audio del file.',
+    inLibraryElsewhere: 'Già nella tua libreria: {place}',
+    placeTaken: 'A questo numero nel tuo album: {file}',
     download: { one: 'Scarica {count} brano', other: 'Scarica {count} brani' },
     notFound: 'Downtify non ha trovato questo album',
     notFoundBody:
@@ -4273,6 +4275,17 @@ export default {
       downloadConfirm: 'Scarica',
       queuedToast: 'Brani in coda: {count} (album: {albums}).',
       skippedOwned: 'Già nella libreria dopo il controllo: {count}.',
+      skippedHeld: 'Esclusi, li avresti due volte: {count}.',
+      held: {
+        one: '{count} già nella tua libreria',
+        other: '{count} già nella tua libreria',
+      },
+      taken: {
+        one: '{count} a un numero occupato da un altro brano dell’album',
+        other: '{count} a numeri occupati da altri brani dell’album',
+      },
+      tracklistDiffers:
+        'La tracklist di questa edizione non corrisponde ai tuoi file: rivedila per sceglierne un’altra.',
       failedAlbums: 'Non messi in coda: {names}.',
       badge: '{count} incompleti',
       viewMissing: 'Brani mancanti ({count})',

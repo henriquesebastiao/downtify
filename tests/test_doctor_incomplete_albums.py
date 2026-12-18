@@ -849,6 +849,7 @@ def test_download_queues_what_each_album_lacks_tagged_to_join_it(doctor):
     assert answer['queued'] == 6
     assert answer['albums'] == 2
     assert answer['skipped_owned'] == 0
+    assert answer['skipped_held'] == 0
     assert answer['failed'] == []
     (batch,) = doctor['queued']
     assert not batch['url']
@@ -954,6 +955,65 @@ def test_not_interested_takes_an_album_off_both_lists(doctor):
     assert 'Dummy' not in [a['title'] for a in result['albums']]
     assert result['to_check'] == []
     assert result['counts']['other_versions'] == 0
+
+
+def test_download_leaves_out_what_it_would_only_duplicate(doctor):
+    doctor['entries'].extend([
+        # Risingson as a single.
+        _row('Massive Attack', 'Risingson', 'Risingson', 299),
+        # Mezzanine's track 4 holds a song of no edition.
+        _row('Massive Attack', 'Mezzanine', 'Interlude', 120, track_number=4),
+    ])
+    _scan()
+    row = _verdicts(doctor_routes._last_albums())[
+        ('Massive Attack', 'Mezzanine')
+    ]
+    assert (row['missing'], row['held'], row['taken']) == (4, 1, 1)
+    assert row['to_download'] == 2
+    answer = _download({'artist': 'Massive Attack', 'album': 'Mezzanine'})
+    assert answer['queued'] == 2
+    assert answer['skipped_held'] == 2
+    songs = doctor['queued'][0]['songs']
+    assert sorted(s['name'] for s in songs) == ['Dissolved Girl', 'Exchange']
+    assert not any('in_library' in s or 'place_taken' in s for s in songs)
+
+
+def test_a_song_two_picked_albums_lack_is_queued_once(doctor):
+    doctor['catalogue'].editions['6'] = _edition(
+        '6', 'Portishead', 'Roseland', [('Strangers', 238), ('Roads', 300)]
+    )
+    doctor['entries'].append(_row('Portishead', 'Roseland', 'Roads', 301))
+    _scan()
+    answer = _download(
+        {'artist': 'Portishead', 'album': 'Dummy'},
+        {'artist': 'Portishead', 'album': 'Roseland'},
+    )
+    assert answer['queued'] == 2
+    assert answer['skipped_held'] == 1
+    assert list(answer['album_songs'].values()) == [2]
+    names = sorted(s['name'] for s in doctor['queued'][0]['songs'])
+    assert names == ['Mysterons', 'Strangers']
+
+
+def test_an_edition_that_is_another_release_downloads_nothing():
+    entries = [
+        _row('Tommee Profitt', 'Cinematic Songs', 'Rise', 292, track_number=1),
+        _row(
+            'Tommee Profitt', 'Cinematic Songs', 'Godly', 245, track_number=2
+        ),
+    ]
+    catalogue = Catalogue([
+        _edition(
+            '5',
+            'Tommee Profitt',
+            'Cinematic Songs',
+            [('Hero', 231), ('Tomorrow We Fight', 200), ('We Runnin', 231)],
+        )
+    ])
+    (album,) = _check(entries, catalogue)['albums']
+    assert (album['owned'], album['missing'], album['taken']) == (0, 3, 2)
+    assert album['tracklist_differs'] is True
+    assert album['to_download'] == 0
 
 
 def test_download_takes_only_albums_and_editions_the_check_found(doctor):

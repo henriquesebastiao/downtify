@@ -6,6 +6,7 @@ import {
   downloadPayload,
   downloadToast,
   editionLabel,
+  heldNote,
   markQueued,
   missingAlbums,
   otherVersionAlbums,
@@ -15,6 +16,7 @@ import {
   settleKept,
   stillPicked,
   summaryCounts,
+  toDownload,
   viewOptions,
   withoutAlbums,
 } from '../lib/incompleteAlbums'
@@ -272,5 +274,48 @@ describe('albums to check', () => {
       other_versions: 0,
       ignored: 3,
     })
+  })
+})
+
+describe('songs Download leaves out', () => {
+  const held = album('h', 3, { held: 2, taken: 1, to_download: 0 })
+  const some = album('s', 3, { held: 1, to_download: 2 })
+  const other = album('o', 3, {
+    taken: 3,
+    tracklist_differs: true,
+    to_download: 0,
+  })
+
+  it('picks only albums with something to download', () => {
+    expect(pickable([held, some, other]).map((a) => a.key)).toEqual(['s'])
+  })
+
+  it('counts only the songs Download fetches', () => {
+    expect(selectionCounts([held, some], new Set(['h', 's']))).toEqual({
+      albums: 1,
+      songs: 2,
+    })
+  })
+
+  it('takes the missing songs from a check made before', () => {
+    expect(toDownload(album('x', 3))).toBe(3)
+  })
+
+  it('says what is left out', () => {
+    expect(heldNote(held, t)).toBe(
+      '2 already in your library · 1 at a number another song of the album holds'
+    )
+    expect(heldNote(other, t)).toBe(
+      'This edition’s track list doesn’t fit your files: review it to pick another.'
+    )
+    expect(heldNote(album('x', 3), t)).toBe('')
+  })
+
+  it('counts the songs left out after a download', () => {
+    const { text } = downloadToast(
+      { queued: 2, albums: 1, skipped_held: 3, failed: [] },
+      t
+    )
+    expect(text).toContain('Left out, you’d have them twice: 3.')
   })
 })

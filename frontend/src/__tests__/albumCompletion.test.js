@@ -10,6 +10,7 @@ import {
   editionOptions,
   fileOrigin,
   formatLabel,
+  heldLabel,
   lengthText,
   missingKeys,
   otherVersionNote,
@@ -337,5 +338,49 @@ describe('compare', () => {
     expect(completionSongs(kept.candidates[1], missingKeys(OTHER))).toEqual([
       expect.objectContaining({ name: 'Inertia Creeps' }),
     ])
+  })
+})
+
+describe('songs a download would only duplicate', () => {
+  const HELD = {
+    ...EDITION,
+    tracks: [
+      track('Angel', 1, true),
+      track('Risingson', 2, false, {
+        in_library: 'Massive Attack/Collected/03 - Risingson.mp3',
+      }),
+      track('Teardrop', 3, true),
+      track('Inertia Creeps', 4, false, {
+        place_taken: 'Massive Attack/Mezzanine/04 - Interlude.opus',
+      }),
+      track('Exchange', 5, false),
+    ],
+  }
+
+  it('are not ticked at first', () => {
+    expect([...missingKeys(HELD)]).toEqual([trackKey(HELD.tracks[4], 4)])
+  })
+
+  it('say where the song already is', () => {
+    expect(heldLabel(HELD.tracks[1], t)).toBe(
+      'Already in your library: Collected'
+    )
+    expect(heldLabel(HELD.tracks[3], t)).toBe(
+      'At this number in your album: 04 - Interlude'
+    )
+    expect(heldLabel(HELD.tracks[4], t)).toBe('')
+  })
+
+  it('go without their marks when ticked by hand', () => {
+    const every = new Set(HELD.tracks.map((tr, i) => trackKey(tr, i)))
+    const songs = completionSongs(HELD, every)
+    expect(songs.map((s) => s.name)).toEqual([
+      'Risingson',
+      'Inertia Creeps',
+      'Exchange',
+    ])
+    expect(songs.some((s) => 'in_library' in s || 'place_taken' in s)).toBe(
+      false
+    )
   })
 })
