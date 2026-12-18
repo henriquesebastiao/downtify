@@ -20,7 +20,20 @@
         >
           {{ t('maintenance.details') }}
         </UiButton>
-        <UiButton variant="plain" size="sm" :to="jobLink(job)">
+        <!-- Stops it here; a job the board can't stop links to its section,
+             where its own controls are. -->
+        <UiButton
+          v-if="job.stoppable"
+          data-stop
+          variant="secondary"
+          size="sm"
+          icon="x"
+          :loading="busy"
+          @click="emit('stop')"
+        >
+          {{ t('maintenance.stop') }}
+        </UiButton>
+        <UiButton v-else variant="plain" size="sm" :to="jobLink(job)">
           {{ t('maintenance.pauseStop') }}
         </UiButton>
       </div>
@@ -50,7 +63,10 @@ import { stepText, timeLeft } from '/src/model/maintenance'
 
 const props = defineProps({
   job: { type: Object, required: true },
+  // Its Stop is being sent.
+  busy: { type: Boolean, default: false },
 })
+const emit = defineEmits(['stop'])
 const { t } = useI18n()
 
 const percent = computed(() => {

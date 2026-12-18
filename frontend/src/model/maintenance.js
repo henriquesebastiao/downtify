@@ -76,6 +76,23 @@ export function errorText(job, translate = t) {
   return job?.error || ''
 }
 
+/**
+ * Why a start the page asked for was refused (the answer's ``detail``):
+ * the Doctor's message for its codes (no formats picked, a check to run
+ * again first), else the server's words, else a plain "couldn't start".
+ */
+export function startErrorText(detail, translate = t) {
+  if (detail?.code === 'doctor_busy') return translate('maintenance.doctorBusy')
+  const said = errorText(
+    {
+      error_code: detail?.code,
+      error: typeof detail === 'string' ? detail : '',
+    },
+    translate
+  )
+  return said || translate('maintenance.startFailed')
+}
+
 /** How full the memory budget is, in whole percent; null if unknown. */
 export function memoryPercent(memory) {
   if (!memory || !memory.budget || memory.used == null) return null
@@ -188,6 +205,15 @@ async function moveRun(runId, position) {
   }
 }
 
+/** Stop the job a running run started, then read again. */
+async function stopRun(runId) {
+  try {
+    await API.stopMaintenanceRun(runId)
+  } finally {
+    await load()
+  }
+}
+
 /** Pause or resume the queue, then read again. */
 async function setPaused(paused) {
   await API.pauseMaintenance(paused)
@@ -267,6 +293,7 @@ export function useMaintenance({ fast = false } = {}) {
     start,
     remove,
     moveRun,
+    stopRun,
     setPaused,
     setFocus,
     badge,

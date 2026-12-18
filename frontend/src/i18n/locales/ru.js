@@ -469,6 +469,9 @@ export default {
     runningTitle: 'Выполняется сейчас',
     details: 'Подробнее',
     pauseStop: 'Пауза или остановка',
+    stop: 'Остановить',
+    stopping: 'Остановится после текущего элемента',
+    stopFailed: 'Не удалось остановить',
     waitingTitle: 'В очереди',
     remove: 'Убрать',
     removeFailed: 'Не удалось убрать',
@@ -535,6 +538,16 @@ export default {
     sharpenNever: 'В списке недавних запусков его нет.',
     sharpenNow: 'Улучшить сейчас',
     sharpenDaily: 'Запускается само раз в сутки.',
+    sharpenCounting: 'Проверено {done} из {total} изображений',
+    sharpenCounted: 'Последний проход проверил {done} из {total} изображений',
+    sharpenCounts:
+      '{replaced} стали чётче · {kept} уже самые чёткие · {skipped} пропущено',
+    sharpenStoppedAsked:
+      'Остановлено вручную. Следующий проход продолжит: проверенные исполнители ждут 30 дней.',
+    sharpenStoppedSettings:
+      'Остановлено, потому что настройки изображений исполнителей выключены.',
+    sharpenSteppedAside:
+      'Уступил очередь ожидающей задаче. Следующий ежедневный проход продолжит примерно отсюда.',
     settingOn: 'Вкл.',
     settingOff: 'Выкл.',
     sectionAiHelper: 'ИИ-помощник',

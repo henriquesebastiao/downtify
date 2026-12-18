@@ -71,6 +71,7 @@ const api = vi.hoisted(() => ({
   moveMaintenanceRun: vi.fn(),
   pauseMaintenance: vi.fn(),
   removeMaintenanceRun: vi.fn(),
+  stopMaintenanceRun: vi.fn(),
 }))
 vi.mock('/src/model/api', () => ({ default: api }))
 vi.mock('/src/model/auth', async () => {
@@ -87,9 +88,11 @@ import {
   errorText,
   notifyWaiting,
   queueState,
+  startErrorText,
   stepText,
   useMaintenance,
 } from '/src/model/maintenance'
+import { t } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { jobLink } from '/src/lib/jobLink'
 import viewSource from '../views/MaintenanceView.vue?raw'
@@ -407,6 +410,14 @@ describe('board actions', () => {
     expect(api.maintenance).toHaveBeenCalledTimes(1)
   })
 
+  it('stopRun posts the stop and reads the queue again', async () => {
+    api.stopMaintenanceRun.mockResolvedValue({ data: { stopping: 'r1' } })
+    const { stopRun } = useMaintenance()
+    await stopRun('r1')
+    expect(api.stopMaintenanceRun).toHaveBeenCalledWith('r1')
+    expect(api.maintenance).toHaveBeenCalledTimes(1)
+  })
+
   it('setPaused posts the choice', async () => {
     api.pauseMaintenance.mockResolvedValue({ data: { paused: true } })
     const { setPaused } = useMaintenance()
@@ -447,6 +458,22 @@ describe('final fixes', () => {
       errorText({ error: 'Something broke', error_code: 'no_such_code' })
     ).toBe('Something broke')
     expect(errorText({ error: 'Plain' })).toBe('Plain')
+  })
+
+  it('a refused start says why, in words', () => {
+    expect(startErrorText({ code: 'formats_none' })).toBe(
+      'Pick at least one format.'
+    )
+    expect(startErrorText({ code: 'doctor_busy' })).toBe(
+      t('maintenance.doctorBusy')
+    )
+    expect(startErrorText('Loudness is already running')).toBe(
+      'Loudness is already running'
+    )
+    expect(startErrorText({ code: 'no_such_code' })).toBe(
+      t('maintenance.startFailed')
+    )
+    expect(startErrorText(undefined)).toBe(t('maintenance.startFailed'))
   })
 
   it('a Doctor step key is said in words; an unknown one is not shown', () => {
@@ -540,5 +567,44 @@ describe('job links', () => {
   it('the Maintenance page opens jobs by their section', () => {
     expect(viewSource).not.toContain(':to="{ name: job.screen }"')
     expect(viewSource.match(/:to="jobLink\(job\)"/g)).toHaveLength(2)
+  })
+})
+
+describe("the running row's Stop", () => {
+  async function row(job) {
+    const { default: actual } = await vi.importActual(
+      '/src/components/maintenance/JobRow.vue'
+    )
+    return mount(forClient(actual, JobRowReal), { job })
+  }
+  const base = {
+    key: 'k',
+    run_id: 'r1',
+    title: 'Sharpen artist pictures',
+    done: 3,
+    total: 10,
+    screen: 'Maintenance',
+    section: 'artist-pictures',
+  }
+
+  it('a stoppable job gets a Stop button, not a link', async () => {
+    const r = await row({ ...base, stoppable: true })
+    const stop = r.buttons().find((b) => 'data-stop' in b.props)
+    expect(stop).toBeTruthy()
+    expect(stop.props.to).toBeUndefined()
+    expect(typeof stop.props.onClick).toBe('function')
+    r.unmount()
+  })
+
+  it('a job the board cannot stop links to its section', async () => {
+    const r = await row({ ...base, stoppable: false })
+    expect(r.buttons().some((b) => 'data-stop' in b.props)).toBe(false)
+    expect(r.buttons().filter((b) => b.props.to).length).toBe(2)
+    r.unmount()
+  })
+
+  it("the board passes a row's Stop on with its job", () => {
+    expect(boardSource).toContain('@stop="emit(\'stop\', job)"')
+    expect(viewSource).toContain('@stop="stop"')
   })
 })

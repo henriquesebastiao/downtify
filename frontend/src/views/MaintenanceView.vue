@@ -43,6 +43,7 @@
           :focus-busy="focusBusy"
           @move="move"
           @remove="drop"
+          @stop="stop"
           @pause="pause"
           @focus="switchFocus"
         />
@@ -187,6 +188,7 @@ import {
   isWaiting,
   notifyWaiting,
   queueState,
+  startErrorText,
   useMaintenance,
 } from '/src/model/maintenance'
 import {
@@ -211,6 +213,7 @@ const {
   start,
   remove,
   moveRun,
+  stopRun,
   setPaused,
   setFocus,
 } = useMaintenance({ fast: true })
@@ -435,16 +438,7 @@ async function begin(kind) {
     if (isWaiting(res)) notifyWaiting(res)
     else ui.toast(t('maintenance.started'), { kind: 'success' })
   } catch (err) {
-    const detail = err?.response?.data?.detail
-    const busy = detail?.code === 'doctor_busy'
-    ui.toast(
-      busy
-        ? t('maintenance.doctorBusy')
-        : typeof detail === 'string'
-          ? detail
-          : t('maintenance.startFailed'),
-      { kind: 'error' }
-    )
+    ui.toast(startErrorText(err?.response?.data?.detail), { kind: 'error' })
   } finally {
     starting.value = ''
   }
@@ -468,6 +462,18 @@ async function move(job, position) {
   } catch {
     // It started or was taken out since the page last looked.
     ui.toast(t('maintenance.moveFailed'), { kind: 'error' })
+  } finally {
+    busy.value = ''
+  }
+}
+
+async function stop(job) {
+  busy.value = job.run_id
+  try {
+    await stopRun(job.run_id)
+    ui.toast(t('maintenance.stopping'), { kind: 'success' })
+  } catch {
+    ui.toast(t('maintenance.stopFailed'), { kind: 'error' })
   } finally {
     busy.value = ''
   }

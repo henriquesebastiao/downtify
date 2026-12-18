@@ -44,7 +44,13 @@
         >
           {{ t('maintenance.runningTitle') }}
         </p>
-        <JobRow v-for="job in queued" :key="job.key" :job="job" />
+        <JobRow
+          v-for="job in queued"
+          :key="job.key"
+          :job="job"
+          :busy="busy === job.run_id"
+          @stop="emit('stop', job)"
+        />
       </div>
 
       <ol class="flex flex-col divide-y divide-line">
@@ -137,7 +143,7 @@ const props = defineProps({
   // Focus mode is being saved.
   focusBusy: { type: Boolean, default: false },
 })
-const emit = defineEmits(['move', 'remove', 'pause', 'focus'])
+const emit = defineEmits(['move', 'remove', 'pause', 'focus', 'stop'])
 const { t } = useI18n()
 
 // Jobs on the queue run one at a time; other library tasks (a backup,

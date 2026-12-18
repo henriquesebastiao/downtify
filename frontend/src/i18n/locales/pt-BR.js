@@ -420,6 +420,9 @@ export default {
     runningTitle: 'Em andamento',
     details: 'Detalhes',
     pauseStop: 'Pausar ou parar',
+    stop: 'Parar',
+    stopping: 'Parando depois do item atual',
+    stopFailed: 'Não foi possível parar',
     waitingTitle: 'Na fila',
     remove: 'Remover',
     removeFailed: 'Não foi possível remover',
@@ -486,6 +489,16 @@ export default {
     sharpenNever: 'Nenhuma execução na lista recente.',
     sharpenNow: 'Melhorar agora',
     sharpenDaily: 'Roda sozinha uma vez por dia.',
+    sharpenCounting: '{done} de {total} imagens verificadas',
+    sharpenCounted: 'A última passada verificou {done} de {total} imagens',
+    sharpenCounts:
+      '{replaced} mais nítidas · {kept} já as mais nítidas · {skipped} puladas',
+    sharpenStoppedAsked:
+      'Parado manualmente. A próxima passada continua: artistas já verificados esperam 30 dias.',
+    sharpenStoppedSettings:
+      'Parado porque as configurações de imagens de artistas foram desligadas.',
+    sharpenSteppedAside:
+      'Deu a vez a uma tarefa na fila. A próxima passada diária continua mais ou menos daqui.',
     settingOn: 'Ativado',
     settingOff: 'Desativado',
     sectionAiHelper: 'Assistente de IA',

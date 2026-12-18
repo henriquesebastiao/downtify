@@ -412,6 +412,9 @@ export default {
     runningTitle: '지금 실행 중',
     details: '자세히',
     pauseStop: '일시 중지 또는 중지',
+    stop: '중지',
+    stopping: '현재 항목을 마친 뒤 중지합니다',
+    stopFailed: '중지하지 못했습니다',
     waitingTitle: '대기 중',
     remove: '제거',
     removeFailed: '제거하지 못했어요',
@@ -477,6 +480,15 @@ export default {
     sharpenNever: '최근 목록에 실행 기록이 없습니다.',
     sharpenNow: '지금 선명하게',
     sharpenDaily: '하루에 한 번 자동으로 실행됩니다.',
+    sharpenCounting: '{total}개 중 {done}개 사진 확인',
+    sharpenCounted: '마지막 실행에서 {total}개 중 {done}개 사진 확인',
+    sharpenCounts:
+      '{replaced}개 더 선명하게 · {kept}개 이미 가장 선명함 · {skipped}개 건너뜀',
+    sharpenStoppedAsked:
+      '직접 중지했습니다. 다음 실행에서 이어집니다: 이미 확인한 아티스트는 30일 동안 다시 보지 않습니다.',
+    sharpenStoppedSettings: '아티스트 사진 설정이 꺼져서 중지했습니다.',
+    sharpenSteppedAside:
+      '대기 중인 작업에 차례를 양보했습니다. 다음 매일 실행이 대략 여기서부터 이어집니다.',
     settingOn: '켬',
     settingOff: '끔',
     sectionAiHelper: 'AI 도우미',

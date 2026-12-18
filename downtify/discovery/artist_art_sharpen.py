@@ -205,35 +205,63 @@ def sharpen_all(
     kinds: tuple[str, ...],
     should_stop: Callable[[], bool] = lambda: False,
     pause: float = PAUSE_SECONDS,
+    on_progress: Optional[Callable[[int, int, dict[str, int]], None]] = None,
+    still_wanted: Callable[[str], bool] = lambda kind: True,
 ) -> dict[str, int]:
     """One pass over every saved picture of *kinds*; returns counts of
-    :data:`REPLACED`/:data:`KEPT`/:data:`SKIPPED`."""
+    :data:`REPLACED`/:data:`KEPT`/:data:`SKIPPED`.
+
+    *on_progress* is told ``(done, total, counts)`` once the pictures are
+    listed and after each one. A kind *still_wanted* no longer wants (its
+    "Automatically get" setting was switched off meanwhile) is left
+    alone from then on: its pictures count as done, not looked at.
+    """
 
     counts = {REPLACED: 0, KEPT: 0, SKIPPED: 0}
-    for kind in kinds:
-        for path in list(_saved_pictures(download_dir, kind)):
-            if should_stop():
-                return counts
-            name = _artist_name(download_dir, path, kind)
-            if not name:
-                counts[SKIPPED] += 1
-                continue
-            try:
-                outcome = sharpen_one(download_dir, name, kind)
-            except Exception:
-                logger.opt(exception=True).debug(
-                    'Sharper artist {} for {!r} failed', kind, name
-                )
-                outcome = KEPT
-            counts[outcome] += 1
-            if outcome != SKIPPED and pause:
-                time.sleep(pause)
+    todo = [
+        (kind, path)
+        for kind in kinds
+        for path in list(_saved_pictures(download_dir, kind))
+    ]
+    total = len(todo)
+    done = 0
+
+    def tell() -> None:
+        if on_progress is not None:
+            on_progress(done, total, dict(counts))
+
+    tell()
+    for kind, path in todo:
+        if should_stop():
+            return counts
+        done += 1
+        if not still_wanted(kind):
+            tell()
+            continue
+        name = _artist_name(download_dir, path, kind)
+        if not name:
+            counts[SKIPPED] += 1
+            tell()
+            continue
+        try:
+            outcome = sharpen_one(download_dir, name, kind)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Sharper artist {} for {!r} failed', kind, name
+            )
+            outcome = KEPT
+        counts[outcome] += 1
+        tell()
+        if outcome != SKIPPED and pause:
+            time.sleep(pause)
     return counts
 
 
-#: The latest pass, for the Maintenance page: ``{id, active, replaced,
-#: kept, skipped, error}``.
+#: The latest pass, for the Maintenance page: ``{id, active, done,
+#: total, replaced, kept, skipped, stopped, error}``.
 _run: Optional[dict[str, Any]] = None
+#: Set by :func:`stop`: the running pass ends after the picture it is on.
+_stop = False
 
 
 def run_report() -> Optional[dict[str, Any]]:
@@ -246,41 +274,92 @@ def running() -> bool:
     return bool(_run is not None and _run.get('active'))
 
 
+def stop() -> bool:
+    """Ask the running pass to end after the picture it is on. Whether
+    one was running."""
+
+    global _stop
+    if not running():
+        return False
+    _stop = True
+    return True
+
+
 def start_pass(
-    download_dir: Path, kinds: tuple[str, ...], spawn: Callable[..., Any]
+    download_dir: Path,
+    kinds: tuple[str, ...],
+    spawn: Callable[..., Any],
+    still_wanted: Callable[[str], bool] = lambda kind: True,
+    step_aside: Callable[[], bool] = lambda: False,
 ) -> dict[str, Any]:
     """Start one pass in the background (*spawn* makes the task on the
-    event loop); it is :func:`running` from now until it ends."""
+    event loop); it is :func:`running` from now until it ends.
 
-    global _run
+    *still_wanted* is asked before each picture whether its kind may
+    still be saved (see :func:`sharpen_all`). *step_aside* is asked too:
+    when it says so, the pass ends there so a job waiting behind it gets
+    its turn (artists looked at are noted, so the next pass goes on from
+    about where this one stopped)."""
+
+    global _run, _stop
+    _stop = False
     run: dict[str, Any] = {
         'id': uuid.uuid4().hex[:12],
         'active': True,
+        'done': 0,
+        'total': 0,
         REPLACED: 0,
         KEPT: 0,
         SKIPPED: 0,
+        'stopped': '',
         'error': '',
     }
     _run = run
     spawn(
-        _pass(run, Path(download_dir), kinds),
+        _pass(run, Path(download_dir), kinds, still_wanted, step_aside),
         name='artist-art-sharpen-pass',
     )
     return {'started': True}
 
 
 async def _pass(
-    run: dict[str, Any], download_dir: Path, kinds: tuple[str, ...]
+    run: dict[str, Any],
+    download_dir: Path,
+    kinds: tuple[str, ...],
+    still_wanted: Callable[[str], bool] = lambda kind: True,
+    step_aside: Callable[[], bool] = lambda: False,
 ) -> None:
+    def should_stop() -> bool:
+        if _stop:
+            run['stopped'] = 'asked'
+        elif not any(still_wanted(kind) for kind in kinds):
+            run['stopped'] = 'settings_off'
+        elif step_aside():
+            run['stopped'] = 'step_aside'
+        return bool(run['stopped'])
+
+    def on_progress(done: int, total: int, counts: dict[str, int]) -> None:
+        run.update(counts)
+        run['done'] = done
+        run['total'] = total
+
     try:
-        counts = await asyncio.to_thread(sharpen_all, download_dir, kinds)
+        counts = await asyncio.to_thread(
+            sharpen_all,
+            download_dir,
+            kinds,
+            should_stop=should_stop,
+            on_progress=on_progress,
+            still_wanted=still_wanted,
+        )
         run.update(counts)
         if counts[REPLACED] or counts[KEPT]:
             logger.info(
                 'Artist pictures: {} made sharper, {} already the '
-                'sharpest found',
+                'sharpest found{}',
                 counts[REPLACED],
                 counts[KEPT],
+                f' (stopped: {run["stopped"]})' if run['stopped'] else '',
             )
     except Exception as exc:
         logger.opt(exception=True).warning(
@@ -310,7 +389,9 @@ async def sharpen_loop(
         download_dir = get_download_dir()
         if kinds and download_dir and not settings.get('library_only'):
             try:
-                gate.queue_scheduled_or_start('artist_art_sharpen', {})
+                gate.queue_scheduled_or_start(
+                    'artist_art_sharpen', {'daily': True}
+                )
             except Exception:
                 logger.opt(exception=True).warning(
                     'Artist pictures: the sharpness check did not start'
