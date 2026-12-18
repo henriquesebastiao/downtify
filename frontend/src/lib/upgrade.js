@@ -6,8 +6,8 @@ export const CATEGORIES = ['artwork', 'lyrics', 'metadata']
 // Opt-in kinds a scan only looks for when asked: ISRCs for older
 // files (from Deezer, or by their sound with AcoustID), ReplayGain tags,
 // music videos for songs without one (looked up, then downloaded), a
-// check of the saved ones by their YouTube titles, and Deemix's
-// replacement audio.
+// check of the saved ones by their YouTube titles, the files for media
+// servers next to them, and Deemix's replacement audio.
 const SUPPORTED_CATEGORIES = [
   ...CATEGORIES,
   'isrc',
@@ -16,6 +16,7 @@ const SUPPORTED_CATEGORIES = [
   'music_video_lookup',
   'music_video',
   'music_video_check',
+  'music_video_files',
   'audio',
 ]
 
@@ -49,6 +50,19 @@ export function videoCheckScan(recheckDays) {
   }
 }
 
+/**
+ * Write the files media servers read next to the saved music videos
+ * (.nfo, poster, MP4 tags): for the videos that have none yet, or with
+ * `all`, for every one again. Nothing is downloaded.
+ */
+export function videoFilesScan(recheckDays, { all = false } = {}) {
+  return {
+    recheck_days: all ? 0 : recheckDays,
+    categories: ['music_video_files'],
+    start_after_scan: true,
+  }
+}
+
 function onlyCategory(status, name) {
   const categories = status?.options?.categories
   return (
@@ -69,6 +83,11 @@ export function isVideoLookup(status) {
 /** True for a run that only checked the saved music videos. */
 export function isVideoCheck(status) {
   return onlyCategory(status, 'music_video_check')
+}
+
+/** True for a run that only wrote the files for media servers. */
+export function isVideoFiles(status) {
+  return onlyCategory(status, 'music_video_files')
 }
 
 const FLAGGED_REASONS = {
@@ -112,14 +131,25 @@ const CHECK_LABELS = {
   skipped: 'upgrade.videoCheckSkipped',
 }
 
+const FILES_LABELS = {
+  ...RUN_LABELS,
+  working: 'upgrade.videoFilesWorking',
+  paused: 'upgrade.videoFilesPaused',
+  done: 'upgrade.videoFilesDone',
+  cancelled: 'upgrade.videoFilesCancelled',
+  completed: 'upgrade.videoFilesWritten',
+  skipped: 'upgrade.videoFilesSkipped',
+}
+
 /**
  * The message keys of a run's titles, tallies and job badges: a lookup
- * "found" videos and a check "checked" them where an upgrade "upgraded"
- * tracks.
+ * "found" videos, a check "checked" them and the files run "wrote" them
+ * where an upgrade "upgraded" tracks.
  */
 export function runLabels(status) {
   if (isVideoLookup(status)) return LOOKUP_LABELS
   if (isVideoCheck(status)) return CHECK_LABELS
+  if (isVideoFiles(status)) return FILES_LABELS
   return RUN_LABELS
 }
 
@@ -257,6 +287,8 @@ export function normalizeStatus(payload) {
     musicVideosFlagged: Number(data.music_videos_flagged) || 0,
     // How many artists the lookup is limited to (0 = every artist).
     musicVideoArtists: Number(data.music_video_artists) || 0,
+    // Whether the files for media servers are written (Settings).
+    musicVideoMediaFiles: Boolean(data.music_video_media_files),
     replacements: data.replacements || {},
     run,
     counts: { ...EMPTY_COUNTS, ...(data.counts || {}) },

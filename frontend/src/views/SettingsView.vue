@@ -819,8 +819,9 @@
                   :label="t('settings.musicVideoQuality')"
                 />
               </SettingRow>
-              <!-- These three also steer the music videos for older songs
-                   (Maintenance), so they show with the switch off too. -->
+              <!-- These also steer the music videos for older songs
+                   (Maintenance) and the ones chosen by hand, so they show
+                   with the switch off too. -->
               <SettingRow
                 :label="t('settings.musicVideoShared')"
                 :description="t('settings.musicVideoSharedHint')"
@@ -848,6 +849,15 @@
                 <ArtistPicker
                   v-model="s.music_video_artists"
                   :label="t('settings.musicVideoArtists')"
+                />
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.musicVideoMediaFiles')"
+                :description="t('settings.musicVideoMediaFilesHint')"
+              >
+                <UiSwitch
+                  v-model="s.music_video_media_files"
+                  :aria-label="t('settings.musicVideoMediaFiles')"
                 />
               </SettingRow>
             </SettingGroup>

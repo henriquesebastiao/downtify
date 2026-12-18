@@ -368,6 +368,32 @@ def test_an_existing_video_file_is_adopted(tmp_path, monkeypatch):
     assert video == 'a-video.mkv'
 
 
+@pytest.mark.parametrize('name', ['a-live.mp4', 'a-lyrics.mp4'])
+def test_a_video_renamed_for_plex_is_adopted(tmp_path, monkeypatch, name):
+    """Files for media servers rename a live or lyric video; a later save
+    for the song (its row lost to a format change) finds it all the same,
+    rather than saving a second video beside it."""
+
+    track = tmp_path / 'a.mp3'
+    track.write_bytes(b'audio')
+    (tmp_path / name).write_bytes(b'video')
+    store = MusicVideos(tmp_path / 'lib.db')
+    monkeypatch.setattr(music_video, 'find_video', pytest.fail)
+
+    video = music_video.fetch_for_track(
+        song=SONG,
+        stored='a.mp3',
+        full=track,
+        downloader=_downloader(),
+        store=store,
+        settings={},
+        stored_of=lambda path: path.name,
+    )
+
+    assert video == name
+    assert sorted(p.name for p in tmp_path.glob('a-*')) == [name]
+
+
 # ── Looked up first, saved later (library upgrade) ───────────────────
 
 

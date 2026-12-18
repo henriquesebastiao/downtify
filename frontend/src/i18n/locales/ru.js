@@ -1398,6 +1398,20 @@ export default {
     stageVideoLookup: 'Поиск клипа',
     stageVideoDownload: 'Скачивание клипа',
     stageVideoCheck: 'Чтение названия видео',
+    music_video_files: 'Записать файлы для медиасерверов',
+    music_video_filesHint:
+      'Записывает .nfo, постер и теги рядом с каждым сохранённым клипом, для Plex, Jellyfin и Kodi. Ничего не скачивается.',
+    videoFilesButton: 'Записать файлы для медиасерверов',
+    videoFilesAgainButton: 'Перезаписать все',
+    videoFilesHint:
+      'Когда включено «Файлы для медиасерверов», каждый новый клип получает свой .nfo, постер и теги. «Записать файлы для медиасерверов» добавляет их к видео, сохранённым раньше; «Перезаписать все» записывает их заново для каждого видео. YouTube спрашивают только о видео, которое ещё не читала ни одна проверка.',
+    videoFilesWorking: 'Запись файлов для медиасерверов',
+    videoFilesPaused: 'Запись приостановлена',
+    videoFilesDone: 'Файлы записаны',
+    videoFilesCancelled: 'Запись остановлена',
+    videoFilesWritten: 'Записано',
+    videoFilesSkipped: 'Не записано',
+    stageVideoFiles: 'Запись файлов рядом с видео',
     loadFailed: 'Не удалось загрузить обновление библиотеки',
   },
   stats: {
@@ -2924,6 +2938,9 @@ export default {
     musicVideoArtistsRemove: 'Убрать: {name}',
     musicVideoArtistsWatched: 'Из списка «Монитор»',
     musicVideoArtistsTyped: 'Добавить «{name}»',
+    musicVideoMediaFiles: 'Файлы для медиасерверов (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Рядом с каждым клипом: файл .nfo и постер, которые читают Jellyfin, Kodi и Emby, и теги песни внутри MP4 (MKV тегов не получает). С именем файла по умолчанию концертное видео или видео с текстом называется «-live» или «-lyrics», как ожидает Plex. Они перезаписываются, когда меняются теги песни. Для видео, сохранённых раньше, используйте «Записать файлы для медиасерверов» на странице «Обслуживание». Если выключить, уже записанные файлы останутся.',
     searchGroup: 'Поиск',
     searchPlaceholder: 'Поиск по настройкам',
     searchLabel: 'Поиск по настройкам',

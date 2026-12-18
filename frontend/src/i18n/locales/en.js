@@ -1252,6 +1252,20 @@ export default {
     stageVideoLookup: 'Looking for a music video',
     stageVideoDownload: 'Downloading the music video',
     stageVideoCheck: 'Reading the video’s title',
+    music_video_files: 'Write media server files',
+    music_video_filesHint:
+      'Writes the .nfo, poster and tags next to each saved music video, for Plex, Jellyfin and Kodi. Nothing is downloaded.',
+    videoFilesButton: 'Write media server files',
+    videoFilesAgainButton: 'Write all again',
+    videoFilesHint:
+      'With “Files for media servers” on, each new music video gets its .nfo, poster and tags. “Write media server files” adds them to the videos saved before; “Write all again” rewrites them for every video. YouTube is only asked about a video no check has read yet.',
+    videoFilesWorking: 'Writing media server files',
+    videoFilesPaused: 'Writing paused',
+    videoFilesDone: 'Files written',
+    videoFilesCancelled: 'Writing stopped',
+    videoFilesWritten: 'Written',
+    videoFilesSkipped: 'Not written',
+    stageVideoFiles: 'Writing the files next to the video',
     loadFailed: "Couldn't load the library upgrade",
   },
   stats: {
@@ -2527,6 +2541,9 @@ export default {
     musicVideoArtistsRemove: 'Remove {name}',
     musicVideoArtistsWatched: 'From your Monitor list',
     musicVideoArtistsTyped: 'Add “{name}”',
+    musicVideoMediaFiles: 'Files for media servers (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Next to each music video: an .nfo file and a poster that Jellyfin, Kodi and Emby read, and the song’s tags inside the MP4 (an MKV gets no tags). With the default file name, a live or lyric video is named “-live” or “-lyrics”, as Plex expects. They are rewritten when the song’s tags change. For the videos saved before, use “Write media server files” on the Maintenance page. Turning it off keeps the files already written.',
     searchGroup: 'Search',
     searchPlaceholder: 'Search settings',
     searchLabel: 'Search settings',

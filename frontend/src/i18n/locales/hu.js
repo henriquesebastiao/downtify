@@ -1273,6 +1273,20 @@ export default {
     stageVideoLookup: 'Videoklip keresése',
     stageVideoDownload: 'Videoklip letöltése',
     stageVideoCheck: 'A videó címének beolvasása',
+    music_video_files: 'Fájlok írása médiaszerverekhez',
+    music_video_filesHint:
+      'Minden mentett videoklip mellé .nfo-t, posztert és címkéket ír Plexhez, Jellyfinhez és Kodihoz. Semmi sem töltődik le.',
+    videoFilesButton: 'Fájlok írása médiaszerverekhez',
+    videoFilesAgainButton: 'Mind újraírása',
+    videoFilesHint:
+      'Ha a „Fájlok médiaszerverekhez” be van kapcsolva, minden új videoklip megkapja a .nfo-ját, poszterét és címkéit. A „Fájlok írása médiaszerverekhez” a korábban mentett videókhoz is megírja őket; a „Mind újraírása” minden videónál újraírja őket. A YouTube-ot csak olyan videóról kérdezi, amelyet még egy ellenőrzés sem olvasott.',
+    videoFilesWorking: 'Fájlok írása médiaszerverekhez',
+    videoFilesPaused: 'Az írás szünetel',
+    videoFilesDone: 'Fájlok megírva',
+    videoFilesCancelled: 'Az írás leállt',
+    videoFilesWritten: 'Megírva',
+    videoFilesSkipped: 'Nincs megírva',
+    stageVideoFiles: 'A videó melletti fájlok írása',
     loadFailed: 'A könyvtár feljavítása nem tölthető be',
   },
   stats: {
@@ -2577,6 +2591,9 @@ export default {
     musicVideoArtistsRemove: '{name} eltávolítása',
     musicVideoArtistsWatched: 'A Figyelő listájáról',
     musicVideoArtistsTyped: '„{name}” hozzáadása',
+    musicVideoMediaFiles: 'Fájlok médiaszerverekhez (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Minden videoklip mellé: egy .nfo fájl és egy poszter, amelyet a Jellyfin, a Kodi és az Emby olvas, valamint a dal címkéi az MP4-ben (egy MKV nem kap címkéket). Az alapértelmezett fájlnévvel egy élő vagy dalszöveges videó neve „-live” vagy „-lyrics” lesz, ahogy a Plex várja. Ha a dal címkéi változnak, újraíródnak. A korábban mentett videókhoz használd a „Fájlok írása médiaszerverekhez” gombot a Karbantartás oldalon. Kikapcsolva a már megírt fájlok megmaradnak.',
     searchGroup: 'Keresés',
     searchPlaceholder: 'Keresés a beállításokban',
     searchLabel: 'Keresés a beállításokban',

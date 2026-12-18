@@ -1258,6 +1258,20 @@ export default {
     stageVideoLookup: '뮤직비디오 검색 중',
     stageVideoDownload: '뮤직비디오 다운로드 중',
     stageVideoCheck: '비디오 제목을 읽는 중',
+    music_video_files: '미디어 서버용 파일 쓰기',
+    music_video_filesHint:
+      '저장된 뮤직비디오마다 옆에 .nfo, 포스터, 태그를 씁니다(Plex, Jellyfin, Kodi용). 아무것도 다운로드하지 않습니다.',
+    videoFilesButton: '미디어 서버용 파일 쓰기',
+    videoFilesAgainButton: '모두 다시 쓰기',
+    videoFilesHint:
+      '“미디어 서버용 파일”을 켜면 새 뮤직비디오마다 .nfo, 포스터, 태그가 붙습니다. “미디어 서버용 파일 쓰기”는 그전에 저장된 비디오에 이를 추가하고, “모두 다시 쓰기”는 모든 비디오에 다시 씁니다. YouTube에는 아직 어떤 확인도 읽지 않은 비디오에 대해서만 묻습니다.',
+    videoFilesWorking: '미디어 서버용 파일 쓰는 중',
+    videoFilesPaused: '쓰기 일시 중지됨',
+    videoFilesDone: '파일 쓰기 완료',
+    videoFilesCancelled: '쓰기 중지됨',
+    videoFilesWritten: '씀',
+    videoFilesSkipped: '쓰지 않음',
+    stageVideoFiles: '비디오 옆에 파일 쓰는 중',
     loadFailed: '라이브러리 업그레이드 정보를 불러오지 못했습니다',
   },
   stats: {
@@ -2534,6 +2548,9 @@ export default {
     musicVideoArtistsRemove: '{name} 제거',
     musicVideoArtistsWatched: '모니터링 목록에서',
     musicVideoArtistsTyped: '“{name}” 추가',
+    musicVideoMediaFiles: '미디어 서버용 파일 (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      '뮤직비디오마다 옆에 Jellyfin, Kodi, Emby가 읽는 .nfo 파일과 포스터를 두고, MP4 안에 곡의 태그를 씁니다(MKV에는 태그를 쓰지 않습니다). 기본 파일 이름이면 라이브 또는 가사 비디오는 Plex가 기대하는 대로 “-live” 또는 “-lyrics”로 이름이 바뀝니다. 곡의 태그가 바뀌면 다시 씁니다. 그전에 저장된 비디오는 유지 관리 페이지의 “미디어 서버용 파일 쓰기”를 사용하세요. 끄더라도 이미 쓴 파일은 그대로 남습니다.',
     searchGroup: '검색',
     searchPlaceholder: '설정 검색',
     searchLabel: '설정 검색',

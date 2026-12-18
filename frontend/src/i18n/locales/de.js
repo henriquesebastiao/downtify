@@ -1296,6 +1296,20 @@ export default {
     stageVideoLookup: 'Musikvideo wird gesucht',
     stageVideoDownload: 'Musikvideo wird heruntergeladen',
     stageVideoCheck: 'Titel des Videos wird gelesen',
+    music_video_files: 'Dateien für Medienserver schreiben',
+    music_video_filesHint:
+      'Schreibt .nfo, Poster und Tags neben jedes gespeicherte Musikvideo, für Plex, Jellyfin und Kodi. Es wird nichts heruntergeladen.',
+    videoFilesButton: 'Dateien für Medienserver schreiben',
+    videoFilesAgainButton: 'Alle neu schreiben',
+    videoFilesHint:
+      'Mit „Dateien für Medienserver“ bekommt jedes neue Musikvideo seine .nfo, sein Poster und seine Tags. „Dateien für Medienserver schreiben“ ergänzt sie für die Videos, die schon vorher gespeichert waren; „Alle neu schreiben“ schreibt sie für jedes Video neu. YouTube wird nur zu Videos gefragt, die noch keine Prüfung gelesen hat.',
+    videoFilesWorking: 'Dateien für Medienserver werden geschrieben',
+    videoFilesPaused: 'Schreiben pausiert',
+    videoFilesDone: 'Dateien geschrieben',
+    videoFilesCancelled: 'Schreiben gestoppt',
+    videoFilesWritten: 'Geschrieben',
+    videoFilesSkipped: 'Nicht geschrieben',
+    stageVideoFiles: 'Dateien neben dem Video werden geschrieben',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
   },
   stats: {
@@ -2625,6 +2639,9 @@ export default {
     musicVideoArtistsRemove: '{name} entfernen',
     musicVideoArtistsWatched: 'Aus deiner Überwachung',
     musicVideoArtistsTyped: '„{name}“ hinzufügen',
+    musicVideoMediaFiles: 'Dateien für Medienserver (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Neben jedem Musikvideo: eine .nfo-Datei und ein Poster, die Jellyfin, Kodi und Emby lesen, und die Tags des Songs im MP4 (ein MKV bekommt keine Tags). Mit dem Standard-Dateinamen heißt ein Live- oder Lyric-Video „-live“ oder „-lyrics“, wie Plex es erwartet. Ändern sich die Tags des Songs, werden sie neu geschrieben. Für Videos, die schon vorher gespeichert waren: „Dateien für Medienserver schreiben“ auf der Seite Wartung. Ausschalten lässt die schon geschriebenen Dateien liegen.',
     searchGroup: 'Suche',
     searchPlaceholder: 'Einstellungen durchsuchen',
     searchLabel: 'Einstellungen durchsuchen',

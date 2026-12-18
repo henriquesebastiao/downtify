@@ -1285,6 +1285,20 @@ export default {
     stageVideoLookup: 'Ricerca del videoclip',
     stageVideoDownload: 'Download del videoclip',
     stageVideoCheck: 'Lettura del titolo del video',
+    music_video_files: 'Scrivi i file per i media server',
+    music_video_filesHint:
+      'Scrive il .nfo, la locandina e i tag accanto a ogni videoclip salvato, per Plex, Jellyfin e Kodi. Non viene scaricato nulla.',
+    videoFilesButton: 'Scrivi i file per i media server',
+    videoFilesAgainButton: 'Riscrivi tutti',
+    videoFilesHint:
+      'Con «File per i media server» attivo, ogni nuovo videoclip riceve il suo .nfo, la locandina e i tag. «Scrivi i file per i media server» li aggiunge ai video salvati prima; «Riscrivi tutti» li riscrive per ogni video. YouTube viene interpellato solo per un video che nessun controllo ha ancora letto.',
+    videoFilesWorking: 'Scrittura dei file per i media server',
+    videoFilesPaused: 'Scrittura in pausa',
+    videoFilesDone: 'File scritti',
+    videoFilesCancelled: 'Scrittura interrotta',
+    videoFilesWritten: 'Scritto',
+    videoFilesSkipped: 'Non scritto',
+    stageVideoFiles: 'Scrittura dei file accanto al video',
     loadFailed: 'Impossibile caricare il miglioramento della libreria',
   },
   stats: {
@@ -2598,6 +2612,9 @@ export default {
     musicVideoArtistsRemove: 'Rimuovi {name}',
     musicVideoArtistsWatched: 'Dal tuo elenco di Monitoraggio',
     musicVideoArtistsTyped: 'Aggiungi «{name}»',
+    musicVideoMediaFiles: 'File per i media server (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Accanto a ogni videoclip: un file .nfo e una locandina che Jellyfin, Kodi ed Emby leggono, e i tag del brano dentro l’MP4 (un MKV non riceve tag). Con il nome file predefinito, un video live o lyric si chiama «-live» o «-lyrics», come si aspetta Plex. Vengono riscritti quando cambiano i tag del brano. Per i video salvati prima, usa «Scrivi i file per i media server» nella pagina Manutenzione. Disattivarlo lascia i file già scritti.',
     searchGroup: 'Ricerca',
     searchPlaceholder: 'Cerca nelle impostazioni',
     searchLabel: 'Cerca nelle impostazioni',

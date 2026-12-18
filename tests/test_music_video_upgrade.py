@@ -11,13 +11,14 @@ import pytest
 from fastapi import HTTPException
 
 from downtify.auth.core import ADMIN, classify
-from downtify.downloads import disk_guard, music_video
+from downtify.downloads import disk_guard, music_video, music_video_files
 from downtify.downloads.music_video import OFFICIAL_TYPE, MusicVideos
 from downtify.services import state as app_state
 from downtify.upgrade.runner import (
     CATEGORY_ISRC,
     CATEGORY_VIDEO,
     CATEGORY_VIDEO_CHECK,
+    CATEGORY_VIDEO_FILES,
     CATEGORY_VIDEO_LOOKUP,
     VIDEO_LOOKUP_GAP,
     UpgradeOptions,
@@ -153,7 +154,22 @@ def test_music_videos_are_runs_of_their_own() -> None:
         'music_video_check',
         'music_video_lookup',
     ]) == (CATEGORY_VIDEO_CHECK,)
+    # Writing the files for media servers: after the check, before the
+    # steps that look up or download.
+    assert normalize_categories(['music_video_files', 'artwork']) == (
+        CATEGORY_VIDEO_FILES,
+    )
+    assert normalize_categories([
+        'music_video_check',
+        'music_video_files',
+    ]) == (CATEGORY_VIDEO_CHECK,)
+    assert normalize_categories([
+        'music_video_files',
+        'music_video_lookup',
+        'music_video',
+    ]) == (CATEGORY_VIDEO_FILES,)
     # The default never includes them.
+    assert CATEGORY_VIDEO_FILES not in normalize_categories(None)
     assert CATEGORY_VIDEO not in normalize_categories(None)
     assert CATEGORY_VIDEO_CHECK not in normalize_categories(None)
     assert CATEGORY_VIDEO_LOOKUP not in normalize_categories(['nonsense'])
@@ -337,6 +353,53 @@ def test_the_found_video_is_saved_next_to_the_song(
     assert store.video_id('a.mp3') == 'abcdefghijk'
     assert store.find('a.mp3') is None
     assert runner.status()['state'] == STATE_DONE
+
+
+def test_a_saved_video_gets_its_media_server_files(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    store.remember_find('a.mp3', FIND)
+    _downloading(monkeypatch)
+    written: list[tuple[str, bool]] = []
+
+    def media_files(stored: str, *, ask: bool = False) -> str:
+        # As a live video renamed for Plex: the run reports the new file.
+        renamed = ctx.download_dir / 'a-live.mp4'
+        (ctx.download_dir / 'a-video.mp4').replace(renamed)
+        store.move(stored, 'a-live.mp4')
+        written.append((stored, ask))
+        return music_video_files.TAGGED
+
+    runner.deps.media_files = media_files
+
+    job = _run(runner, CATEGORY_VIDEO)['a.mp3']
+
+    assert job['status'] == JOB_DONE
+    assert job['detail'] == 'Music video saved (0 MB)'
+    # Just saved: YouTube may be asked what it is.
+    assert written == [('a.mp3', True)]
+    assert store.get('a.mp3') == 'a-live.mp4'
+
+
+def test_a_linked_video_gets_its_media_server_files(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3', 'b.mp3')
+    (ctx.download_dir / 'a-video.mp4').write_bytes(b'video')
+    store.set('a.mp3', 'a-video.mp4', 'abcdefghijk')
+    store.remember_find('b.mp3', FIND)
+    _downloading(monkeypatch)
+    written: list[tuple[str, bool]] = []
+    runner.deps.media_files = lambda stored, ask=False: (
+        written.append((stored, ask)) or music_video_files.TAGGED
+    )
+
+    job = _run(runner, CATEGORY_VIDEO)['b.mp3']
+
+    assert job['status'] == JOB_DONE
+    assert _FakeYDL.urls == []
+    assert written == [('b.mp3', True)]
 
 
 def test_the_bot_check_pauses_the_run_and_keeps_the_song_queued(
@@ -1081,6 +1144,15 @@ def test_other_runs_jobs_carry_no_video_link(
         assert 'video_url' not in job
 
 
+def test_the_status_says_whether_media_server_files_are_on(
+    served: Any,
+) -> None:
+    _ctx, _store, runner = served
+    assert runner.status()['music_video_media_files'] is False
+    runner.deps.settings = lambda: {'music_video_media_files': True}
+    assert runner.status()['music_video_media_files'] is True
+
+
 def test_the_status_says_how_many_artists_the_lookup_is_limited_to(
     served: Any,
 ) -> None:
@@ -1309,3 +1381,192 @@ def test_a_checked_video_is_linked_from_its_job(checked: Any) -> None:
     assert jobs['a.mp3']['video_url'] == (
         'https://www.youtube.com/watch?v=aaaaaaaaaaa'
     )
+
+
+# ── Files for media servers, for the videos saved before ─────────────
+
+FILES_ON = {'music_video_media_files': True, 'min_free_space_gb': 0}
+
+
+def _filed(tmp_path: Path, *saved: tuple[str, str]) -> Any:
+    """Songs a.mp3 to c.mp3, *saved* ``(name, video_id)`` with a video,
+    the files switch on, and what the run asked to be written."""
+
+    ctx, store, runner = _library(tmp_path, 'a.mp3', 'b.mp3', 'c.mp3')
+    for name, video_id in saved:
+        _saved(ctx, store, name, video_id)
+        store.review(f'{name}.mp3', 'video', 'Track (Official Video)')
+    runner.deps.settings = lambda: dict(FILES_ON)
+    written: list[str] = []
+
+    def media_files(stored: str, *, ask: bool = False) -> str:
+        # The run may ask YouTube what a video is, as a save does.
+        assert ask is True
+        written.append(stored)
+        video = ctx.download_dir / store.get(stored)
+        music_video_files.sidecars(video)[0].write_text('<musicvideo/>')
+        if video.suffix != '.mp4':
+            return music_video_files.NOT_TAGGED
+        return music_video_files.TAGGED
+
+    runner.deps.media_files = media_files
+    return ctx, store, runner, written
+
+
+def test_the_files_run_writes_each_saved_videos_files(tmp_path: Path) -> None:
+    _ctx, _store, runner, written = _filed(
+        tmp_path, ('a', 'aaaaaaaaaaa'), ('b', 'bbbbbbbbbbb')
+    )
+
+    jobs = _run(runner, CATEGORY_VIDEO_FILES)
+
+    assert sorted(jobs) == ['a.mp3', 'b.mp3']
+    assert {job['status'] for job in jobs.values()} == {JOB_DONE}
+    assert jobs['a.mp3']['detail'] == 'Media server files written'
+    assert sorted(written) == ['a.mp3', 'b.mp3']
+
+
+def test_a_files_job_links_its_video(tmp_path: Path, monkeypatch: Any) -> None:
+    _ctx, store, runner, _written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    monkeypatch.setattr(app_state.state, 'upgrade_runner', runner)
+    monkeypatch.setattr(app_state.state, 'music_videos', store)
+    _run(runner, CATEGORY_VIDEO_FILES)
+
+    jobs = library_tools.library_upgrade_jobs(status=None, limit=100)
+
+    assert [job['video_url'] for job in jobs] == [
+        'https://www.youtube.com/watch?v=aaaaaaaaaaa'
+    ]
+
+
+def test_a_second_files_run_has_nothing_to_do(tmp_path: Path) -> None:
+    _ctx, _store, runner, written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    _run(runner, CATEGORY_VIDEO_FILES)
+
+    _scan(runner, CATEGORY_VIDEO_FILES)
+
+    assert runner.status()['counts']['total'] == 0
+    assert written == ['a.mp3']
+
+
+def test_a_files_run_can_write_them_all_again(tmp_path: Path) -> None:
+    _ctx, _store, runner, written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    _run(runner, CATEGORY_VIDEO_FILES)
+
+    jobs = _run(runner, CATEGORY_VIDEO_FILES, recheck_days=0)
+
+    assert jobs['a.mp3']['status'] == JOB_DONE
+    assert written == ['a.mp3', 'a.mp3']
+
+
+def test_the_files_run_waits_for_the_switch(tmp_path: Path) -> None:
+    _ctx, _store, runner, written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    runner.deps.settings = lambda: {'min_free_space_gb': 0}
+
+    jobs = _run(runner, CATEGORY_VIDEO_FILES)
+
+    assert jobs['a.mp3']['status'] == JOB_SKIPPED
+    assert jobs['a.mp3']['detail'] == (
+        'Turn on Files for media servers first (Settings > Downloads & files)'
+    )
+    assert written == []
+    # Not remembered as done: the next run, with the switch on, takes it.
+    runner.deps.settings = lambda: dict(FILES_ON)
+    assert _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']['status'] == JOB_DONE
+
+
+def test_the_files_run_says_when_it_renamed_a_video_for_plex(
+    tmp_path: Path,
+) -> None:
+    ctx, store, runner, written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+
+    def media_files(stored: str, *, ask: bool = False) -> str:
+        (ctx.download_dir / 'a-video.mp4').replace(
+            ctx.download_dir / 'a-live.mp4'
+        )
+        store.move(stored, 'a-live.mp4')
+        return music_video_files.TAGGED
+
+    runner.deps.media_files = media_files
+
+    job = _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']
+
+    assert job['detail'] == (
+        'Media server files written; renamed to "a-live.mp4" for Plex'
+    )
+
+
+def test_an_mkv_is_written_without_tags(tmp_path: Path) -> None:
+    ctx, store, runner, written = _filed(tmp_path)
+    (ctx.download_dir / 'a-video.mkv').write_bytes(b'video')
+    store.set('a.mp3', 'a-video.mkv', 'aaaaaaaaaaa')
+    store.review('a.mp3', 'video', 'Track (Official Video)')
+
+    job = _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']
+
+    assert job['detail'] == 'Not an MP4: written without tags'
+
+
+def test_a_failed_write_is_tried_again_next_time(tmp_path: Path) -> None:
+    _ctx, _store, runner, _written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    runner.deps.media_files = lambda stored, ask=False: ''
+
+    job = _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']
+
+    assert job['status'] == JOB_FAILED
+    assert job['detail'] == 'Could not write the media server files'
+    runner.deps.media_files = lambda stored, ask=False: (
+        music_video_files.TAGGED
+    )
+    assert _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']['status'] == JOB_DONE
+
+
+def test_the_files_run_says_when_the_tags_could_not_be_written(
+    tmp_path: Path,
+) -> None:
+    _ctx, _store, runner, _written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    runner.deps.media_files = lambda stored, ask=False: (
+        music_video_files.TAG_FAILED
+    )
+
+    job = _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']
+
+    assert job['status'] == JOB_FAILED
+    assert job['detail'] == (
+        'The .nfo and poster are written, but not the MP4 tags (see the log)'
+    )
+    # Not remembered as done: the next run tries the tags again.
+    runner.deps.media_files = lambda stored, ask=False: (
+        music_video_files.TAGGED
+    )
+    assert _run(runner, CATEGORY_VIDEO_FILES)['a.mp3']['status'] == JOB_DONE
+
+
+def test_a_files_run_takes_a_video_saved_since_the_last_one(
+    tmp_path: Path,
+) -> None:
+    ctx, store, runner, written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    _run(runner, CATEGORY_VIDEO_FILES)
+    # Another video in its place, saved while the switch was off.
+    (ctx.download_dir / 'a-video.mp4').unlink()
+    (ctx.download_dir / 'a-video.nfo').unlink()
+    (ctx.download_dir / 'a-clip.mp4').write_bytes(b'video')
+    store.set('a.mp3', 'a-clip.mp4', 'ccccccccccc')
+
+    jobs = _run(runner, CATEGORY_VIDEO_FILES)
+
+    assert jobs['a.mp3']['status'] == JOB_DONE
+    assert written == ['a.mp3', 'a.mp3']
+
+
+def test_the_files_run_waits_only_after_asking_youtube(
+    tmp_path: Path,
+) -> None:
+    ctx, store, runner, _written = _filed(tmp_path, ('a', 'aaaaaaaaaaa'))
+    # Saved before the check: what it is, YouTube's title has to say.
+    _saved(ctx, store, 'b', 'bbbbbbbbbbb')
+    waited = _waits(runner, 1.5)
+
+    _run(runner, CATEGORY_VIDEO_FILES)
+
+    assert waited == [1.5]
