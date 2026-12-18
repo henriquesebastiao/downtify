@@ -84,6 +84,7 @@ DOCTOR_STEPS = {
     'dedupe_remove': 'Removing the other copies',
     'merging': 'Merging playlists',
     'convert': 'Converting files',
+    'convert_handover': 'Moving playlists, likes and watches to the new MP3s',
     'convert_publish': 'Updating the library',
     'broken_list': 'Listing the library’s files',
     'broken_read': 'Checking each song',

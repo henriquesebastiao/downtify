@@ -3929,8 +3929,11 @@ export default {
     lastCheckup: '上次检查：{when}',
     runCheckup: '立即检查',
     stop: '停止',
+    convertCounts: '已转换 {converted} 个 · 失败 {failed} 个',
+    convertNow: '当前：{file}',
     step: {
       convert: '正在转换文件…',
+      convert_handover: '正在把播放列表、喜欢和关注转到新的 MP3…',
       convert_publish: '正在更新资料库…',
       broken_list: '正在列出音乐库的文件…',
       broken_read: '正在检查每首歌…',

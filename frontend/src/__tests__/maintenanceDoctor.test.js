@@ -523,3 +523,22 @@ describe('the Doctor on the Maintenance page', () => {
     expect(textOf(r.section('ai-helper'))).not.toContain('Running')
   })
 })
+
+describe('convert progress', () => {
+  it('the Doctor shows converted, failed and the file it is on', () => {
+    expect(checksSource).toContain('data-convert-counts')
+    expect(checksSource).toContain("t('doctor.convertCounts'")
+    expect(checksSource).toContain("t('doctor.convertNow'")
+  })
+
+  it('every language says the counts with both numbers', async () => {
+    const locales = import.meta.glob('../i18n/locales/*.js', { eager: true })
+    for (const [path, mod] of Object.entries(locales)) {
+      const doctor = mod.default.doctor
+      expect(doctor.convertCounts, path).toContain('{converted}')
+      expect(doctor.convertCounts, path).toContain('{failed}')
+      expect(doctor.convertNow, path).toContain('{file}')
+      expect(doctor.step.convert_handover, path).toBeTruthy()
+    }
+  })
+})

@@ -4280,8 +4280,12 @@ export default {
     lastCheckup: 'Τελευταίος έλεγχος: {when}',
     runCheckup: 'Έλεγχος τώρα',
     stop: 'Διακοπή',
+    convertCounts: '{converted} μετατράπηκαν · {failed} απέτυχαν',
+    convertNow: 'Τώρα: {file}',
     step: {
       convert: 'Μετατροπή αρχείων…',
+      convert_handover:
+        'Μεταφορά λιστών, αγαπημένων και παρακολουθήσεων στα νέα MP3…',
       convert_publish: 'Ενημέρωση της βιβλιοθήκης…',
       broken_list: 'Καταγραφή των αρχείων της βιβλιοθήκης…',
       broken_read: 'Έλεγχος κάθε τραγουδιού…',

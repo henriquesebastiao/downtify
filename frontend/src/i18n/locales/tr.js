@@ -4196,8 +4196,12 @@ export default {
     lastCheckup: 'Son kontrol: {when}',
     runCheckup: 'Şimdi kontrol et',
     stop: 'Durdur',
+    convertCounts: '{converted} dönüştürüldü · {failed} başarısız',
+    convertNow: 'Şimdi: {file}',
     step: {
       convert: 'Dosyalar dönüştürülüyor…',
+      convert_handover:
+        'Çalma listeleri, beğeniler ve takipler yeni MP3’lere taşınıyor…',
       convert_publish: 'Kütüphane güncelleniyor…',
       broken_list: 'Kütüphanedeki dosyalar listeleniyor…',
       broken_read: 'Her şarkı kontrol ediliyor…',

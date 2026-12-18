@@ -365,6 +365,23 @@ def section_counts(
     return counts
 
 
+def _add_convert_counts(running: list[dict[str, Any]]) -> None:
+    """A running Convert to MP3 row says how many files it converted and
+    how many failed so far (the Doctor's job record has them)."""
+
+    progress = (doctor_routes._job or {}).get('progress') or {}
+    if 'converted' not in progress:
+        return
+    for row in running:
+        if row['kind'] == 'doctor_convert':
+            # The bar from the same reading, so its count and these agree
+            # (the coordinator's reading can be a few seconds older).
+            row['done'] = int(progress.get('done') or 0)
+            row['total'] = int(progress.get('total') or 0) or row['total']
+            row['converted'] = int(progress.get('converted') or 0)
+            row['failed'] = int(progress.get('failed') or 0)
+
+
 def _view(
     coord: Coordinator,
     sections: Optional[dict[str, dict[str, Optional[int]]]] = None,
@@ -418,6 +435,7 @@ def _view(
             'section': kind.section if kind else _SECTIONS.get(task.kind, ''),
             'hand_fix': _hand_fix(kind.kind if kind else task.kind),
         })
+    _add_convert_counts(running)
     shown = {row['key'] for row in running}
     for run in raw['running']:
         # Started, but its task is not seen running (yet, or any more:

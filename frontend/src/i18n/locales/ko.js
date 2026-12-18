@@ -4165,8 +4165,11 @@ export default {
     lastCheckup: '마지막 점검: {when}',
     runCheckup: '지금 점검',
     stop: '중지',
+    convertCounts: '{converted}개 변환 · {failed}개 실패',
+    convertNow: '현재: {file}',
     step: {
       convert: '파일 변환 중…',
+      convert_handover: '재생목록, 좋아요, 감시를 새 MP3로 옮기는 중…',
       convert_publish: '라이브러리 업데이트 중…',
       broken_list: '라이브러리 파일 목록을 만드는 중…',
       broken_read: '각 곡을 확인하는 중…',

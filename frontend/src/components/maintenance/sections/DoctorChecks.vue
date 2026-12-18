@@ -47,6 +47,28 @@
           :value="progress.total ? (progress.done / progress.total) * 100 : 0"
           :indeterminate="!progress.total"
         />
+        <!-- A convert says how it is going: files done and failed, and
+             the file it is on. -->
+        <p
+          v-if="progress.converted != null"
+          data-convert-counts
+          class="tabular text-[13px] text-muted"
+        >
+          {{
+            t('doctor.convertCounts', {
+              converted: progress.converted.toLocaleString(),
+              failed: (progress.failed || 0).toLocaleString(),
+            })
+          }}
+        </p>
+        <p
+          v-if="progress.file"
+          data-convert-file
+          class="truncate text-[13px] text-muted"
+          :title="progress.file"
+        >
+          {{ t('doctor.convertNow', { file: progress.file }) }}
+        </p>
         <div v-if="stoppable">
           <UiButton variant="ghost" size="sm" @click="cancelJob">
             {{ t('doctor.stop') }}

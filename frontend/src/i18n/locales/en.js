@@ -4142,8 +4142,11 @@ export default {
     lastCheckup: 'Last checked {when}',
     runCheckup: 'Run health check',
     stop: 'Stop',
+    convertCounts: '{converted} converted · {failed} failed',
+    convertNow: 'Now: {file}',
     step: {
       convert: 'Converting files…',
+      convert_handover: 'Moving playlists, likes and watches to the new MP3s…',
       convert_publish: 'Updating the library…',
       broken_list: 'Listing the library’s files…',
       broken_read: 'Checking each song…',

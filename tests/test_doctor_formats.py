@@ -229,10 +229,10 @@ def test_a_run_that_breaks_still_publishes_what_it_converted(
     )
     real_step = doctor_routes._step
 
-    def step(job, name, done=0, total=0):
+    def step(job, name, done=0, total=0, **extra):
         if name == 'convert' and done == 1:
             raise RuntimeError('boom')
-        real_step(job, name, done, total)
+        real_step(job, name, done, total, **extra)
 
     monkeypatch.setattr(doctor_routes, '_step', step)
 
@@ -347,10 +347,10 @@ def test_a_stop_mid_batch_still_hands_over_what_was_made(doctor, monkeypatch):
     job = {}
     real_step = doctor_routes._step
 
-    def step(j, name, done=0, total=0):
+    def step(j, name, done=0, total=0, **extra):
         if name == 'convert' and done == 1:
             j['cancel'] = True
-        real_step(j, name, done, total)
+        real_step(j, name, done, total, **extra)
 
     monkeypatch.setattr(doctor_routes, '_step', step)
     result = asyncio.run(doctor_routes._convert_files(job, names, 1))
@@ -458,3 +458,37 @@ def test_a_batch_the_trash_refuses_is_handed_over_one_by_one(
 
     assert len(result['converted']) == 2
     assert trash.previews == [['Drake/A.flac'], ['Drake/B.flac']]
+
+
+def test_the_progress_says_converted_failed_and_the_file_it_is_on(
+    doctor, monkeypatch
+):
+    stores = doctor
+    _flac(stores.root / 'Drake/A.flac')
+    (stores.root / 'Drake' / 'Broken.flac').write_bytes(b'not audio')
+    _flac(stores.root / 'Drake/C.flac')
+    seen = []
+    real_step = doctor_routes._step
+
+    def step(job, name, done=0, total=0, **extra):
+        real_step(job, name, done, total, **extra)
+        seen.append(dict(job['progress']))
+
+    monkeypatch.setattr(doctor_routes, '_step', step)
+    monkeypatch.setattr(doctor_routes, 'CONVERT_BATCH', 2)
+
+    _convert(['Drake/A.flac', 'Drake/Broken.flac', 'Drake/C.flac'])
+
+    converting = [p for p in seen if p['step'] == 'convert']
+    assert [p['file'] for p in converting] == [
+        'Drake/A.flac',
+        'Drake/Broken.flac',
+        'Drake/C.flac',
+    ]
+    # A counts as soon as its MP3 is made; Broken failed.
+    assert (converting[1]['converted'], converting[1]['failed']) == (1, 0)
+    assert (converting[2]['converted'], converting[2]['failed']) == (1, 1)
+    assert [p['step'] for p in seen].count('convert_handover') == 2
+    last = seen[-1]
+    assert last['step'] == 'convert_publish'
+    assert (last['converted'], last['failed'], last['file']) == (2, 1, '')

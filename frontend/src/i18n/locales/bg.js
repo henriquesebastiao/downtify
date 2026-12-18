@@ -4199,8 +4199,12 @@ export default {
     lastCheckup: 'Последна проверка: {when}',
     runCheckup: 'Провери сега',
     stop: 'Спри',
+    convertCounts: '{converted} конвертирани · {failed} неуспешни',
+    convertNow: 'Сега: {file}',
     step: {
       convert: 'Преобразуване на файлове…',
+      convert_handover:
+        'Плейлистите, харесванията и наблюденията се прехвърлят към новите MP3…',
       convert_publish: 'Обновяване на библиотеката…',
       broken_list: 'Изброяване на файловете в библиотеката…',
       broken_read: 'Проверка на всяка песен…',

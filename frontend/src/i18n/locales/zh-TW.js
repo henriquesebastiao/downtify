@@ -3986,8 +3986,11 @@ export default {
     lastCheckup: '上次檢查：{when}',
     runCheckup: '立即檢查',
     stop: '停止',
+    convertCounts: '已轉換 {converted} 個 · 失敗 {failed} 個',
+    convertNow: '目前：{file}',
     step: {
       convert: '正在轉換檔案…',
+      convert_handover: '正在把播放清單、喜歡和追蹤轉到新的 MP3…',
       convert_publish: '正在更新資料庫…',
       broken_list: '正在列出音樂庫的檔案…',
       broken_read: '正在檢查每首歌…',

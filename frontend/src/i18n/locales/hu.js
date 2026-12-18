@@ -4236,8 +4236,12 @@ export default {
     lastCheckup: 'Utolsó felmérés: {when}',
     runCheckup: 'Felmérés most',
     stop: 'Leállítás',
+    convertCounts: '{converted} átalakítva · {failed} sikertelen',
+    convertNow: 'Most: {file}',
     step: {
       convert: 'Fájlok átalakítása…',
+      convert_handover:
+        'Lejátszási listák, kedvelések és figyelések átvitele az új MP3-akra…',
       convert_publish: 'A könyvtár frissítése…',
       broken_list: 'A könyvtár fájljainak listázása…',
       broken_read: 'Minden dal ellenőrzése…',

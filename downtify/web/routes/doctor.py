@@ -324,8 +324,17 @@ def _mark(kind: str, *, done: bool) -> None:
     _stale.update(fresh)
 
 
-def _step(job: dict[str, Any], step: str, done: int = 0, total: int = 0):
-    job['progress'] = {'done': done, 'total': total, 'step': step}
+def _step(
+    job: dict[str, Any],
+    step: str,
+    done: int = 0,
+    total: int = 0,
+    **extra: Any,
+):
+    """Where *job* is. *extra* adds what the step can say of itself (a
+    convert: files converted and failed so far, the file it is on)."""
+
+    job['progress'] = {'done': done, 'total': total, 'step': step, **extra}
 
 
 def _public_job() -> dict[str, Any]:
@@ -2008,7 +2017,17 @@ async def _convert_files(
                 for name in files[first : first + CONVERT_BATCH]:
                     if job.get('cancel'):
                         break
-                    _step(job, 'convert', index, len(files))
+                    _step(
+                        job,
+                        'convert',
+                        index,
+                        len(files),
+                        # MP3s made in this batch count already: their
+                        # hand-over comes at the end of the batch.
+                        converted=len(converted) + len(made),
+                        failed=len(failed),
+                        file=name,
+                    )
                     index += 1
                     try:
                         made.append(
@@ -2023,6 +2042,15 @@ async def _convert_files(
                 # Even a batch that breaks off hands over the MP3s it
                 # made, so none is left beside its original.
                 if made:
+                    _step(
+                        job,
+                        'convert_handover',
+                        index,
+                        len(files),
+                        converted=len(converted) + len(made),
+                        failed=len(failed),
+                        file='',
+                    )
                     done, fails = await _hand_over_batch(
                         made, _ctx(), trash, user_id
                     )
@@ -2033,7 +2061,15 @@ async def _convert_files(
     finally:
         # Even a run that ends early publishes what it converted, so the
         # library, the trash and the playlists show the new MP3s.
-        _step(job, 'convert_publish', len(files), len(files))
+        _step(
+            job,
+            'convert_publish',
+            len(files),
+            len(files),
+            converted=len(converted),
+            failed=len(failed),
+            file='',
+        )
         if converted:
             await _publish_converted(converted, playlists, trash)
         done_names = {c['file'] for c in converted}

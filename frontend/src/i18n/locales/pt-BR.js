@@ -4224,8 +4224,12 @@ export default {
     lastCheckup: 'Última verificação: {when}',
     runCheckup: 'Verificar agora',
     stop: 'Parar',
+    convertCounts: '{converted} convertidos · {failed} com falha',
+    convertNow: 'Agora: {file}',
     step: {
       convert: 'Convertendo arquivos…',
+      convert_handover:
+        'Passando playlists, curtidas e monitoramentos para os novos MP3…',
       convert_publish: 'Atualizando a biblioteca…',
       broken_list: 'Listando os arquivos da biblioteca…',
       broken_read: 'Verificando cada música…',
