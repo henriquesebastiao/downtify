@@ -229,10 +229,10 @@ def test_a_run_that_breaks_still_publishes_what_it_converted(
     )
     real_step = doctor_routes._step
 
-    def step(job, name, done=0, total=0):
+    def step(job, name, done=0, total=0, **extra):
         if name == 'convert' and done == 1:
             raise RuntimeError('boom')
-        real_step(job, name, done, total)
+        real_step(job, name, done, total, **extra)
 
     monkeypatch.setattr(doctor_routes, '_step', step)
 
@@ -284,3 +284,255 @@ def test_the_scan_counts_copies_in_slskds_folder_apart(doctor, monkeypatch):
     assert found['count'] == 1
     assert found['leftovers'] == 1
     assert found['leftover_bytes'] == 29_000_000
+
+
+def test_a_batch_walks_the_playlists_once_for_all_its_files(
+    doctor, monkeypatch
+):
+    """Handing over walks and reads every playlist: once a batch, not
+    once a file (minutes a file on a big library)."""
+
+    stores = doctor
+    names = [f'Drake/Song {n}.flac' for n in range(3)]
+    for name in names:
+        _flac(stores.root / name)
+    (stores.root / 'Mix.m3u').write_text(
+        '#EXTM3U\n' + ''.join(f'{n}\n' for n in names), encoding='utf-8'
+    )
+    batches = []
+    real = doctor_routes.relink_many
+
+    def relink(plans, merge_stores):
+        batches.append(len(plans))
+        return real(plans, merge_stores)
+
+    monkeypatch.setattr(doctor_routes, 'relink_many', relink)
+
+    result = _convert(names)
+
+    assert result['failed'] == []
+    assert len(result['converted']) == 3
+    assert batches == [3]
+    text = (stores.root / 'Mix.m3u').read_text(encoding='utf-8')
+    for name in names:
+        assert name not in text
+        assert name.replace('.flac', '.mp3') in text
+
+
+def test_files_are_handed_over_in_batches(doctor, monkeypatch):
+    stores = doctor
+    names = [f'Drake/Song {n}.flac' for n in range(5)]
+    for name in names:
+        _flac(stores.root / name)
+    monkeypatch.setattr(doctor_routes, 'CONVERT_BATCH', 2)
+    batches = []
+    real = doctor_routes.relink_many
+    monkeypatch.setattr(
+        doctor_routes,
+        'relink_many',
+        lambda plans, s: batches.append(len(plans)) or real(plans, s),
+    )
+
+    result = _convert(names)
+
+    assert len(result['converted']) == 5
+    assert batches == [2, 2, 1]
+
+
+def test_a_stop_mid_batch_still_hands_over_what_was_made(doctor, monkeypatch):
+    stores = doctor
+    names = ['Drake/A.flac', 'Drake/B.flac']
+    for name in names:
+        _flac(stores.root / name)
+    job = {}
+    real_step = doctor_routes._step
+
+    def step(j, name, done=0, total=0, **extra):
+        if name == 'convert' and done == 1:
+            j['cancel'] = True
+        real_step(j, name, done, total, **extra)
+
+    monkeypatch.setattr(doctor_routes, '_step', step)
+    result = asyncio.run(doctor_routes._convert_files(job, names, 1))
+
+    # A was made before the stop; B is the step the stop came on, and is
+    # still converted with the batch.
+    assert {c['file'] for c in result['converted']} >= {'Drake/A.flac'}
+    for item in result['converted']:
+        assert not (stores.root / item['file']).exists()
+        assert (stores.root / item['new_file']).exists()
+    # No MP3 is left beside an original.
+    for name in names:
+        mp3 = stores.root / name.replace('.flac', '.mp3')
+        assert not ((stores.root / name).exists() and mp3.exists())
+
+
+def test_a_refused_batch_hand_over_removes_every_new_mp3(doctor, monkeypatch):
+    stores = doctor
+    names = ['Drake/A.flac', 'Drake/B.flac']
+    for name in names:
+        _flac(stores.root / name)
+
+    def refuse(plans, merge_stores):
+        raise doctor_routes.MergeError('dedupe_replacement_pending', names[0])
+
+    monkeypatch.setattr(doctor_routes, 'relink_many', refuse)
+
+    result = _convert(names)
+
+    assert result['converted'] == []
+    assert [f['error'] for f in result['failed']] == [
+        'dedupe_replacement_pending'
+    ] * 2
+    for name in names:
+        assert (stores.root / name).exists()
+        assert not (stores.root / name.replace('.flac', '.mp3')).exists()
+
+
+class _Trash:
+    def __init__(self, root, refuse_preview=False):
+        self.root = root
+        self.refuse_preview = refuse_preview
+        self.previews = []
+        self.moved = []
+
+    def preview(self, user_id, tracks):
+        if self.refuse_preview and len(tracks) > 1:
+            raise doctor_routes.TrashError('track_is_playing')
+        self.previews.append(list(tracks))
+        return {'confirmation': f'batch-{len(self.previews)}'}
+
+    def confirm(self, user_id, batch):
+        tracks = self.previews[int(batch.split('-')[1]) - 1]
+        for name in tracks:
+            (self.root / name).unlink()
+            self.moved.append(name)
+
+
+def _with_trash(monkeypatch, stores, trash):
+    monkeypatch.setattr(app_state.state, 'library_trash', trash)
+    monkeypatch.setattr(
+        doctor_routes.trash_routes, 'ensure_idle', lambda files: None
+    )
+    monkeypatch.setattr(
+        doctor_routes.trash_routes,
+        '_selection',
+        lambda selection: list(selection.files),
+    )
+
+    async def nothing():
+        return None
+
+    monkeypatch.setattr(doctor_routes.trash_routes, 'publish_changes', nothing)
+    monkeypatch.setattr(
+        doctor_routes.trash_routes, 'wake_worker', lambda: None
+    )
+
+
+def test_a_batch_goes_to_the_music_trash_in_one_move(doctor, monkeypatch):
+    stores = doctor
+    names = ['Drake/A.flac', 'Drake/B.flac']
+    for name in names:
+        _flac(stores.root / name)
+    trash = _Trash(stores.root)
+    _with_trash(monkeypatch, stores, trash)
+
+    result = _convert(names)
+
+    assert len(result['converted']) == 2
+    assert trash.previews == [names]
+    assert sorted(trash.moved) == names
+
+
+def test_a_batch_the_trash_refuses_is_handed_over_one_by_one(
+    doctor, monkeypatch
+):
+    stores = doctor
+    names = ['Drake/A.flac', 'Drake/B.flac']
+    for name in names:
+        _flac(stores.root / name)
+    trash = _Trash(stores.root, refuse_preview=True)
+    _with_trash(monkeypatch, stores, trash)
+
+    result = _convert(names)
+
+    assert len(result['converted']) == 2
+    assert trash.previews == [['Drake/A.flac'], ['Drake/B.flac']]
+
+
+def test_the_progress_says_converted_failed_and_the_file_it_is_on(
+    doctor, monkeypatch
+):
+    stores = doctor
+    _flac(stores.root / 'Drake/A.flac')
+    (stores.root / 'Drake' / 'Broken.flac').write_bytes(b'not audio')
+    _flac(stores.root / 'Drake/C.flac')
+    seen = []
+    real_step = doctor_routes._step
+
+    def step(job, name, done=0, total=0, **extra):
+        real_step(job, name, done, total, **extra)
+        seen.append(dict(job['progress']))
+
+    monkeypatch.setattr(doctor_routes, '_step', step)
+    monkeypatch.setattr(doctor_routes, 'CONVERT_BATCH', 2)
+
+    _convert(['Drake/A.flac', 'Drake/Broken.flac', 'Drake/C.flac'])
+
+    converting = [p for p in seen if p['step'] == 'convert']
+    assert [p['file'] for p in converting] == [
+        'Drake/A.flac',
+        'Drake/Broken.flac',
+        'Drake/C.flac',
+    ]
+    # A counts as soon as its MP3 is made; Broken failed.
+    assert (converting[1]['converted'], converting[1]['failed']) == (1, 0)
+    assert (converting[2]['converted'], converting[2]['failed']) == (1, 1)
+    assert [p['step'] for p in seen].count('convert_handover') == 2
+    last = seen[-1]
+    assert last['step'] == 'convert_publish'
+    assert (last['converted'], last['failed'], last['file']) == (2, 1, '')
+
+
+def test_a_run_resumed_after_a_restart_goes_on_with_what_is_left(
+    doctor, monkeypatch
+):
+    """The scan's list goes with a restart; the run the line resumes from
+    its saved options goes on with its files still to convert, instead of
+    failing with "check again first". One converted before the restart
+    (its MP3 is there, the FLAC gone) and one gone are left out."""
+
+    monkeypatch.setattr(format_convert, 'ffmpeg', lambda: 'ffmpeg')
+    left = 'Drake/Drake - Hotline Bling.flac'
+    (doctor.root / 'Drake').mkdir(parents=True, exist_ok=True)
+    _flac(doctor.root / left)
+    (doctor.root / MP3_NAME).write_bytes(b'converted before the restart')
+    assert 'formats' not in doctor_routes._state  # no scan since start
+    started = []
+
+    async def convert(job, files, user_id):
+        started.append(files)
+        return {}
+
+    monkeypatch.setattr(doctor_routes, '_convert_files', convert)
+    monkeypatch.setattr(
+        doctor_routes, '_start', lambda kind, work: asyncio.run(work({}))
+    )
+
+    start = doctor_routes._convert_start(
+        [FLAC_NAME, left, 'Gone/Gone - Song.flac'], 1
+    )
+    start()
+
+    assert started == [[left]]
+
+
+def test_a_resumed_run_with_nothing_left_asks_for_a_new_scan(
+    doctor, monkeypatch
+):
+    monkeypatch.setattr(format_convert, 'ffmpeg', lambda: 'ffmpeg')
+
+    with pytest.raises(HTTPException) as err:
+        doctor_routes._convert_start([FLAC_NAME], 1)
+
+    assert err.value.detail['code'] == 'restarted_since_check'

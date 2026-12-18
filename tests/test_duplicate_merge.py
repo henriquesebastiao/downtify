@@ -497,3 +497,42 @@ def test_the_apps_sync_list_sees_the_library_after_the_merge(monkeypatch):
     assert result['removed'] == ['b.mp3']
     assert len(contexts) == 2
     assert published == [contexts[1]]  # built after the removal
+
+
+def test_drop_copies_of_many_handles_several_keepers_in_one_walk(
+    lib, monkeypatch
+):
+    from downtify.playlists import manual  # noqa: PLC0415
+
+    for name in ('A.mp3', 'A.flac', 'B.mp3', 'B.flac', 'C.flac'):
+        (lib.root / 'Drake').mkdir(exist_ok=True)
+        (lib.root / 'Drake' / name).write_bytes(b'x')
+    (lib.root / 'Mine.m3u').write_text(
+        f'#EXTM3U\n{m3u.MANUAL_M3U_MARKER}\n'
+        'Drake/A.mp3\nDrake/A.flac\nDrake/B.mp3\nDrake/B.flac\nDrake/C.flac\n',
+        encoding='utf-8',
+    )
+    walks = []
+    real = m3u.iter_m3u_files
+    monkeypatch.setattr(
+        m3u, 'iter_m3u_files', lambda d: walks.append(1) or real(d)
+    )
+    changed = manual.drop_copies_of_many(
+        lib.ctx,
+        {
+            'Drake/A.mp3': ['Drake/A.flac'],
+            'Drake/B.mp3': ['Drake/B.flac'],
+            'Drake/Z.mp3': ['Drake/C.flac'],
+        },
+    )
+    assert changed == {
+        'Drake/A.mp3': ['Mine'],
+        'Drake/B.mp3': ['Mine'],
+        'Drake/Z.mp3': [],
+    }
+    assert walks == [1]
+    text = (lib.root / 'Mine.m3u').read_text(encoding='utf-8')
+    assert 'A.flac' not in text
+    assert 'B.flac' not in text
+    # C.flac's keeper is not in the playlist: it stays.
+    assert 'C.flac' in text
