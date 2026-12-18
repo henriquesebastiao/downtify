@@ -82,6 +82,19 @@ STARTABLE_NOW = (
 )
 
 
+def _can_start(kind: str) -> bool:
+    """Whether the page can start *kind* itself. "Find formats to convert"
+    with no formats saved has nothing to look for: its section, where
+    they are picked, starts it."""
+
+    if kind not in STARTABLE_NOW:
+        return False
+    if kind == 'doctor_formats':
+        settings = doctor_routes._state_settings() or {}
+        return bool(settings.get('avoid_formats'))
+    return True
+
+
 def _stop_doctor() -> None:
     doctor_routes._job['cancel'] = True
 
@@ -546,7 +559,7 @@ def _view(
                 'title': _kind_info(r['kind'])['title'],
                 'screen': _kind_info(r['kind'])['screen'],
                 'section': _kind_info(r['kind'])['section'],
-                'can_start': r['kind'] in STARTABLE_NOW,
+                'can_start': _can_start(r['kind']),
             }
             for r in raw['interrupted']
         ],
@@ -578,7 +591,7 @@ def _view(
                 'title': info.title,
                 'screen': info.screen,
                 'section': info.section,
-                'can_start': kind in STARTABLE_NOW,
+                'can_start': _can_start(kind),
             }
             for kind, info in HEAVY_KINDS.items()
         ],

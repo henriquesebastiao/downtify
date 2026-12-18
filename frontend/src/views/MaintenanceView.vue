@@ -188,6 +188,7 @@ import {
   isWaiting,
   notifyWaiting,
   queueState,
+  startErrorText,
   useMaintenance,
 } from '/src/model/maintenance'
 import {
@@ -437,16 +438,7 @@ async function begin(kind) {
     if (isWaiting(res)) notifyWaiting(res)
     else ui.toast(t('maintenance.started'), { kind: 'success' })
   } catch (err) {
-    const detail = err?.response?.data?.detail
-    const busy = detail?.code === 'doctor_busy'
-    ui.toast(
-      busy
-        ? t('maintenance.doctorBusy')
-        : typeof detail === 'string'
-          ? detail
-          : t('maintenance.startFailed'),
-      { kind: 'error' }
-    )
+    ui.toast(startErrorText(err?.response?.data?.detail), { kind: 'error' })
   } finally {
     starting.value = ''
   }

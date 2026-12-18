@@ -129,10 +129,10 @@ def test_view_without_memory_reading(client, rig):
     assert body['memory']['budget'] is None
     assert body['running'] == []
     # Since Task 5 the star ratings and the pictures pass start from the
-    # page too (with the saved options).
+    # page too (with the saved options). "Find formats" waits for formats
+    # to be picked (none are by default).
     assert {s['kind'] for s in body['startable'] if s['can_start']} == {
         'doctor_health',
-        'doctor_formats',
         'doctor_broken',
         'loudness',
         'ratings',
@@ -3321,3 +3321,28 @@ def test_the_daily_pass_steps_aside_for_a_waiting_job(rig, monkeypatch):
         artist_service, 'artist_image_kinds_to_save', lambda s: ()
     )
     assert seen['still_wanted']('photo') is False
+
+
+def test_find_formats_opens_its_section_while_no_format_is_picked(
+    client, rig, monkeypatch
+):
+    """With no formats saved, "Find formats to convert" has nothing to
+    look for: the page offers its section (where they are picked), not a
+    Start that can only be refused."""
+
+    settings = dict(doctor_routes._state_settings() or {})
+    settings['avoid_formats'] = []
+    monkeypatch.setattr(doctor_routes, '_state_settings', lambda: settings)
+
+    body = client.get('/api/maintenance').json()
+    formats = next(
+        s for s in body['startable'] if s['kind'] == 'doctor_formats'
+    )
+    assert formats['can_start'] is False
+
+    settings['avoid_formats'] = ['flac']
+    body = client.get('/api/maintenance').json()
+    formats = next(
+        s for s in body['startable'] if s['kind'] == 'doctor_formats'
+    )
+    assert formats['can_start'] is True

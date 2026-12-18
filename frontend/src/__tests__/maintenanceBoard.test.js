@@ -88,9 +88,11 @@ import {
   errorText,
   notifyWaiting,
   queueState,
+  startErrorText,
   stepText,
   useMaintenance,
 } from '/src/model/maintenance'
+import { t } from '/src/i18n'
 import { useUi } from '/src/model/ui'
 import { jobLink } from '/src/lib/jobLink'
 import viewSource from '../views/MaintenanceView.vue?raw'
@@ -456,6 +458,22 @@ describe('final fixes', () => {
       errorText({ error: 'Something broke', error_code: 'no_such_code' })
     ).toBe('Something broke')
     expect(errorText({ error: 'Plain' })).toBe('Plain')
+  })
+
+  it('a refused start says why, in words', () => {
+    expect(startErrorText({ code: 'formats_none' })).toBe(
+      'Pick at least one format.'
+    )
+    expect(startErrorText({ code: 'doctor_busy' })).toBe(
+      t('maintenance.doctorBusy')
+    )
+    expect(startErrorText('Loudness is already running')).toBe(
+      'Loudness is already running'
+    )
+    expect(startErrorText({ code: 'no_such_code' })).toBe(
+      t('maintenance.startFailed')
+    )
+    expect(startErrorText(undefined)).toBe(t('maintenance.startFailed'))
   })
 
   it('a Doctor step key is said in words; an unknown one is not shown', () => {
