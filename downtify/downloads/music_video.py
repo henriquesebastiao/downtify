@@ -613,6 +613,15 @@ def find_mismatch(
     is checked again before anything is downloaded. *song* is the song
     as its file's tags say (``name``, ``duration``)."""
 
+    return _mismatch(find, song, youtube_title)[1]
+
+
+def _mismatch(
+    find: dict[str, Any], song: dict[str, Any], youtube_title: str = ''
+) -> tuple[str, str]:
+    """:func:`find_mismatch`, with why as a word too: ``about``,
+    ``audio``, ``version`` or ``length`` (``''`` with no note)."""
+
     title = str(
         song.get('name') or song.get('title') or find.get('song_title') or ''
     )
@@ -625,11 +634,11 @@ def find_mismatch(
     ]
     kind = title_kind(video_title, title, names=names)
     if kind == KIND_OTHER:
-        return 'The video is about the song, not its music video'
+        return 'about', 'The video is about the song, not its music video'
     if kind == KIND_AUDIO:
-        return 'The video is only the song with a picture'
+        return 'audio', 'The video is only the song with a picture'
     if listed_as_another_take(video_title, title, youtube_title, names=names):
-        return ANOTHER_VERSION
+        return 'version', ANOTHER_VERSION
     seconds = int(find.get('seconds') or 0)
     try:
         duration = float(song.get('duration') or 0)
@@ -640,9 +649,39 @@ def find_mismatch(
     )
     if not length_fits(duration, seconds, official=official):
         return (
-            f'The video is {_clock(seconds)} long, the song {_clock(duration)}'
+            'length',
+            f'The video is {_clock(seconds)} long, the song {_clock(duration)}',
         )
-    return ''
+    return '', ''
+
+
+def judge_choice(card: dict[str, Any], song: dict[str, Any]) -> dict[str, str]:
+    """What the video *card* (a search card) is, offered for *song* (a
+    library row: ``title``, ``artist``, ``duration``): its ``kind``
+    (:func:`title_kind`, ``''`` when it has no title) and a ``note`` on
+    why it may not be the song's video (:func:`find_mismatch`), with its
+    ``reason`` as a word (``about``, ``audio``, ``version``, ``length``),
+    both ``''`` when nothing says so. A note warns; the choice is still
+    the user's."""
+
+    video_title = str(card.get('title') or '')
+    if not video_title:
+        return {'kind': '', 'note': '', 'reason': ''}
+    title = str(song.get('title') or song.get('name') or '')
+    names = [song.get('artist'), *(card.get('song_artists') or ())]
+    find = {
+        'video_title': video_title,
+        'seconds': card.get('duration_seconds') or 0,
+        'official': bool(card.get('official')),
+        'song_artist': song.get('artist'),
+        'video_artist': ', '.join(card.get('artists') or ()),
+    }
+    reason, note = _mismatch(find, {**song, 'name': title})
+    return {
+        'kind': title_kind(video_title, title, names=names),
+        'note': note,
+        'reason': reason,
+    }
 
 
 def title_kind(
@@ -776,27 +815,34 @@ def watch_url(video_id: Any) -> str:
     return _WATCH_URL.format(video_id)
 
 
-def youtube_title(video_id: str) -> str:
-    """The title the video *video_id* has on YouTube itself (network),
-    ``''`` when it can't be read: no such video, embedding switched off,
-    YouTube unreachable."""
+def _oembed(video_id: str) -> dict[str, Any]:
+    """What YouTube's oEmbed says about the video *video_id* (network):
+    ``title``, ``author_name`` (the channel), ``thumbnail_url``; ``{}``
+    when it says nothing: no such video, embedding switched off, YouTube
+    unreachable."""
 
     url = watch_url(video_id)
     if not url:
-        return ''
+        return {}
     try:
         response = httpx.get(
             _TITLE_URL, params={'format': 'json', 'url': url}, timeout=10
         )
         if response.status_code != httpx.codes.OK:
-            return ''
+            return {}
         answer = response.json()
     except (httpx.HTTPError, ValueError):
         logger.debug('No YouTube title for {}', video_id)
-        return ''
-    if not isinstance(answer, dict):
-        return ''
-    return str(answer.get('title') or '').strip()
+        return {}
+    return answer if isinstance(answer, dict) else {}
+
+
+def youtube_title(video_id: str) -> str:
+    """The title the video *video_id* has on YouTube itself (network),
+    ``''`` when it can't be read: no such video, embedding switched off,
+    YouTube unreachable."""
+
+    return str(_oembed(video_id).get('title') or '').strip()
 
 
 #: Of two titles that say different things, the first kind here wins.
@@ -1045,6 +1091,53 @@ def valid_video_id(value: Any) -> str:
 
     text = str(value or '').strip()
     return text if _VIDEO_ID_RE.fullmatch(text) else ''
+
+
+_LIVE_LINK_RE = re.compile(r'/live/([A-Za-z0-9_-]{11})(?:[?#&/]|$)')
+
+
+def video_id_from_link(text: Any) -> str:
+    """The id of the one video a pasted YouTube or YouTube Music link
+    (``watch?v=``, ``youtu.be/``, ``/shorts/``, ``/live/``) or a bare id
+    names, ``''`` for anything else: a playlist, an album, a channel,
+    another site, words to search for."""
+
+    text = str(text or '').strip()
+    if valid_video_id(text):
+        return text
+    found = providers.parse_youtube_url(text)
+    if found is not None and found[0] == 'track':
+        return valid_video_id(found[1])
+    live = _LIVE_LINK_RE.search(text)
+    if live and any(host in text for host in ('youtube.com', 'youtu.be')):
+        return live.group(1)
+    return ''
+
+
+def link_card(video_id: str) -> dict[str, Any]:
+    """The video *video_id*, named by a pasted link, as a search card
+    (:func:`video_result`'s shape) from what YouTube's oEmbed says about
+    it (network). Its length isn't known; a video oEmbed says nothing
+    about (private, not embeddable) still gets a card, without title."""
+
+    about = _oembed(video_id)
+    title = str(about.get('title') or '').strip()
+    channel = str(about.get('author_name') or '').strip()
+    artists = [channel] if channel else []
+    return {
+        'video_id': video_id,
+        'title': title,
+        'song_title': title,
+        'artists': artists,
+        'song_artists': artists,
+        'duration': '',
+        'duration_seconds': None,
+        'thumbnail_url': str(about.get('thumbnail_url') or '')
+        or f'https://i.ytimg.com/vi/{video_id}/hqdefault.jpg',
+        'official': False,
+        'views': '',
+        'url': watch_url(video_id),
+    }
 
 
 def _row_artists(row: dict[str, Any]) -> list[str]:
@@ -1683,6 +1776,18 @@ class MusicVideos:
             conn.execute(
                 'UPDATE music_videos SET kind = ?, video_title = ? '
                 'WHERE file = ?',
+                (str(kind or ''), str(video_title or ''), self._key(file)),
+            )
+
+    def chosen(self, file: str, kind: str, video_title: str) -> None:
+        """Note that the song *file*'s video was chosen by hand, and what
+        its YouTube title *video_title* says it is: kept as it is, so a
+        check never lists it (see :meth:`flagged`)."""
+
+        with self._lock, self.db.connect() as conn:
+            conn.execute(
+                'UPDATE music_videos SET kind = ?, video_title = ?, '
+                'kept = 1 WHERE file = ?',
                 (str(kind or ''), str(video_title or ''), self._key(file)),
             )
 

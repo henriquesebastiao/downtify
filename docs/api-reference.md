@@ -3503,6 +3503,46 @@ Client. YouTube Music's music videos for a search (the search page's **Music vid
 
 ---
 
+### `GET /api/music-video/choices`
+
+Client. The videos to choose a library song's music video from (**Choose music video…**, see [Music Videos](features/music-videos.md#choosing-a-video-yourself)): `?file=` the song's library path, `?query=` what to search for (at most 500 characters). An empty `query` searches YouTube Music for the song's artist and title, as a download does; a YouTube or YouTube Music link to one video (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`) or a bare video id gives that one video. **Response:**
+
+```json
+{
+  "song": {
+    "file": "a-ha/Take On Me.mp3",
+    "title": "Take On Me",
+    "artist": "a-ha",
+    "album": "Hunting High and Low",
+    "duration": 225,
+    "video_id": ""
+  },
+  "choices": [
+    {
+      "video_id": "djV11Xbc914",
+      "title": "a-ha - Take On Me (Official Video)",
+      "song_title": "Take On Me",
+      "artists": ["a-ha"],
+      "song_artists": ["a-ha"],
+      "duration": "4:04",
+      "duration_seconds": 244,
+      "thumbnail_url": "https://i.ytimg.com/vi/djV11Xbc914/hqdefault.jpg",
+      "official": true,
+      "views": "2.5B",
+      "url": "https://www.youtube.com/watch?v=djV11Xbc914",
+      "kind": "video",
+      "reason": "",
+      "note": "",
+      "saved": false
+    }
+  ]
+}
+```
+
+Each choice is a card as in [`GET /api/music-video/search`](#get-apimusic-videosearch) without `library` (a pasted link's card comes from YouTube's oEmbed: its title and channel, `duration` `""` and `duration_seconds` `null`, `official` `false`), plus what Downtify makes of it for this song: `kind` by its title (`video`, `live`, `lyric`, `audio` or `other`; `""` for a video without a title), and when the matching rules say it may not be the song's video a `reason` (`about`: a playthrough or the like, `audio`: only the audio with a picture, `version`: another version, `length`: too far from the song's length) with a `note` in English (`The video is 5:20 long, the song 3:20`), both `""` otherwise. `saved` marks the video the song has now; `song.video_id` is that video's id (`""` without one). Nothing is downloaded: save one with [`POST /api/music-video/download`](#post-apimusic-videodownload). `400` for a link that isn't to one YouTube video (`That link is not a YouTube video`), `404` when the song isn't in the library or is hidden from you; refused in [library-only mode](features/library-only.md).
+
+---
+
 ### `GET /api/music-video/preview`
 
 Client. A small copy of a YouTube video, to watch before saving it: `?video_id=` and, when known, `?duration=` (seconds, to refuse a long video before fetching anything). The first request fetches it into `<data>/video_preview_cache` — YouTube's 360p MP4 when there is one, else a picture of at most 480p merged with the sound — and later ones are served from disk, with `Range` support for seeking. The cache is pruned least-recently-used past `DOWNTIFY_VIDEO_PREVIEW_CACHE_MB` (default 512), one fetch at a time. `400` for a malformed id or a video longer than the length limit for streaming, `503` when YouTube can't provide it.
@@ -3517,7 +3557,7 @@ Client. The song a music video belongs to, found on YouTube Music: `?title=` (th
 
 ### `POST /api/music-video/download`
 
-Client. Save a video as the music video of a song already in the library. **Body:** `{ "video_id": "djV11Xbc914", "file": "a-ha/Take On Me.mp3" }` (`file` as `GET /tracks` lists it). It is named and formatted like the videos saved with downloads, replaces the one the song had (deleted once the new one is in; a failed download leaves it as it was), and answers once it is saved: `{ "file": "a-ha/Take On Me.mp3", "video": "a-ha/Take On Me-video.mp4", "video_id": "djV11Xbc914" }`. Asking again while it downloads waits for the same download. `400` for a malformed video id, `403` when the song already has another video and you aren't an admin, `404` when the song isn't in the library or is hidden from you, `502` when YouTube gave no video, `507` when your [storage quota](features/storage-quotas.md) is full. Logged in the activity log as a download.
+Client. Save a video as the music video of a song already in the library. **Body:** `{ "video_id": "djV11Xbc914", "file": "a-ha/Take On Me.mp3" }` (`file` as `GET /tracks` lists it). It is named and formatted like the videos saved with downloads, replaces the one the song had (deleted once the new one is in; a failed download leaves it as it was), and answers once it is saved: `{ "file": "a-ha/Take On Me.mp3", "video": "a-ha/Take On Me-video.mp4", "video_id": "djV11Xbc914" }`. Asking again while it downloads waits for the same download. `400` for a malformed video id, `403` when the song already has another video and you aren't an admin, `404` when the song isn't in the library or is hidden from you, `502` when YouTube gave no video, `507` when your [storage quota](features/storage-quotas.md) is full. Logged in the activity log as a download. A video saved this way was picked by hand, so it is kept as it is: a [check of the saved videos](features/music-videos.md#checking-the-videos-already-saved) never lists it, and its YouTube title is read once to note whether it is a live or lyric video.
 
 ---
 

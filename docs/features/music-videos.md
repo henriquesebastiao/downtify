@@ -4,7 +4,7 @@ icon: lucide/clapperboard
 
 # Music Videos
 
-Downtify can save each song's official music video next to it, for media servers like Plex and Jellyfin, and show that video in the built-in player while the song plays. Saving them with every download is off until an admin turns it on; anyone who can download can also [pick a video from the search results](#from-the-search-results), for a song already in the library too, and an admin can [look up the videos of every song already there](#for-songs-already-in-the-library) and choose which to save.
+Downtify can save each song's official music video next to it, for media servers like Plex and Jellyfin, and show that video in the built-in player while the song plays. Saving them with every download is off until an admin turns it on; anyone who can download can also [pick a video from the search results](#from-the-search-results), for a song already in the library too, or [choose a library song's video themselves](#choosing-a-video-yourself) by search or by a pasted link, and an admin can [look up the videos of every song already there](#for-songs-already-in-the-library) and choose which to save.
 
 ## Turning it on
 
@@ -37,6 +37,21 @@ A search also lists YouTube Music's **Music videos**, after the songs, albums an
 - **Download song + video** — the song isn't in your library yet: Downtify finds it on YouTube Music (same title and artist; for a fan's upload titled "Artist - Title", that artist and title), queues it like any other download, and saves this video next to it once the song is in. When YouTube Music has no such song, it says so and nothing is queued.
 
 This works whether **Download music videos** is on or off: the setting only decides whether every download looks its video up by itself. In [library-only mode](library-only.md) the search lists no music videos.
+
+## Choosing a video yourself
+
+When Downtify picked the wrong video for a song, or none, pick it yourself. **Choose music video…** is in the **⋯** menu of every song in the Library (and of every list of songs: an album, a playlist, the queue), **Choose another video…** in the **⋯** menu of a video on the [Videos tab](#the-videos-tab), and the film button on each row of [Saved videos to look at](#checking-the-videos-already-saved) opens it for that row's song.
+
+The dialog shows the song, whether it has a video already, and YouTube Music's videos for its artist and title, the same search a download makes:
+
+- **Search** with other words, or paste a YouTube or YouTube Music link to the video you want: `youtube.com/watch?v=…`, `youtu.be/…`, `music.youtube.com/watch?v=…`, `youtube.com/shorts/…`, `youtube.com/live/…`, or the video's 11-character id. A link to anything else (a playlist, a channel, another site) is refused with _That link is not a YouTube video_.
+- Each video shows its picture, uploader and length, with **Official** for an artist's own video, **Live** or **Lyric video** when its title says so, and a warning when it may not be the song's video: **Playthrough or the like**, **Audio only**, **Another version**, or a length far from the song's (**5:20 long, the song 3:20**), by the same rules as [_Which video is picked_](#turning-it-on). A warning doesn't stop you: the choice is yours. The length of a pasted link's video isn't known, so it gets no length warning.
+- **Watch first** plays the selected video in the dialog, with sound, the same small copy the [search results](#from-the-search-results) play; the music player pauses meanwhile.
+- **Use this video** saves it next to the song, named and formatted like every other music video, in place of the one the song had. As on the search page, anyone who can download can give a song without a video one, and only an admin can replace a video a song already has; for anyone else the dialog says so.
+
+A video you choose is **kept as it is**: [Check saved videos](#checking-the-videos-already-saved) never lists it to look at, even when its title calls it a playthrough or official audio, and a [lookup](#for-songs-already-in-the-library) doesn't look for another, since the song has a video. Choosing one from the list of saved videos to look at takes the row off that list. The same goes for a video saved [from the search results](#from-the-search-results): it was picked by hand too.
+
+In [library-only mode](library-only.md) the menu entries aren't shown.
 
 ## For songs already in the library
 
@@ -72,6 +87,7 @@ On that list, open a video on YouTube to look at it, tick it and choose:
 - **Remove video** deletes the video file; the song stays, without a video until a lookup finds one.
 - **Look for another** removes it and looks that song up again at once, by the rules in force.
 - **Keep** leaves it as it is and takes it off the list.
+- The film button at the end of a row [chooses the right video yourself](#choosing-a-video-yourself), by search or by link; once it is saved, the row leaves the list.
 
 The check is a run of [Upgrade library](library-upgrade.md) like the lookup. It asks YouTube about one video a second, and doesn't ask about a video again until [Don't check a track again for](library-upgrade.md#dont-check-a-track-again-for) has passed. A video whose title YouTube doesn't give (removed, made private) is asked about again next time. A video saved later in a song's place starts afresh: what the check said about the one before goes with it.
 
@@ -81,7 +97,7 @@ The check is a run of [Upgrade library](library-upgrade.md) like the lookup. It 
 
 - **The latest video** fills a banner at the top, with **Play** and **Shuffle all**.
 - **Continue watching** holds the videos you stopped halfway, the most recent first. Where you stopped is kept by the browser (not your account), for the last 200 videos; a video watched to the end, or for less than ten seconds, starts from the beginning again.
-- **All videos** comes after, as a grid of pictures with each one's length (and **Live** on a live video, once [checked](#checking-the-videos-already-saved)). **Filter videos** narrows it by title, artist or album, and the sort menu orders it by **Recently added**, **Name** or **Artist** (grouped under each artist). Each video's **⋯** menu plays its song instead, or opens its album or artist.
+- **All videos** comes after, as a grid of pictures with each one's length (and **Live** on a live video, once [checked](#checking-the-videos-already-saved)). **Filter videos** narrows it by title, artist or album, and the sort menu orders it by **Recently added**, **Name** or **Artist** (grouped under each artist). Each video's **⋯** menu plays its song instead, opens its album or artist, or [chooses another video](#choosing-a-video-yourself) for the song.
 
 The picture of each video is a frame from the video itself (a third of the way in, black bars cropped away), made by ffmpeg on the server the first time the tab is opened and kept in `<data>/video_posters`. Until it is ready, the song's cover stands in.
 
