@@ -3,7 +3,8 @@
     class="flex items-center gap-3 px-5 py-3 text-[13px] transition-colors duration-(--dur-fast) ease-out-soft"
     :class="{ 'bg-accent/6': picked }"
   >
-    <!-- Picked for "Download N missing songs". -->
+    <!-- Picked for "Download N missing songs"; nothing to pick when all
+         it lacks would be a second copy. -->
     <input
       v-if="view === 'missing'"
       type="checkbox"
@@ -41,6 +42,13 @@
           }}
         </template>
         <template v-if="edition"> · {{ edition }}</template>
+      </p>
+      <p
+        v-if="note && !album.queued && view !== 'other'"
+        class="truncate text-[12px] text-faint"
+        :title="note"
+      >
+        {{ note }}
       </p>
       <p
         v-if="album.queued"
@@ -97,7 +105,12 @@
 import { computed } from 'vue'
 
 import { useI18n } from '/src/i18n'
-import { editionLabel, onlyOtherVersions } from '/src/lib/incompleteAlbums'
+import {
+  editionLabel,
+  heldNote,
+  onlyOtherVersions,
+  toDownload,
+} from '/src/lib/incompleteAlbums'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
@@ -116,7 +129,9 @@ defineEmits(['select', 'review', 'ignore'])
 
 const { t } = useI18n()
 const edition = computed(() => editionLabel(props.album))
-const nothingToDownload = computed(() => onlyOtherVersions(props.album))
+const nothingToDownload = computed(
+  () => onlyOtherVersions(props.album) || !toDownload(props.album)
+)
 const picked = computed(
   () =>
     props.view === 'missing' &&
@@ -127,4 +142,7 @@ const picked = computed(
 const action = computed(() =>
   t(props.view === 'other' ? 'doctor.albums.compare' : 'doctor.albums.review')
 )
+// What Download leaves out: songs already in the library, or a track
+// list that is another release's.
+const note = computed(() => heldNote(props.album, t))
 </script>

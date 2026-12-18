@@ -41,16 +41,59 @@ export function editionCounts(candidate) {
 }
 
 /**
+ * Whether a download of a track would only duplicate a song: the library
+ * has it elsewhere (`in_library`), or the album has another song at its
+ * number (`place_taken`). See downtify/library/album_completion.py.
+ */
+export function isHeld(track) {
+  return Boolean(track?.in_library || track?.place_taken)
+}
+
+/**
  * The keys of the tracks the library doesn't have: ticked at first. Not
  * one the album has in another version - downloaded, it would sit next to
- * that file.
+ * that file - nor one a download would only duplicate.
  */
 export function missingKeys(candidate) {
   const keys = new Set()
   ;(candidate?.tracks || []).forEach((track, index) => {
-    if (!track.owned && !inOtherVersion(track)) keys.add(trackKey(track, index))
+    if (!track.owned && !inOtherVersion(track) && !isHeld(track)) {
+      keys.add(trackKey(track, index))
+    }
   })
   return keys
+}
+
+/** A library path's file name without its folders and extension. */
+function fileName(path) {
+  const name = String(path || '')
+    .split('/')
+    .pop()
+  return name.replace(/\.[^.]+$/, '')
+}
+
+/** A library path's folder (the album it is on). */
+function folderName(path) {
+  const parts = String(path || '').split('/')
+  return parts.length > 1 ? parts[parts.length - 2] : ''
+}
+
+/**
+ * Why a missing track isn't ticked, in words: "Already in your library:
+ * Collected", "At this number in your album: 04 - Interlude". `''` for
+ * any other track.
+ */
+export function heldLabel(track, t) {
+  if (track?.in_library) {
+    const place = folderName(track.in_library) || fileName(track.in_library)
+    return t('completeAlbum.inLibraryElsewhere', { place })
+  }
+  if (track?.place_taken) {
+    return t('completeAlbum.placeTaken', {
+      file: fileName(track.place_taken),
+    })
+  }
+  return ''
 }
 
 /**
@@ -227,6 +270,8 @@ export function completionSongs(candidate, selected) {
     delete song.library_file
     delete song.other_version
     delete song.kept_version
+    delete song.in_library
+    delete song.place_taken
     songs.push(song)
   })
   return songs

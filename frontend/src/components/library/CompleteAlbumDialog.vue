@@ -213,6 +213,14 @@
                     </button>
                   </template>
                 </p>
+                <!-- Why a missing song isn't ticked: a second copy. -->
+                <p
+                  v-else-if="row.held"
+                  class="truncate text-[12px] text-faint"
+                  :title="row.held"
+                >
+                  {{ row.held }}
+                </p>
                 <p v-else class="truncate text-[12px] text-faint">
                   {{ (row.track.artists || []).join(', ') }}
                 </p>
@@ -309,6 +317,7 @@ import {
   completionState,
   editionCounts,
   editionOptions,
+  heldLabel,
   missingKeys,
   otherVersionNote,
   otherVersionTrack,
@@ -381,6 +390,7 @@ const rows = computed(() =>
       note: otherVersionNote(track, t),
       replaceable: auth.isAdmin.value && canReplace(other),
       checked: !track.owned && selected.value.has(key),
+      held: heldLabel(track, t),
     }
   })
 )

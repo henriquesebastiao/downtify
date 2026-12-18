@@ -1492,6 +1492,8 @@ export default {
     },
     otherVersionHint:
       'Outra versão: a faixa está neste álbum no número de faixa dela, com outra duração (muitas vezes o áudio do videoclipe). Ela não está marcada porque um download ficaria ao lado desse arquivo. Um administrador pode substituir o áudio do arquivo.',
+    inLibraryElsewhere: 'Já na sua biblioteca: {place}',
+    placeTaken: 'Neste número do seu álbum: {file}',
     download: { one: 'Baixar {count} faixa', other: 'Baixar {count} faixas' },
     notFound: 'O Downtify não encontrou este álbum',
     notFoundBody:
@@ -4176,6 +4178,17 @@ export default {
       downloadConfirm: 'Baixar',
       queuedToast: 'Músicas na fila: {count} (álbuns: {albums}).',
       skippedOwned: 'Já na biblioteca desde a verificação: {count}.',
+      skippedHeld: 'Deixadas de fora, você as teria duas vezes: {count}.',
+      held: {
+        one: '{count} já na sua biblioteca',
+        other: '{count} já na sua biblioteca',
+      },
+      taken: {
+        one: '{count} num número ocupado por outra música do álbum',
+        other: '{count} em números ocupados por outras músicas do álbum',
+      },
+      tracklistDiffers:
+        'A lista de faixas desta edição não bate com seus arquivos: revise para escolher outra.',
       failedAlbums: 'Não colocados na fila: {names}.',
       badge: '{count} incompletos',
       viewMissing: 'Faixas que faltam ({count})',

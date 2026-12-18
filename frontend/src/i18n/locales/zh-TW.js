@@ -1404,6 +1404,8 @@ export default {
     },
     otherVersionHint:
       '其他版本：這首歌曲已在此專輯的對應曲目位置上，但長度不同（通常是音樂影片的音訊）。它未被勾選，因為下載後會出現在該檔案旁邊。管理員可以改為取代該檔案的音訊。',
+    inLibraryElsewhere: '已在媒體庫中：{place}',
+    placeTaken: '專輯中此編號已有：{file}',
     download: { one: '下載 {count} 首歌曲', other: '下載 {count} 首歌曲' },
     notFound: 'Downtify 找不到這張專輯',
     notFoundBody:
@@ -3939,6 +3941,17 @@ export default {
       downloadConfirm: '下載',
       queuedToast: '已加入佇列的歌曲：{count}（專輯：{albums}）。',
       skippedOwned: '檢查之後已在音樂庫中：{count}。',
+      skippedHeld: '已略過，否則會重複：{count}。',
+      held: {
+        one: '{count} 首已在媒體庫中',
+        other: '{count} 首已在媒體庫中',
+      },
+      taken: {
+        one: '{count} 首的編號已被專輯中其他歌曲佔用',
+        other: '{count} 首的編號已被專輯中其他歌曲佔用',
+      },
+      tracklistDiffers:
+        '此版本的曲目列表與你的檔案不符：請檢視並選擇其他版本。',
       failedAlbums: '未加入佇列：{names}。',
       badge: '{count} 張不完整',
       viewMissing: '缺少的歌曲（{count}）',

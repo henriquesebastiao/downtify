@@ -151,12 +151,41 @@ export function settleKept(result, files) {
 }
 
 /**
- * The albums that can still be picked: listed, with songs to download,
- * and not queued since.
+ * What Download leaves out of an album, in words: "2 already in your
+ * library · 1 at a number another song holds", or that its edition is
+ * another release. `''` when nothing is left out.
+ */
+export function heldNote(album, t) {
+  if (album?.tracklist_differs) return t('doctor.albums.tracklistDiffers')
+  const parts = []
+  if (album?.held) {
+    parts.push(t('doctor.albums.held', { count: album.held }))
+  }
+  if (album?.taken) {
+    parts.push(t('doctor.albums.taken', { count: album.taken }))
+  }
+  return parts.join(' · ')
+}
+
+/**
+ * The songs Download fetches for an album: the missing ones but those the
+ * library holds elsewhere or at their number, none of an edition that is
+ * another release. A result from before the check counted them: missing.
+ */
+export function toDownload(album) {
+  const count = album?.to_download ?? album?.missing
+  return Number(count) || 0
+}
+
+/**
+ * The albums that can still be picked: listed, with songs to download
+ * (none only in another version or already in the library), and not
+ * queued since.
  */
 export function pickable(albums) {
   return (albums || []).filter(
-    (album) => !album.queued && !onlyOtherVersions(album)
+    (album) =>
+      !album.queued && !onlyOtherVersions(album) && toDownload(album) > 0
   )
 }
 
@@ -173,7 +202,7 @@ export function selectionCounts(albums, selected) {
   for (const album of pickable(albums)) {
     if (!selected?.has(album.key)) continue
     count += 1
-    songs += Number(album.missing) || 0
+    songs += toDownload(album)
   }
   return { albums: count, songs }
 }
@@ -302,6 +331,9 @@ export function downloadToast(data, t) {
   ]
   if (data?.skipped_owned) {
     parts.push(t('doctor.albums.skippedOwned', { count: data.skipped_owned }))
+  }
+  if (data?.skipped_held) {
+    parts.push(t('doctor.albums.skippedHeld', { count: data.skipped_held }))
   }
   const failed = data?.failed || []
   if (failed.length) {

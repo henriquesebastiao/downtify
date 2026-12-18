@@ -33,9 +33,20 @@ the same steps for the whole library:
    the catalogues are taken for down and the check ends with
    :class:`CataloguesUnreachable` rather than keep asking.
 
+4. **What a download would only duplicate.** Each album's tracks are
+   marked against the whole library
+   (:func:`~downtify.library.album_completion.mark_held`): a song the
+   library already holds elsewhere (``held``), one whose number the
+   album's own files hold with another song (``taken``), and an edition
+   whose track list is another release's (``tracklist_differs``). They
+   stay counted as missing, since the album lacks them, but
+   ``to_download`` - what **Download** fetches - leaves them out.
+
 :func:`missing_songs` turns an album's kept editions back into the songs
 to queue (the edition's track numbers, the album's own title, album
-artist and year), working out again what the library has by then.
+artist and year), working out again what the library has by then and
+leaving out what it would only duplicate - a song another picked album
+queued a moment before included.
 """
 
 from __future__ import annotations
@@ -60,9 +71,11 @@ from downtify.library.album_completion import (
     album_summary,
     completion_for,
     library_albums,
+    mark_held,
     rank_editions,
 )
 from downtify.library.album_editions import AlbumEditions
+from downtify.library.songs import LibrarySongs
 
 #: Albums looked up at once. Deezer's own throttle
 #: (:func:`downtify.metadata.deezer._throttle`) still paces every request.
@@ -252,6 +265,9 @@ def verdict_of(
         if track.get('other_version')
     ]
     missing = total - owned - len(other_at)
+    held = sum(1 for track in tracks if track.get('in_library'))
+    taken = sum(1 for track in tracks if track.get('place_taken'))
+    differs = bool(best.get('tracklist_differs'))
     if missing:
         verdict = INCOMPLETE
     elif other_at:
@@ -264,6 +280,13 @@ def verdict_of(
         'owned': owned,
         'total': total,
         'missing': missing,
+        # Of the missing: in the library elsewhere, at a number the
+        # album's files hold with another song, and what Download
+        # fetches (nothing from an edition that is another release).
+        'held': held,
+        'taken': taken,
+        'tracklist_differs': differs,
+        'to_download': 0 if differs else missing - held - taken,
         'other_version': len(other_at),
         'other_at': other_at,
         'other_files': [
@@ -349,6 +372,8 @@ def check_albums(
     """
 
     lookup = lookup or Lookup()
+    entries = list(entries)
+    library = LibrarySongs(entries)
     albums = library_albums(entries)
     in_scope = [rows for rows in albums if scope.takes(rows)]
     wanted: list[list[dict[str, Any]]] = []
@@ -379,6 +404,7 @@ def check_albums(
                     store=store,
                     limit=SCAN_CANDIDATES,
                     kept=kept_versions,
+                    library=library,
                 ),
             )
         except Exception as exc:
@@ -587,19 +613,31 @@ def missing_songs(
     source: str,
     edition_id: str,
     kept: Collection[str] = (),
-) -> tuple[list[dict[str, Any]], list[int]]:
+    *,
+    library: Optional[LibrarySongs] = None,
+) -> tuple[list[dict[str, Any]], list[int], list[int]]:
     """The songs of edition *source* / *edition_id* the album *rows* make
     up lacks now, ready to queue - tagged as the album's (title, album
     artist, compilation flag, year) with the edition's track numbers, as
-    the Complete album dialog sends them - and the places on the edition
-    of the songs the library has (*kept*: the files kept in their own
-    version count). A song the album has in another version is in
-    neither.
+    the Complete album dialog sends them - the places on the edition of
+    the songs the library has (*kept*: the files kept in their own
+    version count), and of those left out because a download would only
+    duplicate them (see the module docstring). A song the album has in
+    another version is in none of them.
+
+    *library*: every file the caller may see (the album's own when not
+    given). Each song returned is added to it, so a song a later album
+    of the same download lacks too is left out there.
 
     Raises :class:`EditionUnknown` when *editions* has no such edition.
     """
 
-    ranked = rank_editions(editions, rows, album_summary(rows), kept)
+    library = library if library is not None else LibrarySongs(rows)
+    ranked = mark_held(
+        rank_editions(editions, rows, album_summary(rows), kept),
+        rows,
+        library,
+    )
     edition = next(
         (
             e
@@ -612,6 +650,8 @@ def missing_songs(
         raise EditionUnknown(f'{source}:{edition_id}')
     songs: list[dict[str, Any]] = []
     owned: list[int] = []
+    held: list[int] = []
+    differs = bool(edition.get('tracklist_differs'))
     for index, track in enumerate(edition['tracks']):
         if track.get('owned'):
             owned.append(index)
@@ -620,11 +660,32 @@ def missing_songs(
             # Downloaded, it would sit next to the file it is a version
             # of, as a second track of that number.
             continue
+        if (
+            differs
+            or track.get('in_library')
+            or track.get('place_taken')
+            # Queued a moment ago, for this album or another.
+            or library.holding(track)
+        ):
+            held.append(index)
+            continue
         song = {
             key: value
             for key, value in track.items()
-            if key not in {'owned', 'library_file'}
+            if key not in _NOT_QUEUED
         }
         song['downtify_track_order'] = index
         songs.append(song)
-    return songs, owned
+        library.add(f'{_QUEUED}{source}:{edition_id}:{index}', track)
+    return songs, owned, held
+
+
+#: Track fields that describe the library, not the song to download.
+_NOT_QUEUED = frozenset({
+    'owned',
+    'library_file',
+    'in_library',
+    'place_taken',
+})
+#: The name a song queued by :func:`missing_songs` is remembered under.
+_QUEUED = 'queued:'

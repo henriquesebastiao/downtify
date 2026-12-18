@@ -56,6 +56,22 @@ on an album's page looks the album up and offers the rest of it:
    album artist and year are the library album's, the track numbers the
    edition's, so a download lands in the album (and its folder, with
    *Organize by artist/album*) instead of starting a second one.
+5. **What a download would only duplicate.** A song the album lacks may
+   still be in the library: on another album, a single, a greatest hits,
+   another folder of the same album, or twice on the edition. Such a
+   track carries ``in_library`` - the file holding it, found the way
+   an artist watch finds songs (:meth:`LibrarySongs.holding
+   <downtify.library.songs.LibrarySongs.holding>`) across every file the
+   caller may see - and is not ticked at first. So does a track whose
+   number is held by one of the album's files that is none of the
+   edition's songs (``place_taken``): the same song under a title too far
+   off to match (``04:00`` for ``4am``), or another edition's track; a
+   download would put a second song at that number. Not when the edition
+   repeats its numbers (several discs: the files carry no disc). When at
+   least :data:`TAKEN_PLACES_MIN` of an edition's missing songs, and at
+   least half of them, sit at taken places, the edition's track list is
+   another release's than the album's files (``tracklist_differs``) and
+   nothing of it is downloaded in bulk.
 
 The editions found are kept for :data:`CACHE_SECONDS` per album, so
 opening the dialog again doesn't ask Deezer again, and for weeks in
@@ -97,6 +113,11 @@ from downtify.sources import providers
 
 #: Most editions offered for one album.
 CANDIDATES_MAX = 5
+
+#: At least this many of an edition's missing songs at numbers the
+#: album's other files hold (and at least half of them) make its track
+#: list another release's (see the module docstring, 5.).
+TAKEN_PLACES_MIN = 2
 
 #: Most editions read per album by the Doctor's library-wide check: the
 #: catalogue lists the best matches first, and each read is a request.
@@ -747,6 +768,87 @@ def rank_editions(
     )
 
 
+def mark_held(
+    candidates: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+    library: Optional[LibrarySongs] = None,
+) -> list[dict[str, Any]]:
+    """*candidates* (:func:`rank_editions` for the album *rows* make
+    up) with the songs a download would only duplicate marked
+    ``in_library`` or ``place_taken``, and ``tracklist_differs`` on an
+    edition that is another release (see the module docstring, 5.).
+    *library*: every file the caller may see; the album's own files when
+    not given."""
+
+    held = library if library is not None else LibrarySongs(rows)
+    return [_marked(edition, rows, held) for edition in candidates]
+
+
+def _marked(
+    edition: dict[str, Any],
+    rows: list[dict[str, Any]],
+    library: LibrarySongs,
+) -> dict[str, Any]:
+    tracks = edition['tracks']
+    places = [_position(track.get('track_number')) for track in tracks]
+    free = _free_places(tracks, rows, places)
+    marked: list[dict[str, Any]] = []
+    gaps = taken = 0
+    for track, place in zip(tracks, places):
+        # A song the album has in another version is not missing.
+        if track.get('owned') or track.get('other_version'):
+            marked.append(track)
+            continue
+        gaps += 1
+        holder = library.holding(track)
+        if holder:
+            marked.append({**track, 'in_library': holder})
+        elif place in free:
+            marked.append({**track, 'place_taken': free[place]})
+            taken += 1
+        else:
+            marked.append(track)
+    edition = {**edition, 'tracks': marked}
+    if taken >= TAKEN_PLACES_MIN and taken * 2 >= gaps:
+        edition['tracklist_differs'] = True
+    return edition
+
+
+def _free_places(
+    tracks: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+    places: list[int],
+) -> dict[int, str]:
+    """The album's files that are none of the edition's songs, by
+    track number; none when the edition repeats its numbers."""
+
+    numbered = [place for place in places if place]
+    if len(numbered) != len(set(numbered)):
+        return {}
+    used = {
+        track.get('library_file') for track in tracks if track.get('owned')
+    }
+    used |= {
+        track['other_version'].get('library_file')
+        for track in tracks
+        if track.get('other_version')
+    }
+    free: dict[int, str] = {}
+    for row in rows:
+        file = str(row.get('file') or '')
+        place = _position(row.get('track_number'))
+        if file and place and file not in used:
+            free.setdefault(place, file)
+    return free
+
+
+def _position(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def completion_for(
     rows: list[dict[str, Any]],
     *,
@@ -754,13 +856,14 @@ def completion_for(
     store: Optional[AlbumEditions] = None,
     limit: int = CANDIDATES_MAX,
     kept: Collection[str] = (),
+    library: Optional[LibrarySongs] = None,
 ) -> dict[str, Any]:
     """``{album, candidates, partial}`` for the library album *rows*
     make up (:func:`album_rows`): the album, then its editions best pick
-    first (``[]`` when no catalogue lists it). What
-    :func:`complete_album` answers, and what the Doctor's check decides
-    each album by. *kept*: the files kept in their own version (see
-    :func:`rank_editions`).
+    first (``[]`` when no catalogue lists it), their tracks marked by
+    :func:`mark_held` against *library*. What :func:`complete_album`
+    answers, and what the Doctor's check decides each album by. *kept*:
+    the files kept in their own version (see :func:`rank_editions`).
 
     Raises :class:`LookupFailed` when no catalogue could be asked.
     """
@@ -774,7 +877,9 @@ def completion_for(
             key: album[key]
             for key in ('artist', 'title', 'year', 'track_count')
         },
-        'candidates': rank_editions(editions, rows, album, kept),
+        'candidates': mark_held(
+            rank_editions(editions, rows, album, kept), rows, library
+        ),
         'partial': partial,
     }
 
@@ -834,13 +939,18 @@ def complete_album(
     such album, :class:`LookupFailed` when no catalogue could be asked.
     """
 
-    rows = album_rows(
-        listing_for_request(ctx, allowed_keys=allowed_keys), artist, title
-    )
+    listing = listing_for_request(ctx, allowed_keys=allowed_keys)
+    rows = album_rows(listing, artist, title)
     if not rows:
         raise AlbumNotInLibrary(f'{artist} - {title}')
     return describe_other_versions(
-        completion_for(rows, lookup=lookup, store=store, kept=kept),
+        completion_for(
+            rows,
+            lookup=lookup,
+            store=store,
+            kept=kept,
+            library=LibrarySongs(listing),
+        ),
         rows,
         source_of,
     )

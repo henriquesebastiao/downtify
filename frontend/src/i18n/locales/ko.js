@@ -1475,6 +1475,8 @@ export default {
     },
     otherVersionHint:
       '다른 버전: 이 곡은 이 앨범의 해당 트랙 번호에 있지만 길이가 다릅니다(뮤직비디오 음원인 경우가 많습니다). 다운로드하면 이 파일 옆에 추가되므로 선택되어 있지 않습니다. 대신 관리자가 파일의 음원을 교체할 수 있습니다.',
+    inLibraryElsewhere: '이미 라이브러리에 있음: {place}',
+    placeTaken: '앨범에서 이 번호의 파일: {file}',
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
     notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
     notFoundBody:
@@ -4118,6 +4120,17 @@ export default {
       downloadConfirm: '다운로드',
       queuedToast: '대기열에 추가된 곡: {count} (앨범: {albums}).',
       skippedOwned: '확인 이후 이미 라이브러리에 있음: {count}.',
+      skippedHeld: '두 번 받게 되어 제외됨: {count}.',
+      held: {
+        one: '{count}곡 이미 라이브러리에 있음',
+        other: '{count}곡 이미 라이브러리에 있음',
+      },
+      taken: {
+        one: '{count}곡은 앨범의 다른 곡이 번호를 차지함',
+        other: '{count}곡은 앨범의 다른 곡이 번호를 차지함',
+      },
+      tracklistDiffers:
+        '이 에디션의 트랙 목록이 파일과 맞지 않습니다. 검토해서 다른 에디션을 고르세요.',
       failedAlbums: '대기열에 추가 안 됨: {names}.',
       badge: '불완전 {count}개',
       viewMissing: '빠진 곡 ({count})',

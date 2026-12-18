@@ -1519,6 +1519,8 @@ export default {
     },
     otherVersionHint:
       'Autre version : le titre est sur cet album à son numéro de piste, avec une autre durée (souvent l’audio du clip). Il n’est pas coché, car un téléchargement se placerait à côté de ce fichier. Un administrateur peut remplacer l’audio du fichier à la place.',
+    inLibraryElsewhere: 'Déjà dans votre bibliothèque : {place}',
+    placeTaken: 'À ce numéro dans votre album : {file}',
     download: {
       one: 'Télécharger {count} titre',
       other: 'Télécharger {count} titres',
@@ -4233,6 +4235,17 @@ export default {
       queuedToast: 'Morceaux en file d’attente : {count} (albums : {albums}).',
       skippedOwned:
         'Déjà dans la bibliothèque depuis la vérification : {count}.',
+      skippedHeld: 'Laissés de côté, vous les auriez en double : {count}.',
+      held: {
+        one: '{count} déjà dans votre bibliothèque',
+        other: '{count} déjà dans votre bibliothèque',
+      },
+      taken: {
+        one: '{count} à un numéro qu’occupe un autre titre de l’album',
+        other: '{count} à des numéros qu’occupent d’autres titres de l’album',
+      },
+      tracklistDiffers:
+        'La liste des titres de cette édition ne correspond pas à vos fichiers : vérifiez-la pour en choisir une autre.',
       failedAlbums: 'Non mis en file : {names}.',
       badge: '{count} incomplets',
       viewMissing: 'Titres manquants ({count})',

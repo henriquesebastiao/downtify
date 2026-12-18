@@ -1494,6 +1494,8 @@ export default {
     },
     otherVersionHint:
       'Más változat: a szám megvan ezen az albumon a saját sorszámán, de más hosszal (gyakran a videoklip hangjával). Nincs bejelölve, mert a letöltés e fájl mellé kerülne. Egy adminisztrátor ehelyett kicserélheti a fájl hangját.',
+    inLibraryElsewhere: 'Már a könyvtáradban: {place}',
+    placeTaken: 'Ezen a számon az albumodban: {file}',
     download: {
       one: '{count} szám letöltése',
       other: '{count} szám letöltése',
@@ -4186,6 +4188,17 @@ export default {
       downloadConfirm: 'Letöltés',
       queuedToast: 'Sorba állított dalok: {count} (albumok: {albums}).',
       skippedOwned: 'Az ellenőrzés óta már a könyvtárban: {count}.',
+      skippedHeld: 'Kihagyva, kétszer lenne meg: {count}.',
+      held: {
+        one: '{count} már a könyvtáradban',
+        other: '{count} már a könyvtáradban',
+      },
+      taken: {
+        one: '{count} olyan számon, amelyet az album egy másik dala foglal',
+        other: '{count} olyan számokon, amelyeket az album más dalai foglalnak',
+      },
+      tracklistDiffers:
+        'Ennek a kiadásnak a számlistája nem illik a fájljaidhoz: nézd át, és válassz másikat.',
       failedAlbums: 'Nem került sorba: {names}.',
       badge: '{count} hiányos',
       viewMissing: 'Hiányzó számok ({count})',

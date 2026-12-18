@@ -27,8 +27,9 @@ Incomplete albums (issue #724, see
   ``last.albums``, is ``{scanned_at, scope, albums, counts, failed,
   to_check, lookups, cancelled}`` - ``albums`` the incomplete ones
   closest to complete first, each ``{key, artist, title, year, songs,
-  cover_file, verdict, owned, total, missing, other_version, other_at,
-  other_files, kept, editions, edition: {source, id, title, year,
+  cover_file, verdict, owned, total, missing, held, taken,
+  tracklist_differs, to_download, other_version, other_at, other_files,
+  kept, editions, edition: {source, id, title, year,
   cover_url, url, release_type}, missing_at}`` - ``other_version`` the
   songs the album has in another version (their places and library
   files), which ``missing`` and a download leave out; ``to_check`` the
@@ -41,8 +42,10 @@ Incomplete albums (issue #724, see
 * ``POST /albums/download`` (``{albums: [{artist, album, edition:
   {source, id}}]}``, albums the last check listed) queues the songs each
   album still lacks, from its kept editions and tagged to join it, as
-  the admin: ``{queued, skipped_owned, albums, album_songs, failed,
-  job_ids}``.
+  the admin: ``{queued, skipped_owned, skipped_held, albums,
+  album_songs, failed, job_ids}`` - leaving out what the library already
+  holds elsewhere, songs at numbers the album's files hold, editions that
+  are another release, and a song another picked album queued first.
 * ``POST /albums/ignore`` (``{albums: [{artist, album}]}``) and ``POST
   /albums/ignore/reset``: "Not interested", and "List them again".
 
@@ -122,6 +125,7 @@ from downtify.library.catalog import (
 from downtify.library.delete import delete_library_file
 from downtify.library.paths import SLSKD_LIBRARY_PREFIX, locate_library_file
 from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.library.songs import LibrarySongs
 from downtify.library.trash import TrashError
 from downtify.library.usage import duplicates
 from downtify.maintenance import coordinator as coordinator_module
@@ -2696,7 +2700,10 @@ async def albums_download(
     lacks, from its kept editions, tagged to join the album - as the
     Complete album dialog queues them, for the admin. What the library
     has is worked out again first: songs downloaded since the check are
-    skipped (``skipped_owned``). An album that can't be completed from
+    skipped (``skipped_owned``), and so are songs a download would only
+    duplicate (``skipped_held``: see
+    :func:`~downtify.doctor.incomplete_albums.missing_songs`). An album
+    that can't be completed from
     what was kept is listed in ``failed`` with the reason."""
 
     if app_state.state.downloader is None:
@@ -2730,6 +2737,7 @@ async def albums_download(
     return {
         'queued': len(plan['songs']),
         'skipped_owned': plan['skipped_owned'],
+        'skipped_held': plan['skipped_held'],
         'albums': len(plan['queued']),
         # Songs queued per album (by the check's ``key``).
         'album_songs': plan['queued'],
@@ -2741,18 +2749,20 @@ async def albums_download(
 def _albums_to_queue(
     picks: list[AlbumPick], listed: dict[str, dict[str, Any]]
 ) -> dict[str, Any]:
+    listing = listing_for_request(_ctx())
     albums = {
         incomplete_albums.identity(*_album_names(rows)): rows
-        for rows in album_completion.library_albums(
-            listing_for_request(_ctx())
-        )
+        for rows in album_completion.library_albums(listing)
     }
+    # Every song the library holds, and those queued below as they are.
+    library = LibrarySongs(listing)
     plan: dict[str, Any] = {
         'songs': [],
         'queued': {},
         'names': [],
         'failed': [],
         'skipped_owned': 0,
+        'skipped_held': 0,
     }
     seen: set[str] = set()
     for pick in picks:
@@ -2761,8 +2771,8 @@ def _albums_to_queue(
             continue
         seen.add(key)
         try:
-            missing, skipped = _album_missing(
-                pick, listed.get(key), albums.get(key)
+            missing, skipped, held = _album_missing(
+                pick, listed.get(key), albums.get(key), library
             )
         except _Skip as exc:
             plan['failed'].append({
@@ -2772,6 +2782,7 @@ def _albums_to_queue(
             })
             continue
         plan['skipped_owned'] += skipped
+        plan['skipped_held'] += held
         if missing:
             row = listed[key]
             plan['songs'].extend(missing)
@@ -2784,10 +2795,12 @@ def _album_missing(
     pick: AlbumPick,
     row: Optional[dict[str, Any]],
     rows: Optional[list[dict[str, Any]]],
-) -> tuple[list[dict[str, Any]], int]:
+    library: LibrarySongs,
+) -> tuple[list[dict[str, Any]], int, int]:
     """The songs to queue for *pick* (the check's *row*, the library
-    album's *rows*) and how many the check found missing that the library
-    has by now. Raises :class:`_Skip` with the reason it can't."""
+    album's *rows*, every song of *library*), how many the check found
+    missing that the library has by now, and how many are left out as
+    duplicates. Raises :class:`_Skip` with the reason it can't."""
 
     if row is None:
         raise _Skip('albums_not_listed')
@@ -2803,14 +2816,20 @@ def _album_missing(
         source=picked['source'], id=picked['id']
     )
     try:
-        missing, owned = incomplete_albums.missing_songs(
-            rows, editions, wanted.source, wanted.id, _kept_versions()
+        missing, owned, held = incomplete_albums.missing_songs(
+            rows,
+            editions,
+            wanted.source,
+            wanted.id,
+            _kept_versions(),
+            library=library,
         )
     except incomplete_albums.EditionUnknown:
         raise _Skip('albums_edition_unknown') from None
     if (wanted.source, wanted.id) != (picked['source'], str(picked['id'])):
-        return missing, 0
-    return missing, len(set(row.get('missing_at') or ()) & set(owned))
+        return missing, 0, len(held)
+    since = len(set(row.get('missing_at') or ()) & set(owned))
+    return missing, since, len(held)
 
 
 def _album_names(rows: list[dict[str, Any]]) -> tuple[str, str]:

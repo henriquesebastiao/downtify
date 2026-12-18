@@ -1521,6 +1521,8 @@ export default {
     },
     otherVersionHint:
       'Andere Version: Der Titel ist auf diesem Album an seiner Tracknummer, aber in einer anderen Länge (oft der Ton des Musikvideos). Er ist nicht angehakt, weil ein Download neben dieser Datei landen würde. Vergleichen spielt beide ab; dann behalte deine oder ersetze ihren Ton.',
+    inLibraryElsewhere: 'Schon in deiner Bibliothek: {place}',
+    placeTaken: 'An dieser Nummer in deinem Album: {file}',
     download: {
       one: '{count} Titel herunterladen',
       other: '{count} Titel herunterladen',
@@ -4250,6 +4252,17 @@ export default {
       downloadConfirm: 'Herunterladen',
       queuedToast: 'Songs in der Warteschlange: {count} (Alben: {albums}).',
       skippedOwned: 'Seit der Prüfung schon in der Bibliothek: {count}.',
+      skippedHeld: 'Weggelassen, du hättest sie doppelt: {count}.',
+      held: {
+        one: '{count} schon in deiner Bibliothek',
+        other: '{count} schon in deiner Bibliothek',
+      },
+      taken: {
+        one: '{count} an einer Nummer, die ein anderer Song des Albums belegt',
+        other: '{count} an Nummern, die andere Songs des Albums belegen',
+      },
+      tracklistDiffers:
+        'Die Titelliste dieser Ausgabe passt nicht zu deinen Dateien: prüfe sie und wähle eine andere.',
       failedAlbums: 'Nicht eingereiht: {names}.',
       badge: '{count} unvollständig',
       viewMissing: 'Fehlende Titel ({count})',
