@@ -314,7 +314,9 @@ def chosen(monkeypatch, tmp_path):
         downloads_routes.activity_service, 'log_activity', nothing
     )
 
-    async def save(entry: dict[str, Any], video_id: str) -> str:
+    async def save(
+        entry: dict[str, Any], video_id: str, *, target: str = ''
+    ) -> str:
         store.set(entry['file'], 'night-video.mp4', video_id)
         return 'night-video.mp4'
 

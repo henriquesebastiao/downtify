@@ -1266,6 +1266,7 @@ export default {
     videoLookupNote:
       'Hier wird nichts heruntergeladen oder geändert: Das Nachschlagen listet nur die gefundenen Videos auf. Welche heruntergeladen werden, wählst du danach aus.',
     videoLyric: 'Lyric-Video',
+    videoBesideLive: 'Neben dem Live-Video',
     videoArtistsNote:
       'Gesucht wird nur für Songs der Künstler, die unter Einstellungen → Downloads und Dateien → Musikvideos stehen.',
     music_video_check: 'Gespeicherte Musikvideos prüfen',
@@ -1299,6 +1300,12 @@ export default {
     music_video_files: 'Dateien für Medienserver schreiben',
     music_video_filesHint:
       'Schreibt .nfo, Poster und Tags neben jedes gespeicherte Musikvideo, für Plex, Jellyfin und Kodi. Es wird nichts heruntergeladen.',
+    music_video_live: 'Weitere Live-Videos suchen',
+    music_video_liveHint:
+      'Sucht jeden Song der gelisteten Künstler, der sein Musikvideo hat, noch einmal auf der Bühne und speichert neue Live-Videos daneben, bis zu 3 pro Song.',
+    videoLiveButton: 'Nach weiteren Live-Videos suchen',
+    videoLiveHint:
+      'Macht jetzt, was die nächtliche Suche macht: Bis zu 100 Songs der gelisteten Künstler, die ihr Video haben, werden auf der Bühne gesucht, und neue Live-Videos des Künstlers oder seines Labels werden daneben gespeichert, bis zu 3 pro Song. Ein durchsuchter Song wird eine Weile nicht erneut gefragt.',
     videoFilesButton: 'Dateien für Medienserver schreiben',
     videoFilesAgainButton: 'Alle neu schreiben',
     videoFilesHint:
@@ -1904,6 +1911,10 @@ export default {
     lyrics: 'Songtexte',
     karaoke: 'Karaoke',
     karaokeWindow: 'In neuem Fenster öffnen',
+    liveVideo: 'Live-Video',
+    lyricVideo: 'Lyric-Video',
+    officialVideo: 'Offizielles Video',
+    videos: 'Videos',
     karaokeWindowBlocked:
       'Der Browser hat das neue Fenster blockiert. Erlaube Pop-ups für Downtify und versuche es erneut.',
     karaokeWaiting: 'Warte auf einen Song aus dem Downtify-Hauptfenster',
@@ -2642,6 +2653,13 @@ export default {
     musicVideoMediaFiles: 'Dateien für Medienserver (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Neben jedem Musikvideo: eine .nfo-Datei und ein Poster, die Jellyfin, Kodi und Emby lesen, und die Tags des Songs im MP4 (ein MKV bekommt keine Tags). Mit dem Standard-Dateinamen heißt ein Live- oder Lyric-Video „-live“ oder „-lyrics“, wie Plex es erwartet. Ändern sich die Tags des Songs, werden sie neu geschrieben. Für Videos, die schon vorher gespeichert waren: „Dateien für Medienserver schreiben“ auf der Seite Wartung. Ausschalten lässt die schon geschriebenen Dateien liegen.',
+    musicVideoAddOfficial:
+      'Auch das offizielle Video laden, wenn nur ein Live-Video da ist',
+    musicVideoAddOfficialHint:
+      'Bei einem Studio-Song, dessen gespeichertes Video ein Live-Auftritt ist, sucht die Suche nach Musikvideos für ältere Songs auf der Wartungsseite auch sein offizielles Video und speichert es neben dem Live-Video (umbenannt in „-live“). Der Player spielt das offizielle und bietet das Live-Video an. Standardmäßig aus: Es kostet einen zweiten Download und den Platz dafür.',
+    musicVideoMoreLive: 'Jede Nacht nach weiteren Live-Videos suchen',
+    musicVideoMoreLiveHint:
+      'Für Songs der Künstler in der Liste oben, die ihr Musikvideo haben: Jede Nacht wird noch einmal nach dem Song auf der Bühne gesucht, und neue Live-Videos des Künstlers oder seines Labels werden neben dem Video gespeichert, bis zu 3 Live-Videos pro Song – so kommt auch ein später hochgeladenes Konzert noch dazu. Fan-Aufnahmen, Playthroughs und Lyric-Videos bleiben draußen. Ohne Künstler in der Liste passiert nichts. Standardmäßig aus: Jedes Video ist ein Download und braucht Platz.',
     searchGroup: 'Suche',
     searchPlaceholder: 'Einstellungen durchsuchen',
     searchLabel: 'Einstellungen durchsuchen',
@@ -3665,6 +3683,9 @@ export default {
     otherLength: '{video} lang, der Song {song}',
     adminOnly:
       'Dieser Song hat schon ein Video: Nur ein Admin kann es ersetzen.',
+    target: 'Anstelle von',
+    playing: '{video}, wird zuerst gespielt',
+    addAnother: 'Keins: als weiteres Video hinzufügen',
     confirm: 'Dieses Video nehmen',
   },
   backup: {

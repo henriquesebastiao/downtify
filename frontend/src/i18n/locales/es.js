@@ -1246,6 +1246,7 @@ export default {
     videoLookupNote:
       'Aquí no se descarga ni se cambia nada: la búsqueda solo enumera los videoclips que encuentra. Después eliges cuáles descargar.',
     videoLyric: 'Vídeo con letra',
+    videoBesideLive: 'Junto al vídeo en directo',
     videoArtistsNote:
       'Solo se buscan canciones de los artistas indicados en Ajustes → Descargas y archivos → Videoclips.',
     music_video_check: 'Revisar videoclips guardados',
@@ -1279,6 +1280,12 @@ export default {
     music_video_files: 'Escribir archivos para servidores multimedia',
     music_video_filesHint:
       'Escribe el .nfo, el póster y las etiquetas junto a cada videoclip guardado, para Plex, Jellyfin y Kodi. No se descarga nada.',
+    music_video_live: 'Buscar más vídeos en directo',
+    music_video_liveHint:
+      'Busca de nuevo en directo cada canción de los artistas de la lista que tiene su videoclip y guarda los vídeos en directo nuevos junto a ella, hasta 3 por canción.',
+    videoLiveButton: 'Buscar más vídeos en directo',
+    videoLiveHint:
+      'Hace ahora lo que hace la búsqueda nocturna: hasta 100 canciones de los artistas de la lista que tienen su vídeo se buscan en directo, y los vídeos en directo nuevos del artista o de su sello se guardan junto a ellas, hasta 3 por canción. Una canción ya revisada no se vuelve a consultar durante un tiempo.',
     videoFilesButton: 'Escribir archivos para servidores multimedia',
     videoFilesAgainButton: 'Volver a escribir todos',
     videoFilesHint:
@@ -1879,6 +1886,10 @@ export default {
     lyrics: 'Letra',
     karaoke: 'Karaoke',
     karaokeWindow: 'Abrir en una ventana nueva',
+    liveVideo: 'Vídeo en directo',
+    lyricVideo: 'Vídeo con letra',
+    officialVideo: 'Vídeo oficial',
+    videos: 'Vídeos',
     karaokeWindowBlocked:
       'El navegador bloqueó la ventana nueva. Permite las ventanas emergentes para Downtify e inténtalo de nuevo.',
     karaokeWaiting:
@@ -2613,6 +2624,13 @@ export default {
       'Archivos para servidores multimedia (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Junto a cada videoclip: un archivo .nfo y un póster que leen Jellyfin, Kodi y Emby, y las etiquetas de la canción dentro del MP4 (un MKV no recibe etiquetas). Con el nombre de archivo predeterminado, un vídeo en directo o con letra se llama «-live» o «-lyrics», como espera Plex. Se reescriben cuando cambian las etiquetas de la canción. Para los vídeos guardados antes, usa «Escribir archivos para servidores multimedia» en la página Mantenimiento. Al desactivarlo se conservan los archivos ya escritos.',
+    musicVideoAddOfficial:
+      'Cargar también el vídeo oficial cuando solo hay uno en directo',
+    musicVideoAddOfficialHint:
+      'Para una canción de estudio cuyo vídeo guardado es una actuación en directo, la búsqueda de videoclips para canciones anteriores en la página Mantenimiento también busca su vídeo oficial y lo guarda junto al de directo (renombrado «-live»). El reproductor pone el oficial y ofrece el de directo. Desactivado por defecto: supone una segunda descarga y su espacio en disco.',
+    musicVideoMoreLive: 'Buscar más vídeos en directo cada noche',
+    musicVideoMoreLiveHint:
+      'Para canciones de los artistas de la lista de arriba que ya tienen su videoclip: cada noche se buscan de nuevo en directo y los vídeos en directo nuevos del artista o de su sello se guardan junto al vídeo, hasta 3 vídeos en directo por canción, así que también llega un concierto subido más tarde. Las grabaciones de fans, los playthroughs y los lyric videos quedan fuera. Sin ningún artista en la lista no pasa nada. Desactivado por defecto: cada vídeo es una descarga y ocupa espacio en disco.',
     searchGroup: 'Búsqueda',
     searchPlaceholder: 'Buscar en ajustes',
     searchLabel: 'Buscar en ajustes',
@@ -3622,6 +3640,9 @@ export default {
     otherVersion: 'Otra versión',
     otherLength: 'Dura {video}, la canción {song}',
     adminOnly: 'Esta canción ya tiene vídeo: solo un admin puede reemplazarlo.',
+    target: 'En lugar de',
+    playing: '{video}, el que suena primero',
+    addAnother: 'Ninguno: añadirlo como otro vídeo',
     confirm: 'Usar este vídeo',
   },
   backup: {

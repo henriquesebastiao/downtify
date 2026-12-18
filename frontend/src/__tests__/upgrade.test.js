@@ -17,6 +17,7 @@ import {
   groupJobs,
   downloadsFor,
   groupVideoFinds,
+  besideLive,
   isBusy,
   isVideoCheck,
   isVideoFiles,
@@ -35,6 +36,7 @@ import {
   videoCheckScan,
   videoDownloadScan,
   videoFilesScan,
+  videoLiveScan,
   videoLookupScan,
 } from '/src/lib/upgrade'
 
@@ -455,6 +457,15 @@ describe('music videos for older songs', () => {
     expect(groupVideoFinds([])).toEqual([])
   })
 
+  it('says when a video is the official one of a song with a live one', () => {
+    const live = { file: 'A/1.mp3', video_id: 'zeitzeitzei', beside: 'live' }
+    const none = { file: 'B/2.mp3', video_id: 'zeitzeitzei', beside: '' }
+    expect(besideLive(groupVideoFinds([live, none])[0])).toBe(true)
+    expect(besideLive(groupVideoFinds([none])[0])).toBe(false)
+    // From a server without the field.
+    expect(besideLive(groupVideoFinds([{ file: 'C/3.mp3' }])[0])).toBe(false)
+  })
+
   it('says whether all, some or none of a group is ticked', () => {
     const files = ['A/1.mp3', 'C/3.mp3']
     expect(pickedState(['x', 'A/1.mp3', 'C/3.mp3'], files)).toBe('all')
@@ -528,6 +539,27 @@ describe('checking the saved music videos', () => {
     expect(flaggedReason('audio')).toBe('upgrade.videoFlaggedAudio')
     expect(flaggedReason('video')).toBe('')
     expect(flaggedReason(undefined)).toBe('')
+  })
+})
+
+describe('more live videos for songs that have theirs', () => {
+  it('looks them up and saves them in one go', () => {
+    expect(videoLiveScan(30)).toEqual({
+      recheck_days: 30,
+      categories: ['music_video_live'],
+      start_after_scan: true,
+    })
+    const found = normalizeStatus({
+      summary: { categories: { music_video_live: 2 } },
+    }).summary
+    expect(foundCategories(found)).toEqual(['music_video_live'])
+  })
+
+  it('knows whether they are looked for', () => {
+    expect(
+      normalizeStatus({ music_video_more_live: true }).musicVideoMoreLive
+    ).toBe(true)
+    expect(normalizeStatus({}).musicVideoMoreLive).toBe(false)
   })
 })
 

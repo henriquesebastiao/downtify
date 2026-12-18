@@ -66,6 +66,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import mimetypes
 import re
 import uuid
@@ -90,7 +91,7 @@ from downtify.auth.storage_quota import (
     QUOTA_STATUS_CODE,
     QuotaExceededError,
 )
-from downtify.downloads import music_video
+from downtify.downloads import music_video, music_video_files
 from downtify.downloads.downloader import (
     NoAudioMatchError,
     TrackTooLongError,
@@ -118,14 +119,79 @@ from downtify.web import deps
 router = APIRouter(dependencies=[Depends(deps.library_only_guard)])
 
 
+def _other_videos(
+    store: Any, file: str, ctx: Any, *, posters: bool = False
+) -> list[dict[str, Any]]:
+    """The song *file*'s other videos whose files are there (the live one
+    its official video took the place of, more added by hand): ``{video,
+    kind, label, video_title, url, crop, video_id}`` - *label* tells two
+    of a kind apart (the concert) - and ``poster`` with *posters*."""
+
+    others: list[dict[str, Any]] = []
+    for extra in store.extras(file):
+        if resolve_library_video(extra['video'], ctx) is None:
+            continue
+        query = {'file': file, 'video': extra['video']}
+        other: dict[str, Any] = {
+            'video': extra['video'],
+            'kind': extra['kind'],
+            'label': music_video_files.describe(extra['video_title']),
+            'video_title': extra['video_title'],
+            'url': '/api/music-video/file?' + urlencode(query),
+            'crop': music_video.parse_crop(extra['crop']),
+            'video_id': extra['video_id'],
+        }
+        if posters:
+            version = extra['video_id'] or extra['added_at']
+            other['poster'] = '/api/music-video/poster?' + urlencode({
+                **query,
+                'v': version,
+            })
+        others.append(other)
+    return others
+
+
+def _other_of(
+    store: Any, file: str, kind: str, video: str
+) -> Optional[dict[str, str]]:
+    """The song *file*'s other video *video* (a library path), else its
+    first of *kind*; ``None`` for one it doesn't have."""
+
+    if video:
+        key = video.strip().replace('\\', '/')
+        return next(
+            (row for row in store.extras(file) if row['video'] == key), None
+        )
+    return next(
+        (row for row in store.extras(file) if row['kind'] == kind), None
+    )
+
+
+def _video_of(
+    store: Any, file: str, kind: str, video: str = ''
+) -> Optional[str]:
+    """The library path of the song *file*'s video: its other video
+    *video* or of *kind* (:func:`_other_of`), else the one it plays."""
+
+    if store is None:
+        return None
+    if not kind and not video:
+        return store.get(file)
+    other = _other_of(store, file, kind, video)
+    return other['video'] if other else None
+
+
 @router.get('/api/music-video')
 def get_music_video(
     request: Request, file: str = Query(...)
 ) -> dict[str, Any]:
     """The music video saved for the library song *file*: ``{video,
-    url, crop}`` (``url`` streams it; ``crop`` is the picture's box when
-    black bars are burnt into it, else ``null``), ``404`` when it has
-    none. A video saved before its bars were measured is measured now."""
+    url, crop, video_id, kind, others}`` (``url`` streams it; ``crop`` is
+    the picture's box when black bars are burnt into it, else ``null``;
+    ``kind`` what a check found it is, ``''`` before one; ``others`` the
+    song's other videos, as the live one beside its official video:
+    ``{kind, url, crop, video_id}``), ``404`` when it has none. A video
+    saved before its bars were measured is measured now."""
 
     store = state.music_videos
     ctx = app_state.library_context()
@@ -139,21 +205,28 @@ def get_music_video(
     if not crop:
         crop = music_video.format_crop(music_video.detect_crop(full))
         store.set_crop(file, crop)
+    saved = store.saved(file) or {}
     return {
         'video': video,
         'url': '/api/music-video/file?' + urlencode({'file': file}),
         'crop': music_video.parse_crop(crop),
         'video_id': store.video_id(file) or '',
+        'kind': saved.get('kind', ''),
+        'others': _other_videos(store, file, ctx),
     }
 
 
 @router.get('/api/music-video/file')
-def stream_music_video(file: str = Query(...)) -> FileResponse:
-    """The music video of the library song *file* (seekable)."""
+def stream_music_video(
+    file: str = Query(...), kind: str = '', video: str = ''
+) -> FileResponse:
+    """The music video of the library song *file* (seekable); with
+    *video* (a library path, ``others`` of ``GET /api/music-video``) that
+    other video of the song's, with *kind* its first of that kind."""
 
     store = state.music_videos
     ctx = app_state.library_context()
-    video = store.get(file) if store is not None else None
+    video = _video_of(store, file, kind, video)
     full = resolve_library_video(video, ctx) if video else None
     if full is None or resolve_library_file(file, ctx) is None:
         raise HTTPException(status_code=404, detail='No music video')
@@ -175,6 +248,7 @@ def _saved_videos(request: Request) -> list[dict[str, Any]]:
     }
     videos: list[dict[str, Any]] = []
     to_warm: list[tuple[Any, Optional[dict[str, int]]]] = []
+    with_others = {row['file'] for row in store.all_extras()}
     for row in store.all():
         song = songs.get(row['file'])
         full = resolve_library_video(row['video'], ctx) if song else None
@@ -196,6 +270,9 @@ def _saved_videos(request: Request) -> list[dict[str, Any]]:
             'width': info.get('width'),
             'height': info.get('height'),
             'song': song,
+            'others': _other_videos(store, row['file'], ctx, posters=True)
+            if row['file'] in with_others
+            else [],
         })
     if posters is not None and to_warm:
         posters.warm(to_warm)
@@ -212,21 +289,26 @@ async def list_music_videos(request: Request) -> dict[str, Any]:
 
 @router.get('/api/music-video/poster')
 async def music_video_poster(
-    file: str = Query(...), v: str = Query('')
+    file: str = Query(...),
+    v: str = Query(''),
+    kind: str = '',
+    video: str = '',
 ) -> FileResponse:
     """A picture of the library song *file*'s music video (JPEG), taken
-    from the video itself the first time. ``404`` when the song has no
-    video or ffmpeg couldn't take one. *v* only tells versions apart in
-    the browser's cache."""
+    from the video itself the first time; with *video* or *kind*, of that
+    other video of the song's (as :func:`stream_music_video`). ``404``
+    when the song has no such video or ffmpeg couldn't take one. *v*
+    only tells versions apart in the browser's cache."""
 
     store = state.music_videos
     posters = state.video_posters
     ctx = app_state.library_context()
-    video = store.get(file) if store is not None else None
-    full = resolve_library_video(video, ctx) if video else None
+    path = _video_of(store, file, kind, video)
+    full = resolve_library_video(path, ctx) if path else None
     if full is None or posters is None:
         raise HTTPException(status_code=404, detail='No music video')
-    crop = music_video.parse_crop(store.crop(file))
+    other = _other_of(store, file, kind, video) if kind or video else None
+    crop = music_video.parse_crop(other['crop'] if other else store.crop(file))
     poster = await asyncio.to_thread(posters.poster, full, crop)
     if poster is None:
         raise HTTPException(status_code=404, detail='No poster')
@@ -373,6 +455,8 @@ def _choices(entry: dict[str, Any], query: str) -> dict[str, Any]:
     store = state.music_videos
     stored = str(entry.get('file') or '')
     saved_id = (store.video_id(stored) if store is not None else '') or ''
+    videos = _song_videos(store, stored)
+    saved_ids = {row['video_id'] for row in videos if row['video_id']}
     song = {
         'file': stored,
         'title': str(entry.get('title') or ''),
@@ -398,11 +482,36 @@ def _choices(entry: dict[str, Any], query: str) -> dict[str, Any]:
             {
                 **card,
                 **music_video.judge_choice(card, song),
-                'saved': bool(saved_id) and card['video_id'] == saved_id,
+                'saved': card['video_id'] in saved_ids,
             }
             for card in cards
         ],
+        'videos': videos,
     }
+
+
+def _song_videos(store: Any, stored: str) -> list[dict[str, Any]]:
+    """The song *stored*'s videos, the one it plays first: ``{video,
+    video_id, kind, label, video_title, playing}`` (*label*: the concert
+    that tells two of a kind apart) - what a choice can take the place
+    of."""
+
+    if store is None:
+        return []
+    playing = store.saved(stored)
+    rows = [playing] if playing else []
+    rows += store.extras(stored)
+    return [
+        {
+            'video': row['video'],
+            'video_id': row['video_id'],
+            'kind': row['kind'] or music_video.KIND_VIDEO,
+            'label': music_video_files.describe(row['video_title']),
+            'video_title': row['video_title'],
+            'playing': row is playing,
+        }
+        for row in rows
+    ]
 
 
 @router.get('/api/music-video/choices')
@@ -430,11 +539,14 @@ def _visible_entry(request: Request, file: str) -> Optional[dict[str, Any]]:
 
 @router.post('/api/music-video/download')
 async def download_music_video(request: Request) -> dict[str, Any]:
-    """Save the video ``video_id`` as the music video of the library
-    song ``file`` (JSON body) and answer once it is saved: ``{file,
-    video, video_id}``. Replacing a song's video is for admins (``403``
-    otherwise); ``404`` for a song the caller can't see, ``502`` when
-    YouTube gave no video."""
+    """Save the video ``video_id`` for the library song ``file`` (JSON
+    body) and answer once it is saved: ``{file, video, video_id,
+    target}``. ``target`` says where it goes: ``''`` in place of the
+    video the song plays, ``'add'`` beside the song's videos, or the
+    library path of one of its other videos (``videos`` of the choices)
+    to replace that one (``400`` for any other). Replacing or adding to
+    a song's videos is for admins (``403`` otherwise); ``404`` for a
+    song the caller can't see, ``502`` when YouTube gave no video."""
 
     payload = await deps.json_object(request)
     vid = music_video.valid_video_id(payload.get('video_id'))
@@ -452,10 +564,17 @@ async def download_music_video(request: Request) -> dict[str, Any]:
     if entry is None:
         raise HTTPException(status_code=404, detail='Song not found')
     stored = str(entry.get('file') or '')
+    target = str(payload.get('target') or '').strip()
     saved_id = await asyncio.to_thread(store.video_id, stored)
+    if target not in {'', music_video.ADD_VIDEO}:
+        others = await asyncio.to_thread(store.extras, stored)
+        if target not in {row['video'] for row in others}:
+            raise HTTPException(
+                status_code=400, detail='Not one of the song’s videos'
+            )
     if (
         saved_id is not None
-        and saved_id != vid
+        and (target or saved_id != vid)
         and not deps.request_is_admin(request)
     ):
         raise HTTPException(
@@ -474,7 +593,9 @@ async def download_music_video(request: Request) -> dict[str, Any]:
         {'video_id': vid, 'file': stored[:500]},
     )
     try:
-        video = await download_service.save_chosen_music_video(entry, vid)
+        video = await download_service.save_chosen_music_video(
+            entry, vid, target=target
+        )
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
@@ -485,9 +606,15 @@ async def download_music_video(request: Request) -> dict[str, Any]:
             status_code=502, detail='YouTube gave no file for this video'
         )
     await asyncio.to_thread(
-        download_service.note_chosen_video, stored, vid, entry
+        functools.partial(
+            download_service.note_chosen_video,
+            stored,
+            vid,
+            entry,
+            target=target,
+        )
     )
-    return {'file': stored, 'video': video, 'video_id': vid}
+    return {'file': stored, 'video': video, 'video_id': vid, 'target': target}
 
 
 @router.post('/api/download/url')

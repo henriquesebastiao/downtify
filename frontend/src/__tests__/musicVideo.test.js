@@ -119,6 +119,92 @@ describe('useMusicVideo', () => {
     expect(api.getMusicVideo).toHaveBeenCalledTimes(2)
   })
 
+  it('plays the song’s other video (the live one) when asked', async () => {
+    api.getMusicVideo.mockResolvedValue({
+      data: {
+        url: '/v?file=f.mp3',
+        crop: null,
+        others: [
+          {
+            kind: 'live',
+            url: '/v?file=f.mp3&kind=live',
+            crop: { width: 1, height: 1, x: 0, y: 0 },
+          },
+        ],
+      },
+    })
+    const kind = ref('')
+    const url = model.useMusicVideo(
+      ref({ file: 'f.mp3' }),
+      () => true,
+      () => kind.value
+    )
+    await settle()
+    expect(url.value).toBe('/v?file=f.mp3')
+    expect(model.musicVideoOthers('f.mp3').map((o) => o.kind)).toEqual(['live'])
+
+    kind.value = 'live'
+    await settle()
+    expect(url.value).toBe('/v?file=f.mp3&kind=live')
+    expect(model.musicVideoCrop('f.mp3', 'live')).toEqual({
+      width: 1,
+      height: 1,
+      x: 0,
+      y: 0,
+    })
+    expect(model.musicVideoCrop('f.mp3')).toBe(null)
+
+    // A kind the song doesn't have plays the one it has.
+    kind.value = 'lyric'
+    await settle()
+    expect(url.value).toBe('/v?file=f.mp3')
+    expect(api.getMusicVideo).toHaveBeenCalledTimes(1)
+  })
+
+  it('plays one of several other videos by its path', async () => {
+    api.getMusicVideo.mockResolvedValue({
+      data: {
+        url: '/v?file=h.mp3',
+        kind: 'video',
+        crop: null,
+        others: [
+          { video: 'h-live.mp4', kind: 'live', url: '/v?h-live', crop: null },
+          {
+            video: 'h - Ghent-live.mp4',
+            kind: 'live',
+            url: '/v?h-ghent',
+            crop: { width: 2, height: 2, x: 0, y: 0 },
+          },
+        ],
+      },
+    })
+    const key = ref('h - Ghent-live.mp4')
+    const url = model.useMusicVideo(
+      ref({ file: 'h.mp3' }),
+      () => true,
+      () => key.value
+    )
+    await settle()
+    expect(url.value).toBe('/v?h-ghent')
+    expect(model.musicVideoCrop('h.mp3', key.value)).toEqual({
+      width: 2,
+      height: 2,
+      x: 0,
+      y: 0,
+    })
+    expect(model.musicVideoKind('h.mp3')).toBe('video')
+    key.value = 'h-live.mp4'
+    await settle()
+    expect(url.value).toBe('/v?h-live')
+  })
+
+  it('knows no other video of a song without one', async () => {
+    api.getMusicVideo.mockResolvedValue({ data: { url: '/v?file=g.mp3' } })
+    await model.musicVideoURL('g.mp3')
+    expect(model.musicVideoOthers('g.mp3')).toEqual([])
+    expect(model.musicVideoOthers('never.mp3')).toEqual([])
+  })
+
   it('finds a video that arrives while its song plays', async () => {
     vi.useFakeTimers()
     try {

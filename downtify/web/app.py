@@ -160,7 +160,7 @@ from downtify.tagging.cover_cache import CoverArtCache
 from downtify.tagging.cover_thumbs import CoverThumbs
 from downtify.tagging.loudness import LoudnessAnalyzer
 from downtify.tagging.lyrics_cache import LyricsLookupCache
-from downtify.upgrade import youtube_upgrade
+from downtify.upgrade import live_videos, youtube_upgrade
 from downtify.upgrade.deemix import DeemixLibraryUpgrade
 from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.upgrade.hand_replaced import HandReplacedFiles
@@ -824,6 +824,12 @@ def build_app() -> FastAPI:
         app_state.spawn_task(
             youtube_upgrade.youtube_upgrade_nightly_loop(),
             name='youtube-upgrade-nightly',
+        )
+        # More live videos for the listed artists' songs, when it is on
+        # (downtify/upgrade/live_videos.py).
+        app_state.spawn_task(
+            live_videos.live_videos_nightly_loop(),
+            name='live-videos-nightly',
         )
         # "Found on this network" in the apps (downtify/core/mdns.py).
         if discovery_enabled() and app_state.state.identity is not None:

@@ -1255,6 +1255,7 @@ export default {
     videoLookupNote:
       'Qui non viene scaricato né modificato nulla: la ricerca elenca soltanto i videoclip trovati. Dopo scegli quali scaricare.',
     videoLyric: 'Video con testo',
+    videoBesideLive: 'Accanto al video live',
     videoArtistsNote:
       'Vengono cercati solo i brani degli artisti indicati in Impostazioni → Download e file → Videoclip.',
     music_video_check: 'Controlla i videoclip salvati',
@@ -1288,6 +1289,12 @@ export default {
     music_video_files: 'Scrivi i file per i media server',
     music_video_filesHint:
       'Scrive il .nfo, la locandina e i tag accanto a ogni videoclip salvato, per Plex, Jellyfin e Kodi. Non viene scaricato nulla.',
+    music_video_live: 'Cerca altri video live',
+    music_video_liveHint:
+      'Cerca di nuovo dal vivo ogni brano degli artisti in elenco che ha il suo videoclip e salva accanto i nuovi video live, fino a 3 per brano.',
+    videoLiveButton: 'Cerca altri video live',
+    videoLiveHint:
+      'Fa adesso quello che fa la ricerca notturna: fino a 100 brani degli artisti in elenco che hanno il loro video vengono cercati dal vivo, e i nuovi video live dell’artista o della sua etichetta vengono salvati accanto, fino a 3 per brano. Un brano già controllato non viene richiesto di nuovo per un po’.',
     videoFilesButton: 'Scrivi i file per i media server',
     videoFilesAgainButton: 'Riscrivi tutti',
     videoFilesHint:
@@ -1889,6 +1896,10 @@ export default {
     lyrics: 'Testo',
     karaoke: 'Karaoke',
     karaokeWindow: 'Apri in una nuova finestra',
+    liveVideo: 'Video live',
+    lyricVideo: 'Lyric video',
+    officialVideo: 'Video ufficiale',
+    videos: 'Video',
     karaokeWindowBlocked:
       'Il browser ha bloccato la nuova finestra. Consenti i pop-up per Downtify e riprova.',
     karaokeWaiting:
@@ -2615,6 +2626,13 @@ export default {
     musicVideoMediaFiles: 'File per i media server (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Accanto a ogni videoclip: un file .nfo e una locandina che Jellyfin, Kodi ed Emby leggono, e i tag del brano dentro l’MP4 (un MKV non riceve tag). Con il nome file predefinito, un video live o lyric si chiama «-live» o «-lyrics», come si aspetta Plex. Vengono riscritti quando cambiano i tag del brano. Per i video salvati prima, usa «Scrivi i file per i media server» nella pagina Manutenzione. Disattivarlo lascia i file già scritti.',
+    musicVideoAddOfficial:
+      'Carica anche il video ufficiale quando è salvato solo uno live',
+    musicVideoAddOfficialHint:
+      'Per un brano in studio il cui video salvato è un’esibizione dal vivo, la ricerca di video musicali per i brani più vecchi nella pagina Manutenzione cerca anche il suo video ufficiale e lo salva accanto a quello live (rinominato «-live»). Il player riproduce quello ufficiale e offre quello live. Disattivato di default: richiede un secondo download e il relativo spazio su disco.',
+    musicVideoMoreLive: 'Cerca altri video live ogni notte',
+    musicVideoMoreLiveHint:
+      'Per i brani degli artisti nell’elenco qui sopra che hanno già il loro videoclip: ogni notte vengono cercati di nuovo dal vivo e i nuovi video live dell’artista o della sua etichetta vengono salvati accanto al video, fino a 3 video live per brano, così arriva anche un concerto caricato più tardi. Le registrazioni dei fan, i playthrough e i lyric video restano fuori. Senza artisti nell’elenco non succede nulla. Disattivato per impostazione predefinita: ogni video è un download e occupa spazio su disco.',
     searchGroup: 'Ricerca',
     searchPlaceholder: 'Cerca nelle impostazioni',
     searchLabel: 'Cerca nelle impostazioni',
@@ -3621,6 +3639,9 @@ export default {
     otherVersion: 'Un’altra versione',
     otherLength: 'Dura {video}, il brano {song}',
     adminOnly: 'Questo brano ha già un video: solo un admin può sostituirlo.',
+    target: 'Al posto di',
+    playing: '{video}, riprodotto per primo',
+    addAnother: 'Nessuno: aggiungilo come altro video',
     confirm: 'Usa questo video',
   },
   backup: {

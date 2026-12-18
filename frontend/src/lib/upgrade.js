@@ -7,7 +7,8 @@ export const CATEGORIES = ['artwork', 'lyrics', 'metadata']
 // files (from Deezer, or by their sound with AcoustID), ReplayGain tags,
 // music videos for songs without one (looked up, then downloaded), a
 // check of the saved ones by their YouTube titles, the files for media
-// servers next to them, and Deemix's replacement audio.
+// servers next to them, more live videos for songs that have theirs,
+// and Deemix's replacement audio.
 const SUPPORTED_CATEGORIES = [
   ...CATEGORIES,
   'isrc',
@@ -17,6 +18,7 @@ const SUPPORTED_CATEGORIES = [
   'music_video',
   'music_video_check',
   'music_video_files',
+  'music_video_live',
   'audio',
 ]
 
@@ -59,6 +61,18 @@ export function videoFilesScan(recheckDays, { all = false } = {}) {
   return {
     recheck_days: all ? 0 : recheckDays,
     categories: ['music_video_files'],
+    start_after_scan: true,
+  }
+}
+
+/**
+ * More live videos for the songs of the listed artists that have their
+ * video: looked up and saved in one go, a few per song.
+ */
+export function videoLiveScan(recheckDays) {
+  return {
+    recheck_days: recheckDays,
+    categories: ['music_video_live'],
     start_after_scan: true,
   }
 }
@@ -206,6 +220,12 @@ export function groupVideoFinds(finds) {
   return [...groups.values()]
 }
 
+/** Whether a group's video is the official one of a song that has a live
+ * video already (`beside`): it is saved next to that one. */
+export function besideLive(group) {
+  return group.finds.some((find) => find.beside === 'live')
+}
+
 /** Whether `picked` holds `'all'`, `'some'` or `'none'` of `files`. */
 export function pickedState(picked, files) {
   const set = new Set(picked)
@@ -289,6 +309,8 @@ export function normalizeStatus(payload) {
     musicVideoArtists: Number(data.music_video_artists) || 0,
     // Whether the files for media servers are written (Settings).
     musicVideoMediaFiles: Boolean(data.music_video_media_files),
+    // Whether more live videos are looked for (Settings).
+    musicVideoMoreLive: Boolean(data.music_video_more_live),
     replacements: data.replacements || {},
     run,
     counts: { ...EMPTY_COUNTS, ...(data.counts || {}) },

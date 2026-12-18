@@ -16,23 +16,61 @@ export async function musicVideoURL(file, now = Date.now()) {
   const cached = known.get(file)
   if (cached && (cached.url || now - cached.at < MISS_TTL_MS)) return cached.url
   let url = ''
+  let kind = ''
   let crop = null
+  let others = []
   try {
     const data = (await API.getMusicVideo(file)).data || {}
     url = data.url || ''
+    kind = data.kind || ''
     crop = data.crop || null
+    others = Array.isArray(data.others) ? data.others : []
   } catch {
     url = ''
   }
-  known.set(file, { url, crop, at: now })
+  known.set(file, { url, kind, crop, others, at: now })
   return url
 }
 
-/** The picture box of *file*'s video when black bars are burnt into it
- * (`{width, height, x, y, video_width, video_height}`), else null. Only
- * known once musicVideoURL found the video. */
-export function musicVideoCrop(file) {
-  return known.get(file)?.crop || null
+/** *file*'s other videos (`{video, kind, label, url, crop}`: the live one
+ * its official video is saved next to, more added by hand), [] when it
+ * has none. Only known once musicVideoURL found the video. */
+export function musicVideoOthers(file) {
+  return known.get(file)?.others || []
+}
+
+/** What *file*'s first video is (`video`, `live`, `lyric`; '' before a
+ * check said). Only known once musicVideoURL found the video. */
+export function musicVideoKind(file) {
+  return known.get(file)?.kind || ''
+}
+
+/** *file*'s other video *key* names: its library path (`video`), or a
+ * kind for its first of that kind. */
+function otherOf(file, key) {
+  if (!key) return null
+  const others = musicVideoOthers(file)
+  return (
+    others.find((other) => other.video === key) ||
+    others.find((other) => other.kind === key) ||
+    null
+  )
+}
+
+/** The picture box of *file*'s video (with *key*, of that other video:
+ * otherOf) when black bars are burnt into it (`{width, height, x, y,
+ * video_width, video_height}`), else null. Only known once
+ * musicVideoURL found the video. */
+export function musicVideoCrop(file, key = '') {
+  if (!key) return known.get(file)?.crop || null
+  return otherOf(file, key)?.crop || null
+}
+
+/** The URL to play for *file*: its other video *key* names when it has
+ * it, else *url* (the one it plays first). */
+function chosenURL(file, url, key) {
+  if (!url || !key) return url
+  return otherOf(file, key)?.url || url
 }
 
 /** Forget what was learnt (a video may have arrived since); only
@@ -46,9 +84,11 @@ export function forgetMusicVideos(file) {
  * The video URL of the playing track, while `enabled()` says videos are
  * wanted; '' otherwise (streams and podcasts have none). While the track
  * has none it asks again every MISS_TTL_MS, so a video that arrives
- * while the song plays still shows up.
+ * while the song plays still shows up. `other()` names the song's other
+ * video to play instead (its library path, or a kind: `live`), '' for
+ * the one it plays first.
  */
-export function useMusicVideo(track, enabled) {
+export function useMusicVideo(track, enabled, other = () => '') {
   const url = ref('')
   let timer = null
   let lookup = 0
@@ -63,7 +103,7 @@ export function useMusicVideo(track, enabled) {
     const mine = ++lookup
     const found = await musicVideoURL(file)
     if (mine !== lookup || track.value?.file !== file || !enabled()) return
-    url.value = found
+    url.value = chosenURL(file, found, other())
     if (!found) timer = setTimeout(() => check(file), MISS_TTL_MS + 50)
   }
 
@@ -73,6 +113,7 @@ export function useMusicVideo(track, enabled) {
       track.value?.stream,
       track.value?.isPodcast,
       enabled(),
+      other(),
     ],
     ([file, stream, podcast, on]) => {
       stop()

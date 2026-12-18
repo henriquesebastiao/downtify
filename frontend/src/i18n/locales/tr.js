@@ -1236,6 +1236,7 @@ export default {
     videoLookupNote:
       'Burada hiçbir şey indirilmez veya değiştirilmez: arama yalnızca bulduğu videoları listeler. Hangilerinin indirileceğini sonra siz seçersiniz.',
     videoLyric: 'Şarkı sözü videosu',
+    videoBesideLive: 'Canlı videonun yanına',
     videoArtistsNote:
       'Yalnızca Ayarlar → İndirmeler ve dosyalar → Müzik videoları altında belirtilen sanatçıların şarkıları aranır.',
     music_video_check: 'Kayıtlı müzik videolarını denetle',
@@ -1269,6 +1270,12 @@ export default {
     music_video_files: 'Medya sunucusu dosyalarını yaz',
     music_video_filesHint:
       'Kayıtlı her müzik videosunun yanına Plex, Jellyfin ve Kodi için .nfo, poster ve etiketleri yazar. Hiçbir şey indirilmez.',
+    music_video_live: 'Daha fazla canlı video ara',
+    music_video_liveHint:
+      'Listedeki sanatçıların klibi olan her şarkısını sahnede yeniden arar ve yeni canlı videoları yanına kaydeder, şarkı başına en fazla 3.',
+    videoLiveButton: 'Daha fazla canlı video ara',
+    videoLiveHint:
+      'Gece yapılan aramayı şimdi yapar: listedeki sanatçıların videosu olan en fazla 100 şarkısı sahnede aranır ve sanatçının ya da plak şirketinin yeni canlı videoları yanlarına kaydedilir, şarkı başına en fazla 3. Bakılan bir şarkı bir süre yeniden sorulmaz.',
     videoFilesButton: 'Medya sunucusu dosyalarını yaz',
     videoFilesAgainButton: 'Hepsini yeniden yaz',
     videoFilesHint:
@@ -1858,6 +1865,10 @@ export default {
     lyrics: 'Şarkı sözleri',
     karaoke: 'Karaoke',
     karaokeWindow: 'Yeni pencerede aç',
+    liveVideo: 'Canlı video',
+    lyricVideo: 'Sözlü video',
+    officialVideo: 'Resmi video',
+    videos: 'Videolar',
     karaokeWindowBlocked:
       'Tarayıcı yeni pencereyi engelledi. Downtify için açılır pencerelere izin verip yeniden deneyin.',
     karaokeWaiting: 'Ana Downtify penceresinden şarkı bekleniyor',
@@ -2564,6 +2575,13 @@ export default {
       'Medya sunucuları için dosyalar (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Her müzik videosunun yanında: Jellyfin, Kodi ve Emby’nin okuduğu bir .nfo dosyası ve bir poster, MP4’ün içinde de şarkının etiketleri (MKV etiket almaz). Varsayılan dosya adıyla canlı ya da sözlü bir video, Plex’in beklediği gibi “-live” veya “-lyrics” adını alır. Şarkının etiketleri değişince yeniden yazılırlar. Daha önce kaydedilen videolar için Bakım sayfasındaki “Medya sunucusu dosyalarını yaz” düğmesini kullanın. Kapatmak, önceden yazılmış dosyaları yerinde bırakır.',
+    musicVideoAddOfficial:
+      'Yalnızca canlı video kayıtlıysa resmi videoyu da indir',
+    musicVideoAddOfficialHint:
+      'Kayıtlı videosu canlı performans olan bir stüdyo şarkısı için Bakım sayfasındaki eski şarkıların müzik videosu araması resmi videosunu da arar ve canlı videonun yanına kaydeder (canlı video “-live” olarak yeniden adlandırılır). Oynatıcı resmi videoyu oynatır ve canlı videoyu da sunar. Varsayılan olarak kapalı: ikinci bir indirme ve onun disk alanını gerektirir.',
+    musicVideoMoreLive: 'Her gece daha fazla canlı video ara',
+    musicVideoMoreLiveHint:
+      "Yukarıdaki listedeki sanatçıların klibi olan şarkıları için: her gece sahnede yeniden aranır ve sanatçının ya da plak şirketinin yeni canlı videoları videonun yanına kaydedilir, şarkı başına en fazla 3 canlı video; böylece sonradan yüklenen bir konser de gelir. Hayran kayıtları, playthrough'lar ve sözlü videolar dışarıda kalır. Listede sanatçı yoksa hiçbir şey olmaz. Varsayılan olarak kapalı: her video bir indirmedir ve diskte yer kaplar.",
     searchGroup: 'Arama',
     searchPlaceholder: 'Ayarlarda ara',
     searchLabel: 'Ayarlarda ara',
@@ -3568,6 +3586,9 @@ export default {
     otherLength: 'Video {video}, şarkı {song}',
     adminOnly:
       'Bu şarkının zaten bir videosu var: yalnızca bir yönetici değiştirebilir.',
+    target: 'Şunun yerine',
+    playing: '{video}, önce oynatılan',
+    addAnother: 'Hiçbiri: başka bir video olarak ekle',
     confirm: 'Bu videoyu kullan',
   },
   backup: {

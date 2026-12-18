@@ -438,3 +438,26 @@ def test_a_failure_never_reaches_the_caller(library, monkeypatch):
     monkeypatch.setattr(download_service, 'read_audio_metadata', broken)
 
     assert not download_service.write_media_files(SONG)
+
+
+# ── The live video beside the official one ───────────────────────────
+
+
+def test_the_live_video_beside_gets_its_files_too(library):
+    live = 'Nora Vale/Harbor Lights/03 - Night Drive-live.mp4'
+    _video(library.music / live)
+    store = library.store
+    store.set(SONG, live, 'live0000001')
+    store.review(SONG, 'live', 'Night Drive (Live at Harbor Hall)')
+    store.demote(SONG, live)
+    store.set(SONG, VIDEO, VIDEO_ID)
+    store.review(SONG, 'video', 'Nora Vale - Night Drive (Official Video)')
+
+    assert download_service.write_media_files(SONG) == TAGGED
+
+    assert _nfo(library.music / VIDEO).findtext('tag') is None
+    assert _nfo(library.music / live).findtext('tag') == 'Live'
+    assert _nfo(library.music / live).findtext('uniqueid') == 'live0000001'
+    assert MP4(library.music / live).tags['©nam'] == ['Night Drive']
+    # Its name says what it is already: nothing renamed.
+    assert store.extras(SONG)[0]['video'] == live

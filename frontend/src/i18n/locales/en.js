@@ -1222,6 +1222,7 @@ export default {
     videoLookupNote:
       'Nothing is downloaded or changed here: the lookup only lists the videos it finds. You choose afterwards which to download.',
     videoLyric: 'Lyric video',
+    videoBesideLive: 'Next to the live video',
     videoArtistsNote:
       'Only songs by the artists named under Settings → Downloads & files → Music videos are looked up.',
     music_video_check: 'Check saved music videos',
@@ -1255,6 +1256,12 @@ export default {
     music_video_files: 'Write media server files',
     music_video_filesHint:
       'Writes the .nfo, poster and tags next to each saved music video, for Plex, Jellyfin and Kodi. Nothing is downloaded.',
+    music_video_live: 'Look for more live videos',
+    music_video_liveHint:
+      'Looks up each song by the listed artists that has its music video on stage once more and saves new live videos next to it, up to 3 per song.',
+    videoLiveButton: 'Look for more live videos',
+    videoLiveHint:
+      'Does now what the nightly look does: up to 100 songs by the listed artists that have their video are looked up on stage, and new live videos from the artist or their label are saved next to them, up to 3 per song. A song looked at is not asked about again for a while.',
     videoFilesButton: 'Write media server files',
     videoFilesAgainButton: 'Write all again',
     videoFilesHint:
@@ -1840,6 +1847,10 @@ export default {
     lyrics: 'Lyrics',
     karaoke: 'Karaoke',
     karaokeWindow: 'Open in a new window',
+    liveVideo: 'Live video',
+    lyricVideo: 'Lyric video',
+    officialVideo: 'Official video',
+    videos: 'Videos',
     karaokeWindowBlocked:
       'The browser blocked the new window. Allow pop-ups for Downtify and try again.',
     karaokeWaiting: 'Waiting for a song from the main Downtify window',
@@ -2544,6 +2555,13 @@ export default {
     musicVideoMediaFiles: 'Files for media servers (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Next to each music video: an .nfo file and a poster that Jellyfin, Kodi and Emby read, and the song’s tags inside the MP4 (an MKV gets no tags). With the default file name, a live or lyric video is named “-live” or “-lyrics”, as Plex expects. They are rewritten when the song’s tags change. For the videos saved before, use “Write media server files” on the Maintenance page. Turning it off keeps the files already written.',
+    musicVideoAddOfficial:
+      'Also load the official video when only a live one is saved',
+    musicVideoAddOfficialHint:
+      'For a studio song whose saved video is a live performance, the lookup of music videos for older songs on the Maintenance page also looks for its official video and saves it next to the live one (renamed “-live”). The player plays the official one and offers the live one. Off by default: it takes a second download and the disk space for it.',
+    musicVideoMoreLive: 'Look for more live videos every night',
+    musicVideoMoreLiveHint:
+      'For songs by the artists in the list above that have their music video: every night they are looked up on stage once more, and new live videos from the artist or their label are saved next to the video, up to 3 live videos per song, so a concert uploaded later still arrives. Fan recordings, playthroughs and lyric videos stay out. With no artist in the list, nothing happens. Off by default: each video is a download and takes disk space.',
     searchGroup: 'Search',
     searchPlaceholder: 'Search settings',
     searchLabel: 'Search settings',
@@ -3530,6 +3548,9 @@ export default {
     otherVersion: 'Another version',
     otherLength: '{video} long, the song {song}',
     adminOnly: 'This song has a video already: only an admin can replace it.',
+    target: 'In place of',
+    playing: '{video}, played first',
+    addAnother: 'None: add it as another video',
     confirm: 'Use this video',
   },
   backup: {

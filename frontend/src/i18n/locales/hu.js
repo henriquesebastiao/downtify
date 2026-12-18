@@ -1243,6 +1243,7 @@ export default {
     videoLookupNote:
       'Itt semmi sem töltődik le és semmi sem változik: a kikeresés csak felsorolja a megtalált videoklipeket. Utána kiválasztható, melyek töltődjenek le.',
     videoLyric: 'Dalszöveges videó',
+    videoBesideLive: 'Az élő videó mellé',
     videoArtistsNote:
       'Csak a Beállítások → Letöltések és fájlok → Videoklipek alatt megadott előadók dalaira keres.',
     music_video_check: 'Mentett videoklipek ellenőrzése',
@@ -1276,6 +1277,12 @@ export default {
     music_video_files: 'Fájlok írása médiaszerverekhez',
     music_video_filesHint:
       'Minden mentett videoklip mellé .nfo-t, posztert és címkéket ír Plexhez, Jellyfinhez és Kodihoz. Semmi sem töltődik le.',
+    music_video_live: 'További élő videók keresése',
+    music_video_liveHint:
+      'A lista előadóinak minden dalát, amelynek megvan a klipje, újra megkeresi színpadon, és az új élő videókat mellé menti, dalonként legfeljebb 3-at.',
+    videoLiveButton: 'További élő videók keresése',
+    videoLiveHint:
+      'Most elvégzi, amit az éjszakai keresés: a lista előadóinak legfeljebb 100 dalát, amelyeknek megvan a videója, megkeresi színpadon, és az előadó vagy kiadója új élő videóit melléjük menti, dalonként legfeljebb 3-at. Egy már megnézett dalra egy ideig nem kérdez rá újra.',
     videoFilesButton: 'Fájlok írása médiaszerverekhez',
     videoFilesAgainButton: 'Mind újraírása',
     videoFilesHint:
@@ -1875,6 +1882,10 @@ export default {
     lyrics: 'Dalszöveg',
     karaoke: 'Karaoke',
     karaokeWindow: 'Megnyitás új ablakban',
+    liveVideo: 'Élő videó',
+    lyricVideo: 'Dalszöveges videó',
+    officialVideo: 'Hivatalos videó',
+    videos: 'Videók',
     karaokeWindowBlocked:
       'A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat a Downtify számára, majd próbáld újra.',
     karaokeWaiting: 'Várakozás egy dalra a Downtify fő ablakából',
@@ -2594,6 +2605,13 @@ export default {
     musicVideoMediaFiles: 'Fájlok médiaszerverekhez (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Minden videoklip mellé: egy .nfo fájl és egy poszter, amelyet a Jellyfin, a Kodi és az Emby olvas, valamint a dal címkéi az MP4-ben (egy MKV nem kap címkéket). Az alapértelmezett fájlnévvel egy élő vagy dalszöveges videó neve „-live” vagy „-lyrics” lesz, ahogy a Plex várja. Ha a dal címkéi változnak, újraíródnak. A korábban mentett videókhoz használd a „Fájlok írása médiaszerverekhez” gombot a Karbantartás oldalon. Kikapcsolva a már megírt fájlok megmaradnak.',
+    musicVideoAddOfficial:
+      'A hivatalos videó betöltése akkor is, ha csak élő videó van mentve',
+    musicVideoAddOfficialHint:
+      'Olyan stúdiódalnál, amelynek mentett videója élő fellépés, a Karbantartás oldalon a régebbi dalok zenei videóinak keresése a hivatalos videóját is megkeresi, és az élő mellé menti (az élőt „-live” névre nevezi át). A lejátszó a hivatalosat játssza, és felajánlja az élőt. Alapból ki: egy második letöltésbe és annak tárhelyébe kerül.',
+    musicVideoMoreLive: 'Minden éjjel további élő videók keresése',
+    musicVideoMoreLiveHint:
+      'A fenti lista előadóinak azon dalainál, amelyeknek megvan a klipje: minden éjjel újra megkeresi őket színpadon, és az előadó vagy kiadója új élő videóit a videó mellé menti, dalonként legfeljebb 3 élő videót, így a később feltöltött koncert is megérkezik. A rajongói felvételek, playthrough-k és dalszöveges videók kimaradnak. Ha nincs előadó a listán, nem történik semmi. Alapból kikapcsolva: minden videó egy letöltés, és helyet foglal a lemezen.',
     searchGroup: 'Keresés',
     searchPlaceholder: 'Keresés a beállításokban',
     searchLabel: 'Keresés a beállításokban',
@@ -3603,6 +3621,9 @@ export default {
     otherVersion: 'Másik változat',
     otherLength: '{video} hosszú, a dal {song}',
     adminOnly: 'Ennek a dalnak már van videója: csak egy admin cserélheti le.',
+    target: 'Ennek a helyére',
+    playing: '{video}, ezt játssza először',
+    addAnother: 'Egyik sem: hozzáadás újabb videóként',
     confirm: 'Ezt a videót használom',
   },
   backup: {

@@ -1240,6 +1240,7 @@ export default {
     videoLookupNote:
       'Aqui nada é baixado nem alterado: a pesquisa só lista os videoclipes encontrados. Depois você escolhe quais baixar.',
     videoLyric: 'Vídeo com letra',
+    videoBesideLive: 'Junto ao vídeo ao vivo',
     videoArtistsNote:
       'Só são pesquisadas músicas dos artistas indicados em Configurações → Downloads e arquivos → Videoclipes.',
     music_video_check: 'Verificar videoclipes salvos',
@@ -1273,6 +1274,12 @@ export default {
     music_video_files: 'Gravar arquivos para servidores de mídia',
     music_video_filesHint:
       'Grava o .nfo, o pôster e as tags ao lado de cada videoclipe salvo, para Plex, Jellyfin e Kodi. Nada é baixado.',
+    music_video_live: 'Procurar mais vídeos ao vivo',
+    music_video_liveHint:
+      'Procura de novo no palco cada música dos artistas da lista que tem o seu clipe e salva os vídeos ao vivo novos ao lado, até 3 por música.',
+    videoLiveButton: 'Procurar mais vídeos ao vivo',
+    videoLiveHint:
+      'Faz agora o que a busca noturna faz: até 100 músicas dos artistas da lista que têm o seu vídeo são procuradas no palco, e os vídeos ao vivo novos do artista ou do selo dele são salvos ao lado, até 3 por música. Uma música já verificada não é consultada de novo por um tempo.',
     videoFilesButton: 'Gravar arquivos para servidores de mídia',
     videoFilesAgainButton: 'Gravar todos de novo',
     videoFilesHint:
@@ -1864,6 +1871,10 @@ export default {
     lyrics: 'Letra',
     karaoke: 'Karaoke',
     karaokeWindow: 'Abrir em uma nova janela',
+    liveVideo: 'Vídeo ao vivo',
+    lyricVideo: 'Lyric video',
+    officialVideo: 'Vídeo oficial',
+    videos: 'Vídeos',
     karaokeWindowBlocked:
       'O navegador bloqueou a nova janela. Permita pop-ups para o Downtify e tente novamente.',
     karaokeWaiting: 'Aguardando uma música na janela principal do Downtify',
@@ -2591,6 +2602,13 @@ export default {
       'Arquivos para servidores de mídia (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'Ao lado de cada videoclipe: um arquivo .nfo e um pôster que o Jellyfin, o Kodi e o Emby leem, e as tags da música dentro do MP4 (um MKV não recebe tags). Com o nome de arquivo padrão, um vídeo ao vivo ou com letra se chama “-live” ou “-lyrics”, como o Plex espera. Eles são regravados quando as tags da música mudam. Para os vídeos salvos antes, use “Gravar arquivos para servidores de mídia” na página Manutenção. Desligar mantém os arquivos já gravados.',
+    musicVideoAddOfficial:
+      'Baixar também o vídeo oficial quando só há um ao vivo salvo',
+    musicVideoAddOfficialHint:
+      'Para uma música de estúdio cujo vídeo salvo é uma apresentação ao vivo, a busca de clipes para músicas antigas na página Manutenção também procura o vídeo oficial e o salva ao lado do ao vivo (renomeado “-live”). O player toca o oficial e oferece o ao vivo. Desligado por padrão: exige um segundo download e o espaço em disco dele.',
+    musicVideoMoreLive: 'Procurar mais vídeos ao vivo toda noite',
+    musicVideoMoreLiveHint:
+      'Para músicas dos artistas da lista acima que já têm o seu clipe: toda noite elas são procuradas de novo no palco, e os vídeos ao vivo novos do artista ou do selo dele são salvos ao lado do vídeo, até 3 vídeos ao vivo por música, então um show enviado depois também chega. Gravações de fãs, playthroughs e lyric videos ficam de fora. Sem artista na lista, nada acontece. Desligado por padrão: cada vídeo é um download e ocupa espaço em disco.',
     searchGroup: 'Busca',
     searchPlaceholder: 'Buscar nas configurações',
     searchLabel: 'Buscar nas configurações',
@@ -3601,6 +3619,9 @@ export default {
     otherVersion: 'Outra versão',
     otherLength: 'Tem {video}, a música {song}',
     adminOnly: 'Esta música já tem vídeo: só um admin pode substituí-lo.',
+    target: 'No lugar de',
+    playing: '{video}, tocado primeiro',
+    addAnother: 'Nenhum: adicionar como outro vídeo',
     confirm: 'Usar este vídeo',
   },
   backup: {

@@ -1228,6 +1228,7 @@ export default {
     videoLookupNote:
       '여기서는 아무것도 다운로드하거나 변경하지 않습니다. 조회는 찾은 뮤직비디오를 목록으로 보여 줄 뿐이며, 다운로드할 항목은 그다음에 선택합니다.',
     videoLyric: '가사 비디오',
+    videoBesideLive: '라이브 영상과 함께',
     videoArtistsNote:
       '설정 → 다운로드 및 파일 → 뮤직비디오에 지정한 아티스트의 곡만 조회합니다.',
     music_video_check: '저장된 뮤직비디오 확인',
@@ -1261,6 +1262,12 @@ export default {
     music_video_files: '미디어 서버용 파일 쓰기',
     music_video_filesHint:
       '저장된 뮤직비디오마다 옆에 .nfo, 포스터, 태그를 씁니다(Plex, Jellyfin, Kodi용). 아무것도 다운로드하지 않습니다.',
+    music_video_live: '라이브 영상 더 찾기',
+    music_video_liveHint:
+      '목록의 아티스트 곡 중 뮤직비디오가 있는 곡마다 무대 영상을 다시 찾아 새 라이브 영상을 옆에 저장합니다. 곡당 최대 3개입니다.',
+    videoLiveButton: '라이브 영상 더 찾기',
+    videoLiveHint:
+      '밤마다 하는 검색을 지금 실행합니다: 목록의 아티스트 곡 중 영상이 있는 곡을 최대 100곡까지 무대 영상으로 찾아, 아티스트나 레이블이 올린 새 라이브 영상을 옆에 저장합니다. 곡당 최대 3개입니다. 한 번 확인한 곡은 한동안 다시 묻지 않습니다.',
     videoFilesButton: '미디어 서버용 파일 쓰기',
     videoFilesAgainButton: '모두 다시 쓰기',
     videoFilesHint:
@@ -1849,6 +1856,10 @@ export default {
     lyrics: '가사',
     karaoke: '노래방',
     karaokeWindow: '새 창에서 열기',
+    liveVideo: '라이브 영상',
+    lyricVideo: '가사 영상',
+    officialVideo: '공식 영상',
+    videos: '영상',
     karaokeWindowBlocked:
       '브라우저가 새 창을 차단했습니다. Downtify의 팝업을 허용한 후 다시 시도하세요.',
     karaokeWaiting: 'Downtify 기본 창에서 노래를 기다리는 중',
@@ -2551,6 +2562,12 @@ export default {
     musicVideoMediaFiles: '미디어 서버용 파일 (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       '뮤직비디오마다 옆에 Jellyfin, Kodi, Emby가 읽는 .nfo 파일과 포스터를 두고, MP4 안에 곡의 태그를 씁니다(MKV에는 태그를 쓰지 않습니다). 기본 파일 이름이면 라이브 또는 가사 비디오는 Plex가 기대하는 대로 “-live” 또는 “-lyrics”로 이름이 바뀝니다. 곡의 태그가 바뀌면 다시 씁니다. 그전에 저장된 비디오는 유지 관리 페이지의 “미디어 서버용 파일 쓰기”를 사용하세요. 끄더라도 이미 쓴 파일은 그대로 남습니다.',
+    musicVideoAddOfficial: '라이브 영상만 저장된 경우 공식 영상도 받기',
+    musicVideoAddOfficialHint:
+      '저장된 영상이 라이브 공연인 스튜디오 곡이라면, 유지 관리 페이지의 이전 곡 뮤직비디오 찾기가 공식 영상도 찾아 라이브 영상 옆에 저장합니다(라이브 영상은 “-live”로 이름이 바뀝니다). 플레이어는 공식 영상을 재생하고 라이브 영상으로 바꿀 수 있게 합니다. 기본값은 꺼짐: 두 번째 다운로드와 그만큼의 디스크 공간이 필요합니다.',
+    musicVideoMoreLive: '매일 밤 라이브 영상 더 찾기',
+    musicVideoMoreLiveHint:
+      '위 목록에 있는 아티스트의 곡 중 뮤직비디오가 있는 곡: 매일 밤 무대 영상을 다시 찾아 아티스트나 레이블이 올린 새 라이브 영상을 영상 옆에 저장합니다. 곡당 라이브 영상은 최대 3개이며, 나중에 올라온 공연도 받아옵니다. 팬 촬영 영상, 연주 영상(playthrough), 가사 영상은 제외됩니다. 목록에 아티스트가 없으면 아무것도 하지 않습니다. 기본값은 꺼짐: 영상마다 다운로드가 하나씩 생기고 디스크 공간을 차지합니다.',
     searchGroup: '검색',
     searchPlaceholder: '설정 검색',
     searchLabel: '설정 검색',
@@ -3548,6 +3565,9 @@ export default {
     otherVersion: '다른 버전',
     otherLength: '길이 {video}, 곡 {song}',
     adminOnly: '이 곡에는 이미 동영상이 있습니다. 관리자만 바꿀 수 있습니다.',
+    target: '바꿀 영상',
+    playing: '{video} (먼저 재생)',
+    addAnother: '없음: 다른 영상으로 추가',
     confirm: '이 동영상 사용',
   },
   backup: {

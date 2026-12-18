@@ -42,6 +42,7 @@ vi.mock('/src/components/ui/UiButton.vue', () => elementStub('button'))
 vi.mock('/src/components/ui/UiInput.vue', () => elementStub('field'))
 vi.mock('/src/components/ui/UiModal.vue', () => elementStub('modal'))
 vi.mock('/src/components/ui/UiSkeletonRows.vue', () => elementStub('skeleton'))
+vi.mock('/src/components/ui/UiSelect.vue', () => elementStub('select'))
 
 import Dialog from '../components/library/ChooseMusicVideoDialog.vue'
 import dialogSource from '../components/library/ChooseMusicVideoDialog.vue?raw'
@@ -101,9 +102,29 @@ const CHOICES = [
   }),
 ]
 
-function answer(song = SONG, choices = CHOICES) {
-  return { data: { song, choices } }
+function answer(song = SONG, choices = CHOICES, videos = []) {
+  return { data: { song, choices, videos } }
 }
+
+// The song's videos: the official one it plays, a live one beside it.
+const VIDEOS = [
+  {
+    video: 'Nora Vale/Harbor/03 - Night Drive-video.mp4',
+    video_id: 'vvvvvvvvvvv',
+    kind: 'video',
+    label: '',
+    video_title: 'Nora Vale - Night Drive (Official Video)',
+    playing: true,
+  },
+  {
+    video: 'Nora Vale/Harbor/03 - Night Drive-live.mp4',
+    video_id: 'hhhhhhhhhhh',
+    kind: 'live',
+    label: 'Harbor Hall',
+    video_title: 'Nora Vale - Night Drive (Live at Harbor Hall)',
+    playing: false,
+  },
+]
 
 function opened(track = TRACK, options = {}) {
   const dialog = mount(client)
@@ -206,7 +227,8 @@ describe('ChooseMusicVideoDialog', () => {
 
     expect(mocks.api.downloadMusicVideo).toHaveBeenCalledWith(
       'lllllllllll',
-      TRACK.file
+      TRACK.file,
+      ''
     )
     expect(mocks.forget).toHaveBeenCalledWith(TRACK.file)
     expect(mocks.invalidate).toHaveBeenCalled()
@@ -268,6 +290,56 @@ describe('ChooseMusicVideoDialog', () => {
     dialog.unmount()
   })
 
+  it('adds the video beside the song’s videos, or replaces one of them', async () => {
+    mocks.api.musicVideoChoices.mockResolvedValue(
+      answer({ ...SONG, video_id: 'vvvvvvvvvvv' }, CHOICES, VIDEOS)
+    )
+    mocks.api.downloadMusicVideo.mockResolvedValue({ data: {} })
+    const dialog = opened()
+    await settle()
+
+    const select = () => findAll(dialog.root, (n) => n.tag === 'select')[0]
+    expect(select().props.modelValue).toBe('')
+    expect(select().props.options).toEqual([
+      { value: '', label: 'Official video, played first' },
+      { value: VIDEOS[1].video, label: 'Live video · Harbor Hall' },
+      { value: 'add', label: 'None: add it as another video' },
+    ])
+    select().props['onUpdate:modelValue']('add')
+    await settle()
+    dialog.rows()[1].props.onClick()
+    await settle()
+    dialog.button('Use this video').props.onClick()
+    await settle()
+
+    expect(mocks.api.downloadMusicVideo).toHaveBeenCalledWith(
+      'lllllllllll',
+      TRACK.file,
+      'add'
+    )
+    dialog.unmount()
+  })
+
+  it('does not offer to save a video the song has beside its own', async () => {
+    const choices = CHOICES.map((item) => ({ ...item, saved: false }))
+    choices.push(
+      choice('hhhhhhhhhhh', 'Nora Vale - Night Drive (Live at Harbor Hall)', {
+        kind: 'live',
+        saved: true,
+      })
+    )
+    mocks.api.musicVideoChoices.mockResolvedValue(
+      answer({ ...SONG, video_id: 'vvvvvvvvvvv' }, choices, VIDEOS)
+    )
+    const dialog = opened()
+    await settle()
+
+    dialog.rows()[4].props.onClick()
+    await settle()
+    expect(dialog.button('Use this video').props.disabled).toBe(true)
+    dialog.unmount()
+  })
+
   it('leaves replacing a video to an admin', async () => {
     mocks.admin.value = false
     mocks.api.musicVideoChoices.mockResolvedValue(
@@ -281,6 +353,7 @@ describe('ChooseMusicVideoDialog', () => {
 
     expect(dialog.button('Use this video').props.disabled).toBe(true)
     expect(dialog.text()).toContain('only an admin can replace it')
+    expect(findAll(dialog.root, (n) => n.tag === 'select')).toHaveLength(0)
     dialog.unmount()
   })
 })
