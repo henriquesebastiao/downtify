@@ -1266,6 +1266,20 @@ export default {
     stageVideoLookup: 'Müzik videosu aranıyor',
     stageVideoDownload: 'Müzik videosu indiriliyor',
     stageVideoCheck: 'Videonun başlığı okunuyor',
+    music_video_files: 'Medya sunucusu dosyalarını yaz',
+    music_video_filesHint:
+      'Kayıtlı her müzik videosunun yanına Plex, Jellyfin ve Kodi için .nfo, poster ve etiketleri yazar. Hiçbir şey indirilmez.',
+    videoFilesButton: 'Medya sunucusu dosyalarını yaz',
+    videoFilesAgainButton: 'Hepsini yeniden yaz',
+    videoFilesHint:
+      '“Medya sunucuları için dosyalar” açıkken her yeni müzik videosu kendi .nfo dosyasını, posterini ve etiketlerini alır. “Medya sunucusu dosyalarını yaz” bunları daha önce kaydedilen videolara ekler; “Hepsini yeniden yaz” her video için yeniden yazar. YouTube’a yalnızca henüz hiçbir denetimin okumadığı bir video sorulur.',
+    videoFilesWorking: 'Medya sunucusu dosyaları yazılıyor',
+    videoFilesPaused: 'Yazma duraklatıldı',
+    videoFilesDone: 'Dosyalar yazıldı',
+    videoFilesCancelled: 'Yazma durduruldu',
+    videoFilesWritten: 'Yazıldı',
+    videoFilesSkipped: 'Yazılmadı',
+    stageVideoFiles: 'Videonun yanındaki dosyalar yazılıyor',
     loadFailed: 'Kitaplık iyileştirmesi yüklenemedi',
   },
   stats: {
@@ -2546,6 +2560,10 @@ export default {
     musicVideoArtistsRemove: '{name} adlı sanatçıyı kaldır',
     musicVideoArtistsWatched: 'İzleyici listenizden',
     musicVideoArtistsTyped: '“{name}” ekle',
+    musicVideoMediaFiles:
+      'Medya sunucuları için dosyalar (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Her müzik videosunun yanında: Jellyfin, Kodi ve Emby’nin okuduğu bir .nfo dosyası ve bir poster, MP4’ün içinde de şarkının etiketleri (MKV etiket almaz). Varsayılan dosya adıyla canlı ya da sözlü bir video, Plex’in beklediği gibi “-live” veya “-lyrics” adını alır. Şarkının etiketleri değişince yeniden yazılırlar. Daha önce kaydedilen videolar için Bakım sayfasındaki “Medya sunucusu dosyalarını yaz” düğmesini kullanın. Kapatmak, önceden yazılmış dosyaları yerinde bırakır.',
     searchGroup: 'Arama',
     searchPlaceholder: 'Ayarlarda ara',
     searchLabel: 'Ayarlarda ara',

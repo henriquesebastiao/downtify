@@ -1293,6 +1293,20 @@ export default {
     stageVideoLookup: 'Recherche d’un clip',
     stageVideoDownload: 'Téléchargement du clip',
     stageVideoCheck: 'Lecture du titre de la vidéo',
+    music_video_files: 'Écrire les fichiers pour serveurs multimédias',
+    music_video_filesHint:
+      'Écrit le .nfo, l’affiche et les tags à côté de chaque clip enregistré, pour Plex, Jellyfin et Kodi. Rien n’est téléchargé.',
+    videoFilesButton: 'Écrire les fichiers pour serveurs multimédias',
+    videoFilesAgainButton: 'Tout réécrire',
+    videoFilesHint:
+      'Avec « Fichiers pour serveurs multimédias » activé, chaque nouveau clip reçoit son .nfo, son affiche et ses tags. « Écrire les fichiers pour serveurs multimédias » les ajoute aux vidéos enregistrées avant ; « Tout réécrire » les réécrit pour chaque vidéo. YouTube n’est interrogé que pour une vidéo qu’aucune vérification n’a encore lue.',
+    videoFilesWorking: 'Écriture des fichiers pour serveurs multimédias',
+    videoFilesPaused: 'Écriture en pause',
+    videoFilesDone: 'Fichiers écrits',
+    videoFilesCancelled: 'Écriture arrêtée',
+    videoFilesWritten: 'Écrit',
+    videoFilesSkipped: 'Non écrit',
+    stageVideoFiles: 'Écriture des fichiers à côté de la vidéo',
     loadFailed: 'Impossible de charger l’amélioration de la bibliothèque',
   },
   stats: {
@@ -2619,6 +2633,10 @@ export default {
     musicVideoArtistsRemove: 'Retirer {name}',
     musicVideoArtistsWatched: 'Dans votre liste de Surveillance',
     musicVideoArtistsTyped: 'Ajouter « {name} »',
+    musicVideoMediaFiles:
+      'Fichiers pour serveurs multimédias (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'À côté de chaque clip : un fichier .nfo et une affiche que lisent Jellyfin, Kodi et Emby, et les tags du titre dans le MP4 (un MKV n’a pas de tags). Avec le nom de fichier par défaut, une vidéo live ou lyric s’appelle « -live » ou « -lyrics », comme Plex l’attend. Ils sont réécrits quand les tags du titre changent. Pour les vidéos enregistrées avant : « Écrire les fichiers pour serveurs multimédias » sur la page Maintenance. Le désactiver garde les fichiers déjà écrits.',
     searchGroup: 'Recherche',
     searchPlaceholder: 'Rechercher dans les paramètres',
     searchLabel: 'Rechercher dans les paramètres',

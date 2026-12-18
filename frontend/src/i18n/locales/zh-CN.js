@@ -1190,6 +1190,20 @@ export default {
     stageVideoLookup: '正在查找音乐视频',
     stageVideoDownload: '正在下载音乐视频',
     stageVideoCheck: '正在读取视频标题',
+    music_video_files: '写入媒体服务器文件',
+    music_video_filesHint:
+      '在每个已保存的音乐视频旁写入 .nfo、海报和标签，供 Plex、Jellyfin 和 Kodi 使用。不会下载任何内容。',
+    videoFilesButton: '写入媒体服务器文件',
+    videoFilesAgainButton: '全部重新写入',
+    videoFilesHint:
+      '开启“媒体服务器文件”后，每个新的音乐视频都会带上 .nfo、海报和标签。“写入媒体服务器文件”会为之前保存的视频补上这些文件；“全部重新写入”会为每个视频重新写入。只有尚未被任何检查读取过的视频才会询问 YouTube。',
+    videoFilesWorking: '正在写入媒体服务器文件',
+    videoFilesPaused: '写入已暂停',
+    videoFilesDone: '文件已写入',
+    videoFilesCancelled: '写入已停止',
+    videoFilesWritten: '已写入',
+    videoFilesSkipped: '未写入',
+    stageVideoFiles: '正在写入视频旁的文件',
     loadFailed: '无法加载音乐库升级任务',
   },
   stats: {
@@ -2393,6 +2407,9 @@ export default {
     musicVideoArtistsRemove: '移除 {name}',
     musicVideoArtistsWatched: '来自“监控”列表',
     musicVideoArtistsTyped: '添加“{name}”',
+    musicVideoMediaFiles: '媒体服务器文件（Plex、Jellyfin、Kodi）',
+    musicVideoMediaFilesHint:
+      '在每个音乐视频旁放一个 Jellyfin、Kodi 和 Emby 会读取的 .nfo 文件和一张海报，并在 MP4 内写入歌曲的标签（MKV 不写标签）。使用默认文件名时，现场或歌词视频会按 Plex 的要求命名为“-live”或“-lyrics”。歌曲的标签改变时会重新写入。对于之前保存的视频，请在“维护”页面使用“写入媒体服务器文件”。关闭后，已写入的文件会保留。',
     searchGroup: '搜索',
     searchPlaceholder: '搜索设置',
     searchLabel: '搜索设置',

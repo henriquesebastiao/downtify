@@ -517,6 +517,7 @@ def _open_library_stores(
             music_videos=app_state.state.music_videos,
             # Built further down: asked for when a video is downloaded.
             downloader=lambda: app_state.state.downloader,
+            media_files=download_service.write_media_files,
         ),
     )
     app_state.state.external_sync = ExternalSyncJob(

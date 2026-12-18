@@ -9,6 +9,7 @@ from typing import Any, Optional
 from loguru import logger
 
 from downtify.downloads.download_sources import track_keys
+from downtify.downloads.music_video_files import remove_files
 from downtify.library.catalog import (
     AUDIO_EXTENSIONS,
     PODCASTS_DIRNAME,
@@ -191,8 +192,8 @@ def _log_failed_deletes(
 
 def remove_music_video(store: Any, file_key: str, ctx: LibraryContext) -> bool:
     """Take the song *file_key*'s music video away: its row, and its
-    file (best effort; another song's hard link to it stays). Whether
-    the song had one."""
+    file with its files for media servers (best effort; another song's
+    hard link to it stays). Whether the song had one."""
 
     try:
         video = store.forget(file_key)
@@ -204,6 +205,7 @@ def remove_music_video(store: Any, file_key: str, ctx: LibraryContext) -> bool:
     full = resolve_library_video(video, ctx)
     if full is None:
         return True
+    remove_files(full)
     try:
         full.unlink()
     except OSError as exc:

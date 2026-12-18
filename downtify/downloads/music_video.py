@@ -49,6 +49,7 @@ from loguru import logger
 
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Database, as_database
+from downtify.downloads import music_video_files
 from downtify.sources import providers
 
 #: Default name: the song's file name plus Plex's ``-video`` suffix.
@@ -1711,6 +1712,40 @@ class MusicVideos:
                 (self._key(file),),
             )
 
+    def saved(self, file: str) -> Optional[dict[str, str]]:
+        """The song *file*'s video as :meth:`all` lists it, ``None``
+        when it has none."""
+
+        with self.db.connect() as conn:
+            row = conn.execute(
+                'SELECT file, video, video_id, added_at, crop, kind '
+                'FROM music_videos WHERE file = ?',
+                (self._key(file),),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            key: str(row[key] or '')
+            for key in (
+                'file',
+                'video',
+                'video_id',
+                'added_at',
+                'crop',
+                'kind',
+            )
+        }
+
+    def move(self, file: str, video: str) -> None:
+        """The song *file*'s video was renamed to *video*: the same video,
+        so what was found out about it stays."""
+
+        with self._lock, self.db.connect() as conn:
+            conn.execute(
+                'UPDATE music_videos SET video = ? WHERE file = ?',
+                (self._key(video), self._key(file)),
+            )
+
     def crop(self, file: str) -> str:
         """*file*'s video picture area as measured (:func:`detect_crop`):
         ``''`` not measured yet, ``'full'``, or ``'w:h:x:y:W:H'``."""
@@ -2080,7 +2115,9 @@ def _save_for_track(
         return None
     name = render_name(settings.get('music_video_name') or '', full, song)
     container = clean_format(settings.get('music_video_format'))
-    already = saved_video(full.parent, name)
+    already = saved_video(full.parent, name) or _saved_for_plex(
+        full.parent, name, settings
+    )
     if already is not None:
         store.set(stored, stored_of(already))
         return stored_of(already)
@@ -2109,6 +2146,22 @@ def _save_for_track(
         logger.warning('Music video {} left no file for {}', video_id, stored)
         return None
     return _record(store, stored, saved, video_id, stored_of)
+
+
+def _saved_for_plex(
+    folder: Path, name: str, settings: dict[str, Any]
+) -> Optional[Path]:
+    """The video saved as *name* in *folder* under the name Files for
+    media servers gives a live or lyric one (only the default name is
+    renamed; :func:`music_video_files.plex_name`)."""
+
+    if clean_template(settings.get('music_video_name')) != DEFAULT_NAME:
+        return None
+    for kind in ('live', 'lyric'):
+        found = saved_video(folder, music_video_files.plex_name(name, kind))
+        if found is not None:
+            return found
+    return None
 
 
 def fetch_chosen(
@@ -2180,6 +2233,7 @@ def fetch_chosen(
     }
     for path in old_files:
         path.unlink(missing_ok=True)
+        music_video_files.remove_files(path)
     final = fresh.with_name(f'{name}{fresh.suffix}')
     # A new name for the same file: another song's link to it stays.
     fresh.replace(final)

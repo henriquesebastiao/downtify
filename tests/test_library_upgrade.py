@@ -325,6 +325,50 @@ def test_artwork_upgrade_replaces_the_cover_and_keeps_the_timestamp(
     assert track.stat().st_mtime_ns == before
 
 
+def test_an_upgraded_songs_music_video_files_follow_it(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx = _context(tmp_path)
+    _write_track(ctx.download_dir / 'a.mp3', cover_px=300)
+    _stub_cover(monkeypatch, 1200)
+    written: list[str] = []
+    deps = _deps(ctx)
+    deps.media_files = lambda stored, ask=False: (
+        written.append((stored, ask)) or 'tagged'
+    )
+
+    upgrade_track(
+        'a.mp3',
+        deps=deps,
+        options=UpgradeOptions(categories=(CATEGORY_ARTWORK,)),
+    )
+
+    # A tag edit doesn't ask YouTube what the video is: saving it did.
+    assert written == [('a.mp3', False)]
+
+
+def test_a_song_left_as_it_was_leaves_its_video_files(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx = _context(tmp_path)
+    _write_track(ctx.download_dir / 'a.mp3', cover_px=1200)
+    _stub_cover(monkeypatch, 1200)
+    written: list[str] = []
+    deps = _deps(ctx)
+    deps.media_files = lambda stored, ask=False: (
+        written.append((stored, ask)) or 'tagged'
+    )
+
+    outcome = upgrade_track(
+        'a.mp3',
+        deps=deps,
+        options=UpgradeOptions(categories=(CATEGORY_ARTWORK,)),
+    )
+
+    assert outcome.status == JOB_SKIPPED
+    assert written == []
+
+
 def test_artwork_upgrade_is_skipped_when_no_source_has_anything_bigger(
     tmp_path: Path, monkeypatch: Any
 ) -> None:

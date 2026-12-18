@@ -1270,6 +1270,20 @@ export default {
     stageVideoLookup: 'Procurando videoclipe',
     stageVideoDownload: 'Baixando o videoclipe',
     stageVideoCheck: 'Lendo o título do vídeo',
+    music_video_files: 'Gravar arquivos para servidores de mídia',
+    music_video_filesHint:
+      'Grava o .nfo, o pôster e as tags ao lado de cada videoclipe salvo, para Plex, Jellyfin e Kodi. Nada é baixado.',
+    videoFilesButton: 'Gravar arquivos para servidores de mídia',
+    videoFilesAgainButton: 'Gravar todos de novo',
+    videoFilesHint:
+      'Com “Arquivos para servidores de mídia” ativado, cada videoclipe novo recebe seu .nfo, pôster e tags. “Gravar arquivos para servidores de mídia” os adiciona aos vídeos salvos antes; “Gravar todos de novo” os regrava para cada vídeo. O YouTube só é consultado sobre um vídeo que nenhuma verificação leu ainda.',
+    videoFilesWorking: 'Gravando arquivos para servidores de mídia',
+    videoFilesPaused: 'Gravação pausada',
+    videoFilesDone: 'Arquivos gravados',
+    videoFilesCancelled: 'Gravação interrompida',
+    videoFilesWritten: 'Gravado',
+    videoFilesSkipped: 'Não gravado',
+    stageVideoFiles: 'Gravando os arquivos ao lado do vídeo',
     loadFailed: 'Não foi possível carregar a melhoria da biblioteca',
   },
   stats: {
@@ -2573,6 +2587,10 @@ export default {
     musicVideoArtistsRemove: 'Remover {name}',
     musicVideoArtistsWatched: 'Da sua lista do Monitor',
     musicVideoArtistsTyped: 'Adicionar “{name}”',
+    musicVideoMediaFiles:
+      'Arquivos para servidores de mídia (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Ao lado de cada videoclipe: um arquivo .nfo e um pôster que o Jellyfin, o Kodi e o Emby leem, e as tags da música dentro do MP4 (um MKV não recebe tags). Com o nome de arquivo padrão, um vídeo ao vivo ou com letra se chama “-live” ou “-lyrics”, como o Plex espera. Eles são regravados quando as tags da música mudam. Para os vídeos salvos antes, use “Gravar arquivos para servidores de mídia” na página Manutenção. Desligar mantém os arquivos já gravados.',
     searchGroup: 'Busca',
     searchPlaceholder: 'Buscar nas configurações',
     searchLabel: 'Buscar nas configurações',

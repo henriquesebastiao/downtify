@@ -19,6 +19,7 @@ import {
   groupVideoFinds,
   isBusy,
   isVideoCheck,
+  isVideoFiles,
   isVideoLookup,
   isWaitingToStart,
   normalizeStatus,
@@ -33,6 +34,7 @@ import {
   flaggedReason,
   videoCheckScan,
   videoDownloadScan,
+  videoFilesScan,
   videoLookupScan,
 } from '/src/lib/upgrade'
 
@@ -526,5 +528,47 @@ describe('checking the saved music videos', () => {
     expect(flaggedReason('audio')).toBe('upgrade.videoFlaggedAudio')
     expect(flaggedReason('video')).toBe('')
     expect(flaggedReason(undefined)).toBe('')
+  })
+})
+
+describe('files for media servers next to the saved videos', () => {
+  it('writes them for the videos that have none yet, or all again', () => {
+    expect(videoFilesScan(30)).toEqual({
+      recheck_days: 30,
+      categories: ['music_video_files'],
+      start_after_scan: true,
+    })
+    expect(videoFilesScan(30, { all: true }).recheck_days).toBe(0)
+    const found = normalizeStatus({
+      summary: { categories: { music_video_files: 4 } },
+    }).summary
+    expect(foundCategories(found)).toEqual(['music_video_files'])
+  })
+
+  it('knows whether the files are turned on', () => {
+    expect(
+      normalizeStatus({ music_video_media_files: true }).musicVideoMediaFiles
+    ).toBe(true)
+    expect(normalizeStatus({}).musicVideoMediaFiles).toBe(false)
+  })
+
+  it('words the run as writing files', () => {
+    const files = normalizeStatus({
+      state: 'running',
+      run: { options: { categories: ['music_video_files'] } },
+    })
+    expect(isVideoFiles(files)).toBe(true)
+    expect(isVideoCheck(files)).toBe(false)
+    expect(runLabels(files)).toEqual({
+      working: 'upgrade.videoFilesWorking',
+      paused: 'upgrade.videoFilesPaused',
+      done: 'upgrade.videoFilesDone',
+      cancelled: 'upgrade.videoFilesCancelled',
+      completed: 'upgrade.videoFilesWritten',
+      skipped: 'upgrade.videoFilesSkipped',
+      failed: 'upgrade.failed',
+      queued: 'upgrade.queued',
+    })
+    expect(isVideoFiles(normalizeStatus(null))).toBe(false)
   })
 })

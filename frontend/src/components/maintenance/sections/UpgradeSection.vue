@@ -203,6 +203,31 @@
       <p class="mt-3 text-[13px] text-pretty text-muted">
         {{ t('upgrade.videoCheckHint') }}
       </p>
+      <!-- Files for media servers next to the saved videos: the videos
+           saved before the switch was turned on, or all of them again. -->
+      <template v-if="status.musicVideoMediaFiles">
+        <div class="mt-4 flex flex-wrap gap-2">
+          <UiButton
+            variant="secondary"
+            icon="tag"
+            :loading="loading"
+            @click="writeVideoFiles()"
+          >
+            {{ t('upgrade.videoFilesButton') }}
+          </UiButton>
+          <UiButton
+            variant="secondary"
+            icon="refresh"
+            :loading="loading"
+            @click="writeVideoFiles({ all: true })"
+          >
+            {{ t('upgrade.videoFilesAgainButton') }}
+          </UiButton>
+        </div>
+        <p class="mt-3 text-[13px] text-pretty text-muted">
+          {{ t('upgrade.videoFilesHint') }}
+        </p>
+      </template>
       <p
         v-if="status.musicVideoArtists"
         class="mt-3 text-[13px] text-pretty text-muted"
@@ -305,7 +330,7 @@
         </span>
         <!-- A lookup moves no data: the songs' sizes would read as a
              download. -->
-        <span v-if="bytes.total && !videoLookup && !videoCheck">
+        <span v-if="bytes.total && !videoLookup && !videoCheck && !videoFiles">
           {{
             t('upgrade.ofBytes', {
               done: formatBytes(bytes.done),
@@ -616,10 +641,12 @@ import { formatBytes } from '/src/lib/format'
 import {
   ARTWORK_SIZES,
   isVideoCheck,
+  isVideoFiles,
   isVideoLookup,
   runLabels,
   videoCheckScan,
   videoDownloadScan,
+  videoFilesScan,
   videoLookupScan,
 } from '/src/lib/upgrade'
 import { acoustidBlocker, normalizeAcoustid } from '/src/lib/acoustid'
@@ -754,6 +781,11 @@ function lookUpVideosFor(files) {
   return startScan(videoLookupScan(recheckDays.value, files))
 }
 
+// The files media servers read next to the saved videos, written for
+// the ones that have none yet, or with `all` for every one again.
+const writeVideoFiles = (options) =>
+  startScan(videoFilesScan(recheckDays.value, options))
+
 async function loadAcoustid() {
   try {
     acoustid.value = normalizeAcoustid((await API.getAcoustid()).data)
@@ -811,6 +843,7 @@ const hasQueue = computed(
 // "found" videos, it didn't "upgrade" anything.
 const videoLookup = computed(() => isVideoLookup(status.value))
 const videoCheck = computed(() => isVideoCheck(status.value))
+const videoFiles = computed(() => isVideoFiles(status.value))
 const labels = computed(() => runLabels(status.value))
 
 const stateTitle = computed(() =>
@@ -873,6 +906,7 @@ const STAGE_KEYS = {
   video_lookup: 'upgrade.stageVideoLookup',
   video_download: 'upgrade.stageVideoDownload',
   video_check: 'upgrade.stageVideoCheck',
+  video_files: 'upgrade.stageVideoFiles',
 }
 
 const toneFor = (job) => JOB_TONES[job.status] || 'neutral'

@@ -1276,6 +1276,20 @@ export default {
     stageVideoLookup: 'Buscando videoclip',
     stageVideoDownload: 'Descargando el videoclip',
     stageVideoCheck: 'Leyendo el título del vídeo',
+    music_video_files: 'Escribir archivos para servidores multimedia',
+    music_video_filesHint:
+      'Escribe el .nfo, el póster y las etiquetas junto a cada videoclip guardado, para Plex, Jellyfin y Kodi. No se descarga nada.',
+    videoFilesButton: 'Escribir archivos para servidores multimedia',
+    videoFilesAgainButton: 'Volver a escribir todos',
+    videoFilesHint:
+      'Con «Archivos para servidores multimedia» activado, cada videoclip nuevo recibe su .nfo, su póster y sus etiquetas. «Escribir archivos para servidores multimedia» los añade a los vídeos guardados antes; «Volver a escribir todos» los reescribe para cada vídeo. Solo se pregunta a YouTube por un vídeo que ninguna revisión ha leído aún.',
+    videoFilesWorking: 'Escribiendo archivos para servidores multimedia',
+    videoFilesPaused: 'Escritura en pausa',
+    videoFilesDone: 'Archivos escritos',
+    videoFilesCancelled: 'Escritura detenida',
+    videoFilesWritten: 'Escrito',
+    videoFilesSkipped: 'No escrito',
+    stageVideoFiles: 'Escribiendo los archivos junto al vídeo',
     loadFailed: 'No se pudo cargar la mejora de la biblioteca',
   },
   stats: {
@@ -2595,6 +2609,10 @@ export default {
     musicVideoArtistsRemove: 'Quitar a {name}',
     musicVideoArtistsWatched: 'De tu lista de Monitor',
     musicVideoArtistsTyped: 'Añadir «{name}»',
+    musicVideoMediaFiles:
+      'Archivos para servidores multimedia (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Junto a cada videoclip: un archivo .nfo y un póster que leen Jellyfin, Kodi y Emby, y las etiquetas de la canción dentro del MP4 (un MKV no recibe etiquetas). Con el nombre de archivo predeterminado, un vídeo en directo o con letra se llama «-live» o «-lyrics», como espera Plex. Se reescriben cuando cambian las etiquetas de la canción. Para los vídeos guardados antes, usa «Escribir archivos para servidores multimedia» en la página Mantenimiento. Al desactivarlo se conservan los archivos ya escritos.',
     searchGroup: 'Búsqueda',
     searchPlaceholder: 'Buscar en ajustes',
     searchLabel: 'Buscar en ajustes',

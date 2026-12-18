@@ -655,6 +655,8 @@ def after_replacement(file: str, full: Path, old_key: str = '') -> None:
                 'Could not rekey owners for {}', file
             )
     invalidate_library_paths_cache(notify=False)
+    # The music video's .nfo and tags say what the song's tags say.
+    download_service.write_media_files(file)
 
 
 @router.post('/api/library/lyrics/offset')
@@ -870,11 +872,12 @@ def library_upgrade_jobs(
     )
 
 
-#: The library upgrade's two music video runs.
+#: The library upgrade's music video runs.
 _VIDEO_RUNS = frozenset({
     library_upgrade.CATEGORY_VIDEO_LOOKUP,
     library_upgrade.CATEGORY_VIDEO,
     library_upgrade.CATEGORY_VIDEO_CHECK,
+    library_upgrade.CATEGORY_VIDEO_FILES,
 })
 
 
