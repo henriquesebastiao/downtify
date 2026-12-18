@@ -1162,6 +1162,22 @@ function getAlbumCompletion(artist, album) {
   return API.get('/api/library/albums/complete', { params: { artist, album } })
 }
 
+// Compare's "Keep mine" (admins): the library file counts as the album's
+// song from now on (downtify/library/kept_versions.py).
+function keepAlbumVersion(file, { artist, album, title } = {}) {
+  return API.post('/api/library/albums/kept-versions', {
+    file,
+    artist,
+    album,
+    title,
+  })
+}
+
+// Offer kept songs for comparing again: `{ files: [...] }` or `{ all: true }`.
+function forgetAlbumVersions(body) {
+  return API.delete('/api/library/albums/kept-versions', { data: body })
+}
+
 function getServerPort() {
   return API.get('/api/server/port')
 }
@@ -1951,6 +1967,8 @@ export default {
   forgetHandReplaced,
   setAlbumCompilation,
   getAlbumCompletion,
+  keepAlbumVersion,
+  forgetAlbumVersions,
   getDiscover,
   getDiscoverDeezerCollections,
   getDiscoverSpotifyCollections,
