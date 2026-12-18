@@ -13,6 +13,7 @@ from downtify.maintenance import jobs
 from downtify.upgrade import wrong_songs as ws
 from downtify.upgrade.wrong_songs_store import WrongSongsStore
 from downtify.upgrade.youtube_upgrade import Outcome
+from downtify.web.routes import wrong_songs as _routes  # noqa: F401
 
 SIG = {
     'codec': 'MP3Info',
