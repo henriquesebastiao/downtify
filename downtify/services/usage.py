@@ -15,7 +15,7 @@ from typing import (
 
 from loguru import logger
 
-from downtify.downloads import disk_guard
+from downtify.downloads import disk_guard, music_video
 from downtify.downloads.queue import (
     queue_pause,
 )
@@ -27,6 +27,7 @@ from downtify.library.catalog import (
     entry_content_key,
     list_library_paths,
     listing_for_request,
+    resolve_library_video,
 )
 from downtify.library.paths import (
     library_stored_path,
@@ -150,12 +151,28 @@ def _library_usage(days: int) -> dict[str, Any]:
         **_forecast_inputs(),
         user_folders=user_folder_service.folders().values(),
     )
+    report['music_videos'] = music_video_usage(ctx)
     if snapshots is not None:
         try:
             snapshots.record(snapshot_of(report), now)
         except Exception:
             logger.opt(exception=True).debug('Could not note the library size')
     return report
+
+
+def music_video_usage(
+    ctx: LibraryContext, files: Optional[set[str]] = None
+) -> dict[str, int]:
+    """The saved music videos on disk, each file once
+    (:func:`music_video.disk_usage`): of the songs *files* names, or all
+    of them. Nothing without the video store."""
+
+    store = state.music_videos
+    if store is None:
+        return {'files': 0, 'songs': 0, 'bytes': 0}
+    return music_video.disk_usage(
+        store, lambda video: resolve_library_video(video, ctx), files=files
+    )
 
 
 def _forecast_inputs() -> dict[str, Any]:

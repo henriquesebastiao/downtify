@@ -467,7 +467,9 @@ def download_route(monkeypatch, tmp_path):
     )
     saved: list[Any] = []
 
-    async def save(entry: dict[str, Any], video_id: str) -> str:
+    async def save(
+        entry: dict[str, Any], video_id: str, *, target: str = ''
+    ) -> str:
         saved.append((entry['file'], video_id))
         return 'a-video.mp4'
 
@@ -492,6 +494,7 @@ def test_download_saves_the_video_for_a_visible_song(download_route):
         'file': 'a.mp3',
         'video': 'a-video.mp4',
         'video_id': 'vvvvvvvvvvv',
+        'target': '',
     }
     assert saved == [('a.mp3', 'vvvvvvvvvvv')]
 
