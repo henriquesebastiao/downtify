@@ -412,6 +412,9 @@ export default {
     runningTitle: 'Running now',
     details: 'Details',
     pauseStop: 'Pause or stop',
+    stop: 'Stop',
+    stopping: 'Stopping after the item it is on',
+    stopFailed: "Couldn't stop it",
     waitingTitle: 'Waiting in line',
     remove: 'Remove',
     removeFailed: "Couldn't remove it",
@@ -476,6 +479,16 @@ export default {
     sharpenNever: 'No run in the recent list.',
     sharpenNow: 'Sharpen now',
     sharpenDaily: 'Runs by itself once a day.',
+    sharpenCounting: 'Checked {done} of {total} pictures',
+    sharpenCounted: 'Last pass checked {done} of {total} pictures',
+    sharpenCounts:
+      '{replaced} made sharper · {kept} already the sharpest · {skipped} skipped',
+    sharpenStoppedAsked:
+      'Stopped by hand. The next pass carries on: artists already checked wait 30 days.',
+    sharpenStoppedSettings:
+      'Stopped because the artist picture settings were switched off.',
+    sharpenSteppedAside:
+      'Stepped aside so a waiting job could run. The next daily pass carries on from about here.',
     settingOn: 'On',
     settingOff: 'Off',
     sectionAiHelper: 'AI helper',

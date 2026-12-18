@@ -43,6 +43,7 @@
           :focus-busy="focusBusy"
           @move="move"
           @remove="drop"
+          @stop="stop"
           @pause="pause"
           @focus="switchFocus"
         />
@@ -211,6 +212,7 @@ const {
   start,
   remove,
   moveRun,
+  stopRun,
   setPaused,
   setFocus,
 } = useMaintenance({ fast: true })
@@ -468,6 +470,18 @@ async function move(job, position) {
   } catch {
     // It started or was taken out since the page last looked.
     ui.toast(t('maintenance.moveFailed'), { kind: 'error' })
+  } finally {
+    busy.value = ''
+  }
+}
+
+async function stop(job) {
+  busy.value = job.run_id
+  try {
+    await stopRun(job.run_id)
+    ui.toast(t('maintenance.stopping'), { kind: 'success' })
+  } catch {
+    ui.toast(t('maintenance.stopFailed'), { kind: 'error' })
   } finally {
     busy.value = ''
   }

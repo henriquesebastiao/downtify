@@ -748,7 +748,10 @@ def artist_art_sharpen_tasks() -> list[Task]:
         state = 'running'
     elif run['error']:
         state = 'failed'
+    elif run.get('stopped') in {'asked', 'settings_off'}:
+        state = 'stopped'
     else:
+        # Stepping aside for a waiting job is how a daily pass ends.
         state = 'done'
     return [
         Task(
@@ -756,6 +759,8 @@ def artist_art_sharpen_tasks() -> list[Task]:
             kind='artist_art',
             title='Sharpen artist pictures',
             state=state,
+            done=int(run.get('done') or 0),
+            total=int(run.get('total') or 0),
             summary=[
                 ('Made sharper', f'{int(run["replaced"]):,}'),
                 ('Already the sharpest', f'{int(run["kept"]):,}'),

@@ -188,6 +188,15 @@ async function moveRun(runId, position) {
   }
 }
 
+/** Stop the job a running run started, then read again. */
+async function stopRun(runId) {
+  try {
+    await API.stopMaintenanceRun(runId)
+  } finally {
+    await load()
+  }
+}
+
 /** Pause or resume the queue, then read again. */
 async function setPaused(paused) {
   await API.pauseMaintenance(paused)
@@ -267,6 +276,7 @@ export function useMaintenance({ fast = false } = {}) {
     start,
     remove,
     moveRun,
+    stopRun,
     setPaused,
     setFocus,
     badge,

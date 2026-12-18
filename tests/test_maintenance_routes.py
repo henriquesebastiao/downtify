@@ -2916,10 +2916,12 @@ def test_interrupted_and_history_rows_have_a_section(client, rig):
 def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
     monkeypatch.setattr(app_state.state, 'youtube_upgrade', None)
     monkeypatch.setattr(low_bitrate_routes, '_last_report_total', None)
+    monkeypatch.setattr(maintenance_routes.artist_art_sharpen, '_run', None)
     maintenance_routes.forget_section_counts()
     body = client.get('/api/maintenance').json()
     # Nothing scanned or stored yet.
     assert body['sections'] == {
+        'artist-pictures': None,
         'library-upgrade': {'count': None},
         'youtube-upgrade': {'count': None},
         'low-bitrate': {'count': None},
@@ -3205,3 +3207,117 @@ def test_a_finished_replacement_lowers_the_low_bitrate_count(
         'done' if succeeds else 'error'
     )
     assert low_bitrate_routes.report_total() == (2 if succeeds else 3)
+
+
+# ── the board's Stop ────────────────────────────────────────────────
+
+
+def test_a_running_queue_run_with_a_stop_is_stoppable(client, rig):
+    rig.coord.request('doctor_convert', lambda: None)
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['stoppable'] is True
+
+
+def test_a_kind_without_a_stop_is_not_stoppable(client, rig):
+    rig.coord.request('low_bitrate_find', lambda: None)
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['stoppable'] is False
+    resp = client.post(f'/api/maintenance/runs/{row["run_id"]}/stop')
+    assert resp.status_code == 409
+    assert resp.json()['detail'] == {'code': 'cannot_stop'}
+
+
+def test_stop_cancels_the_running_doctor_job(client, rig, monkeypatch):
+    started = rig.coord.request('doctor_convert', lambda: None)
+    job = {'id': 'c1', 'kind': 'convert', 'state': 'running'}
+    monkeypatch.setattr(doctor_routes, '_job', job)
+    resp = client.post(f'/api/maintenance/runs/{started["run_id"]}/stop')
+    assert resp.status_code == 200
+    assert resp.json() == {'stopping': started['run_id']}
+    assert job['cancel'] is True
+
+
+def test_stop_ends_the_artist_picture_pass(client, rig, monkeypatch):
+    from downtify.discovery import artist_art_sharpen  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        artist_art_sharpen, '_run', {'id': 'r', 'active': True}
+    )
+    monkeypatch.setattr(artist_art_sharpen, '_stop', False)
+    started = rig.coord.request('artist_art_sharpen', lambda: None)
+    resp = client.post(f'/api/maintenance/runs/{started["run_id"]}/stop')
+    assert resp.status_code == 200
+    assert artist_art_sharpen._stop is True
+
+
+def test_stop_of_a_run_not_running_is_a_404(client, rig):
+    resp = client.post('/api/maintenance/runs/nope/stop')
+    assert resp.status_code == 404
+
+
+def test_the_view_shows_how_far_the_artist_pass_got(client, rig, monkeypatch):
+    from downtify.discovery import artist_art_sharpen  # noqa: PLC0415
+
+    monkeypatch.setattr(
+        artist_art_sharpen,
+        '_run',
+        {
+            'id': 'r',
+            'active': True,
+            'done': 40,
+            'total': 900,
+            'replaced': 3,
+            'kept': 20,
+            'skipped': 17,
+            'stopped': '',
+            'error': '',
+        },
+    )
+    pictures = client.get('/api/maintenance').json()['sections'][
+        'artist-pictures'
+    ]
+    assert pictures['done'] == 40
+    assert pictures['total'] == 900
+    assert pictures['replaced'] == 3
+
+
+def test_every_stop_names_a_registered_kind():
+    from downtify.maintenance import jobs  # noqa: PLC0415
+
+    assert set(maintenance_routes.STOPS) <= set(jobs.all_specs())
+
+
+def test_the_daily_pass_steps_aside_for_a_waiting_job(rig, monkeypatch):
+    from downtify.discovery import artist_art_sharpen  # noqa: PLC0415
+    from downtify.maintenance import jobs  # noqa: PLC0415
+    from downtify.services import artists as artist_service  # noqa: PLC0415
+    from downtify.web.routes import artists  # noqa: F401, PLC0415
+
+    monkeypatch.setattr(artist_art_sharpen, '_run', None)
+    monkeypatch.setattr(
+        artist_service, 'artist_image_kinds_to_save', lambda s: ('photo',)
+    )
+    monkeypatch.setattr(
+        artist_service, 'artist_profile_download_dir', lambda: '/x'
+    )
+    seen = {}
+
+    def fake_start(download_dir, kinds, spawn, still_wanted, step_aside):
+        seen['still_wanted'] = still_wanted
+        seen['step_aside'] = step_aside
+
+    monkeypatch.setattr(artist_art_sharpen, 'start_pass', fake_start)
+    jobs.get('artist_art_sharpen').build({'daily': True})()
+    assert seen['step_aside']() is False
+    rig.coord._waiting = [
+        {'run_id': 'w', 'kind': 'doctor_formats', 'state': 'waiting'}
+    ]
+    assert seen['step_aside']() is True
+    # A pass started by hand runs to its end.
+    jobs.get('artist_art_sharpen').build({})()
+    assert seen['step_aside']() is False
+    # Switching the photo setting off stops photos.
+    monkeypatch.setattr(
+        artist_service, 'artist_image_kinds_to_save', lambda s: ()
+    )
+    assert seen['still_wanted']('photo') is False

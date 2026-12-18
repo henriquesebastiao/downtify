@@ -415,6 +415,9 @@ export default {
     runningTitle: 'Şu anda çalışıyor',
     details: 'Ayrıntılar',
     pauseStop: 'Duraklat veya durdur',
+    stop: 'Durdur',
+    stopping: 'Geçerli öğeden sonra duruyor',
+    stopFailed: 'Durdurulamadı',
     waitingTitle: 'Sırada bekliyor',
     remove: 'Kaldır',
     removeFailed: 'Kaldırılamadı',
@@ -482,6 +485,15 @@ export default {
     sharpenNever: 'Son çalışmalar listesinde yok.',
     sharpenNow: 'Şimdi keskinleştir',
     sharpenDaily: 'Günde bir kez kendiliğinden çalışır.',
+    sharpenCounting: '{total} resimden {done} tanesi kontrol edildi',
+    sharpenCounted: 'Son geçiş {total} resimden {done} tanesini kontrol etti',
+    sharpenCounts:
+      '{replaced} daha net yapıldı · {kept} zaten en net · {skipped} atlandı',
+    sharpenStoppedAsked:
+      'Elle durduruldu. Sonraki geçiş devam eder: kontrol edilen sanatçılar 30 gün bekler.',
+    sharpenStoppedSettings: 'Sanatçı resmi ayarları kapatıldığı için durdu.',
+    sharpenSteppedAside:
+      'Bekleyen bir işe sırayı verdi. Sonraki günlük geçiş aşağı yukarı buradan devam eder.',
     settingOn: 'Açık',
     settingOff: 'Kapalı',
     sectionAiHelper: 'Yapay zekâ yardımcısı',
