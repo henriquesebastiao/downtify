@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import errno
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -21,6 +22,7 @@ from starlette.requests import Request
 
 from downtify.auth.core import CLIENT, classify
 from downtify.core import paths as core_paths
+from downtify.core.db.migrations import versions as migration_versions
 from downtify.downloads import music_video
 from downtify.downloads.music_video import (
     DEFAULT_NAME,
@@ -2661,3 +2663,24 @@ def test_a_listed_video_is_checked_by_the_rules_in_force():
     assert not music_video.find_mismatch(FIND, SONG)
     # The song's own title from its tags, else the one it was found for.
     assert not music_video.find_mismatch(remix, {'duration': 283})
+
+
+def _migration_ddl() -> str:
+    folder = Path(migration_versions.__file__).parent
+    return '\n'.join(path.read_text() for path in sorted(folder.glob('0*.py')))
+
+
+def test_postgres_gets_every_column_the_store_adds_on_sqlite():
+    """SQLite stores add their columns themselves; PostgreSQL only has
+    what the migrations make."""
+
+    ddl = re.sub(r'\s+', ' ', _migration_ddl())
+    created = re.search(
+        r'CREATE TABLE IF NOT EXISTS music_videos \((.*?)\) ?"""', ddl
+    )
+    assert created is not None
+    for column, _definition in music_video._SAVED_COLUMNS:
+        assert re.search(rf'\b{column} ', created.group(1)) or re.search(
+            rf'ALTER TABLE music_videos ADD COLUMN IF NOT EXISTS {column} ',
+            ddl,
+        ), column
