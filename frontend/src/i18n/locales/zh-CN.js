@@ -545,6 +545,8 @@ export default {
     yourLibrary: '你的音乐库',
     openLibrary: '打开音乐库',
     size: '磁盘占用',
+    musicVideos: '音乐视频',
+    musicVideosSize: '音乐视频磁盘占用',
     jumpBackIn: '继续收听',
     recentlyAdded: '最近添加',
     playlists: '你的播放列表',
@@ -1128,6 +1130,8 @@ export default {
     videoDialogTitle: '找到的音乐视频',
     videoDialogHint:
       '这些都还没有下载。勾选想要音乐视频的歌曲；每个都会保存在对应歌曲旁边。为多首歌曲找到的同一音乐视频只下载一次。',
+    videoDialogHintEach:
+      '这些都还没有下载。勾选想要音乐视频的歌曲；每个都会保存在对应歌曲旁边。按照设置，为多首歌曲找到的同一音乐视频会为每首歌曲分别下载。',
     videoFilter: '按歌曲、艺人或视频筛选',
     videoSelectAll: '全选（{count}）',
     videoSelected: '已选：{count}',
@@ -1157,8 +1161,34 @@ export default {
       '这里不会下载或更改任何内容：查询只列出找到的音乐视频。之后由你选择下载哪些。',
     videoLyric: '歌词视频',
     videoArtistsNote: '只查询 设置 → 下载与文件 → 音乐视频 中指定艺人的歌曲。',
+    music_video_check: '检查已保存的音乐视频',
+    music_video_checkHint:
+      '读取每个已保存音乐视频在 YouTube 上的标题，并列出不是该歌曲音乐视频的那些。不会下载任何内容。',
+    videoCheckButton: '检查已保存的视频',
+    videoFlaggedButton: '待查看的已保存视频（{count}）',
+    videoCheckHint:
+      '在能区分演奏视频（playthrough）和“official audio”上传之前保存的视频，可能就是其中之一。“检查已保存的视频”会读取每个已保存视频在 YouTube 上的标题，列出这些视频，并标出现场视频。不会下载任何内容。',
+    videoCheckNote:
+      '这里不会下载或更改任何内容：检查只读取每个已保存视频在 YouTube 上的标题。之后由你决定如何处理列出的视频。',
+    videoCheckWorking: '正在检查已保存的音乐视频',
+    videoCheckPaused: '检查已暂停',
+    videoCheckDone: '检查完成',
+    videoCheckCancelled: '检查已停止',
+    videoCheckChecked: '已检查',
+    videoCheckSkipped: '未检查',
+    videoFlaggedTitle: '待查看的已保存视频',
+    videoFlaggedHint:
+      '根据 YouTube 上的标题，这些都不是该歌曲的音乐视频。可以删除、删除后另找一个，或保持原样。',
+    videoFlaggedOther: '演奏视频等',
+    videoFlaggedAudio: '仅音频',
+    videoFlaggedNone: '没有需要查看的内容。',
+    videoKeep: '保留',
+    videoRemove: '删除视频',
+    videoLookAgain: '另找一个（{count}）',
+    videoLive: '现场',
     stageVideoLookup: '正在查找音乐视频',
     stageVideoDownload: '正在下载音乐视频',
+    stageVideoCheck: '正在读取视频标题',
     loadFailed: '无法加载音乐库升级任务',
   },
   stats: {
@@ -1262,6 +1292,7 @@ export default {
     adminOnlyHint: '请联系服务器管理员获取存储统计。',
     loadFailed: '无法加载存储统计。',
     tileLibrary: '音乐库',
+    tileMusicVideos: '音乐视频',
     tileAdded: { one: '最近一天新增', other: '最近 {count} 天新增' },
     tileGrowth: '净变化',
     tileFree: '可用空间',
@@ -1345,6 +1376,7 @@ export default {
     },
     kind: {
       audio: '歌曲',
+      music_videos: '音乐视频',
       podcasts: '播客',
       lyrics: '歌词',
       images: '图片',
@@ -2345,6 +2377,11 @@ export default {
     musicVideoQualityHint:
       '已保存视频的画面最高可以多高。1080p 及以下为 H.264，所有播放器都能播放。更高的画面为 VP9 或 AV1，并非所有播放器都能播放，文件也会大好几倍。已保存的视频保持不变。',
     musicVideoQualityBest: '最佳可用',
+    musicVideoShared: '多首歌曲共用同一音乐视频',
+    musicVideoSharedHint:
+      '单曲、所属专辑和合辑常常共用同一音乐视频。硬链接：只下载一次，其余歌曲以自己的文件名获得同一文件，不占额外空间（无法建立链接时会复制）。每首歌曲分别下载：每首歌曲下载各自的副本。',
+    musicVideoSharedLink: '下载一次，其余使用硬链接',
+    musicVideoSharedDownload: '每首歌曲分别下载',
     musicVideoLyric: '也包括歌词视频',
     musicVideoLyricHint:
       '歌曲没有音乐视频时，改为保存它的歌词视频。关闭：只保存音乐视频。只给歌曲配一张图片的上传（“Official Audio”、可视化视频）从不保存。',
@@ -3694,6 +3731,7 @@ export default {
     removeArtistArtBody: '仅移除已保存的图片文件，不影响其他内容。',
   },
   videos: {
+    live: '现场',
     watch: '观看 {name}',
     watchedShare: '已观看',
     listen: '收听歌曲',

@@ -585,6 +585,8 @@ export default {
     yourLibrary: 'Kitaplığın',
     openLibrary: 'Kitaplığı aç',
     size: 'Diskte',
+    musicVideos: 'Müzik videoları',
+    musicVideosSize: 'Diskteki müzik videoları',
     jumpBackIn: 'Kaldığın yerden devam et',
     recentlyAdded: 'Son eklenenler',
     playlists: 'Çalma listelerin',
@@ -1202,6 +1204,8 @@ export default {
     videoDialogTitle: 'Bulunan müzik videoları',
     videoDialogHint:
       'Bunların hiçbiri henüz indirilmedi. Videosunu istediğiniz şarkıları işaretleyin; her biri kendi şarkısının yanına kaydedilir. Birden çok şarkı için bulunan bir video yalnızca bir kez indirilir.',
+    videoDialogHintEach:
+      'Bunların hiçbiri henüz indirilmedi. Videosunu istediğiniz şarkıları işaretleyin; her biri kendi şarkısının yanına kaydedilir. Birden çok şarkı için bulunan bir video, ayarlara göre her şarkı için ayrı indirilir.',
     videoFilter: 'Şarkıya, sanatçıya veya videoya göre filtrele',
     videoSelectAll: 'Tümünü seç ({count})',
     videoSelected: 'Seçilen: {count}',
@@ -1233,8 +1237,34 @@ export default {
     videoLyric: 'Şarkı sözü videosu',
     videoArtistsNote:
       'Yalnızca Ayarlar → İndirmeler ve dosyalar → Müzik videoları altında belirtilen sanatçıların şarkıları aranır.',
+    music_video_check: 'Kayıtlı müzik videolarını denetle',
+    music_video_checkHint:
+      'Kayıtlı her müzik videosunun YouTube başlığını okur ve şarkının müzik videosu olmayanları listeler. Hiçbir şey indirilmez.',
+    videoCheckButton: 'Kayıtlı videoları denetle',
+    videoFlaggedButton: 'İncelenecek kayıtlı videolar ({count})',
+    videoCheckHint:
+      'Playthrough’lar ve “official audio” yüklemeleri ayırt edilmeden önce kaydedilmiş bir video bunlardan biri olabilir. “Kayıtlı videoları denetle”, kayıtlı her videonun YouTube başlığını okur, bunları listeler ve canlı olanları belirtir. Hiçbir şey indirilmez.',
+    videoCheckNote:
+      'Burada hiçbir şey indirilmez veya değiştirilmez: denetim yalnızca kayıtlı her videonun YouTube başlığını okur. Listelenenlere ne olacağına sonra siz karar verirsiniz.',
+    videoCheckWorking: 'Kayıtlı müzik videoları denetleniyor',
+    videoCheckPaused: 'Denetim duraklatıldı',
+    videoCheckDone: 'Denetim bitti',
+    videoCheckCancelled: 'Denetim durduruldu',
+    videoCheckChecked: 'Denetlendi',
+    videoCheckSkipped: 'Denetlenmedi',
+    videoFlaggedTitle: 'İncelenecek kayıtlı videolar',
+    videoFlaggedHint:
+      'YouTube başlığına göre bunların hiçbiri şarkının müzik videosu değil. Kaldırın, kaldırıp başka birini arayın ya da olduğu gibi tutun.',
+    videoFlaggedOther: 'Playthrough vb.',
+    videoFlaggedAudio: 'Yalnızca ses',
+    videoFlaggedNone: 'İncelenecek bir şey yok.',
+    videoKeep: 'Tut',
+    videoRemove: 'Videoyu kaldır',
+    videoLookAgain: 'Başka birini ara ({count})',
+    videoLive: 'Canlı',
     stageVideoLookup: 'Müzik videosu aranıyor',
     stageVideoDownload: 'Müzik videosu indiriliyor',
+    stageVideoCheck: 'Videonun başlığı okunuyor',
     loadFailed: 'Kitaplık iyileştirmesi yüklenemedi',
   },
   stats: {
@@ -1347,6 +1377,7 @@ export default {
       'Depolama rakamlarını bu sunucunun bir yöneticisinden isteyin.',
     loadFailed: 'Depolama rakamları yüklenemedi.',
     tileLibrary: 'Kitaplık',
+    tileMusicVideos: 'Müzik videoları',
     tileAdded: {
       one: 'Son gün eklenen',
       other: '{count} günde eklenen',
@@ -1450,6 +1481,7 @@ export default {
     },
     kind: {
       audio: 'Şarkılar',
+      music_videos: 'Müzik videoları',
       podcasts: 'Podcast’ler',
       lyrics: 'Şarkı sözleri',
       images: 'Görseller',
@@ -2498,6 +2530,11 @@ export default {
     musicVideoQualityHint:
       'Kaydedilen bir videonun görüntüsü en fazla ne kadar yüksek olabilir. 1080p’ye kadar her oynatıcının gösterdiği H.264 kullanılır. Daha yüksek görüntüler VP9 veya AV1’dir; her oynatıcı bunları göstermez ve dosyalar birkaç kat büyüktür. Daha önce kaydedilen videolar olduğu gibi kalır.',
     musicVideoQualityBest: 'Mevcut en iyi',
+    musicVideoShared: 'Birden çok şarkı için aynı video',
+    musicVideoSharedHint:
+      'Bir single, albümü ve bir derleme çoğu zaman aynı müzik videosunu paylaşır. Sabit bağlantılar: video bir kez indirilir, diğer şarkılar aynı dosyayı kendi adlarıyla alır ve ek yer kaplamaz (bağlantının mümkün olmadığı yerde kopyalanır). Her şarkı için: her şarkı kendi kopyasını indirir.',
+    musicVideoSharedLink: 'Bir kez indir, diğerleri için sabit bağlantı',
+    musicVideoSharedDownload: 'Her şarkı için indir',
     musicVideoLyric: 'Şarkı sözü videoları da',
     musicVideoLyricHint:
       'Bir şarkının müzik videosu yoksa onun yerine şarkı sözü videosu kaydedilir. Kapalı: yalnızca müzik videoları. Şarkıya yalnızca bir görsel gösteren yüklemeler (“Official Audio”, görselleştirici) hiçbir zaman kaydedilmez.',
@@ -3949,6 +3986,7 @@ export default {
       'Bu yalnızca kaydedilen görsel dosyasını kaldırır — başka hiçbir şeyi etkilemez.',
   },
   videos: {
+    live: 'Canlı',
     watch: '{name} izle',
     watchedShare: 'İzlendi',
     listen: 'Şarkıyı dinle',

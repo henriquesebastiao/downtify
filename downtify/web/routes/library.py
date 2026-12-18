@@ -263,9 +263,11 @@ def library_summary(request: Request) -> dict[str, Any]:
     out what an admin hid from users.
     """
 
+    ctx = app_state.library_context()
     return library_home_summary(
-        app_state.library_context(),
+        ctx,
         allowed_keys=access.allowed_entry_keys(request),
+        music_videos=lambda files: usage_service.music_video_usage(ctx, files),
     )
 
 

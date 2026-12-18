@@ -574,6 +574,8 @@ export default {
     yourLibrary: 'Your library',
     openLibrary: 'Open library',
     size: 'On disk',
+    musicVideos: 'Music videos',
+    musicVideosSize: 'Music videos on disk',
     jumpBackIn: 'Jump back in',
     recentlyAdded: 'Recently added',
     playlists: 'Your playlists',
@@ -1188,6 +1190,8 @@ export default {
     videoDialogTitle: 'Music videos found',
     videoDialogHint:
       'None of these has been downloaded yet. Tick the songs whose video you want; each is saved next to its song. A video found for several songs is downloaded once.',
+    videoDialogHintEach:
+      'None of these has been downloaded yet. Tick the songs whose video you want; each is saved next to its song. A video found for several songs is downloaded for each of them, as set in Settings.',
     videoFilter: 'Filter by song, artist or video',
     videoSelectAll: 'Select all ({count})',
     videoSelected: 'Selected: {count}',
@@ -1219,8 +1223,34 @@ export default {
     videoLyric: 'Lyric video',
     videoArtistsNote:
       'Only songs by the artists named under Settings → Downloads & files → Music videos are looked up.',
+    music_video_check: 'Check saved music videos',
+    music_video_checkHint:
+      'Reads the YouTube title of each saved music video and lists the ones that are not the song’s music video. Nothing is downloaded.',
+    videoCheckButton: 'Check saved videos',
+    videoFlaggedButton: 'Saved videos to look at ({count})',
+    videoCheckHint:
+      'A video saved before playthroughs and “official audio” uploads were told apart may be one of them. “Check saved videos” reads each saved video’s title on YouTube, lists those, and names the live ones. Nothing is downloaded.',
+    videoCheckNote:
+      'Nothing is downloaded or changed here: the check only reads each saved video’s title on YouTube. You decide afterwards what happens to the ones it lists.',
+    videoCheckWorking: 'Checking saved music videos',
+    videoCheckPaused: 'Check paused',
+    videoCheckDone: 'Check finished',
+    videoCheckCancelled: 'Check stopped',
+    videoCheckChecked: 'Checked',
+    videoCheckSkipped: 'Not checked',
+    videoFlaggedTitle: 'Saved videos to look at',
+    videoFlaggedHint:
+      'By its title on YouTube, none of these is the song’s music video. Remove it, remove it and look for another, or keep it as it is.',
+    videoFlaggedOther: 'Playthrough or the like',
+    videoFlaggedAudio: 'Audio only',
+    videoFlaggedNone: 'Nothing to look at.',
+    videoKeep: 'Keep',
+    videoRemove: 'Remove video',
+    videoLookAgain: 'Look for another ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Looking for a music video',
     stageVideoDownload: 'Downloading the music video',
+    stageVideoCheck: 'Reading the video’s title',
     loadFailed: "Couldn't load the library upgrade",
   },
   stats: {
@@ -1330,6 +1360,7 @@ export default {
     adminOnlyHint: 'Ask an admin of this server for the storage figures.',
     loadFailed: "Couldn't load the storage figures.",
     tileLibrary: 'Library',
+    tileMusicVideos: 'Music videos',
     tileAdded: {
       one: 'Added in the last day',
       other: 'Added in {count} days',
@@ -1481,6 +1512,7 @@ export default {
     },
     kind: {
       audio: 'Songs',
+      music_videos: 'Music videos',
       podcasts: 'Podcasts',
       lyrics: 'Lyrics',
       images: 'Images',
@@ -2479,6 +2511,11 @@ export default {
     musicVideoQualityHint:
       'How tall the picture of a saved video may be. Up to 1080p it is H.264, which every player shows. Taller pictures are VP9 or AV1, which not every player shows, in files several times larger. Videos already saved stay as they are.',
     musicVideoQualityBest: 'Best available',
+    musicVideoShared: 'Same video for several songs',
+    musicVideoSharedHint:
+      'A single, its album and a compilation often share one music video. Hard links: it is downloaded once and the other songs get the same file under their own name, taking no extra room (where a link isn’t possible, it is copied). For each song: every song downloads its own copy.',
+    musicVideoSharedLink: 'Download once, hard links for the others',
+    musicVideoSharedDownload: 'Download for each song',
     musicVideoLyric: 'Lyric videos too',
     musicVideoLyricHint:
       'When a song has no music video, save its lyric video instead. Off: music videos only. An upload that only shows a picture to the song (“Official Audio”, a visualizer) is never saved.',
@@ -3900,6 +3937,7 @@ export default {
       'This only removes the saved image file — nothing else is affected.',
   },
   videos: {
+    live: 'Live',
     watch: 'Watch {name}',
     watchedShare: 'Watched',
     listen: 'Listen to the song',
