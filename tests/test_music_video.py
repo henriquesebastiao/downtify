@@ -2370,6 +2370,191 @@ def test_an_artist_named_like_a_version_is_no_version(video, song, artist):
     assert music_video.other_version(video, song)
 
 
+# YouTube Music lists a video under its album's edition when the
+# uploader's own title names none ("(History Edition)", "(Gold
+# Edition)"): the listing, the song, the video's own YouTube title.
+LISTED_ONLY = [
+    (
+        'Hellfighters (History Edition)',
+        'Hellfighters',
+        'SABATON - Hellfighters (Official Lyric Video)',
+    ),
+    (
+        'The Unkillable Soldier (History Edition)',
+        'The Unkillable Soldier',
+        'SABATON - The Unkillable Soldier (Official Music Video)',
+    ),
+    (
+        'Christmas Truce (History Edition)',
+        'Christmas Truce',
+        'SABATON - Christmas Truce (Official Music Video)',
+    ),
+    (
+        'Night Drive (Gold Edition)',
+        'Night Drive',
+        'Nora Vale - Night Drive (Official Video)',
+    ),
+    (
+        'Night Drive - Kanonenfest Version',
+        'Night Drive',
+        'Nora Vale - Night Drive [Official Video]',
+    ),
+]
+
+
+@pytest.mark.parametrize(('listed', 'song', 'youtube'), LISTED_ONLY)
+def test_a_version_only_the_listing_names_is_no_other_version(
+    listed, song, youtube
+):
+    names = ['Sabaton', 'Nora Vale']
+    # By the listing alone it is one, as before.
+    assert music_video.another_take(listed, song, names=names)
+    assert not music_video.listed_as_another_take(
+        listed, song, youtube, names=names
+    )
+
+
+@pytest.mark.parametrize(
+    ('listed', 'song', 'youtube'),
+    [
+        # The uploader names the version too.
+        (
+            'Night Drive (English Version)',
+            'Night Drive',
+            'Nora Vale - Night Drive (English Version) [Official Video]',
+        ),
+        (
+            'Race to the Sea (Symphonic Version)',
+            'Race to the Sea',
+            'Race to the Sea (Symphonic Version)',
+        ),
+        ('Zeit (RMX by Robot Koch)', 'Zeit', 'Zeit (RMX by Robot Koch)'),
+        # The song is another version than the video says it is.
+        (
+            'Night Drive',
+            'Night Drive (Demo)',
+            'Nora Vale - Night Drive (Official Video)',
+        ),
+        # Its YouTube title can't be read: the listing decides.
+        ('Hellfighters (History Edition)', 'Hellfighters', ''),
+    ],
+)
+def test_a_version_the_uploader_names_too_is_another_one(
+    listed, song, youtube
+):
+    assert music_video.listed_as_another_take(
+        listed, song, youtube, names=['Nora Vale']
+    )
+
+
+def test_a_song_of_the_edition_the_listing_names_keeps_its_video():
+    # The edition's own track is listed under it, as before; the
+    # uploader's plain title doesn't make it another version.
+    assert not music_video.listed_as_another_take(
+        'Hellfighters (History Edition)',
+        'Hellfighters (History Edition)',
+        'SABATON - Hellfighters (Official Lyric Video)',
+        names=['Sabaton'],
+    )
+
+
+def test_a_story_video_is_about_the_song():
+    assert (
+        music_video.title_kind(
+            'SABATON - Lady of the Dark (Animated Story Video)',
+            'Lady of the Dark',
+            names=['Sabaton'],
+        )
+        == music_video.KIND_OTHER
+    )
+
+
+def test_the_search_asks_youtube_before_leaving_out_a_listed_edition(
+    monkeypatch,
+):
+    rows = [
+        _row(
+            'Hellfighters (History Edition)',
+            vid='QoFy6mNtdpo',
+            artist='Sabaton',
+            seconds=207,
+            videoType=OFFICIAL_TYPE,
+        ),
+        # Nearer the song's length, but its uploader names the edition
+        # too.
+        _row(
+            'Hellfighters (Gold Edition)',
+            vid='gold_000001',
+            artist='Sabaton',
+            seconds=206,
+            videoType=OFFICIAL_TYPE,
+        ),
+        # Ruled out by its title before anyone is asked.
+        _row(
+            'Hellfighters (English Version)',
+            vid='english_001',
+            artist='Sabaton',
+            seconds=206,
+            videoType=OFFICIAL_TYPE,
+        ),
+    ]
+    asked = _titled(
+        monkeypatch,
+        {
+            'QoFy6mNtdpo': 'SABATON - Hellfighters (Official Music Video)',
+            'gold_000001': 'SABATON - Hellfighters (Gold Edition)',
+            'english_001': 'SABATON - Hellfighters (English Version)',
+        },
+    )
+    _searched(monkeypatch, rows)
+
+    found = music_video.find_video({
+        'name': 'Hellfighters',
+        'artists': ['Sabaton'],
+        'duration': 206,
+    })
+
+    assert found['videoId'] == 'QoFy6mNtdpo'
+    assert found['kind'] == music_video.KIND_VIDEO
+    # Each video's title is read once, and only for a version the
+    # listing names.
+    assert sorted(asked) == ['QoFy6mNtdpo', 'gold_000001']
+    # Without a way to ask, the listing decides, as before.
+    assert (
+        music_video.rank_videos(
+            rows,
+            title='Hellfighters',
+            artists=['Sabaton'],
+            duration=206,
+            titles_match=providers.titles_match,
+            artists_overlap=providers.artists_overlap,
+        )
+        == []
+    )
+
+
+def test_a_listed_edition_is_checked_against_the_uploaders_title():
+    find = {
+        **FIND,
+        'video_title': 'Hellfighters (History Edition)',
+        'video_artist': 'Sabaton',
+        'song_artist': 'Sabaton',
+        'seconds': 207,
+    }
+    song = {'name': 'Hellfighters', 'artist': 'Sabaton', 'duration': 206}
+
+    assert music_video.find_mismatch(find, song) == music_video.ANOTHER_VERSION
+    assert not music_video.find_mismatch(
+        find, song, 'SABATON - Hellfighters (Official Lyric Video)'
+    )
+    assert (
+        music_video.find_mismatch(
+            find, song, 'SABATON - Hellfighters (History Edition)'
+        )
+        == music_video.ANOTHER_VERSION
+    )
+
+
 @pytest.mark.parametrize(
     ('song', 'video', 'official', 'fits'),
     [

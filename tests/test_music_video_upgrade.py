@@ -449,6 +449,53 @@ def test_a_listed_video_the_rules_now_reject_is_not_downloaded(
     assert asked == ['Track']
 
 
+def test_a_version_only_youtube_musics_listing_names_is_downloaded(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """YouTube Music copied the album's edition onto the video's listing:
+    the uploader's own title, read once, says it is the song's video."""
+
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    store.remember_find(
+        'a.mp3', {**FIND, 'video_title': 'Track (Gold Edition)'}
+    )
+    asked: list[str] = []
+
+    def youtube_title(video_id: str) -> str:
+        asked.append(video_id)
+        return 'Nora Vale - Track (Official Music Video)'
+
+    monkeypatch.setattr(music_video, 'youtube_title', youtube_title)
+    _downloading(monkeypatch)
+
+    job = _run(runner, CATEGORY_VIDEO)['a.mp3']
+
+    assert job['status'] == JOB_DONE
+    assert store.get('a.mp3') == 'a-video.mp4'
+    assert asked == [FIND['video_id']]
+
+
+def test_a_version_the_uploader_names_too_is_still_taken_off_the_list(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3')
+    store.remember_find('a.mp3', {**FIND, 'video_title': 'Track (Neon Remix)'})
+    monkeypatch.setattr(
+        music_video,
+        'youtube_title',
+        lambda video_id: 'Nora Vale - Track (Neon Remix) [Official Video]',
+    )
+    monkeypatch.setattr(music_video.yt_dlp, 'YoutubeDL', pytest.fail)
+
+    job = _run(runner, CATEGORY_VIDEO)['a.mp3']
+
+    assert job['status'] == JOB_SKIPPED
+    assert job['detail'] == (
+        'The video is another version of the song; taken off the list'
+    )
+    assert store.find('a.mp3') is None
+
+
 def test_a_video_found_for_several_songs_is_downloaded_once(
     tmp_path: Path, monkeypatch: Any
 ) -> None:

@@ -95,7 +95,7 @@ _ABOUT_SONG_RE = re.compile(
     r'\b(?:play[ -]?throughs?|(?:drum|guitar|bass|vocal)s?[ -]?cams?|'
     r'making[ -]?of|behind[ -]?the[ -]?scenes|rehearsals?|interviews?|'
     r'studio[ -]?(?:diary|diaries|reports?|updates?|vlogs?)|lessons?|'
-    r'isolated|snippets?)\b',
+    r'isolated|snippets?|story[ -]?videos?)\b',
     re.IGNORECASE,
 )
 #: Kinds of version a title can name, each a recording of its own: a
@@ -551,6 +551,27 @@ def another_take(
     )
 
 
+def listed_as_another_take(
+    listed_title: Any,
+    song_title: Any,
+    youtube_title: Any = '',
+    *,
+    names: Iterable[Any] = (),
+) -> bool:
+    """Whether the video YouTube Music lists as *listed_title* is another
+    version than the song (:func:`another_take`), with the title its
+    uploader gave it on YouTube (*youtube_title*) as the last word: a
+    version only the listing names - an album's edition copied onto the
+    video, "(Gold Edition)" - makes none. Without that title (``''``)
+    the listing decides."""
+
+    names = list(names)
+    if not another_take(listed_title, song_title, names=names):
+        return False
+    youtube = str(youtube_title or '').strip()
+    return not youtube or another_take(youtube, song_title, names=names)
+
+
 def length_fits(
     song_seconds: Any, video_seconds: Any, *, official: bool
 ) -> bool:
@@ -576,14 +597,21 @@ def _clock(seconds: float) -> str:
     return f'{total // 60}:{total % 60:02d}'
 
 
-def find_mismatch(find: dict[str, Any], song: dict[str, Any]) -> str:
+#: :func:`find_mismatch`'s answer for another version of the song.
+ANOTHER_VERSION = 'The video is another version of the song'
+
+
+def find_mismatch(
+    find: dict[str, Any], song: dict[str, Any], youtube_title: str = ''
+) -> str:
     """Why the video *find* (a :meth:`MusicVideos.find` row) is not the
     song's after all by the rules in force, ``''`` when it is: its title
     says it is about the song or only its audio (:func:`title_kind`), it
-    is another version (:func:`another_take`), or too far from the
-    song's length (:func:`length_fits`). Offline: a list made under
-    older rules is checked again before anything is downloaded. *song*
-    is the song as its file's tags say (``name``, ``duration``)."""
+    is another version (:func:`listed_as_another_take`, with the video's
+    own *youtube_title* when it was read), or too far from the song's
+    length (:func:`length_fits`). Offline: a list made under older rules
+    is checked again before anything is downloaded. *song* is the song
+    as its file's tags say (``name``, ``duration``)."""
 
     title = str(
         song.get('name') or song.get('title') or find.get('song_title') or ''
@@ -600,8 +628,8 @@ def find_mismatch(find: dict[str, Any], song: dict[str, Any]) -> str:
         return 'The video is about the song, not its music video'
     if kind == KIND_AUDIO:
         return 'The video is only the song with a picture'
-    if another_take(video_title, title, names=names):
-        return 'The video is another version of the song'
+    if listed_as_another_take(video_title, title, youtube_title, names=names):
+        return ANOTHER_VERSION
     seconds = int(find.get('seconds') or 0)
     try:
         duration = float(song.get('duration') or 0)
@@ -652,6 +680,7 @@ def rank_videos(
     titles_match: Callable[[Any, Any], bool],
     artists_overlap: Callable[[list[str], dict[str, Any]], bool],
     lyric_videos: bool = False,
+    youtube_title: Optional[Callable[[str], str]] = None,
 ) -> list[dict[str, Any]]:
     """The search rows that can be the song's music video, the likeliest
     first: a music video before the song filmed on stage, which a studio
@@ -661,6 +690,9 @@ def rank_videos(
 
     *titles_match* / *artists_overlap* are the same comparisons the audio
     match uses (:mod:`downtify.sources.providers`), passed in to keep this pure.
+    So is *youtube_title*, which reads a video's title on YouTube: a row
+    listed as another version is kept when its uploader's title names
+    none (:func:`listed_as_another_take`). Without it the listing decides.
     """
 
     live_song = is_live_song(title, artists)
@@ -674,7 +706,8 @@ def rank_videos(
         lyric = bool(extra) and extra <= _LYRIC_WORDS
         if extra and not (lyric and lyric_videos):
             continue
-        if another_take(raw_title, title, names=names):
+        listed_other = another_take(raw_title, title, names=names)
+        if listed_other and youtube_title is None:
             continue
         # A studio recording's live video: named after the song, then
         # where it was filmed.
@@ -692,6 +725,14 @@ def rank_videos(
             _OFFICIAL_WORD_RE.search(raw_title)
         )
         if not length_fits(duration, length, official=official):
+            continue
+        # Asked last, of the rows that fit otherwise.
+        if listed_other and listed_as_another_take(
+            raw_title,
+            title,
+            youtube_title(str(row['videoId'])) if youtube_title else '',
+            names=names,
+        ):
             continue
         ranked.append((
             (1 if lyric else 0, 1 if live else 0, 0 if official else 1, gap),
@@ -776,17 +817,33 @@ def video_kind(
     listed_title: Any = '',
     *,
     names: Iterable[Any] = (),
+    read: Optional[Callable[[str], str]] = None,
 ) -> str:
     """What the video *video_id* shows (:func:`title_kind`), by the title
     YouTube Music lists it under (*listed_title*) and the one it has on
-    YouTube (network). ``KIND_VIDEO`` whenever neither title says: a
-    video is only left out or named live on evidence."""
+    YouTube (network; through *read* when given, which may know it
+    already). ``KIND_VIDEO`` whenever neither title says: a video is
+    only left out or named live on evidence."""
 
     names = list(names)
+    own = (read or youtube_title)(video_id)
     return strongest_kind((
         title_kind(listed_title, song_title, names=names),
-        title_kind(youtube_title(video_id), song_title, names=names),
+        title_kind(own, song_title, names=names),
     ))
+
+
+def title_reader() -> Callable[[str], str]:
+    """:func:`youtube_title` that asks about each video once."""
+
+    titles: dict[str, str] = {}
+
+    def read(video_id: str) -> str:
+        if video_id not in titles:
+            titles[video_id] = youtube_title(video_id)
+        return titles[video_id]
+
+    return read
 
 
 def preview_frames(video_id: str) -> list[bytes]:
@@ -896,6 +953,7 @@ def find_video(
     except (TypeError, ValueError):
         duration = None
     rows = providers.search_music_videos(search_query(song), strict=strict)
+    read = title_reader()
     ranked = rank_videos(
         rows,
         title=title,
@@ -904,6 +962,7 @@ def find_video(
         titles_match=providers.titles_match,
         artists_overlap=providers.artists_overlap,
         lyric_videos=lyric_videos,
+        youtube_title=read,
     )
     # Which kind the song wants most, which will do while it has none.
     wanted = (
@@ -925,6 +984,7 @@ def find_video(
             title,
             row.get('title'),
             names=[*artists, *_row_artists(row)],
+            read=read,
         )
         if kind not in wanted or kind in best:
             logger.info(
