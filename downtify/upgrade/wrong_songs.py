@@ -40,7 +40,11 @@ from typing import Any, Callable, Optional
 
 from loguru import logger
 
-from downtify.downloads.download_sources import audio_signature, track_keys
+from downtify.downloads.download_sources import (
+    audio_signature,
+    same_audio,
+    track_keys,
+)
 from downtify.integrations.notifications import Task
 from downtify.tagging.track_tag_match import (
     SAME_VERSION_PHRASES,
@@ -291,6 +295,17 @@ def deezer_reference(isrc: str) -> tuple[float, int]:
     return seconds, (-1 if explicit is None else int(bool(explicit)))
 
 
+def _entry_key(entry: dict[str, Any]) -> str:
+    """The ownership key of a library row: the listing has a size, not
+    a key (a row that carries one keeps it)."""
+
+    if entry.get('content_key'):
+        return str(entry['content_key'])
+    from downtify.library.catalog import entry_content_key  # noqa: PLC0415
+
+    return entry_content_key(entry)
+
+
 def library_facts(
     file: str,
     entry: dict[str, Any],
@@ -312,7 +327,7 @@ def library_facts(
     if '/' in video_id:
         video_id = ''
     facts: dict[str, Any] = {
-        'content_key': str(entry.get('content_key') or ''),
+        'content_key': _entry_key(entry),
         'video_id': video_id,
         'plain_youtube': int(provider == 'youtube'),
         'video_title': '',
@@ -501,6 +516,30 @@ def _default_signature_of(file: str) -> Optional[dict[str, Any]]:
     return audio_signature(path) if path is not None else None
 
 
+def _follow_moves(
+    store: WrongSongsStore,
+    files: list[tuple[str, dict[str, Any], str]],
+    listed: set[str],
+) -> None:
+    """A file moved to another folder keeps its content key (name and
+    size): its row, decision included, moves with it."""
+
+    known = store.known_files()
+    new_by_key: dict[str, str] = {}
+    for file, entry, _provider in files:
+        name = _file_key(file)
+        key = _entry_key(entry)
+        if name not in known and key:
+            new_by_key.setdefault(key, name)
+    if not new_by_key:
+        return
+    for old in sorted(known - listed):
+        key = (store.get(old) or {}).get('content_key') or ''
+        new = new_by_key.pop(key, None)
+        if new is not None:
+            store.rename(old, new)
+
+
 class CheckRunner(_ThreadRun):
     """Checks every YouTube download in the library, one at a time, at
     an easy pace. A file already checked with the same audio is skipped,
@@ -544,6 +583,7 @@ class CheckRunner(_ThreadRun):
             # leaves the lists; decisions stay. An empty listing says
             # nothing (the library may not be read yet).
             listed = {_file_key(file) for file, _e, _p in files}
+            _follow_moves(store, files, listed)
             stale = [
                 f
                 for f in store.known_files()
@@ -956,7 +996,8 @@ def listen_runner() -> ListenRunner:
 # ── Replace ─────────────────────────────────────────────────────────────
 
 #: Lengths closer than this are the same audio again (seconds).
-SAME_AUDIO_SECONDS = 0.5
+#: (YouTube Music gives whole seconds, so allow for the rounding.)
+SAME_AUDIO_SECONDS = 1.5
 
 
 def _default_read_entry(path: Path) -> dict[str, Any]:
@@ -1096,6 +1137,16 @@ async def _slskd_step(
     return 'replaced', ''
 
 
+def _match_seconds(match: Optional[dict[str, Any]]) -> float:
+    if not match:
+        return 0.0
+    if match.get('duration_seconds'):
+        return float(match['duration_seconds'])
+    from downtify.sources.providers import _parse_duration  # noqa: PLC0415
+
+    return float(_parse_duration(match.get('duration')) or 0)
+
+
 def _youtube_song(
     row: dict[str, Any], entry: dict[str, Any]
 ) -> dict[str, Any]:
@@ -1123,7 +1174,7 @@ async def _youtube_step(
     video_id, match = await asyncio.to_thread(deps.find_match, song, exclude)
     if not video_id:
         return None, 'no_youtube_match'
-    seconds = float((match or {}).get('duration_seconds') or 0)
+    seconds = _match_seconds(match)
     if (
         not row.get('video_id')
         and seconds
@@ -1178,10 +1229,27 @@ async def replace_one(
     if store is None:
         return 'wrong'
     file = row['file']
+    # The row as it is now: undone or marked correct meanwhile, it stays.
+    row = store.get(file) or {}
+    if row.get('status') != 'wrong':
+        return 'skipped'
     full = await asyncio.to_thread(deps.resolve, file)
     if full is None:
         store.set_why(file, 'missing')
         return 'wrong'
+    current = await asyncio.to_thread(deps.signature_of, full)
+    if row.get('signature') and not (
+        current and same_audio(row['signature'], current)
+    ):
+        # Other audio than the one marked wrong (an upgrade or a merge put
+        # it there): never judged, so never replaced. The next check
+        # looks at it afresh.
+        logger.info(
+            'Wrong songs: {} changed since it was marked wrong; left alone',
+            file,
+        )
+        store.drop_files([file])
+        return 'skipped'
     entry = await asyncio.to_thread(deps.read_entry, full)
     status, why = await _slskd_step(row, entry, user_id, deps, store)
     if status is not None:
@@ -1268,7 +1336,9 @@ class ReplaceRunner:
                     'replaced': 'replaced',
                     'suspect': 'still_suspect',
                 }.get(status, 'left')
-                self._status[key] += 1
+                # Skipped (undone meanwhile, or other audio now): not left.
+                if status != 'skipped':
+                    self._status[key] += 1
                 self._status['done'] += 1
         except Exception as exc:
             logger.opt(exception=True).warning('Replacing wrong songs failed')

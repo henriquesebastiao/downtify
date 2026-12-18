@@ -58,6 +58,9 @@ class Deps:
         self.replaced: list[str] = []
         self.searched_songs: list[dict] = []
         self.new_signature = NEW_SIG
+        self.current_signature = SIG
+        self.upgraded: list[str] = []
+        self.replaced_paths: set[Path] = set()
 
     def deps(self, store):
         return ws.ReplaceDeps(
@@ -77,12 +80,17 @@ class Deps:
             find_match=self.find_match,
             rejected_for=lambda song: {'olderVid001'},
             replace=self.replace,
-            signature_of=lambda path: self.new_signature,
+            signature_of=lambda path: (
+                self.new_signature
+                if path in self.replaced_paths
+                else self.current_signature
+            ),
             explicit_of=lambda path: True,
             turn=contextlib.nullcontext,
         )
 
     async def upgrade(self, row, *, entry, settings, user_id, **_):
+        self.upgraded.append(row['file'])
         return self.slskd_outcome
 
     def find_match(self, song, exclude):
@@ -92,6 +100,7 @@ class Deps:
 
     def replace(self, file, full, video_id, song, entry):
         self.replaced.append(video_id)
+        self.replaced_paths.add(full)
 
 
 @pytest.fixture
@@ -212,3 +221,69 @@ def test_replace_is_a_board_job():
     spec = jobs.get('wrong_songs_replace')
     assert spec.task_kind == 'wrong_songs'
     assert ws.ReplaceRunner.title.startswith(spec.task_title_prefix)
+
+
+# -- review findings ---------------------------------------------------------
+
+
+def test_audio_changed_since_marked_wrong_is_left_alone(store):
+    """The mark followed the path onto other audio (an upgrade, a merge):
+    that audio was never judged, so nothing touches it."""
+
+    fake = Deps()
+    fake.current_signature = {**SIG, 'codec': 'FLAC', 'length': 200.0}
+    assert _replace(store, fake) == 'skipped'
+    assert fake.replaced == []
+    assert fake.upgraded == []
+    assert store.get('a.mp3') is None
+
+
+def test_undo_during_a_run_is_respected(store):
+    stale = store.get('a.mp3')
+    store.decide('a.mp3', 'suspect')  # what Undo does
+    fake = Deps()
+    result = asyncio.run(
+        ws.replace_one(stale, user_id=1, deps=fake.deps(store))
+    )
+    assert result == 'skipped'
+    assert fake.replaced == []
+    assert fake.upgraded == []
+    assert store.get('a.mp3')['status'] == 'suspect'
+
+
+def _no_video_row(store, seconds):
+    store.upsert_facts(
+        'b.mp3',
+        {
+            **FACTS,
+            'content_key': 'kb',
+            'video_id': '',
+            'file_seconds': seconds,
+            'signature': {**SIG, 'length': seconds},
+        },
+    )
+    store.set_reasons('b.mp3', ['length'])
+    store.decide('b.mp3', 'wrong')
+
+
+def test_same_audio_guard_allows_whole_second_rounding(store):
+    _no_video_row(store, 230.7)
+    fake = Deps(
+        slskd_ready=False,
+        match=('sameVid0001', {**GOOD_MATCH, 'duration_seconds': 230}),
+    )
+    fake.current_signature = {**SIG, 'length': 230.7}
+    assert _replace(store, fake, 'b.mp3') == 'wrong'
+    assert fake.replaced == []
+    assert store.get('b.mp3')['why'] == 'same_audio_again'
+
+
+def test_same_audio_guard_reads_a_clock_duration(store):
+    _no_video_row(store, 230.2)
+    match = {k: v for k, v in GOOD_MATCH.items() if k != 'duration_seconds'}
+    fake = Deps(
+        slskd_ready=False, match=('sameVid0001', {**match, 'duration': '3:50'})
+    )
+    fake.current_signature = {**SIG, 'length': 230.2}
+    assert _replace(store, fake, 'b.mp3') == 'wrong'
+    assert fake.replaced == []

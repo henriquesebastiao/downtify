@@ -279,3 +279,49 @@ def test_task_reader_names_the_check(store):
     assert task.title.startswith('Check YouTube downloads')
     assert task.state == 'done'
     assert ('Suspects', '1 suspect: 1 clean version') in task.summary
+
+
+# -- rows follow the file (review findings) -------------------------------
+
+
+class ListingLibrary:
+    """Rows shaped like the real library listing: a size, no content key."""
+
+    def __init__(self, files):
+        self.files = files
+
+    def __call__(self):
+        out = []
+        for file in self.files:
+            entry = _entry(file, size=4_000_000)
+            entry.pop('content_key')
+            out.append((file, entry, 'youtube-music'))
+        return out
+
+
+def test_check_keys_rows_by_the_listing_content_key(store):
+    from downtify.library.catalog import entry_content_key  # noqa: PLC0415
+
+    library = ListingLibrary(['a/x.mp3'])
+    _runner(store, library, Lookups(ytm=YTM_CLEAN)).start(user_id=1, wait=True)
+    key = entry_content_key(library()[0][1])
+    assert key
+    assert store.get('a/x.mp3')['content_key'] == key
+    # So a rewrite that changes the key carries the row along.
+    store.rekey(key, 'new-key', 'a/x.flac')
+    assert store.get('a/x.flac') is not None
+
+
+def test_folder_move_keeps_the_decision(store):
+    lookups = Lookups(ytm=YTM_CLEAN)
+    _runner(store, ListingLibrary(['old/x.mp3']), lookups).start(
+        user_id=1, wait=True
+    )
+    store.decide('old/x.mp3', 'correct')
+    moved = Lookups(ytm=YTM_CLEAN)
+    _runner(store, ListingLibrary(['new/x.mp3']), moved).start(
+        user_id=1, wait=True
+    )
+    assert store.get('old/x.mp3') is None
+    assert store.get('new/x.mp3')['status'] == 'correct'
+    assert moved.ytm_calls == []
