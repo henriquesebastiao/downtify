@@ -819,8 +819,19 @@
                   :label="t('settings.musicVideoQuality')"
                 />
               </SettingRow>
-              <!-- These two also steer the lookup for older songs
-                   (Maintenance), so they show with the switch off too. -->
+              <!-- These also steer the music videos for older songs
+                   (Maintenance) and the ones chosen by hand, so they show
+                   with the switch off too. -->
+              <SettingRow
+                :label="t('settings.musicVideoShared')"
+                :description="t('settings.musicVideoSharedHint')"
+              >
+                <UiSelect
+                  v-model="s.music_video_shared"
+                  :options="musicVideoSharedOptions"
+                  :label="t('settings.musicVideoShared')"
+                />
+              </SettingRow>
               <SettingRow
                 :label="t('settings.musicVideoLyric')"
                 :description="t('settings.musicVideoLyricHint')"
@@ -838,6 +849,15 @@
                 <ArtistPicker
                   v-model="s.music_video_artists"
                   :label="t('settings.musicVideoArtists')"
+                />
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.musicVideoMediaFiles')"
+                :description="t('settings.musicVideoMediaFilesHint')"
+              >
+                <UiSwitch
+                  v-model="s.music_video_media_files"
+                  :aria-label="t('settings.musicVideoMediaFiles')"
                 />
               </SettingRow>
             </SettingGroup>
@@ -1702,6 +1722,12 @@ const musicVideoQualityOptions = computed(() => [
   { value: '1440', label: '1440p' },
   { value: '2160', label: '4K' },
   { value: 'best', label: t('settings.musicVideoQualityBest') },
+])
+// "Same video for several songs": one download and hard links, or a
+// download for each song.
+const musicVideoSharedOptions = computed(() => [
+  { value: 'link', label: t('settings.musicVideoSharedLink') },
+  { value: 'download', label: t('settings.musicVideoSharedDownload') },
 ])
 // slskd / Deemix alone: a song they don't have fails (issue #471).
 const onlyOwnServers = computed(() =>

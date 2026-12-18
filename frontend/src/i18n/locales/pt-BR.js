@@ -587,6 +587,8 @@ export default {
     yourLibrary: 'Sua biblioteca',
     openLibrary: 'Abrir biblioteca',
     size: 'Em disco',
+    musicVideos: 'Videoclipes',
+    musicVideosSize: 'Videoclipes em disco',
     jumpBackIn: 'Continue ouvindo',
     recentlyAdded: 'Adicionados recentemente',
     playlists: 'Suas playlists',
@@ -1206,6 +1208,8 @@ export default {
     videoDialogTitle: 'Videoclipes encontrados',
     videoDialogHint:
       'Nada disso foi baixado ainda. Marque as músicas cujo videoclipe você quer; cada um é salvo ao lado da sua música. Um videoclipe encontrado para várias músicas é baixado uma vez só.',
+    videoDialogHintEach:
+      'Nada disso foi baixado ainda. Marque as músicas cujo videoclipe você quer; cada um é salvo ao lado da sua música. Um videoclipe encontrado para várias músicas é baixado para cada uma delas, conforme as configurações.',
     videoFilter: 'Filtrar por música, artista ou videoclipe',
     videoSelectAll: 'Selecionar todos ({count})',
     videoSelected: 'Selecionados: {count}',
@@ -1221,6 +1225,7 @@ export default {
     videoNoMatches: 'Nenhum videoclipe da lista corresponde.',
     videoNone: 'A lista está vazia.',
     videoWatch: 'Abrir “{name}” no YouTube',
+    videoChoose: 'Escolher o vídeo de {name}',
     videoShowMore: 'Mostrar mais {count}',
     videoTooMany:
       'No máximo {max} músicas por vez. Desmarque algumas ou use “Baixar todos”.',
@@ -1237,8 +1242,48 @@ export default {
     videoLyric: 'Vídeo com letra',
     videoArtistsNote:
       'Só são pesquisadas músicas dos artistas indicados em Configurações → Downloads e arquivos → Videoclipes.',
+    music_video_check: 'Verificar videoclipes salvos',
+    music_video_checkHint:
+      'Lê o título no YouTube de cada videoclipe salvo e lista os que não são o videoclipe da música. Nada é baixado.',
+    videoCheckButton: 'Verificar vídeos salvos',
+    videoFlaggedButton: 'Vídeos salvos para revisar ({count})',
+    videoCheckHint:
+      'Um vídeo salvo antes de playthroughs e uploads “official audio” serem diferenciados pode ser um deles. “Verificar vídeos salvos” lê o título no YouTube de cada vídeo salvo, lista esses e marca os ao vivo. Nada é baixado.',
+    videoCheckNote:
+      'Aqui nada é baixado nem alterado: a verificação só lê o título no YouTube de cada vídeo salvo. Depois você decide o que acontece com os listados.',
+    videoCheckWorking: 'Verificando videoclipes salvos',
+    videoCheckPaused: 'Verificação pausada',
+    videoCheckDone: 'Verificação concluída',
+    videoCheckCancelled: 'Verificação interrompida',
+    videoCheckChecked: 'Verificado',
+    videoCheckSkipped: 'Não verificado',
+    videoFlaggedTitle: 'Vídeos salvos para revisar',
+    videoFlaggedHint:
+      'Pelo título no YouTube, nenhum destes é o videoclipe da música. Remova, remova e procure outro, ou mantenha como está.',
+    videoFlaggedOther: 'Playthrough ou similar',
+    videoFlaggedAudio: 'Só áudio',
+    videoFlaggedNone: 'Nada para revisar.',
+    videoKeep: 'Manter',
+    videoRemove: 'Remover vídeo',
+    videoLookAgain: 'Procurar outro ({count})',
+    videoLive: 'Ao vivo',
     stageVideoLookup: 'Procurando videoclipe',
     stageVideoDownload: 'Baixando o videoclipe',
+    stageVideoCheck: 'Lendo o título do vídeo',
+    music_video_files: 'Gravar arquivos para servidores de mídia',
+    music_video_filesHint:
+      'Grava o .nfo, o pôster e as tags ao lado de cada videoclipe salvo, para Plex, Jellyfin e Kodi. Nada é baixado.',
+    videoFilesButton: 'Gravar arquivos para servidores de mídia',
+    videoFilesAgainButton: 'Gravar todos de novo',
+    videoFilesHint:
+      'Com “Arquivos para servidores de mídia” ativado, cada videoclipe novo recebe seu .nfo, pôster e tags. “Gravar arquivos para servidores de mídia” os adiciona aos vídeos salvos antes; “Gravar todos de novo” os regrava para cada vídeo. O YouTube só é consultado sobre um vídeo que nenhuma verificação leu ainda.',
+    videoFilesWorking: 'Gravando arquivos para servidores de mídia',
+    videoFilesPaused: 'Gravação pausada',
+    videoFilesDone: 'Arquivos gravados',
+    videoFilesCancelled: 'Gravação interrompida',
+    videoFilesWritten: 'Gravado',
+    videoFilesSkipped: 'Não gravado',
+    stageVideoFiles: 'Gravando os arquivos ao lado do vídeo',
     loadFailed: 'Não foi possível carregar a melhoria da biblioteca',
   },
   stats: {
@@ -1351,6 +1396,7 @@ export default {
       'Peça os números de armazenamento a um administrador deste servidor.',
     loadFailed: 'Não foi possível carregar os números de armazenamento.',
     tileLibrary: 'Biblioteca',
+    tileMusicVideos: 'Videoclipes',
     tileAdded: {
       one: 'Adicionado no último dia',
       other: 'Adicionado em {count} dias',
@@ -1455,6 +1501,7 @@ export default {
     },
     kind: {
       audio: 'Músicas',
+      music_videos: 'Videoclipes',
       podcasts: 'Podcasts',
       lyrics: 'Letras',
       images: 'Imagens',
@@ -2525,6 +2572,11 @@ export default {
     musicVideoQualityHint:
       'A altura máxima da imagem de um vídeo salvo. Até 1080p é H.264, que todo player mostra. Imagens mais altas são VP9 ou AV1, que nem todo player mostra, em arquivos várias vezes maiores. Os vídeos já salvos ficam como estão.',
     musicVideoQualityBest: 'A melhor disponível',
+    musicVideoShared: 'Mesmo videoclipe para várias músicas',
+    musicVideoSharedHint:
+      'Um single, seu álbum e uma coletânea costumam ter o mesmo videoclipe. Links físicos: ele é baixado uma vez e as outras músicas recebem o mesmo arquivo com o próprio nome, sem ocupar espaço extra (onde não dá para criar o link, ele é copiado). Para cada música: cada música baixa a própria cópia.',
+    musicVideoSharedLink: 'Baixar uma vez, links físicos para as outras',
+    musicVideoSharedDownload: 'Baixar para cada música',
     musicVideoLyric: 'Também vídeos com letra',
     musicVideoLyricHint:
       'Quando uma música não tem videoclipe, o vídeo com letra dela é salvo no lugar. Desativado: só videoclipes. Envios que mostram apenas uma imagem com a música (“Official Audio”, visualizador) nunca são salvos.',
@@ -2535,6 +2587,10 @@ export default {
     musicVideoArtistsRemove: 'Remover {name}',
     musicVideoArtistsWatched: 'Da sua lista do Monitor',
     musicVideoArtistsTyped: 'Adicionar “{name}”',
+    musicVideoMediaFiles:
+      'Arquivos para servidores de mídia (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Ao lado de cada videoclipe: um arquivo .nfo e um pôster que o Jellyfin, o Kodi e o Emby leem, e as tags da música dentro do MP4 (um MKV não recebe tags). Com o nome de arquivo padrão, um vídeo ao vivo ou com letra se chama “-live” ou “-lyrics”, como o Plex espera. Eles são regravados quando as tags da música mudam. Para os vídeos salvos antes, use “Gravar arquivos para servidores de mídia” na página Manutenção. Desligar mantém os arquivos já gravados.',
     searchGroup: 'Busca',
     searchPlaceholder: 'Buscar nas configurações',
     searchLabel: 'Buscar nas configurações',
@@ -3524,6 +3580,29 @@ export default {
       link: 'Link',
     },
   },
+  chooseVideo: {
+    menu: 'Escolher videoclipe…',
+    menuAnother: 'Escolher outro vídeo…',
+    title: 'Escolher videoclipe',
+    body: 'Escolha o vídeo desta música nos resultados do YouTube Music ou com um link colado. Um vídeo escolhido fica como está: verificações e buscas não mexem nele.',
+    hasVideo: 'Tem vídeo',
+    noVideo: 'Ainda sem vídeo',
+    search: 'Buscar',
+    searchHint: 'Ou cole um link do YouTube.',
+    searchButton: 'Buscar',
+    results: 'Vídeos para escolher',
+    none: 'Nada encontrado. Tente outras palavras ou cole um link.',
+    untitled: 'Vídeo sem título',
+    open: 'Abrir no YouTube para conferir',
+    preview: 'Assistir antes',
+    hidePreview: 'Parar de assistir',
+    previewFailed: 'Este vídeo não tocou',
+    official: 'Oficial',
+    otherVersion: 'Outra versão',
+    otherLength: 'Tem {video}, a música {song}',
+    adminOnly: 'Esta música já tem vídeo: só um admin pode substituí-lo.',
+    confirm: 'Usar este vídeo',
+  },
   backup: {
     title: 'Backups',
     hint: 'As configurações, cada monitoramento com suas opções e uma lista de todas as músicas da biblioteca (artista, título, álbum, de onde veio). Não os arquivos de música: se eles se perderem, uma instalação restaurada sabe quais músicas tinha e as baixa de novo.',
@@ -3977,6 +4056,7 @@ export default {
       'Isso só remove o arquivo de imagem salvo — nada mais é afetado.',
   },
   videos: {
+    live: 'Ao vivo',
     watch: 'Assistir {name}',
     watchedShare: 'Assistido',
     listen: 'Ouvir a música',

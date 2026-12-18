@@ -585,6 +585,8 @@ export default {
     yourLibrary: 'Kitaplığın',
     openLibrary: 'Kitaplığı aç',
     size: 'Diskte',
+    musicVideos: 'Müzik videoları',
+    musicVideosSize: 'Diskteki müzik videoları',
     jumpBackIn: 'Kaldığın yerden devam et',
     recentlyAdded: 'Son eklenenler',
     playlists: 'Çalma listelerin',
@@ -1202,6 +1204,8 @@ export default {
     videoDialogTitle: 'Bulunan müzik videoları',
     videoDialogHint:
       'Bunların hiçbiri henüz indirilmedi. Videosunu istediğiniz şarkıları işaretleyin; her biri kendi şarkısının yanına kaydedilir. Birden çok şarkı için bulunan bir video yalnızca bir kez indirilir.',
+    videoDialogHintEach:
+      'Bunların hiçbiri henüz indirilmedi. Videosunu istediğiniz şarkıları işaretleyin; her biri kendi şarkısının yanına kaydedilir. Birden çok şarkı için bulunan bir video, ayarlara göre her şarkı için ayrı indirilir.',
     videoFilter: 'Şarkıya, sanatçıya veya videoya göre filtrele',
     videoSelectAll: 'Tümünü seç ({count})',
     videoSelected: 'Seçilen: {count}',
@@ -1217,6 +1221,7 @@ export default {
     videoNoMatches: 'Listede eşleşen video yok.',
     videoNone: 'Liste boş.',
     videoWatch: '“{name}” videosunu YouTube’da aç',
+    videoChoose: '{name} için video seç',
     videoShowMore: '{count} tane daha göster',
     videoTooMany:
       'Bir seferde en fazla {max} şarkı. Bazılarının işaretini kaldırın veya “Tümünü indir”i kullanın.',
@@ -1233,8 +1238,48 @@ export default {
     videoLyric: 'Şarkı sözü videosu',
     videoArtistsNote:
       'Yalnızca Ayarlar → İndirmeler ve dosyalar → Müzik videoları altında belirtilen sanatçıların şarkıları aranır.',
+    music_video_check: 'Kayıtlı müzik videolarını denetle',
+    music_video_checkHint:
+      'Kayıtlı her müzik videosunun YouTube başlığını okur ve şarkının müzik videosu olmayanları listeler. Hiçbir şey indirilmez.',
+    videoCheckButton: 'Kayıtlı videoları denetle',
+    videoFlaggedButton: 'İncelenecek kayıtlı videolar ({count})',
+    videoCheckHint:
+      'Playthrough’lar ve “official audio” yüklemeleri ayırt edilmeden önce kaydedilmiş bir video bunlardan biri olabilir. “Kayıtlı videoları denetle”, kayıtlı her videonun YouTube başlığını okur, bunları listeler ve canlı olanları belirtir. Hiçbir şey indirilmez.',
+    videoCheckNote:
+      'Burada hiçbir şey indirilmez veya değiştirilmez: denetim yalnızca kayıtlı her videonun YouTube başlığını okur. Listelenenlere ne olacağına sonra siz karar verirsiniz.',
+    videoCheckWorking: 'Kayıtlı müzik videoları denetleniyor',
+    videoCheckPaused: 'Denetim duraklatıldı',
+    videoCheckDone: 'Denetim bitti',
+    videoCheckCancelled: 'Denetim durduruldu',
+    videoCheckChecked: 'Denetlendi',
+    videoCheckSkipped: 'Denetlenmedi',
+    videoFlaggedTitle: 'İncelenecek kayıtlı videolar',
+    videoFlaggedHint:
+      'YouTube başlığına göre bunların hiçbiri şarkının müzik videosu değil. Kaldırın, kaldırıp başka birini arayın ya da olduğu gibi tutun.',
+    videoFlaggedOther: 'Playthrough vb.',
+    videoFlaggedAudio: 'Yalnızca ses',
+    videoFlaggedNone: 'İncelenecek bir şey yok.',
+    videoKeep: 'Tut',
+    videoRemove: 'Videoyu kaldır',
+    videoLookAgain: 'Başka birini ara ({count})',
+    videoLive: 'Canlı',
     stageVideoLookup: 'Müzik videosu aranıyor',
     stageVideoDownload: 'Müzik videosu indiriliyor',
+    stageVideoCheck: 'Videonun başlığı okunuyor',
+    music_video_files: 'Medya sunucusu dosyalarını yaz',
+    music_video_filesHint:
+      'Kayıtlı her müzik videosunun yanına Plex, Jellyfin ve Kodi için .nfo, poster ve etiketleri yazar. Hiçbir şey indirilmez.',
+    videoFilesButton: 'Medya sunucusu dosyalarını yaz',
+    videoFilesAgainButton: 'Hepsini yeniden yaz',
+    videoFilesHint:
+      '“Medya sunucuları için dosyalar” açıkken her yeni müzik videosu kendi .nfo dosyasını, posterini ve etiketlerini alır. “Medya sunucusu dosyalarını yaz” bunları daha önce kaydedilen videolara ekler; “Hepsini yeniden yaz” her video için yeniden yazar. YouTube’a yalnızca henüz hiçbir denetimin okumadığı bir video sorulur.',
+    videoFilesWorking: 'Medya sunucusu dosyaları yazılıyor',
+    videoFilesPaused: 'Yazma duraklatıldı',
+    videoFilesDone: 'Dosyalar yazıldı',
+    videoFilesCancelled: 'Yazma durduruldu',
+    videoFilesWritten: 'Yazıldı',
+    videoFilesSkipped: 'Yazılmadı',
+    stageVideoFiles: 'Videonun yanındaki dosyalar yazılıyor',
     loadFailed: 'Kitaplık iyileştirmesi yüklenemedi',
   },
   stats: {
@@ -1347,6 +1392,7 @@ export default {
       'Depolama rakamlarını bu sunucunun bir yöneticisinden isteyin.',
     loadFailed: 'Depolama rakamları yüklenemedi.',
     tileLibrary: 'Kitaplık',
+    tileMusicVideos: 'Müzik videoları',
     tileAdded: {
       one: 'Son gün eklenen',
       other: '{count} günde eklenen',
@@ -1450,6 +1496,7 @@ export default {
     },
     kind: {
       audio: 'Şarkılar',
+      music_videos: 'Müzik videoları',
       podcasts: 'Podcast’ler',
       lyrics: 'Şarkı sözleri',
       images: 'Görseller',
@@ -2498,6 +2545,11 @@ export default {
     musicVideoQualityHint:
       'Kaydedilen bir videonun görüntüsü en fazla ne kadar yüksek olabilir. 1080p’ye kadar her oynatıcının gösterdiği H.264 kullanılır. Daha yüksek görüntüler VP9 veya AV1’dir; her oynatıcı bunları göstermez ve dosyalar birkaç kat büyüktür. Daha önce kaydedilen videolar olduğu gibi kalır.',
     musicVideoQualityBest: 'Mevcut en iyi',
+    musicVideoShared: 'Birden çok şarkı için aynı video',
+    musicVideoSharedHint:
+      'Bir single, albümü ve bir derleme çoğu zaman aynı müzik videosunu paylaşır. Sabit bağlantılar: video bir kez indirilir, diğer şarkılar aynı dosyayı kendi adlarıyla alır ve ek yer kaplamaz (bağlantının mümkün olmadığı yerde kopyalanır). Her şarkı için: her şarkı kendi kopyasını indirir.',
+    musicVideoSharedLink: 'Bir kez indir, diğerleri için sabit bağlantı',
+    musicVideoSharedDownload: 'Her şarkı için indir',
     musicVideoLyric: 'Şarkı sözü videoları da',
     musicVideoLyricHint:
       'Bir şarkının müzik videosu yoksa onun yerine şarkı sözü videosu kaydedilir. Kapalı: yalnızca müzik videoları. Şarkıya yalnızca bir görsel gösteren yüklemeler (“Official Audio”, görselleştirici) hiçbir zaman kaydedilmez.',
@@ -2508,6 +2560,10 @@ export default {
     musicVideoArtistsRemove: '{name} adlı sanatçıyı kaldır',
     musicVideoArtistsWatched: 'İzleyici listenizden',
     musicVideoArtistsTyped: '“{name}” ekle',
+    musicVideoMediaFiles:
+      'Medya sunucuları için dosyalar (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Her müzik videosunun yanında: Jellyfin, Kodi ve Emby’nin okuduğu bir .nfo dosyası ve bir poster, MP4’ün içinde de şarkının etiketleri (MKV etiket almaz). Varsayılan dosya adıyla canlı ya da sözlü bir video, Plex’in beklediği gibi “-live” veya “-lyrics” adını alır. Şarkının etiketleri değişince yeniden yazılırlar. Daha önce kaydedilen videolar için Bakım sayfasındaki “Medya sunucusu dosyalarını yaz” düğmesini kullanın. Kapatmak, önceden yazılmış dosyaları yerinde bırakır.',
     searchGroup: 'Arama',
     searchPlaceholder: 'Ayarlarda ara',
     searchLabel: 'Ayarlarda ara',
@@ -3490,6 +3546,30 @@ export default {
       link: 'Bağlantı',
     },
   },
+  chooseVideo: {
+    menu: 'Müzik videosu seç…',
+    menuAnother: 'Başka video seç…',
+    title: 'Müzik videosu seç',
+    body: 'Bu şarkının videosunu YouTube Music sonuçlarından ya da yapıştırdığınız bir bağlantıdan seçin. Seçtiğiniz video olduğu gibi kalır: kontroller ve aramalar ona dokunmaz.',
+    hasVideo: 'Videosu var',
+    noVideo: 'Henüz video yok',
+    search: 'Ara',
+    searchHint: 'Ya da bir YouTube bağlantısı yapıştırın.',
+    searchButton: 'Ara',
+    results: 'Seçilecek videolar',
+    none: 'Bir şey bulunamadı. Başka sözcükler deneyin ya da bağlantı yapıştırın.',
+    untitled: 'Başlıksız video',
+    open: 'Kontrol için YouTube’da aç',
+    preview: 'Önce izle',
+    hidePreview: 'İzlemeyi durdur',
+    previewFailed: 'Bu video oynatılamadı',
+    official: 'Resmî',
+    otherVersion: 'Başka bir sürüm',
+    otherLength: 'Video {video}, şarkı {song}',
+    adminOnly:
+      'Bu şarkının zaten bir videosu var: yalnızca bir yönetici değiştirebilir.',
+    confirm: 'Bu videoyu kullan',
+  },
   backup: {
     title: 'Yedekler',
     hint: 'Ayarlar, seçenekleriyle birlikte her izleme ve kitaplıktaki her şarkının listesi (sanatçı, başlık, albüm, nereden geldiği). Müzik dosyaları değil: kaybolurlarsa geri yüklenen kurulum hangi şarkılara sahip olduğunu bilir ve onları yeniden indirir.',
@@ -3949,6 +4029,7 @@ export default {
       'Bu yalnızca kaydedilen görsel dosyasını kaldırır — başka hiçbir şeyi etkilemez.',
   },
   videos: {
+    live: 'Canlı',
     watch: '{name} izle',
     watchedShare: 'İzlendi',
     listen: 'Şarkıyı dinle',

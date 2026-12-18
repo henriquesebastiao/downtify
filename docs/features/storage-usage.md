@@ -13,6 +13,7 @@ The period buttons at the top (7, 30, 90 or 365 days) set what "in the period" m
 | Section | What it tells you |
 |---------|-------------------|
 | **Library** | Size of the library and how many songs it holds |
+| **Music videos** | Shown once there are any: the room the saved [music videos](music-videos.md) take, how many files and for how many songs; a file several songs share as hard links counts once |
 | **Added in N days** | Size and number of songs that came into the library during the period and are still there |
 | **Net change** | How much the library grew (or shrank) over the period, and that change as a weekly rate |
 | **Free space** | Free space on the disk that holds the downloads folder; once the library grows fast enough to matter, roughly how many days until it is full at the usual pace (see [When the disk is full](#when-the-disk-is-full)) |
@@ -24,7 +25,7 @@ The period buttons at the top (7, 30, 90 or 365 days) set what "in the period" m
 | **Where it is stored** | The library by folder (downloads folder, slskd folder, extra music folders) and by format (MP3, FLAC, M4A…) |
 | **Downloads** | Completed, skipped and failed downloads per day or week, and how much each source downloaded |
 | **Could be cleaned up** | Duplicate songs, slskd working copies, leftover temporary files and orphaned sidecars, each with the files involved |
-| **Folders** | Everything in the folders Downtify writes to, by kind: songs, podcasts, lyrics, images, playlists, artist photos and profiles, temporary files |
+| **Folders** | Everything in the folders Downtify writes to, by kind: songs, music videos, podcasts, lyrics, images, playlists, artist photos and profiles, temporary files; a file with several names (a music video several songs share as hard links) counts once |
 
 Nothing on this page deletes or changes a file: it only tells you where the room goes, so you can decide what to clean up — with the Library's delete, [Replace Audio](replace-audio.md), or by hand.
 

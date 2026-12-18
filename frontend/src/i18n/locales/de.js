@@ -598,6 +598,8 @@ export default {
     yourLibrary: 'Deine Bibliothek',
     openLibrary: 'Bibliothek öffnen',
     size: 'Speicherplatz',
+    musicVideos: 'Musikvideos',
+    musicVideosSize: 'Speicherplatz der Musikvideos',
     jumpBackIn: 'Weiterhören',
     recentlyAdded: 'Kürzlich hinzugefügt',
     playlists: 'Deine Playlists',
@@ -1232,6 +1234,8 @@ export default {
     videoDialogTitle: 'Gefundene Musikvideos',
     videoDialogHint:
       'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird nur einmal geladen.',
+    videoDialogHintEach:
+      'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird laut Einstellungen für jeden Song einzeln geladen.',
     videoFilter: 'Nach Song, Künstler oder Video filtern',
     videoSelectAll: 'Alle auswählen ({count})',
     videoSelected: 'Ausgewählt: {count}',
@@ -1247,6 +1251,7 @@ export default {
     videoNoMatches: 'Kein Video auf der Liste passt.',
     videoNone: 'Die Liste ist leer.',
     videoWatch: '„{name}“ auf YouTube öffnen',
+    videoChoose: 'Video für {name} wählen',
     videoShowMore: '{count} weitere anzeigen',
     videoTooMany:
       'Höchstens {max} Songs auf einmal. Wähle einige ab oder nutze „Alle herunterladen“.',
@@ -1263,8 +1268,48 @@ export default {
     videoLyric: 'Lyric-Video',
     videoArtistsNote:
       'Gesucht wird nur für Songs der Künstler, die unter Einstellungen → Downloads und Dateien → Musikvideos stehen.',
+    music_video_check: 'Gespeicherte Musikvideos prüfen',
+    music_video_checkHint:
+      'Liest den YouTube-Titel jedes gespeicherten Musikvideos und listet die, die nicht das Musikvideo des Songs sind. Es wird nichts heruntergeladen.',
+    videoCheckButton: 'Gespeicherte Videos prüfen',
+    videoFlaggedButton: 'Gespeicherte Videos ansehen ({count})',
+    videoCheckHint:
+      'Ein Video, das gespeichert wurde, bevor Playthroughs und „Official Audio“-Uploads unterschieden wurden, kann so eines sein. „Gespeicherte Videos prüfen“ liest den Titel jedes gespeicherten Videos auf YouTube, listet diese und kennzeichnet Live-Videos. Es wird nichts heruntergeladen.',
+    videoCheckNote:
+      'Hier wird nichts heruntergeladen oder geändert: Die Prüfung liest nur den Titel jedes gespeicherten Videos auf YouTube. Was mit den gelisteten passiert, entscheidest du danach.',
+    videoCheckWorking: 'Gespeicherte Musikvideos werden geprüft',
+    videoCheckPaused: 'Prüfung pausiert',
+    videoCheckDone: 'Prüfung abgeschlossen',
+    videoCheckCancelled: 'Prüfung gestoppt',
+    videoCheckChecked: 'Geprüft',
+    videoCheckSkipped: 'Nicht geprüft',
+    videoFlaggedTitle: 'Gespeicherte Videos zum Ansehen',
+    videoFlaggedHint:
+      'Laut seinem Titel auf YouTube ist keines davon das Musikvideo des Songs. Entferne es, entferne es und suche ein anderes, oder behalte es, wie es ist.',
+    videoFlaggedOther: 'Playthrough o. Ä.',
+    videoFlaggedAudio: 'Nur Audio',
+    videoFlaggedNone: 'Nichts zum Ansehen.',
+    videoKeep: 'Behalten',
+    videoRemove: 'Video entfernen',
+    videoLookAgain: 'Anderes suchen ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Musikvideo wird gesucht',
     stageVideoDownload: 'Musikvideo wird heruntergeladen',
+    stageVideoCheck: 'Titel des Videos wird gelesen',
+    music_video_files: 'Dateien für Medienserver schreiben',
+    music_video_filesHint:
+      'Schreibt .nfo, Poster und Tags neben jedes gespeicherte Musikvideo, für Plex, Jellyfin und Kodi. Es wird nichts heruntergeladen.',
+    videoFilesButton: 'Dateien für Medienserver schreiben',
+    videoFilesAgainButton: 'Alle neu schreiben',
+    videoFilesHint:
+      'Mit „Dateien für Medienserver“ bekommt jedes neue Musikvideo seine .nfo, sein Poster und seine Tags. „Dateien für Medienserver schreiben“ ergänzt sie für die Videos, die schon vorher gespeichert waren; „Alle neu schreiben“ schreibt sie für jedes Video neu. YouTube wird nur zu Videos gefragt, die noch keine Prüfung gelesen hat.',
+    videoFilesWorking: 'Dateien für Medienserver werden geschrieben',
+    videoFilesPaused: 'Schreiben pausiert',
+    videoFilesDone: 'Dateien geschrieben',
+    videoFilesCancelled: 'Schreiben gestoppt',
+    videoFilesWritten: 'Geschrieben',
+    videoFilesSkipped: 'Nicht geschrieben',
+    stageVideoFiles: 'Dateien neben dem Video werden geschrieben',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
   },
   stats: {
@@ -1380,6 +1425,7 @@ export default {
     adminOnlyHint: 'Frag einen Admin dieses Servers nach den Speicherzahlen.',
     loadFailed: 'Die Speicherzahlen konnten nicht geladen werden.',
     tileLibrary: 'Bibliothek',
+    tileMusicVideos: 'Musikvideos',
     tileAdded: {
       one: 'Am letzten Tag hinzugefügt',
       other: 'In {count} Tagen hinzugefügt',
@@ -1485,6 +1531,7 @@ export default {
     },
     kind: {
       audio: 'Songs',
+      music_videos: 'Musikvideos',
       podcasts: 'Podcasts',
       lyrics: 'Songtexte',
       images: 'Bilder',
@@ -2577,6 +2624,11 @@ export default {
     musicVideoQualityHint:
       'Wie hoch das Bild eines gespeicherten Videos sein darf. Bis 1080p ist es H.264, das jeder Player zeigt. Höhere Bilder sind VP9 oder AV1, die nicht jeder Player zeigt, in mehrfach größeren Dateien. Schon gespeicherte Videos bleiben, wie sie sind.',
     musicVideoQualityBest: 'Beste verfügbare',
+    musicVideoShared: 'Gleiches Video für mehrere Songs',
+    musicVideoSharedHint:
+      'Single, Album und Compilation haben oft dasselbe Musikvideo. Hardlinks: Es wird einmal geladen, die anderen Songs bekommen dieselbe Datei unter ihrem eigenen Namen, ohne zusätzlichen Speicherplatz (wo kein Link möglich ist, wird kopiert). Für jeden Song: Jeder Song lädt seine eigene Kopie.',
+    musicVideoSharedLink: 'Einmal laden, Hardlinks für die anderen',
+    musicVideoSharedDownload: 'Für jeden Song einzeln laden',
     musicVideoLyric: 'Auch Lyric-Videos',
     musicVideoLyricHint:
       'Hat ein Song kein Musikvideo, wird stattdessen sein Lyric-Video gespeichert. Aus: nur Musikvideos. Uploads, die nur ein Bild zum Song zeigen („Official Audio“, Visualizer), werden nie gespeichert.',
@@ -2587,6 +2639,9 @@ export default {
     musicVideoArtistsRemove: '{name} entfernen',
     musicVideoArtistsWatched: 'Aus deiner Überwachung',
     musicVideoArtistsTyped: '„{name}“ hinzufügen',
+    musicVideoMediaFiles: 'Dateien für Medienserver (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Neben jedem Musikvideo: eine .nfo-Datei und ein Poster, die Jellyfin, Kodi und Emby lesen, und die Tags des Songs im MP4 (ein MKV bekommt keine Tags). Mit dem Standard-Dateinamen heißt ein Live- oder Lyric-Video „-live“ oder „-lyrics“, wie Plex es erwartet. Ändern sich die Tags des Songs, werden sie neu geschrieben. Für Videos, die schon vorher gespeichert waren: „Dateien für Medienserver schreiben“ auf der Seite Wartung. Ausschalten lässt die schon geschriebenen Dateien liegen.',
     searchGroup: 'Suche',
     searchPlaceholder: 'Einstellungen durchsuchen',
     searchLabel: 'Einstellungen durchsuchen',
@@ -3588,6 +3643,30 @@ export default {
       link: 'Link',
     },
   },
+  chooseVideo: {
+    menu: 'Musikvideo wählen…',
+    menuAnother: 'Anderes Video wählen…',
+    title: 'Musikvideo wählen',
+    body: 'Wähle das Video für diesen Song aus den Treffern von YouTube Music oder über einen eingefügten Link. Ein gewähltes Video bleibt, wie es ist: Prüfungen und Suchläufe lassen es in Ruhe.',
+    hasVideo: 'Hat ein Video',
+    noVideo: 'Noch kein Video',
+    search: 'Suche',
+    searchHint: 'Oder füge einen YouTube-Link ein.',
+    searchButton: 'Suchen',
+    results: 'Videos zur Auswahl',
+    none: 'Nichts gefunden. Versuche andere Begriffe oder füge einen Link ein.',
+    untitled: 'Video ohne Titel',
+    open: 'Auf YouTube zur Prüfung öffnen',
+    preview: 'Erst ansehen',
+    hidePreview: 'Ansehen beenden',
+    previewFailed: 'Dieses Video wurde nicht abgespielt',
+    official: 'Offiziell',
+    otherVersion: 'Andere Version',
+    otherLength: '{video} lang, der Song {song}',
+    adminOnly:
+      'Dieser Song hat schon ein Video: Nur ein Admin kann es ersetzen.',
+    confirm: 'Dieses Video nehmen',
+  },
   backup: {
     title: 'Sicherungen',
     hint: 'Einstellungen, jede Überwachung mit ihren Optionen und eine Liste aller Songs der Bibliothek (Künstler, Titel, Album, Herkunft). Nicht die Musikdateien: Gehen diese verloren, weiß eine wiederhergestellte Installation, welche Songs sie hatte, und lädt sie erneut herunter.',
@@ -4049,6 +4128,7 @@ export default {
       'Dadurch wird nur die gespeicherte Bilddatei entfernt - alles andere bleibt unverändert.',
   },
   videos: {
+    live: 'Live',
     watch: '{name} ansehen',
     watchedShare: 'Angesehen',
     listen: 'Titel anhören',

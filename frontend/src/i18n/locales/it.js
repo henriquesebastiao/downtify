@@ -599,6 +599,8 @@ export default {
     yourLibrary: 'La tua libreria',
     openLibrary: 'Apri la libreria',
     size: 'Su disco',
+    musicVideos: 'Videoclip',
+    musicVideosSize: 'Videoclip su disco',
     jumpBackIn: 'Riprendi l’ascolto',
     recentlyAdded: 'Aggiunti di recente',
     playlists: 'Le tue playlist',
@@ -1221,6 +1223,8 @@ export default {
     videoDialogTitle: 'Videoclip trovati',
     videoDialogHint:
       'Nulla di tutto questo è stato ancora scaricato. Spunta i brani di cui vuoi il videoclip; ognuno viene salvato accanto al suo brano. Un videoclip trovato per più brani viene scaricato una volta sola.',
+    videoDialogHintEach:
+      'Nulla di tutto questo è stato ancora scaricato. Spunta i brani di cui vuoi il videoclip; ognuno viene salvato accanto al suo brano. Un videoclip trovato per più brani viene scaricato per ognuno di essi, come indicato nelle impostazioni.',
     videoFilter: 'Filtra per brano, artista o videoclip',
     videoSelectAll: 'Seleziona tutti ({count})',
     videoSelected: 'Selezionati: {count}',
@@ -1236,6 +1240,7 @@ export default {
     videoNoMatches: 'Nessun videoclip dell’elenco corrisponde.',
     videoNone: 'L’elenco è vuoto.',
     videoWatch: 'Apri «{name}» su YouTube',
+    videoChoose: 'Scegli il video per {name}',
     videoShowMore: 'Mostra altri {count}',
     videoTooMany:
       'Al massimo {max} brani alla volta. Togli la spunta ad alcuni o usa «Scarica tutti».',
@@ -1252,8 +1257,48 @@ export default {
     videoLyric: 'Video con testo',
     videoArtistsNote:
       'Vengono cercati solo i brani degli artisti indicati in Impostazioni → Download e file → Videoclip.',
+    music_video_check: 'Controlla i videoclip salvati',
+    music_video_checkHint:
+      'Legge il titolo su YouTube di ogni videoclip salvato ed elenca quelli che non sono il videoclip del brano. Non viene scaricato nulla.',
+    videoCheckButton: 'Controlla i video salvati',
+    videoFlaggedButton: 'Video salvati da rivedere ({count})',
+    videoCheckHint:
+      'Un video salvato prima che playthrough e caricamenti «official audio» venissero distinti può essere uno di questi. «Controlla i video salvati» legge il titolo su YouTube di ogni video salvato, li elenca e segnala quelli dal vivo. Non viene scaricato nulla.',
+    videoCheckNote:
+      'Qui non viene scaricato né modificato nulla: il controllo legge soltanto il titolo su YouTube di ogni video salvato. Dopo decidi cosa fare di quelli elencati.',
+    videoCheckWorking: 'Controllo dei videoclip salvati',
+    videoCheckPaused: 'Controllo in pausa',
+    videoCheckDone: 'Controllo terminato',
+    videoCheckCancelled: 'Controllo interrotto',
+    videoCheckChecked: 'Controllato',
+    videoCheckSkipped: 'Non controllato',
+    videoFlaggedTitle: 'Video salvati da rivedere',
+    videoFlaggedHint:
+      'Secondo il titolo su YouTube, nessuno di questi è il videoclip del brano. Rimuovilo, rimuovilo e cercane un altro, oppure tienilo così com’è.',
+    videoFlaggedOther: 'Playthrough o simile',
+    videoFlaggedAudio: 'Solo audio',
+    videoFlaggedNone: 'Niente da rivedere.',
+    videoKeep: 'Tieni',
+    videoRemove: 'Rimuovi video',
+    videoLookAgain: 'Cercane un altro ({count})',
+    videoLive: 'Dal vivo',
     stageVideoLookup: 'Ricerca del videoclip',
     stageVideoDownload: 'Download del videoclip',
+    stageVideoCheck: 'Lettura del titolo del video',
+    music_video_files: 'Scrivi i file per i media server',
+    music_video_filesHint:
+      'Scrive il .nfo, la locandina e i tag accanto a ogni videoclip salvato, per Plex, Jellyfin e Kodi. Non viene scaricato nulla.',
+    videoFilesButton: 'Scrivi i file per i media server',
+    videoFilesAgainButton: 'Riscrivi tutti',
+    videoFilesHint:
+      'Con «File per i media server» attivo, ogni nuovo videoclip riceve il suo .nfo, la locandina e i tag. «Scrivi i file per i media server» li aggiunge ai video salvati prima; «Riscrivi tutti» li riscrive per ogni video. YouTube viene interpellato solo per un video che nessun controllo ha ancora letto.',
+    videoFilesWorking: 'Scrittura dei file per i media server',
+    videoFilesPaused: 'Scrittura in pausa',
+    videoFilesDone: 'File scritti',
+    videoFilesCancelled: 'Scrittura interrotta',
+    videoFilesWritten: 'Scritto',
+    videoFilesSkipped: 'Non scritto',
+    stageVideoFiles: 'Scrittura dei file accanto al video',
     loadFailed: 'Impossibile caricare il miglioramento della libreria',
   },
   stats: {
@@ -1367,6 +1412,7 @@ export default {
       'Chiedi i dati sullo spazio a un amministratore di questo server.',
     loadFailed: 'Impossibile caricare i dati sullo spazio.',
     tileLibrary: 'Libreria',
+    tileMusicVideos: 'Videoclip',
     tileAdded: {
       one: 'Aggiunti nell’ultimo giorno',
       other: 'Aggiunti in {count} giorni',
@@ -1521,6 +1567,7 @@ export default {
     },
     kind: {
       audio: 'Brani',
+      music_videos: 'Videoclip',
       podcasts: 'Podcast',
       lyrics: 'Testi',
       images: 'Immagini',
@@ -2550,6 +2597,11 @@ export default {
     musicVideoQualityHint:
       'L’altezza massima dell’immagine di un video salvato. Fino a 1080p è H.264, che ogni lettore mostra. Le immagini più alte sono VP9 o AV1, che non tutti i lettori mostrano, in file diverse volte più grandi. I video già salvati restano come sono.',
     musicVideoQualityBest: 'La migliore disponibile',
+    musicVideoShared: 'Stesso videoclip per più brani',
+    musicVideoSharedHint:
+      'Un singolo, il suo album e una compilation hanno spesso lo stesso videoclip. Hard link: viene scaricato una volta e gli altri brani ricevono lo stesso file con il proprio nome, senza spazio in più (dove un link non è possibile, viene copiato). Per ogni brano: ogni brano scarica la propria copia.',
+    musicVideoSharedLink: 'Scarica una volta, hard link per gli altri',
+    musicVideoSharedDownload: 'Scarica per ogni brano',
     musicVideoLyric: 'Anche i video con testo',
     musicVideoLyricHint:
       'Quando un brano non ha un videoclip, al suo posto viene salvato il suo video con testo. Disattivato: solo videoclip. I caricamenti che mostrano solo un’immagine sul brano («Official Audio», visualizer) non vengono mai salvati.',
@@ -2560,6 +2612,9 @@ export default {
     musicVideoArtistsRemove: 'Rimuovi {name}',
     musicVideoArtistsWatched: 'Dal tuo elenco di Monitoraggio',
     musicVideoArtistsTyped: 'Aggiungi «{name}»',
+    musicVideoMediaFiles: 'File per i media server (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Accanto a ogni videoclip: un file .nfo e una locandina che Jellyfin, Kodi ed Emby leggono, e i tag del brano dentro l’MP4 (un MKV non riceve tag). Con il nome file predefinito, un video live o lyric si chiama «-live» o «-lyrics», come si aspetta Plex. Vengono riscritti quando cambiano i tag del brano. Per i video salvati prima, usa «Scrivi i file per i media server» nella pagina Manutenzione. Disattivarlo lascia i file già scritti.',
     searchGroup: 'Ricerca',
     searchPlaceholder: 'Cerca nelle impostazioni',
     searchLabel: 'Cerca nelle impostazioni',
@@ -3545,6 +3600,29 @@ export default {
       link: 'Link',
     },
   },
+  chooseVideo: {
+    menu: 'Scegli il videoclip…',
+    menuAnother: 'Scegli un altro video…',
+    title: 'Scegli il videoclip',
+    body: 'Scegli il video di questo brano tra i risultati di YouTube Music o con un link incollato. Un video scelto resta così com’è: controlli e ricerche non lo toccano.',
+    hasVideo: 'Ha un video',
+    noVideo: 'Ancora nessun video',
+    search: 'Cerca',
+    searchHint: 'Oppure incolla un link di YouTube.',
+    searchButton: 'Cerca',
+    results: 'Video tra cui scegliere',
+    none: 'Nessun risultato. Prova con altre parole o incolla un link.',
+    untitled: 'Video senza titolo',
+    open: 'Apri su YouTube per controllare',
+    preview: 'Guarda prima',
+    hidePreview: 'Smetti di guardare',
+    previewFailed: 'Questo video non è stato riprodotto',
+    official: 'Ufficiale',
+    otherVersion: 'Un’altra versione',
+    otherLength: 'Dura {video}, il brano {song}',
+    adminOnly: 'Questo brano ha già un video: solo un admin può sostituirlo.',
+    confirm: 'Usa questo video',
+  },
   backup: {
     title: 'Backup',
     hint: 'Le impostazioni, ogni monitoraggio con le sue opzioni e un elenco di tutti i brani della libreria (artista, titolo, album, provenienza). Non i file musicali: se vanno persi, un’installazione ripristinata sa quali brani aveva e li scarica di nuovo.',
@@ -3998,6 +4076,7 @@ export default {
       'Viene rimosso solo il file immagine salvato: nient’altro viene toccato.',
   },
   videos: {
+    live: 'Dal vivo',
     watch: 'Guarda {name}',
     watchedShare: 'Visto',
     listen: 'Ascolta il brano',

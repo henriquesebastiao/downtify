@@ -28,6 +28,12 @@
   ``music_video_lookup`` run found for songs without one, not downloaded
   yet) and ``POST /api/library/upgrade/music-videos/discard`` (body
   ``{files}`` or ``{all: true}``: take them off that list)
+* ``GET  /api/library/upgrade/music-videos/flagged`` (the saved music
+  videos a ``music_video_check`` run found are not their song's: a
+  playthrough, the song's audio with a picture), ``POST
+  /api/library/upgrade/music-videos/remove`` and ``POST
+  /api/library/upgrade/music-videos/keep`` (body ``{files}``: remove those
+  videos, or keep them as they are)
 * ``GET  /api/library/loudness`` (``?file=``: a visible track's playback
   loudness profile ``{state, gain_db, ...}``; ``unanalysed`` with a
   zero gain when it has no valid measurement - see
@@ -79,6 +85,7 @@ from downtify.library.catalog import (
     refresh_library_listing_files,
     resolve_library_file,
 )
+from downtify.library.delete import remove_music_video
 from downtify.library.metadata import read_audio_metadata
 from downtify.library.paths import locate_library_file
 from downtify.library.paths_cache import (
@@ -648,6 +655,8 @@ def after_replacement(file: str, full: Path, old_key: str = '') -> None:
                 'Could not rekey owners for {}', file
             )
     invalidate_library_paths_cache(notify=False)
+    # The music video's .nfo and tags say what the song's tags say.
+    download_service.write_media_files(file)
 
 
 @router.post('/api/library/lyrics/offset')
@@ -863,16 +872,18 @@ def library_upgrade_jobs(
     )
 
 
-#: The library upgrade's two music video runs.
+#: The library upgrade's music video runs.
 _VIDEO_RUNS = frozenset({
     library_upgrade.CATEGORY_VIDEO_LOOKUP,
     library_upgrade.CATEGORY_VIDEO,
+    library_upgrade.CATEGORY_VIDEO_CHECK,
+    library_upgrade.CATEGORY_VIDEO_FILES,
 })
 
 
 def _with_video_links(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """*jobs* of a music video run, each with ``video_url``: where the
-    video it found or saved plays on YouTube, to look at before picking.
+    video it found, saved or checked plays on YouTube, to look at.
     Left out for a song that has neither any more, and in other runs."""
 
     store = state.music_videos
@@ -986,9 +997,9 @@ def _require_music_videos() -> Any:
     return state.music_videos
 
 
-def _albums_of(files: list[str]) -> dict[str, str]:
-    """The album each of the library songs *files* is on, by its tags
-    (the metadata cache); a song whose file is gone has none."""
+def _entries_of(files: list[str]) -> dict[str, dict[str, Any]]:
+    """The library songs *files* as their tags say (the metadata cache),
+    by path; a song whose file is gone has none."""
 
     runner = state.upgrade_runner
     ctx = runner.deps.context() if runner is not None else None
@@ -1002,7 +1013,7 @@ def _albums_of(files: list[str]) -> dict[str, str]:
         if full is not None:
             items.append((file, full))
     return {
-        str(entry.get('file') or ''): str(entry.get('album') or '')
+        str(entry.get('file') or ''): entry
         for entry in ctx.metadata_cache.get_entries_batch(items)
     }
 
@@ -1010,17 +1021,33 @@ def _albums_of(files: list[str]) -> dict[str, str]:
 @router.get('/api/library/upgrade/music-videos')
 def library_upgrade_music_videos() -> dict[str, Any]:
     """The music videos a lookup found for songs that have none, waiting
-    to be picked: ``{total, found: [{file, song_title, song_artist,
-    album, video_id, video_title, video_artist, seconds, official, kind,
-    found_at}]}``, by song path. ``album`` is the song's, by its tags:
-    what tells apart the songs one video was found for. Nothing in it
-    has been downloaded."""
+    to be picked: ``{total, shared, found: [{file, song_title,
+    song_artist, album, video_id, video_title, video_artist, seconds,
+    official, kind, found_at}]}``, by song path. ``album`` is the song's,
+    by its tags: what tells apart the songs one video was found for.
+    ``kind`` is ``video``, ``live`` or ``lyric``. Only the songs of the
+    artists videos are limited to (``music_video_artists``), by their
+    tags: the rest wait for the list to name them again. ``shared`` is
+    ``music_video_shared``: with ``link`` a video found for several
+    songs is downloaded once. Nothing in it has been downloaded."""
 
-    found = _require_music_videos().finds()
-    albums = _albums_of([row['file'] for row in found])
-    for row in found:
-        row['album'] = albums.get(row['file'], '')
-    return {'total': len(found), 'found': found}
+    finds = _require_music_videos().finds()
+    entries = _entries_of([row['file'] for row in finds])
+    only = music_video.clean_artists(state.settings.get('music_video_artists'))
+    found = []
+    for row in finds:
+        entry = entries.get(row['file']) or {}
+        if only and not music_video.artist_wanted(only, entry):
+            continue
+        row['album'] = str(entry.get('album') or '')
+        found.append(row)
+    return {
+        'total': len(found),
+        'shared': music_video.clean_shared(
+            state.settings.get('music_video_shared')
+        ),
+        'found': found,
+    }
 
 
 @router.post('/api/library/upgrade/music-videos/discard')
@@ -1053,6 +1080,74 @@ def library_upgrade_discard_music_videos(
         app_version=runner.deps.version,
     )
     return {'removed': removed, 'total': store.count_finds()}
+
+
+@router.get('/api/library/upgrade/music-videos/flagged')
+def library_upgrade_flagged_music_videos() -> dict[str, Any]:
+    """The saved music videos a check (``music_video_check``) found are
+    not their song's and nobody kept: ``{total, flagged: [{file, video,
+    video_id, video_title, kind, song_title, song_artist, album}]}``, by
+    song path. ``kind`` is ``other`` (about the song: a playthrough, a
+    making-of) or ``audio`` (its audio with a picture); ``video_title``
+    is the video's YouTube title; the song's fields are its tags."""
+
+    flagged = _require_music_videos().flagged()
+    entries = _entries_of([row['file'] for row in flagged])
+    for row in flagged:
+        entry = entries.get(row['file']) or {}
+        row['song_title'] = str(entry.get('title') or '')
+        row['song_artist'] = str(entry.get('artist') or '')
+        row['album'] = str(entry.get('album') or '')
+    return {'total': len(flagged), 'flagged': flagged}
+
+
+def _flagged_files(payload: Any, store: Any) -> list[str]:
+    """The songs ``files`` of *payload* names that are on the flagged
+    list; ``400`` when it names none at all."""
+
+    raw = (payload or {}).get('files')
+    if not isinstance(raw, list) or not raw:
+        raise HTTPException(
+            status_code=400, detail='Name the songs in "files"'
+        )
+    listed = {row['file'] for row in store.flagged()}
+    return list(dict.fromkeys(str(item) for item in raw if item in listed))
+
+
+@router.post('/api/library/upgrade/music-videos/remove')
+def library_upgrade_remove_music_videos(
+    payload: dict[str, Any] = Body(default={}),
+) -> dict[str, int]:
+    """Remove the flagged videos of the songs in ``files``: their files
+    and rows. Those songs have no video then, the next lookup asks for
+    theirs again (to replace one, start a lookup for them), and the next
+    check reads the title of the video they get. A song not on the
+    flagged list keeps its video. ``{removed, flagged}``."""
+
+    store = _require_music_videos()
+    runner = _require_upgrade_runner()
+    files = _flagged_files(payload, store)
+    ctx = runner.deps.context()
+    removed = sum(1 for file in files if remove_music_video(store, file, ctx))
+    # Looked up again, and whatever video it gets next checked again.
+    runner.db.forget_checks(
+        files,
+        [library_upgrade.CHECK_VIDEO, library_upgrade.CHECK_VIDEO_TITLE],
+    )
+    return {'removed': removed, 'flagged': store.count_flagged()}
+
+
+@router.post('/api/library/upgrade/music-videos/keep')
+def library_upgrade_keep_music_videos(
+    payload: dict[str, Any] = Body(default={}),
+) -> dict[str, int]:
+    """Keep the flagged videos of the songs in ``files`` as they are:
+    off the list until another video takes their place. ``{kept,
+    flagged}``."""
+
+    store = _require_music_videos()
+    kept = store.keep(_flagged_files(payload, store))
+    return {'kept': kept, 'flagged': store.count_flagged()}
 
 
 @router.get('/api/library/loudness')

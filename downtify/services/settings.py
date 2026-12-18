@@ -115,6 +115,13 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Artists music videos are limited to, for new downloads and for the
     # library upgrade's lookup; empty = every artist.
     'music_video_artists': [],
+    # A video another song has saved: 'link' gives the next song the same
+    # file (a hard link, one download), 'download' a download of its own.
+    'music_video_shared': music_video.DEFAULT_SHARED,
+    # Files for media servers next to each video: a Kodi/Jellyfin .nfo, a
+    # poster and the song's tags in the MP4, plus Plex's -live/-lyrics
+    # names (downtify/downloads/music_video_files.py).
+    'music_video_media_files': False,
     'download_cover_art_playlists': True,
     # Whether Downtify may save an artist's photo/banner on its own: when
     # their Library page is first opened and when one of their tracks
