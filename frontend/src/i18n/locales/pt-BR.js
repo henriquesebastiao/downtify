@@ -102,6 +102,7 @@ export default {
     },
     downloadBlocked:
       'Na lixeira de músicas: um administrador precisa liberar de novo.',
+    openTrash: 'Abrir a lixeira',
     states: {
       preview: 'Aguardando confirmação',
       pending: 'Aguardando para mover',

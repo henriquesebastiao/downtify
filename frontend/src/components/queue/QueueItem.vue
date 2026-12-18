@@ -2,9 +2,9 @@
   <article
     class="rounded-[14px] border transition-colors"
     :class="[
-      item.state === 'failed'
+      item.state === 'failed' && !busyElsewhere
         ? 'border-danger/25 bg-danger/6'
-        : item.state === 'active'
+        : item.state === 'active' || item.state === 'failed'
           ? 'border-line-2 bg-surface'
           : 'border-transparent hover:bg-surface',
       compact ? 'px-3 py-2' : 'p-3.5',
@@ -103,10 +103,26 @@
           </p>
         </template>
         <template v-else-if="item.state === 'failed'">
-          <p class="mt-1 flex items-start gap-1.5 text-xs text-danger">
-            <AppIcon name="alert" :size="14" class="mt-px" />
+          <p
+            class="mt-1 flex items-start gap-1.5 text-xs"
+            :class="busyElsewhere ? 'text-muted' : 'text-danger'"
+          >
+            <AppIcon
+              :name="busyElsewhere ? 'info' : 'alert'"
+              :size="14"
+              class="mt-px"
+            />
             <span class="line-clamp-2">{{ failure }}</span>
           </p>
+          <!-- Only an admin can let a song out of the music trash. -->
+          <RouterLink
+            v-if="refusal === 'library_trash_excluded' && auth.isAdmin.value"
+            to="/library/trash"
+            class="mt-1 flex w-fit items-center gap-1.5 text-xs text-muted hover:text-fg hover:underline"
+          >
+            <AppIcon name="trash" :size="14" />
+            {{ t('trash.openTrash') }}
+          </RouterLink>
           <ul
             v-if="showSources"
             class="mt-2 flex flex-col gap-1"
@@ -255,6 +271,7 @@ import { saveName } from '/src/lib/paths'
 import { watchCover } from '/src/lib/queueWatches'
 import { describeOrigin } from '/src/lib/queueOrigin'
 import { attemptReason, attemptsOf, shortError } from '/src/lib/sourceAttempts'
+import { blockReason, blockText } from '/src/lib/downloadBlocks'
 import { watchRouteFor } from '/src/lib/watchStats'
 import { classifyInput } from '/src/lib/input'
 import { useI18n } from '/src/i18n'
@@ -285,15 +302,15 @@ const ORIGIN_ICONS = {
 const originIcon = computed(() => ORIGIN_ICONS[origin.value?.key] || 'info')
 
 const { t } = useI18n()
-// Codes the server sends for songs it won't download (download policy,
-// music trash) instead of a message.
-const FAILURE_CODES = {
-  download_excluded: 'downloadPolicy.blocked',
-  library_trash_excluded: 'trash.downloadBlocked',
-}
+// A song the server won't download on purpose says why in words
+// (lib/downloadBlocks.js); one downloading already isn't a failure.
+const refusal = computed(() => blockReason(props.item.message))
+const busyElsewhere = computed(
+  () => refusal.value === 'download_already_active'
+)
 const failure = computed(() => {
   const message = props.item.message
-  if (FAILURE_CODES[message]) return t(FAILURE_CODES[message])
+  if (refusal.value) return blockText(message, t)
   // A watch failure's headline is generic; the error says what broke.
   const detail = props.item.detail ? shortError(props.item.detail) : ''
   if (message && detail && !message.includes(detail)) {

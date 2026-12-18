@@ -99,6 +99,7 @@ export default {
       other: 'Moving {count} songs to the trash',
     },
     downloadBlocked: 'In the music trash: an admin has to allow it again.',
+    openTrash: 'Open the trash',
     states: {
       preview: 'Waiting for confirmation',
       pending: 'Waiting to move',
