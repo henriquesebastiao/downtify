@@ -95,6 +95,7 @@ from downtify.doctor.duplicate_merge import (
     leftovers_after,
     plan_merge,
     relink_duplicates,
+    relink_many,
 )
 from downtify.doctor.incomplete_albums import IgnoredAlbums
 from downtify.downloads import downloader
@@ -1982,6 +1983,13 @@ def _mp3_name(name: str) -> str:
     return f'{stem if dot else name}.mp3'
 
 
+#: Files converted (by ffmpeg) before their playlists, likes and watches
+#: are handed over together. Handing over walks the library and reads
+#: every playlist: once per batch instead of once per file, which took
+#: minutes a file on a big library. At most 200 (one music trash batch).
+CONVERT_BATCH = 25
+
+
 async def _convert_files(
     job: dict[str, Any], files: list[str], user_id: int
 ) -> dict[str, Any]:
@@ -1990,31 +1998,38 @@ async def _convert_files(
     failed: list[dict[str, str]] = []
     playlists: set[str] = set()
     trash = app_state.state.library_trash
+    index = 0
     try:
-        for index, name in enumerate(files):
+        for first in range(0, len(files), CONVERT_BATCH):
             if job.get('cancel'):
                 break
-            _step(job, 'convert', index, len(files))
+            made: list[dict[str, Any]] = []
             try:
-                ctx = _ctx()
-                done = await _convert_one(name, ctx, bitrate, trash, user_id)
-            except _Skip as exc:
-                failed.append({'file': name, 'error': exc.code})
-                continue
-            except Exception as exc:
-                # One file the steps above didn't foresee (a locked
-                # database, a file that vanished mid-way...) is that
-                # file's failure: the run goes on with the next one, as
-                # it does for a file ffmpeg can't read.
-                logger.exception('doctor: converting {} failed', name)
-                failed.append({
-                    'file': name,
-                    'error': 'convert_error',
-                    'message': f'{type(exc).__name__}: {exc}'[:300],
-                })
-                continue
-            converted.append(done)
-            playlists.update(done.pop('playlists'))
+                for name in files[first : first + CONVERT_BATCH]:
+                    if job.get('cancel'):
+                        break
+                    _step(job, 'convert', index, len(files))
+                    index += 1
+                    try:
+                        made.append(
+                            await _convert_audio(name, _ctx(), bitrate, trash)
+                        )
+                    except _Skip as exc:
+                        failed.append({'file': name, 'error': exc.code})
+                    except Exception as exc:
+                        logger.exception('doctor: converting {} failed', name)
+                        failed.append(_convert_error(name, exc))
+            finally:
+                # Even a batch that breaks off hands over the MP3s it
+                # made, so none is left beside its original.
+                if made:
+                    done, fails = await _hand_over_batch(
+                        made, _ctx(), trash, user_id
+                    )
+                    failed.extend(fails)
+                    for item in done:
+                        playlists.update(item.pop('playlists'))
+                        converted.append(item)
     finally:
         # Even a run that ends early publishes what it converted, so the
         # library, the trash and the playlists show the new MP3s.
@@ -2032,6 +2047,18 @@ async def _convert_files(
         'trash': trash is not None,
         'bytes_before': sum(c['size_before'] for c in converted),
         'bytes_after': sum(c['size_after'] for c in converted),
+    }
+
+
+def _convert_error(name: str, exc: BaseException) -> dict[str, str]:
+    """One file the steps didn't foresee (a locked database, a file that
+    vanished mid-way...) is that file's failure: the run goes on with the
+    next one, as it does for a file ffmpeg can't read."""
+
+    return {
+        'file': name,
+        'error': 'convert_error',
+        'message': f'{type(exc).__name__}: {exc}'[:300],
     }
 
 
@@ -2062,11 +2089,11 @@ class _Skip(Exception):
         self.code = code
 
 
-async def _convert_one(
-    name: str, ctx, bitrate: int, trash, user_id: int
+async def _convert_audio(
+    name: str, ctx, bitrate: int, trash
 ) -> dict[str, Any]:
-    """Convert *name*, move its references to the MP3 and remove it.
-    Raises :class:`_Skip` with nothing changed (the new MP3 removed)."""
+    """Make the MP3 of library file *name* beside it. Raises
+    :class:`_Skip` with nothing changed."""
 
     source = await asyncio.to_thread(resolve_library_file, name, ctx)
     if source is None or not source.is_file():
@@ -2083,24 +2110,157 @@ async def _convert_one(
         target = await asyncio.to_thread(convert_to_mp3, source, bitrate)
     except ConvertError as exc:
         raise _Skip(f'convert_{exc.code}') from None
-    new_name = _mp3_name(name)
     invalidate_library_paths_cache()
-
-    def undo() -> None:
-        try:
-            target.unlink()
-        except OSError:
-            logger.warning('Could not remove {} after a failed swap', target)
-        invalidate_library_paths_cache()
-
-    playlists = await _hand_over(new_name, name, ctx, trash, user_id, undo)
     return {
         'file': name,
-        'new_file': new_name,
+        'new_file': _mp3_name(name),
+        'target': target,
         'size_before': size_before,
-        'size_after': target.stat().st_size,
+    }
+
+
+def _drop_mp3(item: dict[str, Any]) -> None:
+    """Remove a made MP3 whose swap did not happen."""
+
+    try:
+        item['target'].unlink()
+    except OSError:
+        logger.warning(
+            'Could not remove {} after a failed swap', item['target']
+        )
+    invalidate_library_paths_cache()
+
+
+def _converted(item: dict[str, Any], playlists: set[str]) -> dict[str, Any]:
+    return {
+        'file': item['file'],
+        'new_file': item['new_file'],
+        'size_before': item['size_before'],
+        'size_after': item['target'].stat().st_size,
         'playlists': playlists,
     }
+
+
+async def _hand_over_batch(
+    made: list[dict[str, Any]], ctx, trash, user_id: int
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """Make each MP3 of *made* take over its original's playlists, likes
+    and watches, then remove the originals - as :func:`_hand_over` does
+    for one file, but with the playlists walked and read once for all of
+    them. The files converted, and those that failed (their MP3s
+    removed, their originals left)."""
+
+    done: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    planned: list[tuple[dict[str, Any], Any]] = []
+    for item in made:
+        try:
+            plan = await asyncio.to_thread(
+                plan_merge, item['new_file'], [item['file']], ctx
+            )
+        except MergeError as exc:
+            _drop_mp3(item)
+            failed.append({'file': item['file'], 'error': exc.code})
+            continue
+        except Exception as exc:
+            logger.exception('doctor: converting {} failed', item['file'])
+            _drop_mp3(item)
+            failed.append(_convert_error(item['file'], exc))
+            continue
+        planned.append((item, plan))
+    if not planned:
+        return done, failed
+    names = [item['file'] for item, _plan in planned]
+    batch = ''
+    if trash is not None:
+        try:
+            tracks = await asyncio.to_thread(
+                trash_routes._selection, trash_routes.Selection(files=names)
+            )
+            batch = (await asyncio.to_thread(trash.preview, user_id, tracks))[
+                'confirmation'
+            ]
+        except Exception:
+            # The trash refused the batch as a whole (one song started
+            # playing, say): hand them over one at a time, so only the
+            # files it refuses are skipped.
+            logger.opt(exception=True).debug(
+                'doctor: converted batch handed over one by one'
+            )
+            return await _hand_over_one_by_one(planned, ctx, trash, user_id)
+    stores = _merge_stores(ctx)
+    try:
+        await asyncio.to_thread(
+            relink_many, [plan for _item, plan in planned], stores
+        )
+    except Exception as exc:
+        if not isinstance(exc, MergeError):
+            logger.exception('doctor: handing over converted files failed')
+        for item, _plan in planned:
+            _drop_mp3(item)
+            failed.append(
+                {'file': item['file'], 'error': exc.code}
+                if isinstance(exc, MergeError)
+                else _convert_error(item['file'], exc)
+            )
+        return done, failed
+    # From here each new file is its song: a failure to remove an old one
+    # leaves both, like a duplicate merge that couldn't delete a copy.
+    if batch:
+        removed = set(await _remove_original_batch(names, user_id, batch))
+    else:
+        removed = set()
+        for name in names:
+            removed.update(await _remove_original(name, ctx, user_id, ''))
+    for item, plan in planned:
+        gone = [item['file']] if item['file'] in removed else []
+        await asyncio.to_thread(finish_merge, plan, stores, gone)
+        if gone:
+            done.append(_converted(item, set(plan.playlists)))
+        else:
+            failed.append({'file': item['file'], 'error': 'convert_remove'})
+    return done, failed
+
+
+async def _hand_over_one_by_one(
+    planned: list[tuple[dict[str, Any], Any]], ctx, trash, user_id: int
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    done: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for item, _plan in planned:
+        try:
+            playlists = await _hand_over(
+                item['new_file'],
+                item['file'],
+                ctx,
+                trash,
+                user_id,
+                lambda item=item: _drop_mp3(item),
+            )
+        except _Skip as exc:
+            failed.append({'file': item['file'], 'error': exc.code})
+            continue
+        except Exception as exc:
+            logger.exception('doctor: converting {} failed', item['file'])
+            failed.append(_convert_error(item['file'], exc))
+            continue
+        done.append(_converted(item, playlists))
+    return done, failed
+
+
+async def _remove_original_batch(
+    names: list[str], user_id: int, batch: str
+) -> list[str]:
+    """Move *names* to the music trash with the confirmation of their
+    preview: all of them, or none when the trash refuses."""
+
+    try:
+        await asyncio.to_thread(
+            app_state.state.library_trash.confirm, user_id, batch
+        )
+    except TrashError:
+        return []
+    return list(names)
 
 
 async def _hand_over(

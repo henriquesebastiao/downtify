@@ -546,7 +546,6 @@ def drop_manual_playlist(ctx: LibraryContext, name: str) -> dict[str, Any]:
 
 
 @_serialized
-@_serialized
 def drop_copies_of(
     ctx: LibraryContext, keep: str, extras: list[str]
 ) -> list[str]:
@@ -554,23 +553,42 @@ def drop_copies_of(
     two copies of one song being merged into *keep*, where the playlist
     would otherwise list it twice. Returns the playlists changed."""
 
-    keep = str(keep or '').strip().replace('\\', '/')
-    gone = {
-        str(item or '').strip().replace('\\', '/')
-        for item in extras
-        if str(item or '').strip()
-    }
-    if not keep or not gone:
-        return []
-    affected: list[str] = []
+    return drop_copies_of_many(ctx, {keep: extras}).get(
+        str(keep or '').strip().replace('\\', '/'), []
+    )
+
+
+@_serialized
+def drop_copies_of_many(
+    ctx: LibraryContext, merges: dict[str, list[str]]
+) -> dict[str, list[str]]:
+    """:func:`drop_copies_of` for several keepers at once (each with its
+    own extras, no file in two merges), in one walk of the manual M3Us.
+    Returns, per keeper, the playlists changed for it."""
+
+    def clean(item) -> str:
+        return str(item or '').strip().replace('\\', '/')
+
+    wanted: dict[str, set[str]] = {}
+    for keep, extras in merges.items():
+        gone = {clean(item) for item in extras if clean(item)}
+        if clean(keep) and gone:
+            wanted[clean(keep)] = gone
+    affected: dict[str, list[str]] = {keep: [] for keep in wanted}
+    if not wanted:
+        return affected
     for path in m3u.iter_m3u_files(ctx.download_dir):
         if not m3u.is_manual_m3u(path):
             continue
         files = _read_files(ctx, path)
-        if keep not in files or not gone.intersection(files):
-            continue
-        _write(ctx, [item for item in files if item not in gone], path)
-        affected.append(path.stem)
+        listed = set(files)
+        dropping: set[str] = set()
+        for keep, gone in wanted.items():
+            if keep in listed and gone & listed:
+                dropping |= gone
+                affected[keep].append(path.stem)
+        if dropping:
+            _write(ctx, [item for item in files if item not in dropping], path)
     return affected
 
 
