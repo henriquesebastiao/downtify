@@ -4615,6 +4615,8 @@ export default {
       doctor_busy: 'La Diagnostica è già al lavoro.',
       broken_no_ffmpeg:
         'ffmpeg non è installato sul server, quindi i brani non possono essere decodificati. Esegui il controllo senza l’opzione approfondita.',
+      restarted_since_check:
+        'Downtify è stato riavviato dopo l’ultimo controllo. Esegui prima di nuovo il controllo.',
       rescan_first:
         'Una riparazione altrove ha modificato questa sezione. Prima controllala di nuovo.',
       m3u_twice:

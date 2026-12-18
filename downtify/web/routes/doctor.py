@@ -364,6 +364,16 @@ def _require_fresh(section: str) -> None:
         )
 
 
+def _require_checked_since_start(key: str) -> None:
+    """Refuse a repair that needs what a check found (*key* of
+    :data:`_state`) when no check found it since this start: the findings
+    are kept in memory only, so a repair queued before a restart, or a
+    page still showing the check from before it, must check again."""
+
+    if key not in _state:
+        raise HTTPException(409, detail={'code': 'restarted_since_check'})
+
+
 @router.post('/cancel')
 async def doctor_cancel() -> dict[str, Any]:
     _job['cancel'] = True
@@ -819,6 +829,7 @@ def _slskd_clean_start(files: list[str]) -> Callable[[], dict[str, Any]]:
     """The cleanup of *files* (all verified leftovers when empty), after
     checking the last slskd check still stands."""
 
+    _require_checked_since_start('copies')
     results: dict[str, CopyResult] = _state.get('copies') or {}
     if not results:
         raise HTTPException(409, detail={'code': 'scan_first'})
@@ -1332,6 +1343,8 @@ def _navidrome_start(
     """The repair, after checking it acts on the last health check."""
 
     _require_fresh('navidrome')
+    if payload.delete:
+        _require_checked_since_start('flagged')
     flagged = _state.get('flagged') or set()
     unknown = [pid for pid in payload.delete if pid not in flagged]
     if unknown:
@@ -1436,9 +1449,8 @@ def _same_group(files: list[str]) -> int:
     kept apart: a stale page can't act on files it never saw grouped.
     Their group's index in that check."""
 
-    groups = _state.get('duplicates')
-    if groups is None:
-        raise HTTPException(409, detail={'code': 'dedupe_rescan'})
+    _require_checked_since_start('duplicates')
+    groups = _state['duplicates']
     found = {groups.get(norm(f)) for f in files}
     if None in found or len(found) != 1:
         raise HTTPException(409, detail={'code': 'dedupe_rescan'})
@@ -2101,9 +2113,7 @@ def _left_after_restart(chosen: list[str]) -> list[str]:
         if path is not None and path.is_file():
             files.append(name)
     if not files:
-        raise HTTPException(
-            409, detail={'code': 'rescan_first', 'section': 'formats'}
-        )
+        raise HTTPException(409, detail={'code': 'restarted_since_check'})
     return files
 
 
@@ -2603,6 +2613,7 @@ def _known_only(section: str, files: list[str]) -> list[str]:
     all."""
 
     _require_fresh('broken')
+    _require_checked_since_start(section)
     known = _state.get(section) or set()
     wanted = list(dict.fromkeys(norm(f) for f in files if norm(f)))
     unknown = [f for f in wanted if f not in known]
@@ -3242,7 +3253,7 @@ _NEW_KINDS = (
     ),
     (
         'doctor_dedupe',
-        'Doctor Navidrome duplicates',
+        'Doctor: merge duplicate songs',
         _build_doctor_dedupe,
         {'unique': False},
     ),
@@ -3266,7 +3277,7 @@ _NEW_KINDS = (
     ),
     (
         'doctor_merge',
-        'Doctor duplicate merge',
+        'Doctor: merge duplicate playlist files',
         _build_doctor_merge,
         {'hand_fix': True, 'unique': False},
     ),

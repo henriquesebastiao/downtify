@@ -4531,6 +4531,8 @@ export default {
       doctor_busy: '닥터가 이미 작업 중입니다.',
       broken_no_ffmpeg:
         '서버에 ffmpeg가 설치되어 있지 않아 곡을 디코딩할 수 없습니다. 정밀 검사 옵션 없이 검사하세요.',
+      restarted_since_check:
+        '마지막 검사 이후 Downtify가 다시 시작되었습니다. 먼저 검사를 다시 실행하세요.',
       rescan_first:
         '다른 곳의 복구로 이 섹션이 바뀌었습니다. 먼저 다시 확인하세요.',
       m3u_twice:

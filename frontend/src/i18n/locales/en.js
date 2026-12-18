@@ -4508,6 +4508,8 @@ export default {
       doctor_busy: 'The Doctor is already working.',
       broken_no_ffmpeg:
         'ffmpeg isn’t installed on the server, so songs can’t be decoded. Run the check without the thorough option.',
+      restarted_since_check:
+        'Downtify restarted since the last check. Run the check again first.',
       rescan_first:
         'A repair elsewhere changed this section. Check it again first.',
       m3u_twice:

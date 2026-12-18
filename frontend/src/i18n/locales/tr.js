@@ -4568,6 +4568,8 @@ export default {
       doctor_busy: 'Doktor zaten çalışıyor.',
       broken_no_ffmpeg:
         'Sunucuda ffmpeg yüklü değil, bu yüzden şarkılar çözülemiyor. Kontrolü kapsamlı seçenek olmadan çalıştırın.',
+      restarted_since_check:
+        'Downtify son kontrolden sonra yeniden başlatıldı. Önce kontrolü yeniden çalıştırın.',
       rescan_first:
         'Başka yerdeki bir onarım bu bölümü değiştirdi. Önce yeniden kontrol edin.',
       m3u_twice:

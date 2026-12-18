@@ -625,7 +625,8 @@ def test_merge_many_waits_for_a_new_check_and_for_the_doctor(
     monkeypatch.setattr(doctor_routes, '_state', {})
     unchecked = client.post(URL, json=body)
     assert unchecked.status_code == 409
-    assert unchecked.json()['detail']['code'] == 'dedupe_rescan'
+    # No health check since this start: its groups went with a restart.
+    assert unchecked.json()['detail']['code'] == 'restarted_since_check'
     assert started == []
 
 

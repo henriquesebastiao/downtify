@@ -4276,6 +4276,8 @@ export default {
       doctor_busy: '医生正在工作。',
       broken_no_ffmpeg:
         '服务器上未安装 ffmpeg，无法解码歌曲。请关闭彻底检查后再运行。',
+      restarted_since_check:
+        '上次检查后 Downtify 已重新启动。请先重新运行检查。',
       rescan_first: '其他地方的修复改变了这一部分，请先重新检查。',
       m3u_twice: '有一个播放列表同时属于两个待合并的组。请重新运行健康检查。',
       doctor_failed: '医生因错误停止。请查看服务器日志。',

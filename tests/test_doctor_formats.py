@@ -535,4 +535,4 @@ def test_a_resumed_run_with_nothing_left_asks_for_a_new_scan(
     with pytest.raises(HTTPException) as err:
         doctor_routes._convert_start([FLAC_NAME], 1)
 
-    assert err.value.detail['code'] == 'rescan_first'
+    assert err.value.detail['code'] == 'restarted_since_check'

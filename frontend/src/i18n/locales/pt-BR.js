@@ -4600,6 +4600,8 @@ export default {
       doctor_busy: 'O Doutor já está trabalhando.',
       broken_no_ffmpeg:
         'O ffmpeg não está instalado no servidor, então as músicas não podem ser decodificadas. Faça a verificação sem a opção completa.',
+      restarted_since_check:
+        'O Downtify reiniciou desde a última verificação. Execute a verificação de novo primeiro.',
       rescan_first:
         'Um reparo em outro lugar mudou esta seção. Verifique-a de novo primeiro.',
       m3u_twice:

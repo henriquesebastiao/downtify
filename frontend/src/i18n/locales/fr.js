@@ -4655,6 +4655,8 @@ export default {
       doctor_busy: 'Le Docteur est déjà au travail.',
       broken_no_ffmpeg:
         'ffmpeg n’est pas installé sur le serveur, les titres ne peuvent donc pas être décodés. Lancez la vérification sans l’option approfondie.',
+      restarted_since_check:
+        'Downtify a redémarré depuis la dernière vérification. Relance d’abord la vérification.',
       rescan_first:
         'Une réparation ailleurs a modifié cette section. Vérifiez-la d’abord à nouveau.',
       m3u_twice:

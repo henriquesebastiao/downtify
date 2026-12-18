@@ -4628,6 +4628,8 @@ export default {
       doctor_busy: 'El Doctor ya está trabajando.',
       broken_no_ffmpeg:
         'ffmpeg no está instalado en el servidor, así que no se pueden decodificar las canciones. Haz la comprobación sin la opción a fondo.',
+      restarted_since_check:
+        'Downtify se reinició desde la última comprobación. Vuelve a ejecutar la comprobación primero.',
       rescan_first:
         'Una reparación en otra parte cambió esta sección. Compruébala de nuevo primero.',
       m3u_twice:
