@@ -1692,6 +1692,7 @@ def _merge_stores(ctx, *, youtube_upgrade: bool = True) -> MergeStores:
         youtube_upgrade=(
             app_state.state.youtube_upgrade if youtube_upgrade else None
         ),
+        wrong_songs=(app_state.state.wrong_songs if youtube_upgrade else None),
     )
 
 
