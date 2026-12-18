@@ -1489,6 +1489,48 @@ export default {
     notFoundBody:
       'Ne Deezer’da ne de YouTube Music’te {artist} sanatçısının {album} albümü var. Yine de parçalarını YouTube Music’te arayabilirsin.',
     failed: 'Bu albüm aranamadı',
+    compare: {
+      open: 'Karşılaştır',
+      label: '{title} parçasının iki sürümünü karşılaştır',
+      mine: 'Kitaplığında',
+      album: 'Albümde ({source})',
+      titleLabel: 'Başlık',
+      length: 'Süre',
+      format: 'Biçim',
+      origin: 'Kaynak',
+      notDownloaded: 'İndirilmedi',
+      fromYoutube: 'YouTube videosu',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: 'Bilinmiyor',
+      replaced: {
+        youtube: 'YouTube’dan elle değiştirildi',
+        soundcloud: 'SoundCloud’dan elle değiştirildi',
+        file: 'bir dosyayla elle değiştirildi',
+        disk: 'diskte elle değiştirildi',
+      },
+      playMine: 'Seninki',
+      playAlbum: 'Albüm sürümü',
+      albumHint:
+        'Albüm sürümü çaldığında YouTube Music’te aranır ve tamamı yüklenir; istediğin yere atlayabilirsin.',
+      searching: 'Albüm sürümü YouTube Music’te aranıyor…',
+      noAlbumVersion:
+        'YouTube Music’te bu parçanın bu sürede bir albüm sürümü yok.',
+      albumFailed: 'Albüm sürümü yüklenemedi. Yeniden dene.',
+      mineFailed: 'Dosyan çalınamadı.',
+      libraryOnly: 'Yalnızca kitaplık modu: albüm sürümü burada çalınamaz.',
+      position: 'Konum',
+      sameSecond: 'Geçiş yapınca aynı saniyeden devam eder.',
+      longer:
+        'Seninki {time} daha uzun: genellikle bir müzik videosunun girişi ya da kapanışı.',
+      shorter:
+        'Seninki {time} daha kısa: genellikle radyo ya da single kurgusu.',
+      sameLength: 'İkisi de aşağı yukarı aynı uzunlukta: farkı dinle.',
+      keep: 'Benimkini tut',
+      replace: 'Değiştir…',
+      keptToast: '{title} için senin sürümün tutuluyor.',
+      kept: 'Senin sürümün, tutuldu',
+      compareAgain: 'Yeniden karşılaştır',
+    },
   },
   artist: {
     guest: 'Konuk',
@@ -4060,6 +4102,7 @@ export default {
       },
       count: {
         incomplete: 'Eksik: {count}',
+        to_check: 'Kontrol edilecek: {count}',
         complete: 'Tam: {count}',
         not_found: 'Bulunamadı: {count}',
         failed: 'Kontrol edilemedi: {count}',
@@ -4107,6 +4150,18 @@ export default {
       skippedOwned: 'Kontrolden beri zaten kitaplıkta: {count}.',
       failedAlbums: 'Sıraya eklenmedi: {names}.',
       badge: '{count} eksik',
+      viewMissing: 'Eksik parçalar ({count})',
+      viewOther: 'Diğer sürümler ({count})',
+      otherHint:
+        'Bu albümlerde yerinde olan ama süresi farklı parçalar (genellikle müzik videosunun sesi). Burada hiçbir şey indirilmez: iki sürümü karşılaştır, sonra seninkini tut ya da değiştir.',
+      otherListLabel: 'Başka sürümde parçası olan albümler',
+      compare: 'Karşılaştır',
+      kept: {
+        one: 'Senin sürümünde tutulan: {count} parça',
+        other: 'Senin sürümünde tutulan: {count} parça',
+      },
+      compareAgain: 'Yeniden karşılaştır',
+      badgeToCheck: '{count} kontrol edilecek',
       error: {
         albums_not_listed: 'son kontrolde yok',
         albums_not_in_library: 'artık kitaplıkta değil',

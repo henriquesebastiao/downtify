@@ -5,9 +5,11 @@
 // album, and already tagged as the library album's (album, album artist,
 // year), so a download joins it instead of starting a second album. A track
 // the album has at its place in another version (another length) is not
-// `owned`: it carries `other_version` ({ library_file, duration }), is
-// counted apart and is left unticked - replacing that file's audio is the
-// way to the album's own version.
+// `owned`: it carries `other_version` ({ library_file, duration, title,
+// codec, bitrate, sample_rate, source }), is counted apart and is left
+// unticked. Compare plays both versions; then an admin keeps the library's
+// (`POST /api/library/albums/kept-versions`: the track comes back `owned`
+// with `kept_version`) or replaces that file's audio.
 import { formatDuration } from './format'
 import { normalizeTrack } from './library'
 
@@ -83,6 +85,120 @@ export function otherVersionTrack(track) {
   })
 }
 
+/** "13 s" under a minute, "1:05" from there: a difference in length. */
+export function lengthText(seconds) {
+  const whole = Math.round(Math.abs(Number(seconds) || 0))
+  return whole < 60 ? `${whole} s` : formatDuration(whole)
+}
+
+/** Differences up to this many seconds count as the same length. */
+export const SAME_LENGTH_SECONDS = 2
+
+/**
+ * What Compare says of the two lengths, without taking sides: the
+ * library's version is longer (often a music video's intro or outro),
+ * shorter (often a radio or single edit) or as long. `''` for a track the
+ * album has as listed.
+ */
+export function compareNote(track, t) {
+  if (!inOtherVersion(track)) return ''
+  const diff =
+    Number(track.other_version.duration || 0) - Number(track.duration || 0)
+  if (Math.abs(diff) <= SAME_LENGTH_SECONDS)
+    return t('completeAlbum.compare.sameLength')
+  const key = diff > 0 ? 'longer' : 'shorter'
+  return t(`completeAlbum.compare.${key}`, { time: lengthText(diff) })
+}
+
+/**
+ * "OPUS · 160 kbps · 48 kHz" for a library file (its `bitrate` in bits
+ * per second, as the library reads it); `''` when unknown.
+ */
+export function formatLabel(file) {
+  const rate = Number(file?.sample_rate) || 0
+  return [
+    String(file?.codec || '').toUpperCase(),
+    Number(file?.bitrate) ? `${Math.round(file.bitrate / 1000)} kbps` : '',
+    rate ? `${Number((rate / 1000).toFixed(1))} kHz` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/**
+ * Where the library file's audio came from, `{ text, url }`: the YouTube
+ * video or page Downtify downloaded it from, and whether an admin
+ * replaced it by hand. Unknown for files Downtify didn't record.
+ */
+export function fileOrigin(file, t) {
+  const source = file?.source || null
+  const parts = []
+  let url = ''
+  if (source?.kind === 'youtube') {
+    parts.push(t('completeAlbum.compare.fromYoutube'))
+    url = source.url || ''
+  } else if (source?.kind === 'link' && source.url) {
+    let host = source.url
+    try {
+      host = new URL(source.url).hostname.replace(/^www\./, '')
+    } catch {
+      // Shown as it is.
+    }
+    parts.push(host)
+    url = source.url
+  }
+  if (source?.replaced) {
+    parts.push(t(`completeAlbum.compare.replaced.${source.replaced}`))
+  }
+  return {
+    text: parts.join(' · ') || t('completeAlbum.compare.unknownOrigin'),
+    url,
+  }
+}
+
+/**
+ * The song to look up on YouTube Music for the album's own version of
+ * `track`: a YouTube Music edition names its song already; a Deezer one
+ * is searched by artist, title and length (one search per listen).
+ */
+export function albumVersionSong(track, source) {
+  return {
+    artists: track?.artists || [],
+    name: track?.name || '',
+    duration: Number(track?.duration) || 0,
+    youtube_id: source === 'youtube' ? String(track?.song_id || '') : '',
+  }
+}
+
+/**
+ * The completion with track `index` of edition `pick` kept in the
+ * library's own version: `owned`, as the server sends it from then on.
+ */
+export function withKeptTrack(result, pick, index) {
+  const candidates = result?.candidates || []
+  const track = candidates[pick]?.tracks?.[index]
+  if (!inOtherVersion(track)) return result
+  const kept = {
+    ...track,
+    owned: true,
+    kept_version: true,
+    library_file: track.other_version.library_file,
+  }
+  delete kept.other_version
+  return {
+    ...result,
+    candidates: candidates.map((candidate, at) =>
+      at === pick
+        ? {
+            ...candidate,
+            tracks: candidate.tracks.map((t, i) => (i === index ? kept : t)),
+            owned_count: (Number(candidate.owned_count) || 0) + 1,
+          }
+        : candidate
+    ),
+  }
+}
+
 /**
  * Which state the dialog is in: `loading`, `error`, `notFound` (no
  * catalogue lists the album), `complete` (the edition has nothing the
@@ -110,6 +226,7 @@ export function completionSongs(candidate, selected) {
     delete song.owned
     delete song.library_file
     delete song.other_version
+    delete song.kept_version
     songs.push(song)
   })
   return songs

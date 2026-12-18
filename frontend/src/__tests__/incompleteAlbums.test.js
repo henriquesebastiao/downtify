@@ -7,11 +7,15 @@ import {
   downloadToast,
   editionLabel,
   markQueued,
+  missingAlbums,
+  otherVersionAlbums,
   pickable,
   scopeOptions,
   selectionCounts,
+  settleKept,
   stillPicked,
   summaryCounts,
+  viewOptions,
   withoutAlbums,
 } from '../lib/incompleteAlbums'
 
@@ -166,5 +170,107 @@ describe('incomplete albums', () => {
     expect(mixed.text).toBe(
       'Songs queued: 3 (albums: 1). Already in the library since the check: 1. Not queued: Dummy (check again first).'
     )
+  })
+})
+
+// A check with "to check": Dummy lacks a song and has one in another
+// version; Moon Safari lacks nothing else.
+const DUMMY = album('dummy', 1, {
+  verdict: 'incomplete',
+  other_version: 1,
+  other_at: [1],
+  other_files: ['Portishead/Dummy/Sour Times.mp3'],
+  kept: 0,
+})
+const SAFARI = album('safari', 0, {
+  verdict: 'to_check',
+  other_version: 1,
+  other_at: [1],
+  other_files: ['Air/Moon Safari/Sexy Boy.mp3'],
+  kept: 0,
+})
+const checked = {
+  ...result,
+  albums: [DUMMY],
+  to_check: [SAFARI, DUMMY],
+  counts: {
+    ...result.counts,
+    incomplete: 1,
+    to_check: 1,
+    other_versions: 2,
+    complete: 5,
+    kept: 0,
+  },
+}
+
+describe('albums to check', () => {
+  it('lists missing songs and other versions apart', () => {
+    expect(missingAlbums(checked).map((a) => a.key)).toEqual(['dummy'])
+    expect(otherVersionAlbums(checked).map((a) => a.key)).toEqual([
+      'safari',
+      'dummy',
+    ])
+    expect(viewOptions(checked, t)).toEqual([
+      { value: 'missing', label: 'Missing songs (1)' },
+      { value: 'other', label: 'Other versions (2)' },
+    ])
+  })
+
+  it('reads a check from before "to check"', () => {
+    const old = { albums: [album('a', 1), SAFARI], counts: {} }
+    expect(missingAlbums(old).map((a) => a.key)).toEqual(['a'])
+    expect(otherVersionAlbums(old).map((a) => a.key)).toEqual(['safari'])
+  })
+
+  it('counts albums to check, and its badge stays calm', () => {
+    expect(summaryCounts(checked)).toContainEqual(['to_check', 1])
+    expect(checkedCount(checked)).toBe(1 + 1 + 5 + 2 + 1)
+    const onlyToCheck = {
+      ...checked,
+      counts: { ...checked.counts, incomplete: 0 },
+    }
+    expect(albumsBadge(onlyToCheck, t)).toEqual({
+      text: '1 to check',
+      tone: 'neutral',
+    })
+  })
+
+  it('counts a kept version as the album’s song at once', () => {
+    const settled = settleKept(checked, ['/Air/Moon Safari/Sexy Boy.mp3'])
+    expect(settled.to_check.map((a) => a.key)).toEqual(['dummy'])
+    expect(settled.counts).toMatchObject({
+      to_check: 0,
+      complete: 6,
+      other_versions: 1,
+      kept: 1,
+    })
+    const both = settleKept(checked, [
+      'Air/Moon Safari/Sexy Boy.mp3',
+      'Portishead/Dummy/Sour Times.mp3',
+    ])
+    expect(both.to_check).toEqual([])
+    expect(both.albums[0]).toMatchObject({
+      verdict: 'incomplete',
+      owned: 3,
+      missing: 1,
+      other_version: 0,
+      kept: 1,
+    })
+    // The check itself is left as it was; nothing kept, nothing new.
+    expect(checked.to_check).toHaveLength(2)
+    expect(settleKept(checked, [])).toBe(checked)
+    expect(settleKept(checked, ['elsewhere.mp3'])).toBe(checked)
+  })
+
+  it('takes a set-aside album off both lists', () => {
+    const left = withoutAlbums(checked, ['safari', 'dummy'])
+    expect(left.albums).toEqual([])
+    expect(left.to_check).toEqual([])
+    expect(left.counts).toMatchObject({
+      incomplete: 0,
+      to_check: 0,
+      other_versions: 0,
+      ignored: 3,
+    })
   })
 })

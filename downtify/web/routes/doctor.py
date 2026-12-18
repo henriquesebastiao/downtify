@@ -25,12 +25,17 @@ Incomplete albums (issue #724, see
   every library album in scope as a job (kind ``albums``, ``/cancel``
   stops it); its result, kept in ``GET /api/doctor`` under
   ``last.albums``, is ``{scanned_at, scope, albums, counts, failed,
-  lookups, cancelled}`` - ``albums`` the incomplete ones closest to
-  complete first, each ``{key, artist, title, year, songs, cover_file,
-  owned, total, missing, other_version, editions, edition: {source, id,
-  title, year, cover_url, url, release_type}, missing_at}`` -
-  ``other_version`` the songs the album has in another version, which
-  ``missing`` and a download leave out. ``502``
+  to_check, lookups, cancelled}`` - ``albums`` the incomplete ones
+  closest to complete first, each ``{key, artist, title, year, songs,
+  cover_file, verdict, owned, total, missing, other_version, other_at,
+  other_files, kept, editions, edition: {source, id, title, year,
+  cover_url, url, release_type}, missing_at}`` - ``other_version`` the
+  songs the album has in another version (their places and library
+  files), which ``missing`` and a download leave out; ``to_check`` the
+  albums with such songs, incomplete or not (verdict ``to_check`` when
+  they lack nothing else), by artist and title. A song kept in its own
+  version since (``POST /api/library/albums/kept-versions``) counts as
+  the album's when the result is read. ``502``
   ``albums_unreachable`` (as the job's error) when the catalogues can't
   be reached.
 * ``POST /albums/download`` (``{albums: [{artist, album, edition:
@@ -98,7 +103,7 @@ from downtify.doctor.duplicate_merge import (
     plan_merge,
     relink_duplicates,
 )
-from downtify.doctor.incomplete_albums import IgnoredAlbums
+from downtify.doctor.incomplete_albums import IgnoredAlbums, settled_kept
 from downtify.downloads import downloader
 from downtify.downloads.downloader import DOWNLOAD_EXECUTOR
 from downtify.downloads.queue import queue_pause
@@ -338,9 +343,10 @@ async def doctor_status() -> dict[str, Any]:
     """The running or last job, the last result of each kind, and
     whether the Doctor is holding the download queue."""
 
+    last = await asyncio.to_thread(_last_for_page)
     return {
         'job': _public_job() or None,
-        'last': _last,
+        'last': last,
         'queue': download_service.global_queue_status(),
         'holding_queue': bool(_state.get('hold')),
         'stale': sorted(_stale),
@@ -2581,6 +2587,7 @@ def _albums_found(
             listing_for_request(_ctx()),
             scope=scope,
             ignored=_ignored_albums().keys(),
+            kept_versions=_kept_versions(),
             store=store,
             progress=lambda done, total: _step(
                 job, 'albums_check', done, total
@@ -2608,6 +2615,26 @@ def _last_albums() -> dict[str, Any]:
     return (_last.get('albums') or {}).get('result') or {}
 
 
+def _kept_versions() -> frozenset[str]:
+    """The files kept in their own version (Complete album's Keep mine)."""
+
+    store = app_state.state.kept_versions
+    return store.files() if store is not None else frozenset()
+
+
+def _last_for_page() -> dict[str, Any]:
+    """The last results, songs kept in their own version since the
+    albums' check counted as the albums' songs - as the next check will
+    count them. The check's own result is left as it was, so a song
+    offered for comparing again comes back."""
+
+    last = _last_albums()
+    settled = settled_kept(last, _kept_versions()) if last else last
+    if settled is last:
+        return _last
+    return {**_last, 'albums': {**_last['albums'], 'result': settled}}
+
+
 def _settle_albums(gone: set[str]) -> None:
     """Take albums the admin isn't interested in out of the last check's
     list, so the page doesn't need a new check."""
@@ -2615,12 +2642,30 @@ def _settle_albums(gone: set[str]) -> None:
     last = _last_albums()
     if not last:
         return
-    kept = [a for a in last.get('albums') or [] if a['key'] not in gone]
-    removed = len(last.get('albums') or []) - len(kept)
+    incomplete = last.get('albums') or []
+    others = last.get('to_check') or []
+    kept = [a for a in incomplete if a['key'] not in gone]
+    kept_others = [a for a in others if a['key'] not in gone]
+    removed = {a['key']: a for a in [*incomplete, *others] if a['key'] in gone}
     last['albums'] = kept
+    last['to_check'] = kept_others
     counts = last.get('counts') or {}
-    counts['incomplete'] = max(0, counts.get('incomplete', 0) - removed)
-    counts['ignored'] = counts.get('ignored', 0) + removed
+    counts['incomplete'] = max(
+        0, counts.get('incomplete', 0) - (len(incomplete) - len(kept))
+    )
+    counts['other_versions'] = max(
+        0, counts.get('other_versions', 0) - (len(others) - len(kept_others))
+    )
+    counts['to_check'] = max(
+        0,
+        counts.get('to_check', 0)
+        - sum(
+            1
+            for a in removed.values()
+            if a.get('verdict') == incomplete_albums.TO_CHECK
+        ),
+    )
+    counts['ignored'] = counts.get('ignored', 0) + len(removed)
 
 
 @router.post('/albums/ignore')
@@ -2759,7 +2804,7 @@ def _album_missing(
     )
     try:
         missing, owned = incomplete_albums.missing_songs(
-            rows, editions, wanted.source, wanted.id
+            rows, editions, wanted.source, wanted.id, _kept_versions()
         )
     except incomplete_albums.EditionUnknown:
         raise _Skip('albums_edition_unknown') from None
