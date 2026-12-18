@@ -1582,6 +1582,50 @@ export default {
     notFoundBody:
       'Ni Deezer ni YouTube Music ne proposent {album} de {artist}. Vous pouvez quand même chercher ses titres sur YouTube Music.',
     failed: 'Impossible de rechercher cet album',
+    compare: {
+      open: 'Comparer',
+      label: 'Comparer les deux versions de {title}',
+      mine: 'Dans votre bibliothèque',
+      album: 'Sur l’album ({source})',
+      titleLabel: 'Titre',
+      length: 'Durée',
+      format: 'Format',
+      origin: 'Origine',
+      notDownloaded: 'Non téléchargée',
+      fromYoutube: 'Vidéo YouTube',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: 'Inconnue',
+      replaced: {
+        youtube: 'remplacée à la main depuis YouTube',
+        soundcloud: 'remplacée à la main depuis SoundCloud',
+        file: 'remplacée à la main par un fichier',
+        disk: 'remplacée à la main sur le disque',
+      },
+      playMine: 'La vôtre',
+      playAlbum: 'Version de l’album',
+      albumHint:
+        'La version de l’album est cherchée sur YouTube Music à la lecture et chargée en entier : vous pouvez aller à n’importe quel moment.',
+      searching: 'Recherche de la version de l’album sur YouTube Music…',
+      noAlbumVersion:
+        'YouTube Music n’a pas de version album de ce titre à cette durée.',
+      albumFailed: 'La version de l’album n’a pas pu être chargée. Réessayez.',
+      mineFailed: 'Votre fichier n’a pas pu être lu.',
+      libraryOnly:
+        'Mode bibliothèque seule : la version de l’album ne peut pas être lue ici.',
+      position: 'Position',
+      sameSecond: 'En changeant, la lecture reprend à la même seconde.',
+      longer:
+        'La vôtre dure {time} de plus : souvent l’intro ou la fin d’un clip.',
+      shorter:
+        'La vôtre dure {time} de moins : souvent une version radio ou single.',
+      sameLength:
+        'Les deux ont à peu près la même durée : écoutez la différence.',
+      keep: 'Garder la mienne',
+      replace: 'Remplacer…',
+      keptToast: 'Votre version de {title} est conservée.',
+      kept: 'Votre version, conservée',
+      compareAgain: 'Comparer à nouveau',
+    },
   },
   artist: {
     guest: 'Invité',
@@ -4216,6 +4260,7 @@ export default {
       },
       count: {
         incomplete: 'Incomplets : {count}',
+        to_check: 'À vérifier : {count}',
         complete: 'Complets : {count}',
         not_found: 'Introuvables : {count}',
         failed: 'Non vérifiés : {count}',
@@ -4265,6 +4310,18 @@ export default {
         'Déjà dans la bibliothèque depuis la vérification : {count}.',
       failedAlbums: 'Non mis en file : {names}.',
       badge: '{count} incomplets',
+      viewMissing: 'Titres manquants ({count})',
+      viewOther: 'Autres versions ({count})',
+      otherHint:
+        'Des titres que ces albums ont à leur place, avec une autre durée (souvent le son du clip). Rien n’est téléchargé ici : comparez les deux versions, puis gardez la vôtre ou remplacez-la.',
+      otherListLabel: 'Albums avec des titres dans une autre version',
+      compare: 'Comparer',
+      kept: {
+        one: 'Gardé dans votre version : {count} titre',
+        other: 'Gardés dans votre version : {count} titres',
+      },
+      compareAgain: 'Les comparer à nouveau',
+      badgeToCheck: '{count} à vérifier',
       error: {
         albums_not_listed: 'absent de la dernière vérification',
         albums_not_in_library: 'n’est plus dans la bibliothèque',

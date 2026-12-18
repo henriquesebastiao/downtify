@@ -134,77 +134,126 @@
           <li
             v-for="row in rows"
             :key="row.key"
-            class="flex h-12 items-center gap-3 rounded-[10px] px-2"
-            :class="row.checked ? 'bg-accent/8' : ''"
+            class="rounded-[10px] transition-colors duration-(--dur-fast) ease-out-soft"
+            :class="{
+              'bg-accent/8': row.checked,
+              'bg-surface-2/40': comparing === row.key,
+            }"
           >
-            <span
-              v-if="row.track.owned"
-              class="flex size-[18px] shrink-0 items-center justify-center text-accent"
-              :title="t('completeAlbum.inLibrary')"
-            >
-              <AppIcon name="check" :size="15" stroke-width="2.5" />
-              <span class="sr-only">{{ t('completeAlbum.inLibrary') }}</span>
-            </span>
-            <button
-              v-else
-              type="button"
-              role="checkbox"
-              :aria-checked="row.checked"
-              :aria-label="t('library.selectTrack', { title: row.track.name })"
-              class="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-colors duration-(--dur-fast) ease-out-soft"
-              :class="
-                row.checked
-                  ? 'border-accent bg-accent text-on-accent'
-                  : 'border-line-3 hover:border-fg-3'
-              "
-              @click="toggle(row.key)"
-            >
-              <AppIcon
-                v-if="row.checked"
-                name="check"
-                :size="13"
-                stroke-width="3"
-              />
-            </button>
-            <span
-              class="tabular w-6 shrink-0 text-right text-[13px]"
-              :class="row.track.owned ? 'text-faint' : 'text-muted'"
-              >{{ row.track.track_number || row.index + 1 }}</span
-            >
-            <div class="min-w-0 flex-1">
-              <p
-                class="truncate text-sm"
-                :class="
-                  row.track.owned ? 'text-faint' : 'font-semibold text-fg'
+            <div class="flex h-12 items-center gap-3 px-2">
+              <span
+                v-if="row.track.owned"
+                class="flex size-[18px] shrink-0 items-center justify-center text-accent"
+                :title="t('completeAlbum.inLibrary')"
+              >
+                <AppIcon name="check" :size="15" stroke-width="2.5" />
+                <span class="sr-only">{{ t('completeAlbum.inLibrary') }}</span>
+              </span>
+              <button
+                v-else
+                type="button"
+                role="checkbox"
+                :aria-checked="row.checked"
+                :aria-label="
+                  t('library.selectTrack', { title: row.track.name })
                 "
+                class="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-colors duration-(--dur-fast) ease-out-soft"
+                :class="
+                  row.checked
+                    ? 'border-accent bg-accent text-on-accent'
+                    : 'border-line-3 hover:border-fg-3'
+                "
+                @click="toggle(row.key)"
               >
-                {{ row.track.name }}
-              </p>
-              <p
-                v-if="row.note"
-                class="truncate text-[12px] text-warn"
-                :title="row.note"
+                <AppIcon
+                  v-if="row.checked"
+                  name="check"
+                  :size="13"
+                  stroke-width="3"
+                />
+              </button>
+              <span
+                class="tabular w-6 shrink-0 text-right text-[13px]"
+                :class="row.track.owned ? 'text-faint' : 'text-muted'"
+                >{{ row.track.track_number || row.index + 1 }}</span
               >
-                {{ row.note }}
-              </p>
-              <p v-else class="truncate text-[12px] text-faint">
-                {{ (row.track.artists || []).join(', ') }}
-              </p>
+              <div class="min-w-0 flex-1">
+                <p
+                  class="truncate text-sm"
+                  :class="
+                    row.track.owned ? 'text-faint' : 'font-semibold text-fg'
+                  "
+                >
+                  {{ row.track.name }}
+                </p>
+                <p
+                  v-if="row.note"
+                  class="truncate text-[12px] text-warn"
+                  :title="row.note"
+                >
+                  {{ row.note }}
+                </p>
+                <!-- Kept in the library's own version after comparing. -->
+                <p
+                  v-else-if="row.track.kept_version"
+                  class="flex min-w-0 items-center gap-1.5 text-[12px] text-faint"
+                >
+                  <span class="truncate">{{
+                    t('completeAlbum.compare.kept')
+                  }}</span>
+                  <template v-if="isAdmin">
+                    ·
+                    <button
+                      type="button"
+                      class="press transition-press shrink-0 font-semibold text-fg-3 hover:text-fg"
+                      :disabled="Boolean(forgetting)"
+                      @click="compareAgain(row)"
+                    >
+                      {{ t('completeAlbum.compare.compareAgain') }}
+                    </button>
+                  </template>
+                </p>
+                <p v-else class="truncate text-[12px] text-faint">
+                  {{ (row.track.artists || []).join(', ') }}
+                </p>
+              </div>
+              <!-- Both versions side by side, then keep or replace. -->
+              <UiButton
+                v-if="row.other"
+                variant="ghost"
+                size="sm"
+                icon="equalizer"
+                :aria-expanded="comparing === row.key"
+                @click="toggleCompare(row)"
+              >
+                <span class="hidden sm:inline">{{
+                  t('completeAlbum.compare.open')
+                }}</span>
+                <span class="sr-only sm:hidden">{{
+                  t('completeAlbum.compare.open')
+                }}</span>
+              </UiButton>
+              <span
+                class="tabular hidden w-12 shrink-0 text-right text-[13px] sm:block"
+                :class="row.track.owned ? 'text-faint' : 'text-muted'"
+              >
+                {{
+                  row.track.duration ? formatDuration(row.track.duration) : ''
+                }}
+              </span>
             </div>
-            <!-- The way to the album's own version (admins). -->
-            <UiIconButton
-              v-if="row.replaceable"
-              icon="retry"
-              size="sm"
-              :label="t('replace.menu')"
-              @click="replace(row)"
-            />
-            <span
-              class="tabular hidden w-12 shrink-0 text-right text-[13px] sm:block"
-              :class="row.track.owned ? 'text-faint' : 'text-muted'"
-            >
-              {{ row.track.duration ? formatDuration(row.track.duration) : '' }}
-            </span>
+            <Transition name="collapse">
+              <VersionCompare
+                v-if="comparing === row.key && row.other"
+                :track="row.track"
+                :source="candidate.source"
+                :can-keep="isAdmin"
+                :can-replace="row.replaceable"
+                :keeping="keeping"
+                @keep="keep(row)"
+                @replace="replace(row)"
+              />
+            </Transition>
           </li>
         </ol>
       </div>
@@ -236,19 +285,20 @@
 // Complete album (issue #724): the songs a library album is missing, from
 // the edition that holds most of what the library has on it. Nothing is
 // downloaded until "Download N songs" - see lib/albumCompletion.js. A song
-// the album has in another version is not ticked: it says so, and admins
-// get Replace audio for the file that holds it.
+// the album has in another version is not ticked: it says so, and Compare
+// (VersionCompare.vue) plays both versions; then admins keep the library's
+// or replace the file's audio.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '../ui/AppIcon.vue'
 import CoverArt from '../ui/CoverArt.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiEmpty from '../ui/UiEmpty.vue'
-import UiIconButton from '../ui/UiIconButton.vue'
 import UiModal from '../ui/UiModal.vue'
 import UiSelect from '../ui/UiSelect.vue'
 import UiSkeleton from '../ui/UiSkeleton.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
+import VersionCompare from './VersionCompare.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import { useDownloadManager } from '/src/model/download'
@@ -263,6 +313,7 @@ import {
   otherVersionNote,
   otherVersionTrack,
   trackKey,
+  withKeptTrack,
 } from '/src/lib/albumCompletion'
 import { formatDuration } from '/src/lib/format'
 import { canReplace } from '/src/lib/replaceAudio'
@@ -272,9 +323,13 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   // The library album: { artist, title } as the Library groups it.
   album: { type: Object, default: null },
+  // `other`: open the first song in another version's comparison (the
+  // Doctor's Other versions list).
+  focus: { type: String, default: '' },
 })
-// `queued` (how many songs) after "Download N songs", before `close`.
-const emit = defineEmits(['close', 'queued'])
+// `queued` (how many songs) after "Download N songs", before `close`;
+// `kept` / `forgot` (the library file) after Keep mine and its undo.
+const emit = defineEmits(['close', 'queued', 'kept', 'forgot'])
 
 const { t } = useI18n()
 const router = useRouter()
@@ -291,6 +346,10 @@ const errorDetail = ref('')
 const pick = ref(0)
 const selected = ref(new Set())
 const submitting = ref(false)
+// The track whose comparison is open (its key), one at a time.
+const comparing = ref('')
+const keeping = ref(false)
+const forgetting = ref('')
 let request = 0
 
 const candidate = computed(() => result.value?.candidates?.[pick.value])
@@ -326,8 +385,11 @@ const rows = computed(() =>
   })
 )
 const songs = computed(() => completionSongs(candidate.value, selected.value))
+const isAdmin = computed(() => auth.isAdmin.value)
 
-async function load() {
+// `open`: the key of the track whose comparison opens once loaded; by
+// default the first in another version when the dialog came to compare.
+async function load({ open = '' } = {}) {
   const album = props.album
   if (!album) return
   const mine = ++request
@@ -335,12 +397,17 @@ async function load() {
   failed.value = false
   errorDetail.value = ''
   result.value = null
+  comparing.value = ''
   try {
     const { data } = await API.getAlbumCompletion(album.artist, album.title)
     if (mine !== request) return
     result.value = data
     pick.value = 0
     selected.value = missingKeys(data?.candidates?.[0])
+    await nextTick()
+    const first = rows.value.find((row) => row.other)
+    comparing.value =
+      open || (props.focus === 'other' && first ? first.key : '')
   } catch (err) {
     if (mine !== request) return
     failed.value = true
@@ -362,7 +429,66 @@ watch(
 // Another edition: tick what that one is missing.
 watch(pick, () => {
   selected.value = missingKeys(candidate.value)
+  comparing.value = ''
 })
+
+function toggleCompare(row) {
+  comparing.value = comparing.value === row.key ? '' : row.key
+}
+
+function failure(err) {
+  ui.toast(err?.response?.data?.detail || t('toast.actionFailed'), {
+    kind: 'error',
+  })
+}
+
+// Keep mine: the file counts as the album's song from now on (until
+// compared again), here and in the Doctor's check.
+async function keep(row) {
+  const file = row.other?.file
+  if (!file || keeping.value) return
+  keeping.value = true
+  try {
+    await API.keepAlbumVersion(file, {
+      artist: props.album?.artist,
+      album: props.album?.title,
+      title: row.track.name,
+    })
+  } catch (err) {
+    failure(err)
+    return
+  } finally {
+    keeping.value = false
+  }
+  result.value = withKeptTrack(result.value, pick.value, row.index)
+  comparing.value = ''
+  emit('kept', file)
+  ui.toast(t('completeAlbum.compare.keptToast', { title: row.track.name }), {
+    kind: 'success',
+    action: { label: t('common.undo'), run: () => forget(file, row.key) },
+  })
+}
+
+// Offer the file for comparing again: the dialog asks the server anew
+// (the album's editions are kept there, so no catalogue is asked).
+async function forget(file, reopen = '') {
+  if (!file || forgetting.value) return
+  forgetting.value = file
+  try {
+    await API.forgetAlbumVersions({ files: [file] })
+  } catch (err) {
+    failure(err)
+    return
+  } finally {
+    forgetting.value = ''
+  }
+  emit('forgot', file)
+  if (props.open) await load({ open: reopen })
+}
+
+function compareAgain(row) {
+  forget(row.track.library_file, row.key)
+}
 
 function toggle(key) {
   const next = new Set(selected.value)

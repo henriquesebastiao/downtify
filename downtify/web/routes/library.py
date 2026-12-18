@@ -6,12 +6,20 @@
   the Library groups it: ``{album, candidates, partial}`` - the editions
   Deezer, else YouTube Music, lists for it, best pick first, each with
   ``owned_count`` and its ``tracks`` marked ``owned`` when the library
-  has them on this album, or with ``other_version`` (``{library_file,
-  duration}``) when it has them there in another version; tracks carry
-  the album's own album, album
-  artist and year so they can be queued as they are. ``404`` when the
-  album isn't in the caller's library, ``502`` when no catalogue could be
-  asked - see ``downtify/library/album_completion.py``)
+  has them on this album (``kept_version`` too when an admin kept the
+  library's own version), or with ``other_version`` (``{library_file,
+  duration, codec, bitrate, sample_rate, source}``, ``source`` where the
+  file's audio came from: ``{kind: youtube|link|'', id, url, replaced}``
+  or ``null``) when it has them there in another version; tracks carry
+  the album's own album, album artist and year so they can be queued as
+  they are. ``404`` when the album isn't in the caller's library,
+  ``502`` when no catalogue could be asked - see
+  ``downtify/library/album_completion.py``)
+* ``POST /api/library/albums/kept-versions`` (admin; ``{file, artist,
+  album, title}``: keep a library file as the album's song in its own
+  version, after comparing - ``{kept}``) and ``DELETE`` (``{files}`` or
+  ``{all: true}``: offer them for comparing again - ``{forgotten}``); see
+  ``downtify/library/kept_versions.py``
 * ``GET  /api/library/artists`` (Library artists tab / Discover)
 * ``POST /api/library/lookup`` (search/link songs already in the library;
   ``detailed: true`` answers per requested song, by catalog id or song key)
@@ -38,9 +46,11 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from pathlib import Path
 from typing import (
     Any,
+    Optional,
 )
 
 from fastapi import (
@@ -70,6 +80,7 @@ from downtify.library.external_sync import (
     ExternalSyncJob,
     run_external_sync,
 )
+from downtify.library.kept_versions import KeptVersions
 from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
 )
@@ -298,6 +309,7 @@ def library_album_completion(
         raise HTTPException(
             status_code=400, detail='artist and album are required'
         )
+    kept = state.kept_versions
     try:
         return album_completion.complete_album(
             app_state.library_context(),
@@ -305,6 +317,8 @@ def library_album_completion(
             album,
             allowed_keys=access.allowed_entry_keys(request),
             store=app_state.state.album_editions,
+            kept=kept.files() if kept is not None else (),
+            source_of=_file_source,
         )
     except album_completion.AlbumNotInLibrary as exc:
         raise HTTPException(
@@ -312,6 +326,100 @@ def library_album_completion(
         ) from exc
     except album_completion.LookupFailed as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+_VIDEO_ID = re.compile(r'[A-Za-z0-9_-]{11}')
+
+
+def _file_source(file: str) -> Optional[dict[str, Any]]:
+    """Where Downtify got *file*'s audio, for comparing it with the
+    album's version: ``{kind, id, url, replaced}`` - ``kind``
+    ``youtube`` (``id`` the video) or ``link`` (a SoundCloud page, say),
+    ``''`` when Downtify didn't record it; ``replaced`` how an admin
+    replaced it by hand (``youtube``, ``soundcloud``, ``file``, ``disk``)
+    or ``''``. ``None`` when nothing is known."""
+
+    sources = state.download_sources
+    row = sources.get(file) if sources is not None else None
+    origin = str((row or {}).get('source') or '').strip()
+    found: dict[str, Any] = {'kind': '', 'id': '', 'url': '', 'replaced': ''}
+    if _VIDEO_ID.fullmatch(origin):
+        found.update(
+            kind='youtube',
+            id=origin,
+            url=f'https://www.youtube.com/watch?v={origin}',
+        )
+    elif origin.startswith('https://'):
+        found.update(kind='link', url=origin)
+    hand = state.hand_replaced
+    replaced = hand.get(file) if hand is not None else None
+    if replaced:
+        found['replaced'] = str(replaced.get('source') or '')
+    return found if found['kind'] or found['replaced'] else None
+
+
+#: Most characters of a library path the kept-versions routes take.
+_PATH_MAX = 4000
+
+
+def _kept_store() -> KeptVersions:
+    store = state.kept_versions
+    if store is None:
+        raise HTTPException(
+            status_code=503, detail='Kept versions are not available'
+        )
+    return store
+
+
+@router.post('/api/library/albums/kept-versions')
+async def library_album_keep_version(request: Request) -> dict[str, Any]:
+    """Keep mine: the library file holding a song in another version
+    counts as the album's song from now on (Complete album and the
+    Doctor's check). Body: ``{file, artist, album, title}``, ``file`` as
+    ``GET /tracks`` lists it. ``404`` when it isn't a library file."""
+
+    payload = await deps.json_object(request)
+    file = str(payload.get('file') or '').replace('\\', '/').strip('/')
+    if not file or len(file) > _PATH_MAX:
+        raise HTTPException(status_code=400, detail='file is required')
+    store = _kept_store()
+    listed = await asyncio.to_thread(
+        lambda: any(
+            str(row.get('file') or '').replace('\\', '/').strip('/') == file
+            for row in listing_for_request(app_state.library_context())
+        )
+    )
+    if not listed:
+        raise HTTPException(
+            status_code=404, detail='This song is not in the library'
+        )
+    kept = await asyncio.to_thread(
+        lambda: store.keep(
+            file,
+            artist=str(payload.get('artist') or ''),
+            album=str(payload.get('album') or ''),
+            title=str(payload.get('title') or ''),
+        )
+    )
+    return {'kept': kept}
+
+
+@router.delete('/api/library/albums/kept-versions')
+async def library_album_forget_versions(request: Request) -> dict[str, Any]:
+    """Offer kept songs for comparing again: ``{files: [...]}``, or
+    ``{all: true}`` for every one."""
+
+    payload = await deps.json_object(request)
+    store = _kept_store()
+    if payload.get('all') is True:
+        return {'forgotten': await asyncio.to_thread(store.forget_all)}
+    files = payload.get('files')
+    if not isinstance(files, list) or not files or len(files) > 500:
+        raise HTTPException(
+            status_code=400, detail='files (1-500) or all is required'
+        )
+    names = [str(file)[:_PATH_MAX] for file in files]
+    return {'forgotten': await asyncio.to_thread(store.forget, names)}
 
 
 @router.get('/api/library/artists')

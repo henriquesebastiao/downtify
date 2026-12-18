@@ -63,6 +63,7 @@ from downtify.library.external import extra_dirs_from_settings
 from downtify.library.external_sync import (
     ExternalSyncJob,
 )
+from downtify.library.kept_versions import KeptVersions
 from downtify.library.metadata_cache import LibraryMetadataCache
 from downtify.library.paths import slskd_dir_from_downloader
 from downtify.library.sync import LibrarySync
@@ -366,6 +367,9 @@ class AppState:
     # The editions found per library album, kept for weeks
     # (downtify/library/album_editions.py).
     album_editions: Optional[AlbumEditions] = None
+    # Songs an admin kept in the library's own version after comparing
+    # (Complete album; downtify/library/kept_versions.py).
+    kept_versions: Optional[KeptVersions] = None
     # What became of each file that came from YouTube
     # (downtify/upgrade/youtube_store.py).
     youtube_upgrade: Optional[YoutubeUpgradeStore] = None

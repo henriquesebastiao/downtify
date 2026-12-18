@@ -2,14 +2,20 @@ import { describe, expect, it } from 'vitest'
 
 import { t } from '../i18n'
 import {
+  albumVersionSong,
+  compareNote,
   completionSongs,
   completionState,
   editionCounts,
   editionOptions,
+  fileOrigin,
+  formatLabel,
+  lengthText,
   missingKeys,
   otherVersionNote,
   otherVersionTrack,
   trackKey,
+  withKeptTrack,
 } from '../lib/albumCompletion'
 
 // What GET /api/library/albums/complete sends for one edition: the
@@ -226,5 +232,110 @@ describe('otherVersionNote', () => {
       '5:13 instead of 5:00: another version in your library'
     )
     expect(otherVersionNote(OTHER.tracks[0], t)).toBe('')
+  })
+})
+
+describe('compare', () => {
+  const other = (duration, extra = {}) => ({
+    ...OTHER.tracks[1],
+    other_version: { library_file: OTHER_FILE, duration, ...extra },
+  })
+
+  it('says how the lengths differ without taking sides', () => {
+    expect(compareNote(other(313.4), t)).toBe(
+      'Yours is 13 s longer: often the intro or outro of a music video.'
+    )
+    expect(compareNote(other(230), t)).toBe(
+      'Yours is 1:10 shorter: often a radio or single edit.'
+    )
+    expect(compareNote(other(301.5), t)).toBe(
+      'Both are about as long: listen for the difference.'
+    )
+    expect(compareNote(EDITION.tracks[1], t)).toBe('')
+    expect(lengthText(-59.6)).toBe('1:00')
+  })
+
+  it('names the file’s format as the library reads it', () => {
+    expect(
+      formatLabel({ codec: 'opus', bitrate: 160_400, sample_rate: 48000 })
+    ).toBe('OPUS · 160 kbps · 48 kHz')
+    expect(formatLabel({ codec: 'mp3', sample_rate: 44100 })).toBe(
+      'MP3 · 44.1 kHz'
+    )
+    expect(formatLabel({})).toBe('')
+  })
+
+  it('says where the file’s audio came from', () => {
+    expect(
+      fileOrigin(
+        {
+          source: {
+            kind: 'youtube',
+            id: 'abcdefghijk',
+            url: 'https://www.youtube.com/watch?v=abcdefghijk',
+            replaced: '',
+          },
+        },
+        t
+      )
+    ).toEqual({
+      text: 'YouTube video',
+      url: 'https://www.youtube.com/watch?v=abcdefghijk',
+    })
+    expect(
+      fileOrigin(
+        {
+          source: {
+            kind: 'link',
+            url: 'https://www.soundcloud.com/band/song',
+            replaced: 'soundcloud',
+          },
+        },
+        t
+      )
+    ).toEqual({
+      text: 'soundcloud.com · replaced by hand from SoundCloud',
+      url: 'https://www.soundcloud.com/band/song',
+    })
+    expect(fileOrigin({ source: null }, t)).toEqual({
+      text: 'Unknown',
+      url: '',
+    })
+  })
+
+  it('looks the album version up by name, or by its YouTube Music id', () => {
+    const song = OTHER.tracks[1]
+    expect(albumVersionSong(song, 'deezer')).toEqual({
+      artists: ['Massive Attack'],
+      name: 'Risingson',
+      duration: 300,
+      youtube_id: '',
+    })
+    expect(
+      albumVersionSong({ ...song, song_id: 'abcdefghijk' }, 'youtube')
+        .youtube_id
+    ).toBe('abcdefghijk')
+  })
+
+  it('counts a kept version as the album’s song', () => {
+    const result = { candidates: [EDITION, OTHER] }
+    const kept = withKeptTrack(result, 1, 1)
+    const song = kept.candidates[1].tracks[1]
+    expect(song.owned).toBe(true)
+    expect(song.kept_version).toBe(true)
+    expect(song.library_file).toBe(OTHER_FILE)
+    expect(song.other_version).toBeUndefined()
+    expect(editionCounts(kept.candidates[1])).toEqual({
+      owned: 3,
+      total: 4,
+      missing: 1,
+      otherVersion: 0,
+    })
+    // Nothing else changes; a track not in another version is left be.
+    expect(kept.candidates[0]).toBe(EDITION)
+    expect(withKeptTrack(result, 1, 0)).toBe(result)
+    expect(completionSongs(kept.candidates[1], missingKeys(OTHER))).toEqual([
+      expect.objectContaining({ name: 'Inertia Creeps' }),
+    ])
   })
 })

@@ -5,6 +5,7 @@
   >
     <!-- Picked for "Download N missing songs". -->
     <input
+      v-if="view === 'missing'"
       type="checkbox"
       class="size-4 shrink-0 accent-[var(--color-accent)]"
       :checked="picked"
@@ -31,7 +32,7 @@
           }}
         </span>
         <!-- There at their place, in another length: not missing. -->
-        <template v-if="album.other_version">
+        <template v-if="album.other_version && view === 'missing'">
           ·
           {{
             t('completeAlbum.otherVersionCount', {
@@ -51,8 +52,15 @@
       </p>
     </div>
     <!-- On a phone the row keeps its width for the title. -->
+    <span v-if="view === 'other'" class="hidden shrink-0 sm:inline-flex">
+      <UiBadge tone="neutral">
+        {{
+          t('completeAlbum.otherVersionCount', { count: album.other_version })
+        }}
+      </UiBadge>
+    </span>
     <span
-      v-if="!album.queued && !nothingToDownload"
+      v-else-if="!album.queued && !nothingToDownload"
       class="hidden shrink-0 sm:inline-flex"
     >
       <UiBadge tone="warn">
@@ -63,12 +71,12 @@
       <UiButton
         variant="ghost"
         size="sm"
-        icon="list"
+        :icon="view === 'other' ? 'equalizer' : 'list'"
         :disabled="busy"
         @click="$emit('review')"
       >
-        <span class="hidden sm:inline">{{ t('doctor.albums.review') }}</span>
-        <span class="sr-only sm:hidden">{{ t('doctor.albums.review') }}</span>
+        <span class="hidden sm:inline">{{ action }}</span>
+        <span class="sr-only sm:hidden">{{ action }}</span>
       </UiButton>
       <UiIconButton
         icon="eye-off"
@@ -83,8 +91,9 @@
 <script setup>
 // One incomplete album in the Doctor's list (lib/incompleteAlbums.js):
 // how much of it the library has, the edition it was checked against,
-// and what can be done with it. An album that only has songs in another
-// version has nothing to download: it can be reviewed, not picked.
+// and what can be done with it. In the Other versions view (`view` other)
+// it is compared, never picked: an album that only has songs in another
+// version has nothing to download.
 import { computed } from 'vue'
 
 import { useI18n } from '/src/i18n'
@@ -98,6 +107,8 @@ import DoctorCover from '/src/components/maintenance/doctor/DoctorCover.vue'
 const props = defineProps({
   // One of the check's `albums` (doctor_routes._albums_found).
   album: { type: Object, required: true },
+  // `missing` (songs to download) or `other` (versions to compare).
+  view: { type: String, default: 'missing' },
   selected: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
 })
@@ -107,6 +118,13 @@ const { t } = useI18n()
 const edition = computed(() => editionLabel(props.album))
 const nothingToDownload = computed(() => onlyOtherVersions(props.album))
 const picked = computed(
-  () => props.selected && !props.album.queued && !nothingToDownload.value
+  () =>
+    props.view === 'missing' &&
+    props.selected &&
+    !props.album.queued &&
+    !nothingToDownload.value
+)
+const action = computed(() =>
+  t(props.view === 'other' ? 'doctor.albums.compare' : 'doctor.albums.review')
 )
 </script>
