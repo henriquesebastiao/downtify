@@ -28,9 +28,15 @@ on an album's page looks the album up and offers the rest of it:
    (Live; 1998 Remaster)`` in a tag is the catalogue's ``Angel (Live;
    1998 Remaster)`` - whoever is credited first, and as written when the
    title has no letter or digit (``#``). A word on one side only
-   (``Live``, ``Remix``) still makes it another recording. Only the files
-   the caller may see count (``allowed_keys``), like every library
-   listing.
+   (``Live``, ``Remix``) still makes it another recording. Last, a file
+   at the song's own track number whose length is within
+   :data:`SAME_PLACE_SECONDS` counts under a title that is the song's
+   before any brackets, a letter or two off (:func:`_near_titles`):
+   ``Reven Hill`` for ``Raven Hill``, or ``Gedenket der Toten (Bonus
+   Track)`` for the ``Gedenket Der Toten (Hellenische Version)`` the
+   catalogue names that bonus track by - its place and length already
+   say which recording it is. Only the files the caller may see count
+   (``allowed_keys``), like every library listing.
 
    A song not found, whose title the album does have at the song's own
    track number (spelled alike, or with guests credited on one side
@@ -66,11 +72,13 @@ per album.
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from collections.abc import Callable, Collection, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Any, Optional
 
 from loguru import logger
@@ -109,6 +117,22 @@ _CACHE_MAX = 256
 #: another recording under the same title - a live take or an extended
 #: mix tagged without saying so - is further off still.
 ALBUM_SONG_SECONDS = 10.0
+
+#: How far (seconds) a file at a song's own track number may be from its
+#: length to count under a title that only resembles the song's
+#: (:func:`_near_titles`): the length is what says it is the same
+#: recording, so it must agree as closely as across catalogues
+#: (:data:`~downtify.library.songs.SAME_SONG_SECONDS`).
+SAME_PLACE_SECONDS = 3.0
+
+#: How alike two titles before their brackets must be
+#: (:class:`difflib.SequenceMatcher` ratio) at the same place and length:
+#: a letter or two off in ten (``reven hill`` / ``raven hill`` is 0.9).
+NEAR_TITLE_RATIO = 0.85
+
+#: Shorter titles before their brackets must be the same: a letter is
+#: too much of ``Fire``.
+NEAR_TITLE_MIN = 6
 
 _cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 _cache_lock = threading.Lock()
@@ -471,6 +495,38 @@ def _place(value: Any) -> int:
         return 0
 
 
+_BRACKETED = re.compile(r'[(\[][^)\]]*[)\]]')
+
+
+def _base_title(title: Any) -> str:
+    """*title* before its brackets, folded and with only letters and
+    digits: ``Gedenket der Toten (Bonus Track)`` is ``gedenket der
+    toten``. ``''`` when nothing is left."""
+
+    text = _BRACKETED.sub(' ', fold_text(str(title or '')))
+    return ' '.join(
+        ''.join(ch if ch.isalnum() else ' ' for ch in text).split()
+    )
+
+
+def _near_titles(one: str, other: str) -> bool:
+    """Whether two titles before their brackets (:func:`_base_title`)
+    name one song at the same place and length: the same, or - both at
+    least :data:`NEAR_TITLE_MIN` long - with the same digits and a letter
+    or two off (:data:`NEAR_TITLE_RATIO`); ``Part 1`` is not ``Part 2``."""
+
+    if not one or not other:
+        return False
+    if one == other:
+        return True
+    if min(len(one), len(other)) < NEAR_TITLE_MIN:
+        return False
+    digits = [ch for ch in one if ch.isdigit()]
+    if digits != [ch for ch in other if ch.isdigit()]:
+        return False
+    return SequenceMatcher(None, one, other).ratio() >= NEAR_TITLE_RATIO
+
+
 def _closest(
     files: Iterable[tuple[str, float]],
     length: float,
@@ -503,12 +559,20 @@ class _AlbumSongs:
         # A file at its track number, under its title's spelling and its
         # song key (both, see other_version).
         self._at_place: dict[tuple[int, str], list[tuple[str, float]]] = {}
+        # By track number: the file, its length and its title before any
+        # brackets (see same_at_its_place).
+        self._by_number: dict[int, list[tuple[str, float, str]]] = {}
         for row in rows:
             file = str(row.get('file') or '').replace('\\', '/')
             if not file:
                 continue
             held = (file, _length(row.get('duration')))
             place = _place(row.get('track_number'))
+            if place:
+                self._by_number.setdefault(place, []).append((
+                    *held,
+                    _base_title(row.get('title')),
+                ))
             key = song_identity({
                 'artists': row.get('artist'),
                 'name': row.get('title'),
@@ -576,6 +640,30 @@ class _AlbumSongs:
             taken,
         )
 
+    def same_at_its_place(
+        self, song: dict[str, Any], taken: Collection[str]
+    ) -> Optional[str]:
+        """The album's file at *song*'s own track number, within
+        :data:`SAME_PLACE_SECONDS` of its length, whose title resembles
+        the song's (:func:`_near_titles`), else ``None``: a typo in the
+        tag, or a bracket only one side has. Both lengths must be known.
+        Never one of *taken*."""
+
+        length = _length(song.get('duration'))
+        number = _place(song.get('track_number'))
+        if length <= 0 or not number:
+            return None
+        title = _base_title(song.get('name'))
+        close = [
+            (abs(other - length), file)
+            for file, other, name in self._by_number.get(number, ())
+            if file not in taken
+            and other > 0
+            and abs(other - length) <= SAME_PLACE_SECONDS
+            and _near_titles(title, name)
+        ]
+        return min(close)[1] if close else None
+
 
 def _joining_fields(album: dict[str, Any]) -> dict[str, Any]:
     """The song fields that make a download a track of *album*: its title,
@@ -614,13 +702,15 @@ def rank_editions(
     for edition in editions:
         found = [songs.file_for(song) for song in edition['tracks']]
         files = {file for file in found if file}
-        for index, song in enumerate(edition['tracks']):
-            if not found[index]:
-                # Spelled differently in the tag; only a file that is
-                # none of the edition's other songs.
-                found[index] = songs.spelled_alike(song, files)
-                if found[index]:
-                    files.add(found[index])
+        # Spelled differently in the tag, then a near title at the song's
+        # place and length; only a file that is none of the edition's
+        # other songs.
+        for alike in (songs.spelled_alike, songs.same_at_its_place):
+            for index, song in enumerate(edition['tracks']):
+                if not found[index]:
+                    found[index] = alike(song, files)
+                    if found[index]:
+                        files.add(found[index])
         tracks: list[dict[str, Any]] = []
         # Files that are a missing song in another version: one each.
         others: set[str] = set()
