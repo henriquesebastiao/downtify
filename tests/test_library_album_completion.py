@@ -314,6 +314,42 @@ def test_a_title_without_letters_or_digits_still_counts(library):
     assert _owned(candidate) == ['#', '...']
 
 
+def test_a_song_at_its_place_and_length_counts_under_a_near_title(library):
+    library.extend([
+        # One letter off in the tag ("Reven Hill" for "Raven Hill").
+        _row('Risengson', 298.3, track_number=2),
+        # The bonus track the catalogue names by its version.
+        _row('Teardrop (Bonus Track)', 330.4, track_number=3),
+    ])
+    edition = _edition(
+        '1',
+        ALBUM,
+        [('Angel', 379), ('Risingson', 298), ('Teardrop (Hellenic Mix)', 330)],
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == ['Risingson', 'Teardrop (Hellenic Mix)']
+    assert candidate['owned_count'] == 2
+
+
+@pytest.mark.parametrize(
+    ('song', 'title', 'duration', 'number'),
+    [
+        ('Risingson', 'Risengson', 302.5, 2),  # more than a few seconds off
+        ('Risingson', 'Risengson', 298, 5),  # at another track number
+        ('Risingson', 'Risengson', 0, 2),  # length unknown
+        ('Risingson', 'Dissolved Girl', 298, 2),  # another title
+        ('Part 1', 'Part 2', 298, 2),  # one letter off, but a number
+    ],
+)
+def test_a_near_title_needs_its_place_and_length(
+    library, song, title, duration, number
+):
+    library.append(_row(title, duration, track_number=number))
+    edition = _edition('1', ALBUM, [('Angel', 379), (song, 298)])
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == []
+
+
 def test_a_title_spelled_another_way_still_counts(library):
     library.extend([
         # Tagged with the version twice, in two catalogues' spellings.
