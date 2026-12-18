@@ -78,6 +78,14 @@
             <UiBadge v-if="flaggedReason(row.kind)" tone="warn">
               {{ t(flaggedReason(row.kind)) }}
             </UiBadge>
+            <UiIconButton
+              icon="film"
+              :label="
+                t('upgrade.videoChoose', { name: row.song_title || row.file })
+              "
+              :disabled="!!busy"
+              @click="choose(row)"
+            />
             <a
               v-if="row.video_id"
               :href="`https://www.youtube.com/watch?v=${row.video_id}`"
@@ -147,10 +155,13 @@ import { computed, ref, watch } from 'vue'
 import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
+import UiIconButton from '/src/components/ui/UiIconButton.vue'
 import UiModal from '/src/components/ui/UiModal.vue'
 import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import { flaggedReason, pickFiles } from '/src/lib/upgrade'
+import { normalizeTrack } from '/src/lib/library'
 import API from '/src/model/api'
+import { useChooseMusicVideo } from '/src/model/chooseMusicVideo'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({ open: { type: Boolean, default: false } })
@@ -234,6 +245,20 @@ async function act(name, call) {
 }
 
 const keep = () => act('keep', API.keepFlaggedMusicVideos)
+
+// The right video, picked by hand: a chosen video is kept, so the row goes.
+const chooser = useChooseMusicVideo()
+function choose(row) {
+  chooser.open(
+    normalizeTrack({
+      file: row.file,
+      title: row.song_title,
+      artist: row.song_artist,
+      album: row.album,
+    }),
+    { onSaved: (file) => drop([file]) }
+  )
+}
 
 async function remove(lookAgain) {
   const files = await act(

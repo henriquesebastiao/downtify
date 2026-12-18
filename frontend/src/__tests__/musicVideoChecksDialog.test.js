@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import * as Vue from 'vue'
-import { createRenderer, h, markRaw, nextTick } from 'vue'
-import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
+import {
+  elementStub,
+  findAll,
+  forClient,
+  mount,
+  settle,
+  textOf,
+} from './support/clientRender'
 
 const mocks = vi.hoisted(() => ({
   api: {
@@ -10,135 +15,34 @@ const mocks = vi.hoisted(() => ({
     keepFlaggedMusicVideos: vi.fn(),
   },
 }))
-// Child components: plain elements, so their props and listeners land on
-// the element (attribute fallthrough) and the tests can call them.
-const stubs = vi.hoisted(() => {
-  const element = (tag) => ({
-    default: {
-      inheritAttrs: true,
-      render() {
-        const slots = this.$slots || {}
-        const children = [slots.default?.(), slots.footer?.()]
-          .flat()
-          .filter(Boolean)
-        return globalThis.__vueH(tag, null, children)
-      },
-    },
-  })
-  return { element }
-})
-globalThis.__vueH = h
 vi.mock('/src/model/api', () => ({ default: mocks.api }))
-vi.mock('/src/components/ui/AppIcon.vue', () => stubs.element('icon'))
-vi.mock('/src/components/ui/UiBadge.vue', () => stubs.element('badge'))
-vi.mock('/src/components/ui/UiButton.vue', () => stubs.element('button'))
-vi.mock('/src/components/ui/UiModal.vue', () => stubs.element('modal'))
-vi.mock('/src/components/ui/UiSkeletonRows.vue', () =>
-  stubs.element('skeleton')
-)
+vi.mock('/src/components/ui/AppIcon.vue', () => elementStub('icon'))
+vi.mock('/src/components/ui/UiBadge.vue', () => elementStub('badge'))
+vi.mock('/src/components/ui/UiButton.vue', () => elementStub('button'))
+vi.mock('/src/components/ui/UiIconButton.vue', () => elementStub('button'))
+vi.mock('/src/components/ui/UiModal.vue', () => elementStub('modal'))
+vi.mock('/src/components/ui/UiSkeletonRows.vue', () => elementStub('skeleton'))
 
 import Dialog from '../components/maintenance/MusicVideoChecksDialog.vue'
+import { useChooseMusicVideo } from '/src/model/chooseMusicVideo'
 import dialogSource from '../components/maintenance/MusicVideoChecksDialog.vue?raw'
-
-// Vitest builds the component for the server here (Node, no DOM): give it
-// back its template as a browser render function.
-function forClient(component, source) {
-  const filename = component.__file
-  const { descriptor } = parse(source, { filename })
-  const { bindings } = compileScript(descriptor, { id: filename })
-  const { code } = compileTemplate({
-    source: descriptor.template.content,
-    filename,
-    id: filename,
-    compilerOptions: {
-      mode: 'function',
-      prefixIdentifiers: true,
-      bindingMetadata: bindings,
-    },
-  })
-  const render = new Function('Vue', code)({
-    ...Vue,
-    Transition: (_, { slots }) => slots.default?.(),
-  })
-  return { ...component, ssrRender: undefined, render }
-}
 
 const client = forClient(Dialog, dialogSource)
 
-function element(tag) {
-  const node = { tag, props: {}, children: [], parent: null, listeners: {} }
-  node.addEventListener = (type, fn) => (node.listeners[type] = fn)
-  node.removeEventListener = (type) => delete node.listeners[type]
-  return markRaw(node)
-}
-
-function findAll(node, test, found = []) {
-  if (test(node)) found.push(node)
-  for (const child of node.children || []) findAll(child, test, found)
-  return found
-}
-
-function textOf(node) {
-  if (node.text !== undefined) return node.text
-  return (node.children || []).map(textOf).join('')
-}
-
-function mount(props) {
-  const nodeOps = {
-    createElement: element,
-    createText: (text) => ({ text, parent: null }),
-    createComment: (text) => ({ comment: text, parent: null }),
-    setText: (node, text) => (node.text = text),
-    setElementText: (node, text) => (node.children = [{ text, parent: node }]),
-    parentNode: (node) => node.parent,
-    nextSibling: (node) =>
-      node.parent?.children[node.parent.children.indexOf(node) + 1] || null,
-    insert(child, parent, anchor) {
-      nodeOps.remove(child)
-      const at = anchor ? parent.children.indexOf(anchor) : -1
-      if (at >= 0) parent.children.splice(at, 0, child)
-      else parent.children.push(child)
-      child.parent = parent
-    },
-    remove(child) {
-      const siblings = child.parent?.children
-      if (siblings) siblings.splice(siblings.indexOf(child), 1)
-      child.parent = null
-    },
-  }
-  const patchProp = (el, key, _prev, next) => {
-    if (next === null || next === undefined) delete el.props[key]
-    else el.props[key] = next
-  }
-  const root = element('root')
-  const app = createRenderer({ ...nodeOps, patchProp }).createApp({
-    render: () => h(client, props),
-  })
-  app.provide(Vue.ssrContextKey, {})
-  app.mount(root)
+function open(props) {
+  const dialog = mount(client, props)
   return {
-    root,
-    button: (label) =>
-      findAll(
-        root,
-        (n) => n.tag === 'button' && textOf(n).trim().startsWith(label)
-      )[0],
+    ...dialog,
     selectAll: () =>
       findAll(
-        root,
+        dialog.root,
         (n) =>
           n.tag === 'input' &&
           n.props.type === 'checkbox' &&
           textOf(n.parent).includes('Select all')
       )[0],
-    badges: () => findAll(root, (n) => n.tag === 'badge').map(textOf),
-    text: () => textOf(root),
-    unmount: () => app.unmount(),
+    badges: () => findAll(dialog.root, (n) => n.tag === 'badge').map(textOf),
   }
-}
-
-const settle = async () => {
-  for (let i = 0; i < 4; i += 1) await nextTick()
 }
 
 const FLAGGED = [
@@ -168,7 +72,7 @@ function opened(onLookup = vi.fn(), onChanged = vi.fn()) {
   mocks.api.getFlaggedMusicVideos.mockResolvedValue({
     data: { total: 2, flagged: FLAGGED },
   })
-  return mount({ open: true, onLookup, onChanged })
+  return open({ open: true, onLookup, onChanged })
 }
 
 describe('MusicVideoChecksDialog', () => {
@@ -245,6 +149,36 @@ describe('MusicVideoChecksDialog', () => {
 
     expect(dialog.text()).toContain('Music videos are not available')
     expect(dialog.text()).toContain('Meine Lieben (Drum Playthrough)')
+    dialog.unmount()
+  })
+
+  it('lets the video be chosen by hand, and drops the row once it is', async () => {
+    const onChanged = vi.fn()
+    const dialog = opened(vi.fn(), onChanged)
+    await settle()
+
+    findAll(
+      dialog.root,
+      (n) =>
+        n.tag === 'button' &&
+        n.props.label === 'Choose the video for Meine Lieben'
+    )[0].props.onClick()
+    await settle()
+
+    const chooser = useChooseMusicVideo()
+    expect(chooser.track.value).toMatchObject({
+      file: 'a.mp3',
+      title: 'Meine Lieben',
+      artist: 'Kanonenfieber',
+      album: 'Soldatenschicksale',
+    })
+    chooser.saved('a.mp3')
+    await settle()
+
+    expect(dialog.text()).not.toContain('Meine Lieben (Drum Playthrough)')
+    expect(dialog.text()).toContain('Heile, Heile Segen (Official Audio)')
+    expect(onChanged).toHaveBeenCalled()
+    chooser.close()
     dialog.unmount()
   })
 })
