@@ -8,6 +8,7 @@ import {
   lengthLine,
   noteKey,
   reasonKey,
+  statusLine,
   sureReasons,
   whyKey,
 } from '/src/lib/wrongSongs'
@@ -54,6 +55,26 @@ describe('Wrong songs wording', () => {
     }
     expect(lengthLine(row)).toEqual({ file: '3:59', song: '3:20' })
     expect(lengthLine({ ...row, reasons: ['clean'] })).toBeNull()
+  })
+
+  it('says the running job, or the last check with the live count', () => {
+    const status = {
+      ever_checked: true,
+      last_checked_at: 1,
+      counts: { suspect: 2 },
+      check: { state: 'idle' },
+      listen: { state: 'running', done: 1, total: 4 },
+    }
+    expect(statusLine(status, { suspect: 1 })).toEqual({
+      key: 'wrongSongs.running.listen',
+      params: { done: 1, total: 4 },
+    })
+    status.listen.state = 'done'
+    // After a decision the list's count moved; the status is older.
+    expect(statusLine(status, { suspect: 1 }).params.count).toBe(1)
+    expect(statusLine({ ever_checked: false }, {}).key).toBe(
+      'wrongSongs.neverChecked'
+    )
   })
 
   it('shows the first-run intro only before any check and until dismissed', () => {

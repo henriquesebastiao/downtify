@@ -208,6 +208,7 @@ import {
   lengthLine,
   noteKey,
   reasonKey,
+  statusLine,
   sureReasons,
   whyKey,
 } from '/src/lib/wrongSongs'
@@ -256,22 +257,8 @@ const tabCount = computed(
 const running = (which) => status.value?.[which]?.state === 'running'
 
 const progressLine = computed(() => {
-  const s = status.value
-  if (!s) return ''
-  for (const which of ['check', 'listen', 'replace']) {
-    if (running(which)) {
-      return t(`wrongSongs.running.${which}`, {
-        done: s[which].done || 0,
-        total: s[which].total || 0,
-      })
-    }
-  }
-  if (!s.ever_checked) return t('wrongSongs.neverChecked')
-  const date = new Date((s.last_checked_at || 0) * 1000)
-  return t('wrongSongs.lastCheck', {
-    when: Number.isNaN(date.getTime()) ? '' : date.toLocaleString(),
-    count: s.counts?.suspect || 0,
-  })
+  const line = statusLine(status.value, counts.value)
+  return line ? t(line.key, line.params) : ''
 })
 
 async function act(which, call) {

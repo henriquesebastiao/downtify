@@ -49,3 +49,31 @@ export function introVisible(status, dismissed) {
   if (!status || dismissed || status.ever_checked) return false
   return status.check?.state !== 'running'
 }
+
+const RUNS = ['check', 'listen', 'replace']
+
+/** The line next to the buttons, as a locale key and its params: the job
+ * that is running, else the last check with the list's own count (it
+ * moves with each decision; the status is read less often). */
+export function statusLine(status, counts) {
+  if (!status) return null
+  for (const which of RUNS) {
+    const run = status[which]
+    if (run?.state === 'running') {
+      return {
+        key: `wrongSongs.running.${which}`,
+        params: { done: run.done || 0, total: run.total || 0 },
+      }
+    }
+  }
+  if (!status.ever_checked)
+    return { key: 'wrongSongs.neverChecked', params: {} }
+  const date = new Date((status.last_checked_at || 0) * 1000)
+  return {
+    key: 'wrongSongs.lastCheck',
+    params: {
+      when: Number.isNaN(date.getTime()) ? '' : date.toLocaleString(),
+      count: counts?.suspect ?? status.counts?.suspect ?? 0,
+    },
+  }
+}
