@@ -1516,11 +1516,60 @@ export default {
     partial:
       '일부 에디션을 읽지 못했습니다. 모두 보려면 나중에 다시 시도하세요.',
     inLibrary: '라이브러리에 있음',
+    otherVersion: '{listed} 대신 {have}: 라이브러리에 다른 버전이 있음',
+    otherVersionCount: {
+      one: '{count}곡은 다른 버전',
+      other: '{count}곡은 다른 버전',
+    },
+    otherVersionHint:
+      '다른 버전: 이 곡은 이 앨범의 해당 트랙 번호에 있지만 길이가 다릅니다(뮤직비디오 음원인 경우가 많습니다). 다운로드하면 이 파일 옆에 추가되므로 선택되어 있지 않습니다. 대신 관리자가 파일의 음원을 교체할 수 있습니다.',
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
     notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
     notFoundBody:
       'Deezer와 YouTube Music 모두 {artist}의 {album}을(를) 제공하지 않습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
     failed: '이 앨범을 조회하지 못했습니다',
+    compare: {
+      open: '비교',
+      label: '{title}의 두 버전 비교',
+      mine: '내 라이브러리',
+      album: '앨범 ({source})',
+      titleLabel: '제목',
+      length: '길이',
+      format: '형식',
+      origin: '출처',
+      notDownloaded: '다운로드 안 됨',
+      fromYoutube: 'YouTube 동영상',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: '알 수 없음',
+      replaced: {
+        youtube: 'YouTube에서 직접 교체됨',
+        soundcloud: 'SoundCloud에서 직접 교체됨',
+        file: '파일로 직접 교체됨',
+        disk: '디스크에서 직접 교체됨',
+      },
+      playMine: '내 버전',
+      playAlbum: '앨범 버전',
+      albumHint:
+        '앨범 버전은 재생할 때 YouTube Music에서 찾아 전체를 불러오므로 원하는 곳으로 이동할 수 있습니다.',
+      searching: 'YouTube Music에서 앨범 버전을 찾는 중…',
+      noAlbumVersion: 'YouTube Music에 이 길이의 앨범 버전이 없습니다.',
+      albumFailed: '앨범 버전을 불러오지 못했습니다. 다시 시도하세요.',
+      mineFailed: '내 파일을 재생하지 못했습니다.',
+      libraryOnly:
+        '라이브러리 전용 모드: 여기서는 앨범 버전을 재생할 수 없습니다.',
+      position: '위치',
+      sameSecond: '전환하면 같은 초부터 이어서 재생합니다.',
+      longer:
+        '내 버전이 {time} 더 깁니다: 뮤직비디오의 인트로나 아웃트로인 경우가 많습니다.',
+      shorter:
+        '내 버전이 {time} 더 짧습니다: 라디오 또는 싱글 편집본인 경우가 많습니다.',
+      sameLength: '두 버전의 길이가 거의 같습니다: 차이를 들어 보세요.',
+      keep: '내 버전 유지',
+      replace: '교체…',
+      keptToast: '{title}의 내 버전을 유지합니다.',
+      kept: '내 버전 유지됨',
+      compareAgain: '다시 비교',
+    },
   },
   artist: {
     guest: '게스트',
@@ -4085,6 +4134,7 @@ export default {
       },
       count: {
         incomplete: '불완전: {count}',
+        to_check: '확인 필요: {count}',
         complete: '완전: {count}',
         not_found: '찾을 수 없음: {count}',
         failed: '확인 못 함: {count}',
@@ -4132,6 +4182,18 @@ export default {
       skippedOwned: '확인 이후 이미 라이브러리에 있음: {count}.',
       failedAlbums: '대기열에 추가 안 됨: {names}.',
       badge: '불완전 {count}개',
+      viewMissing: '빠진 곡 ({count})',
+      viewOther: '다른 버전 ({count})',
+      otherHint:
+        '이 앨범들의 해당 자리에 있지만 길이가 다른 곡입니다(뮤직비디오 음원인 경우가 많습니다). 여기서는 아무것도 다운로드하지 않습니다. 두 버전을 비교한 뒤 내 버전을 유지하거나 교체하세요.',
+      otherListLabel: '다른 버전의 곡이 있는 앨범',
+      compare: '비교',
+      kept: {
+        one: '내 버전으로 유지: {count}곡',
+        other: '내 버전으로 유지: {count}곡',
+      },
+      compareAgain: '다시 비교',
+      badgeToCheck: '{count}개 확인 필요',
       error: {
         albums_not_listed: '마지막 확인에 없음',
         albums_not_in_library: '더 이상 라이브러리에 없음',

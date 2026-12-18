@@ -1547,9 +1547,38 @@ Album tiles for **Library → Albums**: title, artist, year, added, duration, si
 }
 ```
 
-An edition is a listing with the same artist and title once edition suffixes like `(Deluxe Edition)` are dropped (at most 5; two listings with the same title and track list are one). `owned_count` is how many of the album's own files the edition holds, and a track is `owned`, with the `library_file` holding it, only when the library has it **on this album**: the same ISRC, or the same lead artist and title and a length within 10 seconds (the song key alone when a length is unknown) — the copy on another album, a live version or a remix doesn't count. Only files the caller can see count. The first candidate holds the most; on a tie, the one whose track count is closest to the album's. Tracks are song rows ready for [`POST /api/download/batch`](#post-apidownloadbatch), already carrying the library album's `album_name`, `album_artist`, `compilation` and year (with the edition's track numbers), so a download joins the album instead of starting another one; drop `owned` and `library_file` before sending them.
+An edition is a listing with the same artist and title once edition suffixes like `(Deluxe Edition)` are dropped (at most 5; two listings with the same title and track list are one). `owned_count` is how many of the album's own files the edition holds, and a track is `owned`, with the `library_file` holding it, only when the library has it **on this album**: the same ISRC, or the same lead artist and title and a length within 10 seconds (the song key alone when a length is unknown), or a file at the track's own track number with a length within 3 seconds whose title before any brackets is the same or a letter or two off — the copy on another album, a live version or a remix doesn't count. A track that isn't owned carries `other_version` when the album has it **in another version**: a file at the track's own track number, under the same title (compared as words, so a version named twice or a guest credited differently is the same title, or by lead artist and title without `(feat. …)` / `(with …)`, so guests credited on one side only are too; `Live` or `Remix` on one side only makes it another recording), whose length is more than 10 seconds off. Such a track is neither owned nor missing: clients leave it unpicked and offer to compare the two versions. `other_version` says what the comparison shows of the file:
+
+```json
+{
+  "library_file": "Massive Attack/Mezzanine/Massive Attack - Risingson.opus",
+  "duration": 313.4,
+  "title": "Risingson",
+  "codec": "opus",
+  "bitrate": 160000,
+  "sample_rate": 48000,
+  "source": {
+    "kind": "youtube",
+    "id": "dQw4w9WgXcQ",
+    "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "replaced": ""
+  }
+}
+```
+
+`title`, `codec`, `bitrate` (bits per second) and `sample_rate` (Hz) are what the library reads from the file (`null` when unknown). `source` is where Downtify got its audio: `kind` `youtube` with the video `id`, `link` with the page's `url` (a SoundCloud page, say), or `""`; `replaced` how an admin replaced it by hand (`youtube`, `soundcloud`, `file`, `disk`, or `""`). `source` is `null` when Downtify recorded neither. The album's own version isn't sent: the web app finds it on YouTube Music (a `songs` search by artist, title and length, or the edition's own video id for a YouTube Music edition) when it is first played, and streams it through [`GET /api/stream/file`](#get-apistreamfile). After comparing, an admin keeps the file ([`POST /api/library/albums/kept-versions`](#post-apilibraryalbumskept-versions)) — the track then comes back `owned`, with `library_file` and `"kept_version": true` — or replaces its audio ([`POST /api/library/replace`](#post-apilibraryreplace)). Only files the caller can see count. The first candidate holds the most; on a tie, the one whose track count is closest to the album's. Tracks are song rows ready for [`POST /api/download/batch`](#post-apidownloadbatch), already carrying the library album's `album_name`, `album_artist`, `compilation` and year (with the edition's track numbers), so a download joins the album instead of starting another one; drop `owned`, `library_file`, `kept_version` and `other_version` before sending them.
 
 `candidates` is `[]` when no catalogue lists the album. `partial` is `true` when some editions couldn't be read (Deezer unreachable while YouTube Music answered, an edition's tracks failing); a complete answer is kept for 30 days (7 days when no catalogue lists the album; shared with the Doctor's **Incomplete albums** check, see `downtify/library/album_editions.py`), so asking again doesn't ask Deezer again. `400` without `artist` or `album`, `404` when the album isn't in the caller's library, `502` when Deezer can't be reached and YouTube Music has nothing either, `409` in [library-only mode](features/library-only.md).
+
+### `POST /api/library/albums/kept-versions`
+
+Admin-only. **Keep mine**, after comparing a song the album has in another version: the library file counts as the album's song from then on, in [`GET /api/library/albums/complete`](#get-apilibraryalbumscomplete) and in the Doctor's **Incomplete albums** check (a check already made counts it when `GET /api/doctor` reads it). Body: `{"file": "…", "artist": "…", "album": "…", "title": "…"}`, `file` as [`GET /tracks`](#get-tracks) lists it (`artist`, `album` and `title` are kept for the record). Answers `{"kept": true}`, or `false` when it was kept already; `400` without `file`, `404` when it isn't a library file.
+
+Kept files are remembered by path: a file that is moved, renamed or replaced is offered for comparing again. See `downtify/library/kept_versions.py`.
+
+### `DELETE /api/library/albums/kept-versions`
+
+Admin-only. Offers kept songs for comparing again: `{"files": ["…"]}` (1–500 paths) or `{"all": true}`. Answers `{"forgotten": 2}`; `400` with neither.
 
 ### `GET /api/library/artists`
 

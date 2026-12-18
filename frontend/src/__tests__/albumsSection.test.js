@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
     doctorAlbumsDownload: vi.fn(),
     doctorAlbumsIgnore: vi.fn(),
     doctorAlbumsIgnoreReset: vi.fn(),
+    forgetAlbumVersions: vi.fn(),
   },
   ui: { confirm: vi.fn(), toast: vi.fn() },
   push: vi.fn(),
@@ -37,6 +38,7 @@ vi.mock('vue-router', () => ({ useRouter: () => ({ push: mocks.push }) }))
 vi.mock('/src/components/ui/UiBadge.vue', () => stubs.element('badge'))
 vi.mock('/src/components/ui/UiButton.vue', () => stubs.element('button'))
 vi.mock('/src/components/ui/UiSelect.vue', () => stubs.element('select'))
+vi.mock('/src/components/ui/UiSegmented.vue', () => stubs.element('segmented'))
 vi.mock('/src/components/settings/SettingRow.vue', () =>
   stubs.element('setting-row')
 )
@@ -279,6 +281,92 @@ describe('AlbumsSection', () => {
     // Songs queued from the dialog show on the row.
     dialog.props.onQueued(1)
     expect(onUpdate.mock.calls.at(-1)[0].albums[0].queued).toBe(1)
+    section.unmount()
+  })
+
+  const settingLabels = (section) =>
+    findAll(section.root, (n) => n.tag === 'setting-row').map(
+      (n) => n.props.label
+    )
+
+  // "c" lacks songs and has one in another version; "d" only has one in
+  // another version: to check, not incomplete.
+  const withOthers = () => {
+    const base = found()
+    const c = {
+      ...base.albums[2],
+      verdict: 'incomplete',
+      other_version: 1,
+      other_at: [0],
+      other_files: ['C/c.mp3'],
+    }
+    const d = album('d', 0, {
+      verdict: 'to_check',
+      other_version: 1,
+      other_at: [1],
+      other_files: ['D/d.mp3'],
+    })
+    return {
+      ...base,
+      albums: [base.albums[0], base.albums[1], c],
+      to_check: [c, d],
+      counts: { ...base.counts, to_check: 1, other_versions: 2, kept: 0 },
+    }
+  }
+
+  it('compares songs in another version in their own view', async () => {
+    const section = mount({ found: withOthers() })
+    const toggle = findAll(section.root, (n) => n.tag === 'segmented')[0]
+    expect(toggle.props.options.map((o) => o.label)).toEqual([
+      'Missing songs (3)',
+      'Other versions (2)',
+    ])
+    expect(section.rows().map((r) => r.props.album.key)).toEqual([
+      'a',
+      'b',
+      'c',
+    ])
+
+    toggle.props['onUpdate:modelValue']('other')
+    await nextTick()
+    const rows = section.rows()
+    expect(rows.map((r) => [r.props.album.key, r.props.view])).toEqual([
+      ['c', 'other'],
+      ['d', 'other'],
+    ])
+    // Nothing to tick here.
+    expect(section.selectAll()).toBeUndefined()
+
+    rows[1].props.onReview()
+    await nextTick()
+    const dialog = findAll(section.root, (n) => n.tag === 'complete-album')[0]
+    expect(dialog.props.album).toEqual({ artist: 'Artist d', title: 'Album d' })
+    expect(dialog.props.focus).toBe('other')
+
+    // Kept in its own version: "d" is complete and leaves the list at once.
+    dialog.props.onKept('D/d.mp3')
+    await nextTick()
+    expect(section.rows().map((r) => r.props.album.key)).toEqual(['c'])
+    expect(settingLabels(section)).toContain('Kept in your version: 1 song')
+    // Compared again (undo): it is back.
+    dialog.props.onForgot('D/d.mp3')
+    await nextTick()
+    expect(section.rows().map((r) => r.props.album.key)).toEqual(['c', 'd'])
+    section.unmount()
+  })
+
+  it('offers every kept song for comparing again, then checks', async () => {
+    const onScan = vi.fn()
+    mocks.api.forgetAlbumVersions.mockResolvedValue({ data: { forgotten: 2 } })
+    const base = withOthers()
+    const section = mount({
+      found: { ...base, counts: { ...base.counts, kept: 2 } },
+      onScan,
+    })
+    expect(settingLabels(section)).toContain('Kept in your version: 2 songs')
+    await section.button('Compare them again').props.onClick()
+    expect(mocks.api.forgetAlbumVersions).toHaveBeenCalledWith({ all: true })
+    expect(onScan).toHaveBeenCalledWith({ min_songs: 2, compilations: true })
     section.unmount()
   })
 })

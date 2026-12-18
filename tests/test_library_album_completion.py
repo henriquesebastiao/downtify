@@ -6,6 +6,7 @@ Offline: Deezer and YouTube Music are stand-ins. See
 
 from __future__ import annotations
 
+import asyncio
 import shutil
 import subprocess
 from pathlib import Path
@@ -29,6 +30,7 @@ from downtify.library.catalog import (
     library_album_index,
     list_library_entries,
 )
+from downtify.library.kept_versions import KeptVersions
 from downtify.library.paths_cache import (
     invalidate_library_paths_cache,
     set_listing_refresh_fn,
@@ -195,6 +197,7 @@ def library(monkeypatch, tmp_path):
     )
     # No editions kept from another test (the server opens a real store).
     monkeypatch.setattr(app_state.state, 'album_editions', None)
+    monkeypatch.setattr(app_state.state, 'kept_versions', None)
     return rows
 
 
@@ -306,6 +309,42 @@ def test_a_title_without_letters_or_digits_still_counts(library):
     assert _owned(candidate) == ['#', '...']
 
 
+def test_a_song_at_its_place_and_length_counts_under_a_near_title(library):
+    library.extend([
+        # One letter off in the tag ("Reven Hill" for "Raven Hill").
+        _row('Risengson', 298.3, track_number=2),
+        # The bonus track the catalogue names by its version.
+        _row('Teardrop (Bonus Track)', 330.4, track_number=3),
+    ])
+    edition = _edition(
+        '1',
+        ALBUM,
+        [('Angel', 379), ('Risingson', 298), ('Teardrop (Hellenic Mix)', 330)],
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == ['Risingson', 'Teardrop (Hellenic Mix)']
+    assert candidate['owned_count'] == 2
+
+
+@pytest.mark.parametrize(
+    ('song', 'title', 'duration', 'number'),
+    [
+        ('Risingson', 'Risengson', 302.5, 2),  # more than a few seconds off
+        ('Risingson', 'Risengson', 298, 5),  # at another track number
+        ('Risingson', 'Risengson', 0, 2),  # length unknown
+        ('Risingson', 'Dissolved Girl', 298, 2),  # another title
+        ('Part 1', 'Part 2', 298, 2),  # one letter off, but a number
+    ],
+)
+def test_a_near_title_needs_its_place_and_length(
+    library, song, title, duration, number
+):
+    library.append(_row(title, duration, track_number=number))
+    edition = _edition('1', ALBUM, [('Angel', 379), (song, 298)])
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == []
+
+
 def test_a_title_spelled_another_way_still_counts(library):
     library.extend([
         # Tagged with the version twice, in two catalogues' spellings.
@@ -366,6 +405,264 @@ def test_a_file_is_not_borrowed_from_another_song_of_the_edition(library):
     (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
     assert [t['owned'] for t in candidate['tracks']] == [False, True]
     assert candidate['owned_count'] == 1
+
+
+# ── another version ─────────────────────────────────────────────────────
+
+
+def _other(candidate) -> dict[str, dict[str, Any]]:
+    return {
+        t['name']: t['other_version']
+        for t in candidate['tracks']
+        if t.get('other_version')
+    }
+
+
+def test_a_song_the_album_has_in_another_length_is_another_version(library):
+    # The audio of the official video where the album track belongs: the
+    # song's title at the song's track number, 13 s longer.
+    library.extend([
+        _row('Angel', 379, track_number=1),
+        _row('Risingson', 311.5, track_number=2),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['Angel']
+    assert candidate['owned_count'] == 1
+    assert _other(candidate) == {
+        'Risingson': {
+            'library_file': f'{ARTIST}/{ALBUM}/{ARTIST} - Risingson.mp3',
+            'duration': 311.5,
+            # What the Compare view shows; unknown here but the title.
+            'title': 'Risingson',
+            'codec': None,
+            'bitrate': None,
+            'sample_rate': None,
+            'source': None,
+        }
+    }
+    assert 'library_file' not in candidate['tracks'][1]
+
+
+RISINGSON = f'{ARTIST}/{ALBUM}/{ARTIST} - Risingson.mp3'
+
+
+def test_a_version_kept_after_comparing_is_the_albums_song(library):
+    library.extend([
+        _row('Angel', 379, track_number=1),
+        _row('Risingson', 311.5, track_number=2),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = complete_album(
+        LibraryContext(Path('.')),
+        ARTIST,
+        ALBUM,
+        lookup=catalogues.lookup(),
+        kept=frozenset({RISINGSON}),
+    )['candidates']
+    assert _owned(candidate) == ['Angel', 'Risingson']
+    assert candidate['owned_count'] == 2
+    risingson = candidate['tracks'][1]
+    assert risingson['library_file'] == RISINGSON
+    assert risingson['kept_version'] is True
+    assert _other(candidate) == {}
+
+
+def test_the_compare_view_learns_the_files_format_and_source(library):
+    library.append(
+        _row(
+            'Risingson',
+            311.5,
+            track_number=2,
+            codec='opus',
+            bitrate=160_000,
+            sample_rate=48000,
+        )
+    )
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    asked: list[str] = []
+
+    def source_of(file):
+        asked.append(file)
+        return {'kind': 'youtube', 'id': 'dQw4w9WgXcQ'}
+
+    (candidate,) = complete_album(
+        LibraryContext(Path('.')),
+        ARTIST,
+        ALBUM,
+        lookup=catalogues.lookup(),
+        source_of=source_of,
+    )['candidates']
+    other = _other(candidate)['Risingson']
+    assert (other['codec'], other['bitrate'], other['sample_rate']) == (
+        'opus',
+        160_000,
+        48000,
+    )
+    assert other['source'] == {'kind': 'youtube', 'id': 'dQw4w9WgXcQ'}
+    # Only the files in another version are asked about.
+    assert asked == [RISINGSON]
+
+
+def test_a_files_source_says_where_its_audio_came_from(monkeypatch):
+    class Sources:
+        def __init__(self, rows):
+            self.rows = rows
+
+        def get(self, file):
+            return self.rows.get(file)
+
+    monkeypatch.setattr(
+        app_state.state,
+        'download_sources',
+        Sources({
+            'a.opus': {'source': 'dQw4w9WgXcQ'},
+            'b.opus': {'source': 'https://soundcloud.com/band/song'},
+            'c.opus': {'source': 'not a source'},
+        }),
+    )
+    monkeypatch.setattr(
+        app_state.state,
+        'hand_replaced',
+        Sources({'c.opus': {'source': 'file'}}),
+    )
+    source = library_routes._file_source
+    assert source('a.opus') == {
+        'kind': 'youtube',
+        'id': 'dQw4w9WgXcQ',
+        'url': 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        'replaced': '',
+    }
+    assert source('b.opus')['url'] == 'https://soundcloud.com/band/song'
+    assert source('b.opus')['kind'] == 'link'
+    assert source('c.opus') == {
+        'kind': '',
+        'id': '',
+        'url': '',
+        'replaced': 'file',
+    }
+    assert source('d.opus') is None
+
+
+class _JsonRequest:
+    def __init__(self, body):
+        self.body = body
+
+    async def json(self):
+        return self.body
+
+
+def test_keep_mine_and_forgetting_it(library, monkeypatch, tmp_path):
+    library.append(_row('Risingson', 311.5, track_number=2))
+    monkeypatch.setattr(
+        library_routes, 'listing_for_request', lambda _ctx: library
+    )
+    store = KeptVersions(tmp_path / 'library.db')
+    monkeypatch.setattr(app_state.state, 'kept_versions', store)
+
+    def keep(body):
+        return asyncio.run(
+            library_routes.library_album_keep_version(_JsonRequest(body))
+        )
+
+    def forget(body):
+        return asyncio.run(
+            library_routes.library_album_forget_versions(_JsonRequest(body))
+        )
+
+    assert keep({'file': RISINGSON, 'album': ALBUM}) == {'kept': True}
+    assert keep({'file': '/' + RISINGSON}) == {'kept': False}
+    assert store.files() == {RISINGSON}
+    with pytest.raises(HTTPException) as caught:
+        keep({'file': f'{ARTIST}/{ALBUM}/elsewhere.mp3'})
+    assert caught.value.status_code == 404
+    with pytest.raises(HTTPException) as caught:
+        keep({'file': ''})
+    assert caught.value.status_code == 400
+    assert forget({'files': [RISINGSON]}) == {'forgotten': 1}
+    assert store.files() == frozenset()
+    keep({'file': RISINGSON})
+    assert forget({'all': True}) == {'forgotten': 1}
+    with pytest.raises(HTTPException) as caught:
+        forget({'files': []})
+    assert caught.value.status_code == 400
+
+
+def test_kept_versions_store(tmp_path):
+    store = KeptVersions(tmp_path / 'library.db', clock=lambda: 1000.0)
+    assert store.keep('a\\b.opus', artist='A', album='B', title='C')
+    assert not store.keep('/a/b.opus')
+    assert not store.keep(' ')
+    assert store.files() == {'a/b.opus'}
+    assert store.forget(['a/b.opus', 'x']) == 1
+    assert store.forget([]) == 0
+    assert store.forget_all() == 0
+
+
+def test_another_version_may_spell_its_title_another_way(library):
+    library.append(
+        _row(
+            'The Comeback (feat. Band & Guest of Band)', 268.5, track_number=1
+        )
+    )
+    edition = _edition(
+        '1', ALBUM, [('The Comeback (feat. Guest of Band)', 255)]
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert list(_other(candidate)) == ['The Comeback (feat. Guest of Band)']
+
+
+def test_another_version_may_credit_guests_the_album_leaves_out(library):
+    # The tag credits the guests, the catalogue doesn't, and the file is
+    # another recording (115 s shorter): still the song at its place.
+    library.append(
+        _row(
+            'Risingson (feat. Guest & Other Guest)',
+            200,
+            artist=f'{ARTIST}; Guest & Other Guest',
+            artists=[ARTIST, 'Guest & Other Guest'],
+            track_number=2,
+        )
+    )
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+    assert list(_other(candidate)) == ['Risingson']
+    assert _other(candidate)['Risingson']['duration'] == 200
+
+
+def test_the_same_title_elsewhere_on_the_album_is_not_its_version(library):
+    library.extend([
+        # At another track number: a reprise, a bonus take.
+        _row('Risingson', 340, track_number=7),
+        # No track number in the tag.
+        _row('Teardrop', 400),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+    assert _other(candidate) == {}
+
+
+def test_another_title_at_the_songs_place_is_not_its_version(library):
+    library.append(_row('Risingson (Live)', 340, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _other(candidate) == {}
+
+
+def test_another_song_of_the_edition_is_not_a_songs_other_version(library):
+    # Two bands on one album, each with an "Intro"; the file is the
+    # second one's, tagged as track 1.
+    library.append(
+        _row('Intro', 92, artist='Band B', artists=['Band B'], track_number=1)
+    )
+    edition = _edition('1', ALBUM, [('Intro', 60), ('Intro', 92)])
+    edition['tracks'][0]['artists'] = ['Band A']
+    edition['tracks'][1]['artists'] = ['Band B']
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert [t['owned'] for t in candidate['tracks']] == [False, True]
+    assert _other(candidate) == {}
 
 
 def _request(user_id: int, role: str = 'user') -> Request:
