@@ -1161,6 +1161,7 @@ export default {
     videoLookupNote:
       '这里不会下载或更改任何内容：查询只列出找到的音乐视频。之后由你选择下载哪些。',
     videoLyric: '歌词视频',
+    videoBesideLive: '与现场视频并存',
     videoArtistsNote: '只查询 设置 → 下载与文件 → 音乐视频 中指定艺人的歌曲。',
     music_video_check: '检查已保存的音乐视频',
     music_video_checkHint:
@@ -1193,6 +1194,12 @@ export default {
     music_video_files: '写入媒体服务器文件',
     music_video_filesHint:
       '在每个已保存的音乐视频旁写入 .nfo、海报和标签，供 Plex、Jellyfin 和 Kodi 使用。不会下载任何内容。',
+    music_video_live: '查找更多现场视频',
+    music_video_liveHint:
+      '对列表中艺术家已有音乐视频的每首歌再次查找现场演出，并把新的现场视频保存在旁边，每首歌最多 3 个。',
+    videoLiveButton: '查找更多现场视频',
+    videoLiveHint:
+      '现在执行每晚的查找：列表中艺术家已有视频的歌曲最多 100 首会被查找现场演出，艺术家或其厂牌发布的新现场视频会保存在旁边，每首歌最多 3 个。查过的歌曲一段时间内不会再次查询。',
     videoFilesButton: '写入媒体服务器文件',
     videoFilesAgainButton: '全部重新写入',
     videoFilesHint:
@@ -1737,6 +1744,10 @@ export default {
     lyrics: '歌词',
     karaoke: '卡拉OK',
     karaokeWindow: '在新窗口中打开',
+    liveVideo: '现场视频',
+    lyricVideo: '歌词视频',
+    officialVideo: '官方 MV',
+    videos: '视频',
     karaokeWindowBlocked:
       '浏览器阻止了新窗口。请允许 Downtify 弹出窗口后重试。',
     karaokeWaiting: '正在等待 Downtify 主窗口播放歌曲',
@@ -2410,6 +2421,12 @@ export default {
     musicVideoMediaFiles: '媒体服务器文件（Plex、Jellyfin、Kodi）',
     musicVideoMediaFilesHint:
       '在每个音乐视频旁放一个 Jellyfin、Kodi 和 Emby 会读取的 .nfo 文件和一张海报，并在 MP4 内写入歌曲的标签（MKV 不写标签）。使用默认文件名时，现场或歌词视频会按 Plex 的要求命名为“-live”或“-lyrics”。歌曲的标签改变时会重新写入。对于之前保存的视频，请在“维护”页面使用“写入媒体服务器文件”。关闭后，已写入的文件会保留。',
+    musicVideoAddOfficial: '只保存了现场视频时也下载官方 MV',
+    musicVideoAddOfficialHint:
+      '对于已保存视频是现场演出的录音室歌曲，维护页面上为旧歌曲查找音乐视频时也会查找它的官方 MV，并保存在现场视频旁边（现场视频改名为“-live”）。播放器播放官方 MV，并提供切换到现场视频。默认关闭：需要再下载一次并占用相应磁盘空间。',
+    musicVideoMoreLive: '每晚查找更多现场视频',
+    musicVideoMoreLiveHint:
+      '对于上面列表中艺术家已有音乐视频的歌曲：每晚会再次查找它们的现场演出，并把艺术家或其厂牌发布的新现场视频保存在视频旁边，每首歌最多 3 个现场视频，这样之后才上传的演出也能拿到。粉丝拍摄、演奏视频（playthrough）和歌词视频不会收录。列表中没有艺术家时什么也不做。默认关闭：每个视频都是一次下载，并占用磁盘空间。',
     searchGroup: '搜索',
     searchPlaceholder: '搜索设置',
     searchLabel: '搜索设置',
@@ -3365,6 +3382,9 @@ export default {
     otherVersion: '其他版本',
     otherLength: '视频 {video}，歌曲 {song}',
     adminOnly: '这首歌已有视频：只有管理员可以替换。',
+    target: '替换',
+    playing: '{video}（首先播放）',
+    addAnother: '都不替换：作为另一个视频添加',
     confirm: '使用这个视频',
   },
   backup: {

@@ -1243,13 +1243,33 @@ def _fetch_music_video(song: dict[str, Any], stored: str) -> Optional[str]:
 
 
 def _fetch_chosen_video(
-    song: dict[str, Any], stored: str, full: Path, video_id: str
+    song: dict[str, Any],
+    stored: str,
+    full: Path,
+    video_id: str,
+    *,
+    target: str = '',
 ) -> Optional[str]:
-    """Blocking: save the hand-picked video *video_id* as the music
-    video of the library song *stored* (at *full*)."""
+    """Blocking: save the hand-picked video *video_id* for the library
+    song *stored* (at *full*), in place of the video *target* names
+    (:func:`music_video.fetch_chosen`). Another video is named for what
+    its YouTube title says it is (network)."""
 
+    kind = title = ''
+    if target:
+        title = music_video.youtube_title(video_id)
+        kind = (
+            music_video.title_kind(
+                title, song.get('name'), names=[song.get('artist')]
+            )
+            if title
+            else ''
+        )
     ctx = app_state.library_context()
     return music_video.fetch_chosen(
+        target=target,
+        kind=kind,
+        video_title=title,
         video_id=video_id,
         song=song,
         stored=stored,
@@ -1292,13 +1312,14 @@ def _looks_up_video_for(song: dict[str, Any]) -> bool:
 
 
 async def save_chosen_music_video(
-    entry: dict[str, Any], video_id: str
+    entry: dict[str, Any], video_id: str, *, target: str = ''
 ) -> Optional[str]:
-    """Save the video *video_id* as the music video of the library song
-    *entry* (a listing row) and wait for it: the video's library path,
-    ``None`` when YouTube gave no file. Raises what the download raised
-    (yt-dlp errors) and :class:`LookupError` when the song's file is
-    gone."""
+    """Save the video *video_id* for the library song *entry* (a listing
+    row) - in place of the video it plays, or as *target* says
+    (:func:`music_video.fetch_chosen`) - and wait for it: the video's
+    library path, ``None`` when YouTube gave no file. Raises what the
+    download raised (yt-dlp errors) and :class:`LookupError` when the
+    song's file or the video *target* names is gone."""
 
     stored = str(entry.get('file') or '').replace('\\', '/')
     if state.downloader is None or state.music_videos is None:
@@ -1318,23 +1339,39 @@ async def save_chosen_music_video(
     future = music_video.submit_chosen(
         stored,
         video_id,
-        lambda: _fetch_chosen_video(song, stored, full, video_id),
+        lambda: _fetch_chosen_video(
+            song, stored, full, video_id, target=target
+        ),
     )
     return await asyncio.wrap_future(future)
 
 
 def note_chosen_video(
-    stored: str, video_id: str, song: dict[str, Any]
+    stored: str, video_id: str, song: dict[str, Any], *, target: str = ''
 ) -> None:
     """Blocking: the video *video_id* was chosen by hand for the library
     song *stored* (*song*: its listing row) and is saved. Keep it as it
     is: note what its YouTube title says it is (network), so a check
     never lists it; drop the song's pending find, so *Download all*
-    doesn't replace it; and mark the song looked up and checked. Never
-    raises: the video is saved either way."""
+    doesn't replace it; and mark the song looked up and checked. Another
+    of the song's videos (*target*) was noted as it was saved: only its
+    media server files are left. Never raises: the video is saved either
+    way."""
 
     store = state.music_videos
     if store is None:
+        return
+    if target:
+        try:
+            if store.video_id(stored) == video_id:
+                # It took the first place (an official video): a video
+                # found and waiting for *Download all* must not replace it.
+                store.forget_finds([stored])
+        except Exception:
+            logger.opt(exception=True).warning(
+                'Could not note the added music video of {}', stored
+            )
+        write_media_files(stored)
         return
     try:
         title = music_video.youtube_title(video_id)
@@ -1435,11 +1472,37 @@ def _write_media_files(store: Any, stored: str) -> str:
         genre=str(meta.get('genre') or ''),
     )
     video = _plex_named(store, stored, video, info.kind, ctx)
+    cover = extract_cover_art(song)[0]
+    tagged = _write_video_files(store, video, info, cover, row, ctx)
+    # The song's other videos (the live one beside the official video)
+    # are named for their kind already.
+    for extra in store.extras(stored):
+        path = resolve_library_video(extra['video'], ctx)
+        if path is None:
+            continue
+        other = dataclasses.replace(
+            info, kind=extra['kind'], video_id=extra['video_id']
+        )
+        if _write_video_files(store, path, other, cover, extra, ctx) == (
+            music_video_files.TAG_FAILED
+        ):
+            tagged = music_video_files.TAG_FAILED
+    return tagged
+
+
+def _write_video_files(
+    store: Any,
+    video: Path,
+    info: Any,
+    cover: Optional[bytes],
+    row: dict[str, str],
+    ctx: Any,
+) -> str:
+    """*video*'s MP4 tags (and those of its hard links), then its .nfo
+    and poster; what came of the tags."""
+
     tagged = music_video_files.tag_video(
-        video,
-        info,
-        extract_cover_art(song)[0],
-        links=_shared_with(store, row['video_id'], ctx),
+        video, info, cover, links=_shared_with(store, row['video_id'], ctx)
     )
     # After the tags: they change the file the poster is taken from.
     poster, seconds = _poster_of(video, row['crop'])

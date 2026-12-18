@@ -1263,6 +1263,7 @@ export default {
     videoLookupNote:
       'Rien n’est téléchargé ni modifié ici : la recherche se contente de lister les clips trouvés. Vous choisissez ensuite lesquels télécharger.',
     videoLyric: 'Vidéo avec paroles',
+    videoBesideLive: 'À côté de la vidéo live',
     videoArtistsNote:
       'Seuls les titres des artistes indiqués dans Paramètres → Téléchargements et fichiers → Clips vidéo sont recherchés.',
     music_video_check: 'Vérifier les clips enregistrés',
@@ -1296,6 +1297,12 @@ export default {
     music_video_files: 'Écrire les fichiers pour serveurs multimédias',
     music_video_filesHint:
       'Écrit le .nfo, l’affiche et les tags à côté de chaque clip enregistré, pour Plex, Jellyfin et Kodi. Rien n’est téléchargé.',
+    music_video_live: 'Chercher d’autres vidéos live',
+    music_video_liveHint:
+      'Recherche de nouveau sur scène chaque morceau des artistes de la liste qui a son clip et enregistre les nouvelles vidéos live à côté, jusqu’à 3 par morceau.',
+    videoLiveButton: 'Chercher d’autres vidéos live',
+    videoLiveHint:
+      'Fait maintenant ce que fait la recherche de nuit : jusqu’à 100 morceaux des artistes de la liste qui ont leur vidéo sont recherchés sur scène, et les nouvelles vidéos live de l’artiste ou de son label sont enregistrées à côté, jusqu’à 3 par morceau. Un morceau déjà regardé n’est pas redemandé avant un moment.',
     videoFilesButton: 'Écrire les fichiers pour serveurs multimédias',
     videoFilesAgainButton: 'Tout réécrire',
     videoFilesHint:
@@ -1901,6 +1908,10 @@ export default {
     lyrics: 'Paroles',
     karaoke: 'Karaoké',
     karaokeWindow: 'Ouvrir dans une nouvelle fenêtre',
+    liveVideo: 'Vidéo live',
+    lyricVideo: 'Vidéo lyrics',
+    officialVideo: 'Clip officiel',
+    videos: 'Vidéos',
     karaokeWindowBlocked:
       'Le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pop-up pour Downtify et réessayez.',
     karaokeWaiting:
@@ -2637,6 +2648,13 @@ export default {
       'Fichiers pour serveurs multimédias (Plex, Jellyfin, Kodi)',
     musicVideoMediaFilesHint:
       'À côté de chaque clip : un fichier .nfo et une affiche que lisent Jellyfin, Kodi et Emby, et les tags du titre dans le MP4 (un MKV n’a pas de tags). Avec le nom de fichier par défaut, une vidéo live ou lyric s’appelle « -live » ou « -lyrics », comme Plex l’attend. Ils sont réécrits quand les tags du titre changent. Pour les vidéos enregistrées avant : « Écrire les fichiers pour serveurs multimédias » sur la page Maintenance. Le désactiver garde les fichiers déjà écrits.',
+    musicVideoAddOfficial:
+      'Charger aussi le clip officiel quand seule une vidéo live est enregistrée',
+    musicVideoAddOfficialHint:
+      'Pour un titre studio dont la vidéo enregistrée est une prestation live, la recherche de clips pour les anciens titres sur la page Maintenance cherche aussi son clip officiel et l’enregistre à côté de la vidéo live (renommée « -live »). Le lecteur joue le clip officiel et propose la vidéo live. Désactivé par défaut : cela demande un second téléchargement et l’espace disque correspondant.',
+    musicVideoMoreLive: 'Chercher d’autres vidéos live chaque nuit',
+    musicVideoMoreLiveHint:
+      'Pour les morceaux des artistes de la liste ci-dessus qui ont leur clip : chaque nuit, ils sont recherchés de nouveau sur scène, et les nouvelles vidéos live de l’artiste ou de son label sont enregistrées à côté du clip, jusqu’à 3 vidéos live par morceau, si bien qu’un concert mis en ligne plus tard arrive quand même. Les enregistrements de fans, les playthroughs et les lyric videos restent dehors. Sans artiste dans la liste, rien ne se passe. Désactivé par défaut : chaque vidéo est un téléchargement et prend de la place sur le disque.',
     searchGroup: 'Recherche',
     searchPlaceholder: 'Rechercher dans les paramètres',
     searchLabel: 'Rechercher dans les paramètres',
@@ -3652,6 +3670,9 @@ export default {
     otherVersion: 'Autre version',
     otherLength: 'Dure {video}, le titre {song}',
     adminOnly: 'Ce titre a déjà une vidéo : seul un admin peut la remplacer.',
+    target: 'À la place de',
+    playing: '{video}, lu en premier',
+    addAnother: 'Aucune : l’ajouter comme autre vidéo',
     confirm: 'Utiliser cette vidéo',
   },
   backup: {

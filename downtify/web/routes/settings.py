@@ -380,6 +380,8 @@ async def update_settings_endpoint(
                 'download_music_videos',
                 'music_video_lyric_videos',
                 'music_video_media_files',
+                'music_video_add_official',
+                'music_video_more_live',
             }:
                 state.settings[key] = raw_value is True
             elif key == 'music_video_artists':

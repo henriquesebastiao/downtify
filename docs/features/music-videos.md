@@ -17,8 +17,9 @@ In **Settings → Downloads & files → Music videos** (admins), turn on **Downl
 - **Lyric videos too** — off by default: only music videos are saved. Turned on, a song that has no music video gets its lyric video instead; a music video still comes first when there is one.
 - **Files for media servers (Plex, Jellyfin, Kodi)** — off by default. Turned on, every video gets an `.nfo`, a poster and the song's tags, and a live or lyric video Plex's name for it: see [Media servers](#media-servers-plex-jellyfin-kodi).
 - **Only for these artists** — leave it empty for every artist. With names in it, only songs by one of them get a video: a song counts when any of its artists, or its album artist, is on the list, whatever the case. Click into the field to pick from the artists on your [Monitor](playlist-monitor.md#artist-watch) list; typing narrows them down, **Enter** adds the marked one, and each added artist shows as a chip with an **×** to take it out again (so does **Backspace** in the empty field). An artist you don't watch is added by typing the name and pressing **Enter**; pasting several names with a semicolon between them (`AC/DC; Earth, Wind & Fire`) adds them all, since a comma can be part of a name. A video you pick yourself [from the search results](#from-the-search-results) is saved whoever the artist is.
+- **Also load the official video when only a live one is saved** — off by default. Turned on, the lookup for older songs also looks for the official video of a studio song whose saved video is a live one, and saves it next to it: see [The official video next to a live one](#the-official-video-next-to-a-live-one).
 
-The last four also steer the music videos [for songs already in the library](#for-songs-already-in-the-library) and the ones [chosen by hand](#choosing-a-video-yourself), so they are there whether **Download music videos** is on or off.
+**Same video for several songs**, **Lyric videos too**, **Files for media servers** and **Only for these artists** also steer the music videos [for songs already in the library](#for-songs-already-in-the-library) and the ones [chosen by hand](#choosing-a-video-yourself), so they are there whether **Download music videos** is on or off.
 
 Videos are downloaded in the **Video quality** you picked (YouTube offers more than 360p only to a downloader with a JavaScript runtime, which the Docker image includes), one at a time, after their song is done — they never hold up the download queue, and a song whose video can't be found or downloaded is simply left without one (the server log says why). A video another song already has (the same song on an album and on a single) isn't downloaded again while **Same video for several songs** is on **Download once, hard links for the others**: the new song gets that file under its own name. Turning the setting on doesn't go back over songs already in the library — [look theirs up in one go](#for-songs-already-in-the-library), or give a single song its video [from the search results](#from-the-search-results).
 
@@ -49,6 +50,7 @@ The dialog shows the song, whether it has a video already, and YouTube Music's v
 - Each video shows its picture, uploader and length, with **Official** for an artist's own video, **Live** or **Lyric video** when its title says so, and a warning when it may not be the song's video: **Playthrough or the like**, **Audio only**, **Another version**, or a length far from the song's (**5:20 long, the song 3:20**), by the same rules as [_Which video is picked_](#turning-it-on). A warning doesn't stop you: the choice is yours. The length of a pasted link's video isn't known, so it gets no length warning.
 - **Watch first** plays the selected video in the dialog, with sound, the same small copy the [search results](#from-the-search-results) play; the music player pauses meanwhile.
 - **Use this video** saves it next to the song, named and formatted like every other music video, in place of the one the song had. As on the search page, anyone who can download can give a song without a video one, and only an admin can replace a video a song already has; for anyone else the dialog says so.
+- **In place of** (for an admin, on a song that has a video) says where it goes: in place of the video the song plays first (**…, played first**, the default), in place of one of its [other videos](#several-videos-for-one-song), or **None: add it as another video**, beside the ones it has.
 
 A video you choose is **kept as it is**: [Check saved videos](#checking-the-videos-already-saved) never lists it to look at, even when its title calls it a playthrough or official audio, and a [lookup](#for-songs-already-in-the-library) doesn't look for another, since the song has a video. Choosing one from the list of saved videos to look at takes the row off that list. The same goes for a video saved [from the search results](#from-the-search-results): it was picked by hand too.
 
@@ -74,6 +76,45 @@ Both steps are runs of [Upgrade library](library-upgrade.md): they show their pr
 - **Download selected** takes up to 1,000 ticked songs at a time; **Download all** has no limit.
 
 It works whether **Download music videos** is on or off.
+
+### The official video next to a live one
+
+A studio song can end up with a live video: it had no official video when it was looked up, or a live one was all that matched. With **Also load the official video when only a live one is saved** on (Settings → Downloads & files → Music videos, off by default), **Look up music videos** also goes through the songs whose video [a check](#checking-the-videos-already-saved) found to be live, and looks for their official music video only. A song that is a live recording itself ("Live at Wacken" in its title) keeps its live video and isn't looked up again. Songs looked up shortly before are asked about too: that lookup was for a video of any kind. A song with no official video, or whose official video you took off the list, isn't asked about again until [Don't check a track again for](library-upgrade.md#dont-check-a-track-again-for) has passed.
+
+What it finds goes on the same list, marked **Next to the live video**. Saved, the official video takes the video's usual name (`03 - Night Drive-video.mp4`) and the live one stays beside it, renamed `03 - Night Drive-live.mp4` (a name of your own gets `-live` added) — the name Plex gives a live video. When the song has a live video by that name already, the one moved aside gets its concert in its name, as under [Several videos for one song](#several-videos-for-one-song).
+
+- **Now playing** shows the official video, and a **Live video** button in its top bar switches to the live one and back; each song starts with its official video again.
+- The [Videos tab](#the-videos-tab) keeps one tile per song, with the official video.
+- **Remove** in the list of [saved videos to look at](#checking-the-videos-already-saved) takes the official video away and gives the song its live video back; a video you [choose yourself](#choosing-a-video-yourself) takes the official one's place and leaves the live one. Deleting the song deletes both.
+- Both count in [how much room they take](#how-much-room-they-take), and with **Files for media servers** on both get their `.nfo`, poster and tags.
+- [Checking the videos already saved](#checking-the-videos-already-saved) checks the official one.
+
+A video found while the switch was on is still saved after it is turned off; turning it off only stops the lookup from looking for more.
+
+### Several videos for one song
+
+A song can keep more than one video: its official video and the live videos of two concerts, say. Add them yourself with [**Choose music video…**](#choosing-a-video-yourself): pick the video, set **In place of** to **None: add it as another video**, and **Use this video**. Only an admin can add a video to a song that has one.
+
+- The video the song plays first stays as it was. An official video added to a song that plays a live or lyric one takes its place, and that one moves aside.
+- Each is saved beside the song, named for its kind: the first live video `03 - Night Drive-live.mp4`, the next with its concert, from its YouTube title, before the suffix (`03 - Night Drive - Harbor Hall-live.mp4`; the video's id when the title names no concert) — the track's file name first and the kind last, the way Plex takes more than one video of a track.
+- A video added this way is kept as it is, like any video you choose: a [check](#checking-the-videos-already-saved) never lists it and a [lookup](#for-songs-already-in-the-library) never replaces it.
+- **Now playing** switches between them: with one other video a button in its top bar, with several a menu of every video of the song (**Live video · Harbor Hall**). Each song starts with its first video again.
+- To swap one of them for another video, choose that video and set **In place of** to the one to replace: it is deleted once the new one is in, and a failed download leaves it as it was.
+- **Remove** takes away the video the song plays first, and the next one takes its place (an official video before a live one before a lyric one, the oldest first); deleting the song deletes them all. All of them count in [how much room they take](#how-much-room-they-take), another song that wants the same video gets the same file, and with **Files for media servers** on each gets its own `.nfo`, poster and tags.
+
+New live videos also come on their own, for the artists you name: see [More live videos on their own](#more-live-videos-on-their-own).
+
+### More live videos on their own
+
+A band keeps playing its songs, and a concert uploaded today is one no lookup would ask about: the song has its video. With **Look for more live videos every night** on (Settings → Downloads & files → Music videos, off by default), every night at 04:00 Downtify looks again for the songs filmed on stage — only for the songs by the artists in **Only for these artists**, and only those that have their video; with no artist in that list nothing happens.
+
+- One search a song ("Kanonenfieber Z-Vor! live"), a second apart, at most 100 songs a night; the next night takes the next ones. A song looked at isn't asked about again until [Don't check a track again for](library-upgrade.md#dont-check-a-track-again-for) has passed, so a concert uploaded later is found then.
+- It takes only what the rules take for a new download's video: the artist's or their label's upload, filmed on stage by its own YouTube title, of the song's length, not another version and not one picture. Fan recordings, playthroughs, "official audio" uploads and lyric videos stay out, and so does a song that is a live recording itself.
+- Each new live video is saved beside the song's videos, named as under [Several videos for one song](#several-videos-for-one-song), up to 3 live videos a song (counting the ones you added). The video the song plays first, chosen by you or not, stays first; a video the song has is never fetched again, and one another song has is given to it as the same file (unless **Same video for several songs** says to download it for each song).
+- Downloads stop when free space falls below [the download queue's limit](download-queue.md#when-the-disk-is-almost-full), and when YouTube refuses them; the run waits on the Maintenance page to be resumed.
+- **Look for more live videos** on the Maintenance page ([Upgrade library](library-upgrade.md), under **Music videos for older songs**, shown while the switch is on) does the night's look at once.
+
+A live video found this way can be listed by a [check](#checking-the-videos-already-saved) like any video the rules picked; one you add yourself is kept as it is.
 
 ### Checking the videos already saved
 

@@ -203,6 +203,23 @@
       <p class="mt-3 text-[13px] text-pretty text-muted">
         {{ t('upgrade.videoCheckHint') }}
       </p>
+      <!-- More live videos for the songs that have theirs: what the
+           nightly look does, at once. -->
+      <template v-if="status.musicVideoMoreLive">
+        <div class="mt-4 flex flex-wrap gap-2">
+          <UiButton
+            variant="secondary"
+            icon="search"
+            :loading="loading"
+            @click="lookForLiveVideos"
+          >
+            {{ t('upgrade.videoLiveButton') }}
+          </UiButton>
+        </div>
+        <p class="mt-3 text-[13px] text-pretty text-muted">
+          {{ t('upgrade.videoLiveHint') }}
+        </p>
+      </template>
       <!-- Files for media servers next to the saved videos: the videos
            saved before the switch was turned on, or all of them again. -->
       <template v-if="status.musicVideoMediaFiles">
@@ -647,6 +664,7 @@ import {
   videoCheckScan,
   videoDownloadScan,
   videoFilesScan,
+  videoLiveScan,
   videoLookupScan,
 } from '/src/lib/upgrade'
 import { acoustidBlocker, normalizeAcoustid } from '/src/lib/acoustid'
@@ -785,6 +803,7 @@ function lookUpVideosFor(files) {
 // the ones that have none yet, or with `all` for every one again.
 const writeVideoFiles = (options) =>
   startScan(videoFilesScan(recheckDays.value, options))
+const lookForLiveVideos = () => startScan(videoLiveScan(recheckDays.value))
 
 async function loadAcoustid() {
   try {

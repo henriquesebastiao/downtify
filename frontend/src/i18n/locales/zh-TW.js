@@ -1171,6 +1171,7 @@ export default {
     videoLookupNote:
       '這裡不會下載或變更任何內容：查詢只列出找到的音樂影片。之後由你選擇要下載哪些。',
     videoLyric: '歌詞影片',
+    videoBesideLive: '與現場影片並存',
     videoArtistsNote: '只查詢 設定 → 下載與檔案 → 音樂影片 中指定藝人的歌曲。',
     music_video_check: '檢查已儲存的音樂影片',
     music_video_checkHint:
@@ -1203,6 +1204,12 @@ export default {
     music_video_files: '寫入媒體伺服器檔案',
     music_video_filesHint:
       '在每個已儲存的音樂影片旁寫入 .nfo、海報和標籤，供 Plex、Jellyfin 和 Kodi 使用。不會下載任何內容。',
+    music_video_live: '尋找更多現場影片',
+    music_video_liveHint:
+      '對清單中藝人已有音樂影片的每首歌再次尋找現場演出，並把新的現場影片存放在旁邊，每首歌最多 3 個。',
+    videoLiveButton: '尋找更多現場影片',
+    videoLiveHint:
+      '現在執行每晚的尋找：清單中藝人已有影片的歌曲最多 100 首會被尋找現場演出，藝人或其廠牌發佈的新現場影片會存放在旁邊，每首歌最多 3 個。查過的歌曲一段時間內不會再次查詢。',
     videoFilesButton: '寫入媒體伺服器檔案',
     videoFilesAgainButton: '全部重新寫入',
     videoFilesHint:
@@ -1764,6 +1771,10 @@ export default {
     lyrics: '歌詞',
     karaoke: '卡拉OK',
     karaokeWindow: '在新視窗中開啟',
+    liveVideo: '現場影片',
+    lyricVideo: '歌詞影片',
+    officialVideo: '官方 MV',
+    videos: '影片',
     karaokeWindowBlocked:
       '瀏覽器封鎖了新視窗。請允許 Downtify 的彈出式視窗後再試一次。',
     karaokeWaiting: '正在等待 Downtify 主視窗播放歌曲',
@@ -2439,6 +2450,12 @@ export default {
     musicVideoMediaFiles: '媒體伺服器檔案（Plex、Jellyfin、Kodi）',
     musicVideoMediaFilesHint:
       '在每個音樂影片旁放一個 Jellyfin、Kodi 和 Emby 會讀取的 .nfo 檔案和一張海報，並在 MP4 內寫入歌曲的標籤（MKV 不寫標籤）。使用預設檔名時，現場或歌詞影片會依 Plex 的要求命名為「-live」或「-lyrics」。歌曲的標籤改變時會重新寫入。對於之前儲存的影片，請在「維護」頁面使用「寫入媒體伺服器檔案」。關閉後，已寫入的檔案會保留。',
+    musicVideoAddOfficial: '只儲存了現場影片時也下載官方 MV',
+    musicVideoAddOfficialHint:
+      '對於已儲存影片是現場演出的錄音室歌曲，維護頁面上為舊歌曲尋找音樂影片時也會尋找它的官方 MV，並儲存在現場影片旁邊（現場影片改名為「-live」）。播放器播放官方 MV，並提供切換到現場影片。預設關閉：需要再下載一次並佔用相應磁碟空間。',
+    musicVideoMoreLive: '每晚尋找更多現場影片',
+    musicVideoMoreLiveHint:
+      '對於上方清單中藝人已有音樂影片的歌曲：每晚會再次尋找它們的現場演出，並把藝人或其廠牌發佈的新現場影片存放在影片旁邊，每首歌最多 3 個現場影片，這樣之後才上傳的演出也能拿到。粉絲拍攝、演奏影片（playthrough）和歌詞影片不會收錄。清單中沒有藝人時什麼也不做。預設關閉：每個影片都是一次下載，並佔用磁碟空間。',
     searchGroup: '搜尋',
     searchPlaceholder: '搜尋設定',
     searchLabel: '搜尋設定',
@@ -3401,6 +3418,9 @@ export default {
     otherVersion: '其他版本',
     otherLength: '影片 {video}，歌曲 {song}',
     adminOnly: '這首歌已有影片：只有管理員可以取代。',
+    target: '取代',
+    playing: '{video}（優先播放）',
+    addAnother: '都不取代：新增為另一部影片',
     confirm: '使用這部影片',
   },
   backup: {

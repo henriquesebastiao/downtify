@@ -860,6 +860,24 @@
                   :aria-label="t('settings.musicVideoMediaFiles')"
                 />
               </SettingRow>
+              <SettingRow
+                :label="t('settings.musicVideoAddOfficial')"
+                :description="t('settings.musicVideoAddOfficialHint')"
+              >
+                <UiSwitch
+                  v-model="s.music_video_add_official"
+                  :aria-label="t('settings.musicVideoAddOfficial')"
+                />
+              </SettingRow>
+              <SettingRow
+                :label="t('settings.musicVideoMoreLive')"
+                :description="t('settings.musicVideoMoreLiveHint')"
+              >
+                <UiSwitch
+                  v-model="s.music_video_more_live"
+                  :aria-label="t('settings.musicVideoMoreLive')"
+                />
+              </SettingRow>
             </SettingGroup>
 
             <SettingGroup :title="t('settings.pacingGroup')">

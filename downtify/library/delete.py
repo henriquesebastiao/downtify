@@ -190,37 +190,50 @@ def _log_failed_deletes(
         )
 
 
-def remove_music_video(store: Any, file_key: str, ctx: LibraryContext) -> bool:
+def remove_music_video(
+    store: Any, file_key: str, ctx: LibraryContext, *, every: bool = False
+) -> bool:
     """Take the song *file_key*'s music video away: its row, and its
     file with its files for media servers (best effort; another song's
-    hard link to it stays). Whether the song had one."""
+    hard link to it stays). Its other video (the live one beside an
+    official video) then takes its place; with *every* (the song is
+    deleted) that goes too. Whether the song had one."""
 
     try:
         video = store.forget(file_key)
+        others = store.forget_extras(file_key) if every else []
     except Exception:
         logger.opt(exception=True).debug('No music video row for {}', file_key)
         return False
-    if video is None:
+    if video is None and not others:
         return False
+    for gone in (video, *others):
+        if gone:
+            _unlink_video(gone, ctx)
+    if not every:
+        store.promote(file_key)
+    return True
+
+
+def _unlink_video(video: str, ctx: LibraryContext) -> None:
     full = resolve_library_video(video, ctx)
     if full is None:
-        return True
+        return
     remove_files(full)
     try:
         full.unlink()
     except OSError as exc:
         logger.warning('Music video: could not unlink {}: {}', full, exc)
-        return True
+        return
     logger.info('Music video removed: {}', video)
-    return True
 
 
 def _delete_music_video(
     store: Any, file_key: str, ctx: LibraryContext
 ) -> None:
-    """Take a deleted song's music video with it (best effort)."""
+    """Take a deleted song's music videos with it (best effort)."""
 
-    remove_music_video(store, file_key, ctx)
+    remove_music_video(store, file_key, ctx, every=True)
 
 
 def delete_library_file(

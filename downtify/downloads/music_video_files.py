@@ -133,6 +133,60 @@ def plex_name(name: str, kind: str) -> str:
     return name[: -len('-video')] + suffix
 
 
+def kind_name(name: str, kind: str) -> str:
+    """*name* (without extension) for a video of *kind* kept beside the
+    song's own: Plex's name for it (``…-live``, ``…-lyrics``) in place of
+    ``-video``, the same added to a name of one's own."""
+
+    suffix = _PLEX_SUFFIX.get(kind)
+    if not suffix or name.endswith(suffix):
+        return name
+    if name.endswith('-video'):
+        return name[: -len('-video')] + suffix
+    return name + suffix
+
+
+#: Where a live video's title names its concert: "Live at Summer Breeze
+#: 2025", "[Live in Ghent]", "- Live from Wacken".
+_CONCERT_RE = re.compile(
+    r'\blive\s*(?:at|in|from|on|@)\s+([^()\[\]|]+)', re.IGNORECASE
+)
+#: What a file name can't hold.
+_NOT_IN_NAME = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+
+
+def describe(title: str) -> str:
+    """What tells a video apart from another of its kind, from its
+    YouTube *title*: the concert of a live video (``Live at Kanonenfest
+    2026`` -> ``Kanonenfest 2026``), fit for a file name; ``''`` when the
+    title doesn't say."""
+
+    found = _CONCERT_RE.search(title or '')
+    if not found:
+        return ''
+    label = _NOT_IN_NAME.sub('', found.group(1))
+    return ' '.join(label.split()).strip(' .-')[:60].strip(' .-')
+
+
+def other_name(name: str, kind: str, label: str) -> str:
+    """*name* (without extension) for another video of *kind* beside one
+    named :func:`kind_name`: *label* goes before the kind's suffix
+    (``03 - Song - Kanonenfest 2026-live``), as Plex takes it - the
+    track's file name first, the suffix last."""
+
+    base = kind_name(name, kind)
+    suffix = next(
+        (
+            end
+            for end in (*_PLEX_SUFFIX.values(), '-video')
+            if base.endswith(end)
+        ),
+        '',
+    )
+    stem = base[: len(base) - len(suffix)]
+    return f'{stem} - {label}{suffix}'
+
+
 def _cover(data: bytes) -> MP4Cover:
     kind = (
         MP4Cover.FORMAT_PNG

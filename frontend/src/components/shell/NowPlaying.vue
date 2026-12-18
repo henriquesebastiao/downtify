@@ -160,6 +160,11 @@
                 <AppIcon :name="tab.icon" :size="16" />{{ tab.label }}
               </button>
             </div>
+            <NowPlayingVideoSwitch
+              v-model="videoOther"
+              :others="videoOthers"
+              :kind="videoFirstKind"
+            />
             <UiMenu
               :items="trackMenu"
               :label="t('common.more')"
@@ -578,7 +583,13 @@ import NowPlayingTrackInfo from '../player/NowPlayingTrackInfo.vue'
 import EqualizerPanel from '../player/EqualizerPanel.vue'
 import KaraokeUpNext from '../player/KaraokeUpNext.vue'
 import NowPlayingBackdrop from '../player/NowPlayingBackdrop.vue'
-import { musicVideoCrop, useMusicVideo } from '/src/model/musicVideo'
+import NowPlayingVideoSwitch from '../player/NowPlayingVideoSwitch.vue'
+import {
+  musicVideoCrop,
+  musicVideoKind,
+  musicVideoOthers,
+  useMusicVideo,
+} from '/src/model/musicVideo'
 import { usePlayer } from '/src/model/player'
 import { useKaraokeStage } from '/src/model/karaokeStage'
 import { useDownloadManager, useProgressTracker } from '/src/model/download'
@@ -641,9 +652,27 @@ function goSimilar() {
 const palette = useCoverPalette(track)
 // The playing song's music video (Settings > General > Play music videos).
 // Shown as the view's background, behind a dark veil (NowPlayingBackdrop).
-const videoURL = useMusicVideo(track, () => playVideos.value !== false)
+// One of the song's other videos (the live one its official video is
+// saved next to, more added by hand; by library path) plays instead while
+// picked; each song starts with its first one.
+const videoOther = ref('')
+watch(
+  () => track.value?.file,
+  () => (videoOther.value = '')
+)
+const videoURL = useMusicVideo(
+  track,
+  () => playVideos.value !== false,
+  () => videoOther.value
+)
 const videoCrop = computed(() =>
-  videoURL.value ? musicVideoCrop(track.value?.file) : null
+  videoURL.value ? musicVideoCrop(track.value?.file, videoOther.value) : null
+)
+const videoOthers = computed(() =>
+  videoURL.value ? musicVideoOthers(track.value?.file) : []
+)
+const videoFirstKind = computed(() =>
+  videoURL.value ? musicVideoKind(track.value?.file) : ''
 )
 
 const PANEL_TABS = {

@@ -898,9 +898,15 @@ function musicVideoSong(video) {
   return API.get(`/api/music-video/song?${params}`)
 }
 
-/** Save a music video next to the library song `file` (waits for it). */
-function downloadMusicVideo(videoId, file) {
-  return API.post('/api/music-video/download', { video_id: videoId, file })
+/** Save a music video next to the library song `file` (waits for it): in
+ *  place of the video it plays (`target` ''), beside its videos ('add'),
+ *  or in place of its other video whose library path `target` is. */
+function downloadMusicVideo(videoId, file, target = '') {
+  return API.post('/api/music-video/download', {
+    video_id: videoId,
+    file,
+    target,
+  })
 }
 
 function getUserStats() {

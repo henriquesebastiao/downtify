@@ -1023,7 +1023,9 @@ def library_upgrade_music_videos() -> dict[str, Any]:
     """The music videos a lookup found for songs that have none, waiting
     to be picked: ``{total, shared, found: [{file, song_title,
     song_artist, album, video_id, video_title, video_artist, seconds,
-    official, kind, found_at}]}``, by song path. ``album`` is the song's,
+    official, kind, found_at, beside}]}``, by song path. ``beside`` is
+    the kind of the video the song has (``live``: this one is its official
+    video, saved next to it), ``''`` when it has none. ``album`` is the song's,
     by its tags: what tells apart the songs one video was found for.
     ``kind`` is ``video``, ``live`` or ``lyric``. Only the songs of the
     artists videos are limited to (``music_video_artists``), by their
@@ -1031,15 +1033,20 @@ def library_upgrade_music_videos() -> dict[str, Any]:
     ``music_video_shared``: with ``link`` a video found for several
     songs is downloaded once. Nothing in it has been downloaded."""
 
-    finds = _require_music_videos().finds()
+    store = _require_music_videos()
+    finds = store.finds()
     entries = _entries_of([row['file'] for row in finds])
     only = music_video.clean_artists(state.settings.get('music_video_artists'))
+    # What the song has already: its official video is saved next to a
+    # live one (music_video_add_official).
+    had = {row['file']: row['kind'] for row in store.all()}
     found = []
     for row in finds:
         entry = entries.get(row['file']) or {}
         if only and not music_video.artist_wanted(only, entry):
             continue
         row['album'] = str(entry.get('album') or '')
+        row['beside'] = had.get(row['file'], '')
         found.append(row)
     return {
         'total': len(found),
@@ -1075,8 +1082,20 @@ def library_upgrade_discard_music_videos(
     listed = {row['file'] for row in store.finds()}
     dropped = [file for file in files if file in listed]
     removed = store.forget_finds(dropped)
+    # A song with a video was looked up for its official one.
+    had = {row['file'] for row in store.all()}
     runner.db.record_checks(
-        [(file, [library_upgrade.CHECK_VIDEO]) for file in dropped],
+        [
+            (
+                file,
+                [
+                    library_upgrade.CHECK_VIDEO_OFFICIAL
+                    if file in had
+                    else library_upgrade.CHECK_VIDEO
+                ],
+            )
+            for file in dropped
+        ],
         app_version=runner.deps.version,
     )
     return {'removed': removed, 'total': store.count_finds()}
@@ -1119,10 +1138,11 @@ def library_upgrade_remove_music_videos(
     payload: dict[str, Any] = Body(default={}),
 ) -> dict[str, int]:
     """Remove the flagged videos of the songs in ``files``: their files
-    and rows. Those songs have no video then, the next lookup asks for
-    theirs again (to replace one, start a lookup for them), and the next
-    check reads the title of the video they get. A song not on the
-    flagged list keeps its video. ``{removed, flagged}``."""
+    and rows. Those songs have no video then (or the live one their
+    official video was saved next to, which takes its place), the next
+    lookup asks for theirs again (to replace one, start a lookup for
+    them), and the next check reads the title of the video they get. A
+    song not on the flagged list keeps its video. ``{removed, flagged}``."""
 
     store = _require_music_videos()
     runner = _require_upgrade_runner()

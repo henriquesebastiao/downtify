@@ -49,7 +49,7 @@ import threading
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 from loguru import logger
 from mutagen import File as MutagenFile
@@ -139,12 +139,25 @@ CHECK_VIDEO = 'music_video'
 #: own, remembered apart: nothing is downloaded or searched.
 CATEGORY_VIDEO_CHECK = 'music_video_check'
 CHECK_VIDEO_TITLE = 'music_video_title'
+#: Looked up for its official video beside the live one it has
+#: (``music_video_add_official``): a lookup made while it had none says
+#: nothing about that.
+CHECK_VIDEO_OFFICIAL = 'music_video_official'
 #: Write the files media servers read next to every saved video - its
 #: .nfo, poster and MP4 tags (services/downloads.write_media_files) - for
 #: the videos saved before *Files for media servers* was turned on, or
 #: all of them again. A run of its own: YouTube is only asked what a
 #: video is when nothing has said so yet.
 CATEGORY_VIDEO_FILES = 'music_video_files'
+#: More live videos for a song that has its video, by an artist music
+#: videos are limited to (``music_video_more_live``): one search for the
+#: song filmed on stage, and the new live videos it finds are saved
+#: beside its videos at once. A run of its own, remembered apart.
+CATEGORY_VIDEO_LIVE = 'music_video_live'
+CHECK_VIDEO_LIVE = CATEGORY_VIDEO_LIVE
+#: Songs one scan for more live videos takes: the next run takes the next
+#: ones, so a night asks YouTube a few hundred questions, not thousands.
+LIVE_BATCH = 100
 #: The two runs about the videos songs have saved already.
 _SAVED_VIDEO_RUNS = (CATEGORY_VIDEO_CHECK, CATEGORY_VIDEO_FILES)
 #: Video lookups or downloads failing in a row that pause the run: an
@@ -188,6 +201,7 @@ SUPPORTED_CATEGORIES = (
     CATEGORY_VIDEO,
     CATEGORY_VIDEO_CHECK,
     CATEGORY_VIDEO_FILES,
+    CATEGORY_VIDEO_LIVE,
     'audio',
 )
 
@@ -270,6 +284,8 @@ def normalize_categories(raw: Any) -> tuple[str, ...]:
     if CATEGORY_VIDEO_FILES in wanted:
         # Only writes next to what is saved: before looking up more.
         return (CATEGORY_VIDEO_FILES,)
+    if CATEGORY_VIDEO_LIVE in wanted:
+        return (CATEGORY_VIDEO_LIVE,)
     if CATEGORY_VIDEO_LOOKUP in wanted:
         # Before the step that downloads: asked for both, only look.
         return (CATEGORY_VIDEO_LOOKUP,)
@@ -354,6 +370,7 @@ def _summarize(
         CATEGORY_VIDEO,
         CATEGORY_VIDEO_CHECK,
         CATEGORY_VIDEO_FILES,
+        CATEGORY_VIDEO_LIVE,
     ):
         if any(extra in job.get('categories', []) for job in jobs):
             counts[extra] = 0
@@ -566,6 +583,9 @@ class UpgradeOutcome:
     #: YouTube Music was asked for this track: the run waits
     #: :data:`VIDEO_LOOKUP_GAP` before the next one.
     asked: bool = False
+    #: The checks to remember in place of the categories' own
+    #: (:func:`check_key`).
+    checks: tuple[str, ...] = ()
 
 
 class PauseUpgrade(Exception):
@@ -1087,16 +1107,19 @@ def _look_up_video(
         return UpgradeOutcome(
             JOB_SKIPPED, 'Music videos are not available', checked=False
         )
-    if store.get(stored_path):
+    saved = store.saved(stored_path)
+    if saved is not None and not music_video.official_beside(saved, song):
         return UpgradeOutcome(
             JOB_SKIPPED, 'Already has a music video', checked=False
         )
     stage_now('video_lookup')
     try:
+        # Beside a live video: only the official one is looked for.
         row = music_video.find_video(
             song,
             strict=True,
             lyric_videos=music_video.lyric_videos_on(deps.settings()),
+            kinds=(music_video.KIND_VIDEO,) if saved is not None else None,
         )
     except Exception as exc:
         logger.opt(exception=True).debug(
@@ -1110,6 +1133,13 @@ def _look_up_video(
             asked=True,
         )
     find = music_video.found_video(row, song) if row else None
+    if find is None and saved is not None:
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            'No official music video found',
+            asked=True,
+            checks=(CHECK_VIDEO_OFFICIAL,),
+        )
     if find is None:
         return UpgradeOutcome(JOB_SKIPPED, 'No music video found', asked=True)
     store.remember_find(stored_path, find)
@@ -1333,7 +1363,9 @@ def _save_video(
         return UpgradeOutcome(
             JOB_SKIPPED, 'Music videos are not available', checked=False
         )
-    if store.get(stored_path):
+    had = store.saved(stored_path)
+    beside = music_video.official_beside(had, song)
+    if had is not None and not beside:
         return UpgradeOutcome(
             JOB_SKIPPED, 'Already has a music video', checked=False
         )
@@ -1343,6 +1375,13 @@ def _save_video(
             JOB_SKIPPED,
             'No music video was looked up for this song',
             checked=False,
+        )
+    if beside and find['kind'] != music_video.KIND_VIDEO:
+        store.forget_finds([stored_path])
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            'Not an official video, and the song has a live one; taken off '
+            'the list',
         )
 
     def resolve_video(video: str) -> Optional[Path]:
@@ -1383,7 +1422,9 @@ def _save_video(
         _room_for_a_video(full.parent, deps)
         stage_now('video_download')
     try:
-        video = music_video.save_found(
+        video = (
+            music_video.save_beside if beside else music_video.save_found
+        )(
             video_id=find['video_id'],
             song=song,
             stored=stored_path,
@@ -1424,14 +1465,21 @@ def _save_video(
             checked=False,
             strike=True,
         )
+    if beside:
+        # The lookup read what it is: no need to ask YouTube again.
+        store.review(stored_path, find['kind'], find['video_title'])
     _media_files(deps, stored_path, ask=True)
     # Renamed for Plex, maybe: the row says where it is now.
     video = store.get(stored_path) or video
+    what = (
+        'Music video saved next to the live one'
+        if beside
+        else ('Music video saved')
+    )
     if copy is not None:
         return UpgradeOutcome(
             JOB_DONE,
-            f'Music video saved (the file {copy[0]} has, not downloaded '
-            'again)',
+            f'{what} (the file {copy[0]} has, not downloaded again)',
             changed=[CATEGORY_VIDEO],
             checked=False,
         )
@@ -1442,9 +1490,185 @@ def _save_video(
         size = 0
     return UpgradeOutcome(
         JOB_DONE,
-        f'Music video saved ({disk_guard.human(size)})',
+        f'{what} ({disk_guard.human(size)})',
         changed=[CATEGORY_VIDEO],
         checked=False,
+    )
+
+
+def _more_live_videos(
+    stored_path: str,
+    full: Path,
+    song: dict[str, Any],
+    *,
+    deps: 'UpgradeDeps',
+    ctx: LibraryContext,
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """Look the song up filmed on stage (one search) and save each live
+    video found that it doesn't have yet beside its videos, up to
+    :data:`music_video.MAX_LIVE_VIDEOS` live ones. The video it plays,
+    picked by hand or not, stays first.
+
+    YouTube's bot check and a disk at its limit stop the run with the
+    song still queued (:class:`PauseUpgrade`); a search that failed is
+    not remembered, so the next run asks again."""
+
+    store = deps.music_videos
+    downloader = deps.downloader() if deps.downloader is not None else None
+    if store is None or downloader is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Music videos are not available', checked=False
+        )
+    playing = store.saved(stored_path)
+    if playing is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Has no music video yet', checked=False
+        )
+    extras = store.extras(stored_path)
+    have = {
+        row['video_id'] for row in (playing, *extras) if row.get('video_id')
+    }
+    room = music_video.MAX_LIVE_VIDEOS - _live_count(playing, extras)
+    if room <= 0:
+        return UpgradeOutcome(JOB_SKIPPED, 'Has enough live videos')
+    stage_now('video_lookup')
+    try:
+        found = music_video.find_live_videos(song, have=have, want=room)
+    except Exception as exc:
+        logger.opt(exception=True).debug(
+            'Library upgrade: live video search failed for {}', stored_path
+        )
+        return UpgradeOutcome(
+            JOB_FAILED,
+            f'The live video search failed: {exc}'[:200],
+            checked=False,
+            strike=True,
+            asked=True,
+        )
+    if not found:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'No other live video found', asked=True
+        )
+    saved: list[str] = []
+    for row in found:
+        try:
+            label = _add_live_video(
+                row,
+                stored_path,
+                full,
+                song,
+                downloader=downloader,
+                deps=deps,
+                ctx=ctx,
+                stage_now=stage_now,
+            )
+        except PauseUpgrade:
+            raise
+        except Exception as exc:
+            reason = _ytdlp_reason(exc)
+            kind = ytdlp_health.classify(str(exc))
+            if kind == 'bot':
+                raise PauseUpgrade(
+                    f'YouTube stopped the downloads: {reason}. Check the '
+                    'YouTube cookies, then resume.'
+                ) from exc
+            logger.opt(exception=True).debug(
+                'Library upgrade: live video {} failed for {}',
+                row.get('videoId'),
+                stored_path,
+            )
+            if kind == 'song' or saved:
+                # Gone from YouTube, or the next one may come another
+                # time: what was saved stays.
+                continue
+            return UpgradeOutcome(
+                JOB_FAILED, reason, checked=False, strike=True, asked=True
+            )
+        if label:
+            saved.append(label)
+    if not saved:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'No other live video could be saved', asked=True
+        )
+    _media_files(deps, stored_path, ask=True)
+    count = len(saved)
+    return UpgradeOutcome(
+        JOB_DONE,
+        f'{count} live video{"" if count == 1 else "s"} saved: '
+        + ', '.join(saved),
+        changed=[CATEGORY_VIDEO_LIVE],
+        asked=True,
+    )
+
+
+def _add_live_video(
+    row: dict[str, Any],
+    stored_path: str,
+    full: Path,
+    song: dict[str, Any],
+    *,
+    downloader: Any,
+    deps: 'UpgradeDeps',
+    ctx: LibraryContext,
+    stage_now: Callable[[str], None],
+) -> str:
+    """Save the live video *row* (a :func:`music_video.find_live_videos`
+    row) beside the song's videos: linked when another song has it, else
+    downloaded once the disk has room. What it was filmed at (its
+    YouTube title's concert, else its id), ``''`` when YouTube gave no
+    file."""
+
+    store = deps.music_videos
+    assert store is not None
+
+    def resolve_video(video: str) -> Optional[Path]:
+        return resolve_library_video(video, ctx)
+
+    settings = deps.settings()
+    video_id = str(row['videoId'])
+    title = str(row.get('youtube_title') or row.get('title') or '')
+    linked = music_video.links_shared(settings) and (
+        music_video.saved_copy(
+            store, video_id, resolve_video, other_than=stored_path
+        )
+        is not None
+    )
+    if not linked:
+        _room_for_a_video(full.parent, deps)
+        stage_now('video_download')
+    video = music_video.fetch_chosen(
+        video_id=video_id,
+        song=song,
+        stored=stored_path,
+        full=full,
+        downloader=downloader,
+        store=store,
+        settings=settings,
+        stored_of=lambda path: library_stored_path(
+            path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+        ),
+        resolve_video=resolve_video,
+        target=music_video.ADD_VIDEO,
+        kind=music_video.KIND_LIVE,
+        video_title=title,
+        kept=False,
+    )
+    if not video:
+        return ''
+    return music_video_files.describe(title) or video_id
+
+
+def _live_count(
+    playing: Optional[dict[str, str]], extras: Iterable[dict[str, str]]
+) -> int:
+    """How many of a song's videos (the one it plays, *playing*, and the
+    others, *extras*) are live ones."""
+
+    return sum(
+        1
+        for row in (playing, *extras)
+        if row is not None and row.get('kind') == music_video.KIND_LIVE
     )
 
 
@@ -1575,6 +1799,15 @@ def upgrade_track(
         )
     if CATEGORY_VIDEO_FILES in options.categories:
         return _write_video_files(stored_path, deps=deps, stage_now=stage_now)
+    if CATEGORY_VIDEO_LIVE in options.categories:
+        return _more_live_videos(
+            stored_path,
+            full,
+            _song_from_tags(entry),
+            deps=deps,
+            ctx=ctx,
+            stage_now=stage_now,
+        )
     if CATEGORY_VIDEO in options.categories:
         return _save_video(
             stored_path,
@@ -1800,7 +2033,9 @@ class LibraryUpgradeRunner:
         ``music_video_artists``: how many artists a lookup is limited to
         (``music_video_artists`` in the settings; 0 = every artist), and
         ``music_video_media_files``: whether the files for media servers
-        are written, which the run that writes them waits for."""
+        are written, which the run that writes them waits for, and
+        ``music_video_more_live``: whether more live videos are looked
+        for."""
 
         if self.deps.music_videos is not None:
             payload['music_videos_found'] = (
@@ -1815,6 +2050,9 @@ class LibraryUpgradeRunner:
             )
             payload['music_video_media_files'] = bool(
                 settings.get('music_video_media_files')
+            )
+            payload['music_video_more_live'] = bool(
+                settings.get('music_video_more_live')
             )
         return payload
 
@@ -2053,7 +2291,7 @@ class LibraryUpgradeRunner:
 
     def _video_state(
         self, entries: list[dict[str, Any]], options: UpgradeOptions
-    ) -> Optional[tuple[dict[str, str], set[str], list[str]]]:
+    ) -> Optional[tuple[dict[str, dict[str, str]], set[str], list[str]]]:
         """For a music video scan: the songs that have a video (and the
         video each has), the
         songs one was found for (none for a check of the saved ones),
@@ -2066,25 +2304,114 @@ class LibraryUpgradeRunner:
         if not set(options.categories) & {
             *_VIDEO_CATEGORIES,
             *_SAVED_VIDEO_RUNS,
+            CATEGORY_VIDEO_LIVE,
         }:
             return None
         store = self.deps.music_videos
         if store is None:
             raise RuntimeError('Music videos are not available')
-        only = music_video.clean_artists(
-            self.deps.settings().get('music_video_artists')
-        )
+        settings = self.deps.settings() or {}
+        only = music_video.clean_artists(settings.get('music_video_artists'))
+        if CATEGORY_VIDEO_LIVE in options.categories:
+            return self._live_state(store, settings, only)
         if set(options.categories) & set(_SAVED_VIDEO_RUNS):
-            saved = {row['file']: row['video'] for row in store.all()}
+            saved = {row['file']: row for row in store.all()}
             return saved, set(), only
         store.prune_finds({
             str(entry['file'])
             for entry in entries
             if music_video.artist_wanted(only, entry)
         })
-        have = {row['file']: row['video'] for row in store.all()}
+        have = {row['file']: row for row in store.all()}
         found = {row['file'] for row in store.finds()}
         return have, found, only
+
+    @staticmethod
+    def _live_state(
+        store: music_video.MusicVideos,
+        settings: dict[str, Any],
+        only: list[str],
+    ) -> tuple[dict[str, dict[str, str]], set[str], list[str]]:
+        """For a look for more live videos: the songs that have a video,
+        the ones of them with enough live videos already, and the artists
+        it is limited to. No song at all while the switch is off or no
+        artist is listed (``music_video_more_live`` only ever looks for
+        the artists named)."""
+
+        if not settings.get('music_video_more_live') or not only:
+            return {}, set(), only
+        have = {row['file']: row for row in store.all()}
+        extras: dict[str, list[dict[str, str]]] = {}
+        for row in store.all_extras():
+            extras.setdefault(row['file'], []).append(row)
+        full = {
+            file
+            for file, row in have.items()
+            if _live_count(row, extras.get(file, ()))
+            >= music_video.MAX_LIVE_VIDEOS
+        }
+        return have, full, only
+
+    def _live_jobs(
+        self,
+        entry: dict[str, Any],
+        checks: dict[str, Any],
+        options: UpgradeOptions,
+        tally: dict[str, int],
+        videos: tuple[dict[str, dict[str, str]], set[str], list[str]],
+    ) -> list[dict[str, Any]]:
+        """A look for more live videos' job for *entry*: a song that has
+        its video, has room for another live one, is by a listed artist,
+        is no live recording itself and wasn't looked at recently - up to
+        :data:`LIVE_BATCH` songs a scan."""
+
+        stored = str(entry['file'])
+        have, full, only = videos
+        if stored not in have or stored in full:
+            return []
+        if not music_video.artist_wanted(only, entry):
+            return []
+        if music_video.is_live_song(entry.get('title'), [entry.get('artist')]):
+            return []
+        if check_is_fresh(
+            (checks.get(stored) or {}).get(CHECK_VIDEO_LIVE),
+            app_version=self.deps.version,
+            max_age_days=options.recheck_days,
+        ):
+            tally['skipped'] += 1
+            return []
+        if tally.get('live', 0) >= LIVE_BATCH:
+            return []
+        tally['live'] = tally.get('live', 0) + 1
+        return [
+            {
+                'file': stored,
+                'categories': [CATEGORY_VIDEO_LIVE],
+                'size': int(entry.get('size') or 0),
+                'title': str(entry.get('title') or ''),
+                'artist': str(entry.get('artist') or ''),
+            }
+        ]
+
+    def _official_beside(
+        self,
+        entry: dict[str, Any],
+        saved: dict[str, str],
+        options: UpgradeOptions,
+    ) -> bool:
+        """Whether the song *entry*, with the video *saved*, still has
+        its official video to come: its video is a live one and it is no
+        live recording itself (:func:`music_video.official_beside`); a
+        lookup also needs ``music_video_add_official`` on, a download of
+        one found while it was on does not."""
+
+        if not music_video.official_beside(saved, entry):
+            return False
+        if CATEGORY_VIDEO_LOOKUP not in options.categories:
+            return True
+        return bool(
+            (self.deps.settings() or {}).get('music_video_add_official')
+        )
 
     def _video_files_missing(self, run: str, video: str) -> bool:
         """For the files run: the saved *video* has no .nfo beside it."""
@@ -2102,16 +2429,21 @@ class LibraryUpgradeRunner:
         checks: dict[str, Any],
         options: UpgradeOptions,
         tally: dict[str, int],
-        videos: tuple[dict[str, str], set[str], list[str]],
+        videos: tuple[dict[str, dict[str, str]], set[str], list[str]],
     ) -> list[dict[str, Any]]:
         """A music video scan's job for *entry* (none or one). The lookup
         takes a song with no video, none found yet, by one of the artists
         it is limited to, and not asked about recently; the download
         takes a song a video was found for; the check takes a song with
         a saved video not checked recently; the files run, too, a video
-        that has no .nfo (saved since, while they were turned off). No
+        that has no .nfo (saved since, while they were turned off). A
+        song whose only video is a live one is looked up again for its
+        official video with ``music_video_add_official`` on, and that
+        video, once found, is downloaded (:meth:`_official_beside`). No
         file is opened and nobody is asked: that waits for the run."""
 
+        if CATEGORY_VIDEO_LIVE in options.categories:
+            return self._live_jobs(entry, checks, options, tally, videos)
         stored = str(entry['file'])
         have, found, only = videos
         saved_run = next(
@@ -2124,11 +2456,15 @@ class LibraryUpgradeRunner:
                 (checks.get(stored) or {}).get(check_key(saved_run)),
                 app_version=self.deps.version,
                 max_age_days=options.recheck_days,
-            ) and not self._video_files_missing(saved_run, have[stored]):
+            ) and not self._video_files_missing(
+                saved_run, have[stored]['video']
+            ):
                 tally['skipped'] += 1
                 return []
             category = saved_run
-        elif stored in have:
+        elif stored in have and not self._official_beside(
+            entry, have[stored], options
+        ):
             return []
         elif CATEGORY_VIDEO_LOOKUP in options.categories:
             if stored in found:
@@ -2137,7 +2473,9 @@ class LibraryUpgradeRunner:
             if not music_video.artist_wanted(only, entry):
                 return []
             if check_is_fresh(
-                (checks.get(stored) or {}).get(CHECK_VIDEO),
+                (checks.get(stored) or {}).get(
+                    CHECK_VIDEO_OFFICIAL if stored in have else CHECK_VIDEO
+                ),
                 app_version=self.deps.version,
                 max_age_days=options.recheck_days,
             ):
@@ -2412,7 +2750,8 @@ class LibraryUpgradeRunner:
             synced_only = bool(self.deps.settings().get('lyrics_synced_only'))
             self.db.record_check(
                 stored,
-                [check_key(name, synced_only) for name in todo],
+                list(outcome.checks)
+                or [check_key(name, synced_only) for name in todo],
                 app_version=self.deps.version,
                 artwork_px=outcome.artwork_px,
                 artwork_source=outcome.artwork_source,

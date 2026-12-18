@@ -31,6 +31,21 @@
         </UiBadge>
       </div>
 
+      <!-- Where the chosen video goes: in place of the one the song plays
+           (as before), of one of its other videos, or beside them. -->
+      <div v-if="targets.length > 1" class="flex flex-col gap-1.5">
+        <!-- UiSelect names itself for screen readers. -->
+        <span class="text-[13px] font-medium text-fg-2" aria-hidden="true">
+          {{ t('chooseVideo.target') }}
+        </span>
+        <UiSelect
+          v-model="target"
+          :options="targets"
+          :label="t('chooseVideo.target')"
+          block
+        />
+      </div>
+
       <form class="flex gap-2" @submit.prevent="search">
         <UiInput
           v-model="query"
@@ -216,6 +231,7 @@ import UiBadge from '../ui/UiBadge.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'
+import UiSelect from '../ui/UiSelect.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
@@ -237,6 +253,11 @@ const { track, close: closeDialog, saved } = useChooseMusicVideo()
 const query = ref('')
 const song = ref(null)
 const choices = ref([])
+// The song's videos (`{video, video_id, kind, label, playing}`), the one
+// it plays first, and where the chosen one goes ('' = in place of that
+// one, 'add', or another video's library path).
+const videos = ref([])
+const target = ref('')
 const chosen = ref('')
 const loading = ref(false)
 const searched = ref(false)
@@ -249,10 +270,37 @@ const previewBox = ref([])
 let pausedPlayer = false
 
 const savedId = computed(() => song.value?.video_id || '')
-// The video the song has now: saving it again would only download it again.
+// A video the song has now: saving it again would only download it again.
 const chosenIsSaved = computed(
-  () => Boolean(chosen.value) && chosen.value === savedId.value
+  () =>
+    Boolean(chosen.value) &&
+    (chosen.value === savedId.value ||
+      videos.value.some((video) => video.video_id === chosen.value))
 )
+const KIND_LABELS = {
+  live: 'player.liveVideo',
+  lyric: 'player.lyricVideo',
+  video: 'player.officialVideo',
+}
+function videoName(video) {
+  const name = t(KIND_LABELS[video.kind] || KIND_LABELS.video)
+  return video.label ? `${name} · ${video.label}` : name
+}
+// Only an admin changes the videos of a song that has one.
+const targets = computed(() => {
+  const playing = videos.value.find((video) => video.playing)
+  if (!playing || !isAdmin.value) return []
+  return [
+    {
+      value: '',
+      label: t('chooseVideo.playing', { video: videoName(playing) }),
+    },
+    ...videos.value
+      .filter((video) => !video.playing)
+      .map((video) => ({ value: video.video, label: videoName(video) })),
+    { value: 'add', label: t('chooseVideo.addAnother') },
+  ]
+})
 // Replacing a song's video is for admins; giving one a video isn't.
 const replaceLocked = computed(
   () =>
@@ -309,6 +357,10 @@ async function load(text = '') {
     if (track.value?.file !== file) return
     song.value = data.song
     choices.value = data.choices || []
+    videos.value = data.videos || []
+    if (!targets.value.some((option) => option.value === target.value)) {
+      target.value = ''
+    }
   } catch (err) {
     choices.value = []
     error.value = errorOf(err)
@@ -370,7 +422,7 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
-    await API.downloadMusicVideo(chosen.value, file)
+    await API.downloadMusicVideo(chosen.value, file, target.value)
     forgetMusicVideos(file)
     useVideoLibrary().invalidate()
     saved(file)
@@ -396,6 +448,8 @@ watch(
     query.value = ''
     song.value = null
     choices.value = []
+    videos.value = []
+    target.value = ''
     searched.value = false
     error.value = ''
     if (file) load()
