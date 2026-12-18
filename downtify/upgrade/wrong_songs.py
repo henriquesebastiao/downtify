@@ -28,14 +28,19 @@ The reasons, surest first:
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import threading
 import time
+from collections.abc import AsyncIterator, Awaitable
+from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable, Optional
 
 from loguru import logger
 
-from downtify.downloads.download_sources import audio_signature
+from downtify.downloads.download_sources import audio_signature, track_keys
 from downtify.integrations.notifications import Task
 from downtify.tagging.track_tag_match import (
     SAME_VERSION_PHRASES,
@@ -317,6 +322,9 @@ def library_facts(
         'reference_explicit': -1,
         'file_explicit': int(bool(entry.get('explicit'))),
         'signature': signature,
+        'title': song['name'],
+        'artist': song['artist'],
+        'album': song['album_name'],
     }
     if video_id:
         row = ytm_lookup(song, video_id)
@@ -662,3 +670,654 @@ def check_runner() -> CheckRunner:
     if _check_runner is None:
         _check_runner = CheckRunner()
     return _check_runner
+
+
+# ── New downloads ───────────────────────────────────────────────────────
+
+
+def _read_explicit(path: Path) -> bool:
+    from downtify.library.metadata import read_explicit  # noqa: PLC0415
+
+    try:
+        return bool(read_explicit(path))
+    except Exception:
+        return False
+
+
+def _content_key(filename: str) -> str:
+    from downtify.services.ownership import stored_content_key  # noqa: PLC0415
+
+    try:
+        return stored_content_key(filename) or ''
+    except Exception:
+        return ''
+
+
+def note_download(
+    song: dict[str, Any],
+    filename: str,
+    full: Path,
+    *,
+    store: Optional[WrongSongsStore] = None,
+) -> Optional[str]:
+    """Check the YouTube download *filename* (at *full*) right away, from
+    what the downloader knew (``song['youtube_facts']``, see
+    ``downloader._youtube_facts``). Returns its status, or ``None`` when it
+    is not a YouTube download. An upload whose title isn't known (a plain
+    YouTube video) is left for the next Check to look up."""
+
+    facts_in = song.get('youtube_facts')
+    provider = str(song.get('download_provider') or '')
+    if not facts_in or provider not in YOUTUBE_PROVIDERS:
+        return None
+    store = store if store is not None else _default_store()
+    if store is None:
+        return None
+    signature = audio_signature(full)
+    facts = {
+        **facts_in,
+        'content_key': _content_key(filename),
+        'file_seconds': float((signature or {}).get('length') or 0),
+        'file_explicit': int(_read_explicit(full)),
+        'signature': signature,
+        'title': str(song.get('name') or ''),
+        'artist': ', '.join(str(a) for a in song.get('artists') or [])
+        or str(song.get('artist') or ''),
+        'album': str(song.get('album_name') or ''),
+    }
+    store.upsert_facts(filename, facts)
+    known_title = bool(facts.get('video_title'))
+    return store.set_reasons(
+        filename, reasons(facts, song), checked=known_title
+    )
+
+
+# ── Review ──────────────────────────────────────────────────────────────
+
+#: What the admin can say about a song.
+DECISIONS = ('correct', 'wrong', 'undo')
+
+
+def _sources() -> Any:
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    return app_state.state.download_sources
+
+
+def song_of(row: dict[str, Any]) -> dict[str, Any]:
+    """The song a stored row is about (its stored title and artists)."""
+
+    artist = str(row.get('artist') or '')
+    artists = [a.strip() for a in artist.replace(';', ',').split(',')]
+    return {
+        'name': str(row.get('title') or ''),
+        'artists': [a for a in artists if a],
+        'album_name': str(row.get('album') or ''),
+    }
+
+
+def _rejection_keys(row: dict[str, Any], sources: Any) -> list[str]:
+    recorded = sources.get(row['file']) if sources is not None else None
+    return sorted({
+        *((recorded or {}).get('track_keys') or []),
+        *track_keys(song_of(row)),
+    })
+
+
+def decide(
+    file: str,
+    decision: str,
+    *,
+    store: Optional[WrongSongsStore] = None,
+) -> Optional[dict[str, Any]]:
+    """Store the admin's *decision* about *file*. ``wrong`` rejects its
+    YouTube video for the song, so no download picks it again; ``undo``
+    takes a ``wrong`` back (and its rejection) or a ``correct``, putting
+    the song back in "To review". The row, or ``None`` for a file the
+    checker doesn't know."""
+
+    if decision not in DECISIONS:
+        raise ValueError(f'Not a decision: {decision}')
+    store = store if store is not None else _default_store()
+    if store is None:
+        return None
+    row = store.get(file)
+    if row is None:
+        return None
+    sources = _sources()
+    video_id = str(row.get('video_id') or '')
+    if decision == 'wrong':
+        if video_id and sources is not None:
+            sources.reject(video_id, _rejection_keys(row, sources))
+        return store.decide(file, 'wrong')
+    if decision == 'undo' and row['status'] == 'wrong':
+        if video_id and sources is not None:
+            sources.allow(video_id, _rejection_keys(row, sources))
+    if decision == 'correct':
+        return store.decide(file, 'correct')
+    return store.decide(file, 'suspect')
+
+
+#: The stored columns a page of the section shows.
+_PUBLIC = (
+    'file',
+    'title',
+    'artist',
+    'album',
+    'video_id',
+    'plain_youtube',
+    'video_title',
+    'file_seconds',
+    'reference_seconds',
+    'reasons',
+    'notes',
+    'acoustid',
+    'status',
+    'why',
+)
+
+
+def public_row(row: dict[str, Any]) -> dict[str, Any]:
+    return {key: row.get(key) for key in _PUBLIC}
+
+
+# ── Listen deeper ───────────────────────────────────────────────────────
+
+#: AcoustID's verdicts as stored.
+_ACOUSTID_VERDICTS = {
+    'different': 'other',
+    'confirmed': 'same',
+    'unknown': 'unknown',
+}
+
+
+def _default_acoustid_key() -> str:
+    from downtify.web.routes import acoustid as acoustid_routes  # noqa: PLC0415
+
+    return acoustid_routes.current_key()
+
+
+def _default_resolve(file: str) -> Optional[Path]:
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+
+    return yu._default_resolve(file)
+
+
+def _default_identify(path: Path, song: dict[str, Any], key: str) -> Any:
+    from downtify.metadata import acoustid  # noqa: PLC0415
+
+    return acoustid.identify(path, song, key)
+
+
+def refresh_reasons(store: WrongSongsStore, file: str) -> Optional[str]:
+    """Work the reasons out again from what is stored (after AcoustID
+    answered); its status."""
+
+    row = store.get(file)
+    if row is None:
+        return None
+    notes = [n for n in row['notes'] if n != 'acoustid_same']
+    if row.get('acoustid') == 'same':
+        notes.append('acoustid_same')
+    return store.set_reasons(file, reasons(row, song_of(row)), notes=notes)
+
+
+class ListenRunner(_ThreadRun):
+    """Asks AcoustID about every suspect not asked yet: another recording
+    is a reason of its own; the same song only a note (a beeped clean edit
+    fingerprints as the same recording, so it clears nothing)."""
+
+    title = 'Listen deeper'
+
+    def __init__(
+        self,
+        *,
+        store: Callable[[], Optional[WrongSongsStore]] = _default_store,
+        key: Callable[[], str] = _default_acoustid_key,
+        resolve: Callable[[str], Optional[Path]] = _default_resolve,
+        identify: Callable[[Path, dict, str], Any] = _default_identify,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        super().__init__(sleep=sleep)
+        self._store = store
+        self._key = key
+        self._resolve = resolve
+        self._identify = identify
+
+    def _run(self) -> str:
+        from downtify.metadata import acoustid  # noqa: PLC0415
+
+        store = self._store()
+        if store is None:
+            raise _RunFailed('The library database is not ready')
+        key = self._key()
+        if not key:
+            raise _RunFailed('No AcoustID application key is set')
+        rows = [r for r in store.rows('suspect') if not r.get('acoustid')]
+        self._set(total=len(rows))
+        errors = [0]
+
+        def ask(path: Path, song: dict[str, Any]) -> Any:
+            try:
+                return self._identify(path, song, key)
+            except (acoustid.InvalidKey, acoustid.NoFingerprinter) as exc:
+                raise _RunFailed(str(exc)) from exc
+            except acoustid.AcoustIDError as exc:
+                raise LookupFailed(f'AcoustID: {exc}') from exc
+
+        try:
+            for row in rows:
+                if self._stop.is_set():
+                    return 'stopped'
+                path = self._resolve(row['file'])
+                if path is not None:
+                    song = {**song_of(row), 'duration': row['file_seconds']}
+                    found = self._try(errors, lambda: ask(path, song))
+                    verdict = _ACOUSTID_VERDICTS.get(
+                        str(getattr(found, 'verdict', '')), 'unknown'
+                    )
+                    store.set_acoustid(row['file'], verdict)
+                    refresh_reasons(store, row['file'])
+                with self._lock:
+                    self._status['done'] += 1
+        except _Stopped:
+            return 'stopped'
+        return 'stopped' if self._stop.is_set() else 'done'
+
+
+def listen_task(runner: ListenRunner) -> Optional[Task]:
+    status = runner.status()
+    state = status.get('state')
+    if state not in {'running', 'done', 'stopped', 'failed'}:
+        return None
+    return Task(
+        key=f'wrong_songs:listen:{status.get("started_at")}',
+        kind='wrong_songs',
+        title=ListenRunner.title,
+        state=state,
+        done=int(status.get('done') or 0),
+        total=int(status.get('total') or 0),
+        error=str(status.get('error') or 'Listening failed')
+        if state == 'failed'
+        else '',
+    )
+
+
+_listen_runner: Optional[ListenRunner] = None
+
+
+def listen_runner() -> ListenRunner:
+    global _listen_runner
+    if _listen_runner is None:
+        _listen_runner = ListenRunner()
+    return _listen_runner
+
+
+# ── Replace ─────────────────────────────────────────────────────────────
+
+#: Lengths closer than this are the same audio again (seconds).
+SAME_AUDIO_SECONDS = 0.5
+
+
+def _default_read_entry(path: Path) -> dict[str, Any]:
+    from downtify.library.metadata import read_audio_metadata  # noqa: PLC0415
+
+    return read_audio_metadata(path)
+
+
+def _default_slskd_ready() -> bool:
+    """slskd on and the music trash on: the slskd step places its copy as
+    "Upgrade YouTube downloads" does, old file to the trash."""
+
+    from downtify.services import state as app_state  # noqa: PLC0415
+
+    downloader = app_state.state.downloader
+    slskd = dict(getattr(downloader, 'slskd_settings', None) or {})
+    return (
+        bool(slskd.get('enabled'))
+        and app_state.state.library_trash is not None
+    )
+
+
+def _default_slskd_settings() -> dict[str, Any]:
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+
+    return yu._default_settings()
+
+
+async def _default_upgrade(row: dict[str, Any], **kwargs: Any) -> Any:
+    from downtify.upgrade import youtube_upgrade as yu  # noqa: PLC0415
+
+    return await yu.upgrade_one(row, **kwargs)
+
+
+def _default_youtube_held() -> bool:
+    from downtify.sources.ytdlp.youtube_hold import hold  # noqa: PLC0415
+
+    return bool(hold.held)
+
+
+def _default_find_match(
+    song: dict[str, Any], exclude: set[str]
+) -> tuple[Optional[str], Optional[dict[str, Any]]]:
+    from downtify.sources import providers  # noqa: PLC0415
+
+    with providers.excluding_sources(exclude):
+        return providers.find_match(song)
+
+
+def _default_rejected_for(song: dict[str, Any]) -> set[str]:
+    sources = _sources()
+    return sources.rejected_for(song) if sources is not None else set()
+
+
+def _default_replace(
+    file: str,
+    full: Path,
+    video_id: str,
+    song: dict[str, Any],
+    entry: dict[str, Any],
+) -> None:
+    """Replace audio's own swap and follow-ups: same path, format and
+    tags; the old upload rejected and the new one recorded; remembered as
+    replaced by hand."""
+
+    from downtify.services import state as app_state  # noqa: PLC0415
+    from downtify.services.ownership import content_key_for  # noqa: PLC0415
+    from downtify.upgrade import audio_replace  # noqa: PLC0415
+    from downtify.web.routes import library_tools  # noqa: PLC0415
+
+    try:
+        old_key = content_key_for(full) or ''
+    except Exception:
+        old_key = ''
+    audio_replace.replace_audio(
+        app_state.state.downloader, full, video_id, song=song
+    )
+    library_tools.after_replacement(file, full, old_key)
+    library_tools._remember_replacement(file, full, entry, video_id)
+    library_tools._mark_hand_replaced(file, 'youtube')
+
+
+def _default_turn() -> Any:
+    from downtify.maintenance import slots  # noqa: PLC0415
+
+    return slots.turn()
+
+
+@dataclass
+class ReplaceDeps:
+    """What replacing reaches (faked in tests)."""
+
+    store: Callable[[], Optional[WrongSongsStore]] = _default_store
+    resolve: Callable[[str], Optional[Path]] = _default_resolve
+    read_entry: Callable[[Path], dict[str, Any]] = _default_read_entry
+    slskd_ready: Callable[[], bool] = _default_slskd_ready
+    slskd_settings: Callable[[], dict[str, Any]] = _default_slskd_settings
+    upgrade: Callable[..., Awaitable[Any]] = _default_upgrade
+    youtube_held: Callable[[], bool] = _default_youtube_held
+    find_match: Callable[
+        [dict[str, Any], set[str]],
+        tuple[Optional[str], Optional[dict[str, Any]]],
+    ] = _default_find_match
+    rejected_for: Callable[[dict[str, Any]], set[str]] = _default_rejected_for
+    replace: Callable[..., None] = _default_replace
+    signature_of: Callable[[Path], Optional[dict[str, Any]]] = audio_signature
+    explicit_of: Callable[[Path], bool] = _read_explicit
+    turn: Callable[[], Any] = _default_turn
+
+
+async def _slskd_step(
+    row: dict[str, Any],
+    entry: dict[str, Any],
+    user_id: int,
+    deps: ReplaceDeps,
+    store: WrongSongsStore,
+) -> tuple[Optional[str], str]:
+    """``(status, why)``: a status when slskd replaced the file."""
+
+    if not deps.slskd_ready():
+        return None, 'slskd_off'
+    outcome = await deps.upgrade(
+        {'file': row['file'], 'real_kbps': 128},
+        entry=entry,
+        settings=deps.slskd_settings(),
+        user_id=user_id,
+    )
+    if getattr(outcome, 'status', '') != 'upgraded':
+        return None, 'no_slskd_copy'
+    new_file = str(getattr(outcome, 'new_file', '') or row['file'])
+    # Publishing moved the row along (rekey) - or left it on the old name.
+    if store.get(new_file) is None and store.get(row['file']) is not None:
+        store.rename(row['file'], new_file)
+    if store.get(new_file) is not None:
+        store.set_status(new_file, 'replaced')
+        store.set_why(new_file, '')
+    return 'replaced', ''
+
+
+def _youtube_song(
+    row: dict[str, Any], entry: dict[str, Any]
+) -> dict[str, Any]:
+    song = song_from_entry(entry)
+    # The song's real length when known: the file's is the wrong cut's.
+    seconds = float(row.get('reference_seconds') or 0) or float(
+        entry.get('duration') or 0
+    )
+    return {**song, 'duration': int(round(seconds))}
+
+
+async def _youtube_step(
+    row: dict[str, Any],
+    full: Path,
+    entry: dict[str, Any],
+    deps: ReplaceDeps,
+    store: WrongSongsStore,
+) -> tuple[Optional[str], str]:
+    if deps.youtube_held():
+        return None, 'youtube_paused'
+    song = _youtube_song(row, entry)
+    exclude = set(deps.rejected_for(song))
+    if row.get('video_id'):
+        exclude.add(str(row['video_id']))
+    video_id, match = await asyncio.to_thread(deps.find_match, song, exclude)
+    if not video_id:
+        return None, 'no_youtube_match'
+    seconds = float((match or {}).get('duration_seconds') or 0)
+    if (
+        not row.get('video_id')
+        and seconds
+        and abs(seconds - float(row.get('file_seconds') or 0))
+        < SAME_AUDIO_SECONDS
+    ):
+        # No video to reject: refuse what looks like the same audio.
+        return None, 'same_audio_again'
+    try:
+        await asyncio.to_thread(
+            deps.replace, row['file'], full, video_id, song, entry
+        )
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Wrong songs: replacing {} failed', row['file']
+        )
+        return None, 'replace_failed'
+    signature = await asyncio.to_thread(deps.signature_of, full)
+    facts = {
+        'video_id': video_id,
+        'plain_youtube': int(match is None),
+        'video_title': str((match or {}).get('title') or ''),
+        'video_explicit': (
+            int(bool(match.get('isExplicit'))) if match is not None else -1
+        ),
+        'file_seconds': float((signature or {}).get('length') or 0),
+        'file_explicit': int(bool(deps.explicit_of(full))),
+        'signature': signature,
+        'acoustid': '',
+    }
+    store.upsert_facts(row['file'], facts)
+    stored = store.get(row['file']) or {}
+    found = reasons({**stored, **facts}, song_of(stored))
+    if found:
+        store.set_reasons(row['file'], found, notes=['replaced_still_suspect'])
+        store.set_status(row['file'], 'suspect')
+        return 'suspect', ''
+    store.set_reasons(row['file'], [], notes=[])
+    store.set_status(row['file'], 'replaced')
+    return 'replaced', ''
+
+
+async def replace_one(
+    row: dict[str, Any], *, user_id: int, deps: Optional[ReplaceDeps] = None
+) -> str:
+    """Replace one song marked wrong; the status it ends with:
+    ``replaced``, ``suspect`` (replaced, but the new copy looks wrong
+    too) or ``wrong`` (nothing found; ``why`` says why)."""
+
+    deps = deps or ReplaceDeps()
+    store = deps.store()
+    if store is None:
+        return 'wrong'
+    file = row['file']
+    full = await asyncio.to_thread(deps.resolve, file)
+    if full is None:
+        store.set_why(file, 'missing')
+        return 'wrong'
+    entry = await asyncio.to_thread(deps.read_entry, full)
+    status, why = await _slskd_step(row, entry, user_id, deps, store)
+    if status is not None:
+        return status
+    reasons_seen = [why]
+    status, why = await _youtube_step(row, full, entry, deps, store)
+    if status is not None:
+        return status
+    reasons_seen.append(why)
+    # The YouTube step's reason says the most, unless it never ran.
+    store.set_why(file, why or reasons_seen[0])
+    return 'wrong'
+
+
+class ReplaceRunner:
+    """Replaces the songs marked wrong, one at a time, each taking a
+    maintenance download slot."""
+
+    title = 'Replace wrong songs'
+
+    def __init__(self, deps: Optional[ReplaceDeps] = None) -> None:
+        self._deps = deps or ReplaceDeps()
+        self._status: dict[str, Any] = {'state': 'idle'}
+        self._stop = False
+        self._task: Optional[asyncio.Task[Any]] = None
+
+    @property
+    def running(self) -> bool:
+        return self._status.get('state') == 'running'
+
+    def status(self) -> dict[str, Any]:
+        return dict(self._status)
+
+    def stop(self) -> None:
+        self._stop = True
+
+    def start(
+        self, user_id: int = 0, files: Optional[list[str]] = None
+    ) -> bool:
+        """Start in the background (on the server's event loop)."""
+
+        if self.running:
+            return False
+        from downtify.services import state as app_state  # noqa: PLC0415
+
+        self._status = {'state': 'running', 'done': 0, 'total': 0}
+        self._task = app_state.spawn_task(
+            self.run(user_id=user_id, files=files),
+            name='wrong-songs-replace',
+        )
+        return True
+
+    async def run(
+        self, *, user_id: int, files: Optional[list[str]] = None
+    ) -> None:
+        self._stop = False
+        store = self._deps.store()
+        rows = store.rows('wrong') if store is not None else []
+        if files is not None:
+            wanted = {_file_key(f) for f in files}
+            rows = [row for row in rows if row['file'] in wanted]
+        self._status = {
+            'state': 'running',
+            'done': 0,
+            'total': len(rows),
+            'replaced': 0,
+            'still_suspect': 0,
+            'left': 0,
+            'started_at': _now_iso(),
+            'finished_at': None,
+            'error': None,
+        }
+        state = 'done'
+        try:
+            for row in rows:
+                if self._stop:
+                    state = 'stopped'
+                    break
+                async with _as_async(self._deps.turn()):
+                    status = await replace_one(
+                        row, user_id=user_id, deps=self._deps
+                    )
+                key = {
+                    'replaced': 'replaced',
+                    'suspect': 'still_suspect',
+                }.get(status, 'left')
+                self._status[key] += 1
+                self._status['done'] += 1
+        except Exception as exc:
+            logger.opt(exception=True).warning('Replacing wrong songs failed')
+            state = 'failed'
+            self._status['error'] = str(exc)[:300]
+        self._status['state'] = state
+        self._status['finished_at'] = _now_iso()
+
+
+@contextlib.asynccontextmanager
+async def _as_async(manager: Any) -> AsyncIterator[None]:
+    """*manager* (an async or a plain context manager) as an async one."""
+
+    if hasattr(manager, '__aenter__'):
+        async with manager:
+            yield
+    else:
+        with manager:
+            yield
+
+
+def replace_task(runner: ReplaceRunner) -> Optional[Task]:
+    status = runner.status()
+    state = status.get('state')
+    if state not in {'running', 'done', 'stopped', 'failed'}:
+        return None
+    return Task(
+        key=f'wrong_songs:replace:{status.get("started_at")}',
+        kind='wrong_songs',
+        title=ReplaceRunner.title,
+        state=state,
+        done=int(status.get('done') or 0),
+        total=int(status.get('total') or 0),
+        summary=[
+            ('Replaced', f'{int(status.get("replaced") or 0):,}'),
+            ('Still look wrong', f'{int(status.get("still_suspect") or 0):,}'),
+            ('Still to replace', f'{int(status.get("left") or 0):,}'),
+        ],
+        error=str(status.get('error') or 'Replacing failed')
+        if state == 'failed'
+        else '',
+    )
+
+
+_replace_runner: Optional[ReplaceRunner] = None
+
+
+def replace_runner() -> ReplaceRunner:
+    global _replace_runner
+    if _replace_runner is None:
+        _replace_runner = ReplaceRunner()
+    return _replace_runner

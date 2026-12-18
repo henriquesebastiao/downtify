@@ -50,6 +50,9 @@ FACT_COLUMNS = (
     'reference_seconds',
     'reference_explicit',
     'file_explicit',
+    'title',
+    'artist',
+    'album',
 )
 _INTS = (
     'plain_youtube',
@@ -71,6 +74,9 @@ DDL = """
         reference_seconds REAL NOT NULL DEFAULT 0,
         reference_explicit INTEGER NOT NULL DEFAULT -1,
         file_explicit INTEGER NOT NULL DEFAULT -1,
+        title TEXT NOT NULL DEFAULT '',
+        artist TEXT NOT NULL DEFAULT '',
+        album TEXT NOT NULL DEFAULT '',
         signature TEXT NOT NULL DEFAULT '',
         reasons TEXT NOT NULL DEFAULT '[]',
         notes TEXT NOT NULL DEFAULT '[]',
