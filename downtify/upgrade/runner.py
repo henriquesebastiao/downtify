@@ -1173,7 +1173,10 @@ def _ytdlp_reason(error: BaseException) -> str:
 
 
 def _not_a_music_video(
-    find: dict[str, Any], song: dict[str, Any], deps: 'UpgradeDeps'
+    find: dict[str, Any],
+    song: dict[str, Any],
+    deps: 'UpgradeDeps',
+    read: Callable[[str], str],
 ) -> str:
     """Why the found video *find* is not saved after all, ``''`` when it
     is: by its own YouTube title it is about the song rather than of it
@@ -1191,6 +1194,7 @@ def _not_a_music_video(
             find.get('song_artist'),
             find.get('video_artist'),
         ],
+        read=read,
     )
     if kind == music_video.KIND_OTHER:
         return (
@@ -1257,8 +1261,16 @@ def _save_video(
         else None
     )
     # The rules in force first (offline): the list may be older.
-    not_a_video = music_video.find_mismatch(find, song) or (
-        '' if copy else _not_a_music_video(find, song, deps)
+    read = music_video.title_reader()
+    not_a_video = music_video.find_mismatch(find, song)
+    if not_a_video == music_video.ANOTHER_VERSION:
+        # YouTube Music may list the video under a version its uploader
+        # doesn't name (an album's edition): the uploader's title decides.
+        not_a_video = music_video.find_mismatch(
+            find, song, read(find['video_id'])
+        )
+    not_a_video = not_a_video or (
+        '' if copy else _not_a_music_video(find, song, deps, read)
     )
     if not_a_video:
         # Listed before these were told apart, or changed since. Not
