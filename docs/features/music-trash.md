@@ -65,7 +65,7 @@ There is no way to empty the trash early: songs leave it only by being restored 
 
 ## Kept out of downloads
 
-A song in the trash is skipped by every download — the queue, [Playlist Monitor](playlist-monitor.md), artist watches — and a download of it ends with `In the music trash: an admin has to allow it again`. It is recognised by its provider ids or by its exact title, artists and album, so another edition of it isn't affected.
+A song in the trash is skipped by every download — the queue, [Playlist Monitor](playlist-monitor.md), artist watches — and a download of it ends with `In the music trash: an admin has to allow it again`. That line is what its row on the Queue page's **Failed** tab says, and an admin gets **Open the trash** under it, which opens this page. It isn't counted as a failed download, so no *Download failed* notification goes out for it. The song is recognised by its provider ids or by its exact title, artists and album, so another edition of it isn't affected.
 
 That stays true after its 30 days, so a monitored playlist doesn't bring back a song you removed. The Trash page's **Kept out of downloads** view lists these songs; **Allow downloads** lets the next sync fetch it again (it doesn't start a download). Restoring a song lifts it too.
 

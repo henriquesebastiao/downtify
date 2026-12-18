@@ -102,6 +102,7 @@ export default {
       other: '{count} Titel werden in den Papierkorb verschoben',
     },
     downloadBlocked: 'Im Musik-Papierkorb: Ein Admin muss ihn wieder erlauben.',
+    openTrash: 'Papierkorb öffnen',
     states: {
       preview: 'Wartet auf Bestätigung',
       pending: 'Wartet aufs Verschieben',

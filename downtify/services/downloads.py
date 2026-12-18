@@ -36,6 +36,7 @@ from downtify.downloads.log import (
     OUTCOME_COMPLETED,
     OUTCOME_SKIPPED,
 )
+from downtify.downloads.policy import DownloadPolicyBlocked
 from downtify.downloads.queue import (
     PendingDownload,
     PendingDownloads,
@@ -1083,7 +1084,14 @@ async def _run_download_locked(
             if delay_seconds > 0:
                 await asyncio.sleep(delay_seconds)
     except Exception as exc:
-        if isinstance(
+        # Refused on purpose (an exclusion, the music trash, the same
+        # recording downloading already): the code is the message, which
+        # the queue shows in words (see DownloadPolicyBlocked).
+        refused = exc.reason if isinstance(exc, DownloadPolicyBlocked) else ''
+        if refused:
+            logger.info('Download of {} refused: {}', song_id, refused)
+            message = refused
+        elif isinstance(
             exc, (NoAudioMatchError, TrackTooLongError, QuotaExceededError)
         ):
             # An expected outcome, not a crash: no traceback in the log.
@@ -1113,9 +1121,10 @@ async def _run_download_locked(
         )
         saved.options['sources'] = sources
         await _remember_failed(job, saved, message)
-        notifications.emit(
-            'download_failed', activity_service.song_label(song), message
-        )
+        if not refused:
+            notifications.emit(
+                'download_failed', activity_service.song_label(song), message
+            )
         await state.connections.broadcast_job(
             job_users(job),
             {
@@ -1125,6 +1134,7 @@ async def _run_download_locked(
                 'status': 'error',
                 'sources': sources,
                 **({'provider': sources[-1]['provider']} if sources else {}),
+                **({'reason': refused} if refused else {}),
             },
         )
         raise

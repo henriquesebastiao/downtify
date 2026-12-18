@@ -20,6 +20,15 @@ They are cooperative: an outstanding network request may finish first.
 The setting is not a hard process deadline and does not cancel shared remote
 Deemix/slskd transfers, which may be used by another application.
 
+A song kept out this way, whether a watch or the queue asked for it, stays
+on the Queue's **Failed** tab with `Downloads suspended for this track.` and
+sends no *Download failed* notification. Songs in the
+[music trash](music-trash.md#kept-out-of-downloads) are kept out the same way
+and say so. A download refused only because the same recording is already
+downloading (two watches, or a watch and the queue, asked at once) reads
+`An attempt for this track is already in progress.`, in grey rather than as
+an error.
+
 Administrators control exclusions globally for this server. Standard users and
 signed audio URLs cannot change them. Existing exclusions also apply when the
 time budget is disabled. The SQLite journal is in the monitor database. With PostgreSQL, the same records are in the PostgreSQL database.

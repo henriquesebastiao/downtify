@@ -103,6 +103,7 @@ export default {
     },
     downloadBlocked:
       'Dans la corbeille : un administrateur doit le réautoriser.',
+    openTrash: 'Ouvrir la corbeille',
     states: {
       preview: 'En attente de confirmation',
       pending: 'En attente de déplacement',

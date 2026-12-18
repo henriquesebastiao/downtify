@@ -5524,6 +5524,8 @@ The handshake needs a device token (`Authorization: Bearer …`), a web session 
 
 `status` on a per-track event is `downloading`, `done`, or `error` (or `queued` for a job a paused queue holds back, see below). `filename` is set (non-null) on the final `done` event. A row that is still waiting has `status: "queued"` on [`GET /api/queue`](#get-apiqueue), not as its own socket event.
 
+A download the server refused on purpose — from the queue or a Monitor watch — ends with `status: "error"` and the refusal's code as both `message` and `reason`: `download_excluded` (an admin's [exclusion](features/download-exclusions.md), or the attempt budget ran out), `library_trash_excluded` (the song is in the [music trash](features/music-trash.md#kept-out-of-downloads)) or `download_already_active` (the same recording is downloading already; not an exclusion). Only these events carry `reason`; on `GET /api/queue` such a job's `message` is the code. Artist watches used to send every refusal as `status: "failed"` with `message: "download_excluded"`.
+
 Queuing a playlist batch or a CSV import registers every job, then broadcasts one reload so open pages fetch that list once:
 
 ```json

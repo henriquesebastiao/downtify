@@ -67,7 +67,7 @@
             class="mt-1 line-clamp-2 text-xs break-words text-danger"
             :title="song.error"
           >
-            {{ song.error }}
+            {{ blockText(song.error, t) || song.error }}
           </p>
           <p class="mt-1 text-[11.5px] text-faint">
             {{ t('stillMissing.attempts', { count: song.attempts }) }}
@@ -121,6 +121,7 @@ import MonitorAPI from '/src/model/monitor'
 import { useStillMissing } from '/src/model/stillMissing'
 import { useUi } from '/src/model/ui'
 import { retryPlan } from '/src/lib/stillMissing'
+import { blockText } from '/src/lib/downloadBlocks'
 import { timeAgo } from '/src/lib/format'
 import { watchRouteFor } from '/src/lib/watchStats'
 import { useI18n } from '/src/i18n'

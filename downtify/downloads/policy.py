@@ -45,6 +45,15 @@ def _begin_write(conn: Connection) -> None:
 
 
 class DownloadPolicyBlocked(Exception):
+    """A download refused or stopped on purpose, not a failed one.
+
+    ``reason`` is a code the queue shows in words: ``download_excluded``
+    (an admin's exclusion, or the attempt budget ran out),
+    ``library_trash_excluded`` (the song is in the music trash) or
+    ``download_already_active`` (the same recording is downloading
+    already).
+    """
+
     def __init__(self, reason: str):
         super().__init__(reason)
         self.reason = reason

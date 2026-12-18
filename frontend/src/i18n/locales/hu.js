@@ -104,6 +104,7 @@ export default {
     },
     downloadBlocked:
       'A zenekukában van: egy adminisztrátornak újra engedélyeznie kell.',
+    openTrash: 'Kuka megnyitása',
     states: {
       preview: 'Megerősítésre vár',
       pending: 'Áthelyezésre vár',

@@ -95,6 +95,7 @@ export default {
       other: '正在將 {count} 首歌曲移到垃圾桶',
     },
     downloadBlocked: '這首歌曲在音樂垃圾桶中，須由管理員重新允許。',
+    openTrash: '開啟垃圾桶',
     states: {
       preview: '等待確認',
       pending: '等待移動',
