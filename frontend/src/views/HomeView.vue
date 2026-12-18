@@ -431,7 +431,11 @@ const stats = computed(() => [
     label: t('library.artists'),
     value: library.artistCount.value.toLocaleString(),
   },
-  { label: t('home.size'), value: formatBytes(library.totalSize.value) },
+  // Whole numbers: side by side, a decimal on one total adds nothing.
+  {
+    label: t('home.size'),
+    value: formatBytes(library.totalSize.value, { whole: true }),
+  },
   // Saved music videos, each file once however many songs share it.
   ...(library.musicVideoCount.value
     ? [
@@ -441,7 +445,7 @@ const stats = computed(() => [
         },
         {
           label: t('home.musicVideosSize'),
-          value: formatBytes(library.musicVideoBytes.value),
+          value: formatBytes(library.musicVideoBytes.value, { whole: true }),
         },
       ]
     : []),
