@@ -35,6 +35,14 @@
         {{ job.done.toLocaleString() }} / {{ job.total.toLocaleString() }} ·
         {{ percent }}%
       </span>
+      <span v-if="job.converted != null" data-convert-counts>
+        {{
+          t('doctor.convertCounts', {
+            converted: job.converted.toLocaleString(),
+            failed: (job.failed || 0).toLocaleString(),
+          })
+        }}
+      </span>
       <span v-if="left">{{ left }}</span>
     </p>
   </div>

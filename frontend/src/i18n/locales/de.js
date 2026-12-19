@@ -4308,8 +4308,12 @@ export default {
     lastCheckup: 'Zuletzt geprüft: {when}',
     runCheckup: 'Jetzt prüfen',
     stop: 'Stoppen',
+    convertCounts: '{converted} umgewandelt · {failed} fehlgeschlagen',
+    convertNow: 'Gerade: {file}',
     step: {
       convert: 'Dateien werden umgewandelt…',
+      convert_handover:
+        'Playlists, Likes und Watches werden auf die neuen MP3s umgestellt…',
       convert_publish: 'Bibliothek wird aktualisiert…',
       broken_list: 'Dateien der Bibliothek werden aufgelistet…',
       broken_read: 'Jeder Song wird geprüft…',
@@ -4678,6 +4682,8 @@ export default {
       doctor_busy: 'Der Doktor arbeitet bereits.',
       broken_no_ffmpeg:
         'ffmpeg ist auf dem Server nicht installiert, daher können Songs nicht dekodiert werden. Prüfe ohne die gründliche Option.',
+      restarted_since_check:
+        'Downtify wurde seit der letzten Prüfung neu gestartet. Führe die Prüfung zuerst erneut aus.',
       rescan_first:
         'Eine Reparatur an anderer Stelle hat diesen Bereich verändert. Prüfe ihn zuerst erneut.',
       m3u_twice:

@@ -4247,8 +4247,12 @@ export default {
     lastCheckup: 'Utolsó felmérés: {when}',
     runCheckup: 'Felmérés most',
     stop: 'Leállítás',
+    convertCounts: '{converted} átalakítva · {failed} sikertelen',
+    convertNow: 'Most: {file}',
     step: {
       convert: 'Fájlok átalakítása…',
+      convert_handover:
+        'Lejátszási listák, kedvelések és figyelések átvitele az új MP3-akra…',
       convert_publish: 'A könyvtár frissítése…',
       broken_list: 'A könyvtár fájljainak listázása…',
       broken_read: 'Minden dal ellenőrzése…',
@@ -4618,6 +4622,8 @@ export default {
       doctor_busy: 'A Doktor már dolgozik.',
       broken_no_ffmpeg:
         'Az ffmpeg nincs telepítve a szerveren, így a dalok nem dekódolhatók. Futtasd az ellenőrzést az alapos beállítás nélkül.',
+      restarted_since_check:
+        'A Downtify újraindult az utolsó ellenőrzés óta. Előbb futtasd újra az ellenőrzést.',
       rescan_first:
         'Egy máshol végzett javítás megváltoztatta ezt a szakaszt. Előbb ellenőrizd újra.',
       m3u_twice:

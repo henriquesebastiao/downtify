@@ -3997,8 +3997,11 @@ export default {
     lastCheckup: '上次檢查：{when}',
     runCheckup: '立即檢查',
     stop: '停止',
+    convertCounts: '已轉換 {converted} 個 · 失敗 {failed} 個',
+    convertNow: '目前：{file}',
     step: {
       convert: '正在轉換檔案…',
+      convert_handover: '正在把播放清單、喜歡和追蹤轉到新的 MP3…',
       convert_publish: '正在更新資料庫…',
       broken_list: '正在列出音樂庫的檔案…',
       broken_read: '正在檢查每首歌…',
@@ -4341,6 +4344,8 @@ export default {
       doctor_busy: '醫生正在工作。',
       broken_no_ffmpeg:
         '伺服器上未安裝 ffmpeg，無法解碼歌曲。請關閉徹底檢查後再執行。',
+      restarted_since_check:
+        '上次檢查後 Downtify 已重新啟動。請先重新執行檢查。',
       rescan_first: '其他地方的修復改變了這一部分，請先重新檢查。',
       m3u_twice: '有一個播放清單同時屬於兩個待合併的組。請重新執行健康檢查。',
       doctor_failed: '醫生因錯誤停止。請查看伺服器記錄。',

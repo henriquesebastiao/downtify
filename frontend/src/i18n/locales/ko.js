@@ -4176,8 +4176,11 @@ export default {
     lastCheckup: '마지막 점검: {when}',
     runCheckup: '지금 점검',
     stop: '중지',
+    convertCounts: '{converted}개 변환 · {failed}개 실패',
+    convertNow: '현재: {file}',
     step: {
       convert: '파일 변환 중…',
+      convert_handover: '재생목록, 좋아요, 감시를 새 MP3로 옮기는 중…',
       convert_publish: '라이브러리 업데이트 중…',
       broken_list: '라이브러리 파일 목록을 만드는 중…',
       broken_read: '각 곡을 확인하는 중…',
@@ -4539,6 +4542,8 @@ export default {
       doctor_busy: '닥터가 이미 작업 중입니다.',
       broken_no_ffmpeg:
         '서버에 ffmpeg가 설치되어 있지 않아 곡을 디코딩할 수 없습니다. 정밀 검사 옵션 없이 검사하세요.',
+      restarted_since_check:
+        '마지막 검사 이후 Downtify가 다시 시작되었습니다. 먼저 검사를 다시 실행하세요.',
       rescan_first:
         '다른 곳의 복구로 이 섹션이 바뀌었습니다. 먼저 다시 확인하세요.',
       m3u_twice:

@@ -19,6 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from downtify.core import paths as core_paths
+from downtify.doctor import duplicate_merge
 from downtify.doctor.duplicate_merge import KeptApart
 from downtify.library.cache_keys import file_content_key
 from downtify.library.trash import TrashError
@@ -244,7 +245,16 @@ def test_a_group_that_cannot_be_merged_is_reported_and_the_rest_merge(
             raise RuntimeError('disk full')
         return real_relink(plan, stores)
 
+    real_many = doctor_routes.relink_many
+
+    def relink_many(plans, stores):
+        # The batch's one pass fails too; each group is then tried alone.
+        if any(plan.keep == _keep(2) for plan in plans):
+            raise RuntimeError('disk full')
+        return real_many(plans, stores)
+
     monkeypatch.setattr(doctor_routes, 'relink_duplicates', relink)
+    monkeypatch.setattr(doctor_routes, 'relink_many', relink_many)
 
     result = _run(_merges(groups))
 
@@ -310,19 +320,20 @@ def test_copies_that_cannot_be_removed_are_reported(doctor, monkeypatch):
     ]
 
 
-def test_a_stop_ends_the_run_between_groups_and_finishes_what_was_merged(
+def test_a_stop_ends_the_run_and_finishes_the_groups_already_checked(
     doctor, monkeypatch
 ):
     groups = _groups(doctor, 3)
     _m3u(doctor, 'Mix', [_extra(0), _extra(1)])
     job = {'cancel': False}
-    real_finish = doctor_routes.finish_merge
+    real_check = doctor_routes._checked_group
 
-    def finish(plan, stores, removed):
-        real_finish(plan, stores, removed)
-        job['cancel'] = True  # "Stop" pressed during the first group
+    async def check(merge, user_id):
+        checked = await real_check(merge, user_id)
+        job['cancel'] = True  # "Stop" pressed while the first is checked
+        return checked
 
-    monkeypatch.setattr(doctor_routes, 'finish_merge', finish)
+    monkeypatch.setattr(doctor_routes, '_checked_group', check)
 
     result = _run(_merges(groups), job)
 
@@ -614,7 +625,8 @@ def test_merge_many_waits_for_a_new_check_and_for_the_doctor(
     monkeypatch.setattr(doctor_routes, '_state', {})
     unchecked = client.post(URL, json=body)
     assert unchecked.status_code == 409
-    assert unchecked.json()['detail']['code'] == 'dedupe_rescan'
+    # No health check since this start: its groups went with a restart.
+    assert unchecked.json()['detail']['code'] == 'restarted_since_check'
     assert started == []
 
 
@@ -622,3 +634,58 @@ def test_merge_many_is_for_admins(client):
     body = {'merges': [_merge('a/One.mp3', 'b/One.mp3')]}
 
     assert client.post(URL, json=body).status_code == 401
+
+
+# --- batches -------------------------------------------------------------
+
+
+def test_references_move_once_per_batch_of_groups(doctor, monkeypatch):
+    groups = _groups(doctor, doctor_routes.MERGE_BATCH + 3)
+    _m3u(doctor, 'Mix', [_extra(i) for i in range(len(groups))])
+    passes = []
+    real = duplicate_merge.rewrite_playlists
+
+    def rewrite(*args, **kwargs):
+        passes.append(len(args[2]))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(duplicate_merge, 'rewrite_playlists', rewrite)
+
+    result = _run(_merges(groups))
+
+    # Two playlist passes (25 groups, then 3), not one per group.
+    assert passes == [doctor_routes.MERGE_BATCH, 3]
+    assert len(result['merged']) == len(groups)
+    assert result['failed_groups'] == []
+    text = _text(doctor, 'Mix')
+    assert 'Old/' not in text
+    assert all(_keep(i) in text for i in range(len(groups)))
+
+
+def test_a_batch_the_pass_refuses_is_merged_group_by_group(
+    doctor, monkeypatch
+):
+    groups = _groups(doctor, 3)
+
+    def refuse(plans, stores):
+        raise RuntimeError('disk hiccup')
+
+    monkeypatch.setattr(doctor_routes, 'relink_many', refuse)
+
+    result = _run(_merges(groups))
+
+    assert [m['kept'] for m in result['merged']] == [
+        _keep(i) for i in range(3)
+    ]
+    assert result['failed_groups'] == []
+
+
+def test_a_group_refused_when_checked_leaves_its_batch_merging(doctor):
+    groups = _groups(doctor, 3)
+    (doctor.root / _extra(1)).unlink()  # gone since the health check
+
+    result = _run(_merges(groups))
+
+    assert [m['kept'] for m in result['merged']] == [_keep(0), _keep(2)]
+    assert [g['keep'] for g in result['failed_groups']] == [_keep(1)]
+    assert (doctor.root / _keep(1)).exists()

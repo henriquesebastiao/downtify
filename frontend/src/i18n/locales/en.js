@@ -4153,8 +4153,11 @@ export default {
     lastCheckup: 'Last checked {when}',
     runCheckup: 'Run health check',
     stop: 'Stop',
+    convertCounts: '{converted} converted · {failed} failed',
+    convertNow: 'Now: {file}',
     step: {
       convert: 'Converting files…',
+      convert_handover: 'Moving playlists, likes and watches to the new MP3s…',
       convert_publish: 'Updating the library…',
       broken_list: 'Listing the library’s files…',
       broken_read: 'Checking each song…',
@@ -4516,6 +4519,8 @@ export default {
       doctor_busy: 'The Doctor is already working.',
       broken_no_ffmpeg:
         'ffmpeg isn’t installed on the server, so songs can’t be decoded. Run the check without the thorough option.',
+      restarted_since_check:
+        'Downtify restarted since the last check. Run the check again first.',
       rescan_first:
         'A repair elsewhere changed this section. Check it again first.',
       m3u_twice:

@@ -39,7 +39,7 @@ from downtify.library.catalog import LibraryContext, resolve_library_file
 from downtify.library.metadata import library_entry_for_file
 from downtify.monitor.core import repoint_downloaded_file
 from downtify.playlists import m3u
-from downtify.playlists.manual import drop_copies_of
+from downtify.playlists.manual import drop_copies_of_many
 from downtify.upgrade.deemix_playlists import digest, rewrite_playlists
 from downtify.upgrade.deemix_store import AudioReplacementStore
 
@@ -255,32 +255,63 @@ def relink_duplicates(plan: MergePlan, stores: MergeStores) -> MergePlan:
     reference could not be moved; a rerun picks up where it stopped.
     """
 
+    return relink_many([plan], stores)[0]
+
+
+def relink_many(
+    plans: list[MergePlan], stores: MergeStores
+) -> list[MergePlan]:
+    """:func:`relink_duplicates` for several plans at once (distinct files
+    in each). Every playlist file is walked and read once for all of
+    them, not once per plan: on a big library that walk is most of a
+    merge's time. Raises as :func:`relink_duplicates` does; nothing of
+    any plan is changed when the receipts or the playlist rewrite fail.
+    """
+
+    if not plans:
+        return []
     ctx = stores.ctx
     store = stores.replacements
-    plan.receipts = _receipts(plan, store)
-    extras = [name for name, _path in plan.extras]
+    for plan in plans:
+        plan.receipts = _receipts(plan, store)
     if stores.playlist_catalog is not None:
-        for names in stores.playlist_catalog.playlists_by_filenames(
-            extras
-        ).values():
-            plan.playlists.update(names)
+        found = stores.playlist_catalog.playlists_by_filenames([
+            name for plan in plans for name, _path in plan.extras
+        ])
+        for plan in plans:
+            for name, _path in plan.extras:
+                plan.playlists.update(found.get(_norm(name)) or ())
 
     # A manual playlist holding both copies keeps the one it already
     # has, rather than listing the kept file twice.
-    plan.playlists.update(drop_copies_of(ctx, plan.keep, extras))
+    dropped = drop_copies_of_many(
+        ctx,
+        {plan.keep: [name for name, _path in plan.extras] for plan in plans},
+    )
+    for plan in plans:
+        plan.playlists.update(dropped.get(plan.keep) or ())
     roots = [ctx.download_dir, *ctx.extra_dirs]
     if ctx.slskd_dir is not None:
         roots.append(ctx.slskd_dir)
-    duration = float(plan.receipts[0]['new_metadata'].get('duration') or 0)
-    target = plan.keep_path.resolve()
-    rewrite_playlists(
-        roots,
-        ctx.download_dir,
-        {path.resolve(): (target, duration) for _name, path in plan.extras},
-        stopped=lambda: False,
-    )
-    plan.playlists.update(_m3u_names_with(ctx, plan.keep))
+    mapping = {}
+    for plan in plans:
+        duration = float(plan.receipts[0]['new_metadata'].get('duration') or 0)
+        target = plan.keep_path.resolve()
+        for _name, path in plan.extras:
+            mapping[path.resolve()] = (target, duration)
+    rewrite_playlists(roots, ctx.download_dir, mapping, stopped=lambda: False)
+    with_keep = _m3u_names_with_any(ctx, {plan.keep for plan in plans})
+    for plan in plans:
+        plan.playlists.update(with_keep.get(plan.keep) or ())
+        _relink_records(plan, stores)
+    return plans
 
+
+def _relink_records(plan: MergePlan, stores: MergeStores) -> None:
+    """The database half of a relink: receipts, visibility, hidden
+    playlist rows and Playlist Monitor."""
+
+    store = stores.replacements
     for receipt in plan.receipts:
         # The copy kept stays as visible as it was: hiding the extra
         # copy (to tidy the library) mustn't hide the song.
@@ -308,7 +339,6 @@ def relink_duplicates(plan: MergePlan, stores: MergeStores) -> MergePlan:
         plan.keep,
         ', '.join(sorted(plan.playlists)) or 'none',
     )
-    return plan
 
 
 def _save_receipt(
@@ -325,13 +355,25 @@ def _save_receipt(
 
 
 def _m3u_names_with(ctx: LibraryContext, stored: str) -> set[str]:
-    names = set()
+    return _m3u_names_with_any(ctx, {stored}).get(stored, set())
+
+
+def _m3u_names_with_any(
+    ctx: LibraryContext, stored: set[str]
+) -> dict[str, set[str]]:
+    """The M3U playlists naming each of *stored*, read in one walk."""
+
+    names: dict[str, set[str]] = {name: set() for name in stored}
+    if not stored:
+        return names
     for path in m3u.iter_m3u_files(ctx.download_dir):
         entries = m3u.read_m3u_entries(
             path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
         )
-        if any(_norm(entry) == stored for entry, _extinf in entries):
-            names.add(path.stem)
+        for raw, _extinf in entries:
+            entry = _norm(raw)
+            if entry in names:
+                names[entry].add(path.stem)
     return names
 
 

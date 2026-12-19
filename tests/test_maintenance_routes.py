@@ -3205,3 +3205,37 @@ def test_a_finished_replacement_lowers_the_low_bitrate_count(
         'done' if succeeds else 'error'
     )
     assert low_bitrate_routes.report_total() == (2 if succeeds else 3)
+
+
+def test_a_running_convert_row_counts_converted_and_failed(
+    client, rig, monkeypatch
+):
+    started = rig.coord.request('doctor_convert', lambda: None)
+    monkeypatch.setattr(
+        doctor_routes,
+        '_job',
+        {
+            'id': 'c1',
+            'kind': 'convert',
+            'state': 'running',
+            'progress': {
+                'done': 30,
+                'total': 1696,
+                'step': 'convert',
+                'converted': 27,
+                'failed': 2,
+                'file': 'Drake/A.flac',
+            },
+        },
+    )
+    rig.coord.tick()
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert row['run_id'] == started['run_id']
+    assert (row['converted'], row['failed']) == (27, 2)
+    assert (row['done'], row['total']) == (30, 1696)
+
+
+def test_other_running_rows_have_no_convert_counts(client, rig):
+    rig.coord.request('doctor_formats', lambda: None)
+    (row,) = client.get('/api/maintenance').json()['running']
+    assert 'converted' not in row

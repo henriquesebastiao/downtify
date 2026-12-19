@@ -4290,8 +4290,12 @@ export default {
     lastCheckup: 'Dernier bilan : {when}',
     runCheckup: 'Lancer le bilan',
     stop: 'Arrêter',
+    convertCounts: '{converted} convertis · {failed} en échec',
+    convertNow: 'En cours : {file}',
     step: {
       convert: 'Conversion des fichiers…',
+      convert_handover:
+        'Transfert des playlists, j’aime et suivis vers les nouveaux MP3…',
       convert_publish: 'Mise à jour de la bibliothèque…',
       broken_list: 'Liste des fichiers de la bibliothèque…',
       broken_read: 'Vérification de chaque morceau…',
@@ -4663,6 +4667,8 @@ export default {
       doctor_busy: 'Le Docteur est déjà au travail.',
       broken_no_ffmpeg:
         'ffmpeg n’est pas installé sur le serveur, les titres ne peuvent donc pas être décodés. Lancez la vérification sans l’option approfondie.',
+      restarted_since_check:
+        'Downtify a redémarré depuis la dernière vérification. Relance d’abord la vérification.',
       rescan_first:
         'Une réparation ailleurs a modifié cette section. Vérifiez-la d’abord à nouveau.',
       m3u_twice:

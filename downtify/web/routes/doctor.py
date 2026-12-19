@@ -95,6 +95,7 @@ from downtify.doctor.duplicate_merge import (
     leftovers_after,
     plan_merge,
     relink_duplicates,
+    relink_many,
 )
 from downtify.doctor.incomplete_albums import IgnoredAlbums
 from downtify.downloads import downloader
@@ -323,8 +324,17 @@ def _mark(kind: str, *, done: bool) -> None:
     _stale.update(fresh)
 
 
-def _step(job: dict[str, Any], step: str, done: int = 0, total: int = 0):
-    job['progress'] = {'done': done, 'total': total, 'step': step}
+def _step(
+    job: dict[str, Any],
+    step: str,
+    done: int = 0,
+    total: int = 0,
+    **extra: Any,
+):
+    """Where *job* is. *extra* adds what the step can say of itself (a
+    convert: files converted and failed so far, the file it is on)."""
+
+    job['progress'] = {'done': done, 'total': total, 'step': step, **extra}
 
 
 def _public_job() -> dict[str, Any]:
@@ -352,6 +362,16 @@ def _require_fresh(section: str) -> None:
         raise HTTPException(
             409, detail={'code': 'rescan_first', 'section': section}
         )
+
+
+def _require_checked_since_start(key: str) -> None:
+    """Refuse a repair that needs what a check found (*key* of
+    :data:`_state`) when no check found it since this start: the findings
+    are kept in memory only, so a repair queued before a restart, or a
+    page still showing the check from before it, must check again."""
+
+    if key not in _state:
+        raise HTTPException(409, detail={'code': 'restarted_since_check'})
 
 
 @router.post('/cancel')
@@ -809,6 +829,7 @@ def _slskd_clean_start(files: list[str]) -> Callable[[], dict[str, Any]]:
     """The cleanup of *files* (all verified leftovers when empty), after
     checking the last slskd check still stands."""
 
+    _require_checked_since_start('copies')
     results: dict[str, CopyResult] = _state.get('copies') or {}
     if not results:
         raise HTTPException(409, detail={'code': 'scan_first'})
@@ -1322,6 +1343,8 @@ def _navidrome_start(
     """The repair, after checking it acts on the last health check."""
 
     _require_fresh('navidrome')
+    if payload.delete:
+        _require_checked_since_start('flagged')
     flagged = _state.get('flagged') or set()
     unknown = [pid for pid in payload.delete if pid not in flagged]
     if unknown:
@@ -1426,9 +1449,8 @@ def _same_group(files: list[str]) -> int:
     kept apart: a stale page can't act on files it never saw grouped.
     Their group's index in that check."""
 
-    groups = _state.get('duplicates')
-    if groups is None:
-        raise HTTPException(409, detail={'code': 'dedupe_rescan'})
+    _require_checked_since_start('duplicates')
+    groups = _state['duplicates']
     found = {groups.get(norm(f)) for f in files}
     if None in found or len(found) != 1:
         raise HTTPException(409, detail={'code': 'dedupe_rescan'})
@@ -1601,16 +1623,25 @@ async def _merge_groups(
     done: list[_GroupMerged] = []
     failed_groups: list[dict[str, str]] = []
     handled = 0
-    for merge in merges:
+    for first in range(0, len(merges), MERGE_BATCH):
         if job.get('cancel'):
             break
-        _step(job, 'dedupe_group', handled, len(merges))
-        handled += 1
-        group, failure = await _try_group(merge, user_id)
-        if group is not None:
-            done.append(group)
-        if failure is not None:
-            failed_groups.append(failure)
+        checked: list[_Checked] = []
+        for merge in merges[first : first + MERGE_BATCH]:
+            if job.get('cancel'):
+                break
+            _step(job, 'dedupe_group', handled, len(merges))
+            handled += 1
+            try:
+                checked.append(await _checked_group(merge, user_id))
+            except Exception as exc:
+                failed_groups.append(_group_failure(norm(merge.keep), exc))
+        _step(job, 'dedupe_relink', handled, len(merges))
+        for group, failure in await _merge_checked(checked, user_id):
+            if group is not None:
+                done.append(group)
+            if failure is not None:
+                failed_groups.append(failure)
     _step(job, 'dedupe_publish', handled, len(merges))
     if any(group.trash and group.removed for group in done):
         await _publish_trash()
@@ -1635,32 +1666,88 @@ async def _merge_groups(
     }
 
 
-async def _try_group(
-    merge: DuplicateMerge, user_id: int
-) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
-    """Merge one group of a run of many: the group merged, and what went
-    wrong - refused, stopped by an error, or none of its other copies
-    removed. The run goes on either way."""
+#: A group checked for a merge: plan, stores, trash confirmation, library.
+_Checked = tuple[MergePlan, MergeStores, str, Any]
 
-    keep = norm(merge.keep)
+#: Groups whose references one "merge many" run moves together: every
+#: playlist file is walked and read once per batch, not once per group
+#: (on a big library that walk is most of a merge's time).
+MERGE_BATCH = 25
+
+
+async def _merge_checked(
+    checked: list[_Checked], user_id: int
+) -> list[tuple[Optional[_GroupMerged], Optional[dict[str, str]]]]:
+    """Merge a batch of checked groups of a run of many: their references
+    move in one pass, then each group's other copies go. A batch the pass
+    refuses is merged group by group, so one bad group only fails
+    itself. Each group's merge, and what went wrong: refused, stopped by
+    an error, or none of its other copies removed. The run goes on
+    either way."""
+
+    if not checked:
+        return []
     try:
-        group = await _merge_group(merge, user_id, _quiet, publish=False)
-    except HTTPException as exc:
-        detail = exc.detail if isinstance(exc.detail, dict) else {}
-        code = detail.get('code') or 'doctor_failed'
-        return None, _failure(
-            keep, code, detail.get('file'), detail.get('reason')
+        await asyncio.to_thread(
+            relink_many,
+            [plan for plan, *_rest in checked],
+            checked[0][1],
         )
     except Exception as exc:
-        logger.exception('doctor: merging into {} failed', keep)
-        return None, _failure(keep, 'doctor_failed', '', str(exc)[:200])
+        logger.info(
+            'doctor: merging {} groups together failed ({}); one by one',
+            len(checked),
+            exc,
+        )
+        return [await _relink_and_remove(item, user_id) for item in checked]
+    return [await _removed_with_failure(item, user_id) for item in checked]
+
+
+async def _relink_and_remove(
+    item: _Checked, user_id: int
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
+    plan, stores = item[0], item[1]
+    try:
+        await asyncio.to_thread(relink_duplicates, plan, stores)
+    except Exception as exc:
+        return None, _group_failure(plan.keep, exc)
+    return await _removed_with_failure(item, user_id)
+
+
+async def _removed_with_failure(
+    item: _Checked, user_id: int
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
+    plan = item[0]
+    try:
+        group = await _removed_group(*item, user_id, publish=False)
+    except Exception as exc:
+        return None, _group_failure(plan.keep, exc)
+    return _outcome(group)
+
+
+def _group_failure(keep: str, exc: Exception) -> dict[str, str]:
+    """What a refused or failed group says in a run of many."""
+
+    if isinstance(exc, MergeError):
+        return _failure(keep, exc.code, exc.file, None)
+    if isinstance(exc, HTTPException):
+        detail = exc.detail if isinstance(exc.detail, dict) else {}
+        code = detail.get('code') or 'doctor_failed'
+        return _failure(keep, code, detail.get('file'), detail.get('reason'))
+    logger.opt(exception=exc).error('doctor: merging into {} failed', keep)
+    return _failure(keep, 'doctor_failed', '', str(exc)[:200])
+
+
+def _outcome(
+    group: _GroupMerged,
+) -> tuple[Optional[_GroupMerged], Optional[dict[str, str]]]:
     if group.removed:
         return group, None
     # Moved onto the copy kept, but every other copy is still there: the
     # group stays listed.
     first = group.failed[0] if group.failed else {}
     return group, _failure(
-        keep, 'dedupe_remove', first.get('file'), first.get('error')
+        group.plan.keep, 'dedupe_remove', first.get('file'), first.get('error')
     )
 
 
@@ -1725,9 +1812,28 @@ async def _merge_group(
     once per job however many groups it merges; a run of many publishes
     the music trash's change once too (*publish* ``False``)."""
 
+    step('dedupe_check')
+    plan, stores, batch, ctx = await _checked_group(payload, user_id)
+    step('dedupe_relink')
+    try:
+        await asyncio.to_thread(relink_duplicates, plan, stores)
+    except MergeError as exc:
+        raise HTTPException(
+            409, detail={'code': exc.code, 'file': exc.file}
+        ) from None
+    step('dedupe_remove')
+    return await _removed_group(
+        plan, stores, batch, ctx, user_id, publish=publish
+    )
+
+
+async def _checked_group(payload: DuplicateMerge, user_id: int) -> _Checked:
+    """The first half of a group's merge, changing nothing: its checked
+    plan, the stores, the music trash's confirmation and the library. Raises
+    :class:`HTTPException` (409) when the group can't be merged."""
+
     ctx = _ctx()
     stores = _merge_stores(ctx)
-    step('dedupe_check')
     try:
         plan = await asyncio.to_thread(
             plan_merge, payload.keep, payload.remove, ctx
@@ -1737,14 +1843,21 @@ async def _merge_group(
             409, detail={'code': exc.code, 'file': exc.file}
         ) from None
     batch = await _trash_batch(plan, user_id)
-    step('dedupe_relink')
-    try:
-        await asyncio.to_thread(relink_duplicates, plan, stores)
-    except MergeError as exc:
-        raise HTTPException(
-            409, detail={'code': exc.code, 'file': exc.file}
-        ) from None
-    step('dedupe_remove')
+    return plan, stores, batch, ctx
+
+
+async def _removed_group(
+    plan: MergePlan,
+    stores: MergeStores,
+    batch: str,
+    ctx,
+    user_id: int,
+    *,
+    publish: bool = True,
+) -> _GroupMerged:
+    """The last half, once every reference is on the copy kept: the other
+    copies go."""
+
     removed, failed = await _remove_copies(
         plan, ctx, user_id, batch, publish=publish
     )
@@ -1969,7 +2082,11 @@ def _convertible(chosen: list[str]) -> list[str]:
 def _convert_start(
     chosen: list[str], user_id: int
 ) -> Callable[[], dict[str, Any]]:
-    files = _convertible(chosen)
+    files = (
+        _convertible(chosen)
+        if 'formats' in _state
+        else _left_after_restart(chosen)
+    )
 
     async def work(job: dict[str, Any]) -> dict[str, Any]:
         return await _convert_files(job, files, user_id)
@@ -1977,9 +2094,39 @@ def _convert_start(
     return lambda: _start('convert', work)
 
 
+def _left_after_restart(chosen: list[str]) -> list[str]:
+    """The files of a run saved before a restart that still need
+    converting. A page can only ask for a convert after a scan, so with no
+    scan since this start the run is one the line resumed: the scan's
+    list went with the restart, the run's own (checked when it was asked
+    for) stands. Files gone or already MP3 (converted before the restart)
+    are left out, so the count is what is left."""
+
+    if not format_ffmpeg():
+        raise HTTPException(503, detail={'code': 'convert_no_ffmpeg'})
+    ctx = _ctx()
+    files = []
+    for name in dict.fromkeys(norm(f) for f in chosen if norm(f)):
+        if name.lower().endswith('.mp3'):
+            continue
+        path = resolve_library_file(name, ctx)
+        if path is not None and path.is_file():
+            files.append(name)
+    if not files:
+        raise HTTPException(409, detail={'code': 'restarted_since_check'})
+    return files
+
+
 def _mp3_name(name: str) -> str:
     stem, dot, _ext = name.rpartition('.')
     return f'{stem if dot else name}.mp3'
+
+
+#: Files converted (by ffmpeg) before their playlists, likes and watches
+#: are handed over together. Handing over walks the library and reads
+#: every playlist: once per batch instead of once per file, which took
+#: minutes a file on a big library. At most 200 (one music trash batch).
+CONVERT_BATCH = 25
 
 
 async def _convert_files(
@@ -1990,35 +2137,69 @@ async def _convert_files(
     failed: list[dict[str, str]] = []
     playlists: set[str] = set()
     trash = app_state.state.library_trash
+    index = 0
     try:
-        for index, name in enumerate(files):
+        for first in range(0, len(files), CONVERT_BATCH):
             if job.get('cancel'):
                 break
-            _step(job, 'convert', index, len(files))
+            made: list[dict[str, Any]] = []
             try:
-                ctx = _ctx()
-                done = await _convert_one(name, ctx, bitrate, trash, user_id)
-            except _Skip as exc:
-                failed.append({'file': name, 'error': exc.code})
-                continue
-            except Exception as exc:
-                # One file the steps above didn't foresee (a locked
-                # database, a file that vanished mid-way...) is that
-                # file's failure: the run goes on with the next one, as
-                # it does for a file ffmpeg can't read.
-                logger.exception('doctor: converting {} failed', name)
-                failed.append({
-                    'file': name,
-                    'error': 'convert_error',
-                    'message': f'{type(exc).__name__}: {exc}'[:300],
-                })
-                continue
-            converted.append(done)
-            playlists.update(done.pop('playlists'))
+                for name in files[first : first + CONVERT_BATCH]:
+                    if job.get('cancel'):
+                        break
+                    _step(
+                        job,
+                        'convert',
+                        index,
+                        len(files),
+                        # MP3s made in this batch count already: their
+                        # hand-over comes at the end of the batch.
+                        converted=len(converted) + len(made),
+                        failed=len(failed),
+                        file=name,
+                    )
+                    index += 1
+                    try:
+                        made.append(
+                            await _convert_audio(name, _ctx(), bitrate, trash)
+                        )
+                    except _Skip as exc:
+                        failed.append({'file': name, 'error': exc.code})
+                    except Exception as exc:
+                        logger.exception('doctor: converting {} failed', name)
+                        failed.append(_convert_error(name, exc))
+            finally:
+                # Even a batch that breaks off hands over the MP3s it
+                # made, so none is left beside its original.
+                if made:
+                    _step(
+                        job,
+                        'convert_handover',
+                        index,
+                        len(files),
+                        converted=len(converted) + len(made),
+                        failed=len(failed),
+                        file='',
+                    )
+                    done, fails = await _hand_over_batch(
+                        made, _ctx(), trash, user_id
+                    )
+                    failed.extend(fails)
+                    for item in done:
+                        playlists.update(item.pop('playlists'))
+                        converted.append(item)
     finally:
         # Even a run that ends early publishes what it converted, so the
         # library, the trash and the playlists show the new MP3s.
-        _step(job, 'convert_publish', len(files), len(files))
+        _step(
+            job,
+            'convert_publish',
+            len(files),
+            len(files),
+            converted=len(converted),
+            failed=len(failed),
+            file='',
+        )
         if converted:
             await _publish_converted(converted, playlists, trash)
         done_names = {c['file'] for c in converted}
@@ -2032,6 +2213,18 @@ async def _convert_files(
         'trash': trash is not None,
         'bytes_before': sum(c['size_before'] for c in converted),
         'bytes_after': sum(c['size_after'] for c in converted),
+    }
+
+
+def _convert_error(name: str, exc: BaseException) -> dict[str, str]:
+    """One file the steps didn't foresee (a locked database, a file that
+    vanished mid-way...) is that file's failure: the run goes on with the
+    next one, as it does for a file ffmpeg can't read."""
+
+    return {
+        'file': name,
+        'error': 'convert_error',
+        'message': f'{type(exc).__name__}: {exc}'[:300],
     }
 
 
@@ -2062,11 +2255,11 @@ class _Skip(Exception):
         self.code = code
 
 
-async def _convert_one(
-    name: str, ctx, bitrate: int, trash, user_id: int
+async def _convert_audio(
+    name: str, ctx, bitrate: int, trash
 ) -> dict[str, Any]:
-    """Convert *name*, move its references to the MP3 and remove it.
-    Raises :class:`_Skip` with nothing changed (the new MP3 removed)."""
+    """Make the MP3 of library file *name* beside it. Raises
+    :class:`_Skip` with nothing changed."""
 
     source = await asyncio.to_thread(resolve_library_file, name, ctx)
     if source is None or not source.is_file():
@@ -2083,24 +2276,157 @@ async def _convert_one(
         target = await asyncio.to_thread(convert_to_mp3, source, bitrate)
     except ConvertError as exc:
         raise _Skip(f'convert_{exc.code}') from None
-    new_name = _mp3_name(name)
     invalidate_library_paths_cache()
-
-    def undo() -> None:
-        try:
-            target.unlink()
-        except OSError:
-            logger.warning('Could not remove {} after a failed swap', target)
-        invalidate_library_paths_cache()
-
-    playlists = await _hand_over(new_name, name, ctx, trash, user_id, undo)
     return {
         'file': name,
-        'new_file': new_name,
+        'new_file': _mp3_name(name),
+        'target': target,
         'size_before': size_before,
-        'size_after': target.stat().st_size,
+    }
+
+
+def _drop_mp3(item: dict[str, Any]) -> None:
+    """Remove a made MP3 whose swap did not happen."""
+
+    try:
+        item['target'].unlink()
+    except OSError:
+        logger.warning(
+            'Could not remove {} after a failed swap', item['target']
+        )
+    invalidate_library_paths_cache()
+
+
+def _converted(item: dict[str, Any], playlists: set[str]) -> dict[str, Any]:
+    return {
+        'file': item['file'],
+        'new_file': item['new_file'],
+        'size_before': item['size_before'],
+        'size_after': item['target'].stat().st_size,
         'playlists': playlists,
     }
+
+
+async def _hand_over_batch(
+    made: list[dict[str, Any]], ctx, trash, user_id: int
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """Make each MP3 of *made* take over its original's playlists, likes
+    and watches, then remove the originals - as :func:`_hand_over` does
+    for one file, but with the playlists walked and read once for all of
+    them. The files converted, and those that failed (their MP3s
+    removed, their originals left)."""
+
+    done: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    planned: list[tuple[dict[str, Any], Any]] = []
+    for item in made:
+        try:
+            plan = await asyncio.to_thread(
+                plan_merge, item['new_file'], [item['file']], ctx
+            )
+        except MergeError as exc:
+            _drop_mp3(item)
+            failed.append({'file': item['file'], 'error': exc.code})
+            continue
+        except Exception as exc:
+            logger.exception('doctor: converting {} failed', item['file'])
+            _drop_mp3(item)
+            failed.append(_convert_error(item['file'], exc))
+            continue
+        planned.append((item, plan))
+    if not planned:
+        return done, failed
+    names = [item['file'] for item, _plan in planned]
+    batch = ''
+    if trash is not None:
+        try:
+            tracks = await asyncio.to_thread(
+                trash_routes._selection, trash_routes.Selection(files=names)
+            )
+            batch = (await asyncio.to_thread(trash.preview, user_id, tracks))[
+                'confirmation'
+            ]
+        except Exception:
+            # The trash refused the batch as a whole (one song started
+            # playing, say): hand them over one at a time, so only the
+            # files it refuses are skipped.
+            logger.opt(exception=True).debug(
+                'doctor: converted batch handed over one by one'
+            )
+            return await _hand_over_one_by_one(planned, ctx, trash, user_id)
+    stores = _merge_stores(ctx)
+    try:
+        await asyncio.to_thread(
+            relink_many, [plan for _item, plan in planned], stores
+        )
+    except Exception as exc:
+        if not isinstance(exc, MergeError):
+            logger.exception('doctor: handing over converted files failed')
+        for item, _plan in planned:
+            _drop_mp3(item)
+            failed.append(
+                {'file': item['file'], 'error': exc.code}
+                if isinstance(exc, MergeError)
+                else _convert_error(item['file'], exc)
+            )
+        return done, failed
+    # From here each new file is its song: a failure to remove an old one
+    # leaves both, like a duplicate merge that couldn't delete a copy.
+    if batch:
+        removed = set(await _remove_original_batch(names, user_id, batch))
+    else:
+        removed = set()
+        for name in names:
+            removed.update(await _remove_original(name, ctx, user_id, ''))
+    for item, plan in planned:
+        gone = [item['file']] if item['file'] in removed else []
+        await asyncio.to_thread(finish_merge, plan, stores, gone)
+        if gone:
+            done.append(_converted(item, set(plan.playlists)))
+        else:
+            failed.append({'file': item['file'], 'error': 'convert_remove'})
+    return done, failed
+
+
+async def _hand_over_one_by_one(
+    planned: list[tuple[dict[str, Any], Any]], ctx, trash, user_id: int
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    done: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for item, _plan in planned:
+        try:
+            playlists = await _hand_over(
+                item['new_file'],
+                item['file'],
+                ctx,
+                trash,
+                user_id,
+                lambda item=item: _drop_mp3(item),
+            )
+        except _Skip as exc:
+            failed.append({'file': item['file'], 'error': exc.code})
+            continue
+        except Exception as exc:
+            logger.exception('doctor: converting {} failed', item['file'])
+            failed.append(_convert_error(item['file'], exc))
+            continue
+        done.append(_converted(item, playlists))
+    return done, failed
+
+
+async def _remove_original_batch(
+    names: list[str], user_id: int, batch: str
+) -> list[str]:
+    """Move *names* to the music trash with the confirmation of their
+    preview: all of them, or none when the trash refuses."""
+
+    try:
+        await asyncio.to_thread(
+            app_state.state.library_trash.confirm, user_id, batch
+        )
+    except TrashError:
+        return []
+    return list(names)
 
 
 async def _hand_over(
@@ -2287,6 +2613,7 @@ def _known_only(section: str, files: list[str]) -> list[str]:
     all."""
 
     _require_fresh('broken')
+    _require_checked_since_start(section)
     known = _state.get(section) or set()
     wanted = list(dict.fromkeys(norm(f) for f in files if norm(f)))
     unknown = [f for f in wanted if f not in known]
@@ -2926,7 +3253,7 @@ _NEW_KINDS = (
     ),
     (
         'doctor_dedupe',
-        'Doctor Navidrome duplicates',
+        'Doctor: merge duplicate songs',
         _build_doctor_dedupe,
         {'unique': False},
     ),
@@ -2950,7 +3277,7 @@ _NEW_KINDS = (
     ),
     (
         'doctor_merge',
-        'Doctor duplicate merge',
+        'Doctor: merge duplicate playlist files',
         _build_doctor_merge,
         {'hand_fix': True, 'unique': False},
     ),

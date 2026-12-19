@@ -4207,8 +4207,12 @@ export default {
     lastCheckup: 'Son kontrol: {when}',
     runCheckup: 'Şimdi kontrol et',
     stop: 'Durdur',
+    convertCounts: '{converted} dönüştürüldü · {failed} başarısız',
+    convertNow: 'Şimdi: {file}',
     step: {
       convert: 'Dosyalar dönüştürülüyor…',
+      convert_handover:
+        'Çalma listeleri, beğeniler ve takipler yeni MP3’lere taşınıyor…',
       convert_publish: 'Kütüphane güncelleniyor…',
       broken_list: 'Kütüphanedeki dosyalar listeleniyor…',
       broken_read: 'Her şarkı kontrol ediliyor…',
@@ -4575,6 +4579,8 @@ export default {
       doctor_busy: 'Doktor zaten çalışıyor.',
       broken_no_ffmpeg:
         'Sunucuda ffmpeg yüklü değil, bu yüzden şarkılar çözülemiyor. Kontrolü kapsamlı seçenek olmadan çalıştırın.',
+      restarted_since_check:
+        'Downtify son kontrolden sonra yeniden başlatıldı. Önce kontrolü yeniden çalıştırın.',
       rescan_first:
         'Başka yerdeki bir onarım bu bölümü değiştirdi. Önce yeniden kontrol edin.',
       m3u_twice:
