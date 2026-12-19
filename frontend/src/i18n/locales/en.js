@@ -887,6 +887,10 @@ export default {
       'Memory is getting full, so fewer downloads run at once and watches are checked one at a time. Back to normal by itself once memory drops.',
     pausedKept:
       'Waiting songs stay in the queue, even if Downtify restarts or is updated.',
+    companionHoldTitle: 'Downloads wait for the Spotify companion',
+    companionHoldBody:
+      'The companion is signed out, on another account or not heard from, so normal and watch downloads wait. Maintenance jobs keep going. They start again by themselves once it is back.',
+    companionHoldOpen: 'Open Spotify companion',
     focusTitle: 'Focus mode is on',
     focusBody:
       'Downloads and watch checks wait until the maintenance queue is empty. Nothing is lost.',
@@ -3230,6 +3234,9 @@ export default {
     awayAlert: 'Tell me after it has been quiet for',
     awayAlertHint:
       'Hours. Sent as a Spotify companion notification (Settings > Notifications), like sign-outs, account switches and when it is back.',
+    pauseDownloads: 'Pause downloads while the companion is down',
+    pauseDownloadsHint:
+      'Only private playlists and personal mixes need the companion; this also stops other downloads. Maintenance jobs keep going.',
     save: 'Save',
     saved: 'Saved',
     download: 'Download the companion',

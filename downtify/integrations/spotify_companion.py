@@ -118,6 +118,12 @@ MAX_SLOTS = 12
 MAX_SEATS = 500
 DEFAULT_MIN_GAP = 45
 DEFAULT_AWAY_ALERT_HOURS = 6
+#: Added to the notices while downloads pause for the companion.
+PAUSE_DOWN_TEXT = (
+    ' Normal and watch downloads are paused until it is back; '
+    'maintenance jobs keep going.'
+)
+PAUSE_BACK_TEXT = ' Downloads are running again.'
 
 DEFAULT_CONFIG: dict[str, Any] = {
     'enabled': False,
@@ -261,6 +267,9 @@ def effective(raw: Any) -> dict[str, Any]:
         'away_alert_hours': _int(
             data.get('away_alert_hours'), 1, 72, DEFAULT_AWAY_ALERT_HOURS
         ),
+        # Hold normal and watch downloads while it is down (maintenance
+        # jobs keep going).
+        'pause_downloads': bool(data.get('pause_downloads', False)),
     }
 
 
@@ -545,12 +554,41 @@ class Store:
             and now - at >= timedelta(hours=self.config['away_alert_hours'])
         ):
             return AWAY
+        if status == AWAY and self.state.get('incident') in {
+            SIGNED_OUT,
+            OTHER_ACCOUNT,
+        }:
+            # Signed out (or on another account), then gone quiet: still
+            # down, not back.
+            return self.state['incident']
         return None
+
+    def wants_hold(self, now: datetime) -> bool:
+        """Whether downloads should wait for the companion: it is on,
+        set to pause them, and down (an incident is open)."""
+
+        with self._lock:
+            return bool(
+                self.enabled
+                and self.config['pause_downloads']
+                and self._incident(now) is not None
+            )
 
     def _notices(self, now: datetime) -> list[tuple[str, str]]:
         """What changed worth a notification (``(title, text)``), and
         remember it."""
 
+        notices = self._incident_notices(now)
+        if not notices or not self.config['pause_downloads']:
+            return notices
+        extra = (
+            PAUSE_BACK_TEXT
+            if self.state.get('incident') is None
+            else PAUSE_DOWN_TEXT
+        )
+        return [(title, text + extra) for title, text in notices]
+
+    def _incident_notices(self, now: datetime) -> list[tuple[str, str]]:
         before = self.state.get('incident')
         if not self.enabled:
             # Turned off: nothing to report, and nothing "back" either.

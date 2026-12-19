@@ -905,6 +905,10 @@ export default {
       'A memória telik, ezért egyszerre kevesebb letöltés fut, és a figyeléseket egyenként ellenőrzi. Magától visszaáll, amint a memória csökken.',
     pausedKept:
       'A várakozó dalok a sorban maradnak, akkor is, ha a Downtify újraindul vagy frissül.',
+    companionHoldTitle: 'A letöltések a Spotify-kísérőre várnak',
+    companionHoldBody:
+      'A kísérő ki van jelentkezve, másik fiókban van, vagy nem jelentkezik, ezért a normál és a figyelt letöltések várnak. A karbantartási feladatok folytatódnak. Amint visszatér, maguktól újraindulnak.',
+    companionHoldOpen: 'Spotify-kísérő megnyitása',
     focusTitle: 'A Fókusz mód be van kapcsolva',
     focusBody:
       'A letöltések és a figyelések ellenőrzése addig várnak, amíg a karbantartási sor ki nem ürül. Semmi sem vész el.',
@@ -3296,6 +3300,9 @@ export default {
     awayAlert: 'Szólj, ha ennyi ideje nem jelentkezett',
     awayAlertHint:
       'Óra. „Spotify-kísérő” értesítésként érkezik (Beállítások > Értesítések), ahogy a kijelentkezés, a fiókváltás és a visszatérés is.',
+    pauseDownloads: 'Letöltések szüneteltetése, amíg a kísérő nem működik',
+    pauseDownloadsHint:
+      'Csak a privát lejátszási listákhoz és a személyes mixekhez kell a kísérő; ez a többi letöltést is leállítja. A karbantartási feladatok folytatódnak.',
     save: 'Mentés',
     saved: 'Mentve',
     download: 'A kísérő letöltése',

@@ -846,6 +846,10 @@ export default {
       '内存快满了，所以同时进行的下载减少，监控逐个检查。内存降下来后会自动恢复正常。',
     pausedKept:
       '等待中的歌曲会保留在队列中，重启或更新 Downtify 后也不会丢失。',
+    companionHoldTitle: '下载正在等待 Spotify 助手',
+    companionHoldBody:
+      '助手已退出登录、登录了其他账号或长时间没有消息，因此普通下载和关注下载会等待。维护任务继续进行。助手恢复后会自动重新开始。',
+    companionHoldOpen: '打开 Spotify 助手',
     focusTitle: '专注模式已开启',
     focusBody: '下载和监控检查会等到维护队列清空。不会丢失任何内容。',
     focusResume: '关闭专注模式并恢复',
@@ -3077,6 +3081,9 @@ export default {
     awayAlert: '安静这么久后提醒我',
     awayAlertHint:
       '小时。以"Spotify 伴侣扩展"通知发送（设置 > 通知），退出登录、切换账号和恢复时也会通知。',
+    pauseDownloads: '助手离线时暂停下载',
+    pauseDownloadsHint:
+      '只有私人歌单和个人混音需要助手；此选项也会暂停其他下载。维护任务继续进行。',
     save: '保存',
     saved: '已保存',
     download: '下载伴侣扩展',

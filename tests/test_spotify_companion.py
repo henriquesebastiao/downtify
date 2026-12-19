@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import io
 import json
 import random
@@ -15,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from downtify.auth.core import ADMIN, CLIENT, classify
+from downtify.downloads.queue import QueuePause
 from downtify.integrations import notifications, spotify_companion
 from downtify.integrations.spotify_companion import (
     AWAY,
@@ -937,3 +939,127 @@ def test_the_download_for_people_also_needs_no_save(routes, monkeypatch):
     )
     manifest = json.loads(archive.read('manifest.json'))
     assert 'http://testserver/*' in manifest['host_permissions']
+
+
+# ── Pausing downloads while the companion is down ───────────────────
+
+
+@pytest.fixture
+def held_queue(monkeypatch):
+    pause = QueuePause()
+    monkeypatch.setattr(spotify_companion_routes, 'queue_pause', pause)
+    return pause
+
+
+def test_effective_defaults_pause_off():
+    assert spotify_companion.effective({})['pause_downloads'] is False
+    assert (
+        spotify_companion.effective({'pause_downloads': 1})['pause_downloads']
+        is True
+    )
+
+
+def test_away_with_switch_holds(tmp_path):
+    store = _store(tmp_path, pause_downloads=True, away_alert_hours=2)
+    _ready(store, EVENING)
+    assert not store.wants_hold(EVENING + timedelta(hours=1))
+    assert store.wants_hold(EVENING + timedelta(hours=2, minutes=1))
+
+
+def test_signed_out_with_switch_holds(tmp_path):
+    store = _store(tmp_path, pause_downloads=True)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    assert store.wants_hold(EVENING)
+
+
+def test_other_account_with_switch_holds(tmp_path):
+    store = _store(tmp_path, pause_downloads=True)
+    _ready(store, EVENING)
+    _ready(store, EVENING, {'id': 'aidon', 'name': 'Aidon'})
+    assert store.wants_hold(EVENING)
+
+
+def test_switch_off_never_holds(tmp_path):
+    store = _store(tmp_path)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    assert not store.wants_hold(EVENING)
+
+
+def test_switch_off_releases(tmp_path, held_queue):
+    store = _store(tmp_path, pause_downloads=True)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    spotify_companion_routes._apply_hold(store, EVENING)
+    assert held_queue.holds == {'companion'}
+    store.set_config({'pause_downloads': False})
+    assert not store.wants_hold(EVENING)
+    spotify_companion_routes._apply_hold(store, EVENING)
+    assert held_queue.holds == frozenset()
+
+
+def test_back_releases(tmp_path, held_queue):
+    store = _store(tmp_path, pause_downloads=True)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    spotify_companion_routes._apply_hold(store, EVENING)
+    _ready(store, EVENING + timedelta(minutes=1))
+    spotify_companion_routes._apply_hold(store, EVENING + timedelta(minutes=1))
+    assert held_queue.blocked is False
+
+
+def test_disabled_companion_never_holds(tmp_path):
+    store = _store(tmp_path, pause_downloads=True)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    store.set_config({'enabled': False})
+    assert not store.wants_hold(EVENING)
+
+
+def test_hold_restored_on_start(tmp_path, held_queue):
+    store = _store(tmp_path, pause_downloads=True, away_alert_hours=1)
+    _ready(store, EVENING)
+    later = EVENING + timedelta(hours=2)
+    store.tick(later)
+    # A restart: a fresh store reads the open incident back.
+    again = Store(tmp_path / 'companion', tz=UTC)
+    assert again.tick(later) == []
+    spotify_companion_routes._apply_hold(again, later)
+    assert held_queue.holds == {'companion'}
+
+
+def test_notice_mentions_pause_when_on(tmp_path):
+    store = _store(tmp_path, pause_downloads=True)
+    _ready(store, EVENING)
+    ((_, text),) = store.report(EVENING, {'status': SIGNED_OUT})
+    assert 'Normal and watch downloads are paused' in text
+    ((_, back),) = _ready(store, EVENING + timedelta(minutes=1))
+    assert 'Downloads are running again.' in back
+
+
+def test_notice_says_nothing_of_a_pause_when_off(tmp_path):
+    store = _store(tmp_path)
+    _ready(store, EVENING)
+    ((_, text),) = store.report(EVENING, {'status': SIGNED_OUT})
+    assert 'paused' not in text
+
+
+def test_signed_out_then_quiet_keeps_the_hold(tmp_path):
+    # Signed out, then the browser closes: still down, not "back".
+    store = _store(tmp_path, pause_downloads=True, away_alert_hours=6)
+    _ready(store, EVENING)
+    store.report(EVENING, {'status': SIGNED_OUT})
+    later = EVENING + timedelta(minutes=30)
+    assert store.tick(later) == []
+    assert store.wants_hold(later)
+    assert store.wants_hold(EVENING + timedelta(hours=7))
+
+
+def test_other_account_then_quiet_keeps_the_hold(tmp_path):
+    store = _store(tmp_path, pause_downloads=True)
+    _ready(store, EVENING)
+    _ready(store, EVENING, {'id': 'aidon', 'name': 'Aidon'})
+    later = EVENING + timedelta(minutes=30)
+    assert store.tick(later) == []
+    assert store.wants_hold(later)
+
+
+def test_result_route_applies_the_hold():
+    source = inspect.getsource(spotify_companion_routes.result)
+    assert '_apply_hold(' in source

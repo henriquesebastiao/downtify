@@ -906,6 +906,10 @@ export default {
       'La memoria se está llenando, así que van menos descargas a la vez y las vigilancias se revisan de una en una. Vuelve a la normalidad sola cuando baja la memoria.',
     pausedKept:
       'Las canciones en espera siguen en la cola, aunque Downtify se reinicie o se actualice.',
+    companionHoldTitle: 'Las descargas esperan al acompañante de Spotify',
+    companionHoldBody:
+      'El acompañante cerró sesión, está en otra cuenta o no da señales, así que las descargas normales y las de seguimiento esperan. Las tareas de mantenimiento siguen. Vuelven a empezar solas cuando regrese.',
+    companionHoldOpen: 'Abrir acompañante de Spotify',
     focusTitle: 'El modo de enfoque está activado',
     focusBody:
       'Las descargas y las comprobaciones de los seguimientos esperan hasta que la cola de mantenimiento quede vacía. No se pierde nada.',
@@ -3315,6 +3319,9 @@ export default {
     awayAlert: 'Avísame tras este tiempo sin noticias',
     awayAlertHint:
       'Horas. Llega como notificación «Compañero de Spotify» (Ajustes > Notificaciones), igual que los cierres de sesión, los cambios de cuenta y cuando vuelve.',
+    pauseDownloads: 'Pausar descargas mientras el acompañante no funciona',
+    pauseDownloadsHint:
+      'Solo las listas privadas y las mezclas personales necesitan el acompañante; esto también detiene otras descargas. Las tareas de mantenimiento siguen.',
     save: 'Guardar',
     saved: 'Guardado',
     download: 'Descargar el compañero',

@@ -899,6 +899,10 @@ export default {
       'Bellek doluyor, bu yüzden aynı anda daha az indirme yapılıyor ve takipler tek tek kontrol ediliyor. Bellek düşünce kendiliğinden normale döner.',
     pausedKept:
       'Bekleyen şarkılar, Downtify yeniden başlasa veya güncellense bile kuyrukta kalır.',
+    companionHoldTitle: 'İndirmeler Spotify yardımcısını bekliyor',
+    companionHoldBody:
+      'Yardımcının oturumu kapalı, başka bir hesapta ya da ondan haber yok; bu yüzden normal ve izleme indirmeleri bekliyor. Bakım işleri devam ediyor. Yardımcı geri geldiğinde kendiliğinden yeniden başlarlar.',
+    companionHoldOpen: 'Spotify yardımcısını aç',
     focusTitle: 'Odak modu açık',
     focusBody:
       'İndirmeler ve izleme kontrolleri, bakım sırası boşalana kadar bekler. Hiçbir şey kaybolmaz.',
@@ -3261,6 +3265,9 @@ export default {
     awayAlert: 'Bu kadar sessiz kalırsa bana haber ver',
     awayAlertHint:
       "Saat. Çıkışlar, hesap değişiklikleri ve geri dönüşü gibi 'Spotify yardımcısı' bildirimi olarak gelir (Ayarlar > Bildirimler).",
+    pauseDownloads: 'Yardımcı çalışmazken indirmeleri duraklat',
+    pauseDownloadsHint:
+      'Yalnızca özel çalma listeleri ve kişisel mix’ler yardımcıya ihtiyaç duyar; bu, diğer indirmeleri de durdurur. Bakım işleri devam eder.',
     save: 'Kaydet',
     saved: 'Kaydedildi',
     download: 'Yardımcıyı indir',
