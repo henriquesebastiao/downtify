@@ -339,6 +339,72 @@ def test_a_title_spelled_another_way_still_counts(library):
     assert candidate['owned_count'] == 3
 
 
+def test_a_version_named_on_one_side_only_counts_at_its_place(library):
+    library.extend([
+        # YouTube Music names the version, Deezer doesn't ...
+        _row('Risingson (Versione italiana)', 300, track_number=2),
+        # ... and the other way round.
+        _row('Teardrop', 330, track_number=3),
+        # Guests in the title, and a slash.
+        _row(
+            'Exchange / Horace Andy feat. Massive Attack', 252, track_number=4
+        ),
+    ])
+    edition = _edition(
+        '1',
+        ALBUM,
+        [
+            ('Angel', 379),
+            ('Risingson', 298),
+            ('Teardrop (EP Version)', 330),
+            ('Exchange', 251),
+        ],
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == [
+        'Risingson',
+        'Teardrop (EP Version)',
+        'Exchange',
+    ]
+    assert candidate['owned_count'] == 3
+
+
+def test_a_version_elsewhere_on_the_album_is_another_recording(library):
+    library.extend([
+        # A live take further down the album, not the song at 2.
+        _row('Risingson (Live)', 300, track_number=9),
+        # No track number in the tag: nothing says it is the song at 3.
+        _row('Teardrop (Live)', 330),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+
+
+def test_a_version_at_its_place_needs_a_close_length(library):
+    library.append(_row('Risingson (Extended Mix)', 420, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+
+
+def test_another_song_at_the_same_place_does_not_count(library):
+    # Same place, same length, another title: another album's track 2.
+    library.append(_row('Rising Force', 298, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+
+
+def test_a_version_the_edition_lists_too_is_not_borrowed(library):
+    # The edition has the song and its live take; the library the take,
+    # numbered as the song.
+    library.append(_row('Angel (Live)', 380, track_number=1))
+    edition = _edition('1', ALBUM, [('Angel', 379), ('Angel (Live)', 381)])
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == ['Angel (Live)']
+
+
 def test_a_song_credited_to_someone_else_first_still_counts(library):
     library.extend([
         # The album's own song, its singer credited first in the tag.
