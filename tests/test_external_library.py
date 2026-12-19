@@ -114,6 +114,35 @@ def test_prepared_artist_matching_preserves_candidate_order(
     assert ext._ArtistMatcher(catalog).match(name) == expected
 
 
+@pytest.mark.parametrize(
+    ('name', 'catalog', 'expected'),
+    [
+        ('Smashing Pumpkins', ['-M-'], None),
+        ('M Ward', ['-M-'], None),
+        ('Queens of the Stone Age', ['Queen'], None),
+        ('Sia feat. Sean Paul', ['Sia'], None),
+        ('Bob Marley & The Wailers', ['Bob Marley'], 'Bob Marley'),
+        ('Queen', ['Queens of the Stone Age', 'Queen'], 'Queen'),
+    ],
+)
+def test_contained_artist_matches_only_whole_words(
+    name, catalog, expected
+) -> None:
+    assert match_artist(name, catalog) == expected
+    assert ext._ArtistMatcher(catalog).match(name) == expected
+
+
+def test_extra_artist_inside_another_name_is_not_matched() -> None:
+    owned = [{'file': 'one.mp3', 'artist': '-M-', 'title': 'Qui de nous deux'}]
+    extras = [
+        {'file': 'extra/a.mp3', 'artist': 'The Smashing Pumpkins'},
+        {'file': 'extra/b.mp3', 'artist': 'MGMT'},
+    ]
+    matched, new_names = ext._match_extra_artists(extras, owned)
+    assert matched == 0
+    assert new_names == ['The Smashing Pumpkins', 'MGMT']
+
+
 def test_partition_caches_misses_and_rebuilds_for_new_catalog(
     monkeypatch,
 ) -> None:

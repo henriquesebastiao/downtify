@@ -48,6 +48,7 @@ MAX_FOLDER_PATH_LEN = 1024
 _MAX_ENRICH_WORKERS = 30
 _DURATION_TOLERANCE = 5.0
 _NAME_RATIO = 0.92
+_MIN_CONTAINED_LEN = 4
 _LEADING_THE = re.compile(r'^the\s+', re.IGNORECASE)
 _NON_ALNUM = re.compile(r'[^\w\s]', re.UNICODE)
 _FEAT_TAIL = re.compile(r'\s(?:feat|ft)\.?\s.*$', re.IGNORECASE)
@@ -228,7 +229,7 @@ class _ArtistMatcher:
 
     The cache belongs to one catalog snapshot: a newly downloaded artist
     must be considered by the next fold. Candidate order is significant
-    for exact/compact matches, substring matches, and fuzzy-score ties.
+    for exact/compact matches, whole-word matches, and fuzzy-score ties.
     """
 
     def __init__(self, catalog: list[str]) -> None:
@@ -252,14 +253,20 @@ class _ArtistMatcher:
                 compact and other.replace(' ', '') == compact
             ):
                 return candidate
-        if len(wanted) < 4:
+        if len(wanted) < _MIN_CONTAINED_LEN:
             return None
+        spaced = f' {wanted} '
         best_name = ''
         best_ratio = 0.0
         for candidate, other in self._catalog:
             if not other:
                 continue
-            if wanted in other or other in wanted:
+            # One name inside the other counts only as whole words, and
+            # only when both names are long enough to be that specific.
+            spaced_other = f' {other} '
+            if min(len(wanted), len(other)) >= _MIN_CONTAINED_LEN and (
+                spaced in spaced_other or spaced_other in spaced
+            ):
                 return candidate
             ratio = SequenceMatcher(None, wanted, other).ratio()
             if ratio > best_ratio:
