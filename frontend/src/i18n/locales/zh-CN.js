@@ -838,6 +838,14 @@ export default {
     },
     pausedTitle: '下载已暂停',
     pausedBody: '恢复之前不会开始新的下载。',
+    youtubeHoldTitle: 'YouTube 下载已暂停：Cookie 登录失效',
+    youtubeHoldBody:
+      '需要 YouTube 的歌曲会等待，而不是下载干净版。其他来源继续下载。上传新的 cookies.txt 即可继续。',
+    youtubeHoldCount: {
+      one: '{count} 首歌曲正在等待 YouTube。',
+      other: '{count} 首歌曲正在等待 YouTube。',
+    },
+    youtubeHoldOpen: '打开 YouTube Cookie',
     memoryHoldTitle: '正在等待内存',
     memoryHoldBody:
       '内存快满了，所以不会开始新的下载。正在进行的下载会完成，内存降下来后队列会自动继续。',
@@ -2570,6 +2578,9 @@ export default {
     youtubeInfoKeepLabel: '改为保留原始音频（Opus）',
     youtubeInfoKeep:
       '请确认你使用的每个应用、播放器和音箱都能播放 Opus。Sonos 音箱完全无法播放 Opus 文件。Navidrome 和播放器应用在投放时可以即时转换，但那是又一次有损转换，并可能造成播放卡顿。',
+    youtubePauseSignedOut: '登录失效时暂停 YouTube 下载',
+    youtubePauseSignedOutHint:
+      'YouTube Cookie 登录失效期间，需要 YouTube 的歌曲会等待，而不是下载脏话被删减的干净版。slskd 和其他来源继续下载，Cookie 恢复后，等待中的歌曲会自动下载。',
     keepYoutubeOriginal: '保留 YouTube 的原始音频',
     keepYoutubeOriginalHint:
       '开启：YouTube 歌曲保留自己的 Opus（若 Opus 在“要避免的格式”中则保留 M4A），不做转换，上方的下载格式只适用于其他来源。关闭：YouTube 歌曲会转换为下载格式。',

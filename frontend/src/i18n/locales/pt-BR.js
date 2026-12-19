@@ -892,6 +892,14 @@ export default {
     },
     pausedTitle: 'Downloads pausados',
     pausedBody: 'Nenhum download novo será iniciado até você retomar.',
+    youtubeHoldTitle: 'Downloads do YouTube pausados: cookies sem sessão',
+    youtubeHoldBody:
+      'As músicas que precisam do YouTube esperam em vez de baixar uma versão limpa. As outras fontes continuam baixando. Envie um cookies.txt novo para continuar.',
+    youtubeHoldCount: {
+      one: '{count} música espera o YouTube.',
+      other: '{count} músicas esperam o YouTube.',
+    },
+    youtubeHoldOpen: 'Abrir cookies do YouTube',
     memoryHoldTitle: 'Esperando memória',
     memoryHoldBody:
       'A memória está quase cheia, então nenhum download novo começa. Os que já estão rodando terminam, e a fila continua sozinha quando a memória baixar.',
@@ -2759,6 +2767,9 @@ export default {
     youtubeInfoKeepLabel: 'Manter o original (Opus) em vez disso',
     youtubeInfoKeep:
       'Confira se todos os apps, players e caixas de som que você usa tocam Opus. As caixas Sonos não tocam arquivos Opus de jeito nenhum. O Navidrome e os apps de player podem converter na hora ao transmitir, mas é outra conversão com perdas e pode causar falhas na reprodução.',
+    youtubePauseSignedOut: 'Pausar downloads do YouTube sem sessão iniciada',
+    youtubePauseSignedOutHint:
+      'Enquanto os cookies do YouTube estiverem sem sessão, as músicas que precisam do YouTube esperam em vez de baixar a versão limpa com os palavrões cortados. O slskd e as outras fontes continuam baixando, e as músicas em espera baixam sozinhas quando os cookies voltarem a funcionar.',
     keepYoutubeOriginal: 'Manter o áudio original do YouTube',
     keepYoutubeOriginalHint:
       'Ligado: as músicas do YouTube mantêm o próprio Opus (ou M4A quando o Opus está em Formatos a evitar) sem conversão, e o formato de download acima passa a valer só para as outras fontes. Desligado: as músicas do YouTube são convertidas para o formato de download.',

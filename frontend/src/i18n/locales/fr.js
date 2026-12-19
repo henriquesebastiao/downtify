@@ -914,6 +914,14 @@ export default {
     },
     pausedTitle: 'Téléchargements en pause',
     pausedBody: 'Aucun nouveau téléchargement ne démarrera avant la reprise.',
+    youtubeHoldTitle: 'Téléchargements YouTube en pause : cookies déconnectés',
+    youtubeHoldBody:
+      'Les morceaux qui ont besoin de YouTube attendent au lieu de télécharger une version censurée. Les autres sources continuent. Envoyez un nouveau cookies.txt pour reprendre.',
+    youtubeHoldCount: {
+      one: '{count} morceau attend YouTube.',
+      other: '{count} morceaux attendent YouTube.',
+    },
+    youtubeHoldOpen: 'Ouvrir les cookies YouTube',
     memoryHoldTitle: 'En attente de mémoire',
     memoryHoldBody:
       "La mémoire est presque pleine, donc aucun nouveau téléchargement ne démarre. Ceux en cours se terminent, et la file reprend d'elle-même dès que la mémoire baisse.",
@@ -2805,6 +2813,10 @@ export default {
     youtubeInfoKeepLabel: 'Garder plutôt l’original (Opus)',
     youtubeInfoKeep:
       'Vérifiez que chaque application, lecteur et enceinte que vous utilisez sait lire l’Opus. Les enceintes Sonos ne peuvent pas lire du tout les fichiers Opus. Navidrome et les applications de lecture peuvent convertir à la volée lors de la diffusion, mais c’est une autre conversion avec perte qui peut causer des saccades.',
+    youtubePauseSignedOut:
+      'Mettre en pause les téléchargements YouTube une fois déconnecté',
+    youtubePauseSignedOutHint:
+      'Tant que les cookies YouTube sont déconnectés, les morceaux qui ont besoin de YouTube attendent au lieu de télécharger la version censurée, gros mots coupés. slskd et les autres sources continuent, et les morceaux en attente se téléchargent d’eux-mêmes dès que les cookies refonctionnent.',
     keepYoutubeOriginal: 'Garder l’audio d’origine de YouTube',
     keepYoutubeOriginalHint:
       'Activé : les morceaux YouTube gardent leur Opus d’origine (ou le M4A quand l’Opus est dans Formats à éviter) sans conversion, et le format de téléchargement ci-dessus ne s’applique plus qu’aux autres sources. Désactivé : les morceaux YouTube sont convertis dans le format de téléchargement.',

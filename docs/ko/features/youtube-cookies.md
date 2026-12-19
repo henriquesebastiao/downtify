@@ -77,3 +77,14 @@ Downtify는 사용자 대신 Google에 로그인할 수 없습니다. Google은 
 ::: warning 파일을 비밀번호처럼 다루세요
 `cookies.txt`에는 Google 계정의 유효한 세션 토큰이 들어 있습니다. 이 파일을 읽을 수 있는 사람은 YouTube에서 나처럼 행동할 수 있습니다. Downtify는 파일 시스템이 지원하는 곳에서는 소유자만 접근할 수 있는 권한으로 저장하며, 내용은 API로 절대 노출하지 않습니다. 구성 여부, 크기, 변경 시각만 알려 줍니다. 주 계정을 위험에 빠뜨리고 싶지 않다면 일회용 Google 계정을 쓰세요.
 :::
+
+## 로그아웃된 동안
+
+정상적인 세션이 없으면 YouTube는 욕설이 들어간 곡의 클린 버전만 주며, 욕설은 삐 소리나 무음으로 처리됩니다. 그래서 쿠키 확인 결과가 *Signed out*(또는 *No account*)인 동안 Downtify는 그런 버전을 저장하지 않고 YouTube 다운로드를 보류합니다.
+
+- YouTube Music이나 YouTube가 필요한 곡은 대기열에서 **기다립니다**. 다운로드 슬롯을 비워 주므로 slskd, Deemix, SoundCloud는 나머지를 계속 다운로드합니다.
+- 기다리는 곡은 실패가 아닙니다. Failed 탭과 Still missing 목록에 나타나지 않으며, 감시는 다음 확인 때 다시 시도합니다.
+- Queue 페이지에 기다리는 곡 수가 표시되고, **YouTube cookies** 알림이 YouTube 다운로드가 멈출 때와 다시 시작할 때를 알려 줍니다.
+- 쿠키가 다시 작동하면(새로 업로드하거나 확인에서 로그인된 세션이 보이면) 기다리던 곡이 자동으로 다운로드됩니다.
+
+확인 실패(네트워크 없음)는 아무것도 보류하지 않으며, 쿠키 파일이 없으면 YouTube는 이전처럼 사용됩니다. **Settings → Audio sources → Pause YouTube downloads while signed out**에서 끌 수 있습니다.

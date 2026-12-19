@@ -898,6 +898,14 @@ export default {
     },
     pausedTitle: 'Descargas en pausa',
     pausedBody: 'No se iniciará ninguna descarga nueva hasta que la reanudes.',
+    youtubeHoldTitle: 'Descargas de YouTube en pausa: cookies sin sesión',
+    youtubeHoldBody:
+      'Las canciones que necesitan YouTube esperan en lugar de descargar una versión limpia. Las demás fuentes siguen descargando. Sube un cookies.txt nuevo para continuar.',
+    youtubeHoldCount: {
+      one: '{count} canción espera a YouTube.',
+      other: '{count} canciones esperan a YouTube.',
+    },
+    youtubeHoldOpen: 'Abrir cookies de YouTube',
     memoryHoldTitle: 'Esperando memoria',
     memoryHoldBody:
       'La memoria está casi llena, así que no empiezan descargas nuevas. Las que ya están en curso terminan, y la cola sigue sola cuando baja la memoria.',
@@ -2781,6 +2789,10 @@ export default {
     youtubeInfoKeepLabel: 'Conservar en cambio el original (Opus)',
     youtubeInfoKeep:
       'Comprueba que todas las apps, reproductores y altavoces que usas pueden reproducir Opus. Los altavoces Sonos no pueden reproducir archivos Opus en absoluto. Navidrome y las apps de reproducción pueden convertir al vuelo al transmitir, pero es otra conversión con pérdida y puede causar fallos de reproducción.',
+    youtubePauseSignedOut:
+      'Pausar las descargas de YouTube sin sesión iniciada',
+    youtubePauseSignedOutHint:
+      'Mientras las cookies de YouTube no tengan la sesión iniciada, las canciones que necesitan YouTube esperan en lugar de descargar la versión limpia con las palabrotas cortadas. slskd y las demás fuentes siguen descargando, y las canciones en espera se descargan solas cuando las cookies vuelven a funcionar.',
     keepYoutubeOriginal: 'Conservar el audio original de YouTube',
     keepYoutubeOriginalHint:
       'Activado: las canciones de YouTube conservan su propio Opus (o M4A si Opus está en Formatos a evitar) sin conversión, y el formato de descarga de arriba solo se aplica a otras fuentes. Desactivado: las canciones de YouTube se convierten al formato de descarga.',

@@ -909,6 +909,15 @@ export default {
     },
     pausedTitle: 'Download in pausa',
     pausedBody: 'Nessun nuovo download partirà finché non li riprendi.',
+    youtubeHoldTitle:
+      'Download da YouTube in pausa: sessione dei cookie scaduta',
+    youtubeHoldBody:
+      'I brani che richiedono YouTube aspettano invece di scaricare una versione censurata. Le altre fonti continuano. Carica un nuovo cookies.txt per riprendere.',
+    youtubeHoldCount: {
+      one: '{count} brano aspetta YouTube.',
+      other: '{count} brani aspettano YouTube.',
+    },
+    youtubeHoldOpen: 'Apri i cookie di YouTube',
     memoryHoldTitle: 'In attesa di memoria',
     memoryHoldBody:
       'La memoria è quasi piena, quindi non partono nuovi download. Quelli in corso finiscono, e la coda riprende da sola appena la memoria scende.',
@@ -2841,6 +2850,10 @@ export default {
     youtubeInfoKeepLabel: 'Tenere invece l’originale (Opus)',
     youtubeInfoKeep:
       'Controlla che ogni app, lettore e altoparlante che usi sappia riprodurre Opus. Gli altoparlanti Sonos non possono riprodurre affatto i file Opus. Navidrome e le app di riproduzione possono convertire al volo durante il casting, ma è un’altra conversione con perdita e può causare problemi di riproduzione.',
+    youtubePauseSignedOut:
+      'Metti in pausa i download da YouTube quando la sessione è scaduta',
+    youtubePauseSignedOutHint:
+      'Finché i cookie di YouTube non hanno una sessione attiva, i brani che richiedono YouTube aspettano invece di scaricare la versione censurata con le parolacce tagliate. slskd e le altre fonti continuano a scaricare, e i brani in attesa si scaricano da soli appena i cookie tornano a funzionare.',
     keepYoutubeOriginal: 'Mantieni l’audio originale di YouTube',
     keepYoutubeOriginalHint:
       'Attivo: i brani di YouTube mantengono il proprio Opus (o M4A quando Opus è in Formati da evitare) senza conversione, e il formato di download qui sopra vale solo per le altre fonti. Disattivo: i brani di YouTube vengono convertiti nel formato di download.',
