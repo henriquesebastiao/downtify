@@ -1628,6 +1628,11 @@ function moveMaintenanceRun(runId, position) {
   })
 }
 
+/** Stop the job a running run started (as its section's Stop would). */
+function stopMaintenanceRun(runId) {
+  return API.post(`/api/maintenance/runs/${encodeURIComponent(runId)}/stop`)
+}
+
 /** Pause (true) or resume (false) the queue: nothing new starts. */
 function pauseMaintenance(paused) {
   return API.post('/api/maintenance/pause', { paused })
@@ -1835,6 +1840,7 @@ export default {
   startMaintenance,
   removeMaintenanceRun,
   moveMaintenanceRun,
+  stopMaintenanceRun,
   pauseMaintenance,
   setMaintenanceFocus,
   coverCheck,

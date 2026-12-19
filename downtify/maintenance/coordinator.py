@@ -797,6 +797,12 @@ class Coordinator:
         with self._lock:
             return bool(self._running or self._heavy_tasks())
 
+    def waiting_kinds(self) -> list[str]:
+        """The kinds of the runs waiting in line, first in line first."""
+
+        with self._lock:
+            return [run['kind'] for run in self._waiting]
+
     def idle(self) -> bool:
         """Whether nothing waits and nothing runs. Not before the first
         reading, nor while a job from before a restart has yet to show up

@@ -431,6 +431,9 @@ export default {
     runningTitle: 'Εκτελούνται τώρα',
     details: 'Λεπτομέρειες',
     pauseStop: 'Παύση ή διακοπή',
+    stop: 'Διακοπή',
+    stopping: 'Σταματά μετά το τρέχον στοιχείο',
+    stopFailed: 'Δεν ήταν δυνατή η διακοπή',
     waitingTitle: 'Σε αναμονή',
     remove: 'Αφαίρεση',
     removeFailed: 'Δεν αφαιρέθηκε',
@@ -497,6 +500,16 @@ export default {
     sharpenNever: 'Καμία εκτέλεση στη λίστα με τις πρόσφατες.',
     sharpenNow: 'Όξυνση τώρα',
     sharpenDaily: 'Εκτελείται αυτόματα μία φορά την ημέρα.',
+    sharpenCounting: 'Ελέγχθηκαν {done} από {total} εικόνες',
+    sharpenCounted: 'Το τελευταίο πέρασμα έλεγξε {done} από {total} εικόνες',
+    sharpenCounts:
+      '{replaced} έγιναν πιο καθαρές · {kept} ήδη οι πιο καθαρές · {skipped} παραλείφθηκαν',
+    sharpenStoppedAsked:
+      'Διακόπηκε χειροκίνητα. Το επόμενο πέρασμα συνεχίζει: όσοι καλλιτέχνες ελέγχθηκαν περιμένουν 30 ημέρες.',
+    sharpenStoppedSettings:
+      'Διακόπηκε επειδή απενεργοποιήθηκαν οι ρυθμίσεις εικόνων καλλιτεχνών.',
+    sharpenSteppedAside:
+      'Παραχώρησε τη σειρά σε μια εργασία σε αναμονή. Το επόμενο ημερήσιο πέρασμα συνεχίζει περίπου από εδώ.',
     settingOn: 'Ενεργό',
     settingOff: 'Ανενεργό',
     sectionAiHelper: 'Βοηθός AI',

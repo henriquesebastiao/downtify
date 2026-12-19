@@ -49,8 +49,10 @@ from downtify.maintenance.memory import (
     MemoryReading,
     recommend_limit,
 )
+from downtify.playlists import cover_upgrade
 from downtify.services import state as app_state
 from downtify.upgrade import store as upgrade_store
+from downtify.upgrade import youtube_upgrade
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import artists as _artists_routes  # noqa: F401
 from downtify.web.routes import covers as covers_routes
@@ -78,6 +80,63 @@ STARTABLE_NOW = (
     'artist_art_sharpen',
     'cover_upgrade',
 )
+
+
+def _can_start(kind: str) -> bool:
+    """Whether the page can start *kind* itself. "Find formats to convert"
+    with no formats saved has nothing to look for: its section, where
+    they are picked, starts it."""
+
+    if kind not in STARTABLE_NOW:
+        return False
+    if kind == 'doctor_formats':
+        settings = doctor_routes._state_settings() or {}
+        return bool(settings.get('avoid_formats'))
+    return True
+
+
+def _stop_doctor() -> None:
+    doctor_routes._job['cancel'] = True
+
+
+def _stop_upgrade() -> None:
+    library_tools_routes._require_upgrade_runner().cancel()
+
+
+def _stop_loudness() -> None:
+    runner = app_state.state.loudness_analyzer
+    if runner is not None:
+        # Pausing ends the scan's turn; Resume carries on where it was.
+        runner.pause()
+
+
+def _stop_ratings() -> None:
+    if ratings_routes._job:
+        ratings_routes._job['cancel'] = True
+
+
+def _stop_youtube_upgrade() -> None:
+    youtube_upgrade.runner().stop()
+
+
+#: How the queue board's Stop ends a running job of each kind: the same
+#: call as the Stop (or Cancel, or Pause) of its own section. Each ends
+#: after the item it is on and keeps what it finished. A kind not listed
+#: has no stop: its row links to its section.
+STOPS = {
+    'doctor_health': _stop_doctor,
+    'doctor_formats': _stop_doctor,
+    'doctor_convert': _stop_doctor,
+    'doctor_broken': _stop_doctor,
+    'upgrade_run': _stop_upgrade,
+    'loudness': _stop_loudness,
+    'ratings': _stop_ratings,
+    'youtube_upgrade': _stop_youtube_upgrade,
+    'youtube_recheck': _stop_youtube_upgrade,
+    'cover_upgrade': cover_upgrade.check.stop,
+    'artist_art_sharpen': artist_art_sharpen.stop,
+}
+
 
 #: Where a running task of a source that is not a heavy kind is shown.
 _SCREENS = {
@@ -417,6 +476,10 @@ def _view(
             else _SCREENS.get(task.kind, 'Settings'),
             'section': kind.section if kind else _SECTIONS.get(task.kind, ''),
             'hand_fix': _hand_fix(kind.kind if kind else task.kind),
+            # The board can stop it (a queue run of a kind with a stop).
+            'stoppable': bool(
+                run_ids.get(task.key) and kind and kind.kind in STOPS
+            ),
         })
     shown = {row['key'] for row in running}
     for run in raw['running']:
@@ -440,6 +503,7 @@ def _view(
             'screen': info['screen'],
             'section': info['section'],
             'hand_fix': _hand_fix(run['kind']),
+            'stoppable': run['kind'] in STOPS,
         })
     return {
         'checked_at': raw['checked_at'],
@@ -495,7 +559,7 @@ def _view(
                 'title': _kind_info(r['kind'])['title'],
                 'screen': _kind_info(r['kind'])['screen'],
                 'section': _kind_info(r['kind'])['section'],
-                'can_start': r['kind'] in STARTABLE_NOW,
+                'can_start': _can_start(r['kind']),
             }
             for r in raw['interrupted']
         ],
@@ -527,7 +591,7 @@ def _view(
                 'title': info.title,
                 'screen': info.screen,
                 'section': info.section,
-                'can_start': kind in STARTABLE_NOW,
+                'can_start': _can_start(kind),
             }
             for kind, info in HEAVY_KINDS.items()
         ],
@@ -537,6 +601,8 @@ def _view(
             # and its body follows the Doctor (a job running, sections out
             # of date after a repair) and counts the suggestions waiting.
             # In-memory reads, never cached.
+            # The artist picture pass: how far it got (in memory).
+            'artist-pictures': _artist_pictures(),
             'ai-helper': {
                 'running': doctor_ai.helper.running,
                 'waiting': len(doctor_ai.helper.waiting()),
@@ -579,6 +645,44 @@ async def maintenance_start(kind: str) -> Any:
     elif kind == 'cover_upgrade':
         covers_routes.refuse_if_running()
     return await gate.run(kind, options={})
+
+
+def _artist_pictures() -> Optional[dict[str, Any]]:
+    run = artist_art_sharpen.run_report()
+    if run is None:
+        return None
+    return {
+        key: run.get(key)
+        for key in (
+            'active',
+            'done',
+            'total',
+            artist_art_sharpen.REPLACED,
+            artist_art_sharpen.KEPT,
+            artist_art_sharpen.SKIPPED,
+            'stopped',
+            'error',
+        )
+    }
+
+
+@router.post('/runs/{run_id}/stop')
+async def maintenance_stop(run_id: str) -> dict[str, Any]:
+    """Stop the running job of queue run *run_id*, as its section's own
+    Stop would: it ends after the item it is on, keeps what it did, and
+    the next job in line starts."""
+
+    coord = _require()
+    run = next(
+        (r for r in coord.view()['running'] if r['run_id'] == run_id), None
+    )
+    if run is None:
+        raise HTTPException(status_code=404, detail='No such running job')
+    stop = STOPS.get(run['kind'])
+    if stop is None:
+        raise HTTPException(409, detail={'code': 'cannot_stop'})
+    await asyncio.to_thread(stop)
+    return {'stopping': run_id}
 
 
 @router.delete('/runs/{run_id}')

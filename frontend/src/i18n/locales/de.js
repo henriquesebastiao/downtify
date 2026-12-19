@@ -430,6 +430,9 @@ export default {
     runningTitle: 'Läuft gerade',
     details: 'Details',
     pauseStop: 'Pausieren oder stoppen',
+    stop: 'Stoppen',
+    stopping: 'Stoppt nach dem aktuellen Eintrag',
+    stopFailed: 'Konnte nicht gestoppt werden',
     waitingTitle: 'In der Warteschlange',
     remove: 'Entfernen',
     removeFailed: 'Konnte nicht entfernt werden',
@@ -497,6 +500,16 @@ export default {
     sharpenNever: 'Kein Lauf in der Liste der letzten Läufe.',
     sharpenNow: 'Jetzt schärfen',
     sharpenDaily: 'Läuft von selbst einmal am Tag.',
+    sharpenCounting: '{done} von {total} Bildern geprüft',
+    sharpenCounted: 'Letzter Durchlauf: {done} von {total} Bildern geprüft',
+    sharpenCounts:
+      '{replaced} schärfer gemacht · {kept} schon am schärfsten · {skipped} übersprungen',
+    sharpenStoppedAsked:
+      'Von Hand gestoppt. Der nächste Durchlauf macht weiter: geprüfte Künstler warten 30 Tage.',
+    sharpenStoppedSettings:
+      'Gestoppt, weil die Einstellungen für Künstlerbilder ausgeschaltet wurden.',
+    sharpenSteppedAside:
+      'Hat einem wartenden Job den Vortritt gelassen. Der nächste tägliche Durchlauf macht etwa hier weiter.',
     settingOn: 'An',
     settingOff: 'Aus',
     sectionAiHelper: 'KI-Helfer',

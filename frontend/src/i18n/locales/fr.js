@@ -431,6 +431,9 @@ export default {
     runningTitle: 'En cours',
     details: 'Détails',
     pauseStop: 'Mettre en pause ou arrêter',
+    stop: 'Arrêter',
+    stopping: "S'arrête après l'élément en cours",
+    stopFailed: "Impossible de l'arrêter",
     waitingTitle: 'En attente',
     remove: 'Retirer',
     removeFailed: 'Impossible de le retirer',
@@ -498,6 +501,16 @@ export default {
     sharpenNever: 'Aucune exécution dans la liste récente.',
     sharpenNow: 'Affiner maintenant',
     sharpenDaily: "S'exécute seule une fois par jour.",
+    sharpenCounting: '{done} images vérifiées sur {total}',
+    sharpenCounted: 'Dernier passage : {done} images vérifiées sur {total}',
+    sharpenCounts:
+      '{replaced} rendues plus nettes · {kept} déjà les plus nettes · {skipped} ignorées',
+    sharpenStoppedAsked:
+      'Arrêté à la main. Le prochain passage continue : les artistes déjà vérifiés attendent 30 jours.',
+    sharpenStoppedSettings:
+      "Arrêté car les réglages d'images d'artistes ont été désactivés.",
+    sharpenSteppedAside:
+      'A laissé passer une tâche en attente. Le prochain passage quotidien reprend à peu près ici.',
     settingOn: 'Activé',
     settingOff: 'Désactivé',
     sectionAiHelper: 'Assistant IA',

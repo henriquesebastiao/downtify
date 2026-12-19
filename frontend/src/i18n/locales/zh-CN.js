@@ -388,6 +388,9 @@ export default {
     runningTitle: '正在运行',
     details: '详情',
     pauseStop: '暂停或停止',
+    stop: '停止',
+    stopping: '处理完当前项目后停止',
+    stopFailed: '无法停止',
     waitingTitle: '排队中',
     remove: '移除',
     removeFailed: '无法移除',
@@ -449,6 +452,15 @@ export default {
     sharpenNever: '最近列表中没有运行记录。',
     sharpenNow: '立即优化',
     sharpenDaily: '每天自动运行一次。',
+    sharpenCounting: '已检查 {done} / {total} 张图片',
+    sharpenCounted: '上次检查了 {done} / {total} 张图片',
+    sharpenCounts:
+      '{replaced} 张变清晰 · {kept} 张已是最清晰 · 跳过 {skipped} 张',
+    sharpenStoppedAsked:
+      '已手动停止。下次运行会继续：已检查过的艺人 30 天内不再检查。',
+    sharpenStoppedSettings: '因艺人图片设置被关闭而停止。',
+    sharpenSteppedAside:
+      '已让排队中的任务先运行。下一次每日运行会大致从这里继续。',
     settingOn: '开',
     settingOff: '关',
     sectionAiHelper: 'AI 助手',

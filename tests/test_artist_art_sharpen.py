@@ -529,3 +529,58 @@ def test_removing_a_picked_picture_forgets_it_was_picked(tmp_path):
     artist_profile.set_picked(tmp_path, 'Drake', PHOTO, True)
     artist_profile.delete_image(tmp_path, 'Drake', PHOTO)
     assert not artist_profile.load_profile(tmp_path, 'Drake')['art_picked']
+
+
+def test_the_pass_tells_how_far_it_got(monkeypatch, tmp_path):
+    _Web(monkeypatch)
+    _saved(tmp_path, 'A', PHOTO, (640, 640))
+    _saved(tmp_path, 'B', PHOTO, (640, 640))
+    told = []
+    artist_art_sharpen.sharpen_all(
+        tmp_path,
+        (PHOTO,),
+        pause=0,
+        on_progress=lambda done, total, counts: told.append((done, total)),
+    )
+    assert told == [(0, 2), (1, 2), (2, 2)]
+
+
+def test_a_kind_switched_off_is_left_alone(monkeypatch, tmp_path):
+    web = _Web(monkeypatch)
+    _saved(tmp_path, 'A', PHOTO, (640, 640))
+    counts = artist_art_sharpen.sharpen_all(
+        tmp_path, (PHOTO,), pause=0, still_wanted=lambda kind: False
+    )
+    assert sum(counts.values()) == 0
+    assert web.downloads == []
+
+
+def test_stop_ends_a_running_pass_and_says_so(monkeypatch, tmp_path):
+    _Web(monkeypatch)
+    _saved(tmp_path, 'A', PHOTO, (640, 640))
+    _saved(tmp_path, 'B', PHOTO, (640, 640))
+
+    def spawn(coro, name):
+        artist_art_sharpen.stop()
+        asyncio.run(coro)
+
+    monkeypatch.setattr(artist_art_sharpen, '_run', None)
+    artist_art_sharpen.start_pass(tmp_path, (PHOTO,), spawn)
+    run = artist_art_sharpen.run_report()
+    assert run['active'] is False
+    assert run['stopped'] == 'asked'
+    assert run['total'] == 2
+    assert run['done'] == 0
+
+
+def test_the_pass_steps_aside_when_asked(monkeypatch, tmp_path):
+    _Web(monkeypatch)
+    _saved(tmp_path, 'A', PHOTO, (640, 640))
+    monkeypatch.setattr(artist_art_sharpen, '_run', None)
+    artist_art_sharpen.start_pass(
+        tmp_path,
+        (PHOTO,),
+        lambda coro, name: asyncio.run(coro),
+        step_aside=lambda: True,
+    )
+    assert artist_art_sharpen.run_report()['stopped'] == 'step_aside'

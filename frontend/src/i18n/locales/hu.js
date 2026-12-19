@@ -424,6 +424,9 @@ export default {
     runningTitle: 'Most fut',
     details: 'Részletek',
     pauseStop: 'Szüneteltetés vagy leállítás',
+    stop: 'Leállítás',
+    stopping: 'Az aktuális elem után leáll',
+    stopFailed: 'Nem sikerült leállítani',
     waitingTitle: 'Sorban áll',
     remove: 'Eltávolítás',
     removeFailed: 'Nem sikerült eltávolítani',
@@ -491,6 +494,16 @@ export default {
     sharpenNever: 'Nincs futás a legutóbbiak listájában.',
     sharpenNow: 'Élesítés most',
     sharpenDaily: 'Naponta egyszer magától fut.',
+    sharpenCounting: '{done} / {total} kép ellenőrizve',
+    sharpenCounted: 'Az utolsó kör {done} / {total} képet ellenőrzött',
+    sharpenCounts:
+      '{replaced} élesebb lett · {kept} már a legélesebb · {skipped} kihagyva',
+    sharpenStoppedAsked:
+      'Kézzel leállítva. A következő kör folytatja: az ellenőrzött előadók 30 napig várnak.',
+    sharpenStoppedSettings:
+      'Leállt, mert az előadóképek beállításait kikapcsolták.',
+    sharpenSteppedAside:
+      'Átengedte a sort egy várakozó feladatnak. A következő napi kör nagyjából innen folytatja.',
     settingOn: 'Be',
     settingOff: 'Ki',
     sectionAiHelper: 'MI-segéd',

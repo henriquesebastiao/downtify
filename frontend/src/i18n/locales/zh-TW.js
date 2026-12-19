@@ -395,6 +395,9 @@ export default {
     runningTitle: '執行中',
     details: '詳細資料',
     pauseStop: '暫停或停止',
+    stop: '停止',
+    stopping: '處理完目前項目後停止',
+    stopFailed: '無法停止',
     waitingTitle: '排隊中',
     remove: '移除',
     removeFailed: '無法移除',
@@ -456,6 +459,15 @@ export default {
     sharpenNever: '最近清單中沒有執行記錄。',
     sharpenNow: '立即優化',
     sharpenDaily: '每天自動執行一次。',
+    sharpenCounting: '已檢查 {done} / {total} 張圖片',
+    sharpenCounted: '上次檢查了 {done} / {total} 張圖片',
+    sharpenCounts:
+      '{replaced} 張變清晰 · {kept} 張已是最清晰 · 略過 {skipped} 張',
+    sharpenStoppedAsked:
+      '已手動停止。下次執行會繼續：已檢查過的藝人 30 天內不再檢查。',
+    sharpenStoppedSettings: '因藝人圖片設定被關閉而停止。',
+    sharpenSteppedAside:
+      '已讓排隊中的工作先執行。下一次每日執行會大致從這裡繼續。',
     settingOn: '開',
     settingOff: '關',
     sectionAiHelper: 'AI 助手',

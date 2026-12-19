@@ -416,6 +416,9 @@ export default {
     runningTitle: 'Работи сега',
     details: 'Подробности',
     pauseStop: 'Пауза или спиране',
+    stop: 'Спри',
+    stopping: 'Спира след текущия елемент',
+    stopFailed: 'Не успя да се спре',
     waitingTitle: 'На опашка',
     remove: 'Премахни',
     removeFailed: 'Не можа да се премахне',
@@ -481,6 +484,16 @@ export default {
     sharpenNever: 'Няма изпълнение в списъка с последните.',
     sharpenNow: 'Изостри сега',
     sharpenDaily: 'Изпълнява се само веднъж на ден.',
+    sharpenCounting: 'Проверени {done} от {total} снимки',
+    sharpenCounted: 'Последното минаване провери {done} от {total} снимки',
+    sharpenCounts:
+      '{replaced} по-резки · {kept} вече най-резките · {skipped} пропуснати',
+    sharpenStoppedAsked:
+      'Спряно ръчно. Следващото минаване продължава: вече проверените изпълнители чакат 30 дни.',
+    sharpenStoppedSettings:
+      'Спряно, защото настройките за снимки на изпълнители бяха изключени.',
+    sharpenSteppedAside:
+      'Отстъпи място на чакаща задача. Следващото ежедневно минаване продължава оттук.',
     settingOn: 'Включено',
     settingOff: 'Изключено',
     sectionAiHelper: 'AI помощник',

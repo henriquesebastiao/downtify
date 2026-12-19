@@ -117,6 +117,7 @@ from downtify.library import library_only
 from downtify.library.catalog import (
     resolve_library_file,
 )
+from downtify.maintenance import coordinator as maintenance_coordinator
 from downtify.maintenance import jobs
 from downtify.metadata import deezer, spotify
 from downtify.services import access
@@ -703,8 +704,31 @@ def _build_artist_art_sharpen(options: dict[str, Any]) -> Callable[[], Any]:
             status_code=409, detail={'code': 'artist_pictures_off'}
         )
     download_dir = artist_service.artist_profile_download_dir()
+
+    def still_wanted(kind: str) -> bool:
+        # Switching "Automatically get artist photos/banners" off stops
+        # that kind at once, not at the next pass.
+        return kind in artist_service.artist_image_kinds_to_save(
+            state.settings
+        )
+
+    def step_aside() -> bool:
+        # The daily pass is slow on purpose (a pause between artists) and
+        # can take hours on a big library: it lets a job waiting behind
+        # it go first. A pass started by hand runs to the end.
+        if not options.get('daily'):
+            return False
+        coord = maintenance_coordinator.coordinator
+        return coord is not None and any(
+            kind != 'artist_art_sharpen' for kind in coord.waiting_kinds()
+        )
+
     return lambda: artist_art_sharpen.start_pass(
-        download_dir, kinds, app_state.spawn_task
+        download_dir,
+        kinds,
+        app_state.spawn_task,
+        still_wanted=still_wanted,
+        step_aside=step_aside,
     )
 
 
