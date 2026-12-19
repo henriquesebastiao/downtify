@@ -9,6 +9,9 @@ the "not interested" list are real stores on temporary databases. See
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -540,6 +543,57 @@ def test_album_editions_store(backend_db, clock):
     assert store.get('k1', candidates=3) is None
     assert store.forget('k5') == 1
     assert store.forget() == 2
+
+
+def _kept_by_an_older_downtify(store, key, editions):
+    """Album *key*'s answer as Downtify kept it before it read a Deezer
+    album past the 25 tracks its own answer embeds."""
+
+    store.put(key, editions, candidates=3, more=False)
+    raw = json.dumps(editions, separators=(',', ':')).encode('utf-8')
+    with store.db.connect() as conn:
+        conn.execute(
+            'UPDATE album_editions SET editions = ? WHERE album_key = ?',
+            (base64.b64encode(zlib.compress(raw)).decode('ascii'), key),
+        )
+
+
+def _edition_of(count: int, source: str = 'deezer'):
+    songs = [(f'Song {n}', 200) for n in range(1, count + 1)]
+    return {**_edition('1', 'Artist', 'Long Album', songs), 'source': source}
+
+
+def test_a_deezer_album_kept_as_its_first_25_tracks_is_looked_up_again(
+    backend_db, clock
+):
+    store = AlbumEditions(backend_db, clock=clock)
+    _kept_by_an_older_downtify(store, 'cut', [_edition_of(25)])
+
+    assert store.get('cut', candidates=3) is None
+
+
+@pytest.mark.parametrize(
+    'edition', [_edition_of(24), _edition_of(26), _edition_of(25, 'youtube')]
+)
+def test_other_answers_of_an_older_downtify_stay_kept(
+    backend_db, clock, edition
+):
+    store = AlbumEditions(backend_db, clock=clock)
+    _kept_by_an_older_downtify(store, 'whole', [edition])
+
+    (kept,) = store.get('whole', candidates=3)
+    assert len(kept['tracks']) == len(edition['tracks'])
+
+
+def test_a_deezer_album_of_25_tracks_read_whole_stays_kept(backend_db, clock):
+    store = AlbumEditions(backend_db, clock=clock)
+    edition = _edition_of(25)
+    store.put('whole', [edition], candidates=3, more=False)
+
+    (kept,) = store.get('whole', candidates=3)
+    assert len(kept['tracks']) == 25
+    # As it was put: nothing of how it is kept comes back with it.
+    assert set(kept) == set(edition)
 
 
 def test_ignored_albums_store(backend_db):

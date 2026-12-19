@@ -14,7 +14,11 @@ answer has expired:
 * "no catalogue lists it" for :data:`NOT_FOUND_DAYS`, so it is asked
   again sooner (catalogues grow);
 * an answer that came back incomplete (Deezer unreachable, an edition
-  that couldn't be read) is never kept.
+  that couldn't be read) is never kept;
+* an answer kept before a Deezer album was read past the 25 tracks its
+  own answer embeds (:data:`READING` 2) is looked up again when it holds
+  a Deezer edition of exactly 25 tracks: as likely the start of a longer
+  album as a whole one.
 
 Each row also says how many of the matching editions were read
 (``candidates``) and whether there were more (``more``): a check reads
@@ -51,6 +55,14 @@ MAX_ALBUMS = 20_000
 _DROPPED_FIELDS = ('preview_url',)
 #: Albums saved between two checks of the size bound.
 _PRUNE_EVERY = 200
+#: Which reading of the catalogues an edition was kept by, stamped on it
+#: (``reading``; none on the first). 2 reads a Deezer album past the
+#: tracks its own answer embeds.
+READING = 2
+#: The first reading that kept every Deezer album whole, and how many
+#: tracks the ones before it kept at most.
+_WHOLE_DEEZER_ALBUMS = 2
+_DEEZER_EMBEDDED_TRACKS = 25
 
 _DAY = 86_400
 
@@ -59,6 +71,7 @@ def _pack(editions: list[dict[str, Any]]) -> str:
     slim = [
         {
             **edition,
+            'reading': READING,
             'tracks': [
                 {k: v for k, v in track.items() if k not in _DROPPED_FIELDS}
                 for track in edition.get('tracks') or []
@@ -75,6 +88,18 @@ def _unpack(text: str) -> list[dict[str, Any]]:
     raw = zlib.decompress(base64.b64decode(text.encode('ascii')))
     value = json.loads(raw.decode('utf-8'))
     return [e for e in value if isinstance(e, dict)] if value else []
+
+
+def _cut_short(edition: dict[str, Any]) -> bool:
+    """Whether *edition* may be the first tracks of a longer album: a
+    Deezer one of exactly as many as its answer embeds, kept before
+    Downtify read on from there."""
+
+    return (
+        int(edition.get('reading') or 1) < _WHOLE_DEEZER_ALBUMS
+        and edition.get('source') == 'deezer'
+        and len(edition.get('tracks') or []) == _DEEZER_EMBEDDED_TRACKS
+    )
 
 
 class AlbumEditions:
@@ -132,7 +157,13 @@ class AlbumEditions:
             if row['more'] and int(row['candidates']) < candidates:
                 # Fewer editions read than this lookup would.
                 return None
-            return _unpack(str(row['editions']))
+            editions = _unpack(str(row['editions']))
+            if any(_cut_short(edition) for edition in editions):
+                return None
+            return [
+                {k: v for k, v in edition.items() if k != 'reading'}
+                for edition in editions
+            ]
         except Exception:
             logger.opt(exception=True).warning(
                 'Album editions: reading {!r} failed', key

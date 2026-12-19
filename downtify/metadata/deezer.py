@@ -1124,6 +1124,33 @@ def _paginate_tracks(first_page: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+# Rows asked for at once when a tracklist is read past what its album's
+# or playlist's own answer holds - as many as Deezer puts in a playlist
+# answer.
+_TRACKLIST_PAGE = 400
+
+
+def _every_track(payload: dict[str, Any], kind: str) -> list[dict[str, Any]]:
+    """Every tracklist row of an already-fetched ``GET /album/{id}`` or
+    ``GET /playlist/{id}`` response (*kind*). Its embedded ``tracks``
+    hold only the first of them - 25 of an album, 400 of a playlist,
+    verified live - and no ``next`` to follow, so when ``nb_tracks`` says
+    there are more, the rest is read from the resource's own tracklist,
+    which does page (:func:`_paginate_tracks`)."""
+
+    rows = _paginate_tracks(payload.get('tracks') or {})
+    resource_id = payload.get('id')
+    if not resource_id or int(payload.get('nb_tracks') or 0) <= len(rows):
+        return rows
+    _throttle()
+    rest = _get_json(
+        f'https://api.deezer.com/{kind}/{resource_id}/tracks',
+        index=len(rows),
+        limit=_TRACKLIST_PAGE,
+    )
+    return rows + _paginate_tracks(rest)
+
+
 def album_from_id(album_id: str) -> list[dict[str, Any]]:
     """Every track of a Deezer album/single/EP, in tracklist order.
 
@@ -1175,7 +1202,7 @@ def _album_songs(payload: dict[str, Any]) -> list[dict[str, Any]]:
     """Every track of an already-fetched ``GET /album/{id}`` response -
     see :func:`album_from_id`."""
 
-    rows = _paginate_tracks(payload.get('tracks') or {})
+    rows = _every_track(payload, 'album')
     release_date = str(payload.get('release_date') or '').strip()
     album_fields = _album_artist_fields(payload)
     total = len(rows)
@@ -1184,7 +1211,8 @@ def _album_songs(payload: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(row, dict):
             continue
         song = _song_from_full_track(
-            row,
+            # A row read from the tracklist doesn't name its album.
+            row if 'album' in row else {**row, 'album': payload},
             track_number=index + 1,
             album_track_total=total,
             release_date=release_date,
@@ -1222,7 +1250,7 @@ def playlist_page_from_id(
 
     payload = _get_json(f'https://api.deezer.com/playlist/{playlist_id}')
     name = str(payload.get('title') or '').strip() or str(playlist_id)
-    rows = _paginate_tracks(payload.get('tracks') or {})
+    rows = _every_track(payload, 'playlist')
     songs: list[dict[str, Any]] = []
     for row in rows:
         if not isinstance(row, dict):
