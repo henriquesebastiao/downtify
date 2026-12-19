@@ -2098,6 +2098,8 @@ export default {
     sortProgress: '進度',
     sortFailed: '失敗的歌曲',
     loadFailed: '無法載入進度。',
+    refresh: '重新整理',
+    refreshHint: '現在重新統計所有監控，而不是等待下一次更新。',
   },
   watchStats: {
     colActivity: '活動',

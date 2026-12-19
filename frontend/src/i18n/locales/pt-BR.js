@@ -2221,6 +2221,9 @@ export default {
     sortProgress: 'Progresso',
     sortFailed: 'Músicas com falha',
     loadFailed: 'Não foi possível carregar o progresso.',
+    refresh: 'Atualizar',
+    refreshHint:
+      'Contar de novo todos os monitoramentos agora, em vez de esperar a próxima atualização.',
   },
   watchStats: {
     colActivity: 'Atividade',

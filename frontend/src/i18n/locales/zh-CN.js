@@ -2070,6 +2070,8 @@ export default {
     sortProgress: '进度',
     sortFailed: '失败的歌曲',
     loadFailed: '无法加载进度。',
+    refresh: '刷新',
+    refreshHint: '现在重新统计所有监控，而不是等待下一次更新。',
   },
   watchStats: {
     colActivity: '活动',

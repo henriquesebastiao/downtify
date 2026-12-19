@@ -329,7 +329,7 @@ A porcentagem é arredondada para baixo, então **100%** significa que não falt
 
 **Músicas baixadas mais de uma vez** (um ↻ amarelo ao lado de um monitoramento) conta as músicas que um monitoramento baixou de novo em vez de encontrá-las na biblioteca. Algumas é normal (um arquivo apagado e baixado de novo); muitas no mesmo monitoramento sugerem que ele baixa as mesmas músicas repetidamente.
 
-O filtro **Músicas com falha** mostra só os monitoramentos com músicas com falha, e **Ordenar por** pode ordenar por **Progresso** ou **Músicas com falha**. Os anéis se atualizam a cada dois minutos enquanto a página está aberta.
+O filtro **Músicas com falha** mostra só os monitoramentos com músicas com falha, e **Ordenar por** pode ordenar por **Progresso** ou **Músicas com falha**. Os anéis se atualizam a cada dois minutos enquanto a página está aberta. O servidor guarda os últimos números, então a página os mostra na hora (mesmo depois de reiniciar) e troca por números mais novos um instante depois, se tiverem mudado. **Atualizar**, ao lado do anel da aba, conta de novo todos os monitoramentos na hora.
 
 ## Atividade e armazenamento por monitoramento
 

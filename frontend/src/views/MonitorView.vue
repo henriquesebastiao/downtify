@@ -216,6 +216,18 @@
           {{ t('watchProgress.loadFailed') }}
         </p>
         <UiSkeleton v-else class="h-24 w-80" />
+        <UiButton
+          v-if="tabProgress || progressError"
+          class="ml-auto self-start"
+          size="sm"
+          variant="ghost"
+          icon="retry"
+          :loading="progressRefreshing"
+          :title="t('watchProgress.refreshHint')"
+          @click="refreshProgress"
+        >
+          {{ t('watchProgress.refresh') }}
+        </UiButton>
       </section>
 
       <div
@@ -923,29 +935,54 @@ watch(days, loadStats)
 
 // How far each watch has got (GET /api/monitor/progress): its songs in the
 // library, still to try and failing. Read again every two minutes while
-// the page is open, as the watches keep downloading.
+// the page is open, as the watches keep downloading. The server keeps its
+// last answer and hands it back at once; when it says a newer one is on
+// its way (`refreshing`), it is read again shortly.
 const progress = ref(new Map())
 const progressTotals = ref(null)
 const progressError = ref(false)
 let progressRequest = 0
+let progressRetry = null
+const PROGRESS_REFRESH_MS = 10_000
+// The Refresh button: spinning until a newly worked out answer arrives.
+const progressRefreshing = ref(false)
 
-async function loadProgress() {
+async function loadProgress({ refresh = false } = {}) {
   const request = ++progressRequest
+  clearTimeout(progressRetry)
+  progressRetry = null
   progressError.value = false
   try {
-    const res = await monitorAPI.getMonitorProgress()
+    const res = await monitorAPI.getMonitorProgress({ refresh })
     if (request !== progressRequest) return
     progress.value = progressById(res.data)
     progressTotals.value = res.data?.totals || null
+    progressRefreshing.value = Boolean(res.data?.refreshing)
+    if (res.data?.refreshing) {
+      progressRetry = setTimeout(() => {
+        if (!document.hidden) loadProgress()
+      }, PROGRESS_REFRESH_MS)
+    }
   } catch {
-    if (request === progressRequest) progressError.value = true
+    if (request === progressRequest) {
+      progressError.value = true
+      progressRefreshing.value = false
+    }
   }
+}
+
+function refreshProgress() {
+  progressRefreshing.value = true
+  loadProgress({ refresh: true })
 }
 
 const progressTimer = setInterval(() => {
   if (!document.hidden) loadProgress()
 }, 120_000)
-onBeforeUnmount(() => clearInterval(progressTimer))
+onBeforeUnmount(() => {
+  clearInterval(progressTimer)
+  clearTimeout(progressRetry)
+})
 
 const tabProgress = computed(() =>
   tab.value === 'wanted' ? null : progressTotals.value?.[tab.value] || null

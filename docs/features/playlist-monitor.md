@@ -347,7 +347,7 @@ The percent is rounded down, so **100%** means nothing is left. For an artist wa
 
 **Songs downloaded more than once** (a yellow ↻ next to a watch) counts the songs a watch fetched again instead of finding them in the library. A few is normal — a file deleted and fetched again — but many on one watch suggests it keeps downloading the same songs.
 
-The **Songs failing** filter lists only the watches with failed songs, and **Sort by** can order the list by **Progress** or **Failed songs**. The rings refresh every two minutes while the page is open.
+The **Songs failing** filter lists only the watches with failed songs, and **Sort by** can order the list by **Progress** or **Failed songs**. The rings refresh every two minutes while the page is open. The server keeps the last numbers, so the page shows them straight away (even after a restart) and swaps in newer ones a moment later when they have changed. **Refresh**, beside the tab's ring, counts every watch again right away.
 
 ## Activity and storage per watch
 

@@ -2263,6 +2263,9 @@ export default {
     sortProgress: 'Progression',
     sortFailed: 'Titres échoués',
     loadFailed: 'Impossible de charger la progression.',
+    refresh: 'Actualiser',
+    refreshHint:
+      'Recompter toutes les surveillances maintenant, sans attendre la prochaine mise à jour.',
   },
   watchStats: {
     colActivity: 'Activité',

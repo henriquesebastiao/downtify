@@ -2231,6 +2231,9 @@ export default {
     sortProgress: 'Állapot',
     sortFailed: 'Sikertelen számok',
     loadFailed: 'Nem sikerült betölteni az állapotot.',
+    refresh: 'Frissítés',
+    refreshHint:
+      'Minden figyelés újraszámolása most, a következő frissítés megvárása helyett.',
   },
   watchStats: {
     colActivity: 'Aktivitás',

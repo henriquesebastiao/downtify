@@ -62,6 +62,7 @@ from fastapi import (
 from fastapi.responses import FileResponse, RedirectResponse
 from loguru import logger
 
+from downtify.core import paths as core_paths
 from downtify.discovery.discover import (
     artist_key,
 )
@@ -80,6 +81,7 @@ from downtify.library.catalog import (
 from downtify.metadata import musicbrainz, spotify
 from downtify.monitor import (
     artist_catalogue,
+    progress_cache,
     reconcile_log,
     retry_backoff,
     watch_progress,
@@ -1167,9 +1169,12 @@ def _monitor_stats(
 
 
 @router.get('/api/monitor/progress')
-async def monitor_progress(request: Request) -> dict[str, Any]:
+async def monitor_progress(
+    request: Request, refresh: bool = False
+) -> dict[str, Any]:
     """How far each watch has got: songs in the library, failing and
-    still to try - see :mod:`downtify.monitor.watch_progress`."""
+    still to try - see :mod:`downtify.monitor.watch_progress`.
+    ``?refresh=1`` works a new answer out now (the page's Refresh)."""
 
     db = watch_service.require_monitor_db()
     scope = (
@@ -1177,7 +1182,38 @@ async def monitor_progress(request: Request) -> dict[str, Any]:
         if deps.request_is_admin(request)
         else deps.request_user_id(request)
     )
-    return await asyncio.to_thread(_monitor_progress, db, scope)
+    return await asyncio.to_thread(_cached_progress, db, scope, refresh)
+
+
+#: The last progress answer per scope (``downtify/monitor/progress_cache``),
+#: made on first use so tests can point ``DATABASE_DIR`` elsewhere.
+_progress_cache: Optional[progress_cache.ProgressCache] = None
+
+
+def _progress_store() -> progress_cache.ProgressCache:
+    global _progress_cache  # noqa: PLW0603  # one per process
+    if _progress_cache is None:
+        _progress_cache = progress_cache.ProgressCache(
+            core_paths.DATABASE_DIR / 'monitor_progress_cache.json'
+        )
+    return _progress_cache
+
+
+def _cached_progress(
+    db: PlaylistMonitorDB, scope: Optional[int], refresh: bool = False
+) -> dict[str, Any]:
+    """:func:`_monitor_progress`, kept: working it out reads every artist's
+    catalogue against the library, close to a minute on a big library.
+    A kept answer comes back at once, with ``computed_at`` and
+    ``refreshing`` (a newer one is on its way)."""
+
+    watches = [w for w in db.list_playlists(scope) if w.kind != KIND_PODCAST]
+    return _progress_store().get(
+        scope,
+        progress_cache.watches_signature(watches),
+        lambda: _monitor_progress(db, scope),
+        refresh=refresh,
+    )
 
 
 def _monitor_progress(

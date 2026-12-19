@@ -2199,6 +2199,8 @@ export default {
     sortProgress: '진행',
     sortFailed: '실패한 곡',
     loadFailed: '진행 상황을 불러오지 못했습니다.',
+    refresh: '새로 고침',
+    refreshHint: '다음 업데이트를 기다리지 않고 지금 모든 감시를 다시 셉니다.',
   },
   watchStats: {
     colActivity: '활동',

@@ -2203,6 +2203,9 @@ export default {
     sortProgress: 'Напредък',
     sortFailed: 'Неуспешни песни',
     loadFailed: 'Напредъкът не можа да се зареди.',
+    refresh: 'Обнови',
+    refreshHint:
+      'Преброй отново всички наблюдения сега, вместо да чакаш следващото обновяване.',
   },
   watchStats: {
     colActivity: 'Активност',
