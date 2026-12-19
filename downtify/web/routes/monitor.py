@@ -1169,9 +1169,12 @@ def _monitor_stats(
 
 
 @router.get('/api/monitor/progress')
-async def monitor_progress(request: Request) -> dict[str, Any]:
+async def monitor_progress(
+    request: Request, refresh: bool = False
+) -> dict[str, Any]:
     """How far each watch has got: songs in the library, failing and
-    still to try - see :mod:`downtify.monitor.watch_progress`."""
+    still to try - see :mod:`downtify.monitor.watch_progress`.
+    ``?refresh=1`` works a new answer out now (the page's Refresh)."""
 
     db = watch_service.require_monitor_db()
     scope = (
@@ -1179,7 +1182,7 @@ async def monitor_progress(request: Request) -> dict[str, Any]:
         if deps.request_is_admin(request)
         else deps.request_user_id(request)
     )
-    return await asyncio.to_thread(_cached_progress, db, scope)
+    return await asyncio.to_thread(_cached_progress, db, scope, refresh)
 
 
 #: The last progress answer per scope (``downtify/monitor/progress_cache``),
@@ -1197,7 +1200,7 @@ def _progress_store() -> progress_cache.ProgressCache:
 
 
 def _cached_progress(
-    db: PlaylistMonitorDB, scope: Optional[int]
+    db: PlaylistMonitorDB, scope: Optional[int], refresh: bool = False
 ) -> dict[str, Any]:
     """:func:`_monitor_progress`, kept: working it out reads every artist's
     catalogue against the library, close to a minute on a big library.
@@ -1209,6 +1212,7 @@ def _cached_progress(
         scope,
         progress_cache.watches_signature(watches),
         lambda: _monitor_progress(db, scope),
+        refresh=refresh,
     )
 
 

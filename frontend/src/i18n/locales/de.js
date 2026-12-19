@@ -2275,6 +2275,9 @@ export default {
     sortProgress: 'Fortschritt',
     sortFailed: 'Fehlgeschlagene Titel',
     loadFailed: 'Der Fortschritt konnte nicht geladen werden.',
+    refresh: 'Aktualisieren',
+    refreshHint:
+      'Alle Beobachtungen jetzt neu zählen, statt auf die nächste Aktualisierung zu warten.',
   },
   watchStats: {
     colActivity: 'Aktivität',

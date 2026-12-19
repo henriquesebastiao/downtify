@@ -329,7 +329,7 @@ El porcentaje se redondea hacia abajo, así que **100 %** significa que no queda
 
 **Canciones descargadas más de una vez** (un ↻ amarillo junto a una vigilancia) cuenta las canciones que una vigilancia volvió a descargar en lugar de encontrarlas en la biblioteca. Unas pocas es normal (un archivo borrado y descargado de nuevo); muchas en una misma vigilancia sugieren que descarga las mismas canciones una y otra vez.
 
-El filtro **Canciones fallidas** muestra solo las vigilancias con canciones fallidas, y **Ordenar por** puede ordenar por **Progreso** o **Canciones fallidas**. Los anillos se actualizan cada dos minutos mientras la página está abierta. El servidor guarda las últimas cifras, así que la página las muestra al instante (también tras un reinicio) y las cambia por otras más nuevas un momento después si han cambiado.
+El filtro **Canciones fallidas** muestra solo las vigilancias con canciones fallidas, y **Ordenar por** puede ordenar por **Progreso** o **Canciones fallidas**. Los anillos se actualizan cada dos minutos mientras la página está abierta. El servidor guarda las últimas cifras, así que la página las muestra al instante (también tras un reinicio) y las cambia por otras más nuevas un momento después si han cambiado. **Actualizar**, junto al anillo de la pestaña, vuelve a contar todas las vigilancias al momento.
 
 ## Actividad y almacenamiento por vigilancia
 

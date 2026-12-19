@@ -15,6 +15,8 @@ else only theirs), and handed back at once:
   out in the background - at most one at a time per scope, and not more
   often than every :data:`MIN_GAP` seconds, as busy watches are checked
   all the time.
+- **Refresh asked for** (the page's button): like stale, whatever its
+  age, unless one is already being worked out.
 - **None yet**: worked out while the request waits; a second request
   meanwhile waits for the same one instead of starting another.
 
@@ -111,10 +113,16 @@ class ProgressCache:
         scope: Optional[int],
         signature: str,
         compute: Callable[[], dict[str, Any]],
+        *,
+        refresh: bool = False,
     ) -> dict[str, Any]:
         """The progress for *scope* (``None`` = every watch), from the
         cache when there is one. *signature* is :func:`watches_signature`
-        of the scope's watches; *compute* works the answer out."""
+        of the scope's watches; *compute* works the answer out.
+
+        *refresh* (the page's Refresh button): work a new one out in the
+        background now, however young the kept one is - unless one is
+        already being worked out. The kept one still comes back at once."""
 
         self._load_file()
         key = _key(scope)
@@ -127,9 +135,11 @@ class ProgressCache:
                     now - entry.computed_at >= self._max_age
                     or entry.signature != signature
                 )
-                if stale and slot.running is None:
-                    if now - entry.computed_at >= self._min_gap:
-                        self._start(key, slot, signature, compute)
+                if slot.running is None and (
+                    refresh
+                    or (stale and now - entry.computed_at >= self._min_gap)
+                ):
+                    self._start(key, slot, signature, compute)
                 return _answer(
                     entry, refreshing=slot.running is not None or stale
                 )

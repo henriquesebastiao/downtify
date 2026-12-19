@@ -2244,6 +2244,9 @@ export default {
     sortProgress: 'Avanzamento',
     sortFailed: 'Brani non riusciti',
     loadFailed: 'Impossibile caricare l’avanzamento.',
+    refresh: 'Aggiorna',
+    refreshHint:
+      'Ricontare ora tutti i monitoraggi, invece di aspettare il prossimo aggiornamento.',
   },
   watchStats: {
     colActivity: 'Attività',

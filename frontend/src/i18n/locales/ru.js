@@ -2529,6 +2529,9 @@ export default {
     sortProgress: 'Прогресс',
     sortFailed: 'Песни с ошибками',
     loadFailed: 'Не удалось загрузить прогресс.',
+    refresh: 'Обновить',
+    refreshHint:
+      'Пересчитать все отслеживания сейчас, не дожидаясь следующего обновления.',
   },
   watchStats: {
     colActivity: 'Активность',

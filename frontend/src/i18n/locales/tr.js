@@ -2213,6 +2213,9 @@ export default {
     sortProgress: 'İlerleme',
     sortFailed: 'Başarısız şarkılar',
     loadFailed: 'İlerleme yüklenemedi.',
+    refresh: 'Yenile',
+    refreshHint:
+      'Bir sonraki güncellemeyi beklemeden tüm takipleri şimdi yeniden say.',
   },
   watchStats: {
     colActivity: 'Etkinlik',

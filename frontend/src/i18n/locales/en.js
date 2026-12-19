@@ -2188,6 +2188,9 @@ export default {
     sortProgress: 'Progress',
     sortFailed: 'Failed songs',
     loadFailed: "Couldn't load the progress.",
+    refresh: 'Refresh',
+    refreshHint:
+      'Count every watch again now, instead of waiting for the next update.',
   },
   watchStats: {
     colActivity: 'Activity',

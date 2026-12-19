@@ -2241,6 +2241,9 @@ export default {
     sortProgress: 'Progreso',
     sortFailed: 'Canciones fallidas',
     loadFailed: 'No se pudo cargar el progreso.',
+    refresh: 'Actualizar',
+    refreshHint:
+      'Volver a contar todas las vigilancias ahora, en lugar de esperar a la próxima actualización.',
   },
   watchStats: {
     colActivity: 'Actividad',

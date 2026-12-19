@@ -239,3 +239,30 @@ def test_progress_route_keeps_its_answer(monkeypatch, tmp_path):
     assert first['refreshing'] is False
     assert second['computed_at'] == first['computed_at']
     assert (tmp_path / 'monitor_progress_cache.json').is_file()
+
+
+def test_refresh_works_a_young_answer_out_again():
+    cache, clock, spawn = _cache()
+    compute, calls = _counter(1, 2)
+    cache.get(None, 'sig', compute)
+    clock.now += 1
+    got = cache.get(None, 'sig', compute, refresh=True)
+    assert got['n'] == 1
+    assert got['refreshing'] is True
+    assert len(spawn.jobs) == 1
+    # Pressed again while it runs: nothing more starts.
+    cache.get(None, 'sig', compute, refresh=True)
+    assert len(spawn.jobs) == 1
+    spawn.run_all()
+    got = cache.get(None, 'sig', compute)
+    assert got['n'] == 2
+    assert got['refreshing'] is False
+    assert len(calls) == 2
+
+
+def test_refresh_without_an_answer_waits_for_the_first():
+    cache, _, spawn = _cache()
+    got = cache.get(None, 'sig', lambda: {'n': 1}, refresh=True)
+    assert got['n'] == 1
+    assert got['refreshing'] is False
+    assert not spawn.jobs

@@ -58,8 +58,12 @@ function getMonitorStats(days = 30) {
 }
 
 // How far each watch has got: songs downloaded, still to go, failing.
-function getMonitorProgress() {
-  return API.get('/api/monitor/progress')
+// `refresh`: have the server work the numbers out again now.
+function getMonitorProgress({ refresh = false } = {}) {
+  return API.get(
+    '/api/monitor/progress',
+    refresh ? { params: { refresh: 1 } } : undefined
+  )
 }
 
 // The hourly sweep of downloaded songs (admins): what it forgot lately,

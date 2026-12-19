@@ -329,7 +329,7 @@ Le pourcentage est arrondi à l'inférieur : **100 %** veut dire qu'il ne reste 
 
 **Titres téléchargés plus d'une fois** (un ↻ jaune à côté d'une surveillance) compte les titres qu'une surveillance a téléchargés à nouveau au lieu de les trouver dans la bibliothèque. Quelques-uns, c'est normal (un fichier supprimé puis retéléchargé) ; beaucoup sur une même surveillance laisse penser qu'elle télécharge sans cesse les mêmes titres.
 
-Le filtre **Titres en échec** ne montre que les surveillances qui ont des titres échoués, et **Trier par** peut classer par **Progression** ou **Titres échoués**. Les anneaux se mettent à jour toutes les deux minutes tant que la page est ouverte. Le serveur garde les derniers chiffres : la page les affiche tout de suite (même après un redémarrage) et les remplace par des plus récents un instant plus tard s’ils ont changé.
+Le filtre **Titres en échec** ne montre que les surveillances qui ont des titres échoués, et **Trier par** peut classer par **Progression** ou **Titres échoués**. Les anneaux se mettent à jour toutes les deux minutes tant que la page est ouverte. Le serveur garde les derniers chiffres : la page les affiche tout de suite (même après un redémarrage) et les remplace par des plus récents un instant plus tard s’ils ont changé. **Actualiser**, à côté de l’anneau de l’onglet, recompte toutes les surveillances tout de suite.
 
 ## Activité et stockage par surveillance
 
