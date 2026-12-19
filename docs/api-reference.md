@@ -3733,10 +3733,14 @@ Trigger an immediate check for a specific playlist outside the normal schedule.
 
 How far each watch has got: its songs in the library (`done`), failing (`failed`, tried again later) and not tried yet (`to_go`) — see [Download progress](features/playlist-monitor.md#download-progress). For an artist watch the songs are the tracks of the releases it downloads that are out; `unread` counts its releases whose track list isn't read yet (not in `total`). For a playlist they are its tracks at the last check. `repeats` counts songs the watch downloaded more than once. A user gets their own watches; an admin every watch. Podcast watches are left out.
 
+Working this out reads every artist's catalogue against the library, which takes a while on a big library, so the server keeps its last answer (also across restarts) and returns it at once. `computed_at` (Unix seconds) says when it was worked out. `refreshing` is `true` when it is older than 10 minutes or the watches changed since: a newer one is being worked out in the background (at most once a minute), so ask again shortly.
+
 **Response:**
 
 ```json
 {
+  "computed_at": 1797721446.5,
+  "refreshing": false,
   "watches": [
     {
       "id": 1,

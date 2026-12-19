@@ -329,7 +329,7 @@ Der Prozentwert wird abgerundet: **100 %** heißt, es ist nichts mehr offen. Bei
 
 **Mehr als einmal heruntergeladene Titel** (ein gelbes ↻ neben einer Beobachtung) zählt Titel, die eine Beobachtung erneut geladen hat, statt sie in der Bibliothek zu finden. Ein paar sind normal — eine gelöschte und neu geladene Datei —, viele bei einer Beobachtung deuten darauf hin, dass sie immer wieder dieselben Titel lädt.
 
-Der Filter **Fehlschlagende Titel** zeigt nur die Beobachtungen mit fehlgeschlagenen Titeln, und **Sortieren nach** kann nach **Fortschritt** oder **Fehlgeschlagene Titel** ordnen. Die Ringe werden alle zwei Minuten aktualisiert, solange die Seite offen ist.
+Der Filter **Fehlschlagende Titel** zeigt nur die Beobachtungen mit fehlgeschlagenen Titeln, und **Sortieren nach** kann nach **Fortschritt** oder **Fehlgeschlagene Titel** ordnen. Die Ringe werden alle zwei Minuten aktualisiert, solange die Seite offen ist. Der Server behält die letzten Zahlen, sodass die Seite sie sofort zeigt (auch nach einem Neustart) und kurz darauf neuere einsetzt, wenn sie sich geändert haben.
 
 ## Aktivität und Speicher je Beobachtung
 
