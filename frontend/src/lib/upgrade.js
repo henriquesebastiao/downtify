@@ -135,6 +135,18 @@ export function pickedState(picked, files) {
   return ticked === files.length ? 'all' : 'some'
 }
 
+/**
+ * How many downloads the ticked songs cost: with `shared` `'link'`
+ * (`music_video_shared`) a video several of them share is one, with
+ * `'download'` each song downloads its own.
+ */
+export function downloadsFor(finds, picked, shared) {
+  const ticked = new Set(picked)
+  const songs = finds.filter((find) => ticked.has(find.file))
+  if (shared === 'download') return songs.length
+  return new Set(songs.map((find) => find.video_id || find.file)).size
+}
+
 /** `picked` with `files` all ticked (`on`) or all unticked. */
 export function pickFiles(picked, files, on) {
   const these = new Set(files)

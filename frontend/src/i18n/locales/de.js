@@ -598,6 +598,8 @@ export default {
     yourLibrary: 'Deine Bibliothek',
     openLibrary: 'Bibliothek öffnen',
     size: 'Speicherplatz',
+    musicVideos: 'Musikvideos',
+    musicVideosSize: 'Speicherplatz der Musikvideos',
     jumpBackIn: 'Weiterhören',
     recentlyAdded: 'Kürzlich hinzugefügt',
     playlists: 'Deine Playlists',
@@ -1232,6 +1234,8 @@ export default {
     videoDialogTitle: 'Gefundene Musikvideos',
     videoDialogHint:
       'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird nur einmal geladen.',
+    videoDialogHintEach:
+      'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird laut Einstellungen für jeden Song einzeln geladen.',
     videoFilter: 'Nach Song, Künstler oder Video filtern',
     videoSelectAll: 'Alle auswählen ({count})',
     videoSelected: 'Ausgewählt: {count}',
@@ -1380,6 +1384,7 @@ export default {
     adminOnlyHint: 'Frag einen Admin dieses Servers nach den Speicherzahlen.',
     loadFailed: 'Die Speicherzahlen konnten nicht geladen werden.',
     tileLibrary: 'Bibliothek',
+    tileMusicVideos: 'Musikvideos',
     tileAdded: {
       one: 'Am letzten Tag hinzugefügt',
       other: 'In {count} Tagen hinzugefügt',
@@ -1485,6 +1490,7 @@ export default {
     },
     kind: {
       audio: 'Songs',
+      music_videos: 'Musikvideos',
       podcasts: 'Podcasts',
       lyrics: 'Songtexte',
       images: 'Bilder',
@@ -2577,6 +2583,11 @@ export default {
     musicVideoQualityHint:
       'Wie hoch das Bild eines gespeicherten Videos sein darf. Bis 1080p ist es H.264, das jeder Player zeigt. Höhere Bilder sind VP9 oder AV1, die nicht jeder Player zeigt, in mehrfach größeren Dateien. Schon gespeicherte Videos bleiben, wie sie sind.',
     musicVideoQualityBest: 'Beste verfügbare',
+    musicVideoShared: 'Gleiches Video für mehrere Songs',
+    musicVideoSharedHint:
+      'Single, Album und Compilation haben oft dasselbe Musikvideo. Hardlinks: Es wird einmal geladen, die anderen Songs bekommen dieselbe Datei unter ihrem eigenen Namen, ohne zusätzlichen Speicherplatz (wo kein Link möglich ist, wird kopiert). Für jeden Song: Jeder Song lädt seine eigene Kopie.',
+    musicVideoSharedLink: 'Einmal laden, Hardlinks für die anderen',
+    musicVideoSharedDownload: 'Für jeden Song einzeln laden',
     musicVideoLyric: 'Auch Lyric-Videos',
     musicVideoLyricHint:
       'Hat ein Song kein Musikvideo, wird stattdessen sein Lyric-Video gespeichert. Aus: nur Musikvideos. Uploads, die nur ein Bild zum Song zeigen („Official Audio“, Visualizer), werden nie gespeichert.',

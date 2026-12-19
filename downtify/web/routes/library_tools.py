@@ -1010,17 +1010,25 @@ def _albums_of(files: list[str]) -> dict[str, str]:
 @router.get('/api/library/upgrade/music-videos')
 def library_upgrade_music_videos() -> dict[str, Any]:
     """The music videos a lookup found for songs that have none, waiting
-    to be picked: ``{total, found: [{file, song_title, song_artist,
-    album, video_id, video_title, video_artist, seconds, official, kind,
-    found_at}]}``, by song path. ``album`` is the song's, by its tags:
-    what tells apart the songs one video was found for. Nothing in it
-    has been downloaded."""
+    to be picked: ``{total, shared, found: [{file, song_title,
+    song_artist, album, video_id, video_title, video_artist, seconds,
+    official, kind, found_at}]}``, by song path. ``album`` is the song's,
+    by its tags: what tells apart the songs one video was found for.
+    ``shared`` is ``music_video_shared``: with ``link`` a video found for
+    several songs is downloaded once. Nothing in it has been
+    downloaded."""
 
     found = _require_music_videos().finds()
     albums = _albums_of([row['file'] for row in found])
     for row in found:
         row['album'] = albums.get(row['file'], '')
-    return {'total': len(found), 'found': found}
+    return {
+        'total': len(found),
+        'shared': music_video.clean_shared(
+            state.settings.get('music_video_shared')
+        ),
+        'found': found,
+    }
 
 
 @router.post('/api/library/upgrade/music-videos/discard')

@@ -4,6 +4,7 @@ YouTube Music search and yt-dlp are replaced by fakes."""
 from __future__ import annotations
 
 import errno
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -37,12 +38,14 @@ from downtify.library.catalog import (
     LibraryContext,
 )
 from downtify.library.delete import delete_library_file
+from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.services import downloads as download_service
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.sources import providers
 from downtify.web import app as web_app
 from downtify.web.routes import downloads as downloads_routes
+from downtify.web.routes import library as library_routes
 
 SONG = {
     'name': 'Night Drive',
@@ -611,6 +614,139 @@ def test_the_songs_with_a_video_are_known_by_its_id(tmp_path):
     assert store.saved_as('') == []
 
 
+_EACH_SONG = {'music_video_shared': 'download'}
+
+
+def _downloading(monkeypatch: Any) -> None:
+    _FakeYDL.urls.clear()
+    monkeypatch.setattr(music_video.yt_dlp, 'YoutubeDL', _FakeYDL)
+    monkeypatch.setattr(music_video, 'detect_crop', lambda path: None)
+
+
+def test_a_shared_video_is_downloaded_again_when_links_are_off(
+    tmp_path, monkeypatch
+):
+    first, store = _shared_library(tmp_path)
+    _downloading(monkeypatch)
+
+    video = music_video.save_found(
+        video_id=FIND['video_id'],
+        song=SONG,
+        stored='Single/a.mp3',
+        full=tmp_path / 'Single' / 'a.mp3',
+        downloader=_downloader(),
+        store=store,
+        settings=_EACH_SONG,
+        stored_of=lambda path: str(path.relative_to(tmp_path)),
+        resolve_video=_in_library(tmp_path),
+    )
+
+    assert video == 'Single/a-video.mp4'
+    assert _FakeYDL.urls == ['https://www.youtube.com/watch?v=abcdefghijk']
+    assert not (tmp_path / 'Single' / 'a-video.mp4').samefile(first)
+    assert first.stat().st_nlink == 1
+
+
+def test_a_new_download_gets_its_own_video_when_links_are_off(
+    tmp_path, monkeypatch
+):
+    first, store = _shared_library(tmp_path)
+    _downloading(monkeypatch)
+    monkeypatch.setattr(
+        music_video,
+        'find_video',
+        lambda song, **_kw: {'videoId': FIND['video_id']},
+    )
+
+    music_video.fetch_for_track(
+        song=SONG,
+        stored='Single/a.mp3',
+        full=tmp_path / 'Single' / 'a.mp3',
+        downloader=_downloader(),
+        store=store,
+        settings=_EACH_SONG,
+        stored_of=lambda path: str(path.relative_to(tmp_path)),
+        resolve_video=_in_library(tmp_path),
+    )
+
+    assert _FakeYDL.urls == ['https://www.youtube.com/watch?v=abcdefghijk']
+    assert not (tmp_path / 'Single' / 'a-video.mp4').samefile(first)
+
+
+def test_a_hand_picked_video_is_downloaded_when_links_are_off(
+    tmp_path, monkeypatch
+):
+    first, store = _shared_library(tmp_path)
+    _downloading(monkeypatch)
+
+    video = music_video.fetch_chosen(
+        video_id=FIND['video_id'],
+        song=SONG,
+        stored='Single/a.mp3',
+        full=tmp_path / 'Single' / 'a.mp3',
+        downloader=_downloader(),
+        store=store,
+        settings=_EACH_SONG,
+        stored_of=lambda path: str(path.relative_to(tmp_path)),
+        resolve_video=_in_library(tmp_path),
+    )
+
+    assert video == 'Single/a-video.mp4'
+    assert _FakeYDL.urls == ['https://www.youtube.com/watch?v=abcdefghijk']
+    assert not (tmp_path / 'Single' / 'a-video.mp4').samefile(first)
+
+
+@pytest.mark.parametrize(
+    ('raw', 'expected'),
+    [
+        ('link', 'link'),
+        ('download', 'download'),
+        (' Download ', 'download'),
+        ('', 'link'),
+        (None, 'link'),
+        ('symlink', 'link'),
+        (False, 'link'),
+    ],
+)
+def test_how_a_shared_video_is_saved(raw, expected):
+    assert music_video.clean_shared(raw) == expected
+    assert music_video.links_shared({'music_video_shared': raw}) is (
+        expected == 'link'
+    )
+
+
+def test_links_are_the_default_for_a_shared_video():
+    assert app_settings.DEFAULT_SETTINGS['music_video_shared'] == 'link'
+    assert music_video.links_shared({})
+
+
+def test_music_videos_on_disk_count_a_shared_file_once(tmp_path):
+    first, store = _shared_library(tmp_path)
+    os.link(first, tmp_path / 'Single' / 'a-video.mp4')
+    store.set('Single/a.mp3', 'Single/a-video.mp4', 'abcdefghijk')
+    (tmp_path / 'Live').mkdir()
+    (tmp_path / 'Live' / 'a-video.mkv').write_bytes(b'live!')
+    store.set('Live/a.mp3', 'Live/a-video.mkv', 'zyxwvutsrqp')
+    # A row whose file is gone takes no room and counts for nothing.
+    store.set('Gone/a.mp3', 'Gone/a-video.mp4', 'qwertyuiopa')
+    resolve = _in_library(tmp_path)
+
+    assert music_video.disk_usage(store, resolve) == {
+        'files': 2,
+        'songs': 3,
+        'bytes': len(b'the video') + len(b'live!'),
+    }
+    # Only the songs a user may see.
+    assert music_video.disk_usage(
+        store, resolve, files={'Single/a.mp3', 'Live/a.mp3'}
+    ) == {'files': 2, 'songs': 2, 'bytes': len(b'the video') + len(b'live!')}
+    assert music_video.disk_usage(store, resolve, files=set()) == {
+        'files': 0,
+        'songs': 0,
+        'bytes': 0,
+    }
+
+
 # ── API ──────────────────────────────────────────────────────────────
 
 
@@ -625,6 +761,41 @@ def library(tmp_path, monkeypatch):
     monkeypatch.setattr(app_state, 'library_context', lambda: ctx)
     monkeypatch.setattr(app_state.state, 'music_videos', store)
     return music, store, ctx
+
+
+def test_the_home_summary_counts_the_music_videos(library, monkeypatch):
+    music, store, _ctx = library
+    (music / 'b.mp3').write_bytes(b'audio')
+    os.link(music / 'a-video.mp4', music / 'b-video.mp4')
+    store.set('a.mp3', 'a-video.mp4', 'abcdefghijk')
+    store.set('b.mp3', 'b-video.mp4', 'abcdefghijk')
+    invalidate_library_paths_cache()
+    monkeypatch.setattr(
+        library_routes.access, 'allowed_entry_keys', lambda request: None
+    )
+
+    summary = library_routes.library_summary(_request())
+
+    assert summary['music_video_count'] == 1
+    assert summary['music_video_songs'] == 2
+    assert summary['music_video_bytes'] == len(b'video')
+
+
+def test_the_home_summary_counts_only_the_videos_of_songs_one_sees(
+    library, monkeypatch
+):
+    _music, store, _ctx = library
+    store.set('a.mp3', 'a-video.mp4', 'abcdefghijk')
+    invalidate_library_paths_cache()
+    monkeypatch.setattr(
+        library_routes.access, 'allowed_entry_keys', lambda request: set()
+    )
+
+    summary = library_routes.library_summary(_request())
+
+    assert summary['music_video_count'] == 0
+    assert summary['music_video_songs'] == 0
+    assert summary['music_video_bytes'] == 0
 
 
 def _request() -> Request:
@@ -1704,6 +1875,25 @@ def test_saving_the_quality_keeps_only_a_known_one(
     assert app_state.state.settings['music_video_quality'] == kept
     assert (
         settings_client.get('/api/settings').json()['music_video_quality']
+        == kept
+    )
+
+
+@pytest.mark.parametrize(
+    ('sent', 'kept'),
+    [('download', 'download'), ('link', 'link'), ('copy', 'link')],
+)
+def test_saving_how_a_shared_video_is_saved_keeps_a_known_choice(
+    settings_client, sent, kept
+):
+    saved = settings_client.post(
+        '/api/settings/update', json={'music_video_shared': sent}
+    )
+
+    assert saved.status_code == 200, saved.text
+    assert app_state.state.settings['music_video_shared'] == kept
+    assert (
+        settings_client.get('/api/settings').json()['music_video_shared']
         == kept
     )
 

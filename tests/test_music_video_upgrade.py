@@ -473,6 +473,41 @@ def test_a_video_found_for_several_songs_is_downloaded_once(
     assert store.count_finds() == 0
 
 
+def test_each_song_downloads_its_video_when_links_are_off(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    ctx, store, runner = _library(tmp_path, 'a.mp3', 'b.mp3')
+    runner.deps.settings = lambda: {
+        'min_free_space_gb': 0,
+        'music_video_shared': 'download',
+    }
+    for name in ('a.mp3', 'b.mp3'):
+        store.remember_find(name, FIND)
+    _downloading(monkeypatch)
+    checked: list[str] = []
+
+    def is_still_image(video_id: str) -> bool:
+        checked.append(video_id)
+        return False
+
+    monkeypatch.setattr(music_video, 'is_still_image', is_still_image)
+
+    jobs = _run(runner, CATEGORY_VIDEO)
+
+    assert {job['status'] for job in jobs.values()} == {JOB_DONE}
+    assert _FakeYDL.urls == [
+        'https://www.youtube.com/watch?v=abcdefghijk',
+        'https://www.youtube.com/watch?v=abcdefghijk',
+    ]
+    # Each download is checked like any other.
+    assert checked == [FIND['video_id'], FIND['video_id']]
+    assert not (ctx.download_dir / 'b-video.mp4').samefile(
+        ctx.download_dir / 'a-video.mp4'
+    )
+    assert jobs['b.mp3']['detail'].startswith('Music video saved (')
+    assert 'not downloaded again' not in jobs['b.mp3']['detail']
+
+
 def test_a_failed_download_keeps_the_found_video(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
@@ -617,6 +652,23 @@ def test_the_found_videos_are_listed_for_picking(served: Any) -> None:
     assert first['song_title'] == 'Night Drive'
     assert first['official'] is True
     assert first['seconds'] == 3
+
+
+def test_the_list_says_how_a_shared_video_is_saved(
+    served: Any, monkeypatch: Any
+) -> None:
+    """The dialog counts downloads by it: with links one per video,
+    otherwise one per song."""
+
+    settings = dict(app_state.state.settings)
+    settings.pop('music_video_shared', None)
+    monkeypatch.setattr(app_state.state, 'settings', settings)
+    assert library_tools.library_upgrade_music_videos()['shared'] == 'link'
+
+    settings['music_video_shared'] = 'download'
+    assert library_tools.library_upgrade_music_videos()['shared'] == (
+        'download'
+    )
 
 
 def test_each_found_video_names_its_songs_album(served: Any) -> None:
