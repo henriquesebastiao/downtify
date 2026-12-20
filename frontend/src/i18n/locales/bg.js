@@ -1524,11 +1524,62 @@ export default {
     partial:
       'Някои издания не можаха да бъдат прочетени. Опитай пак по-късно, за да видиш всички.',
     inLibrary: 'В библиотеката ти',
+    otherVersion: '{have} вместо {listed}: друга версия в библиотеката ти',
+    otherVersionCount: {
+      one: '{count} в друга версия',
+      other: '{count} в друга версия',
+    },
+    otherVersionHint:
+      'Друга версия: песента е в този албум на своя номер, но с друга дължина (често звукът от видеоклипа). Не е отметната, защото изтегленото би застанало до този файл. Вместо това администратор може да замени аудиото на файла.',
+    inLibraryElsewhere: 'Вече е в библиотеката ти: {place}',
+    placeTaken: 'На този номер в албума ти: {file}',
     download: { one: 'Изтегли {count} песен', other: 'Изтегли {count} песни' },
     notFound: 'Downtify не намери този албум',
     notFoundBody:
       'Нито Deezer, нито YouTube Music има {album} на {artist}. Все пак можеш да потърсиш песните му в YouTube Music.',
     failed: 'Албумът не можа да бъде потърсен',
+    compare: {
+      open: 'Сравни',
+      label: 'Сравни двете версии на {title}',
+      mine: 'В библиотеката ти',
+      album: 'В албума ({source})',
+      titleLabel: 'Заглавие',
+      length: 'Дължина',
+      format: 'Формат',
+      origin: 'Произход',
+      notDownloaded: 'Не е изтеглена',
+      fromYoutube: 'Видео в YouTube',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: 'Неизвестен',
+      replaced: {
+        youtube: 'заменена ръчно от YouTube',
+        soundcloud: 'заменена ръчно от SoundCloud',
+        file: 'заменена ръчно с файл',
+        disk: 'заменена ръчно на диска',
+      },
+      playMine: 'Твоята',
+      playAlbum: 'Версия от албума',
+      albumHint:
+        'Версията от албума се търси в YouTube Music, когато я пуснеш, и се зарежда цялата, така че можеш да превърташ навсякъде.',
+      searching: 'Търси версията от албума в YouTube Music…',
+      noAlbumVersion:
+        'YouTube Music няма версия от албума на тази песен с тази дължина.',
+      albumFailed: 'Версията от албума не можа да се зареди. Опитай пак.',
+      mineFailed: 'Файлът ти не можа да се пусне.',
+      libraryOnly:
+        'Режим „Само библиотека“: версията от албума не може да се пусне тук.',
+      position: 'Позиция',
+      sameSecond: 'При превключване продължава от същата секунда.',
+      longer:
+        'Твоята е с {time} по-дълга: често интро или финал на музикален клип.',
+      shorter: 'Твоята е с {time} по-къса: често радио или сингъл версия.',
+      sameLength: 'Двете са почти еднакво дълги: чуй разликата.',
+      keep: 'Запази моята',
+      replace: 'Замени…',
+      keptToast: 'Твоята версия на {title} се запазва.',
+      kept: 'Твоята версия, запазена',
+      compareAgain: 'Сравни пак',
+    },
   },
   artist: {
     guest: 'Участие',
@@ -4130,6 +4181,7 @@ export default {
       },
       count: {
         incomplete: 'Непълни: {count}',
+        to_check: 'За проверка: {count}',
         complete: 'Пълни: {count}',
         not_found: 'Не са намерени: {count}',
         failed: 'Непроверени: {count}',
@@ -4175,8 +4227,31 @@ export default {
       downloadConfirm: 'Изтегли',
       queuedToast: 'Песни в опашката: {count} (албуми: {albums}).',
       skippedOwned: 'Вече в библиотеката след проверката: {count}.',
+      skippedHeld: 'Пропуснати, щяха да са ти двойни: {count}.',
+      held: {
+        one: '{count} вече в библиотеката ти',
+        other: '{count} вече в библиотеката ти',
+      },
+      taken: {
+        one: '{count} на номер, зает от друга песен на албума',
+        other: '{count} на номера, заети от други песни на албума',
+      },
+      tracklistDiffers:
+        'Списъкът с песни на това издание не съвпада с файловете ти: прегледай го, за да избереш друго.',
       failedAlbums: 'Не са добавени в опашката: {names}.',
       badge: '{count} непълни',
+      viewMissing: 'Липсващи песни ({count})',
+      viewOther: 'Други версии ({count})',
+      otherHint:
+        'Песни, които тези албуми имат на мястото им, но с друга дължина (често звукът от клипа). Тук нищо не се изтегля: сравни двете версии, после запази своята или я замени.',
+      otherListLabel: 'Албуми с песни в друга версия',
+      compare: 'Сравни',
+      kept: {
+        one: 'Запазени в твоята версия: {count} песен',
+        other: 'Запазени в твоята версия: {count} песни',
+      },
+      compareAgain: 'Сравни ги пак',
+      badgeToCheck: '{count} за проверка',
       error: {
         albums_not_listed: 'не е в последната проверка',
         albums_not_in_library: 'вече не е в библиотеката',

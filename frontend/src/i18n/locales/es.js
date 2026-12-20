@@ -1548,6 +1548,15 @@ export default {
     partial:
       'No se pudieron leer algunas ediciones. Vuelve a intentarlo más tarde para verlas todas.',
     inLibrary: 'En tu biblioteca',
+    otherVersion: '{have} en lugar de {listed}: otra versión en tu biblioteca',
+    otherVersionCount: {
+      one: '{count} en otra versión',
+      other: '{count} en otra versión',
+    },
+    otherVersionHint:
+      'Otra versión: la canción está en este álbum en su número de pista, con otra duración (a menudo el audio del videoclip). No está marcada porque una descarga quedaría junto a ese archivo. Un administrador puede reemplazar el audio del archivo en su lugar.',
+    inLibraryElsewhere: 'Ya está en tu biblioteca: {place}',
+    placeTaken: 'En este número de tu álbum: {file}',
     download: {
       one: 'Descargar {count} canción',
       other: 'Descargar {count} canciones',
@@ -1556,6 +1565,50 @@ export default {
     notFoundBody:
       'Ni Deezer ni YouTube Music tienen {album} de {artist}. Aun así, puedes buscar sus canciones en YouTube Music.',
     failed: 'No se pudo buscar este álbum',
+    compare: {
+      open: 'Comparar',
+      label: 'Comparar las dos versiones de {title}',
+      mine: 'En tu biblioteca',
+      album: 'En el álbum ({source})',
+      titleLabel: 'Título',
+      length: 'Duración',
+      format: 'Formato',
+      origin: 'Origen',
+      notDownloaded: 'Sin descargar',
+      fromYoutube: 'Vídeo de YouTube',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: 'Desconocido',
+      replaced: {
+        youtube: 'reemplazado a mano desde YouTube',
+        soundcloud: 'reemplazado a mano desde SoundCloud',
+        file: 'reemplazado a mano con un archivo',
+        disk: 'reemplazado a mano en el disco',
+      },
+      playMine: 'La tuya',
+      playAlbum: 'Versión del álbum',
+      albumHint:
+        'La versión del álbum se busca en YouTube Music al reproducirla y se carga entera, así que puedes saltar a cualquier punto.',
+      searching: 'Buscando la versión del álbum en YouTube Music…',
+      noAlbumVersion:
+        'YouTube Music no tiene una versión del álbum de esta canción con esta duración.',
+      albumFailed:
+        'No se pudo cargar la versión del álbum. Inténtalo de nuevo.',
+      mineFailed: 'No se pudo reproducir tu archivo.',
+      libraryOnly:
+        'Modo solo biblioteca: aquí no se puede reproducir la versión del álbum.',
+      position: 'Posición',
+      sameSecond: 'Al cambiar, sigue en el mismo segundo.',
+      longer:
+        'La tuya dura {time} más: a menudo la intro o el final de un videoclip.',
+      shorter:
+        'La tuya dura {time} menos: a menudo una edición de radio o de sencillo.',
+      sameLength: 'Las dos duran casi lo mismo: escucha la diferencia.',
+      keep: 'Conservar la mía',
+      replace: 'Reemplazar…',
+      keptToast: 'Se conserva tu versión de {title}.',
+      kept: 'Tu versión, conservada',
+      compareAgain: 'Comparar de nuevo',
+    },
   },
   artist: {
     guest: 'Colaboración',
@@ -4185,6 +4238,7 @@ export default {
       },
       count: {
         incomplete: 'Incompletos: {count}',
+        to_check: 'Por revisar: {count}',
         complete: 'Completos: {count}',
         not_found: 'No encontrados: {count}',
         failed: 'Sin comprobar: {count}',
@@ -4231,8 +4285,31 @@ export default {
       downloadConfirm: 'Descargar',
       queuedToast: 'Canciones en cola: {count} (álbumes: {albums}).',
       skippedOwned: 'Ya en la biblioteca desde la comprobación: {count}.',
+      skippedHeld: 'Omitidas, las tendrías dos veces: {count}.',
+      held: {
+        one: '{count} ya en tu biblioteca',
+        other: '{count} ya en tu biblioteca',
+      },
+      taken: {
+        one: '{count} en un número que ocupa otra canción del álbum',
+        other: '{count} en números que ocupan otras canciones del álbum',
+      },
+      tracklistDiffers:
+        'La lista de canciones de esta edición no coincide con tus archivos: revísala para elegir otra.',
       failedAlbums: 'No puestos en cola: {names}.',
       badge: '{count} incompletos',
+      viewMissing: 'Canciones que faltan ({count})',
+      viewOther: 'Otras versiones ({count})',
+      otherHint:
+        'Canciones que estos álbumes tienen en su lugar con otra duración (a menudo el audio del videoclip). Aquí no se descarga nada: compara las dos versiones y conserva la tuya o reemplázala.',
+      otherListLabel: 'Álbumes con canciones en otra versión',
+      compare: 'Comparar',
+      kept: {
+        one: 'Conservada en tu versión: {count} canción',
+        other: 'Conservadas en tu versión: {count} canciones',
+      },
+      compareAgain: 'Compararlas de nuevo',
+      badgeToCheck: '{count} por revisar',
       error: {
         albums_not_listed: 'no está en la última comprobación',
         albums_not_in_library: 'ya no está en la biblioteca',

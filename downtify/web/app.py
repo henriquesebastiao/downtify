@@ -74,6 +74,7 @@ from downtify.library.catalog import (
 )
 from downtify.library.catalog_worker import start_catalog_worker
 from downtify.library.external_sync import ExternalSyncJob
+from downtify.library.kept_versions import KeptVersions
 from downtify.library.metadata_cache import LibraryMetadataCache
 from downtify.library.paths_cache import (
     bind_listing_store,
@@ -394,6 +395,8 @@ def _open_library_stores(
     # The editions found per library album (Complete album, the Doctor's
     # Incomplete albums; downtify/library/album_editions.py).
     app_state.state.album_editions = AlbumEditions(library_db)
+    # Songs kept in their own version (downtify/library/kept_versions.py).
+    app_state.state.kept_versions = KeptVersions(library_db)
     app_state.state.youtube_upgrade = YoutubeUpgradeStore(library_db)
     app_state.state.usage_snapshots = UsageSnapshots(library_db)
     app_state.state.external_playlist_imports = ExternalPlaylistImports(

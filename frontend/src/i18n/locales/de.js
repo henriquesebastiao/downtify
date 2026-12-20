@@ -1569,6 +1569,15 @@ export default {
     partial:
       'Einige Ausgaben konnten nicht gelesen werden. Versuche es später erneut, um alle zu sehen.',
     inLibrary: 'In deiner Bibliothek',
+    otherVersion: '{have} statt {listed}: andere Version in deiner Bibliothek',
+    otherVersionCount: {
+      one: '{count} in anderer Version',
+      other: '{count} in anderer Version',
+    },
+    otherVersionHint:
+      'Andere Version: Der Titel ist auf diesem Album an seiner Tracknummer, aber in einer anderen Länge (oft der Ton des Musikvideos). Er ist nicht angehakt, weil ein Download neben dieser Datei landen würde. Vergleichen spielt beide ab; dann behalte deine oder ersetze ihren Ton.',
+    inLibraryElsewhere: 'Schon in deiner Bibliothek: {place}',
+    placeTaken: 'An dieser Nummer in deinem Album: {file}',
     download: {
       one: '{count} Titel herunterladen',
       other: '{count} Titel herunterladen',
@@ -1577,6 +1586,49 @@ export default {
     notFoundBody:
       'Weder Deezer noch YouTube Music führt {album} von {artist}. Du kannst trotzdem auf YouTube Music nach seinen Titeln suchen.',
     failed: 'Das Album konnte nicht nachgeschlagen werden',
+    compare: {
+      open: 'Vergleichen',
+      label: 'Beide Versionen von {title} vergleichen',
+      mine: 'In deiner Bibliothek',
+      album: 'Laut Album ({source})',
+      titleLabel: 'Titel',
+      length: 'Länge',
+      format: 'Format',
+      origin: 'Herkunft',
+      notDownloaded: 'Nicht geladen',
+      fromYoutube: 'YouTube-Video',
+      fromYoutubeMusic: 'YouTube Music',
+      unknownOrigin: 'Unbekannt',
+      replaced: {
+        youtube: 'von Hand ersetzt (YouTube)',
+        soundcloud: 'von Hand ersetzt (SoundCloud)',
+        file: 'von Hand durch eine Datei ersetzt',
+        disk: 'von Hand auf der Festplatte ersetzt',
+      },
+      playMine: 'Deine Version',
+      playAlbum: 'Album-Version',
+      albumHint:
+        'Die Album-Version wird beim Abspielen auf YouTube Music gesucht und ganz geladen, du kannst also an jede Stelle springen.',
+      searching: 'Sucht die Album-Version auf YouTube Music …',
+      noAlbumVersion:
+        'YouTube Music hat keine Album-Version dieses Titels in dieser Länge.',
+      albumFailed:
+        'Die Album-Version konnte nicht geladen werden. Versuch es noch einmal.',
+      mineFailed: 'Deine Datei konnte nicht abgespielt werden.',
+      libraryOnly:
+        'Modus „Nur Bibliothek“: Die Album-Version lässt sich hier nicht abspielen.',
+      position: 'Position',
+      sameSecond: 'Beim Umschalten geht es an derselben Sekunde weiter.',
+      longer:
+        'Deine ist {time} länger: oft Intro oder Outro eines Musikvideos.',
+      shorter: 'Deine ist {time} kürzer: oft eine Radio- oder Single-Fassung.',
+      sameLength: 'Beide sind etwa gleich lang: hör auf den Unterschied.',
+      keep: 'Meine behalten',
+      replace: 'Ersetzen …',
+      keptToast: 'Deine Version von {title} wird behalten.',
+      kept: 'Deine Version, behalten',
+      compareAgain: 'Wieder vergleichen',
+    },
   },
   artist: {
     guest: 'Gast',
@@ -4227,6 +4279,7 @@ export default {
       },
       count: {
         incomplete: 'Unvollständig: {count}',
+        to_check: 'Zu prüfen: {count}',
         complete: 'Vollständig: {count}',
         not_found: 'Nicht gefunden: {count}',
         failed: 'Nicht prüfbar: {count}',
@@ -4273,8 +4326,31 @@ export default {
       downloadConfirm: 'Herunterladen',
       queuedToast: 'Songs in der Warteschlange: {count} (Alben: {albums}).',
       skippedOwned: 'Seit der Prüfung schon in der Bibliothek: {count}.',
+      skippedHeld: 'Weggelassen, du hättest sie doppelt: {count}.',
+      held: {
+        one: '{count} schon in deiner Bibliothek',
+        other: '{count} schon in deiner Bibliothek',
+      },
+      taken: {
+        one: '{count} an einer Nummer, die ein anderer Song des Albums belegt',
+        other: '{count} an Nummern, die andere Songs des Albums belegen',
+      },
+      tracklistDiffers:
+        'Die Titelliste dieser Ausgabe passt nicht zu deinen Dateien: prüfe sie und wähle eine andere.',
       failedAlbums: 'Nicht eingereiht: {names}.',
       badge: '{count} unvollständig',
+      viewMissing: 'Fehlende Titel ({count})',
+      viewOther: 'Andere Versionen ({count})',
+      otherHint:
+        'Titel, die diese Alben an ihrer Stelle in einer anderen Länge haben (oft der Ton des Musikvideos). Hier wird nichts heruntergeladen: Vergleiche beide Versionen, dann behalte deine oder ersetze sie.',
+      otherListLabel: 'Alben mit Titeln in einer anderen Version',
+      compare: 'Vergleichen',
+      kept: {
+        one: 'In deiner Version behalten: {count} Titel',
+        other: 'In deiner Version behalten: {count} Titel',
+      },
+      compareAgain: 'Wieder vergleichen',
+      badgeToCheck: '{count} zu prüfen',
       error: {
         albums_not_listed: 'nicht in der letzten Prüfung',
         albums_not_in_library: 'nicht mehr in der Bibliothek',
