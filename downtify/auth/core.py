@@ -1104,6 +1104,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # An album's missing songs (Complete album): whoever may queue
         # downloads (downtify/library/album_completion.py).
         (_READ, r'^/api/library/albums/complete$', CLIENT),
+        # Keeping a song's own version after comparing it (Complete album,
+        # the Doctor's Incomplete albums; downtify/library/kept_versions.py).
+        (_m('POST', 'DELETE'), r'^/api/library/albums/kept-versions$', ADMIN),
         (_m('POST'), r'^/api/library/lookup$', CLIENT),
         (
             _ALL,
