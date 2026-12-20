@@ -2014,7 +2014,7 @@ export default {
     urlLabelPlaylist: '재생목록 링크',
     urlLabelArtist: '아티스트 링크',
     urlPlaceholderPlaylist:
-      'Spotify, Deezer 또는 YouTube Music 재생목록 링크를 붙여넣으세요',
+      'Spotify, Deezer, YouTube Music 또는 Apple Music 재생목록 링크를 붙여넣으세요',
     urlPlaceholderArtist: '아티스트 링크를 붙여넣거나 이름을 입력하세요',
     searchArtists: '검색',
     searchArtistsFor: '“{name}” 이름의 아티스트',

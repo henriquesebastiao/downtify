@@ -2493,10 +2493,42 @@ def _titles_match(target: Any, candidate: Any) -> bool:
 
     if _written_titles_match(target, candidate):
         return True
-    return _written_titles_match(
+    target, candidate = (
         _without_featuring_credits(target),
         _without_featuring_credits(candidate),
     )
+    if _written_titles_match(target, candidate):
+        return True
+    # A remaster tag is worded differently by each catalog ("(2019
+    # Remaster)", "(Remastered 2019)", "- 2019 Remastered Version"):
+    # compared once more without it on either side. Only an exact match
+    # counts there, so no new prefix match ("Homeward") comes with it.
+    bare = _norm_compact_title(_without_remaster_tag(target))
+    return bool(bare) and bare == _norm_compact_title(
+        _without_remaster_tag(candidate)
+    )
+
+
+# The whole of a version tag that only says the audio was remastered,
+# with an optional year and "version"/"edition": "2019 Remaster",
+# "Remastered 2009", "Digitally Remastered", "2011 Remastered Version".
+# A tag naming anything else as well ("Live, 2019 Remaster") is kept.
+_REMASTER_WORDING = (
+    r'(?:\d{4}\s+)?(?:digital(?:ly)?\s+)?remaster(?:ed)?'
+    r'(?:\s+(?:version|edition))?(?:\s+\d{4})?(?:\s+(?:version|edition))?'
+)
+_REMASTER_TAG_RE = re.compile(
+    rf'\s*[(\[]\s*{_REMASTER_WORDING}\s*[)\]]'
+    rf'|\s+-\s+{_REMASTER_WORDING}\s*$',
+    re.IGNORECASE,
+)
+
+
+def _without_remaster_tag(title: Any) -> str:
+    """*title* without a tag saying only that it was remastered (see
+    :data:`_REMASTER_WORDING`)."""
+
+    return _REMASTER_TAG_RE.sub('', str(title or '')).strip()
 
 
 def _written_titles_match(target: Any, candidate: Any) -> bool:
@@ -3416,7 +3448,14 @@ def _norm_artist_name(name: str) -> str:
     YouTube Music disagree on it ("Eden Project" vs "The Eden Project")."""
 
     value = re.sub(r'\s+', ' ', name.casefold()).strip()
+    # "Edward Sharpe and the Magnetic Zeros" (Apple Music's French store)
+    # is "Edward Sharpe & The Magnetic Zeros" on YouTube Music, and
+    # "Florence + the Machine" is "Florence and the Machine" elsewhere.
+    value = _ARTIST_JOINER_RE.sub(' & ', value)
     return re.sub(r'^the\s+', '', value)
+
+
+_ARTIST_JOINER_RE = re.compile(r'\s+(?:&|and|\+)\s+')
 
 
 _NEGATIVE_KEYWORDS = (

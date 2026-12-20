@@ -2009,7 +2009,7 @@ export default {
     urlLabelPlaylist: 'Playlist link',
     urlLabelArtist: 'Artist link',
     urlPlaceholderPlaylist:
-      'Paste a Spotify, Deezer or YouTube Music playlist link',
+      'Paste a Spotify, Deezer, YouTube Music or Apple Music playlist link',
     urlPlaceholderArtist: 'Paste an artist link, or type a name',
     searchArtists: 'Search',
     searchArtistsFor: 'Artists named “{name}”',

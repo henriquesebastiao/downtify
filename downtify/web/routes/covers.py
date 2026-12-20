@@ -39,6 +39,7 @@ _SOURCES_WITH_PICTURES = (
     monitor.SOURCE_SPOTIFY,
     monitor.SOURCE_YOUTUBE_MUSIC,
     monitor.SOURCE_DEEZER,
+    monitor.SOURCE_APPLE_MUSIC,
 )
 
 

@@ -41,8 +41,11 @@ Une surveillance n’est jamais vérifiée deux fois en même temps. Ajouter une
     - Spotify : `https://open.spotify.com/playlist/…`
     - Playlist Deezer publique : `https://www.deezer.com/playlist/…` (les liens avec un préfixe de langue fonctionnent aussi)
     - YouTube Music : `https://music.youtube.com/playlist?list=…` (un lien `www.youtube.com/playlist?list=…` fonctionne aussi)
+    - Playlist Apple Music publique : `https://music.apple.com/fr/playlist/…/pl.…`
 3. Choisissez un intervalle de vérification (de 15 minutes à une fois par mois)
 4. Cliquez sur **Surveiller la playlist**
+
+Les playlists Apple Music sont lues sans compte Apple : les playlists d’Apple et celles que les utilisateurs partagent publiquement (un lien `pl.u-…`) peuvent être surveillées, mais pas une playlist qui n’existe que dans la bibliothèque de quelqu’un (`music.apple.com/library/…`). Gardez le pays dans le lien (`/fr/`, `/us/`…) : Apple ne sert une playlist que dans son propre pays. Apple ne fournit pas l’audio : chaque morceau est téléchargé via vos sources audio, retrouvé par son titre, son artiste, sa durée et son ISRC ; la playlist reçoit son fichier M3U, sa pochette et son entrée dans la Bibliothèque comme les autres. Un lien Apple Music peut pour l’instant seulement être surveillé, pas téléchargé une fois depuis la barre de recherche.
 
 Chaque onglet a sa propre zone. Coller un lien d’artiste dans l’onglet Playlists (ou un lien de playlist dans Artistes) n’ajoute rien : la page indique de quel type de lien il s’agit et propose de le déplacer vers le bon onglet.
 

@@ -128,6 +128,41 @@ def _current_token() -> str:
     return token
 
 
+_API_ROOT = 'https://amp-api.music.apple.com'
+_HTTP_UNAUTHORIZED = 401
+
+
+def catalog_get(path: str, **params: Any) -> httpx.Response:
+    """A GET on Apple Music's catalog API (*path* starts at ``/v1/``),
+    signed with the public web-player token (see module docstring).
+
+    A ``401`` means Apple rotated the token before its ``exp``: it is
+    scraped again and the request retried once. Any other status is
+    returned as it is - the caller decides what a ``404`` means. Raises
+    whatever the token scrape or the request raises.
+    """
+
+    # Merged, not passed as ``params=``: httpx would replace the query a
+    # ``next`` page link already carries (its ``offset``).
+    url = httpx.URL(_API_ROOT + path).copy_merge_params(params)
+    for attempt in range(2):
+        resp = httpx.get(
+            url,
+            headers={
+                'Authorization': f'Bearer {_current_token()}',
+                'Origin': 'https://music.apple.com',
+                'Referer': 'https://music.apple.com/',
+            },
+            timeout=_TIMEOUT,
+        )
+        if resp.status_code != _HTTP_UNAUTHORIZED or attempt:
+            return resp
+        with _token_lock:
+            _token_cache['token'] = ''
+            _token_cache['exp'] = 0.0
+    return resp
+
+
 def _search_artist_row(name: str) -> Optional[dict[str, Any]]:
     """The full iTunes Search API row for an exact name match - ignoring
     case and the characters a file name can't hold, so ``ACDC`` matches

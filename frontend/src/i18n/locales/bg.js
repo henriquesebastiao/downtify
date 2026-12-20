@@ -2016,7 +2016,7 @@ export default {
     urlLabelPlaylist: 'Линк към плейлиста',
     urlLabelArtist: 'Линк към изпълнителя',
     urlPlaceholderPlaylist:
-      'Постави линк към плейлист от Spotify, Deezer или YouTube Music',
+      'Постави линк към плейлист от Spotify, Deezer, YouTube Music или Apple Music',
     urlPlaceholderArtist: 'Постави линк към изпълнител или въведи име',
     searchArtists: 'Търси',
     searchArtistsFor: 'Изпълнители с име „{name}“',

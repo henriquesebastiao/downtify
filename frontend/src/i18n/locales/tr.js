@@ -2024,7 +2024,7 @@ export default {
     urlLabelPlaylist: 'Çalma listesi bağlantısı',
     urlLabelArtist: 'Sanatçı bağlantısı',
     urlPlaceholderPlaylist:
-      'Spotify, Deezer veya YouTube Music çalma listesi bağlantısı yapıştır',
+      'Spotify, Deezer, YouTube Music veya Apple Music çalma listesi bağlantısı yapıştır',
     urlPlaceholderArtist: 'Sanatçı bağlantısı yapıştır ya da bir ad yaz',
     searchArtists: 'Ara',
     searchArtistsFor: '“{name}” adlı sanatçılar',

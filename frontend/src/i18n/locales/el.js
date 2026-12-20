@@ -2062,7 +2062,7 @@ export default {
     urlLabelPlaylist: 'Σύνδεσμος λίστας',
     urlLabelArtist: 'Σύνδεσμος καλλιτέχνη',
     urlPlaceholderPlaylist:
-      'Επικόλλησε σύνδεσμο λίστας Spotify, Deezer ή YouTube Music',
+      'Επικόλλησε σύνδεσμο λίστας Spotify, Deezer, YouTube Music ή Apple Music',
     urlPlaceholderArtist: 'Επικόλλησε σύνδεσμο καλλιτέχνη ή γράψε όνομα',
     searchArtists: 'Αναζήτηση',
     searchArtistsFor: 'Καλλιτέχνες με όνομα «{name}»',

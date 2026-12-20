@@ -2052,7 +2052,7 @@ export default {
     urlLabelPlaylist: 'Enlace de la playlist',
     urlLabelArtist: 'Enlace del artista',
     urlPlaceholderPlaylist:
-      'Pega el enlace de una playlist de Spotify, Deezer o YouTube Music',
+      'Pega el enlace de una playlist de Spotify, Deezer, YouTube Music o Apple Music',
     urlPlaceholderArtist: 'Pega el enlace de un artista o escribe un nombre',
     searchArtists: 'Buscar',
     searchArtistsFor: 'Artistas llamados «{name}»',

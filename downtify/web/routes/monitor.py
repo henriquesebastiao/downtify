@@ -77,7 +77,7 @@ from downtify.library.catalog import (
     listing_for_request,
     resolve_library_file,
 )
-from downtify.metadata import musicbrainz, spotify
+from downtify.metadata import apple_music_playlists, musicbrainz, spotify
 from downtify.monitor import (
     artist_catalogue,
     reconcile_log,
@@ -243,7 +243,8 @@ _SPOTIFY_USER_LINK = re.compile(
 async def _resolve_watch_target(url: str) -> tuple[str, str, str]:
     """Resolve a pasted URL into ``(kind, watch_key, display_name)``.
 
-    Accepts a Spotify, public Deezer or YouTube Music playlist URL
+    Accepts a Spotify, public Deezer, YouTube Music, public Apple Music or
+    ListenBrainz playlist URL
     (watched by its tracks), and a Spotify artist URL, a YouTube Music
     artist URL (``/channel/UC...`` or ``/@handle``) or a MusicBrainz
     artist URL (watched by their discography).
@@ -281,6 +282,18 @@ async def _resolve_watch_target(url: str) -> tuple[str, str, str]:
             logger.exception('Failed to resolve playlist {}', playlist_id)
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         return KIND_PLAYLIST, playlist_watch_key(source, playlist_id), name
+
+    if apple_music_playlists.is_library_playlist_url(url):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                'That is a playlist in your Apple Music library '
+                '(music.apple.com/library/…), which only your Apple account '
+                'can read. Share it from Apple Music (Share → Copy Link) and '
+                'paste that public link, music.apple.com/…/playlist/…/pl.u-…, '
+                'instead.'
+            ),
+        )
 
     if _SPOTIFY_USER_LINK.search(url or ''):
         raise HTTPException(
@@ -343,8 +356,9 @@ async def _resolve_watch_target(url: str) -> tuple[str, str, str]:
     raise HTTPException(
         status_code=400,
         detail=(
-            'A Spotify, Deezer, YouTube Music or ListenBrainz playlist URL, or a '
-            'Spotify, YouTube Music or MusicBrainz artist URL, is required'
+            'A Spotify, Deezer, YouTube Music, Apple Music or ListenBrainz '
+            'playlist URL, or a Spotify, YouTube Music or MusicBrainz artist '
+            'URL, is required'
         ),
     )
 

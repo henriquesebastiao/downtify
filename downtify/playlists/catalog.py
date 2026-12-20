@@ -45,6 +45,10 @@ def _catalog_track_id(song: dict[str, Any]) -> Optional[str]:
         and track_id.removeprefix('deezer-').isdigit()
     ):
         return track_id
+    if _APPLE_MUSIC_TRACK_ID.fullmatch(track_id):
+        # An Apple Music song: namespaced like Deezer's, the prefix alone
+        # is unambiguous (no other service's id starts with it).
+        return track_id
     if song.get('source') == 'musicbrainz' and _MB_TRACK_ID.fullmatch(
         track_id
     ):
@@ -54,6 +58,7 @@ def _catalog_track_id(song: dict[str, Any]) -> Optional[str]:
     return None
 
 
+_APPLE_MUSIC_TRACK_ID = re.compile(r'applemusic-[0-9]+', re.ASCII)
 _MB_TRACK_ID = re.compile(
     r'mb-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 )
