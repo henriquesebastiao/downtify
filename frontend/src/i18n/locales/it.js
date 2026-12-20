@@ -2064,7 +2064,7 @@ export default {
     urlLabelPlaylist: 'Link della playlist',
     urlLabelArtist: 'Link dell’artista',
     urlPlaceholderPlaylist:
-      'Incolla il link di una playlist di Spotify, Deezer o YouTube Music',
+      'Incolla il link di una playlist di Spotify, Deezer, YouTube Music o Apple Music',
     urlPlaceholderArtist: 'Incolla il link di un artista o scrivi un nome',
     searchArtists: 'Cerca',
     searchArtistsFor: 'Artisti di nome “{name}”',

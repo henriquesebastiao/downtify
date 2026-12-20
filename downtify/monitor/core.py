@@ -58,6 +58,7 @@ from downtify.library.songs import LibrarySongs, same_recording, song_identity
 from downtify.library.track_index import TrackIndex, normalize_spotify_track_id
 from downtify.library.track_owners import TrackOwners
 from downtify.metadata import (
+    apple_music_playlists,
     deezer,
     listenbrainz_playlists,
     musicbrainz,
@@ -315,6 +316,9 @@ SOURCE_MUSICBRAINZ = 'musicbrainz'
 #: Weekly Exploration / Weekly Jams / Daily Jams made for a listener
 #: (:mod:`downtify.metadata.listenbrainz_playlists`).
 SOURCE_LISTENBRAINZ = 'listenbrainz'
+#: A public Apple Music playlist, keyed ``applemusic:playlist:<country>:<id>``
+#: (:mod:`downtify.metadata.apple_music_playlists`).
+SOURCE_APPLE_MUSIC = 'applemusic'
 #: The key (``spotify_id`` column) of an artist watch followed through
 #: MusicBrainz alone - an artist YouTube Music doesn't have - before the
 #: artist's MusicBrainz id. Every other artist watch is keyed by its
@@ -377,9 +381,9 @@ def release_type_of(album: dict[str, Any]) -> str:
 def watch_source(url: str) -> str:
     """The service a watch was added from, read off the URL it was added with.
 
-    Anything that isn't a YouTube Music or Deezer URL is Spotify, which is
-    what every watch was before the other services existed, so older rows
-    need no migration.
+    Anything that isn't a YouTube Music, Deezer, MusicBrainz, ListenBrainz
+    or Apple Music URL is Spotify, which is what every watch was before
+    the other services existed, so older rows need no migration.
     """
     if providers.parse_youtube_url(url or '') is not None:
         return SOURCE_YOUTUBE_MUSIC
@@ -389,6 +393,8 @@ def watch_source(url: str) -> str:
         return SOURCE_MUSICBRAINZ
     if listenbrainz_playlists.parse_url(url or '') is not None:
         return SOURCE_LISTENBRAINZ
+    if apple_music_playlists.parse_playlist_url(url or '') is not None:
+        return SOURCE_APPLE_MUSIC
     return SOURCE_SPOTIFY
 
 
@@ -406,6 +412,11 @@ def parse_playlist_url(url: str) -> Optional[tuple[str, str]]:
     listenbrainz_parsed = listenbrainz_playlists.parse_url(url or '')
     if listenbrainz_parsed is not None:
         return SOURCE_LISTENBRAINZ, listenbrainz_parsed[1]
+    apple_parsed = apple_music_playlists.parse_playlist_url(url or '')
+    if apple_parsed is not None:
+        return SOURCE_APPLE_MUSIC, apple_music_playlists.watch_id(
+            *apple_parsed
+        )
     return None
 
 
@@ -419,6 +430,10 @@ def playlist_watch_key(source: str, playlist_id: str) -> str:
     if source == SOURCE_LISTENBRAINZ:
         return listenbrainz_playlists.KEY_PREFIX + playlist_id.removeprefix(
             listenbrainz_playlists.KEY_PREFIX
+        )
+    if source == SOURCE_APPLE_MUSIC:
+        return apple_music_playlists.KEY_PREFIX + playlist_id.removeprefix(
+            apple_music_playlists.KEY_PREFIX
         )
     return playlist_id
 
@@ -437,6 +452,8 @@ def fetch_playlist(
         return deezer.playlist_info_and_tracks(
             playlist_id.removeprefix(DEEZER_PLAYLIST_PREFIX)
         )
+    if source == SOURCE_APPLE_MUSIC:
+        return apple_music_playlists.playlist_info_and_tracks(playlist_id)
     return spotify.playlist_info_and_tracks(playlist_id)
 
 
@@ -446,7 +463,7 @@ def fetch_playlist_tracks(
     """Every track of a public playlist (blocking)."""
     if source == SOURCE_SPOTIFY:
         return spotify.playlist_tracks_from_id(playlist_id)
-    if source in {SOURCE_DEEZER, SOURCE_LISTENBRAINZ}:
+    if source in {SOURCE_DEEZER, SOURCE_LISTENBRAINZ, SOURCE_APPLE_MUSIC}:
         return fetch_playlist(source, playlist_id)[1]
     return providers.playlist_tracks_from_id(playlist_id)
 
@@ -461,6 +478,10 @@ def fetch_playlist_named(
     if source == SOURCE_DEEZER:
         name, tracks = fetch_playlist(source, playlist_id)
         return ('' if name == playlist_id else name), tracks
+    if source == SOURCE_APPLE_MUSIC:
+        name, tracks = fetch_playlist(source, playlist_id)
+        bare_id = apple_music_playlists.split_watch_id(playlist_id)[1]
+        return ('' if name == bare_id else name), tracks
     if source == SOURCE_LISTENBRAINZ:
         # A "newest Weekly Exploration" watch has no name of its own (each
         # week's playlist is dated), so it is never followed as a rename.
@@ -484,6 +505,8 @@ def fetch_playlist_cover_url(source: str, playlist_id: str) -> str:
         return deezer.playlist_cover_url_from_id(
             playlist_id.removeprefix(DEEZER_PLAYLIST_PREFIX)
         )
+    if source == SOURCE_APPLE_MUSIC:
+        return apple_music_playlists.playlist_cover_url(playlist_id)
     return spotify.playlist_cover_url_from_id(playlist_id)
 
 

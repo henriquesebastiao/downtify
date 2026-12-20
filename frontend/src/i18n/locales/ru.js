@@ -2336,7 +2336,7 @@ export default {
     urlLabelPlaylist: 'Ссылка на плейлист',
     urlLabelArtist: 'Ссылка на артиста',
     urlPlaceholderPlaylist:
-      'Вставьте ссылку на плейлист Spotify, Deezer или YouTube Music',
+      'Вставьте ссылку на плейлист Spotify, Deezer, YouTube Music или Apple Music',
     urlPlaceholderArtist:
       'Вставьте ссылку на артиста Spotify или YouTube Music',
     searchArtists: 'Найти',

@@ -1918,7 +1918,7 @@ export default {
     urlLabelPlaylist: '播放清單連結',
     urlLabelArtist: '藝人連結',
     urlPlaceholderPlaylist:
-      '貼上 Spotify、Deezer 或 YouTube Music 播放清單連結',
+      '貼上 Spotify、Deezer、YouTube Music 或 Apple Music 播放清單連結',
     urlPlaceholderArtist: '貼上藝人連結，或輸入名字',
     searchArtists: '搜尋',
     searchArtistsFor: '名為「{name}」的藝人',

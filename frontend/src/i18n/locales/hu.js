@@ -2043,7 +2043,7 @@ export default {
     urlLabelPlaylist: 'Lista linkje',
     urlLabelArtist: 'Előadó linkje',
     urlPlaceholderPlaylist:
-      'Illessz be egy Spotify, Deezer vagy YouTube Music lista linket',
+      'Illessz be egy Spotify, Deezer, YouTube Music vagy Apple Music lista linket',
     urlPlaceholderArtist: 'Illessz be előadó linket, vagy írj be egy nevet',
     searchArtists: 'Keresés',
     searchArtistsFor: '„{name}” nevű előadók',

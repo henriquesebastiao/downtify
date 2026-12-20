@@ -49,8 +49,11 @@ A watch is never checked twice at the same time. Adding a watch starts its first
    - Spotify: `https://open.spotify.com/playlist/…`
    - Public Deezer playlist: `https://www.deezer.com/playlist/…` (locale-prefixed links also work)
    - YouTube Music: `https://music.youtube.com/playlist?list=…` (a `www.youtube.com/playlist?list=…` link works too)
+   - Public Apple Music playlist: `https://music.apple.com/us/playlist/…/pl.…`
 3. Choose a check interval (from 15 minutes to once a month)
 4. Click **Watch playlist**
+
+Apple Music playlists are read without an Apple account: Apple's own playlists and the ones listeners share publicly (a `pl.u-…` link) can be watched, while a playlist that only lives in someone's library (`music.apple.com/library/…`) can't. Keep the country in the link (`/us/`, `/fr/`…): Apple only serves a playlist in its own country. Apple gives no audio, so each song downloads through your audio sources, matched by its title, artist, length and ISRC; the playlist gets its M3U file, cover art and Library entry like any other. An Apple Music link can only be watched for now, not downloaded once from the search bar.
 
 Each tab has its own box. Pasting an artist link into the Playlists tab (or a playlist link into Artists) doesn't add anything: the page says what kind of link it is and offers to move it to the right tab.
 

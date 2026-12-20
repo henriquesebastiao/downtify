@@ -1890,7 +1890,7 @@ export default {
     urlLabelPlaylist: '播放列表链接',
     urlLabelArtist: '艺人链接',
     urlPlaceholderPlaylist:
-      '粘贴 Spotify、Deezer 或 YouTube Music 播放列表链接',
+      '粘贴 Spotify、Deezer、YouTube Music 或 Apple Music 播放列表链接',
     urlPlaceholderArtist: '粘贴艺人链接，或输入名字',
     searchArtists: '搜索',
     searchArtistsFor: '名为“{name}”的艺人',

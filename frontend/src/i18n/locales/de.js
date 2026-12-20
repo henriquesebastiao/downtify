@@ -2084,7 +2084,7 @@ export default {
     urlLabelPlaylist: 'Playlist-Link',
     urlLabelArtist: 'Künstler-Link',
     urlPlaceholderPlaylist:
-      'Spotify-, Deezer- oder YouTube-Music-Playlist-Link einfügen',
+      'Spotify-, Deezer-, YouTube-Music- oder Apple-Music-Playlist-Link einfügen',
     urlPlaceholderArtist: 'Künstlerlink einfügen oder Namen eingeben',
     searchArtists: 'Suchen',
     searchArtistsFor: 'Künstler namens „{name}“',

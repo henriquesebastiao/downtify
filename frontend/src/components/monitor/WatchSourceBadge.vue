@@ -5,6 +5,9 @@
   <UiBadge v-else-if="source === 'deezer'" tone="neutral" icon="deezer"
     >Deezer</UiBadge
   >
+  <UiBadge v-else-if="source === 'applemusic'" tone="neutral" icon="apple-music"
+    >Apple Music</UiBadge
+  >
   <UiBadge v-else-if="source === 'musicbrainz'" tone="neutral"
     >MusicBrainz</UiBadge
   >
