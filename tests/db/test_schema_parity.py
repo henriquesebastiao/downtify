@@ -37,6 +37,7 @@ from downtify.downloads.music_video import MusicVideos
 from downtify.downloads.queue import PendingDownloads
 from downtify.integrations.navidrome_index import NavidromeIndex
 from downtify.library.album_editions import AlbumEditions
+from downtify.library.kept_versions import KeptVersions
 from downtify.library.listing_store import LibraryListingStore
 from downtify.library.metadata_cache import LibraryMetadataCache
 from downtify.library.sync import LibrarySync
@@ -109,6 +110,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     PlayHistory,
     SubsonicStore,
     AlbumEditions,
+    KeptVersions,
     LibraryUpgradeDB,
     AudioReplacementStore,
     YoutubeUpgradeStore,
