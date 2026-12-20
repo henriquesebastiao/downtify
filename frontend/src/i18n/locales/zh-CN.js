@@ -1425,6 +1425,13 @@ export default {
     complete: '已完整：你已拥有此版本的所有歌曲。',
     partial: '部分版本无法读取。请稍后重试以查看全部版本。',
     inLibrary: '已在音乐库中',
+    otherVersion: '{have}，而非 {listed}：音乐库中是其他版本',
+    otherVersionCount: {
+      one: '{count} 首为其他版本',
+      other: '{count} 首为其他版本',
+    },
+    otherVersionHint:
+      '其他版本：这首歌曲已在此专辑的对应曲目位置上，但时长不同（通常是音乐视频的音频）。它未被勾选，因为下载后会出现在该文件旁边。管理员可以改为替换该文件的音频。',
     download: { one: '下载 {count} 首歌曲', other: '下载 {count} 首歌曲' },
     notFound: 'Downtify 找不到这张专辑',
     notFoundBody:

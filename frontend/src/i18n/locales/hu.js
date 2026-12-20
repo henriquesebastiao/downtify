@@ -1542,6 +1542,13 @@ export default {
     partial:
       'Néhány kiadást nem sikerült beolvasni. Próbáld újra később, hogy mindet lásd.',
     inLibrary: 'A könyvtáradban',
+    otherVersion: '{have}, nem {listed}: más változat van a könyvtáradban',
+    otherVersionCount: {
+      one: '{count} más változatban',
+      other: '{count} más változatban',
+    },
+    otherVersionHint:
+      'Más változat: a szám megvan ezen az albumon a saját sorszámán, de más hosszal (gyakran a videoklip hangjával). Nincs bejelölve, mert a letöltés e fájl mellé kerülne. Egy adminisztrátor ehelyett kicserélheti a fájl hangját.',
     download: {
       one: '{count} szám letöltése',
       other: '{count} szám letöltése',
