@@ -159,6 +159,12 @@ Other reads, all by track id:
 | `PUT /api/v1/playlists/order` | Body `{ "name", "track_ids": [...] }` — reorder a manual playlist, including repeated occurrences; at most 10,000 IDs (`400` above the limit) |
 | `GET /api/v1/likes` | `{ "track_ids": [...] }`, newest first |
 | `PUT /api/v1/likes` | Body `{ "track_id", "liked" }` — idempotent |
+| `GET /api/v1/tracks/{id}/cover/candidates?limit=12` | `{ "items": [{ "source", "url", "width", "height" }] }`, best-first, width/height may be `null` (Deezer) |
+| `PUT /api/v1/tracks/{id}/cover` | Raw image body, replaces the embedded front cover. `{ "ok": true, "id", "size" }` |
+| `DELETE /api/v1/tracks/{id}/cover` | Removes the embedded front cover. `{ "ok": true, "id" }` |
+| `PUT /api/v1/albums/cover?album_artist=&album=` | Raw image body, embeds it into every track of the album and refreshes the folder `cover.jpg`. `{ "updated": n, "failed": [{ "id", "error" }] }` |
+| `PUT /api/v1/artists/{name}/photo` | Raw image body, saves the artist photo. `{ "ok": true, "name", "photo_version" }` |
+| `DELETE /api/v1/artists/{name}/photo` | Removes the saved artist photo. `{ "ok": true, "name", "photo_version" }` |
 
 ### Editing playlists
 
@@ -169,6 +175,16 @@ Successful writes return `{ "name", "manual", "count", "track_ids" }`, with `tra
 For `POST /api/v1/playlists/tracks`, `add` appends IDs; existing IDs are skipped and listed in `already` unless `allow_duplicates` is `true`. `remove` removes every copy of each ID. `remove_entries` removes only a specified zero-based `occurrence` of that ID in playlist order; a nonexistent occurrence removes nothing. For `PUT /api/v1/playlists/order`, send the current caller-visible IDs in the desired order, retaining repeated IDs. A stale list returns `409`; reload the playlist and retry.
 
 Inaccessible playlists or tracks return `404`. Imported playlists and callers without the required write permission return `403`. Invalid bodies or fields return `400`; if the library sync index is not ready, the write returns `503`. Successful playlist changes send `playlists_changed` to connected WebSocket clients according to playlist visibility.
+
+### Cover and artist-photo editing
+
+Cover and artist-photo writes require an **administrator** (`403` with `detail.code = "admin_required"` otherwise). A paired device of an admin account is allowed, so the Android app can use these endpoints after pairing.
+
+- `GET /api/v1/tracks/{id}/cover/candidates?limit=12` lists URL-only cover candidates, best-first by estimated size. It does not download images; provider failures degrade to fewer items rather than a `500`. Width and height may be `null` for sources whose URLs do not encode size (e.g. Deezer).
+- `PUT /api/v1/tracks/{id}/cover` accepts the raw image bytes as the request body (`Content-Type: image/*`). The embedded front cover is replaced, all other tags are preserved, and the library is refreshed. Max size is 15 MiB (`413` above that); the body must be a real JPEG/PNG/WebP/GIF (`422` otherwise). Returns `{ "ok": true, "id", "size" }`.
+- `DELETE /api/v1/tracks/{id}/cover` removes the embedded front cover while keeping other tags. Returns `{ "ok": true, "id" }`.
+- `PUT /api/v1/albums/cover?album_artist=&album=` applies the same raw image to every track whose album identity matches `(album_artist, album)` case-insensitively, then refreshes the album folder's `cover.jpg`. Returns `{ "updated": n, "failed": [{ "id", "error" }] }`; per-track failures are reported, others still apply. `404` when the album has no tracks.
+- `PUT /api/v1/artists/{name}/photo` and `DELETE /api/v1/artists/{name}/photo` delegate to the same storage and validation used by the web app's artist picker. The upload body is raw image bytes, max 15 MiB. Returns `{ "ok": true, "name", "photo_version" }`; for deletes, `photo_version` is the version that was just removed (or `0` when there was none).
 
 ## 5. Stream and download
 

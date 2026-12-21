@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from loguru import logger
 
@@ -26,9 +26,13 @@ from downtify.auth.core import (
     SIGNED_URL_MAX_TTL,
     Principal,
 )
+from downtify.discovery import artist_profile
+from downtify.discovery.discover import album_key
+from downtify.library import album_covers
 from downtify.library.catalog import list_library_entries, resolve_library_file
 from downtify.library.mobile_track_ids import resolve_mobile_track_ids
 from downtify.library.paths_cache import invalidate_library_paths_cache
+from downtify.library.sync import split_artists
 from downtify.player.transcode import (
     FORMATS,
     TranscodeError,
@@ -44,12 +48,21 @@ from downtify.playlists.manual import (
 )
 from downtify.services import access, library_events, ownership
 from downtify.services import activity as activity_service
+from downtify.services import artists as artist_service
 from downtify.services import likes as like_service
 from downtify.services import state as app_state
+from downtify.sources import providers
+from downtify.tagging.cover_embed import (
+    clear_embedded_cover,
+    set_embedded_cover,
+)
+from downtify.tagging.cover_sources import collect_candidate_urls
 from downtify.tagging.cover_thumbs import normalize_size
+from downtify.tagging.image_size import image_dimensions
 from downtify.tagging.lyrics import read_track_lyrics
 from downtify.tagging.metadata_edit import edit_file, validate_changes
 from downtify.web import deps
+from downtify.web.admin_access import admin_user
 from downtify.web.routes import library_tools as library_tools_routes
 from downtify.web.routes import likes as likes_routes
 from downtify.web.routes import playlists as playlists_routes
@@ -995,3 +1008,240 @@ async def _edit_metadata(
         await asyncio.to_thread(_refresh)
         library_events.announce_library_changed()
     return results
+
+
+# ── Cover and artist-photo editing ───────────────────────────────────────
+
+
+_MAX_ALBUM_COVER_TRACKS = 1000
+
+
+def _song_dict_from_row(row: dict[str, Any]) -> dict[str, Any]:
+    """The shape :mod:`downtify.tagging.cover_sources` expects."""
+
+    artists = split_artists(
+        str(row.get('artist') or ''), str(row.get('album_artist') or '')
+    )
+    return {
+        'name': str(row.get('title') or ''),
+        'artists': artists,
+        'artist': artists[0] if artists else str(row.get('artist') or ''),
+        'album_name': str(row.get('album') or ''),
+        'cover_url': '',
+        'song_id': '',
+    }
+
+
+def _validate_uploaded_image(content: bytes) -> None:
+    """Common size and format checks for raw image uploads."""
+
+    if len(content) > artist_profile.MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail='File is too large')
+    if image_dimensions(content) is None:
+        raise HTTPException(status_code=422, detail='Not a valid image')
+
+
+async def _cover_write_finalize(file: str, full: Path, old_key: str) -> None:
+    """Ownership rekey + cache refresh after a file's cover changes."""
+
+    new_key = await asyncio.to_thread(content_key_for, full) or ''
+    if old_key and new_key and old_key != new_key:
+        await asyncio.to_thread(
+            ownership.rekey_file_owners, old_key, new_key, file
+        )
+    await asyncio.to_thread(
+        library_tools_routes.after_replacement, file, full, old_key
+    )
+
+
+@router.get('/tracks/{track_id}/cover/candidates')
+async def track_cover_candidates(
+    track_id: str,
+    request: Request,
+    limit: int = Query(12, ge=1, le=50),
+) -> dict[str, Any]:
+    """Cover candidates for *track_id*, URL-only and best-first.
+
+    Provider failures degrade to fewer items rather than a 500.
+    """
+
+    row, _full = await asyncio.to_thread(_track_path, track_id, request)
+    song = _song_dict_from_row(row)
+    try:
+        items = await asyncio.to_thread(
+            collect_candidate_urls,
+            song,
+            px=providers.cover_resolution(),
+        )
+    except Exception:
+        logger.exception('Could not list cover candidates for {}', track_id)
+        items = []
+    return {'items': items[:limit]}
+
+
+@router.put('/tracks/{track_id}/cover')
+async def put_track_cover(
+    track_id: str,
+    request: Request,
+    _admin: int = Depends(admin_user),
+) -> dict[str, Any]:
+    """Replace the embedded front cover of a single track."""
+
+    content = await request.body()
+    _validate_uploaded_image(content)
+    row, full = await asyncio.to_thread(_track_path, track_id, request)
+    file = row['file']
+    old_key = content_key_for(full) or ''
+    try:
+        await asyncio.to_thread(set_embedded_cover, full, content)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    await _cover_write_finalize(file, full, old_key)
+    await asyncio.to_thread(_refresh)
+    library_events.announce_library_changed()
+    return {'ok': True, 'id': track_id, 'size': len(content)}
+
+
+@router.delete('/tracks/{track_id}/cover')
+async def delete_track_cover(
+    track_id: str,
+    request: Request,
+    _admin: int = Depends(admin_user),
+) -> dict[str, Any]:
+    """Remove the embedded front cover of a single track."""
+
+    row, full = await asyncio.to_thread(_track_path, track_id, request)
+    file = row['file']
+    old_key = content_key_for(full) or ''
+    try:
+        await asyncio.to_thread(clear_embedded_cover, full)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    await _cover_write_finalize(file, full, old_key)
+    await asyncio.to_thread(_refresh)
+    library_events.announce_library_changed()
+    return {'ok': True, 'id': track_id}
+
+
+@router.put('/albums/cover')
+async def put_album_cover(
+    request: Request,
+    album: str = Query(...),
+    album_artist: str = Query(''),
+    _admin: int = Depends(admin_user),
+) -> dict[str, Any]:
+    """Embed a cover into every track of an album and refresh cover.jpg."""
+
+    album = album.strip()
+    if not album:
+        raise HTTPException(status_code=400, detail='album is required')
+    content = await request.body()
+    _validate_uploaded_image(content)
+
+    wanted = album_key(album_artist, album)
+    sync = _sync()
+    tracks = [
+        t
+        for t in sync.changes(0)['tracks']
+        if album_key(
+            str(t.get('album_artist') or t.get('artist') or ''),
+            str(t.get('album') or ''),
+        )
+        == wanted
+    ]
+    if not tracks:
+        raise HTTPException(status_code=404, detail='Album not found')
+    if len(tracks) > _MAX_ALBUM_COVER_TRACKS:
+        raise HTTPException(
+            status_code=400,
+            detail=f'Album has more than {_MAX_ALBUM_COVER_TRACKS} tracks',
+        )
+
+    updated = 0
+    failed: list[dict[str, Any]] = []
+    changed = False
+    folders: set[Path] = set()
+    for t in tracks:
+        track_id = t['id']
+        try:
+            row, full = await asyncio.to_thread(_track_path, track_id, request)
+        except HTTPException as exc:
+            failed.append({'id': track_id, 'error': exc.detail})
+            continue
+        file = row['file']
+        folders.add(full.parent)
+        old_key = content_key_for(full) or ''
+        try:
+            await asyncio.to_thread(set_embedded_cover, full, content)
+        except (OSError, ValueError) as exc:
+            failed.append({'id': track_id, 'error': str(exc)})
+            continue
+        await _cover_write_finalize(file, full, old_key)
+        updated += 1
+        changed = True
+
+    for folder in folders:
+        album_covers.save_folder_cover(folder, content)
+
+    if changed:
+        await asyncio.to_thread(_refresh)
+        library_events.announce_library_changed()
+    return {'updated': updated, 'failed': failed}
+
+
+@router.put('/artists/{name}/photo')
+async def put_artist_photo(
+    request: Request,
+    name: str,
+    _admin: int = Depends(admin_user),
+) -> dict[str, Any]:
+    """Upload a photo for *name* using the same storage as the web picker."""
+
+    name = name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail='name is required')
+    content = await request.body()
+    _validate_uploaded_image(content)
+    download_dir = artist_service.artist_profile_download_dir()
+    try:
+        await asyncio.to_thread(
+            artist_profile.save_image,
+            download_dir,
+            name,
+            artist_profile.KIND_PHOTO,
+            content,
+            source='upload',
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    version = artist_profile.image_version_for(
+        download_dir, name, artist_profile.KIND_PHOTO
+    )
+    return {'ok': True, 'name': name, 'photo_version': version or 0}
+
+
+@router.delete('/artists/{name}/photo')
+async def delete_artist_photo(
+    request: Request,
+    name: str,
+    _admin: int = Depends(admin_user),
+) -> dict[str, Any]:
+    """Delete the saved photo for *name*."""
+
+    name = name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail='name is required')
+    download_dir = artist_service.artist_profile_download_dir()
+    version = (
+        artist_profile.image_version_for(
+            download_dir, name, artist_profile.KIND_PHOTO
+        )
+        or 0
+    )
+    await asyncio.to_thread(
+        artist_profile.delete_image,
+        download_dir,
+        name,
+        artist_profile.KIND_PHOTO,
+    )
+    return {'ok': True, 'name': name, 'photo_version': version}

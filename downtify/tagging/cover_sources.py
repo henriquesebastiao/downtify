@@ -224,6 +224,67 @@ def collect_candidates(
     return [c for c in results if c is not None]
 
 
+def _estimated_size(
+    source: str, url: str, px: int
+) -> tuple[Optional[int], Optional[int]]:
+    """Pixel dimensions we can infer for a cover URL without downloading.
+
+    Spotify's largest public cover is always 640x640. iTunes and YouTube
+    Music are asked for *px* and resize their master to it, so the URL
+    names that size. Deezer has no size parameter; the real size is only
+    known after a fetch.
+    """
+
+    if source == SOURCE_SPOTIFY:
+        return (640, 640)
+    if source in {SOURCE_ITUNES, SOURCE_YOUTUBE}:
+        return (px, px)
+    return (None, None)
+
+
+def collect_candidate_urls(
+    song: dict[str, Any],
+    *,
+    sources: Optional[tuple[str, ...]] = None,
+    px: Optional[int] = None,
+) -> list[dict[str, Any]]:
+    """URL-only cover candidates for *song*, best-first by estimated size.
+
+    No image bytes are downloaded; provider failures degrade to fewer
+    items rather than raising.
+    """
+
+    size = px or providers.cover_resolution()
+    order = sources or (
+        SOURCE_SPOTIFY,
+        SOURCE_ITUNES,
+        SOURCE_YOUTUBE,
+        SOURCE_DEEZER,
+    )
+    items: list[dict[str, Any]] = []
+    for source in order:
+        try:
+            url = _source_url(source, song, size)
+        except Exception:
+            logger.opt(exception=True).debug(
+                'Cover candidate URL lookup failed for {}', source
+            )
+            continue
+        if not url:
+            continue
+        width, height = _estimated_size(source, url, size)
+        items.append(
+            {
+                'source': source,
+                'url': url,
+                'width': width,
+                'height': height,
+            }
+        )
+    items.sort(key=lambda i: (i['width'] or 0, i['height'] or 0), reverse=True)
+    return items
+
+
 def _preferred_order(preference: str) -> tuple[str, ...]:
     remote = (SOURCE_SPOTIFY, SOURCE_ITUNES, SOURCE_YOUTUBE, SOURCE_DEEZER)
     if preference in remote:

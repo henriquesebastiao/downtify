@@ -5086,6 +5086,69 @@ The same profile as [`GET /api/library/loudness`](#get-apilibraryloudness), by t
 
 ---
 
+### `GET /api/v1/tracks/{id}/cover/candidates`
+
+URL-only cover candidates for a track, best-first by estimated size.
+
+| Parameter | Type    | Required | Description                                          |
+| --------- | ------- | -------- | ---------------------------------------------------- |
+| `limit`   | integer | no       | Max items to return; default `12`, maximum `50`      |
+
+**Response:** `{ "items": [{ "source": "spotify", "url": "…", "width": 640, "height": 640 }] }`. Width/height may be `null` for sources whose URLs do not encode size. Provider failures degrade to fewer items rather than a `500`.
+
+---
+
+### `PUT /api/v1/tracks/{id}/cover`
+
+Replace the embedded front cover of a track. Requires an admin principal; paired device tokens are accepted.
+
+**Request body:** raw image bytes (`Content-Type: image/*`). Max 15 MiB; must be a real JPEG/PNG/WebP/GIF.
+
+**Response:** `{ "ok": true, "id": "t7b2…", "size": 12345 }`. `404` for unknown track, `413` when too large, `422` for an invalid image, `403` for non-admins.
+
+---
+
+### `DELETE /api/v1/tracks/{id}/cover`
+
+Remove the embedded front cover of a track, keeping other tags. Requires an admin principal.
+
+**Response:** `{ "ok": true, "id": "t7b2…" }`. `404` for unknown track, `403` for non-admins.
+
+---
+
+### `PUT /api/v1/albums/cover`
+
+Apply a cover image to every track of an album and refresh the album folder's `cover.jpg`. Requires an admin principal.
+
+| Parameter      | Type   | Required | Description                                                  |
+| -------------- | ------ | -------- | ------------------------------------------------------------ |
+| `album_artist` | string | no       | Album artist; empty falls back to each track's `artist` tag  |
+| `album`        | string | yes      | Album title                                                  |
+
+**Request body:** raw image bytes, same limits as `PUT /api/v1/tracks/{id}/cover`.
+
+**Response:** `{ "updated": 10, "failed": [{ "id": "…", "error": "…" }] }`. `404` when no tracks match the album, `403` for non-admins.
+
+---
+
+### `PUT /api/v1/artists/{name}/photo`
+
+Upload an artist photo, using the same storage and validation as the web app's artist picker. Requires an admin principal.
+
+**Request body:** raw image bytes, max 15 MiB, JPEG/PNG/WebP/GIF.
+
+**Response:** `{ "ok": true, "name": "Portishead", "photo_version": 1234567890 }`. `403` for non-admins, `413`/`422` for bad uploads.
+
+---
+
+### `DELETE /api/v1/artists/{name}/photo`
+
+Delete a saved artist photo. Requires an admin principal.
+
+**Response:** `{ "ok": true, "name": "Portishead", "photo_version": 1234567890 }`. `403` for non-admins.
+
+---
+
 ### `GET /api/v1/playlists`
 
 ```json

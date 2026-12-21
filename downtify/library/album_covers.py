@@ -85,6 +85,21 @@ def follow_song_cover(folder: Path, data: Optional[bytes]) -> bool:
     return True
 
 
+def save_folder_cover(folder: Path, data: bytes) -> bool:
+    """Write *data* to *folder*'s ``cover.jpg``, creating or replacing it.
+
+    ``True`` when the file was written. Unlike :func:`follow_song_cover`,
+    this always writes (or overwrites) the file so an explicit album-cover
+    edit refreshes the folder art immediately.
+    """
+
+    if not data or not image_short_side(data):
+        return False
+    path = Path(folder) / COVER_NAME
+    with _write_lock:
+        return _write(path, data)
+
+
 @dataclass
 class FolderCheck:
     """What :func:`check_folder` found for one album folder."""
