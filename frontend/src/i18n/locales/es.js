@@ -102,6 +102,7 @@ export default {
     },
     downloadBlocked:
       'En la papelera de música: un administrador tiene que volver a permitirla.',
+    openTrash: 'Abrir la papelera',
     states: {
       preview: 'Esperando confirmación',
       pending: 'Esperando para mover',

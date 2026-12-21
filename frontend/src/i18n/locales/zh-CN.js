@@ -92,6 +92,7 @@ export default {
       other: '正在将 {count} 首歌曲移至回收站',
     },
     downloadBlocked: '歌曲位于音乐回收站中，需要管理员重新允许下载。',
+    openTrash: '打开回收站',
     states: {
       preview: '等待确认',
       pending: '等待移动',

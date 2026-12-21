@@ -102,6 +102,7 @@ export default {
     },
     downloadBlocked:
       'Müzik çöp kutusunda: bir yöneticinin yeniden izin vermesi gerekir.',
+    openTrash: 'Çöp kutusunu aç',
     states: {
       preview: 'Onay bekliyor',
       pending: 'Taşınmayı bekliyor',

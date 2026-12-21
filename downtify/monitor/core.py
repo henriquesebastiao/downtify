@@ -1510,6 +1510,13 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
                     )
             if delay_seconds > 0 and index != len(new_tracks) - 1:
                 await asyncio.sleep(delay_seconds)
+        except DownloadPolicyBlocked as exc:
+            # Refused, not broken: no traceback, and the queue says why.
+            logger.info('Watch song {} not downloaded: {}', track_id, exc)
+            await asyncio.to_thread(
+                _record_failure, db, playlist.id, song, exc
+            )
+            await broadcast(_blocked_event(song, exc, playlist.name))
         except Exception as exc:
             logger.exception('Failed to auto-download track {}', track_id)
             # Only the download itself failing makes it a failed track.
@@ -2020,6 +2027,24 @@ def _failure_event(
         # The badge names the last source tried.
         event['provider'] = sources[-1]['provider']
     return event
+
+
+def _blocked_event(
+    song: dict[str, Any], error: DownloadPolicyBlocked, playlist_name: str
+) -> dict[str, Any]:
+    """The queue's ``error`` message for a watch song the download policy
+    refused: ``message`` and ``reason`` are the refusal's code (see
+    :class:`DownloadPolicyBlocked`), which the queue shows in words.
+    Nothing was fetched, so there are no source attempts."""
+
+    return {
+        'song': song,
+        'status': 'error',
+        'progress': 0,
+        'message': error.reason,
+        'reason': error.reason,
+        'playlist_name': playlist_name,
+    }
 
 
 def is_discovery_watch(playlist: MonitoredPlaylist) -> bool:
@@ -3424,15 +3449,9 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             })
             if delay_seconds > 0 and not observed.get('reused'):
                 await asyncio.sleep(delay_seconds)
-        except DownloadPolicyBlocked:
+        except DownloadPolicyBlocked as exc:
             ok = False
-            await broadcast({
-                'song': song,
-                'status': 'failed',
-                'progress': 0,
-                'message': 'download_excluded',
-                'playlist_name': playlist.name,
-            })
+            await broadcast(_blocked_event(song, exc, playlist.name))
         except Exception as exc:
             ok = False
             logger.exception(

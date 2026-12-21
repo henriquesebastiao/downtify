@@ -104,6 +104,7 @@ export default {
     },
     downloadBlocked:
       'Nel cestino: un amministratore deve consentirlo di nuovo.',
+    openTrash: 'Apri il cestino',
     states: {
       preview: 'In attesa di conferma',
       pending: 'In attesa di spostamento',

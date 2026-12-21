@@ -100,6 +100,7 @@ export default {
       other: '{count}곡을 휴지통으로 옮기는 중',
     },
     downloadBlocked: '음악 휴지통에 있음: 관리자가 다시 허용해야 합니다.',
+    openTrash: '휴지통 열기',
     states: {
       preview: '확인 대기 중',
       pending: '이동 대기 중',

@@ -286,11 +286,13 @@
                   : t('watchStats.nextTryNextCheck')
               }}
             </span>
+            <!-- A song refused on purpose says why in words. -->
             <span
               v-if="failure.error"
-              class="truncate font-mono text-[11.5px] text-faint"
+              class="truncate text-[11.5px] text-faint"
+              :class="blockReason(failure.error) ? '' : 'font-mono'"
               :title="failure.error"
-              >{{ failure.error }}</span
+              >{{ blockText(failure.error, t) || failure.error }}</span
             >
           </li>
         </ul>
@@ -370,6 +372,7 @@ import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
 import { formatBytes, timeAgo } from '/src/lib/format'
 import { normalizeTrack } from '/src/lib/library'
+import { blockReason, blockText } from '/src/lib/downloadBlocks'
 import {
   STAT_PERIODS,
   TRACK_FILTERS,
