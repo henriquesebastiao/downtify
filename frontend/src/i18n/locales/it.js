@@ -1322,7 +1322,7 @@ export default {
     loadFailed: 'Impossibile caricare il tuo anno in musica.',
     since: 'Dal {date}',
     sinceBody:
-      'Downtify ha iniziato a contare i brani che ascolti il {date}, quindi il tuo anno parte da lì.',
+      'Il primo ascolto registrato è del {date}, quindi il tuo anno inizia da lì.',
     emptyTitle: 'Nessun ascolto nel {year}',
     emptyBody:
       'Un brano conta quando ne è stata riprodotta metà (o quattro minuti).',
@@ -1361,6 +1361,92 @@ export default {
     cardHeading: 'Il mio {year} in musica',
     cardMinutes: 'minuti ascoltati',
     imageAlt: 'Il tuo {year} in musica, come immagine',
+  },
+  yearStory: {
+    play: 'Riproduci il mio anno',
+    lede: 'Il tuo anno in musica, direttamente dal tuo server. Tocca per iniziare.',
+    since: "Conteggio dal {date}, il primo ascolto registrato dell'anno.",
+    listenedFor: "Quest'anno hai ascoltato",
+    minutes: { one: 'minuto', other: 'minuti' },
+    nonStopDays: {
+      one: 'È {count} giorno di musica senza sosta.',
+      other: 'Sono {count} giorni di musica senza sosta.',
+    },
+    nonStopHours: {
+      one: 'È {count} ora di musica senza sosta.',
+      other: 'Sono {count} ore di musica senza sosta.',
+    },
+    artistCount: { one: '{count} artista', other: '{count} artisti' },
+    loudestMonth: 'è stato il tuo mese più intenso',
+    monthAlone: {
+      one: '{count} ascolto solo in quel mese.',
+      other: '{count} ascolti solo in quel mese.',
+    },
+    topArtist: "Il tuo artista dell'anno",
+    hours: { one: '{count} ora', other: '{count} ore' },
+    shareOfYear: '{percent} del tuo anno',
+    topFive: 'Top 5',
+    topAlbums: 'Top 5 album',
+    howYouListened: 'Come hai ascoltato',
+    habits: 'Le tue abitudini',
+    peakHour: 'Ora di punta',
+    favouriteDay: 'Giorno preferito',
+    days: { one: '{count} giorno', other: '{count} giorni' },
+    streakBody: 'di musica di fila',
+    onRepeat: {
+      one: 'A ripetizione: {title} di {artist}, {count} volta in un giorno.',
+      other: 'A ripetizione: {title} di {artist}, {count} volte in un giorno.',
+    },
+    personality: 'La tua personalità musicale',
+    devotee: 'Fedeltà assoluta',
+    devoteeBody:
+      'Un artista ha dominato il tuo anno: {artist}, con {percent} dei tuoi ascolti.',
+    explorer: 'In esplorazione',
+    explorerBody: {
+      one: '{count} artista. Non hai mai smesso di cercare.',
+      other: '{count} artisti diversi. Non hai mai smesso di cercare.',
+    },
+    nightOwl: 'Animale notturno',
+    nightOwlBody: '{percent} dei tuoi ascolti è avvenuto dopo le 22.',
+    earlyBird: 'Mattiniero',
+    earlyBirdBody: '{percent} dei tuoi ascolti è avvenuto prima delle 10.',
+    repeater: 'A ripetizione',
+    repeaterBody:
+      'Hai ascoltato ogni brano {times} volte in media. Quando ami, ami.',
+    ritual: 'Rito quotidiano',
+    ritualBody: {
+      one: "Musica in {count} giorno di quest'anno.",
+      other: "Musica in {count} giorni di quest'anno.",
+    },
+    thatWas: 'Questo è stato il tuo {year}',
+    replay: 'Rivedi',
+    credit: 'Diapositive di {name}, un progetto open source',
+    previous: 'Diapositiva precedente',
+    next: 'Diapositiva successiva',
+  },
+  navidromePlays: {
+    title: 'Conta i miei ascolti di Navidrome',
+    hint: 'Aggiunge ciò che {user} ascolta in Navidrome alle tue statistiche e al tuo anno in musica, con un controllo ogni 30 minuti.',
+    otherAccount:
+      'Un altro account conta già gli ascolti di questo accesso a Navidrome.',
+    checkNow: 'Controlla ora',
+    added: {
+      one: '{count} ascolto aggiunto',
+      other: '{count} ascolti aggiunti',
+    },
+    lastChecked: 'Ultimo controllo: {time}',
+    failed: 'Impossibile aggiornare i tuoi ascolti di Navidrome.',
+    errors: {
+      unreachable:
+        'Navidrome non ha risposto. Downtify riprova ogni 30 minuti.',
+      login:
+        "Navidrome ha rifiutato l'accesso. Controllalo in Impostazioni > Navidrome.",
+      too_old:
+        'Questo Navidrome non può condividere la cronologia. Serve la versione 0.64 o successiva.',
+      bad_answer:
+        "L'indirizzo in Impostazioni > Navidrome non ha risposto come Navidrome.",
+      not_set_up: 'Navidrome è disattivato nelle impostazioni.',
+    },
   },
   usage: {
     title: 'Spazio e utilizzo',

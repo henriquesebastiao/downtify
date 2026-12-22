@@ -20,14 +20,24 @@
         />
         <UiButton
           v-if="played"
-          variant="primary"
+          :variant="hasStory(report) ? 'secondary' : 'primary'"
           icon="share"
           @click="openShare"
         >
           {{ t('yearRecap.share') }}
         </UiButton>
+        <UiButton
+          v-if="hasStory(report)"
+          variant="primary"
+          icon="play"
+          @click="storyOpen = true"
+        >
+          {{ t('yearStory.play') }}
+        </UiButton>
       </PageHeader>
     </div>
+
+    <NavidromePlays v-if="isAdmin" offer @changed="load" />
 
     <p v-if="error" class="text-[13px] text-danger" role="alert">
       {{ t('yearRecap.loadFailed') }}
@@ -393,6 +403,19 @@
       </div>
     </Transition>
 
+    <!-- The year as a story (its code loads on the first play) -->
+    <YearStory
+      v-if="storyWanted && report"
+      :open="storyOpen"
+      :label="t('yearRecap.cardTitle', { year: String(report.year) })"
+      :stats="makeStory"
+      :make-card="storyCard"
+      @close="storyOpen = false"
+      @save="saveBlob"
+      @share="shareBlob"
+      @failed="ui.toast(t('yearRecap.makeFailed'), { kind: 'error' })"
+    />
+
     <!-- Share: the card, made here in the browser -->
     <UiModal
       :open="shareOpen"
@@ -474,7 +497,13 @@
 // month by month, the busiest day, the first song, the artists new that
 // year and the longest streak - and a share image made in the browser
 // (lib/yearCard.js). Opened from the cards on Stats.
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLocalStorage } from '@vueuse/core'
 import AppIcon from '/src/components/ui/AppIcon.vue'
@@ -488,7 +517,9 @@ import UiSegmented from '/src/components/ui/UiSegmented.vue'
 import UiSelect from '/src/components/ui/UiSelect.vue'
 import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
+import NavidromePlays from '/src/components/stats/NavidromePlays.vue'
 import API from '/src/model/api'
+import { useAuth } from '/src/model/auth'
 import { useUi } from '/src/model/ui'
 import { coverURL } from '/src/lib/paths'
 import { artistPhotoSource } from '/src/lib/artistPhotoProxy'
@@ -514,10 +545,16 @@ import {
   cardFileName,
   makeYearCard,
 } from '/src/lib/yearCard'
+import { hasStory, storyStats } from '/src/lib/yearStory'
 import { useI18n } from '/src/i18n'
+
+const YearStory = defineAsyncComponent(
+  () => import('/src/components/stats/YearStory.vue')
+)
 
 const { t, locale } = useI18n()
 const ui = useUi()
+const { isAdmin } = useAuth()
 const route = useRoute()
 const router = useRouter()
 
@@ -813,6 +850,17 @@ function forgetCard() {
   cardBlob.value = null
 }
 
+function yearCard(shown, format) {
+  return makeYearCard(
+    {
+      ...cardContent(shown, t, locale.value),
+      accent: accentColor(),
+      artUrls: cardArtUrls(shown),
+    },
+    format
+  )
+}
+
 let cardRequest = 0
 async function makeCard() {
   const shown = report.value
@@ -821,14 +869,7 @@ async function makeCard() {
   making.value = true
   makeFailed.value = false
   try {
-    const blob = await makeYearCard(
-      {
-        ...cardContent(shown, t, locale.value),
-        accent: accentColor(),
-        artUrls: cardArtUrls(shown),
-      },
-      cardFormat.value
-    )
+    const blob = await yearCard(shown, cardFormat.value)
     if (mine !== cardRequest) return
     forgetCard()
     cardBlob.value = blob
@@ -864,20 +905,32 @@ watch(cardFormat, () => {
 })
 
 function saveCard() {
-  if (!cardUrl.value) return
+  if (cardBlob.value) saveBlob(cardBlob.value)
+}
+
+function saveBlob(blob) {
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  link.href = cardUrl.value
+  link.href = url
   link.download = cardFileName(report.value?.year)
   document.body.appendChild(link)
   link.click()
   link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
-async function shareCard() {
-  if (!cardBlob.value) return
+function shareCard() {
+  if (cardBlob.value) shareBlob(cardBlob.value)
+}
+
+async function shareBlob(blob) {
+  if (!canShareFile(cardFile(blob))) {
+    saveBlob(blob)
+    return
+  }
   try {
     await navigator.share({
-      files: [cardFile(cardBlob.value)],
+      files: [cardFile(blob)],
       title: t('yearRecap.cardTitle', { year: String(report.value?.year) }),
     })
   } catch (err) {
@@ -885,6 +938,35 @@ async function shareCard() {
       ui.toast(t('yearRecap.shareFailed'), { kind: 'error' })
     }
   }
+}
+
+// ── The story ────────────────────────────────────────────────────────
+const storyOpen = ref(false)
+// Stays mounted once opened, so it can animate out.
+const storyWanted = ref(false)
+watch(storyOpen, (open) => {
+  if (open) storyWanted.value = true
+})
+watch(year, () => {
+  storyOpen.value = false
+})
+
+function bigCover(file) {
+  return file ? `${coverURL(file)}&size=600` : ''
+}
+
+function makeStory() {
+  return storyStats(report.value, t, locale.value, {
+    artist: (row) => {
+      const { cover } = artistPicture(row)
+      return [cover, bigCover(row.cover_file)].filter(Boolean)
+    },
+    cover: (row) => [bigCover(row.cover_file)].filter(Boolean),
+  })
+}
+
+function storyCard(format) {
+  return yearCard(report.value, format)
 }
 
 onBeforeUnmount(forgetCard)

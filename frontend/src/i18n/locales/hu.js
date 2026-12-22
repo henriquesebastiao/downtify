@@ -1310,7 +1310,7 @@ export default {
     loadFailed: 'Nem sikerült betölteni a zenei évedet.',
     since: 'Kezdete: {date}',
     sinceBody:
-      'A Downtify {date} óta számolja a lejátszott dalaidat, így az éved itt kezdődik.',
+      'Az első rögzített lejátszás dátuma {date}, így az éved onnan indul.',
     emptyTitle: 'Nincs lejátszás ({year})',
     emptyBody: 'Egy dal akkor számít, ha a fele (vagy négy perc) lejátszódott.',
     minutesListened: 'Meghallgatott percek',
@@ -1348,6 +1348,93 @@ export default {
     cardHeading: 'Zenei évem: {year}',
     cardMinutes: 'meghallgatott perc',
     imageAlt: 'Zenei éved ({year}) képként',
+  },
+  yearStory: {
+    play: 'Az évem lejátszása',
+    lede: 'Zenei éved, egyenesen a saját szerveredről. Koppints az indításhoz.',
+    since: 'A számlálás kezdete: {date}, az év első rögzített lejátszása.',
+    listenedFor: 'Idén ennyit hallgattál:',
+    minutes: { one: 'perc', other: 'perc' },
+    nonStopDays: {
+      one: 'Ez {count} nap zene megállás nélkül.',
+      other: 'Ez {count} nap zene megállás nélkül.',
+    },
+    nonStopHours: {
+      one: 'Ez {count} óra zene megállás nélkül.',
+      other: 'Ez {count} óra zene megállás nélkül.',
+    },
+    artistCount: { one: '{count} előadó', other: '{count} előadó' },
+    loudestMonth: 'volt a leghangosabb hónapod',
+    monthAlone: {
+      one: '{count} lejátszás csak ebben a hónapban.',
+      other: '{count} lejátszás csak ebben a hónapban.',
+    },
+    topArtist: 'Az év előadója nálad',
+    hours: { one: '{count} óra', other: '{count} óra' },
+    shareOfYear: 'az éved {percent}-a',
+    topFive: 'Top 5',
+    topAlbums: 'Top 5 album',
+    howYouListened: 'Így hallgattál',
+    habits: 'A szokásaid',
+    peakHour: 'Csúcsidő',
+    favouriteDay: 'Kedvenc nap',
+    days: { one: '{count} nap', other: '{count} nap' },
+    streakBody: 'zenével egymás után',
+    onRepeat: {
+      one: 'Ismétlésben: {title} – {artist}, {count} alkalommal egy nap alatt.',
+      other:
+        'Ismétlésben: {title} – {artist}, {count} alkalommal egy nap alatt.',
+    },
+    personality: 'A zenei személyiséged',
+    devotee: 'Hűséges rajongó',
+    devoteeBody:
+      'Egy előadó uralta az évedet: {artist}, a lejátszásaid {percent}-a.',
+    explorer: 'Felfedező',
+    explorerBody: {
+      one: '{count} előadó. Sosem hagytad abba a keresést.',
+      other: '{count} különböző előadó. Sosem hagytad abba a keresést.',
+    },
+    nightOwl: 'Éjjeli bagoly',
+    nightOwlBody: 'A zenehallgatásod {percent}-a 22 óra után történt.',
+    earlyBird: 'Korán kelő',
+    earlyBirdBody: 'A lejátszásaid {percent}-a 10 óra előtt történt.',
+    repeater: 'Ismétlő',
+    repeaterBody:
+      'Egy dalt átlagosan {times} alkalommal hallgattál meg. Ha szereted, szereted.',
+    ritual: 'Napi rituálé',
+    ritualBody: {
+      one: 'Zene {count} napon idén.',
+      other: 'Zene {count} napon idén.',
+    },
+    thatWas: 'Ez volt a te {year}-od',
+    replay: 'Újra',
+    credit: 'A diák forrása: {name}, nyílt forráskódú projekt',
+    previous: 'Előző dia',
+    next: 'Következő dia',
+  },
+  navidromePlays: {
+    title: 'Navidrome-lejátszásaim számolása',
+    hint: 'Hozzáadja a statisztikádhoz és a zenei évedhez, amit {user} a Navidrome-ban hallgat, 30 percenként ellenőrizve.',
+    otherAccount:
+      'Ennek a Navidrome-belépésnek a lejátszásait már egy másik fiók számolja.',
+    checkNow: 'Ellenőrzés most',
+    added: {
+      one: '{count} lejátszás hozzáadva',
+      other: '{count} lejátszás hozzáadva',
+    },
+    lastChecked: 'Utolsó ellenőrzés: {time}',
+    failed: 'A Navidrome-lejátszásaidat nem sikerült frissíteni.',
+    errors: {
+      unreachable:
+        'A Navidrome nem válaszolt. A Downtify 30 percenként újrapróbálja.',
+      login:
+        'A Navidrome elutasította a belépést. Ellenőrizd a Beállítások > Navidrome alatt.',
+      too_old:
+        'Ez a Navidrome nem tudja megosztani az előzményeit. 0.64-es vagy újabb verzió kell hozzá.',
+      bad_answer:
+        'A Beállítások > Navidrome alatti cím nem Navidrome-ként válaszolt.',
+      not_set_up: 'A Navidrome ki van kapcsolva a beállításokban.',
+    },
   },
   usage: {
     title: 'Tárhely és használat',

@@ -1336,7 +1336,7 @@ export default {
     loadFailed: 'Dein Jahr in Musik konnte nicht geladen werden.',
     since: 'Seit {date}',
     sinceBody:
-      'Downtify zählt die Titel, die du hörst, seit dem {date} – dort beginnt dein Jahr.',
+      'Die erste erfasste Wiedergabe ist vom {date}, dein Jahr beginnt also dort.',
     emptyTitle: 'Keine Wiedergaben in {year}',
     emptyBody:
       'Ein Titel zählt, sobald die Hälfte (oder vier Minuten) gespielt wurde.',
@@ -1375,6 +1375,93 @@ export default {
     cardHeading: 'Mein {year} in Musik',
     cardMinutes: 'gehörte Minuten',
     imageAlt: 'Dein {year} in Musik als Bild',
+  },
+  yearStory: {
+    play: 'Mein Jahr abspielen',
+    lede: 'Dein Jahr in Musik, direkt von deinem eigenen Server. Zum Abspielen tippen.',
+    since: 'Gezählt ab {date}, der ersten erfassten Wiedergabe des Jahres.',
+    listenedFor: 'In diesem Jahr hast du gehört',
+    minutes: { one: 'Minute', other: 'Minuten' },
+    nonStopDays: {
+      one: 'Das ist {count} Tag Musik am Stück.',
+      other: 'Das sind {count} Tage Musik am Stück.',
+    },
+    nonStopHours: {
+      one: 'Das ist {count} Stunde Musik am Stück.',
+      other: 'Das sind {count} Stunden Musik am Stück.',
+    },
+    artistCount: { one: '{count} Künstler', other: '{count} Künstler' },
+    loudestMonth: 'war dein lautester Monat',
+    monthAlone: {
+      one: '{count} Wiedergabe allein in diesem Monat.',
+      other: '{count} Wiedergaben allein in diesem Monat.',
+    },
+    topArtist: 'Dein Top-Künstler des Jahres',
+    hours: { one: '{count} Stunde', other: '{count} Stunden' },
+    shareOfYear: '{percent} deines Jahres',
+    topFive: 'Top 5',
+    topAlbums: 'Top-5-Alben',
+    howYouListened: 'So hast du gehört',
+    habits: 'Deine Gewohnheiten',
+    peakHour: 'Stoßzeit',
+    favouriteDay: 'Lieblingstag',
+    days: { one: '{count} Tag', other: '{count} Tage' },
+    streakBody: 'Musik in Folge',
+    onRepeat: {
+      one: 'In Dauerschleife: {title} von {artist}, {count}-mal an einem Tag.',
+      other:
+        'In Dauerschleife: {title} von {artist}, {count}-mal an einem Tag.',
+    },
+    personality: 'Deine Hörpersönlichkeit',
+    devotee: 'Treue Seele',
+    devoteeBody:
+      'Ein Künstler beherrschte dein Jahr: {artist} mit {percent} deiner Wiedergaben.',
+    explorer: 'Auf Entdeckungstour',
+    explorerBody: {
+      one: '{count} Künstler. Du hast nie aufgehört zu suchen.',
+      other: '{count} verschiedene Künstler. Du hast nie aufgehört zu suchen.',
+    },
+    nightOwl: 'Nachteule',
+    nightOwlBody: '{percent} deiner Musik lief nach 22 Uhr.',
+    earlyBird: 'Früher Vogel',
+    earlyBirdBody: '{percent} deiner Wiedergaben kamen vor 10 Uhr.',
+    repeater: 'Auf Repeat',
+    repeaterBody:
+      'Du hast jeden Titel im Schnitt {times}-mal gehört. Wenn du liebst, dann richtig.',
+    ritual: 'Tägliches Ritual',
+    ritualBody: {
+      one: 'Musik an {count} Tag in diesem Jahr.',
+      other: 'Musik an {count} Tagen in diesem Jahr.',
+    },
+    thatWas: 'Das war dein {year}',
+    replay: 'Nochmal',
+    credit: 'Folien aus {name}, einem Open-Source-Projekt',
+    previous: 'Vorherige Folie',
+    next: 'Nächste Folie',
+  },
+  navidromePlays: {
+    title: 'Meine Navidrome-Wiedergaben zählen',
+    hint: 'Fügt deiner Statistik und deinem Jahr in Musik hinzu, was {user} in Navidrome hört, alle 30 Minuten geprüft.',
+    otherAccount:
+      'Ein anderes Konto zählt die Wiedergaben dieser Navidrome-Anmeldung bereits.',
+    checkNow: 'Jetzt prüfen',
+    added: {
+      one: '{count} Wiedergabe hinzugefügt',
+      other: '{count} Wiedergaben hinzugefügt',
+    },
+    lastChecked: 'Zuletzt geprüft: {time}',
+    failed: 'Deine Navidrome-Wiedergaben konnten nicht aktualisiert werden.',
+    errors: {
+      unreachable:
+        'Navidrome hat nicht geantwortet. Downtify versucht es alle 30 Minuten erneut.',
+      login:
+        'Navidrome hat die Anmeldung abgelehnt. Prüfe sie unter Einstellungen > Navidrome.',
+      too_old:
+        'Dieses Navidrome kann seinen Wiedergabeverlauf nicht teilen. Nötig ist Version 0.64 oder neuer.',
+      bad_answer:
+        'Die Adresse unter Einstellungen > Navidrome hat nicht wie Navidrome geantwortet.',
+      not_set_up: 'Navidrome ist in den Einstellungen ausgeschaltet.',
+    },
   },
   usage: {
     title: 'Speicher und Nutzung',

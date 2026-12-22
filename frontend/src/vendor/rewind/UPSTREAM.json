@@ -1,0 +1,15 @@
+{
+  "repo": "giomustcode/navidrome-rewind",
+  "commit": "cd333872247ff0bc4a402294ada9ea4fee01f8d4",
+  "files": {
+    "LICENSE": "LICENSE",
+    "css/style.css": "style.css",
+    "js/covers.js": "covers.js",
+    "js/slides.js": "slides.js",
+    "js/util.js": "util.js"
+  },
+  "ported": {
+    "js/stats.js": "frontend/src/lib/yearStory.js",
+    "js/navidrome.js": "downtify/integrations/navidrome_plays.py"
+  }
+}

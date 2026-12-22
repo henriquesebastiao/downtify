@@ -1307,7 +1307,7 @@ export default {
     loadFailed: 'Não foi possível carregar seu ano em música.',
     since: 'Desde {date}',
     sinceBody:
-      'O Downtify começou a contar as músicas que você ouve em {date}, então seu ano começa aí.',
+      'A primeira reprodução registrada é de {date}, então seu ano começa ali.',
     emptyTitle: 'Nenhuma reprodução em {year}',
     emptyBody:
       'Uma música conta quando metade dela (ou quatro minutos) foi tocada.',
@@ -1346,6 +1346,92 @@ export default {
     cardHeading: 'Meu {year} em música',
     cardMinutes: 'minutos ouvidos',
     imageAlt: 'Seu {year} em música, como imagem',
+  },
+  yearStory: {
+    play: 'Ver meu ano',
+    lede: 'Seu ano em música, direto do seu próprio servidor. Toque para começar.',
+    since: 'Contando desde {date}, a primeira reprodução registrada do ano.',
+    listenedFor: 'Este ano você ouviu',
+    minutes: { one: 'minuto', other: 'minutos' },
+    nonStopDays: {
+      one: 'É {count} dia de música sem parar.',
+      other: 'São {count} dias de música sem parar.',
+    },
+    nonStopHours: {
+      one: 'É {count} hora de música sem parar.',
+      other: 'São {count} horas de música sem parar.',
+    },
+    artistCount: { one: '{count} artista', other: '{count} artistas' },
+    loudestMonth: 'foi seu mês mais intenso',
+    monthAlone: {
+      one: '{count} reprodução só nesse mês.',
+      other: '{count} reproduções só nesse mês.',
+    },
+    topArtist: 'Seu artista do ano',
+    hours: { one: '{count} hora', other: '{count} horas' },
+    shareOfYear: '{percent} do seu ano',
+    topFive: 'Top 5',
+    topAlbums: 'Top 5 álbuns',
+    howYouListened: 'Como você ouviu',
+    habits: 'Seus hábitos',
+    peakHour: 'Horário de pico',
+    favouriteDay: 'Dia favorito',
+    days: { one: '{count} dia', other: '{count} dias' },
+    streakBody: 'seguidos com música',
+    onRepeat: {
+      one: 'No repeat: {title}, de {artist}, {count} vez em um dia.',
+      other: 'No repeat: {title}, de {artist}, {count} vezes em um dia.',
+    },
+    personality: 'Sua personalidade musical',
+    devotee: 'Fã de carteirinha',
+    devoteeBody:
+      'Um artista dominou seu ano: {artist} ficou com {percent} das suas reproduções.',
+    explorer: 'Alma exploradora',
+    explorerBody: {
+      one: '{count} artista. Você nunca parou de procurar.',
+      other: '{count} artistas diferentes. Você nunca parou de procurar.',
+    },
+    nightOwl: 'Coruja da noite',
+    nightOwlBody: '{percent} da sua música tocou depois das 22h.',
+    earlyBird: 'Madrugador',
+    earlyBirdBody: '{percent} das suas reproduções foram antes das 10h.',
+    repeater: 'No repeat',
+    repeaterBody:
+      'Você ouviu cada música {times} vezes em média. Quando ama, ama.',
+    ritual: 'Ritual diário',
+    ritualBody: {
+      one: 'Música em {count} dia deste ano.',
+      other: 'Música em {count} dias deste ano.',
+    },
+    thatWas: 'Esse foi seu {year}',
+    replay: 'Rever',
+    credit: 'Slides do {name}, um projeto de código aberto',
+    previous: 'Slide anterior',
+    next: 'Próximo slide',
+  },
+  navidromePlays: {
+    title: 'Contar minhas reproduções do Navidrome',
+    hint: 'Adiciona o que {user} ouve no Navidrome às suas estatísticas e ao seu ano em música, verificado a cada 30 minutos.',
+    otherAccount:
+      'Outra conta já conta as reproduções deste login do Navidrome.',
+    checkNow: 'Verificar agora',
+    added: {
+      one: '{count} reprodução adicionada',
+      other: '{count} reproduções adicionadas',
+    },
+    lastChecked: 'Última verificação: {time}',
+    failed: 'Não foi possível atualizar suas reproduções do Navidrome.',
+    errors: {
+      unreachable:
+        'O Navidrome não respondeu. O Downtify tenta de novo a cada 30 minutos.',
+      login:
+        'O Navidrome recusou o login. Confira em Configurações > Navidrome.',
+      too_old:
+        'Este Navidrome não consegue compartilhar o histórico. É preciso a versão 0.64 ou mais recente.',
+      bad_answer:
+        'O endereço em Configurações > Navidrome não respondeu como o Navidrome.',
+      not_set_up: 'O Navidrome está desativado nas configurações.',
+    },
   },
   usage: {
     title: 'Armazenamento e uso',

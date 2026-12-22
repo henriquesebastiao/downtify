@@ -1330,7 +1330,7 @@ export default {
     loadFailed: 'Impossible de charger votre année en musique.',
     since: 'Depuis le {date}',
     sinceBody:
-      'Downtify compte les titres que vous écoutez depuis le {date} : votre année commence là.',
+      'La première écoute enregistrée date du {date} : votre année commence là.',
     emptyTitle: 'Aucune écoute en {year}',
     emptyBody:
       'Un titre compte une fois la moitié (ou quatre minutes) écoutée.',
@@ -1369,6 +1369,90 @@ export default {
     cardHeading: 'Mon {year} en musique',
     cardMinutes: 'minutes écoutées',
     imageAlt: 'Votre {year} en musique, en image',
+  },
+  yearStory: {
+    play: 'Lire mon année',
+    lede: 'Votre année en musique, directement depuis votre serveur. Touchez pour lancer.',
+    since: "Compté depuis le {date}, première écoute enregistrée de l'année.",
+    listenedFor: 'Cette année, vous avez écouté',
+    minutes: { one: 'minute', other: 'minutes' },
+    nonStopDays: {
+      one: 'Soit {count} jour de musique sans interruption.',
+      other: 'Soit {count} jours de musique sans interruption.',
+    },
+    nonStopHours: {
+      one: 'Soit {count} heure de musique sans interruption.',
+      other: 'Soit {count} heures de musique sans interruption.',
+    },
+    artistCount: { one: '{count} artiste', other: '{count} artistes' },
+    loudestMonth: 'a été votre mois le plus intense',
+    monthAlone: {
+      one: '{count} écoute rien que ce mois-là.',
+      other: '{count} écoutes rien que ce mois-là.',
+    },
+    topArtist: "Votre artiste de l'année",
+    hours: { one: '{count} heure', other: '{count} heures' },
+    shareOfYear: '{percent} de votre année',
+    topFive: 'Top 5',
+    topAlbums: 'Top 5 des albums',
+    howYouListened: "Votre façon d'écouter",
+    habits: 'Vos habitudes',
+    peakHour: 'Heure de pointe',
+    favouriteDay: 'Jour préféré',
+    days: { one: '{count} jour', other: '{count} jours' },
+    streakBody: "de musique d'affilée",
+    onRepeat: {
+      one: 'En boucle : {title} de {artist}, {count} fois en un jour.',
+      other: 'En boucle : {title} de {artist}, {count} fois en un jour.',
+    },
+    personality: 'Votre personnalité musicale',
+    devotee: 'Fidèle avant tout',
+    devoteeBody:
+      'Un artiste a dominé votre année : {artist}, avec {percent} de vos écoutes.',
+    explorer: 'En exploration',
+    explorerBody: {
+      one: "{count} artiste. Vous n'avez jamais cessé de chercher.",
+      other:
+        "{count} artistes différents. Vous n'avez jamais cessé de chercher.",
+    },
+    nightOwl: 'Oiseau de nuit',
+    nightOwlBody: '{percent} de vos écoutes ont eu lieu après 22 h.',
+    earlyBird: 'Lève-tôt',
+    earlyBirdBody: '{percent} de vos écoutes ont eu lieu avant 10 h.',
+    repeater: 'En boucle',
+    repeaterBody:
+      'Vous avez écouté chaque titre {times} fois en moyenne. Quand vous aimez, vous aimez.',
+    ritual: 'Rituel quotidien',
+    ritualBody: {
+      one: 'De la musique {count} jour cette année.',
+      other: 'De la musique {count} jours cette année.',
+    },
+    thatWas: "C'était votre {year}",
+    replay: 'Revoir',
+    credit: 'Diapositives de {name}, un projet open source',
+    previous: 'Diapositive précédente',
+    next: 'Diapositive suivante',
+  },
+  navidromePlays: {
+    title: 'Compter mes écoutes Navidrome',
+    hint: 'Ajoute ce que {user} écoute dans Navidrome à vos statistiques et à votre année en musique, vérifié toutes les 30 minutes.',
+    otherAccount:
+      'Un autre compte compte déjà les écoutes de cet identifiant Navidrome.',
+    checkNow: 'Vérifier maintenant',
+    added: { one: '{count} écoute ajoutée', other: '{count} écoutes ajoutées' },
+    lastChecked: 'Dernière vérification : {time}',
+    failed: 'Impossible de mettre à jour vos écoutes Navidrome.',
+    errors: {
+      unreachable:
+        "Navidrome n'a pas répondu. Downtify réessaie toutes les 30 minutes.",
+      login:
+        'Navidrome a refusé la connexion. Vérifiez-la dans Paramètres > Navidrome.',
+      too_old:
+        'Ce Navidrome ne peut pas partager son historique. Il faut la version 0.64 ou plus récente.',
+      bad_answer:
+        "L'adresse dans Paramètres > Navidrome n'a pas répondu comme Navidrome.",
+      not_set_up: 'Navidrome est désactivé dans les paramètres.',
+    },
   },
   usage: {
     title: 'Stockage et utilisation',
