@@ -396,7 +396,7 @@ export default {
     startAgain: '重新开始',
     startTitle: '开始任务',
     ratingsHint:
-      '像 dztnr 一样，按歌曲在 Deezer 上的热度给 Navidrome 中的歌曲打 0–5 星。星级属于设置中的 Navidrome 账号。',
+      '按歌曲在 Deezer 或 YouTube Music 上的热度给 Navidrome 中的歌曲打 0–5 星。星级属于设置中的 Navidrome 账号。',
     ratingsNeedNavidrome: '在设置中开启 Navidrome 后才能给歌曲打星。',
     ratingsSaveFailed: '无法保存评分选项',
     start: '开始',
@@ -441,7 +441,7 @@ export default {
     sectionPausedShort: '已暂停',
     sectionQueued: '排队中，第 {position} 位',
     sectionLoudness: '响度',
-    sectionRatings: '来自 Deezer 的评分',
+    sectionRatings: '星级评分',
     sectionArtistPictures: '艺术家图片',
     sharpenHint:
       '当艺人的某个服务有明显更清晰的图片时，用它替换过小、空白或形状不对的艺人照片和横幅。你自己选择或上传的图片绝不会被改动。',
@@ -2706,10 +2706,10 @@ export default {
     lyricsSyncedOnly: '仅限同步歌词',
     lyricsSyncedOnlyHint:
       '跳过没有时间轴的歌词，改问下一个来源。“升级音乐库”也会把只有纯文本歌词的歌曲算作缺少歌词。找到同步歌词后会替换它们，文件自身的标签里也会写入。',
-    ratingsGroup: '来自 Deezer 的评分',
+    ratingsGroup: '星级评分',
     ratingsMoved: '已移到维护',
     ratingsMovedHint:
-      '用 Deezer 给歌曲评分现在在维护页面有自己的面板，与其他资料库任务放在一起。',
+      '星级评分现在在维护页面有自己的面板，与其他资料库任务放在一起。',
     ratingsOpenMaintenance: '打开维护',
     loudnessMoved: '已移到维护',
     loudnessMovedHint:
@@ -2717,6 +2717,11 @@ export default {
     doctorMoved: '已移到维护',
     doctorMovedHint:
       '检查音乐库中的问题（重复、残留文件、损坏的歌曲）现在是维护页面上的“医生”部分，位于其他音乐库任务旁边。',
+    ratingsSource: '热度来源',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music 会将每首歌的播放量与该艺人或专辑最热门的歌曲比较。',
     ratingsRepeat: '重复',
     ratingsRepeatOff: '关闭',
     ratingsRepeatDaily: '每天',
@@ -2738,23 +2743,32 @@ export default {
     ratingsReading: '正在读取你的 Navidrome 曲库…',
     ratingsProgress: '{done} / {total} 首歌曲',
     ratingsLast:
-      '上次运行 {when}：已评分 {rated} 首，已跳过 {skipped} 首，在 Deezer 上未找到 {notFound} 首',
+      '上次运行 {when}：已评分 {rated} 首，已跳过 {skipped} 首，在 {source} 上未找到 {notFound} 首',
     ratingsLastPreview:
-      '预览 {when}：将评分 {rated} 首，跳过 {skipped} 首，在 Deezer 上未找到 {notFound} 首',
+      '预览 {when}：将评分 {rated} 首，跳过 {skipped} 首，在 {source} 上未找到 {notFound} 首',
     ratingsStopped: '已停止',
     ratingsNext: '下次运行 {when}',
     ratingsNextSoon: '下次运行将在一小时内',
     ratingsNever: '尚未运行',
     ratingsFailedDeezer:
       'Deezer 几分钟内都没有响应。已打的星级会保留，下次运行会从这次停下的地方继续。',
+    ratingsFailedDeezerClosed:
+      'Deezer 已关闭其公开 API，因此星级评分无法读取歌曲的热度。计划运行会等待，并在 Deezer 恢复响应后重新开始。',
     ratingsFailedNavidrome: 'Navidrome 错误：{message}',
     ratingsFailed: '评分运行失败：{message}',
     ratingsNotConfigured: '请先保存 Navidrome 登录信息。',
     ratingsBusy: '已有评分任务正在运行。',
     ratingsColSong: '歌曲',
     ratingsColRank: 'Deezer 热度',
+    ratingsColPlays: '播放量',
+    ratingsConfirmTitle: '要重新为所有歌曲评分吗？',
+    ratingsConfirmBody:
+      '“跳过已有星级的歌曲”已关闭，因此你自己打的星级也会被替换。此操作无法撤销。',
+    ratingsConfirmRun: '为所有歌曲评分',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music 没有响应，或其响应无法读取。已打的星级会保留，下次运行将从这次停下的地方继续。',
     ratingsColStars: '星级',
-    ratingsUnmatched: '在 Deezer 上未找到（{count}）',
+    ratingsUnmatched: '在 {source} 上未找到（{count}）',
     ratingsFirstRows: '显示前 {count} 首歌曲。',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -3433,6 +3447,7 @@ export default {
     event_watch_failing: '关注项无法读取，或已恢复',
     event_disk_space: '磁盘快满了：下载已暂停或已恢复',
     event_memory: '内存偏高：大任务先等待',
+    event_deezer: 'Deezer 关闭了公开 API，或再次响应',
     event_maintenance: '维护：任务在排队、无法启动，或因重启而停止',
     event_spotify: 'Spotify 更改了播放器：已自动修复，或已失效',
   },
@@ -4626,5 +4641,13 @@ export default {
       recheck_running: '已有重新检查正在运行。',
       failed: '出了点问题。',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer 已关闭其公开 API',
+    body: 'Deezer 搜索、排行榜、Deezer 链接、Deezer 艺人关注、来自 Deezer 的专辑曲目列表和来自 Deezer 的星级评分已暂停。其他功能照常运行。',
+    nextTry: 'Downtify 将在 {time} 再次询问 Deezer。',
+    hide: '隐藏',
+    useYouTube: '改用 YouTube Music 评分',
+    useYouTubeDone: '星级评分现在使用 YouTube Music',
   },
 }

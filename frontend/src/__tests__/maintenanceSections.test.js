@@ -74,6 +74,9 @@ vi.mock('/src/model/auth', async () => {
 })
 vi.mock('/src/model/ui', () => ({ useUi: () => ({ toast: () => {} }) }))
 vi.mock('/src/model/api', () => ({ default: {} }))
+vi.mock('/src/model/settings', () => ({
+  useSettingsManager: () => ({ settings: { value: {} } }),
+}))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ hash: '' }),
   useRouter: () => ({ afterEach: () => () => {} }),

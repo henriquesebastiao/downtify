@@ -92,6 +92,17 @@ Im Log steht `Spotify changed the fetchPlaylist query; using its new code …`, 
 
 Hat der Player diese Abfrage gar nicht mehr, steht im Log `Spotify refuses the … query and no new code was found`, und die Benachrichtigung meldet „Reading Spotify is broken“. Dann scheitern Spotify-Playlists, Beobachtungen und Künstlerseiten, bis ein Downtify-Update Spotifys Änderung nachzieht. Ein gelernter Code wird nur statt des integrierten Codes verwendet, den er ersetzt hat; ein Update mit neueren Codes verwendet also diese.
 
+## Deezer-Funktionen funktionieren nicht mehr
+
+Deezer hat angekündigt, im Januar 2027 den Zugriff auf seine öffentliche API (`api.deezer.com`) für Apps ohne Konto zu beenden. Downtify liest diese API ohne Konto, daher funktioniert ab diesem Tag Folgendes nicht mehr:
+
+- Deezer-Suche, die Deezer-Charts und eingefügte Deezer-Links;
+- der Deezer-Teil von Künstlerbeobachtungen (YouTube Music und MusicBrainz funktionieren weiter) und Albumtitellisten von Deezer;
+- Sternbewertungen von Deezer. Du kannst sie auf [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) umstellen und weitermachen;
+- Deemix-Downloads, die sich mit deiner eigenen ARL anmelden, den Song aber zuerst über die öffentliche API nachschlagen.
+
+Antwortet Deezer zweimal hintereinander, dass es eine Anmeldung möchte, gilt seine API für Downtify als geschlossen. Ein Hinweis oben auf jeder Seite sagt das, die [Benachrichtigung](features/notifications.md) **Deezer** wird einmal gesendet, diese Funktionen antworten mit `Deezer has closed its public API` statt mit einer leeren Liste, Künstlerbeobachtungen überspringen Deezer und geplante Sternbewertungsläufe mit Deezer warten. Danach fragt Downtify Deezer einmal pro Stunde. Sobald es antwortet, startet alles von selbst wieder und die Benachrichtigung meldet „answers again“.
+
 ## „Could not find a YouTube match for '…'“
 
 Weder YouTube Music noch normales YouTube lieferten ein Ergebnis, das die Prüfungen des Abgleichs bestand — Titel ähnlich der Quelle, mindestens ein gemeinsamer Künstler, keine Karaoke-/Cover-/Live-/anderssprachige Version und eine Länge innerhalb von 30 Sekunden zu Spotify. Siehe [So funktioniert es](how-it-works.md#fallback-to-standard-youtube).

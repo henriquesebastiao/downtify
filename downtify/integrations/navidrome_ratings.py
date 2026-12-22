@@ -1,4 +1,5 @@
-"""Gives Navidrome songs 0-5 stars from their Deezer popularity.
+"""Gives Navidrome songs 0-5 stars from how popular they are on Deezer
+or YouTube Music.
 
 The star scale and the options are ported from dztnr
 (https://github.com/scatolo/dztnr), itself a fork of sptnr
@@ -28,7 +29,8 @@ SOFTWARE.
 
 The first half of the module is pure: the star tables, the options
 sanitiser and the repeat-schedule rule. :class:`RatingRun` walks the
-library and rates songs from Deezer.
+library and rates songs from Deezer, or from their plays on YouTube Music
+(:mod:`downtify.integrations.ytmusic_popularity`).
 """
 
 from __future__ import annotations
@@ -41,7 +43,18 @@ from typing import Any, Optional
 from loguru import logger
 
 from downtify.integrations.navidrome import SubsonicError
+from downtify.integrations.ytmusic_popularity import (
+    LookupStopped,
+    NoAnswer,
+    PlayCounts,
+    SongKey,
+    YTMusicUnavailable,
+    is_various,
+    stars_from_plays,
+    title_key,
+)
 from downtify.metadata import deezer
+from downtify.sources import providers
 
 #: Subsonic error code for "not found" (a song or album removed mid-run).
 SUBSONIC_NOT_FOUND = 70
@@ -55,6 +68,7 @@ DEFAULTS: dict[str, Any] = {
     'skip_rated': True,
     'skip_starred': False,
     'grading': 'absolute',
+    'source': 'deezer',
 }
 
 #: Repeat choice -> days between runs (0 means never repeat).
@@ -62,6 +76,18 @@ REPEAT_DAYS = {'off': 0, 'daily': 1, 'weekly': 7, 'monthly': 30}
 
 #: How a song's Deezer rank is turned into stars.
 GRADINGS = ('absolute', 'artist', 'album')
+
+#: Where a song's popularity comes from.
+SOURCES = ('deezer', 'youtube_music')
+
+#: Fewer counted songs than this say too little to compare an album's
+#: songs with each other: a lone single would always get 5 stars.
+MIN_ALBUM_SONGS = 3
+#: A song found by a search of its own with fewer plays than
+#: TINY_PLAYS, by an artist whose top song has over HUGE_TOP, is taken
+#: for a stray upload, not the song.
+TINY_PLAYS = 1000
+HUGE_TOP = 1_000_000
 
 #: Seconds to wait between Deezer calls.
 DEEZER_PAUSE = 0.2
@@ -93,6 +119,7 @@ def effective_settings(raw: Any) -> dict[str, Any]:
     data = raw if isinstance(raw, dict) else {}
     repeat = data.get('repeat')
     grading = data.get('grading')
+    source = data.get('source')
     return {
         'repeat': repeat
         if repeat in tuple(REPEAT_DAYS)
@@ -102,7 +129,21 @@ def effective_settings(raw: Any) -> dict[str, Any]:
             data.get('skip_starred', DEFAULTS['skip_starred'])
         ),
         'grading': grading if grading in GRADINGS else DEFAULTS['grading'],
+        'source': source if source in SOURCES else DEFAULTS['source'],
     }
+
+
+def grading_for(options: dict[str, Any]) -> str:
+    """The grading a run uses. YouTube Music has no worldwide one (film
+    songs have far more plays there than their fame elsewhere), so it
+    compares with the artist instead; the saved choice stays."""
+
+    if (
+        options['source'] == 'youtube_music'
+        and options['grading'] == 'absolute'
+    ):
+        return 'artist'
+    return options['grading']
 
 
 def stars_from_rank(rank: int) -> int:
@@ -199,6 +240,11 @@ class DeezerUnavailable(RuntimeError):
     """Deezer failed twice in a row; the run cannot go on."""
 
 
+class DeezerClosedForRatings(DeezerUnavailable):
+    """Deezer has closed its keyless API (see
+    :mod:`downtify.metadata.deezer_access`): no run can get ranks."""
+
+
 #: Why a song was skipped: it already had stars (with "skip rated"),
 #: it is starred (with "skip starred"), an earlier run that was cut off
 #: had already done its album, or it left the library during the run.
@@ -213,8 +259,13 @@ def _ignore(done: int, total: int, step: str) -> None:
     """Default progress callback: nothing listens."""
 
 
+def _song_key(song: dict[str, Any]) -> SongKey:
+    return title_key(song['title']), song.get('artist') or ''
+
+
 class RatingRun:
-    """One pass over the Navidrome library, rating songs from Deezer.
+    """One pass over the Navidrome library, rating songs from Deezer or
+    YouTube Music (the ``source`` option).
 
     A port of dztnr's walk. ``client`` is a
     :class:`downtify.integrations.navidrome.NavidromeClient`; ``options`` are the
@@ -233,6 +284,7 @@ class RatingRun:
         sleep: Callable[[float], None] = time.sleep,
         done_albums: Optional[set[str]] = None,
         album_done: Callable[[str], None] = lambda _album_id: None,
+        plays: Optional[PlayCounts] = None,
     ) -> None:
         self._client = client
         # Albums a previous run finished before it stopped: skipped, so
@@ -259,6 +311,10 @@ class RatingRun:
         # Reference ranks, kept even when None so they are not retried.
         self._artist_tops: dict[str, Optional[int]] = {}
         self._album_tops: dict[str, Optional[int]] = {}
+        # YouTube Music: the lookups, and the most plays read so far on
+        # each artist's own albums.
+        self._plays = plays
+        self._most_read: dict[str, int] = {}
 
     def run(self) -> dict[str, Any]:
         """Walk the library and rate it; return the summary."""
@@ -285,10 +341,16 @@ class RatingRun:
                     self._done, max(self._total, self._done), 'rating'
                 )
                 continue
+            unread = self._unread()
             self._rate_album(artist_name, album)
-            if not self._stopped:
+            # An album YouTube Music couldn't be read for is done again
+            # when this run is resumed.
+            if not self._stopped and self._unread() == unread:
                 self._album_done(album_id)
         return self._summary()
+
+    def _unread(self) -> int:
+        return self._plays.failures if self._plays else 0
 
     # -- the library pass ---------------------------------------------
 
@@ -315,13 +377,22 @@ class RatingRun:
     # -- the rating pass ----------------------------------------------
 
     def _rate_album(self, artist_name: str, album: dict[str, Any]) -> None:
+        if self._options['source'] == 'youtube_music':
+            try:
+                self._rate_album_by_plays(album)
+            except LookupStopped:
+                self._stopped = True
+            return
         for song in album['songs']:
             if self._cancelled():
                 self._stopped = True
                 return
             self._rate_song(artist_name, album, song)
-            self._done += 1
-            self._progress(self._done, max(self._total, self._done), 'rating')
+            self._song_done()
+
+    def _song_done(self) -> None:
+        self._done += 1
+        self._progress(self._done, max(self._total, self._done), 'rating')
 
     def _skip(self, reason: str, count: int = 1) -> None:
         self._skipped += count
@@ -344,17 +415,34 @@ class RatingRun:
         top = self._reference(artist_name, album)
         rank = self._song_rank(f'{album["artist"]} {song["title"]}')
         if rank is None:
-            self._not_found += 1
-            if len(self._unmatched) < EXAMPLES:
-                self._unmatched.append(
-                    f'{album["artist"]} – {album["name"]} – {song["title"]}'
-                )
+            self._miss(album, song)
             return
         stars = (
             stars_from_relative_rank(rank, top)
             if top
             else stars_from_rank(rank)
         )
+        self._give(album, song, rank, stars)
+
+    def _miss(self, album: dict[str, Any], song: dict[str, Any]) -> None:
+        """Count a song whose popularity isn't known; its stars stay."""
+
+        self._not_found += 1
+        if len(self._unmatched) < EXAMPLES:
+            self._unmatched.append(
+                f'{album["artist"]} – {album["name"]} – {song["title"]}'
+            )
+
+    def _give(
+        self,
+        album: dict[str, Any],
+        song: dict[str, Any],
+        number: int,
+        stars: int,
+    ) -> None:
+        """Save a song's stars (not in a preview) and note the change.
+        *number* is what they came from: a rank or plays."""
+
         if not self._preview and stars != song['rating']:
             try:
                 self._client.set_rating(song['id'], stars)
@@ -370,10 +458,126 @@ class RatingRun:
                 'artist': album['artist'],
                 'album': album['name'],
                 'title': song['title'],
-                'rank': rank,
+                'rank': number,
                 'stars': stars,
                 'was': song['rating'],
             })
+
+    # -- YouTube Music -------------------------------------------------
+
+    def _play_counts(self) -> PlayCounts:
+        if self._plays is None:
+            try:
+                client = providers.guest_ytm()
+            except Exception as exc:
+                raise YTMusicUnavailable(
+                    'YouTube Music is not answering'
+                ) from exc
+            self._plays = PlayCounts(
+                client, sleep=self._sleep, cancelled=self._cancelled
+            )
+        return self._plays
+
+    def _rate_album_by_plays(self, album: dict[str, Any]) -> None:
+        """Rate an album's songs from their plays. The album page is read
+        first (one request for all its songs), then what it lacks is
+        searched song by song."""
+
+        waiting = []
+        for song in album['songs']:
+            reason = self._skip_reason(song)
+            if reason is None:
+                waiting.append(song)
+            else:
+                self._skip(reason)
+                self._song_done()
+        if not waiting:
+            return
+        lookups = self._play_counts()
+        various = is_various(album['artist'])
+        counts = dict(
+            lookups.album(
+                album['artist'],
+                album['name'],
+                [
+                    (song['title'], song.get('artist') or '')
+                    for song in album['songs']
+                ],
+            )
+        )
+        if counts and not various:
+            artist = album['artist']
+            self._most_read[artist] = max(
+                self._most_read.get(artist, 0), *counts.values()
+            )
+        searched: set[SongKey] = set()
+        for song in waiting:
+            key = _song_key(song)
+            if key in counts or key in searched:
+                continue
+            searched.add(key)
+            found = lookups.song(
+                song.get('artist') or album['artist'],
+                song['title'],
+                song.get('duration') or 0,
+                album_artist='' if various else album['artist'],
+            )
+            if found:
+                counts[key] = found
+        for song in waiting:
+            if self._cancelled():
+                self._stopped = True
+                return
+            key = _song_key(song)
+            plays = counts.get(key)
+            top = (
+                self._top_plays(album, song, counts, various)
+                if plays
+                else None
+            )
+            stray = (
+                key in searched
+                and plays is not None
+                and plays < TINY_PLAYS
+                and (top or 0) > HUGE_TOP
+            )
+            if plays and top and not stray:
+                self._give(album, song, plays, stars_from_plays(plays, top))
+            else:
+                self._miss(album, song)
+            self._song_done()
+
+    def _top_plays(
+        self,
+        album: dict[str, Any],
+        song: dict[str, Any],
+        counts: dict[SongKey, int],
+        various: bool,
+    ) -> Optional[int]:
+        """The plays *song* is compared with: the album's top song, or
+        the artist's. When YouTube Music doesn't know the artist, the
+        album's if it has enough songs, else ``None``, as when the
+        artist couldn't be read."""
+
+        album_top = (
+            max(counts.values()) if len(counts) >= MIN_ALBUM_SONGS else None
+        )
+        if grading_for(self._options) == 'album' and album_top:
+            return album_top
+        lookups = self._play_counts()
+        try:
+            if not various:
+                top = lookups.artist_top(album['artist'])
+                if top:
+                    return max(top, self._most_read.get(album['artist'], 0))
+            own_artist = song.get('artist')
+            if own_artist and own_artist != album['artist']:
+                top = lookups.artist_top(own_artist)
+                if top:
+                    return top
+        except NoAnswer:
+            return None
+        return album_top
 
     # -- Deezer -------------------------------------------------------
 
@@ -412,6 +616,9 @@ class RatingRun:
                 data = deezer._get_json(url, **params)
                 failure = None
                 break
+            except deezer.DeezerClosed as exc:
+                logger.warning('ratings: {}', exc)
+                raise DeezerClosedForRatings(str(exc)) from exc
             except deezer.DeezerRefused as exc:
                 if exc.code not in DEEZER_RETRY_CODES:
                     data = {}
@@ -526,6 +733,7 @@ class RatingRun:
         return {
             'state': 'stopped' if self._stopped else 'done',
             'preview': self._preview,
+            'source': self._options['source'],
             'total': self._total,
             'rated': self._rated,
             'skipped': self._skipped,

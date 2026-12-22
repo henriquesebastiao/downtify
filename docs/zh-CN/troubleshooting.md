@@ -92,6 +92,17 @@ Downtify 以未登录状态读取 Spotify，就像 Spotify 自己的网页播放
 
 如果播放器里已经完全没有这个查询，日志会显示 `Spotify refuses the … query and no new code was found`，通知会显示"Reading Spotify is broken"。这时 Spotify 播放列表、关注项和艺人页面都会失败，直到 Downtify 更新跟上 Spotify 的变化。学到的代码只会替代它所取代的那个内置代码，所以带有更新代码的版本会使用新代码。
 
+## Deezer 功能停止工作
+
+Deezer 宣布将于 2027 年 1 月停止无账号应用访问其公开 API（`api.deezer.com`）。Downtify 无账号读取该 API，因此从那天起以下功能将停止工作：
+
+- Deezer 搜索、Deezer 排行榜和粘贴的 Deezer 链接；
+- 艺人关注中的 Deezer 部分（YouTube Music 和 MusicBrainz 继续工作）以及来自 Deezer 的专辑曲目列表；
+- 来自 Deezer 的星级评分。你可以将其切换到 [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) 继续使用；
+- Deemix 下载：它用你自己的 ARL 登录，但会先在公开 API 中查找歌曲。
+
+当 Deezer 连续两次回答需要登录时，Downtify 就认为其 API 已关闭。每个页面顶部会显示提示，**Deezer** [通知](features/notifications.md)只发送一次，这些功能会返回 `Deezer has closed its public API` 而不是空列表，艺人关注会跳过 Deezer，计划的 Deezer 星级评分运行会等待。之后 Downtify 每小时询问 Deezer 一次。一旦它回应，所有功能会自动恢复，通知会显示“answers again”。
+
 ## 提示“找不到与‘…’匹配的 YouTube 视频”
 
 YouTube Music 和普通 YouTube 都没有返回通过匹配检查的结果。检查条件包括标题与原曲相似、至少有一位艺人相同、不是卡拉 OK/翻唱/现场/其他语言版本，且时长与 Spotify 版本相差不超过 30 秒。详见[工作原理](how-it-works.md#fallback-to-standard-youtube)。

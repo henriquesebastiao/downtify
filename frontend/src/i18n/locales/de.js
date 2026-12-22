@@ -439,7 +439,7 @@ export default {
     startAgain: 'Neu starten',
     startTitle: 'Aufgabe starten',
     ratingsHint:
-      'Gibt deinen Songs in Navidrome 0–5 Sterne nach ihrer Beliebtheit bei Deezer, wie dztnr. Die Sterne gehören dem Navidrome-Konto aus den Einstellungen.',
+      'Gibt deinen Songs in Navidrome 0–5 Sterne nach ihrer Beliebtheit bei Deezer oder YouTube Music. Die Sterne gehören dem Navidrome-Konto aus den Einstellungen.',
     ratingsNeedNavidrome:
       'Schalte Navidrome in den Einstellungen ein, um deinen Songs Sterne zu geben.',
     ratingsSaveFailed:
@@ -489,7 +489,7 @@ export default {
     sectionPausedShort: 'Pausiert',
     sectionQueued: 'Wartet, Nr. {position}',
     sectionLoudness: 'Lautstärke',
-    sectionRatings: 'Bewertungen von Deezer',
+    sectionRatings: 'Sternbewertungen',
     sectionArtistPictures: 'Künstlerbilder',
     sharpenHint:
       'Ersetzt kleine, leere oder falsch geformte Künstlerfotos und -banner durch deutlich schärfere, wenn einer der Dienste des Künstlers eines hat. Bilder, die du selbst gewählt oder hochgeladen hast, bleiben unberührt.',
@@ -2963,10 +2963,10 @@ export default {
     lyricsSyncedOnly: 'Nur zeitsynchrone Songtexte',
     lyricsSyncedOnlyHint:
       'Songtexte ohne Zeitstempel werden übersprungen, stattdessen wird der nächste Anbieter gefragt. „Bibliothek verbessern“ zählt dann Titel mit nur einfachem Text als fehlend. Synchronisierte Texte ersetzen sie dann, auch in den Tags der Datei selbst.',
-    ratingsGroup: 'Bewertungen von Deezer',
+    ratingsGroup: 'Sternbewertungen',
     ratingsMoved: 'In die Wartung verschoben',
     ratingsMovedHint:
-      'Das Bewerten deiner Songs über Deezer hat jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
+      'Sternbewertungen haben jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
     ratingsOpenMaintenance: 'Wartung öffnen',
     loudnessMoved: 'In die Wartung verschoben',
     loudnessMovedHint:
@@ -2974,6 +2974,11 @@ export default {
     doctorMoved: 'In die Wartung verschoben',
     doctorMovedHint:
       'Die Prüfung deiner Bibliothek auf Probleme (Duplikate, Reste, kaputte Songs) ist jetzt der Abschnitt Doktor auf der Wartungsseite, neben den anderen Bibliotheksaufgaben.',
+    ratingsSource: 'Beliebtheit von',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music vergleicht die Wiedergaben jedes Songs mit dem Top-Song des Künstlers oder Albums.',
     ratingsRepeat: 'Wiederholen',
     ratingsRepeatOff: 'Aus',
     ratingsRepeatDaily: 'Jeden Tag',
@@ -2995,23 +3000,32 @@ export default {
     ratingsReading: 'Deine Navidrome-Bibliothek wird gelesen…',
     ratingsProgress: '{done} von {total} Songs',
     ratingsLast:
-      'Letzter Durchlauf {when}: {rated} bewertet, {skipped} übersprungen, {notFound} auf Deezer nicht gefunden',
+      'Letzter Durchlauf {when}: {rated} bewertet, {skipped} übersprungen, {notFound} auf {source} nicht gefunden',
     ratingsLastPreview:
-      'Vorschau {when}: {rated} würden bewertet, {skipped} übersprungen, {notFound} auf Deezer nicht gefunden',
+      'Vorschau {when}: {rated} würden bewertet, {skipped} übersprungen, {notFound} auf {source} nicht gefunden',
     ratingsStopped: 'Angehalten',
     ratingsNext: 'Nächster Durchlauf {when}',
     ratingsNextSoon: 'Nächster Durchlauf innerhalb der nächsten Stunde',
     ratingsNever: 'Noch nicht ausgeführt',
     ratingsFailedDeezer:
       'Deezer hat mehrere Minuten nicht geantwortet. Bereits vergebene Sterne bleiben erhalten, und der nächste Lauf macht dort weiter, wo dieser aufgehört hat.',
+    ratingsFailedDeezerClosed:
+      'Deezer hat seine öffentliche API geschlossen, daher können die Sternbewertungen die Beliebtheit der Songs nicht lesen. Geplante Durchläufe warten und starten wieder, sobald Deezer antwortet.',
     ratingsFailedNavidrome: 'Navidrome-Fehler: {message}',
     ratingsFailed: 'Der Bewertungslauf ist fehlgeschlagen: {message}',
     ratingsNotConfigured: 'Speichere zuerst die Navidrome-Anmeldung.',
     ratingsBusy: 'Ein Bewertungslauf läuft bereits.',
     ratingsColSong: 'Song',
     ratingsColRank: 'Deezer-Beliebtheit',
+    ratingsColPlays: 'Wiedergaben',
+    ratingsConfirmTitle: 'Alle Songs neu bewerten?',
+    ratingsConfirmBody:
+      '„Songs mit Sternen überspringen“ ist aus, daher werden auch die Sterne ersetzt, die du selbst vergeben hast. Das lässt sich nicht rückgängig machen.',
+    ratingsConfirmRun: 'Alle Songs bewerten',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music hat nicht geantwortet oder die Antworten waren nicht lesbar. Bereits vergebene Sterne bleiben, und der nächste Durchlauf macht dort weiter, wo dieser aufgehört hat.',
     ratingsColStars: 'Sterne',
-    ratingsUnmatched: 'Auf Deezer nicht gefunden ({count})',
+    ratingsUnmatched: 'Auf {source} nicht gefunden ({count})',
     ratingsFirstRows: 'Die ersten {count} Songs werden angezeigt.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -3743,6 +3757,8 @@ export default {
     event_disk_space:
       'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
     event_memory: 'Speicher ist knapp: große Aufgaben warten',
+    event_deezer:
+      'Deezer hat seine öffentliche API geschlossen oder antwortet wieder',
     event_maintenance:
       'Wartung: eine Aufgabe wartet, kann nicht starten oder wurde durch einen Neustart beendet',
     event_spotify:
@@ -5047,5 +5063,13 @@ export default {
       recheck_running: 'Eine erneute Prüfung läuft bereits.',
       failed: 'Etwas ist schiefgelaufen.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer hat seine öffentliche API geschlossen',
+    body: 'Deezer-Suche, Charts, Deezer-Links, Deezer-Künstlerbeobachtungen, Albumtitellisten von Deezer und Sternbewertungen von Deezer sind pausiert. Alles andere funktioniert wie gewohnt.',
+    nextTry: 'Downtify fragt Deezer um {time} erneut.',
+    hide: 'Ausblenden',
+    useYouTube: 'YouTube Music für Bewertungen nutzen',
+    useYouTubeDone: 'Sternbewertungen nutzen jetzt YouTube Music',
   },
 }

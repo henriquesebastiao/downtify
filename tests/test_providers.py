@@ -4061,6 +4061,29 @@ def test_playlist_play_counts_are_empty_when_the_request_fails(monkeypatch):
     assert providers._playlist_play_counts('VLPLshelf123') == {}
 
 
+def test_playlist_play_counts_with_a_client_raises():
+    fake = _FakeYTMWithPlays({}, {}, error=ConnectionError('down'))
+    with pytest.raises(ConnectionError):
+        providers.playlist_play_counts('PLshelf123', fake)
+
+
+def test_guest_client_ignores_cookies(monkeypatch):
+    made = []
+
+    def client(**kwargs):
+        made.append(kwargs)
+        return object()
+
+    monkeypatch.setattr(providers, '_guest_client', None)
+    monkeypatch.setattr(providers, 'YTMusic', client)
+    monkeypatch.setattr(
+        providers, '_cookies_file_state', lambda: ('/c.txt', 1, 1)
+    )
+    assert providers.guest_ytm() is providers.guest_ytm()
+    assert len(made) == 1
+    assert 'auth' not in made[0]
+
+
 def _top_songs_client(response=None, error=None):
     artist_data = {
         'name': 'Mica Ferreira',

@@ -339,7 +339,9 @@ def ratings_summary(
         fields.append(('Skipped', _share(count(result['skipped']), total)))
     if count(result.get('not_found')):
         fields.append((
-            'Not found on Deezer',
+            'Not found on YouTube Music'
+            if result.get('source') == 'youtube_music'
+            else 'Not found on Deezer',
             _share(count(result['not_found']), total),
         ))
     fields.append(('Library', f'{total:,} songs'))

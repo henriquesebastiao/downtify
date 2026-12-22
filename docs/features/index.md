@@ -90,7 +90,7 @@ On a computer, the sidebar keeps the Downtify logo at the top and **Settings**, 
 | [SoundCloud](soundcloud.md)                 | Paste SoundCloud track links, and use SoundCloud as an audio source for songs missing elsewhere                       |
 | [Deemix](deemix.md)                         | Use your own Deemix server and Deezer account as an audio source                                                      |
 | [slskd & Navidrome](slskd-navidrome.md)     | Download from Soulseek through slskd, mirror playlists into Navidrome, and track playlist downloads                   |
-| [Ratings from Deezer](navidrome-ratings.md) | Give your Navidrome songs 0–5 stars from how popular they are on Deezer                                               |
+| [Star ratings](navidrome-ratings.md) | Give your Navidrome songs 0–5 stars from how popular they are on Deezer or YouTube Music                                               |
 | [Aurral](aurral.md)                         | Let Aurral use Downtify as a download source: it asks, Downtify downloads, Aurral files the result in its own library |
 
 ## Server & accounts

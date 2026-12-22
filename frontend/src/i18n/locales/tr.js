@@ -424,7 +424,7 @@ export default {
     startAgain: 'Yeniden başlat',
     startTitle: 'İş başlat',
     ratingsHint:
-      'Navidrome’daki şarkılarına Deezer’daki popülerliğine göre 0–5 yıldız verir, tıpkı dztnr gibi. Yıldızlar Ayarlar’daki Navidrome hesabına aittir.',
+      'Navidrome’daki şarkılarına Deezer veya YouTube Music’teki popülerliğine göre 0–5 yıldız verir. Yıldızlar Ayarlar’daki Navidrome hesabına aittir.',
     ratingsNeedNavidrome:
       'Şarkılarına yıldız vermek için Ayarlar’da Navidrome’u aç.',
     ratingsSaveFailed: 'Puanlama seçenekleri kaydedilemedi',
@@ -474,7 +474,7 @@ export default {
     sectionPausedShort: 'Duraklatıldı',
     sectionQueued: 'Sırada, #{position}',
     sectionLoudness: 'Ses düzeyi',
-    sectionRatings: 'Deezer puanları',
+    sectionRatings: 'Yıldız puanları',
     sectionArtistPictures: 'Sanatçı görselleri',
     sharpenHint:
       'Küçük, boş veya yanlış biçimli sanatçı fotoğraflarını ve afişlerini, sanatçının hizmetlerinden birinde belirgin biçimde daha keskin biri varsa onunla değiştirir. Kendi seçtiğin veya yüklediğin görsellere asla dokunulmaz.',
@@ -2874,10 +2874,10 @@ export default {
     lyricsSyncedOnly: 'Yalnızca zaman eşlemeli şarkı sözleri',
     lyricsSyncedOnlyHint:
       'Zaman damgası olmayan sözleri atlar ve sonraki sağlayıcıya sorar. Kitaplığı yükselt de yalnızca düz sözü olan parçaları sözsüz sayar. Senkronize sözler bunların yerini alır, dosyanın kendi etiketlerinde de.',
-    ratingsGroup: "Deezer'dan puanlar",
+    ratingsGroup: 'Yıldız puanları',
     ratingsMoved: 'Bakım’a taşındı',
     ratingsMovedHint:
-      'Şarkılarını Deezer ile puanlama artık Bakım sayfasında, diğer kitaplık işlerinin yanında kendi panelinde.',
+      'Yıldız puanları artık Bakım sayfasında, diğer kitaplık işlerinin yanında kendi panelinde.',
     ratingsOpenMaintenance: 'Bakım’ı aç',
     loudnessMoved: 'Bakım’a taşındı',
     loudnessMovedHint:
@@ -2885,6 +2885,11 @@ export default {
     doctorMoved: 'Bakım’a taşındı',
     doctorMovedHint:
       'Kitaplığındaki sorunların denetimi (kopyalar, artıklar, bozuk şarkılar) artık Bakım sayfasında, diğer kitaplık işlerinin yanında Doktor bölümünde.',
+    ratingsSource: 'Popülerlik kaynağı',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music her şarkının dinlenmesini sanatçının veya albümün en çok dinlenen şarkısıyla karşılaştırır.',
     ratingsRepeat: 'Tekrarla',
     ratingsRepeatOff: 'Kapalı',
     ratingsRepeatDaily: 'Her gün',
@@ -2906,23 +2911,32 @@ export default {
     ratingsReading: 'Navidrome kitaplığın okunuyor…',
     ratingsProgress: '{done} / {total} şarkı',
     ratingsLast:
-      'Son çalıştırma {when}: {rated} puanlandı, {skipped} atlandı, {notFound} Deezer’da bulunamadı',
+      'Son çalıştırma {when}: {rated} puanlandı, {skipped} atlandı, {notFound} {source} üzerinde bulunamadı',
     ratingsLastPreview:
-      'Önizleme {when}: {rated} puanlanacak, {skipped} atlanacak, {notFound} Deezer’da bulunamadı',
+      'Önizleme {when}: {rated} puanlanacak, {skipped} atlanacak, {notFound} {source} üzerinde bulunamadı',
     ratingsStopped: 'Durduruldu',
     ratingsNext: 'Sonraki çalıştırma {when}',
     ratingsNextSoon: 'Sonraki çalıştırma bir saat içinde',
     ratingsNever: 'Henüz çalıştırılmadı',
     ratingsFailedDeezer:
       'Deezer birkaç dakika yanıt vermedi. Daha önce verilen yıldızlar korunur ve sonraki çalıştırma bunun durduğu yerden devam eder.',
+    ratingsFailedDeezerClosed:
+      "Deezer herkese açık API'sini kapattı, bu yüzden yıldız puanları şarkıların popülerliğini okuyamıyor. Zamanlanmış çalıştırmalar bekler ve Deezer yanıt verdiğinde yeniden başlar.",
     ratingsFailedNavidrome: 'Navidrome hatası: {message}',
     ratingsFailed: 'Puanlama başarısız oldu: {message}',
     ratingsNotConfigured: 'Önce Navidrome girişini kaydet.',
     ratingsBusy: 'Bir puanlama zaten çalışıyor.',
     ratingsColSong: 'Şarkı',
     ratingsColRank: 'Deezer popülerliği',
+    ratingsColPlays: 'Dinlenme',
+    ratingsConfirmTitle: 'Tüm şarkılar yeniden puanlansın mı?',
+    ratingsConfirmBody:
+      '“Yıldızı olan şarkıları atla” kapalı, bu yüzden kendi verdiğin yıldızlar da değişir. Bu geri alınamaz.',
+    ratingsConfirmRun: 'Tüm şarkıları puanla',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music yanıt vermedi veya yanıtları okunamadı. Verilmiş yıldızlar korunur ve sonraki çalıştırma bunun kaldığı yerden devam eder.',
     ratingsColStars: 'Yıldız',
-    ratingsUnmatched: 'Deezer’da bulunamayanlar ({count})',
+    ratingsUnmatched: '{source} üzerinde bulunamayanlar ({count})',
     ratingsFirstRows: 'İlk {count} şarkı gösteriliyor.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -3644,6 +3658,8 @@ export default {
     event_disk_space:
       'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
     event_memory: 'Bellek dolu: ağır işler bekliyor',
+    event_deezer:
+      "Deezer herkese açık API'sini kapattı ya da yeniden yanıt veriyor",
     event_maintenance:
       'Bakım: bir iş sırasını bekliyor, başlayamıyor ya da yeniden başlatma onu durdurdu',
     event_spotify:
@@ -4942,5 +4958,13 @@ export default {
       recheck_running: 'Bir yeniden kontrol zaten çalışıyor.',
       failed: 'Bir şeyler ters gitti.',
     },
+  },
+  deezerClosed: {
+    title: "Deezer herkese açık API'sini kapattı",
+    body: "Deezer araması, listeler, Deezer bağlantıları, Deezer üzerinden sanatçı takibi, Deezer'dan albüm parça listeleri ve Deezer'dan yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.",
+    nextTry: "Downtify Deezer'a saat {time} sularında yeniden soracak.",
+    hide: 'Gizle',
+    useYouTube: 'Puanlar için YouTube Music kullan',
+    useYouTubeDone: 'Yıldız puanları artık YouTube Music kullanıyor',
   },
 }

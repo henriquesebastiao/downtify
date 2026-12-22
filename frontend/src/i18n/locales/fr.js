@@ -440,7 +440,7 @@ export default {
     startAgain: 'Relancer',
     startTitle: 'Lancer un travail',
     ratingsHint:
-      'Donne à vos morceaux dans Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer, comme dztnr. Les étoiles appartiennent au compte Navidrome des Réglages.',
+      'Donne à vos morceaux dans Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer ou YouTube Music. Les étoiles appartiennent au compte Navidrome des Réglages.',
     ratingsNeedNavidrome:
       'Activez Navidrome dans les Réglages pour donner des étoiles à vos morceaux.',
     ratingsSaveFailed: 'Impossible d’enregistrer les options de notes',
@@ -490,7 +490,7 @@ export default {
     sectionPausedShort: 'En pause',
     sectionQueued: 'En attente, nº {position}',
     sectionLoudness: 'Volume sonore',
-    sectionRatings: 'Notes de Deezer',
+    sectionRatings: 'Notes en étoiles',
     sectionArtistPictures: "Images d'artistes",
     sharpenHint:
       "Remplace les photos et bannières d'artiste petites, vides ou de mauvaise forme par d'autres nettement plus nettes quand l'un des services de l'artiste en a. Les images que vous avez choisies ou envoyées vous-même ne sont jamais touchées.",
@@ -2952,10 +2952,10 @@ export default {
     lyricsSyncedOnly: 'Paroles synchronisées uniquement',
     lyricsSyncedOnlyHint:
       'Ignore les paroles sans horodatage et interroge le fournisseur suivant. Améliorer la bibliothèque compte alors les titres n’ayant que des paroles simples comme sans paroles. Les paroles synchronisées les remplacent, y compris dans les tags du fichier.',
-    ratingsGroup: 'Notes depuis Deezer',
+    ratingsGroup: 'Notes en étoiles',
     ratingsMoved: 'Déplacé dans Maintenance',
     ratingsMovedHint:
-      'Noter vos morceaux avec Deezer a maintenant son propre panneau sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
+      'Les notes en étoiles ont maintenant leur propre panneau sur la page Maintenance, à côté des autres tâches de la bibliothèque.',
     ratingsOpenMaintenance: 'Ouvrir Maintenance',
     loudnessMoved: 'Déplacé dans Maintenance',
     loudnessMovedHint:
@@ -2963,6 +2963,11 @@ export default {
     doctorMoved: 'Déplacé dans Maintenance',
     doctorMovedHint:
       'La recherche de problèmes dans votre bibliothèque (doublons, restes, morceaux abîmés) est maintenant la section Docteur de la page Maintenance, à côté des autres tâches de la bibliothèque.',
+    ratingsSource: 'Popularité selon',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music compare les écoutes de chaque morceau à celles du morceau le plus écouté de l’artiste ou de l’album.',
     ratingsRepeat: 'Répéter',
     ratingsRepeatOff: 'Désactivé',
     ratingsRepeatDaily: 'Tous les jours',
@@ -2984,23 +2989,32 @@ export default {
     ratingsReading: 'Lecture de ta bibliothèque Navidrome…',
     ratingsProgress: '{done} sur {total} morceaux',
     ratingsLast:
-      'Dernière exécution {when} : {rated} notés, {skipped} ignorés, {notFound} introuvables sur Deezer',
+      'Dernière exécution {when} : {rated} notés, {skipped} ignorés, {notFound} introuvables sur {source}',
     ratingsLastPreview:
-      'Aperçu {when} : {rated} seraient notés, {skipped} ignorés, {notFound} introuvables sur Deezer',
+      'Aperçu {when} : {rated} seraient notés, {skipped} ignorés, {notFound} introuvables sur {source}',
     ratingsStopped: 'Arrêtée',
     ratingsNext: 'Prochaine exécution {when}',
     ratingsNextSoon: "Prochaine exécution dans l'heure",
     ratingsNever: 'Pas encore exécutée',
     ratingsFailedDeezer:
       'Deezer n’a pas répondu pendant plusieurs minutes. Les étoiles déjà attribuées sont conservées, et la prochaine exécution reprend là où celle-ci s’est arrêtée.',
+    ratingsFailedDeezerClosed:
+      'Deezer a fermé son API publique : les notes en étoiles ne peuvent donc plus lire la popularité des titres. Les exécutions planifiées attendent et reprennent dès que Deezer répond.',
     ratingsFailedNavidrome: 'Erreur Navidrome : {message}',
     ratingsFailed: 'La notation a échoué : {message}',
     ratingsNotConfigured: "Enregistre d'abord la connexion à Navidrome.",
     ratingsBusy: 'Une notation est déjà en cours.',
     ratingsColSong: 'Morceau',
     ratingsColRank: 'Popularité sur Deezer',
+    ratingsColPlays: 'Écoutes',
+    ratingsConfirmTitle: 'Noter à nouveau tous les morceaux ?',
+    ratingsConfirmBody:
+      '« Ignorer les morceaux qui ont déjà des étoiles » est désactivé : les étoiles que vous avez mises vous-même seront aussi remplacées. C’est irréversible.',
+    ratingsConfirmRun: 'Noter tous les morceaux',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music n’a pas répondu ou ses réponses étaient illisibles. Les étoiles déjà données sont conservées et la prochaine exécution reprend là où celle-ci s’est arrêtée.',
     ratingsColStars: 'Étoiles',
-    ratingsUnmatched: 'Introuvables sur Deezer ({count})',
+    ratingsUnmatched: 'Introuvables sur {source} ({count})',
     ratingsFirstRows: 'Affichage des {count} premiers morceaux.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -3730,6 +3744,7 @@ export default {
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_memory: 'Mémoire presque pleine : les gros travaux attendent',
+    event_deezer: 'Deezer a fermé son API publique, ou répond à nouveau',
     event_maintenance:
       'Maintenance : un travail attend son tour, ne peut pas démarrer ou a été arrêté par un redémarrage',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
@@ -5033,5 +5048,13 @@ export default {
       recheck_running: 'Une revérification est déjà en cours.',
       failed: 'Un problème est survenu.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer a fermé son API publique',
+    body: 'La recherche Deezer, les classements, les liens Deezer, le suivi d’artistes via Deezer, les listes de titres d’albums de Deezer et les notes en étoiles de Deezer sont en pause. Tout le reste fonctionne normalement.',
+    nextTry: 'Downtify interrogera à nouveau Deezer à {time}.',
+    hide: 'Masquer',
+    useYouTube: 'Utiliser YouTube Music pour les notes',
+    useYouTubeDone: 'Les notes en étoiles utilisent maintenant YouTube Music',
   },
 }

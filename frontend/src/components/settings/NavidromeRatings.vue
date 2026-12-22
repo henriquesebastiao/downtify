@@ -1,11 +1,7 @@
 <template>
   <div class="flex flex-col gap-3 px-5 py-4">
     <div class="flex flex-wrap items-center gap-2">
-      <UiButton
-        variant="primary"
-        :disabled="busy"
-        @click="ratings.start(false)"
-      >
+      <UiButton variant="primary" :disabled="busy" @click="run">
         {{ t('settings.ratingsRun') }}
       </UiButton>
       <UiButton :disabled="busy" @click="ratings.start(true)">
@@ -43,7 +39,7 @@
               {{ t('settings.ratingsColSong') }}
             </th>
             <th class="px-2 py-2 text-right font-semibold whitespace-nowrap">
-              {{ t('settings.ratingsColRank') }}
+              {{ view.numberHeading }}
             </th>
             <th class="px-2 py-2 text-right font-semibold whitespace-nowrap">
               {{ t('settings.ratingsColStars') }}
@@ -57,7 +53,7 @@
               <span class="block text-muted">{{ row.artist }}</span>
             </td>
             <td class="tabular px-2 py-2 text-right whitespace-nowrap">
-              {{ Number(row.rank).toLocaleString() }}
+              {{ view.formatNumber(row.rank) }}
             </td>
             <td class="tabular px-2 py-2 text-right whitespace-nowrap">
               {{ row.was }} → {{ row.stars }}
@@ -72,7 +68,12 @@
 
     <details v-if="view.unmatched.length" class="text-[13px]">
       <summary class="cursor-pointer text-fg-3">
-        {{ t('settings.ratingsUnmatched', { count: view.unmatchedCount }) }}
+        {{
+          t('settings.ratingsUnmatched', {
+            count: view.unmatchedCount,
+            source: view.sourceName,
+          })
+        }}
       </summary>
       <ul class="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto text-muted">
         <li v-for="(line, i) in view.unmatched" :key="i" class="break-words">
@@ -87,7 +88,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 
 import { useI18n } from '/src/i18n'
-import { useNavidromeRatings } from '/src/lib/navidromeRatings'
+import { confirmRun, useNavidromeRatings } from '/src/lib/navidromeRatings'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'
 
@@ -101,6 +102,10 @@ const { t } = useI18n()
 const ratings = useNavidromeRatings(() => props.options)
 const view = ratings.view
 const busy = computed(() => view.value.running || ratings.starting.value)
+
+async function run() {
+  if (await confirmRun(props.options)) ratings.start(false)
+}
 
 onMounted(ratings.refresh)
 onBeforeUnmount(ratings.dispose)

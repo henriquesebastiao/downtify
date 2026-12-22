@@ -13,7 +13,10 @@ const api = vi.hoisted(() => ({
   getQueueState: vi.fn(),
   resumeQueue: vi.fn(),
   onMessage: vi.fn(),
+  startMaintenance: vi.fn(),
 }))
+const confirm = vi.hoisted(() => vi.fn())
+const ratings = vi.hoisted(() => ({ options: {} }))
 const admin = vi.hoisted(() => ({ value: true }))
 const toast = vi.hoisted(() => vi.fn())
 const control = vi.hoisted(() => ({ status: null }))
@@ -113,7 +116,15 @@ vi.mock('/src/model/auth', async () => {
   const { computed } = await import('vue')
   return { useAuth: () => ({ isAdmin: computed(() => admin.value) }) }
 })
-vi.mock('/src/model/ui', () => ({ useUi: () => ({ toast }) }))
+vi.mock('/src/model/ui', () => ({ useUi: () => ({ toast, confirm }) }))
+vi.mock('/src/model/settings', async () => {
+  const { ref } = await import('vue')
+  return {
+    useSettingsManager: () => ({
+      settings: ref({ navidrome_ratings: ratings.options }),
+    }),
+  }
+})
 vi.mock('/src/model/library', async () => {
   const { ref } = await import('vue')
   return {
@@ -590,5 +601,42 @@ describe('the server-wide control during Focus', () => {
     const html = await globalControl({ ...FOCUS, focus: false })
     expect(html).toContain('Resume downloads and watches')
     expect(html).not.toContain('Focus')
+  })
+})
+
+describe('starting the star ratings from the list', () => {
+  const startable = [
+    { kind: 'ratings', title: 'Star ratings', can_start: true },
+  ]
+  async function start(skipRated, answer) {
+    ratings.options = {
+      source: 'youtube_music',
+      grading: 'artist',
+      skip_rated: skipRated,
+    }
+    confirm.mockReset().mockResolvedValue(answer)
+    api.startMaintenance.mockResolvedValue({ data: {} })
+    const r = await page(view({ startable }))
+    const button = findAll(
+      r.root,
+      (n) => n.tag === 'button' && textOf(n).includes('Start')
+    )[0]
+    button.props.onClick()
+    await settle()
+  }
+
+  it('asks before it replaces stars set by hand', async () => {
+    await start(false, false)
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(api.startMaintenance).not.toHaveBeenCalled()
+
+    await start(false, true)
+    expect(api.startMaintenance).toHaveBeenCalledWith('ratings')
+  })
+
+  it('does not ask when songs with stars are skipped', async () => {
+    await start(true, false)
+    expect(confirm).not.toHaveBeenCalled()
+    expect(api.startMaintenance).toHaveBeenCalledWith('ratings')
   })
 })

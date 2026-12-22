@@ -106,7 +106,7 @@ export default {
       'features/server.md': '服务器设置',
       'features/outbound-proxy.md': '出站代理',
       'features/slskd-navidrome.md': 'slskd 与 Navidrome',
-      'features/navidrome-ratings.md': '来自 Deezer 的评分',
+      'features/navidrome-ratings.md': '星级评分',
       'features/aurral.md': 'Aurral',
       'features/spotify-companion.md': 'Spotify 伴侣扩展',
       'features/deemix.md': 'Deemix',

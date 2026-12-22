@@ -14,7 +14,9 @@ import { setLocale } from '../i18n'
 import { useUi } from '../model/ui'
 import {
   describeRatings,
+  needsConfirm,
   ratingChoices,
+  shownGrading,
   useNavidromeRatings,
 } from '../lib/navidromeRatings.js'
 
@@ -23,6 +25,7 @@ const OPTIONS = {
   skip_rated: true,
   skip_starred: false,
   grading: 'absolute',
+  source: 'deezer',
 }
 
 const job = (extra = {}) => ({
@@ -299,6 +302,9 @@ describe('describeRatings', () => {
     expect(failed('deezer_unreachable')).toBe(
       "Deezer didn't answer for several minutes. Stars already given are kept, and the next run carries on where this one stopped."
     )
+    expect(failed('deezer_closed')).toBe(
+      'Deezer has closed its public API, so star ratings can’t read song popularity. Scheduled runs wait and start again once Deezer answers.'
+    )
     expect(failed('navidrome_failed')).toBe('Navidrome error: boom')
     expect(failed('ratings_failed')).toBe('The ratings run failed: boom')
   })
@@ -356,5 +362,67 @@ describe('ratingChoices', () => {
       'artist',
       'album',
     ])
+  })
+})
+
+describe('YouTube Music as the source', () => {
+  beforeEach(() => setLocale('en'))
+
+  const fromYouTube = (last) => {
+    last.result.source = 'youtube_music'
+    return last
+  }
+
+  it('offers both sources, and no worldwide grading for YouTube Music', () => {
+    const t = (key) => key
+    const values = (...args) => ratingChoices(...args).map((c) => c.value)
+    expect(values('source', t)).toEqual(['deezer', 'youtube_music'])
+    expect(values('grading', t, 'deezer')).toEqual([
+      'absolute',
+      'artist',
+      'album',
+    ])
+    expect(values('grading', t, 'youtube_music')).toEqual(['artist', 'album'])
+  })
+
+  it('shows the grading a run uses, whatever is saved', () => {
+    const shown = (source, grading) => shownGrading({ source, grading })
+    expect(shown('deezer', 'absolute')).toBe('absolute')
+    expect(shown('youtube_music', 'absolute')).toBe('artist')
+    expect(shown('youtube_music', 'album')).toBe('album')
+  })
+
+  it('asks before a real run that replaces every star', () => {
+    const all = { ...OPTIONS, source: 'youtube_music', skip_rated: false }
+    expect(needsConfirm(all, false)).toBe(true)
+    expect(needsConfirm(all, true)).toBe(false)
+    expect(needsConfirm({ ...all, skip_rated: true }, false)).toBe(false)
+    expect(needsConfirm({ ...all, source: 'deezer' }, false)).toBe(false)
+  })
+
+  it('names the source of the last result, Deezer for an old one', () => {
+    const old = describeRatings({ job: null, last: finished() })
+    expect(old.lastText).toContain('1 not found on Deezer')
+    expect(old.source).toBe('deezer')
+    const last = fromYouTube(previewRun())
+    const view = describeRatings({ job: null, last })
+    expect(view.lastText).toContain('1 not found on YouTube Music')
+    expect(view.sourceName).toBe('YouTube Music')
+    expect(view.numberHeading).toBe('Plays')
+    expect(view.formatNumber(830_000_000)).toBe('830M')
+    const deezer = describeRatings({ job: null, last: previewRun() })
+    expect(deezer.numberHeading).toBe('Deezer popularity')
+    expect(deezer.formatNumber(1234567)).toBe((1234567).toLocaleString())
+  })
+
+  it('says when YouTube Music did not answer', () => {
+    const last = finished({
+      state: 'failed',
+      result: null,
+      error: { code: 'youtube_music_unreachable', message: 'x' },
+    })
+    expect(describeRatings({ job: null, last }).lastError).toContain(
+      "YouTube Music didn't answer"
+    )
   })
 })

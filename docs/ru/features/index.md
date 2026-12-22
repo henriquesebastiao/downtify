@@ -88,7 +88,7 @@ icon: lucide/sparkles
 | [SoundCloud](soundcloud.md) | Вставляйте ссылки на треки SoundCloud и используйте SoundCloud как источник аудио для песен, которых нет в других местах |
 | [Deemix](deemix.md) | Используйте свой сервер Deemix и аккаунт Deezer как источник аудио |
 | [slskd и Navidrome](slskd-navidrome.md) | Скачивайте из Soulseek через slskd, зеркальте плейлисты в Navidrome и отслеживайте загрузки плейлистов |
-| [Рейтинги из Deezer](navidrome-ratings.md) | Ставьте песням в Navidrome от 0 до 5 звёзд по их популярности в Deezer |
+| [Звёздные оценки](navidrome-ratings.md) | Ставьте песням в Navidrome от 0 до 5 звёзд по их популярности в Deezer или YouTube Music |
 | [Aurral](aurral.md) | Пусть Aurral использует Downtify как источник загрузок: он просит, Downtify скачивает, Aurral кладёт результат в свою библиотеку |
 
 ## Сервер и аккаунты

@@ -10,6 +10,11 @@ import pytest
 
 from downtify.integrations import navidrome_ratings
 from downtify.integrations.navidrome import SubsonicError
+from downtify.integrations.ytmusic_popularity import (
+    LookupStopped,
+    NoAnswer,
+    title_key,
+)
 from downtify.metadata import deezer
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -61,6 +66,7 @@ def test_effective_settings_defaults_and_bad_values():
         'skip_rated': True,
         'skip_starred': False,
         'grading': 'absolute',
+        'source': 'deezer',
     }
     assert navidrome_ratings.effective_settings({
         'repeat': 'hourly',
@@ -71,6 +77,7 @@ def test_effective_settings_defaults_and_bad_values():
         'skip_rated': False,
         'skip_starred': False,
         'grading': 'absolute',
+        'source': 'deezer',
     }
 
 
@@ -85,6 +92,7 @@ def test_effective_settings_keeps_valid_values_and_drops_unknown_keys():
         'skip_rated': True,
         'skip_starred': True,
         'grading': 'album',
+        'source': 'deezer',
     }
     assert navidrome_ratings.effective_settings('nope') == (
         navidrome_ratings.effective_settings(None)
@@ -877,3 +885,261 @@ def test_a_run_a_restart_cut_off_is_due_again_at_once(state):
     assert (
         navidrome_ratings.next_run_at({'repeat': 'monthly'}, last) == started
     )
+
+
+# --- YouTube Music -----------------------------------------------------------
+
+
+class FakePlays:
+    """Stands in for PlayCounts. ``albums`` maps an album name to
+    ``{title: plays}``, ``songs`` a title to plays, ``tops`` an artist to
+    the top song's plays."""
+
+    def __init__(self, albums=None, songs=None, tops=None, stop_at=None):
+        self.albums = albums or {}
+        self.songs = songs or {}
+        self.tops = tops or {}
+        self.stop_at = stop_at
+        self.unreadable = ()
+        self.failures = 0
+        self.calls = []
+
+    def album(self, artist, name, titles):
+        self.calls.append(('album', artist, name))
+        self.failures += name in self.unreadable
+        by = {title_key(title): one for title, one in titles}
+        return {
+            (title_key(title), by.get(title_key(title), '')): plays
+            for title, plays in self.albums.get(name, {}).items()
+        }
+
+    def song(self, artist, title, duration, album_artist=''):
+        if title == self.stop_at:
+            raise LookupStopped
+        self.calls.append(('song', artist, title, duration, album_artist))
+        return self.songs.get((title, artist), self.songs.get(title))
+
+    def artist_top(self, artist):
+        self.calls.append(('top', artist))
+        top = self.tops.get(artist)
+        if isinstance(top, Exception):
+            raise top
+        return top
+
+
+def plays_run(monkeypatch, client, plays, **kwargs):
+    def never(*_args, **_kwargs):
+        raise AssertionError('Deezer was asked')
+
+    monkeypatch.setattr(navidrome_ratings.deezer, '_get_json', never)
+    options = {
+        **navidrome_ratings.DEFAULTS,
+        'source': 'youtube_music',
+        **kwargs.pop('options', {}),
+    }
+    return navidrome_ratings.RatingRun(client, options, plays=plays, **kwargs)
+
+
+def test_source_defaults_to_deezer_and_bad_values_are_cleaned():
+    clean = navidrome_ratings.effective_settings
+    assert clean({})['source'] == 'deezer'
+    assert clean({'source': 'spotify'})['source'] == 'deezer'
+    assert clean({'source': 'youtube_music'})['source'] == 'youtube_music'
+
+
+@pytest.mark.parametrize(
+    ('source', 'saved', 'used'),
+    [
+        ('deezer', 'absolute', 'absolute'),
+        ('youtube_music', 'absolute', 'artist'),
+        ('youtube_music', 'album', 'album'),
+    ],
+)
+def test_worldwide_becomes_artist_only_for_youtube_music(source, saved, used):
+    options = navidrome_ratings.effective_settings({
+        'source': source,
+        'grading': saved,
+    })
+    assert options['grading'] == saved
+    assert navidrome_ratings.grading_for(options) == used
+
+
+def test_youtube_music_rates_against_the_artist(monkeypatch):
+    plays = {'A': 1000, 'B': 250, 'C': 50, 'D': 10, 'E': 5, 'F': 1}
+    client = FakeClient(one_album(*[song(t, t) for t in plays]))
+    fake = FakePlays(albums={'Views': plays}, tops={'Drake': 1000})
+    result = plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [
+        ('A', 5),
+        ('B', 5),
+        ('C', 4),
+        ('D', 3),
+        ('E', 2),
+        ('F', 1),
+    ]
+    assert result['source'] == 'youtube_music'
+    assert result['rated'] == 6
+    assert result['changes'][1]['rank'] == 250
+
+
+def test_the_artists_own_album_can_hold_a_bigger_hit(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A'), song('b', 'B')))
+    fake = FakePlays(
+        albums={'Views': {'A': 4000, 'B': 900}}, tops={'Drake': 1000}
+    )
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 5), ('b', 4)]
+
+
+def test_album_comparison_uses_the_album_top(monkeypatch):
+    client = FakeClient(one_album(song('b', 'B')))
+    options = {'grading': 'album'}
+    fake = FakePlays(
+        albums={'Views': {'A': 1000, 'B': 300, 'C': 1}},
+        tops={'Drake': 100_000},
+    )
+    plays_run(monkeypatch, client, fake, options=options).run()
+    assert client.set_calls == [('b', 5)]
+
+    # Two counted songs say too little: the artist's top song decides.
+    client = FakeClient(one_album(song('b', 'B')))
+    fake.albums = {'Views': {'A': 1000, 'B': 300}}
+    plays_run(monkeypatch, client, fake, options=options).run()
+    assert client.set_calls == [('b', 1)]
+
+
+def test_fully_skipped_album_makes_no_request(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A', rating=3)))
+    fake = FakePlays()
+    result = plays_run(monkeypatch, client, fake).run()
+    assert fake.calls == []
+    assert result['skipped_by']['already_rated'] == 1
+    assert client.set_calls == []
+
+
+def test_missing_track_is_searched_by_itself(monkeypatch):
+    found = {**song('b', 'B'), 'artist': 'Wizkid', 'duration': 180}
+    client = FakeClient(one_album(song('a', 'A'), found))
+    fake = FakePlays(
+        albums={'Views': {'A': 1000}}, songs={'B': 60}, tops={'Drake': 1000}
+    )
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 5), ('b', 4)]
+    assert ('song', 'Wizkid', 'B', 180, 'Drake') in fake.calls
+
+
+@pytest.mark.parametrize(
+    ('count', 'top', 'given'),
+    [
+        (999, 1_000_001, []),
+        (1000, 1_000_001, [('a', 1)]),
+        (999, 5000, [('a', 4)]),
+    ],
+)
+def test_tiny_count_beside_a_huge_artist_is_not_found(
+    monkeypatch, count, top, given
+):
+    client = FakeClient(one_album(song('a', 'A')))
+    fake = FakePlays(songs={'A': count}, tops={'Drake': top})
+    result = plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == given
+    assert result['not_found'] == (0 if given else 1)
+
+
+def test_lone_single_without_artist_top_is_not_found(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A')))
+    fake = FakePlays(albums={'Views': {'A': 1000}})
+    result = plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == []
+    assert result['unmatched'] == ['Drake – Views – A']
+
+    # Three counted songs are enough to compare with each other.
+    fake.albums = {'Views': {'A': 100, 'B': 1000, 'C': 5}}
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 4)]
+
+
+def test_various_artists_uses_each_songs_artist(monkeypatch):
+    songs = [
+        {**song('a', 'A'), 'artist': 'Abba'},
+        {**song('b', 'B'), 'artist': 'Blur'},
+    ]
+    client = FakeClient(one_album(*songs, artist='Various Artists'))
+    fake = FakePlays(
+        albums={'Views': {'A': 100, 'B': 100}},
+        tops={'Abba': 100, 'Blur': 10_000, 'Various Artists': 1},
+    )
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 5), ('b', 3)]
+
+
+def test_unknown_album_artist_falls_back_to_the_songs_artist(monkeypatch):
+    songs = [{**song('a', 'A'), 'artist': 'Arijit Singh'}]
+    client = FakeClient(one_album(*songs, artist='Some Films Ltd'))
+    fake = FakePlays(
+        albums={'Views': {'A': 100}}, tops={'Arijit Singh': 10_000}
+    )
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 3)]
+
+
+def test_stop_midway_does_not_mark_the_album_done(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A'), song('b', 'B')))
+    fake = FakePlays(songs={'A': 5}, tops={'Drake': 5}, stop_at='B')
+    done = []
+    result = plays_run(monkeypatch, client, fake, album_done=done.append).run()
+    assert result['state'] == 'stopped'
+    assert done == []
+
+
+def test_youtube_music_preview_writes_nothing(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A', rating=2)))
+    fake = FakePlays(albums={'Views': {'A': 100}}, tops={'Drake': 100})
+    result = plays_run(
+        monkeypatch,
+        client,
+        fake,
+        preview=True,
+        options={'skip_rated': False},
+    ).run()
+    assert client.set_calls == []
+    assert (result['changes'][0]['was'], result['changes'][0]['stars']) == (
+        2,
+        5,
+    )
+
+
+def test_a_failed_artist_lookup_gives_no_stars(monkeypatch):
+    # Against each other these would get 5 stars, whatever the artist's
+    # real hits have.
+    client = FakeClient(one_album(*[song(t, t) for t in 'ABC']))
+    fake = FakePlays(
+        albums={'Views': {'A': 1000, 'B': 900, 'C': 800}},
+        tops={'Drake': NoAnswer()},
+    )
+    result = plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == []
+    assert result['not_found'] == 3
+
+
+def test_an_album_that_could_not_be_read_is_not_marked_done(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A')))
+    fake = FakePlays()
+    fake.unreadable = ('Views',)
+    done = []
+    plays_run(monkeypatch, client, fake, album_done=done.append).run()
+    assert done == []
+
+
+def test_same_title_by_two_artists_is_searched_for_each(monkeypatch):
+    songs = [
+        {**song('a', 'Hello'), 'artist': 'Adele'},
+        {**song('b', 'Hello'), 'artist': 'Tiny'},
+    ]
+    client = FakeClient(one_album(*songs, artist='Various Artists'))
+    fake = FakePlays(
+        songs={('Hello', 'Adele'): 3000, ('Hello', 'Tiny'): 2},
+        tops={'Adele': 3000, 'Tiny': 900},
+    )
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 5), ('b', 1)]

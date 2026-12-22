@@ -106,7 +106,7 @@ export default {
       'features/server.md': '서버 설정',
       'features/outbound-proxy.md': '아웃바운드 프록시',
       'features/slskd-navidrome.md': 'slskd와 Navidrome',
-      'features/navidrome-ratings.md': 'Deezer 별점',
+      'features/navidrome-ratings.md': '별점',
       'features/aurral.md': 'Aurral',
       'features/spotify-companion.md': 'Spotify 동반 확장',
       'features/deemix.md': 'Deemix',

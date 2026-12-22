@@ -133,6 +133,7 @@ const settings = ref({
     skip_rated: true,
     skip_starred: false,
     grading: 'absolute',
+    source: 'deezer',
   },
   organize_by_artist: true,
   cache_cover_art: false,

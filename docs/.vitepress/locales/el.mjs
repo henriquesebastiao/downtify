@@ -108,7 +108,7 @@ export default {
       'features/server.md': 'Ρυθμίσεις διακομιστή',
       'features/outbound-proxy.md': 'Εξερχόμενος διακομιστής μεσολάβησης',
       'features/slskd-navidrome.md': 'slskd και Navidrome',
-      'features/navidrome-ratings.md': 'Βαθμολογίες από το Deezer',
+      'features/navidrome-ratings.md': 'Βαθμολογίες με αστέρια',
       'features/aurral.md': 'Aurral',
       'features/spotify-companion.md': 'Συνοδευτικό Spotify',
       'features/deemix.md': 'Deemix',

@@ -424,7 +424,7 @@ export default {
     startAgain: 'Старт отново',
     startTitle: 'Стартирай задача',
     ratingsHint:
-      'Дава на песните ви в Navidrome от 0 до 5 звезди според популярността им в Deezer, като dztnr. Звездите принадлежат на акаунта в Navidrome от Настройки.',
+      'Дава на песните ви в Navidrome от 0 до 5 звезди според популярността им в Deezer или YouTube Music. Звездите принадлежат на акаунта в Navidrome от Настройки.',
     ratingsNeedNavidrome:
       'Включете Navidrome в Настройки, за да давате звезди на песните си.',
     ratingsSaveFailed: 'Опциите за оценки не можаха да се запазят',
@@ -473,7 +473,7 @@ export default {
     sectionPausedShort: 'На пауза',
     sectionQueued: 'На опашката, №{position}',
     sectionLoudness: 'Сила на звука',
-    sectionRatings: 'Оценки от Deezer',
+    sectionRatings: 'Оценки със звезди',
     sectionArtistPictures: 'Снимки на изпълнители',
     sharpenHint:
       'Заменя малки, празни или с грешна форма снимки и банери на изпълнители с ясно по-рязки, когато някоя от услугите на изпълнителя има такива. Снимки, които сте избрали или качили сами, никога не се пипат.',
@@ -2878,10 +2878,10 @@ export default {
     lyricsSyncedOnly: 'Само синхронизирани текстове',
     lyricsSyncedOnlyHint:
       'Пропуска текстове без времеви маркери и пита следващия доставчик. Тогава „Подобряване на библиотеката“ брои песни само с обикновен текст като липсващи. Синхронизираният текст ги заменя, и в таговете на самия файл.',
-    ratingsGroup: 'Оценки от Deezer',
+    ratingsGroup: 'Оценки със звезди',
     ratingsMoved: 'Преместено в Поддръжка',
     ratingsMovedHint:
-      'Оценяването на песните от Deezer вече има собствен панел на страницата Поддръжка, до другите задачи с библиотеката.',
+      'Оценките със звезди вече имат собствен панел на страницата Поддръжка, до другите задачи с библиотеката.',
     ratingsOpenMaintenance: 'Отвори Поддръжка',
     loudnessMoved: 'Преместено в Поддръжка',
     loudnessMovedHint:
@@ -2889,6 +2889,11 @@ export default {
     doctorMoved: 'Преместено в Поддръжка',
     doctorMovedHint:
       'Проверката на библиотеката за проблеми (дубликати, остатъци, повредени песни) вече е в секцията Доктор на страницата Поддръжка, до другите задачи за библиотеката.',
+    ratingsSource: 'Популярност от',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music сравнява слушанията на всяка песен с най-слушаната песен на изпълнителя или албума.',
     ratingsRepeat: 'Повтаряне',
     ratingsRepeatOff: 'Изключено',
     ratingsRepeatDaily: 'Всеки ден',
@@ -2910,23 +2915,32 @@ export default {
     ratingsReading: 'Четене на библиотеката ти в Navidrome…',
     ratingsProgress: '{done} от {total} песни',
     ratingsLast:
-      'Последно пускане {when}: {rated} оценени, {skipped} пропуснати, {notFound} не са намерени в Deezer',
+      'Последно пускане {when}: {rated} оценени, {skipped} пропуснати, {notFound} не са намерени в {source}',
     ratingsLastPreview:
-      'Преглед {when}: {rated} биха били оценени, {skipped} пропуснати, {notFound} не са намерени в Deezer',
+      'Преглед {when}: {rated} биха били оценени, {skipped} пропуснати, {notFound} не са намерени в {source}',
     ratingsStopped: 'Спряно',
     ratingsNext: 'Следващо пускане {when}',
     ratingsNextSoon: 'Следващо пускане до един час',
     ratingsNever: 'Още не е пускано',
     ratingsFailedDeezer:
       'Deezer не отговори няколко минути. Вече дадените звезди остават, а следващото пускане продължава оттам, където спря това.',
+    ratingsFailedDeezerClosed:
+      'Deezer затвори публичния си API, затова звездните оценки не могат да прочетат популярността на песните. Планираните изпълнения изчакват и започват отново, щом Deezer отговори.',
     ratingsFailedNavidrome: 'Грешка от Navidrome: {message}',
     ratingsFailed: 'Оценяването не успя: {message}',
     ratingsNotConfigured: 'Първо запази входа в Navidrome.',
     ratingsBusy: 'Вече тече оценяване.',
     ratingsColSong: 'Песен',
     ratingsColRank: 'Популярност в Deezer',
+    ratingsColPlays: 'Слушания',
+    ratingsConfirmTitle: 'Да се оценят ли отново всички песни?',
+    ratingsConfirmBody:
+      '„Пропускане на песни със звезди“ е изключено, затова ще бъдат заменени и звездите, които сте задали сами. Това не може да се отмени.',
+    ratingsConfirmRun: 'Оценяване на всички песни',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music не отговори или отговорите му не можаха да бъдат прочетени. Вече дадените звезди се запазват, а следващото пускане продължава оттам, докъдето е стигнало това.',
     ratingsColStars: 'Звезди',
-    ratingsUnmatched: 'Не са намерени в Deezer ({count})',
+    ratingsUnmatched: 'Не са намерени в {source} ({count})',
     ratingsFirstRows: 'Показани са първите {count} песни.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -3650,6 +3664,7 @@ export default {
     event_disk_space:
       'Дискът е почти пълен: изтеглянията на пауза или продължени',
     event_memory: 'Паметта е почти пълна: тежките задачи чакат',
+    event_deezer: 'Deezer затвори публичния си API или отговаря отново',
     event_maintenance:
       'Поддръжка: задача чака реда си, не може да започне или е спряна от рестарт',
     event_spotify: 'Spotify промени плейъра си: поправено само или счупено',
@@ -4940,5 +4955,13 @@ export default {
       recheck_running: 'Проверка вече върви.',
       failed: 'Нещо се обърка.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer затвори публичния си API',
+    body: 'Търсенето в Deezer, класациите, връзките към Deezer, следенето на изпълнители чрез Deezer, списъците с песни на албуми от Deezer и звездните оценки от Deezer са на пауза. Всичко останало работи както обикновено.',
+    nextTry: 'Downtify ще пита Deezer отново в {time}.',
+    hide: 'Скрий',
+    useYouTube: 'Използвай YouTube Music за оценките',
+    useYouTubeDone: 'Оценките със звезди вече използват YouTube Music',
   },
 }

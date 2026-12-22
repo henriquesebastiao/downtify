@@ -41,6 +41,8 @@ import httpx
 from loguru import logger
 
 from downtify.downloads.naming import file_name_key, title_key
+from downtify.metadata import deezer_access
+from downtify.metadata.deezer_access import DeezerClosed
 from downtify.sources import providers
 from downtify.tagging.album_artist import album_artist_fields
 
@@ -240,21 +242,7 @@ def _search_rows(text: str, limit: int) -> list[Any]:
     must not remember any of this as an answer.
     """
 
-    try:
-        resp = httpx.get(
-            _SEARCH_URL, params={'q': text, 'limit': limit}, timeout=_TIMEOUT
-        )
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:
-        logger.opt(exception=True).debug('Deezer artist search failed')
-        raise ValueError('Could not reach Deezer') from exc
-    if not isinstance(data, dict):
-        raise ValueError('Deezer sent an unexpected answer')
-    if data.get('error'):
-        logger.debug('Deezer refused the artist search: {}', data['error'])
-        raise ValueError('Deezer refused the request')
-    return data.get('data') or []
+    return _get_json(_SEARCH_URL, q=text, limit=limit).get('data') or []
 
 
 def search_artist(query: str, limit: int = 10) -> list[dict[str, Any]]:
@@ -385,24 +373,9 @@ def related_artists(artist_id: str, limit: int = 20) -> list[dict[str, Any]]:
     no related artists for this one".
     """
 
-    try:
-        resp = httpx.get(
-            _RELATED_URL.format(artist_id=artist_id),
-            params={'limit': max(1, limit)},
-            timeout=_TIMEOUT,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:
-        logger.opt(exception=True).debug(
-            'Deezer related-artists fetch failed for {}', artist_id
-        )
-        raise ValueError('Could not reach Deezer') from exc
-    if not isinstance(data, dict):
-        raise ValueError('Deezer sent an unexpected answer')
-    if data.get('error'):
-        logger.debug('Deezer refused the related artists: {}', data['error'])
-        raise ValueError('Deezer refused the request')
+    data = _get_json(
+        _RELATED_URL.format(artist_id=artist_id), limit=max(1, limit)
+    )
 
     related: list[dict[str, Any]] = []
     for row in data.get('data') or []:
@@ -454,22 +427,7 @@ def find_track_preview(
     wanted_title = title_key(title)
     if not wanted_artist or not wanted_title:
         return ''
-    try:
-        resp = httpx.get(
-            _TRACK_SEARCH_URL,
-            params={'q': f'{artist} {title}', 'limit': 25},
-            timeout=_TIMEOUT,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:
-        logger.opt(exception=True).debug('Deezer track search failed')
-        raise ValueError('Could not reach Deezer') from exc
-    if not isinstance(data, dict):
-        raise ValueError('Deezer sent an unexpected answer')
-    if data.get('error'):
-        logger.debug('Deezer refused the track search: {}', data['error'])
-        raise ValueError('Deezer refused the request')
+    data = _get_json(_TRACK_SEARCH_URL, q=f'{artist} {title}', limit=25)
 
     matches = []
     for row in data.get('data') or []:
@@ -510,19 +468,7 @@ def find_track_cover(artist: str, title: str, px: int) -> str:
     wanted_title = title_key(title)
     if not wanted_artist or not wanted_title:
         return ''
-    try:
-        resp = httpx.get(
-            _TRACK_SEARCH_URL,
-            params={'q': f'{artist} {title}', 'limit': 25},
-            timeout=_TIMEOUT,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:
-        logger.opt(exception=True).debug('Deezer track search failed')
-        raise ValueError('Could not reach Deezer') from exc
-    if not isinstance(data, dict) or data.get('error'):
-        raise ValueError('Deezer refused the request')
+    data = _get_json(_TRACK_SEARCH_URL, q=f'{artist} {title}', limit=25)
     for row in data.get('data') or []:
         if not isinstance(row, dict):
             continue
@@ -635,19 +581,7 @@ def _chart_payload(limit: int) -> dict[str, Any]:
     chart.
     """
 
-    try:
-        resp = httpx.get(_CHART_URL, params={'limit': limit}, timeout=_TIMEOUT)
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:
-        logger.opt(exception=True).debug('Deezer chart fetch failed')
-        raise ValueError('Could not reach Deezer') from exc
-    if not isinstance(data, dict):
-        raise ValueError('Deezer sent an unexpected answer')
-    if data.get('error'):
-        logger.debug('Deezer refused the chart request: {}', data['error'])
-        raise ValueError('Deezer refused the request')
-    return data
+    return _get_json(_CHART_URL, limit=limit)
 
 
 def _chart_track_song(row: dict[str, Any]) -> Optional[dict[str, Any]]:
@@ -857,17 +791,28 @@ class DeezerRefused(ValueError):
 def _get_json(url: str, **params: Any) -> dict[str, Any]:
     """A Deezer REST GET, or raise :class:`ValueError`.
 
-    A refusal raises :class:`DeezerRefused` (a ``ValueError``).
+    A refusal raises :class:`DeezerRefused` (a ``ValueError``), and
+    once Deezer has closed its keyless API, :class:`DeezerClosed` (also
+    a ``ValueError``, see :mod:`downtify.metadata.deezer_access`) - then
+    without asking Deezer, except for one request an hour.
 
     Same "HTTP 200 but an ``error`` object instead of data" trap as
     :func:`_search_rows` - an invalid id, a rate limit, all read this
-    way rather than as an HTTP error status.
+    way rather than as an HTTP error status. Every ``api.deezer.com``
+    request goes through here.
     """
 
+    deezer_access.before_request()
     try:
         resp = httpx.get(url, params=params or None, timeout=_TIMEOUT)
+        if deezer_access.shut_status(getattr(resp, 'status_code', 200)):
+            logger.debug('Deezer wants a sign-in for {}', url)
+            if deezer_access.note_shut():
+                raise DeezerClosed()
         resp.raise_for_status()
         data = resp.json()
+    except DeezerClosed:
+        raise
     except Exception as exc:
         logger.opt(exception=True).debug('Deezer request failed: {}', url)
         raise ValueError('Could not reach Deezer') from exc
@@ -876,11 +821,14 @@ def _get_json(url: str, **params: Any) -> dict[str, Any]:
     if data.get('error'):
         logger.debug('Deezer refused {}: {}', url, data['error'])
         error = data['error']
+        if deezer_access.shut_error(error) and deezer_access.note_shut():
+            raise DeezerClosed()
         code = error.get('code') if isinstance(error, dict) else 0
         raise DeezerRefused(
             'Deezer refused the request',
             code if isinstance(code, int) else 0,
         )
+    deezer_access.note_ok()
     return data
 
 
