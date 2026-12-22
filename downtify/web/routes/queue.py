@@ -2,6 +2,9 @@
 
 * ``GET  /api/queue``, ``DELETE /api/queue``, ``DELETE /api/queue/item``
   and ``DELETE /api/queue/completed`` (drop finished jobs only)
+* ``GET  /api/queue/missing``, ``DELETE /api/queue/missing`` (``{song_ids}``:
+  off the list, a watch goes on trying them) and ``POST
+  /api/queue/missing/restore``
 * ``GET  /api/queue/state``, ``POST /api/queue/pause`` and ``POST
   /api/queue/resume`` (``{paused, focus, state, active}``: a paused queue
   starts nothing new and lets running downloads finish - ``state`` is
@@ -21,6 +24,7 @@ from typing import (
 
 from fastapi import (
     APIRouter,
+    Body,
     Depends,
     Query,
     Request,
@@ -93,33 +97,89 @@ async def queue_still_missing(request: Request) -> dict[str, Any]:
     return await asyncio.to_thread(_still_missing_for, request)
 
 
-def _still_missing_for(request: Request) -> dict[str, Any]:
+@router.delete('/api/queue/missing')
+async def remove_still_missing(
+    request: Request, song_ids: list[str] = Body(embed=True)
+) -> dict[str, int]:
+    """Take *song_ids* off the "Still missing" list. A failed queue job
+    is forgotten. A watch goes on trying its song as seldom as before,
+    without listing it again. One's own (every one for an admin)."""
+
+    return await asyncio.to_thread(_remove_missing, request, song_ids)
+
+
+@router.post('/api/queue/missing/restore')
+async def restore_still_missing(request: Request) -> dict[str, int]:
+    """List the watches' removed songs again."""
+
+    def restore() -> int:
+        db = state.monitor_db
+        if db is None:
+            return 0
+        return db.history.restore_failures(_own_watches(request))
+
+    return {'restored': await asyncio.to_thread(restore)}
+
+
+def _own_watches(request: Request) -> dict[int, dict[str, Any]]:
+    """The watches whose missing songs *request* sees, by id."""
+
+    db = state.monitor_db
+    if db is None:
+        return {}
+    owner = (
+        None
+        if deps.request_is_admin(request)
+        else deps.request_user_id(request)
+    )
+    return {
+        watch.id: {'id': watch.id, 'name': watch.name, 'kind': watch.kind}
+        for watch in db.list_playlists(owner)
+        if watch.kind != KIND_PODCAST
+    }
+
+
+def _own_failed_jobs(request: Request) -> list[Any]:
+    """The saved failed queue jobs *request* sees."""
+
+    store = state.pending_downloads
+    if store is None:
+        return []
     admin = deps.request_is_admin(request)
     user_id = deps.request_user_id(request)
-    watches: dict[int, dict[str, Any]] = {}
+    try:
+        return [
+            row
+            for row in store.failed_rows()
+            if admin or (user_id and user_id in row.user_ids)
+        ]
+    except Exception:
+        logger.exception('Could not read the saved failed downloads')
+        return []
+
+
+def _remove_missing(request: Request, song_ids: list[str]) -> dict[str, int]:
+    wanted = {str(sid) for sid in song_ids if sid}
+    listed = {s['song_id'] for s in _still_missing_for(request)['songs']}
+    jobs = {row.song_id for row in _own_failed_jobs(request)} & wanted
+    for song_id in jobs:
+        job = state.download_jobs.get(song_id)
+        if job is not None and job.get('status') == 'error':
+            del state.download_jobs[song_id]
+    download_service.drop_failed(jobs)
+    db = state.monitor_db
+    if db is not None:
+        db.history.dismiss_failures(_own_watches(request), wanted)
+    return {'removed': len(wanted & listed)}
+
+
+def _still_missing_for(request: Request) -> dict[str, Any]:
+    watches = _own_watches(request)
     watch_rows: list[dict[str, Any]] = []
     db = state.monitor_db
     if db is not None:
-        for watch in db.list_playlists(None if admin else user_id):
-            if watch.kind == KIND_PODCAST:
-                continue
-            watches[watch.id] = {
-                'id': watch.id,
-                'name': watch.name,
-                'kind': watch.kind,
-            }
         watch_rows = db.history.all_failures(watches)
-    queue_rows = []
-    store = state.pending_downloads
-    if store is not None:
-        try:
-            queue_rows = [
-                row
-                for row in store.failed_rows()
-                if admin or (user_id and user_id in row.user_ids)
-            ]
-        except Exception:
-            logger.exception('Could not read the saved failed downloads')
+    queue_rows = _own_failed_jobs(request)
     running: set[str] = set()
     for song_id in {row.song_id for row in queue_rows}:
         job = state.download_jobs.get(song_id)
@@ -130,14 +190,20 @@ def _still_missing_for(request: Request) -> dict[str, Any]:
         ids = {str(r['track_id']) for r in watch_rows}
         ids |= {row.song_id for row in queue_rows}
         downloaded = db.history.downloaded_track_ids(ids)
+    removed = {str(r['track_id']) for r in watch_rows if r.get('dismissed_at')}
     songs = still_missing(
-        watch_rows,
+        [r for r in watch_rows if not r.get('dismissed_at')],
         watches,
         queue_rows,
         downloaded=downloaded,
         running=running,
     )
-    return {'songs': songs, 'total': len(songs)}
+    return {
+        'songs': songs,
+        'total': len(songs),
+        # Taken off the list by hand and still missing.
+        'removed': len(removed - downloaded),
+    }
 
 
 @router.delete('/api/queue')

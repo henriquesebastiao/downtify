@@ -801,6 +801,14 @@ export default {
     hint: "Chaque morceau qui a échoué et n'a pas été téléchargé depuis, venant de vos suivis et de la file. La liste est enregistrée : elle reste après un rechargement ou un redémarrage. Un morceau quitte la liste dès qu'une source le télécharge. Après une mise à jour (correctif yt-dlp, nouvelle source), réessayez.",
     tryAll: 'Tout réessayer ({count})',
     tryOne: 'Réessayer',
+    remove: 'Retirer',
+    removeAll: 'Tout retirer ({count})',
+    removeAllTitle: 'Retirer tous les morceaux de cette liste ?',
+    removeAllBody:
+      'Les morceaux de vos suivis continuent d’être cherchés discrètement et sont téléchargés s’ils apparaissent, et vous pouvez les remettre dans la liste. Les morceaux échoués de la file sont oubliés.',
+    removed: 'Retiré de la liste',
+    removeFailed: 'Impossible de modifier la liste',
+    restore: 'Remettre les morceaux retirés ({count})',
     retrying: 'Nouvel essai',
     fromQueue: 'Depuis la file',
     attempts: {

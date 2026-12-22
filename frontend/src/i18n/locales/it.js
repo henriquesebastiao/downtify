@@ -799,6 +799,14 @@ export default {
     hint: 'Tutti i brani non riusciti e non più scaricati da allora, dai tuoi monitoraggi e dalla coda. L’elenco viene salvato, quindi resta dopo un ricaricamento o un riavvio. Un brano esce dall’elenco appena una fonte qualsiasi lo scarica. Dopo un aggiornamento (una correzione di yt-dlp, una nuova fonte), riprovali.',
     tryAll: 'Riprova tutti ({count})',
     tryOne: 'Riprova',
+    remove: 'Rimuovi',
+    removeAll: 'Rimuovi tutti ({count})',
+    removeAllTitle: 'Rimuovere tutti i brani da questo elenco?',
+    removeAllBody:
+      'I brani dei tuoi monitoraggi continuano a essere cercati senza avvisi e vengono scaricati se compaiono, e puoi riportarli nell’elenco. I brani non riusciti della coda vengono dimenticati.',
+    removed: 'Rimosso dall’elenco',
+    removeFailed: 'Impossibile modificare l’elenco',
+    restore: 'Riporta i brani rimossi ({count})',
     retrying: 'Nuovo tentativo',
     fromQueue: 'Dalla coda',
     attempts: {

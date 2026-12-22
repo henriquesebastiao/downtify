@@ -742,6 +742,14 @@ export default {
     hint: '所有下載失敗且之後仍未下載成功的歌曲，來自你的監看和佇列。清單會保存，重新整理或重新啟動後仍會保留。任何來源下載成功後，歌曲就會離開此清單。更新後（yt-dlp 修正、新來源）再試一次。',
     tryAll: '全部重試（{count}）',
     tryOne: '重試',
+    remove: '移除',
+    removeAll: '全部移除 ({count})',
+    removeAllTitle: '要從此清單中移除所有歌曲嗎？',
+    removeAllBody:
+      '來自監看的歌曲仍會在背景繼續尋找，出現後就會下載，你也可以把它們放回清單。佇列中失敗的歌曲會被忘記。',
+    removed: '已從清單中移除',
+    removeFailed: '無法變更清單',
+    restore: '還原已移除的歌曲 ({count})',
     retrying: '正在重試',
     fromQueue: '來自佇列',
     attempts: {

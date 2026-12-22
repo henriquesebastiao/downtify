@@ -4,6 +4,8 @@ import { ref } from 'vue'
 import API from '/src/model/api'
 
 const songs = ref([])
+// How many songs were taken off the list by hand and are still missing.
+const removed = ref(0)
 const loaded = ref(false)
 const loading = ref(false)
 let timer = null
@@ -13,6 +15,7 @@ async function refresh() {
   try {
     const { data } = await API.getStillMissing()
     songs.value = Array.isArray(data?.songs) ? data.songs : []
+    removed.value = Number(data?.removed) || 0
     loaded.value = true
   } catch {
     // Keep the last list: a failed read isn't "nothing missing".
@@ -28,5 +31,5 @@ function refreshSoon(ms = 2000) {
 }
 
 export function useStillMissing() {
-  return { songs, loaded, loading, refresh, refreshSoon }
+  return { songs, removed, loaded, loading, refresh, refreshSoon }
 }

@@ -769,6 +769,14 @@ export default {
     hint: "Every song that failed and hasn't been downloaded since, from your watches and the queue. It's saved, so it stays after a reload or a restart. A song leaves this list as soon as any source downloads it. After an update (a yt-dlp fix, a new source), try them again.",
     tryAll: 'Try all again ({count})',
     tryOne: 'Try again',
+    remove: 'Remove',
+    removeAll: 'Remove all ({count})',
+    removeAllTitle: 'Remove every song from this list?',
+    removeAllBody:
+      'Songs from your watches are still looked for quietly and download if they turn up, and you can bring them back to this list. Failed songs from the queue are forgotten.',
+    removed: 'Removed from the list',
+    removeFailed: 'Couldn’t change the list',
+    restore: 'Bring back removed songs ({count})',
     retrying: 'Trying again',
     fromQueue: 'From the queue',
     attempts: {
