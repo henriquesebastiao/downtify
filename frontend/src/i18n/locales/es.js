@@ -1971,6 +1971,7 @@ export default {
     filterPlaylists: 'Playlists',
     filterArtists: 'Artistas',
     filterWanted: 'Buscados',
+    filterCalendar: 'Calendario',
     wantedSummary: 'Faltantes: {songs} en {releases}',
     wantedSongs: { one: '{count} canción', other: '{count} canciones' },
     wantedReleases: {
@@ -2198,6 +2199,21 @@ export default {
       off: 'Desactivado',
       not_own: 'Colaboración o bootleg',
     },
+  },
+  releaseCalendar: {
+    previous: 'Mes anterior',
+    next: 'Mes siguiente',
+    today: 'Este mes',
+    all: 'Todo lo que publican',
+    wholeMonth: 'Mostrar todo el mes',
+    sometime: '{when}, aún sin fecha exacta',
+    empty: 'No hay lanzamientos este mes.',
+    jump: 'Próximo: {month}',
+    noWatches: 'Aún no vigilas a ningún artista',
+    noWatchesBody:
+      'Sigue a artistas en la pestaña Artistas: aquí aparece lo que han publicado y anunciado.',
+    musicbrainzOff:
+      'MusicBrainz está desactivado, así que aquí pueden faltar álbumes anunciados. Activa «{setting}» en Ajustes.',
   },
   reconcile: {
     heldTitle:

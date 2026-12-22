@@ -1981,6 +1981,7 @@ export default {
     filterPlaylists: 'Λίστες',
     filterArtists: 'Καλλιτέχνες',
     filterWanted: 'Επιθυμητά',
+    filterCalendar: 'Ημερολόγιο',
     wantedSummary: 'Λείπουν: {songs} σε {releases}',
     wantedSongs: { one: '{count} τραγούδι', other: '{count} τραγούδια' },
     wantedReleases: { one: '{count} κυκλοφορία', other: '{count} κυκλοφορίες' },
@@ -2209,6 +2210,21 @@ export default {
       off: 'Ανενεργό',
       not_own: 'Συμμετοχή ή bootleg',
     },
+  },
+  releaseCalendar: {
+    previous: 'Προηγούμενος μήνας',
+    next: 'Επόμενος μήνας',
+    today: 'Αυτός ο μήνας',
+    all: 'Όλα όσα κυκλοφορούν',
+    wholeMonth: 'Εμφάνιση όλου του μήνα',
+    sometime: '{when}, χωρίς ακριβή ημερομηνία ακόμη',
+    empty: 'Καμία κυκλοφορία αυτόν τον μήνα.',
+    jump: 'Επόμενη: {month}',
+    noWatches: 'Δεν παρακολουθείτε ακόμη καλλιτέχνες',
+    noWatchesBody:
+      'Ακολουθήστε καλλιτέχνες στην καρτέλα Καλλιτέχνες: εδώ εμφανίζονται όσα κυκλοφόρησαν και ανακοίνωσαν.',
+    musicbrainzOff:
+      'Το MusicBrainz είναι ανενεργό, οπότε μπορεί να λείπουν από εδώ ανακοινωμένα άλμπουμ. Ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
   },
   reconcile: {
     heldTitle:

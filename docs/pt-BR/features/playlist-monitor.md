@@ -379,6 +379,14 @@ Um lançamento com o selo **Ainda não verificado** é um cuja lista de faixas a
 
 Só um dos dois roda por vez, e a execução de outra conta também bloqueia a sua. Você vê o andamento da sua própria execução (um administrador vê qualquer uma), e ambos ficam bloqueados no modo só biblioteca. A linha de andamento conta o artista em curso (“Verificando 1 de 87: Ace”) e mostra “Parando…” depois de **Parar**, até a execução terminar.
 
+### Calendário
+
+A aba **Calendário** da página Monitor mostra, um mês por vez, o que seus artistas acompanhados lançaram e anunciaram. A grade do mês marca os dias em que algo sai (no celular aparece só a lista). Abaixo dela, cada lançamento fica no seu dia com a capa, o tipo, um link para o acompanhamento do artista e o que a biblioteca tem dele: **Completo**, **Em parte**, **Para baixar** ou **Sai em** com a data. Clique em um dia para listar só aquele dia e use as setas para mudar de mês. Um álbum anunciado só com o mês ou o ano aparece abaixo dos dias, sem data exata.
+
+Ela lista o que seus acompanhamentos baixam, aquilo de que a biblioteca já tem algo e o que você desligou. **Tudo o que lançam** acrescenta o resto, como um disco ao vivo ou um tipo que o acompanhamento não baixa. A chave ao lado de um lançamento é a da [página do artista](#an-artists-releases): desligue-a para pular um álbum antes de ele sair.
+
+Nada é buscado para mostrá-lo. Ele lê o que a última verificação de cada acompanhamento encontrou, então um novo anúncio aparece depois da próxima. Só um lançamento com data pode estar em um calendário: o MusicBrainz e o Deezer dão as datas, o YouTube Music sozinho não; mantenha **Monitoramento de artistas também lê o MusicBrainz** ligado nas **Configurações**. Acompanhamentos pausados ficam de fora, e um administrador vê os artistas de todos.
+
 ## De onde veio uma música
 
 **De onde veio** no menu de uma música (em qualquer lugar da Biblioteca) diz qual monitoramento a baixou primeiro, quando e com qual provedor — **Primeira verificação** quando veio com a primeira verificação — e lista todos os monitoramentos que a têm agora, cada um com seu id, dono (para um admin), quando recebeu a música e como: **Baixou**, **Já na biblioteca** ou **Antes do registro**. É um arquivo só: os monitoramentos que compartilham uma música apontam todos para a mesma cópia.

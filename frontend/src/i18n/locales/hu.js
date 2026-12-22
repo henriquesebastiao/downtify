@@ -1963,6 +1963,7 @@ export default {
     filterPlaylists: 'Listák',
     filterArtists: 'Előadók',
     filterWanted: 'Keresett',
+    filterCalendar: 'Naptár',
     wantedSummary: 'Hiányzik: {songs} ({releases})',
     wantedSongs: { one: '{count} dal', other: '{count} dal' },
     wantedReleases: {
@@ -2189,6 +2190,21 @@ export default {
       off: 'Kikapcsolva',
       not_own: 'Vendégszereplés vagy bootleg',
     },
+  },
+  releaseCalendar: {
+    previous: 'Előző hónap',
+    next: 'Következő hónap',
+    today: 'Ez a hónap',
+    all: 'Minden megjelenésük',
+    wholeMonth: 'Az egész hónap mutatása',
+    sometime: '{when}, pontos dátum még nincs',
+    empty: 'Ebben a hónapban nincs megjelenés.',
+    jump: 'Következő: {month}',
+    noWatches: 'Még egy előadót sem figyelsz',
+    noWatchesBody:
+      'Kövess előadókat az Előadók lapon: itt látszik, mit adtak ki és mit jelentettek be.',
+    musicbrainzOff:
+      'A MusicBrainz ki van kapcsolva, ezért bejelentett albumok hiányozhatnak innen. Kapcsold be ezt a Beállításokban: „{setting}”.',
   },
   reconcile: {
     heldTitle: '{count} letöltött dal hiányzik a könyvtár mappáiból',

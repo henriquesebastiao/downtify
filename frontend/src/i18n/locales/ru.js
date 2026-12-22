@@ -2195,6 +2195,7 @@ export default {
     filterPlaylists: 'Плейлисты',
     filterArtists: 'Артисты',
     filterWanted: 'Недостающее',
+    filterCalendar: 'Календарь',
     wantedSummary: 'Не хватает {songs} в {releases}',
     wantedSongs: {
       one: '{count} песни',
@@ -2487,6 +2488,21 @@ export default {
       off: 'Выключено',
       not_own: 'Гостевое участие или бутлег',
     },
+  },
+  releaseCalendar: {
+    previous: 'Предыдущий месяц',
+    next: 'Следующий месяц',
+    today: 'Этот месяц',
+    all: 'Всё, что они выпускают',
+    wholeMonth: 'Показать весь месяц',
+    sometime: '{when}, точной даты пока нет',
+    empty: 'В этом месяце релизов нет.',
+    jump: 'Ближайшее: {month}',
+    noWatches: 'Пока нет отслеживаемых артистов',
+    noWatchesBody:
+      'Подпишитесь на артистов на вкладке «Артисты»: здесь появится то, что они выпустили и анонсировали.',
+    musicbrainzOff:
+      'MusicBrainz выключен, поэтому здесь может не хватать анонсированных альбомов. Включите «{setting}» в Настройках.',
   },
   reconcile: {
     heldTitle: 'Скачанных песен нет в папках библиотеки: {count}',

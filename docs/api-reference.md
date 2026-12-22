@@ -4054,6 +4054,39 @@ Switch releases of an artist watch: `{ "album_ids": ["deezer:13082992"], "choice
 
 ---
 
+### `GET /api/monitor/calendar`
+
+The dated releases of the enabled artist watches, for the Monitor page's Calendar tab, soonest first. A user gets their own watches, an admin everyone's (an artist several accounts watch is listed once, from the admin's own watch when there is one). It reads the catalogues the checks kept and fetches nothing. See [Calendar](features/playlist-monitor.md#calendar).
+
+**Query:** `start` and `end`, days as `YYYY-MM-DD`, both included and both optional. Without `start` it begins with last month; without `end` everything announced is included. `400` when `end` is before `start`.
+
+**Response:**
+
+```json
+{
+  "today": "2026-12-22",
+  "start": "2026-11-01",
+  "end": null,
+  "artists": 12,
+  "musicbrainz": true,
+  "releases": [
+    {
+      "id": "deezer:1076645012",
+      "name": "Inside the Merry Loop",
+      "release_date": "2027-01-22",
+      "state": "upcoming",
+      "wanted": true,
+      "watch": { "id": 6, "name": "Matt Holubowski" },
+      "…": "…"
+    }
+  ]
+}
+```
+
+`releases` are the rows of [`GET .../releases`](#get-apimonitorplaylistsplaylist_idreleases) with a `release_date`, each with its `watch`; guest spots and bootlegs are left out. A `release_date` may be only a month (`2027-01`, listed when that month is asked for) or only a year (`2027`, listed while the release is still to come). `artists` is how many watches were looked at and `musicbrainz` whether their checks ask MusicBrainz.
+
+---
+
 ### `GET /api/monitor/wanted`
 
 What the artist watches still miss, for the Monitor page's Wanted tab: every release an enabled artist watch downloads (`wanted`) that the library only partly has or lacks, grouped by artist and sorted by name. A user gets their own watches, an admin everyone's. Paused watches are left out, and so is an artist with nothing wanted and nothing unread. A release whose track list was never read counts as not checked: its size is unknown even when the catalogue lists a track count, so it adds nothing to the missing songs. See [Wanted](features/playlist-monitor.md#wanted).

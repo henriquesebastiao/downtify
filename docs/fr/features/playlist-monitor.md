@@ -379,6 +379,14 @@ Une sortie avec le badge **Pas encore vérifiée** a une liste de titres qui n�
 
 Un seul des deux tourne à la fois, et l’exécution d’un autre compte bloque aussi la vôtre. Vous voyez la progression de votre propre exécution (un administrateur voit n’importe laquelle), et les deux sont bloqués en mode bibliothèque seule. La ligne de progression compte l’artiste en cours (« Vérification 1 sur 87 : Ace ») et affiche « Arrêt… » après **Arrêter**, jusqu’à la fin de l’exécution.
 
+### Calendrier
+
+L’onglet **Calendrier** de la page Surveillance montre, mois par mois, ce que vos artistes suivis ont sorti et annoncé. La grille du mois marque les jours où quelque chose sort (sur un téléphone, seule la liste s’affiche). En dessous, chaque sortie figure sous son jour avec sa pochette, son type, un lien vers le suivi de l’artiste et ce que la bibliothèque en a : **Complète**, **En partie**, **À télécharger** ou **Sortie le** avec sa date. Cliquez sur un jour pour ne lister que celui-ci et changez de mois avec les flèches. Un album annoncé avec seulement un mois ou une année figure sous les jours, sans date exacte.
+
+Il liste ce que vos suivis téléchargent, ce dont la bibliothèque a déjà quelque chose et ce que vous avez désactivé. **Tout ce qu’ils sortent** ajoute le reste, comme un album live ou un type que le suivi ne télécharge pas. L’interrupteur à côté d’une sortie est celui de la [page de l’artiste](#an-artists-releases) : désactivez-le pour ignorer un album avant sa sortie.
+
+Rien n’est téléchargé pour l’afficher. Il lit ce que la dernière vérification de chaque suivi a trouvé : une nouvelle annonce apparaît donc après la suivante. Seule une sortie datée peut figurer dans un calendrier : MusicBrainz et Deezer donnent les dates, YouTube Music seul non ; laissez donc **Le suivi d'artistes lit aussi MusicBrainz** activé dans les **Paramètres**. Les suivis en pause sont exclus, et un administrateur voit les artistes de tous.
+
 ## D’où vient un titre
 
 **D’où il vient** dans le menu d’un titre (partout dans la bibliothèque) indique quelle surveillance l’a téléchargé en premier, quand et avec quel fournisseur — **Première vérification** s’il est venu avec la première vérification — et liste toutes les surveillances qui l’ont maintenant, chacune avec son id, son propriétaire (pour un admin), quand elle a reçu le titre et comment : **L’a téléchargé**, **Déjà dans la bibliothèque** ou **Avant le suivi**. C’est un seul fichier : les surveillances qui partagent un titre pointent toutes vers la même copie.

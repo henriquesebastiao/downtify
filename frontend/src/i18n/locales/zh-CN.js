@@ -1815,6 +1815,7 @@ export default {
     filterPlaylists: '播放列表',
     filterArtists: '艺人',
     filterWanted: '待补',
+    filterCalendar: '日历',
     wantedSummary: '{releases} 缺少 {songs}',
     wantedSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
     wantedReleases: { one: '{count} 张发行作品', other: '{count} 张发行作品' },
@@ -2029,6 +2030,21 @@ export default {
       off: '已关闭',
       not_own: '客串或私录',
     },
+  },
+  releaseCalendar: {
+    previous: '上个月',
+    next: '下个月',
+    today: '本月',
+    all: '他们发行的所有作品',
+    wholeMonth: '显示整个月',
+    sometime: '{when}，确切日期未定',
+    empty: '本月没有发行。',
+    jump: '下一个：{month}',
+    noWatches: '尚未监控任何艺人',
+    noWatchesBody:
+      '在“艺人”标签页中关注艺人：他们已发行和已公布的作品会显示在这里。',
+    musicbrainzOff:
+      'MusicBrainz 已关闭，因此这里可能缺少已公布的专辑。请在设置中开启“{setting}”。',
   },
   reconcile: {
     heldTitle: '媒体库文件夹中缺少 {count} 首已下载的歌曲',

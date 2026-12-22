@@ -1843,6 +1843,7 @@ export default {
     filterPlaylists: '播放清單',
     filterArtists: '藝人',
     filterWanted: '待補',
+    filterCalendar: '日曆',
     wantedSummary: '{releases} 缺少 {songs}',
     wantedSongs: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
     wantedReleases: { one: '{count} 張發行作品', other: '{count} 張發行作品' },
@@ -2057,6 +2058,21 @@ export default {
       off: '已關閉',
       not_own: '客串或私錄',
     },
+  },
+  releaseCalendar: {
+    previous: '上個月',
+    next: '下個月',
+    today: '本月',
+    all: '他們發行的所有作品',
+    wholeMonth: '顯示整個月',
+    sometime: '{when}，確切日期未定',
+    empty: '本月沒有發行。',
+    jump: '下一個：{month}',
+    noWatches: '尚未監看任何藝人',
+    noWatchesBody:
+      '在「藝人」分頁中追蹤藝人：他們已發行和已公布的作品會顯示在這裡。',
+    musicbrainzOff:
+      'MusicBrainz 已關閉，因此這裡可能缺少已公布的專輯。請在設定中開啟「{setting}」。',
   },
   reconcile: {
     heldTitle: '媒體庫資料夾中缺少 {count} 首已下載的歌曲',

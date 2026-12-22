@@ -1947,6 +1947,7 @@ export default {
     filterPlaylists: 'Çalma listeleri',
     filterArtists: 'Sanatçılar',
     filterWanted: 'Aranan',
+    filterCalendar: 'Takvim',
     wantedSummary: 'Eksik: {releases} {songs}',
     wantedSongs: { one: '{count} şarkı', other: '{count} şarkı' },
     wantedReleases: { one: '{count} yayında', other: '{count} yayında' },
@@ -2171,6 +2172,21 @@ export default {
       off: 'Kapalı',
       not_own: 'Konuk katılım veya bootleg',
     },
+  },
+  releaseCalendar: {
+    previous: 'Önceki ay',
+    next: 'Sonraki ay',
+    today: 'Bu ay',
+    all: 'Yayımladıkları her şey',
+    wholeMonth: 'Bütün ayı göster',
+    sometime: '{when}, kesin tarih henüz yok',
+    empty: 'Bu ay yeni çıkan yok.',
+    jump: 'Sıradaki: {month}',
+    noWatches: 'Henüz izlenen sanatçı yok',
+    noWatchesBody:
+      'Sanatçılar sekmesinden sanatçıları takip edin: yayımladıkları ve duyurdukları burada görünür.',
+    musicbrainzOff:
+      'MusicBrainz kapalı, bu yüzden duyurulan albümler burada eksik olabilir. Ayarlar’da “{setting}” seçeneğini açın.',
   },
   reconcile: {
     heldTitle: 'İndirilen {count} şarkı kütüphane klasörlerinde yok',

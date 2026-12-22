@@ -221,6 +221,20 @@ class ArtistCatalogue:
             ).fetchone()
         return row is not None
 
+    def watches_dated_since(self, start: date) -> set[int]:
+        """The watches with a release dated in *start*'s year or later:
+        the ones a calendar from *start* on needs to look at."""
+
+        with self._connect() as conn:
+            return {
+                int(r['playlist_id'])
+                for r in conn.execute(
+                    'SELECT DISTINCT playlist_id FROM artist_catalogue '
+                    'WHERE not_own = 0 AND release_date >= ?',
+                    (f'{start.year:04d}',),
+                )
+            }
+
     def store_tracks(
         self, playlist_id: int, album_id: str, songs: list[dict[str, Any]]
     ) -> None:
@@ -724,6 +738,31 @@ def upcoming_releases(
         ),
         key=lambda release: release.get('release_date') or '',
     )
+
+
+def released_between(
+    releases: list[dict[str, Any]],
+    start: date,
+    end: Optional[date] = None,
+    today: Optional[date] = None,
+) -> list[dict[str, Any]]:
+    """The releases dated from *start* to *end*, both included. One with
+    only a month counts for that whole month; one with only a year is
+    listed while it is still to come, as nobody knows where else it
+    belongs. Guest spots and bootlegs are left out."""
+
+    first = start.isoformat()
+    last = end.isoformat() if end else '9999-12-31'
+    found = []
+    for release in releases:
+        day = release.get('release_date') or ''
+        if not day or release['state'] == 'not_own':
+            continue
+        if len(day) == len('2026') and not upcoming(release, today):
+            continue
+        if first[: len(day)] <= day <= last[: len(day)]:
+            found.append(release)
+    return found
 
 
 def counts(releases: list[dict[str, Any]]) -> dict[str, int]:
