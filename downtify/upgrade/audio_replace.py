@@ -504,7 +504,7 @@ def replace_from_file(
         upload_fmt = upload_format(upload.name)
         ffmpeg = _ffmpeg()
         if _length(upload) <= 0 or (ffmpeg and not _decodes(upload, ffmpeg)):
-            raise ReplaceError('The uploaded file is not readable audio')
+            raise ReplaceError('The new file is not readable audio')
         before = _length(target)
         stat = target.stat()
         if upload_fmt == fmt:
@@ -534,7 +534,7 @@ def replace_from_file(
     except OSError:
         pass
     logger.info(
-        'Replaced the audio of {} with an uploaded .{} file '
+        'Replaced the audio of {} with the given .{} file '
         '({:.0f}s -> {:.0f}s{})',
         target.name,
         upload_fmt,

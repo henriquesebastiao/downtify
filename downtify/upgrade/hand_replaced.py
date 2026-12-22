@@ -30,7 +30,7 @@ from downtify.core.db.core import Database, as_database
 #: Where the new audio came from. ``disk``: the file was swapped outside
 #: Downtify (noticed by ``downtify/downloads/download_sources.py``: its audio is no
 #: longer what Downtify wrote).
-SOURCES = ('youtube', 'soundcloud', 'file', 'disk')
+SOURCES = ('youtube', 'soundcloud', 'slskd', 'file', 'disk')
 
 
 def _key(file: str) -> str:

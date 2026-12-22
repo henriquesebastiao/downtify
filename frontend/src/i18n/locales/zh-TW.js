@@ -3315,6 +3315,12 @@ export default {
     searchButton: '搜尋',
     results: '可選擇的版本',
     none: '找不到結果。試試其他關鍵字，或貼上連結。',
+    lookOn: '搜尋位置',
+    soulseekHint:
+      '列出找到的所有檔案，最符合的排在前面。綠色時長表示與你的檔案差不多長。',
+    soulseekSearching: '正在 Soulseek 上搜尋，可能需要一兩分鐘。',
+    soulseekNone: '目前沒有線上使用者分享它。請減少關鍵字，或稍後再試。',
+    goodMatch: '相符度高',
     open: '在 YouTube 開啟以確認',
     confirm: '取代音訊',
     running: '正在取代音訊…',

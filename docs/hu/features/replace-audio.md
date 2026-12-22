@@ -17,6 +17,16 @@ Hangot csak adminisztrátorok cserélhetnek (lásd: [Felhasználók és bejelent
 
 Ha meghiúsul (a videó nem érhető el, vagy a YouTube bejelentkezést kér — lásd: [YouTube sütik](youtube-cookies.md)), a fájlod pontosan úgy marad, ahogy volt. A Sor **Újra** gombja ugyanazt a videót próbálja meg újra, a Sorban egy másik hivatkozást beillesztve pedig azzal cserél.
 
+## Fájl választása a Soulseekről
+
+Ha az [slskd](slskd-navidrome.md) be van állítva, a párbeszédablakban megjelenik egy **YouTube / Soulseek** kapcsoló. Válaszd a **Soulseek** lehetőséget, és a Downtify megkeresi a számot a hálózaton; ez egy-két percig is tarthat.
+
+1. Minden talált hangfájl szerepel a listán (legfeljebb 60), nem csak azok, amelyeket a Downtify magától letöltene. Elöl állnak azok, amelyek neve illik a számhoz (**Jó egyezés** jelöléssel), utánuk azok, amelyek azonnal küldhetők, majd a jobb minőségűek.
+2. Mindegyiknél látszik a fájlnév és a mappa, a formátum és a bitráta, a hossz, a méret, hogy ki osztja meg, és hányan várnak a sorában. Kiemelve jelenik meg az a hossz, amely legfeljebb 3 másodperccel tér el a fájlodétól; ha a fájlod a rossz változat, inkább a jó változat hosszát keresd.
+3. Módosítsd a keresést, ha más szavakkal próbálnád (kevesebb szó többet talál), válassz egy fájlt, és nyomd meg a **Hang cseréje** gombot.
+
+A Downtify pontosan ezt a fájlt tölti le az slskd-vel, és úgy használja, mint a saját fájlodat (lásd lent): változtatás nélkül, ha a szám formátumában van, különben átalakítva. A címkéit nem ellenőrzi, hiszen te választottad. Ha a megosztó nem fogadja el a letöltést, vagy a fájl nem érkezik meg időben, a fájlod marad, ahogy volt: válassz másikat.
+
 ## Fájl használata az eszközödről
 
 Ha a helyes változat nincs fent a YouTube-on (CD-rip, Soulseek-letöltés, egy fájl, amit valaki küldött), használd a saját fájlodat:

@@ -3534,6 +3534,13 @@ export default {
     searchButton: 'Buscar',
     results: 'Versiones para elegir',
     none: 'No se encontró nada. Prueba otras palabras o pega un enlace.',
+    lookOn: 'Dónde buscar',
+    soulseekHint:
+      'Se muestran todos los archivos encontrados, primero el que mejor coincide. Una duración en verde es más o menos la de tu archivo.',
+    soulseekSearching: 'Preguntando a Soulseek. Puede tardar un minuto o dos.',
+    soulseekNone:
+      'Nadie conectado lo comparte ahora mismo. Prueba con menos palabras o más tarde.',
+    goodMatch: 'Buena coincidencia',
     open: 'Abrir en YouTube para comprobar',
     confirm: 'Reemplazar audio',
     running: 'Reemplazando el audio…',

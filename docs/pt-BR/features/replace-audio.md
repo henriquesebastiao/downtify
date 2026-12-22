@@ -17,6 +17,16 @@ Só os administradores podem substituir áudio (veja [Usuários e login](users.m
 
 Se falhar (o vídeo está indisponível, ou o YouTube pede login — veja [Cookies do YouTube](youtube-cookies.md)), seu arquivo fica exatamente como estava. **Tentar de novo** na Fila tenta o mesmo vídeo outra vez, e colar outro link ali substitui por esse.
 
+## Escolher um arquivo do Soulseek
+
+Com o [slskd](slskd-navidrome.md) configurado, a janela tem um seletor **YouTube / Soulseek**. Escolha **Soulseek** e o Downtify procura a faixa na rede; isso pode levar um ou dois minutos.
+
+1. Todos os arquivos de áudio encontrados são listados (até 60), não só os que o Downtify baixaria por conta própria. Primeiro vêm os que têm um nome que combina com a faixa, marcados como **Boa correspondência**; depois, os que podem ser enviados na hora; depois, os de melhor qualidade.
+2. Cada um mostra o nome e a pasta, o formato e o bitrate, a duração, o tamanho, quem compartilha e quantos esperam na fila dessa pessoa. Uma duração com diferença de até 3 segundos da do seu arquivo aparece destacada; se o seu arquivo é a versão errada, procure a duração da certa.
+3. Altere a busca para tentar outras palavras (menos palavras encontram mais), escolha um arquivo e clique em **Substituir áudio**.
+
+O Downtify baixa exatamente esse arquivo pelo slskd e o usa como um arquivo seu (abaixo): como está, se for do formato da faixa; convertido, se não for. As tags dele não são conferidas, já que foi você quem escolheu. Se quem compartilha não aceitar o download, ou se ele não chegar a tempo, seu arquivo fica como estava: escolha outro.
+
 ## Usar um arquivo do seu dispositivo
 
 Se a versão certa não estiver no YouTube (um rip de CD, um download do Soulseek, um arquivo que alguém te mandou), use o seu próprio arquivo:

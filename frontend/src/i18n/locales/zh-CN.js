@@ -3279,6 +3279,12 @@ export default {
     searchButton: '搜索',
     results: '可选版本',
     none: '未找到结果，请尝试其他关键词或粘贴链接。',
+    lookOn: '搜索位置',
+    soulseekHint:
+      '列出找到的所有文件，最匹配的排在前面。绿色时长表示与你的文件差不多长。',
+    soulseekSearching: '正在 Soulseek 上搜索，可能需要一两分钟。',
+    soulseekNone: '目前没有在线用户分享它。请减少关键词，或稍后再试。',
+    goodMatch: '匹配度高',
     open: '在 YouTube 中打开核对',
     confirm: '替换音频',
     running: '正在替换音频…',

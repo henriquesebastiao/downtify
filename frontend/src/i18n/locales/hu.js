@@ -3516,6 +3516,13 @@ export default {
     searchButton: 'Keresés',
     results: 'Választható változatok',
     none: 'Nincs találat. Próbálj más szavakat, vagy illessz be egy linket.',
+    lookOn: 'Hol keressen',
+    soulseekHint:
+      'Minden talált fájl szerepel a listán, elöl a legjobban egyező. A zöld hossz nagyjából megegyezik a fájlodéval.',
+    soulseekSearching: 'Keresés a Soulseeken. Ez egy-két percig is tarthat.',
+    soulseekNone:
+      'Most senki sem osztja meg az elérhetők közül. Próbáld kevesebb szóval, vagy később.',
+    goodMatch: 'Jó egyezés',
     open: 'Megnyitás a YouTube-on ellenőrzéshez',
     confirm: 'Hang cseréje',
     running: 'A hang cseréje folyamatban…',

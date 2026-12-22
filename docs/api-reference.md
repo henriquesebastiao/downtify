@@ -2029,6 +2029,47 @@ It runs as a queue job, with the usual [WebSocket](#websocket) progress messages
 
 ---
 
+### `POST /api/library/replace/soulseek`
+
+Admin. Search Soulseek (through slskd) for files to [replace a track's audio](features/replace-audio.md#picking-a-file-from-soulseek) with: `{ "file": "…", "query": "…" }`. Without a `query`, or with the default "Artist - Title", the track's own tags are searched as a download would. It answers at once with what the `GET` below returns; a new search for the same track ends the one before it. `409` when slskd is off, `404` for an unknown file.
+
+**`GET`** with `?file=` reads the latest search for that track (ask again every couple of seconds while `state` is `searching`):
+
+```json
+{
+  "available": true,
+  "state": "done",
+  "query": "Portishead - Roads",
+  "error": "",
+  "files": [
+    {
+      "id": "9f2c…",
+      "username": "someone",
+      "name": "08 - Roads.mp3",
+      "folder": "1994 - Dummy",
+      "format": "mp3",
+      "bitrate": 320,
+      "vbr": false,
+      "size": 12164096,
+      "duration": 304,
+      "duration_diff": 0,
+      "free_slot": true,
+      "queue": 0,
+      "speed": 1843200,
+      "matches": true
+    }
+  ]
+}
+```
+
+`available` says whether slskd is on. `state` is `none`, `searching`, `done` or `error` (`error` is then `slskd_off`, `slskd_unreachable`, `no_tags` or `search_failed`). `files` holds at most 60, best first; `matches` marks those whose name fits the track, `duration_diff` is as in the YouTube candidates, and `speed` is in bytes per second.
+
+**`DELETE`** with `?file=` ends the search: `{ "file", "stopped": true | false }`.
+
+To use a file, send its `id` to `POST /api/library/replace` as `{ "file": "…", "soulseek": "9f2c…" }`; the job's `song.replace` is then `{file, soulseek}`. `404` when the server no longer knows the id (after a restart): search again.
+
+---
+
 ### `POST /api/library/replace/upload`
 
 Admin. Replace a library track's audio with an audio file from the admin's device, sent as the raw request body (not multipart). Query: `file` (the track's library path) and `name` (the uploaded file's name, which gives its format: `.mp3`, `.flac`, `.m4a`, `.ogg`, `.opus`, `.wav`, `.aiff`, `.aif`, `.aac` or `.webm`). At most 400 MB.
@@ -2041,7 +2082,7 @@ A file in the track's own format is used as it is; another is converted to it (`
 
 ### `GET /api/library/replace/protected`
 
-Admin. Whether downloads leave a track alone because its audio was replaced by hand (either way above): `?file=` → `{ "file", "hand_replaced": { "file", "source", "replaced_at" } | null }`. `source` is `youtube`, `soundcloud`, `file`, or `disk` (the file was swapped outside Downtify: its audio no longer matches what Downtify downloaded); `replaced_at` is a Unix time. Replacing a track's audio also rejects the YouTube video or SoundCloud track the old audio came from for that song: automatic matches never pick it again (picking it again here takes that back).
+Admin. Whether downloads leave a track alone because its audio was replaced by hand (any way above): `?file=` → `{ "file", "hand_replaced": { "file", "source", "replaced_at" } | null }`. `source` is `youtube`, `soundcloud`, `slskd`, `file`, or `disk` (the file was swapped outside Downtify: its audio no longer matches what Downtify downloaded); `replaced_at` is a Unix time. Replacing a track's audio also rejects the YouTube video or SoundCloud track the old audio came from for that song: automatic matches never pick it again (picking it again here takes that back).
 
 With **Download again if the file exists** on, a download that would write over such a file counts it as already downloaded instead, and Library upgrade's audio replacement skips it. **`DELETE`** with the same `?file=` lifts that: `{ "file", "forgotten": true | false }`.
 

@@ -17,6 +17,16 @@ Yalnızca yöneticiler sesi değiştirebilir ([Kullanıcılar ve oturum açma](u
 
 Başarısız olursa (video kullanılamıyor ya da YouTube oturum açmanızı istiyor — [YouTube çerezleri](youtube-cookies.md)’ne bakın) dosyanız tam olarak olduğu gibi kalır. Kuyruktaki **Tekrar dene** aynı videoyu yeniden dener; oraya başka bir bağlantı yapıştırmak onunla değiştirir.
 
+## Soulseek’ten bir dosya seçme
+
+[slskd](slskd-navidrome.md) kuruluysa iletişim kutusunda bir **YouTube / Soulseek** anahtarı bulunur. **Soulseek**’i seçin; Downtify parçayı ağda arar. Bu bir iki dakika sürebilir.
+
+1. Yalnızca Downtify’ın kendiliğinden indireceği dosyalar değil, bulunan her ses dosyası listelenir (en fazla 60). Adı parçaya uyanlar **İyi eşleşme** işaretiyle önce gelir, ardından hemen gönderilebilenler, ardından daha iyi kalitede olanlar.
+2. Her birinde dosya adı ve klasörü, biçimi ve bit hızı, süresi, boyutu, kimin paylaştığı ve kuyruğunda kaç kişinin beklediği görünür. Dosyanızın süresine 3 saniye içinde kalan süreler vurgulanır; dosyanız yanlış sürümse bunun yerine doğru sürümün süresini arayın.
+3. Başka sözcükler denemek için aramayı değiştirin (daha az sözcük daha çok sonuç bulur), bir dosya seçin ve **Sesi değiştir**’e basın.
+
+Downtify tam olarak o dosyayı slskd ile indirir ve kendi dosyanız gibi kullanır (aşağıda): parçanın biçimindeyse olduğu gibi, değilse dönüştürerek. Dosyayı siz seçtiğiniz için etiketleri denetlenmez. Paylaşan kişi indirmeyi kabul etmezse ya da dosya zamanında gelmezse dosyanız olduğu gibi kalır: başka birini seçin.
+
 ## Cihazınızdaki bir dosyayı kullanma
 
 Doğru sürüm YouTube'da yoksa (bir CD kopyası, bir Soulseek indirmesi, birinin gönderdiği bir dosya) kendi dosyanızı kullanın:

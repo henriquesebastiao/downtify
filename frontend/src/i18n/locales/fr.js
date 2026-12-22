@@ -3564,6 +3564,14 @@ export default {
     searchButton: 'Rechercher',
     results: 'Versions au choix',
     none: 'Rien trouvé. Essayez d’autres mots ou collez un lien.',
+    lookOn: 'Où chercher',
+    soulseekHint:
+      'Tous les fichiers trouvés sont listés, le plus proche en premier. Une durée en vert est à peu près celle de votre fichier.',
+    soulseekSearching:
+      'Recherche sur Soulseek. Cela peut prendre une minute ou deux.',
+    soulseekNone:
+      'Personne en ligne ne le partage pour le moment. Essayez moins de mots, ou plus tard.',
+    goodMatch: 'Bonne correspondance',
     open: 'Ouvrir sur YouTube pour vérifier',
     confirm: 'Remplacer l’audio',
     running: 'Remplacement de l’audio…',
