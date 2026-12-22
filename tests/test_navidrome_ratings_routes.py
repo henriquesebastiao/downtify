@@ -19,6 +19,7 @@ from fastapi import HTTPException
 
 from downtify.integrations.navidrome import SubsonicError
 from downtify.integrations.navidrome_ratings import DeezerUnavailable
+from downtify.integrations.ytmusic_popularity import YTMusicUnavailable
 from downtify.library import library_only
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
@@ -146,6 +147,7 @@ def test_run_overrides_saved_options(env):
             'skip_rated': False,
             'skip_starred': True,
             'grading': 'artist',
+            'source': 'deezer',
         }
     ]
     assert job['state'] == 'done'
@@ -394,6 +396,7 @@ def test_run_merges_the_cleaned_saved_options(env):
             'skip_rated': True,
             'skip_starred': True,
             'grading': 'absolute',
+            'source': 'deezer',
         }
     ]
 
@@ -437,6 +440,7 @@ def test_settings_update_coerces_ratings_options(env, monkeypatch):
         'skip_rated': True,
         'skip_starred': False,
         'grading': 'absolute',
+        'source': 'deezer',
     }
 
 
@@ -472,6 +476,63 @@ def test_a_run_with_other_options_starts_afresh(env):
     env['run'].outcome = dict(RESULT)
     _run(env)
     assert env['seen']['resumed'][-1] == set()
+
+
+def test_old_resume_without_source_still_resumes(env):
+    # Saved by a version that only knew Deezer.
+    options = dict(env['settings']['navidrome_ratings'])
+    assert 'source' not in options
+    routes._write_state({'resume': {'options': options, 'albums': ['al1']}})
+    _run(env)
+    assert env['seen']['resumed'][-1] == {'al1'}
+
+
+def test_changing_the_source_starts_afresh(env):
+    env['run'].finish = ('al1',)
+    env['run'].outcome = dict(RESULT, state='stopped')
+    _run(env)
+    env['settings']['navidrome_ratings']['source'] = 'youtube_music'
+    env['run'].outcome = dict(RESULT)
+    _run(env)
+    assert env['seen']['resumed'][-1] == set()
+
+
+def test_run_request_can_name_the_source(env):
+    _run(env, source='youtube_music')
+    assert env['seen']['options'][-1]['source'] == 'youtube_music'
+    _run(env)
+    assert env['seen']['options'][-1]['source'] == 'deezer'
+
+
+def test_youtube_music_down_fails_the_job(env):
+    env['settings']['navidrome_ratings']['source'] = 'youtube_music'
+    env['run'].finish = ('al1',)
+    env['run'].outcome = YTMusicUnavailable('YouTube Music is not answering')
+    job = _run(env)
+    assert job['state'] == 'failed'
+    assert job['error'] == {
+        'code': 'youtube_music_unreachable',
+        'message': 'YouTube Music is not answering',
+    }
+    env['run'].outcome = dict(RESULT)
+    _run(env)
+    assert env['seen']['resumed'][-1] == {'al1'}
+
+
+def test_schedule_runs_on_youtube_music_while_deezer_is_closed(
+    env, monkeypatch
+):
+    saved = env['settings']['navidrome_ratings']
+    saved['repeat'] = 'weekly'
+    monkeypatch.setattr(routes.deezer_access, 'closed', lambda: True)
+
+    async def go():
+        assert routes.maybe_start_scheduled(NOW) is False
+        saved['source'] = 'youtube_music'
+        assert routes.maybe_start_scheduled(NOW) is True
+        await _finished()
+
+    asyncio.run(go())
 
 
 def test_a_preview_neither_resumes_nor_forgets(env):

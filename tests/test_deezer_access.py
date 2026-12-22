@@ -199,7 +199,7 @@ def test_scheduled_ratings_wait_while_closed(monkeypatch):
     monkeypatch.setattr(
         ratings_routes,
         '_saved_options',
-        lambda: {'repeat': 'daily'},
+        lambda: {'repeat': 'daily', 'source': 'deezer'},
     )
     monkeypatch.setattr(ratings_routes, '_navidrome_ready', lambda: {})
     monkeypatch.setattr(ratings_routes, '_read_state', dict)

@@ -36,6 +36,7 @@ from downtify.integrations.navidrome_ratings import (
     effective_settings,
     next_run_at,
 )
+from downtify.integrations.ytmusic_popularity import YTMusicUnavailable
 from downtify.library import library_only
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import jobs
@@ -60,6 +61,7 @@ class RunRequest(BaseModel):
     skip_rated: Optional[bool] = None
     skip_starred: Optional[bool] = None
     grading: Optional[str] = None
+    source: Optional[str] = None
 
 
 def _now() -> str:
@@ -209,7 +211,10 @@ def start_run(
             'albums_done': set(),
         }
         resume = (_read_state().get('resume') or {}) if not preview else {}
-        if resume.get('options') == dict(options):
+        # Cleaned, so one saved before an option existed still counts.
+        if resume and effective_settings(resume.get('options')) == dict(
+            options
+        ):
             job['albums_done'] = set(resume.get('albums') or ())
             job['resumed_albums'] = len(job['albums_done'])
 
@@ -252,6 +257,8 @@ def start_run(
                 _fail(job, 'deezer_closed', str(exc))
             except DeezerUnavailable as exc:
                 _fail(job, 'deezer_unreachable', str(exc))
+            except YTMusicUnavailable as exc:
+                _fail(job, 'youtube_music_unreachable', str(exc))
             except (SubsonicError, httpx.HTTPError) as exc:
                 _fail(job, 'navidrome_failed', _navidrome_message(exc))
             except ValueError:
@@ -303,7 +310,7 @@ def maybe_start_scheduled(now: datetime) -> bool:
     due = next_run_at(options, _read_state().get('last_rating_run'))
     if due is None or due > now:
         return False
-    if deezer_access.closed():
+    if options.get('source') != 'youtube_music' and deezer_access.closed():
         # A run could only fail; it starts again once Deezer answers.
         logger.info(
             'ratings: scheduled run not started: {}', deezer_access.MESSAGE

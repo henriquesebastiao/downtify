@@ -717,6 +717,18 @@ def test_ratings_summary_is_a_library_breakdown():
     ]
 
 
+def test_ratings_summary_names_the_source():
+    result = {'total': 10, 'rated': 5, 'not_found': 5}
+    for source, label in (
+        (None, 'Not found on Deezer'),
+        ('deezer', 'Not found on Deezer'),
+        ('youtube_music', 'Not found on YouTube Music'),
+    ):
+        given = {**result, 'source': source} if source else result
+        fields = dict(notification_routes.ratings_summary(given))
+        assert label in fields
+
+
 def test_ratings_summary_without_reasons_and_in_preview():
     fields = notification_routes.ratings_summary(
         {'total': 0, 'rated': 2, 'skipped': 3, 'not_found': 0},
