@@ -30,6 +30,8 @@ MAX_LIMIT = 200
 MESSAGES = {
     'not_set_up': 'AudioMuse-AI is not set up',
     'not_analysed': 'AudioMuse-AI has not analysed this song yet',
+    'not_ready': 'AudioMuse-AI has not finished its first analysis yet',
+    'setup_required': 'AudioMuse-AI has not been set up yet',
     'bad_token': 'AudioMuse-AI refused the API token',
     'timeout': 'AudioMuse-AI did not answer in time',
     'unreachable': 'AudioMuse-AI could not be reached',

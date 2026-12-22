@@ -9,6 +9,7 @@ album is taken.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from typing import Any, Iterable
 
@@ -16,6 +17,8 @@ from downtify.library.catalog import album_artist_of, song_key
 
 #: How Navidrome joins several artists in one name.
 _JOINED = ' • '
+#: What it adds to a title whose file has a subtitle tag.
+_SUBTITLE = re.compile(r'\s*\([^()]*\)\s*$')
 
 
 def _key(artist: Any, title: Any) -> str:
@@ -52,7 +55,11 @@ def matching_files(
     those looked at it hasn't. *seed*'s own song is left out."""
 
     # Titles first: in a large library few songs need their artist read.
-    titles = {song_key('', song['title']) for song in songs}
+    titles = {
+        song_key('', title)
+        for song in songs
+        for title in (song['title'], _SUBTITLE.sub('', song['title']))
+    }
     by_song: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for entry in entries:
         if song_key('', str(entry.get('title') or '')) not in titles:
@@ -70,6 +77,8 @@ def matching_files(
         if len(rows) >= count:
             break
         key = _key(song['artist'], song['title'])
+        if key not in by_song and key not in taken:
+            key = _key(song['artist'], _SUBTITLE.sub('', song['title']))
         if key in taken:
             continue
         found = by_song.get(key)

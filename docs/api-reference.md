@@ -1042,11 +1042,11 @@ The `scan` check reads whether the account used for library scans (the admin log
 
 Try an AudioMuse-AI connection without saving anything. Same behaviour and answer shape as `POST /api/slskd/test`, with the `audiomuse` settings object as the body (`url`, `token`).
 
-| `id`         | `code` values                                                      |
-| ------------ | ------------------------------------------------------------------ |
-| `config`     | `missing`                                                          |
-| `connection` | `unreachable`, `timeout`, `bad_url`, `not_audiomuse`, `http_error` |
-| `auth`       | `bad_token`                                                        |
+| `id`         | `code` values                                                                        |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `config`     | `missing`                                                                            |
+| `connection` | `unreachable`, `timeout`, `bad_url`, `not_audiomuse`, `setup_required`, `http_error` |
+| `auth`       | `bad_token`                                                                          |
 
 ---
 
@@ -3545,11 +3545,11 @@ The songs closest to one song of the library, closest first.
 
 `404` when the song isn't in the library. Everything else answers `{ "detail": { "code": "…", "message": "…" } }`:
 
-| Status | `code`                                                                        |
-| ------ | ----------------------------------------------------------------------------- |
-| `404`  | `not_analysed`: AudioMuse-AI doesn't know the song (yet)                      |
-| `409`  | `not_set_up`: it isn't switched on in **Settings → Apps**                     |
-| `502`  | `bad_token`, `unreachable`, `timeout`, `bad_url`, `not_audiomuse` or `failed` |
+| Status | `code`                                                                                                                                                                       |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `404`  | `not_analysed`: AudioMuse-AI doesn't know the song (yet)                                                                                                                     |
+| `409`  | `not_set_up`: it isn't switched on in **Settings → Apps**                                                                                                                    |
+| `502`  | `not_ready` (its first analysis hasn't finished), `setup_required` (its own setup isn't done), `bad_token`, `unreachable`, `timeout`, `bad_url`, `not_audiomuse` or `failed` |
 
 ### `GET /api/library/sounds-like/status`
 

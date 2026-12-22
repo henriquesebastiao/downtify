@@ -42,6 +42,8 @@ export function recheckSoundsLike() {
 const CODES = new Set([
   'not_set_up',
   'not_analysed',
+  'not_ready',
+  'setup_required',
   'bad_token',
   'timeout',
   'unreachable',

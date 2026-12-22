@@ -101,10 +101,18 @@ def test_the_first_artist_alone_is_tried_next(muse):
     [
         (NOT_FOUND, 'not_analysed'),
         ((401, {'error': 'Unauthorized'}), 'bad_token'),
-        ((403, {'error': 'Forbidden'}), 'bad_token'),
+        (
+            (403, {'error_code': 1006, 'error': 'Setup required'}),
+            'setup_required',
+        ),
+        (
+            (503, {'error_code': 3002, 'error': 'currently unavailable.'}),
+            'not_ready',
+        ),
+        ((502, '<html>Bad Gateway</html>'), 'unreachable'),
         ((404, {'detail': 'Not Found'}), 'not_audiomuse'),
         ((200, '<html></html>'), 'not_audiomuse'),
-        ((500, {'error': 'The search index is empty.'}), 'failed'),
+        ((500, {'error_code': 3003, 'error': 'x'}), 'failed'),
         ((200, {'not': 'a list'}), 'failed'),
         (httpx.ConnectError('refused'), 'unreachable'),
         (httpx.ReadTimeout('slow'), 'timeout'),
@@ -145,6 +153,7 @@ def test_a_version_without_that_address_is_fine(muse):
     ('answer', 'expected'),
     [
         ((401, {'error': 'Unauthorized'}), ('auth', 'bad_token')),
+        ((403, {'error': 'Setup required'}), ('connection', 'setup_required')),
         ((200, '<html></html>'), ('connection', 'not_audiomuse')),
         ((200, {'a': 1}), ('connection', 'not_audiomuse')),
         ((500, {'error': 'x'}), ('connection', 'http_error')),
@@ -222,6 +231,27 @@ def test_the_copy_on_the_named_album_is_taken():
     ]
     assert _match(entries, [('Hello', 'Adele', '25')])[0] == [
         'Adele/25/Hello.mp3'
+    ]
+
+
+def test_a_subtitle_navidrome_adds_to_the_title():
+    # As Navidrome answers for a file with a subtitle tag.
+    entries = [_entry('A', 'Weather'), _entry('B', 'Hello')]
+    songs = [
+        ('Weather (someone@example.com Some Office)', 'A'),
+        ('Hello', 'B'),
+        ('Hello (Subtitle)', 'B'),
+    ]
+    assert _match(entries, songs) == (
+        ['A/Album/Weather.mp3', 'B/Album/Hello.mp3'],
+        0,
+    )
+
+
+def test_a_version_in_brackets_is_found_as_itself():
+    entries = [_entry('A', 'Song'), _entry('A', 'Song (Live)')]
+    assert _match(entries, [('Song (Live)', 'A')])[0] == [
+        'A/Album/Song (Live).mp3'
     ]
 
 

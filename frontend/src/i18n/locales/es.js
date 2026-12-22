@@ -719,6 +719,10 @@ export default {
         'AudioMuse-AI no está conectado. Un administrador puede configurarlo en Ajustes > Apps.',
       not_analysed:
         'AudioMuse-AI aún no ha analizado esta canción. Inténtalo tras su próximo análisis.',
+      not_ready:
+        'AudioMuse-AI todavía está analizando tu música por primera vez. Las mezclas funcionarán cuando termine.',
+      setup_required:
+        'AudioMuse-AI aún no está configurado. Ábrelo en un navegador y termina antes su configuración.',
       bad_token:
         'AudioMuse-AI rechazó el token de API. Revísalo en Ajustes > Apps.',
       timeout:
@@ -3036,6 +3040,8 @@ export default {
         'El certificado HTTPS no es de confianza. Usa http://, o un certificado de una autoridad de confianza.',
       connection_not_slskd:
         'Algo respondió en {url}, pero no parece ser slskd. Revisa la dirección y el puerto.',
+      connection_setup_required:
+        'AudioMuse-AI respondió, pero su propia configuración no está terminada. Abre {url} en un navegador y complétala primero.',
       connection_not_audiomuse:
         'Algo respondió en {url}, pero no parece AudioMuse-AI. Revisa la dirección y el puerto.',
       connection_not_navidrome:

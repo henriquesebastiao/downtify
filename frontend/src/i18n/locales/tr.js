@@ -715,6 +715,10 @@ export default {
         'AudioMuse-AI bağlı değil. Bir yönetici bunu Ayarlar > Uygulamalar bölümünden ayarlayabilir.',
       not_analysed:
         'AudioMuse-AI bu şarkıyı henüz analiz etmedi. Bir sonraki analizinden sonra tekrar deneyin.',
+      not_ready:
+        'AudioMuse-AI müziğinizi hâlâ ilk kez analiz ediyor. Karışımlar analiz bitince çalışır.',
+      setup_required:
+        'AudioMuse-AI henüz kurulmadı. Bir tarayıcıda açıp önce kurulumunu tamamlayın.',
       bad_token:
         'AudioMuse-AI, API belirtecini reddetti. Ayarlar > Uygulamalar bölümünden kontrol edin.',
       timeout: 'AudioMuse-AI zamanında yanıt vermedi. Birazdan tekrar deneyin.',
@@ -2981,6 +2985,8 @@ export default {
         'HTTPS sertifikası güvenilir değil. http:// kullanın ya da güvenilir bir yetkiliden sertifika alın.',
       connection_not_slskd:
         '{url} adresinde bir şey yanıt verdi ama slskd’ye benzemiyor. Adresi ve bağlantı noktasını denetleyin.',
+      connection_setup_required:
+        'AudioMuse-AI yanıt verdi ama kendi kurulumu tamamlanmamış. {url} adresini bir tarayıcıda açıp önce kurulumu tamamlayın.',
       connection_not_audiomuse:
         '{url} adresinde bir şey yanıt verdi ama AudioMuse-AI gibi görünmüyor. Adresi ve bağlantı noktasını kontrol edin.',
       connection_not_navidrome:

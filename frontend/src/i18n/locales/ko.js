@@ -704,6 +704,10 @@ export default {
         'AudioMuse-AI가 연결되어 있지 않습니다. 관리자가 설정 > 앱 연동에서 설정할 수 있습니다.',
       not_analysed:
         'AudioMuse-AI가 아직 이 곡을 분석하지 않았습니다. 다음 분석 후 다시 시도하세요.',
+      not_ready:
+        'AudioMuse-AI가 아직 음악을 처음 분석하는 중입니다. 분석이 끝나면 믹스를 만들 수 있습니다.',
+      setup_required:
+        'AudioMuse-AI가 아직 설정되지 않았습니다. 브라우저에서 열어 먼저 설정을 마치세요.',
       bad_token:
         'AudioMuse-AI가 API 토큰을 거부했습니다. 설정 > 앱 연동에서 확인하세요.',
       timeout:
@@ -2972,6 +2976,8 @@ export default {
         '신뢰할 수 없는 HTTPS 인증서입니다. http://를 사용하거나 신뢰할 수 있는 기관에서 발급한 인증서를 사용하세요.',
       connection_not_slskd:
         '{url}에서 응답은 왔으나 slskd 서버가 아닌 것으로 보입니다. 주소와 포트를 확인하세요.',
+      connection_setup_required:
+        'AudioMuse-AI가 응답했지만 자체 설정이 끝나지 않았습니다. 브라우저에서 {url}을(를) 열어 먼저 설정을 마치세요.',
       connection_not_audiomuse:
         '{url}에서 응답은 왔으나 AudioMuse-AI가 아닌 것으로 보입니다. 주소와 포트를 확인하세요.',
       connection_not_navidrome:

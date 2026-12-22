@@ -23,6 +23,10 @@ from loguru import logger
 
 DEFAULT_SETTINGS: dict[str, Any] = {'enabled': False, 'url': '', 'token': ''}
 
+#: AudioMuse-AI's own error number for "The search index is empty": it can
+#: compare songs only once an analysis has finished.
+_INDEX_EMPTY = 3002
+
 #: Seconds a search may take. The first one after AudioMuse-AI started reads
 #: its index from the database.
 TIMEOUT = 30.0
@@ -33,8 +37,9 @@ TEST_TIMEOUT = 8.0
 class AudioMuseError(RuntimeError):
     """AudioMuse-AI gave no answer to use. ``code`` says why:
     ``unreachable``, ``timeout``, ``bad_url``, ``bad_token``,
-    ``not_audiomuse``, ``not_analysed`` (it doesn't know the song, or not
-    how it sounds yet) or ``failed``."""
+    ``not_audiomuse``, ``setup_required`` (its own first setup isn't done),
+    ``not_ready`` (its first analysis isn't), ``not_analysed`` (it doesn't
+    know the song, or not how it sounds yet) or ``failed``."""
 
     def __init__(self, code: str, detail: str = '') -> None:
         super().__init__(code)
@@ -86,13 +91,21 @@ def _get(
     except httpx.HTTPError as exc:
         raise AudioMuseError('unreachable') from exc
     status = str(resp.status_code)
-    if resp.status_code in {401, 403}:
+    if resp.status_code == 401:
         raise AudioMuseError('bad_token', status)
+    if resp.status_code == 403:
+        # A token may do everything there: only a server nobody has set up
+        # yet answers this.
+        raise AudioMuseError('setup_required', status)
     try:
         body = resp.json()
     except ValueError as exc:
-        # A web page: the address is some other server's.
-        raise AudioMuseError('not_audiomuse', status) from exc
+        # A web page: a proxy whose AudioMuse-AI is down, else the address
+        # is some other server's.
+        down = resp.status_code in {502, 503, 504}
+        raise AudioMuseError(
+            'unreachable' if down else 'not_audiomuse', status
+        ) from exc
     if resp.status_code == 404:
         # Its own "not found" names an error; anything else has no such
         # address, so it isn't AudioMuse-AI.
@@ -101,7 +114,10 @@ def _get(
             'not_analysed' if known else 'not_audiomuse', status
         )
     if resp.status_code != 200:
-        raise AudioMuseError('failed', status)
+        empty = (
+            isinstance(body, dict) and body.get('error_code') == _INDEX_EMPTY
+        )
+        raise AudioMuseError('not_ready' if empty else 'failed', status)
     return body
 
 

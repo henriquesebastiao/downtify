@@ -666,6 +666,9 @@ export default {
       not_set_up:
         '尚未连接 AudioMuse-AI。管理员可以在“设置 > 应用”中进行配置。',
       not_analysed: 'AudioMuse-AI 尚未分析这首歌。请在它下次分析后重试。',
+      not_ready: 'AudioMuse-AI 仍在首次分析你的音乐。分析完成后即可生成混音。',
+      setup_required:
+        'AudioMuse-AI 尚未完成设置。请先在浏览器中打开它并完成设置。',
       bad_token: 'AudioMuse-AI 拒绝了 API 令牌。请在“设置 > 应用”中检查。',
       timeout: 'AudioMuse-AI 没有及时响应。请稍后重试。',
       unreachable: '无法连接 AudioMuse-AI。它在运行吗？',
@@ -2806,6 +2809,8 @@ export default {
         'HTTPS 证书不受信任，请使用 http:// 或受信任机构签发的证书。',
       connection_not_slskd:
         '{url} 有响应，但似乎不是 slskd，请检查地址和端口。',
+      connection_setup_required:
+        'AudioMuse-AI 有响应，但它自身的设置尚未完成。请先在浏览器中打开 {url} 并完成设置。',
       connection_not_audiomuse:
         '{url} 有响应，但看起来不是 AudioMuse-AI。请检查地址和端口。',
       connection_not_navidrome:

@@ -720,6 +720,10 @@ export default {
         'Az AudioMuse-AI nincs csatlakoztatva. Egy admin beállíthatja itt: Beállítások > Alkalmazások.',
       not_analysed:
         'Az AudioMuse-AI még nem elemezte ezt a számot. Próbáld újra a következő elemzése után.',
+      not_ready:
+        'Az AudioMuse-AI még először elemzi a zenédet. A mixek akkor működnek, amikor végzett.',
+      setup_required:
+        'Az AudioMuse-AI még nincs beállítva. Nyisd meg egy böngészőben, és előbb fejezd be a beállítását.',
       bad_token:
         'Az AudioMuse-AI elutasította az API-tokent. Ellenőrizd itt: Beállítások > Alkalmazások.',
       timeout:
@@ -3018,6 +3022,8 @@ export default {
         'A HTTPS-tanúsítvány nem megbízható. Használj http://-t, vagy megbízható hatóság tanúsítványát.',
       connection_not_slskd:
         'A(z) {url} címen válaszolt valami, de nem úgy néz ki, mint a slskd. Ellenőrizd a címet és a portot.',
+      connection_setup_required:
+        'Az AudioMuse-AI válaszolt, de a saját beállítása még nincs kész. Nyisd meg a(z) {url} címet egy böngészőben, és előbb fejezd be.',
       connection_not_audiomuse:
         'Valami válaszolt itt: {url}, de nem AudioMuse-AI-nak tűnik. Ellenőrizd a címet és a portot.',
       connection_not_navidrome:

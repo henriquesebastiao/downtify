@@ -17,6 +17,7 @@ export const KNOWN_CODES = new Set([
   'quality_unavailable',
   'connection_not_navidrome',
   'connection_not_audiomuse',
+  'connection_setup_required',
   'connection_http_error',
   'auth_bad_key',
   'auth_bad_token',
