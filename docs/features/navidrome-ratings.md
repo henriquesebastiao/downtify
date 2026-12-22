@@ -91,7 +91,7 @@ Downtify looks these up without signing in. [YouTube cookies](youtube-cookies.md
 |--------|---------|--------------|
 | **Popularity from** | **Deezer** | **Deezer** or **YouTube Music**. See [Where the popularity comes from](#where-the-popularity-comes-from). |
 | **Repeat** | **Off** | **Off**, **Every day**, **Every week** or **Every month**. See [Repeating](#repeating). |
-| **Skip songs that have stars** | On | Stars you set by hand stay, and later runs skip every song that already has stars. Turn it off to rate everything again: with Deezer that can also clear the stars of songs it ranks under 10,000. With YouTube Music, **Run now** asks first, because the stars you set by hand are replaced too. |
+| **Skip songs that have stars** | On | Stars you set by hand stay, and later runs skip every song that already has stars. Turn it off to rate everything again: with Deezer that can also clear the stars of songs it ranks under 10,000. With YouTube Music, a run you start asks first, because the stars you set by hand are replaced too. |
 | **Skip favourites** | Off | Leaves the songs you have marked as favourites alone. |
 | **Grading** | **Worldwide popularity** | How popularity becomes stars, as above. |
 
@@ -133,7 +133,7 @@ If it has never run, the first check starts one. A run that failed is tried agai
 ## When something goes wrong
 
 - If Deezer stops answering or says it is busy or over its limit, Downtify waits and tries again: after 5, 15, 30, 60 and 120 seconds, about four minutes in all. Only if Deezer still doesn't answer does the run stop, with "Deezer didn't answer for several minutes. Stars already given are kept, and the next run carries on where this one stopped." The next run, including the automatic retry 6 hours later, skips the albums that run finished, as long as the options, the source included, are the same. Stopping a run keeps its place the same way; a run that finishes starts the next one from the beginning. **Stop** also works during the waits.
-- If YouTube Music stops answering, the same waits and the same stop apply. A run also stops when 20 answers in a row can't be read, which means YouTube Music changed its pages and Downtify needs an update.
+- If YouTube Music stops answering, the same waits and the same stop apply. A run also stops when 20 answers in a row can't be read or are refused, which means YouTube Music changed its pages or blocks Downtify. When only one artist or album can't be read, its songs keep their stars and count as not found.
 - If Deezer refuses one request for another reason, such as having no data for an artist or album, only that item is affected: a song counts as not found, and a missing reference falls back to the worldwide stars.
 - If Navidrome answers with an error, the run stops and shows a short message, never the address or login details. A song or album removed while the run goes is skipped.
 - If the Navidrome login isn't saved, **Run now** asks you to save it first.

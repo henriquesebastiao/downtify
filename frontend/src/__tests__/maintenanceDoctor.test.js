@@ -40,6 +40,9 @@ vi.mock('/src/views/HomeView.vue', () => ({ default: {} }))
 vi.mock('/src/views/LibraryView.vue', () => ({ default: {} }))
 vi.mock('/src/model/api', () => ({ default: mocks.api }))
 vi.mock('/src/model/ui', () => ({ useUi: () => mocks.ui }))
+vi.mock('/src/model/settings', () => ({
+  useSettingsManager: () => ({ settings: { value: {} } }),
+}))
 vi.mock('/src/model/player', () => ({
   usePlayer: () => ({ currentTrack: { value: null } }),
 }))

@@ -181,6 +181,7 @@ import UiPanel from '/src/components/ui/UiPanel.vue'
 import UiPanelSkeleton from '/src/components/ui/UiPanelSkeleton.vue'
 import { useI18n } from '/src/i18n'
 import { jobLink } from '/src/lib/jobLink'
+import { confirmRun } from '/src/lib/navidromeRatings'
 import API from '/src/model/api'
 import { useAuth } from '/src/model/auth'
 import {
@@ -194,11 +195,13 @@ import {
   openFromHash,
   sectionStatus,
 } from '/src/model/maintenanceSections'
+import { useSettingsManager } from '/src/model/settings'
 import { useUi } from '/src/model/ui'
 
 const { t } = useI18n()
 const auth = useAuth()
 const ui = useUi()
+const { settings } = useSettingsManager()
 const route = useRoute()
 const router = useRouter()
 const pageRoot = ref(null)
@@ -429,6 +432,10 @@ async function saveBudget(gb) {
 }
 
 async function begin(kind) {
+  if (kind === 'ratings') {
+    const options = settings.value.navidrome_ratings
+    if (!(await confirmRun(options))) return
+  }
   starting.value = kind
   try {
     const res = await start(kind)

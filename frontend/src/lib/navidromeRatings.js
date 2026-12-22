@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 
 import API from '/src/model/api'
+import { useUi } from '/src/model/ui'
 import { startedBody } from '/src/model/waiting'
 import { currentLocale, t } from '/src/i18n'
 
@@ -224,6 +225,19 @@ export function shownGrading({ source, grading }) {
 // ones set by hand too, so it is asked first.
 export function needsConfirm(options, preview) {
   return !preview && options.source === 'youtube_music' && !options.skip_rated
+}
+
+// Whether a real run with these options may start: asks when it would
+// replace the stars set by hand.
+export async function confirmRun(options) {
+  if (!needsConfirm(options, false)) return true
+  return Boolean(
+    await useUi().confirm({
+      title: t('settings.ratingsConfirmTitle'),
+      body: t('settings.ratingsConfirmBody'),
+      confirmLabel: t('settings.ratingsConfirmRun'),
+    })
+  )
 }
 
 // The choices of the "Popularity from" (`source`), "Repeat" (`repeat`)

@@ -88,8 +88,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 
 import { useI18n } from '/src/i18n'
-import { needsConfirm, useNavidromeRatings } from '/src/lib/navidromeRatings'
-import { useUi } from '/src/model/ui'
+import { confirmRun, useNavidromeRatings } from '/src/lib/navidromeRatings'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiProgress from '/src/components/ui/UiProgress.vue'
 
@@ -100,21 +99,12 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
-const ui = useUi()
 const ratings = useNavidromeRatings(() => props.options)
 const view = ratings.view
 const busy = computed(() => view.value.running || ratings.starting.value)
 
 async function run() {
-  if (needsConfirm(props.options, false)) {
-    const ok = await ui.confirm({
-      title: t('settings.ratingsConfirmTitle'),
-      body: t('settings.ratingsConfirmBody'),
-      confirmLabel: t('settings.ratingsConfirmRun'),
-    })
-    if (!ok) return
-  }
-  ratings.start(false)
+  if (await confirmRun(props.options)) ratings.start(false)
 }
 
 onMounted(ratings.refresh)
