@@ -8,6 +8,9 @@ export function normalizeAcoustid(payload) {
     enabled: Boolean(data.enabled),
     keySet: Boolean(data.key_set),
     keyHint: String(data.key_hint || ''),
+    userKeySet: Boolean(data.user_key_set),
+    userKeyHint: String(data.user_key_hint || ''),
+    userKeyRequired: Boolean(data.user_key_required),
     fingerprinter: String(data.fingerprinter || ''),
     ready: Boolean(data.ready),
   }
@@ -15,12 +18,13 @@ export function normalizeAcoustid(payload) {
 
 /**
  * Why identifying by sound can't run yet, as an i18n key under
- * `upgrade.` (`''` when it can): turned off, no key, or no fingerprint
- * tool on the server.
+ * `upgrade.` (`''` when it can): turned off, no key, no user key once
+ * AcoustID requires one, or no fingerprint tool on the server.
  */
 export function acoustidBlocker(status) {
   if (!status.enabled) return 'acoustidOff'
   if (!status.keySet) return 'acoustidNoKey'
+  if (status.userKeyRequired && !status.userKeySet) return 'acoustidNoUserKey'
   if (!status.fingerprinter) return 'acoustidNoTool'
   return ''
 }
@@ -40,11 +44,14 @@ export function looksLikeKey(value) {
 /**
  * What a `POST /api/acoustid/test` answer says, as `{ key }` (an i18n key
  * under `settings.`) or `{ text }` (the server's own words). A refused key
- * gets its own message: it is nearly always the account's user API key
- * pasted in place of an application's.
+ * gets its own message, which says where the right one is.
  */
 export function keyTestMessage(result) {
   if (result?.ok) return { key: 'acoustidKeyWorks' }
   if (result?.reason === 'invalid_key') return { key: 'acoustidKeyRefused' }
+  if (result?.reason === 'invalid_user_key')
+    return { key: 'acoustidUserKeyRefused' }
+  if (result?.reason === 'user_key_required')
+    return { key: 'acoustidUserKeyMissing' }
   return { text: String(result?.detail || '') }
 }

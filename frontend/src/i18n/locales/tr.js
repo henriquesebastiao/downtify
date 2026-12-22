@@ -1157,6 +1157,7 @@ export default {
     acoustidAddButton: 'ISRC’leri sesle ekle',
     acoustidOff: 'AcoustID kapalı.',
     acoustidNoKey: 'Önce AcoustID API anahtarınızı kaydedin.',
+    acoustidNoUserKey: 'Önce AcoustID kullanıcı anahtarınızı kaydedin.',
     acoustidNoTool:
       'Sunucu parmak izi çıkaramıyor: fpcalc’ı (Chromaprint) kurun.',
     acoustidOpenSettings: 'Ayarları aç',
@@ -2812,17 +2813,24 @@ export default {
     acoustid: 'Şarkıları sesinden tanı (AcoustID)',
     acoustidHint:
       'Kitaplık → Kitaplığı yükselt bölümünün eski dosyaları ses parmak iziyle tanımasını ve eşleşme kesinse ISRC’lerini eklemesini sağlar. Kendi ücretsiz AcoustID API anahtarınız gerekir. Varsayılan olarak kapalı.',
-    acoustidKey: 'AcoustID API anahtarı',
+    acoustidKey: 'AcoustID uygulama anahtarı',
     acoustidKeyHint:
       'AcoustID’de bir uygulama kaydedin (ücretsiz) ve API anahtarını buraya yapıştırın. Diğer ayarlardan ayrı saklanır ve bir daha asla tamamı gösterilmez.',
     acoustidKeyPlaceholder: 'API anahtarınızı yapıştırın',
     acoustidBad: 'Bu bir API anahtarına benzemiyor',
     acoustidSaveKey: 'Anahtarı kaydet',
-    acoustidTest: 'Anahtarı test et',
+    acoustidTest: 'Anahtarları test et',
     acoustidRemoveKey: 'Anahtarı kaldır',
     acoustidKeyWorks: 'AcoustID anahtarı kabul etti.',
     acoustidKeyRefused:
       'AcoustID anahtarı reddetti. Hesap sayfanızdaki kullanıcı API anahtarını değil, bir uygulamanın API anahtarını (acoustid.org → Your applications) kullanın.',
+    acoustidUserKey: 'AcoustID kullanıcı anahtarı',
+    acoustidUserKeyHint:
+      'Hesabınızın API anahtarı sayfasındaki kendi anahtarı. AcoustID, 1 Ocak 2027’den itibaren her sorguda bunu ister.',
+    acoustidUserKeyMissing:
+      'AcoustID kullanıcı anahtarınızı ekleyin: 1 Ocak 2027’den itibaren AcoustID, bu anahtar olmadan yapılan sorguları reddeder.',
+    acoustidUserKeyRefused:
+      'AcoustID kullanıcı anahtarını reddetti. Bir uygulamanın anahtarını değil, API anahtarı sayfanızdaki anahtarı (acoustid.org/api-key) kopyalayın.',
     acoustidSaveFailed: 'Sunucuya ulaşılamadı',
     acoustidToolFpcalc: 'Parmak izleri fpcalc ile çıkarılıyor.',
     acoustidToolFfmpeg:

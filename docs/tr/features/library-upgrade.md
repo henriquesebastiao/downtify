@@ -88,7 +88,7 @@ Downtify ISRC yazmaya başlamadan önce indirilen şarkılarda ISRC yoktur. ISRC
 
 Bir kod yalnızca Deezer şüphesiz doğruladığında eklenir; kurallar yeni indirmelerdekiyle aynıdır: aynı ilk sanatçı ve başlık, en fazla 3 saniye süre farkı ve eşleşen tüm sonuçların tek bir kodda birleşmesi. Diğer her dosya olduğu gibi kalır ve **Bir parçayı şu süre boyunca yeniden denetleme** dolana kadar tekrar sorulmaz. İki tarama da kapak, söz veya etiketlere bakmaz; normal tarama ise ISRC aramaz.
 
-Deezer’ın bulamadığı dosyalar için [Şarkıları sesinden tanı](acoustid.md) AcoustID’ye sorar: isteğe bağlıdır ve kendi ücretsiz API anahtarınızı gerektirir.
+Deezer’ın bulamadığı dosyalar için [Şarkıları sesinden tanı](acoustid.md) AcoustID’ye sorar: isteğe bağlıdır ve kendi ücretsiz AcoustID anahtarlarınızı gerektirir.
 
 ## Çalışırken
 

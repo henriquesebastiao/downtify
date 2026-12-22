@@ -1167,6 +1167,7 @@ export default {
     acoustidAddButton: 'Añadir ISRC por sonido',
     acoustidOff: 'AcoustID está desactivado.',
     acoustidNoKey: 'Guarda primero tu clave de API de AcoustID.',
+    acoustidNoUserKey: 'Guarda primero tu clave de usuario de AcoustID.',
     acoustidNoTool:
       'El servidor no puede crear huellas: instala fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Ajustes',
@@ -2865,17 +2866,24 @@ export default {
     acoustid: 'Identificar canciones por su sonido (AcoustID)',
     acoustidHint:
       'Permite que Biblioteca → Mejorar biblioteca identifique archivos antiguos por su huella de audio y añada su ISRC cuando la coincidencia es segura. Necesita tu propia clave de API gratuita de AcoustID. Desactivado por defecto.',
-    acoustidKey: 'Clave de API de AcoustID',
+    acoustidKey: 'Clave de aplicación de AcoustID',
     acoustidKeyHint:
       'Registra una aplicación en AcoustID (gratis) y pega aquí su clave de API. Se guarda aparte del resto de ajustes y nunca se vuelve a mostrar completa.',
     acoustidKeyPlaceholder: 'Pega tu clave de API',
     acoustidBad: 'Eso no parece una clave de API',
     acoustidSaveKey: 'Guardar clave',
-    acoustidTest: 'Probar clave',
+    acoustidTest: 'Probar claves',
     acoustidRemoveKey: 'Quitar clave',
     acoustidKeyWorks: 'AcoustID aceptó la clave.',
     acoustidKeyRefused:
       'AcoustID rechazó la clave. Usa la clave API de una aplicación (acoustid.org → Your applications), no la clave API de usuario de la página de tu cuenta.',
+    acoustidUserKey: 'Clave de usuario de AcoustID',
+    acoustidUserKeyHint:
+      'La clave propia de tu cuenta, en su página de clave de API. AcoustID la exige en cada consulta desde el 1 de enero de 2027.',
+    acoustidUserKeyMissing:
+      'Añade tu clave de usuario de AcoustID: desde el 1 de enero de 2027 AcoustID rechaza las consultas sin ella.',
+    acoustidUserKeyRefused:
+      'AcoustID rechazó la clave de usuario. Copia la que aparece en tu página de clave de API (acoustid.org/api-key), no la de una aplicación.',
     acoustidSaveFailed: 'No se pudo contactar con el servidor',
     acoustidToolFpcalc: 'Las huellas se crean con fpcalc.',
     acoustidToolFfmpeg: 'Las huellas se crean con Chromaprint de FFmpeg.',

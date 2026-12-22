@@ -6,6 +6,7 @@ test reaches the network or needs fpcalc.
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,7 @@ from downtify.web.routes import acoustid as acoustid_routes
 from tests.test_library_upgrade import _context, _runner, _wait, _write_track
 
 KEY = 'TestKey123'
+USER_KEY = 'UserKey456'
 CODE = 'INT101500123'
 SONG = {'name': 'Track', 'artists': ['Artist'], 'duration': 200.0}
 
@@ -67,6 +69,8 @@ class _Resp:
 @pytest.fixture(autouse=True)
 def slept(monkeypatch: Any) -> list[float]:
     slept: list[float] = []
+    # Before the user key is required, whatever today's date is.
+    monkeypatch.setattr(acoustid, 'user_key_required', lambda: False)
     monkeypatch.setattr(acoustid.time, 'sleep', slept.append)
     return slept
 
@@ -109,6 +113,14 @@ def _isrcs(monkeypatch: Any, by_recording: dict[str, list[str]]) -> list:
 def _fingerprint(monkeypatch: Any) -> None:
     monkeypatch.setattr(acoustid, 'fingerprint', lambda _p: (200, 'AQADtF'))
     monkeypatch.setattr(acoustid, 'fingerprinter', lambda: 'fpcalc')
+
+
+_required = acoustid.user_key_required
+
+
+def test_the_user_key_is_required_from_2027() -> None:
+    assert _required(date(2026, 12, 31)) is False
+    assert _required(date(2027, 1, 1)) is True
 
 
 # ── The key ─────────────────────────────────────────────────────────────
@@ -246,6 +258,34 @@ def test_a_refused_key_says_so(monkeypatch: Any) -> None:
         acoustid.lookup('bad-key', 200, 'AQAD')
 
 
+def _refusal(code: int, message: str) -> _Resp:
+    return _Resp(
+        400, {'status': 'error', 'error': {'code': code, 'message': message}}
+    )
+
+
+def test_the_user_key_goes_with_the_lookup(monkeypatch: Any) -> None:
+    sent = _answers(monkeypatch, _ok(), _ok())
+    acoustid.lookup(KEY, 200, 'AQAD', USER_KEY)
+    acoustid.lookup(KEY, 200, 'AQAD')
+    assert (sent[0]['client'], sent[0]['user']) == (KEY, USER_KEY)
+    assert 'user' not in sent[1]
+
+
+def test_a_refused_and_a_missing_user_key_are_told_apart(
+    monkeypatch: Any,
+) -> None:
+    _answers(
+        monkeypatch,
+        _refusal(6, 'invalid user API key'),
+        _refusal(21, 'missing required parameter "user"'),
+    )
+    with pytest.raises(acoustid.InvalidUserKey):
+        acoustid.check_key(KEY, 'wrong')
+    with pytest.raises(acoustid.UserKeyRequired):
+        acoustid.check_key(KEY)
+
+
 def test_a_busy_acoustid_is_asked_again_after_a_pause(
     monkeypatch: Any, slept: list[float]
 ) -> None:
@@ -351,14 +391,15 @@ def _library(tmp_path: Path, settings: dict[str, Any]):
     runner = _runner(tmp_path, ctx)
     runner.deps.settings = lambda: settings
     runner.deps.acoustid_key = lambda: KEY
+    runner.deps.acoustid_user_key = lambda: USER_KEY
     return runner, old
 
 
 def _identified(monkeypatch: Any, found: acoustid.Identity) -> list:
-    asked: list[tuple[Path, dict[str, Any], str]] = []
+    asked: list[tuple[Path, dict[str, Any], str, str]] = []
 
-    def identify(path, song, key):
-        asked.append((path, song, key))
+    def identify(path, song, key, user_key):
+        asked.append((path, song, key, user_key))
         return found
 
     monkeypatch.setattr(lu.acoustid_mod, 'identify', identify)
@@ -475,14 +516,27 @@ def test_a_refused_key_fails_the_track_and_writes_nothing(
     before = old.read_bytes()
 
     def refuse(*_args):
-        raise acoustid.InvalidKey('nope')
+        raise acoustid.InvalidUserKey('AcoustID refused the user API key')
 
     monkeypatch.setattr(lu.acoustid_mod, 'identify', refuse)
     monkeypatch.setattr(lu.acoustid_mod, 'fingerprinter', lambda: 'fpcalc')
     job = _run(runner, (CATEGORY_ACOUSTID,))
     assert job['status'] == 'failed'
-    assert job['detail'] == 'AcoustID refused the API key'
+    assert job['detail'] == 'AcoustID refused the user API key'
     assert old.read_bytes() == before
+
+
+def test_without_a_user_key_nothing_is_asked_once_it_is_required(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    runner, _old = _library(tmp_path, {'acoustid_enabled': True})
+    runner.deps.acoustid_user_key = lambda: ''
+    asked = _identified(monkeypatch, CONFIRMED)
+    monkeypatch.setattr(acoustid, 'user_key_required', lambda: True)
+    job = _run(runner, (CATEGORY_ACOUSTID,))
+    assert job['status'] == 'skipped'
+    assert job['detail'] == 'No AcoustID user API key in Settings'
+    assert asked == []
 
 
 def test_a_look_up_scan_never_turns_into_a_writing_run(
@@ -524,6 +578,9 @@ def test_the_key_is_saved_apart_and_never_sent_back(
         'enabled': True,
         'key_set': False,
         'key_hint': '',
+        'user_key_set': False,
+        'user_key_hint': '',
+        'user_key_required': False,
         'fingerprinter': 'ffmpeg',
         'ready': False,
     }
@@ -541,30 +598,54 @@ def test_the_key_is_saved_apart_and_never_sent_back(
     )
 
 
+def test_the_user_key_has_a_file_of_its_own(
+    client: TestClient, tmp_path: Path, monkeypatch: Any
+) -> None:
+    client.put('/api/acoustid/key', json={'key': KEY})
+    monkeypatch.setattr(acoustid, 'user_key_required', lambda: True)
+    assert client.get('/api/acoustid').json()['ready'] is False
+    saved = client.put('/api/acoustid/user-key', json={'key': USER_KEY}).json()
+    assert saved['user_key_set'] is True
+    assert saved['ready'] is True
+    assert USER_KEY not in str(saved)
+    assert (tmp_path / '.acoustid_user_key').read_text('utf-8') == USER_KEY
+    assert (tmp_path / '.acoustid_key').read_text('utf-8') == KEY
+
+
 def test_testing_the_key(client: TestClient, monkeypatch: Any) -> None:
     assert client.post('/api/acoustid/test').json()['ok'] is False
     client.put('/api/acoustid/key', json={'key': KEY})
-    checked: list[str] = []
-    monkeypatch.setattr(acoustid, 'check_key', checked.append)
+    client.put('/api/acoustid/user-key', json={'key': USER_KEY})
+    checked: list[tuple[str, str]] = []
+    monkeypatch.setattr(
+        acoustid, 'check_key', lambda *keys: checked.append(keys)
+    )
     assert client.post('/api/acoustid/test').json() == {
         'ok': True,
         'detail': 'AcoustID accepted the key',
     }
-    assert checked == [KEY]
+    assert checked == [(KEY, USER_KEY)]
 
-    def refuse(_key):
-        raise acoustid.InvalidKey('nope')
+    for error, reason in (
+        (acoustid.InvalidKey, 'invalid_key'),
+        (acoustid.InvalidUserKey, 'invalid_user_key'),
+        (acoustid.UserKeyRequired, 'user_key_required'),
+    ):
 
-    monkeypatch.setattr(acoustid, 'check_key', refuse)
-    refused = client.post('/api/acoustid/test').json()
-    assert refused['ok'] is False
-    assert refused['reason'] == 'invalid_key'
+        def refuse(*_keys, error=error):
+            raise error('nope')
+
+        monkeypatch.setattr(acoustid, 'check_key', refuse)
+        refused = client.post('/api/acoustid/test').json()
+        assert refused['ok'] is False
+        assert refused['reason'] == reason
 
 
 def test_only_admins_reach_the_acoustid_routes() -> None:
     for method, path in (
         ('GET', '/api/acoustid'),
         ('PUT', '/api/acoustid/key'),
+        ('PUT', '/api/acoustid/user-key'),
         ('POST', '/api/acoustid/test'),
     ):
         assert auth.rule_for(method, path) == auth.ADMIN

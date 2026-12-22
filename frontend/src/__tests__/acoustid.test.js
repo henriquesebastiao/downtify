@@ -14,6 +14,9 @@ describe('acoustid', () => {
       enabled: false,
       keySet: false,
       keyHint: '',
+      userKeySet: false,
+      userKeyHint: '',
+      userKeyRequired: false,
       fingerprinter: '',
       ready: false,
     })
@@ -30,6 +33,9 @@ describe('acoustid', () => {
     expect(acoustidBlocker(status)).toBe('acoustidNoKey')
     status.keySet = true
     expect(acoustidBlocker(status)).toBe('acoustidNoTool')
+    status.userKeyRequired = true
+    expect(acoustidBlocker(status)).toBe('acoustidNoUserKey')
+    status.userKeySet = true
     status.fingerprinter = 'ffmpeg'
     expect(acoustidBlocker(status)).toBe('')
   })
@@ -56,6 +62,12 @@ describe('acoustid', () => {
     expect(
       keyTestMessage({ ok: false, reason: 'invalid_key', detail: 'x' })
     ).toEqual({ key: 'acoustidKeyRefused' })
+    expect(keyTestMessage({ ok: false, reason: 'invalid_user_key' })).toEqual({
+      key: 'acoustidUserKeyRefused',
+    })
+    expect(keyTestMessage({ ok: false, reason: 'user_key_required' })).toEqual({
+      key: 'acoustidUserKeyMissing',
+    })
     expect(
       keyTestMessage({ ok: false, detail: 'Could not reach AcoustID' })
     ).toEqual({ text: 'Could not reach AcoustID' })

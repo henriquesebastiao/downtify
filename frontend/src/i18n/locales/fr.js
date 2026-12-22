@@ -1184,6 +1184,7 @@ export default {
     acoustidAddButton: 'Ajouter les ISRC par le son',
     acoustidOff: 'AcoustID est désactivé.',
     acoustidNoKey: 'Enregistrez d’abord votre clé d’API AcoustID.',
+    acoustidNoUserKey: 'Enregistrez d’abord votre clé utilisateur AcoustID.',
     acoustidNoTool:
       'Le serveur ne peut pas créer d’empreintes : installez fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Ouvrir les réglages',
@@ -2890,17 +2891,24 @@ export default {
     acoustid: 'Identifier les titres par le son (AcoustID)',
     acoustidHint:
       'Permet à Bibliothèque → Améliorer la bibliothèque d’identifier les anciens fichiers par leur empreinte audio et d’ajouter leur ISRC quand la correspondance est certaine. Nécessite votre propre clé d’API AcoustID gratuite. Désactivé par défaut.',
-    acoustidKey: 'Clé d’API AcoustID',
+    acoustidKey: 'Clé d’application AcoustID',
     acoustidKeyHint:
       'Enregistrez une application sur AcoustID (gratuit) et collez sa clé d’API ici. Elle est gardée à part des autres réglages et n’est plus jamais affichée en entier.',
     acoustidKeyPlaceholder: 'Collez votre clé d’API',
     acoustidBad: 'Ceci ne ressemble pas à une clé d’API',
     acoustidSaveKey: 'Enregistrer la clé',
-    acoustidTest: 'Tester la clé',
+    acoustidTest: 'Tester les clés',
     acoustidRemoveKey: 'Retirer la clé',
     acoustidKeyWorks: 'AcoustID a accepté la clé.',
     acoustidKeyRefused:
       'AcoustID a refusé la clé. Utilisez la clé API d’une application (acoustid.org → Your applications), pas la clé API utilisateur de la page de votre compte.',
+    acoustidUserKey: 'Clé utilisateur AcoustID',
+    acoustidUserKeyHint:
+      'La clé propre à votre compte, sur sa page de clé d’API. AcoustID l’exige à chaque recherche à partir du 1er janvier 2027.',
+    acoustidUserKeyMissing:
+      'Ajoutez votre clé utilisateur AcoustID : à partir du 1er janvier 2027, AcoustID refuse les recherches sans elle.',
+    acoustidUserKeyRefused:
+      'AcoustID a refusé la clé utilisateur. Copiez celle de votre page de clé d’API (acoustid.org/api-key), pas celle d’une application.',
     acoustidSaveFailed: 'Impossible de joindre le serveur',
     acoustidToolFpcalc: 'Les empreintes sont créées avec fpcalc.',
     acoustidToolFfmpeg:

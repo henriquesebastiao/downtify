@@ -1174,6 +1174,7 @@ export default {
     acoustidAddButton: 'Προσθήκη ISRC από τον ήχο',
     acoustidOff: 'Το AcoustID είναι απενεργοποιημένο.',
     acoustidNoKey: 'Αποθηκεύστε πρώτα το κλειδί API του AcoustID.',
+    acoustidNoUserKey: 'Αποθηκεύστε πρώτα το κλειδί χρήστη του AcoustID.',
     acoustidNoTool:
       'Ο διακομιστής δεν μπορεί να φτιάξει αποτυπώματα: εγκαταστήστε το fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Άνοιγμα ρυθμίσεων',
@@ -2886,17 +2887,24 @@ export default {
     acoustid: 'Αναγνώριση τραγουδιών από τον ήχο (AcoustID)',
     acoustidHint:
       'Επιτρέπει στο Βιβλιοθήκη → Αναβάθμιση βιβλιοθήκης να αναγνωρίζει παλιά αρχεία από το ηχητικό αποτύπωμά τους και να προσθέτει το ISRC όταν η αντιστοίχιση είναι βέβαιη. Χρειάζεται δικό σας δωρεάν κλειδί API του AcoustID. Απενεργοποιημένο από προεπιλογή.',
-    acoustidKey: 'Κλειδί API του AcoustID',
+    acoustidKey: 'Κλειδί εφαρμογής του AcoustID',
     acoustidKeyHint:
       'Καταχωρίστε μια εφαρμογή στο AcoustID (δωρεάν) και επικολλήστε εδώ το κλειδί API της. Φυλάσσεται χωριστά από τις άλλες ρυθμίσεις και δεν εμφανίζεται ποτέ ξανά ολόκληρο.',
     acoustidKeyPlaceholder: 'Επικολλήστε το κλειδί API',
     acoustidBad: 'Αυτό δεν μοιάζει με κλειδί API',
     acoustidSaveKey: 'Αποθήκευση κλειδιού',
-    acoustidTest: 'Δοκιμή κλειδιού',
+    acoustidTest: 'Δοκιμή κλειδιών',
     acoustidRemoveKey: 'Αφαίρεση κλειδιού',
     acoustidKeyWorks: 'Το AcoustID δέχτηκε το κλειδί.',
     acoustidKeyRefused:
       'Το AcoustID απέρριψε το κλειδί. Χρησιμοποιήστε το κλειδί API μιας εφαρμογής (acoustid.org → Your applications), όχι το κλειδί API χρήστη από τη σελίδα του λογαριασμού σας.',
+    acoustidUserKey: 'Κλειδί χρήστη του AcoustID',
+    acoustidUserKeyHint:
+      'Το κλειδί του λογαριασμού σας, από τη σελίδα κλειδιού API. Το AcoustID το απαιτεί σε κάθε αναζήτηση από την 1η Ιανουαρίου 2027.',
+    acoustidUserKeyMissing:
+      'Προσθέστε το κλειδί χρήστη του AcoustID: από την 1η Ιανουαρίου 2027 το AcoustID απορρίπτει αναζητήσεις χωρίς αυτό.',
+    acoustidUserKeyRefused:
+      'Το AcoustID απέρριψε το κλειδί χρήστη. Αντιγράψτε αυτό που φαίνεται στη σελίδα κλειδιού API σας (acoustid.org/api-key), όχι το κλειδί μιας εφαρμογής.',
     acoustidSaveFailed: 'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή',
     acoustidToolFpcalc: 'Τα αποτυπώματα φτιάχνονται με το fpcalc.',
     acoustidToolFfmpeg:

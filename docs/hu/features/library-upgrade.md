@@ -88,7 +88,7 @@ Az **ISRC-k kikeresése (semmit sem ír)** megkeresi az ISRC nélküli fájlokat
 
 Egy kód csak akkor kerül be, ha a Deezer kétséget kizáróan megerősíti, ugyanazokkal a szabályokkal, mint az új letöltéseknél: azonos első előadó és cím, legfeljebb 3 másodperc hosszeltérés, és minden egyező találat ugyanazt a kódot adja. Minden más fájl pontosan úgy marad, ahogy van, és addig nem keresi újra, amíg le nem telik a **Egy szám ne legyen újra ellenőrizve ennyi ideig**. Egyik vizsgálat sem nézi a borítókat, dalszövegeket vagy címkéket, és a normál vizsgálat sosem keres ISRC-t.
 
-Azokhoz a fájlokhoz, amelyeket a Deezer nem talál, a [Dalok felismerése hang alapján](acoustid.md) az AcoustID-t kérdezi: opcionális, és saját ingyenes API-kulcs kell hozzá.
+Azokhoz a fájlokhoz, amelyeket a Deezer nem talál, a [Dalok felismerése hang alapján](acoustid.md) az AcoustID-t kérdezi: opcionális, és saját ingyenes AcoustID-kulcsok kellenek hozzá.
 
 ## Futás közben
 

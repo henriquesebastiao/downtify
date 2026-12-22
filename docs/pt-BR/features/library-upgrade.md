@@ -88,7 +88,7 @@ Músicas baixadas antes de o Downtify gravar ISRC não têm nenhum. O ISRC é o 
 
 Um código só entra quando o Deezer o confirma sem dúvida, pelas mesmas regras dos downloads novos: o mesmo primeiro artista e título, duração com até 3 segundos de diferença e todos os resultados correspondentes concordando em um código. Qualquer outro arquivo fica exatamente como está e não é pesquisado de novo até passar o **Não verificar uma música de novo por**. Nenhuma das duas varreduras olha capas, letras ou tags, e uma varredura normal nunca procura ISRC.
 
-Para arquivos que o Deezer não identifica, [Identificar músicas pelo som](acoustid.md) consulta o AcoustID: é opcional e requer sua própria chave de API gratuita.
+Para arquivos que o Deezer não identifica, [Identificar músicas pelo som](acoustid.md) consulta o AcoustID: é opcional e requer suas próprias chaves gratuitas do AcoustID.
 
 ## Enquanto roda
 

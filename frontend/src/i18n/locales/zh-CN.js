@@ -1087,6 +1087,7 @@ export default {
     acoustidAddButton: '按声音添加 ISRC',
     acoustidOff: 'AcoustID 已关闭。',
     acoustidNoKey: '请先保存你的 AcoustID API 密钥。',
+    acoustidNoUserKey: '请先保存你的 AcoustID 用户密钥。',
     acoustidNoTool: '服务器无法生成指纹：请安装 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '打开设置',
     replaygain: '添加 ReplayGain 标签',
@@ -2646,7 +2647,7 @@ export default {
     acoustid: '按声音识别歌曲（AcoustID）',
     acoustidHint:
       '让“资料库 → 升级资料库”通过音频指纹识别旧文件，并在匹配确定时添加其 ISRC。需要你自己的免费 AcoustID API 密钥。默认关闭。',
-    acoustidKey: 'AcoustID API 密钥',
+    acoustidKey: 'AcoustID 应用密钥',
     acoustidKeyHint:
       '在 AcoustID 上注册一个应用（免费），并将其 API 密钥粘贴到这里。它与其他设置分开保存，之后不会再完整显示。',
     acoustidKeyPlaceholder: '粘贴你的 API 密钥',
@@ -2657,6 +2658,13 @@ export default {
     acoustidKeyWorks: 'AcoustID 已接受该密钥。',
     acoustidKeyRefused:
       'AcoustID 拒绝了该密钥。请使用应用程序的 API 密钥（acoustid.org → Your applications），而不是账户页面上的用户 API 密钥。',
+    acoustidUserKey: 'AcoustID 用户密钥',
+    acoustidUserKeyHint:
+      '你账户自己的密钥，见账户的 API 密钥页面。从 2027 年 1 月 1 日起，AcoustID 的每次查询都需要它。',
+    acoustidUserKeyMissing:
+      '请添加你的 AcoustID 用户密钥：从 2027 年 1 月 1 日起，AcoustID 会拒绝没有该密钥的查询。',
+    acoustidUserKeyRefused:
+      'AcoustID 拒绝了用户密钥。请复制 API 密钥页面（acoustid.org/api-key）上显示的密钥，而不是应用的密钥。',
     acoustidSaveFailed: '无法连接服务器',
     acoustidToolFpcalc: '使用 fpcalc 生成指纹。',
     acoustidToolFfmpeg: '使用 FFmpeg 的 Chromaprint 生成指纹。',

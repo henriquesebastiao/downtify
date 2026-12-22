@@ -1090,7 +1090,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_ALL, r'^/api/cookies(/check)?$', ADMIN),
         (_ALL, r'^/api/(slskd|navidrome|deemix)/test$', ADMIN),
         # AcoustID: the key and its test (downtify/web/routes/acoustid.py).
-        (_ALL, r'^/api/acoustid(/key|/test)?$', ADMIN),
+        (_ALL, r'^/api/acoustid(/key|/user-key|/test)?$', ADMIN),
         # yt-dlp updates (downtify/web/routes/ytdlp.py).
         (_ALL, r'^/api/ytdlp(/check|/repair|/use|/restart)?$', ADMIN),
         # Why downloads didn't come from slskd (downtify/sources/slskd_misses.py).
