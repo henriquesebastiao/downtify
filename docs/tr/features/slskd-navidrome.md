@@ -134,6 +134,12 @@ Aktarımın kendisi slskd klasöründe kalır; [Depolama ve kullanım](storage-u
 slskd dosyaları özgün biçimlerini korur — Ayarlar’da seçilen biçime dönüştürülmezler.
 :::
 
+### İzlemelerin slskd’yi beklemesi
+
+Şu anda kimsenin paylaşmadığı bir parça çoğu zaman bir iki gün sonra Soulseek’te bulunur. **İzlemelerin slskd’yi bekleyeceği gün sayısı** (Ayarlar → Ses kaynakları → slskd, varsayılan `0`, en çok `30`), [izlenen çalma listeleri ve sanatçıların](playlist-monitor.md) parçayı hemen YouTube, YouTube Music veya SoundCloud’dan almak yerine bunu beklemesini sağlar.
+
+Parça beklerken hâlâ eksik olanlar arasında görünür ve slskd’ye günde yaklaşık iki kez yeniden sorulur. İlk denemeden bu yana o kadar gün geçince her ses kaynağı kullanılabilir. Elle başlatılan bir denetim slskd’ye hemen yeniden sorar; kendiniz indirdiğiniz bir parça ise hiç beklemez. Bu ayar yalnızca slskd listede bu kaynaklardan önce geldiğinde etkilidir.
+
 ## Navidrome
 
 ### Kurulum

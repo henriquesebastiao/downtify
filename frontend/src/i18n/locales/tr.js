@@ -2599,6 +2599,9 @@ export default {
     slskdPreferBitrate: 'Önce en yüksek bit hızını dene',
     slskdPreferBitrateHint:
       'Yeterince eşleşen dosyalar arasında en yakın dosya adı yerine en iyi kaliteyle başla.',
+    slskdWatchWait: 'İzlemelerin slskd’yi bekleyeceği gün sayısı',
+    slskdWatchWaitHint:
+      'İzlenen bir çalma listesi veya sanatçının, bulunamayan bir parçayı YouTube ya da SoundCloud kullanılmadan önce kaç gün slskd’de aramaya devam edeceği. Bu sırada parça hâlâ eksik olanlar arasında görünür ve günde yaklaşık iki kez yeniden denenir. 0 bekleme yok demektir. Yalnızca slskd bu kaynaklardan önce geldiğinde geçerlidir.',
     slskdInPlace: 'Dosyaları slskd klasöründe bırak',
     slskdInPlaceHint:
       'Açık: dosyaları yerinde etiketle ve koru. Kapalı: İndirilenler klasörüne kopyalayıp etiketle; kaynak yalnızca içe aktarma başarılı olursa silinir. Hata olursa kaynak korunur.',

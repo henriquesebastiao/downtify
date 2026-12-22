@@ -2583,6 +2583,9 @@ export default {
     slskdPreferBitrate: 'Try the highest bitrate first',
     slskdPreferBitrateHint:
       'Among files that match well enough, start with the best quality instead of the closest file name.',
+    slskdWatchWait: 'Days watches wait for slskd',
+    slskdWatchWaitHint:
+      'How many days a watched playlist or artist keeps asking slskd for a song it can’t find before YouTube or SoundCloud is used. Meanwhile the song is listed under Still missing and tried again about twice a day. 0 means no wait. Only when slskd comes before those sources.',
     slskdInPlace: 'Leave files in the slskd folder',
     slskdInPlaceHint:
       'On: tag files in place and keep them. Off: copy and tag in Downloads, then remove the source after a successful import. Copy, tagging or verification failures keep the source.',

@@ -151,6 +151,12 @@ After the copy is tagged and verified as readable audio, Downtify removes the or
 slskd files keep their original format — they aren't transcoded to the format chosen in Settings.
 :::
 
+### Let watches wait for slskd
+
+A song nobody shares right now is often on Soulseek a day or two later. **Days watches wait for slskd** (Settings → Audio sources → slskd, `0` by default, up to `30`) lets [watched playlists and artists](playlist-monitor.md) wait for that instead of taking the song from YouTube, YouTube Music or SoundCloud at once.
+
+While a song waits, it is listed under **Still missing** and slskd is asked again about twice a day. Once that many days have passed since the first try, every audio source may be used. **Check now** asks slskd again right away, and a song you download yourself never waits. The setting only does something when slskd comes before those sources in the list.
+
 ## Navidrome
 
 ### Setup

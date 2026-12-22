@@ -12,6 +12,9 @@ at least :data:`MIN_WAIT` and at most :data:`MAX_WAIT`. A song that just
 failed is tried again in an hour, one failing for four days once a day,
 one failing for a month once a week. It is never given up on.
 
+A song that only waits for slskd (:mod:`downtify.monitor.slskd_wait`) is
+tried again every half day instead, and as soon as that wait is over.
+
 The waits start over (every failing song is tried on the next check)
 when what could make a try succeed changes: another Downtify or yt-dlp
 version, or other audio sources (:func:`start_over`). A watch's **Check
@@ -31,6 +34,7 @@ from typing import Any, Optional
 from yt_dlp.version import __version__ as yt_dlp_version
 
 from downtify import __version__
+from downtify.monitor import slskd_wait
 
 #: The shortest and the longest wait between two tries of a song.
 MIN_WAIT = timedelta(hours=1)
@@ -95,13 +99,15 @@ def next_try(
     first_failed_at: Any,
     last_failed_at: Any,
     since: Optional[datetime] = None,
+    slskd_span: timedelta = timedelta(0),
 ) -> Optional[datetime]:
     """When a song failing since *first_failed_at* (last at
     *last_failed_at*) is tried again; ``None``: on the next check.
 
     A failure from before the waits started over (*since*) counts as
     none: the song is tried right away and, failing again, waits as one
-    that only just started failing.
+    that only just started failing. *slskd_span* is how long a watch's
+    songs wait for slskd (:func:`downtify.monitor.slskd_wait.span`).
     """
 
     last = _parse(last_failed_at)
@@ -110,6 +116,11 @@ def next_try(
     if since is not None and last < since:
         return None
     first = _parse(first_failed_at) or last
+    # Counted from the first failure of all, as slskd_wait does: starting
+    # over makes no song wait for slskd again.
+    slskd_until = first + slskd_span
+    if last < slskd_until:
+        return min(last + slskd_wait.TRY_EVERY, slskd_until)
     if since is not None and first < since:
         first = since
     failing = max(last - first, timedelta(0))
@@ -118,7 +129,9 @@ def next_try(
 
 
 def waiting(
-    failures: list[dict[str, Any]], now: Optional[datetime] = None
+    failures: list[dict[str, Any]],
+    now: Optional[datetime] = None,
+    slskd_span: timedelta = timedelta(0),
 ) -> dict[str, datetime]:
     """``{track id: next try}`` of the *failures* (rows of
     ``watch_failures``) not to try yet."""
@@ -133,13 +146,16 @@ def waiting(
             row.get('first_failed_at'),
             row.get('last_failed_at'),
             _started_over,
+            slskd_span,
         )
         if track_id and when is not None and when > now:
             out[track_id] = when
     return out
 
 
-def waiting_for_watch(history: Any, playlist_id: int) -> dict[str, datetime]:
+def waiting_for_watch(
+    history: Any, playlist_id: int, slskd_span: timedelta = timedelta(0)
+) -> dict[str, datetime]:
     """:func:`waiting` for one watch's failures (best effort: a failure
     list that can't be read waits for nothing)."""
 
@@ -149,7 +165,7 @@ def waiting_for_watch(history: Any, playlist_id: int) -> dict[str, datetime]:
         failures = history.failures(playlist_id)
     except Exception:
         return {}
-    return waiting(failures)
+    return waiting(failures, slskd_span=slskd_span)
 
 
 def fingerprint() -> str:

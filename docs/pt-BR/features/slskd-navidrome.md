@@ -134,6 +134,12 @@ A transferência em si continua na pasta do slskd; [Armazenamento e uso](storage
 Os arquivos do slskd mantêm o formato original — não são transcodificados para o formato escolhido em Configurações.
 :::
 
+### Fazer os monitoramentos esperarem pelo slskd
+
+Uma música que ninguém compartilha agora costuma aparecer no Soulseek um ou dois dias depois. **Dias que os monitoramentos esperam pelo slskd** (Configurações → Fontes de áudio → slskd, `0` por padrão, até `30`) permite que as [playlists e artistas monitorados](playlist-monitor.md) esperem por isso em vez de pegar a música na hora do YouTube, YouTube Music ou SoundCloud.
+
+Enquanto uma música espera, ela aparece entre as que ainda faltam e o slskd é consultado de novo umas duas vezes por dia. Passados esses dias desde a primeira tentativa, qualquer fonte de áudio pode ser usada. Uma verificação iniciada por você consulta o slskd na hora, e uma música que você mesmo baixa nunca espera. A opção só tem efeito quando o slskd vem antes dessas fontes na lista.
+
 ## Navidrome
 
 ### Configuração

@@ -2443,6 +2443,9 @@ export default {
     slskdPreferBitrate: '优先尝试最高比特率',
     slskdPreferBitrateHint:
       '在匹配度足够的文件中，优先选择音质最好的，而不是文件名最接近的。',
+    slskdWatchWait: '监控等待 slskd 的天数',
+    slskdWatchWaitHint:
+      '被监控的播放列表或艺人找不到某首歌曲时，在改用 YouTube 或 SoundCloud 之前，继续在 slskd 上查找多少天。在此期间，歌曲会列在仍然缺少的歌曲中，每天大约重试两次。0 表示不等待。仅在 slskd 排在这些来源之前时有效。',
     slskdInPlace: '将文件保留在 slskd 文件夹中',
     slskdInPlaceHint:
       '开启：在原位置写入标签并保留文件。关闭：复制并标记到下载文件夹；仅在成功导入后删除源文件。复制、标记或验证失败时会保留源文件。',

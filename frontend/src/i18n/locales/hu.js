@@ -2631,6 +2631,9 @@ export default {
     slskdPreferBitrate: 'Először a legnagyobb bitráta',
     slskdPreferBitrateHint:
       'Az elég jól egyező fájlok közül a legjobb minőséggel kezd a leghasonlóbb fájlnév helyett.',
+    slskdWatchWait: 'Ennyi napig várnak a figyelések az slskd-re',
+    slskdWatchWaitHint:
+      'Hány napig keresi egy figyelt lejátszási lista vagy előadó az slskd-n a nem talált számot, mielőtt a YouTube vagy a SoundCloud következne. Addig a szám a még hiányzók között szerepel, és naponta körülbelül kétszer újra próbálkozik vele. A 0 azt jelenti, hogy nincs várakozás. Csak akkor, ha az slskd e források előtt áll.',
     slskdInPlace: 'Fájlok hagyása az slskd mappában',
     slskdInPlaceHint:
       'Bekapcsolva: címkézés a helyükön, a fájlok megtartásával. Kikapcsolva: másolás és címkézés a Letöltések mappába; a forrás csak sikeres import után törlődik. Hiba esetén megmarad.',

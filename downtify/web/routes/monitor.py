@@ -82,6 +82,7 @@ from downtify.monitor import (
     artist_catalogue,
     reconcile_log,
     retry_backoff,
+    slskd_wait,
     watch_progress,
     watch_reads,
 )
@@ -1288,7 +1289,9 @@ def _failures_with_next_try(
     """Each failing song with ``next_try``: when its watch tries it again
     (ISO), ``None`` on the next check (downtify/monitor/retry_backoff.py)."""
 
-    waiting = retry_backoff.waiting(failures)
+    waiting = retry_backoff.waiting(
+        failures, slskd_span=slskd_wait.span(state.settings)
+    )
     return [
         {
             **row,

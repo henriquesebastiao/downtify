@@ -2672,6 +2672,9 @@ export default {
     slskdPreferBitrate: 'Essayer d’abord le débit le plus élevé',
     slskdPreferBitrateHint:
       'Parmi les fichiers suffisamment proches, commencer par la meilleure qualité plutôt que par le nom de fichier le plus proche.',
+    slskdWatchWait: 'Jours d’attente de slskd pour les suivis',
+    slskdWatchWaitHint:
+      'Pendant combien de jours une playlist ou un artiste suivi continue de demander à slskd un morceau introuvable avant d’utiliser YouTube ou SoundCloud. En attendant, le morceau figure parmi ceux qui manquent encore et est réessayé environ deux fois par jour. 0 signifie sans attente. Uniquement si slskd passe avant ces sources.',
     slskdInPlace: 'Laisser les fichiers dans le dossier slskd',
     slskdInPlaceHint:
       'Activé : tague les fichiers sur place et conserve-les. Désactivé : copie et tague dans Téléchargements ; la source est supprimée uniquement après un import réussi. En cas d’échec, la source est conservée.',
