@@ -374,6 +374,16 @@ export function trackRowKey(track) {
   return track.occurrence ? `${track.file}\n${track.occurrence}` : track.file
 }
 
+/** The first `count` different values of `list`. */
+function firstDistinct(list, count) {
+  const found = new Set()
+  for (const value of list) {
+    if (found.size === count) break
+    found.add(value)
+  }
+  return [...found]
+}
+
 /**
  * Downloaded playlists (`GET /playlists`, one per M3U) joined with the
  * library tracks they reference and, when known, their Spotify
@@ -417,7 +427,8 @@ export function buildPlaylists(
       tracks.length === files.length
     // Mosaic from the M3U paths so the sidebar does not wait for
     // GET /tracks rows. `/cover?file=` reads tags on its own.
-    const covers = [...new Set(files.map((file) => coverURL(file)))].slice(0, 4)
+    // Only the four shown get a URL: thousands of files make thousands.
+    const covers = firstDistinct(files, 4).map(coverURL)
     return {
       key: playlist.name.toLowerCase(),
       name: playlist.name,

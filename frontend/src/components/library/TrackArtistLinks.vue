@@ -43,7 +43,7 @@ const library = useLibrary()
 // Who's in the Library: the artists index, fetched once (shared by every
 // row) - outside the Library page it may not be loaded yet.
 onMounted(() => {
-  if (props.onlyKnown) library.ensureArtists().catch(() => {})
+  if (props.onlyKnown) library.ensureArtistPages().catch(() => {})
 })
 
 const items = computed(() =>

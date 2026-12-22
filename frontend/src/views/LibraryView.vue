@@ -98,11 +98,7 @@
 
       <!-- Loading: rows for the song list and the list view, tiles else -->
       <div
-        v-if="
-          !catalogReady &&
-          library.loading.value &&
-          (tab === 'tracks' || view === 'list')
-        "
+        v-if="pageState === 'loading' && (tab === 'tracks' || view === 'list')"
         class="flex flex-col gap-4"
         aria-busy="true"
       >
@@ -118,7 +114,7 @@
         />
       </div>
       <div
-        v-else-if="!catalogReady && library.loading.value"
+        v-else-if="pageState === 'loading'"
         class="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
         aria-busy="true"
       >
@@ -139,7 +135,7 @@
       </div>
 
       <UiEmpty
-        v-else-if="library.error.value && !library.trackCount.value"
+        v-else-if="pageState === 'failed'"
         icon="alert"
         :title="t('library.loadFailed')"
         :body="t('library.loadFailedHint')"
@@ -150,11 +146,7 @@
       </UiEmpty>
 
       <UiEmpty
-        v-else-if="
-          tab !== 'playlists' &&
-          !library.trackCount.value &&
-          !library.playlists.value.length
-        "
+        v-else-if="pageState === 'empty'"
         icon="library"
         :title="t('library.emptyTitle')"
         :body="t('library.emptyBody')"
@@ -165,7 +157,7 @@
       </UiEmpty>
 
       <UiEmpty
-        v-else-if="!items.length && !(tab === 'playlists' && !filter)"
+        v-else-if="pageState === 'no-matches'"
         icon="filter"
         :title="t('library.noMatches')"
         :body="t('library.noMatchesHint')"
@@ -197,20 +189,22 @@
           <UiButton
             variant="primary"
             icon="play"
-            @click="actions.play(items, 0, libraryContext)"
+            :loading="starting === 'play'"
+            @click="playAll('play')"
           >
             {{ t('actions.playAll') }}
           </UiButton>
           <UiButton
             variant="secondary"
             icon="shuffle"
-            @click="actions.play(items, 0, libraryContext, { shuffled: true })"
+            :loading="starting === 'shuffle'"
+            @click="playAll('shuffle')"
           >
             {{ t('actions.shuffle') }}
           </UiButton>
           <TrackSortSelect v-model="trackSort" class="ml-auto" />
           <span class="tabular text-[13px] text-muted">
-            {{ t('common.tracks', { count: items.length }) }}
+            {{ t('common.tracks', { count: listedCount }) }}
           </span>
         </div>
         <TrackList
@@ -364,6 +358,7 @@ import {
   sortItems,
 } from '/src/lib/library'
 import { artistPhotoSource } from '/src/lib/artistPhotoProxy'
+import { libraryPageState, startsWithNewest } from '/src/lib/libraryPage'
 import { selectionChanges } from '/src/lib/visibility'
 import { formatBytes, splitLength } from '/src/lib/format'
 import { useTrashCapability } from '/src/lib/trash'
@@ -400,8 +395,9 @@ if (!route.params.tab) {
 }
 
 function loadTab(current) {
-  if (current === 'tracks') library.ensureTracks()
-  else if (current === 'albums') library.ensureAlbums()
+  if (current === 'tracks') {
+    library.ensureTracks({ newestFirst: newestOnTop.value })
+  } else if (current === 'albums') library.ensureAlbums()
   else if (current === 'artists') library.ensureArtists()
 }
 
@@ -409,7 +405,9 @@ onMounted(() => loadTab(tab.value))
 watch(tab, (value) => loadTab(value))
 
 const catalogReady = computed(() => {
-  if (tab.value === 'tracks') return library.tracksComplete.value
+  if (tab.value === 'tracks') {
+    return library.tracksComplete.value || showingNewest.value
+  }
   if (tab.value === 'albums') {
     return library.albumsComplete.value || library.tracksComplete.value
   }
@@ -489,29 +487,51 @@ const filter = ref('')
 const format = ref('all')
 const selected = ref(new Set())
 const zipping = ref(false)
+
+// The Tracks tab starts with the newest songs while the whole list is on
+// its way: only where they are what that list starts with too.
+const newestOnTop = computed(() =>
+  startsWithNewest({
+    sort: trackSort.value,
+    filter: filter.value,
+    format: format.value,
+  })
+)
+const showingNewest = computed(
+  () =>
+    newestOnTop.value &&
+    !library.tracksComplete.value &&
+    library.newestTracks.value.length > 0
+)
+
 watch(tab, () => {
   filter.value = ''
   format.value = 'all'
   selected.value = new Set()
 })
 
+// No "0" on a tab before the counts are here.
+function knownCount(count) {
+  return count || (library.summaryLoaded.value ? 0 : undefined)
+}
+
 const tabs = computed(() => [
   {
     id: 'albums',
     label: t('library.albums'),
-    count: library.albumCount.value,
+    count: knownCount(library.albumCount.value),
     to: { name: 'Library', params: { tab: 'albums' } },
   },
   {
     id: 'artists',
     label: t('library.artists'),
-    count: library.artistCount.value,
+    count: knownCount(library.artistCount.value),
     to: { name: 'Library', params: { tab: 'artists' } },
   },
   {
     id: 'playlists',
     label: t('library.playlists'),
-    count: library.ownPlaylists.value.length,
+    count: library.loaded.value ? library.ownPlaylists.value.length : undefined,
     to: { name: 'Library', params: { tab: 'playlists' } },
     // Songs dragged from the Tracks tab and held here open the playlists.
     attrs:
@@ -524,7 +544,7 @@ const tabs = computed(() => [
   {
     id: 'tracks',
     label: t('library.tracks'),
-    count: library.trackCount.value,
+    count: knownCount(library.trackCount.value),
     to: { name: 'Library', params: { tab: 'tracks' } },
   },
   {
@@ -539,7 +559,7 @@ const tabs = computed(() => [
 ])
 
 const summary = computed(() => {
-  if (!library.loaded.value) return ''
+  if (!library.summaryLoaded.value) return ''
   return [
     t('common.tracks', { count: library.trackCount.value }),
     t('common.albums', { count: library.albumCount.value }),
@@ -578,6 +598,7 @@ const formatChips = computed(() => {
 
 const items = computed(() => {
   if (tab.value === 'tracks') {
+    if (showingNewest.value) return library.newestTracks.value
     let list = library.tracks.value
     if (format.value !== 'all') {
       list = list.filter((track) => track.format === format.value)
@@ -606,6 +627,27 @@ const items = computed(() => {
     sortKey.value
   )
 })
+
+// What the Tracks tab counts: the library's songs, not the first few.
+const listedCount = computed(() =>
+  showingNewest.value
+    ? Math.max(library.trackCount.value, items.value.length)
+    : items.value.length
+)
+
+const pageState = computed(() =>
+  libraryPageState({
+    tab: tab.value,
+    loading: library.loading.value,
+    loaded: library.loaded.value,
+    ready: catalogReady.value,
+    failed: Boolean(library.error.value),
+    trackCount: library.trackCount.value,
+    playlistCount: library.playlists.value.length,
+    itemCount: items.value.length,
+    filtered: Boolean(filter.value),
+  })
+)
 
 // Other people's playlists, searched by name and owner. The public ones
 // shown are those the user follows, plus all of them unless they turned
@@ -725,6 +767,27 @@ function asideFor(item) {
   return hours
     ? t('common.lengthHours', { hours, minutes })
     : t('common.lengthMinutes', { minutes })
+}
+
+// "Play all" and "Shuffle" mean every song, not the ones shown while the
+// whole list is on its way: they wait for it.
+const starting = ref('')
+async function playAll(how) {
+  if (starting.value) return
+  if (showingNewest.value) {
+    starting.value = how
+    try {
+      await library.ensureTracks()
+    } catch {
+      // Plays the songs on screen instead.
+    } finally {
+      starting.value = ''
+    }
+    if (tab.value !== 'tracks') return
+  }
+  actions.play(items.value, 0, libraryContext.value, {
+    shuffled: how === 'shuffle',
+  })
 }
 
 async function playItem(item) {

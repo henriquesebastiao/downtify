@@ -22,6 +22,10 @@ import { usePlayer } from '/src/model/player'
 import { useI18n } from '/src/i18n'
 
 const tracks = shallowRef([])
+// The newest songs, shown on the Library's Tracks tab while the whole
+// list is on its way (`ensureTracks`). Not part of `tracks`, which the
+// pages count and group.
+const newestTracks = shallowRef([])
 const albumsIndex = shallowRef([])
 const artistsIndex = shallowRef([])
 const rawPlaylists = shallowRef([])
@@ -29,7 +33,13 @@ const batches = shallowRef([])
 // Playlists whose songs were fetched (`?playlist=`): their length is
 // known even when a file of theirs left the library.
 const loadedPlaylists = shallowRef(new Set())
-const loading = ref(false)
+// Requests on their way: `load` and the pages' own lists overlap, and the
+// first to finish must not call the others done.
+const running = ref(0)
+const loading = computed(() => running.value > 0)
+// The counts are here (GET /api/library/summary)...
+const summaryLoaded = ref(false)
+// ...and the playlists too.
 const loaded = ref(false)
 const tracksComplete = ref(false)
 const albumsComplete = ref(false)
@@ -116,6 +126,9 @@ const songAlbumKeys = computed(
       )
     )
 )
+
+// How many songs the Tracks tab starts with (the server's `limit` cap).
+const NEWEST_TRACKS = 200
 
 let pending = null
 let pendingTracks = null
@@ -206,16 +219,23 @@ async function load({ force = false } = {}) {
     return load({ force: true })
   }
   if (loaded.value && !force) return undefined
-  loading.value = true
+  running.value += 1
   error.value = ''
   pending = (async () => {
     try {
-      const [summaryRes, playlistsRes] = await Promise.all([
-        API.getLibrarySummary(),
-        API.listPlaylists(),
+      // Each is shown when it arrives: the playlists take longer than the
+      // counts on a big library, and the counts are what most pages need.
+      const answers = await Promise.allSettled([
+        API.getLibrarySummary().then((res) => {
+          applySummary(res.data)
+          summaryLoaded.value = true
+        }),
+        API.listPlaylists().then((res) => {
+          rawPlaylists.value = res.data || []
+        }),
       ])
-      applySummary(summaryRes.data)
-      rawPlaylists.value = playlistsRes.data || []
+      const failed = answers.find((answer) => answer.status === 'rejected')
+      if (failed) throw failed.reason
       loaded.value = true
       // Batch reports only add completeness badges to playlists, and the
       // server checks every tracked Spotify track to build them: the page
@@ -231,7 +251,7 @@ async function load({ force = false } = {}) {
     } catch (err) {
       error.value = err?.message || 'failed'
     } finally {
-      loading.value = false
+      running.value -= 1
       pending = null
     }
   })()
@@ -253,23 +273,39 @@ function refreshBatches() {
   return pendingBatches
 }
 
-async function ensureTracks({ force = false } = {}) {
+/**
+ * The whole list of songs: tens of MB on a big library, so seconds. With
+ * `newestFirst` the newest ones are fetched ahead of it, unless the list is
+ * already here.
+ */
+async function ensureTracks({ force = false, newestFirst = false } = {}) {
   if (pendingTracks) return pendingTracks
   if (tracksComplete.value && !force) return undefined
   pendingTracks = (async () => {
-    loading.value = true
+    running.value += 1
     try {
+      if (newestFirst && !tracksComplete.value) await loadNewestTracks()
       const res = await API.listTracks()
       tracks.value = (res.data || []).map(normalizeTrack)
       tracksComplete.value = true
+      newestTracks.value = []
       usePlayer().refreshTracks(tracksByFile.value)
     } finally {
-      loading.value = false
+      running.value -= 1
     }
   })().finally(() => {
     pendingTracks = null
   })
   return pendingTracks
+}
+
+async function loadNewestTracks() {
+  try {
+    const res = await API.listTracks({ sort: 'added', limit: NEWEST_TRACKS })
+    newestTracks.value = (res.data || []).map(normalizeTrack)
+  } catch {
+    // The whole list follows, and says so when it fails too.
+  }
 }
 
 async function ensureAlbums({ force = false } = {}) {
@@ -280,13 +316,13 @@ async function ensureAlbums({ force = false } = {}) {
     return undefined
   }
   pendingAlbums = (async () => {
-    loading.value = true
+    running.value += 1
     try {
       const res = await API.getLibraryAlbums()
       albumsIndex.value = (res.data || []).map(albumFromIndex)
       albumsComplete.value = true
     } finally {
-      loading.value = false
+      running.value -= 1
     }
   })().finally(() => {
     pendingAlbums = null
@@ -302,18 +338,28 @@ async function ensureArtists({ force = false } = {}) {
     return undefined
   }
   pendingArtists = (async () => {
-    loading.value = true
+    running.value += 1
     try {
       const res = await API.getLibraryArtists()
       artistsIndex.value = (res.data || []).map(artistFromIndex)
       artistsComplete.value = true
     } finally {
-      loading.value = false
+      running.value -= 1
     }
   })().finally(() => {
     pendingArtists = null
   })
   return pendingArtists
+}
+
+/**
+ * Who has a Library page, for the rows that link their artists. The whole
+ * list of songs answers that too, so while it is on its way nothing else
+ * is fetched (the Tracks tab's first rows ask as soon as they show).
+ */
+function ensureArtistPages() {
+  if (!pendingTracks) return ensureArtists()
+  return pendingTracks.catch(() => ensureArtists())
 }
 
 async function loadPlaylistTracks(name) {
@@ -386,7 +432,9 @@ API.onMessage((data) => {
 function forget(files) {
   const gone = new Set(files)
   if (gone.size) forgotten.value = [...gone]
-  tracks.value = tracks.value.filter((track) => !gone.has(track.file))
+  const kept = (track) => !gone.has(track.file)
+  tracks.value = tracks.value.filter(kept)
+  newestTracks.value = newestTracks.value.filter(kept)
   rawPlaylists.value = rawPlaylists.value.map((playlist) => ({
     ...playlist,
     files: (playlist.files || []).filter((file) => !gone.has(file)),
@@ -520,6 +568,7 @@ function findTrack(artist, title) {
 export function useLibrary() {
   return {
     tracks,
+    newestTracks,
     albums,
     artists,
     playlists,
@@ -535,6 +584,7 @@ export function useLibrary() {
     albumCount,
     artistCount,
     loading,
+    summaryLoaded,
     loaded,
     tracksComplete,
     albumsComplete,
@@ -545,6 +595,7 @@ export function useLibrary() {
     ensureTracks,
     ensureAlbums,
     ensureArtists,
+    ensureArtistPages,
     loadPlaylistTracks,
     loadArtistTracks,
     searchTracks,
