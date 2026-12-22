@@ -7,6 +7,8 @@ import { useHistory } from '/src/model/history'
 import { useUi } from '/src/model/ui'
 import { useAuth } from '/src/model/auth'
 import { useReplaceAudio } from '/src/model/replaceAudio'
+import { useChooseMusicVideo } from '/src/model/chooseMusicVideo'
+import { libraryOnly } from '/src/model/musicPolicy'
 import { useBuyLinks } from '/src/model/buyLinks'
 import { useTrackOrigin } from '/src/model/trackOrigin'
 import { useSongDetails } from '/src/model/songDetails'
@@ -27,6 +29,7 @@ export function useTrackActions() {
   const ui = useUi()
   const auth = useAuth()
   const replaceAudio = useReplaceAudio()
+  const chooseVideo = useChooseMusicVideo()
   const buyLinks = useBuyLinks()
   const trackOrigin = useTrackOrigin()
   const songDetails = useSongDetails()
@@ -247,6 +250,14 @@ export function useTrackActions() {
         icon: 'retry',
         hidden: !auth.isAdmin.value || !canReplace(track),
         action: () => replaceAudio.open(track),
+      },
+      {
+        // The song's music video, picked from a search or a link (not in
+        // library-only mode, which keeps YouTube out of reach).
+        label: t('chooseVideo.menu'),
+        icon: 'film',
+        hidden: !canReplace(track) || libraryOnly.value,
+        action: () => chooseVideo.open(track),
       },
       // Admins: take the song out of (or back into) what users see.
       ...visibility.trackMenu(track),

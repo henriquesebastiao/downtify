@@ -1,6 +1,7 @@
 // Music videos in Now playing (issue #680): the video plays muted next to
 // the song, which keeps the sound (equalizer, normalization, lyrics
 // timing all follow the audio). These rules keep the picture in step.
+import { formatDuration } from './format'
 
 /** How far (s) the picture may drift from the song before it jumps. */
 export const DRIFT_LIMIT = 0.35
@@ -75,4 +76,49 @@ export function videoSaveAction(video, isAdmin = false) {
   if (song.saved) return 'saved'
   if (!song.has_video) return 'save'
   return isAdmin ? 'replace' : 'taken'
+}
+
+// What a choice in "Choose music video" is, as badges: the song's video
+// now, official, live or lyric, and a warning when the server says it may
+// not be the song's video (GET /api/music-video/choices' `reason`).
+const KIND_BADGES = {
+  live: { key: 'videos.live', tone: 'accent' },
+  lyric: { key: 'upgrade.videoLyric', tone: 'neutral' },
+}
+const REASON_BADGES = {
+  about: 'upgrade.videoFlaggedOther',
+  audio: 'upgrade.videoFlaggedAudio',
+  version: 'chooseVideo.otherVersion',
+  length: 'chooseVideo.otherLength',
+}
+
+/**
+ * The badges of `choice` offered for a song `songSeconds` long:
+ * `[{ key, params, tone }]` for `t(key, params)`.
+ */
+export function choiceBadges(choice, songSeconds = 0) {
+  const badges = []
+  if (choice?.saved) {
+    badges.push({ key: 'search.videoSaved', params: {}, tone: 'accent' })
+  }
+  if (choice?.official) {
+    badges.push({ key: 'chooseVideo.official', params: {}, tone: 'ytm' })
+  }
+  const kind = KIND_BADGES[choice?.kind]
+  if (kind) badges.push({ ...kind, params: {} })
+  const reason = REASON_BADGES[choice?.reason]
+  if (reason) {
+    badges.push({
+      key: reason,
+      params:
+        choice.reason === 'length'
+          ? {
+              video: formatDuration(Number(choice.duration_seconds) || 0),
+              song: formatDuration(Number(songSeconds) || 0),
+            }
+          : {},
+      tone: 'warn',
+    })
+  }
+  return badges
 }

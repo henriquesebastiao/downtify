@@ -81,6 +81,7 @@ from downtify.sources.slskd import (
     SlskdClient,
 )
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
+from downtify.upgrade import runner as library_upgrade
 
 
 def after_download(song: dict[str, Any], filename: str) -> None:
@@ -1312,6 +1313,50 @@ async def save_chosen_music_video(
         lambda: _fetch_chosen_video(song, stored, full, video_id),
     )
     return await asyncio.wrap_future(future)
+
+
+def note_chosen_video(
+    stored: str, video_id: str, song: dict[str, Any]
+) -> None:
+    """Blocking: the video *video_id* was chosen by hand for the library
+    song *stored* (*song*: its listing row) and is saved. Keep it as it
+    is: note what its YouTube title says it is (network), so a check
+    never lists it; drop the song's pending find, so *Download all*
+    doesn't replace it; and mark the song looked up and checked. Never
+    raises: the video is saved either way."""
+
+    store = state.music_videos
+    if store is None:
+        return
+    try:
+        title = music_video.youtube_title(video_id)
+        kind = (
+            music_video.title_kind(
+                title, song.get('title'), names=[song.get('artist')]
+            )
+            if title
+            else ''
+        )
+        store.chosen(stored, kind, title)
+        store.forget_finds([stored])
+        runner = state.upgrade_runner
+        if runner is not None:
+            runner.db.record_checks(
+                [
+                    (
+                        stored,
+                        [
+                            library_upgrade.CHECK_VIDEO,
+                            library_upgrade.CHECK_VIDEO_TITLE,
+                        ],
+                    )
+                ],
+                app_version=runner.deps.version,
+            )
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not note the chosen music video of {}', stored
+        )
 
 
 def global_queue_status() -> dict[str, Any]:

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { DRIFT_LIMIT, videoSyncAction } from '../lib/musicVideo'
+import { DRIFT_LIMIT, choiceBadges, videoSyncAction } from '../lib/musicVideo'
 
 const api = vi.hoisted(() => ({ getMusicVideo: vi.fn() }))
 vi.mock('/src/model/api', () => ({ default: api }))
@@ -171,5 +171,54 @@ describe('coverPicture', () => {
     const { coverPicture } = await import('../lib/musicVideo')
     expect(coverPicture(null, 1600, 900)).toBeNull()
     expect(coverPicture(pillarboxed, 0, 0)).toBeNull()
+  })
+})
+
+describe('choiceBadges', () => {
+  const choice = (values) => ({
+    kind: 'video',
+    reason: '',
+    official: false,
+    duration_seconds: 200,
+    ...values,
+  })
+
+  it('says nothing about a plain video', () => {
+    expect(choiceBadges(choice({}), 200)).toEqual([])
+  })
+
+  it('marks official, live and lyric videos', () => {
+    expect(choiceBadges(choice({ official: true, kind: 'live' }), 200)).toEqual(
+      [
+        { key: 'chooseVideo.official', params: {}, tone: 'ytm' },
+        { key: 'videos.live', params: {}, tone: 'accent' },
+      ]
+    )
+    expect(choiceBadges(choice({ kind: 'lyric' }), 200)).toEqual([
+      { key: 'upgrade.videoLyric', params: {}, tone: 'neutral' },
+    ])
+  })
+
+  it('marks the video the song has now', () => {
+    expect(choiceBadges(choice({ saved: true }), 200)).toEqual([
+      { key: 'search.videoSaved', params: {}, tone: 'accent' },
+    ])
+  })
+
+  it('warns why a video may not be the song’s', () => {
+    const warn = (reason, values = {}) =>
+      choiceBadges(choice({ reason, ...values }), 200)
+    expect(warn('about')).toEqual([
+      { key: 'upgrade.videoFlaggedOther', params: {}, tone: 'warn' },
+    ])
+    expect(warn('audio')[0].key).toBe('upgrade.videoFlaggedAudio')
+    expect(warn('version')[0].key).toBe('chooseVideo.otherVersion')
+    expect(warn('length', { duration_seconds: 320 })).toEqual([
+      {
+        key: 'chooseVideo.otherLength',
+        params: { video: '5:20', song: '3:20' },
+        tone: 'warn',
+      },
+    ])
   })
 })

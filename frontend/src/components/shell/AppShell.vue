@@ -41,6 +41,7 @@
     <DefaultPasswordPrompt />
     <WhatsNewDialog />
     <ReplaceAudioDialog v-if="auth.isAdmin.value" />
+    <ChooseMusicVideoDialog />
     <BuyLinksDialog />
     <TrackOriginDialog />
     <SongDetailsDialog v-if="auth.isAdmin.value" />
@@ -73,6 +74,7 @@ import SignIn from './SignIn.vue'
 import DefaultPasswordPrompt from './DefaultPasswordPrompt.vue'
 import WhatsNewDialog from './WhatsNewDialog.vue'
 import ReplaceAudioDialog from '../library/ReplaceAudioDialog.vue'
+import ChooseMusicVideoDialog from '../library/ChooseMusicVideoDialog.vue'
 import BuyLinksDialog from '../library/BuyLinksDialog.vue'
 import TrackOriginDialog from '../monitor/TrackOriginDialog.vue'
 import SongDetailsDialog from '../library/SongDetailsDialog.vue'
