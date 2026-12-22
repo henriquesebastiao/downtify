@@ -59,6 +59,14 @@ Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Erge
 
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des Zeitlimits ihres Schritts, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 
+Teilen mehrere Personen gleich gute Dateien eines Titels, wird zuerst die mit dem schnellsten Upload gefragt.
+
+### Ganze Alben auf einmal
+
+Ist slskd Ihre erste Audioquelle und hat ein [beobachteter Künstler](playlist-monitor.md) eine Veröffentlichung mit drei oder mehr fehlenden Titeln, sucht Downtify auf Soulseek einmal nach dem ganzen Album. Es wählt den Ordner, der am meisten davon enthält (mindestens die Hälfte der fehlenden Titel, in den Stufen der normalen Suche), und holt die Titel von dort. Das braucht viel weniger Suchen, und das Album kommt von einer Person statt von einem Dutzend.
+
+Jede Datei wird weiterhin wie sonst geprüft. Ein Titel, den der Ordner nicht hat oder der nicht ankommt, kommt aus einer anderen gefundenen Datei oder wird einzeln gesucht.
+
 ### Die Qualitätsleiter
 
 **Einstellungen → Downloads und Dateien → slskd-Qualität** legt fest, welche Soulseek-Dateien slskd wählen darf. Dateien werden danach in Stufen sortiert, wie sie klingen. Jede Zahl bedeutet „klingt wie MP3 mit dieser Bitrate“; andere Formate werden mit einer eingebauten Tabelle umgerechnet, sodass du alles in MP3-Werten einstellst. Die Gruppe wird immer angezeigt und gilt, sobald slskd eingeschaltet ist.

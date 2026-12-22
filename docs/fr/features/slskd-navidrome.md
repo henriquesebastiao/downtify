@@ -59,6 +59,14 @@ Downtify cherche dans slskd avec le titre et l’artiste du morceau et classe le
 
 Si rien d’acceptable ne se présente, si le transfert ne se termine pas dans la limite de temps de son étape, ou s’il reste en file chez le pair distant sans progresser plus longtemps que le **Délai en file**, Downtify passe à la source audio suivante.
 
+Quand plusieurs personnes partagent des fichiers aussi bons l’un que l’autre pour un morceau, celle dont l’envoi est le plus rapide est sollicitée en premier.
+
+### Des albums entiers en une fois
+
+Quand slskd est votre première source audio et qu’un [artiste suivi](playlist-monitor.md) a une sortie avec au moins trois morceaux à télécharger, Downtify cherche une seule fois l’album entier sur Soulseek. Il choisit le dossier qui en contient le plus (au moins la moitié des morceaux manquants, dans les niveaux de la recherche normale) et y prend les morceaux. Il faut ainsi bien moins de recherches, et l’album vient d’une seule personne au lieu d’une douzaine.
+
+Chaque fichier est toujours vérifié comme les autres. Un morceau absent de ce dossier, ou qui n’arrive pas, vient d’un autre fichier trouvé ou est cherché séparément.
+
 ### L’échelle de qualité
 
 **Paramètres → Téléchargements et fichiers → Qualité slskd** décide quels fichiers Soulseek slskd peut choisir. Les fichiers sont classés en niveaux selon leur rendu sonore. Chaque nombre signifie « sonne comme du MP3 à ce débit », et les autres formats sont convertis avec une table intégrée : tout se règle donc en équivalent MP3. Le groupe est toujours affiché et s’applique dès que slskd est activé.

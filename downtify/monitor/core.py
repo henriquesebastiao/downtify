@@ -12,7 +12,7 @@ import threading
 import weakref
 from collections.abc import AsyncIterator, Awaitable, Iterable, Iterator
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from time import monotonic
@@ -87,7 +87,7 @@ from downtify.playlists import names as playlist_names
 from downtify.playlists.catalog import PlaylistCatalog
 from downtify.playlists.hidden import HiddenSongs, PlaylistHiddenSongs
 from downtify.playlists.spotify_cache import PlaylistSpotifyCache
-from downtify.sources import providers
+from downtify.sources import providers, slskd_album
 from downtify.tagging.cover_cache import CoverArtCache
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
@@ -2462,6 +2462,8 @@ class _ReleaseRun:
     complete: bool
     release_tracks: dict[Any, Any]
     pending: int = 0
+    #: What one search for the release found, by song id (slskd_album).
+    slskd_rows: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
 
 def _progress_cb(
@@ -3212,8 +3214,41 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             run.pending = len(jobs)
             if not jobs:
                 await finish_release(run)
+            run.slskd_rows = await album_rows(run, jobs)
             for job in jobs:
                 yield job
+
+    async def album_rows(
+        run: _ReleaseRun, jobs: list[tuple[_ReleaseRun, int, dict[str, Any]]]
+    ) -> dict[str, list[dict[str, Any]]]:
+        """The missing songs' files from one search for the release
+        (:mod:`downtify.sources.slskd_album`), by song id."""
+
+        if len(jobs) < slskd_album.MIN_SONGS or not (
+            slskd_album.asks_slskd_first(downloader)
+        ):
+            return {}
+        # Songs the watch or the library has are linked, not downloaded.
+        missing = [
+            song
+            for _run, position, song in jobs
+            if not run.release_tracks.get((position, song['song_id']))
+            and not known_tracks.get(song['song_id'])
+            and (complete_albums or songs is None or not songs.find(song))
+        ]
+        if len(missing) < slskd_album.MIN_SONGS or _budget_spent():
+            return {}
+        await queue_pause.wait()
+        try:
+            return await asyncio.to_thread(
+                slskd_album.find_rows, missing, downloader.slskd_settings
+            )
+        except Exception:
+            logger.opt(exception=True).warning(
+                'Could not search slskd for the release {!r}',
+                run.album.get('name'),
+            )
+            return {}
 
     async def finish_release(run: _ReleaseRun) -> None:
         # Only remember the release once every track is accounted for,
@@ -3348,6 +3383,9 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                             {
                                 **_for_owner(s, library, playlist.user_id),
                                 '_monitor_release': a['album_id'],
+                                slskd_album.ROWS_KEY: run.slskd_rows.get(
+                                    str(s['song_id']), []
+                                ),
                             },
                             a,
                             _progress_cb(

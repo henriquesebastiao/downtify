@@ -59,6 +59,14 @@ A Downtify a szám címével és előadójával keres a slskd-ben, és a talála
 
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a lépése időkorlátján belül, vagy a távoli peren előrehaladás nélkül tovább áll sorban, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
+Ha többen is ugyanolyan jó fájlt osztanak meg egy számból, a leggyorsabban feltöltő felhasználó következik először.
+
+### Egész albumok egyszerre
+
+Ha az slskd az első hangforrás, és egy [figyelt előadónak](playlist-monitor.md) van olyan kiadványa, amelyről legalább három szám hiányzik, a Downtify egyszer keres rá a Soulseeken az egész albumra. Kiválasztja azt a mappát, amelyben a legtöbb van belőle (a hiányzó számok legalább fele, a normál keresés sávjaiban), és onnan veszi a számokat. Így sokkal kevesebb keresés kell, és az album egy embertől érkezik egy tucatnyi helyett.
+
+Minden fájl ugyanúgy ellenőrzésen megy át, mint máskor. Ami nincs a mappában vagy nem érkezik meg, az egy másik talált fájlból jön, vagy a Downtify külön keresi meg.
+
 ### A minőségi létra
 
 A **Beállítások → Letöltések és fájlok → slskd minőség** dönti el, mely Soulseek-fájlokat választhatja az slskd. A fájlok szintekbe sorolódnak aszerint, hogyan szólnak. Minden szám azt jelenti: „úgy szól, mint az MP3 ezzel a bitrátával”; a többi formátumot beépített táblázat számolja át, így mindent MP3-ban szerkesztesz. A csoport mindig látszik, és az slskd bekapcsolásakor lép érvénybe.

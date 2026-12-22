@@ -293,6 +293,9 @@ def order_for_step(
             else (-score, -bitrate)
         )
         rank = (*rank, -int(row.get('uploadSpeed') or 0))
+        # A file from the folder the rest of its album comes from goes
+        # before others of the same band and format (slskd_album).
+        rank = (not row.get('album_folder'), *rank)
         b, f = BANDS.index(band), formats.index(fmt)
         key = (f, b, *rank) if ladder['order'] == 'format' else (b, f, *rank)
         keyed.append((key, row))

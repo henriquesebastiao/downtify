@@ -76,6 +76,14 @@ Predictable file locations are probed every tick; throttling affects only recurs
 
 `httpx` and `httpcore` request logs are restricted to WARNING. `uvicorn.access` is WARNING too, except with `--log-level DEBUG`. Downtify's own progress and failure logs remain available. Counting request log lines is not a reliable measure of HTTP traffic once INFO logs are suppressed: use the slskd-side access log or a counting test client when comparing request rates.
 
+When several people share equally good files of a song, the one with the fastest uploads is asked first.
+
+### Whole albums at once
+
+When slskd is your first audio source and a [watched artist](playlist-monitor.md) has a release with three or more songs to download, Downtify searches Soulseek once for the whole album. It picks the one folder that has the most of it (at least half of the missing songs, in the bands of the **Normal search**) and takes the songs from there. That needs far fewer searches, and the album comes from one person instead of a dozen.
+
+Every file is still checked like any other. A song that folder doesn't have, or that doesn't arrive, comes from another file the search found or is searched for on its own.
+
 ### The quality ladder
 
 **Settings → Downloads & files → slskd quality** decides which Soulseek files slskd may pick. Files are sorted into bands by how they sound. Every number means "sounds like MP3 at this bitrate", and other formats are converted with a built-in table, so you edit everything in MP3 terms. The group is always shown and applies once slskd is switched on.

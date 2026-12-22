@@ -67,6 +67,10 @@ _BUSY_SEARCH_TRIES = 10
 _BUSY_SEARCH_SECONDS = 0.5
 _HTTP_TOO_MANY = 429
 
+#: How many files of an album search (``slskd_album``) a song tries before
+#: it is searched for on its own.
+_ALBUM_FILES_TRIED = 2
+
 #: A search waiting for its turn looks again at least this often.
 _SEARCH_TURN_CHECK_SECONDS = 5.0
 
@@ -2894,6 +2898,20 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
             # Queries that were searched, and those someone answered.
             ran: list[str] = []
             responded: set[str] = set()
+
+            # Files its album's search already found, before any search.
+            pool.add(song.get('_slskd_album_rows') or [])
+            files = pick('normal')[:_ALBUM_FILES_TRIED] if ladder else []
+            if files:
+                found = try_files(files, deadline)
+                if found is not None:
+                    return found
+                # Now as any other song, with its full time and its own
+                # reason if that fails too.
+                files = []
+                offered = False
+                _miss.value = None
+                deadline = _slskd_deadline(settings)
 
             # Nobody answering any search may mean the server blocks one
             # of its word combinations: then a few looser searches are
