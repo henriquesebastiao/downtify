@@ -3546,6 +3546,13 @@ export default {
     progressEvery: 'İlerleme',
     progressEveryHint:
       'Çalışan bir görevin ilerlemesinin ne sıklıkla güncelleneceği. Discord’da her görev için tek mesaj düzenlenir; diğer kanallar her çeyrekte bir satır alır.',
+    summary: 'Haftalık özet',
+    summaryHint:
+      'Son yedi günün getirdiklerini anlatan haftada bir mesaj. Alması gereken her kanalda “Haftalık özet”i işaretle. Saat, sunucunun yerel saatidir.',
+    summaryDay: 'Gün',
+    summaryHour: 'Saat',
+    summaryNow: 'Şimdi bir tane gönder',
+    summarySent: 'Haftalık özet gönderildi',
     channel_discord: 'Discord',
     channel_discordHint:
       'Bir webhook tek bir kanala yazar. Bir bot da yazar ve /status gibi komutlara yanıt verir.',
@@ -3618,6 +3625,8 @@ export default {
     event_download_done: 'İndirilen şarkılar',
     event_new_releases: 'Yeni yayınlar bulundu',
     event_watch_done: 'Takiplerin indirmeleri',
+    event_weekly_summary:
+      'Haftalık özet: yeni şarkılar, hâlâ eksik olanlar ve ilgini bekleyenler',
     event_spotify_companion:
       'Spotify yardımcısı: çıkış, başka hesap, sessiz ya da geri döndü',
     event_youtube_cookies:

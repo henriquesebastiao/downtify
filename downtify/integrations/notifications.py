@@ -71,6 +71,7 @@ EVENTS = (
     'download_done',
     'new_releases',
     'watch_done',
+    'weekly_summary',
     'spotify_companion',
     'slskd_outage',
     'ytdlp',
@@ -106,6 +107,9 @@ SECRETS = {
 
 PROGRESS_CHOICES = (30, 60, 300, 900)
 DEFAULT_PROGRESS_SECONDS = 60
+#: When the weekly summary goes out: Monday (0) at 9, server time.
+DEFAULT_SUMMARY_DAY = 0
+DEFAULT_SUMMARY_HOUR = 9
 #: How long events of one kind are gathered into one message.
 BATCH_SECONDS = 30
 #: Lines one grouped message lists (the count covers them all).
@@ -165,8 +169,14 @@ def _channel_defaults(name: str) -> dict[str, Any]:
 DEFAULTS: dict[str, Any] = {
     'enabled': False,
     'progress_seconds': DEFAULT_PROGRESS_SECONDS,
+    'summary_day': DEFAULT_SUMMARY_DAY,
+    'summary_hour': DEFAULT_SUMMARY_HOUR,
     'channels': {name: _channel_defaults(name) for name in CHANNELS},
 }
+
+
+def _whole(value: Any, highest: int, default: int) -> int:
+    return value if type(value) is int and 0 <= value <= highest else default
 
 
 def _pick(values: Any, allowed: tuple[str, ...], default: list[str]):
@@ -226,6 +236,10 @@ def effective(raw: Any) -> dict[str, Any]:
         'progress_seconds': seconds
         if seconds in PROGRESS_CHOICES
         else DEFAULT_PROGRESS_SECONDS,
+        'summary_day': _whole(data.get('summary_day'), 6, DEFAULT_SUMMARY_DAY),
+        'summary_hour': _whole(
+            data.get('summary_hour'), 23, DEFAULT_SUMMARY_HOUR
+        ),
         'channels': {},
     }
     channels = data.get('channels')
@@ -285,6 +299,9 @@ def merge_update(
         merged['enabled'] = data['enabled']
     if 'progress_seconds' in data:
         merged['progress_seconds'] = data['progress_seconds']
+    for key in ('summary_day', 'summary_hour'):
+        if key in data:
+            merged[key] = data[key]
     given = data.get('channels')
     given = given if isinstance(given, dict) else {}
     for name in CHANNELS:
@@ -801,6 +818,8 @@ class Dispatcher:
         self._errors: dict[str, str] = {}
         #: Short tasks reported once they ended (:meth:`task_finished`).
         self._extra_tasks: list[Task] = []
+        #: Whole messages waiting to be sent (:meth:`post`).
+        self._posts: list[Message] = []
         self.client_factory: Callable[[], Client] = lambda: httpx.AsyncClient(
             timeout=15.0
         )
@@ -840,7 +859,7 @@ class Dispatcher:
         """Queue a one-off *event*; cheap and silent while nobody
         listens. Safe from any thread."""
 
-        if not any(wants_event(ch, event) for _n, ch in self.channels()):
+        if not self.wanted(event):
             return
         with self._lock:
             self._pending.setdefault(event, []).append((
@@ -848,6 +867,18 @@ class Dispatcher:
                 _text(text, 300),
             ))
             self._first_at.setdefault(event, time.monotonic())
+
+    def wanted(self, event: str) -> bool:
+        """Whether a channel that is on hears about *event*."""
+
+        return any(wants_event(ch, event) for _n, ch in self.channels())
+
+    def post(self, msg: Message) -> None:
+        """Send *msg* as it is, on its own, to the channels that want its
+        event. Safe from any thread."""
+
+        with self._lock:
+            self._posts.append(msg)
 
     def _due_batches(self, now: float, *, flush: bool = False):
         with self._lock:
@@ -1038,6 +1069,7 @@ class Dispatcher:
                 self._pending.clear()
                 self._first_at.clear()
                 self._extra_tasks.clear()
+                self._posts.clear()
             return
         now = time.monotonic()
         tasks = await asyncio.to_thread(self.read_tasks)
@@ -1045,13 +1077,17 @@ class Dispatcher:
         with self._lock:
             extra = list(self._extra_tasks)
             self._extra_tasks.clear()
+            posts, self._posts = self._posts, []
         changes += [(t, _end_phase(t)) for t in extra]
         for task, phase in changes:
             await self._task_update(client, task, phase, now)
-        for event, items in self._due_batches(now, flush=flush):
-            msg = batch_message(event, items)
+        posts += [
+            batch_message(event, items)
+            for event, items in self._due_batches(now, flush=flush)
+        ]
+        for msg in posts:
             for name, ch in self.channels():
-                if wants_event(ch, event):
+                if wants_event(ch, msg.event):
                     await self._send(client, name, ch, msg)
 
     async def run(self, interval: float = POLL_SECONDS) -> None:

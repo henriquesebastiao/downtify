@@ -32,6 +32,7 @@ A Library upgrade scan that crashed is **Failed** with the reason, not **Stopped
 | Songs downloaded   | A song finished downloading (off by default: a big playlist sends a lot).                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | New releases found | An artist watch found releases it did not have, with their names.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Watch downloads    | A watch's automatic check downloaded new songs.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Weekly summary | One message a week, see [Weekly summary](#weekly-summary). Off by default. |
 | slskd off Soulseek | The queue was [paused because slskd could not search](slskd-navidrome.md#when-slskd-is-off-the-soulseek-network), and again when slskd is back and the queue resumed. On by default, also for channels saved before it existed.                                                                                                                                                                                                                                                             |
 | yt-dlp             | [YouTube downloads keep failing](updates.md#when-youtube-downloads-keep-failing) or work again; [yt-dlp was updated](updates.md#yt-dlp-updates), failed its test or would not load; with updating off, a newer yt-dlp is out while downloads fail. On by default, also for channels saved before it existed.                                                                                                                                                                                |
 | Watch              | A watch's playlist or artist [could not be read three checks in a row](playlist-monitor.md#watches-that-cant-be-read), with the likely reason, and again when it works again. On by default, also for channels saved before it existed.                                                                                                                                                                                                                                                     |
@@ -42,6 +43,17 @@ A Library upgrade scan that crashed is **Failed** with the reason, not **Stopped
 | Maintenance        | Something in the [Maintenance](maintenance.md) line of heavy jobs: a job waits its turn (with its place in line), a waiting job could not start (with why), [Focus mode](maintenance.md#focus-mode) was turned on, finished, or turned itself off because a job stayed paused, or a restart stopped jobs that were running or waiting (one message a minute after startup, leaving out a Library upgrade that went on by itself). On by default, also for channels saved before it existed. |
 
 A burst of the same event is grouped: Downtify waits 30 seconds and sends one message such as "12 downloads failed" with the first ten songs listed, not twelve messages.
+
+### Weekly summary
+
+One message a week with what the last seven days brought:
+
+- **New songs**: how many were downloaded, from which source, and their size.
+- **From watches**: the five watches that brought the most songs, and how many came from the others.
+- **Still missing**: how many songs are on the [Still missing](download-queue.md) list.
+- **Needs you**: downloads that are paused, YouTube cookies that are signed out, and watches that can't be read. **Nothing** when all is well.
+
+It is off until you tick **Weekly summary** under **What to send** of a channel. Pick the day and hour above the channels (Monday at 9:00 unless you change it, in the server's local time; set `TZ` on the container if the hour is off). **Send one now** sends one right away to the channels that have it saved. If the server was off at that hour, the summary goes out when it is back, up to a day late.
 
 ### Progress without the spam
 
@@ -126,4 +138,5 @@ All admin only:
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/notifications`                 | The settings (each secret only as `<name>_set`), the last error of each channel and the bot's state.                        |
 | `PUT /api/notifications`                 | Save `{settings, clear}`. A blank secret keeps the saved one; `clear` lists secrets to remove, such as `discord.bot_token`. |
+| `POST /api/notifications/summary` | Send the weekly summary now, to the channels that have it ticked. `400` with `nobody_listens` when none has. |
 | `POST /api/notifications/test/{channel}` | Send a test message on `discord`, `ntfy`, `gotify` or `webhook`, with `{channel: {...}}` as unsaved values.                 |

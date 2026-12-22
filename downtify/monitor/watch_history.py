@@ -352,6 +352,22 @@ class WatchHistoryStore:
                 for r in rows
             }
 
+    def downloads_by_watch(self, since: datetime) -> list[tuple[str, int]]:
+        """``(watch name, songs it downloaded)`` from *since* on, most
+        first. Songs that were only linked don't count."""
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                'SELECT watch_name, COUNT(DISTINCT track_id) AS n '
+                'FROM watch_events WHERE outcome = ? AND happened_at >= ? '
+                'GROUP BY playlist_id, watch_name ORDER BY n DESC, watch_name',
+                (
+                    OUTCOME_DOWNLOADED,
+                    since.astimezone(timezone.utc).isoformat(),
+                ),
+            ).fetchall()
+            return [(str(r['watch_name']), int(r['n'])) for r in rows]
+
     def failure_counts(self) -> dict[int, int]:
         """``{watch id: tracks failing}``."""
 

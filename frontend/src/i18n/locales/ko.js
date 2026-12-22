@@ -3526,6 +3526,13 @@ export default {
     progressEvery: '진행 상황',
     progressEveryHint:
       '실행 중인 작업의 진행 상황을 얼마나 자주 갱신할지 정합니다. Discord에서는 작업마다 메시지 하나를 수정하고, 다른 채널은 4분의 1마다 한 줄을 받습니다.',
+    summary: '주간 요약',
+    summaryHint:
+      '지난 7일 동안의 결과를 일주일에 한 번 메시지로 보냅니다. 받을 채널마다 ‘주간 요약’을 선택하세요. 시각은 서버의 현지 시간입니다.',
+    summaryDay: '요일',
+    summaryHour: '시각',
+    summaryNow: '지금 보내기',
+    summarySent: '주간 요약을 보냈습니다',
     channel_discord: 'Discord',
     channel_discordHint:
       '웹훅은 한 채널에 글을 올립니다. 봇은 글도 올리고 /status 같은 명령에도 답합니다.',
@@ -3598,6 +3605,8 @@ export default {
     event_download_done: '다운로드된 곡',
     event_new_releases: '새 발매 발견',
     event_watch_done: '감시 항목 다운로드',
+    event_weekly_summary:
+      '주간 요약: 새 노래, 아직 없는 노래, 확인이 필요한 항목',
     event_spotify_companion:
       'Spotify 동반 확장: 로그아웃, 다른 계정, 연락 없음 또는 복귀',
     event_youtube_cookies: 'YouTube 쿠키: 로그아웃 또는 다시 로그인',

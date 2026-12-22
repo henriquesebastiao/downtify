@@ -3583,6 +3583,13 @@ export default {
     progressEvery: 'Haladás',
     progressEveryHint:
       'Milyen gyakran frissül egy futó feladat haladása. Discordon feladatonként egy üzenet szerkesztődik; a többi csatorna minden negyednél kap egy sort.',
+    summary: 'Heti összefoglaló',
+    summaryHint:
+      'Hetente egy üzenet arról, mit hozott az elmúlt hét nap. Jelöld be a „Heti összefoglaló” lehetőséget minden csatornánál, amelynek meg kell kapnia. Az óra a szerver helyi ideje.',
+    summaryDay: 'Nap',
+    summaryHour: 'Óra',
+    summaryNow: 'Küldés most',
+    summarySent: 'Heti összefoglaló elküldve',
     channel_discord: 'Discord',
     channel_discordHint:
       'A webhook egy csatornára posztol. A bot is posztol, és válaszol az olyan parancsokra, mint a /status.',
@@ -3656,6 +3663,8 @@ export default {
     event_download_done: 'Letöltött dalok',
     event_new_releases: 'Új megjelenések',
     event_watch_done: 'Figyelések letöltései',
+    event_weekly_summary:
+      'Heti összefoglaló: új számok, mi hiányzik még, és mi vár rád',
     event_spotify_companion:
       'Spotify-kísérő: kijelentkezett, másik fiók, csend vagy újra itt',
     event_youtube_cookies:

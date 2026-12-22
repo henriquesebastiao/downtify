@@ -24,6 +24,33 @@
         show-labels
       />
     </SettingRow>
+    <SettingRow
+      :label="t('notify.summary')"
+      :description="t('notify.summaryHint')"
+      stacked
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <UiSelect
+          v-model="form.summary_day"
+          :options="dayOptions"
+          :label="t('notify.summaryDay')"
+        />
+        <UiSelect
+          v-model="form.summary_hour"
+          :options="hourOptions"
+          :label="t('notify.summaryHour')"
+        />
+        <UiButton
+          variant="ghost"
+          icon="bell"
+          :loading="sendingSummary"
+          :disabled="sendingSummary || dirty || !summaryWanted"
+          @click="sendSummary"
+        >
+          {{ t('notify.summaryNow') }}
+        </UiButton>
+      </div>
+    </SettingRow>
   </SettingGroup>
 
   <SettingGroup
@@ -295,6 +322,7 @@ import UiBadge from '../ui/UiBadge.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiSegmented from '../ui/UiSegmented.vue'
+import UiSelect from '../ui/UiSelect.vue'
 import UiSwitch from '../ui/UiSwitch.vue'
 import UiPanelSkeleton from '../ui/UiPanelSkeleton.vue'
 import SettingGroup from './SettingGroup.vue'
@@ -307,7 +335,9 @@ import {
   formFrom,
   savePayload,
   secretSaved,
+  summaryListeners,
   toggled,
+  weekdayOptions,
 } from '/src/lib/notifications'
 
 const CHANNELS = ['discord', 'ntfy', 'gotify', 'webhook']
@@ -317,7 +347,7 @@ const GROUPS = [
   { list: 'events', prefix: 'event' },
 ]
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const ui = useUi()
 
 const view = ref(null)
@@ -335,7 +365,13 @@ function emptySettings() {
     channels[name] = { enabled: false, tasks: [], phases: [], events: [] }
   }
   channels.discord.mode = 'webhook'
-  return { enabled: false, progress_seconds: 60, channels }
+  return {
+    enabled: false,
+    progress_seconds: 60,
+    summary_day: 0,
+    summary_hour: 9,
+    channels,
+  }
 }
 
 const bot = computed(() => view.value?.bot || {})
@@ -358,6 +394,27 @@ const progressOptions = computed(() =>
     label: seconds(value),
   }))
 )
+const dayOptions = computed(() => weekdayOptions(locale.value))
+const hourOptions = Array.from({ length: 24 }, (_, value) => ({
+  value,
+  label: `${String(value).padStart(2, '0')}:00`,
+}))
+// The saved settings decide who gets it, not what is ticked right now.
+const summaryWanted = computed(
+  () => summaryListeners(view.value?.settings).length > 0
+)
+const sendingSummary = ref(false)
+async function sendSummary() {
+  sendingSummary.value = true
+  try {
+    await API.sendWeeklySummary()
+    ui.toast(t('notify.summarySent'), { kind: 'success' })
+  } catch (err) {
+    ui.toast(errorOf(err), { kind: 'error' })
+  } finally {
+    sendingSummary.value = false
+  }
+}
 const modeOptions = computed(() => [
   { value: 'webhook', label: t('notify.modeWebhook') },
   { value: 'bot', label: t('notify.modeBot') },

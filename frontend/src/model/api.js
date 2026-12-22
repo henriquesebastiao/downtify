@@ -527,6 +527,11 @@ function saveNotifications(body) {
   return API.put('/api/notifications', body)
 }
 
+// Send the weekly summary now, to the channels that have it ticked.
+function sendWeeklySummary() {
+  return API.post('/api/notifications/summary', {}, { timeout: 60000 })
+}
+
 function testNotification(channel, settings) {
   return API.post(
     `/api/notifications/test/${encodeURIComponent(channel)}`,
@@ -1923,6 +1928,7 @@ export default {
   getNotifications,
   saveNotifications,
   testNotification,
+  sendWeeklySummary,
   getBackups,
   createBackup,
   setBackupSchedule,

@@ -3343,6 +3343,13 @@ export default {
     progressEvery: '进度更新',
     progressEveryHint:
       '正在运行的任务多久更新一次进度。在 Discord 上每个任务只编辑一条消息；其他渠道每完成四分之一收到一行。',
+    summary: '每周摘要',
+    summaryHint:
+      '每周一条消息，汇总最近七天的情况。请在每个要接收的渠道中勾选“每周摘要”。时间为服务器的本地时间。',
+    summaryDay: '星期',
+    summaryHour: '时间',
+    summaryNow: '立即发送一条',
+    summarySent: '每周摘要已发送',
     channel_discord: 'Discord',
     channel_discordHint:
       'Webhook 只往一个频道发消息。机器人也会发消息，并且回答 /status 等命令。',
@@ -3413,6 +3420,7 @@ export default {
     event_download_done: '已下载歌曲',
     event_new_releases: '发现新发行',
     event_watch_done: '关注项下载',
+    event_weekly_summary: '每周摘要：新歌曲、仍缺少的歌曲以及需要你处理的事项',
     event_spotify_companion:
       'Spotify 伴侣扩展：退出登录、其他账号、长时间无消息或已恢复',
     event_youtube_cookies: 'YouTube Cookie：已退出登录或已重新登录',
