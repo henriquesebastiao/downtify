@@ -57,6 +57,8 @@ Herhangi bir alanı düzenlemek son sonucu temizler, çünkü artık formdakini 
 
 Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçları dosya adı ve süresinin parçayla ne kadar uyuştuğuna göre sıralar. Eşleşen dosyalardan hangilerini ve hangi sırayla seçebileceğini [kalite merdiveni](#the-quality-ladder) belirler. Her adımda **Aday denemeleri** kadar dosyayı (varsayılan 5) sırayla dener. Bir aktarım bitince Downtify dosyayı tutmadan önce etiketlerini ve süresini parçayla karşılaştırır. Adı veya klasörü şarkının başka bir sürümünü belirten bir dosya — `(Josh Harris Mix)` ya da `(Radio Edit)` gibi bir mix, edit, dub, VIP, mashup, demo, session veya akustik sürüm — parçanın kendi başlığında, albümünde ya da sanatçısında o kelime yoksa atlanır; `(Original Mix)`, `(Album Version)`, remaster’lar ve `Hot Fuss (Deluxe Version)` gibi baskı klasörleri korunur.
 
+Bir aktarımı az önce kuyrukta bekleten ya da yarıda bırakan kişiye, eşit derecede iyi dosyası olan diğerlerinden sonra sorulur. Kimse bu yüzden atlanmaz: parça yalnızca ondaysa ya da daha iyi dosya ondaysa her zamanki gibi sorulur. Böyle bir olay yarım saat, ayrı bir ikincisi üç saat geçerlidir; yalnızca bunu sürekli yapan kişi bir gün boyunca sona kalır. Ondan gelen bir dosya, sorunsuz geçen bir hafta ya da yeniden başlatma bunu siler.
+
 Kabul edilebilir bir şey bulunmazsa, aktarım kendi adımının zaman sınırı içinde bitmezse ya da uzak kullanıcının kuyruğunda ilerlemeden **Kuyruk zaman aşımı** süresinden uzun beklerse Downtify sıradaki ses kaynağına geçer.
 
 ### Kalite merdiveni

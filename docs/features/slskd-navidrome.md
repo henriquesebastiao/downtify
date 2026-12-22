@@ -61,6 +61,8 @@ Editing any field clears the last result, since it no longer describes what is i
 
 Downtify searches slskd with the track's title and artist and ranks the results by how well the file name and duration match the track. Which of the matching files it may pick, and in what order, is set by the [quality ladder](#the-quality-ladder). It tries up to **Candidate attempts** files (5 by default) in each step, one after another. When a transfer finishes, Downtify checks the file's tags and duration against the track before keeping it. A file whose name or folder names another version of the song — a mix, edit, dub, VIP, mashup, demo, session or acoustic version such as `(Josh Harris Mix)` or `(Radio Edit)` — is skipped unless the track's own title, album or artist has that word; `(Original Mix)`, `(Album Version)`, remasters and edition folders such as `Hot Fuss (Deluxe Version)` are kept.
 
+Someone who just kept a transfer queued or stalled is asked after the others who have an equally good file. Nobody is skipped for it: if they alone have the song, or have the better file, they are asked as always. One such time counts for half an hour, a second separate one for three hours, and only someone who keeps doing it goes last for a day. A file that arrives from them, a week without trouble or a restart clears it.
+
 If nothing acceptable turns up, the transfer doesn't finish within its step's time limit, or it sits queued on the remote peer without progress for longer than **Queued timeout**, Downtify moves on to the next audio source.
 
 **Polling and resource use.**

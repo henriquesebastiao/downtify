@@ -27,6 +27,9 @@ from downtify.sources.quality_ladder import (
     order_for_step,
     steps,
 )
+from downtify.sources.slskd_peers import delivered as peer_delivered
+from downtify.sources.slskd_peers import forget_all as forget_peers
+from downtify.sources.slskd_peers import stalled as peer_stalled
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -278,6 +281,7 @@ def forget_failures() -> None:
     with _FAILED_LOCK:
         _FAILED_FILES.clear()
         _BUSY_PEERS.clear()
+    forget_peers()
 
 
 def _poll_env(name: str, default: int, minimum: int, maximum: int) -> int:
@@ -2136,6 +2140,7 @@ def _wait_for_slskd_file(
             if _disk_complete(found, expected_size):
                 if progress_cb is not None:
                     progress_cb(92.0, 'slskd · downloading', 'slskd')
+                peer_delivered(username)
                 return found
 
         if transfer:
@@ -2160,6 +2165,7 @@ def _wait_for_slskd_file(
                     transferred,
                     transfer.get('state'),
                 )
+                peer_stalled(username)
                 if on_slow_peer is not None:
                     on_slow_peer()
                 return None
@@ -2171,6 +2177,7 @@ def _wait_for_slskd_file(
                 username,
                 _file_basename(filename)[:120],
             )
+            peer_stalled(username)
             if on_slow_peer is not None:
                 on_slow_peer()
             return None
