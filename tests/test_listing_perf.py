@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 import time
 from pathlib import Path
@@ -10,7 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 from mutagen.id3 import ID3, TALB, TIT2, TPE1, TPE2
+from pydantic import TypeAdapter
+from starlette.requests import Request
 
+from downtify.auth.core import ADMIN, Principal
 from downtify.downloads.downloader import Downloader
 from downtify.library import paths_cache
 from downtify.library.catalog import (
@@ -39,6 +43,8 @@ from downtify.playlists.manual import (
 )
 from downtify.services import ownership
 from downtify.services import state as app_state
+from downtify.web import json_rows
+from downtify.web.routes import files as files_routes
 
 
 def test_invalidate_keeps_track_snapshot_for_ui(tmp_path):
@@ -425,3 +431,64 @@ def test_a_patched_listing_is_rebuilt_on_the_next_live_read(tmp_path):
 
     files = sorted(row['file'] for row in list_library_entries(ctx))
     assert files == ['One.mp3', 'Three.mp3', 'Two.mp3']
+
+
+def _tracks_request(query: bytes) -> Request:
+    return Request({
+        'type': 'http',
+        'headers': [],
+        'query_string': query,
+        'state': {'principal': Principal('device', 'c', '', 1, 'ana', ADMIN)},
+    })
+
+
+@pytest.mark.parametrize('count', [0, 1, 7, 8, 9, 40])
+def test_rows_are_the_json_fastapi_would_send(monkeypatch, count):
+    """``GET /tracks`` writes its rows itself, some at a time, so the
+    whole library doesn't keep every other request waiting; what arrives
+    is the same."""
+
+    monkeypatch.setattr(json_rows, 'ROWS_AT_ONCE', 8)
+    rows = [
+        {
+            'file': f'Ána/{n} "live"\n.mp3',
+            'artists': ['Ána', 'Bo'],
+            'duration': 200 + n / 3,
+            'added': None,
+            'has_cover': n % 2 == 0,
+            'odd': float('inf'),
+        }
+        for n in range(count)
+    ]
+
+    response = json_rows.rows_response(rows)
+
+    assert response.body == TypeAdapter(list[dict]).dump_json(rows)
+    assert response.headers['content-type'] == 'application/json'
+
+
+def test_tracks_can_start_with_the_newest(monkeypatch):
+    """The Library's Tracks tab shows the newest songs while the whole
+    list is on its way: the first rows must be the ones that list,
+    sorted by the browser, starts with too."""
+
+    rows = [
+        {'file': name, 'title': name, 'artist': '', 'album': '', 'added': at}
+        for name, at in (('d', 5), ('b', 9), ('c', 9), ('a', 1), ('e', None))
+    ]
+    monkeypatch.setattr(
+        files_routes.access, 'entries_for_request', lambda _request: list(rows)
+    )
+    monkeypatch.setattr(app_state, 'library_context', lambda: None)
+
+    def listed(query: bytes) -> list[str]:
+        response = files_routes.list_tracks(_tracks_request(query))
+        return [row['file'] for row in json.loads(response.body)]
+
+    # Two added at the same time keep the order of the whole list.
+    assert listed(b'sort=added&limit=3') == ['b', 'c', 'd']
+    assert listed(b'sort=added') == ['b', 'c', 'd', 'a', 'e']
+    assert listed(b'sort=added&q=a') == ['a']
+    # Without it (or with one it doesn't know): by file, as always.
+    assert listed(b'') == ['a', 'b', 'c', 'd', 'e']
+    assert listed(b'sort=nonsense&limit=2') == ['a', 'b']

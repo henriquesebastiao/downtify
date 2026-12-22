@@ -281,13 +281,19 @@ async def artist_art_bulk_endpoint(request: Request) -> dict[str, Any]:
     if not isinstance(names, list):
         return {}
     download_dir = artist_service.artist_profile_download_dir()
-    result: dict[str, Any] = {}
-    for raw_name in names:
-        name = str(raw_name or '').strip()
-        if not name or name in result:
-            continue
-        result[name] = _artist_art_entry(download_dir, name)
-    return result
+
+    def look_up() -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for raw_name in names:
+            name = str(raw_name or '').strip()
+            if not name or name in result:
+                continue
+            result[name] = _artist_art_entry(download_dir, name)
+        return result
+
+    # A few files on disk per artist, and a large library has thousands:
+    # not on the event loop, where every other request would wait.
+    return await asyncio.to_thread(look_up)
 
 
 @router.get('/api/artists/art/search')

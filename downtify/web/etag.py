@@ -9,6 +9,7 @@ different rows never share one; ``private`` keeps them out of shared caches.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from collections.abc import Collection
 
@@ -16,6 +17,11 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 CACHE_CONTROL = 'private, no-cache'
+
+#: Bodies from this size on are hashed in a worker thread: the whole
+#: library's rows are tens of MB, a tenth of a second in which the event
+#: loop would answer nobody else.
+LARGE_BODY = 1024 * 1024
 
 
 class JsonETagMiddleware:
@@ -52,6 +58,12 @@ class JsonETagMiddleware:
         await self.app(scope, receive, capture)
 
 
+def tag_of(body: bytes) -> str:
+    """The ``ETag`` of *body*: a hash of it, quoted."""
+
+    return f'"{hashlib.blake2b(body, digest_size=16).hexdigest()}"'
+
+
 async def _send_tagged(
     scope: Scope, start: Message, body: bytes, send: Send
 ) -> None:
@@ -61,8 +73,11 @@ async def _send_tagged(
         await send(start)
         await send({'type': 'http.response.body', 'body': body})
         return
-    digest = hashlib.blake2b(body, digest_size=16).hexdigest()
-    etag = f'"{digest}"'
+    etag = (
+        await asyncio.to_thread(tag_of, body)
+        if len(body) >= LARGE_BODY
+        else tag_of(body)
+    )
     if Headers(scope=scope).get('if-none-match') == etag:
         await send({
             'type': 'http.response.start',

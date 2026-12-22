@@ -10,6 +10,7 @@
   dependencies: who is asking, admin checks, the library-only guard.
 - :mod:`downtify.web.static` - the SPA build and the library audio mount.
 - :mod:`downtify.web.etag` - ``ETag`` / ``304`` for JSON answers.
+- :mod:`downtify.web.json_rows` - long lists of library rows as JSON.
 
 No business rules live here: a route parses the request, calls a
 service or a domain package and shapes the answer.
