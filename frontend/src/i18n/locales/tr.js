@@ -442,6 +442,8 @@ export default {
     resumeQueue: 'Sırayı sürdür',
     pausedHint:
       'Sıra duraklatıldı. Çalışan iş biter, sonra sen sürdürene kadar yeni bir iş başlamaz.',
+    quietHold:
+      'Sessiz saatler: zamanlanmış işler şu saate kadar bekler: {time}. Kendi başlattıkların çalışır.',
     heldLowMemory:
       'Bekletiliyor: bellek az. Bellek yettiğinde sıra devam eder.',
     nothingQueued: 'Çalışan ya da bekleyen bir şey yok.',
@@ -2784,6 +2786,21 @@ export default {
     playlistCover: 'Çalma listesi kapağını kaydet',
     playlistCoverHint:
       'Çalma listesinin kendi kapağını .m3u dosyasının yanına yazar; medya sunucuları genel bir simge yerine onu gösterir.',
+    quietGroup: 'Sessiz saatler',
+    quietGroupHint:
+      'Otomatik işlerin beklediği günlük bir zaman aralığı, örneğin sen film izlerken. Kendi başlattıkların asla bekletilmez.',
+    quietOn: 'Sessiz saatleri kullan',
+    quietTime: 'Saat',
+    quietTimeHint:
+      'Sunucunun yerel saatiyle. Bitiş gece yarısından sonra olabilir.',
+    quietFrom: 'Başlangıç',
+    quietUntil: 'Bitiş',
+    quietWatches: 'Zamanlanmış takip kontrollerini beklet',
+    quietWatchesHint:
+      'Yeni kontrol başlamaz, süren kontrol de yeni şarkıya geçmez. Sonra devam ederler.',
+    quietJobs: 'Zamanlanmış bakım işlerini beklet',
+    quietJobsHint:
+      'Zamanlayıcının başlattığı işler sırada bekler. Çalışmakta olan iş devam eder.',
     pacingGroup: 'Hız',
     parallel: 'Eşzamanlı indirmeler',
     parallelHint: 'Aynı anda kaç şarkı indirileceği veya eşitleneceği.',

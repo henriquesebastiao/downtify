@@ -973,6 +973,59 @@
                 />
               </SettingRow>
             </SettingGroup>
+            <SettingGroup
+              v-if="auth.isAdmin.value"
+              :title="t('settings.quietGroup')"
+              :description="t('settings.quietGroupHint')"
+            >
+              <SettingRow :label="t('settings.quietOn')">
+                <UiSwitch
+                  v-model="s.quiet_hours.enabled"
+                  :aria-label="t('settings.quietOn')"
+                />
+              </SettingRow>
+              <template v-if="s.quiet_hours.enabled">
+                <SettingRow
+                  :label="t('settings.quietTime')"
+                  :description="t('settings.quietTimeHint')"
+                >
+                  <div class="flex items-end gap-2">
+                    <UiInput
+                      v-model="s.quiet_hours.start"
+                      type="time"
+                      class="w-32"
+                      required
+                      :label="t('settings.quietFrom')"
+                    />
+                    <UiInput
+                      v-model="s.quiet_hours.end"
+                      type="time"
+                      class="w-32"
+                      required
+                      :label="t('settings.quietUntil')"
+                    />
+                  </div>
+                </SettingRow>
+                <SettingRow
+                  :label="t('settings.quietWatches')"
+                  :description="t('settings.quietWatchesHint')"
+                >
+                  <UiSwitch
+                    v-model="s.quiet_hours.watches"
+                    :aria-label="t('settings.quietWatches')"
+                  />
+                </SettingRow>
+                <SettingRow
+                  :label="t('settings.quietJobs')"
+                  :description="t('settings.quietJobsHint')"
+                >
+                  <UiSwitch
+                    v-model="s.quiet_hours.jobs"
+                    :aria-label="t('settings.quietJobs')"
+                  />
+                </SettingRow>
+              </template>
+            </SettingGroup>
           </template>
 
           <!-- Tags, art, lyrics -->

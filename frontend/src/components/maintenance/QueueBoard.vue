@@ -32,6 +32,13 @@
     <p v-else-if="view.held" class="mb-3 text-[13px] text-warn" role="status">
       {{ t('maintenance.heldLowMemory') }}
     </p>
+    <p
+      v-else-if="view.quiet_until"
+      class="mb-3 text-[13px] text-pretty text-muted"
+      role="status"
+    >
+      {{ t('maintenance.quietHold', { time: view.quiet_until }) }}
+    </p>
 
     <p v-if="!queued.length && !view.waiting.length" class="text-sm text-muted">
       {{ t('maintenance.nothingQueued') }}

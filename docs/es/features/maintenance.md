@@ -52,6 +52,8 @@ Estos **no** esperan y nunca se retienen:
 - **Las descargas y las revisiones de seguimiento.** Un trabajo que espera su turno nunca frena ni detiene una descarga, y **Pausar la cola** no pausa las descargas. Para que las descargas esperen, activa el [Modo de enfoque](#focus-mode).
 - **Las copias de seguridad y la revisión de Wanted.** Usan más la red que la memoria, y una copia de seguridad nunca debería esperar detrás de un análisis largo. Mientras están en marcha, el panel Cola los muestra aparte, en **También en marcha, fuera de la cola**.
 
+Los trabajos que inicia el horario también esperan durante las [Horas de silencio](download-settings.md#quiet-hours), si las has configurado. La fila indica entonces hasta cuándo. Los que inicias tú se ejecutan igualmente.
+
 ## Modo de enfoque
 
 El **Modo de enfoque**, en la parte de arriba del panel **Cola**, da prioridad a los trabajos de mantenimiento: las descargas normales esperan hasta que la cola quede vacía. Úsalo cuando quieras terminar antes un trabajo grande. Está desactivado hasta que lo actives y sigue activo después de un reinicio. Nunca empieza un trabajo por su cuenta, pero al activarlo se reanuda una cola en pausa.

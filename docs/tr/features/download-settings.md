@@ -137,6 +137,15 @@ Daha düşük bir **Eşzamanlı indirmeler** değeriyle birleştirildiğinde, b�
 
 Aynı fikir, indirmeler yerine **[Mevcut müzik klasörleri](external-library.md)** için. Eşitleme, sözleri, eksik kapakları ve türü her seferinde **[Eşzamanlı indirmeler](#parallel-downloads)** kadar parçalık gruplar halinde arar, sonra bir sonraki gruptan önce bu kadar saniye bekler. Varsayılan **0** (aramalar eşzamanlı çalışmaya devam eder, yine de Eşzamanlı indirmeler ile sınırlıdır). LRCLIB, kapak kaynakları ve iTunes’a hepsi birden yüklenilmesin diye büyük bir koleksiyonda birkaç saniye kullanın.
 
+## Sessiz saatler
+
+**Ayarlar → İndirmeler ve dosyalar** bölümünde, otomatik işlerin beklediği günlük bir zaman aralığı belirle; örneğin aynı bağlantıdan film izlerken. Varsayılan olarak **kapalıdır**. Başlangıç ve bitiş sunucunun yerel saatiyledir, bitiş gece yarısından sonra olabilir. Neyin bekleyeceğini seç:
+
+- **Zamanlanmış takip kontrollerini beklet**: yeni zamanlanmış kontrol başlamaz, süren kontrol de yeni şarkıya geçmez. Takipler sırada kalır ve sessiz saatler bitince devam eder.
+- **Zamanlanmış bakım işlerini beklet**: zamanlayıcının başlattığı işler [Bakım](maintenance.md) sırasında bekler. Çalışmakta olan iş devam eder.
+
+Kendi başlattıkların asla bekletilmez: yapıştırılan bağlantılar, elle yapılan kontroller, Bakım sayfasından başlatılan işler ve indirme sırası. Elle açtığın [Odak modu](maintenance.md#focus-mode) sessiz saatlerden önce gelir. [Spotify yardımcısı](spotify-companion.md) ile okunan listeler, yardımcı onları getirdiğinde kontrol edilir; sessiz saatlerde de.
+
 ## Kapakları indir
 
 Downtify’ın albüm kapağını hiç gömüp gömmeyeceğini belirler. Varsayılan olarak açıktır. Kapak getirmeyi tamamen atlamak için kapatın — diğer tüm etiketler (başlık, sanatçı, albüm, yıl, söz) normal şekilde gömülmeye devam eder, ama kapak görüntüsü hiç istenmediği veya yazılmadığı için dosyalar küçülür ve biraz daha hızlı iner.

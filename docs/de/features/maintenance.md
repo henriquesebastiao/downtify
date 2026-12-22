@@ -52,6 +52,8 @@ Diese warten **nicht** und werden nie aufgehalten:
 - **Downloads und Watch-Prüfungen.** Eine Aufgabe, die auf ihren Zug wartet, bremst oder stoppt nie einen Download, und **Warteschlange pausieren** pausiert keine Downloads. Sollen die Downloads warten, schalte den [Fokusmodus](#focus-mode) ein.
 - **Sicherungen und die Wanted-Prüfung.** Sie brauchen mehr Netzwerk als Speicher, und eine Sicherung soll nie hinter einem langen Scan warten. Solange sie laufen, zeigt das Feld Warteschlange sie getrennt unter **Läuft außerdem, außerhalb der Warteschlange**.
 
+Vom Zeitplan gestartete Aufgaben warten außerdem während der [Ruhezeiten](download-settings.md#quiet-hours), wenn du welche eingerichtet hast. Die Warteschlange zeigt dann, bis wann. Aufgaben, die du selbst startest, laufen trotzdem.
+
 ## Fokusmodus
 
 Der **Fokusmodus**, oben im Feld **Warteschlange**, gibt den Wartungsaufgaben Vorfahrt: Normale Downloads warten, bis die Warteschlange leer ist. Nutze ihn, wenn eine große Aufgabe schneller fertig werden soll. Er ist aus, bis du ihn einschaltest, und bleibt nach einem Neustart an. Er startet nie von selbst eine Aufgabe, aber beim Einschalten wird eine pausierte Warteschlange fortgesetzt.

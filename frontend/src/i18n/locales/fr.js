@@ -458,6 +458,8 @@ export default {
     resumeQueue: 'Reprendre la file',
     pausedHint:
       'File en pause. Le travail en cours se termine, puis rien de nouveau ne démarre tant que vous ne reprenez pas.',
+    quietHold:
+      'Heures calmes : les travaux programmés attendent jusqu’à {time}. Ceux que vous lancez vous-même s’exécutent.',
     heldLowMemory:
       'Retenue : peu de mémoire. La file reprend quand la mémoire le permet.',
     nothingQueued: 'Rien n’est en cours ni en attente.',
@@ -2862,6 +2864,21 @@ export default {
     playlistCover: 'Enregistrer la pochette de la playlist',
     playlistCoverHint:
       'Écrit la pochette de la playlist à côté de son .m3u, pour que les serveurs multimédias l’affichent au lieu d’une icône générique.',
+    quietGroup: 'Heures calmes',
+    quietGroupHint:
+      'Une plage quotidienne pendant laquelle le travail automatique attend, par exemple quand vous regardez des films en streaming. Ce que vous lancez vous-même n’est jamais retenu.',
+    quietOn: 'Utiliser les heures calmes',
+    quietTime: 'Horaire',
+    quietTimeHint:
+      'À l’heure locale du serveur. La fin peut être après minuit.',
+    quietFrom: 'De',
+    quietUntil: 'À',
+    quietWatches: 'Retenir les vérifications programmées des suivis',
+    quietWatchesHint:
+      'Aucune nouvelle vérification ne démarre, et celle en cours ne lance plus de nouveau titre. Les suivis reprennent ensuite.',
+    quietJobs: 'Retenir les travaux de maintenance programmés',
+    quietJobsHint:
+      'Les travaux lancés par le programme attendent dans la file. Un travail déjà en cours continue.',
     pacingGroup: 'Cadence',
     parallel: 'Téléchargements simultanés',
     parallelHint: 'Nombre de titres téléchargés ou synchronisés en même temps.',

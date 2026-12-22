@@ -171,6 +171,8 @@ Cuando el servidor ha añadido la vigilancia, el botón pasa a ser un enlace a *
 
 Puedes cambiar el intervalo de una playlist existente en cualquier momento desde la tarjeta del monitor, sin quitarla y volver a añadirla. O para muchos seguimientos a la vez: consulta [Cambiar muchos seguimientos a la vez](#changing-many-watches-at-once).
 
+Para mantener las comprobaciones programadas lejos de ciertas horas, configura las [Horas de silencio](download-settings.md#quiet-hours).
+
 ## Gestionar las playlists vigiladas
 
 Cada pestaña lista solo su propio tipo de vigilancia. Sobre la lista:

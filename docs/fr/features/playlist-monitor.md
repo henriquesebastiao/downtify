@@ -171,6 +171,8 @@ Une fois la surveillance ajoutée par le serveur, le bouton devient un lien vers
 
 Vous pouvez changer l’intervalle d’une playlist existante à tout moment depuis la carte de surveillance, sans la retirer ni la rajouter. Ou pour plusieurs surveillances à la fois : voir [Modifier plusieurs surveillances à la fois](#changing-many-watches-at-once).
 
+Pour tenir les vérifications programmées à l’écart de certaines heures, définissez des [Heures calmes](download-settings.md#quiet-hours).
+
 ## Gérer les playlists surveillées
 
 Chaque onglet liste uniquement son propre type de surveillance. Au-dessus de la liste :

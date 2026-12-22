@@ -137,6 +137,15 @@ Associé à une valeur plus basse de **Téléchargements simultanés**, c’est 
 
 Même idée, mais pour les **[Dossiers de musique existants](external-library.md)** plutôt que pour les téléchargements. La synchronisation cherche paroles, pochettes manquantes et genre par lots de **[Téléchargements simultanés](#parallel-downloads)** morceaux à la fois, puis attend ce nombre de secondes avant le lot suivant. Par défaut **0** (les recherches continuent à s’exécuter simultanément, toujours plafonnées par Téléchargements simultanés). Utilisez quelques secondes sur une grande collection pour que LRCLIB, les sources de pochettes et iTunes ne soient pas sollicités tous à la fois.
 
+## Heures calmes
+
+Dans **Paramètres → Téléchargements et fichiers**, définissez une plage quotidienne pendant laquelle le travail automatique attend, par exemple quand vous regardez des films en streaming sur la même connexion. C’est **désactivé** par défaut. **De** et **À** sont à l’heure locale du serveur, et la fin peut être après minuit. Choisissez ce qui attend :
+
+- **Retenir les vérifications programmées des suivis** : aucune nouvelle vérification programmée ne démarre, et celle en cours ne lance plus de nouveau titre. Les suivis restent à vérifier et reprennent à la fin des heures calmes.
+- **Retenir les travaux de maintenance programmés** : les travaux lancés par le programme attendent dans la file de [Maintenance](maintenance.md). Un travail déjà en cours continue.
+
+Ce que vous lancez vous-même n’est jamais retenu : liens collés, **Vérifier maintenant**, travaux lancés depuis la page Maintenance et file de téléchargement. Le [mode Focus](maintenance.md#focus-mode), que vous activez à la main, passe avant les heures calmes. Les playlists lues par le [compagnon Spotify](spotify-companion.md) sont vérifiées quand il les apporte, même pendant les heures calmes.
+
 ## Télécharger les pochettes
 
 Contrôle si Downtify intègre la pochette de l’album. Activé par défaut. Désactivez-le pour ignorer entièrement la récupération des pochettes — tous les autres tags (titre, artiste, album, année, paroles) sont toujours intégrés normalement, mais les fichiers sont plus petits et se téléchargent un peu plus vite puisque l’image de pochette n’est jamais demandée ni écrite.

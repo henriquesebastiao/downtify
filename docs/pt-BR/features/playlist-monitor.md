@@ -171,6 +171,8 @@ Depois que o servidor adiciona o monitoramento, o botão vira um link para o **M
 
 Você pode mudar o intervalo de uma playlist existente a qualquer momento pelo cartão do monitor, sem removê-la e adicioná-la de novo. Ou para muitos monitoramentos de uma vez: veja [Alterar muitos monitoramentos de uma vez](#changing-many-watches-at-once).
 
+Para manter as verificações agendadas longe de certas horas do dia, defina um [Horário de silêncio](download-settings.md#quiet-hours).
+
 ## Gerenciando playlists monitoradas
 
 Cada aba lista só o seu tipo de monitoramento. Acima da lista:

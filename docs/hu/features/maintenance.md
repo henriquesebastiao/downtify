@@ -52,6 +52,8 @@ Ezek **nem** várnak, és soha nem tartja vissza őket semmi:
 - **Letöltések és figyelési ellenőrzések.** Egy sorára váró feladat soha nem lassít vagy állít le letöltést, és a **Sor szüneteltetése** nem szünetelteti a letöltéseket. Ha azt szeretnéd, hogy a letöltések várjanak, kapcsold be a [Fókusz módot](#focus-mode).
 - **Biztonsági mentések és a Wanted-ellenőrzés.** Ezek inkább a hálózatot használják, mint a memóriát, és egy biztonsági mentés soha ne várjon egy hosszú vizsgálat mögött. Amíg futnak, a Sor panel külön mutatja őket, a **Szintén fut, a soron kívül** alatt.
 
+Az ütemezés által indított feladatok a [Csendes órák](download-settings.md#quiet-hours) alatt is várnak, ha beállítottad. A sor ilyenkor kiírja, meddig. Amit te indítasz, az közben is fut.
+
 ## Fókusz mód
 
 A **Fókusz mód** a **Sor** panel tetején elsőbbséget ad a karbantartási feladatoknak: a normál letöltések várnak, amíg a sor ki nem ürül. Akkor használd, ha egy nagy feladatot hamarabb szeretnél befejezni. Ki van kapcsolva, amíg be nem kapcsolod, és újraindítás után is bekapcsolva marad. Soha nem indít el magától feladatot, de a bekapcsolása folytatja a szüneteltetett sort.

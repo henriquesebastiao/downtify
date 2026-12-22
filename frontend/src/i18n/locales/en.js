@@ -438,6 +438,8 @@ export default {
     resumeQueue: 'Resume queue',
     pausedHint:
       'Queue paused. The running job finishes, then nothing new starts until you resume.',
+    quietHold:
+      'Quiet hours: scheduled jobs wait until {time}. Jobs you start yourself still run.',
     heldLowMemory: 'Held: low memory. The queue goes on when memory allows.',
     nothingQueued: 'Nothing is running or waiting.',
     next: 'Next',
@@ -2818,6 +2820,20 @@ export default {
     playlistCover: 'Save playlist cover art',
     playlistCoverHint:
       "Write the playlist's own artwork next to its .m3u, so media servers show it instead of a generic icon.",
+    quietGroup: 'Quiet hours',
+    quietGroupHint:
+      'A daily time when automatic work waits, for example while you stream films. What you start yourself is never held.',
+    quietOn: 'Use quiet hours',
+    quietTime: 'Time',
+    quietTimeHint: "In the server's local time. The end may be after midnight.",
+    quietFrom: 'From',
+    quietUntil: 'Until',
+    quietWatches: 'Hold scheduled watch checks',
+    quietWatchesHint:
+      'No new check starts, and one that is running starts no new song. The watches carry on afterwards.',
+    quietJobs: 'Hold scheduled maintenance jobs',
+    quietJobsHint:
+      'Jobs the timetable starts wait in line. A job that is already running goes on.',
     pacingGroup: 'Pacing',
     parallel: 'Parallel downloads',
     parallelHint: 'How many songs download or sync at the same time.',

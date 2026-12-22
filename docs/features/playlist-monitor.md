@@ -189,6 +189,8 @@ When you already watch an artist of that name, the button reads **Watching** as 
 
 You can change the interval of an existing playlist at any time from the monitor card without removing and re-adding it, or for many watches at once (see [Changing many watches at once](#changing-many-watches-at-once)).
 
+To keep scheduled checks away from certain hours of the day, set [Quiet hours](download-settings.md#quiet-hours).
+
 ## Managing monitored playlists
 
 Each tab lists only its own kind of watch. A playlist shows its picture: the cover saved beside its M3U when there is one, else the one Spotify, Deezer or YouTube Music shows for it (looked up once and remembered for a day); an artist shows their photo. Above the list:

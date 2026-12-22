@@ -193,6 +193,7 @@ def test_view_lists_running_waiting_and_other_sources(
         'recommendation',
         'paused',
         'held',
+        'quiet_until',
         'focus',
         'running',
         'waiting',

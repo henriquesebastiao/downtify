@@ -438,6 +438,8 @@ export default {
     resumeQueue: '대기열 다시 시작',
     pausedHint:
       '대기열이 일시 중지됐어요. 실행 중인 작업은 끝나고, 다시 시작할 때까지 새 작업은 시작하지 않아요.',
+    quietHold:
+      '조용한 시간: 예약된 작업은 {time}까지 기다립니다. 직접 시작한 작업은 실행됩니다.',
     heldLowMemory:
       '보류: 메모리 부족. 메모리에 여유가 생기면 대기열이 이어져요.',
     nothingQueued: '실행 중이거나 대기 중인 작업이 없어요.',
@@ -2772,6 +2774,21 @@ export default {
     playlistCover: '재생목록 커버 아트 저장',
     playlistCoverHint:
       '.m3u 파일 옆에 재생목록 커버 이미지를 함께 저장하여 미디어 서버에서 기본 아이콘 대신 커버가 표시되도록 합니다.',
+    quietGroup: '조용한 시간',
+    quietGroupHint:
+      '자동 작업이 기다리는 매일의 시간대입니다. 예를 들어 영화를 스트리밍하는 동안입니다. 직접 시작한 작업은 멈추지 않습니다.',
+    quietOn: '조용한 시간 사용',
+    quietTime: '시간',
+    quietTimeHint:
+      '서버의 현지 시간 기준입니다. 종료 시각은 자정 이후여도 됩니다.',
+    quietFrom: '시작',
+    quietUntil: '종료',
+    quietWatches: '예약된 감시 확인 보류',
+    quietWatchesHint:
+      '새 확인을 시작하지 않고, 진행 중인 확인은 새 곡을 시작하지 않습니다. 이후 이어서 진행합니다.',
+    quietJobs: '예약된 유지 관리 작업 보류',
+    quietJobsHint:
+      '일정에 따라 시작된 작업은 대기열에서 기다립니다. 이미 실행 중인 작업은 계속됩니다.',
     pacingGroup: '다운로드 속도 조절',
     parallel: '동시 다운로드 수',
     parallelHint: '동시에 다운로드하거나 동기화할 곡의 수입니다.',

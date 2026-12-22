@@ -459,6 +459,8 @@ export default {
     resumeQueue: 'Riprendi la coda',
     pausedHint:
       'Coda in pausa. Il lavoro in corso finisce, poi non parte nulla di nuovo finché non riprendi.',
+    quietHold:
+      'Ore di silenzio: i lavori programmati aspettano fino alle {time}. Quelli che avvii tu partono comunque.',
     heldLowMemory:
       'Trattenuta: poca memoria. La coda riparte quando la memoria lo permette.',
     nothingQueued: 'Non c’è nulla in corso o in attesa.',
@@ -2897,6 +2899,21 @@ export default {
     playlistCover: 'Salva la copertina delle playlist',
     playlistCoverHint:
       'Scrive la copertina della playlist accanto al suo .m3u, così i media server la mostrano al posto di un’icona generica.',
+    quietGroup: 'Ore di silenzio',
+    quietGroupHint:
+      'Una fascia oraria giornaliera in cui il lavoro automatico aspetta, per esempio mentre guardi film in streaming. Ciò che avvii tu non viene mai trattenuto.',
+    quietOn: 'Usa le ore di silenzio',
+    quietTime: 'Orario',
+    quietTimeHint:
+      'Nell’ora locale del server. La fine può essere dopo mezzanotte.',
+    quietFrom: 'Dalle',
+    quietUntil: 'Alle',
+    quietWatches: 'Trattieni i controlli programmati',
+    quietWatchesHint:
+      'Non parte nessun nuovo controllo, e quello in corso non avvia altri brani. Dopo riprendono.',
+    quietJobs: 'Trattieni i lavori di manutenzione programmati',
+    quietJobsHint:
+      'I lavori avviati dal programma aspettano in coda. Un lavoro già in corso continua.',
     pacingGroup: 'Ritmo',
     parallel: 'Download in parallelo',
     parallelHint:

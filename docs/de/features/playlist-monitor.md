@@ -171,6 +171,8 @@ Sobald der Server die Beobachtung hinzugefügt hat, wird die Schaltfläche zu ei
 
 Du kannst das Intervall einer bestehenden Playlist jederzeit auf der Überwachungskarte ändern, ohne sie zu entfernen und neu hinzuzufügen. Oder für viele Überwachungen auf einmal: siehe [Viele Überwachungen auf einmal ändern](#changing-many-watches-at-once).
 
+Um geplante Prüfungen von bestimmten Tageszeiten fernzuhalten, richte [Ruhezeiten](download-settings.md#quiet-hours) ein.
+
 ## Überwachte Playlists verwalten
 
 Jeder Tab listet nur seine eigene Art von Beobachtung. Über der Liste:

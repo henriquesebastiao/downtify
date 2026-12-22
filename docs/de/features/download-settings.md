@@ -137,6 +137,15 @@ In Kombination mit einem niedrigeren Wert bei **Parallele Downloads** ist das da
 
 Dieselbe Idee, aber für die **[Vorhandenen Musikordner](external-library.md)** statt für Downloads. Die Synchronisierung sucht Songtexte, fehlende Cover und das Genre in Batches von **[Parallele Downloads](#parallel-downloads)** Titeln auf einmal und wartet danach so viele Sekunden bis zum nächsten Batch. Standard **0** (die Abfragen laufen weiter gleichzeitig, weiterhin durch Parallele Downloads begrenzt). Nutze bei einer großen Sammlung ein paar Sekunden, damit LRCLIB, die Coverquellen und iTunes nicht alle auf einmal belastet werden.
 
+## Ruhezeiten
+
+Unter **Einstellungen → Downloads und Dateien** legst du eine tägliche Zeit fest, in der automatische Arbeit wartet, zum Beispiel während du über dieselbe Verbindung Filme streamst. Standardmäßig ist das **aus**. **Von** und **Bis** gelten in der Ortszeit des Servers, und das Ende darf nach Mitternacht liegen. Wähle, was wartet:
+
+- **Geplante Prüfungen der Beobachtungen anhalten**: Es startet keine neue geplante Prüfung, und eine laufende beginnt keinen neuen Titel. Die Beobachtungen bleiben fällig und machen nach den Ruhezeiten weiter.
+- **Geplante Wartungsaufgaben anhalten**: Vom Zeitplan gestartete Aufgaben warten in der Schlange der [Wartung](maintenance.md). Eine bereits laufende Aufgabe geht weiter.
+
+Was du selbst startest, wird nie angehalten: eingefügte Links, **Jetzt prüfen**, auf der Wartungsseite gestartete Aufgaben und die Download-Warteschlange. Der [Fokusmodus](maintenance.md#focus-mode), den du von Hand einschaltest, geht vor. Playlists, die über den [Spotify-Begleiter](spotify-companion.md) gelesen werden, werden geprüft, sobald er sie bringt, auch in den Ruhezeiten.
+
 ## Cover herunterladen
 
 Steuert, ob Downtify überhaupt Albumcover einbettet. Standardmäßig an. Schalte es aus, um das Abrufen von Covern ganz zu überspringen — alle anderen Tags (Titel, Künstler, Album, Jahr, Songtext) werden weiterhin normal eingebettet, aber die Dateien werden kleiner und laden etwas schneller, da das Coverbild nie angefordert oder geschrieben wird.

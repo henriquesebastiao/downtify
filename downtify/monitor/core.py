@@ -20,6 +20,7 @@ from typing import Any, Callable, Optional
 
 from loguru import logger
 
+from downtify.core import quiet_hours
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Connection, Database, as_database
 from downtify.core.db.dialect import insert_returning_id
@@ -107,10 +108,14 @@ WATCH_CHECK_BUDGET_SECONDS = 30 * 60
 class CheckBudget:
     """The time one scheduled check may spend starting downloads."""
 
-    def __init__(self, seconds: float) -> None:
+    def __init__(
+        self, seconds: float, held: Callable[[], bool] = lambda: False
+    ) -> None:
         self.seconds = seconds
         self.deadline = monotonic() + seconds
         self.ran_out = False
+        #: Quiet hours began: the check stops as if its time were up.
+        self._held = held
 
     def start(self) -> None:
         """Start the clock now: time spent waiting for a turn (see
@@ -119,7 +124,7 @@ class CheckBudget:
         self.deadline = monotonic() + self.seconds
 
     def spent(self) -> bool:
-        if not self.ran_out and monotonic() >= self.deadline:
+        if not self.ran_out and (monotonic() >= self.deadline or self._held()):
             self.ran_out = True
         return self.ran_out
 
@@ -4043,6 +4048,9 @@ async def monitor_loop(
             playlists = await asyncio.to_thread(db.list_playlists)
             for pl in playlists:
                 await queue_pause.wait(after_resume=_WATCH_RESUME_DELAY)
+                if quiet_hours.held_until(settings, 'watches'):
+                    # The due watches stay due until quiet hours end.
+                    break
                 if not pl.enabled:
                     continue
                 if (
@@ -4068,7 +4076,10 @@ async def monitor_loop(
                 downloader = get_downloader()
                 if downloader is None:
                     continue
-                budget = CheckBudget(WATCH_CHECK_BUDGET_SECONDS)
+                budget = CheckBudget(
+                    WATCH_CHECK_BUDGET_SECONDS,
+                    lambda: bool(quiet_hours.held_until(settings, 'watches')),
+                )
                 token = _check_budget.set(budget)
                 try:
                     count = await check_watch(
@@ -4083,9 +4094,9 @@ async def monitor_loop(
                     )
                     if budget.ran_out:
                         logger.info(
-                            'Watch "{}" used its {} minutes; the rest of '
-                            'its songs download at the next sweep, after '
-                            'the other watches',
+                            'Watch "{}" used its {} minutes, or quiet hours '
+                            'began; the rest of its songs download at the '
+                            'next sweep, after the other watches',
                             pl.name,
                             WATCH_CHECK_BUDGET_SECONDS // 60,
                         )

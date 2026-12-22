@@ -142,6 +142,13 @@ const settings = ref({
   maintenance_download_slots: 0,
   min_free_space_gb: 5,
   memory_budget_gb: 0,
+  quiet_hours: {
+    enabled: false,
+    start: '18:00',
+    end: '23:00',
+    watches: true,
+    jobs: true,
+  },
   download_delay_seconds: 0,
   max_track_duration_seconds: 600,
   external_sync_delay_seconds: 0,

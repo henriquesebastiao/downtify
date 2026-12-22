@@ -137,6 +137,15 @@ Combinada com um valor menor de **Downloads simultâneos**, é a principal ferra
 
 A mesma ideia, mas para as **[Pastas de músicas existentes](external-library.md)** em vez de downloads. A sincronização busca letras, capas ausentes e gênero em lotes de **[Downloads simultâneos](#parallel-downloads)** faixas por vez e depois espera este número de segundos antes do próximo lote. Padrão **0** (as consultas continuam rodando em paralelo, ainda limitadas por Downloads simultâneos). Use alguns segundos em uma coleção grande para que o LRCLIB, as fontes de capas e o iTunes não sejam acionados todos de uma vez.
 
+## Horário de silêncio
+
+Em **Configurações → Downloads e arquivos**, defina um horário diário em que o trabalho automático espera, por exemplo enquanto você assiste a filmes na mesma conexão. Vem **desativado**. **De** e **Até** usam o horário local do servidor, e o fim pode ser depois da meia-noite. Escolha o que espera:
+
+- **Segurar as verificações agendadas**: nenhuma verificação agendada nova começa, e a que está em andamento não inicia outra música. Os monitoramentos continuam pendentes e seguem quando o horário de silêncio termina.
+- **Segurar os trabalhos de manutenção agendados**: os trabalhos iniciados pelo agendamento esperam na fila da [Manutenção](maintenance.md). Um trabalho já em andamento continua.
+
+O que você inicia nunca é retido: links colados, **Verificar agora**, trabalhos iniciados na página de Manutenção e a fila de downloads. O [modo foco](maintenance.md#focus-mode), que você liga à mão, vem antes do horário de silêncio. Playlists lidas pelo [companheiro do Spotify](spotify-companion.md) são verificadas quando ele as traz, também no horário de silêncio.
+
 ## Baixar capa
 
 Controla se o Downtify incorpora a capa do álbum. Ligado por padrão. Desligue para pular totalmente a busca da capa — todas as outras tags (título, artista, álbum, ano, letra) continuam sendo incorporadas normalmente, mas os arquivos ficam menores e baixam um pouco mais rápido, já que a imagem da capa nunca é pedida nem gravada.
