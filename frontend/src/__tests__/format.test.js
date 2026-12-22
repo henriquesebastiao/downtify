@@ -95,6 +95,14 @@ describe('formatBytes', () => {
     expect(formatBytes(312 * 1024 * 1024)).toBe('312 MB')
     expect(formatBytes(62.4 * 1024 ** 3)).toBe('62.4 GB')
   })
+
+  it('rounds to a whole number when asked, in the same unit', () => {
+    expect(formatBytes(62.4 * 1024 ** 3, { whole: true })).toBe('62 GB')
+    expect(formatBytes(1.6 * 1024 ** 3, { whole: true })).toBe('2 GB')
+    expect(formatBytes(312 * 1024 * 1024, { whole: true })).toBe('312 MB')
+    expect(formatBytes(512, { whole: true })).toBe('512 B')
+    expect(formatBytes(0, { whole: true })).toBe('0 B')
+  })
 })
 
 describe('timeAgo', () => {
