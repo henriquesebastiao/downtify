@@ -385,6 +385,7 @@ def features(
         'slskd': on('slskd'),
         'Navidrome': on('navidrome'),
         'Deemix': on('deemix'),
+        'AudioMuse-AI': on('audiomuse'),
         'AcoustID': bool(settings.get('acoustid_enabled')),
         'Aurral': bool(settings.get('aurral_enabled')),
         'Subsonic API': bool(settings.get('subsonic_enabled')),

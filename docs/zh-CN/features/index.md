@@ -14,6 +14,7 @@ Downtify 的全部功能，按侧边栏中的领域分组。每个功能都有�
 | [排行榜](charts.md) | 浏览 Deezer 全球排行榜，下载当前热门内容 |
 | [查找](finder.md) | 搜索 Deezer，并按艺人、专辑和曲目分栏浏览 |
 | [相似歌曲](similar.md) | 输入艺人或歌曲名称，通过 YouTube Music 查找可完整播放和下载的相似歌曲，无需密钥 |
+| [听起来相似](sounds-like.md) | 借助你自己的 AudioMuse-AI 服务器，用音乐库中与某首歌听起来相似的歌曲生成混音 |
 | [热门歌曲](top-songs.md) | 粘贴艺人链接，下载其热门歌曲，也可将歌曲加入播放列表 |
 | [支持艺人](support-artists.md) | 查找歌曲、专辑或艺人的购买渠道，包括带价格的 iTunes Store 商品、Bandcamp、Qobuz 和艺人网站 |
 

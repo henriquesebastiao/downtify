@@ -77,6 +77,7 @@ export default {
       'features/index.md': '全部功能',
       'features/charts.md': '排行榜',
       'features/similar.md': '相似歌曲',
+      'features/sounds-like.md': '听起来相似',
       'features/finder.md': '查找',
       'features/download-settings.md': '下载设置',
       'features/download-queue.md': '下载队列',

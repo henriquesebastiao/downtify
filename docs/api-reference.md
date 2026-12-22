@@ -962,6 +962,7 @@ The `format` setting accepts `mp3`, `flac`, `m4a`, `ogg`, `opus` or `original`. 
 | `audio_providers`                  | array   | Ordered fallback list of audio sources: `youtube-music`, `youtube`, `soundcloud`, `slskd`, `deemix`. `slskd` is dropped while `slskd.enabled` is false, `deemix` while `deemix.enabled` is. See [slskd & Navidrome](features/slskd-navidrome.md#audio-sources-and-fallback-order) and [SoundCloud](features/soundcloud.md).                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `slskd`                            | object  | slskd connection and matching options. Saving with `enabled: true` but no `base_url` or `api_key` returns `400`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `navidrome`                        | object  | Navidrome connection. Saving with `enabled: true` but no `url`, `username` or `password` returns `400`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `audiomuse`                        | object  | AudioMuse-AI connection for [Sounds like this](features/sounds-like.md): `enabled`, `url` and `token` (its API token, empty when sign-in is off there).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `sync_navidrome`                   | boolean | Create/update a Navidrome playlist after playlist downloads, Playlist Monitor sweeps and library changes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `navidrome_ratings`                | object  | [Ratings from Deezer](features/navidrome-ratings.md) options: `repeat` (`off`, `daily`, `weekly`, `monthly`; default `off`), `skip_rated` (default `true`), `skip_starred` (default `false`) and `grading` (`absolute`, `artist`, `album`; default `absolute`). The run itself is started through [`POST /api/navidrome/ratings/run`](#post-apinavidromeratingsrun).                                                                                                                                                                                                                                                                                                                                                        |
 | `allow_playlist_sharing`           | boolean | Whether users may [share their playlists](features/users.md#sharing-playlists) (default `true`). While `false` every share is hidden from the people it was shared with and nobody can share or follow; the shares come back when it is turned on again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -1036,6 +1037,16 @@ Try a Navidrome connection without saving anything. Same behaviour and answer sh
 | `scan`       | `ok`, `not_admin`, `not_admin_separate`, `bad_admin`                      |
 
 The `scan` check reads whether the account used for library scans (the admin login when set, else the normal one) is an admin — Navidrome only lets admins start a scan — and never starts one. It is left out when the account can't be looked up, and when scanning after a download is turned off.
+
+### `POST /api/audiomuse/test`
+
+Try an AudioMuse-AI connection without saving anything. Same behaviour and answer shape as `POST /api/slskd/test`, with the `audiomuse` settings object as the body (`url`, `token`).
+
+| `id`         | `code` values                                                      |
+| ------------ | ------------------------------------------------------------------ |
+| `config`     | `missing`                                                          |
+| `connection` | `unreachable`, `timeout`, `bad_url`, `not_audiomuse`, `http_error` |
+| `auth`       | `bad_token`                                                        |
 
 ---
 
@@ -3514,6 +3525,35 @@ Tracks similar to one track, from YouTube Music's own radio mix for it, backing 
 **Response:** `{ "artist": "Cher", "track": "Believe", "source": "youtube", "tracks": [{ "song_id": "…", "name": "Strong Enough", "artists": ["Cher"], "cover_url": "https://…", "duration": 224, "url": "https://music.youtube.com/watch?v=…", "match": 0.9 }] }` — full song objects plus `match`, which decays with the row's position since YouTube gives no score.
 
 `502` when YouTube Music can't be used (unknown track, network). Rows stream through [`GET /api/stream/file`](#get-apistreamfile) for playback and download straight away.
+
+---
+
+## Sounds like this
+
+Mixes of the library's own songs that sound alike, from the user's own AudioMuse-AI server ([Sounds like this](features/sounds-like.md)).
+
+### `GET /api/library/sounds-like`
+
+The songs closest to one song of the library, closest first.
+
+| Parameter | Type   | Required | Description                                        |
+| --------- | ------ | -------- | -------------------------------------------------- |
+| `file`    | string | yes      | The song's `file`, as `GET /tracks` lists it       |
+| `limit`   | number | no       | How many songs to return (default `50`, max `200`) |
+
+**Response:** `{ "seed": { … }, "tracks": [ … ], "missing": 3 }`: `seed` is the song itself, `tracks` the others without it, all rows of [`GET /tracks`](#get-tracks) and only those the account can see. `missing` counts the songs AudioMuse-AI named that aren't among them.
+
+`404` when the song isn't in the library. Everything else answers `{ "detail": { "code": "…", "message": "…" } }`:
+
+| Status | `code`                                                                        |
+| ------ | ----------------------------------------------------------------------------- |
+| `404`  | `not_analysed`: AudioMuse-AI doesn't know the song (yet)                      |
+| `409`  | `not_set_up`: it isn't switched on in **Settings → Apps**                     |
+| `502`  | `bad_token`, `unreachable`, `timeout`, `bad_url`, `not_audiomuse` or `failed` |
+
+### `GET /api/library/sounds-like/status`
+
+`{ "ready": true }` when AudioMuse-AI is switched on and has an address, so an app knows whether to offer the mix. AudioMuse-AI itself isn't asked.
 
 ---
 

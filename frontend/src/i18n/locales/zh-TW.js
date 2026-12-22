@@ -658,6 +658,27 @@ export default {
     tipDownloadTitle: '完整試聽',
     tipDownloadBody: '每一列都能在播放器中完整播放，喜歡的再下載。',
   },
+  soundsLike: {
+    menu: '聽起來相似',
+    kicker: '聽起來像',
+    size: '混音歌曲數',
+    save: '儲存為播放清單',
+    playlistName: '聽起來像 {title}',
+    failed: '無法產生混音',
+    empty: '沒有相似的歌曲',
+    emptyBody: 'AudioMuse-AI 沒有找到與這首歌相近的歌曲。',
+    noMatch: 'AudioMuse-AI 給出了相似的歌曲，但它們都不在這個音樂庫中。',
+    error: {
+      not_set_up:
+        '尚未連線 AudioMuse-AI。管理員可以在「設定 > 應用程式」中設定。',
+      not_analysed: 'AudioMuse-AI 尚未分析這首歌。請在它下次分析後再試。',
+      bad_token:
+        'AudioMuse-AI 拒絕了 API 權杖。請在「設定 > 應用程式」中檢查。',
+      timeout: 'AudioMuse-AI 沒有及時回應。請稍後再試。',
+      unreachable: '無法連線到 AudioMuse-AI。它在執行嗎？',
+      failed: 'AudioMuse-AI 無法給出結果。原因請見它的記錄。',
+    },
+  },
   stream: {
     failed: '無法串流「{name}」。',
   },
@@ -1742,6 +1763,7 @@ export default {
     mute: '靜音',
     unmute: '取消靜音',
     playingFrom: {
+      mix: '來自混音',
       album: '來自專輯',
       playlist: '來自播放清單',
       artist: '來自藝人',
@@ -2816,9 +2838,12 @@ export default {
         'HTTPS 憑證不受信任。請使用 http://，或由受信任機構簽發的憑證。',
       connection_not_slskd:
         '{url} 有回應，但看起來不是 slskd。請檢查網址和連接埠。',
+      connection_not_audiomuse:
+        '{url} 有回應，但看起來不是 AudioMuse-AI。請檢查位址和連接埠。',
       connection_not_navidrome:
         '{url} 有回應，但看起來不是 Navidrome。請檢查網址和連接埠。',
       connection_http_error: '伺服器回應錯誤（{detail}）。',
+      auth_bad_token: 'AudioMuse-AI 拒絕了 API 權杖。',
       auth_bad_key: 'slskd 拒絕了 API 金鑰。',
       auth_bad_credentials: 'Navidrome 拒絕了使用者名稱或密碼。',
       auth_api_error: 'Navidrome 回應：{detail}',
@@ -3132,6 +3157,15 @@ export default {
     agentReady: '將這段貼到你的 AI 代理中。其連結在 {time} 前有效；請勿外流。',
     agentCopy: '複製',
     agentCopied: '已複製',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: '你自己的 AudioMuse-AI 伺服器會聆聽你的音樂，知道哪些歌曲聽起來相似。連線後，每首歌的選單都會出現「聽起來相似」：用你的音樂庫產生的混音，可以播放或儲存為播放清單。',
+    enable: '使用 AudioMuse-AI',
+    enableHint: 'Downtify 只向它查詢，不會變更其中的任何內容。',
+    url: 'AudioMuse-AI 網址',
+    token: 'API 權杖',
+    tokenHint: 'AudioMuse-AI 設定中的 API 權杖。如果那裡關閉了登入，請留空。',
   },
   aurral: {
     title: 'Aurral',

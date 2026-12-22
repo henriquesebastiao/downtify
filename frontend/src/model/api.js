@@ -227,6 +227,16 @@ function getSimilarTracks(artist, track, limit = 20) {
   return API.get('/api/similar/tracks', { params: { artist, track, limit } })
 }
 
+// Songs of the library that sound like one of them, from the user's own
+// AudioMuse-AI (downtify/web/routes/sounds_like.py).
+function soundsLike(file, limit) {
+  return API.get('/api/library/sounds-like', { params: { file, limit } })
+}
+
+function soundsLikeStatus() {
+  return API.get('/api/library/sounds-like/status')
+}
+
 // A track's full audio as a fresh direct URL - the player behind a song
 // that isn't downloaded yet. Short-lived: fetched on demand, never stored.
 function getStreamUrl(videoId) {
@@ -1719,6 +1729,10 @@ function testDeemix(config) {
   return API.post('/api/deemix/test', config)
 }
 
+function testAudioMuse(config) {
+  return API.post('/api/audiomuse/test', config)
+}
+
 function testSlskd(config) {
   return API.post('/api/slskd/test', config)
 }
@@ -1773,6 +1787,8 @@ export default {
   finderTrackCounts,
   finderAlbum,
   getSimilarTracks,
+  soundsLike,
+  soundsLikeStatus,
   getStreamUrl,
   prefetchStream,
   getArtistArt,
@@ -2048,6 +2064,7 @@ export default {
   setSettings,
   testSlskd,
   testDeemix,
+  testAudioMuse,
   testNavidrome,
   getAcoustid,
   setAcoustidKey,

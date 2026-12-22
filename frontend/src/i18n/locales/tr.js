@@ -699,6 +699,29 @@ export default {
     tipDownloadBody:
       'Her satır oynatıcıda tamamıyla çalar; beğendiklerinizi indirin.',
   },
+  soundsLike: {
+    menu: 'Buna benzeyenler',
+    kicker: 'Şuna benziyor',
+    size: 'Karışımdaki şarkılar',
+    save: 'Çalma listesi olarak kaydet',
+    playlistName: '{title} benzeri',
+    failed: 'Karışım oluşturulamadı',
+    empty: 'Benzer şarkı yok',
+    emptyBody: 'AudioMuse-AI bu şarkıya yakın bir şey bulamadı.',
+    noMatch:
+      'AudioMuse-AI benzer şarkılar önerdi ama hiçbiri bu kitaplıkta yok.',
+    error: {
+      not_set_up:
+        'AudioMuse-AI bağlı değil. Bir yönetici bunu Ayarlar > Uygulamalar bölümünden ayarlayabilir.',
+      not_analysed:
+        'AudioMuse-AI bu şarkıyı henüz analiz etmedi. Bir sonraki analizinden sonra tekrar deneyin.',
+      bad_token:
+        'AudioMuse-AI, API belirtecini reddetti. Ayarlar > Uygulamalar bölümünden kontrol edin.',
+      timeout: 'AudioMuse-AI zamanında yanıt vermedi. Birazdan tekrar deneyin.',
+      unreachable: 'AudioMuse-AI’ye ulaşılamıyor. Çalışıyor mu?',
+      failed: 'AudioMuse-AI yanıt veremedi. Nedeni kendi günlüğünde yazar.',
+    },
+  },
   stream: {
     failed: '“{name}” çalınamadı.',
   },
@@ -1836,6 +1859,7 @@ export default {
     mute: 'Sesi kapat',
     unmute: 'Sesi aç',
     playingFrom: {
+      mix: 'Karışımdan çalınıyor',
       album: 'Albümden çalınıyor',
       playlist: 'Çalma listesinden çalınıyor',
       artist: 'Sanatçıdan çalınıyor',
@@ -2957,9 +2981,12 @@ export default {
         'HTTPS sertifikası güvenilir değil. http:// kullanın ya da güvenilir bir yetkiliden sertifika alın.',
       connection_not_slskd:
         '{url} adresinde bir şey yanıt verdi ama slskd’ye benzemiyor. Adresi ve bağlantı noktasını denetleyin.',
+      connection_not_audiomuse:
+        '{url} adresinde bir şey yanıt verdi ama AudioMuse-AI gibi görünmüyor. Adresi ve bağlantı noktasını kontrol edin.',
       connection_not_navidrome:
         '{url} adresinde bir şey yanıt verdi ama Navidrome’a benzemiyor. Adresi ve bağlantı noktasını denetleyin.',
       connection_http_error: 'Sunucu bir hatayla yanıt verdi ({detail}).',
+      auth_bad_token: 'AudioMuse-AI, API belirtecini reddetti.',
       auth_bad_key: 'slskd API anahtarını reddetti.',
       auth_bad_credentials: 'Navidrome kullanıcı adını veya parolayı reddetti.',
       auth_api_error: 'Navidrome şunu yanıtladı: {detail}',
@@ -3284,6 +3311,17 @@ export default {
       'Bunu yapay zekâ ajanına yapıştır. Bağlantısı {time} saatine kadar geçerli; gizli tut.',
     agentCopy: 'Kopyala',
     agentCopied: 'Kopyalandı',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: 'Kendi AudioMuse-AI sunucunuz müziğinizi dinler ve hangi şarkıların birbirine benzediğini bilir. Bağladığınızda her şarkının menüsüne “Buna benzeyenler” gelir: kitaplığınızdan çalabileceğiniz veya çalma listesi olarak kaydedebileceğiniz bir karışım.',
+    enable: 'AudioMuse-AI kullan',
+    enableHint:
+      'Downtify ona yalnızca soru sorar, orada hiçbir şeyi değiştirmez.',
+    url: 'AudioMuse-AI URL’si',
+    token: 'API belirteci',
+    tokenHint:
+      'AudioMuse-AI kurulumundaki API belirteci. Orada oturum açma kapalıysa boş bırakın.',
   },
   aurral: {
     title: 'Aurral',

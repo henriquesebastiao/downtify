@@ -703,6 +703,32 @@ export default {
     tipDownloadBody:
       'Minden sor végig szól a lejátszóban; töltse le a kedvenceit.',
   },
+  soundsLike: {
+    menu: 'Hasonló hangzás',
+    kicker: 'Így szól, mint',
+    size: 'Számok a mixben',
+    save: 'Mentés listaként',
+    playlistName: 'Olyan, mint: {title}',
+    failed: 'Nem sikerült elkészíteni a mixet',
+    empty: 'Nincs hasonló szám',
+    emptyBody:
+      'Az AudioMuse-AI semmit sem talált, ami közel állna ehhez a számhoz.',
+    noMatch:
+      'Az AudioMuse-AI megnevezett hasonló számokat, de egyik sincs ebben a könyvtárban.',
+    error: {
+      not_set_up:
+        'Az AudioMuse-AI nincs csatlakoztatva. Egy admin beállíthatja itt: Beállítások > Alkalmazások.',
+      not_analysed:
+        'Az AudioMuse-AI még nem elemezte ezt a számot. Próbáld újra a következő elemzése után.',
+      bad_token:
+        'Az AudioMuse-AI elutasította az API-tokent. Ellenőrizd itt: Beállítások > Alkalmazások.',
+      timeout:
+        'Az AudioMuse-AI nem válaszolt időben. Próbáld újra egy kicsit később.',
+      unreachable: 'Az AudioMuse-AI nem érhető el. Fut?',
+      failed:
+        'Az AudioMuse-AI nem tudott válaszolni. Az okát a naplója tartalmazza.',
+    },
+  },
   stream: {
     failed: 'Nem játszható le: „{name}”.',
   },
@@ -1853,6 +1879,7 @@ export default {
     mute: 'Némítás',
     unmute: 'Némítás feloldása',
     playingFrom: {
+      mix: 'Lejátszás mixből',
       album: 'Lejátszás albumról',
       playlist: 'Lejátszás listáról',
       artist: 'Lejátszás előadótól',
@@ -2991,9 +3018,12 @@ export default {
         'A HTTPS-tanúsítvány nem megbízható. Használj http://-t, vagy megbízható hatóság tanúsítványát.',
       connection_not_slskd:
         'A(z) {url} címen válaszolt valami, de nem úgy néz ki, mint a slskd. Ellenőrizd a címet és a portot.',
+      connection_not_audiomuse:
+        'Valami válaszolt itt: {url}, de nem AudioMuse-AI-nak tűnik. Ellenőrizd a címet és a portot.',
       connection_not_navidrome:
         'A(z) {url} címen válaszolt valami, de nem úgy néz ki, mint a Navidrome. Ellenőrizd a címet és a portot.',
       connection_http_error: 'A szerver hibával válaszolt ({detail}).',
+      auth_bad_token: 'Az AudioMuse-AI elutasította az API-tokent.',
       auth_bad_key: 'A slskd elutasította az API-kulcsot.',
       auth_bad_credentials:
         'A Navidrome elutasította a felhasználónevet vagy a jelszót.',
@@ -3319,6 +3349,17 @@ export default {
       'Másold be ezt az MI-ügynöködbe. A linkje eddig érvényes: {time}; tartsd titokban.',
     agentCopy: 'Másolás',
     agentCopied: 'Másolva',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: 'A saját AudioMuse-AI szervered meghallgatja a zenédet, és tudja, mely számok szólnak hasonlóan. Csatlakoztasd, és minden szám menüjébe bekerül a „Hasonló hangzás”: egy mix a könyvtáradból, amelyet lejátszhatsz vagy listaként elmenthetsz.',
+    enable: 'AudioMuse-AI használata',
+    enableHint:
+      'A Downtify csak kérdéseket tesz fel neki, semmit sem változtat meg rajta.',
+    url: 'AudioMuse-AI URL',
+    token: 'API-token',
+    tokenHint:
+      'Az AudioMuse-AI beállításakor megadott API-token. Hagyd üresen, ha ott ki van kapcsolva a bejelentkezés.',
   },
   aurral: {
     title: 'Aurral',

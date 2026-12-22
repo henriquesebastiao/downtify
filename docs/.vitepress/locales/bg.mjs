@@ -78,6 +78,7 @@ export default {
       'features/index.md': 'Всички функции',
       'features/charts.md': 'Класации',
       'features/similar.md': 'Подобни',
+      'features/sounds-like.md': 'Звучи подобно',
       'features/finder.md': 'Търсач',
       'features/download-settings.md': 'Настройки за сваляне',
       'features/download-queue.md': 'Опашка за сваляне',

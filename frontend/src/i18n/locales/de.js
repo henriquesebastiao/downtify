@@ -714,6 +714,31 @@ export default {
     tipDownloadBody:
       'Jeder Titel wird vollständig im Player abgespielt. Lade deine Favoriten herunter.',
   },
+  soundsLike: {
+    menu: 'Klingt ähnlich',
+    kicker: 'Klingt wie',
+    size: 'Titel im Mix',
+    save: 'Als Playlist speichern',
+    playlistName: 'Klingt wie {title}',
+    failed: 'Der Mix konnte nicht erstellt werden',
+    empty: 'Keine ähnlichen Titel',
+    emptyBody: 'AudioMuse-AI hat nichts gefunden, das diesem Titel nahekommt.',
+    noMatch:
+      'AudioMuse-AI hat ähnliche Titel genannt, aber keiner davon ist in dieser Bibliothek.',
+    error: {
+      not_set_up:
+        'AudioMuse-AI ist nicht verbunden. Ein Admin kann es unter Einstellungen > Apps einrichten.',
+      not_analysed:
+        'AudioMuse-AI hat diesen Titel noch nicht analysiert. Versuche es nach der nächsten Analyse erneut.',
+      bad_token:
+        'AudioMuse-AI hat das API-Token abgelehnt. Prüfe es unter Einstellungen > Apps.',
+      timeout:
+        'AudioMuse-AI hat nicht rechtzeitig geantwortet. Versuche es gleich noch einmal.',
+      unreachable: 'AudioMuse-AI ist nicht erreichbar. Läuft es?',
+      failed:
+        'AudioMuse-AI konnte nicht antworten. Den Grund nennt sein Protokoll.',
+    },
+  },
   stream: {
     failed: '„{name}“ konnte nicht wiedergegeben werden.',
   },
@@ -1882,6 +1907,7 @@ export default {
     mute: 'Stummschalten',
     unmute: 'Stummschaltung aufheben',
     playingFrom: {
+      mix: 'Wiedergabe aus Mix',
       album: 'Wiedergabe aus Album',
       playlist: 'Wiedergabe aus Playlist',
       artist: 'Wiedergabe aus Künstlerprofil',
@@ -3048,10 +3074,13 @@ export default {
         'Dem HTTPS-Zertifikat wird nicht vertraut. Verwende http:// oder ein Zertifikat einer vertrauenswürdigen Stelle.',
       connection_not_slskd:
         '{url} hat geantwortet, scheint aber kein slskd zu sein. Prüfe Adresse und Port.',
+      connection_not_audiomuse:
+        '{url} hat geantwortet, scheint aber nicht AudioMuse-AI zu sein. Prüfe Adresse und Port.',
       connection_not_navidrome:
         '{url} hat geantwortet, scheint aber nicht Navidrome zu sein. Prüfe Adresse und Port.',
       connection_http_error:
         'Der Server hat mit einem Fehler geantwortet ({detail}).',
+      auth_bad_token: 'AudioMuse-AI hat das API-Token abgelehnt.',
       auth_bad_key: 'slskd hat den API-Schlüssel abgelehnt.',
       auth_bad_credentials:
         'Navidrome hat den Benutzernamen oder das Passwort abgelehnt.',
@@ -3381,6 +3410,16 @@ export default {
       'Füge das in deinen KI-Agenten ein. Der Link gilt bis {time}; halte ihn privat.',
     agentCopy: 'Kopieren',
     agentCopied: 'Kopiert',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: 'Dein eigener AudioMuse-AI-Server hört deine Musik an und weiß, welche Titel ähnlich klingen. Verbinde ihn, und jedes Titelmenü bekommt „Klingt ähnlich“: einen Mix aus deiner Bibliothek zum Abspielen oder Speichern als Playlist.',
+    enable: 'AudioMuse-AI verwenden',
+    enableHint: 'Downtify stellt ihm nur Fragen und ändert dort nichts.',
+    url: 'AudioMuse-AI-URL',
+    token: 'API-Token',
+    tokenHint:
+      'Das API-Token aus der Einrichtung von AudioMuse-AI. Leer lassen, wenn die Anmeldung dort ausgeschaltet ist.',
   },
   aurral: {
     title: 'Aurral',

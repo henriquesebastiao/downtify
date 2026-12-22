@@ -14,6 +14,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | [Paradas de sucesso](charts.md) | Navegue pela parada global do Deezer e baixe o que está em alta |
 | [Localizador](finder.md) | Pesquise no Deezer e depois navegue por um artista, seus álbuns e as faixas de qualquer álbum em colunas |
 | [Similares](similar.md) | Informe um artista ou uma faixa; o YouTube Music responde com faixas parecidas que tocam por inteiro e podem ser baixadas, sem chave |
+| [Soa parecido](sounds-like.md) | Crie um mix das músicas da sua biblioteca que soam como uma delas, com o seu próprio servidor AudioMuse-AI |
 | [Músicas mais tocadas](top-songs.md) | Cole o link de um artista e baixe suas músicas mais populares, opcionalmente como playlist |
 | [Apoiar o artista](support-artists.md) | Veja onde comprar uma música, álbum ou artista: o item na iTunes Store com preço, Bandcamp e Qobuz, o site do artista |
 

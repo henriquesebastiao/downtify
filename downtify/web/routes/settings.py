@@ -41,10 +41,11 @@ from loguru import logger
 from downtify.core import backup
 from downtify.core.fs_suggest import suggest_directories
 from downtify.downloads import disk_guard, music_video
-from downtify.integrations import check as integration_check
 from downtify.integrations import (
+    audiomuse,
     navidrome_ratings,
 )
+from downtify.integrations import check as integration_check
 from downtify.integrations.navidrome import (
     _effective_navidrome_settings,
 )
@@ -368,6 +369,8 @@ async def update_settings_endpoint(
                 )
             elif key == 'deemix':
                 state.settings[key] = deemix_cfg
+            elif key == 'audiomuse':
+                state.settings[key] = audiomuse.normalize_settings(raw_value)
             elif key == 'external_library':
                 state.settings[key] = effective_external_library({
                     'external_library': raw_value
@@ -579,6 +582,21 @@ async def test_deemix_endpoint(request: Request) -> dict[str, Any]:
     payload = await deps.json_object(request)
     cfg = normalize_deemix_settings(payload or state.settings.get('deemix'))
     return await asyncio.to_thread(check_deemix, cfg)
+
+
+@router.post('/api/audiomuse/test')
+async def test_audiomuse_endpoint(request: Request) -> dict[str, Any]:
+    """Try an AudioMuse-AI address and token without saving them.
+
+    Same shape as ``POST /api/slskd/test``, with the ``audiomuse`` settings
+    object as the body.
+    """
+
+    payload = await deps.json_object(request)
+    cfg = audiomuse.normalize_settings(
+        payload or state.settings.get('audiomuse')
+    )
+    return await asyncio.to_thread(audiomuse.check_audiomuse, cfg)
 
 
 @router.post('/api/slskd/test')

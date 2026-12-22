@@ -691,6 +691,30 @@ export default {
     tipDownloadTitle: 'Чуйте докрай',
     tipDownloadBody: 'Всеки ред звучи докрай в плеъра; изтеглете харесаните.',
   },
+  soundsLike: {
+    menu: 'Звучи подобно',
+    kicker: 'Звучи като',
+    size: 'Песни в микса',
+    save: 'Запазване като плейлист',
+    playlistName: 'Звучи като {title}',
+    failed: 'Миксът не можа да се създаде',
+    empty: 'Няма подобни песни',
+    emptyBody: 'AudioMuse-AI не намери нищо близко до тази песен.',
+    noMatch:
+      'AudioMuse-AI посочи подобни песни, но никоя от тях не е в тази библиотека.',
+    error: {
+      not_set_up:
+        'AudioMuse-AI не е свързан. Администратор може да го настрои в Настройки > Приложения.',
+      not_analysed:
+        'AudioMuse-AI още не е анализирал тази песен. Опитайте отново след следващия му анализ.',
+      bad_token:
+        'AudioMuse-AI отказа API токена. Проверете го в Настройки > Приложения.',
+      timeout: 'AudioMuse-AI не отговори навреме. Опитайте отново след малко.',
+      unreachable: 'AudioMuse-AI не е достъпен. Работи ли?',
+      failed:
+        'AudioMuse-AI не можа да отговори. Причината е в неговия дневник.',
+    },
+  },
   stream: {
     failed: '“{name}” не можа да бъде пусната.',
   },
@@ -1830,6 +1854,7 @@ export default {
     mute: 'Заглуши',
     unmute: 'Включи звука',
     playingFrom: {
+      mix: 'Звучи от микс',
       album: 'Звучи от албум',
       playlist: 'Звучи от плейлист',
       artist: 'Звучи от изпълнител',
@@ -2962,9 +2987,12 @@ export default {
         'HTTPS сертификатът не е доверен. Използвайте http:// или сертификат от доверен орган.',
       connection_not_slskd:
         'Нещо отговори на {url}, но не прилича на slskd. Проверете адреса и порта.',
+      connection_not_audiomuse:
+        'Нещо отговори на {url}, но не прилича на AudioMuse-AI. Проверете адреса и порта.',
       connection_not_navidrome:
         'Нещо отговори на {url}, но не прилича на Navidrome. Проверете адреса и порта.',
       connection_http_error: 'Сървърът отговори с грешка ({detail}).',
+      auth_bad_token: 'AudioMuse-AI отказа API токена.',
       auth_bad_key: 'slskd отхвърли API ключа.',
       auth_bad_credentials:
         'Navidrome отхвърли потребителското име или паролата.',
@@ -3290,6 +3318,16 @@ export default {
       'Поставете това във вашия ИИ агент. Линкът работи до {time}; пазете го в тайна.',
     agentCopy: 'Копирай',
     agentCopied: 'Копирано',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: 'Вашият собствен сървър AudioMuse-AI слуша музиката ви и знае кои песни звучат подобно. Свържете го и менюто на всяка песен получава „Звучи подобно“: микс от вашата библиотека за слушане или запазване като плейлист.',
+    enable: 'Използване на AudioMuse-AI',
+    enableHint: 'Downtify само му задава въпроси и не променя нищо там.',
+    url: 'URL на AudioMuse-AI',
+    token: 'API токен',
+    tokenHint:
+      'API токенът от настройката на AudioMuse-AI. Оставете празно, ако влизането там е изключено.',
   },
   aurral: {
     title: 'Aurral',

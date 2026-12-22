@@ -78,6 +78,7 @@ export default {
       'features/index.md': 'Minden funkció',
       'features/charts.md': 'Toplisták',
       'features/similar.md': 'Hasonlók',
+      'features/sounds-like.md': 'Hasonló hangzás',
       'features/finder.md': 'Kereső',
       'features/download-settings.md': 'Letöltési beállítások',
       'features/download-queue.md': 'Letöltési sor',

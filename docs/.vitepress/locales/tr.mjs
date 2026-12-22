@@ -78,6 +78,7 @@ export default {
       'features/index.md': 'Tüm özellikler',
       'features/charts.md': 'Müzik listeleri',
       'features/similar.md': 'Benzerler',
+      'features/sounds-like.md': 'Buna benzeyenler',
       'features/finder.md': 'Bulucu',
       'features/download-settings.md': 'İndirme ayarları',
       'features/download-queue.md': 'İndirme kuyruğu',

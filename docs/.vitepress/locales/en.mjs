@@ -86,6 +86,7 @@ export default {
       'features/index.md': 'All Features',
       'features/charts.md': 'Charts',
       'features/similar.md': 'Similar',
+      'features/sounds-like.md': 'Sounds Like This',
       'features/finder.md': 'Finder',
       'features/download-settings.md': 'Download Settings',
       'features/download-queue.md': 'Download Queue',

@@ -83,6 +83,9 @@
     <!-- ListenBrainz: one's own plays sent to one's own profile -->
     <ListenBrainzSettings />
 
+    <!-- AudioMuse-AI: mixes of songs that sound alike -->
+    <AudioMuseSettings v-if="auth.isAdmin.value" />
+
     <!-- Aurral: Downtify as one of its download sources -->
     <AurralSettings v-if="auth.isAdmin.value" @key-made="loadDevices" />
 
@@ -229,6 +232,7 @@ import UiSkeleton from '../ui/UiSkeleton.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
 import SettingGroup from './SettingGroup.vue'
 import SettingRow from './SettingRow.vue'
+import AudioMuseSettings from './AudioMuseSettings.vue'
 import AurralSettings from './AurralSettings.vue'
 import ListenBrainzSettings from './ListenBrainzSettings.vue'
 import SubsonicSettings from './SubsonicSettings.vue'

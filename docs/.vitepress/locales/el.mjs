@@ -79,6 +79,7 @@ export default {
       'features/index.md': 'Όλες οι λειτουργίες',
       'features/charts.md': 'Λίστες επιτυχιών',
       'features/similar.md': 'Παρόμοια',
+      'features/sounds-like.md': 'Ακούγεται παρόμοια',
       'features/finder.md': 'Αναζήτηση μουσικής',
       'features/download-settings.md': 'Ρυθμίσεις λήψης',
       'features/download-queue.md': 'Ουρά λήψεων',

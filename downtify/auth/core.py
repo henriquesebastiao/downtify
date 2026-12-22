@@ -1088,7 +1088,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_ALL, r'^/api/notifications(/.*)?$', ADMIN),
         (_READ, r'^/api/fs/dirs$', ADMIN),
         (_ALL, r'^/api/cookies(/check)?$', ADMIN),
-        (_ALL, r'^/api/(slskd|navidrome|deemix)/test$', ADMIN),
+        (_ALL, r'^/api/(slskd|navidrome|deemix|audiomuse)/test$', ADMIN),
         # AcoustID: the key and its test (downtify/web/routes/acoustid.py).
         (_ALL, r'^/api/acoustid(/key|/test)?$', ADMIN),
         # yt-dlp updates (downtify/web/routes/ytdlp.py).
@@ -1127,6 +1127,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_READ, r'^/api/discover/chart$', CLIENT),
         (_READ, r'^/api/finder/', CLIENT),
         (_READ, r'^/api/similar/', CLIENT),
+        # Songs of the library that sound like one (AudioMuse-AI).
+        (_READ, r'^/api/library/sounds-like(/status)?$', CLIENT),
         (_READ, r'^/api/artists/', CLIENT),
         (_m('POST'), r'^/api/artists/(art/bulk|profile/ensure)$', CLIENT),
         (

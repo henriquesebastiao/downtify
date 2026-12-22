@@ -78,6 +78,7 @@ export default {
       'features/index.md': 'Todos os recursos',
       'features/charts.md': 'Paradas de sucesso',
       'features/similar.md': 'Similares',
+      'features/sounds-like.md': 'Soa parecido',
       'features/finder.md': 'Localizador',
       'features/download-settings.md': 'Configurações de download',
       'features/download-queue.md': 'Fila de downloads',
