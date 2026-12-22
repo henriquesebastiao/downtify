@@ -259,6 +259,23 @@ def _ytm() -> YTMusic:
         return _client
 
 
+# The client that never signs in (see guest_ytm).
+_guest_client: Optional[YTMusic] = None
+
+
+def guest_ytm() -> YTMusic:
+    """A YouTube Music client that never uses the YouTube cookies, for
+    long runs of lookups that shouldn't go through somebody's account."""
+
+    global _guest_client
+    with _client_lock:
+        if _guest_client is None:
+            _guest_client = YTMusic(
+                proxies=requests_proxies_for_youtube_music()
+            )
+        return _guest_client
+
+
 def _artist_channel_name(channel_id: str) -> str:
     """The name of the YouTube Music artist channel *channel_id*, cached;
     '' when it can't be read (tried again a while later)."""
@@ -1308,7 +1325,7 @@ _PLAYS_RE = re.compile(r'^\s*(\d[\d.,]*)\s*([KMB])?\s+plays?\s*$', re.I)
 _PLAYS_MULTIPLIER = {'': 1, 'K': 10**3, 'M': 10**6, 'B': 10**9}
 
 
-def _parse_play_count(text: Any) -> int:
+def parse_play_count(text: Any) -> int:
     """``'1.2B plays'`` -> ``1200000000``; ``0`` if it isn't a play count.
 
     YouTube Music only reports a rounded figure (``4.4M plays``), so the
@@ -1327,6 +1344,9 @@ def _parse_play_count(text: Any) -> int:
     return int(round(value * _PLAYS_MULTIPLIER[suffix]))
 
 
+_parse_play_count = parse_play_count
+
+
 def _music_list_rows(node: Any) -> list[dict[str, Any]]:
     """Every ``musicResponsiveListItemRenderer`` under *node*."""
 
@@ -1343,26 +1363,20 @@ def _music_list_rows(node: Any) -> list[dict[str, Any]]:
     return rows
 
 
-def _playlist_play_counts(playlist_id: str) -> dict[str, int]:
-    """``{videoId: approximate play count}`` for a playlist's first page.
+def playlist_play_counts(playlist_id: str, client: Any) -> dict[str, int]:
+    """``{videoId: approximate play count}`` for a playlist's first page,
+    read with *client*. A failed request raises.
 
     ``ytmusicapi`` reads the "plays" column only for albums, so
     ``get_playlist`` reports ``views: None`` for a playlist like an
     artist's Top songs even though every row carries it. This reads the
-    same ``browse`` response directly instead. Best effort: any failure
-    returns ``{}`` and the songs simply have no count.
+    same ``browse`` response directly instead.
     """
 
     browse_id = (
         playlist_id if playlist_id.startswith('VL') else f'VL{playlist_id}'
     )
-    try:
-        response = _ytm()._send_request('browse', {'browseId': browse_id})
-    except Exception:
-        logger.opt(exception=True).warning(
-            'YouTube Music play counts unavailable for {}', playlist_id
-        )
-        return {}
+    response = client._send_request('browse', {'browseId': browse_id})
 
     counts: dict[str, int] = {}
     for row in _music_list_rows(response):
@@ -1378,6 +1392,19 @@ def _playlist_play_counts(playlist_id: str) -> dict[str, int]:
                 counts[video_id] = plays
                 break
     return counts
+
+
+def _playlist_play_counts(playlist_id: str) -> dict[str, int]:
+    """:func:`playlist_play_counts` with the shared client. Best effort:
+    any failure returns ``{}`` and the songs simply have no count."""
+
+    try:
+        return playlist_play_counts(playlist_id, _ytm())
+    except Exception:
+        logger.opt(exception=True).warning(
+            'YouTube Music play counts unavailable for {}', playlist_id
+        )
+        return {}
 
 
 def artist_full_top_songs_from_channel_id(

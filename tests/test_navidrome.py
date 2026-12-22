@@ -801,8 +801,15 @@ def test_album_reads_rating_and_starred():
                         'title': 'Rated',
                         'userRating': 4,
                         'starred': '2026-01-02T03:04:05Z',
+                        'artist': 'Abba',
+                        'duration': 215,
                     },
-                    {'id': 's2', 'title': 'Plain'},
+                    {
+                        'id': 's2',
+                        'title': 'Plain',
+                        'artist': 'Björn',
+                        'duration': 'abc',
+                    },
                 ],
             }
         }
@@ -811,8 +818,22 @@ def test_album_reads_rating_and_starred():
     assert album['name'] == 'One'
     assert album['artist'] == 'Abba'
     assert album['songs'] == [
-        {'id': 's1', 'title': 'Rated', 'starred': True, 'rating': 4},
-        {'id': 's2', 'title': 'Plain', 'starred': False, 'rating': 0},
+        {
+            'id': 's1',
+            'title': 'Rated',
+            'artist': 'Abba',
+            'duration': 215,
+            'starred': True,
+            'rating': 4,
+        },
+        {
+            'id': 's2',
+            'title': 'Plain',
+            'artist': 'Björn',
+            'duration': 0,
+            'starred': False,
+            'rating': 0,
+        },
     ]
 
 
@@ -858,7 +879,14 @@ def test_single_entries_and_empty_library():
     album = _rating_client(one_song).album('al1')
     assert not album['name']
     assert album['songs'] == [
-        {'id': 's1', 'title': 'T', 'starred': False, 'rating': 0}
+        {
+            'id': 's1',
+            'title': 'T',
+            'artist': '',
+            'duration': 0,
+            'starred': False,
+            'rating': 0,
+        }
     ]
 
 

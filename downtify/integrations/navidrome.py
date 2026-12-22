@@ -947,7 +947,8 @@ class NavidromeClient:  # noqa: PLR0904
 
     def album(self, album_id: str) -> dict[str, Any]:
         """An album (``getAlbum``) as ``{id, name, artist, songs}``, each
-        song ``{id, title, starred, rating}``."""
+        song ``{id, title, artist, duration, starred, rating}`` (the
+        duration in seconds, 0 when unknown)."""
 
         body = self._request('getAlbum', {'id': album_id})
         album = body.get('album') if isinstance(body, dict) else None
@@ -959,9 +960,15 @@ class NavidromeClient:  # noqa: PLR0904
                 rating = int(song.get('userRating') or 0)
             except (TypeError, ValueError):
                 rating = 0
+            try:
+                duration = int(song.get('duration') or 0)
+            except (TypeError, ValueError):
+                duration = 0
             songs.append({
                 'id': str(song.get('id') or ''),
                 'title': str(song.get('title') or ''),
+                'artist': str(song.get('artist') or ''),
+                'duration': duration,
                 'starred': bool(song.get('starred')),
                 'rating': rating,
             })
