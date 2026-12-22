@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import errno
 import functools
 import math
 import os
@@ -1063,6 +1064,33 @@ ATTEMPT_FAILED = 'failed'  # picked, then fetching or saving it failed
 ATTEMPT_REJECTED = 'rejected'  # saved, then refused by a later check
 
 
+#: The files slskd found for the song this thread downloads.
+_SLSKD_POOL = threading.local()
+
+#: Errors of a fetch that pass by themselves, or that no other source
+#: gets around.
+_PASSING_ERRORS = (
+    'http error 429',
+    'too many requests',
+    'rate-limited',
+    'rate limited',
+    'no space left',
+)
+
+
+def passing_error(error: BaseException) -> bool:
+    """Whether a broken fetch says nothing about the song or yt-dlp:
+    YouTube's bot check or rate limit, the network, a full disk. The same
+    download works later, so it isn't worth a lesser file now."""
+
+    if isinstance(error, OSError) and error.errno == errno.ENOSPC:
+        return True
+    text = str(error).lower()
+    return ytdlp_health.classify(text) in {'bot', 'network'} or any(
+        f in text for f in _PASSING_ERRORS
+    )
+
+
 def _note_attempt(
     provider: str, result: str, reason: str = '', detail: str = ''
 ) -> None:
@@ -1331,6 +1359,7 @@ class Downloader:
         # step after the loop picks from it when every later source found
         # nothing.
         slskd_pool = SlskdPool()
+        _SLSKD_POOL.value = None
         slskd_tried = False
         slskd_later = False
         providers = list(self.audio_providers)
@@ -1362,6 +1391,7 @@ class Downloader:
                 if not self.slskd_settings.get('enabled'):
                     continue
                 slskd_tried = True
+                _SLSKD_POOL.value = slskd_pool
                 later = slskd_later = any(
                     p != 'deemix' or self.deemix_settings.get('enabled')
                     for p in providers[providers.index('slskd') + 1 :]
@@ -2290,26 +2320,97 @@ class Downloader:
 
         if not skip_existing:
             try:
-                filename = self._fetch_and_tag(
-                    song, video_id, progress_cb, subdir, provider
+                return self._fetch_or_slskd(
+                    song, video_id, progress_cb, subdir, provider, cancel_check
                 )
             except _KeptExisting as kept:
                 return self._reuse_existing(song, kept.existing, progress_cb)
-            return self._downloaded(
-                song, filename, provider, source_id=video_id
-            )
 
         # Re-check after enrichment while the target lock is still held,
         # so every provider (including local slskd transfers) is serialized.
         existing = self.find_existing_download(song, subdir)
         if existing is not None:
             return self._skip_existing(song, existing, progress_cb)
-        return self._downloaded(
-            song,
-            self._fetch_and_tag(song, video_id, progress_cb, subdir, provider),
-            provider,
-            source_id=video_id,
+        return self._fetch_or_slskd(
+            song, video_id, progress_cb, subdir, provider, cancel_check
         )
+
+    def _fetch_or_slskd(  # noqa: PLR0913, PLR0917
+        self,
+        song: dict[str, Any],
+        video_id: str,
+        progress_cb: Optional[ProgressCallback],
+        subdir: Optional[str],
+        provider: Optional[str],
+        cancel_check=None,
+    ) -> str:
+        """Fetch *video_id* for *song* into the library. When that breaks,
+        slskd's backup bands get their turn, as they do when the source
+        has no match at all; the original error stands if they have
+        nothing either."""
+
+        try:
+            filename = self._fetch_and_tag(
+                song, video_id, progress_cb, subdir, provider
+            )
+        except (_KeptExisting, DownloadPolicyBlocked):
+            raise
+        except Exception as exc:
+            local = self._slskd_after_broken_fetch(
+                song, provider, exc, progress_cb, cancel_check
+            )
+            if local is None:
+                raise
+        else:
+            return self._downloaded(
+                song, filename, provider, source_id=video_id
+            )
+        stored, copied_from = self._finalize_local_source(
+            song, local, 'slskd', progress_cb, subdir
+        )
+        return self._downloaded(song, stored, 'slskd', copied_from)
+
+    def _slskd_after_broken_fetch(
+        self,
+        song: dict[str, Any],
+        provider: Optional[str],
+        error: Exception,
+        progress_cb: Optional[ProgressCallback],
+        cancel_check=None,
+    ) -> Optional[Path]:
+        """A file of slskd's backup bands for a song whose fetch from
+        *provider* broke with *error*, from what slskd's search already
+        found (just now, on this thread). ``None`` without one, or when
+        the error will pass and the better file is worth waiting for."""
+
+        pool = getattr(_SLSKD_POOL, 'value', None)
+        if (
+            pool is None
+            or passing_error(error)
+            or not self._slskd_backup_ready(pool)
+        ):
+            return None
+        _note_attempt(provider or '', ATTEMPT_FAILED, detail=str(error))
+        # Already noted, should this fail too.
+        _ATTEMPTS.chosen = None
+        logger.info(
+            '{} broke for {!r} ({}); trying the slskd files kept as backup',
+            provider,
+            song.get('name'),
+            error,
+        )
+        try:
+            local = self._slskd_backup(
+                song, pool, progress_cb, cancel_check
+            )
+        except DownloadPolicyBlocked:
+            raise
+        except Exception:
+            logger.opt(exception=True).warning('The slskd backup failed')
+            return None
+        if local is not None:
+            _ATTEMPTS.chosen = 'slskd'
+        return local
 
     def _with_album_override(self, song: dict[str, Any]) -> dict[str, Any]:
         """*song* with what :attr:`album_override` says for its album."""
