@@ -10,10 +10,11 @@ The lookups go through the client they are given: the ratings use
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from collections.abc import Callable
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 
 from loguru import logger
 from ytmusicapi.exceptions import YTMusicError, YTMusicServerError
@@ -37,8 +38,9 @@ _WAIT_STEP = 5.0
 
 #: How far apart (seconds) two lengths of the same song may be.
 LENGTH_TOLERANCE = 10
-#: This many unreadable answers in a row to the same kind of request
-#: mean YouTube Music changed its pages, not that one item is odd.
+#: This many unreadable or refused answers in a row to the same kind of
+#: request mean YouTube Music changed its pages or refuses Downtify, not
+#: that one item is odd. As many empty searches in a row are checked.
 UNREADABLE_LIMIT = 20
 #: Albums with the right title that are opened: by the artist, and by
 #: others (to compare their tracks).
@@ -57,6 +59,11 @@ _RETRY_RE = re.compile(r'HTTP (?:429|5\d\d)\b')
 class YTMusicUnavailable(RuntimeError):
     """YouTube Music doesn't answer, or its answers can't be read; the
     run cannot go on."""
+
+
+class NoAnswer(Exception):
+    """This item couldn't be read. Not the same as YouTube Music saying
+    it has none: what depends on the answer isn't known."""
 
 
 class LookupStopped(Exception):
@@ -95,12 +102,15 @@ def _key(text: str) -> str:
     return kept or plain.strip()
 
 
+# Up to a bracket or " - ": what follows can say "Remix" or "Live".
+_TO_NEXT_PART = r'(?:(?!\s*[(\[]|\s+-\s).)*'
+
 _CREDIT_RES = (
     re.compile(
         r'\s*[(\[]\s*(?:from|feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]', re.I
     ),
-    re.compile(r'\s+-\s+from\s.*$', re.I),
-    re.compile(r'\s+(?:feat\.?|ft\.?|featuring)\s.*$', re.I),
+    re.compile(rf'\s+-\s+from\s+(?:["“][^"”]*["”]|{_TO_NEXT_PART})', re.I),
+    re.compile(rf'\s+(?:feat\.?|ft\.?|featuring)\s{_TO_NEXT_PART}', re.I),
 )
 
 
@@ -174,9 +184,48 @@ def _plays(row: dict[str, Any]) -> int:
     )
 
 
-def _keep_highest(plays: dict[str, int], more: dict[str, int]) -> None:
-    for key, count in more.items():
-        plays[key] = max(count, plays.get(key, 0))
+#: A song on an album: its :func:`title_key` and its artist as the
+#: library has them. Two songs of a compilation can share a title.
+SongKey = tuple[str, str]
+
+
+class Track(NamedTuple):
+    """A track of an album page."""
+
+    key: str
+    artists: list[str]
+    plays: int
+
+
+def _track_plays(
+    tracks: list[Track], song: SongKey, album_artist: str, own: bool
+) -> Optional[int]:
+    """The plays of *song* among *tracks* (0 when the page gives none),
+    or ``None`` when it isn't there. On the artist's *own* album the
+    title is enough when no track names the song's artist."""
+
+    key, artist = song
+    titled = [track for track in tracks if track.key == key]
+    for one in (artist, album_artist):
+        if one and not is_various(one):
+            named = [t.plays for t in titled if same_artist(one, t.artists)]
+            if named:
+                return max(named)
+    if own and titled:
+        return max(track.plays for track in titled)
+    return None
+
+
+def _others(tracks: list[Track], wanted: set[SongKey]) -> dict[SongKey, int]:
+    """The plays of the *tracks* that have none of the *wanted* titles."""
+
+    titles = {key for key, _artist in wanted}
+    plays: dict[SongKey, int] = {}
+    for track in tracks:
+        if track.plays and track.key not in titles:
+            song = (track.key, '')
+            plays[song] = max(track.plays, plays.get(song, 0))
+    return plays
 
 
 # ── The lookups ───────────────────────────────────────────────────────
@@ -185,7 +234,9 @@ def _keep_highest(plays: dict[str, int], more: dict[str, int]) -> None:
 class PlayCounts:
     """Play counts read with *client*, paced and retried.
 
-    An item YouTube Music can't answer reads as not found.
+    A song or album YouTube Music can't answer reads as not found;
+    :meth:`artist_top` raises :class:`NoAnswer`, because stars against
+    the wrong top song are worse than none.
     :class:`YTMusicUnavailable` ends the run; :class:`LookupStopped`
     says *cancelled* turned true.
     """
@@ -204,12 +255,17 @@ class PlayCounts:
         # Unreadable answers in a row, by kind of request: when only the
         # album pages changed, the searches between them still work.
         self._unreadable: dict[str, int] = {}
+        #: Items that couldn't be read so far.
+        self.failures = 0
+        # Searches in a row without a single result.
+        self._empty = 0
         self._artist_tops: dict[str, Optional[int]] = {}
+        self._artists_unread: set[str] = set()
 
     def album(
         self, artist: str, name: str, songs: list[tuple[str, str]]
-    ) -> dict[str, int]:
-        """The plays of an album's tracks, by :func:`title_key`.
+    ) -> dict[SongKey, int]:
+        """The plays of an album's tracks, by :data:`SongKey`.
 
         *songs* are the ``(title, artist)`` of the tracks in the
         library. They decide when the album is filed under another
@@ -219,11 +275,18 @@ class PlayCounts:
         have the name, a song's highest plays count. Singles are left
         to :meth:`song`: an artist can have several of one song, and
         a film album's name can be on a re-upload of one of its songs.
+
+        Tracks the library doesn't have are included (with an empty
+        artist) from the release that has the most of *songs*.
         """
 
+        try:
+            rows = self._search(f'{artist} {name}', 'albums')
+        except NoAnswer:
+            return {}
         rows = [
             row
-            for row in self._search(f'{artist} {name}', 'albums')
+            for row in rows
             if row.get('browseId')
             and row.get('type') != 'Single'
             and title_key(str(row.get('title') or '')) == title_key(name)
@@ -233,36 +296,31 @@ class PlayCounts:
             for row in rows
             if not is_various(artist) and same_artist(artist, _names(row))
         ]
-        plays: dict[str, int] = {}
-        for row in own[:_OWN_ALBUMS]:
-            _keep_highest(plays, self._album_tracks(row)[0])
-        wanted: dict[str, set[str]] = {}
-        for title, song_artist in songs:
-            wanted.setdefault(title_key(title), set()).add(song_artist)
-        if all(key in plays for key in wanted):
-            return plays
         others = [row for row in rows if row not in own]
-        for row in others[:_OTHER_ARTIST_ALBUMS]:
-            tracks, names = self._album_tracks(row)
-            right = {
-                key
-                for key, artists in wanted.items()
-                if any(
-                    same_artist(one, names.get(key, []))
-                    for one in (artist, *artists)
-                    if one and not is_various(one)
-                )
+        wanted = {(title_key(title), one) for title, one in songs}
+        plays: dict[SongKey, int] = {}
+        most, rest = 0, {}
+        for row in [*own[:_OWN_ALBUMS], *others[:_OTHER_ARTIST_ALBUMS]]:
+            if row not in own and wanted <= plays.keys():
+                break
+            try:
+                tracks = self._album_tracks(row)
+            except NoAnswer:
+                continue
+            here = {
+                song: count
+                for song in wanted
+                if (count := _track_plays(tracks, song, artist, row in own))
+                is not None
             }
-            if right and len(right) * 2 >= len(wanted):
-                _keep_highest(
-                    plays,
-                    {
-                        key: count
-                        for key, count in tracks.items()
-                        if key in right or key not in wanted
-                    },
-                )
-        return plays
+            if row not in own and len(here) * 2 < len(wanted):
+                continue
+            for song, count in here.items():
+                if count:
+                    plays[song] = max(count, plays.get(song, 0))
+            if len(here) > most:
+                most, rest = len(here), _others(tracks, wanted)
+        return {**rest, **plays}
 
     def song(
         self,
@@ -275,8 +333,12 @@ class PlayCounts:
         most-played when several rows match. A *duration* of 0 is
         unknown and not compared."""
 
+        try:
+            rows = self._search(f'{artist} {title}', 'songs')
+        except NoAnswer:
+            return None
         found = 0
-        for row in self._search(f'{artist} {title}', 'songs'):
+        for row in rows:
             if title_key(str(row.get('title') or '')) != title_key(title):
                 continue
             names = _names(row)
@@ -295,11 +357,19 @@ class PlayCounts:
         return found or None
 
     def artist_top(self, artist: str) -> Optional[int]:
-        """The plays of the artist's most-played song, looked up once."""
+        """The plays of the artist's most-played song, looked up once;
+        ``None`` when YouTube Music doesn't know the artist. Raises
+        :class:`NoAnswer` when it couldn't be read."""
 
         key = _key(artist)
+        if key in self._artists_unread:
+            raise NoAnswer(artist)
         if key not in self._artist_tops:
-            top = self._find_artist_top(artist)
+            try:
+                top = self._find_artist_top(artist)
+            except NoAnswer:
+                self._artists_unread.add(key)
+                raise
             first = _first_artist(artist)
             if top is None and first and _key(first) != key:
                 # "Drake, 21 Savage" has no page of its own.
@@ -324,30 +394,24 @@ class PlayCounts:
         browse_id = shelf.get('browseId') if isinstance(shelf, dict) else None
         if not browse_id:
             return None
-        plays = self._call(
-            'top songs',
-            providers.playlist_play_counts,
-            browse_id,
-            self._client,
-        )
-        return max((plays or {}).values(), default=0) or None
+        return self._call('top songs', self._top_song_plays, browse_id)
 
-    def _album_tracks(
-        self, album: dict[str, Any]
-    ) -> tuple[dict[str, int], dict[str, list[str]]]:
-        """An album's plays by title key, and the artists of each track
-        (the album's where a track names none)."""
+    def _top_song_plays(self, browse_id: str) -> int:
+        plays = providers.playlist_play_counts(browse_id, self._client)
+        if not plays:
+            raise ValueError('a top songs page without plays')
+        return max(plays.values())
 
+    def _album_tracks(self, album: dict[str, Any]) -> list[Track]:
         page = self._call('album', self._client.get_album, album['browseId'])
-        plays: dict[str, int] = {}
-        names: dict[str, list[str]] = {}
-        for track in (page or {}).get('tracks') or []:
-            key = title_key(str(track.get('title') or ''))
-            names.setdefault(key, []).extend(_names(track) or _names(album))
-            count = _plays(track)
-            if count:
-                _keep_highest(plays, {key: count})
-        return plays, names
+        return [
+            Track(
+                title_key(str(track.get('title') or '')),
+                _names(track) or _names(album),
+                _plays(track),
+            )
+            for track in (page or {}).get('tracks') or []
+        ]
 
     def _search(self, query: str, kind: str) -> list[dict[str, Any]]:
         # A lone surrogate (a broken emoji in a tag) can't be sent.
@@ -361,6 +425,12 @@ class PlayCounts:
             filter=kind,
             limit=10,
         )
+        self._empty = 0 if rows else self._empty + 1
+        if self._empty >= UNREADABLE_LIMIT:
+            # Odd titles, or a search page that changed?
+            if not self._answers():
+                raise YTMusicUnavailable('YouTube Music finds nothing at all')
+            self._empty = 0
         return [row for row in rows or [] if isinstance(row, dict)]
 
     # -- asking -------------------------------------------------------
@@ -378,8 +448,8 @@ class PlayCounts:
     def _call(
         self, kind: str, ask: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> Any:
-        """The answer to one request, or ``None`` when YouTube Music has
-        none for this item."""
+        """The answer to one request. Raises :class:`NoAnswer` when
+        there is none for this item."""
 
         if self._cancelled():
             raise LookupStopped
@@ -389,14 +459,15 @@ class PlayCounts:
         for attempt, pause in enumerate((*RETRY_PAUSES, None)):
             try:
                 answer = ask(*args, **kwargs)
-            except (YTMusicError, OSError) as exc:
+            except (YTMusicError, OSError, json.JSONDecodeError) as exc:
+                # Not JSON: a busy server's error page.
                 if isinstance(exc, YTMusicError) and not (
                     isinstance(exc, YTMusicServerError)
                     and _RETRY_RE.search(str(exc))
                 ):
-                    logger.info('ratings: no {} for {} ({})', kind, args, exc)
+                    self._note_unreadable(kind, exc)
                     self._wait(PAUSE)
-                    return None
+                    raise NoAnswer(kind) from exc
                 if attempt and self._answers():
                     logger.warning(
                         'ratings: YouTube Music answers, but not the {} '
@@ -405,7 +476,8 @@ class PlayCounts:
                         args,
                         exc,
                     )
-                    return None
+                    self.failures += 1
+                    raise NoAnswer(kind) from exc
                 if pause is None:
                     logger.warning(
                         'ratings: YouTube Music is not answering ({})', exc
@@ -417,14 +489,15 @@ class PlayCounts:
             except (LookupError, TypeError, ValueError, AttributeError) as exc:
                 self._note_unreadable(kind, exc)
                 self._wait(PAUSE)
-                return None
+                raise NoAnswer(kind) from exc
             else:
                 self._unreadable.pop(kind, None)
                 self._wait(PAUSE)
                 return answer
-        return None
+        raise NoAnswer(kind)
 
     def _note_unreadable(self, kind: str, exc: Exception) -> None:
+        self.failures += 1
         count = self._unreadable.get(kind, 0) + 1
         self._unreadable[kind] = count
         logger.warning(
@@ -439,7 +512,8 @@ class PlayCounts:
         """Whether YouTube Music answers a search it always can."""
 
         try:
-            self._client.search(PROBE_QUERY, filter='songs', limit=1)
+            return bool(
+                self._client.search(PROBE_QUERY, filter='songs', limit=1)
+            )
         except Exception:
             return False
-        return True

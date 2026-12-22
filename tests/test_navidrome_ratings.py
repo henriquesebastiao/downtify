@@ -10,7 +10,11 @@ import pytest
 
 from downtify.integrations import navidrome_ratings
 from downtify.integrations.navidrome import SubsonicError
-from downtify.integrations.ytmusic_popularity import LookupStopped, title_key
+from downtify.integrations.ytmusic_popularity import (
+    LookupStopped,
+    NoAnswer,
+    title_key,
+)
 from downtify.metadata import deezer
 
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -896,12 +900,16 @@ class FakePlays:
         self.songs = songs or {}
         self.tops = tops or {}
         self.stop_at = stop_at
+        self.unreadable = ()
+        self.failures = 0
         self.calls = []
 
     def album(self, artist, name, titles):
         self.calls.append(('album', artist, name))
+        self.failures += name in self.unreadable
+        by = {title_key(title): one for title, one in titles}
         return {
-            title_key(title): plays
+            (title_key(title), by.get(title_key(title), '')): plays
             for title, plays in self.albums.get(name, {}).items()
         }
 
@@ -909,11 +917,14 @@ class FakePlays:
         if title == self.stop_at:
             raise LookupStopped
         self.calls.append(('song', artist, title, duration, album_artist))
-        return self.songs.get(title)
+        return self.songs.get((title, artist), self.songs.get(title))
 
     def artist_top(self, artist):
         self.calls.append(('top', artist))
-        return self.tops.get(artist)
+        top = self.tops.get(artist)
+        if isinstance(top, Exception):
+            raise top
+        return top
 
 
 def plays_run(monkeypatch, client, plays, **kwargs):
@@ -1096,3 +1107,39 @@ def test_youtube_music_preview_writes_nothing(monkeypatch):
         2,
         5,
     )
+
+
+def test_a_failed_artist_lookup_gives_no_stars(monkeypatch):
+    # Against each other these would get 5 stars, whatever the artist's
+    # real hits have.
+    client = FakeClient(one_album(*[song(t, t) for t in 'ABC']))
+    fake = FakePlays(
+        albums={'Views': {'A': 1000, 'B': 900, 'C': 800}},
+        tops={'Drake': NoAnswer()},
+    )
+    result = plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == []
+    assert result['not_found'] == 3
+
+
+def test_an_album_that_could_not_be_read_is_not_marked_done(monkeypatch):
+    client = FakeClient(one_album(song('a', 'A')))
+    fake = FakePlays()
+    fake.unreadable = ('Views',)
+    done = []
+    plays_run(monkeypatch, client, fake, album_done=done.append).run()
+    assert done == []
+
+
+def test_same_title_by_two_artists_is_searched_for_each(monkeypatch):
+    songs = [
+        {**song('a', 'Hello'), 'artist': 'Adele'},
+        {**song('b', 'Hello'), 'artist': 'Tiny'},
+    ]
+    client = FakeClient(one_album(*songs, artist='Various Artists'))
+    fake = FakePlays(
+        songs={('Hello', 'Adele'): 3000, ('Hello', 'Tiny'): 2},
+        tops={'Adele': 3000, 'Tiny': 900},
+    )
+    plays_run(monkeypatch, client, fake).run()
+    assert client.set_calls == [('a', 5), ('b', 1)]

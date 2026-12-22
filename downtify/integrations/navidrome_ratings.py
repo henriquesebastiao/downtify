@@ -45,7 +45,9 @@ from loguru import logger
 from downtify.integrations.navidrome import SubsonicError
 from downtify.integrations.ytmusic_popularity import (
     LookupStopped,
+    NoAnswer,
     PlayCounts,
+    SongKey,
     YTMusicUnavailable,
     is_various,
     stars_from_plays,
@@ -257,6 +259,10 @@ def _ignore(done: int, total: int, step: str) -> None:
     """Default progress callback: nothing listens."""
 
 
+def _song_key(song: dict[str, Any]) -> SongKey:
+    return title_key(song['title']), song.get('artist') or ''
+
+
 class RatingRun:
     """One pass over the Navidrome library, rating songs from Deezer or
     YouTube Music (the ``source`` option).
@@ -335,10 +341,16 @@ class RatingRun:
                     self._done, max(self._total, self._done), 'rating'
                 )
                 continue
+            unread = self._unread()
             self._rate_album(artist_name, album)
-            if not self._stopped:
+            # An album YouTube Music couldn't be read for is done again
+            # when this run is resumed.
+            if not self._stopped and self._unread() == unread:
                 self._album_done(album_id)
         return self._summary()
+
+    def _unread(self) -> int:
+        return self._plays.failures if self._plays else 0
 
     # -- the library pass ---------------------------------------------
 
@@ -498,9 +510,9 @@ class RatingRun:
             self._most_read[artist] = max(
                 self._most_read.get(artist, 0), *counts.values()
             )
-        searched: set[str] = set()
+        searched: set[SongKey] = set()
         for song in waiting:
-            key = title_key(song['title'])
+            key = _song_key(song)
             if key in counts or key in searched:
                 continue
             searched.add(key)
@@ -516,7 +528,7 @@ class RatingRun:
             if self._cancelled():
                 self._stopped = True
                 return
-            key = title_key(song['title'])
+            key = _song_key(song)
             plays = counts.get(key)
             top = (
                 self._top_plays(album, song, counts, various)
@@ -539,12 +551,13 @@ class RatingRun:
         self,
         album: dict[str, Any],
         song: dict[str, Any],
-        counts: dict[str, int],
+        counts: dict[SongKey, int],
         various: bool,
     ) -> Optional[int]:
         """The plays *song* is compared with: the album's top song, or
         the artist's. When YouTube Music doesn't know the artist, the
-        album's if it has enough songs, else ``None``."""
+        album's if it has enough songs, else ``None``, as when the
+        artist couldn't be read."""
 
         album_top = (
             max(counts.values()) if len(counts) >= MIN_ALBUM_SONGS else None
@@ -552,15 +565,18 @@ class RatingRun:
         if grading_for(self._options) == 'album' and album_top:
             return album_top
         lookups = self._play_counts()
-        if not various:
-            top = lookups.artist_top(album['artist'])
-            if top:
-                return max(top, self._most_read.get(album['artist'], 0))
-        own_artist = song.get('artist')
-        if own_artist and own_artist != album['artist']:
-            top = lookups.artist_top(own_artist)
-            if top:
-                return top
+        try:
+            if not various:
+                top = lookups.artist_top(album['artist'])
+                if top:
+                    return max(top, self._most_read.get(album['artist'], 0))
+            own_artist = song.get('artist')
+            if own_artist and own_artist != album['artist']:
+                top = lookups.artist_top(own_artist)
+                if top:
+                    return top
+        except NoAnswer:
+            return None
         return album_top
 
     # -- Deezer -------------------------------------------------------

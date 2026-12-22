@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from ytmusicapi.exceptions import YTMusicServerError
 
@@ -45,7 +47,7 @@ class FakeYTM:
         self.artists = artists or {}
         self.tops = tops or {}
         self.calls = []
-        self.probe = []
+        self.probe = [{'title': 'Music'}]
 
     def search(self, query, filter=None, limit=20):
         self.calls.append(('search', filter, query))
@@ -127,6 +129,11 @@ def test_scale_edges(plays, stars):
         ('cold/mess', 'cold / mess', True),
         ('Déjà Vu', 'Deja vu', True),
         ('Yellow (Live)', 'Yellow', False),
+        ('Levels feat. X (Skrillex Remix)', 'Levels', False),
+        ('Levels feat. X (Skrillex Remix)', 'Levels (Skrillex Remix)', True),
+        ('Song ft. Y - Live', 'Song', False),
+        ('Kesariya - From "Brahmastra" (Remix)', 'Kesariya', False),
+        ('Kesariya - From "Brahmastra (Part 1)"', 'Kesariya', True),
         ('Yellow (Remix)', 'Yellow', False),
         ('की', 'का', False),
         ('÷', '×', False),
@@ -165,8 +172,8 @@ def test_album_reads_every_track_in_two_requests():
     plays, _ = counts(fake)
     songs = [('One Dance', 'Drake'), ('Hype', 'Drake')]
     assert plays.album('Drake', 'Views', songs) == {
-        pop.title_key('One Dance'): 2_100_000_000,
-        pop.title_key('Hype'): 90_000_000,
+        ('onedance', 'Drake'): 2_100_000_000,
+        ('hype', 'Drake'): 90_000_000,
     }
     assert len(fake.calls) == 2
 
@@ -246,7 +253,7 @@ def test_a_small_reupload_does_not_hide_the_film_album(library):
     )
     plays, _ = counts(fake)
     found = plays.album('Pritam', 'Film', [(t, 'Benny') for t in library])
-    assert found[pop.title_key('Dil')] == 637_000_000
+    assert found['dil', 'Benny'] == 637_000_000
 
 
 def test_a_compilation_is_checked_song_by_song():
@@ -270,7 +277,7 @@ def test_a_compilation_is_checked_song_by_song():
     )
     plays, _ = counts(fake)
     assert plays.album('Various Artists', 'Hits', songs) == {
-        pop.title_key('Hello'): 2_000_000_000
+        ('hello', 'Adele'): 2_000_000_000
     }
 
 
@@ -290,8 +297,8 @@ def test_remix_does_not_lend_its_plays():
     found = plays.album(
         'Drake', 'X', [('Song', 'Drake'), ('Song (Remix)', 'Drake')]
     )
-    assert found[pop.title_key('Song')] == 100
-    assert found[pop.title_key('Song (Remix)')] == 900
+    assert found['song', 'Drake'] == 100
+    assert found['songremix', 'Drake'] == 900
 
 
 def test_song_takes_the_most_played_match():
@@ -410,7 +417,11 @@ def test_a_refused_request_is_skipped_at_once():
         }
     )
     plays, _ = counts(fake)
-    assert plays.artist_top('Drake') is None
+    with pytest.raises(pop.NoAnswer):
+        plays.artist_top('Drake')
+    # Not asked again for the artist's next song.
+    with pytest.raises(pop.NoAnswer):
+        plays.artist_top('Drake')
     assert len(fake.calls) == 1
 
 
@@ -457,3 +468,107 @@ def test_cancel_during_a_wait():
     with pytest.raises(pop.LookupStopped):
         plays.artist_top('Drake')
     assert len(fake.calls) == 1
+
+
+def _failing_artist(kind):
+    fake = _artist_fake()
+    if kind == 'page':
+        fake.artists['UC1'] = KeyError('musicImmersiveHeaderRenderer')
+    elif kind == 'busy':
+        fake.artists['UC1'] = BUSY
+    else:
+        # The top songs page came, with rows nobody knows.
+        fake.tops['VLtop'] = [{'newRowRenderer': {}}]
+    return fake
+
+
+@pytest.mark.parametrize('kind', ['page', 'busy', 'rows'])
+def test_a_failed_artist_lookup_is_not_an_unknown_artist(kind):
+    plays, _ = counts(_failing_artist(kind))
+    with pytest.raises(pop.NoAnswer):
+        plays.artist_top('Drake')
+    assert plays.failures == 1
+
+
+REFUSED = YTMusicServerError('Server returned HTTP 403: Forbidden.\n')
+
+
+def test_twenty_refusals_stop_the_run():
+    fake = FakeYTM()
+    plays, _ = counts(fake)
+    for i in range(20):
+        fake.searches['songs', f'Drake S{i}'] = REFUSED
+    for i in range(19):
+        assert plays.song('Drake', f'S{i}', 0) is None
+    with pytest.raises(pop.YTMusicUnavailable):
+        plays.song('Drake', 'S19', 0)
+
+
+def test_twenty_empty_searches_ask_whether_search_still_works():
+    fake = FakeYTM()
+    plays, _ = counts(fake)
+    for i in range(40):
+        assert plays.song('Drake', f'S{i}', 0) is None
+    fake.probe = []
+    for i in range(19):
+        assert plays.song('Drake', f'S{i}', 0) is None
+    with pytest.raises(pop.YTMusicUnavailable):
+        plays.song('Drake', 'S19', 0)
+
+
+def test_a_busy_page_that_is_not_json_is_waited_out():
+    html = json.JSONDecodeError('Expecting value', '<html>', 0)
+    fake = _artist_fake()
+    fake.tops['VLtop'] = [html, _browse(['7K'])]
+    plays, sleeps = counts(fake)
+    assert plays.artist_top('Drake') == 7000
+    assert 5.0 in sleeps
+
+
+def test_same_title_by_two_artists_keeps_each_ones_plays():
+    fake = FakeYTM(
+        searches={
+            ('albums', 'Various Artists Hits'): [
+                album_hit('b1', 'Hits', 'Various Artists')
+            ]
+        },
+        albums={
+            'b1': {
+                'tracks': [
+                    track('Hello', '3B plays', 'Adele'),
+                    track('Hello', '2M plays', 'Tiny'),
+                ]
+            }
+        },
+    )
+    plays, _ = counts(fake)
+    songs = [('Hello', 'Adele'), ('Hello', 'Tiny')]
+    assert plays.album('Various Artists', 'Hits', songs) == {
+        ('hello', 'Adele'): 3_000_000_000,
+        ('hello', 'Tiny'): 2_000_000,
+    }
+
+
+def test_another_album_with_the_name_lends_no_tracks():
+    fake = FakeYTM(
+        searches={
+            ('albums', 'Weezer Weezer'): [
+                album_hit('b1', 'Weezer', 'Weezer'),
+                album_hit('b2', 'Weezer', 'Weezer'),
+            ]
+        },
+        albums={
+            'b1': {'tracks': [track('Buddy Holly', '900M plays')]},
+            'b2': {
+                'tracks': [
+                    track('Africa', '10M plays'),
+                    track('Happy Together', '8M plays'),
+                ]
+            },
+        },
+    )
+    plays, _ = counts(fake)
+    assert plays.album('Weezer', 'Weezer', [('Africa', 'Weezer')]) == {
+        ('africa', 'Weezer'): 10_000_000,
+        ('happytogether', ''): 8_000_000,
+    }
