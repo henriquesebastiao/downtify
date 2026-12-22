@@ -1244,8 +1244,34 @@ export default {
     videoLyric: 'Dalszöveges videó',
     videoArtistsNote:
       'Csak a Beállítások → Letöltések és fájlok → Videoklipek alatt megadott előadók dalaira keres.',
+    music_video_check: 'Mentett videoklipek ellenőrzése',
+    music_video_checkHint:
+      'Beolvassa minden mentett videoklip YouTube-címét, és felsorolja azokat, amelyek nem a dal videoklipjei. Semmi sem töltődik le.',
+    videoCheckButton: 'Mentett videók ellenőrzése',
+    videoFlaggedButton: 'Átnézendő mentett videók ({count})',
+    videoCheckHint:
+      'Az a videó, amely még azelőtt lett mentve, hogy a playthrough-kat és az „official audio” feltöltéseket meg lehetett különböztetni, lehet ilyen. A „Mentett videók ellenőrzése” beolvassa minden mentett videó YouTube-címét, felsorolja ezeket, és megjelöli az élő felvételeket. Semmi sem töltődik le.',
+    videoCheckNote:
+      'Itt semmi sem töltődik le és semmi sem változik: az ellenőrzés csak beolvassa minden mentett videó YouTube-címét. Utána eldöntheted, mi legyen a felsoroltakkal.',
+    videoCheckWorking: 'Mentett videoklipek ellenőrzése',
+    videoCheckPaused: 'Ellenőrzés szüneteltetve',
+    videoCheckDone: 'Ellenőrzés kész',
+    videoCheckCancelled: 'Ellenőrzés leállítva',
+    videoCheckChecked: 'Ellenőrizve',
+    videoCheckSkipped: 'Nincs ellenőrizve',
+    videoFlaggedTitle: 'Átnézendő mentett videók',
+    videoFlaggedHint:
+      'A YouTube-címe alapján ezek közül egyik sem a dal videoklipje. Távolítsd el, távolítsd el és keress másikat, vagy tartsd meg úgy, ahogy van.',
+    videoFlaggedOther: 'Playthrough vagy hasonló',
+    videoFlaggedAudio: 'Csak hang',
+    videoFlaggedNone: 'Nincs mit átnézni.',
+    videoKeep: 'Megtartás',
+    videoRemove: 'Videó eltávolítása',
+    videoLookAgain: 'Másik keresése ({count})',
+    videoLive: 'Élő',
     stageVideoLookup: 'Videoklip keresése',
     stageVideoDownload: 'Videoklip letöltése',
+    stageVideoCheck: 'A videó címének beolvasása',
     loadFailed: 'A könyvtár feljavítása nem tölthető be',
   },
   stats: {
@@ -4000,6 +4026,7 @@ export default {
       'Ez csak a mentett képfájlt távolítja el — semmi mást nem érint.',
   },
   videos: {
+    live: 'Élő',
     watch: '{name} megtekintése',
     watchedShare: 'Megnézve',
     listen: 'A dal meghallgatása',

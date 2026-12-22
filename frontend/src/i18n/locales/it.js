@@ -1256,8 +1256,34 @@ export default {
     videoLyric: 'Video con testo',
     videoArtistsNote:
       'Vengono cercati solo i brani degli artisti indicati in Impostazioni → Download e file → Videoclip.',
+    music_video_check: 'Controlla i videoclip salvati',
+    music_video_checkHint:
+      'Legge il titolo su YouTube di ogni videoclip salvato ed elenca quelli che non sono il videoclip del brano. Non viene scaricato nulla.',
+    videoCheckButton: 'Controlla i video salvati',
+    videoFlaggedButton: 'Video salvati da rivedere ({count})',
+    videoCheckHint:
+      'Un video salvato prima che playthrough e caricamenti «official audio» venissero distinti può essere uno di questi. «Controlla i video salvati» legge il titolo su YouTube di ogni video salvato, li elenca e segnala quelli dal vivo. Non viene scaricato nulla.',
+    videoCheckNote:
+      'Qui non viene scaricato né modificato nulla: il controllo legge soltanto il titolo su YouTube di ogni video salvato. Dopo decidi cosa fare di quelli elencati.',
+    videoCheckWorking: 'Controllo dei videoclip salvati',
+    videoCheckPaused: 'Controllo in pausa',
+    videoCheckDone: 'Controllo terminato',
+    videoCheckCancelled: 'Controllo interrotto',
+    videoCheckChecked: 'Controllato',
+    videoCheckSkipped: 'Non controllato',
+    videoFlaggedTitle: 'Video salvati da rivedere',
+    videoFlaggedHint:
+      'Secondo il titolo su YouTube, nessuno di questi è il videoclip del brano. Rimuovilo, rimuovilo e cercane un altro, oppure tienilo così com’è.',
+    videoFlaggedOther: 'Playthrough o simile',
+    videoFlaggedAudio: 'Solo audio',
+    videoFlaggedNone: 'Niente da rivedere.',
+    videoKeep: 'Tieni',
+    videoRemove: 'Rimuovi video',
+    videoLookAgain: 'Cercane un altro ({count})',
+    videoLive: 'Dal vivo',
     stageVideoLookup: 'Ricerca del videoclip',
     stageVideoDownload: 'Download del videoclip',
+    stageVideoCheck: 'Lettura del titolo del video',
     loadFailed: 'Impossibile caricare il miglioramento della libreria',
   },
   stats: {
@@ -4009,6 +4035,7 @@ export default {
       'Viene rimosso solo il file immagine salvato: nient’altro viene toccato.',
   },
   videos: {
+    live: 'Dal vivo',
     watch: 'Guarda {name}',
     watchedShare: 'Visto',
     listen: 'Ascolta il brano',

@@ -1267,8 +1267,34 @@ export default {
     videoLyric: 'Lyric-Video',
     videoArtistsNote:
       'Gesucht wird nur für Songs der Künstler, die unter Einstellungen → Downloads und Dateien → Musikvideos stehen.',
+    music_video_check: 'Gespeicherte Musikvideos prüfen',
+    music_video_checkHint:
+      'Liest den YouTube-Titel jedes gespeicherten Musikvideos und listet die, die nicht das Musikvideo des Songs sind. Es wird nichts heruntergeladen.',
+    videoCheckButton: 'Gespeicherte Videos prüfen',
+    videoFlaggedButton: 'Gespeicherte Videos ansehen ({count})',
+    videoCheckHint:
+      'Ein Video, das gespeichert wurde, bevor Playthroughs und „Official Audio“-Uploads unterschieden wurden, kann so eines sein. „Gespeicherte Videos prüfen“ liest den Titel jedes gespeicherten Videos auf YouTube, listet diese und kennzeichnet Live-Videos. Es wird nichts heruntergeladen.',
+    videoCheckNote:
+      'Hier wird nichts heruntergeladen oder geändert: Die Prüfung liest nur den Titel jedes gespeicherten Videos auf YouTube. Was mit den gelisteten passiert, entscheidest du danach.',
+    videoCheckWorking: 'Gespeicherte Musikvideos werden geprüft',
+    videoCheckPaused: 'Prüfung pausiert',
+    videoCheckDone: 'Prüfung abgeschlossen',
+    videoCheckCancelled: 'Prüfung gestoppt',
+    videoCheckChecked: 'Geprüft',
+    videoCheckSkipped: 'Nicht geprüft',
+    videoFlaggedTitle: 'Gespeicherte Videos zum Ansehen',
+    videoFlaggedHint:
+      'Laut seinem Titel auf YouTube ist keines davon das Musikvideo des Songs. Entferne es, entferne es und suche ein anderes, oder behalte es, wie es ist.',
+    videoFlaggedOther: 'Playthrough o. Ä.',
+    videoFlaggedAudio: 'Nur Audio',
+    videoFlaggedNone: 'Nichts zum Ansehen.',
+    videoKeep: 'Behalten',
+    videoRemove: 'Video entfernen',
+    videoLookAgain: 'Anderes suchen ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Musikvideo wird gesucht',
     stageVideoDownload: 'Musikvideo wird heruntergeladen',
+    stageVideoCheck: 'Titel des Videos wird gelesen',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
   },
   stats: {
@@ -4060,6 +4086,7 @@ export default {
       'Dadurch wird nur die gespeicherte Bilddatei entfernt - alles andere bleibt unverändert.',
   },
   videos: {
+    live: 'Live',
     watch: '{name} ansehen',
     watchedShare: 'Angesehen',
     listen: 'Titel anhören',

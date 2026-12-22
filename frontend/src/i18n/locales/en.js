@@ -1223,8 +1223,34 @@ export default {
     videoLyric: 'Lyric video',
     videoArtistsNote:
       'Only songs by the artists named under Settings → Downloads & files → Music videos are looked up.',
+    music_video_check: 'Check saved music videos',
+    music_video_checkHint:
+      'Reads the YouTube title of each saved music video and lists the ones that are not the song’s music video. Nothing is downloaded.',
+    videoCheckButton: 'Check saved videos',
+    videoFlaggedButton: 'Saved videos to look at ({count})',
+    videoCheckHint:
+      'A video saved before playthroughs and “official audio” uploads were told apart may be one of them. “Check saved videos” reads each saved video’s title on YouTube, lists those, and names the live ones. Nothing is downloaded.',
+    videoCheckNote:
+      'Nothing is downloaded or changed here: the check only reads each saved video’s title on YouTube. You decide afterwards what happens to the ones it lists.',
+    videoCheckWorking: 'Checking saved music videos',
+    videoCheckPaused: 'Check paused',
+    videoCheckDone: 'Check finished',
+    videoCheckCancelled: 'Check stopped',
+    videoCheckChecked: 'Checked',
+    videoCheckSkipped: 'Not checked',
+    videoFlaggedTitle: 'Saved videos to look at',
+    videoFlaggedHint:
+      'By its title on YouTube, none of these is the song’s music video. Remove it, remove it and look for another, or keep it as it is.',
+    videoFlaggedOther: 'Playthrough or the like',
+    videoFlaggedAudio: 'Audio only',
+    videoFlaggedNone: 'Nothing to look at.',
+    videoKeep: 'Keep',
+    videoRemove: 'Remove video',
+    videoLookAgain: 'Look for another ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Looking for a music video',
     stageVideoDownload: 'Downloading the music video',
+    stageVideoCheck: 'Reading the video’s title',
     loadFailed: "Couldn't load the library upgrade",
   },
   stats: {
@@ -3911,6 +3937,7 @@ export default {
       'This only removes the saved image file — nothing else is affected.',
   },
   videos: {
+    live: 'Live',
     watch: 'Watch {name}',
     watchedShare: 'Watched',
     listen: 'Listen to the song',
