@@ -3147,6 +3147,9 @@ export default {
     experimental: 'Kísérleti',
     experimentalHint:
       'A mobilalkalmazások még készülnek. Az Android-alkalmazásnak még nincs kiadott verziója, és a párosítás és a lejátszás módja még változhat a Downtify verziói között.',
+    slskdSearchLimit: 'Keresések 220 másodpercenként',
+    slskdSearchLimitHint:
+      'Hány Soulseek-keresés indulhat 220 másodpercen belül, az összes letöltésre és karbantartási feladatra együtt. A Soulseek körülbelül 30 percre kizárhatja a túl sokat kereső fiókot. A korláton felüli számok kivárják a sorukat. A 0 azt jelenti, hogy nincs korlát.',
     slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
     slskdOutagePauseHint:
       'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',

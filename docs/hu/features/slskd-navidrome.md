@@ -123,6 +123,12 @@ A **Letöltések szüneteltetése, ha az slskd nem működik** (Beállítások �
 
 Amíg a sor így szünetel, a Downtify percenként megkérdezi az slskd-t, és folytatja a sort, amint az slskd újra bejelentkezett, egy második üzenettel. Ha te magad nyomod meg a **Letöltések folytatása** (vagy **Letöltések szüneteltetése**) gombot, átveszed az irányítást: a Downtify nem vár tovább az slskd-re. Újraindítás után a sor szünetel, amíg nem folytatod. A `0` kikapcsolja.
 
+### A keresések korlátozása
+
+A Soulseek szerver körülbelül 30 percre kizárhatja a túl sokat kereső fiókot. Egy szám nyolc vagy több keresést is igényelhet, így sok új [figyelt előadó](playlist-monitor.md) egyszerre messze túllépheti azt, amit a szerver elfogad.
+
+A **Keresések 220 másodpercenként** (Beállítások → Hangforrások → slskd, alapértelmezés: `34`) azt adja meg, hány keresést indít a Downtify ennyi idő alatt, az összes letöltésre, figyelésre és karbantartási feladatra együtt. A korláton felüli szám a **waiting to search** szöveget mutatja, amíg sorra nem kerül; nem megy tovább a következő forráshoz, és a várakozás nem számít bele az időkorlátjába. A nagy adagok így tovább tartanak. A `0` kikapcsolja a korlátot. A magában az slskd-ben vagy más, azt használó programban indított keresések nem számítanak bele: ha vannak ilyenek, csökkentse a számot.
+
 ### Fájlok helyben hagyása
 
 Ha a **slskd-fájlok helyben hagyása** be van kapcsolva (alapértelmezés), a letöltött fájl a slskd mappájában marad: a Downtify ott helyben beleírja a metaadatokat, a borítót és a dalszöveget, és `slskd/…` útvonallal regisztrálja a könyvtárban. A Könyvtár, a lejátszó és az M3U-fájlok ezt az útvonalat használják, és a `/media/slskd/…` útvonalon szolgálódik ki.

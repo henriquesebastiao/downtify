@@ -3209,6 +3209,9 @@ export default {
     experimental: 'Experimentell',
     experimentalHint:
       'Die mobilen Apps befinden sich noch in Entwicklung. Die Android-App wurde noch nicht veröffentlicht; Kopplung und Streaming können sich zwischen Downtify-Versionen noch ändern.',
+    slskdSearchLimit: 'Suchen pro 220 Sekunden',
+    slskdSearchLimitHint:
+      'Wie viele Soulseek-Suchen innerhalb von 220 Sekunden starten dürfen, für alle Downloads und Wartungsaufgaben zusammen. Soulseek kann ein Konto, das zu viel sucht, für etwa 30 Minuten aussperren. Titel über dem Limit warten, bis sie an der Reihe sind. 0 bedeutet kein Limit.',
     slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
     slskdOutagePauseHint:
       'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',

@@ -2647,6 +2647,9 @@ export default {
     slskdFolderHint:
       'Il percorso all’interno del container di Downtify, non sull’host.',
     slskdQueuedTimeout: 'Timeout in coda',
+    slskdSearchLimit: 'Ricerche ogni 220 secondi',
+    slskdSearchLimitHint:
+      'Quante ricerche su Soulseek possono partire in 220 secondi, per tutti i download e le attività di manutenzione insieme. Soulseek può bloccare per circa 30 minuti un account che cerca troppo. I brani oltre il limite aspettano il loro turno. 0 significa nessun limite.',
     slskdOutagePause: 'Sospendi i download quando slskd non funziona',
     slskdOutagePauseHint:
       'Dopo questo numero di brani di fila che slskd non è riuscito a cercare (offline o scollegato dalla rete Soulseek), la coda va in pausa invece di scaricarli da YouTube, e i canali di notifica vengono avvisati. Riprende da sola quando slskd torna disponibile. 0 disattiva questa funzione.',
