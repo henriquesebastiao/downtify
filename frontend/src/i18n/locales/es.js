@@ -24,9 +24,10 @@ export default {
     listeningHelp:
       'Los artistas que más escuchas. Las escuchas recientes cuentan más: el peso de cada una se reduce a la mitad cada {days} días.',
     libraryHelp:
-      'Los artistas con más pistas, y luego más álbumes, de tu biblioteca.',
+      'Los artistas que aparecen en más pistas de tu biblioteca, también como invitados, y luego por álbumes.',
     listens: { one: '{count} reproducción', other: '{count} reproducciones' },
     tracks: { one: '{count} pista', other: '{count} pistas' },
+    guest: { one: '{count} como invitado', other: '{count} como invitado' },
     albums: { one: '{count} álbum', other: '{count} álbumes' },
     follow: 'Seguir',
     more: 'Mostrar más',

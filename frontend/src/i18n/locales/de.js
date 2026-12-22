@@ -25,9 +25,10 @@ export default {
     listeningHelp:
       'Die Künstler, die du am meisten hörst. Neue Wiedergaben zählen mehr: Das Gewicht einer Wiedergabe halbiert sich alle {days} Tage.',
     libraryHelp:
-      'Die Künstler mit den meisten Titeln, dann Alben, in deiner Bibliothek.',
+      'Die Künstler, die auf den meisten Titeln deiner Bibliothek dabei sind, auch als Gast, dann nach Alben.',
     listens: { one: '{count} Wiedergabe', other: '{count} Wiedergaben' },
     tracks: { one: '{count} Titel', other: '{count} Titel' },
+    guest: { one: '{count} als Gast', other: '{count} als Gast' },
     albums: { one: '{count} Album', other: '{count} Alben' },
     follow: 'Folgen',
     more: 'Mehr anzeigen',

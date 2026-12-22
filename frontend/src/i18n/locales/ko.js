@@ -24,9 +24,10 @@ export default {
     listeningHelp:
       '가장 많이 듣는 아티스트입니다. 최근 재생일수록 더 크게 반영되며, 재생의 가중치는 {days}일마다 절반으로 줄어듭니다.',
     libraryHelp:
-      '라이브러리에서 트랙이 가장 많은 아티스트, 그다음 앨범이 많은 순입니다.',
+      '라이브러리에서 가장 많은 트랙에 참여한 아티스트(게스트 참여 포함), 그다음 앨범이 많은 순입니다.',
     listens: { one: '재생 {count}회', other: '재생 {count}회' },
     tracks: { one: '트랙 {count}개', other: '트랙 {count}개' },
+    guest: { one: '게스트로 {count}개', other: '게스트로 {count}개' },
     albums: { one: '앨범 {count}개', other: '앨범 {count}개' },
     follow: '팔로우',
     more: '더 보기',

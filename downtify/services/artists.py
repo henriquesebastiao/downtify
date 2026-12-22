@@ -8,6 +8,10 @@ from typing import (
 )
 
 from downtify.discovery import artist_profile
+from downtify.library.catalog import listing_for_request
+from downtify.monitor import artist_tally
+from downtify.monitor.core import KIND_ARTIST, artist_watch_files
+from downtify.services import state as app_state
 from downtify.services.state import state
 
 
@@ -33,6 +37,31 @@ def artist_image_kinds_to_save(settings: dict[str, Any]) -> tuple[str, ...]:
         )
         if settings.get(key)
     )
+
+
+def count_library_artists() -> dict[str, Any]:
+    """What :data:`downtify.monitor.artist_tally.tally` keeps, from the
+    saved library listing and every account's artist watches: ``{artists:
+    tally_artists' rows, filed_under: {watch id: artist key}}`` (the ids
+    as text, as they come back from its file)."""
+
+    entries = listing_for_request(app_state.library_context())
+    filed: dict[int, str] = {}
+    db = state.monitor_db
+    if db is not None:
+        filed = artist_tally.filed_under(
+            entries,
+            {
+                w.id: w.name
+                for w in db.list_playlists()
+                if w.kind == KIND_ARTIST
+            },
+            artist_watch_files(db),
+        )
+    return {
+        'artists': artist_tally.tally_artists(entries),
+        'filed_under': {str(watch_id): key for watch_id, key in filed.items()},
+    }
 
 
 def ui_language() -> str:

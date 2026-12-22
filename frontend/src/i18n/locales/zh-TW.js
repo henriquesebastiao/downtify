@@ -23,9 +23,10 @@ export default {
     library: '根據你的媒體庫',
     listeningHelp:
       '你最常播放的藝人。近期的播放比重較高：每過 {days} 天，單次播放的比重就減半。',
-    libraryHelp: '媒體庫中歌曲最多的藝人，其次看專輯數量。',
+    libraryHelp: '媒體庫中參與最多歌曲的藝人（包括客串），其次看專輯數量。',
     listens: { one: '{count} 次收聽', other: '{count} 次收聽' },
     tracks: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    guest: { one: '{count} 首為客串', other: '{count} 首為客串' },
     albums: { one: '{count} 張專輯', other: '{count} 張專輯' },
     follow: '追蹤',
     more: '顯示更多',

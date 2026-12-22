@@ -128,8 +128,8 @@
 </template>
 
 <script setup>
-// Artists to follow, under the Monitor page's Artists tab: from the user's
-// own listens and from the library (GET /api/monitor/artist-suggestions).
+// Artists to follow, under the Monitor page's Artists tab: from the library
+// and from the user's own listens (GET /api/monitor/artist-suggestions).
 // Loading them searches nothing; clicking Follow asks the server which
 // YouTube Music artist the name is (…/resolve) and hands the link to the
 // page (`select`), which adds the watch as for a pasted link. Namesakes, or
@@ -144,6 +144,7 @@ import { useI18n } from '/src/i18n'
 import {
   appendSuggestionPage,
   emptySuggestionPage,
+  libraryCounts,
 } from '/src/lib/artistSuggestions'
 
 const props = defineProps({
@@ -159,14 +160,14 @@ const { t } = useI18n()
 
 const columns = [
   {
-    key: 'listening',
-    title: 'artistSuggestions.listening',
-    help: 'artistSuggestions.listeningHelp',
-  },
-  {
     key: 'library',
     title: 'artistSuggestions.library',
     help: 'artistSuggestions.libraryHelp',
+  },
+  {
+    key: 'listening',
+    title: 'artistSuggestions.listening',
+    help: 'artistSuggestions.listeningHelp',
   },
 ]
 const pages = ref({
@@ -204,10 +205,9 @@ function counts(list, artist) {
   if (list === 'listening') {
     return t('artistSuggestions.listens', { count: artist.plays })
   }
-  const tracks = t('artistSuggestions.tracks', { count: artist.track_count })
-  return artist.album_count
-    ? `${tracks} · ${t('artistSuggestions.albums', { count: artist.album_count })}`
-    : tracks
+  return libraryCounts(artist)
+    .map(([key, count]) => t(`artistSuggestions.${key}`, { count }))
+    .join(' · ')
 }
 
 async function load(list = '') {

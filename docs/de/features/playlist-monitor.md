@@ -132,10 +132,10 @@ Unter der Liste der Künstlerbeobachtungen schlägt der Tab **Künstler** Künst
 
 | Liste | Wer drinsteht |
 |-------|---------------|
+| **Nach deiner Bibliothek** | Die Künstler, die auf den meisten Titeln der Bibliothek dabei sind, die du siehst, dann nach Alben. Ein Titel zählt voll für jeden Künstler darauf, auch für Gäste und bei gemeinsamen Alben; jede Zeile sagt, auf wie vielen der Titel der Künstler Gast ist. |
 | **Nach deinem Hörverlauf** | Die Künstler, die du am meisten hörst: deine eigenen Wiedergaben, die [Entdecken](discover.md) zählt. Neue Wiedergaben zählen mehr: Das Gewicht einer Wiedergabe halbiert sich alle 45 Tage, ein Künstler, den du letztes Jahr viel gehört hast, steht also unter einem, den du gerade jeden Tag hörst. |
-| **Nach deiner Bibliothek** | Die Künstler mit den meisten Titeln, dann Alben, in der Bibliothek, die du siehst. |
 
-Künstler, die du schon beobachtest (auch pausierte Beobachtungen), und Sammelnamen wie **Various Artists** bleiben draußen. Jede Liste zeigt 20 Künstler auf einmal; **Mehr anzeigen** lädt die nächsten. Die Listen gehören nur dir, auch einem Admin: Die Wiedergaben eines anderen Kontos tauchen nie auf. Ein Künstler, den ein Admin vor Nutzern verborgen hat, bleibt aus den Listen eines Nutzers draußen, wie aus seiner Bibliothek.
+Künstler, die du schon beobachtest (auch pausierte Beobachtungen), und Sammelnamen wie **Various Artists** bleiben draußen. Eine andere Schreibweise eines Künstlers, den du beobachtest (`Beyonce` für `Beyoncé`), oder der Name, unter dem seine Downloads abgelegt sind, gilt als derselbe Künstler. Jede Liste zeigt 20 Künstler auf einmal; **Mehr anzeigen** lädt die nächsten. Die Listen gehören nur dir, auch einem Admin: Die Wiedergaben eines anderen Kontos tauchen nie auf. Ein Künstler, den ein Admin vor Nutzern verborgen hat, bleibt aus den Listen eines Nutzers draußen, wie aus seiner Bibliothek. Die Bibliothek wird im Hintergrund gezählt, ein paar Minuten nachdem sie sich geändert hat; ein neuer Download kann also etwas später auftauchen.
 
 Das Laden der Listen sucht nach nichts. **Folgen** sucht den Namen auf YouTube Music, wo eine Künstlerbeobachtung dem Künstler folgt:
 

@@ -1168,6 +1168,24 @@ class PlaylistMonitorDB:
         return len(pairs)
 
 
+def artist_watch_files(db: PlaylistMonitorDB) -> dict[int, list[str]]:
+    """``{watch id: its files}`` for every artist watch: which library
+    files each watched artist brought in."""
+
+    files: dict[int, list[str]] = {}
+    with db._connect() as conn:
+        rows = conn.execute(
+            """SELECT t.playlist_id, t.filename
+               FROM downloaded_tracks t
+               JOIN monitored_playlists p ON p.id = t.playlist_id
+               WHERE p.kind = ? AND t.filename IS NOT NULL""",
+            (KIND_ARTIST,),
+        ).fetchall()
+    for row in rows:
+        files.setdefault(row['playlist_id'], []).append(row['filename'])
+    return files
+
+
 def delete_user_watches(db: PlaylistMonitorDB, user_id: int) -> None:
     """Drop a deleted account's watches (downloaded files stay put)."""
 

@@ -24,9 +24,10 @@ export default {
     listeningHelp:
       'En çok dinlediğin sanatçılar. Yakın zamandaki dinlemeler daha çok sayılır: bir dinlemenin ağırlığı her {days} günde yarıya iner.',
     libraryHelp:
-      'Kitaplığında en çok parçası, ardından albümü olan sanatçılar.',
+      'Kitaplığında, konuk oldukları dahil en çok parçada yer alan sanatçılar, ardından albüm sayısına göre.',
     listens: { one: '{count} dinleme', other: '{count} dinleme' },
     tracks: { one: '{count} parça', other: '{count} parça' },
+    guest: { one: '{count} konuk olarak', other: '{count} konuk olarak' },
     albums: { one: '{count} albüm', other: '{count} albüm' },
     follow: 'Takip et',
     more: 'Daha fazla göster',
