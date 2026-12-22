@@ -14,6 +14,12 @@
         shadow
         class="aspect-video w-full"
       >
+        <!-- Filmed on stage: a check of the saved videos says so. -->
+        <span
+          v-if="video.kind === 'live'"
+          class="absolute top-2 left-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white"
+          >{{ t('videos.live') }}</span
+        >
         <span
           v-if="video.duration"
           class="tabular absolute right-2 bottom-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white"

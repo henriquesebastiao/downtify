@@ -1248,6 +1248,7 @@ export default {
     videoNoMatches: 'Aucun clip de la liste ne correspond.',
     videoNone: 'La liste est vide.',
     videoWatch: 'Ouvrir « {name} » sur YouTube',
+    videoChoose: 'Choisir la vidéo de {name}',
     videoShowMore: 'Afficher {count} de plus',
     videoTooMany:
       'Au plus {max} morceaux à la fois. Décochez-en quelques-uns ou utilisez « Tout télécharger ».',
@@ -1262,10 +1263,57 @@ export default {
     videoLookupNote:
       'Rien n’est téléchargé ni modifié ici : la recherche se contente de lister les clips trouvés. Vous choisissez ensuite lesquels télécharger.',
     videoLyric: 'Vidéo avec paroles',
+    videoBesideLive: 'À côté de la vidéo live',
     videoArtistsNote:
       'Seuls les titres des artistes indiqués dans Paramètres → Téléchargements et fichiers → Clips vidéo sont recherchés.',
+    music_video_check: 'Vérifier les clips enregistrés',
+    music_video_checkHint:
+      'Lit le titre YouTube de chaque clip enregistré et liste ceux qui ne sont pas le clip du morceau. Rien n’est téléchargé.',
+    videoCheckButton: 'Vérifier les vidéos enregistrées',
+    videoFlaggedButton: 'Vidéos enregistrées à examiner ({count})',
+    videoCheckHint:
+      'Une vidéo enregistrée avant que les playthroughs et les « official audio » soient distingués peut en faire partie. « Vérifier les vidéos enregistrées » lit le titre YouTube de chaque vidéo enregistrée, liste celles-ci et signale les vidéos live. Rien n’est téléchargé.',
+    videoCheckNote:
+      'Rien n’est téléchargé ni modifié ici : la vérification lit seulement le titre YouTube de chaque vidéo enregistrée. Vous décidez ensuite du sort de celles qu’elle liste.',
+    videoCheckWorking: 'Vérification des clips enregistrés',
+    videoCheckPaused: 'Vérification en pause',
+    videoCheckDone: 'Vérification terminée',
+    videoCheckCancelled: 'Vérification arrêtée',
+    videoCheckChecked: 'Vérifié',
+    videoCheckSkipped: 'Non vérifié',
+    videoFlaggedTitle: 'Vidéos enregistrées à examiner',
+    videoFlaggedHint:
+      'D’après son titre sur YouTube, aucune de ces vidéos n’est le clip du morceau. Supprimez-la, supprimez-la et cherchez-en une autre, ou gardez-la telle quelle.',
+    videoFlaggedOther: 'Playthrough ou similaire',
+    videoFlaggedAudio: 'Audio seul',
+    videoFlaggedNone: 'Rien à examiner.',
+    videoKeep: 'Garder',
+    videoRemove: 'Supprimer la vidéo',
+    videoLookAgain: 'En chercher une autre ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Recherche d’un clip',
     stageVideoDownload: 'Téléchargement du clip',
+    stageVideoCheck: 'Lecture du titre de la vidéo',
+    music_video_files: 'Écrire les fichiers pour serveurs multimédias',
+    music_video_filesHint:
+      'Écrit le .nfo, l’affiche et les tags à côté de chaque clip enregistré, pour Plex, Jellyfin et Kodi. Rien n’est téléchargé.',
+    music_video_live: 'Chercher d’autres vidéos live',
+    music_video_liveHint:
+      'Recherche de nouveau sur scène chaque morceau des artistes de la liste qui a son clip et enregistre les nouvelles vidéos live à côté, jusqu’à 3 par morceau.',
+    videoLiveButton: 'Chercher d’autres vidéos live',
+    videoLiveHint:
+      'Fait maintenant ce que fait la recherche de nuit : jusqu’à 100 morceaux des artistes de la liste qui ont leur vidéo sont recherchés sur scène, et les nouvelles vidéos live de l’artiste ou de son label sont enregistrées à côté, jusqu’à 3 par morceau. Un morceau déjà regardé n’est pas redemandé avant un moment.',
+    videoFilesButton: 'Écrire les fichiers pour serveurs multimédias',
+    videoFilesAgainButton: 'Tout réécrire',
+    videoFilesHint:
+      'Avec « Fichiers pour serveurs multimédias » activé, chaque nouveau clip reçoit son .nfo, son affiche et ses tags. « Écrire les fichiers pour serveurs multimédias » les ajoute aux vidéos enregistrées avant ; « Tout réécrire » les réécrit pour chaque vidéo. YouTube n’est interrogé que pour une vidéo qu’aucune vérification n’a encore lue.',
+    videoFilesWorking: 'Écriture des fichiers pour serveurs multimédias',
+    videoFilesPaused: 'Écriture en pause',
+    videoFilesDone: 'Fichiers écrits',
+    videoFilesCancelled: 'Écriture arrêtée',
+    videoFilesWritten: 'Écrit',
+    videoFilesSkipped: 'Non écrit',
+    stageVideoFiles: 'Écriture des fichiers à côté de la vidéo',
     loadFailed: 'Impossible de charger l’amélioration de la bibliothèque',
   },
   stats: {
@@ -1860,6 +1908,10 @@ export default {
     lyrics: 'Paroles',
     karaoke: 'Karaoké',
     karaokeWindow: 'Ouvrir dans une nouvelle fenêtre',
+    liveVideo: 'Vidéo live',
+    lyricVideo: 'Vidéo lyrics',
+    officialVideo: 'Clip officiel',
+    videos: 'Vidéos',
     karaokeWindowBlocked:
       'Le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pop-up pour Downtify et réessayez.',
     karaokeWaiting:
@@ -2592,6 +2644,17 @@ export default {
     musicVideoArtistsRemove: 'Retirer {name}',
     musicVideoArtistsWatched: 'Dans votre liste de Surveillance',
     musicVideoArtistsTyped: 'Ajouter « {name} »',
+    musicVideoMediaFiles:
+      'Fichiers pour serveurs multimédias (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'À côté de chaque clip : un fichier .nfo et une affiche que lisent Jellyfin, Kodi et Emby, et les tags du titre dans le MP4 (un MKV n’a pas de tags). Avec le nom de fichier par défaut, une vidéo live ou lyric s’appelle « -live » ou « -lyrics », comme Plex l’attend. Ils sont réécrits quand les tags du titre changent. Pour les vidéos enregistrées avant : « Écrire les fichiers pour serveurs multimédias » sur la page Maintenance. Le désactiver garde les fichiers déjà écrits.',
+    musicVideoAddOfficial:
+      'Charger aussi le clip officiel quand seule une vidéo live est enregistrée',
+    musicVideoAddOfficialHint:
+      'Pour un titre studio dont la vidéo enregistrée est une prestation live, la recherche de clips pour les anciens titres sur la page Maintenance cherche aussi son clip officiel et l’enregistre à côté de la vidéo live (renommée « -live »). Le lecteur joue le clip officiel et propose la vidéo live. Désactivé par défaut : cela demande un second téléchargement et l’espace disque correspondant.',
+    musicVideoMoreLive: 'Chercher d’autres vidéos live chaque nuit',
+    musicVideoMoreLiveHint:
+      'Pour les morceaux des artistes de la liste ci-dessus qui ont leur clip : chaque nuit, ils sont recherchés de nouveau sur scène, et les nouvelles vidéos live de l’artiste ou de son label sont enregistrées à côté du clip, jusqu’à 3 vidéos live par morceau, si bien qu’un concert mis en ligne plus tard arrive quand même. Les enregistrements de fans, les playthroughs et les lyric videos restent dehors. Sans artiste dans la liste, rien ne se passe. Désactivé par défaut : chaque vidéo est un téléchargement et prend de la place sur le disque.',
     searchGroup: 'Recherche',
     searchPlaceholder: 'Rechercher dans les paramètres',
     searchLabel: 'Rechercher dans les paramètres',
@@ -3586,6 +3649,32 @@ export default {
       link: 'Lien',
     },
   },
+  chooseVideo: {
+    menu: 'Choisir le clip…',
+    menuAnother: 'Choisir une autre vidéo…',
+    title: 'Choisir le clip',
+    body: 'Choisissez la vidéo de ce titre parmi les résultats de YouTube Music ou avec un lien collé. Une vidéo choisie est gardée telle quelle : les vérifications et les recherches n’y touchent pas.',
+    hasVideo: 'A une vidéo',
+    noVideo: 'Pas encore de vidéo',
+    search: 'Recherche',
+    searchHint: 'Ou collez un lien YouTube.',
+    searchButton: 'Rechercher',
+    results: 'Vidéos au choix',
+    none: 'Rien trouvé. Essayez d’autres mots ou collez un lien.',
+    untitled: 'Vidéo sans titre',
+    open: 'Ouvrir sur YouTube pour vérifier',
+    preview: 'Regarder d’abord',
+    hidePreview: 'Arrêter la lecture',
+    previewFailed: 'Cette vidéo n’a pas pu être lue',
+    official: 'Officiel',
+    otherVersion: 'Autre version',
+    otherLength: 'Dure {video}, le titre {song}',
+    adminOnly: 'Ce titre a déjà une vidéo : seul un admin peut la remplacer.',
+    target: 'À la place de',
+    playing: '{video}, lu en premier',
+    addAnother: 'Aucune : l’ajouter comme autre vidéo',
+    confirm: 'Utiliser cette vidéo',
+  },
   backup: {
     title: 'Sauvegardes',
     hint: 'Les paramètres, chaque suivi avec ses options et la liste de tous les morceaux de la bibliothèque (artiste, titre, album, provenance). Pas les fichiers audio : s’ils sont perdus, une installation restaurée sait quels morceaux elle avait et les télécharge de nouveau.',
@@ -4043,6 +4132,7 @@ export default {
       "Cela ne supprime que le fichier image enregistré — rien d'autre n'est affecté.",
   },
   videos: {
+    live: 'Live',
     watch: 'Regarder {name}',
     watchedShare: 'Vu',
     listen: 'Écouter le titre',

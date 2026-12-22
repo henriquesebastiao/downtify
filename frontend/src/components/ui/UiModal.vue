@@ -3,7 +3,8 @@
     <Transition name="modal" :duration="duration">
       <div
         v-if="open"
-        class="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4"
+        class="fixed inset-0 flex items-end justify-center sm:items-center sm:p-4"
+        :class="above ? 'z-[85]' : 'z-[80]'"
       >
         <div
           class="modal-backdrop absolute inset-0 bg-black/55 backdrop-blur-sm"
@@ -69,6 +70,8 @@ const props = defineProps({
   title: { type: String, required: true },
   description: { type: String, default: '' },
   width: { type: String, default: 'sm:max-w-lg' },
+  // Opened from inside another modal: above it (still under UiDialog).
+  above: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close'])
 

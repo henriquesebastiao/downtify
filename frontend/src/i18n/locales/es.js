@@ -1231,6 +1231,7 @@ export default {
     videoNoMatches: 'Ningún videoclip de la lista coincide.',
     videoNone: 'La lista está vacía.',
     videoWatch: 'Abrir «{name}» en YouTube',
+    videoChoose: 'Elegir el vídeo de {name}',
     videoShowMore: 'Mostrar {count} más',
     videoTooMany:
       'Como máximo {max} canciones a la vez. Desmarca algunas o usa «Descargar todos».',
@@ -1245,10 +1246,57 @@ export default {
     videoLookupNote:
       'Aquí no se descarga ni se cambia nada: la búsqueda solo enumera los videoclips que encuentra. Después eliges cuáles descargar.',
     videoLyric: 'Vídeo con letra',
+    videoBesideLive: 'Junto al vídeo en directo',
     videoArtistsNote:
       'Solo se buscan canciones de los artistas indicados en Ajustes → Descargas y archivos → Videoclips.',
+    music_video_check: 'Revisar videoclips guardados',
+    music_video_checkHint:
+      'Lee el título en YouTube de cada videoclip guardado y enumera los que no son el videoclip de la canción. No se descarga nada.',
+    videoCheckButton: 'Revisar vídeos guardados',
+    videoFlaggedButton: 'Vídeos guardados por revisar ({count})',
+    videoCheckHint:
+      'Un vídeo guardado antes de que se distinguieran los playthroughs y los «official audio» puede ser uno de ellos. «Revisar vídeos guardados» lee el título de cada vídeo guardado en YouTube, los enumera y marca los que son en directo. No se descarga nada.',
+    videoCheckNote:
+      'Aquí no se descarga ni se cambia nada: la revisión solo lee el título de cada vídeo guardado en YouTube. Después decides qué pasa con los que enumera.',
+    videoCheckWorking: 'Revisando videoclips guardados',
+    videoCheckPaused: 'Revisión en pausa',
+    videoCheckDone: 'Revisión terminada',
+    videoCheckCancelled: 'Revisión detenida',
+    videoCheckChecked: 'Revisado',
+    videoCheckSkipped: 'Sin revisar',
+    videoFlaggedTitle: 'Vídeos guardados por revisar',
+    videoFlaggedHint:
+      'Según su título en YouTube, ninguno de estos es el videoclip de la canción. Quítalo, quítalo y busca otro, o consérvalo tal como está.',
+    videoFlaggedOther: 'Playthrough o similar',
+    videoFlaggedAudio: 'Solo audio',
+    videoFlaggedNone: 'Nada que revisar.',
+    videoKeep: 'Conservar',
+    videoRemove: 'Quitar vídeo',
+    videoLookAgain: 'Buscar otro ({count})',
+    videoLive: 'En directo',
     stageVideoLookup: 'Buscando videoclip',
     stageVideoDownload: 'Descargando el videoclip',
+    stageVideoCheck: 'Leyendo el título del vídeo',
+    music_video_files: 'Escribir archivos para servidores multimedia',
+    music_video_filesHint:
+      'Escribe el .nfo, el póster y las etiquetas junto a cada videoclip guardado, para Plex, Jellyfin y Kodi. No se descarga nada.',
+    music_video_live: 'Buscar más vídeos en directo',
+    music_video_liveHint:
+      'Busca de nuevo en directo cada canción de los artistas de la lista que tiene su videoclip y guarda los vídeos en directo nuevos junto a ella, hasta 3 por canción.',
+    videoLiveButton: 'Buscar más vídeos en directo',
+    videoLiveHint:
+      'Hace ahora lo que hace la búsqueda nocturna: hasta 100 canciones de los artistas de la lista que tienen su vídeo se buscan en directo, y los vídeos en directo nuevos del artista o de su sello se guardan junto a ellas, hasta 3 por canción. Una canción ya revisada no se vuelve a consultar durante un tiempo.',
+    videoFilesButton: 'Escribir archivos para servidores multimedia',
+    videoFilesAgainButton: 'Volver a escribir todos',
+    videoFilesHint:
+      'Con «Archivos para servidores multimedia» activado, cada videoclip nuevo recibe su .nfo, su póster y sus etiquetas. «Escribir archivos para servidores multimedia» los añade a los vídeos guardados antes; «Volver a escribir todos» los reescribe para cada vídeo. Solo se pregunta a YouTube por un vídeo que ninguna revisión ha leído aún.',
+    videoFilesWorking: 'Escribiendo archivos para servidores multimedia',
+    videoFilesPaused: 'Escritura en pausa',
+    videoFilesDone: 'Archivos escritos',
+    videoFilesCancelled: 'Escritura detenida',
+    videoFilesWritten: 'Escrito',
+    videoFilesSkipped: 'No escrito',
+    stageVideoFiles: 'Escribiendo los archivos junto al vídeo',
     loadFailed: 'No se pudo cargar la mejora de la biblioteca',
   },
   stats: {
@@ -1838,6 +1886,10 @@ export default {
     lyrics: 'Letra',
     karaoke: 'Karaoke',
     karaokeWindow: 'Abrir en una ventana nueva',
+    liveVideo: 'Vídeo en directo',
+    lyricVideo: 'Vídeo con letra',
+    officialVideo: 'Vídeo oficial',
+    videos: 'Vídeos',
     karaokeWindowBlocked:
       'El navegador bloqueó la ventana nueva. Permite las ventanas emergentes para Downtify e inténtalo de nuevo.',
     karaokeWaiting:
@@ -2568,6 +2620,17 @@ export default {
     musicVideoArtistsRemove: 'Quitar a {name}',
     musicVideoArtistsWatched: 'De tu lista de Monitor',
     musicVideoArtistsTyped: 'Añadir «{name}»',
+    musicVideoMediaFiles:
+      'Archivos para servidores multimedia (Plex, Jellyfin, Kodi)',
+    musicVideoMediaFilesHint:
+      'Junto a cada videoclip: un archivo .nfo y un póster que leen Jellyfin, Kodi y Emby, y las etiquetas de la canción dentro del MP4 (un MKV no recibe etiquetas). Con el nombre de archivo predeterminado, un vídeo en directo o con letra se llama «-live» o «-lyrics», como espera Plex. Se reescriben cuando cambian las etiquetas de la canción. Para los vídeos guardados antes, usa «Escribir archivos para servidores multimedia» en la página Mantenimiento. Al desactivarlo se conservan los archivos ya escritos.',
+    musicVideoAddOfficial:
+      'Cargar también el vídeo oficial cuando solo hay uno en directo',
+    musicVideoAddOfficialHint:
+      'Para una canción de estudio cuyo vídeo guardado es una actuación en directo, la búsqueda de videoclips para canciones anteriores en la página Mantenimiento también busca su vídeo oficial y lo guarda junto al de directo (renombrado «-live»). El reproductor pone el oficial y ofrece el de directo. Desactivado por defecto: supone una segunda descarga y su espacio en disco.',
+    musicVideoMoreLive: 'Buscar más vídeos en directo cada noche',
+    musicVideoMoreLiveHint:
+      'Para canciones de los artistas de la lista de arriba que ya tienen su videoclip: cada noche se buscan de nuevo en directo y los vídeos en directo nuevos del artista o de su sello se guardan junto al vídeo, hasta 3 vídeos en directo por canción, así que también llega un concierto subido más tarde. Las grabaciones de fans, los playthroughs y los lyric videos quedan fuera. Sin ningún artista en la lista no pasa nada. Desactivado por defecto: cada vídeo es una descarga y ocupa espacio en disco.',
     searchGroup: 'Búsqueda',
     searchPlaceholder: 'Buscar en ajustes',
     searchLabel: 'Buscar en ajustes',
@@ -3556,6 +3619,32 @@ export default {
       link: 'Enlace',
     },
   },
+  chooseVideo: {
+    menu: 'Elegir videoclip…',
+    menuAnother: 'Elegir otro vídeo…',
+    title: 'Elegir videoclip',
+    body: 'Elige el vídeo de esta canción entre los resultados de YouTube Music o con un enlace que pegues. Un vídeo elegido se queda como está: las revisiones y búsquedas no lo tocan.',
+    hasVideo: 'Tiene vídeo',
+    noVideo: 'Aún sin vídeo',
+    search: 'Buscar',
+    searchHint: 'O pega un enlace de YouTube.',
+    searchButton: 'Buscar',
+    results: 'Vídeos para elegir',
+    none: 'No se encontró nada. Prueba otras palabras o pega un enlace.',
+    untitled: 'Vídeo sin título',
+    open: 'Abrir en YouTube para comprobar',
+    preview: 'Ver primero',
+    hidePreview: 'Dejar de ver',
+    previewFailed: 'Este vídeo no se reprodujo',
+    official: 'Oficial',
+    otherVersion: 'Otra versión',
+    otherLength: 'Dura {video}, la canción {song}',
+    adminOnly: 'Esta canción ya tiene vídeo: solo un admin puede reemplazarlo.',
+    target: 'En lugar de',
+    playing: '{video}, el que suena primero',
+    addAnother: 'Ninguno: añadirlo como otro vídeo',
+    confirm: 'Usar este vídeo',
+  },
   backup: {
     title: 'Copias de seguridad',
     hint: 'Los ajustes, cada seguimiento con sus opciones y una lista de todas las canciones de la biblioteca (artista, título, álbum, de dónde vino). No los archivos de música: si se pierden, una instalación restaurada sabe qué canciones tenía y las vuelve a descargar.',
@@ -4013,6 +4102,7 @@ export default {
       'Esto solo elimina el archivo de imagen guardado — nada más se ve afectado.',
   },
   videos: {
+    live: 'En directo',
     watch: 'Ver {name}',
     watchedShare: 'Visto',
     listen: 'Escuchar la canción',

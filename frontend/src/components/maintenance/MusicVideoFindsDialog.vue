@@ -117,11 +117,17 @@
                   </span>
                 </template>
               </label>
+              <UiBadge v-if="group.video.kind === 'live'" tone="neutral">
+                {{ t('upgrade.videoLive') }}
+              </UiBadge>
               <UiBadge v-if="group.video.kind === 'lyric'" tone="neutral">
                 {{ t('upgrade.videoLyric') }}
               </UiBadge>
               <UiBadge v-if="group.video.official" tone="accent">
                 {{ t('search.videoOfficial') }}
+              </UiBadge>
+              <UiBadge v-if="besideLive(group)" tone="neutral">
+                {{ t('upgrade.videoBesideLive') }}
               </UiBadge>
               <a
                 :href="`https://www.youtube.com/watch?v=${group.video.video_id}`"
@@ -219,6 +225,7 @@ import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import { formatDuration } from '/src/lib/format'
 import {
   MAX_PICKED_VIDEOS,
+  besideLive,
   downloadsFor,
   filterVideoFinds,
   groupVideoFinds,

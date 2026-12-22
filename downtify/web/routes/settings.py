@@ -376,7 +376,13 @@ async def update_settings_endpoint(
                 })
             elif key == 'lyrics_lrc_beside':
                 state.settings[key] = lyrics.coerce_bool(raw_value, True)
-            elif key in {'download_music_videos', 'music_video_lyric_videos'}:
+            elif key in {
+                'download_music_videos',
+                'music_video_lyric_videos',
+                'music_video_media_files',
+                'music_video_add_official',
+                'music_video_more_live',
+            }:
                 state.settings[key] = raw_value is True
             elif key == 'music_video_artists':
                 state.settings[key] = music_video.clean_artists(raw_value)

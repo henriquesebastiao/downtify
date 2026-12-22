@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
 import threading
 from collections import Counter
 from collections.abc import Awaitable
@@ -25,7 +26,7 @@ from downtify.auth.storage_quota import (
     QuotaExceededError,
 )
 from downtify.discovery import artist_profile
-from downtify.downloads import disk_guard, music_video
+from downtify.downloads import disk_guard, music_video, music_video_files
 from downtify.downloads.downloader import (
     DOWNLOAD_EXECUTOR,
     NoAudioMatchError,
@@ -53,6 +54,7 @@ from downtify.library.catalog import (
     resolve_library_file,
     resolve_library_video,
 )
+from downtify.library.metadata import read_audio_metadata
 from downtify.library.paths import (
     library_stored_path,
     locate_library_file,
@@ -81,6 +83,8 @@ from downtify.sources.slskd import (
     SlskdClient,
 )
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
+from downtify.tagging.cover_art import extract_cover_art
+from downtify.upgrade import runner as library_upgrade
 
 
 def after_download(song: dict[str, Any], filename: str) -> None:
@@ -1215,32 +1219,57 @@ def _fetch_music_video(song: dict[str, Any], stored: str) -> Optional[str]:
             return None
         chosen = music_video.valid_video_id(song.get('music_video_id'))
         if chosen:
-            return _fetch_chosen_video(song, stored, full, chosen)
-        return music_video.fetch_for_track(
-            song=song,
-            stored=stored,
-            full=full,
-            downloader=downloader,
-            store=store,
-            settings=state.settings,
-            stored_of=lambda path: library_stored_path(
-                path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
-            ),
-            resolve_video=lambda video: resolve_library_video(video, ctx),
-        )
+            video = _fetch_chosen_video(song, stored, full, chosen)
+        else:
+            video = music_video.fetch_for_track(
+                song=song,
+                stored=stored,
+                full=full,
+                downloader=downloader,
+                store=store,
+                settings=state.settings,
+                stored_of=lambda path: library_stored_path(
+                    path, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+                ),
+                resolve_video=lambda video: resolve_library_video(video, ctx),
+            )
+        if video:
+            write_media_files(stored, ask=True)
+            return store.get(stored) or video
+        return video
     except Exception as exc:
         logger.warning('Could not save the music video of {}: {}', stored, exc)
         return None
 
 
 def _fetch_chosen_video(
-    song: dict[str, Any], stored: str, full: Path, video_id: str
+    song: dict[str, Any],
+    stored: str,
+    full: Path,
+    video_id: str,
+    *,
+    target: str = '',
 ) -> Optional[str]:
-    """Blocking: save the hand-picked video *video_id* as the music
-    video of the library song *stored* (at *full*)."""
+    """Blocking: save the hand-picked video *video_id* for the library
+    song *stored* (at *full*), in place of the video *target* names
+    (:func:`music_video.fetch_chosen`). Another video is named for what
+    its YouTube title says it is (network)."""
 
+    kind = title = ''
+    if target:
+        title = music_video.youtube_title(video_id)
+        kind = (
+            music_video.title_kind(
+                title, song.get('name'), names=[song.get('artist')]
+            )
+            if title
+            else ''
+        )
     ctx = app_state.library_context()
     return music_video.fetch_chosen(
+        target=target,
+        kind=kind,
+        video_title=title,
         video_id=video_id,
         song=song,
         stored=stored,
@@ -1283,13 +1312,14 @@ def _looks_up_video_for(song: dict[str, Any]) -> bool:
 
 
 async def save_chosen_music_video(
-    entry: dict[str, Any], video_id: str
+    entry: dict[str, Any], video_id: str, *, target: str = ''
 ) -> Optional[str]:
-    """Save the video *video_id* as the music video of the library song
-    *entry* (a listing row) and wait for it: the video's library path,
-    ``None`` when YouTube gave no file. Raises what the download raised
-    (yt-dlp errors) and :class:`LookupError` when the song's file is
-    gone."""
+    """Save the video *video_id* for the library song *entry* (a listing
+    row) - in place of the video it plays, or as *target* says
+    (:func:`music_video.fetch_chosen`) - and wait for it: the video's
+    library path, ``None`` when YouTube gave no file. Raises what the
+    download raised (yt-dlp errors) and :class:`LookupError` when the
+    song's file or the video *target* names is gone."""
 
     stored = str(entry.get('file') or '').replace('\\', '/')
     if state.downloader is None or state.music_videos is None:
@@ -1309,9 +1339,258 @@ async def save_chosen_music_video(
     future = music_video.submit_chosen(
         stored,
         video_id,
-        lambda: _fetch_chosen_video(song, stored, full, video_id),
+        lambda: _fetch_chosen_video(
+            song, stored, full, video_id, target=target
+        ),
     )
     return await asyncio.wrap_future(future)
+
+
+def note_chosen_video(
+    stored: str, video_id: str, song: dict[str, Any], *, target: str = ''
+) -> None:
+    """Blocking: the video *video_id* was chosen by hand for the library
+    song *stored* (*song*: its listing row) and is saved. Keep it as it
+    is: note what its YouTube title says it is (network), so a check
+    never lists it; drop the song's pending find, so *Download all*
+    doesn't replace it; and mark the song looked up and checked. Another
+    of the song's videos (*target*) was noted as it was saved: only its
+    media server files are left. Never raises: the video is saved either
+    way."""
+
+    store = state.music_videos
+    if store is None:
+        return
+    if target:
+        try:
+            if store.video_id(stored) == video_id:
+                # It took the first place (an official video): a video
+                # found and waiting for *Download all* must not replace it.
+                store.forget_finds([stored])
+        except Exception:
+            logger.opt(exception=True).warning(
+                'Could not note the added music video of {}', stored
+            )
+        write_media_files(stored)
+        return
+    try:
+        title = music_video.youtube_title(video_id)
+        kind = (
+            music_video.title_kind(
+                title, song.get('title'), names=[song.get('artist')]
+            )
+            if title
+            else ''
+        )
+        store.chosen(stored, kind, title)
+        store.forget_finds([stored])
+        runner = state.upgrade_runner
+        if runner is not None:
+            runner.db.record_checks(
+                [
+                    (
+                        stored,
+                        [
+                            library_upgrade.CHECK_VIDEO,
+                            library_upgrade.CHECK_VIDEO_TITLE,
+                        ],
+                    )
+                ],
+                app_version=runner.deps.version,
+            )
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not note the chosen music video of {}', stored
+        )
+    write_media_files(stored, ask=True)
+
+
+#: One writer at a time: songs sharing a video share its MP4 tags.
+_MEDIA_FILES_LOCK = threading.Lock()
+
+
+def write_media_files(stored: str, *, ask: bool = False) -> str:
+    """Blocking: with *Files for media servers* on
+    (``music_video_media_files``), write the files media servers read
+    next to the library song *stored*'s music video - its ``.nfo`` and
+    poster, and the song's tags in the MP4 - after renaming a live or
+    lyric video to Plex's name for it (only with the default video name).
+    Run whenever the video is saved and whenever the song's tags change;
+    what already says so is left alone.
+
+    *ask*: YouTube may be asked for the video's title when nothing has
+    said yet what the video is - for a video just saved and by the
+    Maintenance run, never on a tag edit (an answer YouTube doesn't give
+    would be waited for on every edit). Asked before the files are
+    written, so other songs' writes don't wait for it.
+
+    What came of the MP4 tags (``music_video_files.TAGGED``,
+    ``NOT_TAGGED``, ``TAG_FAILED``), ``''`` when nothing was written;
+    never raises."""
+
+    store = state.music_videos
+    if store is None or not state.settings.get('music_video_media_files'):
+        return ''
+    try:
+        if ask:
+            _learn_kind(store, stored)
+        with _MEDIA_FILES_LOCK:
+            return _write_media_files(store, stored)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not write the media server files of {}', stored
+        )
+        return ''
+
+
+def _song_file(stored: str) -> Optional[Path]:
+    ctx = app_state.library_context()
+    return locate_library_file(
+        stored, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+    )
+
+
+def _write_media_files(store: Any, stored: str) -> str:
+    row = store.saved(stored)
+    if row is None:
+        return ''
+    ctx = app_state.library_context()
+    song = _song_file(stored)
+    video = resolve_library_video(row['video'], ctx)
+    if song is None or video is None:
+        return ''
+    meta = read_audio_metadata(song)
+    artists = [str(a) for a in meta.get('artists') or [] if a]
+    info = music_video_files.VideoInfo(
+        title=str(meta.get('title') or song.stem),
+        artists=tuple(artists or [str(meta.get('artist') or '')]),
+        album=str(meta.get('album') or ''),
+        year=str(meta.get('year') or '')[:4],
+        kind=row['kind'],
+        video_id=row['video_id'],
+        seconds=0,
+        genre=str(meta.get('genre') or ''),
+    )
+    video = _plex_named(store, stored, video, info.kind, ctx)
+    cover = extract_cover_art(song)[0]
+    tagged = _write_video_files(store, video, info, cover, row, ctx)
+    # The song's other videos (the live one beside the official video)
+    # are named for their kind already.
+    for extra in store.extras(stored):
+        path = resolve_library_video(extra['video'], ctx)
+        if path is None:
+            continue
+        other = dataclasses.replace(
+            info, kind=extra['kind'], video_id=extra['video_id']
+        )
+        if _write_video_files(store, path, other, cover, extra, ctx) == (
+            music_video_files.TAG_FAILED
+        ):
+            tagged = music_video_files.TAG_FAILED
+    return tagged
+
+
+def _write_video_files(
+    store: Any,
+    video: Path,
+    info: Any,
+    cover: Optional[bytes],
+    row: dict[str, str],
+    ctx: Any,
+) -> str:
+    """*video*'s MP4 tags (and those of its hard links), then its .nfo
+    and poster; what came of the tags."""
+
+    tagged = music_video_files.tag_video(
+        video, info, cover, links=_shared_with(store, row['video_id'], ctx)
+    )
+    # After the tags: they change the file the poster is taken from.
+    poster, seconds = _poster_of(video, row['crop'])
+    music_video_files.write_sidecars(
+        video, dataclasses.replace(info, seconds=seconds), poster
+    )
+    return tagged
+
+
+def _shared_with(store: Any, video_id: str, ctx: Any) -> list[Path]:
+    """The videos other songs saved of *video_id* - hard links to this
+    one, when it was shared (:func:`music_video.saved_copy`)."""
+
+    paths = (
+        resolve_library_video(row['video'], ctx)
+        for row in store.saved_as(video_id)
+    )
+    return [path for path in paths if path is not None]
+
+
+def _learn_kind(store: Any, stored: str) -> None:
+    """When nothing has said yet what *stored*'s video is, ask YouTube
+    for its title and note what it says, as the check would."""
+
+    row = store.saved(stored)
+    if row is None or row['kind'] or not row['video_id']:
+        return
+    title = music_video.youtube_title(row['video_id'])
+    if not title:
+        return
+    song = _song_file(stored)
+    meta = read_audio_metadata(song) if song is not None else {}
+    kind = music_video.title_kind(
+        title, meta.get('title'), names=meta.get('artists') or []
+    )
+    store.review(stored, kind, title)
+
+
+def _plex_named(
+    store: Any, stored: str, video: Path, kind: str, ctx: Any
+) -> Path:
+    """*video* under Plex's name for a video of *kind* (``-live``,
+    ``-lyrics``), when it carries the default name; its old files for
+    media servers go, and the song's row follows."""
+
+    template = music_video.clean_template(
+        state.settings.get('music_video_name')
+    )
+    name = music_video_files.plex_name(video.stem, kind)
+    if template != music_video.DEFAULT_NAME or name == video.stem:
+        return video
+    target = video.with_name(f'{name}{video.suffix}')
+    if target.exists() or _named_by_another(store, stored):
+        return video
+    music_video_files.remove_files(video)
+    video.replace(target)
+    store.move(
+        stored,
+        library_stored_path(
+            target, ctx.download_dir, ctx.slskd_dir, ctx.extra_dirs
+        ),
+    )
+    logger.info('Music video renamed for Plex: {}', target.name)
+    return target
+
+
+def _named_by_another(store: Any, stored: str) -> bool:
+    """Another song's row names the very file *stored*'s does (two songs
+    of one name in a folder): renamed, that song would lose its video."""
+
+    video = store.get(stored)
+    return any(
+        row['video'] == video and row['file'] != stored for row in store.all()
+    )
+
+
+def _poster_of(video: Path, crop: str) -> tuple[Optional[bytes], int]:
+    """*video*'s poster (JPEG bytes) and its length in seconds, from the
+    poster cache the Videos tab uses; ``(None, 0)`` without one."""
+
+    posters = state.video_posters
+    if posters is None:
+        return None, 0
+    made = posters.poster(video, music_video.parse_crop(crop))
+    if made is None:
+        return None, 0
+    info = posters.info(video) or {}
+    return made.read_bytes(), round(float(info.get('duration') or 0))
 
 
 def global_queue_status() -> dict[str, Any]:
