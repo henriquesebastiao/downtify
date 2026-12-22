@@ -45,6 +45,14 @@ The same rules as the rest of the page apply: what counts as a play, and the sam
 Downtify keeps the songs you play since version 3.15.0. A year your history starts in says **Since** the day of your first play rather than pretending to be complete, and earlier years have no plays.
 :::
 
+### Play your year
+
+**Play my year** plays the year as a full-screen story: your minutes, your months, your top artist, the top five artists, songs and albums, when you listen, a playful *listening personality*, and your image to save or share at the end. The button is there once a year has 10 plays.
+
+Tap or click the right side for the next slide and the left side for the one before; hold to pause. On a keyboard, use the arrow keys, `Space` to pause and `Esc` to close. With reduced motion turned on in your system, the slides don't animate.
+
+The slides come from [Rewind](https://github.com/giomustcode/navidrome-rewind), an open source project under the MIT licence, with your numbers and in Downtify's languages. Nothing is loaded from Rewind while you use Downtify; a weekly check in the Downtify repository proposes its updates for a coming version.
+
 ### Share your year
 
 **Share** makes an image of your year: your top artist's picture, your top five artists and songs, your minutes listened and your top genre, in the app's accent colour, as a phone **Story** (1080 × 1920) or a **Square** (1080 × 1080). **Save image** downloads it as `downtify-2026.png`; on a phone that can share files, **Share** opens the share sheet.
@@ -65,6 +73,19 @@ A song counts once per play, after **half of it** (or **four minutes**, for long
 ::: info Listening stats start with this version
 Downtify only kept a count per artist for Discover before, not which songs you played, so plays count from the day you update. Until your first counted play the page says so, and the listening sections stay empty. Downloads go back further (see below).
 :::
+
+## Plays from Navidrome
+
+If you also listen in Navidrome, or in an app connected to it, Downtify can count those plays too. An admin turns on **Count my Navidrome plays** on the **Stats** page; it shows once Navidrome is set up under **Settings → Navidrome**.
+
+- **It needs Navidrome 0.64 or newer.** Navidrome has kept the date of each play since version 0.59, so older plays can't be placed in a year and aren't added.
+- **It reads the plays of one Navidrome user**, the one whose login is in Settings, and adds them to the stats of the admin who turned it on. Other accounts are not touched.
+- **Every 30 minutes**, or at once with **Check now**. The first time, it adds everything Navidrome has kept.
+- **No play counts twice.** A song you played in Downtify that also reached Navidrome within two minutes counts once.
+- **They count in Stats and Your year in music only.** Discover doesn't learn from them, and they aren't sent on to ListenBrainz.
+- **Navidrome decides what is a play**, by its own rule rather than the one above.
+
+Turning it off keeps the plays already added. **Clear statistics** removes them, and they don't come back: only plays made after that are added.
 
 ## What counts as a download
 
@@ -87,8 +108,7 @@ Your plays are kept until you clear them, so the yearly and all-time numbers sta
 
 - **Private.** Each account sees only its own stats. An admin has their own page like everyone else and can't open anyone else's.
 - **Web app only for now.** The mobile apps count plays, but don't show this page yet.
-- **No Navidrome plays.** Plays made in a Navidrome client aren't counted here.
 
 ## API
 
-The web app uses [`GET /api/stats`](../api-reference.md#get-apistats), [`GET /api/stats/year`](../api-reference.md#get-apistatsyear), [`POST /api/stats/listens`](../api-reference.md#post-apistatslistens) and [`DELETE /api/stats/listens`](../api-reference.md#delete-apistatslistens); plays of library songs come in through [`POST /api/discover/listens`](../api-reference.md#post-apidiscoverlistens). They need a signed-in browser and only ever read or change the caller's own stats.
+The web app uses [`GET /api/stats`](../api-reference.md#get-apistats), [`GET /api/stats/year`](../api-reference.md#get-apistatsyear), [`POST /api/stats/listens`](../api-reference.md#post-apistatslistens) and [`DELETE /api/stats/listens`](../api-reference.md#delete-apistatslistens); plays of library songs come in through [`POST /api/discover/listens`](../api-reference.md#post-apidiscoverlistens). They need a signed-in browser and only ever read or change the caller's own stats. Admins turn on the plays from Navidrome with [`PATCH /api/stats/navidrome`](../api-reference.md#patch-apistatsnavidrome).

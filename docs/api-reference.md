@@ -3246,7 +3246,16 @@ The signed-in account's [Your year in music](features/stats.md#your-year-in-musi
       }
     ]
   },
-  "streak": { "days": 52, "first": "2026-06-01", "last": "2026-07-22" }
+  "streak": { "days": 52, "first": "2026-06-01", "last": "2026-07-22" },
+  "active_days": 214,
+  "hours": [12, 4, 0, 0, 0, 0, 9, 41, 88, 73, 60, 52, 70, 81, 90, 94, 101, 130, 162, 171, 158, 124, 82, 41],
+  "weekdays": [201, 260, 244, 239, 251, 246, 202],
+  "on_repeat": {
+    "title": "Kiara",
+    "artist": "Bonobo",
+    "plays": 9,
+    "date": "2026-04-18"
+  }
 }
 ```
 
@@ -3254,8 +3263,9 @@ The signed-in account's [Your year in music](features/stats.md#your-year-in-musi
 - `totals`: plays, the songs' lengths added up (`seconds`), and how many different songs, artists and albums. The top lists hold 5 entries each, ranked and grouped as in `GET /api/stats`; `cover_file` is a library file whose embedded cover shows the song, album or artist ([`GET /cover`](#get-cover)), `null` when the library has none (or only songs hidden from the caller). `genres`, `other_genres` and `no_genre` as in `GET /api/stats`.
 - `months`: 12 entries, January first. `busiest_day`: the day with the most plays (then the most listened, then the earliest). `first_song`: the year's first play, with the viewer's `date`. `streak`: the longest run of consecutive days with a play (the earliest of equally long ones). Each is `null` in a year without plays.
 - `new_artists`: the artists whose first play ever, in the account's whole history, is in the year: how many, and the 5 played most that year.
+- `active_days`: how many days had a play. `hours`: 24 entries, the plays in each hour of the viewer's day from midnight. `weekdays`: 7 entries, **Sunday first**. `on_repeat`: the song played most often within one day, from 3 plays, else `null`.
 
-The share image is drawn by the page itself; nothing about it reaches the server.
+The share image and the story are drawn by the page itself; nothing about it reaches the server.
 
 ---
 
@@ -3285,7 +3295,51 @@ Text is cut to 300 characters. `400` for a missing artist or title, a field of t
 
 **Clear statistics**: forget the account's play history. Its downloads, and Discover's listen counts ([`DELETE /api/discover/listens`](#delete-apidiscoverlistens)), stay as they are.
 
+Plays added from Navidrome go too, and aren't added again.
+
 **Response:** `{ "cleared": 212 }`
+
+---
+
+### `GET /api/stats/navidrome`
+
+Admins only. Whether the plays made in Navidrome are added to the caller's play history (see [Plays from Navidrome](features/stats.md#plays-from-navidrome)).
+
+**Response:**
+
+```json
+{
+  "configured": true,
+  "enabled": true,
+  "other_account": false,
+  "navidrome_user": "maria",
+  "syncing": false,
+  "last_checked": "2026-12-20T18:30:00+00:00",
+  "added": 1204,
+  "error": ""
+}
+```
+
+- `configured`: Navidrome is set up in Settings. `other_account`: another admin already counts the plays of this login. `added`: how many plays were added since it was turned on.
+- `error`: why the last check failed: `unreachable`, `login` (refused), `too_old` (needs Navidrome 0.64), `bad_answer` or `not_set_up`; `""` when it worked.
+
+---
+
+### `PATCH /api/stats/navidrome`
+
+Admins only. Turn it on or off for the caller's own account.
+
+**Request body:** `{ "enabled": true }`
+
+**Response:** as for [`GET /api/stats/navidrome`](#get-apistatsnavidrome). `400` when Navidrome isn't set up, `409` when another account counts these plays. Turning it off keeps the plays already added.
+
+---
+
+### `POST /api/stats/navidrome/sync`
+
+Admins only. Add the new plays now instead of at the next check, which runs every 30 minutes. The first one reads everything Navidrome kept and may take a while.
+
+**Response:** as for [`GET /api/stats/navidrome`](#get-apistatsnavidrome), with `new`: how many plays were added. `409` when it is turned off.
 
 ---
 
