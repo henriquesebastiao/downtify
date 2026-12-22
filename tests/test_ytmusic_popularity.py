@@ -73,16 +73,21 @@ def counts(fake, cancelled=lambda: False):
     ), sleeps
 
 
-def album_hit(browse_id, title, *artists):
+def album_hit(browse_id, title, *artists, kind='Album'):
     return {
         'browseId': browse_id,
         'title': title,
+        'type': kind,
         'artists': [{'name': a} for a in artists],
     }
 
 
-def track(title, views):
-    return {'title': title, 'views': views}
+def track(title, views, *artists):
+    return {
+        'title': title,
+        'views': views,
+        'artists': [{'name': a} for a in artists],
+    }
 
 
 def song_hit(title, views, seconds=200, artist='Drake'):
@@ -158,7 +163,8 @@ def test_album_reads_every_track_in_two_requests():
         },
     )
     plays, _ = counts(fake)
-    assert plays.album('Drake', 'Views', ['One Dance', 'Hype']) == {
+    songs = [('One Dance', 'Drake'), ('Hype', 'Drake')]
+    assert plays.album('Drake', 'Views', songs) == {
         pop.title_key('One Dance'): 2_100_000_000,
         pop.title_key('Hype'): 90_000_000,
     }
@@ -173,11 +179,99 @@ def test_album_by_another_artist_needs_half_the_titles(shared, found):
             ('albums', 'Pritam Film'): [album_hit('b1', 'Film', 'Arijit')]
         },
         albums={
-            'b1': {'tracks': [track(t, '5M plays') for t in titles[:shared]]}
+            'b1': {
+                'tracks': [
+                    track(t, '5M plays', 'Pritam', 'Arijit')
+                    for t in titles[:shared]
+                ]
+            }
         },
     )
     plays, _ = counts(fake)
-    assert bool(plays.album('Pritam', 'Film', titles)) is found
+    songs = [(title, 'Arijit') for title in titles]
+    assert bool(plays.album('Pritam', 'Film', songs)) is found
+
+
+def test_a_cover_with_the_albums_name_is_not_the_album():
+    # The artist's own single isn't among the results.
+    fake = FakeYTM(
+        searches={
+            ('albums', 'Gotye Used to Know'): [
+                album_hit('b1', 'Used to Know', 'Kevin', kind='Single')
+            ]
+        },
+        albums={'b1': {'tracks': [track('Used to Know', '511K', 'Kevin')]}},
+    )
+    plays, _ = counts(fake)
+    songs = [('Used to Know', 'Gotye')]
+    assert plays.album('Gotye', 'Used to Know', songs) == {}
+
+
+def test_a_single_is_left_to_the_song_search():
+    # An artist can have several singles of one song (a live one, a
+    # re-upload); the search finds the most played.
+    fake = FakeYTM(
+        searches={
+            ('albums', 'Cohen Hallelujah'): [
+                album_hit('b1', 'Hallelujah', 'Cohen', kind='Single')
+            ]
+        },
+        albums={'b1': {'tracks': [track('Hallelujah', '179K', 'Cohen')]}},
+    )
+    plays, _ = counts(fake)
+    songs = [('Hallelujah', 'Cohen')]
+    assert plays.album('Cohen', 'Hallelujah', songs) == {}
+    assert ('album', 'b1') not in fake.calls
+
+
+@pytest.mark.parametrize('library', [['Dil'], ['Dil', 'Kabira', 'Ilahi']])
+def test_a_small_reupload_does_not_hide_the_film_album(library):
+    fake = FakeYTM(
+        searches={
+            ('albums', 'Pritam Film'): [
+                album_hit('b1', 'Film', 'Pritam', kind='Single'),
+                album_hit('b2', 'Film', 'Various Artists'),
+            ]
+        },
+        albums={
+            'b1': {'tracks': [track('Dil', '29K plays', 'Pritam')]},
+            'b2': {
+                'tracks': [
+                    track('Dil', '637M plays', 'Pritam', 'Benny'),
+                    track('Kabira', '771M plays', 'Pritam', 'Rekha'),
+                    track('Ilahi', '343M plays', 'Pritam', 'Arijit'),
+                ]
+            },
+        },
+    )
+    plays, _ = counts(fake)
+    found = plays.album('Pritam', 'Film', [(t, 'Benny') for t in library])
+    assert found[pop.title_key('Dil')] == 637_000_000
+
+
+def test_a_compilation_is_checked_song_by_song():
+    # "Various Artists" names nobody: a same-named compilation of
+    # covers isn't the library's.
+    songs = [('bad guy', 'Billie'), ('Hello', 'Adele')]
+    fake = FakeYTM(
+        searches={
+            ('albums', 'Various Artists Hits'): [
+                album_hit('b1', 'Hits', 'Various Artists')
+            ]
+        },
+        albums={
+            'b1': {
+                'tracks': [
+                    track('bad guy', '5K plays', 'Cover Band'),
+                    track('Hello', '2B plays', 'Adele'),
+                ]
+            }
+        },
+    )
+    plays, _ = counts(fake)
+    assert plays.album('Various Artists', 'Hits', songs) == {
+        pop.title_key('Hello'): 2_000_000_000
+    }
 
 
 def test_remix_does_not_lend_its_plays():
@@ -193,7 +287,9 @@ def test_remix_does_not_lend_its_plays():
         },
     )
     plays, _ = counts(fake)
-    found = plays.album('Drake', 'X', ['Song', 'Song (Remix)'])
+    found = plays.album(
+        'Drake', 'X', [('Song', 'Drake'), ('Song (Remix)', 'Drake')]
+    )
     assert found[pop.title_key('Song')] == 100
     assert found[pop.title_key('Song (Remix)')] == 900
 
@@ -301,7 +397,7 @@ def test_one_bad_album_is_skipped_while_youtube_answers():
         albums={'b1': BUSY},
     )
     plays, sleeps = counts(fake)
-    assert plays.album('Drake', 'Views', ['Hype']) == {}
+    assert plays.album('Drake', 'Views', [('Hype', 'Drake')]) == {}
     assert 15.0 not in sleeps
 
 
@@ -328,9 +424,9 @@ def test_twenty_unreadable_answers_stop_the_run():
         fake.albums[f'b{i}'] = KeyError('contents')
     plays, _ = counts(fake)
     for i in range(19):
-        assert plays.album('Drake', f'A{i}', ['x']) == {}
+        assert plays.album('Drake', f'A{i}', [('x', 'Drake')]) == {}
     with pytest.raises(pop.YTMusicUnavailable):
-        plays.album('Drake', 'A19', ['x'])
+        plays.album('Drake', 'A19', [('x', 'Drake')])
 
 
 def test_a_readable_answer_starts_the_count_again():

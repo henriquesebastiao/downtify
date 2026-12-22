@@ -40,9 +40,12 @@ LENGTH_TOLERANCE = 10
 #: This many unreadable answers in a row to the same kind of request
 #: mean YouTube Music changed its pages, not that one item is odd.
 UNREADABLE_LIMIT = 20
-#: Albums with the right title but another artist that are opened to
-#: compare their tracks.
+#: Albums with the right title that are opened: by the artist, and by
+#: others (to compare their tracks).
+_OWN_ALBUMS = 3
 _OTHER_ARTIST_ALBUMS = 2
+#: Album artists that name nobody.
+_VARIOUS = ('various', 'various artists')
 
 #: A search YouTube Music always answers. When one request keeps
 #: failing, it tells "YouTube Music is down" from "not this one".
@@ -137,6 +140,12 @@ def same_artist(wanted: str, names: list[str]) -> bool:
     return False
 
 
+def is_various(artist: str) -> bool:
+    """Whether *artist* stands for a compilation, not for somebody."""
+
+    return artist.strip().casefold() in _VARIOUS
+
+
 def _first_artist(credit: str) -> str:
     """The first artist of a joint credit ("Drake, 21 Savage")."""
 
@@ -163,6 +172,11 @@ def _plays(row: dict[str, Any]) -> int:
     return providers.parse_play_count(text) or providers.parse_play_count(
         f'{text} plays'
     )
+
+
+def _keep_highest(plays: dict[str, int], more: dict[str, int]) -> None:
+    for key, count in more.items():
+        plays[key] = max(count, plays.get(key, 0))
 
 
 # ── The lookups ───────────────────────────────────────────────────────
@@ -193,31 +207,62 @@ class PlayCounts:
         self._artist_tops: dict[str, Optional[int]] = {}
 
     def album(
-        self, artist: str, name: str, titles: list[str]
+        self, artist: str, name: str, songs: list[tuple[str, str]]
     ) -> dict[str, int]:
         """The plays of an album's tracks, by :func:`title_key`.
 
-        *titles* are the tracks in the library. They decide when the
-        album is filed under another artist, as film soundtracks are
-        (the composer here, a singer there): at least half must be on it.
+        *songs* are the ``(title, artist)`` of the tracks in the
+        library. They decide when the album is filed under another
+        artist, as film soundtracks are (the composer here, a singer
+        there): at least half must be on it, by their own artist, so a
+        cover with the same name doesn't count. When several releases
+        have the name, a song's highest plays count. Singles are left
+        to :meth:`song`: an artist can have several of one song, and
+        a film album's name can be on a re-upload of one of its songs.
         """
 
-        rows = self._search(f'{artist} {name}', 'albums')
-        titled = [
+        rows = [
             row
-            for row in rows
+            for row in self._search(f'{artist} {name}', 'albums')
             if row.get('browseId')
+            and row.get('type') != 'Single'
             and title_key(str(row.get('title') or '')) == title_key(name)
         ]
-        for row in titled:
-            if same_artist(artist, _names(row)):
-                return self._album_tracks(row['browseId'])[0]
-        wanted = {title_key(title) for title in titles}
-        for row in titled[:_OTHER_ARTIST_ALBUMS]:
-            plays, on_album = self._album_tracks(row['browseId'])
-            if wanted and len(wanted & on_album) * 2 >= len(wanted):
-                return plays
-        return {}
+        own = [
+            row
+            for row in rows
+            if not is_various(artist) and same_artist(artist, _names(row))
+        ]
+        plays: dict[str, int] = {}
+        for row in own[:_OWN_ALBUMS]:
+            _keep_highest(plays, self._album_tracks(row)[0])
+        wanted: dict[str, set[str]] = {}
+        for title, song_artist in songs:
+            wanted.setdefault(title_key(title), set()).add(song_artist)
+        if all(key in plays for key in wanted):
+            return plays
+        others = [row for row in rows if row not in own]
+        for row in others[:_OTHER_ARTIST_ALBUMS]:
+            tracks, names = self._album_tracks(row)
+            right = {
+                key
+                for key, artists in wanted.items()
+                if any(
+                    same_artist(one, names.get(key, []))
+                    for one in (artist, *artists)
+                    if one and not is_various(one)
+                )
+            }
+            if right and len(right) * 2 >= len(wanted):
+                _keep_highest(
+                    plays,
+                    {
+                        key: count
+                        for key, count in tracks.items()
+                        if key in right or key not in wanted
+                    },
+                )
+        return plays
 
     def song(
         self,
@@ -287,19 +332,22 @@ class PlayCounts:
         )
         return max((plays or {}).values(), default=0) or None
 
-    def _album_tracks(self, browse_id: str) -> tuple[dict[str, int], set[str]]:
-        """An album's plays by title key, and every title key on it."""
+    def _album_tracks(
+        self, album: dict[str, Any]
+    ) -> tuple[dict[str, int], dict[str, list[str]]]:
+        """An album's plays by title key, and the artists of each track
+        (the album's where a track names none)."""
 
-        page = self._call('album', self._client.get_album, browse_id)
+        page = self._call('album', self._client.get_album, album['browseId'])
         plays: dict[str, int] = {}
-        titles: set[str] = set()
+        names: dict[str, list[str]] = {}
         for track in (page or {}).get('tracks') or []:
             key = title_key(str(track.get('title') or ''))
-            titles.add(key)
+            names.setdefault(key, []).extend(_names(track) or _names(album))
             count = _plays(track)
             if count:
-                plays[key] = max(count, plays.get(key, 0))
-        return plays, titles
+                _keep_highest(plays, {key: count})
+        return plays, names
 
     def _search(self, query: str, kind: str) -> list[dict[str, Any]]:
         # A lone surrogate (a broken emoji in a tag) can't be sent.

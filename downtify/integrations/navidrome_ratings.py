@@ -47,6 +47,7 @@ from downtify.integrations.ytmusic_popularity import (
     LookupStopped,
     PlayCounts,
     YTMusicUnavailable,
+    is_various,
     stars_from_plays,
     title_key,
 )
@@ -85,8 +86,6 @@ MIN_ALBUM_SONGS = 3
 #: for a stray upload, not the song.
 TINY_PLAYS = 1000
 HUGE_TOP = 1_000_000
-#: Album artists that name nobody.
-_VARIOUS = ('various', 'various artists')
 
 #: Seconds to wait between Deezer calls.
 DEEZER_PAUSE = 0.2
@@ -483,12 +482,15 @@ class RatingRun:
         if not waiting:
             return
         lookups = self._play_counts()
-        various = album['artist'].strip().casefold() in _VARIOUS
+        various = is_various(album['artist'])
         counts = dict(
             lookups.album(
                 album['artist'],
                 album['name'],
-                [song['title'] for song in album['songs']],
+                [
+                    (song['title'], song.get('artist') or '')
+                    for song in album['songs']
+                ],
             )
         )
         if counts and not various:

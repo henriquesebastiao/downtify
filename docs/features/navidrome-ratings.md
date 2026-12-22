@@ -65,8 +65,8 @@ The top song is the highest popularity among the artist's top 100 songs on Deeze
 ## Ratings from YouTube Music
 
 1. Downtify reads your Navidrome library the same way, album by album.
-2. It finds the album on YouTube Music. One album page has the plays of all its songs. An album filed under another artist there, as film soundtracks often are, is used when at least half of your songs are on it.
-3. Songs the album page doesn't have are searched one by one. The title and artist must match, and the length must be within 10 seconds when both are known. "(From …)" and "(feat. …)" in a title are ignored, but a remix or live version is never mixed up with the original.
+2. It finds the album on YouTube Music. One album page has the plays of all its songs. An album filed under another artist there, as film soundtracks often are, is used when at least half of your songs are on it, sung by the same artists.
+3. Singles, and songs the album page doesn't have, are searched one by one, and the most-played match counts. The title and artist must match, and the length must be within 10 seconds when both are known. "(From …)" and "(feat. …)" in a title are ignored, but a remix or live version is never mixed up with the original.
 4. The song's plays are divided by the top song's plays, and the share becomes stars:
 
 | Share of the top song's plays | Stars |

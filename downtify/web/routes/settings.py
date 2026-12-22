@@ -9,9 +9,10 @@
 * ``GET  /api/navidrome/ratings`` (admin: the running or last ratings job,
   the saved last result and when the next scheduled run is due),
   ``POST /api/navidrome/ratings/run`` (``preview``, and optional
-  ``skip_rated`` / ``skip_starred`` / ``grading`` over the saved options)
-  and ``POST /api/navidrome/ratings/cancel`` (Deezer-popularity star
-  ratings for the Navidrome library, see downtify/integrations/navidrome_ratings.py)
+  ``skip_rated`` / ``skip_starred`` / ``grading`` / ``source`` over the
+  saved options) and ``POST /api/navidrome/ratings/cancel`` (star
+  ratings for the Navidrome library, from popularity on Deezer or YouTube
+  Music, see downtify/integrations/navidrome_ratings.py)
 * ``POST /api/proxy/test`` (admin: test outbound proxy reachability)
 * ``GET  /api/cookies`` (current YouTube cookie configuration)
 * ``POST /api/cookies`` (upload a Netscape cookies.txt as the raw request
