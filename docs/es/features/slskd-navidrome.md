@@ -57,6 +57,8 @@ Editar cualquier campo borra el último resultado, ya que ya no describe lo que 
 
 Downtify busca en slskd con el título y el artista de la canción y ordena los resultados según lo bien que el nombre de archivo y la duración coinciden con la canción. Cuáles de los archivos coincidentes puede elegir, y en qué orden, lo define la [escalera de calidad](#the-quality-ladder). En cada paso prueba hasta **Intentos de candidatos** archivos (5 por defecto), uno tras otro. Cuando termina una transferencia, Downtify comprueba las etiquetas y la duración del archivo con la canción antes de conservarlo. Un archivo cuyo nombre o carpeta nombra otra versión de la canción —un mix, edit, dub, VIP, mashup, demo, session o versión acústica como `(Josh Harris Mix)` o `(Radio Edit)`— se omite, salvo que el propio título, álbum o artista de la canción tenga esa palabra; `(Original Mix)`, `(Album Version)`, las remasterizaciones y las carpetas de ediciones como `Hot Fuss (Deluxe Version)` se conservan.
 
+A quien acaba de dejar una transferencia en cola o parada se le pide después que a los demás con un archivo igual de bueno. Nadie queda excluido por eso: si solo esa persona tiene la canción, o tiene el mejor archivo, se le pide como siempre. Una vez cuenta durante media hora, una segunda aparte durante tres horas, y solo quien lo repite queda en último lugar durante un día. Un archivo que llega de esa persona, una semana sin problemas o un reinicio lo borra.
+
 Si no aparece nada aceptable, la transferencia no termina dentro del límite de tiempo de su paso, o se queda en cola en el otro usuario sin avanzar durante más del **Tiempo de espera en cola**, Downtify pasa a la siguiente fuente de audio.
 
 ### La escalera de calidad

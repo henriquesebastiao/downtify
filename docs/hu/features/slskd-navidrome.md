@@ -57,6 +57,8 @@ Bármely mező szerkesztése törli az utolsó eredményt, mert az már nem azt 
 
 A Downtify a szám címével és előadójával keres a slskd-ben, és a találatokat aszerint rangsorolja, mennyire illeszkedik a fájlnév és a hossz a számhoz. Hogy a találatok közül melyiket választhatja, és milyen sorrendben, azt a [minőségi létra](#the-quality-ladder) szabja meg. Minden lépésben legfeljebb a **Jelöltek próbálkozásai** szerinti számú fájlt próbálja (alapból 5), egymás után. Amikor egy átvitel befejeződik, a Downtify a megtartás előtt ellenőrzi a fájl címkéit és hosszát a számhoz képest. Az a fájl, amelynek a neve vagy mappája a dal egy másik változatát nevezi meg — mixet, editet, dubot, VIP-et, mashupot, demót, sessiont vagy akusztikus változatot, például `(Josh Harris Mix)` vagy `(Radio Edit)` —, kimarad, hacsak a szám saját címében, albumában vagy előadójában nincs benne ez a szó; az `(Original Mix)`, az `(Album Version)`, a remasterek és az olyan kiadásmappák, mint a `Hot Fuss (Deluxe Version)`, megmaradnak.
 
+Aki az imént sorban állni vagy elakadni hagyott egy átvitelt, az az ugyanolyan jó fájlt kínáló többiek után következik. Emiatt senki sem marad ki: ha csak nála van meg a szám, vagy az ő fájlja a jobb, ugyanúgy sorra kerül, mint máskor. Egy ilyen eset fél óráig számít, egy második, különálló három óráig, és csak az kerül egy napra a végére, akivel ez újra meg újra előfordul. Egy tőle megérkező fájl, egy gond nélküli hét vagy egy újraindítás törli.
+
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a lépése időkorlátján belül, vagy a távoli peren előrehaladás nélkül tovább áll sorban, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
 ### A minőségi létra

@@ -57,6 +57,8 @@ Das Bearbeiten eines Felds löscht das letzte Ergebnis, da es nicht mehr beschre
 
 Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Ergebnisse danach, wie gut Dateiname und Länge zum Titel passen. Welche der passenden Dateien es wählen darf und in welcher Reihenfolge, legt die [Qualitätsleiter](#the-quality-ladder) fest. Es probiert in jedem Schritt bis zu **Kandidatenversuche** Dateien (standardmäßig 5) nacheinander. Wenn eine Übertragung endet, prüft Downtify Tags und Länge der Datei gegen den Titel, bevor es sie behält. Eine Datei, deren Name oder Ordner eine andere Version des Titels nennt – einen Mix, Edit, Dub, VIP, Mashup, eine Demo-, Session- oder Akustikversion wie `(Josh Harris Mix)` oder `(Radio Edit)` –, wird übersprungen, außer der Titel, das Album oder der Künstler des Titels selbst enthält dieses Wort; `(Original Mix)`, `(Album Version)`, Remaster und Editionsordner wie `Hot Fuss (Deluxe Version)` bleiben erhalten.
 
+Wer gerade eine Übertragung in der Warteschlange stehen oder stocken ließ, wird nach den anderen mit einer gleich guten Datei gefragt. Niemand wird deshalb übersprungen: Hat nur diese Person den Titel oder die bessere Datei, wird sie wie immer gefragt. Ein solcher Fall zählt eine halbe Stunde, ein zweiter, getrennter drei Stunden, und nur wer es immer wieder tut, kommt einen Tag lang zuletzt dran. Eine Datei, die von ihr ankommt, eine Woche ohne Probleme oder ein Neustart löscht das.
+
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des Zeitlimits ihres Schritts, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 
 ### Die Qualitätsleiter

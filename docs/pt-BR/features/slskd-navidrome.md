@@ -57,6 +57,8 @@ Editar qualquer campo limpa o último resultado, já que ele não descreve mais 
 
 O Downtify pesquisa no slskd com o título e o artista da faixa e classifica os resultados pela proximidade do nome do arquivo e da duração com a faixa. Quais dos arquivos correspondentes ele pode escolher, e em que ordem, é definido pela [escada de qualidade](#the-quality-ladder). Em cada etapa ele tenta até **Tentativas de candidatos** arquivos (5 por padrão), um após o outro. Quando uma transferência termina, o Downtify confere as tags e a duração do arquivo com a faixa antes de mantê-lo. Um arquivo cujo nome ou pasta indica outra versão da música — um mix, edit, dub, VIP, mashup, demo, session ou versão acústica como `(Josh Harris Mix)` ou `(Radio Edit)` — é ignorado, a menos que o próprio título, álbum ou artista da faixa tenha essa palavra; `(Original Mix)`, `(Album Version)`, remasterizações e pastas de edição como `Hot Fuss (Deluxe Version)` são mantidos.
 
+Quem acabou de deixar uma transferência na fila ou parada é consultado depois dos outros com um arquivo igualmente bom. Ninguém é ignorado por isso: se só essa pessoa tem a música, ou tem o melhor arquivo, ela é consultada como sempre. Uma vez conta por meia hora, uma segunda separada por três horas, e só quem continua fazendo isso fica por último durante um dia. Um arquivo que chega dela, uma semana sem problemas ou uma reinicialização apaga isso.
+
 Se nada aceitável aparecer, a transferência não terminar dentro do limite de tempo da sua etapa, ou ficar na fila do outro usuário sem avançar por mais que o **Tempo limite na fila**, o Downtify passa para a próxima fonte de áudio.
 
 ### A escada de qualidade
