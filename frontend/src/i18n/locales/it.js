@@ -1363,6 +1363,8 @@ export default {
     imageAlt: 'Il tuo {year} in musica, come immagine',
   },
   yearStory: {
+    needsPlays:
+      "«Riproduci il mio anno» appare quando quest'anno ha {count} ascolti.",
     play: 'Riproduci il mio anno',
     lede: 'Il tuo anno in musica, direttamente dal tuo server. Tocca per iniziare.',
     since: "Conteggio dal {date}, il primo ascolto registrato dell'anno.",
@@ -1425,6 +1427,13 @@ export default {
     next: 'Diapositiva successiva',
   },
   navidromePlays: {
+    needs: 'Richiede Navidrome 0.64 o successivo.',
+    history:
+      'Navidrome conserva la data degli ascolti solo dalla versione 0.59, quindi quelli precedenti non si possono aggiungere.',
+    scope:
+      'Vengono aggiunti solo gli ascolti di {user} e solo tu li vedi. Disattivando, quelli già aggiunti restano.',
+    settingsHint:
+      'Aggiunge ciò che ascolta questo account Navidrome alle tue statistiche e al tuo anno in musica. Richiede Navidrome 0.64 o successivo. Attivalo in Statistiche.',
     title: 'Conta i miei ascolti di Navidrome',
     hint: 'Aggiunge ciò che {user} ascolta in Navidrome alle tue statistiche e al tuo anno in musica, con un controllo ogni 30 minuti.',
     otherAccount:

@@ -35,6 +35,9 @@
           {{ t('yearStory.play') }}
         </UiButton>
       </PageHeader>
+      <p v-if="played && !hasStory(report)" class="text-[13px] text-muted">
+        {{ t('yearStory.needsPlays', { count: STORY_MIN_PLAYS }) }}
+      </p>
     </div>
 
     <NavidromePlays v-if="isAdmin" offer @changed="load" />
@@ -545,7 +548,7 @@ import {
   cardFileName,
   makeYearCard,
 } from '/src/lib/yearCard'
-import { hasStory, storyStats } from '/src/lib/yearStory'
+import { STORY_MIN_PLAYS, hasStory, storyStats } from '/src/lib/yearStory'
 import { useI18n } from '/src/i18n'
 
 const YearStory = defineAsyncComponent(

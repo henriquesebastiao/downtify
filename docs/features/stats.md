@@ -78,7 +78,8 @@ Downtify only kept a count per artist for Discover before, not which songs you p
 
 If you also listen in Navidrome, or in an app connected to it, Downtify can count those plays too. An admin turns on **Count my Navidrome plays** on the **Stats** page; it shows once Navidrome is set up under **Settings → Navidrome**.
 
-- **It needs Navidrome 0.64 or newer.** Navidrome has kept the date of each play since version 0.59, so older plays can't be placed in a year and aren't added.
+- **It needs Navidrome 0.64 or newer.** The connection check in **Settings → Navidrome** shows your version; with an older one, the switch says so and nothing is added.
+- **Older plays can't be added.** Navidrome has kept the date of each play since version 0.59, so older plays can't be placed in a year and aren't added.
 - **It reads the plays of one Navidrome user**, the one whose login is in Settings, and adds them to the stats of the admin who turned it on. Other accounts are not touched.
 - **Every 30 minutes**, or at once with **Check now**. The first time, it adds everything Navidrome has kept.
 - **No play counts twice.** A song you played in Downtify that also reached Navidrome within two minutes counts once.

@@ -1350,6 +1350,8 @@ export default {
     imageAlt: 'Zenei éved ({year}) képként',
   },
   yearStory: {
+    needsPlays:
+      '„Az évem lejátszása” akkor jelenik meg, ha az évben már van {count} lejátszás.',
     play: 'Az évem lejátszása',
     lede: 'Zenei éved, egyenesen a saját szerveredről. Koppints az indításhoz.',
     since: 'A számlálás kezdete: {date}, az év első rögzített lejátszása.',
@@ -1413,6 +1415,13 @@ export default {
     next: 'Következő dia',
   },
   navidromePlays: {
+    needs: 'Navidrome 0.64 vagy újabb szükséges.',
+    history:
+      'A Navidrome csak a 0.59-es verzió óta őrzi meg a lejátszások dátumát, ezért a régebbiek nem adhatók hozzá.',
+    scope:
+      'Csak {user} lejátszásai kerülnek be, és csak te látod őket. Kikapcsoláskor a már hozzáadottak megmaradnak.',
+    settingsHint:
+      'Hozzáadja a statisztikádhoz és a zenei évedhez, amit ez a Navidrome-fiók hallgat. Navidrome 0.64 vagy újabb szükséges. A Statisztika oldalon kapcsolhatod be.',
     title: 'Navidrome-lejátszásaim számolása',
     hint: 'Hozzáadja a statisztikádhoz és a zenei évedhez, amit {user} a Navidrome-ban hallgat, 30 percenként ellenőrizve.',
     otherAccount:

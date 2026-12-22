@@ -177,6 +177,8 @@ Ha a **Listák létrehozása a Navidrome-ban** be van kapcsolva, a Downtify ugya
 
 A számokat előbb útvonal, majd címkék alapján egyezteti a Navidrome-dalokkal. A **Navidrome-listák nyilvánossá tétele** a lista láthatóságát szabályozza a Navidrome-ban.
 
+A **Navidrome-lejátszásaim számolása** a **Statisztika** oldalon hozzáadja ennek a fióknak a lejátszásait a saját statisztikádhoz és zenei évedhez. Navidrome 0.64 vagy újabb szükséges; lásd: [Lejátszások a Navidrome-ból](stats.md#plays-from-navidrome).
+
 ::: warning A lejátszási listához nem illő címkéjű fájlok törlődnek
 Amikor egy lejátszási lista frissül (törlések, **Könyvtárútvonalak javítása** vagy egy már teljes listán a **Hiányzók letöltése** után), egy Spotify-számhoz regisztrált könyvtárfájl **törlődik a lemezről**, ha a beágyazott címe/előadója nyilvánvalóan nem egyezik azzal a számmal — a Downtify rossz letöltésnek tekinti. Tartsd észben, ha kézzel szerkeszted a címkéket.
 :::

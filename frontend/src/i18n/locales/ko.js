@@ -1333,6 +1333,7 @@ export default {
     imageAlt: '나의 {year}년 음악 이미지',
   },
   yearStory: {
+    needsPlays: '올해 재생이 {count}회가 되면 ‘나의 한 해 재생’이 나타납니다.',
     play: '나의 한 해 재생',
     lede: '내 서버에서 바로 보는 나의 한 해 음악. 탭하여 시작하세요.',
     since: '올해 첫 재생 기록인 {date}부터 집계했습니다.',
@@ -1394,6 +1395,13 @@ export default {
     next: '다음 슬라이드',
   },
   navidromePlays: {
+    needs: 'Navidrome 0.64 이상이 필요합니다.',
+    history:
+      'Navidrome은 0.59 버전부터 재생 날짜를 저장하므로 그 이전 재생은 추가할 수 없습니다.',
+    scope:
+      '{user} 계정의 재생만 추가되며 본인만 볼 수 있습니다. 꺼도 이미 추가된 재생은 유지됩니다.',
+    settingsHint:
+      '이 Navidrome 계정이 들은 음악을 통계와 나의 한 해 음악에 추가합니다. Navidrome 0.64 이상이 필요합니다. 통계에서 켤 수 있습니다.',
     title: 'Navidrome 재생 기록 포함',
     hint: '{user} 계정이 Navidrome에서 들은 음악을 통계와 나의 한 해 음악에 추가하고 30분마다 확인합니다.',
     otherAccount:

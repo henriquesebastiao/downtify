@@ -1327,6 +1327,7 @@ export default {
     imageAlt: 'Your {year} in music, as an image',
   },
   yearStory: {
+    needsPlays: 'Play my year appears once this year has {count} plays.',
     play: 'Play my year',
     lede: 'Your year in music, straight from your own server. Tap to play.',
     since: 'Counting from {date}, the first play on record this year.',
@@ -1389,6 +1390,13 @@ export default {
     next: 'Next slide',
   },
   navidromePlays: {
+    needs: 'Needs Navidrome 0.64 or newer.',
+    history:
+      "Navidrome only keeps the date of plays since version 0.59, so older plays can't be added.",
+    scope:
+      'Only the plays of {user} are added, and only you see them. Turning this off keeps the plays already added.',
+    settingsHint:
+      'Adds what this Navidrome account plays to your stats and your year in music. Needs Navidrome 0.64 or newer. Turn it on in Stats.',
     title: 'Count my Navidrome plays',
     hint: 'Adds what {user} plays in Navidrome to your stats and your year in music, checked every 30 minutes.',
     otherAccount:

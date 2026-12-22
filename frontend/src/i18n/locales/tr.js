@@ -1343,6 +1343,7 @@ export default {
     imageAlt: 'Müzikle {year} yılınız, görsel olarak',
   },
   yearStory: {
+    needsPlays: '“Yılımı oynat”, bu yıl {count} çalmaya ulaşınca görünür.',
     play: 'Yılımı oynat',
     lede: 'Müzikle geçen yılınız, doğrudan kendi sunucunuzdan. Başlatmak için dokunun.',
     since:
@@ -1406,6 +1407,13 @@ export default {
     next: 'Sonraki slayt',
   },
   navidromePlays: {
+    needs: 'Navidrome 0.64 veya daha yenisi gerekir.',
+    history:
+      'Navidrome çalma tarihlerini yalnızca 0.59 sürümünden beri saklar, bu yüzden daha eskiler eklenemez.',
+    scope:
+      'Yalnızca {user} kullanıcısının çalmaları eklenir ve bunları yalnızca siz görürsünüz. Kapattığınızda eklenmiş olanlar kalır.',
+    settingsHint:
+      'Bu Navidrome hesabının dinlediklerini istatistiklerinize ve müzikle geçen yılınıza ekler. Navidrome 0.64 veya daha yenisi gerekir. İstatistikler sayfasından açabilirsiniz.',
     title: 'Navidrome çalmalarımı say',
     hint: "{user} kullanıcısının Navidrome'da dinlediklerini istatistiklerinize ve müzikle geçen yılınıza ekler; 30 dakikada bir denetlenir.",
     otherAccount:

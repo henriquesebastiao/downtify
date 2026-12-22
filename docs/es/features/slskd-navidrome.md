@@ -177,6 +177,8 @@ Con **Crear playlists en Navidrome** activado, Downtify crea (o actualiza) una p
 
 Las canciones se asocian a las de Navidrome primero por ruta, luego por etiquetas. **Hacer públicas las playlists de Navidrome** controla la visibilidad de la playlist en Navidrome.
 
+**Contar mis reproducciones de Navidrome**, en la página **Estadísticas**, añade las reproducciones de esta cuenta a tus propias estadísticas y a tu año en música. Necesita Navidrome 0.64 o posterior; consulta [Reproducciones de Navidrome](stats.md#plays-from-navidrome).
+
 ::: warning Se borran los archivos cuyas etiquetas no coinciden con la playlist
 Cuando se actualiza una playlist (tras borrados, **Reparar rutas de la biblioteca** o **Descargar las que faltan** en una playlist ya completa), un archivo de la biblioteca registrado para una canción de Spotify se **borra del disco** si su título/artista incrustados claramente no coinciden con esa canción — Downtify lo trata como una descarga equivocada. Tenlo en cuenta si editas etiquetas a mano.
 :::

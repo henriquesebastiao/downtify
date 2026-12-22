@@ -1371,6 +1371,8 @@ export default {
     imageAlt: 'Votre {year} en musique, en image',
   },
   yearStory: {
+    needsPlays:
+      "« Lire mon année » apparaît dès que l'année compte {count} écoutes.",
     play: 'Lire mon année',
     lede: 'Votre année en musique, directement depuis votre serveur. Touchez pour lancer.',
     since: "Compté depuis le {date}, première écoute enregistrée de l'année.",
@@ -1434,6 +1436,13 @@ export default {
     next: 'Diapositive suivante',
   },
   navidromePlays: {
+    needs: 'Nécessite Navidrome 0.64 ou une version plus récente.',
+    history:
+      'Navidrome ne conserve la date des écoutes que depuis la version 0.59 : les plus anciennes ne peuvent pas être ajoutées.',
+    scope:
+      'Seules les écoutes de {user} sont ajoutées, et vous seul les voyez. La désactivation conserve les écoutes déjà ajoutées.',
+    settingsHint:
+      "Ajoute ce qu'écoute ce compte Navidrome à vos statistiques et à votre année en musique. Nécessite Navidrome 0.64 ou une version plus récente. À activer dans Statistiques.",
     title: 'Compter mes écoutes Navidrome',
     hint: 'Ajoute ce que {user} écoute dans Navidrome à vos statistiques et à votre année en musique, vérifié toutes les 30 minutes.',
     otherAccount:

@@ -1377,6 +1377,8 @@ export default {
     imageAlt: 'Dein {year} in Musik als Bild',
   },
   yearStory: {
+    needsPlays:
+      '„Mein Jahr abspielen“ erscheint, sobald dieses Jahr {count} Wiedergaben hat.',
     play: 'Mein Jahr abspielen',
     lede: 'Dein Jahr in Musik, direkt von deinem eigenen Server. Zum Abspielen tippen.',
     since: 'Gezählt ab {date}, der ersten erfassten Wiedergabe des Jahres.',
@@ -1440,6 +1442,13 @@ export default {
     next: 'Nächste Folie',
   },
   navidromePlays: {
+    needs: 'Benötigt Navidrome 0.64 oder neuer.',
+    history:
+      'Navidrome speichert das Datum von Wiedergaben erst seit Version 0.59, ältere lassen sich daher nicht hinzufügen.',
+    scope:
+      'Nur die Wiedergaben von {user} werden hinzugefügt, und nur du siehst sie. Beim Ausschalten bleiben bereits hinzugefügte erhalten.',
+    settingsHint:
+      'Fügt deiner Statistik und deinem Jahr in Musik hinzu, was dieses Navidrome-Konto hört. Benötigt Navidrome 0.64 oder neuer. Einschalten kannst du es in der Statistik.',
     title: 'Meine Navidrome-Wiedergaben zählen',
     hint: 'Fügt deiner Statistik und deinem Jahr in Musik hinzu, was {user} in Navidrome hört, alle 30 Minuten geprüft.',
     otherAccount:

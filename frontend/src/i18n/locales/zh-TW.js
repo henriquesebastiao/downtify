@@ -1269,6 +1269,7 @@ export default {
     imageAlt: '你的 {year} 年度音樂圖片',
   },
   yearStory: {
+    needsPlays: '今年達到 {count} 次播放後，會出現「播放我的一年」。',
     play: '播放我的一年',
     lede: '你的年度音樂，直接來自你自己的伺服器。點按開始。',
     since: '從 {date} 開始統計，這是今年第一筆播放紀錄。',
@@ -1329,6 +1330,11 @@ export default {
     next: '下一張',
   },
   navidromePlays: {
+    needs: '需要 Navidrome 0.64 或更新版本。',
+    history: 'Navidrome 從 0.59 版本起才保存播放日期，因此更早的播放無法加入。',
+    scope: '只加入 {user} 的播放，且只有你能看到。關閉後，已加入的播放會保留。',
+    settingsHint:
+      '將此 Navidrome 帳號播放的內容加入你的統計和年度音樂。需要 Navidrome 0.64 或更新版本。請在「統計」中開啟。',
     title: '統計我的 Navidrome 播放',
     hint: '將 {user} 在 Navidrome 中播放的內容加入你的統計和年度音樂，每 30 分鐘檢查一次。',
     otherAccount: '另一個帳號已在統計此 Navidrome 登入的播放。',

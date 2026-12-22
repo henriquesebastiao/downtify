@@ -1348,6 +1348,8 @@ export default {
     imageAlt: 'Seu {year} em música, como imagem',
   },
   yearStory: {
+    needsPlays:
+      '“Ver meu ano” aparece quando este ano tiver {count} reproduções.',
     play: 'Ver meu ano',
     lede: 'Seu ano em música, direto do seu próprio servidor. Toque para começar.',
     since: 'Contando desde {date}, a primeira reprodução registrada do ano.',
@@ -1410,6 +1412,13 @@ export default {
     next: 'Próximo slide',
   },
   navidromePlays: {
+    needs: 'Requer o Navidrome 0.64 ou mais recente.',
+    history:
+      'O Navidrome só guarda a data das reproduções desde a versão 0.59, então as anteriores não podem ser adicionadas.',
+    scope:
+      'Só as reproduções de {user} são adicionadas, e só você as vê. Ao desativar, as já adicionadas são mantidas.',
+    settingsHint:
+      'Adiciona o que esta conta do Navidrome ouve às suas estatísticas e ao seu ano em música. Requer o Navidrome 0.64 ou mais recente. Ative em Estatísticas.',
     title: 'Contar minhas reproduções do Navidrome',
     hint: 'Adiciona o que {user} ouve no Navidrome às suas estatísticas e ao seu ano em música, verificado a cada 30 minutos.',
     otherAccount:

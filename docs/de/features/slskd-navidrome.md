@@ -177,6 +177,8 @@ Ist **Playlists in Navidrome erstellen** an, erstellt (oder aktualisiert) Downti
 
 Titel werden Navidrome-Songs zuerst über den Pfad, dann über die Tags zugeordnet. **Navidrome-Playlists öffentlich machen** steuert die Sichtbarkeit der Playlist in Navidrome.
 
+**Meine Navidrome-Wiedergaben zählen** auf der Seite **Statistik** fügt die Wiedergaben dieses Kontos deiner eigenen Statistik und deinem Jahr in Musik hinzu. Benötigt Navidrome 0.64 oder neuer; siehe [Wiedergaben aus Navidrome](stats.md#plays-from-navidrome).
+
 ::: warning Dateien, deren Tags nicht zur Playlist passen, werden gelöscht
 Wird eine Playlist aktualisiert (nach Löschungen, **Bibliothekspfade korrigieren** oder **Fehlende herunterladen** bei einer bereits vollständigen Playlist), wird eine für einen Spotify-Titel registrierte Bibliotheksdatei **von der Festplatte gelöscht**, wenn ihr eingebetteter Titel/Künstler erkennbar nicht zu diesem Titel passt — Downtify behandelt sie als falschen Download. Denk daran, wenn du Tags von Hand bearbeitest.
 :::

@@ -24,6 +24,20 @@
         @update:model-value="setEnabled"
       />
     </SettingRow>
+    <!-- What to know before turning it on; the dates explain a short year
+         afterwards too. -->
+    <ul
+      v-if="!status.other_account"
+      class="flex list-disc flex-col gap-1 pr-5 pb-4 pl-9 text-[13px] text-pretty text-muted"
+    >
+      <li v-if="!status.enabled" class="font-semibold text-fg-3">
+        {{ t('navidromePlays.needs') }}
+      </li>
+      <li>{{ t('navidromePlays.history') }}</li>
+      <li v-if="!status.enabled">
+        {{ t('navidromePlays.scope', { user: status.navidrome_user }) }}
+      </li>
+    </ul>
     <p
       v-if="status.enabled && status.error"
       class="px-5 pb-4 text-[13px] text-pretty text-danger"

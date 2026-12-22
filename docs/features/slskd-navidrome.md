@@ -198,6 +198,8 @@ Navidrome also imports every M3U file in its music folder as a playlist of its o
 
 **Use Navidrome plays in Discover** lets the plays and starred songs of this Navidrome account shape admins' Discover suggestions (see *What counts as a listen* on the Discover page).
 
+**Count my Navidrome plays**, on the **Stats** page, adds this account's plays to your own stats and your year in music. It needs Navidrome 0.64 or newer; see [Plays from Navidrome](stats.md#plays-from-navidrome).
+
 A library scan can make playback stutter or stop on some setups. **Wait for scans until nobody is listening** (off by default) holds the scan Downtify starts after downloads while any Navidrome app is playing (Navidrome's *now playing* list, for every user). It checks every minute and starts one scan once nothing is playing; scans asked for meanwhile become that one scan. The download and playlist sync don't wait for it, so new songs show up in Navidrome once playback stops. A Navidrome that can't be asked counts as nobody listening, so scans are never held by an error. Scans you start yourself in **Maintenance → Doctor** aren't held.
 
 ::: warning Files whose tags don't match the playlist are deleted
