@@ -88,7 +88,7 @@ Les morceaux téléchargés avant que Downtify n'écrive les ISRC n'en ont pas. 
 
 Un code n'est ajouté que si Deezer le confirme sans aucun doute, selon les mêmes règles que pour les nouveaux téléchargements : même premier artiste et titre, durée à 3 secondes près, et tous les résultats correspondants d'accord sur un seul code. Tout autre fichier reste exactement tel quel et n'est pas réinterrogé avant que **Ne pas revérifier un morceau pendant** soit écoulé. Aucune des deux analyses ne regarde les pochettes, les paroles ni les tags, et une analyse normale ne cherche jamais d'ISRC.
 
-Pour les fichiers que Deezer ne sait pas placer, [Identifier les titres par le son](acoustid.md) interroge AcoustID : c’est facultatif et il faut votre propre clé d’API gratuite.
+Pour les fichiers que Deezer ne sait pas placer, [Identifier les titres par le son](acoustid.md) interroge AcoustID : c’est facultatif et il faut vos propres clés AcoustID gratuites.
 
 ## Pendant l’exécution
 

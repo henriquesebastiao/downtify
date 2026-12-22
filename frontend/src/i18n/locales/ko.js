@@ -1150,6 +1150,7 @@ export default {
     acoustidAddButton: '소리로 ISRC 추가',
     acoustidOff: 'AcoustID가 꺼져 있습니다.',
     acoustidNoKey: '먼저 AcoustID API 키를 저장하세요.',
+    acoustidNoUserKey: '먼저 AcoustID 사용자 키를 저장하세요.',
     acoustidNoTool:
       '서버에서 지문을 만들 수 없습니다: fpcalc(Chromaprint)를 설치하세요.',
     acoustidOpenSettings: '설정 열기',
@@ -2800,7 +2801,7 @@ export default {
     acoustid: '소리로 노래 식별 (AcoustID)',
     acoustidHint:
       '라이브러리 → 라이브러리 업그레이드에서 오래된 파일을 오디오 지문으로 식별하고, 일치가 확실할 때 ISRC를 추가합니다. 본인의 무료 AcoustID API 키가 필요합니다. 기본값은 꺼짐입니다.',
-    acoustidKey: 'AcoustID API 키',
+    acoustidKey: 'AcoustID 애플리케이션 키',
     acoustidKeyHint:
       'AcoustID에서 애플리케이션을 등록(무료)하고 API 키를 여기에 붙여 넣으세요. 다른 설정과 따로 보관되며 다시는 전체가 표시되지 않습니다.',
     acoustidKeyPlaceholder: 'API 키 붙여 넣기',
@@ -2811,6 +2812,13 @@ export default {
     acoustidKeyWorks: 'AcoustID가 키를 받아들였습니다.',
     acoustidKeyRefused:
       'AcoustID가 키를 거부했습니다. 계정 페이지의 사용자 API 키가 아니라 애플리케이션의 API 키(acoustid.org → Your applications)를 사용하세요.',
+    acoustidUserKey: 'AcoustID 사용자 키',
+    acoustidUserKeyHint:
+      '계정의 API 키 페이지에 있는 본인 키입니다. 2027년 1월 1일부터 AcoustID는 모든 조회에 이 키를 요구합니다.',
+    acoustidUserKeyMissing:
+      'AcoustID 사용자 키를 추가하세요. 2027년 1월 1일부터 AcoustID는 이 키가 없는 조회를 거부합니다.',
+    acoustidUserKeyRefused:
+      'AcoustID가 사용자 키를 거부했습니다. 애플리케이션 키가 아니라 API 키 페이지(acoustid.org/api-key)에 표시된 키를 복사하세요.',
     acoustidSaveFailed: '서버에 연결할 수 없습니다',
     acoustidToolFpcalc: 'fpcalc로 지문을 만듭니다.',
     acoustidToolFfmpeg: 'FFmpeg의 Chromaprint로 지문을 만듭니다.',

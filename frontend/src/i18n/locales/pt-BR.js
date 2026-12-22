@@ -1161,6 +1161,7 @@ export default {
     acoustidAddButton: 'Adicionar ISRCs pelo som',
     acoustidOff: 'O AcoustID está desligado.',
     acoustidNoKey: 'Salve primeiro sua chave de API do AcoustID.',
+    acoustidNoUserKey: 'Salve primeiro sua chave de usuário do AcoustID.',
     acoustidNoTool:
       'O servidor não consegue criar impressões digitais: instale o fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Configurações',
@@ -2844,17 +2845,24 @@ export default {
     acoustid: 'Identificar músicas pelo som (AcoustID)',
     acoustidHint:
       'Permite que Biblioteca → Melhorar biblioteca identifique arquivos antigos pela impressão digital do áudio e adicione o ISRC quando a correspondência é certa. Requer sua própria chave de API gratuita do AcoustID. Desligado por padrão.',
-    acoustidKey: 'Chave de API do AcoustID',
+    acoustidKey: 'Chave de aplicativo do AcoustID',
     acoustidKeyHint:
       'Registre um aplicativo no AcoustID (grátis) e cole a chave de API aqui. Ela fica separada das outras configurações e nunca mais é mostrada inteira.',
     acoustidKeyPlaceholder: 'Cole sua chave de API',
     acoustidBad: 'Isso não parece uma chave de API',
     acoustidSaveKey: 'Salvar chave',
-    acoustidTest: 'Testar chave',
+    acoustidTest: 'Testar chaves',
     acoustidRemoveKey: 'Remover chave',
     acoustidKeyWorks: 'O AcoustID aceitou a chave.',
     acoustidKeyRefused:
       'O AcoustID recusou a chave. Use a chave de API de um aplicativo (acoustid.org → Your applications), não a chave de API de usuário da página da sua conta.',
+    acoustidUserKey: 'Chave de usuário do AcoustID',
+    acoustidUserKeyHint:
+      'A chave da sua própria conta, na página de chave de API. O AcoustID a exige em cada consulta a partir de 1º de janeiro de 2027.',
+    acoustidUserKeyMissing:
+      'Adicione sua chave de usuário do AcoustID: a partir de 1º de janeiro de 2027 o AcoustID recusa consultas sem ela.',
+    acoustidUserKeyRefused:
+      'O AcoustID recusou a chave de usuário. Copie a que aparece na sua página de chave de API (acoustid.org/api-key), não a de um aplicativo.',
     acoustidSaveFailed: 'Não foi possível contatar o servidor',
     acoustidToolFpcalc: 'As impressões digitais são criadas com o fpcalc.',
     acoustidToolFfmpeg:

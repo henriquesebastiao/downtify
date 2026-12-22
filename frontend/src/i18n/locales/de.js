@@ -1187,6 +1187,7 @@ export default {
     acoustidAddButton: 'ISRCs per Klang ergänzen',
     acoustidOff: 'AcoustID ist ausgeschaltet.',
     acoustidNoKey: 'Speichere zuerst deinen AcoustID-API-Schlüssel.',
+    acoustidNoUserKey: 'Speichere zuerst deinen AcoustID-Benutzerschlüssel.',
     acoustidNoTool:
       'Der Server kann keine Fingerabdrücke erstellen: Installiere fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Einstellungen öffnen',
@@ -2900,7 +2901,7 @@ export default {
     acoustid: 'Songs am Klang erkennen (AcoustID)',
     acoustidHint:
       'Lässt Bibliothek → Bibliothek aufwerten ältere Dateien an ihrem Audio-Fingerabdruck erkennen und ihre ISRC bei sicherem Treffer ergänzen. Braucht deinen eigenen kostenlosen AcoustID-API-Schlüssel. Standardmäßig aus.',
-    acoustidKey: 'AcoustID-API-Schlüssel',
+    acoustidKey: 'AcoustID-Anwendungsschlüssel',
     acoustidKeyHint:
       'Registriere eine Anwendung bei AcoustID (kostenlos) und füge ihren API-Schlüssel hier ein. Er wird getrennt von den übrigen Einstellungen gespeichert und nie wieder vollständig angezeigt.',
     acoustidKeyPlaceholder: 'API-Schlüssel einfügen',
@@ -2911,6 +2912,13 @@ export default {
     acoustidKeyWorks: 'AcoustID hat den Schlüssel akzeptiert.',
     acoustidKeyRefused:
       'AcoustID hat den Schlüssel abgelehnt. Verwende den API-Schlüssel einer Anwendung (acoustid.org → Your applications), nicht den Benutzer-API-Schlüssel auf deiner Kontoseite.',
+    acoustidUserKey: 'AcoustID-Benutzerschlüssel',
+    acoustidUserKeyHint:
+      'Der eigene Schlüssel deines Kontos, von dessen API-Schlüssel-Seite. AcoustID verlangt ihn ab dem 1. Januar 2027 bei jeder Abfrage.',
+    acoustidUserKeyMissing:
+      'Füge deinen AcoustID-Benutzerschlüssel hinzu: Ab dem 1. Januar 2027 lehnt AcoustID Abfragen ohne ihn ab.',
+    acoustidUserKeyRefused:
+      'AcoustID hat den Benutzerschlüssel abgelehnt. Kopiere den Schlüssel von deiner API-Schlüssel-Seite (acoustid.org/api-key), nicht den einer Anwendung.',
     acoustidSaveFailed: 'Server nicht erreichbar',
     acoustidToolFpcalc: 'Fingerabdrücke werden mit fpcalc erstellt.',
     acoustidToolFfmpeg:

@@ -1097,6 +1097,7 @@ export default {
     acoustidAddButton: '依聲音加入 ISRC',
     acoustidOff: 'AcoustID 已關閉。',
     acoustidNoKey: '請先儲存你的 AcoustID API 金鑰。',
+    acoustidNoUserKey: '請先儲存你的 AcoustID 使用者金鑰。',
     acoustidNoTool: '伺服器無法產生指紋：請安裝 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '開啟設定',
     replaygain: '加入 ReplayGain 標籤',
@@ -2677,7 +2678,7 @@ export default {
     acoustid: '依聲音辨識歌曲（AcoustID）',
     acoustidHint:
       '讓「資料庫 → 升級資料庫」透過音訊指紋辨識舊檔案，並在比對確定時加入其 ISRC。需要你自己的免費 AcoustID API 金鑰。預設關閉。',
-    acoustidKey: 'AcoustID API 金鑰',
+    acoustidKey: 'AcoustID 應用程式金鑰',
     acoustidKeyHint:
       '在 AcoustID 上註冊一個應用程式（免費），並將其 API 金鑰貼到這裡。它與其他設定分開保存，之後不會再完整顯示。',
     acoustidKeyPlaceholder: '貼上你的 API 金鑰',
@@ -2688,6 +2689,13 @@ export default {
     acoustidKeyWorks: 'AcoustID 已接受該金鑰。',
     acoustidKeyRefused:
       'AcoustID 拒絕了該金鑰。請使用應用程式的 API 金鑰（acoustid.org → Your applications），而非帳戶頁面上的使用者 API 金鑰。',
+    acoustidUserKey: 'AcoustID 使用者金鑰',
+    acoustidUserKeyHint:
+      '你帳戶自己的金鑰，見帳戶的 API 金鑰頁面。從 2027 年 1 月 1 日起，AcoustID 的每次查詢都需要它。',
+    acoustidUserKeyMissing:
+      '請加入你的 AcoustID 使用者金鑰：從 2027 年 1 月 1 日起，AcoustID 會拒絕沒有該金鑰的查詢。',
+    acoustidUserKeyRefused:
+      'AcoustID 拒絕了使用者金鑰。請複製 API 金鑰頁面（acoustid.org/api-key）上顯示的金鑰，而非應用程式的金鑰。',
     acoustidSaveFailed: '無法連線到伺服器',
     acoustidToolFpcalc: '使用 fpcalc 產生指紋。',
     acoustidToolFfmpeg: '使用 FFmpeg 的 Chromaprint 產生指紋。',

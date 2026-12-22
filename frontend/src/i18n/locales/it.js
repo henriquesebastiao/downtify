@@ -1177,6 +1177,7 @@ export default {
     acoustidAddButton: 'Aggiungi gli ISRC dal suono',
     acoustidOff: 'AcoustID è disattivato.',
     acoustidNoKey: 'Prima salva la tua chiave API di AcoustID.',
+    acoustidNoUserKey: 'Prima salva la tua chiave utente di AcoustID.',
     acoustidNoTool:
       'Il server non può creare impronte audio: installa fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Apri le Impostazioni',
@@ -2926,17 +2927,24 @@ export default {
     acoustid: 'Identifica i brani dal suono (AcoustID)',
     acoustidHint:
       'Permette a Libreria → Migliora la libreria di identificare i file più vecchi dalla loro impronta audio e di aggiungerne l’ISRC quando la corrispondenza è certa. Richiede una tua chiave API gratuita di AcoustID. Disattivato per impostazione predefinita.',
-    acoustidKey: 'Chiave API di AcoustID',
+    acoustidKey: 'Chiave dell’applicazione AcoustID',
     acoustidKeyHint:
       'Registra un’applicazione su AcoustID (è gratis) e incolla qui la sua chiave API. Viene conservata separatamente dalle altre impostazioni e non viene più mostrata per intero.',
     acoustidKeyPlaceholder: 'Incolla la tua chiave API',
     acoustidBad: 'Non sembra una chiave API',
     acoustidSaveKey: 'Salva la chiave',
-    acoustidTest: 'Prova la chiave',
+    acoustidTest: 'Prova le chiavi',
     acoustidRemoveKey: 'Rimuovi la chiave',
     acoustidKeyWorks: 'AcoustID ha accettato la chiave.',
     acoustidKeyRefused:
       'AcoustID ha rifiutato la chiave. Usa la chiave API di un’applicazione (acoustid.org → Your applications), non la chiave API utente della pagina del tuo account.',
+    acoustidUserKey: 'Chiave utente di AcoustID',
+    acoustidUserKeyHint:
+      'La chiave del tuo account, dalla sua pagina della chiave API. AcoustID la richiede a ogni ricerca dal 1º gennaio 2027.',
+    acoustidUserKeyMissing:
+      'Aggiungi la tua chiave utente di AcoustID: dal 1º gennaio 2027 AcoustID rifiuta le ricerche senza.',
+    acoustidUserKeyRefused:
+      'AcoustID ha rifiutato la chiave utente. Copia quella della tua pagina della chiave API (acoustid.org/api-key), non quella di un’applicazione.',
     acoustidSaveFailed: 'Impossibile raggiungere il server',
     acoustidToolFpcalc: 'Le impronte audio vengono create con fpcalc.',
     acoustidToolFfmpeg:

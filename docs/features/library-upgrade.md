@@ -94,7 +94,7 @@ Songs downloaded before Downtify wrote ISRCs have none. An ISRC is the recording
 
 A code is only added when Deezer confirms it beyond doubt, by the same rules as for new downloads: the same first artist and title, a length within 3 seconds, and every matching result agreeing on one code. Any other file is left exactly as it is, and isn't asked about again until **Don't check a track again for** has passed. Neither scan looks at artwork, lyrics or tags, and a normal scan never looks for ISRCs.
 
-For files Deezer can't place, [Identify songs by sound](acoustid.md) asks AcoustID instead: it is opt-in and needs your own free API key.
+For files Deezer can't place, [Identify songs by sound](acoustid.md) asks AcoustID instead: it is opt-in and needs your own free AcoustID keys.
 
 ## While it runs
 

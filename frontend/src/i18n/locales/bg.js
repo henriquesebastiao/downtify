@@ -1146,6 +1146,7 @@ export default {
     acoustidAddButton: 'Добави ISRC по звук',
     acoustidOff: 'AcoustID е изключен.',
     acoustidNoKey: 'Първо запазете своя API ключ за AcoustID.',
+    acoustidNoUserKey: 'Първо запазете потребителския си ключ за AcoustID.',
     acoustidNoTool:
       'Сървърът не може да прави отпечатъци: инсталирайте fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Отвори настройките',
@@ -2818,17 +2819,24 @@ export default {
     acoustid: 'Разпознаване на песни по звук (AcoustID)',
     acoustidHint:
       'Позволява на Библиотека → Подобряване на библиотеката да разпознава стари файлове по аудио отпечатъка им и да добавя ISRC при сигурно съвпадение. Нужен е ваш безплатен API ключ за AcoustID. Изключено по подразбиране.',
-    acoustidKey: 'API ключ за AcoustID',
+    acoustidKey: 'Ключ на приложение за AcoustID',
     acoustidKeyHint:
       'Регистрирайте приложение в AcoustID (безплатно) и поставете API ключа му тук. Пази се отделно от другите настройки и никога повече не се показва целият.',
     acoustidKeyPlaceholder: 'Поставете API ключа си',
     acoustidBad: 'Това не прилича на API ключ',
     acoustidSaveKey: 'Запази ключа',
-    acoustidTest: 'Тествай ключа',
+    acoustidTest: 'Тествай ключовете',
     acoustidRemoveKey: 'Премахни ключа',
     acoustidKeyWorks: 'AcoustID прие ключа.',
     acoustidKeyRefused:
       'AcoustID отказа ключа. Използвайте API ключа на приложение (acoustid.org → Your applications), а не потребителския API ключ от страницата на профила си.',
+    acoustidUserKey: 'Потребителски ключ за AcoustID',
+    acoustidUserKeyHint:
+      'Собственият ключ на профила ви от страницата му за API ключ. От 1 януари 2027 г. AcoustID го изисква при всяко търсене.',
+    acoustidUserKeyMissing:
+      'Добавете потребителския си ключ за AcoustID: от 1 януари 2027 г. AcoustID отказва търсения без него.',
+    acoustidUserKeyRefused:
+      'AcoustID отказа потребителския ключ. Копирайте този от страницата си за API ключ (acoustid.org/api-key), а не ключа на приложение.',
     acoustidSaveFailed: 'Няма връзка със сървъра',
     acoustidToolFpcalc: 'Отпечатъците се правят с fpcalc.',
     acoustidToolFfmpeg: 'Отпечатъците се правят с Chromaprint на FFmpeg.',

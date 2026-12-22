@@ -1164,6 +1164,7 @@ export default {
     acoustidAddButton: 'ISRC-k hozzáadása hang alapján',
     acoustidOff: 'Az AcoustID ki van kapcsolva.',
     acoustidNoKey: 'Előbb mentsd el az AcoustID API-kulcsodat.',
+    acoustidNoUserKey: 'Előbb mentsd el az AcoustID felhasználói kulcsodat.',
     acoustidNoTool:
       'A szerver nem tud ujjlenyomatot készíteni: telepítsd az fpcalc-ot (Chromaprint).',
     acoustidOpenSettings: 'Beállítások megnyitása',
@@ -2848,17 +2849,24 @@ export default {
     acoustid: 'Dalok felismerése hang alapján (AcoustID)',
     acoustidHint:
       'Lehetővé teszi, hogy a Könyvtár → Könyvtár feljavítása a régebbi fájlokat hang-ujjlenyomatuk alapján azonosítsa, és biztos egyezésnél hozzáadja az ISRC-jüket. Saját, ingyenes AcoustID API-kulcs kell hozzá. Alapból ki van kapcsolva.',
-    acoustidKey: 'AcoustID API-kulcs',
+    acoustidKey: 'AcoustID alkalmazáskulcs',
     acoustidKeyHint:
       'Regisztrálj egy alkalmazást az AcoustID-n (ingyenes), és illeszd be ide az API-kulcsát. A többi beállítástól külön tárolódik, és soha többé nem jelenik meg teljesen.',
     acoustidKeyPlaceholder: 'Illeszd be az API-kulcsot',
     acoustidBad: 'Ez nem tűnik API-kulcsnak',
     acoustidSaveKey: 'Kulcs mentése',
-    acoustidTest: 'Kulcs tesztelése',
+    acoustidTest: 'Kulcsok tesztelése',
     acoustidRemoveKey: 'Kulcs eltávolítása',
     acoustidKeyWorks: 'Az AcoustID elfogadta a kulcsot.',
     acoustidKeyRefused:
       'Az AcoustID elutasította a kulcsot. Egy alkalmazás API-kulcsát használd (acoustid.org → Your applications), ne a fiókoldaladon látható felhasználói API-kulcsot.',
+    acoustidUserKey: 'AcoustID felhasználói kulcs',
+    acoustidUserKeyHint:
+      'A fiókod saját kulcsa, az API-kulcs oldaláról. Az AcoustID 2027. január 1-jétől minden kereséshez kéri.',
+    acoustidUserKeyMissing:
+      'Add meg az AcoustID felhasználói kulcsodat: 2027. január 1-jétől az AcoustID elutasítja a nélküle indított kereséseket.',
+    acoustidUserKeyRefused:
+      'Az AcoustID elutasította a felhasználói kulcsot. Az API-kulcs oldaladon (acoustid.org/api-key) láthatót másold ki, ne egy alkalmazásét.',
     acoustidSaveFailed: 'A szerver nem érhető el',
     acoustidToolFpcalc: 'Az ujjlenyomatokat az fpcalc készíti.',
     acoustidToolFfmpeg: 'Az ujjlenyomatokat az FFmpeg Chromaprintje készíti.',

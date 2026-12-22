@@ -88,7 +88,7 @@ Songs, die geladen wurden, bevor Downtify ISRCs schrieb, haben keinen. Ein ISRC 
 
 Ein Code wird nur ergänzt, wenn Deezer ihn zweifelsfrei bestätigt, nach denselben Regeln wie bei neuen Downloads: gleicher erster Künstler und Titel, eine Länge auf 3 Sekunden genau und alle passenden Treffer einig über einen Code. Jede andere Datei bleibt genau, wie sie ist, und wird erst wieder gefragt, wenn **Titel nicht erneut prüfen für** abgelaufen ist. Keiner der beiden Scans schaut auf Cover, Songtexte oder Tags, und ein normaler Scan sucht nie nach ISRCs.
 
-Für Dateien, die Deezer nicht zuordnen kann, fragt [Songs am Klang erkennen](acoustid.md) stattdessen AcoustID: Das ist optional und braucht deinen eigenen kostenlosen API-Schlüssel.
+Für Dateien, die Deezer nicht zuordnen kann, fragt [Songs am Klang erkennen](acoustid.md) stattdessen AcoustID: Das ist optional und braucht deine eigenen kostenlosen AcoustID-Schlüssel.
 
 ## Während es läuft
 

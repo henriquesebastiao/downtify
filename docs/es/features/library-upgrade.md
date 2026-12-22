@@ -88,7 +88,7 @@ Las canciones descargadas antes de que Downtify escribiera ISRC no tienen ningun
 
 Un código solo se añade cuando Deezer lo confirma sin duda, con las mismas reglas que para las descargas nuevas: el mismo primer artista y título, una duración con 3 segundos de margen y todos los resultados coincidentes de acuerdo en un único código. Cualquier otro archivo queda exactamente igual y no se vuelve a consultar hasta que pase **No volver a revisar una canción durante**. Ninguno de los dos escaneos mira portadas, letras ni etiquetas, y un escaneo normal nunca busca ISRC.
 
-Para los archivos que Deezer no ubica, [Identificar canciones por su sonido](acoustid.md) pregunta a AcoustID: es opcional y necesita tu propia clave de API gratuita.
+Para los archivos que Deezer no ubica, [Identificar canciones por su sonido](acoustid.md) pregunta a AcoustID: es opcional y necesita tus propias claves gratuitas de AcoustID.
 
 ## Mientras se ejecuta
 

@@ -1144,6 +1144,7 @@ export default {
     acoustidAddButton: 'Add ISRCs by sound',
     acoustidOff: 'AcoustID is turned off.',
     acoustidNoKey: 'Save your AcoustID API key first.',
+    acoustidNoUserKey: 'Save your AcoustID user key first.',
     acoustidNoTool:
       'The server can’t make fingerprints: install fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Open Settings',
@@ -2845,17 +2846,24 @@ export default {
     acoustid: 'Identify songs by sound (AcoustID)',
     acoustidHint:
       'Lets Library → Upgrade library identify older files by their audio fingerprint and add their ISRC when the match is certain. Needs your own free AcoustID API key. Off by default.',
-    acoustidKey: 'AcoustID API key',
+    acoustidKey: 'AcoustID application key',
     acoustidKeyHint:
       'Register an application on AcoustID (free) and paste its API key here. It is kept apart from the other settings and never shown again in full.',
     acoustidKeyPlaceholder: 'Paste your API key',
     acoustidBad: 'That doesn’t look like an API key',
     acoustidSaveKey: 'Save key',
-    acoustidTest: 'Test key',
+    acoustidTest: 'Test keys',
     acoustidRemoveKey: 'Remove key',
     acoustidKeyWorks: 'AcoustID accepted the key.',
     acoustidKeyRefused:
       'AcoustID refused the key. Use an application’s API key (acoustid.org → Your applications), not the user API key shown on your account page.',
+    acoustidUserKey: 'AcoustID user key',
+    acoustidUserKeyHint:
+      'Your account’s own key, from its API key page. AcoustID needs it with every lookup from 1 January 2027.',
+    acoustidUserKeyMissing:
+      'Add your AcoustID user key: from 1 January 2027 AcoustID refuses lookups without one.',
+    acoustidUserKeyRefused:
+      'AcoustID refused the user key. Copy the one shown on your API key page (acoustid.org/api-key), not an application’s key.',
     acoustidSaveFailed: 'Could not reach the server',
     acoustidToolFpcalc: 'Fingerprints are made with fpcalc.',
     acoustidToolFfmpeg: 'Fingerprints are made with FFmpeg’s Chromaprint.',

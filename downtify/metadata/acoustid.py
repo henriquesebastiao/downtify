@@ -10,10 +10,13 @@ of an older file whose tags Deezer can't place
 Rules, the same as for ISRCs (:mod:`downtify.metadata.isrc`):
 
 * **Opt-in.** Nothing here runs until an admin turns on
-  ``acoustid_enabled`` and enters their own free AcoustID application
-  key. The key lives in ``<data>/.acoustid_key`` (:class:`KeyStore`),
-  never in ``settings.json``, which ``GET /api/settings`` hands out; the
-  API only ever shows its last four characters.
+  ``acoustid_enabled`` and enters their own free AcoustID keys: an
+  *application* key, and the account's *user* key, which AcoustID wants
+  with every lookup from :data:`USER_KEY_REQUIRED_FROM`. They live in
+  ``<data>/.acoustid_key`` and ``<data>/.acoustid_user_key``
+  (:class:`KeyStore`), never in ``settings.json``, which ``GET
+  /api/settings`` hands out; the API only ever shows their last four
+  characters.
 * **Confident or nothing** (:func:`identify`): a result counts only with
   a score of at least :data:`MIN_SCORE`, and a recording only when its
   artist and title are the file's own (as :mod:`downtify.library.songs`
@@ -47,6 +50,7 @@ import subprocess  # noqa: S404  # fpcalc / ffmpeg, never a shell
 import threading
 import time
 from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -73,10 +77,16 @@ _FINGERPRINT_TIMEOUT = 120
 #: Recordings asked about on MusicBrainz per file, at most.
 _MAX_RECORDINGS = 3
 
-#: AcoustID's error codes for a fingerprint it can't read and for a
-#: wrong application key.
+#: The day AcoustID starts refusing lookups without a user key
+#: (https://acoustid.org/webservice#api_keys).
+USER_KEY_REQUIRED_FROM = date(2027, 1, 1)
+
+#: AcoustID's error codes for a fingerprint it can't read, for a wrong
+#: application key, for a wrong user key and for a missing user key.
 _INVALID_FINGERPRINT = 3
 _INVALID_KEY = 4
+_INVALID_USER_KEY = 6
+_USER_KEY_REQUIRED = 21
 
 _lock = threading.Lock()
 _last_request = 0.0
@@ -95,6 +105,14 @@ class InvalidKey(AcoustIDError):
     """AcoustID refused the application key."""
 
 
+class InvalidUserKey(InvalidKey):
+    """AcoustID refused the user key."""
+
+
+class UserKeyRequired(InvalidKey):
+    """AcoustID wants a user key and none was sent."""
+
+
 class NoFingerprinter(AcoustIDError):
     """Neither ``fpcalc`` nor an FFmpeg with Chromaprint is installed."""
 
@@ -103,7 +121,7 @@ class NoFingerprinter(AcoustIDError):
 
 
 class KeyStore:
-    """The AcoustID application key, kept in a file of its own."""
+    """One AcoustID key, kept in a file of its own."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -150,6 +168,13 @@ def clean_key(value: Any) -> str:
     if not all(ch.isascii() and (ch.isalnum() or ch in '-_') for ch in key):
         return ''
     return key
+
+
+def user_key_required(today: Optional[date] = None) -> bool:
+    """Whether AcoustID refuses lookups without a user key by now."""
+
+    today = today or datetime.now(timezone.utc).date()
+    return today >= USER_KEY_REQUIRED_FROM
 
 
 def mask(key: str) -> str:
@@ -310,6 +335,10 @@ def _post(data: dict[str, Any]) -> dict[str, Any]:
         )
         if error.get('code') == _INVALID_KEY:
             raise InvalidKey('AcoustID refused the API key')
+        if error.get('code') == _INVALID_USER_KEY:
+            raise InvalidUserKey('AcoustID refused the user API key')
+        if error.get('code') == _USER_KEY_REQUIRED:
+            raise UserKeyRequired('AcoustID needs your user API key')
         if resp.status_code in {429, 500, 502, 503, 504} or (
             'rate' in str(error.get('message') or '').lower()
         ):
@@ -326,28 +355,33 @@ def _post(data: dict[str, Any]) -> dict[str, Any]:
     raise AcoustIDError('AcoustID is busy; try again later')
 
 
-def lookup(key: str, duration: int, print_: str) -> list[dict[str, Any]]:
+def lookup(
+    key: str, duration: int, print_: str, user_key: str = ''
+) -> list[dict[str, Any]]:
     """AcoustID's results for one fingerprint, best first."""
 
-    body = _post({
+    data = {
         'client': key,
         'format': 'json',
         'duration': str(int(duration)),
         'fingerprint': print_,
         'meta': 'recordings',
-    })
+    }
+    if user_key:
+        data['user'] = user_key
+    body = _post(data)
     rows = [r for r in body.get('results') or [] if isinstance(r, dict)]
     return sorted(rows, key=lambda r: -float(r.get('score') or 0))
 
 
-def check_key(key: str) -> None:
-    """Ask AcoustID whether *key* works (a lookup of a tiny made-up
+def check_key(key: str, user_key: str = '') -> None:
+    """Ask AcoustID whether *key* and *user_key* work (a lookup of a tiny made-up
     fingerprint: past the key check, AcoustID may call the fingerprint
-    itself unreadable, which still means the key is fine). Raises
-    :class:`InvalidKey` or :class:`AcoustIDError`."""
+    itself unreadable, which still means the keys are fine). Raises
+    :class:`InvalidKey` (or its kinds) or :class:`AcoustIDError`."""
 
     try:
-        lookup(key, 30, 'AQAAAA')
+        lookup(key, 30, 'AQAAAA', user_key)
     except InvalidKey:
         raise
     except AcoustIDError as exc:
@@ -452,7 +486,9 @@ def _recording_isrcs(recording_id: str) -> set[str]:
     return codes
 
 
-def identify(path: Path, song: dict[str, Any], key: str) -> Identity:
+def identify(
+    path: Path, song: dict[str, Any], key: str, user_key: str = ''
+) -> Identity:
     """Fingerprint *path*, ask AcoustID, and judge the answer against
     *song* (the file's tags). A confirmed file also gets its ISRC, when
     the agreeing recordings name exactly one.
@@ -463,7 +499,7 @@ def identify(path: Path, song: dict[str, Any], key: str) -> Identity:
     if not key:
         raise InvalidKey('No AcoustID API key is set')
     duration, print_ = fingerprint(path)
-    found = judge(lookup(key, duration, print_), song)
+    found = judge(lookup(key, duration, print_, user_key), song)
     if found.verdict != 'confirmed':
         return found
     codes: set[str] = set()
@@ -475,15 +511,24 @@ def identify(path: Path, song: dict[str, Any], key: str) -> Identity:
     return found
 
 
-def status(enabled: bool, store: Optional[KeyStore]) -> dict[str, Any]:
+def status(
+    enabled: bool,
+    store: Optional[KeyStore],
+    user_store: Optional[KeyStore] = None,
+) -> dict[str, Any]:
     """What the settings page shows about the feature."""
 
     key = store.get() if store is not None else ''
+    user_key = user_store.get() if user_store is not None else ''
+    required = user_key_required()
     tool = fingerprinter()
     return {
         'enabled': bool(enabled),
         'key_set': bool(key),
         'key_hint': mask(key),
+        'user_key_set': bool(user_key),
+        'user_key_hint': mask(user_key),
+        'user_key_required': required,
         'fingerprinter': tool,
-        'ready': bool(enabled and key and tool),
+        'ready': bool(enabled and key and tool and (user_key or not required)),
     }
