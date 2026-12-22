@@ -48,13 +48,13 @@ import tempfile
 import threading
 import time
 from dataclasses import dataclass, field, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Optional
 
 from loguru import logger
 from mutagen import File as MutagenFile
 
-from downtify.downloads import disk_guard, music_video
+from downtify.downloads import disk_guard, music_video, music_video_files
 from downtify.downloads.downloader import embed_lyrics, embed_metadata
 from downtify.downloads.queue import queue_pause
 from downtify.library import album_covers
@@ -132,6 +132,21 @@ CATEGORY_VIDEO = 'music_video'
 _VIDEO_CATEGORIES = (CATEGORY_VIDEO_LOOKUP, CATEGORY_VIDEO)
 #: Both steps share one memory: "this song was looked at for a video".
 CHECK_VIDEO = 'music_video'
+#: Check the videos songs have saved by their YouTube titles: a
+#: playthrough or an "official audio" saved before these were told
+#: apart is listed for an admin to remove, replace or keep
+#: (``MusicVideos.flagged``); a live video is named one. A run of its
+#: own, remembered apart: nothing is downloaded or searched.
+CATEGORY_VIDEO_CHECK = 'music_video_check'
+CHECK_VIDEO_TITLE = 'music_video_title'
+#: Write the files media servers read next to every saved video - its
+#: .nfo, poster and MP4 tags (services/downloads.write_media_files) - for
+#: the videos saved before *Files for media servers* was turned on, or
+#: all of them again. A run of its own: YouTube is only asked what a
+#: video is when nothing has said so yet.
+CATEGORY_VIDEO_FILES = 'music_video_files'
+#: The two runs about the videos songs have saved already.
+_SAVED_VIDEO_RUNS = (CATEGORY_VIDEO_CHECK, CATEGORY_VIDEO_FILES)
 #: Video lookups or downloads failing in a row that pause the run: an
 #: outage or a broken yt-dlp, not that many odd songs, and every further
 #: try is one more request YouTube may hold against the account.
@@ -157,6 +172,8 @@ def check_key(category: str, synced_only: bool = False) -> str:
         return CHECK_LYRICS_SYNCED
     if category in _VIDEO_CATEGORIES:
         return CHECK_VIDEO
+    if category == CATEGORY_VIDEO_CHECK:
+        return CHECK_VIDEO_TITLE
     return category
 
 
@@ -169,6 +186,8 @@ SUPPORTED_CATEGORIES = (
     CATEGORY_REPLAYGAIN,
     CATEGORY_VIDEO_LOOKUP,
     CATEGORY_VIDEO,
+    CATEGORY_VIDEO_CHECK,
+    CATEGORY_VIDEO_FILES,
     'audio',
 )
 
@@ -245,6 +264,12 @@ def normalize_categories(raw: Any) -> tuple[str, ...]:
     if CATEGORY_REPLAYGAIN in wanted:
         # Measuring is slow: a run of its own too.
         return (CATEGORY_REPLAYGAIN,)
+    if CATEGORY_VIDEO_CHECK in wanted:
+        # Changes nothing: before the steps that list or download.
+        return (CATEGORY_VIDEO_CHECK,)
+    if CATEGORY_VIDEO_FILES in wanted:
+        # Only writes next to what is saved: before looking up more.
+        return (CATEGORY_VIDEO_FILES,)
     if CATEGORY_VIDEO_LOOKUP in wanted:
         # Before the step that downloads: asked for both, only look.
         return (CATEGORY_VIDEO_LOOKUP,)
@@ -327,6 +352,8 @@ def _summarize(
         CATEGORY_REPLAYGAIN,
         CATEGORY_VIDEO_LOOKUP,
         CATEGORY_VIDEO,
+        CATEGORY_VIDEO_CHECK,
+        CATEGORY_VIDEO_FILES,
     ):
         if any(extra in job.get('categories', []) for job in jobs):
             counts[extra] = 0
@@ -595,6 +622,30 @@ class UpgradeDeps:
     # The downloader a music video is fetched with (its yt-dlp options
     # and cookies); a callable, as it is built after the runner.
     downloader: Optional[Callable[[], Any]] = None
+    # Writes a song's music video files for media servers (.nfo, poster,
+    # MP4 tags; services/downloads.write_media_files) when its video is
+    # saved or its tags change; does nothing while that is turned off.
+    # ``ask=True`` (a video just saved, the Maintenance run) may ask
+    # YouTube what the video is; what came of the MP4 tags, '' when
+    # nothing was written.
+    media_files: Optional[Callable[..., str]] = None
+
+
+def _media_files(
+    deps: 'UpgradeDeps', stored_path: str, *, ask: bool = False
+) -> None:
+    """Let *stored_path*'s music video files for media servers follow
+    the song (best effort). *ask*: YouTube may be asked what the video
+    is - only for a video just saved, never on a tag edit."""
+
+    if deps.media_files is None:
+        return
+    try:
+        deps.media_files(stored_path, ask=ask)
+    except Exception:
+        logger.opt(exception=True).debug(
+            'Library upgrade: media server files failed for {}', stored_path
+        )
 
 
 def resolve_track(stored_path: str, ctx: LibraryContext) -> Optional[Path]:
@@ -992,7 +1043,8 @@ def _video_length(seconds: int) -> str:
 def _found_note(find: dict[str, Any]) -> str:
     """``Found, not downloaded: "Title" by Artist (3:25, official)``:
     what a lookup says of a song, worded so that nobody takes the run
-    for one that saved something. A lyric video is named as one."""
+    for one that saved something. A live or a lyric video is named as
+    one."""
 
     text = 'Found, not downloaded: "{}"'.format(find['video_title'])
     if find['video_artist']:
@@ -1002,13 +1054,18 @@ def _found_note(find: dict[str, Any]) -> str:
         for note in (
             _video_length(int(find['seconds'])),
             'official' if find['official'] else '',
-            'lyric video'
-            if find.get('kind') == music_video.KIND_LYRIC
-            else '',
+            _KIND_NOTES.get(str(find.get('kind') or ''), ''),
         )
         if note
     ]
     return f'{text} ({", ".join(notes)})' if notes else text
+
+
+#: How a found video that isn't a music video is named in its note.
+_KIND_NOTES = {
+    music_video.KIND_LIVE: 'live video',
+    music_video.KIND_LYRIC: 'lyric video',
+}
 
 
 def _look_up_video(
@@ -1061,6 +1118,132 @@ def _look_up_video(
     )
 
 
+#: What a check of a saved video says of it, by its kind; the two
+#: listed for a look say so.
+_CHECK_NOTES = {
+    music_video.KIND_VIDEO: 'A music video: "{}"',
+    music_video.KIND_LIVE: 'A live video: "{}"',
+    music_video.KIND_LYRIC: 'A lyric video: "{}"',
+    music_video.KIND_AUDIO: (
+        'Only the audio with a picture: "{}"; listed to look at'
+    ),
+    music_video.KIND_OTHER: (
+        'About the song, not its music video: "{}"; listed to look at'
+    ),
+}
+
+
+def _check_saved_video(
+    stored_path: str,
+    song: dict[str, Any],
+    *,
+    deps: 'UpgradeDeps',
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """Read the YouTube title of the video this song has saved and note
+    what it says the video is (:func:`music_video.title_kind`): a
+    playthrough or the song's audio with a picture is listed for an
+    admin to look at. Nothing is downloaded, searched or removed.
+
+    A title YouTube doesn't give is not remembered as checked: the next
+    check asks again."""
+
+    store = deps.music_videos
+    if store is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Music videos are not available', checked=False
+        )
+    video_id = store.video_id(stored_path)
+    if video_id is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Has no music video any more', checked=False
+        )
+    if not video_id:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Saved without its YouTube id: nothing to check'
+        )
+    stage_now('video_check')
+    title = music_video.youtube_title(video_id)
+    if not title:
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            "YouTube doesn't give this video's title (removed, private, "
+            'or not to be embedded)',
+            checked=False,
+            asked=True,
+        )
+    kind = music_video.title_kind(
+        title,
+        song.get('name'),
+        names=[song.get('artist'), *(song.get('artists') or ())],
+    )
+    store.review(stored_path, kind, title)
+    return UpgradeOutcome(
+        JOB_DONE, _CHECK_NOTES[kind].format(title), asked=True
+    )
+
+
+def _write_video_files(
+    stored_path: str,
+    *,
+    deps: 'UpgradeDeps',
+    stage_now: Callable[[str], None],
+) -> UpgradeOutcome:
+    """Write the files media servers read next to the video this song
+    has saved (``deps.media_files``), with *Files for media servers* on.
+    YouTube is only asked what the video is when nothing has said so
+    yet: then the run waits before the next one, as after a lookup."""
+
+    store = deps.music_videos
+    if store is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Music videos are not available', checked=False
+        )
+    if not (deps.settings() or {}).get('music_video_media_files'):
+        return UpgradeOutcome(
+            JOB_SKIPPED,
+            'Turn on Files for media servers first (Settings > Downloads '
+            '& files)',
+            checked=False,
+        )
+    before = store.saved(stored_path)
+    if before is None:
+        return UpgradeOutcome(
+            JOB_SKIPPED, 'Has no music video any more', checked=False
+        )
+    stage_now('video_files')
+    asked = not before['kind'] and bool(before['video_id'])
+    written = (
+        deps.media_files(stored_path, ask=True) if deps.media_files else ''
+    )
+    if not written:
+        return UpgradeOutcome(
+            JOB_FAILED,
+            'Could not write the media server files',
+            checked=False,
+            asked=asked,
+        )
+    if written == music_video_files.TAG_FAILED:
+        # Tried again next time: a full disk may have room by then.
+        return UpgradeOutcome(
+            JOB_FAILED,
+            'The .nfo and poster are written, but not the MP4 tags (see '
+            'the log)',
+            checked=False,
+            asked=asked,
+        )
+    after = store.saved(stored_path) or before
+    name = PurePosixPath(after['video']).name
+    notes = [
+        'Not an MP4: written without tags'
+        if written == music_video_files.NOT_TAGGED
+        else 'Media server files written'
+    ]
+    if after['video'] != before['video']:
+        notes.append(f'renamed to "{name}" for Plex')
+    return UpgradeOutcome(JOB_DONE, '; '.join(notes), asked=asked)
+
+
 def _room_for_a_video(folder: Path, deps: 'UpgradeDeps') -> None:
     """Stop the run when *folder* has less free space than the limit
     downloads pause at (``min_free_space_gb``, Settings > Downloads &
@@ -1088,18 +1271,34 @@ def _ytdlp_reason(error: BaseException) -> str:
 
 
 def _not_a_music_video(
-    find: dict[str, Any], song: dict[str, Any], deps: 'UpgradeDeps'
+    find: dict[str, Any],
+    song: dict[str, Any],
+    deps: 'UpgradeDeps',
+    read: Callable[[str], str],
 ) -> str:
     """Why the found video *find* is not saved after all, ``''`` when it
-    is: by its own YouTube title it is the song's audio with a picture,
-    or a lyric video while those are not wanted
-    (``music_video_lyric_videos``), or its frames show one picture."""
+    is: by its own YouTube title it is about the song rather than of it
+    (a playthrough, a making-of), the song's audio with a picture, or a
+    lyric video while those are not wanted (``music_video_lyric_videos``),
+    or its frames show one picture."""
 
     kind = music_video.video_kind(
         find['video_id'],
         song.get('name') or find.get('song_title'),
         find.get('video_title'),
+        names=[
+            song.get('artist'),
+            *(song.get('artists') or ()),
+            find.get('song_artist'),
+            find.get('video_artist'),
+        ],
+        read=read,
     )
+    if kind == music_video.KIND_OTHER:
+        return (
+            'A video about the song on YouTube (a playthrough or the '
+            'like), not a music video'
+        )
     if kind == music_video.KIND_AUDIO:
         return 'Only the audio with a picture on YouTube, not a music video'
     if kind == music_video.KIND_LYRIC and not music_video.lyric_videos_on(
@@ -1160,8 +1359,16 @@ def _save_video(
         else None
     )
     # The rules in force first (offline): the list may be older.
-    not_a_video = music_video.find_mismatch(find, song) or (
-        '' if copy else _not_a_music_video(find, song, deps)
+    read = music_video.title_reader()
+    not_a_video = music_video.find_mismatch(find, song)
+    if not_a_video == music_video.ANOTHER_VERSION:
+        # YouTube Music may list the video under a version its uploader
+        # doesn't name (an album's edition): the uploader's title decides.
+        not_a_video = music_video.find_mismatch(
+            find, song, read(find['video_id'])
+        )
+    not_a_video = not_a_video or (
+        '' if copy else _not_a_music_video(find, song, deps, read)
     )
     if not_a_video:
         # Listed before these were told apart, or changed since. Not
@@ -1217,6 +1424,9 @@ def _save_video(
             checked=False,
             strike=True,
         )
+    _media_files(deps, stored_path, ask=True)
+    # Renamed for Plex, maybe: the row says where it is now.
+    video = store.get(stored_path) or video
     if copy is not None:
         return UpgradeOutcome(
             JOB_DONE,
@@ -1356,6 +1566,15 @@ def upgrade_track(
         return _add_replaygain(
             stored_path, full, deps=deps, ctx=ctx, stage_now=stage_now
         )
+    if CATEGORY_VIDEO_CHECK in options.categories:
+        return _check_saved_video(
+            stored_path,
+            _song_from_tags(entry),
+            deps=deps,
+            stage_now=stage_now,
+        )
+    if CATEGORY_VIDEO_FILES in options.categories:
+        return _write_video_files(stored_path, deps=deps, stage_now=stage_now)
     if CATEGORY_VIDEO in options.categories:
         return _save_video(
             stored_path,
@@ -1456,6 +1675,9 @@ def upgrade_track(
                 stored_path,
             )
 
+    if changed:
+        # A new cover or tags: the music video's .nfo and tags follow.
+        _media_files(deps, stored_path)
     if new_lyrics is not None:
         changed.append(CATEGORY_LYRICS)
     if ctx.metadata_cache is not None:
@@ -1572,19 +1794,27 @@ class LibraryUpgradeRunner:
 
     def _with_found_videos(self, payload: dict[str, Any]) -> dict[str, Any]:
         """*payload* with ``music_videos_found``: the videos looked up
-        and waiting to be picked. That list is kept apart from the runs,
-        so it is there whatever the latest run was. And with
+        and waiting to be picked, and ``music_videos_flagged``: the saved
+        ones a check listed to look at. Those lists are kept apart from
+        the runs, so they are there whatever the latest run was. And with
         ``music_video_artists``: how many artists a lookup is limited to
-        (``music_video_artists`` in the settings; 0 = every artist)."""
+        (``music_video_artists`` in the settings; 0 = every artist), and
+        ``music_video_media_files``: whether the files for media servers
+        are written, which the run that writes them waits for."""
 
         if self.deps.music_videos is not None:
             payload['music_videos_found'] = (
                 self.deps.music_videos.count_finds()
             )
+            payload['music_videos_flagged'] = (
+                self.deps.music_videos.count_flagged()
+            )
+            settings = self.deps.settings() or {}
             payload['music_video_artists'] = len(
-                music_video.clean_artists(
-                    self.deps.settings().get('music_video_artists')
-                )
+                music_video.clean_artists(settings.get('music_video_artists'))
+            )
+            payload['music_video_media_files'] = bool(
+                settings.get('music_video_media_files')
             )
         return payload
 
@@ -1823,27 +2053,48 @@ class LibraryUpgradeRunner:
 
     def _video_state(
         self, entries: list[dict[str, Any]], options: UpgradeOptions
-    ) -> Optional[tuple[set[str], set[str], list[str]]]:
-        """For a music video scan: the songs that have a video, the
-        songs one was found for, and the artists a lookup is limited to
-        (``music_video_artists``; none = every artist). ``None`` for any
-        other scan. Read once, not per track. A lookup also drops the
-        found videos of songs that left the library, so the list it
-        fills is of songs that are there."""
+    ) -> Optional[tuple[dict[str, str], set[str], list[str]]]:
+        """For a music video scan: the songs that have a video (and the
+        video each has), the
+        songs one was found for (none for a check of the saved ones),
+        and the artists a lookup is limited to (``music_video_artists``;
+        none = every artist). ``None`` for any other scan. Read once, not per track, from the whole library
+        (*entries*). The found videos of songs that left it, or that no
+        artist on the list has, are dropped first: neither step takes
+        them, and a later lookup asks again once their artist is listed."""
 
-        if not set(options.categories) & set(_VIDEO_CATEGORIES):
+        if not set(options.categories) & {
+            *_VIDEO_CATEGORIES,
+            *_SAVED_VIDEO_RUNS,
+        }:
             return None
         store = self.deps.music_videos
         if store is None:
             raise RuntimeError('Music videos are not available')
-        if CATEGORY_VIDEO_LOOKUP in options.categories:
-            store.prune_finds({str(entry['file']) for entry in entries})
-        have = {row['file'] for row in store.all()}
-        found = {row['file'] for row in store.finds()}
         only = music_video.clean_artists(
             self.deps.settings().get('music_video_artists')
         )
+        if set(options.categories) & set(_SAVED_VIDEO_RUNS):
+            saved = {row['file']: row['video'] for row in store.all()}
+            return saved, set(), only
+        store.prune_finds({
+            str(entry['file'])
+            for entry in entries
+            if music_video.artist_wanted(only, entry)
+        })
+        have = {row['file']: row['video'] for row in store.all()}
+        found = {row['file'] for row in store.finds()}
         return have, found, only
+
+    def _video_files_missing(self, run: str, video: str) -> bool:
+        """For the files run: the saved *video* has no .nfo beside it."""
+
+        if run != CATEGORY_VIDEO_FILES:
+            return False
+        path = resolve_library_video(video, self.deps.context())
+        if path is None:
+            return False
+        return not music_video_files.sidecars(path)[0].exists()
 
     def _video_jobs(
         self,
@@ -1851,19 +2102,35 @@ class LibraryUpgradeRunner:
         checks: dict[str, Any],
         options: UpgradeOptions,
         tally: dict[str, int],
-        videos: tuple[set[str], set[str], list[str]],
+        videos: tuple[dict[str, str], set[str], list[str]],
     ) -> list[dict[str, Any]]:
         """A music video scan's job for *entry* (none or one). The lookup
         takes a song with no video, none found yet, by one of the artists
         it is limited to, and not asked about recently; the download
-        takes a song a video was found for. No file is opened and nobody
-        is asked: that waits for the run."""
+        takes a song a video was found for; the check takes a song with
+        a saved video not checked recently; the files run, too, a video
+        that has no .nfo (saved since, while they were turned off). No
+        file is opened and nobody is asked: that waits for the run."""
 
         stored = str(entry['file'])
         have, found, only = videos
-        if stored in have:
+        saved_run = next(
+            (c for c in _SAVED_VIDEO_RUNS if c in options.categories), ''
+        )
+        if saved_run:
+            if stored not in have:
+                return []
+            if check_is_fresh(
+                (checks.get(stored) or {}).get(check_key(saved_run)),
+                app_version=self.deps.version,
+                max_age_days=options.recheck_days,
+            ) and not self._video_files_missing(saved_run, have[stored]):
+                tally['skipped'] += 1
+                return []
+            category = saved_run
+        elif stored in have:
             return []
-        if CATEGORY_VIDEO_LOOKUP in options.categories:
+        elif CATEGORY_VIDEO_LOOKUP in options.categories:
             if stored in found:
                 # On the list already, waiting to be picked.
                 return []

@@ -49,16 +49,25 @@
   video: the song row to download it with, carrying ``music_video_id``
   when ``video_id`` is given - the video is saved next to the song once
   the song is downloaded; ``404`` when YouTube Music has no such song)
+* ``GET  /api/music-video/choices`` (``?file=&query=``: the videos the
+  "Choose music video" dialog offers for the library song ``file`` -
+  YouTube Music's search for ``query``, by default the song's artist
+  and title, or the one video a pasted link names; ``{song, choices}``,
+  each choice a search card with ``kind``, ``note`` (why it may not be
+  the song's video) and ``saved``; ``400`` for a link that names no
+  single video, ``404`` for a song the caller can't see)
 * ``POST /api/music-video/download`` (body ``{video_id, file}``: save
   that video as the music video of the library song ``file``, replacing
   the one it had - only admins replace one - and answer once it is
-  saved: ``{file, video, video_id}``)
+  saved: ``{file, video, video_id}``; a video chosen by hand is kept as
+  it is: a check never lists it, and a lookup doesn't replace it)
 """
 
 from __future__ import annotations
 
 import asyncio
 import mimetypes
+import re
 import uuid
 from typing import (
     Any,
@@ -354,6 +363,63 @@ async def music_video_song(
     return row
 
 
+# Text that is a link (to search for it would find nothing useful).
+_LINK_RE = re.compile(r'^\s*(?:https?://|www\.)|\.(?:com|be)/', re.I)
+
+
+def _choices(entry: dict[str, Any], query: str) -> dict[str, Any]:
+    """Blocking body of :func:`music_video_choices`."""
+
+    store = state.music_videos
+    stored = str(entry.get('file') or '')
+    saved_id = (store.video_id(stored) if store is not None else '') or ''
+    song = {
+        'file': stored,
+        'title': str(entry.get('title') or ''),
+        'artist': str(entry.get('artist') or ''),
+        'album': str(entry.get('album') or ''),
+        'duration': entry.get('duration') or 0,
+        'video_id': saved_id,
+    }
+    linked = music_video.video_id_from_link(query)
+    if linked:
+        cards = [music_video.link_card(linked)]
+    elif _LINK_RE.search(query):
+        raise HTTPException(
+            status_code=400, detail='That link is not a YouTube video'
+        )
+    else:
+        cards = music_video.search_videos(
+            query or music_video.search_query(song), limit=12
+        )
+    return {
+        'song': song,
+        'choices': [
+            {
+                **card,
+                **music_video.judge_choice(card, song),
+                'saved': bool(saved_id) and card['video_id'] == saved_id,
+            }
+            for card in cards
+        ],
+    }
+
+
+@router.get('/api/music-video/choices')
+async def music_video_choices(
+    request: Request,
+    file: str = Query(..., min_length=1),
+    query: str = Query('', max_length=500),
+) -> dict[str, Any]:
+    """The videos to choose the library song *file*'s music video from
+    (see the module docstring)."""
+
+    entry = await asyncio.to_thread(_visible_entry, request, file)
+    if entry is None:
+        raise HTTPException(status_code=404, detail='Song not found')
+    return await asyncio.to_thread(_choices, entry, query.strip())
+
+
 def _visible_entry(request: Request, file: str) -> Optional[dict[str, Any]]:
     key = str(file or '').strip().replace('\\', '/')
     for entry in access.entries_for_request(request):
@@ -418,6 +484,9 @@ async def download_music_video(request: Request) -> dict[str, Any]:
         raise HTTPException(
             status_code=502, detail='YouTube gave no file for this video'
         )
+    await asyncio.to_thread(
+        download_service.note_chosen_video, stored, vid, entry
+    )
     return {'file': stored, 'video': video, 'video_id': vid}
 
 

@@ -868,6 +868,13 @@ function searchMusicVideos(query) {
   return API.get('/api/music-video/search', { params: { query } })
 }
 
+/** The videos to choose a library song's music video from: YouTube Music's
+ *  search for `query` (by default the song's artist and title), or the one
+ *  video a pasted link names. `{song, choices}`. */
+function musicVideoChoices(file, query = '') {
+  return API.get('/api/music-video/choices', { params: { file, query } })
+}
+
 /** Where a music video's preview plays from (fetched once by the server). */
 function musicVideoPreviewURL(videoId, seconds = 0) {
   const params = new URLSearchParams({ video_id: videoId })
@@ -1309,6 +1316,19 @@ function getUpgradeMusicVideos() {
 // `{ files }` or `{ all: true }`: take them off that list.
 function discardUpgradeMusicVideos(body) {
   return API.post('/api/library/upgrade/music-videos/discard', body)
+}
+
+// The saved music videos a check listed: not their song's music video.
+function getFlaggedMusicVideos() {
+  return API.get('/api/library/upgrade/music-videos/flagged')
+}
+
+function removeFlaggedMusicVideos(body) {
+  return API.post('/api/library/upgrade/music-videos/remove', body)
+}
+
+function keepFlaggedMusicVideos(body) {
+  return API.post('/api/library/upgrade/music-videos/keep', body)
 }
 
 // ── AcoustID (admins): identify songs by their sound ─────────────────
@@ -1890,6 +1910,7 @@ export default {
   musicVideoPreviewURL,
   musicVideoSong,
   downloadMusicVideo,
+  musicVideoChoices,
   getMyStorage,
   getUsersStorage,
   setDefaultStorageQuota,
@@ -1981,6 +2002,9 @@ export default {
   cancelLibraryUpgrade,
   getUpgradeMusicVideos,
   discardUpgradeMusicVideos,
+  getFlaggedMusicVideos,
+  removeFlaggedMusicVideos,
+  keepFlaggedMusicVideos,
   getLibraryUsage,
   getStats,
   getYearStats,
