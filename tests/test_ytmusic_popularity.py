@@ -267,6 +267,12 @@ def test_artist_top_is_looked_up_once():
     assert len(fake.calls) == 4
 
 
+def test_artist_top_of_a_joint_credit_is_the_first_artists():
+    fake = _artist_fake()
+    plays, _ = counts(fake)
+    assert plays.artist_top('Drake, 21 Savage') == 2_500_000_000
+
+
 BUSY = YTMusicServerError('Server returned HTTP 503: Unavailable.\n')
 
 

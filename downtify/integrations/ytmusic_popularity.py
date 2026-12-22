@@ -137,6 +137,14 @@ def same_artist(wanted: str, names: list[str]) -> bool:
     return False
 
 
+def _first_artist(credit: str) -> str:
+    """The first artist of a joint credit ("Drake, 21 Savage")."""
+
+    return re.split(
+        r'\s*(?:[,;/&•·|]|\b(?:feat|ft|featuring)\b\.?)\s*', credit, flags=re.I
+    )[0].strip()
+
+
 def _names(row: dict[str, Any]) -> list[str]:
     return [
         str(artist.get('name') or '')
@@ -246,7 +254,12 @@ class PlayCounts:
 
         key = _key(artist)
         if key not in self._artist_tops:
-            self._artist_tops[key] = self._find_artist_top(artist)
+            top = self._find_artist_top(artist)
+            first = _first_artist(artist)
+            if top is None and first and _key(first) != key:
+                # "Drake, 21 Savage" has no page of its own.
+                top = self.artist_top(first)
+            self._artist_tops[key] = top
         return self._artist_tops[key]
 
     def _find_artist_top(self, artist: str) -> Optional[int]:
