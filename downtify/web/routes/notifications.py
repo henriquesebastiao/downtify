@@ -4,6 +4,8 @@
   they are set), each channel's last error and the Discord bot's state.
 * ``PUT  /api/notifications`` - save them; ``clear`` lists the secrets
   to remove (``discord.bot_token``...).
+* ``POST /api/notifications/summary`` - send the weekly summary now, to
+  the channels that have it ticked.
 * ``POST /api/notifications/test/{channel}`` - send a test message, with
   the page's unsaved values (a blank secret uses the saved one).
 
@@ -16,6 +18,7 @@ records.
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Any, Optional
 
@@ -37,6 +40,7 @@ from downtify.playlists import cover_upgrade
 from downtify.services import activity as activity_service
 from downtify.services import downloads as download_service
 from downtify.services import state as app_state
+from downtify.services import weekly_summary
 from downtify.upgrade import youtube_upgrade as yu
 from downtify.web.admin_access import admin_user
 from downtify.web.routes import doctor as doctor_routes
@@ -989,9 +993,11 @@ async def run() -> None:
     """The dispatcher loop (started with the server)."""
 
     setup()
+    summary = asyncio.create_task(weekly_summary.run())
     try:
         await dispatcher.run()
     finally:
+        summary.cancel()
         await bot.stop()
 
 
@@ -1039,6 +1045,14 @@ async def notifications_save(body: SaveRequest) -> dict[str, Any]:
         ) from None
     dispatcher.configure(cfg)
     return _view()
+
+
+@router.post('/summary')
+async def notifications_summary() -> dict[str, Any]:
+    if not dispatcher.wanted(weekly_summary.EVENT):
+        raise HTTPException(400, detail={'code': 'nobody_listens'})
+    dispatcher.post(await asyncio.to_thread(weekly_summary.build))
+    return {'ok': True}
 
 
 @router.post('/test/{channel}')

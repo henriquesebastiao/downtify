@@ -3379,6 +3379,13 @@ export default {
     progressEvery: '進度更新',
     progressEveryHint:
       '執行中工作的進度多久更新一次。在 Discord 上每個工作只編輯一則訊息；其他管道每完成四分之一收到一行。',
+    summary: '每週摘要',
+    summaryHint:
+      '每週一則訊息，彙整最近七天的情況。請在每個要接收的頻道中勾選「每週摘要」。時間為伺服器的當地時間。',
+    summaryDay: '星期',
+    summaryHour: '時間',
+    summaryNow: '立即傳送一則',
+    summarySent: '每週摘要已傳送',
     channel_discord: 'Discord',
     channel_discordHint:
       'Webhook 只會發文到一個頻道。機器人也會發文，並回答 /status 等指令。',
@@ -3449,6 +3456,7 @@ export default {
     event_download_done: '已下載歌曲',
     event_new_releases: '發現新發行',
     event_watch_done: '追蹤項目下載',
+    event_weekly_summary: '每週摘要：新歌曲、仍缺少的歌曲以及需要你處理的事項',
     event_spotify_companion:
       'Spotify 夥伴擴充功能：登出、其他帳號、長時間無消息或已恢復',
     event_youtube_cookies: 'YouTube Cookie：已登出或已重新登入',

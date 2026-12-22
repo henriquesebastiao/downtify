@@ -3601,6 +3601,13 @@ export default {
     progressEvery: 'Progreso',
     progressEveryHint:
       'Cada cuánto se actualiza el progreso de una tarea en curso. En Discord se edita un mensaje por tarea; los demás canales reciben una línea en cada cuarto.',
+    summary: 'Resumen semanal',
+    summaryHint:
+      'Un mensaje a la semana con lo que trajeron los últimos siete días. Marca «Resumen semanal» en cada canal que deba recibirlo. La hora es la local del servidor.',
+    summaryDay: 'Día',
+    summaryHour: 'Hora',
+    summaryNow: 'Enviar uno ahora',
+    summarySent: 'Resumen semanal enviado',
     channel_discord: 'Discord',
     channel_discordHint:
       'Un webhook publica en un canal. Un bot también publica y responde a comandos como /status.',
@@ -3673,6 +3680,8 @@ export default {
     event_download_done: 'Canciones descargadas',
     event_new_releases: 'Nuevos lanzamientos encontrados',
     event_watch_done: 'Descargas de seguimientos',
+    event_weekly_summary:
+      'Resumen semanal: canciones nuevas, lo que aún falta y lo que te necesita',
     event_spotify_companion:
       'Compañero de Spotify: sesión cerrada, otra cuenta, sin noticias o de vuelta',
     event_youtube_cookies:

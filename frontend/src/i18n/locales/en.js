@@ -3509,6 +3509,13 @@ export default {
     progressEvery: 'Progress updates',
     progressEveryHint:
       'How often a running task’s progress is updated. On Discord one message per task is edited in place; other channels get a line at each quarter.',
+    summary: 'Weekly summary',
+    summaryHint:
+      "One message a week with what the last seven days brought. Tick “Weekly summary” under What to send of each channel that should get it. The hour is the server's local time.",
+    summaryDay: 'Day',
+    summaryHour: 'Hour',
+    summaryNow: 'Send one now',
+    summarySent: 'Weekly summary sent',
     channel_discord: 'Discord',
     channel_discordHint:
       'A webhook posts to one channel. A bot posts too and also answers commands such as /status.',
@@ -3581,6 +3588,8 @@ export default {
     event_download_done: 'Songs downloaded',
     event_new_releases: 'New releases found',
     event_watch_done: 'Watch downloads',
+    event_weekly_summary:
+      'Weekly summary: new songs, what is still missing and what needs you',
     event_spotify_companion:
       'Spotify companion: signed out, other account, quiet or back',
     event_slskd_outage: 'slskd off Soulseek: downloads paused or resumed',

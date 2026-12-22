@@ -3601,6 +3601,13 @@ export default {
     progressEvery: 'Aggiornamenti di avanzamento',
     progressEveryHint:
       'Ogni quanto viene aggiornato l’avanzamento di un’attività in corso. Su Discord viene modificato un unico messaggio per attività; gli altri canali ricevono una riga a ogni quarto.',
+    summary: 'Riepilogo settimanale',
+    summaryHint:
+      'Un messaggio a settimana con ciò che hanno portato gli ultimi sette giorni. Spunta «Riepilogo settimanale» per ogni canale che deve riceverlo. L’ora è quella locale del server.',
+    summaryDay: 'Giorno',
+    summaryHour: 'Ora',
+    summaryNow: 'Inviane uno ora',
+    summarySent: 'Riepilogo settimanale inviato',
     channel_discord: 'Discord',
     channel_discordHint:
       'Un webhook pubblica in un canale. Anche un bot pubblica, e in più risponde a comandi come /status.',
@@ -3673,6 +3680,8 @@ export default {
     event_download_done: 'Brani scaricati',
     event_new_releases: 'Nuove uscite trovate',
     event_watch_done: 'Download dei monitoraggi',
+    event_weekly_summary:
+      'Riepilogo settimanale: brani nuovi, cosa manca ancora e cosa richiede la tua attenzione',
     event_spotify_companion:
       'Companion di Spotify: disconnesso, altro account, silenzioso o di nuovo attivo',
     event_slskd_outage: 'slskd fuori da Soulseek: download sospesi o ripresi',

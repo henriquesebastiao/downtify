@@ -37,6 +37,27 @@ export function savePayload(form, clear) {
   return { settings: form, clear: [...clear] }
 }
 
+/** The channels (saved, on) that get the weekly summary. */
+export function summaryListeners(settings) {
+  if (!settings?.enabled) return []
+  return Object.entries(settings.channels || {})
+    .filter(([, ch]) => ch.enabled && ch.events?.includes('weekly_summary'))
+    .map(([name]) => name)
+}
+
+/** Monday (0) to Sunday (6) by name, as `summary_day` counts them. */
+export function weekdayOptions(locale) {
+  const names = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    timeZone: 'UTC',
+  })
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, value) => ({
+    value,
+    label: names.format(new Date(Date.UTC(2024, 0, 1 + value))),
+  }))
+}
+
 /** Add or remove `value` from the list `list` (a channel's tasks...). */
 export function toggled(list, value) {
   return list.includes(value)

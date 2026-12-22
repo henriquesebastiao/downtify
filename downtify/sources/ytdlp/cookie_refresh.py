@@ -158,6 +158,12 @@ def _set_health(store: CookiesStore, **changes: Any) -> None:
         )
 
 
+def bound_store() -> Optional[CookiesStore]:
+    """The cookies whose health is watched here, if any."""
+
+    return _bound['store']
+
+
 def note_ytdlp_message(message: str) -> None:
     """Record what a yt-dlp warning/error says about the cookies."""
 
