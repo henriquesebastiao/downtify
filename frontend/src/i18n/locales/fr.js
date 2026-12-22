@@ -3196,6 +3196,9 @@ export default {
     experimentalHint:
       'Les applis mobiles sont encore en construction. L’appli Android n’a pas encore de version publiée, et la façon d’associer et de diffuser peut encore changer d’une version de Downtify à l’autre.',
     themeGrey: 'Gris',
+    slskdSearchLimit: 'Recherches par 220 secondes',
+    slskdSearchLimitHint:
+      'Nombre de recherches Soulseek pouvant démarrer en 220 secondes, tous téléchargements et tâches de maintenance confondus. Soulseek peut bloquer pendant environ 30 minutes un compte qui cherche trop. Les morceaux au-delà de la limite attendent leur tour. 0 signifie sans limite.',
     slskdOutagePause:
       'Mettre les téléchargements en pause quand slskd est indisponible',
     slskdOutagePauseHint:

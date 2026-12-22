@@ -269,7 +269,7 @@ def order_for_step(
 
     Rows in a globally avoided format are dropped. Within one band and
     format the better match comes first (or the higher bitrate with
-    ``prefer_bitrate``)."""
+    ``prefer_bitrate``), and of equally good files the faster peer's."""
 
     wanted = steps(ladder).get(step, [])
     formats = ladder['formats']
@@ -292,6 +292,10 @@ def order_for_step(
             if ladder['prefer_bitrate']
             else (-score, -bitrate)
         )
+        rank = (*rank, -int(row.get('uploadSpeed') or 0))
+        # A file from the folder the rest of its album comes from goes
+        # before others of the same band and format (slskd_album).
+        rank = (not row.get('album_folder'), *rank)
         b, f = BANDS.index(band), formats.index(fmt)
         key = (f, b, *rank) if ladder['order'] == 'format' else (b, f, *rank)
         keyed.append((key, row))

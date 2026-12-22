@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
+import random
 import re
 import threading
 import time
@@ -22,6 +23,7 @@ from loguru import logger
 from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.maintenance import slots as maintenance_slots
+from downtify.sources import slskd_search_limit
 from downtify.sources.quality_ladder import (
     best_band_seen,
     order_for_step,
@@ -56,6 +58,21 @@ HARDER_SEARCH: dict[str, int] = {
     'searchTimeout': 30_000,
     'responseLimit': 200,
 }
+
+#: slskd takes one new search at a time and answers HTTP 429 to one that
+#: arrives meanwhile (another download's, or another program's). It is free
+#: again within moments, so the search is asked for again this many times,
+#: this long apart (times 0.5 to 1.5, so two don't stay in step).
+_BUSY_SEARCH_TRIES = 10
+_BUSY_SEARCH_SECONDS = 0.5
+_HTTP_TOO_MANY = 429
+
+#: How many files of an album search (``slskd_album``) a song tries before
+#: it is searched for on its own.
+_ALBUM_FILES_TRIED = 2
+
+#: A search waiting for its turn looks again at least this often.
+_SEARCH_TURN_CHECK_SECONDS = 5.0
 
 _SLSKD_SEM: Optional[threading.Semaphore] = None
 _SLSKD_SEM_LIMIT = 0
@@ -430,6 +447,30 @@ def normalize_slskd_quality(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def wait_for_search_turn(
+    settings: dict[str, Any],
+    cancel_check: Optional[Callable[[], None]] = None,
+    on_wait: Optional[Callable[[], None]] = None,
+) -> float:
+    """Wait until one more search may start (see
+    :mod:`downtify.sources.slskd_search_limit`); returns the seconds that
+    took, for the caller to add to its deadline: waiting for a turn is
+    not the download's own time. *on_wait* is called once if there is a
+    wait, and *cancel_check* raising ends it."""
+
+    most = slskd_search_limit.limit_of(settings)
+    began = time.monotonic()
+    while True:
+        now = time.monotonic()
+        wait = slskd_search_limit.limit.take(most, now)
+        if not wait:
+            return now - began
+        if on_wait is not None:
+            on_wait()
+            on_wait = None
+        _poll_sleep(min(wait, _SEARCH_TURN_CHECK_SECONDS), cancel_check)
+
+
 def _slskd_deadline(settings: dict[str, Any]) -> float:
     seconds = _int_setting(
         settings,
@@ -542,7 +583,9 @@ class SlskdClient:
     ) -> Optional[str]:
         """Start a search for *query*; its id, or ``None``. A *harder*
         search runs longer and accepts more answers than slskd's
-        defaults (see :data:`HARDER_SEARCH`)."""
+        defaults (see :data:`HARDER_SEARCH`). Asked again while slskd is
+        busy taking another one. The caller waits for the search's turn
+        first (:func:`wait_for_search_turn`)."""
 
         body: dict[str, Any] = {
             'searchText': query,
@@ -552,13 +595,24 @@ class SlskdClient:
         }
         if harder:
             body.update(HARDER_SEARCH)
-        try:
-            data = self._request('POST', '/api/v0/searches', json_body=body)
-        except Exception as exc:
-            logger.info(
-                'slskd: search POST failed q={!r} err={}', query[:120], exc
-            )
-            return None
+        for left in reversed(range(_BUSY_SEARCH_TRIES)):
+            try:
+                data = self._request(
+                    'POST', '/api/v0/searches', json_body=body
+                )
+                break
+            except Exception as exc:
+                if (
+                    left
+                    and isinstance(exc, httpx.HTTPStatusError)
+                    and exc.response.status_code == _HTTP_TOO_MANY
+                ):
+                    time.sleep(_BUSY_SEARCH_SECONDS * random.uniform(0.5, 1.5))
+                    continue
+                logger.info(
+                    'slskd: search POST failed q={!r} err={}', query[:120], exc
+                )
+                return None
         if isinstance(data, dict):
             for key in ('id', 'searchId'):
                 raw = data.get(key)
@@ -1226,6 +1280,16 @@ def _parse_duration_seconds(value: Any) -> int:
     return 0
 
 
+def _upload_speed(resp: dict[str, Any]) -> int:
+    """How fast a peer's uploads have been, in bytes per second, as the
+    Soulseek server reports it; 0 when unknown."""
+
+    try:
+        return max(0, int(resp.get('uploadSpeed') or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def _response_has_free_slot(resp: dict[str, Any]) -> bool:
     return resp.get('hasFreeUploadSlot') is True
 
@@ -1502,6 +1566,7 @@ def _rank_slskd_candidates(
             continue
         username = str(resp.get('username') or '').strip()
         locked_names = _locked_filenames(resp)
+        speed = _upload_speed(resp)
         for file_row in resp.get('files') or []:
             if not isinstance(file_row, dict):
                 continue
@@ -1542,12 +1607,15 @@ def _rank_slskd_candidates(
                 'filename': filename,
                 'match_score': score,
                 'match_reasons': reasons,
+                'uploadSpeed': speed,
             })
 
     ranked.sort(
         key=lambda row: (
             -int(row.get('match_score') or 0),
             -int(row.get('bitRate') or row.get('bitrate') or 0),
+            # Equally good files: the faster peer first.
+            -int(row.get('uploadSpeed') or 0),
         )
     )
     return ranked
@@ -2775,7 +2843,7 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
         if not files and ladder['search_harder']:
             # Searching may use half the step: the rest is for the
             # downloads it finds.
-            _search_harder(
+            deadline += _search_harder(
                 client,
                 song,
                 settings,
@@ -2831,6 +2899,20 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
             ran: list[str] = []
             responded: set[str] = set()
 
+            # Files its album's search already found, before any search.
+            pool.add(song.get('_slskd_album_rows') or [])
+            files = pick('normal')[:_ALBUM_FILES_TRIED] if ladder else []
+            if files:
+                found = try_files(files, deadline)
+                if found is not None:
+                    return found
+                # Now as any other song, with its full time and its own
+                # reason if that fails too.
+                files = []
+                offered = False
+                _miss.value = None
+                deadline = _slskd_deadline(settings)
+
             # Nobody answering any search may mean the server blocks one
             # of its word combinations: then a few looser searches are
             # added.
@@ -2864,6 +2946,11 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     # The ladder's later steps have their own time.
                     _missed('search_timeout')
                     break
+                deadline += wait_for_search_turn(
+                    settings,
+                    cancel_check,
+                    lambda: report(8.0, 'waiting to search'),
+                )
                 report(8.0, 'searching')
                 ran.append(query)
                 search_id = client.start_search(query) or ''
@@ -3006,7 +3093,7 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
     report: Callable[[float, str], None],
     has_normal: Callable[[], bool],
     cancel_check: Optional[Callable[[], None]] = None,
-) -> None:
+) -> float:
     """More searches for a song the normal step found nothing good for:
     the two most likely *queries* again, once more each query nobody
     answered (*silent*), and one spelling without accents or punctuation
@@ -3015,7 +3102,8 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
     looked at more times at the normal interval. Their files join
     *pool*. Stops at *deadline*, or as soon as *has_normal* says the
     pool holds a file of the normal bands. Every search started is
-    deleted, also when *cancel_check* raises."""
+    deleted, also when *cancel_check* raises. Returns the seconds spent
+    waiting for a search's turn, which count towards no deadline."""
 
     retries = max(1, int(getattr(client, 'search_retries', 5) or 5)) * 2
     plans = list(queries[:2])
@@ -3026,16 +3114,22 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
         song.get('name'),
         len(plans),
     )
+    waited = 0.0
     for query in plans:
         if cancel_check:
             cancel_check()
-        if _past_deadline(deadline):
+        if _past_deadline(deadline + waited):
             logger.info(
                 'slskd: search harder ran out of time title={!r}',
                 song.get('name'),
             )
             _missed('search_timeout')
-            return
+            return waited
+        waited += wait_for_search_turn(
+            settings,
+            cancel_check,
+            lambda: report(8.0, 'waiting to search'),
+        )
         report(8.0, 'searching harder')
         search_id = client.start_search(query, harder=True) or ''
         if not search_id:
@@ -3046,7 +3140,7 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
                 search_id,
                 label,
                 on_poll=lambda pct: report(pct, 'searching harder'),
-                deadline=deadline,
+                deadline=deadline + waited,
                 retries=retries,
                 **({'cancel_check': cancel_check} if cancel_check else {}),
             ):
@@ -3060,4 +3154,5 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
         finally:
             client.delete_search(search_id)
         if has_normal():
-            return
+            break
+    return waited

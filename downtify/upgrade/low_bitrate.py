@@ -435,6 +435,7 @@ def search_candidates(
                 cancel_check()
             if slskd._past_deadline(deadline):
                 break
+            deadline += slskd.wait_for_search_turn(settings, cancel_check)
             search_id = client.start_search(query) or ''
             if not search_id:
                 _note_miss(why, 'search_failed')

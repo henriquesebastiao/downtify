@@ -59,6 +59,14 @@ A Downtify a szám címével és előadójával keres a slskd-ben, és a talála
 
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a lépése időkorlátján belül, vagy a távoli peren előrehaladás nélkül tovább áll sorban, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
+Ha többen is ugyanolyan jó fájlt osztanak meg egy számból, a leggyorsabban feltöltő felhasználó következik először.
+
+### Egész albumok egyszerre
+
+Ha az slskd az első hangforrás, és egy [figyelt előadónak](playlist-monitor.md) van olyan kiadványa, amelyről legalább három szám hiányzik, a Downtify egyszer keres rá a Soulseeken az egész albumra. Kiválasztja azt a mappát, amelyben a legtöbb van belőle (a hiányzó számok legalább fele, a normál keresés sávjaiban), és onnan veszi a számokat. Így sokkal kevesebb keresés kell, és az album egy embertől érkezik egy tucatnyi helyett.
+
+Minden fájl ugyanúgy ellenőrzésen megy át, mint máskor. Ami nincs a mappában vagy nem érkezik meg, az egy másik talált fájlból jön, vagy a Downtify külön keresi meg.
+
 ### A minőségi létra
 
 A **Beállítások → Letöltések és fájlok → slskd minőség** dönti el, mely Soulseek-fájlokat választhatja az slskd. A fájlok szintekbe sorolódnak aszerint, hogyan szólnak. Minden szám azt jelenti: „úgy szól, mint az MP3 ezzel a bitrátával”; a többi formátumot beépített táblázat számolja át, így mindent MP3-ban szerkesztesz. A csoport mindig látszik, és az slskd bekapcsolásakor lép érvénybe.
@@ -122,6 +130,12 @@ Keresés előtt a Downtify megkérdezi az slskd-t, be van-e jelentkezve a Soulse
 A **Letöltések szüneteltetése, ha az slskd nem működik** (Beállítások → Hangforrások → slskd, alapértelmezés `25`) megállítja ezt a sorozatot. Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (nincs a hálózaton, nem érhető el, vagy elutasítja a kereséseket), a Downtify [szünetelteti a letöltési sort](download-queue.md#pausing-and-resuming), és szól az [értesítési](notifications.md) csatornáknak. Azok a számok, amelyeket az slskd keresett, de nem talált, nem számítanak, és minden szám, amelyre az slskd keres, újraindítja a számlálást.
 
 Amíg a sor így szünetel, a Downtify percenként megkérdezi az slskd-t, és folytatja a sort, amint az slskd újra bejelentkezett, egy második üzenettel. Ha te magad nyomod meg a **Letöltések folytatása** (vagy **Letöltések szüneteltetése**) gombot, átveszed az irányítást: a Downtify nem vár tovább az slskd-re. Újraindítás után a sor szünetel, amíg nem folytatod. A `0` kikapcsolja.
+
+### A keresések korlátozása
+
+A Soulseek szerver körülbelül 30 percre kizárhatja a túl sokat kereső fiókot. Egy szám nyolc vagy több keresést is igényelhet, így sok új [figyelt előadó](playlist-monitor.md) egyszerre messze túllépheti azt, amit a szerver elfogad.
+
+A **Keresések 220 másodpercenként** (Beállítások → Hangforrások → slskd, alapértelmezés: `34`) azt adja meg, hány keresést indít a Downtify ennyi idő alatt, az összes letöltésre, figyelésre és karbantartási feladatra együtt. A korláton felüli szám a **waiting to search** szöveget mutatja, amíg sorra nem kerül; nem megy tovább a következő forráshoz, és a várakozás nem számít bele az időkorlátjába. A nagy adagok így tovább tartanak. A `0` kikapcsolja a korlátot. A magában az slskd-ben vagy más, azt használó programban indított keresések nem számítanak bele: ha vannak ilyenek, csökkentse a számot.
 
 ### Fájlok helyben hagyása
 

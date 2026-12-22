@@ -76,6 +76,14 @@ Predictable file locations are probed every tick; throttling affects only recurs
 
 `httpx` and `httpcore` request logs are restricted to WARNING. `uvicorn.access` is WARNING too, except with `--log-level DEBUG`. Downtify's own progress and failure logs remain available. Counting request log lines is not a reliable measure of HTTP traffic once INFO logs are suppressed: use the slskd-side access log or a counting test client when comparing request rates.
 
+When several people share equally good files of a song, the one with the fastest uploads is asked first.
+
+### Whole albums at once
+
+When slskd is your first audio source and a [watched artist](playlist-monitor.md) has a release with three or more songs to download, Downtify searches Soulseek once for the whole album. It picks the one folder that has the most of it (at least half of the missing songs, in the bands of the **Normal search**) and takes the songs from there. That needs far fewer searches, and the album comes from one person instead of a dozen.
+
+Every file is still checked like any other. A song that folder doesn't have, or that doesn't arrive, comes from another file the search found or is searched for on its own.
+
 ### The quality ladder
 
 **Settings → Downloads & files → slskd quality** decides which Soulseek files slskd may pick. Files are sorted into bands by how they sound. Every number means "sounds like MP3 at this bitrate", and other formats are converted with a built-in table, so you edit everything in MP3 terms. The group is always shown and applies once slskd is switched on.
@@ -139,6 +147,12 @@ Before searching, Downtify asks slskd whether it is logged in to Soulseek. If it
 **Pause downloads when slskd is down** (Settings → Audio sources → slskd, `25` by default) stops that run. After that many songs in a row that slskd could not search for (off the network, unreachable, or refusing searches), Downtify [pauses the download queue](download-queue.md#pausing-and-resuming) and tells the [notification](notifications.md) channels. Songs slskd searched for but didn't find don't count, and any song slskd searches for starts the count over.
 
 While the queue is paused this way, Downtify asks slskd every minute and resumes the queue once slskd is logged in again, with a second message. Pressing **Resume downloads** (or **Pause downloads**) yourself takes over: Downtify stops waiting for slskd. After a restart the queue stays paused until you resume it. `0` turns this off.
+
+### Limiting searches
+
+The Soulseek server can cut off an account that searches too much, for about 30 minutes. One song can take eight searches or more, so a batch of new [artist watches](playlist-monitor.md) could go far past what the server accepts.
+
+**Searches per 220 seconds** (Settings → Audio sources → slskd, `34` by default) is how many searches Downtify starts in that time, for all downloads, watches and maintenance jobs together. A song over the limit shows **waiting to search** until it is its turn; it isn't sent to the next source, and the wait doesn't count toward its time limit. Big batches take longer this way. `0` turns the limit off. Searches made in slskd itself, or by another program that uses it, aren't counted: lower the number if you have any.
 
 ### Leave files in place
 

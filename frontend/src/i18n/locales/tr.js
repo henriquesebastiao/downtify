@@ -3113,6 +3113,9 @@ export default {
     experimental: 'Deneysel',
     experimentalHint:
       'Mobil uygulamalar hâlâ geliştiriliyor. Android uygulamasının henüz yayımlanmış bir sürümü yok ve eşleme ile yayın akışının çalışma biçimi Downtify sürümleri arasında değişebilir.',
+    slskdSearchLimit: '220 saniyedeki arama sayısı',
+    slskdSearchLimitHint:
+      'Tüm indirmeler ve bakım işleri birlikte, 220 saniye içinde kaç Soulseek araması başlayabileceği. Soulseek çok fazla arama yapan bir hesabı yaklaşık 30 dakika engelleyebilir. Sınırı aşan parçalar sırasını bekler. 0 sınır yok demektir.',
     slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
     slskdOutagePauseHint:
       'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',

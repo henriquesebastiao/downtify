@@ -2965,6 +2965,9 @@ export default {
     experimental: '實驗性功能',
     experimentalHint:
       '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Downtify 版本間仍可能變更。',
+    slskdSearchLimit: '每 220 秒的搜尋次數',
+    slskdSearchLimitHint:
+      '220 秒內最多可以開始多少次 Soulseek 搜尋，所有下載和維護工作合計。搜尋過多的帳號可能會被 Soulseek 中斷約 30 分鐘。超出限制的歌曲會排隊等候。0 表示不限制。',
     slskdOutagePause: 'slskd 無法使用時暫停下載',
     slskdOutagePauseHint:
       '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',

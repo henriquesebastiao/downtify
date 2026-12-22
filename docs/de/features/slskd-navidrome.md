@@ -59,6 +59,14 @@ Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Erge
 
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des Zeitlimits ihres Schritts, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 
+Teilen mehrere Personen gleich gute Dateien eines Titels, wird zuerst die mit dem schnellsten Upload gefragt.
+
+### Ganze Alben auf einmal
+
+Ist slskd Ihre erste Audioquelle und hat ein [beobachteter Künstler](playlist-monitor.md) eine Veröffentlichung mit drei oder mehr fehlenden Titeln, sucht Downtify auf Soulseek einmal nach dem ganzen Album. Es wählt den Ordner, der am meisten davon enthält (mindestens die Hälfte der fehlenden Titel, in den Stufen der normalen Suche), und holt die Titel von dort. Das braucht viel weniger Suchen, und das Album kommt von einer Person statt von einem Dutzend.
+
+Jede Datei wird weiterhin wie sonst geprüft. Ein Titel, den der Ordner nicht hat oder der nicht ankommt, kommt aus einer anderen gefundenen Datei oder wird einzeln gesucht.
+
 ### Die Qualitätsleiter
 
 **Einstellungen → Downloads und Dateien → slskd-Qualität** legt fest, welche Soulseek-Dateien slskd wählen darf. Dateien werden danach in Stufen sortiert, wie sie klingen. Jede Zahl bedeutet „klingt wie MP3 mit dieser Bitrate“; andere Formate werden mit einer eingebauten Tabelle umgerechnet, sodass du alles in MP3-Werten einstellst. Die Gruppe wird immer angezeigt und gilt, sobald slskd eingeschaltet ist.
@@ -122,6 +130,12 @@ Vor der Suche fragt Downtify slskd, ob es bei Soulseek angemeldet ist. Ist es da
 **Downloads pausieren, wenn slskd ausfällt** (Einstellungen → Audioquellen → slskd, standardmäßig `25`) beendet eine solche Reihe. Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (nicht im Netzwerk, nicht erreichbar oder Suchen ablehnend), [pausiert Downtify die Download-Warteschlange](download-queue.md#pausing-and-resuming) und informiert die [Benachrichtigungskanäle](notifications.md). Titel, die slskd gesucht, aber nicht gefunden hat, zählen nicht, und jeder Titel, nach dem slskd sucht, setzt die Zählung zurück.
 
 Solange die Warteschlange so pausiert ist, fragt Downtify slskd jede Minute und setzt die Warteschlange fort, sobald slskd wieder angemeldet ist, mit einer zweiten Nachricht. Drückst du selbst **Downloads fortsetzen** (oder **Downloads pausieren**), übernimmst du: Downtify wartet nicht mehr auf slskd. Nach einem Neustart bleibt die Warteschlange pausiert, bis du sie fortsetzt. `0` schaltet das aus.
+
+### Suchen begrenzen
+
+Der Soulseek-Server kann ein Konto, das zu viel sucht, für etwa 30 Minuten aussperren. Ein Titel kann acht oder mehr Suchen brauchen, sodass viele neue [beobachtete Künstler](playlist-monitor.md) auf einmal weit über das hinausgehen können, was der Server hinnimmt.
+
+**Suchen pro 220 Sekunden** (Einstellungen → Audioquellen → slskd, Standard `34`) legt fest, wie viele Suchen Downtify in dieser Zeit startet, für alle Downloads, Beobachtungen und Wartungsaufgaben zusammen. Ein Titel über dem Limit zeigt **waiting to search**, bis er an der Reihe ist; er geht nicht an die nächste Quelle, und die Wartezeit zählt nicht zu seinem Zeitlimit. Große Mengen dauern so länger. `0` schaltet das Limit aus. Suchen in slskd selbst oder durch ein anderes Programm, das es nutzt, werden nicht mitgezählt: Verringern Sie die Zahl, wenn es solche gibt.
 
 ### Dateien an Ort und Stelle lassen
 

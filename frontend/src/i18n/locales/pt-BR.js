@@ -3146,6 +3146,9 @@ export default {
     experimental: 'Experimental',
     experimentalHint:
       'Os apps para celular ainda estão em construção. O app Android ainda não tem uma versão publicada, e a forma de parear e transmitir pode mudar entre versões do Downtify.',
+    slskdSearchLimit: 'Buscas a cada 220 segundos',
+    slskdSearchLimitHint:
+      'Quantas buscas no Soulseek podem começar em 220 segundos, somando todos os downloads e tarefas de manutenção. O Soulseek pode bloquear por cerca de 30 minutos uma conta que busca demais. As músicas acima do limite esperam a sua vez. 0 significa sem limite.',
     slskdOutagePause: 'Pausar os downloads quando o slskd cair',
     slskdOutagePauseHint:
       'Depois dessa quantidade de músicas seguidas que o slskd não conseguiu buscar (offline, ou desconectado da rede Soulseek), a fila pausa em vez de baixá-las do YouTube, e os canais de notificação são avisados. Ela volta sozinha quando o slskd voltar. 0 desativa.',
