@@ -26,9 +26,10 @@ export default {
     listeningHelp:
       'Gli artisti che ascolti di più. Gli ascolti recenti contano di più: il peso di un ascolto si dimezza ogni {days} giorni.',
     libraryHelp:
-      'Gli artisti con più brani, e poi con più album, nella tua libreria.',
+      'Gli artisti presenti in più brani della tua libreria, anche come ospiti, e poi per numero di album.',
     listens: { one: '{count} ascolto', other: '{count} ascolti' },
     tracks: { one: '{count} brano', other: '{count} brani' },
+    guest: { one: '{count} come ospite', other: '{count} come ospite' },
     albums: { one: '{count} album', other: '{count} album' },
     follow: 'Segui',
     more: 'Mostra altri',

@@ -6,28 +6,32 @@ searched for while they load:
 * **listening**: the user's own listens (``DiscoverStore.listens``),
   each artist's plays faded by how long ago they were last played, with
   Discover's half-life (:data:`downtify.discovery.discover.LISTEN_HALF_LIFE_DAYS`);
-* **library**: the artists of the library the user can see, by track
-  count, then album count.
+* **library**: the artists of the library the user can see, by the songs
+  they are on (their own and as a guest), then album count. Counted
+  ahead of time, see :mod:`downtify.monitor.artist_tally`.
 
 Artists the user already watches (paused watches too) and compilation
-placeholders (``Various Artists``) are left out. Following one is a
-separate step: :func:`artist_candidates` picks the YouTube Music artist
-an artist watch follows, or leaves the choice to the user.
+placeholders (``Various Artists``) are left out; another spelling of a
+name, or the name a watched artist's songs are filed under, is the same
+artist. Following one is a separate step: :func:`artist_candidates` picks
+the YouTube Music artist an artist watch follows, or leaves the choice to
+the user.
 """
 
 from __future__ import annotations
 
 import re
 from datetime import datetime, timezone
-from typing import Any, Iterable, Optional
+from typing import Any, Iterable, Mapping, Optional
 from urllib.parse import urlsplit
 
 from downtify.discovery.discover import LISTEN_HALF_LIFE_DAYS, artist_key
+from downtify.monitor.artist_tally import match_key
 from downtify.monitor.core import KIND_ARTIST
 
 #: Album artists of compilations, never an artist to follow.
 _PLACEHOLDERS = frozenset(
-    artist_key(name)
+    match_key(name)
     for name in (
         'Various Artists',
         'Various Artist',
@@ -74,6 +78,7 @@ def artist_suggestions(
     listens: Iterable[dict[str, Any]],
     watches: Iterable[Any],
     *,
+    filed_under: Optional[Mapping[str, str]] = None,
     listening_offset: int = 0,
     library_offset: int = 0,
     limit: int = 20,
@@ -81,32 +86,41 @@ def artist_suggestions(
 ) -> dict[str, Any]:
     """One page of each list: ``{listening, library, half_life_days}``.
 
-    *library* is ``library_artist_index`` rows, *listens* the user's
+    *library* is ``artist_tally.tally_artists`` rows, *listens* the user's
     ``DiscoverStore.listens`` and *watches* their monitor watches - the
-    caller scopes all three to the user asking. Each list is ``{items,
-    total, next_offset}``; an item is ``{name, track_count,
-    album_count}``, and a listening one also has ``plays`` (every listen
-    counted), ``score`` (the faded plays it is ranked by) and
-    ``last_played``. A listen with no readable time is left out.
+    caller scopes all three to the user asking. *filed_under* is
+    ``artist_tally.filed_under``, by watch id as text. Each list is
+    ``{items, total, next_offset}``; an item is ``{name, track_count,
+    album_count}``. A library one also has ``guest_count`` (how many of
+    its tracks are filed under someone else), a listening one ``plays``
+    (every listen counted), ``score`` (the faded plays it is ranked by)
+    and ``last_played``. A listen with no readable time is left out.
     """
 
     now = now or datetime.now(timezone.utc)
-    skip = _PLACEHOLDERS | {
-        artist_key(watch.name)
-        for watch in watches
-        if watch.kind == KIND_ARTIST
-    }
+    filed_under = filed_under or {}
+    skip = set(_PLACEHOLDERS)
+    for watch in watches:
+        if watch.kind == KIND_ARTIST:
+            skip.add(match_key(watch.name))
+            skip.add(filed_under.get(str(watch.id), ''))
     counts: dict[str, dict[str, Any]] = {}
     for row in library:
         name = str(row.get('name') or '').strip()
-        key = artist_key(name)
+        key = match_key(name)
         if not key or key in skip:
             continue
         bucket = counts.setdefault(
-            key, {'name': name, 'track_count': 0, 'album_count': 0}
+            key,
+            {
+                'name': name,
+                'track_count': 0,
+                'guest_count': 0,
+                'album_count': 0,
+            },
         )
-        bucket['track_count'] += max(0, int(row.get('track_count') or 0))
-        bucket['album_count'] += max(0, int(row.get('album_count') or 0))
+        for count in ('track_count', 'guest_count', 'album_count'):
+            bucket[count] += max(0, int(row.get(count) or 0))
     in_library = sorted(
         (row for row in counts.values() if row['track_count']),
         key=lambda row: (
@@ -119,7 +133,7 @@ def artist_suggestions(
     played: dict[str, dict[str, Any]] = {}
     for row in listens:
         name = str(row.get('name') or '').strip()
-        key = artist_key(name)
+        key = match_key(name)
         plays = max(0, int(row.get('plays') or 0))
         last = _parse_time(row.get('last_played'))
         if not key or key in skip or not plays or last is None:

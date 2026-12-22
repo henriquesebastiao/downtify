@@ -4158,7 +4158,14 @@ Artists to follow, for the Monitor page's Artists tab: two lists, ranked from wh
     "next_offset": 20
   },
   "library": {
-    "items": [{ "name": "Other Artist", "track_count": 85, "album_count": 7 }],
+    "items": [
+      {
+        "name": "Other Artist",
+        "track_count": 85,
+        "guest_count": 12,
+        "album_count": 7
+      }
+    ],
     "total": 230,
     "next_offset": 20
   },
@@ -4167,9 +4174,9 @@ Artists to follow, for the Monitor page's Artists tab: two lists, ranked from wh
 ```
 
 - **`listening`** — the artists of your own listens (the ones [`POST /api/discover/listens`](#post-apidiscoverlistens) counts), by `score`: every listen, halved every `half_life_days` since the artist was last played. `plays` counts every listen. `track_count` / `album_count` are `0` for an artist not in the library.
-- **`library`** — the library's artists (as the Library groups them, by album artist), by tracks, then albums, then name.
+- **`library`** — the library's artists, by tracks, then albums, then name. `track_count` is every track they are credited on, `guest_count` how many of those are filed under someone else, `album_count` their own albums. A joint album (`Drake & 21 Savage`) counts for each of its artists; spellings of one name are added up. Counted in the background, a few minutes after the library changed; a user who sees part of the library gets theirs counted on request.
 
-Each list is paged on its own; `next_offset` is `null` on the last page. Listens and watches are always the caller's own, an admin's too. Artists you already watch (paused watches too) and compilation placeholders such as `Various Artists` are left out; an artist an admin hid from users is left out of a user's lists. Browser sign-in only (`user` scope); `401` without a user.
+Each list is paged on its own; `next_offset` is `null` on the last page. Listens and watches are always the caller's own, an admin's too. Artists you already watch (paused watches too; under another spelling, or the name their downloads are filed under, as well) and compilation placeholders such as `Various Artists` are left out; an artist an admin hid from users is left out of a user's lists. Browser sign-in only (`user` scope); `401` without a user.
 
 ---
 

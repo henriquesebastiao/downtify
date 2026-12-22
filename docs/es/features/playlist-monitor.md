@@ -132,10 +132,10 @@ Debajo de la lista de vigilancias de artistas, la pestaña **Artistas** sugiere 
 
 | Lista | Quién aparece |
 |-------|---------------|
+| **Según tu biblioteca** | Los artistas que aparecen en más pistas de la biblioteca que ves, y luego por álbumes. Una pista cuenta entera para cada artista que participa en ella, también para los invitados y en los álbumes conjuntos; cada fila dice en cuántas de las pistas es invitado. |
 | **Según lo que escuchas** | Los artistas que más escuchas: tus propias escuchas, las que cuenta [Descubrir](discover.md). Las escuchas recientes cuentan más: el peso de una escucha se reduce a la mitad cada 45 días, así que un artista que escuchaste mucho el año pasado queda por debajo de uno que escuchas a diario ahora. |
-| **Según tu biblioteca** | Los artistas con más pistas, y luego más álbumes, de la biblioteca que ves. |
 
-Se dejan fuera los artistas que ya vigilas (también las vigilancias en pausa) y los nombres de recopilatorios como **Various Artists**. Cada lista muestra 20 artistas a la vez; **Mostrar más** carga los siguientes. Las listas son solo tuyas, también para un admin: las escuchas de otra cuenta nunca aparecen. Un artista que un admin ocultó a los usuarios queda fuera de las listas de un usuario, como queda fuera de su Biblioteca.
+Se dejan fuera los artistas que ya vigilas (también las vigilancias en pausa) y los nombres de recopilatorios como **Various Artists**. Otra forma de escribir el nombre de un artista que vigilas (`Beyonce` por `Beyoncé`), o el nombre con el que se guardan sus descargas, cuenta como el mismo artista. Cada lista muestra 20 artistas a la vez; **Mostrar más** carga los siguientes. Las listas son solo tuyas, también para un admin: las escuchas de otra cuenta nunca aparecen. Un artista que un admin ocultó a los usuarios queda fuera de las listas de un usuario, como queda fuera de su Biblioteca. La biblioteca se cuenta en segundo plano, unos minutos después de cambiar, así que una descarga nueva puede tardar un poco en aparecer.
 
 Cargar las listas no busca nada. **Seguir** busca el nombre en YouTube Music, donde una vigilancia de artista sigue al artista:
 

@@ -132,10 +132,10 @@ Abaixo da lista de monitoramentos de artistas, a aba **Artistas** sugere artista
 
 | Lista | Quem aparece |
 |-------|--------------|
+| **Com base na sua biblioteca** | Os artistas que estão em mais faixas da biblioteca que você vê, depois por álbuns. Uma faixa conta inteira para cada artista que participa dela, inclusive convidados e álbuns em conjunto; cada linha diz em quantas das faixas o artista é convidado. |
 | **Com base no que você ouve** | Os artistas que você mais ouve: as suas próprias audições, as que o [Descobrir](discover.md) conta. Audições recentes contam mais: o peso de uma audição cai pela metade a cada 45 dias, então um artista que você ouviu muito no ano passado fica abaixo de um que você ouve todo dia agora. |
-| **Com base na sua biblioteca** | Os artistas com mais faixas, depois mais álbuns, na biblioteca que você vê. |
 
-Artistas que você já monitora (inclusive monitoramentos pausados) e nomes de coletâneas como **Various Artists** ficam de fora. Cada lista mostra 20 artistas por vez; **Mostrar mais** carrega os próximos. As listas são só suas, inclusive para um admin: as audições de outra conta nunca aparecem. Um artista que um admin escondeu dos usuários fica fora das listas de um usuário, como fica fora da Biblioteca dele.
+Artistas que você já monitora (inclusive monitoramentos pausados) e nomes de coletâneas como **Various Artists** ficam de fora. Outra grafia de um artista que você monitora (`Beyonce` em vez de `Beyoncé`), ou o nome com que os downloads dele ficam guardados, conta como o mesmo artista. Cada lista mostra 20 artistas por vez; **Mostrar mais** carrega os próximos. As listas são só suas, inclusive para um admin: as audições de outra conta nunca aparecem. Um artista que um admin escondeu dos usuários fica fora das listas de um usuário, como fica fora da Biblioteca dele. A biblioteca é contada em segundo plano, alguns minutos depois de mudar, então um download novo pode demorar um pouco para aparecer.
 
 Carregar as listas não busca nada. **Seguir** procura o nome no YouTube Music, onde um monitoramento de artista acompanha o artista:
 

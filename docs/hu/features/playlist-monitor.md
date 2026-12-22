@@ -132,10 +132,10 @@ Az előadófigyelések listája alatt az **Előadók** fül követhető előadó
 
 | Lista | Kik vannak benne |
 |-------|------------------|
+| **A könyvtárad alapján** | Az előadók, akik az általad látott könyvtár legtöbb számában szerepelnek, majd album szerint. Egy szám teljes egészében számít minden rajta szereplő előadónak, a vendégeknek és a közös albumoknál is; minden sor megmondja, hány számban vendég az előadó. |
 | **A hallgatásaid alapján** | Az előadók, akiket a legtöbbet hallgatsz: a saját lejátszásaid, amelyeket a [Felfedezés](discover.md) számol. A friss lejátszások többet számítanak: egy lejátszás súlya 45 naponta a felére csökken, így egy tavaly sokat hallgatott előadó lejjebb kerül annál, akit most minden nap hallgatsz. |
-| **A könyvtárad alapján** | Az előadók az általad látott könyvtárban, a legtöbb szám, majd album szerint. |
 
-A már figyelt előadók (a szüneteltetett figyelések is) és az olyan válogatásnevek, mint a **Various Artists**, kimaradnak. Minden lista egyszerre 20 előadót mutat; a **Több megjelenítése** betölti a következőket. A listák csak a tieid, adminként is: egy másik fiók lejátszásai sosem jelennek meg. Egy előadó, akit egy admin elrejtett a felhasználók elől, kimarad a felhasználó listáiból, ahogy a Könyvtárából is.
+A már figyelt előadók (a szüneteltetett figyelések is) és az olyan válogatásnevek, mint a **Various Artists**, kimaradnak. Egy figyelt előadó más írásmódja (`Beyonce` a `Beyoncé` helyett), vagy az a név, amely alatt a letöltései szerepelnek, ugyanannak az előadónak számít. Minden lista egyszerre 20 előadót mutat; a **Több megjelenítése** betölti a következőket. A listák csak a tieid, adminként is: egy másik fiók lejátszásai sosem jelennek meg. Egy előadó, akit egy admin elrejtett a felhasználók elől, kimarad a felhasználó listáiból, ahogy a Könyvtárából is. A könyvtár megszámolása a háttérben történik, néhány perccel a változás után, így egy új letöltés kis késéssel jelenhet meg.
 
 A listák betöltése semmit sem keres. A **Követés** megkeresi a nevet a YouTube Musicon, ahol egy előadófigyelés az előadót követi:
 

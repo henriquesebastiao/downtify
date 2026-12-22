@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   appendSuggestionPage,
   emptySuggestionPage,
+  libraryCounts,
 } from '../lib/artistSuggestions'
 
 const page = (names, next_offset = null, total = names.length) => ({
@@ -39,5 +40,24 @@ describe('appendSuggestionPage', () => {
     expect(
       appendSuggestionPage(emptySuggestionPage(), page(['A'])).items
     ).toEqual([{ name: 'A' }])
+  })
+})
+
+describe('libraryCounts', () => {
+  it('says how many of the tracks are as a guest', () => {
+    expect(
+      libraryCounts({ track_count: 54, guest_count: 12, album_count: 6 })
+    ).toEqual([
+      ['tracks', 54],
+      ['guest', 12],
+      ['albums', 6],
+    ])
+  })
+
+  it('leaves out what there is none of', () => {
+    expect(
+      libraryCounts({ track_count: 3, guest_count: 0, album_count: 0 })
+    ).toEqual([['tracks', 3]])
+    expect(libraryCounts({ track_count: 3 })).toEqual([['tracks', 3]])
   })
 })

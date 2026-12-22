@@ -132,10 +132,10 @@ Sous la liste des surveillances d’artistes, l’onglet **Artistes** suggère d
 
 | Liste | Qui y figure |
 |-------|--------------|
+| **D’après votre bibliothèque** | Les artistes présents sur le plus de morceaux de la bibliothèque que vous voyez, puis par nombre d’albums. Un morceau compte en entier pour chaque artiste qui y figure, invités et albums communs compris ; chaque ligne indique sur combien de morceaux l’artiste est invité. |
 | **D’après vos écoutes** | Les artistes que vous écoutez le plus : vos propres écoutes, celles que compte [Découvrir](discover.md). Les écoutes récentes comptent davantage : le poids d’une écoute est divisé par deux tous les 45 jours, si bien qu’un artiste beaucoup écouté l’an dernier passe derrière un artiste que vous écoutez chaque jour en ce moment. |
-| **D’après votre bibliothèque** | Les artistes qui ont le plus de morceaux, puis d’albums, dans la bibliothèque que vous voyez. |
 
-Les artistes que vous surveillez déjà (surveillances en pause comprises) et les noms de compilations comme **Various Artists** sont écartés. Chaque liste affiche 20 artistes à la fois ; **Afficher plus** charge les suivants. Les listes sont les vôtres, y compris pour un admin : les écoutes d’un autre compte n’y apparaissent jamais. Un artiste qu’un admin a masqué aux utilisateurs reste hors des listes d’un utilisateur, comme il reste hors de sa Bibliothèque.
+Les artistes que vous surveillez déjà (surveillances en pause comprises) et les noms de compilations comme **Various Artists** sont écartés. Une autre graphie d’un artiste que vous surveillez (`Beyonce` pour `Beyoncé`), ou le nom sous lequel ses téléchargements sont rangés, compte comme le même artiste. Chaque liste affiche 20 artistes à la fois ; **Afficher plus** charge les suivants. Les listes sont les vôtres, y compris pour un admin : les écoutes d’un autre compte n’y apparaissent jamais. Un artiste qu’un admin a masqué aux utilisateurs reste hors des listes d’un utilisateur, comme il reste hors de sa Bibliothèque. La bibliothèque est comptée en arrière-plan, quelques minutes après un changement : un nouveau téléchargement peut donc apparaître avec un peu de retard.
 
 Charger les listes ne lance aucune recherche. **Suivre** cherche le nom sur YouTube Music, où une surveillance d’artiste suit l’artiste :
 

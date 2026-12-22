@@ -1,6 +1,6 @@
 // The Monitor page's artist suggestions (GET /api/monitor/artist-suggestions):
-// each list's pages, put together as "Show more" loads them. Pure (no API
-// client import), like paths.js.
+// each list's pages, put together as "Show more" loads them, and what a row
+// says. Pure (no API client import), like paths.js.
 
 /** A list with nothing loaded yet. */
 export function emptySuggestionPage() {
@@ -21,4 +21,17 @@ export function appendSuggestionPage(current, next) {
       ...next.items.filter((row) => !shown.has(row.name)),
     ],
   }
+}
+
+/**
+ * Why a library artist is suggested, as `[text key, count]` pairs: the tracks
+ * they are on, how many of those as someone's guest, and their own albums.
+ * Zeros are left out, except the tracks.
+ */
+export function libraryCounts(artist) {
+  return [
+    ['tracks', artist.track_count],
+    ['guest', artist.guest_count],
+    ['albums', artist.album_count],
+  ].filter(([key, count]) => key === 'tracks' || count)
 }

@@ -24,9 +24,11 @@ export default {
     library: 'Based on your library',
     listeningHelp:
       'Artists you play the most. Recent plays count more: a play’s weight halves every {days} days.',
-    libraryHelp: 'Artists with the most tracks, then albums, in your library.',
+    libraryHelp:
+      'Artists on the most tracks in your library, as a guest too, then by albums.',
     listens: { one: '{count} listen', other: '{count} listens' },
     tracks: { one: '{count} track', other: '{count} tracks' },
+    guest: { one: '{count} as a guest', other: '{count} as a guest' },
     albums: { one: '{count} album', other: '{count} albums' },
     follow: 'Follow',
     more: 'Show more',

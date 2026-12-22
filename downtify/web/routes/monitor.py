@@ -72,7 +72,6 @@ from downtify.integrations import (
 from downtify.library.cache_keys import file_content_key_from_name_and_size
 from downtify.library.catalog import (
     entry_content_key,
-    library_artist_index,
     list_entries_for_stored_paths,
     listing_for_request,
     resolve_library_file,
@@ -89,6 +88,8 @@ from downtify.monitor.artist_suggestions import (
     artist_candidates,
     artist_suggestions,
 )
+from downtify.monitor.artist_tally import match_key, tally_artists
+from downtify.monitor.artist_tally import tally as library_tally
 from downtify.monitor.core import (
     ALL_RELEASE_TYPES,
     KIND_ARTIST,
@@ -379,30 +380,38 @@ def monitor_artist_suggestions(
     library they can see (see :mod:`downtify.monitor.artist_suggestions`).
 
     Listens and watches are always the user's own, an admin's too; an
-    artist hidden from users stays out of a user's listens as it does
-    out of their library. Nothing is searched for here.
+    artist hidden from users stays out of both of a user's lists.
+    Nothing is searched for here, and the whole library's artists are
+    counted ahead of time (:mod:`downtify.monitor.artist_tally`): only a
+    user who sees part of the library has theirs counted now.
     """
 
     user_id = deps.request_user_id(request)
     if not user_id:
         raise HTTPException(status_code=401, detail='Sign in required')
-    artists = library_artist_index(
-        app_state.library_context(),
-        allowed_keys=access.allowed_entry_keys(request),
-        hidden=access.admin_hidden_rules(request),
-    )
+    counted = library_tally.get()
+    artists = counted['artists']
+    allowed = access.allowed_entry_keys(request)
+    if allowed is not None:
+        artists = tally_artists(
+            listing_for_request(
+                app_state.library_context(), allowed_keys=allowed
+            )
+        )
     listens = deps.require_discover().listens(user_id)
     if not deps.request_is_admin(request):
-        rules = access.hidden_rules()
-        listens = [
-            row
-            for row in listens
-            if not rules.artist_hidden(row.get('name') or '')
-        ]
+        # A hidden artist can still be the guest on a song that isn't.
+        hidden = {match_key(name) for name in access.hidden_rules().artists}
+        if hidden:
+            artists, listens = (
+                [row for row in rows if match_key(row['name']) not in hidden]
+                for rows in (artists, listens)
+            )
     return artist_suggestions(
         artists,
         listens,
         watch_service.require_monitor_db().list_playlists(user_id),
+        filed_under=counted['filed_under'],
         listening_offset=listening_offset,
         library_offset=library_offset,
         limit=limit,

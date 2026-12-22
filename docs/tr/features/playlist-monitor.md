@@ -132,10 +132,10 @@ Sanatçı izlemeleri listesinin altında, **Sanatçılar** sekmesi takip edilece
 
 | Liste | Kimler var |
 |-------|------------|
+| **Kitaplığına göre** | Gördüğünüz kitaplıkta en çok parçada yer alan sanatçılar, ardından albüm sayısına göre. Bir parça, konuklar ve ortak albümler dahil, içinde yer alan her sanatçı için tam sayılır; her satır, bu parçaların kaçında sanatçının konuk olduğunu söyler. |
 | **Dinlediklerine göre** | En çok dinlediğiniz sanatçılar: [Keşfet](discover.md)’in saydığı kendi dinlemeleriniz. Yakın zamandaki dinlemeler daha çok sayılır: bir dinlemenin ağırlığı her 45 günde yarıya iner; bu yüzden geçen yıl çok dinlediğiniz bir sanatçı, şu sıralar her gün dinlediğiniz bir sanatçının altında kalır. |
-| **Kitaplığına göre** | Gördüğünüz kitaplıkta en çok parçası, ardından albümü olan sanatçılar. |
 
-Zaten izlediğiniz sanatçılar (duraklatılmış izlemeler dahil) ve **Various Artists** gibi derleme adları dışarıda kalır. Her liste aynı anda 20 sanatçı gösterir; **Daha fazla göster** sonrakileri yükler. Listeler yalnızca sizindir, yönetici için de: başka bir hesabın dinlemeleri asla görünmez. Bir yöneticinin kullanıcılardan gizlediği bir sanatçı, Kitaplık’ta olduğu gibi kullanıcının listelerinde de yer almaz.
+Zaten izlediğiniz sanatçılar (duraklatılmış izlemeler dahil) ve **Various Artists** gibi derleme adları dışarıda kalır. İzlediğiniz bir sanatçının başka bir yazımı (`Beyoncé` yerine `Beyonce`) ya da indirmelerinin kayıtlı olduğu ad aynı sanatçı sayılır. Her liste aynı anda 20 sanatçı gösterir; **Daha fazla göster** sonrakileri yükler. Listeler yalnızca sizindir, yönetici için de: başka bir hesabın dinlemeleri asla görünmez. Bir yöneticinin kullanıcılardan gizlediği bir sanatçı, Kitaplık’ta olduğu gibi kullanıcının listelerinde de yer almaz. Kitaplık, değiştikten birkaç dakika sonra arka planda sayılır; bu yüzden yeni bir indirme biraz geç görünebilir.
 
 Listeleri yüklemek hiçbir şey aramaz. **Takip et**, adı bir sanatçı izlemesinin sanatçıyı takip ettiği yer olan YouTube Music’te arar:
 

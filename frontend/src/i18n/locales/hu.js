@@ -26,9 +26,10 @@ export default {
     listeningHelp:
       'Az előadók, akiket a legtöbbet hallgatsz. A friss lejátszások többet számítanak: egy lejátszás súlya {days} naponta a felére csökken.',
     libraryHelp:
-      'Az előadók a könyvtáradban, a legtöbb szám, majd album szerint.',
+      'Az előadók, akik a könyvtárad legtöbb számában szerepelnek, vendégként is, majd album szerint.',
     listens: { one: '{count} lejátszás', other: '{count} lejátszás' },
     tracks: { one: '{count} szám', other: '{count} szám' },
+    guest: { one: '{count} vendégként', other: '{count} vendégként' },
     albums: { one: '{count} album', other: '{count} album' },
     follow: 'Követés',
     more: 'Több megjelenítése',

@@ -150,10 +150,10 @@ Under the list of artist watches, the **Artists** tab suggests artists to follow
 
 | List                        | Who is in it                                                                                                                                                                                                                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Based on your library**   | The artists on the most tracks in the library you can see, then by albums. A track counts in full for every artist on it, guests and joint albums included; each row says how many of the tracks are as a guest.                         |
 | **Based on your listening** | The artists you play the most: your own listens, the ones [Discover](discover.md) counts. Recent plays count more: a play's weight halves every 45 days, so an artist you played a lot last year ranks below one you play every day now. |
-| **Based on your library**   | The artists with the most tracks, then albums, in the library you can see.                                                                                                                                                               |
 
-Artists you already watch (paused watches too) and compilation names such as **Various Artists** are left out. Each list shows 20 artists at a time; **Show more** loads the next ones. The lists are your own, an admin's too: another account's listens never show up. An artist an admin hid from users stays out of a user's lists, as it does out of their Library.
+Artists you already watch (paused watches too) and compilation names such as **Various Artists** are left out. Another spelling of an artist you watch (`Beyonce` for `Beyoncé`), or the name your downloads of them are filed under, counts as the same artist. Each list shows 20 artists at a time; **Show more** loads the next ones. The lists are your own, an admin's too: another account's listens never show up. An artist an admin hid from users stays out of a user's lists, as it does out of their Library. The library is counted in the background, a few minutes after it changes, so a new download can take a moment to show.
 
 Loading the lists searches nothing. **Follow** looks the name up on YouTube Music, where an artist watch follows the artist:
 

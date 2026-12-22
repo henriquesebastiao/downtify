@@ -9,16 +9,18 @@ from fastapi import HTTPException
 from starlette.requests import Request
 
 from downtify.auth.core import Principal
+from downtify.library.visibility import HiddenRules
 from downtify.monitor.artist_suggestions import (
     artist_candidates,
     artist_suggestions,
 )
+from downtify.monitor.artist_tally import ArtistTallyStore
 from downtify.services import access
+from downtify.services import artists as artist_service
 from downtify.services import state as app_state
 from downtify.services import watches as watch_service
 from downtify.sources import providers
 from downtify.web import deps
-from downtify.web.routes import library as library_routes
 from downtify.web.routes import monitor as monitor_routes
 
 NOW = datetime(2026, 10, 25, tzinfo=timezone.utc)
@@ -83,8 +85,8 @@ def test_library_by_tracks_then_albums_then_name():
 
 def test_watched_artists_are_left_out_even_paused_but_playlists_are_not():
     watches = [
-        SimpleNamespace(name='A', kind='artist', enabled=False),
-        SimpleNamespace(name='B', kind='playlist'),
+        SimpleNamespace(id=1, name='A', kind='artist', enabled=False),
+        SimpleNamespace(id=2, name='B', kind='playlist'),
     ]
     out = rank(
         [{'name': 'a', 'track_count': 3}],
@@ -93,6 +95,52 @@ def test_watched_artists_are_left_out_even_paused_but_playlists_are_not():
     )
     assert names(out['listening']) == ['B']
     assert out['library']['total'] == 0
+
+
+def test_a_watched_artist_stays_out_under_another_spelling():
+    watches = [SimpleNamespace(id=1, name='Beyonce', kind='artist')]
+    out = rank(
+        [{'name': 'Beyoncé', 'track_count': 130}],
+        [listen('BEYONCÉ', 5)],
+        watches,
+    )
+    assert out['listening']['total'] == out['library']['total'] == 0
+
+
+def test_a_watched_artist_stays_out_under_the_name_their_songs_carry():
+    watches = [
+        SimpleNamespace(id=5, name='Ye', kind='artist'),
+        SimpleNamespace(id=6, name='Mix', kind='playlist'),
+    ]
+    out = rank(
+        [
+            {'name': 'Kanye West', 'track_count': 90},
+            {'name': 'Drake', 'track_count': 80},
+        ],
+        [listen('Kanye West', 9)],
+        watches,
+        # A watch that no longer exists (9) hides nobody.
+        filed_under={'5': 'kanyewest', '9': 'drake'},
+    )
+    assert names(out['library']) == ['Drake']
+    assert out['listening']['total'] == 0
+
+
+def test_a_library_row_says_how_many_songs_are_as_a_guest():
+    [row] = rank([
+        {
+            'name': 'Arijit Singh',
+            'track_count': 40,
+            'guest_count': 35,
+            'album_count': 2,
+        }
+    ])['library']['items']
+    assert row == {
+        'name': 'Arijit Singh',
+        'track_count': 40,
+        'guest_count': 35,
+        'album_count': 2,
+    }
 
 
 @pytest.mark.parametrize('name', ['Various Artists', 'various', 'Unknown'])
@@ -217,7 +265,11 @@ def request(uid=7, admin=False):
     })
 
 
-def _stores(monkeypatch, calls, listens, hidden=()):
+def _stores(monkeypatch, calls, listens, *, hidden=(), part=(None, ())):
+    """*part* of the library is all the user sees: ``(allowed keys, its
+    songs)``."""
+
+    allowed, songs = part
     monkeypatch.setattr(
         deps,
         'require_discover',
@@ -233,23 +285,37 @@ def _stores(monkeypatch, calls, listens, hidden=()):
         ),
     )
     monkeypatch.setattr(app_state, 'library_context', lambda: 'context')
-    monkeypatch.setattr(access, 'allowed_entry_keys', lambda req: {'visible'})
-    monkeypatch.setattr(access, 'admin_hidden_rules', lambda req: None)
-    for module in (
-        library_routes,
+    monkeypatch.setattr(access, 'allowed_entry_keys', lambda req: allowed)
+    monkeypatch.setattr(
         monitor_routes,
-    ):
-        monkeypatch.setattr(
-            module,
-            'library_artist_index',
-            lambda ctx, **kw: (
-                calls.append(('library', kw['allowed_keys'])) or []
-            ),
-        )
+        'listing_for_request',
+        lambda ctx, allowed_keys: (
+            calls.append(('library', allowed_keys)) or list(songs)
+        ),
+    )
+    kept = {
+        'artists': [
+            {
+                'name': name,
+                'track_count': 9,
+                'guest_count': 0,
+                'album_count': 1,
+            }
+            for name in ('Kept', 'Hidden')
+        ],
+        'filed_under': {},
+    }
+    monkeypatch.setattr(
+        monitor_routes,
+        'library_tally',
+        SimpleNamespace(get=lambda: calls.append(('kept', None)) or kept),
+    )
     monkeypatch.setattr(
         access,
         'hidden_rules',
-        lambda: SimpleNamespace(artist_hidden=lambda name: name in hidden),
+        lambda: HiddenRules(
+            artists=frozenset(name.casefold() for name in hidden)
+        ),
     )
 
 
@@ -261,11 +327,40 @@ def test_listens_and_watches_are_always_the_users_own(monkeypatch, admin):
         request(admin=admin), 0, 0, 20
     )
     assert names(out['listening']) == ['Own']
-    assert calls == [
-        ('library', {'visible'}),
+    assert [call for call in calls if call[0] != 'kept'] == [
         ('listens', 7),
         ('watches', 7),
     ]
+
+
+@pytest.mark.parametrize('admin', [False, True])
+def test_the_whole_library_comes_from_the_kept_count(monkeypatch, admin):
+    calls = []
+    _stores(monkeypatch, calls, [])
+    out = monitor_routes.monitor_artist_suggestions(
+        request(admin=admin), 0, 0, 20
+    )
+    assert names(out['library']) == ['Hidden', 'Kept']
+    assert 'library' not in dict(calls)
+
+
+def test_a_user_with_part_of_the_library_gets_their_own_count(monkeypatch):
+    calls = []
+    songs = [
+        {'album_artist': 'Mine', 'artists': ['Mine', 'Hídden']},
+        {'album_artist': 'Other', 'artists': ['Other', 'Hídden']},
+    ]
+    _stores(
+        monkeypatch,
+        calls,
+        [],
+        hidden={'Hidden'},
+        part=({'visible'}, songs),
+    )
+    out = monitor_routes.monitor_artist_suggestions(request(), 0, 0, 20)
+    # Hidden from users: not even as the guest of an artist who isn't.
+    assert names(out['library']) == ['Mine', 'Other']
+    assert ('library', {'visible'}) in calls
 
 
 @pytest.mark.parametrize('admin', [False, True])
@@ -317,3 +412,53 @@ def test_resolving_a_blank_name_is_400():
     with pytest.raises(HTTPException) as err:
         monitor_routes.resolve_monitor_artist_suggestion(request(), '   ')
     assert err.value.status_code == 400
+
+
+# ── The count behind the library list ───────────────────────────────────
+
+
+def test_counting_reads_the_listing_and_the_artist_watches(monkeypatch):
+    songs = [
+        {'file': f'{n}.mp3', 'album_artist': 'Kanye West', 'artists': []}
+        for n in range(3)
+    ]
+    monkeypatch.setattr(app_state, 'library_context', lambda: 'context')
+    monkeypatch.setattr(
+        artist_service, 'listing_for_request', lambda ctx: songs
+    )
+    monkeypatch.setattr(
+        app_state.state,
+        'monitor_db',
+        SimpleNamespace(
+            list_playlists=lambda: [
+                SimpleNamespace(id=5, name='Ye', kind='artist'),
+                SimpleNamespace(id=6, name='Mix', kind='playlist'),
+            ],
+        ),
+    )
+    monkeypatch.setattr(
+        artist_service,
+        'artist_watch_files',
+        lambda db: {5: ['0.mp3', '1.mp3', '2.mp3']},
+    )
+    out = artist_service.count_library_artists()
+    assert [row['name'] for row in out['artists']] == ['Kanye West']
+    assert out['filed_under'] == {'5': 'kanyewest'}
+
+
+def test_a_library_change_reaches_the_count(monkeypatch, tmp_path):
+    from downtify.library import paths_cache  # noqa: PLC0415
+
+    monkeypatch.setattr(paths_cache, '_LISTENERS', [])
+    monkeypatch.setattr(paths_cache, '_REFRESH_FN', None)
+    delays = []
+    kept = ArtistTallyStore(
+        start_timer=lambda delay, run: (
+            delays.append(delay) or SimpleNamespace(cancel=lambda: None)
+        )
+    )
+    paths_cache.add_invalidation_listener(kept.library_changed)
+    paths_cache.invalidate_library_paths_cache()
+    assert delays == []  # not started yet
+    kept.configure(tmp_path / 't.json', lambda: {})
+    assert len(delays) == 1

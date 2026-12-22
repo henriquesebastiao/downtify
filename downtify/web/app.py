@@ -76,6 +76,7 @@ from downtify.library.catalog_worker import start_catalog_worker
 from downtify.library.external_sync import ExternalSyncJob
 from downtify.library.metadata_cache import LibraryMetadataCache
 from downtify.library.paths_cache import (
+    add_invalidation_listener,
     bind_listing_store,
     invalidate_library_paths_cache,
     set_listing_refresh_fn,
@@ -94,7 +95,7 @@ from downtify.maintenance import focus as maintenance_focus
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import slots as maintenance_slots
 from downtify.metadata import spotify_hashes
-from downtify.monitor import reconcile_log, watch_reads
+from downtify.monitor import artist_tally, reconcile_log, watch_reads
 from downtify.monitor.core import (
     PlaylistMonitorDB,
     monitor_loop,
@@ -693,6 +694,14 @@ def build_app() -> FastAPI:
             name='downtify-library-warm',
             daemon=True,
         ).start()
+        # The library's artists, counted ahead for the Monitor page's
+        # suggestions (downtify/monitor/artist_tally.py) and again some
+        # minutes after the library changed.
+        artist_tally.tally.configure(
+            paths.DATABASE_DIR / artist_tally.FILE_NAME,
+            artist_service.count_library_artists,
+        )
+        add_invalidation_listener(artist_tally.tally.library_changed)
         # Keeps the cached Spotify track lists of known playlists fresh for
         # the playlist batch reports.
         app_state.spawn_task(
@@ -872,6 +881,7 @@ def build_app() -> FastAPI:
         yield
 
         # A later app in the same process starts clean.
+        artist_tally.tally.stop()
         coordinator_module.coordinator = None
         maintenance_gate.set_loop(None)
         if app_state.state.discovery is not None:

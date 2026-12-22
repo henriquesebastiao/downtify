@@ -23,9 +23,11 @@ export default {
     library: '根据音乐库',
     listeningHelp:
       '你最常播放的艺人。近期播放权重更高，每过 {days} 天，单次播放的权重减半。',
-    libraryHelp: '按音乐库中的歌曲数量排序，数量相同时按专辑数量排序。',
+    libraryHelp:
+      '按艺人在音乐库中参与的歌曲数量排序（包括客串），数量相同时按专辑数量排序。',
     listens: { one: '{count} 次收听', other: '{count} 次收听' },
     tracks: { one: '{count} 首歌曲', other: '{count} 首歌曲' },
+    guest: { one: '{count} 首为客串', other: '{count} 首为客串' },
     albums: { one: '{count} 张专辑', other: '{count} 张专辑' },
     follow: '关注',
     more: '显示更多',
