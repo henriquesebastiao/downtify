@@ -688,6 +688,35 @@ export default {
     tipDownloadBody:
       '플레이어에서 목록의 모든 곡을 온전히 들을 수 있으며, 마음에 드는 곡은 바로 다운로드할 수 있습니다.',
   },
+  soundsLike: {
+    menu: '비슷한 소리의 곡',
+    kicker: '비슷한 소리',
+    size: '믹스의 곡 수',
+    save: '재생목록으로 저장',
+    playlistName: '{title}와(과) 비슷한 곡',
+    failed: '믹스를 만들 수 없습니다',
+    empty: '비슷한 곡이 없습니다',
+    emptyBody: 'AudioMuse-AI가 이 곡과 가까운 곡을 찾지 못했습니다.',
+    noMatch:
+      'AudioMuse-AI가 비슷한 곡을 알려 주었지만 이 라이브러리에는 하나도 없습니다.',
+    error: {
+      not_set_up:
+        'AudioMuse-AI가 연결되어 있지 않습니다. 관리자가 설정 > 앱 연동에서 설정할 수 있습니다.',
+      not_analysed:
+        'AudioMuse-AI가 아직 이 곡을 분석하지 않았습니다. 다음 분석 후 다시 시도하세요.',
+      not_ready:
+        'AudioMuse-AI가 아직 음악을 처음 분석하는 중입니다. 분석이 끝나면 믹스를 만들 수 있습니다.',
+      setup_required:
+        'AudioMuse-AI가 아직 설정되지 않았습니다. 브라우저에서 열어 먼저 설정을 마치세요.',
+      bad_token:
+        'AudioMuse-AI가 API 토큰을 거부했습니다. 설정 > 앱 연동에서 확인하세요.',
+      timeout:
+        'AudioMuse-AI가 제때 응답하지 않았습니다. 잠시 후 다시 시도하세요.',
+      unreachable: 'AudioMuse-AI에 연결할 수 없습니다. 실행 중인가요?',
+      failed:
+        'AudioMuse-AI가 응답하지 못했습니다. 이유는 해당 로그에 있습니다.',
+    },
+  },
   stream: {
     failed: '“{name}” 스트리밍에 실패했습니다.',
   },
@@ -1827,6 +1856,7 @@ export default {
     mute: '음소거',
     unmute: '음소거 해제',
     playingFrom: {
+      mix: '믹스에서 재생 중',
       album: '앨범에서 재생 중',
       playlist: '재생목록에서 재생 중',
       artist: '아티스트 페이지에서 재생 중',
@@ -2946,9 +2976,14 @@ export default {
         '신뢰할 수 없는 HTTPS 인증서입니다. http://를 사용하거나 신뢰할 수 있는 기관에서 발급한 인증서를 사용하세요.',
       connection_not_slskd:
         '{url}에서 응답은 왔으나 slskd 서버가 아닌 것으로 보입니다. 주소와 포트를 확인하세요.',
+      connection_setup_required:
+        'AudioMuse-AI가 응답했지만 자체 설정이 끝나지 않았습니다. 브라우저에서 {url}을(를) 열어 먼저 설정을 마치세요.',
+      connection_not_audiomuse:
+        '{url}에서 응답은 왔으나 AudioMuse-AI가 아닌 것으로 보입니다. 주소와 포트를 확인하세요.',
       connection_not_navidrome:
         '{url}에서 응답은 왔으나 Navidrome 서버가 아닌 것으로 보입니다. 주소와 포트를 확인하세요.',
       connection_http_error: '서버에서 오류를 반환했습니다 ({detail}).',
+      auth_bad_token: 'AudioMuse-AI가 API 토큰을 거부했습니다.',
       auth_bad_key: 'slskd에서 API 키를 거부했습니다.',
       auth_bad_credentials:
         'Navidrome에서 사용자 이름 또는 비밀번호를 거부했습니다.',
@@ -3270,6 +3305,16 @@ export default {
       '이 내용을 AI 에이전트에 붙여넣으세요. 링크는 {time}까지 유효하며, 비공개로 유지하세요.',
     agentCopy: '복사',
     agentCopied: '복사됨',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: '내 AudioMuse-AI 서버는 음악을 직접 듣고 어떤 곡이 비슷하게 들리는지 압니다. 연결하면 모든 곡의 메뉴에 “비슷한 소리의 곡”이 생깁니다. 라이브러리로 만든 믹스를 재생하거나 재생목록으로 저장할 수 있습니다.',
+    enable: 'AudioMuse-AI 사용',
+    enableHint: 'Downtify는 질문만 하며 그쪽의 어떤 것도 바꾸지 않습니다.',
+    url: 'AudioMuse-AI URL',
+    token: 'API 토큰',
+    tokenHint:
+      'AudioMuse-AI 설정에 있는 API 토큰입니다. 그쪽에서 로그인을 껐다면 비워 두세요.',
   },
   aurral: {
     title: 'Aurral',

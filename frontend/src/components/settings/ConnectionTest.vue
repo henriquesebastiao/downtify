@@ -59,7 +59,7 @@ import API from '/src/model/api'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
-  // 'slskd' | 'navidrome': which integration, and so which endpoint.
+  // 'slskd' | 'navidrome' | 'deemix' | 'audiomuse': which integration, and so which endpoint.
   kind: { type: String, required: true },
   // The settings object as it is in the form (saved or not).
   config: { type: Object, required: true },
@@ -106,6 +106,7 @@ async function run() {
       slskd: API.testSlskd,
       navidrome: API.testNavidrome,
       deemix: API.testDeemix,
+      audiomuse: API.testAudioMuse,
     }[props.kind]
     const res = await call(props.config)
     if (mine === serial) result.value = res.data

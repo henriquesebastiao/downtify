@@ -583,6 +583,7 @@ import { usePlayer } from '/src/model/player'
 import { useKaraokeStage } from '/src/model/karaokeStage'
 import { useDownloadManager, useProgressTracker } from '/src/model/download'
 import { useLibrary } from '/src/model/library'
+import { useSoundsLike } from '/src/model/soundsLike'
 import { useUi } from '/src/model/ui'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { useNowPlaying } from '/src/model/ui'
@@ -602,6 +603,7 @@ import { buyTargetForTrack } from '/src/lib/buyLinks'
 import { useI18n } from '/src/i18n'
 
 const player = usePlayer()
+const soundsLike = useSoundsLike()
 const library = useLibrary()
 const dm = useDownloadManager()
 const tracker = useProgressTracker()
@@ -771,6 +773,17 @@ const trackMenu = computed(() => {
       hidden: !groupingArtistName(tr) || tr.isPodcast,
       action: () =>
         navigate({ name: 'Artist', query: { name: groupingArtistName(tr) } }),
+    },
+    {
+      label: t('soundsLike.menu'),
+      icon: 'equalizer',
+      hidden:
+        !soundsLike.ready.value ||
+        !tr.file ||
+        !tr.title ||
+        !!tr.stream ||
+        tr.isPodcast,
+      action: () => navigate({ name: 'SoundsLike', query: { file: tr.file } }),
     },
     {
       label: t('buy.menu'),

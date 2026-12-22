@@ -77,6 +77,7 @@ export default {
       'features/index.md': '모든 기능',
       'features/charts.md': '차트',
       'features/similar.md': '유사 음악',
+      'features/sounds-like.md': '비슷한 소리의 곡',
       'features/finder.md': '파인더',
       'features/download-settings.md': '다운로드 설정',
       'features/download-queue.md': '다운로드 대기열',

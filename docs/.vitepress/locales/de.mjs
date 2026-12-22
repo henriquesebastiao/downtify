@@ -78,6 +78,7 @@ export default {
       'features/index.md': 'Alle Funktionen',
       'features/charts.md': 'Charts',
       'features/similar.md': 'Ähnliche Titel',
+      'features/sounds-like.md': 'Klingt ähnlich',
       'features/finder.md': 'Finder',
       'features/download-settings.md': 'Download-Einstellungen',
       'features/download-queue.md': 'Download-Warteschlange',

@@ -14,6 +14,7 @@ Downtify’ın yaptığı her şey, kenar çubuğundaki gibi alanlara göre grup
 | [Müzik listeleri](charts.md) | Deezer’ın küresel listesine göz atın ve gündemdekini indirin |
 | [Bulucu](finder.md) | Deezer’da arayın, sonra bir sanatçıya, albümlerine ve herhangi bir albümün parçalarına sütunlar halinde göz atın |
 | [Benzerler](similar.md) | Bir sanatçı ya da parça yazın; YouTube Music, tam olarak çalınabilen ve indirilebilen benzer parçalarla yanıt verir, anahtar gerekmez |
+| [Buna benzeyenler](sounds-like.md) | Kendi AudioMuse-AI sunucunuzla, kitaplığınızda bir şarkıya benzeyen şarkılardan karışım oluşturun |
 | [En çok dinlenen şarkılar](top-songs.md) | Bir sanatçı bağlantısı yapıştırın ve en popüler şarkılarını, isteğe bağlı olarak çalma listesi halinde indirin |
 | [Sanatçıyı destekle](support-artists.md) | Bir şarkıyı, albümü ya da sanatçıyı nereden satın alacağını bul: fiyatıyla iTunes Store ürünü, Bandcamp ve Qobuz, sanatçının web sitesi |
 

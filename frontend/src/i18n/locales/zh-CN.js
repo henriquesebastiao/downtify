@@ -652,6 +652,29 @@ export default {
     tipDownloadTitle: '完整收听',
     tipDownloadBody: '每项结果均可在播放器中完整播放，喜欢的歌曲可以下载。',
   },
+  soundsLike: {
+    menu: '听起来相似',
+    kicker: '听起来像',
+    size: '混音歌曲数',
+    save: '保存为播放列表',
+    playlistName: '听起来像 {title}',
+    failed: '无法生成混音',
+    empty: '没有相似的歌曲',
+    emptyBody: 'AudioMuse-AI 没有找到与这首歌相近的歌曲。',
+    noMatch: 'AudioMuse-AI 给出了相似的歌曲，但它们都不在这个音乐库中。',
+    error: {
+      not_set_up:
+        '尚未连接 AudioMuse-AI。管理员可以在“设置 > 应用”中进行配置。',
+      not_analysed: 'AudioMuse-AI 尚未分析这首歌。请在它下次分析后重试。',
+      not_ready: 'AudioMuse-AI 仍在首次分析你的音乐。分析完成后即可生成混音。',
+      setup_required:
+        'AudioMuse-AI 尚未完成设置。请先在浏览器中打开它并完成设置。',
+      bad_token: 'AudioMuse-AI 拒绝了 API 令牌。请在“设置 > 应用”中检查。',
+      timeout: 'AudioMuse-AI 没有及时响应。请稍后重试。',
+      unreachable: '无法连接 AudioMuse-AI。它在运行吗？',
+      failed: 'AudioMuse-AI 无法给出结果。原因见它的日志。',
+    },
+  },
   stream: { failed: '无法流式播放“{name}”。' },
   finder: {
     placeholder: '搜索艺人、专辑或歌曲',
@@ -1715,6 +1738,7 @@ export default {
     mute: '静音',
     unmute: '取消静音',
     playingFrom: {
+      mix: '正在播放混音',
       album: '正在播放专辑',
       playlist: '正在播放播放列表',
       artist: '正在播放艺人作品',
@@ -2785,9 +2809,14 @@ export default {
         'HTTPS 证书不受信任，请使用 http:// 或受信任机构签发的证书。',
       connection_not_slskd:
         '{url} 有响应，但似乎不是 slskd，请检查地址和端口。',
+      connection_setup_required:
+        'AudioMuse-AI 有响应，但它自身的设置尚未完成。请先在浏览器中打开 {url} 并完成设置。',
+      connection_not_audiomuse:
+        '{url} 有响应，但看起来不是 AudioMuse-AI。请检查地址和端口。',
       connection_not_navidrome:
         '{url} 有响应，但似乎不是 Navidrome，请检查地址和端口。',
       connection_http_error: '服务器返回错误（{detail}）。',
+      auth_bad_token: 'AudioMuse-AI 拒绝了 API 令牌。',
       auth_bad_key: 'slskd 拒绝了此 API 密钥。',
       auth_bad_credentials: 'Navidrome 拒绝了此用户名或密码。',
       auth_api_error: 'Navidrome 返回：{detail}',
@@ -3100,6 +3129,15 @@ export default {
       '把这段粘贴到你的 AI 代理中。其链接在 {time} 前有效；请勿外泄。',
     agentCopy: '复制',
     agentCopied: '已复制',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: '你自己的 AudioMuse-AI 服务器会聆听你的音乐，知道哪些歌曲听起来相似。连接后，每首歌的菜单都会出现“听起来相似”：用你的音乐库生成的混音，可以播放或保存为播放列表。',
+    enable: '使用 AudioMuse-AI',
+    enableHint: 'Downtify 只向它查询，不会更改其中的任何内容。',
+    url: 'AudioMuse-AI 网址',
+    token: 'API 令牌',
+    tokenHint: 'AudioMuse-AI 设置中的 API 令牌。如果那里关闭了登录，请留空。',
   },
   aurral: {
     title: 'Aurral',

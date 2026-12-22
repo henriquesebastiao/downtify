@@ -16,8 +16,11 @@ export const KNOWN_CODES = new Set([
   'connection_not_deemix',
   'quality_unavailable',
   'connection_not_navidrome',
+  'connection_not_audiomuse',
+  'connection_setup_required',
   'connection_http_error',
   'auth_bad_key',
+  'auth_bad_token',
   'auth_bad_credentials',
   'auth_api_error',
   'soulseek_ok',
@@ -72,4 +75,5 @@ export const REQUIRED_FIELDS = {
   slskd: ['base_url', 'api_key'],
   deemix: ['base_url', 'source_dir', 'remote_dir'],
   navidrome: ['url', 'username', 'password'],
+  audiomuse: ['url'],
 }

@@ -78,6 +78,7 @@ export default {
       'features/index.md': 'Toutes les fonctionnalités',
       'features/charts.md': 'Classements',
       'features/similar.md': 'Similaires',
+      'features/sounds-like.md': 'Dans le même style',
       'features/finder.md': 'Explorateur',
       'features/download-settings.md': 'Réglages de téléchargement',
       'features/download-queue.md': 'File de téléchargement',

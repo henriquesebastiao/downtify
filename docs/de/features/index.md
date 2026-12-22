@@ -14,6 +14,7 @@ Alles, was Downtify kann, nach Bereichen gruppiert wie in der Seitenleiste. Jede
 | [Charts](charts.md) | Die globale Hitliste von Deezer durchstöbern und herunterladen, was gerade angesagt ist |
 | [Finder](finder.md) | Bei Deezer suchen und dann einen Künstler, seine Alben und die Titel jedes Albums in Spalten durchblättern |
 | [Ähnliche Titel](similar.md) | Nenne einen Künstler oder Titel; YouTube Music antwortet mit ähnlichen Titeln, die sich vollständig abspielen und herunterladen lassen, ohne Schlüssel |
+| [Klingt ähnlich](sounds-like.md) | Erstelle mit deinem eigenen AudioMuse-AI-Server einen Mix der Titel aus deiner Bibliothek, die wie einer von ihnen klingen |
 | [Top-Songs](top-songs.md) | Den Link eines Künstlers einfügen und seine beliebtesten Songs herunterladen, optional als Playlist |
 | [Künstler unterstützen](support-artists.md) | Finde, wo du einen Titel, ein Album oder einen Künstler kaufen kannst: der Artikel im iTunes Store mit Preis, Bandcamp und Qobuz, die Website des Künstlers |
 

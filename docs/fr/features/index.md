@@ -14,6 +14,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [Classements](charts.md) | Parcourez le classement mondial de Deezer et téléchargez ce qui est en tendance |
 | [Explorateur](finder.md) | Cherchez sur Deezer, puis parcourez un artiste, ses albums et les titres de n’importe quel album en colonnes |
 | [Similaires](similar.md) | Indiquez un artiste ou un titre ; YouTube Music répond avec des titres similaires qui se lisent en entier et se téléchargent, sans clé |
+| [Dans le même style](sounds-like.md) | Créez un mix des titres de votre bibliothèque qui ressemblent à l’un d’eux, avec votre propre serveur AudioMuse-AI |
 | [Titres les plus écoutés](top-songs.md) | Collez le lien d’un artiste et téléchargez ses morceaux les plus populaires, éventuellement sous forme de playlist |
 | [Soutenir l’artiste](support-artists.md) | Trouvez où acheter un titre, un album ou un artiste : l’article de l’iTunes Store avec son prix, Bandcamp et Qobuz, le site de l’artiste |
 

@@ -714,6 +714,34 @@ export default {
     tipDownloadBody:
       'Chaque ligne se lit en entier dans le lecteur ; téléchargez vos préférés.',
   },
+  soundsLike: {
+    menu: 'Dans le même style',
+    kicker: 'Dans le style de',
+    size: 'Titres dans le mix',
+    save: 'Enregistrer comme playlist',
+    playlistName: 'Dans le style de {title}',
+    failed: 'Impossible de créer le mix',
+    empty: 'Aucun titre similaire',
+    emptyBody: 'AudioMuse-AI n’a rien trouvé de proche de ce titre.',
+    noMatch:
+      'AudioMuse-AI a cité des titres similaires, mais aucun n’est dans cette bibliothèque.',
+    error: {
+      not_set_up:
+        'AudioMuse-AI n’est pas connecté. Un administrateur peut le configurer dans Paramètres > Apps.',
+      not_analysed:
+        'AudioMuse-AI n’a pas encore analysé ce titre. Réessayez après sa prochaine analyse.',
+      not_ready:
+        'AudioMuse-AI analyse encore votre musique pour la première fois. Les mix fonctionneront une fois l’analyse terminée.',
+      setup_required:
+        'AudioMuse-AI n’est pas encore configuré. Ouvrez-le dans un navigateur et terminez d’abord sa configuration.',
+      bad_token:
+        'AudioMuse-AI a refusé le jeton d’API. Vérifiez-le dans Paramètres > Apps.',
+      timeout:
+        'AudioMuse-AI n’a pas répondu à temps. Réessayez dans un instant.',
+      unreachable: 'AudioMuse-AI est injoignable. Est-il en marche ?',
+      failed: 'AudioMuse-AI n’a pas pu répondre. Son journal dit pourquoi.',
+    },
+  },
   stream: {
     failed: 'Impossible de lire « {name} ».',
   },
@@ -1880,6 +1908,7 @@ export default {
     mute: 'Couper le son',
     unmute: 'Rétablir le son',
     playingFrom: {
+      mix: 'Lecture du mix',
       album: 'Lecture de l’album',
       playlist: 'Lecture de la playlist',
       artist: 'Lecture de l’artiste',
@@ -3037,9 +3066,14 @@ export default {
         'Le certificat HTTPS n’est pas de confiance. Utilisez http://, ou un certificat d’une autorité de confiance.',
       connection_not_slskd:
         'Quelque chose répond sur {url}, mais cela ne ressemble pas à slskd. Vérifiez l’adresse et le port.',
+      connection_setup_required:
+        'AudioMuse-AI a répondu, mais sa propre configuration n’est pas terminée. Ouvrez {url} dans un navigateur et terminez-la d’abord.',
+      connection_not_audiomuse:
+        'Quelque chose répond sur {url}, mais cela ne ressemble pas à AudioMuse-AI. Vérifiez l’adresse et le port.',
       connection_not_navidrome:
         'Quelque chose répond sur {url}, mais cela ne ressemble pas à Navidrome. Vérifiez l’adresse et le port.',
       connection_http_error: 'Le serveur a répondu par une erreur ({detail}).',
+      auth_bad_token: 'AudioMuse-AI a refusé le jeton d’API.',
       auth_bad_key: 'slskd a refusé la clé d’API.',
       auth_bad_credentials:
         'Navidrome a refusé le nom d’utilisateur ou le mot de passe.',
@@ -3366,6 +3400,17 @@ export default {
       'Collez ceci dans votre agent IA. Son lien fonctionne jusqu’à {time} ; gardez-le privé.',
     agentCopy: 'Copier',
     agentCopied: 'Copié',
+  },
+  audiomuse: {
+    title: 'AudioMuse-AI',
+    hint: 'Votre propre serveur AudioMuse-AI écoute votre musique et sait quels titres se ressemblent. Connectez-le et le menu de chaque titre propose « Dans le même style » : un mix de votre bibliothèque à écouter ou à enregistrer comme playlist.',
+    enable: 'Utiliser AudioMuse-AI',
+    enableHint:
+      'Downtify ne fait que lui poser des questions et n’y change rien.',
+    url: 'URL d’AudioMuse-AI',
+    token: 'Jeton d’API',
+    tokenHint:
+      'Le jeton d’API choisi à la configuration d’AudioMuse-AI. Laissez vide si la connexion y est désactivée.',
   },
   aurral: {
     title: 'Aurral',

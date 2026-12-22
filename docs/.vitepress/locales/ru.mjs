@@ -87,6 +87,7 @@ export default {
       'features/index.md': 'Все возможности',
       'features/charts.md': 'Чарты',
       'features/similar.md': 'Похожее',
+      'features/sounds-like.md': 'Похоже по звучанию',
       'features/finder.md': 'Каталог Deezer',
       'features/download-settings.md': 'Настройки загрузок',
       'features/download-queue.md': 'Очередь загрузок',

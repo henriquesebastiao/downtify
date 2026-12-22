@@ -11,6 +11,7 @@ import { useBuyLinks } from '/src/model/buyLinks'
 import { useTrackOrigin } from '/src/model/trackOrigin'
 import { useSongDetails } from '/src/model/songDetails'
 import { buyTargetForTrack } from '/src/lib/buyLinks'
+import { useSoundsLike } from '/src/model/soundsLike'
 import { useVisibility } from '/src/model/visibility'
 import { canReplace } from '/src/lib/replaceAudio'
 import { groupingArtistName } from '/src/lib/library'
@@ -31,6 +32,7 @@ export function useTrackActions() {
   const trackOrigin = useTrackOrigin()
   const songDetails = useSongDetails()
   const visibility = useVisibility()
+  const soundsLike = useSoundsLike()
   const router = useRouter()
   const { t } = useI18n()
 
@@ -215,6 +217,14 @@ export function useTrackActions() {
             name: 'Similar',
             query: { artist: track.artist, track: track.title },
           }),
+      },
+      {
+        // A mix from the library itself (needs AudioMuse-AI).
+        label: t('soundsLike.menu'),
+        icon: 'equalizer',
+        hidden: !soundsLike.ready.value || !track.file || !track.title,
+        action: () =>
+          router.push({ name: 'SoundsLike', query: { file: track.file } }),
       },
       {
         // Where to buy it, to support the artist.

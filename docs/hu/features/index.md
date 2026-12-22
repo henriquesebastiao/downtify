@@ -14,6 +14,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Toplisták](charts.md) | Böngészd a Deezer globális listáját, és tölts le bármit, ami éppen felkapott |
 | [Kereső](finder.md) | Keress a Deezeren, majd böngéssz oszlopokban egy előadót, albumait és bármely album számait |
 | [Hasonlók](similar.md) | Adj meg egy előadót vagy számot; a YouTube Music hasonló számokkal válaszol, amelyek teljes hosszban lejátszhatók és letölthetők, kulcs nélkül |
+| [Hasonló hangzás](sounds-like.md) | Készíts mixet a könyvtárad azon számaiból, amelyek úgy szólnak, mint egyikük, a saját AudioMuse-AI szervereddel |
 | [Legnépszerűbb számok](top-songs.md) | Illessz be egy előadó hivatkozását, és töltsd le a legnépszerűbb dalait, opcionálisan lejátszási listaként |
 | [Az előadó támogatása](support-artists.md) | Nézd meg, hol veheted meg a számot, albumot vagy előadót: a tételt az iTunes Store-ban az árával, Bandcamp és Qobuz, az előadó weboldala |
 

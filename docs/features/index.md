@@ -16,6 +16,7 @@ On a computer, the sidebar keeps the Downtify logo at the top and **Settings**, 
 | [Charts](charts.md)                      | Browse Deezer's global chart and download whatever is trending                                                                   |
 | [Finder](finder.md)                      | Search Deezer, then browse an artist, their albums and any album's tracks in columns                                             |
 | [Similar](similar.md)                    | Name an artist or a track; YouTube Music answers with similar tracks that play in full and download, no key needed               |
+| [Sounds Like This](sounds-like.md)       | Make a mix of the songs in your library that sound like one of them, with your own AudioMuse-AI server                           |
 | [Top Songs](top-songs.md)                | Paste an artist link and download their most popular songs, optionally as a playlist                                             |
 | [Support the Artist](support-artists.md) | Find where to buy a song, album or artist: the iTunes Store item with its price, Bandcamp and Qobuz, the artist's website        |
 
@@ -80,7 +81,7 @@ On a computer, the sidebar keeps the Downtify logo at the top and **Settings**, 
 | [Podcasts](podcasts.md)                           | Subscribe to a show by RSS feed, Spotify link or name; new episodes download and tag on their own                                     |
 | [Mobile Apps](mobile-apps.md)                     | Sign in from the Android and iOS apps, or pair them by QR code, and stream the library to them (original or transcoded)               |
 | [Subsonic apps](subsonic.md)                      | Play the library in Symfonium, Feishin, DSub and other Subsonic apps, which also find and play YouTube Music songs you don't have yet |
-| [ListenBrainz](listenbrainz.md) | Send the songs you play in Downtify, its apps and Subsonic apps to your own ListenBrainz profile |
+| [ListenBrainz](listenbrainz.md)                   | Send the songs you play in Downtify, its apps and Subsonic apps to your own ListenBrainz profile                                      |
 | [Install as an App](pwa.md)                       | Add Downtify to your phone's home screen, where it opens full-screen like a native app                                                |
 
 ## Sources & integrations
@@ -100,7 +101,7 @@ On a computer, the sidebar keeps the Downtify logo at the top and **Settings**, 
 | [Users & Sign-in](users.md)                     | Username and password sign-in (`admin` / `downtify` on a new server), admin and normal user accounts, per-user preferences, and an activity log of sign-ins and what everyone plays |
 | [Server Settings](server.md)                    | The port Downtify listens on, changed from Settings (admins), with a restart right away if you like                                                                                 |
 | [Backups](backups.md)                           | Save the settings, the watches and the list of songs, on a schedule or on demand, to bring them back after a lost disk or on a new server                                           |
-| [Export Diagnostics](diagnostics.md) | One text file with the version, settings and recent logs, secrets removed, for a GitHub issue or an AI chat |
+| [Export Diagnostics](diagnostics.md)            | One text file with the version, settings and recent logs, secrets removed, for a GitHub issue or an AI chat                                                                         |
 | [Notifications](notifications.md)               | Messages about long tasks (Doctor, Library upgrade, ratings, backups) and downloads on Discord, ntfy, Gotify or a webhook, with Discord commands such as `/status`                  |
 | [Library-only mode](library-only.md)            | Keep every account and app to the music already in the library: no outside search, streams or downloads                                                                             |
 | [Outbound Proxy](outbound-proxy.md)             | Send Downtify's outbound traffic through an HTTP, HTTPS or SOCKS5 proxy                                                                                                             |

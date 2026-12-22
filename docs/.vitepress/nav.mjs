@@ -29,6 +29,7 @@ export const NAV = [
       { title: 'Charts', page: 'features/charts.md' },
       { title: 'Finder', page: 'features/finder.md' },
       { title: 'Similar', page: 'features/similar.md' },
+      { title: 'Sounds Like This', page: 'features/sounds-like.md' },
       { title: 'Top Songs', page: 'features/top-songs.md' },
       { title: 'Support the Artist', page: 'features/support-artists.md' },
     ],

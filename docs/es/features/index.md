@@ -14,6 +14,7 @@ Todo lo que hace Downtify, agrupado por áreas como en la barra lateral. Cada fu
 | [Listas de éxitos](charts.md) | Explora la lista global de Deezer y descarga lo que está en tendencia |
 | [Buscador](finder.md) | Busca en Deezer y luego explora un artista, sus álbumes y las canciones de cualquier álbum en columnas |
 | [Similares](similar.md) | Indica un artista o una canción; YouTube Music responde con canciones parecidas que se reproducen completas y se pueden descargar, sin clave |
+| [Suena parecido](sounds-like.md) | Crea una mezcla con las canciones de tu biblioteca que suenan como una de ellas, con tu propio servidor AudioMuse-AI |
 | [Canciones más populares](top-songs.md) | Pega el enlace de un artista y descarga sus canciones más populares, opcionalmente como playlist |
 | [Apoyar al artista](support-artists.md) | Encuentra dónde comprar una canción, un álbum o un artista: el artículo en la iTunes Store con su precio, Bandcamp y Qobuz, la web del artista |
 

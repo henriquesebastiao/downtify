@@ -89,6 +89,13 @@ export const routes = [
     component: () => import('/src/views/ArtistView.vue'),
   },
   {
+    // The library's songs that sound like one (`?file=`), when AudioMuse-AI
+    // is connected.
+    path: '/library/sounds-like',
+    name: 'SoundsLike',
+    component: () => import('/src/views/SoundsLikeView.vue'),
+  },
+  {
     path: '/library/playlist',
     name: 'Playlist',
     component: () => import('/src/views/PlaylistView.vue'),

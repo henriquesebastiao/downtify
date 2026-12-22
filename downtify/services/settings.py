@@ -24,6 +24,9 @@ from downtify.downloads.downloader import (
 from downtify.integrations import (
     navidrome_ratings,
 )
+from downtify.integrations.audiomuse import (
+    DEFAULT_SETTINGS as AUDIOMUSE_DEFAULTS,
+)
 from downtify.library.external import (
     effective_external_library,
 )
@@ -82,6 +85,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     'library_only': False,
     'audio_providers': ['youtube-music'],
     'deemix': dict(DEEMIX_DEFAULTS),
+    # The user's own AudioMuse-AI, for "Sounds like this" mixes.
+    'audiomuse': dict(AUDIOMUSE_DEFAULTS),
     'lyrics_providers': list(lyrics.PROVIDER_ORDER),
     'download_lyrics': True,
     # Keep only time-synced lyrics; plain ones count as none found.
@@ -302,6 +307,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 # every newer option.
 _NESTED_SETTINGS = (
     'deemix',
+    'audiomuse',
     'slskd',
     'navidrome',
     'navidrome_ratings',
