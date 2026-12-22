@@ -98,10 +98,10 @@ Deezer 宣布将于 2027 年 1 月停止无账号应用访问其公开 API（`ap
 
 - Deezer 搜索、Deezer 排行榜和粘贴的 Deezer 链接；
 - 艺人关注中的 Deezer 部分（YouTube Music 和 MusicBrainz 继续工作）以及来自 Deezer 的专辑曲目列表；
-- 从 Deezer 获取歌曲热度的星级评分；
+- 来自 Deezer 的星级评分。你可以将其切换到 [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) 继续使用；
 - Deemix 下载：它用你自己的 ARL 登录，但会先在公开 API 中查找歌曲。
 
-当 Deezer 连续两次回答需要登录时，Downtify 就认为其 API 已关闭。每个页面顶部会显示提示，**Deezer** [通知](features/notifications.md)只发送一次，这些功能会返回 `Deezer has closed its public API` 而不是空列表，艺人关注会跳过 Deezer，计划的星级评分运行会等待。之后 Downtify 每小时询问 Deezer 一次。一旦它回应，所有功能会自动恢复，通知会显示“answers again”。
+当 Deezer 连续两次回答需要登录时，Downtify 就认为其 API 已关闭。每个页面顶部会显示提示，**Deezer** [通知](features/notifications.md)只发送一次，这些功能会返回 `Deezer has closed its public API` 而不是空列表，艺人关注会跳过 Deezer，计划的 Deezer 星级评分运行会等待。之后 Downtify 每小时询问 Deezer 一次。一旦它回应，所有功能会自动恢复，通知会显示“answers again”。
 
 ## 提示“找不到与‘…’匹配的 YouTube 视频”
 

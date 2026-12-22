@@ -98,10 +98,10 @@ Deezer, Ocak 2027'de hesapsız uygulamaların herkese açık API'sine (`api.deez
 
 - Deezer araması, Deezer listesi ve yapıştırılan Deezer bağlantıları;
 - sanatçı takibinin Deezer kısmı (YouTube Music ve MusicBrainz çalışmaya devam eder) ve Deezer'dan albüm parça listeleri;
-- şarkıların popülerliğini Deezer'dan alan yıldız puanları;
+- Deezer'dan yıldız puanları. Onları [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) kaynağına geçirip devam edebilirsin;
 - kendi ARL'nle oturum açan ama şarkıyı önce herkese açık API'de arayan Deemix indirmeleri.
 
-Deezer arka arkaya iki kez oturum açılmasını istediğini söylediğinde Downtify API'sini kapalı sayar. Her sayfanın üstündeki bir uyarı bunu söyler, **Deezer** [bildirimi](features/notifications.md) bir kez gönderilir, bu özellikler boş bir liste yerine `Deezer has closed its public API` yanıtını verir, sanatçı takibi Deezer'ı atlar ve zamanlanmış yıldız puanı çalıştırmaları bekler. Ardından Downtify Deezer'a saatte bir sorar. Yanıt verir vermez her şey kendiliğinden yeniden başlar ve bildirim "answers again" der.
+Deezer arka arkaya iki kez oturum açılmasını istediğini söylediğinde Downtify API'sini kapalı sayar. Her sayfanın üstündeki bir uyarı bunu söyler, **Deezer** [bildirimi](features/notifications.md) bir kez gönderilir, bu özellikler boş bir liste yerine `Deezer has closed its public API` yanıtını verir, sanatçı takibi Deezer'ı atlar ve zamanlanmış Deezer yıldız puanı çalıştırmaları bekler. Ardından Downtify Deezer'a saatte bir sorar. Yanıt verir vermez her şey kendiliğinden yeniden başlar ve bildirim "answers again" der.
 
 ## “Could not find a YouTube match for '…'”
 

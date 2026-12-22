@@ -98,10 +98,10 @@ A Deezer bejelentette, hogy 2027 januárjában megszünteti a nyilvános API-já
 
 - a Deezer-keresés, a Deezer-toplista és a beillesztett Deezer-linkek;
 - az előadófigyelés Deezer-része (a YouTube Music és a MusicBrainz tovább működik) és a Deezerről származó albumszámlisták;
-- a csillagos értékelés, amely a dalok népszerűségét a Deezertől veszi;
+- a Deezer-alapú csillagos értékelés. Átállíthatod a [YouTube Musicra](features/navidrome-ratings.md#where-the-popularity-comes-from), és folytathatod;
 - a Deemix-letöltések, amelyek a saját ARL-eddel lépnek be, de a dalt előbb a nyilvános API-ban keresik meg.
 
-Ha a Deezer kétszer egymás után azt válaszolja, hogy bejelentkezést kér, a Downtify lezártnak tekinti az API-ját. Egy értesítés minden oldal tetején jelzi ezt, a **Deezer** [értesítés](features/notifications.md) egyszer kimegy, ezek a funkciók üres lista helyett ezt válaszolják: `Deezer has closed its public API`, az előadófigyelés kihagyja a Deezert, az ütemezett csillagos értékelések pedig várnak. Ezután a Downtify óránként egyszer megkérdezi a Deezert. Amint válaszol, minden magától újraindul, és az értesítés ezt mondja: „answers again”.
+Ha a Deezer kétszer egymás után azt válaszolja, hogy bejelentkezést kér, a Downtify lezártnak tekinti az API-ját. Egy értesítés minden oldal tetején jelzi ezt, a **Deezer** [értesítés](features/notifications.md) egyszer kimegy, ezek a funkciók üres lista helyett ezt válaszolják: `Deezer has closed its public API`, az előadófigyelés kihagyja a Deezert, az ütemezett Deezer-alapú csillagos értékelések pedig várnak. Ezután a Downtify óránként egyszer megkérdezi a Deezert. Amint válaszol, minden magától újraindul, és az értesítés ezt mondja: „answers again”.
 
 ## „Could not find a YouTube match for '…'”
 

@@ -115,7 +115,7 @@ export default {
       'features/server.md': 'Server Settings',
       'features/outbound-proxy.md': 'Outbound Proxy',
       'features/slskd-navidrome.md': 'slskd & Navidrome',
-      'features/navidrome-ratings.md': 'Ratings from Deezer',
+      'features/navidrome-ratings.md': 'Star ratings',
       'features/aurral.md': 'Aurral',
       'features/spotify-companion.md': 'Spotify companion',
       'features/deemix.md': 'Deemix',

@@ -88,7 +88,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | [SoundCloud](soundcloud.md) | Collez des liens de titres SoundCloud, et utilisez SoundCloud comme source audio pour les morceaux introuvables ailleurs |
 | [Deemix](deemix.md) | Utilisez votre propre serveur Deemix et votre compte Deezer comme source audio |
 | [slskd et Navidrome](slskd-navidrome.md) | Téléchargez depuis Soulseek via slskd, reflétez les playlists dans Navidrome et suivez les téléchargements de playlists |
-| [Notes depuis Deezer](navidrome-ratings.md) | Donnez aux morceaux de Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer |
+| [Notes en étoiles](navidrome-ratings.md) | Donnez aux morceaux de Navidrome de 0 à 5 étoiles selon leur popularité sur Deezer ou YouTube Music |
 | [Aurral](aurral.md) | Laissez Aurral utiliser Downtify comme source de téléchargement : il demande, Downtify télécharge, Aurral range le résultat dans sa propre bibliothèque |
 
 ## Serveur et comptes

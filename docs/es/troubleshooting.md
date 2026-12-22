@@ -98,10 +98,10 @@ Deezer anunció que en enero de 2027 termina el acceso a su API pública (`api.d
 
 - la búsqueda en Deezer, la lista de éxitos de Deezer y los enlaces de Deezer pegados;
 - la parte de Deezer del seguimiento de artistas (YouTube Music y MusicBrainz siguen funcionando) y las listas de canciones de álbumes de Deezer;
-- las valoraciones con estrellas, que toman la popularidad de las canciones de Deezer;
+- las valoraciones con estrellas de Deezer. Puedes cambiarlas a [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) y seguir;
 - las descargas con Deemix, que inician sesión con tu propio ARL pero primero buscan la canción en la API pública.
 
-Cuando Deezer responde dos veces seguidas que quiere un inicio de sesión, Downtify da su API por cerrada. Un aviso en la parte superior de cada página lo dice, la [notificación](features/notifications.md) **Deezer** se envía una vez, esas funciones responden `Deezer has closed its public API` en lugar de una lista vacía, el seguimiento de artistas se salta Deezer y las ejecuciones programadas de valoraciones esperan. Después, Downtify pregunta a Deezer una vez por hora. En cuanto responde, todo vuelve a empezar solo y la notificación dice «answers again».
+Cuando Deezer responde dos veces seguidas que quiere un inicio de sesión, Downtify da su API por cerrada. Un aviso en la parte superior de cada página lo dice, la [notificación](features/notifications.md) **Deezer** se envía una vez, esas funciones responden `Deezer has closed its public API` en lugar de una lista vacía, el seguimiento de artistas se salta Deezer y las ejecuciones programadas de valoraciones de Deezer esperan. Después, Downtify pregunta a Deezer una vez por hora. En cuanto responde, todo vuelve a empezar solo y la notificación dice «answers again».
 
 ## «Could not find a YouTube match for '…'»
 

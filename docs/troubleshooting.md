@@ -100,10 +100,10 @@ Deezer announced that in January 2027 it ends access to its public API (`api.dee
 
 - Deezer search, the Deezer chart and pasted Deezer links;
 - the Deezer part of artist watches (YouTube Music and MusicBrainz keep working) and album tracklists from Deezer;
-- star ratings, which take song popularity from Deezer;
+- star ratings from Deezer. You can switch them to [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) and carry on;
 - Deemix downloads, which sign in with your own ARL but look the song up on the public API first.
 
-When Deezer answers twice in a row that it wants a sign-in, Downtify counts its API as closed. A notice at the top of every page says so, the **Deezer** [notification](features/notifications.md) is sent once, those features answer `Deezer has closed its public API` instead of an empty list, artist watches skip Deezer and scheduled star-rating runs wait. Downtify then asks Deezer once an hour. As soon as it answers, everything starts again by itself and the notification says "answers again".
+When Deezer answers twice in a row that it wants a sign-in, Downtify counts its API as closed. A notice at the top of every page says so, the **Deezer** [notification](features/notifications.md) is sent once, those features answer `Deezer has closed its public API` instead of an empty list, artist watches skip Deezer and scheduled star-rating runs from Deezer wait. Downtify then asks Deezer once an hour. As soon as it answers, everything starts again by itself and the notification says "answers again".
 
 ## "Could not find a YouTube match for '…'"
 

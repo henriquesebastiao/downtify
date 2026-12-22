@@ -140,7 +140,7 @@ export const NAV = [
       { title: 'SoundCloud', page: 'features/soundcloud.md' },
       { title: 'Deemix', page: 'features/deemix.md' },
       { title: 'slskd & Navidrome', page: 'features/slskd-navidrome.md' },
-      { title: 'Ratings from Deezer', page: 'features/navidrome-ratings.md' },
+      { title: 'Star ratings', page: 'features/navidrome-ratings.md' },
       { title: 'Aurral', page: 'features/aurral.md' },
       {
         title: 'Spotify companion',

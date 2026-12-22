@@ -107,7 +107,7 @@ export default {
       'features/server.md': 'Sunucu ayarları',
       'features/outbound-proxy.md': 'Giden proxy',
       'features/slskd-navidrome.md': 'slskd ve Navidrome',
-      'features/navidrome-ratings.md': "Deezer'dan puanlar",
+      'features/navidrome-ratings.md': 'Yıldız puanları',
       'features/aurral.md': 'Aurral',
       'features/spotify-companion.md': 'Spotify yardımcısı',
       'features/deemix.md': 'Deemix',

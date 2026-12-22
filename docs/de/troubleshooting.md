@@ -98,10 +98,10 @@ Deezer hat angekündigt, im Januar 2027 den Zugriff auf seine öffentliche API (
 
 - Deezer-Suche, die Deezer-Charts und eingefügte Deezer-Links;
 - der Deezer-Teil von Künstlerbeobachtungen (YouTube Music und MusicBrainz funktionieren weiter) und Albumtitellisten von Deezer;
-- Sternbewertungen, die die Beliebtheit der Songs von Deezer übernehmen;
+- Sternbewertungen von Deezer. Du kannst sie auf [YouTube Music](features/navidrome-ratings.md#where-the-popularity-comes-from) umstellen und weitermachen;
 - Deemix-Downloads, die sich mit deiner eigenen ARL anmelden, den Song aber zuerst über die öffentliche API nachschlagen.
 
-Antwortet Deezer zweimal hintereinander, dass es eine Anmeldung möchte, gilt seine API für Downtify als geschlossen. Ein Hinweis oben auf jeder Seite sagt das, die [Benachrichtigung](features/notifications.md) **Deezer** wird einmal gesendet, diese Funktionen antworten mit `Deezer has closed its public API` statt mit einer leeren Liste, Künstlerbeobachtungen überspringen Deezer und geplante Sternbewertungsläufe warten. Danach fragt Downtify Deezer einmal pro Stunde. Sobald es antwortet, startet alles von selbst wieder und die Benachrichtigung meldet „answers again“.
+Antwortet Deezer zweimal hintereinander, dass es eine Anmeldung möchte, gilt seine API für Downtify als geschlossen. Ein Hinweis oben auf jeder Seite sagt das, die [Benachrichtigung](features/notifications.md) **Deezer** wird einmal gesendet, diese Funktionen antworten mit `Deezer has closed its public API` statt mit einer leeren Liste, Künstlerbeobachtungen überspringen Deezer und geplante Sternbewertungsläufe mit Deezer warten. Danach fragt Downtify Deezer einmal pro Stunde. Sobald es antwortet, startet alles von selbst wieder und die Benachrichtigung meldet „answers again“.
 
 ## „Could not find a YouTube match for '…'“
 
