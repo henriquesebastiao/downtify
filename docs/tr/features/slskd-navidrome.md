@@ -59,6 +59,8 @@ Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçlar�
 
 Kabul edilebilir bir şey bulunmazsa, aktarım kendi adımının zaman sınırı içinde bitmezse ya da uzak kullanıcının kuyruğunda ilerlemeden **Kuyruk zaman aşımı** süresinden uzun beklerse Downtify sıradaki ses kaynağına geçer.
 
+Birkaç kişi bir parçanın eşit derecede iyi dosyalarını paylaşıyorsa, önce yüklemesi en hızlı olandan istenir.
+
 ### Kalite merdiveni
 
 **Ayarlar → İndirmeler ve dosyalar → slskd kalitesi**, slskd'nin hangi Soulseek dosyalarını seçebileceğini belirler. Dosyalar nasıl duyulduklarına göre seviyelere ayrılır. Her sayı “bu bit hızında bir MP3 gibi duyulur” demektir; diğer biçimler yerleşik bir tabloyla çevrilir, yani her şeyi MP3 cinsinden düzenlersiniz. Grup her zaman görünür ve slskd açıldığında geçerli olur.

@@ -59,6 +59,8 @@ A Downtify a szám címével és előadójával keres a slskd-ben, és a talála
 
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a lépése időkorlátján belül, vagy a távoli peren előrehaladás nélkül tovább áll sorban, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
+Ha többen is ugyanolyan jó fájlt osztanak meg egy számból, a leggyorsabban feltöltő felhasználó következik először.
+
 ### A minőségi létra
 
 A **Beállítások → Letöltések és fájlok → slskd minőség** dönti el, mely Soulseek-fájlokat választhatja az slskd. A fájlok szintekbe sorolódnak aszerint, hogyan szólnak. Minden szám azt jelenti: „úgy szól, mint az MP3 ezzel a bitrátával”; a többi formátumot beépített táblázat számolja át, így mindent MP3-ban szerkesztesz. A csoport mindig látszik, és az slskd bekapcsolásakor lép érvénybe.

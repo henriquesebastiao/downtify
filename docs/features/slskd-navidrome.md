@@ -76,6 +76,8 @@ Predictable file locations are probed every tick; throttling affects only recurs
 
 `httpx` and `httpcore` request logs are restricted to WARNING. `uvicorn.access` is WARNING too, except with `--log-level DEBUG`. Downtify's own progress and failure logs remain available. Counting request log lines is not a reliable measure of HTTP traffic once INFO logs are suppressed: use the slskd-side access log or a counting test client when comparing request rates.
 
+When several people share equally good files of a song, the one with the fastest uploads is asked first.
+
 ### The quality ladder
 
 **Settings → Downloads & files → slskd quality** decides which Soulseek files slskd may pick. Files are sorted into bands by how they sound. Every number means "sounds like MP3 at this bitrate", and other formats are converted with a built-in table, so you edit everything in MP3 terms. The group is always shown and applies once slskd is switched on.
