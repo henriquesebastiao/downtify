@@ -31,16 +31,22 @@ export function browseLocation(kind, row) {
   return query ? { name: 'FinderBrowse', query } : null
 }
 
+/** Whether an artist or album id is Deezer's, not YouTube Music's. */
+export function isDeezerId(id) {
+  return /^\d+$/.test(String(id || ''))
+}
+
 /**
  * The ids of the albums whose track count is still unknown - neither on
  * the row itself nor in `known` - in list order, leaving out any already
- * being asked for (`pending`).
+ * being asked for (`pending`). Only Deezer's are looked up: YouTube Music
+ * (whose ids aren't numbers) says it only with the album itself.
  */
 export function missingTrackCounts(albums, known = {}, pending = new Set()) {
   const ids = []
   for (const album of albums || []) {
     const id = String(album?.album_id || '')
-    if (!id || pending.has(id) || ids.includes(id)) continue
+    if (!isDeezerId(id) || pending.has(id) || ids.includes(id)) continue
     if (album.track_count !== null && album.track_count !== undefined) {
       continue
     }

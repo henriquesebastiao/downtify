@@ -86,11 +86,7 @@ export function appendNew(list, incoming) {
 export function collectionRoute(item) {
   const local = localCatalogRoute(item)
   if (local) return local
-  if (
-    item?.source === 'deezer' &&
-    item.deezer_album_id &&
-    item.deezer_artist_id
-  ) {
+  if (item?.deezer_album_id && item.deezer_artist_id) {
     return {
       name: 'FinderBrowse',
       query: { artist: item.deezer_artist_id, album: item.deezer_album_id },
@@ -146,11 +142,20 @@ export function joinNames(names, locale) {
   }
 }
 
-/** A suggestion's page on Deezer, or `''`. */
-export function deezerArtistUrl(item) {
-  return item?.deezer_id
-    ? `https://www.deezer.com/artist/${encodeURIComponent(item.deezer_id)}`
-    : ''
+/**
+ * A suggestion's page where it was found, `{ source, url }`, or `null`: on
+ * Deezer, or on YouTube Music - whose ids aren't numbers - when it came from
+ * there because Deezer's public API is closed.
+ */
+export function artistPage(item) {
+  const id = String(item?.deezer_id || '')
+  if (!id) return null
+  return /^\d+$/.test(id)
+    ? { source: 'deezer', url: `https://www.deezer.com/artist/${id}` }
+    : {
+        source: 'youtube',
+        url: `https://music.youtube.com/channel/${encodeURIComponent(id)}`,
+      }
 }
 
 /**

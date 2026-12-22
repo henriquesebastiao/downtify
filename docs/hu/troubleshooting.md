@@ -96,10 +96,12 @@ Ha a lejátszóban egyáltalán nincs már ilyen lekérdezés, a naplóban ez á
 
 A Deezer bejelentette, hogy 2027 januárjában megszünteti a nyilvános API-jához (`api.deezer.com`) való hozzáférést a fiók nélküli alkalmazások számára. A Downtify fiók nélkül olvassa ezt az API-t, így attól a naptól ezek nem működnek:
 
-- a Deezer-keresés, a Deezer-toplista és a beillesztett Deezer-linkek;
+- a beillesztett Deezer-linkek;
 - az előadófigyelés Deezer-része (a YouTube Music és a MusicBrainz tovább működik) és a Deezerről származó albumszámlisták;
 - a csillagos értékelés, amely a dalok népszerűségét a Deezertől veszi;
 - a Deemix-letöltések, amelyek a saját ARL-eddel lépnek be, de a dalt előbb a nyilvános API-ban keresik meg.
+
+A [Felfedezés](features/discover.md), a [Finder](features/finder.md) és a [Toplisták](features/charts.md) tovább működik. Maguktól átállnak: a keresés, az előadóoldalak, a hasonló előadók és az albumok a YouTube Musicból jönnek, a Charts pedig azt mutatja, mit hallgatnak a legtöbbet az Apple Musicban a böngésződ nyelve szerinti országban, a YouTube Music legnépszerűbb előadóival és lejátszási listáival. A YouTube Musicban nincs kiadó, műfaj és pontos megjelenési dátum, ezért ezek a sorok hiányoznak az albumoknál.
 
 Ha a Deezer kétszer egymás után azt válaszolja, hogy bejelentkezést kér, a Downtify lezártnak tekinti az API-ját. Egy értesítés minden oldal tetején jelzi ezt, a **Deezer** [értesítés](features/notifications.md) egyszer kimegy, ezek a funkciók üres lista helyett ezt válaszolják: `Deezer has closed its public API`, az előadófigyelés kihagyja a Deezert, az ütemezett csillagos értékelések pedig várnak. Ezután a Downtify óránként egyszer megkérdezi a Deezert. Amint válaszol, minden magától újraindul, és az értesítés ezt mondja: „answers again”.
 

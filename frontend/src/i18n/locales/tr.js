@@ -671,6 +671,8 @@ export default {
   charts: {
     title: 'Müzik listeleri',
     subtitle: "Deezer'ın küresel listesi: şu anda trend olanlar.",
+    subtitleApple:
+      'Apple Music’te en çok dinlenenler ({country}), YouTube Music’in en popüler sanatçıları ve çalma listeleriyle.',
     failed: 'Liste yüklenemedi',
     empty: 'Şu anda listede bir şey yok',
     playlist: 'Çalma listesi',
@@ -715,7 +717,7 @@ export default {
     resizeHint:
       'Boyutlandırmak için sürükleyin · sıfırlamak için çift tıklayın',
     discography: 'Diskografi',
-    failed: "Deezer'dan yüklenemedi",
+    failed: 'Yüklenemedi',
     noArtist: 'Açık sanatçı yok',
     noAlbums: 'Burada yayın yok',
     pickAlbum: 'Bir albüm seçin',
@@ -763,6 +765,7 @@ export default {
     openYoutube: 'YouTube Music’te aç',
     openDeezer: "Deezer'da aç",
     openSoundcloud: 'SoundCloud’da aç',
+    openAppleMusic: 'Apple Music’te aç',
     filterAll: 'Tümü',
     filterNew: 'Yeni',
     filterLibrary: 'Kitaplıkta',
@@ -4949,7 +4952,7 @@ export default {
   },
   deezerClosed: {
     title: "Deezer herkese açık API'sini kapattı",
-    body: "Deezer araması, listeler, Deezer bağlantıları, Deezer üzerinden sanatçı takibi, Deezer'dan albüm parça listeleri ve yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.",
+    body: 'Keşfet, Finder ve müzik listeleri onun yerine YouTube Music ve Apple Music kullanıyor. Deezer bağlantıları, Deezer üzerinden sanatçı takibi, Deezer’dan albüm parça listeleri ve yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.',
     nextTry: "Downtify Deezer'a saat {time} sularında yeniden soracak.",
     hide: 'Gizle',
   },

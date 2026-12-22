@@ -685,6 +685,8 @@ export default {
   charts: {
     title: 'Classifiche',
     subtitle: 'La classifica mondiale di Deezer: le tendenze del momento.',
+    subtitleApple:
+      'I più ascoltati su Apple Music ({country}), con gli artisti e le playlist più popolari di YouTube Music.',
     failed: 'Impossibile caricare la classifica',
     empty: 'Per ora la classifica è vuota',
     playlist: 'Playlist',
@@ -729,7 +731,7 @@ export default {
     expandColumn: 'Espandi la colonna',
     resizeHint: 'Trascina per ridimensionare · doppio clic per ripristinare',
     discography: 'Discografia',
-    failed: 'Impossibile caricarlo da Deezer',
+    failed: 'Impossibile caricare il contenuto',
     noArtist: 'Nessun artista aperto',
     noAlbums: 'Nessuna uscita qui',
     pickAlbum: 'Scegli un album',
@@ -781,6 +783,7 @@ export default {
     openYoutube: 'Apri su YouTube Music',
     openDeezer: 'Apri su Deezer',
     openSoundcloud: 'Apri su SoundCloud',
+    openAppleMusic: 'Apri su Apple Music',
     filterAll: 'Tutti',
     filterNew: 'Nuovi',
     filterLibrary: 'In libreria',
@@ -4997,7 +5000,7 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer ha chiuso la sua API pubblica',
-    body: 'La ricerca su Deezer, le classifiche, i link Deezer, il monitoraggio degli artisti tramite Deezer, le tracklist degli album da Deezer e le valutazioni a stelle sono in pausa. Tutto il resto funziona come sempre.',
+    body: 'Scopri, il Finder e le classifiche usano al suo posto YouTube Music e Apple Music. I link Deezer, il monitoraggio degli artisti tramite Deezer, le tracklist degli album da Deezer e le valutazioni a stelle sono in pausa. Tutto il resto funziona come sempre.',
     nextTry: 'Downtify chiederà di nuovo a Deezer alle {time}.',
     hide: 'Nascondi',
   },

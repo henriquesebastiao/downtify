@@ -180,8 +180,8 @@ function searchArtists(query) {
 }
 
 // Deezer's own global "what's trending" chart - `{ tracks, albums, artists }`.
-function getChart(limit = 25) {
-  return API.get('/api/discover/chart', { params: { limit } })
+function getChart(country = '', limit = 25) {
+  return API.get('/api/discover/chart', { params: { limit, country } })
 }
 
 // ── Finder (Deezer-only search and artist/album/track columns) ──────

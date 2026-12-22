@@ -626,6 +626,8 @@ export default {
   charts: {
     title: '排行榜',
     subtitle: 'Deezer 全球榜单：了解当下热门音乐。',
+    subtitleApple:
+      'Apple Music（{country}）播放最多的音乐，以及 YouTube Music 的热门艺人和播放列表。',
     failed: '无法加载排行榜',
     empty: '排行榜暂无内容',
     playlist: '播放列表',
@@ -665,7 +667,7 @@ export default {
     expandColumn: '展开列',
     resizeHint: '拖动调整大小 · 双击重置',
     discography: '发行作品',
-    failed: '无法从 Deezer 加载',
+    failed: '无法加载',
     noArtist: '尚未打开艺人',
     noAlbums: '暂无发行作品',
     pickAlbum: '选择一张专辑',
@@ -716,6 +718,7 @@ export default {
     openYoutube: '在 YouTube Music 中打开',
     openDeezer: '在 Deezer 中打开',
     openSoundcloud: '在 SoundCloud 中打开',
+    openAppleMusic: '在 Apple Music 中打开',
     filterAll: '全部',
     filterNew: '新增',
     filterLibrary: '音乐库中',
@@ -4632,7 +4635,7 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer 已关闭其公开 API',
-    body: 'Deezer 搜索、排行榜、Deezer 链接、Deezer 艺人关注、来自 Deezer 的专辑曲目列表和星级评分已暂停。其他功能照常运行。',
+    body: '发现、Finder 和排行榜改用 YouTube Music 和 Apple Music。Deezer 链接、Deezer 艺人关注、来自 Deezer 的专辑曲目列表和星级评分已暂停。其他功能照常运行。',
     nextTry: 'Downtify 将在 {time} 再次询问 Deezer。',
     hide: '隐藏',
   },

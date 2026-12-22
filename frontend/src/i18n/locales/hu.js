@@ -675,6 +675,8 @@ export default {
   charts: {
     title: 'Toplisták',
     subtitle: 'A Deezer globális listája: ami most a legnépszerűbb.',
+    subtitleApple:
+      'A legtöbbet hallgatott zenék az Apple Musicban ({country}), a YouTube Music legnépszerűbb előadóival és lejátszási listáival.',
     failed: 'Nem sikerült betölteni a listát',
     empty: 'Jelenleg nincs semmi a listán',
     playlist: 'Lejátszási lista',
@@ -718,7 +720,7 @@ export default {
     expandColumn: 'Oszlop kibontása',
     resizeHint: 'Húzd az átméretezéshez · dupla kattintás a visszaállításhoz',
     discography: 'Diszkográfia',
-    failed: 'Nem sikerült betölteni a Deezerről',
+    failed: 'Nem sikerült betölteni',
     noArtist: 'Nincs megnyitott előadó',
     noAlbums: 'Itt nincs megjelenés',
     pickAlbum: 'Válassz egy albumot',
@@ -767,6 +769,7 @@ export default {
     openYoutube: 'Megnyitás a YouTube Musicban',
     openDeezer: 'Megnyitás a Deezeren',
     openSoundcloud: 'Megnyitás a SoundCloudon',
+    openAppleMusic: 'Megnyitás az Apple Musicban',
     filterAll: 'Összes',
     filterNew: 'Új',
     filterLibrary: 'A könyvtárban',
@@ -4988,7 +4991,7 @@ export default {
   },
   deezerClosed: {
     title: 'A Deezer lezárta a nyilvános API-ját',
-    body: 'A Deezer-keresés, a toplisták, a Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    body: 'A Felfedezés, a Finder és a toplisták helyette a YouTube Musicot és az Apple Musicot használják. A Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
     nextTry: 'A Downtify {time}-kor újra megkérdezi a Deezert.',
     hide: 'Elrejtés',
   },

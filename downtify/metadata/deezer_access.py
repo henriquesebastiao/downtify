@@ -149,9 +149,10 @@ def note_shut() -> bool:
     )
     _notify(
         'closed its public API',
-        'Deezer search, charts, links, Deezer artist watches, album '
-        'tracklists and star ratings are paused. Downtify asks Deezer '
-        'again every hour.',
+        'Discover, the Finder and Charts use YouTube Music and Apple '
+        'Music instead. Deezer links, Deezer artist watches, album '
+        'tracklists from Deezer and star ratings are paused. Downtify '
+        'asks Deezer again every hour.',
     )
     return True
 

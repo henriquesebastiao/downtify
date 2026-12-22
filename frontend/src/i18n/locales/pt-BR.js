@@ -672,6 +672,8 @@ export default {
   charts: {
     title: 'Paradas de sucesso',
     subtitle: 'A parada global do Deezer: o que está bombando agora.',
+    subtitleApple:
+      'O mais ouvido no Apple Music ({country}), com os principais artistas e playlists do YouTube Music.',
     failed: 'Não deu para carregar a parada',
     empty: 'Nada na parada por enquanto',
     playlist: 'Playlist',
@@ -714,7 +716,7 @@ export default {
     expandColumn: 'Expandir coluna',
     resizeHint: 'Arraste para redimensionar · clique duplo para restaurar',
     discography: 'Discografia',
-    failed: 'Não deu para carregar isso do Deezer',
+    failed: 'Não deu para carregar isso',
     noArtist: 'Nenhum artista aberto',
     noAlbums: 'Nenhum lançamento aqui',
     pickAlbum: 'Escolha um álbum',
@@ -764,6 +766,7 @@ export default {
     openYoutube: 'Abrir no YouTube Music',
     openDeezer: 'Abrir no Deezer',
     openSoundcloud: 'Abrir no SoundCloud',
+    openAppleMusic: 'Abrir no Apple Music',
     filterAll: 'Tudo',
     filterNew: 'Novas',
     filterLibrary: 'Na biblioteca',
@@ -4980,7 +4983,7 @@ export default {
   },
   deezerClosed: {
     title: 'O Deezer fechou sua API pública',
-    body: 'A busca no Deezer, as paradas, os links do Deezer, o acompanhamento de artistas pelo Deezer, as listas de faixas de álbuns do Deezer e as notas em estrelas estão pausados. Todo o resto funciona normalmente.',
+    body: 'Descobrir, o Finder e as paradas usam o YouTube Music e o Apple Music no lugar dele. Os links do Deezer, o acompanhamento de artistas pelo Deezer, as listas de faixas de álbuns do Deezer e as notas em estrelas estão pausados. Todo o resto funciona normalmente.',
     nextTry: 'O Downtify vai perguntar ao Deezer de novo às {time}.',
     hide: 'Ocultar',
   },

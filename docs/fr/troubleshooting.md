@@ -96,10 +96,12 @@ Si le lecteur n’a plus du tout cette requête, le journal indique `Spotify ref
 
 Deezer a annoncé qu’en janvier 2027 il met fin à l’accès à son API publique (`api.deezer.com`) pour les applications sans compte. Downtify lit cette API sans compte, donc ce jour-là, ceci cesse de fonctionner :
 
-- la recherche Deezer, le classement Deezer et les liens Deezer collés ;
+- les liens Deezer collés ;
 - la partie Deezer du suivi d’artistes (YouTube Music et MusicBrainz continuent de fonctionner) et les listes de titres d’albums venant de Deezer ;
 - les notes en étoiles, qui prennent la popularité des titres chez Deezer ;
 - les téléchargements Deemix, qui se connectent avec votre propre ARL mais cherchent d’abord le titre dans l’API publique.
+
+[Découvrir](features/discover.md), le [Finder](features/finder.md) et les [Classements](features/charts.md) continuent de fonctionner. Ils basculent tout seuls : la recherche, les pages d’artiste, les artistes similaires et les albums viennent de YouTube Music, et les Charts montrent ce qu’Apple Music joue le plus dans le pays de la langue de votre navigateur, avec les meilleurs artistes et playlists de YouTube Music. YouTube Music n’a ni label, ni genres, ni date de sortie exacte, donc ces lignes manquent sur un album.
 
 Quand Deezer répond deux fois de suite qu’il veut une connexion, Downtify considère son API comme fermée. Un avis en haut de chaque page le dit, la [notification](features/notifications.md) **Deezer** est envoyée une fois, ces fonctions répondent `Deezer has closed its public API` au lieu d’une liste vide, le suivi d’artistes saute Deezer et les exécutions planifiées des notes attendent. Downtify interroge ensuite Deezer une fois par heure. Dès qu’il répond, tout redémarre tout seul et la notification indique « answers again ».
 

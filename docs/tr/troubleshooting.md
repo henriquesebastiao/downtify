@@ -96,10 +96,12 @@ Oynatıcıda o sorgu artık hiç yoksa günlükte `Spotify refuses the … query
 
 Deezer, Ocak 2027'de hesapsız uygulamaların herkese açık API'sine (`api.deezer.com`) erişimini sonlandıracağını duyurdu. Downtify bu API'yi hesapsız okur, bu yüzden o günden itibaren şunlar çalışmaz:
 
-- Deezer araması, Deezer listesi ve yapıştırılan Deezer bağlantıları;
+- yapıştırılan Deezer bağlantıları;
 - sanatçı takibinin Deezer kısmı (YouTube Music ve MusicBrainz çalışmaya devam eder) ve Deezer'dan albüm parça listeleri;
 - şarkıların popülerliğini Deezer'dan alan yıldız puanları;
 - kendi ARL'nle oturum açan ama şarkıyı önce herkese açık API'de arayan Deemix indirmeleri.
+
+[Keşfet](features/discover.md), [Finder](features/finder.md) ve [Müzik listeleri](features/charts.md) çalışmaya devam eder. Kendiliğinden geçiş yaparlar: arama, sanatçı sayfaları, benzer sanatçılar ve albümler YouTube Music'ten gelir; Listeler ise tarayıcı dilinin ülkesinde Apple Music'te en çok dinlenenleri, YouTube Music'in en popüler sanatçıları ve çalma listeleriyle birlikte gösterir. YouTube Music'te plak şirketi, tür ve kesin çıkış tarihi yoktur, bu yüzden bir albümde bu satırlar görünmez.
 
 Deezer arka arkaya iki kez oturum açılmasını istediğini söylediğinde Downtify API'sini kapalı sayar. Her sayfanın üstündeki bir uyarı bunu söyler, **Deezer** [bildirimi](features/notifications.md) bir kez gönderilir, bu özellikler boş bir liste yerine `Deezer has closed its public API` yanıtını verir, sanatçı takibi Deezer'ı atlar ve zamanlanmış yıldız puanı çalıştırmaları bekler. Ardından Downtify Deezer'a saatte bir sorar. Yanıt verir vermez her şey kendiliğinden yeniden başlar ve bildirim "answers again" der.
 

@@ -664,6 +664,8 @@ export default {
   charts: {
     title: 'Класации',
     subtitle: 'Глобалната класация на Deezer: кое е популярно точно сега.',
+    subtitleApple:
+      'Най-слушаното в Apple Music ({country}), с топ изпълнителите и плейлистите на YouTube Music.',
     failed: 'Класацията не се зареди',
     empty: 'В момента няма нищо в класацията',
     playlist: 'Плейлист',
@@ -706,7 +708,7 @@ export default {
     expandColumn: 'Разгъване на колоната',
     resizeHint: 'Плъзнете за преоразмеряване · двоен клик за връщане',
     discography: 'Дискография',
-    failed: 'Не можа да се зареди от Deezer',
+    failed: 'Това не можа да се зареди',
     noArtist: 'Няма отворен изпълнител',
     noAlbums: 'Няма издания тук',
     pickAlbum: 'Изберете албум',
@@ -754,6 +756,7 @@ export default {
     openYoutube: 'Отвори в YouTube Music',
     openDeezer: 'Отвори в Deezer',
     openSoundcloud: 'Отвори в SoundCloud',
+    openAppleMusic: 'Отвори в Apple Music',
     filterAll: 'Всички',
     filterNew: 'Нови',
     filterLibrary: 'В библиотеката',
@@ -4946,7 +4949,7 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer затвори публичния си API',
-    body: 'Търсенето в Deezer, класациите, връзките към Deezer, следенето на изпълнители чрез Deezer, списъците с песни на албуми от Deezer и звездните оценки са на пауза. Всичко останало работи както обикновено.',
+    body: 'Откриване, Finder и класациите използват YouTube Music и Apple Music вместо него. Връзките към Deezer, следенето на изпълнители чрез Deezer, списъците с песни на албуми от Deezer и звездните оценки са на пауза. Всичко останало работи както обикновено.',
     nextTry: 'Downtify ще пита Deezer отново в {time}.',
     hide: 'Скрий',
   },

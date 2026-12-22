@@ -7,7 +7,11 @@ r"""HTTP routes: discover.
   clip) and downloadable the same way; albums/artists/playlists are
   read-only summaries - Downtify has no Deezer discography resolver,
   so their ``url`` only opens on Deezer, unlike a YouTube Music/Spotify
-  result)
+  result). Once Deezer has closed its public API, this and the Discover
+  answers below come from YouTube Music and Apple's charts instead, in
+  the same shape - see ``downtify.discovery.catalogue_fallback``;
+  ``country`` picks the chart then, and the answer has ``source`` and
+  ``country``
 * ``POST /api/discover`` (suggested artists the library doesn't have
   yet - body ``{library: [{name, tracks, liked}]}``, the Library page's
   own artist grouping; response ``{artists: [{name, deezer_id,
@@ -51,6 +55,7 @@ from fastapi import (
     Request,
 )
 
+from downtify.discovery import catalogue_fallback
 from downtify.discovery.discover import (
     DiscoverStore,
     collections,
@@ -80,6 +85,7 @@ router = APIRouter(dependencies=[Depends(deps.library_only_guard)])
 @router.get('/api/discover/chart')
 def discover_chart_endpoint(
     limit: int = Query(25, ge=1, le=50),
+    country: str = Query('', max_length=2),
     request: Request = None,
 ) -> dict[str, Any]:
     try:
@@ -87,7 +93,10 @@ def discover_chart_endpoint(
             return access.local_catalog_for_request(
                 request, limit=limit, collections=True
             )
-        return deezer.fetch_chart(limit=limit)
+        return catalogue_fallback.or_fallback(
+            lambda: deezer.fetch_chart(limit=limit),
+            lambda: catalogue_fallback.chart(limit, country),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
@@ -139,7 +148,11 @@ async def discover_endpoint(request: Request) -> dict[str, Any]:
         _discover_inputs, request, store, library
     )
     return await asyncio.to_thread(
-        recommendations, store, library, user_id=deps.request_user_id(request)
+        catalogue_fallback.discover,
+        recommendations,
+        store,
+        library,
+        user_id=deps.request_user_id(request),
     )
 
 
@@ -166,6 +179,7 @@ async def discover_collections_endpoint(request: Request) -> dict[str, Any]:
     albums = payload.get('albums')
     playlist_ids = payload.get('playlist_ids')
     return await asyncio.to_thread(
+        catalogue_fallback.discover,
         collections,
         store,
         library,
@@ -202,6 +216,7 @@ async def discover_deezer_collections_endpoint(
         _discover_inputs, request, store, library
     )
     return await asyncio.to_thread(
+        catalogue_fallback.discover,
         deezer_collections,
         store,
         library,
@@ -239,6 +254,7 @@ async def discover_spotify_collections_endpoint(
         _discover_inputs, request, store, library
     )
     return await asyncio.to_thread(
+        catalogue_fallback.discover,
         spotify_collections,
         store,
         library,

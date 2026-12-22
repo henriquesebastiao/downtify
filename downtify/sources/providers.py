@@ -1032,6 +1032,14 @@ def artist_similar_from_channel_id(channel_id: str) -> list[dict[str, Any]]:
     except Exception:
         logger.exception('YouTube Music get_artist failed for {}', channel_id)
         return []
+    return similar_from_artist_page(artist_data)
+
+
+def similar_from_artist_page(
+    artist_data: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """:func:`artist_similar_from_channel_id` for an artist page already
+    fetched (ytmusicapi's ``get_artist``)."""
 
     section = artist_data.get('related')
     if not isinstance(section, dict):
@@ -1074,6 +1082,14 @@ def artist_albums_from_channel_id(channel_id: str) -> list[dict[str, Any]]:
     except Exception:
         logger.exception('YouTube Music get_artist failed for {}', channel_id)
         return []
+    return albums_from_artist_page(channel_id, artist_data)
+
+
+def albums_from_artist_page(
+    channel_id: str, artist_data: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """:func:`artist_albums_from_channel_id` for an artist page already
+    fetched (ytmusicapi's ``get_artist``)."""
 
     artist_name = str(artist_data.get('name') or '').strip()
     entries: list[tuple[dict[str, Any], str]] = []
@@ -1289,6 +1305,14 @@ def artist_top_songs_from_channel_id(channel_id: str) -> list[dict[str, Any]]:
     except Exception:
         logger.exception('YouTube Music get_artist failed for {}', channel_id)
         return []
+    return top_songs_from_artist_page(artist_data)
+
+
+def top_songs_from_artist_page(
+    artist_data: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """:func:`artist_top_songs_from_channel_id` for an artist page already
+    fetched (ytmusicapi's ``get_artist``)."""
 
     section = artist_data.get('songs')
     if not isinstance(section, dict):

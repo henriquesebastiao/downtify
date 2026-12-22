@@ -686,6 +686,8 @@ export default {
     title: 'Λίστες επιτυχιών',
     subtitle:
       'Το παγκόσμιο chart του Deezer: τι είναι δημοφιλές αυτή τη στιγμή.',
+    subtitleApple:
+      'Όσα ακούγονται περισσότερο στο Apple Music ({country}), με τους κορυφαίους καλλιτέχνες και τις playlist του YouTube Music.',
     failed: 'Δεν ήταν δυνατή η φόρτωση του chart',
     empty: 'Δεν υπάρχει τίποτα στο chart αυτή τη στιγμή',
     playlist: 'Λίστα αναπαραγωγής',
@@ -730,7 +732,7 @@ export default {
     expandColumn: 'Ανάπτυξη στήλης',
     resizeHint: 'Σύρετε για αλλαγή πλάτους · διπλό κλικ για επαναφορά',
     discography: 'Δισκογραφία',
-    failed: 'Δεν ήταν δυνατή η φόρτωση από το Deezer',
+    failed: 'Δεν ήταν δυνατή η φόρτωση',
     noArtist: 'Κανένας καλλιτέχνης ανοιχτός',
     noAlbums: 'Δεν υπάρχουν κυκλοφορίες εδώ',
     pickAlbum: 'Επιλέξτε ένα άλμπουμ',
@@ -779,6 +781,7 @@ export default {
     openYoutube: 'Άνοιγμα στο YouTube Music',
     openDeezer: 'Άνοιγμα στο Deezer',
     openSoundcloud: 'Άνοιγμα στο SoundCloud',
+    openAppleMusic: 'Άνοιγμα στο Apple Music',
     filterAll: 'Όλα',
     filterNew: 'Νέα',
     filterLibrary: 'Στη βιβλιοθήκη',
@@ -5037,7 +5040,7 @@ export default {
   },
   deezerClosed: {
     title: 'Το Deezer έκλεισε το δημόσιο API του',
-    body: 'Η αναζήτηση στο Deezer, τα charts, οι σύνδεσμοι Deezer, η παρακολούθηση καλλιτεχνών μέσω Deezer, οι λίστες κομματιών άλμπουμ από το Deezer και οι βαθμολογίες με αστέρια είναι σε παύση. Όλα τα υπόλοιπα λειτουργούν κανονικά.',
+    body: 'Η Ανακάλυψη, το Finder και οι λίστες επιτυχιών χρησιμοποιούν στη θέση του το YouTube Music και το Apple Music. Οι σύνδεσμοι Deezer, η παρακολούθηση καλλιτεχνών μέσω Deezer, οι λίστες κομματιών άλμπουμ από το Deezer και οι βαθμολογίες με αστέρια είναι σε παύση. Όλα τα υπόλοιπα λειτουργούν κανονικά.',
     nextTry: 'Το Downtify θα ρωτήσει ξανά το Deezer στις {time}.',
     hide: 'Απόκρυψη',
   },

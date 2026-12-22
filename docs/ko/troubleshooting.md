@@ -96,10 +96,12 @@ Downtify는 Spotify 자체 웹 플레이어처럼 로그인하지 않은 상태�
 
 Deezer는 2027년 1월에 계정 없는 앱의 공개 API(`api.deezer.com`) 접근을 끝낸다고 발표했습니다. Downtify는 계정 없이 이 API를 읽기 때문에, 그날부터 다음 기능이 작동하지 않습니다.
 
-- Deezer 검색, Deezer 차트, 붙여넣은 Deezer 링크
+- 붙여넣은 Deezer 링크
 - 아티스트 감시의 Deezer 부분(YouTube Music과 MusicBrainz는 계속 작동)과 Deezer의 앨범 트랙 목록
 - 곡의 인기도를 Deezer에서 가져오는 별점
 - 본인의 ARL로 로그인하지만 먼저 공개 API에서 곡을 찾는 Deemix 다운로드
+
+[둘러보기](features/discover.md), [Finder](features/finder.md), [차트](features/charts.md)는 계속 작동합니다. 자동으로 전환되어 검색, 아티스트 페이지, 비슷한 아티스트, 앨범은 YouTube Music에서 가져오고, 차트는 브라우저 언어의 국가에서 Apple Music이 가장 많이 재생한 음악과 YouTube Music의 인기 아티스트 및 플레이리스트를 보여 줍니다. YouTube Music에는 레이블, 장르, 정확한 발매일이 없으므로 앨범에서 해당 줄이 표시되지 않습니다.
 
 Deezer가 두 번 연속으로 로그인이 필요하다고 답하면 Downtify는 그 API가 닫힌 것으로 봅니다. 모든 페이지 위쪽에 안내가 표시되고, **Deezer** [알림](features/notifications.md)이 한 번 전송되며, 해당 기능은 빈 목록 대신 `Deezer has closed its public API`로 응답하고, 아티스트 감시는 Deezer를 건너뛰며, 예약된 별점 실행은 기다립니다. 그 뒤 Downtify는 한 시간에 한 번 Deezer에 요청합니다. 응답이 오면 모든 기능이 저절로 다시 시작되고 알림에 "answers again"이 표시됩니다.
 

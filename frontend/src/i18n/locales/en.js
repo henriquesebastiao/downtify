@@ -660,6 +660,8 @@ export default {
   charts: {
     title: 'Charts',
     subtitle: "Deezer's global chart: what's trending right now.",
+    subtitleApple:
+      "Most played on Apple Music ({country}), with YouTube Music's top artists and playlists.",
     failed: "Couldn't load the chart",
     empty: 'Nothing on the chart right now',
     playlist: 'Playlist',
@@ -703,7 +705,7 @@ export default {
     expandColumn: 'Expand column',
     resizeHint: 'Drag to resize · double-click to reset',
     discography: 'Discography',
-    failed: "Couldn't load this from Deezer",
+    failed: "Couldn't load this",
     noArtist: 'No artist open',
     noAlbums: 'No releases here',
     pickAlbum: 'Pick an album',
@@ -751,6 +753,7 @@ export default {
     openYoutube: 'Open on YouTube Music',
     openDeezer: 'Open on Deezer',
     openSoundcloud: 'Open on SoundCloud',
+    openAppleMusic: 'Open on Apple Music',
     filterAll: 'All',
     filterNew: 'New',
     filterLibrary: 'In library',
@@ -4880,7 +4883,7 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer has closed its public API',
-    body: 'Deezer search, charts, Deezer links, Deezer artist watches, album tracklists from Deezer and star ratings are paused. Everything else works as usual.',
+    body: 'Discover, the Finder and Charts use YouTube Music and Apple Music instead. Deezer links, Deezer artist watches, album tracklists from Deezer and star ratings are paused. Everything else works as usual.',
     nextTry: 'Downtify asks Deezer again at {time}.',
     hide: 'Hide',
   },

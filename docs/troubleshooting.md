@@ -98,10 +98,12 @@ If the player no longer has that query at all, the log says `Spotify refuses the
 
 Deezer announced that in January 2027 it ends access to its public API (`api.deezer.com`) for apps without an account. Downtify reads that API without an account, so on that day these stop working:
 
-- Deezer search, the Deezer chart and pasted Deezer links;
+- pasted Deezer links;
 - the Deezer part of artist watches (YouTube Music and MusicBrainz keep working) and album tracklists from Deezer;
 - star ratings, which take song popularity from Deezer;
 - Deemix downloads, which sign in with your own ARL but look the song up on the public API first.
+
+[Discover](features/discover.md), the [Finder](features/finder.md) and [Charts](features/charts.md) keep working. They change over by themselves: search, artist pages, similar artists and albums come from YouTube Music, and Charts shows what Apple Music plays most in the country of your browser's language, with YouTube Music's top artists and playlists. YouTube Music has no record label, genres or exact release date, so those lines are missing from an album.
 
 When Deezer answers twice in a row that it wants a sign-in, Downtify counts its API as closed. A notice at the top of every page says so, the **Deezer** [notification](features/notifications.md) is sent once, those features answer `Deezer has closed its public API` instead of an empty list, artist watches skip Deezer and scheduled star-rating runs wait. Downtify then asks Deezer once an hour. As soon as it answers, everything starts again by itself and the notification says "answers again".
 
