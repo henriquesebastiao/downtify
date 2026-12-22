@@ -2993,6 +2993,8 @@ export default {
     ratingsNever: 'Pas encore exécutée',
     ratingsFailedDeezer:
       'Deezer n’a pas répondu pendant plusieurs minutes. Les étoiles déjà attribuées sont conservées, et la prochaine exécution reprend là où celle-ci s’est arrêtée.',
+    ratingsFailedDeezerClosed:
+      'Deezer a fermé son API publique : les notes en étoiles ne peuvent donc plus lire la popularité des titres. Les exécutions planifiées attendent et reprennent dès que Deezer répond.',
     ratingsFailedNavidrome: 'Erreur Navidrome : {message}',
     ratingsFailed: 'La notation a échoué : {message}',
     ratingsNotConfigured: "Enregistre d'abord la connexion à Navidrome.",
@@ -3730,6 +3732,7 @@ export default {
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_memory: 'Mémoire presque pleine : les gros travaux attendent',
+    event_deezer: 'Deezer a fermé son API publique, ou répond à nouveau',
     event_maintenance:
       'Maintenance : un travail attend son tour, ne peut pas démarrer ou a été arrêté par un redémarrage',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
@@ -5033,5 +5036,11 @@ export default {
       recheck_running: 'Une revérification est déjà en cours.',
       failed: 'Un problème est survenu.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer a fermé son API publique',
+    body: 'La recherche Deezer, les classements, les liens Deezer, le suivi d’artistes via Deezer, les listes de titres d’albums de Deezer et les notes en étoiles sont en pause. Tout le reste fonctionne normalement.',
+    nextTry: 'Downtify interrogera à nouveau Deezer à {time}.',
+    hide: 'Masquer',
   },
 }

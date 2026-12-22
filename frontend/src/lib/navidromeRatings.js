@@ -19,6 +19,7 @@ function failureText(failed) {
   const code = failed?.error?.code
   const message = failed?.error?.message || ''
   if (code === 'deezer_unreachable') return t('settings.ratingsFailedDeezer')
+  if (code === 'deezer_closed') return t('settings.ratingsFailedDeezerClosed')
   if (code === 'navidrome_failed') {
     return t('settings.ratingsFailedNavidrome', { message })
   }

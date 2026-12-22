@@ -92,6 +92,17 @@ O log diz `Spotify changed the fetchPlaylist query; using its new code …`, e a
 
 Se o player não tiver mais essa consulta, o log diz `Spotify refuses the … query and no new code was found` e a notificação diz "Reading Spotify is broken". Aí as playlists do Spotify, os monitoramentos e as páginas de artistas falham até uma atualização do Downtify acompanhar a mudança do Spotify. Um código aprendido só é usado no lugar do código embutido que ele substituiu, então uma atualização que traz códigos mais novos usa esses.
 
+## Os recursos do Deezer param de funcionar
+
+O Deezer anunciou que em janeiro de 2027 encerra o acesso à sua API pública (`api.deezer.com`) para apps sem conta. O Downtify lê essa API sem conta, então nesse dia param de funcionar:
+
+- a busca no Deezer, a parada do Deezer e os links do Deezer colados;
+- a parte do Deezer no acompanhamento de artistas (YouTube Music e MusicBrainz continuam funcionando) e as listas de faixas de álbuns do Deezer;
+- as notas em estrelas, que pegam a popularidade das músicas do Deezer;
+- os downloads com Deemix, que entram com o seu próprio ARL mas primeiro procuram a música na API pública.
+
+Quando o Deezer responde duas vezes seguidas que quer um login, o Downtify considera a API dele fechada. Um aviso no topo de cada página diz isso, a [notificação](features/notifications.md) **Deezer** é enviada uma vez, esses recursos respondem `Deezer has closed its public API` em vez de uma lista vazia, o acompanhamento de artistas pula o Deezer e as execuções agendadas das notas esperam. Depois, o Downtify pergunta ao Deezer uma vez por hora. Assim que ele responde, tudo recomeça sozinho e a notificação diz "answers again".
+
 ## "Could not find a YouTube match for '…'"
 
 Nem o YouTube Music nem o YouTube comum devolveram um resultado que passasse nas verificações do comparador — título parecido com o original, ao menos um artista em comum, não ser versão de karaokê/cover/ao vivo/em outro idioma e duração a até 30 segundos da do Spotify. Veja [Como funciona](how-it-works.md#fallback-to-standard-youtube).

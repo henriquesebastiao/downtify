@@ -92,6 +92,17 @@ A naplóban ez áll: `Spotify changed the fetchPlaylist query; using its new cod
 
 Ha a lejátszóban egyáltalán nincs már ilyen lekérdezés, a naplóban ez áll: `Spotify refuses the … query and no new code was found`, az értesítés pedig „Reading Spotify is broken”. Ilyenkor a Spotify-listák, a figyelések és az előadóoldalak hibáznak, amíg egy Downtify-frissítés nem követi a Spotify változását. Egy megtanult kódot csak az általa leváltott beépített kód helyett használ, így egy újabb kódokat hozó frissítés azokat használja.
 
+## A Deezer-funkciók nem működnek
+
+A Deezer bejelentette, hogy 2027 januárjában megszünteti a nyilvános API-jához (`api.deezer.com`) való hozzáférést a fiók nélküli alkalmazások számára. A Downtify fiók nélkül olvassa ezt az API-t, így attól a naptól ezek nem működnek:
+
+- a Deezer-keresés, a Deezer-toplista és a beillesztett Deezer-linkek;
+- az előadófigyelés Deezer-része (a YouTube Music és a MusicBrainz tovább működik) és a Deezerről származó albumszámlisták;
+- a csillagos értékelés, amely a dalok népszerűségét a Deezertől veszi;
+- a Deemix-letöltések, amelyek a saját ARL-eddel lépnek be, de a dalt előbb a nyilvános API-ban keresik meg.
+
+Ha a Deezer kétszer egymás után azt válaszolja, hogy bejelentkezést kér, a Downtify lezártnak tekinti az API-ját. Egy értesítés minden oldal tetején jelzi ezt, a **Deezer** [értesítés](features/notifications.md) egyszer kimegy, ezek a funkciók üres lista helyett ezt válaszolják: `Deezer has closed its public API`, az előadófigyelés kihagyja a Deezert, az ütemezett csillagos értékelések pedig várnak. Ezután a Downtify óránként egyszer megkérdezi a Deezert. Amint válaszol, minden magától újraindul, és az értesítés ezt mondja: „answers again”.
+
 ## „Could not find a YouTube match for '…'”
 
 Sem a YouTube Music, sem a hagyományos YouTube nem adott olyan találatot, amely átment az illesztő ellenőrzésein — a forráshoz hasonló cím, legalább egy közös előadó, nem karaoke-/feldolgozás-/élő/más nyelvű verzió, és a Spotify hosszától legfeljebb 30 másodpercnyi eltérés. Lásd: [Hogyan működik](how-it-works.md#fallback-to-standard-youtube).

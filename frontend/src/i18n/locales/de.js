@@ -3004,6 +3004,8 @@ export default {
     ratingsNever: 'Noch nicht ausgeführt',
     ratingsFailedDeezer:
       'Deezer hat mehrere Minuten nicht geantwortet. Bereits vergebene Sterne bleiben erhalten, und der nächste Lauf macht dort weiter, wo dieser aufgehört hat.',
+    ratingsFailedDeezerClosed:
+      'Deezer hat seine öffentliche API geschlossen, daher können die Sternbewertungen die Beliebtheit der Songs nicht lesen. Geplante Durchläufe warten und starten wieder, sobald Deezer antwortet.',
     ratingsFailedNavidrome: 'Navidrome-Fehler: {message}',
     ratingsFailed: 'Der Bewertungslauf ist fehlgeschlagen: {message}',
     ratingsNotConfigured: 'Speichere zuerst die Navidrome-Anmeldung.',
@@ -3743,6 +3745,8 @@ export default {
     event_disk_space:
       'Festplatte fast voll: Downloads pausiert oder fortgesetzt',
     event_memory: 'Speicher ist knapp: große Aufgaben warten',
+    event_deezer:
+      'Deezer hat seine öffentliche API geschlossen oder antwortet wieder',
     event_maintenance:
       'Wartung: eine Aufgabe wartet, kann nicht starten oder wurde durch einen Neustart beendet',
     event_spotify:
@@ -5047,5 +5051,11 @@ export default {
       recheck_running: 'Eine erneute Prüfung läuft bereits.',
       failed: 'Etwas ist schiefgelaufen.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer hat seine öffentliche API geschlossen',
+    body: 'Deezer-Suche, Charts, Deezer-Links, Deezer-Künstlerbeobachtungen, Albumtitellisten von Deezer und Sternbewertungen sind pausiert. Alles andere funktioniert wie gewohnt.',
+    nextTry: 'Downtify fragt Deezer um {time} erneut.',
+    hide: 'Ausblenden',
   },
 }

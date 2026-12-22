@@ -264,6 +264,7 @@ def test_new_event_reaches_channels_saved_before_it():
         'spotify',
         'memory',
         'maintenance',
+        'deezer',
     ]
 
 
