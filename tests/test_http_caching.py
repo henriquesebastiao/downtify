@@ -4,6 +4,8 @@ checked, so an upgrade reaches the browser without a forced reload."""
 
 from __future__ import annotations
 
+import threading
+
 import pytest
 from starlette.applications import Starlette
 from starlette.middleware.gzip import GZipMiddleware
@@ -15,10 +17,13 @@ from downtify.core import paths as core_paths
 from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.services import state as app_state
 from downtify.web import app as web_app
+from downtify.web import etag as etag_module
 from downtify.web import static
 from downtify.web.etag import JsonETagMiddleware
 
 BIG = list(range(2000))
+#: Enough to be tagged away from the event loop.
+HUGE = [f'song {n}' for n in range(etag_module.LARGE_BODY // 8)]
 
 
 @pytest.fixture
@@ -50,6 +55,31 @@ def test_a_listing_says_how_to_keep_it(listing):
     assert response.headers['etag'].startswith('"')
     assert response.headers['cache-control'] == 'private, no-cache'
     assert response.headers['content-encoding'] == 'gzip'
+
+
+def test_a_huge_listing_is_tagged_off_the_event_loop(listing, monkeypatch):
+    """Hashing 40 MB takes a tenth of a second, in which the event loop
+    would answer nobody else."""
+
+    client, data = listing
+    threads: list[str] = []
+    tag_of = etag_module.tag_of
+
+    def watched(body):
+        threads.append(threading.current_thread().name)
+        return tag_of(body)
+
+    monkeypatch.setattr(etag_module, 'tag_of', watched)
+    client.get('/tracks')
+    data['rows'] = HUGE
+
+    response = client.get('/tracks')
+
+    assert response.json() == HUGE
+    assert response.headers['etag'] == tag_of(response.content)
+    small, huge = threads
+    assert huge != small
+    assert huge.startswith('asyncio_')
 
 
 def test_an_unchanged_listing_answers_304_with_no_body(listing):

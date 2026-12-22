@@ -183,6 +183,34 @@ def test_imported_playlist_display_name_preserves_identity_and_sharing(world):
     assert access.playlist_display_identity({'name': 'Road'}) == 'source:sp1'
 
 
+def test_playlist_listing_reads_the_catalog_once(world, monkeypatch):
+    """``GET /playlists`` is asked for on every page load. Looking each
+    playlist's source up by itself opened the database twice per playlist:
+    over a second for 200 of them."""
+
+    for n in range(20):
+        name = f'Import {n}'
+        world.catalog.ensure_playlist(name, spotify_id=f'id{n}', user_id=ANA)
+        world.found.append(_row(name))
+    world.shares.set_favorite(
+        ANA, access.playlist_favorite_identity({'name': 'Import 7'}), True
+    )
+    opened = 0
+    connect = world.catalog.db.connect
+
+    def counting_connect():
+        nonlocal opened
+        opened += 1
+        return connect()
+
+    monkeypatch.setattr(world.catalog.db, 'connect', counting_connect)
+    rows = access.playlists_for_request(_request(ANA))
+
+    # A handful of whole-table reads, however many playlists there are.
+    assert opened < 20
+    assert [r['name'] for r in rows if r['favorite']] == ['Import 7']
+
+
 def test_imported_display_name_reset_and_owner_only(world):
     world.shares.set_visibility('Road', PUBLIC)
     with pytest.raises(HTTPException) as error:

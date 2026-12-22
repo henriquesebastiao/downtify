@@ -415,6 +415,20 @@ class PlaylistCatalog:  # noqa: PLR0904
             return None
         return str(row['spotify_id'])
 
+    def spotify_ids_by_playlist(self) -> dict[str, str]:
+        """``{name: spotify_id}`` of every playlist that has one (one
+        query), for a listing that needs them all."""
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                'SELECT name, spotify_id FROM playlists'
+            ).fetchall()
+        return {
+            str(row['name']): str(row['spotify_id'])
+            for row in rows
+            if row['spotify_id']
+        }
+
     def update_filename_by_content_key(
         self, content_key: str, filename: str
     ) -> list[str]:

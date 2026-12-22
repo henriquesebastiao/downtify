@@ -8,6 +8,7 @@ import base64
 import json
 import os
 import struct
+import threading
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -312,6 +313,31 @@ def test_bulk_endpoint_reports_each_artist(app_state):
             'banner_version': None,
         },
     }
+
+
+def test_bulk_endpoint_leaves_the_event_loop_free(app_state, monkeypatch):
+    """The Library's Artists tab asks about every artist at once: with
+    thousands, their files on disk took over a second to look up, and no
+    other request was answered meanwhile."""
+
+    threads = []
+    entry = artists_routes._artist_art_entry
+
+    def watched(download_dir, name):
+        threads.append(threading.current_thread())
+        return entry(download_dir, name)
+
+    monkeypatch.setattr(artists_routes, '_artist_art_entry', watched)
+
+    async def ask():
+        request = _JsonRequest({'names': ['Avril Lavigne', 'Nobody']})
+        result = await artists_routes.artist_art_bulk_endpoint(request)
+        return result, threading.current_thread()
+
+    result, loop_thread = asyncio.run(ask())
+    assert list(result) == ['Avril Lavigne', 'Nobody']
+    assert len(threads) == len(result)
+    assert loop_thread not in threads
 
 
 def test_bulk_endpoint_dedupes_and_skips_blank_names(app_state):

@@ -6,6 +6,7 @@ The library is shared: every account browses every downloaded track, album and a
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import (
     Any,
@@ -378,13 +379,15 @@ def _filter_playlists_for(
         if state.playlist_shares is not None and lens.user_id
         else frozenset()
     )
+    # Read once: a lookup per playlist opened the database twice for each.
+    sources = _playlist_sources()
     kept = [
         {
             **row,
             'display_name': labels.get(
-                playlist_display_identity(row), row['name']
+                playlist_display_identity(row, sources), row['name']
             ),
-            'favorite': playlist_favorite_identity(row) in favorites,
+            'favorite': playlist_favorite_identity(row, sources) in favorites,
         }
         for row in kept
     ]
@@ -416,20 +419,39 @@ def _hidden_song_counts() -> dict[str, int]:
         return {}
 
 
-def playlist_display_identity(entry: dict[str, Any]) -> str:
+def _playlist_sources() -> dict[str, str]:
+    """``{playlist name: Spotify id}`` of every downloaded playlist."""
+
+    catalog = state.playlist_catalog
+    return catalog.spotify_ids_by_playlist() if catalog is not None else {}
+
+
+def _playlist_source(
+    name: str, sources: Optional[Mapping[str, str]]
+) -> Optional[str]:
+    """The Spotify id *name* was downloaded from: out of *sources* (a
+    whole listing's, see :func:`_playlist_sources`), else looked up."""
+
+    if sources is not None:
+        return sources.get(name.strip())
+    catalog = state.playlist_catalog
+    return catalog.spotify_id_for_playlist(name) if catalog else None
+
+
+def playlist_display_identity(
+    entry: dict[str, Any], sources: Optional[Mapping[str, str]] = None
+) -> str:
     """Keep a source-backed playlist's label through source-name updates."""
     name = str(entry['name'])
-    catalog = state.playlist_catalog
-    source = (
-        catalog.spotify_id_for_playlist(name) if catalog is not None else None
-    )
+    source = _playlist_source(name, sources)
     return f'source:{source}' if source else f'name:{share_key(name)}'
 
 
-def playlist_favorite_identity(entry: dict[str, Any]) -> str:
+def playlist_favorite_identity(
+    entry: dict[str, Any], sources: Optional[Mapping[str, str]] = None
+) -> str:
     name = str(entry['name'])
-    catalog = state.playlist_catalog
-    source = catalog.spotify_id_for_playlist(name) if catalog else None
+    source = _playlist_source(name, sources)
     if source:
         return '@source:' + hashlib.sha256(source.encode()).hexdigest()
     return share_key(name)

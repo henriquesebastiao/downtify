@@ -44,6 +44,7 @@ from downtify.tagging.cover_thumbs import (
 )
 from downtify.tagging.lyrics import read_track_lyrics
 from downtify.web import deps
+from downtify.web.json_rows import rows_response
 from downtify.web.static import (
     read_library_file,
 )
@@ -83,8 +84,8 @@ def list_playlists(request: Request) -> list[dict]:
     return access.playlists_for_request(request)
 
 
-@router.get('/tracks')
-def list_tracks(request: Request) -> list[dict]:
+@router.get('/tracks', response_model=list[dict])
+def list_tracks(request: Request) -> Response:
     """List library tracks with metadata read from embedded tags.
 
     Powers the player's and Library's "only this artist" / "only
@@ -97,7 +98,9 @@ def list_tracks(request: Request) -> list[dict]:
     library - ``?artist=`` is every track that artist is credited on
     (a guest too) or, for an album's page, every track of that album
     artist's albums ("Various Artists" included). ``?limit=`` caps
-    that subset (search picker). The filters come from the query
+    that subset (search picker). ``?sort=added`` lists the newest
+    files first: with a limit, what the Library's Tracks tab shows
+    while the whole list is on its way. The filters come from the query
     string (one handler argument) so a user never sees a row an admin
     hid from users.
 
@@ -117,6 +120,7 @@ def list_tracks(request: Request) -> list[dict]:
     artist = str(query.get('artist') or '')
     album = str(query.get('album') or '')
     q = str(query.get('q') or '')
+    newest_first = str(query.get('sort') or '') == 'added'
     try:
         limit = int(query.get('limit') or 0)
     except (TypeError, ValueError):
@@ -135,11 +139,13 @@ def list_tracks(request: Request) -> list[dict]:
     else:
         tracks = access.entries_for_request(request)
         tracks.sort(key=lambda t: t['file'])
+    if newest_first:
+        tracks.sort(key=lambda t: -int(t.get('added') or 0))
     if artist or album or q or limit:
         tracks = filter_library_entries(
             tracks, artist=artist, album=album, q=q, limit=limit
         )
-    return tracks
+    return rows_response(tracks)
 
 
 @router.get('/media/{file_path:path}')
