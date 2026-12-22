@@ -675,6 +675,8 @@ export default {
   charts: {
     title: 'Listas de éxitos',
     subtitle: 'La lista global de Deezer: lo que está sonando ahora mismo.',
+    subtitleApple:
+      'Lo más escuchado en Apple Music ({country}), con los mejores artistas y listas de YouTube Music.',
     failed: 'No se pudo cargar la lista',
     empty: 'No hay nada en la lista por ahora',
     playlist: 'Playlist',
@@ -718,7 +720,7 @@ export default {
     expandColumn: 'Expandir columna',
     resizeHint: 'Arrastra para cambiar el ancho · doble clic para restaurar',
     discography: 'Discografía',
-    failed: 'No se pudo cargar desde Deezer',
+    failed: 'No se pudo cargar',
     noArtist: 'Ningún artista abierto',
     noAlbums: 'No hay lanzamientos aquí',
     pickAlbum: 'Elige un álbum',
@@ -770,6 +772,7 @@ export default {
     openYoutube: 'Abrir en YouTube Music',
     openDeezer: 'Abrir en Deezer',
     openSoundcloud: 'Abrir en SoundCloud',
+    openAppleMusic: 'Abrir en Apple Music',
     filterAll: 'Todo',
     filterNew: 'Nuevas',
     filterLibrary: 'En la biblioteca',
@@ -2967,6 +2970,8 @@ export default {
     ratingsNever: 'Aún no se ha ejecutado',
     ratingsFailedDeezer:
       'Deezer no respondió durante varios minutos. Las estrellas ya asignadas se conservan y la próxima ejecución sigue donde se detuvo esta.',
+    ratingsFailedDeezerClosed:
+      'Deezer ha cerrado su API pública, así que las valoraciones con estrellas no pueden leer la popularidad de las canciones. Las ejecuciones programadas esperan y vuelven a empezar en cuanto Deezer responda.',
     ratingsFailedNavidrome: 'Error de Navidrome: {message}',
     ratingsFailed: 'La valoración falló: {message}',
     ratingsNotConfigured: 'Guarda primero el acceso a Navidrome.',
@@ -3699,6 +3704,7 @@ export default {
       'Un seguimiento no se puede leer, o vuelve a funcionar',
     event_disk_space: 'Disco casi lleno: descargas pausadas o reanudadas',
     event_memory: 'Memoria alta: los trabajos pesados esperan',
+    event_deezer: 'Deezer cerró su API pública, o vuelve a responder',
     event_maintenance:
       'Mantenimiento: un trabajo espera su turno, no puede empezar o lo detuvo un reinicio',
     event_spotify: 'Spotify cambió su reproductor: arreglado solo, o roto',
@@ -5006,5 +5012,11 @@ export default {
       recheck_running: 'Ya hay una nueva comprobación en marcha.',
       failed: 'Algo salió mal.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer ha cerrado su API pública',
+    body: 'Descubrir, Finder y las listas de éxitos usan YouTube Music y Apple Music en su lugar. Los enlaces de Deezer, el seguimiento de artistas con Deezer, las listas de canciones de álbumes de Deezer y las valoraciones con estrellas están en pausa. Todo lo demás funciona con normalidad.',
+    nextTry: 'Downtify volverá a preguntar a Deezer a las {time}.',
+    hide: 'Ocultar',
   },
 }

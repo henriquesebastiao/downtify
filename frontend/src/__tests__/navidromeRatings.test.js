@@ -299,6 +299,9 @@ describe('describeRatings', () => {
     expect(failed('deezer_unreachable')).toBe(
       "Deezer didn't answer for several minutes. Stars already given are kept, and the next run carries on where this one stopped."
     )
+    expect(failed('deezer_closed')).toBe(
+      'Deezer has closed its public API, so star ratings can’t read song popularity. Scheduled runs wait and start again once Deezer answers.'
+    )
     expect(failed('navidrome_failed')).toBe('Navidrome error: boom')
     expect(failed('ratings_failed')).toBe('The ratings run failed: boom')
   })

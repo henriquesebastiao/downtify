@@ -94,6 +94,19 @@ The log says `Spotify changed the fetchPlaylist query; using its new code …`, 
 
 If the player no longer has that query at all, the log says `Spotify refuses the … query and no new code was found` and the notification says "Reading Spotify is broken". Then Spotify playlists, watches and artist pages fail until a Downtify update follows Spotify's change. A learnt code is only used over the built-in code it replaced, so an update that ships newer codes uses those.
 
+## Deezer features stop working
+
+Deezer announced that in January 2027 it ends access to its public API (`api.deezer.com`) for apps without an account. Downtify reads that API without an account, so on that day these stop working:
+
+- pasted Deezer links;
+- the Deezer part of artist watches (YouTube Music and MusicBrainz keep working) and album tracklists from Deezer;
+- star ratings, which take song popularity from Deezer;
+- Deemix downloads, which sign in with your own ARL but look the song up on the public API first.
+
+[Discover](features/discover.md), the [Finder](features/finder.md) and [Charts](features/charts.md) keep working. They change over by themselves: search, artist pages, similar artists and albums come from YouTube Music, and Charts shows what Apple Music plays most in the country of your browser's language, with YouTube Music's top artists and playlists. YouTube Music has no record label, genres or exact release date, so those lines are missing from an album.
+
+When Deezer answers twice in a row that it wants a sign-in, Downtify counts its API as closed. A notice at the top of every page says so, the **Deezer** [notification](features/notifications.md) is sent once, those features answer `Deezer has closed its public API` instead of an empty list, artist watches skip Deezer and scheduled star-rating runs wait. Downtify then asks Deezer once an hour. As soon as it answers, everything starts again by itself and the notification says "answers again".
+
 ## "Could not find a YouTube match for '…'"
 
 Neither YouTube Music nor standard YouTube returned a result that passed the matcher's checks — title resembling the source, at least one shared artist, not a karaoke/cover/live/other-language version, and a duration within 30 seconds of Spotify's. See [How it works](how-it-works.md#fallback-to-standard-youtube).

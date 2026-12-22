@@ -59,6 +59,7 @@ from downtify.library.track_index import TrackIndex, normalize_spotify_track_id
 from downtify.library.track_owners import TrackOwners
 from downtify.metadata import (
     deezer,
+    deezer_access,
     listenbrainz_playlists,
     musicbrainz,
     spotify,
@@ -2534,7 +2535,9 @@ def _artist_discography(
                 playlist.spotify_id
             ),
         ))
-    if settings.get('artist_watch_deezer'):
+    # Not while Deezer has closed its keyless API: every artist would
+    # log the same failure (deezer_access says so once, for all).
+    if settings.get('artist_watch_deezer') and not deezer_access.closed():
         sources.append(('Deezer', lambda: _deezer_releases(playlist, db)))
     if musicbrainz_only or settings.get('artist_watch_musicbrainz'):
         sources.append((

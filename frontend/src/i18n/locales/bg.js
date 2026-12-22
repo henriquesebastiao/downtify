@@ -664,6 +664,8 @@ export default {
   charts: {
     title: 'Класации',
     subtitle: 'Глобалната класация на Deezer: кое е популярно точно сега.',
+    subtitleApple:
+      'Най-слушаното в Apple Music ({country}), с топ изпълнителите и плейлистите на YouTube Music.',
     failed: 'Класацията не се зареди',
     empty: 'В момента няма нищо в класацията',
     playlist: 'Плейлист',
@@ -706,7 +708,7 @@ export default {
     expandColumn: 'Разгъване на колоната',
     resizeHint: 'Плъзнете за преоразмеряване · двоен клик за връщане',
     discography: 'Дискография',
-    failed: 'Не можа да се зареди от Deezer',
+    failed: 'Това не можа да се зареди',
     noArtist: 'Няма отворен изпълнител',
     noAlbums: 'Няма издания тук',
     pickAlbum: 'Изберете албум',
@@ -754,6 +756,7 @@ export default {
     openYoutube: 'Отвори в YouTube Music',
     openDeezer: 'Отвори в Deezer',
     openSoundcloud: 'Отвори в SoundCloud',
+    openAppleMusic: 'Отвори в Apple Music',
     filterAll: 'Всички',
     filterNew: 'Нови',
     filterLibrary: 'В библиотеката',
@@ -2919,6 +2922,8 @@ export default {
     ratingsNever: 'Още не е пускано',
     ratingsFailedDeezer:
       'Deezer не отговори няколко минути. Вече дадените звезди остават, а следващото пускане продължава оттам, където спря това.',
+    ratingsFailedDeezerClosed:
+      'Deezer затвори публичния си API, затова звездните оценки не могат да прочетат популярността на песните. Планираните изпълнения изчакват и започват отново, щом Deezer отговори.',
     ratingsFailedNavidrome: 'Грешка от Navidrome: {message}',
     ratingsFailed: 'Оценяването не успя: {message}',
     ratingsNotConfigured: 'Първо запази входа в Navidrome.',
@@ -3650,6 +3655,7 @@ export default {
     event_disk_space:
       'Дискът е почти пълен: изтеглянията на пауза или продължени',
     event_memory: 'Паметта е почти пълна: тежките задачи чакат',
+    event_deezer: 'Deezer затвори публичния си API или отговаря отново',
     event_maintenance:
       'Поддръжка: задача чака реда си, не може да започне или е спряна от рестарт',
     event_spotify: 'Spotify промени плейъра си: поправено само или счупено',
@@ -4940,5 +4946,11 @@ export default {
       recheck_running: 'Проверка вече върви.',
       failed: 'Нещо се обърка.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer затвори публичния си API',
+    body: 'Откриване, Finder и класациите използват YouTube Music и Apple Music вместо него. Връзките към Deezer, следенето на изпълнители чрез Deezer, списъците с песни на албуми от Deezer и звездните оценки са на пауза. Всичко останало работи както обикновено.',
+    nextTry: 'Downtify ще пита Deezer отново в {time}.',
+    hide: 'Скрий',
   },
 }

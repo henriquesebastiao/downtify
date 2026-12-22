@@ -544,7 +544,11 @@
                   size="sm"
                   icon="arrow-up-right"
                   :href="album.data.value.url"
-                  >{{ t('link.openDeezer') }}</UiButton
+                  >{{
+                    album.data.value.source === 'youtube'
+                      ? t('link.openYoutube')
+                      : t('link.openDeezer')
+                  }}</UiButton
                 >
               </div>
             </div>
@@ -614,6 +618,7 @@ import {
   COLUMN_MIN,
   browseLocation,
   clampColumnWidths,
+  isDeezerId,
   matchesReleaseType,
   releaseTypes,
 } from '/src/lib/finder'
@@ -986,10 +991,13 @@ function trackCountOf(item) {
 
 function albumMeta(item) {
   const count = trackCountOf(item)
+  const pending = isDeezerId(item.album_id) ? '…' : ''
   return [
     typeLabel(item.release_type),
     item.year,
-    count !== undefined && count !== null ? t('common.tracks', { count }) : '…',
+    count !== undefined && count !== null
+      ? t('common.tracks', { count })
+      : pending,
   ]
     .filter(Boolean)
     .join(' · ')

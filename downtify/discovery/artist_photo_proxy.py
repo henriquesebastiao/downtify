@@ -43,6 +43,7 @@ from typing import Optional
 import httpx
 from loguru import logger
 
+from downtify.discovery import catalogue_fallback
 from downtify.metadata import deezer
 
 BROWSER_CACHE_SECONDS = 3 * 3600
@@ -144,12 +145,15 @@ def _lookup_url(name: str) -> Optional[str]:
                 return url
             try:
                 with _slots:
-                    url = deezer.exact_artist_picture(name)
+                    url = catalogue_fallback.or_fallback(
+                        lambda: deezer.exact_artist_picture(name),
+                        lambda: catalogue_fallback.artist_picture(name),
+                    )
             except ValueError as exc:
                 # Deezer unreachable or rate limiting us - not "no photo",
                 # so it is not remembered: the next request tries again.
                 raise PhotoUnavailable('Deezer did not answer') from exc
-            if url is not None and not _is_cdn_url(url):
+            if url is not None and not _is_relay_url(url):
                 # Not something to download - an oddity, not an answer.
                 raise PhotoUnavailable('Deezer sent an unexpected URL')
             _remember_url(key, url)

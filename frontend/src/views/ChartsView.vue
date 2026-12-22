@@ -2,7 +2,7 @@
   <div
     class="mx-auto flex max-w-[1680px] flex-col gap-6 px-4 pt-6 sm:px-6 md:pt-8 lg:px-10"
   >
-    <PageHeader :title="t('charts.title')" :subtitle="t('charts.subtitle')" />
+    <PageHeader :title="t('charts.title')" :subtitle="subtitle" />
 
     <UiTabs v-if="hasData" :items="tabs" :model-value="tab" />
     <div
@@ -103,14 +103,25 @@ import UiTabs from '/src/components/ui/UiTabs.vue'
 import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
 import { useCharts } from '/src/model/charts'
 import { useLibrary } from '/src/model/library'
+import { countryName } from '/src/lib/country'
 import { playableQueue } from '/src/lib/topSongs'
 import { useI18n } from '/src/i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const chart = useCharts()
 const library = useLibrary()
+
+// Deezer's chart, or Apple Music's for one country since Deezer closed its
+// public API.
+const subtitle = computed(() =>
+  chart.country.value
+    ? t('charts.subtitleApple', {
+        country: countryName(chart.country.value, locale.value),
+      })
+    : t('charts.subtitle')
+)
 
 const TABS = ['tracks', 'albums', 'artists', 'playlists']
 const RELEASE_KIND = {

@@ -1171,6 +1171,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST'), r'^/api/playback/sync/(leave|lead|output)$', CLIENT),
         (_READ, r'^/api/monitor/playlists$', CLIENT),
         (_READ, r'^/api/check_update$', CLIENT),
+        (_READ, r'^/api/deezer/status$', CLIENT),
         # Aurral's Downtify plugin, with a key made under Settings >
         # Apps > Aurral (downtify/web/routes/aurral.py). Each job is its
         # owner's; making a key needs an admin's browser.

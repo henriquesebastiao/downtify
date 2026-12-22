@@ -626,6 +626,8 @@ export default {
   charts: {
     title: '排行榜',
     subtitle: 'Deezer 全球榜单：了解当下热门音乐。',
+    subtitleApple:
+      'Apple Music（{country}）播放最多的音乐，以及 YouTube Music 的热门艺人和播放列表。',
     failed: '无法加载排行榜',
     empty: '排行榜暂无内容',
     playlist: '播放列表',
@@ -665,7 +667,7 @@ export default {
     expandColumn: '展开列',
     resizeHint: '拖动调整大小 · 双击重置',
     discography: '发行作品',
-    failed: '无法从 Deezer 加载',
+    failed: '无法加载',
     noArtist: '尚未打开艺人',
     noAlbums: '暂无发行作品',
     pickAlbum: '选择一张专辑',
@@ -716,6 +718,7 @@ export default {
     openYoutube: '在 YouTube Music 中打开',
     openDeezer: '在 Deezer 中打开',
     openSoundcloud: '在 SoundCloud 中打开',
+    openAppleMusic: '在 Apple Music 中打开',
     filterAll: '全部',
     filterNew: '新增',
     filterLibrary: '音乐库中',
@@ -2747,6 +2750,8 @@ export default {
     ratingsNever: '尚未运行',
     ratingsFailedDeezer:
       'Deezer 几分钟内都没有响应。已打的星级会保留，下次运行会从这次停下的地方继续。',
+    ratingsFailedDeezerClosed:
+      'Deezer 已关闭其公开 API，因此星级评分无法读取歌曲的热度。计划运行会等待，并在 Deezer 恢复响应后重新开始。',
     ratingsFailedNavidrome: 'Navidrome 错误：{message}',
     ratingsFailed: '评分运行失败：{message}',
     ratingsNotConfigured: '请先保存 Navidrome 登录信息。',
@@ -3433,6 +3438,7 @@ export default {
     event_watch_failing: '关注项无法读取，或已恢复',
     event_disk_space: '磁盘快满了：下载已暂停或已恢复',
     event_memory: '内存偏高：大任务先等待',
+    event_deezer: 'Deezer 关闭了公开 API，或再次响应',
     event_maintenance: '维护：任务在排队、无法启动，或因重启而停止',
     event_spotify: 'Spotify 更改了播放器：已自动修复，或已失效',
   },
@@ -4626,5 +4632,11 @@ export default {
       recheck_running: '已有重新检查正在运行。',
       failed: '出了点问题。',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer 已关闭其公开 API',
+    body: '发现、Finder 和排行榜改用 YouTube Music 和 Apple Music。Deezer 链接、Deezer 艺人关注、来自 Deezer 的专辑曲目列表和星级评分已暂停。其他功能照常运行。',
+    nextTry: 'Downtify 将在 {time} 再次询问 Deezer。',
+    hide: '隐藏',
   },
 }

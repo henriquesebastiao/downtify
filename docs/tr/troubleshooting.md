@@ -92,6 +92,19 @@ Günlükte `Spotify changed the fetchPlaylist query; using its new code …` yaz
 
 Oynatıcıda o sorgu artık hiç yoksa günlükte `Spotify refuses the … query and no new code was found` yazar ve bildirim “Reading Spotify is broken” der. O zaman bir Downtify güncellemesi Spotify’ın değişikliğine uyana kadar Spotify çalma listeleri, takipler ve sanatçı sayfaları başarısız olur. Öğrenilen bir kod yalnızca yerini aldığı yerleşik kodun yerine kullanılır; bu yüzden daha yeni kodlar getiren bir güncelleme onları kullanır.
 
+## Deezer özellikleri çalışmayı bırakıyor
+
+Deezer, Ocak 2027'de hesapsız uygulamaların herkese açık API'sine (`api.deezer.com`) erişimini sonlandıracağını duyurdu. Downtify bu API'yi hesapsız okur, bu yüzden o günden itibaren şunlar çalışmaz:
+
+- yapıştırılan Deezer bağlantıları;
+- sanatçı takibinin Deezer kısmı (YouTube Music ve MusicBrainz çalışmaya devam eder) ve Deezer'dan albüm parça listeleri;
+- şarkıların popülerliğini Deezer'dan alan yıldız puanları;
+- kendi ARL'nle oturum açan ama şarkıyı önce herkese açık API'de arayan Deemix indirmeleri.
+
+[Keşfet](features/discover.md), [Finder](features/finder.md) ve [Müzik listeleri](features/charts.md) çalışmaya devam eder. Kendiliğinden geçiş yaparlar: arama, sanatçı sayfaları, benzer sanatçılar ve albümler YouTube Music'ten gelir; Listeler ise tarayıcı dilinin ülkesinde Apple Music'te en çok dinlenenleri, YouTube Music'in en popüler sanatçıları ve çalma listeleriyle birlikte gösterir. YouTube Music'te plak şirketi, tür ve kesin çıkış tarihi yoktur, bu yüzden bir albümde bu satırlar görünmez.
+
+Deezer arka arkaya iki kez oturum açılmasını istediğini söylediğinde Downtify API'sini kapalı sayar. Her sayfanın üstündeki bir uyarı bunu söyler, **Deezer** [bildirimi](features/notifications.md) bir kez gönderilir, bu özellikler boş bir liste yerine `Deezer has closed its public API` yanıtını verir, sanatçı takibi Deezer'ı atlar ve zamanlanmış yıldız puanı çalıştırmaları bekler. Ardından Downtify Deezer'a saatte bir sorar. Yanıt verir vermez her şey kendiliğinden yeniden başlar ve bildirim "answers again" der.
+
 ## “Could not find a YouTube match for '…'”
 
 Ne YouTube Music ne de standart YouTube, eşleştiricinin denetimlerini geçen bir sonuç döndürdü — kaynağa benzeyen başlık, en az bir ortak sanatçı, karaoke/cover/canlı/başka dil sürümü olmama ve Spotify’ınkinin 30 saniye içinde bir süre. [Nasıl çalışır](how-it-works.md#fallback-to-standard-youtube) sayfasına bakın.

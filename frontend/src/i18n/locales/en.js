@@ -660,6 +660,8 @@ export default {
   charts: {
     title: 'Charts',
     subtitle: "Deezer's global chart: what's trending right now.",
+    subtitleApple:
+      "Most played on Apple Music ({country}), with YouTube Music's top artists and playlists.",
     failed: "Couldn't load the chart",
     empty: 'Nothing on the chart right now',
     playlist: 'Playlist',
@@ -703,7 +705,7 @@ export default {
     expandColumn: 'Expand column',
     resizeHint: 'Drag to resize · double-click to reset',
     discography: 'Discography',
-    failed: "Couldn't load this from Deezer",
+    failed: "Couldn't load this",
     noArtist: 'No artist open',
     noAlbums: 'No releases here',
     pickAlbum: 'Pick an album',
@@ -751,6 +753,7 @@ export default {
     openYoutube: 'Open on YouTube Music',
     openDeezer: 'Open on Deezer',
     openSoundcloud: 'Open on SoundCloud',
+    openAppleMusic: 'Open on Apple Music',
     filterAll: 'All',
     filterNew: 'New',
     filterLibrary: 'In library',
@@ -2946,6 +2949,8 @@ export default {
     ratingsNever: 'Not run yet',
     ratingsFailedDeezer:
       "Deezer didn't answer for several minutes. Stars already given are kept, and the next run carries on where this one stopped.",
+    ratingsFailedDeezerClosed:
+      'Deezer has closed its public API, so star ratings can’t read song popularity. Scheduled runs wait and start again once Deezer answers.',
     ratingsFailedNavidrome: 'Navidrome error: {message}',
     ratingsFailed: 'The ratings run failed: {message}',
     ratingsNotConfigured: 'Save the Navidrome login first.',
@@ -3591,6 +3596,7 @@ export default {
     event_disk_space: 'Disk almost full: downloads paused or resumed',
     event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     event_memory: 'Memory is high: heavy jobs wait',
+    event_deezer: 'Deezer closed its public API, or answers again',
     event_maintenance:
       'Maintenance: a job waits its turn, can’t start, or was stopped by a restart',
     test: 'Test',
@@ -4874,5 +4880,11 @@ export default {
       recheck_running: 'A recheck is already running.',
       failed: 'Something went wrong.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer has closed its public API',
+    body: 'Discover, the Finder and Charts use YouTube Music and Apple Music instead. Deezer links, Deezer artist watches, album tracklists from Deezer and star ratings are paused. Everything else works as usual.',
+    nextTry: 'Downtify asks Deezer again at {time}.',
+    hide: 'Hide',
   },
 }

@@ -659,6 +659,8 @@ export default {
   charts: {
     title: '차트',
     subtitle: 'Deezer 글로벌 차트: 현재 가장 인기 있는 음악.',
+    subtitleApple:
+      'Apple Music({country})에서 가장 많이 재생된 음악과 YouTube Music의 인기 아티스트 및 플레이리스트.',
     failed: '차트를 불러오지 못했습니다',
     empty: '현재 차트에 항목이 없습니다',
     playlist: '재생목록',
@@ -703,7 +705,7 @@ export default {
     expandColumn: '열 펼치기',
     resizeHint: '드래그하여 크기 조절 · 더블 클릭하여 초기화',
     discography: '디스코그래피',
-    failed: 'Deezer에서 불러오지 못했습니다',
+    failed: '불러오지 못했습니다',
     noArtist: '선택된 아티스트 없음',
     noAlbums: '발매된 앨범이 없습니다',
     pickAlbum: '앨범 선택',
@@ -755,6 +757,7 @@ export default {
     openYoutube: 'YouTube Music에서 열기',
     openDeezer: 'Deezer에서 열기',
     openSoundcloud: 'SoundCloud에서 열기',
+    openAppleMusic: 'Apple Music에서 열기',
     filterAll: '전체',
     filterNew: '신규',
     filterLibrary: '라이브러리 내',
@@ -2903,6 +2906,8 @@ export default {
     ratingsNever: '아직 실행하지 않음',
     ratingsFailedDeezer:
       'Deezer가 몇 분 동안 응답하지 않았습니다. 이미 준 별점은 그대로 유지되며, 다음 실행은 이번에 멈춘 곳부터 이어서 진행합니다.',
+    ratingsFailedDeezerClosed:
+      'Deezer가 공개 API를 닫아서 별점이 곡의 인기도를 읽을 수 없습니다. 예약된 실행은 기다렸다가 Deezer가 응답하면 다시 시작합니다.',
     ratingsFailedNavidrome: 'Navidrome 오류: {message}',
     ratingsFailed: '별점 실행에 실패했습니다: {message}',
     ratingsNotConfigured: '먼저 Navidrome 로그인 정보를 저장하세요.',
@@ -3621,6 +3626,7 @@ export default {
     event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_memory: '메모리가 부족해요: 무거운 작업은 대기해요',
+    event_deezer: 'Deezer가 공개 API를 닫았거나 다시 응답함',
     event_maintenance:
       '유지 관리: 작업이 차례를 기다리거나, 시작하지 못하거나, 재시작으로 멈췄어요',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
@@ -4900,5 +4906,11 @@ export default {
       recheck_running: '재확인이 이미 실행 중입니다.',
       failed: '문제가 발생했습니다.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer가 공개 API를 닫았습니다',
+    body: '둘러보기, Finder, 차트는 대신 YouTube Music과 Apple Music을 사용합니다. Deezer 링크, Deezer 아티스트 감시, Deezer의 앨범 트랙 목록과 별점은 일시 중지되었습니다. 그 밖의 기능은 평소처럼 작동합니다.',
+    nextTry: 'Downtify가 {time}에 Deezer에 다시 요청합니다.',
+    hide: '숨기기',
   },
 }

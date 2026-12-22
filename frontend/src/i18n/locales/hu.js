@@ -675,6 +675,8 @@ export default {
   charts: {
     title: 'Toplisták',
     subtitle: 'A Deezer globális listája: ami most a legnépszerűbb.',
+    subtitleApple:
+      'A legtöbbet hallgatott zenék az Apple Musicban ({country}), a YouTube Music legnépszerűbb előadóival és lejátszási listáival.',
     failed: 'Nem sikerült betölteni a listát',
     empty: 'Jelenleg nincs semmi a listán',
     playlist: 'Lejátszási lista',
@@ -718,7 +720,7 @@ export default {
     expandColumn: 'Oszlop kibontása',
     resizeHint: 'Húzd az átméretezéshez · dupla kattintás a visszaállításhoz',
     discography: 'Diszkográfia',
-    failed: 'Nem sikerült betölteni a Deezerről',
+    failed: 'Nem sikerült betölteni',
     noArtist: 'Nincs megnyitott előadó',
     noAlbums: 'Itt nincs megjelenés',
     pickAlbum: 'Válassz egy albumot',
@@ -767,6 +769,7 @@ export default {
     openYoutube: 'Megnyitás a YouTube Musicban',
     openDeezer: 'Megnyitás a Deezeren',
     openSoundcloud: 'Megnyitás a SoundCloudon',
+    openAppleMusic: 'Megnyitás az Apple Musicban',
     filterAll: 'Összes',
     filterNew: 'Új',
     filterLibrary: 'A könyvtárban',
@@ -2949,6 +2952,8 @@ export default {
     ratingsNever: 'Még nem futott',
     ratingsFailedDeezer:
       'A Deezer több percig nem válaszolt. A már megadott csillagok megmaradnak, és a következő futás ott folytatja, ahol ez abbamaradt.',
+    ratingsFailedDeezerClosed:
+      'A Deezer lezárta a nyilvános API-ját, ezért a csillagos értékelés nem tudja leolvasni a dalok népszerűségét. Az ütemezett futások várnak, és újraindulnak, amint a Deezer válaszol.',
     ratingsFailedNavidrome: 'Navidrome-hiba: {message}',
     ratingsFailed: 'Az értékelés sikertelen: {message}',
     ratingsNotConfigured: 'Előbb mentsd el a Navidrome-bejelentkezést.',
@@ -3682,6 +3687,7 @@ export default {
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_memory: 'Tele a memória: a nehéz feladatok várnak',
+    event_deezer: 'A Deezer lezárta a nyilvános API-ját, vagy újra válaszol',
     event_maintenance:
       'Karbantartás: egy feladat a sorára vár, nem tud elindulni, vagy egy újraindítás leállította',
     event_spotify:
@@ -4982,5 +4988,11 @@ export default {
       recheck_running: 'Már fut egy újraellenőrzés.',
       failed: 'Valami hiba történt.',
     },
+  },
+  deezerClosed: {
+    title: 'A Deezer lezárta a nyilvános API-ját',
+    body: 'A Felfedezés, a Finder és a toplisták helyette a YouTube Musicot és az Apple Musicot használják. A Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    nextTry: 'A Downtify {time}-kor újra megkérdezi a Deezert.',
+    hide: 'Elrejtés',
   },
 }
