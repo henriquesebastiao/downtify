@@ -302,7 +302,7 @@ The old name stays in two cases, and the log says why:
 
 Live playlists (Spotify's _Top 50_, _Discover Weekly_, editorial charts) change every week. Downtify treats a watch as a **source of new music**, never as something that governs what you keep:
 
-- **Downloaded audio files are never deleted by a watch.** Not when a track leaves the playlist, not when it leaves every playlist you watch, not when the playlist itself shrinks, and not when you press **Stop watching**.
+- **Downloaded audio files are never deleted by a watch**, unless you turn on clearing out (below). Not when a track leaves the playlist, not when it leaves every playlist you watch, not when the playlist itself shrinks, and not when you press **Stop watching**.
 - **Only the playlist follows the playlist.** On each sweep the [M3U file](m3u-export.md) is rewritten from the playlist's current tracks, in its current order, so a track that dropped out disappears from the M3U. Its file stays in the folder, and stays in your library, searchable and playable — including through Navidrome, Jellyfin or anything else pointed at the same folder.
 - **A track that is in no playlist at all is still a track.** Nothing sweeps for "orphaned" files.
 
@@ -322,6 +322,22 @@ To take a song you don't want out of the playlist, and keep it out on every swee
 :::
 
 If a file does disappear — you moved it out of the downloads folder, or deleted it by hand — an hourly sweep notices and forgets Downtify's record of it, so the next check of a watch that still lists the track downloads it again. A file merely _moved_ inside the downloads folder is still found and is not re-downloaded.
+
+### Clearing out songs that left
+
+Keeping everything is the default. If a watch follows a chart or a mix that changes all the time, you can have it clear out behind itself. Open the watch's page; **Songs that leave the playlist** has three choices:
+
+- **Keep them**: nothing is ever removed. This is the default.
+- **Clear out unless I kept it**: a number of weeks (4 by default) after a song leaves the playlist, its file moves to the [music trash](music-trash.md), unless you liked, starred or rated it, or played it at least 3 times.
+- **Clear out unless I played it**: the same, but one play is enough to keep it.
+
+A song always stays when this watch didn't download it, or when another playlist, watch or account has it. **Preview** shows what would happen to each song that already left, without changing anything.
+
+- It needs the [music trash](music-trash.md) turned on and the watch must be an admin's. Trashed songs can be restored for 30 days; after that they are deleted. A trashed song isn't downloaded again until you allow it.
+- Songs in your [existing music folders](external-library.md) are never touched.
+- Nothing is removed while the watch is paused, its last read failed or got only part of the playlist, or it wasn't checked for two weeks.
+- Plays, stars and ratings from Navidrome count when [Navidrome](slskd-navidrome.md) is set up. Playlists you made only in Navidrome aren't seen: star a song there to keep it.
+- It works in small steps, at most 50 songs per watch each hour.
 
 ## Storage
 

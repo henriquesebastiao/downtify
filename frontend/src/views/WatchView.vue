@@ -297,6 +297,7 @@
       </UiPanel>
 
       <ArtistReleases v-if="watch.kind === 'artist'" :watch-id="watch.id" />
+      <LeftSongs v-if="watch.kind === 'playlist'" :watch-id="watch.id" />
 
       <section class="flex flex-col gap-3 pb-10">
         <div>
@@ -358,6 +359,7 @@ import PageHeader from '/src/components/library/PageHeader.vue'
 import SelectionBar from '/src/components/library/SelectionBar.vue'
 import TrackList from '/src/components/library/TrackList.vue'
 import ArtistReleases from '/src/components/monitor/ArtistReleases.vue'
+import LeftSongs from '/src/components/monitor/LeftSongs.vue'
 import WatchSourceBadge from '/src/components/monitor/WatchSourceBadge.vue'
 import API from '/src/model/api'
 import monitorAPI from '/src/model/monitor'

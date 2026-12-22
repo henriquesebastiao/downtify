@@ -2282,6 +2282,32 @@ export default {
     tileShared: 'Compartidas',
     tileSharedHint: '{size}, también en otras vigilancias, guardados una vez',
     tileFailing: 'Con fallos',
+    leftTitle: 'Canciones que salen de la playlist',
+    leftHint:
+      'Cuando se quita una canción de esta playlist, su archivo sigue en tu biblioteca, salvo que elijas limpiarla.',
+    leftPreview: 'Vista previa',
+    leftPreviewHint:
+      'Lo que «{mode}» haría con estas canciones cuando pasen sus semanas. Mirar no cambia nada.',
+    leftMore: 'Y {count} más.',
+    leftConfirmTitle: '¿Limpiar las canciones que salen de esta playlist?',
+    leftConfirmBody:
+      'Cuando una canción lleva fuera de la playlist las semanas elegidas y no la has guardado, su archivo va a la papelera de música, donde se puede restaurar durante 30 días. Canciones que ya están fuera: {count}. Con la vista previa puedes ver antes qué pasaría con ellas.',
+    leftConfirm: 'Limpiar',
+    leftVerdict: {
+      trash: 'Iría a la papelera',
+      keep: 'Se queda',
+      wait: 'Espera',
+    },
+    leftReason: {
+      not_downloaded_here: 'No la descargó este seguimiento',
+      liked: 'Te gusta',
+      elsewhere: 'En otra playlist, seguimiento o cuenta',
+      navidrome_unknown: 'Navidrome no respondió',
+      starred: 'Con estrella en Navidrome',
+      rated: 'Valorada en Navidrome',
+      played: 'Escuchada',
+      not_kept: 'No guardada en ningún sitio',
+    },
     unknownNote: {
       one: '{count} canción se añadió antes de que Downtify registrara cómo entran las canciones en una vigilancia.',
       other:

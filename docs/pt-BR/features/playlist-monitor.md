@@ -305,6 +305,22 @@ Para tirar da playlist uma música que você não quer, e mantê-la fora a cada 
 
 Se um arquivo realmente some — você o tirou da pasta de downloads, ou o excluiu à mão —, uma varredura horária percebe e esquece o registro dele no Downtify, então a próxima verificação de um monitoramento que ainda lista a faixa a baixa de novo. Um arquivo apenas *movido* dentro da pasta de downloads ainda é encontrado e não é baixado de novo.
 
+### Limpar as músicas que saíram
+
+Por padrão, tudo é mantido. Se um monitoramento segue uma parada ou um mix que muda o tempo todo, ele pode ir limpando atrás de si. Abra a página do monitoramento; **Músicas que saem da playlist** tem três opções:
+
+- **Mantê-las**: nada é removido, nunca. É o padrão.
+- **Limpar, a menos que eu tenha guardado**: depois do número de semanas escolhido (**Semanas antes de limpar**, 4 por padrão), o arquivo vai para a [lixeira de música](music-trash.md), a menos que você tenha curtido, dado estrela ou nota, ou ouvido a música pelo menos 3 vezes.
+- **Limpar, a menos que eu tenha ouvido**: o mesmo, mas basta ouvir uma vez para mantê-la.
+
+Uma música sempre fica quando este monitoramento não a baixou, ou quando outra playlist, outro monitoramento ou outra conta a tem. **Prévia** mostra o que aconteceria com cada música que já saiu, sem mudar nada.
+
+- A [lixeira de música](music-trash.md) precisa estar ligada e o monitoramento precisa ser de um administrador. As músicas na lixeira podem ser restauradas por 30 dias; depois são excluídas. Uma música na lixeira não é baixada de novo até você permitir.
+- As músicas das suas [pastas de música existentes](external-library.md) nunca são tocadas.
+- Nada é removido enquanto o monitoramento está pausado, a última leitura falhou ou trouxe só parte da playlist, ou ele não é verificado há duas semanas.
+- Reproduções, estrelas e notas do Navidrome contam quando o [Navidrome](slskd-navidrome.md) está configurado. Playlists criadas só no Navidrome não são vistas: dê uma estrela à música lá para mantê-la.
+- Funciona aos poucos, no máximo 50 músicas por monitoramento a cada hora.
+
 ## Armazenamento
 
 O estado do monitor fica em um banco SQLite em `/data/downtify_monitor.db`, o backend padrão. Com PostgreSQL ([Banco de dados](../database.md)), os mesmos registros ficam no banco PostgreSQL. O banco registra:

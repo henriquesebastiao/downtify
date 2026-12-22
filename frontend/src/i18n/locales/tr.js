@@ -2251,6 +2251,32 @@ export default {
     tileShared: 'Ortak',
     tileSharedHint: '{size}, diğer izlemelerde de var, bir kez saklanır',
     tileFailing: 'Başarısız',
+    leftTitle: 'Listeden çıkan şarkılar',
+    leftHint:
+      'Bir şarkı bu listeden çıkarıldığında, temizlenmesini seçmediğin sürece dosyası kitaplığında kalır.',
+    leftPreview: 'Önizleme',
+    leftPreviewHint:
+      'Haftaları dolunca “{mode}” seçeneğinin bu şarkılara ne yapacağı. Bakmak hiçbir şeyi değiştirmez.',
+    leftMore: 'Ve {count} tane daha.',
+    leftConfirmTitle: 'Bu listeden çıkan şarkılar temizlensin mi?',
+    leftConfirmBody:
+      'Bir şarkı seçtiğin hafta sayısı kadar listenin dışında kaldıysa ve onu tutmadıysan, dosyası müzik çöpüne taşınır; oradan 30 gün boyunca geri yüklenebilir. Şimdiden liste dışında olan şarkılar: {count}. Önizleme ile önce onlara ne olacağını görebilirsin.',
+    leftConfirm: 'Temizle',
+    leftVerdict: {
+      trash: 'Çöpe giderdi',
+      keep: 'Kalır',
+      wait: 'Bekler',
+    },
+    leftReason: {
+      not_downloaded_here: 'Bu takip indirmedi',
+      liked: 'Beğenildi',
+      elsewhere: 'Başka bir liste, takip veya hesapta',
+      navidrome_unknown: 'Navidrome yanıt vermedi',
+      starred: 'Navidrome’da yıldızlı',
+      rated: 'Navidrome’da puanlı',
+      played: 'Dinlendi',
+      not_kept: 'Hiçbir yerde tutulmadı',
+    },
     unknownNote: {
       one: '{count} şarkı, Downtify şarkıların bir izlemeye nasıl girdiğini kaydetmeden önce eklendi.',
       other:

@@ -2287,6 +2287,32 @@ export default {
     tileSharedHint:
       '{size}, presenti anche in altri monitoraggi, salvati una volta sola',
     tileFailing: 'In errore',
+    leftTitle: 'Brani che lasciano la playlist',
+    leftHint:
+      'Quando un brano viene tolto da questa playlist, il suo file resta nella tua libreria, a meno che tu non scelga di ripulirlo.',
+    leftPreview: 'Anteprima',
+    leftPreviewHint:
+      'Cosa farebbe «{mode}» con questi brani una volta passate le settimane. Guardare non cambia nulla.',
+    leftMore: 'E altri {count}.',
+    leftConfirmTitle: 'Ripulire i brani che lasciano questa playlist?',
+    leftConfirmBody:
+      'Quando un brano è fuori dalla playlist da tante settimane quante ne hai scelte e non l’hai tenuto, il suo file va nel cestino della musica, da cui si può ripristinare per 30 giorni. Brani già fuori dalla playlist: {count}. Con l’anteprima vedi prima cosa succederebbe.',
+    leftConfirm: 'Ripulisci',
+    leftVerdict: {
+      trash: 'Andrebbe nel cestino',
+      keep: 'Resta',
+      wait: 'Aspetta',
+    },
+    leftReason: {
+      not_downloaded_here: 'Non scaricato da questo monitoraggio',
+      liked: 'Ti piace',
+      elsewhere: 'In un’altra playlist, monitoraggio o account',
+      navidrome_unknown: 'Navidrome non ha risposto',
+      starred: 'Con stella in Navidrome',
+      rated: 'Valutato in Navidrome',
+      played: 'Ascoltato',
+      not_kept: 'Non tenuto da nessuna parte',
+    },
     unknownNote: {
       one: '{count} brano è stato aggiunto prima che Downtify registrasse come i brani entrano in un monitoraggio.',
       other:

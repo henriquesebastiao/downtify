@@ -2107,6 +2107,31 @@ export default {
     tileShared: '共用',
     tileSharedHint: '{size}，也用于其他监控，仅存储一份',
     tileFailing: '持续失败',
+    leftTitle: '离开播放列表的歌曲',
+    leftHint:
+      '歌曲从此播放列表移除后，文件仍留在你的音乐库中，除非你选择清理。',
+    leftPreview: '预览',
+    leftPreviewHint: '到期后“{mode}”会如何处理这些歌曲。查看不会改变任何内容。',
+    leftMore: '还有 {count} 首。',
+    leftConfirmTitle: '要清理离开此播放列表的歌曲吗？',
+    leftConfirmBody:
+      '歌曲离开播放列表达到所选周数且你没有保留时，其文件会移到音乐回收站，30 天内可以恢复。已离开播放列表的歌曲：{count} 首。你可以先用预览查看会如何处理。',
+    leftConfirm: '清理',
+    leftVerdict: {
+      trash: '将移到回收站',
+      keep: '保留',
+      wait: '等待',
+    },
+    leftReason: {
+      not_downloaded_here: '不是由此监控下载',
+      liked: '已点赞',
+      elsewhere: '在其他播放列表、监控或账户中',
+      navidrome_unknown: 'Navidrome 没有响应',
+      starred: '在 Navidrome 中已加星',
+      rated: '在 Navidrome 中已评分',
+      played: '已播放',
+      not_kept: '没有在任何地方保留',
+    },
     unknownNote: {
       one: '{count} 首歌曲是在 Downtify 开始记录歌曲加入监控的方式之前添加的。',
       other:

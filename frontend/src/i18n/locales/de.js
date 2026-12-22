@@ -2314,6 +2314,33 @@ export default {
     tileShared: 'Geteilt',
     tileSharedHint: '{size}, auch in anderen Überwachungen, einmal gespeichert',
     tileFailing: 'Fehlgeschlagen',
+    leftTitle: 'Titel, die die Playlist verlassen',
+    leftHint:
+      'Wenn ein Titel aus dieser Playlist genommen wird, bleibt seine Datei in deiner Bibliothek, außer du lässt sie aufräumen.',
+    leftPreview: 'Vorschau',
+    leftPreviewHint:
+      'Was „{mode}“ mit diesen Titeln machen würde, sobald ihre Wochen um sind. Das Ansehen ändert nichts.',
+    leftMore: 'Und {count} weitere.',
+    leftConfirmTitle: 'Titel aufräumen, die diese Playlist verlassen?',
+    leftConfirmBody:
+      'Ist ein Titel die gewählte Zahl von Wochen nicht mehr in der Playlist und du hast ihn nicht behalten, wandert seine Datei in den Musik-Papierkorb, wo sie 30 Tage lang wiederhergestellt werden kann. Titel, die schon nicht mehr in der Playlist sind: {count}. Mit der Vorschau siehst du vorher, was mit ihnen passieren würde.',
+    leftConfirm: 'Aufräumen',
+    leftVerdict: {
+      trash: 'Käme in den Papierkorb',
+      keep: 'Bleibt',
+      wait: 'Wartet',
+    },
+    leftReason: {
+      not_downloaded_here: 'Nicht von dieser Beobachtung geladen',
+      liked: 'Mit „Gefällt mir“ markiert',
+      elsewhere:
+        'In einer anderen Playlist, Beobachtung oder einem anderen Konto',
+      navidrome_unknown: 'Navidrome hat nicht geantwortet',
+      starred: 'In Navidrome mit Stern',
+      rated: 'In Navidrome bewertet',
+      played: 'Gehört',
+      not_kept: 'Nirgends behalten',
+    },
     unknownNote: {
       one: '{count} Titel wurde hinzugefügt, bevor Downtify festhielt, wie Titel in eine Überwachung kommen.',
       other:

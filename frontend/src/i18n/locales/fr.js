@@ -2306,6 +2306,32 @@ export default {
     tileSharedHint:
       '{size}, aussi dans d’autres surveillances, stockés une seule fois',
     tileFailing: 'En échec',
+    leftTitle: 'Titres qui quittent la playlist',
+    leftHint:
+      'Quand un titre est retiré de cette playlist, son fichier reste dans votre bibliothèque, sauf si vous choisissez de le nettoyer.',
+    leftPreview: 'Aperçu',
+    leftPreviewHint:
+      'Ce que « {mode} » ferait de ces titres une fois leurs semaines écoulées. L’aperçu ne change rien.',
+    leftMore: 'Et {count} de plus.',
+    leftConfirmTitle: 'Nettoyer les titres qui quittent cette playlist ?',
+    leftConfirmBody:
+      'Quand un titre a quitté la playlist depuis le nombre de semaines choisi et que vous ne l’avez pas gardé, son fichier va dans la corbeille musicale, d’où il peut être restauré pendant 30 jours. Titres déjà sortis de la playlist : {count}. L’aperçu montre d’abord ce qu’ils deviendraient.',
+    leftConfirm: 'Nettoyer',
+    leftVerdict: {
+      trash: 'Irait à la corbeille',
+      keep: 'Reste',
+      wait: 'En attente',
+    },
+    leftReason: {
+      not_downloaded_here: 'Pas téléchargé par ce suivi',
+      liked: 'Aimé',
+      elsewhere: 'Dans une autre playlist, un autre suivi ou un autre compte',
+      navidrome_unknown: 'Navidrome n’a pas répondu',
+      starred: 'Favori dans Navidrome',
+      rated: 'Noté dans Navidrome',
+      played: 'Écouté',
+      not_kept: 'Gardé nulle part',
+    },
     unknownNote: {
       one: '{count} titre a été ajouté avant que Downtify note comment les titres entrent dans une surveillance.',
       other:

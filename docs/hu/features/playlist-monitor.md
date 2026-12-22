@@ -305,6 +305,22 @@ A **Figyelés leállítása** (a figyelés ⋯ menüjében) csak a figyelést fe
 
 Ha egy fájl tényleg eltűnik — kivitted a letöltési mappából, vagy kézzel törölted —, egy óránkénti átfésülés észreveszi, és elfelejti a Downtify róla vezetett nyilvántartását, így egy még listázott szám figyelésének következő ellenőrzése újra letölti. Egy csak a letöltési mappán *belül áthelyezett* fájl továbbra is megtalálható, és nem töltődik le újra.
 
+### A lekerült számok takarítása
+
+Alapból minden megmarad. Ha egy figyelés folyton változó slágerlistát vagy mixet követ, takaríthat maga után. Nyisd meg a figyelés oldalát; **A listáról lekerülő számok** alatt három lehetőség van:
+
+- **Megtartás**: soha semmi nem törlődik. Ez az alapértelmezett.
+- **Takarítás, hacsak meg nem tartottam**: a megadott számú hét után (**Hetek a takarításig**, alapból 4) a fájl a [zenei kukába](music-trash.md) kerül, hacsak nem kedvelted, csillagoztad vagy értékelted a számot, vagy nem hallgattad meg legalább 3-szor.
+- **Takarítás, hacsak meg nem hallgattam**: ugyanaz, de egyetlen meghallgatás is elég a megtartásához.
+
+Egy szám mindig marad, ha nem ez a figyelés töltötte le, vagy ha más lista, figyelés vagy fiók is tartalmazza. Az **Előnézet** megmutatja, mi történne a már lekerült számokkal, és semmit sem változtat.
+
+- Ehhez a [zenei kukának](music-trash.md) bekapcsolva kell lennie, és a figyelésnek adminhoz kell tartoznia. A kukába tett számok 30 napig visszaállíthatók, utána törlődnek. A kukába tett szám addig nem töltődik le újra, amíg nem engedélyezed.
+- A [meglévő zenemappáid](external-library.md) számaihoz soha nem nyúl.
+- Semmi nem kerül a kukába, amíg a figyelés szünetel, az utolsó olvasása sikertelen volt vagy csak a lista egy részét adta, vagy két hete nem volt ellenőrizve.
+- A Navidrome lejátszásai, csillagai és értékelései is számítanak, ha a [Navidrome](slskd-navidrome.md) be van állítva. A csak Navidrome-ban létrehozott listákat nem látja: csillagozd ott a számot, hogy megmaradjon.
+- Kis lépésekben halad, óránként és figyelésenként legfeljebb 50 számmal.
+
 ## Tárolás
 
 A figyelő állapota egy SQLite-adatbázisban van a `/data/downtify_monitor.db` helyen, ez az alapértelmezett backend. PostgreSQL-lel ([Adatbázis](../database.md)) ugyanezek a rekordok a PostgreSQL-adatbázisban vannak. Az adatbázis rögzíti:

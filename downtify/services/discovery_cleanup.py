@@ -1,6 +1,7 @@
-"""Clean up songs that left a ListenBrainz discovery watch.
+"""Clean up songs that left a watched playlist.
 
-For every discovery watch whose owner chose to (see
+For every playlist watch (a ListenBrainz discovery one or any other)
+whose owner chose to (see
 :mod:`downtify.monitor.discovery_rotation` for the three choices), the
 songs that have been out of its playlist for the chosen number of weeks
 are looked at once: kept for good, or moved to the music trash (where
@@ -17,6 +18,12 @@ The facts for each song:
   in Settings, which is where Symfonium and other Navidrome apps send
   their plays.
 
+A song only counts as gone while its playlist can be read: a paused
+watch, one whose last read failed or got only part of the playlist, or
+one not checked for :data:`STALE_DAYS` is left alone (:func:`_up_to_date`).
+:func:`preview` says what would happen to the songs that left, without
+touching anything.
+
 Nothing is removed without the music trash: with it off, songs stay
 and the settings card says why. Runs hourly (:func:`run_loop`) and
 after a choice changes; at most :data:`MAX_PER_WATCH` songs a watch a
@@ -26,7 +33,7 @@ run.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Optional
 
 from loguru import logger
@@ -35,13 +42,21 @@ from downtify.integrations import navidrome
 from downtify.library.catalog import list_entries_for_stored_paths
 from downtify.library.delete import files_used_outside_playlist
 from downtify.monitor import discovery_rotation as rotation
-from downtify.monitor.core import MonitoredPlaylist, is_discovery_watch
+from downtify.monitor import watch_reads
+from downtify.monitor.core import (
+    KIND_PLAYLIST,
+    MonitoredPlaylist,
+    is_discovery_watch,
+    read_whole,
+)
 from downtify.player.play_history import play_row
 from downtify.services import state as app_state
 from downtify.services.ownership import stored_content_key
 
 #: Songs looked at per watch per run.
 MAX_PER_WATCH = 50
+#: A watch last checked longer ago says nothing about its playlist now.
+STALE_DAYS = 14
 #: How often the cleanup runs, and how long after start the first time.
 RUN_SECONDS = 3600
 FIRST_RUN_SECONDS = 600
@@ -69,6 +84,25 @@ def is_admin(user_id: int) -> bool:
     auth = app_state.state.auth
     user = auth.users.get(user_id) if auth is not None and user_id else None
     return user is not None and user.get('role') == 'admin'
+
+
+def _up_to_date(watch: MonitoredPlaylist) -> bool:
+    """Whether what the watch knows of its playlist is still true."""
+
+    if is_discovery_watch(watch):
+        # Follows a new playlist each week: its old songs stay gone.
+        return True
+    if not watch.enabled or not watch.last_checked:
+        return False
+    if watch_reads.reads.failures(watch.id) or not read_whole(watch):
+        return False
+    try:
+        checked = datetime.fromisoformat(watch.last_checked)
+    except ValueError:
+        return False
+    if checked.tzinfo is None:
+        checked = checked.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) - checked < timedelta(days=STALE_DAYS)
 
 
 def _organized() -> bool:
@@ -187,16 +221,26 @@ def plan_watch(
     """What to do with the watch's due songs: ``{trash, keep, wait}``,
     each a list of ``(track_id, file, reason)``."""
 
+    options = app_state.state.monitor_db.discovery.options(watch.id)
+    if options['mode'] == rotation.MODE_KEEP or not _up_to_date(watch):
+        return {rotation.TRASH: [], rotation.KEEP: [], rotation.WAIT: []}
+    return _plan(watch, options['mode'], options['weeks'], navidrome_client)
+
+
+def _plan(
+    watch: MonitoredPlaylist,
+    mode: str,
+    weeks: int,
+    navidrome_client: Optional[navidrome.NavidromeClient],
+) -> dict[str, list[tuple[str, str, str]]]:
+
     db = app_state.state.monitor_db
     plan: dict[str, list[tuple[str, str, str]]] = {
         rotation.TRASH: [],
         rotation.KEEP: [],
         rotation.WAIT: [],
     }
-    options = db.discovery.options(watch.id)
-    if options['mode'] == rotation.MODE_KEEP:
-        return plan
-    due = db.discovery.due(watch.id, options['weeks'])[:MAX_PER_WATCH]
+    due = db.discovery.due(watch.id, weeks)[:MAX_PER_WATCH]
     if not due:
         return plan
     entries = {
@@ -217,10 +261,54 @@ def plan_watch(
             ))
             continue
         verdict, reason = rotation.decide(
-            options['mode'], context.facts(row, entry, navidrome_client)
+            mode, context.facts(row, entry, navidrome_client)
         )
         plan[verdict].append((row['track_id'], row['filename'], reason))
     return plan
+
+
+def preview(
+    watch: MonitoredPlaylist,
+    mode: str,
+    *,
+    navidrome_client: Optional[navidrome.NavidromeClient] = None,
+) -> dict[str, Any]:
+    """What *mode* would do to the first :data:`MAX_PER_WATCH` songs that
+    left the playlist, however short ago; nothing is touched or saved.
+    ``{songs: [{track_id, file, title, artist, left_at, verdict,
+    reason}], more}``."""
+
+    db = app_state.state.monitor_db
+    left = db.discovery.due(watch.id, 0)
+    plan = _plan(watch, mode, 0, navidrome_client)
+    verdicts = {
+        track: (verdict, reason)
+        for verdict, rows in plan.items()
+        for track, _file, reason in rows
+    }
+    entries = {
+        row['file']: row
+        for row in list_entries_for_stored_paths(
+            app_state.library_context(),
+            [row['filename'] for row in left[:MAX_PER_WATCH]],
+        )
+    }
+    songs = []
+    for row in left[:MAX_PER_WATCH]:
+        entry = entries.get(row['filename'])
+        if entry is None or row['track_id'] not in verdicts:
+            continue  # gone from the library already
+        verdict, reason = verdicts[row['track_id']]
+        songs.append({
+            'track_id': row['track_id'],
+            'file': row['filename'],
+            'title': entry.get('title') or row['filename'],
+            'artist': entry.get('artist') or '',
+            'left_at': row['left_at'],
+            'verdict': verdict,
+            'reason': reason,
+        })
+    return {'songs': songs, 'more': max(0, len(left) - MAX_PER_WATCH)}
 
 
 async def run_watch(
@@ -265,7 +353,7 @@ async def run_watch(
 
 
 async def run_once(trash: Trasher) -> dict[str, int]:
-    """One pass over every discovery watch."""
+    """One pass over every playlist watch."""
 
     db = app_state.state.monitor_db
     totals = {'trashed': 0, 'kept': 0, 'waiting': 0}
@@ -274,7 +362,7 @@ async def run_once(trash: Trasher) -> dict[str, int]:
     _last_run['error'] = ''
     watches = await asyncio.to_thread(db.list_playlists)
     for watch in watches:
-        if not is_discovery_watch(watch):
+        if watch.kind != KIND_PLAYLIST:
             continue
         try:
             done = await run_watch(watch, trash)

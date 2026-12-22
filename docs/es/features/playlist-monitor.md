@@ -305,6 +305,22 @@ Para quitar de la playlist una canción que no quieres, y que no vuelva en cada 
 
 Si un archivo desaparece de verdad — lo sacaste de la carpeta de descargas, o lo borraste a mano —, un barrido horario lo nota y olvida el registro que Downtify tenía de él, así que la siguiente comprobación de una vigilancia que aún lista la canción la descarga de nuevo. Un archivo simplemente *movido* dentro de la carpeta de descargas se sigue encontrando y no se vuelve a descargar.
 
+### Limpiar las canciones que salieron
+
+Por defecto se conserva todo. Si un seguimiento sigue una lista de éxitos o un mix que cambia sin parar, puede ir limpiando tras de sí. Abre la página del seguimiento; **Canciones que salen de la playlist** tiene tres opciones:
+
+- **Conservarlas**: nunca se quita nada. Es la opción por defecto.
+- **Limpiar salvo que la haya guardado**: pasadas las semanas elegidas (**Semanas antes de limpiar**, 4 por defecto), el archivo va a la [papelera de música](music-trash.md), salvo que te guste la canción, le hayas puesto estrella o valoración, o la hayas escuchado al menos 3 veces.
+- **Limpiar salvo que la haya escuchado**: lo mismo, pero basta una escucha para conservarla.
+
+Una canción siempre se queda si este seguimiento no la descargó, o si la tiene otra playlist, seguimiento o cuenta. **Vista previa** muestra qué pasaría con cada canción que ya salió, sin cambiar nada.
+
+- La [papelera de música](music-trash.md) debe estar activada y el seguimiento debe ser de un administrador. Las canciones de la papelera se pueden restaurar durante 30 días; después se eliminan. Una canción en la papelera no se vuelve a descargar hasta que lo permitas.
+- Las canciones de tus [carpetas de música existentes](external-library.md) nunca se tocan.
+- No se quita nada mientras el seguimiento esté en pausa, su última lectura fallara o solo diera parte de la playlist, o no se haya comprobado en dos semanas.
+- Las escuchas, estrellas y valoraciones de Navidrome cuentan si [Navidrome](slskd-navidrome.md) está configurado. Las playlists creadas solo en Navidrome no se ven: ponle una estrella allí a la canción para conservarla.
+- Avanza poco a poco, como máximo 50 canciones por seguimiento cada hora.
+
 ## Almacenamiento
 
 El estado del monitor se guarda en una base de datos SQLite en `/data/downtify_monitor.db`, el backend predeterminado. Con PostgreSQL ([Base de datos](../database.md)), los mismos registros se guardan en la base de datos PostgreSQL. La base de datos registra:

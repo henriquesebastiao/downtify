@@ -305,6 +305,22 @@ Um einen ungewollten Titel aus der Playlist zu nehmen und ihn bei jeder Prüfung
 
 Verschwindet eine Datei tatsächlich — du hast sie aus dem Download-Ordner genommen oder von Hand gelöscht —, bemerkt das ein stündlicher Durchlauf und vergisst Downtifys Eintrag dazu, sodass die nächste Prüfung einer Beobachtung, die den Titel noch listet, ihn erneut herunterlädt. Eine Datei, die nur innerhalb des Download-Ordners *verschoben* wurde, wird weiterhin gefunden und nicht erneut heruntergeladen.
 
+### Titel aufräumen, die herausgefallen sind
+
+Standardmäßig bleibt alles erhalten. Folgt eine Beobachtung Charts oder einem Mix, der sich ständig ändert, kann sie hinter sich aufräumen. Öffne die Seite der Beobachtung; **Titel, die die Playlist verlassen** bietet drei Möglichkeiten:
+
+- **Behalten**: Es wird nie etwas entfernt. Das ist die Voreinstellung.
+- **Aufräumen, außer ich habe ihn behalten**: Nach der eingestellten Zahl von Wochen (**Wochen bis zum Aufräumen**, normalerweise 4) wandert die Datei in den [Musik-Papierkorb](music-trash.md), außer du hast den Titel mit „Gefällt mir“, Stern oder Bewertung versehen oder mindestens 3-mal gehört.
+- **Aufräumen, außer ich habe ihn gehört**: Dasselbe, aber einmal Hören genügt, um ihn zu behalten.
+
+Ein Titel bleibt immer, wenn diese Beobachtung ihn nicht heruntergeladen hat oder eine andere Playlist, Beobachtung oder ein anderes Konto ihn hat. **Vorschau** zeigt für jeden schon herausgefallenen Titel, was passieren würde, ohne etwas zu ändern.
+
+- Der [Musik-Papierkorb](music-trash.md) muss eingeschaltet sein, und die Beobachtung muss einem Admin gehören. Titel im Papierkorb lassen sich 30 Tage lang wiederherstellen, danach werden sie gelöscht. Ein Titel im Papierkorb wird erst wieder heruntergeladen, wenn du es erlaubst.
+- Titel in deinen [vorhandenen Musikordnern](external-library.md) werden nie angerührt.
+- Nichts wird entfernt, solange die Beobachtung pausiert ist, das letzte Lesen fehlschlug oder nur einen Teil der Playlist lieferte, oder sie zwei Wochen lang nicht geprüft wurde.
+- Wiedergaben, Sterne und Bewertungen aus Navidrome zählen, wenn [Navidrome](slskd-navidrome.md) eingerichtet ist. Playlists, die nur in Navidrome bestehen, werden nicht gesehen: Gib einem Titel dort einen Stern, um ihn zu behalten.
+- Es geht in kleinen Schritten voran, höchstens 50 Titel pro Beobachtung und Stunde.
+
 ## Speicherung
 
 Der Zustand der Überwachung wird in einer SQLite-Datenbank unter `/data/downtify_monitor.db` gespeichert, dem Standard-Backend. Mit PostgreSQL ([Datenbank](../database.md)) werden dieselben Einträge in der PostgreSQL-Datenbank gehalten. Die Datenbank hält fest:

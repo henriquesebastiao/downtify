@@ -1,4 +1,7 @@
-"""What happens to songs that leave a ListenBrainz discovery watch.
+"""What happens to songs that leave a watched playlist.
+
+Written for the ListenBrainz discovery watches described below; every
+other playlist watch has the same choice (its page on the web app).
 
 A watch of "my Weekly Exploration" (:mod:`downtify.metadata.listenbrainz_playlists`)
 reads a new playlist every week, so its playlist always holds this
@@ -225,8 +228,16 @@ class DiscoveryRotation:
                     (int(playlist_id), *current),
                 )
             left = 0
+            noted = {
+                row['track_id']
+                for row in conn.execute(
+                    'SELECT track_id FROM discovery_left '
+                    'WHERE playlist_id = ?',
+                    (int(playlist_id),),
+                )
+            }
             for track_id, filename in known.items():
-                if track_id in current or not filename:
+                if track_id in current or track_id in noted or not filename:
                     continue
                 cur = conn.execute(
                     'INSERT INTO discovery_left '

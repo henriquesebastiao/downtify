@@ -1539,14 +1539,12 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         playlist.id,
         {str(t.get('song_id')) for t in tracks if t.get('song_id')},
     )
-    # A discovery watch (the newest Weekly Exploration...) holds this
-    # week's songs: last week's leave its playlist, and are noted for
-    # what its owner chose to happen to them.
-    rotated = 0
-    if is_discovery_watch(playlist):
-        rotated = await asyncio.to_thread(
-            _note_discovery, db, playlist, tracks
-        )
+    # Songs that left the playlist are noted, for what the watch's owner
+    # chose to happen to them. A discovery watch (the newest Weekly
+    # Exploration...) is a new playlist each week, so its M3U is
+    # rewritten without them too.
+    left = await asyncio.to_thread(_note_left, db, playlist, tracks)
+    rotated = left if is_discovery_watch(playlist) else 0
 
     if (
         downloaded > 0
@@ -2034,16 +2032,34 @@ def is_discovery_watch(playlist: MonitoredPlaylist) -> bool:
     return bool(kind)
 
 
-def _note_discovery(
+def read_whole(
+    playlist: MonitoredPlaylist, tracks: Optional[list[dict[str, Any]]] = None
+) -> bool:
+    """Whether the watch's last read gave the whole playlist, so a song
+    missing from it has really left. An empty answer never counts."""
+
+    if tracks is not None and not tracks:
+        return False
+    return not (
+        playlist.source == SOURCE_SPOTIFY
+        and spotify.read_in_part(playlist.spotify_id)
+    )
+
+
+def _note_left(
     db: PlaylistMonitorDB,
     playlist: MonitoredPlaylist,
     tracks: list[dict[str, Any]],
 ) -> int:
-    """Note which songs left a discovery watch's playlist; how many
-    left it with this check."""
+    """Note which songs left a playlist watch; how many left it with
+    this check. A read that may lack songs only brings songs back."""
 
     try:
-        known = db.get_track_filenames(playlist.id)
+        known = (
+            db.get_track_filenames(playlist.id)
+            if is_discovery_watch(playlist) or read_whole(playlist, tracks)
+            else {}
+        )
         return db.discovery.note_check(
             playlist.id,
             {str(t.get('song_id')) for t in tracks if t.get('song_id')},

@@ -168,6 +168,12 @@ class WatchReads:
             if self._rows.pop(str(watch_id), None) is not None:
                 self._save()
 
+    def failures(self, watch_id: int) -> int:
+        """Failed reads in a row, from the first one."""
+
+        row = self._rows.get(str(watch_id))
+        return int(row.get('failures') or 0) if row else 0
+
     def status(self, watch_id: int) -> Optional[dict[str, Any]]:
         """``{failures, since, last_at, reason, error}`` once the watch
         shows as failing, else ``None``."""

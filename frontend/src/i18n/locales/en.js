@@ -2226,6 +2226,32 @@ export default {
     tileShared: 'Shared',
     tileSharedHint: '{size}, also in other watches, stored once',
     tileFailing: 'Failing',
+    leftTitle: 'Songs that leave the playlist',
+    leftHint:
+      'When a song is taken off this playlist, its file stays in your library unless you choose to clear it out.',
+    leftPreview: 'Preview',
+    leftPreviewHint:
+      'What “{mode}” would do with these songs once their weeks are over. Nothing is changed by looking.',
+    leftMore: 'And {count} more.',
+    leftConfirmTitle: 'Clear out songs that leave this playlist?',
+    leftConfirmBody:
+      "Once a song has been off the playlist for the chosen number of weeks and you didn't keep it, its file moves to the music trash, where it can be restored for 30 days. Songs already off the playlist: {count}. You can see what would happen to them with Preview first.",
+    leftConfirm: 'Clear them out',
+    leftVerdict: {
+      trash: 'Would go to the trash',
+      keep: 'Stays',
+      wait: 'Waits',
+    },
+    leftReason: {
+      not_downloaded_here: "This watch didn't download it",
+      liked: 'Liked',
+      elsewhere: 'In another playlist, watch or account',
+      navidrome_unknown: "Navidrome didn't answer",
+      starred: 'Starred in Navidrome',
+      rated: 'Rated in Navidrome',
+      played: 'Played',
+      not_kept: 'Not kept anywhere',
+    },
     unknownNote: {
       one: '{count} song was added before Downtify kept track of how songs got into a watch.',
       other:

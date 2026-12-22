@@ -2269,6 +2269,32 @@ export default {
     tileShared: 'Közös',
     tileSharedHint: '{size}, más figyelésekben is, egyszer tárolva',
     tileFailing: 'Sikertelen',
+    leftTitle: 'A listáról lekerülő számok',
+    leftHint:
+      'Ha egy szám lekerül erről a listáról, a fájlja a könyvtáradban marad, hacsak nem választod a takarítását.',
+    leftPreview: 'Előnézet',
+    leftPreviewHint:
+      'Mit tenne a(z) „{mode}” ezekkel a számokkal, ha letelnek a heteik. A megtekintés semmit sem változtat.',
+    leftMore: 'És még {count}.',
+    leftConfirmTitle: 'Takarítsa a listáról lekerülő számokat?',
+    leftConfirmBody:
+      'Ha egy szám a megadott számú hete nincs a listán, és nem tartottad meg, a fájlja a zenei kukába kerül, ahonnan 30 napig visszaállítható. A listáról már lekerült számok: {count}. Az előnézetben előbb megnézheted, mi történne velük.',
+    leftConfirm: 'Takarítás',
+    leftVerdict: {
+      trash: 'A kukába kerülne',
+      keep: 'Marad',
+      wait: 'Vár',
+    },
+    leftReason: {
+      not_downloaded_here: 'Nem ez a figyelés töltötte le',
+      liked: 'Kedvelt',
+      elsewhere: 'Másik listában, figyelésben vagy fiókban',
+      navidrome_unknown: 'A Navidrome nem válaszolt',
+      starred: 'Csillagozva a Navidrome-ban',
+      rated: 'Értékelve a Navidrome-ban',
+      played: 'Meghallgatva',
+      not_kept: 'Sehol sincs megtartva',
+    },
     unknownNote: {
       one: '{count} szám még azelőtt került be, hogy a Downtify rögzítette volna, hogyan kerülnek számok egy figyelésbe.',
       other:

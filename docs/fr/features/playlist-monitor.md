@@ -305,6 +305,22 @@ Pour retirer de la playlist un titre dont vous ne voulez pas, et qu’il n’y r
 
 Si un fichier disparaît vraiment — vous l’avez sorti du dossier de téléchargements ou supprimé à la main —, un passage horaire s’en aperçoit et oublie l’enregistrement qu’en avait Downtify, si bien que la vérification suivante d’une surveillance qui liste encore le morceau le télécharge de nouveau. Un fichier simplement *déplacé* dans le dossier de téléchargements est toujours retrouvé et n’est pas retéléchargé.
 
+### Nettoyer les titres sortis de la playlist
+
+Par défaut, tout est gardé. Si un suivi concerne un classement ou un mix qui change sans cesse, il peut faire le ménage derrière lui. Ouvrez la page du suivi ; **Titres qui quittent la playlist** propose trois choix :
+
+- **Les garder** : rien n’est jamais supprimé. C’est le réglage par défaut.
+- **Nettoyer sauf si je l'ai gardé** : après le nombre de semaines choisi (**Semaines avant le nettoyage**, 4 par défaut), le fichier va dans la [corbeille musicale](music-trash.md), sauf si vous avez aimé, mis en favori ou noté le titre, ou si vous l’avez écouté au moins 3 fois.
+- **Nettoyer sauf si je l'ai écouté** : pareil, mais une seule écoute suffit pour le garder.
+
+Un titre reste toujours si ce suivi ne l’a pas téléchargé, ou si une autre playlist, un autre suivi ou un autre compte l’a. **Aperçu** montre ce qui arriverait à chaque titre déjà sorti, sans rien changer.
+
+- La [corbeille musicale](music-trash.md) doit être activée et le suivi doit appartenir à un administrateur. Les titres mis à la corbeille peuvent être restaurés pendant 30 jours, puis sont supprimés. Un titre mis à la corbeille n’est pas retéléchargé tant que vous ne l’autorisez pas.
+- Les titres de vos [dossiers de musique existants](external-library.md) ne sont jamais touchés.
+- Rien n’est supprimé tant que le suivi est en pause, que sa dernière lecture a échoué ou n’a donné qu’une partie de la playlist, ou qu’il n’a pas été vérifié depuis deux semaines.
+- Les écoutes, favoris et notes de Navidrome comptent si [Navidrome](slskd-navidrome.md) est configuré. Les playlists créées seulement dans Navidrome ne sont pas vues : mettez le titre en favori là-bas pour le garder.
+- Cela avance par petites étapes, au plus 50 titres par suivi et par heure.
+
 ## Stockage
 
 L’état du moniteur est stocké dans une base SQLite à `/data/downtify_monitor.db`, le backend par défaut. Avec PostgreSQL ([Base de données](../database.md)), les mêmes données sont conservées dans la base PostgreSQL. La base consigne :
