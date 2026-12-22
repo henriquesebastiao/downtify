@@ -49,7 +49,7 @@ Downtify keeps the songs you play since version 3.15.0. A year your history star
 
 **Play my year** plays the year as a full-screen story: your minutes, your months, your top artist, the top five artists, songs and albums, when you listen, a playful *listening personality*, and your image to save or share at the end. The button is there once a year has 10 plays.
 
-Tap or click the right side for the next slide and the left side for the one before; hold to pause. On a keyboard, use the arrow keys, `Space` to pause and `Esc` to close. With reduced motion turned on in your system, the slides don't animate.
+The colours follow your covers. Tap or click the right side for the next slide and the left side for the one before; hold to pause. On a keyboard, use the arrow keys, `Space` to pause and `Esc` to close. With reduced motion turned on in your system, the backgrounds and effects stay still.
 
 The slides come from [Rewind](https://github.com/giomustcode/navidrome-rewind), an open source project under the MIT licence, with your numbers and in Downtify's languages. Nothing is loaded from Rewind while you use Downtify; a weekly check in the Downtify repository proposes its updates for a coming version.
 

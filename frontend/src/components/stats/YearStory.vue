@@ -50,6 +50,7 @@ import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
 import { useI18n } from '/src/i18n'
 import { prepareCovers } from '/src/vendor/rewind/covers.js'
 import { buildSlides, playStory } from '/src/vendor/rewind/slides.js'
+import rewindLicense from '/src/vendor/rewind/LICENSE?raw'
 import rewindCss from '/src/vendor/rewind/style.css?raw'
 
 const props = defineProps({
@@ -64,10 +65,11 @@ const emit = defineEmits(['close', 'save', 'share', 'failed'])
 const { t } = useI18n()
 
 // In a shadow root the variables belong on the host, and @font-face does
-// nothing: the app's fonts take the place of Rewind's.
-const SHEET = `${rewindCss
-  .replace(/@font-face\s*\{[^}]*\}/g, '')
-  .replaceAll(':root', ':host')}
+// nothing: the app's fonts take the place of Rewind's. Its licence goes
+// along: a build drops the comments of the code.
+const SHEET = `/* Rewind
+${rewindLicense}*/
+${rewindCss.replace(/@font-face\s*\{[^}]*\}/g, '').replaceAll(':root', ':host')}
 :host {
   --display: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
   --body: 'DM Sans Variable', 'Segoe UI', system-ui, sans-serif;
