@@ -1276,6 +1276,16 @@ def _parse_duration_seconds(value: Any) -> int:
     return 0
 
 
+def _upload_speed(resp: dict[str, Any]) -> int:
+    """How fast a peer's uploads have been, in bytes per second, as the
+    Soulseek server reports it; 0 when unknown."""
+
+    try:
+        return max(0, int(resp.get('uploadSpeed') or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def _response_has_free_slot(resp: dict[str, Any]) -> bool:
     return resp.get('hasFreeUploadSlot') is True
 
@@ -1552,6 +1562,7 @@ def _rank_slskd_candidates(
             continue
         username = str(resp.get('username') or '').strip()
         locked_names = _locked_filenames(resp)
+        speed = _upload_speed(resp)
         for file_row in resp.get('files') or []:
             if not isinstance(file_row, dict):
                 continue
@@ -1592,12 +1603,15 @@ def _rank_slskd_candidates(
                 'filename': filename,
                 'match_score': score,
                 'match_reasons': reasons,
+                'uploadSpeed': speed,
             })
 
     ranked.sort(
         key=lambda row: (
             -int(row.get('match_score') or 0),
             -int(row.get('bitRate') or row.get('bitrate') or 0),
+            # Equally good files: the faster peer first.
+            -int(row.get('uploadSpeed') or 0),
         )
     )
     return ranked
