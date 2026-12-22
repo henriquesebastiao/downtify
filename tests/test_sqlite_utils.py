@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import gc
 import sqlite3
+import time
+from contextlib import closing
 
 import pytest
 
+from downtify.core.db import sqlite_utils
 from downtify.core.db.sqlite_utils import connect_sqlite
 from downtify.monitor.core import PlaylistMonitorDB
 
@@ -55,6 +58,28 @@ def test_wal_and_synchronous_normal_are_set(tmp_path):
     with connect_sqlite(str(tmp_path / 'db.sqlite')) as conn:
         assert conn.execute('PRAGMA synchronous').fetchone()[0] == 1
         assert conn.execute('PRAGMA journal_mode').fetchone()[0] == 'wal'
+
+
+def test_busy_timeout_already_covers_the_switch_to_wal(tmp_path, monkeypatch):
+    # The last connection to close holds the file exclusively while it
+    # cleans up the WAL. Opening a connection then has to wait for the
+    # busy timeout, not for sqlite3's own default of 5 seconds. A short
+    # timeout shows which of the two applies without a slow test.
+    path = str(tmp_path / 'db.sqlite')
+    with connect_sqlite(path) as conn:
+        conn.execute('CREATE TABLE t (x INTEGER)')
+    monkeypatch.setattr(sqlite_utils, '_BUSY_TIMEOUT_MS', 100)
+
+    with closing(sqlite3.connect(path)) as holder:
+        holder.execute('PRAGMA locking_mode=EXCLUSIVE')
+        holder.execute('INSERT INTO t VALUES (1)')
+        holder.commit()
+        started = time.monotonic()
+        with pytest.raises(sqlite3.OperationalError, match='locked'):
+            connect_sqlite(path)
+        waited = time.monotonic() - started
+
+    assert waited < 2.5
 
 
 def test_row_factory_still_applies(tmp_path):
