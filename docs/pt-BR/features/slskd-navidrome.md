@@ -59,6 +59,8 @@ O Downtify pesquisa no slskd com o título e o artista da faixa e classifica os 
 
 Se nada aceitável aparecer, a transferência não terminar dentro do limite de tempo da sua etapa, ou ficar na fila do outro usuário sem avançar por mais que o **Tempo limite na fila**, o Downtify passa para a próxima fonte de áudio.
 
+Quando várias pessoas compartilham arquivos igualmente bons de uma música, a que tem o envio mais rápido é consultada primeiro.
+
 ### A escada de qualidade
 
 **Configurações → Downloads e arquivos → Qualidade do slskd** define quais arquivos do Soulseek o slskd pode escolher. Os arquivos são separados em faixas conforme o som. Cada número significa “soa como um MP3 com este bitrate”, e os outros formatos são convertidos por uma tabela embutida, então tudo é editado em termos de MP3. O grupo aparece sempre e vale assim que o slskd é ativado.

@@ -59,6 +59,8 @@ Downtify busca en slskd con el título y el artista de la canción y ordena los 
 
 Si no aparece nada aceptable, la transferencia no termina dentro del límite de tiempo de su paso, o se queda en cola en el otro usuario sin avanzar durante más del **Tiempo de espera en cola**, Downtify pasa a la siguiente fuente de audio.
 
+Cuando varias personas comparten archivos igual de buenos de una canción, se pide primero a la que tiene la subida más rápida.
+
 ### La escalera de calidad
 
 **Ajustes → Descargas y archivos → Calidad de slskd** decide qué archivos de Soulseek puede elegir slskd. Los archivos se clasifican en niveles según cómo suenan. Cada número significa «suena como un MP3 a este bitrate», y los demás formatos se convierten con una tabla integrada, así que todo se edita en términos de MP3. El grupo se muestra siempre y se aplica en cuanto activas slskd.

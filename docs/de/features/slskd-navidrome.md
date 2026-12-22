@@ -59,6 +59,8 @@ Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Erge
 
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des Zeitlimits ihres Schritts, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 
+Teilen mehrere Personen gleich gute Dateien eines Titels, wird zuerst die mit dem schnellsten Upload gefragt.
+
 ### Die Qualitätsleiter
 
 **Einstellungen → Downloads und Dateien → slskd-Qualität** legt fest, welche Soulseek-Dateien slskd wählen darf. Dateien werden danach in Stufen sortiert, wie sie klingen. Jede Zahl bedeutet „klingt wie MP3 mit dieser Bitrate“; andere Formate werden mit einer eingebauten Tabelle umgerechnet, sodass du alles in MP3-Werten einstellst. Die Gruppe wird immer angezeigt und gilt, sobald slskd eingeschaltet ist.
