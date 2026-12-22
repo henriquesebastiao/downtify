@@ -92,6 +92,17 @@ Downtify는 Spotify 자체 웹 플레이어처럼 로그인하지 않은 상태�
 
 플레이어에 그 쿼리가 아예 없으면 로그에 `Spotify refuses the … query and no new code was found`가 남고 알림은 "Reading Spotify is broken"이라고 알립니다. 그러면 Downtify 업데이트가 Spotify의 변경을 따라잡을 때까지 Spotify 재생목록, 감시 항목, 아티스트 페이지가 실패합니다. 새로 알아낸 코드는 그것이 대신한 내장 코드보다 우선할 때만 쓰므로, 더 새로운 코드가 들어 있는 업데이트는 그 코드를 씁니다.
 
+## Deezer 기능이 작동하지 않을 때
+
+Deezer는 2027년 1월에 계정 없는 앱의 공개 API(`api.deezer.com`) 접근을 끝낸다고 발표했습니다. Downtify는 계정 없이 이 API를 읽기 때문에, 그날부터 다음 기능이 작동하지 않습니다.
+
+- Deezer 검색, Deezer 차트, 붙여넣은 Deezer 링크
+- 아티스트 감시의 Deezer 부분(YouTube Music과 MusicBrainz는 계속 작동)과 Deezer의 앨범 트랙 목록
+- 곡의 인기도를 Deezer에서 가져오는 별점
+- 본인의 ARL로 로그인하지만 먼저 공개 API에서 곡을 찾는 Deemix 다운로드
+
+Deezer가 두 번 연속으로 로그인이 필요하다고 답하면 Downtify는 그 API가 닫힌 것으로 봅니다. 모든 페이지 위쪽에 안내가 표시되고, **Deezer** [알림](features/notifications.md)이 한 번 전송되며, 해당 기능은 빈 목록 대신 `Deezer has closed its public API`로 응답하고, 아티스트 감시는 Deezer를 건너뛰며, 예약된 별점 실행은 기다립니다. 그 뒤 Downtify는 한 시간에 한 번 Deezer에 요청합니다. 응답이 오면 모든 기능이 저절로 다시 시작되고 알림에 "answers again"이 표시됩니다.
+
 ## "Could not find a YouTube match for '…'"
 
 YouTube Music도 일반 YouTube도 매처의 검사를 통과하는 결과를 돌려주지 못했습니다. 원본과 비슷한 제목, 하나 이상의 공통 아티스트, 노래방/커버/라이브/다른 언어 버전이 아닐 것, Spotify 길이와 30초 이내인 길이가 조건입니다. [작동 방식](how-it-works.md#fallback-to-standard-youtube)을 참고하세요.

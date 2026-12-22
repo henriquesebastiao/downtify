@@ -2915,6 +2915,8 @@ export default {
     ratingsNever: 'Henüz çalıştırılmadı',
     ratingsFailedDeezer:
       'Deezer birkaç dakika yanıt vermedi. Daha önce verilen yıldızlar korunur ve sonraki çalıştırma bunun durduğu yerden devam eder.',
+    ratingsFailedDeezerClosed:
+      "Deezer herkese açık API'sini kapattı, bu yüzden yıldız puanları şarkıların popülerliğini okuyamıyor. Zamanlanmış çalıştırmalar bekler ve Deezer yanıt verdiğinde yeniden başlar.",
     ratingsFailedNavidrome: 'Navidrome hatası: {message}',
     ratingsFailed: 'Puanlama başarısız oldu: {message}',
     ratingsNotConfigured: 'Önce Navidrome girişini kaydet.',
@@ -3644,6 +3646,8 @@ export default {
     event_disk_space:
       'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
     event_memory: 'Bellek dolu: ağır işler bekliyor',
+    event_deezer:
+      "Deezer herkese açık API'sini kapattı ya da yeniden yanıt veriyor",
     event_maintenance:
       'Bakım: bir iş sırasını bekliyor, başlayamıyor ya da yeniden başlatma onu durdurdu',
     event_spotify:
@@ -4942,5 +4946,11 @@ export default {
       recheck_running: 'Bir yeniden kontrol zaten çalışıyor.',
       failed: 'Bir şeyler ters gitti.',
     },
+  },
+  deezerClosed: {
+    title: "Deezer herkese açık API'sini kapattı",
+    body: "Deezer araması, listeler, Deezer bağlantıları, Deezer üzerinden sanatçı takibi, Deezer'dan albüm parça listeleri ve yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.",
+    nextTry: "Downtify Deezer'a saat {time} sularında yeniden soracak.",
+    hide: 'Gizle',
   },
 }

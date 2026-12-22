@@ -48,6 +48,22 @@ Result of the last hourly check against [GitHub Releases](https://github.com/hen
 
 Returns `null` in the brief window right after startup, before the first check has completed. If the check to GitHub fails (network issue, rate limit), the previous result — or `latest_version: null` if there hasn't been a successful one yet — carries over until the next hourly attempt; this endpoint itself never fails because of it.
 
+### `GET /api/deezer/status`
+
+Whether Deezer has closed its public API for apps without an account (see [Deezer features stop working](troubleshooting.md#deezer-features-stop-working)). Powers the notice at the top of every page. Reads what Downtify already knows; it never asks Deezer itself.
+
+**Response:**
+
+```json
+{
+  "closed": true,
+  "since": "2027-01-15T10:00:00+00:00",
+  "next_try": "2027-01-15T11:00:00+00:00"
+}
+```
+
+`since` is when Downtify found Deezer closed and `next_try` when it asks Deezer again; both are `null` while Deezer answers.
+
 ---
 
 ## Search & resolve
@@ -1064,7 +1080,7 @@ A job has these fields:
 | `started_at`, `finished_at` | ISO 8601 times; `finished_at` is `null` while running.                                                                                                                                                                                                                                                                                      |
 | `progress`                  | `{ "done", "total", "step" }`, where `step` is `library` (reading Navidrome) or `rating`.                                                                                                                                                                                                                                                   |
 | `result`                    | `null` until the run ends, then `{ "state", "preview", "total", "rated", "skipped", "not_found", "changes", "unmatched" }`. `changes` lists `{ "artist", "album", "title", "rank", "stars", "was" }` for the songs rated (or, in a preview, that would be); `unmatched` lists the songs Deezer didn't have. Each list keeps up to 500 rows. |
-| `error`                     | `null`, or `{ "code", "message" }` when `state` is `failed`: `deezer_unreachable`, `navidrome_failed` (the message is short and never holds the Navidrome address or login: the server's own error text, `HTTP <status>`, or a note that Navidrome could not be reached or sent an answer Downtify could not read) or `ratings_failed`.     |
+| `error`                     | `null`, or `{ "code", "message" }` when `state` is `failed`: `deezer_unreachable`, `deezer_closed` (Deezer has closed its public API; scheduled runs wait until it answers again), `navidrome_failed` (the message is short and never holds the Navidrome address or login: the server's own error text, `HTTP <status>`, or a note that Navidrome could not be reached or sent an answer Downtify could not read) or `ratings_failed`.     |
 
 ---
 

@@ -92,6 +92,17 @@ El log dice `Spotify changed the fetchPlaylist query; using its new code …`, y
 
 Si el reproductor ya no tiene esa consulta en absoluto, el log dice `Spotify refuses the … query and no new code was found` y la notificación dice «Reading Spotify is broken». Entonces las playlists de Spotify, los seguimientos y las páginas de artistas fallan hasta que una actualización de Downtify siga el cambio de Spotify. Un código aprendido solo se usa en lugar del código integrado al que sustituyó, así que una actualización que trae códigos más nuevos usa esos.
 
+## Las funciones de Deezer dejan de funcionar
+
+Deezer anunció que en enero de 2027 termina el acceso a su API pública (`api.deezer.com`) para apps sin cuenta. Downtify lee esa API sin cuenta, así que ese día dejan de funcionar:
+
+- la búsqueda en Deezer, la lista de éxitos de Deezer y los enlaces de Deezer pegados;
+- la parte de Deezer del seguimiento de artistas (YouTube Music y MusicBrainz siguen funcionando) y las listas de canciones de álbumes de Deezer;
+- las valoraciones con estrellas, que toman la popularidad de las canciones de Deezer;
+- las descargas con Deemix, que inician sesión con tu propio ARL pero primero buscan la canción en la API pública.
+
+Cuando Deezer responde dos veces seguidas que quiere un inicio de sesión, Downtify da su API por cerrada. Un aviso en la parte superior de cada página lo dice, la [notificación](features/notifications.md) **Deezer** se envía una vez, esas funciones responden `Deezer has closed its public API` en lugar de una lista vacía, el seguimiento de artistas se salta Deezer y las ejecuciones programadas de valoraciones esperan. Después, Downtify pregunta a Deezer una vez por hora. En cuanto responde, todo vuelve a empezar solo y la notificación dice «answers again».
+
 ## «Could not find a YouTube match for '…'»
 
 Ni YouTube Music ni YouTube estándar devolvieron un resultado que pasara las comprobaciones del comparador — título parecido al original, al menos un artista en común, no ser versión de karaoke/cover/en directo/en otro idioma y duración a 30 segundos como máximo de la de Spotify. Consulta [Cómo funciona](how-it-works.md#fallback-to-standard-youtube).

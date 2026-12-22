@@ -2919,6 +2919,8 @@ export default {
     ratingsNever: 'Още не е пускано',
     ratingsFailedDeezer:
       'Deezer не отговори няколко минути. Вече дадените звезди остават, а следващото пускане продължава оттам, където спря това.',
+    ratingsFailedDeezerClosed:
+      'Deezer затвори публичния си API, затова звездните оценки не могат да прочетат популярността на песните. Планираните изпълнения изчакват и започват отново, щом Deezer отговори.',
     ratingsFailedNavidrome: 'Грешка от Navidrome: {message}',
     ratingsFailed: 'Оценяването не успя: {message}',
     ratingsNotConfigured: 'Първо запази входа в Navidrome.',
@@ -3650,6 +3652,7 @@ export default {
     event_disk_space:
       'Дискът е почти пълен: изтеглянията на пауза или продължени',
     event_memory: 'Паметта е почти пълна: тежките задачи чакат',
+    event_deezer: 'Deezer затвори публичния си API или отговаря отново',
     event_maintenance:
       'Поддръжка: задача чака реда си, не може да започне или е спряна от рестарт',
     event_spotify: 'Spotify промени плейъра си: поправено само или счупено',
@@ -4940,5 +4943,11 @@ export default {
       recheck_running: 'Проверка вече върви.',
       failed: 'Нещо се обърка.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer затвори публичния си API',
+    body: 'Търсенето в Deezer, класациите, връзките към Deezer, следенето на изпълнители чрез Deezer, списъците с песни на албуми от Deezer и звездните оценки са на пауза. Всичко останало работи както обикновено.',
+    nextTry: 'Downtify ще пита Deezer отново в {time}.',
+    hide: 'Скрий',
   },
 }

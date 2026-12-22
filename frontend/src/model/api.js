@@ -400,6 +400,12 @@ function check_for_update() {
   return API.get('/api/check_update')
 }
 
+// Whether Deezer closed its keyless public API (see
+// downtify/metadata/deezer_access.py): { closed, since, next_try }.
+function deezerStatus() {
+  return API.get('/api/deezer/status')
+}
+
 // ── Library ──────────────────────────────────────────────────────────
 function listDownloads(forceRefresh = false) {
   return API.get('/list', {
@@ -1936,6 +1942,7 @@ export default {
   lowBitrateForget,
   youtubeUpgradeStatus,
   youtubeUpgradeFiles,
+  deezerStatus,
   youtubeUpgradeStart,
   youtubeUpgradeStop,
   youtubeUpgradeRetry,

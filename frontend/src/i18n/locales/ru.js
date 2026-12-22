@@ -3294,6 +3294,8 @@ export default {
     ratingsNever: 'Ещё не запускалось',
     ratingsFailedDeezer:
       'Deezer не отвечал несколько минут. Уже поставленные звёзды сохранены, а следующий запуск продолжит с того места, где остановился этот.',
+    ratingsFailedDeezerClosed:
+      'Deezer закрыл свой публичный API, поэтому звёздные оценки не могут узнать популярность песен. Запуски по расписанию ждут и возобновятся, как только Deezer ответит.',
     ratingsFailedNavidrome: 'Ошибка Navidrome: {message}',
     ratingsFailed: 'Расчёт рейтингов не удался: {message}',
     ratingsNotConfigured: 'Сначала сохраните вход в Navidrome.',
@@ -4043,6 +4045,7 @@ export default {
     event_disk_space:
       'Диск почти заполнен: загрузки приостановлены или возобновлены',
     event_memory: 'Память почти заполнена: тяжёлые задачи ждут',
+    event_deezer: 'Deezer закрыл публичный API или снова отвечает',
     event_maintenance:
       'Обслуживание: задача ждёт своей очереди, не может начаться или остановлена перезапуском',
     event_spotify:
@@ -5417,5 +5420,11 @@ export default {
       recheck_running: 'Повторная проверка уже выполняется.',
       failed: 'Что-то пошло не так.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer закрыл свой публичный API',
+    body: 'Поиск в Deezer, чарты, ссылки Deezer, отслеживание исполнителей через Deezer, списки треков альбомов из Deezer и звёздные оценки приостановлены. Всё остальное работает как обычно.',
+    nextTry: 'Downtify снова спросит Deezer в {time}.',
+    hide: 'Скрыть',
   },
 }

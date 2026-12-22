@@ -2777,6 +2777,8 @@ export default {
     ratingsNever: '尚未執行',
     ratingsFailedDeezer:
       'Deezer 幾分鐘內都沒有回應。已打的星級會保留，下次執行會從這次停下的地方繼續。',
+    ratingsFailedDeezerClosed:
+      'Deezer 已關閉其公開 API，因此星級評分無法讀取歌曲的熱門程度。排程執行會等待，並在 Deezer 恢復回應後重新開始。',
     ratingsFailedNavidrome: 'Navidrome 錯誤：{message}',
     ratingsFailed: '評分執行失敗：{message}',
     ratingsNotConfigured: '請先儲存 Navidrome 登入資訊。',
@@ -3469,6 +3471,7 @@ export default {
     event_watch_failing: '追蹤項目無法讀取，或已恢復',
     event_disk_space: '磁碟快滿了：下載已暫停或已恢復',
     event_memory: '記憶體偏高：大型工作先等待',
+    event_deezer: 'Deezer 關閉了公開 API，或再次回應',
     event_maintenance: '維護：工作在排隊、無法啟動，或因重新啟動而停止',
     event_spotify: 'Spotify 變更了播放器：已自動修復，或已失效',
   },
@@ -4683,5 +4686,11 @@ export default {
       recheck_running: '已有重新檢查正在執行。',
       failed: '發生了問題。',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer 已關閉其公開 API',
+    body: 'Deezer 搜尋、排行榜、Deezer 連結、Deezer 藝人追蹤、來自 Deezer 的專輯曲目列表和星級評分已暫停。其他功能照常運作。',
+    nextTry: 'Downtify 將在 {time} 再次詢問 Deezer。',
+    hide: '隱藏',
   },
 }

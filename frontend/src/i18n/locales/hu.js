@@ -2949,6 +2949,8 @@ export default {
     ratingsNever: 'Még nem futott',
     ratingsFailedDeezer:
       'A Deezer több percig nem válaszolt. A már megadott csillagok megmaradnak, és a következő futás ott folytatja, ahol ez abbamaradt.',
+    ratingsFailedDeezerClosed:
+      'A Deezer lezárta a nyilvános API-ját, ezért a csillagos értékelés nem tudja leolvasni a dalok népszerűségét. Az ütemezett futások várnak, és újraindulnak, amint a Deezer válaszol.',
     ratingsFailedNavidrome: 'Navidrome-hiba: {message}',
     ratingsFailed: 'Az értékelés sikertelen: {message}',
     ratingsNotConfigured: 'Előbb mentsd el a Navidrome-bejelentkezést.',
@@ -3682,6 +3684,7 @@ export default {
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_memory: 'Tele a memória: a nehéz feladatok várnak',
+    event_deezer: 'A Deezer lezárta a nyilvános API-ját, vagy újra válaszol',
     event_maintenance:
       'Karbantartás: egy feladat a sorára vár, nem tud elindulni, vagy egy újraindítás leállította',
     event_spotify:
@@ -4982,5 +4985,11 @@ export default {
       recheck_running: 'Már fut egy újraellenőrzés.',
       failed: 'Valami hiba történt.',
     },
+  },
+  deezerClosed: {
+    title: 'A Deezer lezárta a nyilvános API-ját',
+    body: 'A Deezer-keresés, a toplisták, a Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    nextTry: 'A Downtify {time}-kor újra megkérdezi a Deezert.',
+    hide: 'Elrejtés',
   },
 }

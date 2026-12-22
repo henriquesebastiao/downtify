@@ -80,6 +80,7 @@ EVENTS = (
     'spotify',
     'memory',
     'maintenance',
+    'deezer',
 )
 #: Events added after channels were first saved, with the date. A saved
 #: channel that never saw one (``known_events`` lacks it) gets its
@@ -93,7 +94,8 @@ _ADDED_EVENTS = (
     'spotify',
     'memory',
     'maintenance',
-)  # 2026-11 and 2026-12 (memory, maintenance)
+    'deezer',
+)  # 2026-11 and 2026-12 (memory, maintenance, deezer)
 CHANNELS = ('discord', 'ntfy', 'gotify', 'webhook')
 
 #: Settings that are secrets: never sent back to the page.
@@ -127,6 +129,7 @@ _DEFAULT_EVENTS = [
     'spotify',
     'memory',
     'maintenance',
+    'deezer',
 ]
 _DEFAULT_PHASES = ['start', 'finish', 'fail']
 
@@ -474,6 +477,9 @@ _EVENT_TEXT = {
     # Memory use is high, so heavy library jobs wait
     # (downtify/maintenance/coordinator.py).
     'memory': ('Memory', 'Memory: {n} changes', 'warning'),
+    # Deezer closed its keyless API, or answers again
+    # (downtify/metadata/deezer_access.py).
+    'deezer': ('Deezer', 'Deezer: {n} changes', 'warning'),
 }
 
 
