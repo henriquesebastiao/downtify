@@ -41,7 +41,9 @@ def connect_sqlite(
     )
     if row_factory:
         conn.row_factory = sqlite3.Row
-    conn.execute('PRAGMA journal_mode=WAL')
+    # First, so that it also covers the switch to WAL: that one has to wait
+    # while the last connection to close cleans up the WAL.
     conn.execute(f'PRAGMA busy_timeout={_BUSY_TIMEOUT_MS}')
+    conn.execute('PRAGMA journal_mode=WAL')
     conn.execute('PRAGMA synchronous=NORMAL')
     return conn
