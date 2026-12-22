@@ -24,6 +24,21 @@ def test_replace_and_list_tracks(tmp_path: Path) -> None:
     assert normalize_spotify_track_id(song) == rows[0]['track_spotify_id']
 
 
+def test_spotify_ids_by_playlist_match_the_single_lookup(
+    tmp_path: Path,
+) -> None:
+    catalog = PlaylistCatalog(tmp_path / 'lib.db')
+    catalog.ensure_playlist('Road', spotify_id='sp1')
+    catalog.ensure_playlist('No source')
+    catalog.ensure_playlist('Blank', spotify_id='   ')
+
+    assert catalog.spotify_ids_by_playlist() == {'Road': 'sp1'}
+    for name in catalog.list_playlist_names():
+        assert catalog.spotify_ids_by_playlist().get(
+            name
+        ) == catalog.spotify_id_for_playlist(name)
+
+
 def test_update_filename_by_content_key(tmp_path: Path) -> None:
     track = tmp_path / 't.mp3'
     track.write_bytes(b'12345')

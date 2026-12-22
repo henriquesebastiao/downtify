@@ -48,6 +48,7 @@ def test_playlist_rows_owners_and_names(backend_db) -> None:
     assert catalog.spotify_id_for_playlist('apple') == 'sp1'
     assert catalog.spotify_id_for_playlist('Banana') is None
     assert catalog.spotify_id_for_playlist('') is None
+    assert catalog.spotify_ids_by_playlist() == {'apple': 'sp1'}
     assert catalog.list_playlists_with_spotify_id() == [
         {'name': 'apple', 'spotify_id': 'sp1', 'track_count': 0}
     ]
