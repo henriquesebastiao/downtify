@@ -22,7 +22,7 @@ from downtify.discovery import artist_profile
 from downtify.services import artists as artist_service
 from downtify.services import state as app_state
 from downtify.tagging.cover_art import extract_embedded_cover
-from downtify.tagging.cover_embed import set_embedded_cover
+from downtify.tagging.cover_embed import _cover_backup_path, set_embedded_cover
 from downtify.web import app as web_app
 
 PASSWORD = 'correct horse battery'
@@ -402,11 +402,11 @@ def test_album_cover_partial_failure(admin_client, jpeg, monkeypatch):
 
     calls = 0
 
-    def flaky(path: Path, data: bytes) -> None:
+    def flaky(path: Path, data: bytes, downloads_root: object = None) -> None:
         nonlocal calls
         calls += 1
         if calls == 1:
-            set_embedded_cover(path, data)
+            set_embedded_cover(path, data, downloads_root)
         else:
             raise OSError('pretend write failed')
 
@@ -478,3 +478,142 @@ def test_png_artist_photo_is_accepted(admin_client, tmp_path):
         headers={'Content-Type': 'image/png'},
     )
     assert put.status_code == 200
+
+
+@_needs_ffmpeg
+def test_track_cover_failure_leaves_original_unchanged(admin_client, jpeg, monkeypatch):
+    downloads, _data = _downloads_for(admin_client)
+    path = _make_mp3(downloads / 'Roads.mp3')
+    original = path.read_bytes()
+    track_id = _library(admin_client)['tracks'][0]['id']
+
+    monkeypatch.setattr(
+        'downtify.tagging.cover_embed.MP3.save',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            OSError('pretend write failed')
+        ),
+    )
+
+    response = admin_client.put(
+        f'/api/v1/tracks/{track_id}/cover',
+        content=jpeg,
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert response.status_code == 409
+    assert response.json()['detail']['code'] == 'file_not_writable'
+    assert path.read_bytes() == original
+    assert not list(path.parent.glob('.downtify-cover-*'))
+
+
+@_needs_ffmpeg
+def test_track_cover_backup_sidecar_is_written(admin_client, jpeg):
+    downloads, _data = _downloads_for(admin_client)
+    path = _make_mp3(downloads / 'Roads.mp3')
+    original_cover, _mime = extract_embedded_cover(path)
+    assert original_cover is not None
+    track_id = _library(admin_client)['tracks'][0]['id']
+
+    response = admin_client.put(
+        f'/api/v1/tracks/{track_id}/cover',
+        content=jpeg,
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert response.status_code == 200
+    assert extract_embedded_cover(path)[0] == jpeg
+
+    backup = _cover_backup_path(path, downloads)
+    assert backup.is_file()
+    assert backup.read_bytes() == original_cover
+
+
+@_needs_ffmpeg
+def test_track_cover_rejects_huge_content_length(admin_client):
+    downloads, _data = _downloads_for(admin_client)
+    _make_mp3(downloads / 'Roads.mp3')
+    track_id = _library(admin_client)['tracks'][0]['id']
+
+    response = admin_client.put(
+        f'/api/v1/tracks/{track_id}/cover',
+        content=b'not an image',
+        headers={
+            'Content-Type': 'image/jpeg',
+            'Content-Length': str(artist_profile.MAX_IMAGE_BYTES + 1),
+        },
+    )
+    assert response.status_code == 413
+
+
+def test_track_cover_rejects_streamed_body_over_limit(admin_client):
+    downloads, _data = _downloads_for(admin_client)
+    _make_mp3(downloads / 'Roads.mp3')
+    track_id = _library(admin_client)['tracks'][0]['id']
+
+    def chunks():
+        yield b'\xff\xd8\xff'
+        yield b'\x00' * artist_profile.MAX_IMAGE_BYTES
+
+    response = admin_client.put(
+        f'/api/v1/tracks/{track_id}/cover',
+        content=chunks(),
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert response.status_code == 413
+
+
+@_needs_ffmpeg
+def test_track_cover_os_error_returns_409(admin_client, jpeg, monkeypatch):
+    downloads, _data = _downloads_for(admin_client)
+    _make_mp3(downloads / 'Roads.mp3')
+    track_id = _library(admin_client)['tracks'][0]['id']
+
+    def boom(*_args, **_kwargs):
+        raise OSError('pretend write failed')
+
+    monkeypatch.setattr('downtify.web.routes.mobile.set_embedded_cover', boom)
+    put = admin_client.put(
+        f'/api/v1/tracks/{track_id}/cover',
+        content=jpeg,
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert put.status_code == 409
+    assert put.json()['detail']['code'] == 'file_not_writable'
+
+    monkeypatch.setattr('downtify.web.routes.mobile.clear_embedded_cover', boom)
+    delete = admin_client.delete(f'/api/v1/tracks/{track_id}/cover')
+    assert delete.status_code == 409
+    assert delete.json()['detail']['code'] == 'file_not_writable'
+
+
+@_needs_ffmpeg
+def test_album_cover_cap_boundary(admin_client, jpeg, tmp_path, monkeypatch):
+    downloads, _data = _downloads_for(admin_client)
+    template = _make_mp3(tmp_path / 'template.mp3')
+    template_bytes = template.read_bytes()
+    for i in range(200):
+        (downloads / f'track_{i:03d}.mp3').write_bytes(template_bytes)
+    _library(admin_client)
+
+    # The cap is about routing, not the write itself; avoid retagging 200 files.
+    monkeypatch.setattr(
+        'downtify.web.routes.mobile.set_embedded_cover', lambda *_a, **_k: None
+    )
+
+    ok = admin_client.put(
+        '/api/v1/albums/cover',
+        content=jpeg,
+        params={'album_artist': 'Portishead', 'album': 'Dummy'},
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert ok.status_code == 200
+    assert ok.json()['updated'] == 200
+
+    (downloads / 'track_200.mp3').write_bytes(template_bytes)
+    _library(admin_client)
+
+    too_big = admin_client.put(
+        '/api/v1/albums/cover',
+        content=jpeg,
+        params={'album_artist': 'Portishead', 'album': 'Dummy'},
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert too_big.status_code == 400

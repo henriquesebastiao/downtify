@@ -5102,17 +5102,19 @@ URL-only cover candidates for a track, best-first by estimated size.
 
 Replace the embedded front cover of a track. Requires an admin principal; paired device tokens are accepted.
 
-**Request body:** raw image bytes (`Content-Type: image/*`). Max 15 MiB; must be a real JPEG/PNG/WebP/GIF.
+The edit is performed atomically: the original file is copied to a hidden temp file in the same directory, the new cover is applied to the temp copy, the file is checked to make sure it still opens, and only then the temp file replaces the original. The previous embedded front-cover bytes are backed up under `<downloads-root>/.metadata/CoverBackup/<deterministic-hash>.bin` before the replacement.
 
-**Response:** `{ "ok": true, "id": "t7b2…", "size": 12345 }`. `404` for unknown track, `413` when too large, `422` for an invalid image, `403` for non-admins.
+**Request body:** raw image bytes (`Content-Type: image/*`). Max 15 MiB; must be a real JPEG/PNG/WebP/GIF. Bodies that exceed the limit are rejected early, even when streamed without a `Content-Length`.
+
+**Response:** `{ "ok": true, "id": "t7b2…", "size": 12345 }`. `404` for unknown track, `413` when too large, `422` for an invalid image, `403` for non-admins, `409` with `detail.code = "file_not_writable"` when the file cannot be rewritten.
 
 ---
 
 ### `DELETE /api/v1/tracks/{id}/cover`
 
-Remove the embedded front cover of a track, keeping other tags. Requires an admin principal.
+Remove the embedded front cover of a track, keeping other tags. Requires an admin principal. Uses the same atomic write and backup behaviour as `PUT /api/v1/tracks/{id}/cover`.
 
-**Response:** `{ "ok": true, "id": "t7b2…" }`. `404` for unknown track, `403` for non-admins.
+**Response:** `{ "ok": true, "id": "t7b2…" }`. `404` for unknown track, `403` for non-admins, `409` with `detail.code = "file_not_writable"` when the file cannot be rewritten.
 
 ---
 
@@ -5127,7 +5129,7 @@ Apply a cover image to every track of an album and refresh the album folder's `c
 
 **Request body:** raw image bytes, same limits as `PUT /api/v1/tracks/{id}/cover`.
 
-**Response:** `{ "updated": 10, "failed": [{ "id": "…", "error": "…" }] }`. `404` when no tracks match the album, `403` for non-admins.
+**Response:** `{ "updated": 10, "failed": [{ "id": "…", "error": "…" }] }`. `404` when no tracks match the album, `400` when the album has more than **200** tracks, `403` for non-admins.
 
 ---
 
@@ -5135,7 +5137,7 @@ Apply a cover image to every track of an album and refresh the album folder's `c
 
 Upload an artist photo, using the same storage and validation as the web app's artist picker. Requires an admin principal.
 
-**Request body:** raw image bytes, max 15 MiB, JPEG/PNG/WebP/GIF.
+**Request body:** raw image bytes, max 15 MiB, JPEG/PNG/WebP/GIF. Bodies that exceed the limit are rejected early, even when streamed without a `Content-Length`.
 
 **Response:** `{ "ok": true, "name": "Portishead", "photo_version": 1234567890 }`. `403` for non-admins, `413`/`422` for bad uploads.
 

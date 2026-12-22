@@ -1013,7 +1013,7 @@ async def _edit_metadata(
 # ── Cover and artist-photo editing ───────────────────────────────────────
 
 
-_MAX_ALBUM_COVER_TRACKS = 1000
+_MAX_ALBUM_COVER_TRACKS = 200
 
 
 def _song_dict_from_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -1032,11 +1032,46 @@ def _song_dict_from_row(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _validate_uploaded_image(content: bytes) -> None:
-    """Common size and format checks for raw image uploads."""
+def _file_not_writable_error(exc: OSError) -> HTTPException:
+    """A 409 response carrying a stable error code for filesystem problems."""
 
-    if len(content) > artist_profile.MAX_IMAGE_BYTES:
-        raise HTTPException(status_code=413, detail='File is too large')
+    return HTTPException(
+        status_code=409,
+        detail={'code': 'file_not_writable', 'message': str(exc)},
+    )
+
+
+async def _read_limited_body(request: Request, limit: int) -> bytes:
+    """Stream the request body, rejecting anything larger than *limit*.
+
+    A ``Content-Length`` header above *limit* is rejected immediately
+    without reading the body. Otherwise (or when the header is missing)
+    the body is read incrementally and the call aborts as soon as more
+    than *limit* bytes have arrived. At most ``limit + 1`` bytes are
+    ever buffered.
+    """
+
+    content_length = request.headers.get('content-length')
+    if content_length is not None:
+        try:
+            if int(content_length) > limit:
+                raise HTTPException(status_code=413, detail='File is too large')
+        except ValueError:
+            pass
+    body = bytearray()
+    remaining = limit + 1
+    async for chunk in request.stream():
+        piece = chunk[:remaining] if len(chunk) > remaining else chunk
+        body.extend(piece)
+        remaining -= len(piece)
+        if len(body) > limit:
+            raise HTTPException(status_code=413, detail='File is too large')
+    return bytes(body)
+
+
+def _validate_uploaded_image(content: bytes) -> None:
+    """Common format check for raw image uploads."""
+
     if image_dimensions(content) is None:
         raise HTTPException(status_code=422, detail='Not a valid image')
 
@@ -1087,15 +1122,20 @@ async def put_track_cover(
 ) -> dict[str, Any]:
     """Replace the embedded front cover of a single track."""
 
-    content = await request.body()
+    content = await _read_limited_body(request, artist_profile.MAX_IMAGE_BYTES)
     _validate_uploaded_image(content)
     row, full = await asyncio.to_thread(_track_path, track_id, request)
     file = row['file']
     old_key = content_key_for(full) or ''
+    downloads_root = artist_service.artist_profile_download_dir()
     try:
-        await asyncio.to_thread(set_embedded_cover, full, content)
+        await asyncio.to_thread(
+            set_embedded_cover, full, content, downloads_root
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except OSError as exc:
+        raise _file_not_writable_error(exc) from exc
     await _cover_write_finalize(file, full, old_key)
     await asyncio.to_thread(_refresh)
     library_events.announce_library_changed()
@@ -1113,10 +1153,13 @@ async def delete_track_cover(
     row, full = await asyncio.to_thread(_track_path, track_id, request)
     file = row['file']
     old_key = content_key_for(full) or ''
+    downloads_root = artist_service.artist_profile_download_dir()
     try:
-        await asyncio.to_thread(clear_embedded_cover, full)
+        await asyncio.to_thread(clear_embedded_cover, full, downloads_root)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except OSError as exc:
+        raise _file_not_writable_error(exc) from exc
     await _cover_write_finalize(file, full, old_key)
     await asyncio.to_thread(_refresh)
     library_events.announce_library_changed()
@@ -1135,7 +1178,7 @@ async def put_album_cover(
     album = album.strip()
     if not album:
         raise HTTPException(status_code=400, detail='album is required')
-    content = await request.body()
+    content = await _read_limited_body(request, artist_profile.MAX_IMAGE_BYTES)
     _validate_uploaded_image(content)
 
     wanted = album_key(album_artist, album)
@@ -1171,8 +1214,11 @@ async def put_album_cover(
         file = row['file']
         folders.add(full.parent)
         old_key = content_key_for(full) or ''
+        downloads_root = artist_service.artist_profile_download_dir()
         try:
-            await asyncio.to_thread(set_embedded_cover, full, content)
+            await asyncio.to_thread(
+                set_embedded_cover, full, content, downloads_root
+            )
         except (OSError, ValueError) as exc:
             failed.append({'id': track_id, 'error': str(exc)})
             continue
@@ -1200,7 +1246,7 @@ async def put_artist_photo(
     name = name.strip()
     if not name:
         raise HTTPException(status_code=400, detail='name is required')
-    content = await request.body()
+    content = await _read_limited_body(request, artist_profile.MAX_IMAGE_BYTES)
     _validate_uploaded_image(content)
     download_dir = artist_service.artist_profile_download_dir()
     try:
