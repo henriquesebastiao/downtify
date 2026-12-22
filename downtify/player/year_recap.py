@@ -29,6 +29,8 @@ from downtify.player.play_history import HOUR, MINUTE, PlayHistory
 
 #: Entries in each of the year's top lists.
 YEAR_TOP = 5
+#: Plays in one day that make a song "on repeat".
+REPEAT_LEAST = 3
 
 
 def bucket_for(offset_minutes: int) -> int:
@@ -124,6 +126,60 @@ def longest_streak(
     }
 
 
+def listening_clock(
+    period: Period, buckets: list[dict[str, Any]]
+) -> dict[str, list[int]]:
+    """Plays per hour of the viewer's day (``hours``, midnight first) and
+    per day of the week (``weekdays``, Sunday first), from
+    :meth:`~downtify.player.play_history.PlayHistory.summary`'s
+    ``hours``."""
+
+    hours, weekdays = [0] * 24, [0] * 7
+    for row in buckets:
+        moment = bucket_moment(str(row.get('hour') or ''))
+        if moment is None:
+            continue
+        local = moment + period.offset
+        plays = int(row.get('plays') or 0)
+        hours[local.hour] += plays
+        weekdays[local.isoweekday() % 7] += plays
+    return {'hours': hours, 'weekdays': weekdays}
+
+
+def most_repeated(
+    period: Period, rows: list[dict[str, Any]]
+) -> Optional[dict[str, Any]]:
+    """The song played most often in one of the viewer's days (the
+    earliest day of equals), from
+    :meth:`~downtify.player.play_history.PlayHistory.repeats`:
+    ``{title, artist, plays, date}``, or ``None`` when no song played
+    :data:`REPEAT_LEAST` times in a day."""
+
+    days: dict[tuple[str, date], dict[str, Any]] = {}
+    for row in rows:
+        moment = bucket_moment(row['hour'])
+        if moment is None:
+            continue
+        day = period.local_day(moment)
+        entry = days.setdefault(
+            (row['key'], day),
+            {
+                'title': row['title'],
+                'artist': row['artist'],
+                'plays': 0,
+                'date': day.isoformat(),
+            },
+        )
+        entry['plays'] += row['plays']
+    if not days:
+        return None
+    _key, best = min(
+        days.items(),
+        key=lambda item: (-item[1]['plays'], item[1]['date'], item[0][0]),
+    )
+    return best if best['plays'] >= REPEAT_LEAST else None
+
+
 def _local_day(period: Period, stamp: Optional[str]) -> Optional[date]:
     if not stamp:
         return None
@@ -157,6 +213,7 @@ def year_report(
     first_played: Optional[str] = None,
     first_song: Optional[dict[str, Any]] = None,
     new_artists: Optional[dict[str, Any]] = None,
+    repeats: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
     """Everything **Your year in music** shows for *period* (a
     :func:`~downtify.player.account_stats.year_period`).
@@ -165,8 +222,9 @@ def year_report(
     over the year, *years* the years the account has plays in,
     *first_played* its first play ever, *first_song*
     :meth:`~downtify.player.play_history.PlayHistory.first_play` over the
-    year and *new_artists*
-    :meth:`~downtify.player.play_history.PlayHistory.new_artists`.
+    year, *new_artists*
+    :meth:`~downtify.player.play_history.PlayHistory.new_artists` and
+    *repeats* :meth:`~downtify.player.play_history.PlayHistory.repeats`.
     """
 
     first = period.first or period.today
@@ -204,6 +262,9 @@ def year_report(
             'top': list((new_artists or {}).get('top') or [])[:YEAR_TOP],
         },
         'streak': longest_streak(days),
+        'active_days': sum(1 for totals in days.values() if totals['plays']),
+        **listening_clock(period, listening.get('hours') or []),
+        'on_repeat': most_repeated(period, repeats or []),
     }
 
 
@@ -238,6 +299,13 @@ def recap(
             history.new_artists(user_id, since, until, YEAR_TOP)
             if since
             else None
+        ),
+        repeats=history.repeats(
+            user_id,
+            since,
+            until,
+            least=REPEAT_LEAST,
+            bucket=bucket_for(offset_minutes),
         ),
     )
 

@@ -433,7 +433,7 @@ def test_a_full_year_is_a_fixed_number_of_queries(backend_db, monkeypatch):
 
     report = _year(store)
 
-    assert len(queries) == 10
+    assert len(queries) == 11
     assert (
         sum(m['plays'] for m in report['months']) == report['totals']['plays']
     )
@@ -576,6 +576,10 @@ def test_the_year_endpoint_answers_for_the_caller_only(history):
         'first_song',
         'new_artists',
         'streak',
+        'active_days',
+        'hours',
+        'weekdays',
+        'on_repeat',
     }
     assert report['year'] == now.year
     assert report['to'] == now.date().isoformat()

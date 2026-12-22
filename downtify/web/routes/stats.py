@@ -9,7 +9,8 @@
   the account's plays in that calendar year - totals, top 5 artists,
   songs and albums with a library file for their cover, genres, plays
   per month, the busiest day, the first song, the artists first played
-  that year and the longest streak; see
+  that year, the longest streak, and for the story plays per hour and
+  weekday, the days with music and the song most on repeat; see
   :func:`downtify.player.year_recap.year_report`.
 * ``POST /api/stats/listens`` - a streamed song that isn't in the
   library played long enough to count (the web player sends it when it
@@ -20,6 +21,13 @@
 * ``DELETE /api/stats/listens`` - clear the account's play history
   (**Clear statistics**). Discover's listen counts, its own **Clear
   listening history**, stay as they are.
+
+* ``GET|PATCH /api/stats/navidrome`` (admins) - plays made in Navidrome
+  counted in the caller's stats
+  (:mod:`downtify.integrations.navidrome_plays`): ``{configured, enabled,
+  other_account, navidrome_user, syncing, last_checked, added, error}``;
+  PATCH ``{enabled}``. ``POST /api/stats/navidrome/sync`` reads them now
+  (the same, and ``new``: how many were added).
 
 Every route is the caller's own: each account sees only its own stats,
 admins included. Signed-in browsers only (see :data:`downtify.auth.core.RULES`)
@@ -36,6 +44,10 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, Request
 from loguru import logger
 
+from downtify.integrations.navidrome_plays import (
+    AlreadyUsed,
+    NavidromePlays,
+)
 from downtify.library.catalog import listing_for_request
 from downtify.player.account_stats import (
     DEFAULT_PERIOD,
@@ -222,5 +234,61 @@ async def clear_stats(request: Request) -> dict[str, Any]:
     """Forget the account's play history (only its own, admins too)."""
 
     user_id, history = _history(request)
-    cleared = await asyncio.to_thread(history.clear, user_id)
+    plays = app_state.state.navidrome_plays
+    # Navidrome's plays from before now stay out too.
+    clear = (
+        plays.note_cleared
+        if plays is not None and plays.history is history
+        else history.clear
+    )
+    cleared = await asyncio.to_thread(clear, user_id)
     return {'cleared': cleared}
+
+
+def _navidrome_plays(request: Request) -> tuple[int, NavidromePlays]:
+    user_id, _store = _history(request)
+    if app_state.state.navidrome_plays is None:
+        raise HTTPException(status_code=503, detail='Starting up')
+    return user_id, app_state.state.navidrome_plays
+
+
+@router.get('/api/stats/navidrome')
+async def navidrome_plays_status(request: Request) -> dict[str, Any]:
+    """Whether Navidrome's plays count in the caller's stats."""
+
+    user_id, plays = _navidrome_plays(request)
+    return plays.status(user_id)
+
+
+@router.patch('/api/stats/navidrome')
+async def navidrome_plays_switch(request: Request) -> dict[str, Any]:
+    """Turn that on or off. ``409`` while another account has it on."""
+
+    user_id, plays = _navidrome_plays(request)
+    enabled = (await deps.json_object(request)).get('enabled')
+    if not isinstance(enabled, bool):
+        raise HTTPException(
+            status_code=400, detail='enabled must be true or false'
+        )
+    if enabled and not plays.status(user_id)['configured']:
+        raise HTTPException(status_code=400, detail='Navidrome is not set up')
+    try:
+        await asyncio.to_thread(plays.set_enabled, user_id, enabled)
+    except AlreadyUsed as exc:
+        raise HTTPException(
+            status_code=409,
+            detail='Another account already has the plays of this '
+            'Navidrome login',
+        ) from exc
+    return plays.status(user_id)
+
+
+@router.post('/api/stats/navidrome/sync')
+async def navidrome_plays_sync(request: Request) -> dict[str, Any]:
+    """Read the plays now; answers once done."""
+
+    user_id, plays = _navidrome_plays(request)
+    if not plays.status(user_id)['enabled']:
+        raise HTTPException(status_code=409, detail='Turned off')
+    added = await asyncio.to_thread(plays.sync)
+    return {**plays.status(user_id), 'new': added}

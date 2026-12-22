@@ -1041,6 +1041,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # One's own Stats page and play history (web/routes/stats.py).
         (_READ, r'^/api/stats(/year)?$', USER),
         (_m('POST', 'DELETE'), r'^/api/stats/listens$', USER),
+        # Navidrome's plays: the login in Settings, so admins only.
+        (_ALL, r'^/api/stats/navidrome(/sync)?$', ADMIN),
         (_m('POST'), r'^/api/library/archive', USER),
         (_READ, r'^/api/library/archive/', USER),
         # Moving a song's lyrics timing, like editing its tags (#663).

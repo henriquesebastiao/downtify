@@ -18,6 +18,9 @@ after a lost answer) never adds a second row. Songs streamed from outside
 the library are reported to ``POST /api/stats/listens`` instead, which
 records them here only: Discover keeps learning from library songs alone.
 
+Plays made in Navidrome come in through :meth:`PlayHistory.import_plays`
+(:mod:`downtify.integrations.navidrome_plays`).
+
 The rows are private to their account. :meth:`PlayHistory.clear` (the
 Stats page's **Clear statistics**) and :meth:`PlayHistory.remove_user`
 (a deleted account) delete them; nothing else does - a row is about 200
@@ -50,6 +53,9 @@ MAX_TEXT_LENGTH = 300
 MAX_PLAY_ID_LENGTH = 64
 #: Longest song a play counts the length of (a longer one counts this).
 MAX_PLAY_SECONDS = 6 * 3600
+#: How close a play from another player is to one counted here when both
+#: are the same one (they count at different points of the song).
+SAME_PLAY_SECONDS = 120
 #: Entries in each top list.
 TOP_LIMIT = 10
 #: Genres listed by name; the rest are added up as ``other``.
@@ -239,6 +245,82 @@ class PlayHistory:
             added = cur.rowcount > 0
         if added:
             self._tell_listeners(uid, play, when)
+        return added
+
+    def play_ids(
+        self, user_id: int, prefix: str, since: Optional[str] = None
+    ) -> set[str]:
+        """The ``play_id``s of *user_id*'s plays from *since* (a
+        :func:`stamp`; ``None``: all) that start with *prefix*."""
+
+        where, params = self._range(user_id, since, None)
+        with self._connect() as conn:
+            rows = conn.execute(
+                f'SELECT play_id FROM play_history WHERE {where} '
+                'AND substr(play_id, 1, ?) = ?',
+                (*params, len(prefix), prefix),
+            ).fetchall()
+        return {str(row['play_id']) for row in rows}
+
+    def import_plays(
+        self,
+        user_id: int,
+        plays: list[tuple[dict[str, Any], datetime, str]],
+        prefix: str,
+    ) -> int:
+        """Add plays another player counted, each a :func:`play_row`, when
+        it was played and its ``play_id`` (all starting with *prefix*);
+        how many were added. :attr:`listeners` aren't told: that player
+        may send its plays on itself.
+
+        Left out: a ``play_id`` already there, the same song at the same
+        second (its id changed), and one Downtify counted itself within
+        :data:`SAME_PLAY_SECONDS` - an app that reports to both."""
+
+        uid = int(user_id or 0)
+        wanted = [play for play in plays if play[0].get('artist_key')]
+        if not uid or not wanted:
+            return 0
+        margin = timedelta(seconds=SAME_PLAY_SECONDS)
+        first = stamp(min(when for _play, when, _id in wanted) - margin)
+        last = stamp(max(when for _play, when, _id in wanted) + margin)
+        marks = ', '.join('?' * (3 + len(_COLUMNS)))
+        with self._connect() as conn:
+            own: dict[str, list[datetime]] = {}
+            seen: set[tuple[str, str]] = set()
+            for row in conn.execute(
+                'SELECT track_key, played_at, play_id FROM play_history '
+                "WHERE user_id = ? AND track_key <> '' "
+                'AND played_at >= ? AND played_at <= ?',
+                (uid, first, last),
+            ).fetchall():
+                key, played = str(row['track_key']), str(row['played_at'])
+                seen.add((key, played))
+                if not str(row['play_id'] or '').startswith(prefix):
+                    own.setdefault(key, []).append(
+                        datetime.fromisoformat(played)
+                    )
+            added = 0
+            for play, when, play_id in wanted:
+                key, played = play['track_key'], stamp(when)
+                if key and (
+                    (key, played) in seen
+                    or any(abs(at - when) <= margin for at in own.get(key, []))
+                ):
+                    continue
+                seen.add((key, played))
+                added += conn.execute(
+                    'INSERT INTO play_history (user_id, played_at, play_id, '
+                    + ', '.join(_COLUMNS)
+                    + f') VALUES ({marks}) '
+                    'ON CONFLICT (user_id, play_id) DO NOTHING',
+                    (
+                        uid,
+                        played,
+                        clean_play_id(play_id),
+                        *(play[column] for column in _COLUMNS),
+                    ),
+                ).rowcount
         return added
 
     def _tell_listeners(
@@ -510,6 +592,45 @@ class PlayHistory:
                 having=('MIN(played_at) >= ?', [since]),
             )
         return {'count': len(rows), 'top': rows[: max(1, int(limit))]}
+
+    def repeats(
+        self,
+        user_id: int,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        *,
+        least: int = 1,
+        bucket: int = HOUR,
+    ) -> list[dict[str, Any]]:
+        """The songs played at least *least* times from *since* up to
+        *until*, per time bucket (as :meth:`summary`'s ``hours``):
+        ``{key, title, artist, hour, plays}`` - for the most plays of one
+        song in a day."""
+
+        where, params = self._range(user_id, since, until)
+        width = MINUTE if bucket == MINUTE else HOUR
+        with self._connect() as conn:
+            rows = conn.execute(
+                f'SELECT track_key, MAX({self._sorted("title")}) AS title, '
+                f'MAX({self._sorted("artist")}) AS artist, '
+                f'substr(played_at, 1, {width}) AS played_hour, '
+                f'COUNT(*) AS plays FROM play_history WHERE {where} '
+                'AND track_key IN (SELECT track_key FROM play_history '
+                f"WHERE {where} AND track_key <> '' GROUP BY track_key "
+                'HAVING COUNT(*) >= ?) '
+                f'GROUP BY track_key, substr(played_at, 1, {width})',
+                [*params, *params, int(least)],
+            ).fetchall()
+        return [
+            {
+                'key': str(row['track_key']),
+                'title': str(row['title'] or ''),
+                'artist': str(row['artist'] or ''),
+                'hour': str(row['played_hour']),
+                'plays': int(row['plays']),
+            }
+            for row in rows
+        ]
 
     def play_years(self, user_id: int, offset_minutes: int = 0) -> list[int]:
         """The years *user_id* has plays in, oldest first, in the
