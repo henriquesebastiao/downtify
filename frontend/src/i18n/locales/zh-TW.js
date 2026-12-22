@@ -2134,6 +2134,32 @@ export default {
     tileShared: '共用',
     tileSharedHint: '{size}，其他監看項目也有，只儲存一份',
     tileFailing: '持續失敗',
+    leftTitle: '離開播放清單的歌曲',
+    leftHint:
+      '歌曲從此播放清單移除後，檔案仍留在你的音樂庫中，除非你選擇清理。',
+    leftPreview: '預覽',
+    leftPreviewHint:
+      '到期後「{mode}」會如何處理這些歌曲。查看不會改變任何內容。',
+    leftMore: '還有 {count} 首。',
+    leftConfirmTitle: '要清理離開此播放清單的歌曲嗎？',
+    leftConfirmBody:
+      '歌曲離開播放清單達到所選週數且你沒有保留時，其檔案會移到音樂垃圾桶，30 天內可以還原。已離開播放清單的歌曲：{count} 首。你可以先用預覽查看會如何處理。',
+    leftConfirm: '清理',
+    leftVerdict: {
+      trash: '將移到垃圾桶',
+      keep: '保留',
+      wait: '等待',
+    },
+    leftReason: {
+      not_downloaded_here: '不是由此監控下載',
+      liked: '已按讚',
+      elsewhere: '在其他播放清單、監控或帳號中',
+      navidrome_unknown: 'Navidrome 沒有回應',
+      starred: '在 Navidrome 中已加星號',
+      rated: '在 Navidrome 中已評分',
+      played: '已播放',
+      not_kept: '沒有在任何地方保留',
+    },
     unknownNote: {
       one: '{count} 首歌曲是在 Downtify 開始記錄歌曲來源之前加入的。',
       other: '{count} 首歌曲是在 Downtify 開始記錄歌曲來源之前加入的。',

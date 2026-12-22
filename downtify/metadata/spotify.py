@@ -1208,7 +1208,20 @@ def tracks_from_graphql_items(items: Any) -> list[dict[str, Any]]:
     return songs
 
 
+#: Playlists whose last :func:`playlist_tracks_from_id` got only the
+#: embed page's first songs, because the full list couldn't be read.
+_partly_read: set[str] = set()
+
+
+def read_in_part(playlist_id: str) -> bool:
+    """Whether the last read of *playlist_id* may lack songs the playlist
+    has: one that is missing then hasn't necessarily left it."""
+
+    return playlist_id in _partly_read
+
+
 def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
+    _partly_read.discard(playlist_id)
     # A personal mix, with the Spotify companion on: your version, from
     # the companion, never the signed-out one (issue #489).
     # The playlist's current name is noted too (see playlist_names): a
@@ -1238,6 +1251,7 @@ def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
                 playlist_id,
             )
     playlist_names.remember('spotify', playlist_id, embed_name)
+    _partly_read.add(playlist_id)
     return _parse_playlist_tracks(entity)
 
 

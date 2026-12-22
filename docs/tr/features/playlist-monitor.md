@@ -305,6 +305,22 @@ Sesi silen tek şeyler sizin açıkça istedikleriniz: Kitaplıkta bir parça ya
 
 Bir dosya gerçekten kaybolursa — indirme klasöründen çıkardınız ya da elle sildiniz —, saatlik bir tarama bunu fark eder ve Downtify’ın onunla ilgili kaydını unutur; böylece parçayı hâlâ listeleyen bir izlemenin sonraki denetimi onu yeniden indirir. İndirme klasörü içinde yalnızca *taşınan* bir dosya hâlâ bulunur ve yeniden indirilmez.
 
+### Listeden çıkan şarkıları temizleme
+
+Varsayılan olarak her şey tutulur. Bir takip sürekli değişen bir listeyi veya miksi izliyorsa, arkasını temizleyebilir. Takibin sayfasını aç; **Listeden çıkan şarkılar** bölümünde üç seçenek var:
+
+- **Tut**: hiçbir şey asla kaldırılmaz. Varsayılan budur.
+- **Tutmadıysam temizle**: seçtiğin hafta sayısından sonra (**Temizlemeden önceki hafta**, varsayılan 4) dosya [müzik çöpüne](music-trash.md) taşınır; şarkıyı beğendiysen, yıldız veya puan verdiysen ya da en az 3 kez dinlediysen kalır.
+- **Dinlemediysem temizle**: aynısı, ama kalması için bir kez dinlemek yeterlidir.
+
+Bu takip indirmediyse veya başka bir liste, takip ya da hesapta varsa şarkı her zaman kalır. **Önizleme**, listeden çıkmış her şarkıya ne olacağını hiçbir şeyi değiştirmeden gösterir.
+
+- [Müzik çöpü](music-trash.md) açık olmalı ve takip bir yöneticiye ait olmalıdır. Çöpteki şarkılar 30 gün boyunca geri yüklenebilir, sonra silinir. Çöpteki bir şarkı sen izin verene kadar yeniden indirilmez.
+- [Mevcut müzik klasörlerindeki](external-library.md) şarkılara asla dokunulmaz.
+- Takip duraklatılmışsa, son okuması başarısız olduysa veya listenin yalnızca bir kısmını verdiyse ya da iki haftadır kontrol edilmediyse hiçbir şey kaldırılmaz.
+- [Navidrome](slskd-navidrome.md) ayarlıysa oradaki dinlemeler, yıldızlar ve puanlar da sayılır. Yalnızca Navidrome’da oluşturulan listeler görülmez: şarkının kalması için orada yıldız ver.
+- Küçük adımlarla ilerler, takip başına saatte en fazla 50 şarkı.
+
 ## Depolama
 
 İzleyici durumu `/data/downtify_monitor.db` konumundaki bir SQLite veritabanında saklanır; bu varsayılan arka uçtur. PostgreSQL ([Veritabanı](../database.md)) ile aynı kayıtlar PostgreSQL veritabanında tutulur. Veritabanı şunları kaydeder:

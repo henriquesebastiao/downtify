@@ -88,6 +88,25 @@ function getWatchTracks(id) {
   return API.get(`/api/monitor/playlists/${id}/tracks`)
 }
 
+// Songs that left a watched playlist: what happens to them ({ mode,
+// weeks, out, kept, trashed, trash_on, admin, navidrome_on }), the choice,
+// and what a choice would do, without doing it.
+function getLeftSongs(id) {
+  return API.get(`/api/monitor/playlists/${id}/left`)
+}
+
+function setLeftSongs(id, values) {
+  return API.patch(`/api/monitor/playlists/${id}/left`, values)
+}
+
+function previewLeftSongs(id, mode) {
+  return API.get(`/api/monitor/playlists/${id}/left/preview`, {
+    params: { mode },
+    // Navidrome is asked about each song.
+    timeout: 120000,
+  })
+}
+
 // Forget a watch's failing songs (they are tried again either way).
 function clearWatchFailures(id) {
   return API.delete(`/api/monitor/playlists/${id}/failures`)
@@ -169,6 +188,9 @@ export default {
   clearReconcile,
   getTrackProvenance,
   getWatchTracks,
+  getLeftSongs,
+  setLeftSongs,
+  previewLeftSongs,
   clearWatchFailures,
   listMonitoredPlaylists,
   addMonitoredPlaylist,

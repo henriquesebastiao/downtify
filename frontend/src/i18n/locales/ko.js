@@ -2236,6 +2236,32 @@ export default {
     tileShared: '공유됨',
     tileSharedHint: '{size}, 다른 모니터링에도 있으며 한 번만 저장됨',
     tileFailing: '실패 중',
+    leftTitle: '재생목록에서 빠진 노래',
+    leftHint:
+      '노래가 이 재생목록에서 빠져도, 정리하도록 선택하지 않는 한 파일은 라이브러리에 그대로 남습니다.',
+    leftPreview: '미리 보기',
+    leftPreviewHint:
+      '정해진 주가 지나면 ‘{mode}’ 설정이 이 노래들을 어떻게 처리할지 보여줍니다. 보기만 해서는 아무것도 바뀌지 않습니다.',
+    leftMore: '그 외 {count}곡.',
+    leftConfirmTitle: '이 재생목록에서 빠진 노래를 정리할까요?',
+    leftConfirmBody:
+      '노래가 선택한 주 수만큼 재생목록에 없고 직접 남겨 두지도 않았다면, 파일이 음악 휴지통으로 이동하며 30일 동안 복원할 수 있습니다. 이미 재생목록에서 빠진 노래: {count}곡. 먼저 미리 보기로 어떻게 될지 확인할 수 있습니다.',
+    leftConfirm: '정리하기',
+    leftVerdict: {
+      trash: '휴지통으로 이동 예정',
+      keep: '유지',
+      wait: '대기',
+    },
+    leftReason: {
+      not_downloaded_here: '이 감시가 다운로드하지 않음',
+      liked: '좋아요 표시함',
+      elsewhere: '다른 재생목록, 감시 또는 계정에 있음',
+      navidrome_unknown: 'Navidrome이 응답하지 않음',
+      starred: 'Navidrome에서 별표 표시함',
+      rated: 'Navidrome에서 평점을 줌',
+      played: '재생함',
+      not_kept: '어디에도 남겨 두지 않음',
+    },
     unknownNote: {
       one: '곡 {count}개는 Downtify가 곡이 모니터링에 들어온 방식을 기록하기 전에 추가되었습니다.',
       other:

@@ -3951,6 +3951,54 @@ The songs a watch holds, newest first, as [`GET /tracks`](#get-tracks) rows — 
 
 ---
 
+### `GET /api/monitor/playlists/{playlist_id}/left`
+
+What happens to songs that leave a playlist watch (see [Clearing out songs that left](features/playlist-monitor.md#clearing-out-songs-that-left)). The watch's owner or an admin; `404` for another account's watch or an artist watch.
+
+```json
+{
+  "mode": "keep",
+  "weeks": 4,
+  "out": 12,
+  "kept": 3,
+  "trashed": 0,
+  "trash_on": true,
+  "admin": true,
+  "navidrome_on": true
+}
+```
+
+`out` counts the songs that left the playlist and wait, `kept` and `trashed` what became of the others. Nothing is removed unless `trash_on` (the music trash is on) and `admin` (the watch belongs to an admin) are both true.
+
+### `PATCH /api/monitor/playlists/{playlist_id}/left`
+
+Body `{"mode": "keep" | "unless_kept" | "unless_played", "weeks": 1-52}` (either). Answers the same as the `GET`; `400` for another mode or number of weeks. The hourly cleanup acts on it.
+
+### `GET /api/monitor/playlists/{playlist_id}/left/preview`
+
+`?mode=unless_kept` or `unless_played`: what that mode would do to the first 50 songs that left, as if their weeks were over. Nothing is changed.
+
+```json
+{
+  "songs": [
+    {
+      "track_id": "…",
+      "file": "Artist - Song.mp3",
+      "title": "Song",
+      "artist": "Artist",
+      "left_at": "2026-12-01T09:00:00+00:00",
+      "verdict": "trash",
+      "reason": "not_kept"
+    }
+  ],
+  "more": 0
+}
+```
+
+`verdict` is `trash`, `keep` or `wait` (Navidrome didn't answer). `reason` is `not_kept`, `not_downloaded_here`, `liked`, `elsewhere`, `navidrome_unknown`, `starred`, `rated` or `played`. `more` counts the songs beyond the first 50.
+
+---
+
 ### `GET /api/monitor/playlists/{playlist_id}/releases`
 
 An artist watch's whole catalogue as of its last check: every release YouTube Music, Deezer and MusicBrainz list, one row per release (the same name and type from two catalogues is merged), with what the library has of it. See [An artist's releases](features/playlist-monitor.md#an-artists-releases). `400` for a playlist or podcast watch.

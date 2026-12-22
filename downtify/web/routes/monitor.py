@@ -44,6 +44,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import re
 from datetime import datetime, timezone
 from typing import (
@@ -67,6 +68,7 @@ from downtify.discovery.discover import (
 )
 from downtify.downloads.file_providers import providers_for
 from downtify.integrations import (
+    navidrome,
     spotify_companion,
 )
 from downtify.library.cache_keys import file_content_key_from_name_and_size
@@ -85,6 +87,7 @@ from downtify.monitor import (
     watch_progress,
     watch_reads,
 )
+from downtify.monitor import discovery_rotation as rotation
 from downtify.monitor.artist_suggestions import (
     artist_candidates,
     artist_suggestions,
@@ -122,7 +125,7 @@ from downtify.monitor.watch_stats import (
     providers_from_events,
     watch_stats,
 )
-from downtify.services import access
+from downtify.services import access, discovery_cleanup
 from downtify.services import batches as batch_jobs
 from downtify.services import library as library_service
 from downtify.services import state as app_state
@@ -650,6 +653,94 @@ async def update_monitor_playlist(
     if (retargeted is not None or filters_changed) and updated.enabled:
         watch_service.start_initial_check(updated, db)
     return updated.to_dict()
+
+
+def _left_view(watch: MonitoredPlaylist) -> dict[str, Any]:
+    db = state.monitor_db
+    options = db.discovery.options(watch.id)
+    counts = db.discovery.summary(watch.id)
+    return {
+        **options,
+        'out': counts[rotation.STATE_OUT],
+        'kept': counts[rotation.STATE_KEPT],
+        'trashed': counts[rotation.STATE_TRASHED],
+        'trash_on': discovery_cleanup.trash_ready(),
+        # The cleanup acts for the watch's owner, not for who looks.
+        'admin': discovery_cleanup.is_admin(watch.user_id),
+        'navidrome_on': navidrome.listening_client(state.settings or {})
+        is not None,
+    }
+
+
+def _playlist_watch_or_404(
+    playlist_id: int, request: Request
+) -> MonitoredPlaylist:
+    watch = _monitor_watch_for_request(playlist_id, request)
+    if watch is None or watch.kind != KIND_PLAYLIST:
+        raise HTTPException(
+            status_code=404, detail='Monitored playlist not found'
+        )
+    return watch
+
+
+@router.get('/api/monitor/playlists/{playlist_id}/left')
+async def get_left_songs(playlist_id: int, request: Request) -> dict[str, Any]:
+    """What happens to songs that leave this playlist watch: ``{mode,
+    weeks, out, kept, trashed, trash_on, admin, navidrome_on}``."""
+
+    watch_service.require_monitor_db()
+    watch = await asyncio.to_thread(
+        _playlist_watch_or_404, playlist_id, request
+    )
+    return await asyncio.to_thread(_left_view, watch)
+
+
+@router.get('/api/monitor/playlists/{playlist_id}/left/preview')
+async def preview_left_songs(
+    playlist_id: int, request: Request, mode: str = Query('')
+) -> dict[str, Any]:
+    """What *mode* would do to the songs that left, without doing it
+    (see :func:`discovery_cleanup.preview`)."""
+
+    watch_service.require_monitor_db()
+    if not rotation.clean_mode(mode):
+        raise HTTPException(status_code=400, detail='Unknown mode')
+    watch = await asyncio.to_thread(
+        _playlist_watch_or_404, playlist_id, request
+    )
+    return await asyncio.to_thread(
+        functools.partial(
+            discovery_cleanup.preview,
+            watch,
+            mode,
+            navidrome_client=navidrome.listening_client(state.settings or {}),
+        )
+    )
+
+
+@router.patch('/api/monitor/playlists/{playlist_id}/left')
+async def set_left_songs(playlist_id: int, request: Request) -> dict[str, Any]:
+    """Save ``mode`` (``keep``, ``unless_kept``, ``unless_played``) and/or
+    ``weeks`` (1-52). The hourly cleanup acts on it, not this request."""
+
+    db = watch_service.require_monitor_db()
+    watch = await asyncio.to_thread(
+        _playlist_watch_or_404, playlist_id, request
+    )
+    payload = await deps.json_object(request)
+    mode, weeks = payload.get('mode'), payload.get('weeks')
+    if mode is not None and not rotation.clean_mode(mode):
+        raise HTTPException(status_code=400, detail='Unknown mode')
+    if weeks is not None and rotation.clean_weeks(weeks) is None:
+        raise HTTPException(
+            status_code=400, detail='weeks must be a number from 1 to 52'
+        )
+    await asyncio.to_thread(
+        functools.partial(
+            db.discovery.set_options, watch.id, mode=mode, weeks=weeks
+        )
+    )
+    return await asyncio.to_thread(_left_view, watch)
 
 
 #: Most watches one bulk edit may name.

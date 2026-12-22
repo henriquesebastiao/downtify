@@ -2260,6 +2260,32 @@ export default {
     tileSharedHint:
       '{size}, também em outros monitoramentos, guardados uma vez',
     tileFailing: 'Com falha',
+    leftTitle: 'Músicas que saem da playlist',
+    leftHint:
+      'Quando uma música é tirada desta playlist, o arquivo continua na sua biblioteca, a menos que você escolha limpá-la.',
+    leftPreview: 'Prévia',
+    leftPreviewHint:
+      'O que “{mode}” faria com estas músicas quando as semanas delas passarem. Olhar não muda nada.',
+    leftMore: 'E mais {count}.',
+    leftConfirmTitle: 'Limpar as músicas que saem desta playlist?',
+    leftConfirmBody:
+      'Quando uma música está fora da playlist pelo número de semanas escolhido e você não a guardou, o arquivo vai para a lixeira de música, de onde pode ser restaurado por 30 dias. Músicas já fora da playlist: {count}. Com a prévia você vê antes o que aconteceria com elas.',
+    leftConfirm: 'Limpar',
+    leftVerdict: {
+      trash: 'Iria para a lixeira',
+      keep: 'Fica',
+      wait: 'Espera',
+    },
+    leftReason: {
+      not_downloaded_here: 'Não foi baixada por este monitoramento',
+      liked: 'Curtida',
+      elsewhere: 'Em outra playlist, monitoramento ou conta',
+      navidrome_unknown: 'O Navidrome não respondeu',
+      starred: 'Com estrela no Navidrome',
+      rated: 'Avaliada no Navidrome',
+      played: 'Ouvida',
+      not_kept: 'Não guardada em lugar nenhum',
+    },
     unknownNote: {
       one: '{count} música foi adicionada antes de o Downtify registrar como as músicas entram em um monitoramento.',
       other:

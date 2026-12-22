@@ -1064,7 +1064,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (
             _READ,
             r'^/api/monitor/playlists/\d+/'
-            r'(tracks|releases|releases/tracks|cover)$',
+            r'(tracks|releases|releases/tracks|cover|left|left/preview)$',
             USER,
         ),
         # Artists to suggest following, from one's own listens.
