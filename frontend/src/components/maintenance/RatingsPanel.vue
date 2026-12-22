@@ -23,6 +23,17 @@
         </div>
       </template>
       <template v-else>
+        <SettingRow
+          :label="t('settings.ratingsSource')"
+          :description="t('settings.ratingsSourceHint')"
+        >
+          <UiSelect
+            :model-value="s.navidrome_ratings.source"
+            @update:model-value="(v) => change('source', v)"
+            :options="sourceOptions"
+            :label="t('settings.ratingsSource')"
+          />
+        </SettingRow>
         <SettingRow :label="t('settings.ratingsRepeat')">
           <UiSelect
             :model-value="s.navidrome_ratings.repeat"
@@ -53,7 +64,7 @@
           :description="t('settings.ratingsGradingHint')"
         >
           <UiSelect
-            :model-value="s.navidrome_ratings.grading"
+            :model-value="shownGrading(s.navidrome_ratings)"
             @update:model-value="(v) => change('grading', v)"
             :options="gradingOptions"
             :label="t('settings.ratingsGrading')"
@@ -76,16 +87,19 @@ import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import { useI18n } from '/src/i18n'
 import { useSettingsManager } from '/src/model/settings'
 import { useUi } from '/src/model/ui'
-import { ratingChoices } from '/src/lib/navidromeRatings'
+import { ratingChoices, shownGrading } from '/src/lib/navidromeRatings'
 
-// The Deezer ratings live here, beside the other library jobs. Each
+// The star ratings live here, beside the other library jobs. Each
 // option is saved as soon as it is changed (there is no Save bar here).
 const { t } = useI18n()
 const ui = useUi()
 const { settings: s, loaded, saveRatingsOptions } = useSettingsManager()
 
 const repeatOptions = computed(() => ratingChoices('repeat', t))
-const gradingOptions = computed(() => ratingChoices('grading', t))
+const sourceOptions = computed(() => ratingChoices('source', t))
+const gradingOptions = computed(() =>
+  ratingChoices('grading', t, s.value.navidrome_ratings.source)
+)
 
 let saving = Promise.resolve()
 function change(key, value) {

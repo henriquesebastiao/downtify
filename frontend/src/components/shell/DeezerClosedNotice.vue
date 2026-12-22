@@ -16,6 +16,15 @@
       <p v-if="nextTry" class="mt-0.5 text-[13px] text-muted">
         {{ t('deezerClosed.nextTry', { time: nextTry }) }}
       </p>
+      <UiButton
+        v-if="offerYouTube"
+        size="sm"
+        class="mt-3"
+        :disabled="switching"
+        @click="useYouTube"
+      >
+        {{ t('deezerClosed.useYouTube') }}
+      </UiButton>
     </div>
     <UiButton size="sm" variant="ghost" @click="hide">
       {{ t('deezerClosed.hide') }}
@@ -31,11 +40,22 @@ import AppIcon from '/src/components/ui/AppIcon.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import API from '/src/model/api'
 import { currentLocale, useI18n } from '/src/i18n'
-import { deezerNotice, hiddenSince, hideNotice } from '/src/lib/deezerStatus'
+import {
+  deezerNotice,
+  hiddenSince,
+  hideNotice,
+  offerYouTubeRatings,
+} from '/src/lib/deezerStatus'
+import { useAuth } from '/src/model/auth'
+import { useSettingsManager } from '/src/model/settings'
+import { useUi } from '/src/model/ui'
 
 const POLL_MS = 10 * 60 * 1000
 
 const { t } = useI18n()
+const ui = useUi()
+const { isAdmin } = useAuth()
+const { settings, loaded, saveRatingsOptions } = useSettingsManager()
 const status = ref(null)
 const hidden = ref(hiddenSince())
 const notice = computed(() => deezerNotice(status.value, hidden.value))
@@ -51,6 +71,14 @@ const nextTry = computed(() => {
     return ''
   }
 })
+const offerYouTube = computed(() =>
+  offerYouTubeRatings({
+    admin: isAdmin.value,
+    loaded: loaded.value,
+    settings: settings.value,
+  })
+)
+const switching = ref(false)
 let timer = null
 let disposed = false
 
@@ -70,6 +98,21 @@ function hide() {
   const since = notice.value?.since || ''
   hideNotice(since)
   hidden.value = since
+}
+
+async function useYouTube() {
+  const before = settings.value.navidrome_ratings
+  switching.value = true
+  settings.value.navidrome_ratings = { ...before, source: 'youtube_music' }
+  try {
+    await saveRatingsOptions()
+    ui.toast(t('deezerClosed.useYouTubeDone'))
+  } catch {
+    settings.value.navidrome_ratings = before
+    ui.toast(t('maintenance.ratingsSaveFailed'), { kind: 'error' })
+  } finally {
+    switching.value = false
+  }
 }
 
 onMounted(load)

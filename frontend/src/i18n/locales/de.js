@@ -439,7 +439,7 @@ export default {
     startAgain: 'Neu starten',
     startTitle: 'Aufgabe starten',
     ratingsHint:
-      'Gibt deinen Songs in Navidrome 0–5 Sterne nach ihrer Beliebtheit bei Deezer, wie dztnr. Die Sterne gehören dem Navidrome-Konto aus den Einstellungen.',
+      'Gibt deinen Songs in Navidrome 0–5 Sterne nach ihrer Beliebtheit bei Deezer oder YouTube Music. Die Sterne gehören dem Navidrome-Konto aus den Einstellungen.',
     ratingsNeedNavidrome:
       'Schalte Navidrome in den Einstellungen ein, um deinen Songs Sterne zu geben.',
     ratingsSaveFailed:
@@ -2963,10 +2963,10 @@ export default {
     lyricsSyncedOnly: 'Nur zeitsynchrone Songtexte',
     lyricsSyncedOnlyHint:
       'Songtexte ohne Zeitstempel werden übersprungen, stattdessen wird der nächste Anbieter gefragt. „Bibliothek verbessern“ zählt dann Titel mit nur einfachem Text als fehlend. Synchronisierte Texte ersetzen sie dann, auch in den Tags der Datei selbst.',
-    ratingsGroup: 'Bewertungen von Deezer',
+    ratingsGroup: 'Sternbewertungen',
     ratingsMoved: 'In die Wartung verschoben',
     ratingsMovedHint:
-      'Das Bewerten deiner Songs über Deezer hat jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
+      'Sternbewertungen haben jetzt einen eigenen Bereich auf der Seite Wartung, neben den anderen Bibliotheksaufgaben.',
     ratingsOpenMaintenance: 'Wartung öffnen',
     loudnessMoved: 'In die Wartung verschoben',
     loudnessMovedHint:
@@ -2974,6 +2974,11 @@ export default {
     doctorMoved: 'In die Wartung verschoben',
     doctorMovedHint:
       'Die Prüfung deiner Bibliothek auf Probleme (Duplikate, Reste, kaputte Songs) ist jetzt der Abschnitt Doktor auf der Wartungsseite, neben den anderen Bibliotheksaufgaben.',
+    ratingsSource: 'Beliebtheit von',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music vergleicht die Wiedergaben jedes Songs mit dem Top-Song des Künstlers oder Albums.',
     ratingsRepeat: 'Wiederholen',
     ratingsRepeatOff: 'Aus',
     ratingsRepeatDaily: 'Jeden Tag',
@@ -2995,9 +3000,9 @@ export default {
     ratingsReading: 'Deine Navidrome-Bibliothek wird gelesen…',
     ratingsProgress: '{done} von {total} Songs',
     ratingsLast:
-      'Letzter Durchlauf {when}: {rated} bewertet, {skipped} übersprungen, {notFound} auf Deezer nicht gefunden',
+      'Letzter Durchlauf {when}: {rated} bewertet, {skipped} übersprungen, {notFound} auf {source} nicht gefunden',
     ratingsLastPreview:
-      'Vorschau {when}: {rated} würden bewertet, {skipped} übersprungen, {notFound} auf Deezer nicht gefunden',
+      'Vorschau {when}: {rated} würden bewertet, {skipped} übersprungen, {notFound} auf {source} nicht gefunden',
     ratingsStopped: 'Angehalten',
     ratingsNext: 'Nächster Durchlauf {when}',
     ratingsNextSoon: 'Nächster Durchlauf innerhalb der nächsten Stunde',
@@ -3012,8 +3017,15 @@ export default {
     ratingsBusy: 'Ein Bewertungslauf läuft bereits.',
     ratingsColSong: 'Song',
     ratingsColRank: 'Deezer-Beliebtheit',
+    ratingsColPlays: 'Wiedergaben',
+    ratingsConfirmTitle: 'Alle Songs neu bewerten?',
+    ratingsConfirmBody:
+      '„Songs mit Sternen überspringen“ ist aus, daher werden auch die Sterne ersetzt, die du selbst vergeben hast. Das lässt sich nicht rückgängig machen.',
+    ratingsConfirmRun: 'Alle Songs bewerten',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music hat nicht geantwortet oder die Antworten waren nicht lesbar. Bereits vergebene Sterne bleiben, und der nächste Durchlauf macht dort weiter, wo dieser aufgehört hat.',
     ratingsColStars: 'Sterne',
-    ratingsUnmatched: 'Auf Deezer nicht gefunden ({count})',
+    ratingsUnmatched: 'Auf {source} nicht gefunden ({count})',
     ratingsFirstRows: 'Die ersten {count} Songs werden angezeigt.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -5054,8 +5066,10 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer hat seine öffentliche API geschlossen',
-    body: 'Deezer-Suche, Charts, Deezer-Links, Deezer-Künstlerbeobachtungen, Albumtitellisten von Deezer und Sternbewertungen sind pausiert. Alles andere funktioniert wie gewohnt.',
+    body: 'Deezer-Suche, Charts, Deezer-Links, Deezer-Künstlerbeobachtungen, Albumtitellisten von Deezer und Sternbewertungen von Deezer sind pausiert. Alles andere funktioniert wie gewohnt.',
     nextTry: 'Downtify fragt Deezer um {time} erneut.',
     hide: 'Ausblenden',
+    useYouTube: 'YouTube Music für Bewertungen nutzen',
+    useYouTubeDone: 'Sternbewertungen nutzen jetzt YouTube Music',
   },
 }

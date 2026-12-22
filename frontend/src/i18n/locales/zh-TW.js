@@ -403,7 +403,7 @@ export default {
     startAgain: '重新開始',
     startTitle: '開始工作',
     ratingsHint:
-      '像 dztnr 一樣，依歌曲在 Deezer 上的熱門程度為 Navidrome 中的歌曲評 0–5 顆星。星等屬於設定中的 Navidrome 帳號。',
+      '依歌曲在 Deezer 或 YouTube Music 上的熱門程度為 Navidrome 中的歌曲評 0–5 顆星。星等屬於設定中的 Navidrome 帳號。',
     ratingsNeedNavidrome: '在設定中開啟 Navidrome 後才能為歌曲評星。',
     ratingsSaveFailed: '無法儲存評分選項',
     start: '開始',
@@ -2736,10 +2736,10 @@ export default {
     lyricsSyncedOnly: '僅限同步歌詞',
     lyricsSyncedOnlyHint:
       '略過沒有時間軸的歌詞，改問下一個來源。「升級音樂庫」也會把只有純文字歌詞的歌曲算作缺少歌詞。找到同步歌詞後會取代它們，檔案本身的標籤裡也會寫入。',
-    ratingsGroup: '來自 Deezer 的評分',
+    ratingsGroup: '星級評分',
     ratingsMoved: '已移到維護',
     ratingsMovedHint:
-      '用 Deezer 為歌曲評分現在在維護頁面有自己的面板，與其他資料庫工作放在一起。',
+      '星級評分現在在維護頁面有自己的面板，與其他資料庫工作放在一起。',
     ratingsOpenMaintenance: '開啟維護',
     loudnessMoved: '已移到維護',
     loudnessMovedHint:
@@ -2747,6 +2747,11 @@ export default {
     doctorMoved: '已移到維護',
     doctorMovedHint:
       '檢查音樂庫中的問題（重複、殘留檔案、損壞的歌曲）現在是維護頁面上的「醫生」區塊，位於其他音樂庫任務旁邊。',
+    ratingsSource: '熱門程度來源',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music 會將每首歌的播放次數與該藝人或專輯最熱門的歌曲比較。',
     ratingsRepeat: '重複',
     ratingsRepeatOff: '關閉',
     ratingsRepeatDaily: '每天',
@@ -2768,9 +2773,9 @@ export default {
     ratingsReading: '正在讀取你的 Navidrome 資料庫…',
     ratingsProgress: '{done} / {total} 首歌曲',
     ratingsLast:
-      '上次執行 {when}：已評分 {rated} 首，已略過 {skipped} 首，在 Deezer 上找不到 {notFound} 首',
+      '上次執行 {when}：已評分 {rated} 首，已略過 {skipped} 首，在 {source} 上找不到 {notFound} 首',
     ratingsLastPreview:
-      '預覽 {when}：將評分 {rated} 首，略過 {skipped} 首，在 Deezer 上找不到 {notFound} 首',
+      '預覽 {when}：將評分 {rated} 首，略過 {skipped} 首，在 {source} 上找不到 {notFound} 首',
     ratingsStopped: '已停止',
     ratingsNext: '下次執行 {when}',
     ratingsNextSoon: '下次執行將在一小時內',
@@ -2785,8 +2790,15 @@ export default {
     ratingsBusy: '已有評分作業正在執行。',
     ratingsColSong: '歌曲',
     ratingsColRank: 'Deezer 熱度',
+    ratingsColPlays: '播放次數',
+    ratingsConfirmTitle: '要重新為所有歌曲評分嗎？',
+    ratingsConfirmBody:
+      '「略過已有星級的歌曲」已關閉，因此你自己給的星級也會被取代。此操作無法復原。',
+    ratingsConfirmRun: '為所有歌曲評分',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music 沒有回應，或其回應無法讀取。已給的星級會保留，下次執行會從這次停下的地方繼續。',
     ratingsColStars: '星級',
-    ratingsUnmatched: '在 Deezer 上找不到（{count}）',
+    ratingsUnmatched: '在 {source} 上找不到（{count}）',
     ratingsFirstRows: '顯示前 {count} 首歌曲。',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -4689,8 +4701,10 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer 已關閉其公開 API',
-    body: 'Deezer 搜尋、排行榜、Deezer 連結、Deezer 藝人追蹤、來自 Deezer 的專輯曲目列表和星級評分已暫停。其他功能照常運作。',
+    body: 'Deezer 搜尋、排行榜、Deezer 連結、Deezer 藝人追蹤、來自 Deezer 的專輯曲目列表和來自 Deezer 的星級評分已暫停。其他功能照常運作。',
     nextTry: 'Downtify 將在 {time} 再次詢問 Deezer。',
     hide: '隱藏',
+    useYouTube: '改用 YouTube Music 評分',
+    useYouTubeDone: '星級評分現在使用 YouTube Music',
   },
 }

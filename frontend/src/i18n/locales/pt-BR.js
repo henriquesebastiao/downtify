@@ -429,7 +429,7 @@ export default {
     startAgain: 'Começar de novo',
     startTitle: 'Iniciar uma tarefa',
     ratingsHint:
-      'Dá às suas músicas no Navidrome de 0 a 5 estrelas conforme a popularidade no Deezer, como o dztnr. As estrelas pertencem à conta do Navidrome das Configurações.',
+      'Dá às suas músicas no Navidrome de 0 a 5 estrelas conforme a popularidade no Deezer ou no YouTube Music. As estrelas pertencem à conta do Navidrome das Configurações.',
     ratingsNeedNavidrome:
       'Ative o Navidrome nas Configurações para dar estrelas às suas músicas.',
     ratingsSaveFailed: 'Não foi possível salvar as opções de avaliação',
@@ -2905,10 +2905,10 @@ export default {
     lyricsSyncedOnly: 'Só letras sincronizadas',
     lyricsSyncedOnlyHint:
       'Ignora letras sem marcação de tempo e pergunta ao próximo provedor. Melhorar biblioteca passa a contar faixas só com letra simples como sem letra. A letra sincronizada então a substitui, também nas tags do próprio arquivo.',
-    ratingsGroup: 'Avaliações do Deezer',
+    ratingsGroup: 'Avaliações com estrelas',
     ratingsMoved: 'Movido para Manutenção',
     ratingsMovedHint:
-      'Avaliar suas músicas pelo Deezer agora tem um painel próprio na página Manutenção, ao lado das outras tarefas da biblioteca.',
+      'As avaliações com estrelas agora têm um painel próprio na página Manutenção, ao lado das outras tarefas da biblioteca.',
     ratingsOpenMaintenance: 'Abrir Manutenção',
     loudnessMoved: 'Movido para Manutenção',
     loudnessMovedHint:
@@ -2916,6 +2916,11 @@ export default {
     doctorMoved: 'Movido para Manutenção',
     doctorMovedHint:
       'A verificação de problemas da sua biblioteca (duplicatas, sobras, músicas com defeito) agora é a seção Doutor da página Manutenção, ao lado das outras tarefas da biblioteca.',
+    ratingsSource: 'Popularidade segundo',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'O YouTube Music compara as reproduções de cada música com as da mais ouvida do artista ou do álbum.',
     ratingsRepeat: 'Repetir',
     ratingsRepeatOff: 'Desligado',
     ratingsRepeatDaily: 'Todo dia',
@@ -2937,9 +2942,9 @@ export default {
     ratingsReading: 'Lendo sua biblioteca do Navidrome…',
     ratingsProgress: '{done} de {total} músicas',
     ratingsLast:
-      'Última execução {when}: {rated} avaliadas, {skipped} puladas, {notFound} não encontradas no Deezer',
+      'Última execução {when}: {rated} avaliadas, {skipped} puladas, {notFound} não encontradas no {source}',
     ratingsLastPreview:
-      'Prévia {when}: {rated} seriam avaliadas, {skipped} puladas, {notFound} não encontradas no Deezer',
+      'Prévia {when}: {rated} seriam avaliadas, {skipped} puladas, {notFound} não encontradas no {source}',
     ratingsStopped: 'Interrompida',
     ratingsNext: 'Próxima execução {when}',
     ratingsNextSoon: 'Próxima execução dentro de uma hora',
@@ -2954,8 +2959,15 @@ export default {
     ratingsBusy: 'Já há uma avaliação em andamento.',
     ratingsColSong: 'Música',
     ratingsColRank: 'Popularidade no Deezer',
+    ratingsColPlays: 'Reproduções',
+    ratingsConfirmTitle: 'Avaliar todas as músicas de novo?',
+    ratingsConfirmBody:
+      '“Pular músicas que já têm estrelas” está desligado, então as estrelas que você mesmo deu também serão substituídas. Não dá para desfazer.',
+    ratingsConfirmRun: 'Avaliar todas',
+    ratingsFailedYouTubeMusic:
+      'O YouTube Music não respondeu ou suas respostas não puderam ser lidas. As estrelas já dadas são mantidas, e a próxima execução continua de onde esta parou.',
     ratingsColStars: 'Estrelas',
-    ratingsUnmatched: 'Não encontradas no Deezer ({count})',
+    ratingsUnmatched: 'Não encontradas no {source} ({count})',
     ratingsFirstRows: 'Mostrando as primeiras {count} músicas.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -4980,8 +4992,10 @@ export default {
   },
   deezerClosed: {
     title: 'O Deezer fechou sua API pública',
-    body: 'A busca no Deezer, as paradas, os links do Deezer, o acompanhamento de artistas pelo Deezer, as listas de faixas de álbuns do Deezer e as notas em estrelas estão pausados. Todo o resto funciona normalmente.',
+    body: 'A busca no Deezer, as paradas, os links do Deezer, o acompanhamento de artistas pelo Deezer, as listas de faixas de álbuns do Deezer e as notas em estrelas do Deezer estão pausados. Todo o resto funciona normalmente.',
     nextTry: 'O Downtify vai perguntar ao Deezer de novo às {time}.',
     hide: 'Ocultar',
+    useYouTube: 'Usar o YouTube Music nas avaliações',
+    useYouTubeDone: 'As avaliações com estrelas agora usam o YouTube Music',
   },
 }

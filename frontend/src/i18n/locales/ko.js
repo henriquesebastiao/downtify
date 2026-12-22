@@ -421,7 +421,7 @@ export default {
     startAgain: '다시 시작',
     startTitle: '작업 시작',
     ratingsHint:
-      'dztnr처럼 Deezer 인기도에 따라 Navidrome의 노래에 별 0–5개를 줍니다. 별점은 설정의 Navidrome 계정에 저장됩니다.',
+      'Deezer 또는 YouTube Music 인기도에 따라 Navidrome의 노래에 별 0–5개를 줍니다. 별점은 설정의 Navidrome 계정에 저장됩니다.',
     ratingsNeedNavidrome: '노래에 별점을 주려면 설정에서 Navidrome을 켜세요.',
     ratingsSaveFailed: '별점 옵션을 저장하지 못했습니다',
     start: '시작',
@@ -2862,10 +2862,10 @@ export default {
     lyricsSyncedOnly: '싱크 가사만',
     lyricsSyncedOnlyHint:
       '타임스탬프가 없는 가사는 건너뛰고 다음 제공자에게 묻습니다. 라이브러리 업그레이드도 일반 가사만 있는 곡을 가사 없음으로 셉니다. 그런 곡은 동기화 가사로 바뀌며, 파일 자체의 태그에도 들어갑니다.',
-    ratingsGroup: 'Deezer 기반 별점',
+    ratingsGroup: '별점',
     ratingsMoved: '유지 관리로 옮겨짐',
     ratingsMovedHint:
-      'Deezer로 노래에 별점 주기는 이제 다른 라이브러리 작업과 함께 유지 관리 페이지에 자체 패널이 있습니다.',
+      '별점은 이제 다른 라이브러리 작업과 함께 유지 관리 페이지에 자체 패널이 있습니다.',
     ratingsOpenMaintenance: '유지 관리 열기',
     loudnessMoved: '유지 관리로 옮겨짐',
     loudnessMovedHint:
@@ -2873,6 +2873,11 @@ export default {
     doctorMoved: '유지 관리로 옮겨짐',
     doctorMovedHint:
       '라이브러리 문제 점검(중복, 남은 파일, 손상된 곡)은 이제 유지 관리 페이지의 닥터 섹션에서 다른 라이브러리 작업 옆에 있습니다.',
+    ratingsSource: '인기도 출처',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music은 각 곡의 재생 수를 아티스트나 앨범의 최고 인기곡과 비교합니다.',
     ratingsRepeat: '반복',
     ratingsRepeatOff: '끔',
     ratingsRepeatDaily: '매일',
@@ -2894,9 +2899,9 @@ export default {
     ratingsReading: 'Navidrome 라이브러리를 읽는 중…',
     ratingsProgress: '{total}곡 중 {done}곡',
     ratingsLast:
-      '마지막 실행 {when}: {rated}곡 평가, {skipped}곡 건너뜀, Deezer에서 {notFound}곡 찾지 못함',
+      '마지막 실행 {when}: {rated}곡 평가, {skipped}곡 건너뜀, {source}에서 {notFound}곡 찾지 못함',
     ratingsLastPreview:
-      '미리보기 {when}: {rated}곡 평가 예정, {skipped}곡 건너뜀, Deezer에서 {notFound}곡 찾지 못함',
+      '미리보기 {when}: {rated}곡 평가 예정, {skipped}곡 건너뜀, {source}에서 {notFound}곡 찾지 못함',
     ratingsStopped: '중지됨',
     ratingsNext: '다음 실행 {when}',
     ratingsNextSoon: '한 시간 안에 다음 실행',
@@ -2911,8 +2916,15 @@ export default {
     ratingsBusy: '별점 실행이 이미 진행 중입니다.',
     ratingsColSong: '곡',
     ratingsColRank: 'Deezer 인기도',
+    ratingsColPlays: '재생 수',
+    ratingsConfirmTitle: '모든 곡에 다시 별점을 줄까요?',
+    ratingsConfirmBody:
+      '‘별점이 있는 곡 건너뛰기’가 꺼져 있어 직접 준 별점도 바뀝니다. 되돌릴 수 없습니다.',
+    ratingsConfirmRun: '모든 곡 평가',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music이 응답하지 않았거나 응답을 읽을 수 없었습니다. 이미 준 별점은 유지되며, 다음 실행은 이번에 멈춘 곳부터 이어집니다.',
     ratingsColStars: '별점',
-    ratingsUnmatched: 'Deezer에서 찾지 못함 ({count})',
+    ratingsUnmatched: '{source}에서 찾지 못함 ({count})',
     ratingsFirstRows: '처음 {count}곡을 표시합니다.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -4906,8 +4918,10 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer가 공개 API를 닫았습니다',
-    body: 'Deezer 검색, 차트, Deezer 링크, Deezer 아티스트 감시, Deezer의 앨범 트랙 목록과 별점이 일시 중지되었습니다. 그 밖의 기능은 평소처럼 작동합니다.',
+    body: 'Deezer 검색, 차트, Deezer 링크, Deezer 아티스트 감시, Deezer의 앨범 트랙 목록과 Deezer 기반 별점이 일시 중지되었습니다. 그 밖의 기능은 평소처럼 작동합니다.',
     nextTry: 'Downtify가 {time}에 Deezer에 다시 요청합니다.',
     hide: '숨기기',
+    useYouTube: '별점에 YouTube Music 사용',
+    useYouTubeDone: '이제 별점에 YouTube Music을 사용합니다',
   },
 }

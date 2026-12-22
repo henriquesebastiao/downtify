@@ -433,7 +433,7 @@ export default {
     startAgain: 'Indítás újra',
     startTitle: 'Feladat indítása',
     ratingsHint:
-      '0–5 csillagot ad a dalaidnak a Navidrome-ban a Deezeren mért népszerűségük alapján, mint a dztnr. A csillagok a Beállításokban megadott Navidrome-fiókhoz tartoznak.',
+      '0–5 csillagot ad a dalaidnak a Navidrome-ban a Deezeren vagy a YouTube Musicon mért népszerűségük alapján. A csillagok a Beállításokban megadott Navidrome-fiókhoz tartoznak.',
     ratingsNeedNavidrome:
       'Kapcsold be a Navidrome-ot a Beállításokban, hogy csillagot adhass a dalaidnak.',
     ratingsSaveFailed: 'Nem sikerült menteni az értékelési beállításokat',
@@ -2908,10 +2908,10 @@ export default {
     lyricsSyncedOnly: 'Csak időzített dalszövegek',
     lyricsSyncedOnlyHint:
       'Az időbélyeg nélküli dalszövegeket kihagyja, és a következő szolgáltatót kérdezi. A Könyvtár feljavítása ekkor a csak sima szöveggel rendelkező számokat hiányzónak veszi. A szinkronizált szöveg ezután lecseréli, a fájl saját címkéiben is.',
-    ratingsGroup: 'Értékelések a Deezerről',
+    ratingsGroup: 'Csillagos értékelések',
     ratingsMoved: 'Átkerült a Karbantartásba',
     ratingsMovedHint:
-      'A dalok Deezer alapú értékelésének most saját panelje van a Karbantartás oldalon, a többi könyvtári feladat mellett.',
+      'A csillagos értékeléseknek most saját paneljük van a Karbantartás oldalon, a többi könyvtári feladat mellett.',
     ratingsOpenMaintenance: 'Karbantartás megnyitása',
     loudnessMoved: 'Átkerült a Karbantartásba',
     loudnessMovedHint:
@@ -2919,6 +2919,11 @@ export default {
     doctorMoved: 'Átkerült a Karbantartásba',
     doctorMovedHint:
       'A könyvtár hibáinak keresése (duplikátumok, maradványok, sérült dalok) mostantól a Doktor szakasz a Karbantartás oldalon, a többi könyvtári feladat mellett.',
+    ratingsSource: 'Népszerűség forrása',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'A YouTube Music minden dal lejátszásait az előadó vagy az album legnépszerűbb dalához hasonlítja.',
     ratingsRepeat: 'Ismétlés',
     ratingsRepeatOff: 'Ki',
     ratingsRepeatDaily: 'Naponta',
@@ -2940,9 +2945,9 @@ export default {
     ratingsReading: 'A Navidrome-könyvtár beolvasása…',
     ratingsProgress: '{done} / {total} dal',
     ratingsLast:
-      'Utolsó futtatás: {when}: {rated} értékelve, {skipped} kihagyva, {notFound} nem található a Deezeren',
+      'Utolsó futtatás: {when}: {rated} értékelve, {skipped} kihagyva, {notFound} nem található itt: {source}',
     ratingsLastPreview:
-      'Előnézet {when}: {rated} lenne értékelve, {skipped} kihagyva, {notFound} nem található a Deezeren',
+      'Előnézet {when}: {rated} lenne értékelve, {skipped} kihagyva, {notFound} nem található itt: {source}',
     ratingsStopped: 'Leállítva',
     ratingsNext: 'Következő futtatás: {when}',
     ratingsNextSoon: 'Következő futtatás egy órán belül',
@@ -2957,8 +2962,15 @@ export default {
     ratingsBusy: 'Már fut egy értékelés.',
     ratingsColSong: 'Dal',
     ratingsColRank: 'Deezer-népszerűség',
+    ratingsColPlays: 'Lejátszások',
+    ratingsConfirmTitle: 'Újraértékeled az összes dalt?',
+    ratingsConfirmBody:
+      '„A már csillagozott dalok kihagyása” ki van kapcsolva, ezért az általad adott csillagok is lecserélődnek. Ez nem vonható vissza.',
+    ratingsConfirmRun: 'Összes dal értékelése',
+    ratingsFailedYouTubeMusic:
+      'A YouTube Music nem válaszolt, vagy a válaszai nem voltak olvashatók. A már megadott csillagok megmaradnak, és a következő futtatás onnan folytatja, ahol ez megállt.',
     ratingsColStars: 'Csillagok',
-    ratingsUnmatched: 'Nem található a Deezeren ({count})',
+    ratingsUnmatched: 'Nem található itt: {source} ({count})',
     ratingsFirstRows: 'Az első {count} dal látható.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -4988,8 +5000,11 @@ export default {
   },
   deezerClosed: {
     title: 'A Deezer lezárta a nyilvános API-ját',
-    body: 'A Deezer-keresés, a toplisták, a Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    body: 'A Deezer-keresés, a toplisták, a Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a Deezer-alapú csillagos értékelés szünetel. Minden más a megszokott módon működik.',
     nextTry: 'A Downtify {time}-kor újra megkérdezi a Deezert.',
     hide: 'Elrejtés',
+    useYouTube: 'YouTube Music használata az értékelésekhez',
+    useYouTubeDone:
+      'A csillagos értékelések mostantól a YouTube Musicot használják',
   },
 }

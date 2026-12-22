@@ -440,7 +440,7 @@ export default {
     startAgain: 'Νέα εκκίνηση',
     startTitle: 'Έναρξη εργασίας',
     ratingsHint:
-      'Δίνει στα τραγούδια σου στο Navidrome 0–5 αστέρια ανάλογα με τη δημοφιλία τους στο Deezer, όπως το dztnr. Τα αστέρια ανήκουν στον λογαριασμό Navidrome των Ρυθμίσεων.',
+      'Δίνει στα τραγούδια σου στο Navidrome 0–5 αστέρια ανάλογα με τη δημοφιλία τους στο Deezer ή στο YouTube Music. Τα αστέρια ανήκουν στον λογαριασμό Navidrome των Ρυθμίσεων.',
     ratingsNeedNavidrome:
       'Ενεργοποίησε το Navidrome στις Ρυθμίσεις για να δίνεις αστέρια στα τραγούδια σου.',
     ratingsSaveFailed: 'Δεν ήταν δυνατή η αποθήκευση των επιλογών βαθμολογίας',
@@ -2948,10 +2948,10 @@ export default {
     lyricsSyncedOnly: 'Μόνο συγχρονισμένοι στίχοι',
     lyricsSyncedOnlyHint:
       'Παραλείπει στίχους χωρίς χρονοσημάνσεις και ρωτά τον επόμενο πάροχο. Η Αναβάθμιση βιβλιοθήκης μετρά τότε τα κομμάτια με απλούς στίχους ως χωρίς στίχους. Οι συγχρονισμένοι στίχοι τους αντικαθιστούν, και στα tags του ίδιου του αρχείου.',
-    ratingsGroup: 'Βαθμολογίες από το Deezer',
+    ratingsGroup: 'Βαθμολογίες με αστέρια',
     ratingsMoved: 'Μεταφέρθηκε στη Συντήρηση',
     ratingsMovedHint:
-      'Η βαθμολόγηση των τραγουδιών σου από το Deezer έχει πλέον δικό της πλαίσιο στη σελίδα Συντήρηση, δίπλα στις άλλες εργασίες βιβλιοθήκης.',
+      'Οι βαθμολογίες με αστέρια έχουν πλέον δικό τους πλαίσιο στη σελίδα Συντήρηση, δίπλα στις άλλες εργασίες βιβλιοθήκης.',
     ratingsOpenMaintenance: 'Άνοιγμα Συντήρησης',
     loudnessMoved: 'Μεταφέρθηκε στη Συντήρηση',
     loudnessMovedHint:
@@ -2959,6 +2959,11 @@ export default {
     doctorMoved: 'Μεταφέρθηκε στη Συντήρηση',
     doctorMovedHint:
       'Ο έλεγχος της βιβλιοθήκης σας για προβλήματα (διπλότυπα, υπολείμματα, χαλασμένα τραγούδια) είναι πλέον η ενότητα Γιατρός στη σελίδα Συντήρηση, δίπλα στις άλλες εργασίες βιβλιοθήκης.',
+    ratingsSource: 'Δημοφιλία από',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'Το YouTube Music συγκρίνει τις αναπαραγωγές κάθε τραγουδιού με το κορυφαίο τραγούδι του καλλιτέχνη ή του άλμπουμ.',
     ratingsRepeat: 'Επανάληψη',
     ratingsRepeatOff: 'Ανενεργό',
     ratingsRepeatDaily: 'Κάθε μέρα',
@@ -2980,9 +2985,9 @@ export default {
     ratingsReading: 'Ανάγνωση της βιβλιοθήκης σου στο Navidrome…',
     ratingsProgress: '{done} από {total} τραγούδια',
     ratingsLast:
-      'Τελευταία εκτέλεση {when}: {rated} βαθμολογήθηκαν, {skipped} παραλείφθηκαν, {notFound} δεν βρέθηκαν στο Deezer',
+      'Τελευταία εκτέλεση {when}: {rated} βαθμολογήθηκαν, {skipped} παραλείφθηκαν, {notFound} δεν βρέθηκαν στο {source}',
     ratingsLastPreview:
-      'Προεπισκόπηση {when}: {rated} θα βαθμολογούνταν, {skipped} παραλείφθηκαν, {notFound} δεν βρέθηκαν στο Deezer',
+      'Προεπισκόπηση {when}: {rated} θα βαθμολογούνταν, {skipped} παραλείφθηκαν, {notFound} δεν βρέθηκαν στο {source}',
     ratingsStopped: 'Διακόπηκε',
     ratingsNext: 'Επόμενη εκτέλεση {when}',
     ratingsNextSoon: 'Επόμενη εκτέλεση μέσα στην ώρα',
@@ -2997,8 +3002,15 @@ export default {
     ratingsBusy: 'Μια βαθμολόγηση εκτελείται ήδη.',
     ratingsColSong: 'Τραγούδι',
     ratingsColRank: 'Δημοφιλία στο Deezer',
+    ratingsColPlays: 'Αναπαραγωγές',
+    ratingsConfirmTitle: 'Να βαθμολογηθούν ξανά όλα τα τραγούδια;',
+    ratingsConfirmBody:
+      'Η «Παράλειψη τραγουδιών που έχουν αστέρια» είναι ανενεργή, οπότε θα αντικατασταθούν και τα αστέρια που έβαλες εσύ. Αυτό δεν αναιρείται.',
+    ratingsConfirmRun: 'Βαθμολόγηση όλων',
+    ratingsFailedYouTubeMusic:
+      'Το YouTube Music δεν απάντησε ή οι απαντήσεις του δεν μπορούσαν να διαβαστούν. Τα αστέρια που δόθηκαν ήδη μένουν και η επόμενη εκτέλεση συνεχίζει από εκεί που σταμάτησε αυτή.',
     ratingsColStars: 'Αστέρια',
-    ratingsUnmatched: 'Δεν βρέθηκαν στο Deezer ({count})',
+    ratingsUnmatched: 'Δεν βρέθηκαν στο {source} ({count})',
     ratingsFirstRows: 'Εμφανίζονται τα πρώτα {count} τραγούδια.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -5037,8 +5049,11 @@ export default {
   },
   deezerClosed: {
     title: 'Το Deezer έκλεισε το δημόσιο API του',
-    body: 'Η αναζήτηση στο Deezer, τα charts, οι σύνδεσμοι Deezer, η παρακολούθηση καλλιτεχνών μέσω Deezer, οι λίστες κομματιών άλμπουμ από το Deezer και οι βαθμολογίες με αστέρια είναι σε παύση. Όλα τα υπόλοιπα λειτουργούν κανονικά.',
+    body: 'Η αναζήτηση στο Deezer, τα charts, οι σύνδεσμοι Deezer, η παρακολούθηση καλλιτεχνών μέσω Deezer, οι λίστες κομματιών άλμπουμ από το Deezer και οι βαθμολογίες με αστέρια από το Deezer είναι σε παύση. Όλα τα υπόλοιπα λειτουργούν κανονικά.',
     nextTry: 'Το Downtify θα ρωτήσει ξανά το Deezer στις {time}.',
     hide: 'Απόκρυψη',
+    useYouTube: 'Χρήση του YouTube Music για τις βαθμολογίες',
+    useYouTubeDone:
+      'Οι βαθμολογίες με αστέρια χρησιμοποιούν πλέον το YouTube Music',
   },
 }

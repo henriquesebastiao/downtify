@@ -478,7 +478,7 @@ export default {
     startAgain: 'Запустить снова',
     startTitle: 'Запустить задачу',
     ratingsHint:
-      'Ставит вашим песням в Navidrome от 0 до 5 звёзд по их популярности в Deezer, как dztnr. Звёзды принадлежат аккаунту Navidrome из Настроек.',
+      'Ставит вашим песням в Navidrome от 0 до 5 звёзд по их популярности в Deezer или YouTube Music. Звёзды принадлежат аккаунту Navidrome из Настроек.',
     ratingsNeedNavidrome:
       'Включите Navidrome в Настройках, чтобы ставить песням звёзды.',
     ratingsSaveFailed: 'Не удалось сохранить настройки оценок',
@@ -3253,10 +3253,10 @@ export default {
     lyricsSyncedOnly: 'Только синхронизированные тексты',
     lyricsSyncedOnlyHint:
       'Пропускать тексты без временных меток и спрашивать следующего провайдера. Тогда «Обновление библиотеки» считает треки только с обычным текстом недостающими, и найденные синхронизированные тексты заменяют их, в том числе в тегах самого файла.',
-    ratingsGroup: 'Рейтинги из Deezer',
+    ratingsGroup: 'Звёздные оценки',
     ratingsMoved: 'Перенесено в Обслуживание',
     ratingsMovedHint:
-      'Оценки песен по Deezer теперь находятся на отдельной панели страницы «Обслуживание», рядом с другими задачами библиотеки.',
+      'Звёздные оценки теперь находятся на отдельной панели страницы «Обслуживание», рядом с другими задачами библиотеки.',
     ratingsOpenMaintenance: 'Открыть Обслуживание',
     loudnessMoved: 'Перенесено в Обслуживание',
     loudnessMovedHint:
@@ -3264,6 +3264,11 @@ export default {
     doctorMoved: 'Перенесено в Обслуживание',
     doctorMovedHint:
       'Проверка библиотеки на проблемы (дубликаты, остатки, повреждённые песни) теперь находится в разделе «Доктор» на странице «Обслуживание», рядом с другими задачами библиотеки.',
+    ratingsSource: 'Источник популярности',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      'YouTube Music сравнивает прослушивания каждой песни с самой популярной песней исполнителя или альбома.',
     ratingsRepeat: 'Повторять',
     ratingsRepeatOff: 'Выкл.',
     ratingsRepeatDaily: 'Каждый день',
@@ -3285,9 +3290,9 @@ export default {
     ratingsReading: 'Читаем вашу библиотеку Navidrome…',
     ratingsProgress: '{done} из {total} песен',
     ratingsLast:
-      'Последний запуск {when}: оценено {rated}, пропущено {skipped}, не найдено в Deezer {notFound}',
+      'Последний запуск {when}: оценено {rated}, пропущено {skipped}, не найдено в {source} {notFound}',
     ratingsLastPreview:
-      'Предпросмотр {when}: будет оценено {rated}, пропущено {skipped}, не найдено в Deezer {notFound}',
+      'Предпросмотр {when}: будет оценено {rated}, пропущено {skipped}, не найдено в {source} {notFound}',
     ratingsStopped: 'Остановлено',
     ratingsNext: 'Следующий запуск {when}',
     ratingsNextSoon: 'Следующий запуск — в течение часа',
@@ -3302,8 +3307,15 @@ export default {
     ratingsBusy: 'Расчёт рейтингов уже идёт.',
     ratingsColSong: 'Песня',
     ratingsColRank: 'Популярность в Deezer',
+    ratingsColPlays: 'Прослушивания',
+    ratingsConfirmTitle: 'Оценить все песни заново?',
+    ratingsConfirmBody:
+      '«Пропускать песни со звёздами» выключено, поэтому будут заменены и звёзды, которые вы поставили сами. Отменить это нельзя.',
+    ratingsConfirmRun: 'Оценить все песни',
+    ratingsFailedYouTubeMusic:
+      'YouTube Music не ответил, или его ответы не удалось прочитать. Уже поставленные звёзды сохраняются, а следующий запуск продолжит с того места, где остановился этот.',
     ratingsColStars: 'Звёзды',
-    ratingsUnmatched: 'Не найдено в Deezer ({count})',
+    ratingsUnmatched: 'Не найдено в {source} ({count})',
     ratingsFirstRows: 'Показаны первые {count} песен.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -5423,8 +5435,10 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer закрыл свой публичный API',
-    body: 'Поиск в Deezer, чарты, ссылки Deezer, отслеживание исполнителей через Deezer, списки треков альбомов из Deezer и звёздные оценки приостановлены. Всё остальное работает как обычно.',
+    body: 'Поиск в Deezer, чарты, ссылки Deezer, отслеживание исполнителей через Deezer, списки треков альбомов из Deezer и звёздные оценки по Deezer приостановлены. Всё остальное работает как обычно.',
     nextTry: 'Downtify снова спросит Deezer в {time}.',
     hide: 'Скрыть',
+    useYouTube: 'Использовать YouTube Music для оценок',
+    useYouTubeDone: 'Звёздные оценки теперь используют YouTube Music',
   },
 }

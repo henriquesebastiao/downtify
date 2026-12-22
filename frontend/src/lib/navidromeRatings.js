@@ -20,10 +20,31 @@ function failureText(failed) {
   const message = failed?.error?.message || ''
   if (code === 'deezer_unreachable') return t('settings.ratingsFailedDeezer')
   if (code === 'deezer_closed') return t('settings.ratingsFailedDeezerClosed')
+  if (code === 'youtube_music_unreachable') {
+    return t('settings.ratingsFailedYouTubeMusic')
+  }
   if (code === 'navidrome_failed') {
     return t('settings.ratingsFailedNavidrome', { message })
   }
   return t('settings.ratingsFailed', { message })
+}
+
+function sourceName(source) {
+  return t(
+    source === 'youtube_music'
+      ? 'settings.ratingsSourceYoutube_music'
+      : 'settings.ratingsSourceDeezer'
+  )
+}
+
+// Plays run into the billions, so they are shortened ("830M"); Deezer's
+// popularity is shown in full.
+function numberFormat(source) {
+  if (source !== 'youtube_music') return (n) => Number(n).toLocaleString()
+  const compact = new Intl.NumberFormat(currentLocale.value, {
+    notation: 'compact',
+  })
+  return (n) => compact.format(Number(n))
 }
 
 // What the settings page shows for a ratings status: the job in
@@ -32,8 +53,18 @@ function failureText(failed) {
 export function describeRatings({ job, last, nextRunAt }, now = Date.now()) {
   const running = job?.state === 'running'
   const progress = job?.progress || { done: 0, total: 0, step: '' }
+  // A result from before there was a choice came from Deezer.
+  const source = last?.result?.source || 'deezer'
   const view = {
     running,
+    source,
+    sourceName: sourceName(source),
+    numberHeading: t(
+      source === 'youtube_music'
+        ? 'settings.ratingsColPlays'
+        : 'settings.ratingsColRank'
+    ),
+    formatNumber: numberFormat(source),
     percent: progress.total ? (progress.done / progress.total) * 100 : 0,
     indeterminate: progress.step !== 'rating' || !progress.total,
     progressText: '',
@@ -65,6 +96,7 @@ export function describeRatings({ job, last, nextRunAt }, now = Date.now()) {
         rated: (result.rated ?? 0).toLocaleString(),
         skipped: (result.skipped ?? 0).toLocaleString(),
         notFound: (result.not_found ?? 0).toLocaleString(),
+        source: view.sourceName,
       }
     )
     view.lastText =
@@ -180,15 +212,33 @@ export function useNavidromeRatings(getOptions) {
   return { view, runError, starting, refresh, start, stop, dispose }
 }
 
-// The choices of the "Repeat" (`repeat`) or "Stars from" (`grading`)
-// option, labelled in the page's language.
+// The grading a run uses (grading_for in navidrome_ratings.py): YouTube
+// Music has no worldwide one, so it compares with the artist instead.
+export function shownGrading({ source, grading }) {
+  return source === 'youtube_music' && grading === 'absolute'
+    ? 'artist'
+    : grading
+}
+
+// A real run from YouTube Music over songs that have stars replaces the
+// ones set by hand too, so it is asked first.
+export function needsConfirm(options, preview) {
+  return !preview && options.source === 'youtube_music' && !options.skip_rated
+}
+
+// The choices of the "Popularity from" (`source`), "Repeat" (`repeat`)
+// or "Grading" (`grading`) option, labelled in the page's language.
 const RATING_CHOICES = {
   repeat: ['off', 'daily', 'weekly', 'monthly'],
   grading: ['absolute', 'artist', 'album'],
+  source: ['deezer', 'youtube_music'],
 }
-export function ratingChoices(option, t) {
-  const prefix = option === 'repeat' ? 'Repeat' : 'Grading'
-  return (RATING_CHOICES[option] || []).map((value) => ({
+export function ratingChoices(option, t, source = 'deezer') {
+  const prefix = option[0].toUpperCase() + option.slice(1)
+  const values = (RATING_CHOICES[option] || []).filter(
+    (value) => value !== 'absolute' || source !== 'youtube_music'
+  )
+  return values.map((value) => ({
     value,
     label: t(
       `settings.ratings${prefix}${value[0].toUpperCase()}${value.slice(1)}`

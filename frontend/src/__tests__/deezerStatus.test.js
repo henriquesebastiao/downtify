@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { deezerNotice, hiddenSince, hideNotice } from '../lib/deezerStatus'
+import {
+  deezerNotice,
+  hiddenSince,
+  hideNotice,
+  offerYouTubeRatings,
+} from '../lib/deezerStatus'
 
 const CLOSED = {
   closed: true,
@@ -59,5 +64,28 @@ describe('deezerNotice', () => {
     }
     expect(hiddenSince(broken)).toBe('')
     expect(() => hideNotice(CLOSED.since, broken)).not.toThrow()
+  })
+})
+
+describe('offerYouTubeRatings', () => {
+  const settings = (source, enabled = true) => ({
+    navidrome: { enabled },
+    navidrome_ratings: { source },
+  })
+
+  it('is for an admin whose Navidrome stars come from Deezer', () => {
+    const offer = (given) =>
+      offerYouTubeRatings({
+        admin: true,
+        loaded: true,
+        settings: settings('deezer'),
+        ...given,
+      })
+    expect(offer()).toBe(true)
+    expect(offer({ admin: false })).toBe(false)
+    expect(offer({ loaded: false })).toBe(false)
+    expect(offer({ settings: settings('youtube_music') })).toBe(false)
+    expect(offer({ settings: settings('deezer', false) })).toBe(false)
+    expect(offer({ settings: {} })).toBe(false)
   })
 })

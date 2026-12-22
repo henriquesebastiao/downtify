@@ -420,7 +420,7 @@ export default {
     startAgain: 'Start again',
     startTitle: 'Start a job',
     ratingsHint:
-      'Gives your songs in Navidrome 0–5 stars from how popular they are on Deezer, like dztnr. The stars belong to the Navidrome account in Settings.',
+      'Gives your songs in Navidrome 0–5 stars from how popular they are on Deezer or YouTube Music. The stars belong to the Navidrome account in Settings.',
     ratingsNeedNavidrome:
       'Turn on Navidrome in Settings to give your songs stars.',
     ratingsSaveFailed: "Couldn't save the ratings options",
@@ -2905,10 +2905,10 @@ export default {
     lyricsSyncedOnly: 'Time-synced lyrics only',
     lyricsSyncedOnlyHint:
       'Skip lyrics without timestamps and ask the next provider instead. Upgrade library then counts tracks with only plain lyrics as missing, and synced lyrics it finds replace them, in the file’s own tags too.',
-    ratingsGroup: 'Ratings from Deezer',
+    ratingsGroup: 'Star ratings',
     ratingsMoved: 'Moved to Maintenance',
     ratingsMovedHint:
-      'Rating your songs from Deezer now has its own panel on the Maintenance page, beside the other library jobs.',
+      'Star ratings now have their own panel on the Maintenance page, beside the other library jobs.',
     ratingsOpenMaintenance: 'Open Maintenance',
     loudnessMoved: 'Moved to Maintenance',
     loudnessMovedHint:
@@ -2916,6 +2916,11 @@ export default {
     doctorMoved: 'Moved to Maintenance',
     doctorMovedHint:
       'Checking your library for problems (duplicates, leftovers, broken songs) is now the Doctor section on the Maintenance page, beside the other library jobs.',
+    ratingsSource: 'Popularity from',
+    ratingsSourceDeezer: 'Deezer',
+    ratingsSourceYoutube_music: 'YouTube Music',
+    ratingsSourceHint:
+      "YouTube Music compares each song's plays with the artist's or album's top song.",
     ratingsRepeat: 'Repeat',
     ratingsRepeatOff: 'Off',
     ratingsRepeatDaily: 'Every day',
@@ -2937,9 +2942,9 @@ export default {
     ratingsReading: 'Reading your Navidrome library…',
     ratingsProgress: '{done} of {total} songs',
     ratingsLast:
-      'Last run {when}: {rated} rated, {skipped} skipped, {notFound} not found on Deezer',
+      'Last run {when}: {rated} rated, {skipped} skipped, {notFound} not found on {source}',
     ratingsLastPreview:
-      'Preview {when}: {rated} would be rated, {skipped} skipped, {notFound} not found on Deezer',
+      'Preview {when}: {rated} would be rated, {skipped} skipped, {notFound} not found on {source}',
     ratingsStopped: 'Stopped',
     ratingsNext: 'Next run {when}',
     ratingsNextSoon: 'Next run within the hour',
@@ -2954,8 +2959,15 @@ export default {
     ratingsBusy: 'A ratings run is already going.',
     ratingsColSong: 'Song',
     ratingsColRank: 'Deezer popularity',
+    ratingsColPlays: 'Plays',
+    ratingsConfirmTitle: 'Rate every song again?',
+    ratingsConfirmBody:
+      '"Skip songs that have stars" is off, so this also replaces the stars you set yourself. This can\'t be undone.',
+    ratingsConfirmRun: 'Rate every song',
+    ratingsFailedYouTubeMusic:
+      "YouTube Music didn't answer, or its answers couldn't be read. Stars already given are kept, and the next run carries on where this one stopped.",
     ratingsColStars: 'Stars',
-    ratingsUnmatched: 'Not found on Deezer ({count})',
+    ratingsUnmatched: 'Not found on {source} ({count})',
     ratingsFirstRows: 'Showing the first {count} songs.',
     navidromeTitle: 'Navidrome',
     navidromeHint:
@@ -4880,8 +4892,10 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer has closed its public API',
-    body: 'Deezer search, charts, Deezer links, Deezer artist watches, album tracklists from Deezer and star ratings are paused. Everything else works as usual.',
+    body: 'Deezer search, charts, Deezer links, Deezer artist watches, album tracklists from Deezer and star ratings from Deezer are paused. Everything else works as usual.',
     nextTry: 'Downtify asks Deezer again at {time}.',
     hide: 'Hide',
+    useYouTube: 'Use YouTube Music for ratings',
+    useYouTubeDone: 'Star ratings now use YouTube Music',
   },
 }
