@@ -413,6 +413,7 @@ export default {
     resumeQueue: '继续队列',
     pausedHint:
       '队列已暂停。正在运行的任务会完成，之后在你继续之前不会开始新任务。',
+    quietHold: '安静时段：定时任务等到 {time}。你自己启动的任务照常运行。',
     heldLowMemory: '暂缓：内存不足。内存够用时队列会继续。',
     nothingQueued: '没有正在运行或等待的任务。',
     next: '下一个',
@@ -2620,6 +2621,19 @@ export default {
     playlistCover: '保存播放列表封面',
     playlistCoverHint:
       '将播放列表专属封面保存到 .m3u 文件旁，媒体服务器即可显示封面而非通用图标。',
+    quietGroup: '安静时段',
+    quietGroupHint:
+      '每天的一段时间，自动任务在此期间等待，例如你在线看电影时。你自己启动的操作不受影响。',
+    quietOn: '启用安静时段',
+    quietTime: '时间',
+    quietTimeHint: '按服务器的本地时间。结束时间可以在午夜之后。',
+    quietFrom: '从',
+    quietUntil: '到',
+    quietWatches: '暂缓定时监控检查',
+    quietWatchesHint:
+      '不会开始新的检查，正在进行的检查也不会开始新歌曲。之后会继续。',
+    quietJobs: '暂缓定时维护任务',
+    quietJobsHint: '按计划启动的任务在队列中等待。已在运行的任务会继续。',
     pacingGroup: '下载节奏',
     parallel: '并行下载数',
     parallelHint: '同时下载或同步的歌曲数量。',

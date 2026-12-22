@@ -137,6 +137,15 @@ Alacsonyabb **Párhuzamos letöltések** értékkel kombinálva ez a fő eszköz
 
 Ugyanaz az ötlet, de a **[Meglévő zenei mappákra](external-library.md)** és nem a letöltésekre. A szinkronizálás a dalszövegeket, a hiányzó borítókat és a műfajt **[Párhuzamos letöltések](#parallel-downloads)** számú szám csoportjaiban keresi, majd annyi másodpercet vár a következő csoport előtt. Alapértelmezetten **0** (a lekérdezések továbbra is egyszerre futnak, a Párhuzamos letöltések továbbra is korlátozza őket). Nagy gyűjteménynél használj néhány másodpercet, hogy az LRCLIB, a borítóforrások és az iTunes ne kapjon mindent egyszerre.
 
+## Csendes órák
+
+A **Beállítások → Letöltések és fájlok** részben megadhatsz egy napi időszakot, amikor az automatikus munka vár, például amíg ugyanazon a kapcsolaton filmet streamelsz. Alapból **ki van kapcsolva**. A kezdet és a vég a szerver helyi ideje szerint értendő, és a vége éjfél utánra is eshet. Válaszd ki, mi várjon:
+
+- **Az ütemezett figyelés-ellenőrzések várjanak**: nem indul új ütemezett ellenőrzés, a futó pedig nem kezd új számba. A figyelések esedékesek maradnak, és a csendes órák után folytatódnak.
+- **Az ütemezett karbantartási feladatok várjanak**: az ütemezés által indított feladatok a [Karbantartás](maintenance.md) sorában várnak. A már futó feladat folytatódik.
+
+Amit te indítasz, az soha nem vár: beillesztett linkek, kézzel indított ellenőrzés, a Karbantartás oldalról indított feladatok és a letöltési sor. A kézzel bekapcsolt [Fókusz mód](maintenance.md#focus-mode) elsőbbséget élvez a csendes órákkal szemben. A [Spotify-kiegészítőn](spotify-companion.md) át olvasott listákat akkor ellenőrzi, amikor az elhozza őket, csendes órákban is.
+
 ## Borítók letöltése
 
 Azt szabályozza, hogy a Downtify beágyaz-e egyáltalán albumborítót. Alapértelmezetten be van kapcsolva. Kapcsold ki, hogy teljesen kihagyja a borítók lekérését — az összes többi címke (cím, előadó, album, év, dalszöveg) továbbra is normálisan beágyazódik, de a fájlok kisebbek lesznek és kicsit gyorsabban töltődnek le, mert a borítóképet soha nem kéri le és nem írja ki.

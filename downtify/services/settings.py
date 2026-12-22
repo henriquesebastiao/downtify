@@ -15,6 +15,7 @@ from fastapi import (
 )
 from loguru import logger
 
+from downtify.core import quiet_hours
 from downtify.downloads import music_video
 from downtify.downloads.downloader import (
     AUDIO_PROVIDERS,
@@ -149,6 +150,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Memory the heavy library jobs (Doctor, Library upgrade, loudness...)
     # share, in GB; 0 = work it out from the container's own limit.
     'memory_budget_gb': 0,
+    # A daily time when scheduled watch checks and maintenance jobs wait
+    # (downtify/core/quiet_hours.py).
+    'quiet_hours': dict(quiet_hours.DEFAULTS),
     'download_delay_seconds': 0,
     'download_retry_budget_minutes': 0,
     'max_track_duration_seconds': MAX_TRACK_DURATION_SECONDS,
@@ -307,6 +311,7 @@ _NESTED_SETTINGS = (
     'navidrome_ratings',
     'library_upgrade',
     'external_library',
+    'quiet_hours',
 )
 
 
@@ -632,6 +637,7 @@ def load_settings(path: Path) -> dict[str, Any]:
                 ),
             }
             merged['library_only'] = merged.get('library_only') is True
+            merged['quiet_hours'] = quiet_hours.clean(merged['quiet_hours'])
             merged['ui_language'] = clean_ui_language(merged['ui_language'])
             merged['external_library'] = effective_external_library(merged)
             # The music folders come from the running state.

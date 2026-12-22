@@ -52,6 +52,8 @@ Ceux-ci n’attendent **pas** et ne sont jamais retenus :
 - **Les téléchargements et les vérifications de suivi.** Un travail qui attend son tour ne ralentit ni n’arrête jamais un téléchargement, et **Mettre la file en pause** ne met pas les téléchargements en pause. Pour faire attendre les téléchargements, activez le [Mode Focus](#focus-mode).
 - **Les sauvegardes et la vérification Wanted.** Elles utilisent plus le réseau que la mémoire, et une sauvegarde ne doit jamais attendre derrière une longue analyse. Pendant qu’elles tournent, le panneau File d’attente les montre à part, sous **Tourne aussi, hors de la file**.
 
+Les travaux lancés par le programme attendent aussi pendant les [Heures calmes](download-settings.md#quiet-hours), si vous en avez défini. La file indique alors jusqu’à quand. Les travaux que vous lancez vous-même s’exécutent quand même.
+
 ## Mode Focus
 
 Le **Mode Focus**, en haut du panneau **File d’attente**, donne la priorité aux travaux de maintenance : les téléchargements normaux attendent que la file soit vide. Utilisez-le pour finir plus vite un gros travail. Il est désactivé tant que vous ne l’activez pas, et reste activé après un redémarrage. Il ne lance jamais de travail de lui-même, mais l’activer reprend une file en pause.

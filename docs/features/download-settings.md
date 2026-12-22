@@ -137,6 +137,15 @@ Combined with a lower **Parallel downloads** value, this is the main tool for av
 
 The same idea, for **[Existing music folders](external-library.md)** rather than downloads. Sync looks up lyrics, missing covers and genre in batches of **[Parallel downloads](#parallel-downloads)** tracks at a time, then waits this many seconds before the next batch. Default **0** (lookups keep running concurrently, still capped by Parallel downloads). Use a few seconds on a large collection so LRCLIB, cover sources and iTunes aren't hit all at once.
 
+## Quiet hours
+
+In **Settings → Downloads & files**, set a daily time when automatic work waits, for example while you stream films over the same connection. It is **off** by default. **From** and **Until** are the server's local time, and the end may be after midnight. Choose what waits:
+
+- **Hold scheduled watch checks**: no new scheduled check starts, and one that is running starts no new song. The watches stay due and carry on when quiet hours end.
+- **Hold scheduled maintenance jobs**: jobs the timetable starts wait in the [Maintenance](maintenance.md) queue. A job that is already running goes on.
+
+What you start yourself is never held: pasted links, **Check now**, jobs started from the Maintenance page, and the download queue. [Focus mode](maintenance.md#focus-mode), which you turn on by hand, goes before quiet hours. Playlists read through the [Spotify companion](spotify-companion.md) are checked when the companion brings them, also during quiet hours.
+
 ## Download cover art
 
 Controls whether Downtify embeds album art at all. On by default. Turn it off to skip fetching cover art entirely — every other tag (title, artist, album, year, lyrics) still embeds normally, but files end up smaller and download slightly faster since the cover image is never requested or written.

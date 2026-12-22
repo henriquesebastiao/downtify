@@ -38,7 +38,7 @@ from fastapi import (
 )
 from loguru import logger
 
-from downtify.core import backup
+from downtify.core import backup, quiet_hours
 from downtify.core.fs_suggest import suggest_directories
 from downtify.downloads import disk_guard, music_video
 from downtify.integrations import check as integration_check
@@ -290,6 +290,8 @@ async def update_settings_endpoint(
                 state.settings[key] = maintenance_slots.clamp(raw_value)
             elif key == 'min_free_space_gb':
                 state.settings[key] = disk_guard.min_free_gb({key: raw_value})
+            elif key == 'quiet_hours':
+                state.settings[key] = quiet_hours.clean(raw_value)
             elif key == 'memory_budget_gb':
                 state.settings[key] = memory.parse_budget_gb(raw_value)
             elif key == 'download_retry_budget_minutes':

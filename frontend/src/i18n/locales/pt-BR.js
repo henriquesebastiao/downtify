@@ -447,6 +447,8 @@ export default {
     resumeQueue: 'Retomar a fila',
     pausedHint:
       'Fila pausada. A tarefa em andamento termina e depois nada novo começa até você retomar.',
+    quietHold:
+      'Horário de silêncio: os trabalhos agendados esperam até {time}. Os que você inicia rodam mesmo assim.',
     heldLowMemory:
       'Retida: pouca memória. A fila continua quando a memória permitir.',
     nothingQueued: 'Nada em andamento nem na fila.',
@@ -2815,6 +2817,21 @@ export default {
     playlistCover: 'Salvar a capa da playlist',
     playlistCoverHint:
       'Grava a capa da própria playlist ao lado do .m3u, para os servidores de mídia mostrarem ela no lugar de um ícone genérico.',
+    quietGroup: 'Horário de silêncio',
+    quietGroupHint:
+      'Um horário diário em que o trabalho automático espera, por exemplo enquanto você assiste a filmes por streaming. O que você inicia nunca é retido.',
+    quietOn: 'Usar horário de silêncio',
+    quietTime: 'Horário',
+    quietTimeHint:
+      'No horário local do servidor. O fim pode ser depois da meia-noite.',
+    quietFrom: 'De',
+    quietUntil: 'Até',
+    quietWatches: 'Segurar as verificações agendadas',
+    quietWatchesHint:
+      'Nenhuma verificação nova começa, e a que está em andamento não inicia outra música. Depois elas continuam.',
+    quietJobs: 'Segurar os trabalhos de manutenção agendados',
+    quietJobsHint:
+      'Os trabalhos iniciados pelo agendamento esperam na fila. Um trabalho já em andamento continua.',
     pacingGroup: 'Ritmo',
     parallel: 'Downloads simultâneos',
     parallelHint:

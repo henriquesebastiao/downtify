@@ -29,7 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
 from pydantic import BaseModel
 
-from downtify.core import paths
+from downtify.core import paths, quiet_hours
 from downtify.discovery import artist_art_sharpen
 from downtify.doctor import ai as doctor_ai
 from downtify.integrations import notifications
@@ -108,12 +108,22 @@ def configure() -> Coordinator:
         settings=lambda: app_state.state.settings,
         emit=_emit,
         sustain_seconds=SUSTAIN_SECONDS,
+        quiet_until=_quiet_until,
     )
     coord.configure(paths.DATABASE_DIR / FILE_NAME)
     coordinator_module.coordinator = coord
     memory_guard.stats.configure(paths.DATABASE_DIR / memory_guard.FILE_NAME)
     memory_guard.guard = memory_guard.MemoryGuard(memory_guard.stats, _emit)
     return coord
+
+
+def _quiet_until() -> Optional[str]:
+    """When quiet hours let the scheduled jobs go. Focus, switched on by
+    hand to work the queue off, goes before them."""
+
+    if focus_module.focus.view()['on']:
+        return None
+    return quiet_hours.held_until(app_state.state.settings, 'jobs')
 
 
 def _emit(event: str, title: str, text: str) -> None:
@@ -475,6 +485,7 @@ def _view(
         ],
         'paused': raw['paused'],
         'held': raw['held'],
+        'quiet_until': raw['quiet_until'],
         'focus': focus_module.focus.view(),
         'running': running,
         'waiting': [

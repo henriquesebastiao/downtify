@@ -52,6 +52,8 @@ Bunlar **beklemez** ve asla geri tutulmaz:
 - **İndirmeler ve izleme kontrolleri.** Sırasını bekleyen bir iş bir indirmeyi asla yavaşlatmaz ya da durdurmaz, **Sırayı duraklat** da indirmeleri duraklatmaz. İndirmelerin beklemesini istiyorsan [Odak modunu](#focus-mode) aç.
 - **Yedekler ve Wanted kontrolü.** Bellekten çok ağı kullanırlar ve bir yedek asla uzun bir taramanın arkasında beklememelidir. Çalıştıkları sürece Sıra panelinde ayrı olarak, **Sıranın dışında da çalışıyor** altında görünürler.
 
+Zamanlayıcının başlattığı işler, ayarladıysan [Sessiz saatler](download-settings.md#quiet-hours) boyunca da bekler. Sıra, ne zamana kadar beklediğini gösterir. Kendi başlattığın işler yine çalışır.
+
 ## Odak modu
 
 **Sıra** panelinin en üstündeki **Odak modu**, bakım işlerine öncelik verir: normal indirmeler sıra boşalana kadar bekler. Büyük bir işin daha çabuk bitmesini istediğinde kullan. Sen açana kadar kapalıdır ve yeniden başlatmadan sonra açık kalır. Kendiliğinden hiçbir iş başlatmaz, ama açtığında duraklatılmış bir sıra yeniden çalışır.

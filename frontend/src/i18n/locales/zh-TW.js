@@ -420,6 +420,7 @@ export default {
     resumeQueue: '繼續佇列',
     pausedHint:
       '佇列已暫停。執行中的工作會完成，之後在你繼續之前不會開始新工作。',
+    quietHold: '安靜時段：排程工作等到 {time}。你自己啟動的工作照常執行。',
     heldLowMemory: '暫緩：記憶體不足。記憶體足夠時佇列會繼續。',
     nothingQueued: '沒有執行中或等待中的工作。',
     next: '下一個',
@@ -2650,6 +2651,19 @@ export default {
     playlistCover: '儲存播放清單封面',
     playlistCoverHint:
       '將播放清單自己的封面寫在 .m3u 旁邊，讓媒體伺服器顯示封面，而不是通用圖示。',
+    quietGroup: '安靜時段',
+    quietGroupHint:
+      '每天的一段時間，自動工作在此期間等待，例如你在線上看電影時。你自己啟動的操作不受影響。',
+    quietOn: '啟用安靜時段',
+    quietTime: '時間',
+    quietTimeHint: '依伺服器的當地時間。結束時間可以在午夜之後。',
+    quietFrom: '從',
+    quietUntil: '到',
+    quietWatches: '暫緩排程監控檢查',
+    quietWatchesHint:
+      '不會開始新的檢查，進行中的檢查也不會開始新歌曲。之後會繼續。',
+    quietJobs: '暫緩排程維護工作',
+    quietJobsHint: '依排程啟動的工作在佇列中等待。已在執行的工作會繼續。',
     pacingGroup: '下載節奏',
     parallel: '同時下載數',
     parallelHint: '同時下載或同步的歌曲數量。',

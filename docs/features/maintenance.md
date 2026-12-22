@@ -52,6 +52,8 @@ These do **not** wait, and are never held back:
 - **Downloads and watch checks.** A job waiting its turn never slows or stops a download, and **Pause queue** doesn't pause downloads. To make downloads wait, turn on [Focus mode](#focus-mode).
 - **Backups and the Wanted check.** They use the network more than memory, and a backup should never wait behind a long scan. While they run, the Queue panel lists them apart, under **Also running, outside the queue**.
 
+Jobs started by the timetable also wait during [Quiet hours](download-settings.md#quiet-hours), when you have set them. The Queue panel then says until when. Jobs you start yourself still run.
+
 ## Focus mode
 
 **Focus mode**, at the top of the **Queue** panel, gives the maintenance jobs the right of way: normal downloads wait until the queue is empty. Use it when you want a big job done sooner. It is off until you turn it on, and it stays on after a restart. It never starts a job by itself, but turning it on does resume a paused queue.

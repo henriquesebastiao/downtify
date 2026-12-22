@@ -52,6 +52,8 @@ Estas **não** esperam e nunca são seguradas:
 - **Downloads e verificações de acompanhamento.** Uma tarefa esperando a vez nunca deixa um download mais lento nem o para, e **Pausar a fila** não pausa os downloads. Para fazer os downloads esperarem, ligue o [Modo foco](#focus-mode).
 - **Backups e a verificação do Wanted.** Usam mais a rede do que a memória, e um backup nunca deveria esperar atrás de uma varredura longa. Enquanto rodam, o painel Fila mostra eles à parte, em **Também em andamento, fora da fila**.
 
+Os trabalhos iniciados pelo agendamento também esperam durante o [Horário de silêncio](download-settings.md#quiet-hours), se você tiver definido um. A fila mostra até quando. Os que você inicia rodam mesmo assim.
+
 ## Modo foco
 
 O **Modo foco**, no topo do painel **Fila**, dá preferência às tarefas de manutenção: os downloads normais esperam até a fila ficar vazia. Use quando quiser terminar uma tarefa grande mais cedo. Ele fica desligado até você ligar e continua ligado depois de um reinício. Nunca começa uma tarefa sozinho, mas ligar o modo retoma uma fila pausada.

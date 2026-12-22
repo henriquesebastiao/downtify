@@ -458,6 +458,8 @@ export default {
     resumeQueue: 'Warteschlange fortsetzen',
     pausedHint:
       'Warteschlange pausiert. Die laufende Aufgabe wird fertig, danach startet nichts Neues, bis du fortsetzt.',
+    quietHold:
+      'Ruhezeiten: Geplante Aufgaben warten bis {time}. Selbst gestartete Aufgaben laufen trotzdem.',
     heldLowMemory:
       'Angehalten: wenig Speicher. Die Warteschlange geht weiter, sobald der Speicher reicht.',
     nothingQueued: 'Es läuft und wartet nichts.',
@@ -2871,6 +2873,21 @@ export default {
     playlistCover: 'Playlist-Cover speichern',
     playlistCoverHint:
       'Speichere das Cover der Playlist neben der .m3u-Datei, damit Medienserver es statt eines Standardsymbols anzeigen.',
+    quietGroup: 'Ruhezeiten',
+    quietGroupHint:
+      'Eine tägliche Zeit, in der automatische Arbeit wartet, zum Beispiel während du Filme streamst. Was du selbst startest, wird nie angehalten.',
+    quietOn: 'Ruhezeiten verwenden',
+    quietTime: 'Zeit',
+    quietTimeHint:
+      'In der Ortszeit des Servers. Das Ende darf nach Mitternacht liegen.',
+    quietFrom: 'Von',
+    quietUntil: 'Bis',
+    quietWatches: 'Geplante Prüfungen der Beobachtungen anhalten',
+    quietWatchesHint:
+      'Es startet keine neue Prüfung, und eine laufende beginnt keinen neuen Titel. Danach geht es weiter.',
+    quietJobs: 'Geplante Wartungsaufgaben anhalten',
+    quietJobsHint:
+      'Vom Zeitplan gestartete Aufgaben warten in der Schlange. Eine laufende Aufgabe geht weiter.',
     pacingGroup: 'Drosselung',
     parallel: 'Parallele Downloads',
     parallelHint:

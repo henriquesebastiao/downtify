@@ -163,9 +163,13 @@ class Coordinator:
         clock: Callable[[], float] = time.monotonic,
         emit: Callable[[str, str, str], None] = notifications.emit,
         sustain_seconds: float = 0.0,
+        quiet_until: Callable[[], Optional[str]] = lambda: None,
     ) -> None:
         self._sources = sources
         self._settings = settings
+        #: When quiet hours end (``HH:MM``), while they hold the runs the
+        #: timetable asked for; None otherwise.
+        self._quiet_until = quiet_until
         self._read = read
         self._clock = clock
         self._emit = emit
@@ -499,8 +503,11 @@ class Coordinator:
         start: Optional[Callable[[], Any]],
     ) -> None:
         """A request joins *run*, a waiting run of its unique kind: what
-        it asked for is kept with the run's own (``spec.merge``)."""
+        it asked for is kept with the run's own (``spec.merge``). Someone
+        wants it now, so quiet hours no longer hold it."""
 
+        if run.pop('scheduled', None):
+            self._save()
         if spec.merge is None or options is None:
             return
         run['options'] = dict(
@@ -664,6 +671,8 @@ class Coordinator:
                 self._last_used, self._last_budget, self._clock()
             )
             run = self._new_run(kind, options)
+            if scheduled:
+                run['scheduled'] = True
             if (
                 not scheduled
                 and not self._paused
@@ -1109,12 +1118,18 @@ class Coordinator:
         #: Runs whose start was not ready: they keep their place in line
         #: and the runs behind them get their turn.
         skipped: set[str] = set()
+        quiet = self._quiet_until() is not None
         while True:
             with self._lock:
                 if self._paused or self._resume_pending():
                     return
                 run = next(
-                    (r for r in self._waiting if r['run_id'] not in skipped),
+                    (
+                        r
+                        for r in self._waiting
+                        if r['run_id'] not in skipped
+                        and not (quiet and r.get('scheduled'))
+                    ),
                     None,
                 )
                 if run is None or not self._free_slot(tasks, level):
@@ -1180,6 +1195,7 @@ class Coordinator:
     # -- reading ---------------------------------------------------------
 
     def view(self) -> dict:
+        quiet_until = self._quiet_until()
         with self._lock:
             running = []
             for run in self._running:
@@ -1203,6 +1219,10 @@ class Coordinator:
                 'level': self._level.level,
                 'paused': self._paused,
                 'held': self._level.level == 'hold' and bool(self._waiting),
+                #: Quiet hours hold a waiting run until then, else None.
+                'quiet_until': quiet_until
+                if any(r.get('scheduled') for r in self._waiting)
+                else None,
                 'used': self._last_used,
                 'budget': self._last_budget,
                 'slots': slots(

@@ -171,6 +171,8 @@ Sunucu izlemeyi ekledikten sonra düğme, aralığı ve seçenekleri değiştire
 
 Var olan bir çalma listesinin aralığını, kaldırıp yeniden eklemeden, izleyici kartından istediğiniz zaman değiştirebilirsiniz. Ya da birçok takibi tek seferde değiştirin: bkz. [Birçok takibi tek seferde değiştirme](#changing-many-watches-at-once).
 
+Zamanlanmış kontrolleri günün belirli saatlerinden uzak tutmak için şunu ayarla: [Sessiz saatler](download-settings.md#quiet-hours).
+
 ## İzlenen çalma listelerini yönetme
 
 Her sekme yalnızca kendi izleme türünü listeler. Listenin üstünde:

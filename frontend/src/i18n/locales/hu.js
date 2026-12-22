@@ -451,6 +451,8 @@ export default {
     resumeQueue: 'Sor folytatása',
     pausedHint:
       'A sor szünetel. A futó feladat befejeződik, utána semmi új nem indul, amíg nem folytatod.',
+    quietHold:
+      'Csendes órák: az ütemezett feladatok eddig várnak: {time}. Az általad indítottak futnak.',
     heldLowMemory:
       'Visszatartva: kevés a memória. A sor folytatódik, amint a memória engedi.',
     nothingQueued: 'Nem fut és nem vár semmi.',
@@ -2820,6 +2822,21 @@ export default {
     playlistCover: 'Lejátszási lista borítójának mentése',
     playlistCoverHint:
       'A lista saját borítóját a .m3u mellé írja, így a médiaszerverek azt mutatják egy általános ikon helyett.',
+    quietGroup: 'Csendes órák',
+    quietGroupHint:
+      'Napi időszak, amikor az automatikus munka vár, például amíg filmet streamelsz. Amit te indítasz, az soha nem vár.',
+    quietOn: 'Csendes órák használata',
+    quietTime: 'Időszak',
+    quietTimeHint:
+      'A szerver helyi ideje szerint. A vége éjfél utánra is eshet.',
+    quietFrom: 'Ettől',
+    quietUntil: 'Eddig',
+    quietWatches: 'Az ütemezett figyelés-ellenőrzések várjanak',
+    quietWatchesHint:
+      'Nem indul új ellenőrzés, a futó pedig nem kezd új számba. Utána folytatódnak.',
+    quietJobs: 'Az ütemezett karbantartási feladatok várjanak',
+    quietJobsHint:
+      'Az ütemezés által indított feladatok sorban várnak. A már futó feladat folytatódik.',
     pacingGroup: 'Ütemezés',
     parallel: 'Párhuzamos letöltések',
     parallelHint: 'Hány dal töltődik le vagy szinkronizálódik egyszerre.',

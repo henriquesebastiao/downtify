@@ -137,6 +137,15 @@ Combinada con un valor menor de **Descargas simultáneas**, es la herramienta pr
 
 La misma idea, pero para las **[Carpetas de música existentes](external-library.md)** en lugar de las descargas. La sincronización busca letras, portadas que faltan y género en lotes de **[Descargas simultáneas](#parallel-downloads)** canciones a la vez, y luego espera este número de segundos antes del siguiente lote. Por defecto **0** (las consultas siguen ejecutándose a la vez, aún limitadas por Descargas simultáneas). Usa unos segundos en una colección grande para que LRCLIB, las fuentes de portadas e iTunes no reciban todo de golpe.
 
+## Horas de silencio
+
+En **Ajustes → Descargas y archivos**, define un horario diario en el que el trabajo automático espera, por ejemplo mientras ves películas en streaming con la misma conexión. Está **desactivado** por defecto. **Desde** y **Hasta** usan la hora local del servidor, y el final puede ser después de medianoche. Elige qué espera:
+
+- **Retener las comprobaciones programadas**: no empieza ninguna comprobación programada nueva, y la que está en curso no inicia más canciones. Los seguimientos quedan pendientes y continúan cuando terminan las horas de silencio.
+- **Retener los trabajos de mantenimiento programados**: los trabajos que inicia el horario esperan en la fila de [Mantenimiento](maintenance.md). Uno que ya está en curso continúa.
+
+Lo que inicias tú nunca se retiene: enlaces pegados, **Comprobar ahora**, trabajos iniciados desde la página de Mantenimiento y la cola de descargas. El [modo de enfoque](maintenance.md#focus-mode), que activas a mano, tiene prioridad sobre las horas de silencio. Las playlists leídas con el [complemento de Spotify](spotify-companion.md) se comprueban cuando este las trae, también durante las horas de silencio.
+
 ## Descargar portadas
 
 Controla si Downtify incrusta la portada del álbum. Activado por defecto. Desactívalo para omitir por completo la búsqueda de portadas — el resto de etiquetas (título, artista, álbum, año, letra) se incrustan con normalidad, pero los archivos pesan menos y se descargan algo más rápido, ya que nunca se pide ni se escribe la imagen de portada.

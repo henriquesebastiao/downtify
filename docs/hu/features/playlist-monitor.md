@@ -171,6 +171,8 @@ Amint a szerver létrehozta a figyelést, a gomb a **Figyelő** oldalra mutató 
 
 Egy meglévő lejátszási lista intervallumát bármikor módosíthatod a figyelőkártyáról, eltávolítás és újbóli hozzáadás nélkül. Vagy egyszerre sok figyelésnél: lásd [Sok figyelés módosítása egyszerre](#changing-many-watches-at-once).
 
+Ha az ütemezett ellenőrzéseket bizonyos napszakoktól távol tartanád, állítsd be ezt: [Csendes órák](download-settings.md#quiet-hours).
+
 ## A figyelt lejátszási listák kezelése
 
 Minden fül csak a saját fajta figyeléseit listázza. A lista felett:

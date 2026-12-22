@@ -453,6 +453,8 @@ export default {
     resumeQueue: 'Reanudar la cola',
     pausedHint:
       'Cola en pausa. El trabajo en marcha termina y después no empieza nada nuevo hasta que la reanudes.',
+    quietHold:
+      'Horas de silencio: los trabajos programados esperan hasta las {time}. Los que inicias tú sí se ejecutan.',
     heldLowMemory:
       'Retenida: poca memoria. La cola sigue cuando la memoria lo permita.',
     nothingQueued: 'No hay nada en marcha ni en espera.',
@@ -2837,6 +2839,21 @@ export default {
     playlistCover: 'Guardar la portada de la playlist',
     playlistCoverHint:
       'Escribe la portada de la propia playlist junto a su .m3u, para que los servidores multimedia la muestren en vez de un icono genérico.',
+    quietGroup: 'Horas de silencio',
+    quietGroupHint:
+      'Un horario diario en el que el trabajo automático espera, por ejemplo mientras ves películas en streaming. Lo que inicias tú nunca se retiene.',
+    quietOn: 'Usar horas de silencio',
+    quietTime: 'Horario',
+    quietTimeHint:
+      'En la hora local del servidor. El final puede ser después de medianoche.',
+    quietFrom: 'Desde',
+    quietUntil: 'Hasta',
+    quietWatches: 'Retener las comprobaciones programadas',
+    quietWatchesHint:
+      'No empieza ninguna comprobación nueva, y la que está en curso no inicia más canciones. Después continúan.',
+    quietJobs: 'Retener los trabajos de mantenimiento programados',
+    quietJobsHint:
+      'Los trabajos que inicia el horario esperan en la fila. Uno que ya está en curso continúa.',
     pacingGroup: 'Ritmo',
     parallel: 'Descargas simultáneas',
     parallelHint: 'Cuántas canciones se descargan o sincronizan a la vez.',
