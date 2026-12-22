@@ -123,6 +123,12 @@ Aramadan önce Downtify, slskd’ye Soulseek’e giriş yapıp yapmadığını s
 
 Kuyruk bu şekilde duraklatılmışken Downtify her dakika slskd’ye sorar ve slskd yeniden giriş yapınca kuyruğu ikinci bir mesajla sürdürür. **İndirmeleri sürdür** (ya da **İndirmeleri duraklat**) düğmesine kendin basarsan kontrol sende olur: Downtify slskd’yi beklemeyi bırakır. Yeniden başlatmadan sonra kuyruk, sen sürdürene kadar duraklatılmış kalır. `0` bunu kapatır.
 
+### Aramaları sınırlama
+
+Soulseek sunucusu çok fazla arama yapan bir hesabı yaklaşık 30 dakika engelleyebilir. Bir parça sekiz veya daha fazla arama gerektirebilir; bu yüzden bir anda eklenen çok sayıda yeni [izlenen sanatçı](playlist-monitor.md) sunucunun kabul ettiğini fazlasıyla aşabilir.
+
+**220 saniyedeki arama sayısı** (Ayarlar → Ses kaynakları → slskd, varsayılan `34`), Downtify’ın bu sürede tüm indirmeler, izlemeler ve bakım işleri için toplam kaç arama başlatacağıdır. Sınırı aşan parça sırası gelene kadar **waiting to search** gösterir; sonraki kaynağa gönderilmez ve bekleme, parçanın süre sınırına sayılmaz. Büyük gruplar bu yüzden daha uzun sürer. `0` sınırı kapatır. slskd’nin kendisinde ya da onu kullanan başka bir programda yapılan aramalar sayılmaz: böyle aramalar varsa sayıyı düşürün.
+
 ### Dosyaları yerinde bırak
 
 **slskd dosyalarını yerinde bırak** açıkken (varsayılan) indirilen dosya slskd klasöründe kalır: Downtify üst verileri, kapağı ve sözleri doğrudan orada içine yazar ve kitaplıkta `slskd/…` yoluyla kaydeder. Kitaplık, oynatıcı ve M3U dosyaları bu yolu kullanır ve `/media/slskd/…` üzerinden sunulur.

@@ -123,6 +123,12 @@ Antes de buscar, Downtify pregunta a slskd si tiene sesión iniciada en Soulseek
 
 Mientras la cola está pausada así, Downtify pregunta a slskd cada minuto y reanuda la cola cuando slskd vuelve a iniciar sesión, con un segundo mensaje. Si pulsas tú **Reanudar descargas** (o **Pausar descargas**), tomas el control: Downtify deja de esperar a slskd. Tras un reinicio la cola sigue pausada hasta que la reanudes. `0` lo desactiva.
 
+### Limitar las búsquedas
+
+El servidor de Soulseek puede bloquear durante unos 30 minutos una cuenta que busca demasiado. Una canción puede necesitar ocho búsquedas o más, así que muchos [artistas vigilados](playlist-monitor.md) nuevos a la vez pueden superar con creces lo que acepta el servidor.
+
+**Búsquedas cada 220 segundos** (Ajustes → Fuentes de audio → slskd, `34` por defecto) es cuántas búsquedas inicia Downtify en ese tiempo, sumando todas las descargas, vigilancias y tareas de mantenimiento. Una canción por encima del límite muestra **waiting to search** hasta que le toca; no pasa a la siguiente fuente y la espera no cuenta para su límite de tiempo. Así, los lotes grandes tardan más. `0` desactiva el límite. Las búsquedas hechas en el propio slskd, o por otro programa que lo use, no se cuentan: baja el número si las hay.
+
 ### Dejar los archivos en su sitio
 
 Con **Dejar los archivos de slskd en su sitio** activado (lo predeterminado), el archivo descargado se queda en la carpeta de slskd: Downtify escribe allí mismo los metadatos, la portada y la letra y lo registra en la biblioteca con una ruta `slskd/…`. La Biblioteca, el reproductor y los archivos M3U usan esa ruta, y se sirve a través de `/media/slskd/…`.

@@ -2575,6 +2575,9 @@ export default {
     slskdFolder: 'slskd download folder',
     slskdFolderHint: 'The path inside the Downtify container, not on the host.',
     slskdQueuedTimeout: 'Queued timeout',
+    slskdSearchLimit: 'Searches per 220 seconds',
+    slskdSearchLimitHint:
+      'How many Soulseek searches may start within 220 seconds, for all downloads and maintenance jobs together. Soulseek can cut off an account that searches too much, for about 30 minutes. Songs over the limit wait for their turn. 0 means no limit.',
     slskdOutagePause: 'Pause downloads when slskd is down',
     slskdOutagePauseHint:
       'After this many songs in a row that slskd could not search for (offline, or cut off from the Soulseek network), the queue pauses instead of fetching them from YouTube, and the notification channels hear about it. It resumes by itself once slskd is back. 0 turns this off.',

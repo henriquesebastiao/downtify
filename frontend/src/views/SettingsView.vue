@@ -272,6 +272,14 @@
                     min="0"
                     max="1000"
                   />
+                  <UiInput
+                    v-model="s.slskd.search_limit"
+                    :label="t('settings.slskdSearchLimit')"
+                    :hint="t('settings.slskdSearchLimitHint')"
+                    type="number"
+                    min="0"
+                    max="1000"
+                  />
                 </div>
                 <div class="px-5 py-4">
                   <ConnectionTest

@@ -15,6 +15,7 @@ from downtify.library import name_index as library_name_index
 from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
 from downtify.sources import slskd as slskd_provider
+from downtify.sources import slskd_search_limit
 from downtify.sources.ytdlp import cookie_refresh
 
 
@@ -35,6 +36,15 @@ def _offline_metadata_lookups(monkeypatch):
     monkeypatch.setattr(
         downloader_mod.cover_sources, '_source_url', lambda *a, **k: ''
     )
+
+
+@pytest.fixture(autouse=True)
+def _no_searches_counted():
+    """Soulseek searches are counted for the whole process
+    (``slskd_search_limit``): start each test at none, so no test waits
+    for the searches of the ones before it."""
+
+    slskd_search_limit.limit.reset()
 
 
 @pytest.fixture(autouse=True)

@@ -71,6 +71,7 @@ const settings = ref({
     search_poll_seconds: 15,
     download_attempts: 5,
     outage_pause_after: 25,
+    search_limit: 34,
     poll_interval_seconds: 5,
     poll_max_attempts: 60,
     download_timeout_seconds: 600,
