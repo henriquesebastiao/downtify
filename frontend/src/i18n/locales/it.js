@@ -1977,6 +1977,7 @@ export default {
     filterPlaylists: 'Playlist',
     filterArtists: 'Artisti',
     filterWanted: 'Mancanti',
+    filterCalendar: 'Calendario',
     wantedSummary: 'Mancanti: {songs} in {releases}',
     wantedSongs: { one: '{count} brano', other: '{count} brani' },
     wantedReleases: { one: '{count} uscita', other: '{count} uscite' },
@@ -2202,6 +2203,21 @@ export default {
       off: 'Disattivata',
       not_own: 'Partecipazione o bootleg',
     },
+  },
+  releaseCalendar: {
+    previous: 'Mese precedente',
+    next: 'Mese successivo',
+    today: 'Questo mese',
+    all: 'Tutto ciò che pubblicano',
+    wholeMonth: 'Mostra tutto il mese',
+    sometime: '{when}, data esatta non ancora nota',
+    empty: 'Nessuna uscita questo mese.',
+    jump: 'Prossima: {month}',
+    noWatches: 'Nessun artista seguito',
+    noWatchesBody:
+      'Segui degli artisti nella scheda Artisti: qui compare ciò che hanno pubblicato e annunciato.',
+    musicbrainzOff:
+      'MusicBrainz è disattivato: qui possono mancare album annunciati. Attiva “{setting}” nelle Impostazioni.',
   },
   reconcile: {
     heldTitle: '{count} brani scaricati mancano dalle cartelle della libreria',

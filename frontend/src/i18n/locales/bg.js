@@ -1939,6 +1939,7 @@ export default {
     filterPlaylists: 'Плейлисти',
     filterArtists: 'Изпълнители',
     filterWanted: 'Търсени',
+    filterCalendar: 'Календар',
     wantedSummary: 'Липсват: {songs} в {releases}',
     wantedSongs: { one: '{count} песен', other: '{count} песни' },
     wantedReleases: { one: '{count} издание', other: '{count} издания' },
@@ -2161,6 +2162,21 @@ export default {
       off: 'Изключено',
       not_own: 'Гостуване или бутлег',
     },
+  },
+  releaseCalendar: {
+    previous: 'Предишен месец',
+    next: 'Следващ месец',
+    today: 'Този месец',
+    all: 'Всичко, което издават',
+    wholeMonth: 'Показване на целия месец',
+    sometime: '{when}, още няма точна дата',
+    empty: 'Няма издания този месец.',
+    jump: 'Следващо: {month}',
+    noWatches: 'Още не следите изпълнители',
+    noWatchesBody:
+      'Последвайте изпълнители в раздела „Изпълнители“: тук се показва какво са издали и обявили.',
+    musicbrainzOff:
+      'MusicBrainz е изключен, затова тук може да липсват обявени албуми. Включете „{setting}“ в Настройки.',
   },
   reconcile: {
     heldTitle: '{count} изтеглени песни липсват в папките на библиотеката',

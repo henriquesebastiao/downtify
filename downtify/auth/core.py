@@ -1072,6 +1072,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # What the artist watches still miss (own watches; every one for
         # an admin).
         (_READ, r'^/api/monitor/wanted(/job)?$', USER),
+        # What they released and have announced, by date (same watches).
+        (_READ, r'^/api/monitor/calendar$', USER),
         (
             _m('POST'),
             r'^/api/monitor/wanted/(check-all|download-all|stop)$',

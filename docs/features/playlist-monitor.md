@@ -399,6 +399,14 @@ A release with the **Not checked yet** badge is one whose track list hasn't been
 
 Only one of the two runs at a time, and another account's run blocks yours too. You see the progress of your own run (an admin sees any), and both are blocked in library-only mode. The progress line counts the artist in progress ("Checking 1 of 87: Ace") and reads "Stopping…" after **Stop** until the run has ended.
 
+### Calendar
+
+The **Calendar** tab of the Monitor page shows what your watched artists released and have announced, a month at a time. The month's grid marks the days something comes out (a phone gets the list alone). Below it, each release is listed under its day with its cover, its type, a link to the artist's watch and what the library has of it: **Complete**, **Partly**, **To download**, or **Coming** with its date. Click a day to list that day alone, and use the arrows to change month. An album announced with only a month or a year is listed below the days, as having no exact date yet.
+
+It lists what your watches download, what the library already has something of and what you switched off. **Everything they release** adds the rest, such as a live album or a type the watch doesn't download. The switch next to a release is the one on the [artist's page](#an-artists-releases): turn it off to skip an album before it is out.
+
+Nothing is fetched to show it. It reads what each watch's last check found, so a new announcement appears after the next one. Only a release with a date can be on a calendar: MusicBrainz and Deezer give dates, YouTube Music alone doesn't, so keep **Artist Watch also reads MusicBrainz** on in **Settings**. Paused watches are left out, and an admin sees everyone's artists.
+
 ## Where a song came from
 
 **Where it came from** in a song's menu (anywhere in the Library) tells which watch first downloaded it, when, and with which provider — **First check** when it came with the watch's backfill — and lists every watch that holds it now, each with its id, owner (for an admin), when it got the song and how: **Downloaded it**, **Already in library** or **Before tracking**. It's one file: watches that share a song all point at the same copy.

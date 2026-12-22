@@ -379,6 +379,14 @@ Un lanzamiento con la insignia **Sin comprobar todavía** es uno cuya lista de p
 
 Solo se ejecuta uno de los dos a la vez, y la ejecución de otra cuenta también bloquea la tuya. Ves el progreso de tu propia ejecución (un administrador ve cualquiera), y ambos están bloqueados en el modo solo biblioteca. La línea de progreso cuenta al artista en curso («Comprobando 1 de 87: Ace») y muestra «Deteniendo…» tras **Detener** hasta que termina la ejecución.
 
+### Calendario
+
+La pestaña **Calendario** de la página Monitor muestra, mes a mes, lo que tus artistas seguidos han publicado y anunciado. La cuadrícula del mes marca los días en que sale algo (en un teléfono solo se ve la lista). Debajo, cada lanzamiento aparece en su día con su portada, su tipo, un enlace al seguimiento del artista y lo que la biblioteca tiene de él: **Completo**, **En parte**, **Por descargar** o **Sale el** con su fecha. Haz clic en un día para ver solo ese y cambia de mes con las flechas. Un álbum anunciado solo con el mes o el año aparece debajo de los días, sin fecha exacta.
+
+Lista lo que tus seguimientos descargan, aquello de lo que la biblioteca ya tiene algo y lo que has desactivado. **Todo lo que publican** añade el resto, como un disco en directo o un tipo que el seguimiento no descarga. El interruptor junto a un lanzamiento es el de la [página del artista](#an-artists-releases): apágalo para saltarte un álbum antes de que salga.
+
+No se consulta nada para mostrarlo. Lee lo que encontró la última comprobación de cada seguimiento, así que un anuncio nuevo aparece tras la siguiente. Solo un lanzamiento con fecha puede estar en un calendario: MusicBrainz y Deezer dan fechas, YouTube Music por sí solo no; deja activado **La vigilancia de artistas también lee MusicBrainz** en **Ajustes**. Los seguimientos en pausa no aparecen, y un administrador ve los artistas de todos.
+
 ## De dónde viene una canción
 
 **De dónde viene** en el menú de una canción (en cualquier lugar de la Biblioteca) dice qué vigilancia la descargó primero, cuándo y con qué proveedor — **Primera comprobación** si llegó con la primera comprobación — y lista todas las vigilancias que la tienen ahora, cada una con su id, dueño (para un admin), cuándo recibió la canción y cómo: **La descargó**, **Ya en la biblioteca** o **Antes del registro**. Es un solo archivo: las vigilancias que comparten una canción apuntan todas a la misma copia.

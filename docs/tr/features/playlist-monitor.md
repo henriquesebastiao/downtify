@@ -379,6 +379,14 @@ Bir yayının yanındaki anahtar, Lidarr’ın albüm başına izlemesi gibi tak
 
 İkisinden yalnızca biri aynı anda çalışır ve başka bir hesabın çalıştırması sizinkini de engeller. Kendi çalıştırmanızın ilerlemesini görürsünüz (yönetici herhangi birini görür); yalnızca kitaplık kipinde ikisi de engellenir. İlerleme satırı sürmekte olan sanatçıyı da sayar („Kontrol ediliyor 1/87: Ace“) ve **Durdur**dan sonra çalıştırma bitene kadar „Durduruluyor…“ yazar.
 
+### Takvim
+
+İzleme sayfasının **Takvim** sekmesi, takip ettiğiniz sanatçıların yayımladıklarını ve duyurduklarını ay ay gösterir. Ayın ızgarası, bir şeyin çıktığı günleri işaretler (telefonda yalnızca liste görünür). Altında her yayın kendi gününde kapağı, türü, sanatçının takibine bağlantısı ve kitaplıkta ondan ne olduğuyla listelenir: **Tamam**, **Kısmen**, **İndirilecek** ya da tarihiyle birlikte **çıkıyor**. Yalnızca bir günü listelemek için o güne tıklayın, ay değiştirmek için okları kullanın. Yalnızca ayı veya yılı duyurulan bir albüm, kesin tarihi olmadan günlerin altında listelenir.
+
+Takiplerinizin indirdiklerini, kitaplıkta bir kısmı zaten olanları ve kapattıklarınızı listeler. **Yayımladıkları her şey** gerisini de ekler; örneğin bir konser albümünü ya da takibin indirmediği bir türü. Yayının yanındaki anahtar [sanatçının sayfasındakiyle](#an-artists-releases) aynıdır: bir albümü çıkmadan önce atlamak için kapatın.
+
+Göstermek için hiçbir şey indirilmez veya sorgulanmaz. Her takibin son denetiminde bulunanları okur; bu yüzden yeni bir duyuru bir sonraki denetimden sonra görünür. Yalnızca tarihi olan bir yayın takvimde yer alabilir: tarihleri MusicBrainz ve Deezer verir, YouTube Music tek başına vermez; bu yüzden **Ayarlar**’da **Sanatçı İzleme MusicBrainz'i de okur** seçeneğini açık tutun. Duraklatılmış takipler dışarıda kalır, yönetici ise herkesin sanatçılarını görür.
+
 ## Bir şarkının nereden geldiği
 
 Kitaplığın herhangi bir yerinde bir şarkının menüsündeki **Nereden geldi**, onu ilk hangi izlemenin, ne zaman ve hangi sağlayıcıyla indirdiğini — ilk kontrolle geldiyse **İlk kontrol** — söyler ve şu anda onu tutan her izlemeyi kimliği, sahibi (yönetici için), şarkıyı ne zaman ve nasıl aldığıyla listeler: **İndirdi**, **Zaten kitaplıkta** ya da **Kayıttan önce**. Tek bir dosyadır: bir şarkıyı paylaşan izlemelerin hepsi aynı kopyayı gösterir.

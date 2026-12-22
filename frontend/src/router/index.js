@@ -100,7 +100,7 @@ export const routes = [
     component: () => import('/src/views/WatchView.vue'),
   },
   {
-    path: '/monitor/:tab(playlists|artists|wanted)?',
+    path: '/monitor/:tab(playlists|artists|wanted|calendar)?',
     name: 'Monitor',
     // Switching tabs keeps the page (and what was typed in it).
     meta: { viewKey: 'monitor' },

@@ -379,6 +379,14 @@ Eine Veröffentlichung mit dem Zeichen **Noch nicht geprüft** hat eine Titellis
 
 Nur eines von beiden läuft gleichzeitig, und der Lauf eines anderen Kontos blockiert deinen ebenfalls. Du siehst den Fortschritt deines eigenen Laufs (ein Admin sieht jeden), und im reinen Bibliotheksmodus sind beide gesperrt. Die Fortschrittszeile zählt den Künstler in Arbeit mit („Prüfe 1 von 87: Ace“) und zeigt nach **Stopp** „Stoppe …“, bis der Lauf beendet ist.
 
+### Kalender
+
+Der Tab **Kalender** der Monitor-Seite zeigt Monat für Monat, was deine beobachteten Künstler veröffentlicht und angekündigt haben. Das Monatsraster markiert die Tage, an denen etwas erscheint (auf dem Handy gibt es nur die Liste). Darunter steht jede Veröffentlichung unter ihrem Tag, mit Cover, Typ, einem Link zur Beobachtung des Künstlers und dem, was die Bibliothek davon hat: **Vollständig**, **Teilweise**, **Herunterzuladen** oder **Erscheint** mit dem Datum. Klicke auf einen Tag, um nur diesen aufzulisten, und wechsle den Monat mit den Pfeilen. Ein Album, für das nur ein Monat oder ein Jahr angekündigt ist, steht unter den Tagen, ohne genaues Datum.
+
+Aufgelistet wird, was deine Beobachtungen herunterladen, wovon die Bibliothek schon etwas hat und was du ausgeschaltet hast. **Alles, was sie veröffentlichen** nimmt den Rest dazu, etwa ein Live-Album oder einen Typ, den die Beobachtung nicht herunterlädt. Der Schalter neben einer Veröffentlichung ist derselbe wie auf der [Seite des Künstlers](#an-artists-releases): Schalte ihn aus, um ein Album schon vor dem Erscheinen zu überspringen.
+
+Für die Anzeige wird nichts abgerufen. Sie liest, was die letzte Prüfung jeder Beobachtung gefunden hat; eine neue Ankündigung erscheint also nach der nächsten. Nur eine Veröffentlichung mit Datum kann im Kalender stehen: MusicBrainz und Deezer liefern Daten, YouTube Music allein nicht. Lass deshalb **Künstlerbeobachtung liest auch MusicBrainz** in den **Einstellungen** an. Pausierte Beobachtungen fehlen, und ein Admin sieht die Künstler aller.
+
 ## Woher ein Titel kommt
 
 **Woher er kommt** im Menü eines Titels (überall in der Bibliothek) sagt, welche Beobachtung ihn zuerst heruntergeladen hat, wann und mit welchem Anbieter — **Erste Prüfung**, wenn er mit der ersten Prüfung kam — und listet jede Beobachtung auf, die ihn jetzt hat, jeweils mit Id, Besitzer (für einen Admin), wann sie den Titel bekam und wie: **Hat ihn geladen**, **Schon in der Bibliothek** oder **Vor der Erfassung**. Es ist eine Datei: Beobachtungen, die einen Titel teilen, zeigen alle auf dieselbe Kopie.

@@ -149,8 +149,15 @@ function wantedStop() {
   return API.post('/api/monitor/wanted/stop')
 }
 
+// The Calendar tab: the watched artists' dated releases, from `start` to
+// `end` (both optional).
+function getReleaseCalendar(params = {}) {
+  return API.get('/api/monitor/calendar', { params })
+}
+
 export default {
   artistSuggestions,
+  getReleaseCalendar,
   getWanted,
   getWantedJob,
   wantedCheckAll,

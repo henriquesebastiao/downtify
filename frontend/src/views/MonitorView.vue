@@ -4,7 +4,7 @@
   >
     <PageHeader :title="t('monitor.title')" :subtitle="t('monitor.subtitle')">
       <UiButton
-        v-if="tab !== 'wanted' && enabledInTab.length"
+        v-if="listTab && enabledInTab.length"
         variant="ghost"
         icon="retry"
         :loading="checkingAll"
@@ -20,7 +20,7 @@
     <ReconcileSummary />
 
     <form
-      v-if="tab !== 'wanted'"
+      v-if="listTab"
       ref="watchForm"
       class="flex flex-col gap-2 rounded-panel border border-line-2 bg-surface p-2 sm:flex-row sm:items-center"
       @submit.prevent="add"
@@ -100,7 +100,7 @@
     </p>
 
     <p
-      v-if="tab !== 'wanted'"
+      v-if="listTab"
       class="flex items-start gap-2 text-[13px] text-pretty text-muted"
     >
       <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />{{
@@ -109,7 +109,7 @@
     </p>
 
     <UiSkeletonRows
-      v-if="tab !== 'wanted' && loading && !items.length"
+      v-if="listTab && loading && !items.length"
       :count="4"
       cover="size-12"
       :round="tab === 'artist'"
@@ -119,13 +119,13 @@
     />
 
     <UiEmpty
-      v-else-if="tab !== 'wanted' && !inTab.length"
+      v-else-if="listTab && !inTab.length"
       :icon="tab === 'artist' ? 'user' : 'playlist'"
       :title="copy.emptyTitle"
       :body="copy.emptyBody"
     />
 
-    <template v-else-if="tab !== 'wanted'">
+    <template v-else-if="listTab">
       <!-- How far the tab's watches have got, all together. -->
       <section
         class="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-panel border border-line-2 bg-surface px-4 py-4"
@@ -756,6 +756,9 @@
     <!-- Everything the watched artists are missing. -->
     <WantedReleases v-if="tab === 'wanted'" @totals="wantedCount = $event" />
 
+    <!-- What they released and have announced, by date. -->
+    <ReleaseCalendar v-if="tab === 'calendar'" />
+
     <ArtistSuggestions
       v-if="tab === 'artist' && listed"
       :revision="watchesRevision"
@@ -812,6 +815,7 @@ import ReleaseFilters from '/src/components/monitor/ReleaseFilters.vue'
 import ArtistSuggestions from '/src/components/monitor/ArtistSuggestions.vue'
 import ArtistNameSearch from '/src/components/monitor/ArtistNameSearch.vue'
 import SpotifyUserLinkDialog from '/src/components/monitor/SpotifyUserLinkDialog.vue'
+import ReleaseCalendar from '/src/components/monitor/ReleaseCalendar.vue'
 import WantedReleases from '/src/components/monitor/WantedReleases.vue'
 import WatchEditDialog from '/src/components/monitor/WatchEditDialog.vue'
 import WatchSourceBadge from '/src/components/monitor/WatchSourceBadge.vue'
@@ -948,7 +952,7 @@ const progressTimer = setInterval(() => {
 onBeforeUnmount(() => clearInterval(progressTimer))
 
 const tabProgress = computed(() =>
-  tab.value === 'wanted' ? null : progressTotals.value?.[tab.value] || null
+  listTab.value ? progressTotals.value?.[tab.value] || null : null
 )
 const tabCompleteCount = computed(
   () =>
@@ -1050,8 +1054,11 @@ const tab = computed(() => {
   if (route.params.tab === 'artists') return 'artist'
   if (route.params.tab === 'playlists') return 'playlist'
   if (route.params.tab === 'wanted') return 'wanted'
+  if (route.params.tab === 'calendar') return 'calendar'
   return !counts.value.playlist && counts.value.artist ? 'artist' : 'playlist'
 })
+// A tab that lists watches (Wanted and Calendar list releases).
+const listTab = computed(() => ['playlist', 'artist'].includes(tab.value))
 
 // A drag updates only the grid at animation-frame cadence. Save once on
 // release, not on every pointer move; resizing performs no API requests.
@@ -1222,6 +1229,11 @@ const tabs = computed(() => [
     // Known once the Wanted tab has been opened in this visit.
     count: wantedCount.value,
     to: { name: 'Monitor', params: { tab: 'wanted' } },
+  },
+  {
+    id: 'calendar',
+    label: t('monitor.filterCalendar'),
+    to: { name: 'Monitor', params: { tab: 'calendar' } },
   },
 ])
 

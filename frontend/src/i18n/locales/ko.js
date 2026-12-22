@@ -1937,6 +1937,7 @@ export default {
     filterPlaylists: '재생목록',
     filterArtists: '아티스트',
     filterWanted: '필요한 곡',
+    filterCalendar: '캘린더',
     wantedSummary: '{releases}에서 {songs} 없음',
     wantedSongs: { one: '{count}곡', other: '{count}곡' },
     wantedReleases: { one: '발매작 {count}개', other: '발매작 {count}개' },
@@ -2158,6 +2159,21 @@ export default {
       off: '꺼짐',
       not_own: '피처링 또는 부틀렉',
     },
+  },
+  releaseCalendar: {
+    previous: '이전 달',
+    next: '다음 달',
+    today: '이번 달',
+    all: '발매하는 모든 음반',
+    wholeMonth: '한 달 전체 보기',
+    sometime: '{when}, 정확한 날짜 미정',
+    empty: '이번 달에는 발매가 없습니다.',
+    jump: '다음: {month}',
+    noWatches: '아직 모니터링하는 아티스트가 없습니다',
+    noWatchesBody:
+      '아티스트 탭에서 아티스트를 팔로우하면 발매했거나 발표한 음반이 여기에 표시됩니다.',
+    musicbrainzOff:
+      'MusicBrainz가 꺼져 있어 발표된 앨범이 여기에 빠질 수 있습니다. 설정에서 “{setting}”을(를) 켜세요.',
   },
   reconcile: {
     heldTitle: '다운로드한 곡 {count}개가 라이브러리 폴더에 없습니다',

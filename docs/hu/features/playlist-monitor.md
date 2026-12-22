@@ -379,6 +379,14 @@ Az **Az összes hiányzó letöltése** először rákérdez a dalok számával 
 
 A kettő közül egyszerre csak egy fut, és egy másik fiók futása a tiédet is blokkolja. A saját futásod előrehaladását látod (az admin bármelyikét), és csak könyvtár módban mindkettő le van tiltva. Az előrehaladás sora az éppen soron lévő előadót is számolja („Ellenőrzés: 1 / 87: Ace”), a **Leállítás** után pedig „Leállítás…” áll, amíg a futás véget nem ér.
 
+### Naptár
+
+A Figyelő oldal **Naptár** lapja hónapról hónapra mutatja, mit adtak ki és mit jelentettek be a figyelt előadóid. A havi rács megjelöli azokat a napokat, amikor megjelenik valami (telefonon csak a lista látszik). Alatta minden kiadvány a saját napjánál szerepel a borítójával, a típusával, az előadó figyelésére mutató hivatkozással és azzal, mi van meg belőle a könyvtárban: **Teljes**, **Részben**, **Letöltendő** vagy **Megjelenik** a dátummal. Kattints egy napra, hogy csak azt lásd, és a nyilakkal válts hónapot. A csak hónappal vagy évvel bejelentett album a napok alatt szerepel, pontos dátum nélkül.
+
+Azt sorolja fel, amit a figyeléseid letöltenek, amiből a könyvtárban már van valami, és amit kikapcsoltál. A **Minden megjelenésük** hozzáadja a többit is, például egy koncertalbumot vagy egy olyan típust, amelyet a figyelés nem tölt le. A kiadvány melletti kapcsoló ugyanaz, mint az [előadó oldalán](#an-artists-releases): kapcsold ki, ha egy albumot még a megjelenése előtt ki akarsz hagyni.
+
+A megjelenítéshez semmit sem kér le. Azt olvassa, amit az egyes figyelések legutóbbi ellenőrzése talált, így egy új bejelentés a következő után jelenik meg. Csak dátummal rendelkező kiadvány kerülhet naptárba: a MusicBrainz és a Deezer ad dátumot, a YouTube Music önmagában nem, ezért hagyd bekapcsolva **Az előadófigyelés a MusicBrainzt is olvassa** beállítást a **Beállításokban**. A szüneteltetett figyelések kimaradnak, az admin pedig mindenki előadóit látja.
+
 ## Honnan jött egy szám
 
 A szám menüjében (bárhol a könyvtárban) a **Honnan jött** megmondja, melyik figyelés töltötte le először, mikor és melyik szolgáltatóval — **Első ellenőrzés**, ha az első ellenőrzéssel jött —, és felsorolja az összes figyelést, amely most tartalmazza, mindegyiket az azonosítójával, a tulajdonosával (adminnak), azzal, hogy mikor kapta meg a számot, és hogyan: **Letöltötte**, **Már a könyvtárban** vagy **A rögzítés előtt**. Ez egyetlen fájl: a számot megosztó figyelések mind ugyanarra a példányra mutatnak.

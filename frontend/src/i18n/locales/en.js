@@ -1926,6 +1926,7 @@ export default {
     filterPlaylists: 'Playlists',
     filterArtists: 'Artists',
     filterWanted: 'Wanted',
+    filterCalendar: 'Calendar',
     wantedSummary: '{songs} missing in {releases}',
     wantedSongs: { one: '{count} song', other: '{count} songs' },
     wantedReleases: { one: '{count} release', other: '{count} releases' },
@@ -2146,6 +2147,21 @@ export default {
       off: 'Off',
       not_own: 'Guest spot or bootleg',
     },
+  },
+  releaseCalendar: {
+    previous: 'Previous month',
+    next: 'Next month',
+    today: 'This month',
+    all: 'Everything they release',
+    wholeMonth: 'Show the whole month',
+    sometime: '{when}, no exact date yet',
+    empty: 'No releases this month.',
+    jump: 'Next: {month}',
+    noWatches: 'No artists watched yet',
+    noWatchesBody:
+      'Follow artists on the Artists tab: what they released and have announced shows here.',
+    musicbrainzOff:
+      'MusicBrainz is off, so announced albums can be missing here. Turn on “{setting}” in Settings.',
   },
   reconcile: {
     heldTitle: '{count} downloaded songs are missing from the library folders',
