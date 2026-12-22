@@ -265,6 +265,14 @@
                 </div>
                 <div class="grid gap-4 px-5 py-4 sm:grid-cols-2">
                   <UiInput
+                    v-model="s.slskd.watch_wait_days"
+                    :label="t('settings.slskdWatchWait')"
+                    :hint="t('settings.slskdWatchWaitHint')"
+                    type="number"
+                    min="0"
+                    max="30"
+                  />
+                  <UiInput
                     v-model="s.slskd.outage_pause_after"
                     :label="t('settings.slskdOutagePause')"
                     :hint="t('settings.slskdOutagePauseHint')"

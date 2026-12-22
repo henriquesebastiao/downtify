@@ -28,6 +28,7 @@ from downtify.library.external import (
     effective_external_library,
 )
 from downtify.maintenance import slots as maintenance_slots
+from downtify.monitor import slskd_wait
 from downtify.sources import providers, slskd_outage
 from downtify.sources.deemix import DEFAULT_SETTINGS as DEEMIX_DEFAULTS
 from downtify.sources.deemix import (
@@ -207,6 +208,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         'download_dir': '/downloads',
         'source_dir': '/slskd',
         'leave_in_place': True,
+        # Days a watch's songs wait for slskd before YouTube is asked
+        # (downtify/monitor/slskd_wait.py); 0 = no wait.
+        'watch_wait_days': 0,
         # Keep the cover an slskd file came with when it is larger than
         # the one Downtify fetches (downloader._keep_larger_file_cover).
         'keep_file_cover': False,
@@ -463,6 +467,7 @@ def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'download_dir': download_dir,
         'source_dir': source_dir,
         'leave_in_place': leave_in_place,
+        'watch_wait_days': slskd_wait.wait_days(raw),
         'keep_file_cover': bool(raw.get('keep_file_cover', False)),
         'extensions': _slskd_extensions(raw),
         'timeout_seconds': bounded('timeout_seconds', 20, 5, 120),

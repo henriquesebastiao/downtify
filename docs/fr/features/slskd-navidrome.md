@@ -134,6 +134,12 @@ Le transfert lui-même reste dans le dossier slskd ; [Stockage et utilisation](s
 Les fichiers slskd gardent leur format d’origine — ils ne sont pas transcodés vers le format choisi dans les Paramètres.
 :::
 
+### Faire attendre slskd aux suivis
+
+Un morceau que personne ne partage en ce moment se trouve souvent sur Soulseek un jour ou deux plus tard. **Jours d’attente de slskd pour les suivis** (Paramètres → Sources audio → slskd, `0` par défaut, `30` au plus) permet aux [playlists et artistes suivis](playlist-monitor.md) de l’attendre au lieu de prendre aussitôt le morceau sur YouTube, YouTube Music ou SoundCloud.
+
+Tant qu’un morceau attend, il figure parmi ceux qui manquent encore et slskd est réinterrogé environ deux fois par jour. Une fois ce nombre de jours écoulé depuis le premier essai, toutes les sources audio peuvent servir. Une vérification lancée à la main réinterroge slskd tout de suite, et un morceau que vous téléchargez vous-même n’attend jamais. Le réglage n’a d’effet que si slskd passe avant ces sources dans la liste.
+
 ## Navidrome
 
 ### Configuration

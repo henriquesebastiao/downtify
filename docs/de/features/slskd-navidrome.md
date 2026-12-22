@@ -134,6 +134,12 @@ Die Übertragung selbst bleibt im slskd-Ordner; [Speicher und Nutzung](storage-u
 slskd-Dateien behalten ihr Originalformat — sie werden nicht in das in den Einstellungen gewählte Format transkodiert.
 :::
 
+### Beobachtungen auf slskd warten lassen
+
+Ein Titel, den gerade niemand teilt, ist oft ein, zwei Tage später auf Soulseek. **Tage, die Beobachtungen auf slskd warten** (Einstellungen → Audioquellen → slskd, Standard `0`, höchstens `30`) lässt [beobachtete Playlists und Künstler](playlist-monitor.md) darauf warten, statt den Titel sofort von YouTube, YouTube Music oder SoundCloud zu holen.
+
+Solange ein Titel wartet, steht er bei den noch fehlenden, und slskd wird etwa zweimal täglich erneut gefragt. Sind seit dem ersten Versuch so viele Tage vergangen, darf jede Audioquelle genutzt werden. Eine von Hand gestartete Prüfung fragt slskd sofort erneut, und ein Titel, den Sie selbst herunterladen, wartet nie. Die Einstellung wirkt nur, wenn slskd in der Liste vor diesen Quellen steht.
+
 ## Navidrome
 
 ### Einrichtung

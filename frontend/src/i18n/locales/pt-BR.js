@@ -2626,6 +2626,9 @@ export default {
     slskdPreferBitrate: 'Tentar o maior bitrate primeiro',
     slskdPreferBitrateHint:
       'Entre os arquivos que correspondem bem o suficiente, começar pela melhor qualidade em vez do nome de arquivo mais parecido.',
+    slskdWatchWait: 'Dias que os monitoramentos esperam pelo slskd',
+    slskdWatchWaitHint:
+      'Por quantos dias uma playlist ou artista monitorado continua pedindo ao slskd uma música que ele não encontra antes de usar o YouTube ou o SoundCloud. Enquanto isso, a música aparece entre as que ainda faltam e é tentada de novo umas duas vezes por dia. 0 significa sem espera. Só quando o slskd vem antes dessas fontes.',
     slskdInPlace: 'Manter arquivos na pasta do slskd',
     slskdInPlaceHint:
       'Ativado: marca os arquivos no local e os mantém. Desativado: copia e marca em Downloads; remove a origem somente após a importação bem-sucedida. Falhas mantêm a origem.',

@@ -29,6 +29,7 @@ from downtify.downloads.downloader import (
     MAX_PARALLEL_DOWNLOADS,
     Downloader,
     ProgressCallback,
+    WaitingForSlskdError,
     save_playlist_cover,
     source_attempts,
 )
@@ -64,7 +65,12 @@ from downtify.metadata import (
     spotify,
     spotify_throttle,
 )
-from downtify.monitor import reconcile_log, retry_backoff, watch_reads
+from downtify.monitor import (
+    reconcile_log,
+    retry_backoff,
+    slskd_wait,
+    watch_reads,
+)
 from downtify.monitor.artist_catalogue import (
     ArtistCatalogue,
     release_day,
@@ -1423,7 +1429,15 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         initial=initial,
         settings=settings or {},
     )
-    new_tracks = await _without_waiting_failures(db, playlist, new_tracks)
+    new_tracks = await _without_waiting_failures(
+        db, playlist, new_tracks, settings
+    )
+    slskd_waits = await asyncio.to_thread(
+        slskd_wait.WatchWait,
+        settings,
+        getattr(db, 'history', None),
+        playlist.id,
+    )
 
     if new_tracks:
         logger.info(
@@ -1466,8 +1480,10 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         filename = None
         try:
             filename = await _fetch_watch_track(
-                await asyncio.to_thread(
-                    _for_owner, song, library, playlist.user_id
+                slskd_waits.mark(
+                    await asyncio.to_thread(
+                        _for_owner, song, library, playlist.user_id
+                    )
                 ),
                 playlist,
                 db,
@@ -1511,7 +1527,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
             if delay_seconds > 0 and index != len(new_tracks) - 1:
                 await asyncio.sleep(delay_seconds)
         except Exception as exc:
-            logger.exception('Failed to auto-download track {}', track_id)
+            _log_failure(exc, 'Failed to auto-download track {}', track_id)
             # Only the download itself failing makes it a failed track.
             if filename is None:
                 await asyncio.to_thread(
@@ -1893,6 +1909,7 @@ async def _without_waiting_failures(
     db: PlaylistMonitorDB,
     playlist: MonitoredPlaylist,
     tracks: list[dict[str, Any]],
+    settings: Optional[dict[str, Any]] = None,
 ) -> list[dict[str, Any]]:
     """*tracks* without the failing songs that wait for their next try
     (:mod:`downtify.monitor.retry_backoff`)."""
@@ -1903,6 +1920,7 @@ async def _without_waiting_failures(
         retry_backoff.waiting_for_watch,
         getattr(db, 'history', None),
         playlist.id,
+        slskd_wait.span(settings),
     )
     if not waiting:
         return tracks
@@ -1964,6 +1982,16 @@ def _outcome_of(observed: dict[str, Any]) -> str:
     downloader found the song already on disk, or fetched it."""
 
     return OUTCOME_LINKED if observed.get('reused') else OUTCOME_DOWNLOADED
+
+
+def _log_failure(error: BaseException, message: str, *args: Any) -> None:
+    """Log a watch song that failed (called while handling *error*); one
+    that only waits for slskd without a traceback."""
+
+    if isinstance(error, WaitingForSlskdError):
+        logger.info('{}', error)
+    else:
+        logger.exception(message, *args)
 
 
 def _record_failure(
@@ -3151,9 +3179,16 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             retry_backoff.waiting_for_watch,
             getattr(db, 'history', None),
             playlist.id,
+            slskd_wait.span(settings),
         )
         if new_albums
         else {}
+    )
+    slskd_waits = await asyncio.to_thread(
+        slskd_wait.WatchWait,
+        settings,
+        getattr(db, 'history', None),
+        playlist.id,
     )
     held = 0
 
@@ -3346,7 +3381,9 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                         _download_release_track(
                             downloader,
                             {
-                                **_for_owner(s, library, playlist.user_id),
+                                **slskd_waits.mark(
+                                    _for_owner(s, library, playlist.user_id)
+                                ),
                                 '_monitor_release': a['album_id'],
                             },
                             a,
@@ -3435,7 +3472,8 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
             })
         except Exception as exc:
             ok = False
-            logger.exception(
+            _log_failure(
+                exc,
                 'Failed to auto-download track {} of release {}',
                 track_id,
                 album.get('name'),

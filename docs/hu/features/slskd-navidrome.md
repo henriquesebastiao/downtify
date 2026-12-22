@@ -134,6 +134,12 @@ Maga az átvitel az slskd mappában marad; a [Tárhely és használat](storage-u
 A slskd-fájlok megtartják az eredeti formátumukat — nem kódolódnak át a Beállításokban választott formátumra.
 :::
 
+### A figyelések várjanak az slskd-re
+
+Egy szám, amelyet most senki sem oszt meg, gyakran egy-két nap múlva fent van a Soulseeken. A **Ennyi napig várnak a figyelések az slskd-re** (Beállítások → Hangforrások → slskd, alapértelmezés: `0`, legfeljebb `30`) beállítással a [figyelt lejátszási listák és előadók](playlist-monitor.md) kivárják ezt, ahelyett hogy a számot azonnal a YouTube-ról, a YouTube Musicról vagy a SoundCloudról vennék.
+
+Amíg egy szám vár, a még hiányzók között szerepel, és a Downtify naponta körülbelül kétszer újra megkérdezi az slskd-t. Ha az első próbálkozás óta eltelt ennyi nap, bármelyik hangforrás használható. A kézzel indított ellenőrzés azonnal újra megkérdezi az slskd-t, a saját kezűleg letöltött szám pedig sosem vár. A beállítás csak akkor hat, ha az slskd a listában e források előtt áll.
+
 ## Navidrome
 
 ### Beállítás

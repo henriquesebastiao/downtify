@@ -65,6 +65,7 @@ const settings = ref({
     api_key: '',
     source_dir: '/slskd',
     leave_in_place: true,
+    watch_wait_days: 0,
     keep_file_cover: false,
     timeout_seconds: 20,
     search_retries: 5,

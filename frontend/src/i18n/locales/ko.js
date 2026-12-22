@@ -2588,6 +2588,9 @@ export default {
     slskdPreferBitrate: '가장 높은 비트레이트부터 시도',
     slskdPreferBitrateHint:
       '충분히 일치하는 파일 중에서 가장 비슷한 파일 이름 대신 가장 좋은 품질부터 시도합니다.',
+    slskdWatchWait: '모니터링이 slskd를 기다리는 일수',
+    slskdWatchWaitHint:
+      '모니터링 중인 재생목록이나 아티스트가 찾지 못한 곡을 YouTube나 SoundCloud에서 받기 전에 며칠 동안 slskd에서 계속 찾을지 정합니다. 그동안 곡은 아직 없는 곡 목록에 표시되고 하루에 두 번쯤 다시 시도합니다. 0이면 기다리지 않습니다. slskd가 이 출처들보다 앞에 있을 때만 적용됩니다.',
     slskdInPlace: 'slskd 폴더에 파일 그대로 유지',
     slskdInPlaceHint:
       '켜짐: 원래 위치에서 태그를 작성하고 파일을 유지합니다. 꺼짐: 다운로드 폴더로 복사하고 태그를 작성한 뒤 가져오기가 성공해야 원본을 삭제합니다. 실패하면 원본을 유지합니다.',

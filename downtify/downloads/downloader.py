@@ -64,6 +64,7 @@ from downtify.metadata import deezer as deezer_mod
 from downtify.metadata import isrc as isrc_mod
 from downtify.metadata import spotify as spotify_mod
 from downtify.metadata.itunes import fetch_genre as _fetch_itunes_genre
+from downtify.monitor import slskd_wait
 from downtify.monitor.release_files import matches_release
 from downtify.playlists.m3u import sanitize_playlist_name
 from downtify.sources.deemix import download_from_deemix, normalize_settings
@@ -160,6 +161,11 @@ AUDIO_PROVIDERS = (
 
 class NoAudioMatchError(RuntimeError):
     """No enabled audio provider found a source for the song."""
+
+
+class WaitingForSlskdError(NoAudioMatchError):
+    """slskd has nothing for a watch's song yet, and the sources after it
+    aren't asked until its wait is over (``monitor.slskd_wait``)."""
 
 
 #: Songs longer than this are refused before any download: mixes and
@@ -1333,10 +1339,17 @@ class Downloader:
         slskd_pool = SlskdPool()
         slskd_tried = False
         slskd_later = False
+        wait_until = str(song.get(slskd_wait.WAIT_KEY) or '')
         providers = list(self.audio_providers)
         for provider in providers:
             if cancel_check:
                 cancel_check()
+            if (
+                wait_until
+                and slskd_tried
+                and provider in slskd_wait.HELD_SOURCES
+            ):
+                continue
             if provider == 'deemix':
                 if not self.deemix_settings.get('enabled'):
                     continue
@@ -1440,6 +1453,13 @@ class Downloader:
                     song.get('name'),
                 )
                 _report(progress_cb, 0.0, 'Trying next source', 'soundcloud')
+        if wait_until and slskd_tried:
+            # Nor the backup bands: they are for when YouTube failed too.
+            raise WaitingForSlskdError(
+                f'Not on Soulseek yet: {song.get("name")!r} waits for '
+                f'slskd until {wait_until[:10]}, then every audio source '
+                'is tried'
+            )
         # Without later sources the main call already ran the backup bands.
         if (
             slskd_tried

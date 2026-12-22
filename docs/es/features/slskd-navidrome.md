@@ -134,6 +134,12 @@ La transferencia en sí queda en la carpeta de slskd; [Almacenamiento y uso](sto
 Los archivos de slskd conservan su formato original — no se transcodifican al formato elegido en Ajustes.
 :::
 
+### Hacer que las vigilancias esperen a slskd
+
+Una canción que nadie comparte ahora suele estar en Soulseek uno o dos días después. **Días que las vigilancias esperan a slskd** (Ajustes → Fuentes de audio → slskd, `0` por defecto, hasta `30`) permite que las [playlists y artistas vigilados](playlist-monitor.md) esperen en lugar de tomar la canción de YouTube, YouTube Music o SoundCloud enseguida.
+
+Mientras una canción espera, aparece entre las que aún faltan y se vuelve a preguntar a slskd unas dos veces al día. Cuando han pasado esos días desde el primer intento, se puede usar cualquier fuente de audio. Una comprobación iniciada a mano vuelve a preguntar a slskd al momento, y una canción que descargas tú nunca espera. El ajuste solo tiene efecto cuando slskd va antes que esas fuentes en la lista.
+
 ## Navidrome
 
 ### Configuración
