@@ -3513,6 +3513,14 @@ export default {
     searchButton: 'Buscar',
     results: 'Versões para escolher',
     none: 'Nada encontrado. Tente outras palavras ou cole um link.',
+    lookOn: 'Onde procurar',
+    soulseekHint:
+      'Todos os arquivos encontrados são listados, o mais parecido primeiro. Uma duração em verde é mais ou menos a do seu arquivo.',
+    soulseekSearching:
+      'Perguntando ao Soulseek. Isso pode levar um ou dois minutos.',
+    soulseekNone:
+      'Ninguém online está compartilhando agora. Tente menos palavras ou mais tarde.',
+    goodMatch: 'Boa correspondência',
     open: 'Abrir no YouTube para conferir',
     confirm: 'Substituir áudio',
     running: 'Substituindo o áudio…',

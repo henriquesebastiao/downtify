@@ -3479,6 +3479,13 @@ export default {
     searchButton: 'Ara',
     results: 'Seçilecek sürümler',
     none: 'Bir şey bulunamadı. Başka sözcükler deneyin ya da bağlantı yapıştırın.',
+    lookOn: 'Nerede aransın',
+    soulseekHint:
+      'Bulunan her dosya listelenir, en iyi eşleşme en üstte. Yeşil süre, dosyanızın süresine yakındır.',
+    soulseekSearching: 'Soulseek’e soruluyor. Bu bir iki dakika sürebilir.',
+    soulseekNone:
+      'Şu anda çevrimiçi kimse paylaşmıyor. Daha az sözcükle ya da daha sonra deneyin.',
+    goodMatch: 'İyi eşleşme',
     open: 'Kontrol için YouTube’da aç',
     confirm: 'Sesi değiştir',
     running: 'Ses değiştiriliyor…',

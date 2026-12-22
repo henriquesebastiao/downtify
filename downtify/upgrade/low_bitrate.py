@@ -525,10 +525,12 @@ def fetch_candidate(
     progress_cb: Optional[ProgressCallback] = None,
     cancel_check: Optional[Callable[[], None]] = None,
     skip: Optional[Callable[[Path], bool]] = None,
+    check_tags: bool = True,
 ) -> Path:
     """Download the one file *row* names (the candidate the admin chose)
     and return where slskd put it. A file *skip* says yes to is never
-    taken for it (slskd's search roots can include the library).
+    taken for it (slskd's search roots can include the library). Its tags
+    must name *song*, unless *check_tags* is off.
     Raises :class:`UpgradeError`."""
 
     client = client or slskd.SlskdClient(settings)
@@ -582,7 +584,7 @@ def fetch_candidate(
             slskd._give_up_on(client, username, filename)
     if found is None:
         raise UpgradeError('transfer_failed')
-    if not slskd.verify_downloaded_file_matches_spotify(
+    if check_tags and not slskd.verify_downloaded_file_matches_spotify(
         found, slskd.snapshot_spotify_metadata(song)
     ):
         discard_transfer(found, settings)

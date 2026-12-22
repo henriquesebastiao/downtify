@@ -3461,6 +3461,13 @@ export default {
     searchButton: '검색',
     results: '선택 가능한 버전',
     none: '결과가 없습니다. 다른 검색어를 입력하거나 링크를 붙여넣으세요.',
+    lookOn: '검색할 곳',
+    soulseekHint:
+      '찾은 모든 파일을 가장 잘 맞는 순서로 보여 줍니다. 초록색 길이는 내 파일과 거의 같다는 뜻입니다.',
+    soulseekSearching: 'Soulseek에서 찾는 중입니다. 1~2분 걸릴 수 있습니다.',
+    soulseekNone:
+      '지금 접속 중인 사람 중에는 공유하는 사람이 없습니다. 단어를 줄이거나 나중에 다시 시도하세요.',
+    goodMatch: '잘 맞음',
     open: 'YouTube에서 열어 확인',
     confirm: '음원 교체',
     running: '음원 교체 중…',

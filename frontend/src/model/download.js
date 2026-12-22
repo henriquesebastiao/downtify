@@ -459,12 +459,18 @@ export function useDownloadManager() {
   // A job that replaced a library file's audio (song.replace) is retried
   // by replacing again - never by downloading the song as a new track.
   async function replaceAgain(song, videoId) {
+    const { file, soulseek } = song.replace
     const item = findItem(song)
     if (item) item.resetForRetry()
     try {
       // Waiting its turn behind other library jobs: said once; the item
       // follows the job when it starts.
-      notifyWaiting(await API.replaceAudio(song.replace.file, videoId))
+      // A Soulseek file is asked for again, unless a link was pasted.
+      notifyWaiting(
+        soulseek && !videoId
+          ? await API.replaceAudioFromSoulseek(file, soulseek)
+          : await API.replaceAudio(file, videoId)
+      )
     } catch (err) {
       if (item) {
         item.message = err?.response?.data?.detail || item.message

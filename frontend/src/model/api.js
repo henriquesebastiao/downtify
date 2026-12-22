@@ -1128,6 +1128,25 @@ function replaceAudio(file, videoId) {
   return API.post('/api/library/replace', { file, video_id: videoId })
 }
 
+// The same from Soulseek: search for a track's files (the server keeps
+// looking; read it until `state` isn't 'searching'), then replace with one
+// by its id.
+function searchSoulseekFiles(file, query = '') {
+  return API.post('/api/library/replace/soulseek', { file, query })
+}
+
+function getSoulseekFiles(file) {
+  return API.get('/api/library/replace/soulseek', { params: { file } })
+}
+
+function stopSoulseekSearch(file) {
+  return API.delete('/api/library/replace/soulseek', { params: { file } })
+}
+
+function replaceAudioFromSoulseek(file, id) {
+  return API.post('/api/library/replace', { file, soulseek: id })
+}
+
 // The audio file is sent as the raw request body (no multipart, like
 // uploadArtistArt); its name tells the server its format.
 function replaceAudioFromFile(file, upload, onProgress) {
@@ -1947,6 +1966,10 @@ export default {
   getReplaceCandidates,
   replaceAudio,
   replaceAudioFromFile,
+  searchSoulseekFiles,
+  getSoulseekFiles,
+  stopSoulseekSearch,
+  replaceAudioFromSoulseek,
   getHandReplaced,
   forgetHandReplaced,
   setAlbumCompilation,

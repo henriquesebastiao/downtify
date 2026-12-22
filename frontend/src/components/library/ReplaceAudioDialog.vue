@@ -80,43 +80,88 @@
       </template>
 
       <template v-else>
+        <UiSegmented
+          v-if="soulseek.available.value"
+          v-model="place"
+          class="self-start"
+          :options="places"
+          :aria-label="t('replace.lookOn')"
+          show-labels
+        />
         <form class="flex gap-2" @submit.prevent="search">
           <UiInput
             v-model="query"
             class="min-w-0 flex-1"
             :label="t('replace.search')"
-            :hint="t('replace.searchHint')"
+            :hint="
+              t(onSoulseek ? 'replace.soulseekHint' : 'replace.searchHint')
+            "
             icon="search"
           />
           <UiButton
             type="submit"
             class="self-start sm:mt-[26px]"
-            :loading="loading"
+            :loading="onSoulseek ? soulseek.searching.value : loading"
             :disabled="!query.trim()"
           >
             {{ t('replace.searchButton') }}
           </UiButton>
         </form>
 
-        <p v-if="error" class="text-[13px] text-danger" role="alert">
+        <template v-if="onSoulseek">
+          <p v-if="soulseekError" class="text-[13px] text-danger" role="alert">
+            {{ soulseekError }}
+          </p>
+          <template v-else-if="soulseek.searching.value">
+            <p class="text-sm text-muted" aria-live="polite">
+              {{ t('replace.soulseekSearching') }}
+            </p>
+            <UiSkeletonRows
+              :count="4"
+              row-class="px-2.5 py-2"
+              :label="t('replace.search')"
+            />
+          </template>
+          <p
+            v-else-if="
+              soulseek.found.value.state === 'done' &&
+              !soulseek.found.value.files.length
+            "
+            class="text-sm text-muted"
+          >
+            {{ t('replace.soulseekNone') }}
+          </p>
+          <SoulseekFileList
+            v-else-if="soulseek.found.value.files.length"
+            :files="soulseek.found.value.files"
+            :model-value="useFile ? '' : chosen"
+            :own-format="ownFormat"
+            @update:model-value="pick"
+          />
+        </template>
+        <p
+          v-if="error && (!onSoulseek || startFailed)"
+          class="text-[13px] text-danger"
+          role="alert"
+        >
           {{ error }}
         </p>
         <p
-          v-else-if="!loading && searched && !candidates.length"
+          v-else-if="!onSoulseek && !loading && searched && !candidates.length"
           class="text-sm text-muted"
         >
           {{ t('replace.none') }}
         </p>
 
         <UiSkeletonRows
-          v-if="loading && !candidates.length"
+          v-if="!onSoulseek && loading && !candidates.length"
           :count="4"
           cover="h-11 w-[4.5rem]"
           row-class="px-2.5 py-2"
           :label="t('replace.search')"
         />
         <ul
-          v-else-if="candidates.length"
+          v-else-if="!onSoulseek && candidates.length"
           class="flex animate-reveal flex-col gap-1"
           role="radiogroup"
           :aria-label="t('replace.results')"
@@ -262,9 +307,9 @@
 </template>
 
 <script setup>
-// "Replace audio" (admins): search YouTube Music and YouTube for the right
-// version of a library track - or paste a link - and swap the file's audio
-// for it. The file keeps its name, tags, cover and lyrics, so it stays in
+// "Replace audio" (admins): search YouTube Music and YouTube, or Soulseek
+// when slskd is on, for the right version of a library track - or paste a
+// link - and swap the file's audio for it. The file keeps its name, tags, cover and lyrics, so it stays in
 // its playlists. Opened from a track's menu (model/replaceAudio.js).
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
@@ -274,12 +319,16 @@ import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'
 import UiProgress from '../ui/UiProgress.vue'
+import UiSegmented from '../ui/UiSegmented.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
+import SoulseekFileList from './SoulseekFileList.vue'
 import API from '/src/model/api'
 import { useLibrary } from '/src/model/library'
 import { useReplaceAudio } from '/src/model/replaceAudio'
+import { useSoulseekSearch } from '/src/model/soulseekSearch'
 import { useUi } from '/src/model/ui'
 import { formatBytes, formatDuration } from '/src/lib/format'
+import { errorKey } from '/src/lib/lowBitrate'
 import { lengthDiff, sameLength, waitingJob } from '/src/lib/replaceAudio'
 import { startedBody } from '/src/model/maintenance'
 import { useI18n } from '/src/i18n'
@@ -298,6 +347,20 @@ const error = ref('')
 const starting = ref(false)
 const job = ref(null)
 const serverLength = ref(0)
+// Where to look: 'youtube' or 'soulseek'.
+const place = ref('youtube')
+const places = computed(() => [
+  { value: 'youtube', label: t('replace.source.youtube') },
+  { value: 'soulseek', label: 'Soulseek' },
+])
+const onSoulseek = computed(() => place.value === 'soulseek')
+const soulseek = useSoulseekSearch()
+const soulseekError = computed(() => {
+  const { state, error: code, detail } = soulseek.found.value
+  return state === 'error' ? detail || t(errorKey(code)) : ''
+})
+// The message is about starting the replacement, not about a search.
+const startFailed = ref(false)
 // A file from the admin's device instead of a found version.
 const ACCEPT = 'audio/*,.mp3,.flac,.m4a,.ogg,.opus,.wav,.aiff,.aif,.aac,.webm'
 const picker = ref(null)
@@ -329,7 +392,8 @@ async function load(text = '') {
   if (!track.value) return
   loading.value = true
   error.value = ''
-  chosen.value = ''
+  startFailed.value = false
+  if (!onSoulseek.value) chosen.value = ''
   try {
     const { data } = await API.getReplaceCandidates(track.value.file, text)
     query.value = data.query
@@ -345,8 +409,29 @@ async function load(text = '') {
 }
 
 function search() {
-  load(query.value.trim())
+  if (onSoulseek.value) {
+    chosen.value = ''
+    error.value = ''
+    soulseek.search(query.value.trim())
+  } else {
+    load(query.value.trim())
+  }
 }
+
+// A file picked on one side isn't the choice on the other. Soulseek is
+// searched when it's first looked at, not every time the dialog opens.
+watch(place, (now) => {
+  chosen.value = ''
+  if (now === 'soulseek' && soulseek.found.value.state === 'none')
+    soulseek.search(query.value.trim())
+})
+// YouTube may not have filled the box in (it didn't answer).
+watch(
+  () => soulseek.found.value.query,
+  (text) => {
+    if (onSoulseek.value && !query.value.trim()) query.value = text
+  }
+)
 
 async function loadHandReplaced() {
   const file = track.value?.file
@@ -373,8 +458,8 @@ async function forget() {
   }
 }
 
-function pick(videoId) {
-  chosen.value = videoId
+function pick(id) {
+  chosen.value = id
   useFile.value = false
 }
 
@@ -432,7 +517,9 @@ async function replace() {
   starting.value = true
   error.value = ''
   try {
-    const res = await API.replaceAudio(track.value.file, chosen.value)
+    const res = onSoulseek.value
+      ? await API.replaceAudioFromSoulseek(track.value.file, chosen.value)
+      : await API.replaceAudio(track.value.file, chosen.value)
     // Waiting its turn: there is no queue job to follow yet.
     const data = startedBody(res)
     if (!data) {
@@ -446,6 +533,7 @@ async function replace() {
       message: '',
     }
   } catch (err) {
+    startFailed.value = true
     error.value = errorOf(err)
   } finally {
     starting.value = false
@@ -471,6 +559,9 @@ const offMessage = API.onMessage((data) => {
 onBeforeUnmount(() => offMessage?.())
 
 function reset() {
+  soulseek.close()
+  place.value = 'youtube'
+  startFailed.value = false
   query.value = ''
   candidates.value = []
   chosen.value = ''
@@ -494,6 +585,7 @@ watch(
     if (file) {
       load()
       loadHandReplaced()
+      soulseek.open(file)
     }
   }
 )

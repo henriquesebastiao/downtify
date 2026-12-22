@@ -17,6 +17,16 @@ Nur Admins können Audio ersetzen (siehe [Benutzer und Anmeldung](users.md#admin
 
 Schlägt es fehl (das Video ist nicht verfügbar oder YouTube verlangt eine Anmeldung — siehe [YouTube-Cookies](youtube-cookies.md)), bleibt deine Datei genau so, wie sie war. **Erneut versuchen** in der Warteschlange probiert dasselbe Video noch einmal, und das Einfügen eines anderen Links dort ersetzt stattdessen mit diesem.
 
+## Eine Datei von Soulseek auswählen
+
+Ist [slskd](slskd-navidrome.md) eingerichtet, hat der Dialog einen Umschalter **YouTube / Soulseek**. Wähle **Soulseek**, und Downtify durchsucht das Netzwerk nach dem Titel; das kann ein bis zwei Minuten dauern.
+
+1. Alle gefundenen Audiodateien werden aufgelistet (bis zu 60), nicht nur die, die Downtify von selbst herunterladen würde. Zuerst kommen Dateien, deren Name zum Titel passt (markiert mit **Passt gut**), dann die, die sofort gesendet werden können, dann die bessere Qualität.
+2. Jede zeigt Dateiname und Ordner, Format und Bitrate, Länge, Größe, wer sie teilt und wie viele in dessen Warteschlange stehen. Eine Länge, die höchstens 3 Sekunden von der deiner Datei abweicht, ist hervorgehoben; ist deine Datei die falsche Version, achte stattdessen auf die Länge der richtigen.
+3. Ändere die Suche, um andere Wörter zu verwenden (weniger Wörter finden mehr), wähle eine Datei und drücke **Audio ersetzen**.
+
+Downtify lädt genau diese Datei über slskd herunter und verwendet sie wie eine eigene Datei (siehe unten): unverändert, wenn sie im Format des Titels vorliegt, sonst umgewandelt. Ihre Tags werden nicht geprüft, denn du hast sie ausgewählt. Nimmt die Person, die sie teilt, den Download nicht an oder kommt sie nicht rechtzeitig an, bleibt deine Datei, wie sie war: Wähle eine andere.
+
 ## Eine Datei von deinem Gerät verwenden
 
 Ist die richtige Version nicht auf YouTube (ein CD-Rip, ein Soulseek-Download, eine Datei, die dir jemand geschickt hat), verwende deine eigene Datei:

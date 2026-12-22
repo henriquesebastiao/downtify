@@ -3577,6 +3577,14 @@ export default {
     searchButton: 'Suchen',
     results: 'Version auswählen',
     none: 'Nichts gefunden. Versuche andere Begriffe oder füge einen Link ein.',
+    lookOn: 'Wo gesucht wird',
+    soulseekHint:
+      'Alle gefundenen Dateien sind aufgelistet, die beste Übereinstimmung zuerst. Eine grüne Länge entspricht etwa der deiner Datei.',
+    soulseekSearching:
+      'Soulseek wird gefragt. Das kann ein bis zwei Minuten dauern.',
+    soulseekNone:
+      'Gerade teilt sie niemand, der online ist. Versuche weniger Wörter oder später noch einmal.',
+    goodMatch: 'Passt gut',
     open: 'Auf YouTube zur Prüfung öffnen',
     confirm: 'Audio ersetzen',
     running: 'Audio wird ersetzt …',

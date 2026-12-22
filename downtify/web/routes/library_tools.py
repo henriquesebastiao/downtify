@@ -4,7 +4,11 @@
   to pick from: YouTube Music and YouTube results, or a pasted link) and
   ``POST /api/library/replace`` (body ``{file, video_id}``: replace the
   track's audio with that video in place, as a queue job - see
-  ``downtify/upgrade/audio_replace.py``); ``POST /api/library/replace/upload``
+  ``downtify/upgrade/audio_replace.py``);
+  ``POST|GET|DELETE /api/library/replace/soulseek`` (search Soulseek for a
+  track, read what it found so far, end the search; ``POST
+  /api/library/replace`` then takes ``{file, soulseek: id}`` - see
+  ``downtify/upgrade/soulseek_pick.py``); ``POST /api/library/replace/upload``
   (``?file=&name=``, the raw audio file as the body: replace with an
   uploaded file), ``GET|DELETE /api/library/replace/protected``
   (``?file=``: whether downloads leave a hand-replaced file alone, and
@@ -98,7 +102,8 @@ from downtify.services import state as app_state
 from downtify.services.state import state
 from downtify.sources import providers
 from downtify.tagging import compilation, cover_sources, lyrics
-from downtify.upgrade import audio_replace
+from downtify.upgrade import audio_replace, soulseek_pick
+from downtify.upgrade import low_bitrate as lb
 from downtify.upgrade import runner as library_upgrade
 from downtify.web import deps
 
@@ -117,6 +122,8 @@ _uploading: set[str] = set()
 _replace_runs: list[dict[str, Any]] = []
 #: Replacements kept in :data:`_replace_runs`.
 REPLACE_RUNS_KEPT = 10
+#: What Soulseek searches from the dialog found (kept in memory).
+_soulseek = soulseek_pick.Searches()
 
 
 def _replace_run(file: str) -> dict[str, Any]:
@@ -221,6 +228,96 @@ async def replace_candidates(
         'query': text,
         'candidates': found,
     }
+
+
+def _slskd_settings() -> dict[str, Any]:
+    return dict(getattr(state.downloader, 'slskd_settings', None) or {})
+
+
+def _soulseek_view(file: str) -> dict[str, Any]:
+    return {'available': _soulseek_ready(), **_soulseek.view(file)}
+
+
+def _soulseek_ready() -> bool:
+    """Whether the dialog can offer Soulseek: slskd is on and set up."""
+
+    settings = _slskd_settings()
+    return bool(
+        settings.get('enabled')
+        and settings.get('base_url')
+        and settings.get('api_key')
+    )
+
+
+def _search_soulseek(
+    file: str, entry: dict[str, Any], query: str, check: Callable[[], None]
+) -> None:
+    length = float(entry.get('duration') or 0)
+    try:
+        rows = soulseek_pick.search_files(
+            entry,
+            _slskd_settings(),
+            query,
+            fmt=Path(file).suffix.lower().lstrip('.'),
+            cancel_check=check,
+        )
+    except soulseek_pick.Superseded:
+        return
+    except lb.UpgradeError as exc:
+        _soulseek.finish(file, check, [], error=exc.code)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Searching Soulseek for {} failed', file
+        )
+        _soulseek.finish(file, check, [], error='search_failed')
+    else:
+        _soulseek.finish(file, check, rows, length)
+
+
+@router.post('/api/library/replace/soulseek')
+async def search_soulseek_files(request: Request) -> dict[str, Any]:
+    """Search Soulseek for files to replace a track's audio with:
+    ``{file, query?}`` -> what ``GET`` answers. Without a ``query`` (or
+    with the default one) the track's own tags are searched, as a download
+    does. A new search ends the one before it."""
+
+    payload = await deps.json_object(request)
+    file = str(payload.get('file') or '').strip().replace('\\', '/')
+    query = str(payload.get('query') or '').strip()
+    if not file:
+        raise HTTPException(status_code=400, detail='file is required')
+    if not _soulseek_ready():
+        raise HTTPException(
+            status_code=409, detail='Soulseek (slskd) is off or not set up'
+        )
+    _full, entry = await asyncio.to_thread(_replaceable_track, file)
+    default = audio_replace.search_query(entry)
+    if query == default:
+        query = ''
+    check = _soulseek.begin(file, query or default)
+    app_state.spawn_task(
+        asyncio.to_thread(_search_soulseek, file, entry, query, check),
+        name='replace-soulseek-search',
+    )
+    return _soulseek_view(file)
+
+
+@router.get('/api/library/replace/soulseek')
+async def soulseek_files(file: str = Query(...)) -> dict[str, Any]:
+    """The latest Soulseek search for *file*: ``{available, state, query,
+    files, error}`` (``available``: slskd is on). Each file is ``{id, username, name, folder, format, bitrate,
+    vbr, size, duration, duration_diff, free_slot, queue, speed,
+    matches}``."""
+
+    return _soulseek_view(file.strip().replace('\\', '/'))
+
+
+@router.delete('/api/library/replace/soulseek')
+async def stop_soulseek_search(file: str = Query(...)) -> dict[str, Any]:
+    """End a search nobody waits for any more (the dialog closed)."""
+
+    file = file.strip().replace('\\', '/')
+    return {'file': file, 'stopped': _soulseek.forget(file)}
 
 
 def _hand_replaced_info(file: str) -> Optional[dict[str, Any]]:
@@ -441,7 +538,8 @@ async def _replace_from_upload(
 async def replace_track_audio(request: Request) -> dict[str, Any]:
     """Replace a library track's audio with a YouTube video:
     ``{file, video_id}`` -> ``{job_id, file}`` (``video_id`` may be a
-    SoundCloud track URL instead). Runs as a queue job (the
+    SoundCloud track URL instead), or with a Soulseek file a search found:
+    ``{file, soulseek: id}``. Runs as a queue job (the
     usual progress messages, ``song.song_id`` = ``job_id``); the file keeps
     its path, format and tags."""
 
@@ -450,11 +548,23 @@ async def replace_track_audio(request: Request) -> dict[str, Any]:
     video_id = str(payload.get('video_id') or '').strip()
     if not file:
         raise HTTPException(status_code=400, detail='file is required')
-    soundcloud = providers.parse_soundcloud_url(video_id)
-    if soundcloud is not None:
-        video_id = soundcloud[1]
-    elif not _VIDEO_ID_RE.fullmatch(video_id):
-        raise HTTPException(status_code=400, detail='Unknown video')
+    file_id = str(payload.get('soulseek') or '').strip()
+    if file_id:
+        row = _soulseek.file(file_id)
+        if row is None:
+            raise HTTPException(
+                status_code=404,
+                detail='That Soulseek file is no longer listed: search again',
+            )
+        source = {'soulseek': {'id': file_id, **row}}
+        shown = {'soulseek': row['filename']}
+    else:
+        soundcloud = providers.parse_soundcloud_url(video_id)
+        if soundcloud is not None:
+            video_id = soundcloud[1]
+        elif not _VIDEO_ID_RE.fullmatch(video_id):
+            raise HTTPException(status_code=400, detail='Unknown video')
+        source = shown = {'video_id': video_id}
     if state.downloader is None:
         raise HTTPException(status_code=500, detail='Downloader not ready')
     _full, entry = await asyncio.to_thread(_replaceable_track, file)
@@ -464,17 +574,23 @@ async def replace_track_audio(request: Request) -> dict[str, Any]:
         request,
         'audio_replaced',
         f'{summary["artist"]} - {summary["title"]}'.strip(' -'),
-        {'file': file, 'video_id': video_id},
+        {'file': file, **shown},
     )
     out = await maintenance_gate.run(
-        'replace_audio', options={'file': file, 'video_id': video_id}
+        'replace_audio', options={'file': file, **source}
     )
     return _with_file(out, file)
 
 
-def _start_video_replacement(file: str, video_id: str) -> dict[str, Any]:
-    """Register the queue job that replaces *file*'s audio with
-    *video_id* and start it: ``{job_id, file}``."""
+def _start_replacement(
+    file: str,
+    url: str,
+    chosen: dict[str, Any],
+    job: Callable[..., Any],
+) -> dict[str, Any]:
+    """Register the queue job that replaces *file*'s audio with what
+    *chosen* names (kept on the job, for a retry) and start it as the
+    coroutine *job* makes: ``{job_id, file}``."""
 
     if state.downloader is None:
         raise HTTPException(status_code=500, detail='Downloader not ready')
@@ -483,7 +599,6 @@ def _start_video_replacement(file: str, video_id: str) -> dict[str, Any]:
         raise HTTPException(
             status_code=409, detail='This track is already being replaced'
         )
-    soundcloud = providers.parse_soundcloud_url(video_id)
     summary = track_summary(file, entry)
     song = {
         'song_id': f'replace:{file}',
@@ -494,24 +609,77 @@ def _start_video_replacement(file: str, video_id: str) -> dict[str, Any]:
         'album_name': summary['album'],
         'cover_url': f'/cover?file={quote(file)}',
         'duration': summary['duration'],
-        'url': (
-            video_id
-            if soundcloud is not None
-            else f'https://music.youtube.com/watch?v={video_id}'
-        ),
+        'url': url,
         # Tells the queue this job replaces a file's audio: a retry
         # replaces again instead of downloading a new track.
-        'replace': {'file': file, 'video_id': video_id},
+        'replace': {'file': file, **chosen},
     }
     download_service.mark_queued_by(song, 'replace')
     job_id = download_service.register_job(song, status='downloading')
     _replacing.add(file)
     run = _replace_run(file)
     app_state.spawn_task(
-        _run_replacement(job_id, song, file, full, video_id, entry, run),
-        name=f'replace-{video_id}',
+        job(job_id, song, file, full, entry, run),
+        name=f'replace-{next(iter(chosen.values()))}',
     )
     return {'job_id': job_id, 'file': file}
+
+
+def _start_video_replacement(file: str, video_id: str) -> dict[str, Any]:
+    """Replace *file*'s audio with a YouTube video or SoundCloud track."""
+
+    soundcloud = providers.parse_soundcloud_url(video_id)
+    return _start_replacement(
+        file,
+        video_id
+        if soundcloud is not None
+        else f'https://music.youtube.com/watch?v={video_id}',
+        {'video_id': video_id},
+        lambda job_id, song, name, full, entry, run: _run_replacement(
+            job_id, song, name, full, video_id, entry, run
+        ),
+    )
+
+
+def _start_soulseek_replacement(
+    file: str, row: dict[str, Any]
+) -> dict[str, Any]:
+    """Replace *file*'s audio with the Soulseek file *row* names
+    (``{id, username, filename, size}``)."""
+
+    return _start_replacement(
+        file,
+        '',
+        {'soulseek': str(row.get('id') or '')},
+        lambda job_id, song, name, full, entry, run: _run_replacement(
+            job_id, song, name, full, '', entry, run, soulseek=row
+        ),
+    )
+
+
+def _soulseek_swap(
+    full: Path, row: dict[str, Any], progress: Callable[..., None]
+) -> None:
+    downloader = state.downloader
+    soulseek_pick.replace_with_file(
+        full,
+        row,
+        _slskd_settings(),
+        bitrate=str(getattr(downloader, 'audio_bitrate', '') or '320'),
+        write_replaygain=bool(getattr(downloader, 'write_replaygain', False)),
+        progress_cb=progress,
+    )
+
+
+def _record_soulseek_source(file: str, full: Path) -> None:
+    """The file's audio came from Soulseek now (what the reports show)."""
+
+    if state.file_providers is None:
+        return
+    try:
+        state.file_providers.record(content_key_for(full) or '', file, 'slskd')
+    except Exception:
+        logger.opt(exception=True).debug('Source of {} not kept', file)
 
 
 async def _run_replacement(
@@ -522,6 +690,8 @@ async def _run_replacement(
     video_id: str,
     entry: Optional[dict[str, Any]] = None,
     run: Optional[dict[str, Any]] = None,
+    *,
+    soulseek: Optional[dict[str, Any]] = None,
 ) -> None:
     loop = state.loop or asyncio.get_running_loop()
     job = state.download_jobs[job_id]
@@ -572,7 +742,9 @@ async def _run_replacement(
                     })
                 await loop.run_in_executor(
                     DOWNLOAD_EXECUTOR,
-                    lambda: audio_replace.replace_audio(
+                    (lambda: _soulseek_swap(full, soulseek, progress))
+                    if soulseek is not None
+                    else lambda: audio_replace.replace_audio(
                         state.downloader,
                         full,
                         video_id,
@@ -600,13 +772,14 @@ async def _run_replacement(
     await asyncio.to_thread(
         _remember_replacement, file, full, entry or {}, video_id
     )
-    await asyncio.to_thread(
-        _mark_hand_replaced,
-        file,
-        'soundcloud'
-        if providers.parse_soundcloud_url(video_id) is not None
-        else 'youtube',
-    )
+    if soulseek is not None:
+        source = 'slskd'
+        await asyncio.to_thread(_record_soulseek_source, file, full)
+    elif providers.parse_soundcloud_url(video_id) is not None:
+        source = 'soundcloud'
+    else:
+        source = 'youtube'
+    await asyncio.to_thread(_mark_hand_replaced, file, source)
     job.update(status='done', progress=100, filename=file, message='Replaced')
     _end_run(run, 'done')
     await state.connections.broadcast({
@@ -1236,6 +1409,9 @@ def _build_replace_audio(options: dict[str, Any]) -> Callable[[], Any]:
                 'The uploaded file is gone: upload it again'
             )
         return lambda: _start_upload_replacement(file, path)
+    row = options.get('soulseek')
+    if isinstance(row, dict) and row.get('username') and row.get('filename'):
+        return lambda: _start_soulseek_replacement(file, row)
     video_id = str(options.get('video_id') or '')
     if not video_id:
         raise jobs.CannotRebuild('The saved replacement names no video')

@@ -47,6 +47,7 @@ REMOTE_PREFIXES = (
     # Searching for and fetching a version; uploading a file of your own
     # (/api/library/replace/upload) stays local.
     '/api/library/replace/candidates',
+    '/api/library/replace/soulseek',
     '/api/playlists/incomplete',
     '/api/playlists/batches/',
     # Looking an album's editions up on Deezer / YouTube Music.

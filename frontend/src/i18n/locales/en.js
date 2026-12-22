@@ -3443,6 +3443,13 @@ export default {
     searchButton: 'Search',
     results: 'Versions to pick from',
     none: 'Nothing found. Try other words, or paste a link.',
+    lookOn: 'Where to look',
+    soulseekHint:
+      'Every file found is listed, best match first. A length in green is about as long as your file.',
+    soulseekSearching: 'Asking Soulseek. This can take a minute or two.',
+    soulseekNone:
+      'Nobody online shares it right now. Try fewer words, or again later.',
+    goodMatch: 'Good match',
     open: 'Open on YouTube to check',
     confirm: 'Replace audio',
     running: 'Replacing the audio…',

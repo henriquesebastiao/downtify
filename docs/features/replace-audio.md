@@ -17,6 +17,16 @@ Only admins can replace audio (see [Users & Sign-in](users.md#admins-and-users))
 
 If it fails (the video is unavailable, or YouTube asks to sign in — see [YouTube cookies](youtube-cookies.md)), your file is left exactly as it was. **Retry** in the Queue tries the same video again, and pasting another link there replaces with that one instead.
 
+## Picking a file from Soulseek
+
+With [slskd](slskd-navidrome.md) set up, the dialog has a **YouTube / Soulseek** switch. Choose **Soulseek** and Downtify searches the network for the track; this can take a minute or two.
+
+1. Every audio file found is listed (up to 60), not only the ones Downtify would download by itself. Files whose name fits the track come first, marked **Good match**, then the ones that can be sent right away, then the better quality.
+2. Each shows its file name and folder, format and bitrate, length, size, who shares it, and how many are waiting in their queue. A length within 3 seconds of your file's is highlighted; if your file is the wrong version, look for the length of the right one instead.
+3. Change the search to look for other words (fewer words find more), pick a file, and press **Replace audio**.
+
+Downtify downloads exactly that file through slskd and uses it like a file of your own (below): as it is when it is in the track's format, converted otherwise. Its tags aren't checked, since you chose it. If the person sharing it doesn't accept the download or it doesn't arrive in time, your file stays as it was: pick another.
+
 ## Using a file from your device
 
 When the right version isn't on YouTube (a CD rip, a Soulseek download, a file someone sent you), use your own file:
