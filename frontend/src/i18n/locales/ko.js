@@ -469,7 +469,7 @@ export default {
     sectionPausedShort: '일시 중지됨',
     sectionQueued: '대기 중, {position}번째',
     sectionLoudness: '음량',
-    sectionRatings: 'Deezer 별점',
+    sectionRatings: '별점',
     sectionArtistPictures: '아티스트 사진',
     sharpenHint:
       '아티스트의 서비스에 훨씬 선명한 사진이 있으면, 작거나 비어 있거나 모양이 맞지 않는 아티스트 사진과 배너를 그것으로 바꿉니다. 직접 고르거나 올린 이미지는 건드리지 않습니다.',

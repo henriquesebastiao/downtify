@@ -490,7 +490,7 @@ export default {
     sectionPausedShort: 'In pausa',
     sectionQueued: 'In coda, n. {position}',
     sectionLoudness: 'Volume',
-    sectionRatings: 'Valutazioni da Deezer',
+    sectionRatings: 'Valutazioni a stelle',
     sectionArtistPictures: 'Immagini degli artisti',
     sharpenHint:
       'Sostituisce foto e banner degli artisti piccoli, vuoti o dalla forma sbagliata con altri nettamente più nitidi, quando uno dei servizi dell’artista li ha. Le immagini che hai scelto o caricato tu non vengono mai toccate.',

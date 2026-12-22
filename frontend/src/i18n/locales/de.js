@@ -489,7 +489,7 @@ export default {
     sectionPausedShort: 'Pausiert',
     sectionQueued: 'Wartet, Nr. {position}',
     sectionLoudness: 'Lautstärke',
-    sectionRatings: 'Bewertungen von Deezer',
+    sectionRatings: 'Sternbewertungen',
     sectionArtistPictures: 'Künstlerbilder',
     sharpenHint:
       'Ersetzt kleine, leere oder falsch geformte Künstlerfotos und -banner durch deutlich schärfere, wenn einer der Dienste des Künstlers eines hat. Bilder, die du selbst gewählt oder hochgeladen hast, bleiben unberührt.',

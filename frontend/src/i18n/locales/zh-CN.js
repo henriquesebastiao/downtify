@@ -441,7 +441,7 @@ export default {
     sectionPausedShort: '已暂停',
     sectionQueued: '排队中，第 {position} 位',
     sectionLoudness: '响度',
-    sectionRatings: '来自 Deezer 的评分',
+    sectionRatings: '星级评分',
     sectionArtistPictures: '艺术家图片',
     sharpenHint:
       '当艺人的某个服务有明显更清晰的图片时，用它替换过小、空白或形状不对的艺人照片和横幅。你自己选择或上传的图片绝不会被改动。',

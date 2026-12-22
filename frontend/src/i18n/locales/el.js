@@ -489,7 +489,7 @@ export default {
     sectionPausedShort: 'Σε παύση',
     sectionQueued: 'Σε αναμονή, #{position}',
     sectionLoudness: 'Ένταση ήχου',
-    sectionRatings: 'Βαθμολογίες από το Deezer',
+    sectionRatings: 'Βαθμολογίες με αστέρια',
     sectionArtistPictures: 'Εικόνες καλλιτεχνών',
     sharpenHint:
       'Αντικαθιστά μικρές, κενές ή λάθος σχήματος φωτογραφίες και banner καλλιτεχνών με σαφώς πιο ευκρινείς, όταν κάποια από τις υπηρεσίες του καλλιτέχνη έχει. Εικόνες που επιλέξατε ή ανεβάσατε εσείς δεν πειράζονται ποτέ.',

@@ -483,7 +483,7 @@ export default {
     sectionPausedShort: 'Szünetel',
     sectionQueued: 'Sorban, {position}.',
     sectionLoudness: 'Hangerő',
-    sectionRatings: 'Értékelések a Deezerből',
+    sectionRatings: 'Csillagos értékelések',
     sectionArtistPictures: 'Előadói képek',
     sharpenHint:
       'Lecseréli a kicsi, üres vagy rossz alakú előadófotókat és -bannereket egyértelműen élesebbre, ha az előadó valamelyik szolgáltatásánál van ilyen. A saját magad által választott vagy feltöltött képekhez soha nem nyúl.',

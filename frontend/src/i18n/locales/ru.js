@@ -527,7 +527,7 @@ export default {
     sectionPausedShort: 'На паузе',
     sectionQueued: 'В очереди, №{position}',
     sectionLoudness: 'Громкость',
-    sectionRatings: 'Оценки из Deezer',
+    sectionRatings: 'Звёздные оценки',
     sectionArtistPictures: 'Изображения исполнителей',
     sharpenHint:
       'Заменяет маленькие, пустые или неправильной формы фото и баннеры исполнителей на заметно более чёткие, если они есть в одном из сервисов исполнителя. Картинки, которые вы выбрали или загрузили сами, не трогаются никогда.',

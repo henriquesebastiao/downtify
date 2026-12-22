@@ -473,7 +473,7 @@ export default {
     sectionPausedShort: 'На пауза',
     sectionQueued: 'На опашката, №{position}',
     sectionLoudness: 'Сила на звука',
-    sectionRatings: 'Оценки от Deezer',
+    sectionRatings: 'Оценки със звезди',
     sectionArtistPictures: 'Снимки на изпълнители',
     sharpenHint:
       'Заменя малки, празни или с грешна форма снимки и банери на изпълнители с ясно по-рязки, когато някоя от услугите на изпълнителя има такива. Снимки, които сте избрали или качили сами, никога не се пипат.',

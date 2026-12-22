@@ -490,7 +490,7 @@ export default {
     sectionPausedShort: 'En pause',
     sectionQueued: 'En attente, nº {position}',
     sectionLoudness: 'Volume sonore',
-    sectionRatings: 'Notes de Deezer',
+    sectionRatings: 'Notes en étoiles',
     sectionArtistPictures: "Images d'artistes",
     sharpenHint:
       "Remplace les photos et bannières d'artiste petites, vides ou de mauvaise forme par d'autres nettement plus nettes quand l'un des services de l'artiste en a. Les images que vous avez choisies ou envoyées vous-même ne sont jamais touchées.",

@@ -474,7 +474,7 @@ export default {
     sectionPausedShort: 'Duraklatıldı',
     sectionQueued: 'Sırada, #{position}',
     sectionLoudness: 'Ses düzeyi',
-    sectionRatings: 'Deezer puanları',
+    sectionRatings: 'Yıldız puanları',
     sectionArtistPictures: 'Sanatçı görselleri',
     sharpenHint:
       'Küçük, boş veya yanlış biçimli sanatçı fotoğraflarını ve afişlerini, sanatçının hizmetlerinden birinde belirgin biçimde daha keskin biri varsa onunla değiştirir. Kendi seçtiğin veya yüklediğin görsellere asla dokunulmaz.',

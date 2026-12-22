@@ -468,7 +468,7 @@ export default {
     sectionPausedShort: 'Paused',
     sectionQueued: 'Queued, #{position}',
     sectionLoudness: 'Loudness',
-    sectionRatings: 'Ratings from Deezer',
+    sectionRatings: 'Star ratings',
     sectionArtistPictures: 'Artist pictures',
     sharpenHint:
       'Swaps small, blank or wrongly shaped artist photos and banners for a clearly sharper one when one of the artist’s services has it. Pictures you picked or uploaded yourself are never touched.',

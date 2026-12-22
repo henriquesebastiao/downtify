@@ -327,7 +327,7 @@ describe('Loudness, Ratings and Artist pictures sections', () => {
       ratingsSource
     )
     expect(findAll(root, (n) => /^h[1-6]$/.test(n.tag))).toEqual([])
-    expect(textOf(root)).not.toContain('Ratings from Deezer')
+    expect(textOf(root)).not.toContain('Star ratings')
     // The intro stays, as a plain line.
     expect(textOf(root)).toContain('Gives your songs in Navidrome')
   })
