@@ -177,6 +177,8 @@ Yansıtma yöneticiler tarafından yapılandırılır (Ayarlar → Navidrome); n
 
 Parçalar Navidrome şarkılarıyla önce yola, sonra etiketlere göre eşleştirilir. **Navidrome çalma listelerini herkese açık yap**, çalma listesinin Navidrome’daki görünürlüğünü denetler.
 
+**İstatistikler** sayfasındaki **Navidrome çalmalarımı say**, bu hesabın çalmalarını kendi istatistiklerinize ve müzikle geçen yılınıza ekler. Navidrome 0.64 veya daha yenisi gerekir; bkz. [Navidrome çalmaları](stats.md#plays-from-navidrome).
+
 ::: warning Etiketleri çalma listesiyle uyuşmayan dosyalar silinir
 Bir çalma listesi yenilendiğinde (silmelerden, **Kitaplık yollarını düzelt**’ten ya da zaten tam bir çalma listesinde **Eksikleri indir**’den sonra), bir Spotify parçası için kaydedilmiş bir kitaplık dosyası, gömülü başlığı/sanatçısı o parçayla açıkça uyuşmuyorsa **diskten silinir** — Downtify bunu yanlış bir indirme sayar. Etiketleri elle düzenliyorsanız bunu aklınızda tutun.
 :::

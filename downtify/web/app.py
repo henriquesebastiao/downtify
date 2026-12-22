@@ -68,6 +68,7 @@ from downtify.downloads.queue import PendingDownloads, queue_pause
 from downtify.integrations import notifications
 from downtify.integrations.listenbrainz import ListenBrainz
 from downtify.integrations.navidrome_index import NavidromeIndex
+from downtify.integrations.navidrome_plays import NavidromePlays
 from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     list_library_entries,
@@ -125,10 +126,10 @@ from downtify.playlists.spotify_cache import (
 )
 from downtify.services import artists as artist_service
 from downtify.services import batches as batch_jobs
+from downtify.services import discovery_cleanup, ownership
 from downtify.services import downloads as download_service
 from downtify.services import library as library_service
 from downtify.services import likes as like_service
-from downtify.services import ownership
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
@@ -384,6 +385,17 @@ def _open_library_stores(
     app_state.state.play_history.listeners.append(
         app_state.state.listenbrainz.note_play
     )
+    # Plays made in Navidrome, added to one admin's play history
+    # (downtify/integrations/navidrome_plays.py).
+    if app_state.state.navidrome_plays is not None:
+        app_state.state.navidrome_plays.stop()
+    app_state.state.navidrome_plays = NavidromePlays(
+        paths.DATABASE_DIR / 'navidrome_plays.json',
+        app_state.state.play_history,
+        lambda: app_state.state.settings or {},
+        allowed=discovery_cleanup.is_admin,
+    )
+    app_state.state.navidrome_plays.start()
     # Stars, ratings and play queues of Subsonic apps
     # (downtify/subsonic/store.py).
     app_state.state.subsonic = SubsonicStore(library_db)

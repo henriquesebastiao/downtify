@@ -1303,7 +1303,7 @@ export default {
     loadFailed: 'Müzik yılınız yüklenemedi.',
     since: '{date} itibarıyla',
     sinceBody:
-      'Downtify çaldığınız şarkıları {date} tarihinden itibaren saymaya başladı, bu yüzden yılınız oradan başlıyor.',
+      'Kayıtlı ilk çalma {date} tarihli, bu yüzden yılınız oradan başlıyor.',
     emptyTitle: '{year} yılında çalma yok',
     emptyBody: 'Bir şarkı, yarısı (veya dört dakikası) çalındığında sayılır.',
     minutesListened: 'Dinlenen dakika',
@@ -1341,6 +1341,98 @@ export default {
     cardHeading: 'Müzikle {year} yılım',
     cardMinutes: 'dakika dinlendi',
     imageAlt: 'Müzikle {year} yılınız, görsel olarak',
+  },
+  yearStory: {
+    needsPlays: '“Yılımı oynat”, bu yıl {count} çalmaya ulaşınca görünür.',
+    play: 'Yılımı oynat',
+    lede: 'Müzikle geçen yılınız, doğrudan kendi sunucunuzdan. Başlatmak için dokunun.',
+    since:
+      'Yılın kayıtlı ilk çalması olan {date} tarihinden itibaren sayılıyor.',
+    listenedFor: 'Bu yıl dinlediğiniz süre',
+    minutes: { one: 'dakika', other: 'dakika' },
+    nonStopDays: {
+      one: 'Bu, aralıksız {count} gün müzik demek.',
+      other: 'Bu, aralıksız {count} gün müzik demek.',
+    },
+    nonStopHours: {
+      one: 'Bu, aralıksız {count} saat müzik demek.',
+      other: 'Bu, aralıksız {count} saat müzik demek.',
+    },
+    artistCount: { one: '{count} sanatçı', other: '{count} sanatçı' },
+    loudestMonth: 'en yoğun ayınızdı',
+    monthAlone: {
+      one: 'Yalnızca o ay {count} çalma.',
+      other: 'Yalnızca o ay {count} çalma.',
+    },
+    topArtist: 'Yılın sanatçınız',
+    hours: { one: '{count} saat', other: '{count} saat' },
+    shareOfYear: 'yılınızın {percent} kadarı',
+    topFive: 'İlk 5',
+    topAlbums: 'İlk 5 albüm',
+    howYouListened: 'Nasıl dinlediniz',
+    habits: 'Alışkanlıklarınız',
+    peakHour: 'En yoğun saat',
+    favouriteDay: 'Favori gün',
+    days: { one: '{count} gün', other: '{count} gün' },
+    streakBody: 'üst üste müzik',
+    onRepeat: {
+      one: 'Tekrarda: {artist} – {title}, bir günde {count} kez.',
+      other: 'Tekrarda: {artist} – {title}, bir günde {count} kez.',
+    },
+    personality: 'Dinleme kişiliğiniz',
+    devotee: 'Sadık Hayran',
+    devoteeBody:
+      'Yılınıza tek bir sanatçı damga vurdu: {artist}, çalmalarınızın {percent} kadarı.',
+    explorer: 'Kâşif',
+    explorerBody: {
+      one: '{count} sanatçı. Aramayı hiç bırakmadınız.',
+      other: '{count} farklı sanatçı. Aramayı hiç bırakmadınız.',
+    },
+    nightOwl: 'Gece Kuşu',
+    nightOwlBody: "Dinlemelerinizin {percent} kadarı 22.00'den sonraydı.",
+    earlyBird: 'Erkenci',
+    earlyBirdBody: "Çalmalarınızın {percent} kadarı 10.00'dan önceydi.",
+    repeater: 'Tekrarcı',
+    repeaterBody:
+      'Her şarkıyı ortalama {times} kez dinlediniz. Sevince tam seviyorsunuz.',
+    ritual: 'Günlük Ritüel',
+    ritualBody: {
+      one: 'Bu yıl {count} gün müzik vardı.',
+      other: 'Bu yıl {count} gün müzik vardı.',
+    },
+    thatWas: '{year} yılınız böyleydi',
+    replay: 'Tekrar oynat',
+    credit: 'Slaytlar: {name}, açık kaynaklı bir proje',
+    previous: 'Önceki slayt',
+    next: 'Sonraki slayt',
+  },
+  navidromePlays: {
+    needs: 'Navidrome 0.64 veya daha yenisi gerekir.',
+    history:
+      'Navidrome çalma tarihlerini yalnızca 0.59 sürümünden beri saklar, bu yüzden daha eskiler eklenemez.',
+    scope:
+      'Yalnızca {user} kullanıcısının çalmaları eklenir ve bunları yalnızca siz görürsünüz. Kapattığınızda eklenmiş olanlar kalır.',
+    settingsHint:
+      'Bu Navidrome hesabının dinlediklerini istatistiklerinize ve müzikle geçen yılınıza ekler. Navidrome 0.64 veya daha yenisi gerekir. İstatistikler sayfasından açabilirsiniz.',
+    title: 'Navidrome çalmalarımı say',
+    hint: "{user} kullanıcısının Navidrome'da dinlediklerini istatistiklerinize ve müzikle geçen yılınıza ekler; 30 dakikada bir denetlenir.",
+    otherAccount:
+      'Bu Navidrome girişinin çalmalarını zaten başka bir hesap sayıyor.',
+    checkNow: 'Şimdi denetle',
+    added: { one: '{count} çalma eklendi', other: '{count} çalma eklendi' },
+    lastChecked: 'Son denetim: {time}',
+    failed: 'Navidrome çalmalarınız güncellenemedi.',
+    errors: {
+      unreachable:
+        'Navidrome yanıt vermedi. Downtify 30 dakikada bir yeniden dener.',
+      login:
+        'Navidrome girişi reddetti. Ayarlar > Navidrome bölümünden denetleyin.',
+      too_old:
+        'Bu Navidrome çalma geçmişini paylaşamıyor. 0.64 veya daha yeni bir sürüm gerekiyor.',
+      bad_answer:
+        'Ayarlar > Navidrome bölümündeki adres Navidrome gibi yanıt vermedi.',
+      not_set_up: 'Navidrome ayarlarda kapalı.',
+    },
   },
   usage: {
     title: 'Depolama ve kullanım',

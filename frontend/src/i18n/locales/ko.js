@@ -1293,8 +1293,7 @@ export default {
     loading: '한 해 음악을 불러오는 중',
     loadFailed: '한 해 음악을 불러오지 못했습니다.',
     since: '{date}부터',
-    sinceBody:
-      'Downtify가 {date}부터 재생한 곡을 집계하기 시작해서 그날부터 계산됩니다.',
+    sinceBody: '첫 재생 기록이 {date}이므로 한 해가 그날부터 시작됩니다.',
     emptyTitle: '{year}년에는 재생 기록이 없습니다',
     emptyBody: '곡의 절반(또는 4분)이 재생되면 집계됩니다.',
     minutesListened: '들은 시간(분)',
@@ -1332,6 +1331,96 @@ export default {
     cardHeading: '나의 {year}년 음악',
     cardMinutes: '분 감상',
     imageAlt: '나의 {year}년 음악 이미지',
+  },
+  yearStory: {
+    needsPlays: '올해 재생이 {count}회가 되면 ‘나의 한 해 재생’이 나타납니다.',
+    play: '나의 한 해 재생',
+    lede: '내 서버에서 바로 보는 나의 한 해 음악. 탭하여 시작하세요.',
+    since: '올해 첫 재생 기록인 {date}부터 집계했습니다.',
+    listenedFor: '올해 들은 시간',
+    minutes: { one: '분', other: '분' },
+    nonStopDays: {
+      one: '쉬지 않고 {count}일 동안 들은 셈입니다.',
+      other: '쉬지 않고 {count}일 동안 들은 셈입니다.',
+    },
+    nonStopHours: {
+      one: '쉬지 않고 {count}시간 동안 들은 셈입니다.',
+      other: '쉬지 않고 {count}시간 동안 들은 셈입니다.',
+    },
+    artistCount: { one: '아티스트 {count}명', other: '아티스트 {count}명' },
+    loudestMonth: '가장 많이 들은 달',
+    monthAlone: {
+      one: '이 달에만 {count}회 재생했습니다.',
+      other: '이 달에만 {count}회 재생했습니다.',
+    },
+    topArtist: '올해의 아티스트',
+    hours: { one: '{count}시간', other: '{count}시간' },
+    shareOfYear: '한 해의 {percent}',
+    topFive: '톱 5',
+    topAlbums: '톱 5 앨범',
+    howYouListened: '나의 감상 방식',
+    habits: '나의 습관',
+    peakHour: '가장 많이 듣는 시간',
+    favouriteDay: '가장 좋아하는 요일',
+    days: { one: '{count}일', other: '{count}일' },
+    streakBody: '연속으로 음악 감상',
+    onRepeat: {
+      one: '반복 재생: {artist}의 {title}, 하루에 {count}회.',
+      other: '반복 재생: {artist}의 {title}, 하루에 {count}회.',
+    },
+    personality: '나의 감상 성향',
+    devotee: '한결같은 팬',
+    devoteeBody: '한 아티스트와 함께한 해: {artist}, 전체 재생의 {percent}.',
+    explorer: '탐험가',
+    explorerBody: {
+      one: '아티스트 {count}명. 끊임없이 새로운 음악을 찾았습니다.',
+      other: '서로 다른 아티스트 {count}명. 끊임없이 새로운 음악을 찾았습니다.',
+    },
+    nightOwl: '올빼미',
+    nightOwlBody: '감상의 {percent}가 밤 10시 이후였습니다.',
+    earlyBird: '아침형',
+    earlyBirdBody: '재생의 {percent}가 오전 10시 이전이었습니다.',
+    repeater: '반복 재생러',
+    repeaterBody:
+      '한 곡을 평균 {times}회 들었습니다. 좋아하면 끝까지 듣는군요.',
+    ritual: '매일의 의식',
+    ritualBody: {
+      one: '올해 {count}일 동안 음악을 들었습니다.',
+      other: '올해 {count}일 동안 음악을 들었습니다.',
+    },
+    thatWas: '나의 {year}년이었습니다',
+    replay: '다시 보기',
+    credit: '오픈 소스 프로젝트 {name}의 슬라이드',
+    previous: '이전 슬라이드',
+    next: '다음 슬라이드',
+  },
+  navidromePlays: {
+    needs: 'Navidrome 0.64 이상이 필요합니다.',
+    history:
+      'Navidrome은 0.59 버전부터 재생 날짜를 저장하므로 그 이전 재생은 추가할 수 없습니다.',
+    scope:
+      '{user} 계정의 재생만 추가되며 본인만 볼 수 있습니다. 꺼도 이미 추가된 재생은 유지됩니다.',
+    settingsHint:
+      '이 Navidrome 계정이 들은 음악을 통계와 나의 한 해 음악에 추가합니다. Navidrome 0.64 이상이 필요합니다. 통계에서 켤 수 있습니다.',
+    title: 'Navidrome 재생 기록 포함',
+    hint: '{user} 계정이 Navidrome에서 들은 음악을 통계와 나의 한 해 음악에 추가하고 30분마다 확인합니다.',
+    otherAccount:
+      '다른 계정이 이미 이 Navidrome 로그인의 재생을 집계하고 있습니다.',
+    checkNow: '지금 확인',
+    added: { one: '재생 {count}회 추가됨', other: '재생 {count}회 추가됨' },
+    lastChecked: '마지막 확인: {time}',
+    failed: 'Navidrome 재생 기록을 업데이트하지 못했습니다.',
+    errors: {
+      unreachable:
+        'Navidrome이 응답하지 않았습니다. Downtify가 30분마다 다시 시도합니다.',
+      login:
+        'Navidrome이 로그인을 거부했습니다. 설정 > Navidrome에서 확인하세요.',
+      too_old:
+        '이 Navidrome은 재생 기록을 공유할 수 없습니다. 0.64 이상 버전이 필요합니다.',
+      bad_answer:
+        '설정 > Navidrome의 주소가 Navidrome처럼 응답하지 않았습니다.',
+      not_set_up: '설정에서 Navidrome이 꺼져 있습니다.',
+    },
   },
   usage: {
     title: '저장 공간 및 사용량',

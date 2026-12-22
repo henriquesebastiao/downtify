@@ -1,0 +1,65 @@
+name: Rewind updates
+
+# The story in Your year in music plays Rewind's slides
+# (github.com/giomustcode/navidrome-rewind). Weekly, merge what changed
+# there and open a pull request, or an issue when it takes a hand.
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: rewind-sync
+
+jobs:
+  sync:
+    if: github.repository == 'henriquesebastiao/downtify'
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BRANCH: rewind-updates
+      REPORT: ${{ runner.temp }}/report.md
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Merge Rewind's changes
+        id: sync
+        run: python tools/sync_rewind.py --report "$REPORT"
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.outcome == 'merged'
+        run: |
+          printf '\nClose and reopen this pull request to run the tests: GitHub starts none for pull requests a workflow opens.\n' >> "$REPORT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add frontend/src/vendor/rewind
+          git commit -m "chore(stats): merge Rewind's updates"
+          git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$REPORT"
+          else
+            gh pr create --head "$BRANCH" --title "chore(stats): merge Rewind's updates" --body-file "$REPORT"
+          fi
+
+      - name: Open an issue when it takes a hand
+        if: steps.sync.outputs.outcome == 'conflict'
+        run: |
+          TITLE="Rewind's updates need merging by hand"
+          printf '\nRun `python tools/sync_rewind.py` and settle the conflict markers in `frontend/src/vendor/rewind`.\n' >> "$REPORT"
+          NUMBER="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$NUMBER" ]; then
+            gh issue edit "$NUMBER" --body-file "$REPORT"
+          else
+            gh issue create --title "$TITLE" --body-file "$REPORT"
+          fi

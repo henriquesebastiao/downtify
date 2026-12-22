@@ -67,6 +67,8 @@
           </div>
         </div>
 
+        <NavidromePlays v-if="isAdmin" @changed="load" />
+
         <!-- Your year in music: this year's, and last year's in January -->
         <div
           v-if="recapYears.length"
@@ -372,7 +374,9 @@ import UiPanelSkeleton from '/src/components/ui/UiPanelSkeleton.vue'
 import UiSegmented from '/src/components/ui/UiSegmented.vue'
 import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
 import PageHeader from '/src/components/library/PageHeader.vue'
+import NavidromePlays from '/src/components/stats/NavidromePlays.vue'
 import API from '/src/model/api'
+import { useAuth } from '/src/model/auth'
 import { useUi } from '/src/model/ui'
 import { formatBytes } from '/src/lib/format'
 import {
@@ -391,6 +395,7 @@ import { useI18n } from '/src/i18n'
 
 const { t, locale } = useI18n()
 const ui = useUi()
+const { isAdmin } = useAuth()
 
 const days = useLocalStorage('downtify-stats-period', 30)
 days.value = cleanPeriod(days.value)

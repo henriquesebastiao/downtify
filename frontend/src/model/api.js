@@ -1375,6 +1375,21 @@ function getYearStats(year, tz = 0) {
   return API.get('/api/stats/year', { params: { year, tz } })
 }
 
+// Plays made in Navidrome, counted in the admin's own stats
+// (downtify/integrations/navidrome_plays.py). The first read of a long
+// history takes a while.
+function navidromePlaysStatus() {
+  return API.get('/api/stats/navidrome')
+}
+
+function navidromePlaysSwitch(enabled) {
+  return API.patch('/api/stats/navidrome', { enabled })
+}
+
+function navidromePlaysSync() {
+  return API.post('/api/stats/navidrome/sync', null, { timeout: 600000 })
+}
+
 // A streamed song (not in the library) that played long enough: the play
 // history only, Discover isn't told.
 function recordStreamListen(listen) {
@@ -1984,6 +1999,9 @@ export default {
   getLibraryUsage,
   getStats,
   getYearStats,
+  navidromePlaysStatus,
+  navidromePlaysSwitch,
+  navidromePlaysSync,
   recordStreamListen,
   clearStats,
   navidromeRatingsStatus,

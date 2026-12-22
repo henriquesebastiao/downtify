@@ -1287,7 +1287,7 @@ export default {
     loadFailed: "Couldn't load your year in music.",
     since: 'Since {date}',
     sinceBody:
-      'Downtify started counting the songs you play on {date}, so your year starts there.',
+      'The first play on record is from {date}, so your year starts there.',
     emptyTitle: 'No plays in {year}',
     emptyBody: 'A song counts once half of it (or four minutes) has played.',
     minutesListened: 'Minutes listened',
@@ -1325,6 +1325,96 @@ export default {
     cardHeading: 'My {year} in music',
     cardMinutes: 'minutes listened',
     imageAlt: 'Your {year} in music, as an image',
+  },
+  yearStory: {
+    needsPlays: 'Play my year appears once this year has {count} plays.',
+    play: 'Play my year',
+    lede: 'Your year in music, straight from your own server. Tap to play.',
+    since: 'Counting from {date}, the first play on record this year.',
+    listenedFor: 'This year you listened for',
+    minutes: { one: 'minute', other: 'minutes' },
+    nonStopDays: {
+      one: "That's {count} day of music, non-stop.",
+      other: "That's {count} days of music, non-stop.",
+    },
+    nonStopHours: {
+      one: "That's {count} hour of music, non-stop.",
+      other: "That's {count} hours of music, non-stop.",
+    },
+    artistCount: { one: '{count} artist', other: '{count} artists' },
+    loudestMonth: 'was your loudest month',
+    monthAlone: {
+      one: '{count} play in that month alone.',
+      other: '{count} plays in that month alone.',
+    },
+    topArtist: 'Your top artist of the year',
+    hours: { one: '{count} hour', other: '{count} hours' },
+    shareOfYear: '{percent} of your year',
+    topFive: 'Top 5',
+    topAlbums: 'Top 5 albums',
+    howYouListened: 'How you listened',
+    habits: 'Your habits',
+    peakHour: 'Peak hour',
+    favouriteDay: 'Favourite day',
+    days: { one: '{count} day', other: '{count} days' },
+    streakBody: 'of music in a row',
+    onRepeat: {
+      one: 'On repeat: {title} by {artist}, {count} time in one day.',
+      other: 'On repeat: {title} by {artist}, {count} times in one day.',
+    },
+    personality: 'Your listening personality',
+    devotee: 'The Devotee',
+    devoteeBody:
+      'One artist owned your year: {artist} took {percent} of your plays.',
+    explorer: 'The Explorer',
+    explorerBody: {
+      one: '{count} artist. You never stopped digging.',
+      other: '{count} different artists. You never stopped digging.',
+    },
+    nightOwl: 'The Night Owl',
+    nightOwlBody: '{percent} of your listening happened after 10 pm.',
+    earlyBird: 'The Early Bird',
+    earlyBirdBody: '{percent} of your plays came before 10 am.',
+    repeater: 'The Repeater',
+    repeaterBody:
+      'You played each song {times} times on average. When you love it, you love it.',
+    ritual: 'The Daily Ritual',
+    ritualBody: {
+      one: 'Music on {count} day this year.',
+      other: 'Music on {count} days this year.',
+    },
+    thatWas: 'That was your {year}',
+    replay: 'Replay',
+    credit: 'Slides from {name}, an open source project',
+    previous: 'Previous slide',
+    next: 'Next slide',
+  },
+  navidromePlays: {
+    needs: 'Needs Navidrome 0.64 or newer.',
+    history:
+      "Navidrome only keeps the date of plays since version 0.59, so older plays can't be added.",
+    scope:
+      'Only the plays of {user} are added, and only you see them. Turning this off keeps the plays already added.',
+    settingsHint:
+      'Adds what this Navidrome account plays to your stats and your year in music. Needs Navidrome 0.64 or newer. Turn it on in Stats.',
+    title: 'Count my Navidrome plays',
+    hint: 'Adds what {user} plays in Navidrome to your stats and your year in music, checked every 30 minutes.',
+    otherAccount:
+      'Another account already counts the plays of this Navidrome login.',
+    checkNow: 'Check now',
+    added: { one: '{count} play added', other: '{count} plays added' },
+    lastChecked: 'Last checked {time}',
+    failed: "Couldn't update your Navidrome plays.",
+    errors: {
+      unreachable:
+        "Navidrome didn't answer. Downtify tries again every 30 minutes.",
+      login: 'Navidrome refused the login. Check it in Settings > Navidrome.',
+      too_old:
+        "This Navidrome can't share its play history. It needs version 0.64 or newer.",
+      bad_answer:
+        "The address in Settings > Navidrome didn't answer like Navidrome.",
+      not_set_up: 'Navidrome is turned off in Settings.',
+    },
   },
   usage: {
     title: 'Storage and usage',

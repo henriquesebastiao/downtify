@@ -1222,6 +1222,19 @@
                     :aria-label="t('settings.discoverNavidromePlays')"
                   />
                 </SettingRow>
+                <SettingRow
+                  :label="t('navidromePlays.title')"
+                  :description="t('navidromePlays.settingsHint')"
+                >
+                  <UiButton
+                    variant="ghost"
+                    size="sm"
+                    :to="{ name: 'Stats' }"
+                    icon-right="arrow-up-right"
+                  >
+                    {{ t('stats.title') }}
+                  </UiButton>
+                </SettingRow>
               </template>
             </SettingGroup>
             <SettingGroup

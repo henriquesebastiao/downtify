@@ -61,9 +61,11 @@ Endpoints served by the other routers of this package:
   ``GET /api/stats/year`` (**Your year in music**: ``?year=&tz=`` -
   ``{year, from, to, years, since, totals, top_artists, top_songs,
   top_albums, genres, months, busiest_day, first_song, new_artists,
-  streak}``), ``POST /api/stats/listens`` (a streamed song
-  that isn't in the library played long enough - body ``{artist, title,
-  album, duration, genre, played_at, play_id}``; play history only,
+  streak, active_days, hours, weekdays, on_repeat}``), ``GET|PATCH
+  /api/stats/navidrome`` and ``POST /api/stats/navidrome/sync`` (admins:
+  count the plays made in Navidrome too), ``POST /api/stats/listens`` (a
+  streamed song that isn't in the library played long enough - body
+  ``{artist, title, album, duration, genre, played_at, play_id}``; play history only,
   Discover isn't told) and ``DELETE /api/stats/listens`` (clear the
   account's play history; Discover's listens stay) - see
   ``downtify/web/routes/stats.py``

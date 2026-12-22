@@ -1314,7 +1314,7 @@ export default {
     loadFailed: 'No se pudo cargar tu año en música.',
     since: 'Desde el {date}',
     sinceBody:
-      'Downtify empezó a contar las canciones que escuchas el {date}, así que tu año empieza ahí.',
+      'La primera reproducción registrada es del {date}, así que tu año empieza ahí.',
     emptyTitle: 'Sin reproducciones en {year}',
     emptyBody:
       'Una canción cuenta cuando se ha reproducido la mitad (o cuatro minutos).',
@@ -1353,6 +1353,102 @@ export default {
     cardHeading: 'Mi {year} en música',
     cardMinutes: 'minutos escuchados',
     imageAlt: 'Tu {year} en música, como imagen',
+  },
+  yearStory: {
+    needsPlays:
+      '«Reproducir mi año» aparece cuando este año tenga {count} reproducciones.',
+    play: 'Reproducir mi año',
+    lede: 'Tu año en música, directo desde tu propio servidor. Toca para empezar.',
+    since:
+      'Contando desde el {date}, la primera reproducción registrada del año.',
+    listenedFor: 'Este año escuchaste',
+    minutes: { one: 'minuto', other: 'minutos' },
+    nonStopDays: {
+      one: 'Es {count} día de música sin parar.',
+      other: 'Son {count} días de música sin parar.',
+    },
+    nonStopHours: {
+      one: 'Es {count} hora de música sin parar.',
+      other: 'Son {count} horas de música sin parar.',
+    },
+    artistCount: { one: '{count} artista', other: '{count} artistas' },
+    loudestMonth: 'fue tu mes más intenso',
+    monthAlone: {
+      one: '{count} reproducción solo en ese mes.',
+      other: '{count} reproducciones solo en ese mes.',
+    },
+    topArtist: 'Tu artista del año',
+    hours: { one: '{count} hora', other: '{count} horas' },
+    shareOfYear: '{percent} de tu año',
+    topFive: 'Top 5',
+    topAlbums: 'Top 5 de álbumes',
+    howYouListened: 'Cómo escuchaste',
+    habits: 'Tus hábitos',
+    peakHour: 'Hora punta',
+    favouriteDay: 'Día favorito',
+    days: { one: '{count} día', other: '{count} días' },
+    streakBody: 'seguidos con música',
+    onRepeat: {
+      one: 'En bucle: {title} de {artist}, {count} vez en un día.',
+      other: 'En bucle: {title} de {artist}, {count} veces en un día.',
+    },
+    personality: 'Tu personalidad musical',
+    devotee: 'Devoción total',
+    devoteeBody:
+      'Un artista dominó tu año: {artist} se llevó el {percent} de tus reproducciones.',
+    explorer: 'Alma exploradora',
+    explorerBody: {
+      one: '{count} artista. Nunca dejaste de buscar.',
+      other: '{count} artistas distintos. Nunca dejaste de buscar.',
+    },
+    nightOwl: 'Ave nocturna',
+    nightOwlBody: 'El {percent} de tu música sonó después de las 22:00.',
+    earlyBird: 'Al amanecer',
+    earlyBirdBody: 'El {percent} de tus reproducciones fue antes de las 10:00.',
+    repeater: 'En bucle',
+    repeaterBody:
+      'Escuchaste cada canción {times} veces de media. Cuando te gusta, te gusta.',
+    ritual: 'Ritual diario',
+    ritualBody: {
+      one: 'Música en {count} día de este año.',
+      other: 'Música en {count} días de este año.',
+    },
+    thatWas: 'Así fue tu {year}',
+    replay: 'Repetir',
+    credit: 'Diapositivas de {name}, un proyecto de código abierto',
+    previous: 'Diapositiva anterior',
+    next: 'Diapositiva siguiente',
+  },
+  navidromePlays: {
+    needs: 'Necesita Navidrome 0.64 o posterior.',
+    history:
+      'Navidrome solo guarda la fecha de las reproducciones desde la versión 0.59, así que las anteriores no se pueden añadir.',
+    scope:
+      'Solo se añaden las reproducciones de {user} y solo tú las ves. Al desactivarlo se conservan las ya añadidas.',
+    settingsHint:
+      'Añade lo que escucha esta cuenta de Navidrome a tus estadísticas y a tu año en música. Necesita Navidrome 0.64 o posterior. Actívalo en Estadísticas.',
+    title: 'Contar mis reproducciones de Navidrome',
+    hint: 'Añade lo que {user} escucha en Navidrome a tus estadísticas y a tu año en música, con una comprobación cada 30 minutos.',
+    otherAccount:
+      'Otra cuenta ya cuenta las reproducciones de este usuario de Navidrome.',
+    checkNow: 'Comprobar ahora',
+    added: {
+      one: '{count} reproducción añadida',
+      other: '{count} reproducciones añadidas',
+    },
+    lastChecked: 'Última comprobación: {time}',
+    failed: 'No se pudieron actualizar tus reproducciones de Navidrome.',
+    errors: {
+      unreachable:
+        'Navidrome no respondió. Downtify lo intenta de nuevo cada 30 minutos.',
+      login:
+        'Navidrome rechazó el inicio de sesión. Revísalo en Ajustes > Navidrome.',
+      too_old:
+        'Este Navidrome no puede compartir su historial. Necesita la versión 0.64 o posterior.',
+      bad_answer:
+        'La dirección de Ajustes > Navidrome no respondió como Navidrome.',
+      not_set_up: 'Navidrome está desactivado en Ajustes.',
+    },
   },
   usage: {
     title: 'Almacenamiento y uso',
