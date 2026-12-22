@@ -171,6 +171,7 @@ DDL: list[str] = [
         attempts BIGINT NOT NULL DEFAULT 1,
         first_failed_at TEXT NOT NULL,
         last_failed_at TEXT NOT NULL,
+        dismissed_at TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (playlist_id, track_id),
         FOREIGN KEY (playlist_id) REFERENCES monitored_playlists (id)
             ON DELETE CASCADE
