@@ -83,6 +83,15 @@ Siehe [Musik-Papierkorb](../features/music-trash.md). Aus, solange keine dieser 
 | `DOWNTIFY_TRASH` | `false` | `true` schaltet den Musik-Papierkorb für den Download-Ordner ein: Entfernte Titel kommen 30 Tage lang in einen Papierkorb, und Downtify verschiebt die Dateien selbst. Solange er an ist, entfernen nur Admins Titel. |
 | `DOWNTIFY_TRASH_CONFIG` | _(nicht gesetzt)_ | Pfad (im Container) einer JSON-Datei mit den Ordnern, die der Papierkorb abdeckt, und wo sein Worker läuft (`embedded` oder `external`). Hat Vorrang vor `DOWNTIFY_TRASH`. Eine unlesbare Datei verhindert den Serverstart. Siehe [Die Konfigurationsdatei](../features/music-trash.md#the-configuration-file). |
 
+## Metriken
+
+Siehe [Metriken](../features/metrics.md). Aus, solange `DOWNTIFY_METRICS` nicht gesetzt ist.
+
+| Variable | Standard | Beschreibung |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true` stellt unter `/metrics` Zahlen zu Downloads, Warteschlange, Bibliothek und Webserver bereit, im Prometheus-Textformat, für Prometheus und Grafana. |
+| `DOWNTIFY_METRICS_TOKEN` | _(nicht gesetzt)_ | Wenn gesetzt, antwortet `/metrics` nur auf Anfragen, die ihn als `Authorization: Bearer <token>` mitschicken. Ohne ihn kann jeder die Seite lesen, der den Port von Downtify erreicht. |
+
 ## Health-Check
 
 Das Image hat einen eingebauten [Docker-`HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) — ein eigenes `--health-cmd` ist nicht nötig. Er fragt alle 30 Sekunden `GET /api/health` auf dem Port des Containers selbst ab (5 Sekunden Timeout, 20 Sekunden Gnadenfrist beim Start, 3 Wiederholungen, bevor der Container als „unhealthy“ gilt). `docker ps` und `docker inspect` zeigen das Ergebnis, und Werkzeuge wie `condition: service_healthy` in Compose oder Watchtower können darauf reagieren. Mit PostgreSQL schlägt die Prüfung auch fehl, solange die Datenbank nicht erreichbar ist (`503`, siehe [`GET /api/health`](../api-reference.md#get-apihealth)).

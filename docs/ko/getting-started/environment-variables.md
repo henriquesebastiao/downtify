@@ -83,6 +83,15 @@ OIDC is optional. Configure the issuer, client ID and secret together; partial c
 | `DOWNTIFY_TRASH` | `false` | `true`로 설정하면 다운로드 폴더에 음악 휴지통이 켜집니다. 곡을 삭제하면 30일 동안 보관되는 휴지통으로 옮겨지며, Downtify가 직접 파일을 옮깁니다. 켜져 있는 동안에는 관리자만 곡을 삭제할 수 있습니다. |
 | `DOWNTIFY_TRASH_CONFIG` | _(설정 안 됨)_ | 컨테이너 안에 있는 JSON 파일의 경로로, 휴지통이 다루는 폴더와 워커가 실행되는 위치(`embedded` 또는 `external`)를 지정합니다. `DOWNTIFY_TRASH`보다 우선합니다. 파일을 읽을 수 없으면 서버가 시작되지 않습니다. [설정 파일](../features/music-trash.md#the-configuration-file)을 참고하세요. |
 
+## 메트릭
+
+[메트릭](../features/metrics.md)을 참고하세요. `DOWNTIFY_METRICS`를 설정하지 않으면 꺼져 있습니다.
+
+| 변수 | 기본값 | 설명 |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true`로 설정하면 `/metrics`에서 다운로드, 대기열, 라이브러리, 웹 서버에 관한 수치를 Prometheus 텍스트 형식으로 제공합니다. Prometheus와 Grafana용입니다. |
+| `DOWNTIFY_METRICS_TOKEN` | _(설정 안 됨)_ | 설정하면 `/metrics`는 이 값을 `Authorization: Bearer <token>`으로 보내는 요청에만 응답합니다. 설정하지 않으면 Downtify 포트에 접근할 수 있는 누구나 페이지를 읽을 수 있습니다. |
+
 ## 상태 확인
 
 이미지에는 [Docker `HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck)가 내장되어 있어 별도의 `--health-cmd`가 필요 없습니다. 30초마다 컨테이너 자체 포트의 `GET /api/health`를 확인합니다(타임아웃 5초, 시작 유예 20초, 컨테이너를 비정상으로 표시하기 전 3회 재시도). `docker ps`와 `docker inspect`에서 결과를 볼 수 있고, Compose의 `condition: service_healthy`나 Watchtower 같은 도구가 이를 활용할 수 있습니다. PostgreSQL을 쓰면 데이터베이스에 연결할 수 없는 동안 상태 확인도 실패합니다(`503`, [`GET /api/health`](../api-reference.md#get-apihealth) 참고).

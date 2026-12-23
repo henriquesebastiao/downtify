@@ -83,6 +83,15 @@ Veja [Lixeira de músicas](../features/music-trash.md). Desligada, a menos que u
 | `DOWNTIFY_TRASH` | `false` | `true` liga a lixeira de músicas para a pasta de downloads: remover músicas as move para uma lixeira guardada por 30 dias, e o próprio Downtify move os arquivos. Enquanto ela está ligada, só administradores removem músicas. |
 | `DOWNTIFY_TRASH_CONFIG` | _(não definida)_ | Caminho, dentro do contêiner, de um arquivo JSON com as pastas que a lixeira cobre e onde o worker dela roda (`embedded` ou `external`). Prevalece sobre `DOWNTIFY_TRASH`. Um arquivo que não pode ser lido impede o servidor de iniciar. Veja [O arquivo de configuração](../features/music-trash.md#the-configuration-file). |
 
+## Métricas
+
+Veja [Métricas](../features/metrics.md). Desligadas, a menos que `DOWNTIFY_METRICS` esteja definida.
+
+| Variável | Padrão | Descrição |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true` publica em `/metrics` números sobre os downloads, a fila, a biblioteca e o servidor web, no formato de texto do Prometheus, para o Prometheus e o Grafana. |
+| `DOWNTIFY_METRICS_TOKEN` | _(não definida)_ | Quando definida, `/metrics` só responde a requisições que a enviam como `Authorization: Bearer <token>`. Sem ela, qualquer pessoa que alcance a porta do Downtify pode ler a página. |
+
 ## Verificação de saúde
 
 A imagem tem um [`HEALTHCHECK` do Docker](https://docs.docker.com/reference/dockerfile/#healthcheck) integrado — não é preciso um `--health-cmd` próprio. Ele consulta `GET /api/health` na porta do próprio contêiner a cada 30 segundos (timeout de 5 segundos, carência de 20 segundos na inicialização, 3 tentativas antes de marcar o contêiner como não saudável). `docker ps` e `docker inspect` mostram o resultado, e ferramentas como o `condition: service_healthy` do Compose ou o Watchtower podem agir com base nele. Com PostgreSQL, a verificação também falha enquanto o banco não puder ser alcançado (`503`, veja [`GET /api/health`](../api-reference.md#get-apihealth)).

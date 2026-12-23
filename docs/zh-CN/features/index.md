@@ -99,6 +99,7 @@ Downtify 的全部功能，按侧边栏中的领域分组。每个功能都有�
 | [服务器设置](server.md) | 由管理员在设置中更改 Downtify 监听端口，并可选择立即重启 |
 | [备份](backups.md) | 按计划或随时备份设置、监控项和歌曲列表，在磁盘丢失后或在新服务器上恢复 |
 | [导出诊断信息](diagnostics.md) | 一个包含版本、设置和最近日志的文本文件，已移除密钥，用于 GitHub issue 或 AI 聊天 |
+| [指标](metrics.md) | 供 Prometheus 使用的 `/metrics` 页面，附带 Grafana 和 OpenObserve 的示例仪表盘：下载及其失败原因、队列、音乐库、维护和 Web 服务器 |
 | [通知](notifications.md) | 把长任务（医生、媒体库升级、评分、备份）和下载的消息发到 Discord、ntfy、Gotify 或 webhook，并支持 `/status` 等 Discord 命令 |
 | [仅媒体库模式](library-only.md) | 将所有账号和应用限制在媒体库中已有的音乐：不进行外部搜索、流式播放或下载 |
 | [出站代理](outbound-proxy.md) | 通过 HTTP、HTTPS 或 SOCKS5 代理发送 Downtify 的出站流量 |

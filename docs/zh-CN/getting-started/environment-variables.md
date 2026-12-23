@@ -83,6 +83,15 @@ OIDC 为可选功能。请同时配置 issuer、客户端 ID 和密钥；只配�
 | `DOWNTIFY_TRASH` | `false` | 设为 `true` 后为下载目录启用音乐回收站：删除歌曲时由 Downtify 将文件移入回收站，并保留 30 天。启用期间只有管理员可以删除歌曲。 |
 | `DOWNTIFY_TRASH_CONFIG` | _(unset)_ | 容器内 JSON 配置文件的路径。文件列出回收站覆盖的目录以及工作进程运行方式（`embedded` 或 `external`）。优先级高于 `DOWNTIFY_TRASH`。文件无法读取时，服务器会在启动时退出。详见[配置文件](../features/music-trash.md#the-configuration-file)。 |
 
+## 指标
+
+请参阅[指标](../features/metrics.md)。除非设置 `DOWNTIFY_METRICS`，否则此功能默认关闭。
+
+| 变量 | 默认值 | 说明 |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | 设为 `true` 后，在 `/metrics` 以 Prometheus 文本格式提供有关下载、队列、音乐库和 Web 服务器的数据，供 Prometheus 和 Grafana 使用。 |
+| `DOWNTIFY_METRICS_TOKEN` | _(unset)_ | 设置后，`/metrics` 只响应以 `Authorization: Bearer <token>` 发送该值的请求。未设置时，任何能访问 Downtify 端口的人都可以读取此页面。 |
+
 ## 健康检查
 
 镜像内置 [Docker `HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck)，无需自定义 `--health-cmd`。它每 30 秒通过容器自身端口轮询 `GET /api/health`（超时 5 秒，启动宽限期 20 秒，连续失败 3 次后标记为不健康）。可通过 `docker ps` 和 `docker inspect` 查看结果，Compose 的 `condition: service_healthy` 或 Watchtower 等工具也可据此采取操作。使用 PostgreSQL 时，若无法连接数据库，健康检查也会失败（返回 `503`，参见 [`GET /api/health`](../api-reference.md#get-apihealth)）。

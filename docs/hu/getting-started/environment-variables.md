@@ -83,6 +83,15 @@ Lásd: [Zenekuka](../features/music-trash.md). Ki van kapcsolva, hacsak valamely
 | `DOWNTIFY_TRASH` | `false` | A `true` bekapcsolja a zenekukát a letöltési mappára: az eltávolított számok 30 napig megőrzött kukába kerülnek, és a Downtify maga helyezi át a fájlokat. Amíg be van kapcsolva, csak adminisztrátorok távolíthatnak el számokat. |
 | `DOWNTIFY_TRASH_CONFIG` | _(nincs beállítva)_ | Egy JSON-fájl útvonala a konténeren belül, amely felsorolja a kuka által lefedett mappákat és hogy hol fut a workere (`embedded` vagy `external`). Elsőbbséget élvez a `DOWNTIFY_TRASH`-sel szemben. Ha a fájl nem olvasható, a szerver nem indul el. Lásd: [A konfigurációs fájl](../features/music-trash.md#the-configuration-file). |
 
+## Metrikák
+
+Lásd: [Metrikák](../features/metrics.md). Ki van kapcsolva, hacsak a `DOWNTIFY_METRICS` nincs beállítva.
+
+| Változó | Alapértelmezés | Leírás |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | A `true` a `/metrics` címen számokat tesz közzé a letöltésekről, a sorról, a könyvtárról és a webszerverről, a Prometheus szöveges formátumában, a Prometheus és a Grafana számára. |
+| `DOWNTIFY_METRICS_TOKEN` | _(nincs beállítva)_ | Ha be van állítva, a `/metrics` csak azokra a kérésekre válaszol, amelyek `Authorization: Bearer <token>` formában elküldik. Nélküle bárki olvashatja az oldalt, aki eléri a Downtify portját. |
+
 ## Állapotellenőrzés
 
 A képfájl beépített [Docker `HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) ellenőrzést tartalmaz — egyéni `--health-cmd` nem szükséges. Ez 30 másodpercenként lekérdezi a `GET /api/health` végpontot a konténer saját portján (5 másodperces időtúllépés, 20 másodperces indulási türelmi idő, 3 újrapróbálkozás, mielőtt a konténert nem egészségesnek jelöli). A `docker ps` és a `docker inspect` mutatja az eredményt, és az olyan eszközök, mint a Compose `condition: service_healthy` feltétele vagy a Watchtower, reagálhatnak rá. PostgreSQL mellett az ellenőrzés akkor is hibát jelez, ha az adatbázis nem érhető el (`503`, lásd: [`GET /api/health`](../api-reference.md#get-apihealth)).

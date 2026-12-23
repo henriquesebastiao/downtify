@@ -122,6 +122,7 @@ export default {
       'features/maintenance.md': 'Bakım',
       'features/backups.md': 'Yedekler',
       'features/diagnostics.md': 'Tanılamayı dışa aktar',
+      'features/metrics.md': 'Metrikler',
       'features/notifications.md': 'Bildirimler',
       'features/replace-audio.md': 'Sesi değiştir',
       'features/low-bitrate-report.md': 'Düşük bit hızı raporu',

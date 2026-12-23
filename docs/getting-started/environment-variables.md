@@ -83,6 +83,15 @@ See [Music Trash](../features/music-trash.md). Off unless one of these is set.
 | `DOWNTIFY_TRASH` | `false` | `true` turns the music trash on for the downloads folder: removing songs moves them to a trash kept for 30 days, and Downtify itself moves the files. While it's on, only admins remove songs. |
 | `DOWNTIFY_TRASH_CONFIG` | _(unset)_ | Path, inside the container, of a JSON file listing the folders the trash covers and where its worker runs (`embedded` or `external`). Wins over `DOWNTIFY_TRASH`. A file that can't be read stops the server at start. See [The configuration file](../features/music-trash.md#the-configuration-file). |
 
+## Metrics
+
+See [Metrics](../features/metrics.md). Off unless `DOWNTIFY_METRICS` is set.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true` serves numbers about downloads, the queue, the library and the web server at `/metrics`, in the Prometheus text format, for Prometheus and Grafana. |
+| `DOWNTIFY_METRICS_TOKEN` | _(unset)_ | When set, `/metrics` answers only requests that send it as `Authorization: Bearer <token>`. Without it, anyone who reaches Downtify's port can read the page. |
+
 ## Health check
 
 The image has a built-in [Docker `HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) — no custom `--health-cmd` needed. It polls `GET /api/health` on the container's own port every 30 seconds (5 second timeout, 20 second start-up grace period, 3 retries before the container is marked unhealthy). `docker ps` and `docker inspect` show the result, and tools like Compose's `condition: service_healthy` or Watchtower can act on it. With PostgreSQL, the check also fails while the database can't be reached (`503`, see [`GET /api/health`](../api-reference.md#get-apihealth)).

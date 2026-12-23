@@ -14,6 +14,7 @@ from downtify.downloads import music_video as music_video_mod
 from downtify.library import name_index as library_name_index
 from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
+from downtify.services import metrics as metrics_service
 from downtify.sources import slskd as slskd_provider
 from downtify.sources.ytdlp import cookie_refresh
 
@@ -111,6 +112,17 @@ def _no_remembered_library_names():
     library_name_index.forget_all()
     yield
     library_name_index.forget_all()
+
+
+@pytest.fixture(autouse=True)
+def _no_background_metric_readings(monkeypatch):
+    """The metrics page takes its slow readings (disks, library,
+    watches, Maintenance, Wanted) on background threads
+    (``downtify/services/metrics.py``). Started by one test, they would
+    read whatever the next one has set up, so the shared collector
+    starts none: a test of these readings builds its own."""
+
+    monkeypatch.setattr(metrics_service.collector, 'spawn', lambda work: None)
 
 
 @pytest.fixture(autouse=True)

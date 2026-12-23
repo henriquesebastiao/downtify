@@ -92,4 +92,8 @@ Endpoints served by the other routers of this package:
   /api/auth/subsonic`` (what an app needs; ``{name}`` makes an app
   password, shown once: ``{device, username, password}``) - see
   ``downtify/web/routes/subsonic.py`` and ``docs/features/subsonic.md``
+* ``GET  /metrics``: Prometheus metrics (downloads, HTTP requests, queue,
+  library, disk), off until ``DOWNTIFY_METRICS=true``; with
+  ``DOWNTIFY_METRICS_TOKEN`` it wants ``Authorization: Bearer <token>`` -
+  see ``downtify/web/routes/metrics.py`` and ``docs/features/metrics.md``
 """

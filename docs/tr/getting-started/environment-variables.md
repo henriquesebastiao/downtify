@@ -83,6 +83,15 @@ Bkz. [Müzik çöp kutusu](../features/music-trash.md). Bunlardan biri ayarlanma
 | `DOWNTIFY_TRASH` | `false` | `true`, indirme klasörü için müzik çöp kutusunu açar: kaldırılan parçalar 30 gün saklanan bir çöp kutusuna taşınır ve dosyaları Downtify kendisi taşır. Açıkken parçaları yalnızca yöneticiler kaldırabilir. |
 | `DOWNTIFY_TRASH_CONFIG` | _(ayarlı değil)_ | Çöp kutusunun kapsadığı klasörleri ve çalışanının nerede çalıştığını (`embedded` veya `external`) listeleyen JSON dosyasının konteyner içindeki yolu. `DOWNTIFY_TRASH` ayarının önüne geçer. Okunamayan bir dosya sunucunun başlamasını engeller. Bkz. [Yapılandırma dosyası](../features/music-trash.md#the-configuration-file). |
 
+## Metrikler
+
+Bkz. [Metrikler](../features/metrics.md). `DOWNTIFY_METRICS` ayarlanmadıkça kapalıdır.
+
+| Değişken | Varsayılan | Açıklama |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true`, indirmeler, kuyruk, kitaplık ve web sunucusu hakkındaki sayıları `/metrics` adresinde Prometheus metin biçiminde yayımlar; Prometheus ve Grafana içindir. |
+| `DOWNTIFY_METRICS_TOKEN` | _(ayarlı değil)_ | Ayarlandığında `/metrics` yalnızca onu `Authorization: Bearer <token>` olarak gönderen isteklere yanıt verir. Ayarlanmazsa Downtify’ın bağlantı noktasına ulaşan herkes sayfayı okuyabilir. |
+
 ## Sağlık denetimi
 
 İmajda yerleşik bir [Docker `HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) vardır — özel bir `--health-cmd` gerekmez. Kapsayıcının kendi bağlantı noktasında her 30 saniyede bir `GET /api/health`’i sorgular (5 saniye zaman aşımı, 20 saniye başlangıç toleransı, kapsayıcı sağlıksız işaretlenmeden önce 3 deneme). `docker ps` ve `docker inspect` sonucu gösterir; Compose’un `condition: service_healthy` değeri veya Watchtower gibi araçlar buna göre hareket edebilir. PostgreSQL ile, veritabanına ulaşılamadığı sürece denetim de başarısız olur (`503`, bkz. [`GET /api/health`](../api-reference.md#get-apihealth)).

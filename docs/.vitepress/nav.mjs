@@ -158,6 +158,7 @@ export const NAV = [
       { title: 'Server Settings', page: 'features/server.md' },
       { title: 'Backups', page: 'features/backups.md' },
       { title: 'Export Diagnostics', page: 'features/diagnostics.md' },
+      { title: 'Metrics', page: 'features/metrics.md' },
       { title: 'Notifications', page: 'features/notifications.md' },
       { title: 'Library-only mode', page: 'features/library-only.md' },
       { title: 'Outbound Proxy', page: 'features/outbound-proxy.md' },

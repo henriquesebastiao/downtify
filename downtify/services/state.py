@@ -167,6 +167,11 @@ class ConnectionManager:
         else:
             self._admins.discard(client_id)
 
+    def count(self) -> int:
+        """How many sockets are connected."""
+
+        return len(self._clients)
+
     def device_of(self, client_id: str) -> str:
         """The paired device a socket belongs to (``''``: a browser)."""
 

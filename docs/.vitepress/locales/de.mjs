@@ -122,6 +122,7 @@ export default {
       'features/maintenance.md': 'Wartung',
       'features/backups.md': 'Sicherungen',
       'features/diagnostics.md': 'Diagnose exportieren',
+      'features/metrics.md': 'Metriken',
       'features/notifications.md': 'Benachrichtigungen',
       'features/replace-audio.md': 'Audio ersetzen',
       'features/low-bitrate-report.md': 'Bericht zu niedriger Bitrate',

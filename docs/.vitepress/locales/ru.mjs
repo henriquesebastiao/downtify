@@ -131,6 +131,7 @@ export default {
       'features/maintenance.md': 'Обслуживание',
       'features/backups.md': 'Резервные копии',
       'features/diagnostics.md': 'Экспорт диагностики',
+      'features/metrics.md': 'Метрики',
       'features/notifications.md': 'Уведомления',
       'features/replace-audio.md': 'Замена аудио',
       'features/low-bitrate-report.md': 'Отчёт о низком битрейте',

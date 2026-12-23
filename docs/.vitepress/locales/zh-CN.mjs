@@ -121,6 +121,7 @@ export default {
       'features/maintenance.md': '维护',
       'features/backups.md': '备份',
       'features/diagnostics.md': '导出诊断信息',
+      'features/metrics.md': '指标',
       'features/notifications.md': '通知',
       'features/replace-audio.md': '替换音频',
       'features/low-bitrate-report.md': '低码率报告',

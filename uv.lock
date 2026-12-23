@@ -609,6 +609,7 @@ dependencies = [
     { name = "load-dotenv" },
     { name = "loguru" },
     { name = "mutagen" },
+    { name = "prometheus-client" },
     { name = "psycopg", extra = ["binary", "pool"] },
     { name = "requests", extra = ["socks"] },
     { name = "uvicorn" },
@@ -638,6 +639,7 @@ requires-dist = [
     { name = "load-dotenv", specifier = ">=0.1.0" },
     { name = "loguru", specifier = ">=0.8.0" },
     { name = "mutagen", specifier = ">=1.48.1" },
+    { name = "prometheus-client", specifier = ">=0.27.0" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.10" },
     { name = "requests", extras = ["socks"], specifier = ">=2.34.2" },
     { name = "uvicorn", specifier = ">=0.58.0" },
@@ -1550,6 +1552,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/51/3f/d19a6a7e8f928a9cd482fd93d7b7b28f10b8a350f0689521aa0d7bac2102/posthog-8.17.8.tar.gz", hash = "sha256:f378c68ef1139f61c61c60ae41de97a87f99f80db6c100cca3aa387f98cee151", size = 602695, upload-time = "2026-12-16T20:01:59.548Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e6/1a/f41f01102ff035269aa1ef04b8da0f2c2f834ba015da37c6c026255742f3/posthog-8.17.8-py3-none-any.whl", hash = "sha256:c85ed882c8f5cdd8c5b976f2155ffe633db9ede011ec63115988e0983782f394", size = 685480, upload-time = "2026-12-16T20:01:57.24Z" },
+]
+
+[[package]]
+name = "prometheus-client"
+version = "0.27.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/30/09679b96a81c4a2e908013d5a55fbbcfa053879bc7d921a79242a1fcefa0/prometheus_client-0.27.0.tar.gz", hash = "sha256:31d444c2b0ede36066a749b48b81cd7ef7f9243a0b3a8a13834f1dd51ffb78d0", size = 103828, upload-time = "2026-12-15T21:17:30.356Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/05/34/796475cef46aab6d8090366a4a1518d3c4c4c468eeb1623c080198499603/prometheus_client-0.27.0-py3-none-any.whl", hash = "sha256:1698cdc725dec6256cc9e7080217907ac8dd6cc7fa580eefd11af72c9db10b78", size = 68529, upload-time = "2026-12-15T21:17:29.414Z" },
 ]
 
 [[package]]

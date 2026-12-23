@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Optional
 
+from downtify.core import metrics
 from downtify.library.cache_keys import file_content_key_from_name_and_size
 from downtify.library.catalog_worker import fold_library_entries
 from downtify.library.metadata import library_entry_for_file
@@ -618,6 +619,7 @@ def list_library_entries(
             else fold_library_entries(entries)
         )
         store_cached_track_entries(ctx, entries, paths=path_rows)
+        metrics.note_library_scan()
         return _filter_entries(
             entries,
             allowed_keys,

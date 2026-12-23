@@ -42,7 +42,7 @@ from downtify.auth.traffic import (
     TrafficMiddleware,
     traffic_flush_loop,
 )
-from downtify.core import paths
+from downtify.core import metrics, paths
 from downtify.core.db import runtime as db_runtime
 from downtify.core.db.config import resolve_database_url
 from downtify.core.db.core import Database
@@ -128,6 +128,7 @@ from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
 from downtify.services import library as library_service
 from downtify.services import likes as like_service
+from downtify.services import metrics as metrics_service
 from downtify.services import ownership
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
@@ -169,6 +170,7 @@ from downtify.upgrade.store import LibraryUpgradeDB
 from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 from downtify.web import routers
 from downtify.web.etag import JsonETagMiddleware
+from downtify.web.metrics import HttpMetricsMiddleware
 from downtify.web.routes import acoustid as acoustid_routes
 from downtify.web.routes import aurral as aurral_routes
 from downtify.web.routes import backups as backup_routes
@@ -958,6 +960,12 @@ def build_app() -> FastAPI:
     # is a fifth of the default 9's work for 6% more bytes, and it runs on
     # the event loop, where every other request waits for it.
     app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=4)
+    # GET /metrics (docs/features/metrics.md). The timer goes around
+    # everything above, so a request the sign-in check turns away is
+    # counted too. Without DOWNTIFY_METRICS no request is timed.
+    metrics_service.register()
+    if metrics.enabled():
+        app.add_middleware(HttpMetricsMiddleware)
 
     settings_path = paths.DATABASE_DIR / 'settings.json'
     app_state.state.settings_path = settings_path
