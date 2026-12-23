@@ -44,6 +44,7 @@ from downtify.web.routes import library_tools as library_tools_routes
 from downtify.web.routes import low_bitrate as low_bitrate_routes
 from downtify.web.routes import navidrome_ratings as navidrome_ratings_routes
 from downtify.web.routes import wanted as wanted_routes
+from downtify.web.routes import wrong_songs as wrong_songs_routes
 
 router = APIRouter(
     prefix='/api/notifications', dependencies=[Depends(admin_user)]
@@ -683,6 +684,7 @@ SOURCES = {
     'low_bitrate': low_bitrate_tasks,
     'youtube_upgrade': youtube_upgrade_tasks,
     'covers': cover_tasks,
+    'wrong_songs': wrong_songs_routes.tasks,
 }
 
 #: What the Maintenance page and the coordinator see: every job that

@@ -58,11 +58,18 @@ TASKS = (
     'low_bitrate',
     'youtube_upgrade',
     'covers',
+    'wrong_songs',
 )
 #: Tasks added after channels were first saved (2026-12). A saved channel
 #: that never saw one (``known_tasks`` lacks it) follows it, like the
 #: tasks it was saved with.
-_ADDED_TASKS = ('loudness', 'low_bitrate', 'youtube_upgrade', 'covers')
+_ADDED_TASKS = (
+    'loudness',
+    'low_bitrate',
+    'youtube_upgrade',
+    'covers',
+    'wrong_songs',
+)
 #: What a channel hears about a task.
 PHASES = ('start', 'progress', 'finish', 'fail')
 #: One-off events.

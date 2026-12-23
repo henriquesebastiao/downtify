@@ -511,6 +511,10 @@ export default {
       one: '{count} senza copia da slskd',
       other: '{count} senza copia da slskd',
     },
+    sectionWrongSongsCount: {
+      one: '{count} da esaminare',
+      other: '{count} da esaminare',
+    },
     sectionLowBitrateCount: {
       one: '{count} brano a basso bitrate',
       other: '{count} brani a basso bitrate',
@@ -909,6 +913,15 @@ export default {
     },
     pausedTitle: 'Download in pausa',
     pausedBody: 'Nessun nuovo download partirà finché non li riprendi.',
+    youtubeHoldTitle:
+      'Download da YouTube in pausa: sessione dei cookie scaduta',
+    youtubeHoldBody:
+      'I brani che richiedono YouTube aspettano invece di scaricare una versione censurata. Le altre fonti continuano. Carica un nuovo cookies.txt per riprendere.',
+    youtubeHoldCount: {
+      one: '{count} brano aspetta YouTube.',
+      other: '{count} brani aspettano YouTube.',
+    },
+    youtubeHoldOpen: 'Apri i cookie di YouTube',
     memoryHoldTitle: 'In attesa di memoria',
     memoryHoldBody:
       'La memoria è quasi piena, quindi non partono nuovi download. Quelli in corso finiscono, e la coda riprende da sola appena la memoria scende.',
@@ -2841,6 +2854,10 @@ export default {
     youtubeInfoKeepLabel: 'Tenere invece l’originale (Opus)',
     youtubeInfoKeep:
       'Controlla che ogni app, lettore e altoparlante che usi sappia riprodurre Opus. Gli altoparlanti Sonos non possono riprodurre affatto i file Opus. Navidrome e le app di riproduzione possono convertire al volo durante il casting, ma è un’altra conversione con perdita e può causare problemi di riproduzione.',
+    youtubePauseSignedOut:
+      'Metti in pausa i download da YouTube quando la sessione è scaduta',
+    youtubePauseSignedOutHint:
+      'Finché i cookie di YouTube non hanno una sessione attiva, i brani che richiedono YouTube aspettano invece di scaricare la versione censurata con le parolacce tagliate. slskd e le altre fonti continuano a scaricare, e i brani in attesa si scaricano da soli appena i cookie tornano a funzionare.',
     keepYoutubeOriginal: 'Mantieni l’audio originale di YouTube',
     keepYoutubeOriginalHint:
       'Attivo: i brani di YouTube mantengono il proprio Opus (o M4A quando Opus è in Formati da evitare) senza conversione, e il formato di download qui sopra vale solo per le altre fonti. Disattivo: i brani di YouTube vengono convertiti nel formato di download.',
@@ -4799,6 +4816,74 @@ export default {
       dedupe_invalid: 'La sostituzione non è valida.',
       failed: 'Qualcosa è andato storto.',
     },
+  },
+  wrongSongs: {
+    title: 'Brani sbagliati',
+    hint: 'Download da YouTube che probabilmente sono l’audio sbagliato: una versione pulita con le parolacce coperte da un bip, un videoclip, un remix o un live. Ascolta e decidi; nulla viene sostituito finché non premi Sostituisci ora.',
+    introTitle:
+      'Controllare i download da YouTube per trovare brani sbagliati?',
+    intro:
+      'Questo esamina i brani scaricati da YouTube ed elenca quelli che sembrano sbagliati, perché tu li ascolti. Nulla viene sostituito senza il tuo consenso. Il passaggio facoltativo Ascolta meglio richiede una chiave applicazione AcoustID.',
+    introStart: 'Avvia controllo',
+    introDismiss: 'Non ora',
+    check: 'Controlla i download da YouTube',
+    stopCheck: 'Ferma controllo',
+    listen: 'Ascolta meglio',
+    listenNoKey: 'Ascolta meglio richiede una chiave applicazione AcoustID.',
+    openSongIds: 'Impostala nelle Impostazioni',
+    neverChecked: 'Non ancora controllato',
+    lastCheck: {
+      one: 'Ultimo controllo {when}: {count} brano da esaminare',
+      other: 'Ultimo controllo {when}: {count} brani da esaminare',
+    },
+    running: {
+      check: 'Controllo {done} di {total}…',
+      listen: 'Ascolto {done} di {total}…',
+      replace: 'Sostituzione {done} di {total}…',
+    },
+    tabReview: 'Da esaminare',
+    tabReplace: 'Da sostituire',
+    tabCorrect: 'Corretti',
+    replaceNow: 'Sostituisci ora',
+    replaceLater: 'oppure lasciali qui per dopo',
+    empty: {
+      review: 'Niente da esaminare.',
+      replace: 'Nessun brano segnato come sbagliato.',
+      correct: 'Ancora nessun brano segnato come corretto.',
+    },
+    reasons: {
+      clean: 'Versione pulita',
+      other_recording: 'Sembra un’altra registrazione',
+      title_word: 'Il titolo del video indica un’altra versione',
+      length: 'Durata diversa',
+      maybe_clean: 'Forse pulita (YouTube semplice non lo dice)',
+    },
+    notes: {
+      acoustid_same: 'AcoustID: stesso brano',
+      replaced_still_suspect:
+        'Sostituito, ma anche la nuova copia sembra sbagliata',
+    },
+    why: {
+      slskd_off: 'slskd o il cestino musicale è spento',
+      no_slskd_copy: 'Nessuna buona copia su slskd',
+      youtube_paused:
+        'I download da YouTube sono in pausa (cookie disconnessi)',
+      no_youtube_match: 'Nessun altro caricamento YouTube trovato',
+      same_audio_again: 'L’unico caricamento trovato sembra lo stesso audio',
+      replace_failed: 'Sostituzione non riuscita',
+      missing: 'Il file non è più nella libreria',
+      failed: 'Impossibile sostituirlo',
+    },
+    youtubeTitle: 'YouTube: «{title}»',
+    lengths: 'File {file} · brano {song}',
+    correct: 'È corretto',
+    wrong: 'È sbagliato',
+    undo: 'Annulla',
+    tryAgain: 'Riprova',
+    more: 'Mostra altro',
+    started: 'Avviato',
+    startFailed: 'Impossibile avviare',
+    decideFailed: 'Impossibile salvare',
   },
   youtubeUpgrade: {
     title: 'Migliora i download da YouTube',

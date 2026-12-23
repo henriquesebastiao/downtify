@@ -1059,6 +1059,41 @@ function lowBitrateForget(files) {
   return API.post('/api/library/low-bitrate/forget', { files })
 }
 
+// ── Wrong songs (downtify/web/routes/wrong_songs.py) ──
+const WRONG_SONGS = '/api/library/wrong-songs'
+
+function wrongSongsStatus() {
+  return API.get(WRONG_SONGS)
+}
+
+// `tab`: review | replace | correct.
+function wrongSongsRows(tab, offset = 0, limit = 50) {
+  return API.get(`${WRONG_SONGS}/songs`, { params: { tab, offset, limit } })
+}
+
+// `decision`: correct | wrong | undo.
+function wrongSongsDecide(file, decision) {
+  return API.post(`${WRONG_SONGS}/decide`, { file, decision })
+}
+
+function wrongSongsCheck() {
+  return API.post(`${WRONG_SONGS}/check`)
+}
+
+function wrongSongsListen() {
+  return API.post(`${WRONG_SONGS}/listen`)
+}
+
+// No `files`: every song marked wrong.
+function wrongSongsReplace(files = null) {
+  return API.post(`${WRONG_SONGS}/replace`, files ? { files } : {})
+}
+
+// `which`: check | listen | replace.
+function wrongSongsStop(which) {
+  return API.post(`${WRONG_SONGS}/stop`, { which })
+}
+
 // ── Upgrade YouTube downloads (downtify/web/routes/youtube_upgrade.py) ──
 const YOUTUBE_UPGRADE = '/api/library/youtube-upgrade'
 
@@ -1934,6 +1969,13 @@ export default {
   lowBitrateSearch,
   lowBitrateReplace,
   lowBitrateForget,
+  wrongSongsStatus,
+  wrongSongsRows,
+  wrongSongsDecide,
+  wrongSongsCheck,
+  wrongSongsListen,
+  wrongSongsReplace,
+  wrongSongsStop,
   youtubeUpgradeStatus,
   youtubeUpgradeFiles,
   youtubeUpgradeStart,

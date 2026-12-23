@@ -67,6 +67,7 @@ export const NAV = [
         title: 'Upgrade YouTube Downloads',
         page: 'features/youtube-upgrade.md',
       },
+      { title: 'Wrong Songs', page: 'features/wrong-songs.md' },
       {
         title: 'Artist Photo, Banner & Bio',
         page: 'features/artist-images.md',

@@ -111,6 +111,7 @@ def test_new_tasks_reach_old_channels_once_then_stay_as_saved():
         'low_bitrate',
         'youtube_upgrade',
         'covers',
+        'wrong_songs',
     ]
     assert old['channels']['ntfy']['known_tasks'] == list(notifications.TASKS)
     # Saved once the first new tasks existed: it gets only the later one.

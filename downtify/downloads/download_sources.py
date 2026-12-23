@@ -35,8 +35,8 @@ from typing import Any, Iterable, Optional
 from loguru import logger
 from mutagen import File as MutagenFile
 
-from downtify.core.db.config import (Dialect)
-from downtify.core.db.core import (Database, as_database)
+from downtify.core.db.config import Dialect
+from downtify.core.db.core import Database, as_database
 
 #: Lengths (seconds) closer than this are the same audio: what a tag
 #: rewrite can shift in a VBR estimate, far below any other recording.
@@ -213,6 +213,27 @@ class DownloadSources:
                 str(row['source']): str(row['file']) for row in rows
             })
         return found
+
+    def rename(self, old_file: str, new_file: str) -> None:
+        """*old_file* moved to *new_file*: its recorded source follows
+        (a row already under the new name is about older audio)."""
+
+        old, new = _key(old_file), _key(new_file)
+        if not old or not new or old == new:
+            return
+        with self.db.connect() as conn:
+            found = conn.execute(
+                'SELECT 1 FROM file_download_sources WHERE file = ?', (old,)
+            ).fetchone()
+            if found is None:
+                return
+            conn.execute(
+                'DELETE FROM file_download_sources WHERE file = ?', (new,)
+            )
+            conn.execute(
+                'UPDATE file_download_sources SET file = ? WHERE file = ?',
+                (new, old),
+            )
 
     def replaced_on_disk(self, file: str, full_path: Path) -> bool:
         """Whether the audio at *full_path* is no longer what Downtify
