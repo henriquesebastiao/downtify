@@ -60,8 +60,8 @@ def _ask(url: str, params: dict[str, Any]) -> httpx.Response:
     token = apple_music._current_token()
     _pace.wait()
     return httpx.get(
-        url,
-        params=params or None,
+        # Not params=: that would drop the offset a next page's link has.
+        httpx.URL(url).copy_merge_params(params),
         headers={
             'Authorization': f'Bearer {token}',
             'Origin': _ORIGIN,

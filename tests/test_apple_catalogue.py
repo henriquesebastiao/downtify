@@ -245,3 +245,34 @@ def test_no_answer_is_an_error_not_nothing(monkeypatch, answer):
         with pytest.raises(ValueError, match='Apple Music'):
             ask('Air', 'Roads')
     assert apple_catalogue.find_track('Roads', 'Air') is None
+
+
+def test_the_next_page_is_really_the_next_one(monkeypatch):
+    # Through httpx itself: its ``params=`` drops the link's own offset,
+    # and the first page would be read for ever.
+    first = album('1', 'Long', 'A', [song(1, 'One', 'A', 200)])
+    first['relationships']['tracks']['next'] = '/v1/albums/1/tracks?offset=1'
+    asked = []
+
+    def get(url, **_kwargs):
+        asked.append(str(url))
+        body = (
+            {'data': [song(2, 'Two', 'A', 200)]}
+            if 'offset=1' in str(url)
+            else results('albums', first)
+        )
+        return httpx.Response(
+            200, json=body, request=httpx.Request('GET', url)
+        )
+
+    monkeypatch.setattr(apple_catalogue.httpx, 'get', get)
+    monkeypatch.setattr(apple_catalogue._pace, 'wait', lambda: None)
+    monkeypatch.setattr(
+        apple_catalogue.apple_music, '_current_token', lambda: 'test'
+    )
+
+    (found,) = apple_catalogue.search_albums_by('A', 'Long')
+
+    assert [t['name'] for t in found['tracks']] == ['One', 'Two']
+    assert len(asked) == 2
+    assert 'include=artists' in asked[1]
