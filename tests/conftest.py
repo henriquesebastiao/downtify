@@ -12,6 +12,7 @@ from downtify.core.db.migrations.runner import run_migrations
 from downtify.downloads import downloader as downloader_mod
 from downtify.downloads import music_video as music_video_mod
 from downtify.library import name_index as library_name_index
+from downtify.metadata import deezer_access
 from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
 from downtify.sources import slskd as slskd_provider
@@ -69,6 +70,16 @@ def _downloads_decode_cleanly(monkeypatch):
         '_decode_audio',
         lambda path: downloader_mod._DecodedAudio(None, None, 0),
     )
+
+
+@pytest.fixture(autouse=True)
+def _deezer_open():
+    """Whether Deezer closed its keyless API is remembered process-wide
+    (``deezer_access``): each test starts with it open."""
+
+    deezer_access.reset()
+    yield
+    deezer_access.reset()
 
 
 @pytest.fixture(autouse=True)

@@ -20,7 +20,11 @@ Where a download's ISRC comes from (:func:`for_song`):
 * otherwise a Deezer search: only a result with the same first artist and
   title (as :mod:`downtify.library.songs` compares them) and a length
   within :data:`LENGTH_SECONDS`, and only when every such result agrees
-  on the code. Anything less certain writes nothing.
+  on the code. Anything less certain writes nothing;
+* once Deezer has closed its public API
+  (:mod:`downtify.metadata.deezer_access`), Spotify's own code for a song
+  from Spotify, else an Apple Music search held to the same rules
+  (:func:`find_without_deezer`).
 
 Tags: ``TSRC`` in MP3s, ``ISRC`` in FLAC, Ogg and Opus, and the iTunes
 ``ISRC`` atom in M4A - what MusicBrainz Picard and players read.
@@ -29,6 +33,7 @@ Tags: ``TSRC`` in MP3s, ``ISRC`` in FLAC, Ogg and Opus, and the iTunes
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, Optional
 
@@ -36,6 +41,8 @@ from loguru import logger
 from mutagen import File as MutagenFile
 from mutagen.id3 import ID3, TSRC, ID3NoHeaderError
 from mutagen.mp4 import MP4, MP4FreeForm
+
+from downtify.metadata.deezer_access import DeezerClosed
 
 #: Two catalogues' lengths of one recording differ by a few seconds
 #: (Spotify has Drake's *Keep The Family Close* at 328 s, Deezer at 331 s):
@@ -129,14 +136,20 @@ def _same_song(song: dict[str, Any], row: dict[str, Any]) -> bool:
     from downtify.library.songs import _key  # noqa: PLC0415
 
     artist = row.get('artist') if isinstance(row.get('artist'), dict) else {}
+    # Apple Music names every artist, and not always the same one first.
+    names = row.get('artists') or [artist.get('name')]
+    title = row.get('name') or row.get('title')
     wanted = _key(
         song.get('artists') or [song.get('artist')], song.get('name')
     )
-    found = _key([artist.get('name')], row.get('title'))
-    if not wanted or wanted != found:
+    if not wanted or all(_key([name], title) != wanted for name in names):
         return False
+    return _same_length(song, row.get('duration'))
+
+
+def _same_length(song: dict[str, Any], seconds: Any) -> bool:
     length = float(song.get('duration') or 0)
-    other = float(row.get('duration') or 0)
+    other = float(seconds or 0)
     return bool(length and other) and abs(length - other) <= LENGTH_SECONDS
 
 
@@ -147,19 +160,40 @@ def _track_isrc(track_id: Any) -> str:
         return normalize(
             deezer._get_json(f'{_TRACK_URL}{track_id}').get('isrc')
         )  # noqa: SLF001
+    except DeezerClosed:
+        raise
     except ValueError:
         return ''
 
 
-def find_on_deezer(song: dict[str, Any]) -> str:
-    """The ISRC of *song* on Deezer, when the search finds it beyond doubt
-    (see the module notes); ``''`` otherwise, including when Deezer
-    doesn't answer."""
+def _search_terms(song: dict[str, Any]) -> tuple[str, str]:
+    """``(first artist, title)``, or two ``''`` when the song says too
+    little to be sure of a match."""
 
     artists = song.get('artists') or []
     first = str(artists[0] if artists else song.get('artist') or '').strip()
     title = str(song.get('name') or '').strip()
     if not first or not title or not song.get('duration'):
+        return '', ''
+    return first, title
+
+
+def _agreed(codes: Iterable[str]) -> str:
+    """The one code of *codes* (blank ones aside), ``''`` when they
+    differ."""
+
+    found = {code for code in codes if code}
+    return found.pop() if len(found) == 1 else ''
+
+
+def find_on_deezer(song: dict[str, Any]) -> str:
+    """The ISRC of *song* on Deezer, when the search finds it beyond doubt
+    (see the module notes); ``''`` otherwise, including when Deezer
+    doesn't answer. Raises :class:`~downtify.metadata.deezer_access.
+    DeezerClosed` while its public API is closed."""
+
+    first, title = _search_terms(song)
+    if not first:
         return ''
     from downtify.metadata import deezer  # noqa: PLC0415  # see _same_song
 
@@ -170,12 +204,44 @@ def find_on_deezer(song: dict[str, Any]) -> str:
             ).get('data')
             or []
         )
+    except DeezerClosed:
+        raise
     except ValueError:
         return ''
     matches = [r for r in rows if isinstance(r, dict) and _same_song(song, r)]
-    codes = {_track_isrc(r.get('id')) for r in matches[:3]}
-    codes.discard('')
-    return codes.pop() if len(codes) == 1 else ''
+    return _agreed(_track_isrc(r.get('id')) for r in matches[:3])
+
+
+def find_without_deezer(song: dict[str, Any]) -> str:
+    """The ISRC of *song* once Deezer is closed; ``''`` when it isn't
+    certain, or nothing answers.
+
+    A song from Spotify (its ``song_id`` is the track's id) has the code
+    Spotify itself has for it, as long as the file is as long as that
+    track. Any other is searched on Apple Music, with :func:`find_on_deezer`'s
+    rules."""
+
+    from downtify.metadata import (  # noqa: PLC0415  # see _same_song
+        apple_catalogue,
+        spotify,
+    )
+
+    first, title = _search_terms(song)
+    if not first:
+        return ''
+    try:
+        code, seconds = spotify.track_isrc(str(song.get('song_id') or ''))
+        if _same_length(song, seconds) and normalize(code):
+            return normalize(code)
+    except ValueError:  # not from Spotify, or it doesn't answer
+        pass
+    try:
+        rows = apple_catalogue.search_songs(first, title)
+    except ValueError:
+        return ''
+    return _agreed(
+        normalize(row['isrc']) for row in rows if _same_song(song, row)
+    )
 
 
 def for_song(song: dict[str, Any]) -> str:
@@ -186,11 +252,17 @@ def for_song(song: dict[str, Any]) -> str:
     if known:
         return known
     song_id = str(song.get('song_id') or '')
-    if song_id.startswith('deezer-') and song_id[len('deezer-') :].isdigit():
-        found = _track_isrc(song_id[len('deezer-') :])
-        if found:
-            return found
-    return find_on_deezer(song)
+    try:
+        if (
+            song_id.startswith('deezer-')
+            and song_id[len('deezer-') :].isdigit()
+        ):
+            found = _track_isrc(song_id[len('deezer-') :])
+            if found:
+                return found
+        return find_on_deezer(song)
+    except DeezerClosed:
+        return find_without_deezer(song)
 
 
 def lookup(song: dict[str, Any]) -> Optional[str]:

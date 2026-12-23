@@ -78,6 +78,7 @@ from downtify.library.catalog import (
     resolve_library_file,
 )
 from downtify.metadata import musicbrainz, spotify
+from downtify.metadata.deezer_access import DeezerClosed
 from downtify.monitor import (
     artist_catalogue,
     reconcile_log,
@@ -277,6 +278,8 @@ async def _resolve_watch_target(url: str) -> tuple[str, str, str]:
             except Exception as exc:
                 logger.exception('Failed to resolve playlist {}', playlist_id)
                 raise HTTPException(status_code=502, detail=str(exc)) from exc
+        except DeezerClosed:
+            raise
         except Exception as exc:
             logger.exception('Failed to resolve playlist {}', playlist_id)
             raise HTTPException(status_code=502, detail=str(exc)) from exc

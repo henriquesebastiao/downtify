@@ -92,6 +92,27 @@ Günlükte `Spotify changed the fetchPlaylist query; using its new code …` yaz
 
 Oynatıcıda o sorgu artık hiç yoksa günlükte `Spotify refuses the … query and no new code was found` yazar ve bildirim “Reading Spotify is broken” der. O zaman bir Downtify güncellemesi Spotify’ın değişikliğine uyana kadar Spotify çalma listeleri, takipler ve sanatçı sayfaları başarısız olur. Öğrenilen bir kod yalnızca yerini aldığı yerleşik kodun yerine kullanılır; bu yüzden daha yeni kodlar getiren bir güncelleme onları kullanır.
 
+## Deezer özellikleri çalışmayı bırakıyor
+
+Deezer, Ocak 2027'de hesapsız uygulamaların herkese açık API'sine (`api.deezer.com`) erişimini sonlandıracağını duyurdu. Downtify bu API'yi hesapsız okur. O günden itibaren yerini kendiliğinden başka ücretsiz servisler alır:
+
+- bir albümün parça listesi (**Albümü tamamla** ve Doktor'daki eksik albümler) Apple Music'ten, albüm Apple Music'te yoksa YouTube Music'ten gelir;
+- ISRC, Spotify'dan gelen bir şarkı için Spotify'dan, diğerleri için Apple Music'ten gelir; kurallar öncekiyle aynıdır: kesin değilse hiçbiri yazılmaz;
+- kendi klibi olmayan bir şarkının 30 saniyelik klibi Apple Music'ten gelir;
+- Deemix, Deezer şarkısını kendi Deemix sunucunun aramasıyla bulur.
+
+Şunlar durur, çünkü bir Deezer bağlantısının neyi gösterdiğini ya da bir şarkının Deezer'da ne kadar popüler olduğunu başka hiçbir servis bilmez:
+
+- yapıştırılan Deezer bağlantıları ve izlenen Deezer çalma listeleri (sahip olduğun şarkılar kalır);
+- sanatçı takibinin Deezer kısmı (YouTube Music ve MusicBrainz çalışmaya devam eder);
+- yıldız puanları.
+
+Downtify, Apple Music'e saniyede en fazla bir kez sorar; bu yüzden büyük bir kitaplıkta Doktor'un ilk kontrolü Deezer'a göre daha uzun sürer: albüm başına bir saniyeden biraz fazla.
+
+[Keşfet](features/discover.md), [Finder](features/finder.md) ve [Müzik listeleri](features/charts.md) çalışmaya devam eder. Kendiliğinden geçiş yaparlar: arama, sanatçı sayfaları, benzer sanatçılar ve albümler YouTube Music'ten gelir; Listeler ise tarayıcı dilinin ülkesinde Apple Music'te en çok dinlenenleri, YouTube Music'in en popüler sanatçıları ve çalma listeleriyle birlikte gösterir. YouTube Music'te plak şirketi, tür ve kesin çıkış tarihi yoktur, bu yüzden bir albümde bu satırlar görünmez.
+
+Deezer arka arkaya iki kez oturum açılmasını istediğini söylediğinde Downtify API'sini kapalı sayar. Her sayfanın üstündeki bir uyarı bunu söyler, **Deezer** [bildirimi](features/notifications.md) bir kez gönderilir, bir Deezer bağlantısı artık neden açılmadığını söyler, sanatçı takibi Deezer'ı atlar ve zamanlanmış yıldız puanı çalıştırmaları bekler. Ardından Downtify Deezer'a saatte bir sorar. Yanıt verir vermez her şey kendiliğinden yeniden başlar ve bildirim "answers again" der.
+
 ## “Could not find a YouTube match for '…'”
 
 Ne YouTube Music ne de standart YouTube, eşleştiricinin denetimlerini geçen bir sonuç döndürdü — kaynağa benzeyen başlık, en az bir ortak sanatçı, karaoke/cover/canlı/başka dil sürümü olmama ve Spotify’ınkinin 30 saniye içinde bir süre. [Nasıl çalışır](how-it-works.md#fallback-to-standard-youtube) sayfasına bakın.

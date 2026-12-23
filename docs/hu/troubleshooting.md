@@ -92,6 +92,27 @@ A naplóban ez áll: `Spotify changed the fetchPlaylist query; using its new cod
 
 Ha a lejátszóban egyáltalán nincs már ilyen lekérdezés, a naplóban ez áll: `Spotify refuses the … query and no new code was found`, az értesítés pedig „Reading Spotify is broken”. Ilyenkor a Spotify-listák, a figyelések és az előadóoldalak hibáznak, amíg egy Downtify-frissítés nem követi a Spotify változását. Egy megtanult kódot csak az általa leváltott beépített kód helyett használ, így egy újabb kódokat hozó frissítés azokat használja.
 
+## A Deezer-funkciók nem működnek
+
+A Deezer bejelentette, hogy 2027 januárjában megszünteti a nyilvános API-jához (`api.deezer.com`) való hozzáférést a fiók nélküli alkalmazások számára. A Downtify fiók nélkül olvassa ezt az API-t. Attól a naptól más ingyenes szolgáltatások maguktól átveszik a helyét:
+
+- egy album számlistája (**Album kiegészítése** és a Doktor hiányos albumai) az Apple Musicból jön, vagy a YouTube Musicból, ha az Apple Musicon nincs meg az album;
+- az ISRC a Spotifyról származó dalnál a Spotifytól jön, egyébként az Apple Musictól, ugyanazokkal a szabályokkal, mint eddig: ha nem biztos, nem kerül be semmi;
+- a saját részlettel nem rendelkező dalok 30 másodperces részlete az Apple Musicból jön;
+- a Deemix a saját Deemix-szervered keresőjével találja meg a Deezer-dalt.
+
+Ezek leállnak, mert senki más nem tudja, mire mutat egy Deezer-link, vagy mennyire népszerű egy dal a Deezeren:
+
+- a beillesztett Deezer-linkek és a figyelt Deezer-lejátszási listák (a meglévő dalaid megmaradnak);
+- az előadófigyelés Deezer-része (a YouTube Music és a MusicBrainz tovább működik);
+- a csillagos értékelés.
+
+A Downtify legfeljebb másodpercenként egyszer kérdezi az Apple Musicot, ezért nagy könyvtárnál a Doktor első ellenőrzése tovább tart, mint a Deezerrel: albumonként valamivel több mint egy másodperc.
+
+A [Felfedezés](features/discover.md), a [Finder](features/finder.md) és a [Toplisták](features/charts.md) tovább működik. Maguktól átállnak: a keresés, az előadóoldalak, a hasonló előadók és az albumok a YouTube Musicból jönnek, a Charts pedig azt mutatja, mit hallgatnak a legtöbbet az Apple Musicban a böngésződ nyelve szerinti országban, a YouTube Music legnépszerűbb előadóival és lejátszási listáival. A YouTube Musicban nincs kiadó, műfaj és pontos megjelenési dátum, ezért ezek a sorok hiányoznak az albumoknál.
+
+Ha a Deezer kétszer egymás után azt válaszolja, hogy bejelentkezést kér, a Downtify lezártnak tekinti az API-ját. Egy értesítés minden oldal tetején jelzi ezt, a **Deezer** [értesítés](features/notifications.md) egyszer kimegy, a Deezer-link megmondja, miért nem nyílik meg többé, az előadófigyelés kihagyja a Deezert, az ütemezett csillagos értékelések pedig várnak. Ezután a Downtify óránként egyszer megkérdezi a Deezert. Amint válaszol, minden magától újraindul, és az értesítés ezt mondja: „answers again”.
+
 ## „Could not find a YouTube match for '…'”
 
 Sem a YouTube Music, sem a hagyományos YouTube nem adott olyan találatot, amely átment az illesztő ellenőrzésein — a forráshoz hasonló cím, legalább egy közös előadó, nem karaoke-/feldolgozás-/élő/más nyelvű verzió, és a Spotify hosszától legfeljebb 30 másodpercnyi eltérés. Lásd: [Hogyan működik](how-it-works.md#fallback-to-standard-youtube).

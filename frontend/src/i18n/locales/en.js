@@ -660,6 +660,8 @@ export default {
   charts: {
     title: 'Charts',
     subtitle: "Deezer's global chart: what's trending right now.",
+    subtitleApple:
+      "Most played on Apple Music ({country}), with YouTube Music's top artists and playlists.",
     failed: "Couldn't load the chart",
     empty: 'Nothing on the chart right now',
     playlist: 'Playlist',
@@ -703,7 +705,7 @@ export default {
     expandColumn: 'Expand column',
     resizeHint: 'Drag to resize · double-click to reset',
     discography: 'Discography',
-    failed: "Couldn't load this from Deezer",
+    failed: "Couldn't load this",
     noArtist: 'No artist open',
     noAlbums: 'No releases here',
     pickAlbum: 'Pick an album',
@@ -751,6 +753,7 @@ export default {
     openYoutube: 'Open on YouTube Music',
     openDeezer: 'Open on Deezer',
     openSoundcloud: 'Open on SoundCloud',
+    openAppleMusic: 'Open on Apple Music',
     filterAll: 'All',
     filterNew: 'New',
     filterLibrary: 'In library',
@@ -1522,7 +1525,7 @@ export default {
     download: { one: 'Download {count} song', other: 'Download {count} songs' },
     notFound: "Downtify couldn't find this album",
     notFoundBody:
-      'Neither Deezer nor YouTube Music lists {album} by {artist}. You can still search YouTube Music for its songs.',
+      'None of the music services Downtify asks has {album} by {artist}. You can still search YouTube Music for its songs.',
     failed: "Couldn't look this album up",
   },
   artist: {
@@ -2946,6 +2949,8 @@ export default {
     ratingsNever: 'Not run yet',
     ratingsFailedDeezer:
       "Deezer didn't answer for several minutes. Stars already given are kept, and the next run carries on where this one stopped.",
+    ratingsFailedDeezerClosed:
+      'Deezer has closed its public API, so star ratings can’t read song popularity. Scheduled runs wait and start again once Deezer answers.',
     ratingsFailedNavidrome: 'Navidrome error: {message}',
     ratingsFailed: 'The ratings run failed: {message}',
     ratingsNotConfigured: 'Save the Navidrome login first.',
@@ -3591,6 +3596,7 @@ export default {
     event_disk_space: 'Disk almost full: downloads paused or resumed',
     event_spotify: 'Spotify changed its player: fixed by itself, or broken',
     event_memory: 'Memory is high: heavy jobs wait',
+    event_deezer: 'Deezer closed its public API, or answers again',
     event_maintenance:
       'Maintenance: a job waits its turn, can’t start, or was stopped by a restart',
     test: 'Test',
@@ -4081,7 +4087,7 @@ export default {
       lookups: 'Looked up now: {looked} · From earlier checks: {kept}',
       stopped: 'Stopped. Not checked: {count}.',
       failedHint:
-        'Couldn’t be looked up (Deezer didn’t answer and YouTube Music had nothing); check again later: {names}',
+        'Couldn’t be looked up (a music service didn’t answer); check again later: {names}',
       capped:
         'Listed: the {count} closest to complete. Download or set some aside, then check again for the rest.',
       none: 'No incomplete albums.',
@@ -4512,7 +4518,7 @@ export default {
         'ffmpeg isn’t installed on the server, so nothing can be converted.',
       ai_not_running: 'The AI helper is off. Start it first.',
       albums_unreachable:
-        'Neither Deezer nor YouTube Music could be reached: several albums in a row couldn’t be looked up. Check the server’s connection and try again.',
+        'The music services couldn’t be reached: several albums in a row couldn’t be looked up. Check the server’s connection and try again.',
       doctor_busy: 'The Doctor is already working.',
       broken_no_ffmpeg:
         'ffmpeg isn’t installed on the server, so songs can’t be decoded. Run the check without the thorough option.',
@@ -4874,5 +4880,13 @@ export default {
       recheck_running: 'A recheck is already running.',
       failed: 'Something went wrong.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer has closed its public API',
+    body: 'Downtify uses YouTube Music, Apple Music and Spotify instead. Deezer links, Deezer playlists and star ratings are paused. Everything else works as usual.',
+    links:
+      'Deezer has closed its public API, so Deezer links no longer open. Use a Spotify or YouTube Music link instead, or search by name.',
+    nextTry: 'Downtify asks Deezer again at {time}.',
+    hide: 'Hide',
   },
 }

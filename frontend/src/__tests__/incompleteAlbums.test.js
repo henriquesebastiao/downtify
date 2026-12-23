@@ -70,6 +70,13 @@ describe('incomplete albums', () => {
         edition: { title: 'dummy', year: '1994', source: 'deezer' },
       })
     ).toBe('1994 · Deezer')
+    // Once Deezer has closed its public API.
+    expect(
+      editionLabel({
+        title: 'Dummy',
+        edition: { title: 'Dummy', year: '1994', source: 'applemusic' },
+      })
+    ).toBe('1994 · Apple Music')
   })
 
   it('counts and sends only picked albums not queued since', () => {

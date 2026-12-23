@@ -29,7 +29,7 @@ from typing import Any, Callable, Iterator, Optional
 import httpx
 from loguru import logger
 
-from downtify.metadata import apple_music, spotify
+from downtify.metadata import apple_music, deezer, spotify
 from downtify.sources import providers
 from downtify.tagging.image_size import image_dimensions
 
@@ -215,12 +215,9 @@ class _Services:
         if kind != KIND_PHOTO or not artist_id:
             return None
         try:
-            resp = httpx.get(
-                _DEEZER_ARTIST_URL.format(artist_id=artist_id),
-                timeout=_FETCH_TIMEOUT,
+            row = deezer._get_json(  # noqa: SLF001
+                _DEEZER_ARTIST_URL.format(artist_id=artist_id)
             )
-            resp.raise_for_status()
-            row = resp.json()
         except Exception:
             logger.opt(exception=True).debug(
                 'Deezer artist lookup failed for {}', artist_id

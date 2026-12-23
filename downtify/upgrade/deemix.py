@@ -156,7 +156,9 @@ class DeemixLibraryUpgrade:
             client.connect()
             row = _catalog_track(
                 client,
-                {'song_id': 'deezer-' + chosen_id} if chosen_id else song,
+                {**song, 'song_id': f'deezer-{chosen_id}'}
+                if chosen_id
+                else song,
             )
         finally:
             client.close()
@@ -182,7 +184,9 @@ class DeemixLibraryUpgrade:
                 checked=False,
             )
         on_stage('downloading')
-        target = download_from_deemix({'song_id': f'deezer-{row["id"]}'}, cfg)
+        target = download_from_deemix(
+            {**song, 'song_id': f'deezer-{row["id"]}'}, cfg
+        )
         if target is None:
             raise ValueError('Deemix did not return a verified recording')
         target = target.resolve(strict=True)

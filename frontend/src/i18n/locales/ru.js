@@ -733,6 +733,8 @@ export default {
   charts: {
     title: 'Чарты',
     subtitle: 'Глобальный чарт Deezer: что актуально прямо сейчас.',
+    subtitleApple:
+      'Самое популярное в Apple Music ({country}), а также топ исполнителей и плейлистов YouTube Music.',
     failed: 'Не удалось загрузить чарт',
     empty: 'В чарте сейчас пусто',
     playlist: 'Плейлист',
@@ -776,7 +778,7 @@ export default {
     expandColumn: 'Развернуть столбец',
     resizeHint: 'Потяните, чтобы изменить размер · двойной щелчок сбрасывает',
     discography: 'Дискография',
-    failed: 'Не удалось загрузить из Deezer',
+    failed: 'Не удалось загрузить',
     noArtist: 'Артист не открыт',
     noAlbums: 'Здесь нет релизов',
     pickAlbum: 'Выберите альбом',
@@ -840,6 +842,7 @@ export default {
     openYoutube: 'Открыть на YouTube Music',
     openDeezer: 'Открыть на Deezer',
     openSoundcloud: 'Открыть на SoundCloud',
+    openAppleMusic: 'Открыть в Apple Music',
     filterAll: 'Все',
     filterNew: 'Новые',
     filterLibrary: 'В библиотеке',
@@ -1739,7 +1742,7 @@ export default {
     },
     notFound: 'Downtify не нашёл этот альбом',
     notFoundBody:
-      'Ни в Deezer, ни в YouTube Music нет альбома {album} исполнителя {artist}. Но его треки можно поискать в YouTube Music.',
+      'Ни в одном из музыкальных сервисов, к которым обращается Downtify, нет альбома {album} исполнителя {artist}. Но его треки можно поискать в YouTube Music.',
     failed: 'Не удалось найти этот альбом',
   },
   artist: {
@@ -3294,6 +3297,8 @@ export default {
     ratingsNever: 'Ещё не запускалось',
     ratingsFailedDeezer:
       'Deezer не отвечал несколько минут. Уже поставленные звёзды сохранены, а следующий запуск продолжит с того места, где остановился этот.',
+    ratingsFailedDeezerClosed:
+      'Deezer закрыл свой публичный API, поэтому звёздные оценки не могут узнать популярность песен. Запуски по расписанию ждут и возобновятся, как только Deezer ответит.',
     ratingsFailedNavidrome: 'Ошибка Navidrome: {message}',
     ratingsFailed: 'Расчёт рейтингов не удался: {message}',
     ratingsNotConfigured: 'Сначала сохраните вход в Navidrome.',
@@ -4043,6 +4048,7 @@ export default {
     event_disk_space:
       'Диск почти заполнен: загрузки приостановлены или возобновлены',
     event_memory: 'Память почти заполнена: тяжёлые задачи ждут',
+    event_deezer: 'Deezer закрыл публичный API или снова отвечает',
     event_maintenance:
       'Обслуживание: задача ждёт своей очереди, не может начаться или остановлена перезапуском',
     event_spotify:
@@ -4573,7 +4579,7 @@ export default {
       lookups: 'Найдено сейчас: {looked} · Из прошлых проверок: {kept}',
       stopped: 'Остановлено. Не проверено: {count}.',
       failedHint:
-        'Не удалось найти (Deezer не ответил, а в YouTube Music ничего нет); проверьте позже: {names}',
+        'Не удалось найти (музыкальный сервис не ответил); проверьте позже: {names}',
       capped:
         'Показаны {count}, ближе всего к полным. Скачайте или отложите часть из них и проверьте снова, чтобы увидеть остальные.',
       none: 'Неполных альбомов нет.',
@@ -5028,7 +5034,7 @@ export default {
         'На сервере не установлен ffmpeg, поэтому конвертировать ничего нельзя.',
       ai_not_running: 'ИИ-помощник выключен. Сначала запустите его.',
       albums_unreachable:
-        'Ни Deezer, ни YouTube Music недоступны: несколько альбомов подряд не удалось найти. Проверьте подключение сервера и попробуйте снова.',
+        'Музыкальные сервисы недоступны: несколько альбомов подряд не удалось найти. Проверьте подключение сервера и попробуйте снова.',
       doctor_busy: 'Доктор уже работает.',
       broken_no_ffmpeg:
         'ffmpeg не установлен на сервере, поэтому песни нельзя декодировать. Запустите проверку без тщательного режима.',
@@ -5417,5 +5423,13 @@ export default {
       recheck_running: 'Повторная проверка уже выполняется.',
       failed: 'Что-то пошло не так.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer закрыл свой публичный API',
+    body: 'Вместо него Downtify использует YouTube Music, Apple Music и Spotify. Ссылки и плейлисты Deezer и звёздные оценки приостановлены. Всё остальное работает как обычно.',
+    links:
+      'Deezer закрыл свой публичный API, поэтому ссылки Deezer больше не открываются. Используйте ссылку Spotify или YouTube Music либо найдите музыку по названию.',
+    nextTry: 'Downtify снова спросит Deezer в {time}.',
+    hide: 'Скрыть',
   },
 }

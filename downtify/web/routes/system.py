@@ -11,6 +11,8 @@
   ``presence`` (``{auto_sync}``: on opening, on a change and every 30 s)
   and the leader's ``sync_state``, see ``downtify/services/playback_sync.py``; a device token, session cookie or ``?ticket=`` is needed)
 * ``GET  /api/check_update``
+* ``GET  /api/deezer/status`` (whether Deezer has closed its keyless
+  API, see ``downtify/metadata/deezer_access.py``)
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from downtify.core.db import runtime as db_runtime
+from downtify.metadata import deezer_access
 from downtify.services import activity as activity_service
 from downtify.services import playback_sync
 from downtify.services.state import state
@@ -81,6 +84,14 @@ def check_update() -> Optional[dict[str, Any]]:
     if state.update_checker is None:
         return None
     return state.update_checker.status(state.version)
+
+
+@router.get('/api/deezer/status')
+def deezer_status() -> dict[str, Any]:
+    """Whether Deezer has closed its keyless API: ``closed``, ``since``
+    and ``next_try`` (ISO times, or ``None``). The page shows a notice
+    while it is closed."""
+    return deezer_access.status()
 
 
 @router.websocket('/api/ws')

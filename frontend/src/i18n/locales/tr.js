@@ -671,6 +671,8 @@ export default {
   charts: {
     title: 'Müzik listeleri',
     subtitle: "Deezer'ın küresel listesi: şu anda trend olanlar.",
+    subtitleApple:
+      'Apple Music’te en çok dinlenenler ({country}), YouTube Music’in en popüler sanatçıları ve çalma listeleriyle.',
     failed: 'Liste yüklenemedi',
     empty: 'Şu anda listede bir şey yok',
     playlist: 'Çalma listesi',
@@ -715,7 +717,7 @@ export default {
     resizeHint:
       'Boyutlandırmak için sürükleyin · sıfırlamak için çift tıklayın',
     discography: 'Diskografi',
-    failed: "Deezer'dan yüklenemedi",
+    failed: 'Yüklenemedi',
     noArtist: 'Açık sanatçı yok',
     noAlbums: 'Burada yayın yok',
     pickAlbum: 'Bir albüm seçin',
@@ -763,6 +765,7 @@ export default {
     openYoutube: 'YouTube Music’te aç',
     openDeezer: "Deezer'da aç",
     openSoundcloud: 'SoundCloud’da aç',
+    openAppleMusic: 'Apple Music’te aç',
     filterAll: 'Tümü',
     filterNew: 'Yeni',
     filterLibrary: 'Kitaplıkta',
@@ -1535,7 +1538,7 @@ export default {
     download: { one: '{count} parçayı indir', other: '{count} parçayı indir' },
     notFound: 'Downtify bu albümü bulamadı',
     notFoundBody:
-      'Ne Deezer’da ne de YouTube Music’te {artist} sanatçısının {album} albümü var. Yine de parçalarını YouTube Music’te arayabilirsin.',
+      'Downtify’ın sorduğu müzik servislerinin hiçbirinde {artist} sanatçısının {album} albümü yok. Yine de parçalarını YouTube Music’te arayabilirsin.',
     failed: 'Bu albüm aranamadı',
   },
   artist: {
@@ -2915,6 +2918,8 @@ export default {
     ratingsNever: 'Henüz çalıştırılmadı',
     ratingsFailedDeezer:
       'Deezer birkaç dakika yanıt vermedi. Daha önce verilen yıldızlar korunur ve sonraki çalıştırma bunun durduğu yerden devam eder.',
+    ratingsFailedDeezerClosed:
+      "Deezer herkese açık API'sini kapattı, bu yüzden yıldız puanları şarkıların popülerliğini okuyamıyor. Zamanlanmış çalıştırmalar bekler ve Deezer yanıt verdiğinde yeniden başlar.",
     ratingsFailedNavidrome: 'Navidrome hatası: {message}',
     ratingsFailed: 'Puanlama başarısız oldu: {message}',
     ratingsNotConfigured: 'Önce Navidrome girişini kaydet.',
@@ -3644,6 +3649,8 @@ export default {
     event_disk_space:
       'Disk neredeyse dolu: indirmeler duraklatıldı ya da sürdürüldü',
     event_memory: 'Bellek dolu: ağır işler bekliyor',
+    event_deezer:
+      "Deezer herkese açık API'sini kapattı ya da yeniden yanıt veriyor",
     event_maintenance:
       'Bakım: bir iş sırasını bekliyor, başlayamıyor ya da yeniden başlatma onu durdurdu',
     event_spotify:
@@ -4135,7 +4142,7 @@ export default {
       lookups: 'Şimdi arandı: {looked} · Önceki kontrollerden: {kept}',
       stopped: 'Durduruldu. Kontrol edilmeyen: {count}.',
       failedHint:
-        'Aranamadı (Deezer yanıt vermedi ve YouTube Music’te bir şey yoktu); daha sonra yeniden kontrol edin: {names}',
+        'Aranamadı (bir müzik servisi yanıt vermedi); daha sonra yeniden kontrol edin: {names}',
       capped:
         'Tamamlanmaya en yakın {count} albüm listelendi. Bazılarını indirin ya da bir kenara bırakın, sonra kalanlar için yeniden kontrol edin.',
       none: 'Eksik albüm yok.',
@@ -4571,7 +4578,7 @@ export default {
         'Sunucuda ffmpeg kurulu değil, bu yüzden hiçbir şey dönüştürülemez.',
       ai_not_running: 'Yapay zekâ yardımcısı kapalı. Önce başlat.',
       albums_unreachable:
-        'Ne Deezer’e ne de YouTube Music’e ulaşılabildi: art arda birkaç albüm aranamadı. Sunucunun bağlantısını kontrol edip yeniden deneyin.',
+        'Müzik servislerine ulaşılamadı: art arda birkaç albüm aranamadı. Sunucunun bağlantısını kontrol edip yeniden deneyin.',
       doctor_busy: 'Doktor zaten çalışıyor.',
       broken_no_ffmpeg:
         'Sunucuda ffmpeg yüklü değil, bu yüzden şarkılar çözülemiyor. Kontrolü kapsamlı seçenek olmadan çalıştırın.',
@@ -4942,5 +4949,13 @@ export default {
       recheck_running: 'Bir yeniden kontrol zaten çalışıyor.',
       failed: 'Bir şeyler ters gitti.',
     },
+  },
+  deezerClosed: {
+    title: "Deezer herkese açık API'sini kapattı",
+    body: 'Downtify onun yerine YouTube Music, Apple Music ve Spotify kullanıyor. Deezer bağlantıları, Deezer çalma listeleri ve yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.',
+    links:
+      'Deezer herkese açık API’sini kapattığı için Deezer bağlantıları artık açılmıyor. Bunun yerine bir Spotify veya YouTube Music bağlantısı kullan ya da adıyla ara.',
+    nextTry: "Downtify Deezer'a saat {time} sularında yeniden soracak.",
+    hide: 'Gizle',
   },
 }

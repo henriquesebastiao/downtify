@@ -664,6 +664,8 @@ export default {
   charts: {
     title: 'Класации',
     subtitle: 'Глобалната класация на Deezer: кое е популярно точно сега.',
+    subtitleApple:
+      'Най-слушаното в Apple Music ({country}), с топ изпълнителите и плейлистите на YouTube Music.',
     failed: 'Класацията не се зареди',
     empty: 'В момента няма нищо в класацията',
     playlist: 'Плейлист',
@@ -706,7 +708,7 @@ export default {
     expandColumn: 'Разгъване на колоната',
     resizeHint: 'Плъзнете за преоразмеряване · двоен клик за връщане',
     discography: 'Дискография',
-    failed: 'Не можа да се зареди от Deezer',
+    failed: 'Това не можа да се зареди',
     noArtist: 'Няма отворен изпълнител',
     noAlbums: 'Няма издания тук',
     pickAlbum: 'Изберете албум',
@@ -754,6 +756,7 @@ export default {
     openYoutube: 'Отвори в YouTube Music',
     openDeezer: 'Отвори в Deezer',
     openSoundcloud: 'Отвори в SoundCloud',
+    openAppleMusic: 'Отвори в Apple Music',
     filterAll: 'Всички',
     filterNew: 'Нови',
     filterLibrary: 'В библиотеката',
@@ -1527,7 +1530,7 @@ export default {
     download: { one: 'Изтегли {count} песен', other: 'Изтегли {count} песни' },
     notFound: 'Downtify не намери този албум',
     notFoundBody:
-      'Нито Deezer, нито YouTube Music има {album} на {artist}. Все пак можеш да потърсиш песните му в YouTube Music.',
+      'Никоя от музикалните услуги, които Downtify проверява, няма {album} на {artist}. Все пак можеш да потърсиш песните му в YouTube Music.',
     failed: 'Албумът не можа да бъде потърсен',
   },
   artist: {
@@ -2919,6 +2922,8 @@ export default {
     ratingsNever: 'Още не е пускано',
     ratingsFailedDeezer:
       'Deezer не отговори няколко минути. Вече дадените звезди остават, а следващото пускане продължава оттам, където спря това.',
+    ratingsFailedDeezerClosed:
+      'Deezer затвори публичния си API, затова звездните оценки не могат да прочетат популярността на песните. Планираните изпълнения изчакват и започват отново, щом Deezer отговори.',
     ratingsFailedNavidrome: 'Грешка от Navidrome: {message}',
     ratingsFailed: 'Оценяването не успя: {message}',
     ratingsNotConfigured: 'Първо запази входа в Navidrome.',
@@ -3650,6 +3655,7 @@ export default {
     event_disk_space:
       'Дискът е почти пълен: изтеглянията на пауза или продължени',
     event_memory: 'Паметта е почти пълна: тежките задачи чакат',
+    event_deezer: 'Deezer затвори публичния си API или отговаря отново',
     event_maintenance:
       'Поддръжка: задача чака реда си, не може да започне или е спряна от рестарт',
     event_spotify: 'Spotify промени плейъра си: поправено само или счупено',
@@ -4138,7 +4144,7 @@ export default {
       lookups: 'Потърсени сега: {looked} · От предишни проверки: {kept}',
       stopped: 'Спряно. Непроверени: {count}.',
       failedHint:
-        'Не можаха да бъдат потърсени (Deezer не отговори, а YouTube Music нямаше нищо); проверете отново по-късно: {names}',
+        'Не можаха да бъдат потърсени (музикална услуга не отговори); проверете отново по-късно: {names}',
       capped:
         'Показани са {count}-те най-близо до пълни. Изтеглете или отложете някои, после проверете отново за останалите.',
       none: 'Няма непълни албуми.',
@@ -4572,7 +4578,7 @@ export default {
         'ffmpeg не е инсталиран на сървъра, затова нищо не може да се преобразува.',
       ai_not_running: 'AI помощникът е изключен. Първо го пуснете.',
       albums_unreachable:
-        'Нито Deezer, нито YouTube Music са достъпни: няколко поредни албума не можаха да бъдат потърсени. Проверете връзката на сървъра и опитайте отново.',
+        'Музикалните услуги не са достъпни: няколко поредни албума не можаха да бъдат потърсени. Проверете връзката на сървъра и опитайте отново.',
       doctor_busy: 'Доктор вече работи.',
       broken_no_ffmpeg:
         'ffmpeg не е инсталиран на сървъра, затова песните не могат да бъдат декодирани. Пуснете проверката без щателната опция.',
@@ -4940,5 +4946,13 @@ export default {
       recheck_running: 'Проверка вече върви.',
       failed: 'Нещо се обърка.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer затвори публичния си API',
+    body: 'Downtify използва YouTube Music, Apple Music и Spotify вместо него. Връзките и плейлистите от Deezer и звездните оценки са на пауза. Всичко останало работи както обикновено.',
+    links:
+      'Deezer затвори публичния си API и връзките към Deezer вече не се отварят. Използвай връзка от Spotify или YouTube Music или потърси по име.',
+    nextTry: 'Downtify ще пита Deezer отново в {time}.',
+    hide: 'Скрий',
   },
 }

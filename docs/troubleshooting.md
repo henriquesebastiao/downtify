@@ -94,6 +94,27 @@ The log says `Spotify changed the fetchPlaylist query; using its new code …`, 
 
 If the player no longer has that query at all, the log says `Spotify refuses the … query and no new code was found` and the notification says "Reading Spotify is broken". Then Spotify playlists, watches and artist pages fail until a Downtify update follows Spotify's change. A learnt code is only used over the built-in code it replaced, so an update that ships newer codes uses those.
 
+## Deezer features stop working
+
+Deezer announced that in January 2027 it ends access to its public API (`api.deezer.com`) for apps without an account. Downtify reads that API without an account. From that day, other free services take its place by themselves:
+
+- an album's track list (**Complete album** and the Doctor's incomplete albums) comes from Apple Music, or YouTube Music when Apple Music doesn't have the album;
+- an ISRC comes from Spotify for a song from Spotify, otherwise from Apple Music, by the same rules as before: when it isn't certain, none is written;
+- the 30-second clip of a song without one of its own comes from Apple Music;
+- Deemix finds a Deezer song with your own Deemix server's search.
+
+These stop, because nothing else knows what a Deezer link points at or how popular a song is on Deezer:
+
+- pasted Deezer links and watched Deezer playlists (the songs you have stay);
+- the Deezer part of artist watches (YouTube Music and MusicBrainz keep working);
+- star ratings.
+
+Downtify asks Apple Music at most once a second, so the Doctor's first check of a big library takes longer than with Deezer: a little over a second per album.
+
+[Discover](features/discover.md), the [Finder](features/finder.md) and [Charts](features/charts.md) keep working. They change over by themselves: search, artist pages, similar artists and albums come from YouTube Music, and Charts shows what Apple Music plays most in the country of your browser's language, with YouTube Music's top artists and playlists. YouTube Music has no record label, genres or exact release date, so those lines are missing from an album.
+
+When Deezer answers twice in a row that it wants a sign-in, Downtify counts its API as closed. A notice at the top of every page says so, the **Deezer** [notification](features/notifications.md) is sent once, a Deezer link says why it no longer opens, artist watches skip Deezer and scheduled star-rating runs wait. Downtify then asks Deezer once an hour. As soon as it answers, everything starts again by itself and the notification says "answers again".
+
 ## "Could not find a YouTube match for '…'"
 
 Neither YouTube Music nor standard YouTube returned a result that passed the matcher's checks — title resembling the source, at least one shared artist, not a karaoke/cover/live/other-language version, and a duration within 30 seconds of Spotify's. See [How it works](how-it-works.md#fallback-to-standard-youtube).

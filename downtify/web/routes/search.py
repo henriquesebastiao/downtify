@@ -64,10 +64,11 @@ from fastapi import (
 )
 from loguru import logger
 
-from downtify.discovery import artist_profile
+from downtify.discovery import artist_profile, catalogue_fallback
 from downtify.discovery.buy_links import buy_links
 from downtify.library import library_only
-from downtify.metadata import deezer, spotify
+from downtify.metadata import apple_catalogue, deezer, spotify
+from downtify.metadata.deezer_access import DeezerClosed
 from downtify.services import access
 from downtify.services import activity as activity_service
 from downtify.services import artists as artist_service
@@ -127,7 +128,9 @@ def search_albums_endpoint(
     return providers.search_albums(query, limit=limit)
 
 
-_DEEZER_ID = r'^\d+$'
+# A Deezer id, or YouTube Music's while Deezer's public API is closed.
+_ARTIST_ID = catalogue_fallback.ANY_ARTIST_ID
+_ALBUM_ID = catalogue_fallback.ANY_ALBUM_ID
 
 
 @router.get('/api/finder/search')
@@ -144,18 +147,24 @@ def finder_search_endpoint(
                 'albums': rows['albums'],
                 'artists': rows['artists'],
             }
-        return deezer.finder_search(query, limit=limit)
+        return catalogue_fallback.or_fallback(
+            lambda: deezer.finder_search(query, limit=limit),
+            lambda: catalogue_fallback.search(query, limit),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @router.get('/api/finder/artist')
 def finder_artist_endpoint(
-    artist_id: str = Query(..., pattern=_DEEZER_ID),
+    artist_id: str = Query(..., pattern=_ARTIST_ID),
     lang: str = Query('en', max_length=16),
 ) -> dict[str, Any]:
     try:
-        artist = deezer.finder_artist(artist_id, lang)
+        if catalogue_fallback.is_youtube_artist(artist_id):
+            artist = catalogue_fallback.artist(artist_id)
+        else:
+            artist = deezer.finder_artist(artist_id, lang)
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     # Plain text, paragraphs split by a blank line - the same cleanup a
@@ -166,7 +175,7 @@ def finder_artist_endpoint(
 
 @router.get('/api/finder/artist/songs')
 def finder_artist_songs_endpoint(
-    artist_id: str = Query(..., pattern=_DEEZER_ID),
+    artist_id: str = Query(..., pattern=_ARTIST_ID),
     name: str = Query(..., min_length=1),
 ) -> dict[str, Any]:
     """A Deezer artist's songs, shaped like a Finder search's
@@ -174,7 +183,10 @@ def finder_artist_songs_endpoint(
     ``downtify.metadata.deezer.finder_artist_songs``."""
 
     try:
-        songs = deezer.finder_artist_songs(artist_id, name)
+        if catalogue_fallback.is_youtube_artist(artist_id):
+            songs = catalogue_fallback.artist_songs(artist_id)
+        else:
+            songs = deezer.finder_artist_songs(artist_id, name)
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return {'songs': songs, 'albums': [], 'artists': []}
@@ -182,9 +194,11 @@ def finder_artist_songs_endpoint(
 
 @router.get('/api/finder/artist/albums')
 def finder_artist_albums_endpoint(
-    artist_id: str = Query(..., pattern=_DEEZER_ID),
+    artist_id: str = Query(..., pattern=_ARTIST_ID),
 ) -> list[dict[str, Any]]:
     try:
+        if catalogue_fallback.is_youtube_artist(artist_id):
+            return catalogue_fallback.artist_albums(artist_id)
         return deezer.finder_artist_albums(artist_id)
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -199,9 +213,11 @@ def finder_album_track_counts_endpoint(
 
 @router.get('/api/finder/album')
 def finder_album_endpoint(
-    album_id: str = Query(..., pattern=_DEEZER_ID),
+    album_id: str = Query(..., pattern=_ALBUM_ID),
 ) -> dict[str, Any]:
     try:
+        if catalogue_fallback.is_youtube_album(album_id):
+            return catalogue_fallback.album(album_id)
         return deezer.finder_album(album_id)
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -272,6 +288,8 @@ def _resolve_url(url: str):
             if kind == 'artist':
                 _, _cover, releases = deezer.artist_page_from_id(did)
                 return releases
+        except DeezerClosed:
+            raise
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except Exception as exc:
@@ -458,7 +476,7 @@ def url_resolve_endpoint(url: str = Query(...)) -> dict[str, Any]:
         if deezer_parsed is not None:
             return _deezer_details(*deezer_parsed)
         return _soundcloud_details(url)
-    except HTTPException:
+    except (HTTPException, DeezerClosed):
         raise
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -473,14 +491,20 @@ async def song_preview_endpoint(
     title: str = Query(...),
     duration: Optional[float] = Query(None),
 ) -> dict[str, str]:
-    """A song's 30 s preview clip from Deezer, for a song without one of
-    its own (a YouTube Music result, a long Spotify playlist's later
-    tracks). ``""`` when Deezer has no song by that artist with that
-    title; ``503`` when Deezer couldn't be asked."""
+    """A song's 30 s preview clip from Deezer (Apple Music once Deezer has
+    closed its public API), for a song without one of its own (a YouTube
+    Music result, a long Spotify playlist's later tracks). ``""`` when
+    there is no song by that artist with that title; ``503`` when the
+    service couldn't be asked."""
+
+    def find(service: Any) -> str:
+        return service.find_track_preview(artist, title, duration)
 
     try:
         url = await asyncio.to_thread(
-            deezer.find_track_preview, artist, title, duration
+            catalogue_fallback.or_fallback,
+            lambda: find(deezer),
+            lambda: find(apple_catalogue),
         )
     except ValueError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
