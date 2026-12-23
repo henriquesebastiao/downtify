@@ -83,6 +83,15 @@ Consulta [Papelera de música](../features/music-trash.md). Desactivada salvo qu
 | `DOWNTIFY_TRASH` | `false` | `true` activa la papelera de música para la carpeta de descargas: quitar canciones las mueve a una papelera que se guarda 30 días, y el propio Downtify mueve los archivos. Mientras está activa, solo los administradores quitan canciones. |
 | `DOWNTIFY_TRASH_CONFIG` | _(sin definir)_ | Ruta, dentro del contenedor, de un archivo JSON con las carpetas que cubre la papelera y dónde se ejecuta su worker (`embedded` o `external`). Tiene prioridad sobre `DOWNTIFY_TRASH`. Un archivo que no se puede leer impide que el servidor arranque. Consulta [El archivo de configuración](../features/music-trash.md#the-configuration-file). |
 
+## Métricas
+
+Consulta [Métricas](../features/metrics.md). Desactivadas salvo que se defina `DOWNTIFY_METRICS`.
+
+| Variable | Predeterminado | Descripción |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true` publica en `/metrics` cifras sobre las descargas, la cola, la biblioteca y el servidor web, en el formato de texto de Prometheus, para Prometheus y Grafana. |
+| `DOWNTIFY_METRICS_TOKEN` | _(sin definir)_ | Si se define, `/metrics` solo responde a las peticiones que lo envían como `Authorization: Bearer <token>`. Sin él, cualquiera que llegue al puerto de Downtify puede leer la página. |
+
 ## Comprobación de estado
 
 La imagen incluye un [`HEALTHCHECK` de Docker](https://docs.docker.com/reference/dockerfile/#healthcheck) integrado — no hace falta un `--health-cmd` propio. Consulta `GET /api/health` en el puerto del propio contenedor cada 30 segundos (timeout de 5 segundos, 20 segundos de margen en el arranque, 3 reintentos antes de marcar el contenedor como no saludable). `docker ps` y `docker inspect` muestran el resultado, y herramientas como el `condition: service_healthy` de Compose o Watchtower pueden actuar en consecuencia. Con PostgreSQL, la comprobación también falla mientras no se pueda acceder a la base de datos (`503`, consulta [`GET /api/health`](../api-reference.md#get-apihealth)).

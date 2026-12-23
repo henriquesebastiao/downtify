@@ -83,6 +83,15 @@ OIDC is optional. Configure the issuer, client ID and secret together; partial c
 | `DOWNTIFY_TRASH` | `false` | `true` включва кошчето за музика за папката за изтегляния: премахнатите песни отиват в кошче, което се пази 30 дни, а Downtify сам мести файловете. Докато е включено, само администратори премахват песни. |
 | `DOWNTIFY_TRASH_CONFIG` | _(не е зададена)_ | Път (в контейнера) до JSON файл с папките, които кошчето покрива, и къде работи неговият worker (`embedded` или `external`). Има предимство пред `DOWNTIFY_TRASH`. Файл, който не може да се прочете, спира сървъра при старт. Виж [Конфигурационният файл](../features/music-trash.md#the-configuration-file). |
 
+## Метрики
+
+Виж [Метрики](../features/metrics.md). Изключени са, освен ако не е зададена `DOWNTIFY_METRICS`.
+
+| Променлива | По подразбиране | Описание |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | `true` показва на `/metrics` числа за изтеглянията, опашката, библиотеката и уеб сървъра, в текстовия формат на Prometheus, за Prometheus и Grafana. |
+| `DOWNTIFY_METRICS_TOKEN` | _(не е зададена)_ | Когато е зададена, `/metrics` отговаря само на заявки, които я изпращат като `Authorization: Bearer <token>`. Без нея всеки, който достига порта на Downtify, може да чете страницата. |
+
 ## Проверка на състоянието
 
 Образът има вграден [`HEALTHCHECK` на Docker](https://docs.docker.com/reference/dockerfile/#healthcheck) — не е нужен собствен `--health-cmd`. Той пита `GET /api/health` на порта на самия контейнер на всеки 30 секунди (5 секунди таймаут, 20 секунди толеранс при стартиране, 3 опита, преди контейнерът да се отбележи като нездрав). `docker ps` и `docker inspect` показват резултата, а инструменти като `condition: service_healthy` на Compose или Watchtower могат да реагират на него. С PostgreSQL проверката също се проваля, докато базата данни е недостъпна (`503`, вижте [`GET /api/health`](../api-reference.md#get-apihealth)).

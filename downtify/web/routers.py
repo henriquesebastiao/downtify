@@ -31,6 +31,7 @@ from downtify.web.routes import (
     listenbrainz,
     low_bitrate,
     maintenance,
+    metrics,
     mobile,
     monitor,
     navidrome_ratings,
@@ -99,6 +100,8 @@ ROUTERS: tuple[APIRouter, ...] = (
     spotify_companion.router,
     aurral.router,
     ytdlp.router,
+    # GET /metrics for Prometheus (off unless DOWNTIFY_METRICS is set).
+    metrics.router,
     # The Subsonic API (/rest/<method>, issue #792).
     subsonic.router,
     # The library file routes outside /api (/list, /tracks, /media,

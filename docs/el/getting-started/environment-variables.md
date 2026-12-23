@@ -83,6 +83,15 @@ OIDC is optional. Configure the issuer, client ID and secret together; partial c
 | `DOWNTIFY_TRASH` | `false` | Το `true` ενεργοποιεί τον κάδο μουσικής για τον φάκελο λήψεων: τα κομμάτια που αφαιρούνται πηγαίνουν σε κάδο που φυλάσσεται 30 ημέρες, και το ίδιο το Downtify μετακινεί τα αρχεία. Όσο είναι ενεργός, μόνο οι διαχειριστές αφαιρούν κομμάτια. |
 | `DOWNTIFY_TRASH_CONFIG` | _(μη ορισμένη)_ | Διαδρομή, μέσα στο container, ενός αρχείου JSON με τους φακέλους που καλύπτει ο κάδος και πού τρέχει ο worker του (`embedded` ή `external`). Υπερισχύει του `DOWNTIFY_TRASH`. Ένα αρχείο που δεν διαβάζεται σταματά την εκκίνηση του διακομιστή. Δες [Το αρχείο ρυθμίσεων](../features/music-trash.md#the-configuration-file). |
 
+## Μετρικές
+
+Δες [Μετρικές](../features/metrics.md). Απενεργοποιημένες, εκτός αν οριστεί το `DOWNTIFY_METRICS`.
+
+| Μεταβλητή | Προεπιλογή | Περιγραφή |
+|----------|---------|-------------|
+| `DOWNTIFY_METRICS` | `false` | Το `true` δημοσιεύει στο `/metrics` αριθμούς για τις λήψεις, την ουρά, τη βιβλιοθήκη και τον web server, στη μορφή κειμένου του Prometheus, για το Prometheus και το Grafana. |
+| `DOWNTIFY_METRICS_TOKEN` | _(μη ορισμένη)_ | Όταν οριστεί, το `/metrics` απαντά μόνο σε αιτήματα που το στέλνουν ως `Authorization: Bearer <token>`. Χωρίς αυτό, όποιος φτάνει στη θύρα του Downtify μπορεί να διαβάσει τη σελίδα. |
+
 ## Έλεγχος υγείας
 
 Η εικόνα έχει ενσωματωμένο [`HEALTHCHECK` του Docker](https://docs.docker.com/reference/dockerfile/#healthcheck) — δεν χρειάζεται δικό σου `--health-cmd`. Ρωτά το `GET /api/health` στη θύρα του ίδιου του κοντέινερ κάθε 30 δευτερόλεπτα (timeout 5 δευτερολέπτων, περίοδος χάριτος 20 δευτερολέπτων κατά την εκκίνηση, 3 επαναλήψεις πριν το κοντέινερ σημανθεί ως μη υγιές). Το `docker ps` και το `docker inspect` δείχνουν το αποτέλεσμα, και εργαλεία όπως το `condition: service_healthy` του Compose ή το Watchtower μπορούν να ενεργήσουν βάσει αυτού. Με PostgreSQL, ο έλεγχος αποτυγχάνει επίσης όσο η βάση δεδομένων δεν είναι προσβάσιμη (`503`, δες [`GET /api/health`](../api-reference.md#get-apihealth)).

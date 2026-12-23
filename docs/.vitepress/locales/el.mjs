@@ -123,6 +123,7 @@ export default {
       'features/maintenance.md': 'Συντήρηση',
       'features/backups.md': 'Αντίγραφα ασφαλείας',
       'features/diagnostics.md': 'Εξαγωγή διαγνωστικών',
+      'features/metrics.md': 'Μετρικές',
       'features/notifications.md': 'Ειδοποιήσεις',
       'features/replace-audio.md': 'Αντικατάσταση ήχου',
       'features/low-bitrate-report.md': 'Αναφορά χαμηλού bitrate',

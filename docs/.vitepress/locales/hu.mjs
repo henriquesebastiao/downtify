@@ -122,6 +122,7 @@ export default {
       'features/maintenance.md': 'Karbantartás',
       'features/backups.md': 'Biztonsági mentések',
       'features/diagnostics.md': 'Diagnosztika exportálása',
+      'features/metrics.md': 'Metrikák',
       'features/notifications.md': 'Értesítések',
       'features/replace-audio.md': 'Hang cseréje',
       'features/low-bitrate-report.md': 'Alacsony bitráta jelentés',

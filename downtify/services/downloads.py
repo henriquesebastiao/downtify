@@ -24,16 +24,19 @@ from loguru import logger
 from downtify.auth.storage_quota import (
     QuotaExceededError,
 )
+from downtify.core import metrics
 from downtify.discovery import artist_profile
 from downtify.downloads import disk_guard, music_video
 from downtify.downloads.downloader import (
     DOWNLOAD_EXECUTOR,
+    FAILURE_REASONS,
     NoAudioMatchError,
     TrackTooLongError,
     source_attempts,
 )
 from downtify.downloads.log import (
     OUTCOME_COMPLETED,
+    OUTCOME_FAILED,
     OUTCOME_SKIPPED,
 )
 from downtify.downloads.queue import (
@@ -78,9 +81,14 @@ from downtify.services.settings import clamp_parallel_downloads
 from downtify.services.state import state
 from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
+    MISS_REASONS,
     SlskdClient,
 )
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
+
+# Counted from 0, so the first miss for a reason shows as an increase.
+for _reason in (*MISS_REASONS, 'unknown'):
+    metrics.SLSKD_MISSES.labels(_reason)
 
 
 def after_download(song: dict[str, Any], filename: str) -> None:
@@ -149,27 +157,47 @@ def record_download_outcome(
 
     _record_slskd_miss(song, outcome)
     _note_slskd_outage(song, outcome)
-    log = state.download_log
-    if log is None:
-        return
     completed = outcome == OUTCOME_COMPLETED
+    provider = str(song.get('download_provider') or '') if completed else ''
     size = 0
+    log = state.download_log
     try:
         if completed and filename:
             full = resolve_library_file(filename, app_state.library_context())
             size = full.stat().st_size if full is not None else 0
-        log.record(
-            outcome,
-            provider=str(song.get('download_provider') or '')
-            if completed
-            else '',
-            size=size,
-            filename=filename,
-        )
+        if log is not None:
+            log.record(
+                outcome, provider=provider, size=size, filename=filename
+            )
     except Exception:
         logger.opt(exception=True).debug(
             'Could not log the download of {}', song.get('name')
         )
+    # GET /metrics counts it too, with the time the downloader took (the
+    # queue's own check never asked the downloader, so it has none) and,
+    # for one that failed, why.
+    seconds = song.get('download_seconds')
+    failure = ''
+    if outcome == OUTCOME_FAILED:
+        reason = song.get('failure_reason')
+        failure = reason if reason in FAILURE_REASONS else 'other'
+    metrics.record_download(
+        outcome,
+        provider=provider,
+        size=size,
+        seconds=seconds if isinstance(seconds, (int, float)) else None,
+        failure=failure,
+    )
+
+
+def record_queue_skip(song: dict[str, Any], filename: str) -> None:
+    """The queue found the song in the library and never asked the
+    downloader: a skipped download without a duration. The song is the
+    client's own, so a duration it put there is not passed on."""
+
+    record_download_outcome(
+        {**song, 'download_seconds': None}, OUTCOME_SKIPPED, filename
+    )
 
 
 def _note_slskd_outage(song: dict[str, Any], outcome: str) -> None:
@@ -275,17 +303,22 @@ def _record_slskd_miss(song: dict[str, Any], outcome: str) -> None:
     or that failed everywhere (see :mod:`downtify.sources.slskd_misses`)."""
 
     miss = song.get('slskd_miss')
-    store = state.slskd_misses
-    if not isinstance(miss, dict) or store is None:
+    if not isinstance(miss, dict):
         return
     provider = str(song.get('download_provider') or '')
     if outcome == OUTCOME_COMPLETED and provider == 'slskd':
         return
     if outcome not in {OUTCOME_COMPLETED, 'failed'}:
         return
+    reason = str(miss.get('reason') or 'unknown')
+    # GET /metrics counts it, under the reasons slskd names only.
+    metrics.record_slskd_miss(reason if reason in MISS_REASONS else 'unknown')
+    store = state.slskd_misses
+    if store is None:
+        return
     try:
         store.record(
-            str(miss.get('reason') or 'unknown'),
+            reason,
             detail=str(miss.get('detail') or ''),
             fallback=provider if outcome == OUTCOME_COMPLETED else '',
             title=str(song.get('name') or ''),
@@ -924,9 +957,7 @@ async def _finish_with_existing(
         skip_message.lower(),
         existing,
     )
-    await asyncio.to_thread(
-        record_download_outcome, song, OUTCOME_SKIPPED, existing
-    )
+    await asyncio.to_thread(record_queue_skip, song, existing)
     job.update(
         status='done',
         filename=existing,

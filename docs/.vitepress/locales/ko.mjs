@@ -121,6 +121,7 @@ export default {
       'features/maintenance.md': '유지보수',
       'features/backups.md': '백업',
       'features/diagnostics.md': '진단 정보 내보내기',
+      'features/metrics.md': '메트릭',
       'features/notifications.md': '알림',
       'features/replace-audio.md': '오디오 교체',
       'features/low-bitrate-report.md': '낮은 비트레이트 보고서',

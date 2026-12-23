@@ -55,6 +55,8 @@ mutagen==1.48.1
     # via downtify
 opentelemetry-api==1.46.1
     # via fastapi
+prometheus-client==0.27.0
+    # via downtify
 psycopg==3.3.10
     # via downtify
 psycopg-binary==3.3.10 ; implementation_name != 'pypy'

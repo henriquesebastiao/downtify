@@ -43,6 +43,7 @@ from mutagen.oggvorbis import OggVorbis
 from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP
 from yt_dlp.utils import PostProcessingError, float_or_none
 
+from downtify.core import metrics
 from downtify.downloads.download_sources import track_keys
 from downtify.downloads.log import (
     OUTCOME_COMPLETED,
@@ -1053,7 +1054,8 @@ _SLSKD_MISS = threading.local()
 
 #: What each audio source did for the download running on this thread:
 #: ``value`` is the list of attempts, ``chosen`` the source whose file or
-#: upload was taken (see :func:`source_attempts`).
+#: upload was taken (see :func:`source_attempts`), ``started`` when the
+#: download began (``time.monotonic()``, for the metrics).
 _ATTEMPTS = threading.local()
 
 #: ``result`` values of one source attempt.
@@ -1075,6 +1077,56 @@ def _note_attempt(
         'reason': reason,
         'detail': str(detail or '')[:300],
     })
+
+
+#: Why a download failed, as the metrics name it (a fixed set: they are
+#: label values). The yt-dlp ones follow ``ytdlp_health.classify``.
+FAILURE_REASONS = (
+    'no_match',
+    'too_long',
+    'bot_check',
+    'unavailable',
+    'network',
+    'youtube',
+    'other',
+)
+_YTDLP_REASONS = {
+    'bot': 'bot_check',
+    'song': 'unavailable',
+    'network': 'network',
+    'ytdlp': 'youtube',
+}
+# Counted from 0: Prometheus only sees an increase between two samples,
+# so a series that first shows up at 1 would hide that very download.
+for _reason in FAILURE_REASONS:
+    metrics.DOWNLOAD_FAILURES.labels(_reason)
+for _provider in AUDIO_PROVIDERS:
+    metrics.DOWNLOADS.labels(OUTCOME_COMPLETED, _provider)
+    metrics.DOWNLOAD_SECONDS.labels(OUTCOME_COMPLETED, _provider)
+    metrics.DOWNLOADED_BYTES.labels(_provider)
+for _outcome in (OUTCOME_FAILED, OUTCOME_SKIPPED):
+    metrics.DOWNLOADS.labels(_outcome, '')
+    metrics.DOWNLOAD_SECONDS.labels(_outcome, '')
+
+
+def failure_reason(exc: BaseException) -> str:
+    """One of :data:`FAILURE_REASONS` for the error that ended a
+    download. An error reworded for the reader keeps the reason of the
+    one it was raised from."""
+
+    if isinstance(exc, NoAudioMatchError):
+        return 'no_match'
+    if isinstance(exc, TrackTooLongError):
+        return 'too_long'
+    chain: list[BaseException] = []
+    link: Optional[BaseException] = exc
+    while link is not None and link not in chain:
+        chain.append(link)
+        link = link.__cause__ or link.__context__
+    if not any(isinstance(e, yt_dlp.utils.YoutubeDLError) for e in chain):
+        return 'other'
+    said = ' '.join(str(e) for e in chain)
+    return _YTDLP_REASONS.get(ytdlp_health.classify(said), 'youtube')
 
 
 def source_attempts(exc: BaseException) -> list[dict[str, str]]:
@@ -1297,6 +1349,7 @@ class Downloader:
             ),
         }
 
+    @metrics.stage('search')
     def _resolve_source(
         self,
         song: dict[str, Any],
@@ -2128,6 +2181,7 @@ class Downloader:
         _SLSKD_MISS.value = None
         _ATTEMPTS.value = []
         _ATTEMPTS.chosen = None
+        _ATTEMPTS.started = time.monotonic()
 
         try:
             if cancel_check:
@@ -2145,11 +2199,14 @@ class Downloader:
                 exc.source_attempts = list(_ATTEMPTS.value or [])
             except AttributeError:
                 pass
-            self._report_outcome(song, OUTCOME_FAILED)
+            self._report_outcome(
+                {**song, 'failure_reason': failure_reason(exc)}, OUTCOME_FAILED
+            )
             raise
         finally:
             _ATTEMPTS.value = None
             _ATTEMPTS.chosen = None
+            _ATTEMPTS.started = None
 
     def _download(
         self,
@@ -2403,6 +2460,11 @@ class Downloader:
         if miss is not None:
             # slskd was asked first and had nothing: say why.
             song = {**song, 'slskd_miss': miss}
+        # How long the downloader worked on it, for the metrics; None
+        # when it wasn't timed, whatever the song said itself.
+        started = getattr(_ATTEMPTS, 'started', None)
+        seconds = None if started is None else time.monotonic() - started
+        song = {**song, 'download_seconds': seconds}
         try:
             hook(song, outcome, filename)
         except Exception:
@@ -2427,6 +2489,7 @@ class Downloader:
             target_dir.mkdir(parents=True, exist_ok=True)
         return target_dir, rel_prefix, basename
 
+    @metrics.stage('tag')
     def _tag_file(
         self,
         final_path: Path,
@@ -2778,6 +2841,7 @@ class Downloader:
 
         return private_cookiefile(ydl_opts)
 
+    @metrics.stage('fetch')
     def fetch_audio(
         self,
         video_id: str,
