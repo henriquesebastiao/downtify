@@ -49,7 +49,16 @@ from downtify.downloads.log import (
     OUTCOME_FAILED,
     OUTCOME_SKIPPED,
 )
-from downtify.downloads.naming import sanitize_file_name
+from downtify.downloads.naming import (
+    MARK_BYTES,
+    NAME_BYTES,
+    SHORT_BYTES,
+    STEM_BYTES,
+    clean_name,
+    name_bytes,
+    sanitize_file_name,
+    shorten_name,
+)
 from downtify.downloads.policy import DownloadPolicyBlocked
 from downtify.library import name_index as library_name_index
 from downtify.library import user_folders
@@ -1607,7 +1616,7 @@ class Downloader:
 
     @staticmethod
     def _template_values(song: dict[str, Any]) -> dict[str, str]:
-        artist_names = [_sanitize(a) for a in (song.get('artists') or [])]
+        artist_names = [clean_name(a) for a in (song.get('artists') or [])]
         artists = ', '.join(a for a in artist_names if a) or 'Unknown Artist'
         # Same normalization used for the embedded tag (see
         # _album_track_index_for_tags): only a positive integer counts,
@@ -1623,33 +1632,61 @@ class Downloader:
         date = _recording_date_for_tags(song)
         year = date[:4] if date[:4].isdigit() else ''
         return {
-            'title': _sanitize(song.get('name', 'Unknown')),
+            'title': clean_name(song.get('name', 'Unknown')),
             'artists': artists,
             # The first credited artist alone, as the Settings preview shows.
             'artist': next((a for a in artist_names if a), 'Unknown Artist'),
-            'album': _sanitize(song.get('album_name', '')),
+            'album': clean_name(song.get('album_name', '')),
             'tracknumber': f'{track_number:02d}' if track_number else '',
             'year': year,
         }
 
     def _format_output_parts(self, song: dict[str, Any]) -> list[str]:
-        """Render the output template as safe relative path components."""
+        """Render the output template as safe relative path components.
+
+        One that is too long for a file system names fewer artists, from
+        the last one, so the title stays; what is still too long is cut
+        (:func:`shorten_name`)."""
+
+        values = self._template_values(song)
+        whole = self._render_output_parts(song, values)
+        parts = list(whole)
+        for index, part in enumerate(whole):
+            limit = STEM_BYTES if index == len(whole) - 1 else NAME_BYTES
+            if name_bytes(part) <= limit:
+                continue
+            artists = [clean_name(a) for a in (song.get('artists') or [])]
+            shorter = part
+            while (
+                len(artists) > 1
+                and name_bytes(shorter) > SHORT_BYTES - MARK_BYTES
+            ):
+                artists.pop()
+                shorter = self._render_output_parts(
+                    song, {**values, 'artists': ', '.join(artists)}
+                )[index]
+            parts[index] = shorten_name(shorter, limit=limit, of=part)
+        return parts
+
+    def _render_output_parts(
+        self, song: dict[str, Any], values: dict[str, str]
+    ) -> list[str]:
+        """The output template's path components, however long."""
 
         template = self.output_template.replace('.{output-ext}', '')
         try:
-            rendered = template.format(**self._template_values(song))
+            rendered = template.format(**values)
         except (KeyError, IndexError):
-            values = self._template_values(song)
             rendered = f'{values["artists"]} - {values["title"]}'
 
-        parts = [_sanitize(part) for part in re.split(r'[\\/]+', rendered)]
+        parts = [clean_name(part) for part in re.split(r'[\\/]+', rendered)]
         parts = [part for part in parts if part] or ['unknown']
         # An artist watch whose file name is taken by a different
         # recording saves the track as "<name> (<album>)" instead (see
         # monitor._download_release_track).
         suffix = str(song.get('_output_suffix') or '').strip()
         if suffix:
-            parts[-1] = f'{parts[-1]} ({_sanitize(suffix)})'
+            parts[-1] = f'{parts[-1]} ({clean_name(suffix)})'
         return parts
 
     def _format_basename(self, song: dict[str, Any]) -> str:
@@ -3020,7 +3057,12 @@ class Downloader:
                         fetch, work_dir, basename, existing, rel_prefix
                     )
                 else:
-                    fetched = fetch(basename)
+                    working = shorten_name(basename, limit=SHORT_BYTES)
+                    fetched = fetch(working)
+                    if working != basename:
+                        fetched = fetched.replace(
+                            work_dir / f'{basename}{fetched.suffix}'
+                        )
                 found = lookups.collect()
             finally:
                 # A failed download shouldn't wait on lookups nobody will
@@ -3067,7 +3109,8 @@ class Downloader:
         nothing behind (no tags written, no ``.lrc``). Whatever is left of
         the staged download goes."""
 
-        staging = f'{basename}{UPGRADE_STAGING_MARKER}'
+        working = shorten_name(basename, limit=SHORT_BYTES)
+        staging = f'{working}{UPGRADE_STAGING_MARKER}'
         try:
             staged = fetch(staging)
             self._keep_if_worse(staged, existing, rel_prefix)

@@ -27,6 +27,8 @@ from typing import Optional
 
 from loguru import logger
 
+from downtify.downloads.naming import temporary_name
+
 IN_PROGRESS = 'in-progress'
 COMPLETED = 'completed'
 #: Marks a copy on its way into the library from another disk; it is
@@ -45,7 +47,7 @@ def move_into_place(source: Path, dest: Path) -> None:
         return
     except OSError:
         pass  # Another disk (EXDEV) - copy instead.
-    partial = dest.with_name(f'.{dest.name}{MOVING_SUFFIX}')
+    partial = dest.with_name(temporary_name(dest.name, MOVING_SUFFIX))
     try:
         shutil.copy2(source, partial)
         with open(partial, 'rb+') as handle:
