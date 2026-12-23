@@ -1984,13 +1984,13 @@ export default {
   },
   artistReleases: {
     title: '作品',
-    hint: '截至上次檢查，YouTube Music、Deezer 和 MusicBrainz 為該藝人列出的全部作品，以及音樂庫中各有多少。開啟某個作品，即使未關注其類型也會下載；關閉則不再下載（已有的保留）。',
+    hint: '截至上次檢查，YouTube Music、Deezer（或 Apple Music）和 MusicBrainz 為該藝人列出的全部作品，以及音樂庫中各有多少。開啟某個作品，即使未關注其類型也會下載；關閉則不再下載（已有的保留）。',
     empty: '還沒有作品',
     emptyHint: '下次檢查後顯示。',
     summary: '{complete} 個完整 · {partly} 個部分 · {missing} 個尚無歌曲',
     kinds: '也從 MusicBrainz 下載',
     kindsHint:
-      '只有 MusicBrainz 區分的作品種類。混音帶和原聲帶是藝人自己的音樂；現場專輯、合輯和混音多為重複。僅對該藝人生效。',
+      '只有 MusicBrainz 和 Apple Music 區分的作品種類。混音帶和原聲帶是藝人自己的音樂；現場專輯、合輯和混音多為重複。僅對該藝人生效。',
     byYou: '由你設定',
     switch: '下載 {name}',
     switchedOn: '已開啟 {name}',
@@ -2640,7 +2640,7 @@ export default {
       '藝人監看會為歌曲所在的每個發行（專輯、精選輯、豪華版）重新下載一份，而不是連結你已有的副本。會佔用更多磁碟空間。',
     artistWatchDeezer: '藝人監看同時讀取 Deezer',
     artistWatchDeezerHint:
-      '補上 YouTube Music 藝人頁漏掉的發行。之後再開啟時，下一次檢查會逐一看過 Deezer 列出的所有發行；你已有的歌曲會被連結。',
+      '補上 YouTube Music 藝人頁漏掉的發行。之後再開啟時，下一次檢查會逐一看過 Deezer 列出的所有發行；你已有的歌曲會被連結。Deezer 關閉公開 API 後，改為讀取 Apple Music；既有的監看不會下載在那之前已發行的作品。',
     artistWatchMusicbrainz: '藝人監看同時讀取 MusicBrainz',
     artistWatchMusicbrainzHint:
       '補上 YouTube Music 和 Deezer 都沒有列出的混音帶和較早的發行。之後再開啟時，下一次檢查會逐一看過它補上的所有發行；大牌藝人的首次檢查需要幾分鐘。',

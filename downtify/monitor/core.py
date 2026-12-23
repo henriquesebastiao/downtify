@@ -58,6 +58,7 @@ from downtify.library.songs import LibrarySongs, same_recording, song_identity
 from downtify.library.track_index import TrackIndex, normalize_spotify_track_id
 from downtify.library.track_owners import TrackOwners
 from downtify.metadata import (
+    apple_catalogue,
     deezer,
     deezer_access,
     listenbrainz_playlists,
@@ -546,6 +547,9 @@ class MonitoredPlaylist:
     # Artist watches: the artist's Deezer id, whose discography is read
     # alongside YouTube Music's ('' until found).
     deezer_id: str = ''
+    # Artist watches: the artist's Apple Music id, whose releases are read
+    # once Deezer has closed its public API ('' until found).
+    apple_id: str = ''
     # Artist watches: the artist's MusicBrainz id, whose release groups
     # fill in what the other catalogues miss ('' until found).
     musicbrainz_id: str = ''
@@ -730,6 +734,15 @@ class PlaylistMonitorDB:
                 )
             except sqlite3.OperationalError:
                 pass
+            # Migration: the same artist on Apple Music (see
+            # _apple_releases).
+            try:
+                conn.execute(
+                    'ALTER TABLE monitored_playlists ADD COLUMN apple_id '
+                    "TEXT NOT NULL DEFAULT ''"
+                )
+            except sqlite3.OperationalError:
+                pass
             # Migration: a watch's own MusicBrainz release kinds (NULL:
             # the setting's).
             try:
@@ -858,6 +871,7 @@ class PlaylistMonitorDB:
             'new_only',
             'baseline_pending',
             'deezer_id',
+            'apple_id',
             'musicbrainz_id',
             'musicbrainz_kinds',
         }
@@ -899,7 +913,7 @@ class PlaylistMonitorDB:
                    SET spotify_id = ?, name = ?, url = ?,
                        last_checked = NULL, last_track_count = 0,
                        baseline_pending = new_only, deezer_id = '',
-                       musicbrainz_id = ''
+                       apple_id = '', musicbrainz_id = ''
                    WHERE id = ?""",
                 (spotify_id, name, url, playlist_id),
             )
@@ -1229,6 +1243,7 @@ def _row_to_playlist(row: Any) -> MonitoredPlaylist:
             else False
         ),
         deezer_id=str(row['deezer_id'] or '') if 'deezer_id' in keys else '',
+        apple_id=str(row['apple_id'] or '') if 'apple_id' in keys else '',
         musicbrainz_id=(
             str(row['musicbrainz_id'] or '')
             if 'musicbrainz_id' in keys
@@ -2499,6 +2514,8 @@ def _progress_cb(
 DEEZER_RELEASE = 'deezer:'
 #: Prefix of a release id from MusicBrainz (a release group's id).
 MUSICBRAINZ_RELEASE = 'mb:'
+#: Prefix of a release id from Apple Music.
+APPLE_RELEASE = 'apple:'
 
 
 def _artist_discography(
@@ -2510,8 +2527,9 @@ def _artist_discography(
 
     YouTube Music's artist page doesn't always list everything - it
     leaves out Drake's *Views* - so, with ``artist_watch_deezer`` on,
-    Deezer's discography of the same artist is read too, and with
-    ``artist_watch_musicbrainz`` on, MusicBrainz's release groups that
+    Deezer's discography of the same artist is read too - Apple Music's
+    once Deezer has closed its public API (:func:`_apple_releases`) - and
+    with ``artist_watch_musicbrainz`` on, MusicBrainz's release groups that
     neither of them lists (mixtapes, older or rarer releases - see
     :func:`_musicbrainz_releases`). A release two catalogues list is
     processed twice, but its songs are downloaded once: the sweep links
@@ -2535,15 +2553,25 @@ def _artist_discography(
                 playlist.spotify_id
             ),
         ))
-    # Not while Deezer has closed its keyless API: every artist would
-    # log the same failure (deezer_access says so once, for all).
-    if settings.get('artist_watch_deezer') and not deezer_access.closed():
-        sources.append(('Deezer', lambda: _deezer_releases(playlist, db)))
     if musicbrainz_only or settings.get('artist_watch_musicbrainz'):
         sources.append((
             'MusicBrainz',
             lambda: _musicbrainz_releases(playlist, db, settings, found),
         ))
+    # Before MusicBrainz, which leaves out what the others list. Apple
+    # Music needs another catalogue's list first, to know its artist by.
+    if settings.get('artist_watch_deezer'):
+        if not deezer_access.closed():
+            first = ('Deezer', lambda: _deezer_releases(playlist, db))
+            sources.insert(int(not musicbrainz_only), first)
+        else:
+            sources.insert(
+                1,
+                (
+                    'Apple Music',
+                    lambda: _apple_releases(playlist, db, found),
+                ),
+            )
     for name, read in sources:
         asked += 1
         try:
@@ -2709,6 +2737,75 @@ def _musicbrainz_releases(
     ]
 
 
+def _apple_releases(
+    playlist: MonitoredPlaylist,
+    db: PlaylistMonitorDB,
+    listed: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """The watched artist's Apple Music releases that the other
+    catalogues (*listed*) don't have, as release summaries: read in
+    Deezer's place once it has closed its public API.
+
+    The Apple Music artist is the one of that name with the most releases
+    the watch already lists (:func:`downtify.metadata.apple_catalogue.
+    find_artist_id`), found on the first check and kept on the watch;
+    until one is found, Apple Music adds nothing. Only releases the
+    artist is the main artist of count, and those Apple Music flags as a
+    compilation - labels put out dozens - or names as a soundtrack, live
+    album or remix follow the watch's kinds, as MusicBrainz's do.
+
+    A release *listed* has too only gets its exact date from Apple Music.
+    A watch that was checked before Apple Music took over keeps what it
+    has: everything out by then is recorded as already there, whatever
+    the watch downloads, so the change never fetches a back catalogue.
+    """
+
+    linked = not playlist.apple_id
+    if linked:
+        # What the last checks listed counts too, Deezer's releases among
+        # them: YouTube Music may not answer just now.
+        kept = [
+            row for row in db.catalogue.rows(playlist.id) if not row['not_own']
+        ]
+        artist_id = apple_catalogue.find_artist_id(
+            playlist.name,
+            [str(row.get('name') or '') for row in [*listed, *kept]],
+        )
+        if not artist_id:
+            logger.info(
+                'No Apple Music artist "{}" with the releases of the watch',
+                playlist.name,
+            )
+            return []
+    else:
+        artist_id = playlist.apple_id
+    releases = [
+        {**row, 'album_id': APPLE_RELEASE + row['album_id']}
+        for row in apple_catalogue.artist_releases(artist_id)
+    ]
+    if linked:
+        db.update_playlist(playlist.id, apple_id=artist_id)
+        playlist.apple_id = artist_id
+        logger.info(
+            'Artist "{}" is Apple Music artist {} ({} releases)',
+            playlist.name,
+            artist_id,
+            len(releases),
+        )
+        if playlist.last_checked is not None or playlist.baseline_pending:
+            db.mark_albums_skipped(playlist.id, out_already(releases))
+    spread_release_dates([*listed, *releases])
+    known = {
+        (release_key(str(a.get('name') or '')), release_type_of(a))
+        for a in listed
+    }
+    return [
+        r
+        for r in releases
+        if (release_key(r['name']), release_type_of(r)) not in known
+    ]
+
+
 def _release_tracks(
     album: dict[str, Any], artist_name: str
 ) -> Optional[list[dict[str, Any]]]:
@@ -2718,8 +2815,9 @@ def _release_tracks(
     Deezer release that isn't this artist's (Deezer lists the singles an
     artist is a guest on among their own - see :func:`_credited_release`),
     or a MusicBrainz group without an official edition (a bootleg).
-    MusicBrainz groups were already narrowed to the artist's own
-    (:func:`musicbrainz.wanted`).
+    MusicBrainz groups and Apple Music's releases were already narrowed
+    to the artist's own (:func:`musicbrainz.wanted`,
+    :func:`_apple_releases`).
     """
 
     album_id = str(album['album_id'])
@@ -2728,6 +2826,9 @@ def _release_tracks(
             album_id[len(MUSICBRAINZ_RELEASE) :]
         )
         return songs if edition else None
+    if album_id.startswith(APPLE_RELEASE):
+        found = apple_catalogue.album(album_id[len(APPLE_RELEASE) :])
+        return found['tracks'] if found else []
     if not album_id.startswith(DEEZER_RELEASE):
         return providers.album_tracks_from_browse_id(album_id)
     owner, main, songs = deezer.album_credits_from_id(
@@ -2744,9 +2845,9 @@ def _release_tracks(
 
 
 #: The catalogue whose tracklist is read first for a release several of
-#: them list: Deezer's API is the quickest, MusicBrainz's the slowest
-#: (one request a second).
-_TRACKLIST_ORDER = ('deezer', 'youtube', 'musicbrainz')
+#: them list: Deezer's API is the quickest (unless it is closed), Apple
+#: Music's and MusicBrainz's the slowest (one request a second).
+_TRACKLIST_ORDER = ('deezer', 'youtube', 'applemusic', 'musicbrainz')
 
 
 def take_inventory(
@@ -2772,15 +2873,18 @@ def take_inventory(
     for row in db.catalogue.rows(playlist.id):
         key = (release_key(row['name']), release_type_of(row))
         groups.setdefault(key, []).append(row)
+    order = list(_TRACKLIST_ORDER)
+    if deezer_access.closed():
+        order.append(order.pop(0))
     todo = []
     for rows in groups.values():
         if any(r['album_id'] in kept or r['not_own'] for r in rows):
             continue
         rows.sort(
             key=lambda r: (
-                _TRACKLIST_ORDER.index(r['source'])
-                if r['source'] in _TRACKLIST_ORDER
-                else len(_TRACKLIST_ORDER)
+                order.index(r['source'])
+                if r['source'] in order
+                else len(order)
             )
         )
         todo.append(rows[0])
@@ -3001,7 +3105,8 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
     for an artist YouTube Music doesn't have, :func:`musicbrainz_artist_key`
     - then MusicBrainz is the catalogue). The
     discography is listed once per sweep - YouTube Music's, plus Deezer's
-    with ``artist_watch_deezer`` on (see :func:`_artist_discography`);
+    (Apple Music's once Deezer has closed its public API) with
+    ``artist_watch_deezer`` on (see :func:`_artist_discography`);
     only releases missing from ``seen_albums`` have their tracklists
     fetched, so a steady-state sweep costs a request per source. A song
     the library already has, from another release or another source, is

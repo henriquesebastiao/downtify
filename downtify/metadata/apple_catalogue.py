@@ -3,7 +3,8 @@
 Once Deezer has closed its keyless public API
 (:mod:`downtify.metadata.deezer_access`), this answers what only Deezer
 did: an album's whole track list, a recording's ISRC, a song's 30 s clip
-and its album. Nothing here is asked while Deezer answers.
+and its album, and what a watched artist has released. Nothing here is
+asked while Deezer answers.
 
 It reads the catalogue Apple Music's web player reads, with the public
 token :mod:`downtify.metadata.apple_music` already uses for artist
@@ -24,6 +25,8 @@ from __future__ import annotations
 
 import re
 import time
+from collections import Counter
+from collections.abc import Iterable
 from typing import Any, Optional
 
 import httpx
@@ -51,9 +54,25 @@ _SONG_ROWS = 15
 _ALBUM_ROWS = 10
 #: What an album is asked with: its artists and its tracks with theirs.
 _WITH_TRACKS = 'artists,tracks'
+_ARTIST_ROWS = 25
 
 # Apple adds what kind of release it is to the title.
 _RELEASE_SUFFIX = re.compile(r'\s+-\s+(Single|EP)$')
+# Apple only flags compilations; the title tells the rest. MusicBrainz's
+# names for them (``musicbrainz.KINDS``), which a watch chooses by.
+_KIND_WORDS = {
+    'soundtrack': re.compile(r'\b(?:soundtrack|o\.?s\.?t)\b', re.IGNORECASE),
+    'live': re.compile(
+        r'[(\[]live\b|- live\b|^live (?:at|from|in|on)\b|'
+        r'\blive (?:at|from|in concert)\b',
+        re.IGNORECASE,
+    ),
+    'remix': re.compile(
+        r'\b(?:remix(?:e[ds])?|rmx|mash-?up|club mix|lo-?fi|slowed|reverb|'
+        r'sped[ -]?up|nightcore|8d|jhankar)\b',
+        re.IGNORECASE,
+    ),
+}
 
 
 def _ask(url: str, params: dict[str, Any]) -> httpx.Response:
@@ -294,6 +313,111 @@ def search_albums_by(artist: str, title: str) -> list[dict[str, Any]]:
     return found
 
 
+def album(album_id: str) -> Optional[dict[str, Any]]:
+    """The album *album_id* with its tracks, or ``None`` when Apple Music
+    has no song on it."""
+
+    rows = _rows(
+        _get(f'{_API}{_CATALOG}/albums/{album_id}', include=_WITH_TRACKS)
+    )
+    return _album(rows[0]) if rows else None
+
+
+# ── A watched artist ────────────────────────────────────────────────────
+
+
+def find_artist_id(name: str, titles: Iterable[str]) -> str:
+    """The Apple Music artist called *name* with the most releases among
+    *titles*, or ``""`` when none has any, or two as many.
+
+    Apple has many artists of one name (23 called DIVINE) and doesn't list
+    the best known one first, so the name alone isn't enough. One request
+    brings each namesake with some of its releases."""
+
+    wanted = file_name_key(name)
+    known = {title_key(title) for title in titles} - {''}
+    if not wanted or not known:
+        return ''
+    data = _search(
+        **{
+            'term': name,
+            'types': 'artists',
+            'limit': _ARTIST_ROWS,
+            'include[artists]': 'albums',
+        },
+    )
+    shared = Counter({
+        str(row['id']): len(
+            known
+            & {
+                title_key(_release_type(item['attributes'])[0])
+                for item in _related(row, 'albums')
+            }
+        )
+        for row in _rows(data.get('artists'))
+        if file_name_key(str(row['attributes'].get('name') or '')) == wanted
+    })
+    best = [*shared.most_common(2), ('', 0), ('', 0)]
+    return best[0][0] if best[0][1] > best[1][1] else ''
+
+
+def release_kinds(attributes: dict[str, Any]) -> list[str]:
+    """What a release is besides an album, EP or single, as MusicBrainz
+    names it (``compilation``, ``soundtrack``, ``live``, ``remix``)."""
+
+    title = str(attributes.get('name') or '')
+    kinds = [kind for kind, word in _KIND_WORDS.items() if word.search(title)]
+    return (
+        ['compilation', *kinds] if attributes.get('isCompilation') else kinds
+    )
+
+
+def _release(item: dict[str, Any]) -> dict[str, Any]:
+    attributes = item['attributes']
+    name, release_type = _release_type(attributes)
+    released = _date(attributes)
+    return {
+        'album_id': str(item['id']),
+        'name': name,
+        'artist': _artists(item)[0],
+        'cover_url': _cover(attributes),
+        'year': released[:4],
+        'release_date': released,
+        'explicit': attributes.get('contentRating') == 'explicit',
+        'url': str(attributes.get('url') or ''),
+        'source': SOURCE,
+        'release_type': release_type,
+        'kinds': release_kinds(attributes),
+    }
+
+
+def artist_releases(artist_id: str) -> list[dict[str, Any]]:
+    """The releases the artist *artist_id* is the main artist of, as
+    :func:`downtify.metadata.deezer.artist_page_from_id` lists them, with
+    their :func:`release_kinds`. One they are only a guest on names
+    another artist first. Apple lists a clean edition beside the explicit
+    one; only the latter is kept."""
+
+    rows: list[dict[str, Any]] = []
+    following = f'{_CATALOG}/artists/{artist_id}/albums'
+    while following:
+        page = _get(f'{_API}{following}', limit=100, include='artists')
+        rows += _rows(page)
+        following = page.get('next') or ''
+    found: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in rows:
+        owners = _related(item, 'artists')
+        if not owners or str(owners[0]['id']) != str(artist_id):
+            continue
+        release = _release(item)
+        key = (file_name_key(release['name']), release['release_type'])
+        if key not in found or (
+            release['explicit'] and not found[key]['explicit']
+        ):
+            found[key] = release
+    return [release for release in found.values() if release['name']]
+
+
 def _by(song: dict[str, Any], artist: str) -> bool:
     wanted = file_name_key(artist)
     return bool(wanted) and any(
@@ -342,8 +466,12 @@ def find_track(title: str, artist: str) -> Optional[dict[str, Any]]:
 
 __all__ = [
     'SOURCE',
+    'album',
+    'artist_releases',
+    'find_artist_id',
     'find_track',
     'find_track_preview',
+    'release_kinds',
     'search_albums_by',
     'search_songs',
 ]

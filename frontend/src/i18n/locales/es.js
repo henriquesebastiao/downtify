@@ -2123,14 +2123,14 @@ export default {
   },
   artistReleases: {
     title: 'Lanzamientos',
-    hint: 'Todo lo que YouTube Music, Deezer y MusicBrainz listan de este artista, según la última comprobación, y lo que tu biblioteca tiene de cada uno. Activa un lanzamiento para descargarlo aunque su tipo no se siga, o desactívalo para dejar de descargarlo (lo que ya está se queda).',
+    hint: 'Todo lo que YouTube Music, Deezer (o Apple Music) y MusicBrainz listan de este artista, según la última comprobación, y lo que tu biblioteca tiene de cada uno. Activa un lanzamiento para descargarlo aunque su tipo no se siga, o desactívalo para dejar de descargarlo (lo que ya está se queda).',
     empty: 'Aún no hay lanzamientos',
     emptyHint: 'Aparecen tras la próxima comprobación.',
     summary:
       '{complete} completos · {partly} en parte · {missing} aún sin nada',
     kinds: 'De MusicBrainz, descargar también',
     kindsHint:
-      'Tipos de lanzamiento que solo MusicBrainz distingue. Los mixtapes y las bandas sonoras son música propia del artista; los álbumes en vivo, recopilatorios y remixes suelen repetirla. Solo para este artista.',
+      'Tipos de lanzamiento que solo MusicBrainz y Apple Music distinguen. Los mixtapes y las bandas sonoras son música propia del artista; los álbumes en vivo, recopilatorios y remixes suelen repetirla. Solo para este artista.',
     byYou: 'elegido por ti',
     switch: 'Descargar {name}',
     switchedOn: '{name} activado',
@@ -2827,7 +2827,7 @@ export default {
       'La vigilancia de artistas descarga una canción de nuevo para cada lanzamiento en el que aparece (un álbum, un grandes éxitos, una edición deluxe) en lugar de enlazar la copia que ya tienes. Ocupa más espacio en disco.',
     artistWatchDeezer: 'La vigilancia de artistas también lee Deezer',
     artistWatchDeezerHint:
-      'Añade los lanzamientos que la página del artista en YouTube Music omite. Si se activa más tarde, la siguiente comprobación revisa todos los lanzamientos que lista Deezer; las canciones que ya tienes se enlazan.',
+      'Añade los lanzamientos que la página del artista en YouTube Music omite. Si se activa más tarde, la siguiente comprobación revisa todos los lanzamientos que lista Deezer; las canciones que ya tienes se enlazan. Cuando Deezer cierre su API pública, se lee Apple Music en su lugar; una vigilancia que ya tenías no descarga lo que había salido hasta entonces.',
     artistWatchMusicbrainz: 'La vigilancia de artistas también lee MusicBrainz',
     artistWatchMusicbrainzHint:
       'Añade las mixtapes y los lanzamientos antiguos que ni YouTube Music ni Deezer listan. Si se activa más tarde, la siguiente comprobación revisa todos los lanzamientos que añade; la primera comprobación de un artista grande tarda unos minutos.',

@@ -2085,13 +2085,13 @@ export default {
   },
   artistReleases: {
     title: '발매작',
-    hint: '마지막 확인 시점에 YouTube Music, Deezer, MusicBrainz가 이 아티스트에 대해 보여 주는 모든 발매작과, 각각 라이브러리에 있는 양입니다. 유형을 지켜보지 않아도 받으려면 켜고, 더 받지 않으려면 끄세요(이미 있는 파일은 남습니다).',
+    hint: '마지막 확인 시점에 YouTube Music, Deezer(또는 Apple Music), MusicBrainz가 이 아티스트에 대해 보여 주는 모든 발매작과, 각각 라이브러리에 있는 양입니다. 유형을 지켜보지 않아도 받으려면 켜고, 더 받지 않으려면 끄세요(이미 있는 파일은 남습니다).',
     empty: '아직 발매작이 없습니다',
     emptyHint: '다음 확인 후에 표시됩니다.',
     summary: '완료 {complete} · 일부 {partly} · 아직 없음 {missing}',
     kinds: 'MusicBrainz에서 함께 받기',
     kindsHint:
-      'MusicBrainz만 구분하는 발매 종류입니다. 믹스테이프와 사운드트랙은 아티스트 자신의 음악이고, 라이브 앨범·컴필레이션·리믹스는 대부분 같은 곡의 반복입니다. 이 아티스트에만 적용됩니다.',
+      'MusicBrainz와 Apple Music만 구분하는 발매 종류입니다. 믹스테이프와 사운드트랙은 아티스트 자신의 음악이고, 라이브 앨범·컴필레이션·리믹스는 대부분 같은 곡의 반복입니다. 이 아티스트에만 적용됩니다.',
     byYou: '직접 설정',
     switch: '{name} 받기',
     switchedOn: '{name} 켬',
@@ -2762,7 +2762,7 @@ export default {
       '아티스트 모니터링이 곡이 실린 각 릴리스(앨범, 베스트 앨범, 디럭스 에디션)마다 이미 있는 사본을 연결하지 않고 곡을 다시 다운로드합니다. 디스크 공간을 더 사용합니다.',
     artistWatchDeezer: '아티스트 모니터링에 Deezer도 사용',
     artistWatchDeezerHint:
-      'YouTube Music 아티스트 페이지에 없는 릴리스를 추가합니다. 나중에 켜면 다음 확인에서 Deezer의 모든 릴리스를 살펴보며, 이미 있는 곡은 연결됩니다.',
+      'YouTube Music 아티스트 페이지에 없는 릴리스를 추가합니다. 나중에 켜면 다음 확인에서 Deezer의 모든 릴리스를 살펴보며, 이미 있는 곡은 연결됩니다. Deezer가 공개 API를 닫은 뒤에는 대신 Apple Music을 읽으며, 이미 있던 모니터링은 그때까지 나온 릴리스를 내려받지 않습니다.',
     artistWatchMusicbrainz: '아티스트 모니터링에 MusicBrainz도 사용',
     artistWatchMusicbrainzHint:
       'YouTube Music과 Deezer 모두에 없는 믹스테이프와 오래된 릴리스를 추가합니다. 나중에 켜면 다음 확인에서 추가되는 모든 릴리스를 살펴보며, 큰 아티스트의 첫 확인은 몇 분 걸립니다.',

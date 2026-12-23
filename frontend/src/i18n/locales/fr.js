@@ -2145,14 +2145,14 @@ export default {
   },
   artistReleases: {
     title: 'Sorties',
-    hint: 'Tout ce que YouTube Music, Deezer et MusicBrainz listent pour cet artiste, au dernier contrôle, et ce que votre bibliothèque en a. Activez une sortie pour la télécharger même si son type n’est pas suivi, ou désactivez-la pour ne plus la télécharger (ce qui est là reste).',
+    hint: 'Tout ce que YouTube Music, Deezer (ou Apple Music) et MusicBrainz listent pour cet artiste, au dernier contrôle, et ce que votre bibliothèque en a. Activez une sortie pour la télécharger même si son type n’est pas suivi, ou désactivez-la pour ne plus la télécharger (ce qui est là reste).',
     empty: 'Aucune sortie pour l’instant',
     emptyHint: 'Elles apparaissent après le prochain contrôle.',
     summary:
       '{complete} complètes · {partly} en partie · {missing} encore vides',
     kinds: 'Depuis MusicBrainz, télécharger aussi',
     kindsHint:
-      'Des types de sortie que seul MusicBrainz distingue. Les mixtapes et les bandes originales sont la musique de l’artiste ; les albums live, compilations et remixes la répètent surtout. Pour cet artiste seulement.',
+      'Des types de sortie que seuls MusicBrainz et Apple Music distinguent. Les mixtapes et les bandes originales sont la musique de l’artiste ; les albums live, compilations et remixes la répètent surtout. Pour cet artiste seulement.',
     byYou: 'choisi par vous',
     switch: 'Télécharger {name}',
     switchedOn: '{name} activée',
@@ -2852,7 +2852,7 @@ export default {
       "Le suivi d'artistes retélécharge un titre pour chaque sortie où il figure (un album, un best-of, une édition deluxe) au lieu de lier la copie que vous avez déjà. Prend plus de place sur le disque.",
     artistWatchDeezer: "Le suivi d'artistes lit aussi Deezer",
     artistWatchDeezerHint:
-      "Ajoute les sorties que la page de l'artiste sur YouTube Music omet. Activé plus tard, la vérification suivante parcourt toutes les sorties que Deezer liste ; les titres que vous avez déjà sont liés.",
+      "Ajoute les sorties que la page de l'artiste sur YouTube Music omet. Activé plus tard, la vérification suivante parcourt toutes les sorties que Deezer liste ; les titres que vous avez déjà sont liés. Une fois l'API publique de Deezer fermée, Apple Music est lu à sa place ; un suivi que vous aviez déjà ne télécharge pas ce qui était sorti jusque-là.",
     artistWatchMusicbrainz: "Le suivi d'artistes lit aussi MusicBrainz",
     artistWatchMusicbrainzHint:
       "Ajoute les mixtapes et les sorties anciennes que ni YouTube Music ni Deezer ne listent. Activé plus tard, la vérification suivante parcourt toutes les sorties qu'il ajoute ; la première vérification d'un grand artiste prend quelques minutes.",

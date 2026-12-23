@@ -2115,13 +2115,13 @@ export default {
   },
   artistReleases: {
     title: 'Kiadványok',
-    hint: 'Minden, amit a YouTube Music, a Deezer és a MusicBrainz listáz erről az előadóról a legutóbbi ellenőrzéskor, és hogy a könyvtáradban mi van belőlük. Kapcsolj be egy kiadványt, hogy akkor is letöltődjön, ha a típusát nem figyeled, vagy kapcsold ki, hogy ne töltődjön le többé (ami megvan, marad).',
+    hint: 'Minden, amit a YouTube Music, a Deezer (vagy az Apple Music) és a MusicBrainz listáz erről az előadóról a legutóbbi ellenőrzéskor, és hogy a könyvtáradban mi van belőlük. Kapcsolj be egy kiadványt, hogy akkor is letöltődjön, ha a típusát nem figyeled, vagy kapcsold ki, hogy ne töltődjön le többé (ami megvan, marad).',
     empty: 'Még nincsenek kiadványok',
     emptyHint: 'A következő ellenőrzés után jelennek meg.',
     summary: '{complete} teljes · {partly} részben · {missing} még üres',
     kinds: 'A MusicBrainzről töltsd le ezeket is',
     kindsHint:
-      'Kiadványfajták, amelyeket csak a MusicBrainz különböztet meg. A mixtape-ek és filmzenék az előadó saját zenéi; az élő albumok, válogatások és remixek többnyire ismétlik őket. Csak ennél az előadónál.',
+      'Kiadványfajták, amelyeket csak a MusicBrainz és az Apple Music különböztet meg. A mixtape-ek és filmzenék az előadó saját zenéi; az élő albumok, válogatások és remixek többnyire ismétlik őket. Csak ennél az előadónál.',
     byYou: 'általad beállítva',
     switch: '{name} letöltése',
     switchedOn: '{name} bekapcsolva',
@@ -2810,7 +2810,7 @@ export default {
       'Az előadófigyelés minden kiadáshoz újra letölti a dalt, amelyen szerepel (album, válogatás, deluxe kiadás), ahelyett hogy a meglévő példányt kapcsolná hozzá. Több tárhelyet foglal.',
     artistWatchDeezer: 'Az előadófigyelés a Deezert is olvassa',
     artistWatchDeezerHint:
-      'Hozzáadja azokat a kiadásokat, amelyeket az előadó YouTube Music-oldala kihagy. Később bekapcsolva a következő ellenőrzés végigmegy a Deezer minden kiadásán; a meglévő dalokat hozzákapcsolja.',
+      'Hozzáadja azokat a kiadásokat, amelyeket az előadó YouTube Music-oldala kihagy. Később bekapcsolva a következő ellenőrzés végigmegy a Deezer minden kiadásán; a meglévő dalokat hozzákapcsolja. Miután a Deezer lezárta a nyilvános API-ját, helyette az Apple Musicot olvassa; egy már meglévő figyelés nem tölti le az addig megjelent kiadásokat.',
     artistWatchMusicbrainz: 'Az előadófigyelés a MusicBrainzt is olvassa',
     artistWatchMusicbrainzHint:
       'Hozzáadja a mixtape-eket és régebbi kiadásokat, amelyeket sem a YouTube Music, sem a Deezer nem listáz. Később bekapcsolva a következő ellenőrzés végigmegy minden hozzáadott kiadáson; egy nagy előadó első ellenőrzése néhány percig tart.',

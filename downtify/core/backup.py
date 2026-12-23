@@ -402,6 +402,7 @@ def missing_songs(
 WATCH_OPTIONS = (
     'enabled',
     'deezer_id',
+    'apple_id',
     'musicbrainz_id',
     'musicbrainz_kinds',
 )

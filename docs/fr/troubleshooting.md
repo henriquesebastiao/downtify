@@ -97,6 +97,7 @@ Si le lecteur n’a plus du tout cette requête, le journal indique `Spotify ref
 Deezer a annoncé qu’en janvier 2027 il met fin à l’accès à son API publique (`api.deezer.com`) pour les applications sans compte. Downtify lit cette API sans compte. À partir de ce jour, d’autres services gratuits prennent sa place tout seuls :
 
 - la liste des titres d’un album (**Compléter l’album** et les albums incomplets du Docteur) vient d’Apple Music, ou de YouTube Music quand Apple Music n’a pas l’album ;
+- un suivi d’artiste avec **Le suivi d'artistes lit aussi Deezer** activé lit les sorties de l’artiste sur Apple Music. Un suivi que vous aviez déjà ne télécharge pas ce qui était sorti jusque-là, et les compilations, albums live et remixes suivent les types de sortie du suivi ;
 - l’ISRC vient de Spotify pour un titre de Spotify, sinon d’Apple Music, avec les mêmes règles qu’avant : quand il n’est pas certain, aucun n’est écrit ;
 - l’extrait de 30 secondes d’un titre qui n’en a pas vient d’Apple Music ;
 - Deemix trouve un titre Deezer avec la recherche de votre propre serveur Deemix.
@@ -104,14 +105,13 @@ Deezer a annoncé qu’en janvier 2027 il met fin à l’accès à son API publi
 Ceci cesse de fonctionner, car personne d’autre ne sait vers quoi pointe un lien Deezer ni à quel point un titre est populaire sur Deezer :
 
 - les liens Deezer collés et les playlists Deezer suivies (les titres que vous avez restent) ;
-- la partie Deezer du suivi d’artistes (YouTube Music et MusicBrainz continuent de fonctionner) ;
 - les notes en étoiles.
 
 Downtify interroge Apple Music au plus une fois par seconde : la première vérification d’une grande bibliothèque par le Docteur prend donc plus de temps qu’avec Deezer, un peu plus d’une seconde par album.
 
 [Découvrir](features/discover.md), le [Finder](features/finder.md) et les [Classements](features/charts.md) continuent de fonctionner. Ils basculent tout seuls : la recherche, les pages d’artiste, les artistes similaires et les albums viennent de YouTube Music, et les Charts montrent ce qu’Apple Music joue le plus dans le pays de la langue de votre navigateur, avec les meilleurs artistes et playlists de YouTube Music. YouTube Music n’a ni label, ni genres, ni date de sortie exacte, donc ces lignes manquent sur un album.
 
-Quand Deezer répond deux fois de suite qu’il veut une connexion, Downtify considère son API comme fermée. Un avis en haut de chaque page le dit, la [notification](features/notifications.md) **Deezer** est envoyée une fois, un lien Deezer dit pourquoi il ne s’ouvre plus, le suivi d’artistes saute Deezer et les exécutions planifiées des notes attendent. Downtify interroge ensuite Deezer une fois par heure. Dès qu’il répond, tout redémarre tout seul et la notification indique « answers again ».
+Quand Deezer répond deux fois de suite qu’il veut une connexion, Downtify considère son API comme fermée. Un avis en haut de chaque page le dit, la [notification](features/notifications.md) **Deezer** est envoyée une fois, un lien Deezer dit pourquoi il ne s’ouvre plus, le suivi d’artistes lit Apple Music à la place et les exécutions planifiées des notes attendent. Downtify interroge ensuite Deezer une fois par heure. Dès qu’il répond, tout redémarre tout seul et la notification indique « answers again ».
 
 ## « Could not find a YouTube match for '…' »
 

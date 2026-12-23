@@ -2,8 +2,8 @@
 (issue #581, phase 2: the catalogue view).
 
 Every sweep of an artist watch lists the artist's discography from its
-catalogues (YouTube Music, Deezer, MusicBrainz - ``monitor.
-_artist_discography``). :class:`ArtistCatalogue` keeps the last listing
+catalogues (YouTube Music, Deezer or Apple Music, MusicBrainz -
+``monitor._artist_discography``). :class:`ArtistCatalogue` keeps the last listing
 of each release, so the watch's page can show the whole catalogue without
 asking the catalogues again, plus two things learnt along the way: how
 many tracks a release has (once its tracklist was fetched) and whether it
@@ -85,6 +85,8 @@ def _source_of(album_id: str, source: Any) -> str:
         return 'deezer'
     if album_id.startswith('mb:'):
         return 'musicbrainz'
+    if album_id.startswith('apple:'):
+        return 'applemusic'
     return 'youtube'
 
 
@@ -469,7 +471,8 @@ def follows_watch(
 ) -> bool:
     """Whether the watch's own rules download *album*: one of its release
     *types*, and only secondary types it lets in (YouTube Music and
-    Deezer releases have none)."""
+    Deezer releases have none; Apple Music's are read off its compilation
+    flag and the title)."""
 
     return release_type_of(album) in types and all(
         kind in kinds for kind in album.get('kinds') or []

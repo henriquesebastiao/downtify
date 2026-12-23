@@ -156,9 +156,8 @@ def note_shut() -> bool:
     _notify(
         'closed its public API',
         'Downtify uses YouTube Music, Apple Music and Spotify instead. '
-        'Deezer links and playlists, the Deezer part of artist watches '
-        'and star ratings are paused. Downtify asks Deezer again every '
-        'hour.',
+        'Deezer links and playlists and star ratings are paused. '
+        'Downtify asks Deezer again every hour.',
     )
     return True
 

@@ -2156,14 +2156,14 @@ export default {
   },
   artistReleases: {
     title: 'Veröffentlichungen',
-    hint: 'Alles, was YouTube Music, Deezer und MusicBrainz für diesen Künstler listen, Stand der letzten Prüfung, und was deine Bibliothek davon hat. Schalte eine Veröffentlichung ein, um sie auch dann herunterzuladen, wenn ihr Typ nicht beobachtet wird, oder aus, damit sie nicht mehr heruntergeladen wird (Vorhandenes bleibt).',
+    hint: 'Alles, was YouTube Music, Deezer (oder Apple Music) und MusicBrainz für diesen Künstler listen, Stand der letzten Prüfung, und was deine Bibliothek davon hat. Schalte eine Veröffentlichung ein, um sie auch dann herunterzuladen, wenn ihr Typ nicht beobachtet wird, oder aus, damit sie nicht mehr heruntergeladen wird (Vorhandenes bleibt).',
     empty: 'Noch keine Veröffentlichungen',
     emptyHint: 'Sie erscheinen nach der nächsten Prüfung.',
     summary:
       '{complete} vollständig · {partly} teilweise · {missing} noch leer',
     kinds: 'Von MusicBrainz auch herunterladen',
     kindsHint:
-      'Arten von Veröffentlichungen, die nur MusicBrainz unterscheidet. Mixtapes und Soundtracks sind eigene Musik des Künstlers; Live-Alben, Compilations und Remixe wiederholen sie meist. Nur für diesen Künstler.',
+      'Arten von Veröffentlichungen, die nur MusicBrainz und Apple Music unterscheiden. Mixtapes und Soundtracks sind eigene Musik des Künstlers; Live-Alben, Compilations und Remixe wiederholen sie meist. Nur für diesen Künstler.',
     byYou: 'von dir gesetzt',
     switch: '{name} herunterladen',
     switchedOn: '{name} eingeschaltet',
@@ -2861,7 +2861,7 @@ export default {
       'Die Künstlerbeobachtung lädt einen Song für jede Veröffentlichung, auf der er ist (ein Album, ein Best-of, eine Deluxe-Edition), erneut herunter, statt die vorhandene Kopie zu verknüpfen. Braucht mehr Speicherplatz.',
     artistWatchDeezer: 'Künstlerbeobachtung liest auch Deezer',
     artistWatchDeezerHint:
-      'Ergänzt die Veröffentlichungen, die die Künstlerseite auf YouTube Music auslässt. Später eingeschaltet, geht die nächste Prüfung jede Veröffentlichung durch, die Deezer listet; Songs, die du schon hast, werden verknüpft.',
+      'Ergänzt die Veröffentlichungen, die die Künstlerseite auf YouTube Music auslässt. Später eingeschaltet, geht die nächste Prüfung jede Veröffentlichung durch, die Deezer listet; Songs, die du schon hast, werden verknüpft. Sobald Deezer seine öffentliche API geschlossen hat, wird stattdessen Apple Music gelesen; eine Beobachtung, die du schon hattest, lädt das bis dahin Erschienene nicht herunter.',
     artistWatchMusicbrainz: 'Künstlerbeobachtung liest auch MusicBrainz',
     artistWatchMusicbrainzHint:
       'Ergänzt Mixtapes und ältere Veröffentlichungen, die weder YouTube Music noch Deezer listen. Später eingeschaltet, geht die nächste Prüfung jede Veröffentlichung durch, die dazukommt; die erste Prüfung eines großen Künstlers dauert ein paar Minuten.',

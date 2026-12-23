@@ -2072,14 +2072,14 @@ export default {
   },
   artistReleases: {
     title: 'Releases',
-    hint: 'Everything YouTube Music, Deezer and MusicBrainz list for this artist, as of the last check, and what your library has of each. Switch a release on to download it even when its type isn’t watched, or off to stop downloading it (what’s there stays).',
+    hint: 'Everything YouTube Music, Deezer (or Apple Music) and MusicBrainz list for this artist, as of the last check, and what your library has of each. Switch a release on to download it even when its type isn’t watched, or off to stop downloading it (what’s there stays).',
     empty: 'No releases listed yet',
     emptyHint: 'They show up after the watch’s next check.',
     summary:
       '{complete} complete · {partly} partly there · {missing} with nothing yet',
     kinds: 'From MusicBrainz, also download',
     kindsHint:
-      'Kinds of release only MusicBrainz tells apart. Mixtapes and soundtracks are the artist’s own music; live albums, compilations and remixes mostly repeat it. For this artist only.',
+      'Kinds of release only MusicBrainz and Apple Music tell apart. Mixtapes and soundtracks are the artist’s own music; live albums, compilations and remixes mostly repeat it. For this artist only.',
     byYou: 'set by you',
     switch: 'Download {name}',
     switchedOn: '{name} switched on',
@@ -2808,7 +2808,7 @@ export default {
       "Artist Watch downloads a song again for each release it's on (an album, a greatest hits, a deluxe edition) instead of linking the copy you already have. Uses more disk space.",
     artistWatchDeezer: 'Artist Watch also reads Deezer',
     artistWatchDeezerHint:
-      "Adds the releases YouTube Music's artist page leaves out. Turned on later, the next check goes through every release Deezer lists; songs you already have are linked.",
+      "Adds the releases YouTube Music's artist page leaves out. Turned on later, the next check goes through every release Deezer lists; songs you already have are linked. Once Deezer has closed its public API, Apple Music is read instead; a watch you already had doesn't download what was out by then.",
     artistWatchMusicbrainz: 'Artist Watch also reads MusicBrainz',
     artistWatchMusicbrainzHint:
       "Adds the mixtapes and older releases neither YouTube Music nor Deezer lists. Turned on later, the next check goes through every release it adds; a big artist's first check takes a few minutes.",

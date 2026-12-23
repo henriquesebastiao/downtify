@@ -2129,13 +2129,13 @@ export default {
   },
   artistReleases: {
     title: 'Uscite',
-    hint: 'Tutto ciò che YouTube Music, Deezer e MusicBrainz elencano per questo artista, aggiornato all’ultimo controllo, e quanto ne ha la tua libreria. Attiva un’uscita per scaricarla anche se il suo tipo non è monitorato, o disattivala per smettere di scaricarla (quello che c’è resta).',
+    hint: 'Tutto ciò che YouTube Music, Deezer (o Apple Music) e MusicBrainz elencano per questo artista, aggiornato all’ultimo controllo, e quanto ne ha la tua libreria. Attiva un’uscita per scaricarla anche se il suo tipo non è monitorato, o disattivala per smettere di scaricarla (quello che c’è resta).',
     empty: 'Ancora nessuna uscita elencata',
     emptyHint: 'Compaiono dopo il prossimo controllo del monitoraggio.',
     summary: '{complete} complete · {partly} parziali · {missing} ancora vuote',
     kinds: 'Da MusicBrainz, scarica anche',
     kindsHint:
-      'Tipi di uscita che solo MusicBrainz distingue. Mixtape e colonne sonore sono musica propria dell’artista; album live, raccolte e remix per lo più la ripetono. Solo per questo artista.',
+      'Tipi di uscita che solo MusicBrainz e Apple Music distinguono. Mixtape e colonne sonore sono musica propria dell’artista; album live, raccolte e remix per lo più la ripetono. Solo per questo artista.',
     byYou: 'impostato da te',
     switch: 'Scarica {name}',
     switchedOn: '{name}: attivato',
@@ -2887,7 +2887,7 @@ export default {
       'Monitoraggio artisti scarica di nuovo un brano per ogni uscita in cui compare (un album, un greatest hits, un’edizione deluxe) invece di collegare la copia che hai già. Occupa più spazio su disco.',
     artistWatchDeezer: 'Monitoraggio artisti legge anche Deezer',
     artistWatchDeezerHint:
-      'Aggiunge le uscite che la pagina artista di YouTube Music non mostra. Se lo attivi in seguito, il prossimo controllo passa in rassegna ogni uscita elencata da Deezer; i brani che hai già vengono collegati.',
+      'Aggiunge le uscite che la pagina artista di YouTube Music non mostra. Se lo attivi in seguito, il prossimo controllo passa in rassegna ogni uscita elencata da Deezer; i brani che hai già vengono collegati. Quando Deezer avrà chiuso la sua API pubblica, al suo posto viene letto Apple Music; un monitoraggio che avevi già non scarica ciò che era uscito fino ad allora.',
     artistWatchMusicbrainz: 'Monitoraggio artisti legge anche MusicBrainz',
     artistWatchMusicbrainzHint:
       'Aggiunge i mixtape e le uscite più vecchie che né YouTube Music né Deezer elencano. Se lo attivi in seguito, il prossimo controllo passa in rassegna ogni uscita che aggiunge; il primo controllo di un artista con molte uscite richiede qualche minuto.',

@@ -1956,13 +1956,13 @@ export default {
   },
   artistReleases: {
     title: '作品',
-    hint: '截至上次检查，YouTube Music、Deezer 和 MusicBrainz 为该艺人列出的全部作品，以及音乐库中各有多少。打开某个作品，即使未关注其类型也会下载；关闭则不再下载（已有的保留）。',
+    hint: '截至上次检查，YouTube Music、Deezer（或 Apple Music）和 MusicBrainz 为该艺人列出的全部作品，以及音乐库中各有多少。打开某个作品，即使未关注其类型也会下载；关闭则不再下载（已有的保留）。',
     empty: '还没有作品',
     emptyHint: '下次检查后显示。',
     summary: '{complete} 个完整 · {partly} 个部分 · {missing} 个尚无歌曲',
     kinds: '也从 MusicBrainz 下载',
     kindsHint:
-      '只有 MusicBrainz 区分的作品种类。混音带和原声带是艺人自己的音乐；现场专辑、合辑和混音多为重复。仅对该艺人生效。',
+      '只有 MusicBrainz 和 Apple Music 区分的作品种类。混音带和原声带是艺人自己的音乐；现场专辑、合辑和混音多为重复。仅对该艺人生效。',
     byYou: '由你设置',
     switch: '下载 {name}',
     switchedOn: '已打开 {name}',
@@ -2610,7 +2610,7 @@ export default {
       '艺人监控会为歌曲所在的每个发行（专辑、精选集、豪华版）重新下载一份，而不是链接你已有的副本。会占用更多磁盘空间。',
     artistWatchDeezer: '艺人监控同时读取 Deezer',
     artistWatchDeezerHint:
-      '补上 YouTube Music 艺人页漏掉的发行。之后再开启时，下一次检查会遍历 Deezer 列出的所有发行；你已有的歌曲会被链接。',
+      '补上 YouTube Music 艺人页漏掉的发行。之后再开启时，下一次检查会遍历 Deezer 列出的所有发行；你已有的歌曲会被链接。Deezer 关闭公共 API 后，改为读取 Apple Music；已有的监控不会下载此前已发行的作品。',
     artistWatchMusicbrainz: '艺人监控同时读取 MusicBrainz',
     artistWatchMusicbrainzHint:
       '补上 YouTube Music 和 Deezer 都没有列出的混音带和较早的发行。之后再开启时，下一次检查会遍历它补上的所有发行；大牌艺人的首次检查需要几分钟。',

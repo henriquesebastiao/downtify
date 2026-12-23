@@ -2097,13 +2097,13 @@ export default {
   },
   artistReleases: {
     title: 'Yayınlar',
-    hint: 'YouTube Music, Deezer ve MusicBrainz’in son kontrolde bu sanatçı için listelediği her şey ve kitaplığınızda her birinden ne olduğu. Türü izlenmese bile indirmek için bir yayını açın, indirmeyi durdurmak için kapatın (mevcut olan kalır).',
+    hint: 'YouTube Music, Deezer (veya Apple Music) ve MusicBrainz’in son kontrolde bu sanatçı için listelediği her şey ve kitaplığınızda her birinden ne olduğu. Türü izlenmese bile indirmek için bir yayını açın, indirmeyi durdurmak için kapatın (mevcut olan kalır).',
     empty: 'Henüz yayın yok',
     emptyHint: 'Bir sonraki kontrolden sonra görünürler.',
     summary: '{complete} tamam · {partly} kısmen · {missing} henüz boş',
     kinds: 'MusicBrainz’den şunları da indir',
     kindsHint:
-      'Yalnızca MusicBrainz’in ayırt ettiği yayın türleri. Mixtape’ler ve film müzikleri sanatçının kendi müziğidir; canlı albümler, derlemeler ve remiksler çoğunlukla onu tekrarlar. Yalnızca bu sanatçı için.',
+      'Yalnızca MusicBrainz ve Apple Music’in ayırt ettiği yayın türleri. Mixtape’ler ve film müzikleri sanatçının kendi müziğidir; canlı albümler, derlemeler ve remiksler çoğunlukla onu tekrarlar. Yalnızca bu sanatçı için.',
     byYou: 'sizin seçiminiz',
     switch: '{name} indir',
     switchedOn: '{name} açıldı',
@@ -2774,7 +2774,7 @@ export default {
       'Sanatçı İzleme, bir şarkıyı yer aldığı her yayın için (albüm, en iyiler derlemesi, deluxe sürüm) zaten sahip olduğun kopyayı bağlamak yerine yeniden indirir. Daha fazla disk alanı kullanır.',
     artistWatchDeezer: "Sanatçı İzleme Deezer'ı da okur",
     artistWatchDeezerHint:
-      "Sanatçının YouTube Music sayfasında olmayan yayınları ekler. Sonradan açılırsa sonraki kontrol Deezer'ın listelediği her yayını gözden geçirir; zaten sahip olduğun şarkılar bağlanır.",
+      "Sanatçının YouTube Music sayfasında olmayan yayınları ekler. Sonradan açılırsa sonraki kontrol Deezer'ın listelediği her yayını gözden geçirir; zaten sahip olduğun şarkılar bağlanır. Deezer herkese açık API'sini kapattığında onun yerine Apple Music okunur; önceden var olan bir izleme o güne kadar çıkmış olanları indirmez.",
     artistWatchMusicbrainz: "Sanatçı İzleme MusicBrainz'i de okur",
     artistWatchMusicbrainzHint:
       "Ne YouTube Music'in ne de Deezer'ın listelediği mixtape'leri ve eski yayınları ekler. Sonradan açılırsa sonraki kontrol eklediği her yayını gözden geçirir; büyük bir sanatçının ilk kontrolü birkaç dakika sürer.",
