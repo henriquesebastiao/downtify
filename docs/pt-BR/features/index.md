@@ -99,7 +99,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | [Configurações do servidor](server.md) | A porta em que o Downtify escuta, alterada pelas Configurações (administradores), com reinício imediato se quiser |
 | [Backups](backups.md) | Salve as configurações, os monitoramentos e a lista de músicas, automaticamente ou quando quiser, para recuperá-los depois de perder um disco ou em um servidor novo |
 | [Exportar diagnóstico](diagnostics.md) | Um arquivo de texto com a versão, as configurações e os logs recentes, sem segredos, para uma issue no GitHub ou um chat com IA |
-| [Métricas](metrics.md) | Uma página `/metrics` para o Prometheus e um painel pronto do Grafana: os downloads e por que falharam, a fila, a biblioteca, a manutenção e o servidor web |
+| [Métricas](metrics.md) | Uma página `/metrics` para o Prometheus, com painéis de exemplo para o Grafana e o OpenObserve: os downloads e por que falharam, a fila, a biblioteca, a manutenção e o servidor web |
 | [Notificações](notifications.md) | Mensagens sobre tarefas longas (Doctor, melhoria da biblioteca, avaliações, backups) e downloads no Discord, ntfy, Gotify ou em um webhook, com comandos do Discord como `/status` |
 | [Modo somente biblioteca](library-only.md) | Mantenha todas as contas e apps na música que já está na biblioteca: sem busca externa, streams ou downloads |
 | [Proxy de saída](outbound-proxy.md) | Envie o tráfego de saída do Downtify por um proxy HTTP, HTTPS ou SOCKS5 |

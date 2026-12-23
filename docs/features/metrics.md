@@ -4,7 +4,7 @@ icon: lucide/activity
 
 # Metrics
 
-Downtify can publish numbers about itself at **`GET /metrics`**, in the Prometheus text format: how many songs it downloaded and how long each took, why downloads failed, the queue, the library, what Maintenance still has to do, the requests to the web server and the process itself. [Prometheus](https://prometheus.io/) collects them (so does anything else that reads its format: VictoriaMetrics, Grafana Alloy, the OpenTelemetry Collector, Telegraf, Netdata), and [Grafana](https://grafana.com/) draws them with the [dashboard](#grafana-dashboard) that ships with Downtify.
+Downtify can publish numbers about itself at **`GET /metrics`**, in the Prometheus text format: how many songs it downloaded and how long each took, why downloads failed, the queue, the library, what Maintenance still has to do, the requests to the web server and the process itself. [Prometheus](https://prometheus.io/) collects them (so does anything else that reads its format: VictoriaMetrics, Grafana Alloy, the OpenTelemetry Collector, Telegraf, Netdata), and an example dashboard to draw them comes with Downtify, one for [Grafana](#grafana-dashboard) and one for [OpenObserve](#openobserve-dashboard).
 
 The page is **off** unless whoever runs the server turns it on. While it is off, `/metrics` answers `404` and nothing is measured for the web server.
 
@@ -57,6 +57,8 @@ scrape_configs:
 
 ## Grafana dashboard
 
+The dashboard is an example to start your own from: import it, see what the numbers of your server look like, then change it or copy panels into a dashboard of your own.
+
 <a href="/assets/grafana/downtify.json" download="downtify.json">Download the dashboard</a> and import it: in Grafana, **Dashboards → New → Import**, upload the file. The **Data source** box at the top of the dashboard picks your Prometheus; it starts on the default one. It needs no plugins.
 
 If Prometheus scrapes less often than every 15 seconds, enter the same interval as **Scrape interval** in the settings of the Grafana data source. Grafana sizes the windows of the time and request panels by it, and they stay empty when a window holds fewer than two scrapes.
@@ -70,6 +72,21 @@ If Prometheus scrapes less often than every 15 seconds, enter the same interval 
 | Process | Memory, CPU and the requests being answered |
 
 Pick the server at the top (**Job**, **Instance**) when Prometheus collects from more than one.
+
+## OpenObserve dashboard
+
+[OpenObserve](https://openobserve.ai/) stores the numbers and draws them itself, without Prometheus' own storage and without Grafana. The same example exists for it: <a href="/assets/openobserve/downtify.json" download="downtify.json">download the dashboard</a> and import it under **Dashboards → Import**. Like the Grafana one, it is there to start your own from.
+
+The numbers reach OpenObserve either from Prometheus, with a `remote_write` to it, or from an OpenTelemetry Collector that reads the page (see [OpenTelemetry](#opentelemetry)) and sends OTLP. Both keep the names of the page, so the dashboard works with either. OpenObserve shows the address and the sign-in for both under **Data sources → Custom → Metrics** (**Prometheus** and **OTEL Collector**).
+
+| Tab | What it shows |
+|-----|---------------|
+| Overview | Running time, songs, albums, artists, library size, free space, the queue, the state of the YouTube cookies and the last bot check, the AI helper and its last request, the last library scan, downloads, the version and the queue over time |
+| Downloads | Downloads by outcome and by source, time per song and per step, failures by reason, why slskd had nothing |
+| Library and maintenance | The library and the disks, what the artist watches still miss, the watches and their last check, what each Maintenance section has to work on, when which maintenance job ran and how far it is |
+| Web server and process | Requests per second by kind of answer, response times, the slowest and the most requested pages (without the scrapes of `/metrics` and the health check), memory, CPU, the requests being answered and the connected clients |
+
+The download panels count per five minutes, and a time such as the last bot check is shown as how long ago it was. The dashboard draws every Downtify that sends to the organization as one; with more than one, add a filter at the top.
 
 ## What is on the page
 
