@@ -102,4 +102,4 @@ def test_the_module_is_a_leaf():
         elif isinstance(node, ast.ImportFrom):
             assert node.level == 0
             imported.add(node.module)
-    assert imported == {'__future__', 're'}
+    assert imported == {'__future__', 'hashlib', 're', 'unicodedata'}

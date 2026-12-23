@@ -70,6 +70,7 @@ from mutagen.oggvorbis import OggVorbis
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Connection, Database, as_database
 from downtify.core.db.dialect import insert_returning_id
+from downtify.downloads.naming import NAME_BYTES, shorten_name
 from downtify.library.catalog import PODCASTS_DIRNAME
 from downtify.metadata import itunes
 from downtify.metadata.spotify import fetch_embed_entity, parse_spotify_url
@@ -685,7 +686,9 @@ def episode_filename(episode: EpisodeInfo) -> str:
     ext = _extension_for(episode.enclosure_type, episode.enclosure_url)
     base = sanitize_playlist_name(episode.title)
     name = f'{date_prefix} - {base}' if date_prefix else base
-    return f'{name}.{ext}'
+    # It is downloaded as ``<name>.<ext>.part``.
+    room = NAME_BYTES - len(f'.{ext}.part')
+    return f'{shorten_name(name, limit=room)}.{ext}'
 
 
 def download_episode(

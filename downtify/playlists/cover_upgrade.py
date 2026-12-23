@@ -32,6 +32,7 @@ from typing import Any, Callable, Optional
 
 from loguru import logger
 
+from downtify.downloads.naming import temporary_name
 from downtify.library import album_covers
 from downtify.tagging import cover_variants
 from downtify.tagging.image_size import image_short_side
@@ -198,7 +199,9 @@ def save_watch_cover(
         # The cover can land before the first track, so the playlist's
         # folder may not exist yet.
         cover_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = cover_path.with_name(f'.{cover_path.name}.downtify-new')
+        temporary = cover_path.with_name(
+            temporary_name(cover_path.name, '.downtify-new')
+        )
         temporary.write_bytes(data)
         temporary.replace(cover_path)
     except OSError:

@@ -18,6 +18,7 @@ from typing import Iterable, Optional, Sequence
 
 from loguru import logger
 
+from downtify.downloads.naming import shorten_name, temporary_name
 from downtify.library.paths import (
     EXTERNAL_LIBRARY_PREFIX,
     SLSKD_LIBRARY_PREFIX,
@@ -125,14 +126,15 @@ def sanitize_playlist_name(name: str) -> str:
     filesystems while keeping Unicode letters, digits and punctuation
     intact. Collapses runs of whitespace and trims leading/trailing dots
     and spaces. Returns ``'playlist'`` if nothing is left after
-    sanitising so we never produce an empty filename.
+    sanitising so we never produce an empty filename. A name too long for
+    a file is shortened.
     """
 
     if not name:
         return 'playlist'
     cleaned = _PLAYLIST_NAME_INVALID.sub('', name)
     cleaned = re.sub(r'\s+', ' ', cleaned).strip().strip('.').strip()
-    return cleaned or 'playlist'
+    return shorten_name(cleaned or 'playlist')
 
 
 def build_m3u_content(
@@ -454,7 +456,9 @@ def write_playlist_text(target: Path, content: str) -> None:
     UTF-8 without a BOM, LF line endings (*content* is built with
     ``'\\n'`` already)."""
 
-    temporary = target.with_name(f'.{target.name}.{uuid.uuid4().hex}.tmp')
+    temporary = target.with_name(
+        temporary_name(target.name, f'.{uuid.uuid4().hex}.tmp')
+    )
     fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
     try:
         with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
