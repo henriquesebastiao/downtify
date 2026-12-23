@@ -9,15 +9,19 @@
       <p class="min-w-0 flex-1 text-[13px] text-pretty text-muted">
         {{ t('stillMissing.hint') }}
       </p>
-      <UiButton
-        v-if="songs.length"
-        variant="secondary"
-        icon="retry"
-        :loading="busy"
-        @click="tryAgain(songs)"
-      >
-        {{ t('stillMissing.tryAll', { count: songs.length }) }}
-      </UiButton>
+      <div v-if="songs.length" class="flex flex-wrap gap-2">
+        <UiButton
+          variant="secondary"
+          icon="retry"
+          :loading="busy"
+          @click="tryAgain(songs)"
+        >
+          {{ t('stillMissing.tryAll', { count: songs.length }) }}
+        </UiButton>
+        <UiButton variant="ghost" icon="x" :disabled="busy" @click="removeAll">
+          {{ t('stillMissing.removeAll', { count: songs.length }) }}
+        </UiButton>
+      </div>
     </div>
 
     <UiSkeletonRows
@@ -30,7 +34,7 @@
       v-else-if="!songs.length"
       icon="check-circle"
       :title="t('stillMissing.emptyTitle')"
-      :body="t('stillMissing.emptyBody')"
+      :body="removed ? '' : t('stillMissing.emptyBody')"
     />
     <ul v-else class="flex flex-col gap-2">
       <li
@@ -55,8 +59,10 @@
               <RouterLink
                 :to="watchRouteFor(watch)"
                 class="hover:text-fg hover:underline"
-                >{{ t('queue.fromWatch', { name: watch.name }) }}</RouterLink
-              ><span v-if="index < song.watches.length - 1 || song.song"
+                >{{
+                  t('queue.fromWatch', { name: watch.name })
+                }}</RouterLink><span
+                v-if="index < song.watches.length - 1 || song.song"
                 >·</span
               >
             </template>
@@ -105,8 +111,27 @@
         >
           <span class="max-sm:sr-only">{{ t('stillMissing.tryOne') }}</span>
         </UiButton>
+        <UiButton
+          size="sm"
+          variant="ghost"
+          icon="x"
+          :disabled="song.retrying || busy"
+          @click="remove([song])"
+        >
+          <span class="max-sm:sr-only">{{ t('stillMissing.remove') }}</span>
+        </UiButton>
       </li>
     </ul>
+    <UiButton
+      v-if="loaded && removed"
+      class="self-start"
+      size="sm"
+      variant="ghost"
+      :disabled="busy"
+      @click="restore"
+    >
+      {{ t('stillMissing.restore', { count: removed }) }}
+    </UiButton>
   </div>
 </template>
 
@@ -116,6 +141,7 @@ import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
 import UiSkeletonRows from '/src/components/ui/UiSkeletonRows.vue'
+import API from '/src/model/api'
 import { useDownloadManager } from '/src/model/download'
 import MonitorAPI from '/src/model/monitor'
 import { useStillMissing } from '/src/model/stillMissing'
@@ -128,7 +154,7 @@ import { useI18n } from '/src/i18n'
 const { t, locale } = useI18n()
 const dm = useDownloadManager()
 const ui = useUi()
-const { songs, loaded, refreshSoon } = useStillMissing()
+const { songs, removed, loaded, refresh, refreshSoon } = useStillMissing()
 const busy = ref(false)
 
 // Queue jobs go back on the queue; a watch's songs are tried again by
@@ -158,5 +184,43 @@ async function tryAgain(list) {
     busy.value = false
     refreshSoon(3000)
   }
+}
+
+async function change(request) {
+  busy.value = true
+  try {
+    await request()
+    await refresh()
+    return true
+  } catch {
+    ui.toast(t('stillMissing.removeFailed'), { kind: 'error' })
+    return false
+  } finally {
+    busy.value = false
+  }
+}
+
+// Songs already downloading again stay.
+async function remove(list) {
+  const ids = list.filter((s) => !s.retrying).map((s) => s.song_id)
+  if (!ids.length) return
+  if (await change(() => API.removeStillMissing(ids))) {
+    ui.toast(t('stillMissing.removed'))
+  }
+}
+
+async function removeAll() {
+  const list = [...songs.value]
+  const ok = await ui.confirm({
+    title: t('stillMissing.removeAllTitle'),
+    body: t('stillMissing.removeAllBody'),
+    confirmLabel: t('stillMissing.removeAll', { count: list.length }),
+    danger: true,
+  })
+  if (ok) await remove(list)
+}
+
+function restore() {
+  return change(() => API.restoreStillMissing())
 }
 </script>

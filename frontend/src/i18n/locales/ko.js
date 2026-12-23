@@ -773,6 +773,14 @@ export default {
     hint: '실패한 뒤 아직 다운로드되지 않은 모든 곡입니다(감시 항목과 대기열). 저장되므로 새로고침이나 재시작 후에도 남아 있습니다. 어떤 소스든 곡을 다운로드하면 목록에서 사라집니다. 업데이트(yt-dlp 수정, 새 소스) 후 다시 시도하세요.',
     tryAll: '모두 다시 시도 ({count})',
     tryOne: '다시 시도',
+    remove: '제거',
+    removeAll: '모두 제거 ({count})',
+    removeAllTitle: '이 목록에서 모든 곡을 제거할까요?',
+    removeAllBody:
+      '감시 항목의 곡은 조용히 계속 찾으며 나타나면 다운로드합니다. 목록으로 다시 가져올 수도 있습니다. 대기열에서 실패한 곡은 잊습니다.',
+    removed: '목록에서 제거했습니다',
+    removeFailed: '목록을 바꾸지 못했습니다',
+    restore: '제거한 곡 다시 가져오기 ({count})',
     retrying: '다시 시도 중',
     fromQueue: '대기열에서',
     attempts: {

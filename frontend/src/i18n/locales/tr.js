@@ -781,6 +781,14 @@ export default {
     hint: 'Başarısız olan ve o zamandan beri indirilmemiş her şarkı, takiplerinden ve kuyruktan. Liste kaydedilir, bu yüzden yenileme veya yeniden başlatmadan sonra da kalır. Herhangi bir kaynak şarkıyı indirdiği anda listeden çıkar. Bir güncellemeden sonra (yt-dlp düzeltmesi, yeni kaynak) yeniden dene.',
     tryAll: 'Hepsini yeniden dene ({count})',
     tryOne: 'Yeniden dene',
+    remove: 'Kaldır',
+    removeAll: 'Tümünü kaldır ({count})',
+    removeAllTitle: 'Tüm şarkılar bu listeden kaldırılsın mı?',
+    removeAllBody:
+      'Takiplerindeki şarkılar sessizce aranmaya devam eder ve bulunursa indirilir; onları listeye geri getirebilirsin. Kuyruktaki başarısız şarkılar unutulur.',
+    removed: 'Listeden kaldırıldı',
+    removeFailed: 'Liste değiştirilemedi',
+    restore: 'Kaldırılan şarkıları geri getir ({count})',
     retrying: 'Yeniden deneniyor',
     fromQueue: 'Kuyruktan',
     attempts: {

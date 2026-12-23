@@ -782,6 +782,14 @@ export default {
     hint: 'Cada música que falhou e não foi baixada desde então, dos seus monitoramentos e da fila. A lista é salva, então continua após recarregar ou reiniciar. Uma música sai da lista assim que qualquer fonte a baixar. Depois de uma atualização (correção do yt-dlp, nova fonte), tente de novo.',
     tryAll: 'Tentar todas de novo ({count})',
     tryOne: 'Tentar de novo',
+    remove: 'Remover',
+    removeAll: 'Remover todas ({count})',
+    removeAllTitle: 'Remover todas as músicas desta lista?',
+    removeAllBody:
+      'As músicas dos seus monitoramentos continuam sendo procuradas em silêncio e são baixadas se aparecerem, e você pode trazê-las de volta para a lista. As músicas da fila que falharam são esquecidas.',
+    removed: 'Removido da lista',
+    removeFailed: 'Não foi possível alterar a lista',
+    restore: 'Trazer de volta as músicas removidas ({count})',
     retrying: 'Tentando de novo',
     fromQueue: 'Da fila',
     attempts: {

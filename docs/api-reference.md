@@ -722,7 +722,25 @@ List download jobs (queued, in progress, done, error): one's own for a user, eve
 
 The songs that failed and haven't been downloaded since: the failing songs of the watches and the saved failed queue jobs, merged (one row per song), latest failure first. One's own for a user, everyone's for an admin. A song some watch holds a file for by now is left out. This is the Queue's **Still missing** tab.
 
-**Response:** `{ "songs": [...], "total": 2 }`. Each song: `song_id`, `name`, `artists`, `error` (the latest), `attempts`, `first_failed_at`, `last_failed_at`, `watches` (`[{ "id", "name", "kind" }]`, the watches failing on it), `song` (the saved song of a failed queue job, to retry it with; `null` when only watches fail on it) and `retrying` (the queue job is queued or downloading again). A watch's songs are tried again with [`POST /api/monitor/playlists/{playlist_id}/check`](#post-apimonitorplaylistsplaylist_idcheck).
+**Response:** `{ "songs": [...], "total": 2, "removed": 0 }` (`removed`: how many were taken off the list by hand and are still missing). Each song: `song_id`, `name`, `artists`, `error` (the latest), `attempts`, `first_failed_at`, `last_failed_at`, `watches` (`[{ "id", "name", "kind" }]`, the watches failing on it), `song` (the saved song of a failed queue job, to retry it with; `null` when only watches fail on it) and `retrying` (the queue job is queued or downloading again). A watch's songs are tried again with [`POST /api/monitor/playlists/{playlist_id}/check`](#post-apimonitorplaylistsplaylist_idcheck).
+
+---
+
+### `DELETE /api/queue/missing`
+
+Take songs off that list (one's own, any for an admin). A failed queue job is forgotten. A watch goes on trying its song as seldom as before, without listing it again.
+
+**Body:** `{ "song_ids": ["..."] }`
+
+**Response:** `{ "removed": 1 }`
+
+---
+
+### `POST /api/queue/missing/restore`
+
+List the watches' removed songs again (one's own, all for an admin).
+
+**Response:** `{ "restored": 1 }`
 
 ---
 

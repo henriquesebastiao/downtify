@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, Callable, Collection, Optional
 
 from downtify.core.db.config import Dialect
-from downtify.core.db.dialect import days_between_sql
+from downtify.core.db.dialect import column_names, days_between_sql
 
 if TYPE_CHECKING:
     from downtify.core.db.core import Connection
@@ -71,6 +71,7 @@ _SQLITE_DDL = """
         attempts INTEGER NOT NULL DEFAULT 1,
         first_failed_at TEXT NOT NULL,
         last_failed_at TEXT NOT NULL,
+        dismissed_at TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (playlist_id, track_id),
         FOREIGN KEY (playlist_id)
             REFERENCES monitored_playlists(id) ON DELETE CASCADE
@@ -104,6 +105,11 @@ class WatchHistoryStore:
                     is not None
                 )
                 conn.executescript(_SQLITE_DDL)
+                if 'dismissed_at' not in column_names(conn, 'watch_failures'):
+                    conn.execute(
+                        'ALTER TABLE watch_failures ADD COLUMN '
+                        "dismissed_at TEXT NOT NULL DEFAULT ''"
+                    )
             else:
                 # The migrations created the tables. Without any event
                 # yet, rows from before the history existed still need
@@ -300,7 +306,8 @@ class WatchHistoryStore:
 
         query = (
             'SELECT playlist_id, track_id, name, artists, error, attempts, '
-            'first_failed_at, last_failed_at FROM watch_failures'
+            'first_failed_at, last_failed_at, dismissed_at '
+            'FROM watch_failures'
         )
         params: list[Any] = []
         if playlist_ids is not None:
@@ -314,6 +321,40 @@ class WatchHistoryStore:
                 f'{query} ORDER BY last_failed_at DESC', params
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def dismiss_failures(
+        self, playlist_ids: Collection[int], track_ids: Collection[str]
+    ) -> int:
+        """Take *track_ids* off the "Still missing" list for the watches
+        *playlist_ids*. The failures stay: the watch goes on trying them
+        as seldom as before, without listing them again."""
+
+        now = _now_iso()
+        with self._connect() as conn:
+            return sum(
+                conn.execute(
+                    'UPDATE watch_failures SET dismissed_at = ? '
+                    'WHERE playlist_id = ? AND track_id = ? '
+                    "AND dismissed_at = ''",
+                    (now, pid, tid),
+                ).rowcount
+                for pid in sorted({int(p) for p in playlist_ids})
+                for tid in sorted({str(t) for t in track_ids if t})
+            )
+
+    def restore_failures(self, playlist_ids: Collection[int]) -> int:
+        """Put every dismissed failure of *playlist_ids* back on the
+        list."""
+
+        ids = sorted({int(pid) for pid in playlist_ids})
+        if not ids:
+            return 0
+        with self._connect() as conn:
+            return conn.execute(
+                "UPDATE watch_failures SET dismissed_at = '' "
+                f"WHERE dismissed_at <> '' AND playlist_id IN ({_marks(ids)})",
+                ids,
+            ).rowcount
 
     def downloaded_track_ids(self, track_ids: Collection[str]) -> set[str]:
         """Which of *track_ids* some watch holds a file for by now."""

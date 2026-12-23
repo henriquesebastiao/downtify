@@ -785,6 +785,14 @@ export default {
     hint: 'Minden dal, ami sikertelen volt, és azóta sem töltődött le, a figyelésekből és a sorból. A lista mentve van, így újratöltés vagy újraindítás után is megmarad. Egy dal lekerül a listáról, amint bármelyik forrás letölti. Frissítés után (yt-dlp javítás, új forrás) próbáld újra.',
     tryAll: 'Mind újrapróbálása ({count})',
     tryOne: 'Újrapróbálás',
+    remove: 'Eltávolítás',
+    removeAll: 'Összes eltávolítása ({count})',
+    removeAllTitle: 'Eltávolítod az összes dalt a listáról?',
+    removeAllBody:
+      'A figyeléseidből származó dalokat a Downtify csendben tovább keresi, és letölti, ha előkerülnek; a listára is visszahozhatod őket. A sor sikertelen dalait elfelejti.',
+    removed: 'Eltávolítva a listáról',
+    removeFailed: 'A lista módosítása nem sikerült',
+    restore: 'Eltávolított dalok visszahozása ({count})',
     retrying: 'Újrapróbálás folyik',
     fromQueue: 'A sorból',
     attempts: {

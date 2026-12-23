@@ -802,6 +802,14 @@ export default {
     hint: 'Jeder Song, der fehlgeschlagen ist und seitdem nicht heruntergeladen wurde, aus deinen Beobachtungen und der Warteschlange. Die Liste wird gespeichert und bleibt nach einem Neuladen oder Neustart erhalten. Ein Song verschwindet, sobald irgendeine Quelle ihn herunterlädt. Versuche es nach einem Update (yt-dlp-Fix, neue Quelle) erneut.',
     tryAll: 'Alle erneut versuchen ({count})',
     tryOne: 'Erneut versuchen',
+    remove: 'Entfernen',
+    removeAll: 'Alle entfernen ({count})',
+    removeAllTitle: 'Alle Songs von dieser Liste entfernen?',
+    removeAllBody:
+      'Songs aus deinen Beobachtungen werden still weiter gesucht und geladen, wenn sie auftauchen, und du kannst sie auf die Liste zurückholen. Fehlgeschlagene Songs aus der Warteschlange werden vergessen.',
+    removed: 'Von der Liste entfernt',
+    removeFailed: 'Die Liste konnte nicht geändert werden',
+    restore: 'Entfernte Songs zurückholen ({count})',
     retrying: 'Wird erneut versucht',
     fromQueue: 'Aus der Warteschlange',
     attempts: {

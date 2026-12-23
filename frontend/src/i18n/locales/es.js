@@ -788,6 +788,14 @@ export default {
     hint: 'Cada canción que falló y no se ha descargado desde entonces, de tus seguimientos y de la cola. Se guarda, así que sigue ahí tras recargar o reiniciar. Una canción sale de la lista en cuanto cualquier fuente la descarga. Tras una actualización (un arreglo de yt-dlp, una fuente nueva), vuelve a intentarlo.',
     tryAll: 'Reintentar todas ({count})',
     tryOne: 'Reintentar',
+    remove: 'Quitar',
+    removeAll: 'Quitar todas ({count})',
+    removeAllTitle: '¿Quitar todas las canciones de esta lista?',
+    removeAllBody:
+      'Las canciones de tus seguimientos se siguen buscando sin avisar y se descargan si aparecen, y puedes devolverlas a la lista. Las canciones fallidas de la cola se olvidan.',
+    removed: 'Quitado de la lista',
+    removeFailed: 'No se pudo cambiar la lista',
+    restore: 'Recuperar las canciones quitadas ({count})',
     retrying: 'Reintentando',
     fromQueue: 'De la cola',
     attempts: {

@@ -149,6 +149,15 @@ function getStillMissing() {
   return API.get('/api/queue/missing')
 }
 
+// Take songs off that list; a watch goes on trying its own quietly.
+function removeStillMissing(songIds) {
+  return API.delete('/api/queue/missing', { data: { song_ids: songIds } })
+}
+
+function restoreStillMissing() {
+  return API.post('/api/queue/missing/restore')
+}
+
 function getVersion() {
   return API.get('/api/version')
     .then((res) => {
@@ -1747,6 +1756,8 @@ function editMetadata(trackIds, changes, revisions) {
 
 export default {
   getStillMissing,
+  removeStillMissing,
+  restoreStillMissing,
   getSlskdMisses,
   resetSlskdMisses,
   metadataLibrary,

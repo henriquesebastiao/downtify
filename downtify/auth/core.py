@@ -1049,6 +1049,7 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         # Songs that failed and haven't come in since (own; all for an
         # admin): the Queue's "Still missing" tab.
         (_READ, r'^/api/queue/missing$', USER),
+        (_m('POST'), r'^/api/queue/missing/restore$', USER),
         (_m('POST'), r'^/api/likes/clear$', USER),
         (_m('POST'), r'^/api/download/csv$', USER),
         (_m('POST'), r'^/api/playlist/m3u$', USER),

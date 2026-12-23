@@ -75,6 +75,8 @@ Each song shows its last error, how many times it failed, when it first and last
 
 After an update that may help (a yt-dlp fix, a new or changed audio source), click **Try all again**, or **Try again** on one song. Queue songs go back on the queue; for a watch's songs the watch is checked again. What still fails stays on the list. Watches are checked two at a time, so with many watches the list takes a while to work through, but the songs already downloading keep every free slot busy.
 
+**Remove** takes a song off the list, and **Remove all** empties it. A song from a watch stays off, even if it fails again, but the watch keeps looking for it as before and downloads it if it turns up. A failed song from the queue is simply forgotten. **Bring back removed songs** below the list shows the watches' songs again.
+
 ## Restarting or updating
 
 The queue outlives a restart, a crash or a container update. The songs that were waiting — and the ones that were mid-download when Downtify stopped, which start over — are queued again on the next start, and a paused queue comes back paused. The songs that **Failed** come back in that tab with their error, so **Retry failed** still works after an update (they never retry on their own); removing them or **Clear queue** forgets them. So with a long queue:
