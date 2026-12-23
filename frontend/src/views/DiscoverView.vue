@@ -164,9 +164,7 @@
             >
               <span
                 class="absolute bottom-2.5 left-2.5 flex size-7 items-center justify-center rounded-full bg-black/60 backdrop-blur"
-                :class="
-                  item.source === 'spotify' ? 'text-spotify' : 'text-deezer'
-                "
+                :class="PLATFORM_COLORS[item.source] || 'text-white'"
                 :title="t('discover.onPlatform', { name: platformName(item) })"
               >
                 <AppIcon :name="item.source" :size="15" />
@@ -283,10 +281,10 @@ import { useLibrary } from '/src/model/library'
 import { useLikes } from '/src/model/likes'
 import { useUi } from '/src/model/ui'
 import {
+  artistPage,
   artistRoute,
   collectionRoute,
   collectionsPayload,
-  deezerArtistUrl,
   findSongsLocation,
   joinNames,
   libraryPayload,
@@ -318,7 +316,12 @@ const shownArtists = computed(() =>
   showAllArtists.value ? items.value : items.value.slice(0, ARTISTS_SHOWN)
 )
 
-const PLATFORMS = { deezer: 'Deezer', spotify: 'Spotify' }
+const PLATFORMS = {
+  deezer: 'Deezer',
+  spotify: 'Spotify',
+  youtube: 'YouTube Music',
+}
+const PLATFORM_COLORS = { deezer: 'text-deezer', spotify: 'text-spotify' }
 
 // A suggested artist's photo: a saved one when the library has it, else
 // the Deezer picture the suggestion came with (medium size) - relayed by
@@ -409,7 +412,7 @@ function because(item) {
 }
 
 function menuFor(item) {
-  const deezerUrl = deezerArtistUrl(item)
+  const page = artistPage(item)
   return [
     {
       label: t('discover.findSongs'),
@@ -417,10 +420,13 @@ function menuFor(item) {
       action: () => router.push(findSongsLocation(item)),
     },
     {
-      label: t('discover.openDeezer'),
-      icon: 'deezer',
-      hidden: !deezerUrl,
-      action: () => window.open(deezerUrl, '_blank', 'noopener'),
+      label:
+        page?.source === 'youtube'
+          ? t('link.openYoutube')
+          : t('discover.openDeezer'),
+      icon: page?.source,
+      hidden: !page,
+      action: () => window.open(page.url, '_blank', 'noopener'),
     },
     { divider: true },
     {

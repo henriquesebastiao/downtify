@@ -675,6 +675,8 @@ export default {
   charts: {
     title: 'Toplisták',
     subtitle: 'A Deezer globális listája: ami most a legnépszerűbb.',
+    subtitleApple:
+      'A legtöbbet hallgatott zenék az Apple Musicban ({country}), a YouTube Music legnépszerűbb előadóival és lejátszási listáival.',
     failed: 'Nem sikerült betölteni a listát',
     empty: 'Jelenleg nincs semmi a listán',
     playlist: 'Lejátszási lista',
@@ -718,7 +720,7 @@ export default {
     expandColumn: 'Oszlop kibontása',
     resizeHint: 'Húzd az átméretezéshez · dupla kattintás a visszaállításhoz',
     discography: 'Diszkográfia',
-    failed: 'Nem sikerült betölteni a Deezerről',
+    failed: 'Nem sikerült betölteni',
     noArtist: 'Nincs megnyitott előadó',
     noAlbums: 'Itt nincs megjelenés',
     pickAlbum: 'Válassz egy albumot',
@@ -767,6 +769,7 @@ export default {
     openYoutube: 'Megnyitás a YouTube Musicban',
     openDeezer: 'Megnyitás a Deezeren',
     openSoundcloud: 'Megnyitás a SoundCloudon',
+    openAppleMusic: 'Megnyitás az Apple Musicban',
     filterAll: 'Összes',
     filterNew: 'Új',
     filterLibrary: 'A könyvtárban',
@@ -1548,7 +1551,7 @@ export default {
     },
     notFound: 'A Downtify nem találta ezt az albumot',
     notFoundBody:
-      'Sem a Deezer, sem a YouTube Music nem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
+      'A Downtify által megkérdezett zenei szolgáltatások egyike sem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
     failed: 'Nem sikerült megkeresni ezt az albumot',
   },
   artist: {
@@ -2112,13 +2115,13 @@ export default {
   },
   artistReleases: {
     title: 'Kiadványok',
-    hint: 'Minden, amit a YouTube Music, a Deezer és a MusicBrainz listáz erről az előadóról a legutóbbi ellenőrzéskor, és hogy a könyvtáradban mi van belőlük. Kapcsolj be egy kiadványt, hogy akkor is letöltődjön, ha a típusát nem figyeled, vagy kapcsold ki, hogy ne töltődjön le többé (ami megvan, marad).',
+    hint: 'Minden, amit a YouTube Music, a Deezer (vagy az Apple Music) és a MusicBrainz listáz erről az előadóról a legutóbbi ellenőrzéskor, és hogy a könyvtáradban mi van belőlük. Kapcsolj be egy kiadványt, hogy akkor is letöltődjön, ha a típusát nem figyeled, vagy kapcsold ki, hogy ne töltődjön le többé (ami megvan, marad).',
     empty: 'Még nincsenek kiadványok',
     emptyHint: 'A következő ellenőrzés után jelennek meg.',
     summary: '{complete} teljes · {partly} részben · {missing} még üres',
     kinds: 'A MusicBrainzről töltsd le ezeket is',
     kindsHint:
-      'Kiadványfajták, amelyeket csak a MusicBrainz különböztet meg. A mixtape-ek és filmzenék az előadó saját zenéi; az élő albumok, válogatások és remixek többnyire ismétlik őket. Csak ennél az előadónál.',
+      'Kiadványfajták, amelyeket csak a MusicBrainz és az Apple Music különböztet meg. A mixtape-ek és filmzenék az előadó saját zenéi; az élő albumok, válogatások és remixek többnyire ismétlik őket. Csak ennél az előadónál.',
     byYou: 'általad beállítva',
     switch: '{name} letöltése',
     switchedOn: '{name} bekapcsolva',
@@ -2807,7 +2810,7 @@ export default {
       'Az előadófigyelés minden kiadáshoz újra letölti a dalt, amelyen szerepel (album, válogatás, deluxe kiadás), ahelyett hogy a meglévő példányt kapcsolná hozzá. Több tárhelyet foglal.',
     artistWatchDeezer: 'Az előadófigyelés a Deezert is olvassa',
     artistWatchDeezerHint:
-      'Hozzáadja azokat a kiadásokat, amelyeket az előadó YouTube Music-oldala kihagy. Később bekapcsolva a következő ellenőrzés végigmegy a Deezer minden kiadásán; a meglévő dalokat hozzákapcsolja.',
+      'Hozzáadja azokat a kiadásokat, amelyeket az előadó YouTube Music-oldala kihagy. Később bekapcsolva a következő ellenőrzés végigmegy a Deezer minden kiadásán; a meglévő dalokat hozzákapcsolja. Miután a Deezer lezárta a nyilvános API-ját, helyette az Apple Musicot olvassa; egy már meglévő figyelés nem tölti le az addig megjelent kiadásokat.',
     artistWatchMusicbrainz: 'Az előadófigyelés a MusicBrainzt is olvassa',
     artistWatchMusicbrainzHint:
       'Hozzáadja a mixtape-eket és régebbi kiadásokat, amelyeket sem a YouTube Music, sem a Deezer nem listáz. Később bekapcsolva a következő ellenőrzés végigmegy minden hozzáadott kiadáson; egy nagy előadó első ellenőrzése néhány percig tart.',
@@ -2949,6 +2952,8 @@ export default {
     ratingsNever: 'Még nem futott',
     ratingsFailedDeezer:
       'A Deezer több percig nem válaszolt. A már megadott csillagok megmaradnak, és a következő futás ott folytatja, ahol ez abbamaradt.',
+    ratingsFailedDeezerClosed:
+      'A Deezer lezárta a nyilvános API-ját, ezért a csillagos értékelés nem tudja leolvasni a dalok népszerűségét. Az ütemezett futások várnak, és újraindulnak, amint a Deezer válaszol.',
     ratingsFailedNavidrome: 'Navidrome-hiba: {message}',
     ratingsFailed: 'Az értékelés sikertelen: {message}',
     ratingsNotConfigured: 'Előbb mentsd el a Navidrome-bejelentkezést.',
@@ -3682,6 +3687,7 @@ export default {
     event_disk_space:
       'A lemez majdnem megtelt: letöltések szüneteltetve vagy folytatva',
     event_memory: 'Tele a memória: a nehéz feladatok várnak',
+    event_deezer: 'A Deezer lezárta a nyilvános API-ját, vagy újra válaszol',
     event_maintenance:
       'Karbantartás: egy feladat a sorára vár, nem tud elindulni, vagy egy újraindítás leállította',
     event_spotify:
@@ -4174,7 +4180,7 @@ export default {
       lookups: 'Most keresve: {looked} · Korábbi ellenőrzésekből: {kept}',
       stopped: 'Leállítva. Nem ellenőrzött: {count}.',
       failedHint:
-        'Nem sikerült megkeresni (a Deezer nem válaszolt, a YouTube Musicnak nem volt semmije); ellenőrizd később újra: {names}',
+        'Nem sikerült megkeresni (egy zenei szolgáltatás nem válaszolt); ellenőrizd később újra: {names}',
       capped:
         'A {count} legteljesebb látszik. Tölts le vagy tegyél félre néhányat, aztán ellenőrizd újra a többit.',
       none: 'Nincs hiányos album.',
@@ -4614,7 +4620,7 @@ export default {
         'Az ffmpeg nincs telepítve a szerveren, így semmi sem alakítható át.',
       ai_not_running: 'Az MI-segéd ki van kapcsolva. Előbb indítsd el.',
       albums_unreachable:
-        'Sem a Deezer, sem a YouTube Music nem érhető el: több album egymás után nem volt megkereshető. Ellenőrizd a szerver kapcsolatát, és próbáld újra.',
+        'A zenei szolgáltatások nem érhetők el: több album egymás után nem volt megkereshető. Ellenőrizd a szerver kapcsolatát, és próbáld újra.',
       doctor_busy: 'A Doktor már dolgozik.',
       broken_no_ffmpeg:
         'Az ffmpeg nincs telepítve a szerveren, így a dalok nem dekódolhatók. Futtasd az ellenőrzést az alapos beállítás nélkül.',
@@ -4982,5 +4988,13 @@ export default {
       recheck_running: 'Már fut egy újraellenőrzés.',
       failed: 'Valami hiba történt.',
     },
+  },
+  deezerClosed: {
+    title: 'A Deezer lezárta a nyilvános API-ját',
+    body: 'A Downtify helyette a YouTube Musicot, az Apple Musicot és a Spotifyt használja. A Deezer-linkek, a Deezer-lejátszási listák és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    links:
+      'A Deezer lezárta a nyilvános API-ját, ezért a Deezer-linkek már nem nyílnak meg. Használj helyette Spotify- vagy YouTube Music-linket, vagy keress név szerint.',
+    nextTry: 'A Downtify {time}-kor újra megkérdezi a Deezert.',
+    hide: 'Elrejtés',
   },
 }

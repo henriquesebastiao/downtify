@@ -11,8 +11,11 @@ on an album's page looks the album up and offers the rest of it:
    ``[Remastered]`` are dropped - and each one's track list is read
    (:func:`downtify.metadata.deezer.album_release`). When Deezer lists
    none, or can't be reached, YouTube Music's album search is asked
-   instead. At most :data:`CANDIDATES_MAX` editions, and two listings
-   with the same track list are one.
+   instead. Once Deezer has closed its public API
+   (:mod:`downtify.metadata.deezer_access`), Apple Music takes its place
+   (:func:`downtify.metadata.apple_catalogue.search_albums_by`). At most
+   :data:`CANDIDATES_MAX` editions, and two listings with the same track
+   list are one.
 2. **What the library has.** A song counts only when the library has it
    **on this album** - one of the album page's own files - never the copy
    on a greatest hits or a single. It is matched the way an artist watch
@@ -78,7 +81,8 @@ from downtify.library.catalog import (
     listing_for_request,
 )
 from downtify.library.songs import LibrarySongs, song_identity
-from downtify.metadata import deezer
+from downtify.metadata import apple_catalogue, deezer
+from downtify.metadata.deezer_access import DeezerClosed
 from downtify.sources import providers
 
 #: Most editions offered for one album.
@@ -109,6 +113,7 @@ _cache_lock = threading.Lock()
 
 SOURCE_DEEZER = 'deezer'
 SOURCE_YOUTUBE = 'youtube'
+SOURCE_APPLE = apple_catalogue.SOURCE
 
 
 class AlbumNotInLibrary(LookupError):
@@ -133,6 +138,10 @@ class Lookup:
     )
     read_youtube: Callable[[str], list[dict[str, Any]]] = (
         providers.album_tracks_from_browse_id
+    )
+    #: Each row with its tracks; asked once Deezer is closed.
+    search_apple: Callable[[str, str], list[dict[str, Any]]] = (
+        apple_catalogue.search_albums_by
     )
 
 
@@ -209,12 +218,12 @@ def album_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
 # ── Editions ────────────────────────────────────────────────────────────
 
 
-def _deezer_edition(album: dict[str, Any]) -> Optional[dict[str, Any]]:
+def _edition(album: dict[str, Any], source: str) -> Optional[dict[str, Any]]:
     tracks = [t for t in album.get('tracks') or [] if isinstance(t, dict)]
     if not tracks:
         return None
     return {
-        'source': SOURCE_DEEZER,
+        'source': source,
         'id': str(album.get('album_id') or ''),
         'url': str(album.get('url') or ''),
         'title': str(album.get('name') or ''),
@@ -233,7 +242,9 @@ def _deezer_editions(
     """Deezer's editions of the album (at most *limit*), whether some
     couldn't be read and whether it lists more than *limit*. Raises
     :class:`ValueError` when Deezer can't be searched, or none of the
-    editions it lists could be read."""
+    editions it lists could be read
+    (:class:`~downtify.metadata.deezer_access.DeezerClosed` once its public
+    API is closed)."""
 
     wanted = album_key(artist, title)
     listed = list(
@@ -254,7 +265,9 @@ def _deezer_editions(
 
     def read(album_id: str) -> Optional[dict[str, Any]]:
         try:
-            return _deezer_edition(lookup.read_deezer(album_id))
+            return _edition(lookup.read_deezer(album_id), SOURCE_DEEZER)
+        except DeezerClosed:
+            raise
         except ValueError:
             logger.opt(exception=True).debug(
                 'Complete album: Deezer album {} could not be read', album_id
@@ -267,6 +280,19 @@ def _deezer_editions(
     if not editions:
         raise LookupFailed('Deezer could not read the album')
     return editions, len(editions) < len(ids), len(listed) > len(ids)
+
+
+def _apple_editions(
+    artist: str, title: str, lookup: Lookup, limit: int
+) -> tuple[list[dict[str, Any]], bool, bool]:
+    """:func:`_deezer_editions`, from Apple Music."""
+
+    found = [
+        edition
+        for album in lookup.search_apple(artist, title)
+        if (edition := _edition(album, SOURCE_APPLE))
+    ]
+    return found[:limit], False, len(found) > limit
 
 
 def _youtube_editions(
@@ -355,15 +381,16 @@ def find_editions(
     store: Optional[AlbumEditions] = None,
     limit: int = CANDIDATES_MAX,
 ) -> tuple[list[dict[str, Any]], bool]:
-    """``(editions, partial)`` of the album *artist* - *title*: Deezer's,
-    else YouTube Music's, at most *limit*. *partial* when some couldn't
+    """``(editions, partial)`` of the album *artist* - *title*: Deezer's
+    (Apple Music's once Deezer has closed its public API), else YouTube
+    Music's, at most *limit*. *partial* when some couldn't
     be read (Deezer unreachable while YouTube Music answered, an
     edition's track list failing). A complete answer is cached for
     :data:`CACHE_SECONDS` (when it read every edition the dialog would)
     and kept in *store* for weeks.
 
-    Raises :class:`LookupFailed` when Deezer can't be asked and YouTube
-    Music has nothing either."""
+    Raises :class:`LookupFailed` when Deezer (or Apple Music in its place)
+    can't be asked and YouTube Music has nothing either."""
 
     lookup = lookup or Lookup()
     key = _kept_key(artist, title)
@@ -378,13 +405,21 @@ def find_editions(
             return kept, False
     failed = False
     more = False
+    asked = 'Deezer'
     try:
-        editions, partial, more = _deezer_editions(
-            artist, title, lookup, limit
-        )
+        try:
+            editions, partial, more = _deezer_editions(
+                artist, title, lookup, limit
+            )
+        except DeezerClosed:
+            asked = 'Apple Music'
+            editions, partial, more = _apple_editions(
+                artist, title, lookup, limit
+            )
     except ValueError:
         logger.opt(exception=True).info(
-            'Complete album: Deezer lookup failed for {!r} - {!r}',
+            'Complete album: {} lookup failed for {!r} - {!r}',
+            asked,
             artist,
             title,
         )
@@ -393,7 +428,7 @@ def find_editions(
         editions, more = _youtube_editions(artist, title, lookup, limit)
         if failed and not editions:
             raise LookupFailed(
-                'Could not reach Deezer to look this album up. '
+                f'Could not reach {asked} to look this album up. '
                 'Try again in a moment.'
             )
     editions = _distinct(editions)

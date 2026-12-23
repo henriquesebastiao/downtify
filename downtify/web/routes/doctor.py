@@ -121,7 +121,12 @@ from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import jobs
 from downtify.maintenance.coordinator import NotReady
-from downtify.metadata import deezer, spotify
+from downtify.metadata import (
+    apple_catalogue,
+    deezer,
+    deezer_access,
+    spotify,
+)
 from downtify.playlists import m3u
 from downtify.playlists.identity import made_by_downtify, playlist_key
 from downtify.services import activity as activity_service
@@ -2392,6 +2397,15 @@ def _subdir_for(
     return None
 
 
+def _find_track(title: str, artist: str) -> Optional[dict[str, Any]]:
+    """The song on Deezer, or on Apple Music once Deezer is closed."""
+
+    found = deezer.find_track(title, artist)
+    if found is None and deezer_access.closed():
+        found = apple_catalogue.find_track(title, artist)
+    return found
+
+
 async def _redownload_one(
     root: Path, name: str, ctx: Any, trash: Any, user_id: int
 ) -> dict[str, Any]:
@@ -2418,7 +2432,7 @@ async def _redownload_one(
         source,
         spotify_id,
         functools.partial(spotify.track_from_id, with_album=True),
-        deezer.find_track,
+        _find_track,
     )
     if song is None:
         raise _Skip('broken_unknown')

@@ -21,6 +21,7 @@ export function scopeOptions(t) {
 
 /** The catalogue an edition comes from, by name. */
 export function sourceName(source) {
+  if (source === 'applemusic') return 'Apple Music'
   return source === 'youtube' ? 'YouTube Music' : 'Deezer'
 }
 

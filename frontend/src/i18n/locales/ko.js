@@ -659,6 +659,8 @@ export default {
   charts: {
     title: '차트',
     subtitle: 'Deezer 글로벌 차트: 현재 가장 인기 있는 음악.',
+    subtitleApple:
+      'Apple Music({country})에서 가장 많이 재생된 음악과 YouTube Music의 인기 아티스트 및 플레이리스트.',
     failed: '차트를 불러오지 못했습니다',
     empty: '현재 차트에 항목이 없습니다',
     playlist: '재생목록',
@@ -703,7 +705,7 @@ export default {
     expandColumn: '열 펼치기',
     resizeHint: '드래그하여 크기 조절 · 더블 클릭하여 초기화',
     discography: '디스코그래피',
-    failed: 'Deezer에서 불러오지 못했습니다',
+    failed: '불러오지 못했습니다',
     noArtist: '선택된 아티스트 없음',
     noAlbums: '발매된 앨범이 없습니다',
     pickAlbum: '앨범 선택',
@@ -755,6 +757,7 @@ export default {
     openYoutube: 'YouTube Music에서 열기',
     openDeezer: 'Deezer에서 열기',
     openSoundcloud: 'SoundCloud에서 열기',
+    openAppleMusic: 'Apple Music에서 열기',
     filterAll: '전체',
     filterNew: '신규',
     filterLibrary: '라이브러리 내',
@@ -1525,7 +1528,7 @@ export default {
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
     notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
     notFoundBody:
-      'Deezer와 YouTube Music 모두 {artist}의 {album}을(를) 제공하지 않습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
+      'Downtify가 확인하는 음악 서비스 중 어디에도 {artist}의 {album}이(가) 없습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
     failed: '이 앨범을 조회하지 못했습니다',
   },
   artist: {
@@ -2082,13 +2085,13 @@ export default {
   },
   artistReleases: {
     title: '발매작',
-    hint: '마지막 확인 시점에 YouTube Music, Deezer, MusicBrainz가 이 아티스트에 대해 보여 주는 모든 발매작과, 각각 라이브러리에 있는 양입니다. 유형을 지켜보지 않아도 받으려면 켜고, 더 받지 않으려면 끄세요(이미 있는 파일은 남습니다).',
+    hint: '마지막 확인 시점에 YouTube Music, Deezer(또는 Apple Music), MusicBrainz가 이 아티스트에 대해 보여 주는 모든 발매작과, 각각 라이브러리에 있는 양입니다. 유형을 지켜보지 않아도 받으려면 켜고, 더 받지 않으려면 끄세요(이미 있는 파일은 남습니다).',
     empty: '아직 발매작이 없습니다',
     emptyHint: '다음 확인 후에 표시됩니다.',
     summary: '완료 {complete} · 일부 {partly} · 아직 없음 {missing}',
     kinds: 'MusicBrainz에서 함께 받기',
     kindsHint:
-      'MusicBrainz만 구분하는 발매 종류입니다. 믹스테이프와 사운드트랙은 아티스트 자신의 음악이고, 라이브 앨범·컴필레이션·리믹스는 대부분 같은 곡의 반복입니다. 이 아티스트에만 적용됩니다.',
+      'MusicBrainz와 Apple Music만 구분하는 발매 종류입니다. 믹스테이프와 사운드트랙은 아티스트 자신의 음악이고, 라이브 앨범·컴필레이션·리믹스는 대부분 같은 곡의 반복입니다. 이 아티스트에만 적용됩니다.',
     byYou: '직접 설정',
     switch: '{name} 받기',
     switchedOn: '{name} 켬',
@@ -2759,7 +2762,7 @@ export default {
       '아티스트 모니터링이 곡이 실린 각 릴리스(앨범, 베스트 앨범, 디럭스 에디션)마다 이미 있는 사본을 연결하지 않고 곡을 다시 다운로드합니다. 디스크 공간을 더 사용합니다.',
     artistWatchDeezer: '아티스트 모니터링에 Deezer도 사용',
     artistWatchDeezerHint:
-      'YouTube Music 아티스트 페이지에 없는 릴리스를 추가합니다. 나중에 켜면 다음 확인에서 Deezer의 모든 릴리스를 살펴보며, 이미 있는 곡은 연결됩니다.',
+      'YouTube Music 아티스트 페이지에 없는 릴리스를 추가합니다. 나중에 켜면 다음 확인에서 Deezer의 모든 릴리스를 살펴보며, 이미 있는 곡은 연결됩니다. Deezer가 공개 API를 닫은 뒤에는 대신 Apple Music을 읽으며, 이미 있던 모니터링은 그때까지 나온 릴리스를 내려받지 않습니다.',
     artistWatchMusicbrainz: '아티스트 모니터링에 MusicBrainz도 사용',
     artistWatchMusicbrainzHint:
       'YouTube Music과 Deezer 모두에 없는 믹스테이프와 오래된 릴리스를 추가합니다. 나중에 켜면 다음 확인에서 추가되는 모든 릴리스를 살펴보며, 큰 아티스트의 첫 확인은 몇 분 걸립니다.',
@@ -2903,6 +2906,8 @@ export default {
     ratingsNever: '아직 실행하지 않음',
     ratingsFailedDeezer:
       'Deezer가 몇 분 동안 응답하지 않았습니다. 이미 준 별점은 그대로 유지되며, 다음 실행은 이번에 멈춘 곳부터 이어서 진행합니다.',
+    ratingsFailedDeezerClosed:
+      'Deezer가 공개 API를 닫아서 별점이 곡의 인기도를 읽을 수 없습니다. 예약된 실행은 기다렸다가 Deezer가 응답하면 다시 시작합니다.',
     ratingsFailedNavidrome: 'Navidrome 오류: {message}',
     ratingsFailed: '별점 실행에 실패했습니다: {message}',
     ratingsNotConfigured: '먼저 Navidrome 로그인 정보를 저장하세요.',
@@ -3621,6 +3626,7 @@ export default {
     event_watch_failing: '감시 항목을 읽을 수 없거나 다시 작동함',
     event_disk_space: '디스크가 거의 가득 참: 다운로드 일시 중지 또는 재개',
     event_memory: '메모리가 부족해요: 무거운 작업은 대기해요',
+    event_deezer: 'Deezer가 공개 API를 닫았거나 다시 응답함',
     event_maintenance:
       '유지 관리: 작업이 차례를 기다리거나, 시작하지 못하거나, 재시작으로 멈췄어요',
     event_spotify: 'Spotify 플레이어 변경: 스스로 복구 또는 고장',
@@ -4104,7 +4110,7 @@ export default {
       lookups: '지금 검색: {looked} · 이전 확인에서: {kept}',
       stopped: '중지됨. 확인하지 않음: {count}.',
       failedHint:
-        '검색하지 못했습니다(Deezer가 응답하지 않았고 YouTube Music에 없음). 나중에 다시 확인하세요: {names}',
+        '검색하지 못했습니다(음악 서비스가 응답하지 않음). 나중에 다시 확인하세요: {names}',
       capped:
         '완성에 가장 가까운 {count}개만 표시합니다. 일부를 다운로드하거나 제외한 뒤 다시 확인하면 나머지가 표시됩니다.',
       none: '불완전한 앨범이 없습니다.',
@@ -4535,7 +4541,7 @@ export default {
         '서버에 ffmpeg가 설치되어 있지 않아 변환할 수 없습니다.',
       ai_not_running: 'AI 도우미가 꺼져 있습니다. 먼저 시작하세요.',
       albums_unreachable:
-        'Deezer와 YouTube Music 모두 연결할 수 없습니다. 여러 앨범을 연달아 찾지 못했습니다. 서버의 연결을 확인하고 다시 시도하세요.',
+        '음악 서비스에 연결할 수 없습니다. 여러 앨범을 연달아 찾지 못했습니다. 서버의 연결을 확인하고 다시 시도하세요.',
       doctor_busy: '닥터가 이미 작업 중입니다.',
       broken_no_ffmpeg:
         '서버에 ffmpeg가 설치되어 있지 않아 곡을 디코딩할 수 없습니다. 정밀 검사 옵션 없이 검사하세요.',
@@ -4900,5 +4906,13 @@ export default {
       recheck_running: '재확인이 이미 실행 중입니다.',
       failed: '문제가 발생했습니다.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer가 공개 API를 닫았습니다',
+    body: 'Downtify는 대신 YouTube Music, Apple Music, Spotify를 사용합니다. Deezer 링크, Deezer 재생목록, 별점은 일시 중지되었습니다. 그 밖의 기능은 평소처럼 작동합니다.',
+    links:
+      'Deezer가 공개 API를 닫아서 Deezer 링크를 더 이상 열 수 없습니다. 대신 Spotify나 YouTube Music 링크를 사용하거나 이름으로 검색하세요.',
+    nextTry: 'Downtify가 {time}에 Deezer에 다시 요청합니다.',
+    hide: '숨기기',
   },
 }

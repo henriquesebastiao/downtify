@@ -1,13 +1,17 @@
-// Deezer's global "what's trending" chart, for the Charts page.
+// Deezer's global "what's trending" chart, for the Charts page - or, since
+// Deezer closed its public API, Apple Music's for the browser's country.
 import { ref, watch } from 'vue'
 import { libraryOnly } from '/src/model/musicPolicy'
 
 import API from '/src/model/api'
+import { browserCountry } from '/src/lib/country'
 
 const tracks = ref([])
 const albums = ref([])
 const artists = ref([])
 const playlists = ref([])
+// The country of Apple Music's chart ('US'); '' for Deezer's global one.
+const country = ref('')
 const loading = ref(false)
 const error = ref('')
 let loaded = false
@@ -29,12 +33,14 @@ async function load({ force = false } = {}) {
   loading.value = true
   error.value = ''
   try {
-    const res = await API.getChart()
+    const res = await API.getChart(browserCountry())
     if (mine !== serial) return
     tracks.value = res.data?.tracks || []
     albums.value = res.data?.albums || []
     artists.value = res.data?.artists || []
     playlists.value = res.data?.playlists || []
+    country.value =
+      res.data?.source === 'applemusic' ? res.data.country || '' : ''
     loaded = true
   } catch (err) {
     if (mine !== serial) return
@@ -45,5 +51,5 @@ async function load({ force = false } = {}) {
 }
 
 export function useCharts() {
-  return { tracks, albums, artists, playlists, loading, error, load }
+  return { tracks, albums, artists, playlists, country, loading, error, load }
 }

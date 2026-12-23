@@ -8,6 +8,8 @@ import { restoreParams } from '/src/lib/backups'
 import { coverURL, fileURL, saveName } from '/src/lib/paths'
 import { seedSeenVersion } from '/src/lib/whatsNew'
 import { storedDeviceName } from '/src/lib/deviceName'
+import { sayLinksClosed } from '/src/lib/deezerStatus'
+import { t } from '/src/i18n'
 
 const API = axios.create({
   baseURL: `${config.PROTOCOL}//${config.BACKEND}:${config.PORT}${config.BASEURL}`,
@@ -34,6 +36,7 @@ API.interceptors.response.use(
     ) {
       for (const fn of forbiddenListeners) fn()
     }
+    sayLinksClosed(error, t)
     return Promise.reject(error)
   }
 )
@@ -180,8 +183,8 @@ function searchArtists(query) {
 }
 
 // Deezer's own global "what's trending" chart - `{ tracks, albums, artists }`.
-function getChart(limit = 25) {
-  return API.get('/api/discover/chart', { params: { limit } })
+function getChart(country = '', limit = 25) {
+  return API.get('/api/discover/chart', { params: { limit, country } })
 }
 
 // ── Finder (Deezer-only search and artist/album/track columns) ──────
@@ -398,6 +401,12 @@ function deletePlaylistBatch(spotifyPlaylistId) {
 
 function check_for_update() {
   return API.get('/api/check_update')
+}
+
+// Whether Deezer closed its keyless public API (see
+// downtify/metadata/deezer_access.py): { closed, since, next_try }.
+function deezerStatus() {
+  return API.get('/api/deezer/status')
 }
 
 // ── Library ──────────────────────────────────────────────────────────
@@ -1936,6 +1945,7 @@ export default {
   lowBitrateForget,
   youtubeUpgradeStatus,
   youtubeUpgradeFiles,
+  deezerStatus,
   youtubeUpgradeStart,
   youtubeUpgradeStop,
   youtubeUpgradeRetry,

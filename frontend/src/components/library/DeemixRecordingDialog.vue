@@ -89,9 +89,12 @@ async function previewLink() {
     if (data.kind !== 'track' || data.tracks?.length !== 1)
       throw new Error('not-track')
     preview.value = data
-  } catch {
+  } catch (err) {
     if (request === generation)
-      error.value = t('upgrade.recordingPreviewFailed')
+      error.value =
+        err?.response?.status === 410
+          ? err.response.data.detail
+          : t('upgrade.recordingPreviewFailed')
   } finally {
     if (request === generation) loading.value = false
   }

@@ -199,6 +199,11 @@ class DeezerUnavailable(RuntimeError):
     """Deezer failed twice in a row; the run cannot go on."""
 
 
+class DeezerClosedForRatings(DeezerUnavailable):
+    """Deezer has closed its keyless API (see
+    :mod:`downtify.metadata.deezer_access`): no run can get ranks."""
+
+
 #: Why a song was skipped: it already had stars (with "skip rated"),
 #: it is starred (with "skip starred"), an earlier run that was cut off
 #: had already done its album, or it left the library during the run.
@@ -412,6 +417,9 @@ class RatingRun:
                 data = deezer._get_json(url, **params)
                 failure = None
                 break
+            except deezer.DeezerClosed as exc:
+                logger.warning('ratings: {}', exc)
+                raise DeezerClosedForRatings(str(exc)) from exc
             except deezer.DeezerRefused as exc:
                 if exc.code not in DEEZER_RETRY_CODES:
                     data = {}

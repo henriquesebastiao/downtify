@@ -118,6 +118,7 @@ def test_update_playlist_fields_and_edge_cases(backend_db):
         new_only=True,
         baseline_pending=True,
         deezer_id='dz-1',
+        apple_id='am-1',
         not_a_column='ignored',
     )
     assert updated.enabled is False
@@ -130,6 +131,7 @@ def test_update_playlist_fields_and_edge_cases(backend_db):
     assert updated.new_only is True
     assert updated.baseline_pending is True
     assert updated.deezer_id == 'dz-1'
+    assert updated.apple_id == 'am-1'
 
     # Only unknown keys: nothing to write, the current row comes back.
     assert db.update_playlist(watch.id, bogus=1) == updated

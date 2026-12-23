@@ -3,10 +3,10 @@ import {
   LISTEN_MAX_SECONDS,
   addPlayed,
   appendNew,
+  artistPage,
   artistRoute,
   collectionRoute,
   collectionsPayload,
-  deezerArtistUrl,
   findSongsLocation,
   joinNames,
   libraryPayload,
@@ -110,12 +110,32 @@ describe('joinNames', () => {
   })
 })
 
-describe('deezerArtistUrl', () => {
-  it('links to the artist on Deezer when there is an id', () => {
-    expect(deezerArtistUrl({ deezer_id: '664' })).toBe(
-      'https://www.deezer.com/artist/664'
-    )
-    expect(deezerArtistUrl({ name: 'X' })).toBe('')
+describe('artistPage', () => {
+  it('is where the suggestion was found', () => {
+    expect(artistPage({ deezer_id: '664' })).toEqual({
+      source: 'deezer',
+      url: 'https://www.deezer.com/artist/664',
+    })
+    expect(artistPage({ deezer_id: 'UCabc_-1' })).toEqual({
+      source: 'youtube',
+      url: 'https://music.youtube.com/channel/UCabc_-1',
+    })
+    expect(artistPage({ name: 'X' })).toBe(null)
+  })
+})
+
+describe('collectionRoute of a YouTube Music album', () => {
+  it('opens in the Finder like a Deezer one', () => {
+    expect(
+      collectionRoute({
+        source: 'youtube',
+        deezer_artist_id: 'UCabc',
+        deezer_album_id: 'MPREb_x',
+      })
+    ).toEqual({
+      name: 'FinderBrowse',
+      query: { artist: 'UCabc', album: 'MPREb_x' },
+    })
   })
 })
 

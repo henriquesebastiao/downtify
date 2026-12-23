@@ -143,6 +143,7 @@ const SOURCE_NAMES = {
   youtube: 'YouTube Music',
   'youtube-music': 'YouTube Music',
   deezer: 'Deezer',
+  applemusic: 'Apple Music',
   musicbrainz: 'MusicBrainz',
 }
 

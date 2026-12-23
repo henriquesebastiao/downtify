@@ -119,6 +119,7 @@ from downtify.library.catalog import (
 )
 from downtify.maintenance import jobs
 from downtify.metadata import deezer, spotify
+from downtify.metadata.deezer_access import DeezerClosed
 from downtify.services import access
 from downtify.services import artists as artist_service
 from downtify.services import state as app_state
@@ -661,6 +662,8 @@ def _resolve_artist_top_songs(url: str) -> dict[str, Any]:
         _, artist_id = deezer_parsed
         try:
             name, cover_url, songs = deezer.artist_top_songs_from_id(artist_id)
+        except DeezerClosed:
+            raise
         except Exception as exc:
             logger.exception('Failed to resolve Deezer artist {}', url)
             raise HTTPException(status_code=502, detail=str(exc)) from exc

@@ -5,6 +5,7 @@
     <SideNav class="hidden md:flex" />
     <div class="flex min-w-0 flex-1 flex-col">
       <TopBar />
+      <DeezerClosedNotice v-if="!auth.mustSignIn.value" />
       <main class="flex-1 pb-8">
         <RouterView v-slot="{ Component, route: viewRoute }">
           <Transition name="page" mode="out-in">
@@ -57,6 +58,7 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import SideNav from './SideNav.vue'
 import TopBar from './TopBar.vue'
+import DeezerClosedNotice from './DeezerClosedNotice.vue'
 import BottomNav from './BottomNav.vue'
 import MiniPlayer from './MiniPlayer.vue'
 import ShortcutsDialog from './ShortcutsDialog.vue'

@@ -30,6 +30,7 @@ from downtify.integrations.navidrome import (
     _effective_navidrome_settings,
 )
 from downtify.integrations.navidrome_ratings import (
+    DeezerClosedForRatings,
     DeezerUnavailable,
     RatingRun,
     effective_settings,
@@ -38,6 +39,7 @@ from downtify.integrations.navidrome_ratings import (
 from downtify.library import library_only
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import jobs
+from downtify.metadata import deezer_access
 from downtify.services import state as app_state
 from downtify.web.admin_access import admin_user
 
@@ -246,6 +248,8 @@ def start_run(
                 job['interrupted'] = True
                 _finish(job)
                 raise
+            except DeezerClosedForRatings as exc:
+                _fail(job, 'deezer_closed', str(exc))
             except DeezerUnavailable as exc:
                 _fail(job, 'deezer_unreachable', str(exc))
             except (SubsonicError, httpx.HTTPError) as exc:
@@ -298,6 +302,12 @@ def maybe_start_scheduled(now: datetime) -> bool:
         return False
     due = next_run_at(options, _read_state().get('last_rating_run'))
     if due is None or due > now:
+        return False
+    if deezer_access.closed():
+        # A run could only fail; it starts again once Deezer answers.
+        logger.info(
+            'ratings: scheduled run not started: {}', deezer_access.MESSAGE
+        )
         return False
     # It takes its turn with the other library jobs: the end of the line
     # (once; a run already waiting is enough).

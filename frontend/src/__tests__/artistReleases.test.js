@@ -76,6 +76,7 @@ describe('artist releases', () => {
     expect(sourceNames({ sources: ['youtube', 'deezer', 'musicbrainz'] })).toBe(
       'YouTube Music, Deezer, MusicBrainz'
     )
+    expect(sourceNames({ sources: ['applemusic'] })).toBe('Apple Music')
     expect(stateTone('complete')).toBe('accent')
     expect(stateTone('partly')).toBe('warn')
     expect(stateTone('nope')).toBe('neutral')

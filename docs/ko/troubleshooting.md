@@ -92,6 +92,27 @@ Downtify는 Spotify 자체 웹 플레이어처럼 로그인하지 않은 상태�
 
 플레이어에 그 쿼리가 아예 없으면 로그에 `Spotify refuses the … query and no new code was found`가 남고 알림은 "Reading Spotify is broken"이라고 알립니다. 그러면 Downtify 업데이트가 Spotify의 변경을 따라잡을 때까지 Spotify 재생목록, 감시 항목, 아티스트 페이지가 실패합니다. 새로 알아낸 코드는 그것이 대신한 내장 코드보다 우선할 때만 쓰므로, 더 새로운 코드가 들어 있는 업데이트는 그 코드를 씁니다.
 
+## Deezer 기능이 작동하지 않을 때
+
+Deezer는 2027년 1월에 계정 없는 앱의 공개 API(`api.deezer.com`) 접근을 끝낸다고 발표했습니다. Downtify는 계정 없이 이 API를 읽습니다. 그날부터 다른 무료 서비스가 자동으로 그 자리를 대신합니다.
+
+- 앨범의 트랙 목록(**앨범 완성하기**와 닥터의 불완전한 앨범)은 Apple Music에서 가져오고, Apple Music에 앨범이 없으면 YouTube Music에서 가져옵니다.
+- **아티스트 모니터링에 Deezer도 사용** 설정이 켜진 아티스트 감시는 아티스트의 발매작을 Apple Music에서 읽습니다. 이미 있던 감시는 그때까지 나온 발매작을 받지 않으며, 컴필레이션·라이브 앨범·리믹스는 감시의 발매 종류 설정을 따릅니다.
+- ISRC는 Spotify의 곡이면 Spotify에서, 그 밖에는 Apple Music에서 가져옵니다. 규칙은 이전과 같아서, 확실하지 않으면 기록하지 않습니다.
+- 자체 미리듣기가 없는 곡의 30초 미리듣기는 Apple Music에서 가져옵니다.
+- Deemix는 본인의 Deemix 서버 검색으로 Deezer 곡을 찾습니다.
+
+Deezer 링크가 무엇을 가리키는지, 곡이 Deezer에서 얼마나 인기 있는지는 다른 서비스가 알 수 없으므로 다음 기능은 중단됩니다.
+
+- 붙여넣은 Deezer 링크와 감시 중인 Deezer 재생목록(이미 가진 곡은 그대로 남습니다)
+- 별점
+
+Downtify는 Apple Music에 최대 1초에 한 번만 요청하므로, 큰 라이브러리에서는 닥터의 첫 검사가 Deezer를 쓸 때보다 오래 걸립니다. 앨범당 1초 남짓입니다.
+
+[둘러보기](features/discover.md), [Finder](features/finder.md), [차트](features/charts.md)는 계속 작동합니다. 자동으로 전환되어 검색, 아티스트 페이지, 비슷한 아티스트, 앨범은 YouTube Music에서 가져오고, 차트는 브라우저 언어의 국가에서 Apple Music이 가장 많이 재생한 음악과 YouTube Music의 인기 아티스트 및 플레이리스트를 보여 줍니다. YouTube Music에는 레이블, 장르, 정확한 발매일이 없으므로 앨범에서 해당 줄이 표시되지 않습니다.
+
+Deezer가 두 번 연속으로 로그인이 필요하다고 답하면 Downtify는 그 API가 닫힌 것으로 봅니다. 모든 페이지 위쪽에 안내가 표시되고, **Deezer** [알림](features/notifications.md)이 한 번 전송되며, Deezer 링크는 더 이상 열리지 않는 이유를 알려 주고, 아티스트 감시는 대신 Apple Music을 읽으며, 예약된 별점 실행은 기다립니다. 그 뒤 Downtify는 한 시간에 한 번 Deezer에 요청합니다. 응답이 오면 모든 기능이 저절로 다시 시작되고 알림에 "answers again"이 표시됩니다.
+
 ## "Could not find a YouTube match for '…'"
 
 YouTube Music도 일반 YouTube도 매처의 검사를 통과하는 결과를 돌려주지 못했습니다. 원본과 비슷한 제목, 하나 이상의 공통 아티스트, 노래방/커버/라이브/다른 언어 버전이 아닐 것, Spotify 길이와 30초 이내인 길이가 조건입니다. [작동 방식](how-it-works.md#fallback-to-standard-youtube)을 참고하세요.

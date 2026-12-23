@@ -221,7 +221,9 @@ def install(tmp_path, monkeypatch):
         release_types='album',
         new_only=True,
     )
-    db.update_playlist(watch.id, deezer_id='123', enabled=False)
+    db.update_playlist(
+        watch.id, deezer_id='123', apple_id='456', enabled=False
+    )
     index = TrackIndex(tmp_path / 'data' / 'library.db')
     index.register('4uLU6hMCjMI75M1A2tKUQC', SONG['file'])
     monkeypatch.setattr(app_state.state, 'settings_path', settings_path)
@@ -290,6 +292,7 @@ def test_a_fresh_install_gets_the_watches_back(install, tmp_path):
         True,
     )
     assert (watch.deezer_id, watch.enabled) == ('123', False)
+    assert watch.apple_id == '456'
 
 
 def test_restore_queues_only_the_missing_songs(install, monkeypatch):

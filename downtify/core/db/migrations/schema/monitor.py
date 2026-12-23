@@ -28,6 +28,7 @@ DDL: list[str] = [
         baseline_pending BIGINT NOT NULL DEFAULT 0,
         kind TEXT NOT NULL DEFAULT 'playlist',
         deezer_id TEXT NOT NULL DEFAULT '',
+        apple_id TEXT NOT NULL DEFAULT '',
         musicbrainz_id TEXT NOT NULL DEFAULT '',
         musicbrainz_kinds TEXT,
         UNIQUE (spotify_id, user_id)

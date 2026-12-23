@@ -70,6 +70,12 @@ describe('missingTrackCounts', () => {
     expect(missingTrackCounts(albums, { 3: 10 }, new Set(['5']))).toEqual(['2'])
   })
 
+  it('never asks for a YouTube Music album', () => {
+    expect(
+      missingTrackCounts([{ album_id: 'MPREb_x', track_count: null }])
+    ).toEqual([])
+  })
+
   it('keeps a zero count as known', () => {
     expect(missingTrackCounts([{ album_id: '4', track_count: 0 }])).toEqual([])
   })

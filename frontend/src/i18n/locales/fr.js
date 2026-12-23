@@ -685,6 +685,8 @@ export default {
   charts: {
     title: 'Classements',
     subtitle: 'Le classement mondial de Deezer : ce qui cartonne en ce moment.',
+    subtitleApple:
+      'Les titres les plus écoutés sur Apple Music ({country}), avec les meilleurs artistes et playlists de YouTube Music.',
     failed: 'Impossible de charger le classement',
     empty: 'Rien dans le classement pour le moment',
     playlist: 'Playlist',
@@ -730,7 +732,7 @@ export default {
     resizeHint:
       'Faites glisser pour redimensionner · double-clic pour rétablir',
     discography: 'Discographie',
-    failed: 'Impossible de charger ceci depuis Deezer',
+    failed: 'Impossible de charger ceci',
     noArtist: 'Aucun artiste ouvert',
     noAlbums: 'Aucune sortie ici',
     pickAlbum: 'Choisissez un album',
@@ -783,6 +785,7 @@ export default {
     openYoutube: 'Ouvrir dans YouTube Music',
     openDeezer: 'Ouvrir sur Deezer',
     openSoundcloud: 'Ouvrir sur SoundCloud',
+    openAppleMusic: 'Ouvrir sur Apple Music',
     filterAll: 'Tout',
     filterNew: 'Nouveaux',
     filterLibrary: 'Dans la bibliothèque',
@@ -1572,7 +1575,7 @@ export default {
     },
     notFound: 'Downtify n’a pas trouvé cet album',
     notFoundBody:
-      'Ni Deezer ni YouTube Music ne proposent {album} de {artist}. Vous pouvez quand même chercher ses titres sur YouTube Music.',
+      'Aucun des services de musique interrogés par Downtify ne propose {album} de {artist}. Vous pouvez quand même chercher ses titres sur YouTube Music.',
     failed: 'Impossible de rechercher cet album',
   },
   artist: {
@@ -2142,14 +2145,14 @@ export default {
   },
   artistReleases: {
     title: 'Sorties',
-    hint: 'Tout ce que YouTube Music, Deezer et MusicBrainz listent pour cet artiste, au dernier contrôle, et ce que votre bibliothèque en a. Activez une sortie pour la télécharger même si son type n’est pas suivi, ou désactivez-la pour ne plus la télécharger (ce qui est là reste).',
+    hint: 'Tout ce que YouTube Music, Deezer (ou Apple Music) et MusicBrainz listent pour cet artiste, au dernier contrôle, et ce que votre bibliothèque en a. Activez une sortie pour la télécharger même si son type n’est pas suivi, ou désactivez-la pour ne plus la télécharger (ce qui est là reste).',
     empty: 'Aucune sortie pour l’instant',
     emptyHint: 'Elles apparaissent après le prochain contrôle.',
     summary:
       '{complete} complètes · {partly} en partie · {missing} encore vides',
     kinds: 'Depuis MusicBrainz, télécharger aussi',
     kindsHint:
-      'Des types de sortie que seul MusicBrainz distingue. Les mixtapes et les bandes originales sont la musique de l’artiste ; les albums live, compilations et remixes la répètent surtout. Pour cet artiste seulement.',
+      'Des types de sortie que seuls MusicBrainz et Apple Music distinguent. Les mixtapes et les bandes originales sont la musique de l’artiste ; les albums live, compilations et remixes la répètent surtout. Pour cet artiste seulement.',
     byYou: 'choisi par vous',
     switch: 'Télécharger {name}',
     switchedOn: '{name} activée',
@@ -2849,7 +2852,7 @@ export default {
       "Le suivi d'artistes retélécharge un titre pour chaque sortie où il figure (un album, un best-of, une édition deluxe) au lieu de lier la copie que vous avez déjà. Prend plus de place sur le disque.",
     artistWatchDeezer: "Le suivi d'artistes lit aussi Deezer",
     artistWatchDeezerHint:
-      "Ajoute les sorties que la page de l'artiste sur YouTube Music omet. Activé plus tard, la vérification suivante parcourt toutes les sorties que Deezer liste ; les titres que vous avez déjà sont liés.",
+      "Ajoute les sorties que la page de l'artiste sur YouTube Music omet. Activé plus tard, la vérification suivante parcourt toutes les sorties que Deezer liste ; les titres que vous avez déjà sont liés. Une fois l'API publique de Deezer fermée, Apple Music est lu à sa place ; un suivi que vous aviez déjà ne télécharge pas ce qui était sorti jusque-là.",
     artistWatchMusicbrainz: "Le suivi d'artistes lit aussi MusicBrainz",
     artistWatchMusicbrainzHint:
       "Ajoute les mixtapes et les sorties anciennes que ni YouTube Music ni Deezer ne listent. Activé plus tard, la vérification suivante parcourt toutes les sorties qu'il ajoute ; la première vérification d'un grand artiste prend quelques minutes.",
@@ -2993,6 +2996,8 @@ export default {
     ratingsNever: 'Pas encore exécutée',
     ratingsFailedDeezer:
       'Deezer n’a pas répondu pendant plusieurs minutes. Les étoiles déjà attribuées sont conservées, et la prochaine exécution reprend là où celle-ci s’est arrêtée.',
+    ratingsFailedDeezerClosed:
+      'Deezer a fermé son API publique : les notes en étoiles ne peuvent donc plus lire la popularité des titres. Les exécutions planifiées attendent et reprennent dès que Deezer répond.',
     ratingsFailedNavidrome: 'Erreur Navidrome : {message}',
     ratingsFailed: 'La notation a échoué : {message}',
     ratingsNotConfigured: "Enregistre d'abord la connexion à Navidrome.",
@@ -3730,6 +3735,7 @@ export default {
     event_disk_space:
       'Disque presque plein : téléchargements en pause ou repris',
     event_memory: 'Mémoire presque pleine : les gros travaux attendent',
+    event_deezer: 'Deezer a fermé son API publique, ou répond à nouveau',
     event_maintenance:
       'Maintenance : un travail attend son tour, ne peut pas démarrer ou a été arrêté par un redémarrage',
     event_spotify: 'Spotify a changé son lecteur : réparé tout seul, ou cassé',
@@ -4217,7 +4223,7 @@ export default {
         'Recherchés maintenant : {looked} · Vérifications précédentes : {kept}',
       stopped: 'Arrêté. Non vérifiés : {count}.',
       failedHint:
-        'Recherche impossible (Deezer n’a pas répondu et YouTube Music n’avait rien) ; revérifiez plus tard : {names}',
+        'Recherche impossible (un service de musique n’a pas répondu) ; revérifiez plus tard : {names}',
       capped:
         'Listés : les {count} les plus proches d’être complets. Téléchargez-en ou mettez-en de côté, puis revérifiez pour les autres.',
       none: 'Aucun album incomplet.',
@@ -4659,7 +4665,7 @@ export default {
         'ffmpeg n’est pas installé sur le serveur, rien ne peut être converti.',
       ai_not_running: 'L’assistant IA est désactivé. Lancez-le d’abord.',
       albums_unreachable:
-        'Ni Deezer ni YouTube Music ne répondent : plusieurs albums d’affilée n’ont pas pu être recherchés. Vérifiez la connexion du serveur et réessayez.',
+        'Les services de musique ne répondent pas : plusieurs albums d’affilée n’ont pas pu être recherchés. Vérifiez la connexion du serveur et réessayez.',
       doctor_busy: 'Le Docteur est déjà au travail.',
       broken_no_ffmpeg:
         'ffmpeg n’est pas installé sur le serveur, les titres ne peuvent donc pas être décodés. Lancez la vérification sans l’option approfondie.',
@@ -5033,5 +5039,13 @@ export default {
       recheck_running: 'Une revérification est déjà en cours.',
       failed: 'Un problème est survenu.',
     },
+  },
+  deezerClosed: {
+    title: 'Deezer a fermé son API publique',
+    body: 'Downtify utilise YouTube Music, Apple Music et Spotify à la place. Les liens Deezer, les playlists Deezer et les notes en étoiles sont en pause. Tout le reste fonctionne normalement.',
+    links:
+      'Deezer a fermé son API publique : les liens Deezer ne s’ouvrent plus. Utilisez plutôt un lien Spotify ou YouTube Music, ou cherchez par nom.',
+    nextTry: 'Downtify interrogera à nouveau Deezer à {time}.',
+    hide: 'Masquer',
   },
 }
