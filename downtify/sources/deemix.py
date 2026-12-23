@@ -15,6 +15,7 @@ import mutagen
 from loguru import logger
 
 from downtify.metadata.deezer import _get_json
+from downtify.metadata.deezer_access import DeezerClosed
 
 DEFAULT_SETTINGS = {
     'enabled': False,
@@ -198,8 +199,15 @@ def _catalog_track(
     if match:
         # Existing catalog adapter avoids putting a Deemix session cookie
         # on a request to a different origin.
-        row = _get_json('https://api.deezer.com/track/' + match[1])
-        return row if isinstance(row, dict) and row.get('id') else None
+        try:
+            row = _get_json('https://api.deezer.com/track/' + match[1])
+            return row if isinstance(row, dict) and row.get('id') else None
+        except DeezerClosed:
+            # The Deemix server is signed in: its own search still finds
+            # the recording, known by its id.
+            pass
+    if not song.get('name'):
+        return None
     result = client.request(
         'GET',
         'search',
@@ -213,6 +221,13 @@ def _catalog_track(
     rows = result.get('data', []) if isinstance(result, dict) else []
     if isinstance(rows, dict):
         rows = rows.get('data', [])
+    if match:
+        same = (
+            row
+            for row in rows
+            if isinstance(row, dict) and str(row.get('id')) == match[1]
+        )
+        return next(same, None)
     matches = [
         row
         for row in rows

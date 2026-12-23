@@ -67,7 +67,8 @@ from loguru import logger
 from downtify.discovery import artist_profile, catalogue_fallback
 from downtify.discovery.buy_links import buy_links
 from downtify.library import library_only
-from downtify.metadata import deezer, spotify
+from downtify.metadata import apple_catalogue, deezer, spotify
+from downtify.metadata.deezer_access import DeezerClosed
 from downtify.services import access
 from downtify.services import activity as activity_service
 from downtify.services import artists as artist_service
@@ -287,6 +288,8 @@ def _resolve_url(url: str):
             if kind == 'artist':
                 _, _cover, releases = deezer.artist_page_from_id(did)
                 return releases
+        except DeezerClosed:
+            raise
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except Exception as exc:
@@ -473,7 +476,7 @@ def url_resolve_endpoint(url: str = Query(...)) -> dict[str, Any]:
         if deezer_parsed is not None:
             return _deezer_details(*deezer_parsed)
         return _soundcloud_details(url)
-    except HTTPException:
+    except (HTTPException, DeezerClosed):
         raise
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -488,14 +491,20 @@ async def song_preview_endpoint(
     title: str = Query(...),
     duration: Optional[float] = Query(None),
 ) -> dict[str, str]:
-    """A song's 30 s preview clip from Deezer, for a song without one of
-    its own (a YouTube Music result, a long Spotify playlist's later
-    tracks). ``""`` when Deezer has no song by that artist with that
-    title; ``503`` when Deezer couldn't be asked."""
+    """A song's 30 s preview clip from Deezer (Apple Music once Deezer has
+    closed its public API), for a song without one of its own (a YouTube
+    Music result, a long Spotify playlist's later tracks). ``""`` when
+    there is no song by that artist with that title; ``503`` when the
+    service couldn't be asked."""
+
+    def find(service: Any) -> str:
+        return service.find_track_preview(artist, title, duration)
 
     try:
         url = await asyncio.to_thread(
-            deezer.find_track_preview, artist, title, duration
+            catalogue_fallback.or_fallback,
+            lambda: find(deezer),
+            lambda: find(apple_catalogue),
         )
     except ValueError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

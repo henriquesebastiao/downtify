@@ -42,6 +42,12 @@ from loguru import logger
 
 #: The message every Deezer feature shows while it's closed.
 MESSAGE = 'Deezer has closed its public API'
+#: What opening a Deezer link says while it's closed (HTTP 410, see
+#: ``downtify/web/app.py``): nothing else can tell what a Deezer id is.
+LINK_MESSAGE = (
+    'Deezer has closed its public API, so Deezer links no longer open. Use '
+    'a Spotify or YouTube Music link instead, or search by name.'
+)
 #: Answers in a row that mean "sign in first" before Deezer counts as
 #: closed: one alone could be a proxy or a passing block.
 STRIKES = 2
@@ -149,10 +155,10 @@ def note_shut() -> bool:
     )
     _notify(
         'closed its public API',
-        'Discover, the Finder and Charts use YouTube Music and Apple '
-        'Music instead. Deezer links, Deezer artist watches, album '
-        'tracklists from Deezer and star ratings are paused. Downtify '
-        'asks Deezer again every hour.',
+        'Downtify uses YouTube Music, Apple Music and Spotify instead. '
+        'Deezer links and playlists, the Deezer part of artist watches '
+        'and star ratings are paused. Downtify asks Deezer again every '
+        'hour.',
     )
     return True
 

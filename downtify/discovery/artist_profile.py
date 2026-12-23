@@ -57,7 +57,7 @@ from loguru import logger
 from downtify.discovery import artist_art_sources
 from downtify.downloads.downloader import _sanitize
 from downtify.downloads.naming import file_name_key
-from downtify.metadata import apple_music, deezer, spotify
+from downtify.metadata import apple_music, deezer, deezer_access, spotify
 from downtify.player.podcasts import strip_html
 from downtify.sources import providers
 from downtify.tagging.album_artist import filing_artist
@@ -608,6 +608,8 @@ def _fill_profile(
         if strict:
             try:
                 deezer_id = deezer.lookup_artist_id(name) or ''
+            except deezer_access.DeezerClosed:
+                deezer_id = ''  # it won't answer later either
             except ValueError as exc:
                 raise ProfileUnavailable('Deezer did not answer') from exc
         else:
@@ -619,7 +621,7 @@ def _fill_profile(
         try:
             deezer_full = deezer.fetch_artist_full(deezer_id, lang)
         except ValueError as exc:
-            if strict:
+            if strict and not deezer_access.closed():
                 raise ProfileUnavailable('Deezer did not answer') from exc
             deezer_full = None
         if deezer_full is not None:
@@ -705,7 +707,11 @@ def preview_bio(download_dir: Path, name: str, lang: str, source: str) -> str:
                 html = deezer.fetch_artist_full(deezer_id, lang)['bio_html']
             except ValueError:
                 html = ''
-        missing = 'Deezer has no biography for this artist'
+        missing = (
+            deezer_access.MESSAGE
+            if deezer_access.closed()
+            else 'Deezer has no biography for this artist'
+        )
     text = _format_bio_text(html) if html else ''
     if not text:
         raise ValueError(missing)

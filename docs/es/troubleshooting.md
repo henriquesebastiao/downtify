@@ -94,16 +94,24 @@ Si el reproductor ya no tiene esa consulta en absoluto, el log dice `Spotify ref
 
 ## Las funciones de Deezer dejan de funcionar
 
-Deezer anunció que en enero de 2027 termina el acceso a su API pública (`api.deezer.com`) para apps sin cuenta. Downtify lee esa API sin cuenta, así que ese día dejan de funcionar:
+Deezer anunció que en enero de 2027 termina el acceso a su API pública (`api.deezer.com`) para apps sin cuenta. Downtify lee esa API sin cuenta. Desde ese día, otros servicios gratuitos ocupan su lugar por sí solos:
 
-- los enlaces de Deezer pegados;
-- la parte de Deezer del seguimiento de artistas (YouTube Music y MusicBrainz siguen funcionando) y las listas de canciones de álbumes de Deezer;
-- las valoraciones con estrellas, que toman la popularidad de las canciones de Deezer;
-- las descargas con Deemix, que inician sesión con tu propio ARL pero primero buscan la canción en la API pública.
+- la lista de canciones de un álbum (**Completar álbum** y los álbumes incompletos del Doctor) viene de Apple Music, o de YouTube Music cuando Apple Music no tiene el álbum;
+- el ISRC viene de Spotify para una canción de Spotify y, si no, de Apple Music, con las mismas reglas que antes: cuando no es seguro, no se escribe ninguno;
+- el fragmento de 30 segundos de una canción que no tiene uno propio viene de Apple Music;
+- Deemix encuentra una canción de Deezer con la búsqueda de tu propio servidor Deemix.
+
+Esto deja de funcionar, porque nadie más sabe a qué apunta un enlace de Deezer ni lo popular que es una canción en Deezer:
+
+- los enlaces de Deezer pegados y las listas de Deezer seguidas (las canciones que tienes se quedan);
+- la parte de Deezer del seguimiento de artistas (YouTube Music y MusicBrainz siguen funcionando);
+- las valoraciones con estrellas.
+
+Downtify pregunta a Apple Music como mucho una vez por segundo, así que la primera comprobación del Doctor en una biblioteca grande tarda más que con Deezer: algo más de un segundo por álbum.
 
 [Descubrir](features/discover.md), el [Finder](features/finder.md) y [Listas de éxitos](features/charts.md) siguen funcionando. Cambian solos: la búsqueda, las páginas de artista, los artistas similares y los álbumes vienen de YouTube Music, y Charts muestra lo que más suena en Apple Music en el país del idioma de tu navegador, con los mejores artistas y listas de YouTube Music. YouTube Music no tiene sello, géneros ni fecha de lanzamiento exacta, así que esas líneas faltan en un álbum.
 
-Cuando Deezer responde dos veces seguidas que quiere un inicio de sesión, Downtify da su API por cerrada. Un aviso en la parte superior de cada página lo dice, la [notificación](features/notifications.md) **Deezer** se envía una vez, esas funciones responden `Deezer has closed its public API` en lugar de una lista vacía, el seguimiento de artistas se salta Deezer y las ejecuciones programadas de valoraciones esperan. Después, Downtify pregunta a Deezer una vez por hora. En cuanto responde, todo vuelve a empezar solo y la notificación dice «answers again».
+Cuando Deezer responde dos veces seguidas que quiere un inicio de sesión, Downtify da su API por cerrada. Un aviso en la parte superior de cada página lo dice, la [notificación](features/notifications.md) **Deezer** se envía una vez, un enlace de Deezer dice por qué ya no se abre, el seguimiento de artistas se salta Deezer y las ejecuciones programadas de valoraciones esperan. Después, Downtify pregunta a Deezer una vez por hora. En cuanto responde, todo vuelve a empezar solo y la notificación dice «answers again».
 
 ## «Could not find a YouTube match for '…'»
 

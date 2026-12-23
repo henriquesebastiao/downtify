@@ -192,6 +192,7 @@ class _Counted:
             read_deezer=self._wrap(lookup.read_deezer),
             search_youtube=self._wrap(lookup.search_youtube),
             read_youtube=self._wrap(lookup.read_youtube),
+            search_apple=self._wrap(lookup.search_apple),
         )
 
     def _wrap(self, fn: Callable[..., Any]) -> Callable[..., Any]:

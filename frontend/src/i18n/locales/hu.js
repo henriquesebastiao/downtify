@@ -1551,7 +1551,7 @@ export default {
     },
     notFound: 'A Downtify nem találta ezt az albumot',
     notFoundBody:
-      'Sem a Deezer, sem a YouTube Music nem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
+      'A Downtify által megkérdezett zenei szolgáltatások egyike sem ismeri {artist} {album} című albumát. A számait azért megkeresheted a YouTube Musicban.',
     failed: 'Nem sikerült megkeresni ezt az albumot',
   },
   artist: {
@@ -4180,7 +4180,7 @@ export default {
       lookups: 'Most keresve: {looked} · Korábbi ellenőrzésekből: {kept}',
       stopped: 'Leállítva. Nem ellenőrzött: {count}.',
       failedHint:
-        'Nem sikerült megkeresni (a Deezer nem válaszolt, a YouTube Musicnak nem volt semmije); ellenőrizd később újra: {names}',
+        'Nem sikerült megkeresni (egy zenei szolgáltatás nem válaszolt); ellenőrizd később újra: {names}',
       capped:
         'A {count} legteljesebb látszik. Tölts le vagy tegyél félre néhányat, aztán ellenőrizd újra a többit.',
       none: 'Nincs hiányos album.',
@@ -4620,7 +4620,7 @@ export default {
         'Az ffmpeg nincs telepítve a szerveren, így semmi sem alakítható át.',
       ai_not_running: 'Az MI-segéd ki van kapcsolva. Előbb indítsd el.',
       albums_unreachable:
-        'Sem a Deezer, sem a YouTube Music nem érhető el: több album egymás után nem volt megkereshető. Ellenőrizd a szerver kapcsolatát, és próbáld újra.',
+        'A zenei szolgáltatások nem érhetők el: több album egymás után nem volt megkereshető. Ellenőrizd a szerver kapcsolatát, és próbáld újra.',
       doctor_busy: 'A Doktor már dolgozik.',
       broken_no_ffmpeg:
         'Az ffmpeg nincs telepítve a szerveren, így a dalok nem dekódolhatók. Futtasd az ellenőrzést az alapos beállítás nélkül.',
@@ -4991,7 +4991,9 @@ export default {
   },
   deezerClosed: {
     title: 'A Deezer lezárta a nyilvános API-ját',
-    body: 'A Felfedezés, a Finder és a toplisták helyette a YouTube Musicot és az Apple Musicot használják. A Deezer-linkek, az előadók Deezeren keresztüli figyelése, a Deezerről származó albumszámlisták és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    body: 'A Downtify helyette a YouTube Musicot, az Apple Musicot és a Spotifyt használja. A Deezer-linkek, a Deezer-lejátszási listák és a csillagos értékelés szünetel. Minden más a megszokott módon működik.',
+    links:
+      'A Deezer lezárta a nyilvános API-ját, ezért a Deezer-linkek már nem nyílnak meg. Használj helyette Spotify- vagy YouTube Music-linket, vagy keress név szerint.',
     nextTry: 'A Downtify {time}-kor újra megkérdezi a Deezert.',
     hide: 'Elrejtés',
   },

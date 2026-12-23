@@ -17,6 +17,7 @@ from typing import Any, Optional
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from loguru import logger
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -93,7 +94,7 @@ from downtify.maintenance import coordinator as coordinator_module
 from downtify.maintenance import focus as maintenance_focus
 from downtify.maintenance import gate as maintenance_gate
 from downtify.maintenance import slots as maintenance_slots
-from downtify.metadata import spotify_hashes
+from downtify.metadata import deezer_access, spotify_hashes
 from downtify.monitor import reconcile_log, watch_reads
 from downtify.monitor.core import (
     PlaylistMonitorDB,
@@ -888,6 +889,13 @@ def build_app() -> FastAPI:
             'art and metadata in a self-hosted way via Docker.'
         ),
         version=__version__,
+    )
+    # A Deezer link, once Deezer has closed its public API.
+    app.add_exception_handler(
+        deezer_access.DeezerClosed,
+        lambda _request, _exc: JSONResponse(
+            {'detail': deezer_access.LINK_MESSAGE}, status_code=410
+        ),
     )
     # Per-user served bytes (Settings → Users). Added before the auth
     # middleware so it runs inside it, seeing the principal it sets.

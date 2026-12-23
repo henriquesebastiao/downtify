@@ -1578,7 +1578,7 @@ export default {
     },
     notFound: 'Downtify hat dieses Album nicht gefunden',
     notFoundBody:
-      'Weder Deezer noch YouTube Music führt {album} von {artist}. Du kannst trotzdem auf YouTube Music nach seinen Titeln suchen.',
+      'Keiner der Musikdienste, die Downtify fragt, führt {album} von {artist}. Du kannst trotzdem auf YouTube Music nach seinen Titeln suchen.',
     failed: 'Das Album konnte nicht nachgeschlagen werden',
   },
   artist: {
@@ -4243,7 +4243,7 @@ export default {
         'Jetzt nachgeschlagen: {looked} · Aus früheren Prüfungen: {kept}',
       stopped: 'Gestoppt. Nicht geprüft: {count}.',
       failedHint:
-        'Konnten nicht nachgeschlagen werden (Deezer antwortete nicht und YouTube Music hatte nichts); später erneut prüfen: {names}',
+        'Konnten nicht nachgeschlagen werden (ein Musikdienst antwortete nicht); später erneut prüfen: {names}',
       capped:
         'Aufgeführt: die {count}, die am nächsten an vollständig sind. Lade einige herunter oder lege sie beiseite und prüfe dann erneut für den Rest.',
       none: 'Keine unvollständigen Alben.',
@@ -4681,7 +4681,7 @@ export default {
         'ffmpeg ist auf dem Server nicht installiert, daher kann nichts umgewandelt werden.',
       ai_not_running: 'Der KI-Helfer ist aus. Starte ihn zuerst.',
       albums_unreachable:
-        'Weder Deezer noch YouTube Music waren erreichbar: mehrere Alben hintereinander konnten nicht nachgeschlagen werden. Prüfe die Verbindung des Servers und versuche es erneut.',
+        'Die Musikdienste waren nicht erreichbar: mehrere Alben hintereinander konnten nicht nachgeschlagen werden. Prüfe die Verbindung des Servers und versuche es erneut.',
       doctor_busy: 'Der Doktor arbeitet bereits.',
       broken_no_ffmpeg:
         'ffmpeg ist auf dem Server nicht installiert, daher können Songs nicht dekodiert werden. Prüfe ohne die gründliche Option.',
@@ -5057,7 +5057,9 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer hat seine öffentliche API geschlossen',
-    body: 'Entdecken, Finder und Charts nutzen stattdessen YouTube Music und Apple Music. Deezer-Links, Deezer-Künstlerbeobachtungen, Albumtitellisten von Deezer und Sternbewertungen sind pausiert. Alles andere funktioniert wie gewohnt.',
+    body: 'Downtify nutzt stattdessen YouTube Music, Apple Music und Spotify. Deezer-Links, Deezer-Playlists und Sternbewertungen sind pausiert. Alles andere funktioniert wie gewohnt.',
+    links:
+      'Deezer hat seine öffentliche API geschlossen, daher lassen sich Deezer-Links nicht mehr öffnen. Nimm stattdessen einen Link von Spotify oder YouTube Music oder suche nach dem Namen.',
     nextTry: 'Downtify fragt Deezer um {time} erneut.',
     hide: 'Ausblenden',
   },

@@ -29,6 +29,7 @@ from typing import Any, Callable, Optional
 from loguru import logger
 
 from downtify.integrations import notifications
+from downtify.metadata import deezer_access
 
 FILE_NAME = 'watch_reads.json'
 #: Failed checks in a row before the watch shows as failing.
@@ -55,6 +56,11 @@ def reason(error: str, kind: str = 'playlist') -> str:
 
     text = error or ''
     thing = 'artist' if kind == 'artist' else 'playlist'
+    if deezer_access.MESSAGE in text:
+        return (
+            f'{deezer_access.MESSAGE}, so Deezer playlists can no longer be '
+            'read. The songs you have stay'
+        )
     if 'PersistedQueryNotFound' in text:
         return 'Spotify changed its player and the playlist could not be read'
     if _NETWORK.search(text):

@@ -1528,7 +1528,7 @@ export default {
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
     notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
     notFoundBody:
-      'Deezer와 YouTube Music 모두 {artist}의 {album}을(를) 제공하지 않습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
+      'Downtify가 확인하는 음악 서비스 중 어디에도 {artist}의 {album}이(가) 없습니다. YouTube Music에서 수록곡을 직접 검색할 수는 있습니다.',
     failed: '이 앨범을 조회하지 못했습니다',
   },
   artist: {
@@ -4110,7 +4110,7 @@ export default {
       lookups: '지금 검색: {looked} · 이전 확인에서: {kept}',
       stopped: '중지됨. 확인하지 않음: {count}.',
       failedHint:
-        '검색하지 못했습니다(Deezer가 응답하지 않았고 YouTube Music에 없음). 나중에 다시 확인하세요: {names}',
+        '검색하지 못했습니다(음악 서비스가 응답하지 않음). 나중에 다시 확인하세요: {names}',
       capped:
         '완성에 가장 가까운 {count}개만 표시합니다. 일부를 다운로드하거나 제외한 뒤 다시 확인하면 나머지가 표시됩니다.',
       none: '불완전한 앨범이 없습니다.',
@@ -4541,7 +4541,7 @@ export default {
         '서버에 ffmpeg가 설치되어 있지 않아 변환할 수 없습니다.',
       ai_not_running: 'AI 도우미가 꺼져 있습니다. 먼저 시작하세요.',
       albums_unreachable:
-        'Deezer와 YouTube Music 모두 연결할 수 없습니다. 여러 앨범을 연달아 찾지 못했습니다. 서버의 연결을 확인하고 다시 시도하세요.',
+        '음악 서비스에 연결할 수 없습니다. 여러 앨범을 연달아 찾지 못했습니다. 서버의 연결을 확인하고 다시 시도하세요.',
       doctor_busy: '닥터가 이미 작업 중입니다.',
       broken_no_ffmpeg:
         '서버에 ffmpeg가 설치되어 있지 않아 곡을 디코딩할 수 없습니다. 정밀 검사 옵션 없이 검사하세요.',
@@ -4909,7 +4909,9 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer가 공개 API를 닫았습니다',
-    body: '둘러보기, Finder, 차트는 대신 YouTube Music과 Apple Music을 사용합니다. Deezer 링크, Deezer 아티스트 감시, Deezer의 앨범 트랙 목록과 별점은 일시 중지되었습니다. 그 밖의 기능은 평소처럼 작동합니다.',
+    body: 'Downtify는 대신 YouTube Music, Apple Music, Spotify를 사용합니다. Deezer 링크, Deezer 재생목록, 별점은 일시 중지되었습니다. 그 밖의 기능은 평소처럼 작동합니다.',
+    links:
+      'Deezer가 공개 API를 닫아서 Deezer 링크를 더 이상 열 수 없습니다. 대신 Spotify나 YouTube Music 링크를 사용하거나 이름으로 검색하세요.',
     nextTry: 'Downtify가 {time}에 Deezer에 다시 요청합니다.',
     hide: '숨기기',
   },

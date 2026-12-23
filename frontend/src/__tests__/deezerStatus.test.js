@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { deezerNotice, hiddenSince, hideNotice } from '../lib/deezerStatus'
+import {
+  deezerNotice,
+  hiddenSince,
+  hideNotice,
+  sayLinksClosed,
+} from '../lib/deezerStatus'
+import { AVAILABLE_LOCALES, loadLocale } from '../i18n'
 
 const CLOSED = {
   closed: true,
@@ -59,5 +65,31 @@ describe('deezerNotice', () => {
     }
     expect(hiddenSince(broken)).toBe('')
     expect(() => hideNotice(CLOSED.since, broken)).not.toThrow()
+  })
+})
+
+describe('a Deezer link that no longer opens', () => {
+  const t = (key) => `<${key}>`
+  const failed = (status, data) => ({ response: { status, data } })
+
+  it('says so in the page’s language', () => {
+    const error = failed(410, { detail: 'Deezer has closed…' })
+    sayLinksClosed(error, t)
+    expect(error.response.data.detail).toBe('<deezerClosed.links>')
+  })
+
+  it('leaves every other failure as it is', () => {
+    const error = failed(404, { detail: 'Not found' })
+    sayLinksClosed(error, t)
+    expect(error.response.data.detail).toBe('Not found')
+    sayLinksClosed(failed(410, null), t)
+    sayLinksClosed(new Error('offline'), t)
+  })
+
+  it('has the message in every language', async () => {
+    for (const { code } of AVAILABLE_LOCALES) {
+      const { deezerClosed } = await loadLocale(code)
+      expect(deezerClosed.links, code).toMatch(/Spotify.*YouTube Music/)
+    }
   })
 })

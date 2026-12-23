@@ -22,6 +22,7 @@ from downtify.core.telemetry import json_log_blob, redact_sensitive_mapping
 from downtify.downloads.naming import file_name_key
 from downtify.integrations import spotify_companion
 from downtify.metadata import spotify_hashes, spotify_throttle
+from downtify.metadata.pacing import Pace
 from downtify.playlists import names as playlist_names
 from downtify.tagging.album_artist import album_artist_fields
 
@@ -1942,6 +1943,58 @@ def _anonymous_token() -> Optional[str]:
     with _token_lock:
         _token_cache = (token, expires)
     return token
+
+
+# A track as the web player's own client reads it: the only public answer
+# of Spotify's that carries the recording's ISRC.
+_TRACK_METADATA_URL = 'https://spclient.wg.spotify.com/metadata/4/track/{gid}'
+_BASE62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+_TRACK_ID = re.compile(r'^[0-9A-Za-z]{22}$')
+# Adding ISRCs to a whole library asks once per song: slowly, so Spotify
+# keeps answering everything else.
+_track_pace = Pace(1.0)
+
+
+def track_isrc(track_id: str) -> tuple[str, float]:
+    """``(isrc, seconds)`` of a Spotify track: the code its label gave the
+    recording (``''`` when Spotify has none) and its length.
+
+    Raises :class:`ValueError` when *track_id* isn't a Spotify id or
+    Spotify didn't answer.
+    """
+
+    if not _TRACK_ID.match(track_id):
+        raise ValueError('Not a Spotify track id')
+    token = _anonymous_token()
+    if not token:
+        raise ValueError('No anonymous Spotify token')
+    number = 0
+    for char in track_id:
+        number = number * len(_BASE62) + _BASE62.index(char)
+    _track_pace.wait()
+    try:
+        response = spotify_throttle.get(
+            _TRACK_METADATA_URL.format(gid=f'{number:032x}'),
+            params={'market': 'from_token'},
+            headers={
+                'Authorization': f'Bearer {token}',
+                'Accept': 'application/json',
+            },
+            timeout=15,
+        )
+        response.raise_for_status()
+        track = response.json()
+        codes = [
+            str(row.get('id') or '')
+            for row in track.get('external_id') or []
+            if row.get('type') == 'isrc'
+        ]
+        return (codes or [''])[0], float(track.get('duration') or 0) / 1000
+    except Exception as exc:
+        logger.opt(exception=True).debug(
+            'Spotify track metadata failed for {}', track_id
+        )
+        raise ValueError('Could not read the track from Spotify') from exc
 
 
 def _search_suggestion_items(text: str) -> list[Any]:

@@ -1431,7 +1431,7 @@ export default {
     download: { one: '下载 {count} 首歌曲', other: '下载 {count} 首歌曲' },
     notFound: 'Downtify 找不到这张专辑',
     notFoundBody:
-      'Deezer 和 YouTube Music 上都没有 {artist} 的《{album}》。你仍可以在 YouTube Music 上搜索其中的歌曲。',
+      'Downtify 查询的音乐服务都没有 {artist} 的《{album}》。你仍可以在 YouTube Music 上搜索其中的歌曲。',
     failed: '无法查找这张专辑',
   },
   artist: {
@@ -3875,8 +3875,7 @@ export default {
       },
       lookups: '本次查找：{looked} · 来自之前的检查：{kept}',
       stopped: '已停止。未检查：{count}。',
-      failedHint:
-        '无法查找（Deezer 没有响应，YouTube Music 也没有结果）；请稍后再检查：{names}',
+      failedHint: '无法查找（某个音乐服务没有响应）；请稍后再检查：{names}',
       capped:
         '只列出最接近完整的 {count} 张。下载或搁置一部分后，再检查一次即可看到其余的。',
       none: '没有不完整的专辑。',
@@ -4286,7 +4285,7 @@ export default {
       convert_no_ffmpeg: '服务器上没有安装 ffmpeg，因此无法转换。',
       ai_not_running: 'AI 助手未开启，请先启动。',
       albums_unreachable:
-        '无法连接 Deezer 和 YouTube Music：连续多张专辑查找失败。请检查服务器的网络连接后重试。',
+        '无法连接音乐服务：连续多张专辑查找失败。请检查服务器的网络连接后重试。',
       doctor_busy: '医生正在工作。',
       broken_no_ffmpeg:
         '服务器上未安装 ffmpeg，无法解码歌曲。请关闭彻底检查后再运行。',
@@ -4635,7 +4634,9 @@ export default {
   },
   deezerClosed: {
     title: 'Deezer 已关闭其公开 API',
-    body: '发现、Finder 和排行榜改用 YouTube Music 和 Apple Music。Deezer 链接、Deezer 艺人关注、来自 Deezer 的专辑曲目列表和星级评分已暂停。其他功能照常运行。',
+    body: 'Downtify 改用 YouTube Music、Apple Music 和 Spotify。Deezer 链接、Deezer 播放列表和星级评分已暂停。其他功能照常运行。',
+    links:
+      'Deezer 已关闭其公开 API，因此 Deezer 链接无法再打开。请改用 Spotify 或 YouTube Music 链接，或按名称搜索。',
     nextTry: 'Downtify 将在 {time} 再次询问 Deezer。',
     hide: '隐藏',
   },

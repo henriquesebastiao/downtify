@@ -8,6 +8,8 @@ import { restoreParams } from '/src/lib/backups'
 import { coverURL, fileURL, saveName } from '/src/lib/paths'
 import { seedSeenVersion } from '/src/lib/whatsNew'
 import { storedDeviceName } from '/src/lib/deviceName'
+import { sayLinksClosed } from '/src/lib/deezerStatus'
+import { t } from '/src/i18n'
 
 const API = axios.create({
   baseURL: `${config.PROTOCOL}//${config.BACKEND}:${config.PORT}${config.BASEURL}`,
@@ -34,6 +36,7 @@ API.interceptors.response.use(
     ) {
       for (const fn of forbiddenListeners) fn()
     }
+    sayLinksClosed(error, t)
     return Promise.reject(error)
   }
 )

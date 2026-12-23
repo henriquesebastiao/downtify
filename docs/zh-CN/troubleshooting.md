@@ -94,16 +94,24 @@ Downtify 以未登录状态读取 Spotify，就像 Spotify 自己的网页播放
 
 ## Deezer 功能停止工作
 
-Deezer 宣布将于 2027 年 1 月停止无账号应用访问其公开 API（`api.deezer.com`）。Downtify 无账号读取该 API，因此从那天起以下功能将停止工作：
+Deezer 宣布将于 2027 年 1 月停止无账号应用访问其公开 API（`api.deezer.com`）。Downtify 无账号读取该 API。从那天起，其他免费服务会自动接替它：
 
-- 粘贴的 Deezer 链接；
-- 艺人关注中的 Deezer 部分（YouTube Music 和 MusicBrainz 继续工作）以及来自 Deezer 的专辑曲目列表；
-- 从 Deezer 获取歌曲热度的星级评分；
-- Deemix 下载：它用你自己的 ARL 登录，但会先在公开 API 中查找歌曲。
+- 专辑的曲目列表（**补全专辑**和医生中的不完整的专辑）来自 Apple Music；Apple Music 没有该专辑时来自 YouTube Music；
+- 来自 Spotify 的歌曲，其 ISRC 取自 Spotify，其他歌曲取自 Apple Music，规则与之前相同：不确定时不写入；
+- 自身没有试听片段的歌曲，其 30 秒片段来自 Apple Music；
+- Deemix 用你自己的 Deemix 服务器的搜索来查找 Deezer 歌曲。
+
+以下功能会停止，因为没有其他服务知道 Deezer 链接指向什么，或一首歌在 Deezer 上有多受欢迎：
+
+- 粘贴的 Deezer 链接和关注的 Deezer 播放列表（已有的歌曲会保留）；
+- 艺人关注中的 Deezer 部分（YouTube Music 和 MusicBrainz 继续工作）；
+- 星级评分。
+
+Downtify 每秒最多询问 Apple Music 一次，因此大型音乐库中医生的首次检查比使用 Deezer 时更久：每张专辑一秒多一点。
 
 [发现](features/discover.md)、[Finder](features/finder.md) 和[排行榜](features/charts.md)会继续工作。它们会自动切换：搜索、艺人页面、相似艺人和专辑来自 YouTube Music；排行榜显示 Apple Music 在你浏览器语言所属国家播放最多的音乐，以及 YouTube Music 的热门艺人和播放列表。YouTube Music 没有唱片公司、流派和确切发行日期，因此专辑中不会显示这些内容。
 
-当 Deezer 连续两次回答需要登录时，Downtify 就认为其 API 已关闭。每个页面顶部会显示提示，**Deezer** [通知](features/notifications.md)只发送一次，这些功能会返回 `Deezer has closed its public API` 而不是空列表，艺人关注会跳过 Deezer，计划的星级评分运行会等待。之后 Downtify 每小时询问 Deezer 一次。一旦它回应，所有功能会自动恢复，通知会显示“answers again”。
+当 Deezer 连续两次回答需要登录时，Downtify 就认为其 API 已关闭。每个页面顶部会显示提示，**Deezer** [通知](features/notifications.md)只发送一次，Deezer 链接会说明为何无法再打开，艺人关注会跳过 Deezer，计划的星级评分运行会等待。之后 Downtify 每小时询问 Deezer 一次。一旦它回应，所有功能会自动恢复，通知会显示“answers again”。
 
 ## 提示“找不到与‘…’匹配的 YouTube 视频”
 

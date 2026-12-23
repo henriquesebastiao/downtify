@@ -117,6 +117,13 @@ def _scrape_web_token() -> str:
     return token_match.group(0)
 
 
+def forget_token() -> None:
+    """Read the public token again at the next request."""
+
+    with _token_lock:
+        _token_cache.update(token='', exp=0.0)
+
+
 def _current_token() -> str:
     with _token_lock:
         if _token_cache['token'] and _token_cache['exp'] > time.time() + 60:

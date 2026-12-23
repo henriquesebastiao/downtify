@@ -1538,7 +1538,7 @@ export default {
     download: { one: '{count} parçayı indir', other: '{count} parçayı indir' },
     notFound: 'Downtify bu albümü bulamadı',
     notFoundBody:
-      'Ne Deezer’da ne de YouTube Music’te {artist} sanatçısının {album} albümü var. Yine de parçalarını YouTube Music’te arayabilirsin.',
+      'Downtify’ın sorduğu müzik servislerinin hiçbirinde {artist} sanatçısının {album} albümü yok. Yine de parçalarını YouTube Music’te arayabilirsin.',
     failed: 'Bu albüm aranamadı',
   },
   artist: {
@@ -4142,7 +4142,7 @@ export default {
       lookups: 'Şimdi arandı: {looked} · Önceki kontrollerden: {kept}',
       stopped: 'Durduruldu. Kontrol edilmeyen: {count}.',
       failedHint:
-        'Aranamadı (Deezer yanıt vermedi ve YouTube Music’te bir şey yoktu); daha sonra yeniden kontrol edin: {names}',
+        'Aranamadı (bir müzik servisi yanıt vermedi); daha sonra yeniden kontrol edin: {names}',
       capped:
         'Tamamlanmaya en yakın {count} albüm listelendi. Bazılarını indirin ya da bir kenara bırakın, sonra kalanlar için yeniden kontrol edin.',
       none: 'Eksik albüm yok.',
@@ -4578,7 +4578,7 @@ export default {
         'Sunucuda ffmpeg kurulu değil, bu yüzden hiçbir şey dönüştürülemez.',
       ai_not_running: 'Yapay zekâ yardımcısı kapalı. Önce başlat.',
       albums_unreachable:
-        'Ne Deezer’e ne de YouTube Music’e ulaşılabildi: art arda birkaç albüm aranamadı. Sunucunun bağlantısını kontrol edip yeniden deneyin.',
+        'Müzik servislerine ulaşılamadı: art arda birkaç albüm aranamadı. Sunucunun bağlantısını kontrol edip yeniden deneyin.',
       doctor_busy: 'Doktor zaten çalışıyor.',
       broken_no_ffmpeg:
         'Sunucuda ffmpeg yüklü değil, bu yüzden şarkılar çözülemiyor. Kontrolü kapsamlı seçenek olmadan çalıştırın.',
@@ -4952,7 +4952,9 @@ export default {
   },
   deezerClosed: {
     title: "Deezer herkese açık API'sini kapattı",
-    body: 'Keşfet, Finder ve müzik listeleri onun yerine YouTube Music ve Apple Music kullanıyor. Deezer bağlantıları, Deezer üzerinden sanatçı takibi, Deezer’dan albüm parça listeleri ve yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.',
+    body: 'Downtify onun yerine YouTube Music, Apple Music ve Spotify kullanıyor. Deezer bağlantıları, Deezer çalma listeleri ve yıldız puanları duraklatıldı. Diğer her şey her zamanki gibi çalışıyor.',
+    links:
+      'Deezer herkese açık API’sini kapattığı için Deezer bağlantıları artık açılmıyor. Bunun yerine bir Spotify veya YouTube Music bağlantısı kullan ya da adıyla ara.',
     nextTry: "Downtify Deezer'a saat {time} sularında yeniden soracak.",
     hide: 'Gizle',
   },

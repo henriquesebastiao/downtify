@@ -28,3 +28,15 @@ export function hideNotice(since, storage = globalThis.sessionStorage) {
     // Private mode without storage: it stays hidden until a reload.
   }
 }
+
+/**
+ * A failed request for a Deezer link, once Deezer has closed its public
+ * API (the server answers 410, see downtify/web/app.py): the same message
+ * in the page's language, wherever the link was opened.
+ */
+export function sayLinksClosed(error, t) {
+  const answer = error?.response
+  if (answer?.status === 410 && answer.data?.detail) {
+    answer.data.detail = t('deezerClosed.links')
+  }
+}

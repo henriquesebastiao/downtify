@@ -228,6 +228,7 @@ import {
   trackKey,
 } from '/src/lib/albumCompletion'
 import { formatDuration } from '/src/lib/format'
+import { sourceName as nameOf } from '/src/lib/incompleteAlbums'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -266,9 +267,7 @@ const counts = computed(() => editionCounts(candidate.value))
 const options = computed(() =>
   editionOptions(result.value?.candidates || [], t)
 )
-const sourceName = computed(() =>
-  candidate.value?.source === 'youtube' ? 'YouTube Music' : 'Deezer'
-)
+const sourceName = computed(() => nameOf(candidate.value?.source))
 const rows = computed(() =>
   (candidate.value?.tracks || []).map((track, index) => {
     const key = trackKey(track, index)

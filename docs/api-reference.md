@@ -281,7 +281,7 @@ Resolve a pasted link to a single object describing what it points at — used b
 }
 ```
 
-`kind` is `track`, `album`, `playlist` or `artist`. A track or collection fills `tracks` (Spotify songs carry `preview_url`, their 30-second clip, or `""` — for a long playlist only the first tracks the embed lists have one; see [`GET /api/preview`](#get-apipreview) for the rest; Deezer songs carry Deezer's own clip); an artist fills `albums` with release summaries instead, and, for YouTube Music, `subtitle` carries the artist description (it is empty for Spotify and Deezer). A Spotify artist's releases come from the Spotify web player's discography query; if that stops resolving, a shorter list (every album, the latest singles) is returned instead, and `albums` is empty when both fail. YouTube Music and Deezer both have a real discography endpoint, so neither needs that fallback. An artist's songs come from [`GET /api/artists/top_songs/url`](#get-apiartiststop_songsurl). `400` for a URL that isn't a supported link, `404` when the link resolves to nothing (e.g. a handle that isn't an artist, or a Deezer id Deezer doesn't recognize), `502` when the upstream lookup fails.
+`kind` is `track`, `album`, `playlist` or `artist`. A track or collection fills `tracks` (Spotify songs carry `preview_url`, their 30-second clip, or `""` — for a long playlist only the first tracks the embed lists have one; see [`GET /api/preview`](#get-apipreview) for the rest; Deezer songs carry Deezer's own clip); an artist fills `albums` with release summaries instead, and, for YouTube Music, `subtitle` carries the artist description (it is empty for Spotify and Deezer). A Spotify artist's releases come from the Spotify web player's discography query; if that stops resolving, a shorter list (every album, the latest singles) is returned instead, and `albums` is empty when both fail. YouTube Music and Deezer both have a real discography endpoint, so neither needs that fallback. An artist's songs come from [`GET /api/artists/top_songs/url`](#get-apiartiststop_songsurl). `400` for a URL that isn't a supported link, `404` when the link resolves to nothing (e.g. a handle that isn't an artist, or a Deezer id Deezer doesn't recognize), `410` for a Deezer link once Deezer has [closed its public API](troubleshooting.md#deezer-features-stop-working), `502` when the upstream lookup fails.
 
 ---
 
@@ -1527,7 +1527,7 @@ Album tiles for **Library → Albums**: title, artist, year, added, duration, si
 
 ### `GET /api/library/albums/complete`
 
-**Complete album**: the songs a library album is missing. `?artist=&album=` name the album the way the Library groups it (its album artist and title, ignoring case). Downtify looks it up on Deezer — on YouTube Music when Deezer lists nothing or can't be reached — and answers with its editions, best pick first:
+**Complete album**: the songs a library album is missing. `?artist=&album=` name the album the way the Library groups it (its album artist and title, ignoring case). Downtify looks it up on Deezer — on YouTube Music when Deezer lists nothing or can't be reached, and on Apple Music (`"source": "applemusic"`) instead of Deezer once Deezer has [closed its public API](troubleshooting.md#deezer-features-stop-working) — and answers with its editions, best pick first:
 
 ```json
 {
@@ -3322,7 +3322,7 @@ A song's 30-second preview clip from Deezer, for a song without a `preview_url` 
 
 **Response:** `{ "preview_url": "https://cdnt-preview.dzcdn.net/…" }`
 
-Only a Deezer song by that artist with that title counts (both compared ignoring case and `(Live)`/`[Remastered]`/` - Radio Edit` style suffixes); `preview_url` is `""` when there's none. `503` when Deezer can't be reached or refuses (rate limit). The link is Deezer's own, short-lived — ask again rather than storing it.
+Only a Deezer song by that artist with that title counts (both compared ignoring case and `(Live)`/`[Remastered]`/` - Radio Edit` style suffixes); `preview_url` is `""` when there's none. `503` when Deezer can't be reached or refuses (rate limit). The link is Deezer's own, short-lived — ask again rather than storing it. Once Deezer has [closed its public API](troubleshooting.md#deezer-features-stop-working), the clip is Apple Music's (an `.m4a`), found the same way.
 
 ---
 
