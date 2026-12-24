@@ -2,18 +2,17 @@
 import axios from 'axios'
 import config from '/src/config.js'
 
-import { v4 as uuidv4 } from 'uuid'
-
 import { restoreParams } from '/src/lib/backups'
 import { coverURL, fileURL, saveName } from '/src/lib/paths'
 import { seedSeenVersion } from '/src/lib/whatsNew'
 import { storedDeviceName } from '/src/lib/deviceName'
+import { takeTabId } from '/src/lib/tabId'
 
 const API = axios.create({
   baseURL: `${config.PROTOCOL}//${config.BACKEND}:${config.PORT}${config.BASEURL}`,
 })
 
-const sessionID = uuidv4()
+const sessionID = takeTabId()
 
 // ── Sign-in: a 401 anywhere means this browser has to sign in; a 403
 // that something needs an admin is worth telling the user ─────────────
@@ -935,6 +934,16 @@ function getNowPlaying() {
 
 /** Tell the server what this tab plays (for the admins' Activity page). */
 function reportPlayback(report) {
+  if (report.state === 'stopped' && typeof fetch === 'function') {
+    // Said as the page closes: only a keepalive request outlives it, else
+    // the other devices would list this tab until the server forgets it.
+    return fetch(`${API.defaults.baseURL}/api/activity/playback`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(named(report)),
+    })
+  }
   return API.post('/api/activity/playback', named(report), { quiet: true })
 }
 

@@ -101,7 +101,7 @@
             <li
               v-for="row in members"
               :key="row.id"
-              class="flex items-center gap-1 px-2"
+              class="flex flex-wrap items-center gap-x-1 px-2"
             >
               <button
                 type="button"
@@ -128,14 +128,6 @@
                   </span>
                 </span>
               </button>
-              <DeviceVolume
-                v-if="volumeOf(row.id, row.self) !== null"
-                :name="row.name"
-                :level="volumeOf(row.id, row.self)"
-                class="w-20 shrink-0"
-                @input="setVolume(row.id, row.name, row.self, $event)"
-                @commit="deviceVolume.commit(row.id, row.self)"
-              />
               <UiIconButton
                 :icon="row.sounds ? 'volume' : 'volume-mute'"
                 toggle
@@ -148,6 +140,15 @@
                     : t('sync.soundOn', { device: row.name })
                 "
                 @click="sync.toggleOutput(row)"
+              />
+              <!-- On its own full-width line: a short slider is too coarse to aim. -->
+              <DeviceVolume
+                v-if="volumeOf(row.id, row.self) !== null"
+                :name="row.name"
+                :level="volumeOf(row.id, row.self)"
+                class="mb-1 mr-3 ml-9 basis-full"
+                @input="setVolume(row.id, row.name, row.self, $event)"
+                @commit="deviceVolume.commit(row.id, row.self)"
               />
             </li>
           </ul>
@@ -290,15 +291,15 @@
                   <p class="truncate text-xs text-muted">
                     {{ t('handoff.nothingPlaying') }}
                   </p>
+                  <DeviceVolume
+                    v-if="volumeOf(idle.id) !== null"
+                    :name="idle.label"
+                    :level="volumeOf(idle.id)"
+                    class="w-full"
+                    @input="setVolume(idle.id, idle.label, false, $event)"
+                    @commit="deviceVolume.commit(idle.id)"
+                  />
                 </div>
-                <DeviceVolume
-                  v-if="volumeOf(idle.id) !== null"
-                  :name="idle.label"
-                  :level="volumeOf(idle.id)"
-                  class="w-20 shrink-0"
-                  @input="setVolume(idle.id, idle.label, false, $event)"
-                  @commit="deviceVolume.commit(idle.id)"
-                />
               </li>
             </ul>
           </template>

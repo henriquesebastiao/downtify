@@ -261,6 +261,21 @@ def test_broadcast_drops_failed_clients_only():
     assert good.sent == ['{"x": 1}']
 
 
+def test_an_old_socket_closing_leaves_the_reloaded_page_connected():
+    manager = app_state.ConnectionManager()
+    old, new = _WS(), _WS()
+    manager._clients = {'tab': new}
+    manager._users = {'tab': 7}
+
+    assert manager.disconnect('tab', old) is False
+    assert manager._clients == {'tab': new}
+    assert manager._users == {'tab': 7}
+
+    assert manager.disconnect('tab', new) is True
+    assert not manager._clients
+    assert not manager._users
+
+
 def test_broadcast_keeps_a_client_that_reconnected_mid_send():
     manager = app_state.ConnectionManager()
     replacement = _WS()

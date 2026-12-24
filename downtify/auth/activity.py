@@ -437,14 +437,15 @@ def _session(key: str, entry: dict[str, Any], now: float) -> dict[str, Any]:
 
 def clean_volume(value: Any) -> Optional[float]:
     """The volume a player reports: a number from 0 (silent) to 1 (full),
-    kept to two decimals; ``None`` for anything else (a client that does
-    not say)."""
+    kept to four decimals (it is a gain: at a low level a hundredth is a
+    big step of the slider); ``None`` for anything else (a client that
+    does not say)."""
 
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     if not math.isfinite(value):
         return None
-    return round(min(1.0, max(0.0, float(value))), 2)
+    return round(min(1.0, max(0.0, float(value))), 4)
 
 
 def clean_queue(value: Any) -> Optional[dict[str, Any]]:

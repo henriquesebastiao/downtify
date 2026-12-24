@@ -188,13 +188,23 @@ class ConnectionManager:
         else:
             self._names.pop(client_id, None)
 
-    def disconnect(self, client_id: str) -> None:
+    def disconnect(
+        self, client_id: str, ws: Optional[WebSocket] = None
+    ) -> bool:
+        """Forget a client. With *ws*, only if that socket is still the
+        client's: a reloaded page is back under the same id, sometimes
+        before its old socket is seen to close. Whether it was forgotten."""
+
+        current = self._clients.get(client_id)
+        if ws is not None and current is not None and current is not ws:
+            return False
         self._clients.pop(client_id, None)
         self._labels.pop(client_id, None)
         self._names.pop(client_id, None)
         self._devices.pop(client_id, None)
         self._users.pop(client_id, None)
         self._admins.discard(client_id)
+        return True
 
     async def send_user(self, user_id: int, message: dict[str, Any]) -> None:
         """Send *message* to every socket of *user_id*."""

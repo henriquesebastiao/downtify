@@ -17,29 +17,32 @@ export function clampLevel(value) {
 /**
  * The volume scale. A level (what the player applies, stores and reports,
  * 0 to 1) is a *gain*; the sliders show a *position* (0 to 1) because the
- * ear hears loudness roughly logarithmically: with a linear slider the
- * first notch (1 %, -40 dB) is already loud and the whole lower half is
- * crowded. A power law gives the bottom of the bar room: gain = position^2.5.
+ * ear hears loudness logarithmically. The scale is even in decibels, so
+ * every pixel of a slider changes the loudness by the same amount, over the
+ * range that is heard: gain = 10^(-40 * (1 - position) / 20), 0 at the very
+ * start of the bar.
  *
- *   position   1 %      5 %      10 %     25 %    50 %    75 %    100 %
- *   gain       0.00001  0.00056  0.0032   0.031   0.177   0.487   1
- *   dB         -100     -65      -50      -30     -15     -6      0
+ *   position   0 %      1 %      10 %     25 %    50 %    75 %    100 %
+ *   gain       0        0.0105   0.016    0.032   0.1     0.316   1
+ *   dB         silent   -39.6    -36      -30     -20     -10     0
  *
- * (The cube, the other common choice, puts 10 % at -60 dB, which is silent
- * on most speakers: a third of the bar would do nothing.)
+ * (A power law, position^2.5, was used before: its steps grew towards the
+ * bottom, where one pixel was a jump, and below 15 % nothing was heard.)
  */
-export const VOLUME_CURVE = 2.5
+export const VOLUME_RANGE_DB = 40
 
 /** The gain (0 to 1) of a slider position (0 to 1). */
 export function gainFromSlider(position) {
   const p = clampLevel(position)
-  return p === null ? null : p ** VOLUME_CURVE
+  if (p === null || p === 0) return p
+  return 10 ** ((-VOLUME_RANGE_DB * (1 - p)) / 20)
 }
 
-/** The slider position (0 to 1) of a gain (0 to 1). */
+/** The slider position (0 to 1) of a gain (0 to 1); 0 below the range. */
 export function sliderFromGain(gain) {
   const g = clampLevel(gain)
-  return g === null ? null : g ** (1 / VOLUME_CURVE)
+  if (g === null || g === 0) return g
+  return Math.max(0, 1 + (20 * Math.log10(g)) / VOLUME_RANGE_DB)
 }
 
 /** A gain (0 to 1) as the whole percent its slider shows. */
@@ -50,7 +53,7 @@ export function volumePercent(level) {
 /** The gain a slider position (a percent) stands for. */
 export function levelFromPercent(percent) {
   const gain = gainFromSlider(Number(percent) / 100)
-  // 7 decimals: fine enough for the first notch (0.00001), short to send.
+  // 7 decimals: far finer than a notch, short to send.
   return gain === null ? null : Math.round(gain * 1e7) / 1e7
 }
 

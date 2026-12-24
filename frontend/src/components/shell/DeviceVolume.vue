@@ -8,7 +8,7 @@
     :value="percent"
     :aria-label="t('sync.volumeOf', { device: name })"
     :aria-valuetext="t('sync.volumeValue', { percent })"
-    class="h-6 min-w-0 cursor-pointer accent-accent"
+    class="h-8 min-w-0 cursor-pointer accent-accent"
     @input="$emit('input', levelFromPercent($event.target.value))"
     @change="$emit('commit')"
     @keyup.enter="$emit('commit')"
