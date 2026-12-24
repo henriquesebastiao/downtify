@@ -34,11 +34,11 @@ describe('volume levels', () => {
   })
 
   it('converts between a level and a slider percent', () => {
-    expect(volumePercent(0.177)).toBe(50)
+    expect(volumePercent(0.1)).toBe(50)
     expect(volumePercent(1)).toBe(100)
     expect(volumePercent(null)).toBe(0)
-    expect(levelFromPercent('50')).toBeCloseTo(0.1768, 4)
-    expect(levelFromPercent(1)).toBe(0.00001)
+    expect(levelFromPercent('50')).toBeCloseTo(0.1, 4)
+    expect(levelFromPercent(1)).toBeCloseTo(0.0105, 4)
     expect(levelFromPercent(150)).toBe(1)
     expect(levelFromPercent('x')).toBeNull()
   })
@@ -51,11 +51,11 @@ describe('volume levels', () => {
   })
 
   it('compares low levels on the slider, not on the gain', () => {
-    // 0.0003 and 0.03 are 0.01 apart in gain but 10 % of slider apart.
-    expect(settled(0.0003, 0.03)).toBe(false)
-    expect(settled(0.0003, 0.0003)).toBe(true)
+    // 0.012 and 0.02 are 0.008 apart in gain but 11 % of slider apart.
+    expect(settled(0.012, 0.02)).toBe(false)
+    expect(settled(0.012, 0.012)).toBe(true)
     // A device rounding to 4 decimals is still the same level.
-    expect(settled(0.0003, 0.0003 + 0.00004)).toBe(true)
+    expect(settled(0.012, 0.012 + 0.00004)).toBe(true)
     expect(settled(0, 0.00001)).toBe(true)
   })
 })
@@ -71,18 +71,22 @@ describe('the perceptual volume scale', () => {
     expect(sliderFromGain(null)).toBeNull()
   })
 
-  it('is increasing and gives the bottom of the bar room', () => {
+  it('is increasing, with the same step in decibels all along the bar', () => {
     let last = -1
     for (let p = 0; p <= 100; p += 1) {
       const gain = gainFromSlider(p / 100)
       expect(gain).toBeGreaterThan(last)
       last = gain
     }
-    // The first notch is very low, 10 % and 50 % are far below linear.
-    expect(gainFromSlider(0.01)).toBeLessThan(0.0001)
-    expect(gainFromSlider(0.01)).toBeGreaterThan(0)
-    expect(gainFromSlider(0.1)).toBeCloseTo(0.00316, 4)
-    expect(gainFromSlider(0.5)).toBeCloseTo(0.1768, 3)
+    const db = (p) => 20 * Math.log10(gainFromSlider(p / 100))
+    for (let p = 2; p <= 100; p += 1)
+      expect(db(p) - db(p - 1)).toBeCloseTo(0.4, 6)
+    expect(gainFromSlider(0.5)).toBeCloseTo(0.1, 6)
+  })
+
+  it('shows a level below the range at the start of the bar', () => {
+    expect(sliderFromGain(0.002)).toBe(0)
+    expect(volumeIcon(0.002)).toBe('volume-low')
   })
 
   it('comes back to the same percent for every notch', () => {
@@ -94,13 +98,13 @@ describe('the perceptual volume scale', () => {
 
   it('reads the level already saved (a gain) as a position', () => {
     // The default 0.85 saved before the scale stays 0.85 of gain.
-    expect(volumePercent(0.85)).toBe(94)
-    expect(volumePercent(0.05)).toBe(30)
+    expect(volumePercent(0.85)).toBe(96)
+    expect(volumePercent(0.05)).toBe(35)
   })
 
   it('steps by percent of slider and stays within 0..1', () => {
-    expect(volumePercent(stepLevel(0.1768, 5))).toBe(55)
-    expect(volumePercent(stepLevel(0.1768, -5))).toBe(45)
+    expect(volumePercent(stepLevel(0.1, 5))).toBe(55)
+    expect(volumePercent(stepLevel(0.1, -5))).toBe(45)
     expect(stepLevel(0, -5)).toBe(0)
     expect(stepLevel(1, 5)).toBe(1)
     expect(volumePercent(stepLevel(0, 5))).toBe(5)
@@ -109,9 +113,9 @@ describe('the perceptual volume scale', () => {
   it('picks the speaker icon from the slider position', () => {
     expect(volumeIcon(0)).toBe('volume-mute')
     expect(volumeIcon(0.5, true)).toBe('volume-mute')
-    // Gain 0.1 is far below half of the gain scale, but 40 % of the slider.
-    expect(volumeIcon(0.1)).toBe('volume-low')
-    // Gain 0.2 is 52 % of the slider: loud, though under 0.5 of gain.
+    // Gain 0.06 is 39 % of the slider.
+    expect(volumeIcon(0.06)).toBe('volume-low')
+    // Gain 0.2 is 65 % of the slider: loud, though under 0.5 of gain.
     expect(volumeIcon(0.2)).toBe('volume')
     expect(volumeIcon(1)).toBe('volume')
   })
@@ -171,10 +175,10 @@ describe('createVolumeSender', () => {
 describe('DeviceVolume', () => {
   it('names the device and says the level in percent', async () => {
     const html = await renderToString(
-      createSSRApp(DeviceVolume, { name: 'Pixel 8', level: 0.1768 })
+      createSSRApp(DeviceVolume, { name: 'Pixel 8', level: 0.1 })
     )
     expect(html).toContain('type="range"')
-    // A gain of 0.1768 is the middle of the slider.
+    // A gain of 0.1 is the middle of the slider.
     expect(html).toContain('value="50"')
     expect(html).toContain('max="100"')
     expect(html).toContain('Pixel 8')

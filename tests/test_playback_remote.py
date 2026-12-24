@@ -423,17 +423,17 @@ def test_the_volume_shows_in_the_sessions(client, sent):
     # An older client says nothing: no field.
     assert 'volume' not in session
 
-    _play(client, phone, volume=0.456)
+    _play(client, phone, volume=0.01234)
     [session] = client.get('/api/playback/sessions', headers=phone).json()
-    assert session['volume'] == 0.46
+    assert session['volume'] == 0.0123
     states = [m for _u, m in sent if m.get('type') == 'playback_state']
-    assert states[-1]['session']['volume'] == 0.46
+    assert states[-1]['session']['volume'] == 0.0123
 
     # A report without it keeps the last one; a bad one is ignored.
     _play(client, phone)
     _play(client, phone, volume='loud')
     [session] = client.get('/api/playback/sessions', headers=phone).json()
-    assert session['volume'] == 0.46
+    assert session['volume'] == 0.0123
 
     _play(client, phone, volume=7)
     [session] = client.get('/api/playback/sessions', headers=phone).json()
