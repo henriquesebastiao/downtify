@@ -219,6 +219,7 @@ const moreLinks = [
   { name: 'Charts', icon: 'trending', label: 'nav.charts' },
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
   { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
+  { name: 'Reports', icon: 'flag', label: 'nav.reports', admin: true },
   { name: 'Settings', icon: 'settings', label: 'nav.settings' },
 ]
 

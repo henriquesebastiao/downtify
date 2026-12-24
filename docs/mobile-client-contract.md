@@ -38,7 +38,7 @@ Build the address from the resolved host + `port`. Discovery is a convenience: a
   "require_sign_in": true,
   "capabilities": {
     "transcoding": { "available": true, "formats": ["aac", "mp3", "opus"], "bitrates": [96, 128, 160, 192, 256, 320] },
-    "signed_urls": true, "pairing": true, "password_sign_in": true, "podcasts": true, "discover": true, "lyrics": true, "library_sync": true, "playlist_editing": true, "playlist_delete": true
+    "signed_urls": true, "pairing": true, "password_sign_in": true, "podcasts": true, "discover": true, "lyrics": true, "library_sync": true, "playlist_editing": true, "playlist_delete": true, "reports": true
   }
 }
 ```
@@ -319,6 +319,35 @@ Several devices of the account can play the same song at the same time, in one r
 Only the account's own players can be grouped. See [`POST /api/playback/sync`](api-reference.md#post-apiplaybacksync) and the [`WS /api/ws`](api-reference.md#ws-apiws) frames.
 
 Podcast episodes: `PUT /api/podcasts/episodes/{id}/playback` with `{ "position_seconds", "played" }` (see the API reference), roughly every 10 s while playing and on pause.
+
+## Song reports
+
+Paired app users can report a problem with a library song. The server snapshots the song metadata at the time of the report, so a trashed track can still be reported.
+
+```http
+POST /api/v1/reports
+Authorization: Bearer <device token>
+Content-Type: application/json
+
+{
+  "track_id": "q0Zr3k…",
+  "reason": "wrong_song",
+  "note": "This plays a live version, not the studio track."
+}
+```
+
+`reason` is one of `wrong_song`, `wrong_lyrics`, `wrong_cover` or `other`. `note` is optional and clamped to 2000 characters.
+
+**Responses:**
+
+- `201 { "id": "…", "state": "open" }` — report created.
+- `200 { "id": "…", "state": "open" }` — an open report for the same (user, track, reason) already existed; the existing id is returned.
+- `404 { "detail": { "code": "track_not_found" } }` — unknown track id or a track the caller may not see.
+- `422` — invalid body (missing `track_id`, bad `reason`, note too long, etc.).
+- `429 { "detail": { "code": "too_many_open_reports" } }` — the user already has 200 open reports.
+- `429 { "detail": { "code": "too_many_reports" } }` with `Retry-After` — the same client IP has created 30 reports in the last hour (successful reports and unknown-track attempts both count).
+
+Admins see and close reports in the web app at **Library → Reports**; see [`/api/reports`](api-reference.md#reports).
 
 ## Error handling summary
 

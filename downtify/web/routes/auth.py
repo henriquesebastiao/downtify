@@ -169,6 +169,7 @@ def get_server_info() -> dict[str, Any]:
     )
     result['capabilities']['playlist_editing'] = True
     result['capabilities']['playlist_delete'] = True
+    result['capabilities']['reports'] = True
     return result
 
 

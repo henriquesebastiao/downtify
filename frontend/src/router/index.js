@@ -79,6 +79,12 @@ export const routes = [
     component: () => import('/src/views/TrashView.vue'),
   },
   {
+    // Song problem reports from paired apps, seen and closed by admins.
+    path: '/library/reports',
+    name: 'Reports',
+    component: () => import('/src/views/ReportsView.vue'),
+  },
+  {
     path: '/library/album',
     name: 'Album',
     component: () => import('/src/views/AlbumView.vue'),

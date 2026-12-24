@@ -4982,6 +4982,57 @@ Let automatic downloads fetch songs again. Nothing is downloaded by this.
 
 ---
 
+## Reports
+
+Song problem reports from paired apps, closed by admins in the web app at **Library → Reports**. See the [mobile client contract](mobile-client-contract.md#song-reports) for how apps send them.
+
+### `POST /api/v1/reports`
+
+Client. Report a problem with a library song. The server snapshots the song's title, artist, album and library path at insert.
+
+**Body:** `{ "track_id": "q0Zr3k…", "reason": "wrong_song", "note": "…" }`
+
+| Field | Type | Required | Description |
+| ----- | ---- | -------- | ----------- |
+| `track_id` | string | yes | The track id from [`GET /api/v1/library`](#get-apiv1library) |
+| `reason` | string | yes | `wrong_song`, `wrong_lyrics`, `wrong_cover` or `other` |
+| `note` | string | no | Optional details, sanitized and clamped to 2000 characters |
+
+**Responses:**
+
+- `201 { "id": "…", "state": "open" }` — created.
+- `200 { "id": "…", "state": "open" }` — duplicate of an existing open report for the same (user, track, reason); the existing id is returned.
+- `404 { "detail": { "code": "track_not_found" } }` — unknown track or not visible to this caller.
+- `422` — invalid body.
+- `429 { "detail": { "code": "too_many_open_reports" } }` — the user already has 200 open reports.
+- `429 { "detail": { "code": "too_many_reports" } }` with `Retry-After` — 30 reports from this client IP in the last hour.
+
+### `GET /api/reports`
+
+Admin. Cursor-paginated list of reports, newest first.
+
+| Parameter | Type | Required | Description |
+| ----- | ---- | -------- | ----------- |
+| `limit` | integer | no | 1–200, default 50 |
+| `before` | integer | no | Report id; returns entries older than this id |
+| `state` | string | no | `open`, `resolved` or `dismissed` |
+
+**Response:** `{ "entries": [{ "id", "track_id", "title", "artist", "album", "reason", "note", "state", "username", "device_name", "created_at", "resolved_at", "resolved_by_name" }], "next": <id or null> }`
+
+### `POST /api/reports/{report_id}/resolve`
+
+Admin. Mark a report as resolved.
+
+**Response:** `200` with the closed entry. `404 { "detail": { "code": "report_not_found" } }` for an unknown id. `409 { "detail": { "code": "already_closed" } }` if it is not open.
+
+### `POST /api/reports/{report_id}/dismiss`
+
+Admin. Mark a report as dismissed.
+
+**Response:** same codes and shape as [`POST /api/reports/{report_id}/resolve`](#post-apireportsreport_idresolve).
+
+---
+
 ## Mobile API (v1)
 
 What the apps use: everything by **track id**, which survives the file being moved or renamed. Versioned apart from the web app's routes (`api_version` in [`GET /api/server/info`](#get-apiserverinfo)). The flow is in the [mobile client contract](mobile-client-contract.md). All routes are in the client scope.

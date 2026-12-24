@@ -39,6 +39,7 @@ from downtify.integrations.navidrome_index import NavidromeIndex
 from downtify.library.album_editions import AlbumEditions
 from downtify.library.listing_store import LibraryListingStore
 from downtify.library.metadata_cache import LibraryMetadataCache
+from downtify.library.reports import Reports
 from downtify.library.sync import LibrarySync
 from downtify.library.track_index import TrackIndex
 from downtify.library.track_owners import TrackOwners
@@ -100,6 +101,7 @@ _LIBRARY_STORES: tuple[Callable[[Path], Any], ...] = (
     TrackOwners,
     StorageQuotas,
     UserFolders,
+    Reports,
     MusicVideos,
     LibraryVisibility,
     CompilationMarks,

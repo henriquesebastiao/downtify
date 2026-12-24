@@ -81,6 +81,7 @@ from downtify.library.paths_cache import (
     set_listing_refresh_fn,
     set_listing_refresh_gate,
 )
+from downtify.library.reports import Reports
 from downtify.library.sync import LibrarySync
 from downtify.library.track_index import TrackIndex
 from downtify.library.track_owners import TrackOwners
@@ -427,6 +428,8 @@ def _open_library_stores(
     app_state.state.storage_quotas = StorageQuotas(library_db)
     # Each account's own folder (downtify/library/user_folders.py).
     app_state.state.user_folders = UserFolders(library_db)
+    # Song problem reports from paired apps (downtify/library/reports.py).
+    app_state.state.reports = Reports(library_db)
     app_state.state.library_visibility = LibraryVisibility(library_db)
     app_state.state.traffic = TrafficCounters(library_db)
     # Albums an admin marked (or unmarked) as Various Artists by hand.

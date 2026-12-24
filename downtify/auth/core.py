@@ -1210,6 +1210,8 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_ALL, r'^/api/covers(/|$)', ADMIN),
         # Export diagnostics: server settings and logs, cleaned.
         (_ALL, r'^/api/diagnostics(/|$)', ADMIN),
+        # Song problem reports from paired apps, closed by admins.
+        (_ALL, r'^/api/reports(/|$)', ADMIN),
     ]
 ]
 

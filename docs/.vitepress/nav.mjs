@@ -73,6 +73,7 @@ export const NAV = [
       },
       { title: 'Storage & Usage', page: 'features/storage-usage.md' },
       { title: 'Music Trash', page: 'features/music-trash.md' },
+      { title: 'Song Reports', page: 'features/reports.md' },
       { title: 'Doctor', page: 'features/doctor.md' },
       { title: 'Maintenance', page: 'features/maintenance.md' },
     ],

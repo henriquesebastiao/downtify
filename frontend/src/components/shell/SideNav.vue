@@ -498,6 +498,13 @@ const items = [
   { name: 'Queue', icon: 'download', label: 'nav.queue' },
   { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
   {
+    name: 'Reports',
+    icon: 'flag',
+    label: 'nav.reports',
+    admin: true,
+    match: [],
+  },
+  {
     name: 'Discover',
     icon: 'sparkle',
     label: 'nav.discover',

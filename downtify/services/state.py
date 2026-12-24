@@ -65,6 +65,7 @@ from downtify.library.external_sync import (
 )
 from downtify.library.metadata_cache import LibraryMetadataCache
 from downtify.library.paths import slskd_dir_from_downloader
+from downtify.library.reports import Reports
 from downtify.library.sync import LibrarySync
 from downtify.library.track_index import (
     TrackIndex,
@@ -350,6 +351,9 @@ class AppState:
     # Each account's own folder in the music folder
     # (downtify/library/user_folders.py, issue #695).
     user_folders: Optional[UserFolders] = None
+    # Song problem reports from paired apps, seen and closed by admins
+    # (downtify/library/reports.py).
+    reports: Optional[Reports] = None
     library_visibility: Optional[LibraryVisibility] = None
     manual_playlist_owners: Optional[ManualPlaylistOwners] = None
     playlist_shares: Optional[PlaylistShares] = None

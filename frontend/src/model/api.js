@@ -507,6 +507,22 @@ function trashAllowDownload(ids) {
   return API.post('/api/v1/library/trash/allow-download', { ids })
 }
 
+function createReport(trackId, reason, note) {
+  return API.post('/api/v1/reports', { track_id: trackId, reason, note })
+}
+
+function listReports(params) {
+  return API.get('/api/reports', { params })
+}
+
+function resolveReport(id) {
+  return API.post(`/api/reports/${encodeURIComponent(id)}/resolve`)
+}
+
+function dismissReport(id) {
+  return API.post(`/api/reports/${encodeURIComponent(id)}/dismiss`)
+}
+
 function deleteDownloadsBatch(files) {
   return API.delete('/delete/batch', { data: { files } })
 }
@@ -1749,6 +1765,10 @@ export default {
   trashRetry,
   trashExclusions,
   trashAllowDownload,
+  createReport,
+  listReports,
+  resolveReport,
+  dismissReport,
   downloadExclusions,
   excludeDownload,
   resumeDownload,
