@@ -992,6 +992,12 @@ function updateMediaSession(track) {
 
 watch(shownTrack, (track) => updateMediaSession(track))
 
+/** Hand the system's media controls back to the player, after something
+ * else (the music quiz) held them. */
+function refreshMediaSession() {
+  updateMediaSession(shownTrack.value)
+}
+
 // Switched on mid-song: level the current one too (the equalizer ramps
 // to it), instead of waiting for the next.
 watch(normalizationEnabled, (on) => {
@@ -1149,6 +1155,7 @@ export function usePlayer() {
     toggleMute,
     setPlaybackRate,
     getAudio,
+    refreshMediaSession,
     setRateOverride,
     setFollowing,
     setRemoteView,

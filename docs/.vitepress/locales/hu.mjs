@@ -92,6 +92,7 @@ export default {
       'features/playback-normalization.md': 'Hangerő-normalizálás',
       'features/player.md': 'Beépített lejátszó',
       'features/liked-songs.md': 'Kedvelt számok',
+      'features/quiz.md': 'Zenei kvíz',
       'features/stats.md': 'Statisztika',
       'features/podcasts.md': 'Podcastok',
       'features/discover.md': 'Felfedezés',
