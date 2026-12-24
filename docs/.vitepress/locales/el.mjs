@@ -93,6 +93,7 @@ export default {
       'features/playback-normalization.md': 'Κανονικοποίηση έντασης',
       'features/player.md': 'Ενσωματωμένο πρόγραμμα αναπαραγωγής',
       'features/liked-songs.md': 'Αγαπημένα τραγούδια',
+      'features/quiz.md': 'Μουσικό κουίζ',
       'features/stats.md': 'Στατιστικά',
       'features/podcasts.md': 'Podcasts',
       'features/discover.md': 'Ανακάλυψη',

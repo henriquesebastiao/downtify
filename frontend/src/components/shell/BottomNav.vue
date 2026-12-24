@@ -218,6 +218,7 @@ const moreLinks = [
   { name: 'Podcasts', icon: 'mic', label: 'nav.podcasts' },
   { name: 'Charts', icon: 'trending', label: 'nav.charts' },
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
+  { name: 'Quiz', icon: 'quiz', label: 'nav.quiz' },
   { name: 'Maintenance', icon: 'gauge', label: 'nav.maintenance', admin: true },
   { name: 'Settings', icon: 'settings', label: 'nav.settings' },
 ]

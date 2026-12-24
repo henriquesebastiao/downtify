@@ -516,6 +516,7 @@ export default {
     slskdQualitySettings: 'slskd kalite ayarları',
   },
   nav: {
+    quiz: 'Bilgi yarışması',
     main: 'Ana',
     home: 'Ana sayfa',
     search: 'Ara',
@@ -4942,5 +4943,82 @@ export default {
       recheck_running: 'Bir yeniden kontrol zaten çalışıyor.',
       failed: 'Bir şeyler ters gitti.',
     },
+  },
+  quiz: {
+    title: 'Müzik yarışması',
+    subtitle:
+      'Çalma listelerinizden birindeki şarkıları tam ekranda tahmin edin.',
+    loading: 'Çalma listeleriniz yükleniyor…',
+    loadFailed: 'Çalma listeleri yüklenemedi.',
+    emptyTitle: 'Henüz çalma listesi yok',
+    emptyBody:
+      'Yarışma bir çalma listesindeki şarkıları çalar. Önce bir liste oluşturun veya indirin.',
+    openLibrary: 'Kitaplığı aç',
+    choosePlaylist: 'Çalma listesi',
+    searchPlaylists: 'Çalma listesi ara',
+    noMatch: 'Eşleşen çalma listesi yok.',
+    mode: 'Oyun modu',
+    classic: {
+      name: 'Klasik',
+      description:
+        'Şarkı {listenSeconds} sn çalar, ardından {revealSeconds} sn daha çalmayı sürdürürken cevap görünür.',
+    },
+    expert: {
+      name: 'Uzman',
+      description:
+        'İlk {introSeconds} sn’yi duyarsınız, sonra {thinkSeconds} sn sessizlik olur. Şarkı ortasından cevapla birlikte {revealSeconds} sn boyunca geri döner.',
+    },
+    settings: 'Ayarlar',
+    durations: {
+      listenSeconds: 'Dinleme süresi',
+      introSeconds: 'Duyulan giriş',
+      thinkSeconds: 'Düşünme süresi',
+      revealSeconds: 'Cevabın gösterilme süresi',
+    },
+    seconds: '{count} sn',
+    hints: 'İpuçları',
+    hintsHelp:
+      'Klasik modda dinleme süresinin %25’inden itibaren şarkı adı, %50’sinden itibaren de sanatçı yavaş yavaş netleşir.',
+    count: 'Şarkı sayısı',
+    all: 'Tümü',
+    launch: 'Yarışmayı başlat',
+    pickFirst: 'Başlamak için bir çalma listesi seçin.',
+    loadingSongs: 'Şarkılar yükleniyor…',
+    songsFailed: 'Şarkılar yüklenemedi.',
+    noSongs: 'Bu listede çalınabilecek şarkı yok.',
+    ready: {
+      one: '{count} şarkı hazır',
+      other: '{count} şarkı hazır',
+    },
+    round: 'Şarkı {current} / {total}',
+    quit: 'Yarışmadan çık',
+    fullscreen: 'Tam ekran',
+    state: {
+      listening: 'Dinleyin…',
+      think: 'Sessizlik, düşünün!',
+      answer: 'Cevap',
+      paused: 'Duraklatıldı',
+      blocked: 'Sesi başlatmak için Sürdür’e dokunun',
+      loading: 'Şarkı yükleniyor…',
+    },
+    secondsLeft: {
+      one: '{count} saniye kaldı',
+      other: '{count} saniye kaldı',
+    },
+    pause: 'Duraklat',
+    resume: 'Sürdür',
+    showAnswer: 'Cevabı göster',
+    nextSong: 'Sonraki şarkı',
+    unmute: 'Sesi aç',
+    finished: 'Yarışma bitti!',
+    played: {
+      one: '{count} şarkı çalındı',
+      other: '{count} şarkı çalındı',
+    },
+    replay: 'Tekrar oyna',
+    back: 'Geri',
+    errorTitle: 'Yarışma durdu',
+    errorBody:
+      'Art arda birkaç şarkı çalınamadı. Bağlantınızı ve dosyalarınızı kontrol edin.',
   },
 }

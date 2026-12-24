@@ -92,6 +92,7 @@ export default {
       'features/playback-normalization.md': 'Normalización del volumen',
       'features/player.md': 'Reproductor integrado',
       'features/liked-songs.md': 'Canciones que me gustan',
+      'features/quiz.md': 'Quiz musical',
       'features/stats.md': 'Estadísticas',
       'features/podcasts.md': 'Podcasts',
       'features/discover.md': 'Descubrir',

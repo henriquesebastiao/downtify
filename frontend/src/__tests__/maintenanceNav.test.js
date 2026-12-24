@@ -91,6 +91,7 @@ async function render(component, path) {
       { path: '/podcasts', name: 'Podcasts', component: page },
       { path: '/charts', name: 'Charts', component: page },
       { path: '/similar', name: 'Similar', component: page },
+      { path: '/quiz', name: 'Quiz', component: page },
       { path: '/settings', name: 'Settings', component: page },
     ],
   })

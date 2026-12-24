@@ -125,6 +125,7 @@ export const NAV = [
         page: 'features/playback-normalization.md',
       },
       { title: 'Liked Songs', page: 'features/liked-songs.md' },
+      { title: 'Music quiz', page: 'features/quiz.md' },
       { title: 'Stats', page: 'features/stats.md' },
       { title: 'Podcasts', page: 'features/podcasts.md' },
       { title: 'Mobile Apps', page: 'features/mobile-apps.md' },

@@ -526,6 +526,7 @@ export default {
     slskdQualitySettings: 'Ajustes de calidad de slskd',
   },
   nav: {
+    quiz: 'Quiz',
     main: 'Principal',
     home: 'Inicio',
     search: 'Buscar',
@@ -5006,5 +5007,82 @@ export default {
       recheck_running: 'Ya hay una nueva comprobación en marcha.',
       failed: 'Algo salió mal.',
     },
+  },
+  quiz: {
+    title: 'Quiz musical',
+    subtitle:
+      'Adivina las canciones de una de tus listas, a pantalla completa.',
+    loading: 'Cargando tus listas…',
+    loadFailed: 'No se pudieron cargar las listas.',
+    emptyTitle: 'Aún no hay listas',
+    emptyBody:
+      'El quiz reproduce las canciones de una lista. Primero crea o descarga una.',
+    openLibrary: 'Abrir la biblioteca',
+    choosePlaylist: 'Lista de reproducción',
+    searchPlaylists: 'Buscar listas',
+    noMatch: 'Ninguna lista coincide.',
+    mode: 'Modo de juego',
+    classic: {
+      name: 'Clásico',
+      description:
+        'La canción suena durante {listenSeconds} s y después aparece la respuesta mientras sigue sonando {revealSeconds} s.',
+    },
+    expert: {
+      name: 'Experto',
+      description:
+        'Oyes los primeros {introSeconds} s y luego hay silencio durante {thinkSeconds} s. La canción vuelve desde la mitad con la respuesta durante {revealSeconds} s.',
+    },
+    settings: 'Ajustes',
+    durations: {
+      listenSeconds: 'Tiempo de escucha',
+      introSeconds: 'Inicio que se oye',
+      thinkSeconds: 'Tiempo para pensar',
+      revealSeconds: 'Respuesta en pantalla',
+    },
+    seconds: '{count} s',
+    hints: 'Pistas',
+    hintsHelp:
+      'En Clásico, el título se va enfocando a partir del 25 % del tiempo de escucha y el artista a partir del 50 %.',
+    count: 'Número de canciones',
+    all: 'Todas',
+    launch: 'Empezar el quiz',
+    pickFirst: 'Elige una lista para empezar.',
+    loadingSongs: 'Cargando las canciones…',
+    songsFailed: 'No se pudieron cargar las canciones.',
+    noSongs: 'Esta lista no tiene ninguna canción que se pueda reproducir.',
+    ready: {
+      one: '{count} canción lista',
+      other: '{count} canciones listas',
+    },
+    round: 'Canción {current} / {total}',
+    quit: 'Salir del quiz',
+    fullscreen: 'Pantalla completa',
+    state: {
+      listening: 'Escucha…',
+      think: 'Silencio, ¡piensa!',
+      answer: 'La respuesta',
+      paused: 'En pausa',
+      blocked: 'Toca Reanudar para activar el sonido',
+      loading: 'Cargando la canción…',
+    },
+    secondsLeft: {
+      one: 'Queda {count} segundo',
+      other: 'Quedan {count} segundos',
+    },
+    pause: 'Pausar',
+    resume: 'Reanudar',
+    showAnswer: 'Mostrar la respuesta',
+    nextSong: 'Siguiente canción',
+    unmute: 'Activar el sonido',
+    finished: '¡Quiz terminado!',
+    played: {
+      one: '{count} canción reproducida',
+      other: '{count} canciones reproducidas',
+    },
+    replay: 'Jugar otra vez',
+    back: 'Volver',
+    errorTitle: 'El quiz se ha detenido',
+    errorBody:
+      'No se pudieron reproducir varias canciones seguidas. Comprueba tu conexión y tus archivos.',
   },
 }

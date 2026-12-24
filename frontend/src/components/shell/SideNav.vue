@@ -523,6 +523,7 @@ const items = [
   },
   { name: 'Charts', icon: 'trending', label: 'nav.charts' },
   { name: 'Similar', icon: 'wand', label: 'nav.similar' },
+  { name: 'Quiz', icon: 'quiz', label: 'nav.quiz' },
 ]
 
 // Maintenance is the admins' page.

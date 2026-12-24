@@ -160,6 +160,12 @@ export const routes = [
     component: () => import('/src/views/SimilarView.vue'),
   },
   {
+    // The music quiz (blind test) on a Library playlist (`?playlist=`).
+    path: '/quiz',
+    name: 'Quiz',
+    component: () => import('/src/views/QuizView.vue'),
+  },
+  {
     // The Doctor moved from Settings to its Maintenance section.
     path: '/settings/doctor',
     redirect: { name: 'Maintenance', hash: '#doctor' },
