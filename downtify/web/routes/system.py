@@ -26,7 +26,6 @@ from fastapi import (
     Depends,
     Query,
     WebSocket,
-    WebSocketDisconnect,
 )
 from fastapi.responses import JSONResponse
 from loguru import logger
@@ -110,8 +109,8 @@ async def websocket_endpoint(
             await playback_sync.handle_message(
                 client_id, user_id, await ws.receive_text()
             )
-    except WebSocketDisconnect:
-        state.connections.disconnect(client_id)
     except Exception:
-        state.connections.disconnect(client_id)
-    await playback_sync.socket_closed(client_id, user_id)
+        # A closed socket (WebSocketDisconnect) or a broken one.
+        pass
+    if state.connections.disconnect(client_id, ws):
+        await playback_sync.socket_closed(client_id, user_id)
