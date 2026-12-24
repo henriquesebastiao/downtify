@@ -122,7 +122,7 @@
 // Song problem reports from paired apps, seen and closed by admins.
 import { ref, watch } from 'vue'
 
-import PageHeader from '/src/components/shell/PageHeader.vue'
+import PageHeader from '/src/components/library/PageHeader.vue'
 import UiBadge from '/src/components/ui/UiBadge.vue'
 import UiButton from '/src/components/ui/UiButton.vue'
 import UiEmpty from '/src/components/ui/UiEmpty.vue'
