@@ -336,18 +336,19 @@ Content-Type: application/json
 }
 ```
 
-`reason` is one of `wrong_song`, `wrong_lyrics`, `wrong_cover` or `other`. `note` is optional and clamped to 2000 characters.
+`reason` is one of `wrong_song`, `wrong_lyrics`, `wrong_cover` or `other`. `note` is optional and clamped to 2000 characters after stripping control and Unicode format characters.
 
 **Responses:**
 
 - `201 { "id": "…", "state": "open" }` — report created.
 - `200 { "id": "…", "state": "open" }` — an open report for the same (user, track, reason) already existed; the existing id is returned.
+- `401` — not signed in or the credential is a signed URL / ticket (reports must come from a paired app or browser session).
 - `404 { "detail": { "code": "track_not_found" } }` — unknown track id or a track the caller may not see.
 - `422` — invalid body (missing `track_id`, bad `reason`, note too long, etc.).
 - `429 { "detail": { "code": "too_many_open_reports" } }` — the user already has 200 open reports.
-- `429 { "detail": { "code": "too_many_reports" } }` with `Retry-After` — the same client IP has created 30 reports in the last hour (successful reports and unknown-track attempts both count).
+- `429 { "detail": { "code": "too_many_reports" } }` with `Retry-After` — the same client IP has created 30 reports in the last hour (successful reports, duplicates and unknown-track attempts all count).
 
-Admins see and close reports in the web app at **Library → Reports**; see [`/api/reports`](api-reference.md#reports).
+Admins see and close reports in the web app at **Library → Reports**; see [`/api/reports`](api-reference.md#reports). Resolved reports are kept indefinitely; dismissed reports are capped at 5000 rows, oldest first.
 
 ## Error handling summary
 

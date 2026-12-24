@@ -5002,10 +5002,11 @@ Client. Report a problem with a library song. The server snapshots the song's ti
 
 - `201 { "id": "…", "state": "open" }` — created.
 - `200 { "id": "…", "state": "open" }` — duplicate of an existing open report for the same (user, track, reason); the existing id is returned.
+- `401` — not signed in, or signed via a signed URL / ticket (reports must come from a paired app or browser session).
 - `404 { "detail": { "code": "track_not_found" } }` — unknown track or not visible to this caller.
 - `422` — invalid body.
 - `429 { "detail": { "code": "too_many_open_reports" } }` — the user already has 200 open reports.
-- `429 { "detail": { "code": "too_many_reports" } }` with `Retry-After` — 30 reports from this client IP in the last hour.
+- `429 { "detail": { "code": "too_many_reports" } }` with `Retry-After` — 30 reports from this client IP in the last hour (successful reports, duplicates and unknown-track attempts all count).
 
 ### `GET /api/reports`
 
@@ -5029,7 +5030,7 @@ Admin. Mark a report as resolved.
 
 Admin. Mark a report as dismissed.
 
-**Response:** same codes and shape as [`POST /api/reports/{report_id}/resolve`](#post-apireportsreport_idresolve).
+**Response:** same codes and shape as [`POST /api/reports/{report_id}/resolve`](#post-apireportsreport_idresolve). Dismissed reports are retained up to 5000 rows; older dismissed reports are deleted when new ones are dismissed to cap table growth. Resolved reports are kept indefinitely.
 
 ---
 

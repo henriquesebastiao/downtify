@@ -5,17 +5,28 @@ from __future__ import annotations
 import contextlib
 import re
 import threading
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
 from downtify.core.db.config import Dialect
 from downtify.core.db.core import Connection, Database, as_database
-from downtify.core.db.dialect import insert_returning_id, insertion_order_col
+from downtify.core.db.dialect import insert_returning_id
 
 MAX_NOTE_LENGTH = 2000
+MAX_OPEN_REPORTS_PER_USER = 200
+MAX_DISMISSED_RETENTION = 5000
 _REPORT_REASONS = {'wrong_song', 'wrong_lyrics', 'wrong_cover', 'other'}
 _REPORT_STATES = {'open', 'resolved', 'dismissed'}
+
+
+class TooManyOpenReports(Exception):
+    """Raised when a user already has the maximum open reports."""
+
+
+class ReportNotFound(Exception):
+    """Raised when a report id does not exist."""
 
 
 def _now_iso() -> str:
@@ -28,7 +39,11 @@ def _sanitize_note(note: str) -> str:
     text = str(note or '').strip()
     text = re.sub(r'[\r\n\t]+', ' ', text)
     text = ''.join(
-        c for c in text if ord(c) >= 32 and ord(c) != 127
+        c
+        for c in text
+        if ord(c) >= 32
+        and ord(c) != 127
+        and unicodedata.category(c) not in {'Cc', 'Cf', 'Cs'}
     )
     text = re.sub(r'\s+', ' ', text).strip()
     return text[:MAX_NOTE_LENGTH]
@@ -137,6 +152,13 @@ class Reports:
                     'state': str(existing['state']),
                     'duplicate': True,
                 }
+            count_row = conn.execute(
+                'SELECT COUNT(*) AS n FROM song_reports '
+                'WHERE user_id = ? AND state = ?',
+                (user_id, 'open'),
+            ).fetchone()
+            if int(count_row['n']) >= MAX_OPEN_REPORTS_PER_USER:
+                raise TooManyOpenReports()
             new_id = insert_returning_id(
                 conn,
                 """INSERT INTO song_reports
@@ -185,12 +207,12 @@ class Reports:
             where.append('id < ?')
             params.append(int(before))
         sql_where = f"WHERE {' AND '.join(where)}" if where else ''
-        order_col = insertion_order_col(self.db.dialect)
+        order_by = 'id' if self.db.dialect is not Dialect.SQLITE else 'rowid'
 
         def _fetch(conn: Connection) -> dict[str, Any]:
             rows = conn.execute(
                 f'SELECT * FROM song_reports {sql_where} '
-                f'ORDER BY {order_col} DESC LIMIT ?',
+                f'ORDER BY {order_by} DESC LIMIT ?',
                 (*params, limit + 1),
             ).fetchall()
             entries = [dict(row) for row in rows[:limit]]
@@ -207,23 +229,26 @@ class Reports:
         state: str,
         resolver_id: int,
         resolver_name: str,
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any]:
         """Resolve or dismiss a report.
 
         Returns a marker ``{'already_closed': True}`` when the report is
         not open; returns the closed row otherwise.
+
+        After dismissing, the oldest dismissed reports beyond
+        ``MAX_DISMISSED_RETENTION`` are deleted to cap table growth.
         """
 
         state = self._valid_state(state)
         resolver_id = int(resolver_id or 0)
         resolver_name = str(resolver_name or '').strip()
 
-        def _update(conn: Connection) -> Optional[dict[str, Any]]:
+        def _update(conn: Connection) -> dict[str, Any]:
             row = conn.execute(
                 'SELECT * FROM song_reports WHERE id = ?', (int(report_id),)
             ).fetchone()
             if row is None:
-                return None
+                raise ReportNotFound()
             if str(row['state']) != 'open':
                 return {'already_closed': True}
             conn.execute(
@@ -236,6 +261,9 @@ class Reports:
             updated = conn.execute(
                 'SELECT * FROM song_reports WHERE id = ?', (int(report_id),)
             ).fetchone()
+            assert updated is not None
+            if state == 'dismissed':
+                self._trim_dismissed(conn)
             return dict(updated)
 
         return self.db.run(_update, lock=True)
@@ -252,3 +280,48 @@ class Reports:
             return int(row['n'])
 
         return self.db.run(_count)
+
+    def _trim_dismissed(self, conn: Connection) -> None:
+        """Keep at most ``MAX_DISMISSED_RETENTION`` dismissed reports."""
+
+        total_row = conn.execute(
+            'SELECT COUNT(*) AS n FROM song_reports WHERE state = ?',
+            ('dismissed',),
+        ).fetchone()
+        excess = int(total_row['n']) - MAX_DISMISSED_RETENTION
+        if excess <= 0:
+            return
+        if self.db.dialect is Dialect.POSTGRES:
+            conn.execute(
+                """DELETE FROM song_reports
+                   WHERE id IN (
+                       SELECT sr.id FROM song_reports sr
+                       WHERE sr.state = 'dismissed'
+                       ORDER BY sr.id ASC
+                       LIMIT ?
+                   )""",
+                (excess,),
+            )
+        else:
+            conn.execute(
+                """DELETE FROM song_reports
+                   WHERE id IN (
+                       SELECT id FROM song_reports
+                       WHERE state = 'dismissed'
+                       ORDER BY id ASC
+                       LIMIT ?
+                   )""",
+                (excess,),
+            )
+
+    def delete_all_for_user(self, user_id: int) -> int:
+        """Delete every report for *user_id*."""
+
+        def _delete(conn: Connection) -> int:
+            cur = conn.execute(
+                'DELETE FROM song_reports WHERE user_id = ?',
+                (int(user_id or 0),),
+            )
+            return int(cur.rowcount)
+
+        return self.db.run(_delete, lock=True)

@@ -8,14 +8,14 @@ from typing import Any, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from starlette.requests import Request as StarletteRequest
 
 from downtify.auth.core import (
-    Principal,
     RateLimiter,
     client_ip,
     trusted_proxies_from_env,
 )
+from downtify.library.reports import ReportNotFound as ReportStoreNotFound
+from downtify.library.reports import TooManyOpenReports
 from downtify.services import access
 from downtify.services import state as app_state
 from downtify.web import deps
@@ -81,35 +81,7 @@ def _track_row(
         raise HTTPException(
             status_code=404, detail={'code': 'track_not_found'}
         )
-    principal = deps.principal_of(request)
-    visibility_request = request
-    if (
-        principal is not None
-        and principal.kind == 'signed'
-        and app_state.state.auth
-    ):
-        device = app_state.state.auth.get_device(principal.device_id)
-        if device is None or device.get('revoked_at'):
-            raise HTTPException(
-                status_code=404, detail={'code': 'track_not_found'}
-            )
-        user_id = int(device.get('user_id') or 0)
-        user = app_state.state.auth.users.get(user_id)
-        if user is None:
-            raise HTTPException(
-                status_code=404, detail={'code': 'track_not_found'}
-            )
-        state = dict(request.scope.get('state') or {})
-        state['principal'] = Principal(
-            'signed',
-            principal.scope,
-            principal.device_id,
-            user_id,
-            device.get('username') or user.get('username') or '',
-            user.get('role') or '',
-        )
-        visibility_request = StarletteRequest({**request.scope, 'state': state})
-    if not access.filter_paths_for_request([row['file']], visibility_request):
+    if not access.filter_paths_for_request([row['file']], request):
         raise HTTPException(
             status_code=404, detail={'code': 'track_not_found'}
         )
@@ -130,6 +102,10 @@ async def create_report(
     principal = deps.principal_of(request)
     if principal is None or not principal.user_id:
         raise HTTPException(status_code=401, detail='Unauthorized')
+    # Reports must come from a real paired app or browser session, not a
+    # signed URL / ticket.
+    if principal.kind not in {'device', 'session'}:
+        raise HTTPException(status_code=401, detail='Unauthorized')
 
     ip = _client_ip(request)
     retry_after = _report_limiter.retry_after(ip)
@@ -141,38 +117,43 @@ async def create_report(
         )
 
     store = _reports_store()
-    open_count = await asyncio.to_thread(
-        store.open_count_for_user, principal.user_id
-    )
-    if open_count >= MAX_OPEN_REPORTS_PER_USER:
-        raise HTTPException(
-            status_code=429,
-            detail={'code': 'too_many_open_reports'},
-        )
 
     try:
-        row = _track_row(body.track_id, request)
+        row = await asyncio.to_thread(_track_row, body.track_id, request)
     except HTTPException:
         # Rate-limit failed lookups too, so enumeration costs something.
         _report_limiter.fail(ip)
         raise
 
-    result = await asyncio.to_thread(
-        store.create,
-        track_id=body.track_id,
-        file=str(row.get('file') or ''),
-        title=str(row.get('title') or ''),
-        artist=str(row.get('artist') or ''),
-        album=str(row.get('album') or ''),
-        reason=body.reason,
-        note=body.note,
-        user_id=principal.user_id,
-        username=principal.username,
-        device_id=principal.device_id,
-        device_name='',
-    )
+    device_name = ''
+    if principal.device_id and app_state.state.auth:
+        device = app_state.state.auth.get_device(principal.device_id)
+        if device is not None:
+            device_name = str(device.get('name') or '')
+
+    try:
+        result = await asyncio.to_thread(
+            store.create,
+            track_id=body.track_id,
+            file=str(row.get('file') or ''),
+            title=str(row.get('title') or ''),
+            artist=str(row.get('artist') or ''),
+            album=str(row.get('album') or ''),
+            reason=body.reason,
+            note=body.note,
+            user_id=principal.user_id,
+            username=principal.username,
+            device_id=principal.device_id,
+            device_name=device_name,
+        )
+    except TooManyOpenReports:
+        raise HTTPException(
+            status_code=429,
+            detail={'code': 'too_many_open_reports'},
+        )
 
     if result.get('duplicate'):
+        _report_limiter.fail(ip)
         return JSONResponse(
             status_code=200, content={'id': result['id'], 'state': result['state']}
         )
@@ -221,10 +202,11 @@ async def _close_report(
     resolver_id = int(getattr(principal, 'user_id', 0) or 0)
     resolver_name = str(getattr(principal, 'username', '') or '')
     store = _reports_store()
-    result = await asyncio.to_thread(
-        store.close, report_id, state, resolver_id, resolver_name
-    )
-    if result is None:
+    try:
+        result = await asyncio.to_thread(
+            store.close, report_id, state, resolver_id, resolver_name
+        )
+    except ReportStoreNotFound:
         raise HTTPException(status_code=404, detail={'code': 'report_not_found'})
     if result.get('already_closed'):
         raise HTTPException(

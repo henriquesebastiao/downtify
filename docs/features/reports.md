@@ -17,7 +17,7 @@ From the app, a user chooses a reason and adds an optional note:
 | `wrong_cover` | The cover art is wrong |
 | `other` | Anything else |
 
-Notes are sanitized on the server: stripped, control characters removed, collapsed to a single line and clamped to 2000 characters.
+Notes are sanitized on the server: stripped, control characters and Unicode format/control characters (bidi overrides, zero-width spaces, BOM, surrogates) removed, collapsed to a single line and clamped to 2000 characters.
 
 ## Reporting a song
 
@@ -54,3 +54,5 @@ Closing a report records who closed it and when. A report that is already closed
 ## Storage
 
 Reports live in the library database (`downtify_library.db` on SQLite, migrated on PostgreSQL). They are not tied to the music file, so a trashed track can still be reported and its report stays visible after the file is gone.
+
+Resolved reports are kept indefinitely so admins can see historical fixes. Dismissed reports are capped: when a report is dismissed, the oldest dismissed reports beyond **5000** are deleted automatically to prevent unbounded table growth.
