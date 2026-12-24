@@ -2902,6 +2902,9 @@ export default {
     lyricsNeteaseHint: 'Catálogo grande, normalmente sincronizado',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Catálogo grande, sincronizadas',
+    lyricsPreferSynced: 'Preferir letras sincronizadas',
+    lyricsPreferSyncedHint:
+      'Pergunta a todos os provedores por letras com marcação de tempo e só usa a letra simples quando nenhum tem. Melhorar biblioteca também passa a rever faixas só com letra simples e a substitui quando encontra uma sincronizada.',
     lyricsSyncedOnly: 'Só letras sincronizadas',
     lyricsSyncedOnlyHint:
       'Ignora letras sem marcação de tempo e pergunta ao próximo provedor. Melhorar biblioteca passa a contar faixas só com letra simples como sem letra. A letra sincronizada então a substitui, também nas tags do próprio arquivo.',

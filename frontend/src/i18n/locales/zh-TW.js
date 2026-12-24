@@ -2733,6 +2733,9 @@ export default {
     lyricsNeteaseHint: '曲庫龐大，通常有時間同步歌詞',
     lyricsKugou: '酷狗音樂',
     lyricsKugouHint: '曲庫大，逐行同步',
+    lyricsPreferSynced: '優先同步歌詞',
+    lyricsPreferSyncedHint:
+      '先向所有來源尋找帶時間軸的歌詞，都沒有時才使用純文字歌詞。「升級音樂庫」也會重新檢查只有純文字歌詞的歌曲，找到同步歌詞後取代。',
     lyricsSyncedOnly: '僅限同步歌詞',
     lyricsSyncedOnlyHint:
       '略過沒有時間軸的歌詞，改問下一個來源。「升級音樂庫」也會把只有純文字歌詞的歌曲算作缺少歌詞。找到同步歌詞後會取代它們，檔案本身的標籤裡也會寫入。',

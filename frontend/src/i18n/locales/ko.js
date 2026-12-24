@@ -2859,6 +2859,9 @@ export default {
     lyricsNeteaseHint: '방대한 데이터베이스 보유, 대부분 싱크 가사 지원',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: '큰 카탈로그, 싱크 가사',
+    lyricsPreferSynced: '싱크 가사 우선',
+    lyricsPreferSyncedHint:
+      '모든 제공자에게 타임스탬프가 있는 가사를 먼저 묻고, 어디에도 없을 때만 일반 가사를 사용합니다. 라이브러리 업그레이드도 일반 가사만 있는 곡을 다시 확인하고, 싱크 가사를 찾으면 바꿉니다.',
     lyricsSyncedOnly: '싱크 가사만',
     lyricsSyncedOnlyHint:
       '타임스탬프가 없는 가사는 건너뛰고 다음 제공자에게 묻습니다. 라이브러리 업그레이드도 일반 가사만 있는 곡을 가사 없음으로 셉니다. 그런 곡은 동기화 가사로 바뀌며, 파일 자체의 태그에도 들어갑니다.',

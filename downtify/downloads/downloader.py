@@ -1193,6 +1193,9 @@ class Downloader:
         #: Keep only time-synced lyrics (the ``lyrics_synced_only``
         #: setting): plain lyrics count as none found.
         self.lyrics_synced_only = False
+        #: Ask every provider for time-synced lyrics before taking plain
+        #: ones (the ``lyrics_prefer_synced`` setting).
+        self.lyrics_prefer_synced = False
         # Optional LyricsLookupCache: skips providers that already came
         # back empty for a song.
         self.lyrics_cache = lyrics_cache
@@ -3094,6 +3097,17 @@ class _LookupResults:
         self.isrc = isrc
 
 
+def _lyrics_lookup(downloader: Downloader) -> Callable[..., Any]:
+    """The lyrics search as the settings want it. A keyword is only
+    passed when it's on: the call stays as it was."""
+
+    if getattr(downloader, 'lyrics_synced_only', False):
+        return functools.partial(lyrics_mod.fetch, synced_only=True)
+    if getattr(downloader, 'lyrics_prefer_synced', False):
+        return functools.partial(lyrics_mod.fetch, prefer_synced=True)
+    return lyrics_mod.fetch
+
+
 class _MetadataLookups:
     """Genre, cover-art, lyrics and ISRC lookups for one song, run in
     parallel.
@@ -3129,10 +3143,7 @@ class _MetadataLookups:
         )
         self._lyrics = (
             self._pool.submit(
-                # The keyword only when it's on: the call stays as it was.
-                functools.partial(lyrics_mod.fetch, synced_only=True)
-                if getattr(downloader, 'lyrics_synced_only', False)
-                else lyrics_mod.fetch,
+                _lyrics_lookup(downloader),
                 song,
                 downloader.lyrics_providers,
                 downloader.lyrics_cache,

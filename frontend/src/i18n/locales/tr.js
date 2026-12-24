@@ -2871,6 +2871,9 @@ export default {
     lyricsNeteaseHint: 'Geniş katalog, genellikle zamanlı',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Geniş katalog, zaman eşlemeli',
+    lyricsPreferSynced: 'Zaman eşlemeli şarkı sözlerini tercih et',
+    lyricsPreferSyncedHint:
+      'Tüm sağlayıcılara zaman damgalı sözleri sorar, düz sözleri yalnızca hiçbirinde yoksa alır. Kitaplığı yükselt de yalnızca düz sözü olan parçalara yeniden bakar ve senkronize söz bulduğunda bunları değiştirir.',
     lyricsSyncedOnly: 'Yalnızca zaman eşlemeli şarkı sözleri',
     lyricsSyncedOnlyHint:
       'Zaman damgası olmayan sözleri atlar ve sonraki sağlayıcıya sorar. Kitaplığı yükselt de yalnızca düz sözü olan parçaları sözsüz sayar. Senkronize sözler bunların yerini alır, dosyanın kendi etiketlerinde de.',

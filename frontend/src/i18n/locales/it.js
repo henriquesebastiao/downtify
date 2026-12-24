@@ -2986,6 +2986,9 @@ export default {
     lyricsNeteaseHint: 'Catalogo ampio, di solito sincronizzato',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Catalogo ampio, sincronizzato',
+    lyricsPreferSynced: 'Preferisci testi sincronizzati',
+    lyricsPreferSyncedHint:
+      'Chiede a tutte le fonti testi con i tempi e usa quelli semplici solo se nessuna ne ha. Migliora la libreria ricontrolla allora anche i brani con solo testi semplici e li sostituisce quando ne trova di sincronizzati.',
     lyricsSyncedOnly: 'Solo testi sincronizzati',
     lyricsSyncedOnlyHint:
       'Salta i testi senza tempi e chiedi invece alla fonte successiva. Migliora la libreria conterà allora come mancanti i brani con solo testi semplici, e i testi sincronizzati che trova li sostituiranno, anche nei tag del file.',

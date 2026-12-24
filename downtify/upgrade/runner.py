@@ -15,7 +15,9 @@ Three categories are handled, all of them writes to tags:
     Fill in lyrics for tracks that have none, through the ordered
     provider list (see :mod:`downtify.tagging.lyrics`). With the
     ``lyrics_synced_only`` setting, a track counts as having lyrics only
-    when they are time-synced, and only synced lyrics are written.
+    when they are time-synced, and only synced lyrics are written. With
+    ``lyrics_prefer_synced``, plain lyrics are looked at again too, but
+    stay as they are unless time-synced ones are found.
 ``metadata``
     Re-read the track from Spotify and write back album, album artist,
     release date and track number.
@@ -148,13 +150,27 @@ CATEGORIES = (CATEGORY_ARTWORK, CATEGORY_LYRICS, CATEGORY_METADATA)
 #: The lyrics check made with Time-synced lyrics only on, kept apart:
 #: a track found to have lyrics before may have only plain ones.
 CHECK_LYRICS_SYNCED = 'lyrics_synced'
+#: The one made with Prefer time-synced lyrics on: unlike the one above it
+#: takes plain lyrics when a track has none.
+CHECK_LYRICS_PREFER_SYNCED = 'lyrics_prefer_synced'
 
 
-def check_key(category: str, synced_only: bool = False) -> str:
-    """Name a category's check is remembered under."""
+def lyrics_check(settings: dict[str, Any]) -> str:
+    """Name a lyrics check made with these settings is remembered under."""
 
-    if synced_only and category == CATEGORY_LYRICS:
+    if settings.get('lyrics_synced_only'):
         return CHECK_LYRICS_SYNCED
+    if settings.get('lyrics_prefer_synced'):
+        return CHECK_LYRICS_PREFER_SYNCED
+    return CATEGORY_LYRICS
+
+
+def check_key(category: str, lyrics_as: str = CATEGORY_LYRICS) -> str:
+    """Name a category's check is remembered under (*lyrics_as*: the
+    lyrics one, from :func:`lyrics_check`)."""
+
+    if category == CATEGORY_LYRICS:
+        return lyrics_as
     if category in _VIDEO_CATEGORIES:
         return CHECK_VIDEO
     return category
@@ -655,21 +671,28 @@ def _pick_lyrics(
     deps: UpgradeDeps,
     options: UpgradeOptions,
 ) -> Optional[lyrics_mod.Lyrics]:
-    """Lyrics for a track that has none, or ``None`` to leave it be."""
+    """Lyrics for a track that has none - or only plain ones, when the
+    settings want time-synced lyrics - or ``None`` to leave it be."""
 
     if CATEGORY_LYRICS not in options.categories:
         return None
     settings = deps.settings()
     synced_only = bool(settings.get('lyrics_synced_only'))
-    if has_lyrics(full, synced_only=synced_only):
+    wants_synced = lyrics_check(settings) != CATEGORY_LYRICS
+    if has_lyrics(full, synced_only=wants_synced):
         return None
     providers = list(settings.get('lyrics_providers') or [])
     if not providers:
         return None
     found = lyrics_mod.fetch(
-        song, providers, deps.lyrics_cache, synced_only=synced_only
+        song,
+        providers,
+        deps.lyrics_cache,
+        synced_only=synced_only,
+        **lyrics_mod.preference(settings),
     )
-    if found is None or not found.usable(synced_only):
+    # Plain lyrics never replace the ones the track already has.
+    if found is None or not found.usable(synced_only or has_lyrics(full)):
         return None
     return found
 
@@ -1635,7 +1658,7 @@ class LibraryUpgradeRunner:
             videos = self._video_state(entries, options)
             entries = _only_files(entries, options.files)
             self._scan_total = len(entries)
-            synced_only = bool(self.deps.settings().get('lyrics_synced_only'))
+            lyrics_as = lyrics_check(self.deps.settings())
             checks = self.db.checks_for([str(e['file']) for e in entries])
             jobs: list[dict[str, Any]] = []
             checked: list[tuple[str, list[str]]] = []
@@ -1690,7 +1713,7 @@ class LibraryUpgradeRunner:
                 due = self._categories_due(
                     checks.get(stored) or {},
                     options.recheck_days,
-                    synced_only=synced_only,
+                    lyrics_as=lyrics_as,
                 )
                 if not due:
                     # Every category was looked at recently: don't even
@@ -1705,7 +1728,7 @@ class LibraryUpgradeRunner:
                         entry,
                         full,
                         artwork_min_px=options.artwork_min_px,
-                        synced_only=synced_only,
+                        synced_only=lyrics_as != CATEGORY_LYRICS,
                     )
                 )
                 found = [name for name in CATEGORIES if name in due & behind]
@@ -1715,10 +1738,10 @@ class LibraryUpgradeRunner:
                 if clean:
                     checked.append((
                         stored,
-                        [check_key(n, synced_only) for n in clean],
+                        [check_key(n, lyrics_as) for n in clean],
                     ))
                 if (
-                    synced_only
+                    lyrics_as != CATEGORY_LYRICS
                     and CATEGORY_LYRICS in found
                     and read_track_lyrics(full, raw=True).get('plain')
                 ):
@@ -1897,21 +1920,21 @@ class LibraryUpgradeRunner:
         track_checks: dict[str, Any],
         recheck_days: int,
         *,
-        synced_only: bool = False,
+        lyrics_as: str = CATEGORY_LYRICS,
     ) -> set[str]:
         """Categories this track hasn't had looked at recently.
 
         Kept per category: repairing a track's artwork says nothing
         about whether anyone ever went looking for its lyrics, so a
-        later run for another category must still consider it. With
-        *synced_only*, only a lyrics check made that way counts.
+        later run for another category must still consider it. Only a
+        lyrics check made with the same settings counts (*lyrics_as*).
         """
 
         return {
             name
             for name in CATEGORIES
             if not check_is_fresh(
-                track_checks.get(check_key(name, synced_only)),
+                track_checks.get(check_key(name, lyrics_as)),
                 app_version=self.deps.version,
                 max_age_days=recheck_days,
             )
@@ -2142,10 +2165,10 @@ class LibraryUpgradeRunner:
             # Only the categories this run actually looked at: the rest
             # stay due, so a later run for them still considers the
             # track.
-            synced_only = bool(self.deps.settings().get('lyrics_synced_only'))
+            lyrics_as = lyrics_check(self.deps.settings())
             self.db.record_check(
                 stored,
-                [check_key(name, synced_only) for name in todo],
+                [check_key(name, lyrics_as) for name in todo],
                 app_version=self.deps.version,
                 artwork_px=outcome.artwork_px,
                 artwork_source=outcome.artwork_source,
