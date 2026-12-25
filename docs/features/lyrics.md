@@ -12,7 +12,7 @@ Lyrics are **enabled by default**. Turn them off in **Settings → Tags & lyrics
 
 ## Providers and fallback order
 
-Catalogues differ: a song one provider has never heard of is often on another. Downtify therefore keeps an ordered list of providers and tries them one at a time, stopping at the first that has something.
+Catalogues differ: a song one provider has never heard of is often on another. Downtify therefore keeps an ordered list of providers and tries them one at a time, stopping at the first that has time-synced lyrics. Plain ones are taken when none has any.
 
 | Provider | Lyrics | Notes |
 |----------|--------|-------|
@@ -22,9 +22,11 @@ Catalogues differ: a song one provider has never heard of is often on another. D
 
 In **Settings → Tags & lyrics → Providers** you can drag the providers into the order you prefer, or use the arrows, and switch any of them off. At least one stays on; to stop looking lyrics up entirely, use the **Download lyrics** switch. A provider added in an update starts switched off when you had already saved your own list: switch it on there.
 
+**Prefer time-synced lyrics**, in the same place, is what makes it ask on (on by default). A song the first provider only has plain lyrics for is often time-synced on another, so the others are asked too; when none has timestamps, the song gets the plain lyrics of the first provider that had some. **Upgrade library** then also looks at the tracks that only have plain lyrics, and swaps them when it finds time-synced ones; otherwise they stay as they are. Switch it off to take the first lyrics found, whatever their kind: NetEase and Kugou are matched less strictly than LRCLIB, so a wrong text is a little more likely there.
+
 ### Time-synced lyrics only
 
-**Settings → Tags & lyrics → Time-synced lyrics only** (off by default) keeps only lyrics with timestamps: a provider that only has plain lyrics for a song counts as having nothing, and the next one is asked. [Upgrade library](library-upgrade.md) then also counts a track with only plain lyrics as missing lyrics. Synced lyrics a file already has count either way: a `.lrc` sidecar, lyrics with timestamps embedded in its tags, or an ID3 `SYLT` frame (as files from other apps sometimes have). With the setting on, synced lyrics Downtify finds for a track replace its plain ones, in the `.lrc` sidecar and in the file's own lyrics tag, so players that only read the tags show them synced too. The scan also says how many of the tracks missing lyrics only had plain ones.
+**Settings → Tags & lyrics → Time-synced lyrics only** (off by default) is the stricter choice, and **Prefer time-synced lyrics** is hidden while it is on. It keeps only lyrics with timestamps: a provider that only has plain lyrics for a song counts as having nothing, and the next one is asked. [Upgrade library](library-upgrade.md) then also counts a track with only plain lyrics as missing lyrics. Synced lyrics a file already has count either way: a `.lrc` sidecar, lyrics with timestamps embedded in its tags, or an ID3 `SYLT` frame (as files from other apps sometimes have). With the setting on, synced lyrics Downtify finds for a track replace its plain ones, in the `.lrc` sidecar and in the file's own lyrics tag, so players that only read the tags show them synced too. The scan also says how many of the tracks missing lyrics only had plain ones.
 
 ### Finding lyrics for tracks that have none
 

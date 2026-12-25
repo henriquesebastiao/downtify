@@ -270,7 +270,8 @@ class DeemixLibraryUpgrade:
         existing = lyrics_mod.read_track_lyrics(target)
         if existing.get('synced') or existing.get('plain'):
             return
-        providers = self.settings().get('lyrics_providers') or []
+        settings = self.settings()
+        providers = settings.get('lyrics_providers') or []
         if not providers:
             return
         song = {
@@ -279,7 +280,12 @@ class DeemixLibraryUpgrade:
             'album_name': (row.get('album') or {}).get('title'),
             'duration': row.get('duration'),
         }
-        found = lyrics_mod.fetch(song, providers, self.lyrics_cache)
+        found = lyrics_mod.fetch(
+            song,
+            providers,
+            self.lyrics_cache,
+            **lyrics_mod.preference(settings),
+        )
         if found is None or not found.has_any():
             return
         dest = lyrics_mod.lrc_path_for(target)

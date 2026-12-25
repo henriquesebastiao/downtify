@@ -2905,6 +2905,9 @@ export default {
     lyricsNeteaseHint: 'Nagy katalógus, általában időzített',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Nagy katalógus, időzített',
+    lyricsPreferSynced: 'Időzített dalszövegek előnyben',
+    lyricsPreferSyncedHint:
+      'Minden szolgáltatótól időbélyeges dalszöveget kér, és csak akkor veszi a sima szöveget, ha egyiknél sincs. A Könyvtár feljavítása ekkor a csak sima szöveggel rendelkező számokat is átnézi, és lecseréli a szöveget, ha időzítettet talál.',
     lyricsSyncedOnly: 'Csak időzített dalszövegek',
     lyricsSyncedOnlyHint:
       'Az időbélyeg nélküli dalszövegeket kihagyja, és a következő szolgáltatót kérdezi. A Könyvtár feljavítása ekkor a csak sima szöveggel rendelkező számokat hiányzónak veszi. A szinkronizált szöveg ezután lecseréli, a fájl saját címkéiben is.',

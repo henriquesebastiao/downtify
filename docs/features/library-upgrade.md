@@ -29,7 +29,7 @@ The default mode rewrites **artwork, lyrics and tags**. Optional [Deemix replace
 A track counts as behind when:
 
 - its embedded cover's short side is **smaller than the target size** (a track with no cover at all counts too);
-- it has **neither** embedded lyrics **nor** an `.lrc` sidecar (next to the file or in the lyrics folder from Settings) — with [Time-synced lyrics only](lyrics.md#time-synced-lyrics-only) on, when it has no **time-synced** lyrics, and only synced lyrics are written;
+- it has **neither** embedded lyrics **nor** an `.lrc` sidecar (next to the file or in the lyrics folder from Settings) — with **Prefer time-synced lyrics** on (the default), also when it only has plain ones, which stay unless time-synced ones are found; with [Time-synced lyrics only](lyrics.md#time-synced-lyrics-only) on, when it has no **time-synced** lyrics, and only synced lyrics are written;
 - any of **album**, **album artist**, **year** or **track number** is missing from its tags.
 
 **Refresh tags** only works for tracks Downtify still has a Spotify track ID for — the ones it downloaded from a Spotify link, kept in the [track index](library-catalog.md#what-gets-stored). Other tracks are queued but come back as _Nothing to do_.
@@ -84,7 +84,7 @@ When a scan finds nothing left to do _because_ everything was checked recently, 
 
 ### Scan and find lyrics
 
-**Scan and find lyrics** scans the library and, as soon as the scan ends, starts looking lyrics up for the tracks without them, with nothing to choose in between. Only lyrics are looked for in that run; artwork and tags are left for another one.
+**Scan and find lyrics** scans the library and, as soon as the scan ends, starts looking lyrics up for the tracks without them (and for the ones with only plain lyrics, while **Prefer time-synced lyrics** is on), with nothing to choose in between. Only lyrics are looked for in that run; artwork and tags are left for another one.
 
 ### ISRCs for older songs
 

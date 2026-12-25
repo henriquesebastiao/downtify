@@ -451,6 +451,10 @@ async def update_settings_endpoint(
                 state.downloader.lyrics_synced_only = bool(
                     state.settings.get('lyrics_synced_only')
                 )
+            if 'lyrics_prefer_synced' in payload:
+                state.downloader.lyrics_prefer_synced = bool(
+                    state.settings.get('lyrics_prefer_synced')
+                )
             if 'organize_by_artist' in payload:
                 state.downloader.organize_by_artist = bool(
                     payload['organize_by_artist']

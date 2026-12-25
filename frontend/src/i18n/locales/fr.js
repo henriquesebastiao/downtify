@@ -2949,6 +2949,9 @@ export default {
     lyricsNeteaseHint: 'Vaste catalogue, généralement synchronisé',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Grand catalogue, synchronisées',
+    lyricsPreferSynced: 'Préférer les paroles synchronisées',
+    lyricsPreferSyncedHint:
+      'Demande des paroles horodatées à tous les fournisseurs et ne prend des paroles simples que si aucun n’en a. Améliorer la bibliothèque revoit alors aussi les titres n’ayant que des paroles simples et les remplace quand elle en trouve de synchronisées.',
     lyricsSyncedOnly: 'Paroles synchronisées uniquement',
     lyricsSyncedOnlyHint:
       'Ignore les paroles sans horodatage et interroge le fournisseur suivant. Améliorer la bibliothèque compte alors les titres n’ayant que des paroles simples comme sans paroles. Les paroles synchronisées les remplacent, y compris dans les tags du fichier.',

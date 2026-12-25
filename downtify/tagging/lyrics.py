@@ -325,16 +325,20 @@ def fetch(
     cache: Optional[Any] = None,
     *,
     synced_only: bool = False,
+    prefer_synced: bool = False,
 ) -> Optional[Lyrics]:
     """Try each provider in order; return the first successful match.
 
     ``cache`` is an optional :class:`~downtify.tagging.lyrics_cache.LyricsLookupCache`:
     providers that recently came back empty for this song are skipped, and
     every answer is recorded. With *synced_only*, lyrics without
-    timestamps count as nothing: the next provider is asked.
+    timestamps count as nothing: the next provider is asked. With
+    *prefer_synced* the next provider is asked too, but the first plain
+    lyrics are returned when no provider has time-synced ones.
     """
 
     key = song_key(song) if cache is not None else ''
+    fallback: Optional[tuple[str, Lyrics]] = None
     for name in providers:
         if name not in SUPPORTED_PROVIDERS:
             continue
@@ -349,13 +353,34 @@ def fetch(
         found = bool(result and result.usable(synced_only))
         if cache is not None:
             cache.record(key, name, found)
-        if found:
-            if name != providers[0]:
-                logger.info(
-                    'Lyrics for {!r} came from {}', song.get('name'), name
-                )
-            return result
-    return None
+        if not found:
+            continue
+        if prefer_synced and not result.synced:
+            fallback = fallback or (name, result)
+            continue
+        return _found_by(song, providers, name, result)
+    if fallback is None:
+        return None
+    return _found_by(song, providers, *fallback)
+
+
+def _found_by(
+    song: dict[str, Any], providers: list[str], name: str, result: Lyrics
+) -> Lyrics:
+    """*result*, noting when it isn't from the user's first provider."""
+
+    if name != providers[0]:
+        logger.info('Lyrics for {!r} came from {}', song.get('name'), name)
+    return result
+
+
+def preference(settings: dict[str, Any]) -> dict[str, bool]:
+    """The keyword :func:`fetch` takes for the saved
+    ``lyrics_prefer_synced`` setting; none while it is off."""
+
+    if settings.get('lyrics_prefer_synced'):
+        return {'prefer_synced': True}
+    return {}
 
 
 def _fetch_lrclib(song: dict[str, Any]) -> Optional[Lyrics]:

@@ -1048,6 +1048,16 @@
                 />
               </SettingRow>
               <SettingRow
+                v-if="s.download_lyrics && !s.lyrics_synced_only"
+                :label="t('settings.lyricsPreferSynced')"
+                :description="t('settings.lyricsPreferSyncedHint')"
+              >
+                <UiSwitch
+                  v-model="s.lyrics_prefer_synced"
+                  :aria-label="t('settings.lyricsPreferSynced')"
+                />
+              </SettingRow>
+              <SettingRow
                 v-if="s.download_lyrics"
                 :label="t('settings.lyricsSyncedOnly')"
                 :description="t('settings.lyricsSyncedOnlyHint')"

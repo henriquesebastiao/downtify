@@ -1056,6 +1056,9 @@ def build_app() -> FastAPI:
     app_state.state.downloader.lyrics_synced_only = bool(
         app_state.state.settings.get('lyrics_synced_only')
     )
+    app_state.state.downloader.lyrics_prefer_synced = bool(
+        app_state.state.settings.get('lyrics_prefer_synced')
+    )
     providers.set_cover_minimum(
         app_settings.clamp_cover_min_resolution(
             app_state.state.settings.get('cover_min_resolution', 0)

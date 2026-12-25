@@ -2960,6 +2960,9 @@ export default {
     lyricsNeteaseHint: 'Großer Katalog, meist zeitsynchronisierte Songtexte',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Großer Katalog, zeitsynchron',
+    lyricsPreferSynced: 'Zeitsynchrone Songtexte bevorzugen',
+    lyricsPreferSyncedHint:
+      'Alle Anbieter werden nach Songtexten mit Zeitstempeln gefragt. Nur wenn keiner welche hat, wird der einfache Text genommen. „Bibliothek verbessern“ prüft dann auch Titel mit nur einfachem Text und ersetzt ihn, wenn synchronisierter gefunden wird.',
     lyricsSyncedOnly: 'Nur zeitsynchrone Songtexte',
     lyricsSyncedOnlyHint:
       'Songtexte ohne Zeitstempel werden übersprungen, stattdessen wird der nächste Anbieter gefragt. „Bibliothek verbessern“ zählt dann Titel mit nur einfachem Text als fehlend. Synchronisierte Texte ersetzen sie dann, auch in den Tags der Datei selbst.',

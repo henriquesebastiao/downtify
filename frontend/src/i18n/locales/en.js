@@ -2902,6 +2902,9 @@ export default {
     lyricsNeteaseHint: 'Large catalogue, usually time-synced',
     lyricsKugou: 'Kugou Music',
     lyricsKugouHint: 'Large catalogue, time-synced',
+    lyricsPreferSynced: 'Prefer time-synced lyrics',
+    lyricsPreferSyncedHint:
+      'Ask every provider for lyrics with timestamps, and take plain ones only when none has any. Upgrade library then looks again at tracks with only plain lyrics, and swaps them when it finds synced ones.',
     lyricsSyncedOnly: 'Time-synced lyrics only',
     lyricsSyncedOnlyHint:
       'Skip lyrics without timestamps and ask the next provider instead. Upgrade library then counts tracks with only plain lyrics as missing, and synced lyrics it finds replace them, in the file’s own tags too.',

@@ -84,6 +84,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     'deemix': dict(DEEMIX_DEFAULTS),
     'lyrics_providers': list(lyrics.PROVIDER_ORDER),
     'download_lyrics': True,
+    # Ask every provider for time-synced lyrics; plain ones only when none
+    # has any.
+    'lyrics_prefer_synced': True,
     # Keep only time-synced lyrics; plain ones count as none found.
     'lyrics_synced_only': False,
     'lyrics_lrc_beside': True,

@@ -2703,6 +2703,9 @@ export default {
     lyricsNeteaseHint: '曲库丰富，通常提供时间轴歌词',
     lyricsKugou: '酷狗音乐',
     lyricsKugouHint: '曲库大，逐行同步',
+    lyricsPreferSynced: '优先同步歌词',
+    lyricsPreferSyncedHint:
+      '先向所有来源查找带时间轴的歌词，都没有时才使用纯文本歌词。“升级音乐库”也会重新检查只有纯文本歌词的歌曲，找到同步歌词后替换。',
     lyricsSyncedOnly: '仅限同步歌词',
     lyricsSyncedOnlyHint:
       '跳过没有时间轴的歌词，改问下一个来源。“升级音乐库”也会把只有纯文本歌词的歌曲算作缺少歌词。找到同步歌词后会替换它们，文件自身的标签里也会写入。',
