@@ -8,7 +8,7 @@ Downtify bringt einen Web-Player mit, damit du deine heruntergeladene Musik ohne
 
 ## Player-Leiste
 
-Solange ein Titel geladen ist, schwebt unten auf jeder Seite eine Player-Leiste: Cover, Titel und Künstler, Zufall, Zurück, Play/Pause, Weiter, Wiederholen, verstrichene/Gesamtzeit und Verknüpfungen zu den Panels für Songtext und Als Nächstes (das für den Songtext lässt sich [ausblenden](#hiding-the-lyrics)). Auf breiten Bildschirmen hat sie außerdem einen Lautstärkeregler und an ihrer Oberkante eine Suchleiste; am Handy schrumpft sie auf das Wesentliche und zeigt eine dünne Fortschrittslinie.
+Solange ein Titel geladen ist, schwebt unten auf jeder Seite eine Player-Leiste: Cover, Titel und Künstler, Zufall, Zurück, Play/Pause, Weiter, Wiederholen, verstrichene/Gesamtzeit und Verknüpfungen zu den Panels für Songtext und Als Nächstes (das für den Songtext lässt sich [ausblenden](#hiding-the-lyrics)). Auf breiten Bildschirmen hat sie außerdem einen Lautstärkeregler und an ihrer Oberkante eine Suchleiste; am Handy kannst du durch Tippen oder Ziehen auf der dünnen Linie am unteren Rand vor- und zurückspulen.
 
 Neben dem Titel ist ein Herz, um den [Song zu liken](liked-songs.md); das Handy lässt es in der Leiste weg, um Platz für den Titel zu lassen, und hat es stattdessen in **Wiedergabe** und in den Titellisten.
 

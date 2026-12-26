@@ -151,6 +151,12 @@ const tipLeft = computed(() =>
     background-color var(--dur-fast) var(--ease-out-soft);
 }
 
+@media (max-width: 767px) {
+  .seek-track {
+    background-color: var(--color-line-2);
+  }
+}
+
 .seek-thumb {
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.5);

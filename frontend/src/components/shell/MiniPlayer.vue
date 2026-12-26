@@ -10,14 +10,6 @@
         :style="grid"
         @keydown.esc="onEscape"
       >
-        <!-- Progress: a hairline on phones; desktop's scrubber is below. -->
-        <div class="absolute inset-x-3 bottom-0 h-0.5 bg-line-2 md:hidden">
-          <div
-            class="h-full origin-left bg-accent"
-            :style="{ transform: `scaleX(${smoothPercent / 100})` }"
-          />
-        </div>
-
         <!-- The heart sits beside the button that opens Now playing, not
            inside it, so tapping it never opens the overlay. -->
         <div
@@ -290,7 +282,7 @@
         </div>
       </div>
       <SeekBar
-        class="hidden md:block"
+        :style="isPhone ? { top: 'auto', bottom: '-7px' } : undefined"
         :model-value="scrub ?? player.currentTime.value"
         :max="player.duration.value || 1"
         :label="t('player.seek')"
@@ -315,7 +307,6 @@ import UiIconButton from '../ui/UiIconButton.vue'
 import UiMenu from '../ui/UiMenu.vue'
 import LikeButton from '../player/LikeButton.vue'
 import SeekBar from '../player/SeekBar.vue'
-import { useSmoothTime } from '../player/useSmoothTime'
 import VolumeControl from '../player/VolumeControl.vue'
 import PlayerDivider from './PlayerDivider.vue'
 import { useMiniPlayerLayout } from './miniPlayerLayout'
@@ -448,19 +439,7 @@ const showDownloadedCheck = computed(
       library.hasSong(trackArtist.value, trackTitle.value))
 )
 
-// The phone hairline glides like the desktop scrubber (only animated
-// while it's the one on screen).
 const isPhone = useMediaQuery('(max-width: 767px)')
-const smoothTime = useSmoothTime(
-  () => player.currentTime.value,
-  () => isPhone.value && player.isPlaying.value,
-  () => player.duration.value || 0
-)
-const smoothPercent = computed(() =>
-  isPhone.value && player.duration.value
-    ? Math.min(100, (smoothTime.value / player.duration.value) * 100)
-    : player.progressPct.value
-)
 
 const clockSizer = computed(() => widestClock(player.duration.value))
 
