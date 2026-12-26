@@ -71,6 +71,40 @@ describe('planControls (issue #552)', () => {
     expect(plan.shown.has('nowPlaying')).toBe(false)
   })
 
+  // A narrow window on a computer (a browser side panel) gets the phone
+  // bar, but has no volume buttons to fall back on (issue #841).
+  describe('with a mouse on the phone bar', () => {
+    const mouse = { phone: true, mouse: true }
+
+    it('has the volume as a button', () => {
+      expect(planControls(0, ALL, mouse).volume).toBe('compact')
+      expect(planControls(440, ALL, mouse).volume).toBe('compact')
+    })
+
+    it('makes room for it by moving a control into the menu', () => {
+      const without = planControls(440, ALL, { phone: true })
+      const plan = planControls(440, ALL, mouse)
+      expect(plan.shown.size).toBe(without.shown.size - 1)
+      expect(plan.overflow).toEqual(
+        CONTROL_PRIORITY.filter((id) => id !== 'clock' && !plan.shown.has(id))
+      )
+    })
+
+    it('leaves it to Now playing before the title gets too short', () => {
+      const plan = planControls(330, ALL, mouse)
+      expect(plan.shown.size).toBe(0)
+      expect(plan.volume).toBe('none')
+    })
+  })
+
+  it('a mouse changes nothing on a wide bar', () => {
+    for (const width of [0, 520, 800, 1400]) {
+      expect(planControls(width, ALL, { mouse: true })).toEqual(
+        planControls(width, ALL)
+      )
+    }
+  })
+
   it('a roomy phone still keeps Now playing and the lyrics in the menu', () => {
     const plan = planControls(1000, ALL, { phone: true })
     expect(plan.overflow).toEqual(['sleepTimer', 'nowPlaying', 'lyrics'])

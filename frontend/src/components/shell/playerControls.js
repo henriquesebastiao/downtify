@@ -46,7 +46,8 @@ const DESKTOP = {
 const PHONE = {
   base: 24 + 130 + 132,
   more: 36,
-  volume: null,
+  // With a mouse only, and never the slider itself.
+  volume: { compact: 36 },
   costs: {
     sleepTimer: 0,
     repeat: 44,
@@ -67,24 +68,34 @@ const PHONE = {
  * it), no clock (the hairline shows progress), and Now playing and the
  * lyrics are a tap on the track away, so they only ever sit in the menu.
  *
+ * `mouse`: a `phone` bar used with a mouse is a narrow window on a
+ * computer (a browser side panel), which has no volume buttons, so it
+ * gets the compact volume (issue #841). Where even that would squeeze
+ * the title, Now playing has it.
+ *
  * Returns `{ shown, overflow, volume }`: the controls on the bar (a Set),
  * the ones in the menu in priority order, and `'inline'` (button and
  * slider), `'compact'` (a button opening the slider) or `'none'`.
  * Without a width yet (0), everything is shown, as before.
  */
-export function planControls(width, available, { phone = false } = {}) {
+export function planControls(
+  width,
+  available,
+  { phone = false, mouse = false } = {}
+) {
   const spec = phone ? PHONE : DESKTOP
   const offered = CONTROL_PRIORITY.filter(
     (id) => available.includes(id) && id in spec.costs
   )
   let shown = offered.filter((id) => !phone || spec.costs[id] > 0)
   let overflow = offered.filter((id) => !shown.includes(id))
-  let volume = spec.volume ? 'inline' : 'none'
+  let volume = 'inline'
+  if (phone) volume = mouse ? 'compact' : 'none'
   if (!width) return { shown: new Set(offered), overflow: [], volume }
 
   const needed = () =>
     spec.base +
-    (spec.volume ? spec.volume[volume] : 0) +
+    (spec.volume[volume] || 0) +
     shown.reduce((sum, id) => sum + spec.costs[id], 0) +
     (overflow.length ? spec.more : 0)
 
@@ -95,7 +106,10 @@ export function planControls(width, available, { phone = false } = {}) {
       (id) => id === dropped || overflow.includes(id)
     )
   }
-  if (volume === 'inline' && needed() > width) volume = 'compact'
+  if (needed() > width) {
+    if (volume === 'inline') volume = 'compact'
+    else if (phone) volume = 'none'
+  }
   return { shown: new Set(shown), overflow, volume }
 }
 
