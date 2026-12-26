@@ -1,5 +1,5 @@
 // Pointer and keyboard handling shared by the player's sliders.
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 
 /**
  * `props`: { modelValue, max, step, min? }. Emits `update:modelValue`
@@ -42,26 +42,39 @@ export function useSlider(props, emit, options = {}) {
     return clampValue(min() + ratio * (props.max - min()))
   }
 
+  let cleanup
+  onUnmounted(() => cleanup?.())
+
   function onDown(event) {
-    if (event.button !== 0) return
+    if (dragging.value || event.button !== 0) return
     dragging.value = true
     dragValue.value = valueAt(event)
     emit('update:modelValue', dragValue.value)
-    track.value.setPointerCapture(event.pointerId)
     const move = (e) => {
+      if (e.pointerId !== event.pointerId) return
       dragValue.value = valueAt(e)
       emit('update:modelValue', dragValue.value)
     }
-    const up = () => {
-      dragging.value = false
+    const up = (e) => {
+      if (e.pointerId !== event.pointerId) return
+      cleanup()
       emit('commit', dragValue.value)
-      track.value.removeEventListener('pointermove', move)
-      track.value.removeEventListener('pointerup', up)
-      track.value.removeEventListener('pointercancel', up)
     }
-    track.value.addEventListener('pointermove', move)
-    track.value.addEventListener('pointerup', up)
-    track.value.addEventListener('pointercancel', up)
+    cleanup = () => {
+      dragging.value = false
+      window.removeEventListener('pointermove', move, true)
+      window.removeEventListener('pointerup', up, true)
+      window.removeEventListener('pointercancel', up, true)
+      cleanup = null
+    }
+    window.addEventListener('pointermove', move, true)
+    window.addEventListener('pointerup', up, true)
+    window.addEventListener('pointercancel', up, true)
+    try {
+      track.value.setPointerCapture(event.pointerId)
+    } catch {
+      // Window listeners still handle release if capture is refused.
+    }
   }
 
   function onKey(event) {

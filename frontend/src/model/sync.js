@@ -359,7 +359,7 @@ function emitState() {
       title: track.title || '',
       artist: (track.artists || []).join(', ') || track.artist || '',
       album: track.album || '',
-      duration: Number(track.duration) || 0,
+      duration: Number(track.duration) || player.duration?.value || 0,
     },
     index: player.currentIndex.value,
     position: player.getAudio().currentTime,

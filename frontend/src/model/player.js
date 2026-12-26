@@ -148,6 +148,13 @@ function createDeck() {
   deck.addEventListener('timeupdate', () => {
     if (deck !== audio || unlocking) return
     currentTime.value = deck.currentTime
+    if (
+      !duration.value &&
+      Number.isFinite(deck.duration) &&
+      deck.duration > 0
+    ) {
+      duration.value = deck.duration
+    }
     maybeCrossfade()
   })
   deck.addEventListener('progress', () => {
