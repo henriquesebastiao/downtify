@@ -182,6 +182,13 @@ function createDeck() {
     updateMediaState()
   })
   deck.addEventListener('ended', () => {
+    // Keep the unlocked element, but don't leave its short silent clip
+    // available as a second timeline for the system media controls.
+    if (deck === spare && deck.src === SILENT_WAV) {
+      deck.removeAttribute('src')
+      deck.load()
+      return
+    }
     if (overlap?.timer && spare === deck) finishOverlap()
     if (deck !== audio || unlocking) return
     onEnded()
@@ -1203,10 +1210,6 @@ function updateMediaSession(track) {
     seekforward: preferTracks ? null : () => userSeekBy(10),
     previoustrack: userPrev,
     nexttrack: userNext,
-    seekto: ({ seekTime }) => {
-      if (Number.isFinite(seekTime) && shownDuration.value > 0)
-        userSeek(seekTime)
-    },
     stop: userPause,
   }
   for (const [action, handler] of Object.entries(handlers)) {
@@ -1253,6 +1256,26 @@ watch(
   [shownTrack, shownPlaying, shownDuration, playbackRate, isBuffering, remote],
   updateMediaState
 )
+
+function seekFromSystem({ seekTime }) {
+  if (Number.isFinite(seekTime) && shownDuration.value > 0) userSeek(seekTime)
+}
+
+// Publish seekto after the position. A track change can precede its metadata
+// and the system may already have seen a player without a seekable duration.
+function updateSystemSeek() {
+  const session = globalThis.navigator?.mediaSession
+  if (!session) return
+  const total = shownDuration.value
+  const ready = shownTrack.value && Number.isFinite(total) && total > 0
+  try {
+    session.setActionHandler('seekto', ready ? seekFromSystem : null)
+  } catch {
+    // Some browsers support track buttons but not absolute seeking.
+  }
+}
+
+watch([shownTrack, shownDuration], updateSystemSeek)
 
 // Switched on mid-song: level the current one too (the equalizer ramps
 // to it), instead of waiting for the next.
@@ -1343,6 +1366,12 @@ if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
   restoreSession()
   watch([playlist, currentIndex, context, shuffle, repeatMode], saveSession)
   window.addEventListener('pagehide', saveSession)
+  window.addEventListener('visibilitychange', () => {
+    if (document.hidden && shownTrack.value) {
+      updateMediaState()
+      updateSystemSeek()
+    }
+  })
   setInterval(() => {
     if (isPlaying.value) saveSession()
   }, 5000)

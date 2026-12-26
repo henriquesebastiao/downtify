@@ -89,6 +89,25 @@ describe('automatic library crossfade', () => {
     return { actions, session }
   }
 
+  it('publishes the seek action once the song has a usable timeline', async () => {
+    const { actions, session } = lockScreen()
+    await Promise.resolve()
+    actions.nexttrack()
+    await Promise.resolve()
+    expect(actions.seekto).toBeNull()
+    const order = []
+    session.setPositionState.mockImplementation(() => order.push('position'))
+    session.setActionHandler = (action, handler) => {
+      actions[action] = handler
+      order.push(action)
+    }
+    decks[0].dispatchEvent(new Event('loadedmetadata'))
+    await Promise.resolve()
+    expect(order).toEqual(['position', 'seekto'])
+    actions.seekto({ seekTime: 56 })
+    expect(decks[0].currentTime).toBe(56)
+  })
+
   it('lets the lock screen scrub and skip the active deck after a fade', async () => {
     const { actions, session } = lockScreen()
     await enable()
@@ -235,6 +254,8 @@ describe('automatic library crossfade', () => {
     await enable()
     expect(audioSession.type).toBe('playback')
     expect(decks[1].src).toMatch(/^data:audio/)
+    decks[1].dispatchEvent(new Event('ended'))
+    expect(decks[1].src).toBe('')
     userActivation.isActive = false
     decks[0].tick(97)
     await Promise.resolve()
