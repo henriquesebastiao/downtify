@@ -1,7 +1,8 @@
 """``/api/aurral``: Downtify as a download source for Aurral.
 
-Used by the Downtify plugin for Aurral (``lklynet/aurral-plugins``),
-with a key made under Settings > Apps > Aurral (a paired-app token).
+Used by the Downtify plugin for Aurral
+(``BigBrownMF69/aurral-plugin-downtify``), with a key made under
+Settings > Apps > Aurral (a paired-app token).
 Everything but ``GET /api/aurral`` answers ``409`` until an admin turns
 hand-over on there. See :mod:`downtify.integrations.aurral`.
 

@@ -65,8 +65,7 @@ const emit = defineEmits(['key-made'])
 const { t } = useI18n()
 const ui = useUi()
 const { settings } = useSettingsManager()
-const PLUGIN_URL =
-  'https://github.com/lklynet/aurral-plugins/tree/main/downtify'
+const PLUGIN_URL = 'https://github.com/BigBrownMF69/aurral-plugin-downtify'
 
 const token = ref('')
 const making = ref(false)
