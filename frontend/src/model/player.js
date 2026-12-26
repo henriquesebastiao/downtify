@@ -617,6 +617,10 @@ function needsStreamUrl(track) {
 
 function startAudio(a, index) {
   if (libraryOnly.value && playlist.value[index]?.stream) return
+  // The same tap may still be unlocking audio. Accept this song's
+  // metadata immediately, even when it comes from the browser cache.
+  unlocking = false
+  a.muted = isMuted.value
   a.src = playlist.value[index].url
   a.currentTime = 0
   // A track change doesn't reliably keep the rate in every browser — a

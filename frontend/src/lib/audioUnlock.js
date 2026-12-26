@@ -22,10 +22,13 @@ export function unlockAudio(audio, { begin, end } = {}) {
   const muted = audio.muted
   begin?.()
   const restore = () => {
-    audio.pause()
-    audio.removeAttribute('src')
-    audio.load?.()
-    audio.volume = volume
+    // A tap on Play can replace the silent clip before play() settles.
+    if (audio.src === SILENT_WAV) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load?.()
+      audio.volume = volume
+    }
     audio.muted = muted
     end?.()
   }
