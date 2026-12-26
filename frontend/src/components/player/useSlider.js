@@ -1,5 +1,5 @@
 // Pointer and keyboard handling shared by the player's sliders.
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 
 /**
  * `props`: { modelValue, max, step, min? }. Emits `update:modelValue`
@@ -43,7 +43,7 @@ export function useSlider(props, emit, options = {}) {
   }
 
   let cleanup
-  onUnmounted(() => cleanup?.())
+  onScopeDispose(() => cleanup?.())
 
   function onDown(event) {
     if (dragging.value || event.button !== 0) return
@@ -60,16 +60,16 @@ export function useSlider(props, emit, options = {}) {
       cleanup()
       emit('commit', dragValue.value)
     }
+    const listeners = new AbortController()
+    const listenerOptions = { capture: true, signal: listeners.signal }
     cleanup = () => {
       dragging.value = false
-      window.removeEventListener('pointermove', move, true)
-      window.removeEventListener('pointerup', up, true)
-      window.removeEventListener('pointercancel', up, true)
+      listeners.abort()
       cleanup = null
     }
-    window.addEventListener('pointermove', move, true)
-    window.addEventListener('pointerup', up, true)
-    window.addEventListener('pointercancel', up, true)
+    window.addEventListener('pointermove', move, listenerOptions)
+    window.addEventListener('pointerup', up, listenerOptions)
+    window.addEventListener('pointercancel', up, listenerOptions)
     try {
       track.value.setPointerCapture(event.pointerId)
     } catch {
