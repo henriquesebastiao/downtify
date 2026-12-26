@@ -2994,6 +2994,10 @@ export default {
       connection_http_error: 'O servidor respondeu com um erro ({detail}).',
       auth_bad_key: 'O slskd recusou a chave de API.',
       auth_bad_credentials: 'O Navidrome recusou o usuário ou a senha.',
+      auth_arl_missing:
+        'O Downtify não tem um ARL do Deezer para entrar no Deemix. No servidor, defina DOWNTIFY_DEEMIX_ARL_FILE com um arquivo que o contenha e que o Downtify possa ler.',
+      auth_arl_rejected:
+        'O Deezer não aceitou o ARL do arquivo indicado em DOWNTIFY_DEEMIX_ARL_FILE. Ele pode ter expirado: coloque um novo no arquivo.',
       auth_api_error: 'O Navidrome respondeu: {detail}',
       soulseek_ok: 'O slskd está conectado ao Soulseek.',
       soulseek_offline:
@@ -3001,6 +3005,8 @@ export default {
       folder_ok: 'O Downtify consegue ler {detail}.',
       folder_missing:
         'O Downtify não consegue ler {detail}. Essa deve ser a pasta onde o slskd baixa, montada neste contêiner.',
+      folder_not_shared:
+        'O Downtify não consegue ler a pasta compartilhada do Deemix {detail}. Informe as duas pastas com o caminho completo e monte neste contêiner a pasta em que o Deemix baixa.',
       scan_ok: 'Esta conta pode iniciar varreduras da biblioteca.',
       scan_not_admin:
         'Esta conta não pode iniciar varreduras da biblioteca — o Navidrome só permite a administradores. Preencha o usuário e a senha de administrador para as músicas novas aparecerem mais cedo.',

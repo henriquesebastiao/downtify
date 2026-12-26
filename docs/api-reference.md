@@ -1039,6 +1039,19 @@ The `scan` check reads whether the account used for library scans (the admin log
 
 ---
 
+### `POST /api/deemix/test`
+
+Try a [Deemix](features/deemix.md) connection without saving anything or adding to Deemix's queue. Same behaviour and answer shape as `POST /api/slskd/test`, with the `deemix` settings object as the body (`base_url`, `remote_dir`, `source_dir`, `bitrate`). It stops at the first problem, so a failed answer holds one check.
+
+| `id`         | `code` values                                                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `connection` | `ok`, `unreachable`, `bad_url`, `not_deemix`                                                                                                          |
+| `auth`       | `arl_missing` — `DOWNTIFY_DEEMIX_ARL_FILE` is not set, or its file is empty or unreadable; `arl_rejected` — still signed out after signing in with it |
+| `quality`    | `unavailable` — the Deezer account can't stream the requested quality                                                                                 |
+| `folder`     | `ok`, `not_shared` — `source_dir` (in `detail`) can't be read, or one of the two folders isn't a full path                                            |
+
+---
+
 ### `GET /api/navidrome/ratings`
 
 Admins only. The state of [Ratings from Deezer](features/navidrome-ratings.md): the running or most recent job, the last saved result, and when the next scheduled run is due.

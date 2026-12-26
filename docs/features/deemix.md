@@ -23,6 +23,11 @@ obtain and replace it privately, not in issues or chat. The integration
 never changes Deemix's server-wide login or download settings.
 The connection test does not enqueue downloads.
 
+When **Test connection** says Downtify has no Deezer ARL,
+`DOWNTIFY_DEEMIX_ARL_FILE` is not set, or the file it names is empty or can't
+be read by Downtify. When it says Deezer didn't accept the ARL, put a new one
+in the file: Downtify reads it again at the next sign-in, without a restart.
+
 | Setting                       | Purpose                                                            |
 | ----------------------------- | ------------------------------------------------------------------ |
 | Server URL                    | Internal address of Deemix, e.g. `http://deemix:6595`              |

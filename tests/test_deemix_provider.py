@@ -60,13 +60,17 @@ def test_quality_settings(value, expected):
     assert dp.normalize_settings({'bitrate': value})['bitrate'] == expected
 
 
-def session(cfg, monkeypatch, handler):
+def serve(monkeypatch, handler):
     original = httpx.Client
     monkeypatch.setattr(
         dp.httpx,
         'Client',
         lambda **kw: original(**kw, transport=httpx.MockTransport(handler)),
     )
+
+
+def session(cfg, monkeypatch, handler):
+    serve(monkeypatch, handler)
     return dp.DeemixClient(cfg)
 
 
@@ -105,20 +109,78 @@ def test_private_login_reuses_session_without_exposing_credentials(
         client.close()
 
 
-def test_no_shared_login_reports_auth_without_queue_changes(cfg, monkeypatch):
-    calls = []
+def signed_out(calls):
+    """A Deemix server nobody is signed in to, whatever it is sent."""
 
     def handle(req):
         calls.append(req.url.path)
         return httpx.Response(200, json={'autologin': True, 'singleUser': {}})
 
-    client = session(cfg, monkeypatch, handle)
-    try:
-        with pytest.raises(dp.DeemixError, match='auth_bad_credentials'):
-            client.connect()
-        assert calls == ['/api/connect']
-    finally:
-        client.close()
+    return handle
+
+
+def arl_file(tmp_path, case):
+    if case == 'unset':
+        return ''
+    path = tmp_path / 'arl'
+    if case != 'unreadable':
+        path.write_text(case, encoding='utf-8')
+    return str(path)
+
+
+@pytest.mark.parametrize('case', ['unset', 'unreadable', ' \n'])
+def test_the_test_says_the_arl_is_missing(cfg, monkeypatch, tmp_path, case):
+    # Not Navidrome's "rejected the username or password" (issue #829).
+    monkeypatch.setenv('DOWNTIFY_DEEMIX_ARL_FILE', arl_file(tmp_path, case))
+    calls = []
+    serve(monkeypatch, signed_out(calls))
+    result = dp.check_deemix(cfg)
+    assert not result['ok']
+    assert result['checks'] == [
+        {'id': 'auth', 'status': 'fail', 'code': 'arl_missing', 'detail': ''}
+    ]
+    assert calls == ['/api/connect']
+
+
+def test_the_test_says_deezer_refused_the_arl(cfg, monkeypatch, tmp_path):
+    secret = 'fixture-only'
+    monkeypatch.setenv('DOWNTIFY_DEEMIX_ARL_FILE', arl_file(tmp_path, secret))
+    calls = []
+    serve(monkeypatch, signed_out(calls))
+    result = dp.check_deemix(cfg)
+    assert not result['ok']
+    assert result['checks'] == [
+        {'id': 'auth', 'status': 'fail', 'code': 'arl_rejected', 'detail': ''}
+    ]
+    assert calls == ['/api/connect', '/api/loginArl', '/api/connect']
+    assert secret not in str(result)
+
+
+def test_the_test_names_the_shared_folder_it_cannot_read(
+    cfg, monkeypatch, tmp_path
+):
+    # Not slskd's "the folder slskd downloads into".
+    cfg['source_dir'] = str(tmp_path / 'not-mounted')
+    serve(
+        monkeypatch,
+        lambda req: httpx.Response(
+            200,
+            json={
+                'autologin': False,
+                'currentUser': {'can_stream_hq': True},
+            },
+        ),
+    )
+    result = dp.check_deemix(cfg)
+    assert not result['ok']
+    assert result['checks'] == [
+        {
+            'id': 'folder',
+            'status': 'fail',
+            'code': 'not_shared',
+            'detail': cfg['source_dir'],
+        }
+    ]
 
 
 def test_does_not_silently_downgrade_quality(cfg, monkeypatch):

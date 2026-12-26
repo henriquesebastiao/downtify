@@ -3055,6 +3055,10 @@ export default {
       auth_bad_key: 'slskd hat den API-Schlüssel abgelehnt.',
       auth_bad_credentials:
         'Navidrome hat den Benutzernamen oder das Passwort abgelehnt.',
+      auth_arl_missing:
+        'Downtify hat keinen Deezer-ARL, um sich bei Deemix anzumelden. Setze auf dem Server DOWNTIFY_DEEMIX_ARL_FILE auf eine Datei, die ihn enthält und die Downtify lesen kann.',
+      auth_arl_rejected:
+        'Deezer hat den ARL aus der in DOWNTIFY_DEEMIX_ARL_FILE angegebenen Datei nicht akzeptiert. Vielleicht ist er abgelaufen: Trage einen neuen in die Datei ein.',
       auth_api_error: 'Antwort von Navidrome: {detail}',
       soulseek_ok: 'slskd ist bei Soulseek angemeldet.',
       soulseek_offline:
@@ -3062,6 +3066,8 @@ export default {
       folder_ok: 'Downtify kann {detail} lesen.',
       folder_missing:
         'Downtify kann {detail} nicht lesen. Das muss der Ordner sein, in den slskd herunterlädt und der in diesen Container eingebunden ist.',
+      folder_not_shared:
+        'Downtify kann den gemeinsamen Deemix-Ordner {detail} nicht lesen. Gib beide Ordner als vollständige Pfade an und binde den Ordner, in den Deemix herunterlädt, in diesen Container ein.',
       scan_ok: 'Dieses Konto kann Bibliotheksprüfungen starten.',
       scan_not_admin:
         'Dieses Konto kann keine Bibliotheksprüfungen starten - Navidrome erlaubt das nur Admins. Gib Admin-Benutzername und Passwort ein, damit neue Titel schneller angezeigt werden.',

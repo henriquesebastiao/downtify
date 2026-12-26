@@ -2821,12 +2821,18 @@ export default {
       connection_http_error: '伺服器回應錯誤（{detail}）。',
       auth_bad_key: 'slskd 拒絕了 API 金鑰。',
       auth_bad_credentials: 'Navidrome 拒絕了使用者名稱或密碼。',
+      auth_arl_missing:
+        'Downtify 沒有可用來登入 Deemix 的 Deezer ARL。請在伺服器上將 DOWNTIFY_DEEMIX_ARL_FILE 設為包含該 ARL 且 Downtify 可以讀取的檔案。',
+      auth_arl_rejected:
+        'Deezer 未接受 DOWNTIFY_DEEMIX_ARL_FILE 所指檔案中的 ARL。它可能已過期：請在檔案中換上新的 ARL。',
       auth_api_error: 'Navidrome 回應：{detail}',
       soulseek_ok: 'slskd 已登入 Soulseek。',
       soulseek_offline: 'slskd 尚未登入 Soulseek，登入前找不到任何內容。',
       folder_ok: 'Downtify 可以讀取 {detail}。',
       folder_missing:
         'Downtify 無法讀取 {detail}。這必須是 slskd 的下載資料夾，並掛載到此容器中。',
+      folder_not_shared:
+        'Downtify 無法讀取共用的 Deemix 資料夾 {detail}。請將兩個資料夾都填寫為完整路徑，並把 Deemix 的下載資料夾掛載到此容器中。',
       scan_ok: '這個帳號可以啟動媒體庫掃描。',
       scan_not_admin:
         '這個帳號無法啟動媒體庫掃描，Navidrome 只允許管理員執行。請填寫管理員使用者名稱和密碼，新歌曲才能更快出現。',

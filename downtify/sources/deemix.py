@@ -71,7 +71,7 @@ def validate_settings(cfg: dict[str, Any]) -> None:
     if not all(
         Path(cfg[k]).is_absolute() for k in ('remote_dir', 'source_dir')
     ):
-        raise DeemixError('folder_missing')
+        raise DeemixError('folder_not_shared')
 
 
 class DeemixClient:
@@ -110,15 +110,15 @@ class DeemixClient:
                     else ''
                 )
             except OSError:
-                raise DeemixError('auth_bad_credentials') from None
+                raise DeemixError('auth_arl_missing') from None
             if not arl:
-                raise DeemixError('auth_bad_credentials')
+                raise DeemixError('auth_arl_missing')
             # Only read the private credential when opening a session.
             # Never expose it through settings, queue data or error messages.
             self.request('POST', 'loginArl', json={'arl': arl})
             info = self.request('GET', 'connect')
         if info.get('autologin'):
-            raise DeemixError('auth_bad_credentials')
+            raise DeemixError('auth_arl_rejected')
         user = info.get('currentUser') or {}
         needed = {'3': 'can_stream_hq', '9': 'can_stream_lossless'}.get(
             self.cfg['bitrate']
@@ -339,7 +339,7 @@ def check_deemix(cfg: dict[str, Any]) -> dict[str, Any]:
         client = DeemixClient(cfg)
         client.connect()
         if not Path(cfg['source_dir']).is_dir():
-            raise DeemixError('folder_missing')
+            raise DeemixError('folder_not_shared')
         return {
             'ok': True,
             'server': 'Deemix',
@@ -360,11 +360,17 @@ def check_deemix(cfg: dict[str, Any]) -> dict[str, Any]:
         }
     except DeemixError as exc:
         ident, _, code = str(exc).partition('_')
+        detail = cfg['source_dir'] if ident == 'folder' else ''
         return {
             'ok': False,
             'server': '',
             'checks': [
-                {'id': ident, 'status': 'fail', 'code': code, 'detail': ''},
+                {
+                    'id': ident,
+                    'status': 'fail',
+                    'code': code,
+                    'detail': detail,
+                },
             ],
         }
     finally:

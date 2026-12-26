@@ -3339,6 +3339,10 @@ export default {
       connection_http_error: 'Сервер ответил ошибкой ({detail}).',
       auth_bad_key: 'slskd отклонил API-ключ.',
       auth_bad_credentials: 'Navidrome отклонил имя пользователя или пароль.',
+      auth_arl_missing:
+        'У Downtify нет ARL Deezer для входа в Deemix. На сервере укажите в DOWNTIFY_DEEMIX_ARL_FILE файл, в котором он записан и который Downtify может прочитать.',
+      auth_arl_rejected:
+        'Deezer не принял ARL из файла, указанного в DOWNTIFY_DEEMIX_ARL_FILE. Возможно, он истёк: запишите в файл новый.',
       auth_api_error: 'Navidrome ответил: {detail}',
       soulseek_ok: 'slskd залогинен в Soulseek.',
       soulseek_offline:
@@ -3346,6 +3350,8 @@ export default {
       folder_ok: 'Downtify может прочитать {detail}.',
       folder_missing:
         'Downtify не может прочитать {detail}. Это должна быть папка, куда скачивает slskd, примонтированная в этот контейнер.',
+      folder_not_shared:
+        'Downtify не может прочитать общую папку Deemix {detail}. Укажите обе папки полными путями и примонтируйте в этот контейнер ту, в которую скачивает Deemix.',
       scan_ok: 'Этот аккаунт может запускать сканирование библиотеки.',
       scan_not_admin:
         'Этот аккаунт не может запускать сканирование библиотеки — Navidrome даёт это только администраторам. Заполните имя и пароль администратора, чтобы новые песни появлялись быстрее.',
