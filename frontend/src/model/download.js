@@ -243,10 +243,12 @@ export function useProgressTracker() {
 // ── Server sync ──────────────────────────────────────────────────────
 let queuePollTimer = null
 
+function isUnfinished(item) {
+  return item.isDownloading() || item.isQueued()
+}
+
 function queueHasActiveItems() {
-  return downloadQueue.value.some(
-    (item) => item.isDownloading() || item.isQueued()
-  )
+  return downloadQueue.value.some(isUnfinished)
 }
 
 function stopQueuePoll() {
@@ -271,7 +273,8 @@ function ensureQueuePoll() {
 // then an empty queue is "not known yet", not "nothing queued".
 export const queueSynced = ref(false)
 
-export async function syncQueueFromServer() {
+// `reconnected`: the WebSocket was down, so events may have been missed.
+export async function syncQueueFromServer({ reconnected = false } = {}) {
   const asked = Date.now()
   let res
   try {
@@ -290,10 +293,14 @@ export async function syncQueueFromServer() {
     // A downloading row the server has no job for (its song's id changed
     // on the way, or the job was dropped) would never finish here; a
     // reload drops it, so do the same. Rows that started while this poll
-    // was in flight stay.
+    // was in flight stay. Monitor's songs are never listed, only events
+    // tell how they go: theirs are dropped only when the end may have
+    // been missed, and one still running is back with its next event.
     removeItems(
       (item) =>
-        item.isDownloading() &&
+        (item.watch
+          ? reconnected && isUnfinished(item)
+          : item.isDownloading()) &&
         item.updatedAt < asked &&
         !(listed.has(item.key) && itemsByKey.get(item.key) === item)
     )
@@ -315,7 +322,8 @@ API.onMessage((data) => {
     if (data.status === 'done') {
       item.setFile(data.filename)
       item.setDownloaded()
-    } else if (data.status === 'error') {
+    } else if (data.status === 'error' || data.status === 'failed') {
+      // `failed`: a song the download policy keeps an artist watch from.
       item.setError()
     } else if (data.status === 'queued') {
       item.setStatus(STATUS.QUEUED)
@@ -326,6 +334,11 @@ API.onMessage((data) => {
   // Progress messages can arrive many times a second across parallel
   // downloads; the poll (not every message) reconciles with /api/queue.
   ensureQueuePoll()
+})
+
+API.onOpen?.(() => {
+  if (downloadQueue.value.some((item) => item.watch && isUnfinished(item)))
+    syncQueueFromServer({ reconnected: true }).catch(() => {})
 })
 
 syncQueueFromServer().catch(() => {})
