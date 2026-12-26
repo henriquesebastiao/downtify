@@ -281,6 +281,8 @@ Spotify playlist embed entries are missing the release year and use the playlist
 
 The playlist's M3U is rewritten **after every track finishes**, so it grows as the sweep downloads rather than appearing only once everything is done. The playlist is playable from the first track onwards, and a slow or hung download further down the list never holds up the tracks that already landed. A final rewrite at the end of the sweep re-resolves everything against the filesystem.
 
+A check that finds nothing new also makes sure the playlist is whole. When a song the watch already has is missing from the playlist although its file is there — a restart cut the last check short, or the file was away for a while — the playlist is written again with it, in the right order. Songs you hid stay hidden, and a playlist you deleted isn't brought back.
+
 Manual playlist/album downloads and CSV imports behave the same way. See [M3U Export](m3u-export.md#when-it-is-written) for details.
 
 With [Save playlist cover art](playlist-cover-art.md) on, the cover is fetched once per sweep that has tracks to download — before the first of them, so the folder looks like the playlist while it fills up. A sweep that finds nothing new doesn't re-fetch it.

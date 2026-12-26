@@ -194,6 +194,39 @@ def build_m3u_content(
     return '\n'.join(lines) + '\n', kept
 
 
+def files_not_in_m3u(
+    m3u_path: Path,
+    filenames: Iterable[str],
+    download_dir: Path,
+    slskd_dir: Optional[Path] = None,
+    extra_dirs: Optional[Sequence[Path]] = None,
+) -> list[str]:
+    """Those of *filenames* (library paths) that exist but aren't listed
+    in *m3u_path*.
+
+    Compares the very lines :func:`build_m3u_content` writes, so a file it
+    just wrote never lacks anything. A file in the downloads folder that
+    is listed isn't looked for on disk.
+    """
+
+    text = read_m3u_text(m3u_path)
+    if text is None:
+        return []
+    listed = set(text.split('\n'))
+    m3u_dir = m3u_path.parent
+    absent: list[str] = []
+    for filename in filenames:
+        if os.path.relpath(Path(download_dir) / filename, m3u_dir) in listed:
+            continue
+        path = locate_library_file(
+            filename, download_dir, slskd_dir, extra_dirs
+        )
+        if path is None or os.path.relpath(path, start=m3u_dir) in listed:
+            continue
+        absent.append(filename)
+    return absent
+
+
 def read_m3u_tracks(
     m3u_path: Path,
     download_dir: Path,
