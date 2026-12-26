@@ -291,16 +291,20 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
         settings.get('organize_by_artist', False)
         or settings.get('organize_by_album', False)
     )
+    ctx = library_context_from_state(
+        download_dir,
+        settings,
+        track_index=track_index,
+        metadata_cache=metadata_cache,
+        playlist_catalog=playlist_catalog,
+    )
+    # A song linked from an Existing music folder (``ext/…``) belongs to
+    # the playlist too, as in a watch's own check (issue #560).
+    extras = ctx.extra_dirs
     mismatch_delete: Optional[TagMismatchDeleteContext] = None
     if delete_tag_mismatches:
         mismatch_delete = TagMismatchDeleteContext(
-            ctx=library_context_from_state(
-                download_dir,
-                settings,
-                track_index=track_index,
-                metadata_cache=metadata_cache,
-                playlist_catalog=playlist_catalog,
-            ),
+            ctx=ctx,
             cover_cache=cover_cache,
             metadata_cache=metadata_cache,
             playlist_catalog=playlist_catalog,
@@ -357,12 +361,16 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
         for row in catalog_rows:
             tid = row['track_spotify_id']
             filename = row['filename']
-            if not locate_library_file(filename, download_dir, slskd_dir):
+            if not locate_library_file(
+                filename, download_dir, slskd_dir, extras
+            ):
                 continue
             meta = by_id.get(tid) or {'song_id': tid}
             song = dict(meta)
             song['filename'] = filename
-            song = enrich_song_from_library_file(song, download_dir, slskd_dir)
+            song = enrich_song_from_library_file(
+                song, download_dir, slskd_dir, extra_dirs=extras
+            )
             if not spotify_aligns_with_file_tags(song):
                 if (
                     mismatch_delete is not None
@@ -390,6 +398,7 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
                     entries,
                     playlist_subdir=pl_subdir,
                     slskd_dir=slskd_dir,
+                    extra_dirs=extras,
                 )
                 logger.info(
                     'library reconcile: rewrote M3U for playlist {!r} ({} tracks)',

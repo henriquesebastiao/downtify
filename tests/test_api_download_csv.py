@@ -267,7 +267,7 @@ def test_process_batch_writes_m3u_under_explicit_playlist_name(monkeypatch):
         entries,
         *,
         playlist_subdir=None,
-        slskd_dir=None,
+        **_kwargs,
     ):
         written['playlist_name'] = playlist_name
         written['playlist_subdir'] = playlist_subdir

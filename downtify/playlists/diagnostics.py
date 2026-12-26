@@ -28,6 +28,7 @@ class PlaylistDiagnosticsContext:
     is_admin: bool
     user_id: int
     navidrome_client: Any
+    extra_dirs: tuple[Path, ...] = ()
 
 
 @dataclass(slots=True)
@@ -99,6 +100,7 @@ def _playlist_snapshot(
             _normalize_path(row.get('filename')),
             context.download_dir,
             context.slskd_dir,
+            context.extra_dirs,
         )
         is not None
     ]
@@ -137,7 +139,10 @@ def _library_files(
         for track_id, filename in source_files.items()
         if filename in allowed_files
         and locate_library_file(
-            filename, context.download_dir, context.slskd_dir
+            filename,
+            context.download_dir,
+            context.slskd_dir,
+            context.extra_dirs,
         )
         is not None
     }

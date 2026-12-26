@@ -123,6 +123,13 @@ def _m3u_entries_for(
     return entries
 
 
+def _music_folders() -> tuple[Path, ...]:
+    """The Existing music folders, whose songs (``ext/…``) belong to the
+    playlists they are linked into like downloaded ones."""
+
+    return app_state.library_context().extra_dirs
+
+
 async def _write_batch_m3u(
     songs: list[dict[str, Any]],
     resolved: dict[int, Optional[str]],
@@ -147,6 +154,7 @@ async def _write_batch_m3u(
             entries,
             playlist_subdir=None if organize else playlist_subdir,
             slskd_dir=slskd_dir_from_downloader(state.downloader),
+            extra_dirs=_music_folders(),
         )
     except Exception:
         logger.exception('Failed to write M3U for {!r}', playlist_name)
@@ -438,6 +446,7 @@ async def _finish_playlist_batch(
             return
         download_dir = Path(downloader.download_dir)
         slskd_dir = slskd_dir_from_downloader(downloader)
+        extras = _music_folders()
         if spotify_playlist_id:
             catalog.ensure_playlist(
                 playlist_name, spotify_id=spotify_playlist_id
@@ -445,7 +454,7 @@ async def _finish_playlist_batch(
         for index, song in enumerate(songs):
             filename = resolved.get(index)
             full = (
-                locate_library_file(filename, download_dir, slskd_dir)
+                locate_library_file(filename, download_dir, slskd_dir, extras)
                 if filename
                 else None
             )
@@ -539,6 +548,7 @@ def rebuild_playlist_catalog_from_library(
     catalog_filenames = _catalog_filenames_for_playlist(pl_name, sid)
     dl_dir = Path(state.downloader.download_dir)
     slskd = slskd_dir_from_downloader(state.downloader)
+    extras = _music_folders()
     state.playlist_catalog.ensure_playlist(pl_name, spotify_id=sid)
 
     linked = 0
@@ -552,16 +562,17 @@ def rebuild_playlist_catalog_from_library(
             track,
             subdir=subdir,
             track_index=state.track_index,
+            extra_dirs=extras,
         )
         if hit:
             filename = hit[0]
-            full = locate_library_file(filename, dl_dir, slskd)
+            full = locate_library_file(filename, dl_dir, slskd, extras)
         else:
             tid = normalize_spotify_track_id(track)
             if tid and catalog_filenames:
                 filename = str(catalog_filenames.get(tid) or '').strip()
                 if filename:
-                    full = locate_library_file(filename, dl_dir, slskd)
+                    full = locate_library_file(filename, dl_dir, slskd, extras)
         if full is None and same_songs:
             if not songs:
                 songs.append(library_songs())
@@ -883,6 +894,7 @@ def _playlist_batch_summary(
                 subdir=subdir,
                 catalog_filenames=catalog_filenames,
                 snapshot=snapshot,
+                extra_dirs=_music_folders(),
             )
             missing_count = len(missing_tracks)
         status = _resolve_playlist_batch_status(
@@ -998,6 +1010,7 @@ def _playlist_completeness_report(
         catalog_filenames=catalog_filenames,
         owned_keys=owned,
         folder=user_folder_service.folder_for(user_id or 0),
+        extra_dirs=_music_folders(),
     )
     expected_count = len(tracks) or int(expected_hint or 0)
     if batch is not None and not expected_count:
@@ -1215,6 +1228,7 @@ def missing_tracks_for_playlist(
         catalog_filenames=catalog_filenames,
         owned_keys=owned,
         folder=user_folder_service.folder_for(user_id or 0),
+        extra_dirs=_music_folders(),
     )
     playlist_url = f'https://open.spotify.com/playlist/{sid}'
     return playlist_name, playlist_url, missing

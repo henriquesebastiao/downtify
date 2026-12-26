@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -238,6 +239,7 @@ class PlaylistCatalog:  # noqa: PLR0904
         *,
         download_dir: Path,
         slskd_dir: Optional[Path] = None,
+        extra_dirs: Optional[Sequence[Path]] = None,
     ) -> int:
         """Import playlist membership from monitor history (older downloads).
 
@@ -301,7 +303,9 @@ class PlaylistCatalog:  # noqa: PLR0904
             filename = _norm_path(str(row[3] or ''))
             if not pl_name or not tid or not filename:
                 continue
-            full = locate_library_file(filename, download_dir, slskd_dir)
+            full = locate_library_file(
+                filename, download_dir, slskd_dir, extra_dirs
+            )
             if full is None:
                 continue
             if pl_name not in playlists or (

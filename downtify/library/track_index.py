@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Sequence
 from contextlib import AbstractContextManager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +15,7 @@ from downtify.core.db.config import Dialect
 from downtify.core.db.core import Connection, Database, as_database
 from downtify.library.cache_keys import file_content_key
 from downtify.library.paths import (
+    extra_library_relative,
     locate_library_file,
     slskd_dir_from_downloader,
 )
@@ -363,8 +365,14 @@ def resolve_existing_download(
     *,
     subdir: Optional[str] = None,
     track_index: Optional[TrackIndex] = None,
+    extra_dirs: Optional[Sequence[Path]] = None,
 ) -> Optional[tuple[str, str]]:
-    """Return ``(relative_filename, skip_message)`` when a file already exists."""
+    """Return ``(relative_filename, skip_message)`` when a file already exists.
+
+    A song the index knows in an Existing music folder (``ext/…``) counts
+    when *extra_dirs* names those folders. Without them it isn't found,
+    but isn't taken for gone (and forgotten) either.
+    """
 
     download_dir = Path(downloader.download_dir)
     slskd_dir = slskd_dir_from_downloader(downloader)
@@ -374,9 +382,15 @@ def resolve_existing_download(
         if tid:
             canonical = track_index.lookup(tid)
             if canonical:
-                if locate_library_file(canonical, download_dir, slskd_dir):
+                if locate_library_file(
+                    canonical, download_dir, slskd_dir, extra_dirs
+                ):
                     return canonical, 'Already in library'
-                track_index.forget(tid)
+                if (
+                    extra_dirs is not None
+                    or extra_library_relative(canonical) is None
+                ):
+                    track_index.forget(tid)
 
     local = downloader.existing_filename_for(song, subdir=subdir)
     if local and locate_library_file(local, download_dir, slskd_dir):
