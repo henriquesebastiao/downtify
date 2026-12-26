@@ -207,6 +207,8 @@ With it off, Downtify looks for the song **anywhere in the download folder**, no
 
 A song counts as already downloaded when an audio file (`.mp3`, `.flac`, `.m4a`, `.ogg`, `.opus`) has the name the [output filename template](#output-filename-template) produces for it, compared case-insensitively. A leftover `.lrc` lyrics file alone doesn't count. If the template contains folders (e.g. `{artists}/{title}`), those folders must match too, so another artist's song with the same title isn't mistaken for this one. Because files don't carry a Spotify/YouTube track ID, matching is by name: a file you renamed, or one saved under a different filename template, won't be recognized.
 
+A song Downtify already linked from one of your existing music folders, for a watched playlist for example, counts too, whatever its file is called. An account that downloads into a folder of its own still gets its own copy.
+
 When a song is skipped:
 
 - Nothing is fetched: no audio, no cover art, no lyrics, no re-tagging. For Spotify tracks the check runs before the YouTube Music search too, so already-downloaded songs don't cost any search requests.

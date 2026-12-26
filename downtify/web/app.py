@@ -549,6 +549,7 @@ def _open_library_stores(
             monitor_db_path,
             download_dir=ctx.download_dir,
             slskd_dir=ctx.slskd_dir,
+            extra_dirs=ctx.extra_dirs,
         )
         if linked:
             logger.info(

@@ -1049,7 +1049,10 @@ def _sync_navidrome_playlist(name: str) -> None:
     )
     songs = [
         enrich_song_from_library_file(
-            {'filename': stored}, ctx.download_dir, ctx.slskd_dir
+            {'filename': stored},
+            ctx.download_dir,
+            ctx.slskd_dir,
+            extra_dirs=ctx.extra_dirs,
         )
         for stored in files
     ]
@@ -1129,6 +1132,7 @@ def _playlist_diagnostics(
             is_admin=deps.request_is_admin(request),
             user_id=deps.request_user_id(request),
             navidrome_client=NavidromeClient,
+            extra_dirs=ctx.extra_dirs,
         ),
     )
 

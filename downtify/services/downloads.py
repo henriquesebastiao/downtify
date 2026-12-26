@@ -47,7 +47,7 @@ from downtify.integrations import (
 from downtify.integrations.navidrome import (
     cache_navidrome_song_id,
 )
-from downtify.library import library_only
+from downtify.library import library_only, user_folders
 from downtify.library.catalog import (
     merge_library_listing_file,
     resolve_library_file,
@@ -915,6 +915,11 @@ async def _finish_with_existing(
         # A playlist saved as an album wants its own copy of a song the
         # library has elsewhere: only a file already in the album counts.
         track_index=None if song.get(PLAYLIST_ALBUM) else state.track_index,
+        # Linked from an Existing music folder - except for an account
+        # with a folder of its own, which gets its own copy.
+        extra_dirs=None
+        if user_folders.song_folder(song)
+        else app_state.library_context().extra_dirs,
     )
     if not existing_hit:
         return None

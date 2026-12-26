@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +16,7 @@ from downtify.core.db.dialect import insert_returning_id
 from downtify.library import user_folders
 from downtify.library.cache_keys import file_content_key
 from downtify.library.paths import (
+    extra_library_relative,
     locate_library_file,
     slskd_dir_from_downloader,
 )
@@ -433,6 +434,7 @@ def _file_on_disk(
     track_index: Any,
     subdir: Optional[str],
     catalog_filenames: Optional[dict[str, str]],
+    extra_dirs: Optional[Sequence[Path]] = None,
 ) -> Optional[str]:
     """The library file holding *track*, checked on disk - only one in
     the account's own folder when *track* names one (issue #695)."""
@@ -444,6 +446,7 @@ def _file_on_disk(
         subdir=subdir,
         # The index knows one copy, maybe someone else's.
         track_index=None if own else track_index,
+        extra_dirs=extra_dirs,
     )
     if hit:
         return hit[0]
@@ -456,6 +459,7 @@ def _file_on_disk(
             candidate,
             Path(downloader.download_dir),
             slskd_dir_from_downloader(downloader),
+            extra_dirs,
         ):
             return candidate
     return None
@@ -504,6 +508,7 @@ def split_tracks_by_library(
     owned_keys: Optional[Collection[str]] = None,
     snapshot: Optional[LibrarySnapshot] = None,
     folder: Optional[str] = None,
+    extra_dirs: Optional[Sequence[Path]] = None,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Return ``(downloaded_count, missing_tracks)`` for *tracks*.
 
@@ -518,6 +523,9 @@ def split_tracks_by_library(
 
     With *folder* (the account's own, issue #695): only files in it
     count - a copy in someone else's folder is still missing for them.
+
+    With *extra_dirs* (the Existing music folders): songs linked from
+    them count, for everyone - nobody owns those files.
     """
 
     download_dir = Path(downloader.download_dir)
@@ -544,8 +552,13 @@ def split_tracks_by_library(
                 track_index=track_index,
                 subdir=subdir,
                 catalog_filenames=catalog_filenames,
+                extra_dirs=extra_dirs,
             )
-        if filename is not None and owned is not None:
+        if (
+            filename is not None
+            and owned is not None
+            and extra_library_relative(filename) is None
+        ):
             key = _existing_content_key(filename, download_dir, slskd_dir)
             if not key or key not in owned:
                 filename = None

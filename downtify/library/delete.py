@@ -22,7 +22,11 @@ from downtify.library.cleanup import (
     prune_empty_parent_dirs,
     remove_track_leftovers,
 )
-from downtify.library.paths import library_file_root, library_stored_path
+from downtify.library.paths import (
+    extra_library_relative,
+    library_file_root,
+    library_stored_path,
+)
 from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.playlists.catalog import filenames_outside_playlist
 from downtify.playlists.m3u import (
@@ -96,7 +100,9 @@ def delete_if_spotify_tag_mismatch(
 ) -> bool:
     """Delete a library file whose embedded tags disagree with Spotify.
 
-    Returns ``True`` when the file was removed from disk and catalog.
+    Returns ``True`` when the file was removed from disk and catalog. A
+    file in an Existing music folder is the user's own, not a wrong
+    download: it is never deleted.
     """
 
     if not song.get('library_from_tags'):
@@ -105,7 +111,7 @@ def delete_if_spotify_tag_mismatch(
         return False
 
     filename = str(song.get('filename') or '').strip().replace('\\', '/')
-    if not filename:
+    if not filename or extra_library_relative(filename) is not None:
         return False
 
     label = spotify_file_tag_mismatch_label(song)

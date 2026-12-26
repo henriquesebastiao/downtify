@@ -123,13 +123,17 @@ def test_an_album_track_ignores_the_copy_elsewhere_in_the_library(
     # only a file already in the album counts.
     seen: list = []
 
-    def fake_resolve(downloader, song, *, subdir=None, track_index=None):
+    def fake_resolve(
+        downloader, song, *, subdir=None, track_index=None, extra_dirs=None
+    ):
         seen.append(track_index)
 
     monkeypatch.setattr(
         app_state.state,
         'downloader',
-        SimpleNamespace(overwrite_existing_files=False),
+        SimpleNamespace(
+            overwrite_existing_files=False, download_dir='/downloads'
+        ),
     )
     monkeypatch.setattr(app_state.state, 'track_index', 'the index')
     for module in (

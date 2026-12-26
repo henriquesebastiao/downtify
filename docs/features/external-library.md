@@ -58,7 +58,7 @@ Some people want new songs to land in an *ingest* folder first, to fix their tag
 3. Watch playlists as usual. A song your collection already has is linked into the playlist instead of downloaded, and counts as **Already in library** on the watch's page. Only what's missing lands in the downloads folder.
 4. Tidy the new files and move them into your collection whenever you like. The hourly check notices they left the downloads folder, and the next check of the watch finds them in the collection (same ISRC, or the same artist, title and length) and links them again, instead of downloading them a second time. Renaming files, changing genres or moving folders is fine; keep the artist and title recognisable.
 
-The playlist's M3U, its Library entry and its Navidrome playlist list its songs from both places, so a watch still makes a complete playlist. A song that leaves the playlist is never deleted automatically: see [What happens to songs that leave a playlist](playlist-monitor.md#what-happens-to-songs-that-leave-a-playlist).
+The playlist's M3U, its Library entry and its Navidrome playlist list its songs from both places, so a watch still makes a complete playlist, and the playlist's page counts them as downloaded. Downtify deletes a wrong download whose tags name another song, but never a file in one of these folders. A song that leaves the playlist is never deleted automatically: see [What happens to songs that leave a playlist](playlist-monitor.md#what-happens-to-songs-that-leave-a-playlist).
 
 ## Library paths
 
