@@ -385,6 +385,22 @@ class PlaylistCatalog:  # noqa: PLR0904
             for row in rows
         ]
 
+    def songs_not_listed(
+        self, playlist_name: str, songs: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Those of *songs* the playlist has no row for, leaving out the
+        ones that never get one (a YouTube Music video)."""
+
+        held = {
+            row['track_spotify_id'] for row in self.list_tracks(playlist_name)
+        }
+        absent = []
+        for song in songs:
+            track_id = _catalog_track_id(song)
+            if track_id and track_id not in held:
+                absent.append(song)
+        return absent
+
     def playlists_for_track(self, spotify_track_id: str) -> list[str]:
         """Playlist names that catalog this Spotify track ID."""
 

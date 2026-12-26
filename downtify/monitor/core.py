@@ -1548,17 +1548,30 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
             _note_discovery, db, playlist, tracks
         )
 
-    if (
-        downloaded > 0
-        or linked_from_library > 0
-        or cover_changed
-        or renamed_from is not None
-        or rotated > 0
-    ):
+    songs_changed = downloaded > 0 or linked_from_library > 0 or rotated > 0
+    if not songs_changed:
+        songs_changed = await asyncio.to_thread(
+            _playlist_lacks_songs,
+            playlist,
+            tracks,
+            downloader,
+            known_tracks,
+            library,
+            settings or {},
+            never_finished=initial,
+        )
+        if songs_changed:
+            logger.info(
+                'Playlist "{}" lacks songs its watch already has; writing '
+                'it again',
+                playlist.name,
+            )
+
+    if songs_changed or cover_changed or renamed_from is not None:
         known_tracks = await asyncio.to_thread(
             db.get_track_filenames, playlist.id
         )
-        if (downloaded > 0 or linked_from_library > 0 or rotated > 0) and (
+        if songs_changed and (
             settings is None or settings.get('generate_m3u', True)
         ):
             await asyncio.to_thread(
@@ -1590,6 +1603,68 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
             trigger_scan=True if renamed_from is not None else None,
         )
     return downloaded
+
+
+def _playlist_lacks_songs(
+    playlist: MonitoredPlaylist,
+    tracks: list[dict[str, Any]],
+    downloader: Downloader,
+    known_tracks: dict[str, Optional[str]],
+    library: LibraryStores,
+    settings: dict[str, Any],
+    *,
+    never_finished: bool,
+) -> bool:
+    """Whether songs the watch has recorded, with their file there, are
+    missing from the playlist: from its M3U or from its catalog rows.
+
+    A song is recorded before the playlist is written, and only a check
+    with something new writes it. So a song recorded by a check that was
+    cut short (a restart), or taken out while its file was away, would
+    stay out until the playlist's next new song (issue #854).
+
+    A playlist that has neither was deleted by someone (its songs and its
+    watch can stay): it isn't brought back - unless no check of the watch
+    ever got to its end (*never_finished*), so it was never written.
+    """
+
+    recorded = {
+        song['song_id']: filename
+        for song in tracks
+        if (filename := known_tracks.get(song.get('song_id') or ''))
+    }
+    if not recorded:
+        return False
+    download_dir = Path(downloader.download_dir)
+    slskd_dir = slskd_dir_from_downloader(downloader)
+    extras = extra_dirs_from_settings(settings, download_dir, slskd_dir)
+
+    def on_disk(filename: str) -> bool:
+        return (
+            locate_library_file(filename, download_dir, slskd_dir, extras)
+            is not None
+        )
+
+    catalog = library.playlist_catalog
+    m3u_path = _watch_m3u_path(playlist, downloader)
+    with_m3u = settings.get('generate_m3u', True)
+    if with_m3u:
+        exists = m3u_path.is_file()
+    else:
+        exists = bool(catalog and catalog.list_tracks(playlist.name))
+    if not exists:
+        return never_finished and any(map(on_disk, recorded.values()))
+    if with_m3u and m3u.files_not_in_m3u(
+        m3u_path, recorded.values(), download_dir, slskd_dir, extras
+    ):
+        return True
+    return catalog is not None and any(
+        on_disk(recorded[song['song_id']])
+        for song in catalog.songs_not_listed(
+            playlist.name,
+            [song for song in tracks if song.get('song_id') in recorded],
+        )
+    )
 
 
 def follow_source_name(
@@ -3554,6 +3629,21 @@ def _regenerate_m3u(
     return path
 
 
+def _watch_m3u_path(
+    playlist: MonitoredPlaylist, downloader: Downloader
+) -> Path:
+    """Where :func:`_regenerate_m3u` writes the watched playlist's M3U."""
+
+    organize = downloader.organize_by_artist or downloader.organize_by_album
+    return m3u.m3u_path_for(
+        downloader.download_dir,
+        playlist.name,
+        playlist_subdir=None
+        if organize
+        else m3u.sanitize_playlist_name(playlist.name),
+    )
+
+
 def _download_cover_for_watch(
     playlist: MonitoredPlaylist,
     downloader: Downloader,
@@ -3573,14 +3663,8 @@ def _download_cover_for_watch(
 
     if not settings.get('download_cover_art_playlists'):
         return False
-    organize = downloader.organize_by_artist or downloader.organize_by_album
-    pl_subdir = m3u.sanitize_playlist_name(playlist.name)
-    m3u_path = m3u.m3u_path_for(
-        downloader.download_dir,
-        playlist.name,
-        playlist_subdir=None if organize else pl_subdir,
-    )
-    cover_path = Path(m3u_path).with_suffix('.jpg')
+    m3u_path = _watch_m3u_path(playlist, downloader)
+    cover_path = m3u_path.with_suffix('.jpg')
     # Spotify's page was just read for the songs: its picture comes along.
     url = ''
     if playlist.source == SOURCE_SPOTIFY:
@@ -3808,18 +3892,8 @@ def _watch_cover_file(
     if playlist.kind != KIND_PLAYLIST:
         return ''
     try:
-        organize = (
-            downloader.organize_by_artist or downloader.organize_by_album
-        )
-        root = Path(downloader.download_dir)
-        m3u_path = m3u.m3u_path_for(
-            root,
-            playlist.name,
-            playlist_subdir=None
-            if organize
-            else m3u.sanitize_playlist_name(playlist.name),
-        )
-        return Path(m3u_path).with_suffix('.jpg').relative_to(root).as_posix()
+        cover = _watch_m3u_path(playlist, downloader).with_suffix('.jpg')
+        return cover.relative_to(downloader.download_dir).as_posix()
     except Exception:
         return ''
 
