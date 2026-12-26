@@ -1,12 +1,12 @@
 """Hand-over downloads for Aurral (https://github.com/lklynet/aurral).
 
 Aurral is a self-hosted music app with its own library and download
-sources. Its Downtify plugin (in ``lklynet/aurral-plugins``) uses
-Downtify as one of those sources: Aurral asks Downtify for a song or an
-album, Downtify fetches it the way it fetches its own downloads
-(YouTube Music, slskd, SoundCloud, Deezer through deemix, with covers,
-lyrics and tags), and Aurral takes the finished files and files them in
-its own library.
+sources. Its Downtify plugin
+(``BigBrownMF69/aurral-plugin-downtify``) uses Downtify as one of those
+sources: Aurral asks Downtify for a song or an album, Downtify fetches
+it the way it fetches its own downloads (YouTube Music, slskd,
+SoundCloud, Deezer through deemix, with covers, lyrics and tags), and
+Aurral takes the finished files and files them in its own library.
 
 Off until an admin turns it on (``aurral_enabled``, Settings > Apps >
 Aurral). Nothing else in Downtify changes either way.

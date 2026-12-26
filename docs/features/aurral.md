@@ -13,7 +13,7 @@ It is **optional and off by default**. Until an admin turns it on, Downtify answ
 1. In Downtify, open **Settings → Apps → Aurral** (admins only).
 2. Turn on **Let Aurral download through Downtify** and save.
 3. Press **Make a key** and copy the key. It is shown once. It is a [paired-app](users.md) key: it is listed under **Paired apps** as "Aurral", where you can revoke it.
-4. In Aurral, open **Settings → Plugins**, install the **Downtify** plugin from `https://github.com/lklynet/aurral-plugins`, and enter Downtify's address (like `http://192.168.1.10:8611`) and the key.
+4. In Aurral (3.4 or later), open **Settings → Plugins**, paste `https://github.com/BigBrownMF69/aurral-plugin-downtify` under **Install from a link**, press **Check** and install **Downtify**. Then open it and enter Downtify's address (like `http://192.168.1.10:8611`) and the key.
 5. Press **Test** in Aurral, then turn the plugin on.
 
 Downtify then shows up among Aurral's download sources, and Aurral's source priority decides when it is tried.
