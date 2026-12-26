@@ -1,8 +1,8 @@
 // The player's equalizer: a Web Audio filter bank between the shared
 // <audio> element and the speakers, plus its saved settings.
 //
-// The audio graph is only built once the equalizer (or volume
-// normalization, which uses its output gain) is on and the user switches
+// The audio graph is only built once the equalizer, crossfade or volume
+// normalization is on and the user switches
 // it on or presses play (a gesture, so the browser lets the AudioContext
 // run). Until then
 // playback is a plain <audio> element, exactly as before. Once built it
@@ -60,6 +60,7 @@ const supported =
 const sampleRate = ref(48000)
 const headroom = computed(() => headroomDb(gains.value, sampleRate.value))
 
+const inputs = new WeakMap()
 let element = null
 let context = null
 let filters = []
@@ -105,7 +106,7 @@ function build() {
     const Context = window.AudioContext || window.webkitAudioContext
     context = new Context()
     sampleRate.value = context.sampleRate
-    const source = context.createMediaElementSource(element)
+    const source = createInput(element)
     filters = BANDS.map((band) => {
       const filter = context.createBiquadFilter()
       filter.type = band.type
@@ -135,9 +136,32 @@ function build() {
   }
 }
 
-/** Called by the player once it has created its <audio> element. */
+function createInput(audio) {
+  const gain = context.createGain()
+  context.createMediaElementSource(audio).connect(gain)
+  inputs.set(audio, gain)
+  return gain
+}
+
+// Both decks feed the same filters. Automate their gains on the audio
+// clock so the fade keeps running even in a throttled background tab.
+export function fadeInput(audio) {
+  if (context?.state !== 'running') return null
+  if (!inputs.has(audio)) {
+    try {
+      createInput(audio).connect(filters[0])
+    } catch {
+      // A browser may refuse a second media source. Keep the first playing.
+      return null
+    }
+  }
+  return inputs.get(audio)
+}
+
+/** Follow the active deck and immediately apply its normalization. */
 export function attachEqualizer(audio) {
   element = audio
+  if (context) apply(true)
 }
 
 /**
@@ -146,8 +170,9 @@ export function attachEqualizer(audio) {
  * start), and where a suspended context is woken — without it the routed
  * element would play in silence.
  */
-export function resumeEqualizer() {
-  if ((enabled.value || normalizationEnabled.value) && !context) build()
+export function resumeEqualizer(crossfade = false) {
+  if ((crossfade || enabled.value || normalizationEnabled.value) && !context)
+    build()
   if (context && context.state !== 'running') {
     context.resume().catch(() => {})
   }

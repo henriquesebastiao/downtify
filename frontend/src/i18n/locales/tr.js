@@ -2484,6 +2484,10 @@ export default {
     language: 'Dil',
     languageHint: 'Tüm arayüzde kullanılır.',
     playerGroup: 'Oynatıcı',
+    crossfade: 'Çapraz geçiş',
+    crossfadeOff: 'Kapalı',
+    crossfadeHint:
+      'Bu tarayıcıda kitaplıktaki parçalar arasında otomatik geçişte sesleri harmanlar. Eşzamanlı çalma sırasında devre dışıdır.',
     showLyrics: 'Oynatıcıda şarkı sözlerini göster',
     showLyricsHint:
       'Şarkı sözü panelini, düğmesini ve kısayolunu gizlemek için kapatın. Dosyalarınız sözlerini korur ve indirmeler onları getirmeye devam eder.',

@@ -63,6 +63,12 @@ This only changes what the player shows. Your files keep the lyrics Downtify emb
 
 Like the theme and the equalizer, the choice is saved in the browser (`localStorage`), so it is per device and per browser, not per Downtify server — you can hide the lyrics on a phone and keep them on a desktop.
 
+**Crossfade**
+
+In **Settings → General → Player**, choose **Crossfade** to blend the end of one library song into the next for up to 12 seconds. The setting is saved in this browser and starts at **Off**. It uses Web Audio and applies to automatic changes only.
+
+Podcasts, streams, synchronized playback, repeat-one and the end-of-track sleep timer keep their usual behavior. Very short tracks and songs that cannot start in time also use the normal transition.
+
 ## Equalizer
 
 A ten-band graphic equalizer, in the **Equalizer** panel of Now playing (or press `E`). It's marked **Experimental**: it may still change, and it may misbehave in some browsers (see [Browser support](#browser-support)).
@@ -79,7 +85,7 @@ The settings are saved in the browser (`localStorage`) and apply to everything y
 
 ### Browser support
 
-The equalizer uses the Web Audio API, available in all current browsers. Until you switch it on, playback doesn't touch Web Audio at all. Once it's on, audio for the rest of the visit runs through it — switching off just flattens every band.
+The equalizer uses the Web Audio API, available in all current browsers. Crossfade and volume normalization also use Web Audio. Once it's on, audio for the rest of the visit runs through it — switching off just flattens every band.
 
 ::: warning Safari on iPhone and iPad
 iOS may pause Web Audio when the screen locks or you switch apps, which stops playback while the equalizer is on. If you listen with the screen off, turn the equalizer off and reload the page.

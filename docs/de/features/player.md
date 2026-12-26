@@ -50,6 +50,12 @@ Das ändert nur, was der Player zeigt. Deine Dateien behalten die Songtexte, die
 
 Wie das Thema und der Equalizer wird die Wahl im Browser gespeichert (`localStorage`), gilt also pro Gerät und pro Browser, nicht pro Downtify-Server — du kannst die Songtexte am Handy ausblenden und am Desktop behalten.
 
+**Überblenden**
+
+Unter **Einstellungen → Allgemein → Player → Überblenden** kannst du Bibliothekstitel beim automatischen Wechsel bis zu 12 Sekunden überlappen lassen. Die Einstellung gilt für diesen Browser, nutzt Web Audio und steht anfangs auf **Aus**.
+
+Bei Podcasts, Streams, synchroner Wiedergabe, Titelwiederholung und einem Sleep-Timer bis zum Titelende bleibt der normale Wechsel erhalten. Das gilt auch für sehr kurze Titel und wenn der nächste Titel zu spät lädt.
+
 ## Equalizer
 
 Ein grafischer Zehnband-Equalizer im Panel **Equalizer** von Wiedergabe (oder drücke `E`). Er ist als **Experimentell** gekennzeichnet: Er kann sich noch ändern und in manchen Browsern Probleme machen (siehe [Browser-Unterstützung](#browser-support)).
@@ -66,7 +72,7 @@ Die Einstellungen werden im Browser gespeichert (`localStorage`) und gelten für
 
 ### Browser-Unterstützung
 
-Der Equalizer nutzt die Web Audio API, in allen aktuellen Browsern verfügbar. Bis du ihn einschaltest, berührt die Wiedergabe Web Audio gar nicht. Ist er an, läuft das Audio für den Rest des Besuchs durch ihn — Ausschalten flacht nur alle Bänder ab.
+Der Equalizer nutzt die Web Audio API, in allen aktuellen Browsern verfügbar. Auch Überblenden und Lautstärkeanpassung nutzen Web Audio. Ist er an, läuft das Audio für den Rest des Besuchs durch ihn — Ausschalten flacht nur alle Bänder ab.
 
 ::: warning Safari auf iPhone und iPad
 iOS kann Web Audio pausieren, wenn der Bildschirm sperrt oder du die App wechselst, was die Wiedergabe bei eingeschaltetem Equalizer stoppt. Hörst du mit ausgeschaltetem Bildschirm, schalte den Equalizer aus und lade die Seite neu.

@@ -2472,6 +2472,10 @@ export default {
     language: '언어',
     languageHint: '인터페이스 전체에 적용됩니다.',
     playerGroup: '플레이어',
+    crossfade: '크로스페이드',
+    crossfadeOff: '끔',
+    crossfadeHint:
+      '이 브라우저에서 보관함의 다음 곡으로 자동 전환할 때 두 곡을 겹쳐 재생합니다. 동기화 재생 중에는 적용되지 않습니다.',
     showLyrics: '플레이어에 가사 표시',
     showLyricsHint:
       '비활성화하면 가사 패널, 버튼, 단축키가 숨겨집니다. 파일에 포함된 가사는 유지되며 새 다운로드 시에도 정상적으로 수집됩니다.',

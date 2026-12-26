@@ -2533,6 +2533,10 @@ export default {
     language: 'Idioma',
     languageHint: 'Se usa en toda la interfaz.',
     playerGroup: 'Reproductor',
+    crossfade: 'Fundido cruzado',
+    crossfadeOff: 'No',
+    crossfadeHint:
+      'Solapa canciones de la biblioteca al pasar automáticamente a la siguiente en este navegador. Se pausa durante la reproducción sincronizada.',
     showLyrics: 'Mostrar letras en el reproductor',
     showLyricsHint:
       'Desactívalo para ocultar el panel de letras, su botón y su atajo. Tus archivos conservan las letras y las descargas siguen buscándolas.',

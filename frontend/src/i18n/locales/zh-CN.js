@@ -2331,6 +2331,10 @@ export default {
     language: '语言',
     languageHint: '应用于整个界面。',
     playerGroup: '播放器',
+    crossfade: '交叉淡化',
+    crossfadeOff: '关',
+    crossfadeHint:
+      '在此浏览器中自动切换曲库歌曲时，让上一首淡出、下一首淡入。同步播放时暂停此功能。',
     showLyrics: '在播放器中显示歌词',
     showLyricsHint:
       '关闭后隐藏歌词面板、按钮和快捷键。文件中的歌词会保留，下载时仍会获取歌词。',

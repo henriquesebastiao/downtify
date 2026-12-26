@@ -1,0 +1,169 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('/src/model/api', () => ({ default: {} }))
+vi.mock('/src/model/streamResolve', () => ({
+  resolveTrackUrl: vi.fn(),
+  warmServerCache: vi.fn(),
+}))
+vi.mock('/src/model/equalizer', () => ({
+  attachEqualizer: vi.fn(),
+  resumeEqualizer: vi.fn(),
+  fadeInput: (deck) => deck.input,
+}))
+
+const decks = []
+class Deck extends EventTarget {
+  duration = 100
+  currentTime = 0
+  paused = true
+  input = {
+    context: { currentTime: 0 },
+    gain: {
+      cancelScheduledValues: vi.fn(),
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+    },
+  }
+  constructor() {
+    super()
+    decks.push(this)
+  }
+  async play() {
+    this.paused = false
+    this.dispatchEvent(new Event('play'))
+  }
+  pause() {
+    this.paused = true
+  }
+  load() {}
+  removeAttribute() {
+    this.src = ''
+  }
+  tick(at) {
+    this.currentTime = at
+    this.dispatchEvent(new Event('timeupdate'))
+  }
+}
+
+describe('automatic library crossfade', () => {
+  let player, prefs
+  beforeEach(async () => {
+    vi.resetModules()
+    vi.stubGlobal('Audio', Deck)
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+    })
+    player = (await import('../model/player')).usePlayer()
+    prefs = (await import('../model/playerPrefs')).usePlayerPrefs()
+    player.playList(['a.mp3', 'b.mp3', 'c.mp3'])
+  })
+  afterEach(() => {
+    player.stop()
+    decks.length = 0
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  async function enable() {
+    prefs.crossfade.value = 4
+    await Promise.resolve()
+  }
+
+  it('starts off and keeps both decks under transport and volume control', async () => {
+    const first = decks[0]
+    first.tick(97)
+    expect(decks).toHaveLength(1)
+    await enable()
+    first.tick(97)
+    await Promise.resolve()
+    const second = decks[1]
+    expect(player.getAudio()).toBe(second)
+    expect(first.paused).toBe(false)
+    expect(second.input.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(
+      1,
+      3
+    )
+    expect(
+      first.input.gain.linearRampToValueAtTime.mock.lastCall[0]
+    ).toBeCloseTo(0)
+    player.setVolume(0.3)
+    player.toggleMute()
+    for (const deck of decks) {
+      expect(deck.volume).toBe(0.3)
+      expect(deck.muted).toBe(true)
+    }
+    first.dispatchEvent(new Event('ended'))
+    expect(player.currentIndex.value).toBe(1)
+    expect(first.src).toBe('')
+    second.tick(96)
+    await Promise.resolve()
+    expect(player.getAudio()).toBe(first)
+    player.pause()
+    expect(decks.every((deck) => deck.paused)).toBe(true)
+  })
+
+  it.each([
+    ['repeat one', (p) => p.setRepeat('one')],
+    ['sleep after track', (p) => p.setSleepTimer('track')],
+    ['sync leader', (p) => p.setRateOverride(1)],
+    ['follower', (p) => p.setFollowing(true)],
+    [
+      'podcast',
+      (p) => {
+        p.playlist.value[1].podcastEpisodeId = 23
+      },
+    ],
+    [
+      'stream',
+      (p) => {
+        p.playlist.value[1].stream = true
+      },
+    ],
+    ['last track', (p) => p.clearUpcoming()],
+  ])('does not overlap for %s', async (_, setup) => {
+    await enable()
+    setup(player)
+    decks[0].tick(97)
+    expect(decks).toHaveLength(1)
+  })
+
+  it('uses the shuffled queue and skips tracks too short to overlap', async () => {
+    await enable()
+    player.setShuffle(true)
+    const next = player.upcoming.value[0]
+    decks[0].duration = 6
+    decks[0].tick(4)
+    expect(decks).toHaveLength(1)
+    decks[0].duration = 100
+    decks[0].tick(97)
+    await Promise.resolve()
+    expect(player.currentTrack.value.file).toBe(next.track.file)
+  })
+
+  it('keeps the normal end transition when autoplay is denied', async () => {
+    await enable()
+    vi.spyOn(Deck.prototype, 'play').mockRejectedValueOnce(new Error('blocked'))
+    decks[0].tick(97)
+    await Promise.resolve()
+    expect(player.currentIndex.value).toBe(0)
+    expect(decks[0].paused).toBe(false)
+    decks[0].dispatchEvent(new Event('ended'))
+    expect(player.currentIndex.value).toBe(1)
+    expect(player.getAudio()).toBe(decks[0])
+  })
+
+  it.each(['pause', 'seek', 'next', 'removeAt'])(
+    'discards a late start after %s',
+    async (action) => {
+      await enable()
+      decks[0].tick(97)
+      player[action](1)
+      await Promise.resolve()
+      expect(player.getAudio()).toBe(decks[0])
+      expect(decks[1].paused).toBe(true)
+      expect(decks[1].src).toBe('')
+    }
+  )
+})

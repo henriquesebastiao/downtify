@@ -2360,6 +2360,10 @@ export default {
     language: '語言',
     languageHint: '套用至整個介面。',
     playerGroup: '播放器',
+    crossfade: '交叉淡化',
+    crossfadeOff: '關',
+    crossfadeHint:
+      '在此瀏覽器中自動切換音樂庫歌曲時，讓上一首淡出、下一首淡入。同步播放時暫停此功能。',
     showLyrics: '在播放器中顯示歌詞',
     showLyricsHint:
       '關閉後會隱藏歌詞面板、按鈕和快速鍵。檔案中的歌詞不受影響，下載時仍會取得歌詞。',
