@@ -142,7 +142,7 @@ Genauigkeit: Nach wenigen Sekunden liegen die Geräte etwa 30 ms auseinander (da
 
 Kürzel werden ignoriert, während du in ein Feld tippst oder ein Dialog offen ist.
 
-Der Player meldet den aktuellen Titel auch dem Betriebssystem (Media Session), sodass Sperrbildschirm-Steuerung, Headset-Tasten und Medientasten der Tastatur funktionieren, mit dem Cover, wo das System es unterstützt.
+Der Player meldet dem Betriebssystem über die Media Session den Titel, das Cover, die Dauer und die Abspielposition. Auf unterstützten Sperrbildschirmen kannst du die Zeitleiste zum Spulen ziehen und mit den Pfeiltasten den Titel wechseln. Auf iPhone und iPad fordert der Player für Musik die Tasten zum Titelwechsel an. Bei Podcasts bleiben die Zehn-Sekunden-Sprünge erhalten. Welche Bedienelemente erscheinen, entscheiden Browser und Betriebssystem. Auch die Medientasten am Headset und an der Tastatur funktionieren.
 
 ## So funktioniert es
 

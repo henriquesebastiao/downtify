@@ -37,7 +37,9 @@ class Deck extends EventTarget {
     this.dispatchEvent(new Event('play'))
   }
   pause() {
+    if (this.paused) return
     this.paused = true
+    this.dispatchEvent(new Event('pause'))
   }
   load() {}
   removeAttribute() {
@@ -74,6 +76,73 @@ describe('automatic library crossfade', () => {
     prefs.crossfade.value = 4
     await Promise.resolve()
   }
+
+  function lockScreen() {
+    const actions = {}
+    const session = {
+      setPositionState: vi.fn(),
+      setActionHandler: (action, handler) => (actions[action] = handler),
+    }
+    vi.stubGlobal('navigator', { mediaSession: session, userAgent: 'iPhone' })
+    player.playList(['first.mp3', 'second.mp3', 'third.mp3'])
+    decks[0].dispatchEvent(new Event('loadedmetadata'))
+    return { actions, session }
+  }
+
+  it('lets the lock screen scrub and skip the active deck after a fade', async () => {
+    const { actions, session } = lockScreen()
+    await enable()
+    expect(session.setPositionState).toHaveBeenLastCalledWith({
+      duration: 100,
+      position: 0,
+      playbackRate: 1,
+    })
+    expect(actions.seekforward).toBeNull()
+    decks[0].tick(97)
+    await Promise.resolve()
+    await Promise.resolve()
+    // WebKit can mark the whole session paused when the old deck stops.
+    session.playbackState = 'paused'
+    actions.seekto({ seekTime: 71.5 })
+    expect(decks[1].currentTime).toBe(71.5)
+    expect(decks[0].paused).toBe(true)
+    expect(session.playbackState).toBe('playing')
+    actions.nexttrack()
+    await Promise.resolve()
+    expect(player.currentTrack.value.file).toBe('third.mp3')
+    expect(session.setPositionState).toHaveBeenLastCalledWith()
+    decks[1].duration = 120
+    decks[1].dispatchEvent(new Event('loadedmetadata'))
+    await Promise.resolve()
+    expect(session.setPositionState).toHaveBeenLastCalledWith({
+      duration: 120,
+      position: 0,
+      playbackRate: 1,
+    })
+  })
+
+  it('keeps a paused seek paused and clears the timeline on stop', async () => {
+    const { actions, session } = lockScreen()
+    await Promise.resolve()
+    actions.pause()
+    await Promise.resolve()
+    actions.seekto({ seekTime: 83 })
+    decks[0].dispatchEvent(new Event('seeked'))
+    expect(session.playbackState).toBe('paused')
+    expect(session.setPositionState).toHaveBeenLastCalledWith({
+      duration: 100,
+      position: 83,
+      playbackRate: 1,
+    })
+    actions.seekto({})
+    expect(decks[0].currentTime).toBe(83)
+    actions.seekto({ seekTime: 0 })
+    expect(decks[0].currentTime).toBe(0)
+    player.stop()
+    await Promise.resolve()
+    expect(session.setPositionState).toHaveBeenLastCalledWith()
+    expect(session.playbackState).toBe('none')
+  })
 
   it('fetches a missing loudness profile after Play next and fades on a later tick', async () => {
     await enable()

@@ -176,6 +176,11 @@ function createDeck() {
     if (deck !== audio || unlocking) return
     duration.value = isFinite(deck.duration) ? deck.duration : 0
   })
+  deck.addEventListener('seeked', () => {
+    if (deck !== audio || unlocking) return
+    currentTime.value = deck.currentTime
+    updateMediaState()
+  })
   deck.addEventListener('ended', () => {
     if (overlap?.timer && spare === deck) finishOverlap()
     if (deck !== audio || unlocking) return
@@ -186,7 +191,10 @@ function createDeck() {
     isPlaying.value = true
   })
   deck.addEventListener('pause', () => {
-    if (deck !== audio || unlocking) return
+    // WebKit can pause the system timeline when the silent warm-up clip
+    // or the outgoing deck stops, even though the active song is playing.
+    if (deck !== audio) return updateMediaState()
+    if (unlocking) return
     finishOverlap()
     isPlaying.value = false
   })
@@ -638,6 +646,7 @@ function startAudio(a, index) {
   // metadata immediately, even when it comes from the browser cache.
   unlocking = false
   a.muted = isMuted.value
+  duration.value = 0
   a.src = playlist.value[index].url
   a.currentTime = 0
   // A track change doesn't reliably keep the rate in every browser — a
@@ -1181,14 +1190,23 @@ function updateMediaSession(track) {
       artwork,
     })
   }
+  // iOS can show time jumps in place of previous/next. Keep the track
+  // buttons for music and use the system timeline for absolute seeking.
+  const preferTracks =
+    !track.podcastEpisodeId &&
+    (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
   const handlers = {
     play: userPlay,
     pause: userPause,
+    seekbackward: preferTracks ? null : () => userSeekBy(-10),
+    seekforward: preferTracks ? null : () => userSeekBy(10),
     previoustrack: userPrev,
     nexttrack: userNext,
-    seekbackward: () => userSeekBy(-10),
-    seekforward: () => userSeekBy(10),
-    seekto: (details) => userSeek(details.seekTime || 0),
+    seekto: ({ seekTime }) => {
+      if (Number.isFinite(seekTime) && shownDuration.value > 0)
+        userSeek(seekTime)
+    },
     stop: userPause,
   }
   for (const [action, handler] of Object.entries(handlers)) {
@@ -1201,6 +1219,40 @@ function updateMediaSession(track) {
 }
 
 watch(shownTrack, (track) => updateMediaSession(track))
+
+// The OS advances its clock between updates. Re-anchor it when playback
+// changes or a seek finishes, without fighting a finger dragging the slider.
+function updateMediaState() {
+  const session = globalThis.navigator?.mediaSession
+  if (!session) return
+  const state = !shownTrack.value
+    ? 'none'
+    : shownPlaying.value
+      ? 'playing'
+      : 'paused'
+  if (session.playbackState !== state) session.playbackState = state
+  if (!session.setPositionState) return
+  const total = shownDuration.value
+  const position = shownTime.value
+  try {
+    if (!shownTrack.value || !Number.isFinite(total) || total <= 0) {
+      session.setPositionState()
+      return
+    }
+    session.setPositionState({
+      duration: total,
+      position: Math.max(0, Math.min(total, position)),
+      playbackRate: remote.value ? 1 : effectiveRate() || 1,
+    })
+  } catch {
+    // Some browsers expose the method but reject position updates.
+  }
+}
+
+watch(
+  [shownTrack, shownPlaying, shownDuration, playbackRate, isBuffering, remote],
+  updateMediaState
+)
 
 // Switched on mid-song: level the current one too (the equalizer ramps
 // to it), instead of waiting for the next.
@@ -1230,11 +1282,6 @@ watch(libraryOnly, (enabled) => {
   playlist.value = playlist.value.filter((track) => !track.stream)
   currentIndex.value = playlist.value.indexOf(selected)
   if (shuffle.value) buildShuffleOrder()
-})
-watch(isPlaying, (playing) => {
-  if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'
-  }
 })
 
 // ── Persist the session across reloads ───────────────────────────────
