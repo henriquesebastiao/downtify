@@ -92,6 +92,7 @@ let audio = null
 let spare = null
 let overlap = null
 let fadeAttempted = false
+let requestedFadeProfile = null
 let shuffleOrder = []
 let shufflePos = 0
 let sleepTimer = null
@@ -262,7 +263,15 @@ async function maybeCrossfade() {
   )
     return
   const profile = knownTrackNormalization(track)
-  if (profile === undefined) return
+  if (profile === undefined) {
+    // Play next can change the queue after the last buffer progress event.
+    // Retry on a later tick without flooding a failing loudness endpoint.
+    if (requestedFadeProfile !== track) {
+      requestedFadeProfile = track
+      prefetchTrackNormalization(track)
+    }
+    return
+  }
   const outgoing = fadeInput(audio)
   if (!outgoing) return
   fadeAttempted = true
@@ -602,6 +611,7 @@ function playAt(index) {
 function selectTrack(index) {
   currentIndex.value = index
   prefetchedFor = -1
+  requestedFadeProfile = null
   if (shuffle.value) {
     if (shuffleOrder.length !== playlist.value.length) buildShuffleOrder()
     const pos = shuffleOrder.indexOf(index)

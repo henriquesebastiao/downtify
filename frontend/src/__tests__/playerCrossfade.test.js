@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('/src/model/api', () => ({ default: {} }))
+vi.mock('/src/model/api', () => ({
+  default: {
+    getTrackLoudness: vi.fn(async () => ({ data: { state: 'unanalysed' } })),
+  },
+}))
 vi.mock('/src/model/streamResolve', () => ({
   resolveTrackUrl: vi.fn(),
   warmServerCache: vi.fn(),
@@ -70,6 +74,19 @@ describe('automatic library crossfade', () => {
     prefs.crossfade.value = 4
     await Promise.resolve()
   }
+
+  it('fetches a missing loudness profile after Play next and fades on a later tick', async () => {
+    await enable()
+    prefs.normalizeVolume.value = true
+    player.playNext(['later.mp3'])
+    decks[0].tick(96)
+    expect(decks).toHaveLength(1)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    decks[0].tick(97)
+    await Promise.resolve()
+    expect(player.currentTrack.value.file).toBe('later.mp3')
+    expect(decks[0].paused).toBe(false)
+  })
 
   it('starts off and keeps both decks under transport and volume control', async () => {
     const first = decks[0]
