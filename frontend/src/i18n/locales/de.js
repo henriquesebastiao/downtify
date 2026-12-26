@@ -2563,6 +2563,10 @@ export default {
     language: 'Sprache',
     languageHint: 'Wird für die gesamte Benutzeroberfläche verwendet.',
     playerGroup: 'Player',
+    crossfade: 'Überblenden',
+    crossfadeOff: 'Aus',
+    crossfadeHint:
+      'Bibliothekstitel beim automatischen Wechsel in diesem Browser überblenden. Bei gleichzeitiger Tonausgabe auf mehreren Geräten pausiert die Funktion.',
     showLyrics: 'Songtexte im Player anzeigen',
     showLyricsHint:
       'Deaktiviere die Option, um das Songtextfeld, die Schaltfläche und den Tastaturkurzbefehl auszublenden. Songtexte bleiben in deinen Dateien und werden weiterhin heruntergeladen.',

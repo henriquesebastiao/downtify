@@ -136,6 +136,28 @@
                   :aria-label="t('settings.playVideos')"
                 />
               </SettingRow>
+              <SettingRow
+                :label="t('settings.crossfade')"
+                :description="t('settings.crossfadeHint')"
+              >
+                <label class="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min="0"
+                    max="12"
+                    step="1"
+                    v-model.number="crossfade"
+                    class="w-28 accent-accent"
+                    :aria-label="t('settings.crossfade')"
+                    :aria-valuetext="
+                      crossfade ? crossfade + ' s' : t('settings.crossfadeOff')
+                    "
+                  />
+                  <span class="w-10 text-right text-sm tabular-nums">{{
+                    crossfade ? crossfade + ' s' : t('settings.crossfadeOff')
+                  }}</span>
+                </label>
+              </SettingRow>
             </SettingGroup>
             <RadioSettings v-if="auth.isAdmin.value" />
             <NormalizationSettings />
@@ -1654,7 +1676,7 @@ const sm = useSettingsManager()
 const auth = useAuth()
 const account = useAccount()
 const theme = useTheme()
-const { showLyrics, playVideos } = usePlayerPrefs()
+const { showLyrics, playVideos, crossfade } = usePlayerPrefs()
 // What a music video's file name may use (downtify/downloads/music_video.py).
 const MUSIC_VIDEO_VARIABLES = [
   'filename',

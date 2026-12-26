@@ -1,15 +1,23 @@
-// The built-in player: one <audio> element shared by the mini player and
+// The built-in player: an active <audio> element shared by the mini player and
 // the Now playing view, with its queue, shuffle/repeat, sleep timer and
 // OS media controls (Media Session).
 import { ref, computed, watch } from 'vue'
 import { libraryOnly } from '/src/model/musicPolicy'
 
 import { normalizeTrack } from '/src/lib/library'
-import { unlockAudio as unlockElement } from '/src/lib/audioUnlock'
-import { attachEqualizer, resumeEqualizer } from '/src/model/equalizer'
+import { SILENT_WAV, unlockAudio as unlockElement } from '/src/lib/audioUnlock'
+import { usePlayerPrefs } from '/src/model/playerPrefs'
+import { dbToGain } from '/src/lib/equalizer'
+import {
+  attachEqualizer,
+  fadeInput,
+  resumeEqualizer,
+} from '/src/model/equalizer'
 import { resolveTrackUrl, warmServerCache } from '/src/model/streamResolve'
 import {
   normalizationEnabled,
+  normalizationGain,
+  normalizationLevel,
   knownTrackNormalization,
   getTrackNormalization,
   prefetchTrackNormalization,
@@ -79,7 +87,12 @@ const resolving = ref(null)
 // shuffleOrder is a plain array; this makes `upcoming` notice changes.
 const shuffleVersion = ref(0)
 
+const { crossfade } = usePlayerPrefs()
 let audio = null
+let spare = null
+let overlap = null
+let fadeAttempted = false
+let requestedFadeProfile = null
 let shuffleOrder = []
 let shufflePos = 0
 let sleepTimer = null
@@ -90,6 +103,7 @@ let playbackAttempt = 0
 // the tab never moves to the next song by itself (the leader does).
 let rateOverride = null
 let following = false
+let soleOutput = false
 // What another device plays, shown here without audio (`setRemoteView`).
 const remote = ref(null)
 // The group's play/pause as a sounding follower shows it (`setPlayingView`),
@@ -119,65 +133,230 @@ function effectiveRate() {
 
 function ensureAudio() {
   if (audio) return audio
-  audio = new Audio()
+  audio = createDeck()
+  attachEqualizer(audio)
+  return audio
+}
+
+function createDeck() {
+  const deck = new Audio()
   // Buffer aggressively: a stream starts while it is still arriving, and
   // the next one is already resolved one track ahead (see prefetchNext).
-  audio.preload = 'auto'
-  audio.volume = volume.value
-  audio.muted = isMuted.value
-  audio.playbackRate = effectiveRate()
-  audio.addEventListener('timeupdate', () => {
-    if (unlocking) return
-    currentTime.value = audio.currentTime
+  deck.preload = 'auto'
+  deck.volume = volume.value
+  deck.muted = isMuted.value
+  deck.playbackRate = effectiveRate()
+  deck.addEventListener('timeupdate', () => {
+    if (deck !== audio || unlocking) return
+    currentTime.value = deck.currentTime
+    if (
+      !duration.value &&
+      Number.isFinite(deck.duration) &&
+      deck.duration > 0
+    ) {
+      duration.value = deck.duration
+    }
+    maybeCrossfade()
   })
-  audio.addEventListener('progress', () => {
-    if (unlocking) return
+  deck.addEventListener('progress', () => {
+    if (deck !== audio || unlocking) return
     // The current track finished loading: warm the next one now, so a
     // skip starts instantly instead of waiting on the network.
     if (fullyBuffered()) maybePrefetch()
   })
-  audio.addEventListener('loadedmetadata', () => {
-    if (unlocking) return
-    duration.value = isFinite(audio.duration) ? audio.duration : 0
+  deck.addEventListener('loadedmetadata', () => {
+    if (deck !== audio || unlocking) return
+    duration.value = isFinite(deck.duration) ? deck.duration : 0
     if (restoreTime) {
-      audio.currentTime = Math.min(restoreTime, duration.value || 0)
+      deck.currentTime = Math.min(restoreTime, duration.value || 0)
       restoreTime = 0
     }
   })
-  audio.addEventListener('durationchange', () => {
-    if (unlocking) return
-    duration.value = isFinite(audio.duration) ? audio.duration : 0
+  deck.addEventListener('durationchange', () => {
+    if (deck !== audio || unlocking) return
+    duration.value = isFinite(deck.duration) ? deck.duration : 0
   })
-  audio.addEventListener('ended', () => {
-    if (unlocking) return
-    if (!unlocking) onEnded()
+  deck.addEventListener('seeked', () => {
+    if (deck !== audio || unlocking) return
+    currentTime.value = deck.currentTime
+    updateMediaState()
   })
-  audio.addEventListener('play', () => {
-    if (unlocking) return
+  deck.addEventListener('ended', () => {
+    // Keep the unlocked element, but don't leave its short silent clip
+    // available as a second timeline for the system media controls.
+    if (deck === spare && deck.src === SILENT_WAV) {
+      deck.removeAttribute('src')
+      deck.load()
+      return
+    }
+    if (overlap?.timer && spare === deck) finishOverlap()
+    if (deck !== audio || unlocking) return
+    onEnded()
+  })
+  deck.addEventListener('play', () => {
+    if (deck !== audio || unlocking) return
     isPlaying.value = true
   })
-  audio.addEventListener('pause', () => {
+  deck.addEventListener('pause', () => {
+    // WebKit can pause the system timeline when the silent warm-up clip
+    // or the outgoing deck stops, even though the active song is playing.
+    if (deck !== audio) return updateMediaState()
     if (unlocking) return
+    finishOverlap()
     isPlaying.value = false
   })
-  audio.addEventListener('waiting', () => {
-    if (unlocking) return
+  deck.addEventListener('waiting', () => {
+    if (deck !== audio || unlocking) return
     isBuffering.value = true
   })
-  audio.addEventListener('playing', () => {
-    if (unlocking) return
+  deck.addEventListener('playing', () => {
+    if (deck !== audio || unlocking) return
     playBlocked.value = false
     isBuffering.value = false
     playError.value = ''
   })
-  audio.addEventListener('error', () => {
-    if (unlocking) return
+  deck.addEventListener('error', () => {
+    if (deck !== audio || unlocking) return
     isBuffering.value = false
     playError.value = 'unplayable'
   })
-  attachEqualizer(audio)
-  return audio
+  return deck
 }
+
+function resetGain(node, value) {
+  const now = node.context.currentTime
+  node.gain.cancelScheduledValues(now)
+  node.gain.setValueAtTime(value, now)
+}
+
+function finishOverlap() {
+  if (!overlap) return
+  const { incoming, outgoing, timer } = overlap
+  overlap = null
+  clearTimeout(timer)
+  spare.pause()
+  spare.removeAttribute('src')
+  spare.load()
+  resetGain(incoming, 1)
+  resetGain(outgoing, 1)
+}
+
+function canOverlap() {
+  return (
+    crossfade.value > 0 &&
+    !following &&
+    (rateOverride === null || soleOutput) &&
+    !remote.value &&
+    !audio.paused &&
+    !audio.seeking &&
+    effectiveRate() === 1 &&
+    repeatMode.value !== 'one' &&
+    sleepAt.value !== 'track'
+  )
+}
+
+function librarySong(track) {
+  return track?.file && track.url && !track.stream && !track.podcastEpisodeId
+}
+
+async function maybeCrossfade() {
+  if (overlap || fadeAttempted || !canOverlap()) return
+  const left = audio.duration - audio.currentTime
+  if (
+    !Number.isFinite(left) ||
+    left <= 0 ||
+    left > crossfade.value ||
+    audio.duration <= 2 * crossfade.value
+  )
+    return
+  const current = playlist.value[currentIndex.value]
+  const track = playlist.value[nextIndex()]
+  if (
+    !librarySong(current) ||
+    !librarySong(track) ||
+    current.file === track.file
+  )
+    return
+  const profile = knownTrackNormalization(track)
+  if (profile === undefined) {
+    // Play next can change the queue after the last buffer progress event.
+    // Retry on a later tick without flooding a failing loudness endpoint.
+    if (requestedFadeProfile !== track) {
+      requestedFadeProfile = track
+      prefetchTrackNormalization(track)
+    }
+    return
+  }
+  const outgoing = fadeInput(audio)
+  if (!outgoing) return
+  fadeAttempted = true
+  spare ??= createDeck()
+  const incoming = fadeInput(spare)
+  if (!incoming) return
+  const transition = { incoming, outgoing, timer: null }
+  overlap = transition
+  resetGain(incoming, 0)
+  spare.src = track.url
+  spare.playbackRate = 1
+  try {
+    await spare.play()
+  } catch {
+    if (overlap === transition) finishOverlap()
+    return
+  }
+  // The queue or transport may have changed while the next file loaded.
+  if (overlap !== transition) return
+  const index = nextIndex()
+  const seconds = audio.duration - audio.currentTime
+  if (
+    !canOverlap() ||
+    playlist.value[index] !== track ||
+    playlist.value[currentIndex.value] !== current ||
+    spare.paused ||
+    !(seconds > 0 && seconds <= crossfade.value && spare.duration > 2 * seconds)
+  ) {
+    finishOverlap()
+    return
+  }
+
+  const oldGain = normalizationGain.value
+  ;[audio, spare] = [spare, audio]
+  selectTrack(index)
+  fadeAttempted = false
+  duration.value = audio.duration
+  currentTime.value = audio.currentTime
+  isBuffering.value = false
+  applyTrackNormalization(profile)
+  attachEqualizer(audio)
+  // The shared output switches to the new song's normalization. Compensate
+  // on the old input so its level stays continuous throughout the fade.
+  const scale = normalizationEnabled.value
+    ? dbToGain(oldGain - normalizationGain.value)
+    : 1
+  resetGain(outgoing, scale)
+  const now = incoming.context.currentTime
+  resetGain(incoming, 0)
+  for (let i = 1; i <= 32; i++) {
+    const angle = ((i / 32) * Math.PI) / 2
+    const at = now + (seconds * i) / 32
+    outgoing.gain.linearRampToValueAtTime(scale * Math.cos(angle), at)
+    incoming.gain.linearRampToValueAtTime(Math.sin(angle), at)
+  }
+  transition.timer = setTimeout(finishOverlap, seconds * 1000 + 100)
+  maybePrefetch()
+}
+
+// A new normalization setting invalidates the outgoing gain correction.
+watch([normalizationEnabled, normalizationLevel], finishOverlap)
+
+watch(crossfade, (seconds) => {
+  finishOverlap()
+  fadeAttempted = false
+  if (seconds && audio && globalThis.navigator?.userActivation?.isActive) {
+    prepareAudioSession()
+    resumeEqualizer(true)
+  }
+})
 
 function toTrack(item) {
   return typeof item === 'string' ? normalizeTrack(item) : item
@@ -433,9 +612,21 @@ function stop() {
 function playAt(index) {
   if (libraryOnly.value && playlist.value[index]?.stream) return
   if (index < 0 || index >= playlist.value.length) return
+  finishOverlap()
+  fadeAttempted = false
   const a = ensureAudio()
+  selectTrack(index)
+  if (needsStreamUrl(playlist.value[index])) {
+    void playUnresolved(index)
+    return
+  }
+  startAudio(a, index)
+}
+
+function selectTrack(index) {
   currentIndex.value = index
   prefetchedFor = -1
+  requestedFadeProfile = null
   if (shuffle.value) {
     if (shuffleOrder.length !== playlist.value.length) buildShuffleOrder()
     const pos = shuffleOrder.indexOf(index)
@@ -443,11 +634,6 @@ function playAt(index) {
     shuffleVersion.value += 1
   }
   playError.value = ''
-  if (needsStreamUrl(playlist.value[index])) {
-    void playUnresolved(index)
-    return
-  }
-  startAudio(a, index)
 }
 
 // Unresolved stream failures in a row before giving up on the queue
@@ -463,6 +649,11 @@ function needsStreamUrl(track) {
 
 function startAudio(a, index) {
   if (libraryOnly.value && playlist.value[index]?.stream) return
+  // The same tap may still be unlocking audio. Accept this song's
+  // metadata immediately, even when it comes from the browser cache.
+  unlocking = false
+  a.muted = isMuted.value
+  duration.value = 0
   a.src = playlist.value[index].url
   a.currentTime = 0
   // A track change doesn't reliably keep the rate in every browser — a
@@ -569,8 +760,28 @@ function tryPlay(a) {
   })
 }
 
+// WebKit grants playback per element. Start the spare during the same
+// gesture as the first song, before a later timeupdate needs it.
+function prepareAudioSession() {
+  const session = globalThis.navigator?.audioSession
+  if (!session) return
+  try {
+    if (session.type !== 'playback') session.type = 'playback'
+  } catch {
+    // Older WebKit versions expose a read-only audio session.
+  }
+  if (!crossfade.value || spare || !navigator.userActivation?.isActive) return
+  const deck = createDeck()
+  spare = deck
+  deck.src = SILENT_WAV
+  deck.play().catch(() => {
+    if (spare === deck && deck.src === SILENT_WAV) spare = null
+  })
+}
+
 function startPlayback(a) {
   if (libraryOnly.value && playlist.value[currentIndex.value]?.stream) return
+  prepareAudioSession()
   const attempt = ++playbackAttempt
   const track = playlist.value[currentIndex.value]
   const known = knownTrackNormalization(track)
@@ -583,7 +794,7 @@ function startPlayback(a) {
     a.pause()
     applyTrackNormalization(null)
     // Build/resume during the user gesture, before awaiting the measurement.
-    resumeEqualizer()
+    resumeEqualizer(crossfade.value > 0)
     isBuffering.value = true
     void getTrackNormalization(track).then((profile) => {
       if (
@@ -594,13 +805,13 @@ function startPlayback(a) {
         return
       applyTrackNormalization(profile)
       isBuffering.value = false
-      resumeEqualizer()
+      resumeEqualizer(crossfade.value > 0)
       tryPlay(a)
     })
     return
   }
   applyTrackNormalization(known)
-  resumeEqualizer()
+  resumeEqualizer(crossfade.value > 0)
   tryPlay(a)
 }
 
@@ -625,6 +836,7 @@ function play() {
 }
 
 function pause() {
+  finishOverlap()
   playbackAttempt += 1
   isBuffering.value = false
   if (audio) audio.pause()
@@ -636,6 +848,8 @@ function toggle() {
 }
 
 function seek(seconds) {
+  finishOverlap()
+  fadeAttempted = false
   const a = ensureAudio()
   const max = duration.value || 0
   const clamped = Math.max(0, Math.min(max, seconds))
@@ -656,6 +870,7 @@ function setVolume(v) {
   const clamped = Math.max(0, Math.min(1, v))
   volume.value = clamped
   if (audio) audio.volume = clamped
+  if (spare) spare.volume = clamped
   try {
     storage()?.setItem(VOLUME_KEY, String(clamped))
   } catch {
@@ -664,15 +879,18 @@ function setVolume(v) {
   if (clamped > 0 && isMuted.value) {
     isMuted.value = false
     if (audio) audio.muted = false
+    if (spare) spare.muted = false
   }
 }
 
 function toggleMute() {
   isMuted.value = !isMuted.value
   if (audio) audio.muted = isMuted.value
+  if (spare) spare.muted = isMuted.value
 }
 
 function setPlaybackRate(rate) {
+  finishOverlap()
   const clamped = Math.max(0.5, Math.min(3, rate))
   playbackRate.value = clamped
   if (audio) audio.playbackRate = effectiveRate()
@@ -805,6 +1023,7 @@ function getAudio() {
  * (`null` hands it back). The pitch is kept.
  */
 function setRateOverride(rate) {
+  if (rate !== null) finishOverlap()
   rateOverride = Number.isFinite(rate) ? rate : null
   if (!audio) return
   if (rateOverride !== null) audio.preservesPitch = true
@@ -846,6 +1065,7 @@ function unlockAudio() {
 
 /** Stop and unload the audio element, so a silent member downloads nothing. */
 function releaseAudio() {
+  finishOverlap()
   playbackAttempt += 1
   isBuffering.value = false
   if (!audio) return
@@ -854,8 +1074,14 @@ function releaseAudio() {
   audio.load?.()
 }
 
+function setSoleOutput(on) {
+  soleOutput = !!on
+  if (!soleOutput && rateOverride !== null) finishOverlap()
+}
+
 /** In follower mode the tab waits for the leader instead of advancing. */
 function setFollowing(on) {
+  if (on) finishOverlap()
   following = !!on
 }
 
@@ -971,14 +1197,19 @@ function updateMediaSession(track) {
       artwork,
     })
   }
+  // iOS can show time jumps in place of previous/next. Keep the track
+  // buttons for music and use the system timeline for absolute seeking.
+  const preferTracks =
+    !track.podcastEpisodeId &&
+    (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
   const handlers = {
     play: userPlay,
     pause: userPause,
+    seekbackward: preferTracks ? null : () => userSeekBy(-10),
+    seekforward: preferTracks ? null : () => userSeekBy(10),
     previoustrack: userPrev,
     nexttrack: userNext,
-    seekbackward: () => userSeekBy(-10),
-    seekforward: () => userSeekBy(10),
-    seekto: (details) => userSeek(details.seekTime || 0),
     stop: userPause,
   }
   for (const [action, handler] of Object.entries(handlers)) {
@@ -991,6 +1222,60 @@ function updateMediaSession(track) {
 }
 
 watch(shownTrack, (track) => updateMediaSession(track))
+
+// The OS advances its clock between updates. Re-anchor it when playback
+// changes or a seek finishes, without fighting a finger dragging the slider.
+function updateMediaState() {
+  const session = globalThis.navigator?.mediaSession
+  if (!session) return
+  const state = !shownTrack.value
+    ? 'none'
+    : shownPlaying.value
+      ? 'playing'
+      : 'paused'
+  if (session.playbackState !== state) session.playbackState = state
+  if (!session.setPositionState) return
+  const total = shownDuration.value
+  const position = shownTime.value
+  try {
+    if (!shownTrack.value || !Number.isFinite(total) || total <= 0) {
+      session.setPositionState()
+      return
+    }
+    session.setPositionState({
+      duration: total,
+      position: Math.max(0, Math.min(total, position)),
+      playbackRate: remote.value ? 1 : effectiveRate() || 1,
+    })
+  } catch {
+    // Some browsers expose the method but reject position updates.
+  }
+}
+
+watch(
+  [shownTrack, shownPlaying, shownDuration, playbackRate, isBuffering, remote],
+  updateMediaState
+)
+
+function seekFromSystem({ seekTime }) {
+  if (Number.isFinite(seekTime) && shownDuration.value > 0) userSeek(seekTime)
+}
+
+// Publish seekto after the position. A track change can precede its metadata
+// and the system may already have seen a player without a seekable duration.
+function updateSystemSeek() {
+  const session = globalThis.navigator?.mediaSession
+  if (!session) return
+  const total = shownDuration.value
+  const ready = shownTrack.value && Number.isFinite(total) && total > 0
+  try {
+    session.setActionHandler('seekto', ready ? seekFromSystem : null)
+  } catch {
+    // Some browsers support track buttons but not absolute seeking.
+  }
+}
+
+watch([shownTrack, shownDuration], updateSystemSeek)
 
 // Switched on mid-song: level the current one too (the equalizer ramps
 // to it), instead of waiting for the next.
@@ -1020,11 +1305,6 @@ watch(libraryOnly, (enabled) => {
   playlist.value = playlist.value.filter((track) => !track.stream)
   currentIndex.value = playlist.value.indexOf(selected)
   if (shuffle.value) buildShuffleOrder()
-})
-watch(isPlaying, (playing) => {
-  if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'
-  }
 })
 
 // ── Persist the session across reloads ───────────────────────────────
@@ -1086,6 +1366,12 @@ if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
   restoreSession()
   watch([playlist, currentIndex, context, shuffle, repeatMode], saveSession)
   window.addEventListener('pagehide', saveSession)
+  window.addEventListener('visibilitychange', () => {
+    if (document.hidden && shownTrack.value) {
+      updateMediaState()
+      updateSystemSeek()
+    }
+  })
   setInterval(() => {
     if (isPlaying.value) saveSession()
   }, 5000)
@@ -1151,6 +1437,7 @@ export function usePlayer() {
     getAudio,
     setRateOverride,
     setFollowing,
+    setSoleOutput,
     setRemoteView,
     setPlayingView,
     adoptQueue,

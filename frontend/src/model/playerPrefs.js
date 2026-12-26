@@ -7,6 +7,18 @@ import { computed } from 'vue'
 // Only hides the lyrics; the files keep the ones Downtify embedded, and
 // "Download lyrics" (a server setting) is untouched.
 const showLyrics = useLocalStorage('downtify-show-lyrics', true)
+const storedFade = useLocalStorage('downtify-crossfade-seconds', 0)
+const crossfade = computed({
+  get: () =>
+    Number.isInteger(storedFade.value) &&
+    storedFade.value >= 0 &&
+    storedFade.value <= 12
+      ? storedFade.value
+      : 0,
+  set: (seconds) => {
+    storedFade.value = seconds
+  },
+})
 const normalizeVolume = useLocalStorage('downtify-normalize-volume', false)
 // Now playing's "Up next" column on wide screens; hidden, the lyrics (or
 // the artwork) get the whole width (issue #679).
@@ -58,6 +70,7 @@ const normalizationLevel = computed({
 export function usePlayerPrefs() {
   return {
     showLyrics,
+    crossfade,
     normalizeVolume,
     normalizationLevel,
     miniPlayerLayout,

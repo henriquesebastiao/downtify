@@ -2465,6 +2465,10 @@ export default {
     language: 'Language',
     languageHint: 'Used for the whole interface.',
     playerGroup: 'Player',
+    crossfade: 'Crossfade',
+    crossfadeOff: 'Off',
+    crossfadeHint:
+      'Overlap library songs when advancing automatically in this browser. Paused when multiple devices play audio together.',
     showLyrics: 'Show lyrics in the player',
     showLyricsHint:
       'Turn off to hide the lyrics panel, its button and its shortcut. Your files keep their lyrics, and downloads still fetch them.',

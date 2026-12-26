@@ -2511,6 +2511,10 @@ export default {
     language: 'Idioma',
     languageHint: 'Usado em toda a interface.',
     playerGroup: 'Player',
+    crossfade: 'Transição gradual',
+    crossfadeOff: 'Não',
+    crossfadeHint:
+      'Sobrepõe músicas da biblioteca na troca automática neste navegador. Não se aplica à reprodução sincronizada.',
     showLyrics: 'Mostrar letras no player',
     showLyricsHint:
       'Desative para esconder o painel de letras, o botão e o atalho. Seus arquivos mantêm as letras, e os downloads continuam buscando.',

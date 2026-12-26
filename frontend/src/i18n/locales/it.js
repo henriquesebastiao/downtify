@@ -2536,6 +2536,10 @@ export default {
     language: 'Lingua',
     languageHint: 'Usata per tutta l’interfaccia.',
     playerGroup: 'Lettore',
+    crossfade: 'Dissolvenza incrociata',
+    crossfadeOff: 'No',
+    crossfadeHint:
+      'Sovrapponi i brani della libreria al cambio automatico in questo browser. Non si applica alla riproduzione sincronizzata.',
     showLyrics: 'Mostra il testo nel lettore',
     showLyricsHint:
       'Disattiva per nascondere il pannello del testo, il suo pulsante e la sua scorciatoia. I tuoi file mantengono i testi e i download continuano a scaricarli.',
