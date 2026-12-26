@@ -4,10 +4,12 @@ import { isReactive, watch } from 'vue'
 const fixture = vi.hoisted(() => ({
   jobs: [],
   listeners: [],
+  openListeners: [],
   api: {
     getQueue: vi.fn(),
     downloadFileURL: (file) => `/media/${file}`,
     onMessage: vi.fn(),
+    onOpen: vi.fn(),
     download: vi.fn(),
     downloadBatch: vi.fn(),
     open: vi.fn(),
@@ -50,9 +52,11 @@ beforeEach(async () => {
   vi.resetModules()
   fixture.jobs = []
   fixture.listeners = []
+  fixture.openListeners = []
   vi.clearAllMocks()
   fixture.api.getQueue.mockImplementation(async () => ({ data: fixture.jobs }))
   fixture.api.onMessage.mockImplementation((fn) => fixture.listeners.push(fn))
+  fixture.api.onOpen.mockImplementation((fn) => fixture.openListeners.push(fn))
   fixture.api.download.mockResolvedValue({ data: 'generated.mp3' })
   fixture.api.downloadBatch.mockResolvedValue({ data: {} })
   fixture.api.removeQueueItem.mockResolvedValue({})
@@ -205,6 +209,56 @@ describe('queue reconciliation', () => {
     answer({ data: [] })
     await poll
     expect(tracker.getBySong({ song_id: 'late' }).state).toBe('active')
+  })
+
+  // Monitor's songs are never in GET /api/queue: only events tell how
+  // they go.
+  const watched = {
+    song: { song_id: 'watched' },
+    watch: { id: 1, name: 'Mix', kind: 'playlist' },
+  }
+
+  it('keeps a watch song, which the server never lists, until it is done', async () => {
+    send({ ...watched, progress: 0, status: 'downloading' })
+    send({ ...watched, progress: 40, message: 'Downloading' })
+    const row = tracker.getBySong(watched.song)
+    await vi.advanceTimersByTimeAsync(9000)
+    expect(tracker.getBySong(watched.song)).toBe(row)
+    expect(row.state).toBe('active')
+    expect(row.progress).toBe(40)
+    send({ ...watched, status: 'done', filename: 'watched.mp3' })
+    await vi.advanceTimersByTimeAsync(9000)
+    const states = tracker.downloadQueue.value.map((item) => item.state)
+    expect(states).toEqual(['done'])
+  })
+
+  it('shows a watch song the server refused as failed', () => {
+    send({ ...watched, status: 'failed', message: 'download_excluded' })
+    expect(tracker.getBySong(watched.song).state).toBe('failed')
+  })
+
+  it('drops watch songs whose end was missed while the connection was down', async () => {
+    const event = (id, status) => ({
+      ...watched,
+      song: { song_id: id },
+      status,
+    })
+    send(event('running', 'downloading'))
+    send(event('waiting', 'queued'))
+    send(event('finished', 'done'))
+    send(event('retried', 'downloading'))
+    fixture.jobs = [job('retried', { status: 'downloading' })]
+    vi.advanceTimersByTime(1)
+    for (const fn of fixture.openListeners) fn()
+    await vi.advanceTimersByTimeAsync(0)
+    const ids = tracker.downloadQueue.value.map((item) => item.song.song_id)
+    expect(ids).toEqual(['finished', 'retried'])
+  })
+
+  it('asks for nothing on connecting when no watch song is unfinished', () => {
+    fixture.api.getQueue.mockClear()
+    for (const fn of fixture.openListeners) fn()
+    expect(fixture.api.getQueue).not.toHaveBeenCalled()
   })
 
   it('ignores rows without songs and preserves unindexable public rows', async () => {

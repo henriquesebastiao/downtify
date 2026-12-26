@@ -137,3 +137,95 @@ def test_a_check_waiting_its_turn_waits_for_focus(
     asyncio.run(run())
 
     assert fetched == [7]
+
+
+class _PlaylistDownloader:
+    """Reports what the real downloader does, up to its last message."""
+
+    overwrite_existing_files = True
+
+    def __init__(self, root, last_message='Done'):
+        self.download_dir = str(root)
+        self.last_message = last_message
+
+    def download(self, song, progress_cb=None, subdir=None):
+        progress_cb(50.0, 'Downloading', 'youtube-music')
+        progress_cb(100.0, self.last_message, 'youtube-music')
+        return f'{song["song_id"]}.mp3'
+
+
+def _check_playlist_events(monkeypatch, tmp_path, downloader, settings):
+    """The queue events of a check that finds one new song."""
+
+    monkeypatch.setattr(
+        monitor.spotify,
+        'playlist_tracks_from_id',
+        lambda _id: [{'song_id': 'a', 'name': 'A', 'artists': ['Artist']}],
+    )
+    monkeypatch.setattr(monitor.spotify, 'track_from_id', lambda _id: {})
+    db = monitor.PlaylistMonitorDB(tmp_path / 'monitor.db')
+    watch = db.add_playlist('abc', '2010s Mix', 'url', 60)
+    sent = []
+
+    async def check():
+        async def broadcast(message):
+            sent.append(message)
+
+        await monitor.check_playlist(
+            watch,
+            db,
+            downloader,
+            broadcast,
+            asyncio.get_running_loop(),
+            settings=settings,
+        )
+
+    asyncio.run(check())
+    return [m for m in sent if 'song' in m]
+
+
+@pytest.mark.parametrize(
+    ('last_message', 'reused'),
+    [('Done', False), ('Already downloaded', True)],
+)
+def test_a_downloaded_playlist_song_ends_as_done(
+    monkeypatch, tmp_path, last_message, reused
+):
+    """Progress events alone leave it at 100 % in progress (#872)."""
+
+    events = _check_playlist_events(
+        monkeypatch,
+        tmp_path,
+        _PlaylistDownloader(tmp_path, last_message),
+        {'generate_m3u': False},
+    )
+
+    assert [m.get('status') for m in events].count('done') == 1
+    done = events[-1]
+    assert done['status'] == 'done'
+    assert done['song']['song_id'] == 'a'
+    assert done['filename'] == 'a.mp3'
+    assert done['progress'] == 100
+    assert done['message'] == last_message
+    assert done['provider'] == 'youtube-music'
+    assert done['reused'] is reused
+
+
+def test_a_song_is_done_even_when_its_playlist_file_cannot_be_written(
+    monkeypatch, tmp_path
+):
+    writes = iter([OSError('No space left on device'), None])
+
+    def regenerate(*_args, **_kwargs):
+        error = next(writes)
+        if error is not None:
+            raise error
+
+    monkeypatch.setattr(monitor, '_download_cover_for_watch', lambda *_: False)
+    monkeypatch.setattr(monitor, '_regenerate_m3u', regenerate)
+
+    events = _check_playlist_events(
+        monkeypatch, tmp_path, _PlaylistDownloader(tmp_path), None
+    )
+
+    assert events[-1]['status'] == 'done'

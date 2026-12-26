@@ -1464,6 +1464,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
             await _fill_from_spotify_track(song)
 
         filename = None
+        observed: dict[str, Any] = {}
         try:
             filename = await _fetch_watch_track(
                 await asyncio.to_thread(
@@ -1477,6 +1478,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
                 subdir=pl_subdir,
                 initial=initial,
                 library=library,
+                observed=observed,
             )
             invalidate_library_paths_cache()
             downloaded += 1
@@ -1493,6 +1495,9 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
                     track_order=track_positions[id(song)],
                     owner_id=playlist.user_id,
                 )
+            await broadcast(
+                _done_event(song, filename, playlist.name, observed)
+            )
             if settings is None or settings.get('generate_m3u', True):
                 # Rewrite the M3U after every track rather than once the
                 # whole sweep finishes, so the playlist grows as it
@@ -1929,12 +1934,14 @@ async def _fetch_watch_track(
     subdir: str,
     initial: bool,
     library: Optional[LibraryStores] = None,
+    observed: Optional[dict[str, Any]] = None,
 ) -> str:
     """Download one new track of a playlist watch and record it, with
     how it went (see :func:`_outcome_of`), then queue its music video
-    (see :func:`_queue_music_video`). Raises when it failed."""
+    (see :func:`_queue_music_video`). Raises when it failed. *observed*
+    is filled with what its progress said (see :func:`_progress_cb`)."""
 
-    observed: dict[str, Any] = {}
+    observed = {} if observed is None else observed
     progress = _progress_cb(song, playlist.name, broadcast, loop, observed)
     async with (
         _download_slot(song, playlist.name, broadcast),
@@ -1964,6 +1971,30 @@ def _outcome_of(observed: dict[str, Any]) -> str:
     downloader found the song already on disk, or fetched it."""
 
     return OUTCOME_LINKED if observed.get('reused') else OUTCOME_DOWNLOADED
+
+
+def _done_event(
+    song: dict[str, Any],
+    filename: str,
+    playlist_name: str,
+    observed: dict[str, Any],
+) -> dict[str, Any]:
+    """The queue's ``done`` message for a watch song that is in. Its
+    progress messages carry no ``status``, and ``GET /api/queue`` doesn't
+    list watch songs, so without this one an open page keeps the song in
+    progress at 100 % (issue #872)."""
+
+    reused = bool(observed.get('reused'))
+    return {
+        'song': song,
+        'progress': 100,
+        'message': 'Already downloaded' if reused else 'Done',
+        'status': 'done',
+        'filename': filename,
+        'playlist_name': playlist_name,
+        'reused': reused,
+        'provider': observed.get('provider', ''),
+    }
 
 
 def _record_failure(
@@ -3410,18 +3441,9 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                     playlist.user_id,
                 )
             _queue_music_video(library, song, filename, observed)
-            await broadcast({
-                'song': song,
-                'progress': 100,
-                'message': 'Already downloaded'
-                if observed.get('reused')
-                else 'Done',
-                'status': 'done',
-                'filename': filename,
-                'playlist_name': playlist.name,
-                'reused': bool(observed.get('reused')),
-                'provider': observed.get('provider', ''),
-            })
+            await broadcast(
+                _done_event(song, filename, playlist.name, observed)
+            )
             if delay_seconds > 0 and not observed.get('reused'):
                 await asyncio.sleep(delay_seconds)
         except DownloadPolicyBlocked:
