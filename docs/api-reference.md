@@ -5185,6 +5185,26 @@ Apply a cover image to every track of an album and refresh the album folder's `c
 
 ---
 
+### `GET /api/v1/artists/{name}/photo`
+
+Serve a stored artist photo to any signed-in client (device token or web session). The web UI still returns `/downloads/...` paths from `GET /api/artists/art`, but paired devices need this token-authenticated route so they can display a stored photo without relying on the downloads static mount.
+
+**Path parameters:**
+
+| Parameter | Type   | Required | Meaning                                                      |
+| --------- | ------ | -------- | ------------------------------------------------------------ |
+| `name`    | string | yes      | Artist name, URL-encoded. Resolved with the same sanitisation as the artist-image store, so it always stays inside `<downloads>/.metadata/ArtistImage/`. |
+
+**Query parameters:**
+
+| Parameter | Type   | Required | Meaning                                                      |
+| --------- | ------ | -------- | ------------------------------------------------------------ |
+| `v`       | string | no       | Cache buster; its value is ignored.                          |
+
+**Response:** the image bytes with `Content-Type` sniffed from the file (JPEG, PNG, WebP or GIF) and `Cache-Control: private, max-age=604800`. `404` with `detail.code = "artist_photo_not_found"` when the artist has no stored photo. `403` when not signed in.
+
+---
+
 ### `PUT /api/v1/artists/{name}/photo`
 
 Upload an artist photo, using the same storage and validation as the web app's artist picker. Requires an admin principal.

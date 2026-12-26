@@ -617,3 +617,124 @@ def test_album_cover_cap_boundary(admin_client, jpeg, tmp_path, monkeypatch):
         headers={'Content-Type': 'image/jpeg'},
     )
     assert too_big.status_code == 400
+
+
+def test_artist_photo_is_served(admin_client, jpeg):
+    downloads, _data = _downloads_for(admin_client)
+
+    put = admin_client.put(
+        '/api/v1/artists/Portishead/photo',
+        content=jpeg,
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert put.status_code == 200
+
+    response = admin_client.get('/api/v1/artists/Portishead/photo')
+    assert response.status_code == 200
+    assert response.content == jpeg
+    assert response.headers['content-type'] == 'image/jpeg'
+    assert 'private' in response.headers['cache-control']
+
+
+def test_artist_photo_not_found(admin_client):
+    response = admin_client.get('/api/v1/artists/UnknownArtist/photo')
+    assert response.status_code == 404
+    assert response.json()['detail']['code'] == 'artist_photo_not_found'
+
+
+def test_artist_photo_path_is_sanitised(admin_client, jpeg, monkeypatch):
+    downloads, _data = _downloads_for(admin_client)
+    calls = []
+    original_path_for = artist_profile.image_path_for
+
+    def tracked_path_for(download_dir, name, kind):
+        calls.append(name)
+        return original_path_for(download_dir, name, kind)
+
+    monkeypatch.setattr(
+        'downtify.web.routes.mobile.artist_profile.image_path_for',
+        tracked_path_for,
+    )
+
+    # Encoded dots reach the handler as '..' without being interpreted as
+    # path segments. Slashes can only be tested at the sanitisation layer
+    # because they split the URL path before routing.
+    path = artist_profile.image_path_for(
+        artist_service.artist_profile_download_dir(),
+        '..',
+        artist_profile.KIND_PHOTO,
+    )
+    assert path.name == 'unknown.jpg'
+    assert path.parent.name == 'ArtistImage'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(jpeg)
+
+    response = admin_client.get('/api/v1/artists/%2e%2e/photo')
+    assert response.status_code == 200
+    assert response.content == jpeg
+    assert all(c == '..' for c in calls)
+
+
+def test_artist_photo_refuses_path_outside_sidecar(admin_client, jpeg, monkeypatch):
+    downloads, _data = _downloads_for(admin_client)
+    outside = downloads / 'evil.jpg'
+    outside.write_bytes(jpeg)
+
+    def fake_path_for(_download_dir, _name, _kind):
+        return outside
+
+    monkeypatch.setattr(
+        'downtify.web.routes.mobile.artist_profile.image_path_for',
+        fake_path_for,
+    )
+
+    response = admin_client.get('/api/v1/artists/Anyone/photo')
+    assert response.status_code == 404
+    assert response.json()['detail']['code'] == 'artist_photo_not_found'
+
+
+def test_artist_photo_accepts_version_query(admin_client, jpeg):
+    downloads, _data = _downloads_for(admin_client)
+    put = admin_client.put(
+        '/api/v1/artists/Portishead/photo',
+        content=jpeg,
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert put.status_code == 200
+
+    response = admin_client.get('/api/v1/artists/Portishead/photo?v=123')
+    assert response.status_code == 200
+    assert response.content == jpeg
+
+
+def test_artist_photo_readable_by_device(admin_client, device_headers, jpeg):
+    downloads, _data = _downloads_for(admin_client)
+    put = admin_client.put(
+        '/api/v1/artists/Portishead/photo',
+        content=jpeg,
+        headers={'Content-Type': 'image/jpeg'},
+    )
+    assert put.status_code == 200
+
+    response = admin_client.get(
+        '/api/v1/artists/Portishead/photo', headers=device_headers
+    )
+    assert response.status_code == 200
+    assert response.content == jpeg
+
+
+def test_artist_photo_sniffs_png_content_type(admin_client, tmp_path):
+    downloads, _data = _downloads_for(admin_client)
+    png = _tiny_png(tmp_path)
+
+    put = admin_client.put(
+        '/api/v1/artists/Portishead/photo',
+        content=png,
+        headers={'Content-Type': 'image/png'},
+    )
+    assert put.status_code == 200
+
+    response = admin_client.get('/api/v1/artists/Portishead/photo')
+    assert response.status_code == 200
+    assert response.content == png
+    assert response.headers['content-type'] == 'image/png'

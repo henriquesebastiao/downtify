@@ -53,6 +53,7 @@ from downtify.services import likes as like_service
 from downtify.services import state as app_state
 from downtify.sources import providers
 from downtify.tagging.cover_embed import (
+    _image_mime,
     clear_embedded_cover,
     set_embedded_cover,
 )
@@ -1233,6 +1234,53 @@ async def put_album_cover(
         await asyncio.to_thread(_refresh)
         library_events.announce_library_changed()
     return {'updated': updated, 'failed': failed}
+
+
+@router.get('/artists/{name}/photo')
+async def get_artist_photo(
+    name: str,
+    v: Optional[str] = Query(None),
+) -> Response:
+    """Serve a stored artist photo to any signed-in client.
+
+    The web UI's ``GET /api/artists/art`` still returns ``/downloads/...``
+    paths, which work for browsers but not for paired devices that need a
+    stable, token-authenticated route. This endpoint resolves the name with
+    the same sanitisation the artist-image store uses, sniffs the actual
+    image format, and streams the file with a private cache header. The
+    optional ``?v=`` query parameter is ignored except as a cache buster.
+    """
+
+    name = name.strip()
+    if not name:
+        raise HTTPException(
+            status_code=404,
+            detail={'code': 'artist_photo_not_found'},
+        )
+    download_dir = artist_service.artist_profile_download_dir()
+    path = artist_profile.image_path_for(
+        download_dir, name, artist_profile.KIND_PHOTO
+    )
+    expected_dir = (
+        Path(download_dir)
+        / artist_profile._DIRNAMES[artist_profile.KIND_PHOTO]
+    )
+    if not path.resolve().is_relative_to(expected_dir.resolve()):
+        raise HTTPException(
+            status_code=404,
+            detail={'code': 'artist_photo_not_found'},
+        )
+    if not path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail={'code': 'artist_photo_not_found'},
+        )
+    head = await asyncio.to_thread(lambda p=path: p.open('rb').read(12))
+    return FileResponse(
+        path,
+        media_type=_image_mime(head),
+        headers={'Cache-Control': _PRIVATE_CACHE},
+    )
 
 
 @router.put('/artists/{name}/photo')
