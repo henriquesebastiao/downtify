@@ -54,7 +54,7 @@ Wie das Thema und der Equalizer wird die Wahl im Browser gespeichert (`localStor
 
 Unter **Einstellungen → Allgemein → Player → Überblenden** kannst du Bibliothekstitel beim automatischen Wechsel bis zu 12 Sekunden überlappen lassen. Die Einstellung gilt für diesen Browser, nutzt Web Audio und steht anfangs auf **Aus**.
 
-Bei Podcasts, Streams, synchroner Wiedergabe, Titelwiederholung und einem Sleep-Timer bis zum Titelende bleibt der normale Wechsel erhalten. Das gilt auch für sehr kurze Titel und wenn der nächste Titel zu spät lädt.
+Bei Podcasts, Streams, gleichzeitiger Tonausgabe auf mehreren Geräten, Titelwiederholung und einem Sleep-Timer bis zum Titelende bleibt der normale Wechsel erhalten. Das gilt auch für sehr kurze Titel und wenn der nächste Titel zu spät lädt.
 
 ## Equalizer
 

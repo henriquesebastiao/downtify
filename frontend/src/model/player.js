@@ -5,7 +5,7 @@ import { ref, computed, watch } from 'vue'
 import { libraryOnly } from '/src/model/musicPolicy'
 
 import { normalizeTrack } from '/src/lib/library'
-import { unlockAudio as unlockElement } from '/src/lib/audioUnlock'
+import { SILENT_WAV, unlockAudio as unlockElement } from '/src/lib/audioUnlock'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { dbToGain } from '/src/lib/equalizer'
 import {
@@ -102,6 +102,7 @@ let playbackAttempt = 0
 // the tab never moves to the next song by itself (the leader does).
 let rateOverride = null
 let following = false
+let soleOutput = false
 // What another device plays, shown here without audio (`setRemoteView`).
 const remote = ref(null)
 // The group's play/pause as a sounding follower shows it (`setPlayingView`),
@@ -221,7 +222,7 @@ function canOverlap() {
   return (
     crossfade.value > 0 &&
     !following &&
-    rateOverride === null &&
+    (rateOverride === null || soleOutput) &&
     !remote.value &&
     !audio.paused &&
     !audio.seeking &&
@@ -320,8 +321,10 @@ watch([normalizationEnabled, normalizationLevel], finishOverlap)
 watch(crossfade, (seconds) => {
   finishOverlap()
   fadeAttempted = false
-  if (seconds && audio && globalThis.navigator?.userActivation?.isActive)
+  if (seconds && audio && globalThis.navigator?.userActivation?.isActive) {
+    prepareAudioSession()
     resumeEqualizer(true)
+  }
 })
 
 function toTrack(item) {
@@ -720,8 +723,28 @@ function tryPlay(a) {
   })
 }
 
+// WebKit grants playback per element. Start the spare during the same
+// gesture as the first song, before a later timeupdate needs it.
+function prepareAudioSession() {
+  const session = globalThis.navigator?.audioSession
+  if (!session) return
+  try {
+    if (session.type !== 'playback') session.type = 'playback'
+  } catch {
+    // Older WebKit versions expose a read-only audio session.
+  }
+  if (!crossfade.value || spare || !navigator.userActivation?.isActive) return
+  const deck = createDeck()
+  spare = deck
+  deck.src = SILENT_WAV
+  deck.play().catch(() => {
+    if (spare === deck && deck.src === SILENT_WAV) spare = null
+  })
+}
+
 function startPlayback(a) {
   if (libraryOnly.value && playlist.value[currentIndex.value]?.stream) return
+  prepareAudioSession()
   const attempt = ++playbackAttempt
   const track = playlist.value[currentIndex.value]
   const known = knownTrackNormalization(track)
@@ -1012,6 +1035,11 @@ function releaseAudio() {
   audio.pause()
   audio.removeAttribute('src')
   audio.load?.()
+}
+
+function setSoleOutput(on) {
+  soleOutput = !!on
+  if (!soleOutput && rateOverride !== null) finishOverlap()
 }
 
 /** In follower mode the tab waits for the leader instead of advancing. */
@@ -1312,6 +1340,7 @@ export function usePlayer() {
     getAudio,
     setRateOverride,
     setFollowing,
+    setSoleOutput,
     setRemoteView,
     setPlayingView,
     adoptQueue,

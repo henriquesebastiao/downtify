@@ -124,7 +124,17 @@ function build() {
     node.connect(output)
     output.connect(context.destination)
     context.addEventListener('statechange', () => {
+      const wasRunning = graphState.value === 'running'
       graphState.value = context.state
+      // WebKit can interrupt a running context when the app is hidden.
+      // Retry only once per interruption and never restart paused media.
+      if (
+        wasRunning &&
+        !element.paused &&
+        globalThis.navigator?.audioSession?.type === 'playback' &&
+        ['interrupted', 'suspended'].includes(context.state)
+      )
+        unlockEqualizer()
     })
     graphState.value = context.state
     apply()

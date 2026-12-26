@@ -142,6 +142,35 @@ describe('automatic library crossfade', () => {
     expect(player.currentTrack.value.file).toBe(next.track.file)
   })
 
+  it('primes the spare on a gesture when WebKit requires per-element activation', async () => {
+    const audioSession = { type: 'auto' }
+    const userActivation = { isActive: true }
+    vi.stubGlobal('navigator', { audioSession, userActivation })
+    await enable()
+    expect(audioSession.type).toBe('playback')
+    expect(decks[1].src).toMatch(/^data:audio/)
+    userActivation.isActive = false
+    decks[0].tick(97)
+    await Promise.resolve()
+    expect(player.getAudio()).toBe(decks[1])
+    expect(decks[1].src).toContain('b.mp3')
+  })
+
+  it('allows silent remote controls and ends the overlap when another output joins', async () => {
+    await enable()
+    player.setRateOverride(1)
+    player.setSoleOutput(true)
+    decks[0].tick(97)
+    await Promise.resolve()
+    expect(player.getAudio()).toBe(decks[1])
+    player.setSoleOutput(false)
+    expect(decks[0].paused).toBe(true)
+    expect(decks[1].paused).toBe(false)
+    decks[1].tick(97)
+    await Promise.resolve()
+    expect(player.currentIndex.value).toBe(1)
+  })
+
   it('keeps the normal end transition when autoplay is denied', async () => {
     await enable()
     vi.spyOn(Deck.prototype, 'play').mockRejectedValueOnce(new Error('blocked'))

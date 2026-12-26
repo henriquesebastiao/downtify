@@ -67,7 +67,7 @@ Like the theme and the equalizer, the choice is saved in the browser (`localStor
 
 In **Settings → General → Player**, choose **Crossfade** to blend the end of one library song into the next for up to 12 seconds. The setting is saved in this browser and starts at **Off**. It uses Web Audio and applies to automatic changes only.
 
-Podcasts, streams, synchronized playback, repeat-one and the end-of-track sleep timer keep their usual behavior. Very short tracks and songs that cannot start in time also use the normal transition.
+Podcasts, streams, synchronized playback on multiple speakers, repeat-one and the end-of-track sleep timer keep their usual behavior. Very short tracks and songs that cannot start in time also use the normal transition.
 
 ## Equalizer
 
