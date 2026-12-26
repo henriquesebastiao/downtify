@@ -2997,6 +2997,10 @@ export default {
       auth_bad_key: 'A slskd elutasította az API-kulcsot.',
       auth_bad_credentials:
         'A Navidrome elutasította a felhasználónevet vagy a jelszót.',
+      auth_arl_missing:
+        'A Downtifynak nincs Deezer ARL-je, amellyel bejelentkezhetne a Deemixbe. A kiszolgálón állítsd a DOWNTIFY_DEEMIX_ARL_FILE változót egy olyan fájlra, amely tartalmazza, és amelyet a Downtify olvasni tud.',
+      auth_arl_rejected:
+        'A Deezer nem fogadta el a DOWNTIFY_DEEMIX_ARL_FILE által megadott fájlban lévő ARL-t. Lehet, hogy lejárt: tegyél egy újat a fájlba.',
       auth_api_error: 'A Navidrome ezt válaszolta: {detail}',
       soulseek_ok: 'A slskd be van jelentkezve a Soulseekbe.',
       soulseek_offline:
@@ -3004,6 +3008,8 @@ export default {
       folder_ok: 'A Downtify olvasni tudja ezt: {detail}.',
       folder_missing:
         'A Downtify nem tudja olvasni ezt: {detail}. Ennek kell lennie annak a mappának, ahová a slskd letölt, és be kell csatolni ebbe a konténerbe.',
+      folder_not_shared:
+        'A Downtify nem tudja olvasni a megosztott Deemix-mappát: {detail}. Mindkét mappát teljes elérési úttal add meg, és csatold ebbe a konténerbe azt, amelyikbe a Deemix letölt.',
       scan_ok: 'Ez a fiók indíthat könyvtárvizsgálatot.',
       scan_not_admin:
         'Ez a fiók nem indíthat könyvtárvizsgálatot — a Navidrome ezt csak adminisztrátoroknak engedi. Add meg az admin felhasználónevet és jelszót, hogy az új számok előbb megjelenjenek.',

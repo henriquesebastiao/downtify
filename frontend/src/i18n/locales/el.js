@@ -3038,6 +3038,10 @@ export default {
       auth_bad_key: 'Το slskd απέρριψε το κλειδί API.',
       auth_bad_credentials:
         'Το Navidrome απέρριψε το όνομα χρήστη ή τον κωδικό.',
+      auth_arl_missing:
+        'Το Downtify δεν έχει ARL του Deezer για να συνδεθεί στο Deemix. Στον διακομιστή, όρισε το DOWNTIFY_DEEMIX_ARL_FILE σε ένα αρχείο που το περιέχει και που μπορεί να διαβάσει το Downtify.',
+      auth_arl_rejected:
+        'Το Deezer δεν δέχτηκε το ARL του αρχείου που ορίζει το DOWNTIFY_DEEMIX_ARL_FILE. Ίσως έχει λήξει: βάλε ένα νέο στο αρχείο.',
       auth_api_error: 'Το Navidrome απάντησε: {detail}',
       soulseek_ok: 'Το slskd είναι συνδεδεμένο στο Soulseek.',
       soulseek_offline:
@@ -3045,6 +3049,8 @@ export default {
       folder_ok: 'Το Downtify μπορεί να διαβάσει το {detail}.',
       folder_missing:
         'Το Downtify δεν μπορεί να διαβάσει το {detail}. Πρέπει να είναι ο φάκελος όπου κατεβάζει το slskd, προσαρτημένος σε αυτό το container.',
+      folder_not_shared:
+        'Το Downtify δεν μπορεί να διαβάσει τον κοινόχρηστο φάκελο του Deemix {detail}. Δώσε και τους δύο φακέλους ως πλήρεις διαδρομές και προσάρτησε σε αυτό το container εκείνον όπου κατεβάζει το Deemix.',
       scan_ok:
         'Αυτός ο λογαριασμός μπορεί να ξεκινήσει σαρώσεις της βιβλιοθήκης.',
       scan_not_admin:

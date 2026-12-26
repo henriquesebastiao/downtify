@@ -1,4 +1,4 @@
-// Turns the answer of POST /api/{slskd,navidrome}/test into the lines the
+// Turns the answer of POST /api/{slskd,navidrome,deemix}/test into the lines the
 // Settings page shows. Pure, so the mapping is unit-testable and the
 // component only has to translate and draw what this returns.
 
@@ -19,11 +19,14 @@ export const KNOWN_CODES = new Set([
   'connection_http_error',
   'auth_bad_key',
   'auth_bad_credentials',
+  'auth_arl_missing',
+  'auth_arl_rejected',
   'auth_api_error',
   'soulseek_ok',
   'soulseek_offline',
   'folder_ok',
   'folder_missing',
+  'folder_not_shared',
   'scan_ok',
   'scan_not_admin',
   'scan_not_admin_separate',

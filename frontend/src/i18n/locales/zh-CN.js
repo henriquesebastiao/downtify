@@ -2790,12 +2790,18 @@ export default {
       connection_http_error: '服务器返回错误（{detail}）。',
       auth_bad_key: 'slskd 拒绝了此 API 密钥。',
       auth_bad_credentials: 'Navidrome 拒绝了此用户名或密码。',
+      auth_arl_missing:
+        'Downtify 没有可用于登录 Deemix 的 Deezer ARL。请在服务器上将 DOWNTIFY_DEEMIX_ARL_FILE 设为包含该 ARL 且 Downtify 可以读取的文件。',
+      auth_arl_rejected:
+        'Deezer 未接受 DOWNTIFY_DEEMIX_ARL_FILE 所指文件中的 ARL。它可能已过期：请在文件中换上新的 ARL。',
       auth_api_error: 'Navidrome 返回：{detail}',
       soulseek_ok: 'slskd 已登录 Soulseek。',
       soulseek_offline: 'slskd 尚未登录 Soulseek，登录前无法搜索到内容。',
       folder_ok: 'Downtify 可以读取 {detail}。',
       folder_missing:
         'Downtify 无法读取 {detail}。该路径必须指向挂载到此容器中的 slskd 下载文件夹。',
+      folder_not_shared:
+        'Downtify 无法读取共享的 Deemix 文件夹 {detail}。请将两个文件夹都填写为完整路径，并把 Deemix 的下载文件夹挂载到此容器中。',
       scan_ok: '此账户可以发起音乐库扫描。',
       scan_not_admin:
         '此账户无法发起音乐库扫描，Navidrome 仅允许管理员执行。请填写管理员用户名和密码，以便新歌曲更快显示。',

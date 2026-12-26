@@ -2952,6 +2952,10 @@ export default {
       auth_bad_key: 'slskd에서 API 키를 거부했습니다.',
       auth_bad_credentials:
         'Navidrome에서 사용자 이름 또는 비밀번호를 거부했습니다.',
+      auth_arl_missing:
+        'Downtify에 Deemix 로그인에 사용할 Deezer ARL이 없습니다. 서버에서 DOWNTIFY_DEEMIX_ARL_FILE을 ARL이 들어 있고 Downtify가 읽을 수 있는 파일로 설정하세요.',
+      auth_arl_rejected:
+        'Deezer가 DOWNTIFY_DEEMIX_ARL_FILE에 지정된 파일의 ARL을 거부했습니다. 만료되었을 수 있으니 파일에 새 ARL을 넣으세요.',
       auth_api_error: 'Navidrome 응답 오류: {detail}',
       soulseek_ok: 'slskd가 Soulseek에 로그인되어 있습니다.',
       soulseek_offline:
@@ -2959,6 +2963,8 @@ export default {
       folder_ok: 'Downtify가 {detail} 폴더를 읽을 수 있습니다.',
       folder_missing:
         'Downtify가 {detail} 폴더를 읽을 수 없습니다. slskd의 다운로드 폴더가 이 컨테이너에 마운트되어 있는지 확인하세요.',
+      folder_not_shared:
+        'Downtify가 공유 Deemix 폴더 {detail}을(를) 읽을 수 없습니다. 두 폴더를 모두 전체 경로로 입력하고, Deemix가 다운로드하는 폴더를 이 컨테이너에 마운트하세요.',
       scan_ok: '이 계정으로 라이브러리 검사를 시작할 수 있습니다.',
       scan_not_admin:
         '이 계정으로는 라이브러리 검사를 시작할 수 없습니다. Navidrome은 관리자 계정만 검사를 허용합니다. 새 곡이 빠르게 반영되도록 관리자 정보를 입력하세요.',

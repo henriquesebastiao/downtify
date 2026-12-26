@@ -2962,6 +2962,10 @@ export default {
       connection_http_error: 'Sunucu bir hatayla yanıt verdi ({detail}).',
       auth_bad_key: 'slskd API anahtarını reddetti.',
       auth_bad_credentials: 'Navidrome kullanıcı adını veya parolayı reddetti.',
+      auth_arl_missing:
+        'Downtify’da Deemix’e giriş yapacak bir Deezer ARL’si yok. Sunucuda DOWNTIFY_DEEMIX_ARL_FILE değişkenini, ARL’yi içeren ve Downtify’ın okuyabildiği bir dosyaya ayarla.',
+      auth_arl_rejected:
+        'Deezer, DOWNTIFY_DEEMIX_ARL_FILE ile belirtilen dosyadaki ARL’yi kabul etmedi. Süresi dolmuş olabilir: dosyaya yenisini koy.',
       auth_api_error: 'Navidrome şunu yanıtladı: {detail}',
       soulseek_ok: 'slskd Soulseek’e bağlı.',
       soulseek_offline:
@@ -2969,6 +2973,8 @@ export default {
       folder_ok: 'Downtify {detail} yolunu okuyabiliyor.',
       folder_missing:
         'Downtify {detail} yolunu okuyamıyor. Burası slskd’nin indirdiği klasör olmalı ve bu kapsayıcıya bağlanmış olmalı.',
+      folder_not_shared:
+        'Downtify, paylaşılan Deemix klasörünü okuyamıyor: {detail}. İki klasörü de tam yol olarak gir ve Deemix’in indirdiği klasörü bu konteynere bağla.',
       scan_ok: 'Bu hesap kitaplık taraması başlatabilir.',
       scan_not_admin:
         'Bu hesap kitaplık taraması başlatamaz — Navidrome bunu yalnızca yöneticilere verir. Yeni şarkılar daha erken görünsün diye yönetici kullanıcı adını ve parolasını doldurun.',

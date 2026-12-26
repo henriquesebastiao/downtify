@@ -81,6 +81,24 @@ describe('describeTest', () => {
     expect(lines.map((line) => line.key)).toEqual(['auth_bad_key'])
   })
 
+  // The Deemix test showed Navidrome's and slskd's messages (issue #829).
+  it.each([
+    ['auth', 'arl_missing', 'DOWNTIFY_DEEMIX_ARL_FILE'],
+    ['auth', 'arl_rejected', 'ARL'],
+    ['folder', 'not_shared', 'Deemix'],
+  ])('explains a failed Deemix %s check (%s)', (id, code, names) => {
+    const [line] = describeTest({
+      ok: false,
+      server: '',
+      checks: [check(id, 'fail', code)],
+    })
+
+    expect(line.key).toBe(`${id}_${code}`)
+    const message = en.settings.test[line.key]
+    expect(message).toContain(names)
+    expect(message).not.toMatch(/Navidrome|slskd/)
+  })
+
   it('shows a code it does not know generically instead of a raw key', () => {
     const [line] = describeTest({
       ok: false,
