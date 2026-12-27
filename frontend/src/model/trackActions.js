@@ -8,6 +8,7 @@ import { useUi } from '/src/model/ui'
 import { useAuth } from '/src/model/auth'
 import { useReplaceAudio } from '/src/model/replaceAudio'
 import { useBuyLinks } from '/src/model/buyLinks'
+import { useChangeCover } from '/src/model/changeCover'
 import { useTrackOrigin } from '/src/model/trackOrigin'
 import { useSongDetails } from '/src/model/songDetails'
 import { buyTargetForTrack } from '/src/lib/buyLinks'
@@ -28,6 +29,7 @@ export function useTrackActions() {
   const auth = useAuth()
   const replaceAudio = useReplaceAudio()
   const buyLinks = useBuyLinks()
+  const changeCover = useChangeCover()
   const trackOrigin = useTrackOrigin()
   const songDetails = useSongDetails()
   const visibility = useVisibility()
@@ -247,6 +249,13 @@ export function useTrackActions() {
         icon: 'retry',
         hidden: !auth.isAdmin.value || !canReplace(track),
         action: () => replaceAudio.open(track),
+      },
+      {
+        // Wrong or missing cover: pick another picture (admins).
+        label: t('changeCover.menu'),
+        icon: 'image',
+        hidden: !auth.isAdmin.value || !canReplace(track),
+        action: () => changeCover.openTrack(track),
       },
       // Admins: take the song out of (or back into) what users see.
       ...visibility.trackMenu(track),

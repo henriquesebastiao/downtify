@@ -48,6 +48,8 @@ Measuring reads each whole file, so a large library takes a while. A song the pl
 
 Covers at this size or larger are left alone. Downtify only writes a cover that is **strictly bigger** than the one already in the file, so running an upgrade twice never rewrites anything for nothing.
 
+A cover you picked by hand with **Change cover** is left alone, whatever its size.
+
 Where the sizes come from:
 
 | Source                   | Typical size                                                                |

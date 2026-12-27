@@ -3586,6 +3586,24 @@ export default {
       link: 'Lien',
     },
   },
+  changeCover: {
+    menu: 'Changer la pochette…',
+    title: 'Changer la pochette',
+    songBody:
+      'La nouvelle image est enregistrée dans le fichier de « {name} » : les autres lecteurs l’affichent aussi.',
+    albumBody:
+      'Tous les titres de « {name} » reçoivent la nouvelle image. Elle est enregistrée dans les fichiers : les autres lecteurs l’affichent aussi.',
+    current: 'Pochette actuelle',
+    new: 'Nouvelle pochette',
+    searchLabel: 'Album, artiste ou lien d’image',
+    none: 'Aucune pochette trouvée. Essayez d’autres mots, collez un lien d’image ou importez une image.',
+    done: 'Pochette changée',
+    partial: '{failed} titres sur {total} ont gardé leur pochette : {reasons}',
+    failed: 'Impossible de changer la pochette',
+    notAnImage:
+      'Downtify ne peut pas utiliser cette image. Les formats JPEG, PNG, WebP et GIF conviennent.',
+    tooLarge: 'L’image dépasse 15 Mo.',
+  },
   backup: {
     title: 'Sauvegardes',
     hint: 'Les paramètres, chaque suivi avec ses options et la liste de tous les morceaux de la bibliothèque (artiste, titre, album, provenance). Pas les fichiers audio : s’ils sont perdus, une installation restaurée sait quels morceaux elle avait et les télécharge de nouveau.',
@@ -3881,6 +3899,7 @@ export default {
       audio_replaced: 'Audios remplacés',
       album_compilation: 'Compilations marquées',
       lyrics_offset: 'Synchronisation des paroles ajustée',
+      cover_changed: 'Pochettes changées',
       library_hidden: 'Éléments masqués aux utilisateurs',
       library_shown: 'Éléments affichés aux utilisateurs',
       device_paired: 'Applis associées',
@@ -3904,6 +3923,7 @@ export default {
       album_compilation:
         'a changé si {what} est une compilation d’Artistes divers',
       lyrics_offset: 'a ajusté la synchronisation des paroles de {what}',
+      cover_changed: 'a changé la pochette de {what}',
       library_hidden: 'a masqué {what} aux utilisateurs',
       library_shown: 'a affiché {what} aux utilisateurs',
       device_paired: 'a associé {what}',

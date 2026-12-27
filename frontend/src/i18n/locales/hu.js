@@ -3538,6 +3538,24 @@ export default {
       link: 'Link',
     },
   },
+  changeCover: {
+    menu: 'Borító cseréje…',
+    title: 'Borító cseréje',
+    songBody:
+      'Az új kép a(z) „{name}” fájljába kerül, így más lejátszók is ezt mutatják.',
+    albumBody:
+      'A(z) „{name}” minden dala megkapja az új képet. A fájlokba kerül, így más lejátszók is ezt mutatják.',
+    current: 'Jelenlegi borító',
+    new: 'Új borító',
+    searchLabel: 'Album, előadó vagy képhivatkozás',
+    none: 'Nem található borító. Próbálj más szavakat, illessz be egy képhivatkozást, vagy tölts fel egy képet.',
+    done: 'Borító lecserélve',
+    partial: '{total} dalból {failed} megtartotta a borítóját: {reasons}',
+    failed: 'Nem sikerült lecserélni a borítót',
+    notAnImage:
+      'Ezt a képet a Downtify nem tudja használni. A JPEG, PNG, WebP és GIF megfelel.',
+    tooLarge: 'A kép nagyobb 15 MB-nál.',
+  },
   backup: {
     title: 'Biztonsági mentések',
     hint: 'A beállítások, minden figyelés a beállításaival, és a könyvtár minden számának listája (előadó, cím, album, honnan származik). A zenefájlok nem: ha elvesznek, a visszaállított telepítés tudja, mely számai voltak, és újra letölti őket.',
@@ -3837,6 +3855,7 @@ export default {
       audio_replaced: 'Lecserélt hangok',
       album_compilation: 'Megjelölt válogatások',
       lyrics_offset: 'Dalszöveg-időzítések igazítva',
+      cover_changed: 'Borítócserék',
       library_hidden: 'A felhasználók elől elrejtett elemek',
       library_shown: 'A felhasználóknak megjelenített elemek',
       device_paired: 'Párosított alkalmazások',
@@ -3860,6 +3879,7 @@ export default {
       album_compilation:
         'módosította, hogy a(z) {what} Különböző előadók válogatás-e',
       lyrics_offset: 'igazította {what} dalszövegének időzítését',
+      cover_changed: 'lecserélte {what} borítóját',
       library_hidden: 'elrejtette a felhasználók elől: {what}',
       library_shown: 'megjelenítette a felhasználóknak: {what}',
       device_paired: 'párosította: {what}',

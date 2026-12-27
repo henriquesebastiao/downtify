@@ -36,6 +36,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | [Könyvtár javítása](library-upgrade.md) | Szkenneld a már letöltött zenét, és javítsd a kis borítókat, a hiányzó dalszövegeket és a hiányos címkéket |
 | [Dalok felismerése hang alapján](acoustid.md) | Ismerd fel a régebbi fájlokat a hangjuk alapján az AcoustID-vel (opcionális), és add hozzá az ISRC-t biztos egyezésnél |
 | [Hang cseréje](replace-audio.md) | Rossz dal vagy verzió? Válaszd ki a helyeset a YouTube Musicon vagy a YouTube-on; a fájl megtartja nevét, címkéit és lejátszási listáit |
+| [Borító cseréje](change-cover.md) | Rossz, hiányzó vagy életlen borító? Válassz másikat egy dalhoz vagy egy egész albumhoz; a fájlokba kerül |
 | [Alacsony bitráta jelentés](low-bitrate-report.md) | Listázd a 256 kbps alatti fájlokat, és cseréld le mindegyiket a jóváhagyásod után egy jobb Soulseek-másolatra; a régi fájl a zenei kukába kerül |
 | [YouTube-letöltések feljavítása](youtube-upgrade.md) | A YouTube-ról jött dalok valójában kb. 128–160 kbps-osak, MP3 320-ként mentve is: keresd meg őket, és cseréld le automatikusan valódi Soulseek-másolatokra; a régi fájlok a zenekukába kerülnek |
 | [Előadó fotója, bannere és bemutatkozása](artist-images.md) | Válassz valódi fotót és bannert egy előadóhoz a YouTube Musicból, Deezerről, Spotifyról vagy saját feltöltésből, és kérd le a bemutatkozását, származását és hivatkozásait az Apple Musicról és a Deezerről, automatikusan vagy kérésre |

@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from mutagen import File as MutagenFile
 from mutagen.id3 import ID3, TCMP, TXXX
@@ -62,8 +62,11 @@ def validate_changes(changes: Any) -> dict[str, Any]:
     return result
 
 
-def edit_file(path: Path, changes: dict[str, Any]) -> None:
-    """Copy and retag a file before atomically replacing it, preserving other tags."""
+def rewrite(path: Path, write: Callable[[Path], None]) -> None:
+    """Let *write* change a copy of *path*, then atomically swap it in.
+
+    The original stays as it is when *write* raises, and when it was
+    changed by something else in the meantime."""
     with _lock:
         if not can_mutate_audio(path):
             raise PermissionError('Audio file is read-only')
@@ -75,29 +78,7 @@ def edit_file(path: Path, changes: dict[str, Any]) -> None:
         staged = Path(temp)
         try:
             shutil.copy2(path, staged)
-            audio = MutagenFile(str(staged), easy=True)
-            if audio is None:
-                raise ValueError('Unsupported audio format')
-            if audio.tags is None:
-                audio.add_tags()
-            for field, value in changes.items():
-                if field in {'explicit', 'compilation'}:
-                    continue
-                key = _FIELDS[field]
-                if value is None:
-                    if key in audio:
-                        del audio[key]
-                else:
-                    audio[key] = str(value)
-            audio.save()
-            # The multi-artist tag takes precedence over the artist tag when
-            # read. Remove it when editing artist so the two cannot disagree.
-            if (
-                'artist' in changes
-                or 'explicit' in changes
-                or 'compilation' in changes
-            ):
-                _write_special(staged, changes)
+            write(staged)
             current = path.stat()
             if (current.st_ino, current.st_size, current.st_mtime_ns) != (
                 before.st_ino,
@@ -110,6 +91,37 @@ def edit_file(path: Path, changes: dict[str, Any]) -> None:
             os.replace(staged, path)
         finally:
             staged.unlink(missing_ok=True)
+
+
+def edit_file(path: Path, changes: dict[str, Any]) -> None:
+    """Copy and retag a file before atomically replacing it, preserving other tags."""
+    rewrite(path, lambda staged: _write_changes(staged, changes))
+
+
+def _write_changes(path: Path, changes: dict[str, Any]) -> None:
+    audio = MutagenFile(str(path), easy=True)
+    if audio is None:
+        raise ValueError('Unsupported audio format')
+    if audio.tags is None:
+        audio.add_tags()
+    for field, value in changes.items():
+        if field in {'explicit', 'compilation'}:
+            continue
+        key = _FIELDS[field]
+        if value is None:
+            if key in audio:
+                del audio[key]
+        else:
+            audio[key] = str(value)
+    audio.save()
+    # The multi-artist tag takes precedence over the artist tag when
+    # read. Remove it when editing artist so the two cannot disagree.
+    if (
+        'artist' in changes
+        or 'explicit' in changes
+        or 'compilation' in changes
+    ):
+        _write_special(path, changes)
 
 
 def _write_special(path: Path, changes: dict[str, Any]) -> None:

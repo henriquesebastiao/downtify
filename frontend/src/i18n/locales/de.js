@@ -3599,6 +3599,25 @@ export default {
       link: 'Link',
     },
   },
+  changeCover: {
+    menu: 'Cover ändern …',
+    title: 'Cover ändern',
+    songBody:
+      'Das neue Bild wird in der Datei von „{name}“ gespeichert. So zeigen es auch andere Player.',
+    albumBody:
+      'Jeder Song von „{name}“ bekommt das neue Bild. Es wird in den Dateien gespeichert, so zeigen es auch andere Player.',
+    current: 'Aktuelles Cover',
+    new: 'Neues Cover',
+    searchLabel: 'Album, Künstler oder Bild-Link',
+    none: 'Keine Cover gefunden. Versuche andere Begriffe, füge einen Bild-Link ein oder lade ein Bild hoch.',
+    done: 'Cover geändert',
+    partial:
+      '{failed} von {total} Songs haben ihr altes Cover behalten: {reasons}',
+    failed: 'Das Cover konnte nicht geändert werden',
+    notAnImage:
+      'Dieses Bild kann Downtify nicht verwenden. JPEG, PNG, WebP und GIF funktionieren.',
+    tooLarge: 'Das Bild ist größer als 15 MB.',
+  },
   backup: {
     title: 'Sicherungen',
     hint: 'Einstellungen, jede Überwachung mit ihren Optionen und eine Liste aller Songs der Bibliothek (Künstler, Titel, Album, Herkunft). Nicht die Musikdateien: Gehen diese verloren, weiß eine wiederhergestellte Installation, welche Songs sie hatte, und lädt sie erneut herunter.',
@@ -3896,6 +3915,7 @@ export default {
       audio_replaced: 'Audio ersetzt',
       album_compilation: 'Markierte Compilations',
       lyrics_offset: 'Liedtext-Timing angepasst',
+      cover_changed: 'Cover geändert',
       library_hidden: 'Vor Nutzern verborgene Einträge',
       library_shown: 'Nutzern gezeigte Einträge',
       device_paired: 'Apps gekoppelt',
@@ -3919,6 +3939,7 @@ export default {
       album_compilation:
         'hat geändert, ob {what} eine Various-Artists-Compilation ist',
       lyrics_offset: 'hat das Liedtext-Timing von {what} angepasst',
+      cover_changed: 'hat das Cover von {what} geändert',
       library_hidden: 'hat {what} vor Nutzern verborgen',
       library_shown: 'hat {what} Nutzern gezeigt',
       device_paired: 'hat {what} gekoppelt',

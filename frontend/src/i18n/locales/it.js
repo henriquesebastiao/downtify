@@ -3556,6 +3556,25 @@ export default {
       link: 'Link',
     },
   },
+  changeCover: {
+    menu: 'Cambia copertina…',
+    title: 'Cambia copertina',
+    songBody:
+      'La nuova immagine viene salvata nel file di “{name}”, così la mostrano anche altri lettori.',
+    albumBody:
+      'Tutti i brani di “{name}” ricevono la nuova immagine. Viene salvata nei file, così la mostrano anche altri lettori.',
+    current: 'Copertina attuale',
+    new: 'Nuova copertina',
+    searchLabel: 'Album, artista o link a un’immagine',
+    none: 'Nessuna copertina trovata. Prova con altre parole, incolla il link di un’immagine o caricane una.',
+    done: 'Copertina cambiata',
+    partial:
+      '{failed} brani su {total} hanno mantenuto la copertina: {reasons}',
+    failed: 'Impossibile cambiare la copertina',
+    notAnImage:
+      'Downtify non può usare questa immagine. Vanno bene JPEG, PNG, WebP e GIF.',
+    tooLarge: 'L’immagine supera i 15 MB.',
+  },
   backup: {
     title: 'Backup',
     hint: 'Le impostazioni, ogni monitoraggio con le sue opzioni e un elenco di tutti i brani della libreria (artista, titolo, album, provenienza). Non i file musicali: se vanno persi, un’installazione ripristinata sa quali brani aveva e li scarica di nuovo.',
@@ -3846,6 +3865,7 @@ export default {
       audio_replaced: 'Audio sostituiti',
       album_compilation: 'Raccolte segnate',
       lyrics_offset: 'Sincronizzazioni dei testi regolate',
+      cover_changed: 'Copertine cambiate',
       library_hidden: 'Elementi nascosti agli utenti',
       library_shown: 'Elementi mostrati agli utenti',
       device_paired: 'App abbinate',
@@ -3869,6 +3889,7 @@ export default {
       album_compilation:
         'ha cambiato lo stato di raccolta Various Artists di {what}',
       lyrics_offset: 'ha regolato la sincronizzazione del testo di {what}',
+      cover_changed: 'ha cambiato la copertina di {what}',
       library_hidden: 'ha nascosto {what} agli utenti',
       library_shown: 'ha mostrato {what} agli utenti',
       device_paired: 'ha abbinato {what}',

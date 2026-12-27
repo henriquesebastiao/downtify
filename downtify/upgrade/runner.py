@@ -75,6 +75,7 @@ from downtify.tagging import cover_sources
 from downtify.tagging import loudness as loudness_mod
 from downtify.tagging import lyrics as lyrics_mod
 from downtify.tagging import replaygain as replaygain_mod
+from downtify.tagging.cover_write import picked_by_hand
 from downtify.tagging.lyrics import read_track_lyrics
 from downtify.upgrade.store import (
     JOB_DONE,
@@ -359,7 +360,9 @@ def track_findings(
     """Which categories this track is behind on."""
 
     found: list[str] = []
-    if int(entry.get('cover_px') or 0) < artwork_min_px:
+    if int(entry.get('cover_px') or 0) < artwork_min_px and not picked_by_hand(
+        full_path
+    ):
         found.append(CATEGORY_ARTWORK)
     if not has_lyrics(full_path, synced_only=synced_only):
         found.append(CATEGORY_LYRICS)
@@ -634,7 +637,8 @@ def _pick_artwork(
     have = int(entry.get('cover_px') or 0)
     if CATEGORY_ARTWORK not in options.categories:
         return _Artwork(px=have)
-    if have >= options.artwork_min_px:
+    # A cover picked by hand stays, however small it is.
+    if have >= options.artwork_min_px or picked_by_hand(full):
         return _Artwork(px=have)
     better = cover_sources.best_cover(
         song,

@@ -132,7 +132,7 @@ function albumFromSummary(row) {
     year: row.year || '',
     tracks: albumTracks,
     trackCount: albumTracks.length,
-    cover: coverTrack ? coverURL(coverTrack.file) : '',
+    cover: coverTrack?.cover || '',
     added: Number(row.added) || 0,
     duration: albumTracks.reduce((sum, track) => sum + track.duration, 0),
     size: albumTracks.reduce((sum, track) => sum + track.size, 0),
@@ -148,7 +148,7 @@ function albumFromIndex(row) {
     year: row.year || '',
     tracks: [],
     trackCount: Number(row.track_count) || 0,
-    cover: coverFile ? coverURL(coverFile) : '',
+    cover: coverFile ? coverURL(coverFile, Number(row.added) || 0) : '',
     added: Number(row.added) || 0,
     duration: Number(row.duration) || 0,
     size: Number(row.size) || 0,
@@ -166,7 +166,7 @@ function artistFromIndex(row) {
     trackCount: Number(row.track_count) || 0,
     albumCount: Number(row.album_count) || 0,
     likedCount: Number(row.liked_count) || 0,
-    cover: coverFile ? coverURL(coverFile) : '',
+    cover: coverFile ? coverURL(coverFile, Number(row.added) || 0) : '',
     added: Number(row.added) || 0,
     duration: Number(row.duration) || 0,
     hiddenBy: String(row.hidden_by || ''),
@@ -332,6 +332,26 @@ async function loadArtistTracks(name) {
   if (!text) return
   const res = await API.listTracks({ artist: text })
   mergeTrackRows(res.data)
+  usePlayer().refreshTracks(tracksByFile.value)
+}
+
+/**
+ * Songs whose cover was changed by hand, as the server lists them now
+ * (`[{file, added}]`): the pages showing them get the new picture at once,
+ * whichever lists they loaded.
+ */
+function coversChanged(rows) {
+  const times = new Map(rows.map((row) => [row.file, Number(row.added) || 0]))
+  tracks.value = tracks.value.map((track) => {
+    if (!times.has(track.file)) return track
+    const added = times.get(track.file)
+    return {
+      ...track,
+      added,
+      hasCover: true,
+      cover: coverURL(track.file, added),
+    }
+  })
   usePlayer().refreshTracks(tracksByFile.value)
 }
 
@@ -556,6 +576,7 @@ export function useLibrary() {
     deleteFiles,
     deletePlaylist,
     downloadZip,
+    coversChanged,
     findAlbum,
     findArtist,
     hasArtistPage,

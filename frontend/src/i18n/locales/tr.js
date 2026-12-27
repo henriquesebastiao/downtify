@@ -3501,6 +3501,24 @@ export default {
       link: 'Bağlantı',
     },
   },
+  changeCover: {
+    menu: 'Kapağı değiştir…',
+    title: 'Kapağı değiştir',
+    songBody:
+      'Yeni resim “{name}” dosyasının içine kaydedilir, böylece diğer oynatıcılar da onu gösterir.',
+    albumBody:
+      '“{name}” albümündeki her şarkı yeni resmi alır. Resim dosyaların içine kaydedilir, böylece diğer oynatıcılar da onu gösterir.',
+    current: 'Geçerli kapak',
+    new: 'Yeni kapak',
+    searchLabel: 'Albüm, sanatçı veya resim bağlantısı',
+    none: 'Kapak bulunamadı. Başka kelimeler deneyin, bir resim bağlantısı yapıştırın veya bir resim yükleyin.',
+    done: 'Kapak değiştirildi',
+    partial: '{total} şarkıdan {failed} tanesi kapağını korudu: {reasons}',
+    failed: 'Kapak değiştirilemedi',
+    notAnImage:
+      'Downtify bu resmi kullanamıyor. JPEG, PNG, WebP ve GIF kullanılabilir.',
+    tooLarge: 'Resim 15 MB’tan büyük.',
+  },
   backup: {
     title: 'Yedekler',
     hint: 'Ayarlar, seçenekleriyle birlikte her izleme ve kitaplıktaki her şarkının listesi (sanatçı, başlık, albüm, nereden geldiği). Müzik dosyaları değil: kaybolurlarsa geri yüklenen kurulum hangi şarkılara sahip olduğunu bilir ve onları yeniden indirir.',
@@ -3799,6 +3817,7 @@ export default {
       audio_replaced: 'Değiştirilen sesler',
       album_compilation: 'İşaretlenen derlemeler',
       lyrics_offset: 'Söz zamanlaması ayarlandı',
+      cover_changed: 'Değiştirilen kapaklar',
       library_hidden: 'Kullanıcılardan gizlenen öğeler',
       library_shown: 'Kullanıcılara gösterilen öğeler',
       device_paired: 'Eşlenen uygulamalar',
@@ -3822,6 +3841,7 @@ export default {
       album_compilation:
         '{what} albümünün Çeşitli Sanatçılar derlemesi olup olmadığını değiştirdi',
       lyrics_offset: '{what} için söz zamanlamasını ayarladı',
+      cover_changed: '{what} kapağını değiştirdi',
       library_hidden: '{what} öğesini kullanıcılardan gizledi',
       library_shown: '{what} öğesini kullanıcılara gösterdi',
       device_paired: 'eşledi: {what}',

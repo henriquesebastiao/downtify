@@ -282,6 +282,16 @@ function uploadArtistArt(name, kind, file, source = '') {
   })
 }
 
+// Album covers to pick from, by free text (admins).
+function searchCovers(query) {
+  return API.get('/api/covers/search', { params: { q: query } })
+}
+
+// `image`: an https:// address or a data: URL of a picture.
+function changeCover(files, image) {
+  return API.post('/api/covers/change', { files, image })
+}
+
 function deleteArtistArt(name, kind) {
   return API.delete('/api/artists/art', { params: { name, kind } })
 }
@@ -1750,6 +1760,8 @@ export default {
   getSlskdMisses,
   resetSlskdMisses,
   metadataLibrary,
+  searchCovers,
+  changeCover,
   editMetadata,
   trashCapabilities,
   trashPreview,

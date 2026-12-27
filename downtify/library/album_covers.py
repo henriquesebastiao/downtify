@@ -13,7 +13,8 @@ song; :func:`check_folder` is the same rule for a whole folder, for the
 cover check (:mod:`downtify.playlists.cover_upgrade`).
 
 Only a bigger picture is written, never a smaller or an equal one, so
-running it twice changes nothing.
+running it twice changes nothing. The exception is a cover picked by hand
+for every song of the folder (:func:`follow_picked_cover`).
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from typing import Optional
 
 from loguru import logger
 
+from downtify.library.catalog import AUDIO_EXTENSIONS
 from downtify.tagging.cover_art import extract_embedded_cover
 from downtify.tagging.image_size import image_short_side
 
@@ -82,6 +84,32 @@ def follow_song_cover(folder: Path, data: Optional[bytes]) -> bool:
         if not _write(path, data):
             return False
     logger.info('Album cover {} upgraded from {}px to {}px', path, old, new)
+    return True
+
+
+def follow_picked_cover(folder: Path, data: bytes, songs: set[Path]) -> bool:
+    """Replace the folder's ``cover.jpg`` with a cover picked by hand for
+    *songs*, whatever its size - when they are all the songs in it. A
+    folder that also holds other songs keeps its picture, and one without
+    a ``cover.jpg`` doesn't get one. ``True`` when it was replaced."""
+
+    folder = Path(folder)
+    path = folder / COVER_NAME
+    with _write_lock:
+        if not path.is_file():
+            return False
+        try:
+            others = any(
+                entry.suffix.lower() in AUDIO_EXTENSIONS
+                and not entry.name.startswith('.')
+                and entry not in songs
+                for entry in folder.iterdir()
+            )
+        except OSError:
+            return False
+        if others or not _write(path, data):
+            return False
+    logger.info('Album cover {} follows the one picked by hand', path)
     return True
 
 

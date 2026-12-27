@@ -123,6 +123,7 @@ export default {
       'features/diagnostics.md': '진단 정보 내보내기',
       'features/notifications.md': '알림',
       'features/replace-audio.md': '오디오 교체',
+      'features/change-cover.md': '커버 변경',
       'features/low-bitrate-report.md': '낮은 비트레이트 보고서',
       'features/youtube-upgrade.md': 'YouTube 다운로드 업그레이드',
       'features/external-playlists.md': '기존 재생목록 가져오기',

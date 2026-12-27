@@ -132,6 +132,7 @@ export default {
       'features/diagnostics.md': 'Export Diagnostics',
       'features/notifications.md': 'Notifications',
       'features/replace-audio.md': 'Replace Audio',
+      'features/change-cover.md': 'Change Cover',
       'features/low-bitrate-report.md': 'Low-bitrate Report',
       'features/youtube-upgrade.md': 'Upgrade YouTube Downloads',
       'features/external-playlists.md': 'Import existing playlists',

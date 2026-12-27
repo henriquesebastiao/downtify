@@ -3465,6 +3465,24 @@ export default {
       link: 'Link',
     },
   },
+  changeCover: {
+    menu: 'Change cover…',
+    title: 'Change cover',
+    songBody:
+      'The new picture is saved inside the file of “{name}”, so other players show it too.',
+    albumBody:
+      'Every song of “{name}” gets the new picture. It is saved inside the files, so other players show it too.',
+    current: 'Current cover',
+    new: 'New cover',
+    searchLabel: 'Album, artist or image link',
+    none: 'No covers found. Try other words, paste an image link or upload a picture.',
+    done: 'Cover changed',
+    partial: '{failed} of {total} songs kept their cover: {reasons}',
+    failed: 'Couldn’t change the cover',
+    notAnImage:
+      'That is not a picture Downtify can use. JPEG, PNG, WebP and GIF work.',
+    tooLarge: 'The picture is larger than 15 MB.',
+  },
   backup: {
     title: 'Backups',
     hint: 'Settings, every watch with its options, and a list of every song in the library (artist, title, album, where it came from). Not the music files: if those are lost, a restored install knows which songs it had and downloads them again.',
@@ -3751,6 +3769,7 @@ export default {
       audio_replaced: 'Audio replaced',
       album_compilation: 'Compilations marked',
       lyrics_offset: 'Lyrics timing adjusted',
+      cover_changed: 'Covers changed',
       library_hidden: 'Items hidden from users',
       library_shown: 'Items shown to users',
       device_paired: 'Apps paired',
@@ -3774,6 +3793,7 @@ export default {
       album_compilation:
         'changed whether {what} is a Various Artists compilation',
       lyrics_offset: 'adjusted the lyrics timing of {what}',
+      cover_changed: 'changed the cover of {what}',
       library_hidden: 'hid {what} from users',
       library_shown: 'showed {what} to users',
       device_paired: 'paired {what}',

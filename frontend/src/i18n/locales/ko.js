@@ -3483,6 +3483,24 @@ export default {
       link: '링크',
     },
   },
+  changeCover: {
+    menu: '커버 변경…',
+    title: '커버 변경',
+    songBody:
+      '새 이미지는 “{name}” 파일 안에 저장되므로 다른 플레이어에서도 표시됩니다.',
+    albumBody:
+      '“{name}”의 모든 곡에 새 이미지가 적용됩니다. 파일 안에 저장되므로 다른 플레이어에서도 표시됩니다.',
+    current: '현재 커버',
+    new: '새 커버',
+    searchLabel: '앨범, 아티스트 또는 이미지 링크',
+    none: '커버를 찾지 못했습니다. 다른 단어로 검색하거나 이미지 링크를 붙여넣거나 이미지를 업로드하세요.',
+    done: '커버를 변경했습니다',
+    partial: '{total}곡 중 {failed}곡은 기존 커버를 유지했습니다: {reasons}',
+    failed: '커버를 변경하지 못했습니다',
+    notAnImage:
+      'Downtify에서 사용할 수 없는 이미지입니다. JPEG, PNG, WebP, GIF를 사용할 수 있습니다.',
+    tooLarge: '이미지가 15MB를 초과합니다.',
+  },
   backup: {
     title: '백업',
     hint: '설정, 옵션을 포함한 모든 감시, 라이브러리의 모든 곡 목록(아티스트, 제목, 앨범, 출처)을 저장합니다. 음악 파일은 저장하지 않습니다. 파일을 잃어도 복원된 설치는 어떤 곡이 있었는지 알고 다시 다운로드합니다.',
@@ -3772,6 +3790,7 @@ export default {
       audio_replaced: '음원 교체',
       album_compilation: '컴필레이션 표시',
       lyrics_offset: '가사 싱크 조정',
+      cover_changed: '커버 변경',
       library_hidden: '사용자에게서 숨긴 항목',
       library_shown: '사용자에게 표시한 항목',
       device_paired: '앱 연결',
@@ -3794,6 +3813,7 @@ export default {
       audio_replaced: '{what}의 음원을 교체함',
       album_compilation: '{what}의 Various Artists 컴필레이션 여부를 변경함',
       lyrics_offset: '{what}의 가사 싱크를 조정함',
+      cover_changed: '{what}의 커버를 변경함',
       library_hidden: '{what}을(를) 사용자에게서 숨김',
       library_shown: '{what}을(를) 사용자에게 표시함',
       device_paired: '{what} 기기를 연결함',

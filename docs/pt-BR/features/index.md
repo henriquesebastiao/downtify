@@ -36,6 +36,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | [Melhorar a biblioteca](library-upgrade.md) | Varra músicas já baixadas e corrija capas pequenas, letras ausentes e tags incompletas |
 | [Identificar músicas pelo som](acoustid.md) | Reconheça arquivos antigos pelo som com o AcoustID (opcional) e adicione o ISRC quando a correspondência é certa |
 | [Substituir áudio](replace-audio.md) | Música ou versão errada? Escolha a certa no YouTube Music ou no YouTube; o arquivo mantém nome, tags e playlists |
+| [Trocar capa](change-cover.md) | Capa errada, borrada ou faltando? Escolha outra para uma música ou um álbum inteiro; ela é salva dentro dos arquivos |
 | [Relatório de bitrate baixo](low-bitrate-report.md) | Liste arquivos abaixo de 256 kbps e substitua cada um, depois da sua aprovação, por uma cópia melhor do Soulseek; o arquivo antigo vai para a lixeira de músicas |
 | [Melhorar downloads do YouTube](youtube-upgrade.md) | As músicas do YouTube têm na verdade cerca de 128–160 kbps, mesmo salvas como MP3 320: encontre-as e substitua-as automaticamente por cópias reais do Soulseek; os arquivos antigos vão para a lixeira de músicas |
 | [Foto, banner e bio do artista](artist-images.md) | Escolha uma foto e um banner reais para um artista no YouTube Music, Deezer, Spotify ou em um upload seu, e busque a bio, a origem e os links no Apple Music e no Deezer, automaticamente ou sob demanda |

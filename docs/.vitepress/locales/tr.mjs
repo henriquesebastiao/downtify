@@ -124,6 +124,7 @@ export default {
       'features/diagnostics.md': 'Tanılamayı dışa aktar',
       'features/notifications.md': 'Bildirimler',
       'features/replace-audio.md': 'Sesi değiştir',
+      'features/change-cover.md': 'Kapağı değiştir',
       'features/low-bitrate-report.md': 'Düşük bit hızı raporu',
       'features/youtube-upgrade.md': 'YouTube indirmelerini iyileştir',
       'features/external-playlists.md': 'Mevcut çalma listelerini içe aktar',

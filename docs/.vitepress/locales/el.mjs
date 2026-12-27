@@ -125,6 +125,7 @@ export default {
       'features/diagnostics.md': 'Εξαγωγή διαγνωστικών',
       'features/notifications.md': 'Ειδοποιήσεις',
       'features/replace-audio.md': 'Αντικατάσταση ήχου',
+      'features/change-cover.md': 'Αλλαγή εξωφύλλου',
       'features/low-bitrate-report.md': 'Αναφορά χαμηλού bitrate',
       'features/youtube-upgrade.md': 'Αναβάθμιση λήψεων από το YouTube',
       'features/external-playlists.md': 'Εισαγωγή υπαρχουσών λιστών',

@@ -124,6 +124,7 @@ export default {
       'features/diagnostics.md': 'Diagnosztika exportálása',
       'features/notifications.md': 'Értesítések',
       'features/replace-audio.md': 'Hang cseréje',
+      'features/change-cover.md': 'Borító cseréje',
       'features/low-bitrate-report.md': 'Alacsony bitráta jelentés',
       'features/youtube-upgrade.md': 'YouTube-letöltések feljavítása',
       'features/external-playlists.md': 'Meglévő lejátszási listák importálása',
