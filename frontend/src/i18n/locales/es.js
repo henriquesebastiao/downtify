@@ -1056,6 +1056,19 @@ export default {
     cleared: 'Todos los «me gusta» se han quitado',
     failed: 'No se pudo actualizar el «me gusta»',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Una playlist con las canciones más nuevas de los artistas que sigues: una de cada single o EP y las dos más escuchadas de cada álbum. Salen de ella a las cuatro semanas y se quedan en tu biblioteca.',
+    ready: 'Tu Release Radar está listo.',
+    empty:
+      'Tus artistas no tienen nada nuevo de las últimas cuatro semanas. Las canciones aparecen en cuanto un seguimiento las descarga.',
+    turnOff: 'Desactivar Release Radar',
+    turnOffTitle: '¿Desactivar Release Radar?',
+    turnOffBody:
+      'Solo desaparece esta playlist, tus canciones se quedan en la biblioteca. Puedes volver a activarla en Ajustes.',
+    turnedOff: 'Release Radar está desactivado.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

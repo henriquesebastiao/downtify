@@ -129,6 +129,7 @@ from downtify.services import downloads as download_service
 from downtify.services import library as library_service
 from downtify.services import likes as like_service
 from downtify.services import ownership
+from downtify.services import release_radar as release_radar_service
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
@@ -842,6 +843,12 @@ def build_app() -> FastAPI:
                 like_service._sync_liked_playlist()
         except Exception:
             logger.exception('Liked songs playlist: could not sync')
+        # The newest songs of the watched artists, for the accounts that
+        # want them (downtify/services/release_radar.py).
+        app_state.spawn_task(
+            release_radar_service.release_radar_loop(),
+            name='release-radar-loop',
+        )
         # A library upgrade can run for hours, so a restart in the
         # middle of one picks the queue back up where it stopped.
         if (

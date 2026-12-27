@@ -2749,6 +2749,27 @@ def _cached_album_tracks_and_count(
     return tup
 
 
+def album_play_counts(browse_id: str) -> list[tuple[str, int]]:
+    """``(title, approximate plays)`` of an album's tracks, as YouTube
+    Music's album page shows them right now (never from the cache: a new
+    album has none on its first day). Tracks without a number are left
+    out; any failure returns ``[]``."""
+
+    try:
+        data = _ytm().get_album(browse_id) or {}
+    except Exception:
+        logger.opt(exception=True).warning(
+            'YouTube Music play counts unavailable for {}', browse_id
+        )
+        return []
+    return [
+        (str(track.get('title') or ''), plays)
+        for track in data.get('tracks') or []
+        if isinstance(track, dict)
+        and (plays := _parse_play_count(track.get('views')))
+    ]
+
+
 def _cached_album_meta(browse_id: str) -> dict[str, Any]:
     """Album-level metadata for ``browse_id``, if already resolved and cached.
 

@@ -342,6 +342,9 @@ class AppState:
     download_sources: Any = None
     external_sync: Optional[ExternalSyncJob] = None
     likes: Optional[LikedTracks] = None
+    #: The Release Radar of each account that isn't an admin's, as library
+    #: paths (downtify/services/release_radar.py).
+    release_radar: dict[int, list[str]] = {}
     track_owners: Optional[TrackOwners] = None
     music_videos: Optional[music_video.MusicVideos] = None
     #: Posters of the saved music videos (the Library's Videos tab).

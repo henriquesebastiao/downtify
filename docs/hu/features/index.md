@@ -57,6 +57,7 @@ Minden, amit a Downtify tud, területenként csoportosítva, ahogy az oldalsávo
 | Funkció | Mit csinál |
 |---------|-------------|
 | [Lejátszási lista figyelő](playlist-monitor.md) | Figyelj Spotify-, Deezer- és YouTube Music-lejátszási listákat és előadókat, és töltsd le az új számokat és kiadványokat az általad választott gyakorisággal |
+| [Release Radar](release-radar.md)            | Lejátszási lista a követett előadóid legújabb számaival; magától frissül, a Navidrome-ban és a Jellyfinben is         |
 | [Lejátszási listák nevei](playlist-names.md) | Nevezd át, hogyan jelenjen meg egy importált vagy szinkronizált lista, a forrása és a szinkronizálása érintése nélkül |
 | [Kedvenc lejátszási listák](playlist-favorites.md) | Rögzítsd a listákat a listáid és a kezdőlap tetejére, a weben és az alkalmazásokban |
 | [Mentett linkek](saved-links.md) | Lejátszási lista vagy album linkjének mentése, hogy később a Könyvtár → Lejátszási listák alól meghallgathasd; semmi sem töltődik le |

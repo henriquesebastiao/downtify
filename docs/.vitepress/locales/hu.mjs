@@ -87,6 +87,7 @@ export default {
       'features/saved-links.md': 'Mentett linkek',
       'features/hidden-playlist-songs.md': 'Elrejtett számok a listákban',
       'features/playlist-monitor.md': 'Lejátszási lista figyelő',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': 'Legnépszerűbb számok',
       'features/library-import.md': 'Könyvtár importálása (CSV)',
       'features/playback-normalization.md': 'Hangerő-normalizálás',

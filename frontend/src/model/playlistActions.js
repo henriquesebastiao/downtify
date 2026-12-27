@@ -8,6 +8,7 @@ import monitorAPI from '/src/model/monitor'
 import { syncQueueFromServer } from '/src/model/download'
 import { useLibrary } from '/src/model/library'
 import { useLikes } from '/src/model/likes'
+import { useReleaseRadar } from '/src/model/releaseRadar'
 import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
 import { usePlayer } from '/src/model/player'
@@ -35,6 +36,7 @@ const sharePlaylist = ref(null)
 export function usePlaylistActions() {
   const library = useLibrary()
   const likes = useLikes()
+  const radar = useReleaseRadar()
   const tracks = useTrackActions()
   const trash = useTrashCapability()
   const ui = useUi()
@@ -55,7 +57,7 @@ export function usePlaylistActions() {
       // for anyone else it is view-only.
       manual: Boolean(playlist.canEditTracks),
       // The owner hides songs from an imported playlist instead.
-      imported: Boolean(playlist.mine && !playlist.manual && !playlist.liked),
+      imported: Boolean(playlist.mine && !playlist.manual && !playlist.builtIn),
       playlistName: playlist.name,
     }
   }
@@ -471,8 +473,14 @@ export function usePlaylistActions() {
     return done
   }
 
+  function removeLabel(playlist) {
+    if (playlist.liked) return t('likes.removeAll')
+    return playlist.radar ? t('releaseRadar.turnOff') : t('playlists.delete')
+  }
+
   async function remove(playlist) {
     if (playlist.liked) return removeLikes()
+    if (playlist.radar) return radar.turnOff()
     // With the music trash on, deleting a playlist never deletes songs.
     await trash.refresh()
     const ok = await ui.confirm({
@@ -587,7 +595,7 @@ export function usePlaylistActions() {
     if (!playlist.mine) return viewerMenuFor(playlist)
     const batch = playlist.batch
     const empty = !itemTrackCount(playlist)
-    const imported = !playlist.manual && !playlist.liked
+    const imported = !playlist.manual && !playlist.builtIn
     return [
       favoriteAction(playlist),
       {
@@ -642,14 +650,16 @@ export function usePlaylistActions() {
       {
         label: t('playlists.rename'),
         icon: 'pencil',
-        hidden: playlist.liked,
+        hidden: playlist.builtIn,
         action: () => openRename(playlist),
       },
       {
         label: t('playlistNames.restore'),
         icon: 'refresh',
         hidden:
-          playlist.manual || playlist.liked || playlist.title === playlist.name,
+          playlist.manual ||
+          playlist.builtIn ||
+          playlist.title === playlist.name,
         action: () => renameNamed(playlist, '', true),
       },
       {
@@ -661,7 +671,7 @@ export function usePlaylistActions() {
       {
         label: t('sharing.share'),
         icon: 'share',
-        hidden: playlist.liked || !sharingOn.value,
+        hidden: playlist.builtIn || !sharingOn.value,
         action: () => openShare(playlist),
       },
       {
@@ -672,7 +682,7 @@ export function usePlaylistActions() {
       },
       { divider: true },
       {
-        label: playlist.liked ? t('likes.removeAll') : t('playlists.delete'),
+        label: removeLabel(playlist),
         icon: 'trash',
         danger: true,
         action: () => remove(playlist),

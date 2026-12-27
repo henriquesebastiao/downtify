@@ -57,6 +57,7 @@ Tudo o que o Downtify faz, agrupado por área como na barra lateral. Cada recurs
 | Recurso | O que faz |
 |---------|-------------|
 | [Monitor de playlists](playlist-monitor.md) | Acompanhe playlists e artistas do Spotify, Deezer e YouTube Music e baixe faixas e lançamentos novos na frequência que você escolher |
+| [Release Radar](release-radar.md)                    | Uma playlist com as músicas mais novas dos artistas que você acompanha; ela se atualiza sozinha, também no Navidrome e no Jellyfin |
 | [Nomes de exibição das playlists](playlist-names.md) | Renomeie como uma playlist importada ou sincronizada aparece, sem mexer na origem nem na sincronização |
 | [Playlists favoritas](playlist-favorites.md) | Fixe playlists no topo das suas listas e da tela inicial, na web e nos apps |
 | [Links salvos](saved-links.md) | Salve o link de uma playlist ou álbum para voltar e ouvir em Biblioteca → Playlists; nada é baixado |

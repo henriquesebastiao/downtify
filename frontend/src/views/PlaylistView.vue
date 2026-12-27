@@ -12,8 +12,8 @@
         :covers="playlist.covers"
         :cover="playlist.cover"
         :name="playlist.title"
-        :icon="playlist.liked ? 'heart' : 'playlist'"
-        :symbol="playlist.liked"
+        :icon="playlistIcon(playlist)"
+        :symbol="playlist.builtIn"
       >
         <template #subtitle>
           <span
@@ -80,7 +80,7 @@
             {{ t('playlists.removeCover') }}
           </UiButton>
           <UiButton
-            v-if="!playlist.liked && playlist.mine"
+            v-if="!playlist.builtIn && playlist.mine"
             variant="ghost"
             icon="pencil"
             @click="playlistActions.openRename(playlist)"
@@ -441,7 +441,7 @@ import { usePlayer } from '/src/model/player'
 import { usePlaylistActions } from '/src/model/playlistActions'
 import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
-import { sortTracks, trackRowKey } from '/src/lib/library'
+import { playlistIcon, sortTracks, trackRowKey } from '/src/lib/library'
 import { songDownloadState } from '/src/lib/downloadState'
 import {
   filterPlaylistSongs,
@@ -726,14 +726,14 @@ useEventListener(window, 'keydown', (event) => {
 const canShare = computed(
   () =>
     playlist.value?.mine &&
-    !playlist.value.liked &&
+    !playlist.value.builtIn &&
     account.playlistSharing.value
 )
 // An imported playlist can be turned into an editable one.
 const canDetach = computed(
   () =>
     playlist.value?.mine &&
-    !playlist.value.liked &&
+    !playlist.value.builtIn &&
     !playlist.value.manual &&
     playlist.value.fileCount > 0
 )
@@ -741,13 +741,14 @@ const canDetach = computed(
 // Songs are hidden from the user's own imported playlists (a Library one
 // is edited instead).
 const canHide = computed(
-  () => playlist.value?.mine && !playlist.value.liked && !playlist.value.manual
+  () =>
+    playlist.value?.mine && !playlist.value.builtIn && !playlist.value.manual
 )
 
 // "by ana", or how the user's own playlist is shared.
 const sharingLine = computed(() => {
   const p = playlist.value
-  if (!p || p.liked) return ''
+  if (!p || p.builtIn) return ''
   if (!p.mine) {
     return t(p.canEditTracks ? 'collaboration.byEditor' : 'sharing.by', {
       owner: p.owner,
@@ -966,10 +967,11 @@ watch(
   }
 )
 
-// The liked songs playlist goes when the last heart is removed: leave the
-// page rather than show "not found" for something that was just here.
+// The liked songs playlist goes when the last heart is removed, the Release
+// Radar when it is switched off: leave the page rather than show "not
+// found" for something that was just here.
 watch(playlist, (now, before) => {
-  if (before?.liked && !now && library.loaded.value) {
+  if (before?.builtIn && !now && library.loaded.value) {
     router.replace({ name: 'Library', params: { tab: 'playlists' } })
   }
 })

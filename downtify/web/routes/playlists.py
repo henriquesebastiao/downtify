@@ -109,9 +109,6 @@ from downtify.playlists.hidden import (
     show_playlist_songs,
     source_track_ids,
 )
-from downtify.playlists.likes import (
-    is_liked_playlist,
-)
 from downtify.playlists.manual import (
     ManualPlaylistError,
     copy_playlist,
@@ -128,6 +125,11 @@ from downtify.playlists.mosaic import (
     MAX_PLAYLIST_COVER_BYTES,
     keep_explicit_cover,
 )
+from downtify.playlists.reserved import (
+    is_liked_playlist,
+    is_radar_playlist,
+    is_reserved_playlist,
+)
 from downtify.playlists.saved_links import (
     MAX_SAVED_LINKS,
     LinkTarget,
@@ -141,7 +143,12 @@ from downtify.playlists.shares import (
     VISIBILITIES,
     share_key,
 )
-from downtify.services import access, ownership, playlist_sync
+from downtify.services import (
+    access,
+    ownership,
+    playlist_sync,
+    release_radar,
+)
 from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
 from downtify.services import likes as like_service
@@ -478,9 +485,9 @@ async def rename_library_playlist_endpoint(request: Request) -> dict[str, Any]:
     new_name = str(payload.get('new_name') or '').strip()
     entry = access.require_playlist_visible(name, request, manage=True)
     if not entry.get('manual'):
-        if entry.get('liked'):
+        if entry.get('liked') or entry.get('radar'):
             raise HTTPException(
-                status_code=403, detail='Liked songs cannot be renamed'
+                status_code=403, detail='This playlist cannot be renamed'
             )
         reset = payload.get('reset_display_name') is True
         if not reset and (not new_name or len(new_name) > 120):
@@ -488,7 +495,7 @@ async def rename_library_playlist_endpoint(request: Request) -> dict[str, Any]:
                 status_code=400,
                 detail='Enter a name of at most 120 characters',
             )
-        if not reset and is_liked_playlist(new_name):
+        if not reset and is_reserved_playlist(new_name):
             raise HTTPException(
                 status_code=409, detail='That playlist name is reserved'
             )
@@ -686,16 +693,16 @@ async def set_playlist_visibility_endpoint(
     the server). Viewers only play it; ``editors`` - some of
     ``shared_with``, on a Library playlist - may also add and remove its
     songs (left out: the current editors still on the list stay).
-    Liked songs are never shareable."""
+    Liked songs and the Release Radar are never shareable."""
 
     payload = await deps.json_object(request)
     name = str(payload.get('name') or '').strip()
     visibility = str(payload.get('visibility') or '').strip().lower()
     if visibility not in VISIBILITIES:
         raise HTTPException(status_code=400, detail='Unknown visibility')
-    if is_liked_playlist(name):
+    if is_reserved_playlist(name):
         raise HTTPException(
-            status_code=400, detail='Liked songs cannot be shared'
+            status_code=400, detail='This playlist cannot be shared'
         )
     entry = access.require_playlist_visible(name, request, manage=True)
     shares = state.playlist_shares
@@ -886,9 +893,13 @@ async def detach_library_playlist_endpoint(
     payload = await deps.json_object(request)
     name = str(payload.get('name') or '').strip()
     entry = access.require_playlist_visible(name, request, manage=True)
-    if entry.get('liked') or entry.get('manual'):
+    if entry.get('manual'):
         raise HTTPException(
             status_code=409, detail='This playlist can already be edited'
+        )
+    if is_reserved_playlist(entry['name']):
+        raise HTTPException(
+            status_code=409, detail='Downtify writes this playlist itself'
         )
     ctx = app_state.library_context()
     try:
@@ -923,10 +934,10 @@ def _imported_playlist_to_change(
 ) -> dict[str, Any]:
     """Imported playlist *name*'s entry, when *request* may change it -
     the owner's or, for an admin, anyone's. 409 for a Library playlist
-    (it is edited instead) and for liked songs."""
+    (it is edited instead) and for the ones Downtify writes itself."""
 
     entry = access.require_playlist_visible(name, request, manage=True)
-    if entry.get('liked') or entry.get('manual'):
+    if entry.get('manual') or is_reserved_playlist(entry['name']):
         raise HTTPException(
             status_code=409,
             detail='Songs are removed from a Library playlist, not hidden',
@@ -1204,7 +1215,9 @@ async def delete_library_playlist_endpoint(
 
     A user deletes their own playlist only: files others still own
     stay on disk (losing just this owner's row), files nobody else
-    owns go like a single delete.
+    owns go like a single delete. The playlists Downtify writes itself
+    never take a song with them: deleting the liked one unlikes
+    everything, deleting the Release Radar switches it off.
     """
 
     if state.downloader is None:
@@ -1227,6 +1240,20 @@ async def delete_library_playlist_endpoint(
             'playlists_affected': [],
             'playlists_refresh_scheduled': False,
         }
+    if is_radar_playlist(playlist_name):
+        # Likewise: the songs came with the artist watches. Deleting the
+        # radar switches it off for whoever does it.
+        await release_radar.switch_off(deps.request_user_id(request))
+        return {
+            'ok': True,
+            'playlist': playlist_name,
+            'files': [],
+            'deleted_count': 0,
+            'failed_count': 0,
+            'failed': [],
+            'playlists_affected': [],
+            'playlists_refresh_scheduled': False,
+        }
 
     return await delete_playlist_by_name(request, playlist_name)
 
@@ -1236,6 +1263,11 @@ async def delete_playlist_by_name(
 ) -> dict[str, Any]:
     """Shared core of both playlist delete endpoints."""
 
+    if is_reserved_playlist(playlist_name):
+        # Their songs are the library's, never the playlist's to delete.
+        raise HTTPException(
+            status_code=409, detail='Downtify writes this playlist itself'
+        )
     if deps.request_is_admin(request):
 
         def _run() -> dict[str, Any]:

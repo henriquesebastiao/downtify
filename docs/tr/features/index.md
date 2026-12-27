@@ -57,6 +57,7 @@ Downtify’ın yaptığı her şey, kenar çubuğundaki gibi alanlara göre grup
 | Özellik | Ne yapar |
 |---------|-------------|
 | [Çalma listesi izleyici](playlist-monitor.md) | Spotify, Deezer ve YouTube Music çalma listelerini ve sanatçılarını izleyin, yeni parçaları ve çıkışları seçtiğiniz sıklıkta indirin |
+| [Release Radar](release-radar.md)         | Takip ettiğiniz sanatçıların en yeni şarkılarından oluşan bir çalma listesi; kendiliğinden güncellenir, Navidrome ve Jellyfin’de de görünür |
 | [Çalma listesi adları](playlist-names.md) | İçe aktarılan ya da eşitlenen bir çalma listesinin görünen adını, kaynağına ve eşitlemesine dokunmadan değiştirin |
 | [Favori çalma listeleri](playlist-favorites.md) | Çalma listelerini listelerinizin ve ana sayfanın en üstüne sabitleyin; web’de ve uygulamalarda |
 | [Kaydedilen bağlantılar](saved-links.md) | Bir çalma listesi ya da albüm bağlantısını kaydet, Kitaplık → Çalma listeleri altından geri dönüp akışla dinle; hiçbir şey indirilmez |

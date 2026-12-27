@@ -1206,12 +1206,13 @@ List downloaded playlists, derived from the `.m3u` files already on disk (see [M
     "added": 1789600669,
     "cover": "My Playlist/My Playlist.jpg",
     "liked": false,
+    "radar": false,
     "manual": false
   }
 ]
 ```
 
-Sorted by name, except that the [liked songs](features/liked-songs.md) playlist (`"liked": true`, named `Downtify Liked Songs`) comes first. `"manual": true` is a playlist created in the Library (editable); imported Spotify/YouTube playlists are `"manual": false`. A single track or an album downloaded without an M3U doesn't appear here. `added` is the M3U file's modification time (Unix seconds). `files` is in playlist order, and a manual playlist may [repeat a song](features/playlist-order.md): it is listed once per copy, and `count` counts every copy.
+Sorted by name, except that the [liked songs](features/liked-songs.md) playlist (`"liked": true`, named `Downtify Liked Songs`) comes first, followed by the [Release Radar](features/release-radar.md) (`"radar": true`, named `Downtify Release Radar`). Neither can be renamed, shared or edited. `"manual": true` is a playlist created in the Library (editable); imported Spotify/YouTube playlists are `"manual": false`. A single track or an album downloaded without an M3U doesn't appear here. `added` is the M3U file's modification time (Unix seconds). `files` is in playlist order, and a manual playlist may [repeat a song](features/playlist-order.md): it is listed once per copy, and `count` counts every copy.
 
 `cover` is the library path of the playlist's own artwork when one was saved beside its M3U (see [Playlist cover art](features/playlist-cover-art.md)), and `""` otherwise. Fetch it from [`GET /playlist-cover`](#get-playlist-cover).
 
@@ -1452,6 +1453,8 @@ Delete a downloaded playlist: every track registered to it (including tracks oth
 
 ::: warning The liked songs playlist is never deleted this way
 `Downtify Liked Songs` isn't a downloaded playlist, so no song is removed. Asking to delete it clears the likes instead (like [`POST /api/likes/clear`](#post-apilikesclear)) and answers with `deleted_count: 0`.
+
+`Downtify Release Radar` is no different: asking to delete it sets the caller's `release_radar` preference to `false`, and every song stays.
 :::
 
 **Response:**
@@ -1622,7 +1625,7 @@ With `"detailed": true` the answer is per requested song instead: `{ "matches": 
 
 ### `POST /api/library/playlists`
 
-Create an empty playlist the user can edit in **Library → Playlists**. Writes `Playlists/<name>.m3u` with `#EXTDOWNTIFY:manual`. `409` if the name is taken or reserved (`Downtify Liked Songs`).
+Create an empty playlist the user can edit in **Library → Playlists**. Writes `Playlists/<name>.m3u` with `#EXTDOWNTIFY:manual`. `409` if the name is taken or reserved (`Downtify Liked Songs`, `Downtify Release Radar`).
 
 **Request body:** `{ "name": "Late night" }`
 
@@ -4654,7 +4657,7 @@ Your own account, every account (admins), and what everyone does — see [Users 
 
 ### `GET /api/me`
 
-Client. Who is signed in, and their preferences: `{ "user": { … }, "preferences": { "theme": "dark", "locale": "pt-BR", "show_lyrics": true, "play_videos": true, "search_albums": false, "show_public_playlists": true }, "playlist_sharing": true }` — a preference not set yet is missing. `playlist_sharing` is whether the admin lets users [share playlists](features/users.md#sharing-playlists).
+Client. Who is signed in, and their preferences: `{ "user": { … }, "preferences": { "theme": "dark", "locale": "pt-BR", "show_lyrics": true, "play_videos": true, "search_albums": false, "show_public_playlists": true, "release_radar": false }, "playlist_sharing": true }` — a preference not set yet is missing. `playlist_sharing` is whether the admin lets users [share playlists](features/users.md#sharing-playlists).
 
 ---
 
@@ -4672,7 +4675,7 @@ User. Change your password: `{ "current_password": "…", "new_password": "…" 
 
 ### `GET /api/me/preferences` · `PUT /api/me/preferences`
 
-User. Your preferences (Settings → General): `theme` (`dark`/`grey`/`light`/`system`), `locale`, `show_lyrics`, `play_videos` (show a song's [music video](features/music-videos.md) in Now playing), `search_albums`, `show_public_playlists` (other people's public playlists in your lists; on unless set to `false`, and the playlists you follow show either way). `PUT` merges what it's sent into them and answers the result; other keys are ignored. `search_albums: false` makes `GET /api/albums/search` answer `[]` for you, whatever the server's setting.
+User. Your preferences (Settings → General): `theme` (`dark`/`grey`/`light`/`system`), `locale`, `show_lyrics`, `play_videos` (show a song's [music video](features/music-videos.md) in Now playing), `search_albums`, `show_public_playlists` (other people's public playlists in your lists; on unless set to `false`, and the playlists you follow show either way), `release_radar` (the [Release Radar](features/release-radar.md) playlist of the artists you watch; off unless set to `true`, and changing it writes or removes the playlist before the answer). `PUT` merges what it's sent into them and answers the result; other keys are ignored. `search_albums: false` makes `GET /api/albums/search` answer `[]` for you, whatever the server's setting.
 
 ---
 
@@ -5176,6 +5179,7 @@ The same profile as [`GET /api/library/loudness`](#get-apilibraryloudness), by t
   {
     "name": "Downtify Liked Songs",
     "liked": true,
+    "radar": false,
     "manual": false,
     "count": 12,
     "cover": "",
@@ -5191,6 +5195,7 @@ The same profile as [`GET /api/library/loudness`](#get-apilibraryloudness), by t
   {
     "name": "Late night",
     "liked": false,
+    "radar": false,
     "manual": true,
     "count": 8,
     "cover": "",
@@ -5210,7 +5215,8 @@ The playlists [`GET /playlists`](#get-playlists) lists, with track ids in playli
 
 | Field             | Meaning                                                                                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `owner`           | The owner's username (`""` for liked songs)                                                                                                                                                                                         |
+| `radar`           | The caller's [Release Radar](features/release-radar.md): the server writes it, so like the liked one it can't be renamed, shared, edited or deleted here                                                                            |
+| `owner`           | The owner's username (`""` for liked songs and the Release Radar)                                                                                                                                                                   |
 | `visibility`      | `private`, `shared` or `public`                                                                                                                                                                                                     |
 | `mine`            | `true` when it is the caller's to change (their own, or any for an admin); `false` means someone else's — don't offer rename, share or delete                                                                                       |
 | `can_edit_tracks` | The caller may add and remove its songs with [`POST /api/library/playlists/tracks`](#post-apilibraryplayliststracks): a manual playlist that is `mine`, or one shared with them as an [editor](features/collaborative-playlists.md) |

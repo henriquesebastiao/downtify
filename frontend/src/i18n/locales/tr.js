@@ -1046,6 +1046,19 @@ export default {
     cleared: 'Tüm beğeniler kaldırıldı',
     failed: 'Beğeni güncellenemedi',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Takip ettiğiniz sanatçıların en yeni şarkılarından bir çalma listesi: her single veya EP’den bir, her albümden en çok dinlenen iki şarkı. Dört hafta sonra listeden çıkar, kitaplığınızda kalırlar.',
+    ready: 'Release Radar listeniz hazır.',
+    empty:
+      'Sanatçılarınızın son dört haftada yeni bir şeyi yok. Şarkılar, bir takip onları indirir indirmez görünür.',
+    turnOff: 'Release Radar’ı kapat',
+    turnOffTitle: 'Release Radar kapatılsın mı?',
+    turnOffBody:
+      'Yalnızca bu çalma listesi kalkar, şarkılarınız kitaplıkta kalır. Ayarlar’dan yeniden açabilirsiniz.',
+    turnedOff: 'Release Radar kapalı.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

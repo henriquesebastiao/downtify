@@ -57,6 +57,7 @@ Downtify 的全部功能，按侧边栏中的领域分组。每个功能都有�
 | 功能 | 说明 |
 |---------|-------------|
 | [播放列表监控](playlist-monitor.md) | 监控 Spotify、Deezer 和 YouTube Music 的播放列表和艺人，按你设定的频率下载新曲目和新发行内容 |
+| [Release Radar](release-radar.md)| 收录你关注的艺人最新歌曲的播放列表，自动更新，也会出现在 Navidrome 和 Jellyfin 中 |
 | [播放列表显示名称](playlist-names.md) | 更改导入或同步的播放列表的显示名称，不影响其来源和同步 |
 | [收藏的播放列表](playlist-favorites.md) | 将播放列表固定在列表和首页顶部，网页和应用中都生效 |
 | [已保存的链接](saved-links.md) | 保存播放列表或专辑的链接，之后在“音乐库 → 播放列表”中打开并流式播放；不会下载任何内容 |

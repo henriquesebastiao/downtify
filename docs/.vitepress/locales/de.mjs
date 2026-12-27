@@ -87,6 +87,7 @@ export default {
       'features/saved-links.md': 'Gespeicherte Links',
       'features/hidden-playlist-songs.md': 'Ausgeblendete Playlist-Titel',
       'features/playlist-monitor.md': 'Playlist-Überwachung',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': 'Top-Songs',
       'features/library-import.md': 'Bibliotheksimport (CSV)',
       'features/playback-normalization.md': 'Lautstärkenormalisierung',

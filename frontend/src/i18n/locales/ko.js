@@ -1039,6 +1039,19 @@ export default {
     cleared: '모든 좋아요가 삭제되었습니다',
     failed: '좋아요 상태를 업데이트하지 못했습니다',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      '팔로우 중인 아티스트의 최신 곡을 담은 재생목록입니다. 싱글이나 EP에서는 한 곡, 앨범에서는 가장 많이 재생된 두 곡이 들어갑니다. 4주가 지나면 목록에서 빠지고 라이브러리에는 그대로 남습니다.',
+    ready: 'Release Radar가 준비되었습니다.',
+    empty:
+      '최근 4주 동안 아티스트의 새 음악이 없습니다. 감시 항목이 곡을 다운로드하면 바로 표시됩니다.',
+    turnOff: 'Release Radar 끄기',
+    turnOffTitle: 'Release Radar를 끄시겠습니까?',
+    turnOffBody:
+      '이 재생목록만 사라지고 곡은 라이브러리에 그대로 남습니다. 설정에서 다시 켤 수 있습니다.',
+    turnedOff: 'Release Radar가 꺼져 있습니다.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

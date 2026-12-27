@@ -1035,6 +1035,19 @@ export default {
     cleared: 'Всички харесвания са премахнати',
     failed: 'Харесването не можа да се обнови',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Плейлист с най-новите песни на изпълнителите, които следите: по една от всеки сингъл или EP и двете най-слушани от всеки албум. След четири седмици излизат от него и остават в библиотеката ви.',
+    ready: 'Вашият Release Radar е готов.',
+    empty:
+      'Изпълнителите ви нямат нищо ново от последните четири седмици. Песните се появяват, щом някое следене ги изтегли.',
+    turnOff: 'Изключи Release Radar',
+    turnOffTitle: 'Да се изключи ли Release Radar?',
+    turnOffBody:
+      'Изчезва само този плейлист, песните ви остават в библиотеката. Можете да го включите отново в Настройки.',
+    turnedOff: 'Release Radar е изключен.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

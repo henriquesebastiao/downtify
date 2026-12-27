@@ -89,6 +89,9 @@ DDL: list[str] = [
         listed_at TEXT NOT NULL,
         release_date TEXT NOT NULL DEFAULT '',
         announced_at TEXT NOT NULL DEFAULT '',
+        first_listed_at TEXT NOT NULL DEFAULT '',
+        plays TEXT NOT NULL DEFAULT '',
+        plays_read_at TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (playlist_id, album_id),
         FOREIGN KEY (playlist_id) REFERENCES monitored_playlists (id)
             ON DELETE CASCADE

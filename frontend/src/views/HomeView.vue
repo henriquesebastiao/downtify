@@ -287,8 +287,8 @@
           :cover="playlist.cover"
           :covers="playlist.covers"
           :name="playlist.title"
-          :icon="playlist.liked ? 'heart' : 'playlist'"
-          :symbol="playlist.liked"
+          :icon="playlistIcon(playlist)"
+          :symbol="playlist.builtIn"
           @play="playlistActions.play(playlist)"
         />
       </div>
@@ -334,7 +334,7 @@ import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
 import { classifyInput } from '/src/lib/input'
 import { formatBytes } from '/src/lib/format'
-import { itemTrackCount } from '/src/lib/library'
+import { itemTrackCount, playlistIcon } from '/src/lib/library'
 import { useI18n } from '/src/i18n'
 
 const { t } = useI18n()

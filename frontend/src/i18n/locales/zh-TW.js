@@ -991,6 +991,18 @@ export default {
     cleared: '已移除所有喜歡的標記',
     failed: '無法更新喜歡狀態',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      '收錄你追蹤的藝人最新歌曲的播放清單：每張單曲或 EP 選一首，每張專輯選播放最多的兩首。四週後歌曲會移出清單，但仍留在媒體庫中。',
+    ready: '你的 Release Radar 已準備好。',
+    empty: '你的藝人最近四週沒有新歌。追蹤項目下載歌曲後，就會立即出現。',
+    turnOff: '關閉 Release Radar',
+    turnOffTitle: '要關閉 Release Radar 嗎？',
+    turnOffBody:
+      '只會移除這份播放清單，歌曲仍留在媒體庫中。你可以在設定中重新開啟。',
+    turnedOff: 'Release Radar 已關閉。',
+  },
   upgrade: {
     chooseRecording: '選擇 Deezer 錄音版本',
     chooseRecordingHint:

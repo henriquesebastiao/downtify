@@ -26,6 +26,8 @@ const searchAlbums = ref(true)
 // Other people's public playlists in the lists (the server also applies
 // it, so apps agree). On unless switched off.
 const showPublicPlaylists = ref(true)
+// The Release Radar playlist (model/releaseRadar.js turns it on and off).
+const releaseRadar = ref(false)
 // Whether the admin lets users share playlists at all.
 const playlistSharing = ref(true)
 const ready = ref(false)
@@ -64,6 +66,8 @@ function apply(prefs) {
     searchAlbums.value = prefs.search_albums
   if (typeof prefs.show_public_playlists === 'boolean')
     showPublicPlaylists.value = prefs.show_public_playlists
+  if (typeof prefs.release_radar === 'boolean')
+    releaseRadar.value = prefs.release_radar
 }
 
 async function save() {
@@ -219,6 +223,7 @@ export function useAccount() {
   return {
     searchAlbums,
     showPublicPlaylists,
+    releaseRadar,
     playlistSharing,
     ready,
     inSyncGroup,

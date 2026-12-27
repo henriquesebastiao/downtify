@@ -171,7 +171,7 @@ def track_lyrics(track_id: str, request: Request) -> dict[str, Any]:
 
 @router.get('/playlists')
 async def playlists(request: Request) -> list[dict[str, Any]]:
-    """Downloaded playlists as ``{name, liked, manual, count, track_ids,
+    """Downloaded playlists as ``{name, liked, radar, manual, count, track_ids,
     cover, owner, visibility, mine, followed, can_edit_tracks,
     shared_with_me, new, hidden_count}`` - ``cover`` is a path for
     ``GET /playlist-cover?file=`` or ``''``; ``hidden_count`` is how many
@@ -203,6 +203,7 @@ async def playlists(request: Request) -> list[dict[str, Any]]:
             'name': p['name'],
             'display_name': p.get('display_name', p['name']),
             'liked': p['liked'],
+            'radar': bool(p.get('radar')),
             'manual': bool(p.get('manual')),
             'count': sum(f in visible for f in p['files']),
             'cover': p['cover'],

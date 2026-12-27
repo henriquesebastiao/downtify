@@ -73,6 +73,9 @@ PREFERENCES: dict[str, type] = {
     'normalize_volume': bool,
     'search_albums': bool,
     'show_public_playlists': bool,
+    # The playlist of the newest songs of the artists they watch
+    # (downtify/services/release_radar.py).
+    'release_radar': bool,
 }
 
 

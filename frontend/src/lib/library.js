@@ -426,6 +426,11 @@ export function buildPlaylists(
       title: playlist.display_name || playlist.name,
       // The playlist of hearted songs, not a downloaded one.
       liked: Boolean(playlist.liked),
+      // The newest songs of the watched artists.
+      radar: Boolean(playlist.radar),
+      // Downtify writes these two itself: they can't be renamed, shared or
+      // edited, and removing one never removes its songs.
+      builtIn: Boolean(playlist.liked || playlist.radar),
       manual: Boolean(playlist.manual),
       explicitCover: Boolean(playlist.explicit_cover),
       fileCount: playlist.count != null ? Number(playlist.count) : files.length,
@@ -500,6 +505,20 @@ export function buildPlaylists(
     }))
   return [...fromM3u, ...tracked].sort(
     (a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite))
+  )
+}
+
+/** The icon a playlist is shown with; a built-in one always shows it. */
+export function playlistIcon(playlist) {
+  if (playlist.liked) return 'heart'
+  return playlist.radar ? 'radar' : 'playlist'
+}
+
+/** Sorter: the liked songs first, then the Release Radar. */
+export function builtInFirst(a, b) {
+  return (
+    Number(Boolean(b.liked)) - Number(Boolean(a.liked)) ||
+    Number(Boolean(b.radar)) - Number(Boolean(a.radar))
   )
 }
 

@@ -7,7 +7,9 @@ _artist_discography``). :class:`ArtistCatalogue` keeps the last listing
 of each release, so the watch's page can show the whole catalogue without
 asking the catalogues again, plus two things learnt along the way: how
 many tracks a release has (once its tracklist was fetched) and whether it
-turned out not to be the artist's own (a guest spot, a bootleg).
+turned out not to be the artist's own (a guest spot, a bootleg). For the
+Release Radar (:mod:`downtify.monitor.release_radar`) it also notes when
+a release was first listed and how often its songs are played.
 
 It also keeps the user's **choice** per release, like Lidarr's per-album
 monitoring: ``on`` downloads it even when its type isn't watched or it
@@ -43,7 +45,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, ContextManager, Iterable, Optional
 
 from downtify.core.db.config import Dialect
@@ -88,6 +90,39 @@ def _source_of(album_id: str, source: Any) -> str:
     return 'youtube'
 
 
+#: A release processed later than this after the watch began was news; one
+#: before is taken for the back catalogue, still downloading.
+_SEED_AFTER = timedelta(days=7)
+
+
+def seed_first_listed(conn: Connection) -> None:
+    """Fill ``first_listed_at`` once, for the releases listed before it was
+    kept: when the watch had processed one (``seen_albums``), if that was
+    more than a week after the watch began."""
+
+    found = []
+    for row in conn.execute(
+        'SELECT s.playlist_id, s.album_id, s.seen_at, p.created_at '
+        'FROM seen_albums s '
+        'JOIN monitored_playlists p ON p.id = s.playlist_id '
+        "WHERE p.kind = 'artist' AND s.skipped = 0"
+    ).fetchall():
+        try:
+            seen = datetime.fromisoformat(str(row['seen_at']))
+            began = datetime.fromisoformat(str(row['created_at']))
+            late = seen - began > _SEED_AFTER
+        except (TypeError, ValueError):
+            continue
+        if late:
+            found.append((row['seen_at'], row['playlist_id'], row['album_id']))
+    if found:
+        conn.executemany(
+            'UPDATE artist_catalogue SET first_listed_at = ? '
+            'WHERE playlist_id = ? AND album_id = ?',
+            found,
+        )
+
+
 class ArtistCatalogue:
     """The ``artist_catalogue`` table of the monitor database."""
 
@@ -119,6 +154,9 @@ class ArtistCatalogue:
             listed_at TEXT NOT NULL,
             release_date TEXT NOT NULL DEFAULT '',
             announced_at TEXT NOT NULL DEFAULT '',
+            first_listed_at TEXT NOT NULL DEFAULT '',
+            plays TEXT NOT NULL DEFAULT '',
+            plays_read_at TEXT NOT NULL DEFAULT '',
             PRIMARY KEY (playlist_id, album_id),
             FOREIGN KEY (playlist_id) REFERENCES monitored_playlists(id)
                 ON DELETE CASCADE
@@ -136,6 +174,14 @@ class ArtistCatalogue:
                 'ALTER TABLE artist_catalogue ADD COLUMN announced_at '
                 "TEXT NOT NULL DEFAULT ''"
             )
+        for name in ('plays', 'plays_read_at', 'first_listed_at'):
+            if name not in columns:
+                conn.execute(
+                    f'ALTER TABLE artist_catalogue ADD COLUMN {name} '
+                    "TEXT NOT NULL DEFAULT ''"
+                )
+        if 'first_listed_at' not in columns:
+            seed_first_listed(conn)
         # Each release's tracklist, once a sweep or "Check what I
         # have" read it.
         conn.execute("""CREATE TABLE IF NOT EXISTS artist_catalogue_tracks (
@@ -155,20 +201,34 @@ class ArtistCatalogue:
     ) -> None:
         """Keep a sweep's listing (what a release is called, its type,
         cover...). What was learnt about a release and the user's choice
-        are kept as they are."""
+        are kept as they are.
+
+        ``first_listed_at`` is set once, when a release turns up that
+        this catalogue didn't list for the artist before. What it lists
+        the first time - a new watch, or Deezer switched on later - is
+        what was already out, and stays without one."""
 
         now = _now()
         with self._connect() as conn:
+            known_sources = {
+                r['source']
+                for r in conn.execute(
+                    'SELECT DISTINCT source FROM artist_catalogue '
+                    'WHERE playlist_id = ?',
+                    (playlist_id,),
+                )
+            }
             for position, album in enumerate(albums):
                 album_id = str(album.get('album_id') or '')
                 if not album_id:
                     continue
+                source = _source_of(album_id, album.get('source'))
                 conn.execute(
                     """INSERT INTO artist_catalogue
                        (playlist_id, album_id, name, release_type, kinds,
                         year, source, cover_url, url, position, listed_at,
-                        release_date)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        release_date, first_listed_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                        ON CONFLICT(playlist_id, album_id) DO UPDATE SET
                          name = excluded.name,
                          release_type = excluded.release_type,
@@ -187,12 +247,13 @@ class ArtistCatalogue:
                         str(album.get('release_type') or ''),
                         ','.join(album.get('kinds') or []),
                         str(album.get('year') or ''),
-                        _source_of(album_id, album.get('source')),
+                        source,
                         str(album.get('cover_url') or ''),
                         str(album.get('url') or ''),
                         position,
                         now,
                         release_day(album),
+                        now if source in known_sources else '',
                     ),
                 )
 
@@ -350,6 +411,42 @@ class ArtistCatalogue:
                     (choice, playlist_id, str(album_id)),
                 ).rowcount
         return changed
+
+    def all_rows(self) -> list[dict[str, Any]]:
+        """Every artist watch's releases that are the artist's own, each
+        with the account that watches (``user_id``)."""
+
+        with self._connect() as conn:
+            return [
+                dict(r)
+                for r in conn.execute(
+                    'SELECT c.*, p.user_id AS user_id '
+                    'FROM artist_catalogue c '
+                    'JOIN monitored_playlists p ON p.id = c.playlist_id '
+                    'WHERE c.not_own = 0 '
+                    'ORDER BY c.playlist_id, c.position, c.album_id'
+                )
+            ]
+
+    def store_plays(
+        self, playlist_id: int, album_id: str, plays: dict[str, int]
+    ) -> None:
+        """Keep how often YouTube Music's listeners played each song of a
+        release (``{song key: plays}``), and when that was read. An empty
+        answer keeps the numbers of the last one."""
+
+        with self._connect() as conn:
+            if plays:
+                conn.execute(
+                    'UPDATE artist_catalogue SET plays = ? '
+                    'WHERE playlist_id = ? AND album_id = ?',
+                    (json.dumps(plays), playlist_id, album_id),
+                )
+            conn.execute(
+                'UPDATE artist_catalogue SET plays_read_at = ? '
+                'WHERE playlist_id = ? AND album_id = ?',
+                (_now(), playlist_id, album_id),
+            )
 
     def rows(self, playlist_id: int) -> list[dict[str, Any]]:
         with self._connect() as conn:

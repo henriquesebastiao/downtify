@@ -1033,6 +1033,19 @@ export default {
     cleared: 'All likes removed',
     failed: "Couldn't update the like",
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'A playlist with the newest songs of the artists you watch: one from every single or EP, the two most played from every album. Songs leave it after four weeks and stay in your library.',
+    ready: 'Your Release Radar is ready.',
+    empty:
+      'Your artists have nothing new from the last four weeks. Songs show up as soon as a watch has downloaded them.',
+    turnOff: 'Turn off Release Radar',
+    turnOffTitle: 'Turn off Release Radar?',
+    turnOffBody:
+      'Only this playlist goes, your songs stay in the library. You can turn it on again in Settings.',
+    turnedOff: 'Release Radar is off.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

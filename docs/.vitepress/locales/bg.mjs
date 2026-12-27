@@ -87,6 +87,7 @@ export default {
       'features/saved-links.md': 'Запазени връзки',
       'features/hidden-playlist-songs.md': 'Скрити песни в плейлист',
       'features/playlist-monitor.md': 'Следене на плейлисти',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': 'Най-популярни песни',
       'features/library-import.md': 'Импорт на библиотека (CSV)',
       'features/playback-normalization.md': 'Нормализиране на силата на звука',
