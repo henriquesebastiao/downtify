@@ -524,18 +524,27 @@
                     </button>
                   </template>
                 </UiMenu>
+                <!-- Phones have volume buttons; a narrow window on a
+                     computer doesn't (issue #841). The tabs beside it
+                     move closer together to make room. -->
+                <VolumeControl
+                  v-if="hasMouse"
+                  compact
+                  class="[&_button]:size-10 [&_button]:rounded-full [&_button]:text-white/75 [&_button:hover]:bg-white/10 [&_svg]:size-5"
+                />
               </div>
-              <div class="flex gap-2">
+              <div class="flex gap-2" :class="hasMouse ? 'max-sm:gap-1.5' : ''">
                 <button
                   v-for="tab in panels"
                   :key="tab.id"
                   type="button"
                   class="flex h-10 items-center gap-2 rounded-full px-3.5 text-[13px] font-semibold transition-colors"
-                  :class="
+                  :class="[
                     panel === tab.id && mobilePanel
                       ? 'bg-white text-[#0b0c0e]'
-                      : 'bg-white/12 text-white'
-                  "
+                      : 'bg-white/12 text-white',
+                    hasMouse ? 'max-sm:px-2.5' : '',
+                  ]"
                   :aria-pressed="panel === tab.id && mobilePanel"
                   @click="toggleMobilePanel(tab.id)"
                 >
@@ -545,7 +554,9 @@
                   <span
                     :class="
                       panel === tab.id && mobilePanel
-                        ? 'max-xs:sr-only'
+                        ? hasMouse
+                          ? 'max-sm:sr-only'
+                          : 'max-xs:sr-only'
                         : 'max-md:sr-only'
                     "
                     >{{ tab.label }}</span
@@ -613,6 +624,7 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const isMobile = useMediaQuery('(max-width: 1023px)')
+const hasMouse = useMediaQuery('(pointer: fine)')
 const now = useNow({ interval: 15000 })
 const scrub = ref(null)
 const closeButton = ref(null)

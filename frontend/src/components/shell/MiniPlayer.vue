@@ -159,8 +159,10 @@
           >
             <AppIcon name="check" :size="18" />
           </span>
-          <!-- Phones have no utility section: the close button and the
-             More menu end this row there. -->
+          <!-- Phones have no utility section: the volume (with a mouse
+             only), the close button and the More menu end this row
+             there. -->
+          <VolumeControl v-if="isPhone && plan.volume === 'compact'" compact />
           <UiIconButton
             v-if="isPhone && fits('close')"
             icon="x"
@@ -451,6 +453,8 @@ const showDownloadedCheck = computed(
 // The phone hairline glides like the desktop scrubber (only animated
 // while it's the one on screen).
 const isPhone = useMediaQuery('(max-width: 767px)')
+// A narrow window on a computer, not a phone (issue #841).
+const hasMouse = useMediaQuery('(pointer: fine)')
 const smoothTime = useSmoothTime(
   () => player.currentTime.value,
   () => isPhone.value && player.isPlaying.value,
@@ -491,7 +495,10 @@ const available = computed(() =>
 const plan = computed(() =>
   wide.value
     ? { shown: new Set(available.value), overflow: [], volume: 'inline' }
-    : planControls(width.value, available.value, { phone: isPhone.value })
+    : planControls(width.value, available.value, {
+        phone: isPhone.value,
+        mouse: hasMouse.value,
+      })
 )
 
 function fits(id) {

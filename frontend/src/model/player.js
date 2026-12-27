@@ -27,13 +27,16 @@ const MAX_PERSISTED_TRACKS = 2000
 // Phones control the actual output level with their hardware volume
 // buttons, which scale whatever this element outputs — so the element
 // itself is kept at full volume there instead of applying the
-// desktop-saved level on top of the hardware one.
+// desktop-saved level on top of the hardware one. A narrow window used
+// with a mouse is a computer's: it has the player's volume button instead
+// (issue #841) and keeps the saved level.
 const MOBILE_VOLUME_BREAKPOINT_PX = 640
 
-function isMobileViewport() {
+function isPhone() {
   return (
     typeof window !== 'undefined' &&
-    window.innerWidth < MOBILE_VOLUME_BREAKPOINT_PX
+    window.innerWidth < MOBILE_VOLUME_BREAKPOINT_PX &&
+    !window.matchMedia?.('(pointer: fine)').matches
   )
 }
 
@@ -57,7 +60,7 @@ const isBuffering = ref(false)
 const currentTime = ref(0)
 const duration = ref(0)
 const volume = ref(
-  isMobileViewport() ? 1 : parseFloat(storage()?.getItem(VOLUME_KEY) || '0.85')
+  isPhone() ? 1 : parseFloat(storage()?.getItem(VOLUME_KEY) || '0.85')
 )
 const isMuted = ref(false)
 // Podcast episodes only, for now — music always plays at 1x. Per device,
