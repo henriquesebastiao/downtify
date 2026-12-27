@@ -106,11 +106,24 @@ describe('usePlayer initial volume', () => {
   it('starts at max volume on a mobile-width viewport, ignoring a saved level', async () => {
     globalThis.window = {
       innerWidth: 375,
+      matchMedia: (query) => ({ matches: query === '(pointer: coarse)' }),
       location: { protocol: 'http:', hostname: 'localhost', port: '' },
     }
     globalThis.localStorage = { getItem: () => '0.3', setItem: () => {} }
     const { usePlayer } = await import('../model/player.js')
     expect(usePlayer().volume.value).toBe(1)
+  })
+
+  it('restores the saved volume in a narrow window with a mouse', async () => {
+    // A browser's side panel: no hardware buttons, but the player's own.
+    globalThis.window = {
+      innerWidth: 375,
+      matchMedia: (query) => ({ matches: query === '(pointer: fine)' }),
+      location: { protocol: 'http:', hostname: 'localhost', port: '' },
+    }
+    globalThis.localStorage = { getItem: () => '0.3', setItem: () => {} }
+    const { usePlayer } = await import('../model/player.js')
+    expect(usePlayer().volume.value).toBe(0.3)
   })
 
   it('restores the saved volume on a desktop-width viewport', async () => {
