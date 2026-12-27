@@ -149,6 +149,8 @@ Accuracy: after a few seconds the devices settle within about 30 ms of each othe
 
 Shortcuts are ignored while you type in a field or while a dialog is open.
 
+The mouse wheel changes the volume too, in the same 5 % steps as `↑` / `↓`, while the pointer is over the volume slider or its speaker button.
+
 The player also reports the current track to the operating system (Media Session), so lock-screen controls, headset buttons and keyboard media keys work, with the cover shown where the system supports it.
 
 ## How it works
