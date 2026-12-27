@@ -42,6 +42,7 @@
     <WhatsNewDialog />
     <ReplaceAudioDialog v-if="auth.isAdmin.value" />
     <BuyLinksDialog />
+    <ZipFormatDialog />
     <TrackOriginDialog />
     <SongDetailsDialog v-if="auth.isAdmin.value" />
   </div>
@@ -74,6 +75,7 @@ import DefaultPasswordPrompt from './DefaultPasswordPrompt.vue'
 import WhatsNewDialog from './WhatsNewDialog.vue'
 import ReplaceAudioDialog from '../library/ReplaceAudioDialog.vue'
 import BuyLinksDialog from '../library/BuyLinksDialog.vue'
+import ZipFormatDialog from '../library/ZipFormatDialog.vue'
 import TrackOriginDialog from '../monitor/TrackOriginDialog.vue'
 import SongDetailsDialog from '../library/SongDetailsDialog.vue'
 import API from '/src/model/api'

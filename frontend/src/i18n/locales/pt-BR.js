@@ -1033,6 +1033,13 @@ export default {
     },
     clearSelection: 'Limpar seleção',
     downloadZip: 'Baixar como ZIP',
+    zip: {
+      original: 'Arquivos originais',
+      originalHint: 'Exatamente como estão na sua biblioteca.',
+      mp3: 'Como MP3 (kbps)',
+      mp3Hint:
+        'Para o som do carro ou um player antigo. As músicas são convertidas enquanto o ZIP é baixado; sua biblioteca não muda.',
+    },
     saveToDevice: 'Salvar neste dispositivo',
     upgrade: 'Melhorar biblioteca',
     storage: 'Armazenamento e uso',

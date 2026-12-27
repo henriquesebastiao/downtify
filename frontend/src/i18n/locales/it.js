@@ -1047,6 +1047,13 @@ export default {
     selectedCount: { one: '{count} selezionato', other: '{count} selezionati' },
     clearSelection: 'Annulla la selezione',
     downloadZip: 'Scarica come ZIP',
+    zip: {
+      original: 'File originali',
+      originalHint: 'Esattamente come sono nella tua libreria.',
+      mp3: 'Come MP3 (kbps)',
+      mp3Hint:
+        'Per l’autoradio o un lettore più vecchio. I brani vengono convertiti mentre lo ZIP si scarica; la tua libreria non cambia.',
+    },
     saveToDevice: 'Salva su questo dispositivo',
     upgrade: 'Migliora la libreria',
     storage: 'Spazio e utilizzo',

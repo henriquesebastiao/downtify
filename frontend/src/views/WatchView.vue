@@ -656,9 +656,7 @@ async function check() {
 }
 
 async function zipSelected() {
-  zipping.value = true
-  await actions.downloadZip(selectedTracks.value)
-  zipping.value = false
+  await actions.downloadZip(selectedTracks.value, zipping)
 }
 
 async function deleteTracks(list) {

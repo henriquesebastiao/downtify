@@ -1036,6 +1036,13 @@ export default {
     selectedCount: { one: '{count} kijelölve', other: '{count} kijelölve' },
     clearSelection: 'Kijelölés törlése',
     downloadZip: 'Letöltés ZIP-ként',
+    zip: {
+      original: 'Eredeti fájlok',
+      originalHint: 'Pontosan úgy, ahogy a könyvtáradban vannak.',
+      mp3: 'MP3-ként (kbps)',
+      mp3Hint:
+        'Autórádióhoz vagy régebbi lejátszóhoz. A dalok a ZIP letöltése közben alakulnak át; a könyvtárad nem változik.',
+    },
     saveToDevice: 'Mentés erre az eszközre',
     upgrade: 'Könyvtár feljavítása',
     storage: 'Tárhely és használat',

@@ -968,6 +968,13 @@ export default {
     selectedCount: { one: '已选 {count} 项', other: '已选 {count} 项' },
     clearSelection: '清除选择',
     downloadZip: '下载为 ZIP',
+    zip: {
+      original: '原始文件',
+      originalHint: '与音乐库中的文件完全相同。',
+      mp3: '转为 MP3 (kbps)',
+      mp3Hint:
+        '适合车载音响或较旧的播放器。歌曲会在下载 ZIP 时转换，音乐库保持不变。',
+    },
     saveToDevice: '保存到此设备',
     upgrade: '升级音乐库',
     storage: '存储与用量',

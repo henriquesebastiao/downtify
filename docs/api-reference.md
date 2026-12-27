@@ -1421,8 +1421,14 @@ Prepare a ZIP of several library tracks for download. Powers the Library page's 
 **Request body:**
 
 ```json
-{ "files": ["My Playlist/Song.mp3", "slskd/user/Album/Track.flac"] }
+{
+  "files": ["My Playlist/Song.mp3", "slskd/user/Album/Track.flac"],
+  "format": "mp3",
+  "bitrate": 320
+}
 ```
+
+`format` is `original` (the default: the files as they are) or `mp3`: every file that isn't an MP3 is converted to one while the ZIP is sent, at `bitrate` kbps (`320` by default, `256`, `192` or `128`), with its tags, cover and lyrics. MP3s are never converted again. `400` for another format or bitrate, `501` when the server has no `ffmpeg`.
 
 Duplicate paths are deduplicated and paths that aren't in the library are dropped. Capped at 2000 files (`413` if exceeded); `400` for an empty list and `404` when none of the paths exist.
 
@@ -1434,7 +1440,7 @@ The browser then navigates to the URL below — a `fetch` would hold the whole a
 
 ### `GET /api/library/archive/{token}`
 
-Stream a prepared selection as one ZIP. Entries keep their library paths, so per-playlist and artist/album folders survive extraction, and they're stored rather than deflated (audio doesn't compress). The archive is built while it's sent, so there's no `Content-Length` and no temp file on the server.
+Stream a prepared selection as one ZIP. Entries keep their library paths, so per-playlist and artist/album folders survive extraction, and they're stored rather than deflated (audio doesn't compress). The archive is built while it's sent, so there's no `Content-Length` and the ZIP itself is never on the server's disk. As MP3s, the entries end in `.mp3` (a name already taken gets ` (2)`), and songs that couldn't be converted are listed in a last entry, `Not converted.txt`.
 
 Tickets are single-use and expire after 5 minutes: `404` for an unknown, expired or already-downloaded token. A file deleted between preparing and downloading is skipped instead of failing the archive.
 

@@ -1022,6 +1022,13 @@ export default {
     selectedCount: { one: '{count}개 선택됨', other: '{count}개 선택됨' },
     clearSelection: '선택 해제',
     downloadZip: 'ZIP으로 다운로드',
+    zip: {
+      original: '원본 파일',
+      originalHint: '라이브러리에 있는 그대로입니다.',
+      mp3: 'MP3로 (kbps)',
+      mp3Hint:
+        '차량 오디오나 오래된 플레이어용입니다. ZIP을 다운로드하는 동안 곡이 변환되며 라이브러리는 바뀌지 않습니다.',
+    },
     saveToDevice: '이 기기에 저장',
     upgrade: '라이브러리 업그레이드',
     storage: '저장 공간 및 사용량',

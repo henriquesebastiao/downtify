@@ -106,7 +106,9 @@ Detaching is applied once, even when two requests arrive together. The first con
 
 Every account sees the same library: what an admin [hides from users](users.md#hiding-from-users) is left out for them, and an admin sees it all with a crossed-out eye on what is hidden. Admins hide and show from the `…` menu of a song, album or artist, or from the selection bar in **Tracks**.
 
-**Download as ZIP** saves the selected tracks to the device you're browsing from as a single ZIP, keeping their folder layout — handy when Downtify runs on a home server and you want a batch of tracks locally. Combine it with **Select all** to take everything the current filter shows. The archive is built while it downloads, so nothing is written to the server's disk, and it's capped at 2000 tracks per download.
+**Download as ZIP** saves the selected tracks to the device you're browsing from as a single ZIP, keeping their folder layout — handy when Downtify runs on a home server and you want a batch of tracks locally. Combine it with **Select all** to take everything the current filter shows. The archive is built while it downloads, and it's capped at 2000 tracks per download.
+
+Downtify asks each time what the ZIP should hold: **Original files**, exactly as they are in your library, or MP3s at 320, 256, 192 or 128 kbps for a car stereo or an older player that can't read Opus or FLAC. The answer starts the download. With MP3, every song that isn't one already is converted while the ZIP downloads, keeping its tags, cover and lyrics; songs that are MP3s go in unchanged, whatever their bitrate. Your library stays as it is: the converted copies exist only for a moment, a few at a time, in the server's temp folder. Converting takes a few seconds a song, two at a time, so a large selection downloads more slowly. A song that can't be converted is left out and named in a `Not converted.txt` inside the ZIP. When every selected song is an MP3 there is nothing to choose, and the download starts right away.
 
 Individual audio files over 2 GiB are supported: Downtify selects ZIP64 headers before streaming large files. Use a ZIP64-compatible extractor for large downloads. ZIP64 is used only when needed, keeping ordinary small downloads compatible with standard ZIP extractors. Audio is stored without compression.
 
@@ -123,7 +125,7 @@ Individual audio files over 2 GiB are supported: Downtify selects ZIP64 headers 
 | `GET` | `/tracks` | Library tracks with tags. `?playlist=`, `?artist=`, `?album=`, `?q=` and `?limit=` return a subset |
 | `GET` | `/media/{path}` | Serve a library file, including `slskd/…` and `ext/…` paths |
 | `GET` | `/playlist-cover?file=…` | Serve a playlist's own [cover art](playlist-cover-art.md), reported as `cover` by `/playlists` |
-| `POST` | `/api/library/archive` | Prepare a ZIP of selected tracks (returns a single-use ticket) |
+| `POST` | `/api/library/archive` | Prepare a ZIP of selected tracks, as they are or as MP3s (returns a single-use ticket) |
 | `GET` | `/api/library/archive/{token}` | Stream that ZIP to the browser |
 | `DELETE` | `/api/library/playlist?playlist_name=…` | Delete an imported playlist's tracks, M3U and catalog — or only the M3U of a playlist you created |
 | `POST` | `/api/library/playlists` | Create an empty editable playlist |
