@@ -10,11 +10,13 @@ import { useReplaceAudio } from '/src/model/replaceAudio'
 import { useBuyLinks } from '/src/model/buyLinks'
 import { useTrackOrigin } from '/src/model/trackOrigin'
 import { useSongDetails } from '/src/model/songDetails'
+import { useZipDownload } from '/src/model/zipDownload'
 import { buyTargetForTrack } from '/src/lib/buyLinks'
 import { useVisibility } from '/src/model/visibility'
 import { canReplace } from '/src/lib/replaceAudio'
 import { groupingArtistName } from '/src/lib/library'
 import { saveName } from '/src/lib/paths'
+import { ORIGINAL, hasFormatChoice } from '/src/lib/zipFormat'
 import { useI18n } from '/src/i18n'
 import API from '/src/model/api'
 import { previewLines, trashError, useTrashCapability } from '/src/lib/trash'
@@ -30,6 +32,7 @@ export function useTrackActions() {
   const buyLinks = useBuyLinks()
   const trackOrigin = useTrackOrigin()
   const songDetails = useSongDetails()
+  const zipDownload = useZipDownload()
   const visibility = useVisibility()
   const router = useRouter()
   const { t } = useI18n()
@@ -71,9 +74,19 @@ export function useTrackActions() {
     a.remove()
   }
 
-  async function downloadZip(tracks) {
+  /**
+   * Ask whether the ZIP should hold the files as they are or MP3s, then
+   * start it. `busy`: a ref that is true while the server prepares it.
+   */
+  async function downloadZip(tracks, busy = null) {
+    const files = tracks.map((track) => track.file)
+    const choice = hasFormatChoice(files)
+      ? await zipDownload.ask(tracks.length)
+      : ORIGINAL
+    if (!choice) return
+    if (busy) busy.value = true
     try {
-      await library.downloadZip(tracks.map((track) => track.file))
+      await library.downloadZip(files, choice)
       ui.toast(t('toast.zipStarted', { count: tracks.length }), {
         kind: 'success',
       })
@@ -81,6 +94,8 @@ export function useTrackActions() {
       ui.toast(err?.response?.data?.detail || t('toast.zipFailed'), {
         kind: 'error',
       })
+    } finally {
+      if (busy) busy.value = false
     }
   }
 

@@ -450,9 +450,10 @@ async function deletePlaylist(playlist) {
   return res.data
 }
 
-/** Start a ZIP download of `files` in the browser. */
-async function downloadZip(files) {
-  const res = await API.prepareLibraryArchive(files)
+/** Start a ZIP download of `files` in the browser; `choice`: as they are
+ * or as MP3s (lib/zipFormat.js). */
+async function downloadZip(files, choice) {
+  const res = await API.prepareLibraryArchive(files, choice)
   const token = res.data?.token
   if (!token) throw new Error('no token')
   window.location.assign(API.libraryArchiveURL(token))

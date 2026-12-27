@@ -975,6 +975,13 @@ export default {
     selectedCount: { one: '已選取 {count} 項', other: '已選取 {count} 項' },
     clearSelection: '清除選取',
     downloadZip: '下載為 ZIP',
+    zip: {
+      original: '原始檔案',
+      originalHint: '與媒體庫中的檔案完全相同。',
+      mp3: '轉為 MP3 (kbps)',
+      mp3Hint:
+        '適合車用音響或較舊的播放器。歌曲會在下載 ZIP 時轉換，媒體庫維持不變。',
+    },
     saveToDevice: '儲存到這部裝置',
     upgrade: '升級媒體庫',
     storage: '儲存空間與用量',

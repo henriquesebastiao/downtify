@@ -36,6 +36,7 @@ from downtify.library.catalog import UPGRADE_STAGING_MARKER
 from downtify.library.metadata import read_audio_metadata
 from downtify.metadata import isrc as isrc_mod
 from downtify.tagging import lyrics as lyrics_mod
+from downtify.tagging.cover_art import extract_embedded_cover
 from downtify.upgrade.audio_formats import (  # noqa: F401  # re-exported
     FORMATS,
     avoided,
@@ -141,7 +142,8 @@ def _cover_bytes(path: Path) -> Optional[bytes]:
             return bytes(values[0])
     for frame in getattr(tags, 'getall', lambda _k: [])('APIC'):
         return bytes(frame.data)
-    return None
+    # Opus and Ogg Vorbis keep it in a text tag of their own.
+    return extract_embedded_cover(path)[0]
 
 
 def _song_from_tags(path: Path) -> dict[str, Any]:
@@ -200,12 +202,45 @@ def convert_to_mp3(
     if target.exists():
         # Another file already has the name: never written over.
         raise ConvertError('exists', str(target.name))
-    bitrate = bitrate if bitrate in BITRATES else DEFAULT_BITRATE
     staging = source.with_name(f'{source.stem}{UPGRADE_STAGING_MARKER}.mp3')
+    try:
+        write_mp3(source, staging, bitrate, ffmpeg_path=tool)
+        if target.exists():
+            raise ConvertError('exists', str(target.name))
+        os.replace(staging, target)
+    finally:
+        _remove(staging)
+    _keep_dates(source, target)
+    return target
+
+
+def write_mp3(
+    source: Path,
+    target: Path,
+    bitrate: int = DEFAULT_BITRATE,
+    *,
+    ffmpeg_path: str = '',
+) -> Path:
+    """Write *source* as an MP3 to *target*, any path, and return it.
+
+    The audio, tags, cover and lyrics are those of
+    :func:`convert_to_mp3`, which gives the file its place in the
+    library; this is for a copy that goes elsewhere (the ZIP download).
+    *source* is only read. Raises :class:`ConvertError` (``no_ffmpeg``,
+    ``missing``, ``failed``, ``length``) and leaves no *target* then.
+    """
+
+    tool = ffmpeg_path or ffmpeg()
+    if not tool:
+        raise ConvertError('no_ffmpeg')
+    if not source.is_file():
+        raise ConvertError('missing')
+    bitrate = bitrate if bitrate in BITRATES else DEFAULT_BITRATE
     args = [tool, '-nostdin', '-v', 'error', '-y', '-i', str(source)]
     args += ['-map', '0:a:0', '-map_metadata', '0', '-vn']
     args += ['-c:a', 'libmp3lame', '-b:a', f'{bitrate}k']
-    args += ['-id3v2_version', '3', str(staging)]
+    args += ['-id3v2_version', '3', str(target)]
+    done = False
     try:
         try:
             subprocess.run(
@@ -217,23 +252,24 @@ def convert_to_mp3(
             raise ConvertError('failed', detail[-300:]) from None
         except (subprocess.SubprocessError, OSError) as exc:
             raise ConvertError('failed', str(exc)) from None
-        before, after = _length(source), _length(staging)
+        before, after = _length(source), _length(target)
         if after <= 0 or (
             before > 0 and abs(after - before) > LENGTH_TOLERANCE_SECONDS
         ):
             raise ConvertError('length', f'{before:.1f}s -> {after:.1f}s')
-        _copy_tags(source, staging)
-        if target.exists():
-            raise ConvertError('exists', str(target.name))
-        os.replace(staging, target)
+        _copy_tags(source, target)
+        done = True
     finally:
-        if staging.exists():
-            try:
-                staging.unlink()
-            except OSError:
-                logger.warning('Could not remove {}', staging)
-    _keep_dates(source, target)
+        if not done:
+            _remove(target)
     return target
+
+
+def _remove(path: Path) -> None:
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        logger.warning('Could not remove {}', path)
 
 
 def _copy_tags(source: Path, target: Path) -> None:

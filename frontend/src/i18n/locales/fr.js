@@ -1055,6 +1055,13 @@ export default {
     },
     clearSelection: 'Effacer la sélection',
     downloadZip: 'Télécharger en ZIP',
+    zip: {
+      original: "Fichiers d'origine",
+      originalHint: 'Exactement tels qu’ils sont dans votre bibliothèque.',
+      mp3: 'En MP3 (kbps)',
+      mp3Hint:
+        'Pour un autoradio ou un ancien lecteur. Les titres sont convertis pendant le téléchargement du ZIP ; votre bibliothèque ne change pas.',
+    },
     saveToDevice: 'Enregistrer sur cet appareil',
     upgrade: 'Améliorer la bibliothèque',
     storage: 'Stockage et utilisation',

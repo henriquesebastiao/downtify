@@ -9,7 +9,8 @@ deflated (audio files don't compress), and each chunk is handed to the
 response as soon as it exists, so a multi-gigabyte selection never
 lands in the server's memory or in a temp file. Because the size isn't
 known up front, the response has no ``Content-Length`` — browsers show
-the download without a progress percentage.
+the download without a progress percentage. (As MP3s, the songs pass
+through a temp folder a few at a time: downtify/library/archive_mp3.py.)
 
 Selections are handed out as short-lived, single-use tickets: the file
 list arrives in a POST body (a few hundred paths don't fit in a URL),
@@ -23,12 +24,15 @@ import os
 import secrets
 import time
 import zipfile
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
+from typing import NamedTuple
 
 from loguru import logger
+from starlette.responses import StreamingResponse
+from starlette.types import Receive, Scope, Send
 
 #: Hard cap on one archive request, mirroring the batch-delete cap in
 #: ``downtify/web/routes/files.py``: an accidental "select everything" on a huge library
@@ -112,7 +116,7 @@ def _entry_chunks(
 
 def stream_library_zip(
     entries: Iterable[tuple[str, Path]],
-) -> Iterator[bytes]:
+) -> Generator[bytes, None, None]:
     """Yield the bytes of a ZIP holding every ``(name, path)`` entry.
 
     ``name`` is the path the file keeps inside the archive - the
@@ -143,22 +147,64 @@ def stream_library_zip(
     logger.info('Library archive: streamed {} file(s)', written)
 
 
+class ArchiveResponse(StreamingResponse):
+    """Sends a ZIP while it is built, and closes it when it is through.
+
+    When a browser cancels the download, the generator behind it would
+    otherwise stay open until Python's next garbage collection, and with
+    it the files it holds: a library file, or converted copies.
+    """
+
+    def __init__(
+        self, chunks: Generator[bytes, None, None], filename: str = ''
+    ) -> None:
+        super().__init__(
+            chunks,
+            media_type='application/zip',
+            headers={
+                'Content-Disposition': f'attachment; filename="{filename}"',
+                # Built on the fly: no length up front, never cached.
+                'Cache-Control': 'no-store',
+            },
+        )
+        self._chunks = chunks
+
+    async def __call__(
+        self, scope: Scope, receive: Receive, send: Send
+    ) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self._chunks.close()
+
+
+class ArchiveSelection(NamedTuple):
+    """What one ZIP download holds: the files, and the bitrate (kbps) of
+    the MP3s they are converted to (``0``: the files as they are)."""
+
+    entries: list[tuple[str, Path]]
+    mp3_bitrate: int = 0
+
+
 class ArchiveTicketStore:
     """Short-lived, single-use tickets for prepared archive selections."""
 
     def __init__(self, ttl_seconds: int = TICKET_TTL_SECONDS) -> None:
         self._ttl = ttl_seconds
         self._lock = Lock()
-        self._tickets: dict[str, tuple[float, list[tuple[str, Path]]]] = {}
+        self._tickets: dict[str, tuple[float, ArchiveSelection]] = {}
 
-    def create(self, entries: list[tuple[str, Path]]) -> str:
+    def create(
+        self, entries: list[tuple[str, Path]], mp3_bitrate: int = 0
+    ) -> str:
         token = secrets.token_urlsafe(16)
+        selection = ArchiveSelection(list(entries), mp3_bitrate)
         with self._lock:
             self._prune()
-            self._tickets[token] = (time.monotonic(), list(entries))
+            self._tickets[token] = (time.monotonic(), selection)
         return token
 
-    def pop(self, token: str) -> list[tuple[str, Path]] | None:
+    def pop(self, token: str) -> ArchiveSelection | None:
         """Claim a ticket. ``None`` when unknown, already used or expired."""
 
         with self._lock:

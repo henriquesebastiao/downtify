@@ -7,19 +7,22 @@ from __future__ import annotations
 
 import asyncio
 import mimetypes
+from collections.abc import Iterable
 from pathlib import Path
 
 from fastapi import APIRouter, Body, HTTPException, Request
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, Response
 from loguru import logger
 
 from downtify.core import paths
 from downtify.library.archive import (
     MAX_ARCHIVE_FILES,
+    ArchiveResponse,
     ArchiveTicketStore,
     archive_filename,
     stream_library_zip,
 )
+from downtify.library.archive_mp3 import mp3_entries
 from downtify.library.catalog import (
     TRACK_QUERY_LIMIT_MAX,
     filter_library_entries,
@@ -43,6 +46,11 @@ from downtify.tagging.cover_thumbs import (
     normalize_size as normalize_cover_size,
 )
 from downtify.tagging.lyrics import read_track_lyrics
+from downtify.upgrade.format_convert import (
+    BITRATES,
+    DEFAULT_BITRATE,
+    ffmpeg,
+)
 from downtify.web import deps
 from downtify.web.static import (
     read_library_file,
@@ -160,10 +168,32 @@ def serve_media(file_path: str) -> FileResponse:
     )
 
 
+def _archive_mp3_bitrate(fmt: str, bitrate: int) -> int:
+    """The MP3 bitrate a ZIP request asks for, ``0`` for the original
+    files; ``400`` for anything else, ``501`` without ffmpeg."""
+
+    if fmt == 'original':
+        return 0
+    if fmt != 'mp3':
+        raise HTTPException(status_code=400, detail='Unknown format')
+    if bitrate not in BITRATES:
+        raise HTTPException(
+            status_code=400,
+            detail='bitrate is one of: ' + ', '.join(map(str, BITRATES)),
+        )
+    if not ffmpeg():
+        raise HTTPException(
+            status_code=501, detail='Converting to MP3 needs ffmpeg'
+        )
+    return bitrate
+
+
 @router.post('/api/library/archive')
 async def prepare_library_archive(
     request: Request,
     files: list[str] = Body(..., embed=True),
+    fmt: str = Body('original', embed=True, alias='format'),
+    bitrate: int = Body(DEFAULT_BITRATE, embed=True),
 ) -> dict:
     """Prepare a ZIP of several library tracks for download.
 
@@ -173,10 +203,15 @@ async def prepare_library_archive(
     browser then navigates to - the file list is too long for a URL,
     and a fetch would have to hold the whole archive in memory. A
     user cannot pack what an admin hid from users.
+
+    ``format`` is ``original`` (the files as they are) or ``mp3``:
+    everything that isn't an MP3 is converted to one of ``bitrate`` kbps
+    while the ZIP downloads (see downtify/library/archive_mp3.py).
     """
 
     if not files:
         raise HTTPException(status_code=400, detail='No files selected')
+    mp3_bitrate = _archive_mp3_bitrate(fmt, bitrate)
     if len(files) > MAX_ARCHIVE_FILES:
         raise HTTPException(
             status_code=413,
@@ -219,11 +254,12 @@ async def prepare_library_archive(
     entries = await asyncio.to_thread(_resolve)
     if not entries:
         raise HTTPException(status_code=404, detail='No files found')
-    token = ARCHIVE_TICKETS.create(entries)
+    token = ARCHIVE_TICKETS.create(entries, mp3_bitrate)
     logger.info(
-        'Library archive: prepared {} of {} requested file(s)',
+        'Library archive: prepared {} of {} requested file(s){}',
         len(entries),
         len(files),
+        f' as MP3 {mp3_bitrate} kbps' if mp3_bitrate else '',
     )
     return {
         'token': token,
@@ -233,24 +269,18 @@ async def prepare_library_archive(
 
 
 @router.get('/api/library/archive/{token}')
-def download_library_archive(token: str) -> StreamingResponse:
+def download_library_archive(token: str) -> ArchiveResponse:
     """Stream a prepared selection as one ZIP (single use)."""
 
-    entries = ARCHIVE_TICKETS.pop(token)
-    if entries is None:
+    selection = ARCHIVE_TICKETS.pop(token)
+    if selection is None:
         raise HTTPException(
             status_code=404, detail='Archive expired or already downloaded'
         )
-    name = archive_filename()
-    return StreamingResponse(
-        stream_library_zip(entries),
-        media_type='application/zip',
-        headers={
-            'Content-Disposition': f'attachment; filename="{name}"',
-            # Built on the fly: no length up front, never cached.
-            'Cache-Control': 'no-store',
-        },
-    )
+    entries: Iterable[tuple[str, Path]] = selection.entries
+    if selection.mp3_bitrate:
+        entries = mp3_entries(selection.entries, selection.mp3_bitrate)
+    return ArchiveResponse(stream_library_zip(entries), archive_filename())
 
 
 @router.delete('/delete')

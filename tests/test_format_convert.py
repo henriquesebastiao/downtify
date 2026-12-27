@@ -4,6 +4,7 @@ avoid" (downtify/upgrade/format_convert.py)."""
 
 from __future__ import annotations
 
+import base64
 import os
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ import pytest
 from mutagen.flac import FLAC, Picture
 from mutagen.id3 import ID3
 from mutagen.mp3 import MP3
+from mutagen.oggopus import OggOpus
 
 from downtify.library.catalog import UPGRADE_STAGING_MARKER
 from downtify.upgrade import format_convert as fc
@@ -84,6 +86,78 @@ def test_a_flac_becomes_an_mp3_with_its_tags_cover_and_lyrics(tmp_path):
     assert int(target.stat().st_mtime) == 1_600_000_000
     # No staging file left behind.
     assert not list(tmp_path.glob(f'*{UPGRADE_STAGING_MARKER}*'))
+
+
+def _opus(path, seconds=1.0):
+    subprocess.run(
+        [
+            shutil.which('ffmpeg'),
+            '-nostdin',
+            '-v',
+            'error',
+            '-y',
+            '-f',
+            'lavfi',
+            '-i',
+            f'sine=frequency=440:duration={seconds}',
+            '-c:a',
+            'libopus',
+            str(path),
+        ],
+        check=True,
+    )
+    audio = OggOpus(str(path))
+    audio['title'] = 'Silvera'
+    audio['artist'] = ['Gojira']
+    picture = Picture()
+    picture.type = 3
+    picture.mime = 'image/jpeg'
+    picture.data = COVER
+    audio['metadata_block_picture'] = [
+        base64.b64encode(picture.write()).decode('ascii')
+    ]
+    audio.save()
+    return path
+
+
+@needs_ffmpeg
+def test_an_opus_file_keeps_its_cover(tmp_path):
+    source = _opus(tmp_path / 'Silvera.opus')
+
+    target = fc.convert_to_mp3(source, 320)
+
+    tags = ID3(str(target))
+    assert str(tags['TIT2']) == 'Silvera'
+    assert [bytes(f.data) for f in tags.getall('APIC')] == [COVER]
+
+
+@needs_ffmpeg
+def test_an_mp3_can_be_written_somewhere_else(tmp_path):
+    library = tmp_path / 'library'
+    library.mkdir()
+    source = _flac(library / 'Thriller.flac')
+    target = tmp_path / 'out' / 'copy.mp3'
+    target.parent.mkdir()
+
+    fc.write_mp3(source, target, 128)
+
+    assert round(MP3(str(target)).info.bitrate / 1000) == 128
+    tags = ID3(str(target))
+    assert str(tags['TIT2']) == 'Thriller (2003 Edit)'
+    assert bytes(tags.getall('APIC')[0].data) == COVER
+    assert [p.name for p in library.iterdir()] == ['Thriller.flac']
+
+
+@needs_ffmpeg
+def test_a_failed_copy_leaves_no_file(tmp_path):
+    source = tmp_path / 'broken.flac'
+    source.write_bytes(b'not audio')
+    target = tmp_path / 'broken.mp3'
+
+    with pytest.raises(fc.ConvertError):
+        fc.write_mp3(source, target, 320)
+
+    assert not target.exists()
 
 
 @needs_ffmpeg

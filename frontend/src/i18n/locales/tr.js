@@ -1029,6 +1029,13 @@ export default {
     selectedCount: { one: '{count} seçildi', other: '{count} seçildi' },
     clearSelection: 'Seçimi temizle',
     downloadZip: 'ZIP olarak indir',
+    zip: {
+      original: 'Orijinal dosyalar',
+      originalHint: 'Kitaplığındaki hâlleriyle, değiştirilmeden.',
+      mp3: 'MP3 olarak (kbps)',
+      mp3Hint:
+        'Araba teybi veya eski bir çalar için. Şarkılar ZIP indirilirken dönüştürülür; kitaplığın olduğu gibi kalır.',
+    },
     saveToDevice: 'Bu cihaza kaydet',
     upgrade: 'Kitaplığı iyileştir',
     storage: 'Depolama ve kullanım',

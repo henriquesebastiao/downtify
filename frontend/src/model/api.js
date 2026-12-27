@@ -514,8 +514,9 @@ function deleteDownloadsBatch(files) {
 // Two steps: the selection is POSTed (too long for a URL), then the
 // browser navigates to the ticket so the ZIP lands in its downloads
 // folder instead of being buffered in memory by fetch.
-function prepareLibraryArchive(files) {
-  return API.post('/api/library/archive', { files })
+// `choice`: { format: 'original' } or { format: 'mp3', bitrate }.
+function prepareLibraryArchive(files, choice = {}) {
+  return API.post('/api/library/archive', { files, ...choice })
 }
 
 // ── Notifications (Settings; downtify/web/routes/notifications.py) ───────
