@@ -155,13 +155,13 @@ def _write_special(path: Path, changes: dict[str, Any]) -> None:
         if audio is None or audio.tags is None:
             raise ValueError('Unsupported audio format')
         if 'artist' in changes:
-            audio.tags.pop('artists', None)
+            audio.pop('artists', None)
         for field, key in (
             ('explicit', 'ITUNESADVISORY'),
             ('compilation', 'compilation'),
         ):
             if field in changes:
-                audio.tags.pop(key, None)
+                audio.pop(key, None)
                 if changes[field] is not None:
                     audio.tags[key] = '1' if changes[field] else '0'
         audio.save()
