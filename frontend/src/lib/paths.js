@@ -28,8 +28,9 @@ export function fileURL(fileName) {
   return `/downloads/${encodePath(path)}`
 }
 
-export function coverURL(fileName) {
-  return `/cover?file=${encodeURIComponent(fileName)}`
+export function coverURL(fileName, version = 0) {
+  const url = `/cover?file=${encodeURIComponent(fileName)}`
+  return version ? `${url}&v=${version}` : url
 }
 
 /** The cover sizes the server keeps scaled copies of (`/cover?size=`). */

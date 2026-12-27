@@ -149,6 +149,7 @@ import { useTrackActions } from '/src/model/trackActions'
 import { useUi } from '/src/model/ui'
 import { useVisibility } from '/src/model/visibility'
 import { useBuyLinks } from '/src/model/buyLinks'
+import { useChangeCover } from '/src/model/changeCover'
 import { libraryOnly } from '/src/model/musicPolicy'
 import { albumKey, isVariousArtists } from '/src/lib/library'
 import { formatBytes, splitLength } from '/src/lib/format'
@@ -167,6 +168,7 @@ const actions = useTrackActions()
 const playlistActions = usePlaylistActions()
 const visibility = useVisibility()
 const buyLinks = useBuyLinks()
+const changeCover = useChangeCover()
 const auth = useAuth()
 const trash = useTrashCapability()
 
@@ -306,6 +308,12 @@ const menu = computed(() => [
     label: t('library.downloadZip'),
     icon: 'zip',
     action: () => actions.downloadZip(album.value.tracks),
+  },
+  {
+    label: t('changeCover.menu'),
+    icon: 'image',
+    hidden: !auth.isAdmin.value,
+    action: () => changeCover.openAlbum(album.value),
   },
   {
     label: t('buy.menu'),

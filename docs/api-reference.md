@@ -2067,6 +2067,63 @@ Only the album-artist tag and the compilation flag of each file change; files ke
 
 ---
 
+### `GET /api/covers/search`
+
+Admin. Album covers to pick from, by free text, from YouTube Music and iTunes. See [Change Cover](features/change-cover.md).
+
+| Parameter | Type   | Required | Description                                      |
+| --------- | ------ | -------- | ------------------------------------------------ |
+| `q`       | string | yes      | Search query, usually the artist and album title |
+
+**Response:** an array, the best match of each source first:
+
+```json
+[
+  {
+    "source": "itunes",
+    "name": "Dummy",
+    "artist": "Portishead",
+    "image_url": "https://…/1200x1200bb.jpg",
+    "thumb_url": "https://…/300x300bb.jpg"
+  }
+]
+```
+
+`source` is `youtube-music` or `itunes`. `image_url` is the picture at the [cover resolution](features/download-settings.md) of the settings, `thumb_url` a small one to show. An empty `q` gets `[]`, and a source that doesn't answer is left out. `409` in library-only mode.
+
+---
+
+### `POST /api/covers/change`
+
+Admin. Make a picture the cover of one or more library songs, for example of every track of an album.
+
+**Request body:**
+
+```json
+{ "files": ["Portishead/Dummy/Roads.mp3"], "image": "https://…/cover.jpg" }
+```
+
+`files` are 1 to 500 library-relative paths, as returned by `GET /tracks`. `image` is the web address of a picture, or the picture itself as a `data:image/…;base64,…` URL: JPEG, PNG, WebP or GIF, up to 15 MB.
+
+**Response:**
+
+```json
+{
+  "changed": [{ "file": "Portishead/Dummy/Roads.mp3", "added": 1798362000 }],
+  "failed": [{ "file": "Portishead/Dummy/Numb.mp3", "error": "Read-only file" }]
+}
+```
+
+`added` is the song's new time in `GET /tracks`: the file counts as changed. Songs in `failed` kept their cover. All other tags stay as they are, and [Upgrade library](features/library-upgrade.md) leaves these covers alone from then on.
+
+| Status | Meaning                                                                              |
+| ------ | ------------------------------------------------------------------------------------ |
+| `400`  | `files` or `image` is missing or invalid, or the address doesn't lead to a picture.  |
+| `409`  | `image` is a web address and the server is in library-only mode. A `data:` URL works. |
+| `413`  | The request is larger than a 15 MB picture needs.                                    |
+
+---
+
 ### `GET /api/library/usage`
 
 Admin. The library's size, growth and download outcomes over the last `days` (query, 1–365, default `30`), what could be cleaned up, and the disk's free space — the [Storage & Usage](features/storage-usage.md) page. Opening it also notes today's size (as the hourly reading does).
@@ -4786,7 +4843,7 @@ Admin. The activity log, newest first.
 }
 ```
 
-`kind` is one of `login`, `login_failed`, `logout`, `playback` (a song started), `download`, `like`, `unlike`, `delete`, `lyrics_offset` (a song's lyrics timing moved, see [`POST /api/library/lyrics/offset`](#post-apilibrarylyricsoffset)), `device_paired`, `device_unpaired`, `user_created`, `user_updated`, `user_deleted`, `password_changed`, `settings_changed` (`summary` lists the setting names, never their values). `client` is the app's name or `Web (Firefox on Linux)`. Entries are kept for 90 days.
+`kind` is one of `login`, `login_failed`, `logout`, `playback` (a song started), `download`, `like`, `unlike`, `delete`, `lyrics_offset` (a song's lyrics timing moved, see [`POST /api/library/lyrics/offset`](#post-apilibrarylyricsoffset)), `cover_changed` (covers changed by hand, `count` songs), `device_paired`, `device_unpaired`, `user_created`, `user_updated`, `user_deleted`, `password_changed`, `settings_changed` (`summary` lists the setting names, never their values). `client` is the app's name or `Web (Firefox on Linux)`. Entries are kept for 90 days.
 
 ---
 

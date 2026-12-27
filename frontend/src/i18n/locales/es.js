@@ -3556,6 +3556,24 @@ export default {
       link: 'Enlace',
     },
   },
+  changeCover: {
+    menu: 'Cambiar portada…',
+    title: 'Cambiar portada',
+    songBody:
+      'La nueva imagen se guarda dentro del archivo de «{name}», así que otros reproductores también la muestran.',
+    albumBody:
+      'Todas las canciones de «{name}» reciben la nueva imagen. Se guarda dentro de los archivos, así que otros reproductores también la muestran.',
+    current: 'Portada actual',
+    new: 'Portada nueva',
+    searchLabel: 'Álbum, artista o enlace de imagen',
+    none: 'No se encontraron portadas. Prueba con otras palabras, pega un enlace de imagen o sube una imagen.',
+    done: 'Portada cambiada',
+    partial: '{failed} de {total} canciones conservaron su portada: {reasons}',
+    failed: 'No se pudo cambiar la portada',
+    notAnImage:
+      'Downtify no puede usar esa imagen. Sirven JPEG, PNG, WebP y GIF.',
+    tooLarge: 'La imagen supera los 15 MB.',
+  },
   backup: {
     title: 'Copias de seguridad',
     hint: 'Los ajustes, cada seguimiento con sus opciones y una lista de todas las canciones de la biblioteca (artista, título, álbum, de dónde vino). No los archivos de música: si se pierden, una instalación restaurada sabe qué canciones tenía y las vuelve a descargar.',
@@ -3850,6 +3868,7 @@ export default {
       audio_replaced: 'Audios reemplazados',
       album_compilation: 'Recopilaciones marcadas',
       lyrics_offset: 'Sincronía de letras ajustada',
+      cover_changed: 'Portadas cambiadas',
       library_hidden: 'Elementos ocultos a los usuarios',
       library_shown: 'Elementos mostrados a los usuarios',
       device_paired: 'Apps vinculadas',
@@ -3873,6 +3892,7 @@ export default {
       album_compilation:
         'cambió si {what} es una recopilación de Varios artistas',
       lyrics_offset: 'ajustó la sincronía de la letra de {what}',
+      cover_changed: 'cambió la portada de {what}',
       library_hidden: 'ocultó {what} a los usuarios',
       library_shown: 'mostró {what} a los usuarios',
       device_paired: 'vinculó {what}',

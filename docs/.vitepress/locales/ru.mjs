@@ -133,6 +133,7 @@ export default {
       'features/diagnostics.md': 'Экспорт диагностики',
       'features/notifications.md': 'Уведомления',
       'features/replace-audio.md': 'Замена аудио',
+      'features/change-cover.md': 'Сменить обложку',
       'features/low-bitrate-report.md': 'Отчёт о низком битрейте',
       'features/youtube-upgrade.md': 'Улучшение загрузок с YouTube',
       'features/external-playlists.md': 'Импорт существующих плейлистов',

@@ -123,6 +123,7 @@ export default {
       'features/diagnostics.md': '导出诊断信息',
       'features/notifications.md': '通知',
       'features/replace-audio.md': '替换音频',
+      'features/change-cover.md': '更换封面',
       'features/low-bitrate-report.md': '低码率报告',
       'features/youtube-upgrade.md': '升级 YouTube 下载',
       'features/external-playlists.md': '导入现有播放列表',

@@ -3535,6 +3535,24 @@ export default {
       link: 'Link',
     },
   },
+  changeCover: {
+    menu: 'Trocar capa…',
+    title: 'Trocar capa',
+    songBody:
+      'A nova imagem é salva dentro do arquivo de “{name}”, então outros players também a mostram.',
+    albumBody:
+      'Todas as músicas de “{name}” recebem a nova imagem. Ela é salva dentro dos arquivos, então outros players também a mostram.',
+    current: 'Capa atual',
+    new: 'Capa nova',
+    searchLabel: 'Álbum, artista ou link de imagem',
+    none: 'Nenhuma capa encontrada. Tente outras palavras, cole um link de imagem ou envie uma imagem.',
+    done: 'Capa trocada',
+    partial: '{failed} de {total} músicas mantiveram a capa: {reasons}',
+    failed: 'Não foi possível trocar a capa',
+    notAnImage:
+      'O Downtify não consegue usar essa imagem. JPEG, PNG, WebP e GIF funcionam.',
+    tooLarge: 'A imagem tem mais de 15 MB.',
+  },
   backup: {
     title: 'Backups',
     hint: 'As configurações, cada monitoramento com suas opções e uma lista de todas as músicas da biblioteca (artista, título, álbum, de onde veio). Não os arquivos de música: se eles se perderem, uma instalação restaurada sabe quais músicas tinha e as baixa de novo.',
@@ -3827,6 +3845,7 @@ export default {
       audio_replaced: 'Áudios substituídos',
       album_compilation: 'Coletâneas marcadas',
       lyrics_offset: 'Sincronia de letras ajustada',
+      cover_changed: 'Capas trocadas',
       library_hidden: 'Itens ocultos dos usuários',
       library_shown: 'Itens mostrados aos usuários',
       device_paired: 'Apps pareados',
@@ -3850,6 +3869,7 @@ export default {
       album_compilation:
         'alterou se {what} é uma coletânea de Artistas Diversos',
       lyrics_offset: 'ajustou a sincronia da letra de {what}',
+      cover_changed: 'trocou a capa de {what}',
       library_hidden: 'ocultou {what} dos usuários',
       library_shown: 'mostrou {what} aos usuários',
       device_paired: 'pareou {what}',

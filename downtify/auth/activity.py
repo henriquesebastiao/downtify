@@ -56,6 +56,7 @@ KINDS = (
     'audio_replaced',
     'album_compilation',
     'lyrics_offset',
+    'cover_changed',
     'library_hidden',
     'library_shown',
     'device_paired',

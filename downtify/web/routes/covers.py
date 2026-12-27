@@ -1,7 +1,19 @@
-"""Check and upgrade playlist and album pictures (admins).
+"""Change a song's or an album's cover by hand, and check and upgrade
+playlist and album pictures (admins).
 
-The same job is started from Settings (Downloads), the Doctor and the
-Maintenance page; see :mod:`downtify.playlists.cover_upgrade`.
+``GET /api/covers/search``
+    ``?q=``: album covers to pick from, ``[{source, name, artist,
+    image_url, thumb_url}]`` (see :func:`downtify.tagging.cover_sources.search_covers`).
+``POST /api/covers/change``
+    ``{files, image}``: make *image* - an ``https://`` address or a
+    ``data:`` URL of a picture from the admin's device - the cover of
+    those library songs -> ``{changed: [{file, added}], failed: [{file,
+    error}]}`` (issue #856, see :mod:`downtify.tagging.cover_write`);
+    ``added`` is the song's new time, as ``GET /tracks`` lists it.
+
+The check of playlist and album pictures is the same job wherever it is
+started: Settings (Downloads), the Doctor or the Maintenance page; see
+:mod:`downtify.playlists.cover_upgrade`.
 
 ``GET /api/covers/check``
     The running or last check.
@@ -16,21 +28,30 @@ Maintenance page; see :mod:`downtify.playlists.cover_upgrade`.
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+import httpx
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from loguru import logger
 
-from downtify.library import album_covers
-from downtify.library.catalog import list_library_entries
+from downtify.library import album_covers, library_only
+from downtify.library.catalog import list_library_entries, resolve_library_file
 from downtify.library.paths import locate_library_file
 from downtify.maintenance import gate, jobs
 from downtify.monitor import core as monitor
 from downtify.playlists import cover_upgrade
+from downtify.playlists.likes import content_key_for
+from downtify.services import activity as activity_service
+from downtify.services import library_events, ownership
 from downtify.services import state as app_state
+from downtify.tagging import cover_sources, cover_write
+from downtify.web import deps
 from downtify.web.admin_access import admin_user
+from downtify.web.routes.library_tools import after_replacement
 
 router = APIRouter(prefix='/api/covers', dependencies=[Depends(admin_user)])
 
@@ -40,6 +61,144 @@ _SOURCES_WITH_PICTURES = (
     monitor.SOURCE_YOUTUBE_MUSIC,
     monitor.SOURCE_DEEZER,
 )
+
+
+#: Songs changed in one request: the largest box sets, not a library.
+MAX_CHANGED_FILES = 500
+#: The picture as base64 (a third larger), and the list of songs.
+_MAX_CHANGE_BODY = cover_write.MAX_IMAGE_BYTES * 4 // 3 + 1024 * 1024
+_FETCH_TIMEOUT = 20
+
+
+async def _change_request(request: Request) -> tuple[list[str], str]:
+    """The songs and the picture asked for, or the matching error."""
+
+    body = bytearray()
+    async for chunk in request.stream():
+        body.extend(chunk)
+        if len(body) > _MAX_CHANGE_BODY:
+            raise HTTPException(status_code=413, detail='File is too large')
+    try:
+        payload = json.loads(bytes(body))
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail='Invalid request')
+    files, image = payload.get('files'), payload.get('image')
+    if (
+        not isinstance(files, list)
+        or not files
+        or len(files) > MAX_CHANGED_FILES
+        or not all(isinstance(file, str) and file.strip() for file in files)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=f'files must list 1 to {MAX_CHANGED_FILES} songs',
+        )
+    if not isinstance(image, str) or not image.strip():
+        raise HTTPException(status_code=400, detail='image is required')
+    names = [file.strip().replace('\\', '/') for file in files]
+    return list(dict.fromkeys(names)), image.strip()
+
+
+def _picture_bytes(image: str) -> bytes:
+    """The picture behind a ``data:`` URL or a web address."""
+
+    if image.startswith('data:'):
+        head, _, encoded = image.partition(',')
+        if not head.endswith(';base64'):
+            raise ValueError('Not a valid image')
+        try:
+            return base64.b64decode(encoded, validate=True)
+        except ValueError as exc:
+            raise ValueError('Not a valid image') from exc
+    if not image.lower().startswith(('http://', 'https://')):
+        raise ValueError('Not a valid image')
+    with library_only.policy.external(app_state.state.settings):
+        try:
+            resp = httpx.get(
+                image, timeout=_FETCH_TIMEOUT, follow_redirects=True
+            )
+            resp.raise_for_status()
+        except Exception as exc:
+            logger.opt(exception=True).debug(
+                'Cover fetch failed for {}', image[:200]
+            )
+            raise ValueError('Could not fetch that image') from exc
+    return resp.content
+
+
+def _change_one(file: str, data: bytes) -> tuple[Path | None, str]:
+    """Write *data* into one song: its path, or ``None`` and why not."""
+
+    full = resolve_library_file(file, app_state.library_context())
+    if full is None:
+        return None, 'File not found'
+    old_key = content_key_for(full) or ''
+    try:
+        cover_write.replace_cover(full, data)
+    except PermissionError:
+        return None, 'Read-only file'
+    except ValueError as exc:
+        return None, str(exc)
+    except Exception:
+        logger.opt(exception=True).warning(
+            'Could not change the cover of {}', file
+        )
+        return None, 'Could not rewrite the file'
+    # Tags rewritten: what is keyed by the file's content (owners, hidden
+    # rules) follows it, and so do the caches that describe it.
+    new_key = content_key_for(full) or ''
+    if old_key and new_key and new_key != old_key:
+        ownership.rekey_file_owners(old_key, new_key, file)
+    after_replacement(file, full)
+    return full, ''
+
+
+def _change(files: list[str], image: str) -> dict[str, Any]:
+    data = cover_write.prepare(_picture_bytes(image))
+    changed: dict[str, Path] = {}
+    failed: list[dict[str, str]] = []
+    for file in files:
+        full, error = _change_one(file, data)
+        if full is None:
+            failed.append({'file': file, 'error': error})
+        else:
+            changed[file] = full
+    songs = set(changed.values())
+    for folder in {full.parent for full in songs}:
+        album_covers.follow_picked_cover(folder, data, songs)
+    return {
+        'changed': [
+            {'file': file, 'added': int(full.stat().st_mtime)}
+            for file, full in changed.items()
+        ],
+        'failed': failed,
+    }
+
+
+@router.get('/search', dependencies=[Depends(deps.library_only_guard)])
+def search_covers(q: str = Query('')) -> list[dict[str, str]]:
+    query = q.strip()
+    return cover_sources.search_covers(query) if query else []
+
+
+@router.post('/change')
+async def change_cover(request: Request) -> dict[str, Any]:
+    files, image = await _change_request(request)
+    try:
+        result = await asyncio.to_thread(_change, files, image)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if result['changed']:
+        library_events.announce_library_changed()
+        await activity_service.log_activity(
+            request,
+            'cover_changed',
+            result['changed'][0]['file'],
+            {'count': len(result['changed'])},
+        )
+    return result
 
 
 def _lookup(source: str, playlist_id: str) -> Callable[[], str]:

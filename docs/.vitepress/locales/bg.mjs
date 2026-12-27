@@ -124,6 +124,7 @@ export default {
       'features/diagnostics.md': 'Експорт на диагностика',
       'features/notifications.md': 'Известия',
       'features/replace-audio.md': 'Замяна на аудио',
+      'features/change-cover.md': 'Смяна на обложката',
       'features/low-bitrate-report.md': 'Отчет за нисък битрейт',
       'features/youtube-upgrade.md': 'Подобряване на изтеглянията от YouTube',
       'features/external-playlists.md': 'Внасяне на съществуващи плейлисти',

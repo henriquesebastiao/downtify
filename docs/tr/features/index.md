@@ -36,6 +36,7 @@ Downtify’ın yaptığı her şey, kenar çubuğundaki gibi alanlara göre grup
 | [Kitaplığı iyileştir](library-upgrade.md) | Zaten indirdiğiniz müziği tarayın ve küçük kapakları, eksik sözleri ve eksik etiketleri onarın |
 | [Şarkıları sesinden tanı](acoustid.md) | Eski dosyaları AcoustID ile seslerinden tanıyın (isteğe bağlı) ve eşleşme kesinse ISRC’lerini ekleyin |
 | [Sesi değiştir](replace-audio.md) | Yanlış şarkı ya da sürüm mü? Doğrusunu YouTube Music veya YouTube’da seçin; dosya adını, etiketlerini ve çalma listelerini korur |
+| [Kapağı değiştir](change-cover.md) | Yanlış, eksik veya bulanık kapak mı? Bir şarkı ya da bütün bir albüm için başka bir kapak seçin; dosyaların içine kaydedilir |
 | [Düşük bit hızı raporu](low-bitrate-report.md) | 256 kbps altındaki dosyaları listele ve her birini, onayından sonra, Soulseek’ten daha iyi bir kopyayla değiştir; eski dosya müzik çöp kutusuna gider |
 | [YouTube indirmelerini iyileştir](youtube-upgrade.md) | YouTube’dan gelen şarkılar MP3 320 olarak kaydedilse bile aslında yaklaşık 128–160 kbps’tir: onları bul ve otomatik olarak Soulseek’ten gerçek kopyalarla değiştir; eski dosyalar müzik çöp kutusuna gider |
 | [Sanatçı fotoğrafı, afişi ve biyografisi](artist-images.md) | Bir sanatçı için YouTube Music, Deezer, Spotify veya kendi yüklemenizden gerçek bir fotoğraf ve afiş seçin; biyografisini, kökenini ve bağlantılarını Apple Music ve Deezer’dan otomatik ya da isteğe bağlı olarak alın |

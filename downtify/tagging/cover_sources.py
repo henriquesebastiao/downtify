@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any, Optional
 
@@ -222,6 +223,68 @@ def collect_candidates(
         ]
         results = [future.result() for future in futures]
     return [c for c in results if c is not None]
+
+
+#: The size of the pictures shown to pick a cover from.
+PREVIEW_PX = 300
+
+
+def _youtube_album_covers(query: str, limit: int) -> list[dict[str, str]]:
+    return [
+        {
+            'name': str(album.get('name') or ''),
+            'artist': str(album.get('artist') or ''),
+            'url': str(album['cover_url']),
+        }
+        for album in providers.search_albums(query, limit=limit)[:limit]
+        if album.get('cover_url')
+    ]
+
+
+#: Where covers to pick from come from: the album search, and how a
+#: picture's address asks for a size.
+_COVER_SEARCHES = {
+    SOURCE_YOUTUBE: (_youtube_album_covers, providers.resize_thumbnail),
+    SOURCE_ITUNES: (itunes.search_album_covers, itunes.artwork_url_at),
+}
+
+
+def search_covers(query: str, limit: int = 8) -> list[dict[str, str]]:
+    """Album covers for *query*, for somebody to pick one from:
+    ``[{source, name, artist, image_url, thumb_url}]``, *image_url* at the
+    configured cover size and *thumb_url* small.
+
+    YouTube Music and iTunes are asked at once and their answers
+    alternate, so the best match of each comes first. Nothing is matched
+    or measured: the person looking decides. A source that fails is left
+    out."""
+
+    px = providers.cover_resolution()
+
+    def ask(source: str) -> list[dict[str, str]]:
+        search, at_size = _COVER_SEARCHES[source]
+        try:
+            return [
+                {
+                    'source': source,
+                    'name': row['name'],
+                    'artist': row['artist'],
+                    'image_url': at_size(row['url'], px),
+                    'thumb_url': at_size(row['url'], PREVIEW_PX),
+                }
+                for row in search(query, limit)
+            ]
+        except Exception:
+            logger.opt(exception=True).debug('Cover search: {} failed', source)
+            return []
+
+    with ThreadPoolExecutor(
+        max_workers=len(_COVER_SEARCHES), thread_name_prefix='downtify-cover'
+    ) as pool:
+        found = list(pool.map(ask, _COVER_SEARCHES))
+    return [
+        row for rows in zip_longest(*found) for row in rows if row is not None
+    ]
 
 
 def _preferred_order(preference: str) -> tuple[str, ...]:

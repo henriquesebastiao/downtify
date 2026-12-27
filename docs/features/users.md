@@ -40,7 +40,7 @@ Browsers signed in before the upgrade sign in again. Phones paired before it sta
 | [Share their own playlists](#sharing-playlists) (view-only), follow public ones, save copies | ✓ | ✓ (when the admin allows it) |
 | Delete files and playlists (a user only [what they downloaded](#deleting-songs) and their own playlists), manage their own playlist watches and podcast subscriptions, replace a track's audio, edit artist photos | ✓ | ✓ (own only) |
 | [Hide songs, albums and artists from users](#hiding-from-users) | ✓ | |
-| Manage users, see the activity log | ✓ | |
+| Change covers, manage users, see the activity log | ✓ | |
 
 A user who tries something that needs an admin gets a message saying so.
 

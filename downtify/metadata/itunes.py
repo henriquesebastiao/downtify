@@ -238,6 +238,23 @@ def artwork_url_at(url: str, size: int) -> str:
     )
 
 
+def search_album_covers(query: str, limit: int = 8) -> list[dict[str, str]]:
+    """The albums iTunes finds for *query*, in Apple's relevance order:
+    ``[{name, artist, url}]``, *url* for :func:`artwork_url_at`."""
+
+    if not query.strip():
+        return []
+    return [
+        {
+            'name': str(row.get('collectionName') or ''),
+            'artist': str(row.get('artistName') or ''),
+            'url': str(row['artworkUrl100']),
+        }
+        for row in _search_itunes(query, limit, entity='album')
+        if isinstance(row, dict) and row.get('artworkUrl100')
+    ]
+
+
 def search_podcasts(query: str, limit: int = 10) -> list[dict[str, Any]]:
     """Search the iTunes podcast directory for *query*.
 

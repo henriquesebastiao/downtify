@@ -62,6 +62,7 @@ export const NAV = [
         page: 'features/acoustid.md',
       },
       { title: 'Replace Audio', page: 'features/replace-audio.md' },
+      { title: 'Change Cover', page: 'features/change-cover.md' },
       { title: 'Low-bitrate Report', page: 'features/low-bitrate-report.md' },
       {
         title: 'Upgrade YouTube Downloads',
