@@ -95,6 +95,7 @@ export default {
       'features/saved-links.md': 'Saved links',
       'features/hidden-playlist-songs.md': 'Hidden playlist songs',
       'features/playlist-monitor.md': 'Playlist Monitor',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': 'Top Songs',
       'features/library-import.md': 'Library Import (CSV)',
       'features/playback-normalization.md': 'Volume normalization',

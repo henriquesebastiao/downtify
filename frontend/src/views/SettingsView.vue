@@ -167,6 +167,17 @@
                   :aria-label="t('settings.showPublicPlaylists')"
                 />
               </SettingRow>
+              <SettingRow
+                :label="t('releaseRadar.setting')"
+                :description="t('releaseRadar.settingHint')"
+              >
+                <UiSwitch
+                  :model-value="releaseRadar.enabled.value"
+                  :disabled="releaseRadar.busy.value"
+                  :aria-label="t('releaseRadar.setting')"
+                  @update:model-value="releaseRadar.set"
+                />
+              </SettingRow>
             </SettingGroup>
             <SettingGroup :title="t('settings.searchGroup')">
               <SettingRow
@@ -1619,6 +1630,7 @@ import { useAuth } from '/src/model/auth'
 import { settingsSectionsFor } from '/src/lib/auth'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { useTheme } from '/src/model/theme'
+import { useReleaseRadar } from '/src/model/releaseRadar'
 import { useUi } from '/src/model/ui'
 import { useUpdateCheck } from '/src/model/updateCheck'
 import { useWhatsNew } from '/src/model/whatsNew'
@@ -1653,6 +1665,7 @@ const router = useRouter()
 const sm = useSettingsManager()
 const auth = useAuth()
 const account = useAccount()
+const releaseRadar = useReleaseRadar()
 const theme = useTheme()
 const { showLyrics, playVideos } = usePlayerPrefs()
 // What a music video's file name may use (downtify/downloads/music_video.py).

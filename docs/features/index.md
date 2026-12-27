@@ -59,6 +59,7 @@ On a computer, the sidebar keeps the Downtify logo at the top and **Settings**, 
 | Feature                                               | What it does                                                                                                                 |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | [Playlist Monitor](playlist-monitor.md)               | Watch Spotify, Deezer and YouTube Music playlists and artists, and download new tracks and releases on a schedule            |
+| [Release Radar](release-radar.md)                     | A playlist of the newest songs of the artists you watch, kept up to date on its own; also in Navidrome and Jellyfin          |
 | [Playlist display names](playlist-names.md)           | Rename how an imported or synchronized playlist is shown, without touching its source or its sync                            |
 | [Favorite playlists](playlist-favorites.md)           | Pin playlists to the top of your lists and the home screen, on the web and in the apps                                       |
 | [Saved links](saved-links.md)                         | Save a pasted playlist or album link to come back and stream it from Library → Playlists; nothing is downloaded              |

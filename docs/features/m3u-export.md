@@ -15,7 +15,7 @@ Downtify automatically generates a standard `EXTM3U` playlist file whenever a Sp
 
 When *Organize by artist* is on, tracks are spread across multiple artist folders, so the M3U is placed in a central `Playlists/` directory instead of the playlist subfolder.
 
-[Liked songs](liked-songs.md) are written to `Playlists/Downtify Liked Songs.m3u` too, whatever the layout and whether or not *Write M3U playlists* is on.
+[Liked songs](liked-songs.md) are written to `Playlists/Downtify Liked Songs.m3u` and the Release Radar to `Playlists/Downtify Release Radar.m3u` too, whatever the layout and whether or not *Write M3U playlists* is on.
 
 ## Relative paths
 

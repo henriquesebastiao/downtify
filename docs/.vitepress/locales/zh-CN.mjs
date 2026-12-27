@@ -86,6 +86,7 @@ export default {
       'features/saved-links.md': '已保存的链接',
       'features/hidden-playlist-songs.md': '隐藏的播放列表歌曲',
       'features/playlist-monitor.md': '播放列表监控',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': '热门歌曲',
       'features/library-import.md': '导入媒体库（CSV）',
       'features/playback-normalization.md': '音量标准化',

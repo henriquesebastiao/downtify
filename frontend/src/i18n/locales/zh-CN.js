@@ -984,6 +984,18 @@ export default {
     cleared: '已移除全部喜欢记录',
     failed: '无法更新喜欢状态',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      '收录你关注的艺人最新歌曲的播放列表：每张单曲或 EP 选一首，每张专辑选播放最多的两首。四周后歌曲会移出列表，但仍保留在音乐库中。',
+    ready: '你的 Release Radar 已就绪。',
+    empty: '你的艺人最近四周没有新歌。关注任务下载歌曲后，它们会立即出现。',
+    turnOff: '关闭 Release Radar',
+    turnOffTitle: '关闭 Release Radar？',
+    turnOffBody:
+      '只会移除此播放列表，歌曲仍保留在音乐库中。你可以在设置中重新开启。',
+    turnedOff: 'Release Radar 已关闭。',
+  },
   upgrade: {
     chooseRecording: '选择 Deezer 录音版本',
     chooseRecordingHint:

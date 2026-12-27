@@ -1064,6 +1064,19 @@ export default {
     cleared: 'Tutti i Mi piace rimossi',
     failed: 'Impossibile aggiornare il Mi piace',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Una playlist con i brani più nuovi degli artisti che monitori: uno per ogni singolo o EP, i due più ascoltati di ogni album. Dopo quattro settimane escono dalla playlist e restano nella tua libreria.',
+    ready: 'Il tuo Release Radar è pronto.',
+    empty:
+      'I tuoi artisti non hanno novità nelle ultime quattro settimane. I brani compaiono appena un monitoraggio li ha scaricati.',
+    turnOff: 'Disattiva Release Radar',
+    turnOffTitle: 'Disattivare Release Radar?',
+    turnOffBody:
+      'Sparisce solo questa playlist, i tuoi brani restano nella libreria. Puoi riattivarla nelle Impostazioni.',
+    turnedOff: 'Release Radar è disattivato.',
+  },
   upgrade: {
     chooseRecording: 'Scegli una registrazione Deezer',
     chooseRecordingHint:

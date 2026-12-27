@@ -1072,6 +1072,19 @@ export default {
     cleared: 'Tous les likes ont été retirés',
     failed: 'Impossible de mettre à jour le like',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Une playlist avec les titres les plus récents des artistes que vous suivez : un par single ou EP, les deux plus écoutés de chaque album. Ils la quittent au bout de quatre semaines et restent dans votre bibliothèque.',
+    ready: 'Votre Release Radar est prêt.',
+    empty:
+      'Vos artistes n’ont rien de nouveau depuis quatre semaines. Les titres apparaissent dès qu’une surveillance les a téléchargés.',
+    turnOff: 'Désactiver Release Radar',
+    turnOffTitle: 'Désactiver Release Radar ?',
+    turnOffBody:
+      'Seule cette playlist disparaît, vos titres restent dans la bibliothèque. Vous pouvez la réactiver dans les Paramètres.',
+    turnedOff: 'Release Radar est désactivé.',
+  },
   upgrade: {
     chooseRecording: 'Choisir une piste Deezer',
     chooseRecordingHint:

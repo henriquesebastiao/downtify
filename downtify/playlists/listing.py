@@ -13,8 +13,11 @@ from downtify.library.paths_cache import (
     peek_cached_path_pairs,
 )
 from downtify.playlists import m3u
-from downtify.playlists.likes import is_liked_playlist
 from downtify.playlists.mosaic import has_explicit_cover
+from downtify.playlists.reserved import (
+    is_liked_playlist,
+    is_radar_playlist,
+)
 
 
 def list_library_playlists(
@@ -34,7 +37,7 @@ def list_library_playlists(
     that still records "these tracks belong together, in this order"
     either way. Single tracks and albums downloaded without an M3U
     aren't playlists and don't show up here. The liked songs playlist
-    comes first, then the rest by name.
+    comes first, then the Release Radar, then the rest by name.
     """
 
     extras = tuple(extra_dirs or ())
@@ -105,8 +108,12 @@ def _scan_library_playlists(
             ),
             # The playlist of hearted songs, not a downloaded one.
             'liked': is_liked_playlist(m3u_path.stem),
+            # The newest songs of the watched artists.
+            'radar': is_radar_playlist(m3u_path.stem),
             'manual': manual,
             'explicit_cover': manual and has_explicit_cover(m3u_path),
         })
-    playlists.sort(key=lambda p: (not p['liked'], p['name'].casefold()))
+    playlists.sort(
+        key=lambda p: (not p['liked'], not p['radar'], p['name'].casefold())
+    )
     return playlists

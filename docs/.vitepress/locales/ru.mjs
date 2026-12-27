@@ -96,6 +96,7 @@ export default {
       'features/saved-links.md': 'Сохранённые ссылки',
       'features/hidden-playlist-songs.md': 'Скрытые песни плейлистов',
       'features/playlist-monitor.md': 'Монитор плейлистов',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': 'Популярные песни',
       'features/library-import.md': 'Импорт библиотеки (CSV)',
       'features/playback-normalization.md': 'Нормализация громкости',

@@ -36,9 +36,19 @@ from downtify.library.paths import locate_library_file
 from downtify.library.paths_cache import forget_cached_playlists
 from downtify.library.reconcile import build_disk_content_index
 from downtify.playlists import m3u
+from downtify.playlists.reserved import (
+    LIKED_PLAYLIST_NAME,
+    is_liked_playlist,
+)
 
-#: The M3U's name: reserved, so no downloaded playlist can write over it.
-LIKED_PLAYLIST_NAME = 'Downtify Liked Songs'
+__all__ = [
+    'LIKED_PLAYLIST_NAME',
+    'LikedTracks',
+    'content_key_for',
+    'is_liked_playlist',
+    'remap_moved',
+    'sync_liked_playlist',
+]
 
 _SYNC_LOCK = threading.Lock()
 
@@ -49,12 +59,6 @@ def _now_iso() -> str:
 
 def _norm(path: str) -> str:
     return str(path or '').strip().replace('\\', '/')
-
-
-def is_liked_playlist(name: Any) -> bool:
-    """True for the reserved name, however the caller cased or spaced it."""
-
-    return str(name or '').strip().casefold() == LIKED_PLAYLIST_NAME.casefold()
 
 
 class LikedTracks:

@@ -57,6 +57,7 @@ Tout ce que fait Downtify, regroupé par domaine comme dans la barre latérale. 
 | Fonctionnalité | Ce qu’elle fait |
 |---------|-------------|
 | [Surveillance de playlists](playlist-monitor.md) | Surveillez des playlists et des artistes Spotify, Deezer et YouTube Music, et téléchargez les nouveaux titres et sorties au rythme que vous choisissez |
+| [Release Radar](release-radar.md)                | Une playlist avec les titres les plus récents des artistes que vous suivez ; elle se met à jour toute seule, aussi dans Navidrome et Jellyfin |
 | [Noms affichés des playlists](playlist-names.md) | Renommez la façon dont une playlist importée ou synchronisée s’affiche, sans toucher à sa source ni à sa synchronisation |
 | [Playlists favorites](playlist-favorites.md) | Épinglez des playlists en haut de vos listes et de l’accueil, sur le web et dans les applications |
 | [Liens enregistrés](saved-links.md) | Enregistrer le lien d’une playlist ou d’un album pour y revenir et l’écouter depuis Bibliothèque → Playlists ; rien n’est téléchargé |

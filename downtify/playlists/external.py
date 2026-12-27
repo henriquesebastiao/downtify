@@ -15,6 +15,7 @@ from downtify.library.paths import library_stored_path
 from downtify.playlists import m3u
 from downtify.playlists.catalog import ManualPlaylistOwners
 from downtify.playlists.manual import copy_playlist, existing_playlist_names
+from downtify.playlists.reserved import is_reserved_playlist
 from downtify.playlists.shares import PlaylistShares
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -208,7 +209,7 @@ class ExternalPlaylistImports:
                 m3u.sanitize_playlist_name(source.name)[:110]
                 or 'Imported playlist'
             )
-            if base.casefold() == 'downtify liked songs':
+            if is_reserved_playlist(base):
                 base = 'Imported playlist'
             taken = existing_playlist_names(ctx.download_dir)
             name = base

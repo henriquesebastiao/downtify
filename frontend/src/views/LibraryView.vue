@@ -361,6 +361,7 @@ import {
   artistKey,
   filterItems,
   itemTrackCount,
+  playlistIcon,
   sortItems,
 } from '/src/lib/library'
 import { artistPhotoSource } from '/src/lib/artistPhotoProxy'
@@ -697,8 +698,8 @@ function tileProps(item) {
     cover: item.cover,
     covers: item.covers,
     name: item.title,
-    icon: item.liked ? 'heart' : 'playlist',
-    symbol: item.liked,
+    icon: playlistIcon(item),
+    symbol: item.builtIn,
     playable: itemTrackCount(item) > 0,
     playing:
       player.context.value?.type === 'playlist' &&

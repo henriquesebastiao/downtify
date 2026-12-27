@@ -86,6 +86,7 @@ export default {
       'features/saved-links.md': '저장한 링크',
       'features/hidden-playlist-songs.md': '재생목록에서 숨긴 곡',
       'features/playlist-monitor.md': '재생목록 모니터',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': '인기곡',
       'features/library-import.md': '라이브러리 가져오기(CSV)',
       'features/playback-normalization.md': '볼륨 정규화',

@@ -64,7 +64,12 @@ from downtify.metadata import (
     spotify,
     spotify_throttle,
 )
-from downtify.monitor import reconcile_log, retry_backoff, watch_reads
+from downtify.monitor import (
+    reconcile_log,
+    release_radar,
+    retry_backoff,
+    watch_reads,
+)
 from downtify.monitor.artist_catalogue import (
     ArtistCatalogue,
     release_day,
@@ -841,6 +846,7 @@ class PlaylistMonitorDB:
             deleted = cur.rowcount > 0
         if deleted:
             watch_reads.reads.forget(playlist_id)
+            release_radar.changed()
         return deleted
 
     def update_playlist(
@@ -3472,6 +3478,8 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
         last_track_count=_release_count(albums),
         **_checked_now(),
     )
+    if new_albums:
+        release_radar.changed()
     return downloaded
 
 

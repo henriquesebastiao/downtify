@@ -27,6 +27,7 @@ from downtify.playlists.mosaic import (
     normalize_uploaded_cover,
     refresh_manual_playlist_cover,
 )
+from downtify.playlists.reserved import is_reserved_playlist
 
 MAX_PLAYLIST_NAME_LEN = 120
 # Keep edits bounded, while supporting large imported playlists.
@@ -182,11 +183,9 @@ def _validated_name(raw: str) -> str:
     text = str(raw or '').strip()
     if not text or len(text) > MAX_PLAYLIST_NAME_LEN:
         raise ManualPlaylistError('Enter a playlist name')
-    # Same rule as likes.is_liked_playlist, inlined to avoid
-    # manual_playlists → likes → library_reconcile → library_delete.
-    if text.casefold() == 'downtify liked songs':
+    if is_reserved_playlist(text):
         raise ManualPlaylistError(
-            'That name is reserved for liked songs', status_code=409
+            'That playlist name is reserved', status_code=409
         )
     return m3u.sanitize_playlist_name(text)
 

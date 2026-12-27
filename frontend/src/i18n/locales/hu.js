@@ -1053,6 +1053,19 @@ export default {
     cleared: 'Az összes kedvelés eltávolítva',
     failed: 'A kedvelést nem sikerült frissíteni',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Lejátszási lista a követett előadóid legújabb számaival: minden kislemezről vagy EP-ről egy, minden albumról a két legtöbbet hallgatott. Négy hét után lekerülnek róla, és a könyvtáradban maradnak.',
+    ready: 'Kész a Release Radar listád.',
+    empty:
+      'Az előadóidtól nincs újdonság az elmúlt négy hétből. A számok akkor jelennek meg, amikor egy figyelés letöltötte őket.',
+    turnOff: 'Release Radar kikapcsolása',
+    turnOffTitle: 'Kikapcsolod a Release Radart?',
+    turnOffBody:
+      'Csak ez a lista tűnik el, a számaid a könyvtárban maradnak. A Beállításokban újra bekapcsolhatod.',
+    turnedOff: 'A Release Radar ki van kapcsolva.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

@@ -92,6 +92,7 @@ export const NAV = [
     icon: 'lucide/list-music',
     items: [
       { title: 'Playlist Monitor', page: 'features/playlist-monitor.md' },
+      { title: 'Release Radar', page: 'features/release-radar.md' },
       { title: 'Playlist display names', page: 'features/playlist-names.md' },
       { title: 'Favorite playlists', page: 'features/playlist-favorites.md' },
       { title: 'Saved links', page: 'features/saved-links.md' },

@@ -1050,6 +1050,19 @@ export default {
     cleared: 'Todas as curtidas foram removidas',
     failed: 'Não foi possível atualizar a curtida',
   },
+  releaseRadar: {
+    setting: 'Release Radar',
+    settingHint:
+      'Uma playlist com as músicas mais novas dos artistas que você acompanha: uma de cada single ou EP e as duas mais ouvidas de cada álbum. Elas saem depois de quatro semanas e continuam na sua biblioteca.',
+    ready: 'Seu Release Radar está pronto.',
+    empty:
+      'Seus artistas não têm nada novo nas últimas quatro semanas. As músicas aparecem assim que um monitoramento as baixa.',
+    turnOff: 'Desativar Release Radar',
+    turnOffTitle: 'Desativar o Release Radar?',
+    turnOffBody:
+      'Só esta playlist some, suas músicas continuam na biblioteca. Você pode ativá-la de novo nas Configurações.',
+    turnedOff: 'O Release Radar está desativado.',
+  },
   upgrade: {
     chooseRecording: 'Choose a Deezer recording',
     chooseRecordingHint:

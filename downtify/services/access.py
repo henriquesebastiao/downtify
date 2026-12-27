@@ -33,11 +33,13 @@ from downtify.playlists import m3u
 from downtify.playlists.hidden import (
     hidden_key,
 )
-from downtify.playlists.likes import (
-    LIKED_PLAYLIST_NAME,
-    is_liked_playlist,
-)
 from downtify.playlists.listing import list_library_playlists
+from downtify.playlists.reserved import (
+    LIKED_PLAYLIST_NAME,
+    RADAR_PLAYLIST_NAME,
+    is_liked_playlist,
+    is_reserved_playlist,
+)
 from downtify.playlists.shares import (
     PRIVATE,
     ShareView,
@@ -326,7 +328,8 @@ def _filter_playlists_for(
     the public ones they follow and - unless they switched
     *Show public playlists* off - the rest of the public ones. The
     shared liked-songs file is swapped for their own hearts (which live
-    in the database only).
+    in the database only), and the admins' Release Radar for their own.
+    An admin sees that one while they have it switched on.
 
     Rows are copies carrying ``owner_id``, ``owner``, ``visibility``,
     ``mine`` (theirs to change: their own, or anything for an admin),
@@ -343,6 +346,10 @@ def _filter_playlists_for(
     for playlist in playlists:
         if playlist.get('liked'):
             if lens.admin:
+                kept.append(playlist)
+            continue
+        if playlist.get('radar'):
+            if lens.admin and _wants_radar(lens.user_id):
                 kept.append(playlist)
             continue
         row = lens.row(playlist)
@@ -368,6 +375,19 @@ def _filter_playlists_for(
                 'mine': True,
                 'visibility': PRIVATE,
             })
+    if not lens.admin and (radar := state.release_radar.get(lens.user_id)):
+        kept.append({
+            'name': RADAR_PLAYLIST_NAME,
+            'files': radar,
+            'count': len(radar),
+            'added': 0,
+            'cover': '',
+            'liked': False,
+            'radar': True,
+            'manual': False,
+            'mine': True,
+            'visibility': PRIVATE,
+        })
     labels = (
         state.playlist_shares.display_names()
         if state.playlist_shares is not None
@@ -398,10 +418,20 @@ def _filter_playlists_for(
         key=lambda item: (
             not item.get('favorite'),
             not item.get('liked'),
+            not item.get('radar'),
             str(item.get('display_name') or item.get('name') or '').casefold(),
         )
     )
     return kept
+
+
+def _wants_radar(user_id: int) -> bool:
+    """Whether the admin *user_id* switched the Release Radar on: another
+    admin's file isn't theirs to see."""
+
+    if state.auth is None or not user_id:
+        return True
+    return bool(state.auth.users.preferences(user_id).get('release_radar'))
 
 
 def _hidden_song_counts() -> dict[str, int]:
@@ -555,7 +585,8 @@ def _with_catalog_playlists(
     catalog records every downloaded playlist's songs either way, so
     here it is the source: it replaces an old M3U's songs (keeping its
     cover and date) and adds the playlists that have no M3U. Library
-    playlists and liked songs keep their M3U (always written).
+    playlists, liked songs and the Release Radar keep their M3U (always
+    written).
     """
 
     catalog = state.playlist_catalog
@@ -592,7 +623,7 @@ def _with_catalog_playlists(
             index = by_name.get(m3u.sanitize_playlist_name(name).casefold())
         if index is not None:
             listed = out[index]
-            if listed.get('manual') or listed.get('liked'):
+            if is_reserved_playlist(name) or listed.get('manual'):
                 continue
             out[index] = {**listed, 'files': files, 'count': len(files)}
             continue
@@ -607,7 +638,13 @@ def _with_catalog_playlists(
             'manual': False,
             'explicit_cover': False,
         })
-    out.sort(key=lambda p: (not p.get('liked'), str(p['name']).casefold()))
+    out.sort(
+        key=lambda p: (
+            not p.get('liked'),
+            not p.get('radar'),
+            str(p['name']).casefold(),
+        )
+    )
     return out
 
 

@@ -88,6 +88,7 @@ export default {
       'features/saved-links.md': 'Αποθηκευμένοι σύνδεσμοι',
       'features/hidden-playlist-songs.md': 'Κρυμμένα τραγούδια λίστας',
       'features/playlist-monitor.md': 'Παρακολούθηση λιστών',
+      'features/release-radar.md': 'Release Radar',
       'features/top-songs.md': 'Δημοφιλέστερα τραγούδια',
       'features/library-import.md': 'Εισαγωγή βιβλιοθήκης (CSV)',
       'features/playback-normalization.md': 'Κανονικοποίηση έντασης',

@@ -49,7 +49,7 @@ from downtify.player.sync import (
     SyncError,
     UnknownPlayer,
 )
-from downtify.services import access, playback_sync, quota
+from downtify.services import access, playback_sync, quota, release_radar
 from downtify.services import activity as activity_service
 from downtify.services import playback as playback_service
 from downtify.services import state as app_state
@@ -204,15 +204,20 @@ def get_my_preferences(request: Request) -> dict[str, Any]:
 @router.put('/api/me/preferences')
 async def set_my_preferences(request: Request) -> dict[str, Any]:
     """Merge ``{theme, locale, show_lyrics, search_albums,
-    show_public_playlists}`` (any of them)
+    show_public_playlists, release_radar}`` (any of them)
     into your preferences; the result. Yours only - nobody else's
-    Downtify changes."""
+    Downtify changes. Turning ``release_radar`` writes that playlist, or
+    takes it away."""
 
     me = _me(request)
     payload = await _json(request)
-    return await asyncio.to_thread(
+    before = await asyncio.to_thread(_users().preferences, me.user_id)
+    after = await asyncio.to_thread(
         _users().set_preferences, me.user_id, payload
     )
+    if before.get('release_radar', False) != after.get('release_radar', False):
+        await release_radar.switched()
+    return after
 
 
 @router.post('/api/me/sign-out-everywhere')

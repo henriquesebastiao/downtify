@@ -168,8 +168,8 @@
               rounded="rounded-[7px]"
               :letter-size="13"
               :icon-size="14"
-              :icon="playlist.liked ? 'heart' : 'playlist'"
-              :symbol="playlist.liked"
+              :icon="playlistIcon(playlist)"
+              :symbol="playlist.builtIn"
               class="size-[30px]"
             />
             <span class="flex min-w-0 flex-col">
@@ -357,7 +357,7 @@ import AppIcon from '../ui/AppIcon.vue'
 import AppLogo from '../ui/AppLogo.vue'
 import CoverArt from '../ui/CoverArt.vue'
 import { useI18n } from '/src/i18n'
-import { itemTrackCount } from '/src/lib/library'
+import { builtInFirst, itemTrackCount, playlistIcon } from '/src/lib/library'
 import { useAuth } from '/src/model/auth'
 import { useLibrary } from '/src/model/library'
 import { useMaintenance } from '/src/model/maintenance'
@@ -557,8 +557,8 @@ const labelClass = computed(() =>
 const recentPlaylists = computed(() =>
   [...library.ownPlaylists.value]
     .filter((playlist) => itemTrackCount(playlist))
-    // The liked songs stay at the top; the rest are the newest.
-    .sort((a, b) => Number(b.liked) - Number(a.liked) || b.added - a.added)
+    // The built-in ones stay at the top; the rest are the newest.
+    .sort((a, b) => builtInFirst(a, b) || b.added - a.added)
     .slice(0, 6)
 )
 
