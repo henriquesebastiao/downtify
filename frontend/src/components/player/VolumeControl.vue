@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!compact" class="flex items-center gap-2">
+  <div v-if="!compact" class="flex items-center gap-2" @wheel="onWheel">
     <UiIconButton
       :icon="icon"
       :label="player.isMuted.value ? t('player.unmute') : t('player.mute')"
@@ -21,7 +21,7 @@
 
   <!-- No room for the slider on the bar (issue #552): the button opens it
        above, with the mute switch, like a menu. -->
-  <span v-else ref="trigger" class="inline-flex">
+  <span v-else ref="trigger" class="inline-flex" @wheel="onWheel">
     <UiIconButton
       :icon="icon"
       :label="t('player.volume')"
@@ -42,6 +42,7 @@
           class="fixed z-[70] flex items-center gap-2 rounded-[12px] border border-line-3 bg-surface py-1.5 pr-4 pl-1.5 shadow-float"
           :style="position"
           @keydown.esc.stop="close(true)"
+          @wheel="onWheel"
         >
           <UiIconButton
             :icon="icon"
@@ -76,6 +77,7 @@ import UiIconButton from '../ui/UiIconButton.vue'
 import { usePlayer } from '/src/model/player'
 import { popoverOrigin } from '/src/lib/motion'
 import { gainFromSlider, sliderFromGain, volumeIcon } from '/src/lib/volume'
+import { createVolumeWheel } from '/src/lib/volumeWheel'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -89,6 +91,7 @@ const props = defineProps({
 
 const player = usePlayer()
 const { t } = useI18n()
+const onWheel = createVolumeWheel(player)
 
 // The slider shows a position on the perceptual scale; the player keeps
 // the gain (lib/volume.js).
