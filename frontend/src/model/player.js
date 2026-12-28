@@ -5,7 +5,7 @@ import { ref, computed, watch } from 'vue'
 import { libraryOnly } from '/src/model/musicPolicy'
 
 import { normalizeTrack } from '/src/lib/library'
-import { SILENT_WAV, unlockAudio as unlockElement } from '/src/lib/audioUnlock'
+import { unlockAudio as unlockElement } from '/src/lib/audioUnlock'
 import { usePlayerPrefs } from '/src/model/playerPrefs'
 import { dbToGain } from '/src/lib/equalizer'
 import {
@@ -183,14 +183,7 @@ function createDeck() {
     updateMediaState()
   })
   deck.addEventListener('ended', () => {
-    // Keep the unlocked element, but don't leave its short silent clip
-    // available as a second timeline for the system media controls.
-    if (deck === spare && deck.src === SILENT_WAV) {
-      deck.removeAttribute('src')
-      deck.load()
-      return
-    }
-    if (overlap?.timer && spare === deck) finishOverlap()
+    if (overlap?.timer && spare === deck) completeOverlap()
     if (deck !== audio || unlocking) return
     onEnded()
   })
@@ -240,6 +233,20 @@ function finishOverlap() {
   spare.load()
   resetGain(incoming, 1)
   resetGain(outgoing, 1)
+}
+
+// On iOS the outgoing element ending can leave the system slider disabled.
+// Calling play on the already playing song gives it the controls without
+// restarting it. Never do this when a pause, seek or skip cancels the fade.
+function completeOverlap() {
+  finishOverlap()
+  if (
+    globalThis.navigator?.mediaSession &&
+    isIOS() &&
+    !audio.paused &&
+    !audio.ended
+  )
+    audio.play().then(updateMediaState, updateMediaState)
 }
 
 function canOverlap() {
@@ -343,7 +350,7 @@ async function maybeCrossfade() {
     outgoing.gain.linearRampToValueAtTime(scale * Math.cos(angle), at)
     incoming.gain.linearRampToValueAtTime(Math.sin(angle), at)
   }
-  transition.timer = setTimeout(finishOverlap, seconds * 1000 + 100)
+  transition.timer = setTimeout(completeOverlap, seconds * 1000 + 100)
   maybePrefetch()
 }
 
@@ -774,9 +781,11 @@ function prepareAudioSession() {
   if (!crossfade.value || spare || !navigator.userActivation?.isActive) return
   const deck = createDeck()
   spare = deck
-  deck.src = SILENT_WAV
-  deck.play().catch(() => {
-    if (spare === deck && deck.src === SILENT_WAV) spare = null
+  // Even a silent file can take over the lock screen if played unmuted.
+  unlockElement(deck, {
+    end(allowed) {
+      if (!allowed && spare === deck && !deck.src) spare = null
+    },
   })
 }
 

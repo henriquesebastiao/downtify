@@ -34,6 +34,7 @@ class Deck extends EventTarget {
     decks.push(this)
   }
   async play() {
+    this.lastStart = { muted: this.muted, src: this.src }
     this.paused = false
     this.dispatchEvent(new Event('play'))
   }
@@ -295,14 +296,67 @@ describe('automatic library crossfade', () => {
     vi.stubGlobal('navigator', { audioSession, userActivation })
     await enable()
     expect(audioSession.type).toBe('playback')
-    expect(decks[1].src).toMatch(/^data:audio/)
-    decks[1].dispatchEvent(new Event('ended'))
+    expect(decks[1].lastStart).toEqual({
+      muted: true,
+      src: expect.stringMatching(/^data:audio/),
+    })
+    expect(decks[1].paused).toBe(true)
     expect(decks[1].src).toBe('')
     userActivation.isActive = false
     decks[0].tick(97)
     await Promise.resolve()
     expect(player.getAudio()).toBe(decks[1])
     expect(decks[1].src).toContain('b.mp3')
+    expect(decks[1].muted).toBe(false)
+  })
+
+  it('retries a rejected spare unlock on the next play gesture', async () => {
+    vi.stubGlobal('navigator', {
+      audioSession: { type: 'auto' },
+      userActivation: { isActive: true },
+    })
+    vi.spyOn(Deck.prototype, 'play').mockRejectedValueOnce(new Error('blocked'))
+    await enable()
+    expect(decks[1].src).toBe('')
+    player.pause()
+    player.play()
+    await Promise.resolve()
+    expect(decks[2].lastStart.muted).toBe(true)
+    expect(decks[2].paused).toBe(true)
+    expect(decks[0].paused).toBe(false)
+  })
+
+  it('keeps the incoming song in control on iOS when the old one ends', async () => {
+    const { actions, session } = lockScreen()
+    await enable()
+    decks[0].tick(97)
+    await Promise.resolve()
+    await Promise.resolve()
+    const incoming = decks[1]
+    incoming.tick(3)
+    const play = vi.spyOn(incoming, 'play')
+    decks[0].dispatchEvent(new Event('ended'))
+    // The browser can report the outgoing pause after dispatching ended.
+    session.playbackState = 'paused'
+    await Promise.resolve()
+    expect(play).toHaveBeenCalledOnce()
+    expect(incoming.currentTime).toBe(3)
+    expect(session.playbackState).toBe('playing')
+    actions.seekto({ seekTime: 74 })
+    expect(incoming.currentTime).toBe(74)
+  })
+
+  it('does not reassert playback when the listener pauses during a fade', async () => {
+    const { actions } = lockScreen()
+    await enable()
+    decks[0].tick(97)
+    await Promise.resolve()
+    const play = vi.spyOn(decks[1], 'play')
+    actions.pause()
+    decks[0].dispatchEvent(new Event('ended'))
+    await Promise.resolve()
+    expect(play).not.toHaveBeenCalled()
+    expect(decks.every((deck) => deck.paused)).toBe(true)
   })
 
   it('allows silent remote controls and ends the overlap when another output joins', async () => {
