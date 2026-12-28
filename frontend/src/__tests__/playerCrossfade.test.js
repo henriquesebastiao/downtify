@@ -19,6 +19,7 @@ const decks = []
 class Deck extends EventTarget {
   duration = 100
   currentTime = 0
+  seekable = { length: 1 }
   paused = true
   input = {
     context: { currentTime: 0 },
@@ -77,20 +78,20 @@ describe('automatic library crossfade', () => {
     await Promise.resolve()
   }
 
-  function lockScreen() {
+  function lockScreen(userAgent = 'iPhone') {
     const actions = {}
     const session = {
       setPositionState: vi.fn(),
       setActionHandler: (action, handler) => (actions[action] = handler),
     }
-    vi.stubGlobal('navigator', { mediaSession: session, userAgent: 'iPhone' })
+    vi.stubGlobal('navigator', { mediaSession: session, userAgent })
     player.playList(['first.mp3', 'second.mp3', 'third.mp3'])
     decks[0].dispatchEvent(new Event('loadedmetadata'))
     return { actions, session }
   }
 
   it('publishes the seek action once the song has a usable timeline', async () => {
-    const { actions, session } = lockScreen()
+    const { actions, session } = lockScreen('desktop')
     await Promise.resolve()
     actions.nexttrack()
     await Promise.resolve()
@@ -108,6 +109,45 @@ describe('automatic library crossfade', () => {
     expect(decks[0].currentTime).toBe(56)
   })
 
+  it('adds iOS seeking when the active song advances into a seekable range', async () => {
+    const { actions, session } = lockScreen()
+    const deck = decks[0]
+    // WebKit can cache an unavailable command until the action set changes.
+    let enabled = false
+    const register = session.setActionHandler
+    session.setActionHandler = vi.fn((action, handler) => {
+      if (action === 'seekto' && !!actions[action] !== !!handler)
+        enabled = !!handler && deck.currentTime > 0 && deck.seekable.length > 0
+      register(action, handler)
+    })
+    await Promise.resolve()
+    expect(actions.seekto).toBeNull()
+    expect(actions.nexttrack).toBeTypeOf('function')
+    deck.tick(0)
+    deck.seekable.length = 0
+    deck.tick(0.1)
+    expect(actions.seekto).toBeNull()
+    deck.seekable.length = 1
+    deck.tick(0.4)
+    await Promise.resolve()
+    expect(enabled).toBe(true)
+    session.setActionHandler.mockClear()
+    deck.tick(1)
+    await Promise.resolve()
+    expect(session.setActionHandler).not.toHaveBeenCalled()
+    actions.seekto({ seekTime: 53.5 })
+    expect(deck.currentTime).toBe(53.5)
+    actions.nexttrack()
+    await Promise.resolve()
+    expect(actions.seekto).toBeNull()
+    deck.dispatchEvent(new Event('loadedmetadata'))
+    await Promise.resolve()
+    expect(actions.seekto).toBeNull()
+    deck.tick(0.2)
+    await Promise.resolve()
+    expect(enabled).toBe(true)
+  })
+
   it('lets the lock screen scrub and skip the active deck after a fade', async () => {
     const { actions, session } = lockScreen()
     await enable()
@@ -122,6 +162,8 @@ describe('automatic library crossfade', () => {
     await Promise.resolve()
     // WebKit can mark the whole session paused when the old deck stops.
     session.playbackState = 'paused'
+    decks[1].tick(0.5)
+    await Promise.resolve()
     actions.seekto({ seekTime: 71.5 })
     expect(decks[1].currentTime).toBe(71.5)
     expect(decks[0].paused).toBe(true)

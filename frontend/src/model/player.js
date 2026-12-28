@@ -156,6 +156,7 @@ function createDeck() {
     ) {
       duration.value = deck.duration
     }
+    if (waitingForSystemSeek && hasSeekablePlayback(deck)) updateSystemSeek()
     maybeCrossfade()
   })
   deck.addEventListener('progress', () => {
@@ -1169,6 +1170,13 @@ const upcoming = computed(() => {
 })
 
 // ── Media Session (lock screen / headset / keyboard media keys) ──────
+function isIOS() {
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  )
+}
+
 function updateMediaSession(track) {
   if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
     return
@@ -1199,10 +1207,7 @@ function updateMediaSession(track) {
   }
   // iOS can show time jumps in place of previous/next. Keep the track
   // buttons for music and use the system timeline for absolute seeking.
-  const preferTracks =
-    !track.podcastEpisodeId &&
-    (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+  const preferTracks = !track.podcastEpisodeId && isIOS()
   const handlers = {
     play: userPlay,
     pause: userPause,
@@ -1261,21 +1266,38 @@ function seekFromSystem({ seekTime }) {
   if (Number.isFinite(seekTime) && shownDuration.value > 0) userSeek(seekTime)
 }
 
-// Publish seekto after the position. A track change can precede its metadata
-// and the system may already have seen a player without a seekable duration.
+// WebKit can cache a disabled seek command if it arrives before playback
+// starts (webkit.org/b/326021). Repeating the same handler won't change
+// the command set. Add it on the first seekable tick of the active song.
+let waitingForSystemSeek = false
+
+function hasSeekablePlayback(deck) {
+  return deck.currentTime > 0 && !deck.seeking && deck.seekable.length > 0
+}
+
 function updateSystemSeek() {
   const session = globalThis.navigator?.mediaSession
   if (!session) return
   const total = shownDuration.value
   const ready = shownTrack.value && Number.isFinite(total) && total > 0
+  waitingForSystemSeek =
+    ready &&
+    isIOS() &&
+    !remote.value &&
+    librarySong(shownTrack.value) &&
+    !audio.paused &&
+    !hasSeekablePlayback(audio)
   try {
-    session.setActionHandler('seekto', ready ? seekFromSystem : null)
+    session.setActionHandler(
+      'seekto',
+      ready && !waitingForSystemSeek ? seekFromSystem : null
+    )
   } catch {
     // Some browsers support track buttons but not absolute seeking.
   }
 }
 
-watch([shownTrack, shownDuration], updateSystemSeek)
+watch([shownTrack, shownDuration, shownPlaying], updateSystemSeek)
 
 // Switched on mid-song: level the current one too (the equalizer ramps
 // to it), instead of waiting for the next.
