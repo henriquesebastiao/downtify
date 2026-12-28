@@ -3150,6 +3150,16 @@ export default {
     slskdSearchLimit: 'Keresések 220 másodpercenként',
     slskdSearchLimitHint:
       'Hány Soulseek-keresés indulhat 220 másodpercen belül, az összes letöltésre és karbantartási feladatra együtt. A Soulseek körülbelül 30 percre kizárhatja a túl sokat kereső fiókot. A korláton felüli számok kivárják a sorukat. A 0 azt jelenti, hogy nincs korlát.',
+    slskdBusyRetries: 'Újrapróbálkozások, ha az slskd elfoglalt',
+    slskdBusyRetriesHint:
+      'Az slskd egyszerre csak egy új keresést fogad, a többit közben elutasítja. Az elutasított keresés legfeljebb ennyiszer ismétlődik. Ha az slskd még mindig elfoglalt, a szám vár; nem kerül másik forráshoz. A 0 az első elutasításnál feladja.',
+    slskdBusyWait: 'Első várakozás, ha az slskd elfoglalt (másodperc)',
+    slskdBusyWaitHint:
+      'Elutasítás után minden keresés ennyit vár, minden további után kétszer annyit. Ha az slskd hosszabb időt ad meg, az számít.',
+    slskdBusyWaitMax:
+      'Leghosszabb várakozás, ha az slskd elfoglalt (másodperc)',
+    slskdBusyWaitMaxHint:
+      'Két próbálkozás között a várakozás sosem lesz ennél hosszabb. A futó letöltések közben folytatódnak.',
     slskdOutagePause: 'Letöltések szüneteltetése, ha az slskd nem működik',
     slskdOutagePauseHint:
       'Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (offline, vagy le van vágva a Soulseek hálózatról), a sor szünetel ahelyett, hogy a YouTube-ról töltené le őket, és az értesítési csatornák értesülnek róla. Magától folytatódik, amint az slskd visszatér. A 0 kikapcsolja.',
@@ -4771,6 +4781,8 @@ export default {
     errors: {
       slskd_off: 'A Soulseek (slskd) ki van kapcsolva vagy nincs beállítva.',
       slskd_unreachable: 'A Soulseek (slskd) nem válaszolt.',
+      slskd_busy:
+        'A Soulseek (slskd) túl elfoglalt az új keresésekhez. Próbáld újra néhány perc múlva.',
       no_tags: 'A fájlnak nincs címe vagy előadója, amire keresni lehetne.',
       search_failed: 'A keresés sikertelen.',
       search_again: 'Keress újra: ez a találat már nem ismert.',
@@ -4839,6 +4851,7 @@ export default {
     emptyHint:
       'Nyomd meg az Indítást: a Downtify először átnézi a könyvtárat, aztán nekiáll a feljavításnak.',
     stopped: {
+      busy: 'Leállt: az slskd túl elfoglalt volt az új keresésekhez. A számok továbbra is várnak; indítsd el újra később.',
       unreachable:
         'Leállt: a Downtify nem érte el az slskd-t. Ellenőrizd, hogy fut-e, majd nyomd meg az Indítást.',
       offline:

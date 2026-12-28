@@ -88,6 +88,9 @@ from downtify.sources.slskd import (
     normalize_slskd_quality,
 )
 from downtify.sources.slskd import take_miss as take_slskd_miss
+from downtify.sources.slskd import wait_until_not_busy as wait_for_slskd
+from downtify.sources.slskd_search_limit import SlskdBusyError, busy_policy
+from downtify.sources.slskd_search_limit import limit_of as search_limit_of
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.sources.ytdlp import runtime as ytdlp_runtime
 from downtify.sources.ytdlp.cookie_refresh import note_ytdlp_message
@@ -1063,6 +1066,11 @@ ATTEMPT_FAILED = 'failed'  # picked, then fetching or saving it failed
 ATTEMPT_REJECTED = 'rejected'  # saved, then refused by a later check
 
 
+#: How often one download is tried while slskd takes no searches
+#: (:class:`SlskdBusyError`), waiting in between, before it fails.
+_BUSY_ROUNDS = 3
+
+
 def _note_attempt(
     provider: str, result: str, reason: str = '', detail: str = ''
 ) -> None:
@@ -1255,6 +1263,10 @@ class Downloader:
                 raw.get('search_poll_seconds'), 15, 1, 3600
             ),
             'download_attempts': _int(raw.get('download_attempts'), 5, 1, 100),
+            'search_limit': search_limit_of(raw),
+            'busy_retries': busy_policy(raw).retries,
+            'busy_wait_seconds': busy_policy(raw).wait,
+            'busy_wait_max_seconds': busy_policy(raw).longest,
             'poll_interval_seconds': _int(
                 raw.get('poll_interval_seconds'), 5, 1, 3600
             ),
@@ -2116,6 +2128,9 @@ class Downloader:
         file of the same name and isn't as good leaves that file as it is
         and returns its name (see :meth:`_keep_if_worse`).
 
+        While slskd is too busy to take searches the song waits and is
+        tried again (see :meth:`_download_unless_busy`).
+
         However it ends, :attr:`on_outcome` hears of it.
         """
 
@@ -2130,9 +2145,12 @@ class Downloader:
         _ATTEMPTS.chosen = None
 
         try:
-            if cancel_check:
-                return self._download(song, progress, subdir, cancel_check)
-            return self._download(song, progress_cb, subdir)
+            return self._download_unless_busy(
+                song,
+                progress if cancel_check else progress_cb,
+                subdir,
+                cancel_check,
+            )
         except DownloadPolicyBlocked:
             raise
         except Exception as exc:
@@ -2150,6 +2168,39 @@ class Downloader:
         finally:
             _ATTEMPTS.value = None
             _ATTEMPTS.chosen = None
+
+    def _download_unless_busy(
+        self,
+        song: dict[str, Any],
+        progress_cb: Optional[ProgressCallback],
+        subdir: Optional[str],
+        cancel_check=None,
+    ) -> str:
+        """:meth:`_download`, again after a wait when slskd was too busy
+        to take the song's searches. It was not searched for, so the next
+        source isn't asked and no miss is recorded. The wait holds none of
+        slskd's parallel slots: running transfers and songs that already
+        have their files go on."""
+
+        args = (cancel_check,) if cancel_check else ()
+        for left in reversed(range(_BUSY_ROUNDS)):
+            try:
+                return self._download(song, progress_cb, subdir, *args)
+            except SlskdBusyError:
+                if not left:
+                    raise
+                logger.info(
+                    'slskd: too busy to search for {!r}; trying the song '
+                    'again later ({} left)',
+                    song.get('name'),
+                    left,
+                )
+                _ATTEMPTS.value = []
+                _report(
+                    progress_cb, 0.0, 'slskd · busy, waiting to search', 'slskd'
+                )
+                wait_for_slskd(cancel_check)
+        raise AssertionError('unreachable')
 
     def _download(
         self,

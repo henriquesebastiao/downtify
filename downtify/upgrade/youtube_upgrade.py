@@ -80,6 +80,7 @@ YOUTUBE_REAL_KBPS = 128
 _STOP_CODES = {
     'slskd_unreachable': 'unreachable',
     'slskd_off': 'not_configured',
+    'slskd_busy': 'busy',
 }
 #: slskd's error codes renamed for the store.
 _FAIL_CODES = {

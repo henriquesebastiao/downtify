@@ -129,6 +129,8 @@ O servidor do Soulseek pode bloquear por cerca de 30 minutos uma conta que busca
 
 **Buscas a cada 220 segundos** (Configurações → Fontes de áudio → slskd, `34` por padrão) é quantas buscas o Downtify inicia nesse tempo, somando todos os downloads, monitoramentos e tarefas de manutenção. Uma música acima do limite mostra **waiting to search** até chegar a sua vez; ela não vai para a próxima fonte, e a espera não conta no limite de tempo dela. Lotes grandes demoram mais assim. `0` desativa o limite. Buscas feitas no próprio slskd, ou por outro programa que o usa, não são contadas: diminua o número se houver alguma.
 
+O slskd aceita uma nova busca por vez e recusa as outras enquanto isso (HTTP 429). Por isso, o Downtify entrega as buscas uma a uma. Se mesmo assim o slskd recusar uma, todas as buscas do Downtify esperam, o dobro após cada recusa ou o tempo que o slskd pedir. Os downloads em andamento continuam. Uma música cuja busca é recusada vezes demais espera e é tentada até mais duas vezes; depois falha e pode ser tentada de novo. Ela não vai para a próxima fonte nem conta para **Pausar os downloads quando o slskd cair**. O número de tentativas e as esperas ficam abaixo do limite de buscas.
+
 ### Deixar os arquivos no lugar
 
 Com **Deixar os arquivos do slskd no lugar** ligado (o padrão), o arquivo baixado fica na pasta do slskd: o Downtify grava nele ali mesmo os metadados, a capa e a letra e o registra na biblioteca com um caminho `slskd/…`. A Biblioteca, o player e os arquivos M3U usam esse caminho, e ele é servido por `/media/slskd/…`.

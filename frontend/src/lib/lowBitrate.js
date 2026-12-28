@@ -14,6 +14,7 @@ export const ACTIVE = new Set(['queued', 'downloading', 'replacing'])
 export const ERROR_CODES = new Set([
   'slskd_off',
   'slskd_unreachable',
+  'slskd_busy',
   'no_tags',
   'search_failed',
   'search_again',

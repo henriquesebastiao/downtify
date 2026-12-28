@@ -3116,6 +3116,15 @@ export default {
     slskdSearchLimit: '220 saniyedeki arama sayısı',
     slskdSearchLimitHint:
       'Tüm indirmeler ve bakım işleri birlikte, 220 saniye içinde kaç Soulseek araması başlayabileceği. Soulseek çok fazla arama yapan bir hesabı yaklaşık 30 dakika engelleyebilir. Sınırı aşan parçalar sırasını bekler. 0 sınır yok demektir.',
+    slskdBusyRetries: 'slskd meşgulken yeniden denemeler',
+    slskdBusyRetriesHint:
+      'slskd aynı anda tek bir yeni arama kabul eder ve bu sırada diğerlerini reddeder. Reddedilen arama en fazla bu kadar kez yinelenir. slskd hâlâ meşgulse parça bekler; başka bir kaynağa gönderilmez. 0 ilk redde vazgeçer.',
+    slskdBusyWait: 'slskd meşgulken ilk bekleme (saniye)',
+    slskdBusyWaitHint:
+      'Bir retten sonra tüm aramalar bu kadar, sonraki her retten sonra iki katı bekler. slskd daha uzun bir süre bildirirse o geçerlidir.',
+    slskdBusyWaitMax: 'slskd meşgulken en uzun bekleme (saniye)',
+    slskdBusyWaitMaxHint:
+      'İki deneme arasındaki bekleme bunu hiç aşmaz. Süren indirmeler bu sırada devam eder.',
     slskdOutagePause: 'slskd çalışmadığında indirmeleri duraklat',
     slskdOutagePauseHint:
       'slskd’nin arayamadığı (çevrimdışı ya da Soulseek ağından kopuk) bu kadar parça art arda gelince, kuyruk bunları YouTube’dan indirmek yerine duraklar ve bildirim kanallarına haber verilir. slskd geri gelince kendiliğinden devam eder. 0 bunu kapatır.',
@@ -4731,6 +4740,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek (slskd) kapalı veya kurulu değil.',
       slskd_unreachable: 'Soulseek (slskd) yanıt vermedi.',
+      slskd_busy:
+        'Soulseek (slskd) yeni aramalar için fazla meşgul. Birkaç dakika sonra yeniden dene.',
       no_tags: 'Dosyada aranacak başlık veya sanatçı yok.',
       search_failed: 'Arama başarısız oldu.',
       search_again: 'Yeniden ara: bu sonuç artık bilinmiyor.',
@@ -4799,6 +4810,7 @@ export default {
     emptyHint:
       'Başlat’a bas: Downtify önce kitaplığı tarar, sonra iyileştirmeye başlar.',
     stopped: {
+      busy: 'Durduruldu: slskd yeni aramalar için fazla meşguldü. Parçalar hâlâ bekliyor; daha sonra yeniden başlat.',
       unreachable:
         'Durdu: Downtify slskd’ye ulaşamadı. Çalıştığını kontrol et, sonra Başlat’a bas.',
       offline:

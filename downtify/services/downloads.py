@@ -80,6 +80,7 @@ from downtify.sources import providers, slskd_outage
 from downtify.sources.slskd import (
     SlskdClient,
 )
+from downtify.sources.slskd_search_limit import SlskdBusyError
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
 
 
@@ -1084,7 +1085,13 @@ async def _run_download_locked(
                 await asyncio.sleep(delay_seconds)
     except Exception as exc:
         if isinstance(
-            exc, (NoAudioMatchError, TrackTooLongError, QuotaExceededError)
+            exc,
+            (
+                NoAudioMatchError,
+                TrackTooLongError,
+                QuotaExceededError,
+                SlskdBusyError,
+            ),
         ):
             # An expected outcome, not a crash: no traceback in the log.
             logger.warning('{} ({})', exc, song_id)

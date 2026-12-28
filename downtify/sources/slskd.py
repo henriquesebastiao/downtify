@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
-import random
 import re
 import threading
 import time
@@ -29,6 +28,7 @@ from downtify.sources.quality_ladder import (
     order_for_step,
     steps,
 )
+from downtify.sources.slskd_search_limit import SlskdBusyError
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -59,12 +59,7 @@ HARDER_SEARCH: dict[str, int] = {
     'responseLimit': 200,
 }
 
-#: slskd takes one new search at a time and answers HTTP 429 to one that
-#: arrives meanwhile (another download's, or another program's). It is free
-#: again within moments, so the search is asked for again this many times,
-#: this long apart (times 0.5 to 1.5, so two don't stay in step).
-_BUSY_SEARCH_TRIES = 10
-_BUSY_SEARCH_SECONDS = 0.5
+#: slskd's answer to a search while it is still starting another one.
 _HTTP_TOO_MANY = 429
 
 #: A search waiting for its turn looks again at least this often.
@@ -443,6 +438,49 @@ def normalize_slskd_quality(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@contextlib.contextmanager
+def _one_at_a_time(
+    lock: threading.Lock, cancel_check: Optional[Callable[[], None]]
+) -> Iterator[None]:
+    """Hold *lock*. *cancel_check* raising ends the wait for it."""
+
+    while not lock.acquire(timeout=-1 if cancel_check is None else 1.0):
+        cancel_check()
+    try:
+        yield
+    finally:
+        lock.release()
+
+
+def start_search(
+    client: SlskdClient,
+    query: str,
+    cancel_check: Optional[Callable[[], None]] = None,
+    **options: Any,
+) -> tuple[str, float]:
+    """:meth:`SlskdClient.start_search`: the search's id (``''`` when it
+    didn't start) and the seconds it waited for slskd to take it, for the
+    caller to add to its deadline."""
+
+    if cancel_check is not None:
+        options['cancel_check'] = cancel_check
+    search_id = client.start_search(query, **options) or ''
+    return search_id, float(getattr(client, 'search_waited', 0.0) or 0.0)
+
+
+def wait_until_not_busy(
+    cancel_check: Optional[Callable[[], None]] = None,
+) -> None:
+    """Wait out the time slskd takes no searches (see
+    :data:`downtify.sources.slskd_search_limit.gate`)."""
+
+    while True:
+        wait = slskd_search_limit.gate.wait_left(time.monotonic())
+        if not wait:
+            return
+        _poll_sleep(min(wait, _SEARCH_TURN_CHECK_SECONDS), cancel_check)
+
+
 def wait_for_search_turn(
     settings: dict[str, Any],
     cancel_check: Optional[Callable[[], None]] = None,
@@ -512,6 +550,10 @@ class SlskdClient:
         #: Set by :meth:`wait_search_complete`: the last search finished
         #: with no free files (rather than timing out).
         self.last_search_empty = False
+        #: Set by :meth:`start_search`: the seconds the last search waited
+        #: for slskd to take it.
+        self.search_waited = 0.0
+        self.busy_policy = slskd_search_limit.busy_policy(settings)
         self.session = httpx.Client(follow_redirects=True)
         if self.api_key:
             self.session.headers.update({'X-API-Key': self.api_key})
@@ -575,13 +617,22 @@ class SlskdClient:
         return resp.json()
 
     def start_search(
-        self, query: str, *, harder: bool = False
+        self,
+        query: str,
+        *,
+        harder: bool = False,
+        cancel_check: Optional[Callable[[], None]] = None,
     ) -> Optional[str]:
         """Start a search for *query*; its id, or ``None``. A *harder*
         search runs longer and accepts more answers than slskd's
-        defaults (see :data:`HARDER_SEARCH`). Asked again while slskd is
-        busy taking another one. The caller waits for the search's turn
-        first (:func:`wait_for_search_turn`)."""
+        defaults (see :data:`HARDER_SEARCH`). The caller waits for the
+        search's turn first (:func:`wait_for_search_turn`).
+
+        A search slskd refuses as one too many is asked again
+        (:data:`downtify.sources.slskd_search_limit.gate`), and
+        :attr:`search_waited` has the seconds that took, for the caller's
+        deadline. Raises :class:`SlskdBusyError` when slskd goes on
+        refusing: other spellings would only be refused too."""
 
         body: dict[str, Any] = {
             'searchText': query,
@@ -591,30 +642,97 @@ class SlskdClient:
         }
         if harder:
             body.update(HARDER_SEARCH)
-        for left in reversed(range(_BUSY_SEARCH_TRIES)):
-            try:
-                data = self._request(
-                    'POST', '/api/v0/searches', json_body=body
-                )
-                break
-            except Exception as exc:
-                if (
-                    left
-                    and isinstance(exc, httpx.HTTPStatusError)
-                    and exc.response.status_code == _HTTP_TOO_MANY
-                ):
-                    time.sleep(_BUSY_SEARCH_SECONDS * random.uniform(0.5, 1.5))
-                    continue
-                logger.info(
-                    'slskd: search POST failed q={!r} err={}', query[:120], exc
-                )
-                return None
+        data = self._post_search(body, cancel_check)
         if isinstance(data, dict):
             for key in ('id', 'searchId'):
                 raw = data.get(key)
                 if isinstance(raw, (int, str)) and str(raw).strip():
                     return str(raw).strip()
         return None
+
+    def _post_search(
+        self,
+        body: dict[str, Any],
+        cancel_check: Optional[Callable[[], None]],
+    ) -> Any:
+        """Hand a search to slskd, one at a time for the whole process;
+        its answer, or ``None`` when it failed."""
+
+        gate = slskd_search_limit.gate
+        policy = self.busy_policy
+        query = str(body['searchText'])[:120]
+        began = time.monotonic()
+        self.search_waited = 0.0
+        refusals_before = gate.refusals
+        while True:
+            with _one_at_a_time(gate.posting, cancel_check):
+                # Looked at with the lock held: the search before this one
+                # may just have been refused.
+                wait = gate.wait_left(time.monotonic())
+                if not wait:
+                    # Not the time slskd takes to answer: that is the
+                    # download's own, as for every other request.
+                    self.search_waited = time.monotonic() - began
+                    try:
+                        data = self._request(
+                            'POST', '/api/v0/searches', json_body=body
+                        )
+                    except Exception as exc:
+                        response = getattr(exc, 'response', None)
+                        if (
+                            not isinstance(exc, httpx.HTTPStatusError)
+                            or response.status_code != _HTTP_TOO_MANY
+                        ):
+                            logger.info(
+                                'slskd: search POST failed q={!r} err={}',
+                                query,
+                                exc,
+                            )
+                            return None
+                        wait = gate.refused(
+                            time.monotonic(),
+                            policy,
+                            slskd_search_limit.retry_after_seconds(
+                                response.headers.get('Retry-After')
+                            ),
+                        )
+                        logger.warning(
+                            'slskd: busy, refused a search (HTTP 429); all '
+                            'searches wait {:.1f}s q={!r}',
+                            wait,
+                            query,
+                        )
+                    else:
+                        if gate.refusals != refusals_before:
+                            # Its turn counts from now, not from when
+                            # slskd first refused it.
+                            turns = slskd_search_limit.limit
+                            turns.give_back()
+                            turns.take(0, time.monotonic())
+                        refused = gate.accepted()
+                        if refused:
+                            logger.info(
+                                'slskd: takes searches again after {} '
+                                'refusals q={!r}',
+                                refused,
+                                query,
+                            )
+                        return data
+            refusals = gate.refusals - refusals_before
+            # A Retry-After far beyond the longest wait isn't sat out
+            # here, where the song holds one of slskd's slots.
+            if refusals > policy.retries or wait > policy.longest:
+                slskd_search_limit.limit.give_back()
+                logger.warning(
+                    'slskd: still busy after {} refusals, search put off '
+                    'q={!r}',
+                    refusals,
+                    query,
+                )
+                raise SlskdBusyError(
+                    'slskd is busy and takes no new searches right now'
+                )
+            _poll_sleep(wait, cancel_check)
 
     def wait_search_complete(
         self,
@@ -2548,7 +2666,11 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
     ``later_sources=False`` (slskd is the last source) it then also tries
     the backup bands. ``step='backup'`` starts no search: it tries the
     backup bands of *pool*, which a main step filled. Without a ladder
-    the old picker and its rules apply."""
+    the old picker and its rules apply.
+
+    Raises :class:`SlskdBusyError` when slskd takes no searches: the song
+    wasn't looked for, so that is no miss, and no reason to use another
+    source."""
 
     _miss.value = None
     if cancel_check:
@@ -2921,7 +3043,8 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                 )
                 report(8.0, 'searching')
                 ran.append(query)
-                search_id = client.start_search(query) or ''
+                search_id, waited = start_search(client, query, cancel_check)
+                deadline += waited
                 if not search_id:
                     _missed('search_failed')
                     continue
@@ -3099,7 +3222,10 @@ def _search_harder(  # noqa: PLR0913  # one call site, all keyword
             lambda: report(8.0, 'waiting to search'),
         )
         report(8.0, 'searching harder')
-        search_id = client.start_search(query, harder=True) or ''
+        search_id, busy = start_search(
+            client, query, cancel_check, harder=True
+        )
+        waited += busy
         if not search_id:
             _missed('search_failed')
             continue

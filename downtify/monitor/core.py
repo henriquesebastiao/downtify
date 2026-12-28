@@ -88,6 +88,7 @@ from downtify.playlists.catalog import PlaylistCatalog
 from downtify.playlists.hidden import HiddenSongs, PlaylistHiddenSongs
 from downtify.playlists.spotify_cache import PlaylistSpotifyCache
 from downtify.sources import providers
+from downtify.sources.slskd_search_limit import SlskdBusyError
 from downtify.tagging.cover_cache import CoverArtCache
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
@@ -1972,8 +1973,12 @@ def _record_failure(
     song: dict[str, Any],
     error: BaseException,
 ) -> None:
-    """Best effort: a failure that can't be recorded is only logged."""
+    """Best effort: a failure that can't be recorded is only logged. A
+    song slskd was too busy to search for is none: it stays new, for the
+    next check."""
 
+    if isinstance(error, SlskdBusyError):
+        return
     try:
         db.history.record_failure(playlist_id, song, str(error))
     except Exception:

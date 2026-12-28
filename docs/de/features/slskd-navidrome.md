@@ -129,6 +129,8 @@ Der Soulseek-Server kann ein Konto, das zu viel sucht, für etwa 30 Minuten auss
 
 **Suchen pro 220 Sekunden** (Einstellungen → Audioquellen → slskd, Standard `34`) legt fest, wie viele Suchen Downtify in dieser Zeit startet, für alle Downloads, Beobachtungen und Wartungsaufgaben zusammen. Ein Titel über dem Limit zeigt **waiting to search**, bis er an der Reihe ist; er geht nicht an die nächste Quelle, und die Wartezeit zählt nicht zu seinem Zeitlimit. Große Mengen dauern so länger. `0` schaltet das Limit aus. Suchen in slskd selbst oder durch ein anderes Programm, das es nutzt, werden nicht mitgezählt: Verringern Sie die Zahl, wenn es solche gibt.
 
+slskd nimmt immer nur eine neue Suche auf einmal an und lehnt andere solange ab (HTTP 429). Downtify übergibt seine Suchen deshalb nacheinander. Lehnt slskd trotzdem eine ab, warten alle Suchen von Downtify, nach jeder Ablehnung doppelt so lange oder so lange, wie slskd es verlangt. Laufende Downloads gehen weiter. Ein Titel, dessen Suche zu oft abgelehnt wird, wartet und wird noch bis zu zweimal versucht; danach schlägt er fehl und kann wiederholt werden. Er geht nicht an die nächste Quelle und zählt nicht für **Downloads pausieren, wenn slskd ausfällt**. Die Zahl der Versuche und die Wartezeiten stehen unter dem Suchlimit.
+
 ### Dateien an Ort und Stelle lassen
 
 Ist **slskd-Dateien an Ort und Stelle lassen** an (Standard), bleibt die heruntergeladene Datei im slskd-Ordner: Downtify schreibt Metadaten, Cover und Songtext direkt dort hinein und registriert sie in der Bibliothek unter einem `slskd/…`-Pfad. Bibliothek, Player und M3U-Dateien nutzen diesen Pfad, und er wird über `/media/slskd/…` ausgeliefert.

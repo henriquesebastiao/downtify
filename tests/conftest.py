@@ -45,6 +45,7 @@ def _no_searches_counted():
     for the searches of the ones before it."""
 
     slskd_search_limit.limit.reset()
+    slskd_search_limit.gate.reset()
 
 
 @pytest.fixture(autouse=True)

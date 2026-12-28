@@ -3170,6 +3170,15 @@ export default {
     slskdSearchLimit: 'Búsquedas cada 220 segundos',
     slskdSearchLimitHint:
       'Cuántas búsquedas de Soulseek pueden empezar en 220 segundos, sumando todas las descargas y tareas de mantenimiento. Soulseek puede bloquear durante unos 30 minutos una cuenta que busca demasiado. Las canciones que superan el límite esperan su turno. 0 significa sin límite.',
+    slskdBusyRetries: 'Reintentos cuando slskd está ocupado',
+    slskdBusyRetriesHint:
+      'slskd acepta una sola búsqueda nueva a la vez y rechaza las demás mientras tanto. Una búsqueda rechazada se repite hasta este número de veces. Si slskd sigue ocupado, la canción espera; no pasa a otra fuente. 0 abandona al primer rechazo.',
+    slskdBusyWait: 'Primera espera cuando slskd está ocupado (segundos)',
+    slskdBusyWaitHint:
+      'Todas las búsquedas esperan este tiempo tras un rechazo, y el doble tras cada uno más. Si slskd indica un tiempo mayor, se usa ese.',
+    slskdBusyWaitMax: 'Espera máxima cuando slskd está ocupado (segundos)',
+    slskdBusyWaitMaxHint:
+      'La espera entre dos intentos nunca supera este valor. Las descargas en curso continúan mientras tanto.',
     slskdOutagePause: 'Pausar las descargas cuando slskd no funciona',
     slskdOutagePauseHint:
       'Tras esta cantidad de canciones seguidas que slskd no pudo buscar (desconectado o fuera de la red Soulseek), la cola se pausa en lugar de bajarlas de YouTube, y se avisa a los canales de notificación. Se reanuda sola cuando slskd vuelve. 0 lo desactiva.',
@@ -4792,6 +4801,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek (slskd) está desactivado o sin configurar.',
       slskd_unreachable: 'Soulseek (slskd) no respondió.',
+      slskd_busy:
+        'Soulseek (slskd) está demasiado ocupado para nuevas búsquedas. Inténtalo de nuevo en unos minutos.',
       no_tags: 'El archivo no tiene título ni artista que buscar.',
       search_failed: 'La búsqueda falló.',
       search_again: 'Busca de nuevo: ese resultado ya no se conoce.',
@@ -4861,6 +4872,7 @@ export default {
     emptyHint:
       'Pulsa Iniciar: Downtify revisa primero la biblioteca y luego empieza a mejorar.',
     stopped: {
+      busy: 'Detenido: slskd estaba demasiado ocupado para nuevas búsquedas. Las canciones siguen en espera; pulsa Iniciar más tarde.',
       unreachable:
         'Detenido: Downtify no pudo conectar con slskd. Comprueba que esté funcionando y pulsa Iniciar.',
       offline:

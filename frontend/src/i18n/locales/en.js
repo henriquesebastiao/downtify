@@ -2578,6 +2578,15 @@ export default {
     slskdSearchLimit: 'Searches per 220 seconds',
     slskdSearchLimitHint:
       'How many Soulseek searches may start within 220 seconds, for all downloads and maintenance jobs together. Soulseek can cut off an account that searches too much, for about 30 minutes. Songs over the limit wait for their turn. 0 means no limit.',
+    slskdBusyRetries: 'Tries again when slskd is busy',
+    slskdBusyRetriesHint:
+      'slskd takes one new search at a time and refuses others meanwhile. A refused search is asked again up to this many times. If slskd is still busy, the song waits; it isn’t sent to another source. 0 gives up at the first refusal.',
+    slskdBusyWait: 'First wait when slskd is busy (seconds)',
+    slskdBusyWaitHint:
+      'All searches wait this long after a refusal, and twice as long after each further one. If slskd names a longer time, that is used.',
+    slskdBusyWaitMax: 'Longest wait when slskd is busy (seconds)',
+    slskdBusyWaitMaxHint:
+      'The wait between two tries never grows past this. Running downloads go on meanwhile.',
     slskdOutagePause: 'Pause downloads when slskd is down',
     slskdOutagePauseHint:
       'After this many songs in a row that slskd could not search for (offline, or cut off from the Soulseek network), the queue pauses instead of fetching them from YouTube, and the notification channels hear about it. It resumes by itself once slskd is back. 0 turns this off.',
@@ -4668,6 +4677,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek (slskd) is off or not set up.',
       slskd_unreachable: 'Soulseek (slskd) didn’t answer.',
+      slskd_busy:
+        'Soulseek (slskd) is too busy for new searches. Try again in a few minutes.',
       no_tags: 'The file has no title or artist to search for.',
       search_failed: 'The search failed.',
       search_again: 'Search again: that result is no longer known.',
@@ -4736,6 +4747,7 @@ export default {
     emptyHint:
       'Press Start: Downtify looks through the library first, then starts upgrading.',
     stopped: {
+      busy: 'Stopped: slskd was too busy for new searches. The songs are still waiting; press Start again later.',
       unreachable:
         'Stopped: Downtify couldn’t reach slskd. Check that it runs, then press Start.',
       offline:

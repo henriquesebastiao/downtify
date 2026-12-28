@@ -242,7 +242,8 @@ def test_a_search_refused_as_busy_is_asked_again(monkeypatch, clock):
 
 def test_a_search_refused_as_busy_forever_gives_up(monkeypatch, clock):
     client, asked = _refusing(monkeypatch, [429] * 1000)
-    assert client.start_search('a b') is None
+    with pytest.raises(slskd.SlskdBusyError):
+        client.start_search('a b')
     assert 1 < len(asked) < 50
 
 

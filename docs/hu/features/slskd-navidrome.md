@@ -129,6 +129,8 @@ A Soulseek szerver körülbelül 30 percre kizárhatja a túl sokat kereső fió
 
 A **Keresések 220 másodpercenként** (Beállítások → Hangforrások → slskd, alapértelmezés: `34`) azt adja meg, hány keresést indít a Downtify ennyi idő alatt, az összes letöltésre, figyelésre és karbantartási feladatra együtt. A korláton felüli szám a **waiting to search** szöveget mutatja, amíg sorra nem kerül; nem megy tovább a következő forráshoz, és a várakozás nem számít bele az időkorlátjába. A nagy adagok így tovább tartanak. A `0` kikapcsolja a korlátot. A magában az slskd-ben vagy más, azt használó programban indított keresések nem számítanak bele: ha vannak ilyenek, csökkentse a számot.
 
+Az slskd egyszerre csak egy új keresést fogad, a többit közben elutasítja (HTTP 429). A Downtify ezért egyenként adja át a kereséseit. Ha az slskd mégis elutasít egyet, a Downtify összes keresése vár, minden elutasítás után kétszer annyit, vagy ameddig az slskd kéri. A futó letöltések folytatódnak. Az a szám, amelynek keresését túl sokszor utasítják el, vár, és legfeljebb még kétszer próbálkozik; ezután sikertelen lesz, és újra lehet próbálni. Nem kerül a következő forráshoz, és nem számít bele ebbe: **Letöltések szüneteltetése, ha az slskd nem működik**. A próbálkozások száma és a várakozások a keresési korlát alatt állíthatók be.
+
 ### Fájlok helyben hagyása
 
 Ha a **slskd-fájlok helyben hagyása** be van kapcsolva (alapértelmezés), a letöltött fájl a slskd mappájában marad: a Downtify ott helyben beleírja a metaadatokat, a borítót és a dalszöveget, és `slskd/…` útvonallal regisztrálja a könyvtárban. A Könyvtár, a lejátszó és az M3U-fájlok ezt az útvonalat használják, és a `/media/slskd/…` útvonalon szolgálódik ki.

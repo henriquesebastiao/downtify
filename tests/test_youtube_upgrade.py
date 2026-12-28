@@ -256,7 +256,7 @@ class FakeClient:
     def server_state(self):
         return {'state': 'Connected, LoggedIn', 'isLoggedIn': self.logged_in}
 
-    def start_search(self, query):
+    def start_search(self, query, **kwargs):
         self.searches += 1
         return f'search-{self.searches}'
 

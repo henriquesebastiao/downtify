@@ -3212,6 +3212,16 @@ export default {
     slskdSearchLimit: 'Suchen pro 220 Sekunden',
     slskdSearchLimitHint:
       'Wie viele Soulseek-Suchen innerhalb von 220 Sekunden starten dürfen, für alle Downloads und Wartungsaufgaben zusammen. Soulseek kann ein Konto, das zu viel sucht, für etwa 30 Minuten aussperren. Titel über dem Limit warten, bis sie an der Reihe sind. 0 bedeutet kein Limit.',
+    slskdBusyRetries: 'Neue Versuche, wenn slskd beschäftigt ist',
+    slskdBusyRetriesHint:
+      'slskd nimmt immer nur eine neue Suche auf einmal an und lehnt andere solange ab. Eine abgelehnte Suche wird bis zu so oft wiederholt. Ist slskd dann noch beschäftigt, wartet der Titel; er geht nicht an eine andere Quelle. 0 gibt bei der ersten Ablehnung auf.',
+    slskdBusyWait: 'Erste Wartezeit, wenn slskd beschäftigt ist (Sekunden)',
+    slskdBusyWaitHint:
+      'So lange warten alle Suchen nach einer Ablehnung, nach jeder weiteren doppelt so lange. Nennt slskd eine längere Zeit, gilt diese.',
+    slskdBusyWaitMax:
+      'Längste Wartezeit, wenn slskd beschäftigt ist (Sekunden)',
+    slskdBusyWaitMaxHint:
+      'Länger wird die Wartezeit zwischen zwei Versuchen nie. Laufende Downloads gehen solange weiter.',
     slskdOutagePause: 'Downloads pausieren, wenn slskd ausfällt',
     slskdOutagePauseHint:
       'Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (offline oder vom Soulseek-Netzwerk getrennt), pausiert die Warteschlange, statt sie von YouTube zu holen, und die Benachrichtigungskanäle werden informiert. Sie läuft von selbst weiter, sobald slskd wieder da ist. 0 schaltet das aus.',
@@ -4835,6 +4845,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek (slskd) ist aus oder nicht eingerichtet.',
       slskd_unreachable: 'Soulseek (slskd) hat nicht geantwortet.',
+      slskd_busy:
+        'Soulseek (slskd) ist zu beschäftigt für neue Suchen. Versuche es in ein paar Minuten erneut.',
       no_tags: 'Die Datei hat keinen Titel oder Künstler zum Suchen.',
       search_failed: 'Die Suche ist fehlgeschlagen.',
       search_again: 'Erneut suchen: Dieses Ergebnis ist nicht mehr bekannt.',
@@ -4904,6 +4916,7 @@ export default {
     emptyHint:
       'Drücke Starten: Downtify durchsucht zuerst die Bibliothek und beginnt dann mit dem Verbessern.',
     stopped: {
+      busy: 'Angehalten: slskd war zu beschäftigt für neue Suchen. Die Titel warten weiter; drücke später erneut auf Start.',
       unreachable:
         'Angehalten: Downtify hat slskd nicht erreicht. Prüfe, ob es läuft, und drücke dann Starten.',
       offline:

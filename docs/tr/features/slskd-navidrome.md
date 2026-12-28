@@ -129,6 +129,8 @@ Soulseek sunucusu çok fazla arama yapan bir hesabı yaklaşık 30 dakika engell
 
 **220 saniyedeki arama sayısı** (Ayarlar → Ses kaynakları → slskd, varsayılan `34`), Downtify’ın bu sürede tüm indirmeler, izlemeler ve bakım işleri için toplam kaç arama başlatacağıdır. Sınırı aşan parça sırası gelene kadar **waiting to search** gösterir; sonraki kaynağa gönderilmez ve bekleme, parçanın süre sınırına sayılmaz. Büyük gruplar bu yüzden daha uzun sürer. `0` sınırı kapatır. slskd’nin kendisinde ya da onu kullanan başka bir programda yapılan aramalar sayılmaz: böyle aramalar varsa sayıyı düşürün.
 
+slskd aynı anda tek bir yeni arama kabul eder ve bu sırada diğerlerini reddeder (HTTP 429). Bu yüzden Downtify aramalarını tek tek iletir. slskd yine de birini reddederse Downtify’ın tüm aramaları bekler; her retten sonra iki katı ya da slskd’nin istediği kadar. Süren indirmeler devam eder. Araması çok sık reddedilen parça bekler ve en fazla iki kez daha denenir; sonra başarısız olur ve yeniden denenebilir. Sonraki kaynağa gönderilmez ve **slskd çalışmadığında indirmeleri duraklat** için sayılmaz. Deneme sayısı ve beklemeler arama sınırının altında ayarlanır.
+
 ### Dosyaları yerinde bırak
 
 **slskd dosyalarını yerinde bırak** açıkken (varsayılan) indirilen dosya slskd klasöründe kalır: Downtify üst verileri, kapağı ve sözleri doğrudan orada içine yazar ve kitaplıkta `slskd/…` yoluyla kaydeder. Kitaplık, oynatıcı ve M3U dosyaları bu yolu kullanır ve `/media/slskd/…` üzerinden sunulur.
