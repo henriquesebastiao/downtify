@@ -142,7 +142,10 @@ function createDeck() {
   const deck = new Audio()
   // Buffer aggressively: a stream starts while it is still arriving, and
   // the next one is already resolved one track ahead (see prefetchNext).
-  deck.preload = 'auto'
+  // iOS loads only the metadata before the first play either way. With 'auto'
+  // it won't load the song for a jump made until then (to the restored
+  // position), so that jump never ends and blocks every later one.
+  deck.preload = isIOS() ? 'metadata' : 'auto'
   deck.volume = volume.value
   deck.muted = isMuted.value
   deck.playbackRate = effectiveRate()
