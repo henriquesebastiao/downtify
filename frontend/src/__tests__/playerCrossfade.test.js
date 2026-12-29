@@ -9,9 +9,10 @@ vi.mock('/src/model/streamResolve', () => ({
   resolveTrackUrl: vi.fn(),
   warmServerCache: vi.fn(),
 }))
+const resumeEqualizer = vi.hoisted(() => vi.fn())
 vi.mock('/src/model/equalizer', () => ({
   attachEqualizer: vi.fn(),
-  resumeEqualizer: vi.fn(),
+  resumeEqualizer,
   fadeInput: (deck) => deck.input,
 }))
 
@@ -152,39 +153,31 @@ describe('automatic library crossfade', () => {
   it('lets the lock screen scrub and skip the active deck after a fade', async () => {
     const { actions, session } = lockScreen()
     await enable()
+    expect(session.setPositionState).toHaveBeenLastCalledWith()
+    expect(actions.seekforward).toBeNull()
+    decks[0].tick(97)
+    await Promise.resolve()
+    await Promise.resolve()
     expect(session.setPositionState).toHaveBeenLastCalledWith({
       duration: 100,
       position: 0,
       playbackRate: 1,
     })
-    expect(actions.seekforward).toBeNull()
-    decks[0].tick(97)
-    await Promise.resolve()
-    await Promise.resolve()
-    // WebKit can mark the whole session paused when the old deck stops.
-    session.playbackState = 'paused'
     decks[1].tick(0.5)
     await Promise.resolve()
     actions.seekto({ seekTime: 71.5 })
     expect(decks[1].currentTime).toBe(71.5)
     expect(decks[0].paused).toBe(true)
-    expect(session.playbackState).toBe('playing')
+    expect(session.setPositionState).toHaveBeenLastCalledWith()
     actions.nexttrack()
     await Promise.resolve()
     expect(player.currentTrack.value.file).toBe('third.mp3')
-    expect(session.setPositionState).toHaveBeenLastCalledWith()
-    decks[1].duration = 120
-    decks[1].dispatchEvent(new Event('loadedmetadata'))
-    await Promise.resolve()
-    expect(session.setPositionState).toHaveBeenLastCalledWith({
-      duration: 120,
-      position: 0,
-      playbackRate: 1,
-    })
+    // Writing it, even once, takes the seek command away from the song.
+    expect(session).not.toHaveProperty('playbackState')
   })
 
   it('keeps a paused seek paused and clears the timeline on stop', async () => {
-    const { actions, session } = lockScreen()
+    const { actions, session } = lockScreen('desktop')
     await Promise.resolve()
     actions.pause()
     await Promise.resolve()
@@ -326,37 +319,53 @@ describe('automatic library crossfade', () => {
     expect(decks[0].paused).toBe(false)
   })
 
-  it('keeps the incoming song in control on iOS when the old one ends', async () => {
-    const { actions, session } = lockScreen()
-    await enable()
-    decks[0].tick(97)
-    await Promise.resolve()
-    await Promise.resolve()
-    const incoming = decks[1]
-    incoming.tick(3)
-    const play = vi.spyOn(incoming, 'play')
-    decks[0].dispatchEvent(new Event('ended'))
-    // The browser can report the outgoing pause after dispatching ended.
-    session.playbackState = 'paused'
-    await Promise.resolve()
-    expect(play).toHaveBeenCalledOnce()
-    expect(incoming.currentTime).toBe(3)
-    expect(session.playbackState).toBe('playing')
-    actions.seekto({ seekTime: 74 })
-    expect(incoming.currentTime).toBe(74)
-  })
-
-  it('does not reassert playback when the listener pauses during a fade', async () => {
+  it('mutes only the deck that is not in use', async () => {
     const { actions } = lockScreen()
     await enable()
     decks[0].tick(97)
     await Promise.resolve()
-    const play = vi.spyOn(decks[1], 'play')
-    actions.pause()
+    expect(decks.map((deck) => deck.muted)).toEqual([false, false])
+    player.toggleMute()
+    expect(decks.map((deck) => deck.muted)).toEqual([true, true])
+    player.toggleMute()
     decks[0].dispatchEvent(new Event('ended'))
+    // WebKit offers an unloaded deck as the playing song unless it is muted.
+    expect(decks.map((deck) => deck.muted)).toEqual([true, false])
+    player.toggleMute()
+    player.toggleMute()
+    expect(decks.map((deck) => deck.muted)).toEqual([true, false])
+    actions.seekto({ seekTime: 74 })
+    expect(decks[1].currentTime).toBe(74)
+    decks[1].tick(97)
     await Promise.resolve()
-    expect(play).not.toHaveBeenCalled()
-    expect(decks.every((deck) => deck.paused)).toBe(true)
+    expect(player.getAudio()).toBe(decks[0])
+    expect(decks[0].muted).toBe(false)
+  })
+
+  it('starts the song after a sleeping equalizer on iOS', async () => {
+    const { actions } = lockScreen()
+    await Promise.resolve()
+    const wakeUp = async (action) => {
+      let awake
+      resumeEqualizer.mockReturnValueOnce(new Promise((done) => (awake = done)))
+      actions.pause()
+      actions.play()
+      expect(decks[0].paused).toBe(true)
+      action?.()
+      awake()
+      await new Promise((done) => setTimeout(done))
+      return !decks[0].paused
+    }
+    expect(await wakeUp()).toBe(true)
+    // Paused again meanwhile: it stays paused.
+    expect(await wakeUp(actions.pause)).toBe(false)
+    // It never wakes up, for example during a call: play anyway.
+    vi.useFakeTimers()
+    resumeEqualizer.mockReturnValueOnce(new Promise(() => {}))
+    actions.play()
+    await vi.advanceTimersByTimeAsync(500)
+    vi.useRealTimers()
+    expect(decks[0].paused).toBe(false)
   })
 
   it('allows silent remote controls and ends the overlap when another output joins', async () => {

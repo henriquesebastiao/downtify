@@ -178,13 +178,16 @@ export function attachEqualizer(audio) {
  * Called from the player's play actions. That's where a saved "on"
  * equalizer gets built (a play is a user gesture, so the AudioContext may
  * start), and where a suspended context is woken — without it the routed
- * element would play in silence.
+ * element would play in silence. Returns a promise when a context from
+ * an earlier play has to wake up first.
  */
 export function resumeEqualizer(crossfade = false) {
+  const asleep = context && context.state !== 'running'
   if ((crossfade || enabled.value || normalizationEnabled.value) && !context)
     build()
   if (context && context.state !== 'running') {
-    context.resume().catch(() => {})
+    const waking = context.resume().catch(() => {})
+    if (asleep) return waking
   }
 }
 

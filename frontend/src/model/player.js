@@ -183,7 +183,7 @@ function createDeck() {
     updateMediaState()
   })
   deck.addEventListener('ended', () => {
-    if (overlap?.timer && spare === deck) completeOverlap()
+    if (overlap?.timer && spare === deck) finishOverlap()
     if (deck !== audio || unlocking) return
     onEnded()
   })
@@ -192,10 +192,7 @@ function createDeck() {
     isPlaying.value = true
   })
   deck.addEventListener('pause', () => {
-    // WebKit can pause the system timeline when the silent warm-up clip
-    // or the outgoing deck stops, even though the active song is playing.
-    if (deck !== audio) return updateMediaState()
-    if (unlocking) return
+    if (deck !== audio || unlocking) return
     finishOverlap()
     isPlaying.value = false
   })
@@ -231,22 +228,10 @@ function finishOverlap() {
   spare.pause()
   spare.removeAttribute('src')
   spare.load()
+  spare.muted = true
   resetGain(incoming, 1)
   resetGain(outgoing, 1)
-}
-
-// On iOS the outgoing element ending can leave the system slider disabled.
-// Calling play on the already playing song gives it the controls without
-// restarting it. Never do this when a pause, seek or skip cancels the fade.
-function completeOverlap() {
-  finishOverlap()
-  if (
-    globalThis.navigator?.mediaSession &&
-    isIOS() &&
-    !audio.paused &&
-    !audio.ended
-  )
-    audio.play().then(updateMediaState, updateMediaState)
+  updateMediaState()
 }
 
 function canOverlap() {
@@ -305,6 +290,7 @@ async function maybeCrossfade() {
   overlap = transition
   resetGain(incoming, 0)
   spare.src = track.url
+  spare.muted = isMuted.value
   spare.playbackRate = 1
   try {
     await spare.play()
@@ -350,7 +336,7 @@ async function maybeCrossfade() {
     outgoing.gain.linearRampToValueAtTime(scale * Math.cos(angle), at)
     incoming.gain.linearRampToValueAtTime(Math.sin(angle), at)
   }
-  transition.timer = setTimeout(completeOverlap, seconds * 1000 + 100)
+  transition.timer = setTimeout(finishOverlap, seconds * 1000 + 100)
   maybePrefetch()
 }
 
@@ -780,6 +766,9 @@ function prepareAudioSession() {
   }
   if (!crossfade.value || spare || !navigator.userActivation?.isActive) return
   const deck = createDeck()
+  // An idle deck stays muted: WebKit keeps offering an unloaded element as
+  // the song on the lock screen, except when it is muted.
+  deck.muted = true
   spare = deck
   // Even a silent file can take over the lock screen if played unmuted.
   unlockElement(deck, {
@@ -815,14 +804,26 @@ function startPlayback(a) {
         return
       applyTrackNormalization(profile)
       isBuffering.value = false
-      resumeEqualizer(crossfade.value > 0)
-      tryPlay(a)
+      startDeck(a, attempt)
     })
     return
   }
   applyTrackNormalization(known)
-  resumeEqualizer(crossfade.value > 0)
-  tryPlay(a)
+  startDeck(a, attempt)
+}
+
+// The lock screen can only seek what started last on iOS. After an
+// interruption let the equalizer wake up before the song that plays
+// through it, but don't wait forever: it may not be allowed to yet.
+const EQUALIZER_WAKE_MS = 500
+
+function startDeck(a, attempt) {
+  const waking = resumeEqualizer(crossfade.value > 0)
+  if (!waking || !isIOS()) return tryPlay(a)
+  const timeout = new Promise((done) => setTimeout(done, EQUALIZER_WAKE_MS))
+  void Promise.race([waking, timeout]).then(() => {
+    if (attempt === playbackAttempt) tryPlay(a)
+  })
 }
 
 function play() {
@@ -889,14 +890,14 @@ function setVolume(v) {
   if (clamped > 0 && isMuted.value) {
     isMuted.value = false
     if (audio) audio.muted = false
-    if (spare) spare.muted = false
+    if (overlap) spare.muted = false
   }
 }
 
 function toggleMute() {
   isMuted.value = !isMuted.value
   if (audio) audio.muted = isMuted.value
-  if (spare) spare.muted = isMuted.value
+  if (overlap) spare.muted = isMuted.value
 }
 
 function setPlaybackRate(rate) {
@@ -1242,12 +1243,19 @@ watch(shownTrack, (track) => updateMediaSession(track))
 function updateMediaState() {
   const session = globalThis.navigator?.mediaSession
   if (!session) return
-  const state = !shownTrack.value
-    ? 'none'
-    : shownPlaying.value
-      ? 'playing'
-      : 'paused'
-  if (session.playbackState !== state) session.playbackState = state
+  if (isIOS()) {
+    // iOS reads all of this from the song itself. Setting playbackState
+    // puts the page's own session in charge, which can't seek. Only a fade
+    // needs help: two songs play, and the position is the new one's.
+    if (!overlap?.timer) return session.setPositionState?.()
+  } else {
+    const state = !shownTrack.value
+      ? 'none'
+      : shownPlaying.value
+        ? 'playing'
+        : 'paused'
+    if (session.playbackState !== state) session.playbackState = state
+  }
   if (!session.setPositionState) return
   const total = shownDuration.value
   const position = shownTime.value
