@@ -1225,7 +1225,10 @@ function updateMediaSession(track) {
     seekforward: preferTracks ? null : () => userSeekBy(10),
     previoustrack: userPrev,
     nexttrack: userNext,
-    stop: userPause,
+    // iOS has no stop button. It also skips a list of commands equal to the
+    // last tab's, even when that tab couldn't seek, and the slider would stay
+    // disabled. Leaving out stop keeps this list different.
+    stop: isIOS() ? null : userPause,
   }
   for (const [action, handler] of Object.entries(handlers)) {
     try {

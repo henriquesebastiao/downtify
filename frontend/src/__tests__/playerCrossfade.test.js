@@ -155,6 +155,7 @@ describe('automatic library crossfade', () => {
     await enable()
     expect(session.setPositionState).toHaveBeenLastCalledWith()
     expect(actions.seekforward).toBeNull()
+    expect(actions.stop).toBeNull()
     decks[0].tick(97)
     await Promise.resolve()
     await Promise.resolve()
@@ -179,6 +180,7 @@ describe('automatic library crossfade', () => {
   it('keeps a paused seek paused and clears the timeline on stop', async () => {
     const { actions, session } = lockScreen('desktop')
     await Promise.resolve()
+    expect(actions.stop).toBeTypeOf('function')
     actions.pause()
     await Promise.resolve()
     actions.seekto({ seekTime: 83 })
