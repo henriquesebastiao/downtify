@@ -132,7 +132,7 @@ from downtify.services import ownership
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
-from downtify.sources import providers
+from downtify.sources import providers, slskd_contacts
 from downtify.sources.slskd_misses import SlskdMisses
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.sources.ytdlp import runtime as ytdlp_runtime
@@ -667,6 +667,8 @@ def build_app() -> FastAPI:
         app_state.state.downloader.download_policy_limit = lambda: (
             app_state.state.settings.get('download_retry_budget_minutes', 0)
         )
+        # Whom slskd was asked, and who of them waits for a reply.
+        slskd_contacts.configure(paths.DATABASE_DIR / slskd_contacts.FILE_NAME)
         _open_library_stores(db_path, timings)
         if app_state.state.library_trash is not None:
             app_state.spawn_task(

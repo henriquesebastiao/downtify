@@ -22,6 +22,7 @@ from loguru import logger
 from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.maintenance import slots as maintenance_slots
+from downtify.sources import slskd_contacts
 from downtify.sources.quality_ladder import (
     best_band_seen,
     order_for_step,
@@ -255,7 +256,8 @@ def order_by_past_failures(
     files: list[dict[str, Any]], *, now: Optional[float] = None
 ) -> list[dict[str, Any]]:
     """*files* without the ones that failed recently, with files of peers
-    that said they are overwhelmed moved to the end."""
+    that said they are overwhelmed moved to the end, and after them those
+    of peers who wait for a reply (``downtify/sources/slskd_contacts.py``)."""
 
     kept = [
         row
@@ -268,7 +270,10 @@ def order_by_past_failures(
     ]
     return sorted(
         kept,
-        key=lambda row: _peer_busy(str(row.get('username') or ''), now=now),
+        key=lambda row: (
+            slskd_contacts.contacts.waiting(str(row.get('username') or '')),
+            _peer_busy(str(row.get('username') or ''), now=now),
+        ),
     )
 
 
@@ -767,6 +772,54 @@ class SlskdClient:
                         if _paths_match(name, filename):
                             return file_row
         return None
+
+    def conversations(self) -> Optional[list[str]]:
+        """The users slskd has a chat with; ``None`` when slskd doesn't
+        say."""
+
+        try:
+            data = self._request(
+                'GET', '/api/v0/conversations?includeInactive=true'
+            )
+        except Exception:
+            return None
+        if not isinstance(data, list):
+            return None
+        names = [
+            str(row.get('username') or '')
+            for row in data
+            if isinstance(row, dict)
+        ]
+        return [name for name in names if name]
+
+    def messages(self, username: str) -> Optional[list[dict[str, Any]]]:
+        """The chat with *username* (see
+        :func:`downtify.sources.slskd_contacts.parse_messages`); ``None``
+        when it can't be read."""
+
+        name = quote(username, safe='')
+        try:
+            data = self._request(
+                'GET', f'/api/v0/conversations/{name}/messages'
+            )
+        except Exception:
+            return None
+        return data if isinstance(data, list) else None
+
+    def send_message(self, username: str, text: str) -> bool:
+        """Send *username* what an admin typed. The text isn't logged."""
+
+        name = quote(username, safe='')
+        try:
+            self._request(
+                'POST', f'/api/v0/conversations/{name}', json_body=text
+            )
+        except Exception as exc:
+            logger.info(
+                'slskd: message to user={!r} failed err={}', username, exc
+            )
+            return False
+        return True
 
     def remote_download_directories(self) -> list[str]:
         """Best-effort read of slskd's configured download/incomplete dirs."""
@@ -2650,6 +2703,7 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     _file_basename(filename)[:120],
                 )
                 continue
+            slskd_contacts.contacts.asked(username, song)
 
             try:
                 queued_size = int(file_row.get('size') or 0)

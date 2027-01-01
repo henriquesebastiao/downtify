@@ -15,6 +15,7 @@ from downtify.library import name_index as library_name_index
 from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
 from downtify.sources import slskd as slskd_provider
+from downtify.sources import slskd_contacts
 from downtify.sources.ytdlp import cookie_refresh
 
 
@@ -77,8 +78,10 @@ def _no_remembered_slskd_failures():
     (``slskd_provider.remember_failure``): each test starts with none."""
 
     slskd_provider.forget_failures()
+    slskd_contacts.configure(None)
     yield
     slskd_provider.forget_failures()
+    slskd_contacts.configure(None)
 
 
 @pytest.fixture(autouse=True)
