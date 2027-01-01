@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
+from downtify.integrations import navidrome
+from downtify.library import reconcile
 from downtify.library.catalog import LibraryContext
 from downtify.library.reconcile import (
     build_disk_content_index,
@@ -65,3 +68,48 @@ def test_build_disk_content_index(tmp_path: Path) -> None:
     index = build_disk_content_index(ctx)
     assert len(index) == 1
     assert list(index.values())[0] == 'a.mp3'
+
+
+def test_a_playlist_refresh_keeps_songs_whose_tags_differ(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The artist renamed themselves on Spotify: the file is still the
+    right song. Converting another song of the playlist refreshes it,
+    which must never delete this one."""
+
+    download_dir = tmp_path / 'downloads'
+    song = download_dir / 'dennis marcus' / 'dennis marcus - ALL OUT.mp3'
+    song.parent.mkdir(parents=True)
+    song.write_bytes(b'audio')
+    stored = 'dennis marcus/dennis marcus - ALL OUT.mp3'
+    track_id = '2kghi7uOz9QrD26aCNZsmF'
+    catalog = PlaylistCatalog(tmp_path / 'library.db')
+    row = {
+        'song_id': track_id,
+        'name': 'ALL OUT',
+        'artists': ['dennsgh'],
+    }
+    catalog.replace_playlist_tracks('Liked', [(row, stored, song)])
+    monkeypatch.setattr(
+        catalog, 'spotify_id_for_playlist', lambda _name: 'playlist'
+    )
+    monkeypatch.setattr(
+        reconcile, 'fetch_playlist_tracks', lambda *_a, **_k: ('Liked', [row])
+    )
+    monkeypatch.setattr(
+        navidrome,
+        'read_audio_metadata',
+        lambda _path: {'title': 'ALL OUT', 'artists': ['dennis marcus']},
+    )
+
+    reconcile.refresh_playlists_after_moves(
+        {'Liked'},
+        settings={'generate_m3u': True, 'sync_navidrome': False},
+        downloader=SimpleNamespace(download_dir=download_dir),
+        playlist_catalog=catalog,
+    )
+
+    assert song.is_file()
+    assert catalog.list_tracks('Liked')[0]['filename'] == stored
+    playlist = next(download_dir.rglob('*.m3u*'))
+    assert 'dennis marcus - ALL OUT.mp3' in playlist.read_text('utf-8')

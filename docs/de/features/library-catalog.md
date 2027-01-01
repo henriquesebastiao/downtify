@@ -48,10 +48,6 @@ Es läuft nur, wenn du die Schaltfläche drückst (oder `POST /api/library/recon
 
 Um eine Sammlung abzuspielen, die Downtify nicht heruntergeladen hat, füge die Ordner unter **Einstellungen → Bibliothek** hinzu und drücke **Ordner synchronisieren**. Die Dateien bleiben auf der Festplatte; Tags werden gelesen und Künstler zugeordnet. Siehe [Vorhandene Musikordner](external-library.md).
 
-::: warning
-Das Neuschreiben einer Playlist löscht Bibliotheksdateien, deren Tags erkennbar nicht zu dem Spotify-Titel passen, für den sie registriert sind — siehe [slskd und Navidrome](slskd-navidrome.md#playlist-sync).
-:::
-
 ::: info Löschen vs. Verschieben
 Das Löschen von Titeln auf der **Bibliothek**-Seite räumt den Katalog bereits auf und schreibt die betroffenen M3U-Dateien und Navidrome-Playlists im Hintergrund neu, danach gibt es also nichts zu korrigieren.
 :::

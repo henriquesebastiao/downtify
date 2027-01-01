@@ -48,10 +48,6 @@ Solo se ejecuta cuando pulsas el botón (o llamas a `POST /api/library/reconcile
 
 Para reproducir una colección que Downtify no descargó, añade las carpetas en **Ajustes → Biblioteca** y pulsa **Sincronizar carpetas**. Los archivos se quedan en disco; se leen las etiquetas y se asocian los artistas. Consulta [Carpetas de música existentes](external-library.md).
 
-::: warning
-Reescribir una playlist borra archivos de la biblioteca cuyas etiquetas claramente no coinciden con la canción de Spotify para la que están registrados — consulta [slskd y Navidrome](slskd-navidrome.md#playlist-sync).
-:::
-
 ::: info Borrados vs. movimientos
 Borrar canciones desde la página **Biblioteca** ya limpia el catálogo y reescribe en segundo plano los archivos M3U y las playlists de Navidrome afectados, así que no hay nada que reparar después.
 :::

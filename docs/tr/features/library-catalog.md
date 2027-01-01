@@ -48,10 +48,6 @@ Yalnızca düğmeye bastığınızda (ya da `POST /api/library/reconcile` çağ�
 
 Downtify’ın indirmediği bir koleksiyonu çalmak için klasörleri **Ayarlar → Kitaplık**’a ekleyin ve **Klasörleri eşitle**’ye basın. Dosyalar diskte kalır; etiketler okunur ve sanatçılar eşleştirilir. Bkz. [Mevcut müzik klasörleri](external-library.md).
 
-::: warning
-Bir çalma listesini yeniden yazmak, etiketleri kayıtlı oldukları Spotify parçasıyla açıkça uyuşmayan kitaplık dosyalarını siler — bkz. [slskd ve Navidrome](slskd-navidrome.md#playlist-sync).
-:::
-
 ::: info Silmeler ve taşımalar
 **Kitaplık** sayfasından parça silmek zaten kataloğu temizler ve etkilenen M3U dosyalarını ve Navidrome çalma listelerini arka planda yeniden yazar; bu yüzden sonradan düzeltilecek bir şey yoktur.
 :::

@@ -4,11 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from downtify.downloads.download_sources import DownloadSources
 from downtify.library.catalog import LibraryContext, PlaylistCatalog
 from downtify.library.delete import (
-    TagMismatchDeleteContext,
-    delete_if_spotify_tag_mismatch,
     delete_library_file,
     delete_playlist_from_library,
 )
@@ -76,44 +73,6 @@ def test_delete_library_file_prunes_slskd_folders_within_slskd_root(
     assert result.get('deleted') is True
     assert not (slskd_dir / 'user').exists()
     assert slskd_dir.is_dir()
-
-
-def test_delete_if_spotify_tag_mismatch(tmp_path: Path) -> None:
-    download_dir = tmp_path / 'downloads'
-    pl_dir = download_dir / 'My Playlist'
-    pl_dir.mkdir(parents=True)
-    wrong = pl_dir / 'Noizy - 100 Kile.mp3'
-    wrong.write_bytes(b'audio')
-
-    db = tmp_path / 'lib.db'
-    catalog = PlaylistCatalog(db)
-    catalog.ensure_playlist('My Playlist')
-    catalog.upsert_track(
-        'My Playlist',
-        {
-            'song_id': '4uLU6hMCjMI75M1A2tKUQC',
-            'name': '100 Kile',
-            'artists': ['Noizy'],
-        },
-        'My Playlist/Noizy - 100 Kile.mp3',
-        wrong,
-    )
-
-    ctx = LibraryContext(download_dir=download_dir, playlist_catalog=catalog)
-    song = {
-        'spotify_name': '100 Kile',
-        'spotify_artists': ['Noizy'],
-        'name': '100',
-        'artists': ['Ledri Vula', 'Lyrical Son', 'Singi'],
-        'filename': 'My Playlist/Noizy - 100 Kile.mp3',
-        'library_from_tags': True,
-    }
-    del_ctx = TagMismatchDeleteContext(ctx=ctx, playlist_catalog=catalog)
-    assert delete_if_spotify_tag_mismatch(
-        song, del_ctx, playlist_name='My Playlist'
-    )
-    assert not wrong.is_file()
-    assert catalog.list_tracks('My Playlist') == []
 
 
 def test_delete_playlist_from_library(tmp_path: Path) -> None:
@@ -277,43 +236,3 @@ def test_delete_playlist_spares_same_named_album_folder_when_organized_by_album(
     assert result.get('ok') is True
     assert not playlist_track.is_file()
     assert album_only.is_file()
-
-
-def test_tag_mismatch_delete_rejects_the_wrong_upload(tmp_path: Path) -> None:
-    """Issue #573: the upload a wrong file came from is rejected for the
-    playlist's song, so the monitor's next download picks another one
-    instead of fetching (and deleting) the same file forever."""
-
-    download_dir = tmp_path / 'downloads'
-    pl_dir = download_dir / 'My Playlist'
-    pl_dir.mkdir(parents=True)
-    wrong = pl_dir / 'Noizy - 100 Kile.mp3'
-    wrong.write_bytes(b'audio')
-    sources = DownloadSources(tmp_path / 'lib.db')
-    sources.record(
-        'My Playlist/Noizy - 100 Kile.mp3',
-        None,
-        'wrongVideo1',
-        ['spotify:4uLU6hMCjMI75M1A2tKUQC'],
-    )
-
-    ctx = LibraryContext(download_dir=download_dir)
-    song = {
-        'song_id': '4uLU6hMCjMI75M1A2tKUQC',
-        'spotify_name': '100 Kile',
-        'spotify_artists': ['Noizy'],
-        'name': '100',
-        'artists': ['Ledri Vula', 'Lyrical Son', 'Singi'],
-        'filename': 'My Playlist/Noizy - 100 Kile.mp3',
-        'library_from_tags': True,
-    }
-    del_ctx = TagMismatchDeleteContext(ctx=ctx, download_sources=sources)
-    assert delete_if_spotify_tag_mismatch(song, del_ctx)
-    assert not wrong.is_file()
-
-    again = {
-        'song_id': '4uLU6hMCjMI75M1A2tKUQC',
-        'name': '100 Kile',
-        'artists': ['Noizy'],
-    }
-    assert sources.rejected_for(again) == {'wrongVideo1'}

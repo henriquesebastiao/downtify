@@ -48,10 +48,6 @@ Só roda quando você pressiona o botão (ou chama `POST /api/library/reconcile`
 
 Para tocar uma coleção que o Downtify não baixou, adicione as pastas em **Configurações → Biblioteca** e pressione **Sincronizar pastas**. Os arquivos ficam no disco; as tags são lidas e os artistas associados. Veja [Pastas de músicas existentes](external-library.md).
 
-::: warning
-Reescrever uma playlist exclui arquivos da biblioteca cujas tags claramente não correspondem à faixa do Spotify para a qual estão registrados — veja [slskd e Navidrome](slskd-navidrome.md#playlist-sync).
-:::
-
 ::: info Exclusões vs. movimentações
 Excluir faixas pela página **Biblioteca** já limpa o catálogo e reescreve em segundo plano os arquivos M3U e as playlists do Navidrome afetados, então não há nada a corrigir depois.
 :::

@@ -48,10 +48,6 @@ Cela ne s’exécute que lorsque vous appuyez sur le bouton (ou appelez `POST /a
 
 Pour lire une collection que Downtify n’a pas téléchargée, ajoutez les dossiers dans **Paramètres → Bibliothèque** et appuyez sur **Synchroniser les dossiers**. Les fichiers restent sur le disque ; les tags sont lus et les artistes appariés. Voir [Dossiers de musique existants](external-library.md).
 
-::: warning
-Réécrire une playlist supprime les fichiers de la bibliothèque dont les tags ne correspondent clairement pas au morceau Spotify pour lequel ils sont enregistrés — voir [slskd et Navidrome](slskd-navidrome.md#playlist-sync).
-:::
-
 ::: info Suppressions vs déplacements
 Supprimer des morceaux depuis la page **Bibliothèque** nettoie déjà le catalogue et réécrit en arrière-plan les fichiers M3U et les playlists Navidrome concernés ; il n’y a donc rien à réparer ensuite.
 :::
