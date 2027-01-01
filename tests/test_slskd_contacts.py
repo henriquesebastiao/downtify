@@ -300,34 +300,46 @@ def test_a_download_remembers_whom_it_asked(contacts, monkeypatch, tmp_path):
     class Client:
         base_url = 'http://slskd'
 
-        def configured(self):
+        @staticmethod
+        def configured():
             return True
 
-        def can_connect(self):
+        @staticmethod
+        def can_connect():
             return True
 
-        def server_state(self):
+        @staticmethod
+        def server_state():
             return None
 
-        def start_search(self, query, **kwargs):
+        @staticmethod
+        def start_search(query, **kwargs):
             return 'id'
 
-        def wait_search_complete(self, *args, **kwargs):
+        @staticmethod
+        def wait_search_complete(*args, **kwargs):
             return True
 
-        def search_responses(self, search_id):
-            return [{'username': 'peer', 'files': [{}]}]
+        @staticmethod
+        def search_responses(search_id):
+            return [
+                {'username': 'peer', 'hasFreeUploadSlot': True, 'files': [{}]}
+            ]
 
-        def delete_search(self, search_id):
+        @staticmethod
+        def delete_search(search_id):
             pass
 
-        def enqueue_download(self, row):
+        @staticmethod
+        def enqueue_download(row):
             return row['username'] == 'peer'
 
-        def find_transfer(self, username, filename):
+        @staticmethod
+        def find_transfer(username, filename):
             return None
 
-        def remote_download_directories(self):
+        @staticmethod
+        def remote_download_directories():
             return []
 
     rows = [

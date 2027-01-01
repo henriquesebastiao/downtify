@@ -34,6 +34,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -80,6 +81,7 @@ EVENTS = (
     'spotify',
     'memory',
     'maintenance',
+    'slskd_message',
 )
 #: Events added after channels were first saved, with the date. A saved
 #: channel that never saw one (``known_events`` lacks it) gets its
@@ -93,7 +95,8 @@ _ADDED_EVENTS = (
     'spotify',
     'memory',
     'maintenance',
-)  # 2026-11 and 2026-12 (memory, maintenance)
+    'slskd_message',
+)  # 2026-11, 2026-12 (memory, maintenance) and 2027-01 (slskd_message)
 CHANNELS = ('discord', 'ntfy', 'gotify', 'webhook')
 
 #: Settings that are secrets: never sent back to the page.
@@ -127,6 +130,7 @@ _DEFAULT_EVENTS = [
     'spotify',
     'memory',
     'maintenance',
+    'slskd_message',
 ]
 _DEFAULT_PHASES = ['start', 'finish', 'fail']
 
@@ -215,6 +219,13 @@ def _tasks(given: dict[str, Any], default: list[str]) -> list[str]:
     return [t for t in TASKS if t in tasks or t in unseen]
 
 
+def _address(value: Any) -> str:
+    """A web address without its last slash; ``''`` for anything else."""
+
+    found = _text(value, 500).rstrip('/')
+    return found if found.startswith(('http://', 'https://')) else ''
+
+
 def effective(raw: Any) -> dict[str, Any]:
     """A fresh, complete settings dict; unknown or bad values fall back
     to their defaults."""
@@ -226,6 +237,8 @@ def effective(raw: Any) -> dict[str, Any]:
         'progress_seconds': seconds
         if seconds in PROGRESS_CHOICES
         else DEFAULT_PROGRESS_SECONDS,
+        # Where Downtify is opened in a browser, for links to its pages.
+        'address': _address(data.get('address')),
         'channels': {},
     }
     channels = data.get('channels')
@@ -285,6 +298,8 @@ def merge_update(
         merged['enabled'] = data['enabled']
     if 'progress_seconds' in data:
         merged['progress_seconds'] = data['progress_seconds']
+    if 'address' in data:
+        merged['address'] = data['address']
     given = data.get('channels')
     given = given if isinstance(given, dict) else {}
     for name in CHANNELS:
@@ -354,6 +369,8 @@ class Message:
     progress: Optional[tuple[int, int]] = None
     #: The event or task kind, for the webhook's JSON.
     event: str = ''
+    #: The page of Downtify it is about.
+    url: str = ''
 
 
 def progress_bar(done: int, total: int, width: int = 12) -> str:
@@ -474,7 +491,17 @@ _EVENT_TEXT = {
     # Memory use is high, so heavy library jobs wait
     # (downtify/maintenance/coordinator.py).
     'memory': ('Memory', 'Memory: {n} changes', 'warning'),
+    # A Soulseek user Downtify asked for a file wrote, and waits for a
+    # reply (downtify/services/slskd_messages.py).
+    'slskd_message': ('Soulseek message', '{n} Soulseek messages', 'warning'),
 }
+
+
+#: Events whose text a stranger wrote: shown as it is, never as markup,
+#: and one message per person so that none is cut short.
+_STRANGERS_TEXT = frozenset({'slskd_message'})
+#: The page an event is about, below the ``address`` in the settings.
+_EVENT_PAGE = {'slskd_message': '/queue#slskd-messages'}
 
 
 def batch_message(event: str, items: list[tuple[str, str]]) -> Message:
@@ -524,15 +551,31 @@ class SendError(RuntimeError):
     """A channel refused a message (the text never holds a secret)."""
 
 
+#: What Discord could read as formatting, a mention or a link.
+_DISCORD_MARKUP = re.compile(r'([\\`*_~|>#\[\]()<@:+-])')
+
+
+def literal(text: str) -> str:
+    """*text* as Discord shows it letter for letter."""
+
+    return _DISCORD_MARKUP.sub(r'\\\1', text)
+
+
 def discord_embed(msg: Message) -> dict[str, Any]:
+    title, text = msg.title, msg.text
+    if msg.event in _STRANGERS_TEXT:
+        kind, colon, name = title.partition(': ')
+        title, text = kind + colon + literal(name), literal(text)
     embed: dict[str, Any] = {
-        'title': msg.title[:256],
+        'title': title[:256],
         'color': _DISCORD_COLOURS.get(msg.level, _DISCORD_COLOURS['info']),
         'footer': {'text': 'Downtify'},
         'timestamp': datetime.now(timezone.utc).isoformat(),
     }
-    if msg.text:
-        embed['description'] = msg.text[:4000]
+    if msg.url:
+        embed['url'] = msg.url
+    if text:
+        embed['description'] = text[:4000]
     if msg.fields:
         embed['fields'] = [
             {'name': k[:256], 'value': str(v)[:1024] or '-', 'inline': True}
@@ -544,6 +587,8 @@ def discord_embed(msg: Message) -> dict[str, Any]:
 def plain_text(msg: Message) -> str:
     lines = [msg.text] if msg.text else []
     lines += [f'{k}: {v}' for k, v in msg.fields]
+    if msg.url:
+        lines.append(msg.url)
     return '\n'.join(lines) or msg.title
 
 
@@ -836,16 +881,18 @@ class Dispatcher:
 
     # -- events -------------------------------------------------------
 
-    def emit(self, event: str, title: str, text: str = '') -> None:
+    def emit(
+        self, event: str, title: str, text: str = '', *, limit: int = 300
+    ) -> None:
         """Queue a one-off *event*; cheap and silent while nobody
-        listens. Safe from any thread."""
+        listens. Safe from any thread. *text* is cut at *limit*."""
 
         if not any(wants_event(ch, event) for _n, ch in self.channels()):
             return
         with self._lock:
             self._pending.setdefault(event, []).append((
                 _text(title, 200),
-                _text(text, 300),
+                _text(text, limit),
             ))
             self._first_at.setdefault(event, time.monotonic())
 
@@ -1049,10 +1096,18 @@ class Dispatcher:
         for task, phase in changes:
             await self._task_update(client, task, phase, now)
         for event, items in self._due_batches(now, flush=flush):
-            msg = batch_message(event, items)
-            for name, ch in self.channels():
-                if wants_event(ch, event):
-                    await self._send(client, name, ch, msg)
+            groups = (
+                [[item] for item in items]
+                if event in _STRANGERS_TEXT
+                else [items]
+            )
+            for group in groups:
+                msg = batch_message(event, group)
+                if self.cfg['address'] and event in _EVENT_PAGE:
+                    msg.url = self.cfg['address'] + _EVENT_PAGE[event]
+                for name, ch in self.channels():
+                    if wants_event(ch, event):
+                        await self._send(client, name, ch, msg)
 
     async def run(self, interval: float = POLL_SECONDS) -> None:
         async with self.client_factory() as client:
@@ -1088,11 +1143,11 @@ def _end_phase(task: Task) -> str:
 dispatcher = Dispatcher()
 
 
-def emit(event: str, title: str, text: str = '') -> None:
+def emit(event: str, title: str, text: str = '', *, limit: int = 300) -> None:
     """Queue a one-off event (see :meth:`Dispatcher.emit`)."""
 
     try:
-        dispatcher.emit(event, title, text)
+        dispatcher.emit(event, title, text, limit=limit)
     except Exception:
         logger.opt(exception=True).debug('notifications: emit failed')
 
