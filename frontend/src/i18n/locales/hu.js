@@ -3250,6 +3250,18 @@ export default {
       'Utána változtasd meg a jelszót a Beállítások → Általános alatt.',
     noticeOk: 'Értem',
   },
+  browsers: {
+    group: 'Bejelentkezett böngészők',
+    hint: 'Egy böngésző 30 nap használat nélkül kijelentkezik, hacsak nem tartod bejelentkezve.',
+    current: 'Ez a böngésző',
+    unknown: 'Ismeretlen böngésző',
+    keep: 'Maradjon bejelentkezve',
+    keepMe: 'Maradjak bejelentkezve',
+    signOutTitle: 'Kijelentkezés innen: {name}?',
+    signOutBody: 'Újra be kell jelentkeznie a Downtify használatához.',
+    keepThis: 'Ez a böngésző maradjon bejelentkezve',
+    keepApps: 'Párosítva maradó alkalmazások',
+  },
   companion: {
     title: 'Spotify-kísérő',
     hint: 'A figyelések a Spotify személyes mixeinek (Daily Mix, Discover Weekly, hangulatmixek…) a saját változatodat követik, nem azt az általánosat, amit a Downtify bejelentkezés nélkül lát. A kísérő egy böngészőbővítmény, amely olyan böngészőben olvassa őket, ahol be vagy jelentkezve a Spotifyba: a gépeden vagy egy böngészőkonténerben a szervereden. A Spotify-bejelentkezésed abban a böngészőben marad.',
@@ -3487,9 +3499,9 @@ export default {
     ownedBy: '{name} eszköze',
     signOutGroup: 'Kijelentkezés',
     signOutEverywhereHint:
-      'Megszünteti az összes alkalmazásod párosítását, és minden böngészőből kijelentkeztet, ebből is.',
+      'Bontja az alkalmazásaid párosítását, és kijelentkezteti a böngészőidet. Te választod ki, mi maradjon.',
     signOutEverywhereBody:
-      'Az alkalmazásaidat újra párosítanod kell, és minden böngészőben újra be kell jelentkezned.',
+      'Amit nem tartasz meg, annak újra be kell jelentkeznie, vagy újra párosítani kell.',
     androidGroup: 'Downtify Androidra',
     androidHint:
       'Alkalmazás, amely közvetlenül erről a szerverről böngészi és játssza a könyvtáradat.',

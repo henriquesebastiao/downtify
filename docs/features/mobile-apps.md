@@ -38,7 +38,7 @@ The server keeps a successful pairing's confirmation available until one minute 
 
 Paired apps can browse, play, like, keep songs offline and ask the server to download music — but not change settings, credentials or delete files; that needs the web page, signed in as an admin.
 
-**Settings → Apps → Sign out everywhere** unpairs every app of yours and signs you out of every browser, this one included. Signing in, accounts and a forgotten password are in [Users & Sign-in](users.md).
+**Settings → Apps → Sign out everywhere** unpairs every app of yours and signs you out of every browser, this one included. You can choose to keep this browser and some of your apps. Signing in, accounts and a forgotten password are in [Users & Sign-in](users.md).
 
 ## Finding the server on your network
 

@@ -36,7 +36,7 @@ Bir kod **bir kez**, **beş dakika** boyunca çalışır ve yanlış kod denemel
 
 Eşleştirilmiş uygulamalar göz atabilir, çalabilir, beğenebilir, şarkıları çevrimdışı tutabilir ve sunucudan müzik indirmesini isteyebilir — ama ayarları, kimlik bilgilerini değiştiremez ya da dosya silemez; bunun için yönetici olarak oturum açılmış web sayfası gerekir.
 
-**Ayarlar → Uygulamalar → Her yerden çıkış yap**, tüm uygulamalarınızın eşleştirmesini kaldırır ve bunun da dahil olduğu her tarayıcıdan oturumunuzu kapatır. Oturum açma, hesaplar ve unutulan parola [Kullanıcılar ve oturum açma](users.md) sayfasında.
+**Ayarlar → Uygulamalar → Her yerden çıkış yap**, tüm uygulamalarınızın eşleştirmesini kaldırır ve bunun da dahil olduğu her tarayıcıdan oturumunuzu kapatır. Bu tarayıcıyı ve bazı uygulamalarınızı tutmayı seçebilirsiniz. Oturum açma, hesaplar ve unutulan parola [Kullanıcılar ve oturum açma](users.md) sayfasında.
 
 ## Sunucuyu ağınızda bulma
 

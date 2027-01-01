@@ -116,7 +116,9 @@ Deleting a song takes it off the disk for everyone, so it follows who downloaded
 
 The rest of **General** — theme, language, showing lyrics in the player, albums in search results — is **yours**: it follows your account to every browser you sign in to, and changes nothing for anyone else.
 
-**Settings → Apps** lists the phones paired to your account (an admin sees everyone's, with their owner). **Sign out everywhere** unpairs your apps and signs you out of every browser.
+**Settings → Apps** lists the phones paired to your account (an admin sees everyone's, with their owner). **Sign out everywhere** unpairs your apps and signs you out of every browser. You can choose to keep this browser and some of your apps.
+
+The same page lists the **browsers you're signed in to**, with when and from which address each was last used, and signs them out one by one. A browser is signed out after 30 days without use. To stay signed in until you sign out yourself, turn on **Keep me signed in** when you sign in, or **Keep signed in** next to the browser. Use it only on devices that are yours. A paired app, or one signed in with your password, always stays signed in until you unpair it.
 
 ## Managing users
 

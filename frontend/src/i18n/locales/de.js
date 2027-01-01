@@ -3312,6 +3312,18 @@ export default {
       'Ändere anschließend das Passwort unter „Einstellungen → Allgemein“.',
     noticeOk: 'Verstanden',
   },
+  browsers: {
+    group: 'Angemeldete Browser',
+    hint: 'Ein Browser wird nach 30 Tagen ohne Nutzung abgemeldet, außer du lässt ihn angemeldet.',
+    current: 'Dieser Browser',
+    unknown: 'Unbekannter Browser',
+    keep: 'Angemeldet bleiben',
+    keepMe: 'Angemeldet bleiben',
+    signOutTitle: 'Von {name} abmelden?',
+    signOutBody: 'Dort musst du dich neu anmelden, um Downtify zu nutzen.',
+    keepThis: 'Diesen Browser angemeldet lassen',
+    keepApps: 'Apps, die verbunden bleiben',
+  },
   companion: {
     title: 'Spotify-Begleiter',
     hint: 'Lässt Überwachungen deiner eigenen Version von Spotifys persönlichen Mixes folgen (Daily Mix, Discover Weekly, Stimmungsmixe…), statt der allgemeinen, die Downtify abgemeldet sieht. Der Begleiter ist eine Browser-Erweiterung, die sie in einem Browser liest, in dem du bei Spotify angemeldet bist: auf deinem Rechner oder in einem Browser-Container auf deinem Server. Deine Spotify-Anmeldung bleibt in diesem Browser.',
@@ -3548,9 +3560,9 @@ export default {
     ownedBy: 'Gehört {name}',
     signOutGroup: 'Abmelden',
     signOutEverywhereHint:
-      'Trennt die Kopplung aller deiner Apps und meldet dich in jedem Browser ab, auch in diesem.',
+      'Trennt deine Apps und meldet deine Browser ab. Du wählst, was bleibt.',
     signOutEverywhereBody:
-      'Deine Apps müssen erneut gekoppelt werden und du musst dich in jedem Browser wieder anmelden.',
+      'Was du nicht behältst, muss sich neu anmelden oder neu verbunden werden.',
     androidGroup: 'Downtify für Android',
     androidHint:
       'Eine App, mit der du deine Bibliothek direkt von diesem Server durchsuchen und abspielen kannst.',

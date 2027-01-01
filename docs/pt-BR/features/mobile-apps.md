@@ -36,7 +36,7 @@ Um código funciona **uma vez**, por **cinco minutos**, e tentar códigos errado
 
 Apps pareados podem navegar, tocar, curtir, guardar músicas offline e pedir ao servidor que baixe músicas — mas não alterar configurações e credenciais nem excluir arquivos; isso exige a página web, conectado como admin.
 
-**Configurações → Apps → Sair de todos os lugares** desparea todos os seus apps e desconecta você de todos os navegadores, inclusive este. Login, contas e senha esquecida estão em [Usuários e login](users.md).
+**Configurações → Apps → Sair de todos os lugares** desparea todos os seus apps e desconecta você de todos os navegadores, inclusive este. Você pode escolher manter este navegador e alguns dos seus apps. Login, contas e senha esquecida estão em [Usuários e login](users.md).
 
 ## Encontrando o servidor na sua rede
 

@@ -116,7 +116,9 @@ Borrar una canción la quita del disco para todos, así que sigue a quien la des
 
 El resto de **General** — tema, idioma, mostrar letras en el reproductor, álbumes en los resultados de búsqueda — es **tuyo**: te sigue a cada navegador en el que inicias sesión y no cambia nada para nadie más.
 
-**Ajustes → Apps** lista los teléfonos vinculados a tu cuenta (un admin ve los de todos, con su propietario). **Cerrar sesión en todas partes** desvincula tus apps y cierra tu sesión en todos los navegadores.
+**Ajustes → Apps** lista los teléfonos vinculados a tu cuenta (un admin ve los de todos, con su propietario). **Cerrar sesión en todas partes** desvincula tus apps y cierra tu sesión en todos los navegadores. Puedes elegir mantener este navegador y algunas de tus apps.
+
+La misma página muestra los **navegadores en los que has iniciado sesión**, cuándo y desde qué dirección se usó cada uno por última vez, y permite cerrar la sesión de uno en uno. La sesión de un navegador se cierra tras 30 días sin uso. Para mantenerla hasta que la cierres tú, activa **Mantener la sesión iniciada** al entrar o **Mantener la sesión** junto al navegador. Úsalo solo en dispositivos tuyos. Una app vinculada, o que entró con tu contraseña, mantiene siempre la sesión hasta que la desvincules.
 
 ## Gestionar usuarios
 

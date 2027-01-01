@@ -4534,9 +4534,9 @@ Public, only when OIDC is configured. The first endpoint starts the Authorizatio
 
 Public, rate-limited per address (10 failures per 5 minutes, then `429` with `Retry-After`). Signs a browser in; answers `409` when `DOWNTIFY_DISABLE_LOCAL_LOGIN` is enabled.
 
-**Request body:** `{ "username": "admin", "password": "…" }` — the username in any case.
+**Request body:** `{ "username": "admin", "password": "…", "keep_signed_in": false }` — the username in any case. With `keep_signed_in` (optional) the browser stays signed in until it is signed out.
 
-**Response:** `{ "signed_in": true, "user": { … } }` (the `user` shape above) and a `downtify_session` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` over HTTPS, 30 days since last use). `401` `{"detail": "Wrong username or password"}` otherwise — the same for an unknown user.
+**Response:** `{ "signed_in": true, "user": { … } }` (the `user` shape above) and a `downtify_session` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` over HTTPS, 30 days since last use; with `keep_signed_in` 400 days, the most browsers allow). `GET /api/auth/status` renews the cookie, so it runs from the last visit. `401` `{"detail": "Wrong username or password"}` otherwise — the same for an unknown user.
 
 ---
 
@@ -4676,9 +4676,45 @@ User. Your preferences (Settings → General): `theme` (`dark`/`grey`/`light`/`s
 
 ---
 
+### `GET /api/me/sessions`
+
+User. The browsers you are signed in to, last used first:
+
+```json
+[
+  {
+    "id": "3f1c9a5be07d2468",
+    "name": "Firefox on Linux",
+    "current": true,
+    "created_at": "2026-12-01T09:12:44+00:00",
+    "last_seen_at": "2026-12-30T18:03:10+00:00",
+    "last_ip": "192.168.1.20",
+    "keep_signed_in": false
+  }
+]
+```
+
+`name` is empty when the browser is not recognised, and `current` marks the one asking. Paired apps are in `GET /api/auth/devices` instead.
+
+---
+
+### `PATCH /api/me/sessions/{id}`
+
+User. `{ "keep_signed_in": true }` keeps that browser signed in until it is signed out; `false` goes back to 30 days without use. `400` for anything else, `404` when it isn't a browser of yours. **Response:** `{ "id": "3f1c9a5be07d2468", "keep_signed_in": true }`.
+
+---
+
+### `DELETE /api/me/sessions/{id}`
+
+User. Sign that browser out. `404` when it isn't one of yours. **Response:** `{ "id": "3f1c9a5be07d2468", "signed_out": true }`.
+
+---
+
 ### `POST /api/me/sign-out-everywhere`
 
-User. Unpairs every app of yours and ends every web session of yours, this one included. **Response:** `{ "revoked": true }`.
+User. Unpairs every app of yours and ends every web session of yours, this one included.
+
+**Request body (optional):** `{ "keep_this_browser": true, "keep_devices": ["<device id>"] }` leaves out this browser and the apps with those ids. **Response:** `{ "revoked": true }`.
 
 ---
 

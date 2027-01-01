@@ -36,7 +36,7 @@ A **Párosított alkalmazások** listázza a telefonjaidat (egy admin mindenkié
 
 A párosított alkalmazások böngészhetnek, lejátszhatnak, kedvelhetnek, dalokat tarthatnak offline, és megkérhetik a szervert zene letöltésére — de nem módosíthatnak beállításokat vagy hitelesítő adatokat, és nem törölhetnek fájlokat; ahhoz a weboldal kell, adminként bejelentkezve.
 
-A **Beállítások → Alkalmazások → Kijelentkezés mindenhol** az összes alkalmazásodat leválasztja, és minden böngészőből kijelentkeztet, ebből is. A bejelentkezés, a fiókok és az elfelejtett jelszó a [Felhasználók és bejelentkezés](users.md) oldalon van.
+A **Beállítások → Alkalmazások → Kijelentkezés mindenhol** az összes alkalmazásodat leválasztja, és minden böngészőből kijelentkeztet, ebből is. Kiválaszthatod, hogy ez a böngésző és egyes alkalmazásaid megmaradjanak. A bejelentkezés, a fiókok és az elfelejtett jelszó a [Felhasználók és bejelentkezés](users.md) oldalon van.
 
 ## A szerver megtalálása a hálózaton
 

@@ -116,7 +116,9 @@ A **Beállítások → Általános** a **Fiókoddal** kezdődik: változtasd meg
 
 Az **Általános** többi része — téma, nyelv, dalszövegek megjelenítése a lejátszóban, albumok a keresési találatokban — **a tiéd**: minden böngészőbe elkísér, amelybe bejelentkezel, és másoknak semmit nem változtat.
 
-A **Beállítások → Alkalmazások** felsorolja a fiókodhoz párosított telefonokat (egy admin mindenkiét látja, a tulajdonosukkal). A **Kijelentkezés mindenhol** leválasztja az alkalmazásaidat, és minden böngészőből kijelentkeztet.
+A **Beállítások → Alkalmazások** felsorolja a fiókodhoz párosított telefonokat (egy admin mindenkiét látja, a tulajdonosukkal). A **Kijelentkezés mindenhol** leválasztja az alkalmazásaidat, és minden böngészőből kijelentkeztet. Kiválaszthatod, hogy ez a böngésző és egyes alkalmazásaid megmaradjanak.
+
+Ugyanez az oldal felsorolja azokat a **böngészőket, amelyekben be vagy jelentkezve**, mikor és milyen címről használták őket utoljára, és egyenként ki is jelentkeztetheted őket. Egy böngésző 30 nap használat nélkül kijelentkezik. Ha addig szeretnél bejelentkezve maradni, amíg magad ki nem jelentkezel, kapcsold be a **Maradjak bejelentkezve** lehetőséget bejelentkezéskor, vagy a **Maradjon bejelentkezve** kapcsolót a böngésző mellett. Csak a saját eszközeiden használd. Egy párosított vagy a jelszavaddal bejelentkezett alkalmazás mindig bejelentkezve marad, amíg le nem választod.
 
 ## Felhasználók kezelése
 

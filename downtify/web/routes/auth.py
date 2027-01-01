@@ -8,6 +8,7 @@ The rules for who may call what live in :mod:`downtify.auth.core`
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 from ipaddress import ip_address
 from typing import Any, Optional
 
@@ -15,8 +16,10 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
+from downtify.auth import browsers
 from downtify.auth.core import (
     SESSION_COOKIE,
+    SESSION_KEPT_COOKIE,
     SESSION_TTL,
     AuthStore,
     Principal,
@@ -111,11 +114,16 @@ def _in(address: str, network: Any) -> bool:
         return False
 
 
-def _set_session(response: Response, request: Request, token: str) -> None:
+def _set_session(
+    response: Response,
+    request: Request,
+    token: str,
+    lasts: timedelta = SESSION_TTL,
+) -> None:
     response.set_cookie(
         SESSION_COOKIE,
         token,
-        max_age=int(SESSION_TTL.total_seconds()),
+        max_age=int(lasts.total_seconds()),
         httponly=True,
         samesite='lax',
         secure=_is_https(request),
@@ -298,7 +306,7 @@ def _status_reads(
 
 
 @router.get('/api/auth/status')
-async def auth_status(request: Request) -> dict[str, Any]:
+async def auth_status(request: Request, response: Response) -> dict[str, Any]:
     """Who this request is signed in as.
 
     ``signed_in`` is what the web app checks before showing the sign-in
@@ -308,6 +316,9 @@ async def auth_status(request: Request) -> dict[str, Any]:
     here" message for a server upgraded from a version without them:
     ``{username, password}`` - ``password`` is ``null`` when the old
     sign-in password was kept.
+
+    The web app asks on every visit, so this is also where a browser's
+    cookie is renewed, like the session it belongs to.
     """
 
     store = _store()
@@ -315,6 +326,13 @@ async def auth_status(request: Request) -> dict[str, Any]:
     principal, user, device, notice = await asyncio.to_thread(
         _status_reads, store, principal, bad
     )
+    if principal is not None and principal.kind == 'session':
+        token = session_cookie(request.scope)
+        lasts = await asyncio.to_thread(
+            browsers.renew, store, token, _ip(request)
+        )
+        if lasts is not None:
+            _set_session(response, request, token, lasts)
     return {
         'require_sign_in': not store.auth_disabled,
         'auth_disabled': store.auth_disabled,
@@ -442,8 +460,9 @@ async def oidc_callback(request: Request) -> Response:
 
 @router.post('/api/auth/login')
 async def login(request: Request, response: Response) -> dict[str, Any]:
-    """Sign a browser in: ``{username, password}`` -> ``{signed_in,
-    user}``. Rate-limited per address."""
+    """Sign a browser in: ``{username, password, keep_signed_in}`` ->
+    ``{signed_in, user}``. Rate-limited per address. With
+    ``keep_signed_in`` it stays signed in until it's signed out."""
 
     store = _store()
     if store.auth_disabled:
@@ -464,6 +483,7 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
     payload = await _json(request)
     username = str(payload.get('username') or '').strip()[:64]
     password = str(payload.get('password') or '')
+    keep = payload.get('keep_signed_in') is True
     user = await asyncio.to_thread(
         store.users.authenticate, username, password
     )
@@ -489,6 +509,7 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
         user['id'],
         ip,
         request.headers.get('user-agent', ''),
+        keep,
     )
     await asyncio.to_thread(store.users.record_login, user['id'], ip)
     if user['role'] == ROLE_ADMIN:
@@ -503,7 +524,12 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
             client=activity_service.client_label(request, None),
             ip=ip,
         )
-    _set_session(response, request, token)
+    _set_session(
+        response,
+        request,
+        token,
+        SESSION_KEPT_COOKIE if keep else SESSION_TTL,
+    )
     return {'signed_in': True, 'user': user}
 
 
