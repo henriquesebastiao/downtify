@@ -818,6 +818,20 @@ export default {
       other: 'Impossibile controllare {count} monitoraggi',
     },
   },
+  slskdMessages: {
+    title: 'Messaggi da Soulseek',
+    hint: 'Persone a cui Downtify ha chiesto un file e che ti hanno scritto. Alcune ti lasciano scaricare solo dopo che rispondi di persona.',
+    waiting: '{count} in attesa',
+    askedFor: 'Richiesti: {songs}',
+    placeholder: 'Scrivi la tua risposta',
+    replyTo: 'Rispondi a {name}',
+    send: 'Invia',
+    you: 'Tu',
+    notSent: 'slskd non l’ha inviato. Il tuo testo è ancora qui.',
+    sent: 'Inviato',
+    sentRetried: 'Inviato. Brani non riusciti ritentati: {count}',
+    answered: 'Con risposta ({count})',
+  },
   slskdMisses: {
     title: 'Perché slskd non è stato usato',
     hint: 'Brani scaricati da un’altra fonte, o non trovati, dopo che slskd non aveva nulla. Fai clic su un motivo per vedere esempi e cosa cambiare.',
@@ -3676,6 +3690,11 @@ export default {
     event_spotify_companion:
       'Companion di Spotify: disconnesso, altro account, silenzioso o di nuovo attivo',
     event_slskd_outage: 'slskd fuori da Soulseek: download sospesi o ripresi',
+    event_slskd_message: 'Un utente Soulseek aspetta la tua risposta',
+    address: 'Indirizzo di Downtify',
+    addressHint:
+      'Dove apri Downtify nel browser. I messaggi di Soulseek rimandano poi alla pagina in cui rispondi.',
+    useAddress: 'Usa questo indirizzo',
     event_ytdlp:
       'yt-dlp: download da YouTube che non riescono o tornano a funzionare, aggiornamento eseguito o disponibile',
     event_youtube_cookies: 'Cookie di YouTube disconnessi o accesso richiesto',

@@ -140,6 +140,21 @@ Before searching, Downtify asks slskd whether it is logged in to Soulseek. If it
 
 While the queue is paused this way, Downtify asks slskd every minute and resumes the queue once slskd is logged in again, with a second message. Pressing **Resume downloads** (or **Pause downloads**) yourself takes over: Downtify stops waiting for slskd. After a restart the queue stays paused until you resume it. `0` turns this off.
 
+### When a Soulseek user wants a reply first
+
+Some Soulseek users let nobody download before a person answered them, for example "To prove you are a human, please type "peach" in this chat". slskd receives these messages, and until someone answers, their files never arrive.
+
+Downtify looks at the chats with the people it asked for a file, once a minute:
+
+- Admins get a [notification](notifications.md) with the message and the songs asked for.
+- **Queue** lists them under **Messages from Soulseek**, with a box for your reply. You can also answer in slskd.
+- While they wait, other people with the song are asked first. They are not blocked.
+- Once they got a reply, Downtify starts over with them: files of theirs that failed are asked for again, and the songs that failed meanwhile are tried again. If they repeat the same message, the reply did not work and you are told again.
+
+**Downtify never answers for you.** These messages ask for a person, so every reply is what you typed. Chats with anyone Downtify did not ask for a file are not read, and Downtify never marks slskd's messages as read.
+
+The slskd API key needs the role `readwrite` or `administrator`, which downloads need too. Messages are read for 24 hours after someone was last asked for a file, and for as long as they wait for a reply; messages older than 90 days are ignored.
+
 ### Leave files in place
 
 With **Leave slskd files in place** on (the default), the downloaded file stays in the slskd folder: Downtify writes the metadata, cover art and lyrics into it there and registers it in the library under a `slskd/…` path. The Library, player and M3U files use that path, and it's served through `/media/slskd/…`.

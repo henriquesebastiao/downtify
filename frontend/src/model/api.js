@@ -139,6 +139,15 @@ function getSlskdMisses() {
   return API.get('/api/slskd/misses')
 }
 
+// Soulseek users who wrote after Downtify asked them for a file (admins).
+function getSlskdMessages() {
+  return API.get('/api/slskd/messages')
+}
+
+function replySlskdMessage(username, text) {
+  return API.post('/api/slskd/messages', { username, text })
+}
+
 function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
 }
@@ -1748,6 +1757,8 @@ function editMetadata(trackIds, changes, revisions) {
 export default {
   getStillMissing,
   getSlskdMisses,
+  getSlskdMessages,
+  replySlskdMessage,
   resetSlskdMisses,
   metadataLibrary,
   editMetadata,

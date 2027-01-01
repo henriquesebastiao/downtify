@@ -24,6 +24,29 @@
         show-labels
       />
     </SettingRow>
+    <SettingRow
+      :label="t('notify.address')"
+      :description="t('notify.addressHint')"
+      stacked
+    >
+      <div class="flex w-full flex-wrap items-center gap-2">
+        <UiInput
+          v-model.trim="form.address"
+          class="min-w-0 flex-1"
+          inputmode="url"
+          mono
+          :aria-label="t('notify.address')"
+          :placeholder="here"
+        />
+        <UiButton
+          v-if="form.address !== here"
+          variant="ghost"
+          @click="form.address = here"
+        >
+          {{ t('notify.useAddress') }}
+        </UiButton>
+      </div>
+    </SettingRow>
   </SettingGroup>
 
   <SettingGroup
@@ -300,6 +323,7 @@ import UiPanelSkeleton from '../ui/UiPanelSkeleton.vue'
 import SettingGroup from './SettingGroup.vue'
 import SettingRow from './SettingRow.vue'
 import API from '/src/model/api'
+import config from '/src/config'
 import { useUi } from '/src/model/ui'
 import { useI18n } from '/src/i18n'
 import {
@@ -335,8 +359,11 @@ function emptySettings() {
     channels[name] = { enabled: false, tasks: [], phases: [], events: [] }
   }
   channels.discord.mode = 'webhook'
-  return { enabled: false, progress_seconds: 60, channels }
+  return { enabled: false, progress_seconds: 60, address: '', channels }
 }
+
+// Where this page is open: the address the notifications can link to.
+const here = location.origin + config.BASEURL
 
 const bot = computed(() => view.value?.bot || {})
 const botTone = computed(

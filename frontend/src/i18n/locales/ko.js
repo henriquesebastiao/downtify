@@ -792,6 +792,20 @@ export default {
       other: '감시 항목 {count}개를 확인하지 못했습니다',
     },
   },
+  slskdMessages: {
+    title: 'Soulseek 메시지',
+    hint: 'Downtify가 파일을 요청한 뒤 메시지를 보낸 사용자입니다. 일부는 직접 답장해야만 다운로드를 허용합니다.',
+    waiting: '{count}명 대기 중',
+    askedFor: '요청한 곡: {songs}',
+    placeholder: '답장을 입력하세요',
+    replyTo: '{name}에게 답장',
+    send: '보내기',
+    you: '나',
+    notSent: 'slskd가 보내지 못했습니다. 입력한 내용은 그대로 있습니다.',
+    sent: '보냈습니다',
+    sentRetried: '보냈습니다. 다시 시도하는 실패한 곡: {count}',
+    answered: '답장함 ({count})',
+  },
   slskdMisses: {
     title: 'slskd를 쓰지 못한 이유',
     hint: 'slskd에 없어서 다른 소스가 받았거나 아무 데서도 찾지 못한 곡입니다. 이유를 누르면 예시와 바꿀 설정이 나옵니다.',
@@ -3615,6 +3629,11 @@ export default {
     unsaved: '저장하지 않은 변경 사항',
     event_slskd_outage:
       'slskd가 Soulseek에서 끊김: 다운로드 일시 중지 또는 재개',
+    event_slskd_message: 'Soulseek 사용자가 답장을 기다리는 중',
+    address: 'Downtify 주소',
+    addressHint:
+      '브라우저에서 Downtify를 여는 주소입니다. 그러면 Soulseek 메시지 알림에 답장 페이지 링크가 포함됩니다.',
+    useAddress: '이 주소 사용',
     event_ytdlp:
       'yt-dlp: YouTube 다운로드 실패 또는 복구, 업데이트됨, 새 버전 출시',
     event_youtube_cookies: 'YouTube 쿠키 로그아웃 또는 로그인 필요',

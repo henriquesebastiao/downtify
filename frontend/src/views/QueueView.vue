@@ -143,6 +143,7 @@
     </div>
 
     <YoutubeUpgradeBanner v-if="auth.isAdmin.value" />
+    <SlskdMessages v-if="auth.isAdmin.value" />
 
     <UiTabs :items="tabs" :model-value="tab" />
 
@@ -353,6 +354,7 @@ import PageHeader from '/src/components/library/PageHeader.vue'
 import QueueItem from '/src/components/queue/QueueItem.vue'
 import DownloadExclusions from '/src/components/queue/DownloadExclusions.vue'
 import CsvImport from '/src/components/queue/CsvImport.vue'
+import SlskdMessages from '/src/components/queue/SlskdMessages.vue'
 import SlskdMisses from '/src/components/queue/SlskdMisses.vue'
 import StillMissing from '/src/components/queue/StillMissing.vue'
 import FailedBySource from '/src/components/queue/FailedBySource.vue'

@@ -800,6 +800,20 @@ export default {
       other: '{count} takip kontrol edilemedi',
     },
   },
+  slskdMessages: {
+    title: 'Soulseek mesajları',
+    hint: 'Downtify’ın dosya istediği ve sana yazan kişiler. Bazıları ancak sen kendin yanıtladıktan sonra indirmene izin verir.',
+    waiting: '{count} bekliyor',
+    askedFor: 'İstenen: {songs}',
+    placeholder: 'Yanıtını yaz',
+    replyTo: '{name} kişisine yanıt ver',
+    send: 'Gönder',
+    you: 'Sen',
+    notSent: 'slskd göndermedi. Metnin hâlâ burada.',
+    sent: 'Gönderildi',
+    sentRetried: 'Gönderildi. Yeniden denenen başarısız şarkılar: {count}',
+    answered: 'Yanıtlananlar ({count})',
+  },
   slskdMisses: {
     title: 'slskd neden kullanılmadı',
     hint: 'slskd’de bulunmadığı için başka bir kaynağın indirdiği veya hiç bulunamayan şarkılar. Örnekler ve neyi değiştireceğin için bir nedene tıkla.',
@@ -3636,6 +3650,11 @@ export default {
     unsaved: 'Kaydedilmemiş değişiklikler',
     event_slskd_outage:
       'slskd Soulseek dışında: indirmeler duraklatıldı ya da sürdürüldü',
+    event_slskd_message: 'Bir Soulseek kullanıcısı yanıtını bekliyor',
+    address: 'Downtify adresi',
+    addressHint:
+      'Downtify’ı tarayıcıda açtığın adres. Soulseek mesajları böylece yanıtladığın sayfaya bağlantı verir.',
+    useAddress: 'Bu adresi kullan',
     event_ytdlp:
       'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
     event_youtube_cookies:

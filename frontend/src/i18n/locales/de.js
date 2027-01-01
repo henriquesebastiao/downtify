@@ -821,6 +821,21 @@ export default {
       other: '{count} Beobachtungen konnten nicht geprüft werden',
     },
   },
+  slskdMessages: {
+    title: 'Nachrichten aus Soulseek',
+    hint: 'Leute, die Downtify um eine Datei gebeten hat und die dir geschrieben haben. Manche lassen dich erst herunterladen, wenn du ihnen selbst antwortest.',
+    waiting: '{count} warten',
+    askedFor: 'Angefragt: {songs}',
+    placeholder: 'Antwort eingeben',
+    replyTo: '{name} antworten',
+    send: 'Senden',
+    you: 'Du',
+    notSent: 'slskd hat sie nicht gesendet. Dein Text ist noch da.',
+    sent: 'Gesendet',
+    sentRetried:
+      'Gesendet. Fehlgeschlagene Songs werden erneut versucht: {count}',
+    answered: 'Beantwortet ({count})',
+  },
   slskdMisses: {
     title: 'Warum slskd nicht genutzt wurde',
     hint: 'Songs, die eine andere Quelle geladen hat oder die nirgends gefunden wurden, nachdem slskd nichts hatte. Klicke auf einen Grund für Beispiele und was zu ändern ist.',
@@ -3736,6 +3751,11 @@ export default {
     unsaved: 'Ungespeicherte Änderungen',
     event_slskd_outage:
       'slskd nicht bei Soulseek: Downloads pausiert oder fortgesetzt',
+    event_slskd_message: 'Ein Soulseek-Nutzer wartet auf deine Antwort',
+    address: 'Adresse von Downtify',
+    addressHint:
+      'Unter welcher Adresse du Downtify im Browser öffnest. Nachrichten aus Soulseek verlinken dann auf die Seite, auf der du sie beantwortest.',
+    useAddress: 'Diese Adresse verwenden',
     event_ytdlp:
       'yt-dlp: YouTube-Downloads scheitern oder gehen wieder, aktualisiert, Update erschienen',
     event_youtube_cookies: 'YouTube-Cookies abgemeldet oder Anmeldung verlangt',

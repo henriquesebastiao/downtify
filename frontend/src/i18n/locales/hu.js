@@ -804,6 +804,20 @@ export default {
       other: '{count} figyelés nem ellenőrizhető',
     },
   },
+  slskdMessages: {
+    title: 'Üzenetek a Soulseekről',
+    hint: 'Akiktől a Downtify fájlt kért, és írtak neked. Van, aki csak azután enged letölteni, hogy te magad válaszoltál.',
+    waiting: '{count} vár',
+    askedFor: 'Kért dalok: {songs}',
+    placeholder: 'Írd be a választ',
+    replyTo: 'Válasz neki: {name}',
+    send: 'Küldés',
+    you: 'Te',
+    notSent: 'Az slskd nem küldte el. A szöveged megmaradt.',
+    sent: 'Elküldve',
+    sentRetried: 'Elküldve. Újrapróbált sikertelen dalok: {count}',
+    answered: 'Megválaszolva ({count})',
+  },
   slskdMisses: {
     title: 'Miért nem az slskd töltötte le',
     hint: 'Dalok, amelyeket másik forrás töltött le, vagy sehol sem találtak, miután az slskd-nek nem volt. Kattints egy okra a példákért és a teendőkért.',
@@ -3674,6 +3688,11 @@ export default {
     unsaved: 'Nem mentett változások',
     event_slskd_outage:
       'slskd nincs a Soulseeken: letöltések szüneteltetve vagy folytatva',
+    event_slskd_message: 'Egy Soulseek-felhasználó a válaszodra vár',
+    address: 'A Downtify címe',
+    addressHint:
+      'Ahol a böngészőben megnyitod a Downtifyt. A Soulseek-üzenetek így arra az oldalra mutatnak, ahol válaszolhatsz.',
+    useAddress: 'Ezt a címet használom',
     event_ytdlp:
       'yt-dlp: YouTube-letöltések hibáznak vagy újra működnek, frissítve, új verzió jelent meg',
     event_youtube_cookies:
