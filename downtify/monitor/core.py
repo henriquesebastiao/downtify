@@ -552,6 +552,10 @@ class MonitoredPlaylist:
     # (``musicbrainz.KINDS`` names, comma-separated); ``None`` follows
     # the ``artist_watch_musicbrainz_kinds`` setting.
     musicbrainz_kinds: Optional[str] = None
+    # Spotify playlist watches: the display name of who made the playlist
+    # on Spotify (not who watches it, that's ``user_id``); ``None`` until
+    # a check has read it.
+    owner: Optional[str] = None
 
     @property
     def source(self) -> str:
@@ -738,6 +742,13 @@ class PlaylistMonitorDB:
                 )
             except sqlite3.OperationalError:
                 pass
+            # Migration: who made the playlist (NULL: not known).
+            try:
+                conn.execute(
+                    'ALTER TABLE monitored_playlists ADD COLUMN owner TEXT'
+                )
+            except sqlite3.OperationalError:
+                pass
 
     def add_playlist(
         self,
@@ -859,6 +870,7 @@ class PlaylistMonitorDB:
             'deezer_id',
             'musicbrainz_id',
             'musicbrainz_kinds',
+            'owner',
         }
         updates = {k: v for k, v in kwargs.items() if k in allowed}
         if not updates:
@@ -898,7 +910,7 @@ class PlaylistMonitorDB:
                    SET spotify_id = ?, name = ?, url = ?,
                        last_checked = NULL, last_track_count = 0,
                        baseline_pending = new_only, deezer_id = '',
-                       musicbrainz_id = ''
+                       musicbrainz_id = '', owner = NULL
                    WHERE id = ?""",
                 (spotify_id, name, url, playlist_id),
             )
@@ -1236,6 +1248,7 @@ def _row_to_playlist(row: Any) -> MonitoredPlaylist:
         musicbrainz_kinds=(
             row['musicbrainz_kinds'] if 'musicbrainz_kinds' in keys else None
         ),
+        owner=row['owner'] if 'owner' in keys else None,
     )
 
 
@@ -1298,6 +1311,19 @@ def _limited_note(playlist: MonitoredPlaylist) -> int:
     return 0
 
 
+def _keep_playlist_owner(
+    playlist: MonitoredPlaylist, db: PlaylistMonitorDB
+) -> None:
+    """Save who made the playlist, noted when its songs were read. One
+    already known stays when the page didn't say this time."""
+
+    if playlist.source != SOURCE_SPOTIFY:
+        return
+    owner = spotify.seen_playlist_owner(playlist.spotify_id)
+    if owner and owner != playlist.owner:
+        db.update_playlist(playlist.id, owner=owner)
+
+
 async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, files
     playlist: MonitoredPlaylist,
     db: PlaylistMonitorDB,
@@ -1350,6 +1376,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         await asyncio.to_thread(watch_reads.note_failure, playlist, exc)
         return 0
     await asyncio.to_thread(watch_reads.note_ok, playlist)
+    await asyncio.to_thread(_keep_playlist_owner, playlist, db)
     library = library or LibraryStores()
     # Renamed on its service: the watch, the playlist and everything kept
     # under its name follow (its files further down, after the songs).

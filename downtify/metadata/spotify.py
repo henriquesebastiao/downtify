@@ -1223,6 +1223,7 @@ def playlist_tracks_from_id(playlist_id: str) -> list[dict[str, Any]]:
         return payload[1]
     entity = _entity_from(payload)
     _note_playlist_cover(playlist_id, entity)
+    _note_playlist_owner(playlist_id, entity)
     embed_name = entity.get('name') or entity.get('title')
     token = _token_from_embed_payload(payload)
     if token:
@@ -1254,6 +1255,7 @@ def playlist_info_and_tracks(
     entity = _entity_from(payload)
     embed_name = entity.get('name') or entity.get('title') or playlist_id
     _note_playlist_cover(playlist_id, entity)
+    _note_playlist_owner(playlist_id, entity)
     token = _token_from_embed_payload(payload)
     if token:
         try:
@@ -1318,6 +1320,25 @@ def seen_playlist_cover(playlist_id: str) -> str:
     if hit is None or time.monotonic() - hit[0] > _SEEN_COVER_SECONDS:
         return ''
     return hit[1]
+
+
+#: Who made each playlist, as its embed page last said (playlist id ->
+#: display name), so a Playlist Monitor check can keep it without asking
+#: Spotify for the page twice.
+_seen_playlist_owners: dict[str, str] = {}
+
+
+def _note_playlist_owner(playlist_id: str, entity: dict[str, Any]) -> None:
+    owner = entity.get('subtitle')
+    if isinstance(owner, str) and owner.strip():
+        _seen_playlist_owners[playlist_id] = owner.strip()
+
+
+def seen_playlist_owner(playlist_id: str) -> str:
+    """The display name of who made the playlist, as its embed page said
+    when its songs were last read; ``''`` when it never did."""
+
+    return _seen_playlist_owners.get(playlist_id, '')
 
 
 def _id_from_uri(uri: str) -> str:
