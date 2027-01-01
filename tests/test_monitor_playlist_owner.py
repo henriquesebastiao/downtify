@@ -125,3 +125,108 @@ def test_the_list_returns_the_maker_or_null(db, monkeypatch):
 
     owners = {w['id']: w['owner'] for w in json.loads(json.dumps(listed))}
     assert owners == {known.id: 'Maria', unknown.id: None}
+
+
+def _member(name, *, owner=False, level='CONTRIBUTOR'):
+    return {
+        'isOwner': owner,
+        'permissionLevel': level,
+        'user': {'data': {'name': name}},
+    }
+
+
+@pytest.fixture
+def members(page, monkeypatch):
+    """The playlist's members as Spotify lists them with its songs, to
+    change per test."""
+
+    listed = [_member('Maria', owner=True), _member('Sam'), _member('Ana')]
+    answer = {
+        'name': 'Road trip',
+        'members': {'items': listed, 'totalCount': 3},
+        'content': {'items': [], 'totalCount': 0},
+    }
+    monkeypatch.setattr(spotify, '_token_from_embed_payload', lambda _p: 't')
+    monkeypatch.setattr(spotify, '_graphql_fetch_page', lambda *_a: answer)
+    monkeypatch.setattr(spotify, '_seen_playlist_collaborators', {})
+    return answer
+
+
+def _collaborators_after_check(db, watch, tmp_path):
+    return _run_check(db, watch, tmp_path).to_dict()['collaborators']
+
+
+def test_a_check_keeps_the_collaborators_without_the_maker(
+    members, db, tmp_path
+):
+    watch = db.add_playlist(PLAYLIST_ID, 'Road trip', URL)
+    assert watch.to_dict()['collaborators'] is None
+
+    assert _collaborators_after_check(db, watch, tmp_path) == ['Sam', 'Ana']
+
+
+def test_people_who_can_only_look_are_no_collaborators(members, db, tmp_path):
+    members['members']['items'].append(_member('Guest', level='VIEWER'))
+    watch = db.add_playlist(PLAYLIST_ID, 'Road trip', URL)
+
+    assert _collaborators_after_check(db, watch, tmp_path) == ['Sam', 'Ana']
+
+
+def test_collaborators_who_left_are_dropped(members, db, tmp_path):
+    watch = db.add_playlist(PLAYLIST_ID, 'Road trip', URL)
+    _collaborators_after_check(db, watch, tmp_path)
+    del members['members']['items'][1:]
+
+    assert _collaborators_after_check(db, watch, tmp_path) == []
+
+
+@pytest.mark.parametrize('answer', [None, {}, {'items': None}, 'x'])
+def test_an_answer_without_members_keeps_the_known_ones(
+    members, db, tmp_path, answer
+):
+    watch = db.add_playlist(PLAYLIST_ID, 'Road trip', URL)
+    _collaborators_after_check(db, watch, tmp_path)
+    members['members'] = answer
+
+    assert _collaborators_after_check(db, watch, tmp_path) == ['Sam', 'Ana']
+
+
+@pytest.mark.parametrize(
+    'row',
+    [
+        None,
+        {},
+        {'user': None},
+        {'user': 'x'},
+        {'user': {'data': 'x'}},
+        {'user': {'data': {'name': ' '}}},
+    ],
+)
+def test_a_member_without_a_name_is_left_out(members, db, tmp_path, row):
+    members['members']['items'].append(row)
+    watch = db.add_playlist(PLAYLIST_ID, 'Road trip', URL)
+
+    assert _collaborators_after_check(db, watch, tmp_path) == ['Sam', 'Ana']
+
+
+def test_a_watch_pointed_at_another_playlist_forgets_collaborators(db):
+    watch = db.add_playlist(PLAYLIST_ID, 'Road trip', URL)
+    db.update_playlist(watch.id, collaborators='["Sam"]')
+
+    moved = db.retarget_playlist(watch.id, OTHER_ID, 'Hits', 'url')
+
+    assert moved.collaborators is None
+
+
+def test_an_older_database_gains_the_collaborators_column(tmp_path):
+    path = tmp_path / 'monitor.db'
+    PlaylistMonitorDB(path).add_playlist(PLAYLIST_ID, 'Road trip', URL)
+    with closing(sqlite3.connect(path)) as conn:
+        conn.execute(
+            'ALTER TABLE monitored_playlists DROP COLUMN collaborators'
+        )
+        conn.commit()
+
+    (watch,) = PlaylistMonitorDB(path).list_playlists()
+
+    assert (watch.name, watch.collaborators) == ('Road trip', None)

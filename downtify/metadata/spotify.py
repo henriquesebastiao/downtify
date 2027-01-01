@@ -1157,6 +1157,7 @@ def _graphql_all_tracks(
     """
 
     first = _graphql_fetch_page(playlist_id, token, 0, _GRAPHQL_PAGE_LIMIT)
+    _note_playlist_collaborators(playlist_id, first)
     playlist_name = first.get('name') or None
     items, total = _graphql_page_items(first)
     page_size = len(items)
@@ -1339,6 +1340,43 @@ def seen_playlist_owner(playlist_id: str) -> str:
     when its songs were last read; ``''`` when it never did."""
 
     return _seen_playlist_owners.get(playlist_id, '')
+
+
+#: Who else can edit each playlist, as listed with its songs when they
+#: were last read (playlist id -> display names).
+_seen_playlist_collaborators: dict[str, list[str]] = {}
+
+
+def _note_playlist_collaborators(
+    playlist_id: str, playlist: dict[str, Any]
+) -> None:
+    members = playlist.get('members')
+    items = members.get('items') if isinstance(members, dict) else None
+    if not isinstance(items, list):
+        return
+    names = []
+    for member in items:
+        if (
+            not isinstance(member, dict)
+            or member.get('isOwner')
+            or member.get('permissionLevel') == 'VIEWER'
+        ):
+            continue
+        user = member.get('user')
+        data = user.get('data') if isinstance(user, dict) else None
+        name = data.get('name') if isinstance(data, dict) else None
+        name = str(name or '').strip()
+        if name:
+            names.append(name)
+    _seen_playlist_collaborators[playlist_id] = names
+
+
+def seen_playlist_collaborators(playlist_id: str) -> Optional[list[str]]:
+    """The display names of a playlist's collaborators, its maker left
+    out, as listed when its songs were last read; ``None`` when they
+    never were."""
+
+    return _seen_playlist_collaborators.get(playlist_id)
 
 
 def _id_from_uri(uri: str) -> str:
