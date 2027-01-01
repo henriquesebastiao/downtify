@@ -10,7 +10,7 @@ lose), and :mod:`downtify.services.slskd_messages` reads the chats with
 those users, and only those.
 
 Nothing here answers anybody. The messages ask for a person, so a reply
-is only ever what an admin typed (``POST /api/slskd/messages/<user>``).
+is only ever what an admin typed (``POST /api/slskd/messages``).
 
 What counts as waiting (:func:`read_chat`) doesn't depend on the wording,
 which differs per user and language: any message without a reply after it,
@@ -282,10 +282,6 @@ class Contacts:
         with self._lock:
             row = self._users.get(username)
             return bool(row and row['pending'])
-
-    def knows(self, username: str) -> bool:
-        with self._lock:
-            return username in self._users
 
     def songs(self, username: str) -> list[dict[str, Any]]:
         """The songs *username* was asked for, oldest first."""

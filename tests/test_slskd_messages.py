@@ -43,7 +43,8 @@ class FakeSlskd:
             'message': text,
         })
 
-    def configured(self) -> bool:
+    @staticmethod
+    def configured() -> bool:
         return True
 
     def conversations(self):
