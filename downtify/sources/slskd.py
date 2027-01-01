@@ -28,6 +28,10 @@ from downtify.sources.quality_ladder import (
     order_for_step,
     steps,
 )
+from downtify.sources.slskd_peers import also_forget as also_forget_peer
+from downtify.sources.slskd_peers import delivered as peer_delivered
+from downtify.sources.slskd_peers import forget_all as forget_peers
+from downtify.sources.slskd_peers import stalled as peer_stalled
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -281,13 +285,28 @@ def _waits_for_reply(row: dict[str, Any]) -> bool:
     return slskd_contacts.contacts.waiting(str(row.get('username') or ''))
 
 
-def forget_user(username: str) -> None:
-    """Forget every remembered failure of *username*."""
+def _kept_waiting(username: str) -> None:
+    """*username* let a transfer wait too long. Who waits for a reply
+    isn't slow: nothing comes until they get one."""
+
+    if not slskd_contacts.contacts.waiting(username):
+        peer_stalled(username)
+
+
+def _forget_failures_of(username: str) -> bool:
+    """Forget what *username* failed with; whether there was anything."""
 
     with _FAILED_LOCK:
-        _BUSY_PEERS.pop(username, None)
-        for key in [k for k in _FAILED_FILES if k[0] == username]:
+        busy = _BUSY_PEERS.pop(username, None) is not None
+        files = [key for key in _FAILED_FILES if key[0] == username]
+        for key in files:
             del _FAILED_FILES[key]
+    return busy or bool(files)
+
+
+# A user given a fresh start (slskd_peers.forget) is asked again at once,
+# for the files that just failed too.
+also_forget_peer(_forget_failures_of)
 
 
 def forget_failures() -> None:
@@ -296,6 +315,7 @@ def forget_failures() -> None:
     with _FAILED_LOCK:
         _FAILED_FILES.clear()
         _BUSY_PEERS.clear()
+    forget_peers()
 
 
 def _poll_env(name: str, default: int, minimum: int, maximum: int) -> int:
@@ -2216,6 +2236,7 @@ def _wait_for_slskd_file(
             if _disk_complete(found, expected_size):
                 if progress_cb is not None:
                     progress_cb(92.0, 'slskd · downloading', 'slskd')
+                peer_delivered(username)
                 return found
 
         if transfer:
@@ -2240,6 +2261,7 @@ def _wait_for_slskd_file(
                     transferred,
                     transfer.get('state'),
                 )
+                _kept_waiting(username)
                 if on_slow_peer is not None:
                     on_slow_peer()
                 return None
@@ -2251,6 +2273,7 @@ def _wait_for_slskd_file(
                 username,
                 _file_basename(filename)[:120],
             )
+            _kept_waiting(username)
             if on_slow_peer is not None:
                 on_slow_peer()
             return None

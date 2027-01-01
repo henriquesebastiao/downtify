@@ -23,8 +23,8 @@ from downtify.integrations import notifications
 from downtify.monitor import retry_backoff
 from downtify.services import downloads as download_service
 from downtify.services.state import state
-from downtify.sources import slskd_contacts
-from downtify.sources.slskd import SlskdClient, forget_user
+from downtify.sources import slskd_contacts, slskd_peers
+from downtify.sources.slskd import SlskdClient
 
 #: Seconds between two looks at the chats.
 CHECK_SECONDS = 60
@@ -97,6 +97,8 @@ async def _read(client: SlskdClient, username: str) -> Optional[int]:
     )
     if change.new_texts:
         logger.info('slskd: user={!r} waits for a reply', username)
+        # Their files don't come because of it, not because they are slow.
+        await asyncio.to_thread(slskd_peers.excused, username)
         _tell(username, change.new_texts)
     return await start_fresh(username) if change.answered else None
 
@@ -134,7 +136,7 @@ def _still_running(song_id: str, *, recent: bool) -> bool:
 
 
 async def _try_again(username: str, song_ids: list[str]) -> int:
-    forget_user(username)
+    slskd_peers.forget(username)
     retry_backoff.try_now(song_ids)
     return await download_service.retry_failed_jobs(song_ids)
 
@@ -155,8 +157,8 @@ async def _look_again() -> None:
             for i in over
             if (state.download_jobs.get(i) or {}).get('status') != 'done'
         ]
-        if failed:
-            await _try_again(username, failed)
+        # Also with none: the request may have left a mark on them.
+        await _try_again(username, failed)
 
 
 async def start_fresh(username: str) -> int:

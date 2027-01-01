@@ -152,6 +152,20 @@ function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
 }
 
+// The Soulseek users asked last for now (admins), and a fresh start for one
+// or all of them.
+function getSlskdUnreliable() {
+  return API.get('/api/slskd/unreliable')
+}
+
+function clearSlskdUnreliable(username) {
+  return API.delete(`/api/slskd/unreliable/${encodeURIComponent(username)}`)
+}
+
+function clearAllSlskdUnreliable() {
+  return API.delete('/api/slskd/unreliable')
+}
+
 // Songs that failed and haven't come in since: the Queue's "Still
 // missing" tab (saved, so it outlives a reload).
 function getStillMissing() {
@@ -1760,6 +1774,9 @@ export default {
   getSlskdMessages,
   replySlskdMessage,
   resetSlskdMisses,
+  getSlskdUnreliable,
+  clearSlskdUnreliable,
+  clearAllSlskdUnreliable,
   metadataLibrary,
   editMetadata,
   trashCapabilities,

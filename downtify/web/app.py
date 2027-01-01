@@ -132,7 +132,7 @@ from downtify.services import ownership, slskd_messages
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
-from downtify.sources import providers, slskd_contacts
+from downtify.sources import providers, slskd_contacts, slskd_peers
 from downtify.sources.slskd_misses import SlskdMisses
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.sources.ytdlp import runtime as ytdlp_runtime
@@ -661,6 +661,9 @@ def build_app() -> FastAPI:
         # back (downtify/monitor/reconcile_log.py), kept across
         # restarts. Before the sweep starts, or its first result is lost.
         reconcile_log.configure(paths.DATABASE_DIR / reconcile_log.FILE_NAME)
+        # The Soulseek users who kept transfers waiting, before the first
+        # download asks.
+        slskd_peers.configure(paths.DATABASE_DIR / slskd_peers.FILE_NAME)
         app_state.state.downloader.download_policy = (
             app_state.state.monitor_db.download_policy
         )

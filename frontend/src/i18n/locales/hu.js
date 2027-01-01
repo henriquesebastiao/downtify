@@ -818,6 +818,25 @@ export default {
     sentRetried: 'Elküldve. Újrapróbált sikertelen dalok: {count}',
     answered: 'Megválaszolva ({count})',
   },
+  slskdUnreliable: {
+    title: 'Megbízhatatlan Soulseek-felhasználók',
+    hint: 'Megvárakoztattak egy letöltést, ezért egy ideig utoljára kerülnek sorra, mások után, akiknek ugyanolyan jó fájljuk van. Soha nincsenek letiltva. Törölj valakit a listáról, hogy most tiszta lappal induljon.',
+    empty: 'Most senki sem kerül utoljára sorra.',
+    loadFailed: 'A listát nem sikerült betölteni.',
+    clearFailed: 'A törlés nem sikerült. Próbáld újra.',
+    stalls: {
+      one: 'Egyszer akadt el',
+      other: '{count} alkalommal akadt el',
+    },
+    last: 'legutóbb {when}',
+    until: 'Utoljára kerül sorra eddig: {when}',
+    clear: 'Törlés',
+    clearUser: 'Törlés: {name}',
+    clearAll: 'Összes törlése',
+    clearAllTitle: 'Mindenkit törölsz a listáról?',
+    clearAllBody:
+      'Mindenki, aki megvárakoztatott egy letöltést, tiszta lappal indul, és újra úgy kerül sorra, mint bárki más.',
+  },
   slskdMisses: {
     title: 'Miért nem az slskd töltötte le',
     hint: 'Dalok, amelyeket másik forrás töltött le, vagy sehol sem találtak, miután az slskd-nek nem volt. Kattints egy okra a példákért és a teendőkért.',

@@ -23,7 +23,7 @@ from downtify.services import downloads as download_service
 from downtify.services import settings as app_settings
 from downtify.services import slskd_messages
 from downtify.services import state as app_state
-from downtify.sources import slskd, slskd_contacts
+from downtify.sources import slskd, slskd_contacts, slskd_peers
 
 SEED = 'please type "seed" in this chat'
 
@@ -427,3 +427,44 @@ def test_reply_does_not_wait_for_every_chat(server, monkeypatch):
 
     assert asyncio.run(both()) == 0
     assert not slskd_contacts.contacts.waiting('flaky')
+
+
+def _unreliable() -> list[str]:
+    return [row['username'] for row in slskd_peers.rows()]
+
+
+def test_reply_takes_them_off_the_unreliable_list(server):
+    _asked('flaky')
+    server.add('flaky', 'In', SEED, 60)
+    _check()
+    slskd_peers.stalled('flaky')
+    slskd_peers.stalled('slow')
+    assert asyncio.run(slskd_messages.reply('flaky', 'seed')) == 0
+    assert _unreliable() == ['slow']
+
+
+def test_who_starts_to_wait_is_not_unreliable(server, alerts):
+    # Their file didn't come because of the question they asked.
+    _asked('flaky')
+    slskd_peers.stalled('flaky')
+    slskd.remember_failure('flaky', 'a.mp3', None)
+    server.add('flaky', 'In', SEED, 60)
+    _check()
+    assert _unreliable() == []
+    # What failed isn't asked for again before they got their reply.
+    file = {'username': 'flaky', 'filename': 'a.mp3'}
+    assert slskd.order_by_past_failures([file]) == []
+
+
+def test_request_from_before_the_reply_leaves_no_mark(server):
+    _asked('flaky', _song('s1'), ago=100)
+    job_id = download_service.register_job(_song('s1'), status='downloading')
+    server.add('flaky', 'In', SEED, 60)
+    server.add('flaky', 'Out', 'seed', 5)
+    _check()
+    slskd_peers.stalled('flaky')
+    # Another source had the song.
+    app_state.state.download_jobs[job_id]['status'] = 'done'
+    _check()
+    assert _unreliable() == []
+    assert app_state.state.downloader.started == []
