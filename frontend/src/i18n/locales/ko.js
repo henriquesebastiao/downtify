@@ -1150,6 +1150,7 @@ export default {
     acoustidAddButton: '소리로 ISRC 추가',
     acoustidOff: 'AcoustID가 꺼져 있습니다.',
     acoustidNoKey: '먼저 AcoustID API 키를 저장하세요.',
+    acoustidNoUserKey: '먼저 AcoustID 사용자 API 키를 저장하세요.',
     acoustidNoTool:
       '서버에서 지문을 만들 수 없습니다: fpcalc(Chromaprint)를 설치하세요.',
     acoustidOpenSettings: '설정 열기',
@@ -2804,6 +2805,10 @@ export default {
     acoustidKeyHint:
       'AcoustID에서 애플리케이션을 등록(무료)하고 API 키를 여기에 붙여 넣으세요. 다른 설정과 따로 보관되며 다시는 전체가 표시되지 않습니다.',
     acoustidKeyPlaceholder: 'API 키 붙여 넣기',
+    acoustidUserKey: 'AcoustID 사용자 API 키',
+    acoustidUserKeyHint:
+      'AcoustID 조회에는 개인 사용자 API 키도 필요합니다. AcoustID 계정 페이지에서 복사하세요:',
+    acoustidUserKeyPlaceholder: '사용자 API 키를 붙여넣으세요',
     acoustidBad: 'API 키처럼 보이지 않습니다',
     acoustidSaveKey: '키 저장',
     acoustidTest: '키 테스트',
@@ -2811,6 +2816,9 @@ export default {
     acoustidKeyWorks: 'AcoustID가 키를 받아들였습니다.',
     acoustidKeyRefused:
       'AcoustID가 키를 거부했습니다. 계정 페이지의 사용자 API 키가 아니라 애플리케이션의 API 키(acoustid.org → Your applications)를 사용하세요.',
+    acoustidUserKeyRefused:
+      'AcoustID가 사용자 API 키를 거부했습니다. acoustid.org/api-key에서 개인 사용자 API 키를 복사하세요.',
+    acoustidUserKeyMissing: '먼저 AcoustID 사용자 API 키를 저장하세요.',
     acoustidSaveFailed: '서버에 연결할 수 없습니다',
     acoustidToolFpcalc: 'fpcalc로 지문을 만듭니다.',
     acoustidToolFfmpeg: 'FFmpeg의 Chromaprint로 지문을 만듭니다.',

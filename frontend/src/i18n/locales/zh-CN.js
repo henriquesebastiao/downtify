@@ -1087,6 +1087,7 @@ export default {
     acoustidAddButton: '按声音添加 ISRC',
     acoustidOff: 'AcoustID 已关闭。',
     acoustidNoKey: '请先保存你的 AcoustID API 密钥。',
+    acoustidNoUserKey: '请先保存您的 AcoustID 用户 API 密钥。',
     acoustidNoTool: '服务器无法生成指纹：请安装 fpcalc（Chromaprint）。',
     acoustidOpenSettings: '打开设置',
     replaygain: '添加 ReplayGain 标签',
@@ -2650,6 +2651,10 @@ export default {
     acoustidKeyHint:
       '在 AcoustID 上注册一个应用（免费），并将其 API 密钥粘贴到这里。它与其他设置分开保存，之后不会再完整显示。',
     acoustidKeyPlaceholder: '粘贴你的 API 密钥',
+    acoustidUserKey: 'AcoustID 用户 API 密钥',
+    acoustidUserKeyHint:
+      'AcoustID 查询还需要您的个人用户 API 密钥。请从您的 AcoustID 账户页面复制：',
+    acoustidUserKeyPlaceholder: '粘贴您的用户 API 密钥',
     acoustidBad: '这看起来不像 API 密钥',
     acoustidSaveKey: '保存密钥',
     acoustidTest: '测试密钥',
@@ -2657,6 +2662,9 @@ export default {
     acoustidKeyWorks: 'AcoustID 已接受该密钥。',
     acoustidKeyRefused:
       'AcoustID 拒绝了该密钥。请使用应用程序的 API 密钥（acoustid.org → Your applications），而不是账户页面上的用户 API 密钥。',
+    acoustidUserKeyRefused:
+      'AcoustID 拒绝了用户 API 密钥。请从 acoustid.org/api-key 复制您的个人用户 API 密钥。',
+    acoustidUserKeyMissing: '请先保存您的 AcoustID 用户 API 密钥。',
     acoustidSaveFailed: '无法连接服务器',
     acoustidToolFpcalc: '使用 fpcalc 生成指纹。',
     acoustidToolFfmpeg: '使用 FFmpeg 的 Chromaprint 生成指纹。',

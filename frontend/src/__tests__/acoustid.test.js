@@ -14,13 +14,20 @@ describe('acoustid', () => {
       enabled: false,
       keySet: false,
       keyHint: '',
+      userKeySet: false,
+      userKeyHint: '',
       fingerprinter: '',
       ready: false,
     })
-    expect(
-      normalizeAcoustid({ enabled: true, key_set: true, key_hint: '••••abcd' })
-        .keyHint
-    ).toBe('••••abcd')
+    const normalized = normalizeAcoustid({
+      enabled: true,
+      key_set: true,
+      key_hint: '••••abcd',
+      user_key_set: true,
+      user_key_hint: '••••wxyz',
+    })
+    expect(normalized.keyHint).toBe('••••abcd')
+    expect(normalized.userKeyHint).toBe('••••wxyz')
   })
 
   it('says what stops a run, in order', () => {
@@ -29,6 +36,8 @@ describe('acoustid', () => {
     status.enabled = true
     expect(acoustidBlocker(status)).toBe('acoustidNoKey')
     status.keySet = true
+    expect(acoustidBlocker(status)).toBe('acoustidNoUserKey')
+    status.userKeySet = true
     expect(acoustidBlocker(status)).toBe('acoustidNoTool')
     status.fingerprinter = 'ffmpeg'
     expect(acoustidBlocker(status)).toBe('')
@@ -51,11 +60,17 @@ describe('acoustid', () => {
     expect(looksLikeKey('')).toBe(false)
   })
 
-  it('explains a refused key and passes other errors through', () => {
+  it('explains refused or missing keys and passes other errors through', () => {
     expect(keyTestMessage({ ok: true })).toEqual({ key: 'acoustidKeyWorks' })
     expect(
       keyTestMessage({ ok: false, reason: 'invalid_key', detail: 'x' })
     ).toEqual({ key: 'acoustidKeyRefused' })
+    expect(
+      keyTestMessage({ ok: false, reason: 'invalid_user_key', detail: 'x' })
+    ).toEqual({ key: 'acoustidUserKeyRefused' })
+    expect(
+      keyTestMessage({ ok: false, reason: 'missing_user_key', detail: 'x' })
+    ).toEqual({ key: 'acoustidUserKeyMissing' })
     expect(
       keyTestMessage({ ok: false, detail: 'Could not reach AcoustID' })
     ).toEqual({ text: 'Could not reach AcoustID' })

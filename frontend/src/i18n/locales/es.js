@@ -1167,6 +1167,7 @@ export default {
     acoustidAddButton: 'Añadir ISRC por sonido',
     acoustidOff: 'AcoustID está desactivado.',
     acoustidNoKey: 'Guarda primero tu clave de API de AcoustID.',
+    acoustidNoUserKey: 'Guarda primero tu clave de API de usuario de AcoustID.',
     acoustidNoTool:
       'El servidor no puede crear huellas: instala fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Ajustes',
@@ -2869,6 +2870,10 @@ export default {
     acoustidKeyHint:
       'Registra una aplicación en AcoustID (gratis) y pega aquí su clave de API. Se guarda aparte del resto de ajustes y nunca se vuelve a mostrar completa.',
     acoustidKeyPlaceholder: 'Pega tu clave de API',
+    acoustidUserKey: 'Clave de API de usuario de AcoustID',
+    acoustidUserKeyHint:
+      'AcoustID también requiere tu clave personal de API de usuario para las búsquedas. Cópiala desde la página de tu cuenta de AcoustID:',
+    acoustidUserKeyPlaceholder: 'Pega tu clave de API de usuario',
     acoustidBad: 'Eso no parece una clave de API',
     acoustidSaveKey: 'Guardar clave',
     acoustidTest: 'Probar clave',
@@ -2876,6 +2881,10 @@ export default {
     acoustidKeyWorks: 'AcoustID aceptó la clave.',
     acoustidKeyRefused:
       'AcoustID rechazó la clave. Usa la clave API de una aplicación (acoustid.org → Your applications), no la clave API de usuario de la página de tu cuenta.',
+    acoustidUserKeyRefused:
+      'AcoustID rechazó la clave de API de usuario. Copia tu clave personal desde acoustid.org/api-key.',
+    acoustidUserKeyMissing:
+      'Guarda primero tu clave de API de usuario de AcoustID.',
     acoustidSaveFailed: 'No se pudo contactar con el servidor',
     acoustidToolFpcalc: 'Las huellas se crean con fpcalc.',
     acoustidToolFfmpeg: 'Las huellas se crean con Chromaprint de FFmpeg.',

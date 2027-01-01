@@ -1286,6 +1286,7 @@ export default {
     acoustidAddButton: 'Добавить ISRC по звуку',
     acoustidOff: 'AcoustID выключен.',
     acoustidNoKey: 'Сначала сохраните свой API-ключ AcoustID.',
+    acoustidNoUserKey: 'Сначала сохраните пользовательский API-ключ AcoustID.',
     acoustidNoTool:
       'Сервер не может снимать отпечатки: установите fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Открыть настройки',
@@ -3197,6 +3198,10 @@ export default {
     acoustidKeyHint:
       'Зарегистрируйте приложение в AcoustID (бесплатно) и вставьте сюда его API-ключ. Он хранится отдельно от остальных настроек и больше никогда не показывается целиком.',
     acoustidKeyPlaceholder: 'Вставьте API-ключ',
+    acoustidUserKey: 'Пользовательский API-ключ AcoustID',
+    acoustidUserKeyHint:
+      'Для поиска AcoustID также требует личный пользовательский API-ключ. Скопируйте его со страницы аккаунта AcoustID:',
+    acoustidUserKeyPlaceholder: 'Вставьте пользовательский API-ключ',
     acoustidBad: 'Это не похоже на API-ключ',
     acoustidSaveKey: 'Сохранить ключ',
     acoustidTest: 'Проверить ключ',
@@ -3204,6 +3209,10 @@ export default {
     acoustidKeyWorks: 'AcoustID принял ключ.',
     acoustidKeyRefused:
       'AcoustID отклонил ключ. Используйте API-ключ приложения (acoustid.org → Your applications), а не пользовательский API-ключ со страницы вашего аккаунта.',
+    acoustidUserKeyRefused:
+      'AcoustID отклонил пользовательский API-ключ. Скопируйте личный ключ со страницы acoustid.org/api-key.',
+    acoustidUserKeyMissing:
+      'Сначала сохраните пользовательский API-ключ AcoustID.',
     acoustidSaveFailed: 'Не удалось связаться с сервером',
     acoustidToolFpcalc: 'Отпечатки снимаются с помощью fpcalc.',
     acoustidToolFfmpeg: 'Отпечатки снимаются с помощью Chromaprint в FFmpeg.',

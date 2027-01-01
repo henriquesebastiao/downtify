@@ -1143,7 +1143,8 @@ export default {
     acoustidLookupButton: 'Look up by sound (writes nothing)',
     acoustidAddButton: 'Add ISRCs by sound',
     acoustidOff: 'AcoustID is turned off.',
-    acoustidNoKey: 'Save your AcoustID API key first.',
+    acoustidNoKey: 'Save your AcoustID application API key first.',
+    acoustidNoUserKey: 'Save your AcoustID user API key first.',
     acoustidNoTool:
       'The server can’t make fingerprints: install fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Open Settings',
@@ -2844,18 +2845,25 @@ export default {
       'Saves each new download’s ISRC, the code that names one recording, so the same song is recognised even under another name. Looked up on Deezer; left out when it isn’t certain.',
     acoustid: 'Identify songs by sound (AcoustID)',
     acoustidHint:
-      'Lets Library → Upgrade library identify older files by their audio fingerprint and add their ISRC when the match is certain. Needs your own free AcoustID API key. Off by default.',
-    acoustidKey: 'AcoustID API key',
+      'Lets Library → Upgrade library identify older files by their audio fingerprint and add their ISRC when the match is certain. Needs your own free AcoustID application and user API keys. Off by default.',
+    acoustidKey: 'AcoustID application API key',
     acoustidKeyHint:
-      'Register an application on AcoustID (free) and paste its API key here. It is kept apart from the other settings and never shown again in full.',
-    acoustidKeyPlaceholder: 'Paste your API key',
+      'Register an application on AcoustID (free) and paste its API key here. Keys are kept apart from the other settings and never shown again in full.',
+    acoustidKeyPlaceholder: 'Paste your application API key',
+    acoustidUserKey: 'AcoustID user API key',
+    acoustidUserKeyHint:
+      'AcoustID also requires your personal user API key for lookups. Copy it from your AcoustID account page:',
+    acoustidUserKeyPlaceholder: 'Paste your user API key',
     acoustidBad: 'That doesn’t look like an API key',
     acoustidSaveKey: 'Save key',
-    acoustidTest: 'Test key',
+    acoustidTest: 'Test keys',
     acoustidRemoveKey: 'Remove key',
-    acoustidKeyWorks: 'AcoustID accepted the key.',
+    acoustidKeyWorks: 'AcoustID accepted the keys.',
     acoustidKeyRefused:
-      'AcoustID refused the key. Use an application’s API key (acoustid.org → Your applications), not the user API key shown on your account page.',
+      'AcoustID refused the application API key. Copy it from acoustid.org → Your applications, not the user API key from your account page.',
+    acoustidUserKeyRefused:
+      'AcoustID refused the user API key. Copy your personal user API key from acoustid.org/api-key.',
+    acoustidUserKeyMissing: 'Save your AcoustID user API key first.',
     acoustidSaveFailed: 'Could not reach the server',
     acoustidToolFpcalc: 'Fingerprints are made with fpcalc.',
     acoustidToolFfmpeg: 'Fingerprints are made with FFmpeg’s Chromaprint.',

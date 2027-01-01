@@ -1157,6 +1157,7 @@ export default {
     acoustidAddButton: 'ISRC’leri sesle ekle',
     acoustidOff: 'AcoustID kapalı.',
     acoustidNoKey: 'Önce AcoustID API anahtarınızı kaydedin.',
+    acoustidNoUserKey: 'Önce AcoustID kullanıcı API anahtarınızı kaydedin.',
     acoustidNoTool:
       'Sunucu parmak izi çıkaramıyor: fpcalc’ı (Chromaprint) kurun.',
     acoustidOpenSettings: 'Ayarları aç',
@@ -2816,6 +2817,10 @@ export default {
     acoustidKeyHint:
       'AcoustID’de bir uygulama kaydedin (ücretsiz) ve API anahtarını buraya yapıştırın. Diğer ayarlardan ayrı saklanır ve bir daha asla tamamı gösterilmez.',
     acoustidKeyPlaceholder: 'API anahtarınızı yapıştırın',
+    acoustidUserKey: 'AcoustID kullanıcı API anahtarı',
+    acoustidUserKeyHint:
+      'AcoustID sorgular için kişisel kullanıcı API anahtarınızı da gerektirir. AcoustID hesap sayfanızdan kopyalayın:',
+    acoustidUserKeyPlaceholder: 'Kullanıcı API anahtarınızı yapıştırın',
     acoustidBad: 'Bu bir API anahtarına benzemiyor',
     acoustidSaveKey: 'Anahtarı kaydet',
     acoustidTest: 'Anahtarı test et',
@@ -2823,6 +2828,10 @@ export default {
     acoustidKeyWorks: 'AcoustID anahtarı kabul etti.',
     acoustidKeyRefused:
       'AcoustID anahtarı reddetti. Hesap sayfanızdaki kullanıcı API anahtarını değil, bir uygulamanın API anahtarını (acoustid.org → Your applications) kullanın.',
+    acoustidUserKeyRefused:
+      'AcoustID kullanıcı API anahtarını reddetti. Kişisel anahtarınızı acoustid.org/api-key sayfasından kopyalayın.',
+    acoustidUserKeyMissing:
+      'Önce AcoustID kullanıcı API anahtarınızı kaydedin.',
     acoustidSaveFailed: 'Sunucuya ulaşılamadı',
     acoustidToolFpcalc: 'Parmak izleri fpcalc ile çıkarılıyor.',
     acoustidToolFfmpeg:

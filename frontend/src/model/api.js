@@ -1321,6 +1321,10 @@ function setAcoustidKey(key) {
   return API.put('/api/acoustid/key', { key })
 }
 
+function setAcoustidUserKey(key) {
+  return API.put('/api/acoustid/user-key', { key })
+}
+
 function testAcoustid() {
   return API.post('/api/acoustid/test')
 }
@@ -2051,6 +2055,7 @@ export default {
   testNavidrome,
   getAcoustid,
   setAcoustidKey,
+  setAcoustidUserKey,
   testAcoustid,
   getYtdlp,
   setYtdlp,

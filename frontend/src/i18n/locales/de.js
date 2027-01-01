@@ -1187,6 +1187,8 @@ export default {
     acoustidAddButton: 'ISRCs per Klang ergänzen',
     acoustidOff: 'AcoustID ist ausgeschaltet.',
     acoustidNoKey: 'Speichere zuerst deinen AcoustID-API-Schlüssel.',
+    acoustidNoUserKey:
+      'Speichere zuerst deinen AcoustID-Benutzer-API-Schlüssel.',
     acoustidNoTool:
       'Der Server kann keine Fingerabdrücke erstellen: Installiere fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Einstellungen öffnen',
@@ -2904,6 +2906,10 @@ export default {
     acoustidKeyHint:
       'Registriere eine Anwendung bei AcoustID (kostenlos) und füge ihren API-Schlüssel hier ein. Er wird getrennt von den übrigen Einstellungen gespeichert und nie wieder vollständig angezeigt.',
     acoustidKeyPlaceholder: 'API-Schlüssel einfügen',
+    acoustidUserKey: 'AcoustID-Benutzer-API-Schlüssel',
+    acoustidUserKeyHint:
+      'AcoustID verlangt für Abfragen auch deinen persönlichen Benutzer-API-Schlüssel. Kopiere ihn von deiner AcoustID-Kontoseite:',
+    acoustidUserKeyPlaceholder: 'Benutzer-API-Schlüssel einfügen',
     acoustidBad: 'Das sieht nicht wie ein API-Schlüssel aus',
     acoustidSaveKey: 'Schlüssel speichern',
     acoustidTest: 'Schlüssel testen',
@@ -2911,6 +2917,10 @@ export default {
     acoustidKeyWorks: 'AcoustID hat den Schlüssel akzeptiert.',
     acoustidKeyRefused:
       'AcoustID hat den Schlüssel abgelehnt. Verwende den API-Schlüssel einer Anwendung (acoustid.org → Your applications), nicht den Benutzer-API-Schlüssel auf deiner Kontoseite.',
+    acoustidUserKeyRefused:
+      'AcoustID hat den Benutzer-API-Schlüssel abgelehnt. Kopiere deinen persönlichen Benutzer-API-Schlüssel von acoustid.org/api-key.',
+    acoustidUserKeyMissing:
+      'Speichere zuerst deinen AcoustID-Benutzer-API-Schlüssel.',
     acoustidSaveFailed: 'Server nicht erreichbar',
     acoustidToolFpcalc: 'Fingerabdrücke werden mit fpcalc erstellt.',
     acoustidToolFfmpeg:
