@@ -818,6 +818,25 @@ export default {
       other: 'Impossibile controllare {count} monitoraggi',
     },
   },
+  slskdUnreliable: {
+    title: 'Utenti Soulseek inaffidabili',
+    hint: 'Hanno fatto attendere un download, quindi per un po’ vengono interpellati per ultimi, dopo altri con un file altrettanto buono. Non vengono mai bloccati. Rimuovi qualcuno dall’elenco per farlo ripartire da zero subito.',
+    empty: 'Al momento nessuno viene interpellato per ultimo.',
+    loadFailed: 'Impossibile caricare l’elenco.',
+    clearFailed: 'Impossibile rimuovere. Riprova.',
+    stalls: {
+      one: 'Bloccato una volta',
+      other: 'Bloccato {count} volte',
+    },
+    last: 'l’ultima {when}',
+    until: 'Interpellato per ultimo fino a {when}',
+    clear: 'Rimuovi',
+    clearUser: 'Rimuovi {name}',
+    clearAll: 'Rimuovi tutti',
+    clearAllTitle: 'Rimuovere tutti?',
+    clearAllBody:
+      'Chi ha fatto attendere un download riparte da zero e viene di nuovo interpellato come tutti gli altri.',
+  },
   slskdMisses: {
     title: 'Perché slskd non è stato usato',
     hint: 'Brani scaricati da un’altra fonte, o non trovati, dopo che slskd non aveva nulla. Fai clic su un motivo per vedere esempi e cosa cambiare.',

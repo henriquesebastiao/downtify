@@ -801,6 +801,25 @@ export default {
       other: 'Não foi possível verificar {count} monitoramentos',
     },
   },
+  slskdUnreliable: {
+    title: 'Usuários do Soulseek pouco confiáveis',
+    hint: 'Eles deixaram um download esperando, então por um tempo são consultados por último, depois de outros com um arquivo igualmente bom. Nunca são bloqueados. Limpe alguém para que recomece do zero agora.',
+    empty: 'Ninguém está sendo consultado por último no momento.',
+    loadFailed: 'Não foi possível carregar a lista.',
+    clearFailed: 'Não foi possível limpar. Tente de novo.',
+    stalls: {
+      one: 'Travou uma vez',
+      other: 'Travou {count} vezes',
+    },
+    last: 'a última {when}',
+    until: 'Consultado por último até {when}',
+    clear: 'Limpar',
+    clearUser: 'Limpar {name}',
+    clearAll: 'Limpar todos',
+    clearAllTitle: 'Limpar todos?',
+    clearAllBody:
+      'Todos que deixaram um download esperando recomeçam do zero e voltam a ser consultados como qualquer outro.',
+  },
   slskdMisses: {
     title: 'Por que o slskd não foi usado',
     hint: 'Músicas que outra fonte baixou, ou que não foram encontradas, depois que o slskd não tinha nada. Clique num motivo para ver exemplos e o que mudar.',

@@ -12,6 +12,9 @@
   ``skip_rated`` / ``skip_starred`` / ``grading`` over the saved options)
   and ``POST /api/navidrome/ratings/cancel`` (Deezer-popularity star
   ratings for the Navidrome library, see downtify/integrations/navidrome_ratings.py)
+* ``GET  /api/slskd/unreliable`` (admin: the Soulseek users asked last
+  for now), ``DELETE /api/slskd/unreliable/{username}`` and
+  ``DELETE /api/slskd/unreliable`` (a fresh start for one, or for all)
 * ``POST /api/proxy/test`` (admin: test outbound proxy reachability)
 * ``GET  /api/cookies`` (current YouTube cookie configuration)
 * ``POST /api/cookies`` (upload a Netscape cookies.txt as the raw request
@@ -64,7 +67,7 @@ from downtify.services import library as library_service
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services.state import state
-from downtify.sources import providers
+from downtify.sources import providers, slskd_peers
 from downtify.sources.deemix import DeemixError, check_deemix
 from downtify.sources.deemix import (
     normalize_settings as normalize_deemix_settings,
@@ -116,6 +119,34 @@ def slskd_misses_reset(request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=403, detail='Admins only')
     store = state.slskd_misses
     return {'removed': store.reset() if store is not None else 0}
+
+
+@router.get('/api/slskd/unreliable')
+def slskd_unreliable(request: Request) -> dict[str, Any]:
+    """The Soulseek users who kept transfers waiting and are asked after
+    the others for now, never blocked (admins only)."""
+
+    if not deps.request_is_admin(request):
+        raise HTTPException(status_code=403, detail='Admins only')
+    return {'users': slskd_peers.rows()}
+
+
+@router.delete('/api/slskd/unreliable')
+def slskd_unreliable_clear(request: Request) -> dict[str, Any]:
+    """Give all of them a fresh start."""
+
+    if not deps.request_is_admin(request):
+        raise HTTPException(status_code=403, detail='Admins only')
+    return {'removed': slskd_peers.forget_all()}
+
+
+@router.delete('/api/slskd/unreliable/{username:path}')
+def slskd_unreliable_forget(request: Request, username: str) -> dict[str, Any]:
+    """Give one user a fresh start. Their name may hold slashes."""
+
+    if not deps.request_is_admin(request):
+        raise HTTPException(status_code=403, detail='Admins only')
+    return {'removed': int(slskd_peers.forget(username))}
 
 
 def _require_cookies_store() -> CookiesStore:

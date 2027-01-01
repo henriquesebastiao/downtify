@@ -807,6 +807,25 @@ export default {
       other: 'No se pudieron revisar {count} seguimientos',
     },
   },
+  slskdUnreliable: {
+    title: 'Usuarios de Soulseek poco fiables',
+    hint: 'Dejaron una descarga esperando, así que durante un tiempo se les pregunta al final, después de otros con un archivo igual de bueno. Nunca se bloquean. Quita a alguien de la lista para que empiece de cero ahora.',
+    empty: 'Ahora mismo no se deja a nadie para el final.',
+    loadFailed: 'No se pudo cargar la lista.',
+    clearFailed: 'No se pudo quitar. Inténtalo de nuevo.',
+    stalls: {
+      one: 'Se atascó una vez',
+      other: 'Se atascó {count} veces',
+    },
+    last: 'la última {when}',
+    until: 'Se le pregunta al final hasta {when}',
+    clear: 'Quitar',
+    clearUser: 'Quitar a {name}',
+    clearAll: 'Quitar a todos',
+    clearAllTitle: '¿Quitar a todos?',
+    clearAllBody:
+      'Todos los que dejaron una descarga esperando empiezan de cero y se les vuelve a preguntar como a cualquiera.',
+  },
   slskdMisses: {
     title: 'Por qué no se usó slskd',
     hint: 'Canciones que descargó otra fuente, o que no se encontraron, después de que slskd no tuviera nada. Pulsa un motivo para ver ejemplos y qué cambiar.',

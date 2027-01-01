@@ -788,6 +788,25 @@ export default {
       other: "Couldn't check {count} watches",
     },
   },
+  slskdUnreliable: {
+    title: 'Unreliable Soulseek users',
+    hint: 'They kept a download waiting, so for a while they are asked last, after others with an equally good file. They are never blocked. Clear someone to give them a fresh start now.',
+    empty: 'Nobody is asked last right now.',
+    loadFailed: 'Could not load the list.',
+    clearFailed: 'Could not clear. Try again.',
+    stalls: {
+      one: 'Stalled once',
+      other: 'Stalled {count} times',
+    },
+    last: 'last {when}',
+    until: 'Asked last until {when}',
+    clear: 'Clear',
+    clearUser: 'Clear {name}',
+    clearAll: 'Clear all',
+    clearAllTitle: 'Clear all of them?',
+    clearAllBody:
+      'Everyone who kept a download waiting starts over, and is asked like anyone else again.',
+  },
   slskdMisses: {
     title: "Why slskd wasn't used",
     hint: 'Songs another source downloaded, or nothing found, after slskd had nothing. Click a reason for examples and what to change.',

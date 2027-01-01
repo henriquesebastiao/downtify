@@ -753,6 +753,25 @@ export default {
       other: '无法检查 {count} 个监视',
     },
   },
+  slskdUnreliable: {
+    title: '不可靠的 Soulseek 用户',
+    hint: '这些用户曾让下载一直等待，因此在一段时间内，会排在拥有同样好文件的其他用户之后，最后才向他们请求。他们绝不会被屏蔽。清除某个用户，即可让其立即重新开始。',
+    empty: '目前没有被排到最后的用户。',
+    loadFailed: '无法加载列表。',
+    clearFailed: '清除失败，请重试。',
+    stalls: {
+      one: '停滞 {count} 次',
+      other: '停滞 {count} 次',
+    },
+    last: '最近一次：{when}',
+    until: '排在最后，直到 {when}',
+    clear: '清除',
+    clearUser: '清除 {name}',
+    clearAll: '全部清除',
+    clearAllTitle: '全部清除？',
+    clearAllBody:
+      '所有曾让下载等待的用户都会重新开始，并再次与其他用户同等对待。',
+  },
   slskdMisses: {
     title: '为何没有使用 slskd',
     hint: 'slskd 没有结果后，由其他来源下载或哪里都找不到的歌曲。点击某个原因查看示例和可调整的设置。',

@@ -15,6 +15,7 @@ from downtify.library import name_index as library_name_index
 from downtify.playlists import cover_upgrade
 from downtify.playlists import names as playlist_names
 from downtify.sources import slskd as slskd_provider
+from downtify.sources import slskd_peers
 from downtify.sources.ytdlp import cookie_refresh
 
 
@@ -74,10 +75,13 @@ def _downloads_decode_cleanly(monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_remembered_slskd_failures():
     """slskd candidates that failed are remembered process-wide
-    (``slskd_provider.remember_failure``): each test starts with none."""
+    (``slskd_provider.remember_failure``): each test starts with none,
+    kept in memory only."""
 
+    slskd_peers.configure(None)
     slskd_provider.forget_failures()
     yield
+    slskd_peers.configure(None)
     slskd_provider.forget_failures()
 
 

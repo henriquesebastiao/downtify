@@ -821,6 +821,25 @@ export default {
       other: '{count} Beobachtungen konnten nicht geprüft werden',
     },
   },
+  slskdUnreliable: {
+    title: 'Unzuverlässige Soulseek-Nutzer',
+    hint: 'Sie haben einen Download warten lassen und werden deshalb eine Zeit lang zuletzt gefragt, nach anderen mit einer gleich guten Datei. Sie werden nie blockiert. Setze jemanden zurück, damit er sofort neu anfängt.',
+    empty: 'Zurzeit wird niemand zuletzt gefragt.',
+    loadFailed: 'Die Liste konnte nicht geladen werden.',
+    clearFailed: 'Zurücksetzen fehlgeschlagen. Versuche es noch einmal.',
+    stalls: {
+      one: 'Einmal hängen geblieben',
+      other: '{count}-mal hängen geblieben',
+    },
+    last: 'zuletzt {when}',
+    until: 'Wird zuletzt gefragt bis {when}',
+    clear: 'Zurücksetzen',
+    clearUser: '{name} zurücksetzen',
+    clearAll: 'Alle zurücksetzen',
+    clearAllTitle: 'Alle zurücksetzen?',
+    clearAllBody:
+      'Alle, die einen Download warten ließen, fangen neu an und werden wieder wie alle anderen gefragt.',
+  },
   slskdMisses: {
     title: 'Warum slskd nicht genutzt wurde',
     hint: 'Songs, die eine andere Quelle geladen hat oder die nirgends gefunden wurden, nachdem slskd nichts hatte. Klicke auf einen Grund für Beispiele und was zu ändern ist.',

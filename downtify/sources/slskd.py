@@ -27,6 +27,7 @@ from downtify.sources.quality_ladder import (
     order_for_step,
     steps,
 )
+from downtify.sources.slskd_peers import also_forget as also_forget_peer
 from downtify.sources.slskd_peers import delivered as peer_delivered
 from downtify.sources.slskd_peers import forget_all as forget_peers
 from downtify.sources.slskd_peers import stalled as peer_stalled
@@ -273,6 +274,22 @@ def order_by_past_failures(
         kept,
         key=lambda row: _peer_busy(str(row.get('username') or ''), now=now),
     )
+
+
+def _forget_failures_of(username: str) -> bool:
+    """Forget what *username* failed with; whether there was anything."""
+
+    with _FAILED_LOCK:
+        busy = _BUSY_PEERS.pop(username, None) is not None
+        files = [key for key in _FAILED_FILES if key[0] == username]
+        for key in files:
+            del _FAILED_FILES[key]
+    return busy or bool(files)
+
+
+# A user given a fresh start (slskd_peers.forget) is asked again at once,
+# for the files that just failed too.
+also_forget_peer(_forget_failures_of)
 
 
 def forget_failures() -> None:

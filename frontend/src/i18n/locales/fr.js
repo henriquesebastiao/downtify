@@ -820,6 +820,25 @@ export default {
       other: 'Impossible de vérifier {count} suivis',
     },
   },
+  slskdUnreliable: {
+    title: 'Utilisateurs Soulseek peu fiables',
+    hint: 'Ils ont fait attendre un téléchargement : pendant un temps, ils sont sollicités en dernier, après ceux qui ont un fichier tout aussi bon. Ils ne sont jamais bloqués. Effacez quelqu’un pour qu’il reparte de zéro dès maintenant.',
+    empty: 'Personne n’est sollicité en dernier pour le moment.',
+    loadFailed: 'Impossible de charger la liste.',
+    clearFailed: 'Impossible d’effacer. Réessayez.',
+    stalls: {
+      one: 'Bloqué une fois',
+      other: 'Bloqué {count} fois',
+    },
+    last: 'la dernière {when}',
+    until: 'Sollicité en dernier jusqu’au {when}',
+    clear: 'Effacer',
+    clearUser: 'Effacer {name}',
+    clearAll: 'Tout effacer',
+    clearAllTitle: 'Effacer tout le monde ?',
+    clearAllBody:
+      'Tous ceux qui ont fait attendre un téléchargement repartent de zéro et sont de nouveau sollicités comme les autres.',
+  },
   slskdMisses: {
     title: "Pourquoi slskd n'a pas servi",
     hint: "Les chansons qu'une autre source a téléchargées, ou introuvables, quand slskd n'avait rien. Cliquez sur une raison pour des exemples et ce qu'il faut changer.",

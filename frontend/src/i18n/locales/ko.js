@@ -792,6 +792,25 @@ export default {
       other: '감시 항목 {count}개를 확인하지 못했습니다',
     },
   },
+  slskdUnreliable: {
+    title: '불안정한 Soulseek 사용자',
+    hint: '다운로드를 기다리게 한 사용자입니다. 한동안은 똑같이 좋은 파일을 가진 다른 사용자 다음에 마지막으로 요청합니다. 차단하지는 않습니다. 목록에서 지우면 지금 바로 새로 시작합니다.',
+    empty: '지금은 마지막으로 미뤄진 사용자가 없습니다.',
+    loadFailed: '목록을 불러오지 못했습니다.',
+    clearFailed: '지우지 못했습니다. 다시 시도하세요.',
+    stalls: {
+      one: '{count}번 멈춤',
+      other: '{count}번 멈춤',
+    },
+    last: '마지막: {when}',
+    until: '{when}까지 마지막으로 요청',
+    clear: '지우기',
+    clearUser: '{name} 지우기',
+    clearAll: '모두 지우기',
+    clearAllTitle: '모두 지울까요?',
+    clearAllBody:
+      '다운로드를 기다리게 한 모든 사용자가 새로 시작하며, 다시 다른 사용자와 똑같이 요청합니다.',
+  },
   slskdMisses: {
     title: 'slskd를 쓰지 못한 이유',
     hint: 'slskd에 없어서 다른 소스가 받았거나 아무 데서도 찾지 못한 곡입니다. 이유를 누르면 예시와 바꿀 설정이 나옵니다.',
