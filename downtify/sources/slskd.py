@@ -271,10 +271,14 @@ def order_by_past_failures(
     return sorted(
         kept,
         key=lambda row: (
-            slskd_contacts.contacts.waiting(str(row.get('username') or '')),
+            _waits_for_reply(row),
             _peer_busy(str(row.get('username') or ''), now=now),
         ),
     )
+
+
+def _waits_for_reply(row: dict[str, Any]) -> bool:
+    return slskd_contacts.contacts.waiting(str(row.get('username') or ''))
 
 
 def forget_user(username: str) -> None:
@@ -1625,7 +1629,21 @@ def _collect_matching_files(
 def _select_download_candidates(
     ranked: list[dict[str, Any]], settings: dict[str, Any]
 ) -> list[dict[str, Any]]:
-    """Choose candidates by score, or in ordered format tiers when enabled."""
+    """Choose candidates by score, or in ordered format tiers when enabled.
+    Users who wait for a reply only get the places the others leave."""
+
+    waiting = [row for row in ranked if _waits_for_reply(row)]
+    if not waiting:
+        return _select_by_rank(ranked, settings)
+    others = [row for row in ranked if not _waits_for_reply(row)]
+    selected = _select_by_rank(others, settings)
+    left = int(settings.get('download_attempts') or 5) - len(selected)
+    return selected + _select_by_rank(waiting, settings)[: max(0, left)]
+
+
+def _select_by_rank(
+    ranked: list[dict[str, Any]], settings: dict[str, Any]
+) -> list[dict[str, Any]]:
     raw_ext = settings.get('extensions') or ['mp3', 'flac']
     extensions = list(
         dict.fromkeys(
@@ -2642,10 +2660,12 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
 
     def pick(which: str) -> list[dict[str, Any]]:
         """Untried files of *which* step from the pool, in ladder order,
-        without slow peers, at most ``download_attempts``."""
+        without slow peers and with users who wait for a reply last, at
+        most ``download_attempts``."""
 
         assert ladder is not None
-        return pool.candidates(ladder, which, avoid)[:attempts]
+        rows = pool.candidates(ladder, which, avoid)
+        return sorted(rows, key=_waits_for_reply)[:attempts]
 
     roots_cache: list[Path] = []
 
@@ -2701,6 +2721,8 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
             filename = str(file_row.get('filename') or '')
             tried.add((username, filename))
             queued_at = time.time()
+            # Before the answer: who refuses may say why in a message.
+            slskd_contacts.contacts.asked(username, song)
             if not client.enqueue_download(file_row):
                 logger.info(
                     'slskd: enqueue failed candidate={}/{} title={!r} '
@@ -2712,8 +2734,6 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     _file_basename(filename)[:120],
                 )
                 continue
-            slskd_contacts.contacts.asked(username, song)
-
             try:
                 queued_size = int(file_row.get('size') or 0)
             except (TypeError, ValueError):

@@ -14,6 +14,7 @@ Downtify never answers by itself: :func:`reply` sends what an admin typed.
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from loguru import logger
@@ -33,8 +34,13 @@ SONGS_NAMED = 3
 #: could be formatting takes two.
 ALERT_LIMIT = 2000
 
+#: A request that no job on the queue belongs to (a watch's) has arrived or
+#: failed after this long.
+SETTLED_AFTER = timedelta(minutes=15)
+
 #: A chat is read and taken in by one at a time: an older copy of it,
 #: taken in after a newer one, would make an answered user wait again.
+#: Held for one chat, so a reply never waits for all of them.
 _reading = asyncio.Lock()
 
 
@@ -98,34 +104,75 @@ async def _read(client: SlskdClient, username: str) -> Optional[int]:
 async def check_once() -> None:
     """Look at the chats with everyone asked for a file lately."""
 
+    await _look_again()
     names = slskd_contacts.contacts.tracked()
     client = _client() if names else None
     if client is None:
         return
-    async with _reading:
-        chats = await asyncio.to_thread(client.conversations)
-        if chats is None:
-            if not _Seen.unreadable:
-                logger.info('slskd: its messages could not be read')
-            _Seen.unreadable = True
-            return
-        _Seen.unreadable = False
-        written = set(chats)
-        for username in names:
-            if username in written:
+    chats = await asyncio.to_thread(client.conversations)
+    if chats is None:
+        if not _Seen.unreadable:
+            logger.info('slskd: its messages could not be read')
+        _Seen.unreadable = True
+        return
+    _Seen.unreadable = False
+    written = set(chats)
+    for username in names:
+        if username in written:
+            async with _reading:
                 await _read(client, username)
+
+
+def _still_running(song_id: str, *, recent: bool) -> bool:
+    """Whether the song may still arrive or fail. A watch's download has
+    no job to tell: it may as long as the request is *recent*."""
+
+    job = state.download_jobs.get(song_id)
+    if job is None:
+        return recent
+    return job.get('status') not in {'done', 'error'}
+
+
+async def _try_again(username: str, song_ids: list[str]) -> int:
+    forget_user(username)
+    retry_backoff.try_now(song_ids)
+    return await download_service.retry_failed_jobs(song_ids)
+
+
+async def _look_again() -> None:
+    """Songs asked for before a reply that ran until after it: once they
+    are over, whatever failed is tried once more."""
+
+    contacts = slskd_contacts.contacts
+    for username, (song_ids, since) in contacts.again().items():
+        recent = datetime.now(timezone.utc) - since < SETTLED_AFTER
+        over = [i for i in song_ids if not _still_running(i, recent=recent)]
+        if not over:
+            continue
+        await asyncio.to_thread(contacts.again_done, username, over)
+        failed = [
+            i
+            for i in over
+            if (state.download_jobs.get(i) or {}).get('status') != 'done'
+        ]
+        if failed:
+            await _try_again(username, failed)
 
 
 async def start_fresh(username: str) -> int:
     """*username* got a reply: whatever failed with them before says
-    nothing any more. How many songs were queued again."""
+    nothing any more. How many songs were queued again. Songs still
+    running get their second try later (:func:`_look_again`)."""
 
-    songs = slskd_contacts.contacts.songs(username)
+    contacts = slskd_contacts.contacts
+    songs = contacts.songs(username)
     ids = [song['song_id'] for song in songs if song['song_id']]
-    forget_user(username)
-    retry_backoff.try_now(ids)
-    queued = await download_service.retry_failed_jobs(ids)
-    await asyncio.to_thread(slskd_contacts.contacts.clear_songs, username)
+    recent = contacts.asked_since(
+        username, datetime.now(timezone.utc) - SETTLED_AFTER
+    )
+    running = [i for i in ids if _still_running(i, recent=recent)]
+    queued = await _try_again(username, ids)
+    await asyncio.to_thread(contacts.songs_done, username, songs, running)
     logger.info(
         'slskd: user={!r} got a reply; starting over with them, '
         '{} failed song(s) queued again',
@@ -145,7 +192,12 @@ async def reply(username: str, text: str) -> Optional[int]:
     async with _reading:
         if not await asyncio.to_thread(client.send_message, username, text):
             return None
-        return await _read(client, username) or 0
+        try:
+            return await _read(client, username) or 0
+        except Exception:
+            # It is sent: saying otherwise would have it sent twice.
+            logger.exception('slskd: after a reply to user={!r}', username)
+            return 0
 
 
 def rows() -> list[dict[str, Any]]:

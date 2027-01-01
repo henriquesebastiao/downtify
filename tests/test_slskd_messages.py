@@ -5,6 +5,7 @@ once they got one (``downtify/services/slskd_messages.py``)."""
 from __future__ import annotations
 
 import asyncio
+import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
@@ -68,6 +69,12 @@ class _Downloader:
 
     def __init__(self) -> None:
         self.started: list[str] = []
+        #: Files that are there: ``{song_id: relative name}``.
+        self.files: dict[str, str] = {}
+        self.download_dir = '/nowhere'
+
+    def existing_filename_for(self, song, subdir=None):
+        return self.files.get(song['song_id'])
 
     def download(self, song, progress, subdir=None):
         self.started.append(song['song_id'])
@@ -234,7 +241,8 @@ def test_reply_typed_in_slskd_starts_fresh(server, alerts):
 
 def test_alert_without_songs_names_none(server, alerts):
     _asked('flaky')
-    slskd_contacts.contacts.clear_songs('flaky')
+    contacts = slskd_contacts.contacts
+    contacts.songs_done('flaky', contacts.songs('flaky'))
     server.add('flaky', 'In', SEED, 60)
     _check()
     ((_event, _title, text),) = alerts
@@ -292,3 +300,130 @@ def test_watch_song_is_tried_on_the_next_check(server):
     assert set(retry_backoff.waiting(rows)) == {'s1', 's9'}
     _check()
     assert set(retry_backoff.waiting(rows)) == {'s9'}
+
+
+def test_song_another_way_brought_in_is_not_downloaded_again(server, tmp_path):
+    # A watch fetched it: the failed job on the queue doesn't know.
+    downloader = app_state.state.downloader
+    downloader.download_dir = str(tmp_path)
+    (tmp_path / 'Light.mp3').write_bytes(b'x' * 64)
+    downloader.files['s1'] = 'Light.mp3'
+    _asked('flaky', _song('s1'), _song('s2'))
+    _failed(_song('s1'))
+    _failed(_song('s2'))
+    server.add('flaky', 'In', SEED, 60)
+    server.add('flaky', 'Out', 'seed', 5)
+    _check()
+    assert downloader.started == ['s2']
+
+
+def test_song_still_running_at_the_reply_is_tried_again_once(server):
+    _asked('flaky', _song('s1'), ago=100)
+    job_id = download_service.register_job(_song('s1'), status='downloading')
+    server.add('flaky', 'In', SEED, 60)
+    server.add('flaky', 'Out', 'seed', 5)
+    _check()
+    _check()
+    started = app_state.state.downloader.started
+    assert started == []
+
+    # The request from before the reply ran out of time.
+    app_state.state.download_jobs.pop(job_id)
+    _failed(_song('s1'))
+    file = {'username': 'flaky', 'filename': 'a.mp3'}
+    slskd.remember_failure('flaky', 'a.mp3', None)
+    _check()
+    assert started == ['s1']
+    assert slskd.order_by_past_failures([file]) == [file]
+
+    app_state.state.download_jobs.pop(job_id, None)
+    _failed(_song('s1'))
+    _check()
+    assert started == ['s1']
+
+
+def test_song_still_running_that_arrives_is_left_alone(server):
+    _asked('flaky', _song('s1'), ago=100)
+    job_id = download_service.register_job(_song('s1'), status='downloading')
+    server.add('flaky', 'In', SEED, 60)
+    server.add('flaky', 'Out', 'seed', 5)
+    _check()
+    app_state.state.download_jobs[job_id]['status'] = 'done'
+    _check()
+    assert app_state.state.downloader.started == []
+    assert slskd_contacts.contacts.again() == {}
+
+
+def test_watch_song_still_running_at_the_reply_gets_another_try(
+    server, monkeypatch
+):
+    # No job on the queue says how it goes: it is given time to fail.
+    _asked('flaky', _song('s1'), ago=100)
+    server.add('flaky', 'In', SEED, 60)
+    server.add('flaky', 'Out', 'seed', 5)
+    _check()
+    failed = {
+        'track_id': 's1',
+        'first_failed_at': (
+            datetime.now(timezone.utc) - timedelta(days=4)
+        ).isoformat(),
+        'last_failed_at': datetime.now(timezone.utc).isoformat(),
+    }
+    assert set(retry_backoff.waiting([failed])) == {'s1'}
+    _check()
+    assert set(retry_backoff.waiting([failed])) == {'s1'}
+    monkeypatch.setattr(slskd_messages, 'SETTLED_AFTER', timedelta(0))
+    _check()
+    assert set(retry_backoff.waiting([failed])) == set()
+
+
+def test_song_asked_for_during_the_fresh_start_is_kept(server):
+    _asked('flaky', _song('s1'))
+    contacts = slskd_contacts.contacts
+    read = contacts.songs('flaky')
+    _asked('flaky', _song('s2'))
+    contacts.songs_done('flaky', read)
+    assert [s['song_id'] for s in contacts.songs('flaky')] == ['s2']
+
+
+def test_sent_reply_is_sent_whatever_happens_after(server, monkeypatch):
+    _asked('flaky')
+    server.add('flaky', 'In', SEED, 60)
+    _check()
+
+    async def broken(username):
+        raise RuntimeError('boom')
+
+    monkeypatch.setattr(slskd_messages, 'start_fresh', broken)
+    assert asyncio.run(slskd_messages.reply('flaky', 'seed')) == 0
+
+
+def test_reply_does_not_wait_for_every_chat(server, monkeypatch):
+    _asked('slow')
+    _asked('flaky')
+    server.add('slow', 'In', SEED, 60)
+    server.add('flaky', 'In', SEED, 60)
+    reading, go_on = threading.Event(), threading.Event()
+    conversations = server.conversations
+
+    def slow_conversations():
+        reading.set()
+        go_on.wait(5)
+        return conversations()
+
+    monkeypatch.setattr(server, 'conversations', slow_conversations)
+
+    async def both():
+        check = asyncio.create_task(slskd_messages.check_once())
+        await asyncio.to_thread(reading.wait, 5)
+        try:
+            sent = await asyncio.wait_for(
+                slskd_messages.reply('flaky', 'seed'), 2
+            )
+        finally:
+            go_on.set()
+            await check
+        return sent
+
+    assert asyncio.run(both()) == 0
+    assert not slskd_contacts.contacts.waiting('flaky')

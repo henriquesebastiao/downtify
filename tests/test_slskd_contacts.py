@@ -365,6 +365,36 @@ def test_a_download_remembers_whom_it_asked(contacts, monkeypatch, tmp_path):
         {'enabled': True, 'output_dir': str(tmp_path)},
     )
 
-    # Only who took the request.
-    assert contacts.tracked() == ['peer']
+    # Also who refused: a refusal may come with a message.
+    assert contacts.tracked() == ['refuses', 'peer']
     assert contacts.songs('peer')[0]['song_id'] == 's1'
+
+
+@pytest.mark.parametrize('strict', [False, True])
+def test_waiting_user_with_many_files_leaves_room_for_others(contacts, strict):
+    now = datetime.now(timezone.utc)
+    contacts.asked('big', SONG, now=now)
+    contacts.update('big', [ChatMessage(now, False, SEED)], now)
+    rows = [
+        {'username': 'big', 'filename': f'{n}.mp3', 'match_score': 99 - n}
+        for n in range(6)
+    ]
+    rows.append({'username': 'other', 'filename': 'o.mp3', 'match_score': 50})
+    found = slskd._select_download_candidates(
+        rows, {'download_attempts': 3, 'strict_format_priority': strict}
+    )
+    assert [f['username'] for f in found] == ['other', 'big', 'big']
+
+
+def test_second_reply_after_their_answer_counts_too(contacts):
+    now = datetime.now(timezone.utc)
+    contacts.asked('bot', SONG, now=now - timedelta(minutes=10))
+    chat = [
+        ChatMessage(now - timedelta(minutes=5), False, SEED),
+        ChatMessage(now - timedelta(minutes=4), True, 'Seed'),
+        ChatMessage(now - timedelta(minutes=3), False, 'Wrong word'),
+    ]
+    assert contacts.update('bot', chat, now).answered
+    assert not contacts.update('bot', chat, now).answered
+    chat.append(ChatMessage(now - timedelta(minutes=2), True, 'seed'))
+    assert contacts.update('bot', chat, now).answered

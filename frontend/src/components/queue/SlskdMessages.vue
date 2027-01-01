@@ -28,26 +28,7 @@
         <p v-if="person.songs.length" class="mt-1.5 text-[12px] text-muted">
           {{ t('slskdMessages.askedFor', { songs: songNames(person.songs) }) }}
         </p>
-        <form
-          class="mt-2 flex items-start gap-2"
-          @submit.prevent="reply(person.username)"
-        >
-          <UiInput
-            v-model="drafts[person.username]"
-            class="flex-1"
-            autocomplete="off"
-            :placeholder="t('slskdMessages.placeholder')"
-            :aria-label="t('slskdMessages.replyTo', { name: person.username })"
-            :error="failed[person.username] ? t('slskdMessages.notSent') : ''"
-          />
-          <UiButton
-            type="submit"
-            :loading="!!sending[person.username]"
-            :disabled="!canSend(person.username)"
-          >
-            {{ t('slskdMessages.send') }}
-          </UiButton>
-        </form>
+        <SlskdReply class="mt-2" :username="person.username" />
       </li>
     </ul>
 
@@ -56,7 +37,7 @@
         type="button"
         class="text-[13px] font-semibold text-fg-3 hover:text-fg"
         :aria-expanded="showAnswered"
-        @click="showAnswered = !showAnswered"
+        @click="toggled = !showAnswered"
       >
         {{ showAnswered ? '▾' : '▸' }}
         {{ t('slskdMessages.answered', { count: answered.length }) }}
@@ -65,6 +46,7 @@
         <li v-for="person in answered" :key="person.username" class="min-w-0">
           <h3 class="truncate text-sm font-semibold">{{ person.username }}</h3>
           <SlskdChat class="mt-1.5" :messages="person.messages" />
+          <SlskdReply class="mt-2" :username="person.username" />
         </li>
       </ul>
     </div>
@@ -72,36 +54,28 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useUi } from '/src/model/ui'
 import { useI18n } from '/src/i18n'
 import { timeAgo } from '/src/lib/format'
 import { slskdMessages, songNames } from '/src/lib/slskdMessages'
 import UiBadge from '../ui/UiBadge.vue'
-import UiButton from '../ui/UiButton.vue'
-import UiInput from '../ui/UiInput.vue'
 import UiPanel from '../ui/UiPanel.vue'
 import SlskdChat from './SlskdChat.vue'
+import SlskdReply from './SlskdReply.vue'
 
-const { people, drafts, sending, failed, waiting, answered, load, canSend } =
-  slskdMessages
+const { people, waiting, answered, load } = slskdMessages
 const { t, locale } = useI18n()
-const ui = useUi()
 const route = useRoute()
-const showAnswered = ref(false)
+// Open by itself when somebody wrote after the reply: "You are verified"
+// and "Wrong word" look the same to Downtify.
+const toggled = ref(null)
+const showAnswered = computed(
+  () =>
+    toggled.value ??
+    answered.value.some((person) => !person.messages.at(-1).mine)
+)
 let timer = null
-
-async function reply(username) {
-  const sent = await slskdMessages.send(username)
-  if (!sent) return
-  ui.toast(
-    sent.retried
-      ? t('slskdMessages.sentRetried', { count: sent.retried })
-      : t('slskdMessages.sent'),
-    { kind: 'success' }
-  )
-}
 
 onMounted(async () => {
   timer = setInterval(load, 60000)

@@ -108,11 +108,26 @@ describe('the Messages panel', () => {
     expect(input).toContain('value=""')
   })
 
-  it('offers no box while everybody was answered', async () => {
-    slskdMessages.people.value = [person('b', false)]
+  it('folds away who was answered and wrote nothing since', async () => {
+    const mine = { at: '2027-01-01T01:09:00+00:00', mine: true, text: 'seed' }
+    const answered = person('b', false)
+    answered.messages.push(mine)
+    slskdMessages.people.value = [answered]
     const html = await page()
     expect(html).toContain('id="slskd-messages"')
     expect(html).not.toContain('<input')
+  })
+
+  it('shows what somebody wrote after the reply, with a box', async () => {
+    const b = person('b', false)
+    b.messages.push(
+      { at: '2027-01-01T01:09:00+00:00', mine: true, text: 'Seed' },
+      { at: '2027-01-01T01:10:00+00:00', mine: false, text: 'Wrong word' }
+    )
+    slskdMessages.people.value = [b]
+    const html = await page()
+    expect(html).toContain('Wrong word')
+    expect(html).toContain('<input')
   })
 
   it('is on the Queue page for admins only', () => {

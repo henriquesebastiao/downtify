@@ -54,7 +54,7 @@ class Chat:
     """What a chat says, see :func:`read_chat`."""
 
     pending: list[str] = field(default_factory=list)
-    #: When the last message that waited was replied to.
+    #: When the last message they wrote was replied to.
     answered_at: Optional[datetime] = None
 
 
@@ -107,16 +107,21 @@ def read_chat(messages: Sequence[ChatMessage], now: datetime) -> Chat:
     chat = Chat()
     requests: set[str] = set()
     replied: Optional[datetime] = None
+    # They wrote since the last reply: an answer to it ("wrong word")
+    # doesn't wait, but the next reply is one to it all the same.
+    wrote = False
     for message in messages:
         if message.mine:
-            if chat.pending:
+            if wrote:
                 chat.answered_at = message.at
             chat.pending = []
             replied = message.at
+            wrote = False
             continue
         text = message.text
         if not text or now - message.at > FORGET:
             continue
+        wrote = True
         if (
             replied is not None
             and message.at - replied <= ANSWER_WITHIN
@@ -290,11 +295,51 @@ class Contacts:
             row = self._users.get(username)
             return [dict(song) for song in row['songs']] if row else []
 
-    def clear_songs(self, username: str) -> None:
+    def songs_done(
+        self,
+        username: str,
+        songs: Sequence[dict[str, Any]],
+        running: Sequence[str] = (),
+    ) -> None:
+        """*songs* (as :meth:`songs` gave them) were seen to after a
+        reply; those of ids *running* are looked at :meth:`again`."""
+
         with self._lock:
             row = self._users.get(username)
-            if row and row['songs']:
-                row['songs'] = []
+            if row is None:
+                return
+            row['songs'] = [s for s in row['songs'] if s not in songs]
+            if running:
+                row['again'] = list(running)
+                row['again_since'] = _now().isoformat()
+            self._save()
+
+    def asked_since(self, username: str, moment: datetime) -> bool:
+        """Whether *username* was asked for a file after *moment*."""
+
+        with self._lock:
+            row = self._users.get(username)
+            return bool(row) and (
+                datetime.fromisoformat(row['asked_at']) > moment
+            )
+
+    def again(self) -> dict[str, tuple[list[str], datetime]]:
+        """Songs that were still running when their user got a reply, and
+        since when: ``{user: (song ids, moment)}``."""
+
+        with self._lock:
+            return {
+                name: (list(row['again']), since)
+                for name, row in self._users.items()
+                if row.get('again')
+                and (since := _parse_time(row.get('again_since')))
+            }
+
+    def again_done(self, username: str, song_ids: Sequence[str]) -> None:
+        with self._lock:
+            row = self._users.get(username)
+            if row and row.get('again'):
+                row['again'] = [i for i in row['again'] if i not in song_ids]
                 self._save()
 
     def rows(self) -> list[dict[str, Any]]:
