@@ -3302,6 +3302,7 @@ export default {
       'Die Anmeldung über den Identitätsanbieter ist fehlgeschlagen. Bitte versuche es erneut.',
     wrongPassword: 'Benutzername oder Passwort falsch',
     tooMany: 'Zu viele Versuche. Warte einige Minuten und versuche es erneut.',
+    tooManyUntil: 'Zu viele Versuche. Nächster Versuch: {when}.',
     forgotHint:
       'Admin-Passwort vergessen? Führe auf dem Server „python main.py auth-reset“ aus.',
     noticeTitle: 'Downtify unterstützt jetzt Benutzerkonten',

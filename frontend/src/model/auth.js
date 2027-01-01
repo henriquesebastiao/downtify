@@ -33,12 +33,14 @@ API.onUnauthorized(() => {
   mustSignIn.value = true
 })
 
-/** Sign in; resolves `true`, or the error's message. */
+/** Sign in; resolves `true`, the error's message, or `{ retryAfter }`:
+ * the seconds to wait after too many wrong passwords (0: not known). */
 async function signIn(username, password) {
   try {
     await API.login(username, password)
   } catch (err) {
-    if (err?.response?.status === 429) return 'tooMany'
+    if (err?.response?.status === 429)
+      return { retryAfter: Number(err.response.headers?.['retry-after']) || 0 }
     return err?.response?.data?.detail || err?.message || 'failed'
   }
   // Every model and the WebSocket start over, now signed in.

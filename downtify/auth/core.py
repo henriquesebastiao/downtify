@@ -61,6 +61,7 @@ from collections import deque
 from collections.abc import (
     Awaitable,
     Callable,
+    Collection,
     Iterable,
     Iterator,
     MutableMapping,
@@ -336,39 +337,144 @@ class TicketStore:
 # ── Rate limiting and client addresses ──────────────────────────────────
 
 
-class RateLimiter:
-    """At most *limit* failures per key within *window* seconds."""
+#: Failed sign-ins an address has before it waits, and for how long they
+#: count. ``DOWNTIFY_LOGIN_ATTEMPTS`` and ``DOWNTIFY_LOGIN_WINDOW_MINUTES``
+#: change them.
+LOGIN_ATTEMPTS = 10
+LOGIN_WINDOW_MINUTES = 5
+MAX_LOGIN_ATTEMPTS = 1000
+MAX_LOGIN_WINDOW_MINUTES = 7 * 24 * 60
 
-    def __init__(self, limit: int = 10, window: float = 300.0) -> None:
+
+class RateLimiter:
+    """At most *limit* failures per key within *window* seconds.
+
+    With *load* and *save*, the failures are kept there as well, so a
+    restart doesn't forget them. :meth:`fail` and :meth:`reset` then
+    write to the database: call them on a worker thread.
+    """
+
+    #: Keys written by *save*, the most recent failures first.
+    _MAX_SAVED = 1000
+
+    def __init__(
+        self,
+        limit: int = LOGIN_ATTEMPTS,
+        window: float = LOGIN_WINDOW_MINUTES * 60.0,
+        *,
+        load: Optional[Callable[[], dict[str, list[float]]]] = None,
+        save: Optional[Callable[[dict[str, list[float]]], None]] = None,
+    ) -> None:
         self._limit = limit
         self._window = window
         self._lock = threading.Lock()
+        # Writes go out one at a time, without holding up readers.
+        self._save_lock = threading.Lock()
+        self._save = save
+        # Wall-clock times: the monotonic clock starts over on a reboot.
         self._hits: dict[str, deque[float]] = {}
+        now = time.time()
+        for key, times in (load() if load else {}).items():
+            # A clock that was ahead must not lock anyone out for longer.
+            kept = sorted(min(t, now) for t in times)
+            if kept:
+                self._hits[key] = deque(kept)
+        self._prune(now)
 
-    def _recent(self, key: str, now: float) -> deque[float]:
-        hits = self._hits.setdefault(key, deque())
+    def _recent(self, key: str, now: float) -> Collection[float]:
+        hits = self._hits.get(key)
+        if hits is None:
+            return ()
         while hits and hits[0] <= now - self._window:
             hits.popleft()
+        if not hits:
+            del self._hits[key]
         return hits
+
+    def _prune(self, now: float) -> None:
+        for key in list(self._hits):
+            self._recent(key, now)
 
     def retry_after(self, key: str) -> int:
         """Seconds until *key* may try again; ``0`` when it may now."""
 
-        now = time.monotonic()
+        now = time.time()
         with self._lock:
             hits = self._recent(key, now)
             if len(hits) < self._limit:
                 return 0
-            return max(1, int(hits[0] + self._window - now) + 1)
+            # The one that has to run out for a try to be free again.
+            oldest = list(hits)[-self._limit]
+            left = min(oldest + self._window - now, self._window)
+            return max(1, int(left) + 1)
 
     def fail(self, key: str) -> None:
-        now = time.monotonic()
+        now = time.time()
         with self._lock:
-            self._recent(key, now).append(now)
+            self._prune(now)
+            self._hits.setdefault(key, deque()).append(now)
+        self._write()
 
     def reset(self, key: str) -> None:
         with self._lock:
-            self._hits.pop(key, None)
+            known = self._hits.pop(key, None) is not None
+        if known:
+            self._write()
+
+    def _write(self) -> None:
+        if self._save is None:
+            return
+        with self._save_lock:
+            with self._lock:
+                latest = sorted(
+                    self._hits.items(), key=lambda kv: kv[1][-1], reverse=True
+                )[: self._MAX_SAVED]
+                # More than the limit changes nothing.
+                hits = {k: list(v)[-self._limit :] for k, v in latest}
+            try:
+                self._save(hits)
+            except Exception as exc:
+                # It still counts until the next restart.
+                logger.warning('Could not save the failed sign-ins: {}', exc)
+
+
+def _number_from_env(name: str, default: int, highest: int) -> int:
+    raw = os.getenv(name, '').strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if not 1 <= value <= highest:
+        logger.warning(
+            '{}: {!r} is not a number from 1 to {}, using {}',
+            name,
+            raw,
+            highest,
+            default,
+        )
+        return default
+    return value
+
+
+def login_limiter_from_env(store: Optional[AuthStore] = None) -> RateLimiter:
+    """The limit on wrong passwords: ``DOWNTIFY_LOGIN_ATTEMPTS`` per
+    address within ``DOWNTIFY_LOGIN_WINDOW_MINUTES``. Kept in *store*."""
+
+    return RateLimiter(
+        _number_from_env(
+            'DOWNTIFY_LOGIN_ATTEMPTS', LOGIN_ATTEMPTS, MAX_LOGIN_ATTEMPTS
+        ),
+        60.0
+        * _number_from_env(
+            'DOWNTIFY_LOGIN_WINDOW_MINUTES',
+            LOGIN_WINDOW_MINUTES,
+            MAX_LOGIN_WINDOW_MINUTES,
+        ),
+        load=store.login_failures if store else None,
+        save=store.save_login_failures if store else None,
+    )
 
 
 def trusted_proxies_from_env() -> list[Any]:
@@ -692,6 +798,33 @@ class AuthStore:
             ).rowcount
         self._signed_in.clear()
         return count
+
+    # Failed sign-ins (:class:`RateLimiter`)
+
+    def login_failures(self) -> dict[str, list[float]]:
+        """When each address last failed to sign in, as saved."""
+
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT value FROM auth_config WHERE key = 'login_failures'"
+            ).fetchone()
+        try:
+            saved = json.loads(row['value']) if row else {}
+            return {
+                str(address): [float(t) for t in times]
+                for address, times in saved.items()
+            }
+        except (AttributeError, TypeError, ValueError):
+            return {}
+
+    def save_login_failures(self, failures: dict[str, list[float]]) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO auth_config (key, value)
+                   VALUES ('login_failures', ?)
+                   ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
+                (json.dumps(failures),),
+            )
 
     # Devices
 

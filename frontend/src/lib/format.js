@@ -94,6 +94,15 @@ export function timeAgo(when, locale = 'en', now = Date.now()) {
   return rtf.format(0, 'minute')
 }
 
+/** How long until something, in the user's language: "in 12 minutes". */
+export function timeUntil(seconds, locale = 'en') {
+  const minutes = Math.max(1, Math.ceil(seconds / 60))
+  const format = new Intl.RelativeTimeFormat(locale)
+  return minutes < 120
+    ? format.format(minutes, 'minute')
+    : format.format(Math.ceil(minutes / 60), 'hour')
+}
+
 /** Upper-cased extension of a library path, e.g. `FLAC`. */
 export function fileFormat(file) {
   const match = /\.([a-z0-9]+)$/i.exec(String(file || ''))

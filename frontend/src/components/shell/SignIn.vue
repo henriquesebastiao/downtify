@@ -110,10 +110,11 @@ import AppLogo from '../ui/AppLogo.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'
+import { timeUntil } from '/src/lib/format'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const auth = useAuth()
 const username = ref('')
 const password = ref('')
@@ -157,7 +158,11 @@ async function submit() {
   if (result !== true) {
     if (result === 'Wrong username or password')
       error.value = t('auth.wrongPassword')
-    else if (result === 'tooMany') error.value = t('auth.tooMany')
+    else if (result.retryAfter)
+      error.value = t('auth.tooManyUntil', {
+        when: timeUntil(result.retryAfter, locale.value),
+      })
+    else if (result.retryAfter === 0) error.value = t('auth.tooMany')
     else error.value = String(result)
     busy.value = false
   }

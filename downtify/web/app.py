@@ -30,6 +30,7 @@ from downtify.auth.core import (
     AuthMiddleware,
     AuthStore,
     auth_disabled_from_env,
+    login_limiter_from_env,
 )
 from downtify.auth.oidc import (
     OIDCConfig,
@@ -900,6 +901,9 @@ def build_app() -> FastAPI:
     # Where this server listens (downtify/core/server_port.py), for Settings.
     app_state.state.listen = LISTEN
     app_state.state.auth = open_auth_store()
+    app_state.state.login_limiter = login_limiter_from_env(
+        app_state.state.auth
+    )
     # Subsonic app passwords (downtify/subsonic/credentials.py).
     app_state.state.subsonic_credentials = SubsonicCredentials(
         app_state.state.auth, paths.DATABASE_DIR / '.subsonic_secret'

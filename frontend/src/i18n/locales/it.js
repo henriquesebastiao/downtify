@@ -3263,6 +3263,7 @@ export default {
     oidcFailed: 'Impossibile accedere con il provider di identità. Riprova.',
     wrongPassword: 'Nome utente o password errati',
     tooMany: 'Troppi tentativi. Attendi qualche minuto e riprova.',
+    tooManyUntil: 'Troppi tentativi. Prossimo tentativo: {when}.',
     forgotHint:
       'Hai dimenticato la password dell’amministratore? Esegui “python main.py auth-reset” sul server.',
     noticeTitle: 'Ora Downtify ha gli account utente',

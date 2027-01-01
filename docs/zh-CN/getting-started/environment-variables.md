@@ -66,6 +66,8 @@ environment:
 | `DOWNTIFY_OIDC_ALLOWED_GROUPS` | _(empty)_ | 以逗号分隔的允许登录组列表。留空时，任何通过身份验证的提供方用户都可以登录。 |
 | `DOWNTIFY_OIDC_ADMIN_GROUPS` | _(empty)_ | 映射为 Downtify 管理员的组名，以逗号分隔。其他 OIDC 用户将作为普通用户。 |
 | `DOWNTIFY_TRUSTED_PROXIES` | _(unset)_ | 反向代理的地址或网段列表，以逗号分隔（例如 `172.18.0.0/16,10.0.0.5`）。仅信任来自这些地址的请求所携带的 `X-Forwarded-For`、`X-Forwarded-Proto` 和 `X-Forwarded-Host`，用于识别客户端地址、限制登录和配对尝试频率、设置登录 Cookie 的安全标志并执行 same-site 检查。未设置时会忽略这些请求头。 |
+| `DOWNTIFY_LOGIN_ATTEMPTS` | `10` | 一个地址在需要等待之前可以尝试的错误密码次数，范围为 1 到 1000。登录页面、应用的密码登录和修改密码合并计数。已登录的浏览器和应用不受影响。 |
+| `DOWNTIFY_LOGIN_WINDOW_MINUTES` | `5` | 错误密码计数的分钟数，范围为 1 到 10080（一周）。设置 `DOWNTIFY_LOGIN_ATTEMPTS=5` 并在此填 `60` 时，一个地址每小时可尝试 5 次。失败的尝试在重启后仍会保留。 |
 | `DOWNTIFY_DISCOVERY` | `true` | 设为 `false` 后，停止通过本地网络 mDNS（`_downtify._tcp`）广播服务器；应用依靠该广播在 *Found on this network* 列表中显示服务器。在 Docker bridge 网络中，广播本来也无法到达局域网。详见 [Docker Compose](docker-compose.md#finding-the-server-from-the-apps)。 |
 | `DOWNTIFY_TRANSCODE_CACHE_MB` | `2048` | 转码副本缓存（`/data/transcode_cache`）的最大大小，单位为 MB；优先清除最近较少播放的副本。 |
 | `DOWNTIFY_TRANSCODE_CONCURRENCY` | `2` | 同时为应用的较低流媒体音质转码的歌曲数量。 |

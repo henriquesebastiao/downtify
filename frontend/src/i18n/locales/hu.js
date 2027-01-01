@@ -3240,6 +3240,7 @@ export default {
       'Nem sikerült bejelentkezni az identitásszolgáltatóval. Próbáld újra.',
     wrongPassword: 'Hibás felhasználónév vagy jelszó',
     tooMany: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.',
+    tooManyUntil: 'Túl sok próbálkozás. Következő próbálkozás: {when}.',
     forgotHint:
       'Elfelejtetted az admin jelszavát? Futtasd a „python main.py auth-reset” parancsot a szerveren.',
     noticeTitle: 'A Downtify-ban mostantól felhasználói fiókok vannak',

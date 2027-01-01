@@ -4532,7 +4532,7 @@ Public, only when OIDC is configured. The first endpoint starts the Authorizatio
 
 ### `POST /api/auth/login`
 
-Public, rate-limited per address (10 failures per 5 minutes, then `429` with `Retry-After`). Signs a browser in; answers `409` when `DOWNTIFY_DISABLE_LOCAL_LOGIN` is enabled.
+Public, rate-limited per address (10 failures per 5 minutes unless [`DOWNTIFY_LOGIN_ATTEMPTS` and `DOWNTIFY_LOGIN_WINDOW_MINUTES`](getting-started/environment-variables.md#mobile-apps-and-sign-in) say otherwise, then `429` with `Retry-After`). Signs a browser in; answers `409` when `DOWNTIFY_DISABLE_LOCAL_LOGIN` is enabled.
 
 **Request body:** `{ "username": "admin", "password": "…" }` — the username in any case.
 
@@ -4632,7 +4632,7 @@ The device belongs to the user who showed the code. A code works once and only b
 
 ### `POST /api/auth/token`
 
-Public, rate-limited per address together with [`POST /api/auth/login`](#post-apiauthlogin) (10 failures per 5 minutes across both, then `429` with `Retry-After`). An app signs in with a username and password and gets its device token, without the web page.
+Public, rate-limited per address together with [`POST /api/auth/login`](#post-apiauthlogin) (10 failures per 5 minutes across both unless [`DOWNTIFY_LOGIN_ATTEMPTS` and `DOWNTIFY_LOGIN_WINDOW_MINUTES`](getting-started/environment-variables.md#mobile-apps-and-sign-in) say otherwise, then `429` with `Retry-After`). An app signs in with a username and password and gets its device token, without the web page.
 
 **Request body:** `{ "username": "maria", "password": "…", "device_name": "Pixel 8", "platform": "android" }` — the username in any case.
 

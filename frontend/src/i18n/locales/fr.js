@@ -3288,6 +3288,7 @@ export default {
       'Connexion au fournisseur d’identité impossible. Veuillez réessayer.',
     wrongPassword: 'Nom d’utilisateur ou mot de passe incorrect',
     tooMany: 'Trop de tentatives. Patientez quelques minutes et réessayez.',
+    tooManyUntil: 'Trop de tentatives. Prochain essai : {when}.',
     forgotHint:
       'Mot de passe admin oublié ? Lancez « python main.py auth-reset » sur le serveur.',
     noticeTitle: 'Downtify a maintenant des comptes utilisateur',
