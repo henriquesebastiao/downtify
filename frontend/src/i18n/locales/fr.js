@@ -1184,6 +1184,8 @@ export default {
     acoustidAddButton: 'Ajouter les ISRC par le son',
     acoustidOff: 'AcoustID est désactivé.',
     acoustidNoKey: 'Enregistrez d’abord votre clé d’API AcoustID.',
+    acoustidNoUserKey:
+      'Enregistrez d’abord votre clé API utilisateur AcoustID.',
     acoustidNoTool:
       'Le serveur ne peut pas créer d’empreintes : installez fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Ouvrir les réglages',
@@ -2894,6 +2896,10 @@ export default {
     acoustidKeyHint:
       'Enregistrez une application sur AcoustID (gratuit) et collez sa clé d’API ici. Elle est gardée à part des autres réglages et n’est plus jamais affichée en entier.',
     acoustidKeyPlaceholder: 'Collez votre clé d’API',
+    acoustidUserKey: 'Clé API utilisateur AcoustID',
+    acoustidUserKeyHint:
+      'AcoustID exige également votre clé API utilisateur personnelle pour les recherches. Copiez-la depuis la page de votre compte AcoustID :',
+    acoustidUserKeyPlaceholder: 'Collez votre clé API utilisateur',
     acoustidBad: 'Ceci ne ressemble pas à une clé d’API',
     acoustidSaveKey: 'Enregistrer la clé',
     acoustidTest: 'Tester la clé',
@@ -2901,6 +2907,10 @@ export default {
     acoustidKeyWorks: 'AcoustID a accepté la clé.',
     acoustidKeyRefused:
       'AcoustID a refusé la clé. Utilisez la clé API d’une application (acoustid.org → Your applications), pas la clé API utilisateur de la page de votre compte.',
+    acoustidUserKeyRefused:
+      'AcoustID a refusé la clé API utilisateur. Copiez votre clé personnelle depuis acoustid.org/api-key.',
+    acoustidUserKeyMissing:
+      'Enregistrez d’abord votre clé API utilisateur AcoustID.',
     acoustidSaveFailed: 'Impossible de joindre le serveur',
     acoustidToolFpcalc: 'Les empreintes sont créées avec fpcalc.',
     acoustidToolFfmpeg:

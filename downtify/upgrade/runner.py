@@ -580,9 +580,10 @@ class UpgradeDeps:
     # Each file's upload (downtify/downloads/download_sources.py): a file swapped on
     # disk since Downtify wrote it is kept like one replaced by hand.
     download_sources: Any = None
-    # The AcoustID application key (downtify/metadata/acoustid.py), read when a
-    # run needs it; never kept in the settings.
+    # The AcoustID application and user API keys (downtify/metadata/acoustid.py),
+    # read when a run needs them; never kept in the settings.
     acoustid_key: Optional[Callable[[], str]] = None
+    acoustid_user_key: Optional[Callable[[], str]] = None
     # The player's loudness measurement of a file, while it is still
     # valid (LoudnessAnalyzer.info): the ReplayGain run reuses it rather
     # than measuring the same bytes again.
@@ -1238,17 +1239,23 @@ def _save_video(
     )
 
 
-def _acoustid_ready(deps: 'UpgradeDeps') -> tuple[str, str]:
-    """``(key, '')`` when AcoustID may be asked, else ``('', why not)``."""
+def _acoustid_ready(deps: 'UpgradeDeps') -> tuple[str, str, str]:
+    """``(key, user_key, '')`` when AcoustID may be asked, else
+    ``('', '', why not)``."""
 
     if not bool((deps.settings() or {}).get('acoustid_enabled')):
-        return '', 'AcoustID is turned off in Settings'
+        return '', '', 'AcoustID is turned off in Settings'
     key = deps.acoustid_key() if deps.acoustid_key is not None else ''
     if not key:
-        return '', 'No AcoustID API key in Settings'
+        return '', '', 'No AcoustID API key in Settings'
+    user_key = (
+        deps.acoustid_user_key() if deps.acoustid_user_key is not None else ''
+    )
+    if not user_key:
+        return '', '', 'No AcoustID user API key in Settings'
     if not acoustid_mod.fingerprinter():
-        return '', 'fpcalc (Chromaprint) is not installed'
-    return key, ''
+        return '', '', 'fpcalc (Chromaprint) is not installed'
+    return key, user_key, ''
 
 
 def _by_sound(
@@ -1269,12 +1276,16 @@ def _by_sound(
 
     if isrc_mod.read(full):
         return UpgradeOutcome(JOB_SKIPPED, 'Already has an ISRC')
-    key, why_not = _acoustid_ready(deps)
+    key, user_key, why_not = _acoustid_ready(deps)
     if why_not:
         return UpgradeOutcome(JOB_SKIPPED, why_not, checked=False)
     stage_now('fingerprint')
     try:
-        found = acoustid_mod.identify(full, song, key)
+        found = acoustid_mod.identify(full, song, key, user_key=user_key)
+    except acoustid_mod.InvalidUserKey:
+        return UpgradeOutcome(
+            JOB_FAILED, 'AcoustID refused the user API key', checked=False
+        )
     except acoustid_mod.InvalidKey:
         return UpgradeOutcome(
             JOB_FAILED, 'AcoustID refused the API key', checked=False

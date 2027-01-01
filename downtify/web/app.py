@@ -513,6 +513,7 @@ def _open_library_stores(
             hand_replaced=app_state.state.hand_replaced,
             download_sources=app_state.state.download_sources,
             acoustid_key=acoustid_routes.current_key,
+            acoustid_user_key=acoustid_routes.current_user_key,
             loudness_info=app_state.state.loudness_analyzer.info,
             music_videos=app_state.state.music_videos,
             # Built further down: asked for when a video is downloaded.

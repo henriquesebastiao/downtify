@@ -1161,6 +1161,8 @@ export default {
     acoustidAddButton: 'Adicionar ISRCs pelo som',
     acoustidOff: 'O AcoustID está desligado.',
     acoustidNoKey: 'Salve primeiro sua chave de API do AcoustID.',
+    acoustidNoUserKey:
+      'Salve primeiro sua chave de API de usuário do AcoustID.',
     acoustidNoTool:
       'O servidor não consegue criar impressões digitais: instale o fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Abrir Configurações',
@@ -2848,6 +2850,10 @@ export default {
     acoustidKeyHint:
       'Registre um aplicativo no AcoustID (grátis) e cole a chave de API aqui. Ela fica separada das outras configurações e nunca mais é mostrada inteira.',
     acoustidKeyPlaceholder: 'Cole sua chave de API',
+    acoustidUserKey: 'Chave de API de usuário do AcoustID',
+    acoustidUserKeyHint:
+      'O AcoustID também exige sua chave pessoal de API de usuário nas consultas. Copie-a na página da sua conta AcoustID:',
+    acoustidUserKeyPlaceholder: 'Cole sua chave de API de usuário',
     acoustidBad: 'Isso não parece uma chave de API',
     acoustidSaveKey: 'Salvar chave',
     acoustidTest: 'Testar chave',
@@ -2855,6 +2861,10 @@ export default {
     acoustidKeyWorks: 'O AcoustID aceitou a chave.',
     acoustidKeyRefused:
       'O AcoustID recusou a chave. Use a chave de API de um aplicativo (acoustid.org → Your applications), não a chave de API de usuário da página da sua conta.',
+    acoustidUserKeyRefused:
+      'O AcoustID recusou a chave de API de usuário. Copie sua chave pessoal em acoustid.org/api-key.',
+    acoustidUserKeyMissing:
+      'Salve primeiro sua chave de API de usuário do AcoustID.',
     acoustidSaveFailed: 'Não foi possível contatar o servidor',
     acoustidToolFpcalc: 'As impressões digitais são criadas com o fpcalc.',
     acoustidToolFfmpeg:

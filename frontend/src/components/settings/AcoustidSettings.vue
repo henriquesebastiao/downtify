@@ -32,19 +32,64 @@
         {{ t('settings.acoustidSaveKey') }}
       </UiButton>
       <UiButton
-        icon="radar"
-        :loading="testing"
-        :disabled="!status.keySet"
-        @click="test"
-      >
-        {{ t('settings.acoustidTest') }}
-      </UiButton>
-      <UiButton
         v-if="status.keySet"
         variant="ghost"
         icon="x"
         :disabled="saving"
         @click="save('')"
+      >
+        {{ t('settings.acoustidRemoveKey') }}
+      </UiButton>
+    </div>
+    <p class="text-[13px] text-pretty text-muted">
+      {{ t('settings.acoustidUserKeyHint') }}
+      <a
+        href="https://acoustid.org/api-key"
+        target="_blank"
+        rel="noopener"
+        class="text-accent underline"
+        >acoustid.org/api-key</a
+      >
+    </p>
+    <div class="flex flex-wrap items-end gap-2">
+      <UiInput
+        v-model.trim="userDraft"
+        class="min-w-[220px] flex-1"
+        type="password"
+        mono
+        :label="t('settings.acoustidUserKey')"
+        :placeholder="
+          status.userKeySet
+            ? status.userKeyHint
+            : t('settings.acoustidUserKeyPlaceholder')
+        "
+        :error="
+          userDraft && !looksLikeKey(userDraft) ? t('settings.acoustidBad') : ''
+        "
+      />
+      <UiButton
+        variant="primary"
+        icon="check"
+        :loading="savingUser"
+        :disabled="!userDraft || !looksLikeKey(userDraft)"
+        @click="saveUserKey(userDraft)"
+      >
+        {{ t('settings.acoustidSaveKey') }}
+      </UiButton>
+      <UiButton
+        icon="radar"
+        :loading="testing"
+        :disabled="!status.keySet || !status.userKeySet"
+        @click="test"
+      >
+        {{ t('settings.acoustidTest') }}
+      </UiButton>
+      <UiButton
+        v-if="status.userKeySet"
+        variant="ghost"
+        icon="x"
+        :disabled="savingUser"
+        @click="saveUserKey('')"
       >
         {{ t('settings.acoustidRemoveKey') }}
       </UiButton>
@@ -82,7 +127,9 @@ import { useI18n } from '/src/i18n'
 const { t } = useI18n()
 const status = ref(normalizeAcoustid(null))
 const draft = ref('')
+const userDraft = ref('')
 const saving = ref(false)
+const savingUser = ref(false)
 const testing = ref(false)
 const result = ref(null)
 
@@ -112,6 +159,22 @@ async function save(key) {
     }
   } finally {
     saving.value = false
+  }
+}
+
+async function saveUserKey(key) {
+  savingUser.value = true
+  result.value = null
+  try {
+    status.value = normalizeAcoustid((await API.setAcoustidUserKey(key)).data)
+    userDraft.value = ''
+  } catch (error) {
+    result.value = {
+      ok: false,
+      detail: error?.response?.data?.detail || t('settings.acoustidSaveFailed'),
+    }
+  } finally {
+    savingUser.value = false
   }
 }
 

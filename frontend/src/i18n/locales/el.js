@@ -1174,6 +1174,7 @@ export default {
     acoustidAddButton: 'Προσθήκη ISRC από τον ήχο',
     acoustidOff: 'Το AcoustID είναι απενεργοποιημένο.',
     acoustidNoKey: 'Αποθηκεύστε πρώτα το κλειδί API του AcoustID.',
+    acoustidNoUserKey: 'Αποθηκεύστε πρώτα το κλειδί API χρήστη AcoustID.',
     acoustidNoTool:
       'Ο διακομιστής δεν μπορεί να φτιάξει αποτυπώματα: εγκαταστήστε το fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Άνοιγμα ρυθμίσεων',
@@ -2890,6 +2891,10 @@ export default {
     acoustidKeyHint:
       'Καταχωρίστε μια εφαρμογή στο AcoustID (δωρεάν) και επικολλήστε εδώ το κλειδί API της. Φυλάσσεται χωριστά από τις άλλες ρυθμίσεις και δεν εμφανίζεται ποτέ ξανά ολόκληρο.',
     acoustidKeyPlaceholder: 'Επικολλήστε το κλειδί API',
+    acoustidUserKey: 'Κλειδί API χρήστη AcoustID',
+    acoustidUserKeyHint:
+      'Το AcoustID απαιτεί επίσης το προσωπικό σας κλειδί API χρήστη για αναζητήσεις. Αντιγράψτε το από τη σελίδα του λογαριασμού σας στο AcoustID:',
+    acoustidUserKeyPlaceholder: 'Επικολλήστε το κλειδί API χρήστη',
     acoustidBad: 'Αυτό δεν μοιάζει με κλειδί API',
     acoustidSaveKey: 'Αποθήκευση κλειδιού',
     acoustidTest: 'Δοκιμή κλειδιού',
@@ -2897,6 +2902,9 @@ export default {
     acoustidKeyWorks: 'Το AcoustID δέχτηκε το κλειδί.',
     acoustidKeyRefused:
       'Το AcoustID απέρριψε το κλειδί. Χρησιμοποιήστε το κλειδί API μιας εφαρμογής (acoustid.org → Your applications), όχι το κλειδί API χρήστη από τη σελίδα του λογαριασμού σας.',
+    acoustidUserKeyRefused:
+      'Το AcoustID απέρριψε το κλειδί API χρήστη. Αντιγράψτε το προσωπικό σας κλειδί API χρήστη από το acoustid.org/api-key.',
+    acoustidUserKeyMissing: 'Αποθηκεύστε πρώτα το κλειδί API χρήστη AcoustID.',
     acoustidSaveFailed: 'Δεν ήταν δυνατή η σύνδεση με τον διακομιστή',
     acoustidToolFpcalc: 'Τα αποτυπώματα φτιάχνονται με το fpcalc.',
     acoustidToolFfmpeg:

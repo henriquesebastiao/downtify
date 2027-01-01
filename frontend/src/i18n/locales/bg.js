@@ -1146,6 +1146,7 @@ export default {
     acoustidAddButton: 'Добави ISRC по звук',
     acoustidOff: 'AcoustID е изключен.',
     acoustidNoKey: 'Първо запазете своя API ключ за AcoustID.',
+    acoustidNoUserKey: 'Първо запазете потребителския си API ключ за AcoustID.',
     acoustidNoTool:
       'Сървърът не може да прави отпечатъци: инсталирайте fpcalc (Chromaprint).',
     acoustidOpenSettings: 'Отвори настройките',
@@ -2822,6 +2823,10 @@ export default {
     acoustidKeyHint:
       'Регистрирайте приложение в AcoustID (безплатно) и поставете API ключа му тук. Пази се отделно от другите настройки и никога повече не се показва целият.',
     acoustidKeyPlaceholder: 'Поставете API ключа си',
+    acoustidUserKey: 'Потребителски API ключ за AcoustID',
+    acoustidUserKeyHint:
+      'AcoustID изисква и личния ви потребителски API ключ за търсения. Копирайте го от страницата на акаунта си в AcoustID:',
+    acoustidUserKeyPlaceholder: 'Поставете потребителския си API ключ',
     acoustidBad: 'Това не прилича на API ключ',
     acoustidSaveKey: 'Запази ключа',
     acoustidTest: 'Тествай ключа',
@@ -2829,6 +2834,10 @@ export default {
     acoustidKeyWorks: 'AcoustID прие ключа.',
     acoustidKeyRefused:
       'AcoustID отказа ключа. Използвайте API ключа на приложение (acoustid.org → Your applications), а не потребителския API ключ от страницата на профила си.',
+    acoustidUserKeyRefused:
+      'AcoustID отказа потребителския API ключ. Копирайте личния си потребителски API ключ от acoustid.org/api-key.',
+    acoustidUserKeyMissing:
+      'Първо запазете потребителския си API ключ за AcoustID.',
     acoustidSaveFailed: 'Няма връзка със сървъра',
     acoustidToolFpcalc: 'Отпечатъците се правят с fpcalc.',
     acoustidToolFfmpeg: 'Отпечатъците се правят с Chromaprint на FFmpeg.',

@@ -1164,6 +1164,8 @@ export default {
     acoustidAddButton: 'ISRC-k hozzáadása hang alapján',
     acoustidOff: 'Az AcoustID ki van kapcsolva.',
     acoustidNoKey: 'Előbb mentsd el az AcoustID API-kulcsodat.',
+    acoustidNoUserKey:
+      'Előbb mentsd el az AcoustID felhasználói API-kulcsodat.',
     acoustidNoTool:
       'A szerver nem tud ujjlenyomatot készíteni: telepítsd az fpcalc-ot (Chromaprint).',
     acoustidOpenSettings: 'Beállítások megnyitása',
@@ -2852,6 +2854,10 @@ export default {
     acoustidKeyHint:
       'Regisztrálj egy alkalmazást az AcoustID-n (ingyenes), és illeszd be ide az API-kulcsát. A többi beállítástól külön tárolódik, és soha többé nem jelenik meg teljesen.',
     acoustidKeyPlaceholder: 'Illeszd be az API-kulcsot',
+    acoustidUserKey: 'AcoustID felhasználói API-kulcs',
+    acoustidUserKeyHint:
+      'Az AcoustID a lekérdezésekhez a személyes felhasználói API-kulcsodat is kéri. Másold ki az AcoustID-fiókod oldaláról:',
+    acoustidUserKeyPlaceholder: 'Illeszd be a felhasználói API-kulcsot',
     acoustidBad: 'Ez nem tűnik API-kulcsnak',
     acoustidSaveKey: 'Kulcs mentése',
     acoustidTest: 'Kulcs tesztelése',
@@ -2859,6 +2865,10 @@ export default {
     acoustidKeyWorks: 'Az AcoustID elfogadta a kulcsot.',
     acoustidKeyRefused:
       'Az AcoustID elutasította a kulcsot. Egy alkalmazás API-kulcsát használd (acoustid.org → Your applications), ne a fiókoldaladon látható felhasználói API-kulcsot.',
+    acoustidUserKeyRefused:
+      'Az AcoustID elutasította a felhasználói API-kulcsot. Másold ki a személyes kulcsodat az acoustid.org/api-key oldalról.',
+    acoustidUserKeyMissing:
+      'Előbb mentsd el az AcoustID felhasználói API-kulcsodat.',
     acoustidSaveFailed: 'A szerver nem érhető el',
     acoustidToolFpcalc: 'Az ujjlenyomatokat az fpcalc készíti.',
     acoustidToolFfmpeg: 'Az ujjlenyomatokat az FFmpeg Chromaprintje készíti.',

@@ -37,12 +37,17 @@ def _other_secrets() -> list[str]:
 
         return acoustid.current_key()
 
+    def acoustid_user_key() -> str:
+        from downtify.web.routes import acoustid  # noqa: PLC0415
+
+        return acoustid.current_user_key()
+
     def deemix_arl() -> str:
         name = os.environ.get('DOWNTIFY_DEEMIX_ARL_FILE', '')
         return Path(name).read_text(encoding='utf-8') if name else ''
 
     found = []
-    for read in (acoustid_key, deemix_arl):
+    for read in (acoustid_key, acoustid_user_key, deemix_arl):
         try:
             found.append(read())
         except Exception:
